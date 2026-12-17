@@ -25,17 +25,17 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acb1c(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acabc(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, int i);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
+MenuNode* makeFittedText(UiSpriteTable* p, const char* s);
+MenuNode* func_020acabc(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, int i);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -61,7 +61,7 @@ struct MessageScreen : FrontEndScreen {
     virtual ~MessageScreen() {}
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankButtonBG"; }
 };
 
@@ -96,9 +96,9 @@ void MessageScreen::leave(int arg) {
 }
 
 void MessageScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    Unk_Ptr<Unk_02090a08> bottom = func_020d06f4();
-    s32 key = bottom->func_020901f8();
+    func_020d0714().ptr->update();
+    Unk_Ptr<Menu> bottom = func_020d06f4();
+    s32 key = bottom->update();
     if ((u32)(key - 1000) <= 1) {
         s32 next = unk_460;
         if (next == 0x98) {
@@ -109,27 +109,27 @@ void MessageScreen::updateScreen(int arg) {
     }
 }
 
-void MessageScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffcac* c = data_020ffcac;
-    Unk_020ffc08* fonts = data_020ffc08;
+void MessageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiSpriteTable* c = uiSpriteTable;
+    UiFactory* fonts = uiFactory;
     if (unk_58) {
-        Unk_Ptr<Unk_0208e034> title = func_020acb1c(c, unk_59);
+        Unk_Ptr<MenuNode> title = makeFittedText(c, unk_59);
         if (unk_464 && unk_159) {
-            a.ptr->func_0209073c(func_02090fa4(data_020ffc08, unk_15A, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
+            a.ptr->addNode(makeText(uiFactory, unk_15A, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
         } else if (unk_159) {
-            title->func_0208c7bc(FX32_CONST(247), FX32_CONST(56));
-            a.ptr->func_0209073c(func_020acabc(data_020ffcac, unk_15A));
+            title->setPos(FX32_CONST(247), FX32_CONST(56));
+            a.ptr->addNode(func_020acabc(uiSpriteTable, unk_15A));
         }
-        a.ptr->func_0209073c(func_0208f868(title.get()));
+        a.ptr->addNode(func_0208f868(title.get()));
     }
     if (unk_25A) {
-        b.ptr->func_0209073c(func_02090fa4(fonts, unk_25B, FX32_CONST(128), FX32_CONST(40), 1, 1, 1, FX32_CONST(256)));
+        b.ptr->addNode(makeText(fonts, unk_25B, FX32_CONST(128), FX32_CONST(40), 1, 1, 1, FX32_CONST(256)));
     }
     if (unk_35B) {
-        b.ptr->func_0209073c(func_02090fa4(fonts, unk_35C, FX32_CONST(128), FX32_CONST(100), 1, 1, 1, FX32_CONST(256)));
+        b.ptr->addNode(makeText(fonts, unk_35C, FX32_CONST(128), FX32_CONST(100), 1, 1, 1, FX32_CONST(256)));
     }
-    b.ptr->func_0209073c(func_020acddc(c, 23));
-    b.ptr->func_0209073c(func_020acd98(c, 25));
+    b.ptr->addNode(makeAButton(c, 23));
+    b.ptr->addNode(makeBButton(c, 25));
 }
 
 // REVISIT: probably the class's static member functions; C functions with dsd's names here because the units that

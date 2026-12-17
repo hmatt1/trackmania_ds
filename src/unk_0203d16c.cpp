@@ -78,13 +78,13 @@ struct CarAudio {
     ~CarAudio();
 };
 
-struct Unk_020ffc08 {
+struct UiFactory {
     u8 unk_00[0x20];
-    u8 unk_20;
+    u8 soundsOn;
     u8 unk_21[3];
-    SoundName unk_24;
-    SoundName unk_28;
-    SoundName unk_2C;
+    SoundName selectSound;
+    SoundName backSound;
+    SoundName moveSound;
 };
 
 struct Unk_020f35d4 {
@@ -143,7 +143,7 @@ Unk_020f35d4* data_020f35d4;
 
 extern Unk_0203d010* data_020f35cc;
 extern Unk_0203ddb0* data_020f35dc;
-extern Unk_020ffc08* data_020ffc08;
+extern UiFactory* uiFactory;
 extern CarAudio* carAudio;
 
 void carAudioUpdate(CarAudio* p, MtxFx43* mtx);
@@ -203,10 +203,10 @@ Unk_020f35d0::Unk_020f35d0() {
 
     Unk_0203ddb0* sfx = Unk_0203ddb0_getInstance();
     Unk_0203d010_getInstance();
-    Unk_020ffc08* p = data_020ffc08;
-    p->unk_24 = sfx->unk_24;
-    p->unk_28 = sfx->unk_28;
-    p->unk_2C = sfx->unk_20;
+    UiFactory* p = uiFactory;
+    p->selectSound = sfx->unk_24;
+    p->backSound = sfx->unk_28;
+    p->moveSound = sfx->unk_20;
 
     s32 heapSize = data_020dcf80;
     if (self->unk_0C != heapSize) {
@@ -531,7 +531,7 @@ extern "C" void func_0203d318(Unk_020f35d0_Impl* self, u8 enable) {
 extern "C" void func_0203d2a0(Unk_020f35d0_Impl* self, u8 enable, fx32 fadeSeconds) {
     if (self->unk_12 != enable) {
         self->unk_12 = enable;
-        data_020ffc08->unk_20 = self->unk_12;
+        uiFactory->soundsOn = self->unk_12;
         if (self->unk_12 == 0) {
             if (fadeSeconds == 0) {
                 data_020f35d8->vf64(0);

@@ -3,7 +3,7 @@
 //
 // Unk_020ced38, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x97), derived from
 // MenuScreen (src/unk_020bb914.h). It keeps four names of 0x100 bytes, each behind a flag (unk_B5, unk_1B6,
-// unk_2B7, unk_3B8); its vf26 adds the first (a node of data_020ffcac's, with the second under it when its flag is
+// unk_2B7, unk_3B8); its vf26 adds the first (a node of uiSpriteTable's, with the second under it when its flag is
 // set) to the first tree, and the third and fourth as texts to the second. The static functions set the third name
 // from a text (func_020ce91c), its flag (func_020ce958), and unk_4BC/unk_4B8, which vf25 passes to vf7. The copies of
 // its inline functions come first (D1, the inline virtual functions, D0), then its functions in the reverse of their
@@ -17,22 +17,22 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_ov002_0212e240;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);
 
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acaec(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, int i);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* func_020acaec(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, int i);
+MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -62,7 +62,7 @@ struct Unk_020ced38 : MenuScreen {
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     static void func_020ce91c(const char* name);
     static void func_020ce958(u8 v);
@@ -71,7 +71,7 @@ struct Unk_020ced38 : MenuScreen {
 
 #include <nitro/codereset.h>
 
-// A text by its name (data_020ffbe0's), as src/unk_02090c14.cpp's func_02091010 reads it.
+// A text by its name (data_020ffbe0's), as src/unk_02090c14.cpp's makeTextByName reads it.
 inline const char* func_020ced38_text(const char* name) {
     Unk_020ffbe0* t = data_020ffbe0;
     return func_0208a4a4(t, func_0208a4c8(t, name));
@@ -112,9 +112,9 @@ void Unk_020ced38::update(int arg) {
 }
 
 void Unk_020ced38::updateScreen(int arg) {
-    func_020ba594().ptr->func_020901f8();
-    Unk_Ptr<Unk_02090a08> p = func_020b9428();
-    s32 r = p->func_020901f8();
+    func_020ba594().ptr->update();
+    Unk_Ptr<Menu> p = func_020b9428();
+    s32 r = p->update();
     if (r == 1000) {
         s32 next = unk_4BC;
         if (next == 0x98) {
@@ -128,25 +128,25 @@ void Unk_020ced38::updateScreen(int arg) {
     }
 }
 
-void Unk_020ced38::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffcac* c = data_020ffcac;
-    Unk_020ffc08* m = data_020ffc08;
+void Unk_020ced38::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiSpriteTable* c = uiSpriteTable;
+    UiFactory* m = uiFactory;
     if (unk_B4) {
-        Unk_Ptr<Unk_0208e034> title = func_020acbd8(c, unk_B5);
+        Unk_Ptr<MenuNode> title = makeFittedTextByName(c, unk_B5);
         if (unk_1B5) {
-            title->func_0208c7bc(0xf7000, 0x38000);
-            a.ptr->func_0209073c(func_020acaec(data_020ffcac, unk_1B6));
+            title->setPos(0xf7000, 0x38000);
+            a.ptr->addNode(func_020acaec(uiSpriteTable, unk_1B6));
         }
-        a.ptr->func_0209073c(func_0208f868(title.get()));
+        a.ptr->addNode(func_0208f868(title.get()));
     }
     if (unk_2B6) {
-        b.ptr->func_0209073c(func_02090fa4(m, unk_2B7, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));
+        b.ptr->addNode(makeText(m, unk_2B7, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));
     }
     if (unk_3B7) {
-        b.ptr->func_0209073c(func_02090fa4(m, unk_3B8, 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+        b.ptr->addNode(makeText(m, unk_3B8, 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
     }
-    b.ptr->func_0209073c(func_020acddc(c, 23));
-    b.ptr->func_0209073c(func_020acd98(c, 25));
+    b.ptr->addNode(makeAButton(c, 23));
+    b.ptr->addNode(makeBButton(c, 25));
 }
 
 void Unk_020ced38::func_020ce974(s32 a, u8 b) {

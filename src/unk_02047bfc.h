@@ -1,5 +1,5 @@
 // Unk_02047bfc: the layer elements of type 3 (0x78 bytes, from the pool data_020fbf2c, which src/unk_02070a04.cpp
-// names "elVisual2dMap" and makes room for 0x10 of). The ITCM frame code draws it through unk_0C, an Unk_02089b20
+// names "elVisual2dMap" and makes room for 0x10 of). The ITCM frame code draws it through unk_0C, an Visual2dTileMapContextAffine
 // when unk_6D_7, else an Unk_02080778 (the graphics manager's vf74 makes one too); unk_34 is its BG layer (4.. the
 // sub screen's). src/unk_02070a04.cpp has its constructors, destructors and three accessors.
 #ifndef UNK_02047BFC_H

@@ -20,7 +20,7 @@ inline void* operator new(size_t size, Unk_020fbef4& pool) {
     return func_0207a784(&pool, size, size);
 }
 
-extern "C" Unk_020fbef4 data_020fbef4;  // the pool of Unk_02070894 objects
+extern "C" Unk_020fbef4 spritePool;  // the pool of Visual2dSprite objects
 
 struct Layer;  // src/unk_0203df5c.h
 struct Camera;  // src/unk_0203df5c.h
@@ -50,30 +50,30 @@ struct Unk_020918c4 {
     u8 unk_04[0x2c];
 };
 
-// What Unk_02070894::getUnk0C makes. src/unk_02081fd0.cpp has the whole class and defines UNK_02084368_FULL.
+// What Visual2dSprite::getContext makes. src/unk_02081fd0.cpp has the whole class and defines UNK_02084368_FULL.
 // REVISIT: the two declarations of one class; it belongs in a header of its own.
 #ifndef UNK_02084368_FULL
-struct Unk_02084368 {
-    Unk_02084368(void* a, void* b);
-    void* func_02081fd0();  // the cell (NNSG2dCellData) of the element's cell index
-    void func_02081ff4(u8** chr, u32* size);
-    void func_02083018();
-    void func_02082070(const fx32* b, u16* c, u8* d);
-    void func_01ffd97c();  // ITCM
+struct Visual2dSpriteContextFast {
+    Visual2dSpriteContextFast(void* a, void* b);
+    void* getCell();  // the cell (NNSG2dCellData) of the element's cell index
+    void getCellChars(u8** chr, u32* size);
+    void freeVram();
+    void stampCell(const fx32* b, u16* c, u8* d);
+    void drawSprite();  // ITCM
     u8 unk_00[0x38];
-    s32 unk_38;  // -1: the ITCM frame code does not call func_02083018 for it
+    s32 unk_38;  // -1: the ITCM frame code does not call freeVram for it
     u8 unk_3C[0x14];
 };
 #else
-struct Unk_02084368;
+struct Visual2dSpriteContextFast;
 #endif
-extern "C" Unk_020fbef4 data_020fc428;
+extern "C" Unk_020fbef4 spriteContextPool;
 #include "unk_02070894.h"
 #ifndef UNK_02084368_FULL
-inline Unk_02084368* Unk_02070894::getUnk0C() {
-    Unk_02084368* p = (Unk_02084368*)unk_0C;  // the base's unk_0C holds what the graphics manager made
+inline Visual2dSpriteContextFast* Visual2dSprite::getContext() {
+    Visual2dSpriteContextFast* p = (Visual2dSpriteContextFast*)unk_0C;  // the base's unk_0C holds what the graphics manager made
     if (p == 0) {
-        p = new (data_020fc428) Unk_02084368(&unk_14, this);
+        p = new (spriteContextPool) Visual2dSpriteContextFast(&cellsName, this);
         unk_0C = (Unk_020dd5b8*)p;
     }
     return p;
@@ -114,9 +114,9 @@ struct Unk_020dd464_A34 {
 // constructor (the swaps keep their temporary on the stack) and the compare through an int (signed compare); with a
 // plain struct or a u8 compare they differ.
 struct Unk_020dd464_48 {
-    Unk_02070894* unk_00;
-    Unk_020dd464_48(Unk_02070894* p) : unk_00(p) {}
-    bool operator<(const Unk_020dd464_48& o) const { return unk_00->getUnk4A() < o.unk_00->getUnk4A(); }
+    Visual2dSprite* unk_00;
+    Unk_020dd464_48(Visual2dSprite* p) : unk_00(p) {}
+    bool operator<(const Unk_020dd464_48& o) const { return unk_00->getDepth() < o.unk_00->getDepth(); }
 };
 
 // ======== the resource tables (one class template, ten singletons) ========
@@ -471,21 +471,23 @@ struct Unk_02057a08_E4 {
 };
 
 // vf59's first argument: +0x0c made on first use, from +0x38.
-struct Unk_02089b20 {
-    Unk_02089b20(void* a, void* b, int c);
+struct Visual2dTileMapContextAffine {
+    Visual2dTileMapContextAffine(void* a, void* b, int c);
     u8 unk_00[0x80];
 };
-extern "C" Unk_020fbef4 data_020ff9b0;
+extern "C" Unk_020fbef4 affineMapContextPool;
 struct Unk_020486a8_A {
     u8 unk_00[0xc];
-    Unk_02089b20* unk_0C;
+    Visual2dTileMapContextAffine* unk_0C;
     u8 unk_10[0x28];
     u8 unk_38[1];
 
-    Unk_02089b20* getUnk0C() {
-        Unk_02089b20* p = unk_0C;
+    // EVIDENCE: makes (once) the element's Visual2dTileMapContextAffine (forSprites: 1), as
+    //   Visual2dSprite::getContext. Was getUnk0C.
+    Visual2dTileMapContextAffine* getContext() {
+        Visual2dTileMapContextAffine* p = unk_0C;
         if (p == 0) {
-            p = new (data_020ff9b0) Unk_02089b20(unk_38, this, 1);
+            p = new (affineMapContextPool) Visual2dTileMapContextAffine(unk_38, this, 1);
             unk_0C = p;
         }
         return p;
@@ -599,17 +601,17 @@ struct GraphicsManagerBase : Unk_020dd714_T<GraphicsManagerBase> {
     virtual void vf47(u8 a, u8 b) = 0;
     virtual void vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d) = 0;
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c) = 0;
-    virtual void vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) = 0;
+    virtual void vf50(Visual2dSprite** objs, u32 n, int mode, u8 flag) = 0;
     virtual void vf51(int i, s32 v) = 0;  // v is stored as a u16; 0x02095fec passes it untruncated
     virtual void vf52(const NameId<GraphicsNames>& k, int b) = 0;
     virtual void vf53() = 0;
     virtual BOOL vf54(const NameId<GraphicsNames>& k, VecFx32* out) = 0;
-    virtual void vf55(Unk_02070894* obj, u32 a) = 0;
+    virtual void vf55(Visual2dSprite* obj, u32 a) = 0;
     virtual void vf56(const VecFx32* pos) = 0;
     virtual void vf57(const VecFx32* a, const VecFx32* b) = 0;
     virtual void vf58() = 0;
-    virtual void vf59(Unk_020486a8_A* a, Unk_02070894* b, u32 c, u8 d) = 0;
-    virtual void vf60(Unk_02070894* obj, u32 a, u32 b) = 0;
+    virtual void vf59(Unk_020486a8_A* a, Visual2dSprite* b, u32 c, u8 d) = 0;
+    virtual void vf60(Visual2dSprite* obj, u32 a, u32 b) = 0;
     virtual void vf61(int i) = 0;
     virtual void vf62(const VecFx32* pos, u32 a, int i) = 0;
     virtual void vf63(u32 a, u32 b, int i) = 0;
@@ -706,7 +708,7 @@ struct GraphicsManager : GraphicsManagerBase {
     Unk_020dd464_7B8 unk_7F8[4];
     Unk_020dd464_7B8 unk_838[4];
     u8 unk_878[4];
-    Unk_0203fb84_T<Unk_02070894> unk_87C[8];
+    Unk_0203fb84_T<Visual2dSprite> unk_87C[8];
     s32 unk_89C;
     u16 unk_8A0;
     u8 unk_8A2[0x2];
@@ -799,17 +801,17 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void vf47(u8 a, u8 b);
     virtual void vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d);
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c);
-    virtual void vf50(Unk_02070894** objs, u32 n, int mode, u8 flag);
+    virtual void vf50(Visual2dSprite** objs, u32 n, int mode, u8 flag);
     virtual void vf51(int i, s32 v);
     virtual void vf52(const NameId<GraphicsNames>& k, int b);
     virtual void vf53();
     virtual BOOL vf54(const NameId<GraphicsNames>& k, VecFx32* out);
-    virtual void vf55(Unk_02070894* obj, u32 a);
+    virtual void vf55(Visual2dSprite* obj, u32 a);
     virtual void vf56(const VecFx32* pos);
     virtual void vf57(const VecFx32* a, const VecFx32* b);
     virtual void vf58();
-    virtual void vf59(Unk_020486a8_A* a, Unk_02070894* b, u32 c, u8 d);
-    virtual void vf60(Unk_02070894* obj, u32 a, u32 b);
+    virtual void vf59(Unk_020486a8_A* a, Visual2dSprite* b, u32 c, u8 d);
+    virtual void vf60(Visual2dSprite* obj, u32 a, u32 b);
     virtual void vf61(int i);
     virtual void vf62(const VecFx32* pos, u32 a, int i);
     virtual void vf63(u32 a, u32 b, int i);

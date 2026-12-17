@@ -153,20 +153,20 @@ extern Unk_0203ddb0* data_020f35dc;
 extern GraphicsManager* data_027e04a0;
 
 void func_0208a388(char* dst, const char* src);
-void func_02090c14(Unk_0208b3b8* g, u8 cell);
+void setNodeSpriteCell(NodeSprite* g, u8 cell);
 const char* raceSetupGetDifficultyName(RaceSetup* m);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* m);
 u8 isBlockLocked(Progression* p, s32 a, u32 id);
-// REVISIT: Unk_02090a08::func_02090060 returns Unk_0203fb84_T<Unk_0208e034> (whose release() caches ptr before refCount--),
-// whereas src/unk_0208a960.h declares it returning Unk_Ptr<Unk_0208e034> (which reloads ptr from the stack in Thumb).
-Unk_0203fb84_T<Unk_0208e034> _ZN12Unk_02090a0813func_02090060Em(Unk_02090a08* self, u32 id);
+// REVISIT: Menu::findNode returns Unk_0203fb84_T<MenuNode> (whose release() caches ptr before refCount--),
+// whereas src/unk_0208a960.h declares it returning Unk_Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
+Unk_0203fb84_T<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
 BOOL func_ov002_02124d00(Unk_ov002_0212e674* g);
 Unk_0203fb84_T<Layer> _ZN12Unk_020f35e013func_0203dc64El(Unk_020f35e0* self, s32 idx);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
-Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
-Unk_0208e034* func_02090d94(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-Unk_0208e034* func_02090f14(Unk_020ffc08* m, const NameId<SpriteNames>& res, int cell, const Unk_Vec2& pos);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
+MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeSpriteNode(UiFactory* m, const NameId<SpriteNames>& res, int cell, const Unk_Vec2& pos);
 void func_ov002_021033a0(Unk_ov002_0212e240* p);
 void _ZN10PuzzleMode13func_02098ee8Ei(PuzzleMode* self);
 void func_ov002_02124954(Unk_ov002_0212e674* g);
@@ -232,8 +232,8 @@ static inline fx32 Unk_ov002_02101cd0_FX(int v) {
 struct Unk_ov002_0212e240 {
     PuzzleMode* unk_000;
     Unk_0203fb84_T<Layer> unk_004;
-    Unk_Ptr<Unk_02090a08> unk_008;
-    Unk_Ptr<Unk_02090a08> unk_00C;
+    Unk_Ptr<Menu> unk_008;
+    Unk_Ptr<Menu> unk_00C;
     Unk_0203fb84_T<Unk_02047bfc> unk_010;
     s32 unk_014;
     s32 unk_018;
@@ -241,7 +241,7 @@ struct Unk_ov002_0212e240 {
     s32 unk_020;
     s32 unk_024;
     s32 unk_028;
-    Unk_Ptr<Unk_0208e034> unk_02C;
+    Unk_Ptr<MenuNode> unk_02C;
     u8 unk_030;
     u8 unk_031[3];
     s32 unk_034;
@@ -250,35 +250,35 @@ struct Unk_ov002_0212e240 {
     u8 unk_03D;
     u8 unk_03E[2];
     Unk_0203fb84_T<Unk_02047bfc> unk_040;
-    Unk_Ptr<Unk_0208e034> unk_044[7];
-    Unk_0208fd8c* unk_060;
-    Unk_Ptr<Unk_0208e034> unk_064;
-    Unk_0208fd8c* unk_068[3];
+    Unk_Ptr<MenuNode> unk_044[7];
+    TextNode* unk_060;
+    Unk_Ptr<MenuNode> unk_064;
+    TextNode* unk_068[3];
     s32 unk_074;
     s32 unk_078;
     s32 unk_07C;
-    Unk_Ptr<Unk_0208e034> unk_080;
+    Unk_Ptr<MenuNode> unk_080;
     s32 unk_084;
-    Unk_Ptr<Unk_0208e034> unk_088[5];
-    Unk_0208fd8c* unk_09C;
-    Unk_Ptr<Unk_0208e034> unk_0A0[4];
-    Unk_Ptr<Unk_0208e034> unk_0B0[5];
-    Unk_Ptr<Unk_0208e034> unk_0C4[5];
-    Unk_Ptr<Unk_0208e034> unk_0D8;
-    Unk_Ptr<Unk_0208e034> unk_0DC;
-    Unk_Ptr<Unk_0208e034> unk_0E0;
+    Unk_Ptr<MenuNode> unk_088[5];
+    TextNode* unk_09C;
+    Unk_Ptr<MenuNode> unk_0A0[4];
+    Unk_Ptr<MenuNode> unk_0B0[5];
+    Unk_Ptr<MenuNode> unk_0C4[5];
+    Unk_Ptr<MenuNode> unk_0D8;
+    Unk_Ptr<MenuNode> unk_0DC;
+    Unk_Ptr<MenuNode> unk_0E0;
     s32 unk_0E4;
-    Unk_Ptr<Unk_0208e034> unk_0E8[6];
-    Unk_Ptr<Unk_0208e034> unk_100;
+    Unk_Ptr<MenuNode> unk_0E8[6];
+    Unk_Ptr<MenuNode> unk_100;
     u8 unk_104;
     u8 unk_105;
     u8 unk_106[2];
-    Unk_Ptr<Unk_0208e034> unk_108;
-    Unk_Ptr<Unk_0208e034> unk_10C;
+    Unk_Ptr<MenuNode> unk_108;
+    Unk_Ptr<MenuNode> unk_10C;
     u8 unk_110;
     u8 unk_111[3];
     s32 unk_114;
-    Unk_0208fd8c* unk_118[5];
+    TextNode* unk_118[5];
     s32 unk_12C;
     u8 unk_130;
     u8 unk_131[3];
@@ -300,15 +300,15 @@ Unk_ov002_0212e240* data_ov002_0212e240;
 // REVISIT: func_ov002_02105bac's and func_ov002_02105a6c's bodies, which func_ov002_02105c3c has inline although it
 // comes before them in the source (the compiler inlines only what is defined above); static inline helpers here.
 static inline void Unk_ov002_02101cd0_blinkCounter(Unk_ov002_0212e240* p, s32 arg) {
-    Unk_0208e034* n = p->unk_080.ptr;
-    if (n->unk_88.size() == 0) {
+    MenuNode* n = p->unk_080.ptr;
+    if (n->sprites.size() == 0) {
         return;
     }
-    Unk_0208b3b8& g = n->unk_88[0];
+    NodeSprite& g = n->sprites[0];
     if (func_ov002_02124d00(data_ov002_0212e674)) {
         p->unk_084 += arg;
         if (p->unk_084 < 30) {
-            g.unk_0C.ptr->setUnk46(0);
+            g.sprite.ptr->setCell(0);
             return;
         }
         if (p->unk_084 > 60) {
@@ -317,14 +317,14 @@ static inline void Unk_ov002_02101cd0_blinkCounter(Unk_ov002_0212e240* p, s32 ar
     } else {
         p->unk_084 = 0;
     }
-    g.unk_0C.ptr->setUnk46(p->unk_114);
+    g.sprite.ptr->setCell(p->unk_114);
 }
 
 // Whether a touch at (x, y) is on the editor's panels (not on the track).
 static inline BOOL Unk_ov002_02101cd0_onPanel(Unk_ov002_0212e240* p, s32 x, s32 y, BOOL a) {
     s32 limit = 230;
     if (a && !p->unk_000->unk_0E7) {
-        BOOL keyHeld = data_020e54c0->vf2(Unk_0209d25c_keys[p->unk_03C][10]);
+        BOOL keyHeld = inputDevice->isHeld(Unk_0209d25c_keys[p->unk_03C][10]);
         if (p->unk_000->unk_108 != 0 || keyHeld) {
             limit = 195;
         }
@@ -402,10 +402,10 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
     if (p->unk_104 != 0 && !p->unk_0E8[0].ptr->isMoving()) {
         if (p->unk_105 != 0) {
             for (int i = 0; i < p->unk_0E4; i++) {
-                p->unk_0E8[i].ptr->unk_53 = 1;
+                p->unk_0E8[i].ptr->inputEnabled = 1;
             }
         } else {
-            p->unk_100.ptr->func_0208c4d8(1);
+            p->unk_100.ptr->setVisible(1);
         }
         p->unk_104 = 0;
     }
@@ -420,13 +420,13 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
             func_ov002_02101e68(p, 21, 0);
         }
     }
-    Unk_020e54c0* in = data_020e54c0;
-    BOOL held = in->vf12();
+    Input* in = inputDevice;
+    BOOL held = in->isTouchStarted();
     if (p->unk_030 != 0) {
-        if (in->vf9()) {
+        if (in->isTouching()) {
             s32 x;
             s32 y = 0;
-            in->vf10(0, &x, &y);
+            in->getTouchPoint(0, &x, &y);
             fx32 v = p->unk_034 + (fx32)((double)(y << 12) + 0.5);
             fx32 maxY = FX_MulInline(p->unk_038, FX32_CONST(41)) + FX32_CONST(61);
             if (v < FX32_CONST(61)) {
@@ -435,7 +435,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
             if (v > maxY) {
                 v = maxY;
             }
-            p->unk_02C.ptr->func_0208c7bc(p->unk_02C.ptr->unk_20.x, v);
+            p->unk_02C.ptr->setPos(p->unk_02C.ptr->pos.x, v);
             fx32 val = FX32_CONST(40);
             val += FX_MulInline(FX_Div(v - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
             p->unk_000->func_02098c94(val, 1);
@@ -445,26 +445,26 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         return 1;
     }
     if (p->unk_130 != 0) {
-        if (in->vf9()) {
+        if (in->isTouching()) {
             PuzzleMode* e = p->unk_000;
             return !Unk_ov002_02101cd0_busy2(p);
         }
         p->unk_130 = 0;
     }
-    if (in->vf2(Unk_0209d25c_keys[p->unk_03C][10])) {
-        if (in->vf9()) {
+    if (in->isHeld(Unk_0209d25c_keys[p->unk_03C][10])) {
+        if (in->isTouching()) {
             s32 x;
             s32 y = 0;
-            in->vf10(0, &x, &y);
+            in->getTouchPoint(0, &x, &y);
             if (Unk_ov002_02101cd0_onPanel(p, x, y, 0)) {
                 return 1;
             }
         } else {
-            p->unk_008.ptr->func_020901f8();
+            p->unk_008.ptr->update();
             return 0;
         }
     }
-    if (in->vf9() && !held) {
+    if (in->isTouching() && !held) {
         PuzzleMode* e = p->unk_000;
         s32 mode = e->unk_0A8;
         // REVISIT: written as a negated && chain: the || form merges mode == 2 || mode == 3 into a range test.
@@ -472,7 +472,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
             return 0;
         }
     }
-    s32 id = p->unk_008.ptr->func_020901f8();
+    s32 id = p->unk_008.ptr->update();
     switch (id) {
     case 33:
         p->unk_000->func_02099b7c();
@@ -499,8 +499,8 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         p->unk_130 = 1;
         return 1;
     }
-    if (in->vf2(Unk_0209d25c_keys[p->unk_03C][10]) ||
-        (in->vf9() && !held && (p->unk_000->unk_0A8 == 0 || p->unk_000->unk_104 != 0 || p->unk_000->unk_108 != 0))) {
+    if (in->isHeld(Unk_0209d25c_keys[p->unk_03C][10]) ||
+        (in->isTouching() && !held && (p->unk_000->unk_0A8 == 0 || p->unk_000->unk_104 != 0 || p->unk_000->unk_108 != 0))) {
         return 0;
     }
     if (id != -1) {
@@ -511,11 +511,11 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         p->unk_030 = 1;
         s32 x;
         s32 y = 0;
-        in->vf10(0, &x, &y);
+        in->getTouchPoint(0, &x, &y);
         // REVISIT: a one-pass loop loads the slider's y before the conversion, as in the ROM.
         fx32 top;
         for (int i = 0; i < 1; i++) {
-            top = p->unk_02C.ptr->unk_20.y;
+            top = p->unk_02C.ptr->pos.y;
         }
         p->unk_034 = top - (fx32)((double)(y << 12) + 0.5);
         func_ov002_02101d0c(p, 0);
@@ -680,7 +680,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
             break;
         }
         func_ov002_02101e68(p, 0, 0);
-        p->unk_0D8.ptr->func_0208c4d8(0);
+        p->unk_0D8.ptr->setVisible(0);
         BOOL busy = func_ov002_02124d00(data_ov002_0212e674);
         Progression* prog = progression;
         BOOL locked = 0;
@@ -689,8 +689,8 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         }
         if (!(busy || locked) || prog->unk_00 != 0) {
             p->unk_12C = piece;
-            p->unk_0D8.ptr->func_0208c7bc((fx32)((double)(data_ov002_0212b618[id] << 12) + 0.5), FX32_CONST(160));
-            p->unk_0D8.ptr->func_0208c4d8(1);
+            p->unk_0D8.ptr->setPos((fx32)((double)(data_ov002_0212b618[id] << 12) + 0.5), FX32_CONST(160));
+            p->unk_0D8.ptr->setVisible(1);
             p->unk_000->func_02098b48(1);
         } else {
             p->unk_000->func_02098b48(3);
@@ -703,7 +703,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
     return 1;
     }
     p->unk_12C = 0;
-    if (p->unk_130 != 0 && in->vf9()) {
+    if (p->unk_130 != 0 && in->isTouching()) {
         return 1;
     }
     p->unk_130 = 0;
@@ -729,8 +729,8 @@ extern "C" void func_ov002_02105b08(Unk_ov002_0212e240* p, fx32 t) {
     }
     if (t < p->unk_038) {
         p->unk_038 = t;
-        Unk_0208e034* n = p->unk_02C.ptr;
-        fx32 y = n->unk_20.y;
+        MenuNode* n = p->unk_02C.ptr;
+        fx32 y = n->pos.y;
         fx32 maxY = FX_MulInline(p->unk_038, FX32_CONST(41)) + FX32_CONST(61);
         if (y < FX32_CONST(61)) {
             y = FX32_CONST(61);
@@ -738,7 +738,7 @@ extern "C" void func_ov002_02105b08(Unk_ov002_0212e240* p, fx32 t) {
         if (y > maxY) {
             y = maxY;
         }
-        n->func_0208c7bc(n->unk_20.x, y);
+        n->setPos(n->pos.x, y);
         fx32 val = FX32_CONST(40);
         val += FX_MulInline(FX_Div(y - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
         p->unk_000->func_02098c94(val, 0);
@@ -768,19 +768,19 @@ extern "C" void func_ov002_02105a2c(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
 #include <nitro/codereset.h>
 
 // The pieces bar's buttons' size (one pointer read for both stores).
-static inline void Unk_ov002_02101cd0_size(Unk_0208e034* n, fx32 w, fx32 h) {
-    n->unk_30.x = w;
-    n->unk_30.y = h;
+static inline void Unk_ov002_02101cd0_size(MenuNode* n, fx32 w, fx32 h) {
+    n->size.x = w;
+    n->size.y = h;
 }
 
 // REVISIT: the buttons' two sound names read through inline getters into references in the loops' bodies: mwcc
 // hoists them out of the loops and spills them after the other locals, as in the ROM.
-static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd1(Unk_020ffc08* m) {
-    return m->unk_24;
+static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd1(UiFactory* m) {
+    return m->selectSound;
 }
 
-static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd2(Unk_020ffc08* m) {
-    return m->unk_2C;
+static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd2(UiFactory* m) {
+    return m->moveSound;
 }
 
 // REVISIT: the resource manager read through an inline getter: its spill slot comes after the inline operator='s
@@ -792,12 +792,12 @@ static inline GraphicsManagerBase* Unk_ov002_02101cd0_res() {
 // Builds the editor's screens: the top and bottom backgrounds, the help texts, the pieces bar and its folders, the
 // buttons of the touch screen and the camera buttons.
 extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
-    Unk_020ffc08* m = data_020ffc08;
+    UiFactory* m = uiFactory;
     p->unk_004 = _ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0);
     GraphicsManagerBase* g = Unk_ov002_02101cd0_res();
     BOOL puzzle = raceSetup->mode == 7 ? TRUE : FALSE;
     g->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
-    p->unk_00C = new Unk_02090a08(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 1);
+    p->unk_00C = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 1);
     Unk_02047bfc::H bg("editor/screen/ContextSensitiveTopBG");
     if (p->unk_040.ptr != 0) {
         p->unk_040.ptr->unk_10 = 0;
@@ -812,43 +812,43 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     p->unk_040.ptr->func_02070a04(0, 1);
     p->unk_040.ptr->unk_10 = 1;
     p->unk_004.ptr->func_02057ba4(p->unk_040.ptr);
-    p->unk_060 = func_02090fa4(m, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
-    p->unk_00C.ptr->func_0209073c(Unk_Ptr<Unk_0208e034>(p->unk_060));
-    p->unk_064 = func_02090e0c(m, 125, Unk_Vec2(0, 0));
-    p->unk_00C.ptr->func_0209073c(p->unk_064);
+    p->unk_060 = makeText(m, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
+    p->unk_00C.ptr->addNode(Unk_Ptr<MenuNode>(p->unk_060));
+    p->unk_064 = makeEntryNode(m, 125, Unk_Vec2(0, 0));
+    p->unk_00C.ptr->addNode(p->unk_064);
     for (int i = 0; i < 3; i++) {
-        p->unk_068[i] = func_02090fa4(m, "", FX32_CONST(100), FX32_CONST(30), 0, 0, 0, FX32_CONST(252));
-        p->unk_00C.ptr->func_0209073c(Unk_Ptr<Unk_0208e034>(p->unk_068[i]));
+        p->unk_068[i] = makeText(m, "", FX32_CONST(100), FX32_CONST(30), 0, 0, 0, FX32_CONST(252));
+        p->unk_00C.ptr->addNode(Unk_Ptr<MenuNode>(p->unk_068[i]));
     }
     for (int i = 0; i < 7; i++) {
-        p->unk_044[i] = func_02090e0c(m, 125, Unk_Vec2(0, 0));
-        p->unk_044[i].ptr->func_0208c4d8(0);
-        p->unk_00C.ptr->func_0209073c(p->unk_044[i]);
+        p->unk_044[i] = makeEntryNode(m, 125, Unk_Vec2(0, 0));
+        p->unk_044[i].ptr->setVisible(0);
+        p->unk_00C.ptr->addNode(p->unk_044[i]);
     }
-    p->unk_080 = func_02090e0c(m, 117, Unk_Vec2(FX32_CONST(115), FX32_CONST(173)));
-    p->unk_00C.ptr->func_0209073c(p->unk_080);
-    p->unk_09C = func_02090fa4(m, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
-    p->unk_00C.ptr->func_0209073c(Unk_Ptr<Unk_0208e034>(p->unk_09C));
+    p->unk_080 = makeEntryNode(m, 117, Unk_Vec2(FX32_CONST(115), FX32_CONST(173)));
+    p->unk_00C.ptr->addNode(p->unk_080);
+    p->unk_09C = makeText(m, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
+    p->unk_00C.ptr->addNode(Unk_Ptr<MenuNode>(p->unk_09C));
     g->setSpritePalette(NameId<SpriteNames>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
-    p->unk_008 = new Unk_02090a08(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 0);
-    p->unk_0A0[0] = func_02090d94(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
-    p->unk_0A0[1] = func_02090d94(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
-    p->unk_0A0[2] = func_02090d94(m, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
-    p->unk_0A0[3] = func_02090d94(m, 123, 29, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(104)));
+    p->unk_008 = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 0);
+    p->unk_0A0[0] = makeSilentButton(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
+    p->unk_0A0[1] = makeSilentButton(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
+    p->unk_0A0[2] = makeSilentButton(m, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
+    p->unk_0A0[3] = makeSilentButton(m, 123, 29, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(104)));
     for (int i = 0; i < 4; i++) {
-        p->unk_0A0[i].ptr->unk_4C = 2;
-        p->unk_008.ptr->func_0209073c(p->unk_0A0[i]);
+        p->unk_0A0[i].ptr->depth = 2;
+        p->unk_008.ptr->addNode(p->unk_0A0[i]);
     }
-    p->unk_0E0 = func_02090d94(m, 118, 31, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
+    p->unk_0E0 = makeSilentButton(m, 118, 31, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
     p->unk_0E0.ptr->unk_50 = 0;
     p->unk_0E0.ptr->unk_51 = 0;
-    p->unk_0E0.ptr->func_0208c4d8(0);
-    p->unk_008.ptr->func_0209073c(p->unk_0E0);
-    p->unk_0DC = func_02090d94(m, 119, 32, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[4]), FX32_CONST(160)));
+    p->unk_0E0.ptr->setVisible(0);
+    p->unk_008.ptr->addNode(p->unk_0E0);
+    p->unk_0DC = makeSilentButton(m, 119, 32, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[4]), FX32_CONST(160)));
     p->unk_0DC.ptr->unk_50 = 0;
     p->unk_0DC.ptr->unk_51 = 0;
-    p->unk_0DC.ptr->func_0208c4d8(0);
-    p->unk_008.ptr->func_0209073c(p->unk_0DC);
+    p->unk_0DC.ptr->setVisible(0);
+    p->unk_008.ptr->addNode(p->unk_0DC);
     s32 env = raceSetup->environment;
     const char* blocks = data_ov002_0212c9d8[env];
     const char* folders = data_ov002_0212c9c0[env];
@@ -857,35 +857,35 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     for (int i = 0; i < 5; i++) {
         const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(m);
         const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(m);
-        p->unk_0B0[i] = func_02090f14(m, NameId<SpriteNames>(blocks), 0,
+        p->unk_0B0[i] = makeSpriteNode(m, NameId<SpriteNames>(blocks), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i]), FX32_CONST(160)));
-        p->unk_0B0[i].ptr->unk_08 = i;
-        p->unk_0B0[i].ptr->unk_70 = s24;
-        p->unk_0B0[i].ptr->unk_74 = s2c;
+        p->unk_0B0[i].ptr->id = i;
+        p->unk_0B0[i].ptr->selectSound = s24;
+        p->unk_0B0[i].ptr->moveSound = s2c;
         p->unk_0B0[i].ptr->unk_50 = 0;
         p->unk_0B0[i].ptr->unk_51 = 0;
-        p->unk_0B0[i].ptr->func_0208c4d8(0);
-        p->unk_0B0[i].ptr->unk_4C = 2;
+        p->unk_0B0[i].ptr->setVisible(0);
+        p->unk_0B0[i].ptr->depth = 2;
         Unk_ov002_02101cd0_size(p->unk_0B0[i].ptr, FX32_CONST(32), FX32_CONST(32));
-        p->unk_008.ptr->func_0209073c(p->unk_0B0[i]);
-        p->unk_0C4[i] = func_02090f14(m, NameId<SpriteNames>(folders), 0,
+        p->unk_008.ptr->addNode(p->unk_0B0[i]);
+        p->unk_0C4[i] = makeSpriteNode(m, NameId<SpriteNames>(folders), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i]), FX32_CONST(160)));
-        p->unk_0C4[i].ptr->unk_70 = s24;
-        p->unk_0C4[i].ptr->unk_74 = s2c;
-        p->unk_0C4[i].ptr->unk_08 = i;
+        p->unk_0C4[i].ptr->selectSound = s24;
+        p->unk_0C4[i].ptr->moveSound = s2c;
+        p->unk_0C4[i].ptr->id = i;
         p->unk_0C4[i].ptr->unk_50 = 0;
         p->unk_0C4[i].ptr->unk_51 = 0;
-        p->unk_0C4[i].ptr->func_0208c4d8(0);
-        p->unk_0C4[i].ptr->unk_4C = 2;
+        p->unk_0C4[i].ptr->setVisible(0);
+        p->unk_0C4[i].ptr->depth = 2;
         Unk_ov002_02101cd0_size(p->unk_0C4[i].ptr, FX32_CONST(32), FX32_CONST(32));
-        p->unk_008.ptr->func_0209073c(p->unk_0C4[i]);
+        p->unk_008.ptr->addNode(p->unk_0C4[i]);
     }
-    p->unk_0B0[0].ptr->unk_4C = -2;
-    p->unk_0D8 = func_02090d94(m, 120, 0, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
-    p->unk_0D8.ptr->unk_4C = -4;
-    p->unk_0D8.ptr->unk_53 = 0;
-    p->unk_0D8.ptr->func_0208c4d8(0);
-    p->unk_008.ptr->func_0209073c(p->unk_0D8);
+    p->unk_0B0[0].ptr->depth = -2;
+    p->unk_0D8 = makeSilentButton(m, 120, 0, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
+    p->unk_0D8.ptr->depth = -4;
+    p->unk_0D8.ptr->inputEnabled = 0;
+    p->unk_0D8.ptr->setVisible(0);
+    p->unk_008.ptr->addNode(p->unk_0D8);
     func_ov002_021033a0(p);
     bg.assign("editor/screen/EditorBottomBG");
     p->unk_010 = new (data_020fbf2c) Unk_02047bfc();
@@ -897,110 +897,110 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     p->unk_010.ptr->func_02070a04(0, 1);
     p->unk_004.ptr->func_02057ba4(p->unk_010.ptr);
     for (int i = 0; i < 5; i++) {
-        p->unk_088[i] = func_02090e0c(m, 115, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(162)));
-        p->unk_088[i].ptr->unk_4C = -2;
-        p->unk_008.ptr->func_0209073c(p->unk_088[i]);
+        p->unk_088[i] = makeEntryNode(m, 115, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(162)));
+        p->unk_088[i].ptr->depth = -2;
+        p->unk_008.ptr->addNode(p->unk_088[i]);
     }
-    Unk_Ptr<Unk_0208e034> n = func_02090d94(m, 100, 6, 0, Unk_Vec2(FX32_CONST(1), FX32_CONST(160)));
-    p->unk_028 = n.ptr->unk_08;
-    p->unk_008.ptr->func_0209073c(n);
-    n = func_02090d94(m, 108, 11, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(137)));
-    n.ptr->unk_70 = m->unk_24;
-    n.ptr->unk_74 = m->unk_2C;
-    p->unk_020 = n.ptr->unk_08;
-    p->unk_008.ptr->func_0209073c(n);
-    n = func_02090d94(m, 109, 12, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(137)));
-    n.ptr->unk_70 = m->unk_24;
-    n.ptr->unk_74 = m->unk_2C;
-    p->unk_024 = n.ptr->unk_08;
-    p->unk_008.ptr->func_0209073c(n);
-    n = func_02090d94(m, 112, 9, 0, Unk_Vec2(FX32_CONST(188), FX32_CONST(161)));
-    n.ptr->unk_70 = m->unk_24;
-    n.ptr->unk_74 = m->unk_2C;
+    Unk_Ptr<MenuNode> n = makeSilentButton(m, 100, 6, 0, Unk_Vec2(FX32_CONST(1), FX32_CONST(160)));
+    p->unk_028 = n.ptr->id;
+    p->unk_008.ptr->addNode(n);
+    n = makeSilentButton(m, 108, 11, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(137)));
+    n.ptr->selectSound = m->selectSound;
+    n.ptr->moveSound = m->moveSound;
+    p->unk_020 = n.ptr->id;
+    p->unk_008.ptr->addNode(n);
+    n = makeSilentButton(m, 109, 12, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(137)));
+    n.ptr->selectSound = m->selectSound;
+    n.ptr->moveSound = m->moveSound;
+    p->unk_024 = n.ptr->id;
+    p->unk_008.ptr->addNode(n);
+    n = makeSilentButton(m, 112, 9, 0, Unk_Vec2(FX32_CONST(188), FX32_CONST(161)));
+    n.ptr->selectSound = m->selectSound;
+    n.ptr->moveSound = m->moveSound;
     n.ptr->unk_51 = 1;
-    p->unk_01C = n.ptr->unk_08;
-    p->unk_008.ptr->func_0209073c(n);
-    n = func_02090d94(m, 113, 7, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(161)));
+    p->unk_01C = n.ptr->id;
+    p->unk_008.ptr->addNode(n);
+    n = makeSilentButton(m, 113, 7, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(161)));
     n.ptr->unk_51 = 1;
-    n.ptr->unk_70 = m->unk_24;
-    n.ptr->unk_74 = m->unk_2C;
-    p->unk_018 = n.ptr->unk_08;
-    p->unk_008.ptr->func_0209073c(n);
+    n.ptr->selectSound = m->selectSound;
+    n.ptr->moveSound = m->moveSound;
+    p->unk_018 = n.ptr->id;
+    p->unk_008.ptr->addNode(n);
     if (puzzle) {
         n.ptr->unk_51 = 0;
-        n.ptr->unk_53 = 0;
-        func_02090c14(&n.ptr->unk_88[0], 43);
+        n.ptr->inputEnabled = 0;
+        setNodeSpriteCell(&n.ptr->sprites[0], 43);
     }
-    n = func_02090d94(m, 114, 8, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(161)));
+    n = makeSilentButton(m, 114, 8, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(161)));
     n.ptr->unk_51 = 1;
-    n.ptr->unk_70 = m->unk_24;
-    n.ptr->unk_74 = m->unk_2C;
-    p->unk_014 = n.ptr->unk_08;
-    p->unk_008.ptr->func_0209073c(n);
-    n = func_02090d94(m, 111, 19, 0, Unk_Vec2(FX32_CONST(232), 0));
-    n.ptr->unk_70 = m->unk_24;
-    n.ptr->unk_74 = m->unk_2C;
-    p->unk_008.ptr->func_0209073c(n);
-    n = func_02090d94(m, 110, 18, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(24)));
-    n.ptr->unk_70 = m->unk_24;
-    n.ptr->unk_74 = m->unk_2C;
-    p->unk_008.ptr->func_0209073c(n);
-    p->unk_02C = func_02090d94(m, 116, 14, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(80)));
-    p->unk_008.ptr->func_0209073c(p->unk_02C);
+    n.ptr->selectSound = m->selectSound;
+    n.ptr->moveSound = m->moveSound;
+    p->unk_014 = n.ptr->id;
+    p->unk_008.ptr->addNode(n);
+    n = makeSilentButton(m, 111, 19, 0, Unk_Vec2(FX32_CONST(232), 0));
+    n.ptr->selectSound = m->selectSound;
+    n.ptr->moveSound = m->moveSound;
+    p->unk_008.ptr->addNode(n);
+    n = makeSilentButton(m, 110, 18, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(24)));
+    n.ptr->selectSound = m->selectSound;
+    n.ptr->moveSound = m->moveSound;
+    p->unk_008.ptr->addNode(n);
+    p->unk_02C = makeSilentButton(m, 116, 14, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(80)));
+    p->unk_008.ptr->addNode(p->unk_02C);
     p->unk_07C = 600;
     p->unk_105 = 1;
-    p->unk_100 = func_02090d94(m, 106, 35, 0, Unk_Vec2(0, 0));
-    p->unk_100.ptr->unk_4C = 2;
-    p->unk_100.ptr->unk_70 = m->unk_24;
-    p->unk_100.ptr->unk_74 = m->unk_2C;
-    p->unk_008.ptr->func_0209073c(p->unk_100);
+    p->unk_100 = makeSilentButton(m, 106, 35, 0, Unk_Vec2(0, 0));
+    p->unk_100.ptr->depth = 2;
+    p->unk_100.ptr->selectSound = m->selectSound;
+    p->unk_100.ptr->moveSound = m->moveSound;
+    p->unk_008.ptr->addNode(p->unk_100);
     p->unk_0E4 = 0;
     s32 x = 0;
     if (!puzzle) {
-        p->unk_0E8[p->unk_0E4++] = func_02090d94(m, 105, 20, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 105, 20, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
-        p->unk_0E8[p->unk_0E4++] = func_02090d94(m, 102, 16, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 102, 16, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
-        p->unk_0E8[p->unk_0E4++] = func_02090d94(m, 103, 17, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 103, 17, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
     }
-    p->unk_0E8[p->unk_0E4++] = func_02090d94(m, 104, 13, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
-    p->unk_0E8[p->unk_0E4++] = func_02090d94(m, 101, 5, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x + 24), 0));
+    p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 104, 13, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+    p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 101, 5, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x + 24), 0));
     x += 48;
-    p->unk_0E8[p->unk_0E4++] = func_02090d94(m, 107, 35, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+    p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 107, 35, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
     for (int i = 0; i < p->unk_0E4; i++) {
         const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(m);
         const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(m);
-        p->unk_0E8[i].ptr->unk_70 = s24;
-        p->unk_0E8[i].ptr->unk_74 = s2c;
-        p->unk_008.ptr->func_0209073c(p->unk_0E8[i]);
+        p->unk_0E8[i].ptr->selectSound = s24;
+        p->unk_0E8[i].ptr->moveSound = s2c;
+        p->unk_008.ptr->addNode(p->unk_0E8[i]);
     }
-    p->unk_108 = func_02090d94(m, 121, 33, 0, Unk_Vec2(FX32_CONST(206), 0));
-    p->unk_108.ptr->unk_4C = 2;
-    p->unk_008.ptr->func_0209073c(p->unk_108);
-    p->unk_10C = func_02090d94(m, 122, 34, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
-    p->unk_10C.ptr->unk_4C = 2;
-    p->unk_008.ptr->func_0209073c(p->unk_10C);
+    p->unk_108 = makeSilentButton(m, 121, 33, 0, Unk_Vec2(FX32_CONST(206), 0));
+    p->unk_108.ptr->depth = 2;
+    p->unk_008.ptr->addNode(p->unk_108);
+    p->unk_10C = makeSilentButton(m, 122, 34, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
+    p->unk_10C.ptr->depth = 2;
+    p->unk_008.ptr->addNode(p->unk_10C);
     if (puzzle) {
         for (int i = 0; i < 5; i++) {
             u8 stock = p->unk_140->unk_50[i];
             if (stock != 255) {
                 char buf[3];
                 snprintf(buf, 3, "%d", stock);
-                p->unk_118[i] = func_02090fa4(m, buf, Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(174), 1, 0,
+                p->unk_118[i] = makeText(m, buf, Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(174), 1, 0,
                                               0, FX32_CONST(252));
-                p->unk_118[i]->unk_4C = -2;
-                p->unk_008.ptr->func_0209073c(Unk_Ptr<Unk_0208e034>(p->unk_118[i]));
+                p->unk_118[i]->depth = -2;
+                p->unk_008.ptr->addNode(Unk_Ptr<MenuNode>(p->unk_118[i]));
             }
         }
     }
     func_ov002_02101d0c(p, 1);
-    p->unk_108.ptr->func_0208c4d8(0);
-    p->unk_10C.ptr->func_0208c4d8(0);
+    p->unk_108.ptr->setVisible(0);
+    p->unk_10C.ptr->setVisible(0);
     p->unk_110 = 0;
     p->unk_03D = 0;
     for (int i = 0; i < 4; i++) {
-        p->unk_0A0[i].ptr->func_0208c4d8(0);
+        p->unk_0A0[i].ptr->setVisible(0);
     }
     func_ov002_02102c28(p, NameId<Unk_020e54cc>("TopFolder"));
     if (puzzle) {
@@ -1015,7 +1015,7 @@ extern "C" void func_ov002_02103fdc(Unk_ov002_0212e240* p) {
         p->unk_040.ptr->unk_10 = 0;
     }
     if (p->unk_00C.ptr != 0) {
-        p->unk_00C.ptr->func_02090460(0);
+        p->unk_00C.ptr->setNodesVisible(0);
     }
     func_ov002_02103f2c(p);
 }
@@ -1025,20 +1025,20 @@ extern "C" void func_ov002_02103fbc(Unk_ov002_0212e240* p) {
         p->unk_040.ptr->unk_10 = 0;
     }
     if (p->unk_00C.ptr != 0) {
-        p->unk_00C.ptr->func_02090460(0);
+        p->unk_00C.ptr->setNodesVisible(0);
     }
 }
 
 extern "C" void func_ov002_02103f2c(Unk_ov002_0212e240* p) {
-    p->unk_008.ptr->func_02090460(0);
+    p->unk_008.ptr->setNodesVisible(0);
     data_027e04a0->func_01ff897c();
     if (p->unk_104 != 0) {
         for (int i = 0; i < p->unk_0E4; i++) {
-            p->unk_0E8[i].ptr->func_0208c6d4();
+            p->unk_0E8[i].ptr->finishMoves();
         }
         if (p->unk_105 != 0) {
             for (int i = 0; i < p->unk_0E4 - 1; i++) {
-                p->unk_0E8[i].ptr->unk_53 = 1;
+                p->unk_0E8[i].ptr->inputEnabled = 1;
             }
         }
         p->unk_104 = 0;
@@ -1060,15 +1060,15 @@ extern "C" void func_ov002_02103e24(Unk_ov002_0212e240* p, BOOL reload) {
         p->unk_010.ptr->unk_10 = 1;
     }
     if (p->unk_00C.ptr != 0) {
-        p->unk_00C.ptr->func_02090460(1);
+        p->unk_00C.ptr->setNodesVisible(1);
     }
-    p->unk_008.ptr->func_02090460(1);
+    p->unk_008.ptr->setNodesVisible(1);
     p->unk_03D = 0;
     for (int i = 0; i < 4; i++) {
-        p->unk_0A0[i].ptr->func_0208c4d8(0);
+        p->unk_0A0[i].ptr->setVisible(0);
     }
-    p->unk_108.ptr->func_0208c4d8(0);
-    p->unk_10C.ptr->func_0208c4d8(0);
+    p->unk_108.ptr->setVisible(0);
+    p->unk_10C.ptr->setVisible(0);
     p->unk_110 = 0;
     func_ov002_02101d0c(p, p->unk_105);
     func_ov002_02102c28(p, p->unk_140->unk_00);
@@ -1081,9 +1081,9 @@ extern "C" void func_ov002_02103a00(Unk_ov002_0212e240* p) {
         delete p->unk_134[i];
     }
     for (int i = 0; i < 5; i++) {
-        p->unk_0C4[i].ptr->func_0208c4d8(0);
+        p->unk_0C4[i].ptr->setVisible(0);
         p->unk_0C4[i] = 0;
-        p->unk_0B0[i].ptr->func_0208c4d8(0);
+        p->unk_0B0[i].ptr->setVisible(0);
         p->unk_0B0[i] = 0;
     }
     p->unk_0D8 = 0;
@@ -1104,7 +1104,7 @@ extern "C" void func_ov002_02103a00(Unk_ov002_0212e240* p) {
     p->unk_134.clear();
     p->unk_140 = 0;
     if (p->unk_00C.ptr != 0) {
-        p->unk_00C.ptr->func_0209059c();
+        p->unk_00C.ptr->removeAllNodes();
     }
     p->unk_00C = 0;
     if (p->unk_010.ptr != 0) {
@@ -1112,7 +1112,7 @@ extern "C" void func_ov002_02103a00(Unk_ov002_0212e240* p) {
     }
     p->unk_010 = 0;
     if (p->unk_008.ptr != 0) {
-        p->unk_008.ptr->func_0209059c();
+        p->unk_008.ptr->removeAllNodes();
     }
     p->unk_008 = 0;
     if (p->unk_040.ptr != 0) {
@@ -1125,12 +1125,12 @@ extern "C" void func_ov002_02103a00(Unk_ov002_0212e240* p) {
 extern "C" void func_ov002_021039a0(Unk_ov002_0212e240* p, u8 a) {
     p->unk_03D = a;
     for (int i = 0; i < 4; i++) {
-        p->unk_0A0[i].ptr->func_0208c4d8(a);
+        p->unk_0A0[i].ptr->setVisible(a);
     }
     if (a != 0) {
-        p->unk_0D8.ptr->func_0208c4d8(0);
-        p->unk_108.ptr->func_0208c4d8(0);
-        p->unk_10C.ptr->func_0208c4d8(0);
+        p->unk_0D8.ptr->setVisible(0);
+        p->unk_108.ptr->setVisible(0);
+        p->unk_10C.ptr->setVisible(0);
         p->unk_110 = 0;
     }
 }
@@ -1138,47 +1138,47 @@ extern "C" void func_ov002_021039a0(Unk_ov002_0212e240* p, u8 a) {
 extern "C" void func_ov002_0210373c(Unk_ov002_0212e240* p, s32 mode) {
     switch (mode) {
     case 2:
-        p->unk_008.ptr->func_02090060(p->unk_014)->func_0208baf0();
-        p->unk_008.ptr->func_02090060(p->unk_018)->func_0208bc50();
-        p->unk_008.ptr->func_02090060(p->unk_01C)->func_0208bc50();
+        p->unk_008.ptr->findNode(p->unk_014)->showPressedCells();
+        p->unk_008.ptr->findNode(p->unk_018)->showIdleCells();
+        p->unk_008.ptr->findNode(p->unk_01C)->showIdleCells();
         break;
     case 0:
-        p->unk_008.ptr->func_02090060(p->unk_014)->func_0208bc50();
-        p->unk_008.ptr->func_02090060(p->unk_018)->func_0208baf0();
-        p->unk_008.ptr->func_02090060(p->unk_01C)->func_0208bc50();
+        p->unk_008.ptr->findNode(p->unk_014)->showIdleCells();
+        p->unk_008.ptr->findNode(p->unk_018)->showPressedCells();
+        p->unk_008.ptr->findNode(p->unk_01C)->showIdleCells();
         break;
     case 1:
-        p->unk_008.ptr->func_02090060(p->unk_014)->func_0208bc50();
-        p->unk_008.ptr->func_02090060(p->unk_018)->func_0208bc50();
-        p->unk_008.ptr->func_02090060(p->unk_01C)->func_0208bc50();
+        p->unk_008.ptr->findNode(p->unk_014)->showIdleCells();
+        p->unk_008.ptr->findNode(p->unk_018)->showIdleCells();
+        p->unk_008.ptr->findNode(p->unk_01C)->showIdleCells();
         break;
     case 3:
-        p->unk_008.ptr->func_02090060(p->unk_014)->func_0208bc50();
-        p->unk_008.ptr->func_02090060(p->unk_018)->func_0208bc50();
-        p->unk_008.ptr->func_02090060(p->unk_01C)->func_0208baf0();
+        p->unk_008.ptr->findNode(p->unk_014)->showIdleCells();
+        p->unk_008.ptr->findNode(p->unk_018)->showIdleCells();
+        p->unk_008.ptr->findNode(p->unk_01C)->showPressedCells();
         break;
     }
 }
 
 extern "C" void func_ov002_021036ec(Unk_ov002_0212e240* p, u8 a) {
-    Unk_0203fb84_T<Unk_0208e034> n = _ZN12Unk_02090a0813func_02090060Em(p->unk_008.ptr, p->unk_020);
+    Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->unk_008.ptr, p->unk_020);
     if (a != 0) {
-        n.ptr->func_0208bc50();
-        n.ptr->unk_53 = a;
+        n.ptr->showIdleCells();
+        n.ptr->inputEnabled = a;
     } else {
         n.ptr->func_0208bd00();
-        n.ptr->unk_53 = a;
+        n.ptr->inputEnabled = a;
     }
 }
 
 extern "C" void func_ov002_0210369c(Unk_ov002_0212e240* p, u8 a) {
-    Unk_0203fb84_T<Unk_0208e034> n = _ZN12Unk_02090a0813func_02090060Em(p->unk_008.ptr, p->unk_024);
+    Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->unk_008.ptr, p->unk_024);
     if (a != 0) {
-        n.ptr->func_0208bc50();
-        n.ptr->unk_53 = a;
+        n.ptr->showIdleCells();
+        n.ptr->inputEnabled = a;
     } else {
         n.ptr->func_0208bd00();
-        n.ptr->unk_53 = a;
+        n.ptr->inputEnabled = a;
     }
 }
 
@@ -1187,7 +1187,7 @@ extern "C" void func_ov002_021035dc(Unk_ov002_0212e240* p) {
     s32 cnt = g->unk_2170;
     char buf[4];
     snprintf(buf, 4, "%d", cnt);
-    p->unk_09C->func_0208fbfc(buf);
+    p->unk_09C->setText(buf);
     fx32 ratio = FX_Div((fx32)((double)(cnt << 12) + 0.5), FX32_CONST(126));
     fx32 v = FX_MulInline(ratio, FX32_CONST(10));
     if (v < 0) {
@@ -1368,15 +1368,15 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
 }
 
 extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Folder* folder, u8 show) {
-    p->unk_0D8.ptr->func_0208c4d8(0);
+    p->unk_0D8.ptr->setVisible(0);
     if (!show) {
         for (int i = 0; i < 5; i++) {
-            p->unk_0C4[i].ptr->func_0208c4d8(0);
-            p->unk_0B0[i].ptr->func_0208c4d8(0);
-            p->unk_088[i].ptr->func_0208c4d8(0);
+            p->unk_0C4[i].ptr->setVisible(0);
+            p->unk_0B0[i].ptr->setVisible(0);
+            p->unk_088[i].ptr->setVisible(0);
         }
-        p->unk_0E0.ptr->func_0208c4d8(0);
-        p->unk_0DC.ptr->func_0208c4d8(0);
+        p->unk_0E0.ptr->setVisible(0);
+        p->unk_0DC.ptr->setVisible(0);
         return;
     }
     // REVISIT: `locked` set to 0 and then to the call's result gives the ROM's `movs r0, #0` before the test (an
@@ -1390,11 +1390,11 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
         i = 1;
         end = 4;
         offset = folder->unk_09 - 1;
-        p->unk_0E0.ptr->func_0208c4d8(1);
-        p->unk_0DC.ptr->func_0208c4d8(1);
+        p->unk_0E0.ptr->setVisible(1);
+        p->unk_0DC.ptr->setVisible(1);
         if (raceSetup->mode == 7) {
-            p->unk_118[0]->func_0208c4d8(0);
-            p->unk_118[4]->func_0208c4d8(0);
+            p->unk_118[0]->setVisible(0);
+            p->unk_118[4]->setVisible(0);
         }
     }
     Progression* prog = progression;
@@ -1403,33 +1403,33 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
         s16 piece = folder->unk_14[idx];
         if (piece != -1) {
             if (piece == 255) {
-                func_02090c14(&p->unk_0C4[i].ptr->unk_88[0], folder->unk_0A[idx]);
-                p->unk_0C4[i].ptr->func_0208c4d8(1);
+                setNodeSpriteCell(&p->unk_0C4[i].ptr->sprites[0], folder->unk_0A[idx]);
+                p->unk_0C4[i].ptr->setVisible(1);
             } else {
-                func_02090c14(&p->unk_0B0[i].ptr->unk_88[0], (u8)piece);
-                p->unk_0B0[i].ptr->func_0208c4d8(1);
+                setNodeSpriteCell(&p->unk_0B0[i].ptr->sprites[0], (u8)piece);
+                p->unk_0B0[i].ptr->setVisible(1);
                 locked = 0;
                 if (raceSetup->mode != 7) {
                     locked = isBlockLocked(prog, raceSetup->environment, (u8)folder->unk_14[idx]);
                 }
                 if (locked) {
-                    p->unk_0B0[i].ptr->unk_70 = NameId<SoundNames>((const char*)0);
+                    p->unk_0B0[i].ptr->selectSound = NameId<SoundNames>((const char*)0);
                 } else {
-                    p->unk_0B0[i].ptr->unk_70 = data_020ffc08->unk_24;
+                    p->unk_0B0[i].ptr->selectSound = uiFactory->selectSound;
                 }
             }
             locked = 0;
             if (raceSetup->mode != 7) {
                 locked = isBlockLocked(progression, raceSetup->environment, (u8)folder->unk_14[idx]);
             }
-            p->unk_088[i].ptr->func_0208c4d8(locked != 0);
+            p->unk_088[i].ptr->setVisible(locked != 0);
             if (raceSetup->mode == 7) {
                 char buf[4];
                 snprintf(buf, 4, "%d", folder->unk_50[idx]);
-                p->unk_118[i]->func_0208fbfc(buf);
+                p->unk_118[i]->setText(buf);
             }
         } else {
-            p->unk_088[i].ptr->func_0208c4d8(0);
+            p->unk_088[i].ptr->setVisible(0);
         }
     }
 }
@@ -1446,13 +1446,13 @@ extern "C" void func_ov002_02102c28(Unk_ov002_0212e240* p, const NameId<Unk_020e
     }
     p->unk_140 = found;
     {
-        Unk_0203fb84_T<Unk_0208e034> n = _ZN12Unk_02090a0813func_02090060Em(p->unk_008.ptr, p->unk_028);
+        Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->unk_008.ptr, p->unk_028);
         if (p->unk_140->unk_04 == NameId<Unk_020e54cc>((const char*)0)) {
             n.ptr->func_0208bd00();
-            n.ptr->unk_53 = 0;
-        } else if (n.ptr->unk_53 == 0) {
-            n.ptr->unk_53 = 1;
-            n.ptr->func_0208bc50();
+            n.ptr->inputEnabled = 0;
+        } else if (n.ptr->inputEnabled == 0) {
+            n.ptr->inputEnabled = 1;
+            n.ptr->showIdleCells();
         }
     }
     func_ov002_02102d1c(p, p->unk_140, 1);
@@ -1476,147 +1476,147 @@ extern "C" void func_ov002_02101e68(Unk_ov002_0212e240* p, int help, int force) 
     p->unk_078 = 600;
     p->unk_074 = help;
     for (int i = 0; i < 7; i++) {
-        p->unk_044[i].ptr->func_0208c4d8(0);
+        p->unk_044[i].ptr->setVisible(0);
     }
     for (int i = 0; i < 3; i++) {
-        p->unk_068[i]->func_0208c4d8(0);
+        p->unk_068[i]->setVisible(0);
     }
     Unk_Vec2 title(FX32_CONST(210), 0);
     switch (p->unk_074) {
     case 21: {
-        p->unk_060->func_0208fd64("HelpCameraTitle");
+        p->unk_060->setTextByName("HelpCameraTitle");
         func_ov002_02101dfc(p, -1, 18, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
         func_ov002_02101dfc(p, 0, (u8)data_ov002_0212b62c[p->unk_03C][0], &a);
-        p->unk_068[0]->unk_A0 = FX32_CONST(160);
-        p->unk_068[0]->func_0208fd64("HelpCamera1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(160);
+        p->unk_068[0]->setTextByName("HelpCamera1");
+        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
         func_ov002_02101dfc(p, 1, (u8)data_ov002_0212b62c[p->unk_03C][1], &b);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(93));
         func_ov002_02101dfc(p, 2, 9, &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(86));
         func_ov002_02101dfc(p, 3, 2, &d);
-        p->unk_068[1]->unk_A0 = FX32_CONST(130);
-        p->unk_068[1]->func_0208fd64("HelpCamera2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(100), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(130);
+        p->unk_068[1]->setTextByName("HelpCamera2");
+        p->unk_068[1]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(100));
+        p->unk_068[1]->setVisible(1);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 4, (u8)data_ov002_0212b62c[p->unk_03C][1], &e);
         Unk_Vec2 f(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
         func_ov002_02101dfc(p, 5, 9, &f);
         Unk_Vec2 g(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 6, (u8)data_ov002_0212b62c[p->unk_03C][3], &g);
-        p->unk_068[2]->unk_A0 = FX32_CONST(130);
-        p->unk_068[2]->func_0208fd64("HelpCamera3");
-        p->unk_068[2]->func_0208c7bc(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->func_0208c4d8(1);
+        p->unk_068[2]->wrapWidth = FX32_CONST(130);
+        p->unk_068[2]->setTextByName("HelpCamera3");
+        p->unk_068[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        p->unk_068[2]->setVisible(1);
         break;
     }
     case 18:
-        p->unk_060->func_0208fd64("HelpTestTitle");
+        p->unk_060->setTextByName("HelpTestTitle");
         func_ov002_02101dfc(p, -1, 19, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpTest1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpTest1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 22: {
-        p->unk_060->func_0208fd64("HelpBlockPlacingTitle");
+        p->unk_060->setTextByName("HelpBlockPlacingTitle");
         func_ov002_02101dfc(p, -1, 23, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
         func_ov002_02101dfc(p, 0, (u8)data_ov002_0212b62c[p->unk_03C][0], &a);
-        p->unk_068[0]->unk_A0 = FX32_CONST(130);
-        p->unk_068[0]->func_0208fd64("HelpBlockPlacing1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(130);
+        p->unk_068[0]->setTextByName("HelpBlockPlacing1");
+        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
         func_ov002_02101dfc(p, 1, 2, &b);
-        p->unk_068[1]->unk_A0 = FX32_CONST(130);
-        p->unk_068[1]->func_0208fd64("HelpBlockPlacing2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(130);
+        p->unk_068[1]->setTextByName("HelpBlockPlacing2");
+        p->unk_068[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        p->unk_068[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 4, (u8)data_ov002_0212b62c[p->unk_03C][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
         func_ov002_02101dfc(p, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 6, (u8)data_ov002_0212b62c[p->unk_03C][0], &e);
-        p->unk_068[2]->unk_A0 = FX32_CONST(130);
-        p->unk_068[2]->func_0208fd64("HelpBlockPlacing3");
-        p->unk_068[2]->func_0208c7bc(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->func_0208c4d8(1);
+        p->unk_068[2]->wrapWidth = FX32_CONST(130);
+        p->unk_068[2]->setTextByName("HelpBlockPlacing3");
+        p->unk_068[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        p->unk_068[2]->setVisible(1);
         break;
     }
     case 23: {
-        p->unk_060->func_0208fd64("HelpPlacingVehicleTitle");
+        p->unk_060->setTextByName("HelpPlacingVehicleTitle");
         func_ov002_02101dfc(p, -1, 19, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
         func_ov002_02101dfc(p, 0, (u8)data_ov002_0212b62c[p->unk_03C][0], &a);
-        p->unk_068[0]->unk_A0 = FX32_CONST(130);
-        p->unk_068[0]->func_0208fd64("HelpPlacingVehicle1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(130);
+        p->unk_068[0]->setTextByName("HelpPlacingVehicle1");
+        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
         func_ov002_02101dfc(p, 1, 2, &b);
-        p->unk_068[1]->unk_A0 = FX32_CONST(130);
-        p->unk_068[1]->func_0208fd64("HelpPlacingVehicle2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(130);
+        p->unk_068[1]->setTextByName("HelpPlacingVehicle2");
+        p->unk_068[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        p->unk_068[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 4, (u8)data_ov002_0212b62c[p->unk_03C][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
         func_ov002_02101dfc(p, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 6, (u8)data_ov002_0212b62c[p->unk_03C][0], &e);
-        p->unk_068[2]->unk_A0 = FX32_CONST(130);
-        p->unk_068[2]->func_0208fd64("HelpPlacingVehicle3");
-        p->unk_068[2]->func_0208c7bc(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->func_0208c4d8(1);
+        p->unk_068[2]->wrapWidth = FX32_CONST(130);
+        p->unk_068[2]->setTextByName("HelpPlacingVehicle3");
+        p->unk_068[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        p->unk_068[2]->setVisible(1);
         break;
     }
     case 20:
-        p->unk_060->func_0208fd64("HelpObjectivesTitle");
+        p->unk_060->setTextByName("HelpObjectivesTitle");
         func_ov002_02101dfc(p, -1, 27, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpObjectives1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
-        p->unk_068[1]->unk_A0 = FX32_CONST(220);
-        p->unk_068[1]->func_0208fd64("HelpObjectives2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(20), FX32_CONST(100));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpObjectives1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(220);
+        p->unk_068[1]->setTextByName("HelpObjectives2");
+        p->unk_068[1]->setPos(FX32_CONST(20), FX32_CONST(100));
+        p->unk_068[1]->setVisible(1);
         break;
     case 19:
-        p->unk_060->func_0208fd64("HelpValidateTitle");
+        p->unk_060->setTextByName("HelpValidateTitle");
         func_ov002_02101dfc(p, -1, 21, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpValidate1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpValidate1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 6: {
-        p->unk_060->func_0208fd64("HelpBlockTitle");
+        p->unk_060->setTextByName("HelpBlockTitle");
         func_ov002_02101dfc(p, -1, 22, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
         func_ov002_02101dfc(p, 0, 5, &a);
-        p->unk_068[0]->unk_A0 = FX32_CONST(160);
-        p->unk_068[0]->func_0208fd64("HelpBlock1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(160);
+        p->unk_068[0]->setTextByName("HelpBlock1");
+        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
         func_ov002_02101dfc(p, 1, 6, &b);
-        p->unk_068[1]->unk_A0 = FX32_CONST(130);
-        p->unk_068[1]->func_0208fd64("HelpBlock2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(130);
+        p->unk_068[1]->setTextByName("HelpBlock2");
+        p->unk_068[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        p->unk_068[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 4, 7, &c);
-        p->unk_068[2]->unk_A0 = FX32_CONST(130);
-        p->unk_068[2]->func_0208fd64("HelpBlock3");
-        p->unk_068[2]->func_0208c7bc(FX32_CONST(51), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->func_0208c4d8(1);
+        p->unk_068[2]->wrapWidth = FX32_CONST(130);
+        p->unk_068[2]->setTextByName("HelpBlock3");
+        p->unk_068[2]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(140));
+        p->unk_068[2]->setVisible(1);
         break;
     }
     case 0:
@@ -1624,153 +1624,153 @@ extern "C" void func_ov002_02101e68(Unk_ov002_0212e240* p, int help, int force) 
     case 2:
     case 3:
     case 4:
-        p->unk_060->func_0208fd64("HelpDragDropTitle");
+        p->unk_060->setTextByName("HelpDragDropTitle");
         func_ov002_02101dfc(p, -1, 23, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpDragDrop1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpDragDrop1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 9:
-        p->unk_060->func_0208fd64("HelpSelectTitle");
+        p->unk_060->setTextByName("HelpSelectTitle");
         func_ov002_02101dfc(p, -1, 26, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpSelect1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpSelect1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 25: {
-        p->unk_060->func_0208fd64("HelpSelect2Title");
+        p->unk_060->setTextByName("HelpSelect2Title");
         func_ov002_02101dfc(p, -1, 26, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
         func_ov002_02101dfc(p, 0, 17, &a);
-        p->unk_068[0]->unk_A0 = FX32_CONST(130);
-        p->unk_068[0]->func_0208fd64("HelpSelect2_1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(130);
+        p->unk_068[0]->setTextByName("HelpSelect2_1");
+        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
         func_ov002_02101dfc(p, 1, 14, &b);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(86));
         func_ov002_02101dfc(p, 2, 32, &c);
-        p->unk_068[1]->unk_A0 = FX32_CONST(130);
-        p->unk_068[1]->func_0208fd64("HelpSelect2_2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(95), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(130);
+        p->unk_068[1]->setTextByName("HelpSelect2_2");
+        p->unk_068[1]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(100));
+        p->unk_068[1]->setVisible(1);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 4, 16, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 5, 15, &e);
-        p->unk_068[2]->unk_A0 = FX32_CONST(130);
-        p->unk_068[2]->func_0208fd64("HelpSelect2_3");
-        p->unk_068[2]->func_0208c7bc(FX32_CONST(95), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->func_0208c4d8(1);
+        p->unk_068[2]->wrapWidth = FX32_CONST(130);
+        p->unk_068[2]->setTextByName("HelpSelect2_3");
+        p->unk_068[2]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(140));
+        p->unk_068[2]->setVisible(1);
         break;
     }
     case 26: {
-        p->unk_060->func_0208fd64("HelpSelect3Title");
+        p->unk_060->setTextByName("HelpSelect3Title");
         func_ov002_02101dfc(p, -1, 26, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
         func_ov002_02101dfc(p, 0, (u8)data_ov002_0212b62c[p->unk_03C][0], &a);
-        p->unk_068[0]->unk_A0 = FX32_CONST(130);
-        p->unk_068[0]->func_0208fd64("HelpSelect3_1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(130);
+        p->unk_068[0]->setTextByName("HelpSelect3_1");
+        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
         func_ov002_02101dfc(p, 1, 2, &b);
-        p->unk_068[1]->unk_A0 = FX32_CONST(130);
-        p->unk_068[1]->func_0208fd64("HelpSelect3_2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(130);
+        p->unk_068[1]->setTextByName("HelpSelect3_2");
+        p->unk_068[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        p->unk_068[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 4, (u8)data_ov002_0212b62c[p->unk_03C][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
         func_ov002_02101dfc(p, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
         func_ov002_02101dfc(p, 6, (u8)data_ov002_0212b62c[p->unk_03C][0], &e);
-        p->unk_068[2]->unk_A0 = FX32_CONST(130);
-        p->unk_068[2]->func_0208fd64("HelpSelect3_3");
-        p->unk_068[2]->func_0208c7bc(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->func_0208c4d8(1);
+        p->unk_068[2]->wrapWidth = FX32_CONST(130);
+        p->unk_068[2]->setTextByName("HelpSelect3_3");
+        p->unk_068[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        p->unk_068[2]->setVisible(1);
         break;
     }
     case 7:
-        p->unk_060->func_0208fd64("HelpFreedrawTitle");
+        p->unk_060->setTextByName("HelpFreedrawTitle");
         func_ov002_02101dfc(p, -1, 28, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpFreedraw1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpFreedraw1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 13:
-        p->unk_060->func_0208fd64("HelpClearAllTitle");
+        p->unk_060->setTextByName("HelpClearAllTitle");
         func_ov002_02101dfc(p, -1, 30, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpClearAll1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpClearAll1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 5:
-        p->unk_060->func_0208fd64("HelpExitTitle");
+        p->unk_060->setTextByName("HelpExitTitle");
         func_ov002_02101dfc(p, -1, 31, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpExit1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpExit1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 17:
-        p->unk_060->func_0208fd64("HelpLoadTitle");
+        p->unk_060->setTextByName("HelpLoadTitle");
         func_ov002_02101dfc(p, -1, 34, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpLoad1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpLoad1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 16:
-        p->unk_060->func_0208fd64("HelpSaveTitle");
+        p->unk_060->setTextByName("HelpSaveTitle");
         func_ov002_02101dfc(p, -1, 33, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpSave1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpSave1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
         break;
     case 24:
-        p->unk_060->func_0208fd64("HelpPuzzleTitle");
+        p->unk_060->setTextByName("HelpPuzzleTitle");
         func_ov002_02101dfc(p, -1, 35, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpPuzzle1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
-        p->unk_068[1]->unk_A0 = FX32_CONST(220);
-        p->unk_068[1]->func_0208fd64("HelpPuzzle2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(20), Unk_ov002_02101cd0_FX(105));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpPuzzle1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(220);
+        p->unk_068[1]->setTextByName("HelpPuzzle2");
+        p->unk_068[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(105));
+        p->unk_068[1]->setVisible(1);
         break;
     case 8:
-        p->unk_060->func_0208fd64("HelpDeleteTitle");
+        p->unk_060->setTextByName("HelpDeleteTitle");
         func_ov002_02101dfc(p, -1, 29, &title);
-        p->unk_068[0]->unk_A0 = FX32_CONST(220);
-        p->unk_068[0]->func_0208fd64("HelpDelete1");
-        p->unk_068[0]->func_0208c7bc(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->func_0208c4d8(1);
-        p->unk_068[1]->unk_A0 = FX32_CONST(220);
-        p->unk_068[1]->func_0208fd64("HelpDelete2");
-        p->unk_068[1]->func_0208c7bc(FX32_CONST(20), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->func_0208c4d8(1);
+        p->unk_068[0]->wrapWidth = FX32_CONST(220);
+        p->unk_068[0]->setTextByName("HelpDelete1");
+        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->unk_068[0]->setVisible(1);
+        p->unk_068[1]->wrapWidth = FX32_CONST(220);
+        p->unk_068[1]->setTextByName("HelpDelete2");
+        p->unk_068[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(100));
+        p->unk_068[1]->setVisible(1);
         break;
     }
 }
 
 extern "C" void func_ov002_02101dfc(Unk_ov002_0212e240* p, s32 idx, u16 cell, const Unk_Vec2* pos) {
     if (idx < 0) {
-        Unk_0208b3b8& g = p->unk_064.ptr->unk_88[0];
-        g.unk_0C.ptr->unk_10 = 1;
-        g.unk_0C.ptr->setUnk2C(pos->x, pos->y);
-        g.unk_0C.ptr->setUnk46(cell);
+        NodeSprite& g = p->unk_064.ptr->sprites[0];
+        g.sprite.ptr->unk_10 = 1;
+        g.sprite.ptr->setPos(pos->x, pos->y);
+        g.sprite.ptr->setCell(cell);
     } else {
-        Unk_0208b3b8& g = p->unk_044[idx].ptr->unk_88[0];
-        p->unk_044[idx].ptr->func_0208c4d8(1);
-        g.unk_0C.ptr->setUnk2C(pos->x, pos->y);
-        g.unk_0C.ptr->setUnk46(cell);
+        NodeSprite& g = p->unk_044[idx].ptr->sprites[0];
+        p->unk_044[idx].ptr->setVisible(1);
+        g.sprite.ptr->setPos(pos->x, pos->y);
+        g.sprite.ptr->setCell(cell);
     }
 }
 
@@ -1780,14 +1780,14 @@ extern "C" void func_ov002_02101d0c(Unk_ov002_0212e240* p, u8 show) {
     }
     if (show != 0) {
         for (int i = 0; i < p->unk_0E4; i++) {
-            p->unk_0E8[i].ptr->func_0208c7ec((fx32)((double)((i * 24) << 12) + 0.5), 0, 20);
+            p->unk_0E8[i].ptr->moveTo((fx32)((double)((i * 24) << 12) + 0.5), 0, 20);
         }
         p->unk_07C = 600;
     } else {
         for (int i = 0; i < p->unk_0E4; i++) {
-            p->unk_0E8[i].ptr->func_0208c7ec((fx32)((double)((i * 24 - p->unk_0E4 * 24) << 12) + 0.5), 0, 20);
+            p->unk_0E8[i].ptr->moveTo((fx32)((double)((i * 24 - p->unk_0E4 * 24) << 12) + 0.5), 0, 20);
             if (i != p->unk_0E4 - 1) {
-                p->unk_0E8[i].ptr->unk_53 = 0;
+                p->unk_0E8[i].ptr->inputEnabled = 0;
             }
         }
     }
@@ -1799,7 +1799,7 @@ extern "C" void func_ov002_02101cd0(Unk_ov002_0212e240* p, u8 a) {
     if (a != 0 && p->unk_03D != 0) {
         return;
     }
-    p->unk_108.ptr->func_0208c4d8(a);
-    p->unk_10C.ptr->func_0208c4d8(a);
+    p->unk_108.ptr->setVisible(a);
+    p->unk_10C.ptr->setVisible(a);
     p->unk_110 = a;
 }

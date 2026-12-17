@@ -26,11 +26,11 @@ struct HudTimer {
 
 // Three digit sprites (race + 0x2c).
 struct Unk_020b1770 {
-    typedef Unk_02070894::H H;
+    typedef Visual2dSprite::H H;
 
     u8 unk_00;
     u8 unk_01;
-    Unk_0203fb84_T<Unk_02070894> unk_04[3];
+    Unk_0203fb84_T<Visual2dSprite> unk_04[3];
 
     Unk_020b1770();
     ~Unk_020b1770();
@@ -43,14 +43,14 @@ struct Unk_020b1770 {
 
 // Five digit sprites (race + 0x04): unk_04 (-1 for none) of unk_08.
 struct Unk_020b1de4 {
-    typedef Unk_02070894::H H;
+    typedef Visual2dSprite::H H;
 
     u8 unk_00;
     u8 unk_01;
     s32 unk_04;
     s32 unk_08;
     fx32 unk_0C;
-    Unk_0203fb84_T<Unk_02070894> unk_10[5];
+    Unk_0203fb84_T<Visual2dSprite> unk_10[5];
 
     Unk_020b1de4();
     ~Unk_020b1de4();
@@ -68,9 +68,9 @@ struct Unk_020b2228 {
     u8 unk_01;
     s32 unk_04;
     u8 unk_08;
-    Unk_Ptr<Unk_0208fd8c> unk_0C;
-    Unk_Ptr<Unk_0208fd8c> unk_10;
-    Unk_Ptr<Unk_0208fd8c> unk_14;
+    Unk_Ptr<TextNode> unk_0C;
+    Unk_Ptr<TextNode> unk_10;
+    Unk_Ptr<TextNode> unk_14;
 
     Unk_020b2228();
     ~Unk_020b2228();
@@ -86,9 +86,9 @@ struct Unk_020b2228 {
 struct Unk_020b2548 {
     u8 unk_00;
     u8 unk_01;
-    Unk_Ptr<Unk_0208fd8c> unk_04;
+    Unk_Ptr<TextNode> unk_04;
     HudTimer unk_08;
-    Unk_Ptr<Unk_0208fd8c> unk_5C;
+    Unk_Ptr<TextNode> unk_5C;
     HudTimer unk_60;
 
     Unk_020b2548();
@@ -102,8 +102,8 @@ struct Unk_020b2548 {
 
 // The race object's two layers (unk_6F4, unk_6F8).
 extern "C" {
-Unk_Ptr<Unk_02090a08> func_020b218c(RaceHud* p);
-Unk_Ptr<Unk_02090a08> func_020b21ac(RaceHud* p);
+Unk_Ptr<Menu> func_020b218c(RaceHud* p);
+Unk_Ptr<Menu> func_020b21ac(RaceHud* p);
 }
 
 #endif

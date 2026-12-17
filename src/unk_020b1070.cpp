@@ -134,7 +134,7 @@ void Unk_020b1410::update(int arg) {
     if (raceTrack->unk_24A4 == 1) {
         return;
     }
-    if (raceTrack->unk_24A4 == 2 && data_020e54c0->vf4(8)) {
+    if (raceTrack->unk_24A4 == 2 && inputDevice->isPressed(8)) {
         unk_5B = 1;
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
         finished = 0;

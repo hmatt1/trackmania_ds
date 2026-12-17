@@ -25,16 +25,16 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // data_027e0c00's functions (src/unk_ov003_0211bc88.cpp)
@@ -53,8 +53,8 @@ struct HostSettingsWaitScreen : FrontEndScreen {
     HostSettingsWaitScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -66,19 +66,19 @@ static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(86)};
 
 HostSettingsWaitScreen::HostSettingsWaitScreen() : FrontEndScreen(0x3b) {}
 
-void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffc08* m = data_020ffc08;
+void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiFactory* m = uiFactory;
     unk_31 = 1;
     unk_32 = 1;
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "MultiCardTitle"));
-    b.ptr->func_0209073c(func_02090fa4(m, data_020f3618->func_02041104(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "MultiCardTitle"));
+    b.ptr->addNode(makeText(m, data_020f3618->func_02041104(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
                                        FX32_CONST(252)));
-    b.ptr->func_0209073c(func_02091010(m, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
+    b.ptr->addNode(makeTextByName(m, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
 }
 
 void HostSettingsWaitScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    func_020d06f4().ptr->update();
     if (!data_020ffc5c->func_02095484()) {
         data_020ffc5c->func_020953c0(0);
         goTo(0x3c, 2, 0, 0, 1);
@@ -87,7 +87,7 @@ void HostSettingsWaitScreen::updateScreen(int arg) {
     func_021090e0();
 }
 
-void HostSettingsWaitScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+void HostSettingsWaitScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
 
 // Takes the host's settings (message 2) from the wireless layer, at most one a frame.
 void HostSettingsWaitScreen::func_021090e0() {

@@ -1591,7 +1591,7 @@ void CarPhysics::updateSurface() {
 //   (airBrakeFactor) and no A drags (airDragFactor). Was func_020a0444.
 void CarPhysics::applyAirControl() {
     if (framesInAir > 8) {
-        Unk_020e54c0* pad = data_020e54c0;
+        Input* pad = inputDevice;
         if (!unk_338) {
             airTurnStep = airTurnFactor;
             unk_339 = unk_33A = 0;
@@ -1601,7 +1601,7 @@ void CarPhysics::applyAirControl() {
             unk_35C = matrix.row2;
         }
         unk_338 = 1;
-        if (pad->vf2(0x20)) {
+        if (pad->isHeld(0x20)) {
             if (!unk_33A) {
                 unk_339 = 1;
             }
@@ -1610,7 +1610,7 @@ void CarPhysics::applyAirControl() {
                 airTurnStep = FX_Mul(airTurnStep, airTurnDecay);
             }
         }
-        if (pad->vf2(0x10)) {
+        if (pad->isHeld(0x10)) {
             if (!unk_339) {
                 unk_33A = 1;
             }
@@ -1619,7 +1619,7 @@ void CarPhysics::applyAirControl() {
                 airTurnStep = FX_Mul(airTurnStep, airTurnDecay);
             }
         }
-        if (pad->vf2(2) || pad->vf2(0x80)) {
+        if (pad->isHeld(2) || pad->isHeld(0x80)) {
             Unk_020738a0_Vec t(FX_Mul(matrix.row2.x, airBrakeFactor), FX_Mul(matrix.row2.y, airBrakeFactor),
                                FX_Mul(matrix.row2.z, airBrakeFactor));
             Unk_020738a0_Vec v(velocityX - t.x, velocityY - t.y, velocityZ - t.z);
@@ -1629,7 +1629,7 @@ void CarPhysics::applyAirControl() {
                 velocityZ = v.z;
             }
         }
-        if (!pad->vf2(1)) {
+        if (!pad->isHeld(1)) {
             Unk_020738a0_Vec t(FX_Mul(matrix.row2.x, airDragFactor), FX_Mul(matrix.row2.y, airDragFactor),
                                FX_Mul(matrix.row2.z, airDragFactor));
             Unk_020738a0_Vec v(velocityX - t.x, velocityY - t.y, velocityZ - t.z);

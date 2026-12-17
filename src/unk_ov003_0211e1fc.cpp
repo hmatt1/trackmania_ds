@@ -28,7 +28,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void func_0209763c(int a, int b, int c, int d);
 
@@ -44,7 +44,7 @@ u8 func_ov003_0211cbc8();
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -59,7 +59,7 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ProfileSlotMenuScreen() {}
     virtual void enter(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int i);
@@ -154,17 +154,17 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int i) {
     return TRUE;
 }
 
-void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     SaveTables* q = saveTables;
     u8 cur = q->profile;
     q->profile = unk_E8;
     char name[12];
     func_0208a388(name, ((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(q, 0))->unk_2D);
-    a.ptr->func_0209073c(func_02090fa4(data_020ffc08, name, FX32_CONST(247), FX32_CONST(35), 1, 2, 0, FX32_CONST(252)));
+    a.ptr->addNode(makeText(uiFactory, name, FX32_CONST(247), FX32_CONST(35), 1, 2, 0, FX32_CONST(252)));
     char coins[10];
     func_0208a344(coins, 10, "[%uc]", ((Unk_020cc8b0*)UNK_OV003_0211E1FC_REC(q, 2))->func_020cc2a4(3));
-    a.ptr->func_0209073c(func_02090fa4(data_020ffc08, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
+    a.ptr->addNode(makeText(uiFactory, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
     Unk_020cc8b0* rec = (Unk_020cc8b0*)UNK_OV003_0211E1FC_REC(saveTables, 2);
     func_ov003_02111978(this, a, rec->func_020cc164(2, 9), rec->func_020cc164(1, 9), rec->func_020cc164(0, 9),
                         &Unk_Vec2(data_ov003_02126e98));

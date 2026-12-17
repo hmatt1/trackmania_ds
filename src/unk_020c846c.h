@@ -72,11 +72,11 @@ struct SavedTrackScreen : MenuScreen {
     s32 unk_CC;
     s32 unk_D0;
     u8 unk_D4;
-    Unk_Ptr<Unk_0208fd8c> unk_D8;
-    Unk_Ptr<Unk_0208fd8c> unk_DC;
-    Unk_Ptr<Unk_0208fd8c> unk_E0;
-    Unk_Ptr<Unk_0208e034> unk_E4;
-    Unk_Ptr<Unk_0208e034> unk_E8;
+    Unk_Ptr<TextNode> unk_D8;
+    Unk_Ptr<TextNode> unk_DC;
+    Unk_Ptr<TextNode> unk_E0;
+    Unk_Ptr<MenuNode> unk_E4;
+    Unk_Ptr<MenuNode> unk_E8;
     u8 unk_EC;
     u32 unk_F0;
     Unk_0203fb84_T<Layer> unk_F4;
@@ -98,7 +98,7 @@ struct SavedTrackScreen : MenuScreen {
     virtual void onItemsMade();
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void showItemDetails(u32 i);
     virtual s32 vf29() { return 0; }
 

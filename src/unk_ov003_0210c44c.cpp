@@ -20,15 +20,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 // data_027e0c00's functions (overlay 3, ARM)
 s32 func_ov003_0211bd30(Unk_027e0c00* o);
@@ -49,7 +49,7 @@ struct ShareMenuScreen : FrontEndMenuScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int i);
@@ -100,11 +100,11 @@ BOOL ShareMenuScreen::onItemChosen(int i) {
     return TRUE;
 }
 
-void ShareMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShareMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     // REVISIT: as in src/unk_ov003_02104afc.cpp (the title kept in a counted pointer, passed through func_0208f868).
-    Unk_Ptr<Unk_0208e034> title(func_020acbd8(data_020ffcac, "ButtonShare"));
-    a.ptr->func_0209073c(func_0208f868(title.ptr));
+    Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "ButtonShare"));
+    a.ptr->addNode(func_0208f868(title.ptr));
 }
 
 void ShareMenuScreen::updateScreen(int arg) {

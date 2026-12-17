@@ -40,30 +40,30 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // REVISIT: only what is used here (src/unk_02092e38.cpp creates it; as src/unk_020cf7e8.cpp has it).
-struct Unk_027e0bfc_Bg {
+struct BackgroundFaderScreen {
     u8 unk_00[0x08];
     s32 unk_08;
     u8 unk_0C[0x18 - 0x0C];
 };
 
-struct Unk_027e0bfc {
+struct BackgroundFader {
     u8 unk_00[0x04];
-    Unk_027e0bfc_Bg unk_04;
-    Unk_027e0bfc_Bg unk_1C;
+    BackgroundFaderScreen unk_04;
+    BackgroundFaderScreen unk_1C;
     u8 unk_34[0x38 - 0x34];
 };
 
 extern "C" {
-extern Unk_027e0bfc* data_027e0bfc;
+extern BackgroundFader* backgroundFader;
 
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 void func_0203dae4(Unk_020f35d0* p);
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
-// data_027e0bfc's functions (overlay 3, ARM)
-void func_ov003_02115570(Unk_027e0bfc* o);
-void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
+// backgroundFader's functions (overlay 3, ARM)
+void updateBackgroundFades(BackgroundFader* o);
+void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
 }
 
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
@@ -146,24 +146,24 @@ ShopSkinListScreen::ShopSkinListScreen(u32 index) : ShopListScreen(index) {}
 
 void ShopSkinListScreen::update(int arg) {
     func_0203dae4(data_020f35d0);
-    func_ov003_02115570(data_027e0bfc);
+    updateBackgroundFades(backgroundFader);
     switch (leaving) {
     case 0:
         updateScreen(arg);
         break;
     case 1:
-        func_020d0714().ptr->func_020901f8();
-        func_020d06f4().ptr->func_020901f8();
+        func_020d0714().ptr->update();
+        func_020d06f4().ptr->update();
         if (data_020ffc44->unk_1D != 0) {
             break;
         }
-        if (func_020d0714().ptr->unk_08.ptr->func_0208c558()) {
+        if (func_020d0714().ptr->root.ptr->isAnyMoving()) {
             break;
         }
-        if (func_020d06f4().ptr->unk_08.ptr->func_0208c558()) {
+        if (func_020d06f4().ptr->root.ptr->isAnyMoving()) {
             break;
         }
-        if (data_027e0bfc->unk_04.unk_08 > 0 || data_027e0bfc->unk_1C.unk_08 > 0) {
+        if (backgroundFader->unk_04.unk_08 > 0 || backgroundFader->unk_1C.unk_08 > 0) {
             break;
         }
         switch (nextHow) {
@@ -185,15 +185,15 @@ void ShopSkinListScreen::update(int arg) {
     func_0211d634();
 }
 
-void ShopSkinListScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     ShopListScreen::makeMenus(a, b);
     unk_7C.unk_0C = 2;
 }
 
 void ShopSkinListScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
-    func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, NameId<MapNames>(data_ov003_021268a4), 6);
+    removeBackgrounds(backgroundFader, &backgroundFader->unk_1C);
+    showBackground(backgroundFader, &backgroundFader->unk_1C, NameId<MapNames>(data_ov003_021268a4), 6);
     switch (arg) {
     case 121:
     case 122:
@@ -204,8 +204,8 @@ void ShopSkinListScreen::enter(int arg) {
     g->vf2(1);
     g->vf78(1);
     Unk_ov003_0211e1b0_setClear(g, 0x1000, 0x1000, 0x1000, 0);
-    func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04, NameId<MapNames>(data_ov003_021268a8), 3);
+    removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
+    showBackground(backgroundFader, &backgroundFader->unk_04, NameId<MapNames>(data_ov003_021268a8), 3);
     Unk_020dd464_7B8 a(0x148, 0x148, 0x148, 0x1000);
     Unk_020dd464_7B8 b(0x852, 0x852, 0x852, 0x1000);
     Unk_020dd464_7B8 c;

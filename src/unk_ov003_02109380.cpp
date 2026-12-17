@@ -22,14 +22,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -45,7 +45,7 @@ struct NetworkWarningScreen : FrontEndScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 // the text's height
@@ -53,12 +53,12 @@ static const fx32 s_ys[1] = {FX32_CONST(82)};
 
 NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), unk_58(0x41), unk_5C(0) {}
 
-void NetworkWarningScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffcac* t = data_020ffcac;
-    a.ptr->func_0209073c(func_020acbd8(t, "NetworkWarningTitle"));
-    b.ptr->func_0209073c(func_020acd98(t, 0x19));
-    b.ptr->func_0209073c(func_020acddc(t, 0x17));
-    b.ptr->func_0209073c(func_02091010(data_020ffc08, "NetWarning", FX32_CONST(128), s_ys[0], 1, 1, 0,
+void NetworkWarningScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiSpriteTable* t = uiSpriteTable;
+    a.ptr->addNode(makeFittedTextByName(t, "NetworkWarningTitle"));
+    b.ptr->addNode(makeBButton(t, 0x19));
+    b.ptr->addNode(makeAButton(t, 0x17));
+    b.ptr->addNode(makeTextByName(uiFactory, "NetWarning", FX32_CONST(128), s_ys[0], 1, 1, 0,
                                        FX32_CONST(252)));
 }
 
@@ -85,8 +85,8 @@ void NetworkWarningScreen::updateScreen(int arg) {
         goTo(0x3c, 2, 0, 0, 1);
         return;
     }
-    func_020d0714().ptr->func_020901f8();
-    s32 key = func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    s32 key = func_020d06f4().ptr->update();
     if (key == 1001) {
         goTo(unk_58, 2, 0, 0, 1);
         return;

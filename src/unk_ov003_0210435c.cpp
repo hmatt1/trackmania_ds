@@ -5,7 +5,7 @@
 // The language select screen: LanguageSelectScreen (index 7), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). unk_58 is the language chosen, as the screen's index (0 English, 1 French, 2 German,
 // 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
-// (Unk_020b00a4::unk_08) or else the texts' (func_02104364). vf8 adds the buttons (func_02090de8, kind 0x84) at the
+// (Unk_020b00a4::unk_08) or else the texts' (func_02104364). vf8 adds the buttons (makeButton, kind 0x84) at the
 // places in DTCM (the US region's three, the others' five), vf7 follows the selected one, shows its language's top
 // background (vf10) and, on 1000 (confirm), sets the language (func_021043cc) and leaves.
 // See docs/2026-12-10_object_ov003_0210435c_notes.md. Names are placeholders except where the code shows what a thing
@@ -24,33 +24,33 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // REVISIT: only what is used here (src/unk_02092e38.cpp creates it), as in src/unk_020cf7e8.cpp.
-struct Unk_027e0bfc_Bg {
+struct BackgroundFaderScreen {
     u8 unk_00[0x08];
     s32 unk_08;
     u8 unk_0C[0x18 - 0x0C];
 };
 
-struct Unk_027e0bfc {
+struct BackgroundFader {
     u8 unk_00[0x04];
-    Unk_027e0bfc_Bg unk_04;
-    Unk_027e0bfc_Bg unk_1C;
+    BackgroundFaderScreen unk_04;
+    BackgroundFaderScreen unk_1C;
     u8 unk_34[0x38 - 0x34];
 };
 
-struct Unk_020ffcac;
-struct Unk_020ffc08;
+struct UiSpriteTable;
+struct UiFactory;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
-extern Unk_020ffc08* data_020ffc08;
-extern Unk_027e0bfc* data_027e0bfc;
+extern UiSpriteTable* uiSpriteTable;
+extern UiFactory* uiFactory;
+extern BackgroundFader* backgroundFader;
 
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 void func_020afa38(Unk_020b00a4* p, s32 v);
 
-// data_027e0bfc's (overlay 3, ARM)
-void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
+// backgroundFader's (overlay 3, ARM)
+void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
 }
 
 // ---- the unit ----
@@ -67,7 +67,7 @@ struct LanguageSelectScreen : FrontEndScreen {
     virtual ~LanguageSelectScreen();
     virtual void enter(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     // REVISIT: a slot of this class's own (FrontEndScreen has 15); what it is is not known.
@@ -99,21 +99,21 @@ static Unk_Vec2 data_027e0bbc[3] = {
 // The selected node's id (-1: none), the node released at once (as in src/unk_020c2230.cpp).
 // REVISIT: an inline helper (vf7's only call), for the node's stack place (after vf7's temporaries); its real form
 // is not known.
-static inline s32 Unk_ov003_0210435c_id(Unk_02090a08* tree) {
-    Unk_020ba574_Ptr<Unk_0208e034> n = tree->func_020ba574();
-    return n.ptr != 0 ? n->unk_08 : -1;
+static inline s32 Unk_ov003_0210435c_id(Menu* tree) {
+    Unk_020ba574_Ptr<MenuNode> n = tree->getSelectedNode();
+    return n.ptr != 0 ? n->id : -1;
 }
 
 // Shows the chosen language on the bottom screen's tree and its top background (unless a background is still
 // loading), and hides the bottom screen's buttons for six frames (vf7 shows them again).
 // REVISIT: inline (vf7 and vf8 end the same way); its name and real form are not known.
 inline void LanguageSelectScreen::showLanguage() {
-    func_020d06f4()->func_020900a8(unk_58);
-    if (data_027e0bfc->unk_04.unk_08 <= 0 && data_027e0bfc->unk_1C.unk_08 <= 0) {
-        func_ov003_02115794(data_027e0bfc, &data_027e0bfc->unk_04, NameId<MapNames>(topScreenBackground()), 6);
+    func_020d06f4()->selectNodeById(unk_58);
+    if (backgroundFader->unk_04.unk_08 <= 0 && backgroundFader->unk_1C.unk_08 <= 0) {
+        fadeToBackground(backgroundFader, &backgroundFader->unk_04, NameId<MapNames>(topScreenBackground()), 6);
     }
     unk_5C = 6;
-    func_020d06f4()->func_02090054(0);
+    func_020d06f4()->setPadEnabled(0);
 }
 
 LanguageSelectScreen::LanguageSelectScreen() : FrontEndScreen(7) {
@@ -128,35 +128,35 @@ void LanguageSelectScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
 }
 
-void LanguageSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndScreen::makeMenus(a, b);
-    b.ptr->func_0209073c(func_020acddc(data_020ffcac, 0x17));
+    b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     if (unk_60 != 1) {
-        b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
+        b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     }
     switch (data_020f35e0->func_0203e0a0()) {
     case 1:
-        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 0, 0, data_027e0bbc[0]));
-        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 1, 0, data_027e0bbc[1]));
-        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 4, 0, data_027e0bbc[2]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, data_027e0bbc[0]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, data_027e0bbc[1]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, data_027e0bbc[2]));
         break;
     case 0:
-        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 0, 0, data_027e0bd4[0]));
-        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 1, 0, data_027e0bd4[1]));
-        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 2, 0, data_027e0bd4[2]));
-        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 3, 0, data_027e0bd4[3]));
-        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 4, 0, data_027e0bd4[4]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, data_027e0bd4[0]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, data_027e0bd4[1]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 2, 0, data_027e0bd4[2]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 3, 0, data_027e0bd4[3]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, data_027e0bd4[4]));
         break;
     }
-    b.ptr->func_020900a8(unk_58);
+    b.ptr->selectNodeById(unk_58);
     showLanguage();
 }
 
 void LanguageSelectScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    Unk_Ptr<Unk_02090a08> b = func_020d06f4();
+    func_020d0714().ptr->update();
+    Unk_Ptr<Menu> b = func_020d06f4();
     if (unk_5C != 0 && --unk_5C == 0) {
-        b->func_02090054(1);
+        b->setPadEnabled(1);
     }
     s32 old = unk_58;
     s32 id = Unk_ov003_0210435c_id(b.ptr);
@@ -166,7 +166,7 @@ void LanguageSelectScreen::updateScreen(int arg) {
     if (unk_58 != old) {
         showLanguage();
     }
-    switch (b->func_020901f8()) {
+    switch (b->update()) {
     case 1000:
         func_021043cc(unk_58);
         goTo(prevScreen, 2, data_020ffbe0->unk_00 != data_020ffbe0->unk_0C, 0, 1);

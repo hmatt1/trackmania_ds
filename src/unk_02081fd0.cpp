@@ -1,6 +1,6 @@
 // 0x02081fd0..0x020850e0 (.text, ARM), ITCM 0x01ffd97c..0x01ffe64c, .init 0x020d3e54, .data 0x020e0e84,
 // .bss 0x020fc41c..0x020fcc60, DTCM 0x027e0284..0x027e0310 and 0x027e08a8..0x027e08d0: the pool
-// "dsVisual2dSpriteContextFast" (data_020fc428) and its class Unk_02084368, what Unk_02070894::getUnk0C makes for a
+// "dsVisual2dSpriteContextFast" (spriteContextPool) and its class Visual2dSpriteContextFast, what Visual2dSprite::getContext makes for a
 // layer element of type 2 (docs/2026-12-05_object_02081fd0_notes.md).
 // Linked; all 51 functions match from C.
 #include <nitro.h>
@@ -14,7 +14,7 @@
 
 #include <nitro/code32.h>
 
-// REVISIT: the light Unk_02084368 of unk_02046e5c.h and this file's whole class are two declarations of one class;
+// REVISIT: the light Visual2dSpriteContextFast of unk_02046e5c.h and this file's whole class are two declarations of one class;
 // the guard hides the light one here. The class belongs in a header of its own.
 #define UNK_02084368_FULL
 #include "unk_02046e5c.h"
@@ -133,56 +133,60 @@ struct NNSG2dCellDataWithBR {
 };
 static inline BOOL NNS_G2dCellHasBR(const NNSG2dCellData* pCell) { return (BOOL)((pCell->cellAttr >> 11) & 0x1); }
 
-struct Unk_02084368 : Unk_020dd5b8 {
+// EVIDENCE: the class of the pool spriteContextPool, named "dsVisual2dSpriteContextFast" here; what
+//   Visual2dSprite::getContext makes: it loads the sprite's "animation", "cells", "char" and "palette" resources and
+//   writes its OAM entries (drawSprite). Was Unk_02084368.
+struct Visual2dSpriteContextFast : Unk_020dd5b8 {
     typedef Resource<SpriteNames> Obj;
 
-    ResourceHandle<SpriteAnimTable> unk_04;  // "animation"
-    ResourceHandle<SpriteCellTable> unk_08;  // "cells"
-    ResourceHandle<SpriteCharTable> unk_0C;  // "char"
-    ResourceHandle<SpritePaletteTable> unk_10;  // "palette"
-    Obj* unk_14;
-    Unk_02084368_Cells* unk_18;
-    Unk_02084368_Char* unk_1C;
-    Obj* unk_20;
+    ResourceHandle<SpriteAnimTable> animationHandle;  // "animation"  // EVIDENCE: ResourceTable<SpriteAnimTable>::get of animationName. Was unk_04.
+    ResourceHandle<SpriteCellTable> cellsHandle;  // "cells"  // EVIDENCE: ResourceTable<SpriteCellTable>::get of cellsName. Was unk_08.
+    ResourceHandle<SpriteCharTable> charsHandle;  // "char"  // EVIDENCE: ResourceTable<SpriteCharTable>::get of charsName. Was unk_0C.
+    ResourceHandle<SpritePaletteTable> paletteHandle;  // "palette"  // EVIDENCE: ResourceTable<SpritePaletteTable>::get of paletteName. Was unk_10.
+    Obj* animation;  // EVIDENCE: the loaded animation bank (loadAnimation). Was unk_14.
+    Unk_02084368_Cells* cells;  // EVIDENCE: the loaded cell bank (loadCells; NNS_G2dGetCellDataByIdx's bank). Was unk_18.
+    Unk_02084368_Char* chars;  // EVIDENCE: the loaded characters (loadChars; the DMA source). Was unk_1C.
+    Obj* palette;  // EVIDENCE: the loaded palette (loadPalette; copied to the OBJ palette). Was unk_20.
     Unk_0207a648* unk_24;
     Unk_0207841c* unk_28;
-    NNSG2dCellAnimation* unk_2C;
-    s32 unk_30;
-    s32 unk_34;
-    u32 unk_38;
-    u16 unk_3C;
-    u16 unk_3E;
-    u16 unk_40;
-    u16 unk_42;
-    u16 unk_44;
-    u16 unk_46;
-    u8 unk_48;
-    u8 unk_49 : 8;
-    u8 unk_4A : 8;
-    u8 unk_4B_0 : 1;
-    Unk_02070894* unk_4C;
+    NNSG2dCellAnimation* cellAnimation;  // EVIDENCE: NNS_G2dInitCellAnimation's object (drawAnimation). Was unk_2C.
+    s32 lastX;  // EVIDENCE: the sprite's x when last drawn; drawSprite reuses the OAM entries while unchanged. Was unk_30.
+    s32 lastY;  // EVIDENCE: as lastX. Was unk_34.
+    u32 vramOffset;  // EVIDENCE: the OBJ VRAM byte offset allocVram got (-1: none; freeVram gives it back). Was unk_38.
+    u16 firstOam;  // EVIDENCE: the first OAM entry written this frame. Was unk_3C.
+    u16 oamCount;  // EVIDENCE: the number of OAM entries written. Was unk_3E.
+    u16 shownCell;  // EVIDENCE: the cell whose characters are in VRAM (drawCell compares the sprite's cell). Was unk_40.
+    u16 shownSequence;  // EVIDENCE: the sequence drawAnimation set up last. Was unk_42.
+    u16 transferredCell;  // EVIDENCE: the animation element whose characters were last queued. Was unk_44.
+    u16 vramTiles;  // EVIDENCE: the size allocVram allocated, in tiles. Was unk_46.
+    u8 screen;  // EVIDENCE: the sprite's screen (0 main, 1 sub) copied by allocVram. Was unk_48.
+    u8 lastPaletteOffset : 8;  // EVIDENCE: the paletteOffset when last drawn (as lastX). Was unk_49.
+    u8 lastFlip : 8;  // EVIDENCE: the flip when last drawn (as lastX). Was unk_4A.
+    u8 paletteLoaded : 1;  // EVIDENCE: this context copied the screen's OBJ palette (the destructor clears the screen's flag). Was unk_4B_0.
+    Visual2dSprite* sprite;  // EVIDENCE: the Visual2dSprite it draws (the constructor's second argument). Was unk_4C.
 
-    Unk_02084368(void* a, void* b);
-    virtual ~Unk_02084368();
-    void func_01ffd97c();
-    void func_01ffdab4();
-    void func_020824a4();
-    NNSG2dCellDataWithBR* func_02081fd0();
-    void func_02081ff4(u8** a, u32* b);
-    void func_02082070(const fx32* b, u16* c, u8* d);
-    BOOL func_02082eec(const NNSG2dCellData* cell);
-    void func_02083018();
-    void func_020830b8(u32 n);
-    void func_02083178();
-    void func_02083734();
-    void func_02083930();
-    void func_02083b2c();
-    void func_02083d10(const char* s);
+    Visual2dSpriteContextFast(void* a, void* b);
+    virtual ~Visual2dSpriteContextFast();
+    void drawSprite();
+    void drawCell();
+    void drawAnimation();
+    NNSG2dCellDataWithBR* getCell();
+    void getCellChars(u8** a, u32* b);
+    void stampCell(const fx32* b, u16* c, u8* d);
+    BOOL isOffScreen(const NNSG2dCellData* cell);
+    void freeVram();
+    void allocVram(u32 n);
+    void loadAnimation();
+    void loadCells();
+    void loadChars();
+    void loadPalette();
+    void reportMissing(const char* s);
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc428, p, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&spriteContextPool, p, size, size); }
 };
 
-Unk_020fbef4 data_020fc428(0x118, "dsVisual2dSpriteContextFast");
+// EVIDENCE: the pool of Visual2dSpriteContextFast, named "dsVisual2dSpriteContextFast". Was data_020fc428.
+Unk_020fbef4 spriteContextPool(0x118, "dsVisual2dSpriteContextFast");
 
 struct Unk_027e08b8_E {
     void* unk_00;
@@ -194,13 +198,13 @@ struct Unk_027e08b8_E {
 };
 
 extern "C" {
-extern u32 data_027e0284;
-extern u32 data_027e0288;
-extern s16 data_027e028c[16];
-extern s16 data_027e02ac[16];
-extern u32 data_027e08a8;
-extern u32 data_027e08ac;
-extern u32 data_027e08b0[2];
+extern u32 oamCountSub;
+extern u32 oamCountMain;
+extern s16 objWidths[16];
+extern s16 objHeights[16];
+extern u32 affineCountSub;
+extern u32 affineCountMain;
+extern u32 objCharShift[2];
 }
 
 #include <nitro/dtcm_begin.h>
@@ -208,14 +212,25 @@ extern u32 data_027e08b0[2];
 // the order and number of the definitions, not simply the source's. With this one .dtcm is 0x027e0284, 0x027e0288, the
 // two tables, and .dtcm.bss is 0x027e08a8, 0x027e08ac, 0x027e08b0, the vector and then its destructor record, as in
 // the ROM. What the original's order was is not known.
-s16 data_027e02ac[16] = {8, 16, 32, 64, 8, 8, 16, 32, 16, 32, 32, 64, 0, 0, 0, 0};
-s16 data_027e028c[16] = {8, 16, 32, 64, 16, 32, 32, 64, 8, 8, 16, 32, 0, 0, 0, 0};
-u32 data_027e0284 = (u32)-1;
-u32 data_027e0288 = (u32)-1;
-u32 data_027e08ac;
-std::vector<Unk_027e08b8_E> data_027e08b8;
-u32 data_027e08a8;
-u32 data_027e08b0[2];
+// EVIDENCE: by OBJ shape and size: 8,16,32,64 / 8,8,16,32 / 16,32,32,64, the GX OBJ heights; read with (attr1 >> 14)
+//   | ((attr0 & 0xc000) >> 12). Was data_027e02ac.
+s16 objHeights[16] = {8, 16, 32, 64, 8, 8, 16, 32, 16, 32, 32, 64, 0, 0, 0, 0};
+// EVIDENCE: the GX OBJ widths by shape and size (8,16,32,64 / 16,32,32,64 / 8,8,16,32). Was data_027e028c.
+s16 objWidths[16] = {8, 16, 32, 64, 16, 32, 32, 64, 8, 8, 16, 32, 0, 0, 0, 0};
+// EVIDENCE: the next free entry of oamBufferSub this frame (beginOamFrame resets it). Was data_027e0284.
+u32 oamCountSub = (u32)-1;
+// EVIDENCE: the next free entry of oamBufferMain this frame. Was data_027e0288.
+u32 oamCountMain = (u32)-1;
+// EVIDENCE: the next free OBJ affine parameter of the main screen (drawCell's G2_SetOBJAffine). Was data_027e08ac.
+u32 affineCountMain;
+// EVIDENCE: the queued (source, destination, size) copies flushOam DMAs to VRAM after loading the OAM. Was
+//   data_027e08b8.
+std::vector<Unk_027e08b8_E> vramTransfers;
+// EVIDENCE: as affineCountMain, sub screen. Was data_027e08a8.
+u32 affineCountSub;
+// EVIDENCE: per screen, the shift between OAM character names and 32-byte tiles (VRAM offset = index * (32 <<
+//   shift)). Was data_027e08b0.
+u32 objCharShift[2];
 #include <nitro/dtcm_end.h>
 
 static void func_01ffe5a4(void* arg);
@@ -229,10 +244,10 @@ static inline void func_push(void* src, void* dst, u32 size) {
     e.unk_04 = dst;
     e.unk_00 = src;
     e.unk_08 = size;
-    data_027e08b8.push_back(e);
+    vramTransfers.push_back(e);
 }
 
-// The OBJ VRAM address of a tile offset, main or sub screen (func_020824a4's DMA destination).
+// The OBJ VRAM address of a tile offset, main or sub screen (drawAnimation's DMA destination).
 // REVISIT: a searched shape. The ROM selects the base into the register the sum ends in and loads the offset into
 // another; that comes only from an inline function that adds the base to its offset parameter in place. Written in
 // the call (`unk_38 + (unk_48 != 0 ? ... : ...)`), through a local, or with `return (void*)(offset + base)` the two
@@ -242,13 +257,16 @@ static inline void* func_objVramAddr(u8 sub, u32 offset) {
     return (void*)offset;
 }
 
-GXOamAttr data_020fc460[128] ATTRIBUTE_ALIGN(32);
-GXOamAttr data_020fc860[128] ATTRIBUTE_ALIGN(32);
+// EVIDENCE: the sub screen's 128 OAM entries (GXS_LoadOAM in flushOam). Was data_020fc460.
+GXOamAttr oamBufferSub[128] ATTRIBUTE_ALIGN(32);
+// EVIDENCE: the main screen's 128 OAM entries (GX_LoadOAM in flushOam). Was data_020fc860.
+GXOamAttr oamBufferMain[128] ATTRIBUTE_ALIGN(32);
 
 // The .text functions, highest address first: the compiler writes them out in reverse order.
-extern "C" void func_02084470(void** a, void** b, u32* c) {
-    if (!data_027e08b8.empty()) {
-        Unk_027e08b8_E& e = data_027e08b8[0];
+// EVIDENCE: returns the first queued VRAM copy of vramTransfers (zeros when empty). Was func_02084470.
+extern "C" void getFirstVramTransfer(void** a, void** b, u32* c) {
+    if (!vramTransfers.empty()) {
+        Unk_027e08b8_E& e = vramTransfers[0];
         *a = e.unk_00;
         *b = e.unk_04;
         *c = e.unk_08;
@@ -259,27 +277,27 @@ extern "C" void func_02084470(void** a, void** b, u32* c) {
     }
 }
 
-Unk_02084368::Unk_02084368(void* a, void* b)
-    : unk_14(0), unk_18(0), unk_1C(0), unk_20(0), unk_2C(0), unk_30(-1), unk_34(-1), unk_38(-1), unk_3C(0xffff),
-      unk_3E(0xffff), unk_40(0xffff), unk_42(0xffff), unk_44(0xffff), unk_46(0), unk_49(0xff), unk_4A(0xff), unk_4B_0(0),
-      unk_4C((Unk_02070894*)b) {
-    func_02083b2c();
-    func_02083930();
-    func_02083734();
-    if (unk_4C->unk_4E_6) {
-        func_02083178();
+Visual2dSpriteContextFast::Visual2dSpriteContextFast(void* a, void* b)
+    : animation(0), cells(0), chars(0), palette(0), cellAnimation(0), lastX(-1), lastY(-1), vramOffset(-1), firstOam(0xffff),
+      oamCount(0xffff), shownCell(0xffff), shownSequence(0xffff), transferredCell(0xffff), vramTiles(0), lastPaletteOffset(0xff), lastFlip(0xff), paletteLoaded(0),
+      sprite((Visual2dSprite*)b) {
+    loadPalette();
+    loadChars();
+    loadCells();
+    if (sprite->animated) {
+        loadAnimation();
     }
-    if (unk_4C->unk_4E_0 && unk_18 != 0) {
-        unk_4C->unk_40 = unk_18->unk_18->numCells;
+    if (sprite->hasCells && cells != 0) {
+        sprite->cellCount = cells->unk_18->numCells;
     }
 }
 
-Unk_02084368::~Unk_02084368() {
-    ::operator delete(unk_2C);
-    func_02083018();
-    if (unk_4B_0 && unk_48 != 0 && data_027e089c == 1) {
+Visual2dSpriteContextFast::~Visual2dSpriteContextFast() {
+    ::operator delete(cellAnimation);
+    freeVram();
+    if (paletteLoaded && screen != 0 && data_027e089c == 1) {
         data_027e089c = 0;
-    } else if (unk_4B_0 && data_027e08a0 == 1) {
+    } else if (paletteLoaded && data_027e08a0 == 1) {
         data_027e08a0 = 0;
     }
 }
@@ -287,149 +305,163 @@ Unk_02084368::~Unk_02084368() {
 // REVISIT: the ROM's function only walks the four flags and calls c_str for the first one set; the result
 // is unused. The OS_Printf lines (format guessed, nothing in the ROM shows it) stand for debug output the FINALROM
 // build strips: without such code-free statements the function is inlined into its four callers.
-void Unk_02084368::func_02083d10(const char* s) {
-    Unk_02070894* o = unk_4C;
+// EVIDENCE: called with "animation", "cells", "char" or "palette" when that resource is off or not loaded; only reads
+//   the sprite's names (debug output stripped). Was func_02083d10.
+void Visual2dSpriteContextFast::reportMissing(const char* s) {
+    Visual2dSprite* o = sprite;
     if (o == 0) {
         return;
     }
-    if (o->unk_4E_0) {
-        const char* name = o->unk_14.c_str();
+    if (o->hasCells) {
+        const char* name = o->cellsName.c_str();
         OS_Printf("%s %s\n", s, name);
         return;
     }
-    if (o->unk_4E_2) {
-        const char* name = o->unk_1C.c_str();
+    if (o->hasChars) {
+        const char* name = o->charsName.c_str();
         OS_Printf("%s %s\n", s, name);
         return;
     }
-    if (o->unk_4E_3) {
-        const char* name = o->unk_20.c_str();
+    if (o->hasAnimation) {
+        const char* name = o->animationName.c_str();
         OS_Printf("%s %s\n", s, name);
         return;
     }
-    if (o->unk_4E_1) {
-        const char* name = o->unk_18.c_str();
+    if (o->hasPalette) {
+        const char* name = o->paletteName.c_str();
         OS_Printf("%s %s\n", s, name);
     }
 }
 
-void Unk_02084368::func_02083b2c() {
-    Unk_02070894* o = unk_4C;
-    if (!o->unk_4E_1) {
-        func_02083d10("palette");
+// EVIDENCE: gets paletteName from ResourceTable<SpritePaletteTable> into palette, else reportMissing("palette"). Was
+//   func_02083b2c.
+void Visual2dSpriteContextFast::loadPalette() {
+    Visual2dSprite* o = sprite;
+    if (!o->hasPalette) {
+        reportMissing("palette");
         return;
     }
-    unk_10 = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(o->unk_18, 0);
-    if (unk_10.p != 0) {
-        unk_20 = unk_10.p;
+    paletteHandle = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(o->paletteName, 0);
+    if (paletteHandle.p != 0) {
+        palette = paletteHandle.p;
         return;
     }
-    func_02083d10("palette");
+    reportMissing("palette");
 }
 
-void Unk_02084368::func_02083930() {
-    Unk_02070894* o = unk_4C;
-    if (!o->unk_4E_2) {
-        func_02083d10("char");
+// EVIDENCE: gets charsName from ResourceTable<SpriteCharTable> into chars, else reportMissing("char"). Was
+//   func_02083930.
+void Visual2dSpriteContextFast::loadChars() {
+    Visual2dSprite* o = sprite;
+    if (!o->hasChars) {
+        reportMissing("char");
         return;
     }
-    unk_0C = ResourceTable<SpriteCharTable>::Single::getInstance()->get(o->unk_1C, 0);
-    if (unk_0C.p == 0 || !(unk_0C.p.ptr != 0 && unk_0C.p.ptr->loaded)) {
-        func_02083d10("char");
+    charsHandle = ResourceTable<SpriteCharTable>::Single::getInstance()->get(o->charsName, 0);
+    if (charsHandle.p == 0 || !(charsHandle.p.ptr != 0 && charsHandle.p.ptr->loaded)) {
+        reportMissing("char");
         return;
     }
-    unk_1C = (Unk_02084368_Char*)(Obj*)unk_0C.p;
+    chars = (Unk_02084368_Char*)(Obj*)charsHandle.p;
 }
 
-void Unk_02084368::func_02083734() {
-    Unk_02070894* o = unk_4C;
-    if (!o->unk_4E_0) {
-        func_02083d10("cells");
+// EVIDENCE: gets cellsName from ResourceTable<SpriteCellTable> into cells, else reportMissing("cells"). Was
+//   func_02083734.
+void Visual2dSpriteContextFast::loadCells() {
+    Visual2dSprite* o = sprite;
+    if (!o->hasCells) {
+        reportMissing("cells");
         return;
     }
-    unk_08 = ResourceTable<SpriteCellTable>::Single::getInstance()->get(o->unk_14, 0);
-    if (unk_08.p == 0 || !(unk_08.p.ptr != 0 && unk_08.p.ptr->loaded)) {
-        func_02083d10("cells");
+    cellsHandle = ResourceTable<SpriteCellTable>::Single::getInstance()->get(o->cellsName, 0);
+    if (cellsHandle.p == 0 || !(cellsHandle.p.ptr != 0 && cellsHandle.p.ptr->loaded)) {
+        reportMissing("cells");
         return;
     }
-    unk_18 = (Unk_02084368_Cells*)(Obj*)unk_08.p;
+    cells = (Unk_02084368_Cells*)(Obj*)cellsHandle.p;
 }
 
-void Unk_02084368::func_02083178() {
-    Unk_02070894* o = unk_4C;
-    if (!o->unk_4E_3) {
-        func_02083d10("animation");
+// EVIDENCE: gets animationName from ResourceTable<SpriteAnimTable> into animation, else reportMissing("animation").
+//   Was func_02083178.
+void Visual2dSpriteContextFast::loadAnimation() {
+    Visual2dSprite* o = sprite;
+    if (!o->hasAnimation) {
+        reportMissing("animation");
         return;
     }
-    unk_04 = ResourceTable<SpriteAnimTable>::Single::getInstance()->get(o->unk_20, 0);
-    if (unk_04.p != 0) {
-        unk_14 = unk_04.p;
+    animationHandle = ResourceTable<SpriteAnimTable>::Single::getInstance()->get(o->animationName, 0);
+    if (animationHandle.p != 0) {
+        animation = animationHandle.p;
         return;
     }
-    func_02083d10("animation");
+    reportMissing("animation");
 }
 
-void Unk_02084368::func_020830b8(u32 n) {
-    if (unk_1C == 0) {
+// EVIDENCE: takes n tiles from the screen's OBJ VRAM allocator (func_0207a4f8) into vramOffset. Was func_020830b8.
+void Visual2dSpriteContextFast::allocVram(u32 n) {
+    if (chars == 0) {
         return;
     }
-    if (unk_18 == 0) {
+    if (cells == 0) {
         return;
     }
-    // REVISIT: code-free statements so the function is not inlined into func_020824a4 and func_01ffdab4 (the ROM
-    // calls it), as in func_02083018; what the source had here is unknown.
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    unk_48 = unk_4C->unk_4C;
-    unk_24 = data_027e04a0->func_0204abd0(unk_48);
-    unk_28 = data_027e04a0->func_0204abe0(unk_48);
+    // REVISIT: code-free statements so the function is not inlined into drawAnimation and drawCell (the ROM
+    // calls it), as in freeVram; what the source had here is unknown.
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    screen = sprite->screen;
+    unk_24 = data_027e04a0->func_0204abd0(screen);
+    unk_28 = data_027e04a0->func_0204abe0(screen);
     if (n == 0) {
-        n = unk_18->unk_14;
+        n = cells->unk_14;
     }
     u16 i = func_0207a4f8(unk_24, n);
     if (i == 0xffff) {
         return;
     }
-    unk_38 = i * (32 << data_027e08b0[unk_48]);
-    unk_46 = n;
+    vramOffset = i * (32 << objCharShift[screen]);
+    vramTiles = n;
 }
 
-void Unk_02084368::func_02083018() {
-    if (unk_1C == 0) {
+// EVIDENCE: gives vramOffset back (func_0207a4c0) and resets it to -1. Was func_02083018.
+void Visual2dSpriteContextFast::freeVram() {
+    if (chars == 0) {
         return;
     }
-    if (unk_18 == 0) {
+    if (cells == 0) {
         return;
     }
-    // REVISIT: six code-free statements so the function is not inlined into the destructor and func_02082eec (the
+    // REVISIT: six code-free statements so the function is not inlined into the destructor and isOffScreen (the
     // ROM calls it); what the source had here (asserts, debug output) is unknown, and so is the least count needed.
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    SDK_ASSERT(unk_4C);
-    unk_4C->unk_38 = 0;
-    unk_4C->unk_3C = 0;
-    if (unk_38 != (u32)-1 && unk_38 != 0xffff) {
-        func_0207a4c0(unk_24, (u16)(unk_38 >> (data_027e08b0[unk_48] + 5)));
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    SDK_ASSERT(sprite);
+    sprite->width = 0;
+    sprite->height = 0;
+    if (vramOffset != (u32)-1 && vramOffset != 0xffff) {
+        func_0207a4c0(unk_24, (u16)(vramOffset >> (objCharShift[screen] + 5)));
     }
-    unk_46 = 0;
-    unk_38 = -1;
-    unk_40 = 0xffff;
-    unk_42 = 0xffff;
-    unk_44 = 0xffff;
+    vramTiles = 0;
+    vramOffset = -1;
+    shownCell = 0xffff;
+    shownSequence = 0xffff;
+    transferredCell = 0xffff;
 }
 
-BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
+// EVIDENCE: TRUE when the cell's bounding rectangle, scaled and placed at the sprite's x/y, is outside 256x192 (then
+//   frees the VRAM). Was func_02082eec.
+BOOL Visual2dSpriteContextFast::isOffScreen(const NNSG2dCellData* cell) {
     if (!NNS_G2dCellHasBR(cell)) {
         return FALSE;
     }
-    Unk_02070894* o;
+    Visual2dSprite* o;
     const NNSG2dCellBoundingRectS16* br;
     s32 x;
     const fx32* scale;
@@ -443,21 +475,21 @@ BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
     s16 x1;
     s16 y0;
     s16 y1;
-    o = unk_4C;
+    o = sprite;
     br = &((const NNSG2dCellDataWithBR*)cell)->boundingRect;
-    x = o->unk_2C >> FX32_SHIFT;
-    y = o->unk_30 >> FX32_SHIFT;
-    scale = &o->unk_24;
+    x = o->x >> FX32_SHIFT;
+    y = o->y >> FX32_SHIFT;
+    scale = &o->scaleX;
     sx = scale[0];
     sy = scale[1];
-    if (!(o->unk_4B & 1)) {
+    if (!(o->flip & 1)) {
         x1 = br->maxX;
         x0 = br->minX;
     } else {
         x0 = -br->maxX;
         x1 = -br->minX;
     }
-    if (!(o->unk_4B & 2)) {
+    if (!(o->flip & 2)) {
         y1 = br->maxY;
         y0 = br->minY;
     } else {
@@ -481,15 +513,17 @@ BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
         }
     }
     if (out) {
-        if (unk_38 != (u32)-1) {
-            func_02083018();
+        if (vramOffset != (u32)-1) {
+            freeVram();
         }
         return TRUE;
     }
     return FALSE;
 }
 
-void Unk_02084368::func_020824a4() {
+// EVIDENCE: draws the sprite's animation sequence (NNS_G2dInitCellAnimation, NNS_G2dGetAnimCtrlCurrentElement) into
+//   the OAM buffer, queueing its characters. Was func_020824a4.
+void Visual2dSpriteContextFast::drawAnimation() {
     const u16* oam;
     BOOL flag;
     const u16* el;
@@ -506,7 +540,7 @@ void Unk_02084368::func_020824a4() {
     s16 bw;
     s16 yy;
     u32 k;
-    Unk_02070894* o;
+    Visual2dSprite* o;
     s16 bh;
     u16 prioBits;
     GXOamAttr* buf;
@@ -526,56 +560,56 @@ void Unk_02084368::func_020824a4() {
     s32 bwd;
     s16 bx;
     s32 bht;
-    s32 seq = unk_4C->unk_42;
+    s32 seq = sprite->sequence;
     if (seq == -1) {
         return;
     }
-    if (unk_18 == 0) {
+    if (cells == 0) {
         return;
     }
-    if (unk_14 == 0) {
+    if (animation == 0) {
         return;
     }
-    anims = ((Unk_02084368_Anim*)unk_14)->unk_14;
-    if (unk_4C->unk_4E_7) {
-        if (unk_2C->pCurrentCell != 0) {
-            NNS_G2dSetCellAnimationCurrentFrame(unk_2C, 0);
+    anims = ((Unk_02084368_Anim*)animation)->unk_14;
+    if (sprite->restartAnimation) {
+        if (cellAnimation->pCurrentCell != 0) {
+            NNS_G2dSetCellAnimationCurrentFrame(cellAnimation, 0);
         }
-        unk_4C->unk_4E_7 = 0;
+        sprite->restartAnimation = 0;
     }
-    if (seq != unk_42) {
+    if (seq != shownSequence) {
         if (seq > anims->numSequences || seq < 0) {
-            Unk_02070894* o = unk_4C;
-            o->unk_4E_6 = 1;
-            o->unk_42 = 0xffff;
-            unk_42 = 0xffff;
-            if (unk_38 != (u32)-1) {
-                func_02083018();
+            Visual2dSprite* o = sprite;
+            o->animated = 1;
+            o->sequence = 0xffff;
+            shownSequence = 0xffff;
+            if (vramOffset != (u32)-1) {
+                freeVram();
             }
         } else {
-            NNSG2dCellDataBank* bank1 = unk_18->unk_18;
-            if (unk_2C == 0) {
-                unk_2C = new NNSG2dCellAnimation;
+            NNSG2dCellDataBank* bank1 = cells->unk_18;
+            if (cellAnimation == 0) {
+                cellAnimation = new NNSG2dCellAnimation;
             }
-            NNS_G2dInitCellAnimation(unk_2C, NNS_G2dGetAnimSequenceByIdx(anims, seq), bank1);
-            if (func_02082eec(unk_2C->pCurrentCell) == TRUE) {
+            NNS_G2dInitCellAnimation(cellAnimation, NNS_G2dGetAnimSequenceByIdx(anims, seq), bank1);
+            if (isOffScreen(cellAnimation->pCurrentCell) == TRUE) {
                 return;
             }
-            if (unk_4C->unk_46 != -1) {
-                func_02083018();
-                unk_4C->unk_46 = 0xffff;
-                unk_40 = 0xffff;
+            if (sprite->cell != -1) {
+                freeVram();
+                sprite->cell = 0xffff;
+                shownCell = 0xffff;
             }
-            if (unk_38 == (u32)-1) {
-                func_020830b8(0);
+            if (vramOffset == (u32)-1) {
+                allocVram(0);
             }
             s32 maxW = 0;
             s32 maxH = 0;
-            u16 nf = func_numFrames(unk_2C);
-            const fx32* scale = &unk_4C->unk_24;
+            u16 nf = func_numFrames(cellAnimation);
+            const fx32* scale = &sprite->scaleX;
             for (s32 f = 0; f < nf; f++) {
-                NNS_G2dSetCellAnimationCurrentFrame(unk_2C, f);
-                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)unk_2C->pCurrentCell;
+                NNS_G2dSetCellAnimationCurrentFrame(cellAnimation, f);
+                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)cellAnimation->pCurrentCell;
                 s32 w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
                 s32 h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
                 if (w > maxW) {
@@ -584,69 +618,69 @@ void Unk_02084368::func_020824a4() {
                 if (h > maxH) {
                     maxH = h;
                 }
-                u32* loaded = unk_48 != 0 ? &data_027e089c : &data_027e08a0;
+                u32* loaded = screen != 0 ? &data_027e089c : &data_027e08a0;
                 if (*loaded == 0) {
                     *loaded = 1;
-                    unk_4B_0 = 1;
+                    paletteLoaded = 1;
                     func_02078244(unk_28, 1);
-                    MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData, unk_28->unk_108, 512);
+                    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, unk_28->unk_108, 512);
                     break;
                 }
             }
-            NNS_G2dSetCellAnimationCurrentFrame(unk_2C, 0);
-            unk_42 = seq;
+            NNS_G2dSetCellAnimationCurrentFrame(cellAnimation, 0);
+            shownSequence = seq;
         }
     }
-    if (func_02082eec(unk_2C->pCurrentCell) == TRUE) {
-        func_02083018();
-        unk_42 = 0xffff;
+    if (isOffScreen(cellAnimation->pCurrentCell) == TRUE) {
+        freeVram();
+        shownSequence = 0xffff;
         return;
     }
-    bank = unk_18->unk_18;
+    bank = cells->unk_18;
     if (NNS_G2dCellDataBankHasVramTransferData(bank)) {
-        el = (const u16*)NNS_G2dGetAnimCtrlCurrentElement(&unk_2C->animCtrl);
-        if (*el != unk_44) {
+        el = (const u16*)NNS_G2dGetAnimCtrlCurrentElement(&cellAnimation->animCtrl);
+        if (*el != transferredCell) {
             const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, *el);
-            void* srcp = (void*)((u32)unk_1C->unk_14->pRawData + t->srcDataOffset);
-            func_push(srcp, func_objVramAddr(unk_48, unk_38), t->szByte);
-            unk_44 = *el;
-            if (unk_42 != -1) {
-                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)unk_2C->pCurrentCell;
-                Unk_02070894* o2 = unk_4C;
-                const fx32* scale = &o2->unk_24;
+            void* srcp = (void*)((u32)chars->unk_14->pRawData + t->srcDataOffset);
+            func_push(srcp, func_objVramAddr(screen, vramOffset), t->szByte);
+            transferredCell = *el;
+            if (shownSequence != -1) {
+                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)cellAnimation->pCurrentCell;
+                Visual2dSprite* o2 = sprite;
+                const fx32* scale = &o2->scaleX;
                 s32 w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
                 s32 h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
-                o2->unk_38 = w;
-                unk_4C->unk_3C = h;
+                o2->width = w;
+                sprite->height = h;
             }
         }
     }
 
     flag = TRUE;
-    if (!unk_4C->unk_4E_5 && !unk_4C->unk_4E_4) {
+    if (!sprite->unk_4E_5 && !sprite->unk_4E_4) {
         flag = FALSE;
     }
-    pos = &unk_4C->unk_2C;
-    flip = unk_4C->unk_4B;
-    if (unk_48 != 0) {
-        buf = data_020fc460;
+    pos = &sprite->x;
+    flip = sprite->flip;
+    if (screen != 0) {
+        buf = oamBufferSub;
     } else {
-        buf = data_020fc860;
+        buf = oamBufferMain;
     }
-    k = unk_48 != 0 ? data_027e0284 : data_027e0288;
-    aff = (unk_48 != 0 ? data_027e08a8 : data_027e08ac) & 31;
-    if (unk_48 != 0) {
-        data_027e0284++;
+    k = screen != 0 ? oamCountSub : oamCountMain;
+    aff = (screen != 0 ? affineCountSub : affineCountMain) & 31;
+    if (screen != 0) {
+        oamCountSub++;
     } else {
-        data_027e0288++;
+        oamCountMain++;
     }
-    unk_3E = 1;
-    unk_3C = k;
-    unk_49 = unk_4C->unk_4D;
+    oamCount = 1;
+    firstOam = k;
+    lastPaletteOffset = sprite->paletteOffset;
     if (k < 128) {
-    prio = (unk_4C->unk_4A >> 6) & 3;
-    cell = unk_2C->pCurrentCell;
-    tileBase = unk_38 >> (data_027e08b0[unk_48] + 5);
+    prio = (sprite->depth >> 6) & 3;
+    cell = cellAnimation->pCurrentCell;
+    tileBase = vramOffset >> (objCharShift[screen] + 5);
     oam = (const u16*)cell->pOamAttrArray;
     sy = pos[1] >> FX32_SHIFT;
     n = cell->numOAMAttrs;
@@ -676,8 +710,8 @@ void Unk_02084368::func_020824a4() {
                 bx |= 0xfe00;
             }
             idx = (a1 >> 14) | ((a0 & 0xc000) >> 12);
-            bwd = data_027e028c[idx];
-            bht = data_027e02ac[idx];
+            bwd = objWidths[idx];
+            bht = objHeights[idx];
             if (bx < minX) {
                 minX = bx;
             }
@@ -697,8 +731,8 @@ void Unk_02084368::func_020824a4() {
     fh = flip & 1;
     fv = flip & 2;
     while (n != 0 && k < 127) {
-        pal = ((unk_4C->unk_4D + (oam[2] >> 12)) << 12) & 0xf000;
-        chr = (oam[2] & 0x3ff) >> data_027e08b0[unk_48];
+        pal = ((sprite->paletteOffset + (oam[2] >> 12)) << 12) & 0xf000;
+        chr = (oam[2] & 0x3ff) >> objCharShift[screen];
         y = oam[0] & 0xff;
         x = oam[1] & 0x1ff;
         if (y & 0x80) {
@@ -709,14 +743,14 @@ void Unk_02084368::func_020824a4() {
         }
         if (!flag) {
             if (fh) {
-                x = bw - x - data_027e028c[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+                x = bw - x - objWidths[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
             }
             if (fv) {
-                y = bh - y - data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+                y = bh - y - objHeights[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
             }
         }
         yy = sy + y;
-        if (yy > 192 || yy + data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)] < 0) {
+        if (yy > 192 || yy + objHeights[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)] < 0) {
             y = -(sy - 192);
         }
         buf[k].attr0 = (oam[0] & 0xfe00) | ((sy + y) & 0xff);
@@ -735,25 +769,25 @@ void Unk_02084368::func_020824a4() {
         }
         n--;
         if (n != 0) {
-            if (unk_48 != 0) {
-                data_027e0284 = data_027e0284 + 1;
+            if (screen != 0) {
+                oamCountSub = oamCountSub + 1;
             } else {
-                data_027e0288 = data_027e0288 + 1;
+                oamCountMain = oamCountMain + 1;
             }
             k++;
             oam += 3;
-            unk_3E++;
+            oamCount++;
         }
     }
     if (flag) {
     // REVISIT: searched shape (af declared first, the element through a local, the sine stored before the cosine is
-    // read); it gives the ROM's registers in the tail, in func_020824a4 too.
+    // read); it gives the ROM's registers in the tail, in drawAnimation too.
     MtxFx22 mtx;
     GXOamAffine* af;
-    Unk_02070894* o3 = unk_4C;
-    const fx32* scale = &o3->unk_24;
-    u16 rot = o3->unk_34;
-    GXOamAttr* base = unk_48 != 0 ? data_020fc460 : data_020fc860;
+    Visual2dSprite* o3 = sprite;
+    const fx32* scale = &o3->scaleX;
+    u16 rot = o3->rotation;
+    GXOamAttr* base = screen != 0 ? oamBufferSub : oamBufferMain;
     fx16 sinv = FX_SinIdx(rot);
     mtx._01 = sinv;
     fx16 cosv = FX_CosIdx(rot);
@@ -765,36 +799,38 @@ void Unk_02084368::func_020824a4() {
     fx32 ix = scale[0] == 0 ? 0 : FX_Div(FX32_ONE, scale[0]);
     MTX_ScaleApply22(&mtx, &mtx, ix, iy);
     G2_SetOBJAffine(af, &mtx);
-    if (unk_48 != 0) {
-        data_027e08a8++;
+    if (screen != 0) {
+        affineCountSub++;
     } else {
-        data_027e08ac++;
+        affineCountMain++;
     }
     }
     }
-    NNS_G2dTickCellAnimation(unk_2C, FX32_ONE);
+    NNS_G2dTickCellAnimation(cellAnimation, FX32_ONE);
 }
 
-void Unk_02084368::func_02082070(const fx32* b, u16* c, u8* d) {
-    s32 i = unk_4C->unk_46;
+// EVIDENCE: copies the sprite's cell, tile by tile (MI_DmaCopy16Async), into a 64x64-tile screen and characters
+//   (GraphicsManager::vf55's canvas). Was func_02082070.
+void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
+    s32 i = sprite->cell;
     if (i == -1) {
         return;
     }
-    if (unk_18 == 0) {
+    if (cells == 0) {
         return;
     }
-    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    NNSG2dCellDataBank* bank = cells->unk_18;
     NNS_G2dGetCellDataByIdx(bank, i);
     const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
-    u8* src = (u8*)(t->srcDataOffset + (u32)unk_1C->unk_14->pRawData);
-    MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData + 2, (void*)0x05000402, 0x1fe);
+    u8* src = (u8*)(t->srcDataOffset + (u32)chars->unk_14->pRawData);
+    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData + 2, (void*)0x05000402, 0x1fe);
     BOOL flag = TRUE;
-    Unk_02070894* o = unk_4C;
+    Visual2dSprite* o = sprite;
     if (!o->unk_4E_5 && !o->unk_4E_4) {
         flag = FALSE;
     }
-    u8 flip = o->unk_4B;
-    const NNSG2dCellData* cell = &unk_18->unk_18->pCellDataArrayHead[i].cellData;
+    u8 flip = o->flip;
+    const NNSG2dCellData* cell = &cells->unk_18->pCellDataArrayHead[i].cellData;
     const u16* oam;
     u16 n;
     n = cell->numOAMAttrs;
@@ -807,8 +843,8 @@ void Unk_02084368::func_02082070(const fx32* b, u16* c, u8* d) {
         s32 idx;
         idx = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
         y = (oam[0] & 0x1ff) - 256;
-        w = data_027e028c[idx];
-        h = data_027e02ac[idx];
+        w = objWidths[idx];
+        h = objHeights[idx];
         x = oam[1] & 0x1ff;
         if (y & 0x100) {
             y |= 0xfe00;
@@ -870,9 +906,9 @@ void Unk_02084368::func_02082070(const fx32* b, u16* c, u8* d) {
 
 // ---- ITCM ----
 extern "C" {
-void func_01ffe5a8(void);
-void func_01ffe380(int a);
-void func_01ffd97c(Unk_02084368* p);
+void beginOamFrame(void);
+void flushOam(int a);
+void drawSprite(Visual2dSpriteContextFast* p);
 }
 
 // REVISIT: a searched shape (2026-12-16); what matters is how it is compiled, not what the original wrote. The ROM's
@@ -880,94 +916,102 @@ void func_01ffd97c(Unk_02084368* p);
 // its use, unless the types differ, hence the local enum type (a `volatile` read of the offset does the same). They
 // also need the entry's address made twice, once per field, so `r[k]` is written out and not kept in a pointer
 // (docs/2026-11-30_mwcc_compiler_behaviour.md, "Reading the allocator's state").
-void Unk_02084368::func_02081ff4(u8** a, u32* b) {
+// EVIDENCE: returns the cell's characters (pRawData + its VRAM transfer offset) and their size. Was func_02081ff4.
+void Visual2dSpriteContextFast::getCellChars(u8** a, u32* b) {
     enum Offset { OFFSET_MAX = 0x7fffffff };
-    s32 i = unk_4C->unk_46;
+    s32 i = sprite->cell;
     if (i == -1) {
         return;
     }
-    if (unk_18 == 0) {
+    if (cells == 0) {
         return;
     }
-    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    NNSG2dCellDataBank* bank = cells->unk_18;
     NNS_G2dGetCellDataByIdx(bank, i);
     const NNSG2dCellVramTransferData* r = bank->pVramTransferData->pCellTransferDataArray;
     u16 k = i;
     Offset offset = (Offset)r[k].srcDataOffset;
     u32 size = r[k].szByte;
-    *a = (u8*)((u32)offset + (u32)unk_1C->unk_14->pRawData);
+    *a = (u8*)((u32)offset + (u32)chars->unk_14->pRawData);
     *b = size;
 }
 
-NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
-    if (unk_18 == 0) {
+// EVIDENCE: returns the cell bank's cell of the sprite's cell index. Was func_02081fd0.
+NNSG2dCellDataWithBR* Visual2dSpriteContextFast::getCell() {
+    if (cells == 0) {
         return 0;
     }
-    return &unk_18->unk_18->pCellDataArrayHead[unk_4C->unk_46];
+    return &cells->unk_18->pCellDataArrayHead[sprite->cell];
 }
 
 #include <nitro/itcm_begin.h>
 
-void func_01ffe5a8(void) {
-    if (data_027e0288 == (u32)-1) {
-        data_027e08b8.reserve(192);
-        MI_DmaFill32(3, data_020fc860, 192, sizeof(data_020fc860));
-        MI_DmaFill32(3, data_020fc460, 192, sizeof(data_020fc460));
+// EVIDENCE: resets the OAM and affine counts of both screens (clearing both buffers the first time). Was
+//   func_01ffe5a8.
+void beginOamFrame(void) {
+    if (oamCountMain == (u32)-1) {
+        vramTransfers.reserve(192);
+        MI_DmaFill32(3, oamBufferMain, 192, sizeof(oamBufferMain));
+        MI_DmaFill32(3, oamBufferSub, 192, sizeof(oamBufferSub));
     }
-    data_027e0288 = 0;
-    data_027e0284 = 0;
-    data_027e08ac = 0;
-    data_027e08a8 = 0;
+    oamCountMain = 0;
+    oamCountSub = 0;
+    affineCountMain = 0;
+    affineCountSub = 0;
 }
 
 static void func_01ffe5a4(void* arg) {}
 
-void func_01ffe380(int a) {
-    DC_FlushRange(data_020fc860, sizeof(data_020fc860));
-    DC_FlushRange(data_020fc460, sizeof(data_020fc460));
-    if (data_027e0288 > 127) {
-        data_027e0288 = 127;
+// EVIDENCE: hides the unused OAM entries, loads both OAM buffers (GX_LoadOAM, GXS_LoadOAM) and runs the queued VRAM
+//   copies. Was func_01ffe380.
+void flushOam(int a) {
+    DC_FlushRange(oamBufferMain, sizeof(oamBufferMain));
+    DC_FlushRange(oamBufferSub, sizeof(oamBufferSub));
+    if (oamCountMain > 127) {
+        oamCountMain = 127;
     }
-    if (data_027e0284 > 127) {
-        data_027e0284 = 127;
+    if (oamCountSub > 127) {
+        oamCountSub = 127;
     }
-    if (data_027e08ac != 0) {
-        u32 n = data_027e0288;
-        u32 m = (data_027e08ac & 31) << 2;
+    if (affineCountMain != 0) {
+        u32 n = oamCountMain;
+        u32 m = (affineCountMain & 31) << 2;
         if (n <= m) {
             n = m;
         }
-        MI_DmaFill32(3, &data_020fc860[n], 192, (128 - n) * sizeof(GXOamAttr));
+        MI_DmaFill32(3, &oamBufferMain[n], 192, (128 - n) * sizeof(GXOamAttr));
     } else {
-        MI_DmaFill32(3, &data_020fc860[data_027e0288], 192, (128 - data_027e0288) * sizeof(GXOamAttr));
+        MI_DmaFill32(3, &oamBufferMain[oamCountMain], 192, (128 - oamCountMain) * sizeof(GXOamAttr));
     }
-    if (data_027e08a8 != 0) {
-        u32 n = data_027e0284;
-        u32 m = (data_027e08a8 & 31) << 2;
+    if (affineCountSub != 0) {
+        u32 n = oamCountSub;
+        u32 m = (affineCountSub & 31) << 2;
         if (n <= m) {
             n = m;
         }
-        MI_DmaFill32(3, &data_020fc460[n], 192, (128 - n) * sizeof(GXOamAttr));
+        MI_DmaFill32(3, &oamBufferSub[n], 192, (128 - n) * sizeof(GXOamAttr));
     } else {
-        MI_DmaFill32(3, &data_020fc460[data_027e0284], 192, (128 - data_027e0284) * sizeof(GXOamAttr));
+        MI_DmaFill32(3, &oamBufferSub[oamCountSub], 192, (128 - oamCountSub) * sizeof(GXOamAttr));
     }
     int line = GX_GetVCount();
     if (a != 0 && line > 0 && line < 192) {
         OS_WaitVBlankIntr();
     }
-    GX_LoadOAM(data_020fc860, 0, sizeof(data_020fc860));
-    GXS_LoadOAM(data_020fc460, 0, sizeof(data_020fc460));
-    u32 n = data_027e08b8.size();
+    GX_LoadOAM(oamBufferMain, 0, sizeof(oamBufferMain));
+    GXS_LoadOAM(oamBufferSub, 0, sizeof(oamBufferSub));
+    u32 n = vramTransfers.size();
     for (u32 i = 0; i < n; i++) {
-        Unk_027e08b8_E& e = data_027e08b8[i];
+        Unk_027e08b8_E& e = vramTransfers[i];
         DC_FlushRange(e.unk_00, e.unk_08);
         MI_DmaCopy16Async(3, e.unk_00, e.unk_04, e.unk_08, func_01ffe5a4, 0);
     }
     line = GX_GetVCount();
-    data_027e08b8.clear();
+    vramTransfers.clear();
 }
 
-void Unk_02084368::func_01ffdab4() {
+// EVIDENCE: draws the sprite's cell: queues its characters to VRAM, writes one OAM entry per OBJ (position, flip,
+//   priority, palette; affine matrix from scale/rotation). Was func_01ffdab4.
+void Visual2dSpriteContextFast::drawCell() {
     u32 offset;
     s16 y;
     s32 i;
@@ -990,7 +1034,7 @@ void Unk_02084368::func_01ffdab4() {
     u32 nTiles;
     const NNSG2dCellDataWithBR* cb;
     u32* loaded;
-    Unk_02070894* o2;
+    Visual2dSprite* o2;
     const fx32* scale1;
     s32 w;
     s32 h;
@@ -1018,33 +1062,33 @@ void Unk_02084368::func_01ffdab4() {
     s16 maxY;
     s16 maxX;
     s16 minX;
-    i = unk_4C->unk_46;
+    i = sprite->cell;
     if (i == -1) {
         return;
     }
-    if (unk_18 == 0) {
+    if (cells == 0) {
         return;
     }
-    bank = unk_18->unk_18;
-    if (func_02082eec(NNS_G2dGetCellDataByIdx(bank, i)) == TRUE) {
+    bank = cells->unk_18;
+    if (isOffScreen(NNS_G2dGetCellDataByIdx(bank, i)) == TRUE) {
         return;
     }
-    if (i != unk_40) {
+    if (i != shownCell) {
         if (i > bank->numCells || i < 0) {
-            if (unk_38 != (u32)-1) {
-                func_02083018();
+            if (vramOffset != (u32)-1) {
+                freeVram();
             }
-            Unk_02070894* o1 = unk_4C;
-            o1->unk_4E_6 = 0;
-            o1->unk_46 = 0xffff;
-            unk_40 = 0xffff;
+            Visual2dSprite* o1 = sprite;
+            o1->animated = 0;
+            o1->cell = 0xffff;
+            shownCell = 0xffff;
         } else {
-            bank2 = unk_18->unk_18;
-            chr = unk_1C->unk_14;
-            if (unk_4C->unk_42 != 0xffff) {
-                func_02083018();
-                unk_4C->unk_42 = 0xffff;
-                unk_42 = 0xffff;
+            bank2 = cells->unk_18;
+            chr = chars->unk_14;
+            if (sprite->sequence != 0xffff) {
+                freeVram();
+                sprite->sequence = 0xffff;
+                shownSequence = 0xffff;
             }
             // REVISIT: the index through a local assigned twice gives the ROM's registers (array r1, index r2); written
             // in the subscript they are swapped. What the source had is not known.
@@ -1054,69 +1098,69 @@ void Unk_02084368::func_01ffdab4() {
             size = t->szByte;
             nTiles = size >> 5;
             offset = t->srcDataOffset;
-            if (nTiles != unk_46) {
-                func_02083018();
+            if (nTiles != vramTiles) {
+                freeVram();
             }
-            if (unk_38 == (u32)-1) {
-                func_020830b8(nTiles);
+            if (vramOffset == (u32)-1) {
+                allocVram(nTiles);
             }
-            if (unk_38 == (u32)-1) {
+            if (vramOffset == (u32)-1) {
                 return;
             }
-            func_push((void*)(offset + (u32)chr->pRawData), (void*)((unk_48 << 21) + 0x6400000 + unk_38), size);
+            func_push((void*)(offset + (u32)chr->pRawData), (void*)((screen << 21) + 0x6400000 + vramOffset), size);
             cb = &bank2->pCellDataArrayHead[i];
-            loaded = unk_48 != 0 ? &data_027e089c : &data_027e08a0;
+            loaded = screen != 0 ? &data_027e089c : &data_027e08a0;
             if (*loaded == 0) {
                 *loaded = 1;
-                unk_4B_0 = 1;
+                paletteLoaded = 1;
                 func_02078244(unk_28, 1);
-                MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData, unk_28->unk_108, 512);
+                MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, unk_28->unk_108, 512);
             }
-            o2 = unk_4C;
-            scale1 = &o2->unk_24;
+            o2 = sprite;
+            scale1 = &o2->scaleX;
             w = scale1[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
             h = scale1[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
-            o2->unk_38 = w;
-            unk_4C->unk_3C = h;
-            unk_40 = i;
+            o2->width = w;
+            sprite->height = h;
+            shownCell = i;
         }
     }
     flag = TRUE;
-    if (!unk_4C->unk_4E_5 && !unk_4C->unk_4E_4) {
+    if (!sprite->unk_4E_5 && !sprite->unk_4E_4) {
         flag = FALSE;
     }
-    pos = &unk_4C->unk_2C;
-    flip = unk_4C->unk_4B;
-    if (unk_48 != 0) {
-        buf = data_020fc460;
+    pos = &sprite->x;
+    flip = sprite->flip;
+    if (screen != 0) {
+        buf = oamBufferSub;
     } else {
-        buf = data_020fc860;
+        buf = oamBufferMain;
     }
-    k = unk_48 != 0 ? data_027e0284 : data_027e0288;
-    aff = (unk_48 != 0 ? data_027e08a8 : data_027e08ac) & 31;
-    if (unk_48 != 0) {
-        data_027e0284++;
+    k = screen != 0 ? oamCountSub : oamCountMain;
+    aff = (screen != 0 ? affineCountSub : affineCountMain) & 31;
+    if (screen != 0) {
+        oamCountSub++;
     } else {
-        data_027e0288++;
+        oamCountMain++;
     }
-    unk_3E = 1;
-    unk_3C = k;
+    oamCount = 1;
+    firstOam = k;
     if (k >= 128) {
         return;
     }
-    // REVISIT: the pointer assigned twice gives the ROM's registers (unk_40 r6, the array r7); `&array[unk_40]` in one
+    // REVISIT: the pointer assigned twice gives the ROM's registers (shownCell r6, the array r7); `&array[shownCell]` in one
     // expression swaps them.
-    cb = unk_18->unk_18->pCellDataArrayHead;
-    cb += unk_40;
+    cb = cells->unk_18->pCellDataArrayHead;
+    cb += shownCell;
     cell = &cb->cellData;
     oam = (const u16*)cell->pOamAttrArray;
-    prio = (unk_4C->unk_4A >> 6) & 3;
+    prio = (sprite->depth >> 6) & 3;
     sy = pos[1] >> FX32_SHIFT;
     sx = pos[0] >> FX32_SHIFT;
     n = cell->numOAMAttrs;
     bw = 0;
     prioBits = prio << 10;
-    tileBase = unk_38 >> (data_027e08b0[unk_48] + 5);
+    tileBase = vramOffset >> (objCharShift[screen] + 5);
     bh = 0;
     if (flip != 0) {
         minY = 255;
@@ -1136,8 +1180,8 @@ void Unk_02084368::func_01ffdab4() {
                 bx |= 0xfe00;
             }
             idx = (a1 >> 14) | ((a0 & 0xc000) >> 12);
-            bwd = data_027e028c[idx];
-            bht = data_027e02ac[idx];
+            bwd = objWidths[idx];
+            bht = objHeights[idx];
             if (bx < minX) {
                 minX = bx;
             }
@@ -1157,8 +1201,8 @@ void Unk_02084368::func_01ffdab4() {
     fh = flip & 1;
     fv = flip & 2;
     while (n != 0 && k < 127) {
-        pal = ((unk_4C->unk_4D + (oam[2] >> 12)) << 12) & 0xf000;
-        chr2 = (oam[2] & 0x3ff) >> data_027e08b0[unk_48];
+        pal = ((sprite->paletteOffset + (oam[2] >> 12)) << 12) & 0xf000;
+        chr2 = (oam[2] & 0x3ff) >> objCharShift[screen];
         y = oam[0] & 0xff;
         x = oam[1] & 0x1ff;
         if (y & 0x80) {
@@ -1169,14 +1213,14 @@ void Unk_02084368::func_01ffdab4() {
         }
         if (!flag) {
             if (fh) {
-                x = bw - x - data_027e028c[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+                x = bw - x - objWidths[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
             }
             if (fv) {
-                y = bh - y - data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+                y = bh - y - objHeights[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
             }
         }
         yy = sy + y;
-        if (yy > 192 || yy + data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)] < 0) {
+        if (yy > 192 || yy + objHeights[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)] < 0) {
             y = -(sy - 192);
         }
         buf[k].attr0 = (oam[0] & 0xfe00) | ((sy + y) & 0xff);
@@ -1195,27 +1239,27 @@ void Unk_02084368::func_01ffdab4() {
         }
         n--;
         if (n != 0) {
-            if (unk_48 != 0) {
-                data_027e0284 = data_027e0284 + 1;
+            if (screen != 0) {
+                oamCountSub = oamCountSub + 1;
             } else {
-                data_027e0288 = data_027e0288 + 1;
+                oamCountMain = oamCountMain + 1;
             }
             k++;
             oam += 3;
-            unk_3E++;
+            oamCount++;
         }
     }
     if (!flag) {
         return;
     }
     // REVISIT: searched shape (af declared first, the element through a local, the sine stored before the cosine is
-    // read); it gives the ROM's registers in the tail, in func_020824a4 too.
+    // read); it gives the ROM's registers in the tail, in drawAnimation too.
     MtxFx22 mtx;
     GXOamAffine* af;
-    Unk_02070894* o3 = unk_4C;
-    const fx32* scale = &o3->unk_24;
-    u16 rot = o3->unk_34;
-    GXOamAttr* base = unk_48 != 0 ? data_020fc460 : data_020fc860;
+    Visual2dSprite* o3 = sprite;
+    const fx32* scale = &o3->scaleX;
+    u16 rot = o3->rotation;
+    GXOamAttr* base = screen != 0 ? oamBufferSub : oamBufferMain;
     fx16 sinv = FX_SinIdx(rot);
     mtx._01 = sinv;
     fx16 cosv = FX_CosIdx(rot);
@@ -1227,39 +1271,42 @@ void Unk_02084368::func_01ffdab4() {
     fx32 ix = scale[0] == 0 ? 0 : FX_Div(FX32_ONE, scale[0]);
     MTX_ScaleApply22(&mtx, &mtx, ix, iy);
     G2_SetOBJAffine(af, &mtx);
-    if (unk_48 != 0) {
-        data_027e08a8++;
+    if (screen != 0) {
+        affineCountSub++;
     } else {
-        data_027e08ac++;
+        affineCountMain++;
     }
 }
 
-void Unk_02084368::func_01ffd97c() {
-    Unk_02070894* o = unk_4C;
-    if (!o->unk_4E_6 && !o->unk_4E_5 && !o->unk_4E_4 && unk_40 == o->unk_46) {
-        const s32* pos = &o->unk_2C;
-        if (pos[0] == unk_30 && pos[1] == unk_34 && unk_4A == o->unk_4B && unk_49 == o->unk_4D) {
-            u32 n = unk_48 != 0 ? data_027e0284 : data_027e0288;
-            if (n == unk_3C) {
-                if (unk_48 != 0) {
-                    data_027e0284 += unk_3E;
+// EVIDENCE: the frame's draw (the graphics manager calls it for each of its sprites, src/unk_02046e5c.cpp):
+//   drawAnimation if animated, else drawCell, or only counts the OAM entries again when nothing changed. Was
+//   func_01ffd97c.
+void Visual2dSpriteContextFast::drawSprite() {
+    Visual2dSprite* o = sprite;
+    if (!o->animated && !o->unk_4E_5 && !o->unk_4E_4 && shownCell == o->cell) {
+        const s32* pos = &o->x;
+        if (pos[0] == lastX && pos[1] == lastY && lastFlip == o->flip && lastPaletteOffset == o->paletteOffset) {
+            u32 n = screen != 0 ? oamCountSub : oamCountMain;
+            if (n == firstOam) {
+                if (screen != 0) {
+                    oamCountSub += oamCount;
                 } else {
-                    data_027e0288 += unk_3E;
+                    oamCountMain += oamCount;
                 }
                 return;
             }
         }
     }
-    if (o->unk_4E_6) {
-        func_020824a4();
+    if (o->animated) {
+        drawAnimation();
         return;
     }
-    func_01ffdab4();
-    const s32* pos = &unk_4C->unk_2C;
-    unk_30 = pos[0];
-    unk_34 = pos[1];
-    unk_4A = unk_4C->unk_4B;
-    unk_49 = unk_4C->unk_4D;
+    drawCell();
+    const s32* pos = &sprite->x;
+    lastX = pos[0];
+    lastY = pos[1];
+    lastFlip = sprite->flip;
+    lastPaletteOffset = sprite->paletteOffset;
 }
 
 #include <nitro/itcm_end.h>

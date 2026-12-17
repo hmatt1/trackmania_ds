@@ -56,10 +56,10 @@ struct VehicleAndTrackNames {
     ~VehicleAndTrackNames();
 };
 
-struct Unk_027e0bfc {
-    virtual ~Unk_027e0bfc();
+struct BackgroundFader {
+    virtual ~BackgroundFader();
     u8 unk_04[0x34];
-    Unk_027e0bfc();
+    BackgroundFader();
 };
 
 struct Unk_027e0c00 {
@@ -71,7 +71,7 @@ struct Unk_027e0c00 {
 
 extern "C" {
 extern VehicleAndTrackNames* vehicleAndTrackNames;
-extern Unk_027e0bfc* data_027e0bfc;
+extern BackgroundFader* backgroundFader;
 extern Unk_027e0c00* data_027e0c00;
 
 void func_0203d2a0(Unk_020f35d0* self, u8 enable, fx32 fadeSeconds);
@@ -129,8 +129,8 @@ void Unk_02093408::vf0() {
     if (data_027e0c00 == 0) {
         data_027e0c00 = new Unk_027e0c00();
     }
-    if (data_027e0bfc == 0) {
-        data_027e0bfc = new Unk_027e0bfc();
+    if (backgroundFader == 0) {
+        backgroundFader = new BackgroundFader();
     }
     stateMachine->loadAll(1);
     func_0203d86c(data_020f35d0);
@@ -160,8 +160,8 @@ void Unk_02093408::vf0() {
 }
 
 void Unk_02093408::vf1() {
-    delete data_027e0bfc;
-    data_027e0bfc = 0;
+    delete backgroundFader;
+    backgroundFader = 0;
     delete vehicleAndTrackNames;
     vehicleAndTrackNames = 0;
     stateMachine->unloadAll(1);

@@ -19,7 +19,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+extern "C" TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                                        fx32 width);
 extern Unk_020f35d8* data_020f35d8;
 
@@ -33,7 +33,7 @@ struct Unk_02097e6c : GameState {
     s32 unk_20;  // the state
     s32 unk_24;  // frames in the state
     s32 unk_28;  // the job's result
-    Unk_0203fb84_T<Unk_02090a08> unk_2C;
+    Unk_0203fb84_T<Menu> unk_2C;
     Unk_0203fb84_T<Layer> unk_30;
     u8 unk_34;
     u8 unk_35;
@@ -81,14 +81,14 @@ void Unk_02097e6c::enter(int arg) {
 void Unk_02097e6c::update(int arg) {
     s32 choice;
     if (unk_2C) {
-        choice = unk_2C->func_020901f8();
+        choice = unk_2C->update();
     } else {
         choice = -1;
     }
     unk_24++;
     switch (unk_20) {
     case 0: {
-        unk_2C = new Unk_02090a08(unk_30, 1);
+        unk_2C = new Menu(unk_30, 1);
         const char* s = 0;
         switch (unk_14) {
         case 0:
@@ -106,7 +106,7 @@ void Unk_02097e6c::update(int arg) {
             break;
         }
         if (s) {
-            unk_2C->func_0209073c(func_02091010(data_020ffc08, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
+            unk_2C->addNode(makeTextByName(uiFactory, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
         }
         if (unk_14 != 4) {
             data_020f35e0->func_0203e19c(TRUE, 6, 1);
@@ -181,12 +181,12 @@ void Unk_02097e6c::update(int arg) {
         }
         data_020f362c->vf5(0);
         func_02091a58(data_020ffc44, 0x10, 0x10, 0xf6);
-        Unk_020ffc08* fonts = data_020ffc08;
-        unk_2C = new Unk_02090a08(unk_30, 1);
-        unk_2C->func_0209073c(func_02091010(fonts, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
+        UiFactory* fonts = uiFactory;
+        unk_2C = new Menu(unk_30, 1);
+        unk_2C->addNode(makeTextByName(fonts, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
         if (unk_28 == 3) {
-            Unk_Ptr<Unk_0208e034> n = new Unk_0208e034(0, 0, 0x100000, 0xc0000, 0);
-            unk_2C->func_0209073c(n);
+            Unk_Ptr<MenuNode> n = new MenuNode(0, 0, 0x100000, 0xc0000, 0);
+            unk_2C->addNode(n);
             unk_20 = 5;
         } else {
             data_020f35d8->vf13(0);

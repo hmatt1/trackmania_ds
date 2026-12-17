@@ -15,7 +15,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 // Overlay 2's: a count at 0x2170 (taken as a u16).
 struct Unk_ov002_0212e674_ca6cc {
     u8 unk_0000[0x2170];
@@ -27,16 +27,16 @@ struct Unk_ov002_0212e598_ca6cc {
     char unk_18[1];
 };
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_ov002_0212e674_ca6cc* data_ov002_0212e674;
 extern Unk_ov002_0212e598_ca6cc* raceTrack;
 
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 BOOL func_020bd698();
 void func_ov002_02102bf8(Unk_020c846c_ov002* p, char* name);
 }
@@ -71,10 +71,10 @@ struct Unk_020cabfc : SavedTrackScreen {
     virtual BOOL onItemChosen(u32 i);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual s32 vf29();
 
-    void func_020ca7e8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    void func_020ca7e8(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     static u8 func_020ca7bc();
 };
 
@@ -151,23 +151,23 @@ BOOL Unk_020cabfc::onItemChosen(u32 i) {
     return 0;
 }
 
-void Unk_020cabfc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020cabfc::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     SavedTrackScreen::makeMenus(a, b);
-    Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "CustomDataSaveTrackTitle");
-    title->func_0208c7bc(0xf7000, 0x28000);
-    a.ptr->func_0209073c(func_0208f868(title.get()));
+    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataSaveTrackTitle");
+    title->setPos(0xf7000, 0x28000);
+    a.ptr->addNode(func_0208f868(title.get()));
     func_020ca7e8(a, b);
 }
 
-void Unk_020cabfc::func_020ca7e8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020cabfc::func_020ca7e8(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u16 n = data_ov002_0212e674->unk_2170;
     char blocks[0x100];
     char avail[0x100];
     func_0208a344(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cabfc_text("CustomDataBlocks"));
     int count = data_020ffdc8->func_020d1ab0();
     func_0208a344(avail, 0x100, "%s %d", func_020cabfc_text("CustomDataAvailableBlocks"), count);
-    a.ptr->func_0209073c(func_02090fa4(data_020ffc08, blocks, data_020ffd88.x, data_020ffd88.y, 0, 2, 0, 0xfc000));
-    a.ptr->func_0209073c(func_02090fa4(data_020ffc08, avail, data_020ffd90.x, data_020ffd90.y, 0, 2, 0, 0xfc000));
+    a.ptr->addNode(makeText(uiFactory, blocks, data_020ffd88.x, data_020ffd88.y, 0, 2, 0, 0xfc000));
+    a.ptr->addNode(makeText(uiFactory, avail, data_020ffd90.x, data_020ffd90.y, 0, 2, 0, 0xfc000));
 }
 
 s32 Unk_020cabfc::vf29() {

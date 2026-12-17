@@ -35,7 +35,7 @@ struct OptionsMenuScreen : FrontEndMenuScreen {
     virtual ~OptionsMenuScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/OptionsTopScreenBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
@@ -46,12 +46,12 @@ struct OptionsMenuScreen : FrontEndMenuScreen {
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
 void func_0203d184(Unk_020f35d0* self, s32 track, fx32 fadeSeconds);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 void func_0209763c(int a, int b, int c, int d);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd (its 0xf0,
@@ -88,9 +88,9 @@ void OptionsMenuScreen::leave(int arg) {
     }
 }
 
-void OptionsMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void OptionsMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "OptionsMenuTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "OptionsMenuTitle"));
 }
 
 void OptionsMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {

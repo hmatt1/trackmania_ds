@@ -3,7 +3,7 @@
 // The shop's "not enough coins" screen: ShopInsufficientFundsScreen (index 0x7a), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). The shop's lists (src/unk_ov003_02117fd0.cpp) lead to it for a thing dearer than the
 // coins. vf8 shows the environment's title, the list's text (the list is screen unk_10) and "ShopInsufficentFunds",
-// and two buttons (func_020acddc 0x17, func_020acd98 0x19); vf7 goes back to the list on either (keys 1000, 1001).
+// and two buttons (makeAButton 0x17, makeBButton 0x19); vf7 goes back to the list on either (keys 1000, 1001).
 // As the purchase confirmation (src/unk_ov003_021196dc.cpp), vf3 sets unk_58 when entered from one of the lists
 // 0x7e..0x83 and changes the bottom background ("FrontEnd/Screen/GenericBlankButtonBG_1bit"), vf11 is then NULL, and
 // vf7 makes that list rebuild itself.
@@ -24,20 +24,20 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 
 // REVISIT: as src/unk_020cf7e8.cpp has it.
-struct Unk_027e0bfc_Bg {
+struct BackgroundFaderScreen {
     u8 unk_00[0x08];
     s32 unk_08;
     u8 unk_0C[0x18 - 0x0C];
 };
 
-struct Unk_027e0bfc {
+struct BackgroundFader {
     u8 unk_00[0x04];
-    Unk_027e0bfc_Bg unk_04;
-    Unk_027e0bfc_Bg unk_1C;
+    BackgroundFaderScreen unk_04;
+    BackgroundFaderScreen unk_1C;
     u8 unk_34[0x38 - 0x34];
 };
 
@@ -55,21 +55,21 @@ struct ShopSkinListScreen {
 };
 
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
-extern Unk_027e0bfc* data_027e0bfc;
+extern BackgroundFader* backgroundFader;
 
-Unk_0208fd8c* func_020acaec(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* func_020acaec(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // data_027e0c00's functions (overlay 3, ARM)
 s32 func_ov003_0211bd10(Unk_027e0c00* o);
 
-// data_027e0bfc's functions (overlay 3, ARM)
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
+// backgroundFader's functions (overlay 3, ARM)
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
 }
 
 // ---- the unit ----
@@ -83,7 +83,7 @@ struct ShopInsufficientFundsScreen : FrontEndScreen {
     ~ShopInsufficientFundsScreen();
     virtual void enter(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* bottomScreenBackground();
 };
 
@@ -99,15 +99,15 @@ void ShopInsufficientFundsScreen::enter(int arg) {
     }
     FrontEndScreen::enter(arg);
     if (unk_58) {
-        func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C,
+        showBackground(backgroundFader, &backgroundFader->unk_1C,
                             NameId<MapNames>("FrontEnd/Screen/GenericBlankButtonBG_1bit"), 6);
     }
 }
 
 void ShopInsufficientFundsScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    Unk_Ptr<Unk_02090a08> bottom = func_020d06f4();
-    s32 key = bottom->func_020901f8();
+    func_020d0714().ptr->update();
+    Unk_Ptr<Menu> bottom = func_020d06f4();
+    s32 key = bottom->update();
     if ((u32)(key - 1000) <= 1001 - 1000) {
         goTo(prevScreen, 0, 0, 0, 1);
     }
@@ -129,7 +129,7 @@ void ShopInsufficientFundsScreen::updateScreen(int arg) {
     }
 }
 
-void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndScreen::makeMenus(a, b);
     const char* title;
     switch (func_ov003_0211bd10(data_027e0c00)) {
@@ -143,13 +143,13 @@ void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk
         title = "EnvironmentRallyTitle";
         break;
     }
-    a.ptr->func_0209073c(func_02091010(data_020ffc08, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
-    Unk_020ffcac* m = data_020ffcac;
-    a.ptr->func_0209073c(
+    a.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
+    UiSpriteTable* m = uiSpriteTable;
+    a.ptr->addNode(
         func_020acaec(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
-    b.ptr->func_0209073c(func_02091010(data_020ffc08, "ShopInsufficentFunds", 0x80000, 0x3c000, 1, 1, 1, 0xf2000));
-    b.ptr->func_0209073c(func_020acddc(data_020ffcac, 0x17));
-    b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
+    b.ptr->addNode(makeTextByName(uiFactory, "ShopInsufficentFunds", 0x80000, 0x3c000, 1, 1, 1, 0xf2000));
+    b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
+    b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
 const char* ShopInsufficientFundsScreen::bottomScreenBackground() {

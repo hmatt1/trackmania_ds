@@ -102,14 +102,14 @@ void Unk_020b104c::update(int arg) {
         return;
     }
     if (p->unk_24A4 == 2) {
-        Unk_020e54c0* in = data_020e54c0;
-        if (in->vf4(unk_22 ? 0x400 : 0x40)) {
+        Input* in = inputDevice;
+        if (in->isPressed(unk_22 ? 0x400 : 0x40)) {
             playerManagerGetGhost(playerManager, 3)->reset();
             func_ov002_02115bac(p);
             restart(TRUE);
             return;
         }
-        if (in->vf4(8)) {
+        if (in->isPressed(8)) {
             finished = 0;
             raceHudHideBottom(raceHud);
             stateMachine->setNextState(47);

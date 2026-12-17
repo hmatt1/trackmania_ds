@@ -111,7 +111,7 @@ void Unk_020b8ad0::update(int arg) {
         RaceState::update(arg);
         return;
     }
-    if (p->unk_24A4 == 2 && data_020e54c0->vf4(8)) {
+    if (p->unk_24A4 == 2 && inputDevice->isPressed(8)) {
         unk_4E = 1;
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
         finished = 0;

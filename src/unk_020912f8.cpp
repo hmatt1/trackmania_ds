@@ -20,25 +20,25 @@ struct NNSG2dPaletteData {
     void* pRawData;
 };
 
-// REVISIT: a view of the sprite context Unk_02084368 (src/unk_02081fd0.cpp), the parts
-// read here; func_02081fd0 and func_02081ff4 are its member functions there.
+// REVISIT: a view of the sprite context Visual2dSpriteContextFast (src/unk_02081fd0.cpp), the parts
+// read here; getCell and getCellChars are its member functions there.
 struct Unk_020918c4_Pal {
     u8 unk_00[0x14];
     NNSG2dPaletteData* unk_14;
 };
-struct Unk_02084368 {
-    NNSG2dCellData* func_02081fd0();
-    void func_02081ff4(u8** chr, u32* size);
+struct Visual2dSpriteContextFast {
+    NNSG2dCellData* getCell();
+    void getCellChars(u8** chr, u32* size);
     u8 unk_00[0x20];
     Unk_020918c4_Pal* unk_20;
 };
-typedef Unk_02084368 Unk_020918c4_Sprite;
+typedef Visual2dSpriteContextFast Unk_020918c4_Sprite;
 
 extern "C" {
 
 // The OBJ sizes in pixels, by shape << 2 | size (src/unk_02081fd0's, in DTCM).
-extern s16 data_027e028c[16];
-extern s16 data_027e02ac[16];
+extern s16 objWidths[16];
+extern s16 objHeights[16];
 
 void func_02091770(Unk_020918c4* p, int bg);
 void func_02091624(Unk_020918c4* p);
@@ -164,13 +164,13 @@ void func_020915f4(Unk_020918c4* p) {
 void func_020913ac(Unk_020918c4* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal) {
     u8* chr = 0;
     u32 size = 0;
-    q->func_02081ff4(&chr, &size);
-    NNSG2dCellData* cell = q->func_02081fd0();
+    q->getCellChars(&chr, &size);
+    NNSG2dCellData* cell = q->getCell();
     const u16* oam = (const u16*)cell->pOamAttrArray;
     for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {
         int idx = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
-        int w = data_027e028c[idx];
-        int h = data_027e02ac[idx];
+        int w = objWidths[idx];
+        int h = objHeights[idx];
         s16 y = oam[0] & 0xff;
         s16 x = oam[1] & 0x1ff;
         s16 name = oam[2] & 0x3ff;

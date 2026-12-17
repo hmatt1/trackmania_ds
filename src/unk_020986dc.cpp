@@ -1064,7 +1064,7 @@ void PuzzleMode::enter(int arg) {
         unk_58 = new Unk_0209d25c_58();
     }
     func_02098b48(3);
-    unk_11F = data_020e54c0->vf9();
+    unk_11F = inputDevice->isTouching();
     cameraManagerSwitchTo(items, 5, 1);
     carAudioFadeOut(carAudioGetInstance(), 0);
     func_020996a8(1);
@@ -1261,12 +1261,12 @@ void PuzzleMode::func_0209a834(u32 arg) {
     // REVISIT: the grid as a struct's field: it is then slotted after the scalars of the inner blocks (sp+36), as in
     // the ROM; as a plain pointer it takes the first slot.
     struct { void* p; } grid;
-    Unk_020e54c0* in;
+    Input* in;
     s32 x;
     s32 y;
     s32 gx;
     s32 gz;
-    in = data_020e54c0;
+    in = inputDevice;
     grid.p = data_ov002_0212e674;
     snd = data_020f35d0;
     ui = data_ov002_0212e240;
@@ -1274,18 +1274,18 @@ void PuzzleMode::func_0209a834(u32 arg) {
     place = FALSE;
     double d = arg << 12;
     dt = (fx32)(((fx64)(fx32)(d + 0.5) * 0x44 + 0x800) >> 12);
-    if (!in->vf9()) {
+    if (!in->isTouching()) {
         goto released;
     }
     {
         y = 0;
-        in->vf10(0, &x, &y);
-        if (in->vf2(Unk_0209d25c_keys[unk_11E][10])) {
+        in->getTouchPoint(0, &x, &y);
+        if (in->isHeld(Unk_0209d25c_keys[unk_11E][10])) {
             s32 mode = unk_A8;
             if (mode == 2 || mode == 4 || (mode == 1 && unk_104 == 0 && !unk_E7) || (mode == 3 && !unk_E8) ||
                 mode == 0) {
                 if (func_ov002_02105a6c(ui, x, y, 1)) {
-                    unk_11F = in->vf9();
+                    unk_11F = in->isTouching();
                     func_ov002_02101d0c(ui, 0);
                     return;
                 }
@@ -1303,7 +1303,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
                 func_020996a8(1);
                 unk_88 = x;
                 unk_8C = y;
-                unk_11F = in->vf9();
+                unk_11F = in->isTouching();
                 func_ov002_02101d0c(ui, 0);
                 return;
             }
@@ -1324,7 +1324,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
     }
     if (unk_A8 == 3) {
         if (!ok) {
-            unk_11F = in->vf9();
+            unk_11F = in->isTouching();
             return;
         }
         if (unk_108 == 0 && unk_10C == 0) {
@@ -1347,7 +1347,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
                         unk_10C = p;
                         unk_E8 = 1;
                         func_ov002_021039a0(ui, 0);
-                        unk_11F = in->vf9();
+                        unk_11F = in->isTouching();
                         return;
                     }
                     const Unk_0209d25c_Vec& pp = unk_108->getUnk28();
@@ -1365,7 +1365,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
                     unk_108 = 0;
                     unk_10C = 0;
                     func_ov002_021039a0(ui, 0);
-                    unk_11F = in->vf9();
+                    unk_11F = in->isTouching();
                     return;
                 }
             } else {
@@ -1500,7 +1500,7 @@ released:
     unk_8C = 0x7fffffff;
     if (unk_E7) {
         func_02099054();
-        unk_11F = in->vf9();
+        unk_11F = in->isTouching();
         return;
     }
     if (unk_A8 == 1) {
@@ -1519,7 +1519,7 @@ released:
         unk_104 = 0;
         lookAtPiece();
         func_020996a8(1);
-        unk_11F = in->vf9();
+        unk_11F = in->isTouching();
         return;
     }
     if (unk_A8 == 0) {
@@ -1548,7 +1548,7 @@ released:
         unk_9C = unk_108->getUnk28();
         lookAtPiece();
         func_020996a8(1);
-        unk_11F = in->vf9();
+        unk_11F = in->isTouching();
         return;
     }
     if (!unk_11F || unk_108 == 0) {
@@ -1567,15 +1567,15 @@ released:
     func_ov002_021039a0(ui, 1);
     func_ov002_02101e68(ui, 25, 0);
     unk_E8 = 0;
-    unk_11F = in->vf9();
+    unk_11F = in->isTouching();
     return;
 
 done:
-    unk_11F = in->vf9();
+    unk_11F = in->isTouching();
     speed = (fx32)(((fx64)FX_Div(unk_5C - 0x28000, 0x6e000) * 0xd2000 + 0x800) >> 12) + 0x41000;
     speed = (fx32)(((fx64)speed * dt + 0x800) >> 12);
     unk_E0 = 0;
-    if (in->vf2(Unk_0209d25c_keys[unk_11E][10])) {
+    if (in->isHeld(Unk_0209d25c_keys[unk_11E][10])) {
         if (unk_104 != 0 || unk_108 != 0) {
             unk_E0 = 3;
         } else {
@@ -1587,7 +1587,7 @@ done:
     } else {
         func_ov002_02101cd0(ui, 0);
     }
-    if (in->vf4(Unk_0209d25c_keys[unk_11E][0])) {
+    if (in->isPressed(Unk_0209d25c_keys[unk_11E][0])) {
         switch (unk_E0) {
         case 3:
         case 4:
@@ -1595,14 +1595,14 @@ done:
             moved = FALSE;
             break;
         }
-    } else if (in->vf2(Unk_0209d25c_keys[unk_11E][0])) {
+    } else if (in->isHeld(Unk_0209d25c_keys[unk_11E][0])) {
         if (unk_E0 == 0) {
             unk_70 += Unk_0209d25c_Vec((fx32)(((fx64)unk_90.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)unk_90.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)unk_90.z * speed + 0x800) >> 12));
             Unk_0209d25c_clamp(&unk_70);
         }
-    } else if (in->vf4(Unk_0209d25c_keys[unk_11E][1])) {
+    } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][1])) {
         switch (unk_E0) {
         case 3:
         case 4:
@@ -1610,18 +1610,18 @@ done:
             moved = FALSE;
             break;
         }
-    } else if (in->vf2(Unk_0209d25c_keys[unk_11E][1])) {
+    } else if (in->isHeld(Unk_0209d25c_keys[unk_11E][1])) {
         if (unk_E0 == 0) {
             unk_70 -= Unk_0209d25c_Vec((fx32)(((fx64)unk_90.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)unk_90.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)unk_90.z * speed + 0x800) >> 12));
             Unk_0209d25c_clamp(&unk_70);
         }
-    } else if (in->vf4(Unk_0209d25c_keys[unk_11E][2])) {
+    } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][2])) {
         if (unk_E0 == 3 && (unk_104 != 0 || unk_108 != 0)) {
             func_0209a0a8(0);
         }
-    } else if (in->vf2(Unk_0209d25c_keys[unk_11E][2])) {
+    } else if (in->isHeld(Unk_0209d25c_keys[unk_11E][2])) {
         if (unk_E0 == 0) {
             Unk_0209d25c_Vec side((fx32)((0x800 - (fx64)unk_90.z * FX32_ONE) >> 12), 0,
                                   (fx32)(((fx64)unk_90.x * FX32_ONE + 0x800) >> 12));
@@ -1630,11 +1630,11 @@ done:
                                        (fx32)(((fx64)side.z * speed + 0x800) >> 12));
             Unk_0209d25c_clamp(&unk_70);
         }
-    } else if (in->vf4(Unk_0209d25c_keys[unk_11E][3])) {
+    } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][3])) {
         if (unk_E0 == 3 && (unk_104 != 0 || unk_108 != 0)) {
             func_0209a0a8(1);
         }
-    } else if (in->vf2(Unk_0209d25c_keys[unk_11E][3])) {
+    } else if (in->isHeld(Unk_0209d25c_keys[unk_11E][3])) {
         if (unk_E0 == 0) {
             Unk_0209d25c_Vec side((fx32)((0x800 - (fx64)unk_90.z * FX32_ONE) >> 12), 0,
                                   (fx32)(((fx64)unk_90.x * FX32_ONE + 0x800) >> 12));
@@ -1643,13 +1643,13 @@ done:
                                        (fx32)(((fx64)side.z * speed + 0x800) >> 12));
             Unk_0209d25c_clamp(&unk_70);
         }
-    } else if (in->vf4(Unk_0209d25c_keys[unk_11E][5])) {
-        if (!in->vf2(Unk_0209d25c_keys[unk_11E][11])) {
+    } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][5])) {
+        if (!in->isHeld(Unk_0209d25c_keys[unk_11E][11])) {
             func_02099054();
             return;
         }
-    } else if (in->vf4(Unk_0209d25c_keys[unk_11E][4])) {
-        if (in->vf2(Unk_0209d25c_keys[unk_11E][11])) {
+    } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][4])) {
+        if (in->isHeld(Unk_0209d25c_keys[unk_11E][11])) {
             return;
         }
         if (!unk_E4) {
@@ -1668,10 +1668,10 @@ done:
         func_ov002_02103fdc(data_ov002_0212e240);
         stateMachine->setNextState(80);
         return;
-    } else if (in->vf4(Unk_0209d25c_keys[unk_11E][6])) {
+    } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][6])) {
         lookAtPiece();
         func_020996a8(1);
-    } else if (in->vf4(Unk_0209d25c_keys[unk_11E][7])) {
+    } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][7])) {
         unk_DC = !unk_DC;
         unk_128->unk_19 = unk_DC;
     } else {
@@ -1689,7 +1689,7 @@ done:
             trackPieceSetPosition(unk_104, &v);
         }
     }
-    if (in->vf4(0x2000)) {
+    if (in->isPressed(0x2000)) {
         func_ov002_0212a4fc(trackLoader, grid.p, &raceTrack->unk_0004);
     }
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;

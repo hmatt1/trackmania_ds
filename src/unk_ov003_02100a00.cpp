@@ -28,11 +28,11 @@ struct Unk_ov003_02100bfc_Profile {
     char unk_2D[1];
 };
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 void func_0209763c(int a, int b, int c, int d);
 
 // overlay 3 (Thumb)
@@ -49,7 +49,7 @@ struct ProfileMenuScreen : FrontEndMenuScreen {
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ProfileMenuScreen() {}
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
@@ -82,9 +82,9 @@ void ProfileMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_021
     p->unk_14 = 1;
 }
 
-void ProfileMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ProfileMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ProfileMenuTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileMenuTitle"));
 }
 
 BOOL ProfileMenuScreen::onBack() {

@@ -17,21 +17,21 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: the cross-fader data_027e0bfc (overlay 3, draft docs/drafts/unk_ov003_02115570.cpp.txt), only what this
+// REVISIT: the cross-fader backgroundFader (overlay 3, draft docs/drafts/unk_ov003_02115570.cpp.txt), only what this
 // unit uses: its two parts' backgrounds (0x18 bytes each).
-struct Unk_027e0bfc_Bg {
+struct BackgroundFaderScreen {
     u8 unk_00[0x18];
 };
-struct Unk_027e0bfc {
-    virtual ~Unk_027e0bfc();
-    Unk_027e0bfc_Bg unk_04[2];
+struct BackgroundFader {
+    virtual ~BackgroundFader();
+    BackgroundFaderScreen unk_04[2];
 };
 
 extern "C" {
-extern Unk_027e0bfc* data_027e0bfc;
+extern BackgroundFader* backgroundFader;
 
 // the cross-fader's: takes a part's backgrounds off the layer
-void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
+void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
 void func_0209763c(int a, int b, int c, int d);
 }
 
@@ -52,9 +52,9 @@ struct FrontEndEntryState : GameState {
 
 // Takes both of the cross-fader's backgrounds off.
 static inline void Unk_ov003_0211bb2c_clear() {
-    Unk_027e0bfc* f = data_027e0bfc;
-    func_ov003_021159f8(f, &f->unk_04[0]);
-    func_ov003_021159f8(f, &f->unk_04[1]);
+    BackgroundFader* f = backgroundFader;
+    removeBackgrounds(f, &f->unk_04[0]);
+    removeBackgrounds(f, &f->unk_04[1]);
 }
 
 FrontEndEntryState::FrontEndEntryState() : GameState(1, 1), unk_0E(0) {}

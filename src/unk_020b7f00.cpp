@@ -18,15 +18,15 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 // The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
-Unk_Ptr<Unk_02090a08> func_020b218c(RaceHud* p);
-Unk_Ptr<Unk_02090a08> func_020b21ac(RaceHud* p);
+Unk_Ptr<Menu> func_020b218c(RaceHud* p);
+Unk_Ptr<Menu> func_020b21ac(RaceHud* p);
 }
 
 // ---- the unit (src/unk_020b7f00.h) ----
@@ -38,24 +38,24 @@ Unk_020b86ec::~Unk_020b86ec() {
 }
 
 void Unk_020b86ec::func_020b81cc(int mode) {
-    Unk_020ffc08* fonts = data_020ffc08;
+    UiFactory* fonts = uiFactory;
     Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
     // REVISIT: the condition as a select into a bool: the ROM computes it (0/1 in r0) before the ternary's
     // temporaries' flags are cleared; `mode == 1` written in the ternary or in a plain bool is tested after them.
     bool second = mode == 1 ? true : false;
-    Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
-    unk_18 = func_02091010(fonts, "Retries", 0x80000, 0x4b000, 0, 1, 0, 0xfc000);
-    layer->func_0209073c(func_0208f868(unk_18.ptr));
-    unk_1C = func_02090fa4(fonts, "", 0x80000, 0x63000, 2, 1, 0, 0xfc000);
-    layer->func_0209073c(func_0208f868(unk_1C.ptr));
-    unk_24 = func_02091010(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
-    layer->func_0209073c(func_0208f868(unk_24.ptr));
-    unk_20 = func_02090fa4(fonts, "", 0x80000, 0x8c000, 1, 1, 0, 0xfc000);
-    layer->func_0209073c(func_0208f868(unk_20.ptr));
-    unk_2C = func_02091010(fonts, "BestTriesText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
-    layer->func_0209073c(func_0208f868(unk_2C.ptr));
-    unk_28 = func_02090fa4(fonts, "", 0x80000, 0xb9000, 1, 1, 0, 0xfc000);
-    layer->func_0209073c(func_0208f868(unk_28.ptr));
+    Unk_Ptr<Menu> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
+    unk_18 = makeTextByName(fonts, "Retries", 0x80000, 0x4b000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(unk_18.ptr));
+    unk_1C = makeText(fonts, "", 0x80000, 0x63000, 2, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(unk_1C.ptr));
+    unk_24 = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(unk_24.ptr));
+    unk_20 = makeText(fonts, "", 0x80000, 0x8c000, 1, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(unk_20.ptr));
+    unk_2C = makeTextByName(fonts, "BestTriesText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(unk_2C.ptr));
+    unk_28 = makeText(fonts, "", 0x80000, 0xb9000, 1, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(unk_28.ptr));
     func_020b7f84(unk_04);
     func_020b7f40(unk_0C);
     func_020b7f00(unk_08);
@@ -80,19 +80,19 @@ void Unk_020b86ec::func_020b7ff8() {
     if (unk_10 != 0) {
         unk_10--;
         if (unk_10 == 0) {
-            unk_2C->func_0208c4d8(unk_00);
-            unk_28->func_0208c4d8(unk_00);
+            unk_2C->setVisible(unk_00);
+            unk_28->setVisible(unk_00);
         } else if (unk_00 && unk_10 % 10 == 0) {
-            unk_2C->func_0208c4d8(!unk_2C->unk_4F);
-            unk_28->func_0208c4d8(!unk_28->unk_4F);
+            unk_2C->setVisible(!unk_2C->visible);
+            unk_28->setVisible(!unk_28->visible);
         }
     }
     if (unk_14 != 0) {
         unk_14--;
         if (unk_14 == 0) {
-            unk_1C->func_0208c4d8(unk_00);
+            unk_1C->setVisible(unk_00);
         } else if (unk_00 && unk_14 % 10 == 0) {
-            unk_1C->func_0208c4d8(!unk_1C->unk_4F);
+            unk_1C->setVisible(!unk_1C->visible);
         }
     }
 }
@@ -100,13 +100,13 @@ void Unk_020b86ec::func_020b7ff8() {
 void Unk_020b86ec::func_020b7fb0(u8 v) {
     if (unk_01) {
         unk_00 = v;
-        unk_18->func_0208c4d8(v);
-        unk_1C->func_0208c4d8(v);
-        unk_24->func_0208c4d8(v);
-        unk_20->func_0208c4d8(v);
+        unk_18->setVisible(v);
+        unk_1C->setVisible(v);
+        unk_24->setVisible(v);
+        unk_20->setVisible(v);
         if (unk_10 == 0) {
-            unk_2C->func_0208c4d8(v);
-            unk_28->func_0208c4d8(v);
+            unk_2C->setVisible(v);
+            unk_28->setVisible(v);
         }
     }
 }
@@ -116,7 +116,7 @@ void Unk_020b86ec::func_020b7f84(s32 v) {
     if (unk_1C.ptr != 0) {
         char buf[5];
         snprintf(buf, sizeof(buf), "%d", v);
-        unk_1C->func_0208fbfc(buf);
+        unk_1C->setText(buf);
     }
 }
 
@@ -132,11 +132,11 @@ void Unk_020b86ec::func_020b7f40(s32 v) {
     unk_0C = v;
     if (unk_28.ptr != 0) {
         if (v == 0xff) {
-            unk_28->func_0208fbfc("--");
+            unk_28->setText("--");
         } else {
             char buf[5];
             snprintf(buf, sizeof(buf), "%d", v);
-            unk_28->func_0208fbfc(buf);
+            unk_28->setText(buf);
         }
     }
 }
@@ -149,11 +149,11 @@ void Unk_020b86ec::func_020b7f00(s32 v) {
     unk_08 = v;
     if (unk_20.ptr != 0) {
         if (v == 0xff) {
-            unk_20->func_0208fbfc("--");
+            unk_20->setText("--");
         } else {
             char buf[5];
             snprintf(buf, sizeof(buf), "%d", v);
-            unk_20->func_0208fbfc(buf);
+            unk_20->setText(buf);
         }
     }
 }

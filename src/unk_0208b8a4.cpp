@@ -1,6 +1,6 @@
 // 0x0208b8a4..0x0208e9e0 (.text), 0x020d3fd4..0x020d400c (.init), 0x020db64c..0x020db650 (.ctor),
 // 0x020e1174..0x020e11c4 (.data), 0x020ffbe4..0x020ffc08 (.bss): one translation unit, Thumb. The text tree node
-// (Unk_0208e034), with the copies of its vectors and its string pool (0x020e11b0). The font and the layout before it
+// (MenuNode), with the copies of its vectors and its string pool (0x020e11b0). The font and the layout before it
 // are src/unk_0208a960.cpp.
 #include "unk_0208a960.h"
 
@@ -21,34 +21,34 @@ static Unk_Vec2 data_020ffbe8(0, 0x1000);
 extern s32 data_020ffbe4;
 
 // Makes the character's sprite (in the next object).
-extern "C" void func_02090cd4(Unk_0208b3b8* g);
+extern "C" void createNodeSpriteVisual(NodeSprite* g);
 
 // A sprite's position.
-static inline void Unk_setPos(Unk_02070894* p, s32 x, s32 y) {
-    p->unk_2C = x;
-    p->unk_30 = y;
+static inline void Unk_setPos(Visual2dSprite* p, s32 x, s32 y) {
+    p->x = x;
+    p->y = y;
 }
 
-// The sprites' cells for a state: unk_11 (0), unk_12 (1), unk_13 (3), unk_14; unk_15 says which of the sprite's two
-// cell fields it goes to.
+// The sprites' cells for a state: idleCell (0), selectedCell (1), pressedCell (3), unk_14; animated says which of the
+// sprite's two cell fields it goes to.
 #define UNK_SET_CELLS(name, field)                                                                                   \
-    void Unk_0208e034::name() {                                                                                      \
-        for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {                       \
-            Unk_02070894* s = g->unk_0C.ptr;                                                                         \
+    void MenuNode::name() {                                                                                          \
+        for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {                       \
+            Visual2dSprite* s = g->sprite.ptr;                                                                       \
             if (s != 0) {                                                                                            \
-                if (g->unk_15 != 0) {                                                                                \
+                if (g->animated != 0) {                                                                                \
                     u8 v = g->field;                                                                                 \
-                    s->unk_4E_6 = 1;                                                                                 \
-                    s->unk_42 = v;                                                                                   \
+                    s->animated = 1;                                                                                 \
+                    s->sequence = v;                                                                                 \
                 } else {                                                                                             \
                     u8 v = g->field;                                                                                 \
-                    s->unk_4E_6 = 0;                                                                                 \
-                    s->unk_46 = v;                                                                                   \
+                    s->animated = 0;                                                                                 \
+                    s->cell = v;                                                                                     \
                 }                                                                                                    \
-                g->unk_0C.ptr->unk_10 = unk_4F != 0 && g->field != 0xff;                                             \
+                g->sprite.ptr->unk_10 = visible != 0 && g->field != 0xff;                                            \
             }                                                                                                        \
         }                                                                                                            \
-        for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {                   \
+        for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {           \
             (*it)->name();                                                                                           \
         }                                                                                                            \
     }
@@ -60,7 +60,7 @@ static inline void Unk_setPos(Unk_02070894* p, s32 x, s32 y) {
         fx32 v = init;                                                                                                 \
         std::vector<Unk_0208e034_Link>::iterator it;                                                                   \
         for (it = sib.begin(); it != sib.end(); it++) {                                                                \
-            Unk_0208e034* c = it->ptr;                                                                                 \
+            MenuNode* c = it->ptr;                                                                                     \
             if (c != this && c->isSelectable() && c->f NEAR f && c->f BEST v) {                                        \
                 best = c;                                                                                              \
                 v = c->f;                                                                                              \
@@ -69,7 +69,7 @@ static inline void Unk_setPos(Unk_02070894* p, s32 x, s32 y) {
         if (best == this && unk_52 != 0) {                                                                             \
             v = f;                                                                                                     \
             for (it = sib.begin(); it != sib.end(); it++) {                                                            \
-                Unk_0208e034* c = it->ptr;                                                                             \
+                MenuNode* c = it->ptr;                                                                                 \
                 if (c != this && c->isSelectable() && c->f WRAP v) {                                                   \
                     best = c;                                                                                          \
                     v = c->f;                                                                                          \
@@ -90,7 +90,7 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
         fx32 bd = 0x7fffffff;                                                                                          \
         std::vector<Unk_0208e034_Link>::iterator it;                                                                   \
         for (it = sib.begin(); it != sib.end(); it++) {                                                                \
-            Unk_0208e034* c = it->ptr;                                                                                 \
+            MenuNode* c = it->ptr;                                                                                     \
             if (c != this && c->isSelectable() && c->f NEAR f) {                                                       \
                 fx32 d = func_0208e1f4(getPos(), c->getPos(), dir);                                                    \
                 if (d < bd) {                                                                                          \
@@ -102,7 +102,7 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
         if (best == this && unk_52 != 0) {                                                                             \
             bd = 0x7fffffff;                                                                                           \
             for (it = sib.begin(); it != sib.end(); it++) {                                                            \
-                Unk_0208e034* c = it->ptr;                                                                             \
+                MenuNode* c = it->ptr;                                                                                 \
                 if (c != this && c->isSelectable()) {                                                                  \
                     fx32 d = func_0208e1f4(Unk_Vec2(WX, WY), c->getPos(), wdir);                                       \
                     if (d < bd) {                                                                                      \
@@ -150,182 +150,190 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
 }
 s32 data_020ffbe4;
 
-Unk_0208e034::Unk_0208e034(fx32 x, fx32 y, u32 c, u32 d, u32 e)
-    : unk_08(e), unk_0C(0), unk_10(0), unk_14(0), unk_18(3), unk_1C(0), unk_20(x, y), unk_28(0), unk_2C(0),
-      unk_30(c, d), unk_38(0), unk_3C(0), unk_40(0), unk_48(0), unk_4C(-1), unk_4D(0), unk_4E(0), unk_4F(1),
-      unk_50(1), unk_51(1), unk_52(1), unk_53(1), unk_54(1), unk_55(0), unk_56(1), unk_58(0), unk_5C(0), unk_60(0),
-      unk_64(0), unk_68(0), unk_6C(0), unk_78(1) {
-    unk_88.reserve(8);
+MenuNode::MenuNode(fx32 x, fx32 y, u32 c, u32 d, u32 e)
+    : id(e), state(0), pressState(0), navMode(0), navAxes(3), parent(0), pos(x, y), absX(0), absY(0),
+      size(c, d), keys(0), pressedKey(0), visitMask(0), screen(0), depth(-1), paletteOffset(0), spansScreens(0), visible(1),
+      unk_50(1), unk_51(1), unk_52(1), inputEnabled(1), touchable(1), repeatWhileHeld(0), unk_56(1), stepX(0), stepY(0), targetX(0),
+      targetY(0), moveDelay(0), delayLeft(0), selectSoundCount(1) {
+    sprites.reserve(8);
     data_020ffbe4++;
 }
 
-Unk_0208e034::~Unk_0208e034() {
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        (*it)->unk_1C = 0;
+MenuNode::~MenuNode() {
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        (*it)->parent = 0;
     }
     data_020ffbe4--;
 }
 
-void Unk_0208e034::func_0208dda4(Unk_Ptr<Unk_0208e034> child) {
-    unk_7C.push_back(child);
-    child->unk_1C = this;
-    child->unk_28 = unk_28 + child->unk_20.x;
-    child->unk_2C = unk_2C + child->unk_20.y;
-    child->func_0208b974();
-    if (unk_44 != 0) {
-        child->func_0208d99c(unk_44, unk_48, unk_4E);
+// EVIDENCE: pushes the child into children, sets its parent and position, and puts it on the node's layer. Was
+//   func_0208dda4.
+void MenuNode::addChild(Unk_Ptr<MenuNode> child) {
+    children.push_back(child);
+    child->parent = this;
+    child->absX = absX + child->pos.x;
+    child->absY = absY + child->pos.y;
+    child->updatePositions();
+    if (layer != 0) {
+        child->addToLayer(layer, screen, spansScreens);
     }
 }
 
-void Unk_0208e034::func_0208dd30(Unk_Ptr<Unk_0208e034> child) {
-    std::vector<Unk_0208e034_Link>::iterator it = std::find(unk_7C.begin(), unk_7C.end(), child);
-    if (it != unk_7C.end()) {
-        unk_7C.erase(it);
+// EVIDENCE: erases the child from children and clears its parent. Was func_0208dd30.
+void MenuNode::removeChild(Unk_Ptr<MenuNode> child) {
+    std::vector<Unk_0208e034_Link>::iterator it = std::find(children.begin(), children.end(), child);
+    if (it != children.end()) {
+        children.erase(it);
     }
-    child->unk_1C = 0;
-    child->func_0208b974();
+    child->parent = 0;
+    child->updatePositions();
 }
 
 // Lets go of all the children.
-void Unk_0208e034::func_0208dc98() {
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        if (unk_44 != 0) {
-            (*it)->func_0208d81c(unk_44);
+// EVIDENCE: takes every child off the layer and clears children. Was func_0208dc98.
+void MenuNode::removeAllChildren() {
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        if (layer != 0) {
+            (*it)->removeFromLayer(layer);
         }
-        (*it)->unk_1C = 0;
+        (*it)->parent = 0;
     }
-    unk_7C.clear();
+    children.clear();
 }
 
-void Unk_0208e034::func_0208db68(const Unk_0208b3b8& g) {
-    unk_88.push_back(g);
+// EVIDENCE: pushes a NodeSprite into sprites. Was func_0208db68.
+void MenuNode::addSprite(const NodeSprite& g) {
+    sprites.push_back(g);
 }
 
 // Puts the sprites of this node and the nodes below on the layer.
-void Unk_0208e034::func_0208d99c(Unk_0203fb84_T<Layer> layer, s32 a, u8 b) {
-    s32 depth = unk_4C;
-    for (Unk_0208e034* p = unk_1C; p != 0; p = p->unk_1C) {
-        depth += p->unk_4C;
+// EVIDENCE: makes the sprites (createNodeSpriteVisual), places them and adds them to the layer (func_02057ba4), then
+//   the children's. Was func_0208d99c.
+void MenuNode::addToLayer(Unk_0203fb84_T<Layer> layer, s32 a, u8 b) {
+    s32 depth = this->depth;
+    for (MenuNode* p = parent; p != 0; p = p->parent) {
+        depth += p->depth;
     }
-    fx32 x = unk_28;
-    fx32 y = unk_2C;
-    for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
-        if (g->unk_0C == 0) {
-            func_02090cd4(&*g);
-            g->unk_0C->unk_4D = unk_4D;
+    fx32 x = absX;
+    fx32 y = absY;
+    for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
+        if (g->sprite == 0) {
+            createNodeSpriteVisual(&*g);
+            g->sprite->paletteOffset = paletteOffset;
         }
-        Unk_0203fb84_T<Unk_02070894> s = g->unk_0C;
-        s->unk_4A = depth - g->unk_10;
-        Unk_setPos(s, x + g->unk_00.x, y + g->unk_00.y);
-        s->unk_4C = a;
+        Unk_0203fb84_T<Visual2dSprite> s = g->sprite;
+        s->depth = depth - g->depth;
+        Unk_setPos(s, x + g->offset.x, y + g->offset.y);
+        s->screen = a;
         layer->func_02057ba4(s);
-        if (s->unk_46 != 0xff) {
-            s->unk_10 = unk_4F;
+        if (s->cell != 0xff) {
+            s->unk_10 = visible;
         }
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        (*it)->func_0208d99c(layer, a, b);
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        (*it)->addToLayer(layer, a, b);
     }
-    switch (unk_0C) {
+    switch (state) {
     case 0:
         break;
     case 1:
-        func_0208bba0();
+        showSelectedCells();
         break;
     case 3:
-        unk_0C = 0;
-        func_0208bc50();
+        state = 0;
+        showIdleCells();
         break;
     }
-    unk_4E = b;
-    unk_44 = layer;
-    unk_48 = a;
-    unk_10 = 0;
+    spansScreens = b;
+    this->layer = layer;
+    screen = a;
+    pressState = 0;
 }
 
 // Takes the sprites of this node and the nodes below off the layer.
-void Unk_0208e034::func_0208d81c(Unk_0203fb84_T<Layer> layer) {
-    for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
-        Unk_0203fb84_T<Unk_02070894> s = g->unk_0C;
+// EVIDENCE: takes the sprites of the node and its children off the layer (func_02057a10). Was func_0208d81c.
+void MenuNode::removeFromLayer(Unk_0203fb84_T<Layer> layer) {
+    for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
+        Unk_0203fb84_T<Visual2dSprite> s = g->sprite;
         if (s != 0) {
             layer->func_02057a10(s);
-            g->unk_0C = 0;
+            g->sprite = 0;
         }
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        (*it)->func_0208d81c(layer);
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        (*it)->removeFromLayer(layer);
     }
-    unk_0C = 0;
-    unk_4E = 0;
-    unk_44 = 0;
-    unk_10 = 0;
-    vf5();
+    state = 0;
+    spansScreens = 0;
+    this->layer = 0;
+    pressState = 0;
+    onRemovedFromLayer();
 }
 
-s32 Unk_0208e034::vf2() {
-    if (unk_6C > 0) {
-        unk_6C--;
+s32 MenuNode::update() {
+    if (delayLeft > 0) {
+        delayLeft--;
     }
-    if (unk_6C <= 0) {
+    if (delayLeft <= 0) {
         bool moved = false;
-        if (unk_58 != 0) {
-            unk_20.x += unk_58;
-            if ((unk_58 > 0 && unk_20.x >= unk_60) || (unk_58 < 0 && unk_20.x <= unk_60)) {
-                unk_20.x = unk_60;
-                unk_58 = 0;
+        if (stepX != 0) {
+            pos.x += stepX;
+            if ((stepX > 0 && pos.x >= targetX) || (stepX < 0 && pos.x <= targetX)) {
+                pos.x = targetX;
+                stepX = 0;
             }
             moved = true;
         }
-        if (unk_5C != 0) {
-            unk_20.y += unk_5C;
-            if ((unk_5C > 0 && unk_20.y >= unk_64) || (unk_5C < 0 && unk_20.y <= unk_64)) {
-                unk_20.y = unk_64;
-                unk_5C = 0;
+        if (stepY != 0) {
+            pos.y += stepY;
+            if ((stepY > 0 && pos.y >= targetY) || (stepY < 0 && pos.y <= targetY)) {
+                pos.y = targetY;
+                stepY = 0;
             }
             moved = true;
         }
         if (moved) {
-            func_0208b974();
+            updatePositions();
         }
     }
     s32 result = -1;
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        s32 r = (*it)->vf2();
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        s32 r = (*it)->update();
         if (r != -1) {
             result = r;
         }
     }
-    if (unk_4F == 0) {
+    if (visible == 0) {
         return result;
     }
-    if (unk_53 == 0) {
+    if (inputEnabled == 0) {
         return result;
     }
     bool release = false;
-    if (result == -1 && unk_08 != -1) {
-        Unk_020e54c0* in = data_020e54c0;
-        switch (unk_10) {
+    if (result == -1 && id != -1) {
+        Input* in = inputDevice;
+        switch (pressState) {
         case 0: {
-            if (unk_54 != 0 && in->vf12()) {
+            if (touchable != 0 && in->isTouchStarted()) {
                 s32 x;
                 s32 y;
-                in->vf10(0, &x, &y);
+                in->getTouchPoint(0, &x, &y);
                 x <<= 12;
                 y <<= 12;
-                if (x >= unk_28 && x <= unk_28 + unk_30.x && y >= unk_2C && y <= unk_2C + unk_30.y) {
-                    vf4();
-                    result = unk_08;
-                    unk_10 = 2;
+                if (x >= absX && x <= absX + size.x && y >= absY && y <= absY + size.y) {
+                    activate();
+                    result = id;
+                    pressState = 2;
                 }
             }
-            u32 keys = unk_38;
+            u32 keys = this->keys;
             for (u32 bit = 1; keys != 0; bit <<= 1) {
                 if ((keys & bit) != 0) {
-                    if (in->vf4(bit)) {
-                        vf4();
-                        result = unk_08;
-                        unk_10 = 1;
-                        unk_3C = bit;
+                    if (in->isPressed(bit)) {
+                        activate();
+                        result = id;
+                        pressState = 1;
+                        pressedKey = bit;
                         break;
                     }
                     keys &= ~bit;
@@ -334,45 +342,45 @@ s32 Unk_0208e034::vf2() {
             break;
         }
         case 1:
-            if (!in->vf2(unk_3C)) {
-                func_0208b8f0(unk_51 != 0 ? 1 : 0);
-                unk_10 = 0;
-            } else if (unk_55 != 0) {
-                result = unk_08;
+            if (!in->isHeld(pressedKey)) {
+                setState(unk_51 != 0 ? 1 : 0);
+                pressState = 0;
+            } else if (repeatWhileHeld != 0) {
+                result = id;
             }
             break;
         case 2: {
-            if (!in->vf9()) {
+            if (!in->isTouching()) {
                 release = true;
             } else {
                 s32 x;
                 s32 y;
-                in->vf10(0, &x, &y);
+                in->getTouchPoint(0, &x, &y);
                 x <<= 12;
                 y <<= 12;
-                if (x < unk_28 || x > unk_28 + unk_30.x || y < unk_2C || y > unk_2C + unk_30.y) {
+                if (x < absX || x > absX + size.x || y < absY || y > absY + size.y) {
                     release = true;
                 } else {
-                    result = unk_08;
-                    func_0208b8f0(3);
+                    result = id;
+                    setState(3);
                 }
             }
             if (release) {
-                func_0208b8f0(unk_51 != 0 ? 1 : 0);
-                unk_10 = 0;
+                setState(unk_51 != 0 ? 1 : 0);
+                pressState = 0;
             }
             break;
         }
         }
-    } else if (unk_0C != 0 && result != -1) {
-        func_0208b8f0(0);
+    } else if (state != 0 && result != -1) {
+        setState(0);
     }
     return result;
 }
 
 
-void Unk_0208e034::vf3(u32 key) {
-    switch (unk_14) {
+void MenuNode::navigate(u32 key) {
+    switch (navMode) {
     case 0:
         func_0208ce90(key);
         break;
@@ -435,163 +443,172 @@ struct Unk_0208c898_T {
 
 // REVISIT: the wrapping searches look from the far edge in the direction away from the nodes (and up's from
 // (unk_24, 192)), so they find nothing; written as the ROM has them.
-void Unk_0208e034::func_0208ce90(u32 key) {
-    if (unk_1C == 0) {
+void MenuNode::func_0208ce90(u32 key) {
+    if (parent == 0) {
         return;
     }
-    std::vector<Unk_0208e034_Link>& sib = unk_1C->unk_7C;
-    Unk_0208c898_T<Unk_0208e034> best(this);
+    std::vector<Unk_0208e034_Link>& sib = parent->children;
+    Unk_0208c898_T<MenuNode> best(this);
     if (key == 0x40) {
-        UNK_NAV2(unk_20.y, <, data_020ffc00, unk_20.y, 0xc0000, data_020ffbe8)
+        UNK_NAV2(pos.y, <, data_020ffc00, pos.y, 0xc0000, data_020ffbe8)
     } else if (key == 0x80) {
-        UNK_NAV2(unk_20.y, >, data_020ffbe8, unk_20.x, -0xfff, data_020ffc00)
+        UNK_NAV2(pos.y, >, data_020ffbe8, pos.x, -0xfff, data_020ffc00)
     } else if (key == 0x20) {
-        UNK_NAV2(unk_20.x, <, data_020ffbf8, 0x100000, unk_20.y, data_020ffbf0)
+        UNK_NAV2(pos.x, <, data_020ffbf8, 0x100000, pos.y, data_020ffbf0)
     } else if (key == 0x10) {
-        UNK_NAV2(unk_20.x, >, data_020ffbf0, -0xfff, unk_20.y, data_020ffbf8)
+        UNK_NAV2(pos.x, >, data_020ffbf0, -0xfff, pos.y, data_020ffbf8)
     }
     if (best != this) {
-        Unk_0208e034* b = best;
-        if (b->unk_74.id >= 0 && data_020ffc08->unk_20 != 0) {
-            data_020f35d8->vf8(b->unk_74);
+        MenuNode* b = best;
+        if (b->moveSound.id >= 0 && uiFactory->soundsOn != 0) {
+            data_020f35d8->vf8(b->moveSound);
         }
-        b->func_0208b8f0(1);
+        b->setState(1);
     }
 }
 
-void Unk_0208e034::func_0208c898(u32 key) {
-    if (unk_1C == 0) {
+void MenuNode::func_0208c898(u32 key) {
+    if (parent == 0) {
         return;
     }
-    std::vector<Unk_0208e034_Link>& sib = unk_1C->unk_7C;
-    Unk_0208c898_T<Unk_0208e034> best(this);
-    if ((unk_18 & 2) != 0 && key == 0x40) {
-        UNK_NAV(unk_20.y, 0, <, >, >)
-    } else if ((unk_18 & 2) != 0 && key == 0x80) {
-        UNK_NAV(unk_20.y, 0x7fffffff, >, <, <)
-    } else if ((unk_18 & 1) != 0 && key == 0x20) {
-        UNK_NAV(unk_20.x, 0, <, >, >)
-    } else if ((unk_18 & 1) != 0 && key == 0x10) {
-        UNK_NAV(unk_20.x, 0x7fffffff, >, <, <)
+    std::vector<Unk_0208e034_Link>& sib = parent->children;
+    Unk_0208c898_T<MenuNode> best(this);
+    if ((navAxes & 2) != 0 && key == 0x40) {
+        UNK_NAV(pos.y, 0, <, >, >)
+    } else if ((navAxes & 2) != 0 && key == 0x80) {
+        UNK_NAV(pos.y, 0x7fffffff, >, <, <)
+    } else if ((navAxes & 1) != 0 && key == 0x20) {
+        UNK_NAV(pos.x, 0, <, >, >)
+    } else if ((navAxes & 1) != 0 && key == 0x10) {
+        UNK_NAV(pos.x, 0x7fffffff, >, <, <)
     }
     if (best != this) {
-        Unk_0208e034* b = best;
-        if (b->unk_74.id >= 0 && data_020ffc08->unk_20 != 0) {
-            data_020f35d8->vf8(b->unk_74);
+        MenuNode* b = best;
+        if (b->moveSound.id >= 0 && uiFactory->soundsOn != 0) {
+            data_020f35d8->vf8(b->moveSound);
         }
-        b->func_0208b8f0(1);
+        b->setState(1);
     }
 }
 
 
-void Unk_0208e034::func_0208c7ec(fx32 x, fx32 y, int time) {
+// EVIDENCE: moves pos to (x, y) over time frames (stepX/stepY, after moveDelay); at once for 0. Was func_0208c7ec.
+void MenuNode::moveTo(fx32 x, fx32 y, int time) {
     if (time == 0) {
-        func_0208c7bc(x, y);
+        setPos(x, y);
         return;
     }
-    unk_60 = x;
-    unk_64 = y;
-    fx32 dx = x - unk_20.x;
+    targetX = x;
+    targetY = y;
+    fx32 dx = x - pos.x;
     double t = 0.5 + (double)(time << 12);
-    unk_58 = (fx32)t == 0 ? 0 : FX_Div(dx, (fx32)t);
-    fx32 dy = y - unk_20.y;
-    unk_5C = (fx32)t == 0 ? 0 : FX_Div(dy, (fx32)t);
-    unk_6C = unk_68;
+    stepX = (fx32)t == 0 ? 0 : FX_Div(dx, (fx32)t);
+    fx32 dy = y - pos.y;
+    stepY = (fx32)t == 0 ? 0 : FX_Div(dy, (fx32)t);
+    delayLeft = moveDelay;
 }
 
 // Inlined at the top of 0x0208c6d4 and in 0x0208c7ec; a call in 0x0208c6d4's inlined copy of itself and from the
 // tree and a visitor, which are in another file (src/unk_0208fbfc.cpp).
-void Unk_0208e034::func_0208c7bc(fx32 x, fx32 y) {
-    Unk_0208e034* p = unk_1C;
-    fx32 px = p != 0 ? p->unk_20.x : 0;
-    fx32 py = p != 0 ? p->unk_20.y : 0;
-    unk_20.x = x - px;
-    unk_20.y = y - py;
-    unk_58 = 0;
-    unk_5C = 0;
-    unk_6C = 0;
-    func_0208b974();
+// EVIDENCE: puts the node at (x, y) less the parent's pos and stops its move. Was func_0208c7bc.
+void MenuNode::setPos(fx32 x, fx32 y) {
+    MenuNode* p = parent;
+    fx32 px = p != 0 ? p->pos.x : 0;
+    fx32 py = p != 0 ? p->pos.y : 0;
+    pos.x = x - px;
+    pos.y = y - py;
+    stepX = 0;
+    stepY = 0;
+    delayLeft = 0;
+    updatePositions();
 }
 
-void Unk_0208e034::func_0208c6d4() {
-    if (isMoving() || unk_6C != 0) {
-        func_0208c7bc(unk_60, unk_64);
+// EVIDENCE: puts every moving node of the tree at its target. Was func_0208c6d4.
+void MenuNode::finishMoves() {
+    if (isMoving() || delayLeft != 0) {
+        setPos(targetX, targetY);
     }
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
-        (*it)->func_0208c6d4();
+    for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
+        (*it)->finishMoves();
     }
 }
 
-bool Unk_0208e034::func_0208c558() const {
+// EVIDENCE: whether the node or a node below moves (isMoving). Was func_0208c558.
+bool MenuNode::isAnyMoving() const {
     if (isMoving()) {
         return true;
     }
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
-        if ((*it)->func_0208c558()) {
+    for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
+        if ((*it)->isAnyMoving()) {
             return true;
         }
     }
     return false;
 }
 
-void Unk_0208e034::func_0208c4d8(u8 v) {
-    if (unk_4F == v) {
+// EVIDENCE: sets visible and the sprites' drawn flag, down the tree. Was func_0208c4d8.
+void MenuNode::setVisible(u8 v) {
+    if (visible == v) {
         return;
     }
-    unk_4F = v;
-    for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
-        Unk_02070894* s = g->unk_0C.ptr;
-        if (s != 0 && s->unk_46 != 0xff) {
+    visible = v;
+    for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
+        Visual2dSprite* s = g->sprite.ptr;
+        if (s != 0 && s->cell != 0xff) {
             s->unk_10 = v;
         }
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        (*it)->func_0208c4d8(v);
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        (*it)->setVisible(v);
     }
 }
 
-void Unk_0208e034::func_0208c494(u8 v) {
-    unk_4D = v;
-    for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
-        if (g->unk_0C.ptr != 0) {
-            g->unk_0C.ptr->unk_4D = v;
+// EVIDENCE: sets paletteOffset and the sprites'. Was func_0208c494.
+void MenuNode::setPaletteOffset(u8 v) {
+    paletteOffset = v;
+    for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
+        if (g->sprite.ptr != 0) {
+            g->sprite.ptr->paletteOffset = v;
         }
     }
 }
 
-bool Unk_0208e034::func_0208c328(u32 id) {
-    if (unk_08 == id) {
-        func_0208b8f0(1);
+// EVIDENCE: sets state 1 on the node of the id below (true when found). Was func_0208c328.
+bool MenuNode::selectById(u32 id) {
+    if (this->id == id) {
+        setState(1);
         return true;
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
-        if ((*it)->func_0208c328(id)) {
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); ++it) {
+        if ((*it)->selectById(id)) {
             return true;
         }
     }
     return false;
 }
 
-bool Unk_0208e034::func_0208c2a8(Unk_Ptr<Unk_0208e034> target) {
+// EVIDENCE: sets state 1 on the given node if it is below (true when found). Was func_0208c2a8.
+bool MenuNode::selectDescendant(Unk_Ptr<MenuNode> target) {
     if (this == target.ptr) {
-        func_0208b8f0(1);
+        setState(1);
         return true;
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        if ((*it)->func_0208c2a8(target)) {
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        if ((*it)->selectDescendant(target)) {
             return true;
         }
     }
     return false;
 }
 
-Unk_Ptr<Unk_0208e034> Unk_0208e034::func_0208c1d4() {
-    if (unk_0C == 1) {
+// EVIDENCE: returns the node of state 1 below, or none. Was func_0208c1d4.
+Unk_Ptr<MenuNode> MenuNode::getSelected() {
+    if (state == 1) {
         return this;
     }
-    Unk_Ptr<Unk_0208e034> found;
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        found = (*it)->func_0208c1d4();
+    Unk_Ptr<MenuNode> found;
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        found = (*it)->getSelected();
         if (found.ptr != 0) {
             break;
         }
@@ -599,13 +616,14 @@ Unk_Ptr<Unk_0208e034> Unk_0208e034::func_0208c1d4() {
     return found;
 }
 
-Unk_Ptr<Unk_0208e034> Unk_0208e034::func_0208c0fc(u32 id) {
-    if (unk_08 == id) {
+// EVIDENCE: returns the node of the id below, or none. Was func_0208c0fc.
+Unk_Ptr<MenuNode> MenuNode::findById(u32 id) {
+    if (this->id == id) {
         return this;
     }
-    Unk_Ptr<Unk_0208e034> found;
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        found = (*it)->func_0208c0fc(id);
+    Unk_Ptr<MenuNode> found;
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        found = (*it)->findById(id);
         if (found.ptr != 0) {
             break;
         }
@@ -613,53 +631,59 @@ Unk_Ptr<Unk_0208e034> Unk_0208e034::func_0208c0fc(u32 id) {
     return found;
 }
 
-void Unk_0208e034::func_0208c008(u8 v) {
-    unk_53 = v;
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
-        (*it)->func_0208c008(v);
+// EVIDENCE: sets inputEnabled down the tree. Was func_0208c008.
+void MenuNode::setInputEnabled(u8 v) {
+    inputEnabled = v;
+    for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
+        (*it)->setInputEnabled(v);
     }
 }
 
-bool Unk_0208e034::func_0208bdb0(u32 mask, Unk_0208bdb0_V* v) {
-    if ((unk_40 & mask) != 0 && !v->vf2(this)) {
+// EVIDENCE: calls the NodeVisitor for each node below with a bit of mask in visitMask. Was func_0208bdb0.
+bool MenuNode::visit(u32 mask, NodeVisitor* v) {
+    if ((visitMask & mask) != 0 && !v->vf2(this)) {
         return false;
     }
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
-        if (!(*it)->func_0208bdb0(mask, v)) {
+    for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
+        if (!(*it)->visit(mask, v)) {
             return false;
         }
     }
     return true;
 }
 UNK_SET_CELLS(func_0208bd00, unk_14)
-UNK_SET_CELLS(func_0208bc50, unk_11)
-UNK_SET_CELLS(func_0208bba0, unk_12)
+// EVIDENCE: showIdleCells, showSelectedCells, showPressedCells: the sprites show NodeSprite::idleCell (state 0),
+//   selectedCell (state 1), pressedCell (state 3), as setState calls them. Were func_0208bc50, func_0208bba0,
+//   func_0208baf0.
+UNK_SET_CELLS(showIdleCells, idleCell)
+UNK_SET_CELLS(showSelectedCells, selectedCell)
 
-UNK_SET_CELLS(func_0208baf0, unk_13)
+UNK_SET_CELLS(showPressedCells, pressedCell)
 
-void Unk_0208e034::func_0208b974() {
-    Unk_0208e034* p = unk_1C;
-    fx32 px = p != 0 ? p->unk_28 : 0;
-    fx32 py = p != 0 ? p->unk_2C : 0;
-    unk_28 = px + unk_20.x;
-    unk_2C = py + unk_20.y;
-    for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
-        Unk_0203fb84_T<Unk_02070894> s = g->unk_0C;
+// EVIDENCE: recomputes absX/absY and the sprites' positions (and screens) down the tree. Was func_0208b974.
+void MenuNode::updatePositions() {
+    MenuNode* p = parent;
+    fx32 px = p != 0 ? p->absX : 0;
+    fx32 py = p != 0 ? p->absY : 0;
+    absX = px + pos.x;
+    absY = py + pos.y;
+    for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
+        Unk_0203fb84_T<Visual2dSprite> s = g->sprite;
         if (s == 0) {
             continue;
         }
         s32 x;
         s32 y;
-        y = unk_2C + g->unk_00.y;
-        x = unk_28 + g->unk_00.x;
-        if (unk_4E != 0) {
-            if (y >= 0xc0000 && s->unk_4C == 0) {
-                s->unk_4C = 1;
+        y = absY + g->offset.y;
+        x = absX + g->offset.x;
+        if (spansScreens != 0) {
+            if (y >= 0xc0000 && s->screen == 0) {
+                s->screen = 1;
                 Unk_setPos(s, x, y - 0xc0000);
                 delete s->unk_0C;
                 s->unk_0C = 0;
-            } else if (y < 0xc0000 && s->unk_4C == 1) {
-                s->unk_4C = 0;
+            } else if (y < 0xc0000 && s->screen == 1) {
+                s->screen = 0;
                 Unk_setPos(s, x, y);
                 delete s->unk_0C;
                 s->unk_0C = 0;
@@ -672,48 +696,50 @@ void Unk_0208e034::func_0208b974() {
             Unk_setPos(s, x, y);
         }
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
-        (*it)->func_0208b974();
+    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+        (*it)->updatePositions();
     }
 }
 
-void Unk_0208e034::func_0208b8f0(int s) {
-    if (s == unk_0C) {
+// EVIDENCE: sets state (0 idle, 1 selected, 3 pressed) and its cells; selecting one unselects its siblings. Was
+//   func_0208b8f0.
+void MenuNode::setState(int s) {
+    if (s == state) {
         return;
     }
-    unk_0C = s;
-    switch (unk_0C) {
+    state = s;
+    switch (state) {
     case 0:
-        func_0208bc50();
+        showIdleCells();
         break;
     case 1:
-        func_0208bba0();
+        showSelectedCells();
         break;
     case 3:
-        func_0208baf0();
+        showPressedCells();
         break;
     }
-    Unk_0208e034* p = unk_1C;
+    MenuNode* p = parent;
     if (p == 0) {
         return;
     }
     if (s == 1 || (s == 3 && unk_51 != 0)) {
-        for (std::vector<Unk_0208e034_Link>::iterator it = p->unk_7C.begin(); it != p->unk_7C.end(); it++) {
-            Unk_0208e034* c = it->ptr;
-            if (c != this && c->unk_0C == 1) {
-                c->func_0208b8f0(0);
+        for (std::vector<Unk_0208e034_Link>::iterator it = p->children.begin(); it != p->children.end(); it++) {
+            MenuNode* c = it->ptr;
+            if (c != this && c->state == 1) {
+                c->setState(0);
             }
         }
     }
 }
 
-void Unk_0208e034::vf4() {
-    if (unk_70.id >= 0 && data_020ffc08->unk_20 != 0) {
-        for (int i = 0; i < unk_78; i++) {
-            data_020f35d8->vf8(unk_70);
+void MenuNode::activate() {
+    if (selectSound.id >= 0 && uiFactory->soundsOn != 0) {
+        for (int i = 0; i < selectSoundCount; i++) {
+            data_020f35d8->vf8(selectSound);
         }
     }
-    func_0208b8f0(3);
+    setState(3);
 }
 
 

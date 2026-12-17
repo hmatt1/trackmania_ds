@@ -49,7 +49,7 @@ struct HudTimer {
 struct Unk_020b1770 {
     u8 unk_00;
     u8 unk_01;
-    Unk_0203fb84_T<Unk_02070894> unk_04[3];
+    Unk_0203fb84_T<Visual2dSprite> unk_04[3];
 
     Unk_020b1770();
     ~Unk_020b1770();
@@ -65,7 +65,7 @@ struct Unk_020b1de4 {
     s32 unk_04;
     s32 unk_08;
     fx32 unk_0C;
-    Unk_0203fb84_T<Unk_02070894> unk_10[5];
+    Unk_0203fb84_T<Visual2dSprite> unk_10[5];
 
     Unk_020b1de4();
     ~Unk_020b1de4();
@@ -81,9 +81,9 @@ struct Unk_020b2228 {
     u8 unk_01;
     s32 unk_04;
     u8 unk_08;
-    Unk_Ptr<Unk_0208fd8c> unk_0C;
-    Unk_Ptr<Unk_0208fd8c> unk_10;
-    Unk_Ptr<Unk_0208fd8c> unk_14;
+    Unk_Ptr<TextNode> unk_0C;
+    Unk_Ptr<TextNode> unk_10;
+    Unk_Ptr<TextNode> unk_14;
 
     Unk_020b2228();
     ~Unk_020b2228();
@@ -96,9 +96,9 @@ struct Unk_020b2228 {
 struct Unk_020b2548 {
     u8 unk_00;
     u8 unk_01;
-    Unk_Ptr<Unk_0208fd8c> unk_04;
+    Unk_Ptr<TextNode> unk_04;
     HudTimer unk_08;
-    Unk_Ptr<Unk_0208fd8c> unk_5C;
+    Unk_Ptr<TextNode> unk_5C;
     HudTimer unk_60;
 
     Unk_020b2548();
@@ -115,7 +115,7 @@ struct Unk_020cde4c {
     u8 unk_00;
     u8 unk_01;
     u8 unk_02;
-    Unk_0203fb84_T<Unk_02070894> unk_04;
+    Unk_0203fb84_T<Visual2dSprite> unk_04;
     s32 unk_08;
     s32 unk_0C;
 
@@ -130,7 +130,7 @@ struct Unk_020cde4c {
 
 // src/unk_020cdfec.cpp.
 struct Unk_020ce7e4 {
-    Unk_0203fb84_T<Unk_02070894> unk_00[9];
+    Unk_0203fb84_T<Visual2dSprite> unk_00[9];
     Unk_0203fb84_T<Unk_020578d4> unk_24;
     Unk_0203fb84_T<Layer> unk_28;
     fx32 unk_2C;
@@ -216,19 +216,19 @@ struct HotSeatRace {
 extern "C" {
 extern RaceTrack* raceTrack;
 extern Progression* progression;
-extern Unk_020ffc08* data_020ffc08;
+extern UiFactory* uiFactory;
 
-Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+Unk_Ptr<Font> getFont(UiFactory* m, int i);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
-Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
+MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 u32 func_0208a390(const char* s);
 void getPuzzleMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
 void getPlatformMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
-Unk_Ptr<Unk_02090a08> func_020b218c(struct RaceHud* p);
+Unk_Ptr<Menu> func_020b218c(struct RaceHud* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
 void hudTimerStop(HudTimer* p);
 void hudTimerStart(HudTimer* p);
@@ -279,8 +279,8 @@ struct RaceHud {
     HudTimer raceClock;       // EVIDENCE: the race time (its time is read as the race clock by the race states,
                               //   the players' finish times and the result screens). Was unk_128.
     u8 clockShown;            // EVIDENCE: raceHudShowClock sets it, raceHudShowRetries clears it. Was unk_17C.
-    Unk_Ptr<Unk_0208fd8c> trackNameText;  // EVIDENCE: getTrackNameAndAuthor's track name. Was unk_180.
-    Unk_Ptr<Unk_0208fd8c> authorText;     // EVIDENCE: its author ("Firebrand" when none). Was unk_184.
+    Unk_Ptr<TextNode> trackNameText;  // EVIDENCE: getTrackNameAndAuthor's track name. Was unk_180.
+    Unk_Ptr<TextNode> authorText;     // EVIDENCE: its author ("Firebrand" when none). Was unk_184.
     u8 showTrackName;         // EVIDENCE: load makes the two texts only when set. Was unk_188.
     Unk_0203fb84_T<Unk_02047bfc> topStrip;  // EVIDENCE: "HUD/Screen/BlankTextStrip" (or 2, or
                                             //   "Editor/Screen/PauseTopBG"); raceHudSetMenuOpen shows it. Was unk_18C.
@@ -302,9 +302,9 @@ struct RaceHud {
     Unk_020c6ffc networkPanel;  // EVIDENCE: the network race's texts (src/unk_020c6010.cpp). Was unk_4EC.
     u8 topShown;              // EVIDENCE: raceHudShowTop sets it, raceHudHideTop clears it. Was unk_6F0.
     u8 bottomShown;           // EVIDENCE: raceHudShowBottom sets it (bottomBackground follows). Was unk_6F1.
-    Unk_Ptr<Unk_02090a08> topTree;     // EVIDENCE: the tree of layer 0, shown with topShown. Was unk_6F4.
-    Unk_Ptr<Unk_02090a08> bottomTree;  // EVIDENCE: the tree of layer 1, shown with bottomShown. Was unk_6F8.
-    Unk_Ptr<Unk_0208e034> netIcon;     // EVIDENCE: the network icon (kind 15 or 7) in mode 2. Was unk_6FC.
+    Unk_Ptr<Menu> topTree;     // EVIDENCE: the tree of layer 0, shown with topShown. Was unk_6F4.
+    Unk_Ptr<Menu> bottomTree;  // EVIDENCE: the tree of layer 1, shown with bottomShown. Was unk_6F8.
+    Unk_Ptr<MenuNode> netIcon;     // EVIDENCE: the network icon (kind 15 or 7) in mode 2. Was unk_6FC.
     s32 netIconFrame;         // EVIDENCE: the icon's first frame; raceHudUpdateNetIcon adds the link's. Was unk_700.
     // NOTE: unk_704 turns on 0x0211b748, which moves unk_708 by 1.0 a frame towards unk_70C and sets layer 0's
     //   visible rows and scale from it (a vertical zoom of the top screen?); nothing in this file sets them.
@@ -518,7 +518,7 @@ void raceHudShowSplitHotSeat(RaceHud* p, u32 sel) {
     p->splitTime.func_020ce248(cur);
     p->splitDiff.func_020ce248(d);
     p->splitTime.func_020ce2fc(1);
-    // REVISIT: u8 constants, so the result is not truncated again (as in src/unk_0208a960.h's func_0208c494).
+    // REVISIT: u8 constants, so the result is not truncated again (as in src/unk_0208a960.h's setPaletteOffset).
     p->splitDiff.func_020ce2fc(best != 0 ? (u8)1 : (u8)0);
     p->splitFrames = 120;
     p->splitShown = 1;
@@ -641,22 +641,22 @@ static inline void Unk_0212e5c0_placeTimes(RaceHud* p) {
 }
 
 // The network icon (mode 2).
-static inline void Unk_0212e5c0_netIcon(RaceHud* p, Unk_020ffc08* m) {
+static inline void Unk_0212e5c0_netIcon(RaceHud* p, UiFactory* m) {
     Unk_020ffc5c* net = data_020ffc5c;
     if (net->func_02095484()) {
         u32 kind = net->unk_00 ? 15 : 7;
-        p->netIcon = func_02090e0c(m, kind, data_ov002_0212e5cc);
-        p->bottomTree->func_0209073c(p->netIcon);
-        p->netIconFrame = func_02091090(m, kind)->unk_09;
+        p->netIcon = makeEntryNode(m, kind, data_ov002_0212e5cc);
+        p->bottomTree->addNode(p->netIcon);
+        p->netIconFrame = getSpriteEntry(m, kind)->selectedCell;
     }
 }
 
 void RaceHud::load() {
-    Unk_020ffc08* m;
+    UiFactory* m;
     Unk_Vec2 namePos;
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    topTree = new Unk_02090a08(layer, 0);
-    bottomTree = new Unk_02090a08(layer, 1);
+    topTree = new Menu(layer, 0);
+    bottomTree = new Menu(layer, 1);
     messages.func_020b1f04(0);
     countdown.func_020cdd24(0);
     lapCounter.func_020b1bcc(0);
@@ -679,7 +679,7 @@ void RaceHud::load() {
         break;
     }
     case 2:
-        m = data_020ffc08;
+        m = uiFactory;
         Unk_0212e5c0_netIcon(this, m);
         break;
     case 4:
@@ -802,8 +802,8 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
     char name[30];
     char car[11];
     getTrackNameAndAuthor(name, sizeof(name), car, sizeof(car));
-    Unk_020ffc08* m = data_020ffc08;
-    s32 w = func_0208a960(func_020910a4(m, 1).ptr, name);
+    UiFactory* m = uiFactory;
+    s32 w = getTextWidth(getFont(m, 1).ptr, name);
     BOOL small;
     if (w < 0x64000) {
         small = TRUE;
@@ -811,13 +811,13 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
         small = FALSE;
     }
     if (!small) {
-        BOOL big = func_0208a960(func_020910a4(data_020ffc08, 0).ptr, name) > 0x64000;
+        BOOL big = getTextWidth(getFont(uiFactory, 0).ptr, name) > 0x64000;
         if (big) {
             char t[64];
             func_0208a388(t, name);
             u32 n = func_0208a390(t);
             char* e = t + n;
-            while (func_0208a960(func_020910a4(data_020ffc08, 0).ptr, t) > 0x64000) {
+            while (getTextWidth(getFont(uiFactory, 0).ptr, t) > 0x64000) {
                 if (n == 1) {
                     break;
                 }
@@ -828,16 +828,16 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
             func_0208a388(name, t);
         }
     }
-    p->trackNameText = func_02090fa4(m, name, x, y, small, 1, 0, 0xfc000);
-    p->bottomTree->func_0209073c(func_0208f868(p->trackNameText.ptr));
-    p->trackNameText->func_0208c4d8(0);
-    w = func_0208a960(func_020910a4(data_020ffc08, 0).ptr, car);
+    p->trackNameText = makeText(m, name, x, y, small, 1, 0, 0xfc000);
+    p->bottomTree->addNode(func_0208f868(p->trackNameText.ptr));
+    p->trackNameText->setVisible(0);
+    w = getTextWidth(getFont(uiFactory, 0).ptr, car);
     if (w > 0x64000) {
         char t[64];
         func_0208a388(t, car);
         u32 n = func_0208a390(t);
         char* e = t + n;
-        while (func_0208a960(func_020910a4(data_020ffc08, 0).ptr, t) > 0x64000) {
+        while (getTextWidth(getFont(uiFactory, 0).ptr, t) > 0x64000) {
             if (n == 1) {
                 break;
             }
@@ -847,9 +847,9 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
         }
         func_0208a388(car, t);
     }
-    p->authorText = func_02090fa4(m, car, x, y + FX32_CONST(15), 0, 1, 0, 0xfc000);
-    p->bottomTree->func_0209073c(func_0208f868(p->authorText.ptr));
-    p->authorText->func_0208c4d8(0);
+    p->authorText = makeText(m, car, x, y + FX32_CONST(15), 0, 1, 0, 0xfc000);
+    p->bottomTree->addNode(func_0208f868(p->authorText.ptr));
+    p->authorText->setVisible(0);
 }
 
 // EVIDENCE: sets the two texts again from getTrackNameAndAuthor. Was func_ov002_0211bd20.
@@ -858,8 +858,8 @@ void raceHudUpdateTrackName(RaceHud* p) {
         char name[30];
         char car[11];
         getTrackNameAndAuthor(name, sizeof(name), car, sizeof(car));
-        p->trackNameText->func_0208fbfc(name);
-        p->authorText->func_0208fbfc(car);
+        p->trackNameText->setText(name);
+        p->authorText->setText(car);
     }
 }
 
@@ -931,10 +931,10 @@ void raceHudUpdate(RaceHud* p, int arg) {
         func_ov002_0211b748(p);
     }
     if (p->topShown || p->unk_704) {
-        p->topTree->func_020901f8();
+        p->topTree->update();
     }
     if (p->bottomShown) {
-        p->bottomTree->func_020901f8();
+        p->bottomTree->update();
     }
     if (p->topStripHideFrames != 0) {
         p->topStripHideFrames--;
@@ -962,15 +962,15 @@ void raceHudReset(RaceHud* p) {
 void raceHudUpdateNetIcon(RaceHud* p) {
     if (p->netIcon.ptr) {
         u8 v = p->netIconFrame + data_020ffc5c->func_02095370();
-        Unk_0208b3b8* c = &p->netIcon->unk_88[0];
-        c->unk_11 = v;
-        c->unk_12 = v;
-        c->unk_13 = v;
-        Unk_02070894* sp = c->unk_0C.ptr;
+        NodeSprite* c = &p->netIcon->sprites[0];
+        c->idleCell = v;
+        c->selectedCell = v;
+        c->pressedCell = v;
+        Visual2dSprite* sp = c->sprite.ptr;
         if (sp != 0) {
-            sp->unk_4E_6 = 0;
-            sp->unk_46 = v;
-            c->unk_0C.ptr->unk_10 = data_020ffc5c->func_02095484();
+            sp->animated = 0;
+            sp->cell = v;
+            c->sprite.ptr->unk_10 = data_020ffc5c->func_02095484();
         }
     }
 }
@@ -1007,7 +1007,7 @@ void func_ov002_0211b748(RaceHud* p) {
 // EVIDENCE: topShown = 1 and shows topTree, messages, countdown, laps and backing. Was func_ov002_0211b66c.
 void raceHudShowTop(RaceHud* p) {
     p->topShown = 1;
-    p->topTree->func_02090460(p->topShown);
+    p->topTree->setNodesVisible(p->topShown);
     p->messages.func_020b1e8c(1);
     p->countdown.func_020cdb94(1);
     p->setLaps();
@@ -1018,10 +1018,10 @@ void raceHudShowTop(RaceHud* p) {
 // EVIDENCE: topShown = 0 and hides the same (and the split times). Was func_ov002_0211b50c.
 void raceHudHideTop(RaceHud* p) {
     p->topShown = 0;
-    p->topTree->func_02090460(p->topShown);
-    Unk_Ptr<Unk_0208e034> n = func_020b218c(p)->func_02090060(31337);
+    p->topTree->setNodesVisible(p->topShown);
+    Unk_Ptr<MenuNode> n = func_020b218c(p)->findNode(31337);
     if (n.ptr) {
-        n->func_0208c4d8(1);
+        n->setVisible(1);
     }
     // The ROM hides the two counters twice (the first time only when they are shown).
     if (p->splitShown) {
@@ -1044,7 +1044,7 @@ void raceHudHideTop(RaceHud* p) {
 void raceHudShowBottom(RaceHud* p) {
     raceHudLoadPalette(p);
     p->bottomShown = 1;
-    p->bottomTree->func_02090460(p->bottomShown);
+    p->bottomTree->setNodesVisible(p->bottomShown);
     if (p->bottomBackground.ptr) {
         p->bottomBackground->unk_10 = p->bottomShown;
     }
@@ -1064,8 +1064,8 @@ void raceHudShowBottom(RaceHud* p) {
         p->retriesPanel.func_020b7fb0(0);
     }
     if (p->showTrackName) {
-        p->trackNameText->func_0208c4d8(1);
-        p->authorText->func_0208c4d8(1);
+        p->trackNameText->setVisible(1);
+        p->authorText->setVisible(1);
     }
     p->hotSeatPanel.func_020b5b00();
     p->networkPanel.func_020c6260();
@@ -1074,7 +1074,7 @@ void raceHudShowBottom(RaceHud* p) {
 // EVIDENCE: bottomShown = 0 and hides the same. Was func_ov002_0211b320.
 void raceHudHideBottom(RaceHud* p) {
     p->bottomShown = 0;
-    p->bottomTree->func_02090460(p->bottomShown);
+    p->bottomTree->setNodesVisible(p->bottomShown);
     if (p->bottomBackground.ptr) {
         p->bottomBackground->unk_10 = p->bottomShown;
     }
@@ -1082,8 +1082,8 @@ void raceHudHideBottom(RaceHud* p) {
     p->targetPanel.func_020b2258(0);
     p->retriesPanel.func_020b7fb0(0);
     if (p->showTrackName) {
-        p->trackNameText->func_0208c4d8(0);
-        p->authorText->func_0208c4d8(0);
+        p->trackNameText->setVisible(0);
+        p->authorText->setVisible(0);
     }
     p->hotSeatPanel.func_020b5a10();
     p->networkPanel.func_020c6168();

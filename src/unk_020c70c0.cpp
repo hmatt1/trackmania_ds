@@ -22,15 +22,15 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
-Unk_0208e034* func_02090d94(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void func_02090c38(Unk_0208b3b8* g, const Unk_02091090_Entry* e);
-Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
+MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 int func_0208a368(const char* a, const char* b);
 u32 func_02057a08(Layer* p);
 Unk_0203fb84_T<Unk_020578d4>* func_02057a0c(Layer* p);
@@ -82,11 +82,11 @@ void SavedTrackScreen::enter(int arg) {
 }
 
 void SavedTrackScreen::leave(int arg) {
-    unk_E4 = (Unk_0208e034*)0;
-    unk_E8 = (Unk_0208e034*)0;
-    unk_D8 = (Unk_0208fd8c*)0;
-    unk_E0 = (Unk_0208fd8c*)0;
-    unk_DC = (Unk_0208fd8c*)0;
+    unk_E4 = (MenuNode*)0;
+    unk_E8 = (MenuNode*)0;
+    unk_D8 = (TextNode*)0;
+    unk_E0 = (TextNode*)0;
+    unk_DC = (TextNode*)0;
     MenuScreen::leave(arg);
     if (arg == 0x55 || arg == 0x56) {
         GraphicsManagerBase* m = graphicsManager;
@@ -140,30 +140,30 @@ BOOL SavedTrackScreen::onItemChosen(u32 i) {
     return 1;
 }
 
-void SavedTrackScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_020ffc08* m = data_020ffc08;
-    unk_E4 = func_02090d94(m, 0x9c, 0x1f4, 0, data_020ffd78);
-    b.ptr->func_0209073c(unk_E4);
-    b.ptr->func_0209073c(func_02090e0c(data_020ffc08, 0x9f, data_020ffd50));
-    unk_E8 = func_02090d94(m, 0x95, 0x1f6, 0, data_020ffd68);
-    b.ptr->func_0209073c(unk_E8);
+    UiFactory* m = uiFactory;
+    unk_E4 = makeSilentButton(m, 0x9c, 0x1f4, 0, data_020ffd78);
+    b.ptr->addNode(unk_E4);
+    b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, data_020ffd50));
+    unk_E8 = makeSilentButton(m, 0x95, 0x1f6, 0, data_020ffd68);
+    b.ptr->addNode(unk_E8);
     u32 k = (unk_BC >> 2) & 7;
     if (k == 0) {
-        func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x95));
+        setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x95));
     } else if (k == 6) {
-        func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x98));
+        setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x98));
     } else if (k == 5) {
-        func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x97));
+        setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x97));
     } else if (k == 3) {
-        func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x96));
+        setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x96));
     }
-    unk_D8 = func_02090fa4(m, "", data_020ffd80.x, data_020ffd80.y, 0, 2, 0, 0xfc000);
-    unk_DC = func_02090fa4(m, "", data_020ffd60.x, data_020ffd60.y, 0, 2, 0, 0xfc000);
-    unk_E0 = func_02090fa4(m, "", data_020ffd58.x, data_020ffd58.y, 0, 2, 0, 0xfc000);
-    a.ptr->func_0209073c(func_0208f868(unk_D8.ptr));
-    a.ptr->func_0209073c(func_0208f868(unk_E0.ptr));
-    a.ptr->func_0209073c(func_0208f868(unk_DC.ptr));
+    unk_D8 = makeText(m, "", data_020ffd80.x, data_020ffd80.y, 0, 2, 0, 0xfc000);
+    unk_DC = makeText(m, "", data_020ffd60.x, data_020ffd60.y, 0, 2, 0, 0xfc000);
+    unk_E0 = makeText(m, "", data_020ffd58.x, data_020ffd58.y, 0, 2, 0, 0xfc000);
+    a.ptr->addNode(func_0208f868(unk_D8.ptr));
+    a.ptr->addNode(func_0208f868(unk_E0.ptr));
+    a.ptr->addNode(func_0208f868(unk_DC.ptr));
     showItemDetails(selected);
 }
 
@@ -175,11 +175,11 @@ void SavedTrackScreen::onButton(s32 r) {
             unk_B8 = 0;
         }
         if (unk_B8 == 0) {
-            func_02090c38(&unk_E4->unk_88[0], func_02091090(data_020ffc08, 0x9c));
+            setNodeSpriteEntry(&unk_E4->sprites[0], getSpriteEntry(uiFactory, 0x9c));
         } else if (unk_B8 == 1) {
-            func_02090c38(&unk_E4->unk_88[0], func_02091090(data_020ffc08, 0x9d));
+            setNodeSpriteEntry(&unk_E4->sprites[0], getSpriteEntry(uiFactory, 0x9d));
         } else if (unk_B8 == 2) {
-            func_02090c38(&unk_E4->unk_88[0], func_02091090(data_020ffc08, 0x9e));
+            setNodeSpriteEntry(&unk_E4->sprites[0], getSpriteEntry(uiFactory, 0x9e));
         }
         clearItems();
         makeItems(&unk_64, (Unk_020bb914_15*)unk_2C);
@@ -205,13 +205,13 @@ void SavedTrackScreen::onButton(s32 r) {
             }
             unk_BC = (unk_BC | 0x1c) & (k << 2);
             if (k == 0) {
-                func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x95));
+                setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x95));
             } else if (k == 6) {
-                func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x98));
+                setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x98));
             } else if (k == 5) {
-                func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x97));
+                setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x97));
             } else if (k == 3) {
-                func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x96));
+                setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x96));
             }
             clearItems();
             makeItems(&unk_64, (Unk_020bb914_15*)unk_2C);
@@ -232,19 +232,19 @@ void SavedTrackScreen::onItemsMade() {
     if (unk_24 != 0) {
         if (unk_64.size() == 0) {
             unk_24->func_0208bd00();
-            unk_24->unk_53 = 0;
+            unk_24->inputEnabled = 0;
         } else {
-            unk_24->func_0208bc50();
-            unk_24->unk_53 = 1;
+            unk_24->showIdleCells();
+            unk_24->inputEnabled = 1;
         }
     }
 }
 
 void SavedTrackScreen::showItemDetails(u32 i) {
     if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size() || (unk_B4 != 0 && i == 0)) {
-        unk_D8->func_0208fbfc("");
-        unk_E0->func_0208fbfc("");
-        unk_DC->func_0208fbfc("");
+        unk_D8->setText("");
+        unk_E0->setText("");
+        unk_DC->setText("");
         return;
     }
     // REVISIT: `&unk_64[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&unk_64.front() + i`
@@ -288,9 +288,9 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     func_0208a344(envText, 0x100, "%s >> %s", func_0208a4a4(t, func_0208a4c8(t, envName)), mode);
     const char* label = func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks"));
     func_0208a344(blocks, 0x100, "%s (%u %s)", e->unk_00, data_020ffdc8->func_020d19e0(e->unk_10), label);
-    unk_D8->func_0208fbfc(blocks);
-    unk_E0->func_0208fbfc(date);
-    unk_DC->func_0208fbfc(envText);
+    unk_D8->setText(blocks);
+    unk_E0->setText(date);
+    unk_DC->setText(envText);
 }
 
 void SavedTrackScreen::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {

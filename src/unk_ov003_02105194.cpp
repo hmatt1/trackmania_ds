@@ -38,18 +38,18 @@ struct Unk_ov003_02106e70_Profile {
     char unk_2D[11];
 };
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_0203ddb0* data_020f35dc;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -73,29 +73,29 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
     std::vector<Unk_ov003_02106e70_Rec> unk_58;  // the opponents
     s32 unk_64;                                  // the one shown
     s32 unk_68;                                  // how many
-    Unk_Ptr<Unk_0208fd8c> unk_6C;  // the player's name (top)
-    Unk_Ptr<Unk_0208fd8c> unk_70;  // the opponent's
-    Unk_Ptr<Unk_0208fd8c> unk_74;  // championships won by the player
-    Unk_Ptr<Unk_0208fd8c> unk_78;  // lost by the player
-    Unk_Ptr<Unk_0208fd8c> unk_7C;  // won by the opponent
-    Unk_Ptr<Unk_0208fd8c> unk_80;  // lost by the opponent
-    Unk_Ptr<Unk_0208fd8c> unk_84;  // races won by the player
-    Unk_Ptr<Unk_0208fd8c> unk_88;  // lost by the player
-    Unk_Ptr<Unk_0208fd8c> unk_8C;  // won by the opponent
-    Unk_Ptr<Unk_0208fd8c> unk_90;  // lost by the opponent
-    Unk_Ptr<Unk_0208fd8c> unk_94;  // races played
-    Unk_Ptr<Unk_0208fd8c> unk_98;  // championships played
-    Unk_Ptr<Unk_0208e034> unk_9C;  // the arrows (keys 1008, 1009)
-    Unk_Ptr<Unk_0208e034> unk_A0;
-    Unk_Ptr<Unk_0208fd8c> unk_A4;  // the player's name (bottom)
-    Unk_Ptr<Unk_0208fd8c> unk_A8;  // the opponent's
-    Unk_Ptr<Unk_0208fd8c> unk_AC;  // REVISIT: not used here; its type is a guess
+    Unk_Ptr<TextNode> unk_6C;  // the player's name (top)
+    Unk_Ptr<TextNode> unk_70;  // the opponent's
+    Unk_Ptr<TextNode> unk_74;  // championships won by the player
+    Unk_Ptr<TextNode> unk_78;  // lost by the player
+    Unk_Ptr<TextNode> unk_7C;  // won by the opponent
+    Unk_Ptr<TextNode> unk_80;  // lost by the opponent
+    Unk_Ptr<TextNode> unk_84;  // races won by the player
+    Unk_Ptr<TextNode> unk_88;  // lost by the player
+    Unk_Ptr<TextNode> unk_8C;  // won by the opponent
+    Unk_Ptr<TextNode> unk_90;  // lost by the opponent
+    Unk_Ptr<TextNode> unk_94;  // races played
+    Unk_Ptr<TextNode> unk_98;  // championships played
+    Unk_Ptr<MenuNode> unk_9C;  // the arrows (keys 1008, 1009)
+    Unk_Ptr<MenuNode> unk_A0;
+    Unk_Ptr<TextNode> unk_A4;  // the player's name (bottom)
+    Unk_Ptr<TextNode> unk_A8;  // the opponent's
+    Unk_Ptr<TextNode> unk_AC;  // REVISIT: not used here; its type is a guess
 
     MultiplayerRecordsScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -118,86 +118,86 @@ static inline char* Unk_ov003_02105194_name() {
 
 MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), unk_64(-1), unk_68(0) {}
 
-void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffc08* m = data_020ffc08;
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ButtonMultiRecords"));
-    b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
+void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiFactory* m = uiFactory;
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonMultiRecords"));
+    b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     unk_68 = 0;
     unk_64 = -1;
     if (unk_68 > 0) {
         if (unk_68 > 1) {
-            unk_9C = func_02090de8(m, 0x13, 1008, 0x20, Unk_Vec2(FX32_CONST(4), FX32_CONST(81)));
+            unk_9C = makeButton(m, 0x13, 1008, 0x20, Unk_Vec2(FX32_CONST(4), FX32_CONST(81)));
             unk_9C->unk_50 = 0;
-            unk_9C->unk_70 = m->unk_2C;
-            unk_9C->unk_40 = 0x10000000;
-            unk_9C->unk_68 = 4;
-            b.ptr->func_0209073c(unk_9C);
-            unk_A0 = func_02090de8(m, 0x14, 1009, 0x10, Unk_Vec2(FX32_CONST(216), FX32_CONST(81)));
+            unk_9C->selectSound = m->moveSound;
+            unk_9C->visitMask = 0x10000000;
+            unk_9C->moveDelay = 4;
+            b.ptr->addNode(unk_9C);
+            unk_A0 = makeButton(m, 0x14, 1009, 0x10, Unk_Vec2(FX32_CONST(216), FX32_CONST(81)));
             unk_A0->unk_50 = 0;
-            unk_A0->unk_70 = m->unk_2C;
-            unk_A0->unk_40 = 0x20000000;
-            unk_A0->unk_68 = 4;
-            b.ptr->func_0209073c(unk_A0);
+            unk_A0->selectSound = m->moveSound;
+            unk_A0->visitMask = 0x20000000;
+            unk_A0->moveDelay = 4;
+            b.ptr->addNode(unk_A0);
         }
-        Unk_Ptr<Unk_0208fd8c> t =
-            func_02091010(m, "Championship", FX32_CONST(128), FX32_CONST(34), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
-        t = func_02091010(m, "WonChampionships", FX32_CONST(4), FX32_CONST(49), 1, 0, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
-        t = func_02091010(m, "LostChampionships", FX32_CONST(4), FX32_CONST(64), 1, 0, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
-        t = func_02091010(m, "PlayedChamps", FX32_CONST(4), FX32_CONST(79), 1, 0, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
-        unk_74 = func_02091010(m, "", FX32_CONST(96), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_74.ptr));
-        unk_78 = func_02091010(m, "", FX32_CONST(96), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_78.ptr));
-        unk_7C = func_02091010(m, "", FX32_CONST(200), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_7C.ptr));
-        unk_80 = func_02091010(m, "", FX32_CONST(200), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_80.ptr));
-        unk_98 = func_02091010(m, "", FX32_CONST(148), FX32_CONST(79), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_98.ptr));
-        t = func_02091010(m, "Races", FX32_CONST(128), FX32_CONST(95), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
-        t = func_02091010(m, "WonRaces", FX32_CONST(4), FX32_CONST(114), 1, 0, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
-        t = func_02091010(m, "LostRaces", FX32_CONST(4), FX32_CONST(129), 1, 0, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
-        t = func_02091010(m, "PlayedRaces", FX32_CONST(4), FX32_CONST(144), 1, 0, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
-        unk_84 = func_02091010(m, "", FX32_CONST(96), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_84.ptr));
-        unk_88 = func_02091010(m, "", FX32_CONST(96), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_88.ptr));
-        unk_8C = func_02091010(m, "", FX32_CONST(200), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_8C.ptr));
-        unk_90 = func_02091010(m, "", FX32_CONST(200), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_90.ptr));
-        unk_94 = func_02091010(m, "", FX32_CONST(148), FX32_CONST(144), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_94.ptr));
-        unk_6C = func_02091010(m, "", FX32_CONST(96), FX32_CONST(12), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_6C.ptr));
-        unk_70 = func_02091010(m, "", FX32_CONST(186), FX32_CONST(21), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_70.ptr));
-        t = func_02091010(m, "Versus", FX32_CONST(128), FX32_CONST(108), 1, 1, 0, FX32_CONST(252));
-        a.ptr->func_0209073c(func_0208f868(t.ptr));
-        unk_A4 = func_02091010(m, "", FX32_CONST(128), FX32_CONST(62), 1, 1, 0, FX32_CONST(252));
-        a.ptr->func_0209073c(func_0208f868(unk_A4.ptr));
-        unk_A8 = func_02091010(m, "", FX32_CONST(128), FX32_CONST(156), 1, 1, 0, FX32_CONST(252));
-        a.ptr->func_0209073c(func_0208f868(unk_A8.ptr));
+        Unk_Ptr<TextNode> t =
+            makeTextByName(m, "Championship", FX32_CONST(128), FX32_CONST(34), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(t.ptr));
+        t = makeTextByName(m, "WonChampionships", FX32_CONST(4), FX32_CONST(49), 1, 0, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(t.ptr));
+        t = makeTextByName(m, "LostChampionships", FX32_CONST(4), FX32_CONST(64), 1, 0, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(t.ptr));
+        t = makeTextByName(m, "PlayedChamps", FX32_CONST(4), FX32_CONST(79), 1, 0, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(t.ptr));
+        unk_74 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_74.ptr));
+        unk_78 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_78.ptr));
+        unk_7C = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_7C.ptr));
+        unk_80 = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_80.ptr));
+        unk_98 = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(79), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_98.ptr));
+        t = makeTextByName(m, "Races", FX32_CONST(128), FX32_CONST(95), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(t.ptr));
+        t = makeTextByName(m, "WonRaces", FX32_CONST(4), FX32_CONST(114), 1, 0, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(t.ptr));
+        t = makeTextByName(m, "LostRaces", FX32_CONST(4), FX32_CONST(129), 1, 0, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(t.ptr));
+        t = makeTextByName(m, "PlayedRaces", FX32_CONST(4), FX32_CONST(144), 1, 0, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(t.ptr));
+        unk_84 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_84.ptr));
+        unk_88 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_88.ptr));
+        unk_8C = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_8C.ptr));
+        unk_90 = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_90.ptr));
+        unk_94 = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(144), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_94.ptr));
+        unk_6C = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(12), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_6C.ptr));
+        unk_70 = makeTextByName(m, "", FX32_CONST(186), FX32_CONST(21), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_70.ptr));
+        t = makeTextByName(m, "Versus", FX32_CONST(128), FX32_CONST(108), 1, 1, 0, FX32_CONST(252));
+        a.ptr->addNode(func_0208f868(t.ptr));
+        unk_A4 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(62), 1, 1, 0, FX32_CONST(252));
+        a.ptr->addNode(func_0208f868(unk_A4.ptr));
+        unk_A8 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(156), 1, 1, 0, FX32_CONST(252));
+        a.ptr->addNode(func_0208f868(unk_A8.ptr));
         func_0210597c(0);
     } else {
         // (direct-initialised: copy-initialised, its release reads the pointer again from the slot)
-        Unk_Ptr<Unk_0208fd8c> t(
-            func_02091010(m, "NoMPRec", FX32_CONST(128), FX32_CONST(72), 1, 1, 0, FX32_CONST(252)));
-        b.ptr->func_0209073c(func_0208f868(t.ptr));
+        Unk_Ptr<TextNode> t(
+            makeTextByName(m, "NoMPRec", FX32_CONST(128), FX32_CONST(72), 1, 1, 0, FX32_CONST(252)));
+        b.ptr->addNode(func_0208f868(t.ptr));
     }
 }
 
 void MultiplayerRecordsScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    s32 key = func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    s32 key = func_020d06f4().ptr->update();
     switch (key) {
     case 1008:
         if (unk_68 > 1) {
@@ -227,23 +227,23 @@ void MultiplayerRecordsScreen::updateScreen(int arg) {
     }
 }
 
-void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    unk_9C = (Unk_0208e034*)0;
-    unk_A0 = (Unk_0208e034*)0;
-    unk_74 = (Unk_0208fd8c*)0;
-    unk_78 = (Unk_0208fd8c*)0;
-    unk_7C = (Unk_0208fd8c*)0;
-    unk_80 = (Unk_0208fd8c*)0;
-    unk_84 = (Unk_0208fd8c*)0;
-    unk_88 = (Unk_0208fd8c*)0;
-    unk_8C = (Unk_0208fd8c*)0;
-    unk_90 = (Unk_0208fd8c*)0;
-    unk_6C = (Unk_0208fd8c*)0;
-    unk_70 = (Unk_0208fd8c*)0;
-    unk_A4 = (Unk_0208fd8c*)0;
-    unk_A8 = (Unk_0208fd8c*)0;
-    unk_94 = (Unk_0208fd8c*)0;
-    unk_98 = (Unk_0208fd8c*)0;
+void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    unk_9C = (MenuNode*)0;
+    unk_A0 = (MenuNode*)0;
+    unk_74 = (TextNode*)0;
+    unk_78 = (TextNode*)0;
+    unk_7C = (TextNode*)0;
+    unk_80 = (TextNode*)0;
+    unk_84 = (TextNode*)0;
+    unk_88 = (TextNode*)0;
+    unk_8C = (TextNode*)0;
+    unk_90 = (TextNode*)0;
+    unk_6C = (TextNode*)0;
+    unk_70 = (TextNode*)0;
+    unk_A4 = (TextNode*)0;
+    unk_A8 = (TextNode*)0;
+    unk_94 = (TextNode*)0;
+    unk_98 = (TextNode*)0;
     unk_58.clear();
     std::vector<Unk_ov003_02106e70_Rec> none;
     none.swap(unk_58);
@@ -256,27 +256,27 @@ void MultiplayerRecordsScreen::func_0210597c(s32 i) {
     s32 lost = unk_58[unk_64].unk_20;
     s32 played = unk_58[unk_64].unk_1C;
     sprintf(buf, "%d", unk_58[unk_64].unk_18);
-    unk_74->func_0208fbfc(buf);
-    unk_80->func_0208fbfc(buf);
+    unk_74->setText(buf);
+    unk_80->setText(buf);
     sprintf(buf, "%d", lost);
-    unk_78->func_0208fbfc(buf);
-    unk_7C->func_0208fbfc(buf);
+    unk_78->setText(buf);
+    unk_7C->setText(buf);
     sprintf(buf, "%d", played);
-    unk_98->func_0208fbfc(buf);
+    unk_98->setText(buf);
     lost = unk_58[unk_64].unk_14;
     played = unk_58[unk_64].unk_10;
     sprintf(buf, "%d", unk_58[unk_64].unk_0C);
-    unk_84->func_0208fbfc(buf);
-    unk_90->func_0208fbfc(buf);
+    unk_84->setText(buf);
+    unk_90->setText(buf);
     sprintf(buf, "%d", lost);
-    unk_88->func_0208fbfc(buf);
-    unk_8C->func_0208fbfc(buf);
+    unk_88->setText(buf);
+    unk_8C->setText(buf);
     sprintf(buf, "%d", played);
-    unk_94->func_0208fbfc(buf);
-    unk_6C->func_0208fbfc(name);
-    unk_70->func_0208fbfc(unk_58[unk_64].unk_00);
-    unk_A4->func_0208fbfc(name);
-    unk_A8->func_0208fbfc(unk_58[unk_64].unk_00);
+    unk_94->setText(buf);
+    unk_6C->setText(name);
+    unk_70->setText(unk_58[unk_64].unk_00);
+    unk_A4->setText(name);
+    unk_A8->setText(unk_58[unk_64].unk_00);
 }
 
 // REVISIT: no such function is in the ROM (nothing refers to it, so the link drops it): unk_58 was filled somewhere,

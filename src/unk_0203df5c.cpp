@@ -71,13 +71,13 @@ struct Unk_020f35e8 {
     u8 unk_04;
 };
 
-struct Unk_020ffcac {
+struct UiSpriteTable {
     u8 unk_00[0xa20];
-    Unk_020ffcac();
+    UiSpriteTable();
 };
 
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 }
 
 // 0x0203e19c reads data_020ffc5c through a function: a local loaded straight from the global gets another register.
@@ -139,8 +139,8 @@ void Unk_020f35e0::vf0() {
         q->func_0208a7c0(1);
         break;
     }
-    if (data_020ffcac == 0) {
-        data_020ffcac = new Unk_020ffcac();
+    if (uiSpriteTable == 0) {
+        uiSpriteTable = new UiSpriteTable();
     }
     if (data_020f35d0 == 0) {
         data_020f35d0 = new Unk_020f35d0();
@@ -167,7 +167,7 @@ void Unk_020f35e0::vf0() {
         data_020f3618 = new Unk_020f3618();
     }
     data_020f35ec->vf8(0x80022a);
-    data_020e54c0->vf8(1, 1);
+    inputDevice->setTouchMode(1, 1);
     stateMachine->setNextState(0);
 }
 
@@ -217,7 +217,7 @@ void Unk_020f35e0::vf1(u32 frames) {
         frames = 1;
         n--;
         if (n != 0) {
-            data_020e54c0->vf14();
+            inputDevice->update();
             func_0208a060(data_020ffadc);
         }
     }
@@ -266,19 +266,22 @@ void Unk_020f35e0::func_0203e490(BOOL a, Layer* b, Layer* c) {
 // REVISIT: the pragma stands for whatever made these functions too big to inline in the original (asserts in a
 // debug macro? more statements?); remove it when found.
 #pragma auto_inline off
-void Unk_02070894::func_0203e46c(const H& h) {
-    unk_14 = h;
-    unk_4E_0 = 1;
+// EVIDENCE: sets cellsName and hasCells (loadCells's name). Was func_0203e46c.
+void Visual2dSprite::setCellsName(const H& h) {
+    cellsName = h;
+    hasCells = 1;
 }
 
-void Unk_02070894::func_0203e450(const H& h) {
-    unk_4E_2 = 1;
-    unk_1C = h;
+// EVIDENCE: sets charsName and hasChars (loadChars's name). Was func_0203e450.
+void Visual2dSprite::setCharsName(const H& h) {
+    hasChars = 1;
+    charsName = h;
 }
 
-void Unk_02070894::func_0203e434(const H& h) {
-    unk_4E_1 = 1;
-    unk_18 = h;
+// EVIDENCE: sets paletteName and hasPalette (loadPalette's name). Was func_0203e434.
+void Visual2dSprite::setPaletteName(const H& h) {
+    hasPalette = 1;
+    paletteName = h;
 }
 
 #pragma auto_inline reset
@@ -288,35 +291,35 @@ void Unk_020f35e0::func_0203e19c(BOOL show, int a, u8 b) {
         if (unk_30) {
             return;
         }
-        graphicsManager->setSpritePalette(Unk_02070894::H("FrontEnd/cell/loading"), 0);
-        Unk_02070894* s1 = new (data_020fbef4) Unk_02070894();
-        s1->func_0203e46c(Unk_02070894::H("FrontEnd/cell/loading"));
-        s1->func_0203e450(Unk_02070894::H("FrontEnd/cell/loading"));
-        s1->func_0203e434(Unk_02070894::H("FrontEnd/cell/loading"));
-        s1->unk_2C = 0x60000;
-        s1->unk_30 = 0x80000;
-        s1->unk_4C = 0;
-        s1->unk_4A = 0;
+        graphicsManager->setSpritePalette(Visual2dSprite::H("FrontEnd/cell/loading"), 0);
+        Visual2dSprite* s1 = new (spritePool) Visual2dSprite();
+        s1->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
+        s1->setCharsName(Visual2dSprite::H("FrontEnd/cell/loading"));
+        s1->setPaletteName(Visual2dSprite::H("FrontEnd/cell/loading"));
+        s1->x = 0x60000;
+        s1->y = 0x80000;
+        s1->screen = 0;
+        s1->depth = 0;
         s1->unk_10 = 1;
-        s1->unk_4E_6 = 0;
-        s1->unk_46 = 0;
-        Unk_02070894* s2 = 0;
+        s1->animated = 0;
+        s1->cell = 0;
+        Visual2dSprite* s2 = 0;
         Unk_020ffc5c* c = Unk_020ffc5c_get();
         if (data_020f3618->unk_B7 != 0 && c->func_02095370() != 0) {
-            s2 = new (data_020fbef4) Unk_02070894();
-            s2->func_0203e46c(Unk_02070894::H("FrontEnd/cell/loading"));
-            s2->func_0203e450(Unk_02070894::H("FrontEnd/cell/loading"));
-            s2->func_0203e434(Unk_02070894::H("FrontEnd/cell/loading"));
-            s2->unk_2C = 0x78000;
-            s2->unk_30 = 0xa4000;
-            s2->unk_4C = 0;
-            s2->unk_4A = 0;
+            s2 = new (spritePool) Visual2dSprite();
+            s2->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
+            s2->setCharsName(Visual2dSprite::H("FrontEnd/cell/loading"));
+            s2->setPaletteName(Visual2dSprite::H("FrontEnd/cell/loading"));
+            s2->x = 0x78000;
+            s2->y = 0xa4000;
+            s2->screen = 0;
+            s2->depth = 0;
             s2->unk_10 = 1;
             s16 v = c->func_02095370() + 10;
-            s2->unk_4E_6 = 0;
-            s2->unk_46 = v;
+            s2->animated = 0;
+            s2->cell = v;
         }
-        Unk_02070894* s[2] = {s1, s2};
+        Visual2dSprite* s[2] = {s1, s2};
         unk_30 = 1;
         graphicsManager->vf50(s, 2, a, b);
     } else {

@@ -1,5 +1,5 @@
 // 0x0208a960..0x0208b8a4 (.text), 0x020e10d8..0x020e1174 (.data): one translation unit, Thumb. The font
-// (Unk_0208afe0), the text layout into glyphs and the glyph vector's copies. An object of its own: it has its own
+// (Font), the text layout into glyphs and the glyph vector's copies. An object of its own: it has its own
 // string pool (0x020e1104, after the font's vtable and allocate's string), and the node's object
 // (src/unk_0208b8a4.cpp) has another and copies of the glyph vector of its own (0x0208e2ec..).
 #include "unk_0208a960.h"
@@ -8,18 +8,18 @@
 // in a register and its frame is smaller than the ROM's.
 #define Unk_fx(w) ((s32)(0.5 + (double)((w) << 12)))
 
-Unk_0208afe0::Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths,
+Font::Font(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths,
                            const u8* cells)
-    : unk_08(a), unk_0C(b), unk_10(c) {
+    : cellsName(a), paletteName(b), lineHeight(c) {
     for (u32 i = 0; i < 0x100; i++) {
-        unk_14[i] = widths[i] + 1;
+        this->widths[i] = widths[i] + 1;
     }
-    memcpy(unk_114, cells, 0x100);
-    unk_14[' '] = space >> 12;
+    memcpy(this->cells, cells, 0x100);
+    this->widths[' '] = space >> 12;
     if (upper) {
         for (int i = 'a'; i <= 'z'; i++) {
-            unk_114[i] = unk_114[i - 0x20];
-            unk_14[i] = unk_14[i - 0x20];
+            this->cells[i] = this->cells[i - 0x20];
+            this->widths[i] = this->widths[i - 0x20];
         }
         copy(0xe4, 0xc4);
         copy(0xeb, 0xcb);
@@ -48,17 +48,19 @@ Unk_0208afe0::Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bo
 // constructor (0x0208af88, 0x0208afb8), so something compiled between them needed them first, D0 before D1. These
 // two do that; nothing calls them.
 void func_0208afb8_standin(const Unk_H& a) {
-    Unk_0208afe0 t(a, a, 0, 0, false, 0, 0);
+    Font t(a, a, 0, 0, false, 0, 0);
 }
 
 // REVISIT: see above.
-void func_0208af88_standin(Unk_0208afe0* f) {
+void func_0208af88_standin(Font* f) {
     delete f;
 }
 
 // Lays the string out with the font into glyphs, from (x0, y0), wrapping at width; halign/valign: 0 left/top,
 // 1 centre, 2 right/bottom. size gets the text's width and height.
-extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, std::vector<Unk_0208b3b8>& glyphs,
+// EVIDENCE: lays a string out with a Font into NodeSprites (word wrap at the width, alignment) and returns its size.
+//   Was func_0208a9fc.
+extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<NodeSprite>& glyphs,
                               fx32 x0, fx32 y0, int halign, int valign, fx32 width) {
     BOOL place;
     u32 len = func_0208a390(s);
@@ -75,38 +77,38 @@ extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, st
         u8 c = s[i];
         place = TRUE;
         BOOL newline = FALSE;
-        if (f->unk_114[c] == 0xff) {
+        if (f->cells[c] == 0xff) {
             if (c == '\n') {
                 newline = TRUE;
                 place = FALSE;
             } else if (c == ' ') {
-                x += Unk_fx(f->unk_14[' ']);
+                x += Unk_fx(f->widths[' ']);
                 place = FALSE;
             } else {
                 c = '1';
-                if (f->unk_114['1'] == 0xff) {
+                if (f->cells['1'] == 0xff) {
                     place = FALSE;
                 }
             }
         }
         if (place) {
-            Unk_0208b3b8& g = glyphs[count];
-            g.unk_00.x = x;
-            g.unk_00.y = y;
-            g.unk_10 = 0;
-            g.unk_11 = f->unk_114[c];
-            g.unk_12 = f->unk_114[c];
-            g.unk_13 = f->unk_114[c];
-            g.unk_15 = 0;
-            g.unk_08 = f->unk_08;
-            if (g.unk_0C != 0) {
-                g.unk_0C->unk_10 = 1;
-                g.unk_0C->func_0203e46c(g.unk_08);
-                g.unk_0C->func_0203e450(g.unk_08);
-                g.unk_0C->func_0203e434(f->unk_0C);
-                g.unk_0C->setUnk46(g.unk_11);
+            NodeSprite& g = glyphs[count];
+            g.offset.x = x;
+            g.offset.y = y;
+            g.depth = 0;
+            g.idleCell = f->cells[c];
+            g.selectedCell = f->cells[c];
+            g.pressedCell = f->cells[c];
+            g.animated = 0;
+            g.cellsName = f->cellsName;
+            if (g.sprite != 0) {
+                g.sprite->unk_10 = 1;
+                g.sprite->setCellsName(g.cellsName);
+                g.sprite->setCharsName(g.cellsName);
+                g.sprite->setPaletteName(f->paletteName);
+                g.sprite->setCell(g.idleCell);
             }
-            x += Unk_fx(f->unk_14[c]);
+            x += Unk_fx(f->widths[c]);
         }
         fx32 wordWidth = 0;
         int breakGlyph = count;
@@ -118,15 +120,15 @@ extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, st
                 if (ch == ' ' || ch == '\n') {
                     break;
                 }
-                if (f->unk_114[ch] == 0xff) {
-                    wordWidth += Unk_fx(f->unk_14['1']);
+                if (f->cells[ch] == 0xff) {
+                    wordWidth += Unk_fx(f->widths['1']);
                 } else {
-                    wordWidth += Unk_fx(f->unk_14[ch]);
+                    wordWidth += Unk_fx(f->widths[ch]);
                 }
             }
             if (j < lineStart) {
                 j = i;
-                wordWidth = Unk_fx(f->unk_14[c]);
+                wordWidth = Unk_fx(f->widths[c]);
                 breakGlyph = count;
             } else {
                 breakGlyph = count - (i - j) + 1;
@@ -137,7 +139,7 @@ extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, st
             if ((u8)s[j] == ' ') {
                 do {
                     j++;
-                    wordWidth += Unk_fx(f->unk_14[' ']);
+                    wordWidth += Unk_fx(f->widths[' ']);
                 } while ((u8)s[j] == ' ');
             }
         }
@@ -154,18 +156,18 @@ extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, st
             }
             if (shift != 0) {
                 for (; lineGlyph < breakGlyph; lineGlyph++) {
-                    glyphs[lineGlyph].unk_00.x += shift;
+                    glyphs[lineGlyph].offset.x += shift;
                 }
             }
             lineStart = i;
             x = x0;
-            y += f->unk_10;
+            y += f->lineHeight;
             lineGlyph = breakGlyph;
             for (; (u32)j <= i; j++) {
-                Unk_0208b3b8& g = glyphs[breakGlyph];
-                g.unk_00.x = x;
-                g.unk_00.y = y;
-                x += Unk_fx(f->unk_14[(u8)s[j]]);
+                NodeSprite& g = glyphs[breakGlyph];
+                g.offset.x = x;
+                g.offset.y = y;
+                x += Unk_fx(f->widths[(u8)s[j]]);
                 breakGlyph++;
             }
         }
@@ -186,36 +188,37 @@ extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, st
     }
     if (shift != 0) {
         for (u32 k = lineGlyph; k < glyphs.size(); k++) {
-            glyphs[k].unk_00.x += shift;
+            glyphs[k].offset.x += shift;
         }
     }
     u32 k;
     s32 vshift = 0;
-    size->y = f->unk_10 + (y - y0);
+    size->y = f->lineHeight + (y - y0);
     if (valign == 1) {
-        vshift = -size->y / 2 + f->unk_10;
+        vshift = -size->y / 2 + f->lineHeight;
     } else if (valign == 2) {
-        vshift = f->unk_10 - size->y;
+        vshift = f->lineHeight - size->y;
     }
     if (vshift != 0) {
         for (k = 0; k < glyphs.size(); k++) {
-            glyphs[k].unk_00.y += vshift;
+            glyphs[k].offset.y += vshift;
         }
     }
 }
 
-extern "C" s32 func_0208a960(Unk_0208afe0* f, const char* s) {
+// EVIDENCE: the width of a string in a Font (the sum of its characters' widths). Was func_0208a960.
+extern "C" s32 getTextWidth(Font* f, const char* s) {
     s32 w = 0;
     while ((u8)*s != 0) {
         u8 c = *s++;
-        if (f->unk_114[c] == 0xff) {
+        if (f->cells[c] == 0xff) {
             if (c == ' ') {
-                w += Unk_fx(f->unk_14[' ']);
+                w += Unk_fx(f->widths[' ']);
             } else if (c != '\n') {
-                w += Unk_fx(f->unk_14['1']);
+                w += Unk_fx(f->widths['1']);
             }
         } else {
-            w += Unk_fx(f->unk_14[c]);
+            w += Unk_fx(f->widths[c]);
         }
     }
     return w;

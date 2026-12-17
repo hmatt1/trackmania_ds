@@ -4,7 +4,7 @@
 // MenuScreen (src/unk_020bb914.h). Its vf19..vf22 return the names "Editor/Screen/PauseTopBG",
 // "Editor/Screen/help_all", "hud/screen/pausebottomscreen" and "hud/screen/hud_palette8bit"; its vf26 adds a node made from
 // "FileNameEntryTitle" to the first tree and the texts "CustomDataNameEntryAlreadyUsed" and
-// "CustomDataNameEntryPleaseReenter" and a node from data_020ffcac to the second; src/unk_020cc8d8.cpp is its twin. The
+// "CustomDataNameEntryPleaseReenter" and a node from uiSpriteTable to the second; src/unk_020cc8d8.cpp is its twin. The
 // copies of its inline functions come first (D1, the inline virtual functions, D0), then its functions in the reverse
 // of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -17,14 +17,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeBButton(UiSpriteTable* p, int i);
 }
 
 // ---- the unit ----
@@ -39,7 +39,7 @@ struct Unk_020cd184 : MenuScreen {
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 Unk_020cd184::Unk_020cd184() : MenuScreen(0x75) {
@@ -47,8 +47,8 @@ Unk_020cd184::Unk_020cd184() : MenuScreen(0x75) {
 }
 
 void Unk_020cd184::updateScreen(int arg) {
-    func_020ba594().ptr->func_020901f8();
-    s32 r = func_020b9428().ptr->func_020901f8();
+    func_020ba594().ptr->update();
+    s32 r = func_020b9428().ptr->update();
     // REVISIT: the ROM tests -1, 1000 and 1001 one after the other; an if with || gives a range test.
     switch (r) {
     case -1:
@@ -61,11 +61,11 @@ void Unk_020cd184::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
 }
 
-void Unk_020cd184::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020cd184::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_020ffc08* m = data_020ffc08;
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "FileNameEntryTitle"));
-    b.ptr->func_0209073c(func_02091010(m, "CustomDataNameEntryAlreadyUsed", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
-    b.ptr->func_0209073c(func_02091010(m, "CustomDataNameEntryPleaseReenter", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
-    b.ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
+    UiFactory* m = uiFactory;
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "FileNameEntryTitle"));
+    b.ptr->addNode(makeTextByName(m, "CustomDataNameEntryAlreadyUsed", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+    b.ptr->addNode(makeTextByName(m, "CustomDataNameEntryPleaseReenter", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+    b.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }

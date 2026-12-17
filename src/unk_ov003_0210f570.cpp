@@ -24,21 +24,21 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-struct Unk_020ffcac;
-extern Unk_020ffcac* data_020ffcac;
-Unk_0208e034* func_020acb1c(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020accc0(Unk_020ffcac* p, int i);
-Unk_0208e034* func_020accf4(Unk_020ffcac* p, int i);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, int i);
-Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
-Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+struct UiSpriteTable;
+extern UiSpriteTable* uiSpriteTable;
+MenuNode* makeFittedText(UiSpriteTable* p, const char* s);
+MenuNode* makeDownButton(UiSpriteTable* p, int i);
+MenuNode* makeUpButton(UiSpriteTable* p, int i);
+MenuNode* makeBButton(UiSpriteTable* p, int i);
+MenuNode* makeAButton(UiSpriteTable* p, int i);
+Unk_Ptr<Font> getFont(UiFactory* m, int i);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
-void func_02090c38(Unk_0208b3b8* g, const Unk_02091090_Entry* e);
+MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
+void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 // FrontEndScreen's palette cycle (src/unk_ov003_02111904.cpp).
 void func_ov003_02111908(FrontEndScreen* p);
@@ -105,28 +105,28 @@ void FrontEndMenuScreen::leave(int arg) {
     Unk_freeVector(unk_64);
     unk_70.clear();
     Unk_freeVector(unk_70);
-    unk_C0 = (Unk_0208e034*)0;
-    unk_C4 = (Unk_0208e034*)0;
-    unk_C8 = (Unk_0208e034*)0;
-    unk_CC = (Unk_0208e034*)0;
+    unk_C0 = (MenuNode*)0;
+    unk_C4 = (MenuNode*)0;
+    unk_C8 = (MenuNode*)0;
+    unk_CC = (MenuNode*)0;
 }
 
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack, as in
 // src/unk_020b8b00.cpp.
-static inline s32 Unk_selectedOf(Unk_02090a08* m) {
-    Unk_020ba574_Ptr<Unk_0208e034> p = m->func_020ba574();
-    return p.ptr != 0 ? (s32)p.ptr->unk_08 : -1;
+static inline s32 Unk_selectedOf(Menu* m) {
+    Unk_020ba574_Ptr<MenuNode> p = m->getSelectedNode();
+    return p.ptr != 0 ? (s32)p.ptr->id : -1;
 }
 
 void FrontEndMenuScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    Unk_Ptr<Unk_02090a08> t = func_020d06f4();
+    func_020d0714().ptr->update();
+    Unk_Ptr<Menu> t = func_020d06f4();
     s32 old = selected;
     s32 sel = Unk_selectedOf(t.get());
     if (sel >= 0 && sel < unk_64.size()) {
         selected = sel;
     }
-    s32 r = t->func_020901f8();
+    s32 r = t->update();
     switch (r) {
     case 1000:
         if (unk_64.size() == 0) {
@@ -174,7 +174,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         } else if (selected < 0) {
             selected = 0;
         }
-        t->func_020900a8(selected);
+        t->selectNodeById(selected);
         break;
     case 1007:
         selected++;
@@ -185,7 +185,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         } else if (selected >= unk_64.size()) {
             selected = unk_64.size() - 1;
         }
-        t->func_020900a8(selected);
+        t->selectNodeById(selected);
         break;
     default:
         if (r >= 0 && r < unk_64.size()) {
@@ -202,47 +202,47 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         if (unk_7C.unk_1C != 0) {
             step = unk_7C.unk_1C;
         }
-        if (sel == unk_70[n - 1].unk_00.ptr->unk_08 &&
-            unk_70[unk_70.size() - 1].unk_00.ptr->unk_08 < unk_64.size() - 1) {
-            func_020d06f4().ptr->func_020905a8(unk_70[0].unk_00);
+        if (sel == unk_70[n - 1].unk_00.ptr->id &&
+            unk_70[unk_70.size() - 1].unk_00.ptr->id < unk_64.size() - 1) {
+            func_020d06f4().ptr->removeNode(unk_70[0].unk_00);
             for (u32 j = 1; j < unk_70.size(); j++) {
-                unk_70[j].unk_00.ptr->unk_68 = 0;
-                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->unk_30.x;
+                unk_70[j].unk_00.ptr->moveDelay = 0;
+                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
                 if (unk_58) {
                     w = unk_D0;
                 }
-                unk_70[j].unk_00.ptr->func_0208c7ec(unk_7C.unk_20 - w, unk_7C.unk_18 + (j - 1) * step, 1);
+                unk_70[j].unk_00.ptr->moveTo(unk_7C.unk_20 - w, unk_7C.unk_18 + (j - 1) * step, 1);
                 unk_70[j - 1] = unk_70[j];
             }
             Unk_ov003_0211113c_70 e =
-                func_ov003_0210f76c(this, unk_70[unk_7C.unk_10 - 2].unk_00.ptr->unk_08 + 1,
+                func_ov003_0210f76c(this, unk_70[unk_7C.unk_10 - 2].unk_00.ptr->id + 1,
                                     &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18 + (unk_7C.unk_10 - 1) * step));
-            func_020d06f4().ptr->func_0209073c(e.unk_00);
+            func_020d06f4().ptr->addNode(e.unk_00);
             unk_70[unk_7C.unk_10 - 1] = e;
             moved = TRUE;
         }
-        s32 first = unk_70[0].unk_00.ptr->unk_08;
+        s32 first = unk_70[0].unk_00.ptr->id;
         if (sel == first && first > 0) {
-            func_020d06f4().ptr->func_020905a8(unk_70[unk_70.size() - 1].unk_00);
+            func_020d06f4().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
             for (int j = unk_70.size() - 2; j >= 0; j--) {
-                unk_70[j].unk_00.ptr->unk_68 = 0;
-                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->unk_30.x;
+                unk_70[j].unk_00.ptr->moveDelay = 0;
+                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
                 if (unk_58) {
                     w = unk_D0;
                 }
-                unk_70[j].unk_00.ptr->func_0208c7ec(unk_7C.unk_20 - w, unk_7C.unk_18 + (j + 1) * step, 1);
+                unk_70[j].unk_00.ptr->moveTo(unk_7C.unk_20 - w, unk_7C.unk_18 + (j + 1) * step, 1);
                 unk_70[j + 1] = unk_70[j];
             }
-            Unk_ov003_0211113c_70 e = func_ov003_0210f76c(this, unk_70[1].unk_00.ptr->unk_08 - 1,
+            Unk_ov003_0211113c_70 e = func_ov003_0210f76c(this, unk_70[1].unk_00.ptr->id - 1,
                                                           &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18));
-            func_020d06f4().ptr->func_0209073c(e.unk_00);
+            func_020d06f4().ptr->addNode(e.unk_00);
             unk_70[0] = e;
             moved = TRUE;
         }
         if (moved) {
             s32 k = 0;
             for (u32 j = 0; j < unk_70.size(); j++) {
-                unk_70[j].unk_00.ptr->unk_68 = k;
+                unk_70[j].unk_00.ptr->moveDelay = k;
                 k += 4;
             }
         }
@@ -257,16 +257,16 @@ void FrontEndMenuScreen::updateScreen(int arg) {
 void func_ov003_021103a0(FrontEndMenuScreen* p) {
     if (p->unk_C8.ptr != 0) {
         if (p->unk_70.size() != 0 && p->selected != 0) {
-            func_02090c38(&p->unk_C8.ptr->unk_88[0], func_02091090(data_020ffc08, 0x22));
+            setNodeSpriteEntry(&p->unk_C8.ptr->sprites[0], getSpriteEntry(uiFactory, 0x22));
         } else {
-            func_02090c38(&p->unk_C8.ptr->unk_88[0], func_02091090(data_020ffc08, 0x24));
+            setNodeSpriteEntry(&p->unk_C8.ptr->sprites[0], getSpriteEntry(uiFactory, 0x24));
         }
     }
     if (p->unk_CC.ptr != 0) {
         if (p->unk_70.size() != 0 && p->selected < p->unk_64.size() - 1) {
-            func_02090c38(&p->unk_CC.ptr->unk_88[0], func_02091090(data_020ffc08, 0x23));
+            setNodeSpriteEntry(&p->unk_CC.ptr->sprites[0], getSpriteEntry(uiFactory, 0x23));
         } else {
-            func_02090c38(&p->unk_CC.ptr->unk_88[0], func_02091090(data_020ffc08, 0x25));
+            setNodeSpriteEntry(&p->unk_CC.ptr->sprites[0], getSpriteEntry(uiFactory, 0x25));
         }
     }
 }
@@ -275,10 +275,10 @@ void func_ov003_02110324(FrontEndMenuScreen* p) {
     if (p->unk_C0.ptr != 0) {
         if (p->unk_64.size() == 0) {
             p->unk_C0.ptr->func_0208bd00();
-            p->unk_C0.ptr->unk_53 = 0;
+            p->unk_C0.ptr->inputEnabled = 0;
         } else {
-            p->unk_C0.ptr->func_0208bc50();
-            p->unk_C0.ptr->unk_53 = 1;
+            p->unk_C0.ptr->showIdleCells();
+            p->unk_C0.ptr->inputEnabled = 1;
         }
     }
     if (p->unk_C4.ptr != 0) {
@@ -286,15 +286,15 @@ void func_ov003_02110324(FrontEndMenuScreen* p) {
         // is not known.
         if (p->unk_7C.unk_08 == 0 || (p->unk_7C.unk_04 == 0 ? 1 : 0) == 1) {
             p->unk_C4.ptr->func_0208bd00();
-            p->unk_C4.ptr->unk_53 = 0;
+            p->unk_C4.ptr->inputEnabled = 0;
         } else {
-            p->unk_C4.ptr->func_0208bc50();
-            p->unk_C4.ptr->unk_53 = 1;
+            p->unk_C4.ptr->showIdleCells();
+            p->unk_C4.ptr->inputEnabled = 1;
         }
     }
 }
 
-void FrontEndMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_7C.unk_00 = -1;
     unk_7C.unk_04 = prevScreen;
     unk_7C.unk_08 = 0;
@@ -315,13 +315,13 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     makeItems(&unk_64, &unk_7C);
     u32 i;
     Unk_020ffbe0* t = data_020ffbe0;
-    Unk_020ffc08* m;
-    Unk_020ffcac* c = data_020ffcac;
-    m = data_020ffc08;
+    UiFactory* m;
+    UiSpriteTable* c = uiSpriteTable;
+    m = uiFactory;
     if (unk_7C.unk_00 != -1) {
-        Unk_Ptr<Unk_0208e034> title;
-        title = func_020acb1c(c, func_0208a4a4(t, unk_7C.unk_00));
-        a.ptr->func_0209073c(title);
+        Unk_Ptr<MenuNode> title;
+        title = makeFittedText(c, func_0208a4a4(t, unk_7C.unk_00));
+        a.ptr->addNode(title);
     }
     selected = unk_60;
     if (unk_7C.unk_25) {
@@ -329,13 +329,13 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     } else {
         s32 maxH = 0;
         for (i = 0; i < unk_64.size(); i++) {
-            Unk_Ptr<Unk_0208fd8c> n = func_02090fa4(m, (const char*)unk_64[i].unk_00, unk_7C.unk_30, unk_7C.unk_34,
+            Unk_Ptr<TextNode> n = makeText(m, (const char*)unk_64[i].unk_00, unk_7C.unk_30, unk_7C.unk_34,
                                                     unk_BC, unk_7C.unk_2C, 1, 0xd0000);
-            if (n.ptr->unk_30.y > maxH) {
-                maxH = n.ptr->unk_30.y;
+            if (n.ptr->size.y > maxH) {
+                maxH = n.ptr->size.y;
             }
         }
-        BOOL big = maxH > func_020910a4(m, unk_BC).ptr->unk_10 * 2;
+        BOOL big = maxH > getFont(m, unk_BC).ptr->lineHeight * 2;
         if (big) {
             unk_BC = 1;
         }
@@ -343,41 +343,41 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     if (unk_58) {
         unk_D0 = 0;
         for (i = 0; i < unk_64.size(); i++) {
-            Unk_Ptr<Unk_0208fd8c> n = func_02090fa4(m, (const char*)unk_64[i].unk_00, unk_7C.unk_30, unk_7C.unk_34,
+            Unk_Ptr<TextNode> n = makeText(m, (const char*)unk_64[i].unk_00, unk_7C.unk_30, unk_7C.unk_34,
                                                     unk_BC, 0, 1, 0xd0000);
-            if (n.ptr->unk_30.x > unk_D0) {
-                unk_D0 = n.ptr->unk_30.x;
+            if (n.ptr->size.x > unk_D0) {
+                unk_D0 = n.ptr->size.x;
             }
         }
     }
     makeItemNodes(a, b);
     if (unk_70.size() != 0 && selected != 0) {
-        unk_C8 = func_020accf4(c, 0x22);
+        unk_C8 = makeUpButton(c, 0x22);
     } else {
-        unk_C8 = func_020accf4(c, 0x24);
+        unk_C8 = makeUpButton(c, 0x24);
     }
-    unk_C8.ptr->unk_70 = m->unk_2C;
-    b.ptr->func_0209073c(unk_C8);
+    unk_C8.ptr->selectSound = m->moveSound;
+    b.ptr->addNode(unk_C8);
     if (selected < unk_64.size() - 1 && unk_64.size() > unk_7C.unk_10) {
-        unk_CC = func_020accc0(c, 0x23);
+        unk_CC = makeDownButton(c, 0x23);
     } else {
-        unk_CC = func_020accc0(c, 0x25);
+        unk_CC = makeDownButton(c, 0x25);
     }
-    unk_CC.ptr->unk_70 = m->unk_2C;
-    b.ptr->func_0209073c(unk_CC);
+    unk_CC.ptr->selectSound = m->moveSound;
+    b.ptr->addNode(unk_CC);
     if (unk_7C.unk_14 && unk_64.size() <= unk_7C.unk_10) {
-        unk_C8.ptr->func_0208c4d8(0);
-        unk_CC.ptr->func_0208c4d8(0);
+        unk_C8.ptr->setVisible(0);
+        unk_CC.ptr->setVisible(0);
     }
     // REVISIT: the ROM passes copies (the fields' real type may differ from the parameters'), as in the twin.
-    b.ptr->func_0208fff8(Unk_Ptr<Unk_0208e034>(unk_C8));
-    b.ptr->func_0208ff9c(Unk_Ptr<Unk_0208e034>(unk_CC));
-    unk_C0 = func_020acddc(c, 0x17);
-    unk_C0.ptr->unk_68 = 0;
-    b.ptr->func_0209073c(unk_C0);
-    unk_C4 = func_020acd98(c, 0x19);
-    unk_C4.ptr->unk_68 = 0;
-    b.ptr->func_0209073c(unk_C4);
+    b.ptr->setUpNode(Unk_Ptr<MenuNode>(unk_C8));
+    b.ptr->setDownNode(Unk_Ptr<MenuNode>(unk_CC));
+    unk_C0 = makeAButton(c, 0x17);
+    unk_C0.ptr->moveDelay = 0;
+    b.ptr->addNode(unk_C0);
+    unk_C4 = makeBButton(c, 0x19);
+    unk_C4.ptr->moveDelay = 0;
+    b.ptr->addNode(unk_C4);
     func_ov003_02110324(this);
 }
 
@@ -385,12 +385,12 @@ void FrontEndMenuScreen::goTo(s32 a, int b, int c, int d, u8 e) {
     if (unk_BC == 3) {
         Unk_ov003_0211113c_70* found = 0;
         for (u32 j = 0; j < unk_70.size(); j++) {
-            if (selected == unk_70[j].unk_00.ptr->unk_08) {
+            if (selected == unk_70[j].unk_00.ptr->id) {
                 found = &unk_70[j];
             }
         }
         if (found) {
-            found->unk_04.ptr->func_0208c494(0);
+            found->unk_04.ptr->setPaletteOffset(0);
         }
     }
     FrontEndScreen::goTo(a, b, c, d, e);
@@ -411,16 +411,16 @@ void FrontEndMenuScreen::chooseItem(int i) {
 }
 
 void func_ov003_0210fb18(FrontEndMenuScreen* p) {
-    Unk_Ptr<Unk_02090a08> t = p->func_020d06f4();
+    Unk_Ptr<Menu> t = p->func_020d06f4();
     for (u32 i = 0; i < p->unk_70.size(); i++) {
-        t->func_020905a8(p->unk_70[i].unk_00);
+        t->removeNode(p->unk_70[i].unk_00);
     }
     p->unk_70.clear();
     p->unk_64.clear();
     p->selected = 0;
 }
 
-void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u32 n = unk_7C.unk_10;
     if (unk_64.size() <= n) {
         n = unk_64.size();
@@ -445,60 +445,60 @@ void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0209
         pos.x = unk_7C.unk_20;
         pos.y = y;
         Unk_ov003_0211113c_70 r = func_ov003_0210f76c(this, i, &pos);
-        r.unk_00.ptr->unk_68 = k;
-        b.ptr->func_0209073c(r.unk_00);
+        r.unk_00.ptr->moveDelay = k;
+        b.ptr->addNode(r.unk_00);
         unk_70.push_back(r);
         y += step;
         k += 4;
     }
-    b.ptr->func_020900a8(selected);
+    b.ptr->selectNodeById(selected);
 }
 
 Unk_ov003_0211113c_70 func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos) {
     Unk_ov003_0211113c_70 r;
     Unk_020d1c4c* e = &p->unk_64[i];
-    Unk_020ffc08* m = data_020ffc08;
-    s32 h = func_020910a4(m, p->unk_BC).ptr->unk_10;
-    r.unk_04 = func_02090fa4(m, (const char*)e->unk_00, 0, h / 2, p->unk_BC, 0, 1, 0x100000);
+    UiFactory* m = uiFactory;
+    s32 h = getFont(m, p->unk_BC).ptr->lineHeight;
+    r.unk_04 = makeText(m, (const char*)e->unk_00, 0, h / 2, p->unk_BC, 0, 1, 0x100000);
     if (e->unk_04 == 152 || e->unk_04 == 149) {
-        r.unk_04.ptr->func_0208c494(1);
+        r.unk_04.ptr->setPaletteOffset(1);
     }
-    s32 w = func_0208f868(r.unk_04.ptr).ptr->unk_30.x;
+    s32 w = func_0208f868(r.unk_04.ptr).ptr->size.x;
     if (p->unk_58) {
         w = p->unk_D0;
     }
-    r.unk_00 = new Unk_0208e034(pos->x - w, pos->y, w, h + 0x2000, i);
-    r.unk_00.ptr->func_0208dda4(func_0208f868(r.unk_04.ptr));
-    r.unk_00.ptr->unk_14 = 1;
-    r.unk_00.ptr->unk_18 = 2;
-    r.unk_00.ptr->unk_74 = m->unk_2C;
-    r.unk_00.ptr->unk_70 = m->unk_24;
+    r.unk_00 = new MenuNode(pos->x - w, pos->y, w, h + 0x2000, i);
+    r.unk_00.ptr->addChild(func_0208f868(r.unk_04.ptr));
+    r.unk_00.ptr->navMode = 1;
+    r.unk_00.ptr->navAxes = 2;
+    r.unk_00.ptr->moveSound = m->moveSound;
+    r.unk_00.ptr->selectSound = m->selectSound;
     r.unk_00.ptr->unk_52 = p->unk_64.size() <= p->unk_7C.unk_10 && p->unk_7C.unk_14 == 1;
     func_ov003_0210f570(p, &r, i);
     return r;
 }
 
 void func_ov003_0210f570(FrontEndMenuScreen* p, Unk_ov003_0211113c_70* r, u32 i) {
-    Unk_020ffc08* m = data_020ffc08;
+    UiFactory* m = uiFactory;
     Unk_020d1c4c* e = &p->unk_64[i];
-    s32 half = func_020910a4(m, p->unk_BC).ptr->unk_10 / 2;
-    fx32 x0 = r->unk_00.ptr->unk_20.x;
-    r->unk_08 = func_02090e0c(m, 0x82, p->unk_7C.unk_38);
-    r->unk_00.ptr->func_0208dda4(r->unk_08);
+    s32 half = getFont(m, p->unk_BC).ptr->lineHeight / 2;
+    fx32 x0 = r->unk_00.ptr->pos.x;
+    r->unk_08 = makeEntryNode(m, 0x82, p->unk_7C.unk_38);
+    r->unk_00.ptr->addChild(r->unk_08);
     if (e->unk_30 != 0) {
-        r->unk_00.ptr->func_0208dda4(func_02090e0c(m, e->unk_30, Unk_Vec2(e->unk_34.x - x0, e->unk_34.y)));
+        r->unk_00.ptr->addChild(makeEntryNode(m, e->unk_30, Unk_Vec2(e->unk_34.x - x0, e->unk_34.y)));
     }
     if (e->unk_18 != 0) {
-        r->unk_00.ptr->func_0208dda4(
-            func_02090e0c(m, e->unk_18, Unk_Vec2(data_ov003_02126e60.x - x0, data_ov003_02126e60.y)));
+        r->unk_00.ptr->addChild(
+            makeEntryNode(m, e->unk_18, Unk_Vec2(data_ov003_02126e60.x - x0, data_ov003_02126e60.y)));
     }
     if (e->unk_1C) {
         // REVISIT: released as Unk_0203fb84_T does (no reload), not as Unk_Ptr, as in the twin.
-        Unk_0203fb84_T<Unk_0208fd8c> t = func_02090fa4(data_020ffc08, (const char*)e->unk_1D, e->unk_28.x - x0,
+        Unk_0203fb84_T<TextNode> t = makeText(uiFactory, (const char*)e->unk_1D, e->unk_28.x - x0,
                                                        half + e->unk_28.y, 1, 0, 1, 0x100000);
         if (e->unk_04 == 152 || e->unk_04 == 149) {
-            t.ptr->func_0208c494(1);
+            t.ptr->setPaletteOffset(1);
         }
-        r->unk_00.ptr->func_0208dda4(func_0208f868(t.ptr));
+        r->unk_00.ptr->addChild(func_0208f868(t.ptr));
     }
 }

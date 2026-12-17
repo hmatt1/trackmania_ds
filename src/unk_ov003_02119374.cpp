@@ -23,13 +23,13 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 void func_0209763c(int a, int b, int c, int d);
 
 // data_027e0c00's functions (overlay 3, ARM)
@@ -52,7 +52,7 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
     virtual ~ShopEnvironmentSelectScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
@@ -78,9 +78,9 @@ void ShopEnvironmentSelectScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
 }
 
-void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "RaceEnviromentSelectMenuTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
 }
 
 void ShopEnvironmentSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {

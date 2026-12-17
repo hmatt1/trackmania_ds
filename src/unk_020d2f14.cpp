@@ -5,7 +5,7 @@
 // Unk_020d3744, the name entry screen: one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x4a),
 // derived from overlay 3's FrontEndScreen (src/unk_ov003_0211fbb0.h). It keeps the name typed (unk_64, at most
 // unk_80 characters, the cursor unk_7C; the rest shows '_') and a copy of it from before (unk_6F); its vf8 adds the
-// title "NetShareEntryTitle", the keyboard (unk_88, from data_020ffcac) and the name's text (unk_58); its vf7 handles
+// title "NetShareEntryTitle", the keyboard (unk_88, from uiSpriteTable) and the name's text (unk_58); its vf7 handles
 // a key: 0x100 a space, 0x101 the keyboard's vf7, 0x102 back, 1000 enter (func_020d2f14: the name is not empty, not
 // only spaces and no record of data_020ffdc8 has it, else it shows "NameEntryDuplicateErrorTitle"), others a character
 // from the keyboard. vf5 trims the spaces of the name. The static functions read the screen's flag (unk_84) and name
@@ -25,31 +25,31 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: the keyboard node data_020ffcac's func_020aca90 makes; only the two virtual functions called here are known.
-struct Unk_020aca90 : Unk_0208e034 {
-    virtual ~Unk_020aca90();
-    virtual void vf6(s32 language);
+// REVISIT: the keyboard node uiSpriteTable's makeKeyboard makes; only the two virtual functions called here are known.
+struct OnScreenKeyboard : MenuNode {
+    virtual ~OnScreenKeyboard();
+    virtual void setLanguage(s32 language);
     virtual void vf7();
     // REVISIT: a non-virtual wrapper; with Unk_020ffbe0_getUnk00() it gives the ROM's order of vf8's loads.
-    void func_vf6(s32 language) { vf6(language); }
+    void func_vf6(s32 language) { setLanguage(language); }
 };
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
 int func_0208a368(const char* a, const char* b);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, int i);
-Unk_020aca90* func_020aca90(Unk_020ffcac* p, int i);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, int i);
+OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
-void func_020b06f4(Unk_020aca90* p, int v);
-char func_020b07c0(Unk_020aca90* p, s32 key);
+void func_020b06f4(OnScreenKeyboard* p, int v);
+char func_020b07c0(OnScreenKeyboard* p, s32 key);
 
 // the message box (overlay 3, Thumb)
 void func_ov003_0211b558(const char* s);
@@ -61,7 +61,7 @@ void func_ov003_0211b6c4(const char* s);
 void func_ov003_0211b6fc(int v);
 }
 // 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.
-Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
+Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p);
 
 // ---- the unit ----
 
@@ -72,7 +72,7 @@ static Unk_Vec2 data_020ffdcc(0x80000, 0x92000);
 #include "unk_ov003_0211fbb0.h"
 
 struct Unk_020d3744 : FrontEndScreen {
-    Unk_Ptr<Unk_0208fd8c> unk_58;
+    Unk_Ptr<TextNode> unk_58;
     s32 unk_5C;
     s32 unk_60;
     u8 unk_64[11];
@@ -81,14 +81,14 @@ struct Unk_020d3744 : FrontEndScreen {
     s32 unk_80;
     u8 unk_84;
     u8 unk_85;
-    Unk_Ptr<Unk_020aca90> unk_88;
+    Unk_Ptr<OnScreenKeyboard> unk_88;
 
     Unk_020d3744();
     virtual ~Unk_020d3744();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -103,14 +103,14 @@ struct Unk_020d3744 : FrontEndScreen {
 
 Unk_020d3744::Unk_020d3744()
     : FrontEndScreen(0x4a), unk_5C(152), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
-      unk_88((Unk_020aca90*)0) {
+      unk_88((OnScreenKeyboard*)0) {
     for (u32 i = 0; i < 11; i++) {
         unk_64[i] = unk_6F[i] = 0;
     }
 }
 
 Unk_020d3744::~Unk_020d3744() {
-    unk_88 = (Unk_020aca90*)0;
+    unk_88 = (OnScreenKeyboard*)0;
 }
 
 void Unk_020d3744::enter(int arg) {
@@ -126,8 +126,8 @@ void Unk_020d3744::enter(int arg) {
     }
 }
 
-void Unk_020d3744::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffc08* m = data_020ffc08;
+void Unk_020d3744::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiFactory* m = uiFactory;
     func_0208a388((char*)unk_6F, (char*)unk_64);
     u32 len = func_0208a390((char*)unk_64);
     for (u32 i = len; i < unk_80; i++) {
@@ -140,24 +140,24 @@ void Unk_020d3744::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         one = TRUE;
     }
     if (!one) {
-        Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "NetShareEntryTitle");
-        a.ptr->func_0209073c(func_0208f868(title.get()));
+        Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "NetShareEntryTitle");
+        a.ptr->addNode(func_0208f868(title.get()));
     }
-    unk_88 = func_020aca90(data_020ffcac, 0);
+    unk_88 = makeKeyboard(uiSpriteTable, 0);
     unk_88->func_vf6(Unk_020ffbe0_getUnk00());
-    b.ptr->func_0209073c(func_020cb6e4(unk_88.ptr));
-    unk_58 = func_02090fa4(m, (char*)unk_64, data_020ffdcc.x, data_020ffdcc.y, 2, 1, 0, 0xfc000);
+    b.ptr->addNode(func_020cb6e4(unk_88.ptr));
+    unk_58 = makeText(m, (char*)unk_64, data_020ffdcc.x, data_020ffdcc.y, 2, 1, 0, 0xfc000);
     if (!one) {
-        a.ptr->func_0209073c(func_0208f868(unk_58.ptr));
+        a.ptr->addNode(func_0208f868(unk_58.ptr));
     }
     if (!one) {
-        b.ptr->func_0209073c(func_020acddc(data_020ffcac, 23));
+        b.ptr->addNode(makeAButton(uiSpriteTable, 23));
     }
 }
 
 void Unk_020d3744::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    s32 key = func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    s32 key = func_020d06f4().ptr->update();
     switch (key) {
     case 1000:
         unk_64[unk_7C] = 0;
@@ -181,12 +181,12 @@ void Unk_020d3744::updateScreen(int arg) {
             unk_7C--;
             unk_64[unk_7C] = '_';
         }
-        unk_58.ptr->func_0208fbfc((char*)unk_64);
+        unk_58.ptr->setText((char*)unk_64);
         return;
     case 0x100:
         if (unk_7C < unk_80) {
             unk_64[unk_7C] = ' ';
-            unk_58.ptr->func_0208fbfc((char*)unk_64);
+            unk_58.ptr->setText((char*)unk_64);
             unk_7C++;
             if (unk_7C == unk_80) {
                 func_020b06f4(unk_88.ptr, 1);
@@ -197,7 +197,7 @@ void Unk_020d3744::updateScreen(int arg) {
         if (func_020b07c0(unk_88.ptr, key) != ' ' && unk_7C < unk_80) {
             unk_64[unk_7C] = func_020b07c0(unk_88.ptr, key);
             unk_7C++;
-            unk_58.ptr->func_0208fbfc((char*)unk_64);
+            unk_58.ptr->setText((char*)unk_64);
             if (unk_7C == unk_80) {
                 func_020b06f4(unk_88.ptr, 1);
             }
@@ -221,9 +221,9 @@ const char* Unk_020d3744::bottomScreenBackground() {
 
 void Unk_020d3744::leave(int arg) {
     FrontEndScreen::leave(arg);
-    unk_58 = (Unk_0208fd8c*)0;
+    unk_58 = (TextNode*)0;
     unk_80 = 10;
-    unk_88 = (Unk_020aca90*)0;
+    unk_88 = (OnScreenKeyboard*)0;
     if (unk_84 == 0) {
         u32 i;
         u32 n = unk_7C;

@@ -21,15 +21,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_020af9bc(Unk_020b00a4* p, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
@@ -37,7 +37,7 @@ void func_ov003_02111908(FrontEndScreen* p);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
-Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
+Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -45,15 +45,15 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 //   title "AudioMenuTitle", "SoundModePrefix" ("SoundModeStereo"/"Surround"/"Headphones"). Was Unk_ov003_0210abd0.
 struct SoundOptionsScreen : FrontEndScreen {
     u8 unk_58;                     // leaving with 1000: write the choice to the profile
-    Unk_Ptr<Unk_0208f1e8> unk_5C;  // the sound mode
+    Unk_Ptr<ChoiceNode> unk_5C;  // the sound mode
 
     SoundOptionsScreen();
     virtual ~SoundOptionsScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
@@ -73,13 +73,13 @@ SoundOptionsScreen::~SoundOptionsScreen() {}
 
 void SoundOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
-    unk_5C->func_0208ea54(Unk_ov003_0210a828_profile()->unk_28);
+    unk_5C->setChoice(Unk_ov003_0210a828_profile()->unk_28);
 }
 
 void SoundOptionsScreen::leave(int arg) {
     if (unk_58 != 0) {
         Unk_020b00a4* p = Unk_ov003_0210a828_profile();
-        func_020af9bc(p, unk_5C->unk_A0);
+        func_020af9bc(p, unk_5C->choice);
         int mode = 1;
         switch (p->unk_28) {
         case 1:
@@ -95,8 +95,8 @@ void SoundOptionsScreen::leave(int arg) {
 }
 
 void SoundOptionsScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    s32 key = func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    s32 key = func_020d06f4().ptr->update();
     switch (key) {
     case 1000:
         unk_58 = 1;
@@ -110,21 +110,21 @@ void SoundOptionsScreen::updateScreen(int arg) {
     func_ov003_02111908(this);
 }
 
-void SoundOptionsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "AudioMenuTitle");
-    a.ptr->func_0209073c(func_0208f868(title.get()));
-    unk_5C = new Unk_0208f1e8(FX32_CONST(128), s_ys[2], FX32_CONST(240), 4, 2, 0, FX32_CONST(128));
-    unk_5C->func_0208f024("SoundModePrefix");
-    unk_5C->func_0208ef8c("SoundModeStereo");
-    unk_5C->func_0208ef8c("SoundModeSurround");
-    unk_5C->func_0208ef8c("SoundModeHeadphones");
-    b.ptr->func_0209073c(func_020c4198(unk_5C.ptr));
-    b.ptr->func_0209073c(func_020acddc(data_020ffcac, 0x17));
-    b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
+void SoundOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "AudioMenuTitle");
+    a.ptr->addNode(func_0208f868(title.get()));
+    unk_5C = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 4, 2, 0, FX32_CONST(128));
+    unk_5C->setLabelByName("SoundModePrefix");
+    unk_5C->addChoiceByName("SoundModeStereo");
+    unk_5C->addChoiceByName("SoundModeSurround");
+    unk_5C->addChoiceByName("SoundModeHeadphones");
+    b.ptr->addNode(func_020c4198(unk_5C.ptr));
+    b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
+    b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
-void SoundOptionsScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    unk_5C = (Unk_0208f1e8*)0;
+void SoundOptionsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    unk_5C = (ChoiceNode*)0;
 }
 
 #include <nitro/code32.h>

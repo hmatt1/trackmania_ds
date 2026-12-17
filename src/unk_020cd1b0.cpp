@@ -21,7 +21,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 // Overlay 2's: a count at 0x2170 (taken as a u16).
 struct Unk_ov002_0212e674 {
     u8 unk_0000[0x2170];
@@ -33,16 +33,16 @@ struct Unk_ov002_0212e598_cd1b0 {
     char unk_18[1];
 };
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_ov002_0212e598_cd1b0* raceTrack;
 
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_020bd718(const char* s);
 void func_020bd744(int a);
 void func_020bd6c0(const char* s);
@@ -74,9 +74,9 @@ struct Unk_020cdb4c : MenuScreen {
     s32 unk_BC;
     s32 unk_C0;
     u8 unk_C4;
-    Unk_Ptr<Unk_0208fd8c> unk_C8;
-    Unk_Ptr<Unk_0208fd8c> unk_CC;
-    Unk_Ptr<Unk_0208fd8c> unk_D0;
+    Unk_Ptr<TextNode> unk_C8;
+    Unk_Ptr<TextNode> unk_CC;
+    Unk_Ptr<TextNode> unk_D0;
 
     Unk_020cdb4c();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
@@ -89,9 +89,9 @@ struct Unk_020cdb4c : MenuScreen {
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
-    void func_020cd380(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    void func_020cd380(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     static void func_020cd4c8(s32 a, s32 b);
     static void func_020cd4f4(u8 v);
     static s32 func_020cd50c();
@@ -99,7 +99,7 @@ struct Unk_020cdb4c : MenuScreen {
 
 #include <nitro/codereset.h>
 
-// A text by its name (data_020ffbe0's), as src/unk_02090c14.cpp's func_02091010 reads it.
+// A text by its name (data_020ffbe0's), as src/unk_02090c14.cpp's makeTextByName reads it.
 inline const char* func_020cdb4c_text(const char* name) {
     Unk_020ffbe0* t = data_020ffbe0;
     return func_0208a4a4(t, func_0208a4c8(t, name));
@@ -146,18 +146,18 @@ BOOL Unk_020cdb4c::onItemChosen(u32 i) {
     return TRUE;
 }
 
-void Unk_020cdb4c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     s32 day;
     s32 month;
-    Unk_020ffc08* m;
+    UiFactory* m;
     const char* mode;
     MenuScreen::makeMenus(a, b);
-    Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "CustomDataOverwriteTitle");
-    title->func_0208c7bc(0xf7000, 0x28000);
-    a.ptr->func_0209073c(func_0208f868(title.get()));
+    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataOverwriteTitle");
+    title->setPos(0xf7000, 0x28000);
+    a.ptr->addNode(func_0208f868(title.get()));
     func_020cd380(a, b);
     if (unk_C4 != 0) {
-        m = data_020ffc08;
+        m = uiFactory;
         Unk_020ffbe0* t = data_020ffbe0;
         s32 env = 3;
         char blocks[0x100];
@@ -166,7 +166,7 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
             TrackInfo r;
             data_020ffdc8->func_020d199c(unk_C0, &r);
             func_0208a344(blocks, 0x100, "%s (%u %s)", r.trackName, r.pieceCount, func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks")));
-            unk_C8 = func_02090fa4(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
+            unk_C8 = makeText(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
             env = r.environment;
             day = r.day;
             month = r.month;
@@ -193,13 +193,13 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         char envText[0x100];
         mode = func_0208a4a4(t, func_0208a4c8(t, modeName));
         func_0208a344(envText, 0x100, "%s >> %s", func_0208a4a4(t, func_0208a4c8(t, envName)), mode);
-        unk_D0 = func_02090fa4(m, date, data_020ffda8.x, data_020ffda8.y, 0, 2, 0, 0xfc000);
-        unk_CC = func_02090fa4(m, envText, data_020ffdb0.x, data_020ffdb0.y, 0, 2, 0, 0xfc000);
+        unk_D0 = makeText(m, date, data_020ffda8.x, data_020ffda8.y, 0, 2, 0, 0xfc000);
+        unk_CC = makeText(m, envText, data_020ffdb0.x, data_020ffdb0.y, 0, 2, 0, 0xfc000);
         if (unk_C8.ptr != 0) {
-            a.ptr->func_0209073c(func_0208f868(unk_C8.ptr));
+            a.ptr->addNode(func_0208f868(unk_C8.ptr));
         }
-        a.ptr->func_0209073c(func_0208f868(unk_D0.ptr));
-        a.ptr->func_0209073c(func_0208f868(unk_CC.ptr));
+        a.ptr->addNode(func_0208f868(unk_D0.ptr));
+        a.ptr->addNode(func_0208f868(unk_CC.ptr));
     }
 }
 
@@ -229,13 +229,13 @@ void Unk_020cdb4c::func_020cd4c8(s32 a, s32 b) {
     p->unk_C4 = 1;
 }
 
-void Unk_020cdb4c::func_020cd380(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020cdb4c::func_020cd380(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u16 n = data_ov002_0212e674->unk_2170;
     char blocks[0x100];
     char avail[0x100];
     func_0208a344(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
     int count = data_020ffdc8->func_020d1ab0();
     func_0208a344(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
-    a.ptr->func_0209073c(func_02090fa4(data_020ffc08, blocks, data_020ffdc0.x, data_020ffdc0.y, 0, 2, 0, 0xfc000));
-    a.ptr->func_0209073c(func_02090fa4(data_020ffc08, avail, data_020ffdb8.x, data_020ffdb8.y, 0, 2, 0, 0xfc000));
+    a.ptr->addNode(makeText(uiFactory, blocks, data_020ffdc0.x, data_020ffdc0.y, 0, 2, 0, 0xfc000));
+    a.ptr->addNode(makeText(uiFactory, avail, data_020ffdb8.x, data_020ffdb8.y, 0, 2, 0, 0xfc000));
 }

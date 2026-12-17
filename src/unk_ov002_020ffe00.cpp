@@ -60,22 +60,22 @@ struct Unk_ov002_0210199c_56 {
     u8 unk_E6;
 };
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 
 extern "C" {
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
 extern Unk_020a79ac* data_020ffca4;
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_020f35d8* data_020f35d8;
 
 BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
 void func_020a76c8(Unk_020a79ac* p);
 void func_0203da28(Unk_020f35d0* p, s32 id);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 void func_020bd640(u8 a);
 void func_020bd664(u8 a, u8 b);
@@ -101,7 +101,7 @@ void carAudioFadeIn(CarAudio* p, int a);
 // ---- the unit ----
 
 // EVIDENCE: the race's pause menu: "PauseMsg" title, "ResumeMsg", "RetireMsg", "RestartRaceMsg", "QuitMsg", ...;
-//   RaceState::update opens it (state 0x50) on START (data_020e54c0->vf4(8)). Was Unk_ov002_0210199c.
+//   RaceState::update opens it (state 0x50) on START (inputDevice->isPressed(8)). Was Unk_ov002_0210199c.
 struct PauseScreen : MenuScreen {
     u32 chosenItem;      // the item chosen (onItemChosen). EVIDENCE: kept for runConfirmedItem after the dialog. Was unk_B4.
     u8 editorItems;      // from PuzzleMode (index 0x56; mode 7). EVIDENCE: when set the items have "RestartRaceMsg"
@@ -125,7 +125,7 @@ struct PauseScreen : MenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     // EVIDENCE: the item functions: changeTrack leaves for the track list of the mode (100..104; in mode 2 it is
     //   "RetireMsg": back to the race and NetworkRace's func_020a7a5c); restartRace runs raceTrackRestart and shows
@@ -265,18 +265,18 @@ void PauseScreen::updateScreen(int arg) {
         return;
     }
     MenuScreen::updateScreen(arg);
-    if (check && (data_020e54c0->vf4(8) || data_020e54c0->vf4(2) || backPressed)) {
-        data_020f35d8->vf8(data_020ffc08->unk_24);
+    if (check && (inputDevice->isPressed(8) || inputDevice->isPressed(2) || backPressed)) {
+        data_020f35d8->vf8(uiFactory->selectSound);
         resumeRace();
         goTo(prevScreen, 0, 0, 0, 1);
     }
     backPressed = 0;
 }
 
-void PauseScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_0203fb84_T<Unk_0208e034> t = func_020acbd8(data_020ffcac, "PauseMsg");
-    a.ptr->func_0209073c(func_0208f868(t.ptr));
+    Unk_0203fb84_T<MenuNode> t = makeFittedTextByName(uiSpriteTable, "PauseMsg");
+    a.ptr->addNode(func_0208f868(t.ptr));
     BOOL show = TRUE;
     RaceSetup* s = raceSetup;
     if (data_020f3618->unk_B7 && !unk_BC) {
@@ -284,12 +284,12 @@ void PauseScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
     if (show) {
         if (s->mode != 7 && s->mode != 6) {
-            func_020b9428().ptr->func_0209073c(func_020acd98(data_020ffcac, 141));
+            func_020b9428().ptr->addNode(makeBButton(uiSpriteTable, 141));
         } else {
-            func_020b9428().ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
+            func_020b9428().ptr->addNode(makeBButton(uiSpriteTable, 25));
         }
     } else if (unk_28) {
-        unk_28->func_0208c4d8(0);
+        unk_28->setVisible(0);
     }
 }
 
@@ -518,10 +518,10 @@ void PauseScreen::resumeRace() {
         return;
     }
     if (func_020ba594().ptr) {
-        func_020ba594().ptr->func_0209059c();
+        func_020ba594().ptr->removeAllNodes();
     }
     if (func_020b9428().ptr) {
-        func_020b9428().ptr->func_0209059c();
+        func_020b9428().ptr->removeAllNodes();
     }
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     RaceHud* r = raceHud;
@@ -541,10 +541,10 @@ void PauseScreen::restartRace() {
     func_ov002_02115c18(raceTrack);
     raceTrackRestart(raceTrack, 1);
     if (func_020ba594().ptr) {
-        func_020ba594().ptr->func_0209059c();
+        func_020ba594().ptr->removeAllNodes();
     }
     if (func_020b9428().ptr) {
-        func_020b9428().ptr->func_0209059c();
+        func_020b9428().ptr->removeAllNodes();
     }
     s32 mode = raceSetup->mode;
     if (mode == 1 || mode == 3) {

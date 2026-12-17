@@ -23,7 +23,7 @@ extern char data_020f3620[11];
 
 // ---- the unit ----
 
-// The element of the array of 162 that Unk_020ffcac's constructor makes (0x020af838; src/unk_020aa68c.cpp's range).
+// The element of the array of 162 that UiSpriteTable's constructor makes (0x020af838; src/unk_020aa68c.cpp's range).
 struct Unk_020af860 {
     s32 unk_00;
     Unk_020af860();

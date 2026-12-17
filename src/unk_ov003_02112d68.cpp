@@ -24,25 +24,25 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 
 void func_020af874(Unk_020b00a4* p, u32 i, s32 v);
 u32 func_020af890(Unk_020b00a4* p);
 void func_020b0750(char* s);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* name);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 void func_ov003_02111908(FrontEndScreen* p);
 void func_ov003_0211bd28(Unk_027e0c00* o, s32 v);
@@ -88,16 +88,16 @@ struct NetworkLobbyScreen : FrontEndScreen {
     s32 unk_58;
     s32 unk_5C;
     u8 unk_60[0x40];
-    Unk_Ptr<Unk_0208e034> unk_A0;
-    Unk_Ptr<Unk_0208e034> unk_A4;
-    Unk_Ptr<Unk_0208e034> unk_A8[4];
-    Unk_Ptr<Unk_0208e034> unk_B8[4];
-    Unk_Ptr<Unk_0208fd8c> unk_C8[4];
-    Unk_Ptr<Unk_0208fd8c> unk_D8[4];
-    Unk_Ptr<Unk_0208fd8c> unk_E8;
-    Unk_Ptr<Unk_0208fd8c> unk_EC;
-    Unk_Ptr<Unk_0208fd8c> unk_F0;
-    Unk_Ptr<Unk_0208fd8c> unk_F4;
+    Unk_Ptr<MenuNode> unk_A0;
+    Unk_Ptr<MenuNode> unk_A4;
+    Unk_Ptr<MenuNode> unk_A8[4];
+    Unk_Ptr<MenuNode> unk_B8[4];
+    Unk_Ptr<TextNode> unk_C8[4];
+    Unk_Ptr<TextNode> unk_D8[4];
+    Unk_Ptr<TextNode> unk_E8;
+    Unk_Ptr<TextNode> unk_EC;
+    Unk_Ptr<TextNode> unk_F0;
+    Unk_Ptr<TextNode> unk_F4;
     u32 unk_F8;
     s32 unk_FC;
     s32 unk_100;
@@ -115,8 +115,8 @@ struct NetworkLobbyScreen : FrontEndScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -137,81 +137,81 @@ inline const char* NetworkLobbyScreen::topScreenBackground() { return "Frontend/
 NetworkLobbyScreen::NetworkLobbyScreen()
     : FrontEndScreen(0x35), unk_5C(1), unk_100(0), unk_104(0), unk_176(0) {}
 
-static inline Unk_020ffc08* Unk_020ffc08_get() { return data_020ffc08; }
+static inline UiFactory* Unk_020ffc08_get() { return uiFactory; }
 
-void NetworkLobbyScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffc08& m = *Unk_020ffc08_get();
+void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiFactory& m = *Unk_020ffc08_get();
     unk_2F = 1;
     unk_30 = 1;
     unk_31 = 1;
     unk_32 = 0;
 
-    unk_EC = func_02091010(&m, "NetChooseGame", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
-    unk_EC->func_0208c4d8(0);
-    b->func_0209073c(func_0208f868(unk_EC.ptr));
+    unk_EC = makeTextByName(&m, "NetChooseGame", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
+    unk_EC->setVisible(0);
+    b->addNode(func_0208f868(unk_EC.ptr));
 
-    unk_F0 = func_02091010(&m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
-    unk_F0->func_0208c4d8(0);
-    b->func_0209073c(func_0208f868(unk_F0.ptr));
+    unk_F0 = makeTextByName(&m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
+    unk_F0->setVisible(0);
+    b->addNode(func_0208f868(unk_F0.ptr));
 
-    unk_E8 = func_02091010(&m, "NetWaitPlayers", FX32_CONST(128), FX32_CONST(20), 0, 1, 0, FX32_CONST(252));
-    unk_E8->func_0208c4d8(0);
-    b->func_0209073c(func_0208f868(unk_E8.ptr));
+    unk_E8 = makeTextByName(&m, "NetWaitPlayers", FX32_CONST(128), FX32_CONST(20), 0, 1, 0, FX32_CONST(252));
+    unk_E8->setVisible(0);
+    b->addNode(func_0208f868(unk_E8.ptr));
 
-    unk_F4 = func_02091010(&m, "", FX32_CONST(128), FX32_CONST(86), 1, 1, 0, FX32_CONST(252));
-    unk_F4->func_0208c4d8(0);
-    b->func_0209073c(func_0208f868(unk_F4.ptr));
+    unk_F4 = makeTextByName(&m, "", FX32_CONST(128), FX32_CONST(86), 1, 1, 0, FX32_CONST(252));
+    unk_F4->setVisible(0);
+    b->addNode(func_0208f868(unk_F4.ptr));
 
     for (int i = 0; i < 4; i++) {
-        unk_D8[i] = func_02091010(&m, "", FX32_CONST(128), (fx32)((60 + i * 29) * FX32_ONE + 0.5), 1, 1, 0, FX32_CONST(252));
-        b->func_0209073c(func_0208f868(unk_D8[i].ptr));
+        unk_D8[i] = makeTextByName(&m, "", FX32_CONST(128), (fx32)((60 + i * 29) * FX32_ONE + 0.5), 1, 1, 0, FX32_CONST(252));
+        b->addNode(func_0208f868(unk_D8[i].ptr));
     }
 
     for (int i = 0; i < 4; i++) {
         Unk_Vec2 pos(FX32_CONST(72), FX32_CONST(34) + i * FX32_CONST(28));
-        unk_A8[i] = func_02090de8(data_020ffc08, 0, i, 0, pos);
-        Unk_0208e034* item = unk_A8[i].ptr;
-        item->unk_30.x = FX32_CONST(232);
-        item->unk_30.y = FX32_CONST(16);
-        unk_C8[i] = func_02091010(&m, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
-        unk_A8[i]->func_0208dda4(func_0208f868(unk_C8[i].ptr));
-        unk_A8[i]->func_0208dda4(func_02090e0c(&m, 0x82, Unk_Vec2((fx32)(-48 * FX32_ONE + 0.5), FX32_CONST(4))));
-        unk_A8[i]->func_0208dda4(func_02090e0c(&m, 0x83, Unk_Vec2(FX32_CONST(136), FX32_CONST(4))));
-        unk_A8[i]->func_0208c4d8(0);
-        unk_A8[i]->unk_53 = 0;
-        b->func_0209073c(unk_A8[i]);
+        unk_A8[i] = makeButton(uiFactory, 0, i, 0, pos);
+        MenuNode* item = unk_A8[i].ptr;
+        item->size.x = FX32_CONST(232);
+        item->size.y = FX32_CONST(16);
+        unk_C8[i] = makeTextByName(&m, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
+        unk_A8[i]->addChild(func_0208f868(unk_C8[i].ptr));
+        unk_A8[i]->addChild(makeEntryNode(&m, 0x82, Unk_Vec2((fx32)(-48 * FX32_ONE + 0.5), FX32_CONST(4))));
+        unk_A8[i]->addChild(makeEntryNode(&m, 0x83, Unk_Vec2(FX32_CONST(136), FX32_CONST(4))));
+        unk_A8[i]->setVisible(0);
+        unk_A8[i]->inputEnabled = 0;
+        b->addNode(unk_A8[i]);
     }
 
     if (unk_5C == 1) {
-        a->func_0209073c(func_020acbd8(data_020ffcac, "JoinGameTitle"));
+        a->addNode(makeFittedTextByName(uiSpriteTable, "JoinGameTitle"));
     } else {
-        a->func_0209073c(func_020acbd8(data_020ffcac, "CreateGameTitle"));
+        a->addNode(makeFittedTextByName(uiSpriteTable, "CreateGameTitle"));
     }
 
-    unk_A0 = func_020acddc(data_020ffcac, 0x17);
-    b->func_0209073c(unk_A0);
-    unk_A4 = func_020acd98(data_020ffcac, 0x19);
-    b->func_0209073c(unk_A4);
+    unk_A0 = makeAButton(uiSpriteTable, 0x17);
+    b->addNode(unk_A0);
+    unk_A4 = makeBButton(uiSpriteTable, 0x19);
+    b->addNode(unk_A4);
 }
 
-void NetworkLobbyScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    unk_A0 = (Unk_0208e034*)0;
-    unk_A4 = (Unk_0208e034*)0;
-    unk_E8 = (Unk_0208fd8c*)0;
-    unk_EC = (Unk_0208fd8c*)0;
-    unk_F4 = (Unk_0208fd8c*)0;
-    unk_F0 = (Unk_0208fd8c*)0;
+void NetworkLobbyScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    unk_A0 = (MenuNode*)0;
+    unk_A4 = (MenuNode*)0;
+    unk_E8 = (TextNode*)0;
+    unk_EC = (TextNode*)0;
+    unk_F4 = (TextNode*)0;
+    unk_F0 = (TextNode*)0;
     for (int i = 0; i < 4; i++) {
-        unk_D8[i] = (Unk_0208fd8c*)0;
+        unk_D8[i] = (TextNode*)0;
     }
     for (int i = 0; i < 4; i++) {
-        unk_B8[i] = (Unk_0208e034*)0;
+        unk_B8[i] = (MenuNode*)0;
     }
     for (int i = 0; i < 4; i++) {
-        unk_C8[i] = (Unk_0208fd8c*)0;
+        unk_C8[i] = (TextNode*)0;
     }
     for (int i = 0; i < 4; i++) {
-        unk_A8[i] = (Unk_0208e034*)0;
+        unk_A8[i] = (MenuNode*)0;
     }
 }
 
@@ -258,9 +258,9 @@ void NetworkLobbyScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-static inline s32 get_cur_id(Unk_02090a08* tree) {
-    Unk_020ba574_Ptr<Unk_0208e034> n = tree->func_020ba574();
-    return n.ptr != 0 ? n->unk_08 : -1;
+static inline s32 get_cur_id(Menu* tree) {
+    Unk_020ba574_Ptr<MenuNode> n = tree->getSelectedNode();
+    return n.ptr != 0 ? n->id : -1;
 }
 
 struct Unk_ov003_02113700_Msg {
@@ -284,8 +284,8 @@ static inline u32 get_8f0(Unk_020f3618* g, int i) {
 void NetworkLobbyScreen::updateScreen(int arg) {
     Unk_020f35ec* net = data_020f35ec;
     func_ov003_02111908(this);
-    func_020d0714()->func_020901f8();
-    s32 btn = func_020d06f4()->func_020901f8();
+    func_020d0714()->update();
+    s32 btn = func_020d06f4()->update();
     if (btn != -1 && unk_FC == -1) {
         unk_FC = btn;
     }
@@ -293,13 +293,13 @@ void NetworkLobbyScreen::updateScreen(int arg) {
     bool inactive = netState == 3;
     BOOL err = net->vf6();
     if (unk_A0.ptr != 0 && net->vf15()) {
-        unk_A0->func_0208c4d8(net->vf39() != 0 && net->vf23() && unk_178 != 0);
+        unk_A0->setVisible(net->vf39() != 0 && net->vf23() && unk_178 != 0);
     }
     switch (unk_58) {
         case 2:
             func_ov003_02113604();
             if (unk_177) {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (!inactive) {
                             return;
@@ -317,7 +317,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     if (unk_FC == 1000 || net->vf39() == 3) {
                         func_ov003_02112fb4();
                         func_ov003_02112fb4();
-                        unk_E8->func_0208c4d8(0);
+                        unk_E8->setVisible(0);
                         unk_FC = -1;
                         unk_177 = 0;
                         if (unk_176) {
@@ -330,7 +330,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if (func_ov003_02113050()) {
                         net->vf18();
                         data_020f3618->unk_B8 = 0;
@@ -343,8 +343,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             net->vf18();
                         }
                         unk_177 = 1;
-                        func_020d06f4()->func_02090120(0xc);
-                        func_020d0714()->func_02090120(0xc);
+                        func_020d06f4()->slideOut(0xc);
+                        func_020d0714()->slideOut(0xc);
                         return;
                     } else if (unk_FC == 1000 || net->vf39() == 3) {
                         if (net->vf39() == 0) {
@@ -353,8 +353,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             if (net->vf24()) {
                                 unk_177 = 1;
                                 unk_178 = 0;
-                                func_020d06f4()->func_02090120(0xc);
-                                func_020d0714()->func_02090120(0xc);
+                                func_020d06f4()->slideOut(0xc);
+                                func_020d0714()->slideOut(0xc);
                             }
                         } else {
                             unk_FC = -1;
@@ -365,7 +365,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 3:
             if (unk_177) {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (inactive) {
                             func_ov003_02112fb4();
@@ -380,10 +380,10 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     } else if (unk_FC >= 0 && unk_FC < 4) {
                         func_ov003_02112fb4();
                         func_ov003_02112fb4();
-                        unk_F4->func_0208fbfc((const char*)unk_60);
-                        unk_E8->func_0208fd64("NetWaitConnect");
-                        unk_E8->func_0208c7bc(FX32_CONST(128), FX32_CONST(50));
-                        unk_F4->func_0208c4d8(1);
+                        unk_F4->setText((const char*)unk_60);
+                        unk_E8->setTextByName("NetWaitConnect");
+                        unk_E8->setPos(FX32_CONST(128), FX32_CONST(50));
+                        unk_F4->setVisible(1);
                         unk_FC = -1;
                         unk_177 = 0;
                         unk_104 = 180;
@@ -399,7 +399,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     return;
                 }
             } else {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     func_ov003_021130d4();
                     if (unk_FC == 1000) {
                         unk_FC = get_cur_id(func_020d06f4().ptr);
@@ -409,15 +409,15 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             net->vf18();
                         }
                         unk_177 = 1;
-                        func_020d06f4()->func_02090120(0xc);
-                        func_020d0714()->func_02090120(0xc);
+                        func_020d06f4()->slideOut(0xc);
+                        func_020d0714()->slideOut(0xc);
                         return;
                     } else if (unk_FC >= 0 && unk_FC < 4) {
                         net->vf35(unk_17C[unk_FC], (char*)unk_60, 0x40);
                         func_020b0750((char*)unk_60);
                         if (net->vf37(unk_17C[unk_FC])) {
                             unk_177 = 1;
-                            func_020d06f4()->func_02090120(0xc);
+                            func_020d06f4()->slideOut(0xc);
                         } else {
                             unk_FC = -1;
                         }
@@ -428,7 +428,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 4:
             if (unk_177) {
-                BOOL anim = func_020d06f4()->unk_08->func_0208c558();
+                BOOL anim = func_020d06f4()->root->isAnyMoving();
                 if (!anim) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (inactive) {
@@ -466,25 +466,25 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                         data_020f35ec->vf19(&msg, 0x18, 0);
                         func_ov003_02112fb4();
                         func_ov003_02112fb4();
-                        unk_E8->func_0208c4d8(1);
-                        unk_E8->func_0208c7bc(FX32_CONST(128), FX32_CONST(50));
-                        unk_F4->func_0208fbfc((const char*)unk_60);
-                        unk_E8->func_0208fd64("NetWaitStart");
-                        unk_F4->func_0208c4d8(1);
+                        unk_E8->setVisible(1);
+                        unk_E8->setPos(FX32_CONST(128), FX32_CONST(50));
+                        unk_F4->setText((const char*)unk_60);
+                        unk_E8->setTextByName("NetWaitStart");
+                        unk_F4->setVisible(1);
                         unk_FC = -1;
                         unk_177 = 0;
                         unk_58 = 5;
                     }
                 }
             } else {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
                             net->vf18();
                         }
                         unk_177 = 1;
-                        func_020d06f4()->func_02090120(0xc);
-                        func_020d0714()->func_02090120(0xc);
+                        func_020d06f4()->slideOut(0xc);
+                        func_020d0714()->slideOut(0xc);
                     } else if (netState == 1) {
                         unk_177 = 1;
                     }
@@ -501,7 +501,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 5:
             if (unk_177) {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if (((!err && unk_FC == 1001) || inactive) && inactive) {
                         func_ov003_02112fb4();
                         if (!unk_176 && unk_FC == 1001) {
@@ -515,14 +515,14 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
                             net->vf18();
                         }
                         unk_177 = 1;
-                        func_020d06f4()->func_02090120(0xc);
-                        func_020d0714()->func_02090120(0xc);
+                        func_020d06f4()->slideOut(0xc);
+                        func_020d0714()->slideOut(0xc);
                         return;
                     }
                     func_ov003_02113604();
@@ -532,7 +532,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 6:
             if (unk_177) {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if (((!err && unk_FC == 1001) || inactive) && inactive) {
                         func_ov003_02112fb4();
                         if (!unk_176 && unk_FC == 1001) {
@@ -545,14 +545,14 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
                             net->vf18();
                         }
                         unk_177 = 1;
-                        func_020d06f4()->func_02090120(0xc);
-                        func_020d0714()->func_02090120(0xc);
+                        func_020d06f4()->slideOut(0xc);
+                        func_020d0714()->slideOut(0xc);
                     } else if (net->vf25()) {
                         if (!unk_176) {
                             net->vf42(1);
@@ -576,7 +576,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 7:
             if (unk_177) {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if (((!err && unk_FC == 1001) || inactive) && inactive) {
                         func_ov003_02112fb4();
                         if (!unk_176 && unk_FC == 1001) {
@@ -589,14 +589,14 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
                             net->vf18();
                         }
                         unk_177 = 1;
-                        func_020d06f4()->func_02090120(0xc);
-                        func_020d0714()->func_02090120(0xc);
+                        func_020d06f4()->slideOut(0xc);
+                        func_020d0714()->slideOut(0xc);
                     } else {
                         func_ov003_02113604();
                         if ((unk_F8 & net->vf34()) == net->vf34()) {
@@ -633,7 +633,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 8:
             if (unk_177) {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (inactive) {
                             func_ov003_02112fb4();
@@ -658,18 +658,18 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
                             net->vf18();
                         }
                         unk_177 = 1;
-                        func_020d06f4()->func_02090120(0xc);
-                        func_020d0714()->func_02090120(0xc);
+                        func_020d06f4()->slideOut(0xc);
+                        func_020d0714()->slideOut(0xc);
                         return;
                     } else if (net->vf22() == 0) {
                         unk_177 = 1;
-                        func_020d06f4()->func_02090120(0xc);
+                        func_020d06f4()->slideOut(0xc);
                     }
                 }
             }
@@ -691,8 +691,8 @@ void NetworkLobbyScreen::func_ov003_02113604() {
         switch (msg->type) {
             case 1:
                 unk_177 = 1;
-                func_020d06f4()->func_02090120(0xc);
-                func_020d0714()->func_02090120(0xc);
+                func_020d06f4()->slideOut(0xc);
+                func_020d0714()->slideOut(0xc);
                 unk_58 = 8;
                 done = 1;
                 break;
@@ -766,12 +766,12 @@ void NetworkLobbyScreen::func_ov003_02113428(BOOL dlPlay) {
     unk_32 = 1;
     unk_58 = 2;
     func_ov003_02112fb4();
-    unk_A4->func_0208c4d8(1);
-    unk_E8->func_0208c4d8(1);
+    unk_A4->setVisible(1);
+    unk_E8->setVisible(1);
     for (int i = 0; i < 4; i++) {
-        unk_D8[i]->func_0208c4d8(1);
+        unk_D8[i]->setVisible(1);
     }
-    unk_D8[0]->func_0208fbfc(((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
+    unk_D8[0]->setText(((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
 }
 
 void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
@@ -785,9 +785,9 @@ void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
     unk_176 = dlPlay;
     data_020f3618->unk_B8 = unk_176;
     func_ov003_02112fb4();
-    unk_A4->func_0208c4d8(1);
+    unk_A4->setVisible(1);
     if (!data_020f35ec->vf38()) {
-        unk_EC->func_0208c4d8(1);
+        unk_EC->setVisible(1);
     }
     unk_32 = 1;
     unk_FC = -1;
@@ -820,9 +820,9 @@ void NetworkLobbyScreen::func_ov003_021130d4() {
     u8 hasSel = 0;
     int shown = 0;
     for (int i = 0; i < 4; i++) {
-        unk_A8[i]->func_0208c4d8(0);
-        unk_A8[i]->unk_53 = 0;
-        unk_C8[i]->func_0208fbfc("");
+        unk_A8[i]->setVisible(0);
+        unk_A8[i]->inputEnabled = 0;
+        unk_C8[i]->setText("");
         unk_17C[i] = -1;
     }
     for (u32 i = 0; i < net->vf32(); i++) {
@@ -832,9 +832,9 @@ void NetworkLobbyScreen::func_ov003_021130d4() {
         char name[64];
         if (net->vf35(i, name, 64)) {
             func_020b0750(name);
-            unk_C8[shown]->func_0208fbfc(name);
-            unk_A8[shown]->func_0208c4d8(1);
-            unk_A8[shown]->unk_53 = 1;
+            unk_C8[shown]->setText(name);
+            unk_A8[shown]->setVisible(1);
+            unk_A8[shown]->inputEnabled = 1;
             if (shown == curId) {
                 hasSel = 1;
             }
@@ -843,11 +843,11 @@ void NetworkLobbyScreen::func_ov003_021130d4() {
         }
     }
     if (curId >= shown) {
-        func_020d06f4()->func_0209006c(unk_A8[0]);
+        func_020d06f4()->selectNode(unk_A8[0]);
     }
-    unk_F0->func_0208c4d8(shown == 0);
-    unk_EC->func_0208c4d8(shown != 0);
-    unk_A0->func_0208c4d8(hasSel);
+    unk_F0->setVisible(shown == 0);
+    unk_EC->setVisible(shown != 0);
+    unk_A0->setVisible(hasSel);
 }
 
 #pragma auto_inline off
@@ -865,26 +865,26 @@ BOOL NetworkLobbyScreen::func_ov003_02113050() {
             }
         }
         func_020b0750(name);
-        unk_D8[i]->func_0208fbfc(name);
+        unk_D8[i]->setText(name);
     }
     return left;
 }
 #pragma auto_inline reset
 
 void NetworkLobbyScreen::func_ov003_02112fb4() {
-    unk_A0->func_0208c4d8(0);
-    unk_A4->func_0208c4d8(0);
-    unk_E8->func_0208c4d8(0);
-    unk_F4->func_0208c4d8(0);
-    unk_EC->func_0208c4d8(0);
-    unk_F0->func_0208c4d8(0);
+    unk_A0->setVisible(0);
+    unk_A4->setVisible(0);
+    unk_E8->setVisible(0);
+    unk_F4->setVisible(0);
+    unk_EC->setVisible(0);
+    unk_F0->setVisible(0);
     for (int i = 0; i < 4; i++) {
-        unk_A8[i]->func_0208c4d8(0);
-        unk_A8[i]->unk_53 = 0;
-        unk_C8[i]->func_0208c4d8(0);
+        unk_A8[i]->setVisible(0);
+        unk_A8[i]->inputEnabled = 0;
+        unk_C8[i]->setVisible(0);
     }
     for (int i = 0; i < 4; i++) {
-        unk_D8[i]->func_0208c4d8(0);
+        unk_D8[i]->setVisible(0);
     }
 }
 

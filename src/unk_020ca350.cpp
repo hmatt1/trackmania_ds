@@ -11,10 +11,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+extern UiSpriteTable* uiSpriteTable;
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 BOOL func_020bd698();
 }
 
@@ -36,7 +36,7 @@ struct Unk_020ca698 : SavedTrackScreen {
     virtual ~Unk_020ca698() {}
     virtual void enter(int arg);
     virtual BOOL onItemChosen(u32 i);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual s32 vf29();
 };
 
@@ -79,9 +79,9 @@ BOOL Unk_020ca698::onItemChosen(u32 i) {
     return 1;
 }
 
-void Unk_020ca698::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020ca698::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     SavedTrackScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "CustomDataSaveGhostTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataSaveGhostTitle"));
 }
 
 s32 Unk_020ca698::vf29() {

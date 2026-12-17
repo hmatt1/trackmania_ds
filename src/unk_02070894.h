@@ -1,8 +1,8 @@
-// Unk_02070894: the layer elements of type 2 (0x58 bytes, from the pool data_020fbef4, which src/unk_02070678.cpp
+// Visual2dSprite: the layer elements of type 2 (0x58 bytes, from the pool spritePool, which src/unk_02070678.cpp
 // names "elVisual2dSprite" and makes room for 0x1d6 of): the objects the graphics manager draws
 // (GraphicsManager::unk_87C, set by vf50) and Unk_020f35e0::func_0203e19c shows. Counted (0x020ce538 keeps one in a
 // counted pointer). src/unk_02070678.cpp has its constructors and destructors; src/unk_0203df5c.cpp has
-// func_0203e434..46c; src/unk_02046e5c.h has getUnk0C, which needs the graphics manager's classes.
+// setPaletteName, setCharsName and setCellsName; src/unk_02046e5c.h has getContext, which needs the graphics manager's classes.
 #ifndef UNK_02070894_H
 #define UNK_02070894_H
 
@@ -13,62 +13,70 @@
 #include "unk_020069b8.h"
 #include "unk_020578d4.h"
 
-struct Unk_02084368;
+struct Visual2dSpriteContextFast;
 
-extern "C" Unk_020fbef4 data_020fbef4;
+extern "C" Unk_020fbef4 spritePool;
 
-struct Unk_02070894 : Unk_020578d4 {
+// EVIDENCE: the class of the pool spritePool, which src/unk_02070678.cpp makes with the name "elVisual2dSprite" (pool
+//   names are the pooled class's name: "elVisual3d", "dsVisual3dContext", ...); a layer element of type 2 (the
+//   constructors set unk_04 = 2) drawn as a 2D sprite by Visual2dSpriteContextFast (drawSprite: OAM entries from its
+//   cell or animation). Was Unk_02070894.
+struct Visual2dSprite : Unk_020578d4 {
     typedef NameId<SpriteNames> H;
 
-    H unk_14;
-    H unk_18;
-    H unk_1C;
-    H unk_20;
-    fx32 unk_24;
-    fx32 unk_28;
-    s32 unk_2C;
-    s32 unk_30;
-    u16 unk_34;
-    s32 unk_38;
-    s32 unk_3C;
-    u16 unk_40;
-    u16 unk_42;
+    H cellsName;  // EVIDENCE: SpriteCellTable name loadCells reads when hasCells ("cells"). Was unk_14.
+    H paletteName;  // EVIDENCE: SpritePaletteTable name loadPalette reads when hasPalette ("palette"). Was unk_18.
+    H charsName;  // EVIDENCE: SpriteCharTable name loadChars reads when hasChars ("char"). Was unk_1C.
+    H animationName;  // EVIDENCE: SpriteAnimTable name loadAnimation reads when hasAnimation ("animation"). Was unk_20.
+    fx32 scaleX;  // EVIDENCE: fx32, 1.0 by default; multiplies the cell's bounding box and is inverted into the OBJ affine matrix (drawCell). Was unk_24.
+    fx32 scaleY;  // EVIDENCE: as scaleX, vertical. Was unk_28.
+    s32 x;  // EVIDENCE: fx32 screen x: the OAM x is x >> 12 plus each OBJ's (drawCell). Was unk_2C.
+    s32 y;  // EVIDENCE: fx32 screen y, as x. Was unk_30.
+    u16 rotation;  // EVIDENCE: the FX_SinIdx/FX_CosIdx angle of the OBJ affine matrix (drawCell). Was unk_34.
+    s32 width;  // EVIDENCE: scaleX * the cell's bounding-box width, set when a cell is shown. Was unk_38.
+    s32 height;  // EVIDENCE: scaleY * its height, as width. Was unk_3C.
+    u16 cellCount;  // EVIDENCE: numCells of the cell bank, set by the context's constructor. Was unk_40.
+    u16 sequence;  // EVIDENCE: the animation sequence drawAnimation plays (NNS_G2dGetAnimSequenceByIdx), 0xffff none. Was unk_42.
     u16 unk_44;
-    u16 unk_46;
+    u16 cell;  // EVIDENCE: the cell index drawCell shows (NNS_G2dGetCellDataByIdx), 0xffff none. Was unk_46.
     u8 unk_48[2];
-    u8 unk_4A : 8;  // the order the graphics manager sorts them in
-    u8 unk_4B : 8;
-    u8 unk_4C : 8;
-    u8 unk_4D : 8;
-    u8 unk_4E_0 : 1;  // bit fields are allocated from bit 0 up
-    u8 unk_4E_1 : 1;
-    u8 unk_4E_2 : 1;
-    u8 unk_4E_3 : 1;
+    u8 depth : 8;  // the order the graphics manager sorts them in  // EVIDENCE: bits 6-7 are the OAM priority (drawCell); MenuNode::addToLayer sets it to the node depth less the sprite's. Was unk_4A.
+    u8 flip : 8;  // EVIDENCE: bit 0 flips the OBJs horizontally, bit 1 vertically (attr1 0x1000/0x2000, drawCell). Was unk_4B.
+    u8 screen : 8;  // EVIDENCE: 0 main, 1 sub: picks oamBufferMain/oamBufferSub and the VRAM; MenuNode::updatePositions sets 1 below y 192. Was unk_4C.
+    u8 paletteOffset : 8;  // EVIDENCE: added to each OBJ's palette number (drawCell). Was unk_4D.
+    u8 hasCells : 1;  // bit fields are allocated from bit 0 up  // EVIDENCE: loadCells loads cellsName only when set. Was unk_4E_0.
+    u8 hasPalette : 1;  // EVIDENCE: loadPalette, as hasCells. Was unk_4E_1.
+    u8 hasChars : 1;  // EVIDENCE: loadChars, as hasCells. Was unk_4E_2.
+    u8 hasAnimation : 1;  // EVIDENCE: loadAnimation, as hasCells. Was unk_4E_3.
     u8 unk_4E_4 : 1;
     u8 unk_4E_5 : 1;
-    u8 unk_4E_6 : 1;
-    u8 unk_4E_7 : 1;
+    u8 animated : 1;  // EVIDENCE: drawSprite calls drawAnimation when set, drawCell otherwise; setCell clears it. Was unk_4E_6.
+    u8 restartAnimation : 1;  // EVIDENCE: drawAnimation sets frame 0 and clears it. Was unk_4E_7.
 
-    Unk_02070894();
-    Unk_02070894(const H& a, const H& b, int c, u8 d, int e);
-    virtual ~Unk_02070894();
-    void func_0203e434(const H& h);
-    void func_0203e450(const H& h);
-    void func_0203e46c(const H& h);
-    int getUnk4A() const { return unk_4A; }
+    Visual2dSprite();
+    Visual2dSprite(const H& a, const H& b, int c, u8 d, int e);
+    virtual ~Visual2dSprite();
+    void setPaletteName(const H& h);
+    void setCharsName(const H& h);
+    void setCellsName(const H& h);
+    // EVIDENCE: returns depth (the graphics manager sorts its sprites by it). Was getUnk4A.
+    int getDepth() const { return depth; }
     // REVISIT: inline setters, from the order of the stores in src/unk_020cdfec.cpp (the values are read before the
     // object is); their real form is not known.
-    void setUnk2C(s32 a, s32 b) {
-        unk_2C = a;
-        unk_30 = b;
+    // EVIDENCE: sets x and y. Was setUnk2C.
+    void setPos(s32 a, s32 b) {
+        x = a;
+        y = b;
     }
-    void setUnk46(u16 v) {
-        unk_4E_6 = 0;
-        unk_46 = v;
+    // EVIDENCE: sets cell and clears animated (a still cell). Was setUnk46.
+    void setCell(u16 v) {
+        animated = 0;
+        cell = v;
     }
-    Unk_02084368* getUnk0C();
+    // EVIDENCE: makes (once) the Visual2dSpriteContextFast that draws this sprite (src/unk_02046e5c.h). Was getUnk0C.
+    Visual2dSpriteContextFast* getContext();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbef4, p, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&spritePool, p, size, size); }
 };
 
 #endif

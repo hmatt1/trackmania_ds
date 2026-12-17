@@ -45,10 +45,10 @@ struct Unk_020437a0 {
 // EVIDENCE: a time shown as eight digit sprites mm:ss:hh (updateDigits), the HUD's race clock (RaceHud::raceClock)
 //   and the result screens' times. Was Unk_ov002_0210f04c.
 struct HudTimer {
-    typedef Unk_02070894::H H;
+    typedef Visual2dSprite::H H;
 
-    Unk_0203fb84_T<Unk_02070894> unk_00[8];
-    Unk_0203fb84_T<Unk_02070894> unk_20;
+    Unk_0203fb84_T<Visual2dSprite> unk_00[8];
+    Unk_0203fb84_T<Visual2dSprite> unk_20;
     Unk_0203fb84_T<Layer> unk_24;
     Unk_020437a0 time;  // EVIDENCE: the time the digits show (updateDigits: minutes, seconds, hundredths). Was unk_28.
     s32 unk_30;  // the digits' first cell
@@ -135,22 +135,22 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
         font.assign(data_ov002_0212d210);
     }
     for (int i = 0; i < 8; i++) {
-        Unk_0203fb84_T<Unk_02070894> s = new (data_020fbef4) Unk_02070894();
+        Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite();
         unk_00[i] = s;
-        s->func_0203e46c(font);
-        s->func_0203e450(font);
-        s->func_0203e434(pal);
-        s->setUnk2C(x, y);
-        s->unk_4C = flag;
+        s->setCellsName(font);
+        s->setCharsName(font);
+        s->setPaletteName(pal);
+        s->setPos(x, y);
+        s->screen = flag;
         if (i == 2 || i == 5) {
-            s->setUnk46(unk_34);
+            s->setCell(unk_34);
             if (e) {
                 x += 0x5000;
             } else {
                 x += 0x8000;
             }
         } else {
-            s->setUnk46(unk_30);
+            s->setCell(unk_30);
             if (e) {
                 x += 0xa000;
             } else {
@@ -176,7 +176,7 @@ void HudTimer::removeSprites() {
             if (unk_24) {
                 unk_24->func_02057a10(unk_00[i]);
             }
-            unk_00[i] = (Unk_02070894*)0;
+            unk_00[i] = (Visual2dSprite*)0;
         }
     }
     if (unk_20) {
@@ -184,7 +184,7 @@ void HudTimer::removeSprites() {
             unk_24->func_02057a10(unk_20);
         }
     }
-    unk_20 = (Unk_02070894*)0;
+    unk_20 = (Visual2dSprite*)0;
     unk_24 = (Layer*)0;
     shown = 0;
     running = 0;
@@ -369,14 +369,14 @@ void hudTimerStop(HudTimer* p) {
 // EVIDENCE: sets the eight sprites' cells from the time (or dashes). Was func_0210e5cc.
 void HudTimer::updateDigits() {
     if (dashes) {
-        unk_00[0]->setUnk46(12);
-        unk_00[1]->setUnk46(12);
-        unk_00[2]->setUnk46(25);
-        unk_00[3]->setUnk46(12);
-        unk_00[4]->setUnk46(12);
-        unk_00[5]->setUnk46(25);
-        unk_00[6]->setUnk46(12);
-        unk_00[7]->setUnk46(12);
+        unk_00[0]->setCell(12);
+        unk_00[1]->setCell(12);
+        unk_00[2]->setCell(25);
+        unk_00[3]->setCell(12);
+        unk_00[4]->setCell(12);
+        unk_00[5]->setCell(25);
+        unk_00[6]->setCell(12);
+        unk_00[7]->setCell(12);
     } else {
         fx32 time = this->time.unk_00;
         if (time < 0) {
@@ -389,16 +389,16 @@ void HudTimer::updateDigits() {
         s32 minutes = seconds / 60;
         seconds -= minutes * 60;
         s32 hundredths = FX_Mul(time, FX32_CONST(100)) >> FX32_SHIFT;
-        unk_00[0]->setUnk46(unk_30 + (minutes / 10 >= 10 ? 9 : minutes / 10));
-        unk_00[1]->setUnk46(unk_30 + minutes % 10);
-        unk_00[2]->setUnk46(unk_34);
-        unk_00[3]->setUnk46(unk_30 + seconds / 10);
-        unk_00[4]->setUnk46(unk_30 + seconds % 10);
-        unk_00[5]->setUnk46(unk_34);
-        unk_00[6]->setUnk46(unk_30 + hundredths / 10);
-        unk_00[7]->setUnk46(unk_30 + hundredths % 10);
+        unk_00[0]->setCell(unk_30 + (minutes / 10 >= 10 ? 9 : minutes / 10));
+        unk_00[1]->setCell(unk_30 + minutes % 10);
+        unk_00[2]->setCell(unk_34);
+        unk_00[3]->setCell(unk_30 + seconds / 10);
+        unk_00[4]->setCell(unk_30 + seconds % 10);
+        unk_00[5]->setCell(unk_34);
+        unk_00[6]->setCell(unk_30 + hundredths / 10);
+        unk_00[7]->setCell(unk_30 + hundredths % 10);
     }
     for (int i = 0; i < 8; i++) {
-        unk_00[i]->unk_4D = unk_48;
+        unk_00[i]->paletteOffset = unk_48;
     }
 }

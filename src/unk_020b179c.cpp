@@ -33,10 +33,10 @@ extern Unk_Vec2 data_020ffd1c;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -71,28 +71,28 @@ void Unk_020b1de4::func_020b1bcc(int mode) {
     }
     unk_04 = -1;
     for (u32 i = 0; i < 5; i++) {
-        unk_10[i] = new (data_020fbef4) Unk_02070894(cell, palette, flag, 0x32, 0);
+        unk_10[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
         unk_10[i]->unk_10 = 0;
         layer->func_02057ba4(unk_10[i].ptr);
     }
     fx32 x = 0x21000;
     x -= Unk_020b1de4_width(0);
-    unk_10[4]->setUnk46(0);
-    unk_10[4]->setUnk2C(x, 0xb3000);
+    unk_10[4]->setCell(0);
+    unk_10[4]->setPos(x, 0xb3000);
     unk_10[4]->unk_10 = 0;
     x -= Unk_020b1de4_width(0);
-    unk_10[3]->setUnk46(0);
-    unk_10[3]->setUnk2C(x, 0xb3000);
+    unk_10[3]->setCell(0);
+    unk_10[3]->setPos(x, 0xb3000);
     x -= 0x6000;
     unk_0C = x;
-    unk_10[2]->setUnk46(0xe);
-    unk_10[2]->setUnk2C(x, 0xb3000);
+    unk_10[2]->setCell(0xe);
+    unk_10[2]->setPos(x, 0xb3000);
     x -= Unk_020b1de4_width(0);
-    unk_10[1]->setUnk46(0);
-    unk_10[1]->setUnk2C(x, 0xb3000);
+    unk_10[1]->setCell(0);
+    unk_10[1]->setPos(x, 0xb3000);
     x -= Unk_020b1de4_width(0);
-    unk_10[0]->setUnk46(0);
-    unk_10[0]->setUnk2C(x, 0xb3000);
+    unk_10[0]->setCell(0);
+    unk_10[0]->setPos(x, 0xb3000);
     unk_10[0]->unk_10 = 0;
     unk_01 = 1;
 }
@@ -146,16 +146,16 @@ void Unk_020b1de4::func_020b19b8() {
             if (v >= 10) {
                 s32 d = v % 10;
                 x -= Unk_020b1de4_width(d);
-                unk_10[1]->setUnk46(d);
-                unk_10[1]->setUnk2C(x, 0xb3000);
+                unk_10[1]->setCell(d);
+                unk_10[1]->setPos(x, 0xb3000);
                 d = v / 10;
                 x -= Unk_020b1de4_width(d);
-                unk_10[0]->setUnk46(d);
-                unk_10[0]->setUnk2C(x, 0xb3000);
+                unk_10[0]->setCell(d);
+                unk_10[0]->setPos(x, 0xb3000);
             } else {
                 x -= Unk_020b1de4_width(v);
-                unk_10[1]->setUnk46(v % 10);
-                unk_10[1]->setUnk2C(x, 0xb3000);
+                unk_10[1]->setCell(v % 10);
+                unk_10[1]->setPos(x, 0xb3000);
             }
             unk_04 = v;
         }
@@ -168,37 +168,37 @@ void Unk_020b1de4::func_020b179c(u32 n) {
         if (n >= 10) {
             u32 d = n % 10;
             x -= Unk_020b1de4_width(d);
-            unk_10[4]->setUnk46(d);
-            unk_10[4]->setUnk2C(x, 0xb3000);
+            unk_10[4]->setCell(d);
+            unk_10[4]->setPos(x, 0xb3000);
             d = n / 10;
             x -= Unk_020b1de4_width(d);
-            unk_10[3]->setUnk46(d);
-            unk_10[3]->setUnk2C(x, 0xb3000);
+            unk_10[3]->setCell(d);
+            unk_10[3]->setPos(x, 0xb3000);
         } else {
             x -= Unk_020b1de4_width(n);
-            unk_10[4]->setUnk2C(x, 0xb3000);
+            unk_10[4]->setPos(x, 0xb3000);
             unk_10[4]->unk_10 = 0;
-            unk_10[3]->setUnk46(n);
-            unk_10[3]->setUnk2C(x, 0xb3000);
+            unk_10[3]->setCell(n);
+            unk_10[3]->setPos(x, 0xb3000);
         }
         x -= 0x6000;
         unk_0C = x;
-        unk_10[2]->setUnk46(0xe);
-        unk_10[2]->setUnk2C(x, 0xb3000);
+        unk_10[2]->setCell(0xe);
+        unk_10[2]->setPos(x, 0xb3000);
         if (unk_04 != -1) {
             if (unk_04 >= 10) {
                 s32 d = unk_04 % 10;
                 x -= Unk_020b1de4_width(d);
-                unk_10[1]->setUnk46(d);
-                unk_10[1]->setUnk2C(x, 0xb3000);
+                unk_10[1]->setCell(d);
+                unk_10[1]->setPos(x, 0xb3000);
                 d = unk_04 / 10;
                 x -= Unk_020b1de4_width(d);
-                unk_10[0]->setUnk46(d);
-                unk_10[0]->setUnk2C(x, 0xb3000);
+                unk_10[0]->setCell(d);
+                unk_10[0]->setPos(x, 0xb3000);
             } else {
                 x -= Unk_020b1de4_width(unk_04);
-                unk_10[1]->setUnk46(unk_04 % 10);
-                unk_10[1]->setUnk2C(x, 0xb3000);
+                unk_10[1]->setCell(unk_04 % 10);
+                unk_10[1]->setPos(x, 0xb3000);
             }
         }
         unk_08 = n;

@@ -29,21 +29,21 @@ struct ScrollingTextScreen : FrontEndScreen {
     u8 unk_58;
     fx32 unk_5C;                                // how far the texts have scrolled
     s32 unk_60;                                 // the graphics manager's mode before (vf3; -1 none)
-    Unk_Ptr<Unk_0208e034> unk_64;               // the up and down arrows, nodes 1008 and 1009 (vf8, if vf16)
-    Unk_Ptr<Unk_0208e034> unk_68;
+    Unk_Ptr<MenuNode> unk_64;               // the up and down arrows, nodes 1008 and 1009 (vf8, if vf16)
+    Unk_Ptr<MenuNode> unk_68;
     Unk_0203fb84_T<Unk_02047bfc> unk_6C;        // the backgrounds named by vf18, vf19 and vf20 (BG layers 2, 3, 7)
     Unk_0203fb84_T<Unk_02047bfc> unk_70;
     Unk_0203fb84_T<Unk_02047bfc> unk_74;
     std::vector<Unk_0208e034_Link> unk_78;      // the texts vf15 makes
-    Unk_Ptr<Unk_02090a08> unk_84;               // the texts' tree (0x0210b300)
+    Unk_Ptr<Menu> unk_84;               // the texts' tree (0x0210b300)
 
     ScrollingTextScreen(u32 index);
     ~ScrollingTextScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void makeTexts(std::vector<Unk_0208e034_Link>* texts) = 0;  // makes the texts
     virtual BOOL showsArrows() { return FALSE; }                         // the arrows are shown
     virtual s32 backScreen() = 0;                                       // the state to go back to (node 1001, vf7)

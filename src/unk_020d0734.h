@@ -42,7 +42,7 @@ struct ShopBlockListScreen : ShopListScreen {
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return 0; }
     virtual const char* bottomScreenBackground() { return 0; }
     virtual void onSelectionChanged(int i);

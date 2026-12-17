@@ -27,20 +27,20 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 
 // REVISIT: as src/unk_020cf7e8.cpp has it.
-struct Unk_027e0bfc_Bg {
+struct BackgroundFaderScreen {
     u8 unk_00[0x08];
     s32 unk_08;
     u8 unk_0C[0x18 - 0x0C];
 };
 
-struct Unk_027e0bfc {
+struct BackgroundFader {
     u8 unk_00[0x04];
-    Unk_027e0bfc_Bg unk_04;
-    Unk_027e0bfc_Bg unk_1C;
+    BackgroundFaderScreen unk_04;
+    BackgroundFaderScreen unk_1C;
     u8 unk_34[0x38 - 0x34];
 };
 
@@ -58,14 +58,14 @@ struct ShopSkinListScreen {
 };
 
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
-extern Unk_027e0bfc* data_027e0bfc;
+extern BackgroundFader* backgroundFader;
 
-Unk_0208fd8c* func_020acaec(Unk_020ffcac* p, const char* s);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* func_020acaec(UiSpriteTable* p, const char* s);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // progression's records by number: a track, a block of an environment, a skin
@@ -76,8 +76,8 @@ SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 // data_027e0c00's functions (overlay 3, ARM)
 s32 func_ov003_0211bd10(Unk_027e0c00* o);
 
-// data_027e0bfc's functions (overlay 3, ARM)
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
+// backgroundFader's functions (overlay 3, ARM)
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
 }
 
 // ---- the unit ----
@@ -95,7 +95,7 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
     ~ShopPurchaseConfirmScreen();
     virtual void enter(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int i);
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
@@ -117,7 +117,7 @@ void ShopPurchaseConfirmScreen::enter(int arg) {
     }
     FrontEndMenuScreen::enter(arg);
     if (unk_1F0) {
-        func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C,
+        showBackground(backgroundFader, &backgroundFader->unk_1C,
                             NameId<MapNames>("FrontEnd/Screen/BlankConfirmScreen_1Bit"), 6);
     }
 }
@@ -142,7 +142,7 @@ void ShopPurchaseConfirmScreen::updateScreen(int arg) {
     FrontEndMenuScreen::updateScreen(arg);
 }
 
-void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     const char* title;
     u16 price;
@@ -158,9 +158,9 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0
         title = "EnvironmentRallyTitle";
         break;
     }
-    a.ptr->func_0209073c(func_02091010(data_020ffc08, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
-    Unk_020ffcac* m = data_020ffcac;
-    a.ptr->func_0209073c(
+    a.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
+    UiSpriteTable* m = uiSpriteTable;
+    a.ptr->addNode(
         func_020acaec(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     price = 0;
     u32 kind = unk_EC & 7;
@@ -174,7 +174,7 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0
     Unk_020ffbe0* t = data_020ffbe0;
     char buf[100];
     func_0208a344(buf, 100, func_0208a4a4(t, func_0208a4c8(t, "ShopConfirmPurchase")), unk_F0, price);
-    b.ptr->func_0209073c(func_02090fa4(data_020ffc08, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
+    b.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
 }
 
 void ShopPurchaseConfirmScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {

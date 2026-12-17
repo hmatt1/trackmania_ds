@@ -19,12 +19,12 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -36,22 +36,22 @@ struct DownloadCompleteScreen : FrontEndScreen {
     DownloadCompleteScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
 
 DownloadCompleteScreen::DownloadCompleteScreen() : FrontEndScreen(0x3f) {}
 
-void DownloadCompleteScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ButtonSingleCardPlay"));
-    b.ptr->func_0209073c(func_02091010(data_020ffc08, "NetDownloadComplete", FX32_CONST(128), FX32_CONST(76), 1, 1, 0,
+void DownloadCompleteScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonSingleCardPlay"));
+    b.ptr->addNode(makeTextByName(uiFactory, "NetDownloadComplete", FX32_CONST(128), FX32_CONST(76), 1, 1, 0,
                                        FX32_CONST(252)));
 }
 
 void DownloadCompleteScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    func_020d06f4().ptr->update();
 }
 
 #include <nitro/code32.h>

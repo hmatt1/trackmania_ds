@@ -1,11 +1,11 @@
 // Overlay 3, 0x02115570..0x02115fec (.text, ARM), 0x02124dd8..0x02124de8 (.data: the vtable), DTCM .bss 0x027e0bfc
-// (data_027e0bfc).
+// (backgroundFader).
 //
-// The backgrounds' cross-fader: Unk_027e0bfc (data_027e0bfc, made by src/unk_02092e38.cpp), two parts (the main and
+// The backgrounds' cross-fader: BackgroundFader (backgroundFader, made by src/unk_02092e38.cpp), two parts (the main and
 // the sub screen's backgrounds), each with the shown background (an Unk_02047bfc on layer 0), the one fading in, the
-// time left and the step. func_ov003_02115794 fades a part to another background (func_ov003_02115b94 sets one at
-// once), func_ov003_02115570 runs the fades every frame (blending the two BG layers through the graphics manager's
-// vf45), func_ov003_021159f8 takes a part's backgrounds off the layer.
+// time left and the step. fadeToBackground fades a part to another background (showBackground sets one at
+// once), updateBackgroundFades runs the fades every frame (blending the two BG layers through the graphics manager's
+// vf45), removeBackgrounds takes a part's backgrounds off the layer.
 // See docs/2026-12-10_object_ov003_02115570_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro/types.h>
@@ -27,58 +27,63 @@ void func_020baafc(Unk_02047bfc* e, const Unk_02047bfc::H& h);
 // ---- the unit ----
 
 // A screen's backgrounds.
-struct Unk_027e0bfc_Bg {
-    Unk_0203fb84_T<Unk_02047bfc> unk_00;  // shown
-    Unk_0203fb84_T<Unk_02047bfc> unk_04;  // fading in
-    fx32 unk_08;                          // the fade left (100 at the start)
-    fx32 unk_0C;                          // its step a frame
-    u32 unk_10;                           // the BG layers the two use
-    u32 unk_14;
+// EVIDENCE: one screen's part of the BackgroundFader: the background shown, the one fading in, the fade left and its
+//   step, and its two BG layers. Was Unk_027e0bfc_Bg.
+struct BackgroundFaderScreen {
+    Unk_0203fb84_T<Unk_02047bfc> shown;  // shown  // EVIDENCE: the background shown. Was unk_00.
+    Unk_0203fb84_T<Unk_02047bfc> incoming;  // fading in  // EVIDENCE: the one fading in. Was unk_04.
+    fx32 fadeLeft;                          // the fade left (100 at the start)  // EVIDENCE: 100 at the start of a fade, down to 0. Was unk_08.
+    fx32 fadeStep;                          // its step a frame  // EVIDENCE: 100 / frames. Was unk_0C.
+    u32 bgLayerA;                           // the BG layers the two use  // EVIDENCE: 2 main, 6 sub (the constructor). Was unk_10.
+    u32 bgLayerB;  // EVIDENCE: 3 main, 7 sub. Was unk_14.
 };
 
-struct Unk_027e0bfc {
-    Unk_027e0bfc_Bg unk_04[2];
+// EVIDENCE: cross-fades the overlay 3 menus' backgrounds: per screen a background shown and one fading in, blended
+//   through the graphics manager's vf45 each frame (updateBackgroundFades). Was Unk_027e0bfc.
+struct BackgroundFader {
+    BackgroundFaderScreen screens[2];  // EVIDENCE: [0] main, [1] sub (vf45's last argument). Was unk_04.
     u32 unk_34;  // the graphics manager's vf3 when the backgrounds were last set
 
-    Unk_027e0bfc();
-    virtual ~Unk_027e0bfc();
+    BackgroundFader();
+    virtual ~BackgroundFader();
 };
 
 extern "C" {
-void func_ov003_02115570(Unk_027e0bfc* o);
-void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int frames);
+void updateBackgroundFades(BackgroundFader* o);
+void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_02047bfc::H& key, int frames);
 void func_ov003_021159b8(Unk_02047bfc* e, const Unk_02047bfc::H& h);
 // REVISIT: not inlined in the ROM (as func_020baafc); auto_inline off keeps them out of line.
 #pragma auto_inline off
 void func_ov003_021159d8(Unk_02047bfc* e, const Unk_02047bfc::H& h);
-void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer);
+void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_02047bfc::H& key, int layer);
 #pragma auto_inline reset
 }
 
-// The one Unk_027e0bfc (src/unk_02092e38.cpp makes and deletes it), in DTCM.
+// The one BackgroundFader (src/unk_02092e38.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown.
 #include <nitro/dtcm_begin.h>
-Unk_027e0bfc* data_027e0bfc;
+// EVIDENCE: the one BackgroundFader (src/unk_02092e38.cpp makes and deletes it). Was data_027e0bfc.
+BackgroundFader* backgroundFader;
 #include <nitro/dtcm_end.h>
 
 // The functions come out in the reverse of their order here (the constructor's and destructor's copies last).
 
-Unk_027e0bfc::Unk_027e0bfc() : unk_34(-1) {
-    unk_04[0].unk_10 = 2;
-    unk_04[0].unk_14 = 3;
-    unk_04[0].unk_08 = 0;
-    unk_04[0].unk_0C = 0;
-    unk_04[1].unk_10 = 6;
-    unk_04[1].unk_14 = 7;
-    unk_04[1].unk_08 = 0;
-    unk_04[1].unk_0C = 0;
+BackgroundFader::BackgroundFader() : unk_34(-1) {
+    screens[0].bgLayerA = 2;
+    screens[0].bgLayerB = 3;
+    screens[0].fadeLeft = 0;
+    screens[0].fadeStep = 0;
+    screens[1].bgLayerA = 6;
+    screens[1].bgLayerB = 7;
+    screens[1].fadeLeft = 0;
+    screens[1].fadeStep = 0;
 }
 
-Unk_027e0bfc::~Unk_027e0bfc() {
-    func_ov003_021159f8(this, &unk_04[0]);
-    func_ov003_021159f8(this, &unk_04[1]);
+BackgroundFader::~BackgroundFader() {
+    removeBackgrounds(this, &screens[0]);
+    removeBackgrounds(this, &screens[1]);
 }
 
 // REVISIT: match only: the layer is held in a one-field struct. As a plain u32 the compiler gives o and n r5 and
@@ -89,27 +94,29 @@ struct Unk_027e0bfc_Layer {
 };
 
 // Shows a background on a part at once (on the layer given, or else the other of the part's two).
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer) {
+// EVIDENCE: shows a background on a screen at once (on the layer given, or the other of its two), dropping any fade.
+//   Was func_ov003_02115b94.
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_02047bfc::H& key, int layer) {
     u32 mode = graphicsManager->vf3();
-    if (bg->unk_00.ptr != 0 && bg->unk_00->unk_38 == key && o->unk_34 == mode && layer == -1) {
-        bg->unk_00->unk_10 = 1;
+    if (bg->shown.ptr != 0 && bg->shown->unk_38 == key && o->unk_34 == mode && layer == -1) {
+        bg->shown->unk_10 = 1;
         return;
     }
     o->unk_34 = mode;
     Unk_0203fb84_T<Layer> l = data_020f35e0->func_0203dc64(0);
-    if (bg->unk_00.ptr != 0) {
-        l->func_02057a10(bg->unk_00);
+    if (bg->shown.ptr != 0) {
+        l->func_02057a10(bg->shown);
     }
-    if (bg->unk_04.ptr != 0) {
-        l->func_02057a10(bg->unk_04);
-        bg->unk_04 = (Unk_02047bfc*)0;
-        bg->unk_08 = 0;
-        bg->unk_0C = 0;
+    if (bg->incoming.ptr != 0) {
+        l->func_02057a10(bg->incoming);
+        bg->incoming = (Unk_02047bfc*)0;
+        bg->fadeLeft = 0;
+        bg->fadeStep = 0;
     }
     Unk_027e0bfc_Layer n;
-    n.v = bg->unk_14;
-    if (bg->unk_00.ptr != 0) {
-        if ((int)bg->unk_00->unk_34 < 4) {
+    n.v = bg->bgLayerB;
+    if (bg->shown.ptr != 0) {
+        if ((int)bg->shown->unk_34 < 4) {
             n.v = 3;
         } else {
             n.v = 7;
@@ -118,26 +125,27 @@ void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bf
     if (layer != -1) {
         n.v = layer;
     }
-    bg->unk_00 = new (data_020fbf2c) Unk_02047bfc();
-    bg->unk_00->unk_34 = n.v;
-    func_ov003_021159d8(bg->unk_00, key);
-    func_ov003_021159b8(bg->unk_00, key);
-    func_020baafc(bg->unk_00, key);
-    l->func_02057ba4(bg->unk_00);
-    bg->unk_08 = 0;
+    bg->shown = new (data_020fbf2c) Unk_02047bfc();
+    bg->shown->unk_34 = n.v;
+    func_ov003_021159d8(bg->shown, key);
+    func_ov003_021159b8(bg->shown, key);
+    func_020baafc(bg->shown, key);
+    l->func_02057ba4(bg->shown);
+    bg->fadeLeft = 0;
 }
 
-void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg) {
+// EVIDENCE: takes a screen's two backgrounds off the layer. Was func_ov003_021159f8.
+void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
     Unk_0203fb84_T<Layer> l = data_020f35e0->func_0203dc64(0);
-    if (bg->unk_00.ptr != 0) {
-        l->func_02057a10(bg->unk_00);
+    if (bg->shown.ptr != 0) {
+        l->func_02057a10(bg->shown);
     }
-    bg->unk_00 = (Unk_02047bfc*)0;
-    if (bg->unk_04.ptr != 0) {
-        l->func_02057a10(bg->unk_04);
+    bg->shown = (Unk_02047bfc*)0;
+    if (bg->incoming.ptr != 0) {
+        l->func_02057a10(bg->incoming);
     }
-    bg->unk_04 = (Unk_02047bfc*)0;
-    bg->unk_08 = 0;
+    bg->incoming = (Unk_02047bfc*)0;
+    bg->fadeLeft = 0;
 }
 
 // REVISIT: not inlined in the ROM (as func_020baafc); auto_inline off keeps them out of line.
@@ -155,72 +163,76 @@ void func_ov003_021159b8(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
 
 // Fades a part to another background over the frames given (at once if it has none yet; again from the start if a
 // fade runs).
-void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int frames) {
-    if (bg->unk_00.ptr == 0) {
-        func_ov003_02115b94(o, bg, key, -1);
+// EVIDENCE: starts a cross-fade of a screen to another background over frames (at once when none is shown). Was
+//   func_ov003_02115794.
+void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_02047bfc::H& key, int frames) {
+    if (bg->shown.ptr == 0) {
+        showBackground(o, bg, key, -1);
         return;
     }
-    if (bg->unk_04.ptr != 0) {
-        func_ov003_021159f8(o, bg);
-        func_ov003_02115b94(o, bg, key, -1);
+    if (bg->incoming.ptr != 0) {
+        removeBackgrounds(o, bg);
+        showBackground(o, bg, key, -1);
         return;
     }
-    if (key == bg->unk_00->unk_38) {
+    if (key == bg->shown->unk_38) {
         return;
     }
-    u32 n = bg->unk_10;
-    if (n == bg->unk_00->unk_34) {
-        n = bg->unk_14;
+    u32 n = bg->bgLayerA;
+    if (n == bg->shown->unk_34) {
+        n = bg->bgLayerB;
     }
-    bg->unk_04 = new (data_020fbf2c) Unk_02047bfc();
-    bg->unk_04->unk_34 = n;
-    func_ov003_021159d8(bg->unk_04, key);
-    func_ov003_021159b8(bg->unk_04, key);
-    func_020baafc(bg->unk_04, key);
-    data_020f35e0->func_0203dc64(0)->func_02057ba4(bg->unk_04);
-    bg->unk_08 = FX32_CONST(100);
-    bg->unk_0C = FX32_CONST(100) / frames;
+    bg->incoming = new (data_020fbf2c) Unk_02047bfc();
+    bg->incoming->unk_34 = n;
+    func_ov003_021159d8(bg->incoming, key);
+    func_ov003_021159b8(bg->incoming, key);
+    func_020baafc(bg->incoming, key);
+    data_020f35e0->func_0203dc64(0)->func_02057ba4(bg->incoming);
+    bg->fadeLeft = FX32_CONST(100);
+    bg->fadeStep = FX32_CONST(100) / frames;
     // The new layer at 100, the old at 0 (the graphics manager's blend).
     s32 a;
     s32 b;
-    // REVISIT: volatile load forces MWCC to load bg->unk_00->unk_34 before bg->unk_10 while emitting `cmp l, cur`.
-    u32 cur = *(volatile u32*)&bg->unk_00->unk_34;
-    if (bg->unk_10 == cur) {
+    // REVISIT: volatile load forces MWCC to load bg->shown->unk_34 before bg->bgLayerA while emitting `cmp l, cur`.
+    u32 cur = *(volatile u32*)&bg->shown->unk_34;
+    if (bg->bgLayerA == cur) {
         b = 0;
         a = 100;
     } else {
         b = 100;
         a = 0;
     }
-    graphicsManager->vf45(12, 12, a, b, bg == &o->unk_04[1]);
+    graphicsManager->vf45(12, 12, a, b, bg == &o->screens[1]);
 }
 
 // Runs the fades: when one ends, the background faded in is the one shown.
-void func_ov003_02115570(Unk_027e0bfc* o) {
+// EVIDENCE: runs the fades one frame (vf45 blend of the two BG layers); at the end the incoming background is the
+//   shown one. Was func_ov003_02115570.
+void updateBackgroundFades(BackgroundFader* o) {
     for (int i = 0; i < 2; i++) {
-        Unk_027e0bfc_Bg* bg = &o->unk_04[i];
-        if (bg->unk_08 > 0) {
-            bg->unk_08 -= bg->unk_0C;
-            if (bg->unk_08 < 0) {
-                bg->unk_08 = 0;
+        BackgroundFaderScreen* bg = &o->screens[i];
+        if (bg->fadeLeft > 0) {
+            bg->fadeLeft -= bg->fadeStep;
+            if (bg->fadeLeft < 0) {
+                bg->fadeLeft = 0;
             }
             // The layer shown gets what is left of the fade, the other the rest.
             s32 a;
             s32 b;
-            // REVISIT: volatile load forces MWCC to load bg->unk_00->unk_34 before bg->unk_10 while emitting `cmp l, cur`.
-            u32 cur = *(volatile u32*)&bg->unk_00->unk_34;
-            if (bg->unk_10 == cur) {
-                a = bg->unk_08 >> FX32_SHIFT;
+            // REVISIT: volatile load forces MWCC to load bg->shown->unk_34 before bg->bgLayerA while emitting `cmp l, cur`.
+            u32 cur = *(volatile u32*)&bg->shown->unk_34;
+            if (bg->bgLayerA == cur) {
+                a = bg->fadeLeft >> FX32_SHIFT;
                 b = 100 - a;
             } else {
-                b = bg->unk_08 >> FX32_SHIFT;
+                b = bg->fadeLeft >> FX32_SHIFT;
                 a = 100 - b;
             }
             graphicsManager->vf45(12, 12, a, b, i == 1);
-            if (bg->unk_08 == 0) {
-                data_020f35e0->func_0203dc64(0)->func_02057a10(bg->unk_00);
-                bg->unk_00 = bg->unk_04;
-                bg->unk_04 = (Unk_02047bfc*)0;
+            if (bg->fadeLeft == 0) {
+                data_020f35e0->func_0203dc64(0)->func_02057a10(bg->shown);
+                bg->shown = bg->incoming;
+                bg->incoming = (Unk_02047bfc*)0;
             }
         }
     }

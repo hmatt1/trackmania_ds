@@ -16,12 +16,12 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+extern UiSpriteTable* uiSpriteTable;
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 }
 
 // ---- the unit ----
@@ -48,7 +48,7 @@ struct Unk_020bdba4 : MenuScreen {
     virtual const char* topScreenPalette();
     virtual const char* bottomScreenBackground();
     virtual const char* bottomScreenPalette();
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 static inline Unk_020bdba4* Unk_020bdba4_get() {
@@ -86,17 +86,17 @@ void Unk_020bdba4::enter(int arg) {
     MenuScreen::enter(arg);
     unk_2B6 = 0;
     selected = 1;
-    func_020b9428().ptr->func_020900a8(selected);
+    func_020b9428().ptr->selectNodeById(selected);
 }
 
-void Unk_020bdba4::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020bdba4::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_020ffc08* m = data_020ffc08;
+    UiFactory* m = uiFactory;
     if (unk_B4 != 0) {
-        a.ptr->func_0209073c(func_020acbd8(data_020ffcac, unk_B5));
+        a.ptr->addNode(makeFittedTextByName(uiSpriteTable, unk_B5));
     }
     if (unk_1B5 != 0) {
-        b.ptr->func_0209073c(func_02091010(m, unk_1B6, 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+        b.ptr->addNode(makeTextByName(m, unk_1B6, 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
     }
 }
 

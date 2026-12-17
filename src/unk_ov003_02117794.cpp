@@ -22,14 +22,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void func_0209763c(int a, int b, int c, int d);
 void func_020af8b4(Unk_020b00a4* p, u8 v);
@@ -51,7 +51,7 @@ struct DeleteDataScreen : FrontEndMenuScreen {
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~DeleteDataScreen() {}
     virtual void enter(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottom_1bit"; }
     virtual BOOL onItemChosen(int i);
@@ -102,10 +102,10 @@ void DeleteDataScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211
     p->unk_14 = 1;
 }
 
-void DeleteDataScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void DeleteDataScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "DataMenuTitle");
-    a.ptr->func_0209073c(func_0208f868(title.get()));
+    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "DataMenuTitle");
+    a.ptr->addNode(func_0208f868(title.get()));
     const char* msg;
     if (unk_EC == 0) {
         switch (unk_F0) {
@@ -134,7 +134,7 @@ void DeleteDataScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> 
             break;
         }
     }
-    b.ptr->func_0209073c(func_02091010(data_020ffc08, msg, FX32_CONST(128), FX32_CONST(40), 1, 1, 0, FX32_CONST(252)));
+    b.ptr->addNode(makeTextByName(uiFactory, msg, FX32_CONST(128), FX32_CONST(40), 1, 1, 0, FX32_CONST(252)));
 }
 
 BOOL DeleteDataScreen::onItemChosen(int i) {

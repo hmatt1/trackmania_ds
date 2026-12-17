@@ -19,13 +19,13 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
 // data_027e0c00's functions (overlay 3, ARM, src/unk_ov003_0211bc88.cpp)
 void func_ov003_0211bc90(Unk_027e0c00* o, s32 v);
@@ -40,7 +40,7 @@ struct TimeOfDayMenuScreen : FrontEndMenuScreen {
     TimeOfDayMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~TimeOfDayMenuScreen() {}
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     // REVISIT: vf11 declared before vf10 for the order of their copies and strings (vf11's first in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SunsetTopBG"; }
@@ -83,7 +83,7 @@ BOOL TimeOfDayMenuScreen::onItemChosen(int i) {
     return TRUE;
 }
 
-void TimeOfDayMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void TimeOfDayMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "DaytimeMenuTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "DaytimeMenuTitle"));
 }

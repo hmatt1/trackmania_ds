@@ -47,10 +47,10 @@ struct FrontEndScreen : GameState {
     s32 unk_34;  // the second sprite's frame counter (vf4)
     s32 unk_38;  // vf14's frame counter
     s32 unk_3C;  // vf14's top background (0..2, data_ov003_02124b68)
-    Unk_Ptr<Unk_02090a08> unk_40;
-    Unk_Ptr<Unk_02090a08> unk_44;
-    Unk_Ptr<Unk_0208e034> unk_48;  // the back button
-    Unk_Ptr<Unk_0208e034> unk_4C;  // the second sprite
+    Unk_Ptr<Menu> unk_40;
+    Unk_Ptr<Menu> unk_44;
+    Unk_Ptr<MenuNode> unk_48;  // the back button
+    Unk_Ptr<MenuNode> unk_4C;  // the second sprite
     s32 unk_50;  // the palette cycle's counter and position (func_ov003_02111908)
     s32 unk_54;
 
@@ -66,9 +66,9 @@ struct FrontEndScreen : GameState {
     virtual void updateScreen(int arg) {}
     // Inline (empty): its copy is overlay 3's 0x02104a90, in the language select's object (0x0210435c), which calls
     // it first; the callers do not inline it.
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
     // Inline (empty): 0x020c5d9c. Frees what vf8 made in the two menus (vf5, vf6; the twin's vf27).
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
     // The top and bottom backgrounds' names (none here): inline, their copies are overlay 3's 0x02101954 and
     // 0x021093b0, in the objects 0x021013f8 and 0x02109380 that need them first.
     virtual const char* topScreenBackground() { return NULL; }
@@ -83,11 +83,11 @@ struct FrontEndScreen : GameState {
     // UNK_OV003_0211FBB0_GETTERS.
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.
 #ifdef UNK_OV003_0211FBB0_GETTERS
-    Unk_Ptr<Unk_02090a08> func_020d0714() { return unk_40; }
-    Unk_Ptr<Unk_02090a08> func_020d06f4() { return unk_44; }
+    Unk_Ptr<Menu> func_020d0714() { return unk_40; }
+    Unk_Ptr<Menu> func_020d06f4() { return unk_44; }
 #else
-    Unk_Ptr<Unk_02090a08> func_020d0714();
-    Unk_Ptr<Unk_02090a08> func_020d06f4();
+    Unk_Ptr<Menu> func_020d0714();
+    Unk_Ptr<Menu> func_020d06f4();
 #endif
 };
 
@@ -119,12 +119,12 @@ struct Unk_ov003_0211113c_25 {
 
 // A 12-byte element of the base's second vector (unk_70; one per item shown, 0x0210f76c makes it): three nodes of the
 // texts' tree, as the main module's Unk_020bb914_70.
-struct Unk_0208e034;
-struct Unk_0208fd8c;
+struct MenuNode;
+struct TextNode;
 struct Unk_ov003_0211113c_70 {
-    Unk_Ptr<Unk_0208e034> unk_00;  // the item's node
-    Unk_Ptr<Unk_0208fd8c> unk_04;  // its text
-    Unk_Ptr<Unk_0208e034> unk_08;
+    Unk_Ptr<MenuNode> unk_00;  // the item's node
+    Unk_Ptr<TextNode> unk_04;  // its text
+    Unk_Ptr<MenuNode> unk_08;
 };
 
 // constructor 0x0211113c, destructor 0x02110f34. The second half of the main module's MenuScreen (src/unk_020bb914.h:
@@ -144,10 +144,10 @@ struct FrontEndMenuScreen : FrontEndScreen {
     std::vector<Unk_ov003_0211113c_70> unk_70;  // the nodes of the items shown
     Unk_ov003_0211113c_25 unk_7C;               // what vf25 fills in
     s32 unk_BC;  // the items' font (vf8: 1); vf13 compares it with 3
-    Unk_Ptr<Unk_0208e034> unk_C0;  // vf8's sprites 0x17 and 0x19 (the twin's unk_24, unk_28)
-    Unk_Ptr<Unk_0208e034> unk_C4;
-    Unk_Ptr<Unk_0208e034> unk_C8;  // the arrows up and down (the twin's unk_1C, unk_20)
-    Unk_Ptr<Unk_0208e034> unk_CC;
+    Unk_Ptr<MenuNode> unk_C0;  // vf8's sprites 0x17 and 0x19 (the twin's unk_24, unk_28)
+    Unk_Ptr<MenuNode> unk_C4;
+    Unk_Ptr<MenuNode> unk_C8;  // the arrows up and down (the twin's unk_1C, unk_20)
+    Unk_Ptr<MenuNode> unk_CC;
     s32 unk_D0;  // the widest item's text (vf8, when unk_58 is set)
     s32 unk_D4;
     s32 unk_D8;
@@ -160,7 +160,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void goTo(s32 a, int b, int c, int d, u8 e);
     virtual void chooseItem(int i);  // 0x0210fbc8: makes item i the current one (unk_5C)
     virtual void onConfirmNoItem() {}  // 0x020c5d80
@@ -175,7 +175,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) = 0;
     // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onButton calls it again after sorting).
-    virtual void makeItemNodes(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 // A saved track's name (12 bytes, copied with a byte loop). REVISIT: its real type is not known (as
@@ -197,18 +197,18 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     s32 unk_EC;  // the order: 0 by name, 1 by name backwards, 2 by date
     s32 unk_F0;  // the environments left out (bits 2..4)
     Unk_ov003_0211fbb0_Name unk_F4[60];  // the tracks' names
-    Unk_Ptr<Unk_0208fd8c> unk_3C4;  // the chosen track's name
-    Unk_Ptr<Unk_0208fd8c> unk_3C8;  // its environment and mode
-    Unk_Ptr<Unk_0208fd8c> unk_3CC;  // its date
-    Unk_Ptr<Unk_0208fd8c> unk_3D0;  // its blocks
-    Unk_Ptr<Unk_0208e034> unk_3D4;  // the order's button (key 0x1f4)
-    Unk_Ptr<Unk_0208e034> unk_3D8;  // the environment filter's button (key 0x1f6)
+    Unk_Ptr<TextNode> unk_3C4;  // the chosen track's name
+    Unk_Ptr<TextNode> unk_3C8;  // its environment and mode
+    Unk_Ptr<TextNode> unk_3CC;  // its date
+    Unk_Ptr<TextNode> unk_3D0;  // its blocks
+    Unk_Ptr<MenuNode> unk_3D4;  // the order's button (key 0x1f4)
+    Unk_Ptr<MenuNode> unk_3D8;  // the environment filter's button (key 0x1f6)
 
     FrontEndSavedTrackScreen(u32 index);
     virtual ~FrontEndSavedTrackScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void onButton(s32 r);
     virtual void onSelectionChanged(int i);
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
@@ -233,7 +233,7 @@ struct ShopListScreen : FrontEndMenuScreen {
     ShopListScreen(u32 index);
     ~ShopListScreen() {}
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     // Inline: their ARM copies are 0x02117ff0 and 0x02117ffc, in the class's own object (src/unk_ov003_02117fd0.cpp,
     // which defines UNK_OV003_02118444_INLINES).
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.

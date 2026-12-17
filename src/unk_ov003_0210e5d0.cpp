@@ -30,44 +30,44 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 
 // REVISIT: only what is used here (src/unk_02092e38.cpp creates it; as src/unk_020cf7e8.cpp has it).
-struct Unk_027e0bfc_Bg {
+struct BackgroundFaderScreen {
     u8 unk_00[0x18];
 };
 
-struct Unk_027e0bfc {
+struct BackgroundFader {
     u8 unk_00[0x04];
-    Unk_027e0bfc_Bg unk_04;
-    Unk_027e0bfc_Bg unk_1C;
+    BackgroundFaderScreen unk_04;
+    BackgroundFaderScreen unk_1C;
 };
 
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
-extern Unk_027e0bfc* data_027e0bfc;
+extern UiSpriteTable* uiSpriteTable;
+extern BackgroundFader* backgroundFader;
 
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 void func_020af874(Unk_020b00a4* p, u32 i, s32 v);
 s32 func_020af8a8(Unk_020b00a4* p, u32 i);
 u8 isSkinLocked(Progression* p, s32 a, s32 b);
-Unk_0208fd8c* func_020acbd8(Unk_020ffcac* p, const char* name);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd60(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd28(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
-// data_027e0bfc's functions (overlay 3, ARM)
-void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
+// backgroundFader's functions (overlay 3, ARM)
+void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
 }
 
 // ---- the unit ----
@@ -86,11 +86,11 @@ struct VehicleSelectScreen : CarViewerScreen {
     fx32 unk_64;
     s32 unk_68;
     s32 unk_6C;
-    Unk_Ptr<Unk_02090a08> unk_70;       // the buttons' tree
-    Unk_Ptr<Unk_02090a08> unk_74;       // the title's and the colours' tree
-    Unk_Ptr<Unk_0208fd8c> unk_78;       // the car's name
-    Unk_Ptr<Unk_0208fd8c> unk_7C;       // its colour
-    Unk_Ptr<Unk_0208fd8c> unk_80[3];    // each car's colour
+    Unk_Ptr<Menu> unk_70;       // the buttons' tree
+    Unk_Ptr<Menu> unk_74;       // the title's and the colours' tree
+    Unk_Ptr<TextNode> unk_78;       // the car's name
+    Unk_Ptr<TextNode> unk_7C;       // its colour
+    Unk_Ptr<TextNode> unk_80[3];    // each car's colour
     s32 unk_8C[3];                      // each car's colour when the screen opened
     u8 unk_98;                          // leaving
     u8 unk_99;                          // set by vf3, cleared when no fade runs; the car and colour keys wait
@@ -189,48 +189,48 @@ void VehicleSelectScreen::enter(int arg) {
     unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
     unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
     unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
-    func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
-    func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
+    removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
+    removeBackgrounds(backgroundFader, &backgroundFader->unk_1C);
     CarViewerScreen::enter(arg);
     graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_021249f8), 1);
     graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_021249f8), 0);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04,
+    showBackground(backgroundFader, &backgroundFader->unk_04,
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectBackGround"), 2);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C,
+    showBackground(backgroundFader, &backgroundFader->unk_1C,
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectTopBG"), 6);
-    Unk_020ffcac* p = data_020ffcac;
+    UiSpriteTable* p = uiSpriteTable;
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    unk_70 = new Unk_02090a08(layer, 0);
-    unk_74 = new Unk_02090a08(layer, 1);
-    Unk_Ptr<Unk_0208fd8c> title = func_020acbd8(data_020ffcac, "VehicleEditorMenuTitle");
-    title->func_0208c7bc(0xf7000, 0x34000);
-    unk_74->func_0209073c(func_0208f868(title.ptr));
-    unk_70->func_0209073c(func_020acddc(p, 0x17));
-    unk_70->func_0209073c(func_020acd98(p, 0x19));
-    unk_70->func_0209073c(func_020acd60(p, 0x1a));
-    unk_70->func_0209073c(func_020acd28(p, 0x1b));
-    Unk_Ptr<Unk_0208e034> left = func_02090de8(data_020ffc08, 0x15, 0x3f0, 0x20, data_ov003_02126e58);
+    unk_70 = new Menu(layer, 0);
+    unk_74 = new Menu(layer, 1);
+    Unk_Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");
+    title->setPos(0xf7000, 0x34000);
+    unk_74->addNode(func_0208f868(title.ptr));
+    unk_70->addNode(makeAButton(p, 0x17));
+    unk_70->addNode(makeBButton(p, 0x19));
+    unk_70->addNode(makeLButton(p, 0x1a));
+    unk_70->addNode(makeRButton(p, 0x1b));
+    Unk_Ptr<MenuNode> left = makeButton(uiFactory, 0x15, 0x3f0, 0x20, data_ov003_02126e58);
     left->unk_50 = 0;
-    unk_70->func_0209073c(left);
-    Unk_Ptr<Unk_0208e034> right = func_02090de8(data_020ffc08, 0x16, 0x3f1, 0x10, data_ov003_02126e40);
+    unk_70->addNode(left);
+    Unk_Ptr<MenuNode> right = makeButton(uiFactory, 0x16, 0x3f1, 0x10, data_ov003_02126e40);
     right->unk_50 = 0;
-    unk_70->func_0209073c(right);
-    unk_78 = func_02091010(data_020ffc08, "", data_ov003_02126e50.x, data_ov003_02126e50.y, 1, 1, 2, 0xa0000);
-    unk_70->func_0209073c(func_0208f868(unk_78.ptr));
-    unk_7C = func_02091010(data_020ffc08, "", data_ov003_02126e48.x, data_ov003_02126e48.y, 1, 1, 2, 0xfc000);
-    unk_70->func_0209073c(func_0208f868(unk_7C.ptr));
+    unk_70->addNode(right);
+    unk_78 = makeTextByName(uiFactory, "", data_ov003_02126e50.x, data_ov003_02126e50.y, 1, 1, 2, 0xa0000);
+    unk_70->addNode(func_0208f868(unk_78.ptr));
+    unk_7C = makeTextByName(uiFactory, "", data_ov003_02126e48.x, data_ov003_02126e48.y, 1, 1, 2, 0xfc000);
+    unk_70->addNode(func_0208f868(unk_7C.ptr));
     fx32 x = 0x32000;
     for (int i = 0; i < 3; i++) {
         unk_8C[i] = func_020af8a8(Unk_ov003_0210f504_rec(), i);
         char s[8];
         func_0208a344(s, 7, "%d/%d", unk_8C[i] + 1, 16);
-        unk_80[i] = func_02090fa4(data_020ffc08, s, x, 0x4b000, 1, 0, 0, 0xfc000);
-        unk_74->func_0209073c(func_0208f868(unk_80[i].ptr));
+        unk_80[i] = makeText(uiFactory, s, x, 0x4b000, 1, 0, 0, 0xfc000);
+        unk_74->addNode(func_0208f868(unk_80[i].ptr));
         x += 0x50000;
     }
     unk_54 = func_020af8a8(Unk_ov003_0210f504_rec(), unk_4C);
     func_0210df58(unk_40[unk_4C], 0, unk_54);
-    unk_70->func_02090190(15);
+    unk_70->slideIn(15);
     unk_99 = 1;
 }
 
@@ -245,8 +245,8 @@ void VehicleSelectScreen::leave(int arg) {
         }
         std::vector<Unk_020069b8> none;
         none.swap(unk_40);
-        func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
-        func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
+        removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
+        removeBackgrounds(backgroundFader, &backgroundFader->unk_1C);
         graphicsManager->clearSpritePalette(1);
         CarViewerScreen::leave(arg);
     }
@@ -259,7 +259,7 @@ void VehicleSelectScreen::update(int arg) {
         if (!data_020ffc44->unk_1D) {
             unk_99 = 0;
         }
-        s32 key = unk_70->func_020901f8();
+        s32 key = unk_70->update();
         if (!unk_3D) {
             BOOL changed = FALSE;
             switch (key) {
@@ -349,10 +349,10 @@ void VehicleSelectScreen::vf7() {
     char count[7];
     char name[0x40];
     func_0208a344(name, 0x40, "CarName%s", unk_40[unk_4C].c_str());
-    unk_78->func_0208fd64(name);
+    unk_78->setTextByName(name);
     func_0208a344(count, 7, "%d/%d", unk_54 + 1, 16);
-    unk_7C->func_0208fbfc(count);
-    unk_80[unk_4C]->func_0208fbfc(count);
+    unk_7C->setText(count);
+    unk_80[unk_4C]->setText(count);
     unk_50 = unk_4C;
 }
 

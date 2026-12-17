@@ -86,13 +86,13 @@ struct Unk_01fffa74_Players {
     s32 unk_34;  // the index of the player on this console
 };
 
-// The buttons (src/unk_020e54c0.h's Unk_020e54c0); vf4 says whether a button was pressed.
+// The buttons (src/unk_020e54c0.h's Input); vf4 says whether a button was pressed.
 struct Unk_01fffa74_Keys {
     virtual void vf0();
     virtual void vf1();
-    virtual BOOL vf2(int arg);
-    virtual void vf3(int arg);
-    virtual BOOL vf4(int arg);
+    virtual BOOL isHeld(int arg);
+    virtual void ignoreUntilReleased(int arg);
+    virtual BOOL isPressed(int arg);
 };
 
 // What overlay 2's 0x021108fc returns; only its position (unk_24) is used.
@@ -129,7 +129,7 @@ struct Unk_027e0ba8 {
 struct Unk_027e0ba4;
 
 extern "C" {
-extern Unk_01fffa74_Keys* data_020e54c0;
+extern Unk_01fffa74_Keys* inputDevice;
 extern Unk_01fffa74_Players* playerManager;
 extern void* cameraManager;
 extern Unk_01fffa74_Hud* raceHud;
@@ -200,7 +200,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
         return;
     }
     s32 idx = p->followedPlayer;
-    Unk_01fffa74_Keys* keys = data_020e54c0;
+    Unk_01fffa74_Keys* keys = inputDevice;
     Unk_01fffa74_Players* players = playerManager;
     if (idx < 0) {
         idx = players->unk_34;
@@ -213,7 +213,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
         u32 s = st->current->index;
         if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->unk_24A4 != 2 && p->state != 0 &&
             p->state->vf11()) {
-            if (keys->vf4(p->respawnKey)) {
+            if (keys->isPressed(p->respawnKey)) {
                 if (p->state->unk_40 != 0) {
                     p->unk_24B0++;
                 } else {
@@ -235,7 +235,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                 Unk_01fffa74_clear(p);
                 raceTrackRestart(p, b);
             }
-            if (keys->vf4(p->restartKey)) {
+            if (keys->isPressed(p->restartKey)) {
                 p->unk_24B0 = 0;
                 hud->retriesPanel.func_020b7f84(p->unk_24B0);
                 Unk_01fffa74_clear(p);
@@ -246,7 +246,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                     ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbd44(mode);
                 }
             }
-            if (keys->vf4(p->unk_24C0)) {
+            if (keys->isPressed(p->unk_24C0)) {
                 func_ov002_02116f0c(carAudioGetInstance());
             }
         }

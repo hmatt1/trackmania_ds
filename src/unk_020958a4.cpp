@@ -2,12 +2,12 @@
 //
 // Three template copies, the first of their names in link order, so the rest of the game (src/unk_02095904.cpp,
 // overlays 2 and 3) calls these:
-//   0x020958a4  Unk_Ptr<Unk_02090a08>::~Unk_Ptr(): overlay 3's credits (src/unk_ov003_0210abf0.cpp, Thumb D1
+//   0x020958a4  Unk_Ptr<Menu>::~Unk_Ptr(): overlay 3's credits (src/unk_ov003_0210abf0.cpp, Thumb D1
 //               0x0210aee0, 0x0210af3c) call it for their base's texts' tree at 0x84 (ScrollingTextScreen::unk_84,
-//               which 0x0210b300 sets to a new Unk_02090a08); nothing else calls it, and the other units' copies of
+//               which 0x0210b300 sets to a new Menu); nothing else calls it, and the other units' copies of
 //               the name come later in link order;
-//   0x020958c8  Unk_Ptr<Unk_0208e034>::Unk_Ptr(): overlays 2 and 3 pass it to __construct_array with
-//               Unk_Ptr<Unk_0208e034>'s destructor (0x0208bfa4) beside it in the literal pools (ov002 0x020ffe00+0x6be0,
+//   0x020958c8  Unk_Ptr<MenuNode>::Unk_Ptr(): overlays 2 and 3 pass it to __construct_array with
+//               Unk_Ptr<MenuNode>'s destructor (0x0208bfa4) beside it in the literal pools (ov002 0x020ffe00+0x6be0,
 //               ov003 0x0210843c, 0x02115558, 0x02117790);
 //   0x020958d0  std::string::swap (MSL's basic_string::swap, out of line: `if (this != &str) r_.swap(str.r_)`, the
 //               12-byte rep swapped as a struct); src/unk_02095904.cpp's vf5 calls it.
@@ -23,7 +23,7 @@
 
 // REVISIT: everything below only steers the compiler to emit the three copies in the ROM's order; the class and the
 // function are not known. The link drops all but the copies: Unk_020958a4_S's functions and
-// func_020958a4_swap (nothing calls them), Unk_Ptr<Unk_0208e034>'s destructor and Unk_020065f0's D0/D1 (earlier
+// func_020958a4_swap (nothing calls them), Unk_Ptr<MenuNode>'s destructor and Unk_020065f0's D0/D1 (earlier
 // copies of the same names).
 
 // The string swap's user. Before the class in the file: functions come in the reverse of their order here, and the
@@ -35,8 +35,8 @@ void func_020958a4_swap(std::string& a, std::string& b) {
 // A class with both counted pointers: the copies of the members' destructor and constructor come right after its
 // constructor (the destructor's for the cleanup), its array's after the destructor.
 struct Unk_020958a4_S {
-    Unk_Ptr<Unk_02090a08> unk_00;
-    Unk_Ptr<Unk_0208e034> unk_04[2];
+    Unk_Ptr<Menu> unk_00;
+    Unk_Ptr<MenuNode> unk_04[2];
     Unk_020958a4_S();
     ~Unk_020958a4_S();
 };

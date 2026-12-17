@@ -59,12 +59,12 @@ typedef std::vector<Unk_020bb9d0> Unk_020bb914_Items;
 
 // A 12-byte element of the second vector (unk_70; one per item shown, 0x020b8f50 makes it): three nodes of the
 // texts' tree.
-struct Unk_0208e034;
-struct Unk_0208fd8c;
+struct MenuNode;
+struct TextNode;
 struct Unk_020bb914_70 {
-    Unk_Ptr<Unk_0208e034> unk_00;  // the item's node
-    Unk_Ptr<Unk_0208fd8c> unk_04;  // its text
-    Unk_Ptr<Unk_0208e034> unk_08;
+    Unk_Ptr<MenuNode> unk_00;  // the item's node
+    Unk_Ptr<TextNode> unk_04;  // its text
+    Unk_Ptr<MenuNode> unk_08;
 };
 
 // What vf15 fills in (the base keeps it at 0x2C; vf26 sets the defaults before calling vf15).
@@ -109,8 +109,8 @@ struct MenuScreen : GameState {
 #ifndef UNK_020BB914_OWN
     u32 unk_1C;
     u32 unk_20;
-    Unk_0208e034* unk_24;  // the race result screens (src/unk_020bdbf0.cpp) hide them (0x0208c4d8)
-    Unk_0208e034* unk_28;
+    MenuNode* unk_24;  // the race result screens (src/unk_020bdbf0.cpp) hide them (0x0208c4d8)
+    MenuNode* unk_28;
     u8 unk_2C[0x64 - 0x2c];
     Unk_020bb914_Items unk_64;
     std::vector<Unk_020bb914_70> unk_70;  // the nodes of the items shown; SavedTrackScreen reads its size
@@ -136,7 +136,7 @@ struct MenuScreen : GameState {
     virtual void onConfirmNoItem();
     virtual void vf12();
     virtual void vf13();
-    virtual void onButton(s32 r);  // r: what the tree's func_020901f8 returned (not an item)
+    virtual void onButton(s32 r);  // r: what the tree's update returned (not an item)
 #else
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
     // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
@@ -150,7 +150,7 @@ struct MenuScreen : GameState {
     virtual void onButton(s32 r) {}
 #endif
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) = 0;
-    virtual void makeItemNodes(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void chooseItem(u32 i);
 #ifndef UNK_020BB914_OWN
     virtual void onItemsMade();
@@ -170,7 +170,7 @@ struct MenuScreen : GameState {
     virtual const char* bottomScreenCells() { return "FE/Cell/FrontEnd"; }
 #endif
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     // SavedTrackScreen::onButton calls the two (src/unk_020c70c0.cpp) before and after making the items again.
     // EVIDENCE: updateScrollArrows: sets the up/down arrows' sprites (38/40, 39/41) by whether there are items above
@@ -181,18 +181,18 @@ struct MenuScreen : GameState {
 
     // ARM, in the base's object: they return the counted pointers at 0x80 and 0x84.
 #ifndef UNK_020BB914_OWN
-    Unk_Ptr<Unk_02090a08> func_020ba594();
-    Unk_Ptr<Unk_02090a08> func_020b9428();
+    Unk_Ptr<Menu> func_020ba594();
+    Unk_Ptr<Menu> func_020b9428();
 #else
     // REVISIT: inline (ARM copies after their first callers).
-    Unk_Ptr<Unk_02090a08> func_020ba594() { return unk_80; }
-    Unk_Ptr<Unk_02090a08> func_020b9428() { return unk_84; }
+    Unk_Ptr<Menu> func_020ba594() { return unk_80; }
+    Unk_Ptr<Menu> func_020b9428() { return unk_84; }
 #endif
     // vf6 calls it with the two counted pointers (0x80, 0x84) as vf2 calls vf26.
 #ifndef UNK_020BB914_OWN
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 #else
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
     // REVISIT: the in-class functions' bodies are read at the end of the class, in the mode in effect there: ARM,
     // for the copies at 0x020b8b00. The members' templates were instantiated above, in the file's mode.
 #include <nitro/code32.h>

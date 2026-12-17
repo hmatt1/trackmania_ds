@@ -21,17 +21,17 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct RaceTrack;
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
 extern RaceTrack* raceTrack;
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
-Unk_0208e034* func_020acabc(Unk_020ffcac* p, const char* s);
+Unk_Ptr<MenuNode> func_0208f868(TextNode* p);
+MenuNode* func_020acabc(UiSpriteTable* p, const char* s);
 void updateRace(RaceTrack* p);
 
 void getGhostFinishTimes(s32* a, s32* b, s32* c);
@@ -60,7 +60,7 @@ struct GhostSelectScreen : MenuScreen {
     virtual void update(int arg);
     virtual void leave(int arg);
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* items);
 
     void func_020c4fac(fx32 time, char* buf);
@@ -119,15 +119,15 @@ void GhostSelectScreen::update(int arg) {
     MenuScreen::update(arg);
 }
 
-void GhostSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void GhostSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_Ptr<Unk_0208fd8c> title = func_02091010(data_020ffc08, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
-    a.ptr->func_0209073c(func_0208f868(title.get()));
+    Unk_Ptr<TextNode> title = makeTextByName(uiFactory, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
+    a.ptr->addNode(func_0208f868(title.get()));
     char text[30];
     char text2[11];
     getTrackNameAndAuthor(text, sizeof(text), text2, sizeof(text2));
-    a.ptr->func_0209073c(func_020acabc(data_020ffcac, text));
-    b.ptr->func_020900a8(chosenGhost);
+    a.ptr->addNode(func_020acabc(uiSpriteTable, text));
+    b.ptr->selectNodeById(chosenGhost);
 }
 
 // REVISIT: a stand-in for whatever zeroed the bronze time between reading the arguments and the call (the ROM stores

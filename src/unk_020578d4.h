@@ -29,7 +29,7 @@ extern "C" void* func_0207a784(Unk_020fbef4* pool, u32 size, u32 b);
 extern "C" void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b);
 
 // The elements' base (vtable 0x020de1f4; the counted virtual base at +0x14). unk_04 is the element's type (1
-// elVisual3d, 2 Unk_02070894, 3 and 4 in src/unk_02046e5c.h), unk_10 whether it is drawn, unk_0C what the
+// elVisual3d, 2 Visual2dSprite, 3 and 4 in src/unk_02046e5c.h), unk_10 whether it is drawn, unk_0C what the
 // graphics manager made for it (deleted with the element).
 struct Unk_020578d4 : virtual Unk_020065f0 {
     u32 unk_04;

@@ -8,11 +8,11 @@
 
 #include "unk_020c846c.h"
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+extern UiSpriteTable* uiSpriteTable;
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 }
 
 #include <nitro/code32.h>
@@ -26,7 +26,7 @@ struct Unk_020caecc : SavedTrackScreen {
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 #include <nitro/codereset.h>
@@ -50,9 +50,9 @@ BOOL Unk_020caecc::onItemChosen(u32 i) {
     return 1;
 }
 
-void Unk_020caecc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020caecc::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     SavedTrackScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "CustomDataLoadTrackTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataLoadTrackTitle"));
 }
 
 void Unk_020caecc::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {

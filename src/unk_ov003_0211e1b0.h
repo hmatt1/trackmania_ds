@@ -44,7 +44,7 @@ struct ShopSkinListScreen : ShopListScreen {
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     // Inline (no backgrounds' names): their copies are overlay 3's 0x021189f8 and 0x02118a00, in the object of the
     // derived lists (0x021189d4), which the link keeps; this unit's copies are dropped.
     virtual const char* topScreenBackground() { return 0; }

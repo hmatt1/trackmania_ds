@@ -141,7 +141,9 @@ u32 vehicleAndTrackNames;
 // EVIDENCE: set to the GraphicsManager by its root's constructor (src/unk_02046e5c.cpp); every caller of the
 //   manager's slots reads it. Was data_020e54c4.
 GraphicsManagerBase* graphicsManager;
-Unk_020e54c0* data_020e54c0;
+// EVIDENCE: the one Input (Unk_020dd970_T's constructor sets it to the PadTouchInput NitroMain makes); read for every
+//   key and touch test. Was data_020e54c0.
+Input* inputDevice;
 }
 
 struct TrackPieceCatalog {
@@ -319,17 +321,17 @@ void RaceState::restart(BOOL arg) {
 
 void RaceState::update(int arg) {
     RaceTrack* p598 = raceTrack;
-    Unk_020e54c0* pe54c0 = data_020e54c0;
+    Input* pe54c0 = inputDevice;
     if (finished) {
         return;
     }
     if (!p598->unk_24A0) {
         return;
     }
-    if (pe54c0->vf2(0x100)) {
+    if (pe54c0->isHeld(0x100)) {
         return;
     }
-    if (!pe54c0->vf4(8)) {
+    if (!pe54c0->isPressed(8)) {
         return;
     }
     if (p598->unk_24A4 == 0) {

@@ -342,15 +342,15 @@ void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>
     fc.fov = fov;
 }
 
-// EVIDENCE: while switchEnabled and one camera is active, an input test (data_020e54c0's vf4(4) and not vf2(0x100):
+// EVIDENCE: while switchEnabled and one camera is active, an input test (inputDevice's vf4(4) and not vf2(0x100):
 //   by the pad bits, SELECT and not R) moves cycleIndex on, saves the choice (func_020af9ec 0/1/2) and switches to
 //   the next kind of cameraSwitchCycle. Was func_ov002_0211dae0.
 void cameraManagerHandleSwitchButton(CameraManager* self) {
-    Unk_020e54c0* inp = data_020e54c0;
+    Input* inp = inputDevice;
     if (!self->switchEnabled) {
         return;
     }
-    if (!inp->vf4(4) || inp->vf2(0x100)) {
+    if (!inp->isPressed(4) || inp->isHeld(0x100)) {
         return;
     }
 

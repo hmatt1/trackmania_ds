@@ -35,19 +35,19 @@ struct Unk_020d3744 {
     static void func_020d3090(const char* name);
 };
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_020b0750(char* s);
 void func_0209763c(int a, int b, int c, int d);
 
@@ -94,13 +94,13 @@ struct ReceiveTrackScreen : FrontEndScreen {
     char unk_61[0x40];                     // the game's name (vf35)
     Unk_ov003_021083cc_Name unk_A1;        // its player's name
     u8 unk_AC[0xb4 - 0xac];                // REVISIT: not used here
-    Unk_Ptr<Unk_0208e034> unk_B4;          // the back button
-    Unk_Ptr<Unk_0208fd8c> unk_B8;          // the waiting text
-    Unk_Ptr<Unk_0208fd8c> unk_BC;          // "NetShareClientWait" / "NetShareClientNoSpace"
-    Unk_Ptr<Unk_0208e034> unk_C0[4];       // the games' buttons
-    Unk_Ptr<Unk_0208fd8c> unk_D0[4];       // and their texts
-    Unk_Ptr<Unk_0208fd8c> unk_E0;          // "NetChooseGameData"
-    Unk_Ptr<Unk_0208fd8c> unk_E4;          // "NetWaitChoose"
+    Unk_Ptr<MenuNode> unk_B4;          // the back button
+    Unk_Ptr<TextNode> unk_B8;          // the waiting text
+    Unk_Ptr<TextNode> unk_BC;          // "NetShareClientWait" / "NetShareClientNoSpace"
+    Unk_Ptr<MenuNode> unk_C0[4];       // the games' buttons
+    Unk_Ptr<TextNode> unk_D0[4];       // and their texts
+    Unk_Ptr<TextNode> unk_E0;          // "NetChooseGameData"
+    Unk_Ptr<TextNode> unk_E4;          // "NetWaitChoose"
     u8* unk_E8;                            // the track (0x800 bytes)
     s32 unk_EC;                            // the sender of the pieces
     u32 unk_F0;                            // a bit per piece received
@@ -118,7 +118,7 @@ struct ReceiveTrackScreen : FrontEndScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -133,9 +133,9 @@ static s32 data_ov003_02126e08;
 
 // The id of the node the pad is on (-1: none), the node released at once.
 // REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
-static inline s32 Unk_ov003_02106f30_id(Unk_02090a08* tree) {
-    Unk_020ba574_Ptr<Unk_0208e034> n = tree->func_020ba574();
-    return n.ptr != 0 ? n->unk_08 : -1;
+static inline s32 Unk_ov003_02106f30_id(Menu* tree) {
+    Unk_020ba574_Ptr<MenuNode> n = tree->getSelectedNode();
+    return n.ptr != 0 ? n->id : -1;
 }
 
 ReceiveTrackScreen::ReceiveTrackScreen() : FrontEndScreen(0x47), unk_E8(0), unk_100(0) {}
@@ -176,56 +176,56 @@ void ReceiveTrackScreen::leave(int arg) {
         delete[] unk_E8;
         unk_E8 = 0;
     }
-    unk_E0 = (Unk_0208fd8c*)0;
-    unk_E4 = (Unk_0208fd8c*)0;
-    unk_BC = (Unk_0208fd8c*)0;
-    unk_B8 = (Unk_0208fd8c*)0;
-    unk_B4 = (Unk_0208e034*)0;
+    unk_E0 = (TextNode*)0;
+    unk_E4 = (TextNode*)0;
+    unk_BC = (TextNode*)0;
+    unk_B8 = (TextNode*)0;
+    unk_B4 = (MenuNode*)0;
     for (int i = 0; i < 4; i++) {
-        unk_C0[i] = (Unk_0208e034*)0;
-        unk_D0[i] = (Unk_0208fd8c*)0;
+        unk_C0[i] = (MenuNode*)0;
+        unk_D0[i] = (TextNode*)0;
     }
 }
 
-void ReceiveTrackScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffc08* m = data_020ffc08;
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "NetShareClientTitle"));
-    unk_B4 = func_020acddc(data_020ffcac, 0x17);
-    b.ptr->func_0209073c(unk_B4);
+void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiFactory* m = uiFactory;
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareClientTitle"));
+    unk_B4 = makeAButton(uiSpriteTable, 0x17);
+    b.ptr->addNode(unk_B4);
     if (!data_020ffdc8->func_020d1a80()) {
-        unk_BC = func_02091010(m, "NetShareClientNoSpace", FX32_CONST(128), FX32_CONST(80), 1, 1, 0, FX32_CONST(252));
-        b.ptr->func_0209073c(func_0208f868(unk_BC.ptr));
+        unk_BC = makeTextByName(m, "NetShareClientNoSpace", FX32_CONST(128), FX32_CONST(80), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(func_0208f868(unk_BC.ptr));
         return;
     }
     unk_2F = 1;
     unk_30 = 1;
     unk_31 = 1;
     unk_32 = 0;
-    b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
-    unk_E0 = func_02091010(m, "NetChooseGameData", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
-    unk_E0->func_0208c4d8(0);
-    b.ptr->func_0209073c(func_0208f868(unk_E0.ptr));
-    unk_E4 = func_02091010(m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
-    unk_E4->func_0208c4d8(0);
-    b.ptr->func_0209073c(func_0208f868(unk_E4.ptr));
-    unk_BC = func_02091010(m, "NetShareClientWait", FX32_CONST(128), FX32_CONST(20), 1, 1, 0, FX32_CONST(252));
-    unk_BC->func_0208c4d8(0);
-    b.ptr->func_0209073c(func_0208f868(unk_BC.ptr));
-    unk_B8 = func_02091010(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
-    b.ptr->func_0209073c(func_0208f868(unk_B8.ptr));
+    b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
+    unk_E0 = makeTextByName(m, "NetChooseGameData", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
+    unk_E0->setVisible(0);
+    b.ptr->addNode(func_0208f868(unk_E0.ptr));
+    unk_E4 = makeTextByName(m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
+    unk_E4->setVisible(0);
+    b.ptr->addNode(func_0208f868(unk_E4.ptr));
+    unk_BC = makeTextByName(m, "NetShareClientWait", FX32_CONST(128), FX32_CONST(20), 1, 1, 0, FX32_CONST(252));
+    unk_BC->setVisible(0);
+    b.ptr->addNode(func_0208f868(unk_BC.ptr));
+    unk_B8 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
+    b.ptr->addNode(func_0208f868(unk_B8.ptr));
     for (int i = 0; i < 4; i++) {
         Unk_Vec2 pos(FX32_CONST(72), FX32_CONST(34) + i * FX32_CONST(28));
-        unk_C0[i] = func_02090de8(data_020ffc08, 0, i, 0, pos);
-        Unk_0208e034* c = unk_C0[i].ptr;
-        c->unk_30.x = FX32_CONST(232);
-        c->unk_30.y = FX32_CONST(16);
-        unk_D0[i] = func_02091010(m, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
-        unk_C0[i]->func_0208dda4(func_0208f868(unk_D0[i].ptr));
-        unk_C0[i]->func_0208dda4(func_02090e0c(m, 0x82, Unk_Vec2(-0x33fff, FX32_CONST(4))));
-        unk_C0[i]->func_0208dda4(func_02090e0c(m, 0x83, Unk_Vec2(FX32_CONST(140), FX32_CONST(4))));
-        unk_C0[i]->func_0208c4d8(0);
-        unk_C0[i]->unk_53 = 0;
-        b.ptr->func_0209073c(unk_C0[i]);
+        unk_C0[i] = makeButton(uiFactory, 0, i, 0, pos);
+        MenuNode* c = unk_C0[i].ptr;
+        c->size.x = FX32_CONST(232);
+        c->size.y = FX32_CONST(16);
+        unk_D0[i] = makeTextByName(m, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
+        unk_C0[i]->addChild(func_0208f868(unk_D0[i].ptr));
+        unk_C0[i]->addChild(makeEntryNode(m, 0x82, Unk_Vec2(-0x33fff, FX32_CONST(4))));
+        unk_C0[i]->addChild(makeEntryNode(m, 0x83, Unk_Vec2(FX32_CONST(140), FX32_CONST(4))));
+        unk_C0[i]->setVisible(0);
+        unk_C0[i]->inputEnabled = 0;
+        b.ptr->addNode(unk_C0[i]);
     }
 }
 
@@ -238,8 +238,8 @@ static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s);
 void ReceiveTrackScreen::updateScreen(int arg) {
     Unk_020f35ec* w = data_020f35ec;
     func_ov003_02111908(this);
-    func_020d0714().ptr->func_020901f8();
-    s32 key = func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    s32 key = func_020d06f4().ptr->update();
     if (key != -1 && unk_5C == -1) {
         unk_5C = key;
     }
@@ -268,7 +268,7 @@ void ReceiveTrackScreen::updateScreen(int arg) {
             return;
         }
         if (unk_60 != 0) {
-            if (!func_020d06f4()->unk_08->func_0208c558() && !func_020d0714()->unk_08->func_0208c558()) {
+            if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
                 if (unk_5C == 1001) {
                     goTo(0x38, 2, 0, 0, 1);
                     return;
@@ -319,14 +319,14 @@ void ReceiveTrackScreen::updateScreen(int arg) {
     case 2:
         if (unk_60 != 0) {
             if (lost) {
-                if (!func_020d06f4()->unk_08->func_0208c558() && !func_020d0714()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
                     func_021072f8();
                     return;
                 }
             }
         } else {
             if (unk_5C == 1001) {
-                unk_B8->func_0208fd64("");
+                unk_B8->setTextByName("");
                 w->vf18();
                 unk_60 = 1;
                 return;
@@ -356,13 +356,13 @@ void ReceiveTrackScreen::func_021072f8() {
     SaveTables* q = saveTables;
     data_020f35ec->vf14(0, 0, ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_2D, 0, 0);
     for (int i = 0; i < 4; i++) {
-        unk_C0[i]->func_0208c4d8(0);
-        unk_C0[i]->unk_53 = 0;
-        unk_D0[i]->func_0208fd64("");
+        unk_C0[i]->setVisible(0);
+        unk_C0[i]->inputEnabled = 0;
+        unk_D0[i]->setTextByName("");
     }
-    unk_BC->func_0208c4d8(0);
-    unk_E0->func_0208c4d8(0);
-    unk_E4->func_0208c4d8(0);
+    unk_BC->setVisible(0);
+    unk_E0->setVisible(0);
+    unk_E4->setVisible(0);
     unk_30 = 1;
     unk_32 = 1;
     unk_5C = -1;
@@ -372,14 +372,14 @@ void ReceiveTrackScreen::func_021072f8() {
 
 // The game was chosen: hides the list and waits for the host (180 frames).
 void ReceiveTrackScreen::func_02107268() {
-    unk_E0->func_0208c4d8(0);
-    unk_E4->func_0208c4d8(0);
-    unk_B8->func_0208c4d8(0);
-    unk_BC->func_0208c4d8(0);
-    unk_B4->func_0208c4d8(0);
+    unk_E0->setVisible(0);
+    unk_E4->setVisible(0);
+    unk_B8->setVisible(0);
+    unk_BC->setVisible(0);
+    unk_B4->setVisible(0);
     for (int i = 0; i < 4; i++) {
-        unk_C0[i]->unk_53 = 0;
-        unk_C0[i]->func_0208c4d8(0);
+        unk_C0[i]->inputEnabled = 0;
+        unk_C0[i]->setVisible(0);
     }
     unk_5C = -1;
     unk_60 = 0;
@@ -396,9 +396,9 @@ void ReceiveTrackScreen::func_02107044() {
     u8 found = FALSE;
     int n = 0;
     for (int i = 0; i < 4; i++) {
-        unk_C0[i]->func_0208c4d8(found);
-        unk_C0[i]->unk_53 = found;
-        unk_D0[i]->func_0208fbfc("");
+        unk_C0[i]->setVisible(found);
+        unk_C0[i]->inputEnabled = found;
+        unk_D0[i]->setText("");
         unk_10C[i] = -1;
     }
     for (u32 j = 0; j < w->vf32(); j++) {
@@ -414,9 +414,9 @@ void ReceiveTrackScreen::func_02107044() {
             w->vf36(j, data, 0x40);
             info = *(Unk_ov003_021083cc_Info*)data;
             snprintf(text, 0x40, "%s - %s", name, info.unk_00);
-            unk_D0[n]->func_0208fbfc(text);
-            unk_C0[n]->func_0208c4d8(1);
-            unk_C0[n]->unk_53 = 1;
+            unk_D0[n]->setText(text);
+            unk_C0[n]->setVisible(1);
+            unk_C0[n]->inputEnabled = 1;
             if (n == sel) {
                 found = TRUE;
             }
@@ -425,12 +425,12 @@ void ReceiveTrackScreen::func_02107044() {
         }
     }
     if (sel >= n) {
-        func_020d06f4().ptr->func_0209006c(unk_C0[0]);
+        func_020d06f4().ptr->selectNode(unk_C0[0]);
     }
     data_ov003_02126e08++;
-    unk_E4->func_0208c4d8(n == 0);
-    unk_E0->func_0208c4d8(n != 0);
-    unk_B4->func_0208c4d8(found);
+    unk_E4->setVisible(n == 0);
+    unk_E0->setVisible(n != 0);
+    unk_B4->setVisible(found);
 }
 
 // Takes the track's pieces (message 0x14) from the network layer; when all eight are in, answers (message 0x15).
@@ -472,10 +472,10 @@ BOOL ReceiveTrackScreen::func_02106f3c() {
 
 // REVISIT: defined last so that its string is pooled first (it is inlined into vf7).
 static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s) {
-    s->unk_B8->func_0208fd64("NetShareClientWait");
-    s->unk_B8->func_0208c4d8(1);
-    s->unk_E0->func_0208c4d8(0);
-    s->unk_E4->func_0208c4d8(0);
+    s->unk_B8->setTextByName("NetShareClientWait");
+    s->unk_B8->setVisible(1);
+    s->unk_E0->setVisible(0);
+    s->unk_E4->setVisible(0);
     s->unk_EC = 0;
     s->unk_F0 = 0;
     s->unk_104 = 0;

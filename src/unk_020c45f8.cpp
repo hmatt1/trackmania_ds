@@ -9,7 +9,7 @@
 //
 // The file is named after 0x020c45f8, where the unit was thought to start: that function, the 0x48 bytes before D1,
 // is the last one of the object before this (the editor's settings, src/unk_020c2230.cpp):
-// Unk_Ptr<Unk_0208f1e8>'s destructor, emitted after that class's constructor.
+// Unk_Ptr<ChoiceNode>'s destructor, emitted after that class's constructor.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -44,9 +44,9 @@ Unk_020c45f8_Piece* raceTrackGetStart(Unk_020c45f8_Track* p);
 u32 func_ov002_02113de8(Unk_020c45f8_Track* p);
 s32 func_ov002_02113d88(Unk_020c45f8_Track* p);
 BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* p);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
+Unk_Ptr<MenuNode> func_0208f868(TextNode* p);
 }
 
 // The heights of the texts vf26 shows.
@@ -57,7 +57,7 @@ extern "C" const fx32 data_020db5d8[5] = {0x36000, 0x56000, 0x76000, 0x99000, 0x
 
 struct Unk_020c4f0c : MenuScreen {
     s32 unk_B4;  // what is missing (1: nothing)
-    Unk_Ptr<Unk_0208fd8c> unk_B8[3];
+    Unk_Ptr<TextNode> unk_B8[3];
 
     Unk_020c4f0c();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
@@ -68,8 +68,8 @@ struct Unk_020c4f0c : MenuScreen {
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 Unk_020c4f0c::Unk_020c4f0c() : MenuScreen(0x6e), unk_B4(0) {}
@@ -124,45 +124,45 @@ void Unk_020c4f0c::onConfirmNoItem() {
     goTo(0x56, 2, 0, 0, 1);
 }
 
-void Unk_020c4f0c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020c4f0c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     // REVISIT: the font set's pointer is a field of a local struct (a one-element array does the same): as a plain
     // local, used in five blocks, it takes a register below the parameters' (r5), and the ROM has it above (r8).
     // What the original held it in is not known.
     struct {
-        Unk_020ffc08* m;
-    } s = {data_020ffc08};
+        UiFactory* m;
+    } s = {uiFactory};
     data_ov002_0212e240->unk_149 = 0;
     u8 i = 0;
     if (unk_B4 == 2) {
-        unk_B8[i] = func_02091010(s.m, "Validate1StartPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
+        unk_B8[i] = makeTextByName(s.m, "Validate1StartPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     if (unk_B4 == 3) {
-        unk_B8[i] = func_02091010(s.m, "ValidateOnly1Start", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
+        unk_B8[i] = makeTextByName(s.m, "ValidateOnly1Start", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     if (unk_B4 == 4) {
-        unk_B8[i] = func_02091010(s.m, "Validate1FinishPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
+        unk_B8[i] = makeTextByName(s.m, "Validate1FinishPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     if (unk_B4 == 5) {
-        unk_B8[i] = func_02091010(s.m, "Validate1MultilapNoStartFinish", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
+        unk_B8[i] = makeTextByName(s.m, "Validate1MultilapNoStartFinish", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     if (unk_B4 == 6) {
-        unk_B8[i] = func_02091010(s.m, "ValidateCheckpoint", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
+        unk_B8[i] = makeTextByName(s.m, "ValidateCheckpoint", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     MenuScreen::makeMenus(a, b);
 }
 
-void Unk_020c4f0c::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020c4f0c::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     for (int i = 0; i < 3; i++) {
-        unk_B8[i] = (Unk_0208fd8c*)0;
+        unk_B8[i] = (TextNode*)0;
     }
 }

@@ -24,17 +24,17 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-extern Unk_020ffc08* data_020ffc08;
+extern UiFactory* uiFactory;
 extern Unk_020f3618* data_020f3618;
 
-Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+Unk_Ptr<Font> getFont(UiFactory* m, int i);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_ov002_0211a91c(RaceHud* p, int v);
 }
 
@@ -55,16 +55,16 @@ struct HudTimer {
 // ---- the unit ----
 
 struct Unk_020c6ffc {
-    Unk_Ptr<Unk_02090a08> unk_00;
-    Unk_Ptr<Unk_02090a08> unk_04;
+    Unk_Ptr<Menu> unk_00;
+    Unk_Ptr<Menu> unk_04;
     HudTimer unk_08[4];
     HudTimer unk_158;
-    Unk_Ptr<Unk_0208fd8c> unk_1AC[4];
-    Unk_Ptr<Unk_0208fd8c> unk_1BC;
-    Unk_Ptr<Unk_0208fd8c> unk_1C0;
-    Unk_Ptr<Unk_0208fd8c> unk_1C4;
-    Unk_Ptr<Unk_0208fd8c> unk_1C8;
-    Unk_0203fb84_T<Unk_02070894> unk_1CC[2];
+    Unk_Ptr<TextNode> unk_1AC[4];
+    Unk_Ptr<TextNode> unk_1BC;
+    Unk_Ptr<TextNode> unk_1C0;
+    Unk_Ptr<TextNode> unk_1C4;
+    Unk_Ptr<TextNode> unk_1C8;
+    Unk_0203fb84_T<Visual2dSprite> unk_1CC[2];
     s32 unk_1D4;
     s32 unk_1D8[4];
     u8 unk_1E8[0x10];
@@ -106,7 +106,7 @@ void Unk_020c6ffc::updatePoints() {
     const char* fmt = func_0208a4a4(t, func_0208a4c8(t, name));
     char buf[128];
     func_0208a344(buf, sizeof(buf), fmt, unk_200, unk_1FC);
-    unk_1BC->func_0208fbfc(buf);
+    unk_1BC->setText(buf);
 }
 
 
@@ -118,9 +118,9 @@ static inline const char* Unk_020c6010_text(const char* name) {
 
 // REVISIT: the font set read through an inline getter: its value then takes the last spill slot (sp+44), as in the
 // ROM's func_020c6694; read directly it is slotted with the declared locals.
-static inline Unk_020ffc08* Unk_020c6010_fonts() { return data_020ffc08; }
-static inline s32 Unk_020c6010_width(const Unk_Ptr<Unk_0208afe0>& f, const char* s) {
-    return func_0208a960(f.ptr, s);
+static inline UiFactory* Unk_020c6010_fonts() { return uiFactory; }
+static inline s32 Unk_020c6010_width(const Unk_Ptr<Font>& f, const char* s) {
+    return getTextWidth(f.ptr, s);
 }
 
 Unk_020c6ffc::Unk_020c6ffc() {
@@ -137,11 +137,11 @@ Unk_020c6ffc::~Unk_020c6ffc() {
 
 void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
     fx32 step;
-    Unk_020ffc08* fonts;
+    UiFactory* fonts;
     fonts = Unk_020c6010_fonts();
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    unk_00 = new Unk_02090a08(layer, 0);
-    unk_04 = new Unk_02090a08(layer, 1);
+    unk_00 = new Menu(layer, 0);
+    unk_04 = new Menu(layer, 1);
     unk_1F9 = 1;
     unk_1D4 = count;
     Unk_Vec2 pos;
@@ -165,9 +165,9 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
     for (int i = 0; i < unk_1D4; i++) {
         unk_08[i].createSprites(pos, 1, 0, 0, 0, 1);
         unk_08[i].setDashes(1);
-        unk_1AC[i] = func_02090fa4(fonts, data_020f3618->func_02041104(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
-        unk_1AC[i]->func_0208c494(i == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
-        unk_04->func_0209073c(func_0208f868(unk_1AC[i].ptr));
+        unk_1AC[i] = makeText(fonts, data_020f3618->func_02041104(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
+        unk_1AC[i]->setPaletteOffset(i == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
+        unk_04->addNode(func_0208f868(unk_1AC[i].ptr));
         pos.y += step;
         namePos.y += step;
     }
@@ -177,33 +177,33 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
     unk_1FA = points;
     unk_1FC = limit;
     if (unk_1FA) {
-        unk_1BC = func_02090fa4(fonts, "", 0xf4000, 0x42000, 0, 2, 0, 0xfc000);
-        unk_04->func_0209073c(func_0208f868(unk_1BC.ptr));
+        unk_1BC = makeText(fonts, "", 0xf4000, 0x42000, 0, 2, 0, 0xfc000);
+        unk_04->addNode(func_0208f868(unk_1BC.ptr));
         updatePoints();
     } else {
-        unk_1BC = func_02091010(fonts, "TimeRemainingText", 0xaa000, 0x44000, 0, 2, 0, 0xfc000);
-        unk_04->func_0209073c(func_0208f868(unk_1BC.ptr));
+        unk_1BC = makeTextByName(fonts, "TimeRemainingText", 0xaa000, 0x44000, 0, 2, 0, 0xfc000);
+        unk_04->addNode(func_0208f868(unk_1BC.ptr));
         unk_158.createSprites(Unk_Vec2(0xae000, 0x46000), 1, 0, 0, 0, 1);
         setLimit(unk_1FC);
     }
     s32 w;
-    w = Unk_020c6010_width(func_020910a4(data_020ffc08, 3), Unk_020c6010_text("NetRaceComplete"));
-    unk_1C8 = func_02091010(fonts, "NetRaceComplete", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2, 0, 0xfc000);
-    unk_00->func_0209073c(func_0208f868(unk_1C8.ptr));
-    unk_1C8->func_0208c4d8(0);
+    w = Unk_020c6010_width(getFont(uiFactory, 3), Unk_020c6010_text("NetRaceComplete"));
+    unk_1C8 = makeTextByName(fonts, "NetRaceComplete", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2, 0, 0xfc000);
+    unk_00->addNode(func_0208f868(unk_1C8.ptr));
+    unk_1C8->setVisible(0);
     const char* wait = points ? "NetRaceWait" : "NetRaceWaitRetry";
-    w = Unk_020c6010_width(func_020910a4(data_020ffc08, 1), Unk_020c6010_text(wait));
-    unk_1C4 = func_02091010(fonts, wait, 0xf7000, 0x4e000, w < 0xf8000 ? 1 : 0, 2, 0, 0xfc000);
-    unk_00->func_0209073c(func_0208f868(unk_1C4.ptr));
-    unk_1C4->func_0208c4d8(0);
-    unk_1C0 = func_02091010(fonts, "NetRetired", 0x80000, 0x60000, 1, 1, 0, 0xfc000);
-    unk_04->func_0209073c(func_0208f868(unk_1C0.ptr));
-    unk_1C0->func_0208c4d8(0);
+    w = Unk_020c6010_width(getFont(uiFactory, 1), Unk_020c6010_text(wait));
+    unk_1C4 = makeTextByName(fonts, wait, 0xf7000, 0x4e000, w < 0xf8000 ? 1 : 0, 2, 0, 0xfc000);
+    unk_00->addNode(func_0208f868(unk_1C4.ptr));
+    unk_1C4->setVisible(0);
+    unk_1C0 = makeTextByName(fonts, "NetRetired", 0x80000, 0x60000, 1, 1, 0, 0xfc000);
+    unk_04->addNode(func_0208f868(unk_1C0.ptr));
+    unk_1C0->setVisible(0);
     for (int i = 0; i < 2; i++) {
-        unk_1CC[i] = new (data_020fbef4)
-            Unk_02070894(Unk_02070894::H("HUD/cell/HUD_Small"), Unk_02070894::H("HUD/cell/HUD_UI_palette"), 0, 50, 0);
+        unk_1CC[i] = new (spritePool)
+            Visual2dSprite(Visual2dSprite::H("HUD/cell/HUD_Small"), Visual2dSprite::H("HUD/cell/HUD_UI_palette"), 0, 50, 0);
         fx32 x = i == 0 ? 0x79000 : 0x84000;
-        unk_1CC[i]->setUnk2C(x, 0xbe000);
+        unk_1CC[i]->setPos(x, 0xbe000);
         unk_1CC[i]->unk_10 = 0;
         layer->func_02057ba4(unk_1CC[i].ptr);
     }
@@ -269,17 +269,17 @@ void Unk_020c6ffc::func_020c62fc(s32 v) {
 }
 
 void Unk_020c6ffc::func_020c6260() {
-    if (unk_1C0.ptr != 0 && unk_1C0->unk_4F != 0) {
+    if (unk_1C0.ptr != 0 && unk_1C0->visible != 0) {
         return;
     }
     for (int i = 0; i < unk_1D4; i++) {
         unk_08[i].setShown(1);
         if (unk_1AC[i].ptr != 0) {
-            unk_1AC[i]->func_0208c4d8(1);
+            unk_1AC[i]->setVisible(1);
         }
     }
     if (unk_1BC.ptr != 0) {
-        unk_1BC->func_0208c4d8(1);
+        unk_1BC->setVisible(1);
     }
     unk_1F9 = 1;
 }
@@ -288,20 +288,20 @@ void Unk_020c6ffc::func_020c6168() {
     for (int i = 0; i < unk_1D4; i++) {
         unk_08[i].setShown(0);
         if (unk_1AC[i].ptr != 0) {
-            unk_1AC[i]->func_0208c4d8(0);
+            unk_1AC[i]->setVisible(0);
         }
     }
     if (unk_1BC.ptr != 0) {
-        unk_1BC->func_0208c4d8(0);
+        unk_1BC->setVisible(0);
     }
     if (unk_1C0.ptr != 0) {
-        unk_1C0->func_0208c4d8(0);
+        unk_1C0->setVisible(0);
     }
     if (unk_1C4.ptr != 0) {
-        unk_1C4->func_0208c4d8(0);
+        unk_1C4->setVisible(0);
     }
     if (unk_1C8.ptr != 0) {
-        unk_1C8->func_0208c4d8(0);
+        unk_1C8->setVisible(0);
     }
     if (unk_1CC[0].ptr != 0) {
         unk_1CC[0]->unk_10 = 0;
@@ -316,17 +316,17 @@ void Unk_020c6ffc::func_020c6168() {
 
 void Unk_020c6ffc::func_020c6140() {
     if (unk_1C0.ptr != 0) {
-        unk_1C0->func_0208c4d8(1);
+        unk_1C0->setVisible(1);
     }
 }
 
 void Unk_020c6ffc::func_020c60c8(u8 v) {
     unk_1F8 = v;
     if (unk_1C4.ptr != 0) {
-        unk_1C4->func_0208c4d8(v && unk_1F9);
+        unk_1C4->setVisible(v && unk_1F9);
     }
     if (unk_1C8.ptr != 0) {
-        unk_1C8->func_0208c4d8(v && unk_1F9);
+        unk_1C8->setVisible(v && unk_1F9);
     }
 }
 
@@ -334,11 +334,11 @@ void Unk_020c6ffc::func_020c6010(fx32 v) {
     s32 n = v >> FX32_SHIFT;
     if (unk_1CC[0].ptr != 0) {
         s32 tens = n / 10;
-        unk_1CC[0]->setUnk46(tens);
+        unk_1CC[0]->setCell(tens);
         unk_1CC[0]->unk_10 = tens != 0;
     }
     if (unk_1CC[1].ptr != 0) {
-        unk_1CC[1]->setUnk46(n % 10);
+        unk_1CC[1]->setCell(n % 10);
         unk_1CC[1]->unk_10 = 1;
     }
     func_ov002_0211a91c(raceHud, 1);

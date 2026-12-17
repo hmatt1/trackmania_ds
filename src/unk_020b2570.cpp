@@ -476,8 +476,8 @@ void HotSeatRace::update(int arg) {
         unk_5F = 1;
         unk_48 = 0;
     }
-    Unk_020e54c0* in = data_020e54c0;
-    if (unk_5F && in->vf4(1)) {
+    Input* in = inputDevice;
+    if (unk_5F && in->isPressed(1)) {
         if (countdownRunning) {
             raceHudSetMenuOpen(race, 0, 0, 1);
             Unk_020b39f4_panel(race)->func_020b55cc();

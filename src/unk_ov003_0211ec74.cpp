@@ -30,14 +30,14 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
-Unk_0208e034* func_02090d94(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void func_02090c38(Unk_0208b3b8* g, const Unk_02091090_Entry* e);
-Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
+MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 int func_0208a368(const char* a, const char* b);
 
 // Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
@@ -90,31 +90,31 @@ void FrontEndSavedTrackScreen::enter(int arg) {
 }
 
 void FrontEndSavedTrackScreen::leave(int arg) {
-    unk_3D4 = (Unk_0208e034*)0;
-    unk_3D8 = (Unk_0208e034*)0;
-    unk_3C4 = (Unk_0208fd8c*)0;
-    unk_3CC = (Unk_0208fd8c*)0;
-    unk_3C8 = (Unk_0208fd8c*)0;
-    unk_3D0 = (Unk_0208fd8c*)0;
+    unk_3D4 = (MenuNode*)0;
+    unk_3D8 = (MenuNode*)0;
+    unk_3C4 = (TextNode*)0;
+    unk_3CC = (TextNode*)0;
+    unk_3C8 = (TextNode*)0;
+    unk_3D0 = (TextNode*)0;
     FrontEndMenuScreen::leave(arg);
 }
 
-void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    Unk_020ffc08* m = data_020ffc08;
-    unk_3D4 = func_02090d94(m, 0x9c, 0x1f4, 0, data_ov003_02126ed8);
-    b.ptr->func_0209073c(unk_3D4);
-    b.ptr->func_0209073c(func_02090e0c(data_020ffc08, 0x9f, data_ov003_02126ec0));
-    unk_3D8 = func_02090d94(m, 0x95, 0x1f6, 0, data_ov003_02126ea8);
-    b.ptr->func_0209073c(unk_3D8);
-    unk_3C4 = func_02090fa4(m, "", data_ov003_02126ee0.x, data_ov003_02126ee0.y, 0, 2, 0, 0xfc000);
-    unk_3CC = func_02090fa4(m, "", data_ov003_02126eb0.x, data_ov003_02126eb0.y, 0, 2, 0, 0xfc000);
-    unk_3C8 = func_02090fa4(m, "", data_ov003_02126eb8.x, data_ov003_02126eb8.y, 0, 2, 0, 0xfc000);
-    unk_3D0 = func_02090fa4(m, "", data_ov003_02126ec8.x, data_ov003_02126ec8.y, 0, 2, 0, 0xfc000);
-    a.ptr->func_0209073c(func_0208f868(unk_3C4.ptr));
-    a.ptr->func_0209073c(func_0208f868(unk_3CC.ptr));
-    a.ptr->func_0209073c(func_0208f868(unk_3C8.ptr));
-    a.ptr->func_0209073c(func_0208f868(unk_3D0.ptr));
+    UiFactory* m = uiFactory;
+    unk_3D4 = makeSilentButton(m, 0x9c, 0x1f4, 0, data_ov003_02126ed8);
+    b.ptr->addNode(unk_3D4);
+    b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, data_ov003_02126ec0));
+    unk_3D8 = makeSilentButton(m, 0x95, 0x1f6, 0, data_ov003_02126ea8);
+    b.ptr->addNode(unk_3D8);
+    unk_3C4 = makeText(m, "", data_ov003_02126ee0.x, data_ov003_02126ee0.y, 0, 2, 0, 0xfc000);
+    unk_3CC = makeText(m, "", data_ov003_02126eb0.x, data_ov003_02126eb0.y, 0, 2, 0, 0xfc000);
+    unk_3C8 = makeText(m, "", data_ov003_02126eb8.x, data_ov003_02126eb8.y, 0, 2, 0, 0xfc000);
+    unk_3D0 = makeText(m, "", data_ov003_02126ec8.x, data_ov003_02126ec8.y, 0, 2, 0, 0xfc000);
+    a.ptr->addNode(func_0208f868(unk_3C4.ptr));
+    a.ptr->addNode(func_0208f868(unk_3CC.ptr));
+    a.ptr->addNode(func_0208f868(unk_3C8.ptr));
+    a.ptr->addNode(func_0208f868(unk_3D0.ptr));
     showItemDetails(selected);
 }
 
@@ -126,11 +126,11 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
             unk_EC = 0;
         }
         if (unk_EC == 0) {
-            func_02090c38(&unk_3D4->unk_88[0], func_02091090(data_020ffc08, 0x9c));
+            setNodeSpriteEntry(&unk_3D4->sprites[0], getSpriteEntry(uiFactory, 0x9c));
         } else if (unk_EC == 1) {
-            func_02090c38(&unk_3D4->unk_88[0], func_02091090(data_020ffc08, 0x9d));
+            setNodeSpriteEntry(&unk_3D4->sprites[0], getSpriteEntry(uiFactory, 0x9d));
         } else if (unk_EC == 2) {
-            func_02090c38(&unk_3D4->unk_88[0], func_02091090(data_020ffc08, 0x9e));
+            setNodeSpriteEntry(&unk_3D4->sprites[0], getSpriteEntry(uiFactory, 0x9e));
         }
         func_ov003_0210fb18(this);
         makeItems(&unk_64, &unk_7C);
@@ -155,13 +155,13 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
         }
         unk_F0 = (unk_F0 | 0x1c) & (k << 2);
         if (k == 0) {
-            func_02090c38(&unk_3D8->unk_88[0], func_02091090(data_020ffc08, 0x95));
+            setNodeSpriteEntry(&unk_3D8->sprites[0], getSpriteEntry(uiFactory, 0x95));
         } else if (k == 6) {
-            func_02090c38(&unk_3D8->unk_88[0], func_02091090(data_020ffc08, 0x98));
+            setNodeSpriteEntry(&unk_3D8->sprites[0], getSpriteEntry(uiFactory, 0x98));
         } else if (k == 5) {
-            func_02090c38(&unk_3D8->unk_88[0], func_02091090(data_020ffc08, 0x97));
+            setNodeSpriteEntry(&unk_3D8->sprites[0], getSpriteEntry(uiFactory, 0x97));
         } else if (k == 3) {
-            func_02090c38(&unk_3D8->unk_88[0], func_02091090(data_020ffc08, 0x96));
+            setNodeSpriteEntry(&unk_3D8->sprites[0], getSpriteEntry(uiFactory, 0x96));
         }
         func_ov003_0210fb18(this);
         makeItems(&unk_64, &unk_7C);
@@ -180,10 +180,10 @@ void FrontEndSavedTrackScreen::onSelectionChanged(int i) {
 
 void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
     if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size()) {
-        unk_3C4->func_0208fbfc("");
-        unk_3CC->func_0208fbfc("");
-        unk_3C8->func_0208fbfc("");
-        unk_3D0->func_0208fbfc("");
+        unk_3C4->setText("");
+        unk_3CC->setText("");
+        unk_3C8->setText("");
+        unk_3D0->setText("");
         return;
     }
     Unk_020ffbe0* t = data_020ffbe0;
@@ -229,10 +229,10 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
     }
     const char* mode = Unk_ov003_0211fbb0_text(t, modeName);
     func_0208a344(envText, 0x100, "%s >> %s", Unk_ov003_0211fbb0_text(t, envName), mode);
-    unk_3C4->func_0208fbfc((const char*)e->unk_00);
-    unk_3CC->func_0208fbfc(date);
-    unk_3C8->func_0208fbfc(envText);
-    unk_3D0->func_0208fbfc(blocks);
+    unk_3C4->setText((const char*)e->unk_00);
+    unk_3CC->setText(date);
+    unk_3C8->setText(envText);
+    unk_3D0->setText(blocks);
 }
 
 void FrontEndSavedTrackScreen::func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind, int i) {

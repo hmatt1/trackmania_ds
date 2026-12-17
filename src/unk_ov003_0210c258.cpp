@@ -22,7 +22,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -32,14 +32,14 @@ DataShareConfirmScreen::DataShareConfirmScreen() : FrontEndMenuScreen(0x49) {}
 
 DataShareConfirmScreen::~DataShareConfirmScreen() {}
 
-void DataShareConfirmScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    Unk_020ffc08* fonts = data_020ffc08;
+    UiFactory* fonts = uiFactory;
     char msg[255];
     char name[100] = "PlayerNameHere";
     Unk_020ffbe0* t = data_020ffbe0;
     func_0208a344(msg, sizeof(msg), func_0208a4a4(t, func_0208a4c8(t, "NetConfirmTransferMsg")), unk_F0, name);
-    b.ptr->func_0209073c(func_02090fa4(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
+    b.ptr->addNode(makeText(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
 }
 
 void DataShareConfirmScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {

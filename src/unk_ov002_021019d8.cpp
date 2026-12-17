@@ -39,7 +39,7 @@ extern CarAudio* carAudio;
 extern RaceTrack* raceTrack;
 void raceSetupShuffleTracks(RaceSetup* p);
 void carAudioReset(CarAudio* p);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -69,7 +69,7 @@ struct QuickRaceDoneScreen : MenuScreen {
     virtual const char* bottomScreenBackground();
     virtual const char* bottomScreenPalette();
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 #include <nitro/codereset.h>
@@ -81,7 +81,7 @@ QuickRaceDoneScreen::QuickRaceDoneScreen() : MenuScreen(0x52) {
 void QuickRaceDoneScreen::enter(int arg) {
     MenuScreen::enter(arg);
     selected = 1;
-    func_020b9428().ptr->func_020900a8(selected);
+    func_020b9428().ptr->selectNodeById(selected);
 }
 
 void QuickRaceDoneScreen::updateScreen(int arg) {
@@ -89,11 +89,11 @@ void QuickRaceDoneScreen::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
 }
 
-void QuickRaceDoneScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void QuickRaceDoneScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_020ffc08* m = data_020ffc08;
-    b.ptr->func_0209073c(func_02091010(m, "QuickRaceDoneTitle", 0x80000, 0x1e000, 1, 1, 1, 0xdc000));
-    b.ptr->func_0209073c(func_02091010(m, "QuickRaceDoneMsg", 0x80000, 0x3e000, 1, 1, 1, 0xdc000));
+    UiFactory* m = uiFactory;
+    b.ptr->addNode(makeTextByName(m, "QuickRaceDoneTitle", 0x80000, 0x1e000, 1, 1, 1, 0xdc000));
+    b.ptr->addNode(makeTextByName(m, "QuickRaceDoneMsg", 0x80000, 0x3e000, 1, 1, 1, 0xdc000));
 }
 
 void QuickRaceDoneScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {

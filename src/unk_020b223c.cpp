@@ -33,10 +33,10 @@ extern Unk_Vec2 data_020ffd1c;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -50,17 +50,17 @@ Unk_020b2548::~Unk_020b2548() {
 }
 
 void Unk_020b2548::func_020b22a8(int mode) {
-    Unk_020ffc08* fonts = data_020ffc08;
+    UiFactory* fonts = uiFactory;
     Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
     bool second = mode == 1;
-    Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
+    Unk_Ptr<Menu> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
     Unk_Vec2 size = func_ov002_0210eb0c(1);
     fx32 x = 0x80000 - size.x / 2;
-    unk_04 = func_02091010(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
-    layer->func_0209073c(func_0208f868(unk_04.ptr));
+    unk_04 = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(unk_04.ptr));
     unk_08.createSprites(Unk_Vec2(x, 0x8b000), second, 0x12, 0, 0, 1);
-    unk_5C = func_02091010(fonts, "BestText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
-    layer->func_0209073c(func_0208f868(unk_5C.ptr));
+    unk_5C = makeTextByName(fonts, "BestText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(unk_5C.ptr));
     unk_60.createSprites(Unk_Vec2(x, 0xb8000), second, 0x12, 0, 0, 1);
     unk_01 = 1;
 }
@@ -76,9 +76,9 @@ void Unk_020b2548::func_020b2290() {
 void Unk_020b2548::func_020b2258(u8 show) {
     if (unk_01) {
         unk_00 = show;
-        unk_04->func_0208c4d8(show);
+        unk_04->setVisible(show);
         unk_08.setShown(show);
-        unk_5C->func_0208c4d8(show);
+        unk_5C->setVisible(show);
         unk_60.setShown(show);
     }
 }

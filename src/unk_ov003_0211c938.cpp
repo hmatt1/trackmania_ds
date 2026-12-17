@@ -3,7 +3,7 @@
 //
 // The name entry: NameEntryScreen (index 8), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), the
 // overlay's twin of the editor's src/unk_020caeec.cpp. unk_64 is the name (at most unk_80 characters, unk_7C typed)
-// with a keyboard node (unk_88) of data_020ffcac's; vf8 keeps the name as it was (unk_6F) and makes the text node
+// with a keyboard node (unk_88) of uiSpriteTable's; vf8 keeps the name as it was (unk_6F) and makes the text node
 // (unk_58) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's vf7, 1000
 // accepts it if func_0211c938 does, 1001 puts the old name back); func_0211c938 refuses a name of spaces, unlocks
 // the cheat a name is (findCheat: tracks, blocks, skins, coppers, two messages) and refuses a name another
@@ -27,15 +27,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 
-// The keyboard node (from func_020aca90), as src/unk_020caeec.cpp has it.
-struct Unk_020aca90 : Unk_0208e034 {
-    virtual ~Unk_020aca90();
-    virtual void vf6(s32 lang);
+// The keyboard node (from makeKeyboard), as src/unk_020caeec.cpp has it.
+struct OnScreenKeyboard : MenuNode {
+    virtual ~OnScreenKeyboard();
+    virtual void setLanguage(s32 lang);
     virtual void vf7();
     // REVISIT: a non-virtual wrapper, as in src/unk_020caeec.cpp (the ROM's order of the loads).
-    void func_vf6(s32 lang) { vf6(lang); }
+    void func_vf6(s32 lang) { setLanguage(lang); }
 };
 
 #include <nitro/codereset.h>
@@ -54,19 +54,19 @@ struct Unk_ov003_0211c938_Profile {
 };
 
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_0203ddb0* data_020f35dc;
 
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, int i);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
-Unk_020aca90* func_020aca90(Unk_020ffcac* p, int i);
-void func_020b06f4(Unk_020aca90* p, BOOL lock);
-char func_020b07c0(Unk_020aca90* p, s32 key);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, int i);
+MenuNode* makeBButton(UiSpriteTable* p, int i);
+OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
+void func_020b06f4(OnScreenKeyboard* p, BOOL lock);
+char func_020b07c0(OnScreenKeyboard* p, s32 key);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 int func_0208a368(const char* a, const char* b);
 int findCheat(Progression* p, const char* s);
 void setCheat(Progression* p, int n);
@@ -90,7 +90,7 @@ void func_ov003_0211b518(u8 v);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/unk_020caeec.cpp.
-Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
+Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p);
 
 // ---- the unit ----
 
@@ -98,7 +98,7 @@ Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
 //   checks the cheat names ("CheatUnlockMsgTracks", "CheatUnlockMsgBlocks", ...) and stores the name in the
 //   profile; the twin of the editor's name entry (src/unk_020caeec.cpp). Was Unk_ov003_0211d388.
 struct NameEntryScreen : FrontEndScreen {
-    Unk_Ptr<Unk_0208fd8c> unk_58;  // the name's text node
+    Unk_Ptr<TextNode> unk_58;  // the name's text node
     s32 unk_5C;                    // the screen to go on to
     s32 unk_60;                    // the graphics manager's mode before
     u8 unk_64[11];                 // the name
@@ -107,14 +107,14 @@ struct NameEntryScreen : FrontEndScreen {
     s32 unk_80;                    // the most
     u8 unk_84;                     // the entry was cancelled
     u8 unk_85;                     // store the name in the profile
-    Unk_Ptr<Unk_020aca90> unk_88;  // the keyboard
+    Unk_Ptr<OnScreenKeyboard> unk_88;  // the keyboard
 
     NameEntryScreen();
     virtual ~NameEntryScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -142,14 +142,14 @@ static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
 
 NameEntryScreen::NameEntryScreen()
     : FrontEndScreen(8), unk_5C(0x98), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
-      unk_88((Unk_020aca90*)0) {
+      unk_88((OnScreenKeyboard*)0) {
     for (u32 i = 0; i < 11; i++) {
         unk_64[i] = unk_6F[i] = 0;
     }
 }
 
 NameEntryScreen::~NameEntryScreen() {
-    unk_88 = (Unk_020aca90*)0;
+    unk_88 = (OnScreenKeyboard*)0;
 }
 
 void NameEntryScreen::enter(int arg) {
@@ -169,10 +169,10 @@ void NameEntryScreen::enter(int arg) {
     }
 }
 
-void NameEntryScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020aca90* keys;
-    Unk_0208fd8c* text;
-    Unk_020ffc08* m = data_020ffc08;
+void NameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    OnScreenKeyboard* keys;
+    TextNode* text;
+    UiFactory* m = uiFactory;
     func_0208a388((char*)unk_6F, (char*)unk_64);
     u32 len = func_0208a390((char*)unk_64);
     for (u32 i = len; i < unk_80; i++) {
@@ -185,29 +185,29 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b
         single = TRUE;
     }
     if (!single) {
-        Unk_Ptr<Unk_0208e034> title(func_020acbd8(data_020ffcac, "NameEntryTitle"));
-        a.ptr->func_0209073c(func_0208f868(title.ptr));
+        Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "NameEntryTitle"));
+        a.ptr->addNode(func_0208f868(title.ptr));
     }
-    keys = func_020aca90(data_020ffcac, 0);
+    keys = makeKeyboard(uiSpriteTable, 0);
     unk_88 = keys;
     unk_88->func_vf6(Unk_020ffbe0_getUnk00());
-    b.ptr->func_0209073c(func_020cb6e4(unk_88.ptr));
-    text = func_02090fa4(m, (char*)unk_64, s_pos.x, s_pos.y, 2, 1, 0, 0xfc000);
+    b.ptr->addNode(func_020cb6e4(unk_88.ptr));
+    text = makeText(m, (char*)unk_64, s_pos.x, s_pos.y, 2, 1, 0, 0xfc000);
     unk_58 = text;
     if (!single) {
-        a.ptr->func_0209073c(func_0208f868(unk_58.ptr));
+        a.ptr->addNode(func_0208f868(unk_58.ptr));
     }
     if (!single) {
-        b.ptr->func_0209073c(func_020acddc(data_020ffcac, 0x17));
+        b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     }
     if (unk_5C != 2) {
-        b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
+        b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     }
 }
 
 void NameEntryScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    s32 r = func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    s32 r = func_020d06f4().ptr->update();
     switch (r) {
     case -1:
         break;
@@ -240,12 +240,12 @@ void NameEntryScreen::updateScreen(int arg) {
             unk_7C--;
             unk_64[unk_7C] = '_';
         }
-        unk_58->func_0208fbfc((char*)unk_64);
+        unk_58->setText((char*)unk_64);
         break;
     case 0x100:
         if (unk_7C < unk_80) {
             unk_64[unk_7C] = ' ';
-            unk_58->func_0208fbfc((char*)unk_64);
+            unk_58->setText((char*)unk_64);
             unk_7C++;
             if (unk_7C == unk_80) {
                 func_020b06f4(unk_88.ptr, TRUE);
@@ -256,7 +256,7 @@ void NameEntryScreen::updateScreen(int arg) {
         if (func_020b07c0(unk_88.ptr, r) != ' ' && unk_7C < unk_80) {
             unk_64[unk_7C] = func_020b07c0(unk_88.ptr, r);
             unk_7C++;
-            unk_58->func_0208fbfc((char*)unk_64);
+            unk_58->setText((char*)unk_64);
             if (unk_7C == unk_80) {
                 func_020b06f4(unk_88.ptr, TRUE);
             }
@@ -280,9 +280,9 @@ const char* NameEntryScreen::bottomScreenBackground() {
 
 void NameEntryScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
-    unk_58 = (Unk_0208fd8c*)0;
+    unk_58 = (TextNode*)0;
     unk_80 = 10;
-    unk_88 = (Unk_020aca90*)0;
+    unk_88 = (OnScreenKeyboard*)0;
     if (unk_84 == 0) {
         u32 i;
         s32 n = unk_7C;

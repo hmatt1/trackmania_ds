@@ -2,21 +2,21 @@
 // 0x020e0fa8..0x020e100c (.data), 0x020ff9a0..0x020ffadc (.bss): one translation unit, ARM
 // (docs/2026-12-07_object_02088bc4_notes.md).
 //
-// Unk_02089b20, the affine 2D map context of a layer element of type 3 (0x80 bytes from the pool data_020ff9b0,
-// named "dsVisual2dTileMapContextAffine"): the element's 32x32 affine screen (unk_50, one byte a tile) whose
+// Visual2dTileMapContextAffine, the affine 2D map context of a layer element of type 3 (0x80 bytes from the pool affineMapContextPool,
+// named "dsVisual2dTileMapContextAffine"): the element's 32x32 affine screen (placed, one byte a tile) whose
 // characters it places in a character area (unk_58), drawn in the sub engine's BG2 through window 0. Made with
-// unk_73 set (the graphics manager's vf59), it starts empty and func_02088bc4 copies a 2D sprite's characters into
+// forSprites set (the graphics manager's vf59), it starts empty and addSpriteToAffineMap copies a 2D sprite's characters into
 // it. The functions come in the reverse of their order here.
-// REVISIT: unk_02046e5c.h has a view of Unk_02089b20 (what the graphics manager uses); this file renames it with a
+// REVISIT: unk_02046e5c.h has a view of Visual2dTileMapContextAffine (what the graphics manager uses); this file renames it with a
 // #define while including the header.
 #include <nitro.h>
 #include <string.h>
 #include <vector>
 #include <new>
 
-#define Unk_02089b20 Unk_02089b20_View
+#define Visual2dTileMapContextAffine Unk_02089b20_View
 #include "unk_02046e5c.h"
-#undef Unk_02089b20
+#undef Visual2dTileMapContextAffine
 #include "unk_0204c114_impl.h"
 #include "unk_020dd5b8.h"
 #include "unk_02047bfc.h"
@@ -24,45 +24,47 @@
 
 extern "C" GraphicsManager* data_027e04a0;
 
-struct Unk_02084368;
+struct Visual2dSpriteContextFast;
 
 #include <nitro/code32.h>
 
-struct Unk_02089b20 : Unk_020dd5b8 {
-    NameId<MapNames> unk_04;
-    ResourceHandle<MapScreenTable> unk_08;
-    ResourceHandle<MapCharTable> unk_0C;
-    ResourceHandle<MapPaletteTable> unk_10;
-    MapScreen* unk_14;  // the screen
-    MapCharacters* unk_18;  // the characters
-    MapPalette* unk_1C;  // the palette
+// EVIDENCE: the class of the pool affineMapContextPool, named "dsVisual2dTileMapContextAffine" here; its BG is an
+//   affine one (G2S_SetBG2Affine in drawAffineMap). Was Unk_02089b20.
+struct Visual2dTileMapContextAffine : Unk_020dd5b8 {
+    NameId<MapNames> mapName;  // EVIDENCE: the map's name (the constructor's first argument). Was unk_04.
+    ResourceHandle<MapScreenTable> screenHandle;  // EVIDENCE: ResourceTable<MapScreenTable>::get. Was unk_08.
+    ResourceHandle<MapCharTable> charsHandle;  // EVIDENCE: ResourceTable<MapCharTable>::get. Was unk_0C.
+    ResourceHandle<MapPaletteTable> paletteHandle;  // EVIDENCE: ResourceTable<MapPaletteTable>::get. Was unk_10.
+    MapScreen* screen;  // the screen  // EVIDENCE: the loaded screen. Was unk_14.
+    MapCharacters* chars;  // the characters  // EVIDENCE: the loaded characters. Was unk_18.
+    MapPalette* palette;  // the palette  // EVIDENCE: the loaded palette. Was unk_1C.
     s32 unk_20;
     s32 unk_24;
-    s32 unk_28;  // the screen's size in pixels
-    s32 unk_2C;
-    s32 unk_30;  // and in tiles
-    s32 unk_34;
-    s32 unk_38;    // 0 main screen, 1 sub screen
-    u32 unk_3C;    // the BG's screen base
-    u32 unk_40;    // and character base
-    u8* unk_44;    // the BG screen in VRAM
-    void* unk_48;  // the BG characters in VRAM
-    u32* unk_4C;   // the BG offset register
-    u8* unk_50;    // the screen as placed (0xff: empty)
-    u32 unk_54;    // its size
+    s32 width;  // the screen's size in pixels  // EVIDENCE: 0x100, or the screen's width (attachAffineMapToBg). Was unk_28.
+    s32 height;  // EVIDENCE: as width. Was unk_2C.
+    s32 widthTiles;  // and in tiles  // EVIDENCE: width >> 3. Was unk_30.
+    s32 heightTiles;  // EVIDENCE: height >> 3. Was unk_34.
+    s32 subScreen;    // 0 main screen, 1 sub screen  // EVIDENCE: 0 for BG 0..3, 1 for 4..7. Was unk_38.
+    u32 screenBase;    // the BG's screen base  // EVIDENCE: the BG control's screenBase. Was unk_3C.
+    u32 charBase;    // and character base  // EVIDENCE: the BG control's charBase. Was unk_40.
+    u8* screenVram;    // the BG screen in VRAM  // EVIDENCE: BG VRAM + screenBase * 0x800. Was unk_44.
+    void* charVram;  // the BG characters in VRAM  // EVIDENCE: BG VRAM + charBase * 0x4000. Was unk_48.
+    u32* offsetReg;   // the BG offset register  // EVIDENCE: the BG's offset register. Was unk_4C.
+    u8* placed;    // the screen as placed (0xff: empty)  // EVIDENCE: copied to screenVram by drawAffineMap. Was unk_50.
+    u32 placedSize;    // its size  // EVIDENCE: 0x400. Was unk_54.
     Unk_02077d68* unk_58;
     u8 unk_5C[0x15];
-    u8 unk_71;    // the screen is to be copied
-    u8 unk_72;    // flipped
-    u8 unk_73;    // made for a sprite
-    s32 unk_74;   // the next free character of the area
-    u8* unk_78;   // which character each sprite got (0xff: none)
-    Unk_02047bfc* unk_7C;
+    u8 dirty;    // the screen is to be copied  // EVIDENCE: drawAffineMap copies the screen and palette while set, then clears it. Was unk_71.
+    u8 flipped;    // flipped  // EVIDENCE: the element's unk_6D_6. Was unk_72.
+    u8 forSprites;    // made for a sprite  // EVIDENCE: the constructor's third argument (GraphicsManager::vf59 passes 1): no screen resource, an empty screen addSpriteToAffineMap fills. Was unk_73.
+    s32 nextFreeChar;   // the next free character of the area  // EVIDENCE: starts at 1; the next character addSpriteToAffineMap uses. Was unk_74.
+    u8* spriteChars;   // which character each sprite got (0xff: none)  // EVIDENCE: 0x100 bytes of 0xff when forSprites. Was unk_78.
+    Unk_02047bfc* element;  // EVIDENCE: the layer element (Unk_02047bfc) it draws, the constructor's second argument. Was unk_7C.
 
-    Unk_02089b20(void* a, void* b, int c);
-    virtual ~Unk_02089b20();
+    Visual2dTileMapContextAffine(void* a, void* b, int c);
+    virtual ~Visual2dTileMapContextAffine();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020ff9b0, p, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&affineMapContextPool, p, size, size); }
 };
 
 // The parts of NitroSystem's 2D cell data these functions use (nnsys/g2d is not in the include path).
@@ -78,16 +80,17 @@ struct Unk_02088bc4_Cell {
 };
 
 extern "C" {
-void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, u8 id);
-void func_02089010(Unk_02089b20* p);
-void func_02089244(Unk_02089b20* p);
-void func_020892a0(Unk_02089b20* p, int bg);
-void func_0208953c(Unk_02089b20* p);
-extern s16 data_027e028c[16];
-extern s16 data_027e02ac[16];
+void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const Unk_02047bfc_V* pos, u8 id);
+void drawAffineMap(Visual2dTileMapContextAffine* p);
+void func_02089244(Visual2dTileMapContextAffine* p);
+void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg);
+void hideAffineMap(Visual2dTileMapContextAffine* p);
+extern s16 objWidths[16];
+extern s16 objHeights[16];
 }
 
-Unk_020fbef4 data_020ff9b0(2, "dsVisual2dTileMapContextAffine");
+// EVIDENCE: the pool of Visual2dTileMapContextAffine, named "dsVisual2dTileMapContextAffine". Was data_020ff9b0.
+Unk_020fbef4 affineMapContextPool(2, "dsVisual2dTileMapContextAffine");
 
 static u8 data_020ff9a0;
 static u8 data_020ff9dc[0x100];
@@ -101,76 +104,78 @@ static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& t) 
     return ok;
 }
 
-Unk_02089b20::Unk_02089b20(void* a, void* b, int c)
-    : unk_14(0), unk_18(0), unk_1C(0), unk_20(0xfffff), unk_24(0xffffe), unk_44(0), unk_48(0), unk_4C(0), unk_50(0),
-      unk_58(0), unk_72(0), unk_73(c), unk_74(1), unk_78(0), unk_7C((Unk_02047bfc*)b) {
-    Unk_02047bfc* e = unk_7C;
+Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int c)
+    : screen(0), chars(0), palette(0), unk_20(0xfffff), unk_24(0xffffe), screenVram(0), charVram(0), offsetReg(0), placed(0),
+      unk_58(0), flipped(0), forSprites(c), nextFreeChar(1), spriteChars(0), element((Unk_02047bfc*)b) {
+    Unk_02047bfc* e = element;
     u32 bg = e->unk_34;
-    unk_14 = 0;
-    unk_18 = 0;
-    unk_1C = 0;
-    if (!unk_73) {
+    screen = 0;
+    chars = 0;
+    palette = 0;
+    if (!forSprites) {
         if (e->unk_6D_2) {
-            unk_08 = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
-            if (unk_08.p.ptr != 0) {
-                unk_14 = (MapScreen*)unk_08.p.ptr;
+            screenHandle = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
+            if (screenHandle.p.ptr != 0) {
+                screen = (MapScreen*)screenHandle.p.ptr;
             } else {
-                unk_14 = 0;
+                screen = 0;
             }
         }
         if (e->unk_6D_3) {
-            unk_0C = ResourceTable<MapCharTable>::Single::getInstance()->get(e->unk_3C, 0);
-            if (unk_0C.p.ptr != 0) {
-                unk_18 = (MapCharacters*)unk_0C.p.ptr;
+            charsHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->unk_3C, 0);
+            if (charsHandle.p.ptr != 0) {
+                chars = (MapCharacters*)charsHandle.p.ptr;
             } else {
-                unk_18 = 0;
+                chars = 0;
             }
         }
     } else {
-        unk_78 = new u8[0x100];
+        spriteChars = new u8[0x100];
         for (int i = 0; i < 0x100; i++) {
-            unk_78[i] = 0xff;
+            spriteChars[i] = 0xff;
         }
     }
     if (e->unk_6D_4) {
-        unk_10 = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->unk_40, 0);
-        if (unk_10.p.ptr != 0) {
-            unk_1C = (MapPalette*)unk_10.p.ptr;
+        paletteHandle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->unk_40, 0);
+        if (paletteHandle.p.ptr != 0) {
+            palette = (MapPalette*)paletteHandle.p.ptr;
         } else {
-            unk_1C = 0;
+            palette = 0;
         }
     }
-    if (unk_73 || Unk_02089b20_loaded(unk_08)) {
-        func_020892a0(this, bg);
+    if (forSprites || Unk_02089b20_loaded(screenHandle)) {
+        attachAffineMapToBg(this, bg);
     }
 }
 
-Unk_02089b20::~Unk_02089b20() {
-    if (unk_44 != 0) {
-        MI_CpuClear16(unk_44, 0x400);
+Visual2dTileMapContextAffine::~Visual2dTileMapContextAffine() {
+    if (screenVram != 0) {
+        MI_CpuClear16(screenVram, 0x400);
     }
-    if (!unk_73 && unk_50 != 0) {
-        for (u32 i = 0; i < unk_54; i++) {
-            if (unk_50[i] != 0xff) {
-                func_02077a34(unk_58, unk_50[i], 0);
+    if (!forSprites && placed != 0) {
+        for (u32 i = 0; i < placedSize; i++) {
+            if (placed[i] != 0xff) {
+                func_02077a34(unk_58, placed[i], 0);
             }
-            unk_50[i] = 0xff;
+            placed[i] = 0xff;
         }
     }
     GXS_SetVisibleWnd(GX_WNDMASK_NONE);
-    if (unk_4C != 0) {
-        *unk_4C = 0;
+    if (offsetReg != 0) {
+        *offsetReg = 0;
     }
-    delete[] unk_78;
-    unk_78 = 0;
-    delete[] unk_50;
-    unk_50 = 0;
+    delete[] spriteChars;
+    spriteChars = 0;
+    delete[] placed;
+    placed = 0;
 }
 
-void func_0208953c(Unk_02089b20* p) {
-    p->unk_71 = 1;
+// EVIDENCE: clears the element's BG from GX(S)_SetVisiblePlane and window 0 and marks the context dirty. Was
+//   func_0208953c.
+void hideAffineMap(Visual2dTileMapContextAffine* p) {
+    p->dirty = 1;
     GXS_SetVisibleWnd(GX_WNDMASK_NONE);
-    u32 bg = p->unk_7C->unk_34;
+    u32 bg = p->element->unk_34;
     if (bg <= 3) {
         GX_SetVisiblePlane(GX_GetVisiblePlane() & ~(1 << bg));
     } else {
@@ -178,61 +183,63 @@ void func_0208953c(Unk_02089b20* p) {
     }
 }
 
-void func_020892a0(Unk_02089b20* p, int bg) {
+// EVIDENCE: reads the BG's control register (screenBase, charBase), sets the VRAM addresses and offset register of BG
+//   bg (0..3 main, 4..7 sub) and fills the placed screen. Was func_020892a0.
+void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
     volatile GXBg01Control* cnt;
     if (bg <= 3) {
         cnt = (volatile GXBg01Control*)&reg_G2_BG0CNT + bg;
     } else {
         cnt = (volatile GXBg01Control*)&reg_G2S_DB_BG0CNT + (bg - 4);
     }
-    p->unk_3C = cnt->screenBase;
-    p->unk_40 = cnt->charBase;
-    int w = (u16)(p->unk_73 ? 0x100 : p->unk_14->unk_18.unk_04);
-    int h = (u16)(p->unk_73 ? 0x100 : p->unk_14->unk_18.unk_08);
-    p->unk_28 = w;
-    p->unk_2C = h;
-    p->unk_30 = w >> 3;
-    p->unk_34 = h >> 3;
+    p->screenBase = cnt->screenBase;
+    p->charBase = cnt->charBase;
+    int w = (u16)(p->forSprites ? 0x100 : p->screen->unk_18.unk_04);
+    int h = (u16)(p->forSprites ? 0x100 : p->screen->unk_18.unk_08);
+    p->width = w;
+    p->height = h;
+    p->widthTiles = w >> 3;
+    p->heightTiles = h >> 3;
     GraphicsManager* gm = data_027e04a0;
     if (bg <= 3) {
-        p->unk_44 = (u8*)(HW_BG_VRAM + p->unk_3C * 0x800);
-        p->unk_4C = (u32*)&reg_G2_BG0OFS + bg;
-        p->unk_48 = (void*)(HW_BG_VRAM + p->unk_40 * 0x4000);
+        p->screenVram = (u8*)(HW_BG_VRAM + p->screenBase * 0x800);
+        p->offsetReg = (u32*)&reg_G2_BG0OFS + bg;
+        p->charVram = (void*)(HW_BG_VRAM + p->charBase * 0x4000);
         p->unk_58 = gm->func_0204ac04(0, bg);
-        p->unk_38 = 0;
+        p->subScreen = 0;
     } else {
-        p->unk_44 = (u8*)(HW_DB_BG_VRAM + p->unk_3C * 0x800);
-        p->unk_4C = (u32*)&reg_G2S_DB_BG0OFS + (bg - 4);
-        p->unk_48 = (void*)(HW_DB_BG_VRAM + p->unk_40 * 0x4000);
+        p->screenVram = (u8*)(HW_DB_BG_VRAM + p->screenBase * 0x800);
+        p->offsetReg = (u32*)&reg_G2S_DB_BG0OFS + (bg - 4);
+        p->charVram = (void*)(HW_DB_BG_VRAM + p->charBase * 0x4000);
         p->unk_58 = gm->func_0204ac04(1, bg - 4);
-        p->unk_38 = 1;
+        p->subScreen = 1;
     }
-    MI_CpuClear16(p->unk_48, 0x20);
-    MI_CpuClear16(p->unk_44, 0x400);
-    if (!p->unk_73) {
-        p->unk_14->unk_11 = 1;
+    MI_CpuClear16(p->charVram, 0x20);
+    MI_CpuClear16(p->screenVram, 0x400);
+    if (!p->forSprites) {
+        p->screen->unk_11 = 1;
     }
-    p->unk_72 = p->unk_7C->unk_6D_6;
-    p->unk_54 = 0x400;
-    u32 n = p->unk_54;
+    p->flipped = p->element->unk_6D_6;
+    p->placedSize = 0x400;
+    u32 n = p->placedSize;
     if (n & 1) {
         n++;
     }
-    if (p->unk_50 == 0) {
-        p->unk_50 = new u8[n];
+    if (p->placed == 0) {
+        p->placed = new u8[n];
         for (int i = 0; i < 0x400; i++) {
-            p->unk_50[i] = p->unk_73 ? 0 : 0xff;
+            p->placed[i] = p->forSprites ? 0 : 0xff;
         }
     }
-    if (!p->unk_73) {
-        u8* src = (u8*)p->unk_14->unk_18.unk_1C;
-        u8* dst = p->unk_50;
+    if (!p->forSprites) {
+        u8* src = (u8*)p->screen->unk_18.unk_1C;
+        u8* dst = p->placed;
         for (int y = 0; y < 32; y++) {
             for (int x = 0; x < 32; x++) {
                 int i = x + y * 32;
-                u16 c = p->unk_18->unk_20[p->unk_38][src[i]];
+                u16 c = p->chars->unk_20[p->subScreen][src[i]];
                 if (c == 0xffff) {
-                    c = func_02077ae0(p->unk_58, p->unk_18, src[i]);
+                    c = func_02077ae0(p->unk_58, p->chars, src[i]);
                 } else {
                     p->unk_58->unk_04[c]++;
                 }
@@ -242,36 +249,38 @@ void func_020892a0(Unk_02089b20* p, int bg) {
     } else {
         MI_CpuClear16(p->unk_58->unk_20, 0x40);
     }
-    p->unk_71 = 1;
+    p->dirty = 1;
 }
 
-void func_02089244(Unk_02089b20* p) {
-    if (!p->unk_73 && p->unk_14 == 0) {
+void func_02089244(Visual2dTileMapContextAffine* p) {
+    if (!p->forSprites && p->screen == 0) {
         return;
     }
-    if (p->unk_50 == 0) {
+    if (p->placed == 0) {
         return;
     }
-    Unk_02047bfc* e = p->unk_7C;
+    Unk_02047bfc* e = p->element;
     data_027e04a0->func_0204ae04((u32)p);
     e->unk_6D_5 = e->unk_10;
 }
 
-void func_02089010(Unk_02089b20* p) {
-    Unk_02047bfc* e = p->unk_7C;
+// EVIDENCE: outside the display lines: shows the BG, copies palette and screen (dirty), sets window 0 and
+//   G2S_SetBG2Affine. Was func_02089010.
+void drawAffineMap(Visual2dTileMapContextAffine* p) {
+    Unk_02047bfc* e = p->element;
     int v = GX_GetVCount();
     if (v >= 0 && v < 192) {
         return;
     }
-    if (p->unk_71) {
+    if (p->dirty) {
         u32 bg = e->unk_34;
         if (bg <= 3) {
             GX_SetVisiblePlane(1 << bg | GX_GetVisiblePlane());
         } else {
             GXS_SetVisiblePlane(1 << (bg - 4) | GXS_GetVisiblePlane());
         }
-        u16* pal = p->unk_1C->unk_18->unk_0C;
-        Unk_0207841c* s = data_027e04a0->func_0204abf0(p->unk_38);
+        u16* pal = p->palette->unk_18->unk_0C;
+        Unk_0207841c* s = data_027e04a0->func_0204abf0(p->subScreen);
         DC_FlushRange(pal, 0x200);
         MI_DmaCopy16(3, pal, s->unk_108, 0x200);
         Unk_02047bfc_V a;
@@ -283,9 +292,9 @@ void func_02089010(Unk_02089b20* p) {
         G2S_SetWnd0InsidePlane(GX_WND_PLANEMASK_BG0 | GX_WND_PLANEMASK_BG2 | GX_WND_PLANEMASK_OBJ, TRUE);
         G2S_SetWnd0Position(a.unk_00 >> 12, a.unk_04 >> 12, b.unk_00 >> 12, b.unk_04 >> 12);
         GXS_SetVisibleWnd(GX_WNDMASK_W0);
-        DC_FlushRange(p->unk_50, 0x400);
-        MI_DmaCopy16(3, p->unk_50, p->unk_44, 0x400);
-        p->unk_71 = 0;
+        DC_FlushRange(p->placed, 0x400);
+        MI_DmaCopy16(3, p->placed, p->screenVram, 0x400);
+        p->dirty = 0;
     }
     s32 y = 0;
     s32 x = 0;
@@ -301,11 +310,11 @@ void func_02089010(Unk_02089b20* p) {
 }
 
 // Sets a tile of the screen as placed, if it is inside.
-// REVISIT: an inline function for func_02088bc4's cell loop: with xx and yy as locals of the loop its inner `for`
+// REVISIT: an inline function for addSpriteToAffineMap's cell loop: with xx and yy as locals of the loop its inner `for`
 // tests w / 8 twice (8 bytes more than the ROM).
-static inline void Unk_setTile(Unk_02089b20* p, int xx, int yy, u8 v) {
+static inline void Unk_setTile(Visual2dTileMapContextAffine* p, int xx, int yy, u8 v) {
     if (xx >= 0 && xx < 32 && yy >= 0 && yy < 32) {
-        p->unk_50[xx + yy * 32] = v;
+        p->placed[xx + yy * 32] = v;
     }
 }
 
@@ -325,12 +334,14 @@ static inline bool Unk_isEmpty(const u8* c_, u32 off) {
     return empty;
 }
 
-void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, u8 id) {
+// EVIDENCE: copies a Visual2dSpriteContextFast's cell characters into the context's screen (GraphicsManager::vf59
+//   calls it with an element's sprite). Was func_02088bc4.
+void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const Unk_02047bfc_V* pos, u8 id) {
     int tx = (u8)((pos->unk_00 >> 12) / 8);
     u8 ty = (pos->unk_04 >> 12) / 8;
     u8* chr = 0;
     u32 size = 0;
-    s->func_02081ff4(&chr, &size);
+    s->getCellChars(&chr, &size);
     u8 used[0x40];
     for (u32 i = 0; i < size; i += 32) {
         if (Unk_isEmpty(chr, i)) {
@@ -339,12 +350,12 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
             used[i / 32] = 1;
         }
     }
-    u8* sp = &p->unk_78[id];
+    u8* sp = &p->spriteChars[id];
     u8 slot = *sp;
     if (slot == 0xff) {
         u8* vram = p->unk_58->unk_20;
-        vram += p->unk_74 * 64;
-        slot = p->unk_74;
+        vram += p->nextFreeChar * 64;
+        slot = p->nextFreeChar;
         *sp = slot;
         for (u32 k = 0; k < size >> 5; k++) {
             if (used[k]) {
@@ -363,9 +374,9 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
                 MI_DmaCopy16(3, buf, vram, 64);
                 data_020ff9a0 = (data_020ff9a0 + 1) % 4;
                 vram += 64;
-                p->unk_74++;
-                if (p->unk_74 > 223) {
-                    p->unk_74 = 223;
+                p->nextFreeChar++;
+                if (p->nextFreeChar > 223) {
+                    p->nextFreeChar = 223;
                     for (u32 q = k; q < size >> 5; q++) {
                         used[q] = 0;
                     }
@@ -374,13 +385,13 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
             chr += 32;
         }
     }
-    Unk_02088bc4_Cell* cell = (Unk_02088bc4_Cell*)s->func_02081fd0();
+    Unk_02088bc4_Cell* cell = (Unk_02088bc4_Cell*)s->getCell();
     const u16* oam = (const u16*)cell->pOamAttrArrayHead;
     int c = 0;
     for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {
         int k = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
-        int w = data_027e028c[k];
-        int h = data_027e02ac[k];
+        int w = objWidths[k];
+        int h = objHeights[k];
         s16 oy = oam[0] & 0xff;
         s16 ox = oam[1] & 0x1ff;
         if (oy & 0x80) {
@@ -401,5 +412,5 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
             }
         }
     }
-    p->unk_71 = 1;
+    p->dirty = 1;
 }

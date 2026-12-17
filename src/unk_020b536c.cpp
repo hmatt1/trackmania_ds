@@ -35,11 +35,11 @@ struct HudTimer {
 };
 
 extern "C" {
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
+Unk_Ptr<Font> getFont(UiFactory* m, int i);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_ov002_0210e938(HudTimer* p);
 void func_ov002_0210e974(HudTimer* p, int v);
 }
@@ -58,19 +58,19 @@ struct Unk_020b7068 {
     typedef NameId<SpriteNames> H;
 
     u8 unk_000;
-    Unk_Ptr<Unk_02090a08> unk_004;
-    Unk_Ptr<Unk_02090a08> unk_008;
+    Unk_Ptr<Menu> unk_004;
+    Unk_Ptr<Menu> unk_008;
     HudTimer unk_00C[4];
-    Unk_Ptr<Unk_0208fd8c> unk_15C[4];
-    Unk_Ptr<Unk_0208fd8c> unk_16C;
-    Unk_Ptr<Unk_0208fd8c> unk_170;
-    Unk_Ptr<Unk_0208fd8c> unk_174;
-    Unk_Ptr<Unk_0208fd8c> unk_178;
-    Unk_Ptr<Unk_0208fd8c> unk_17C;
-    Unk_0203fb84_T<Unk_02070894> unk_180[4];
-    Unk_0203fb84_T<Unk_02070894> unk_190[4];
-    Unk_0203fb84_T<Unk_02070894> unk_1A0;
-    Unk_0203fb84_T<Unk_02070894> unk_1A4;
+    Unk_Ptr<TextNode> unk_15C[4];
+    Unk_Ptr<TextNode> unk_16C;
+    Unk_Ptr<TextNode> unk_170;
+    Unk_Ptr<TextNode> unk_174;
+    Unk_Ptr<TextNode> unk_178;
+    Unk_Ptr<TextNode> unk_17C;
+    Unk_0203fb84_T<Visual2dSprite> unk_180[4];
+    Unk_0203fb84_T<Visual2dSprite> unk_190[4];
+    Unk_0203fb84_T<Visual2dSprite> unk_1A0;
+    Unk_0203fb84_T<Visual2dSprite> unk_1A4;
     s32 unk_1A8;
     s32 unk_1AC;
     s32 unk_1B0;  // the players
@@ -106,11 +106,11 @@ struct Unk_020b7068 {
 
     void hideTexts() {
         if (unk_16C.ptr != 0) {
-            unk_16C->func_0208c4d8(0);
-            unk_170->func_0208c4d8(0);
-            unk_174->func_0208c4d8(0);
-            unk_178->func_0208c4d8(0);
-            unk_17C->func_0208c4d8(0);
+            unk_16C->setVisible(0);
+            unk_170->setVisible(0);
+            unk_174->setVisible(0);
+            unk_178->setVisible(0);
+            unk_17C->setVisible(0);
         }
     }
     void setName(int i);
@@ -142,10 +142,10 @@ Unk_020b7068::~Unk_020b7068() {
 }
 
 void Unk_020b7068::func_020b6408(s32 count) {
-    Unk_020ffc08* fonts = data_020ffc08;
+    UiFactory* fonts = uiFactory;
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    unk_004 = new Unk_02090a08(layer, 0);
-    unk_008 = new Unk_02090a08(layer, 1);
+    unk_004 = new Menu(layer, 0);
+    unk_008 = new Menu(layer, 1);
     unk_1B0 = count;
     fx32 step;
     Unk_Vec2 pos;
@@ -170,26 +170,26 @@ void Unk_020b7068::func_020b6408(s32 count) {
     }
     for (int i = 0; i < unk_24C; i++) {
         unk_00C[i].createSprites(pos, 1, 0, 0, 0, 1);
-        unk_15C[i] = func_02091010(fonts, "", 0x1b000, textPos.y, 0, 0, 0, 0xfc000);
-        unk_008->func_0209073c(func_0208f868(unk_15C[i].ptr));
-        unk_180[i] = new (data_020fbef4) Unk_02070894();
-        unk_180[i]->func_0203e46c(H("HUD/Cell/updownsprites"));
-        unk_180[i]->func_0203e450(H("HUD/Cell/updownsprites"));
-        unk_180[i]->func_0203e434(H("HUD/Cell/hud_ui_palette"));
-        unk_180[i]->setUnk2C(0xa8000, spritePos.y);
-        unk_180[i]->unk_4C = 1;
-        unk_180[i]->setUnk46(4);
-        unk_180[i]->unk_4A = 8;
+        unk_15C[i] = makeTextByName(fonts, "", 0x1b000, textPos.y, 0, 0, 0, 0xfc000);
+        unk_008->addNode(func_0208f868(unk_15C[i].ptr));
+        unk_180[i] = new (spritePool) Visual2dSprite();
+        unk_180[i]->setCellsName(H("HUD/Cell/updownsprites"));
+        unk_180[i]->setCharsName(H("HUD/Cell/updownsprites"));
+        unk_180[i]->setPaletteName(H("HUD/Cell/hud_ui_palette"));
+        unk_180[i]->setPos(0xa8000, spritePos.y);
+        unk_180[i]->screen = 1;
+        unk_180[i]->setCell(4);
+        unk_180[i]->depth = 8;
         layer->func_02057ba4(unk_180[i].ptr);
-        unk_190[i] = new (data_020fbef4) Unk_02070894();
-        unk_190[i]->func_0203e46c(H("HUD/Cell/updownsprites"));
-        unk_190[i]->func_0203e450(H("HUD/Cell/updownsprites"));
-        unk_190[i]->func_0203e434(H("HUD/Cell/hud_ui_palette"));
-        unk_190[i]->setUnk2C(0xa8000, spritePos.y);
-        unk_190[i]->unk_4C = 1;
-        unk_190[i]->setUnk46(4);
+        unk_190[i] = new (spritePool) Visual2dSprite();
+        unk_190[i]->setCellsName(H("HUD/Cell/updownsprites"));
+        unk_190[i]->setCharsName(H("HUD/Cell/updownsprites"));
+        unk_190[i]->setPaletteName(H("HUD/Cell/hud_ui_palette"));
+        unk_190[i]->setPos(0xa8000, spritePos.y);
+        unk_190[i]->screen = 1;
+        unk_190[i]->setCell(4);
         unk_190[i]->unk_10 = 0;
-        unk_190[i]->unk_4A = 4;
+        unk_190[i]->depth = 4;
         layer->func_02057ba4(unk_190[i].ptr);
         pos.y += step;
         textPos.y += step;
@@ -200,36 +200,36 @@ void Unk_020b7068::func_020b6408(s32 count) {
         unk_1D8[i] = 0;
         unk_1FC[i] = 0;
     }
-    unk_1A0 = new (data_020fbef4) Unk_02070894();
-    unk_1A0->func_0203e46c(H("HUD/Cell/updownsprites"));
-    unk_1A0->func_0203e450(H("HUD/Cell/updownsprites"));
-    unk_1A0->func_0203e434(H("HUD/Cell/hud_ui_palette"));
-    unk_1A0->setUnk2C(0x80000, 0x4a000);
-    unk_1A0->unk_4C = 1;
-    unk_1A0->setUnk46(3);
+    unk_1A0 = new (spritePool) Visual2dSprite();
+    unk_1A0->setCellsName(H("HUD/Cell/updownsprites"));
+    unk_1A0->setCharsName(H("HUD/Cell/updownsprites"));
+    unk_1A0->setPaletteName(H("HUD/Cell/hud_ui_palette"));
+    unk_1A0->setPos(0x80000, 0x4a000);
+    unk_1A0->screen = 1;
+    unk_1A0->setCell(3);
     layer->func_02057ba4(unk_1A0.ptr);
-    unk_1A4 = new (data_020fbef4) Unk_02070894();
-    unk_1A4->func_0203e46c(H("HUD/Cell/updownsprites"));
-    unk_1A4->func_0203e450(H("HUD/Cell/updownsprites"));
-    unk_1A4->func_0203e434(H("HUD/Cell/hud_ui_palette"));
-    unk_1A4->setUnk2C(0x80000, 0xaf000);
-    unk_1A4->unk_4C = 1;
-    unk_1A4->setUnk46(2);
+    unk_1A4 = new (spritePool) Visual2dSprite();
+    unk_1A4->setCellsName(H("HUD/Cell/updownsprites"));
+    unk_1A4->setCharsName(H("HUD/Cell/updownsprites"));
+    unk_1A4->setPaletteName(H("HUD/Cell/hud_ui_palette"));
+    unk_1A4->setPos(0x80000, 0xaf000);
+    unk_1A4->screen = 1;
+    unk_1A4->setCell(2);
     layer->func_02057ba4(unk_1A4.ptr);
-    unk_16C = func_02091010(fonts, "", 0xf7000, 0x2a000, 3, 2, 0, 0xfc000);
-    unk_004->func_0209073c(func_0208f868(unk_16C.ptr));
-    unk_170 = func_02091010(fonts, "", 0xf7000, 0x2a000, 2, 2, 0, 0xfc000);
-    unk_004->func_0209073c(func_0208f868(unk_170.ptr));
+    unk_16C = makeTextByName(fonts, "", 0xf7000, 0x2a000, 3, 2, 0, 0xfc000);
+    unk_004->addNode(func_0208f868(unk_16C.ptr));
+    unk_170 = makeTextByName(fonts, "", 0xf7000, 0x2a000, 2, 2, 0, 0xfc000);
+    unk_004->addNode(func_0208f868(unk_170.ptr));
     s32 w;
-    w = func_0208a960(func_020910a4(data_020ffc08, 1).ptr, Unk_020b536c_text("HotSeatStart"));
-    unk_174 = func_02091010(fonts, "HotSeatStart", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    unk_004->func_0209073c(func_0208f868(unk_174.ptr));
-    w = func_0208a960(func_020910a4(data_020ffc08, 1).ptr, Unk_020b536c_text("HotSeatTime"));
-    unk_178 = func_02091010(fonts, "HotSeatTime", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    unk_004->func_0209073c(func_0208f868(unk_178.ptr));
-    w = func_0208a960(func_020910a4(data_020ffc08, 1).ptr, Unk_020b536c_text("HotSeatNoTries"));
-    unk_17C = func_02091010(fonts, "HotSeatNoTries", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    unk_004->func_0209073c(func_0208f868(unk_17C.ptr));
+    w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatStart"));
+    unk_174 = makeTextByName(fonts, "HotSeatStart", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
+    unk_004->addNode(func_0208f868(unk_174.ptr));
+    w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatTime"));
+    unk_178 = makeTextByName(fonts, "HotSeatTime", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
+    unk_004->addNode(func_0208f868(unk_178.ptr));
+    w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatNoTries"));
+    unk_17C = makeTextByName(fonts, "HotSeatNoTries", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
+    unk_004->addNode(func_0208f868(unk_17C.ptr));
     unk_250 = 1;
     hideTexts();
 }
@@ -330,20 +330,20 @@ void Unk_020b7068::func_020b5b8c(int sel) {
     for (; first < last; first++) {
         unk_23C[row] = v[first].unk_04;
         unk_21C[v[first].unk_04] = row;
-        unk_15C[row]->func_0208c494(sel == v[first].unk_04 ? (u8)4 : (u8)0);
-        unk_15C[row]->func_0208c4d8(1);
+        unk_15C[row]->setPaletteOffset(sel == v[first].unk_04 ? (u8)4 : (u8)0);
+        unk_15C[row]->setVisible(1);
         char buf[64];
         func_0208a388(buf, rec->unk_38[v[first].unk_04]);
         u32 len = func_0208a390(buf);
         char* end = buf + len;
-        while (func_0208a960(func_020910a4(data_020ffc08, 0).ptr, buf) > 0x42000) {
+        while (getTextWidth(getFont(uiFactory, 0).ptr, buf) > 0x42000) {
             if (len == 1) {
                 break;
             }
             *--end = 0;
             len--;
         }
-        unk_15C[row]->func_0208fbfc(buf);
+        unk_15C[row]->setText(buf);
         if (sel == v[first].unk_04) {
             func_ov002_0210e974(&unk_00C[row], 0);
         }
@@ -387,7 +387,7 @@ void Unk_020b7068::func_020b5a10() {
     for (int i = 0; i < unk_24C; i++) {
         unk_00C[i].setShown(0);
         if (unk_15C[i].ptr != 0) {
-            unk_15C[i]->func_0208c4d8(0);
+            unk_15C[i]->setVisible(0);
         }
         if (unk_180[i].ptr != 0) {
             unk_180[i]->unk_10 = 0;
@@ -410,11 +410,11 @@ void Unk_020b7068::setName(int i) {
     char buf[256];
     const char* name = Unk_020b536c_name(i);
     func_0208a344(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), name);
-    unk_16C->func_0208fbfc(buf);
-    unk_170->func_0208fbfc(buf);
-    bool wide = func_0208a960(func_020910a4(data_020ffc08, 3).ptr, buf) > 0xf2000;
-    unk_16C->func_0208c4d8(!wide);
-    unk_170->func_0208c4d8(wide);
+    unk_16C->setText(buf);
+    unk_170->setText(buf);
+    bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;
+    unk_16C->setVisible(!wide);
+    unk_170->setVisible(wide);
 }
 
 void Unk_020b7068::func_020b58cc(int i) {
@@ -422,32 +422,32 @@ void Unk_020b7068::func_020b58cc(int i) {
     SaveTables* t = saveTables;
     Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
     func_0208a344(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), rec->unk_38[i]);
-    unk_16C->func_0208fbfc(buf);
-    unk_170->func_0208fbfc(buf);
-    bool wide = func_0208a960(func_020910a4(data_020ffc08, 3).ptr, buf) > 0xf2000;
-    unk_16C->func_0208c4d8(!wide);
-    unk_170->func_0208c4d8(wide);
-    unk_174->func_0208c4d8(1);
-    unk_178->func_0208c4d8(0);
-    unk_17C->func_0208c4d8(0);
+    unk_16C->setText(buf);
+    unk_170->setText(buf);
+    bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;
+    unk_16C->setVisible(!wide);
+    unk_170->setVisible(wide);
+    unk_174->setVisible(1);
+    unk_178->setVisible(0);
+    unk_17C->setVisible(0);
 }
 
 void Unk_020b7068::func_020b5774(int i) {
     setName(i);
-    unk_174->func_0208c4d8(1);
-    unk_178->func_0208c4d8(0);
-    unk_17C->func_0208c4d8(0);
-    unk_174->func_0208c4d8(0);
-    unk_178->func_0208c4d8(1);
+    unk_174->setVisible(1);
+    unk_178->setVisible(0);
+    unk_17C->setVisible(0);
+    unk_174->setVisible(0);
+    unk_178->setVisible(1);
 }
 
 void Unk_020b7068::func_020b561c(int i) {
     setName(i);
-    unk_174->func_0208c4d8(1);
-    unk_178->func_0208c4d8(0);
-    unk_17C->func_0208c4d8(0);
-    unk_174->func_0208c4d8(0);
-    unk_17C->func_0208c4d8(1);
+    unk_174->setVisible(1);
+    unk_178->setVisible(0);
+    unk_17C->setVisible(0);
+    unk_174->setVisible(0);
+    unk_17C->setVisible(1);
 }
 
 void Unk_020b7068::func_020b55cc() {
@@ -497,18 +497,18 @@ void Unk_020b7068::func_020b536c(int i) {
     if (row == -1) {
         return;
     }
-    unk_180[row]->setUnk46(f1);
+    unk_180[row]->setCell(f1);
     unk_180[row]->unk_10 = unk_250;
-    unk_180[row]->unk_4D = i == unk_1B4 ? 2 : 0;
-    unk_190[row]->setUnk46(f2);
+    unk_180[row]->paletteOffset = i == unk_1B4 ? 2 : 0;
+    unk_190[row]->setCell(f2);
     unk_190[row]->unk_10 = lo != 0 && unk_250 ? 1 : 0;
-    Unk_02070894* a = unk_180[row].ptr;
-    Unk_02070894* b = unk_190[row].ptr;
+    Visual2dSprite* a = unk_180[row].ptr;
+    Visual2dSprite* b = unk_190[row].ptr;
     // REVISIT: the position read and written through pointers to the two words (the ROM's add #44 / ldr [rX, #4]).
-    Unk_Vec2* p = (Unk_Vec2*)&a->unk_2C;
-    q = (Unk_Vec2*)&b->unk_2C;
+    Unk_Vec2* p = (Unk_Vec2*)&a->x;
+    q = (Unk_Vec2*)&b->x;
     y = p->y;
     q->x = p->x + (fx32)((hi << 15) + 0.5);
     q->y = y;
-    unk_190[row]->unk_4D = i == unk_1B4 ? 2 : 0;
+    unk_190[row]->paletteOffset = i == unk_1B4 ? 2 : 0;
 }

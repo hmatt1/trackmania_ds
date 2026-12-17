@@ -1,7 +1,7 @@
 // 0x020a7318..0x020a759c (.text), 0x020e2064..0x020e2074 (.data): one translation unit, ARM.
 //
 // Unk_027e0ba4 (data_027e0ba4, made and deleted in src/unk_02091efc.cpp): seven words it fills from a table of two
-// modes (func_020a7338) and three bytes it sets from them each frame through data_020e54c0's vf2 (func_020a743c,
+// modes (func_020a7338) and three bytes it sets from them each frame through inputDevice's vf2 (func_020a743c,
 // called from ITCM). The eight empty functions before it are called only from overlay 2; their parameters are not
 // known. The functions come in the reverse of their order here. Names are placeholders.
 // DTCM .bss 0x027e0ba4: data_027e0ba4 itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
@@ -76,21 +76,21 @@ void func_020a7518(Unk_027e0ba4* p) {
 }
 
 void func_020a743c(Unk_027e0ba4* p) {
-    Unk_020e54c0* in = data_020e54c0;
+    Input* in = inputDevice;
     p->unk_04 = 0;
     p->unk_05 = 0;
     p->unk_06 = 0;
-    if (p->unk_14 != 0x800000 && in->vf2(p->unk_14)) {
+    if (p->unk_14 != 0x800000 && in->isHeld(p->unk_14)) {
         p->unk_05 = 0xff;
     }
-    if (p->unk_10 != 0x800000 && in->vf2(p->unk_10)) {
+    if (p->unk_10 != 0x800000 && in->isHeld(p->unk_10)) {
         p->unk_04 = 0xff;
     }
-    if (p->unk_1C != 0x800000 && in->vf2(p->unk_1C)) {
+    if (p->unk_1C != 0x800000 && in->isHeld(p->unk_1C)) {
         p->unk_06 = 0x7f;
         return;
     }
-    if (p->unk_20 != 0x800000 && in->vf2(p->unk_20)) {
+    if (p->unk_20 != 0x800000 && in->isHeld(p->unk_20)) {
         p->unk_06 = -0x7f;
     }
 }

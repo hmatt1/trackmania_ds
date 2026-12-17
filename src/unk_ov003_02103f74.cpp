@@ -21,14 +21,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 extern Unk_02042720* data_020ffdc8;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp): the platform and puzzle modes are open
 BOOL isPlatformModeOpen(Progression* p);
@@ -56,7 +56,7 @@ struct SoloMenuScreen : FrontEndMenuScreen {
     SoloMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~SoloMenuScreen() {}
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GameModeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int i);
@@ -69,9 +69,9 @@ struct SoloMenuScreen : FrontEndMenuScreen {
 
 SoloMenuScreen::SoloMenuScreen() : FrontEndMenuScreen(0x5c) {}
 
-void SoloMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void SoloMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "SoloMenuTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SoloMenuTitle"));
 }
 
 void SoloMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {

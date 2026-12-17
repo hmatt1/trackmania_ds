@@ -57,11 +57,11 @@ struct Unk_020f35e0 {
     static Unk_020f35e0* getInstance();
 };
 
-struct Unk_020ffc08 {
+struct UiFactory {
     u8 unk_00[0x30];
-    Unk_020ffc08();
+    UiFactory();
 };
-extern Unk_020ffc08* data_020ffc08;
+extern UiFactory* uiFactory;
 
 struct Unk_020ded30 {
     virtual ~Unk_020ded30();
@@ -100,24 +100,24 @@ struct Unk_020ded30 {
 // REVISIT: stand-ins for classes other units declare in their .cpp files (src/unk_02053314.cpp,
 // src/unk_0205cc9c.cpp, src/unk_02091b64.cpp, src/unk_02063748.cpp, src/unk_02088700.cpp, src/unk_0206472c.cpp):
 // only the size, the constructor and the slots NitroMain uses.
-struct Unk_02053780 : Unk_020e54c0 {
+struct PadTouchInput : Input {
     u8 unk_04[0x2c - 4];
-    Unk_02053780();
-    virtual ~Unk_02053780();
-    virtual BOOL vf2(int arg);
-    virtual void vf3(int arg);
-    virtual BOOL vf4(int arg);
-    virtual BOOL vf5(int arg);
-    virtual u16 vf6();
-    virtual u16 vf7();
-    virtual void vf8(int a, int b);
-    virtual u8 vf9();
-    virtual void vf10(int i, s32* x, s32* y);
-    virtual s32 vf11();
-    virtual BOOL vf12();
-    virtual BOOL vf13();
-    virtual void vf14();
-    BOOL func_020536c0();
+    PadTouchInput();
+    virtual ~PadTouchInput();
+    virtual BOOL isHeld(int arg);
+    virtual void ignoreUntilReleased(int arg);
+    virtual BOOL isPressed(int arg);
+    virtual BOOL isReleased(int arg);
+    virtual u16 getPreviousKeys();
+    virtual u16 getKeys();
+    virtual void setTouchMode(int a, int b);
+    virtual u8 isTouching();
+    virtual void getTouchPoint(int i, s32* x, s32* y);
+    virtual s32 getTouchPointCount();
+    virtual BOOL isTouchStarted();
+    virtual BOOL isTouchEnded();
+    virtual void update();
+    BOOL initTouchPanel();
 };
 
 struct Unk_0204382c {
@@ -184,7 +184,7 @@ Unk_020def3c* func_020689e8();
 // Other objects' singletons and globals (all in .bss gaps but data_020ffc4c, data_020fc1b0).
 extern Unk_020f35e8* data_020ff964;
 extern "C" GraphicsManager* data_027e04a0;
-extern Unk_02053780* data_027e0504;
+extern PadTouchInput* padTouchInput;
 extern Unk_0204382c* data_020f5730;
 extern "C" Unk_02091c98* data_020ffc4c;
 extern "C" Unk_020fc1b0* data_020fc1b0;
@@ -193,11 +193,11 @@ extern Unk_020dee90* data_027e088c;
 
 // The singletons NitroMain makes on first use (the frame loop does it again for three of them).
 // REVISIT: names and places are ours; the originals were probably the classes' own getInstance functions.
-static inline Unk_02053780* Unk_027e0504_get() {
-    if (data_027e0504 == 0) {
-        data_027e0504 = new Unk_02053780();
+static inline PadTouchInput* Unk_027e0504_get() {
+    if (padTouchInput == 0) {
+        padTouchInput = new PadTouchInput();
     }
-    return data_027e0504;
+    return padTouchInput;
 }
 
 inline Unk_02091c98* Unk_02091c98::getInstance() {
@@ -315,7 +315,7 @@ void NitroMain(void) {
         data_027e04a0 = new GraphicsManager();
     }
     data_027e04a0->func_0204d8e4();
-    Unk_027e0504_get()->func_020536c0();
+    Unk_027e0504_get()->initTouchPanel();
     func_02068a18();
     func_020689e8()->func_02067da4(0);
     if (!data_020f35ec->vf6()) {
@@ -336,8 +336,8 @@ void NitroMain(void) {
     if (data_020ffc44 == 0) {
         data_020ffc44 = new Unk_020ffc44();
     }
-    if (data_020ffc08 == 0) {
-        data_020ffc08 = new Unk_020ffc08();
+    if (uiFactory == 0) {
+        uiFactory = new UiFactory();
     }
     Unk_020fc1b0_get();
     Unk_020f35e0::getInstance()->vf0();
@@ -371,7 +371,7 @@ void NitroMain(void) {
         }
         u32 frames = data_027e048c;
         data_027e048c = 0;
-        Unk_027e0504_get()->vf14();
+        Unk_027e0504_get()->update();
         Unk_020f35e0::getInstance()->vf1(frames);
         if (Unk_020f35e0::getInstance()->vf3() && data_027e048c == 0) {
             OS_WaitVBlankIntr();

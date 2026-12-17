@@ -43,15 +43,15 @@ struct ProfileSlotMenuScreen {
     static void func_0211e25c(u8 profile);
 };
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_020f3630* data_020f3630;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void func_0209763c(int a, int b, int c, int d);
 void func_020b0750(char* s);
@@ -75,7 +75,7 @@ void func_ov003_0211b558(const char* name);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -93,13 +93,13 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     virtual ~ProfileSelectScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
     virtual BOOL onBack();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 
-    void func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Unk_02090a08> b);
+    void func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Menu> b);
 };
 
 #include <nitro/codereset.h>
@@ -152,18 +152,18 @@ void ProfileSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0
     p->unk_14 = 1;
 }
 
-void ProfileSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ProfileSelectMenuTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileSelectMenuTitle"));
     for (int i = 0; i < unk_70.size(); i++) {
-        Unk_0208e034* n0 = unk_70[(u32)i].unk_00.ptr;
-        n0->unk_30.x = FX32_CONST(256);
-        n0->unk_30.y = FX32_CONST(50);
-        unk_70[(u32)i].unk_00->func_0208c7bc(0, UNK_OV003_0211E68C_FX(i * 52 + 4));
-        fx32 w = unk_70[(u32)i].unk_04->unk_30.x;
-        fx32 y = unk_70[(u32)i].unk_04->unk_30.y;
-        unk_70[(u32)i].unk_04->func_0208c7bc(FX32_CONST(247) - w, y + UNK_OV003_0211E68C_FX(i * 52));
-        unk_70[(u32)i].unk_08->func_0208c7bc(FX32_CONST(219) - w, UNK_OV003_0211E68C_FX(i * 52) + FX32_CONST(9));
+        MenuNode* n0 = unk_70[(u32)i].unk_00.ptr;
+        n0->size.x = FX32_CONST(256);
+        n0->size.y = FX32_CONST(50);
+        unk_70[(u32)i].unk_00->setPos(0, UNK_OV003_0211E68C_FX(i * 52 + 4));
+        fx32 w = unk_70[(u32)i].unk_04->size.x;
+        fx32 y = unk_70[(u32)i].unk_04->size.y;
+        unk_70[(u32)i].unk_04->setPos(FX32_CONST(247) - w, y + UNK_OV003_0211E68C_FX(i * 52));
+        unk_70[(u32)i].unk_08->setPos(FX32_CONST(219) - w, UNK_OV003_0211E68C_FX(i * 52) + FX32_CONST(9));
     }
 }
 
@@ -182,15 +182,15 @@ BOOL ProfileSelectScreen::onBack() {
     return FALSE;
 }
 
-void ProfileSelectScreen::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Unk_02090a08> b) {
+void ProfileSelectScreen::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Menu> b) {
     SaveTables* q = saveTables;
-    Unk_020ffc08* m = data_020ffc08;
+    UiFactory* m = uiFactory;
     u8 cur = q->profile;
     q->profile = profile;
     Unk_020b00a4* rec = (Unk_020b00a4*)UNK_OV003_0211E68C_REC(q, 0);
     if (!rec->unk_2C) {
         items->push_back(Unk_020d1c4c("ProfileSelectNewSlot", 8, 0, 0, 0, 0));
-        b.ptr->func_0209073c(func_02091010(data_020ffc08, "ProfileSelectBlankSlot", FX32_CONST(247),
+        b.ptr->addNode(makeTextByName(uiFactory, "ProfileSelectBlankSlot", FX32_CONST(247),
                                            UNK_OV003_0211E68C_FX((profile + 1) * 52 - 5), 1, 2, 0, FX32_CONST(252)));
     } else {
         items->push_back(Unk_020d1c4c(rec->unk_2D, 0x91, 0, 0, 0, 0));
@@ -199,7 +199,7 @@ void ProfileSelectScreen::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* it
                             &Unk_Vec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));
         char coins[12];
         func_0208a344(coins, 10, "[%uc]", ((Unk_020cc8b0*)UNK_OV003_0211E68C_REC(q, 2))->func_020cc2a4(3));
-        b.ptr->func_0209073c(func_02090fa4(m, coins, FX32_CONST(3), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 7), 1, 0, 0,
+        b.ptr->addNode(makeText(m, coins, FX32_CONST(3), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 7), 1, 0, 0,
                                            FX32_CONST(252)));
     }
     q->profile = cur;

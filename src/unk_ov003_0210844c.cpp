@@ -27,17 +27,17 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_02097604(s32 error, int b, int c, int d);
 }
 
@@ -68,10 +68,10 @@ struct SendTrackScreen : FrontEndScreen {
     s32 unk_58;                    // 0 no track, 3 waiting for a client, 4 connecting, 5 sending, 6 done
     s32 unk_5C;                    // the key (1000, 1001), -1: none
     u8 unk_60;                     // leaving (waits for the trees to stop moving)
-    Unk_Ptr<Unk_0208e034> unk_64;  // the back button
-    Unk_Ptr<Unk_0208e034> unk_68;
-    Unk_Ptr<Unk_0208fd8c> unk_6C;  // "NetShareHostNone" / "NetShareActive" / "NetShareComplete"
-    Unk_Ptr<Unk_0208fd8c> unk_70;  // "NetShareWaitClients"
+    Unk_Ptr<MenuNode> unk_64;  // the back button
+    Unk_Ptr<MenuNode> unk_68;
+    Unk_Ptr<TextNode> unk_6C;  // "NetShareHostNone" / "NetShareActive" / "NetShareComplete"
+    Unk_Ptr<TextNode> unk_70;  // "NetShareWaitClients"
     s32 unk_74;                    // the next piece (twice each, 0..15)
     s32 unk_78;                    // the sender's number in the pieces
     s32 unk_7C;                    // frames left to connect
@@ -84,7 +84,7 @@ struct SendTrackScreen : FrontEndScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -123,9 +123,9 @@ void SendTrackScreen::enter(int arg) {
         s->func_02041114(i, name);
     }
     if (has == 0) {
-        unk_64->func_0208c4d8(0);
+        unk_64->setVisible(0);
         unk_58 = 0;
-        unk_6C->func_0208fd64("NetShareHostNone");
+        unk_6C->setTextByName("NetShareHostNone");
         return;
     }
     func_02108580();
@@ -133,35 +133,35 @@ void SendTrackScreen::enter(int arg) {
 
 void SendTrackScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
-    unk_70 = (Unk_0208fd8c*)0;
-    unk_6C = (Unk_0208fd8c*)0;
-    unk_64 = (Unk_0208e034*)0;
-    unk_68 = (Unk_0208e034*)0;
+    unk_70 = (TextNode*)0;
+    unk_6C = (TextNode*)0;
+    unk_64 = (MenuNode*)0;
+    unk_68 = (MenuNode*)0;
 }
 
-void SendTrackScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffc08* m = data_020ffc08;
+void SendTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiFactory* m = uiFactory;
     unk_2F = 1;
     unk_30 = 1;
     unk_30 = 0;
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "NetShareHostTitle"));
-    unk_64 = func_020acddc(data_020ffcac, 0x17);
-    b.ptr->func_0209073c(unk_64);
-    unk_68 = func_020acd98(data_020ffcac, 0x19);
-    b.ptr->func_0209073c(unk_68);
-    unk_70 = func_02091010(m, "NetShareWaitClients", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
-    unk_70->func_0208c4d8(0);
-    b.ptr->func_0209073c(func_0208f868(unk_70.ptr));
-    unk_6C = func_02091010(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
-    b.ptr->func_0209073c(func_0208f868(unk_6C.ptr));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareHostTitle"));
+    unk_64 = makeAButton(uiSpriteTable, 0x17);
+    b.ptr->addNode(unk_64);
+    unk_68 = makeBButton(uiSpriteTable, 0x19);
+    b.ptr->addNode(unk_68);
+    unk_70 = makeTextByName(m, "NetShareWaitClients", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
+    unk_70->setVisible(0);
+    b.ptr->addNode(func_0208f868(unk_70.ptr));
+    unk_6C = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
+    b.ptr->addNode(func_0208f868(unk_6C.ptr));
 }
 
 static void Unk_ov003_0210844c_done(SendTrackScreen* s);
 
 void SendTrackScreen::updateScreen(int arg) {
     Unk_020f35ec* w = data_020f35ec;
-    func_020d0714().ptr->func_020901f8();
-    s32 key = func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    s32 key = func_020d06f4().ptr->update();
     if (key != -1 && unk_5C == -1) {
         unk_5C = key;
     }
@@ -170,14 +170,14 @@ void SendTrackScreen::updateScreen(int arg) {
     switch (unk_58) {
     case 0:
         if (unk_60 != 0) {
-            if (!func_020d06f4()->unk_08->func_0208c558() && !func_020d0714()->unk_08->func_0208c558()) {
+            if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
                 goTo(0x38, 0, 0, 0, 1);
                 return;
             }
         } else if (unk_5C == 1001) {
             unk_60 = 1;
-            func_020d06f4()->func_02090120(0xc);
-            func_020d0714()->func_02090120(0xc);
+            func_020d06f4()->slideOut(0xc);
+            func_020d0714()->slideOut(0xc);
         }
         break;
     case 3:
@@ -187,12 +187,12 @@ void SendTrackScreen::updateScreen(int arg) {
             return;
         }
         if (unk_60 != 0) {
-            if (!func_020d06f4()->unk_08->func_0208c558() && !func_020d0714()->unk_08->func_0208c558()) {
+            if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
                 if (unk_5C == 1001) {
                     goTo(0x38, 0, 0, 0, 1);
                     return;
                 }
-                unk_70->func_0208c4d8(0);
+                unk_70->setVisible(0);
                 unk_5C = -1;
                 unk_60 = 0;
                 unk_7C = 180;
@@ -221,10 +221,10 @@ void SendTrackScreen::updateScreen(int arg) {
             w->vf42(1);
             w->vf26();
             s32 n = unk_84;
-            unk_64->func_0208c4d8(0);
-            unk_70->func_0208c4d8(0);
-            unk_6C->func_0208c4d8(1);
-            unk_6C->func_0208fd64("NetShareActive");
+            unk_64->setVisible(0);
+            unk_70->setVisible(0);
+            unk_6C->setVisible(1);
+            unk_6C->setTextByName("NetShareActive");
             unk_74 = 0;
             unk_80 = 1;
             unk_78 = n;
@@ -242,7 +242,7 @@ void SendTrackScreen::updateScreen(int arg) {
     case 5:
         if (unk_60 != 0) {
             if (lost) {
-                if (!func_020d06f4()->unk_08->func_0208c558() && !func_020d0714()->unk_08->func_0208c558()) {
+                if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
                     goTo(0x38, 0, 0, 0, 1);
                     return;
                 }
@@ -250,8 +250,8 @@ void SendTrackScreen::updateScreen(int arg) {
         } else {
             if (unk_5C == 1001) {
                 unk_60 = 1;
-                func_020d06f4()->func_02090120(0xc);
-                func_020d0714()->func_02090120(0xc);
+                func_020d06f4()->slideOut(0xc);
+                func_020d0714()->slideOut(0xc);
                 w->vf18();
                 return;
             }
@@ -289,8 +289,8 @@ void SendTrackScreen::func_02108580() {
     memcpy(info.unk_00, d.trackName, sizeof(info.unk_00));
     info.unk_0B = 1;
     w->vf13(0, 0, name, &info, 0xe);
-    unk_70->func_0208c4d8(1);
-    unk_64->func_0208c4d8(0);
+    unk_70->setVisible(1);
+    unk_64->setVisible(0);
     unk_32 = 1;
     unk_5C = -1;
     unk_60 = 0;
@@ -353,11 +353,11 @@ static void Unk_ov003_0210844c_done(SendTrackScreen* s) {
     s->unk_30 = 0;
     s->unk_32 = 0;
     data_020f35ec->vf18();
-    s->unk_6C->func_0208fd64("NetShareComplete");
+    s->unk_6C->setTextByName("NetShareComplete");
     s->unk_5C = -1;
     s->unk_58 = 6;
-    s->unk_64->func_0208c4d8(1);
-    s->unk_68->func_0208c4d8(0);
+    s->unk_64->setVisible(1);
+    s->unk_68->setVisible(0);
 }
 
 #include <nitro/code32.h>

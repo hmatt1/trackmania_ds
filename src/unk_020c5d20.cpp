@@ -22,13 +22,13 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
 // data_027e0c00's functions (overlay 3, ARM)
 void func_ov003_0211bc90(Unk_027e0c00* o, s32 v);
@@ -56,7 +56,7 @@ struct Unk_020c5ff8 : FrontEndSavedTrackScreen {
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_020c5ff8() {}
     virtual void enter(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SaveLoadChallengeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
     virtual BOOL onItemChosen(int i);
@@ -117,9 +117,9 @@ void Unk_020c5ff8::enter(int arg) {
     }
 }
 
-void Unk_020c5ff8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020c5ff8::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndSavedTrackScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "LoadChallengeButton"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "LoadChallengeButton"));
 }
 
 BOOL Unk_020c5ff8::onItemChosen(int i) {

@@ -33,10 +33,10 @@ extern Unk_Vec2 data_020ffd1c;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -71,8 +71,8 @@ void Unk_020b1770::func_020b1628(int mode) {
         break;
     }
     for (u32 i = 0; i < 3; i++) {
-        unk_04[i] = new (data_020fbef4) Unk_02070894(cell, palette, flag, 0x32, 0);
-        unk_04[i]->setUnk2C(0xfc000, 0xb3000);
+        unk_04[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
+        unk_04[i]->setPos(0xfc000, 0xb3000);
         unk_04[i]->unk_10 = 0;
         layer->func_02057ba4(unk_04[i].ptr);
     }
@@ -124,9 +124,9 @@ void Unk_020b1770::func_020b1454() {
                     d[j] = 0;
                 }
                 unk_04[j]->unk_10 = 1;
-                unk_04[j]->setUnk46(d[j]);
+                unk_04[j]->setCell(d[j]);
                 x -= (fx32)((data_020db504[d[j]] << 12) + 0.5);
-                unk_04[j]->setUnk2C(x, 0xb3000);
+                unk_04[j]->setPos(x, 0xb3000);
             }
         }
     }

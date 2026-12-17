@@ -50,13 +50,13 @@ struct CreditsScreen : ScrollingTextScreen {
 
 #include <nitro/codereset.h>
 
-// REVISIT: a counted pointer to a text node, as Unk_Ptr<Unk_0208e034> but released as Unk_020ba574_Ptr is (the count
+// REVISIT: a counted pointer to a text node, as Unk_Ptr<MenuNode> but released as Unk_020ba574_Ptr is (the count
 // decremented through the slot read again, tested through the value read before), as vf15's ROM has it; vf15 passes
 // it to push_back as the Unk_Ptr it is laid out as. With Unk_Ptr the release uses one register. What the original had
 // is not known.
 struct Unk_ov003_0210abf0_Text {
-    Unk_0208e034* ptr;
-    Unk_ov003_0210abf0_Text(Unk_0208e034* p) : ptr(p) {
+    MenuNode* ptr;
+    Unk_ov003_0210abf0_Text(MenuNode* p) : ptr(p) {
         if (ptr != 0) {
             Unk_addRef(ptr);
         }
@@ -66,10 +66,10 @@ struct Unk_ov003_0210abf0_Text {
             Unk_release(ptr, (Unk_020065f0**)&ptr);
         }
     }
-    Unk_0208e034* operator->() const { return ptr; }
+    MenuNode* operator->() const { return ptr; }
 };
 
-extern "C" Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign,
+extern "C" TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign,
                                        s32 valign, fx32 width);
 
 CreditsScreen::CreditsScreen() : ScrollingTextScreen(0x53), unk_88(0) {}
@@ -89,7 +89,7 @@ void CreditsScreen::update(int arg) {
 }
 
 void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
-    Unk_020ffc08* m = data_020ffc08;
+    UiFactory* m = uiFactory;
     Unk_020ffbe0* t = data_020ffbe0;
     texts->reserve(320);
     fx32 y = FX32_CONST(352);
@@ -109,9 +109,9 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
         }
         // REVISIT: the ROM reads the byte unsigned here (ldrb), signed in the test above.
         if (*(const u8*)s != 0) {
-            Unk_ov003_0210abf0_Text text = func_02090fa4(m, s, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
+            Unk_ov003_0210abf0_Text text = makeText(m, s, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
             texts->push_back(*(const Unk_0208e034_Link*)&text);
-            y += text->unk_30.y + FX32_ONE;
+            y += text->size.y + FX32_ONE;
         }
     }
 }

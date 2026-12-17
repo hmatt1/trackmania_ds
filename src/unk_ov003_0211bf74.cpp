@@ -3,7 +3,7 @@
 // SplashScreen, the splash screens (one of the classes 0x02042b70 creates, src/unk_02042a10.cpp), derived
 // from GameState directly. Its constructor fills a vector of records (a picture or a video for each screen, the
 // time shown, whether a press skips it) by the region (data_020f35e0's func_0203e0a0); vf4 runs them, fading the
-// screens' brightness (data_020ffc44) between them and the backgrounds through the cross-fader (data_027e0bfc), and
+// screens' brightness (data_020ffc44) between them and the backgrounds through the cross-fader (backgroundFader), and
 // goes on to 1 after the last. The vector's out-of-line members (MSL) follow the constructor. The functions come in
 // the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211bf74_notes.md. Names are placeholders except where the code shows what a thing
@@ -23,16 +23,16 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: the cross-fader data_027e0bfc (overlay 3, draft docs/drafts/unk_ov003_02115570.cpp.txt), only what this
+// REVISIT: the cross-fader backgroundFader (overlay 3, draft docs/drafts/unk_ov003_02115570.cpp.txt), only what this
 // unit uses: its two parts' backgrounds (0x18 bytes each, unk_08 the fade left).
-struct Unk_027e0bfc_Bg {
+struct BackgroundFaderScreen {
     u8 unk_00[0x08];
     s32 unk_08;
     u8 unk_0C[0x18 - 0x0C];
 };
-struct Unk_027e0bfc {
-    virtual ~Unk_027e0bfc();
-    Unk_027e0bfc_Bg unk_04[2];
+struct BackgroundFader {
+    virtual ~BackgroundFader();
+    BackgroundFaderScreen unk_04[2];
 };
 
 // src/unk_020437a0.cpp: a timer (fx32 seconds) and its direction.
@@ -52,13 +52,13 @@ struct Unk_ov003_0211bf74_Video {
 };
 
 extern "C" {
-extern Unk_027e0bfc* data_027e0bfc;
+extern BackgroundFader* backgroundFader;
 
 // the cross-fader's (overlay 3, ARM)
-void func_ov003_02115570(Unk_027e0bfc* o);
-void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int frames);
-void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int layer);
+void updateBackgroundFades(BackgroundFader* o);
+void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);
+void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----
@@ -128,8 +128,8 @@ void SplashScreen::enter(int arg) {
 }
 
 void SplashScreen::update(int arg) {
-    Unk_027e0bfc* f = data_027e0bfc;
-    func_ov003_02115570(f);
+    BackgroundFader* f = backgroundFader;
+    updateBackgroundFades(f);
     switch (unk_10) {
     case 0:
         if (!data_020ffc44->unk_1D && f->unk_04[0].unk_08 <= 0 && f->unk_04[1].unk_08 <= 0) {
@@ -138,7 +138,7 @@ void SplashScreen::update(int arg) {
         break;
     case 1:
         unk_28.func_020437a0(1);
-        if (data_020e54c0->vf4(1) || data_020e54c0->vf12()) {
+        if (inputDevice->isPressed(1) || inputDevice->isTouchStarted()) {
             Rec* rec = &unk_14[unk_20];
             if (rec->unk_0D && unk_28.unk_00 >= rec->unk_08) {
                 if (unk_20 + 1 >= unk_14.size() || unk_14[unk_20 + 1].unk_0C || unk_24) {
@@ -200,7 +200,7 @@ void SplashScreen::func_0211c0a4(BOOL last) {
 
 void SplashScreen::func_0211bf74(const Rec* rec, BOOL fade) {
     GraphicsManagerBase* g = graphicsManager;
-    Unk_027e0bfc* f = data_027e0bfc;
+    BackgroundFader* f = backgroundFader;
     g->releaseAllMaps();
     if (rec->unk_0C && !unk_24) {
         g->vf2(7);
@@ -214,20 +214,20 @@ void SplashScreen::func_0211bf74(const Rec* rec, BOOL fade) {
         v->vf4();
     } else if (rec->unk_00 != "") {
         if (fade) {
-            func_ov003_02115794(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), 0x13);
+            fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), 0x13);
         } else {
-            func_ov003_02115b94(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), -1);
+            showBackground(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), -1);
         }
     } else {
-        func_ov003_021159f8(f, &f->unk_04[0]);
+        removeBackgrounds(f, &f->unk_04[0]);
     }
     if (rec->unk_04 != "") {
         if (fade) {
-            func_ov003_02115794(f, &f->unk_04[1], NameId<MapNames>(rec->unk_04), 0x13);
+            fadeToBackground(f, &f->unk_04[1], NameId<MapNames>(rec->unk_04), 0x13);
         } else {
-            func_ov003_02115b94(f, &f->unk_04[1], NameId<MapNames>(rec->unk_04), -1);
+            showBackground(f, &f->unk_04[1], NameId<MapNames>(rec->unk_04), -1);
         }
     } else {
-        func_ov003_021159f8(f, &f->unk_04[1]);
+        removeBackgrounds(f, &f->unk_04[1]);
     }
 }

@@ -15,12 +15,12 @@ struct Unk_020b86ec {
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
-    Unk_Ptr<Unk_0208fd8c> unk_18;
-    Unk_Ptr<Unk_0208fd8c> unk_1C;
-    Unk_Ptr<Unk_0208fd8c> unk_20;
-    Unk_Ptr<Unk_0208fd8c> unk_24;
-    Unk_Ptr<Unk_0208fd8c> unk_28;
-    Unk_Ptr<Unk_0208fd8c> unk_2C;
+    Unk_Ptr<TextNode> unk_18;
+    Unk_Ptr<TextNode> unk_1C;
+    Unk_Ptr<TextNode> unk_20;
+    Unk_Ptr<TextNode> unk_24;
+    Unk_Ptr<TextNode> unk_28;
+    Unk_Ptr<TextNode> unk_2C;
 
     Unk_020b86ec();
     ~Unk_020b86ec();

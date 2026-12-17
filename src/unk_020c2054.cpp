@@ -20,7 +20,7 @@ struct Unk_ov002_0212e240 {
 extern "C" {
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -35,7 +35,7 @@ struct Unk_020c2218 : MenuScreen {
     virtual BOOL onBack();
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual const char* topScreenCells();
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 // REVISIT: the string comes from an inline function, as in src/unk_020c5718.cpp (named for this file, so that the
@@ -51,9 +51,9 @@ void Unk_020c2218::update(int arg) {
     MenuScreen::update(arg);
 }
 
-void Unk_020c2218::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020c2218::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    b.ptr->func_0209073c(func_02091010(data_020ffc08, "QueryClearAll", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
+    b.ptr->addNode(makeTextByName(uiFactory, "QueryClearAll", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }
 
 void Unk_020c2218::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {

@@ -4,7 +4,7 @@
 // The network error screen: NetworkErrorScreen (index 0x3c), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Its vf8 shows "NetworkErrorTitle" and, while the wireless layer's vf6 is set,
 // "NetError"; otherwise "NetErrorOkWifi" (the network layer on its second backend) or "NetErrorOk" and the OK button
-// (func_020acddc(.., 0x17)), on which vf7 clears three of the network game's flags and goes back to the multiplayer
+// (makeAButton(.., 0x17)), on which vf7 clears three of the network game's flags and goes back to the multiplayer
 // menu (0x34). Like the multiplayer menu (src/unk_ov003_02104afc.cpp) it declares no destructor: the implicit one's
 // copies (D1, D0, Thumb) come first, then the copies of vf10 and vf11 (ARM, inline functions defined out of the class
 // in an ARM block at the end, vf11 first), then its Thumb functions in the reverse of their order here.
@@ -24,15 +24,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
-struct Unk_020ffc08;
+struct UiSpriteTable;
+struct UiFactory;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
-extern Unk_020ffc08* data_020ffc08;
+extern UiSpriteTable* uiSpriteTable;
+extern UiFactory* uiFactory;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
-Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
+TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -43,30 +43,30 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 struct NetworkErrorScreen : FrontEndScreen {
     NetworkErrorScreen();
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
 
 NetworkErrorScreen::NetworkErrorScreen() : FrontEndScreen(0x3c) {}
 
-void NetworkErrorScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffcac* c = data_020ffcac;
-    a.ptr->func_0209073c(func_020acbd8(c, "NetworkErrorTitle"));
+void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    UiSpriteTable* c = uiSpriteTable;
+    a.ptr->addNode(makeFittedTextByName(c, "NetworkErrorTitle"));
     if (data_020f35ec->vf6()) {
-        b.ptr->func_0209073c(
-            func_02091010(data_020ffc08, "NetError", FX32_CONST(128), FX32_CONST(78), 1, 1, 0, FX32_CONST(252)));
+        b.ptr->addNode(
+            makeTextByName(uiFactory, "NetError", FX32_CONST(128), FX32_CONST(78), 1, 1, 0, FX32_CONST(252)));
     } else {
         const char* ok = data_020ffc5c->unk_00 != 0 ? "NetErrorOkWifi" : "NetErrorOk";
-        b.ptr->func_0209073c(
-            func_02091010(data_020ffc08, ok, FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252)));
-        b.ptr->func_0209073c(func_020acddc(c, 0x17));
+        b.ptr->addNode(
+            makeTextByName(uiFactory, ok, FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252)));
+        b.ptr->addNode(makeAButton(c, 0x17));
     }
 }
 
 void NetworkErrorScreen::updateScreen(int arg) {
-    func_020d0714().ptr->func_020901f8();
-    s32 r = func_020d06f4().ptr->func_020901f8();
+    func_020d0714().ptr->update();
+    s32 r = func_020d06f4().ptr->update();
     if (!data_020f35ec->vf6() && r == 1000) {
         Unk_020f3618* s = data_020f3618;
         s->unk_B3 = 0;

@@ -245,8 +245,8 @@ void PuzzleTestDrive::update(int arg) {
         updateCountdown();
     }
     Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
-    Unk_020e54c0* in = data_020e54c0;
-    if (unk_23 && in->vf4(8) && !in->vf2(0x100)) {
+    Input* in = inputDevice;
+    if (unk_23 && in->isPressed(8) && !in->isHeld(0x100)) {
         if (fullRun) {
             if (!finished) {
                 stateMachine->setNextState(0x50);

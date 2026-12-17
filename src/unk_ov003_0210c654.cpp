@@ -22,11 +22,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 }
 
 // ---- the unit ----
@@ -37,7 +37,7 @@ Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
 //   Unk_ov003_0210c7f4.
 struct StatisticsMenuScreen : FrontEndMenuScreen {
     StatisticsMenuScreen();
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
@@ -45,9 +45,9 @@ struct StatisticsMenuScreen : FrontEndMenuScreen {
 
 StatisticsMenuScreen::StatisticsMenuScreen() : FrontEndMenuScreen(0x88) {}
 
-void StatisticsMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void StatisticsMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "StatisticsMenuTitle"));
+    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "StatisticsMenuTitle"));
 }
 
 void StatisticsMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {

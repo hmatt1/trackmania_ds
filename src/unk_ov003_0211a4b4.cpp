@@ -28,17 +28,17 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acddc(Unk_020ffcac* p, int i);
-Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeAButton(UiSpriteTable* p, int i);
+MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_020af8cc(Unk_020b00a4* p, u32 i, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp)
@@ -65,7 +65,7 @@ void func_ov003_0211bd28(Unk_027e0c00* o, s32 v);
 void func_ov003_02111908(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
+Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -74,12 +74,12 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 //   difficulty ("HotseatDifficultyPrefix"..), order; goes on to 0x3a (HotSeatPlayersScreen). Was
 //   Unk_ov003_0211b498.
 struct HotSeatSetupScreen : FrontEndScreen {
-    Unk_Ptr<Unk_0208f1e8> unk_58;  // the game mode (0 tries, 1 time attack)
-    Unk_Ptr<Unk_0208f1e8> unk_5C;  // the time limit
-    Unk_Ptr<Unk_0208f1e8> unk_60;  // the tries
-    Unk_Ptr<Unk_0208f1e8> unk_64;  // the environment
-    Unk_Ptr<Unk_0208f1e8> unk_68;  // the difficulty
-    Unk_Ptr<Unk_0208f1e8> unk_6C;  // the order of the tracks (0 sorted, 1 random, 2 select)
+    Unk_Ptr<ChoiceNode> unk_58;  // the game mode (0 tries, 1 time attack)
+    Unk_Ptr<ChoiceNode> unk_5C;  // the time limit
+    Unk_Ptr<ChoiceNode> unk_60;  // the tries
+    Unk_Ptr<ChoiceNode> unk_64;  // the environment
+    Unk_Ptr<ChoiceNode> unk_68;  // the difficulty
+    Unk_Ptr<ChoiceNode> unk_6C;  // the order of the tracks (0 sorted, 1 random, 2 select)
     s32 unk_70[7];                 // the difficulty of each of unk_68's choices
     s32 unk_8C;                    // how many unk_70 holds
     s32 unk_90;                    // unk_6C's last choice
@@ -89,14 +89,14 @@ struct HotSeatSetupScreen : FrontEndScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "Frontend/Screen/HotSeatTopBG"; }
     virtual const char* bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
     // REVISIT: a slot of its own (no other class of overlay 3 has a 16th); nothing is known to call it.
     virtual s32 vf15() { return 0; }
 
-    void func_0211a4d4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    void func_0211a4d4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 #include <nitro/codereset.h>
@@ -117,12 +117,12 @@ HotSeatSetupScreen::~HotSeatSetupScreen() {}
 void HotSeatSetupScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     if (arg != 0x3a) {
-        unk_58->func_0208ea54(1);
-        unk_5C->func_0208ea54(2);
-        unk_60->func_0208ea54(4);
-        unk_64->func_0208ea54(0);
-        unk_68->func_0208ea54(unk_68->unk_94.size() > 1);
-        unk_6C->func_0208ea54(1);
+        unk_58->setChoice(1);
+        unk_5C->setChoice(2);
+        unk_60->setChoice(4);
+        unk_64->setChoice(0);
+        unk_68->setChoice(unk_68->choices.size() > 1);
+        unk_6C->setChoice(1);
         // REVISIT: i declared before the profile for the ROM's registers (the profile r4, i r5).
         int i;
         SaveTables* q = saveTables;
@@ -140,29 +140,29 @@ void HotSeatSetupScreen::enter(int arg) {
     }
     Unk_027e0c00* o = data_027e0c00;
     BOOL tries = func_ov003_0211bd20(o) != 5;
-    unk_58->func_0208ea54(tries);
+    unk_58->setChoice(tries);
     fx32 limit = FX_Div(func_ov003_0211bce0(o), FX32_CONST(60));
-    unk_5C->func_0208ea54((limit >> FX32_SHIFT) - 1);
-    unk_60->func_0208ea54(func_ov003_0211bcd0(o) - 1);
-    unk_64->func_0208ea54(func_ov003_0211bd10(o));
-    unk_68->func_0208ea54(0);
+    unk_5C->setChoice((limit >> FX32_SHIFT) - 1);
+    unk_60->setChoice(func_ov003_0211bcd0(o) - 1);
+    unk_64->setChoice(func_ov003_0211bd10(o));
+    unk_68->setChoice(0);
     for (int i = 0; i < unk_8C; i++) {
         if (unk_70[i] == func_ov003_0211bd00(o)) {
-            unk_68->func_0208ea54(i);
+            unk_68->setChoice(i);
             break;
         }
     }
-    unk_6C->func_0208ea54(func_ov003_0211bcf0(o));
+    unk_6C->setChoice(func_ov003_0211bcf0(o));
 }
 
 void HotSeatSetupScreen::leave(int arg) {
     Unk_027e0c00* o = data_027e0c00;
-    if (unk_58->unk_A0 == 0) {
+    if (unk_58->choice == 0) {
         func_ov003_0211bd28(o, 5);
     } else {
         func_ov003_0211bd28(o, 4);
     }
-    switch (unk_60->unk_A0) {
+    switch (unk_60->choice) {
     case 0:
         func_ov003_0211bcd8(o, 1);
         break;
@@ -194,7 +194,7 @@ void HotSeatSetupScreen::leave(int arg) {
         func_ov003_0211bcd8(o, 10);
         break;
     }
-    switch (unk_5C->unk_A0) {
+    switch (unk_5C->choice) {
     case 0:
         func_ov003_0211bce8(o, FX32_CONST(60));
         break;
@@ -214,7 +214,7 @@ void HotSeatSetupScreen::leave(int arg) {
         func_ov003_0211bce8(o, FX32_CONST(360));
         break;
     }
-    switch (unk_64->unk_A0) {
+    switch (unk_64->choice) {
     case 0:
         func_ov003_0211bd18(o, 0);
         break;
@@ -225,8 +225,8 @@ void HotSeatSetupScreen::leave(int arg) {
         func_ov003_0211bd18(o, 2);
         break;
     }
-    func_ov003_0211bd08(o, unk_70[unk_68->unk_A0]);
-    switch (unk_6C->unk_A0) {
+    func_ov003_0211bd08(o, unk_70[unk_68->choice]);
+    switch (unk_6C->choice) {
     case 0:
         func_ov003_0211bcf8(o, 0);
         break;
@@ -237,12 +237,12 @@ void HotSeatSetupScreen::leave(int arg) {
         func_ov003_0211bcf8(o, 2);
         break;
     }
-    if (unk_6C->unk_A0 == 0) {
+    if (unk_6C->choice == 0) {
         func_ov003_0211bcc0(o, 5);
         for (int i = 0; i < 5; i++) {
             func_ov003_0211bca8(o, i, i);
         }
-    } else if (unk_6C->unk_A0 == 1) {
+    } else if (unk_6C->choice == 1) {
         func_ov003_0211bcc0(o, 5);
         for (int i = 0; i < 5; i++) {
             s32 r = data_020f35e0->unk_20.func_0205d2ac() & 0x7fff;
@@ -276,85 +276,85 @@ void HotSeatSetupScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-void HotSeatSetupScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "HotseatMenuTitle");
-    a.ptr->func_0209073c(func_0208f868(title.get()));
+void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "HotseatMenuTitle");
+    a.ptr->addNode(func_0208f868(title.get()));
 
-    unk_58 = new Unk_0208f1e8(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
-    unk_58->func_0208f024("HotseatGameModePrefix");
-    unk_58->func_0208ef8c("HotseatGameModeTries");
-    unk_58->func_0208ef8c("HotseatGameModeTimeAttack");
-    b.ptr->func_0209073c(func_020c4198(unk_58.ptr));
+    unk_58 = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
+    unk_58->setLabelByName("HotseatGameModePrefix");
+    unk_58->addChoiceByName("HotseatGameModeTries");
+    unk_58->addChoiceByName("HotseatGameModeTimeAttack");
+    b.ptr->addNode(func_020c4198(unk_58.ptr));
 
-    unk_5C = new Unk_0208f1e8(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 6, 0, FX32_CONST(128));
-    unk_5C->func_0208f024("HotseatTimeLimitPrefix");
-    unk_5C->func_0208ef8c("HotseatTimeLimit_1");
-    unk_5C->func_0208ef8c("HotseatTimeLimit_2");
-    unk_5C->func_0208ef8c("HotseatTimeLimit_3");
-    unk_5C->func_0208ef8c("HotseatTimeLimit_4");
-    unk_5C->func_0208ef8c("HotseatTimeLimit_5");
-    unk_5C->func_0208ef8c("HotseatTimeLimit_6");
-    b.ptr->func_0209073c(func_020c4198(unk_5C.ptr));
+    unk_5C = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 6, 0, FX32_CONST(128));
+    unk_5C->setLabelByName("HotseatTimeLimitPrefix");
+    unk_5C->addChoiceByName("HotseatTimeLimit_1");
+    unk_5C->addChoiceByName("HotseatTimeLimit_2");
+    unk_5C->addChoiceByName("HotseatTimeLimit_3");
+    unk_5C->addChoiceByName("HotseatTimeLimit_4");
+    unk_5C->addChoiceByName("HotseatTimeLimit_5");
+    unk_5C->addChoiceByName("HotseatTimeLimit_6");
+    b.ptr->addNode(func_020c4198(unk_5C.ptr));
 
-    unk_60 = new Unk_0208f1e8(FX32_CONST(128), s_ys[1], FX32_CONST(240), 2, 6, 0, FX32_CONST(128));
-    unk_60->func_0208f024("HotseatTryLimitPrefix");
-    unk_60->func_0208ef8c("HotseatTryLimit_1");
-    unk_60->func_0208ef8c("HotseatTryLimit_2");
-    unk_60->func_0208ef8c("HotseatTryLimit_3");
-    unk_60->func_0208ef8c("HotseatTryLimit_4");
-    unk_60->func_0208ef8c("HotseatTryLimit_5");
-    unk_60->func_0208ef8c("HotseatTryLimit_6");
-    unk_60->func_0208ef8c("HotseatTryLimit_7");
-    unk_60->func_0208ef8c("HotseatTryLimit_8");
-    unk_60->func_0208ef8c("HotseatTryLimit_9");
-    unk_60->func_0208ef8c("HotseatTryLimit_10");
-    b.ptr->func_0209073c(func_020c4198(unk_60.ptr));
+    unk_60 = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 2, 6, 0, FX32_CONST(128));
+    unk_60->setLabelByName("HotseatTryLimitPrefix");
+    unk_60->addChoiceByName("HotseatTryLimit_1");
+    unk_60->addChoiceByName("HotseatTryLimit_2");
+    unk_60->addChoiceByName("HotseatTryLimit_3");
+    unk_60->addChoiceByName("HotseatTryLimit_4");
+    unk_60->addChoiceByName("HotseatTryLimit_5");
+    unk_60->addChoiceByName("HotseatTryLimit_6");
+    unk_60->addChoiceByName("HotseatTryLimit_7");
+    unk_60->addChoiceByName("HotseatTryLimit_8");
+    unk_60->addChoiceByName("HotseatTryLimit_9");
+    unk_60->addChoiceByName("HotseatTryLimit_10");
+    b.ptr->addNode(func_020c4198(unk_60.ptr));
 
-    unk_64 = new Unk_0208f1e8(FX32_CONST(128), s_ys[2], FX32_CONST(240), 3, 3, 0, FX32_CONST(128));
-    unk_64->func_0208f024("HotseatEnvironmentPrefix");
-    unk_64->func_0208ef8c("HotseatEnvironmentStadium");
-    unk_64->func_0208ef8c("HotseatEnvironmentDesert");
-    unk_64->func_0208ef8c("HotseatEnvironmentRally");
-    b.ptr->func_0209073c(func_020c4198(unk_64.ptr));
+    unk_64 = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 3, 3, 0, FX32_CONST(128));
+    unk_64->setLabelByName("HotseatEnvironmentPrefix");
+    unk_64->addChoiceByName("HotseatEnvironmentStadium");
+    unk_64->addChoiceByName("HotseatEnvironmentDesert");
+    unk_64->addChoiceByName("HotseatEnvironmentRally");
+    b.ptr->addNode(func_020c4198(unk_64.ptr));
 
     func_0211a4d4(a, b);
 
-    unk_6C = new Unk_0208f1e8(FX32_CONST(128), s_ys[4], FX32_CONST(240), 5, 3, 0, FX32_CONST(128));
-    unk_6C->func_0208f024("HotseatOrderPrefix");
-    unk_6C->func_0208ef8c("HotseatOrderSorted");
-    unk_6C->func_0208ef8c("HotseatOrderRandom");
-    unk_6C->func_0208ef8c("HotseatOrderSelect");
-    b.ptr->func_0209073c(func_020c4198(unk_6C.ptr));
+    unk_6C = new ChoiceNode(FX32_CONST(128), s_ys[4], FX32_CONST(240), 5, 3, 0, FX32_CONST(128));
+    unk_6C->setLabelByName("HotseatOrderPrefix");
+    unk_6C->addChoiceByName("HotseatOrderSorted");
+    unk_6C->addChoiceByName("HotseatOrderRandom");
+    unk_6C->addChoiceByName("HotseatOrderSelect");
+    b.ptr->addNode(func_020c4198(unk_6C.ptr));
 
-    b.ptr->func_0209073c(func_020acddc(data_020ffcac, 23));
-    b.ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
+    b.ptr->addNode(makeAButton(uiSpriteTable, 23));
+    b.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }
 
 void HotSeatSetupScreen::updateScreen(int arg) {
-    s32 mode = unk_58->unk_A0;
+    s32 mode = unk_58->choice;
     if (mode == 0) {
-        unk_5C->func_0208c4d8(0);
-        unk_60->func_0208c4d8(1);
+        unk_5C->setVisible(0);
+        unk_60->setVisible(1);
     } else if (mode == 1) {
-        unk_5C->func_0208c4d8(1);
-        unk_60->func_0208c4d8(0);
+        unk_5C->setVisible(1);
+        unk_60->setVisible(0);
     }
-    if (unk_70[unk_68->unk_A0] == 6) {
+    if (unk_70[unk_68->choice] == 6) {
         unk_64->func_0208e9fc(1, 1);
     } else {
         unk_64->func_0208e9fc(0, 0);
     }
-    func_020d0714().ptr->func_020901f8();
-    s32 key = func_020d06f4().ptr->func_020901f8();
-    if (unk_70[unk_68->unk_A0] == 6 && unk_6C->unk_A0 == 0) {
+    func_020d0714().ptr->update();
+    s32 key = func_020d06f4().ptr->update();
+    if (unk_70[unk_68->choice] == 6 && unk_6C->choice == 0) {
         if (unk_90 == 1) {
             unk_90 = 2;
         } else {
             unk_90 = 1;
         }
-        unk_6C->func_0208ea54(unk_90);
+        unk_6C->setChoice(unk_90);
     }
-    unk_90 = unk_6C->unk_A0;
+    unk_90 = unk_6C->choice;
     switch (key) {
     case 1000:
         goTo(0x3a, 0, 0, 0, 1);
@@ -366,42 +366,42 @@ void HotSeatSetupScreen::updateScreen(int arg) {
     func_ov003_02111908(this);
 }
 
-void HotSeatSetupScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    unk_58 = (Unk_0208f1e8*)0;
-    unk_5C = (Unk_0208f1e8*)0;
-    unk_60 = (Unk_0208f1e8*)0;
-    unk_64 = (Unk_0208f1e8*)0;
-    unk_68 = (Unk_0208f1e8*)0;
-    unk_6C = (Unk_0208f1e8*)0;
+void HotSeatSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+    unk_58 = (ChoiceNode*)0;
+    unk_5C = (ChoiceNode*)0;
+    unk_60 = (ChoiceNode*)0;
+    unk_64 = (ChoiceNode*)0;
+    unk_68 = (ChoiceNode*)0;
+    unk_6C = (ChoiceNode*)0;
 }
 
-void HotSeatSetupScreen::func_0211a4d4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void HotSeatSetupScreen::func_0211a4d4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Progression* g = progression;
     unk_8C = 0;
-    unk_68 = new Unk_0208f1e8(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
-    unk_68->func_0208f024("HotseatDifficultyPrefix");
+    unk_68 = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
+    unk_68->setLabelByName("HotseatDifficultyPrefix");
     if (!isDifficultyLocked(g, 1, 0)) {
-        unk_68->func_0208ef8c("HotseatDifficultyPractice");
+        unk_68->addChoiceByName("HotseatDifficultyPractice");
         unk_70[unk_8C++] = 0;
     }
     if (!isDifficultyLocked(g, 1, 1)) {
-        unk_68->func_0208ef8c("HotseatDifficultyEasy");
+        unk_68->addChoiceByName("HotseatDifficultyEasy");
         unk_70[unk_8C++] = 1;
     }
     if (!isDifficultyLocked(g, 1, 2)) {
-        unk_68->func_0208ef8c("HotseatDifficultyMedium");
+        unk_68->addChoiceByName("HotseatDifficultyMedium");
         unk_70[unk_8C++] = 2;
     }
     if (!isDifficultyLocked(g, 1, 3)) {
-        unk_68->func_0208ef8c("HotseatDifficultyHard");
+        unk_68->addChoiceByName("HotseatDifficultyHard");
         unk_70[unk_8C++] = 3;
     }
     if (!isDifficultyLocked(g, 1, 4)) {
-        unk_68->func_0208ef8c("HotseatDifficultyExpert");
+        unk_68->addChoiceByName("HotseatDifficultyExpert");
         unk_70[unk_8C++] = 4;
     }
     if (!isDifficultyLocked(g, 1, 5)) {
-        unk_68->func_0208ef8c("HotseatDifficultyInsane");
+        unk_68->addChoiceByName("HotseatDifficultyInsane");
         unk_70[unk_8C++] = 5;
     }
     BOOL found;
@@ -417,8 +417,8 @@ void HotSeatSetupScreen::func_0211a4d4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0209
         }
     }
     if (found) {
-        unk_68->func_0208ef8c("HotseatDifficultyCustom");
+        unk_68->addChoiceByName("HotseatDifficultyCustom");
         unk_70[unk_8C++] = 6;
     }
-    b.ptr->func_0209073c(func_020c4198(unk_68.ptr));
+    b.ptr->addNode(func_020c4198(unk_68.ptr));
 }

@@ -35,21 +35,21 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffcac;
+struct UiSpriteTable;
 struct Unk_027e0c00;
 extern "C" {
-extern Unk_020ffcac* data_020ffcac;
+extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
 
-Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acaec(Unk_020ffcac* p, const char* s);
-Unk_0208e034* func_020acd60(Unk_020ffcac* p, u32 kind);
-Unk_0208e034* func_020acd28(Unk_020ffcac* p, u32 kind);
-Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* func_020acaec(UiSpriteTable* p, const char* s);
+MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
+TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_0208a388(char* dst, const char* src);
 
 // the progression tables' (src/unk_020bc444.cpp)
@@ -87,7 +87,7 @@ void func_ov003_0211b6fc(int v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 
 // this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
 // src/unk_ov003_0210c80c.cpp, call them)
@@ -125,22 +125,22 @@ struct Unk_ov003_02103314_Rec {
 struct ChallengeSelectScreen : FrontEndMenuScreen {
     char unk_E8[5][30];                  // the challenges' names (func_ov003_021021c4)
     Unk_ov003_02103314_Rec unk_180[5];  // their times (func_02102000)
-    Unk_Ptr<Unk_0208e034> unk_234;      // the medal sprites 0x85, 0x86, 0x87 and the player's 0xa0
-    Unk_Ptr<Unk_0208e034> unk_238;
-    Unk_Ptr<Unk_0208e034> unk_23C;
-    Unk_Ptr<Unk_0208e034> unk_240;
-    Unk_Ptr<Unk_0208fd8c> unk_244;  // their times
-    Unk_Ptr<Unk_0208fd8c> unk_248;
-    Unk_Ptr<Unk_0208fd8c> unk_24C;
-    Unk_Ptr<Unk_0208fd8c> unk_250;
-    Unk_Ptr<Unk_0208fd8c> unk_254;
+    Unk_Ptr<MenuNode> unk_234;      // the medal sprites 0x85, 0x86, 0x87 and the player's 0xa0
+    Unk_Ptr<MenuNode> unk_238;
+    Unk_Ptr<MenuNode> unk_23C;
+    Unk_Ptr<MenuNode> unk_240;
+    Unk_Ptr<TextNode> unk_244;  // their times
+    Unk_Ptr<TextNode> unk_248;
+    Unk_Ptr<TextNode> unk_24C;
+    Unk_Ptr<TextNode> unk_250;
+    Unk_Ptr<TextNode> unk_254;
 
     ChallengeSelectScreen(u32 index);
     // REVISIT: inline for its ARM copies (D1, D0 near the start of the object).
     virtual ~ChallengeSelectScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
-    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void chooseItem(int i);
     virtual void onConfirmNoItem();
     virtual void vf17();
@@ -155,7 +155,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void showPurchaseRequiredMessage(u32 text, int i);
     virtual void showLockedMessage();
 
-    void func_02101a04(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    void func_02101a04(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     void func_02101eb0(fx32 time, char* buf);
     s32 func_02101f5c(s32 env, s32 diff, int i, s32 kind);
     void func_02102000();
@@ -280,19 +280,19 @@ BOOL ChallengeSelectScreen::onItemChosen(int i) {
     return TRUE;
 }
 
-void ChallengeSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    Unk_020ffcac* c = data_020ffcac;
-    b.ptr->func_0209073c(func_020acd60(c, 0));
-    b.ptr->func_0209073c(func_020acd28(c, 0));
+    UiSpriteTable* c = uiSpriteTable;
+    b.ptr->addNode(makeLButton(c, 0));
+    b.ptr->addNode(makeRButton(c, 0));
     Unk_027e0c00* o = data_027e0c00;
     // the table read into a local before each call, as the ROM loads it (passed as is it was loaded after the call)
-    Unk_020ffcac* c2 = data_020ffcac;
-    Unk_Ptr<Unk_0208e034> title = func_020acbd8(c2, func_02102320());
-    title->func_0208c7bc(FX32_CONST(247), FX32_CONST(56));
-    a.ptr->func_0209073c(func_0208f868(title.ptr));
-    Unk_020ffcac* c3 = data_020ffcac;
-    a.ptr->func_0209073c(func_020acaec(c3, func_021022a4()));
+    UiSpriteTable* c2 = uiSpriteTable;
+    Unk_Ptr<MenuNode> title = makeFittedTextByName(c2, func_02102320());
+    title->setPos(FX32_CONST(247), FX32_CONST(56));
+    a.ptr->addNode(func_0208f868(title.ptr));
+    UiSpriteTable* c3 = uiSpriteTable;
+    a.ptr->addNode(func_020acaec(c3, func_021022a4()));
     SaveTables* q = saveTables;
     Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
     func_ov003_02111978(this, b, rec->func_020cc164(2, func_ov003_0211bd20(o)),
@@ -305,28 +305,28 @@ void ChallengeSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090
 void ChallengeSelectScreen::onSelectionChanged(int i) {
     char buf[12];
     if (unk_64[i].unk_04 == 0x95) {
-        unk_234->func_0208c4d8(0);
-        unk_238->func_0208c4d8(0);
-        unk_23C->func_0208c4d8(0);
-        unk_240->func_0208c4d8(0);
+        unk_234->setVisible(0);
+        unk_238->setVisible(0);
+        unk_23C->setVisible(0);
+        unk_240->setVisible(0);
         if (unk_244.ptr != 0) {
-            unk_244->func_0208fbfc("");
+            unk_244->setText("");
         }
         if (unk_248.ptr != 0) {
-            unk_248->func_0208fbfc("");
+            unk_248->setText("");
         }
         if (unk_24C.ptr != 0) {
-            unk_24C->func_0208fbfc("");
+            unk_24C->setText("");
         }
         if (unk_250.ptr != 0) {
-            unk_250->func_0208fbfc("");
+            unk_250->setText("");
         }
         return;
     }
-    unk_234->func_0208c4d8(1);
-    unk_238->func_0208c4d8(1);
-    unk_23C->func_0208c4d8(1);
-    unk_240->func_0208c4d8(1);
+    unk_234->setVisible(1);
+    unk_238->setVisible(1);
+    unk_23C->setVisible(1);
+    unk_240->setVisible(1);
     Unk_027e0c00* o = data_027e0c00;
     if (func_ov003_0211bd20(o) == 8) {
         if (unk_180[i].unk_1C == 0xff) {
@@ -338,7 +338,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
         func_02101eb0(unk_180[i].unk_08, buf);
     }
     if (unk_244.ptr != 0) {
-        unk_244->func_0208fbfc(buf);
+        unk_244->setText(buf);
     }
     if (func_ov003_0211bd20(o) == 8) {
         if (unk_180[i].unk_18 == 0xff) {
@@ -350,7 +350,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
         func_02101eb0(unk_180[i].unk_04, buf);
     }
     if (unk_248.ptr != 0) {
-        unk_248->func_0208fbfc(buf);
+        unk_248->setText(buf);
     }
     if (func_ov003_0211bd20(o) == 8) {
         if (unk_180[i].unk_14 == 0xff) {
@@ -362,7 +362,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
         func_02101eb0(unk_180[i].unk_00, buf);
     }
     if (unk_24C.ptr != 0) {
-        unk_24C->func_0208fbfc(buf);
+        unk_24C->setText(buf);
     }
     int rank;
     if (func_ov003_0211bd20(o) == 8) {
@@ -399,7 +399,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
         }
     }
     if (unk_250.ptr != 0) {
-        unk_250->func_0208fbfc(buf);
+        unk_250->setText(buf);
     }
     fx32 x;
     fx32 y;
@@ -412,45 +412,45 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
     }
     if (rank == 0) {
         if (unk_240.ptr != 0) {
-            unk_240->func_0208c7ec(x, y - FX32_CONST(19), 0);
+            unk_240->moveTo(x, y - FX32_CONST(19), 0);
         }
         if (unk_250.ptr != 0) {
-            unk_250->func_0208c7ec(x + FX32_CONST(24), y - 0x4fff, 0);
+            unk_250->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
         }
         y += FX32_CONST(25);
     }
-    unk_23C->func_0208c7ec(x, y, 0);
-    unk_24C->func_0208c7ec(x + FX32_CONST(24), y - 0x4fff, 0);
+    unk_23C->moveTo(x, y, 0);
+    unk_24C->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
     y += FX32_CONST(25);
     if (rank == 1) {
         if (unk_240.ptr != 0) {
-            unk_240->func_0208c7ec(x, y - FX32_CONST(19), 0);
+            unk_240->moveTo(x, y - FX32_CONST(19), 0);
         }
         if (unk_250.ptr != 0) {
-            unk_250->func_0208c7ec(x + FX32_CONST(24), y - 0x4fff, 0);
+            unk_250->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
         }
         y += FX32_CONST(25);
     }
-    unk_238->func_0208c7ec(x, y, 0);
-    unk_248->func_0208c7ec(x + FX32_CONST(24), y - 0x4fff, 0);
+    unk_238->moveTo(x, y, 0);
+    unk_248->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
     y += FX32_CONST(25);
     if (rank == 2) {
         if (unk_240.ptr != 0) {
-            unk_240->func_0208c7ec(x, y - FX32_CONST(19), 0);
+            unk_240->moveTo(x, y - FX32_CONST(19), 0);
         }
         if (unk_250.ptr != 0) {
-            unk_250->func_0208c7ec(x + FX32_CONST(24), y - 0x4fff, 0);
+            unk_250->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
         }
         y += FX32_CONST(25);
     }
-    unk_234->func_0208c7ec(x, y, 0);
-    unk_244->func_0208c7ec(x + FX32_CONST(24), y - 0x4fff, 0);
+    unk_234->moveTo(x, y, 0);
+    unk_244->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
     if (rank == 3) {
         if (unk_240.ptr != 0) {
-            unk_240->func_0208c7ec(x, y + FX32_CONST(6), 0);
+            unk_240->moveTo(x, y + FX32_CONST(6), 0);
         }
         if (unk_250.ptr != 0) {
-            unk_250->func_0208c7ec(x + FX32_CONST(24), y + 0x14001, 0);
+            unk_250->moveTo(x + FX32_CONST(24), y + 0x14001, 0);
         }
     }
 }
@@ -766,11 +766,11 @@ void ChallengeSelectScreen::func_02101eb0(fx32 time, char* buf) {
     }
 }
 
-void ChallengeSelectScreen::func_02101a04(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ChallengeSelectScreen::func_02101a04(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     // REVISIT: a struct of one only for the stack slot (after the assignments' temporaries, as in the ROM); as a
     // plain local the pointer took the slot before them. What the original had is not known.
-    struct { Unk_020ffc08* p; } m;
-    m.p = data_020ffc08;
+    struct { UiFactory* p; } m;
+    m.p = uiFactory;
     fx32 x;
     fx32 y;
     if (func_ov003_0211bd20(data_027e0c00) == 8) {
@@ -780,22 +780,22 @@ void ChallengeSelectScreen::func_02101a04(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0
         x = data_ov003_02126df0.x;
         y = data_ov003_02126df0.y;
     }
-    unk_23C = func_02090e0c(m.p, 0x87, Unk_Vec2(x, y));
-    a.ptr->func_0209073c(unk_23C);
-    unk_24C = func_02090fa4(m.p, "", x + FX32_CONST(24), y - 0x4fff, 0, 0, 0, FX32_CONST(252));
-    a.ptr->func_0209073c(func_0208f868(unk_24C.ptr));
-    unk_238 = func_02090e0c(m.p, 0x86, Unk_Vec2(x, y + FX32_CONST(25)));
-    a.ptr->func_0209073c(unk_238);
-    unk_248 = func_02090fa4(m.p, "", x + FX32_CONST(24), y + 0x14001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->func_0209073c(func_0208f868(unk_248.ptr));
-    unk_234 = func_02090e0c(m.p, 0x85, Unk_Vec2(x, y + FX32_CONST(50)));
-    a.ptr->func_0209073c(unk_234);
-    unk_244 = func_02090fa4(m.p, "", x + FX32_CONST(24), y + 0x2d001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->func_0209073c(func_0208f868(unk_244.ptr));
-    unk_240 = func_02090e0c(m.p, 0xa0, Unk_Vec2(x, y + FX32_CONST(56)));
-    a.ptr->func_0209073c(unk_240);
-    unk_250 = func_02090fa4(m.p, "", x + FX32_CONST(24), y + 0x46001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->func_0209073c(func_0208f868(unk_250.ptr));
+    unk_23C = makeEntryNode(m.p, 0x87, Unk_Vec2(x, y));
+    a.ptr->addNode(unk_23C);
+    unk_24C = makeText(m.p, "", x + FX32_CONST(24), y - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    a.ptr->addNode(func_0208f868(unk_24C.ptr));
+    unk_238 = makeEntryNode(m.p, 0x86, Unk_Vec2(x, y + FX32_CONST(25)));
+    a.ptr->addNode(unk_238);
+    unk_248 = makeText(m.p, "", x + FX32_CONST(24), y + 0x14001, 0, 0, 0, FX32_CONST(252));
+    a.ptr->addNode(func_0208f868(unk_248.ptr));
+    unk_234 = makeEntryNode(m.p, 0x85, Unk_Vec2(x, y + FX32_CONST(50)));
+    a.ptr->addNode(unk_234);
+    unk_244 = makeText(m.p, "", x + FX32_CONST(24), y + 0x2d001, 0, 0, 0, FX32_CONST(252));
+    a.ptr->addNode(func_0208f868(unk_244.ptr));
+    unk_240 = makeEntryNode(m.p, 0xa0, Unk_Vec2(x, y + FX32_CONST(56)));
+    a.ptr->addNode(unk_240);
+    unk_250 = makeText(m.p, "", x + FX32_CONST(24), y + 0x46001, 0, 0, 0, FX32_CONST(252));
+    a.ptr->addNode(func_0208f868(unk_250.ptr));
 }
 
 // The race screen (the top background by the environment).
