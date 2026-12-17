@@ -1,6 +1,6 @@
 // 0x020b870c..0x020b8b00 (.text), 0x020e30e8..0x020e3124 (.data): one translation unit, ARM.
 //
-// Unk_020b8ad0, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on Unk_02006588
+// Unk_020b8ad0, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on RaceState
 // (src/unk_020052cc.cpp). Close to Unk_020b104c (src/unk_020b0cb0.cpp): vf3 takes states 46 and 35, vf4 watches
 // data_ov002_0212e598's unk_24A4 and counts unk_10 down from 100, then starts a fade (data_020ffc44) and goes to
 // state 46 when the fade is over. vf8 counts its calls in unk_48 except the first after state 35. The functions come
@@ -25,16 +25,16 @@ struct Unk_ov002_0212e598 {
 };
 
 // src/unk_0209d598.cpp.
-struct Unk_020ffc60 {
+struct RecordingManager {
     void func_0209d79c(int a, int b);
 };
 
 extern "C" {
-extern Unk_020ffc60* data_020ffc60;
+extern RecordingManager* recordingManager;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern void* cameraManager;
 
-void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+void updateRace(Unk_ov002_0212e598* p, int arg);
 void func_ov002_0211b318(Unk_0212e5c0* p, u32 i);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
@@ -46,7 +46,7 @@ void cameraManagerSwitchTo(void* p, int a, int b);
 
 // ---- the unit ----
 
-struct Unk_020b8ad0 : Unk_02006588 {
+struct Unk_020b8ad0 : RaceState {
     s32 unk_48;
     u8 unk_4C;
     u8 unk_4D;
@@ -56,11 +56,11 @@ struct Unk_020b8ad0 : Unk_02006588 {
     virtual ~Unk_020b8ad0() {}
     virtual void enter(int arg);
     virtual void update(int arg);
-    virtual void vf8(BOOL arg);
-    virtual BOOL vf11();
+    virtual void restart(BOOL arg);
+    virtual BOOL canRestart();
 };
 
-Unk_020b8ad0::Unk_020b8ad0() : Unk_02006588(0x5a) {
+Unk_020b8ad0::Unk_020b8ad0() : RaceState(0x5a) {
     unk_48 = 0;
     unk_4C = 0;
 }
@@ -72,18 +72,18 @@ void Unk_020b8ad0::enter(int arg) {
     unk_4E = 0;
     func_ov002_0211b318(data_ov002_0212e5c0, 0);
     if (arg == 46) {
-        vf8(TRUE);
+        restart(TRUE);
         func_ov002_0211b3b0(data_ov002_0212e5c0);
     } else if (arg == 35) {
-        Unk_02006588::enter(arg);
+        RaceState::enter(arg);
         unk_4C = 1;
-        data_020ffc60->func_0209d79c(0, 0);
+        recordingManager->func_0209d79c(0, 0);
         u32 none = 0;  // REVISIT: a local 0 for the ROM's unsigned "> 0" (bls); a literal gives "!= 0"
         if (data_027e0bb4->unk_28 > none) {
             func_ov002_02120068(data_027e0bb4, 0)->vf4(0);
         }
     } else {
-        data_020ffc60->func_0209d79c(0, 0);
+        recordingManager->func_0209d79c(0, 0);
     }
 }
 
@@ -100,7 +100,7 @@ void Unk_020b8ad0::update(int arg) {
     Unk_027e0bb4* players;
     players = data_027e0bb4;
     p = data_ov002_0212e598;
-    func_01fffa74(p, arg);
+    updateRace(p, arg);
     if (p->unk_24A4 == 1) {
         Unk_027e0bb4_Elem* e = func_ov002_02120068(players, 0);
         if (e->unk_D4->unk_16) {
@@ -108,19 +108,19 @@ void Unk_020b8ad0::update(int arg) {
             func_ov002_02115bac(p);
             func_ov002_021201e0(data_027e0bb4);
         }
-        Unk_02006588::update(arg);
+        RaceState::update(arg);
         return;
     }
     if (p->unk_24A4 == 2 && data_020e54c0->vf4(8)) {
         unk_4E = 1;
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
-        unk_21 = 0;
+        finished = 0;
         return;
     }
-    if (unk_14) {
-        func_020056b0();
+    if (countdownRunning) {
+        updateCountdown();
     }
-    if (unk_21) {
+    if (finished) {
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         if (!unk_4D) {
             Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
@@ -137,14 +137,14 @@ void Unk_020b8ad0::update(int arg) {
             unk_23 = 1;
             unk_4E = 1;
             func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
-            unk_21 = 0;
+            finished = 0;
         }
     }
-    Unk_02006588::update(arg);
+    RaceState::update(arg);
 }
 
-void Unk_020b8ad0::vf8(BOOL arg) {
-    Unk_02006588::vf8(arg);
+void Unk_020b8ad0::restart(BOOL arg) {
+    RaceState::restart(arg);
     if (unk_4C) {
         unk_4C = 0;
     } else {
@@ -152,6 +152,6 @@ void Unk_020b8ad0::vf8(BOOL arg) {
     }
 }
 
-BOOL Unk_020b8ad0::vf11() {
+BOOL Unk_020b8ad0::canRestart() {
     return unk_23;
 }

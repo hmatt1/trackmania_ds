@@ -99,10 +99,10 @@ extern CameraManager* cameraManager;
 s32 _Z15getWheelSurfaceP10CarPhysicsi(CarPhysics* p, int i);
 void func_020a7614(Unk_020a79ac* p, s32 a);
 void func_020a78ac(Unk_020a79ac* p, s32 a);
-void _ZN18Unk_ov002_02111c8419func_ov002_021118b4Ev(Unk_ov002_0212d370* p);
-void _ZN18Unk_ov002_02110e0019func_ov002_02110bd8EPK7MtxFx43(Unk_ov002_0212d370* p, Unk_020a58ac_Mtx* m);
-void _ZN18Unk_ov002_02110e003vf9Ei(Unk_ov002_0212d370* p, s32 a);
-Unk_01fff43c_Target* func_ov002_021108fc(Unk_ov002_0212d370* p);
+void _ZN11LocalPlayer13applyControlsEv(Unk_ov002_0212d370* p);
+void _ZN6Player8placeCarEPK7MtxFx43(Unk_ov002_0212d370* p, Unk_020a58ac_Mtx* m);
+void _ZN6Player6updateEi(Unk_ov002_0212d370* p, s32 a);
+Unk_01fff43c_Target* getPlayerCarMatrix(Unk_ov002_0212d370* p);
 void func_ov002_0210cbcc(Unk_01fff43c_4C* p, BOOL b);
 void func_ov002_0210cb80(Unk_01fff43c_4C* p, BOOL b);
 void func_ov002_02117d08(Unk_ov002_02119484* p, BOOL a, BOOL b, BOOL c);
@@ -152,15 +152,15 @@ static inline const Unk_020738a0_Vec& Unk_01fff43c_pos(const Unk_ov002_0212d370*
 
 #include <nitro/itcm_begin.h>
 
-// 0x01fff43c: vtable slot 9 of the player class (Unk_ov002_02111c84, vtable 0x0212d370).
+// 0x01fff43c: vtable slot 9 of the player class (LocalPlayer, vtable 0x0212d370).
 // REVISIT: a virtual member function; written as extern "C" with its mangled name because only the fields used are known.
-extern "C" void _ZN18Unk_ov002_02111c843vf9Ei(Unk_ov002_0212d370* p, s32 a) {
+extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
     p->unk_E5 = 0;
     Unk_01fff43c_4C* m = p->unk_4C;
     Unk_ov002_02119484* o = Unk_ov002_02119484_getInstance();
     Unk_01fff43c_Players* players = data_027e0bb4;
-    _ZN18Unk_ov002_02111c8419func_ov002_021118b4Ev(p);
-    _ZN18Unk_ov002_02110e0019func_ov002_02110bd8EPK7MtxFx43(p, &p->unk_B4->matrix);
+    _ZN11LocalPlayer13applyControlsEv(p);
+    _ZN6Player8placeCarEPK7MtxFx43(p, &p->unk_B4->matrix);
     Gearbox* s = p->unk_B4->gearbox;
     m->unk_288 = s->gear;
     fx32 cur = m->unk_284;
@@ -186,7 +186,7 @@ extern "C" void _ZN18Unk_ov002_02111c843vf9Ei(Unk_ov002_0212d370* p, s32 a) {
             p->unk_D8 = p->unk_A0;
         }
         if (p->unk_B4->atBounds && p->unk_B4->speedMagnitude > 0x2000 && p->unk_CC <= 0) {
-            if (Unk_01fff43c_distance(Unk_01fff43c_pos(p), func_ov002_021108fc(p)->unk_24) > 50) {
+            if (Unk_01fff43c_distance(Unk_01fff43c_pos(p), getPlayerCarMatrix(p)->unk_24) > 50) {
                 func_020a7614(Unk_020a79ac_getInstance(), 0x14000);
                 func_ov002_02116f7c(o);
                 p->unk_CC = 0x800;
@@ -222,7 +222,7 @@ extern "C" void _ZN18Unk_ov002_02111c843vf9Ei(Unk_ov002_0212d370* p, s32 a) {
             cameraManagerGetCamera(items, 3)->unk_84 = 0;
         }
     }
-    _ZN18Unk_ov002_02110e003vf9Ei(p, a);
+    _ZN6Player6updateEi(p, a);
 }
 
 #include <nitro/itcm_end.h>

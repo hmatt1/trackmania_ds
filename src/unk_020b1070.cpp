@@ -29,7 +29,7 @@ struct Unk_ov002_0212e598 {
 };
 
 // src/unk_0209d598.cpp.
-struct Unk_020ffc60 {
+struct RecordingManager {
     void func_0209d79c(int a, int b);
 };
 
@@ -48,14 +48,14 @@ struct Unk_ov002_0212e240 {
 };
 
 extern "C" {
-extern Unk_020ffc60* data_020ffc60;
+extern RecordingManager* recordingManager;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 extern void* cameraManager;
 
-void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+void updateRace(Unk_ov002_0212e598* p, int arg);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b50c(Unk_0212e5c0* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
@@ -80,9 +80,9 @@ struct Unk_020b1410 : Unk_ov002_0212426c {
     virtual ~Unk_020b1410();
     virtual void update(int arg);
     virtual void leave(int arg);
-    virtual void vf8(BOOL arg);
-    virtual void vf9(int arg);
-    virtual void vf10(int index, int arg);
+    virtual void restart(BOOL arg);
+    virtual void onFinishLine(int arg);
+    virtual void onCheckpoint(int index, int arg);
     virtual void vf13();
 };
 
@@ -95,8 +95,8 @@ Unk_020b1410::Unk_020b1410() {
 Unk_020b1410::~Unk_020b1410() {
 }
 
-void Unk_020b1410::vf8(BOOL arg) {
-    Unk_02006588::vf8(arg);
+void Unk_020b1410::restart(BOOL arg) {
+    RaceState::restart(arg);
 }
 
 void Unk_020b1410::vf13() {
@@ -104,12 +104,12 @@ void Unk_020b1410::vf13() {
     unk_46 = 0;
     unk_5A = 0;
     unk_5B = 0;
-    unk_14 = 1;
-    unk_21 = 0;
+    countdownRunning = 1;
+    finished = 0;
     unk_59 = 0;
     Unk_ov002_0212426c::vf13();
     if (data_ov002_0212e598->unk_24A4 == 0) {
-        data_020ffc60->func_0209d79c(0, 0);
+        recordingManager->func_0209d79c(0, 0);
     }
 }
 
@@ -137,13 +137,13 @@ void Unk_020b1410::update(int arg) {
     if (data_ov002_0212e598->unk_24A4 == 2 && data_020e54c0->vf4(8)) {
         unk_5B = 1;
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
-        unk_21 = 0;
+        finished = 0;
         return;
     }
-    if (unk_14) {
-        func_020056b0();
+    if (countdownRunning) {
+        updateCountdown();
     }
-    if (unk_21) {
+    if (finished) {
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         if (!unk_5A) {
             Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
@@ -160,17 +160,17 @@ void Unk_020b1410::update(int arg) {
         if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
             unk_5B = 1;
             func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
-            unk_21 = 0;
+            finished = 0;
         }
     }
-    Unk_02006588::update(arg);
-    func_01fffa74(data_ov002_0212e598, arg);
+    RaceState::update(arg);
+    updateRace(data_ov002_0212e598, arg);
 }
 
-void Unk_020b1410::vf10(int index, int arg) {
-    Unk_02006588::vf10(index, arg);
+void Unk_020b1410::onCheckpoint(int index, int arg) {
+    RaceState::onCheckpoint(index, arg);
 }
 
-void Unk_020b1410::vf9(int arg) {
-    Unk_02006588::vf9(arg);
+void Unk_020b1410::onFinishLine(int arg) {
+    RaceState::onFinishLine(arg);
 }

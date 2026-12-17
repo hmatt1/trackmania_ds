@@ -1,6 +1,6 @@
-// Unk_0209f3d8 (0xbc bytes, counted): a recording of a car's matrix, frame by frame, as packed differences. In mode
-// 0 (unk_10) func_0209f10c writes the local player's matrix to the buffer, in mode 1 it reads the next frame back
-// into unk_1C and makes unk_4C from it. Unk_020ffc60 (src/unk_0209d598.cpp) makes and keeps them;
+// CarRecording (0xbc bytes, counted): a recording of a car's matrix, frame by frame, as packed differences. In mode
+// 0 (mode) stepFrame writes the local player's matrix to the buffer, in mode 1 it reads the next frame back
+// into packedMatrix and makes matrix from it. RecordingManager (src/unk_0209d598.cpp) makes and keeps them;
 // src/unk_0209e1e4.cpp has the functions.
 #ifndef UNK_0209F3D8_H
 #define UNK_0209F3D8_H
@@ -12,45 +12,56 @@
 
 #include "unk_020065f0.h"
 
-struct Unk_0209f3d8 : Unk_020065f0 {
-    u32 unk_08;  // frames done
+// EVIDENCE: records the current player's car frame by frame (writeFrame: the matrix of getPlayerCarMatrix, packed as
+//   differences) and plays it back (readFrame); the ghost player loads one from "ghosts/%s/%s/%d/%s.bin" (loadFile)
+//   and drives its car from matrix; the hot seat race keeps one per player as their ghost. Was Unk_0209f3d8.
+// EVIDENCE (methods): rewind: back to the first frame (clears the state, keeps the data's size). resume / pause:
+//   set / clear running, which stepFrame needs. begin(mode, buf, size): sets the mode (0 write, 1 read), the buffer and
+//   (to write) the checkpoint table's size from the race. stepFrame: one frame: writeFrame in mode 0, readFrame
+//   otherwise. loadFile: reads the file (a word 4, finishTime, the data's size, the table, the data).
+//   setCheckpointTime(checkpoint, lap, time) / getCheckpointTime(checkpoint, lap): word lap * numCheckpoints +
+//   checkpoint of checkpointTimes (the finish line counts in the lap before); localPlayerPassCheckpoint stores the race
+//   clock there. Were func_0209f2e4, func_0209f2c8, func_0209f2bc, func_0209f148, func_0209f10c, func_0209e9b8,
+//   func_0209e470, func_0209e254, func_0209e1e4, func_0209e220.
+struct CarRecording : Unk_020065f0 {
+    u32 frame;  // EVIDENCE: frames done, stepFrame counts it. Was unk_08.
     u32 unk_0C;
-    s32 unk_10;  // 0: write, 1: read
-    u8 unk_14;   // running
+    s32 mode;  // EVIDENCE: 0: write, 1: read (begin's argument, stepFrame's test). Was unk_10.
+    u8 running;  // EVIDENCE: stepFrame does nothing unless it is set (resume / pause). Was unk_14.
     u8 unk_15;
-    u8 unk_16;   // the read reached the end
-    u8 unk_17;   // read from a file
+    u8 atEnd;   // EVIDENCE: set when readFrame reaches dataSize. Was unk_16.
+    u8 fromFile;   // EVIDENCE: set by loadFile; rewind and resume keep the file's size and finishTime then. Was unk_17.
     u32 unk_18;
-    MtxFx43 unk_1C;  // the matrix as packed so far
-    MtxFx43 unk_4C;  // unk_1C with its rows made orthonormal
-    s32 unk_7C;
-    s32 unk_80;
-    fx32 unk_84;
-    u32 unk_88;
-    u8 unk_8C;   // the buffer is not this object's
-    u8* unk_90;  // the buffer
-    u32 unk_94;  // the position in it
-    u32 unk_98;  // the size of what was written
-    u32 unk_9C;
-    u32 unk_A0;
-    std::vector<u32> unk_A4;  // unk_9C * unk_A0 words
-    u32 unk_B0;
-    u32 unk_B4;  // the buffer's size
-    u8 unk_B8;
+    MtxFx43 packedMatrix;  // EVIDENCE: the matrix as packed so far (the differences are added to it). Was unk_1C.
+    MtxFx43 matrix;  // EVIDENCE: packedMatrix with its rows made orthonormal; the ghost puts its car there. Was unk_4C.
+    s32 steerAngle;  // EVIDENCE: the car's unk_290 >> 6 (flag 0x40); the ghost turns its front wheels by half of it (MTX_RotY43). Was unk_7C.
+    s32 unk_80;  // NOTE: the car's unk_2B8 >> 3 (flag 4); the ghost writes it back to its car's unk_2B8
+    fx32 wheelRoll;  // EVIDENCE: goes down 0x800 (wrapping at 2 pi) each frame the car moved; the ghost turns its wheels by it (MTX_RotX43). Was unk_84.
+    u32 wheelHeights;  // EVIDENCE: a byte per wheel (the car's unk_244[i] >> 1, flag 0x80); the ghost raises each wheel by twice its byte. Was unk_88.
+    u8 bufferNotOwned;   // EVIDENCE: the buffer is not this object's (the destructor does not delete it). Was unk_8C.
+    u8* buffer;  // EVIDENCE: the frames (writeFrame / readFrame). Was unk_90.
+    u32 position;  // EVIDENCE: the position in buffer. Was unk_94.
+    u32 dataSize;  // EVIDENCE: the size of what was written or read from the file; readFrame stops there. Was unk_98.
+    u32 numCheckpoints;  // EVIDENCE: begin: the race's unk_2498 (the checkpoints "cp%d" RaceState counts, finish line included). Was unk_9C.
+    u32 numLaps;  // EVIDENCE: begin: the race's unk_24AC (RaceState's laps to drive). Was unk_A0.
+    std::vector<u32> checkpointTimes;  // EVIDENCE: numCheckpoints * numLaps race clock values (setCheckpointTime). Was unk_A4.
+    u32 finishTime;  // EVIDENCE: LocalPlayer::setFinishTime stores the player's time here; the file's second word. Was unk_B0.
+    u32 bufferSize;  // EVIDENCE: writeFrame stops 0x30 bytes before it. Was unk_B4.
+    u8 unk_B8;  // NOTE: set: writeFrame also records steerAngle, unk_80 and wheelHeights (the hot seat race clears it)
 
-    Unk_0209f3d8();
-    virtual ~Unk_0209f3d8();
-    void func_0209f2e4();
-    void func_0209f2c8();
-    void func_0209f2bc();
-    void func_0209f148(s32 mode, u8* buf, u32 size);
-    void func_0209f10c();
-    void func_0209e9b8();
-    void func_0209e470();
+    CarRecording();
+    virtual ~CarRecording();
+    void rewind();
+    void resume();
+    void pause();
+    void begin(s32 mode, u8* buf, u32 size);
+    void stepFrame();
+    void writeFrame();
+    void readFrame();
     void func_0209e46c();
-    void func_0209e254(const char* path);
-    u32 func_0209e220(u32 a, u32 b);
-    void func_0209e1e4(u32 a, u32 b, u32 v);
+    void loadFile(const char* path);
+    u32 getCheckpointTime(u32 a, u32 b);
+    void setCheckpointTime(u32 a, u32 b, u32 v);
 };
 
 #endif

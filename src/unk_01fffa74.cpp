@@ -1,9 +1,9 @@
-// 0x01fffa74..0x01ffff04 (ITCM): one function, func_01fffa74, the only part of its translation unit in the arm9
+// 0x01fffa74..0x01ffff04 (ITCM): one function, updateRace, the only part of its translation unit in the arm9
 // binary. All ARM code.
 //
-// func_01fffa74 is a function of overlay 2's race object (data_ov002_0212e598; the main code's callers
+// updateRace is a function of overlay 2's race object (data_ov002_0212e598; the main code's callers
 // src/unk_020a7a0c.cpp, src/unk_020b0cb0.cpp, src/unk_020b1070.cpp, src/unk_020b2570.cpp, src/unk_020b870c.cpp
-// declare it as `func_01fffa74(Unk_ov002_0212e598* p, int arg)`): a frame of the race (pause, restart and the
+// declare it as `updateRace(Unk_ov002_0212e598* p, int arg)`): a frame of the race (pause, restart and the
 // third button, then the players, the camera, the HUD). It calls that object's 0x021144d8 and 0x021150e4; the rest
 // of the object's code is overlay 2's (not delinked), so this file has only the ITCM part.
 // Names are placeholders except where the code shows what a thing is.
@@ -17,7 +17,7 @@
 
 #include <nitro/code32.h>
 
-// The object at the race object's unk_58 (src/unk_02006588.h's Unk_02006588); only what is used here.
+// The object at the race object's unk_58 (src/unk_02006588.h's RaceState); only what is used here.
 struct Unk_01fffa74_58 {
     virtual void vf0();
     virtual void vf1();
@@ -117,7 +117,7 @@ struct Unk_ov002_02119484 {
     Unk_ov002_02119484();
 };
 
-struct Unk_020ffc60 {
+struct RecordingManager {
     void func_0209d5a0();
 };
 struct VehicleConfig {
@@ -135,7 +135,7 @@ extern void* cameraManager;
 extern Unk_01fffa74_Hud* data_ov002_0212e5c0;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_027e0ba4* data_027e0ba4;
-extern Unk_020ffc60* data_020ffc60;
+extern RecordingManager* recordingManager;
 extern VehicleConfig* vehicleConfig;
 extern void* data_ov002_0212e518;
 extern void* data_027e0bb8;
@@ -150,7 +150,7 @@ void func_ov002_02108b6c(void* p, int a);
 void func_ov002_021144d8(Unk_ov002_0212e598* p, BOOL a);
 void func_ov002_02116f0c(Unk_ov002_02119484* p);
 void func_ov002_02120084(Unk_01fffa74_Players* p, int arg);
-Unk_01fffa74_Target* func_ov002_021108fc(Unk_01fffa74_Player* p);
+Unk_01fffa74_Target* getPlayerCarMatrix(Unk_01fffa74_Player* p);
 void func_ov002_021150e4(Unk_ov002_0212e598* p, VecFx32* a, VecFx32* b);
 void func_ov002_0210fdb4(void* p);
 void cameraManagerUpdate(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
@@ -186,7 +186,12 @@ static inline Unk_01fffa74_Player* Unk_01fffa74_player(Unk_01fffa74_Players* pla
 
 // 0x01fffa74: the race's frame. REVISIT: a member function of the race object, written on a pointer because only
 // the fields used are known.
-extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
+// EVIDENCE: the race states' update calls it once a frame (NetworkRace, HotSeatRace, src/unk_020b0cb0.cpp,
+//   src/unk_020b1070.cpp, src/unk_020b870c.cpp, overlay 2's 0x0210a260 and 0x02123a88 states; also
+//   src/unk_020bdbf0.cpp, src/unk_020c4f64.cpp, src/unk_020cc8d8.cpp); it handles the restart keys
+//   (canRestart, 0x021144d8), then updates the input, the recordings, the cars (updateCars), the players (0x02120084:
+//   every player's update), the camera (cameraManagerUpdate) and the HUD. Was func_01fffa74.
+extern "C" void updateRace(Unk_ov002_0212e598* p, int arg) {
     if (p->unk_2490 != 0) {
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
         func_02097604(p->unk_2490, 0, 5, 0);
@@ -247,14 +252,14 @@ extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
         }
     }
     func_020a743c(data_027e0ba4);
-    data_020ffc60->func_0209d5a0();
+    recordingManager->func_0209d5a0();
     vehicleConfig->updateCars();
     func_ov002_02120084(players, arg);
-    func_ov002_021150e4(p, &func_ov002_021108fc(pl)->unk_24, &pl->unk_94);
+    func_ov002_021150e4(p, &getPlayerCarMatrix(pl)->unk_24, &pl->unk_94);
     func_ov002_0210fdb4(data_ov002_0212e518);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
     void* items = cameraManager;
-    cameraManagerUpdate(items, func_ov002_021108fc(pl), &pl->unk_94, pl->vf11());
+    cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->unk_94, pl->vf11());
     func_ov002_02121ee4(data_027e0bb8);
     func_ov002_021231bc(data_ov002_0212e670);
     func_0203dae4(data_020f35d0);

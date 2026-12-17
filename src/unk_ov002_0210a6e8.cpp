@@ -1,6 +1,6 @@
 // Overlay 2, 0x0210a6e8..0x0210af48 (.text), 0x0212b688..0x0212b72c (.rodata): one translation unit, all ARM code.
 //
-// Unk_0209d25c_58 (0x2c bytes): the puzzle/track editor's road painter (src/unk_020986dc.cpp's Unk_0209d25c::unk_58).
+// Unk_0209d25c_58 (0x2c bytes): the puzzle/track editor's road painter (src/unk_020986dc.cpp's PuzzleMode::unk_58).
 // While the stylus drags over the grid (func_ov002_0210ab34, the new and the previous grid position) it lays road
 // pieces: the piece under the old position is replaced by the one that joins it to its neighbours in the direction
 // of the move, and a new piece goes under the new position. unk_02 is the first id of the chosen piece family (0:

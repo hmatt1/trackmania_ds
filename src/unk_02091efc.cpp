@@ -135,10 +135,10 @@ struct VehicleConfig {
 };
 
 // src/unk_0209d598.cpp.
-struct Unk_020ffc60 {
+struct RecordingManager {
     u8 unk_00[0x18];
-    Unk_020ffc60();
-    ~Unk_020ffc60();
+    RecordingManager();
+    ~RecordingManager();
     void func_0209d984();
 };
 
@@ -180,7 +180,7 @@ struct Unk_027e0bb8 {
 };
 
 // A player: one of the classes derived from the players' base class (src/unk_ov002_02110e00.h).
-struct Unk_02092458_Obj : Unk_ov002_02110e00 {
+struct Unk_02092458_Obj : Player {
     u8 unk_B4[0xd0 - 0xb4];
     s32 unk_D0;
 };
@@ -199,7 +199,7 @@ extern Unk_ov002_0212e670* data_ov002_0212e670;
 extern Unk_ov002_0212e678* data_ov002_0212e678;
 extern Unk_ov002_0212e778* data_ov002_0212e778;
 extern VehicleConfig* vehicleConfig;
-extern Unk_020ffc60* data_020ffc60;
+extern RecordingManager* recordingManager;
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_027e0ba4* data_027e0ba4;
 extern Unk_027e0ba8* data_027e0ba8;
@@ -339,11 +339,11 @@ void Unk_02092da0::vf0() {
     if (data_ov002_0212e678 == 0) {
         data_ov002_0212e678 = new Unk_ov002_0212e678();
     }
-    if (data_020ffc60 == 0) {
-        data_020ffc60 = new Unk_020ffc60();
+    if (recordingManager == 0) {
+        recordingManager = new RecordingManager();
     }
     if (list->unk_10 != 2 && list->unk_10 != 4 && list->unk_10 != 5) {
-        data_020ffc60->func_0209d984();
+        recordingManager->func_0209d984();
     }
     if (data_027e0bb4 == 0) {
         data_027e0bb4 = new Unk_027e0bb4();
@@ -355,21 +355,21 @@ void Unk_02092da0::vf0() {
         switch (e.unk_00) {
         case 0: {
             Unk_02092458_Obj* o = func_ov002_0211feec(players);
-            o->func_ov002_02110d44(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
             o->func_ov002_02110d34("");
             last = e.unk_08;
             break;
         }
         case 1: {
             Unk_02092458_Obj* o = func_ov002_0211fb90(players, e.unk_0C == -1 ? TRUE : FALSE);
-            o->func_ov002_02110d44(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
             o->func_ov002_02110d34("");
             o->unk_D0 = e.unk_0C;
             break;
         }
         case 2: {
             Unk_02092458_Obj* o = func_ov002_0211fd7c(players);
-            o->func_ov002_02110d44(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
             o->func_ov002_02110d34("");
             break;
         }
@@ -463,8 +463,8 @@ void Unk_02092da0::vf1() {
     data_027e0bb0 = 0;
     delete data_027e0ba4;
     data_027e0ba4 = 0;
-    delete data_020ffc60;
-    data_020ffc60 = 0;
+    delete recordingManager;
+    recordingManager = 0;
     func_ov002_02126f50(data_ov002_0212e678);
     delete data_ov002_0212e678;
     data_ov002_0212e678 = 0;

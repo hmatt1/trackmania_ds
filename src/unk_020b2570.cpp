@@ -1,6 +1,6 @@
 // 0x020b2570..0x020b5208 (.text), 0x020e2f78..0x020e3004 (.data): one translation unit, ARM.
 //
-// Unk_020b39f4, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x29), on Unk_02006588
+// HotSeatRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x29), on RaceState
 // (src/unk_020052cc.cpp): the hot seat race. unk_64 keeps a record per player (a ghost, the best time, the time
 // used, the last time, the tries); vf3 sets them up (states 0x23 and 0x30) and, in state 0x29, picks the next player
 // who still has time or tries left and gives the other players' ghosts to the race's three ghost cars; vf4 runs a
@@ -29,11 +29,11 @@
 // ---- what the unit uses from elsewhere ----
 
 // src/unk_0209d598.cpp.
-struct Unk_020ffc60 {
-    std::vector<Unk_Ptr<Unk_0209f3d8> > unk_00;
+struct RecordingManager {
+    std::vector<Unk_Ptr<CarRecording> > unk_00;
     u8* unk_0C;
-    Unk_Ptr<Unk_0209f3d8> unk_10;
-    Unk_Ptr<Unk_0209f3d8> unk_14;
+    Unk_Ptr<CarRecording> unk_10;
+    Unk_Ptr<CarRecording> unk_14;
 
     void func_0209d79c(int a, int b);
     void func_0209d690(BOOL keep, BOOL b);
@@ -77,12 +77,12 @@ struct Unk_027e0bb8 {
 };
 
 extern "C" {
-extern Unk_020ffc60* data_020ffc60;
+extern RecordingManager* recordingManager;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_027e0bb8* data_027e0bb8;
 extern void* cameraManager;
 
-void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+void updateRace(Unk_ov002_0212e598* p, int arg);
 void func_ov002_0210bdfc(Unk_027e0bb4_4C* p, s32 v);
 void func_ov002_0210e894(Unk_ov002_0210f04c* p);
 void func_ov002_0210e8ac(Unk_ov002_0210f04c* p);
@@ -115,9 +115,9 @@ static inline Unk_020b7068* Unk_020b39f4_panel(Unk_0212e5c0* race) {
 // of a player has it as one.
 struct Unk_020b39f4_Player {
     u8 unk_00[0xd4];
-    Unk_Ptr<Unk_0209f3d8> unk_D4;
+    Unk_Ptr<CarRecording> unk_D4;
 
-    void setGhost(Unk_0209f3d8* g) { unk_D4 = g; }
+    void setGhost(CarRecording* g) { unk_D4 = g; }
 };
 
 static inline Unk_020b39f4_Player* Unk_020b39f4_ghost(Unk_027e0bb4_Elem* e) {
@@ -128,7 +128,7 @@ static inline Unk_020b39f4_Player* Unk_020b39f4_ghost(Unk_027e0bb4_Elem* e) {
 
 // A player's record.
 struct Unk_020b39f4_Rec {
-    Unk_Ptr<Unk_0209f3d8> unk_00;  // the ghost of the best time
+    Unk_Ptr<CarRecording> unk_00;  // the ghost of the best time
     s32 unk_04;                    // the best time (0x7fffffff: none)
     s32 unk_08;                    // the time used
     s32 unk_0C;                    // the last time
@@ -147,7 +147,11 @@ struct Unk_020b39f4_Entry {
     bool operator<(const Unk_020b39f4_Entry& o) const { return unk_04 < o.unk_04; }
 };
 
-struct Unk_020b39f4 : Unk_02006588 {
+// EVIDENCE: the hot seat race (state 0x29): a record per player (a ghost, the best time, the time used, the tries);
+//   the panel it drives (src/unk_020b536c.cpp) shows the texts "HotSeatPlayer", "HotSeatStart", "HotSeatTime" and
+//   "HotSeatNoTries", and the result screen (src/unk_020bdbf0.cpp, "HotSeatWinner") asks it for the winner.
+//   Was Unk_020b39f4.
+struct HotSeatRace : RaceState {
     u8 unk_46;
     s32 unk_48;
     s32 unk_4C;  // the player
@@ -166,33 +170,33 @@ struct Unk_020b39f4 : Unk_02006588 {
     s32 unk_70;
     u8* unk_74[8];
 
-    Unk_020b39f4();
-    virtual ~Unk_020b39f4() {}
+    HotSeatRace();
+    virtual ~HotSeatRace() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void unload(u32 flags);
-    virtual void vf8(BOOL arg);
-    virtual BOOL vf11() { return unk_61; }
+    virtual void restart(BOOL arg);
+    virtual BOOL canRestart() { return unk_61; }
 
     // A player's best ghost and best time. 0x020b273c reads the ghost twice and forms the record's address for
     // the time on its own; only the two reads through separate inline accessors give that.
-    Unk_0209f3d8* ghostOf(int j) const { return unk_64[j].unk_00.ptr; }
+    CarRecording* ghostOf(int j) const { return unk_64[j].unk_00.ptr; }
     s32 bestOf(int j) const { return unk_64[j].unk_04; }
 
     void func_020b28b8();
-    Unk_0209f3d8* func_020b273c();
+    CarRecording* func_020b273c();
     s32 func_020b25d8();
 };
 
-Unk_020b39f4::Unk_020b39f4()
-    : Unk_02006588(0x29), unk_48(0), unk_4C(0), unk_50(0), unk_58(0), unk_5C(1), unk_5D(0), unk_5E(0), unk_5F(0),
+HotSeatRace::HotSeatRace()
+    : RaceState(0x29), unk_48(0), unk_4C(0), unk_50(0), unk_58(0), unk_5C(1), unk_5D(0), unk_5E(0), unk_5F(0),
       unk_61(1), unk_62(0), unk_70(0) {
     for (int i = 0; i < 8; i++) {
         unk_74[i] = 0;
     }
 }
 
-void Unk_020b39f4::enter(int arg) {
+void HotSeatRace::enter(int arg) {
     // The buffers' loop index is declared here, before s: as a local of the loop the settings take r4 and arg r5,
     // the other way round from the ROM (docs/2026-11-30_mwcc_compiler_behaviour.md, "Found finishing the hot seat race").
     int i;
@@ -208,9 +212,9 @@ void Unk_020b39f4::enter(int arg) {
     for (int i = 0; i < 3; i++) {
         func_ov002_02120068(data_027e0bb4, i)->vf4(0);
     }
-    Unk_02006588::enter(arg);
+    RaceState::enter(arg);
     u32 fastest;
-    Unk_020ffc60* ghosts = data_020ffc60;
+    RecordingManager* ghosts = recordingManager;
     if (arg == 0x23 || arg == 0x30) {
         s = data_020ffc58;
         if (arg == 0x23) {
@@ -242,7 +246,7 @@ void Unk_020b39f4::enter(int arg) {
         unk_58 = s->unk_34;
         unk_5C = s->unk_10 == 4;
         unk_54 = 0;
-        vf8(TRUE);
+        restart(TRUE);
         Unk_020b7068* panel = Unk_020b39f4_panel(data_ov002_0212e5c0);
         if (arg == 0x23) {
             panel->func_020b6408(unk_64.size());
@@ -336,7 +340,7 @@ void Unk_020b39f4::enter(int arg) {
         for (int i = 0; i < 3; i++) {
             func_ov002_02120068(data_027e0bb4, i)->vf8();
         }
-        vf8(TRUE);
+        restart(TRUE);
         Unk_020b7068* panel = Unk_020b39f4_panel(data_ov002_0212e5c0);
         panel->func_020b5b8c(unk_4C);
         panel->func_020b58cc(unk_4C);
@@ -344,7 +348,7 @@ void Unk_020b39f4::enter(int arg) {
     }
 }
 
-void Unk_020b39f4::unload(u32 flags) {
+void HotSeatRace::unload(u32 flags) {
     for (int i = 0; i < 8; i++) {
         delete[] unk_74[i];
         unk_74[i] = 0;
@@ -354,22 +358,22 @@ void Unk_020b39f4::unload(u32 flags) {
     unk_4C = 0;
 }
 
-void Unk_020b39f4::vf8(BOOL arg) {
+void HotSeatRace::restart(BOOL arg) {
     int i;
     if (unk_5E) {
         return;
     }
-    if (arg == FALSE && unk_40 == 0) {
+    if (arg == FALSE && checkpointsPassed == 0) {
         arg = TRUE;
     }
-    Unk_02006588::vf8(arg);
+    RaceState::restart(arg);
     Unk_0212e5c0* race = data_ov002_0212e5c0;
     if (arg != FALSE) {
     unk_5E = 0;
     unk_46 = 0;
-    unk_14 = 1;
+    countdownRunning = 1;
     unk_61 = 0;
-    unk_18 = -1;
+    countdownStep = -1;
     func_ov002_0210eb60(Unk_020b39f4_counter(race));
     Unk_020b39f4_counter(race)->func_0210eb34(1);
     Unk_020b39f4_counter(race)->func_0210e8e0(0x3000);
@@ -377,14 +381,14 @@ void Unk_020b39f4::vf8(BOOL arg) {
     func_ov002_0210e974(Unk_020b39f4_counter(race), 0xb4);
     u8* buf = unk_74[unk_4C];
     if (buf != 0) {
-        data_020ffc60->func_0209d79c((int)buf, unk_70);
+        recordingManager->func_0209d79c((int)buf, unk_70);
         for (i = 0; i < 3; i++) {
             Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, i);
             if (e->unk_AC && e->unk_D4 != 0) {
-                Unk_0209f3d8* g = Unk_020b39f4_ghost(e)->unk_D4.ptr;
-                g->func_0209f2e4();
-                Unk_020b39f4_ghost(e)->unk_D4.ptr->func_0209f148(1, 0, 0);
-                Unk_020b39f4_ghost(e)->unk_D4.ptr->func_0209f2bc();
+                CarRecording* g = Unk_020b39f4_ghost(e)->unk_D4.ptr;
+                g->rewind();
+                Unk_020b39f4_ghost(e)->unk_D4.ptr->begin(1, 0, 0);
+                Unk_020b39f4_ghost(e)->unk_D4.ptr->pause();
             }
         }
     }
@@ -405,32 +409,32 @@ void Unk_020b39f4::vf8(BOOL arg) {
     }
 }
 
-void Unk_020b39f4::update(int arg) {
+void HotSeatRace::update(int arg) {
     Unk_027e0bb4_Elem* me = func_ov002_02120074(data_027e0bb4);
     Unk_0212e5c0* race = data_ov002_0212e5c0;
-    func_01fffa74(data_ov002_0212e598, arg);
+    updateRace(data_ov002_0212e598, arg);
     if (unk_62) {
         return;
     }
-    if (unk_14 && !unk_5F) {
-        func_020056b0();
-        if (!unk_14) {
+    if (countdownRunning && !unk_5F) {
+        updateCountdown();
+        if (!countdownRunning) {
             unk_61 = 1;
             for (int i = 0; i < 3; i++) {
                 Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, i);
                 if (e->unk_AC && e->unk_D4 != 0) {
-                    Unk_020b39f4_ghost(e)->unk_D4.ptr->func_0209f2c8();
+                    Unk_020b39f4_ghost(e)->unk_D4.ptr->resume();
                 }
             }
         }
     }
-    if (!unk_5F && !unk_60 && !unk_14) {
+    if (!unk_5F && !unk_60 && !countdownRunning) {
         Unk_020b39f4_Rec& r = unk_64[unk_4C];
         fx32 step = (u32)(arg << 12) + 0.5;
         r.unk_08 += FX_MUL(step, data_020f3638);
     }
     Unk_020b39f4_panel(race)->func_020b5b3c(unk_4C, unk_64[unk_4C].unk_08);
-    if (unk_21) {
+    if (finished) {
         void* q = cameraManager;
         if (!unk_5E) {
             s32 t = race->unk_150;
@@ -465,7 +469,7 @@ void Unk_020b39f4::update(int arg) {
         me->vf10(unk_50);
         unk_64[unk_4C].unk_08 = unk_50;
         unk_61 = 0;
-        data_020ffc60->func_0209d690(FALSE, FALSE);
+        recordingManager->func_0209d690(FALSE, FALSE);
         void* q = cameraManager;
         cameraManagerSetSwitchEnabled(q, 0);
         cameraManagerSwitchTo(q, 4, 0);
@@ -474,12 +478,12 @@ void Unk_020b39f4::update(int arg) {
     }
     Unk_020e54c0* in = data_020e54c0;
     if (unk_5F && in->vf4(1)) {
-        if (unk_14) {
+        if (countdownRunning) {
             func_ov002_0211ab18(race, 0, 0, 1);
             Unk_020b39f4_panel(race)->func_020b55cc();
             unk_5F = 0;
         } else {
-            data_020ffc60->func_0209d690(FALSE, FALSE);
+            recordingManager->func_0209d690(FALSE, FALSE);
             stateMachine->setNextState(0x29);
             unk_5F = 0;
             unk_60 = 0;
@@ -490,14 +494,14 @@ void Unk_020b39f4::update(int arg) {
         unk_48++;
         if (!((u8*)race)[0xa8] && unk_48 > 0x78) {
             if (unk_63) {
-                unk_64[unk_4C].unk_00 = data_020ffc60->unk_10.ptr;
+                unk_64[unk_4C].unk_00 = recordingManager->unk_10.ptr;
             }
-            Unk_0209f3d8* g = unk_64[unk_4C].unk_00.ptr;
+            CarRecording* g = unk_64[unk_4C].unk_00.ptr;
             if (g != 0) {
-                g->unk_98 = g->unk_94;
-                g->unk_17 = 1;
+                g->dataSize = g->position;
+                g->fromFile = 1;
             }
-            data_020ffc60->func_0209d690(FALSE, FALSE);
+            recordingManager->func_0209d690(FALSE, FALSE);
             stateMachine->setNextState(0x29);
             unk_5F = 0;
             unk_60 = 0;
@@ -506,18 +510,18 @@ void Unk_020b39f4::update(int arg) {
         }
     }
     data_ov002_0212e598->unk_24A0 = !unk_5F;
-    Unk_02006588::update(arg);
+    RaceState::update(arg);
 }
 
-void Unk_020b39f4::func_020b28b8() {
+void HotSeatRace::func_020b28b8() {
     if (unk_5C) {
         unk_64[unk_4C].unk_08 = unk_50;
     } else {
         unk_64[unk_4C].unk_10 = unk_58;
-        unk_21 = 0;
+        finished = 0;
         unk_61 = 0;
         unk_5E = 0;
-        unk_14 = 0;
+        countdownRunning = 0;
         unk_5D = 1;
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         Unk_020b39f4_counter(race)->func_0210e8e0(0);
@@ -533,10 +537,10 @@ void Unk_020b39f4::func_020b28b8() {
         unk_48 = 0;
     }
     unk_61 = 0;
-    unk_14 = 0;
+    countdownRunning = 0;
 }
 
-Unk_0209f3d8* Unk_020b39f4::func_020b273c() {
+CarRecording* HotSeatRace::func_020b273c() {
     std::vector<Unk_020b39f4_Entry> order;
     for (int i = 0; i < unk_64.size(); i++) {
         order.push_back(Unk_020b39f4_Entry(i, unk_64[i].unk_04));
@@ -554,7 +558,7 @@ Unk_0209f3d8* Unk_020b39f4::func_020b273c() {
 }
 
 // The winner: the player with the best time (-1: nobody has one). The result screen (src/unk_020bdbf0.cpp) calls it.
-s32 Unk_020b39f4::func_020b25d8() {
+s32 HotSeatRace::func_020b25d8() {
     std::vector<Unk_020b39f4_Entry> order;
     for (int i = 0; i < unk_64.size(); i++) {
         order.push_back(Unk_020b39f4_Entry(i, unk_64[i].unk_04));

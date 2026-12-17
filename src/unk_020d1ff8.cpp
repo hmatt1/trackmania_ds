@@ -1,5 +1,5 @@
 // 0x020d1ff8..0x020d2f14 (.text), 0x020e52cc..0x020e5354 (.data): one translation unit, all ARM code.
-// Unk_0209d25c_128, the particle system that Unk_0209d25c (src/unk_020986dc.cpp) keeps in its unk_128: it draws a
+// Unk_0209d25c_128, the particle system that PuzzleMode (src/unk_020986dc.cpp) keeps in its unk_128: it draws a
 // box at a piece's place (func_020d261c, func_020d290c, func_020d24e0) and a grid of lines (func_020d2288,
 // func_020d20c4) with immediate G3 commands. See docs/2026-12-09_object_020d1ff8_notes.md.
 #include <nitro.h>
@@ -10,7 +10,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: local views of the owner (Unk_0209d25c) and of its pieces (Unk_0210a098), read through casts; the real
+// REVISIT: local views of the owner (PuzzleMode) and of its pieces (Unk_0210a098), read through casts; the real
 // classes are defined inside src/unk_020986dc.cpp and are not in a header yet. Only what this file reads.
 
 struct Unk_020d1ff8_Piece {
@@ -85,7 +85,7 @@ struct Unk_ov002_0212e678 {
         (m)._32 += FX_MUL((fx32)((d - 1) * FX32_ONE + 0.5), 16 * FX32_ONE);          \
     }
 
-Unk_0209d25c_128::Unk_0209d25c_128(Unk_0209d25c* owner)
+Unk_0209d25c_128::Unk_0209d25c_128(PuzzleMode* owner)
     : unk_14(owner), unk_18(0), unk_19(0), unk_1A(0), unk_28(0), unk_2C(1) {}
 
 void Unk_0209d25c_128::vf3(VecFx32* right, VecFx32* up) {

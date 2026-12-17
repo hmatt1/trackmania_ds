@@ -81,8 +81,8 @@ _ZN8CarWheel13func_01fff308ERK16Unk_020a58ac_Mtx kind:function(arm,size=0x54) ad
 _ZN8CarWheel20getVisualCompressionEv kind:function(arm,size=0x28) addr:0x01fff35c
 _ZN8CarWheel17getVisualPositionERK16Unk_020a58ac_Mtx kind:function(arm,size=0x80) addr:0x01fff384
 _ZN8CarWheel16clampCompressionEv kind:function(arm,size=0x38) addr:0x01fff404
-_ZN18Unk_ov002_02111c843vf9Ei kind:function(arm,size=0x638) addr:0x01fff43c
-func_01fffa74 kind:function(arm,size=0x490) addr:0x01fffa74
+_ZN11LocalPlayer6updateEi kind:function(arm,size=0x638) addr:0x01fff43c
+updateRace kind:function(arm,size=0x490) addr:0x01fffa74
 data_01ffff20 kind:bss addr:0x01ffff20
 data_01ffff24 kind:bss addr:0x01ffff24
 data_01ffff28 kind:bss addr:0x01ffff28

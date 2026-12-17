@@ -1,4 +1,4 @@
-// Unk_02006588: derived from GameState; src/unk_020052cc.cpp has its functions and vtable. Classes that
+// RaceState: derived from GameState; src/unk_020052cc.cpp has its functions and vtable. Classes that
 // 0x02042b70 creates derive from it (src/unk_02042a10.cpp). No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_02006588_H
 #define UNK_02006588_H
@@ -10,33 +10,51 @@
 
 struct Unk_ov002_0212e598_Elem;
 
-struct Unk_02006588 : GameState {
-    Unk_02006588(u32 a);
-    virtual ~Unk_02006588();
+// EVIDENCE: the base of the game states that run a race (NetworkRace 0x27, HotSeatRace 0x29, PuzzleMode 0x56, the
+//   states 0x57, 0x59, 0x5a, 0x98): the race object data_ov002_0212e598 keeps it (unk_58, set by restart) and calls
+//   onFinishLine when the finish line is crossed (0x02115b14) and onCheckpoint when a checkpoint is passed
+//   (0x02115b54); it counts the laps and checkpoints, keeps the respawn point and runs the start countdown. Was
+//   Unk_02006588.
+// EVIDENCE (slots): restart(fromStart) (8): overlay 2's race restart 0x021144d8 calls it (the restart keys in
+//   updateRace); from the start it resets the players and laps, else it respawns at the last checkpoint.
+//   onFinishLine (9): once every "cp%d" checkpoint was passed, a lap is done; the last lap ends the race.
+//   onCheckpoint(piece, checkpoint) (10): counts it, keeps the respawn point, gives the local player the time
+//   (localPlayerPassCheckpoint). canRestart (11): 0x021144d8 and updateRace do not restart unless it returns TRUE.
+//   onStart (12): the players manager's 0x021201e0 (the players' start) calls it. Were vf8, vf9, vf10, vf11, vf12.
+struct RaceState : GameState {
+    RaceState(u32 a);
+    virtual ~RaceState();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void vf7() {}
-    virtual void vf8(BOOL arg);
-    virtual void vf9(int arg);
-    virtual void vf10(int index, int arg);
-    virtual BOOL vf11() { return TRUE; }
-    virtual void vf12() {}
+    virtual void restart(BOOL arg);
+    virtual void onFinishLine(int arg);
+    virtual void onCheckpoint(int index, int arg);
+    virtual BOOL canRestart() { return TRUE; }
+    virtual void onStart() {}
 
-    void func_020052e0(const VecFx32* src, int rot, Unk_ov002_0212e598_Elem* elem);
-    void func_020056b0();
+    // EVIDENCE: sets respawnPosition, respawnDirection (from elem's piece, turned by rot) and respawnCheckpoint and
+    //   gives them to data_027e0bb8 (0x02120bf4), as restart(FALSE) does with the last checkpoint's; restart(TRUE)
+    //   calls it with the race's start piece. Was func_020052e0.
+    void setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_Elem* elem);
+    // EVIDENCE: the start countdown: by the race clock (data_ov002_0212e5c0->unk_150) above 2.0, above 1.0, above 0
+    //   and at 0 it sets byte 4, 4, 5, then 6 of data_027e0bb8->unk_9C's unk_18 to 13 (the others 0) with a sound
+    //   each step, and at 0 starts the players (0x021201e0) and the race counter. update calls it while
+    //   countdownRunning. Was func_020056b0.
+    void updateCountdown();
 
     s32 unk_10;
-    u8 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
+    u8 countdownRunning;  // EVIDENCE: update runs updateCountdown while it is set; the countdown clears it at 0. Was unk_14.
+    s32 countdownStep;  // EVIDENCE: the countdown's last light (-1 none, 0..3), so each sound plays once. Was unk_18.
+    s32 lapsLeft;  // EVIDENCE: restart sets it to the race's lap count (unk_24AC); onFinishLine counts it down, 0 ends the race. Was unk_1C.
     u8 unk_20;
-    u8 unk_21;
+    u8 finished;  // EVIDENCE: set when the last lap or checkpoint is done (with 0x0211d078 on the HUD); update stops. Was unk_21.
     u8 unk_22;
-    u8 unk_23;  // Unk_020b104c::vf11 returns it (src/unk_020b0cb0.cpp)
-    VecFx32 unk_24;
-    VecFx32 unk_30;
-    s32 unk_3C;
-    u32 unk_40;
+    u8 unk_23;  // Unk_020b104c::canRestart returns it (src/unk_020b0cb0.cpp)
+    VecFx32 respawnPosition;  // EVIDENCE: onCheckpoint: the checkpoint piece's place; restart(FALSE) puts the car there. Was unk_24.
+    VecFx32 respawnDirection;  // EVIDENCE: onCheckpoint: the piece's direction turned by its rotation; passed with respawnPosition. Was unk_30.
+    s32 respawnCheckpoint;  // EVIDENCE: onCheckpoint's piece index; restart(FALSE) passes it to 0x02115730. Was unk_3C.
+    u32 checkpointsPassed;  // EVIDENCE: onCheckpoint counts it; restart from the start clears it; 0 means restart from the start. Was unk_40.
     u8 unk_44;
     u8 unk_45;
 };

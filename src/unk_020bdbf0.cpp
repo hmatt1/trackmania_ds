@@ -56,9 +56,9 @@ struct Unk_020a79ac {
 };
 
 // src/unk_0209d598.cpp.
-struct Unk_020ffc60 {
+struct RecordingManager {
     u8 unk_00[0x14];
-    Unk_Ptr<Unk_0209f3d8> unk_14;
+    Unk_Ptr<CarRecording> unk_14;
 
     void func_0209d690(BOOL keep, BOOL b);
     void func_0209d5dc();
@@ -102,7 +102,7 @@ u32 isPlatformModeOpen(Progression* p);
 void func_ov002_021201e0(Unk_027e0bb4* p);
 Unk_027e0bac_Part* cameraManagerGetCamera(CameraManager* p, int i);
 
-void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+void updateRace(Unk_ov002_0212e598* p, int arg);
 
 Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
 u32 getCopperReward(Progression* t, s32 mode, s32 a, s32 b, s32 c, u32 medal, u32 players);
@@ -116,7 +116,7 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
                             fx32 width);
 // REVISIT: as in src/unk_020c6010.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
-extern Unk_020ffc60* data_020ffc60;
+extern RecordingManager* recordingManager;
 extern u8 data_020dd334;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_020a79ac* data_020ffca4;
@@ -876,7 +876,7 @@ void Unk_020e38c0::func_020c0020() {
                 unk_B8 = 0;
                 break;
             }
-            data_020ffc60->func_0209d690(1, 0);
+            recordingManager->func_0209d690(1, 0);
             Unk_027e0bb4* pl = data_027e0bb4;
             Unk_ov002_0212e598* r = data_ov002_0212e598;
             CameraManager* x = cameraManager;
@@ -941,10 +941,10 @@ void Unk_020bfee4::leave(int arg) {
     switch (selected) {
     case 0:
         {
-            Unk_020ffc60* m = data_020ffc60;
-            m->unk_14 = (Unk_0209f3d8*)0;
+            RecordingManager* m = recordingManager;
+            m->unk_14 = (CarRecording*)0;
         }
-        data_020ffc60->func_0209d5dc();
+        recordingManager->func_0209d5dc();
         func_ov002_02115bac(r);
         func_ov002_021144d8(r, 1);
         break;
@@ -957,7 +957,7 @@ void Unk_020bfee4::leave(int arg) {
         i = s->unk_2C;
         if (Unk_020bdbf0_nextRace(progression, s, kind, i)) {
             func_020942c0(s, 1, i, kind, s->unk_20, 3);
-            data_020ffc60->func_0209d690(0, 0);
+            recordingManager->func_0209d690(0, 0);
         }
         break;
     }
@@ -974,7 +974,7 @@ void Unk_020bfee4::leave(int arg) {
         break;
     case 5:
         if (data_020dd334 != 0) {
-            Unk_Ptr<Unk_0209f3d8> q = data_020ffc60->unk_14;
+            Unk_Ptr<CarRecording> q = recordingManager->unk_14;
             if (q.ptr != 0) {
                 q.ptr->func_0209e46c();
             }
@@ -982,7 +982,7 @@ void Unk_020bfee4::leave(int arg) {
         break;
     default:
         if (data_020dd334 != 0) {
-            data_020ffc60->func_0209d5dc();
+            recordingManager->func_0209d5dc();
         }
         break;
     }
@@ -996,7 +996,7 @@ Unk_020bfb78::Unk_020bfb78() : Unk_020e38c0(0x2c) {
 }
 void Unk_020bfb78::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(data_ov002_0212e598);
-    data_020ffc60->func_0209d690(1, 0);
+    recordingManager->func_0209d690(1, 0);
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_28;
     u32 i = s->unk_2C;
@@ -1027,19 +1027,19 @@ void Unk_020bfb78::leave(int arg) {
         if (Unk_020bdbf0_nextIn(progression, 7, kind, i)) {
             func_020942c0(s, 7, i, kind, 3, 3);
         }
-        data_020ffc60->func_0209d690(0, 0);
+        recordingManager->func_0209d690(0, 0);
         func_ov002_02115bec(r, 0);
         {
-            Unk_020ffc60* m = data_020ffc60;
-            m->unk_14 = (Unk_0209f3d8*)0;
+            RecordingManager* m = recordingManager;
+            m->unk_14 = (CarRecording*)0;
         }
-        data_020ffc60->func_0209d5dc();
+        recordingManager->func_0209d5dc();
         break;
     }
     case 1:
         {
-            Unk_020ffc60* m = data_020ffc60;
-            m->unk_14 = (Unk_0209f3d8*)0;
+            RecordingManager* m = recordingManager;
+            m->unk_14 = (CarRecording*)0;
         }
         if (unk_B8 < pl->unk_28) {
             func_ov002_02120068(pl, unk_B8)->vf4(0);
@@ -1120,9 +1120,9 @@ void Unk_020bf780::leave(int arg) {
         if (Unk_020bdbf0_nextIn(progression, 8, kind, i)) {
             func_020942c0(s, 8, i, kind, 3, 3);
         }
-        Unk_020ffc60* m = data_020ffc60;
-        m->unk_14 = (Unk_0209f3d8*)0;
-        data_020ffc60->func_0209d5dc();
+        RecordingManager* m = recordingManager;
+        m->unk_14 = (CarRecording*)0;
+        recordingManager->func_0209d5dc();
         break;
     }
     case 3:
@@ -1173,16 +1173,16 @@ void Unk_020bf4a0::leave(int arg) {
     switch (selected) {
     case 0:
         {
-            Unk_020ffc60* m = data_020ffc60;
-            m->unk_14 = (Unk_0209f3d8*)0;
+            RecordingManager* m = recordingManager;
+            m->unk_14 = (CarRecording*)0;
         }
-        data_020ffc60->func_0209d5dc();
+        recordingManager->func_0209d5dc();
         func_ov002_02115bac(r);
         func_ov002_021144d8(r, 1);
         break;
     case 1:
         if (data_020dd334 != 0) {
-            data_020ffc60->func_0209d5dc();
+            recordingManager->func_0209d5dc();
         }
         break;
     case 2:
@@ -1200,7 +1200,7 @@ void Unk_020bf4a0::leave(int arg) {
 }
 
 // REVISIT: a view of the hot seat race (class index 0x29, src/unk_020b2570.cpp): only the member this file calls.
-struct Unk_020b39f4 {
+struct HotSeatRace {
     s32 func_020b25d8();  // the winner's index, -1 for a draw
 };
 
@@ -1211,7 +1211,7 @@ void Unk_020bf250::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020e38c0::makeMenus(a, b);
     GameState* o = stateMachine->getState(0x29);
     if (o != 0) {
-        s32 w = ((Unk_020b39f4*)o)->func_020b25d8();
+        s32 w = ((HotSeatRace*)o)->func_020b25d8();
         char buf[256];
         if (w == -1) {
             func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
@@ -1322,7 +1322,7 @@ void Unk_020bef3c::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 void Unk_020bef3c::update(int arg) {
     Unk_020f3618* g = data_020f3618;
     g->func_02040f70(arg);
-    func_01fffa74(data_ov002_0212e598, arg);
+    updateRace(data_ov002_0212e598, arg);
     g->func_02040f28(arg);
     MenuScreen::update(arg);
 }
@@ -1471,7 +1471,7 @@ void Unk_020be9b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 void Unk_020be9b8::update(int arg) {
     Unk_020f3618* g = data_020f3618;
     g->func_02040f70(arg);
-    func_01fffa74(data_ov002_0212e598, arg);
+    updateRace(data_ov002_0212e598, arg);
     g->func_02040f28(arg);
     MenuScreen::update(arg);
 }

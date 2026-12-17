@@ -209,8 +209,8 @@ struct Unk_ov002_0212e598 {
 };
 
 // The hot seat race (src/unk_020b2570.cpp); only the member called here.
-struct Unk_020b39f4 {
-    Unk_0209f3d8* func_020b273c();
+struct HotSeatRace {
+    CarRecording* func_020b273c();
 };
 
 extern "C" {
@@ -440,7 +440,7 @@ void func_ov002_0211d21c(Unk_0212e5c0* p, u32 sel) {
         if (sel == 255) {
             best = func_ov002_02120068(pl, p->unk_1A8)->unk_D4->unk_B0;
         } else {
-            best = ((Unk_0209f3d8*)func_ov002_02120068(pl, p->unk_1A8)->unk_D4)->func_0209e220(sel, t);
+            best = ((CarRecording*)func_ov002_02120068(pl, p->unk_1A8)->unk_D4)->getCheckpointTime(sel, t);
         }
     }
     s32 cur = p->unk_128.unk_28;
@@ -471,12 +471,12 @@ void func_ov002_0211d144(Unk_0212e5c0* p, u32 sel) {
     u32 best = 0;
     GameState* o = stateMachine->getState(0x29);
     if (o != 0) {
-        Unk_0209f3d8* gh = ((Unk_020b39f4*)o)->func_020b273c();
+        CarRecording* gh = ((HotSeatRace*)o)->func_020b273c();
         if (gh != 0) {
             if (sel == 255) {
-                best = gh->unk_B0;
+                best = gh->finishTime;
             } else {
-                best = gh->func_0209e220(sel, t);
+                best = gh->getCheckpointTime(sel, t);
             }
         }
     }

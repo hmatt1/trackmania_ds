@@ -55,10 +55,10 @@ struct Unk_020b2228 {
 
 extern "C" {
 
-void func_ov002_02111d54(Unk_027e0bb4_Elem* p, void* pos);
-Unk_ov002_021108fc* func_ov002_021108fc(Unk_027e0bb4_Elem* p);
-void func_ov002_02111f44(Unk_027e0bb4_Elem* p, u32 n);
-void func_ov002_02111d04(Unk_027e0bb4_Elem* p);
+void networkPlayerReceiveState(Unk_027e0bb4_Elem* p, void* pos);
+Unk_ov002_021108fc* getPlayerCarMatrix(Unk_027e0bb4_Elem* p);
+void networkPlayerUpdate(Unk_027e0bb4_Elem* p, u32 n);
+void networkPlayerPark(Unk_027e0bb4_Elem* p);
 void func_02094c5c(Unk_020ffc58* p, u32 i, s32 a, u32 b);
 void func_02094c78(Unk_020ffc58* p, int a, u32 b, u32 c, int d);
 }
@@ -235,10 +235,10 @@ void Unk_020f3618::func_02040f70(u32 n) {
         if (unk_C0 & bit) {
             p = players->unk_00[i];
             for (j = j0; j < n; j++) {
-                func_ov002_02111f44(p, n - j);
+                networkPlayerUpdate(p, n - j);
             }
             if ((unk_BE & bit) && !(unk_BC & bit)) {
-                func_ov002_02111d04(p);
+                networkPlayerPark(p);
             }
         }
     }
@@ -289,12 +289,12 @@ void Unk_020f3618::func_02040b5c(u32 n) {
     } else {
         Unk_020f3618_Msg4 msg;
         Unk_027e0bb4_Elem* p = func_ov002_02120074(players);
-        const VecFx32& v1 = func_ov002_021108fc(p)->unk_18;
-        const VecFx32& v0 = func_ov002_021108fc(p)->unk_0C;
+        const VecFx32& v1 = getPlayerCarMatrix(p)->unk_18;
+        const VecFx32& v0 = getPlayerCarMatrix(p)->unk_0C;
         msg.unk_04.unk_0C.unk_00 = (v0.x & 0xffff) | ((v0.y & 0xffff) << 16);
         msg.unk_04.unk_0C.unk_04 = (v0.z & 0xffff) | ((v1.x & 0xffff) << 16);
         msg.unk_04.unk_0C.unk_08 = (v1.y & 0xffff) | ((v1.z & 0xffff) << 16);
-        const VecFx32& pos = func_ov002_021108fc(p)->unk_24;
+        const VecFx32& pos = getPlayerCarMatrix(p)->unk_24;
         msg.unk_04.unk_00 = pos.x;
         msg.unk_04.unk_04 = pos.y;
         msg.unk_04.unk_08 = pos.z;
@@ -358,12 +358,12 @@ void Unk_020f3618::func_020408d8(u32 i, Unk_027e0bb4_Elem* p) {
     if (!first && !clear) {
         return;
     }
-    v1 = &func_ov002_021108fc(p)->unk_18;
-    v0 = &func_ov002_021108fc(p)->unk_0C;
+    v1 = &getPlayerCarMatrix(p)->unk_18;
+    v0 = &getPlayerCarMatrix(p)->unk_0C;
     unk_14[i].unk_0C.unk_00 = (v0->x & 0xffff) | ((v0->y & 0xffff) << 16);
     unk_14[i].unk_0C.unk_04 = (v0->z & 0xffff) | ((v1->x & 0xffff) << 16);
     unk_14[i].unk_0C.unk_08 = (v1->y & 0xffff) | ((v1->z & 0xffff) << 16);
-    const VecFx32& pos = func_ov002_021108fc(p)->unk_24;
+    const VecFx32& pos = getPlayerCarMatrix(p)->unk_24;
     unk_14[i].unk_00 = pos.x;
     unk_14[i].unk_04 = pos.y;
     unk_14[i].unk_08 = pos.z;
@@ -405,7 +405,7 @@ BOOL Unk_020f3618::func_020407dc(void* m, u32 from) {
     unk_94 = msg->unk_84;
     for (u32 i = 0; i < 4; i++) {
         if ((msg->unk_85 & (1 << i)) && ((1 << i) & unk_C0)) {
-            func_ov002_02111d54(data_027e0bb4->unk_00[i], &msg->unk_04[i]);
+            networkPlayerReceiveState(data_027e0bb4->unk_00[i], &msg->unk_04[i]);
             unk_14[i] = msg->unk_04[i];
             unk_95 |= (1 << i);
         }
@@ -422,7 +422,7 @@ BOOL Unk_020f3618::func_0204071c(void* m, u32 i) {
     Unk_020f3618_Msg4* msg = (Unk_020f3618_Msg4*)m;
     u32 bit = 1 << i;
     if (bit & unk_C0) {
-        func_ov002_02111d54(data_027e0bb4->unk_00[i], &msg->unk_04);
+        networkPlayerReceiveState(data_027e0bb4->unk_00[i], &msg->unk_04);
         unk_14[i] = msg->unk_04;
         unk_95 |= bit;
     }
@@ -560,7 +560,7 @@ BOOL Unk_020f3618::func_020401ac(void* m, u32 i) {
     Unk_027e0bb4_Elem* p = data_027e0bb4->unk_00[i];
     u32 bit = 1 << i;
     if (bit & unk_C0) {
-        func_ov002_02111d54(p, &msg->unk_04);
+        networkPlayerReceiveState(p, &msg->unk_04);
         unk_14[i] = msg->unk_04;
         unk_95 |= bit;
     }

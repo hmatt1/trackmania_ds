@@ -25,7 +25,7 @@ extern Unk_020ffcac* data_020ffcac;
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
-void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+void updateRace(Unk_ov002_0212e598* p, int arg);
 }
 
 // ---- the unit ----
@@ -57,7 +57,7 @@ void Unk_020cccec::updateScreen(int arg) {
         goTo(prevScreen, 0, 0, 0, 1);
         break;
     }
-    func_01fffa74(data_ov002_0212e598, arg);
+    updateRace(data_ov002_0212e598, arg);
     MenuScreen::updateScreen(arg);
 }
 

@@ -9,7 +9,7 @@
 #include <nitro/code32.h>
 
 // EVIDENCE: the camera of kind 5: its update and reset only call the base's, so its matrix stays what its users copy
-//   into getMatrix(): Unk_0209d25c (src/unk_020986dc.cpp, "puz/%s/%d") copies a saved view into it and switches to kind 5.
+//   into getMatrix(): PuzzleMode (src/unk_020986dc.cpp, "puz/%s/%d") copies a saved view into it and switches to kind 5.
 //   Was Unk_ov002_02124314.
 struct StaticCamera : CameraController {
     virtual ~StaticCamera() {}

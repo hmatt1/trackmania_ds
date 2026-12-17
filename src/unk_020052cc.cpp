@@ -1,6 +1,6 @@
 // 0x020052cc..0x02006600 (.text), 0x020db6a0..0x020db6f4 (.data), 0x020e54c0..0x020e54cc (.bss): one translation unit.
 //
-// Unk_02006588 is a base class: the classes with vtables at 0x020e2088, 0x020e2e88, ... reuse its functions and
+// RaceState is a base class: the classes with vtables at 0x020e2088, 0x020e2e88, ... reuse its functions and
 // their constructors call its constructor. All of the unit is ARM code. The object's functions come in the reverse of
 // their order here, after the copies of the inline virtual functions its vtable needs (0x020052cc..0x020052e0).
 // The angles are radians in fx32 (0x6488 is 2 pi); the sine table is read as NitroSDK's SDK_FX_DYNAMIC_TABLE declares
@@ -48,11 +48,11 @@ struct Unk_ov002_0212e598_Elem {
     u8 unk_9E;
 };
 
-struct Unk_02006588;
+struct RaceState;
 
 struct Unk_ov002_0212e598 {
     u8 unk_0000[0x58];
-    Unk_02006588* unk_0058;
+    RaceState* unk_0058;
     u8 unk_005C[4];
     Unk_ov002_0212e598_Elem* unk_0060[(0x2498 - 0x60) / 4];
     u8 unk_2498;
@@ -156,7 +156,7 @@ void func_ov002_0210e8c4(void* p);
 void func_ov002_0210eb60(void* p);
 void func_ov002_021201e0(Unk_027e0bb4* p);
 void func_ov002_021200f8(Unk_027e0bb4* p);
-void func_ov002_02111758(Unk_027e0bb4_Elem* p, int idx, int arg);
+void localPlayerPassCheckpoint(Unk_027e0bb4_Elem* p, int idx, int arg);
 Unk_ov002_0212e598_Elem* func_ov002_02113e48(Unk_ov002_0212e598* p);
 void func_ov002_02113d18(Unk_ov002_0212e598* p);
 void func_ov002_02113844(Unk_ov002_0212e598* p);
@@ -206,46 +206,46 @@ static inline int RAD_TO_IDX(fx32 rad) {
 
 #define RotY(m, rad) MTX_RotY43((m), FX_SinIdx(RAD_TO_IDX(rad)), FX_CosIdx(RAD_TO_IDX(rad)))
 
-// ---- Unk_02006588 ----
+// ---- RaceState ----
 
-Unk_02006588::Unk_02006588(u32 a) : GameState(a, 2) {
+RaceState::RaceState(u32 a) : GameState(a, 2) {
     unk_10 = 100;
-    unk_14 = 1;
-    unk_18 = -1;
-    unk_1C = 2;
+    countdownRunning = 1;
+    countdownStep = -1;
+    lapsLeft = 2;
     unk_20 = 1;
-    unk_21 = 0;
-    unk_3C = 0;
-    unk_40 = 0;
+    finished = 0;
+    respawnCheckpoint = 0;
+    checkpointsPassed = 0;
     unk_44 = 0;
     unk_45 = 0;
 }
 
-Unk_02006588::~Unk_02006588() {
+RaceState::~RaceState() {
 }
 
-void Unk_02006588::enter(int arg) {
+void RaceState::enter(int arg) {
     if (arg == 0x23) {
-        unk_1C = 2;
+        lapsLeft = 2;
         unk_20 = 1;
-        unk_21 = 0;
-        unk_3C = 0;
-        unk_40 = 0;
+        finished = 0;
+        respawnCheckpoint = 0;
+        checkpointsPassed = 0;
         unk_44 = 0;
         unk_45 = 0;
-        unk_24.x = 0;
-        unk_24.y = 0;
-        unk_24.z = 0;
-        unk_30.x = 0;
-        unk_30.y = 0;
-        unk_30.z = 0;
+        respawnPosition.x = 0;
+        respawnPosition.y = 0;
+        respawnPosition.z = 0;
+        respawnDirection.x = 0;
+        respawnDirection.y = 0;
+        respawnDirection.z = 0;
         unk_22 = 1;
-        vf8(TRUE);
+        restart(TRUE);
         Unk_0212e5c0* p = data_ov002_0212e5c0;
         func_ov002_0211b66c(p);
         func_ov002_0211b3b0(p);
-        unk_14 = 1;
-        unk_18 = -1;
+        countdownRunning = 1;
+        countdownStep = -1;
         Unk_020f35d0* q = data_020f35d0;
         func_0203d9a0(q, q->unk_14, 0xc00);
         func_0203d9a0(q, q->unk_20, 0xc00);
@@ -253,24 +253,24 @@ void Unk_02006588::enter(int arg) {
     }
 }
 
-void Unk_02006588::vf8(BOOL arg) {
+void RaceState::restart(BOOL arg) {
     Unk_ov002_0212e598* p598 = data_ov002_0212e598;
     Unk_027e0bb4* p0bb4 = data_027e0bb4;
     p598->unk_0058 = this;
     Unk_020ffc58* pffc58 = data_020ffc58;
-    if (unk_21) {
+    if (finished) {
         arg = TRUE;
     }
-    if (!arg && unk_40 == 0) {
+    if (!arg && checkpointsPassed == 0) {
         arg = TRUE;
     }
     if (pffc58->unk_10 != 2 && pffc58->unk_10 != 4 && pffc58->unk_10 != 5) {
         Unk_0212e5c0* p = data_ov002_0212e5c0;
         if (arg) {
             func_ov002_021200f8(p0bb4);
-            unk_14 = p598->unk_24A4 == 0;
-            unk_18 = -1;
-            func_ov002_0211d3ac(p, unk_14);
+            countdownRunning = p598->unk_24A4 == 0;
+            countdownStep = -1;
+            func_ov002_0211d3ac(p, countdownRunning);
         } else {
             func_ov002_021201e0(p0bb4);
         }
@@ -281,31 +281,31 @@ void Unk_02006588::vf8(BOOL arg) {
         cameraManagerSwitchTo(q, cameraManagerGetChosenKind(q), 1);
     }
     Unk_ov002_0212e598_Elem* elem = 0;
-    unk_21 = 0;
+    finished = 0;
     if (arg) {
-        unk_40 = 0;
-        unk_1C = p598->unk_24AC;
+        checkpointsPassed = 0;
+        lapsLeft = p598->unk_24AC;
         func_ov002_0210faa0(data_ov002_0212e518);
         elem = func_ov002_02113e48(p598);
         func_ov002_02113d18(p598);
         func_ov002_02113844(p598);
     }
-    if (arg || unk_40 == 0) {
+    if (arg || checkpointsPassed == 0) {
         unk_20 = 1;
         if (elem != 0) {
             func_ov002_02115730(p598, func_ov002_021150ac(p598, elem), 0, 0);
-            func_020052e0(&elem->unk_28, elem->unk_9C, elem);
+            setRespawnPoint(&elem->unk_28, elem->unk_9C, elem);
         }
         if (p598->unk_24A4 == 2) {
-            unk_14 = 0;
+            countdownRunning = 0;
             func_ov002_02120074(p0bb4)->vf8();
             func_ov002_021201e0(p0bb4);
         } else {
             func_ov002_02120074(p0bb4)->vf8();
         }
     } else {
-        func_ov002_02115730(p598, unk_3C, 0, 0);
-        func_ov002_02120bf4(data_027e0bb8, &unk_24, &unk_30);
+        func_ov002_02115730(p598, respawnCheckpoint, 0, 0);
+        func_ov002_02120bf4(data_027e0bb8, &respawnPosition, &respawnDirection);
         func_ov002_02120074(p0bb4)->vf8();
         func_ov002_021201e0(p0bb4);
     }
@@ -315,10 +315,10 @@ void Unk_02006588::vf8(BOOL arg) {
     func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
 }
 
-void Unk_02006588::update(int arg) {
+void RaceState::update(int arg) {
     Unk_ov002_0212e598* p598 = data_ov002_0212e598;
     Unk_020e54c0* pe54c0 = data_020e54c0;
-    if (unk_21) {
+    if (finished) {
         return;
     }
     if (!p598->unk_24A0) {
@@ -335,11 +335,11 @@ void Unk_02006588::update(int arg) {
     }
 }
 
-void Unk_02006588::vf9(int arg) {
+void RaceState::onFinishLine(int arg) {
     Unk_ov002_0212e598_Elem* elem = func_ov002_02113e48(data_ov002_0212e598);
     if (elem != 0 && !func_ov002_02106bc0(elem)) {
-        if (unk_40 == data_ov002_0212e598->unk_2498) {
-            unk_21 = 1;
+        if (checkpointsPassed == data_ov002_0212e598->unk_2498) {
+            finished = 1;
             func_ov002_0211d078(data_ov002_0212e5c0);
         }
         return;
@@ -370,9 +370,9 @@ void Unk_02006588::vf9(int arg) {
     if (!flag) {
         return;
     }
-    unk_1C--;
-    if (unk_1C == 0) {
-        unk_21 = 1;
+    lapsLeft--;
+    if (lapsLeft == 0) {
+        finished = 1;
         func_ov002_0211d078(data_ov002_0212e5c0);
     } else {
         Unk_ov002_0212e598* p598b = data_ov002_0212e598;
@@ -389,20 +389,20 @@ void Unk_02006588::vf9(int arg) {
     }
 }
 
-void Unk_02006588::vf10(int index, int arg) {
+void RaceState::onCheckpoint(int index, int arg) {
     Unk_ov002_0212e598* p598 = data_ov002_0212e598;
     u32 unk;
     Unk_ov002_0212e598_Elem* elem = p598->unk_0060[index];
     unk = elem->unk_00 & 0xff;
     Unk_02126ee4_Entry* entry = func_ov002_02126ee4(data_ov002_0212e678, unk);
-    unk_40++;
+    checkpointsPassed++;
     if (data_020ffc58->unk_20 != 0 || (unk != 0x81 && unk != 0x80)) {
-        unk_3C = index;
+        respawnCheckpoint = index;
         const VecFx32* src = &elem->unk_28;
-        unk_24.x = src->x;
-        unk_24.y = src->y;
-        unk_24.z = src->z;
-        unk_30 = entry->unk_24;
+        respawnPosition.x = src->x;
+        respawnPosition.y = src->y;
+        respawnPosition.z = src->z;
+        respawnDirection = entry->unk_24;
         const VecFx32* v = elem->unk_9E ? &entry->unk_18 : &entry->unk_0C;
         VecFx32 vAdd;
         vAdd.x = v->x;
@@ -423,18 +423,18 @@ void Unk_02006588::vf10(int index, int arg) {
             RotY(&m, 0x4b66);
             break;
         }
-        MTX_MultVec33(&unk_30, (MtxFx33*)&m, &unk_30);
+        MTX_MultVec33(&respawnDirection, (MtxFx33*)&m, &respawnDirection);
         MTX_MultVec33(&vAdd, (MtxFx33*)&m, &vAdd);
-        unk_24.x += vAdd.x;
-        unk_24.y += vAdd.y;
-        unk_24.z += vAdd.z;
+        respawnPosition.x += vAdd.x;
+        respawnPosition.y += vAdd.y;
+        respawnPosition.z += vAdd.z;
     }
     if (p598->unk_24A4 == 0) {
-        func_ov002_02111758(func_ov002_02120074(data_027e0bb4), index, arg);
+        localPlayerPassCheckpoint(func_ov002_02120074(data_027e0bb4), index, arg);
     }
 }
 
-void Unk_02006588::func_020056b0() {
+void RaceState::updateCountdown() {
     Unk_0212e5c0* p = data_ov002_0212e5c0;
     if (!p->unk_161) {
         func_ov002_0210e8a0(p->unk_128);
@@ -447,10 +447,10 @@ void Unk_02006588::func_020056b0() {
             ref.ptr->unk_18->unk_05 = 0;
             ref.ptr->unk_18->unk_06 = 0;
         }
-        if (unk_18 != 0) {
+        if (countdownStep != 0) {
             Unk_020f35d0* q = data_020f35d0;
             q->func_0203d16c(Unk_0203ddb0_getInstance());
-            unk_18 = 0;
+            countdownStep = 0;
         }
     } else if (n150 > 0x1000) {
         if (ref.ptr != 0) {
@@ -458,10 +458,10 @@ void Unk_02006588::func_020056b0() {
             ref.ptr->unk_18->unk_05 = 0;
             ref.ptr->unk_18->unk_06 = 0;
         }
-        if (unk_18 != 1) {
+        if (countdownStep != 1) {
             Unk_020f35d0* q = data_020f35d0;
             q->func_0203d16c(Unk_0203ddb0_getInstance());
-            unk_18 = 1;
+            countdownStep = 1;
         }
     } else if (n150 > 0) {
         if (ref.ptr != 0) {
@@ -469,10 +469,10 @@ void Unk_02006588::func_020056b0() {
             ref.ptr->unk_18->unk_05 = 13;
             ref.ptr->unk_18->unk_06 = 0;
         }
-        if (unk_18 != 2) {
+        if (countdownStep != 2) {
             Unk_020f35d0* q = data_020f35d0;
             q->func_0203d16c(Unk_0203ddb0_getInstance());
-            unk_18 = 2;
+            countdownStep = 2;
         }
     } else if (n150 == 0) {
         if (ref.ptr != 0) {
@@ -480,22 +480,22 @@ void Unk_02006588::func_020056b0() {
             ref.ptr->unk_18->unk_05 = 0;
             ref.ptr->unk_18->unk_06 = 13;
         }
-        unk_14 = 0;
+        countdownRunning = 0;
         func_ov002_0210e8c4(p->unk_128);
         func_ov002_0210eb60(p->unk_128);
         func_ov002_0210e8a0(p->unk_128);
         func_ov002_021201e0(data_027e0bb4);
         SaveTables* q = saveTables;
         ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbcf0(data_020ffc58->unk_10);
-        if (unk_18 != 3) {
+        if (countdownStep != 3) {
             Unk_020f35d0* q2 = data_020f35d0;
             q2->func_0203d16c(Unk_0203ddb0_getInstance()->unk_04);
-            unk_18 = 3;
+            countdownStep = 3;
         }
     }
 }
 
-void Unk_02006588::func_020052e0(const VecFx32* src, int rot, Unk_ov002_0212e598_Elem* elem) {
+void RaceState::setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_Elem* elem) {
     VecFx32 v30;
     VecFx32 vAdd;
     VecFx32 v24;
@@ -533,9 +533,9 @@ void Unk_02006588::func_020052e0(const VecFx32* src, int rot, Unk_ov002_0212e598
     v24.x += vAdd.x;
     v24.y += vAdd.y;
     v24.z += vAdd.z;
-    unk_24 = v24;
-    unk_30 = v30;
-    unk_3C = func_ov002_021150ac(data_ov002_0212e598, elem);
+    respawnPosition = v24;
+    respawnDirection = v30;
+    respawnCheckpoint = func_ov002_021150ac(data_ov002_0212e598, elem);
     func_ov002_02120bf4(data_027e0bb8, &v24, &v30);
 }
 

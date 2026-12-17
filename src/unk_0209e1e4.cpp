@@ -1,8 +1,8 @@
 // 0x0209e1e4..0x0209f470 (.text), 0x020e1c74..0x020e1c84 (.data, the vtable): one translation unit, all ARM code.
 //
-// Unk_0209f3d8 (src/unk_0209f3d8.h): a recording of the local player's car matrix. func_0209e9b8 writes a frame
+// CarRecording (src/unk_0209f3d8.h): a recording of the local player's car matrix. writeFrame writes a frame
 // (a flag byte, then only what changed: rows 1 and 2 as 16-bit differences, the position as 16-bit differences or
-// whole, two values of the car and a word made of four of its values), func_0209e470 reads one back.
+// whole, two values of the car and a word made of four of its values), readFrame reads one back.
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what
 // a thing is.
 #include <nitro.h>
@@ -20,11 +20,11 @@
 // ---- what the unit uses from elsewhere ----
 
 // REVISIT: src/unk_0209d598.cpp has the class; only what this file uses is declared.
-struct Unk_0209f3d8;
-struct Unk_020ffc60 {
-    u8* func_0209d598(Unk_0209f3d8* p);
+struct CarRecording;
+struct RecordingManager {
+    u8* func_0209d598(CarRecording* p);
 };
-extern Unk_020ffc60* data_020ffc60;
+extern RecordingManager* recordingManager;
 extern u32 data_020e1c40;
 
 // REVISIT: src/unk_020052cc.cpp has more of the class; there is no header for it.
@@ -46,7 +46,7 @@ struct Unk_0209e1e4_Car {
     s32 unk_2B8;
 };
 
-extern "C" Unk_020a58ac_Mtx* func_ov002_021108fc(Unk_027e0bb4_Elem* p);
+extern "C" Unk_020a58ac_Mtx* getPlayerCarMatrix(Unk_027e0bb4_Elem* p);
 
 typedef Unk_020738a0_Vec V;
 
@@ -60,84 +60,84 @@ static inline V operator-(const V& a, const V& b) {
 
 // ---- the unit ----
 
-Unk_0209f3d8::Unk_0209f3d8()
-    : unk_08(0), unk_0C(0), unk_10(0), unk_14(0), unk_15(0), unk_16(0), unk_17(0), unk_18(0), unk_7C(0), unk_80(0),
-      unk_84(0), unk_88(0), unk_8C(0), unk_90(0), unk_94(0), unk_98(0), unk_9C(0), unk_A0(0), unk_B0(0),
-      unk_B4(data_020e1c40), unk_B8(1) {}
+CarRecording::CarRecording()
+    : frame(0), unk_0C(0), mode(0), running(0), unk_15(0), atEnd(0), fromFile(0), unk_18(0), steerAngle(0), unk_80(0),
+      wheelRoll(0), wheelHeights(0), bufferNotOwned(0), buffer(0), position(0), dataSize(0), numCheckpoints(0), numLaps(0), finishTime(0),
+      bufferSize(data_020e1c40), unk_B8(1) {}
 
-Unk_0209f3d8::~Unk_0209f3d8() {
-    if (!unk_8C) {
-        delete[] unk_90;
+CarRecording::~CarRecording() {
+    if (!bufferNotOwned) {
+        delete[] buffer;
     }
 }
 
-void Unk_0209f3d8::func_0209f2e4() {
+void CarRecording::rewind() {
     unk_0C = 0;
-    unk_08 = unk_0C;
-    unk_10 = 0;
-    unk_14 = 0;
-    unk_16 = 0;
-    if (!unk_17) {
-        unk_98 = unk_94;
+    frame = unk_0C;
+    mode = 0;
+    running = 0;
+    atEnd = 0;
+    if (!fromFile) {
+        dataSize = position;
     }
-    unk_94 = 0;
-    MTX_Identity43(&unk_1C);
-    MTX_Identity43(&unk_4C);
-    unk_7C = 0;
+    position = 0;
+    MTX_Identity43(&packedMatrix);
+    MTX_Identity43(&matrix);
+    steerAngle = 0;
     unk_80 = 0;
-    unk_84 = 0;
-    unk_88 = 0;
+    wheelRoll = 0;
+    wheelHeights = 0;
 }
 
-void Unk_0209f3d8::func_0209f2c8() {
-    unk_14 = 1;
-    if (!unk_17) {
-        unk_B0 = 0;
+void CarRecording::resume() {
+    running = 1;
+    if (!fromFile) {
+        finishTime = 0;
     }
 }
 
-void Unk_0209f3d8::func_0209f2bc() {
-    unk_14 = 0;
+void CarRecording::pause() {
+    running = 0;
 }
 
-void Unk_0209f3d8::func_0209f148(s32 mode, u8* buf, u32 size) {
-    unk_10 = mode;
+void CarRecording::begin(s32 mode, u8* buf, u32 size) {
+    this->mode = mode;
     unk_0C = 0;
-    unk_08 = unk_0C;
-    unk_7C = 0;
+    frame = unk_0C;
+    steerAngle = 0;
     unk_80 = 0;
-    unk_94 = 0;
-    MTX_Identity43(&unk_1C);
-    unk_16 = 0;
-    if (unk_10 == 1) {
-        unk_14 = 1;
-        MTX_Identity43(&unk_4C);
+    position = 0;
+    MTX_Identity43(&packedMatrix);
+    atEnd = 0;
+    if (this->mode == 1) {
+        running = 1;
+        MTX_Identity43(&matrix);
         return;
     }
     if (buf == 0) {
-        unk_90 = data_020ffc60->func_0209d598(this);
-        unk_B4 = data_020e1c40;
+        buffer = recordingManager->func_0209d598(this);
+        bufferSize = data_020e1c40;
     } else {
-        unk_90 = buf;
-        unk_B4 = size;
+        buffer = buf;
+        bufferSize = size;
     }
-    unk_8C = 1;
-    unk_A0 = data_ov002_0212e598->unk_24AC;
-    unk_9C = data_ov002_0212e598->unk_2498;
-    unk_A4.clear();
-    unk_A4.resize(unk_9C * unk_A0);
+    bufferNotOwned = 1;
+    numLaps = data_ov002_0212e598->unk_24AC;
+    numCheckpoints = data_ov002_0212e598->unk_2498;
+    checkpointTimes.clear();
+    checkpointTimes.resize(numCheckpoints * numLaps);
 }
 
-void Unk_0209f3d8::func_0209f10c() {
-    if (!unk_14) {
+void CarRecording::stepFrame() {
+    if (!running) {
         return;
     }
-    if (unk_10 == 0) {
-        func_0209e9b8();
+    if (mode == 0) {
+        writeFrame();
     } else {
-        func_0209e470();
+        readFrame();
     }
-    unk_08++;
+    frame++;
 }
 
 // REVISIT: an inline function, not a macro: with a macro the second test of d2.x reuses the first one's register,
@@ -149,16 +149,16 @@ static inline s32 Unk_abs(s32 x) {
 // REVISIT: no local for the pointer: with one, three registers of the block are permuted.
 #define CAR ((Unk_0209e1e4_Car*)e->unk_4C)
 
-void Unk_0209f3d8::func_0209e9b8() {
+void CarRecording::writeFrame() {
     Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
-    if (unk_90 == 0) {
+    if (buffer == 0) {
         return;
     }
-    if (unk_94 + 0x30 >= unk_B4) {
+    if (position + 0x30 >= bufferSize) {
         return;
     }
-    Unk_020a58ac_Mtx* t = func_ov002_021108fc(e);
-    Unk_020a58ac_Mtx* m = (Unk_020a58ac_Mtx*)&unk_1C;
+    Unk_020a58ac_Mtx* t = getPlayerCarMatrix(e);
+    Unk_020a58ac_Mtx* m = (Unk_020a58ac_Mtx*)&packedMatrix;
     u32 flags = 0;
     V d0 = t->row1 - m->row1;
     if (VEC_Mag(&d0) > 0xf) {
@@ -177,7 +177,7 @@ void Unk_0209f3d8::func_0209e9b8() {
     s32 b = 0;
     if (unk_B8) {
         a = CAR->unk_290 >> 6;
-        if (unk_7C != a) {
+        if (steerAngle != a) {
             flags |= 0x40;
         }
         b = CAR->unk_2B8 >> 3;
@@ -198,95 +198,95 @@ void Unk_0209f3d8::func_0209e9b8() {
             }
             w |= v << (i * 8);
         }
-        if (w != unk_88) {
-            unk_88 = w;
+        if (w != wheelHeights) {
+            wheelHeights = w;
             flags |= 0x80;
         }
     }
-    u8* head = &unk_90[unk_94];
-    unk_94++;
+    u8* head = &buffer[position];
+    position++;
     if (flags & 1) {
-        unk_90[unk_94] = d0.x;
-        unk_90[unk_94 + 1] = (d0.x & 0xffff) >> 8;
-        unk_90[unk_94 + 2] = d0.y;
-        unk_90[unk_94 + 3] = (d0.y & 0xffff) >> 8;
-        unk_90[unk_94 + 4] = d0.z;
-        unk_90[unk_94 + 5] = (d0.z & 0xffff) >> 8;
-        unk_94 += 6;
-        unk_1C.m[1][0] += d0.x;
-        unk_1C.m[1][1] += d0.y;
-        unk_1C.m[1][2] += d0.z;
+        buffer[position] = d0.x;
+        buffer[position + 1] = (d0.x & 0xffff) >> 8;
+        buffer[position + 2] = d0.y;
+        buffer[position + 3] = (d0.y & 0xffff) >> 8;
+        buffer[position + 4] = d0.z;
+        buffer[position + 5] = (d0.z & 0xffff) >> 8;
+        position += 6;
+        packedMatrix.m[1][0] += d0.x;
+        packedMatrix.m[1][1] += d0.y;
+        packedMatrix.m[1][2] += d0.z;
     }
     if (flags & 2) {
-        unk_90[unk_94] = d1.x;
-        unk_90[unk_94 + 1] = (d1.x & 0xffff) >> 8;
-        unk_90[unk_94 + 2] = d1.y;
-        unk_90[unk_94 + 3] = (d1.y & 0xffff) >> 8;
-        unk_90[unk_94 + 4] = d1.z;
-        unk_90[unk_94 + 5] = (d1.z & 0xffff) >> 8;
-        unk_94 += 6;
-        unk_1C.m[2][0] += d1.x;
-        unk_1C.m[2][1] += d1.y;
-        unk_1C.m[2][2] += d1.z;
+        buffer[position] = d1.x;
+        buffer[position + 1] = (d1.x & 0xffff) >> 8;
+        buffer[position + 2] = d1.y;
+        buffer[position + 3] = (d1.y & 0xffff) >> 8;
+        buffer[position + 4] = d1.z;
+        buffer[position + 5] = (d1.z & 0xffff) >> 8;
+        position += 6;
+        packedMatrix.m[2][0] += d1.x;
+        packedMatrix.m[2][1] += d1.y;
+        packedMatrix.m[2][2] += d1.z;
     }
     if (moved) {
         if (Unk_abs(d2.x) < 0x7fff && Unk_abs(d2.y) == 0 && Unk_abs(d2.z) < 0x7fff) {
             flags |= 8;
-            unk_90[unk_94] = d2.x;
-            unk_90[unk_94 + 1] = d2.x >> 8;
-            unk_90[unk_94 + 2] = d2.z;
-            unk_90[unk_94 + 3] = d2.z >> 8;
-            unk_94 += 4;
-            unk_1C.m[3][0] += d2.x;
-            unk_1C.m[3][2] += d2.z;
+            buffer[position] = d2.x;
+            buffer[position + 1] = d2.x >> 8;
+            buffer[position + 2] = d2.z;
+            buffer[position + 3] = d2.z >> 8;
+            position += 4;
+            packedMatrix.m[3][0] += d2.x;
+            packedMatrix.m[3][2] += d2.z;
         } else if (Unk_abs(d2.x) < 0x7fff && Unk_abs(d2.y) < 0x7fff && Unk_abs(d2.z) < 0x7fff) {
             flags |= 0x10;
-            unk_90[unk_94] = d2.x;
-            unk_90[unk_94 + 1] = d2.x >> 8;
-            unk_90[unk_94 + 2] = d2.y;
-            unk_90[unk_94 + 3] = d2.y >> 8;
-            unk_90[unk_94 + 4] = d2.z;
-            unk_90[unk_94 + 5] = d2.z >> 8;
-            unk_94 += 6;
-            unk_1C.m[3][0] += d2.x;
-            unk_1C.m[3][1] += d2.y;
-            unk_1C.m[3][2] += d2.z;
+            buffer[position] = d2.x;
+            buffer[position + 1] = d2.x >> 8;
+            buffer[position + 2] = d2.y;
+            buffer[position + 3] = d2.y >> 8;
+            buffer[position + 4] = d2.z;
+            buffer[position + 5] = d2.z >> 8;
+            position += 6;
+            packedMatrix.m[3][0] += d2.x;
+            packedMatrix.m[3][1] += d2.y;
+            packedMatrix.m[3][2] += d2.z;
         } else {
             flags |= 0x20;
-            unk_90[unk_94] = t->row3.x;
-            unk_90[unk_94 + 1] = t->row3.x >> 8;
-            unk_90[unk_94 + 2] = t->row3.x >> 16;
-            unk_90[unk_94 + 3] = t->row3.x >> 24;
-            unk_90[unk_94 + 4] = t->row3.y;
-            unk_90[unk_94 + 5] = t->row3.y >> 8;
-            unk_90[unk_94 + 6] = t->row3.y >> 16;
-            unk_90[unk_94 + 7] = t->row3.y >> 24;
-            unk_90[unk_94 + 8] = t->row3.z;
-            unk_90[unk_94 + 9] = t->row3.z >> 8;
-            unk_90[unk_94 + 10] = t->row3.z >> 16;
-            unk_90[unk_94 + 11] = t->row3.z >> 24;
-            unk_94 += 12;
-            unk_1C.m[3][0] = t->row3.x;
-            unk_1C.m[3][1] = t->row3.y;
-            unk_1C.m[3][2] = t->row3.z;
+            buffer[position] = t->row3.x;
+            buffer[position + 1] = t->row3.x >> 8;
+            buffer[position + 2] = t->row3.x >> 16;
+            buffer[position + 3] = t->row3.x >> 24;
+            buffer[position + 4] = t->row3.y;
+            buffer[position + 5] = t->row3.y >> 8;
+            buffer[position + 6] = t->row3.y >> 16;
+            buffer[position + 7] = t->row3.y >> 24;
+            buffer[position + 8] = t->row3.z;
+            buffer[position + 9] = t->row3.z >> 8;
+            buffer[position + 10] = t->row3.z >> 16;
+            buffer[position + 11] = t->row3.z >> 24;
+            position += 12;
+            packedMatrix.m[3][0] = t->row3.x;
+            packedMatrix.m[3][1] = t->row3.y;
+            packedMatrix.m[3][2] = t->row3.z;
         }
     }
     if (flags & 0x40) {
-        unk_90[unk_94] = a;
-        unk_94++;
-        unk_7C = a;
+        buffer[position] = a;
+        position++;
+        steerAngle = a;
     }
     if (flags & 4) {
-        unk_90[unk_94] = b;
-        unk_94++;
+        buffer[position] = b;
+        position++;
         unk_80 = b;
     }
     if (flags & 0x80) {
-        unk_90[unk_94] = unk_88;
-        unk_90[unk_94 + 1] = unk_88 >> 8;
-        unk_90[unk_94 + 2] = unk_88 >> 16;
-        unk_90[unk_94 + 3] = unk_88 >> 24;
-        unk_94 += 4;
+        buffer[position] = wheelHeights;
+        buffer[position + 1] = wheelHeights >> 8;
+        buffer[position + 2] = wheelHeights >> 16;
+        buffer[position + 3] = wheelHeights >> 24;
+        position += 4;
     }
     *head = flags;
 }
@@ -303,15 +303,15 @@ static inline void Unk_0209e1e4_cross(const VecFx32* a, const VecFx32* b, VecFx3
     axb->z = z;
 }
 
-void Unk_0209f3d8::func_0209e470() {
-    if (unk_94 >= unk_98) {
-        unk_16 = 1;
+void CarRecording::readFrame() {
+    if (position >= dataSize) {
+        atEnd = 1;
         return;
     }
-    u32 flags = unk_90[unk_94];
-    unk_94++;
+    u32 flags = buffer[position];
+    position++;
     if (flags & 1) {
-        const u8* p = unk_90 + unk_94;
+        const u8* p = buffer + position;
         s32 x = p[0] | (p[1] << 8);
         s32 y = p[2] | (p[3] << 8);
         s32 z = p[4] | (p[5] << 8);
@@ -324,13 +324,13 @@ void Unk_0209f3d8::func_0209e470() {
         if (z & 0x8000) {
             z |= 0xffff0000;
         }
-        unk_94 += 6;
-        unk_1C.m[1][0] += x;
-        unk_1C.m[1][1] += y;
-        unk_1C.m[1][2] += z;
+        position += 6;
+        packedMatrix.m[1][0] += x;
+        packedMatrix.m[1][1] += y;
+        packedMatrix.m[1][2] += z;
     }
     if (flags & 2) {
-        const u8* p = unk_90 + unk_94;
+        const u8* p = buffer + position;
         s32 x = p[0] | (p[1] << 8);
         s32 y = p[2] | (p[3] << 8);
         s32 z = p[4] | (p[5] << 8);
@@ -343,13 +343,13 @@ void Unk_0209f3d8::func_0209e470() {
         if (z & 0x8000) {
             z |= 0xffff0000;
         }
-        unk_94 += 6;
-        unk_1C.m[2][0] += x;
-        unk_1C.m[2][1] += y;
-        unk_1C.m[2][2] += z;
+        position += 6;
+        packedMatrix.m[2][0] += x;
+        packedMatrix.m[2][1] += y;
+        packedMatrix.m[2][2] += z;
     }
     if (flags & 8) {
-        const u8* p = unk_90 + unk_94;
+        const u8* p = buffer + position;
         s32 x = p[0] | (p[1] << 8);
         s32 z = p[2] | (p[3] << 8);
         if (x & 0x8000) {
@@ -358,11 +358,11 @@ void Unk_0209f3d8::func_0209e470() {
         if (z & 0x8000) {
             z |= 0xffff0000;
         }
-        unk_94 += 4;
-        unk_1C.m[3][0] += x;
-        unk_1C.m[3][2] += z;
+        position += 4;
+        packedMatrix.m[3][0] += x;
+        packedMatrix.m[3][2] += z;
     } else if (flags & 0x10) {
-        const u8* p = unk_90 + unk_94;
+        const u8* p = buffer + position;
         s32 x = p[0] | (p[1] << 8);
         s32 y = p[2] | (p[3] << 8);
         s32 z = p[4] | (p[5] << 8);
@@ -375,57 +375,57 @@ void Unk_0209f3d8::func_0209e470() {
         if (z & 0x8000) {
             z |= 0xffff0000;
         }
-        unk_94 += 6;
-        unk_1C.m[3][0] += x;
-        unk_1C.m[3][1] += y;
-        unk_1C.m[3][2] += z;
+        position += 6;
+        packedMatrix.m[3][0] += x;
+        packedMatrix.m[3][1] += y;
+        packedMatrix.m[3][2] += z;
     } else if (flags & 0x20) {
-        const u8* p = unk_90 + unk_94;
+        const u8* p = buffer + position;
         s32 x = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
         s32 y = p[4] | (p[5] << 8) | (p[6] << 16) | (p[7] << 24);
         s32 z = p[8] | (p[9] << 8) | (p[10] << 16) | (p[11] << 24);
-        unk_94 += 12;
-        unk_1C.m[3][0] = x;
-        unk_1C.m[3][1] = y;
-        unk_1C.m[3][2] = z;
+        position += 12;
+        packedMatrix.m[3][0] = x;
+        packedMatrix.m[3][1] = y;
+        packedMatrix.m[3][2] = z;
     }
     if (flags & 0x38) {
-        unk_84 -= 0x800;
-        if (unk_84 < 0) {
-            unk_84 += 0x6488;
+        wheelRoll -= 0x800;
+        if (wheelRoll < 0) {
+            wheelRoll += 0x6488;
         }
     }
     if (flags & 0x40) {
-        u8 v = unk_90[unk_94];
-        unk_94++;
-        unk_7C = v << 6;
+        u8 v = buffer[position];
+        position++;
+        steerAngle = v << 6;
         if (v & 0x80) {
-            unk_7C |= 0xffffc000;
+            steerAngle |= 0xffffc000;
         }
     }
     if (flags & 4) {
-        u8 v = unk_90[unk_94];
-        unk_94++;
+        u8 v = buffer[position];
+        position++;
         unk_80 = v << 3;
         if (v & 0x80) {
             unk_80 |= 0xfffff800;
         }
     }
     if (flags & 0x80) {
-        const u8* p = unk_90 + unk_94;
-        unk_88 = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
-        unk_94 += 4;
+        const u8* p = buffer + position;
+        wheelHeights = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
+        position += 4;
     }
-    MI_CpuCopyFast(&unk_1C, &unk_4C, sizeof(MtxFx43));
-    ROW(unk_4C, 1).normalize();
-    ROW(unk_4C, 2).normalize();
-    Unk_0209e1e4_cross((VecFx32*)unk_4C.m[1], (VecFx32*)unk_4C.m[2], (VecFx32*)unk_4C.m[0]);
-    ROW(unk_4C, 0).normalize();
+    MI_CpuCopyFast(&packedMatrix, &matrix, sizeof(MtxFx43));
+    ROW(matrix, 1).normalize();
+    ROW(matrix, 2).normalize();
+    Unk_0209e1e4_cross((VecFx32*)matrix.m[1], (VecFx32*)matrix.m[2], (VecFx32*)matrix.m[0]);
+    ROW(matrix, 0).normalize();
 }
 
-void Unk_0209f3d8::func_0209e46c() {}
+void CarRecording::func_0209e46c() {}
 
-void Unk_0209f3d8::func_0209e254(const char* path) {
+void CarRecording::loadFile(const char* path) {
     Unk_020dd150* f = data_020f5720->vf0(path, 1);
     if (f != 0 && f->vf2()) {
         f->unk_08 = 0;
@@ -433,44 +433,44 @@ void Unk_0209f3d8::func_0209e254(const char* path) {
         u32 size = 0;
         f->vf3(&version, 4);
         if (version == 4) {
-            f->vf3(&unk_B0, 4);
+            f->vf3(&finishTime, 4);
             f->vf3(&size, 4);
-            f->vf3(&unk_A0, 4);
-            f->vf3(&unk_9C, 4);
-            if (unk_A0 != 0 && unk_9C != 0) {
-                unk_A4.clear();
-                unk_A4.resize(unk_A0 * unk_9C);
-                f->vf3(&unk_A4[0], unk_A4.size() * 4);
+            f->vf3(&numLaps, 4);
+            f->vf3(&numCheckpoints, 4);
+            if (numLaps != 0 && numCheckpoints != 0) {
+                checkpointTimes.clear();
+                checkpointTimes.resize(numLaps * numCheckpoints);
+                f->vf3(&checkpointTimes[0], checkpointTimes.size() * 4);
             }
-            delete[] unk_90;
-            unk_90 = new u8[size];
-            f->vf3(unk_90, size);
-            unk_94 = 0;
-            unk_98 = size;
-            unk_17 = 1;
+            delete[] buffer;
+            buffer = new u8[size];
+            f->vf3(buffer, size);
+            position = 0;
+            dataSize = size;
+            fromFile = 1;
         }
         f->vf5();
     }
     delete f;
 }
 
-u32 Unk_0209f3d8::func_0209e220(u32 a, u32 b) {
-    if (a == unk_9C - 1 && b != 0) {
+u32 CarRecording::getCheckpointTime(u32 a, u32 b) {
+    if (a == numCheckpoints - 1 && b != 0) {
         b--;
     }
-    u32 i = b * unk_9C + a;
-    if (i < unk_A4.size()) {
-        return unk_A4[i];
+    u32 i = b * numCheckpoints + a;
+    if (i < checkpointTimes.size()) {
+        return checkpointTimes[i];
     }
     return 0;
 }
 
-void Unk_0209f3d8::func_0209e1e4(u32 a, u32 b, u32 v) {
-    if (a == unk_9C - 1 && b != 0) {
+void CarRecording::setCheckpointTime(u32 a, u32 b, u32 v) {
+    if (a == numCheckpoints - 1 && b != 0) {
         b--;
     }
-    u32 i = b * unk_9C + a;
-    if (i < unk_A4.size()) {
-        unk_A4[i] = v;
+    u32 i = b * numCheckpoints + a;
+    if (i < checkpointTimes.size()) {
+        checkpointTimes[i] = v;
     }
 }

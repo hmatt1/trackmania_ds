@@ -98,7 +98,7 @@ extern Unk_027e0bb0* data_027e0bb0;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 
 void func_0207a668(Unk_020fbef4* pool);
-MtxFx43* func_ov002_021108fc(Unk_ov002_0212e518_Player* p);
+MtxFx43* getPlayerCarMatrix(Unk_ov002_0212e518_Player* p);
 s32 func_ov002_02115bf8(Unk_ov002_0212e598* p);
 }
 
@@ -400,7 +400,7 @@ extern "C" void func_ov002_0210fdb4(Unk_ov002_0212e518* p) {
     s32 mode = data_020ffc58->unk_20;
     Unk_027e0bb4* players = data_027e0bb4;
     s32 n = players->unk_00.size();
-    Unk_ov002_0212e518_Vec cam = POS(func_ov002_021108fc((Unk_ov002_0212e518_Player*)func_ov002_02120074(players)));
+    Unk_ov002_0212e518_Vec cam = POS(getPlayerCarMatrix((Unk_ov002_0212e518_Player*)func_ov002_02120074(players)));
     if (p->unk_54) {
         if (data_020f5728 == 0) {
             data_020f5728 = new Unk_020f5728();
@@ -430,7 +430,7 @@ extern "C" void func_ov002_0210fdb4(Unk_ov002_0212e518* p) {
                     // REVISIT: through a pointer, for the ROM's copy (from a base register).
                     const Unk_ov002_0212e518_Vec* mv = &pl->unk_94;
                     Unk_ov002_0212e518_Vec dir = *mv;
-                    Unk_ov002_0212e518_Vec pos = POS(func_ov002_021108fc(pl));
+                    Unk_ov002_0212e518_Vec pos = POS(getPlayerCarMatrix(pl));
                     fx32 d = data_ov002_0212b72c[mode];
                     if (dir.x == 0 && dir.y == 0 && dir.z == 0) {
                         dir.x = 0;

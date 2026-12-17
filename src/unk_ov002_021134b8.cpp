@@ -113,7 +113,7 @@ struct Unk_ov002_0212e678 {
     Unk_ov002_0212e598_Info* func_ov002_02126f2c(s32 id);
 };
 
-// The object at unk_58 (src/unk_02006588.h's Unk_02006588); only what is used here.
+// The object at unk_58 (src/unk_02006588.h's RaceState); only what is used here.
 struct Unk_ov002_0212e598_58 {
     virtual void vf0();
     virtual void vf1();
@@ -203,7 +203,7 @@ struct Unk_ov002_0212e598_04a0 {
     virtual s32 vf13();
 };
 
-struct Unk_020ffc60 {
+struct RecordingManager {
     u8 unk_00[0x10];
     s32 unk_10;
     void func_0209d5dc();
@@ -267,7 +267,7 @@ extern Unk_ov002_0212e598_Bb8* data_027e0bb8;
 extern Unk_ov002_0212e598_Players* data_027e0bb4;
 extern Unk_027e0ba8* data_027e0ba8;
 extern Unk_ov002_0212e598_04a0* data_027e04a0;
-extern Unk_020ffc60* data_020ffc60;
+extern RecordingManager* recordingManager;
 extern Unk_ov002_0212e598_3634* stateMachine;
 extern Unk_ov002_0212e598_3618* data_020f3618;
 
@@ -306,7 +306,7 @@ s32 cameraManagerGetChosenKind(Unk_ov002_0212e598_Bac* p);
 void cameraManagerSetChosenKind(Unk_ov002_0212e598_Bac* p, s32 a);
 void cameraManagerSwitchTo(Unk_ov002_0212e598_Bac* p, s32 a, s32 b);
 void cameraManagerUpdate(Unk_ov002_0212e598_Bac* p, void* t, VecFx32* v, s32 a);
-void* func_ov002_021108fc(Unk_ov002_0212e598_Player* p);
+void* getPlayerCarMatrix(Unk_ov002_0212e598_Player* p);
 void func_ov002_02118028(Unk_ov002_02119484* p);
 void func_ov002_0211b8d8(Unk_ov002_0212e598_Hud* p);
 void func_ov002_0211d328(Unk_ov002_0212e598_Hud* p, u8 a);
@@ -806,7 +806,7 @@ void func_ov002_02115c74(Unk_ov002_0212e598* p) {
     Unk_ov002_0212e598_PlayerBox pl;
     pl.p = players->unk_00[Unk_ov002_0212e598_player(p)];
     cameraManagerSwitchTo(bac, cameraManagerGetChosenKind(bac), 1);
-    cameraManagerUpdate(bac, func_ov002_021108fc(pl.p), &pl.p->unk_94, 0);
+    cameraManagerUpdate(bac, getPlayerCarMatrix(pl.p), &pl.p->unk_94, 0);
     data_027e0ba8->func_020aa35c();
     func_ov002_02121ee4(data_027e0bb8);
     func_ov002_021200f8(players);
@@ -1287,7 +1287,7 @@ void func_ov002_021144d8(Unk_ov002_0212e598* p, BOOL a) {
         return;
     }
     Unk_020ffc58* g = data_020ffc58;
-    Unk_020ffc60* h = data_020ffc60;
+    RecordingManager* h = recordingManager;
     if (g->unk_10 != 6 && (a != 0 || p->unk_0058->unk_40 == 0) && h->unk_10 != 0) {
         h->func_0209d5dc();
     }

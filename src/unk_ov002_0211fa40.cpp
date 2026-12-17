@@ -27,19 +27,19 @@ struct Unk_027e0bb4_Elem {
     u32 unk_50;
 };
 
-struct Unk_ov002_0211171c : Unk_027e0bb4_Elem {
+struct GhostPlayer : Unk_027e0bb4_Elem {
     u8 unk_54[0xdc - 0x54];
-    Unk_ov002_0211171c(s32 a);
+    GhostPlayer(s32 a);
 };
 
-struct Unk_ov002_02111c84 : Unk_027e0bb4_Elem {
+struct LocalPlayer : Unk_027e0bb4_Elem {
     u8 unk_54[0xf8 - 0x54];
-    Unk_ov002_02111c84(s32 a);
+    LocalPlayer(s32 a);
 };
 
-struct Unk_ov002_02112538 : Unk_027e0bb4_Elem {
+struct NetworkPlayer : Unk_027e0bb4_Elem {
     u8 unk_54[0x3b4 - 0x54];
-    Unk_ov002_02112538(s32 a);
+    NetworkPlayer(s32 a);
 };
 
 struct Unk_ov002_0212e598_58 {
@@ -83,7 +83,7 @@ extern "C" {
 extern Unk_027e0bb4* data_027e0bb4;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 
-MtxFx43* func_ov002_021108fc(Unk_027e0bb4_Elem* p);
+MtxFx43* getPlayerCarMatrix(Unk_027e0bb4_Elem* p);
 
 void func_ov002_0211fa40(Unk_027e0bb4* self, Unk_027e0bb4_Elem* p);
 Unk_027e0bb4_Elem* func_ov002_0211fb90(Unk_027e0bb4* self, BOOL flag);
@@ -167,7 +167,7 @@ void func_ov002_021200f8(Unk_027e0bb4* self) {
 }
 
 void func_ov002_02120084(Unk_027e0bb4* self, int a) {
-    func_ov002_021108fc(self->unk_00[self->unk_34]);
+    getPlayerCarMatrix(self->unk_00[self->unk_34]);
     for (int i = 0; i < self->unk_00.size(); i++) {
         Unk_027e0bb4_Elem* e = self->unk_00[i];
         e->vf9(a);
@@ -184,7 +184,7 @@ Unk_027e0bb4_Elem* func_ov002_02120068(Unk_027e0bb4* self, u32 i) {
 }
 
 Unk_027e0bb4_Elem* func_ov002_0211feec(Unk_027e0bb4* self) {
-    Unk_027e0bb4_Elem* e = new Unk_ov002_02111c84(self->unk_00.size());
+    Unk_027e0bb4_Elem* e = new LocalPlayer(self->unk_00.size());
     self->unk_00.push_back(e);
     self->unk_0C.push_back(e);
     self->unk_18.push_back(e);
@@ -193,7 +193,7 @@ Unk_027e0bb4_Elem* func_ov002_0211feec(Unk_027e0bb4* self) {
 }
 
 Unk_027e0bb4_Elem* func_ov002_0211fd7c(Unk_027e0bb4* self) {
-    Unk_027e0bb4_Elem* e = new Unk_ov002_02112538(self->unk_00.size());
+    Unk_027e0bb4_Elem* e = new NetworkPlayer(self->unk_00.size());
     self->unk_00.push_back(e);
     self->unk_0C.push_back(e);
     self->unk_18.push_back(e);
@@ -201,7 +201,7 @@ Unk_027e0bb4_Elem* func_ov002_0211fd7c(Unk_027e0bb4* self) {
 }
 
 Unk_027e0bb4_Elem* func_ov002_0211fb90(Unk_027e0bb4* self, BOOL flag) {
-    Unk_027e0bb4_Elem* e = new Unk_ov002_0211171c(self->unk_00.size());
+    Unk_027e0bb4_Elem* e = new GhostPlayer(self->unk_00.size());
     self->unk_24.push_back(e);
     self->unk_00.push_back(e);
     self->unk_0C.push_back(e);
@@ -225,7 +225,7 @@ struct Unk_020738a0_Vec : VecFx32 {
 };
 
 void func_ov002_0211fa40(Unk_027e0bb4* self, Unk_027e0bb4_Elem* p) {
-    const VecFx32& a = *(const VecFx32*)func_ov002_021108fc(p)->m[3];
+    const VecFx32& a = *(const VecFx32*)getPlayerCarMatrix(p)->m[3];
     fx32 ax = a.x;
     fx32 ay = a.y;
     fx32 az = a.z;
@@ -233,7 +233,7 @@ void func_ov002_0211fa40(Unk_027e0bb4* self, Unk_027e0bb4_Elem* p) {
     for (int i = 0; i < self->unk_00.size(); i++) {
         Unk_027e0bb4_Elem* other = self->unk_00[i];
         if ((u32)i > idx) {
-            const VecFx32& b = *(const VecFx32*)func_ov002_021108fc(other)->m[3];
+            const VecFx32& b = *(const VecFx32*)getPlayerCarMatrix(other)->m[3];
             Unk_020738a0_Vec d = Unk_020738a0_Vec(ax, ay, az) - b;
             fx64 sum = 0;
             sum += ((fx64)d.x * d.x + 0x800LL) >> FX32_SHIFT;

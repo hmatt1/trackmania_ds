@@ -107,7 +107,7 @@ extern VehicleConfig* vehicleConfig;
 extern Unk_ov002_02119484_Players* data_027e0bb4;
 
 Unk_ov002_02119484_Player* func_ov002_02120074(Unk_ov002_02119484_Players* p);
-MtxFx43* func_ov002_021108fc(Unk_ov002_02119484_Player* p);
+MtxFx43* getPlayerCarMatrix(Unk_ov002_02119484_Player* p);
 }
 
 static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
@@ -542,7 +542,7 @@ void func_ov002_02118114(Self* self, const MtxFx43* mtx) {
     std::pair<fx64, int> dist[8];
     u32 n = players->unk_00.size();
     for (u32 i = 0; i < n; i++) {
-        const VecFx32& p = POS(*func_ov002_021108fc(players->unk_00[i]));
+        const VecFx32& p = POS(*getPlayerCarMatrix(players->unk_00[i]));
         Unk_020738a0_Vec d(p.x - self->unk_10.x, p.y - self->unk_10.y, p.z - self->unk_10.z);
         fx64 sum = 0;
         sum += ((fx64)d.x * d.x + 0x800LL) >> FX32_SHIFT;
@@ -567,7 +567,7 @@ void func_ov002_02118114(Self* self, const MtxFx43* mtx) {
     }
     for (u32 i = 0; i < count; i++) {
         Car* c = &self->unk_1C[i];
-        const VecFx32& p = POS(*func_ov002_021108fc(players->unk_00[c->unk_00]));
+        const VecFx32& p = POS(*getPlayerCarMatrix(players->unk_00[c->unk_00]));
         c->unk_10.x = p.x;
         c->unk_10.y = p.y;
         c->unk_10.z = p.z;
@@ -582,7 +582,7 @@ void func_ov002_02118114(Self* self, const MtxFx43* mtx) {
             c->unk_1C.v[1].stop();
         }
     }
-    const MtxFx43* m = func_ov002_021108fc(own);
+    const MtxFx43* m = getPlayerCarMatrix(own);
     self->unk_28->unk_10 = Unk_020738a0_Vec(m->m[3][0] + FX_Mul(m->m[2][0], 0x19a), m->m[3][1] + FX_Mul(m->m[2][1], 0x19a),
                                             m->m[3][2] + FX_Mul(m->m[2][2], 0x19a));
     func_ov002_02117790(self, own, &self->unk_2C);
@@ -1029,11 +1029,11 @@ void func_ov002_02116a2c(Self* self, Car* e) {
     fx32 base = self->unk_0D ? 0 : func_ov002_02120074(players)->unk_A0;
     Unk_ov002_02119484_Player* p = players->unk_00[e->unk_00];
     fx32 rel = p->unk_A0 - base;
-    const VecFx32& pos = POS(*func_ov002_021108fc(p));
+    const VecFx32& pos = POS(*getPlayerCarMatrix(p));
     Unk_020738a0_Vec d(self->unk_10.x - pos.x, self->unk_10.y - pos.y, self->unk_10.z - pos.z);
     d.normalize();
     Unk_020738a0_Vec dir(d);
-    const Unk_020738a0_Vec& fwd = *(const Unk_020738a0_Vec*)func_ov002_021108fc(p)->m[2];
+    const Unk_020738a0_Vec& fwd = *(const Unk_020738a0_Vec*)getPlayerCarMatrix(p)->m[2];
     fx32 v = FX_Mul(rel, fwd.dot(dir));
     fx32 den = 0x157000 - v;
     fx32 q = den == 0 ? 0 : FX_Div(0x157000, den);

@@ -1,8 +1,8 @@
 // 0x020986dc..0x0209d39c (.text), 0x020db3fc..0x020db45c (.rodata), 0x020e1b90..0x020e1c24 (.data): one translation
 // unit, Thumb with three ARM functions (inside code32.h blocks).
 //
-// Unk_0209d25c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x56), derived from
-// Unk_02006588. It loads "puz/%s/%d" and "tracks/prebuild%d" and works on a 20 x 20 grid of pieces (overlay 2's
+// PuzzleMode, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x56), derived from
+// RaceState. It loads "puz/%s/%d" and "tracks/prebuild%d" and works on a 20 x 20 grid of pieces (overlay 2's
 // objects); the strings "StadiumEnvironment", "DesertEnvironment" and "RallyEnvironment" name the environments.
 // The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -226,7 +226,7 @@ struct Unk_ov002_0212e240_8 {
 };
 
 struct Unk_ov002_0212e240 {
-    void* unk_000;  // the Unk_0209d25c (vf3 sets it)
+    void* unk_000;  // the PuzzleMode (vf3 sets it)
     u8 unk_004[4];
     Unk_ov002_0212e240_8* unk_008;
     u8 unk_00C[0x74 - 0xc];
@@ -308,8 +308,8 @@ struct Unk_02098704_Name {
 };
 
 // What unk_54 points to (another of the classes 0x02042b70 creates); only what this file reads.
-// Its fields start in Unk_02006588's tail padding (0x46).
-struct Unk_0209d25c_54 : Unk_02006588 {
+// Its fields start in RaceState's tail padding (0x46).
+struct Unk_0209d25c_54 : RaceState {
     u8 unk_46;
     u8 unk_47[0x12];
     u8 unk_59;
@@ -323,7 +323,7 @@ struct Unk_0209d25c_54 : Unk_02006588 {
 struct Unk_ov002_0212426c : Unk_0209d25c_54 {
     Unk_ov002_0212426c();
     virtual ~Unk_ov002_0212426c();
-    virtual BOOL vf11();
+    virtual BOOL canRestart();
 };
 
 struct Unk_020b1410 : Unk_0209d25c_54 {
@@ -603,7 +603,10 @@ extern "C" void func_ov002_02105b08(Unk_ov002_0212e240* p, fx32 t);
 
 // ---- the unit ----
 
-struct Unk_0209d25c : Unk_02006588 {
+// EVIDENCE: the puzzle mode (state 0x56): it loads the puzzle "puz/%s/%d" (and "tracks/prebuild%d"), keeps a 20 x 20
+//   grid of pieces and runs its test drive in unk_54 (state 0x98's class, overlay 2's Unk_ov002_0212426c, "the
+//   puzzle editor's test drive"). Was Unk_0209d25c.
+struct PuzzleMode : RaceState {
     s32 unk_48;
     fx32 unk_4C;
     s32 unk_50;
@@ -650,16 +653,16 @@ struct Unk_0209d25c : Unk_02006588 {
     Unk_0203fb84_T<Unk_0209d25c_128> unk_128;
     Unk_0203fb84_T<Unk_020578d4> unk_12C;
 
-    Unk_0209d25c();
-    virtual ~Unk_0209d25c();
+    PuzzleMode();
+    virtual ~PuzzleMode();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
     virtual void unload(u32 flags);
-    virtual void vf8(BOOL arg);
-    virtual void vf9(int arg);
-    virtual void vf10(int index, int arg);
-    virtual BOOL vf11();
+    virtual void restart(BOOL arg);
+    virtual void onFinishLine(int arg);
+    virtual void onCheckpoint(int index, int arg);
+    virtual BOOL canRestart();
 
     void func_0209a834(u32 arg);
     Unk_0210a098* pickPiece();
@@ -702,15 +705,15 @@ struct Unk_0209d25c : Unk_02006588 {
     }
 };
 
-Unk_0209d25c::Unk_0209d25c()
-    : Unk_02006588(0x56), unk_48(0), unk_4C(0x1000), unk_50(0), unk_54(0), unk_58(0), unk_5C(0x5f000), unk_60(0xc000),
+PuzzleMode::PuzzleMode()
+    : RaceState(0x56), unk_48(0), unk_4C(0x1000), unk_50(0), unk_54(0), unk_58(0), unk_5C(0x5f000), unk_60(0xc000),
       unk_64(0), unk_68(0), unk_70(0x140000, 0, 0x140000), unk_7C(unk_70), unk_88(0x7fffffff), unk_8C(0x7fffffff),
       unk_90(0, 0, 0x1000), unk_9C(0x140000, 0x59a, 0x140000), unk_A8(4), unk_DC(0), unk_DD(0), unk_E0(0), unk_E4(0),
       unk_E5(0), unk_E7(0), unk_F9(0), unk_FB(0), unk_FC(0), unk_100(0x98), unk_104(0), unk_108(0), unk_11D(0),
       unk_11E(0) {
 }
 
-Unk_0209d25c::~Unk_0209d25c() {
+PuzzleMode::~PuzzleMode() {
 }
 
 #include <nitro/code32.h>
@@ -758,7 +761,7 @@ static inline void Unk_0209d25c_toCamera(int b) {
 
 // The piece under the touch point (searched from 0xa0000 down in 0x8000 steps).
 // REVISIT: an inline (its four copies in 0x0209a834 have their own stack slots); the name is a placeholder.
-inline Unk_0210a098* Unk_0209d25c::pickPiece() {
+inline Unk_0210a098* PuzzleMode::pickPiece() {
     fx32 h = 0xa0000;
     BOOL done = FALSE;
     Unk_0210a098* p = 0;
@@ -781,7 +784,7 @@ inline Unk_0210a098* Unk_0209d25c::pickPiece() {
 
 // Points unk_70 at the held piece's grid cell, or at unk_9C.
 // REVISIT: an inline; the name is a placeholder.
-inline void Unk_0209d25c::lookAtPiece() {
+inline void PuzzleMode::lookAtPiece() {
     Unk_0210a098* p = unk_108;
     if (p == 0) {
         p = unk_104;
@@ -799,7 +802,7 @@ inline void Unk_0209d25c::lookAtPiece() {
 }
 
 
-void Unk_0209d25c::enter(int arg) {
+void PuzzleMode::enter(int arg) {
     unk_FA = 0;
     Unk_020ffc58* g = data_020ffc58;
     if (arg == 0x70) {
@@ -894,7 +897,7 @@ void Unk_0209d25c::enter(int arg) {
     if (arg == 0x6a) {
         Unk_ov002_0212e240* ui = data_ov002_0212e240;
         if (ui->unk_148) {
-            vf8(1);
+            restart(1);
             func_02098704();
         }
         func_ov002_02101e68(ui, 0x15, 0);
@@ -1110,10 +1113,10 @@ void Unk_0209d25c::enter(int arg) {
     Unk_0209d25c_toCamera(0);
 }
 
-void Unk_0209d25c::leave(int arg) {
+void PuzzleMode::leave(int arg) {
 }
 
-void Unk_0209d25c::unload(u32 flags) {
+void PuzzleMode::unload(u32 flags) {
     if (unk_58 != 0) {
         delete unk_58;
     }
@@ -1135,7 +1138,7 @@ void Unk_0209d25c::unload(u32 flags) {
     data_ov002_0212e240 = 0;
 }
 
-void Unk_0209d25c::vf8(BOOL arg) {
+void PuzzleMode::restart(BOOL arg) {
     if (unk_E5 == 0) {
         unk_108 = 0;
         unk_10C = 0;
@@ -1152,22 +1155,22 @@ void Unk_0209d25c::vf8(BOOL arg) {
         Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
         return;
     }
-    unk_54->vf8(arg);
+    unk_54->restart(arg);
 }
 
-void Unk_0209d25c::vf10(int index, int arg) {
+void PuzzleMode::onCheckpoint(int index, int arg) {
     if (unk_E4 || unk_54->unk_59) {
-        unk_54->vf10(index, arg);
+        unk_54->onCheckpoint(index, arg);
     }
 }
 
-void Unk_0209d25c::vf9(int arg) {
+void PuzzleMode::onFinishLine(int arg) {
     if (unk_E4 || unk_54->unk_59) {
-        unk_54->vf9(arg);
+        unk_54->onFinishLine(arg);
     }
 }
 
-void Unk_0209d25c::update(int arg) {
+void PuzzleMode::update(int arg) {
     unk_120++;
     if (unk_FA) {
         if (data_020ffc44->unk_1D) {
@@ -1247,7 +1250,7 @@ void Unk_0209d25c::update(int arg) {
         c->unk_1C.z = unk_9C.z;
     }
 }
-void Unk_0209d25c::func_0209a834(u32 arg) {
+void PuzzleMode::func_0209a834(u32 arg) {
     BOOL moved;
     BOOL place;
     BOOL ok;
@@ -1693,7 +1696,7 @@ done:
     func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
 }
 
-BOOL Unk_0209d25c::func_0209a6ec(Unk_0210a098* p) {
+BOOL PuzzleMode::func_0209a6ec(Unk_0210a098* p) {
     s32 k;
     BOOL ok;
     Unk_020f35d0* snd = data_020f35d0;
@@ -1737,7 +1740,7 @@ BOOL Unk_0209d25c::func_0209a6ec(Unk_0210a098* p) {
     return TRUE;
 }
 
-void Unk_0209d25c::func_0209a588(fx32 h, s32* outX, s32* outZ) {
+void PuzzleMode::func_0209a588(fx32 h, s32* outX, s32* outZ) {
     Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
     Unk_0209d25c_Vec nearPos;
     Unk_0209d25c_Vec farPos;
@@ -1753,7 +1756,7 @@ void Unk_0209d25c::func_0209a588(fx32 h, s32* outX, s32* outZ) {
     *outZ = z / 32 * 32;
 }
 
-void Unk_0209d25c::func_0209a0a8(int dir) {
+void PuzzleMode::func_0209a0a8(int dir) {
     Unk_0210a098* p = unk_108;
     if (p == 0) {
         p = unk_104;
@@ -1868,7 +1871,7 @@ static inline BOOL Unk_0210a098_isE44In(void* table, Unk_0210a098* p) {
     return func_ov002_02126e44(table, id);
 }
 
-BOOL Unk_0209d25c::func_02099d98(int up) {
+BOOL PuzzleMode::func_02099d98(int up) {
     BOOL moved = FALSE;
     Unk_0210a098* q = unk_108;
     if (q != 0) {
@@ -1956,7 +1959,7 @@ BOOL Unk_0209d25c::func_02099d98(int up) {
     return moved;
 }
 
-BOOL Unk_0209d25c::func_02099b7c() {
+BOOL PuzzleMode::func_02099b7c() {
     if (unk_11F == 0 && unk_108 != 0) {
         return func_02099d98(1);
     }
@@ -1990,7 +1993,7 @@ BOOL Unk_0209d25c::func_02099b7c() {
     return moved;
 }
 
-BOOL Unk_0209d25c::func_020999e0() {
+BOOL PuzzleMode::func_020999e0() {
     fx32 lim = 0x2000;
     if (unk_11F == 0 && unk_108 != 0) {
         return func_02099d98(0);
@@ -2043,7 +2046,7 @@ BOOL Unk_0209d25c::func_020999e0() {
     return moved;
 }
 
-BOOL Unk_0209d25c::func_02099864() {
+BOOL PuzzleMode::func_02099864() {
     void* grid = data_ov002_0212e674;
     Unk_ov002_0212e240* ui = data_ov002_0212e240;
     if (!func_ov002_02125124(grid, unk_108)) {
@@ -2083,7 +2086,7 @@ BOOL Unk_0209d25c::func_02099864() {
     return ok;
 }
 
-void Unk_0209d25c::func_020996a8(int a) {
+void PuzzleMode::func_020996a8(int a) {
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
     VecFx32 v;
     fx32 dist = unk_5C;
@@ -2118,7 +2121,7 @@ void Unk_0209d25c::func_020996a8(int a) {
     MTX_MultVec33(&unk_90, (MtxFx33*)&ry, &unk_90);
 }
 
-void Unk_0209d25c::func_020994c8(MtxFx43* m) {
+void PuzzleMode::func_020994c8(MtxFx43* m) {
     Unk_0209d25c_Vec p;
     p.x = m->_30;
     p.y = m->_31;
@@ -2170,7 +2173,7 @@ void Unk_0209d25c::func_020994c8(MtxFx43* m) {
     func_ov002_02105b08(data_ov002_0212e240, t);
 }
 
-void Unk_0209d25c::func_02099444() {
+void PuzzleMode::func_02099444() {
     if (unk_A8 == 3) {
         unk_108 = 0;
         unk_10C = 0;
@@ -2183,7 +2186,7 @@ void Unk_0209d25c::func_02099444() {
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
 }
 
-void Unk_0209d25c::func_020993c0() {
+void PuzzleMode::func_020993c0() {
     if (unk_A8 == 3) {
         unk_108 = 0;
         unk_10C = 0;
@@ -2196,12 +2199,12 @@ void Unk_0209d25c::func_020993c0() {
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
 }
 
-void Unk_0209d25c::func_02099398() {
+void PuzzleMode::func_02099398() {
     unk_DC = !unk_DC;
     unk_128->unk_19 = unk_DC;
 }
 
-void Unk_0209d25c::func_02099304() {
+void PuzzleMode::func_02099304() {
     Unk_0210a098* p = unk_108;
     if (p == 0) {
         p = unk_104;
@@ -2219,7 +2222,7 @@ void Unk_0209d25c::func_02099304() {
     func_020996a8(1);
 }
 
-void Unk_0209d25c::func_020992bc() {
+void PuzzleMode::func_020992bc() {
     if (unk_104 != 0) {
         delete unk_104;
         unk_104 = 0;
@@ -2229,7 +2232,7 @@ void Unk_0209d25c::func_020992bc() {
     data_020ffc48->vf3();
 }
 
-void Unk_0209d25c::func_02099054() {
+void PuzzleMode::func_02099054() {
     Unk_ov002_0212e598* p598 = data_ov002_0212e598;
     if (unk_E7) {
         unk_E7 = 0;
@@ -2289,13 +2292,13 @@ void Unk_0209d25c::func_02099054() {
     unk_E5 = !unk_E5;
 }
 
-void Unk_0209d25c::func_02098ff8() {
+void PuzzleMode::func_02098ff8() {
     func_ov002_02123d88(unk_54);
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
     func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 1);
 }
 
-void Unk_0209d25c::func_02098f6c() {
+void PuzzleMode::func_02098f6c() {
     unk_F8 = 0;
     if (unk_E4 || !unk_124 || progression->cheats) {
         func_02098e98(0x6c, 0, 1);
@@ -2304,7 +2307,7 @@ void Unk_0209d25c::func_02098f6c() {
     }
 }
 
-void Unk_0209d25c::func_02098ee8(int arg) {
+void PuzzleMode::func_02098ee8(int arg) {
     unk_F8 = 0;
     if (unk_124 == 0) {
         func_02098e98(0x70, 1, 1);
@@ -2314,7 +2317,7 @@ void Unk_0209d25c::func_02098ee8(int arg) {
     func_02098e98(0x6f, 0, 1);
 }
 
-void Unk_0209d25c::func_02098e98(s32 next, BOOL a, BOOL b) {
+void PuzzleMode::func_02098e98(s32 next, BOOL a, BOOL b) {
     unk_FB = a;
     unk_FC = b;
     func_02091a18(data_020ffc44, b ? 0x3f : 0, a ? 0x3f : 0, 246);
@@ -2322,7 +2325,7 @@ void Unk_0209d25c::func_02098e98(s32 next, BOOL a, BOOL b) {
     unk_100 = next;
 }
 
-void Unk_0209d25c::func_02098dd0(s32 slot, BOOL b) {
+void PuzzleMode::func_02098dd0(s32 slot, BOOL b) {
     u8 buf[0x250];
     Unk_02042720* save = data_020ffdc8;
     save->func_020d1ad8();
@@ -2348,8 +2351,8 @@ void Unk_0209d25c::func_02098dd0(s32 slot, BOOL b) {
     }
 }
 
-void Unk_0209d25c::func_02098cf0(s32 slot) {
-    vf8(TRUE);
+void PuzzleMode::func_02098cf0(s32 slot) {
+    restart(TRUE);
     Unk_02042720* save = data_020ffdc8;
     u16 size;
     s32 error;
@@ -2369,14 +2372,14 @@ void Unk_0209d25c::func_02098cf0(s32 slot) {
     unk_124 = 0;
 }
 
-void Unk_0209d25c::func_02098c94(fx32 a, int b) {
+void PuzzleMode::func_02098c94(fx32 a, int b) {
     unk_5C = a;
     func_020996a8(b);
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
     func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
 }
 
-void Unk_0209d25c::func_02098b48(int mode) {
+void PuzzleMode::func_02098b48(int mode) {
     Unk_ov002_0212e240* ui = data_ov002_0212e240;
     switch (mode) {
     case 1:
@@ -2439,7 +2442,7 @@ void Unk_0209d25c::func_02098b48(int mode) {
     }
 }
 
-void Unk_0209d25c::func_02098ad8() {
+void PuzzleMode::func_02098ad8() {
     unk_108 = 0;
     unk_10C = 0;
     data_020ffc48->vf3();
@@ -2452,7 +2455,7 @@ void Unk_0209d25c::func_02098ad8() {
     func_ov002_02103f2c(data_ov002_0212e240);
 }
 
-void Unk_0209d25c::func_02098994(u32 id, BOOL keep) {
+void PuzzleMode::func_02098994(u32 id, BOOL keep) {
     if (id == 0) {
         unk_EC.x = 0;
         unk_EC.y = 0;
@@ -2492,7 +2495,7 @@ void Unk_0209d25c::func_02098994(u32 id, BOOL keep) {
     unk_104 = new Unk_0210a098(id, &unk_9C, 0);
 }
 
-BOOL Unk_0209d25c::func_02098820(s32 x, s32 y) {
+BOOL PuzzleMode::func_02098820(s32 x, s32 y) {
     if (unk_104 != 0) {
         x -= func_02098820_round(FX_Div(unk_EC.x, FX32_CONST(32)));
         y -= func_02098820_round(FX_Div(unk_EC.z, FX32_CONST(32)));
@@ -2530,7 +2533,7 @@ BOOL Unk_0209d25c::func_02098820(s32 x, s32 y) {
     return FALSE;
 }
 
-void Unk_0209d25c::func_02098704() {
+void PuzzleMode::func_02098704() {
     Unk_020ffc58* list = data_020ffc58;
     Unk_ov002_0212e598* p = data_ov002_0212e598;
     if ((u8)p->unk_0004.unk_20[0] == 0) {
@@ -2577,11 +2580,11 @@ void Unk_0209d25c::func_02098704() {
 
 #include <nitro/code32.h>
 // Overlay 2's vtable (0x0212dcd8) and Unk_020b1410's (0x020e2ec8, src/unk_020b1070.cpp) have this in their vf11 slots.
-BOOL Unk_ov002_0212426c::vf11() {
+BOOL Unk_ov002_0212426c::canRestart() {
     return unk_23;
 }
 
-BOOL Unk_0209d25c::vf11() {
-    return unk_54->vf11();
+BOOL PuzzleMode::canRestart() {
+    return unk_54->canRestart();
 }
 #include <nitro/codereset.h>

@@ -24,7 +24,7 @@ struct Unk_0210a098 {
     s32 unk_00;
 };
 
-struct Unk_0209d25c {
+struct PuzzleMode {
     u8 unk_000[0xa8];
     s32 unk_0A8;
     u8 unk_0AC[0xe7 - 0xac];
@@ -168,7 +168,7 @@ Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
 Unk_0208e034* func_02090d94(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 Unk_0208e034* func_02090f14(Unk_020ffc08* m, const Unk_020069b8_T<Unk_020f3610>& res, int cell, const Unk_Vec2& pos);
 void func_ov002_021033a0(Unk_ov002_0212e240* p);
-void _ZN12Unk_0209d25c13func_02098ee8Ei(Unk_0209d25c* self);
+void _ZN10PuzzleMode13func_02098ee8Ei(PuzzleMode* self);
 void func_ov002_02124954(Unk_ov002_0212e674* g);
 void func_ov002_021247e8(Unk_ov002_0212e674* g);
 s32 func_ov002_02125208(Unk_ov002_0212e674* g);
@@ -230,7 +230,7 @@ static inline fx32 Unk_ov002_02101cd0_FX(int v) {
 // ---- the unit ----
 
 struct Unk_ov002_0212e240 {
-    Unk_0209d25c* unk_000;
+    PuzzleMode* unk_000;
     Unk_0203fb84_T<Unk_02057d90> unk_004;
     Unk_Ptr<Unk_02090a08> unk_008;
     Unk_Ptr<Unk_02090a08> unk_00C;
@@ -446,7 +446,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
     }
     if (p->unk_130 != 0) {
         if (in->vf9()) {
-            Unk_0209d25c* e = p->unk_000;
+            PuzzleMode* e = p->unk_000;
             return !Unk_ov002_02101cd0_busy2(p);
         }
         p->unk_130 = 0;
@@ -465,7 +465,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         }
     }
     if (in->vf9() && !held) {
-        Unk_0209d25c* e = p->unk_000;
+        PuzzleMode* e = p->unk_000;
         s32 mode = e->unk_0A8;
         // REVISIT: written as a negated && chain: the || form merges mode == 2 || mode == 3 into a range test.
         if (!(mode != 0 && e->unk_104 == 0 && e->unk_108 == 0 && e->unk_0E7 == 0 && mode != 2 && mode != 3)) {
@@ -582,7 +582,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         }
         // REVISIT: the ROM sets up no argument (r1 is whatever it holds) for this function, whose name says it takes an
         // int; called through its symbol with none.
-        _ZN12Unk_0209d25c13func_02098ee8Ei(p->unk_000);
+        _ZN10PuzzleMode13func_02098ee8Ei(p->unk_000);
         break;
     case 7:
         func_ov002_02101d0c(p, 0);

@@ -1,6 +1,6 @@
 // 0x020a7a0c..0x020a863c (.text), 0x020e2084..0x020e20c0 (.data): one translation unit, ARM.
 //
-// Unk_020a85ec, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x27), on Unk_02006588
+// NetworkRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x27), on RaceState
 // (src/unk_020052cc.cpp): a race state with a time limit (unk_4C, counted down by data_020f3638 a frame) and a
 // second countdown (unk_50) shown by the HUD (data_ov002_0212e5c0's Unk_020c6ffc at +0x4ec, src/unk_020c6010.cpp).
 // data_020f3618->unk_8DC.unk_0F (0..2) chooses the mode in vf3. Overlay 2 calls func_020a7a5c. The functions come
@@ -61,7 +61,7 @@ extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern void* cameraManager;
 extern fx32 data_020f3638;
 
-void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+void updateRace(Unk_ov002_0212e598* p, int arg);
 BOOL func_02095320(Unk_020ffc5c* p);
 void func_ov002_0211b50c(Unk_0212e5c0* p);
 void func_ov002_0211b320(Unk_0212e5c0* p);
@@ -80,7 +80,11 @@ void func_ov002_021200f8(Unk_027e0bb4* p);
 
 // ---- the unit ----
 
-struct Unk_020a85ec : Unk_02006588 {
+// EVIDENCE: the network race (state 0x27): every frame update runs the network game state (data_020f3618,
+//   Unk_020f3618, "the network game's state", src/unk_0203ff90.h: func_02040f70 before updateRace, func_02040f28 after),
+//   leaves (state 80) when that state's unk_B4 is set, and keeps the HUD's per-player best times from the players'
+//   finishTime; its mode and time limit come from data_020f3618->unk_8DC. Was Unk_020a85ec.
+struct NetworkRace : RaceState {
     s32 unk_48;
     s32 unk_4C;  // the time left (fx32 seconds)
     s32 unk_50;
@@ -96,13 +100,13 @@ struct Unk_020a85ec : Unk_02006588 {
     u8 unk_60;
     u8 unk_61;
 
-    Unk_020a85ec();
-    virtual ~Unk_020a85ec() {}
+    NetworkRace();
+    virtual ~NetworkRace() {}
     virtual void enter(int arg);
     virtual void update(int arg);
-    virtual void vf8(BOOL arg);
-    virtual BOOL vf11() { return unk_59; }
-    virtual void vf12();
+    virtual void restart(BOOL arg);
+    virtual BOOL canRestart() { return unk_59; }
+    virtual void onStart();
 
     void func_020a7a5c();
     void func_reset();
@@ -130,7 +134,7 @@ static inline void SoundStop() {
     cameraManagerSwitchTo(q, 4, 0);
 }
 
-Unk_020a85ec::Unk_020a85ec() : Unk_02006588(0x27) {
+NetworkRace::NetworkRace() : RaceState(0x27) {
     unk_48 = 0;
     unk_4C = 0;
     unk_50 = 0;
@@ -142,7 +146,7 @@ Unk_020a85ec::Unk_020a85ec() : Unk_02006588(0x27) {
     unk_61 = 0;
 }
 
-void Unk_020a85ec::enter(int arg) {
+void NetworkRace::enter(int arg) {
     if (arg == 35) {
         unk_58 = 0;
         unk_59 = 1;
@@ -176,9 +180,9 @@ void Unk_020a85ec::enter(int arg) {
         SaveTables* t = saveTables;
         ((Unk_020cc8b0*)t->tables[t->profile * 3 + 2].table)->func_020cba28(c->unk_0F);
     }
-    Unk_02006588::enter(arg);
+    RaceState::enter(arg);
     if (arg == 35) {
-        unk_14 = 0;
+        countdownRunning = 0;
         unk_5D = 0;
         Unk_020f3618* s = data_020f3618;
         s->func_02041170();
@@ -193,23 +197,23 @@ void Unk_020a85ec::enter(int arg) {
     data_020f35e0->unk_44 = 1;
 }
 
-void Unk_020a85ec::vf8(BOOL arg) {
+void NetworkRace::restart(BOOL arg) {
     if (unk_5F) {
         return;
     }
-    if (!arg && unk_40 == 0) {
+    if (!arg && checkpointsPassed == 0) {
         arg = TRUE;
     }
-    Unk_02006588::vf8(arg);
+    RaceState::restart(arg);
     Unk_0212e5c0* race = data_ov002_0212e5c0;
     if (unk_5B || arg) {
         if (unk_5B || arg) {
-            unk_14 = 1;
+            countdownRunning = 1;
         }
-        unk_18 = -1;
+        countdownStep = -1;
         if (!unk_5A && !unk_60 && unk_5C) {
             func_ov002_021201e0(data_027e0bb4);
-            unk_14 = 0;
+            countdownRunning = 0;
         } else {
             func_ov002_0211d3ac(race, 1);
         }
@@ -236,24 +240,24 @@ void Unk_020a85ec::vf8(BOOL arg) {
     }
 }
 
-inline void Unk_020a85ec::func_reset() {
+inline void NetworkRace::func_reset() {
     SoundStop();
     func_ov002_02120074(data_027e0bb4)->vf6();
     unk_5F = 0;
     unk_5B = 0;
     unk_5D = 0;
-    unk_14 = 0;
+    countdownRunning = 0;
     unk_58 = 0;
     stateMachine->setNextState(49);
     HudStop();
 }
 
-void Unk_020a85ec::update(int arg) {
+void NetworkRace::update(int arg) {
     Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
     Unk_0212e5c0* race = data_ov002_0212e5c0;
     Unk_020f3618* s = data_020f3618;
     s->func_02040f70(arg);
-    func_01fffa74(data_ov002_0212e598, arg);
+    updateRace(data_ov002_0212e598, arg);
     s->func_02040f28(arg);
     if (unk_5E) {
         if (data_020ffc44->unk_1D) {
@@ -276,11 +280,11 @@ void Unk_020a85ec::update(int arg) {
         stateMachine->setNextState(80);
     }
     if (unk_5A && s->func_020406c0()) {
-        unk_14 = 1;
+        countdownRunning = 1;
         unk_5A = 0;
     }
-    if (unk_14) {
-        func_020056b0();
+    if (countdownRunning) {
+        updateCountdown();
     }
     if (!unk_5C) {
         if (unk_5D) {
@@ -293,7 +297,7 @@ void Unk_020a85ec::update(int arg) {
         }
         Hud(race)->func_020c6374(unk_4C);
     }
-    if (unk_21) {
+    if (finished) {
         void* q = cameraManager;
         if (!unk_60) {
             e->vf6();
@@ -344,19 +348,19 @@ void Unk_020a85ec::update(int arg) {
     if (unk_5F && s->unk_B6) {
         func_reset();
     }
-    Unk_02006588::update(arg);
+    RaceState::update(arg);
 }
 
-void Unk_020a85ec::vf12() {
+void NetworkRace::onStart() {
     unk_5D = 1;
 }
 
 // The players' base class's vf6 (src/unk_ov002_02110e00.h): its vtable and its derived classes' (overlay 2,
 // 0x0212d2e8..0x0212d3cc) point here.
-void Unk_ov002_02110e00::vf6() {
+void Player::vf6() {
 }
 
-void Unk_020a85ec::func_020a7a5c() {
+void NetworkRace::func_020a7a5c() {
     HudStop();
     Hud(data_ov002_0212e5c0)->func_020c6140();
     SoundStop();

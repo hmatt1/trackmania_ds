@@ -86,7 +86,7 @@ extern Unk_020a79ac* data_020ffca4;
 extern void* cameraManager;
 extern Unk_027e0bb8* data_027e0bb8;
 
-void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+void updateRace(Unk_ov002_0212e598* p, int arg);
 void func_020a76c8(Unk_020a79ac* p);
 void func_ov002_02108b28(Unk_0209d25c_e598Elem* e);
 Unk_0209d25c_e598Elem* func_ov002_02113e48(Unk_ov002_0212e598* p);
@@ -122,7 +122,7 @@ void func_ov002_02123d88(Unk_ov002_0212426c* p);
 void func_ov002_02123db0(Unk_ov002_0212426c* p, int a, VecFx32* pos, u8 rot);
 }
 
-Unk_ov002_0212426c::Unk_ov002_0212426c() : Unk_02006588(0x98) {
+Unk_ov002_0212426c::Unk_ov002_0212426c() : RaceState(0x98) {
     unk_46 = 0;
     unk_59 = 0;
     Unk_0212e5c0* race = data_ov002_0212e5c0;
@@ -132,8 +132,8 @@ Unk_ov002_0212426c::Unk_ov002_0212426c() : Unk_02006588(0x98) {
 
 Unk_ov002_0212426c::~Unk_ov002_0212426c() {}
 
-void Unk_ov002_0212426c::vf8(BOOL arg) {
-    Unk_02006588::vf8(arg);
+void Unk_ov002_0212426c::restart(BOOL arg) {
+    RaceState::restart(arg);
     if (unk_48) {
         VecFx32 pos;
         pos.x = unk_4C.x;
@@ -162,9 +162,9 @@ void Unk_ov002_0212426c::vf8(BOOL arg) {
         if (pos.y < 0) {
             unk_4C.y = 0;
         }
-        func_020052e0(&unk_4C, unk_58, 0);
+        setRespawnPoint(&unk_4C, unk_58, 0);
         func_ov002_02120074(data_027e0bb4)->vf8();
-        unk_14 = 0;
+        countdownRunning = 0;
         Unk_0209d25c_e598Elem* e = func_ov002_02113e48(data_ov002_0212e598);
         if (e != 0) {
             Unk_0209d25c_94* q = e->func_0209d150();
@@ -217,7 +217,7 @@ void Unk_ov002_0212426c::vf13() {
     unk_46 = 0;
     unk_47 = 0;
     unk_23 = 1;
-    vf8(TRUE);
+    restart(TRUE);
     cameraManagerSetSwitchEnabled(cameraManager, 1);
 }
 
@@ -236,15 +236,15 @@ void func_ov002_02123d88(Unk_ov002_0212426c* p) {
 }
 
 void Unk_ov002_0212426c::update(int arg) {
-    func_01fffa74(data_ov002_0212e598, arg);
-    if (unk_59 && unk_14) {
-        func_020056b0();
+    updateRace(data_ov002_0212e598, arg);
+    if (unk_59 && countdownRunning) {
+        updateCountdown();
     }
     Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
     Unk_020e54c0* in = data_020e54c0;
     if (unk_23 && in->vf4(8) && !in->vf2(0x100)) {
         if (unk_59) {
-            if (!unk_21) {
+            if (!finished) {
                 stateMachine->setNextState(0x50);
             }
             return;
@@ -260,7 +260,7 @@ void Unk_ov002_0212426c::update(int arg) {
         unk_46 = 1;
         return;
     }
-    if (unk_59 && unk_21) {
+    if (unk_59 && finished) {
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         if (!unk_47) {
             Unk_027e0bb4_Elem* e2 = func_ov002_02120074(data_027e0bb4);
@@ -281,18 +281,18 @@ void Unk_ov002_0212426c::update(int arg) {
             stateMachine->setNextState(0x2d);
         }
     }
-    Unk_02006588::update(arg);
+    RaceState::update(arg);
 }
 
-void Unk_ov002_0212426c::vf10(int index, int arg) {
+void Unk_ov002_0212426c::onCheckpoint(int index, int arg) {
     if (unk_59) {
-        Unk_02006588::vf10(index, arg);
+        RaceState::onCheckpoint(index, arg);
     }
 }
 
-void Unk_ov002_0212426c::vf9(int arg) {
+void Unk_ov002_0212426c::onFinishLine(int arg) {
     if (unk_59) {
-        Unk_02006588::vf9(arg);
+        RaceState::onFinishLine(arg);
     }
 }
 

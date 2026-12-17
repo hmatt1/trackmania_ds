@@ -32,7 +32,7 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 // real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
 Unk_0208e034* func_020acabc(Unk_020ffcac* p, const char* s);
-void func_01fffa74(Unk_ov002_0212e598* p);
+void updateRace(Unk_ov002_0212e598* p);
 
 void func_ov002_0211ad24(s32* a, s32* b, s32* c);
 void func_ov002_0211a9fc(char* a, u32 aSize, char* b, u32 bSize);
@@ -112,7 +112,7 @@ void Unk_020c56ec::leave(int arg) {
 }
 
 void Unk_020c56ec::update(int arg) {
-    func_01fffa74(data_ov002_0212e598);
+    updateRace(data_ov002_0212e598);
     MenuScreen::update(arg);
 }
 

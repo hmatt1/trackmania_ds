@@ -45,10 +45,10 @@ struct Unk_020a79ac {
 };
 
 // Two of the classes 0x02042b70 creates (src/unk_02042a10.cpp): only the functions this file calls.
-struct Unk_020a85ec {
+struct NetworkRace {
     void func_020a7a5c();
 };
-struct Unk_020b39f4 {
+struct HotSeatRace {
     void func_020b28b8();
 };
 
@@ -453,7 +453,7 @@ void Unk_ov002_0210199c::func_ov002_021004ac(u32 i) {
     case 4:
     case 5:
         if (i == 1) {
-            Unk_020b39f4* s = (Unk_020b39f4*)stateMachine->getState(0x29);
+            HotSeatRace* s = (HotSeatRace*)stateMachine->getState(0x29);
             if (s) {
                 s->func_020b28b8();
             }
@@ -577,7 +577,7 @@ void Unk_ov002_0210199c::func_ov002_020ffe90() {
     case 2: {
         func_ov002_02100268();
         stateMachine->setNextState(prevScreen);
-        Unk_020a85ec* r = (Unk_020a85ec*)stateMachine->getState(0x27);
+        NetworkRace* r = (NetworkRace*)stateMachine->getState(0x27);
         if (r) {
             r->func_020a7a5c();
         }

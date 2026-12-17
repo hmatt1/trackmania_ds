@@ -340,7 +340,7 @@ void VehicleConfig::getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front,
 
 #include <nitro/code32.h>
 // EVIDENCE: calls each car's func_020a5320 (its once-a-frame step, src/unk_020a58ac.h); called once per race frame
-//   from func_01fffa74 (src/unk_01fffa74.cpp). Was func_020a869c.
+//   from updateRace (src/unk_01fffa74.cpp). Was func_020a869c.
 void VehicleConfig::updateCars() {
     for (std::vector<CarPhysics*>::iterator it = cars.begin(); it != cars.end(); ++it) {
         if ((*it)->unk_315 != 0 && unk_2A8 == 0) {

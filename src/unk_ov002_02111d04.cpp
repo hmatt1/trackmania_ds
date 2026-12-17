@@ -1,10 +1,10 @@
 // Overlay 2, 0x02111d04..0x021125a8 (.text), 0x0212b738..0x0212b754 (.rodata), 0x0212d3ac..0x0212d3f0 (.data):
 // one translation unit, all ARM code.
 //
-// Unk_ov002_02112538 (0x3b4 bytes), the player another console drives in a network race, derived from
-// Unk_ov002_02110e00: func_ov002_02111d54 unpacks received states into a ring of 16, func_ov002_02111f44 moves the
-// player once a frame, vf9 turns the car's wheels by unk_D0, vf8 resets the ring, vf2 reads the wheels' places,
-// vf13 does nothing, func_ov002_02111d04 puts the player at its start place.
+// NetworkPlayer (0x3b4 bytes), the player another console drives in a network race, derived from
+// Player: networkPlayerReceiveState unpacks received states into a ring of 16, networkPlayerUpdate moves the
+// player once a frame, update turns the car's wheels by wheelStep, reset resets the ring, load reads the wheels'
+// places, vf13 does nothing, networkPlayerPark puts the car at a fixed place (-2000, -40, -2000), out of the way.
 // See docs/2026-12-10_object_ov002_02111d04_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro.h>
@@ -35,15 +35,17 @@ struct VehicleConfig {
 extern "C" {
 extern VehicleConfig* vehicleConfig;
 
-MtxFx43* func_ov002_021108fc(Unk_ov002_02110e00* p);
-void func_ov002_0210cbcc(Unk_ov002_02110e00_Car* car, BOOL on);
-void func_ov002_0210cb80(Unk_ov002_02110e00_Car* car, BOOL on);
+MtxFx43* getPlayerCarMatrix(Player* p);
+void func_ov002_0210cbcc(PlayerCar* car, BOOL on);
+void func_ov002_0210cb80(PlayerCar* car, BOOL on);
 }
 
 // ---- the unit ----
 
 // A state received: the position, two direction vectors and the flags (Unk_020f3618_14 unpacked).
-struct Unk_ov002_02112538_State {
+// EVIDENCE: networkPlayerReceiveState fills one from the network game's messages 4 and 5 (Unk_020f3618_14,
+//   src/unk_0203ff90.cpp); networkPlayerUpdate places the car from it. Was Unk_ov002_02112538_State.
+struct NetworkPlayerState {
     fx32 unk_00;  // position
     fx32 unk_04;
     fx32 unk_08;
@@ -53,114 +55,123 @@ struct Unk_ov002_02112538_State {
     fx32 unk_18;  // the third row
     fx32 unk_1C;
     fx32 unk_20;
-    u32 unk_24;  // the flags (bits 0..7 a counter)
-    u8 unk_28;   // set: received, not used yet
-    u8 unk_29;   // set: the directions are new
+    u32 flags;  // EVIDENCE: the message's flag word (bits 0..7 a counter, 8..14 the wheels' step, 23, 27, 28). Was unk_24.
+    u8 received;  // EVIDENCE: set by networkPlayerReceiveState, cleared once networkPlayerUpdate used it; reset clears it. Was unk_28.
+    u8 newRows;   // EVIDENCE: set with the rows by networkPlayerReceiveState; networkPlayerUpdate builds the matrix from them only then. Was unk_29.
 
-    Unk_ov002_02112538_State() : unk_28(0), unk_29(0) {}
+    NetworkPlayerState() : received(0), newRows(0) {}
 };
 
-struct Unk_ov002_02112538 : Unk_ov002_02110e00 {
-    Unk_020738a0_Vec unk_B4;  // the front wheels' place
-    Unk_020738a0_Vec unk_C0;  // the rear wheels'
-    s32 unk_CC;  // the wheels' angle (0 to 2 pi)
-    s32 unk_D0;  // its step per frame
-    s32 unk_D4;  // the ring's slot for this frame
-    s32 unk_D8;  // the last counter received
-    s32 unk_DC;  // frames to wait
+// EVIDENCE: the player another console drives: the players manager's 0x0211fd7c news it; the network game state
+//   (Unk_020f3618, src/unk_0203ff90.cpp) passes it the states received in messages 4 and 5
+//   (networkPlayerReceiveState) and moves it once a frame (networkPlayerUpdate). Was Unk_ov002_02112538.
+struct NetworkPlayer : Player {
+    Unk_020738a0_Vec frontWheels;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4.
+    Unk_020738a0_Vec rearWheels;   // EVIDENCE: getWheels' rear wheel place (load). Was unk_C0.
+    s32 wheelAngle;  // EVIDENCE: update adds wheelStep, wraps at 0x6488 (2 pi) and gives it to the car's unk_2B4. Was unk_CC.
+    s32 wheelStep;   // EVIDENCE: from the received flags' bits 8..14; update adds it to wheelAngle. Was unk_D0.
+    s32 slot;  // EVIDENCE: the ring's slot for this frame (networkPlayerUpdate steps it, wraps at 16). Was unk_D4.
+    s32 lastCounter;  // EVIDENCE: the last counter (flags bits 0..7) received, compared by networkPlayerReceiveState. Was unk_D8.
+    s32 waitFrames;  // EVIDENCE: frames to wait before moving (networkPlayerReceiveState counts it down). Was unk_DC.
     s32 unk_E0;
-    u8 unk_E4;   // set: waiting
-    Unk_ov002_02112538_State unk_E8[16];
-    Unk_020738a0_Vec unk_3A8;  // how far the shown position is from the car's (eased towards the states)
+    u8 waiting;   // EVIDENCE: set while waitFrames is not 0; networkPlayerUpdate does not step the ring then. Was unk_E4.
+    NetworkPlayerState states[16];  // EVIDENCE: the ring of received states. Was unk_E8.
+    Unk_020738a0_Vec smoothing;  // EVIDENCE: how far the shown position is from the car's, eased by 0x8cd/0x1000 towards the states. Was unk_3A8.
 
-    Unk_ov002_02112538(s32 a);
-    virtual ~Unk_ov002_02112538();
-    virtual void vf2();
-    virtual void vf8();
-    virtual void vf9(int a);
+    NetworkPlayer(s32 a);
+    virtual ~NetworkPlayer();
+    virtual void load();
+    virtual void reset();
+    virtual void update(int a);
     virtual void vf13();
 };
 
 // REVISIT: members (main calls them by these names, src/unk_0203ff90.cpp, with its view of the player).
+// EVIDENCE: networkPlayerReceiveState: Unk_020f3618's message 4 and 5 handlers pass it a player's received state,
+//   which it unpacks into the ring. Was func_ov002_02111d54.
+// EVIDENCE: networkPlayerUpdate: the network game calls it for each remote player every frame; it places the car from
+//   the ring's state (or eases it towards the next one) and steps the ring. Was func_ov002_02111f44.
+// EVIDENCE: networkPlayerPark: puts the car at the fixed place (-2000 + 4 * index, -40, -2000); the network game
+//   calls it for a player whose bit is set in its unk_BE but not in unk_BC. Was func_ov002_02111d04.
 extern "C" {
-void func_ov002_02111d04(Unk_ov002_02112538* p);
-void func_ov002_02111d54(Unk_ov002_02112538* p, const Unk_020f3618_14* s);
-void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n);
+void networkPlayerPark(NetworkPlayer* p);
+void networkPlayerReceiveState(NetworkPlayer* p, const Unk_020f3618_14* s);
+void networkPlayerUpdate(NetworkPlayer* p, u32 n);
 }
 
 // Sign-extends the 16-bit value in v.
 #define UNK_OV002_02112538_SEXT16(v)     if ((v) & 0x8000) {                      (v) |= 0xffff0000;               }
 
 // The functions are defined in the reverse of the ROM's order (mwcc emits them last first): the class's members,
-// then func_ov002_02111f44, func_ov002_02111d54, vf13 and func_ov002_02111d04.
+// then networkPlayerUpdate, networkPlayerReceiveState, vf13 and networkPlayerPark.
 
-Unk_ov002_02112538::Unk_ov002_02112538(s32 a)
-    : Unk_ov002_02110e00(a), unk_CC(0), unk_D0(0), unk_D4(0), unk_D8(0), unk_DC(2), unk_E0(2), unk_E4(1) {
-    unk_3A8.x = 0;
-    unk_3A8.y = 0;
-    unk_3A8.z = 0;
+NetworkPlayer::NetworkPlayer(s32 a)
+    : Player(a), wheelAngle(0), wheelStep(0), slot(0), lastCounter(0), waitFrames(2), unk_E0(2), waiting(1) {
+    smoothing.x = 0;
+    smoothing.y = 0;
+    smoothing.z = 0;
 }
 
-Unk_ov002_02112538::~Unk_ov002_02112538() {}
+NetworkPlayer::~NetworkPlayer() {}
 
-void Unk_ov002_02112538::vf2() {
-    Unk_ov002_02110e00::vf2();
+void NetworkPlayer::load() {
+    Player::load();
     s32 a = 0;
     s32 b = 0;
-    vehicleConfig->getWheels(unk_04, &unk_B4, &unk_C0, &a, &b);
+    vehicleConfig->getWheels(vehicleName, &frontWheels, &rearWheels, &a, &b);
 }
 
-void Unk_ov002_02112538::vf8() {
-    Unk_ov002_02110e00::vf8();
-    unk_D8 = 0;
-    unk_E4 = 1;
+void NetworkPlayer::reset() {
+    Player::reset();
+    lastCounter = 0;
+    waiting = 1;
     unk_E0 = data_020ffc5c->unk_00 ? 11 : 2;
-    unk_DC = 0;
-    unk_D4 = 0;
-    unk_CC = 0;
-    unk_D0 = 0;
-    unk_3A8.x = 0;
-    unk_3A8.y = 0;
-    unk_3A8.z = 0;
+    waitFrames = 0;
+    slot = 0;
+    wheelAngle = 0;
+    wheelStep = 0;
+    smoothing.x = 0;
+    smoothing.y = 0;
+    smoothing.z = 0;
     for (s32 i = 0; i < 16; i++) {
-        unk_E8[i].unk_28 = 0;
+        states[i].received = 0;
     }
 }
 
-void Unk_ov002_02112538::vf9(int a) {
-    Unk_ov002_02110e00::vf9(a);
-    Unk_ov002_02110e00_Car* car = unk_4C;
+void NetworkPlayer::update(int a) {
+    Player::update(a);
+    PlayerCar* car = this->car;
     if (car->unk_084 != 0) {
         return;
     }
-    func_ov002_021108fc(this);
-    unk_CC += unk_D0;
-    while (unk_CC > 0x6488) {
-        unk_CC -= 0x6488;
+    getPlayerCarMatrix(this);
+    wheelAngle += wheelStep;
+    while (wheelAngle > 0x6488) {
+        wheelAngle -= 0x6488;
     }
-    car->unk_2B4 = unk_CC;
+    car->unk_2B4 = wheelAngle;
 }
 
-void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n) {
+void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
     s32 i;
     for (i = 15; i >= 0; i--) {
-        if (p->unk_E8[(p->unk_D4 + i) % 16].unk_28) {
+        if (p->states[(p->slot + i) % 16].received) {
             break;
         }
     }
     if (i < 1) {
-        p->unk_DC = p->unk_E0;
+        p->waitFrames = p->unk_E0;
     }
-    if (p->unk_DC) {
-        p->unk_E4 = 1;
+    if (p->waitFrames) {
+        p->waiting = 1;
     } else {
-        p->unk_E4 = 0;
+        p->waiting = 0;
     }
-    Unk_ov002_02112538_State* e = &p->unk_E8[p->unk_D4];
-    if (e->unk_28) {
+    NetworkPlayerState* e = &p->states[p->slot];
+    if (e->received) {
         MtxFx43 m;
-        if (!e->unk_29) {
-            MI_CpuCopyFast(func_ov002_021108fc(p), &m, sizeof(MtxFx43));
+        if (!e->newRows) {
+            MI_CpuCopyFast(getPlayerCarMatrix(p), &m, sizeof(MtxFx43));
         } else {
             m.m[1][0] = e->unk_0C;
             m.m[1][1] = e->unk_10;
@@ -175,7 +186,7 @@ void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n) {
         m.m[3][0] = e->unk_00;
         m.m[3][1] = e->unk_04;
         m.m[3][2] = e->unk_08;
-        Unk_ov002_02110e00_Car* car = p->unk_4C;
+        PlayerCar* car = p->car;
         const VecFx32& c = *(const VecFx32*)car->unk_088.m[3];
         fx32 cx = c.x;
         fx32 cy = c.y;
@@ -191,42 +202,42 @@ void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n) {
             d.x = 0;
             d.y = 0;
             d.z = 0;
-            p->unk_3A8 = Unk_020738a0_Vec(0, 0, 0);
+            p->smoothing = Unk_020738a0_Vec(0, 0, 0);
         }
-        fx32 ox = p->unk_3A8.x;
-        fx32 oy = p->unk_3A8.y;
-        fx32 oz = p->unk_3A8.z;
+        fx32 ox = p->smoothing.x;
+        fx32 oy = p->smoothing.y;
+        fx32 oz = p->smoothing.z;
         fx32 px = cx + (ox + (((d.x - ox) * 0x8cd) >> FX32_SHIFT));
         fx32 py = cy + (oy + (((d.y - oy) * 0x8cd) >> FX32_SHIFT));
         fx32 pz = cz + (oz + (((d.z - oz) * 0x8cd) >> FX32_SHIFT));
         m.m[3][0] = px;
         m.m[3][1] = py;
         m.m[3][2] = pz;
-        p->unk_3A8.x = px - cx;
-        p->unk_3A8.y = py - cy;
-        p->unk_3A8.z = pz - cz;
-        p->func_ov002_02110bd8(&m);
-        if (e->unk_29) {
-            func_ov002_0210cbcc(car, ((e->unk_24 >> 27) & 1) != 0);
-            func_ov002_0210cb80(car, ((e->unk_24 >> 28) & 1) != 0);
-            p->unk_D0 = ((e->unk_24 >> 8) & 0x7f) << 4;
-            if (p->unk_D0 & 0x400) {
-                p->unk_D0 |= 0xfffff800;
+        p->smoothing.x = px - cx;
+        p->smoothing.y = py - cy;
+        p->smoothing.z = pz - cz;
+        p->placeCar(&m);
+        if (e->newRows) {
+            func_ov002_0210cbcc(car, ((e->flags >> 27) & 1) != 0);
+            func_ov002_0210cb80(car, ((e->flags >> 28) & 1) != 0);
+            p->wheelStep = ((e->flags >> 8) & 0x7f) << 4;
+            if (p->wheelStep & 0x400) {
+                p->wheelStep |= 0xfffff800;
             }
         }
-        e->unk_28 = 0;
-        e->unk_29 = 0;
-    } else if (!p->unk_E4) {
+        e->received = 0;
+        e->newRows = 0;
+    } else if (!p->waiting) {
         fx32 k[7] = {FX32_CONST(1.0 / 1), FX32_CONST(1.0 / 2), FX32_CONST(1.0 / 3), FX32_CONST(1.0 / 4),
                      FX32_CONST(1.0 / 5), FX32_CONST(1.0 / 6), FX32_CONST(1.0 / 7)};
         BOOL done = FALSE;
         for (s32 j = 1; j < 7 && !done; j++) {
-            Unk_ov002_02112538_State* f = &p->unk_E8[(p->unk_D4 + j) % 16];
-            if (f->unk_28) {
-                Unk_ov002_02110e00_Car* car = p->unk_4C;
+            NetworkPlayerState* f = &p->states[(p->slot + j) % 16];
+            if (f->received) {
+                PlayerCar* car = p->car;
                 MtxFx43 m;
-                MI_CpuCopyFast(func_ov002_021108fc(p), &m, sizeof(MtxFx43));
-                fx32 t = k[j - ((f->unk_24 & 0x800000) != 0)];
+                MI_CpuCopyFast(getPlayerCarMatrix(p), &m, sizeof(MtxFx43));
+                fx32 t = k[j - ((f->flags & 0x800000) != 0)];
                 fx32 y = m.m[3][1] + ((t * (f->unk_04 - m.m[3][1])) >> FX32_SHIFT);
                 fx32 z = m.m[3][2] + ((t * (f->unk_08 - m.m[3][2])) >> FX32_SHIFT);
                 fx32 x = m.m[3][0] + ((t * (f->unk_00 - m.m[3][0])) >> FX32_SHIFT);
@@ -237,51 +248,51 @@ void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n) {
                 fx32 cx = c.x;
                 fx32 cy = c.y;
                 fx32 cz = c.z;
-                fx32 ox = p->unk_3A8.x;
-                fx32 oy = p->unk_3A8.y;
-                fx32 oz = p->unk_3A8.z;
+                fx32 ox = p->smoothing.x;
+                fx32 oy = p->smoothing.y;
+                fx32 oz = p->smoothing.z;
                 ox += (((x - cx) - ox) * 0x8cd) >> FX32_SHIFT;
                 oy += (((y - cy) - oy) * 0x8cd) >> FX32_SHIFT;
                 oz += (((z - cz) - oz) * 0x8cd) >> FX32_SHIFT;
                 // The offset is read back from the matrix: VEC_Set's arguments are all computed before its stores,
                 // which gives the ROM's order (y's line finished before x's); separate stores do not.
                 VEC_Set((VecFx32*)m.m[3], cx + ox, cy + oy, cz + oz);
-                VEC_Set(&p->unk_3A8, m.m[3][0] - cx, m.m[3][1] - cy, m.m[3][2] - cz);
-                p->func_ov002_02110bd8(&m);
+                VEC_Set(&p->smoothing, m.m[3][0] - cx, m.m[3][1] - cy, m.m[3][2] - cz);
+                p->placeCar(&m);
                 done = TRUE;
             }
         }
     }
-    if (!p->unk_E4) {
-        p->unk_D8++;
-        p->unk_D4++;
-        if (p->unk_D4 >= 16) {
-            p->unk_D4 = 0;
+    if (!p->waiting) {
+        p->lastCounter++;
+        p->slot++;
+        if (p->slot >= 16) {
+            p->slot = 0;
         }
     }
 }
 
-void func_ov002_02111d54(Unk_ov002_02112538* p, const Unk_020f3618_14* s) {
+void networkPlayerReceiveState(NetworkPlayer* p, const Unk_020f3618_14* s) {
     u32 seq = s->unk_18 & 0xff;
-    if (p->unk_DC == p->unk_E0) {
-        p->unk_D8 = seq - 1;
+    if (p->waitFrames == p->unk_E0) {
+        p->lastCounter = seq - 1;
     }
     s32 d;
-    if ((p->unk_D8 & 0x80) && !(seq & 0x80)) {
-        d = (seq | 0x100) - (p->unk_D8 & 0xff);
+    if ((p->lastCounter & 0x80) && !(seq & 0x80)) {
+        d = (seq | 0x100) - (p->lastCounter & 0xff);
     } else {
-        d = seq - (p->unk_D8 & 0xff);
+        d = seq - (p->lastCounter & 0xff);
     }
     if (d < 0) {
         return;
     }
-    if (p->unk_DC != 0) {
-        p->unk_DC -= d;
+    if (p->waitFrames != 0) {
+        p->waitFrames -= d;
     }
-    if (p->unk_DC < 0) {
-        p->unk_DC = 0;
+    if (p->waitFrames < 0) {
+        p->waitFrames = 0;
     }
-    Unk_ov002_02112538_State* e = &p->unk_E8[(p->unk_D4 + d) % 16];
+    NetworkPlayerState* e = &p->states[(p->slot + d) % 16];
     e->unk_00 = s->unk_00;
     e->unk_04 = s->unk_04;
     e->unk_08 = s->unk_08;
@@ -297,23 +308,23 @@ void func_ov002_02111d54(Unk_ov002_02112538* p, const Unk_020f3618_14* s) {
     UNK_OV002_02112538_SEXT16(e->unk_1C);
     e->unk_20 = (s->unk_0C.unk_08 >> 16) & 0xffff;
     UNK_OV002_02112538_SEXT16(e->unk_20);
-    e->unk_28 = 1;
-    e->unk_29 = 1;
-    e->unk_24 = s->unk_18;
+    e->received = 1;
+    e->newRows = 1;
+    e->flags = s->unk_18;
     u32 f = s->unk_18;
     u16 h = s->unk_1C;
     u32 a = h | ((f & 0x20000) >> 1);
     p->unk_AD = (f & 0x10000) != 0;
-    p->vf10(a << 5);
+    p->setFinishTime(a << 5);
 }
 
-void Unk_ov002_02112538::vf13() {}
+void NetworkPlayer::vf13() {}
 
-void func_ov002_02111d04(Unk_ov002_02112538* p) {
+void networkPlayerPark(NetworkPlayer* p) {
     MtxFx43 m;
     MTX_Identity43(&m);
-    m.m[3][0] = -0x7cffff + p->unk_50 * 0x4000;
+    m.m[3][0] = -0x7cffff + p->index * 0x4000;
     m.m[3][1] = -0x27fff;
     m.m[3][2] = -0x7cffff;
-    p->func_ov002_02110bd8(&m);
+    p->placeCar(&m);
 }
