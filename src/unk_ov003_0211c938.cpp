@@ -32,7 +32,7 @@ struct UiSpriteTable;
 // The keyboard node (from makeKeyboard), as src/unk_020caeec.cpp has it.
 struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
-    virtual void setLanguage(s32 lang);
+    virtual void setLanguage(s32 language);
     virtual void toggleAccents();
     // REVISIT: a non-virtual wrapper, as in src/unk_020caeec.cpp (the ROM's order of the loads).
     void func_vf6(s32 lang) { setLanguage(lang); }

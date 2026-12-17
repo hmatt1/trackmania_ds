@@ -26,7 +26,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void startRecordingIn(int a, int b);
+    void startRecordingIn(int a, int size);
 };
 
 extern "C" {

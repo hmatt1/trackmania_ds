@@ -175,7 +175,7 @@ struct Visual2dSpriteContextFast : VisualContext {
     void drawCell();
     void drawAnimation();
     NNSG2dCellDataWithBR* getCell();
-    void getCellChars(u8** a, u32* b);
+    void getCellChars(u8** chr, u32* b);
     void stampCell(const fx32* b, u16* c, u8* d);
     BOOL isOffScreen(const NNSG2dCellData* cell);
     void freeVram();
@@ -923,7 +923,7 @@ void drawSprite(Visual2dSpriteContextFast* p);
 // also need the entry's address made twice, once per field, so `r[k]` is written out and not kept in a pointer
 // (docs/2026-11-30_mwcc_compiler_behaviour.md, "Reading the allocator's state").
 // EVIDENCE: returns the cell's characters (pRawData + its VRAM transfer offset) and their size. Was func_02081ff4.
-void Visual2dSpriteContextFast::getCellChars(u8** a, u32* b) {
+void Visual2dSpriteContextFast::getCellChars(u8** chr, u32* b) {
     enum Offset { OFFSET_MAX = 0x7fffffff };
     s32 i = sprite->cell;
     if (i == -1) {
@@ -938,7 +938,7 @@ void Visual2dSpriteContextFast::getCellChars(u8** a, u32* b) {
     u16 k = i;
     Offset offset = (Offset)r[k].srcDataOffset;
     u32 size = r[k].szByte;
-    *a = (u8*)((u32)offset + (u32)chars->characterData->pRawData);
+    *chr = (u8*)((u32)offset + (u32)chars->characterData->pRawData);
     *b = size;
 }
 

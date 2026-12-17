@@ -1982,37 +1982,37 @@ void GraphicsManager::flushTextMaps() {
     }
 }
 
-void GraphicsManager::setBlendAlpha(u32 a, s32 b, s32 c, s32 d, u8 sub) {
+void GraphicsManager::setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s32 d, u8 sub) {
     s32 cc = c << 12;
     s32 dd = d << 12;
     if (sub) {
         blends[1].brightnessPending = 0;
         blends[1].alphaPending = 1;
-        blends[1].plane1 = a;
-        blends[1].plane2OrBrightness = b;
+        blends[1].plane1 = plane1;
+        blends[1].plane2OrBrightness = plane2OrBrightness;
         blends[1].ev1 = cc / 0x6400;
         blends[1].ev2 = dd / 0x6400;
     } else {
         blends[0].brightnessPending = 0;
         blends[0].alphaPending = 1;
-        blends[0].plane1 = a;
-        blends[0].plane2OrBrightness = b;
+        blends[0].plane1 = plane1;
+        blends[0].plane2OrBrightness = plane2OrBrightness;
         blends[0].ev1 = cc / 0x6400;
         blends[0].ev2 = dd / 0x6400;
     }
 }
 
-void GraphicsManager::setBrightness(u32 a, s32 b, BOOL sub) {
+void GraphicsManager::setBrightness(u32 plane1, s32 b, BOOL sub) {
     b = (b << 4) >> 12;
     if (sub) {
         blends[1].brightnessPending = 1;
         blends[1].alphaPending = 0;
-        blends[1].plane1 = a;
+        blends[1].plane1 = plane1;
         blends[1].plane2OrBrightness = b;
     } else {
         blends[0].brightnessPending = 1;
         blends[0].alphaPending = 0;
-        blends[0].plane1 = a;
+        blends[0].plane1 = plane1;
         blends[0].plane2OrBrightness = b;
     }
 }

@@ -67,8 +67,8 @@ static inline const char* Unk_textOf(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-// The place of an item's second sprite (unk_18), and the default place of the sprite 0x82 every item has (vf8 copies
-// it into unk_7C.unk_38). REVISIT: the values round as (fx32)(x * 4096.0 + 0.5), not as FX32_CONST.
+// The place of an item's second sprite (unk_18), and the default place of the sprite 0x82 every item has (makeMenus
+// copies it into layout.rowSpritePos). REVISIT: the values round as (fx32)(x * 4096.0 + 0.5), not as FX32_CONST.
 // EVIDENCE: FrontEndMenuScreen's default layout.rowSpritePos (makeMenus), where each row's sprite 0x82 goes. Was
 //   data_ov003_02126e68.
 static Unk_Vec2 frontEndRowSpritePos((fx32)(-28 * 4096.0 + 0.5), FX32_CONST(1));

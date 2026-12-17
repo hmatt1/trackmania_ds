@@ -50,10 +50,10 @@ struct TrackPieceShape {
 };
 
 struct TrackPieceCatalog {
-    TrackPieceInfoView* getPiece(s32 id);
-    u32 getShapeId(s32 id);
+    TrackPieceInfoView* getPiece(s32 pieceId);
+    u32 getShapeId(s32 pieceId);
     TrackPieceShape* getShape(s32 shapeId);
-    bool hasCombo(s32 id);
+    bool hasCombo(s32 pieceId);
 };
 
 struct EditorGrid;
@@ -307,9 +307,9 @@ struct TrackPiece {
     RefPtr<Visual3d> arch;  // EVIDENCE: the "/ArchStart|Finish|Multilap|Checkpoint" model. Was unk_AC.
     TrackPiece* pillars[4];  // EVIDENCE: the pieces stacked under a raised piece (its combo parts, by height bits); RaceTrack's and the editor's views call it "stands on pillars". Was unk_B0.
 
-    const TrackPieceVec& getUnk28() const { return position; }
+    const TrackPieceVec& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
 
-    TrackPiece(u32 id, VecFx32* pos, int c);
+    TrackPiece(u32 id, VecFx32* pos, int rot);
     TrackPiece(const TrackPiece& o);
     ~TrackPiece();
 };
@@ -330,7 +330,7 @@ void trackPieceSetPosition(TrackPiece* e, VecFx32* pos);
 // ---- functions in reverse ROM order ----
 
 // EVIDENCE: see the class. Was Unk_0210a098::Unk_0210a098.
-TrackPiece::TrackPiece(u32 id, VecFx32* pos, int c)
+TrackPiece::TrackPiece(u32 id, VecFx32* pos, int rot)
     : id(id),
       shapeId(trackPieceCatalog->getShapeId(id)),
       dupIndex(0),
@@ -339,7 +339,7 @@ TrackPiece::TrackPiece(u32 id, VecFx32* pos, int c)
       size(0),
       cull(1),
       detailLevel(0),
-      rotation(c),
+      rotation(rot),
       collisionEnabled(0),
       raised(0),
       fixed(0),
@@ -360,7 +360,7 @@ TrackPiece::TrackPiece(const TrackPiece& o)
       shapeId(o.shapeId),
       dupIndex(0),
       checkpointNumber(0xff),
-      position(o.getUnk28()),
+      position(o.getPosition()),
       size(o.size),
       cull(o.cull),
       rotation(o.rotation),

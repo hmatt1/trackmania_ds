@@ -66,7 +66,7 @@ struct TrackPieceView {
 struct TrackFileName {
     std::string s;
     TrackFileName() {}
-    TrackFileName(const char* p) : s(p) {}
+    TrackFileName(const char* fileName) : s(fileName) {}
 };
 
 static inline bool operator==(const TrackFileName& a, const TrackFileName& b) {

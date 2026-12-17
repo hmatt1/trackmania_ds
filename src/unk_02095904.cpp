@@ -81,7 +81,7 @@ struct TrackPieceCatalog {
     u8 unk_00[0x18];
     TrackPieceCatalog();
     ~TrackPieceCatalog();
-    void loadLayout(const char* env);
+    void loadLayout(const char* envName);
     void clearPieces();
 };
 

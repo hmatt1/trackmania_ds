@@ -18,9 +18,9 @@ struct TrackPieceView {
     s32 unk_00;
     u32 unk_04;
     u8 unk_08[0x20];
-    VecFx32 unk_28;
+    VecFx32 position;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x68];
-    const VecFx32& getUnk28() const { return unk_28; }
+    const VecFx32& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
     u8 unk_9C;
 };
 
@@ -49,7 +49,7 @@ BOOL editorGridFits(void* grid, TrackPieceView* p);
 TrackPieceView* editorGridFindOverlap(void* grid, TrackPieceView* p);
 }
 struct TrackPieceCatalog {
-    TrackPieceShapeView* getShape(s32 id);
+    TrackPieceShapeView* getShape(s32 shapeId);
 };
 
 // ---- the unit ----
@@ -77,7 +77,7 @@ struct TrackPieceCatalog {
     (m)._10 = 0;                                                                                  \
     (m)._12 = 0;                                                                                  \
     (m)._11 = (fx32)((t * (8 * FX32_ONE) + 0x800) >> FX32_SHIFT);                                 \
-    const VecFx32& pos = (p)->getUnk28();                                            \
+    const VecFx32& pos = (p)->getPosition();                                         \
     (m)._30 = pos.x;                                                                 \
     (m)._31 = pos.y;                                                                 \
     (m)._32 = pos.z;                                                                 \

@@ -106,7 +106,7 @@ struct OverwriteQueryScreen : MenuScreen {
     void makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     // EVIDENCE: setEntry: the instance's entryKind and entry, hasEntry set (SaveTrackScreen::onItemChosen). Was
     //   func_020cd4c8.
-    static void setEntry(s32 a, s32 b);
+    static void setEntry(s32 entryKind, s32 entry);
     // EVIDENCE: setConfirmOverwrite: confirmOverwrite (SaveGhostScreen 1; SaveTrackScreen for a saved track). Was
     //   func_020cd4f4.
     static void setConfirmOverwrite(u8 v);
@@ -240,10 +240,10 @@ void OverwriteQueryScreen::setConfirmOverwrite(u8 v) {
     ((OverwriteQueryScreen*)stateMachine->getState(0x77))->confirmOverwrite = v;
 }
 
-void OverwriteQueryScreen::setEntry(s32 a, s32 b) {
+void OverwriteQueryScreen::setEntry(s32 entryKind, s32 entry) {
     OverwriteQueryScreen* p = (OverwriteQueryScreen*)stateMachine->getState(0x77);
-    p->entryKind = a;
-    p->entry = b;
+    p->entryKind = entryKind;
+    p->entry = entry;
     p->hasEntry = 1;
 }
 

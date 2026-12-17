@@ -342,8 +342,8 @@ static inline bool Unk_isEmpty(const u8* c_, u32 off) {
     return empty;
 }
 
-// EVIDENCE: copies a Visual2dSpriteContextFast's cell characters into the context's screen (GraphicsManager::vf59
-//   calls it with an element's sprite). Was func_02088bc4.
+// EVIDENCE: copies a Visual2dSpriteContextFast's cell characters into the context's screen
+//   (GraphicsManager::addSpriteToMap calls it with an element's sprite). Was func_02088bc4.
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const FxVec2* pos, u8 id) {
     int tx = (u8)((pos->x >> 12) / 8);
     u8 ty = (pos->y >> 12) / 8;

@@ -75,7 +75,7 @@ struct TrackPieceView {
 
 // The race's RetriesPanel at 0x264 (src/unk_020b7f00.h); only the function called here.
 struct RetriesPanel {
-    void setRetries(long a);
+    void setRetries(s32 v);
 };
 
 struct EditorGrid;

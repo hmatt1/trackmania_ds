@@ -32,7 +32,7 @@ struct UiSpriteTable;
 // name is full); vf6 is given the language.
 struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
-    virtual void setLanguage(s32 lang);
+    virtual void setLanguage(s32 language);
     virtual void toggleAccents();
     // REVISIT: a non-virtual wrapper; with textTableLanguageArg() it gives the ROM's order of vf26's loads.
     void func_vf6(s32 lang) { setLanguage(lang); }

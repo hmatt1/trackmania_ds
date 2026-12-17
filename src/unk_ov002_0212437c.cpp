@@ -66,7 +66,7 @@ struct TrackPiece {
 
     const VecFx32& getPos() const { return position; }
 
-    TrackPiece(u32 pieceId, VecFx32* pos, int rot); // int: symbols.txt / src/unk_020986dc.cpp mangle it `i`
+    TrackPiece(u32 id, VecFx32* pos, int rot); // int: symbols.txt / src/unk_020986dc.cpp mangle it `i`
     ~TrackPiece();
 };
 

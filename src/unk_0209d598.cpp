@@ -40,7 +40,7 @@ struct RecordingManager {
     void allocBuffer();
     // EVIDENCE: news a CarRecording, keeps it in recordings and returns it. Was func_0209d858.
     Unk_Ptr<CarRecording> newRecording();
-    void startRecordingIn(int a, int b);
+    void startRecordingIn(int a, int size);
     void stopRecording(BOOL keep, BOOL b);
     void startRecording();
     void stepRecording();
@@ -75,10 +75,10 @@ Unk_Ptr<CarRecording> RecordingManager::newRecording() {
 // mangled name) is probably a pointer.
 // EVIDENCE: makes the current recording currentRecording if there is none (CarRecording::begin mode 0, write, into buffer a
 //   of size b) and rewinds and resumes it; the race states call it (0, 0) at the start. Was func_0209d79c.
-void RecordingManager::startRecordingIn(int a, int b) {
+void RecordingManager::startRecordingIn(int a, int size) {
     if (currentRecording.ptr == 0) {
         currentRecording = new CarRecording();
-        currentRecording.ptr->begin(0, (u8*)a, b);
+        currentRecording.ptr->begin(0, (u8*)a, size);
     }
     currentRecording.ptr->rewind();
     currentRecording.ptr->resume();

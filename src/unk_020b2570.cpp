@@ -35,7 +35,7 @@ struct RecordingManager {
     Unk_Ptr<CarRecording> currentRecording;
     Unk_Ptr<CarRecording> lastRecording;
 
-    void startRecordingIn(int a, int b);
+    void startRecordingIn(int a, int size);
     void stopRecording(BOOL keep, BOOL b);
 };
 

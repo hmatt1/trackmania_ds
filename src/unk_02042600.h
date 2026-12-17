@@ -15,7 +15,7 @@
 struct CardBackupBase {
     virtual ~CardBackupBase();
     virtual u32 getSize();
-    virtual u32 read(u32 a, void* buf, u32 n);
+    virtual u32 read(u32 src, void* dst, u32 len);
     virtual int write(u32 a, void* buf, u32 n);
     virtual void setBusy(u8 v);
 };

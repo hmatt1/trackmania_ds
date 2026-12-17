@@ -23,7 +23,7 @@ struct TrackPiece {
     u8 fixed;  // See src/unk_ov002_02106a20.cpp. Was unk_9F.
     u8 unk_A0[0xc0 - 0xa0];
 
-    TrackPiece(u32 pieceId, VecFx32* pos, int rot);
+    TrackPiece(u32 id, VecFx32* pos, int rot);
     ~TrackPiece();
 };
 

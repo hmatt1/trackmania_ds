@@ -297,7 +297,7 @@ static inline void rotY43(fx32 rad, MtxFx43* m) {
     MTX_RotY43(m, FX_SinIdx(Unk_radToIdx(rad)), FX_CosIdx(Unk_radToIdx(rad)));
 }
 
-// REVISIT: the visual's matrix through an inline accessor; `&v->unk_20` written at the call swaps the matrix
+// REVISIT: the visual's matrix through an inline accessor; `&v->matrix` written at the call swaps the matrix
 // pointer's register with the sign test's / cosine's (4 rows in each of the four users).
 static inline MtxFx43* mtxOf(Visual3d* v) {
     return &v->matrix;

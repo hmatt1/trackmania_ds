@@ -52,7 +52,7 @@ struct FileNameEntryScreen {
     static void setName(const char* name);
 };
 struct OverwriteQueryScreen {
-    static void setEntry(s32 a, s32 b);
+    static void setEntry(s32 entryKind, s32 entry);
     static void setConfirmOverwrite(u8 v);
     static s32 getChoice();
 };

@@ -45,7 +45,7 @@ struct MapPalette;  // src/unk_020711d4.h
 // Made by setDisplayMode from the pool extendedMapContextPool (0x30 bytes, deleted through a virtual destructor). A light view of the
 // class of src/unk_020918c4.h (the bitmap BG of each screen).
 struct Visual2dTileMapContextExtended {
-    Visual2dTileMapContextExtended(int a);
+    Visual2dTileMapContextExtended(int bg);
     virtual ~Visual2dTileMapContextExtended();
     u8 unk_04[0x2c];
 };
@@ -667,10 +667,10 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void releaseAllMaps() = 0;
     // EVIDENCE: stores (a, b, c, d) in blends[sub] for the frame code's G2_SetBlendAlpha / G2S_SetBlendAlpha (main
     //   or sub engine; BackgroundFader's cross-fades). Was vf45.
-    virtual void setBlendAlpha(u32 a, s32 b, s32 c, s32 d, u8 sub) = 0;
+    virtual void setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s32 d, u8 sub) = 0;
     // EVIDENCE: stores the planes a and brightness b in blends[sub] for the frame code's G2_SetBlendBrightness /
     //   G2S_SetBlendBrightness (BrightnessFade calls it per screen). Was vf46.
-    virtual void setBrightness(u32 a, s32 b, BOOL sub) = 0;
+    virtual void setBrightness(u32 plane1, s32 b, BOOL sub) = 0;
     // EVIDENCE: sets captureEva / captureEvb, the frame code's GX_SetCapture blend factors (eva, evb). Was vf47.
     virtual void setCaptureBlend(u8 a, u8 b) = 0;
     // EVIDENCE: stores ambient b, diffuse c, specular d and light mask a for i (0..3); Model::setupMaterials reads them
@@ -914,8 +914,8 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void releaseAllAnims();
     virtual void releaseAll2d();
     virtual void releaseAllMaps();
-    virtual void setBlendAlpha(u32 a, s32 b, s32 c, s32 d, u8 sub);
-    virtual void setBrightness(u32 a, s32 b, BOOL sub);
+    virtual void setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s32 d, u8 sub);
+    virtual void setBrightness(u32 plane1, s32 b, BOOL sub);
     virtual void setCaptureBlend(u8 a, u8 b);
     virtual void setMaterialColors(u32 i, u8 a, FxColor b, FxColor c, FxColor d);
     virtual void setFog(u32 a, FxColor color, s32 b, int c);

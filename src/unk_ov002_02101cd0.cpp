@@ -34,7 +34,7 @@ struct TrackEditor {
     s32 selectedPiece;  // See src/unk_020986dc.cpp. Was unk_108.
 
     void rotatePiece(int dir);
-    BOOL liftSelectedPiece(int a);
+    BOOL liftSelectedPiece(int up);
     BOOL moveUp();
     BOOL moveDown();
     void onUndo();
@@ -66,7 +66,7 @@ struct RaceTrack {
 struct EditorMessageScreen {
     static void setLine1ByName(const char* name);
     static void setLine1Shown(u8 v);
-    static void setNextScreen(s32 a, u8 b);
+    static void setNextScreen(s32 nextScreen, u8 fadeToNext);
 };
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and the two played here matter.

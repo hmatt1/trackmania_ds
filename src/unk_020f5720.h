@@ -31,7 +31,7 @@ struct FileSystemBase {
     virtual void freeMemoryFile(void* buf) = 0;  // EVIDENCE: deletes that buffer and forgets the file. Was vf11.
     // EVIDENCE: clears v and fills it with the packed index's listDir(a, v) (none without the zip index); v: a
     //   std::vector<u32> (src/unk_02075508.cpp). Was vf12.
-    virtual void listDir(u32 a, void* v) = 0;
+    virtual void listDir(u32 dirName, void* out) = 0;
     // REVISIT: declared (not virtual) because the ROM's destructor stores this class's vtable last, which the
     // implicit destructor does not do.
     ~FileSystemBase() {}
@@ -85,15 +85,15 @@ struct PackedFileIndex {
     PackedFileEntry root;  // EVIDENCE: the root entry (read first from vfs.bin); find and listDir start from it. Was unk_24.
 
     PackedFileIndex(int w, int h, int d);
-    void func_02088894(int d);
-    void func_02088898(int h);
+    void func_02088894(int size);
+    void func_02088898(int size);
     void func_0208889c(int w);
     s32 wordByteSize();
     s32 entryByteSize();
     void* getNames();
     u32* getEntryWords();
     void* getEntries();
-    void listDir(u32 a, void* v);
+    void listDir(u32 dirName, void* out);
     u32* find(const char* name);  // EVIDENCE: walks the tree by the path's parts and returns the entry's word (FileSystem::findPackedEntry). Was func_02088a48.
 };
 
@@ -492,7 +492,7 @@ struct FileSystem : FileSystemBase, Thread {
     //   from it (src/unk_02076d24.cpp). Was func_02075ef8.
     u32* getPackedEntryWords();
     // NOTE: zipIndex->listDir(a, v) into a cleared vector; no caller known (slot 12 unread in the workbench sessions).
-    virtual void listDir(u32 a, void* v);
+    virtual void listDir(u32 dirName, void* out);
     virtual s32 queueLoad(const char* path, void* buf, s32 size);
     virtual s32 getLoadState(s32 id);
     virtual void cancelLoad(s32 id);

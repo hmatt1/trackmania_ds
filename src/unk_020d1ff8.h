@@ -35,7 +35,7 @@ struct EditorGridOverlay : ParticleSystem {
     void drawSelectionBox();
     // EVIDENCE: a box the size of the piece's shape (getShape, turned by its rotation) at its place, alpha blinking.
     //   Was func_020d261c.
-    void drawPieceBox(TrackPiece* p);
+    void drawPieceBox(TrackPiece* piece);
     // EVIDENCE: the box's four side quads, and a fifth on top when top is set. Was func_020d24e0.
     void drawBoxFaces(BOOL top);
     // EVIDENCE: draw calls it when showGrid: a quad scaled 4,1,4 then drawGridLines at four places. Was func_020d2288.

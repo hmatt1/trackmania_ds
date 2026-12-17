@@ -69,7 +69,7 @@ struct EditorMessageScreen : MenuScreen {
 
     static void setLine1ByName(const char* name);
     static void setLine1Shown(u8 v);
-    static void setNextScreen(s32 a, u8 b);
+    static void setNextScreen(s32 nextScreen, u8 fadeToNext);
 };
 
 #include <nitro/codereset.h>
@@ -153,10 +153,10 @@ void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 // EVIDENCE: sets the state A goes to and the fade (src/unk_ov002_02101cd0.cpp: 113, 86). Was func_020ce974.
-void EditorMessageScreen::setNextScreen(s32 a, u8 b) {
+void EditorMessageScreen::setNextScreen(s32 nextScreen, u8 fadeToNext) {
     EditorMessageScreen* p = func_020ced38_get();
-    p->nextScreen = a;
-    p->fadeToNext = b;
+    p->nextScreen = nextScreen;
+    p->fadeToNext = fadeToNext;
 }
 
 // EVIDENCE: shows or hides line1. Was func_020ce958.

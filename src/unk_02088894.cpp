@@ -59,12 +59,12 @@ u32* PackedFileIndex::find(const char* name) {
 
 // EVIDENCE: see the file's head: the names of the entries below path a (split at '\'); FileSystem's vf12 passes
 //   its vector. Was func_020888b4.
-void PackedFileIndex::listDir(u32 a, void* v) {
+void PackedFileIndex::listDir(u32 dirName, void* out) {
     u32 k;
     u32 n;
     char buf[0x200];
-    const char* name = (const char*)a;
-    std::vector<u32>* vec = (std::vector<u32>*)v;
+    const char* name = (const char*)dirName;
+    std::vector<u32>* vec = (std::vector<u32>*)out;
     u32 len = strlen(name);
     strcpy(buf, name);
     n = 0;
@@ -123,10 +123,10 @@ void PackedFileIndex::func_0208889c(int w) {
     entries.size = w;
 }
 
-void PackedFileIndex::func_02088898(int h) {
-    entryWords.size = h;
+void PackedFileIndex::func_02088898(int size) {
+    entryWords.size = size;
 }
 
-void PackedFileIndex::func_02088894(int d) {
-    names.size = d;
+void PackedFileIndex::func_02088894(int size) {
+    names.size = size;
 }

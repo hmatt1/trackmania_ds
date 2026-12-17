@@ -157,7 +157,7 @@ Input* inputDevice;
 }
 
 struct TrackPieceCatalog {
-    TrackPieceInfoView* getPiece(s32 id);
+    TrackPieceInfoView* getPiece(s32 pieceId);
 };
 static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
     return ((TrackPieceCatalog*)table)->getPiece((s32)id);

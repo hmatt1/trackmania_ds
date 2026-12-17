@@ -618,6 +618,6 @@ extern "C" void audioManagerPlayMusic(AudioManagerImpl* self, s32 track, fx32 fa
     }
 }
 
-void AudioManager::playSound(void* a) {
-    soundSystem->play(a);
+void AudioManager::playSound(void* name) {
+    soundSystem->play(name);
 }

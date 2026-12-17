@@ -132,7 +132,7 @@ struct Application : ApplicationBase {
     void switchToOverlay2();
     void seedRandom();
     void newRandomSeeds();
-    void showLoadingScreen(BOOL show, int a, u8 b);
+    void showLoadingScreen(BOOL show, int mode, u8 flag);
     void setLayers(BOOL a, Layer* b, Layer* c);
     void releaseLayers();
 

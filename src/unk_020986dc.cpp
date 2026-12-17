@@ -174,9 +174,8 @@ struct TrackPiece {
     TrackEditorVec centreOffset;  // See src/unk_ov002_02106a20.cpp. Was unk_40.
     VecFx32 centre;  // See src/unk_ov002_02106a20.cpp. Was unk_4C.
 
-    // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them); getUnk28's name is a
-    // placeholder (it returns position).
-    const TrackEditorVec& getUnk28() const { return position; }
+    // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them).
+    const TrackEditorVec& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
     const TrackEditorVec& getCentreOffset() const { return centreOffset; }
     const VecFx32& getCentre() const { return centre; }
     u8 unk_58[0x44];
@@ -186,7 +185,7 @@ struct TrackPiece {
     u8 fixed;  // See src/unk_ov002_02106a20.cpp. Was unk_9F.
     u8 unk_A0[0xc0 - 0xa0];
 
-    TrackPiece(u32 id, VecFx32* pos, int c);
+    TrackPiece(u32 id, VecFx32* pos, int rot);
     TrackPiece(const TrackPiece& o);
     ~TrackPiece();
 };
@@ -370,8 +369,8 @@ struct TrackPieceView {
     u8 unk_34[0x60];
     Visual3dView* model;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_94.
 
-    // REVISIT: an inline getter as TrackPiece's; the name is a placeholder.
-    const TrackEditorVec& getUnk28() const { return position; }
+    // REVISIT: an inline getter as TrackPiece's.
+    const TrackEditorVec& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
 
     RefPtr<Visual3dView> getModel();
 };
@@ -423,10 +422,10 @@ void saveScreenStart(s32 next, s32 job, BOOL now, s32 how);
 
 }
 struct TrackPieceCatalog {
-    TrackPieceInfoView* getPiece(s32 id);
-    TrackPieceShapeView* getShape(s32 id);
-    bool hasCombo(s32 id);
-    s32 getShapeId(s32 index);
+    TrackPieceInfoView* getPiece(s32 pieceId);
+    TrackPieceShapeView* getShape(s32 shapeId);
+    bool hasCombo(s32 pieceId);
+    s32 getShapeId(s32 pieceId);
 };
 static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
     return ((TrackPieceCatalog*)table)->getPiece((s32)id);
@@ -689,10 +688,10 @@ struct TrackEditor : RaceState {
     void handleInput(u32 arg);
     TrackPiece* pickPiece();
     void lookAtPiece();
-    BOOL placeNewPiece(TrackPiece* p);
+    BOOL placeNewPiece(TrackPiece* piece);
     void touchToGrid(fx32 h, s32* outX, s32* outZ);
     void rotatePiece(int dir);
-    BOOL liftSelectedPiece(int a);
+    BOOL liftSelectedPiece(int up);
     BOOL moveUp();
     BOOL moveDown();
     BOOL commitMove();
@@ -1105,7 +1104,7 @@ void TrackEditor::enter(int arg) {
         TrackPieceView* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
             trackSceneSetStartModel(trackScene, e->getModel().ptr);
-            cursor = e->getUnk28();
+            cursor = e->getPosition();
             TrackPiece* p = selectedPiece;
             if (p == 0) {
                 p = newPiece;
@@ -1377,7 +1376,7 @@ void TrackEditor::handleInput(u32 arg) {
                         wasTouching = in->isTouching();
                         return;
                     }
-                    const TrackEditorVec& pp = selectedPiece->getUnk28();
+                    const TrackEditorVec& pp = selectedPiece->getPosition();
                     fx32 px = pp.x;
                     fx32 pz = pp.z;
                     touchToGrid(pp.y, &gx, &gz);
@@ -1385,7 +1384,7 @@ void TrackEditor::handleInput(u32 arg) {
                     grabOffset.y = 0;
                     grabOffset.z = pz - Unk_toFx(gz);
                 } else {
-                    cursor = selectedPiece->getUnk28();
+                    cursor = selectedPiece->getPosition();
                     grabOffset.x = 0;
                     grabOffset.y = 0;
                     grabOffset.z = 0;
@@ -1397,7 +1396,7 @@ void TrackEditor::handleInput(u32 arg) {
                 }
             } else {
                 dragging = 1;
-                const TrackEditorVec& pp = selectedPiece->getUnk28();
+                const TrackEditorVec& pp = selectedPiece->getPosition();
                 fx32 px = pp.x;
                 fx32 py = pp.y;
                 fx32 pz = pp.z;
@@ -1483,7 +1482,7 @@ void TrackEditor::handleInput(u32 arg) {
         if (newPiece != 0) {
             s32 nx;
             s32 nz;
-            const TrackEditorVec& pp = newPiece->getUnk28();
+            const TrackEditorVec& pp = newPiece->getPosition();
             fx32 px = pp.x;
             fx32 pz = pp.z;
             nx = (grabOffset.x + Unk_toFx(gx)) >> 12;
@@ -1539,9 +1538,9 @@ released:
             delete newPiece;
         } else {
             selectedPiece = newPiece;
-            selectedFromPos = selectedPiece->getUnk28();
+            selectedFromPos = selectedPiece->getPosition();
             selectedFromRot = selectedPiece->rotation;
-            cursor = newPiece->getUnk28();
+            cursor = newPiece->getPosition();
         }
         newPiece = 0;
         lookAtPiece();
@@ -1565,14 +1564,14 @@ released:
     }
     if (hoverPiece != 0) {
         selectedPiece = hoverPiece;
-        selectedFromPos = selectedPiece->getUnk28();
+        selectedFromPos = selectedPiece->getPosition();
         selectedFromRot = selectedPiece->rotation;
         hoverPiece = 0;
         dragging = 0;
         editorUiShowPieceMoveButtons(ui, 1);
         editorUiShowToolbar(ui, 0);
         editorUiShowHelp(ui, 25, 0);
-        cursor = selectedPiece->getUnk28();
+        cursor = selectedPiece->getPosition();
         lookAtPiece();
         updateCamera(1);
         wasTouching = in->isTouching();
@@ -1584,7 +1583,7 @@ released:
     if (selectedFromPos.x != cursor.x || selectedFromPos.y != cursor.y || selectedFromPos.z != cursor.z || selectedFromRot != selectedPiece->rotation) {
         if (!commitMove()) {
             trackPiecePlace(selectedPiece, selectedFromRot, &selectedFromPos);
-            cursor = selectedPiece->getUnk28();
+            cursor = selectedPiece->getPosition();
             AudioManager* s2 = audioManager;
             s2->playSound(soundEffectNamesGetInstance()->unk_2C);
         }
@@ -1726,7 +1725,7 @@ done:
 // EVIDENCE: puts newPiece into the grid on release (place mode): refused when the grid is full, it does not fit or (puzzle)
 //   covers a fixed piece; removes the non-fixed pieces it overlaps in one undo group, then editorUiOnPiecePlaced.
 //   Was func_0209a6ec.
-BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
+BOOL TrackEditor::placeNewPiece(TrackPiece* piece) {
     s32 k;
     BOOL ok;
     AudioManager* snd = audioManager;
@@ -1735,16 +1734,16 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
     if (editorGridIsFull(grid)) {
         return FALSE;
     }
-    if (!editorGridFits(grid, p)) {
+    if (!editorGridFits(grid, piece)) {
         return FALSE;
     }
-    if (isPuzzle && editorGridOverlapsFixed(grid, p)) {
+    if (isPuzzle && editorGridOverlapsFixed(grid, piece)) {
         return FALSE;
     }
     k = editorGridNewUndoGroup(grid);
     ok = TRUE;
-    if (editorGridFindOverlap(grid, p)) {
-        for (TrackPiece* q = editorGridFindOverlap(grid, p); q != 0; q = editorGridFindOverlap(grid, p)) {
+    if (editorGridFindOverlap(grid, piece)) {
+        for (TrackPiece* q = editorGridFindOverlap(grid, piece); q != 0; q = editorGridFindOverlap(grid, piece)) {
             if (q->fixed) {
                 ok = FALSE;
                 break;
@@ -1756,9 +1755,9 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
         }
     }
     if (ok) {
-        editorGridAddPiece(grid, p, 1, k);
+        editorGridAddPiece(grid, piece, 1, k);
         snd->playSound(soundEffectNamesGetInstance()->unk_38);
-        editorUiOnPiecePlaced(ui, p);
+        editorUiOnPiecePlaced(ui, piece);
         editorUiShowPieceMoveButtons(ui, 1);
         setEditMode(3);
     } else {
@@ -1799,7 +1798,7 @@ void TrackEditor::rotatePiece(int dir) {
         return;
     }
     TrackEditorVec pos;
-    pos = p->getUnk28();
+    pos = p->getPosition();
     TrackEditorVec off(grabOffset);
     void* grid = editorGrid;
     void* table = trackPieceCatalog;
@@ -1814,17 +1813,17 @@ void TrackEditor::rotatePiece(int dir) {
         u8 rot = p->rotation;
         if (wide) {
             if (rot == 0 || rot == 3) {
-                TrackEditorVec v = p->getUnk28() + p->getCentreOffset();
+                TrackEditorVec v = p->getPosition() + p->getCentreOffset();
                 trackPieceSetPosition(p, &v);
             } else {
-                TrackEditorVec v = p->getUnk28() - p->getCentreOffset();
+                TrackEditorVec v = p->getPosition() - p->getCentreOffset();
                 trackPieceSetPosition(p, &v);
             }
         } else if (rot <= 1) {
-            TrackEditorVec v = p->getUnk28() + p->getCentreOffset();
+            TrackEditorVec v = p->getPosition() + p->getCentreOffset();
             trackPieceSetPosition(p, &v);
         } else {
-            TrackEditorVec v = p->getUnk28() - p->getCentreOffset();
+            TrackEditorVec v = p->getPosition() - p->getCentreOffset();
             trackPieceSetPosition(p, &v);
         }
     }
@@ -1833,22 +1832,22 @@ void TrackEditor::rotatePiece(int dir) {
         u8 rot = p->rotation;
         if (wide) {
             if (rot == 3 || rot == 0) {
-                TrackEditorVec v = p->getUnk28() - p->getCentreOffset();
+                TrackEditorVec v = p->getPosition() - p->getCentreOffset();
                 trackPieceSetPosition(p, &v);
             } else {
-                TrackEditorVec v = p->getUnk28() + p->getCentreOffset();
+                TrackEditorVec v = p->getPosition() + p->getCentreOffset();
                 trackPieceSetPosition(p, &v);
             }
         } else if (rot == 2 || rot == 3) {
-            TrackEditorVec v = p->getUnk28() + p->getCentreOffset();
+            TrackEditorVec v = p->getPosition() + p->getCentreOffset();
             trackPieceSetPosition(p, &v);
         } else {
-            TrackEditorVec v = p->getUnk28() - p->getCentreOffset();
+            TrackEditorVec v = p->getPosition() - p->getCentreOffset();
             trackPieceSetPosition(p, &v);
         }
         if (grabOffset.lenSq() != 0) {
             if (selectedPiece != 0) {
-                const TrackEditorVec& pp = p->getUnk28();
+                const TrackEditorVec& pp = p->getPosition();
                 fx32 px = pp.x;
                 fx32 pz = pp.z;
                 s32 gx;
@@ -1876,7 +1875,7 @@ void TrackEditor::rotatePiece(int dir) {
         return;
     }
     if (!square) {
-        cursor = p->getUnk28();
+        cursor = p->getPosition();
     }
     if (wasTouching == 0 && selectedPiece != 0) {
         if (!commitMove()) {

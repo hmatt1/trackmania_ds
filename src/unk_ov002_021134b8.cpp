@@ -114,8 +114,8 @@ struct TrackPieceShapeView {
 };
 
 struct TrackPieceCatalog {
-    TrackPieceInfoView* getPiece(s32 id);
-    TrackPieceShapeView* getShape(s32 id);
+    TrackPieceInfoView* getPiece(s32 pieceId);
+    TrackPieceShapeView* getShape(s32 shapeId);
 };
 
 // The object at state (src/unk_02006588.h's RaceState); only what is used here, with RaceState's slot names.

@@ -306,7 +306,7 @@ void Visual2dSprite::setPaletteName(const H& h) {
 // EVIDENCE: TRUE: gives the graphics manager (setLoadingSprites) the "FrontEnd/cell/loading" sprites (a second one with the link
 //   level in a network game); FALSE takes them away. Called before and after loading a race (src/unk_02091efc.cpp).
 //   Was func_0203e19c.
-void Application::showLoadingScreen(BOOL show, int a, u8 b) {
+void Application::showLoadingScreen(BOOL show, int mode, u8 flag) {
     if (show) {
         if (loadingScreenShown) {
             return;
@@ -341,7 +341,7 @@ void Application::showLoadingScreen(BOOL show, int a, u8 b) {
         }
         Visual2dSprite* s[2] = {s1, s2};
         loadingScreenShown = 1;
-        graphicsManager->setLoadingSprites(s, 2, a, b);
+        graphicsManager->setLoadingSprites(s, 2, mode, flag);
     } else {
         loadingScreenShown = 0;
         graphicsManager->setLoadingSprites(0, 0, 0, 1);

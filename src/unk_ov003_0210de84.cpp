@@ -28,7 +28,7 @@
 
 extern "C" {
 void audioManagerUpdate(AudioManager* p);
-// REVISIT: the sound fades of src/unk_0203d16c.cpp (its AudioManagerImpl; fade is &p->unk_20 there).
+// REVISIT: the sound fades of src/unk_0203d16c.cpp (its AudioManagerImpl; fade is &p->musicFade there).
 void audioManagerFadeOut(AudioManager* p, void* fade, fx32 seconds);
 }
 

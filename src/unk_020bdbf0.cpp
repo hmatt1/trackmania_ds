@@ -227,7 +227,7 @@ struct RaceResultScreen : MenuScreen {
     //   (unk_44/48/4C or unk_50/51/52); addResult all of it. Were func_020bff34, func_020c0020, func_020c011c,
     //   func_020c0260, func_020c02f0, func_020c04d0, func_020c0604, func_020c0664, func_020c06c4, func_020c089c,
     //   func_020c0914, func_020c09fc, func_020c0a94, func_020c0b24, func_020c0ec4.
-    void addWinnerText(Unk_Ptr<Menu> a, BOOL b, const char* name);
+    void addWinnerText(Unk_Ptr<Menu> a, BOOL draw, const char* name);
     void startReplay();
     void saveRecord();
     u32 getUnlockedBits();
@@ -329,8 +329,8 @@ struct NetworkRaceResultScreen : RaceResultScreen {
     HudTimer times[4];                     // EVIDENCE: the players' times per place. Was unk_1E4.
 
     NetworkRaceResultScreen();
-    // EVIDENCE: in a points game (unk_8DC.unk_0F == 0) goes to NetworkNextRaceScreen (50) when a player has
-    //   unk_10 * 10 points, else waits for the next race; in the other games always to 50. Was func_020be184.
+    // EVIDENCE: in a points game (settings.mode == 0) goes to NetworkNextRaceScreen (50) when a player has
+    //   limit * 10 points, else waits for the next race; in the other games always to 50. Was func_020be184.
     void checkMatchWon();
     virtual void update(int arg);
     virtual void onConfirmNoItem();

@@ -20,7 +20,7 @@ struct AudioManager {
     AudioManager();
     // EVIDENCE: soundSystem->play of the name; the screens pass SoundEffectNames' "MENU_SELECT", "MENU_ERROR", ...
     //   Was func_0203d16c.
-    void playSound(void* a);
+    void playSound(void* name);
 };
 
 extern "C" AudioManager* audioManager;

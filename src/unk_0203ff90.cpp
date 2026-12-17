@@ -425,15 +425,15 @@ BOOL NetworkGame::onAllStates(void* m, u32 from) {
     return TRUE;
 }
 
-BOOL NetworkGame::onPlayerState(void* m, u32 i) {
+BOOL NetworkGame::onPlayerState(void* m, u32 from) {
     PlayerStateMessage* msg = (PlayerStateMessage*)m;
-    u32 bit = 1 << i;
+    u32 bit = 1 << from;
     if (bit & remotePlayerMask) {
-        networkPlayerReceiveState(playerManager->players[i], &msg->state);
-        playerStates[i] = msg->state;
+        networkPlayerReceiveState(playerManager->players[from], &msg->state);
+        playerStates[from] = msg->state;
         updatedMask |= bit;
     }
-    setBit(&pausedMask, i, (msg->state.flags & 0x40000) >> 18);
+    setBit(&pausedMask, from, (msg->state.flags & 0x40000) >> 18);
     return TRUE;
 }
 
@@ -565,13 +565,13 @@ void NetworkGame::checkPlayersLeft() {
     }
 }
 
-BOOL NetworkGame::onSyncPlayerState(void* m, u32 i) {
+BOOL NetworkGame::onSyncPlayerState(void* m, u32 from) {
     PlayerStateMessage* msg = (PlayerStateMessage*)m;
-    PlayerView* p = playerManager->players[i];
-    u32 bit = 1 << i;
+    PlayerView* p = playerManager->players[from];
+    u32 bit = 1 << from;
     if (bit & remotePlayerMask) {
         networkPlayerReceiveState(p, &msg->state);
-        playerStates[i] = msg->state;
+        playerStates[from] = msg->state;
         updatedMask |= bit;
     }
     syncStateCount++;

@@ -87,11 +87,11 @@ struct TriggerBox {
     fx32 halfZ;
 
     TriggerBox(const MtxFx43* m);
-    virtual void drawDebug(const MtxFx43* m);
+    virtual void drawDebug(const MtxFx43* unused);
     void func_020a6278(const MtxFx43* m);
     void scaleBy(fx32 s);
     void moveBy(const VecFx32* v);
-    BOOL isInside(const VecFx32* v, int i, u8* out);
+    BOOL isInside(const VecFx32* v, int unused, u8* out);
     void func_020a64d4();
 };
 
