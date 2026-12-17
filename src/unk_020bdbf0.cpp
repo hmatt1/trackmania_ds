@@ -3,7 +3,7 @@
 // unit, Thumb code but the base's destructor and three classes' inline virtuals (ARM).
 //
 // The race result screens: eight classes 0x02042b70 creates (indexes 0x2b..0x32), derived from one abstract base
-// (Unk_020e38c0, named for its vtable; its constructor is inlined into theirs), itself derived from Unk_020bb914
+// (Unk_020e38c0, named for its vtable; its constructor is inlined into theirs), itself derived from MenuScreen
 // (src/unk_020bb914.h). See docs/2026-12-07_object_020bdbf0_notes.md.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -186,7 +186,7 @@ static Unk_Vec2 data_020ffd38(0xb4000, 0x1a000);
 
 #include <nitro/code32.h>
 
-struct Unk_020e38c0 : Unk_020bb914 {
+struct Unk_020e38c0 : MenuScreen {
     u8 unk_B4;
     u8 unk_B5;
     s32 unk_B8;
@@ -197,7 +197,7 @@ struct Unk_020e38c0 : Unk_020bb914 {
     u32 unk_1BC;
     u32 unk_1C0;  // the open entries (0x020c0260) before the race
 
-    Unk_020e38c0(u32 index) : Unk_020bb914(index), unk_B4(1), unk_B8(-1) {}
+    Unk_020e38c0(u32 index) : MenuScreen(index), unk_B4(1), unk_B8(-1) {}
     void func_020bff34(Unk_Ptr<Unk_02090a08> a, BOOL b, const char* name);
     void func_020c0020();
     void func_020c011c();
@@ -214,62 +214,62 @@ struct Unk_020e38c0 : Unk_020bb914 {
     void func_020c0b24(Unk_Ptr<Unk_02090a08> a);
     void func_020c0ec4(Unk_Ptr<Unk_02090a08> a);
     virtual ~Unk_020e38c0() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf25(int arg);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
 struct Unk_020bfee4 : Unk_020e38c0 {
     Unk_020bfee4();
-    virtual void vf5(int arg);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void leave(int arg);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
 struct Unk_020bfb78 : Unk_020e38c0 {
     Unk_020bfb78();
-    virtual void vf5(int arg);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual const char* vf23() { return "HUD/cell/HUD_UI_palette"; }
+    virtual void leave(int arg);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* topScreenCells() { return "HUD/cell/HUD_UI_palette"; }
 };
 
 struct Unk_020bf780 : Unk_020e38c0 {
     Unk_020bf780();
-    virtual void vf5(int arg);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void leave(int arg);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
 struct Unk_020bf4a0 : Unk_020e38c0 {
     Unk_020bf4a0();
-    virtual void vf5(int arg);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void leave(int arg);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
 struct Unk_020bf804 : Unk_020e38c0 {
     Unk_020bf804();
-    virtual void vf11();
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual const char* vf21() { return 0; }
-    virtual const char* vf22() { return 0; }
+    virtual void onConfirmNoItem();
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* bottomScreenBackground() { return 0; }
+    virtual const char* bottomScreenPalette() { return 0; }
 };
 
 struct Unk_020bf250 : Unk_020e38c0 {
     Unk_020bf250();
-    virtual BOOL vf9(u32 i);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual BOOL onItemChosen(u32 i);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
 struct Unk_020bef3c : Unk_020e38c0 {
     Unk_Ptr<Unk_0208fd8c> unk_1C4;
 
     Unk_020bef3c();
-    virtual void vf4(int arg);
-    virtual BOOL vf9(u32 i);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual void vf25(int arg);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void update(int arg);
+    virtual BOOL onItemChosen(u32 i);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
 struct Unk_020be9b8 : Unk_020e38c0 {
@@ -279,14 +279,14 @@ struct Unk_020be9b8 : Unk_020e38c0 {
 
     Unk_020be9b8();
     void func_020be184();
-    virtual void vf4(int arg);
-    virtual void vf11();
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual const char* vf21() { return "hud/screen/singlemulticardendofracebottombg"; }
-    virtual const char* vf22() { return "hud/screen/hud_palette8bit"; }
-    virtual void vf25(int arg);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void update(int arg);
+    virtual void onConfirmNoItem();
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* bottomScreenBackground() { return "hud/screen/singlemulticardendofracebottombg"; }
+    virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
 #include <nitro/codereset.h>
@@ -336,28 +336,28 @@ static inline void Unk_020bdbf0_nextPlayer(Unk_020f3618* g) {
     g->func_0204037c();
 }
 
-static inline void Unk_020bdbf0_wait(Unk_020bb914* self, Unk_020f3618* g) {
+static inline void Unk_020bdbf0_wait(MenuScreen* self, Unk_020f3618* g) {
     if (g->unk_B8 != 0) {
         data_020f35d0->unk_2C[1] = 1;
-        self->vf7(61, 2, 1, 0, 1);
+        self->goTo(61, 2, 1, 0, 1);
     } else {
         s32 a = 39;
         if (data_020ffc58->unk_28 == 6) {
             a = 62;
             data_020f35d0->unk_2C[1] = 1;
         }
-        self->vf7(a, 2, 1, 1, 1);
+        self->goTo(a, 2, 1, 1, 1);
     }
 }
 
-static inline void Unk_020bdbf0_end(Unk_020bb914* self) {
+static inline void Unk_020bdbf0_end(MenuScreen* self) {
     if (!data_020ffc5c->func_02095484()) {
         data_020f35d0->unk_2C[1] = 1;
         Unk_020f3618* g = data_020f3618;
         g->unk_B3 = 0;
         g->unk_B8 = 0;
         g->unk_B7 = 0;
-        self->vf7(60, 2, 1, 2, 1);
+        self->goTo(60, 2, 1, 2, 1);
     }
 }
 
@@ -367,17 +367,17 @@ static inline void Unk_020bdbf0_end(Unk_020bb914* self) {
 // 0x020c0914, 0x020c0b24, ...), as in src/unk_0205c348.cpp; the pragma stands for whatever the original had.
 #pragma auto_inline off
 
-void Unk_020e38c0::vf3(int arg) {
+void Unk_020e38c0::enter(int arg) {
     if (data_020ffca4 == 0) {
         data_020ffca4 = new Unk_020a79ac();
     }
     func_020a75d0(data_020ffca4);
     func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
-    Unk_020bb914::vf3(arg);
+    MenuScreen::enter(arg);
     unk_B5 = 0;
 }
 
-void Unk_020e38c0::vf5(int arg) {
+void Unk_020e38c0::leave(int arg) {
     unk_BC.func_0210eb34(0);
     unk_BC.func_0210ec5c();
     unk_110.func_0210eb34(0);
@@ -396,15 +396,15 @@ void Unk_020e38c0::vf5(int arg) {
         func_ov002_02118028(data_ov002_0212e5bc);
     }
     func_ov002_0211ab18(data_ov002_0212e5c0, 0, 1, 1);
-    Unk_020bb914::vf5(arg);
+    MenuScreen::leave(arg);
 }
 
-void Unk_020e38c0::vf25(int arg) {
+void Unk_020e38c0::updateScreen(int arg) {
     data_ov002_0212e598->unk_0058->vf4(arg);
-    Unk_020bb914::vf25(arg);
+    MenuScreen::updateScreen(arg);
 }
-void Unk_020e38c0::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020bb914::vf26(a, b);
+void Unk_020e38c0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    MenuScreen::makeMenus(a, b);
     BOOL single = data_020ffc58->unk_10 == 6;
     Unk_Ptr<Unk_02090a08> to = single ? b : a;
     if (!single) {
@@ -442,7 +442,7 @@ void Unk_020e38c0::func_020c0ec4(Unk_Ptr<Unk_02090a08> a) {
     func_020c0a94(a, medal, &x);
     if (unk_B4) {
         func_020c0914(medal);
-        if (points != 0 && unk_04 != 50) {
+        if (points != 0 && index != 50) {
             Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
             rec->func_020cc200(points, data_020ffc58->unk_10);
         }
@@ -551,7 +551,7 @@ void Unk_020e38c0::func_020c09fc(Unk_Ptr<Unk_02090a08> a, u32 n, fx32* x) {
 }
 
 void Unk_020e38c0::func_020c0914(u32 medal) {
-    if (medal == 0 || medal > 4 || unk_04 == 50) {
+    if (medal == 0 || medal > 4 || index == 50) {
         return;
     }
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
@@ -910,7 +910,7 @@ void Unk_020e38c0::func_020bff34(Unk_Ptr<Unk_02090a08> a, BOOL draw, const char*
 // ---- Unk_020bfee4 ----
 
 Unk_020bfee4::Unk_020bfee4() : Unk_020e38c0(0x2b) {}
-void Unk_020bfee4::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020bfee4::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(data_ov002_0212e598);
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_28;
@@ -928,7 +928,7 @@ void Unk_020bfee4::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(29);
 }
 
-void Unk_020bfee4::vf5(int arg) {
+void Unk_020bfee4::leave(int arg) {
     Unk_027e0bb4* pl = data_027e0bb4;
     Unk_ov002_0212e598* r = data_ov002_0212e598;
     func_ov002_02115c18(r);
@@ -938,7 +938,7 @@ void Unk_020bfee4::vf5(int arg) {
     func_ov002_02120074(pl)->vf4(1);
     r->unk_24A4 = 0;
     func_ov002_02115bec(r, 0);
-    switch (unk_10) {
+    switch (selected) {
     case 0:
         {
             Unk_020ffc60* m = data_020ffc60;
@@ -986,7 +986,7 @@ void Unk_020bfee4::vf5(int arg) {
         }
         break;
     }
-    Unk_020e38c0::vf5(arg);
+    Unk_020e38c0::leave(arg);
 }
 
 // ---- Unk_020bfb78 ----
@@ -994,7 +994,7 @@ void Unk_020bfee4::vf5(int arg) {
 Unk_020bfb78::Unk_020bfb78() : Unk_020e38c0(0x2c) {
     unk_18 = 1;
 }
-void Unk_020bfb78::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020bfb78::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(data_ov002_0212e598);
     data_020ffc60->func_0209d690(1, 0);
     Unk_020ffc58* s = data_020ffc58;
@@ -1011,16 +1011,16 @@ void Unk_020bfb78::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(29);
 }
 
-void Unk_020bfb78::vf5(int arg) {
+void Unk_020bfb78::leave(int arg) {
     data_ov002_0212e598->unk_24A4 = 0;
     Unk_027e0bb4* pl = data_027e0bb4;
     Unk_ov002_0212e598* r = data_ov002_0212e598;
     if (unk_B8 < pl->unk_28) {
         func_ov002_02120068(pl, unk_B8)->vf4(0);
     }
-    switch (unk_10) {
+    switch (selected) {
     case 0: {
-        ((Unk_020bdbf0_56*)data_020f3634->func_020429f4(0x56))->unk_E6 = 1;
+        ((Unk_020bdbf0_56*)stateMachine->getState(0x56))->unk_E6 = 1;
         Unk_020ffc58* s = data_020ffc58;
         s32 kind = s->unk_28;
         u32 i = s->unk_2C;
@@ -1062,7 +1062,7 @@ void Unk_020bfb78::vf5(int arg) {
         break;
     }
     }
-    Unk_020e38c0::vf5(arg);
+    Unk_020e38c0::leave(arg);
 }
 
 // ---- Unk_020bf804 ----
@@ -1070,19 +1070,19 @@ void Unk_020bfb78::vf5(int arg) {
 Unk_020bf804::Unk_020bf804() : Unk_020e38c0(0x2d) {
     unk_1B = 1;
 }
-void Unk_020bf804::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020bf804::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(data_ov002_0212e598);
     p->unk_08 = 0;
 }
 
-void Unk_020bf804::vf11() {
-    vf7(0x56, 2, 0, 0, 1);
+void Unk_020bf804::onConfirmNoItem() {
+    goTo(0x56, 2, 0, 0, 1);
 }
 
 // ---- Unk_020bf780 ----
 
 Unk_020bf780::Unk_020bf780() : Unk_020e38c0(0x2e) {}
-void Unk_020bf780::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020bf780::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(data_ov002_0212e598);
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_28;
@@ -1099,7 +1099,7 @@ void Unk_020bf780::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(29);
 }
 
-void Unk_020bf780::vf5(int arg) {
+void Unk_020bf780::leave(int arg) {
     Unk_027e0bb4* pl = data_027e0bb4;
     if (unk_B8 < pl->unk_28) {
         func_ov002_02120068(pl, unk_B8)->vf4(0);
@@ -1108,7 +1108,7 @@ void Unk_020bf780::vf5(int arg) {
     Unk_ov002_0212e598* r = data_ov002_0212e598;
     r->unk_24A4 = 0;
     func_ov002_02115bec(r, 0);
-    switch (unk_10) {
+    switch (selected) {
     case 0:
         func_ov002_02115bac(r);
         func_ov002_021144d8(r, 1);
@@ -1136,13 +1136,13 @@ void Unk_020bf780::vf5(int arg) {
         unk_B5 = 1;
         break;
     }
-    Unk_020e38c0::vf5(arg);
+    Unk_020e38c0::leave(arg);
 }
 
 // ---- Unk_020bf4a0 ----
 
 Unk_020bf4a0::Unk_020bf4a0() : Unk_020e38c0(0x2f) {}
-void Unk_020bf4a0::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020bf4a0::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(data_ov002_0212e598);
     items->push_back(Unk_020bb9d0("RetryButton", 89, 2, 0));
     if (func_02093b8c(data_020ffc58)) {
@@ -1157,7 +1157,7 @@ void Unk_020bf4a0::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(30);
 }
 
-void Unk_020bf4a0::vf5(int arg) {
+void Unk_020bf4a0::leave(int arg) {
     Unk_027e0bb4* pl = data_027e0bb4;
     Unk_ov002_0212e598* r = data_ov002_0212e598;
     if (arg == 82) {
@@ -1170,7 +1170,7 @@ void Unk_020bf4a0::vf5(int arg) {
         r->unk_24A4 = 0;
         func_ov002_02115bec(r, 0);
     }
-    switch (unk_10) {
+    switch (selected) {
     case 0:
         {
             Unk_020ffc60* m = data_020ffc60;
@@ -1196,7 +1196,7 @@ void Unk_020bf4a0::vf5(int arg) {
         unk_B5 = 1;
         break;
     }
-    Unk_020e38c0::vf5(arg);
+    Unk_020e38c0::leave(arg);
 }
 
 // REVISIT: a view of the hot seat race (class index 0x29, src/unk_020b2570.cpp): only the member this file calls.
@@ -1207,9 +1207,9 @@ struct Unk_020b39f4 {
 // ---- Unk_020bf250 ----
 
 Unk_020bf250::Unk_020bf250() : Unk_020e38c0(0x30) {}
-void Unk_020bf250::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020e38c0::vf26(a, b);
-    Unk_02042750* o = data_020f3634->func_020429f4(0x29);
+void Unk_020bf250::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_020e38c0::makeMenus(a, b);
+    GameState* o = stateMachine->getState(0x29);
     if (o != 0) {
         s32 w = ((Unk_020b39f4*)o)->func_020b25d8();
         char buf[256];
@@ -1225,7 +1225,7 @@ void Unk_020bf250::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020bf250::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020bf250::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     Unk_020f3618* g = data_020f3618;
     s32 n = g->unk_928;
     if (n == 4 || g->unk_914[++n] == -1) {
@@ -1240,7 +1240,7 @@ void Unk_020bf250::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(40);
 }
 
-BOOL Unk_020bf250::vf9(u32 i) {
+BOOL Unk_020bf250::onItemChosen(u32 i) {
     Unk_020f3618* g = data_020f3618;
     s32 n = g->unk_928;
     if (i == 0) {
@@ -1255,7 +1255,7 @@ BOOL Unk_020bf250::vf9(u32 i) {
 // ---- Unk_020bef3c ----
 
 Unk_020bef3c::Unk_020bef3c() : Unk_020e38c0(0x32) {}
-void Unk_020bef3c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020bef3c::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     if (data_020ffc5c->func_02095580()) {
         Unk_020f3618* g = data_020f3618;
         s32 a = 39;
@@ -1294,8 +1294,8 @@ static inline BOOL Unk_020bdbf0_isIdle(Unk_020f3618* g) {
     return r;
 }
 
-void Unk_020bef3c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020e38c0::vf26(a, b);
+void Unk_020bef3c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_020e38c0::makeMenus(a, b);
     if (!data_020ffc5c->func_02095580()) {
         unk_1C4 = func_02091010(data_020ffc08, "NetClientResult", 0x80000, 0x5a000, 1, 1, 0, 0xfc000);
         b.ptr->func_0209073c(func_0208f868(unk_1C4.ptr));
@@ -1315,20 +1315,20 @@ void Unk_020bef3c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020bef3c::vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020bef3c::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_1C4 = (Unk_0208fd8c*)0;
 }
 
-void Unk_020bef3c::vf4(int arg) {
+void Unk_020bef3c::update(int arg) {
     Unk_020f3618* g = data_020f3618;
     g->func_02040f70(arg);
     func_01fffa74(data_ov002_0212e598, arg);
     g->func_02040f28(arg);
-    Unk_020bb914::vf4(arg);
+    MenuScreen::update(arg);
 }
 
-void Unk_020bef3c::vf25(int arg) {
-    Unk_020bb914::vf25(arg);
+void Unk_020bef3c::updateScreen(int arg) {
+    MenuScreen::updateScreen(arg);
     if (!data_020ffc5c->func_02095580()) {
         Unk_020f3618* g = data_020f3618;
         if (g->unk_14[0].unk_18 & 0x80000000) {
@@ -1336,16 +1336,16 @@ void Unk_020bef3c::vf25(int arg) {
             Unk_020bdbf0_wait(this, g);
         } else if (g->unk_14[0].unk_18 & 0x40000000) {
             if (data_020f35ec->vf6()) {
-                vf7(63, 2, 1, 2, 1);
+                goTo(63, 2, 1, 2, 1);
             } else {
-                vf7(5, 2, 1, 2, 1);
+                goTo(5, 2, 1, 2, 1);
             }
         }
     }
     Unk_020bdbf0_end(this);
 }
 
-BOOL Unk_020bef3c::vf9(u32 i) {
+BOOL Unk_020bef3c::onItemChosen(u32 i) {
     Unk_020f3618* g = data_020f3618;
     if (i == 1) {
         g->func_020400b4();
@@ -1359,11 +1359,11 @@ BOOL Unk_020bef3c::vf9(u32 i) {
 // ---- Unk_020be9b8 ----
 
 Unk_020be9b8::Unk_020be9b8() : Unk_020e38c0(0x31) {}
-void Unk_020be9b8::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020be9b8::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_10 = 0;
 }
-void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020e38c0::vf26(a, b);
+void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_020e38c0::makeMenus(a, b);
     Unk_020ffc08* m = data_020ffc08;
     s32 n = data_027e0bb4->unk_00.size();
     Unk_Vec2 pos(0xaa000, 0x3e000);
@@ -1460,7 +1460,7 @@ void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         unk_28->func_0208c4d8(0);
     }
 }
-void Unk_020be9b8::vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020be9b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 4; i++) {
         unk_1C4[i] = (Unk_0208fd8c*)0;
         unk_1D4[i] = (Unk_0208fd8c*)0;
@@ -1468,16 +1468,16 @@ void Unk_020be9b8::vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020be9b8::vf4(int arg) {
+void Unk_020be9b8::update(int arg) {
     Unk_020f3618* g = data_020f3618;
     g->func_02040f70(arg);
     func_01fffa74(data_ov002_0212e598, arg);
     g->func_02040f28(arg);
-    Unk_020bb914::vf4(arg);
+    MenuScreen::update(arg);
 }
 
-void Unk_020be9b8::vf25(int arg) {
-    Unk_020bb914::vf25(arg);
+void Unk_020be9b8::updateScreen(int arg) {
+    MenuScreen::updateScreen(arg);
     if (!data_020ffc5c->func_02095580()) {
         if (data_020f3618->unk_14[0].unk_18 & 0x20000000) {
             func_020be184();
@@ -1486,7 +1486,7 @@ void Unk_020be9b8::vf25(int arg) {
     Unk_020bdbf0_end(this);
 }
 
-void Unk_020be9b8::vf11() {
+void Unk_020be9b8::onConfirmNoItem() {
     data_020f3618->func_0204009c();
     func_020be184();
 }
@@ -1504,11 +1504,11 @@ void Unk_020be9b8::func_020be184() {
         }
         if (found) {
             g->func_02040044();
-            vf7(50, 0, 0, 0, 1);
+            goTo(50, 0, 0, 0, 1);
         } else {
             Unk_020bdbf0_wait(this, g);
         }
     } else {
-        vf7(50, 0, 0, 0, 1);
+        goTo(50, 0, 0, 0, 1);
     }
 }

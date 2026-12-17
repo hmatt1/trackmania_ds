@@ -2,7 +2,7 @@
 // 0x0212324c..0x02123394 (.data), DTCM .bss 0x027e0bbc..0x027e0bfc: one translation unit, Thumb code but the copies
 // of the inline functions (ARM).
 //
-// The language select screen: Unk_ov003_02104ae0 (index 7), derived from Unk_ov003_02112a20
+// The language select screen: Unk_ov003_02104ae0 (index 7), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). unk_58 is the language chosen, as the screen's index (0 English, 1 French, 2 German,
 // 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
 // (Unk_020b00a4::unk_08) or else the texts' (func_02104364). vf8 adds the buttons (func_02090de8, kind 0x84) at the
@@ -55,19 +55,19 @@ void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b
 
 // ---- the unit ----
 
-struct Unk_ov003_02104ae0 : Unk_ov003_02112a20 {
+struct Unk_ov003_02104ae0 : FrontEndScreen {
     s32 unk_58;  // the language chosen (0 English, 1 French, 2 German, 3 Italian, 4 Spanish)
     s32 unk_5C;  // frames until the bottom screen is shown again
     s32 unk_60;  // vf3's argument
 
     Unk_ov003_02104ae0();
     virtual ~Unk_ov003_02104ae0();
-    virtual void vf3(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
-    // REVISIT: a slot of this class's own (Unk_ov003_02112a20 has 15); what it is is not known.
+    virtual void enter(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
+    // REVISIT: a slot of this class's own (FrontEndScreen has 15); what it is is not known.
     virtual BOOL vf15() { return FALSE; }
 
     BOOL func_021043cc(int i);
@@ -107,26 +107,26 @@ static inline s32 Unk_ov003_0210435c_id(Unk_02090a08* tree) {
 inline void Unk_ov003_02104ae0::showLanguage() {
     func_020d06f4()->func_020900a8(unk_58);
     if (data_027e0bfc->unk_04.unk_08 <= 0 && data_027e0bfc->unk_1C.unk_08 <= 0) {
-        func_ov003_02115794(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020069b8_T<Unk_020f3600>(vf10()), 6);
+        func_ov003_02115794(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020069b8_T<Unk_020f3600>(topScreenBackground()), 6);
     }
     unk_5C = 6;
     func_020d06f4()->func_02090054(0);
 }
 
-Unk_ov003_02104ae0::Unk_ov003_02104ae0() : Unk_ov003_02112a20(7) {
+Unk_ov003_02104ae0::Unk_ov003_02104ae0() : FrontEndScreen(7) {
     unk_58 = -1;
 }
 
 Unk_ov003_02104ae0::~Unk_ov003_02104ae0() {}
 
-void Unk_ov003_02104ae0::vf3(int arg) {
+void Unk_ov003_02104ae0::enter(int arg) {
     unk_60 = arg;
     unk_58 = func_02104364();
-    Unk_ov003_02112a20::vf3(arg);
+    FrontEndScreen::enter(arg);
 }
 
-void Unk_ov003_02104ae0::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_02112a20::vf8(a, b);
+void Unk_ov003_02104ae0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndScreen::makeMenus(a, b);
     b.ptr->func_0209073c(func_020acddc(data_020ffcac, 0x17));
     if (unk_60 != 1) {
         b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
@@ -149,7 +149,7 @@ void Unk_ov003_02104ae0::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     showLanguage();
 }
 
-void Unk_ov003_02104ae0::vf7(int arg) {
+void Unk_ov003_02104ae0::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     Unk_Ptr<Unk_02090a08> b = func_020d06f4();
     if (unk_5C != 0 && --unk_5C == 0) {
@@ -166,15 +166,15 @@ void Unk_ov003_02104ae0::vf7(int arg) {
     switch (b->func_020901f8()) {
     case 1000:
         func_021043cc(unk_58);
-        vf13(unk_10, 2, data_020ffbe0->unk_00 != data_020ffbe0->unk_0C, 0, 1);
+        goTo(prevScreen, 2, data_020ffbe0->unk_00 != data_020ffbe0->unk_0C, 0, 1);
         break;
     case 1001:
-        vf13(unk_10, 0, 0, 0, 1);
+        goTo(prevScreen, 0, 0, 0, 1);
         break;
     }
 }
 
-const char* Unk_ov003_02104ae0::vf10() {
+const char* Unk_ov003_02104ae0::topScreenBackground() {
     if (data_020f35e0->func_0203e0a0() == 1) {
         switch (unk_58) {
         case 0:
@@ -201,7 +201,7 @@ const char* Unk_ov003_02104ae0::vf10() {
     return "FrontEnd/Screen/EnglishUKTopBG";
 }
 
-const char* Unk_ov003_02104ae0::vf11() {
+const char* Unk_ov003_02104ae0::bottomScreenBackground() {
     if (data_020f35e0->func_0203e0a0() == 1) {
         return "FrontEnd/Screen/LanguageSelectUSBottomBG";
     }

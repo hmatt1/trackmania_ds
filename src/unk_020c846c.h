@@ -1,5 +1,5 @@
-// Unk_020c846c: the base of the three screens after it (vtables 0x020e4444, 0x020e44e0, 0x020e45ec), derived from
-// Unk_020bb914 (src/unk_020bb914.h). Its object is src/unk_020c70c0.cpp (0x020c70c0..0x020ca350, .data
+// SavedTrackScreen: the base of the three screens after it (vtables 0x020e4444, 0x020e44e0, 0x020e45ec), derived from
+// MenuScreen (src/unk_020bb914.h). Its object is src/unk_020c70c0.cpp (0x020c70c0..0x020ca350, .data
 // 0x020e42b0..0x020e443c): its inline functions are ARM copies at the start (0x020c70c0..0x020c7480), its own functions
 // Thumb, then the copies of std::sort for its items (0x020c84fc..0x020ca350). Its vtable has two slots more than the
 // base's: vf28 (shows an item's details in the three text nodes unk_D8..unk_E0) and vf29.
@@ -58,7 +58,11 @@ void sort<Unk_020c846c_Vec::reverse_iterator, Unk_020c846c_Cmp>(Unk_020c846c_Vec
 
 #include <nitro/code32.h>
 
-struct Unk_020c846c : Unk_020bb914 {
+// EVIDENCE: SavedTrackScreen: the main program's list of the saved tracks (data_020ffdc8's records: name, environment
+//   "StadiumEnvironment"/"DesertEnvironment"/"RallyEnvironment", "CustomDataLastUpdate" date, blocks), base of the
+//   three save/load screens; showItemDetails (was vf28) fills the detail texts for item i (onSelectionChanged,
+//   onButton). Twin of overlay 3's FrontEndSavedTrackScreen. Was Unk_020c846c.
+struct SavedTrackScreen : MenuScreen {
     u8 unk_B4;
     s32 unk_B8;  // the order of the items (vf15)
     s32 unk_BC;
@@ -79,23 +83,23 @@ struct Unk_020c846c : Unk_020bb914 {
     Unk_0203fb84_T<Unk_02057d90> unk_F8;
     Unk_020c846c_Name unk_FC[60];  // the entries' names
 
-    Unk_020c846c(u32 index);
-    virtual ~Unk_020c846c() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf8(u32 i);
-    virtual BOOL vf9(u32 i);
-    virtual BOOL vf10() {
+    SavedTrackScreen(u32 index);
+    virtual ~SavedTrackScreen() {}
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void onSelectionChanged(u32 i);
+    virtual BOOL onItemChosen(u32 i);
+    virtual BOOL onBack() {
         unk_D4 = 1;
         return 1;
     }
-    virtual void vf14(s32 r);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual void vf18();
-    virtual const char* vf19() { return "Editor/Screen/PauseTopBG"; }
-    virtual const char* vf20() { return "Editor/Screen/help_all"; }
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf28(u32 i);
+    virtual void onButton(s32 r);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void onItemsMade();
+    virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
+    virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void showItemDetails(u32 i);
     virtual s32 vf29() { return 0; }
 
     void func_020c767c(Unk_020bb914_Items* items, int kind, int i);

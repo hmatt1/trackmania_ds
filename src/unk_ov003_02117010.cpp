@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The hot seat's player count ("HotseatPlayersSelectMenuTitle"): Unk_ov003_02117748 (index 0x3a), derived from
-// Unk_ov003_02112a20 (src/unk_ov003_0211fbb0.h). Its vf8 makes a choice node (unk_58: 2..8 players) and eight name
+// FrontEndScreen (src/unk_ov003_0211fbb0.h). Its vf8 makes a choice node (unk_58: 2..8 players) and eight name
 // buttons (unk_5C, ids 0x40..0x47, two columns) with the profile's eight player names, each cut until it fits;
 // vf7 shows as many buttons as players. A name button opens the name entry (8) on that name (unk_80); vf3, coming
 // back from it, writes the name entered to the profile. Key 1000 stores the count in the menu state (vf5) and goes
@@ -48,15 +48,15 @@ s32 func_ov003_0211bcf0(Unk_027e0c00* o);
 const char* func_ov003_0211cbe4();
 void func_ov003_0211cbfc(char* name);
 
-// REVISIT: a non-virtual function of Unk_ov003_02112a20 (its object, Thumb); its real form is not known.
-void func_ov003_02111908(Unk_ov003_02112a20* p);
+// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
+void func_ov003_02111908(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
 Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_02117748 : Unk_ov003_02112a20 {
+struct Unk_ov003_02117748 : FrontEndScreen {
     Unk_Ptr<Unk_0208f1e8> unk_58;     // how many players (0: two)
     Unk_Ptr<Unk_0208e034> unk_5C[8];  // the players' name buttons
     u8 unk_7C;                        // confirmed (key 1000)
@@ -65,13 +65,13 @@ struct Unk_ov003_02117748 : Unk_ov003_02112a20 {
 
     Unk_ov003_02117748();
     virtual ~Unk_ov003_02117748();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
 };
 
 // the player count node's height
@@ -90,21 +90,21 @@ static inline char* Unk_ov003_02117010_name(Unk_020b00a4* p, u32 i) {
     return p->unk_38[i];
 }
 
-Unk_ov003_02117748::Unk_ov003_02117748() : Unk_ov003_02112a20(0x3a), unk_7C(0), unk_80(0), unk_84(0) {}
+Unk_ov003_02117748::Unk_ov003_02117748() : FrontEndScreen(0x3a), unk_7C(0), unk_80(0), unk_84(0) {}
 
 Unk_ov003_02117748::~Unk_ov003_02117748() {}
 
-void Unk_ov003_02117748::vf3(int arg) {
+void Unk_ov003_02117748::enter(int arg) {
     if (arg == 8) {
         Unk_020b00a4* p = Unk_ov003_02117010_profile();
-        data_020f3634->func_020429f4(8);
+        stateMachine->getState(8);
         func_020af8cc(p, unk_80, func_ov003_0211cbe4());
     }
-    Unk_ov003_02112a20::vf3(arg);
+    FrontEndScreen::enter(arg);
     unk_58->func_0208ea54(unk_84);
 }
 
-void Unk_ov003_02117748::vf5(int arg) {
+void Unk_ov003_02117748::leave(int arg) {
     if (unk_7C != 0) {
         Unk_027e0c00* o = data_027e0c00;
         switch (unk_58->unk_A0) {
@@ -131,34 +131,34 @@ void Unk_ov003_02117748::vf5(int arg) {
             break;
         }
     }
-    Unk_ov003_02112a20::vf5(arg);
+    FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_02117748::vf7(int arg) {
+void Unk_ov003_02117748::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
     case 1000:
         unk_7C = 1;
         if (func_ov003_0211bcf0(data_027e0c00) == 2) {
-            vf13(0x45, 0, 0, 0, 1);
+            goTo(0x45, 0, 0, 0, 1);
         } else {
-            vf13(0x5b, 2, 0, 0, 1);
+            goTo(0x5b, 2, 0, 0, 1);
         }
         break;
     case 1001:
         unk_84 = unk_58->unk_A0;
         unk_7C = 0;
-        vf13(0x39, 0, 0, 0, 1);
+        goTo(0x39, 0, 0, 0, 1);
         break;
     }
     if (key >= 0x40 && key < 0x48) {
         Unk_020b00a4* p = Unk_ov003_02117010_profile();
-        data_020f3634->func_020429f4(8);
+        stateMachine->getState(8);
         unk_84 = unk_58->unk_A0;
         unk_80 = key - 0x40;
         func_ov003_0211cbfc(Unk_ov003_02117010_name(p, unk_80));
-        vf13(8, 2, 0, 0, 1);
+        goTo(8, 2, 0, 0, 1);
     }
     for (int i = 0; i < 8; i++) {
         // REVISIT: a signed compare in the ROM (bge); unk_A0 is u32 in the header.
@@ -167,7 +167,7 @@ void Unk_ov003_02117748::vf7(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_02117748::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_02117748::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* fonts = data_020ffc08;
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "HotseatPlayersSelectMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
@@ -207,7 +207,7 @@ void Unk_ov003_02117748::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
 }
 
-void Unk_ov003_02117748::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_02117748::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 8; i++) {
         unk_5C[i] = (Unk_0208e034*)0;
     }
@@ -216,11 +216,11 @@ void Unk_ov003_02117748::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_02117748::vf11() {
+inline const char* Unk_ov003_02117748::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_02117748::vf10() {
+inline const char* Unk_ov003_02117748::topScreenBackground() {
     return "Frontend/Screen/HotSeatTopBG";
 }
 

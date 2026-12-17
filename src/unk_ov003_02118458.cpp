@@ -50,7 +50,7 @@ struct Unk_ov003_021189b4 : Unk_020d0734 {
     virtual ~Unk_ov003_021189b4();
     virtual void vf17();
     virtual void vf18();
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* vf27() { return "ShopBlocksButton"; }
 };
 
@@ -59,7 +59,7 @@ struct Unk_ov003_021187ec : Unk_020d0734 {
     virtual ~Unk_ov003_021187ec();
     virtual void vf17();
     virtual void vf18();
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* vf27() { return "ShopBlocksButton"; }
 };
 
@@ -68,7 +68,7 @@ struct Unk_ov003_02118624 : Unk_020d0734 {
     virtual ~Unk_ov003_02118624();
     virtual void vf17();
     virtual void vf18();
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* vf27() { return "ShopBlocksButton"; }
 };
 
@@ -80,8 +80,8 @@ Unk_ov003_021189b4::Unk_ov003_021189b4() : Unk_020d0734(0x7e) {
 
 Unk_ov003_021189b4::~Unk_ov003_021189b4() {}
 
-void Unk_ov003_021189b4::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::vf25(items, p);
+void Unk_ov003_021189b4::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    Unk_ov003_02118444::makeItems(items, p);
     p->unk_04 = 0x7b;
     s32 n = progression->blockCounts[0];
     for (int i = 0; i < n; i++) {
@@ -91,13 +91,13 @@ void Unk_ov003_021189b4::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
 
 void Unk_ov003_021189b4::vf18() {
     func_0209763c(0x84, 1, 0, 3);
-    vf13(0x55, 2, 0, 0, 1);
+    goTo(0x55, 2, 0, 0, 1);
 }
 
 void Unk_ov003_021189b4::vf17() {
     func_ov003_0211bd18(data_027e0c00, 1);
     func_0209763c(0x7f, 1, 0, 3);
-    vf13(0x55, 2, 0, 0, 1);
+    goTo(0x55, 2, 0, 0, 1);
 }
 
 Unk_ov003_021187ec::Unk_ov003_021187ec() : Unk_020d0734(0x7f) {
@@ -106,8 +106,8 @@ Unk_ov003_021187ec::Unk_ov003_021187ec() : Unk_020d0734(0x7f) {
 
 Unk_ov003_021187ec::~Unk_ov003_021187ec() {}
 
-void Unk_ov003_021187ec::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::vf25(items, p);
+void Unk_ov003_021187ec::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    Unk_ov003_02118444::makeItems(items, p);
     p->unk_04 = 0x7b;
     s32 n = progression->blockCounts[1];
     for (int i = 0; i < n; i++) {
@@ -117,13 +117,13 @@ void Unk_ov003_021187ec::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
 
 void Unk_ov003_021187ec::vf18() {
     func_0209763c(0x85, 1, 0, 3);
-    vf13(0x55, 2, 0, 0, 1);
+    goTo(0x55, 2, 0, 0, 1);
 }
 
 void Unk_ov003_021187ec::vf17() {
     func_ov003_0211bd18(data_027e0c00, 2);
     func_0209763c(0x80, 1, 0, 3);
-    vf13(0x55, 2, 0, 0, 1);
+    goTo(0x55, 2, 0, 0, 1);
 }
 
 Unk_ov003_02118624::Unk_ov003_02118624() : Unk_020d0734(0x80) {
@@ -132,8 +132,8 @@ Unk_ov003_02118624::Unk_ov003_02118624() : Unk_020d0734(0x80) {
 
 Unk_ov003_02118624::~Unk_ov003_02118624() {}
 
-void Unk_ov003_02118624::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::vf25(items, p);
+void Unk_ov003_02118624::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    Unk_ov003_02118444::makeItems(items, p);
     p->unk_04 = 0x7b;
     s32 n = progression->blockCounts[2];
     for (int i = 0; i < n; i++) {
@@ -143,11 +143,11 @@ void Unk_ov003_02118624::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
 
 void Unk_ov003_02118624::vf18() {
     func_0209763c(0x86, 1, 0, 3);
-    vf13(0x55, 2, 0, 0, 1);
+    goTo(0x55, 2, 0, 0, 1);
 }
 
 void Unk_ov003_02118624::vf17() {
     func_ov003_0211bd18(data_027e0c00, 0);
     func_0209763c(0x7e, 1, 0, 3);
-    vf13(0x55, 2, 0, 0, 1);
+    goTo(0x55, 2, 0, 0, 1);
 }

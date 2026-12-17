@@ -11,10 +11,10 @@
 // ---- what the unit uses from elsewhere ----
 
 // The save screen (src/unk_0209763c.cpp); only what this file sets.
-struct Unk_02097e6c : Unk_02042750 {
+struct Unk_02097e6c : GameState {
     s32 unk_10;  // the object to switch to when done
     s32 unk_14;  // the job: 0..5
-    s32 unk_18;  // 3: switch with func_020429e8, else func_020935ac(unk_18, unk_10, 1)
+    s32 unk_18;  // 3: switch with setNextState, else func_020935ac(unk_18, unk_10, 1)
     s32 unk_1C;
     s32 unk_20;
     s32 unk_24;
@@ -24,12 +24,12 @@ struct Unk_02097e6c : Unk_02042750 {
 // ---- the unit ----
 
 extern "C" void func_02097604(s32 result, BOOL now, s32 next, s32 how) {
-    Unk_02097e6c* p = (Unk_02097e6c*)data_020f3634->func_020429f4(0x55);
+    Unk_02097e6c* p = (Unk_02097e6c*)stateMachine->getState(0x55);
     p->unk_28 = result;
     p->unk_10 = next;
     p->unk_14 = 5;
     p->unk_18 = how;
     if (now) {
-        data_020f3634->func_020429e8(0x55);
+        stateMachine->setNextState(0x55);
     }
 }

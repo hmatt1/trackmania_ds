@@ -36,13 +36,13 @@ struct Unk_020d0734 : Unk_ov003_02118444 {
     Unk_020d0734(u32 index);
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_020d0734() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return 0; }
-    virtual const char* vf11() { return 0; }
-    virtual void vf22(int i);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return 0; }
+    virtual const char* bottomScreenBackground() { return 0; }
+    virtual void onSelectionChanged(int i);
 
     void func_020cf998(LuaScript* obj, const char* name);
     void func_020cfb40();

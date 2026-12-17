@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210afb4..0x0210c0b0 (.text), 0x02124100..0x02124170 (.data): one translation unit, Thumb code but the
 // copies of the class's inline destructor and vf25 (ARM).
 //
-// Unk_ov003_0210c048 (src/unk_ov003_0210c048.h), the base of the credits (src/unk_ov003_0210abf0.cpp): a screen of
+// ScrollingTextScreen (src/unk_ov003_0210c048.h), the base of the credits (src/unk_ov003_0210abf0.cpp): a screen of
 // texts that scroll up. vf3 sets the graphics manager's mode 4 (the old one kept in unk_60, put back by vf5) and puts
 // three sprites of the cells vf21 names on the screens; vf8 makes the texts (func_ov003_0210b300, through vf15), the
 // up and down arrows (nodes 1008 and 1009, when vf16 says so), a third node and the backgrounds vf18..vf20 name;
@@ -63,9 +63,9 @@ void Unk_freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);
 }
 
-Unk_ov003_0210c048::Unk_ov003_0210c048(u32 index) : Unk_ov003_02112a20(index), unk_58(0), unk_5C(0), unk_60(-1) {}
+ScrollingTextScreen::ScrollingTextScreen(u32 index) : FrontEndScreen(index), unk_58(0), unk_5C(0), unk_60(-1) {}
 
-void Unk_ov003_0210c048::vf3(int arg) {
+void ScrollingTextScreen::enter(int arg) {
     Unk_027e0bfc* o = data_027e0bfc;
     func_ov003_021159f8(o, &o->unk_04);
     func_ov003_021159f8(o, &o->unk_1C);
@@ -74,8 +74,8 @@ void Unk_ov003_0210c048::vf3(int arg) {
     if (unk_60 != 4) {
         g->vf2(4);
     }
-    Unk_ov003_02112a20::vf3(arg);
-    Unk_H cells(vf21());
+    FrontEndScreen::enter(arg);
+    Unk_H cells(spriteCells());
     g->vf61(1);
     {
         Unk_02091090_Entry* e = func_02091090(data_020ffc08, 0x1c);
@@ -105,24 +105,24 @@ void Unk_ov003_0210c048::vf3(int arg) {
     unk_5C = 0;
 }
 
-void Unk_ov003_0210c048::vf5(int arg) {
+void ScrollingTextScreen::leave(int arg) {
     Unk_020dd5c8* g = data_020e54c4;
     g->vf73(0);
     g->vf73(1);
     g->vf61(1);
-    Unk_ov003_02112a20::vf5(arg);
+    FrontEndScreen::leave(arg);
     if (unk_60 != 4) {
         g->vf2(unk_60);
     }
 }
 
-void Unk_ov003_0210c048::vf7(int arg) {
+void ScrollingTextScreen::updateScreen(int arg) {
     unk_84->func_020901f8();
     func_020d0714()->func_020901f8();
     s32 key = func_020d06f4()->func_020901f8();
     if (unk_58 != 0) {
         if (data_020ffc44->unk_1D == 0) {
-            func_ov003_0210b300();
+            makeTextTree();
             func_02091a58(data_020ffc44, 0x3f, 0x3f, 0x1ec);
             unk_58 = 0;
         }
@@ -138,7 +138,7 @@ void Unk_ov003_0210c048::vf7(int arg) {
         }
         unk_84->func_02090820(0, unk_5C);
         if (unk_78.size() != 0 && unk_78.back()->unk_20.y - unk_5C < -FX32_CONST(30)) {
-            vf25();
+            onScrolledToEnd();
             unk_5C = 0;
         } else if (unk_5C < 0) {
             unk_5C = 0;
@@ -166,30 +166,30 @@ void Unk_ov003_0210c048::vf7(int arg) {
             }
         }
         if (key == 1008) {
-            vf23();
+            onArrowUp();
             return;
         }
         if (key == 1009) {
-            vf24();
+            onArrowDown();
             return;
         }
         if (key == 1001) {
             Unk_02091090_Entry* e = func_02091090(data_020ffc08, 0x19);
             Unk_0203fb84_T<Unk_02070894> s =
-                new (data_020fbef4) Unk_02070894(e->unk_00, Unk_H(vf21()), 1, 0, e->unk_0A);
+                new (data_020fbef4) Unk_02070894(e->unk_00, Unk_H(spriteCells()), 1, 0, e->unk_0A);
             s->unk_4C = 1;
             s->unk_10 = 1;
             data_020e54c4->vf60(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
-            vf13(vf17(), 2, 0, 0, 1);
+            goTo(backScreen(), 2, 0, 0, 1);
         }
     }
 }
 
-void Unk_ov003_0210c048::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ScrollingTextScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m = data_020ffc08;
     Unk_020ffcac* c = data_020ffcac;
-    func_ov003_0210b300();
-    if (vf16()) {
+    makeTextTree();
+    if (showsArrows()) {
         unk_64 = func_02090de8(m, 0x15, 1008, 0x20, Unk_Vec2(0, FX32_CONST(72)));
         unk_64->unk_50 = 0;
         unk_64->unk_40 = 0x10000000;
@@ -212,18 +212,18 @@ void Unk_ov003_0210c048::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     p->unk_30.y = h;
     b.ptr->func_0209073c(n);
     Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
-    unk_70 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(vf19()));
+    unk_70 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(topBackground()));
     unk_70->unk_34 = 3;
     layer->func_02057ba4(unk_70);
-    unk_6C = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(vf18()));
+    unk_6C = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(overlayBackground()));
     unk_6C->unk_34 = 2;
     layer->func_02057ba4(unk_6C);
-    unk_74 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(vf20()));
+    unk_74 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(bottomBackground()));
     unk_74->unk_34 = 7;
     layer->func_02057ba4(unk_74);
 }
 
-void Unk_ov003_0210c048::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ScrollingTextScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
     if (unk_6C.ptr != 0) {
         layer->func_02057a10(unk_6C);
@@ -243,11 +243,11 @@ void Unk_ov003_0210c048::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_freeVector(unk_78);
 }
 
-void Unk_ov003_0210c048::func_ov003_0210b300() {
+void ScrollingTextScreen::makeTextTree() {
     unk_84 = (Unk_02090a08*)0;
     unk_5C = 0;
     unk_78.clear();
-    vf15(&unk_78);
+    makeTexts(&unk_78);
     unk_84 = new Unk_02090a08(data_020f35e0->func_0203dc64(0), 2);
     for (u32 i = 0; i < unk_78.size(); i++) {
         unk_78[i]->unk_4C = 100;

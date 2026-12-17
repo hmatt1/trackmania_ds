@@ -59,15 +59,15 @@ struct Unk_020b104c : Unk_02006588 {
 
     Unk_020b104c();
     virtual ~Unk_020b104c() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
     virtual BOOL vf11();
 };
 
 Unk_020b104c::Unk_020b104c() : Unk_02006588(0x59) {
 }
 
-void Unk_020b104c::vf3(int arg) {
+void Unk_020b104c::enter(int arg) {
     unk_10 = 100;
     unk_23 = 1;
     unk_46 = 0;
@@ -75,9 +75,9 @@ void Unk_020b104c::vf3(int arg) {
         vf8(TRUE);
         func_ov002_0211b3b0(data_ov002_0212e5c0);
     } else if (arg == 35) {
-        Unk_02006588::vf3(arg);
+        Unk_02006588::enter(arg);
         func_ov002_0211b320(data_ov002_0212e5c0);
-        data_020f3634->func_020429e8(88);
+        stateMachine->setNextState(88);
         u8 saved = unk_14;
         unk_14 = 0;
         data_ov002_0212e598->unk_0058->vf4(0);
@@ -88,7 +88,7 @@ void Unk_020b104c::vf3(int arg) {
     }
 }
 
-void Unk_020b104c::vf4(int arg) {
+void Unk_020b104c::update(int arg) {
     Unk_ov002_0212e598* p = data_ov002_0212e598;
     func_01fffa74(p, arg);
     if (p->unk_24A4 == 1) {
@@ -98,7 +98,7 @@ void Unk_020b104c::vf4(int arg) {
             func_ov002_02115bac(p);
             func_ov002_021201e0(data_027e0bb4);
         }
-        Unk_02006588::vf4(arg);
+        Unk_02006588::update(arg);
         return;
     }
     if (p->unk_24A4 == 2) {
@@ -112,7 +112,7 @@ void Unk_020b104c::vf4(int arg) {
         if (in->vf4(8)) {
             unk_21 = 0;
             func_ov002_0211b320(data_ov002_0212e5c0);
-            data_020f3634->func_020429e8(47);
+            stateMachine->setNextState(47);
             return;
         }
     }
@@ -132,14 +132,14 @@ void Unk_020b104c::vf4(int arg) {
         }
         unk_23 = 0;
         unk_10 -= arg;
-        if (unk_10 <= 0 && data_020f3634->unk_1C == this) {
+        if (unk_10 <= 0 && stateMachine->current == this) {
             unk_23 = 1;
             func_ov002_0211b320(data_ov002_0212e5c0);
-            data_020f3634->func_020429e8(47);
+            stateMachine->setNextState(47);
             unk_21 = 0;
         }
     }
-    Unk_02006588::vf4(arg);
+    Unk_02006588::update(arg);
 }
 
 BOOL Unk_020b104c::vf11() {

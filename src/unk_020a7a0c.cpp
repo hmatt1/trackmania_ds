@@ -98,8 +98,8 @@ struct Unk_020a85ec : Unk_02006588 {
 
     Unk_020a85ec();
     virtual ~Unk_020a85ec() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
     virtual void vf8(BOOL arg);
     virtual BOOL vf11() { return unk_59; }
     virtual void vf12();
@@ -142,7 +142,7 @@ Unk_020a85ec::Unk_020a85ec() : Unk_02006588(0x27) {
     unk_61 = 0;
 }
 
-void Unk_020a85ec::vf3(int arg) {
+void Unk_020a85ec::enter(int arg) {
     if (arg == 35) {
         unk_58 = 0;
         unk_59 = 1;
@@ -176,7 +176,7 @@ void Unk_020a85ec::vf3(int arg) {
         SaveTables* t = saveTables;
         ((Unk_020cc8b0*)t->tables[t->profile * 3 + 2].table)->func_020cba28(c->unk_0F);
     }
-    Unk_02006588::vf3(arg);
+    Unk_02006588::enter(arg);
     if (arg == 35) {
         unk_14 = 0;
         unk_5D = 0;
@@ -244,11 +244,11 @@ inline void Unk_020a85ec::func_reset() {
     unk_5D = 0;
     unk_14 = 0;
     unk_58 = 0;
-    data_020f3634->func_020429e8(49);
+    stateMachine->setNextState(49);
     HudStop();
 }
 
-void Unk_020a85ec::vf4(int arg) {
+void Unk_020a85ec::update(int arg) {
     Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
     Unk_0212e5c0* race = data_ov002_0212e5c0;
     Unk_020f3618* s = data_020f3618;
@@ -273,7 +273,7 @@ void Unk_020a85ec::vf4(int arg) {
         func_02091a18(data_020ffc44, 63, 63, 246);
     }
     if (!unk_5E && s->unk_B4 && data_ov002_0212e598->unk_24A0) {
-        data_020f3634->func_020429e8(80);
+        stateMachine->setNextState(80);
     }
     if (unk_5A && s->func_020406c0()) {
         unk_14 = 1;
@@ -344,7 +344,7 @@ void Unk_020a85ec::vf4(int arg) {
     if (unk_5F && s->unk_B6) {
         func_reset();
     }
-    Unk_02006588::vf4(arg);
+    Unk_02006588::update(arg);
 }
 
 void Unk_020a85ec::vf12() {

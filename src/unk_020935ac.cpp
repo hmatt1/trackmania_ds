@@ -29,7 +29,7 @@ struct Unk_020f3630 {
 extern Unk_020f3630* data_020f3630;
 
 // src/unk_0209342c.cpp has the class.
-struct Unk_02093554 : Unk_02042750 {
+struct Unk_02093554 : GameState {
     s32 unk_10;
     s32 unk_14;
     s32 unk_18;
@@ -127,10 +127,10 @@ void Unk_02093828::func_020935fc(u8 v) {
 }
 
 extern "C" void func_020935ac(int a, int b, int c) {
-    Unk_02093554* s = (Unk_02093554*)data_020f3634->func_020429f4(0x23);
+    Unk_02093554* s = (Unk_02093554*)stateMachine->getState(0x23);
     s->unk_10 = s->unk_14;
     s->unk_14 = a;
     s->unk_18 = b;
     s->unk_20 = c;
-    data_020f3634->func_020429e8(s->unk_04);
+    stateMachine->setNextState(s->index);
 }

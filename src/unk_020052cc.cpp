@@ -208,7 +208,7 @@ static inline int RAD_TO_IDX(fx32 rad) {
 
 // ---- Unk_02006588 ----
 
-Unk_02006588::Unk_02006588(u32 a) : Unk_02042750(a, 2) {
+Unk_02006588::Unk_02006588(u32 a) : GameState(a, 2) {
     unk_10 = 100;
     unk_14 = 1;
     unk_18 = -1;
@@ -224,7 +224,7 @@ Unk_02006588::Unk_02006588(u32 a) : Unk_02042750(a, 2) {
 Unk_02006588::~Unk_02006588() {
 }
 
-void Unk_02006588::vf3(int arg) {
+void Unk_02006588::enter(int arg) {
     if (arg == 0x23) {
         unk_1C = 2;
         unk_20 = 1;
@@ -315,7 +315,7 @@ void Unk_02006588::vf8(BOOL arg) {
     func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
 }
 
-void Unk_02006588::vf4(int arg) {
+void Unk_02006588::update(int arg) {
     Unk_ov002_0212e598* p598 = data_ov002_0212e598;
     Unk_020e54c0* pe54c0 = data_020e54c0;
     if (unk_21) {
@@ -331,7 +331,7 @@ void Unk_02006588::vf4(int arg) {
         return;
     }
     if (p598->unk_24A4 == 0) {
-        data_020f3634->func_020429e8(0x50);
+        stateMachine->setNextState(0x50);
     }
 }
 

@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211e68c..0x0211ec74 (.text), 0x02126b0c..0x02126c74 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The profile select: Unk_ov003_0211ec54 (index 0x90), derived from Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h),
+// The profile select: Unk_ov003_0211ec54 (index 0x90), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
 // which 0x02042b70 creates (src/unk_02042a10.cpp). Its vf25 makes an item per profile (func_0211e6ec): a profile in
 // use leads to the profile menu (0x91) with its name, its medal counts and its coins on the bottom screen; a free one
 // leads to the name entry (8) with "ProfileSelectNewSlot" / "ProfileSelectBlankSlot". vf8 adds the title and places
@@ -73,14 +73,14 @@ void func_ov003_0211b5d4(const char* name);
 void func_ov003_0211b594(u8 v);
 void func_ov003_0211b558(const char* name);
 
-// REVISIT: a non-virtual function of Unk_ov003_02112a20 (its object, Thumb); its real form is not known. It draws
+// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(Unk_ov003_02112a20* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
 
-struct Unk_ov003_0211ec54 : Unk_ov003_0211113c {
+struct Unk_ov003_0211ec54 : FrontEndMenuScreen {
     // REVISIT: not used by this object's code.
     u8 unk_E8[0x3e8 - 0xe8];
     s32 unk_3E8;  // the screen it was entered from
@@ -88,13 +88,13 @@ struct Unk_ov003_0211ec54 : Unk_ov003_0211113c {
     Unk_ov003_0211ec54();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_0211ec54() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "FrontEnd/Screen/ProfileTopBG"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
-    virtual BOOL vf24();
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
+    virtual BOOL onBack();
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 
     void func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Unk_02090a08> b);
 };
@@ -107,9 +107,9 @@ struct Unk_ov003_0211ec54 : Unk_ov003_0211113c {
 // n as fx32, through a double.
 #define UNK_OV003_0211E68C_FX(n) ((fx32)(0.5 + (double)((n) << FX32_SHIFT)))
 
-Unk_ov003_0211ec54::Unk_ov003_0211ec54() : Unk_ov003_0211113c(0x90), unk_3E8(0x98) {}
+Unk_ov003_0211ec54::Unk_ov003_0211ec54() : FrontEndMenuScreen(0x90), unk_3E8(0x98) {}
 
-void Unk_ov003_0211ec54::vf3(int arg) {
+void Unk_ov003_0211ec54::enter(int arg) {
     saveTables->unk_01 = 1;
     if (arg == 8 && saveTables->isDirty() && !func_ov003_0211cbc8()) {
         Unk_020ffbe0* t = data_020ffbe0;
@@ -121,22 +121,22 @@ void Unk_ov003_0211ec54::vf3(int arg) {
     if (arg != 8 && arg != 0x91 && arg != 0x90) {
         unk_3E8 = arg;
     }
-    Unk_ov003_0211113c::vf3(arg);
+    FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_0211ec54::vf5(int arg) {
+void Unk_ov003_0211ec54::leave(int arg) {
     if (arg == 8) {
-        saveTables->profile = unk_5C;
+        saveTables->profile = selected;
         char name[68];
         func_0208a388(name, (char*)data_020f3630->vf5());
         func_020b0750(name);
         func_ov003_0211cbfc(name);
     }
-    Unk_ov003_0211e66c::func_0211e25c(unk_5C);
-    Unk_ov003_0211113c::vf5(arg);
+    Unk_ov003_0211e66c::func_0211e25c(selected);
+    FrontEndMenuScreen::leave(arg);
 }
 
-void Unk_ov003_0211ec54::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_0211ec54::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     for (u8 i = 0; i < 3; i++) {
         func_0211e6ec(i, items, func_020d06f4());
     }
@@ -149,8 +149,8 @@ void Unk_ov003_0211ec54::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     p->unk_14 = 1;
 }
 
-void Unk_ov003_0211ec54::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_0211ec54::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ProfileSelectMenuTitle"));
     for (int i = 0; i < unk_70.size(); i++) {
         Unk_0208e034* n0 = unk_70[(u32)i].unk_00.ptr;
@@ -164,7 +164,7 @@ void Unk_ov003_0211ec54::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-BOOL Unk_ov003_0211ec54::vf24() {
+BOOL Unk_ov003_0211ec54::onBack() {
     if (((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0))->unk_2C) {
         return TRUE;
     }
@@ -175,7 +175,7 @@ BOOL Unk_ov003_0211ec54::vf24() {
     func_ov003_0211b68c(0);
     func_ov003_0211b610(1);
     func_ov003_0211b594(1);
-    data_020f3634->func_020429e8(0x96);
+    stateMachine->setNextState(0x96);
     return FALSE;
 }
 

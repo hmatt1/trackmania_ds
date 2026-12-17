@@ -2,7 +2,7 @@
 // copies of vf10 and vf11 (ARM).
 //
 // Unk_ov003_02104d14, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x34), derived from
-// Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h): the multiplayer menu. Its vf25 makes four items ("ButtonHotseat"
+// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the multiplayer menu. Its vf25 makes four items ("ButtonHotseat"
 // leading to 0x39, "ButtonMultiCardPlay" 0x36, "ButtonSingleCardPlay" 0x35, "ButtonShare" 0x38; the third with its
 // unk_30..unk_38 set), four shown, the first at y 7, step 26, back to screen 5 (the main menu); its vf23 writes 3 to
 // the menu state, and for the third item 3 to screen 0x35's unk_5C; its vf8 adds the title "MultiplayerTitle". Like
@@ -46,30 +46,30 @@ void func_ov003_0211bd38(Unk_027e0c00* o, int v);
 
 // ---- the unit ----
 
-struct Unk_ov003_02104d14 : Unk_ov003_0211113c {
+struct Unk_ov003_02104d14 : FrontEndMenuScreen {
     Unk_ov003_02104d14();
-    virtual void vf3(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
-    virtual BOOL vf23(int i);
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void enter(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
+    virtual BOOL onItemChosen(int i);
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 };
 
-Unk_ov003_02104d14::Unk_ov003_02104d14() : Unk_ov003_0211113c(0x34) {}
+Unk_ov003_02104d14::Unk_ov003_02104d14() : FrontEndMenuScreen(0x34) {}
 
-void Unk_ov003_02104d14::vf3(int arg) {
-    Unk_ov003_0211113c::vf3(arg);
+void Unk_ov003_02104d14::enter(int arg) {
+    FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_02104d14::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_02104d14::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     // REVISIT: the title is kept in a counted pointer and passed through func_0208f868, unlike the other menus.
     Unk_Ptr<Unk_0208e034> title(func_020acbd8(data_020ffcac, "MultiplayerTitle"));
     a.ptr->func_0209073c(func_0208f868(title.ptr));
 }
 
-void Unk_ov003_02104d14::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_02104d14::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("ButtonHotseat", 0x39, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ButtonMultiCardPlay", 0x36, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ButtonSingleCardPlay", 0x35, 0, 0, 0, 0));
@@ -89,9 +89,9 @@ void Unk_ov003_02104d14::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     p->unk_14 = 1;
 }
 
-BOOL Unk_ov003_02104d14::vf23(int i) {
+BOOL Unk_ov003_02104d14::onItemChosen(int i) {
     if (i == 2) {
-        ((Unk_ov003_02104b44_35*)data_020f3634->func_020429f4(0x35))->unk_5C = 3;
+        ((Unk_ov003_02104b44_35*)stateMachine->getState(0x35))->unk_5C = 3;
     }
     func_ov003_0211bd38(data_027e0c00, 3);
     return TRUE;
@@ -99,11 +99,11 @@ BOOL Unk_ov003_02104d14::vf23(int i) {
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_02104d14::vf11() {
+inline const char* Unk_ov003_02104d14::bottomScreenBackground() {
     return "FrontEnd/Screen/GenericSixButtonBottomBG";
 }
 
-inline const char* Unk_ov003_02104d14::vf10() {
+inline const char* Unk_ov003_02104d14::topScreenBackground() {
     return "Frontend/Screen/MultiPlayerTopBG";
 }
 

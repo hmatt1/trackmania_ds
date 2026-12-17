@@ -78,8 +78,8 @@ struct Unk_020b1410 : Unk_ov002_0212426c {
 
     Unk_020b1410();
     virtual ~Unk_020b1410();
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
     virtual void vf8(BOOL arg);
     virtual void vf9(int arg);
     virtual void vf10(int index, int arg);
@@ -113,21 +113,21 @@ void Unk_020b1410::vf13() {
     }
 }
 
-void Unk_020b1410::vf5(int arg) {
+void Unk_020b1410::leave(int arg) {
     delete data_ov002_0212e674;
     data_ov002_0212e674 = 0;
     delete data_ov002_0212e240;
     data_ov002_0212e240 = 0;
 }
 
-void Unk_020b1410::vf4(int arg) {
+void Unk_020b1410::update(int arg) {
     if (unk_5B) {
         if (!data_020ffc44->unk_1D) {
             unk_5B = 0;
             Unk_0212e5c0* race = data_ov002_0212e5c0;
             func_ov002_0211b50c(race);
             func_ov002_0211b320(race);
-            data_020f3634->func_020429e8(0x2c);
+            stateMachine->setNextState(0x2c);
         }
         return;
     }
@@ -157,13 +157,13 @@ void Unk_020b1410::vf4(int arg) {
         }
         unk_23 = 0;
         unk_10 -= arg;
-        if (unk_10 <= 0 && data_020f3634->unk_1C->unk_04 == 0x56) {
+        if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
             unk_5B = 1;
             func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
             unk_21 = 0;
         }
     }
-    Unk_02006588::vf4(arg);
+    Unk_02006588::update(arg);
     func_01fffa74(data_ov002_0212e598, arg);
 }
 

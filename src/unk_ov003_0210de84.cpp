@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210de84..0x0210e5d0 (.text), 0x02124984..0x021249f8 (.data): one translation unit, Thumb code but
 // the copies of the inline vf7 and vf8 (ARM).
 //
-// Unk_ov003_0210e594, a screen (derived from Unk_02042750) that shows a car's model on the top screen: the base of
+// Unk_ov003_0210e594, a screen (derived from GameState) that shows a car's model on the top screen: the base of
 // the vehicle select (Unk_ov003_0210f504, the next object). vf3 sets up the graphics and the lights and takes the
 // first layer (data_020f35e0's unk_04), vf5 puts them back; func_0210df58 asks for a car ("cars/<name>/<b>/lod<a>"),
 // loaded at once the first time and else after a fade out (vf4 loads it when the fade is over, then fades in);
@@ -51,13 +51,13 @@ static inline void Unk_ov003_0210e594_setLight(Unk_020dd5c8* g, int i, const Vec
     g->vf10(i, dir, &color);
 }
 
-Unk_ov003_0210e594::Unk_ov003_0210e594(u32 index) : Unk_02042750(index, 1) {
+Unk_ov003_0210e594::Unk_ov003_0210e594(u32 index) : GameState(index, 1) {
     unk_3F = 0;
 }
 
 Unk_ov003_0210e594::~Unk_ov003_0210e594() {}
 
-void Unk_ov003_0210e594::vf3(int arg) {
+void Unk_ov003_0210e594::enter(int arg) {
     Unk_020dd5c8* g = data_020e54c4;
     unk_10 = g->vf3();
     g->vf4(1);
@@ -92,7 +92,7 @@ void Unk_ov003_0210e594::vf3(int arg) {
     unk_3F = 1;
 }
 
-void Unk_ov003_0210e594::vf5(int arg) {
+void Unk_ov003_0210e594::leave(int arg) {
     if (unk_18 != 0) {
         unk_18->func_02057a10(unk_14);
         Unk_02057d90* l = unk_18;
@@ -156,7 +156,7 @@ void Unk_ov003_0210e594::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
     unk_3E = 0;
 }
 
-void Unk_ov003_0210e594::vf4(int arg) {
+void Unk_ov003_0210e594::update(int arg) {
     func_0203dae4(data_020f35d0);
     if (unk_3D) {
         if (!data_020ffc44->unk_1D) {

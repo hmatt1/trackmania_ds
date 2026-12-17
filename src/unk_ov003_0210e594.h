@@ -14,8 +14,8 @@
 #include "unk_0203df5c.h"
 #include "unk_02042750.h"
 
-// constructor 0x0210e594 (C2; its argument is the index, as Unk_02042750's)
-struct Unk_ov003_0210e594 : Unk_02042750 {
+// constructor 0x0210e594 (C2; its argument is the index, as GameState's)
+struct Unk_ov003_0210e594 : GameState {
     u32 unk_10;                            // the graphics manager's vf3 before vf3, given back by vf5
     Unk_0203fb84_T<elVisual3d> unk_14;     // the car's model
     Unk_0203fb84_T<Unk_02057d90> unk_18;   // the layer it is on
@@ -32,9 +32,9 @@ struct Unk_ov003_0210e594 : Unk_02042750 {
 
     Unk_ov003_0210e594(u32 index);
     virtual ~Unk_ov003_0210e594();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
     virtual void vf7();
     virtual void vf8();
 

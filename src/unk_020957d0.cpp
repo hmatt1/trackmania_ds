@@ -26,20 +26,20 @@ struct Unk_020957d4_Rec {
 
 // ---- the unit ----
 
-struct Unk_02095884 : Unk_02042750 {
+struct Unk_02095884 : GameState {
     Unk_02095884();
     virtual ~Unk_02095884();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
 };
 
-Unk_02095884::Unk_02095884() : Unk_02042750(3, -1) {
+Unk_02095884::Unk_02095884() : GameState(3, -1) {
 }
 
 Unk_02095884::~Unk_02095884() {
 }
 
-void Unk_02095884::vf3(int arg) {
+void Unk_02095884::enter(int arg) {
     if (arg == 0x23) {
         func_0209763c(3, 0, 1, 3);
     } else if (arg == 0x55) {
@@ -51,13 +51,13 @@ void Unk_02095884::vf3(int arg) {
         if (data_020ffbe0->unk_00 != data_020ffbe0->unk_0C) {
             func_020935ac(0, 2, 1);
         } else {
-            data_020f3634->func_020429e8(2);
+            stateMachine->setNextState(2);
         }
     }
 }
 
 // REVISIT: vf4 is ARM code in the ROM (the rest is Thumb); why the original had it in a code32 block is not known.
 #include <nitro/code32.h>
-void Unk_02095884::vf4(int arg) {
+void Unk_02095884::update(int arg) {
 }
 #include <nitro/codereset.h>

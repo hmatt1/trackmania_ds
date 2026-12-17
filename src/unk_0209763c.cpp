@@ -25,10 +25,10 @@ extern Unk_020f35d8* data_020f35d8;
 
 // ---- the unit ----
 
-struct Unk_02097e6c : Unk_02042750 {
+struct Unk_02097e6c : GameState {
     s32 unk_10;  // the object to switch to when done
     s32 unk_14;  // the job: 0..5
-    s32 unk_18;  // 3: switch with func_020429e8, else func_020935ac(unk_18, unk_10, 1)
+    s32 unk_18;  // 3: switch with setNextState, else func_020935ac(unk_18, unk_10, 1)
     s32 unk_1C;
     s32 unk_20;  // the state
     s32 unk_24;  // frames in the state
@@ -40,20 +40,20 @@ struct Unk_02097e6c : Unk_02042750 {
 
     Unk_02097e6c();
     virtual ~Unk_02097e6c();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
 };
 
 Unk_02097e6c::Unk_02097e6c()
-    : Unk_02042750(0x55, -1), unk_10(0x98), unk_14(0), unk_18(3), unk_20(1), unk_24(0), unk_28(0), unk_34(0),
+    : GameState(0x55, -1), unk_10(0x98), unk_14(0), unk_18(3), unk_20(1), unk_24(0), unk_28(0), unk_34(0),
       unk_35(0) {
 }
 
 Unk_02097e6c::~Unk_02097e6c() {
 }
 
-void Unk_02097e6c::vf3(int arg) {
+void Unk_02097e6c::enter(int arg) {
     unk_35 = data_020e54c4->vf5();
     data_020f362c->vf5(1);
     SaveTables* tables = saveTables;
@@ -78,7 +78,7 @@ void Unk_02097e6c::vf3(int arg) {
     data_020e54c4->vf4(0);
 }
 
-void Unk_02097e6c::vf4(int arg) {
+void Unk_02097e6c::update(int arg) {
     s32 choice;
     if (unk_2C) {
         choice = unk_2C->func_020901f8();
@@ -205,7 +205,7 @@ void Unk_02097e6c::vf4(int arg) {
             return;
         }
         if (unk_18 == 3) {
-            data_020f3634->func_020429e8(unk_10);
+            stateMachine->setNextState(unk_10);
         } else {
             func_020935ac(unk_18, unk_10, 1);
         }
@@ -213,7 +213,7 @@ void Unk_02097e6c::vf4(int arg) {
     }
 }
 
-void Unk_02097e6c::vf5(int arg) {
+void Unk_02097e6c::leave(int arg) {
     data_020f362c->vf5(0);
     unk_2C = 0;
     unk_30 = 0;
@@ -227,11 +227,11 @@ void Unk_02097e6c::vf5(int arg) {
 }
 
 extern "C" void func_0209763c(s32 next, s32 job, BOOL now, s32 how) {
-    Unk_02097e6c* p = (Unk_02097e6c*)data_020f3634->func_020429f4(0x55);
+    Unk_02097e6c* p = (Unk_02097e6c*)stateMachine->getState(0x55);
     p->unk_10 = next;
     p->unk_14 = job;
     p->unk_18 = how;
     if (now) {
-        data_020f3634->func_020429e8(0x55);
+        stateMachine->setNextState(0x55);
     }
 }

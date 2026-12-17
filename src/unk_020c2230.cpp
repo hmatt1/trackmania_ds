@@ -2,7 +2,7 @@
 // unit, Thumb code with ARM copies of its inline functions.
 //
 // Unk_020c4580, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6d), derived from
-// Unk_020bb914 (src/unk_020bb914.h): the editor's track settings ("Editor/cell/EditorTop"). Its vf26 makes nine choice
+// MenuScreen (src/unk_020bb914.h): the editor's track settings ("Editor/cell/EditorTop"). Its vf26 makes nine choice
 // nodes (Unk_0208f1e8): the challenge type ("RaceMode", "PlatformMode"), the difficulty, the number of laps (2..50)
 // and two rows of three arrow nodes, one row for three times (minutes:seconds:hundredths) and one for three counts;
 // vf4 moves the times by 0x19a (a tenth of a second) or the counts by one as the arrows are pressed, and vf5 writes
@@ -58,7 +58,7 @@ void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);  // as src/unk_020c45f
 // The rows' y positions.
 static const fx32 data_020db5bc[7] = {0x12000, 0x2e000, 0x4b000, 0x6a000, 0x7d000, 0x90000, 0xa0000};
 
-struct Unk_020c4580 : Unk_020bb914 {
+struct Unk_020c4580 : MenuScreen {
     u8 unk_B4;
     Unk_Ptr<Unk_0208f1e8> unk_B8;  // the challenge type
     Unk_Ptr<Unk_0208f1e8> unk_BC;  // the difficulty
@@ -82,13 +82,13 @@ struct Unk_020c4580 : Unk_020bb914 {
     u8 unk_10B;
 
     Unk_020c4580();
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
-    virtual BOOL vf10();
-    virtual void vf11();
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void update(int arg);
+    virtual void leave(int arg);
+    virtual BOOL onBack();
+    virtual void onConfirmNoItem();
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 
     void func_020c291c();
     void func_020c2b8c();
@@ -96,7 +96,7 @@ struct Unk_020c4580 : Unk_020bb914 {
     // REVISIT: inline for the order of its copies (D1, vf23, D0 at the start of the object); their bodies are read
     // at the end of the class, in ARM.
     virtual ~Unk_020c4580() {}
-    virtual const char* vf23() { return "Editor/cell/EditorTop"; }
+    virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
 #include <nitro/code32.h>
 };
 #include <nitro/codereset.h>
@@ -115,9 +115,9 @@ static inline void Unk_020c4580_setMode(u8* p) {
 static void Unk_020c4580_count(u8 n, char* buf);
 static void Unk_020c4580_time(fx32 time, char* buf);
 
-Unk_020c4580::Unk_020c4580() : Unk_020bb914(0x6d), unk_B4(0) {}
+Unk_020c4580::Unk_020c4580() : MenuScreen(0x6d), unk_B4(0) {}
 
-void Unk_020c4580::vf5(int arg) {
+void Unk_020c4580::leave(int arg) {
     if (unk_B4 != 0) {
         Unk_02093828* s = &data_ov002_0212e598->unk_0004;
         s->unk_0C = unk_BC->unk_A0;
@@ -140,22 +140,22 @@ void Unk_020c4580::vf5(int arg) {
         }
         Unk_020c4580_setMode(&s->unk_00);
     }
-    Unk_020bb914::vf5(arg);
+    MenuScreen::leave(arg);
 }
 
-void Unk_020c4580::vf11() {
+void Unk_020c4580::onConfirmNoItem() {
     unk_B4 = 1;
-    vf7(0x56, 2, 0, 0, 1);
+    goTo(0x56, 2, 0, 0, 1);
 }
 
-BOOL Unk_020c4580::vf10() {
+BOOL Unk_020c4580::onBack() {
     unk_B4 = 0;
     return 1;
 }
 
-void Unk_020c4580::vf4(int arg) {
+void Unk_020c4580::update(int arg) {
     func_ov002_02105bac(data_ov002_0212e240, arg);
-    Unk_020bb914::vf4(arg);
+    MenuScreen::update(arg);
     s32 id;
     // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
     // second read of the pointer and tests the count through the first (Unk_020ba574_Ptr, src/unk_0208a960.h).
@@ -256,7 +256,7 @@ void Unk_020c4580::vf4(int arg) {
     }
 }
 
-void Unk_020c4580::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020c4580::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_04 = 0x56;
     p->unk_0C = 2;
 }
@@ -267,8 +267,8 @@ void Unk_020c4580::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p) { return Unk_Ptr<Unk_0208e034>(p); }
 #include <nitro/codereset.h>
 
-void Unk_020c4580::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020bb914::vf26(a, b);
+void Unk_020c4580::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    MenuScreen::makeMenus(a, b);
     Unk_02093828* g = &data_ov002_0212e598->unk_0004;
     Unk_ov002_0212e598_Elem* e = func_ov002_021253b8(data_ov002_0212e674);
     unk_10B = (e != 0 && func_ov002_02106bc0(e)) ? 1 : 0;
@@ -449,7 +449,7 @@ void Unk_020c4580::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     func_020c2b8c();
 }
 
-void Unk_020c4580::vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020c4580::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_B8 = 0;
     unk_BC = 0;
     unk_C0 = 0;

@@ -84,7 +84,7 @@ struct Unk_020f35e0 : Unk_020dd174 {
     u8 unk_30;
     u32 unk_34;
     u32 unk_38;
-    u32 unk_3C;  // 1: overlay 3 is loaded, 2: overlay 2 is (anded with Unk_02042aa4::unk_04[i])
+    u32 unk_3C;  // 1: overlay 3 is loaded, 2: overlay 2 is (anded with StateMachine::unk_04[i])
     s32 unk_40;  // from raw:sku.bin: 0 "eu", 1 "us"
     u8 unk_44;
 

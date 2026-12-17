@@ -2,7 +2,7 @@
 // the copies of vf10 and vf11 (ARM).
 //
 // The single card play's "download complete" screen: Unk_ov003_021097bc (index 0x3f), derived from
-// Unk_ov003_02112a20 (src/unk_ov003_0211fbb0.h). Title "ButtonSingleCardPlay", text "NetDownloadComplete"; vf7 only
+// FrontEndScreen (src/unk_ov003_0211fbb0.h). Title "ButtonSingleCardPlay", text "NetDownloadComplete"; vf7 only
 // runs the two trees.
 // The object starts with the implicit destructor's copies (D1, D0) and those of vf10 and vf11 (ARM), then its other
 // functions in the reverse of their order here.
@@ -30,35 +30,35 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 
 // ---- the unit ----
 
-struct Unk_ov003_021097bc : Unk_ov003_02112a20 {
+struct Unk_ov003_021097bc : FrontEndScreen {
     Unk_ov003_021097bc();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
 };
 
-Unk_ov003_021097bc::Unk_ov003_021097bc() : Unk_ov003_02112a20(0x3f) {}
+Unk_ov003_021097bc::Unk_ov003_021097bc() : FrontEndScreen(0x3f) {}
 
-void Unk_ov003_021097bc::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_021097bc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ButtonSingleCardPlay"));
     b.ptr->func_0209073c(func_02091010(data_020ffc08, "NetDownloadComplete", FX32_CONST(128), FX32_CONST(76), 1, 1, 0,
                                        FX32_CONST(252)));
 }
 
-void Unk_ov003_021097bc::vf7(int arg) {
+void Unk_ov003_021097bc::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     func_020d06f4().ptr->func_020901f8();
 }
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_021097bc::vf11() {
+inline const char* Unk_ov003_021097bc::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_021097bc::vf10() {
+inline const char* Unk_ov003_021097bc::topScreenBackground() {
     return "Frontend/Screen/MultiPlayerTopBG";
 }
 

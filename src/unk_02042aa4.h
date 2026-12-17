@@ -1,6 +1,6 @@
-// Unk_02042aa4 (src/unk_0204288c.cpp, src/unk_02042a10.cpp) keeps 0x99 objects derived from Unk_02042750 in a
-// table, each at the index in its unk_04; Unk_02042858 (src/unk_0204279c.cpp) is the one at index 0.
-// src/unk_020052cc.cpp calls func_020429e8 on data_020f3634. No instruction-mode pragmas: the including file
+// StateMachine (src/unk_0204288c.cpp, src/unk_02042a10.cpp) keeps 0x99 objects derived from GameState in a
+// table, each at its index; Unk_02042858 (src/unk_0204279c.cpp) is the one at index 0.
+// src/unk_020052cc.cpp calls setNextState on stateMachine. No instruction-mode pragmas: the including file
 // chooses.
 #ifndef UNK_02042AA4_H
 #define UNK_02042AA4_H
@@ -10,32 +10,46 @@
 
 #include "unk_02042750.h"
 
-struct Unk_02042858 : Unk_02042750 {
+struct Unk_02042858 : GameState {
     Unk_02042858();
     virtual ~Unk_02042858();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
 };
 
-struct Unk_02042aa4 {
-    Unk_02042aa4();
-    virtual ~Unk_02042aa4();
-    void func_0204288c(u32 flags);
-    void func_020428f0(u32 flags);
-    void func_02042954(int arg);
-    void func_020429e8(int i);
-    Unk_02042750* func_020429f4(int i);
-    void func_020429fc(Unk_02042750* obj);
-    void func_02042b70();
+// EVIDENCE: StateMachine: owns the 0x99 GameStates (createStates makes them, addState files each by its index), keeps
+//   the current one and the one chosen next, and switches between them: updateCurrent (0x02042954) runs once per
+//   elapsed frame from the main loop (Unk_020f35e0::vf1), calls current->leave(next), next->enter(previous), then
+//   current->update(frames). Was Unk_02042aa4.
+struct StateMachine {
+    StateMachine();
+    virtual ~StateMachine();
+    // EVIDENCE: unloadAll/loadAll: call unload/load (vf6/vf2) on each state whose mask matches, with flag 1 when the
+    //   front end is torn down/set up (0x02093408::vf1/vf0), flag 2 for a race (0x02092da0). Were func_0204288c and
+    //   func_020428f0.
+    void unloadAll(u32 flags);
+    void loadAll(u32 flags);
+    // EVIDENCE: updateCurrent: the per-frame switch and update above. Was func_02042954.
+    void updateCurrent(int arg);
+    // EVIDENCE: setNextState: keeps states[i] as the state updateCurrent switches to (the screens' goTo, 0x020935ac,
+    //   the boot code's setNextState(0)). Was func_020429e8.
+    void setNextState(int i);
+    // EVIDENCE: getState: returns states[i] (callers cast it to the state at that index). Was func_020429f4.
+    GameState* getState(int i);
+    // EVIDENCE: addState: stores the state and its mask at its index. Was func_020429fc.
+    void addState(GameState* obj);
+    // EVIDENCE: createStates: news the 108 state classes and adds each (src/unk_02042a10.cpp). Was func_02042b70.
+    void createStates();
 
-    std::vector<u32> unk_04;            // per index: the object's unk_08
-    std::vector<Unk_02042750*> unk_10;  // per index: the object
-    Unk_02042750* unk_1C;
-    Unk_02042750* unk_20;
-    s32 unk_24;
-    s32 unk_28;
+    std::vector<u32> stateMasks;     // per index: the state's mask. EVIDENCE: stateMasks. Was unk_04.
+    std::vector<GameState*> states;  // per index: the state. EVIDENCE: states. Was unk_10.
+    GameState* current;              // EVIDENCE: current: the state updateCurrent updates. Was unk_1C.
+    GameState* pending;              // EVIDENCE: pending: set by setNextState, cleared by the switch. Was unk_20.
+    s32 unk_24;  // NOTE: loadAll(1) increments, unloadAll(1) decrements
+    s32 unk_28;  // NOTE: the same for flag 2
 };
 
-extern Unk_02042aa4* data_020f3634;
+// EVIDENCE: stateMachine: the one StateMachine (created at boot by 0x0203df5c's setup). Was data_020f3634.
+extern StateMachine* stateMachine;
 
 #endif

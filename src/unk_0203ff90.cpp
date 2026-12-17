@@ -494,9 +494,9 @@ void Unk_020f3618::func_020404ac(BOOL a) {
     unk_BC = m;
     unk_94 = m;
     if (unk_B8 != 0) {
-        data_020f3634->func_020429e8(0x3d);
+        stateMachine->setNextState(0x3d);
     } else if (s->unk_28 == 6) {
-        data_020f3634->func_020429e8(0x3e);
+        stateMachine->setNextState(0x3e);
     } else {
         func_020935ac(1, 0x27, 1);
     }

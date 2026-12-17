@@ -3,7 +3,7 @@
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h).
 //
 // Unk_020cdb4c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x77), derived from
-// Unk_020bb914 (src/unk_020bb914.h). Its vf15 adds two items ("CustomDataDeleteButton", "CustomDataOverwriteButton");
+// MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("CustomDataDeleteButton", "CustomDataOverwriteButton");
 // its vf26 adds the title "CustomDataOverwriteTitle", the texts func_020cd380 makes ("CustomDataBlocks" with the count
 // overlay 2 keeps, "CustomDataAvailableBlocks" with func_020d1ab0's count) and, once func_020cd4c8 has set it up, the
 // texts of one saved entry (its "CustomDataBlocks", "CustomDataLastUpdate" with the date and time, and its
@@ -68,7 +68,7 @@ static Unk_Vec2 data_020ffdb8(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 
-struct Unk_020cdb4c : Unk_020bb914 {
+struct Unk_020cdb4c : MenuScreen {
     s32 unk_B4;
     u8 unk_B8;
     s32 unk_BC;
@@ -81,15 +81,15 @@ struct Unk_020cdb4c : Unk_020bb914 {
     Unk_020cdb4c();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_020cdb4c() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual BOOL vf9(u32 i);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual const char* vf19() { return "Editor/Screen/PauseTopBG"; }
-    virtual const char* vf20() { return "Editor/Screen/help_all"; }
-    virtual const char* vf21() { return "hud/screen/pausebottomscreen"; }
-    virtual const char* vf22() { return "hud/screen/hud_palette8bit"; }
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual BOOL onItemChosen(u32 i);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
+    virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
+    virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
+    virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 
     void func_020cd380(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     static void func_020cd4c8(s32 a, s32 b);
@@ -105,23 +105,23 @@ inline const char* func_020cdb4c_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-Unk_020cdb4c::Unk_020cdb4c() : Unk_020bb914(0x77), unk_B4(2), unk_B8(1), unk_C4(0) {
+Unk_020cdb4c::Unk_020cdb4c() : MenuScreen(0x77), unk_B4(2), unk_B8(1), unk_C4(0) {
     unk_7C = 1;
 }
 
-void Unk_020cdb4c::vf3(int arg) {
-    Unk_020bb914::vf3(arg);
+void Unk_020cdb4c::enter(int arg) {
+    MenuScreen::enter(arg);
 }
 
-void Unk_020cdb4c::vf5(int arg) {
+void Unk_020cdb4c::leave(int arg) {
     unk_C8 = 0;
     unk_D0 = 0;
     unk_CC = 0;
     unk_C4 = 0;
-    Unk_020bb914::vf5(arg);
+    MenuScreen::leave(arg);
 }
 
-BOOL Unk_020cdb4c::vf9(u32 i) {
+BOOL Unk_020cdb4c::onItemChosen(u32 i) {
     unk_B4 = i;
     switch (unk_B4) {
     case 0:
@@ -129,7 +129,7 @@ BOOL Unk_020cdb4c::vf9(u32 i) {
         func_020bd744(1);
         func_020bd6c0("CustomDataDeleteConfirm");
         func_020bd6f4(1);
-        func_020bd768(unk_14, unk_14);
+        func_020bd768(prevScreen, prevScreen);
         func_020bd640(1);
         func_020bd664(1, 1);
         break;
@@ -138,7 +138,7 @@ BOOL Unk_020cdb4c::vf9(u32 i) {
         func_020bd744(1);
         func_020bd6c0("CustomDataOverwriteConfirm");
         func_020bd6f4(1);
-        func_020bd768(unk_14, unk_14);
+        func_020bd768(prevScreen, prevScreen);
         func_020bd640(1);
         func_020bd664(1, 1);
         break;
@@ -146,12 +146,12 @@ BOOL Unk_020cdb4c::vf9(u32 i) {
     return TRUE;
 }
 
-void Unk_020cdb4c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020cdb4c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     s32 day;
     s32 month;
     Unk_020ffc08* m;
     const char* mode;
-    Unk_020bb914::vf26(a, b);
+    MenuScreen::makeMenus(a, b);
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "CustomDataOverwriteTitle");
     title->func_0208c7bc(0xf7000, 0x28000);
     a.ptr->func_0209073c(func_0208f868(title.get()));
@@ -203,11 +203,11 @@ void Unk_020cdb4c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020cdb4c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020cdb4c::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_10 = 2;
     p->unk_18 = 0x3b000;
     p->unk_1C = 0x1a000;
-    p->unk_04 = unk_14;
+    p->unk_04 = prevScreen;
     p->unk_08 = 1;
     p->unk_0C = 2;
     items->push_back(Unk_020bb9d0("CustomDataDeleteButton", 0x51, 2, 0));
@@ -215,15 +215,15 @@ void Unk_020cdb4c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 }
 
 s32 Unk_020cdb4c::func_020cd50c() {
-    return ((Unk_020cdb4c*)data_020f3634->func_020429f4(0x77))->unk_B4;
+    return ((Unk_020cdb4c*)stateMachine->getState(0x77))->unk_B4;
 }
 
 void Unk_020cdb4c::func_020cd4f4(u8 v) {
-    ((Unk_020cdb4c*)data_020f3634->func_020429f4(0x77))->unk_B8 = v;
+    ((Unk_020cdb4c*)stateMachine->getState(0x77))->unk_B8 = v;
 }
 
 void Unk_020cdb4c::func_020cd4c8(s32 a, s32 b) {
-    Unk_020cdb4c* p = (Unk_020cdb4c*)data_020f3634->func_020429f4(0x77);
+    Unk_020cdb4c* p = (Unk_020cdb4c*)stateMachine->getState(0x77);
     p->unk_BC = a;
     p->unk_C0 = b;
     p->unk_C4 = 1;

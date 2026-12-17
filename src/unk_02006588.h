@@ -1,4 +1,4 @@
-// Unk_02006588: derived from Unk_02042750; src/unk_020052cc.cpp has its functions and vtable. Classes that
+// Unk_02006588: derived from GameState; src/unk_020052cc.cpp has its functions and vtable. Classes that
 // 0x02042b70 creates derive from it (src/unk_02042a10.cpp). No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_02006588_H
 #define UNK_02006588_H
@@ -10,11 +10,11 @@
 
 struct Unk_ov002_0212e598_Elem;
 
-struct Unk_02006588 : Unk_02042750 {
+struct Unk_02006588 : GameState {
     Unk_02006588(u32 a);
     virtual ~Unk_02006588();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
     virtual void vf7() {}
     virtual void vf8(BOOL arg);
     virtual void vf9(int arg);

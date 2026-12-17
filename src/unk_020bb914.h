@@ -1,4 +1,4 @@
-// Unk_020bb914: the base of 26 of the classes 0x02042b70 creates (src/unk_02042a10.cpp declares it only as far as
+// MenuScreen: the base of 26 of the classes 0x02042b70 creates (src/unk_02042a10.cpp declares it only as far as
 // that file needs). Its constructor is 0x020bb914 and its vtable 0x020e3124 (28 slots); its own functions are Thumb
 // code in 0x020ba5b4..0x020bd574, still copied from the ROM, and its small virtual functions are ARM code at
 // 0x020b8b00..0x020b8b68. The derived classes' files (src/unk_020c5718.cpp, ...) declare what they override.
@@ -86,9 +86,22 @@ struct Unk_020bb914_15 {
     fx32 unk_34;
 };
 
-struct Unk_020bb914 : Unk_02042750 {
-    u32 unk_10;  // the item the pad is on (0x020b8b6c)
-    s32 unk_14;
+// EVIDENCE: MenuScreen: the main program's screen of a menu of items (26 GameStates derive from it: race results,
+//   pause, editor and save screens). update (0x020b8b00 object) runs updateScreen until goTo starts leaving, then waits
+//   for the fades and switches to the next screen (stateMachine->setNextState / 0x020935ac); updateScreen reads the
+//   menu's result: 1000 confirm (onItemChosen, then goTo the item's screen), 1001 back (onBack, then goTo the back
+//   screen), 1006/1007 up/down, an item's node (chooseItem), any other node (onButton).
+//   Slots (was vf7..vf27, overrides renamed with them): goTo vf7, onSelectionChanged vf8, onItemChosen vf9, onBack vf10,
+//   onConfirmNoItem vf11, onButton vf14, makeItems vf15, makeItemNodes vf16, chooseItem vf17, onItemsMade vf18,
+//   topScreenBackground/topScreenPalette vf19/vf20 and bottomScreenBackground/bottomScreenPalette vf21/vf22
+//   (makeBackgrounds loads the first as the BG, the second as its palette, 0x020baafc; "Editor/Screen/PauseTopBG",
+//   "hud/screen/pausebottomscreen", "hud/screen/hud_palette8bit"), topScreenCells/bottomScreenCells vf23/vf24 (the
+//   cell files enter loads for screens 1/0: "FE/Cell/FrontEnd", "Editor/cell/EditorTop"), updateScreen vf25,
+//   makeMenus vf26 (load/enter: fills the two new menus), freeMenus vf27 (unload/leave). Was Unk_020bb914.
+// NOTE: vf12, vf13: nothing in the base or the derived classes calls or overrides them.
+struct MenuScreen : GameState {
+    u32 selected;  // the item the pad is on (0x020b8b6c). EVIDENCE: selected (updateScreen). Was unk_10.
+    s32 prevScreen;  // EVIDENCE: prevScreen: enter(arg) keeps the state it was entered from (unless 81/117). Was unk_14.
     u8 unk_18;
     u8 unk_19;
     u8 unk_1A;  // set by the race result screens (src/unk_020bdbf0.cpp) for a new record
@@ -100,7 +113,7 @@ struct Unk_020bb914 : Unk_02042750 {
     Unk_0208e034* unk_28;
     u8 unk_2C[0x64 - 0x2c];
     Unk_020bb914_Items unk_64;
-    std::vector<Unk_020bb914_70> unk_70;  // the nodes of the items shown; Unk_020c846c reads its size
+    std::vector<Unk_020bb914_70> unk_70;  // the nodes of the items shown; SavedTrackScreen reads its size
     u8 unk_7C;
     u8 unk_7D[0xb4 - 0x7d];
 #else
@@ -108,59 +121,63 @@ struct Unk_020bb914 : Unk_02042750 {
     UNK_020BB914_OWN_FIELDS
 #endif
 
-    Unk_020bb914(u32 index);
-    virtual ~Unk_020bb914();
-    virtual void vf2(u32 flags);
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
-    virtual void vf6(u32 flags);
-    virtual void vf7(u32 a, s32 b, s32 c, s32 d, s32 e);
+    MenuScreen(u32 index);
+    virtual ~MenuScreen();
+    virtual void load(u32 flags);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
+    virtual void unload(u32 flags);
+    virtual void goTo(u32 a, s32 b, s32 c, s32 d, s32 e);
 #ifndef UNK_020BB914_OWN
-    virtual void vf8(u32 i);
-    virtual BOOL vf9(u32 i);
-    virtual BOOL vf10();
-    virtual void vf11();
+    virtual void onSelectionChanged(u32 i);
+    virtual BOOL onItemChosen(u32 i);
+    virtual BOOL onBack();
+    virtual void onConfirmNoItem();
     virtual void vf12();
     virtual void vf13();
-    virtual void vf14(s32 r);  // r: what the tree's func_020901f8 returned (not an item)
+    virtual void onButton(s32 r);  // r: what the tree's func_020901f8 returned (not an item)
 #else
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
     // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
     // do. Defined in the class body only for the base's object, so the derived classes' files make no copies.
-    virtual void vf8(u32 i) {}
-    virtual BOOL vf9(u32 i) { return 1; }
-    virtual BOOL vf10() { return 1; }
-    virtual void vf11() {}
+    virtual void onSelectionChanged(u32 i) {}
+    virtual BOOL onItemChosen(u32 i) { return 1; }
+    virtual BOOL onBack() { return 1; }
+    virtual void onConfirmNoItem() {}
     virtual void vf12() {}
     virtual void vf13() {}
-    virtual void vf14(s32 r) {}
+    virtual void onButton(s32 r) {}
 #endif
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) = 0;
-    virtual void vf16(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf17(u32 i);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) = 0;
+    virtual void makeItemNodes(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void chooseItem(u32 i);
 #ifndef UNK_020BB914_OWN
-    virtual void vf18();
-    virtual const char* vf19();  // the base returns 0
-    virtual const char* vf20();  // the base returns 0
-    virtual const char* vf21();
-    virtual const char* vf22();
-    virtual const char* vf23();
-    virtual const char* vf24();
+    virtual void onItemsMade();
+    virtual const char* topScreenBackground();  // the base returns 0
+    virtual const char* topScreenPalette();  // the base returns 0
+    virtual const char* bottomScreenBackground();
+    virtual const char* bottomScreenPalette();
+    virtual const char* topScreenCells();
+    virtual const char* bottomScreenCells();
 #else
-    virtual void vf18() {}
-    virtual const char* vf19() { return 0; }
-    virtual const char* vf20() { return 0; }
-    virtual const char* vf21() { return "hud/screen/pausebottomscreen"; }
-    virtual const char* vf22() { return "hud/screen/hud_palette8bit"; }
-    virtual const char* vf23() { return "FE/Cell/FrontEnd"; }
-    virtual const char* vf24() { return "FE/Cell/FrontEnd"; }
+    virtual void onItemsMade() {}
+    virtual const char* topScreenBackground() { return 0; }
+    virtual const char* topScreenPalette() { return 0; }
+    virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
+    virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
+    virtual const char* topScreenCells() { return "FE/Cell/FrontEnd"; }
+    virtual const char* bottomScreenCells() { return "FE/Cell/FrontEnd"; }
 #endif
-    virtual void vf25(int arg);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 
-    void func_020b9bb8();  // Unk_020c846c::vf14 calls the two (src/unk_020c70c0.cpp)
-    void func_020b92c4();
+    // SavedTrackScreen::onButton calls the two (src/unk_020c70c0.cpp) before and after making the items again.
+    // EVIDENCE: updateScrollArrows: sets the up/down arrows' sprites (38/40, 39/41) by whether there are items above
+    //   or below the selected one. Was func_020b9bb8.
+    void updateScrollArrows();
+    // EVIDENCE: clearItems: takes the items' nodes out of the menu and empties both vectors. Was func_020b92c4.
+    void clearItems();
 
     // ARM, in the base's object: they return the counted pointers at 0x80 and 0x84.
 #ifndef UNK_020BB914_OWN
@@ -173,9 +190,9 @@ struct Unk_020bb914 : Unk_02042750 {
 #endif
     // vf6 calls it with the two counted pointers (0x80, 0x84) as vf2 calls vf26.
 #ifndef UNK_020BB914_OWN
-    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 #else
-    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
     // REVISIT: the in-class functions' bodies are read at the end of the class, in the mode in effect there: ARM,
     // for the copies at 0x020b8b00. The members' templates were instantiated above, in the file's mode.
 #include <nitro/code32.h>

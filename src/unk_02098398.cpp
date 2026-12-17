@@ -39,7 +39,7 @@ struct Unk_02098398_Have {
     u16 unk_04;
 };
 
-struct Unk_020986b8 : Unk_02042750 {
+struct Unk_020986b8 : GameState {
     s32 unk_10;  // 1 sends, 2 receives
     s32 unk_14;  // frames
     s32 unk_18;  // the next piece to send
@@ -52,18 +52,18 @@ struct Unk_020986b8 : Unk_02042750 {
 
     Unk_020986b8();
     virtual ~Unk_020986b8();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
 };
 
-Unk_020986b8::Unk_020986b8() : Unk_02042750(0x3e, -1), unk_24(0) {
+Unk_020986b8::Unk_020986b8() : GameState(0x3e, -1), unk_24(0) {
 }
 
 Unk_020986b8::~Unk_020986b8() {
 }
 
-void Unk_020986b8::vf3(int arg) {
+void Unk_020986b8::enter(int arg) {
     unk_24 = data_020f3618->unk_D8;
     BOOL sender = FALSE;
     if (!data_020ffc5c->unk_00) {
@@ -98,7 +98,7 @@ void Unk_020986b8::vf3(int arg) {
     unk_20 = 0;
 }
 
-void Unk_020986b8::vf4(int arg) {
+void Unk_020986b8::update(int arg) {
     u32 size;
     u32 from;
     Unk_02098398_Have have;
@@ -177,6 +177,6 @@ void Unk_020986b8::vf4(int arg) {
     }
 }
 
-void Unk_020986b8::vf5(int arg) {
+void Unk_020986b8::leave(int arg) {
     unk_24 = 0;
 }

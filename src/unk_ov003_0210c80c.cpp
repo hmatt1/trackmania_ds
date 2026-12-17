@@ -2,7 +2,7 @@
 // 0x02124598..0x02124984 (.data), 0x02126e38..0x02126e40 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions of the base class and the derived classes' vf15/vf16 (ARM).
 //
-// The statistics pages: Unk_ov003_0210dd30, derived from Unk_ov003_02112a20 (src/unk_ov003_0211fbb0.h), and four
+// The statistics pages: Unk_ov003_0210dd30, derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), and four
 // classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp): Unk_ov003_0210c894 (index 0x89, the race
 // records), Unk_ov003_0210c874 (0x8a, platform), Unk_ov003_0210c854 (0x8b, puzzle) and Unk_ov003_0210c834 (0x8c,
 // performance), the pages the statistics menu (src/unk_ov003_0210c654.cpp) leads to. They differ only in vf15 and
@@ -42,23 +42,23 @@ void func_0208a380(char* dst, const char* src);
 
 void func_ov003_021021c4(char* buf, int size, s32 a, s32 mode, int i, s32 c);
 // REVISIT: as in src/unk_ov003_02100c3c.cpp.
-void func_ov003_02111978(Unk_ov003_02112a20* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
 
 // REVISIT: named after its D1 (its constructor is inline in the four derived classes' constructors).
-struct Unk_ov003_0210dd30 : Unk_ov003_02112a20 {
+struct Unk_ov003_0210dd30 : FrontEndScreen {
     s32 unk_58;  // the id of the node the pad is on (-1: none), kept by vf7; nothing reads it
 
-    Unk_ov003_0210dd30(u32 index) : Unk_ov003_02112a20(index) {}
+    Unk_ov003_0210dd30(u32 index) : FrontEndScreen(index) {}
     virtual ~Unk_ov003_0210dd30();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "FrontEnd/Screen/GenericBlankTopBG_B"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericBlankBottomBG_B"; }
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/GenericBlankTopBG_B"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottomBG_B"; }
     virtual u32 vf15() { return 0x98; }
     virtual u32 vf16() { return 0x98; }
 
@@ -119,31 +119,31 @@ static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 t) {
 Unk_ov003_0210dd30::~Unk_ov003_0210dd30() {}
 
 // REVISIT: vf3 and vf5 only call the base's (tail calls); why they exist is not known.
-void Unk_ov003_0210dd30::vf3(int arg) {
-    Unk_ov003_02112a20::vf3(arg);
+void Unk_ov003_0210dd30::enter(int arg) {
+    FrontEndScreen::enter(arg);
 }
 
-void Unk_ov003_0210dd30::vf5(int arg) {
-    Unk_ov003_02112a20::vf5(arg);
+void Unk_ov003_0210dd30::leave(int arg) {
+    FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_0210dd30::vf7(int arg) {
+void Unk_ov003_0210dd30::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 r = func_020d06f4().ptr->func_020901f8();
     // The ROM tests -1 first and puts its block last: the switch is in the `if`.
     if (r != -1) {
         switch (r) {
         case 1001:
-            vf13(0x88, 0, 0, 0, 1);
+            goTo(0x88, 0, 0, 0, 1);
             break;
         case 1004:
             if (vf15() != 0x98) {
-                vf13(vf15(), 0, 0, 0, 1);
+                goTo(vf15(), 0, 0, 0, 1);
             }
             break;
         case 1005:
             if (vf16() != 0x98) {
-                vf13(vf16(), 0, 0, 0, 1);
+                goTo(vf16(), 0, 0, 0, 1);
             }
             break;
         }
@@ -155,8 +155,8 @@ void Unk_ov003_0210dd30::vf7(int arg) {
     }
 }
 
-void Unk_ov003_0210dd30::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    switch (unk_04) {
+void Unk_ov003_0210dd30::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    switch (index) {
     case 0x89:
         a.ptr->func_0209073c(func_02091010(data_020ffc08, "StatisticsRaceRecordsTitle", data_ov003_02126e38.x,
                                            data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));

@@ -422,7 +422,7 @@ void Unk_02092da0::vf0() {
         }
         func_020a75d0(data_020ffca4);
     }
-    data_020f3634->func_020428f0(2);
+    stateMachine->loadAll(2);
     Unk_027e0ba4* p = data_027e0ba4;
     Unk_02092458_308* q = ((Unk_02092458_308**)func_ov002_02120074(data_027e0bb4)->unk_B4)[0xc2];
     func_020a7518(p);
@@ -443,7 +443,7 @@ void Unk_02092da0::vf0() {
 void Unk_02092da0::vf1() {
     delete data_ov002_0212e598;
     data_ov002_0212e598 = 0;
-    data_020f3634->func_0204288c(2);
+    stateMachine->unloadAll(2);
     data_ov002_0212e5c0->vf1();
     delete data_ov002_0212e5c0;
     data_ov002_0212e5c0 = 0;

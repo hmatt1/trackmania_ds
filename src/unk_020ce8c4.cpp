@@ -2,7 +2,7 @@
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h).
 //
 // Unk_020ced38, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x97), derived from
-// Unk_020bb914 (src/unk_020bb914.h). It keeps four names of 0x100 bytes, each behind a flag (unk_B5, unk_1B6,
+// MenuScreen (src/unk_020bb914.h). It keeps four names of 0x100 bytes, each behind a flag (unk_B5, unk_1B6,
 // unk_2B7, unk_3B8); its vf26 adds the first (a node of data_020ffcac's, with the second under it when its flag is
 // set) to the first tree, and the third and fourth as texts to the second. The static functions set the third name
 // from a text (func_020ce91c), its flag (func_020ce958), and unk_4BC/unk_4B8, which vf25 passes to vf7. The copies of
@@ -39,7 +39,7 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 
 #include <nitro/code32.h>
 
-struct Unk_020ced38 : Unk_020bb914 {
+struct Unk_020ced38 : MenuScreen {
     u8 unk_B4;
     char unk_B5[0x100];
     u8 unk_1B5;
@@ -55,14 +55,14 @@ struct Unk_020ced38 : Unk_020bb914 {
     Unk_020ced38();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_020ced38() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
-    virtual BOOL vf10();
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
-    virtual const char* vf23() { return "Editor/cell/EditorTop"; }
-    virtual void vf25(int arg);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
+    virtual BOOL onBack();
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
+    virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 
     static void func_020ce91c(const char* name);
     static void func_020ce958(u8 v);
@@ -78,21 +78,21 @@ inline const char* func_020ced38_text(const char* name) {
 }
 
 inline Unk_020ced38* func_020ced38_get() {
-    return (Unk_020ced38*)data_020f3634->func_020429f4(0x97);
+    return (Unk_020ced38*)stateMachine->getState(0x97);
 }
 
 Unk_020ced38::Unk_020ced38()
-    : Unk_020bb914(0x97), unk_B4(0), unk_1B5(0), unk_2B6(0), unk_3B7(0), unk_4B8(0), unk_4BC(0x98), unk_4C0(0) {
+    : MenuScreen(0x97), unk_B4(0), unk_1B5(0), unk_2B6(0), unk_3B7(0), unk_4B8(0), unk_4BC(0x98), unk_4C0(0) {
     unk_18 = 1;
 }
 
-void Unk_020ced38::vf3(int arg) {
-    Unk_020bb914::vf3(arg);
+void Unk_020ced38::enter(int arg) {
+    MenuScreen::enter(arg);
     unk_4C0 = 0;
 }
 
-void Unk_020ced38::vf5(int arg) {
-    Unk_020bb914::vf5(arg);
+void Unk_020ced38::leave(int arg) {
+    MenuScreen::leave(arg);
     unk_B4 = 0;
     unk_1B5 = 0;
     unk_2B6 = 0;
@@ -101,34 +101,34 @@ void Unk_020ced38::vf5(int arg) {
     unk_4BC = 0x98;
 }
 
-BOOL Unk_020ced38::vf10() {
+BOOL Unk_020ced38::onBack() {
     unk_4C0 = 1;
     return TRUE;
 }
 
-void Unk_020ced38::vf4(int arg) {
+void Unk_020ced38::update(int arg) {
     func_ov002_02105bac(data_ov002_0212e240, arg);
-    Unk_020bb914::vf4(arg);
+    MenuScreen::update(arg);
 }
 
-void Unk_020ced38::vf25(int arg) {
+void Unk_020ced38::updateScreen(int arg) {
     func_020ba594().ptr->func_020901f8();
     Unk_Ptr<Unk_02090a08> p = func_020b9428();
     s32 r = p->func_020901f8();
     if (r == 1000) {
         s32 next = unk_4BC;
         if (next == 0x98) {
-            next = unk_14;
+            next = prevScreen;
         }
-        vf7(next, unk_4B8 ? 2 : 0, 0, 0, 1);
+        goTo(next, unk_4B8 ? 2 : 0, 0, 0, 1);
         return;
     }
-    if (r == 1001 && vf10()) {
-        vf7(unk_14, unk_4B8 ? 2 : 0, 0, 0, 1);
+    if (r == 1001 && onBack()) {
+        goTo(prevScreen, unk_4B8 ? 2 : 0, 0, 0, 1);
     }
 }
 
-void Unk_020ced38::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020ced38::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffcac* c = data_020ffcac;
     Unk_020ffc08* m = data_020ffc08;
     if (unk_B4) {

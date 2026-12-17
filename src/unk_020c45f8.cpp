@@ -2,7 +2,7 @@
 // unit, all ARM code.
 //
 // Unk_020c4f0c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6e), derived from
-// Unk_020bb914 (src/unk_020bb914.h): its vf3 checks the track (the overlay-2 object at 0x0212e598) and, when
+// MenuScreen (src/unk_020bb914.h): its vf3 checks the track (the overlay-2 object at 0x0212e598) and, when
 // something is missing, its vf26 shows one of the texts "Validate1StartPiece", ...; otherwise it goes on to index
 // 0x56. The class's inline functions come first (D1, vf15, vf23, D0), then the others in the reverse of their order
 // here.
@@ -55,7 +55,7 @@ extern "C" const fx32 data_020db5d8[5] = {0x36000, 0x56000, 0x76000, 0x99000, 0x
 // ---- the unit ----
 
 
-struct Unk_020c4f0c : Unk_020bb914 {
+struct Unk_020c4f0c : MenuScreen {
     s32 unk_B4;  // what is missing (1: nothing)
     Unk_Ptr<Unk_0208fd8c> unk_B8[3];
 
@@ -63,18 +63,18 @@ struct Unk_020c4f0c : Unk_020bb914 {
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
     // Inline, in this order: their copies are the start of the object (D1, vf15, vf23, D0).
     virtual ~Unk_020c4f0c() {}
-    virtual void vf3(int arg);
-    virtual void vf11();
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
-    virtual const char* vf23() { return "Editor/cell/EditorTop"; }
-    virtual void vf25(int arg);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void enter(int arg);
+    virtual void onConfirmNoItem();
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
+    virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
-Unk_020c4f0c::Unk_020c4f0c() : Unk_020bb914(0x6e), unk_B4(0) {}
+Unk_020c4f0c::Unk_020c4f0c() : MenuScreen(0x6e), unk_B4(0) {}
 
-void Unk_020c4f0c::vf3(int arg) {
+void Unk_020c4f0c::enter(int arg) {
     unk_B4 = 1;
     Unk_020c45f8_Track* t = data_ov002_0212e598;
     Unk_020c45f8_Piece* piece = func_ov002_02113e48(t);
@@ -108,23 +108,23 @@ void Unk_020c4f0c::vf3(int arg) {
     }
     if (unk_B4 == 1) {
         data_ov002_0212e240->unk_149 = 1;
-        data_020f3634->func_020429e8(0x56);
+        stateMachine->setNextState(0x56);
         return;
     }
     func_ov002_02101e68(data_ov002_0212e240, 19, 0);
-    Unk_020bb914::vf3(arg);
+    MenuScreen::enter(arg);
 }
 
-void Unk_020c4f0c::vf25(int arg) {
+void Unk_020c4f0c::updateScreen(int arg) {
     func_ov002_02105bac(data_ov002_0212e240, arg);
-    Unk_020bb914::vf25(arg);
+    MenuScreen::updateScreen(arg);
 }
 
-void Unk_020c4f0c::vf11() {
-    vf7(0x56, 2, 0, 0, 1);
+void Unk_020c4f0c::onConfirmNoItem() {
+    goTo(0x56, 2, 0, 0, 1);
 }
 
-void Unk_020c4f0c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020c4f0c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     // REVISIT: the font set's pointer is a field of a local struct (a one-element array does the same): as a plain
     // local, used in five blocks, it takes a register below the parameters' (r5), and the ROM has it above (r8).
     // What the original held it in is not known.
@@ -158,10 +158,10 @@ void Unk_020c4f0c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
         i++;
     }
-    Unk_020bb914::vf26(a, b);
+    MenuScreen::makeMenus(a, b);
 }
 
-void Unk_020c4f0c::vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020c4f0c::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 3; i++) {
         unk_B8[i] = (Unk_0208fd8c*)0;
     }

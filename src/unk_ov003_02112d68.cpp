@@ -2,7 +2,7 @@
 // 0x02124c4c..0x02124de0 (.data), 0x02126e80..0x02126e88 (.bss): one translation unit, Thumb code but the copies of
 // vf10 and vf11 (ARM).
 //
-// The multiplayer lobby / Download Play screen: Unk_ov003_021154b8 (index 0x35), derived from Unk_ov003_02112a20
+// The multiplayer lobby / Download Play screen: Unk_ov003_021154b8 (index 0x35), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -44,7 +44,7 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 
-void func_ov003_02111908(Unk_ov003_02112a20* p);
+void func_ov003_02111908(FrontEndScreen* p);
 void func_ov003_0211bd28(Unk_027e0c00* o, s32 v);
 
 
@@ -80,7 +80,7 @@ static const char* s_strings_standin[] = {
 // REVISIT: built by the file's __sinit (0x02121b18) and read by nothing in the ROM.
 static Unk_Vec2 data_ov003_02126e80(FX32_CONST(222), 0);
 
-struct Unk_ov003_021154b8 : Unk_ov003_02112a20 {
+struct Unk_ov003_021154b8 : FrontEndScreen {
     s32 unk_58;
     s32 unk_5C;
     u8 unk_60[0x40];
@@ -108,13 +108,13 @@ struct Unk_ov003_021154b8 : Unk_ov003_02112a20 {
     s32 unk_17C[4];
 
     Unk_ov003_021154b8();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
 
     void func_ov003_02113604();
     void func_ov003_0211355c();
@@ -126,16 +126,16 @@ struct Unk_ov003_021154b8 : Unk_ov003_02112a20 {
 };
 
 #include <nitro/code32.h>
-inline const char* Unk_ov003_021154b8::vf11() { return "Frontend/Screen/GenericBlankButtonBG"; }
-inline const char* Unk_ov003_021154b8::vf10() { return "Frontend/Screen/MultiPlayerTopBG"; }
+inline const char* Unk_ov003_021154b8::bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
+inline const char* Unk_ov003_021154b8::topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
 #include <nitro/codereset.h>
 
 Unk_ov003_021154b8::Unk_ov003_021154b8()
-    : Unk_ov003_02112a20(0x35), unk_5C(1), unk_100(0), unk_104(0), unk_176(0) {}
+    : FrontEndScreen(0x35), unk_5C(1), unk_100(0), unk_104(0), unk_176(0) {}
 
 static inline Unk_020ffc08* Unk_020ffc08_get() { return data_020ffc08; }
 
-void Unk_ov003_021154b8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_021154b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08& m = *Unk_020ffc08_get();
     unk_2F = 1;
     unk_30 = 1;
@@ -190,7 +190,7 @@ void Unk_ov003_021154b8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b->func_0209073c(unk_A4);
 }
 
-void Unk_ov003_021154b8::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_021154b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_A0 = (Unk_0208e034*)0;
     unk_A4 = (Unk_0208e034*)0;
     unk_E8 = (Unk_0208fd8c*)0;
@@ -211,8 +211,8 @@ void Unk_ov003_021154b8::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_ov003_021154b8::vf3(int arg) {
-    Unk_ov003_02112a20::vf3(arg);
+void Unk_ov003_021154b8::enter(int arg) {
+    FrontEndScreen::enter(arg);
     unk_177 = 0;
     unk_FC = -1;
     unk_100 = 0;
@@ -249,9 +249,9 @@ void Unk_ov003_021154b8::vf3(int arg) {
     }
 }
 
-void Unk_ov003_021154b8::vf5(int arg) {
+void Unk_ov003_021154b8::leave(int arg) {
     data_020e54c4->vf73(0);
-    Unk_ov003_02112a20::vf5(arg);
+    FrontEndScreen::leave(arg);
 }
 
 static inline s32 get_cur_id(Unk_02090a08* tree) {
@@ -277,7 +277,7 @@ static inline u32 get_8f0(Unk_020f3618* g, int i) {
     return 0;
 }
 
-void Unk_ov003_021154b8::vf7(int arg) {
+void Unk_ov003_021154b8::updateScreen(int arg) {
     Unk_020f35ec* net = data_020f35ec;
     func_ov003_02111908(this);
     func_020d0714()->func_020901f8();
@@ -307,7 +307,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                         }
                         data_020f3618->unk_B8 = 0;
                         data_020f35ec->vf18();
-                        vf13(0x3c, 2, 0, 0, 1);
+                        goTo(0x3c, 2, 0, 0, 1);
                         return;
                     }
                     if (unk_FC == 1000 || net->vf39() == 3) {
@@ -331,7 +331,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                         net->vf18();
                         data_020f3618->unk_B8 = 0;
                         data_020f35ec->vf18();
-                        vf13(0x3c, 2, 0, 0, 1);
+                        goTo(0x3c, 2, 0, 0, 1);
                         return;
                     }
                     if ((!err && unk_FC == 1001) || inactive) {
@@ -370,7 +370,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                             } else {
                                 data_020f3618->unk_B8 = 0;
                                 data_020f35ec->vf18();
-                                vf13(0x3c, 2, 0, 0, 1);
+                                goTo(0x3c, 2, 0, 0, 1);
                             }
                         }
                     } else if (unk_FC >= 0 && unk_FC < 4) {
@@ -391,7 +391,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                     net->vf18();
                     data_020f3618->unk_B8 = 0;
                     data_020f35ec->vf18();
-                    vf13(0x3c, 2, 0, 0, 1);
+                    goTo(0x3c, 2, 0, 0, 1);
                     return;
                 }
             } else {
@@ -434,7 +434,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                             } else {
                                 data_020f3618->unk_B8 = 0;
                                 data_020f35ec->vf18();
-                                vf13(0x3c, 2, 0, 0, 1);
+                                goTo(0x3c, 2, 0, 0, 1);
                             }
                         }
                     } else if (netState == 1) {
@@ -491,7 +491,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                 net->vf18();
                 data_020f3618->unk_B8 = 0;
                 data_020f35ec->vf18();
-                vf13(0x3c, 2, 0, 0, 1);
+                goTo(0x3c, 2, 0, 0, 1);
                 return;
             }
             break;
@@ -506,7 +506,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                         }
                         data_020f3618->unk_B8 = 0;
                         data_020f35ec->vf18();
-                        vf13(0x3c, 2, 0, 0, 1);
+                        goTo(0x3c, 2, 0, 0, 1);
                         return;
                     }
                 }
@@ -536,7 +536,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                         } else {
                             data_020f3618->unk_B8 = 0;
                             data_020f35ec->vf18();
-                            vf13(0x3c, 2, 0, 0, 1);
+                            goTo(0x3c, 2, 0, 0, 1);
                         }
                     }
                 }
@@ -566,7 +566,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                 net->vf18();
                 data_020f3618->unk_B8 = 0;
                 data_020f35ec->vf18();
-                vf13(0x3c, 2, 0, 0, 1);
+                goTo(0x3c, 2, 0, 0, 1);
                 return;
             }
             break;
@@ -580,7 +580,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                         } else {
                             data_020f3618->unk_B8 = 0;
                             data_020f35ec->vf18();
-                            vf13(0x3c, 2, 0, 0, 1);
+                            goTo(0x3c, 2, 0, 0, 1);
                         }
                     }
                 }
@@ -623,7 +623,7 @@ void Unk_ov003_021154b8::vf7(int arg) {
                 net->vf18();
                 data_020f3618->unk_B8 = 0;
                 data_020f35ec->vf18();
-                vf13(0x3c, 2, 0, 0, 1);
+                goTo(0x3c, 2, 0, 0, 1);
                 return;
             }
             break;
@@ -639,16 +639,16 @@ void Unk_ov003_021154b8::vf7(int arg) {
                             }
                             data_020f3618->unk_B8 = 0;
                             data_020f35ec->vf18();
-                            vf13(0x3c, 2, 0, 0, 1);
+                            goTo(0x3c, 2, 0, 0, 1);
                             return;
                         }
                     } else {
                         func_ov003_02112fb4();
                         data_020f3618->unk_B7 = 1;
                         if (net->vf15()) {
-                            vf13(0x37, 2, 0, 0, 1);
+                            goTo(0x37, 2, 0, 0, 1);
                         } else {
-                            vf13(0x3b, 0, 0, 0, 1);
+                            goTo(0x3b, 0, 0, 0, 1);
                         }
                         return;
                     }
@@ -720,13 +720,13 @@ void Unk_ov003_021154b8::func_ov003_0211355c() {
     g->unk_B7 = 0;
     if (data_020f35ec->vf6() && data_020f35ec->vf17() == 3) {
         data_020ffc5c->func_020953c0(0);
-        vf13(0x3c, 2, 0, 0, 1);
+        goTo(0x3c, 2, 0, 0, 1);
     } else {
         data_020f35ec->vf18();
         if (unk_176) {
-            vf13(0x34, 2, 0, 0, 1);
+            goTo(0x34, 2, 0, 0, 1);
         } else {
-            vf13(0x36, 0, 0, 0, 1);
+            goTo(0x36, 0, 0, 0, 1);
         }
     }
 }

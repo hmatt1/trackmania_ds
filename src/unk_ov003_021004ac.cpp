@@ -2,7 +2,7 @@
 // copies of the inline functions (ARM).
 //
 // Unk_ov003_0210065c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 5), derived from
-// Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h): the main menu. Its vf25 makes six items ("SoloButton" leading to
+// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the main menu. Its vf25 makes six items ("SoloButton" leading to
 // 0x5c, "EditorButton" 0x67, "NetworkButton" 0x34, "ShopButton" 0x78, "ProfileButton" 0x87, "OptionsButton" 6), all
 // six shown, the first at y 7, step 26; its vf23 writes the item chosen (1..6) to the menu state data_027e0c00. The
 // object starts with the copies of its inline functions (vf10, vf11) and of its base's vf22, then its Thumb functions
@@ -30,38 +30,38 @@ void func_ov003_0211bd38(Unk_027e0c00* o, int v);
 
 // ---- the unit ----
 
-struct Unk_ov003_0210065c : Unk_ov003_0211113c {
+struct Unk_ov003_0210065c : FrontEndMenuScreen {
     Unk_ov003_0210065c();
     virtual ~Unk_ov003_0210065c();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual const char* vf10() { return "FrontEnd/Screen/ConceptTopBG"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual BOOL vf23(int i);
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/ConceptTopBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual BOOL onItemChosen(int i);
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 };
 
 #include <nitro/codereset.h>
 
-Unk_ov003_0210065c::Unk_ov003_0210065c() : Unk_ov003_0211113c(5) {}
+Unk_ov003_0210065c::Unk_ov003_0210065c() : FrontEndMenuScreen(5) {}
 
 Unk_ov003_0210065c::~Unk_ov003_0210065c() {}
 
-void Unk_ov003_0210065c::vf3(int arg) {
-    Unk_ov003_0211113c::vf3(arg);
+void Unk_ov003_0210065c::enter(int arg) {
+    FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_0210065c::vf5(int arg) {
-    Unk_ov003_0211113c::vf5(arg);
+void Unk_ov003_0210065c::leave(int arg) {
+    FrontEndMenuScreen::leave(arg);
     data_020e54c4->vf44();
 }
 
-void Unk_ov003_0210065c::vf7(int arg) {
-    Unk_ov003_0211113c::vf7(arg);
+void Unk_ov003_0210065c::updateScreen(int arg) {
+    FrontEndMenuScreen::updateScreen(arg);
 }
 
-void Unk_ov003_0210065c::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_0210065c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("SoloButton", 0x5c, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("EditorButton", 0x67, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("NetworkButton", 0x34, 0, 0, 0, 0));
@@ -73,7 +73,7 @@ void Unk_ov003_0210065c::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     p->unk_1C = FX32_CONST(26);
 }
 
-BOOL Unk_ov003_0210065c::vf23(int i) {
+BOOL Unk_ov003_0210065c::onItemChosen(int i) {
     Unk_027e0c00* o = data_027e0c00;
     switch (i) {
     case 0:

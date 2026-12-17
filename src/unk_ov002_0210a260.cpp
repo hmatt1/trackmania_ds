@@ -77,8 +77,8 @@ struct Unk_ov002_0210a6c4 : Unk_02006588 {
 
     Unk_ov002_0210a6c4();
     virtual ~Unk_ov002_0210a6c4() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
     // REVISIT: vf11 is defined in the class only because that puts its copy between the destructor copies (D1, vf11, D0) as in the ROM.
     virtual BOOL vf11() { return unk_23; }
 };
@@ -86,7 +86,7 @@ struct Unk_ov002_0210a6c4 : Unk_02006588 {
 Unk_ov002_0210a6c4::Unk_ov002_0210a6c4() : Unk_02006588(0x57) {
 }
 
-void Unk_ov002_0210a6c4::vf3(int arg) {
+void Unk_ov002_0210a6c4::enter(int arg) {
     unk_10 = 100;
     unk_23 = 1;
     unk_46 = 0;
@@ -95,7 +95,7 @@ void Unk_ov002_0210a6c4::vf3(int arg) {
         vf8(TRUE);
         func_ov002_0211b3b0(data_ov002_0212e5c0);
     } else if (arg == 35) {
-        Unk_02006588::vf3(arg);
+        Unk_02006588::enter(arg);
         if (data_020ffc58->unk_28 == 6) {
             func_ov002_0211b3b0(data_ov002_0212e5c0);
             data_020ffc60->func_0209d79c(0, 0);
@@ -106,7 +106,7 @@ void Unk_ov002_0210a6c4::vf3(int arg) {
             }
         } else {
             func_ov002_0211b320(data_ov002_0212e5c0);
-            data_020f3634->func_020429e8(88);
+            stateMachine->setNextState(88);
             u8 saved = unk_14;
             unk_14 = 0;
             data_ov002_0212e598->unk_0058->vf4(0);
@@ -118,12 +118,12 @@ void Unk_ov002_0210a6c4::vf3(int arg) {
     }
 }
 
-void Unk_ov002_0210a6c4::vf4(int arg) {
+void Unk_ov002_0210a6c4::update(int arg) {
     if (unk_47) {
         if (!data_020ffc44->unk_1D) {
             unk_47 = 0;
             func_ov002_0211b320(data_ov002_0212e5c0);
-            data_020f3634->func_020429e8(43);
+            stateMachine->setNextState(43);
         }
         return;
     }
@@ -136,7 +136,7 @@ void Unk_ov002_0210a6c4::vf4(int arg) {
             func_ov002_02115bac(p);
             func_ov002_021201e0(data_027e0bb4);
         }
-        Unk_02006588::vf4(arg);
+        Unk_02006588::update(arg);
         return;
     }
     if (p->unk_24A4 == 2) {
@@ -170,13 +170,13 @@ void Unk_ov002_0210a6c4::vf4(int arg) {
         }
         unk_23 = 0;
         unk_10 -= arg;
-        if (unk_10 <= 0 && data_020f3634->unk_1C == this) {
+        if (unk_10 <= 0 && stateMachine->current == this) {
             unk_23 = 1;
             unk_47 = 1;
             func_02091a18(data_020ffc44, 63, 63, 246);
             unk_21 = 0;
         }
     }
-    Unk_02006588::vf4(arg);
+    Unk_02006588::update(arg);
 }
 

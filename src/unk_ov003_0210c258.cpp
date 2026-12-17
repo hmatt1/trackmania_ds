@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of the inline functions (ARM).
 //
 // The data share confirmation: Unk_ov003_0210c434 (index 0x49, src/unk_ov003_0210c434.h), derived from
-// Unk_ov003_0211113c. The share host menu (src/unk_ov003_0210c0b0.cpp) gives it the track (func_ov003_0210c270: the
+// FrontEndMenuScreen. The share host menu (src/unk_ov003_0210c0b0.cpp) gives it the track (func_ov003_0210c270: the
 // record number, its item's unk_14 and the name). Its vf8 shows "NetConfirmTransferMsg" formatted with the track's
 // name and "PlayerNameHere" (a char[100] built from .rodata) on the bottom screen; its vf25 makes "YesButtonText" and
 // "NoButtonText", both leading back to unk_10, two rows, y 80, step 36.
@@ -28,12 +28,12 @@ Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int 
 
 // ---- the unit ----
 
-Unk_ov003_0210c434::Unk_ov003_0210c434() : Unk_ov003_0211113c(0x49) {}
+Unk_ov003_0210c434::Unk_ov003_0210c434() : FrontEndMenuScreen(0x49) {}
 
 Unk_ov003_0210c434::~Unk_ov003_0210c434() {}
 
-void Unk_ov003_0210c434::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_0210c434::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     Unk_020ffc08* fonts = data_020ffc08;
     char msg[255];
     char name[100] = "PlayerNameHere";
@@ -42,15 +42,15 @@ void Unk_ov003_0210c434::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_02090fa4(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
 }
 
-void Unk_ov003_0210c434::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("YesButtonText", unk_10, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("NoButtonText", unk_10, 0, 0, 0, 0));
+void Unk_ov003_0210c434::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    items->push_back(Unk_020d1c4c("YesButtonText", prevScreen, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("NoButtonText", prevScreen, 0, 0, 0, 0));
     p->unk_10 = 2;
     p->unk_18 = FX32_CONST(80);
     p->unk_1C = FX32_CONST(36);
 }
 
-BOOL Unk_ov003_0210c434::vf23(int i) {
+BOOL Unk_ov003_0210c434::onItemChosen(int i) {
     return TRUE;
 }
 

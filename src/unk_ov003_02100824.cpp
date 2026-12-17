@@ -2,7 +2,7 @@
 // copies of the inline functions (ARM).
 //
 // Unk_ov003_021009e8, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x67), derived from
-// Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h): the editor menu. Its vf25 makes three items
+// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the editor menu. Its vf25 makes three items
 // ("CreateChallengeButton" leading to 99, "LoadChallengeButton" 0x68, "ShareChallengeButton" 0x38), three shown, the
 // first at y 7, step 26, back to screen 5 (the main menu), and sets the menu state's func_ov003_0211bcf8 value to -1;
 // its vf8 adds the title "EditorMenuTitle"; its vf3 sets data_020ffc58->unk_2C to -1. The object starts with the
@@ -34,27 +34,27 @@ void func_ov003_0211bcf8(Unk_027e0c00* o, s32 v);
 
 // ---- the unit ----
 
-struct Unk_ov003_021009e8 : Unk_ov003_0211113c {
+struct Unk_ov003_021009e8 : FrontEndMenuScreen {
     Unk_ov003_021009e8();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_021009e8() {}
-    virtual void vf3(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "FrontEnd/Screen/EditorTopBG"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void enter(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/EditorTopBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 };
 
 #include <nitro/codereset.h>
 
-Unk_ov003_021009e8::Unk_ov003_021009e8() : Unk_ov003_0211113c(0x67) {}
+Unk_ov003_021009e8::Unk_ov003_021009e8() : FrontEndMenuScreen(0x67) {}
 
-void Unk_ov003_021009e8::vf3(int arg) {
-    Unk_ov003_0211113c::vf3(arg);
+void Unk_ov003_021009e8::enter(int arg) {
+    FrontEndMenuScreen::enter(arg);
     data_020ffc58->unk_2C = -1;
 }
 
-void Unk_ov003_021009e8::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_021009e8::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("CreateChallengeButton", 99, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("LoadChallengeButton", 0x68, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ShareChallengeButton", 0x38, 0, 0, 0, 0));
@@ -68,7 +68,7 @@ void Unk_ov003_021009e8::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     func_ov003_0211bcf8(data_027e0c00, -1);
 }
 
-void Unk_ov003_021009e8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_021009e8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "EditorMenuTitle"));
 }

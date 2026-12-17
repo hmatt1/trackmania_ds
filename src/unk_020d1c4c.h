@@ -1,4 +1,4 @@
-// Unk_020d1c4c: the item of overlay 3's menu screens (0x3c bytes), what Unk_ov003_0211113c::vf25 pushes into the
+// Unk_020d1c4c: the item of overlay 3's menu screens (0x3c bytes), what FrontEndMenuScreen::makeItems pushes into the
 // screen's item vector (unk_64). std::vector<Unk_020d1c4c>::push_back and its copies are in the main module
 // (src/unk_020d1bdc.cpp, 0x020d1bdc..; overlay 3 calls them from 67 places); its constructor is overlay 3's
 // 0x021111e0. The type is named after the allocator's construct (0x020d1c4c), the copy.

@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210abf0..0x0210afb4 (.text), 0x02123fd8..0x02124100 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The credits: Unk_ov003_0210af94 (index 0x53), derived from Unk_ov003_0210c048 (src/unk_ov003_0210c048.h), a screen
+// The credits: Unk_ov003_0210af94 (index 0x53), derived from ScrollingTextScreen (src/unk_ov003_0210c048.h), a screen
 // of texts that scroll up. vf15 makes the texts from the script "config/credits" (its table "credits": per line a
 // text, whether it is a text number, and the font); an empty line is a gap. vf25 (the end) fades the screens out
 // and vf4 then goes back to vf17's state (5).
@@ -28,21 +28,21 @@
 // ---- the unit ----
 
 // REVISIT: unk_88 is set by vf25 and cleared when vf4 leaves.
-struct Unk_ov003_0210af94 : Unk_ov003_0210c048 {
+struct Unk_ov003_0210af94 : ScrollingTextScreen {
     u8 unk_88;  // fading out to leave
 
     Unk_ov003_0210af94();
     virtual ~Unk_ov003_0210af94();
     virtual int vf26() { return 0; }
-    virtual s32 vf17() { return unk_10; }
-    virtual const char* vf19() { return "FrontEnd/Screen/CreditsTopBG"; }
-    virtual const char* vf18() { return "FrontEnd/Screen/TileMapOverlayBG"; }
-    virtual const char* vf20() { return "FrontEnd/Screen/CreditsBottomBG"; }
-    virtual const char* vf21() { return "FE/Cell/FrontEnd"; }
+    virtual s32 backScreen() { return prevScreen; }
+    virtual const char* topBackground() { return "FrontEnd/Screen/CreditsTopBG"; }
+    virtual const char* overlayBackground() { return "FrontEnd/Screen/TileMapOverlayBG"; }
+    virtual const char* bottomBackground() { return "FrontEnd/Screen/CreditsBottomBG"; }
+    virtual const char* spriteCells() { return "FE/Cell/FrontEnd"; }
     virtual const char* vf22() { return "CreditsTitle"; }
-    virtual void vf4(int arg);
-    virtual void vf15(std::vector<Unk_0208e034_Link>* texts);
-    virtual void vf25();
+    virtual void update(int arg);
+    virtual void makeTexts(std::vector<Unk_0208e034_Link>* texts);
+    virtual void onScrolledToEnd();
 };
 
 #include <nitro/codereset.h>
@@ -69,23 +69,23 @@ struct Unk_ov003_0210abf0_Text {
 extern "C" Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign,
                                        s32 valign, fx32 width);
 
-Unk_ov003_0210af94::Unk_ov003_0210af94() : Unk_ov003_0210c048(0x53), unk_88(0) {}
+Unk_ov003_0210af94::Unk_ov003_0210af94() : ScrollingTextScreen(0x53), unk_88(0) {}
 
 Unk_ov003_0210af94::~Unk_ov003_0210af94() {}
 
-void Unk_ov003_0210af94::vf4(int arg) {
+void Unk_ov003_0210af94::update(int arg) {
     if (unk_88 != 0) {
         if (data_020ffc44->unk_1D == 0) {
-            Unk_02042aa4* m = data_020f3634;
-            m->func_020429e8(vf17());
+            StateMachine* m = stateMachine;
+            m->setNextState(backScreen());
             unk_88 = 0;
         }
     } else {
-        Unk_ov003_02112a20::vf4(arg);
+        FrontEndScreen::update(arg);
     }
 }
 
-void Unk_ov003_0210af94::vf15(std::vector<Unk_0208e034_Link>* texts) {
+void Unk_ov003_0210af94::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
     Unk_020ffc08* m = data_020ffc08;
     Unk_020ffbe0* t = data_020ffbe0;
     texts->reserve(320);
@@ -113,7 +113,7 @@ void Unk_ov003_0210af94::vf15(std::vector<Unk_0208e034_Link>* texts) {
     }
 }
 
-void Unk_ov003_0210af94::vf25() {
+void Unk_ov003_0210af94::onScrolledToEnd() {
     func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
     unk_88 = 1;
 }

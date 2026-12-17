@@ -3,7 +3,7 @@
 // ALIGN(32), which dsd wants inside the last unit), __sinit 0x020d4374: one translation unit, Thumb code.
 //
 // Unk_020d3744, the name entry screen: one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x4a),
-// derived from overlay 3's Unk_ov003_02112a20 (src/unk_ov003_0211fbb0.h). It keeps the name typed (unk_64, at most
+// derived from overlay 3's FrontEndScreen (src/unk_ov003_0211fbb0.h). It keeps the name typed (unk_64, at most
 // unk_80 characters, the cursor unk_7C; the rest shows '_') and a copy of it from before (unk_6F); its vf8 adds the
 // title "NetShareEntryTitle", the keyboard (unk_88, from data_020ffcac) and the name's text (unk_58); its vf7 handles
 // a key: 0x100 a space, 0x101 the keyboard's vf7, 0x102 back, 1000 enter (func_020d2f14: the name is not empty, not
@@ -71,7 +71,7 @@ static Unk_Vec2 data_020ffdcc(0x80000, 0x92000);
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
 
-struct Unk_020d3744 : Unk_ov003_02112a20 {
+struct Unk_020d3744 : FrontEndScreen {
     Unk_Ptr<Unk_0208fd8c> unk_58;
     s32 unk_5C;
     s32 unk_60;
@@ -85,12 +85,12 @@ struct Unk_020d3744 : Unk_ov003_02112a20 {
 
     Unk_020d3744();
     virtual ~Unk_020d3744();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
 
     BOOL func_020d2f14();
     static BOOL func_020d300c(const char* name);
@@ -102,7 +102,7 @@ struct Unk_020d3744 : Unk_ov003_02112a20 {
 #include <nitro/codereset.h>
 
 Unk_020d3744::Unk_020d3744()
-    : Unk_ov003_02112a20(0x4a), unk_5C(152), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
+    : FrontEndScreen(0x4a), unk_5C(152), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
       unk_88((Unk_020aca90*)0) {
     for (u32 i = 0; i < 11; i++) {
         unk_64[i] = unk_6F[i] = 0;
@@ -113,20 +113,20 @@ Unk_020d3744::~Unk_020d3744() {
     unk_88 = (Unk_020aca90*)0;
 }
 
-void Unk_020d3744::vf3(int arg) {
+void Unk_020d3744::enter(int arg) {
     Unk_020dd5c8* g = data_020e54c4;
     unk_60 = g->vf3();
     g->vf2(4);
-    s32 old = unk_10;
-    Unk_ov003_02112a20::vf3(arg);
+    s32 old = prevScreen;
+    FrontEndScreen::enter(arg);
     unk_5C = arg;
     if (arg == 150) {
-        unk_10 = old;
+        prevScreen = old;
         unk_5C = old;
     }
 }
 
-void Unk_020d3744::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020d3744::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m = data_020ffc08;
     func_0208a388((char*)unk_6F, (char*)unk_64);
     u32 len = func_0208a390((char*)unk_64);
@@ -155,14 +155,14 @@ void Unk_020d3744::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020d3744::vf7(int arg) {
+void Unk_020d3744::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
     case 1000:
         unk_64[unk_7C] = 0;
         if (func_020d2f14()) {
-            vf13(unk_5C, 2, 0, 0, 1);
+            goTo(unk_5C, 2, 0, 0, 1);
             unk_84 = 0;
             unk_85 = 1;
         }
@@ -203,7 +203,7 @@ void Unk_020d3744::vf7(int arg) {
             }
             if (unk_80 == 1) {
                 unk_64[unk_7C] = 0;
-                vf13(unk_5C, 2, 0, 0, 1);
+                goTo(unk_5C, 2, 0, 0, 1);
                 unk_84 = 0;
             }
         }
@@ -211,16 +211,16 @@ void Unk_020d3744::vf7(int arg) {
     }
 }
 
-const char* Unk_020d3744::vf10() {
+const char* Unk_020d3744::topScreenBackground() {
     return "FrontEnd/Screen/NameEntryTopBG";
 }
 
-const char* Unk_020d3744::vf11() {
+const char* Unk_020d3744::bottomScreenBackground() {
     return "FrontEnd/Screen/NameEntryBottomBG";
 }
 
-void Unk_020d3744::vf5(int arg) {
-    Unk_ov003_02112a20::vf5(arg);
+void Unk_020d3744::leave(int arg) {
+    FrontEndScreen::leave(arg);
     unk_58 = (Unk_0208fd8c*)0;
     unk_80 = 10;
     unk_88 = (Unk_020aca90*)0;
@@ -254,15 +254,15 @@ void Unk_020d3744::vf5(int arg) {
 }
 
 void Unk_020d3744::func_020d3090(const char* name) {
-    func_0208a388((char*)((Unk_020d3744*)data_020f3634->func_020429f4(0x4a))->unk_64, name);
+    func_0208a388((char*)((Unk_020d3744*)stateMachine->getState(0x4a))->unk_64, name);
 }
 
 char* Unk_020d3744::func_020d3078() {
-    return (char*)((Unk_020d3744*)data_020f3634->func_020429f4(0x4a))->unk_64;
+    return (char*)((Unk_020d3744*)stateMachine->getState(0x4a))->unk_64;
 }
 
 u8 Unk_020d3744::func_020d305c() {
-    return ((Unk_020d3744*)data_020f3634->func_020429f4(0x4a))->unk_84;
+    return ((Unk_020d3744*)stateMachine->getState(0x4a))->unk_84;
 }
 
 BOOL Unk_020d3744::func_020d300c(const char* name) {
@@ -301,7 +301,7 @@ BOOL Unk_020d3744::func_020d2f14() {
         func_ov003_0211b594(1);
         unk_84 = 1;
         unk_85 = 0;
-        data_020f3634->func_020429e8(150);
+        stateMachine->setNextState(150);
         return FALSE;
     }
     return TRUE;

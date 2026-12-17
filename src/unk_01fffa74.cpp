@@ -190,7 +190,7 @@ extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
     if (p->unk_2490 != 0) {
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
         func_02097604(p->unk_2490, 0, 5, 0);
-        data_020f3634->func_020429e8(0x55);
+        stateMachine->setNextState(0x55);
         data_020f35d0->unk_2C[1] = 1;
         return;
     }
@@ -200,12 +200,12 @@ extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
     if (idx < 0) {
         idx = players->unk_34;
     }
-    // REVISIT: the HUD read after the player and data_020f3634 only for the ROM's registers.
+    // REVISIT: the HUD read after the player and stateMachine only for the ROM's registers.
     Unk_01fffa74_Player* pl = Unk_01fffa74_player(players, idx);
-    Unk_02042aa4* st = data_020f3634;
+    StateMachine* st = stateMachine;
     Unk_01fffa74_Hud* hud = data_ov002_0212e5c0;
     if (cameraManagerGetMainKind(cameraManager)) {
-        u32 s = st->unk_1C->unk_04;
+        u32 s = st->current->index;
         if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->unk_24A4 != 2 && p->unk_0058 != 0 &&
             p->unk_0058->vf11()) {
             if (keys->vf4(p->unk_24B8)) {

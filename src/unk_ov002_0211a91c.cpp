@@ -469,7 +469,7 @@ void func_ov002_0211d144(Unk_0212e5c0* p, u32 sel) {
     Unk_ov002_0212e598* race = data_ov002_0212e598;
     u32 t = race->unk_24AC - race->unk_58->unk_1C;
     u32 best = 0;
-    Unk_02042750* o = data_020f3634->func_020429f4(0x29);
+    GameState* o = stateMachine->getState(0x29);
     if (o != 0) {
         Unk_0209f3d8* gh = ((Unk_020b39f4*)o)->func_020b273c();
         if (gh != 0) {

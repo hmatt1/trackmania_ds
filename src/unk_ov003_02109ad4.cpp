@@ -1,7 +1,7 @@
 // Overlay 3, 0x02109ad4..0x0210a0f0 (.text), 0x0212180c..0x02121814 (.rodata), 0x02123cc4..0x02123dc4 (.data): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The control options menu: Unk_ov003_0210a0b8 (index 10), derived from Unk_ov003_02112a20
+// The control options menu: Unk_ov003_0210a0b8 (index 10), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Two choice nodes: the hand (unk_64, "ControlRight"/"ControlLeft") and the rumble
 // (unk_68, "RumbleOn"/"RumbleOff", or only "RumbleNotFound" without a Rumble Pak). vf3 shows the player's profile
 // (unk_0C, unk_0F); vf7 rumbles once when the rumble is turned on, and goes back to the options (6) on 1000 (keeping
@@ -35,8 +35,8 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 void func_020afa08(Unk_020b00a4* p, u8 v);
 void func_020afa20(Unk_020b00a4* p, u8 v);
 
-// REVISIT: a non-virtual function of Unk_ov003_02112a20 (its object, Thumb); its real form is not known.
-void func_ov003_02111908(Unk_ov003_02112a20* p);
+// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
+void func_ov003_02111908(FrontEndScreen* p);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
@@ -44,7 +44,7 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_0210a0b8 : Unk_ov003_02112a20 {
+struct Unk_ov003_0210a0b8 : FrontEndScreen {
     u8 unk_58;
     u8 unk_59;                     // leaving with 1000: write the choices to the profile
     s32 unk_5C;                    // the node the pad is on
@@ -55,13 +55,13 @@ struct Unk_ov003_0210a0b8 : Unk_ov003_02112a20 {
 
     Unk_ov003_0210a0b8();
     virtual ~Unk_ov003_0210a0b8();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
 };
 
 // the choice nodes' heights
@@ -80,7 +80,7 @@ static inline s32 Unk_ov003_02109ad4_id(Unk_02090a08* tree) {
     return n.ptr != 0 ? n->unk_08 : -1;
 }
 
-Unk_ov003_0210a0b8::Unk_ov003_0210a0b8() : Unk_ov003_02112a20(10), unk_58(0), unk_59(0), unk_5C(0) {
+Unk_ov003_0210a0b8::Unk_ov003_0210a0b8() : FrontEndScreen(10), unk_58(0), unk_59(0), unk_5C(0) {
     for (int i = 0; i < 2; i++) {
         unk_6C[i] = -1;
     }
@@ -88,8 +88,8 @@ Unk_ov003_0210a0b8::Unk_ov003_0210a0b8() : Unk_ov003_02112a20(10), unk_58(0), un
 
 Unk_ov003_0210a0b8::~Unk_ov003_0210a0b8() {}
 
-void Unk_ov003_0210a0b8::vf3(int arg) {
-    Unk_ov003_02112a20::vf3(arg);
+void Unk_ov003_0210a0b8::enter(int arg) {
+    FrontEndScreen::enter(arg);
     Unk_020b00a4* p = Unk_ov003_02109ad4_profile();
     unk_64->func_0208ea54(p->unk_0C == 0);
     if (Unk_02091cd0_get()->vf4()) {
@@ -101,7 +101,7 @@ void Unk_ov003_0210a0b8::vf3(int arg) {
     }
 }
 
-void Unk_ov003_0210a0b8::vf5(int arg) {
+void Unk_ov003_0210a0b8::leave(int arg) {
     if (unk_59 != 0) {
         Unk_020b00a4* p = Unk_ov003_02109ad4_profile();
         func_020afa20(p, unk_64->unk_A0 == 0);
@@ -110,20 +110,20 @@ void Unk_ov003_0210a0b8::vf5(int arg) {
         }
     }
     Unk_02091cd0_get()->vf3();
-    Unk_ov003_02112a20::vf5(arg);
+    FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_0210a0b8::vf7(int arg) {
+void Unk_ov003_0210a0b8::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
     case 1000:
         unk_59 = 1;
-        vf13(6, 0, 0, 0, 1);
+        goTo(6, 0, 0, 0, 1);
         break;
     case 1001:
         unk_59 = 0;
-        vf13(6, 0, 0, 0, 1);
+        goTo(6, 0, 0, 0, 1);
         break;
     case -1: {
         s32 id = Unk_ov003_02109ad4_id(func_020d06f4().ptr);
@@ -149,7 +149,7 @@ void Unk_ov003_0210a0b8::vf7(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_0210a0b8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_0210a0b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "ControlOptionsMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
     unk_64 = new Unk_0208f1e8(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
@@ -171,18 +171,18 @@ void Unk_ov003_0210a0b8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
 }
 
-void Unk_ov003_0210a0b8::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_0210a0b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_64 = (Unk_0208f1e8*)0;
     unk_68 = (Unk_0208f1e8*)0;
 }
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_0210a0b8::vf11() {
+inline const char* Unk_ov003_0210a0b8::bottomScreenBackground() {
     return "FrontEnd/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_0210a0b8::vf10() {
+inline const char* Unk_ov003_0210a0b8::topScreenBackground() {
     return "FrontEnd/Screen/ControlsTopBG";
 }
 

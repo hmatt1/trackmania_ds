@@ -1,7 +1,7 @@
 // Overlay 3, 0x02117794..0x02117e0c (.text), 0x02125284..0x021253fc (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The delete data screen: Unk_ov003_02117dd8 (index 0xd), derived from Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h),
+// The delete data screen: Unk_ov003_02117dd8 (index 0xd), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
 // which asks twice ("DataDelete...Msg1", then "...Msg2") before deleting what func_ov003_021177f4 told it: a profile
 // (1, 2: the profile unk_F4), the custom tracks (3) or all (4: the three profiles and the custom tracks). Its two
 // items are "DeleteDataNo" (back to the screen it came from, unk_E8) and "DeleteDataYes" (0xd again for the second
@@ -38,7 +38,7 @@ void func_020af948(Unk_020b00a4* p, const char* s);
 
 // ---- the unit ----
 
-struct Unk_ov003_02117dd8 : Unk_ov003_0211113c {
+struct Unk_ov003_02117dd8 : FrontEndMenuScreen {
     s32 unk_E8;  // the screen to go back to
     u8 unk_EC;   // the first question was answered
     s32 unk_F0;  // what to delete: 1, 2 the profile unk_F4, 3 the custom tracks, 4 all
@@ -47,13 +47,13 @@ struct Unk_ov003_02117dd8 : Unk_ov003_0211113c {
     Unk_ov003_02117dd8();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_02117dd8() {}
-    virtual void vf3(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericBlankBottom_1bit"; }
-    virtual BOOL vf23(int i);
-    virtual BOOL vf24();
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void enter(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottom_1bit"; }
+    virtual BOOL onItemChosen(int i);
+    virtual BOOL onBack();
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 };
 
 #include <nitro/codereset.h>
@@ -72,16 +72,16 @@ static inline void Unk_ov003_02117794_clear(u8 k) {
     q->profile = cur;
 }
 
-Unk_ov003_02117dd8::Unk_ov003_02117dd8() : Unk_ov003_0211113c(0xd), unk_E8(0x98), unk_EC(0), unk_F0(0), unk_F4(0xff) {}
+Unk_ov003_02117dd8::Unk_ov003_02117dd8() : FrontEndMenuScreen(0xd), unk_E8(0x98), unk_EC(0), unk_F0(0), unk_F4(0xff) {}
 
-void Unk_ov003_02117dd8::vf3(int arg) {
+void Unk_ov003_02117dd8::enter(int arg) {
     if (arg != 0xd) {
         unk_E8 = arg;
     }
-    Unk_ov003_0211113c::vf3(arg);
+    FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_02117dd8::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_02117dd8::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("DeleteDataNo", unk_E8, 0, 0, 0, 0));
     if (unk_EC != 0) {
         items->push_back(Unk_020d1c4c("DeleteDataYes", unk_E8, 0, 0, 0, 0));
@@ -99,8 +99,8 @@ void Unk_ov003_02117dd8::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     p->unk_14 = 1;
 }
 
-void Unk_ov003_02117dd8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_02117dd8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "DataMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
     const char* msg;
@@ -134,7 +134,7 @@ void Unk_ov003_02117dd8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_02091010(data_020ffc08, msg, FX32_CONST(128), FX32_CONST(40), 1, 1, 0, FX32_CONST(252)));
 }
 
-BOOL Unk_ov003_02117dd8::vf23(int i) {
+BOOL Unk_ov003_02117dd8::onItemChosen(int i) {
     if (i == 0) {
         unk_EC = 0;
         unk_F0 = 0;
@@ -149,7 +149,7 @@ BOOL Unk_ov003_02117dd8::vf23(int i) {
             unk_F0 = 0;
             unk_F4 = 0xff;
             func_0209763c(0x90, 1, 0, 3);
-            vf13(0x55, 2, 0, 0, 1);
+            goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         case 2:
             for (u8 k = 0; k < 3; k++) {
@@ -159,7 +159,7 @@ BOOL Unk_ov003_02117dd8::vf23(int i) {
             unk_F0 = 0;
             unk_F4 = 0xff;
             func_0209763c(unk_E8, 1, 0, 3);
-            vf13(0x55, 2, 0, 0, 1);
+            goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         case 3:
             for (int k = data_020ffdc8->func_020d1ad8() - 1; k >= 0; k--) {
@@ -169,7 +169,7 @@ BOOL Unk_ov003_02117dd8::vf23(int i) {
             unk_F0 = 0;
             unk_F4 = 0xff;
             func_0209763c(unk_E8, 1, 0, 3);
-            vf13(0x55, 2, 0, 0, 1);
+            goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         case 4:
             for (u8 k = 0; k < 3; k++) {
@@ -182,14 +182,14 @@ BOOL Unk_ov003_02117dd8::vf23(int i) {
             unk_F0 = 0;
             unk_F4 = 0xff;
             func_0209763c(unk_E8, 1, 0, 3);
-            vf13(0x55, 2, 0, 0, 1);
+            goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         }
     }
     return TRUE;
 }
 
-BOOL Unk_ov003_02117dd8::vf24() {
+BOOL Unk_ov003_02117dd8::onBack() {
     unk_EC = 0;
     unk_F0 = 0;
     unk_F4 = 0xff;
@@ -198,7 +198,7 @@ BOOL Unk_ov003_02117dd8::vf24() {
 
 // Tells the delete data screen (0xd) what to delete (unk_F0) and which profile (unk_F4).
 extern "C" void func_ov003_021177f4(s32 what, u8 profile) {
-    Unk_ov003_02117dd8* s = (Unk_ov003_02117dd8*)data_020f3634->func_020429f4(0xd);
+    Unk_ov003_02117dd8* s = (Unk_ov003_02117dd8*)stateMachine->getState(0xd);
     s->unk_F0 = what;
     s->unk_F4 = profile;
     s->unk_EC = 0;

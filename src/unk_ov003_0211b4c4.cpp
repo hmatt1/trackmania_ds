@@ -2,9 +2,9 @@
 // 0x021263f8..0x02126464 (.data), 0x02126e88..0x02126e90 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions (D1, vf11, D0: ARM).
 //
-// The message screen: Unk_ov003_0211badc (index 0x96), derived from Unk_ov003_02112a20 (src/unk_ov003_0211fbb0.h).
+// The message screen: Unk_ov003_0211badc (index 0x96), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h).
 // Other screens fill it in before going to it through the C functions at the end of this file (each gets the screen
-// from data_020f3634): a title (unk_58/unk_59), a second text on the top screen (unk_159/unk_15A, shown under the
+// from stateMachine): a title (unk_58/unk_59), a second text on the top screen (unk_159/unk_15A, shown under the
 // title, or as a text of its own where unk_464 is set), two lines on the bottom screen (unk_25A/unk_25B,
 // unk_35B/unk_35C), each a string or a text's name, and the screen keys 1000 and 1001 lead to (unk_460, 0x98: back to
 // unk_10) with its vf13 argument (unk_45C). vf5 clears them all when it is left.
@@ -41,7 +41,7 @@ Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int 
 
 // ---- the unit ----
 
-struct Unk_ov003_0211badc : Unk_ov003_02112a20 {
+struct Unk_ov003_0211badc : FrontEndScreen {
     u8 unk_58;           // the title is shown
     char unk_59[0x100];  // the title
     u8 unk_159;          // the second text is shown
@@ -56,10 +56,10 @@ struct Unk_ov003_0211badc : Unk_ov003_02112a20 {
 
     Unk_ov003_0211badc();
     virtual ~Unk_ov003_0211badc() {}
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericBlankButtonBG"; }
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankButtonBG"; }
 };
 
 #include <nitro/codereset.h>
@@ -68,10 +68,10 @@ struct Unk_ov003_0211badc : Unk_ov003_02112a20 {
 static Unk_Vec2 s_pos(FX32_CONST(128), FX32_CONST(146));
 
 static inline Unk_ov003_0211badc* Unk_ov003_0211b4c4_screen() {
-    return (Unk_ov003_0211badc*)data_020f3634->func_020429f4(0x96);
+    return (Unk_ov003_0211badc*)stateMachine->getState(0x96);
 }
 
-Unk_ov003_0211badc::Unk_ov003_0211badc() : Unk_ov003_02112a20(0x96) {
+Unk_ov003_0211badc::Unk_ov003_0211badc() : FrontEndScreen(0x96) {
     unk_58 = 0;
     unk_159 = 0;
     unk_25A = 0;
@@ -81,8 +81,8 @@ Unk_ov003_0211badc::Unk_ov003_0211badc() : Unk_ov003_02112a20(0x96) {
     unk_464 = 0;
 }
 
-void Unk_ov003_0211badc::vf5(int arg) {
-    Unk_ov003_02112a20::vf5(arg);
+void Unk_ov003_0211badc::leave(int arg) {
+    FrontEndScreen::leave(arg);
     unk_58 = 0;
     unk_159 = 0;
     unk_25A = 0;
@@ -92,21 +92,21 @@ void Unk_ov003_0211badc::vf5(int arg) {
     unk_464 = 0;
 }
 
-void Unk_ov003_0211badc::vf7(int arg) {
+void Unk_ov003_0211badc::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     Unk_Ptr<Unk_02090a08> bottom = func_020d06f4();
     s32 key = bottom->func_020901f8();
     if ((u32)(key - 1000) <= 1) {
         s32 next = unk_460;
         if (next == 0x98) {
-            next = unk_10;
+            next = prevScreen;
         }
-        vf13(next, unk_45C ? 2 : 0, 0, 0, 1);
+        goTo(next, unk_45C ? 2 : 0, 0, 0, 1);
         return;
     }
 }
 
-void Unk_ov003_0211badc::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_0211badc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffcac* c = data_020ffcac;
     Unk_020ffc08* fonts = data_020ffc08;
     if (unk_58) {

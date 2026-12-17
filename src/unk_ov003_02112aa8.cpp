@@ -42,18 +42,18 @@ s32 func_ov003_0211bd30(Unk_027e0c00* o);
 // ---- the unit ----
 
 #include <nitro/code32.h>
-struct Unk_ov003_02112d48 : Unk_02042750 {
+struct Unk_ov003_02112d48 : GameState {
     Unk_ov003_02112d48();
     // REVISIT: inline for the copies' place and mode (ARM, at the start of the object).
     virtual ~Unk_ov003_02112d48() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg) {}
+    virtual void enter(int arg);
+    virtual void update(int arg) {}
 };
 #include <nitro/codereset.h>
 
-Unk_ov003_02112d48::Unk_ov003_02112d48() : Unk_02042750(0x5b, 1) {}
+Unk_ov003_02112d48::Unk_ov003_02112d48() : GameState(0x5b, 1) {}
 
-void Unk_ov003_02112d48::vf3(int arg) {
+void Unk_ov003_02112d48::enter(int arg) {
     Unk_027e0c00* o = data_027e0c00;
     // The order of the declarations is the order of the stack slots (the three numbers below the pointers).
     s32 env;

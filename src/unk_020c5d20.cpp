@@ -1,7 +1,7 @@
 // 0x020c5d20..0x020c6010 (.text), 0x020e4104..0x020e4218 (.data): one translation unit, ARM code then Thumb code.
 //
 // Unk_020c5ff8, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from overlay 3's
-// Unk_ov003_0211fbb0 (src/unk_ov003_0211fbb0.h) with the index 0x68. Its vf10 and vf11 return the names
+// FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h) with the index 0x68. Its vf10 and vf11 return the names
 // "FrontEnd/Screen/SaveLoadChallengeTopBG" and "FrontEnd/Screen/ShopFourButtonBottomBG"; its vf8 adds a node made
 // from "LoadChallengeButton"; its vf23 reads record i of data_020ffdc8 (its items' unk_10) into data_027e0c00; its vf3
 // looks for a record whose func_020936dc is true and shows "LoadChallengeNoTracksTitle" and
@@ -51,23 +51,23 @@ void func_ov003_0211b714(int a, int b);
 
 // ---- the unit ----
 
-struct Unk_020c5ff8 : Unk_ov003_0211fbb0 {
+struct Unk_020c5ff8 : FrontEndSavedTrackScreen {
     Unk_020c5ff8();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_020c5ff8() {}
-    virtual void vf3(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "FrontEnd/Screen/SaveLoadChallengeTopBG"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
-    virtual BOOL vf23(int i);
+    virtual void enter(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/SaveLoadChallengeTopBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
+    virtual BOOL onItemChosen(int i);
     virtual int vf27();
 };
 
 #include <nitro/codereset.h>
 
-Unk_020c5ff8::Unk_020c5ff8() : Unk_ov003_0211fbb0(0x68) {}
+Unk_020c5ff8::Unk_020c5ff8() : FrontEndSavedTrackScreen(0x68) {}
 
-void Unk_020c5ff8::vf3(int arg) {
+void Unk_020c5ff8::enter(int arg) {
     if (arg == 92) {
         unk_E8 = 1;
     } else {
@@ -107,22 +107,22 @@ void Unk_020c5ff8::vf3(int arg) {
         func_ov003_0211b68c(0);
         func_ov003_0211b610(1);
         func_ov003_0211b594(0);
-        data_020f3634->func_020429e8(150);
+        stateMachine->setNextState(150);
         return;
     }
-    Unk_ov003_0211fbb0::vf3(arg);
+    FrontEndSavedTrackScreen::enter(arg);
     if ((arg != 103 && arg != 92) || arg == 104) {
-        unk_10 = 92;
-        unk_7C.unk_04 = unk_10;
+        prevScreen = 92;
+        unk_7C.unk_04 = prevScreen;
     }
 }
 
-void Unk_020c5ff8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211fbb0::vf8(a, b);
+void Unk_020c5ff8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndSavedTrackScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "LoadChallengeButton"));
 }
 
-BOOL Unk_020c5ff8::vf23(int i) {
+BOOL Unk_020c5ff8::onItemChosen(int i) {
     Unk_020d1c4c* it = &unk_64[i];
     data_020ffc58->unk_2C = it->unk_10;
     Unk_02093828 rec;

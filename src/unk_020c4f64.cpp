@@ -1,7 +1,7 @@
 // 0x020c4f64..0x020c5718 (.text), 0x020e3f18..0x020e4018 (.data): one translation unit, all ARM code.
 //
 // Unk_020c56ec, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x58), derived from
-// Unk_020bb914 (src/unk_020bb914.h), with a slot of its own (vf28). Its vf15 adds five items ("GhostAll", "GhostGold",
+// MenuScreen (src/unk_020bb914.h), with a slot of its own (vf28). Its vf15 adds five items ("GhostAll", "GhostGold",
 // "GhostSilver", "GhostBronze", "GhostNone"), each with a time written as minutes:seconds:hundredths (func_020c4fac);
 // its vf26 adds the title "SelectGhostTitle" and a text made by overlay 2. vf3 and vf5 tell the players (overlay 2's
 // data_027e0bb4) which of them are on. The functions come in the reverse of their order here, after the destructor's
@@ -47,26 +47,26 @@ void func_ov002_02115bac(Unk_ov002_0212e598* p);
 
 // ---- the unit ----
 
-struct Unk_020c56ec : Unk_020bb914 {
+struct Unk_020c56ec : MenuScreen {
     u32 unk_B4;
 
     Unk_020c56ec();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
     virtual ~Unk_020c56ec() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* items);
 
     void func_020c4fac(fx32 time, char* buf);
 };
 
-Unk_020c56ec::Unk_020c56ec() : Unk_020bb914(0x58), unk_B4(0) {}
+Unk_020c56ec::Unk_020c56ec() : MenuScreen(0x58), unk_B4(0) {}
 
-void Unk_020c56ec::vf3(int arg) {
-    Unk_020bb914::vf3(arg);
+void Unk_020c56ec::enter(int arg) {
+    MenuScreen::enter(arg);
     Unk_0212e5c0* p = data_ov002_0212e5c0;
     func_ov002_0211b50c(p);
     func_ov002_0211b320(p);
@@ -77,9 +77,9 @@ void Unk_020c56ec::vf3(int arg) {
     }
 }
 
-void Unk_020c56ec::vf5(int arg) {
+void Unk_020c56ec::leave(int arg) {
     u32 mask = 0;
-    switch (unk_10) {
+    switch (selected) {
     case 0:
         mask = 7;
         break;
@@ -101,23 +101,23 @@ void Unk_020c56ec::vf5(int arg) {
             e->vf4((mask & (1 << i)) ? 1 : 0);
         }
     }
-    func_ov002_0211b318(data_ov002_0212e5c0, unk_10);
+    func_ov002_0211b318(data_ov002_0212e5c0, selected);
     func_ov002_0211ab18(data_ov002_0212e5c0, 0, 0, 1);
     Unk_0212e5c0* p = data_ov002_0212e5c0;
     func_ov002_0211b66c(p);
     func_ov002_0211b3b0(p);
     func_ov002_02115bac(data_ov002_0212e598);
-    unk_B4 = unk_10;
-    Unk_020bb914::vf5(arg);
+    unk_B4 = selected;
+    MenuScreen::leave(arg);
 }
 
-void Unk_020c56ec::vf4(int arg) {
+void Unk_020c56ec::update(int arg) {
     func_01fffa74(data_ov002_0212e598);
-    Unk_020bb914::vf4(arg);
+    MenuScreen::update(arg);
 }
 
-void Unk_020c56ec::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020bb914::vf26(a, b);
+void Unk_020c56ec::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    MenuScreen::makeMenus(a, b);
     Unk_Ptr<Unk_0208fd8c> title = func_02091010(data_020ffc08, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
     a.ptr->func_0209073c(func_0208f868(title.get()));
     char text[30];
@@ -138,7 +138,7 @@ inline void func_020c5174_inline(SaveTables* m, Unk_020ffc58* s, s32* out) {
     ((Unk_020cc8b0*)e)->func_020cbf78(a, b, c);
 }
 
-void Unk_020c56ec::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020c56ec::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     s32 gold;
     s32 silver;
     s32 bronze;

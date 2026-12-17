@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210844c..0x02109098 (.text), 0x021238a0..0x02123984 (.data), 0x02126e0c..0x02126e10 (.bss): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The send track screen's sending side: Unk_ov003_02109074 (index 0x46), derived from Unk_ov003_02112a20
+// The send track screen's sending side: Unk_ov003_02109074 (index 0x46), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). vf3 makes the wireless layer (data_020f35ec) offer the track chosen in the share host
 // menu (data_ov003_02126e0c, src/unk_ov003_0210c0b0.cpp) as a game (func_02108580); a client that connects (state
 // 4) is sent the track in 0x100-byte pieces (func_02108464, message 0x14) until it answers (message 0x15), then
@@ -61,7 +61,7 @@ struct Unk_ov003_02109074_Info {
     u8 unk_0C[2];
 };
 
-struct Unk_ov003_02109074 : Unk_ov003_02112a20 {
+struct Unk_ov003_02109074 : FrontEndScreen {
     s32 unk_58;                    // 0 no track, 3 waiting for a client, 4 connecting, 5 sending, 6 done
     s32 unk_5C;                    // the key (1000, 1001), -1: none
     u8 unk_60;                     // leaving (waits for the trees to stop moving)
@@ -78,12 +78,12 @@ struct Unk_ov003_02109074 : Unk_ov003_02112a20 {
 
     Unk_ov003_02109074();
     virtual ~Unk_ov003_02109074();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
 
     BOOL func_02108464();
     void func_02108580();
@@ -92,17 +92,17 @@ struct Unk_ov003_02109074 : Unk_ov003_02112a20 {
 // the share host menu's record (the track to send)
 s32 data_ov003_02126e0c;
 
-Unk_ov003_02109074::Unk_ov003_02109074() : Unk_ov003_02112a20(0x46), unk_7C(0) {}
+Unk_ov003_02109074::Unk_ov003_02109074() : FrontEndScreen(0x46), unk_7C(0) {}
 
 Unk_ov003_02109074::~Unk_ov003_02109074() {}
 
-void Unk_ov003_02109074::vf3(int arg) {
+void Unk_ov003_02109074::enter(int arg) {
     int has = data_020ffdc8->func_020d1ad8();
     if (has != 0 && arg != 0x48) {
-        data_020f3634->func_020429e8(0x48);
+        stateMachine->setNextState(0x48);
         return;
     }
-    Unk_ov003_02112a20::vf3(arg);
+    FrontEndScreen::enter(arg);
     unk_30 = 0;
     unk_31 = 1;
     unk_32 = 0;
@@ -128,15 +128,15 @@ void Unk_ov003_02109074::vf3(int arg) {
     func_02108580();
 }
 
-void Unk_ov003_02109074::vf5(int arg) {
-    Unk_ov003_02112a20::vf5(arg);
+void Unk_ov003_02109074::leave(int arg) {
+    FrontEndScreen::leave(arg);
     unk_70 = (Unk_0208fd8c*)0;
     unk_6C = (Unk_0208fd8c*)0;
     unk_64 = (Unk_0208e034*)0;
     unk_68 = (Unk_0208e034*)0;
 }
 
-void Unk_ov003_02109074::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_02109074::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m = data_020ffc08;
     unk_2F = 1;
     unk_30 = 1;
@@ -155,7 +155,7 @@ void Unk_ov003_02109074::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 
 static void Unk_ov003_0210844c_done(Unk_ov003_02109074* s);
 
-void Unk_ov003_02109074::vf7(int arg) {
+void Unk_ov003_02109074::updateScreen(int arg) {
     Unk_020f35ec* w = data_020f35ec;
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
@@ -168,7 +168,7 @@ void Unk_ov003_02109074::vf7(int arg) {
     case 0:
         if (unk_60 != 0) {
             if (!func_020d06f4()->unk_08->func_0208c558() && !func_020d0714()->unk_08->func_0208c558()) {
-                vf13(0x38, 0, 0, 0, 1);
+                goTo(0x38, 0, 0, 0, 1);
                 return;
             }
         } else if (unk_5C == 1001) {
@@ -180,13 +180,13 @@ void Unk_ov003_02109074::vf7(int arg) {
     case 3:
         if (lost) {
             data_020f35ec->vf18();
-            vf13(0x3c, 2, 0, 0, 1);
+            goTo(0x3c, 2, 0, 0, 1);
             return;
         }
         if (unk_60 != 0) {
             if (!func_020d06f4()->unk_08->func_0208c558() && !func_020d0714()->unk_08->func_0208c558()) {
                 if (unk_5C == 1001) {
-                    vf13(0x38, 0, 0, 0, 1);
+                    goTo(0x38, 0, 0, 0, 1);
                     return;
                 }
                 unk_70->func_0208c4d8(0);
@@ -232,7 +232,7 @@ void Unk_ov003_02109074::vf7(int arg) {
         unk_7C--;
         if (unk_7C == 0) {
             data_020f35ec->vf18();
-            vf13(0x3c, 2, 0, 0, 1);
+            goTo(0x3c, 2, 0, 0, 1);
             return;
         }
         break;
@@ -240,7 +240,7 @@ void Unk_ov003_02109074::vf7(int arg) {
         if (unk_60 != 0) {
             if (lost) {
                 if (!func_020d06f4()->unk_08->func_0208c558() && !func_020d0714()->unk_08->func_0208c558()) {
-                    vf13(0x38, 0, 0, 0, 1);
+                    goTo(0x38, 0, 0, 0, 1);
                     return;
                 }
             }
@@ -258,14 +258,14 @@ void Unk_ov003_02109074::vf7(int arg) {
             }
             if (lost) {
                 w->vf18();
-                vf13(0x3c, 0, 0, 0, 1);
+                goTo(0x3c, 0, 0, 0, 1);
                 return;
             }
         }
         break;
     case 6:
         if (key == 1000) {
-            vf13(0x38, 0, 0, 0, 1);
+            goTo(0x38, 0, 0, 0, 1);
         }
         break;
     }
@@ -359,11 +359,11 @@ static void Unk_ov003_0210844c_done(Unk_ov003_02109074* s) {
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_02109074::vf11() {
+inline const char* Unk_ov003_02109074::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_02109074::vf10() {
+inline const char* Unk_ov003_02109074::topScreenBackground() {
     return "Frontend/Screen/SendTrackTopBG";
 }
 

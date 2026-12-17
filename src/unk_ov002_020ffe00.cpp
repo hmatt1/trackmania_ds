@@ -1,7 +1,7 @@
 // Overlay 2, 0x020ffe00..0x021019d8 (.text), 0x0212c740..0x0212c870 (.data): one translation unit, all ARM code.
 //
 // Unk_ov002_0210199c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x50), derived from
-// Unk_020bb914 (src/unk_020bb914.h): the pause screen. Its items depend on the game mode (data_020ffc58->unk_10):
+// MenuScreen (src/unk_020bb914.h): the pause screen. Its items depend on the game mode (data_020ffc58->unk_10):
 // "ResumeMsg", "RetireMsg", "DropOutMsg", "RestartRaceMsg", "EditorMsg", "ChangeTrackMsg", "SkipTrackMsg",
 // "QuitMsg" (which asks "QuitConfirmMsg" on screen 0x51 first). In a network race (data_020f3618->unk_B7) the
 // players' pauses are kept in step. The functions come in the reverse of their order here, after the destructor's
@@ -100,7 +100,7 @@ void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
 
 // ---- the unit ----
 
-struct Unk_ov002_0210199c : Unk_020bb914 {
+struct Unk_ov002_0210199c : MenuScreen {
     u32 unk_B4;  // the item chosen (vf9)
     u8 unk_B8;   // from the object of index 0x56 (mode 7)
     u8 unk_B9;   // set by vf10
@@ -112,15 +112,15 @@ struct Unk_ov002_0210199c : Unk_020bb914 {
     Unk_ov002_0210199c();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
     virtual ~Unk_ov002_0210199c() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual BOOL vf9(u32 i);
-    virtual BOOL vf10();
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual const char* vf19();
-    virtual const char* vf20();
-    virtual void vf25(int arg);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual BOOL onItemChosen(u32 i);
+    virtual BOOL onBack();
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* topScreenBackground();
+    virtual const char* topScreenPalette();
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 
     void func_ov002_020ffe90();
     void func_ov002_020fff9c();
@@ -129,9 +129,10 @@ struct Unk_ov002_0210199c : Unk_020bb914 {
     void func_ov002_02100884(u32 i);
 
     // Leaves the pause screen for screen `next` (0x020935ac).
-    void leave(s32 next) {
-        if (unk_14 == 0x56) {
-            data_020f3634->func_020429f4(unk_14)->vf5(5);
+    // EVIDENCE: exitPause: renamed so as not to hide GameState::leave (vf5), the slot's new name. Was leave.
+    void exitPause(s32 next) {
+        if (prevScreen == 0x56) {
+            stateMachine->getState(prevScreen)->leave(5);
         }
         data_020f35d0->unk_2C[1] = 1;
         func_020935ac(0, next, 1);
@@ -152,7 +153,7 @@ struct Unk_ov002_0210199c : Unk_020bb914 {
     }
 };
 
-Unk_ov002_0210199c::Unk_ov002_0210199c() : Unk_020bb914(0x50) {
+Unk_ov002_0210199c::Unk_ov002_0210199c() : MenuScreen(0x50) {
     unk_B4 = 0;
     unk_B9 = 0;
     unk_BA = 0;
@@ -160,7 +161,7 @@ Unk_ov002_0210199c::Unk_ov002_0210199c() : Unk_020bb914(0x50) {
     unk_BD = 0;
 }
 
-void Unk_ov002_0210199c::vf3(int arg) {
+void Unk_ov002_0210199c::enter(int arg) {
     data_020e54c4->vf78(1);
     unk_18 = 0;
     if (arg == 0x51) {
@@ -184,26 +185,26 @@ void Unk_ov002_0210199c::vf3(int arg) {
         }
         func_020a76c8(data_020ffca4);
         if (data_020ffc58->unk_10 == 7) {
-            unk_B8 = ((Unk_ov002_0210199c_56*)data_020f3634->func_020429f4(0x56))->unk_E5;
+            unk_B8 = ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->unk_E5;
             unk_18 = 1;
         }
         unk_BC = 0;
     }
     func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
-    Unk_020bb914::vf3(arg);
+    MenuScreen::enter(arg);
     unk_B4 = 0;
     unk_BD = 0;
     unk_B9 = 0;
 }
 
-void Unk_ov002_0210199c::vf5(int arg) {
+void Unk_ov002_0210199c::leave(int arg) {
     if (arg == 0x51) {
         func_020bd718("PauseMsg");
         func_020bd744(1);
         func_020bd6c0("QuitConfirmMsg");
         func_020bd6f4(1);
         func_020bd640(0);
-        BOOL restart = (unk_14 == 0x29 && unk_B4 == 1) || (unk_14 == 0x27 && unk_B4 == 1);
+        BOOL restart = (prevScreen == 0x29 && unk_B4 == 1) || (prevScreen == 0x27 && unk_B4 == 1);
         func_020bd664(!restart, data_020ffc58->unk_10 == 7);
     } else {
         if (arg == 0x56) {
@@ -217,11 +218,11 @@ void Unk_ov002_0210199c::vf5(int arg) {
         }
         func_ov002_02116ee4(data_ov002_0212e5bc, 30);
     }
-    Unk_020bb914::vf5(arg);
+    MenuScreen::leave(arg);
     data_020e54c4->vf78(0);
 }
 
-void Unk_ov002_0210199c::vf25(int arg) {
+void Unk_ov002_0210199c::updateScreen(int arg) {
     BOOL check;
     Unk_020f3618* g = data_020f3618;
     if (g->unk_B7) {
@@ -230,7 +231,7 @@ void Unk_ov002_0210199c::vf25(int arg) {
         func_ov002_0211b860(data_ov002_0212e5c0);
         if (!unk_BC && !g->unk_B4) {
             func_ov002_02100268();
-            vf7(unk_14, 0, 0, 0, 1);
+            goTo(prevScreen, 0, 0, 0, 1);
         }
         if (!data_020ffc5c->func_02095484()) {
             func_02091a18(data_020ffc44, 63, 63, 246);
@@ -253,17 +254,17 @@ void Unk_ov002_0210199c::vf25(int arg) {
         }
         return;
     }
-    Unk_020bb914::vf25(arg);
+    MenuScreen::updateScreen(arg);
     if (check && (data_020e54c0->vf4(8) || data_020e54c0->vf4(2) || unk_B9)) {
         data_020f35d8->vf8(data_020ffc08->unk_24);
         func_ov002_02100268();
-        vf7(unk_14, 0, 0, 0, 1);
+        goTo(prevScreen, 0, 0, 0, 1);
     }
     unk_B9 = 0;
 }
 
-void Unk_ov002_0210199c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020bb914::vf26(a, b);
+void Unk_ov002_0210199c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    MenuScreen::makeMenus(a, b);
     Unk_0203fb84_T<Unk_0208e034> t = func_020acbd8(data_020ffcac, "PauseMsg");
     a.ptr->func_0209073c(func_0208f868(t.ptr));
     BOOL show = TRUE;
@@ -282,18 +283,18 @@ void Unk_ov002_0210199c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) 
     }
 }
 
-void Unk_ov002_0210199c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_ov002_0210199c::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     s32 resume;
     s32 next;
     Unk_020f3618* g = data_020f3618;
     if (g->unk_B7) {
         if (!g->unk_B4 || unk_BC) {
-            resume = unk_14;
-            unk_10 = 0;
+            resume = prevScreen;
+            selected = 0;
             unk_BC = 1;
             g->func_020410e4();
         } else {
-            unk_10 = 2;
+            selected = 2;
             unk_BC = 0;
             resume = 0x98;
         }
@@ -309,7 +310,7 @@ void Unk_ov002_0210199c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         break;
     case 4:
     case 5:
-        items->push_back(Unk_020bb9d0("ResumeMsg", unk_14, 0, 0));
+        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
         items->push_back(Unk_020bb9d0("DropOutMsg", 0x51, 0, 0));
         items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
         p->unk_10 = 3;
@@ -317,22 +318,22 @@ void Unk_ov002_0210199c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         p->unk_1C = FX32_CONST(36);
         break;
     case 6:
-        items->push_back(Unk_020bb9d0("ResumeMsg", unk_14, 0, 0));
-        items->push_back(Unk_020bb9d0("RestartRaceMsg", unk_14, 0, 0));
-        items->push_back(Unk_020bb9d0("EditorMsg", unk_14, 0, 0));
+        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
+        items->push_back(Unk_020bb9d0("RestartRaceMsg", prevScreen, 0, 0));
+        items->push_back(Unk_020bb9d0("EditorMsg", prevScreen, 0, 0));
         p->unk_10 = 3;
         p->unk_18 = FX32_CONST(26);
         p->unk_1C = FX32_CONST(36);
         break;
     case 7:
         if (unk_B8) {
-            items->push_back(Unk_020bb9d0("ResumeMsg", unk_14, 0, 0));
-            items->push_back(Unk_020bb9d0("RestartRaceMsg", unk_14, 0, 0));
-            items->push_back(Unk_020bb9d0("EditorMsg", unk_14, 2, 0));
+            items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
+            items->push_back(Unk_020bb9d0("RestartRaceMsg", prevScreen, 0, 0));
+            items->push_back(Unk_020bb9d0("EditorMsg", prevScreen, 2, 0));
             items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 2, 0));
             items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 2, 0));
         } else {
-            items->push_back(Unk_020bb9d0("ResumeMsg", unk_14, 0, 0));
+            items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
             items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 2, 0));
             items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 2, 0));
         }
@@ -342,7 +343,7 @@ void Unk_ov002_0210199c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         break;
     case 1:
         next = data_020ffc58->unk_28 == 6 ? 0x57 : 0x58;
-        items->push_back(Unk_020bb9d0("ResumeMsg", unk_14, 0, 0));
+        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
         items->push_back(Unk_020bb9d0("RestartRaceMsg", next, 0, 0));
         items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 0, 0));
         items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
@@ -355,7 +356,7 @@ void Unk_ov002_0210199c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         if (func_02093b8c(data_020ffc58)) {
             next = 0x51;
         }
-        items->push_back(Unk_020bb9d0("ResumeMsg", unk_14, 0, 0));
+        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
         items->push_back(Unk_020bb9d0("RestartRaceMsg", 0x58, 0, 0));
         items->push_back(Unk_020bb9d0("SkipTrackMsg", next, 0, 0));
         items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
@@ -365,8 +366,8 @@ void Unk_ov002_0210199c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         break;
     case 8:
     default:
-        items->push_back(Unk_020bb9d0("ResumeMsg", unk_14, 0, 0));
-        items->push_back(Unk_020bb9d0("RestartRaceMsg", unk_14, 0, 0));
+        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
+        items->push_back(Unk_020bb9d0("RestartRaceMsg", prevScreen, 0, 0));
         items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 0, 0));
         items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
         p->unk_10 = 4;
@@ -376,13 +377,13 @@ void Unk_ov002_0210199c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     }
 }
 
-BOOL Unk_ov002_0210199c::vf9(u32 i) {
+BOOL Unk_ov002_0210199c::onItemChosen(u32 i) {
     unk_B4 = i;
     func_ov002_02100884(i);
     return 1;
 }
 
-BOOL Unk_ov002_0210199c::vf10() {
+BOOL Unk_ov002_0210199c::onBack() {
     unk_B9 = 1;
     return 0;
 }
@@ -406,8 +407,8 @@ void Unk_ov002_0210199c::func_ov002_02100884(u32 i) {
         } else if (i == 1) {
             func_ov002_020fff9c();
         } else if (i == 2) {
-            ((Unk_ov002_0210199c_56*)data_020f3634->func_020429f4(0x56))->unk_E6 = 1;
-            vf7(0x56, 2, 0, 0, 1);
+            ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->unk_E6 = 1;
+            goTo(0x56, 2, 0, 0, 1);
         }
         break;
     case 7:
@@ -416,8 +417,8 @@ void Unk_ov002_0210199c::func_ov002_02100884(u32 i) {
         } else if (unk_B8 && i == 1) {
             func_ov002_020fff9c();
         } else if (unk_B8 && i == 2) {
-            ((Unk_ov002_0210199c_56*)data_020f3634->func_020429f4(0x56))->unk_E6 = 1;
-            vf7(0x56, 2, 0, 0, 1);
+            ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->unk_E6 = 1;
+            goTo(0x56, 2, 0, 0, 1);
         }
         break;
     case 8:
@@ -446,25 +447,25 @@ void Unk_ov002_0210199c::func_ov002_021004ac(u32 i) {
             if (data_020f35ec->vf6()) {
                 next = 63;
             }
-            leave(next);
+            exitPause(next);
         }
         break;
     case 4:
     case 5:
         if (i == 1) {
-            Unk_020b39f4* s = (Unk_020b39f4*)data_020f3634->func_020429f4(0x29);
+            Unk_020b39f4* s = (Unk_020b39f4*)stateMachine->getState(0x29);
             if (s) {
                 s->func_020b28b8();
             }
             func_ov002_02100268();
-            data_020f3634->func_020429e8(unk_14);
+            stateMachine->setNextState(prevScreen);
         } else if (i == 2) {
-            leave(5);
+            exitPause(5);
         }
         break;
     case 6:
         if (i == 3) {
-            leave(5);
+            exitPause(5);
         }
         break;
     case 7:
@@ -472,13 +473,13 @@ void Unk_ov002_0210199c::func_ov002_021004ac(u32 i) {
             if (i == 3) {
                 func_ov002_020ffe90();
             } else if (i == 4) {
-                leave(5);
+                exitPause(5);
             }
         } else {
             if (i == 1) {
                 func_ov002_020ffe90();
             } else if (i == 2) {
-                leave(5);
+                exitPause(5);
             }
         }
         break;
@@ -488,7 +489,7 @@ void Unk_ov002_0210199c::func_ov002_021004ac(u32 i) {
             func_020935ac(1, 0x59, 1);
         }
         if (i == 3) {
-            leave(5);
+            exitPause(5);
         }
         break;
     case 8:
@@ -496,7 +497,7 @@ void Unk_ov002_0210199c::func_ov002_021004ac(u32 i) {
         if (i == 2) {
             func_ov002_020ffe90();
         } else if (i == 3) {
-            leave(5);
+            exitPause(5);
         }
         break;
     }
@@ -575,8 +576,8 @@ void Unk_ov002_0210199c::func_ov002_020ffe90() {
         break;
     case 2: {
         func_ov002_02100268();
-        data_020f3634->func_020429e8(unk_14);
-        Unk_020a85ec* r = (Unk_020a85ec*)data_020f3634->func_020429f4(0x27);
+        stateMachine->setNextState(prevScreen);
+        Unk_020a85ec* r = (Unk_020a85ec*)stateMachine->getState(0x27);
         if (r) {
             r->func_020a7a5c();
         }
@@ -586,13 +587,13 @@ void Unk_ov002_0210199c::func_ov002_020ffe90() {
         next = 5;
         break;
     }
-    leave(next);
+    exitPause(next);
 }
 
-const char* Unk_ov002_0210199c::vf19() {
+const char* Unk_ov002_0210199c::topScreenBackground() {
     return data_020ffc58->unk_10 == 6 ? "Editor/Screen/PauseTopBG" : 0;
 }
 
-const char* Unk_ov002_0210199c::vf20() {
+const char* Unk_ov002_0210199c::topScreenPalette() {
     return data_020ffc58->unk_10 == 6 ? "Editor/Screen/help_all" : 0;
 }

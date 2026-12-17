@@ -156,7 +156,7 @@ struct Unk_02097188_Msg19 {
     u8 unk_08[0x1f0];
 };
 
-struct Unk_02097188 : Unk_02042750 {
+struct Unk_02097188 : GameState {
     s32 unk_10;  // the state: 1 send a file's start, 2 receiving, 3 send its pieces, 4 done
     s32 unk_14;  // the offset reached in the file
     s32 unk_18;  // which of three pieces ahead is sent next
@@ -173,22 +173,22 @@ struct Unk_02097188 : Unk_02042750 {
 
     Unk_02097188();
     virtual ~Unk_02097188();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
     void func_02095e64(Unk_02097188_Msg* msg, u32 from);
     void func_02095d14(Unk_02097188_Msg* msg, u32 from);
     void func_020959f4(Unk_02097188_Msg* msg, u32 from);
     void func_02095904();
 };
 
-Unk_02097188::Unk_02097188() : Unk_02042750(0x3d, -1), unk_3C(0), unk_40(0) {
+Unk_02097188::Unk_02097188() : GameState(0x3d, -1), unk_3C(0), unk_40(0) {
 }
 
 Unk_02097188::~Unk_02097188() {
 }
 
-void Unk_02097188::vf3(int arg) {
+void Unk_02097188::enter(int arg) {
     char path[0x40];
     if (data_020f35e0->unk_3C & 1) {
         if (data_020ffc54 == 0) {
@@ -311,7 +311,7 @@ void Unk_02097188::vf3(int arg) {
     unk_3C = 0;
 }
 
-void Unk_02097188::vf4(int arg) {
+void Unk_02097188::update(int arg) {
     u32 size;
     u32 from;
     Unk_02097188_Msg* msg;
@@ -379,7 +379,7 @@ void Unk_02097188::vf4(int arg) {
     g->vf51(1, data_020f35ec->vf30() + 10);
 }
 
-void Unk_02097188::vf5(int arg) {
+void Unk_02097188::leave(int arg) {
     delete[] unk_3C;
     unk_3C = 0;
     if (unk_40 != 0) {

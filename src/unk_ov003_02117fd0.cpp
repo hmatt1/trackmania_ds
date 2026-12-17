@@ -1,7 +1,7 @@
 // Overlay 3, 0x02117fd0..0x02118458 (.text), 0x02125508..0x02125634 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The shop's lists' base class Unk_ov003_02118444 (src/unk_ov003_0211fbb0.h), derived from Unk_ov003_0211113c: the
+// The shop's lists' base class Unk_ov003_02118444 (src/unk_ov003_0211fbb0.h), derived from FrontEndMenuScreen: the
 // main module's Unk_020d0734 (src/unk_020cf7e8.cpp) and overlay 3's three lists after this object derive from it. Its
 // vf28 adds one thing to buy (kind 0 a track, 1 a block of the current environment, 2 a skin; progression's
 // records) as an item with its price ("%dc") leading to 0x79 (buy), 0x7a (too dear) or 0x98 (already owned); its vf25
@@ -51,7 +51,7 @@ s32 func_ov003_0211bd10(Unk_027e0c00* o);
 
 // Screen 0x79 (the object 0x02119694, ARM).
 // REVISIT: only the function this unit calls (it stores a and b at 0xe8, 0xec and copies the name to 0xf0).
-struct Unk_ov003_02119e20 : Unk_ov003_0211113c {
+struct Unk_ov003_02119e20 : FrontEndMenuScreen {
     void func_ov003_021196f4(s32 a, s32 b, const char* name);
 };
 
@@ -63,10 +63,10 @@ static inline Unk_020cc8b0* Unk_ov003_02117fd0_coins() {
     return (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
 }
 
-Unk_ov003_02118444::Unk_ov003_02118444(u32 index) : Unk_ov003_0211113c(index) {}
+Unk_ov003_02118444::Unk_ov003_02118444(u32 index) : FrontEndMenuScreen(index) {}
 
-void Unk_ov003_02118444::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_02118444::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     Unk_020ffcac* m = data_020ffcac;
     b.ptr->func_0209073c(func_020acd60(m, 0));
     b.ptr->func_0209073c(func_020acd28(m, 0));
@@ -90,7 +90,7 @@ void Unk_ov003_02118444::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_02090fa4(data_020ffc08, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
 }
 
-void Unk_ov003_02118444::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_02118444::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     p->unk_04 = 0x78;
     p->unk_08 = 1;
     p->unk_0C = 0;
@@ -103,19 +103,19 @@ void Unk_ov003_02118444::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     p->unk_38.y = 0x1000;
 }
 
-void Unk_ov003_02118444::vf5(int arg) {
+void Unk_ov003_02118444::leave(int arg) {
     if (arg == 0x79) {
-        unk_60 = unk_5C;
-        Unk_020d1c4c* it = &unk_64[unk_5C];
+        unk_60 = selected;
+        Unk_020d1c4c* it = &unk_64[selected];
         // REVISIT: the item's text word read as the name.
-        ((Unk_ov003_02119e20*)data_020f3634->func_020429f4(0x79))
+        ((Unk_ov003_02119e20*)stateMachine->getState(0x79))
             ->func_ov003_021196f4(it->unk_10, it->unk_14, (const char*)it->unk_00);
     } else if (arg == 0x7a) {
-        unk_60 = unk_5C;
+        unk_60 = selected;
     } else {
         unk_60 = 0;
     }
-    Unk_ov003_0211113c::vf5(arg);
+    FrontEndMenuScreen::leave(arg);
 }
 
 void Unk_ov003_02118444::vf28(Unk_ov003_0211113c_Items* items, u32 kind, s32 i) {

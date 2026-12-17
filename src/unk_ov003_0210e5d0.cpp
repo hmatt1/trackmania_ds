@@ -95,9 +95,9 @@ struct Unk_ov003_0210f504 : Unk_ov003_0210e594 {
 
     Unk_ov003_0210f504();
     virtual ~Unk_ov003_0210f504();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
     virtual void vf7();
     virtual void vf8();
 
@@ -171,7 +171,7 @@ Unk_ov003_0210f504::Unk_ov003_0210f504()
 
 Unk_ov003_0210f504::~Unk_ov003_0210f504() {}
 
-void Unk_ov003_0210f504::vf3(int arg) {
+void Unk_ov003_0210f504::enter(int arg) {
     unk_98 = 0;
     unk_9C = 0x98;
     if (arg == 0x87) {
@@ -188,7 +188,7 @@ void Unk_ov003_0210f504::vf3(int arg) {
     unk_40.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 2)));
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
-    Unk_ov003_0210e594::vf3(arg);
+    Unk_ov003_0210e594::enter(arg);
     data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov003_021249f8), 1);
     data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov003_021249f8), 0);
     func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04,
@@ -231,7 +231,7 @@ void Unk_ov003_0210f504::vf3(int arg) {
     unk_99 = 1;
 }
 
-void Unk_ov003_0210f504::vf5(int arg) {
+void Unk_ov003_0210f504::leave(int arg) {
     if (arg != 0x4c) {
         unk_70 = 0;
         unk_74 = 0;
@@ -245,12 +245,12 @@ void Unk_ov003_0210f504::vf5(int arg) {
         func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
         func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
         data_020e54c4->vf73(1);
-        Unk_ov003_0210e594::vf5(arg);
+        Unk_ov003_0210e594::leave(arg);
     }
 }
 
-void Unk_ov003_0210f504::vf4(int arg) {
-    Unk_ov003_0210e594::vf4(arg);
+void Unk_ov003_0210f504::update(int arg) {
+    Unk_ov003_0210e594::update(arg);
     Progression* s = progression;
     if (!unk_98) {
         if (!data_020ffc44->unk_1D) {
@@ -354,7 +354,7 @@ void Unk_ov003_0210f504::vf7() {
 }
 
 void Unk_ov003_0210f504::vf8() {
-    data_020f3634->func_020429e8(unk_9C);
+    stateMachine->setNextState(unk_9C);
 }
 
 void Unk_ov003_0210f504::func_0210e5d0() {

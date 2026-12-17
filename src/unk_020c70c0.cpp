@@ -1,4 +1,4 @@
-// Unk_020c846c (0x020c70c0..0x020ca350, .data 0x020e42b0..0x020e443c, .bss 0x020ffd50..0x020ffd88, __sinit
+// SavedTrackScreen (0x020c70c0..0x020ca350, .data 0x020e42b0..0x020e443c, .bss 0x020ffd50..0x020ffd88, __sinit
 // 0x020d425c), linked: the base of
 // the save and load screens (src/unk_020ca350.cpp, src/unk_020ca6cc.cpp, src/unk_020cac14.cpp); see
 // docs/2026-12-07_object_020c70c0_notes.md.
@@ -59,14 +59,14 @@ static Unk_Vec2 data_020ffd60(0xf7000, 0xa0000);
 static u8 s_pad_020c70c0_2[16];
 static Unk_Vec2 data_020ffd58(0xf7000, 0xaf000);
 
-Unk_020c846c::Unk_020c846c(u32 index)
-    : Unk_020bb914(index), unk_B4(0), unk_B8(0), unk_BC(0), unk_C0(-1), unk_C4(2), unk_C8(0x74), unk_CC(0x77),
+SavedTrackScreen::SavedTrackScreen(u32 index)
+    : MenuScreen(index), unk_B4(0), unk_B8(0), unk_BC(0), unk_C0(-1), unk_C4(2), unk_C8(0x74), unk_CC(0x77),
       unk_D0(0x98), unk_D4(0), unk_EC(1) {
     unk_18 = 0;
     unk_7C = 1;
 }
 
-void Unk_020c846c::vf3(int arg) {
+void SavedTrackScreen::enter(int arg) {
     if (arg != unk_C8 && arg != unk_CC && arg != 0x51 && arg != 0x55 && arg != 0x97) {
         unk_D0 = arg;
     }
@@ -77,17 +77,17 @@ void Unk_020c846c::vf3(int arg) {
     }
     unk_B8 = 0;
     unk_BC = 0;
-    Unk_020bb914::vf3(arg);
+    MenuScreen::enter(arg);
     unk_D4 = 0;
 }
 
-void Unk_020c846c::vf5(int arg) {
+void SavedTrackScreen::leave(int arg) {
     unk_E4 = (Unk_0208e034*)0;
     unk_E8 = (Unk_0208e034*)0;
     unk_D8 = (Unk_0208fd8c*)0;
     unk_E0 = (Unk_0208fd8c*)0;
     unk_DC = (Unk_0208fd8c*)0;
-    Unk_020bb914::vf5(arg);
+    MenuScreen::leave(arg);
     if (arg == 0x55 || arg == 0x56) {
         Unk_020dd5c8* m = data_020e54c4;
         func_020c8048();
@@ -95,7 +95,7 @@ void Unk_020c846c::vf5(int arg) {
     }
 }
 
-void Unk_020c846c::func_020c8120() {
+void SavedTrackScreen::func_020c8120() {
     unk_F4 = data_020f35e0->func_0203dc64(0);
     unk_F4.ptr->unk_2C = 0;
     unk_F8 = data_020f35e0->func_0203dc64(1);
@@ -114,7 +114,7 @@ void Unk_020c846c::func_020c8120() {
 // REVISIT: called only from vf5, which the ROM does not inline it into (as with the sprite setters in
 // src/unk_0203df5c.cpp: more source than code, or another caller the link dropped).
 #pragma auto_inline off
-void Unk_020c846c::func_020c8048() {
+void SavedTrackScreen::func_020c8048() {
     data_020f35e0->func_0203e970();
     data_020f35e0->func_0203e490(0, unk_F4.ptr, unk_F8.ptr);
     unk_F4.ptr->unk_2C = 1;
@@ -124,7 +124,7 @@ void Unk_020c846c::func_020c8048() {
 }
 #pragma auto_inline reset
 
-BOOL Unk_020c846c::vf9(u32 i) {
+BOOL SavedTrackScreen::onItemChosen(u32 i) {
     if (unk_B4 != 0 && i == 0) {
         unk_C0 = vf29();
     } else {
@@ -140,8 +140,8 @@ BOOL Unk_020c846c::vf9(u32 i) {
     return 1;
 }
 
-void Unk_020c846c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020bb914::vf26(a, b);
+void SavedTrackScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    MenuScreen::makeMenus(a, b);
     Unk_020ffc08* m = data_020ffc08;
     unk_E4 = func_02090d94(m, 0x9c, 0x1f4, 0, data_020ffd78);
     b.ptr->func_0209073c(unk_E4);
@@ -164,10 +164,10 @@ void Unk_020c846c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     a.ptr->func_0209073c(func_0208f868(unk_D8.ptr));
     a.ptr->func_0209073c(func_0208f868(unk_E0.ptr));
     a.ptr->func_0209073c(func_0208f868(unk_DC.ptr));
-    vf28(unk_10);
+    showItemDetails(selected);
 }
 
-void Unk_020c846c::vf14(s32 r) {
+void SavedTrackScreen::onButton(s32 r) {
     switch (r) {
     case 0x1f4:
         unk_B8++;
@@ -181,12 +181,12 @@ void Unk_020c846c::vf14(s32 r) {
         } else if (unk_B8 == 2) {
             func_02090c38(&unk_E4->unk_88[0], func_02091090(data_020ffc08, 0x9e));
         }
-        func_020b92c4();
-        vf15(&unk_64, (Unk_020bb914_15*)unk_2C);
-        vf16(func_020ba594(), func_020b9428());
-        func_020b9bb8();
-        vf18();
-        vf28(unk_10);
+        clearItems();
+        makeItems(&unk_64, (Unk_020bb914_15*)unk_2C);
+        makeItemNodes(func_020ba594(), func_020b9428());
+        updateScrollArrows();
+        onItemsMade();
+        showItemDetails(selected);
         break;
     case 0x1f5:
         break;
@@ -213,22 +213,22 @@ void Unk_020c846c::vf14(s32 r) {
             } else if (k == 3) {
                 func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x96));
             }
-            func_020b92c4();
-            vf15(&unk_64, (Unk_020bb914_15*)unk_2C);
-            vf16(func_020ba594(), func_020b9428());
-            func_020b9bb8();
-            vf18();
-            vf28(unk_10);
+            clearItems();
+            makeItems(&unk_64, (Unk_020bb914_15*)unk_2C);
+            makeItemNodes(func_020ba594(), func_020b9428());
+            updateScrollArrows();
+            onItemsMade();
+            showItemDetails(selected);
         }
         break;
     }
 }
 
-void Unk_020c846c::vf8(u32 i) {
-    vf28(i);
+void SavedTrackScreen::onSelectionChanged(u32 i) {
+    showItemDetails(i);
 }
 
-void Unk_020c846c::vf18() {
+void SavedTrackScreen::onItemsMade() {
     if (unk_24 != 0) {
         if (unk_64.size() == 0) {
             unk_24->func_0208bd00();
@@ -240,7 +240,7 @@ void Unk_020c846c::vf18() {
     }
 }
 
-void Unk_020c846c::vf28(u32 i) {
+void SavedTrackScreen::showItemDetails(u32 i) {
     if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size() || (unk_B4 != 0 && i == 0)) {
         unk_D8->func_0208fbfc("");
         unk_E0->func_0208fbfc("");
@@ -293,7 +293,7 @@ void Unk_020c846c::vf28(u32 i) {
     unk_DC->func_0208fbfc(envText);
 }
 
-void Unk_020c846c::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {
+void SavedTrackScreen::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {
     Unk_02042720* d = data_020ffdc8;
     u32 flags = 0;
     if (kind == 0) {
@@ -320,7 +320,7 @@ void Unk_020c846c::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {
     }
 }
 
-void Unk_020c846c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void SavedTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_10 = 3;
     p->unk_18 = 0x2b000;
     p->unk_1C = 0x23000;

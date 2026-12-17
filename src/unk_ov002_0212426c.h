@@ -15,9 +15,9 @@
 struct Unk_ov002_0212426c : Unk_02006588 {
     Unk_ov002_0212426c();
     virtual ~Unk_ov002_0212426c();
-    virtual void vf3(int arg) {}
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void enter(int arg) {}
+    virtual void update(int arg);
+    virtual void leave(int arg);
     virtual void vf7() {}
     virtual void vf8(BOOL arg);
     virtual void vf9(int arg);

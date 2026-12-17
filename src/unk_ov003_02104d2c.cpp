@@ -1,7 +1,7 @@
 // Overlay 3, 0x02104d2c..0x02104fa8 (.text), 0x021234c0..0x02123588 (.data): one translation unit, Thumb code but the
 // copies of vf10 and vf11 (ARM).
 //
-// The network error screen: Unk_ov003_02104f90 (index 0x3c), derived from Unk_ov003_02112a20
+// The network error screen: Unk_ov003_02104f90 (index 0x3c), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Its vf8 shows "NetworkErrorTitle" and, while the wireless layer's vf6 is set,
 // "NetError"; otherwise "NetErrorOkWifi" (the network layer on its second backend) or "NetErrorOk" and the OK button
 // (func_020acddc(.., 0x17)), on which vf7 clears three of the network game's flags and goes back to the multiplayer
@@ -38,17 +38,17 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 
 // ---- the unit ----
 
-struct Unk_ov003_02104f90 : Unk_ov003_02112a20 {
+struct Unk_ov003_02104f90 : FrontEndScreen {
     Unk_ov003_02104f90();
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
 };
 
-Unk_ov003_02104f90::Unk_ov003_02104f90() : Unk_ov003_02112a20(0x3c) {}
+Unk_ov003_02104f90::Unk_ov003_02104f90() : FrontEndScreen(0x3c) {}
 
-void Unk_ov003_02104f90::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_02104f90::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffcac* c = data_020ffcac;
     a.ptr->func_0209073c(func_020acbd8(c, "NetworkErrorTitle"));
     if (data_020f35ec->vf6()) {
@@ -62,7 +62,7 @@ void Unk_ov003_02104f90::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_ov003_02104f90::vf7(int arg) {
+void Unk_ov003_02104f90::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 r = func_020d06f4().ptr->func_020901f8();
     if (!data_020f35ec->vf6() && r == 1000) {
@@ -70,17 +70,17 @@ void Unk_ov003_02104f90::vf7(int arg) {
         s->unk_B3 = 0;
         s->unk_B8 = 0;
         s->unk_B7 = 0;
-        vf13(0x34, 0, 0, 0, 1);
+        goTo(0x34, 0, 0, 0, 1);
     }
 }
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_02104f90::vf11() {
+inline const char* Unk_ov003_02104f90::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_02104f90::vf10() {
+inline const char* Unk_ov003_02104f90::topScreenBackground() {
     return "Frontend/Screen/MultiPlayerTopBG";
 }
 

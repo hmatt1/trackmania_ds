@@ -330,9 +330,9 @@ struct Unk_020b1410 : Unk_0209d25c_54 {
     Unk_020b1410();
 };
 
-// What Unk_02042aa4::func_020429f4 returns for states 0x6b and 0x6c; only what this file reads.
+// What StateMachine::getState returns for states 0x6b and 0x6c; only what this file reads.
 // REVISIT: read through a cast; which class it is is not known.
-struct Unk_0209d25c_Dlg : Unk_02042750 {
+struct Unk_0209d25c_Dlg : GameState {
     u8 unk_10[0xb4 - 0x10];
     s32 unk_B4;
 };
@@ -652,10 +652,10 @@ struct Unk_0209d25c : Unk_02006588 {
 
     Unk_0209d25c();
     virtual ~Unk_0209d25c();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
-    virtual void vf6(u32 flags);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
+    virtual void unload(u32 flags);
     virtual void vf8(BOOL arg);
     virtual void vf9(int arg);
     virtual void vf10(int index, int arg);
@@ -799,7 +799,7 @@ inline void Unk_0209d25c::lookAtPiece() {
 }
 
 
-void Unk_0209d25c::vf3(int arg) {
+void Unk_0209d25c::enter(int arg) {
     unk_FA = 0;
     Unk_020ffc58* g = data_020ffc58;
     if (arg == 0x70) {
@@ -956,7 +956,7 @@ void Unk_0209d25c::vf3(int arg) {
     }
     if (arg == 0x6b) {
         Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        switch (((Unk_0209d25c_Dlg*)data_020f3634->func_020429f4(0x6b))->unk_B4) {
+        switch (((Unk_0209d25c_Dlg*)stateMachine->getState(0x6b))->unk_B4) {
         case 0:
             unk_F8 = 1;
             next(0x71, 1, 1);
@@ -973,7 +973,7 @@ void Unk_0209d25c::vf3(int arg) {
     }
     if (arg == 0x6c) {
         Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        switch (((Unk_0209d25c_Dlg*)data_020f3634->func_020429f4(0x6c))->unk_B4) {
+        switch (((Unk_0209d25c_Dlg*)stateMachine->getState(0x6c))->unk_B4) {
         case 1:
             next(5, 1, 1);
             return;
@@ -1110,10 +1110,10 @@ void Unk_0209d25c::vf3(int arg) {
     Unk_0209d25c_toCamera(0);
 }
 
-void Unk_0209d25c::vf5(int arg) {
+void Unk_0209d25c::leave(int arg) {
 }
 
-void Unk_0209d25c::vf6(u32 flags) {
+void Unk_0209d25c::unload(u32 flags) {
     if (unk_58 != 0) {
         delete unk_58;
     }
@@ -1167,7 +1167,7 @@ void Unk_0209d25c::vf9(int arg) {
     }
 }
 
-void Unk_0209d25c::vf4(int arg) {
+void Unk_0209d25c::update(int arg) {
     unk_120++;
     if (unk_FA) {
         if (data_020ffc44->unk_1D) {
@@ -1184,7 +1184,7 @@ void Unk_0209d25c::vf4(int arg) {
             func_020935ac(0, 5, 1);
             return;
         }
-        data_020f3634->func_020429e8(unk_100);
+        stateMachine->setNextState(unk_100);
         return;
     }
     if (unk_E5) {
@@ -1222,7 +1222,7 @@ void Unk_0209d25c::vf4(int arg) {
         func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 1);
         func_02098b48(3);
         } else {
-            unk_54->vf4(arg);
+            unk_54->update(arg);
         }
         return;
     }
@@ -1658,12 +1658,12 @@ done:
             func_ov002_02114368(p598, data_ov002_0212e674, 0);
             func_ov002_02113d18(p598);
             func_ov002_02113844(p598);
-            data_020f3634->func_020429e8(110);
+            stateMachine->setNextState(110);
             func_ov002_02103f2c(data_ov002_0212e240);
             return;
         }
         func_ov002_02103fdc(data_ov002_0212e240);
-        data_020f3634->func_020429e8(80);
+        stateMachine->setNextState(80);
         return;
     } else if (in->vf4(Unk_0209d25c_keys[unk_11E][6])) {
         lookAtPiece();
@@ -2448,7 +2448,7 @@ void Unk_0209d25c::func_02098ad8() {
     func_ov002_02114368(p, data_ov002_0212e674, 0);
     func_ov002_02113d18(p);
     func_ov002_02113844(p);
-    data_020f3634->func_020429e8(110);
+    stateMachine->setNextState(110);
     func_ov002_02103f2c(data_ov002_0212e240);
 }
 

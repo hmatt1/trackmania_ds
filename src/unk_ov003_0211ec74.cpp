@@ -2,9 +2,9 @@
 // 0x02121c48..0x02121c4c (.ctor), 0x02126ea0..0x02126f00 (.bss; the last 0x18 bytes are the section's alignment):
 // one translation unit, Thumb code.
 //
-// Unk_ov003_0211fbb0 (src/unk_ov003_0211fbb0.h), the list of the saved tracks that the load challenge screen
+// FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of the saved tracks that the load challenge screen
 // (src/unk_020c5d20.cpp) and the share host menu (src/unk_ov003_0210c0b0.cpp) derive from: the twin of the main
-// module's Unk_020c846c (src/unk_020c70c0.cpp). vf25 adds an item per record of data_020ffdc8 (func_0211ee2c; with
+// module's SavedTrackScreen (src/unk_020c70c0.cpp). vf25 adds an item per record of data_020ffdc8 (func_0211ee2c; with
 // unk_E8 only those whose func_020936dc is true; not the environments unk_F0 leaves out) and sorts them by name, by
 // name backwards or by date (unk_EC). vf21 takes the bottom screen's two buttons: 0x1f4 changes the order, 0x1f6 the
 // environment filter, and both fill the items again. vf28 shows the chosen track's name, date, environment and mode,
@@ -40,15 +40,15 @@ Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 int func_0208a368(const char* a, const char* b);
 
-// Non-virtual functions of Unk_ov003_0211113c (src/unk_ov003_0210f570.cpp, which declares them the same way). What
-// vf21 calls around vf25 and vf26 to fill the items again (as Unk_020c846c::vf14's func_020b92c4, func_020b9bb8).
+// Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
+// vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onButton's clearItems, updateScrollArrows).
 // REVISIT: C names; their real names (and whether they are members) are not known.
-void func_ov003_0210fb18(Unk_ov003_0211113c* p);
-void func_ov003_021103a0(Unk_ov003_0211113c* p);
-void func_ov003_02110324(Unk_ov003_0211113c* p);
+void func_ov003_0210fb18(FrontEndMenuScreen* p);
+void func_ov003_021103a0(FrontEndMenuScreen* p);
+void func_ov003_02110324(FrontEndMenuScreen* p);
 
 // The two orders (0x0211ed3c: the names; 0x0211ec74: the saved dates, newest first). They take the items by value,
-// as Unk_020c846c's. REVISIT: C names, as their real names are not known.
+// as SavedTrackScreen's. REVISIT: C names, as their real names are not known.
 bool func_ov003_0211ec74(Unk_020d1c4c a, Unk_020d1c4c b);
 bool func_ov003_0211ed3c(Unk_020d1c4c a, Unk_020d1c4c b);
 }
@@ -79,28 +79,28 @@ inline const char* Unk_ov003_0211fbb0_text(Unk_020ffbe0* t, const char* name) {
 
 // ---- the unit ----
 
-Unk_ov003_0211fbb0::Unk_ov003_0211fbb0(u32 index) : Unk_ov003_0211113c(index), unk_E8(0), unk_EC(0), unk_F0(0) {}
+FrontEndSavedTrackScreen::FrontEndSavedTrackScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0), unk_EC(0), unk_F0(0) {}
 
-Unk_ov003_0211fbb0::~Unk_ov003_0211fbb0() {}
+FrontEndSavedTrackScreen::~FrontEndSavedTrackScreen() {}
 
-void Unk_ov003_0211fbb0::vf3(int arg) {
-    Unk_ov003_0211113c::vf3(arg);
+void FrontEndSavedTrackScreen::enter(int arg) {
+    FrontEndMenuScreen::enter(arg);
     unk_EC = 0;
     unk_F0 = 0;
 }
 
-void Unk_ov003_0211fbb0::vf5(int arg) {
+void FrontEndSavedTrackScreen::leave(int arg) {
     unk_3D4 = (Unk_0208e034*)0;
     unk_3D8 = (Unk_0208e034*)0;
     unk_3C4 = (Unk_0208fd8c*)0;
     unk_3CC = (Unk_0208fd8c*)0;
     unk_3C8 = (Unk_0208fd8c*)0;
     unk_3D0 = (Unk_0208fd8c*)0;
-    Unk_ov003_0211113c::vf5(arg);
+    FrontEndMenuScreen::leave(arg);
 }
 
-void Unk_ov003_0211fbb0::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     Unk_020ffc08* m = data_020ffc08;
     unk_3D4 = func_02090d94(m, 0x9c, 0x1f4, 0, data_ov003_02126ed8);
     b.ptr->func_0209073c(unk_3D4);
@@ -115,10 +115,10 @@ void Unk_ov003_0211fbb0::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     a.ptr->func_0209073c(func_0208f868(unk_3CC.ptr));
     a.ptr->func_0209073c(func_0208f868(unk_3C8.ptr));
     a.ptr->func_0209073c(func_0208f868(unk_3D0.ptr));
-    vf28(unk_5C);
+    showItemDetails(selected);
 }
 
-void Unk_ov003_0211fbb0::vf21(s32 r) {
+void FrontEndSavedTrackScreen::onButton(s32 r) {
     switch (r) {
     case 0x1f4:
         unk_EC++;
@@ -133,17 +133,17 @@ void Unk_ov003_0211fbb0::vf21(s32 r) {
             func_02090c38(&unk_3D4->unk_88[0], func_02091090(data_020ffc08, 0x9e));
         }
         func_ov003_0210fb18(this);
-        vf25(&unk_64, &unk_7C);
-        vf26(func_020d0714(), func_020d06f4());
+        makeItems(&unk_64, &unk_7C);
+        makeItemNodes(func_020d0714(), func_020d06f4());
         func_ov003_021103a0(this);
         func_ov003_02110324(this);
-        vf28(unk_5C);
+        showItemDetails(selected);
         break;
     case 0x1f5:
         break;
     case 0x1f6: {
         s32 k = (unk_F0 >> 2) & 7;
-        // REVISIT: <= 0 for the ROM's bgt (as in Unk_020c846c::vf14); 0 is the lowest k can be.
+        // REVISIT: <= 0 for the ROM's bgt (as in SavedTrackScreen::onButton); 0 is the lowest k can be.
         if (k <= 0) {
             k = 6;
         } else if (k == 6) {
@@ -164,21 +164,21 @@ void Unk_ov003_0211fbb0::vf21(s32 r) {
             func_02090c38(&unk_3D8->unk_88[0], func_02091090(data_020ffc08, 0x96));
         }
         func_ov003_0210fb18(this);
-        vf25(&unk_64, &unk_7C);
-        vf26(func_020d0714(), func_020d06f4());
+        makeItems(&unk_64, &unk_7C);
+        makeItemNodes(func_020d0714(), func_020d06f4());
         func_ov003_021103a0(this);
         func_ov003_02110324(this);
-        vf28(unk_5C);
+        showItemDetails(selected);
         break;
     }
     }
 }
 
-void Unk_ov003_0211fbb0::vf22(int i) {
-    vf28(i);
+void FrontEndSavedTrackScreen::onSelectionChanged(int i) {
+    showItemDetails(i);
 }
 
-void Unk_ov003_0211fbb0::vf28(u32 i) {
+void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
     if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size()) {
         unk_3C4->func_0208fbfc("");
         unk_3CC->func_0208fbfc("");
@@ -235,7 +235,7 @@ void Unk_ov003_0211fbb0::vf28(u32 i) {
     unk_3D0->func_0208fbfc(blocks);
 }
 
-void Unk_ov003_0211fbb0::func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind, int i) {
+void FrontEndSavedTrackScreen::func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind, int i) {
     Unk_02042720* d = data_020ffdc8;
     s32 flags = 0;
     if (kind == 0) {
@@ -247,7 +247,7 @@ void Unk_ov003_0211fbb0::func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind
         flags = ((1 << d->func_020d1a30(i)) << 2) | 1;
     } else if (kind == 1) {
         // REVISIT: the one-pass loop stands for whatever made the ROM load the constant 1 before the environment (as in
-        // Unk_020c846c::func_020c767c).
+        // SavedTrackScreen::func_020c767c).
         s32 env;
         for (int k = 0; k < 1; k++) {
             env = data_020ffc58->unk_20;
@@ -265,8 +265,8 @@ void Unk_ov003_0211fbb0::func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind
     }
 }
 
-void Unk_ov003_0211fbb0::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    p->unk_04 = unk_10;
+void FrontEndSavedTrackScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    p->unk_04 = prevScreen;
     p->unk_08 = 1;
     p->unk_0C = 0;
     p->unk_10 = 4;

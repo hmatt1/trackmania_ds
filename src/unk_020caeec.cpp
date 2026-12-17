@@ -7,7 +7,7 @@
 // counted pointers' conversion (0x020cb6e4, also ARM).
 //
 // Unk_020cb834, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x74), derived from
-// Unk_020bb914 (src/unk_020bb914.h): the entry of a name (unk_C0, at most unk_DC characters; unk_D8 the number typed)
+// MenuScreen (src/unk_020bb914.h): the entry of a name (unk_C0, at most unk_DC characters; unk_D8 the number typed)
 // with a keyboard node (unk_E4) of data_020ffcac's. vf26 keeps the name as it was (unk_CB) and makes the text node
 // (unk_B4) that shows it, vf25 types the keyboard's keys into it (0x100 a space, 0x102 deletes, 1000 accepts it if
 // vf9 does, 1001 puts the old name back), vf9 refuses a name of spaces only or one a saved entry (data_020ffdc8's)
@@ -63,7 +63,7 @@ static Unk_Vec2 data_020ffd98(0x80000, 0x92000);
 #include <nitro/code32.h>
 
 
-struct Unk_020cb834 : Unk_020bb914 {
+struct Unk_020cb834 : MenuScreen {
     Unk_Ptr<Unk_0208fd8c> unk_B4;  // the name's text node
     s32 unk_B8;
     s32 unk_BC;
@@ -77,16 +77,16 @@ struct Unk_020cb834 : Unk_020bb914 {
 
     Unk_020cb834();
     virtual ~Unk_020cb834();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual BOOL vf9(u32 i);
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
-    virtual const char* vf19() { return "Editor/Screen/PauseTopBG"; }
-    virtual const char* vf20() { return "Editor/Screen/help_all"; }
-    virtual const char* vf21() { return "Editor/screen/NameEntryBottomBG"; }
-    virtual const char* vf22() { return "Editor/screen/Help_All"; }
-    virtual void vf25(int arg);
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual BOOL onItemChosen(u32 i);
+    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
+    virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
+    virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
+    virtual const char* bottomScreenBackground() { return "Editor/screen/NameEntryBottomBG"; }
+    virtual const char* bottomScreenPalette() { return "Editor/screen/Help_All"; }
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 
     static u8 func_020caf20();
     static char* func_020caf3c();
@@ -99,11 +99,11 @@ struct Unk_020cb834 : Unk_020bb914 {
 Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
 
 inline Unk_020cb834* func_020cb834_get() {
-    return (Unk_020cb834*)data_020f3634->func_020429f4(0x74);
+    return (Unk_020cb834*)stateMachine->getState(0x74);
 }
 
 Unk_020cb834::Unk_020cb834()
-    : Unk_020bb914(0x74), unk_B8(0x98), unk_BC(-1), unk_D8(0), unk_DC(10), unk_E0(0), unk_E1(0),
+    : MenuScreen(0x74), unk_B8(0x98), unk_BC(-1), unk_D8(0), unk_DC(10), unk_E0(0), unk_E1(0),
       unk_E4((Unk_020aca90*)0) {
     for (u32 i = 0; i < 11; i++) {
         unk_C0[i] = unk_CB[i] = 0;
@@ -115,8 +115,8 @@ Unk_020cb834::~Unk_020cb834() {
     unk_E4 = (Unk_020aca90*)0;
 }
 
-void Unk_020cb834::vf3(int arg) {
-    Unk_020bb914::vf3(arg);
+void Unk_020cb834::enter(int arg) {
+    MenuScreen::enter(arg);
 }
 
 #include <nitro/code32.h>
@@ -127,7 +127,7 @@ Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p) {
 }
 #include <nitro/codereset.h>
 
-void Unk_020cb834::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020cb834::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020aca90* keys;
     Unk_0208fd8c* text;
     Unk_020ffc08* m = data_020ffc08;
@@ -178,7 +178,7 @@ void Unk_020cb834::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020cb834::vf25(int arg) {
+void Unk_020cb834::updateScreen(int arg) {
     func_020ba594().ptr->func_020901f8();
     s32 r = func_020b9428().ptr->func_020901f8();
     switch (r) {
@@ -186,14 +186,14 @@ void Unk_020cb834::vf25(int arg) {
         break;
     case 1000:
         unk_C0[unk_D8] = 0;
-        if (vf9(0)) {
-            vf7(unk_14, 2, 0, 0, 1);
+        if (onItemChosen(0)) {
+            goTo(prevScreen, 2, 0, 0, 1);
             unk_E0 = 0;
         }
         break;
     case 1001:
         func_0208a388((char*)unk_C0, (char*)unk_CB);
-        vf7(unk_14, 2, 0, 0, 1);
+        goTo(prevScreen, 2, 0, 0, 1);
         unk_E0 = 1;
         break;
     case 0x101:
@@ -230,7 +230,7 @@ void Unk_020cb834::vf25(int arg) {
             }
             if (unk_DC == 1) {
                 unk_C0[unk_D8] = 0;
-                vf7(unk_14, 2, 0, 0, 1);
+                goTo(prevScreen, 2, 0, 0, 1);
                 unk_E0 = 0;
             }
         }
@@ -238,8 +238,8 @@ void Unk_020cb834::vf25(int arg) {
     }
 }
 
-void Unk_020cb834::vf5(int arg) {
-    Unk_020bb914::vf5(arg);
+void Unk_020cb834::leave(int arg) {
+    MenuScreen::leave(arg);
     unk_B8 = 0x98;
     unk_B4 = (Unk_0208fd8c*)0;
     unk_DC = 10;
@@ -272,7 +272,7 @@ void Unk_020cb834::vf5(int arg) {
     }
 }
 
-BOOL Unk_020cb834::vf9(u32 i) {
+BOOL Unk_020cb834::onItemChosen(u32 i) {
     if (func_0208a390((char*)unk_C0) == 0) {
         return FALSE;
     }
@@ -292,7 +292,7 @@ BOOL Unk_020cb834::vf9(u32 i) {
         for (int k = 0; k < d->func_020d1ad8(); k++) {
             d->func_020d199c(k, &r);
             if (func_0208a368((char*)unk_C0, r.unk_14) == 0) {
-                vf7(0x75, 2, 0, 0, 1);
+                goTo(0x75, 2, 0, 0, 1);
                 return FALSE;
             }
         }

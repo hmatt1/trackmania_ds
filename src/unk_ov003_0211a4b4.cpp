@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211a4b4..0x0211b4c4 (.text), 0x021218d4..0x021218e8 (.rodata), 0x02126040..0x021263f8 (.data): one
 // translation unit, Thumb code but the copies of the inline functions vf10, vf11 and vf15 (ARM).
 //
-// The hot seat's game setup ("HotseatMenuTitle"): Unk_ov003_0211b498 (index 0x39), derived from Unk_ov003_02112a20
+// The hot seat's game setup ("HotseatMenuTitle"): Unk_ov003_0211b498 (index 0x39), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (unk_58: tries, time attack), the time
 // limit (unk_5C, shown in time attack) or the tries (unk_60, the other mode) on the same row, the environment
 // (unk_64), the difficulty (unk_68, made by func_0211a4d4: the difficulties the progression tables do not lock, and
@@ -61,15 +61,15 @@ void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
 s32 func_ov003_0211bd20(Unk_027e0c00* o);
 void func_ov003_0211bd28(Unk_027e0c00* o, s32 v);
 
-// REVISIT: a non-virtual function of Unk_ov003_02112a20 (its object, Thumb); its real form is not known.
-void func_ov003_02111908(Unk_ov003_02112a20* p);
+// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
+void func_ov003_02111908(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
 Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_0211b498 : Unk_ov003_02112a20 {
+struct Unk_ov003_0211b498 : FrontEndScreen {
     Unk_Ptr<Unk_0208f1e8> unk_58;  // the game mode (0 tries, 1 time attack)
     Unk_Ptr<Unk_0208f1e8> unk_5C;  // the time limit
     Unk_Ptr<Unk_0208f1e8> unk_60;  // the tries
@@ -82,13 +82,13 @@ struct Unk_ov003_0211b498 : Unk_ov003_02112a20 {
 
     Unk_ov003_0211b498();
     virtual ~Unk_ov003_0211b498();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "Frontend/Screen/HotSeatTopBG"; }
-    virtual const char* vf11() { return "Frontend/Screen/GenericBlankButtonBG"; }
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "Frontend/Screen/HotSeatTopBG"; }
+    virtual const char* bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
     // REVISIT: a slot of its own (no other class of overlay 3 has a 16th); nothing is known to call it.
     virtual s32 vf15() { return 0; }
 
@@ -106,12 +106,12 @@ static inline char* Unk_ov003_0211a4b4_name(Unk_020b00a4* p, u32 i) {
     return p->unk_38[i];
 }
 
-Unk_ov003_0211b498::Unk_ov003_0211b498() : Unk_ov003_02112a20(0x39), unk_90(0) {}
+Unk_ov003_0211b498::Unk_ov003_0211b498() : FrontEndScreen(0x39), unk_90(0) {}
 
 Unk_ov003_0211b498::~Unk_ov003_0211b498() {}
 
-void Unk_ov003_0211b498::vf3(int arg) {
-    Unk_ov003_02112a20::vf3(arg);
+void Unk_ov003_0211b498::enter(int arg) {
+    FrontEndScreen::enter(arg);
     if (arg != 0x3a) {
         unk_58->func_0208ea54(1);
         unk_5C->func_0208ea54(2);
@@ -151,7 +151,7 @@ void Unk_ov003_0211b498::vf3(int arg) {
     unk_6C->func_0208ea54(func_ov003_0211bcf0(o));
 }
 
-void Unk_ov003_0211b498::vf5(int arg) {
+void Unk_ov003_0211b498::leave(int arg) {
     Unk_027e0c00* o = data_027e0c00;
     if (unk_58->unk_A0 == 0) {
         func_ov003_0211bd28(o, 5);
@@ -269,10 +269,10 @@ void Unk_ov003_0211b498::vf5(int arg) {
             }
         }
     }
-    Unk_ov003_02112a20::vf5(arg);
+    FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_0211b498::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_0211b498::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "HotseatMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
 
@@ -326,7 +326,7 @@ void Unk_ov003_0211b498::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
 }
 
-void Unk_ov003_0211b498::vf7(int arg) {
+void Unk_ov003_0211b498::updateScreen(int arg) {
     s32 mode = unk_58->unk_A0;
     if (mode == 0) {
         unk_5C->func_0208c4d8(0);
@@ -353,16 +353,16 @@ void Unk_ov003_0211b498::vf7(int arg) {
     unk_90 = unk_6C->unk_A0;
     switch (key) {
     case 1000:
-        vf13(0x3a, 0, 0, 0, 1);
+        goTo(0x3a, 0, 0, 0, 1);
         break;
     case 1001:
-        vf13(0x34, 0, 0, 0, 1);
+        goTo(0x34, 0, 0, 0, 1);
         break;
     }
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_0211b498::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_0211b498::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_58 = (Unk_0208f1e8*)0;
     unk_5C = (Unk_0208f1e8*)0;
     unk_60 = (Unk_0208f1e8*)0;

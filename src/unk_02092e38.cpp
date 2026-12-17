@@ -132,7 +132,7 @@ void Unk_02093408::vf0() {
     if (data_027e0bfc == 0) {
         data_027e0bfc = new Unk_027e0bfc();
     }
-    data_020f3634->func_020428f0(1);
+    stateMachine->loadAll(1);
     func_0203d86c(data_020f35d0);
     tables = saveTables;
     if (tables->unk_01) {
@@ -164,7 +164,7 @@ void Unk_02093408::vf1() {
     data_027e0bfc = 0;
     delete vehicleAndTrackNames;
     vehicleAndTrackNames = 0;
-    data_020f3634->func_0204288c(1);
+    stateMachine->unloadAll(1);
     delete data_027e0c00;
     data_027e0c00 = 0;
     func_0208a6e0(data_020ffbe0);

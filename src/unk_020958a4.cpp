@@ -3,7 +3,7 @@
 // Three template copies, the first of their names in link order, so the rest of the game (src/unk_02095904.cpp,
 // overlays 2 and 3) calls these:
 //   0x020958a4  Unk_Ptr<Unk_02090a08>::~Unk_Ptr(): overlay 3's credits (src/unk_ov003_0210abf0.cpp, Thumb D1
-//               0x0210aee0, 0x0210af3c) call it for their base's texts' tree at 0x84 (Unk_ov003_0210c048::unk_84,
+//               0x0210aee0, 0x0210af3c) call it for their base's texts' tree at 0x84 (ScrollingTextScreen::unk_84,
 //               which 0x0210b300 sets to a new Unk_02090a08); nothing else calls it, and the other units' copies of
 //               the name come later in link order;
 //   0x020958c8  Unk_Ptr<Unk_0208e034>::Unk_Ptr(): overlays 2 and 3 pass it to __construct_array with

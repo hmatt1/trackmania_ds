@@ -144,12 +144,12 @@ static inline void Unk_ov003_0211e1b0_lookAt(Unk_020538ec* cam, const VecFx32* e
 
 Unk_ov003_0211e1b0::Unk_ov003_0211e1b0(u32 index) : Unk_ov003_02118444(index) {}
 
-void Unk_ov003_0211e1b0::vf4(int arg) {
+void Unk_ov003_0211e1b0::update(int arg) {
     func_0203dae4(data_020f35d0);
     func_ov003_02115570(data_027e0bfc);
-    switch (unk_14) {
+    switch (leaving) {
     case 0:
-        vf7(arg);
+        updateScreen(arg);
         break;
     case 1:
         func_020d0714().ptr->func_020901f8();
@@ -166,32 +166,32 @@ void Unk_ov003_0211e1b0::vf4(int arg) {
         if (data_027e0bfc->unk_04.unk_08 > 0 || data_027e0bfc->unk_1C.unk_08 > 0) {
             break;
         }
-        switch (unk_18) {
+        switch (nextHow) {
         case 0:
-            data_020f3634->func_020429e8(unk_1C);
+            stateMachine->setNextState(nextScreen);
             break;
         case 1:
-            func_020935ac(1, unk_1C, 1);
+            func_020935ac(1, nextScreen, 1);
             break;
         case 2:
-            func_020935ac(0, unk_1C, 1);
+            func_020935ac(0, nextScreen, 1);
             break;
         }
         break;
     }
     if (unk_20 != 0) {
-        vf14();
+        cycleTopBackground();
     }
     func_0211d634();
 }
 
-void Unk_ov003_0211e1b0::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_02118444::vf8(a, b);
+void Unk_ov003_0211e1b0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_ov003_02118444::makeMenus(a, b);
     unk_7C.unk_0C = 2;
 }
 
-void Unk_ov003_0211e1b0::vf3(int arg) {
-    Unk_ov003_0211113c::vf3(arg);
+void Unk_ov003_0211e1b0::enter(int arg) {
+    FrontEndMenuScreen::enter(arg);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
     func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, Unk_020069b8_T<Unk_020f3600>(data_ov003_021268a4), 6);
     switch (arg) {
@@ -226,10 +226,10 @@ void Unk_ov003_0211e1b0::vf3(int arg) {
     unk_108.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 0)));
     unk_108.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 1)));
     unk_108.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 2)));
-    vf22(unk_5C);
+    onSelectionChanged(selected);
 }
 
-void Unk_ov003_0211e1b0::vf5(int arg) {
+void Unk_ov003_0211e1b0::leave(int arg) {
     switch (arg) {
     case 121:
     case 122:
@@ -261,7 +261,7 @@ void Unk_ov003_0211e1b0::vf5(int arg) {
         break;
     }
     }
-    Unk_ov003_02118444::vf5(arg);
+    Unk_ov003_02118444::leave(arg);
 }
 
 void Unk_ov003_0211e1b0::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
@@ -354,7 +354,7 @@ static inline void Unk_ov003_0211e1b0_ask(Unk_ov003_0211e1b0* self, const Unk_02
     self->unk_121 = 0;
 }
 
-void Unk_ov003_0211e1b0::vf22(int i) {
+void Unk_ov003_0211e1b0::onSelectionChanged(int i) {
     unk_EC = i + 6;
     Unk_ov003_0211e1b0_ask(this, unk_108[unk_E8], unk_118, unk_EC);
 }

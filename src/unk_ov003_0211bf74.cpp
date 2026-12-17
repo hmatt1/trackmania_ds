@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211bf74..0x0211c938 (.text), 0x021265a8..0x021266bc (.data): one translation unit, Thumb.
 //
 // Unk_ov003_0211c330, the splash screens (one of the classes 0x02042b70 creates, src/unk_02042a10.cpp), derived
-// from Unk_02042750 directly. Its constructor fills a vector of records (a picture or a video for each screen, the
+// from GameState directly. Its constructor fills a vector of records (a picture or a video for each screen, the
 // time shown, whether a press skips it) by the region (data_020f35e0's func_0203e0a0); vf4 runs them, fading the
 // screens' brightness (data_020ffc44) between them and the backgrounds through the cross-fader (data_027e0bfc), and
 // goes on to 1 after the last. The vector's out-of-line members (MSL) follow the constructor. The functions come in
@@ -75,7 +75,7 @@ struct Unk_ov003_0211bf74_Rec {
         : unk_00(a), unk_04(b), unk_08(t), unk_0C(video), unk_0D(skip) {}
 };
 
-struct Unk_ov003_0211c330 : Unk_02042750 {
+struct Unk_ov003_0211c330 : GameState {
     typedef Unk_ov003_0211bf74_Rec Rec;
 
     s32 unk_10;  // 0: fading in, 1: shown, 2: fading out
@@ -86,14 +86,14 @@ struct Unk_ov003_0211c330 : Unk_02042750 {
 
     Unk_ov003_0211c330();
     virtual ~Unk_ov003_0211c330();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
     void func_0211c0a4(BOOL last);
     void func_0211bf74(const Rec* rec, BOOL fade);
 };
 
-Unk_ov003_0211c330::Unk_ov003_0211c330() : Unk_02042750(2, 1), unk_10(0) {
+Unk_ov003_0211c330::Unk_ov003_0211c330() : GameState(2, 1), unk_10(0) {
     unk_20 = 0;
     unk_24 = 0;
     unk_28.unk_00 = 0;
@@ -118,13 +118,13 @@ Unk_ov003_0211c330::Unk_ov003_0211c330() : Unk_02042750(2, 1), unk_10(0) {
 
 Unk_ov003_0211c330::~Unk_ov003_0211c330() {}
 
-void Unk_ov003_0211c330::vf3(int arg) {
+void Unk_ov003_0211c330::enter(int arg) {
     func_0211bf74(&unk_14[unk_20], FALSE);
     func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
     unk_10 = 0;
 }
 
-void Unk_ov003_0211c330::vf4(int arg) {
+void Unk_ov003_0211c330::update(int arg) {
     Unk_027e0bfc* f = data_027e0bfc;
     func_ov003_02115570(f);
     switch (unk_10) {
@@ -169,7 +169,7 @@ void Unk_ov003_0211c330::vf4(int arg) {
     }
 }
 
-void Unk_ov003_0211c330::vf5(int arg) {
+void Unk_ov003_0211c330::leave(int arg) {
     data_020e54c4->vf44();
 }
 
@@ -187,7 +187,7 @@ void Unk_ov003_0211c330::func_0211c0a4(BOOL last) {
         }
         data_020f363c->vf3();
         data_020e54c4->vf2(4);
-        data_020f3634->func_020429e8(1);
+        stateMachine->setNextState(1);
         return;
     }
     func_0211bf74(&unk_14[unk_20], last == FALSE);

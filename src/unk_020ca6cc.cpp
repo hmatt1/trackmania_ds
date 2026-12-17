@@ -1,6 +1,6 @@
 // 0x020ca6cc..0x020cac14 (.text), 0x020e44d8..0x020e45e4 (.data), 0x020ffd88..0x020ffd98 (.bss), __sinit 0x020d42dc:
 // Unk_020cabfc, one of the classes 0x02042b70
-// creates (src/unk_02042a10.cpp, its index 0x71), derived from Unk_020c846c (src/unk_020c846c.h). Its vf26 adds the
+// creates (src/unk_02042a10.cpp, its index 0x71), derived from SavedTrackScreen (src/unk_020c846c.h). Its vf26 adds the
 // title "CustomDataSaveTrackTitle" and the texts func_020ca7e8 makes ("CustomDataBlocks" with the count overlay 2
 // keeps, "CustomDataAvailableBlocks" with func_020d1ab0's count), as Unk_020cdb4c (src/unk_020cd1b0.cpp) does; vf3
 // goes on from the screens 0x74 (Unk_020cb834, src/unk_020caeec.cpp) and 0x51. The class's inline functions are ARM
@@ -63,15 +63,15 @@ static Unk_Vec2 data_020ffd90(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 
-struct Unk_020cabfc : Unk_020c846c {
+struct Unk_020cabfc : SavedTrackScreen {
     Unk_020cabfc();
     virtual ~Unk_020cabfc() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual BOOL vf9(u32 i);
-    virtual const char* vf19() { return "Editor/Screen/PauseTopBG"; }
-    virtual const char* vf20() { return "Editor/Screen/help_all"; }
-    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual BOOL onItemChosen(u32 i);
+    virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
+    virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual s32 vf29();
 
     void func_020ca7e8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -86,9 +86,9 @@ inline const char* func_020cabfc_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-Unk_020cabfc::Unk_020cabfc() : Unk_020c846c(0x71) {}
+Unk_020cabfc::Unk_020cabfc() : SavedTrackScreen(0x71) {}
 
-void Unk_020cabfc::vf3(int arg) {
+void Unk_020cabfc::enter(int arg) {
     Unk_020c846c_ov002* o = data_ov002_0212e240;
     Unk_02042720* d = data_020ffdc8;
     o->unk_14C = -1;
@@ -97,7 +97,7 @@ void Unk_020cabfc::vf3(int arg) {
             if (unk_C4 == 0) {
                 func_ov002_02102bf8(o, Unk_020cb834::func_020caf3c());
                 o->unk_14C = unk_C0;
-                data_020f3634->func_020429e8(0x56);
+                stateMachine->setNextState(0x56);
                 Unk_020cb834::func_020caf6c("");
                 return;
             }
@@ -106,7 +106,7 @@ void Unk_020cabfc::vf3(int arg) {
             }
             func_ov002_02102bf8(o, Unk_020cb834::func_020caf3c());
             o->unk_14C = unk_C0;
-            data_020f3634->func_020429e8(0x56);
+            stateMachine->setNextState(0x56);
             Unk_020cb834::func_020caf6c("");
             return;
         }
@@ -122,20 +122,20 @@ void Unk_020cabfc::vf3(int arg) {
             Unk_02093828 rec;
             d->func_020d199c(unk_C0, &rec);
             Unk_020cb834::func_020caf6c(rec.unk_14);
-            data_020f3634->func_020429e8(0x74);
+            stateMachine->setNextState(0x74);
             return;
         }
     }
     unk_B4 = d->func_020d1a80();
-    Unk_020c846c::vf3(arg);
+    SavedTrackScreen::enter(arg);
 }
 
-void Unk_020cabfc::vf5(int arg) {
-    Unk_020c846c::vf5(arg);
+void Unk_020cabfc::leave(int arg) {
+    SavedTrackScreen::leave(arg);
 }
 
-BOOL Unk_020cabfc::vf9(u32 i) {
-    Unk_020c846c::vf9(i);
+BOOL Unk_020cabfc::onItemChosen(u32 i) {
+    SavedTrackScreen::onItemChosen(i);
     if (unk_B4 != 0 && i == 0) {
         Unk_020cb834::func_020caf6c(data_ov002_0212e598->unk_18);
         return 1;
@@ -147,12 +147,12 @@ BOOL Unk_020cabfc::vf9(u32 i) {
     // REVISIT: the ROM reads unk_C4 again for the call; a volatile read stands for whatever kept it from being reused.
     Unk_020cdb4c::func_020cd4c8(*(volatile s32*)&unk_C4, unk_C0);
     Unk_020cdb4c::func_020cd4f4(none);
-    vf7(0x77, 2, 0, 0, 1);
+    goTo(0x77, 2, 0, 0, 1);
     return 0;
 }
 
-void Unk_020cabfc::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020c846c::vf26(a, b);
+void Unk_020cabfc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    SavedTrackScreen::makeMenus(a, b);
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "CustomDataSaveTrackTitle");
     title->func_0208c7bc(0xf7000, 0x28000);
     a.ptr->func_0209073c(func_0208f868(title.get()));
@@ -175,5 +175,5 @@ s32 Unk_020cabfc::vf29() {
 }
 
 u8 Unk_020cabfc::func_020ca7bc() {
-    return ((Unk_020cabfc*)data_020f3634->func_020429f4(0x71))->unk_D4;
+    return ((Unk_020cabfc*)stateMachine->getState(0x71))->unk_D4;
 }

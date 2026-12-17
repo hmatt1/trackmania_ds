@@ -168,9 +168,9 @@ struct Unk_020b39f4 : Unk_02006588 {
 
     Unk_020b39f4();
     virtual ~Unk_020b39f4() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf6(u32 flags);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void unload(u32 flags);
     virtual void vf8(BOOL arg);
     virtual BOOL vf11() { return unk_61; }
 
@@ -192,7 +192,7 @@ Unk_020b39f4::Unk_020b39f4()
     }
 }
 
-void Unk_020b39f4::vf3(int arg) {
+void Unk_020b39f4::enter(int arg) {
     // The buffers' loop index is declared here, before s: as a local of the loop the settings take r4 and arg r5,
     // the other way round from the ROM (docs/2026-11-30_mwcc_compiler_behaviour.md, "Found finishing the hot seat race").
     int i;
@@ -208,7 +208,7 @@ void Unk_020b39f4::vf3(int arg) {
     for (int i = 0; i < 3; i++) {
         func_ov002_02120068(data_027e0bb4, i)->vf4(0);
     }
-    Unk_02006588::vf3(arg);
+    Unk_02006588::enter(arg);
     u32 fastest;
     Unk_020ffc60* ghosts = data_020ffc60;
     if (arg == 0x23 || arg == 0x30) {
@@ -298,7 +298,7 @@ void Unk_020b39f4::vf3(int arg) {
         Unk_020b39f4_panel(data_ov002_0212e5c0)->func_020b5a10();
         unk_61 = 0;
         unk_62 = 1;
-        data_020f3634->func_020429e8(0x30);
+        stateMachine->setNextState(0x30);
     } else {
         unk_48 = 0;
         unk_46 = 1;
@@ -344,7 +344,7 @@ void Unk_020b39f4::vf3(int arg) {
     }
 }
 
-void Unk_020b39f4::vf6(u32 flags) {
+void Unk_020b39f4::unload(u32 flags) {
     for (int i = 0; i < 8; i++) {
         delete[] unk_74[i];
         unk_74[i] = 0;
@@ -405,7 +405,7 @@ void Unk_020b39f4::vf8(BOOL arg) {
     }
 }
 
-void Unk_020b39f4::vf4(int arg) {
+void Unk_020b39f4::update(int arg) {
     Unk_027e0bb4_Elem* me = func_ov002_02120074(data_027e0bb4);
     Unk_0212e5c0* race = data_ov002_0212e5c0;
     func_01fffa74(data_ov002_0212e598, arg);
@@ -480,7 +480,7 @@ void Unk_020b39f4::vf4(int arg) {
             unk_5F = 0;
         } else {
             data_020ffc60->func_0209d690(FALSE, FALSE);
-            data_020f3634->func_020429e8(0x29);
+            stateMachine->setNextState(0x29);
             unk_5F = 0;
             unk_60 = 0;
             unk_5D = 0;
@@ -498,7 +498,7 @@ void Unk_020b39f4::vf4(int arg) {
                 g->unk_17 = 1;
             }
             data_020ffc60->func_0209d690(FALSE, FALSE);
-            data_020f3634->func_020429e8(0x29);
+            stateMachine->setNextState(0x29);
             unk_5F = 0;
             unk_60 = 0;
             unk_63 = 0;
@@ -506,7 +506,7 @@ void Unk_020b39f4::vf4(int arg) {
         }
     }
     data_ov002_0212e598->unk_24A0 = !unk_5F;
-    Unk_02006588::vf4(arg);
+    Unk_02006588::update(arg);
 }
 
 void Unk_020b39f4::func_020b28b8() {

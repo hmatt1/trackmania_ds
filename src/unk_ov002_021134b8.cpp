@@ -268,7 +268,7 @@ extern Unk_ov002_0212e598_Players* data_027e0bb4;
 extern Unk_027e0ba8* data_027e0ba8;
 extern Unk_ov002_0212e598_04a0* data_027e04a0;
 extern Unk_020ffc60* data_020ffc60;
-extern Unk_ov002_0212e598_3634* data_020f3634;
+extern Unk_ov002_0212e598_3634* stateMachine;
 extern Unk_ov002_0212e598_3618* data_020f3618;
 
 const char* func_02094bb4(Unk_020ffc58* p);
@@ -980,7 +980,7 @@ void func_ov002_021150e4(Unk_ov002_0212e598* p, VecFx32* pos, VecFx32* dir) {
             }
         } else {
             p->unk_248D = 0;
-            if (data_020f3634->unk_1C->unk_E5 != 0) {
+            if (stateMachine->unk_1C->unk_E5 != 0) {
                 func_ov002_021149b8(p, pos, FALSE);
             } else {
                 func_ov002_021149b8(p, (VecFx32*)&it->vf8()->_30, FALSE);

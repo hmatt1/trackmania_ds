@@ -3,7 +3,7 @@
 // the inline functions of the base class and the derived classes' vf10/vf27/vf28 (ARM).
 //
 // The difficulty menu of a game mode (titles "RaceModeTitle", "PuzzleModeTitle", "PlatformModeTitle" by the menu
-// state's func_ov003_0211bd20): Unk_ov003_02122c64, an abstract class derived from Unk_ov003_0211113c
+// state's func_ov003_0211bd20): Unk_ov003_02122c64, an abstract class derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp):
 // Unk_ov003_02103864 (index 0x5d, race, all six difficulties), Unk_ov003_0210383c (0x5e, puzzle) and
 // Unk_ov003_02103814 (0x5f, platform). Its vf25 makes an item per difficulty ("DifficultyPracticeButton" ..
@@ -11,7 +11,7 @@
 // call locked (isDifficultyLocked) leads to 0x95 (Insane is left out instead), choosing it (vf15/vf16 call vf29) shows a
 // message with the medals still needed; the others get a medal mark (unk_30) from the third save table and the place
 // data_ov003_02126e00. vf8 draws the mode's three medal counts; vf23 stores the difficulty in the menu state.
-// The object starts with the copies of the base's inline functions (D1, vf11, D0; vf10 is Unk_ov003_02112a20's),
+// The object starts with the copies of the base's inline functions (D1, vf11, D0; vf10 is FrontEndScreen's),
 // then the derived classes' constructors and the base's Thumb functions in the reverse of their order here, then the
 // derived classes' copies.
 // See docs/2026-12-10_object_ov003_021037c0_notes.md. Names are placeholders except where the code shows what a thing
@@ -53,9 +53,9 @@ void func_ov003_0211b610(int v);
 void func_ov003_0211b6c4(const char* s);
 void func_ov003_0211b6fc(int v);
 
-// REVISIT: a non-virtual function of Unk_ov003_02112a20 (its object, Thumb); its real form is not known. It draws
+// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(Unk_ov003_02112a20* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -64,18 +64,18 @@ static const char* Unk_ov003_021037c0_title(Unk_027e0c00* o);
 
 
 // REVISIT: named after its vtable (its constructor is inline in the three derived classes' constructors).
-struct Unk_ov003_02122c64 : Unk_ov003_0211113c {
+struct Unk_ov003_02122c64 : FrontEndMenuScreen {
     u8 unk_E8;  // the sixth difficulty ("DifficultyInsaneButton") is offered
 
-    Unk_ov003_02122c64(u32 index) : Unk_ov003_0211113c(index), unk_E8(0) {}
+    Unk_ov003_02122c64(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_02122c64() {}
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void vf15(int i);
-    virtual void vf16();
-    virtual BOOL vf23(int i);
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual void chooseItem(int i);
+    virtual void onConfirmNoItem();
+    virtual BOOL onItemChosen(int i);
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual u32 vf27() = 0;
     virtual u32 vf28() = 0;
     virtual void vf29(u32 text, int level);
@@ -93,7 +93,7 @@ static inline const char* Unk_ov003_021037c0_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-void Unk_ov003_02122c64::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_02122c64::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     func_02103c70(items, 0, "DifficultyPracticeButton");
     func_02103c70(items, 1, "DifficultyEasyButton");
     func_02103c70(items, 2, "DifficultyMediumButton");
@@ -130,7 +130,7 @@ void Unk_ov003_02122c64::func_02103c70(Unk_ov003_0211113c_Items* items, int leve
     u8 best = 7;
     for (int k = 0; k < 3; k++) {
         int n = 3;
-        if (unk_04 == 0x5d) {
+        if (index == 0x5d) {
             n = 5;
         }
         for (int i = 0; i < n; i++) {
@@ -161,13 +161,13 @@ void Unk_ov003_02122c64::func_02103c70(Unk_ov003_0211113c_Items* items, int leve
     items->push_back(item);
 }
 
-BOOL Unk_ov003_02122c64::vf23(int i) {
+BOOL Unk_ov003_02122c64::onItemChosen(int i) {
     func_ov003_0211bd08(data_027e0c00, i);
     return TRUE;
 }
 
-void Unk_ov003_02122c64::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_02122c64::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     Unk_027e0c00* o = data_027e0c00;
     Unk_020ffcac* c = data_020ffcac;
     a.ptr->func_0209073c(func_020acbd8(c, Unk_ov003_021037c0_title(o)));
@@ -178,18 +178,18 @@ void Unk_ov003_02122c64::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
 }
 
-void Unk_ov003_02122c64::vf15(int i) {
-    Unk_ov003_0211113c::vf15(i);
+void Unk_ov003_02122c64::chooseItem(int i) {
+    FrontEndMenuScreen::chooseItem(i);
     Unk_020d1c4c* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
         vf29(it->unk_00, i);
     }
 }
 
-void Unk_ov003_02122c64::vf16() {
-    Unk_020d1c4c* it = &unk_64[unk_5C];
+void Unk_ov003_02122c64::onConfirmNoItem() {
+    Unk_020d1c4c* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
-        vf29(it->unk_00, unk_5C);
+        vf29(it->unk_00, selected);
     }
 }
 
@@ -206,7 +206,7 @@ void Unk_ov003_02122c64::vf29(u32 text, int level) {
     Progression* g = progression;
     getRequiredMedals(g, &a, &b, &c, func_ov003_0211bd20(data_027e0c00), level, 0, 0);
     const char* locked;
-    switch (unk_04) {
+    switch (index) {
     case 0x5d:
         locked = "LockedRaceMessage";
         break;
@@ -226,7 +226,7 @@ void Unk_ov003_02122c64::vf29(u32 text, int level) {
         func_0208a344(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronze"), c);
     }
     const char* medals;
-    switch (unk_04) {
+    switch (index) {
     case 0x5d:
         medals = "LockedRequirementRaceMedals";
         break;
@@ -245,26 +245,26 @@ void Unk_ov003_02122c64::vf29(u32 text, int level) {
     func_ov003_0211b6fc(1);
     func_ov003_0211b610(1);
     func_ov003_0211b594(1);
-    vf13(0x96, 0, 0, 0, 1);
+    goTo(0x96, 0, 0, 0, 1);
 }
 
 struct Unk_ov003_02103864 : Unk_ov003_02122c64 {
     Unk_ov003_02103864();
-    virtual const char* vf10();
+    virtual const char* topScreenBackground();
     virtual u32 vf27();
     virtual u32 vf28();
 };
 
 struct Unk_ov003_0210383c : Unk_ov003_02122c64 {
     Unk_ov003_0210383c();
-    virtual const char* vf10();
+    virtual const char* topScreenBackground();
     virtual u32 vf27();
     virtual u32 vf28();
 };
 
 struct Unk_ov003_02103814 : Unk_ov003_02122c64 {
     Unk_ov003_02103814();
-    virtual const char* vf10();
+    virtual const char* topScreenBackground();
     virtual u32 vf27();
     virtual u32 vf28();
 };
@@ -288,13 +288,13 @@ static const char* Unk_ov003_021037c0_title(Unk_027e0c00* o) {
 }
 
 #include <nitro/code32.h>
-inline const char* Unk_ov003_02103864::vf10() { return "FrontEnd/Screen/RaceTopBG"; }
+inline const char* Unk_ov003_02103864::topScreenBackground() { return "FrontEnd/Screen/RaceTopBG"; }
 inline u32 Unk_ov003_02103864::vf27() { return 0x60; }
 inline u32 Unk_ov003_02103864::vf28() { return 0x5c; }
-inline const char* Unk_ov003_0210383c::vf10() { return "FrontEnd/Screen/PuzzleTopBG_B"; }
+inline const char* Unk_ov003_0210383c::topScreenBackground() { return "FrontEnd/Screen/PuzzleTopBG_B"; }
 inline u32 Unk_ov003_0210383c::vf27() { return 0x65; }
 inline u32 Unk_ov003_0210383c::vf28() { return 0x5c; }
-inline const char* Unk_ov003_02103814::vf10() { return "FrontEnd/Screen/PlatformTopBG_B"; }
+inline const char* Unk_ov003_02103814::topScreenBackground() { return "FrontEnd/Screen/PlatformTopBG_B"; }
 inline u32 Unk_ov003_02103814::vf27() { return 0x66; }
 inline u32 Unk_ov003_02103814::vf28() { return 0x5c; }
 #include <nitro/codereset.h>

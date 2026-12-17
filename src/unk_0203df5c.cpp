@@ -2,7 +2,7 @@
 //
 // Unk_020f35e0 is a singleton (data_020f35e0) whose vtable slots 0 and 1 the game calls once and every frame: slot 0
 // loads overlays 1 and 3, reserves room in the tag tables and creates the other singletons; slot 1 runs the state
-// table (data_020f3634) once per elapsed frame. Its base Unk_020dd174 is abstract.
+// table (stateMachine) once per elapsed frame. Its base Unk_020dd174 is abstract.
 // Names are placeholders except where the code shows what a thing is: getInstance, refCount, reserve.
 #include <nitro/types.h>
 
@@ -145,8 +145,8 @@ void Unk_020f35e0::vf0() {
     if (data_020f35d0 == 0) {
         data_020f35d0 = new Unk_020f35d0();
     }
-    if (data_020f3634 == 0) {
-        data_020f3634 = new Unk_02042aa4();
+    if (stateMachine == 0) {
+        stateMachine = new StateMachine();
     }
     if (data_020ffbe0 == 0) {
         data_020ffbe0 = new Unk_020ffbe0();
@@ -168,7 +168,7 @@ void Unk_020f35e0::vf0() {
     }
     data_020f35ec->vf8(0x80022a);
     data_020e54c0->vf8(1, 1);
-    data_020f3634->func_020429e8(0);
+    stateMachine->setNextState(0);
 }
 
 void Unk_020f35e0::vf1(u32 frames) {
@@ -212,7 +212,7 @@ void Unk_020f35e0::vf1(u32 frames) {
             data_020f5728 = new Unk_020f5728();
         }
         data_020f5728->func_0205b1e0();
-        data_020f3634->func_02042954(frames - n + 1);
+        stateMachine->updateCurrent(frames - n + 1);
         unk_28++;
         frames = 1;
         n--;

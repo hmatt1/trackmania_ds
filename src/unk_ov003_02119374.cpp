@@ -2,7 +2,7 @@
 // copies of the inline functions of the base class and the derived classes' vf27..vf29 (ARM).
 //
 // The environment menu of the shop (title "RaceEnviromentSelectMenuTitle"): Unk_ov003_02125b38, an abstract class
-// derived from Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70
+// derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70
 // creates (src/unk_02042a10.cpp): Unk_ov003_02119414 (index 0x7d), Unk_ov003_021193f4 (0x7b) and Unk_ov003_021193d4
 // (0x7c). They differ only in vf27..vf29, the screens its three items ("EnvironmentStadiumButton",
 // "EnvironmentDesertButton", "EnvironmentRallyButton") lead to; back to 0x78 (the shop). vf5 stores the chosen
@@ -39,16 +39,16 @@ void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
 // ---- the unit ----
 
 // REVISIT: named after its vtable (its constructor is inline in the three derived classes' constructors).
-struct Unk_ov003_02125b38 : Unk_ov003_0211113c {
-    Unk_ov003_02125b38(u32 index) : Unk_ov003_0211113c(index) {}
+struct Unk_ov003_02125b38 : FrontEndMenuScreen {
+    Unk_ov003_02125b38(u32 index) : FrontEndMenuScreen(index) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_02125b38() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "FrontEnd/Screen/EnvironmentTopBG"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     // the screens the three environments lead to
     virtual u32 vf27() = 0;
     virtual u32 vf28() = 0;
@@ -57,26 +57,26 @@ struct Unk_ov003_02125b38 : Unk_ov003_0211113c {
 
 #include <nitro/codereset.h>
 
-void Unk_ov003_02125b38::vf3(int arg) {
+void Unk_ov003_02125b38::enter(int arg) {
     // the nine screens 0x7e..0x86 (vf27..vf29 of the three classes)
     if ((u32)(arg - 0x7e) <= 0x86 - 0x7e) {
-        func_0209763c(unk_04, 1, 1, 3);
+        func_0209763c(index, 1, 1, 3);
         return;
     }
-    Unk_ov003_0211113c::vf3(arg);
+    FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_02125b38::vf5(int arg) {
-    func_ov003_0211bd18(data_027e0c00, unk_5C);
-    Unk_ov003_0211113c::vf5(arg);
+void Unk_ov003_02125b38::leave(int arg) {
+    func_ov003_0211bd18(data_027e0c00, selected);
+    FrontEndMenuScreen::leave(arg);
 }
 
-void Unk_ov003_02125b38::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_02125b38::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "RaceEnviromentSelectMenuTitle"));
 }
 
-void Unk_ov003_02125b38::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_02125b38::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("EnvironmentStadiumButton", vf27(), 2, 0, 0, 0));
     items->push_back(Unk_020d1c4c("EnvironmentDesertButton", vf28(), 2, 0, 0, 0));
     items->push_back(Unk_020d1c4c("EnvironmentRallyButton", vf29(), 2, 0, 0, 0));

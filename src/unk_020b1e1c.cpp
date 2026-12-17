@@ -114,7 +114,7 @@ void Unk_020b2228::func_020b1e8c(u8 show) {
 }
 
 void Unk_020b2228::func_020b1e1c(const char* text, u8 flag, s32 frames) {
-    if (data_020f3634->unk_1C != 0 && data_020f3634->unk_1C->unk_04 == 0x2a) {
+    if (stateMachine->current != 0 && stateMachine->current->index == 0x2a) {
         unk_0C->func_0208c7bc(0x80000, 0x2b000);
     }
     unk_0C->func_0208fbfc(text);

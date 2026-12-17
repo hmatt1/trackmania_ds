@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211c938..0x0211d3f4 (.text), 0x02121b44..0x02121b5c (.init), 0x02121c40..0x02121c44 (.ctor),
 // 0x021266bc..0x021268a4 (.data), 0x02126e90..0x02126e98 (.bss): one translation unit, Thumb.
 //
-// The name entry: Unk_ov003_0211d388 (index 8), derived from Unk_ov003_02112a20 (src/unk_ov003_0211fbb0.h), the
+// The name entry: Unk_ov003_0211d388 (index 8), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), the
 // overlay's twin of the editor's src/unk_020caeec.cpp. unk_64 is the name (at most unk_80 characters, unk_7C typed)
 // with a keyboard node (unk_88) of data_020ffcac's; vf8 keeps the name as it was (unk_6F) and makes the text node
 // (unk_58) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's vf7, 1000
@@ -94,7 +94,7 @@ Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_0211d388 : Unk_ov003_02112a20 {
+struct Unk_ov003_0211d388 : FrontEndScreen {
     Unk_Ptr<Unk_0208fd8c> unk_58;  // the name's text node
     s32 unk_5C;                    // the screen to go on to
     s32 unk_60;                    // the graphics manager's mode before
@@ -108,12 +108,12 @@ struct Unk_ov003_0211d388 : Unk_ov003_02112a20 {
 
     Unk_ov003_0211d388();
     virtual ~Unk_ov003_0211d388();
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10();
-    virtual const char* vf11();
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void updateScreen(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground();
+    virtual const char* bottomScreenBackground();
 
     BOOL func_0211c938();
 };
@@ -122,7 +122,7 @@ struct Unk_ov003_0211d388 : Unk_ov003_02112a20 {
 static Unk_Vec2 s_pos(FX32_CONST(128), FX32_CONST(146));
 
 static inline Unk_ov003_0211d388* Unk_ov003_0211c938_screen() {
-    return (Unk_ov003_0211d388*)data_020f3634->func_020429f4(8);
+    return (Unk_ov003_0211d388*)stateMachine->getState(8);
 }
 
 static inline Unk_0203ddb0* Unk_ov003_0211c938_getInstance() {
@@ -138,7 +138,7 @@ static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
 }
 
 Unk_ov003_0211d388::Unk_ov003_0211d388()
-    : Unk_ov003_02112a20(8), unk_5C(0x98), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
+    : FrontEndScreen(8), unk_5C(0x98), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
       unk_88((Unk_020aca90*)0) {
     for (u32 i = 0; i < 11; i++) {
         unk_64[i] = unk_6F[i] = 0;
@@ -149,24 +149,24 @@ Unk_ov003_0211d388::~Unk_ov003_0211d388() {
     unk_88 = (Unk_020aca90*)0;
 }
 
-void Unk_ov003_0211d388::vf3(int arg) {
+void Unk_ov003_0211d388::enter(int arg) {
     Unk_020dd5c8* g = data_020e54c4;
     unk_60 = g->vf3();
     g->vf2(4);
-    s32 old = unk_10;
-    Unk_ov003_02112a20::vf3(arg);
-    unk_10 = arg;
+    s32 old = prevScreen;
+    FrontEndScreen::enter(arg);
+    prevScreen = arg;
     unk_5C = arg;
     if (arg == 0x96) {
-        unk_10 = old;
+        prevScreen = old;
         unk_5C = old;
     }
-    if (unk_10 == 0x90) {
+    if (prevScreen == 0x90) {
         unk_5C = 0x91;
     }
 }
 
-void Unk_ov003_0211d388::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_ov003_0211d388::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020aca90* keys;
     Unk_0208fd8c* text;
     Unk_020ffc08* m = data_020ffc08;
@@ -202,7 +202,7 @@ void Unk_ov003_0211d388::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_ov003_0211d388::vf7(int arg) {
+void Unk_ov003_0211d388::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 r = func_020d06f4().ptr->func_020901f8();
     switch (r) {
@@ -212,7 +212,7 @@ void Unk_ov003_0211d388::vf7(int arg) {
         unk_64[unk_7C] = 0;
         unk_85 = 1;
         if (func_0211c938()) {
-            vf13(unk_5C, 2, 0, 0, 1);
+            goTo(unk_5C, 2, 0, 0, 1);
             unk_84 = 0;
             if (unk_5C == 0x3a) {
                 unk_85 = 0;
@@ -221,7 +221,7 @@ void Unk_ov003_0211d388::vf7(int arg) {
         break;
     case 1001:
         func_0208a388((char*)unk_64, (char*)unk_6F);
-        vf13(unk_10, 2, 0, 0, 1);
+        goTo(prevScreen, 2, 0, 0, 1);
         unk_84 = 1;
         unk_85 = 0;
         break;
@@ -259,7 +259,7 @@ void Unk_ov003_0211d388::vf7(int arg) {
             }
             if (unk_80 == 1) {
                 unk_64[unk_7C] = 0;
-                vf13(unk_5C, 2, 0, 0, 1);
+                goTo(unk_5C, 2, 0, 0, 1);
                 unk_84 = 0;
             }
         }
@@ -267,16 +267,16 @@ void Unk_ov003_0211d388::vf7(int arg) {
     }
 }
 
-const char* Unk_ov003_0211d388::vf10() {
+const char* Unk_ov003_0211d388::topScreenBackground() {
     return "FrontEnd/Screen/NameEntryTopBG";
 }
 
-const char* Unk_ov003_0211d388::vf11() {
+const char* Unk_ov003_0211d388::bottomScreenBackground() {
     return "FrontEnd/Screen/NameEntryBottomBG";
 }
 
-void Unk_ov003_0211d388::vf5(int arg) {
-    Unk_ov003_02112a20::vf5(arg);
+void Unk_ov003_0211d388::leave(int arg) {
+    FrontEndScreen::leave(arg);
     unk_58 = (Unk_0208fd8c*)0;
     unk_80 = 10;
     unk_88 = (Unk_020aca90*)0;
@@ -372,7 +372,7 @@ BOOL Unk_ov003_0211d388::func_0211c938() {
             func_ov003_0211b594(1);
             func_ov003_0211b714(5, 1);
             func_ov003_0211b518(1);
-            data_020f3634->func_020429e8(0x96);
+            stateMachine->setNextState(0x96);
             return FALSE;
         case 6:
             func_ov003_0211b6a8("Love to Alex and Chrissie");
@@ -384,7 +384,7 @@ BOOL Unk_ov003_0211d388::func_0211c938() {
             func_ov003_0211b594(1);
             func_ov003_0211b714(5, 1);
             func_ov003_0211b518(1);
-            data_020f3634->func_020429e8(0x96);
+            stateMachine->setNextState(0x96);
             return FALSE;
         }
         func_ov003_0211b6c4("NameEntryTitle");
@@ -397,7 +397,7 @@ BOOL Unk_ov003_0211d388::func_0211c938() {
         func_ov003_0211b714(5, 1);
         func_ov003_0211b518(1);
         unk_85 = 0;
-        data_020f3634->func_020429e8(0x96);
+        stateMachine->setNextState(0x96);
         return FALSE;
     }
     SaveTables* q = saveTables;
@@ -414,7 +414,7 @@ BOOL Unk_ov003_0211d388::func_0211c938() {
             func_ov003_0211b594(1);
             unk_84 = 1;
             unk_85 = 0;
-            data_020f3634->func_020429e8(0x96);
+            stateMachine->setNextState(0x96);
             q->profile = cur;
             return FALSE;
         }

@@ -23,19 +23,19 @@
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
 
-struct Unk_ov003_02109ab4 : Unk_ov003_0211113c {
+struct Unk_ov003_02109ab4 : FrontEndMenuScreen {
     s32 unk_E8;  // the language when the language select (screen 7) was entered (-1 none)
 
     Unk_ov003_02109ab4();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_02109ab4() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "FrontEnd/Screen/OptionsTopScreenBG"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual BOOL vf24();
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/OptionsTopScreenBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual BOOL onBack();
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 };
 
 #include <nitro/codereset.h>
@@ -57,11 +57,11 @@ void func_ov003_021177f4(s32 a, u8 b);
 
 // ---- the unit ----
 
-Unk_ov003_02109ab4::Unk_ov003_02109ab4() : Unk_ov003_0211113c(6), unk_E8(-1) {}
+Unk_ov003_02109ab4::Unk_ov003_02109ab4() : FrontEndMenuScreen(6), unk_E8(-1) {}
 
-void Unk_ov003_02109ab4::vf3(int arg) {
+void Unk_ov003_02109ab4::enter(int arg) {
     data_020e54c4->vf44();
-    Unk_ov003_0211113c::vf3(arg);
+    FrontEndMenuScreen::enter(arg);
     if (arg == 0x23) {
         func_0203d184(data_020f35d0, 1, FX32_CONST(0.75));
     } else if (arg == 0x55) {
@@ -75,8 +75,8 @@ void Unk_ov003_02109ab4::vf3(int arg) {
     }
 }
 
-void Unk_ov003_02109ab4::vf5(int arg) {
-    Unk_ov003_0211113c::vf5(arg);
+void Unk_ov003_02109ab4::leave(int arg) {
+    FrontEndMenuScreen::leave(arg);
     if (arg == 7) {
         unk_E8 = data_020ffbe0->unk_00;
     } else if (arg == 0xd) {
@@ -84,12 +84,12 @@ void Unk_ov003_02109ab4::vf5(int arg) {
     }
 }
 
-void Unk_ov003_02109ab4::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_02109ab4::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "OptionsMenuTitle"));
 }
 
-void Unk_ov003_02109ab4::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_02109ab4::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("OptionsLangSelectButton", 7, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("OptionsControlOptionsButton", 10, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("OptionsDisplayOptionsButton", 0xb, 0, 0, 0, 0));
@@ -105,10 +105,10 @@ void Unk_ov003_02109ab4::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     p->unk_14 = 1;
 }
 
-BOOL Unk_ov003_02109ab4::vf24() {
+BOOL Unk_ov003_02109ab4::onBack() {
     if (saveTables->isDirty()) {
         func_0209763c(5, 1, 0, 3);
-        vf13(0x55, 2, 0, 0, 1);
+        goTo(0x55, 2, 0, 0, 1);
         return FALSE;
     }
     return TRUE;

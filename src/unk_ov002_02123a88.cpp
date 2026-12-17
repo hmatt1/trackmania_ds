@@ -235,7 +235,7 @@ void func_ov002_02123d88(Unk_ov002_0212426c* p) {
     func_ov002_02114368(data_ov002_0212e598, data_ov002_0212e674, 0);
 }
 
-void Unk_ov002_0212426c::vf4(int arg) {
+void Unk_ov002_0212426c::update(int arg) {
     func_01fffa74(data_ov002_0212e598, arg);
     if (unk_59 && unk_14) {
         func_020056b0();
@@ -245,7 +245,7 @@ void Unk_ov002_0212426c::vf4(int arg) {
     if (unk_23 && in->vf4(8) && !in->vf2(0x100)) {
         if (unk_59) {
             if (!unk_21) {
-                data_020f3634->func_020429e8(0x50);
+                stateMachine->setNextState(0x50);
             }
             return;
         }
@@ -273,15 +273,15 @@ void Unk_ov002_0212426c::vf4(int arg) {
         }
         unk_23 = 0;
         unk_10 -= arg;
-        if (unk_10 <= 0 && data_020f3634->unk_1C->unk_04 == 0x56) {
+        if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
             if (data_020ffca4 == 0) {
                 data_020ffca4 = new Unk_020a79ac();
             }
             func_020a76c8(data_020ffca4);
-            data_020f3634->func_020429e8(0x2d);
+            stateMachine->setNextState(0x2d);
         }
     }
-    Unk_02006588::vf4(arg);
+    Unk_02006588::update(arg);
 }
 
 void Unk_ov002_0212426c::vf10(int index, int arg) {
@@ -296,4 +296,4 @@ void Unk_ov002_0212426c::vf9(int arg) {
     }
 }
 
-void Unk_ov002_0212426c::vf5(int arg) {}
+void Unk_ov002_0212426c::leave(int arg) {}

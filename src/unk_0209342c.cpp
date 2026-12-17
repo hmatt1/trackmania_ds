@@ -39,7 +39,7 @@ static inline Unk_02091eb0* func_getList() {
     return data_020ffc54;
 }
 
-struct Unk_02093554 : Unk_02042750 {
+struct Unk_02093554 : GameState {
     s32 unk_10;
     s32 unk_14;
     s32 unk_18;
@@ -47,14 +47,14 @@ struct Unk_02093554 : Unk_02042750 {
     u8 unk_20;
 
     Unk_02093554();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
+    virtual void leave(int arg);
     // REVISIT: inline only for the order of its copies (D1, D0 at the start of the object, as in the ROM).
     virtual ~Unk_02093554() {}
 };
 
-Unk_02093554::Unk_02093554() : Unk_02042750(0x23, -1) {
+Unk_02093554::Unk_02093554() : GameState(0x23, -1) {
     unk_10 = 4;
     unk_14 = 4;
     unk_18 = 5;
@@ -62,11 +62,11 @@ Unk_02093554::Unk_02093554() : Unk_02042750(0x23, -1) {
     unk_20 = 1;
 }
 
-void Unk_02093554::vf3(int arg) {
+void Unk_02093554::enter(int arg) {
     unk_1C = 0;
 }
 
-void Unk_02093554::vf4(int arg) {
+void Unk_02093554::update(int arg) {
     if (unk_1C++ != 1) {
         return;
     }
@@ -74,8 +74,8 @@ void Unk_02093554::vf4(int arg) {
         func_getList()->func_02091d48(unk_10);
     }
     func_getList()->func_02091d64(unk_14);
-    data_020f3634->func_020429e8(unk_18);
+    stateMachine->setNextState(unk_18);
     unk_10 = unk_14;
 }
 
-void Unk_02093554::vf5(int arg) {}
+void Unk_02093554::leave(int arg) {}

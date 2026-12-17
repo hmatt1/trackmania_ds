@@ -3,7 +3,7 @@
 // the inline functions of the base class and the derived classes' vf27/vf28 (ARM).
 //
 // The environment menu (title "RaceEnviromentSelectMenuTitle"): Unk_ov003_021221d8, an abstract class derived from
-// Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h), and four classes derived from it, which 0x02042b70 creates
+// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h), and four classes derived from it, which 0x02042b70 creates
 // (src/unk_02042a10.cpp): Unk_ov003_02100d14 (index 0x60), Unk_ov003_02100cec (0x61), Unk_ov003_02100cc4 (0x62) and
 // Unk_ov003_02100c9c (99). They differ only in vf27 (where an environment's item leads) and vf28 (the screen to go
 // back to). Its vf25 makes three items ("EnvironmentStadiumButton", "EnvironmentDesertButton",
@@ -54,27 +54,27 @@ void func_ov003_0211b610(int v);
 void func_ov003_0211b6c4(const char* s);
 void func_ov003_0211b6fc(int v);
 
-// REVISIT: a non-virtual function of Unk_ov003_02112a20 (its object, Thumb); its real form is not known. It draws
+// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(Unk_ov003_02112a20* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
 
 // REVISIT: named after its vtable (its constructor is inline in the four derived classes' constructors).
-struct Unk_ov003_021221d8 : Unk_ov003_0211113c {
+struct Unk_ov003_021221d8 : FrontEndMenuScreen {
     u8 unk_E8;
 
-    Unk_ov003_021221d8(u32 index) : Unk_ov003_0211113c(index), unk_E8(0) {}
+    Unk_ov003_021221d8(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_021221d8() {}
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual const char* vf10() { return "FrontEnd/Screen/EnvironmentTopBG"; }
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void vf15(int i);
-    virtual void vf16();
-    virtual BOOL vf23(int i);
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual void chooseItem(int i);
+    virtual void onConfirmNoItem();
+    virtual BOOL onItemChosen(int i);
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual u32 vf27() = 0;
     virtual u32 vf28() = 0;
     virtual void vf29(u32 text, int env);
@@ -92,7 +92,7 @@ static inline const char* Unk_ov003_02100c3c_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-void Unk_ov003_021221d8::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_021221d8::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     func_021010f8(items, 0, "EnvironmentStadiumButton");
     func_021010f8(items, 1, "EnvironmentDesertButton");
     func_021010f8(items, 2, "EnvironmentRallyButton");
@@ -113,12 +113,12 @@ void Unk_ov003_021221d8::func_021010f8(Unk_ov003_0211113c_Items* items, int env,
     u32 next = vf27();
     Unk_027e0c00* o = Unk_ov003_02100c3c_state();
     Progression* g = progression;
-    if (unk_04 == 0x60 && isEnvironmentLocked(g, 1, func_ov003_0211bd00(o), env)) {
+    if (index == 0x60 && isEnvironmentLocked(g, 1, func_ov003_0211bd00(o), env)) {
         items->push_back(Unk_020d1c4c(name, 0x95, unk_E8 ? 2 : 0, 0, 0, 0));
         return;
     }
     Unk_020d1c4c item(name, next, unk_E8 ? 2 : 0, 0, 0, 0);
-    if (unk_04 == 0x60) {
+    if (index == 0x60) {
         SaveTables* q = saveTables;
         Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
         u8 best = 7;
@@ -150,15 +150,15 @@ void Unk_ov003_021221d8::func_021010f8(Unk_ov003_0211113c_Items* items, int env,
     items->push_back(item);
 }
 
-BOOL Unk_ov003_021221d8::vf23(int i) {
+BOOL Unk_ov003_021221d8::onItemChosen(int i) {
     func_ov003_0211bd18(data_027e0c00, i);
     return TRUE;
 }
 
-void Unk_ov003_021221d8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_021221d8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "RaceEnviromentSelectMenuTitle"));
-    if (unk_04 == 0x60) {
+    if (index == 0x60) {
         SaveTables* q = saveTables;
         Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
         func_ov003_02111978(this, b, rec->func_020cc164(2, 1), rec->func_020cc164(1, 1), rec->func_020cc164(0, 1),
@@ -166,18 +166,18 @@ void Unk_ov003_021221d8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_ov003_021221d8::vf15(int i) {
-    Unk_ov003_0211113c::vf15(i);
+void Unk_ov003_021221d8::chooseItem(int i) {
+    FrontEndMenuScreen::chooseItem(i);
     Unk_020d1c4c* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
         vf29(it->unk_00, i);
     }
 }
 
-void Unk_ov003_021221d8::vf16() {
-    Unk_020d1c4c* it = &unk_64[unk_5C];
+void Unk_ov003_021221d8::onConfirmNoItem() {
+    Unk_020d1c4c* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
-        vf29(it->unk_00, unk_5C);
+        vf29(it->unk_00, selected);
     }
 }
 
@@ -240,7 +240,7 @@ void Unk_ov003_021221d8::vf29(u32 text, int env) {
     func_ov003_0211b6fc(1);
     func_ov003_0211b610(1);
     func_ov003_0211b594(1);
-    vf13(0x96, 0, 0, 0, 1);
+    goTo(0x96, 0, 0, 0, 1);
 }
 
 struct Unk_ov003_02100d14 : Unk_ov003_021221d8 {

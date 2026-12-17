@@ -2,7 +2,7 @@
 // 0x02122688..0x02122c64 (.data), 0x02126de8..0x02126e00 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions of the base class and the derived classes' vf10/vf27/vf28 (ARM).
 //
-// The records screens: Unk_ov003_02103314, an abstract class derived from Unk_ov003_0211113c
+// The records screens: Unk_ov003_02103314, an abstract class derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp):
 // Unk_ov003_021019ec (index 100, race: the top background by the environment), Unk_ov003_02101990 (0x65, puzzle)
 // and Unk_ov003_02101978 (0x66, platform). Its vf25 makes an item per challenge of the menu state's mode,
@@ -85,9 +85,9 @@ void func_ov003_0211b68c(u8 v);
 void func_ov003_0211b6c4(const char* s);
 void func_ov003_0211b6fc(int v);
 
-// REVISIT: a non-virtual function of Unk_ov003_02112a20 (its object, Thumb); its real form is not known. It draws
+// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(Unk_ov003_02112a20* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 
 // this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
 // src/unk_ov003_0210c80c.cpp, call them)
@@ -113,7 +113,7 @@ struct Unk_ov003_02103314_Rec {
 };
 
 // constructor 0x02103314; vtable 0x0212270c.
-struct Unk_ov003_02103314 : Unk_ov003_0211113c {
+struct Unk_ov003_02103314 : FrontEndMenuScreen {
     char unk_E8[5][30];                  // the challenges' names (func_ov003_021021c4)
     Unk_ov003_02103314_Rec unk_180[5];  // their times (func_02102000)
     Unk_Ptr<Unk_0208e034> unk_234;      // the medal sprites 0x85, 0x86, 0x87 and the player's 0xa0
@@ -129,20 +129,20 @@ struct Unk_ov003_02103314 : Unk_ov003_0211113c {
     Unk_ov003_02103314(u32 index);
     // REVISIT: inline for its ARM copies (D1, D0 near the start of the object).
     virtual ~Unk_ov003_02103314() {}
-    virtual void vf3(int arg);
-    virtual void vf5(int arg);
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf15(int i);
-    virtual void vf16();
+    virtual void enter(int arg);
+    virtual void leave(int arg);
+    virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void chooseItem(int i);
+    virtual void onConfirmNoItem();
     virtual void vf17();
     virtual void vf18();
-    virtual void vf22(int i);
-    virtual BOOL vf23(int i);
-    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void onSelectionChanged(int i);
+    virtual BOOL onItemChosen(int i);
+    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual u32 vf27() = 0;
     virtual u32 vf28() { return 0x5b; }
     // REVISIT: declared after vf28 for the order of the ARM copies (vf28's first, as in the ROM).
-    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void vf29(u32 text, int i);
     virtual void vf30();
 
@@ -173,7 +173,7 @@ static inline const char* Unk_ov003_021013f8_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-Unk_ov003_02103314::Unk_ov003_02103314(u32 index) : Unk_ov003_0211113c(index) {
+Unk_ov003_02103314::Unk_ov003_02103314(u32 index) : FrontEndMenuScreen(index) {
     unk_58 = 1;
     unk_244 = 0;
     unk_248 = 0;
@@ -186,7 +186,7 @@ Unk_ov003_02103314::Unk_ov003_02103314(u32 index) : Unk_ov003_0211113c(index) {
     unk_240 = 0;
 }
 
-void Unk_ov003_02103314::vf3(int arg) {
+void Unk_ov003_02103314::enter(int arg) {
     Unk_027e0c00* o = data_027e0c00;
     Unk_020ffc58* s = data_020ffc58;
     if (!func_ov003_0211bd30(o)) {
@@ -195,11 +195,11 @@ void Unk_ov003_02103314::vf3(int arg) {
         func_ov003_0211bd18(o, s->unk_20);
         func_ov003_0211bd08(o, s->unk_28);
     }
-    Unk_ov003_0211113c::vf3(arg);
-    vf22(unk_5C);
+    FrontEndMenuScreen::enter(arg);
+    onSelectionChanged(selected);
 }
 
-void Unk_ov003_02103314::vf5(int arg) {
+void Unk_ov003_02103314::leave(int arg) {
     unk_244 = 0;
     unk_248 = 0;
     unk_24C = 0;
@@ -209,10 +209,10 @@ void Unk_ov003_02103314::vf5(int arg) {
     unk_238 = 0;
     unk_23C = 0;
     unk_240 = 0;
-    Unk_ov003_0211113c::vf5(arg);
+    FrontEndMenuScreen::leave(arg);
 }
 
-void Unk_ov003_02103314::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void Unk_ov003_02103314::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_027e0c00* o = data_027e0c00;
     s32 n = func_ov003_02102278(func_ov003_0211bd20(o), func_ov003_0211bd00(o));
     for (int i = 0; i < n; i++) {
@@ -266,13 +266,13 @@ void Unk_ov003_02103314::func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i) {
     items->push_back(item);
 }
 
-BOOL Unk_ov003_02103314::vf23(int i) {
+BOOL Unk_ov003_02103314::onItemChosen(int i) {
     func_ov003_0211bcf8(data_027e0c00, i);
     return TRUE;
 }
 
-void Unk_ov003_02103314::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_0211113c::vf8(a, b);
+void Unk_ov003_02103314::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    FrontEndMenuScreen::makeMenus(a, b);
     Unk_020ffcac* c = data_020ffcac;
     b.ptr->func_0209073c(func_020acd60(c, 0));
     b.ptr->func_0209073c(func_020acd28(c, 0));
@@ -293,7 +293,7 @@ void Unk_ov003_02103314::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     func_02101a04(a, b);
 }
 
-void Unk_ov003_02103314::vf22(int i) {
+void Unk_ov003_02103314::onSelectionChanged(int i) {
     char buf[12];
     if (unk_64[i].unk_04 == 0x95) {
         unk_234->func_0208c4d8(0);
@@ -446,8 +446,8 @@ void Unk_ov003_02103314::vf22(int i) {
     }
 }
 
-void Unk_ov003_02103314::vf15(int i) {
-    Unk_ov003_0211113c::vf15(i);
+void Unk_ov003_02103314::chooseItem(int i) {
+    FrontEndMenuScreen::chooseItem(i);
     Unk_020d1c4c* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
         if (i == 4) {
@@ -458,11 +458,11 @@ void Unk_ov003_02103314::vf15(int i) {
     }
 }
 
-void Unk_ov003_02103314::vf16() {
-    Unk_020d1c4c* it = &unk_64[unk_5C];
+void Unk_ov003_02103314::onConfirmNoItem() {
+    Unk_020d1c4c* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
-        if (unk_5C == 4) {
-            vf29(it->unk_00, unk_5C);
+        if (selected == 4) {
+            vf29(it->unk_00, selected);
             return;
         }
         vf30();
@@ -488,7 +488,7 @@ void Unk_ov003_02103314::vf18() {
         }
     } while (isLocked(g, func_ov003_0211bd20(o), d, 0, func_ov003_0211bd10(o)));
     func_ov003_0211bd08(o, d);
-    vf13(unk_04, 0, 0, 0, 1);
+    goTo(index, 0, 0, 0, 1);
 }
 
 void Unk_ov003_02103314::vf17() {
@@ -507,7 +507,7 @@ void Unk_ov003_02103314::vf17() {
             }
         } while (isLocked(g, func_ov003_0211bd20(o), func_ov003_0211bd00(o), 0, env));
         func_ov003_0211bd18(o, env);
-        vf13(unk_04, 0, 0, 0, 1);
+        goTo(index, 0, 0, 0, 1);
     }
 }
 
@@ -522,7 +522,7 @@ void Unk_ov003_02103314::vf29(u32 text, int i) {
     func_ov003_0211b68c(1);
     func_ov003_0211b610(1);
     func_ov003_0211b594(1);
-    vf13(0x96, 0, 0, 0, 1);
+    goTo(0x96, 0, 0, 0, 1);
 }
 
 void Unk_ov003_02103314::vf30() {
@@ -575,7 +575,7 @@ void Unk_ov003_02103314::vf30() {
     } else {
         func_0208a344(need, sizeof(need), Unk_ov003_021013f8_text("LockedRequirementBronze"), c);
     }
-    switch (unk_04) {
+    switch (index) {
     case 100:
         medals = "LockedRequirementRaceMedals";
         break;
@@ -596,7 +596,7 @@ void Unk_ov003_02103314::vf30() {
     func_ov003_0211b68c(1);
     func_ov003_0211b610(1);
     func_ov003_0211b594(1);
-    vf13(0x96, 0, 0, 0, 1);
+    goTo(0x96, 0, 0, 0, 1);
 }
 
 // The title: the environment's for race, else the mode's.
@@ -792,7 +792,7 @@ void Unk_ov003_02103314::func_02101a04(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0209
 // The race screen (the top background by the environment).
 struct Unk_ov003_021019ec : Unk_ov003_02103314 {
     Unk_ov003_021019ec();
-    virtual const char* vf10();
+    virtual const char* topScreenBackground();
     virtual u32 vf27();
 };
 
@@ -800,19 +800,19 @@ struct Unk_ov003_02101990 : Unk_ov003_02103314 {
     Unk_ov003_02101990();
     // REVISIT: vf27 declared first for the order of the ARM copies, as in the ROM.
     virtual u32 vf27();
-    virtual const char* vf10();
+    virtual const char* topScreenBackground();
 };
 
 struct Unk_ov003_02101978 : Unk_ov003_02103314 {
     Unk_ov003_02101978();
     // REVISIT: vf27 declared first for the order of the ARM copies, as in the ROM.
     virtual u32 vf27();
-    virtual const char* vf10();
+    virtual const char* topScreenBackground();
 };
 
 Unk_ov003_021019ec::Unk_ov003_021019ec() : Unk_ov003_02103314(100) {}
 
-const char* Unk_ov003_021019ec::vf10() {
+const char* Unk_ov003_021019ec::topScreenBackground() {
     switch (func_ov003_0211bd10(data_027e0c00)) {
     case 0:
         return "FrontEnd/Screen/StadiumTopBG";
@@ -830,7 +830,7 @@ Unk_ov003_02101978::Unk_ov003_02101978() : Unk_ov003_02103314(0x66) {}
 #include <nitro/code32.h>
 inline u32 Unk_ov003_021019ec::vf27() { return 0x60; }
 inline u32 Unk_ov003_02101990::vf27() { return 0x5e; }
-inline const char* Unk_ov003_02101990::vf10() { return "FrontEnd/Screen/PuzzleTopBG"; }
+inline const char* Unk_ov003_02101990::topScreenBackground() { return "FrontEnd/Screen/PuzzleTopBG"; }
 inline u32 Unk_ov003_02101978::vf27() { return 0x5f; }
-inline const char* Unk_ov003_02101978::vf10() { return "FrontEnd/Screen/PlatformTopBG"; }
+inline const char* Unk_ov003_02101978::topScreenBackground() { return "FrontEnd/Screen/PlatformTopBG"; }
 #include <nitro/codereset.h>

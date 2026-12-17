@@ -54,8 +54,8 @@ struct Unk_020b8ad0 : Unk_02006588 {
 
     Unk_020b8ad0();
     virtual ~Unk_020b8ad0() {}
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
+    virtual void enter(int arg);
+    virtual void update(int arg);
     virtual void vf8(BOOL arg);
     virtual BOOL vf11();
 };
@@ -65,7 +65,7 @@ Unk_020b8ad0::Unk_020b8ad0() : Unk_02006588(0x5a) {
     unk_4C = 0;
 }
 
-void Unk_020b8ad0::vf3(int arg) {
+void Unk_020b8ad0::enter(int arg) {
     unk_10 = 100;
     unk_23 = 1;
     unk_4D = 0;
@@ -75,7 +75,7 @@ void Unk_020b8ad0::vf3(int arg) {
         vf8(TRUE);
         func_ov002_0211b3b0(data_ov002_0212e5c0);
     } else if (arg == 35) {
-        Unk_02006588::vf3(arg);
+        Unk_02006588::enter(arg);
         unk_4C = 1;
         data_020ffc60->func_0209d79c(0, 0);
         u32 none = 0;  // REVISIT: a local 0 for the ROM's unsigned "> 0" (bls); a literal gives "!= 0"
@@ -87,12 +87,12 @@ void Unk_020b8ad0::vf3(int arg) {
     }
 }
 
-void Unk_020b8ad0::vf4(int arg) {
+void Unk_020b8ad0::update(int arg) {
     if (unk_4E) {
         if (!data_020ffc44->unk_1D) {
             unk_4E = 0;
             func_ov002_0211b320(data_ov002_0212e5c0);
-            data_020f3634->func_020429e8(46);
+            stateMachine->setNextState(46);
         }
         return;
     }
@@ -108,7 +108,7 @@ void Unk_020b8ad0::vf4(int arg) {
             func_ov002_02115bac(p);
             func_ov002_021201e0(data_027e0bb4);
         }
-        Unk_02006588::vf4(arg);
+        Unk_02006588::update(arg);
         return;
     }
     if (p->unk_24A4 == 2 && data_020e54c0->vf4(8)) {
@@ -133,14 +133,14 @@ void Unk_020b8ad0::vf4(int arg) {
         }
         unk_23 = 0;
         unk_10 -= arg;
-        if (unk_10 <= 0 && data_020f3634->unk_1C == this) {
+        if (unk_10 <= 0 && stateMachine->current == this) {
             unk_23 = 1;
             unk_4E = 1;
             func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
             unk_21 = 0;
         }
     }
-    Unk_02006588::vf4(arg);
+    Unk_02006588::update(arg);
 }
 
 void Unk_020b8ad0::vf8(BOOL arg) {
