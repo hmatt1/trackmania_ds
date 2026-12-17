@@ -1,9 +1,9 @@
 // 0x020c5d20..0x020c6010 (.text), 0x020e4104..0x020e4218 (.data): one translation unit, ARM code then Thumb code.
 //
-// Unk_020c5ff8, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from overlay 3's
+// LoadChallengeScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from overlay 3's
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h) with the index 0x68. Its vf10 and vf11 return the names
 // "FrontEnd/Screen/SaveLoadChallengeTopBG" and "FrontEnd/Screen/ShopFourButtonBottomBG"; its vf8 adds a node made
-// from "LoadChallengeButton"; its vf23 reads record i of data_020ffdc8 (its items' unk_10) into data_027e0c00; its vf3
+// from "LoadChallengeButton"; its vf23 reads record i of savedTracks (its items' unk_10) into data_027e0c00; its vf3
 // looks for a record whose func_020936dc is true and shows "LoadChallengeNoTracksTitle" and
 // "LoadChallengeNoTracksMsg" when there is none. The object starts with the copies of its inline functions (D1, vf10,
 // vf11, D0) and of its bases' (vf16..vf20, vf24, vf9, vf12), then its Thumb functions in the reverse of their order
@@ -51,10 +51,13 @@ void func_ov003_0211b714(int a, int b);
 
 // ---- the unit ----
 
-struct Unk_020c5ff8 : FrontEndSavedTrackScreen {
-    Unk_020c5ff8();
+// EVIDENCE: the front end's list of saved tracks to race (state 0x68): "LoadChallengeButton",
+//   "FrontEnd/Screen/SaveLoadChallengeTopBG", "LoadChallengeNoTracksTitle" when SavedTracks has none; the one chosen
+//   becomes raceSetup->trackNumber. Was Unk_020c5ff8.
+struct LoadChallengeScreen : FrontEndSavedTrackScreen {
+    LoadChallengeScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_020c5ff8() {}
+    virtual ~LoadChallengeScreen() {}
     virtual void enter(int arg);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SaveLoadChallengeTopBG"; }
@@ -65,9 +68,9 @@ struct Unk_020c5ff8 : FrontEndSavedTrackScreen {
 
 #include <nitro/codereset.h>
 
-Unk_020c5ff8::Unk_020c5ff8() : FrontEndSavedTrackScreen(0x68) {}
+LoadChallengeScreen::LoadChallengeScreen() : FrontEndSavedTrackScreen(0x68) {}
 
-void Unk_020c5ff8::enter(int arg) {
+void LoadChallengeScreen::enter(int arg) {
     if (arg == 92) {
         unk_E8 = 1;
     } else {
@@ -83,18 +86,18 @@ void Unk_020c5ff8::enter(int arg) {
         unk_E8 = 1;
     }
     int i;
-    Unk_02042720* s = data_020ffdc8;
+    SavedTracks* s = savedTracks;
     BOOL found = FALSE;
     if (unk_E8 != 0) {
-        for (i = 0; i < s->func_020d1ad8(); i++) {
+        for (i = 0; i < s->savedCount(); i++) {
             TrackInfo rec;
-            s->func_020d199c(i, &rec);
+            s->getInfo(i, &rec);
             if (rec.func_020936dc()) {
                 found = TRUE;
                 break;
             }
         }
-    } else if (s->func_020d1ad8() != 0) {
+    } else if (s->savedCount() != 0) {
         found = TRUE;
     } else {
         found = FALSE;
@@ -117,16 +120,16 @@ void Unk_020c5ff8::enter(int arg) {
     }
 }
 
-void Unk_020c5ff8::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void LoadChallengeScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndSavedTrackScreen::makeMenus(a, b);
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "LoadChallengeButton"));
 }
 
-BOOL Unk_020c5ff8::onItemChosen(int i) {
+BOOL LoadChallengeScreen::onItemChosen(int i) {
     Unk_020d1c4c* it = &unk_64[i];
     raceSetup->trackNumber = it->unk_10;
     TrackInfo rec;
-    data_020ffdc8->func_020d199c(it->unk_10, &rec);
+    savedTracks->getInfo(it->unk_10, &rec);
     Unk_027e0c00* o = data_027e0c00;
     func_ov003_0211bd08(o, 6);
     func_ov003_0211bd18(o, rec.environment);
@@ -135,6 +138,6 @@ BOOL Unk_020c5ff8::onItemChosen(int i) {
     return TRUE;
 }
 
-int Unk_020c5ff8::vf27() {
+int LoadChallengeScreen::vf27() {
     return 0x5b;
 }

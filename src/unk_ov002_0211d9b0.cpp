@@ -123,7 +123,7 @@ struct Unk_027e0bac_Player {
 // EVIDENCE: owns one CameraController of each kind (indexed by kind), updates them each frame with the car's matrix
 //   (cameraManagerUpdate), blends the active ones by weight into the scene camera's matrix and FOV, and switches
 //   between them (cameraManagerActivate/SwitchTo/FadeTo; race-end states switch to kind 4,
-//   PuzzleMode (src/unk_020986dc.cpp, "puz/%s/%d") to kind 5). Made and deleted by 0x02091efc and 0x02095904 around the race. Was Unk_027e0bac.
+//   TrackEditor (src/unk_020986dc.cpp, "puz/%s/%d") to kind 5). Made and deleted by 0x02091efc and 0x02095904 around the race. Was Unk_027e0bac.
 struct CameraManager {
     std::vector<CameraController*> cameras;  // EVIDENCE: 12 slots, each camera at its kind; cameraManagerGetCamera returns one. Was unk_00.
     std::map<NameId<Unk_020f35fc>, FixedCameraEntry> fixedCameras;  // EVIDENCE: cameraManagerAddFixedCamera's map (name -> pos, fov). Was unk_0C.

@@ -1,4 +1,4 @@
-// 0x020cac14..0x020caeec (.text), 0x020e45e0..0x020e46b4 (.data): Unk_020caecc, one of the classes 0x02042b70
+// 0x020cac14..0x020caeec (.text), 0x020e45e0..0x020e46b4 (.data): LoadTrackScreen, one of the classes 0x02042b70
 // creates (src/unk_02042a10.cpp, its index 0x70), derived from SavedTrackScreen (src/unk_020c846c.h). Its items are the
 // saved entries; vf9 hands the one chosen to the object at editorUi, vf26 adds the title
 // "CustomDataLoadTrackTitle". The class's inline functions are ARM copies first (the class is defined between
@@ -17,9 +17,11 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
 #include <nitro/code32.h>
 
-struct Unk_020caecc : SavedTrackScreen {
-    Unk_020caecc();
-    virtual ~Unk_020caecc() {}
+// EVIDENCE: the editor's load screen (state 0x70, title "CustomDataLoadTrackTitle"): lists the saved tracks and puts
+//   the one chosen in editorUi->loadSlot, which TrackEditor::enter(0x70) loads. Was Unk_020caecc.
+struct LoadTrackScreen : SavedTrackScreen {
+    LoadTrackScreen();
+    virtual ~LoadTrackScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual BOOL onItemChosen(u32 i);
@@ -31,48 +33,48 @@ struct Unk_020caecc : SavedTrackScreen {
 
 #include <nitro/codereset.h>
 
-Unk_020caecc::Unk_020caecc() : SavedTrackScreen(0x70) {
-    unk_CC = 0x56;
+LoadTrackScreen::LoadTrackScreen() : SavedTrackScreen(0x70) {
+    itemState = 0x56;
 }
 
-void Unk_020caecc::enter(int arg) {
+void LoadTrackScreen::enter(int arg) {
     editorUi->loadSlot = -1;
     SavedTrackScreen::enter(arg);
 }
 
-void Unk_020caecc::leave(int arg) {
+void LoadTrackScreen::leave(int arg) {
     SavedTrackScreen::leave(arg);
 }
 
-BOOL Unk_020caecc::onItemChosen(u32 i) {
+BOOL LoadTrackScreen::onItemChosen(u32 i) {
     SavedTrackScreen::onItemChosen(i);
-    editorUi->loadSlot = unk_C0;
+    editorUi->loadSlot = chosenEntry;
     return 1;
 }
 
-void Unk_020caecc::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void LoadTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     SavedTrackScreen::makeMenus(a, b);
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataLoadTrackTitle"));
 }
 
-void Unk_020caecc::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void LoadTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_10 = 3;
     p->unk_18 = 0x2b000;
     p->unk_1C = 0x23000;
     p->unk_04 = 0x56;
     p->unk_0C = 2;
     p->unk_08 = 1;
-    s32 n = data_020ffdc8->func_020d1ad8();
+    s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
         func_020c767c(items, 0, i);
     }
     // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
     Unk_020c846c_Vec& v = *(Unk_020c846c_Vec*)items;
-    if (unk_B8 == 0) {
+    if (sortOrder == 0) {
         std::sort(v.begin(), v.end(), func_020c7548);
-    } else if (unk_B8 == 1) {
+    } else if (sortOrder == 1) {
         std::sort(v.rbegin(), v.rend(), func_020c7548);
-    } else if (unk_B8 == 2) {
+    } else if (sortOrder == 2) {
         std::sort(v.begin(), v.end(), func_020c7480);
     }
 }

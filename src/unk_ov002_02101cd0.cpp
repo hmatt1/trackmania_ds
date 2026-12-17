@@ -24,33 +24,33 @@ struct TrackPiece {
     s32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
 };
 
-struct PuzzleMode {
+struct TrackEditor {
     u8 unk_000[0xa8];
-    s32 unk_0A8;
+    s32 editMode;  // See src/unk_020986dc.cpp. Was unk_A8.
     u8 unk_0AC[0xe7 - 0xac];
-    u8 unk_0E7;
+    u8 placingTestStart;  // See src/unk_020986dc.cpp. Was unk_E7.
     u8 unk_0E8[0x104 - 0xe8];
-    s32 unk_104;
-    s32 unk_108;
+    s32 newPiece;  // See src/unk_020986dc.cpp. Was unk_104.
+    s32 selectedPiece;  // See src/unk_020986dc.cpp. Was unk_108.
 
-    void func_0209a0a8(int dir);
-    BOOL func_02099d98(int a);
-    BOOL func_02099b7c();
-    BOOL func_020999e0();
-    void func_02099444();
-    void func_020993c0();
-    void func_02099398();
-    void func_02099304();
-    void func_020992bc();
-    void func_02099054();
-    void func_02098ff8();
-    void func_02098f6c();
-    void func_02098ee8(int arg);
-    void func_02098e98(s32 next, BOOL a, BOOL b);
-    void func_02098c94(fx32 a, int b);
-    void func_02098b48(int mode);
-    void func_02098ad8();
-    void func_02098994(u32 id, BOOL keep);
+    void rotatePiece(int dir);
+    BOOL liftSelectedPiece(int a);
+    BOOL moveUp();
+    BOOL moveDown();
+    void onUndo();
+    void onRedo();
+    void toggleGrid();
+    void centerCamera();
+    void pickTestStart();
+    void toggleTestDrive();
+    void syncRaceTrack();
+    void quit();
+    void openLoadScreen(int arg);
+    void fadeToState(s32 next, BOOL a, BOOL b);
+    void setZoom(fx32 a, int b);
+    void setEditMode(int mode);
+    void checkTrack();
+    void takePiece(u32 id, BOOL keep);
 };
 
 extern const u32 Unk_0209d25c_keys[2][12];
@@ -170,7 +170,7 @@ MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 MenuNode* makeSpriteNode(UiFactory* m, const NameId<SpriteNames>& res, int cell, const Unk_Vec2& pos);
 void editorUiLoadLayout(EditorUi* p);
-void _ZN10PuzzleMode13func_02098ee8Ei(PuzzleMode* self);
+void _ZN11TrackEditor14openLoadScreenEi(TrackEditor* self);
 void editorGridUndo(EditorGrid* g);
 void editorGridRedo(EditorGrid* g);
 s32 func_ov002_02125208(EditorGrid* g);
@@ -233,11 +233,11 @@ static inline fx32 Unk_ov002_02101cd0_FX(int v) {
 
 // EVIDENCE: the track editor's screens: builds "Editor/cell/EditorTop", "editor/screen/ContextSensitiveTopBG",
 //   "editor/screen/EditorBottomBG", the pieces bar from "screens/%s/TrackPieceLayout" ("Editor/cell/StadiumBlocks",
-//   ...), the help texts "HelpCameraTitle".."HelpPuzzle2" and the touch screen's buttons; PuzzleMode (the editor,
+//   ...), the help texts "HelpCameraTitle".."HelpPuzzle2" and the touch screen's buttons; TrackEditor (the editor,
 //   src/unk_020986dc.cpp) creates it at data_ov002_0212e240 and calls editorUiUpdate every frame. Was
 //   Unk_ov002_0212e240.
 struct EditorUi {
-    PuzzleMode* editor;  // EVIDENCE: PuzzleMode::enter sets it to `this`; the buttons call its methods. Was unk_000.
+    TrackEditor* editor;  // EVIDENCE: TrackEditor::enter sets it to `this`; the buttons call its methods. Was unk_000.
     Unk_0203fb84_T<Layer> layer;  // EVIDENCE: the Layer the menus and backgrounds go on. Was unk_004.
     Unk_Ptr<Menu> touchMenu;  // EVIDENCE: Menu(layer, 0) holding every button; update() gives the button id. Was unk_008.
     Unk_Ptr<Menu> topMenu;    // EVIDENCE: Menu(layer, 1) holding the help texts and icons. Was unk_00C.
@@ -248,7 +248,7 @@ struct EditorUi {
     s32 undoButtonId;    // EVIDENCE: button id 11 calls editorGridUndo; editorUiEnableUndo. Was unk_020.
     s32 redoButtonId;    // EVIDENCE: button id 12 calls editorGridRedo; editorUiEnableRedo. Was unk_024.
     s32 upButtonId;      // EVIDENCE: button id 6 opens the folder's parent; disabled in the top folder. Was unk_028.
-    Unk_Ptr<MenuNode> zoomSlider;  // EVIDENCE: button id 14, dragged in y; sets PuzzleMode::unk_5C (40..150), then the camera. Was unk_02C.
+    Unk_Ptr<MenuNode> zoomSlider;  // EVIDENCE: button id 14, dragged in y; sets TrackEditor::unk_5C (40..150), then the camera. Was unk_02C.
     u8 sliderHeld;       // EVIDENCE: set on id 14, cleared when the touch ends. Was unk_030.
     u8 unk_031[3];
     s32 sliderGrab;      // EVIDENCE: the slider's y minus the touch's y when grabbed. Was unk_034.
@@ -268,7 +268,7 @@ struct EditorUi {
     s32 meterBlinkTimer;      // EVIDENCE: editorUiBlinkMeter (30 frames off, 30 on). Was unk_084.
     Unk_Ptr<MenuNode> lockIcons[5];  // EVIDENCE: shown over a piece button when isBlockLocked. Was unk_088.
     TextNode* pieceCountText;  // EVIDENCE: "%d" of EditorGrid::pieceCount (editorUiUpdateMeter). Was unk_09C.
-    Unk_Ptr<MenuNode> cameraButtons[4];  // EVIDENCE: ids 27..30 (PuzzleMode::func_02099d98 / func_0209a0a8). Was unk_0A0.
+    Unk_Ptr<MenuNode> cameraButtons[4];  // EVIDENCE: ids 27..30 (TrackEditor::liftSelectedPiece / rotatePiece). Was unk_0A0.
     Unk_Ptr<MenuNode> pieceButtons[5];   // EVIDENCE: "Editor/cell/StadiumBlocks".. cells, ids 0..4. Was unk_0B0.
     Unk_Ptr<MenuNode> folderButtons[5];  // EVIDENCE: "Editor/cell/StadiumFolders".. cells. Was unk_0C4.
     Unk_Ptr<MenuNode> pieceCursor;       // EVIDENCE: moved to the chosen piece button's x. Was unk_0D8.
@@ -280,13 +280,13 @@ struct EditorUi {
     u8 toolbarMoving;    // EVIDENCE: set by editorUiShowToolbar until the buttons stop moving. Was unk_104.
     u8 toolbarShown;     // EVIDENCE: editorUiShowToolbar's argument. Was unk_105.
     u8 unk_106[2];
-    Unk_Ptr<MenuNode> unk_108;  // NOTE: id 33 (PuzzleMode::func_02099b7c), at camera button 27's place.
-    Unk_Ptr<MenuNode> unk_10C;  // NOTE: id 34 (PuzzleMode::func_020999e0), at camera button 28's place.
+    Unk_Ptr<MenuNode> unk_108;  // NOTE: id 33 (TrackEditor::moveUp), at camera button 27's place.
+    Unk_Ptr<MenuNode> unk_10C;  // NOTE: id 34 (TrackEditor::moveDown), at camera button 28's place.
     u8 unk_110;                 // NOTE: unk_108/unk_10C shown (func_ov002_02101cd0).
     u8 unk_111[3];
     s32 meterLevel;      // EVIDENCE: max of the piece count (of 126) and the two costs, 0..10. Was unk_114.
     TextNode* stockTexts[5];  // EVIDENCE: puzzle mode: "%d" of EditorFolder::stock. Was unk_118.
-    s32 selectedPiece;   // EVIDENCE: the piece id chosen on the pieces bar (0: none); PuzzleMode places it. Was unk_12C.
+    s32 selectedPiece;   // EVIDENCE: the piece id chosen on the pieces bar (0: none); TrackEditor places it. Was unk_12C.
     u8 unk_130;          // NOTE: set after a button press; while the touch lasts editorUiUpdate keeps the input.
     u8 unk_131[3];
     std::vector<EditorFolder*> folders;  // EVIDENCE: every folder editorUiReadFolder made. Was unk_134.
@@ -330,9 +330,9 @@ static inline void Unk_ov002_02101cd0_blinkCounter(EditorUi* p, s32 arg) {
 // Whether a touch at (x, y) is on the editor's panels (not on the track).
 static inline BOOL Unk_ov002_02101cd0_onPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
     s32 limit = 230;
-    if (a && !p->editor->unk_0E7) {
+    if (a && !p->editor->placingTestStart) {
         BOOL keyHeld = inputDevice->isHeld(Unk_0209d25c_keys[p->controlScheme][10]);
-        if (p->editor->unk_108 != 0 || keyHeld) {
+        if (p->editor->selectedPiece != 0 || keyHeld) {
             limit = 195;
         }
     }
@@ -396,16 +396,16 @@ EditorUi::~EditorUi() {
 }
 
 static inline BOOL Unk_ov002_02101cd0_busy(EditorUi* p) {
-    return p->editor->unk_104 != 0 || p->selectedPiece != 0;
+    return p->editor->newPiece != 0 || p->selectedPiece != 0;
 }
 static inline BOOL Unk_ov002_02101cd0_busy2(EditorUi* p) {
-    return Unk_ov002_02101cd0_busy(p) || p->editor->unk_0E7 != 0;
+    return Unk_ov002_02101cd0_busy(p) || p->editor->placingTestStart != 0;
 }
 
 // The editor's frame: the blinking counter, the slide-in of the pieces bar, the zoom slider, then the touch screen's
 // buttons (by id: 0..4 the folder's pieces, 31/32 the folder's scrolling, 33/34, 27..30 the camera).
 // EVIDENCE: the editor UI's frame: blinks the meter, slides the toolbar, drags the zoom slider and runs the touch
-//   screen's buttons (undo 11 -> editorGridUndo, redo 12 -> editorGridRedo, the pieces bar 0..4, ...); PuzzleMode's
+//   screen's buttons (undo 11 -> editorGridUndo, redo 12 -> editorGridRedo, the pieces bar 0..4, ...); TrackEditor's
 //   update calls it every frame and handles the touch itself when it returns 0. Was func_ov002_02105c3c.
 extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
     Unk_ov002_02101cd0_blinkCounter(p, dt);
@@ -448,7 +448,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
             p->zoomSlider.ptr->setPos(p->zoomSlider.ptr->pos.x, v);
             fx32 val = FX32_CONST(40);
             val += FX_MulInline(FX_Div(v - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
-            p->editor->func_02098c94(val, 1);
+            p->editor->setZoom(val, 1);
         } else {
             p->sliderHeld = 0;
         }
@@ -456,7 +456,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
     }
     if (p->unk_130 != 0) {
         if (in->isTouching()) {
-            PuzzleMode* e = p->editor;
+            TrackEditor* e = p->editor;
             return !Unk_ov002_02101cd0_busy2(p);
         }
         p->unk_130 = 0;
@@ -475,42 +475,42 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
         }
     }
     if (in->isTouching() && !held) {
-        PuzzleMode* e = p->editor;
-        s32 mode = e->unk_0A8;
+        TrackEditor* e = p->editor;
+        s32 mode = e->editMode;
         // REVISIT: written as a negated && chain: the || form merges mode == 2 || mode == 3 into a range test.
-        if (!(mode != 0 && e->unk_104 == 0 && e->unk_108 == 0 && e->unk_0E7 == 0 && mode != 2 && mode != 3)) {
+        if (!(mode != 0 && e->newPiece == 0 && e->selectedPiece == 0 && e->placingTestStart == 0 && mode != 2 && mode != 3)) {
             return 0;
         }
     }
     s32 id = p->touchMenu.ptr->update();
     switch (id) {
     case 33:
-        p->editor->func_02099b7c();
+        p->editor->moveUp();
         p->unk_130 = 1;
         return 1;
     case 34:
-        p->editor->func_020999e0();
+        p->editor->moveDown();
         p->unk_130 = 1;
         return 1;
     case 27:
-        p->editor->func_02099d98(1);
+        p->editor->liftSelectedPiece(1);
         p->unk_130 = 1;
         return 1;
     case 28:
-        p->editor->func_02099d98(0);
+        p->editor->liftSelectedPiece(0);
         p->unk_130 = 1;
         return 1;
     case 29:
-        p->editor->func_0209a0a8(0);
+        p->editor->rotatePiece(0);
         p->unk_130 = 1;
         return 1;
     case 30:
-        p->editor->func_0209a0a8(1);
+        p->editor->rotatePiece(1);
         p->unk_130 = 1;
         return 1;
     }
     if (in->isHeld(Unk_0209d25c_keys[p->controlScheme][10]) ||
-        (in->isTouching() && !held && (p->editor->unk_0A8 == 0 || p->editor->unk_104 != 0 || p->editor->unk_108 != 0))) {
+        (in->isTouching() && !held && (p->editor->editMode == 0 || p->editor->newPiece != 0 || p->editor->selectedPiece != 0))) {
         return 0;
     }
     if (id != -1) {
@@ -533,37 +533,37 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
     }
     case 10:
         editorUiShowToolbar(p, 0);
-        p->editor->func_02099398();
+        p->editor->toggleGrid();
         break;
     case 11:
         editorUiShowToolbar(p, 0);
         editorGridUndo(editorGrid);
-        p->editor->func_02099444();
+        p->editor->onUndo();
         break;
     case 12:
         editorUiShowToolbar(p, 0);
         editorGridRedo(editorGrid);
-        p->editor->func_020993c0();
+        p->editor->onRedo();
         break;
     case 15:
         editorUiShowToolbar(p, 0);
-        p->editor->func_02099304();
+        p->editor->centerCamera();
         break;
     case 9:
         editorUiShowToolbar(p, 0);
-        p->editor->func_02098b48(3);
+        p->editor->setEditMode(3);
         editorUiShowHelp(p, id, 0);
         break;
     case 13:
         editorUiShowHelp(p, id, 0);
-        p->editor->func_02098e98(106, 0, 1);
+        p->editor->fadeToState(106, 0, 1);
         break;
     case 20:
         if (raceSetup->mode == 7) {
             break;
         }
         editorUiShowHelp(p, id, 0);
-        p->editor->func_02098e98(109, 0, 1);
+        p->editor->fadeToState(109, 0, 1);
         break;
     case 16:
         if (progression->cheats != 0) {
@@ -572,68 +572,68 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
         }
         p->saveSlot = -1;
         if (raceTrack->unk_04.func_020936dc()) {
-            p->editor->func_02098e98(113, 1, 1);
+            p->editor->fadeToState(113, 1, 1);
             break;
         }
         editorUiShowHelp(p, id, 0);
         Unk_020ced38::func_020ce974(113, 1);
         Unk_020ced38::func_020ce91c("CustomDataSaveValidateMsg");
         Unk_020ced38::func_020ce958(1);
-        p->editor->func_02098e98(151, 0, 1);
+        p->editor->fadeToState(151, 0, 1);
         break;
     case 17:
-        if (data_020ffdc8->func_020d1ad8() == 0) {
+        if (savedTracks->savedCount() == 0) {
             editorUiShowHelp(p, id, 0);
             Unk_020ced38::func_020ce974(86, 1);
             Unk_020ced38::func_020ce91c("CustomDataNoTracksMsg");
             Unk_020ced38::func_020ce958(1);
-            p->editor->func_02098e98(151, 0, 1);
+            p->editor->fadeToState(151, 0, 1);
             break;
         }
         // REVISIT: the ROM sets up no argument (r1 is whatever it holds) for this function, whose name says it takes an
         // int; called through its symbol with none.
-        _ZN10PuzzleMode13func_02098ee8Ei(p->editor);
+        _ZN11TrackEditor14openLoadScreenEi(p->editor);
         break;
     case 7:
         editorUiShowToolbar(p, 0);
         if (raceSetup->mode == 7) {
             break;
         }
-        p->editor->func_02098b48(0);
+        p->editor->setEditMode(0);
         editorUiShowHelp(p, id, 0);
         break;
     case 8:
         editorUiShowToolbar(p, 0);
-        p->editor->func_02098b48(2);
+        p->editor->setEditMode(2);
         editorUiShowHelp(p, id, 0);
         break;
     case 5:
         editorUiShowHelp(p, 5, 0);
-        p->editor->func_02098f6c();
+        p->editor->quit();
         return 1;
     case 18:
         editorUiShowToolbar(p, 0);
         if (raceSetup->mode == 7) {
-            p->editor->func_02099054();
+            p->editor->toggleTestDrive();
             break;
         }
-        p->editor->func_020992bc();
+        p->editor->pickTestStart();
         editorUiShowHelp(p, id, 0);
         break;
     case 19: {
         editorUiShowToolbar(p, 0);
         s32 mode = raceSetup->mode;
         if (mode != 7) {
-            p->editor->func_02098ad8();
+            p->editor->checkTrack();
         } else if (mode == 7) {
-            p->editor->func_02099054();
+            p->editor->toggleTestDrive();
         }
         break;
     }
     case 6:
         editorUiShowToolbar(p, 0);
         editorUiShowHelp(p, id, 0);
-        p->editor->func_02098994(0, 0);
+        p->editor->takePiece(0, 0);
         if (p->currentFolder->parent != NameId<Unk_020e54cc>((const char*)0)) {
             editorUiOpenFolder(p, p->currentFolder->parent);
             Unk_ov002_02101cd0_playSound24();
@@ -685,7 +685,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
         }
         RaceSetup* m = raceSetup;
         if (m->mode == 7 && f->stock[idx] == 0) {
-            p->editor->func_02098b48(3);
+            p->editor->setEditMode(3);
             p->selectedPiece = 0;
             break;
         }
@@ -701,9 +701,9 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
             p->selectedPiece = piece;
             p->pieceCursor.ptr->setPos((fx32)((double)(data_ov002_0212b618[id] << 12) + 0.5), FX32_CONST(160));
             p->pieceCursor.ptr->setVisible(1);
-            p->editor->func_02098b48(1);
+            p->editor->setEditMode(1);
         } else {
-            p->editor->func_02098b48(3);
+            p->editor->setEditMode(3);
             p->selectedPiece = 0;
             Unk_ov002_02101cd0_playSound2C();
         }
@@ -732,7 +732,7 @@ static inline fx32 Unk_ov002_02101cd0_lerp(fx32 a, fx32 b, fx32 t) {
 }
 
 // EVIDENCE: sets sliderLimit (0 or above 1: 1) and, when it shrinks, pulls the zoom slider back inside it and passes
-//   the new value to PuzzleMode::func_02098c94, as dragging the slider does. Was func_ov002_02105b08.
+//   the new value to TrackEditor::setZoom, as dragging the slider does. Was func_ov002_02105b08.
 extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 t) {
     if (t == p->sliderLimit) {
         return;
@@ -755,7 +755,7 @@ extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 t) {
         n->setPos(n->pos.x, y);
         fx32 val = FX32_CONST(40);
         val += FX_MulInline(FX_Div(y - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
-        p->editor->func_02098c94(val, 0);
+        p->editor->setZoom(val, 0);
     } else {
         p->sliderLimit = t;
     }
@@ -808,7 +808,7 @@ static inline GraphicsManagerBase* Unk_ov002_02101cd0_res() {
 // Builds the editor's screens: the top and bottom backgrounds, the help texts, the pieces bar and its folders, the
 // buttons of the touch screen and the camera buttons.
 // EVIDENCE: makes the editor's screens: "editor/screen/ContextSensitiveTopBG", "editor/screen/EditorBottomBG", the
-//   help texts, the pieces bar ("Editor/cell/StadiumBlocks", ...) and the buttons; PuzzleMode::enter calls it right
+//   help texts, the pieces bar ("Editor/cell/StadiumBlocks", ...) and the buttons; TrackEditor::enter calls it right
 //   after creating editorUi. Was func_ov002_02104000.
 extern "C" void editorUiBuild(EditorUi* p) {
     UiFactory* m = uiFactory;
@@ -1071,7 +1071,7 @@ extern "C" void editorUiHideBottom(EditorUi* p) {
 }
 
 // EVIDENCE: the reverse of editorUiHide: shows both screens again (reloading "Editor/cell/EditorTop" when asked), the
-//   current folder and help; PuzzleMode calls it when a menu screen (0x6a, 0x6d, 0x6e, 0x70, 0x71) returns. Was
+//   current folder and help; TrackEditor calls it when a menu screen (0x6a, 0x6d, 0x6e, 0x70, 0x71) returns. Was
 //   func_ov002_02103e24.
 extern "C" void editorUiShow(EditorUi* p, BOOL reload) {
     if (reload) {
@@ -1097,7 +1097,7 @@ extern "C" void editorUiShow(EditorUi* p, BOOL reload) {
     p->unk_110 = 0;
     editorUiShowToolbar(p, p->toolbarShown);
     editorUiOpenFolder(p, p->currentFolder->name);
-    editorUiShowMode(p, p->editor->unk_0A8);
+    editorUiShowMode(p, p->editor->editMode);
     editorUiShowHelp(p, p->helpId, 1);
 }
 
@@ -1163,7 +1163,7 @@ extern "C" void editorUiShowCameraButtons(EditorUi* p, u8 a) {
 }
 
 // EVIDENCE: shows the draw (mode 0), delete (mode 2) or select (mode 3) button pressed and the others idle (none for
-//   mode 1, placing a piece); PuzzleMode calls it with its unk_A8. Was func_ov002_0210373c.
+//   mode 1, placing a piece); TrackEditor calls it with its editMode. Was func_ov002_0210373c.
 extern "C" void editorUiShowMode(EditorUi* p, s32 mode) {
     switch (mode) {
     case 2:
@@ -1239,7 +1239,7 @@ extern "C" void editorUiUpdateMeter(EditorUi* p) {
     if (bar > p->meterLevel) {
         p->meterLevel = bar;
     }
-    p->editor->func_02098ff8();
+    p->editor->syncRaceTrack();
 }
 
 // EVIDENCE: puzzle mode: takes one from the stock of the piece's id in the folders (editorGridRedo of an add,

@@ -184,7 +184,7 @@ struct Unk_ov003_0211fbb0_Name {
     char unk_00[12];
 };
 
-// The list of the saved tracks (data_020ffdc8's records), the twin of the main module's SavedTrackScreen
+// The list of the saved tracks (savedTracks's records), the twin of the main module's SavedTrackScreen
 // (src/unk_020c846c.h); its own object is src/unk_ov003_0211ec74.cpp. Constructor 0x0211fbb0 (its argument is the
 // index, as GameState's), destructor 0x0211f900. The items are sorted by name, by name backwards or by date
 // (unk_EC, onButton's key 0x1f4) and filtered by environment (unk_F0, key 0x1f6); showItemDetails shows the chosen

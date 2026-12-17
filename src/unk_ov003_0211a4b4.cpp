@@ -247,11 +247,11 @@ void HotSeatSetupScreen::leave(int arg) {
         for (int i = 0; i < 5; i++) {
             s32 r = data_020f35e0->unk_20.func_0205d2ac() & 0x7fff;
             if (func_ov003_0211bd00(o) == 6) {
-                Unk_02042720* t = data_020ffdc8;
-                s32 n = t->func_020d1ad8();
+                SavedTracks* t = savedTracks;
+                s32 n = t->savedCount();
                 TrackInfo rec;
                 r %= n;
-                t->func_020d199c(r, &rec);
+                t->getInfo(r, &rec);
                 if (rec.func_020936dc()) {
                     func_ov003_0211bca8(o, i, r);
                 } else {
@@ -405,12 +405,12 @@ void HotSeatSetupScreen::func_0211a4d4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         unk_70[unk_8C++] = 5;
     }
     BOOL found;
-    Unk_02042720* t = data_020ffdc8;
-    s32 n = t->func_020d1ad8();
+    SavedTracks* t = savedTracks;
+    s32 n = t->savedCount();
     found = FALSE;
     for (int i = 0; i < n; i++) {
         TrackInfo rec;
-        t->func_020d199c(i, &rec);
+        t->getInfo(i, &rec);
         if (rec.func_020936dc()) {
             found = TRUE;
             break;

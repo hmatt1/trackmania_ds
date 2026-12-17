@@ -27,7 +27,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 // ---- the unit ----
 
 // EVIDENCE: the editor's clear-all question (state 0x6a): the text "QueryClearAll" with "YesButtonText"/"NoButtonText";
-//   the answer goes to editorUi->clearAllConfirmed, and PuzzleMode restarts (clears) the track when it is yes. Was
+//   the answer goes to editorUi->clearAllConfirmed, and TrackEditor restarts (clears) the track when it is yes. Was
 //   Unk_020c2218.
 struct ClearAllQueryScreen : MenuScreen {
     ClearAllQueryScreen();

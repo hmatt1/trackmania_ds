@@ -90,12 +90,12 @@ _ZN18Unk_ov002_0210a6c46updateEi kind:function(arm,size=0x2b8) addr:0x0210a2b0
 _ZN18Unk_ov002_0210a6c45enterEi kind:function(arm,size=0x15c) addr:0x0210a568
 _ZN18Unk_ov002_0210a6c4C1Ev kind:function(arm,size=0x24) addr:0x0210a6c4
 func_ov002_0210a6e8 kind:function(arm,size=0x8c) addr:0x0210a6e8
-func_ov002_0210a774 kind:function(arm,size=0x1c) addr:0x0210a774
+roadPainterReset kind:function(arm,size=0x1c) addr:0x0210a774
 func_ov002_0210a790 kind:function(arm,size=0xdc) addr:0x0210a790
 func_ov002_0210a86c kind:function(arm,size=0x2c8) addr:0x0210a86c
-func_ov002_0210ab34 kind:function(arm,size=0x34c) addr:0x0210ab34
-func_ov002_0210ae80 kind:function(arm,size=0x64) addr:0x0210ae80
-_ZN15Unk_0209d25c_58C1Ev kind:function(arm,size=0x64) addr:0x0210aee4
+roadPainterPaint kind:function(arm,size=0x34c) addr:0x0210ab34
+roadPainterSetFamily kind:function(arm,size=0x64) addr:0x0210ae80
+_ZN11RoadPainterC1Ev kind:function(arm,size=0x64) addr:0x0210aee4
 func_ov002_0210af48 kind:function(arm,size=0x10) addr:0x0210af48
 func_ov002_0210af58 kind:function(arm,size=0x30) addr:0x0210af58
 _ZNSt13__vec_deleterI14Unk_02077374_PSaIS0_EE6appendEmRKS0_N10Metrowerks8int2typeILi1EEE kind:function(arm,size=0x90) addr:0x0210af88
@@ -1193,7 +1193,7 @@ data_ov002_0212e19a kind:data(any) addr:0x0212e19a
 data_ov002_0212e19d kind:data(any) addr:0x0212e19d
 data_ov002_0212e219 kind:data(any) addr:0x0212e219
 editorUi kind:bss addr:0x0212e240
-data_ov002_0212e244 kind:bss addr:0x0212e244
+showPieceMarkers kind:bss addr:0x0212e244
 data_ov002_0212e248 kind:bss addr:0x0212e248
 data_ov002_0212e254 kind:bss addr:0x0212e254
 data_ov002_0212e260 kind:bss addr:0x0212e260

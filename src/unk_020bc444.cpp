@@ -136,7 +136,7 @@ void getPlatformMedalTargets(Progression* p, u32* x, u32* y, u32* z, s32 mode, s
             *z = r->medals[5];
         } else {
             TrackInfo rec;
-            data_020ffdc8->func_020d199c(b, &rec);
+            savedTracks->getInfo(b, &rec);
             *x = rec.unk_50;
             *y = rec.unk_51;
             *z = rec.unk_52;
@@ -246,7 +246,7 @@ BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c) {
 
 static inline BOOL Unk_020bc444_races(Progression* p, s32 a, s32 c) {
     if (a == 6) {
-        return data_020ffdc8->func_020d1ad8() == 0;
+        return savedTracks->savedCount() == 0;
     }
     if (p->cheats & 2) {
         return FALSE;

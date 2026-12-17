@@ -221,7 +221,7 @@ void PuzzleTestDrive::vf13() {
     cameraManagerSetSwitchEnabled(cameraManager, 1);
 }
 
-// EVIDENCE: stores hasStart and, when set, startPos and startDir; PuzzleMode (src/unk_020986dc.cpp) passes the
+// EVIDENCE: stores hasStart and, when set, startPos and startDir; TrackEditor (src/unk_020986dc.cpp) passes the
 //   placed piece's position or none. Was func_ov002_02123db0.
 void puzzleTestDriveSetStart(PuzzleTestDrive* p, int a, VecFx32* pos, u8 rot) {
     p->hasStart = a;
@@ -233,7 +233,7 @@ void puzzleTestDriveSetStart(PuzzleTestDrive* p, int a, VecFx32* pos, u8 rot) {
     }
 }
 
-// NOTE: raceTrackSetPieces(raceTrack, editorGrid, 0), the counterpart of vf13's (..., 1); PuzzleMode
+// NOTE: raceTrackSetPieces(raceTrack, editorGrid, 0), the counterpart of vf13's (..., 1); TrackEditor
 //   calls it (src/unk_020986dc.cpp).
 void func_ov002_02123d88(PuzzleTestDrive* p) {
     raceTrackSetPieces(raceTrack, editorGrid, 0);

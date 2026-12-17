@@ -1,5 +1,5 @@
 // 0x020d1ff8..0x020d2f14 (.text), 0x020e52cc..0x020e5354 (.data): one translation unit, all ARM code.
-// EditorGridOverlay, the particle system that PuzzleMode (src/unk_020986dc.cpp) keeps in its unk_128: it draws a
+// EditorGridOverlay, the particle system that TrackEditor (src/unk_020986dc.cpp) keeps in its unk_128: it draws a
 // box at a piece's place (func_020d261c, func_020d290c, func_020d24e0) and a grid of lines (func_020d2288,
 // func_020d20c4) with immediate G3 commands. See docs/2026-12-09_object_020d1ff8_notes.md.
 #include <nitro.h>
@@ -10,7 +10,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: local views of the owner (PuzzleMode) and of its pieces (TrackPiece), read through casts; the real
+// REVISIT: local views of the owner (TrackEditor) and of its pieces (TrackPiece), read through casts; the real
 // classes are defined inside src/unk_020986dc.cpp and are not in a header yet. Only what this file reads.
 
 struct Unk_020d1ff8_Piece {
@@ -25,11 +25,11 @@ struct Unk_020d1ff8_Piece {
 
 struct Unk_020d1ff8_Owner {
     u8 unk_00[0xa8];
-    s32 unk_A8;
+    s32 editMode;  // See src/unk_020986dc.cpp. Was unk_A8.
     u8 unk_AC[0x104 - 0xac];
-    Unk_020d1ff8_Piece* unk_104;
-    Unk_020d1ff8_Piece* unk_108;
-    Unk_020d1ff8_Piece* unk_10C;
+    Unk_020d1ff8_Piece* newPiece;  // See src/unk_020986dc.cpp. Was unk_104.
+    Unk_020d1ff8_Piece* selectedPiece;  // See src/unk_020986dc.cpp. Was unk_108.
+    Unk_020d1ff8_Piece* hoverPiece;  // See src/unk_020986dc.cpp. Was unk_10C.
 };
 
 struct Unk_02126f2c_Info {
@@ -85,7 +85,7 @@ struct TrackPieceCatalog {
         (m)._32 += FX_MUL((fx32)((d - 1) * FX32_ONE + 0.5), 16 * FX32_ONE);          \
     }
 
-EditorGridOverlay::EditorGridOverlay(PuzzleMode* owner)
+EditorGridOverlay::EditorGridOverlay(TrackEditor* owner)
     : editor(owner), showBox(0), showGrid(0), unk_1A(0), alpha(0), alphaRising(1) {}
 
 void EditorGridOverlay::vf3(VecFx32* right, VecFx32* up) {
@@ -120,11 +120,11 @@ inline void* Unk_020d1ff8_grid() {
 
 void EditorGridOverlay::func_020d290c() {
     Unk_020d1ff8_Owner* o = (Unk_020d1ff8_Owner*)editor;
-    s32 mode = o->unk_A8;
+    s32 mode = o->editMode;
     void* grid = Unk_020d1ff8_grid();
-    Unk_020d1ff8_Piece* p = o->unk_108;
-    Unk_020d1ff8_Piece* q = o->unk_10C;
-    Unk_020d1ff8_Piece* r = o->unk_104;
+    Unk_020d1ff8_Piece* p = o->selectedPiece;
+    Unk_020d1ff8_Piece* q = o->hoverPiece;
+    Unk_020d1ff8_Piece* r = o->newPiece;
     MtxFx43 m;
     if (mode == 1 && r == 0) {
         return;

@@ -2,13 +2,13 @@
 // 0x020ffdcc..0x020ffdd4 (.bss; its range in delinks.txt runs on to the section's end 0x020ffde0, the linker script's
 // ALIGN(32), which dsd wants inside the last unit), __sinit 0x020d4374: one translation unit, Thumb code.
 //
-// Unk_020d3744, the name entry screen: one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x4a),
-// derived from overlay 3's FrontEndScreen (src/unk_ov003_0211fbb0.h). It keeps the name typed (unk_64, at most
-// unk_80 characters, the cursor unk_7C; the rest shows '_') and a copy of it from before (unk_6F); its vf8 adds the
-// title "NetShareEntryTitle", the keyboard (unk_88, from uiSpriteTable) and the name's text (unk_58); its vf7 handles
-// a key: 0x100 a space, 0x101 the keyboard's vf7, 0x102 back, 1000 enter (func_020d2f14: the name is not empty, not
-// only spaces and no record of data_020ffdc8 has it, else it shows "NameEntryDuplicateErrorTitle"), others a character
-// from the keyboard. vf5 trims the spaces of the name. The static functions read the screen's flag (unk_84) and name
+// ShareNameEntryScreen, the name entry screen: one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x4a),
+// derived from overlay 3's FrontEndScreen (src/unk_ov003_0211fbb0.h). It keeps the name typed (nameBuf, at most
+// maxChars characters, the cursor typed; the rest shows '_') and a copy of it from before (oldName); its vf8 adds the
+// title "NetShareEntryTitle", the keyboard (keyboard, from uiSpriteTable) and the name's text (nameNode); its vf7 handles
+// a key: 0x100 a space, 0x101 the keyboard's vf7, 0x102 back, 1000 enter (checkName: the name is not empty, not
+// only spaces and no record of savedTracks has it, else it shows "NameEntryDuplicateErrorTitle"), others a character
+// from the keyboard. vf5 trims the spaces of the name. The static functions read the screen's flag (rejected) and name
 // and set the name. The functions are in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -71,20 +71,23 @@ static Unk_Vec2 data_020ffdcc(0x80000, 0x92000);
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
 
-struct Unk_020d3744 : FrontEndScreen {
-    Unk_Ptr<TextNode> unk_58;
-    s32 unk_5C;
+// EVIDENCE: the name entry of a received track (state 0x4a, "NetShareEntryTitle", "FrontEnd/Screen/NameEntryTopBG"):
+//   ReceiveTrackScreen sets the track's name (setEnteredName) and comes here when a saved track already has it;
+//   enter is refused while a saved track has the name typed ("NameEntryDuplicateErrorTitle"). Was Unk_020d3744.
+struct ShareNameEntryScreen : FrontEndScreen {
+    Unk_Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
+    s32 returnState;  // EVIDENCE: the state the screen came from (enter's arg), gone back to when the name is accepted. Was unk_5C.
     s32 unk_60;
-    u8 unk_64[11];
-    u8 unk_6F[11];
-    s32 unk_7C;
-    s32 unk_80;
-    u8 unk_84;
+    u8 nameBuf[11];  // EVIDENCE: the name typed ('_' for the free places; setEnteredName/getEnteredName). Was unk_64.
+    u8 oldName[11];  // EVIDENCE: nameBuf copied when the menus are made. Was unk_6F.
+    s32 typed;  // EVIDENCE: the characters typed (the key 0x102 takes one off). Was unk_7C.
+    s32 maxChars;  // EVIDENCE: the most characters (10); the keyboard is locked at it. Was unk_80.
+    u8 rejected;  // EVIDENCE: set when checkName refuses a duplicate name, cleared when one is accepted. Was unk_84.
     u8 unk_85;
-    Unk_Ptr<OnScreenKeyboard> unk_88;
+    Unk_Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_88.
 
-    Unk_020d3744();
-    virtual ~Unk_020d3744();
+    ShareNameEntryScreen();
+    virtual ~ShareNameEntryScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -92,160 +95,160 @@ struct Unk_020d3744 : FrontEndScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
-    BOOL func_020d2f14();
-    static BOOL func_020d300c(const char* name);
-    static u8 func_020d305c();
-    static char* func_020d3078();
-    static void func_020d3090(const char* name);
+    BOOL checkName();
+    static BOOL isNameFree(const char* name);
+    static u8 wasNameRejected();
+    static char* getEnteredName();
+    static void setEnteredName(const char* name);
 };
 
 #include <nitro/codereset.h>
 
-Unk_020d3744::Unk_020d3744()
-    : FrontEndScreen(0x4a), unk_5C(152), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
-      unk_88((OnScreenKeyboard*)0) {
+ShareNameEntryScreen::ShareNameEntryScreen()
+    : FrontEndScreen(0x4a), returnState(152), unk_60(-1), typed(0), maxChars(10), rejected(0), unk_85(0),
+      keyboard((OnScreenKeyboard*)0) {
     for (u32 i = 0; i < 11; i++) {
-        unk_64[i] = unk_6F[i] = 0;
+        nameBuf[i] = oldName[i] = 0;
     }
 }
 
-Unk_020d3744::~Unk_020d3744() {
-    unk_88 = (OnScreenKeyboard*)0;
+ShareNameEntryScreen::~ShareNameEntryScreen() {
+    keyboard = (OnScreenKeyboard*)0;
 }
 
-void Unk_020d3744::enter(int arg) {
+void ShareNameEntryScreen::enter(int arg) {
     GraphicsManagerBase* g = graphicsManager;
     unk_60 = g->vf3();
     g->vf2(4);
     s32 old = prevScreen;
     FrontEndScreen::enter(arg);
-    unk_5C = arg;
+    returnState = arg;
     if (arg == 150) {
         prevScreen = old;
-        unk_5C = old;
+        returnState = old;
     }
 }
 
-void Unk_020d3744::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory* m = uiFactory;
-    func_0208a388((char*)unk_6F, (char*)unk_64);
-    u32 len = func_0208a390((char*)unk_64);
-    for (u32 i = len; i < unk_80; i++) {
-        unk_64[i] = '_';
+    func_0208a388((char*)oldName, (char*)nameBuf);
+    u32 len = func_0208a390((char*)nameBuf);
+    for (u32 i = len; i < maxChars; i++) {
+        nameBuf[i] = '_';
     }
-    unk_64[unk_80] = 0;
-    unk_7C = len;
+    nameBuf[maxChars] = 0;
+    typed = len;
     BOOL one = FALSE;
-    if (unk_80 == 1) {
+    if (maxChars == 1) {
         one = TRUE;
     }
     if (!one) {
         Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "NetShareEntryTitle");
         a.ptr->addNode(func_0208f868(title.get()));
     }
-    unk_88 = makeKeyboard(uiSpriteTable, 0);
-    unk_88->func_vf6(Unk_020ffbe0_getUnk00());
-    b.ptr->addNode(func_020cb6e4(unk_88.ptr));
-    unk_58 = makeText(m, (char*)unk_64, data_020ffdcc.x, data_020ffdcc.y, 2, 1, 0, 0xfc000);
+    keyboard = makeKeyboard(uiSpriteTable, 0);
+    keyboard->func_vf6(Unk_020ffbe0_getUnk00());
+    b.ptr->addNode(func_020cb6e4(keyboard.ptr));
+    nameNode = makeText(m, (char*)nameBuf, data_020ffdcc.x, data_020ffdcc.y, 2, 1, 0, 0xfc000);
     if (!one) {
-        a.ptr->addNode(func_0208f868(unk_58.ptr));
+        a.ptr->addNode(func_0208f868(nameNode.ptr));
     }
     if (!one) {
         b.ptr->addNode(makeAButton(uiSpriteTable, 23));
     }
 }
 
-void Unk_020d3744::updateScreen(int arg) {
+void ShareNameEntryScreen::updateScreen(int arg) {
     func_020d0714().ptr->update();
     s32 key = func_020d06f4().ptr->update();
     switch (key) {
     case 1000:
-        unk_64[unk_7C] = 0;
-        if (func_020d2f14()) {
-            goTo(unk_5C, 2, 0, 0, 1);
-            unk_84 = 0;
+        nameBuf[typed] = 0;
+        if (checkName()) {
+            goTo(returnState, 2, 0, 0, 1);
+            rejected = 0;
             unk_85 = 1;
         }
         return;
     case -1:
         return;
     case 0x101:
-        unk_88.ptr->vf7();
+        keyboard.ptr->vf7();
         return;
     case 0x102:
-        if (unk_7C == unk_80) {
-            func_020b06f4(unk_88.ptr, 0);
-            unk_7C--;
-            unk_64[unk_7C] = '_';
-        } else if (unk_7C > 0) {
-            unk_7C--;
-            unk_64[unk_7C] = '_';
+        if (typed == maxChars) {
+            func_020b06f4(keyboard.ptr, 0);
+            typed--;
+            nameBuf[typed] = '_';
+        } else if (typed > 0) {
+            typed--;
+            nameBuf[typed] = '_';
         }
-        unk_58.ptr->setText((char*)unk_64);
+        nameNode.ptr->setText((char*)nameBuf);
         return;
     case 0x100:
-        if (unk_7C < unk_80) {
-            unk_64[unk_7C] = ' ';
-            unk_58.ptr->setText((char*)unk_64);
-            unk_7C++;
-            if (unk_7C == unk_80) {
-                func_020b06f4(unk_88.ptr, 1);
+        if (typed < maxChars) {
+            nameBuf[typed] = ' ';
+            nameNode.ptr->setText((char*)nameBuf);
+            typed++;
+            if (typed == maxChars) {
+                func_020b06f4(keyboard.ptr, 1);
             }
         }
         return;
     default:
-        if (func_020b07c0(unk_88.ptr, key) != ' ' && unk_7C < unk_80) {
-            unk_64[unk_7C] = func_020b07c0(unk_88.ptr, key);
-            unk_7C++;
-            unk_58.ptr->setText((char*)unk_64);
-            if (unk_7C == unk_80) {
-                func_020b06f4(unk_88.ptr, 1);
+        if (func_020b07c0(keyboard.ptr, key) != ' ' && typed < maxChars) {
+            nameBuf[typed] = func_020b07c0(keyboard.ptr, key);
+            typed++;
+            nameNode.ptr->setText((char*)nameBuf);
+            if (typed == maxChars) {
+                func_020b06f4(keyboard.ptr, 1);
             }
-            if (unk_80 == 1) {
-                unk_64[unk_7C] = 0;
-                goTo(unk_5C, 2, 0, 0, 1);
-                unk_84 = 0;
+            if (maxChars == 1) {
+                nameBuf[typed] = 0;
+                goTo(returnState, 2, 0, 0, 1);
+                rejected = 0;
             }
         }
         return;
     }
 }
 
-const char* Unk_020d3744::topScreenBackground() {
+const char* ShareNameEntryScreen::topScreenBackground() {
     return "FrontEnd/Screen/NameEntryTopBG";
 }
 
-const char* Unk_020d3744::bottomScreenBackground() {
+const char* ShareNameEntryScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/NameEntryBottomBG";
 }
 
-void Unk_020d3744::leave(int arg) {
+void ShareNameEntryScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
-    unk_58 = (TextNode*)0;
-    unk_80 = 10;
-    unk_88 = (OnScreenKeyboard*)0;
-    if (unk_84 == 0) {
+    nameNode = (TextNode*)0;
+    maxChars = 10;
+    keyboard = (OnScreenKeyboard*)0;
+    if (rejected == 0) {
         u32 i;
-        u32 n = unk_7C;
+        u32 n = typed;
         for (i = 0; i < n; i++) {
-            if (unk_64[i] != ' ') {
+            if (nameBuf[i] != ' ') {
                 break;
             }
         }
         if (i == n) {
             for (i = 0; i < 11; i++) {
-                unk_64[i] = 0;
+                nameBuf[i] = 0;
             }
         } else {
-            memmove(unk_64, unk_64 + i, 11 - i);
+            memmove(nameBuf, nameBuf + i, 11 - i);
             int j;
             for (j = n - 1; j >= 0; j--) {
-                if (unk_64[j] != ' ') {
+                if (nameBuf[j] != ' ') {
                     break;
                 }
             }
             for (i = j + 1; i < 11; i++) {
-                unk_64[i] = 0;
+                nameBuf[i] = 0;
             }
         }
     }
@@ -253,23 +256,30 @@ void Unk_020d3744::leave(int arg) {
     unk_60 = -1;
 }
 
-void Unk_020d3744::func_020d3090(const char* name) {
-    func_0208a388((char*)((Unk_020d3744*)stateMachine->getState(0x4a))->unk_64, name);
+// EVIDENCE: copies a name into nameBuf of the state 0x4a object; ReceiveTrackScreen passes the received track's.
+//   Was func_020d3090.
+void ShareNameEntryScreen::setEnteredName(const char* name) {
+    func_0208a388((char*)((ShareNameEntryScreen*)stateMachine->getState(0x4a))->nameBuf, name);
 }
 
-char* Unk_020d3744::func_020d3078() {
-    return (char*)((Unk_020d3744*)stateMachine->getState(0x4a))->unk_64;
+// EVIDENCE: nameBuf of the state 0x4a object; ReceiveTrackScreen writes it into the track (setPackedTrackName). Was
+//   func_020d3078.
+char* ShareNameEntryScreen::getEnteredName() {
+    return (char*)((ShareNameEntryScreen*)stateMachine->getState(0x4a))->nameBuf;
 }
 
-u8 Unk_020d3744::func_020d305c() {
-    return ((Unk_020d3744*)stateMachine->getState(0x4a))->unk_84;
+// EVIDENCE: rejected of the state 0x4a object; ReceiveTrackScreen saves the track only when it is clear. Was
+//   func_020d305c.
+u8 ShareNameEntryScreen::wasNameRejected() {
+    return ((ShareNameEntryScreen*)stateMachine->getState(0x4a))->rejected;
 }
 
-BOOL Unk_020d3744::func_020d300c(const char* name) {
+// EVIDENCE: TRUE when no saved track (SavedTracks::getInfo) has the name. Was func_020d300c.
+BOOL ShareNameEntryScreen::isNameFree(const char* name) {
     TrackInfo rec;
-    Unk_02042720* s = data_020ffdc8;
-    for (int i = 0; i < s->func_020d1ad8(); i++) {
-        s->func_020d199c(i, &rec);
+    SavedTracks* s = savedTracks;
+    for (int i = 0; i < s->savedCount(); i++) {
+        s->getInfo(i, &rec);
         if (func_0208a368(name, rec.trackName) == 0) {
             return FALSE;
         }
@@ -277,13 +287,15 @@ BOOL Unk_020d3744::func_020d300c(const char* name) {
     return TRUE;
 }
 
-BOOL Unk_020d3744::func_020d2f14() {
-    if (func_0208a390((char*)unk_64) == 0) {
+// EVIDENCE: the name typed is accepted when not empty, not only spaces and free (isNameFree), else the duplicate
+//   message ("NameEntryDuplicateErrorTitle") and rejected. Was func_020d2f14.
+BOOL ShareNameEntryScreen::checkName() {
+    if (func_0208a390((char*)nameBuf) == 0) {
         return FALSE;
     }
     BOOL any = FALSE;
-    for (u32 i = 0; i < func_0208a390((char*)unk_64); i++) {
-        if (unk_64[i] != ' ') {
+    for (u32 i = 0; i < func_0208a390((char*)nameBuf); i++) {
+        if (nameBuf[i] != ' ') {
             any = TRUE;
             break;
         }
@@ -291,7 +303,7 @@ BOOL Unk_020d3744::func_020d2f14() {
     if (!any) {
         return FALSE;
     }
-    if (!func_020d300c((char*)unk_64)) {
+    if (!isNameFree((char*)nameBuf)) {
         func_ov003_0211b6c4("NameEntryDuplicateErrorTitle");
         func_ov003_0211b5d4("NameEntryDuplicateErrorMsg1");
         func_ov003_0211b558("NameEntryDuplicateErrorMsg2");
@@ -299,7 +311,7 @@ BOOL Unk_020d3744::func_020d2f14() {
         func_ov003_0211b68c(0);
         func_ov003_0211b610(1);
         func_ov003_0211b594(1);
-        unk_84 = 1;
+        rejected = 1;
         unk_85 = 0;
         stateMachine->setNextState(150);
         return FALSE;

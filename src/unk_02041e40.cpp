@@ -2,7 +2,7 @@
 // data_020f3620): one translation unit, Thumb with ARM regions.
 //
 // The save tables' constructor and load (src/unk_02042600.h), with the writer's and the reader's functions. The
-// object's functions come in the reverse of their order here; the destructors of SaveTable and Unk_02042720 are
+// object's functions come in the reverse of their order here; the destructors of SaveTable and SavedTracks are
 // copies of inline functions their vtables need. src/unk_02041c40.cpp, which calls this file's writer functions, is
 // a file of its own: the compiler would inline 0x02041f34 into 0x02041d50 if they were in one.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
@@ -34,10 +34,10 @@ SaveTables::SaveTables() : unk_01(0), profile(0) {
         tables[i * 3 + 1].table = new ShopLocks;
         tables[i * 3 + 1].objectSize = sizeof(ShopLocks);
     }
-    tables[9].table = new Unk_020b5344;
-    tables[9].objectSize = sizeof(Unk_020b5344);
-    if (data_020ffdc8 == NULL) {
-        data_020ffdc8 = new Unk_02042720;
+    tables[9].table = new SavedTrackSlots;
+    tables[9].objectSize = sizeof(SavedTrackSlots);
+    if (savedTracks == NULL) {
+        savedTracks = new SavedTracks;
     }
     for (u32 i = 0; i < 10; i++) {
         if (tables[i].table != NULL) {
@@ -234,7 +234,7 @@ int SaveTables::load() {
             tables[i].table->dirty = 0;
         }
     }
-    return data_020ffdc8->func_020d1af4();
+    return savedTracks->loadHeaders();
 }
 
 #include <nitro/code32.h>

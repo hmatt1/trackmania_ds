@@ -7,6 +7,8 @@
 // B leaves through a fade (unk_47) to state 43, the end of the race waits unk_10 frames and does the same. The
 // functions come in the reverse of their order here. Names are placeholders except where the code shows what a thing
 // is.
+// NOTE (naming batch 15): no code here or in TrackEditor (state 0x56, src/unk_020986dc.cpp) ties this state to the
+// editor: it is entered from 43, 35 and 88 and goes to 43; TrackEditor's test drive is its own testDrive object.
 #include <nitro/types.h>
 
 #include "unk_02042750.h"

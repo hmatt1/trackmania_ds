@@ -60,7 +60,7 @@ static const fx32 data_020db5bc[7] = {0x12000, 0x2e000, 0x4b000, 0x6a000, 0x7d00
 
 // EVIDENCE: the editor's track settings (state 0x6d, top cells "Editor/cell/EditorTop"):
 //   choices "ChallengeType" ("RaceMode"/"PlatformMode"), "DifficultyType" ("DifficultyEasy".."DifficultyExtreme"),
-//   "NumberOfLaps" and the medal times or counts, written back to raceTrack's TrackInfo (vf5). PuzzleMode re-shows
+//   "NumberOfLaps" and the medal times or counts, written back to raceTrack's TrackInfo (vf5). TrackEditor re-shows
 //   editorUi when it returns. Was Unk_020c4580.
 struct TrackSettingsScreen : MenuScreen {
     u8 unk_B4;

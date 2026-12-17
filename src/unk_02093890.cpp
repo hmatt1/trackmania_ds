@@ -229,7 +229,7 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
             }
         } else if (a != -1) {
             TrackInfo r;
-            data_020ffdc8->func_020d199c(a, &r);
+            savedTracks->getInfo(a, &r);
             d = r.timeOfDay;
             c = r.environment;
         }

@@ -467,9 +467,9 @@ void Unk_020f3618::func_020404ac(BOOL a) {
             s->environment = 0;
             s->timeOfDay = 0;
         } else {
-            Unk_02042720* d = data_020ffdc8;
+            SavedTracks* d = savedTracks;
             TrackInfo r;
-            d->func_020d199c(unk_914[unk_928], &r);
+            d->getInfo(unk_914[unk_928], &r);
             s->environment = r.environment;
             s->timeOfDay = r.timeOfDay;
         }
@@ -507,9 +507,9 @@ void Unk_020f3618::func_0204037c() {
     if (s->difficulty == 6) {
         TrackInfo r;
         if (unk_0C == 0 || unk_B7 == 0) {
-            data_020ffdc8->func_020d199c(unk_914[unk_928], &r);
+            savedTracks->getInfo(unk_914[unk_928], &r);
         } else {
-            data_020ffdc8->func_020d0ec8(data_020f3618->unk_D8, &r);
+            savedTracks->parseInfo(data_020f3618->unk_D8, &r);
         }
         s->environment = r.environment;
         s->timeOfDay = r.timeOfDay;

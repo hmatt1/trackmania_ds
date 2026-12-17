@@ -10,7 +10,7 @@
 
 struct Unk_ov002_0212e598_Elem;
 
-// EVIDENCE: the base of the game states that run a race (NetworkRace 0x27, HotSeatRace 0x29, PuzzleMode 0x56, the
+// EVIDENCE: the base of the game states that run a race (NetworkRace 0x27, HotSeatRace 0x29, TrackEditor 0x56, the
 //   states 0x57, 0x59, 0x5a, 0x98): the race object raceTrack keeps it (unk_58, set by restart) and calls
 //   onFinishLine when the finish line is crossed (0x02115b14) and onCheckpoint when a checkpoint is passed
 //   (0x02115b54); it counts the laps and checkpoints, keeps the respawn point and runs the start countdown. Was

@@ -67,7 +67,7 @@ struct RecordingManager {
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the byte set here is known.
 struct Unk_020bdbf0_56 {
     u8 unk_00[0xe6];
-    u8 unk_E6;
+    u8 endTestDrive;  // See src/unk_020986dc.cpp. Was unk_E6.
 };
 
 // What a save record's object (saveTables's) keeps at 0x38: names of 11 characters.
@@ -246,7 +246,7 @@ struct RaceModeResultScreen : RaceResultScreen {
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
-// EVIDENCE: the puzzle mode's results: "NextPuzzleButton", "ModifyPuzzleButton" (back to PuzzleMode, 0x56);
+// EVIDENCE: the puzzle mode's results: "NextPuzzleButton", "ModifyPuzzleButton" (back to TrackEditor, 0x56);
 //   index 0x2c. Was Unk_020bfb78.
 struct PuzzleResultScreen : RaceResultScreen {
     PuzzleResultScreen();
@@ -272,7 +272,7 @@ struct QuickRaceResultScreen : RaceResultScreen {
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
-// EVIDENCE: the end of PuzzleTestDrive's run: its update goes here (0x2d) when finished in PuzzleMode (0x56); no
+// EVIDENCE: the end of PuzzleTestDrive's run: its update goes here (0x2d) when finished in TrackEditor (0x56); no
 //   items, confirming goes back to 0x56. Was Unk_020bf804.
 struct PuzzleTestResultScreen : RaceResultScreen {
     PuzzleTestResultScreen();
@@ -1058,7 +1058,7 @@ void PuzzleResultScreen::leave(int arg) {
     }
     switch (selected) {
     case 0: {
-        ((Unk_020bdbf0_56*)stateMachine->getState(0x56))->unk_E6 = 1;
+        ((Unk_020bdbf0_56*)stateMachine->getState(0x56))->endTestDrive = 1;
         RaceSetup* s = raceSetup;
         s32 kind = s->difficulty;
         u32 i = s->trackNumber;

@@ -1,7 +1,7 @@
 // 0x020d0da0..0x020d1bdc (.text): one translation unit, all ARM code.
 //
-// Unk_02042720 (src/unk_02042600.h, data_020ffdc8): 60 records (TrackInfo) and two save buffers. The slot table at
-// saveTables->tables[9] (Unk_020b5344) gives a record's index and a buffer's size. The functions come in the
+// SavedTracks (src/unk_02042600.h, savedTracks): 60 records (TrackInfo) and two save buffers. The slot table at
+// saveTables->tables[9] (SavedTrackSlots) gives a record's index and a buffer's size. The functions come in the
 // reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -14,38 +14,42 @@
 
 struct Unk_020f362c;
 extern "C" {
-u32 func_020b5214(SaveTable* p, u8 a);
-u16 func_020b5258(SaveTable* p, u8 a);
-void func_020b5268(SaveTable* p, u8 a);
-u32 func_020b5280(SaveTable* p, u8 a, u16 n);
-u32 func_020b529c(SaveTable* p);
+u32 savedTrackSlotsFind(SaveTable* p, u8 a);
+u16 savedTrackSlotsGetSize(SaveTable* p, u8 a);
+void savedTrackSlotsClear(SaveTable* p, u8 a);
+u32 savedTrackSlotsSet(SaveTable* p, u8 a, u16 n);
+u32 savedTrackSlotsCount(SaveTable* p);
 }
 
 // ---- the unit ----
 
-// The one Unk_02042720, made on first use by src/unk_02041e40.cpp (.bss 0x020ffdc8..0x020ffdcc). Defined here, with
+// EVIDENCE: savedTracks: the one SavedTracks (made by SaveTables' constructor, src/unk_02041e40.cpp). Was
+//   data_020ffdc8.
+// The one SavedTracks, made on first use by src/unk_02041e40.cpp (.bss 0x020ffdc8..0x020ffdcc). Defined here, with
 // the class's own functions; the link order of .bss allows any unit from src/unk_020cdb94.cpp to src/unk_020d2f14.cpp.
-Unk_02042720* data_020ffdc8;
+SavedTracks* savedTracks;
 
 // REVISIT: the ROM inlines none of the unit's functions into another (only the inline readBits and readBit); auto_inline off is a
 // stand-in for whatever kept them apart.
 #pragma auto_inline off
 
-int Unk_02042720::func_020d1af4() {
+// EVIDENCE: reads every used slot's data (readTrack) and parses its header into infos, repairing a bad first copy
+//   (repairCopy). Was func_020d1af4.
+int SavedTracks::loadHeaders() {
     int n;
     int i;
     SaveTable* t;
     s32 error;
-    unk_444 = 0;
+    needsRepair = 0;
     t = saveTables->tables[9].table;
     error = 0;
-    n = func_020b529c(saveTables->tables[9].table);
+    n = savedTrackSlotsCount(saveTables->tables[9].table);
     for (i = 0; i < n; i++) {
-        u32 idx = func_020b5214(t, i);
+        u32 idx = savedTrackSlotsFind(t, i);
         u16 size;
-        u8* p = func_020d18e8(i, &size, &error);
+        u8* p = readTrack(i, &size, &error);
         if (error == 0) {
-            func_020d0ec8(p, &unk_450[idx]);
+            parseInfo(p, &infos[idx]);
         } else if (error == 3) {
             error = 0;
             n--;
@@ -53,8 +57,8 @@ int Unk_02042720::func_020d1af4() {
         } else {
             return error;
         }
-        if (unk_444) {
-            error = func_020d147c();
+        if (needsRepair) {
+            error = repairCopy();
             if (error) {
                 return error;
             }
@@ -63,55 +67,65 @@ int Unk_02042720::func_020d1af4() {
     return error;
 }
 
-int Unk_02042720::func_020d1ad8() {
-    return func_020b529c(saveTables->tables[9].table);
+// EVIDENCE: the number of saved tracks (savedTrackSlotsCount); the screens list that many. Was func_020d1ad8.
+int SavedTracks::savedCount() {
+    return savedTrackSlotsCount(saveTables->tables[9].table);
 }
 
-u32 Unk_02042720::func_020d1ab0() {
-    return 60 - func_020b529c(saveTables->tables[9].table);
+// EVIDENCE: 60 minus savedCount ("CustomDataAvailableBlocks" on the save screen). Was func_020d1ab0.
+u32 SavedTracks::freeSlotCount() {
+    return 60 - savedTrackSlotsCount(saveTables->tables[9].table);
 }
 
-BOOL Unk_02042720::func_020d1a80() {
-    return func_020b529c(saveTables->tables[9].table) < 60;
+// EVIDENCE: savedCount below 60 (the save screen's blank slot, SavedTrackScreen::hasBlankSlot). Was func_020d1a80.
+BOOL SavedTracks::hasFreeSlot() {
+    return savedTrackSlotsCount(saveTables->tables[9].table) < 60;
 }
 
-s32 Unk_02042720::func_020d1a30(int a) {
+// EVIDENCE: track a's TrackInfo::environment (the screens' environment filter). Was func_020d1a30.
+s32 SavedTracks::getEnvironment(int a) {
     TrackInfo r;
-    r.copyFrom(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
+    r.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, a)]);
     return r.environment;
 }
 
-u8 Unk_02042720::func_020d19e0(int a) {
+// EVIDENCE: track a's TrackInfo::pieceCount (the screens' "%u CustomDataBlocks"). Was func_020d19e0.
+u8 SavedTracks::getPieceCount(int a) {
     TrackInfo r;
-    r.copyFrom(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
+    r.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, a)]);
     return r.pieceCount;
 }
 
-void Unk_02042720::func_020d199c(int a, TrackInfo* out) {
-    out->copyFrom(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
+// EVIDENCE: copies track a's TrackInfo (infos, through its slot). Was func_020d199c.
+void SavedTracks::getInfo(int a, TrackInfo* out) {
+    out->copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, a)]);
 }
 
-u8* Unk_02042720::func_020d18e8(int a, u16* size, s32* error) {
-    unk_444 = 0;
-    u8* p = func_020d17bc(a, size, error, FALSE);
+// EVIDENCE: reads track a's data (readCopy); when the first copy fails its check (3) the second is read and kept for
+//   repairCopy, and when both fail the slot is freed. Was func_020d18e8.
+u8* SavedTracks::readTrack(int a, u16* size, s32* error) {
+    needsRepair = 0;
+    u8* p = readCopy(a, size, error, FALSE);
     if (*error == 3) {
-        p = func_020d17bc(a, size, error, TRUE);
+        p = readCopy(a, size, error, TRUE);
         if (*error == 0) {
-            unk_444 = 1;
-            unk_448 = a;
-            unk_44C = *size;
-            memcpy(unk_220, p, *size);
+            needsRepair = 1;
+            repairSlot = a;
+            repairSize = *size;
+            memcpy(backupBuffer, p, *size);
         } else {
-            func_020b5268(saveTables->tables[9].table, a);
+            savedTrackSlotsClear(saveTables->tables[9].table, a);
         }
     }
     return p;
 }
 
-u8* Unk_02042720::func_020d17bc(int a, u16* size, s32* error, u8 second) {
+// EVIDENCE: reads a's slot from the save (0xd00 + slot * 0x1fc, or the second copy at 0x8500) into trackBuffer, checking
+//   its sum: error 2 unreadable, 3 a bad sum. Was func_020d17bc.
+u8* SavedTracks::readCopy(int a, u16* size, s32* error, u8 second) {
     BOOL c = FALSE;
     BOOL d = FALSE;
-    u32 off = func_020b5214(saveTables->tables[9].table, a) * 0x1fc;
+    u32 off = savedTrackSlotsFind(saveTables->tables[9].table, a) * 0x1fc;
     u32 pos = off + 0xd00;
     if (second) {
         pos = off + 0x8500;
@@ -119,8 +133,8 @@ u8* Unk_02042720::func_020d17bc(int a, u16* size, s32* error, u8 second) {
     u32 total = data_020f362c->vf2();
     SaveReader r;
     r.init(0x200, 0x3a44, 0x100, pos, total - pos);
-    u16 n = func_020b5258(saveTables->tables[9].table, a);
-    r.func_020cc728(n, unk_004);
+    u16 n = savedTrackSlotsGetSize(saveTables->tables[9].table, a);
+    r.func_020cc728(n, trackBuffer);
     u32 x = r.unk_2C;
     u32 y = r.readBits(32);
     if (r.unk_28) {
@@ -136,32 +150,35 @@ u8* Unk_02042720::func_020d17bc(int a, u16* size, s32* error, u8 second) {
         *error = 3;
     }
     delete[] r.unk_00;
-    return unk_004;
+    return trackBuffer;
 }
 
-void Unk_02042720::func_020d174c(int a, u32 n, const u8* src) {
-    u32 idx = func_020b5280(saveTables->tables[9].table, a, n);
-    func_020d0ec8(src, &unk_450[idx]);
-    memcpy(unk_004, src, n);
-    unk_43C = idx;
-    unk_440 = n;
+// EVIDENCE: takes n bytes of a packed track for slot a (savedTrackSlotsSet), parses its header into infos and keeps the
+//   data for writeTrack. Was func_020d174c.
+void SavedTracks::storeTrack(int a, u32 n, const u8* src) {
+    u32 idx = savedTrackSlotsSet(saveTables->tables[9].table, a, n);
+    parseInfo(src, &infos[idx]);
+    memcpy(trackBuffer, src, n);
+    pendingIndex = idx;
+    pendingSize = n;
 }
 
-int Unk_02042720::func_020d1584() {
-    int r = func_020d147c();
+// EVIDENCE: writes storeTrack's data to both copies of its slot (SaveWriter); 1 on a failure. Was func_020d1584.
+int SavedTracks::writeTrack() {
+    int r = repairCopy();
     if (r) {
         return r;
     }
-    SaveWriter w(unk_43C * 0x1fc + 0xd00, unk_440);
-    w.func_020cc4f4(unk_004, unk_440);
+    SaveWriter w(pendingIndex * 0x1fc + 0xd00, pendingSize);
+    w.func_020cc4f4(trackBuffer, pendingSize);
     w.writeBits(w.unk_24, 32);
     w.flush();
     if (w.unk_20) {
         delete[] w.unk_00;
         return 1;
     }
-    SaveWriter w2(unk_43C * 0x1fc + 0x8500, unk_440);
-    w2.func_020cc4f4(unk_004, unk_440);
+    SaveWriter w2(pendingIndex * 0x1fc + 0x8500, pendingSize);
+    w2.func_020cc4f4(trackBuffer, pendingSize);
     w2.writeBits(w2.unk_24, 32);
     w2.flush();
     if (w2.unk_20) {
@@ -174,13 +191,14 @@ int Unk_02042720::func_020d1584() {
     return 0;
 }
 
-int Unk_02042720::func_020d147c() {
-    if (!unk_444) {
+// EVIDENCE: writes the second copy readTrack kept back over the bad first one. Was func_020d147c.
+int SavedTracks::repairCopy() {
+    if (!needsRepair) {
         return 0;
     }
-    unk_444 = 0;
-    SaveWriter w(unk_448 * 0x1fc + 0xd00, unk_44C);
-    w.func_020cc4f4(unk_220, unk_44C);
+    needsRepair = 0;
+    SaveWriter w(repairSlot * 0x1fc + 0xd00, repairSize);
+    w.func_020cc4f4(backupBuffer, repairSize);
     w.writeBits(w.unk_24, 32);
     w.flush();
     if (w.unk_20) {
@@ -191,19 +209,24 @@ int Unk_02042720::func_020d147c() {
     return 0;
 }
 
-void Unk_02042720::func_020d145c(int a) {
-    func_020b5268(saveTables->tables[9].table, a);
+// EVIDENCE: frees track a's slot (savedTrackSlotsClear); the save screen's overwrite/delete path. Was func_020d145c.
+void SavedTracks::deleteTrack(int a) {
+    savedTrackSlotsClear(saveTables->tables[9].table, a);
 }
 
-void Unk_02042720::func_020d1434(u8* dst, const u8* src) {
+// EVIDENCE: copies a 12-character track name into packed track data, every second byte (parseInfo reads the track
+//   and author names interleaved); ReceiveTrackScreen renames a received track with it. Was func_020d1434.
+void SavedTracks::setPackedTrackName(u8* dst, const u8* src) {
     u8 i = 0;
     for (int j = 0; j < 24; j += 2) {
         dst[j] = src[i++];
     }
 }
 
-void Unk_02042720::func_020d0ec8(const u8* buf, TrackInfo* out) {
-    unk_1800 = 0;
+// EVIDENCE: a packed track's header (names, laps, environment, date, medal times, piece count) into a TrackInfo, bit by
+//   bit. Was func_020d0ec8.
+void SavedTracks::parseInfo(const u8* buf, TrackInfo* out) {
+    bitPos = 0;
     for (int i = 0; i < 12; i++) {
         out->trackName[i] = readBits(buf, 8);
         out->authorName[i] = readBits(buf, 8);
@@ -222,17 +245,18 @@ void Unk_02042720::func_020d0ec8(const u8* buf, TrackInfo* out) {
     out->hour = readBits(buf, 5);
     out->minute = readBits(buf, 6);
     out->second = readBits(buf, 6);
-    out->authorTime = func_020d0da0(buf);
-    out->goldTime = func_020d0da0(buf);
-    out->silverTime = func_020d0da0(buf);
-    out->bronzeTime = func_020d0da0(buf);
+    out->authorTime = readU32(buf);
+    out->goldTime = readU32(buf);
+    out->silverTime = readU32(buf);
+    out->bronzeTime = readU32(buf);
     out->unk_50 = readBits(buf, 8);
     out->unk_51 = readBits(buf, 8);
     out->unk_52 = readBits(buf, 8);
     out->pieceCount = readBits(buf, 7);
 }
 
-u32 Unk_02042720::func_020d0da0(const u8* buf) {
+// EVIDENCE: four bytes, high first (parseInfo's times). Was func_020d0da0.
+u32 SavedTracks::readU32(const u8* buf) {
     u32 v = readBits(buf, 8) << 24;
     v |= readBits(buf, 8) << 16;
     v |= readBits(buf, 8) << 8;

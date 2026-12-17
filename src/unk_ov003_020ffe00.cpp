@@ -5,7 +5,7 @@
 // MultiplayerChallengeSelectScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x45), derived from
 // FrontEndScreen (src/unk_ov003_0211fbb0.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
 // Its vf8 makes five choice nodes (ChoiceNode, "MultiplayerChallengeItemTitle"), each listing the challenges: with
-// the menu state's mode 6 (func_ov003_0211bd00) the names of the records of data_020ffdc8 whose func_020936dc is true,
+// the menu state's mode 6 (func_ov003_0211bd00) the names of the records of savedTracks whose func_020936dc is true,
 // else func_ov003_02102278's count of names made by func_ov003_021021c4; nodes 1..4 also have
 // "MultiplayerChallengeNone" after them. Key 1000 (vf7) confirms (screen 0x5b), 1001 goes back; vf5 then writes the
 // chosen challenges to the menu state (and, in a network game, unk_58, to data_020f3618). The functions come in the
@@ -125,13 +125,13 @@ void MultiplayerChallengeSelectScreen::leave(int arg) {
 }
 
 s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
-    Unk_02042720* s = data_020ffdc8;
+    SavedTracks* s = savedTracks;
     Unk_027e0c00* o = data_027e0c00;
     if (func_ov003_0211bd00(o) == 6) {
         u32 k = 0;
         TrackInfo rec;
-        for (int i = 0; i < s->func_020d1ad8(); i++) {
-            s->func_020d199c(i, &rec);
+        for (int i = 0; i < s->savedCount(); i++) {
+            s->getInfo(i, &rec);
             if (rec.func_020936dc()) {
                 if (n == k) {
                     return i;
@@ -206,13 +206,13 @@ void MultiplayerChallengeSelectScreen::func_020fff60(Unk_Ptr<Menu> a, Unk_Ptr<Me
 }
 
 void MultiplayerChallengeSelectScreen::func_020ffe98(Unk_Ptr<ChoiceNode> node) {
-    Unk_02042720* s = data_020ffdc8;
+    SavedTracks* s = savedTracks;
     Unk_027e0c00* o = data_027e0c00;
     if (func_ov003_0211bd00(o) == 6) {
         s32 n = 0;
         TrackInfo rec;
-        for (int i = 0; i < s->func_020d1ad8(); i++) {
-            s->func_020d199c(i, &rec);
+        for (int i = 0; i < s->savedCount(); i++) {
+            s->getInfo(i, &rec);
             if (rec.func_020936dc()) {
                 node.ptr->addChoice(rec.trackName);
                 n++;

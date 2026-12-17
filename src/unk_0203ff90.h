@@ -78,7 +78,7 @@ struct Unk_020f3618 {
     u8 unk_C6;
     u8 unk_C7;
     u8 unk_C8[0x10];
-    u8 unk_D8[0x8d8 - 0xd8];  // passed to func_020d0ec8 by func_0204037c
+    u8 unk_D8[0x8d8 - 0xd8];  // passed to parseInfo by func_0204037c
     s32 unk_8D8;
     Unk_020f3618_8DC unk_8DC;
     u32 unk_8F0[4];

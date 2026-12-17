@@ -10,7 +10,7 @@
 // MenuScreen (src/unk_020bb914.h): the entry of a name (nameBuf, at most maxChars characters; typed the number typed)
 // with a keyboard node (keyboard) of uiSpriteTable's. vf26 keeps the name as it was (oldName) and makes the text node
 // (nameNode) that shows it, vf25 types the keyboard's keys into it (0x100 a space, 0x102 deletes, 1000 accepts it if
-// vf9 does, 1001 puts the old name back), vf9 refuses a name of spaces only or one a saved entry (data_020ffdc8's)
+// vf9 does, 1001 puts the old name back), vf9 refuses a name of spaces only or one a saved entry (savedTracks's)
 // already has, and vf5 trims the spaces. Unlike the other classes, its destructors are not inline (Thumb, after its
 // other functions). The copies of its inline functions come first (vf15, vf19..vf22), then its functions in the
 // reverse of their order here.
@@ -74,8 +74,8 @@ struct FileNameEntryScreen : MenuScreen {
     u8 oldName[11];  // EVIDENCE: nameBuf copied when the screen opens, put back on cancel. Was unk_CB.
     s32 typed;       // EVIDENCE: the characters typed (the key 0x102 takes one off). Was unk_D8.
     s32 maxChars;       // EVIDENCE: the most characters (10); the keyboard is locked at it. Was unk_DC.
-    u8 unk_E0;
-    u8 unk_E1;
+    u8 cancelled;  // EVIDENCE: set when the entry is left with key 1001 (the old name put back), clear on accept. Was unk_E0.
+    u8 allowOldName;  // EVIDENCE: while set, the old name is accepted though a saved track has it (onItemChosen). Was unk_E1.
     Unk_Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_E4.
 
     FileNameEntryScreen();
@@ -91,9 +91,9 @@ struct FileNameEntryScreen : MenuScreen {
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
-    static u8 func_020caf20();
+    static u8 wasNameCancelled();
     static char* getName();
-    static void func_020caf54(u8 v);
+    static void setAllowOldName(u8 v);
     static void setName(const char* name);
 };
 
@@ -106,7 +106,7 @@ inline FileNameEntryScreen* func_020cb834_get() {
 }
 
 FileNameEntryScreen::FileNameEntryScreen()
-    : MenuScreen(0x74), unk_B8(0x98), unk_BC(-1), typed(0), maxChars(10), unk_E0(0), unk_E1(0),
+    : MenuScreen(0x74), unk_B8(0x98), unk_BC(-1), typed(0), maxChars(10), cancelled(0), allowOldName(0),
       keyboard((OnScreenKeyboard*)0) {
     for (u32 i = 0; i < 11; i++) {
         nameBuf[i] = oldName[i] = 0;
@@ -191,13 +191,13 @@ void FileNameEntryScreen::updateScreen(int arg) {
         nameBuf[typed] = 0;
         if (onItemChosen(0)) {
             goTo(prevScreen, 2, 0, 0, 1);
-            unk_E0 = 0;
+            cancelled = 0;
         }
         break;
     case 1001:
         func_0208a388((char*)nameBuf, (char*)oldName);
         goTo(prevScreen, 2, 0, 0, 1);
-        unk_E0 = 1;
+        cancelled = 1;
         break;
     case 0x101:
         keyboard->vf7();
@@ -234,7 +234,7 @@ void FileNameEntryScreen::updateScreen(int arg) {
             if (maxChars == 1) {
                 nameBuf[typed] = 0;
                 goTo(prevScreen, 2, 0, 0, 1);
-                unk_E0 = 0;
+                cancelled = 0;
             }
         }
         break;
@@ -247,8 +247,8 @@ void FileNameEntryScreen::leave(int arg) {
     nameNode = (TextNode*)0;
     maxChars = 10;
     keyboard = (OnScreenKeyboard*)0;
-    unk_E1 = 0;
-    if (unk_E0 == 0) {
+    allowOldName = 0;
+    if (cancelled == 0) {
         u32 i;
         s32 n = typed;
         for (i = 0; i < n; i++) {
@@ -289,11 +289,11 @@ BOOL FileNameEntryScreen::onItemChosen(u32 i) {
     if (!found) {
         return FALSE;
     }
-    if (!unk_E1 || func_0208a368((char*)nameBuf, (char*)oldName) != 0) {
+    if (!allowOldName || func_0208a368((char*)nameBuf, (char*)oldName) != 0) {
         TrackInfo r;
-        Unk_02042720* d = data_020ffdc8;
-        for (int k = 0; k < d->func_020d1ad8(); k++) {
-            d->func_020d199c(k, &r);
+        SavedTracks* d = savedTracks;
+        for (int k = 0; k < d->savedCount(); k++) {
+            d->getInfo(k, &r);
             if (func_0208a368((char*)nameBuf, r.trackName) == 0) {
                 goTo(0x75, 2, 0, 0, 1);
                 return FALSE;
@@ -308,8 +308,10 @@ void FileNameEntryScreen::setName(const char* name) {
     func_0208a388((char*)func_020cb834_get()->nameBuf, name);
 }
 
-void FileNameEntryScreen::func_020caf54(u8 v) {
-    func_020cb834_get()->unk_E1 = v;
+// EVIDENCE: sets allowOldName of the state 0x74 object; SaveTrackScreen sets it (with that entry's name as the old
+//   one) when the query 0x51 answers 1 for a saved entry. Was func_020caf54.
+void FileNameEntryScreen::setAllowOldName(u8 v) {
+    func_020cb834_get()->allowOldName = v;
 }
 
 // EVIDENCE: nameBuf of the state 0x74 object, the name typed; the save screen gives it to editorUiSetTrackName. Was
@@ -318,6 +320,7 @@ char* FileNameEntryScreen::getName() {
     return (char*)func_020cb834_get()->nameBuf;
 }
 
-u8 FileNameEntryScreen::func_020caf20() {
-    return func_020cb834_get()->unk_E0;
+// EVIDENCE: cancelled of the state 0x74 object; SaveTrackScreen saves only when it is clear. Was func_020caf20.
+u8 FileNameEntryScreen::wasNameCancelled() {
+    return func_020cb834_get()->cancelled;
 }

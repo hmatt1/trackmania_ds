@@ -54,7 +54,7 @@ struct TrackPiece {
     u8 rotation;        // rotation (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9c.
     u8 unk_9d;
     u8 unk_9e;
-    u8 unk_9f;        // locked / fixed flag
+    u8 fixed;         // See src/unk_ov002_02106a20.cpp. Was unk_9F.
     u8 unk_a0;
     u8 unk_a1;
     u8 unk_a2;        // full cost flag
@@ -149,7 +149,7 @@ extern Unk_020e54c4* graphicsManager;
 extern RaceSetup* raceSetup;
 extern u8* progression;
 extern void* editorUi;
-extern u8 data_ov002_0212e244;
+extern u8 showPieceMarkers;
 extern void* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
 
@@ -190,7 +190,7 @@ struct EditorUndoEntry {
 
 // EVIDENCE: the track editor's grid: the pieces placed (127 slots, slot 0 unused), a 20 x 20 x 20 grid of the slot in
 //   each cell (32 x 8 x 32 units each, editorGridToCell), and the undo/redo stacks the undo and redo buttons
-//   (ids 11/12 in src/unk_ov002_02101cd0.cpp) replay. PuzzleMode (the editor) creates it at data_ov002_0212e674 and
+//   (ids 11/12 in src/unk_ov002_02101cd0.cpp) replay. TrackEditor (the editor) creates it at data_ov002_0212e674 and
 //   the save screens read its pieceCount ("CustomDataBlocks"). Was Unk_ov002_0212e674.
 struct EditorGrid {
     TrackPiece* pieces[127];                  // 0x000..0x1fc
@@ -324,7 +324,7 @@ static inline s32 countPiecesById(EditorGrid* self, u32 id) {
     return count;
 }
 
-// EVIDENCE: the grid's frame (PuzzleMode's update calls it): every 300 frames it takes one id off unusedIds and, if
+// EVIDENCE: the grid's frame (TrackEditor's update calls it): every 300 frames it takes one id off unusedIds and, if
 //   no piece of it is left, drops the graphics and collision resources. Was func_ov002_0212647c.
 extern "C" void editorGridUpdate(EditorGrid* self) {
     self->unloadTimer--;
@@ -349,7 +349,7 @@ extern "C" void editorGridUpdate(EditorGrid* self) {
     self->unloadTimer = 300;
 }
 
-// EVIDENCE: adds a loaded track's pieces (rally: id 57 first) without undo; `locked` marks them fixed (unk_9f), as
+// EVIDENCE: adds a loaded track's pieces (rally: id 57 first) without undo; `locked` marks them fixed (TrackPiece::fixed), as
 //   the puzzle's given pieces; then greys out undo and redo. Was func_ov002_0212632c.
 extern "C" void editorGridAddPieces(EditorGrid* self, std::vector<TrackPiece*>* list, BOOL locked) {
     s32 n = list->size();
@@ -373,7 +373,7 @@ extern "C" void editorGridAddPieces(EditorGrid* self, std::vector<TrackPiece*>* 
     }
     if (locked) {
         for (s32 i = 0; i < list->size(); i++) {
-            (*list)[i]->unk_9f = 1;
+            (*list)[i]->fixed = 1;
         }
     }
     editorUiEnableRedo(editorUi, 0);
@@ -669,7 +669,7 @@ extern "C" void editorGridClear(EditorGrid* self, BOOL forceAll) {
         self->unusedIds.clear();
     } else {
         for (s32 i = 0; i < 127; i++) {
-            if (self->pieces[i] != NULL && !self->pieces[i]->unk_9f) {
+            if (self->pieces[i] != NULL && !self->pieces[i]->fixed) {
                 editorUiOnPieceRemoved(editorUi, self->pieces[i]);
                 editorGridRemovePiece(self, self->pieces[i], FALSE, 0);
             }
@@ -819,7 +819,7 @@ extern "C" TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece
     return NULL;
 }
 
-// EVIDENCE: whether the piece's shape (and pillars) would cover a fixed piece (unk_9f, set by editorGridAddPieces'
+// EVIDENCE: whether the piece's shape (and pillars) would cover a fixed piece (TrackPiece::fixed, set by editorGridAddPieces'
 //   `locked`). Was func_ov002_02124d94.
 extern "C" BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece) {
     s32 gx, gy, gz;
@@ -842,7 +842,7 @@ extern "C" BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece) {
                 for (s32 x = 1 - sx; x <= 0; x++) {
                     if (occ[idx] != 0) {
                         u8 slot = self->grid[(u32)(gy + y)][(u32)(gx + x)][(u32)(gz + z)];
-                        if (slot != 0 && self->pieces[slot]->unk_9f != 0) {
+                        if (slot != 0 && self->pieces[slot]->fixed != 0) {
                             return TRUE;
                         }
                     }
@@ -962,9 +962,9 @@ extern "C" void editorGridRedo(EditorGrid* self) {
     }
 }
 
-// EVIDENCE: sets data_ov002_0212e244 and calls trackPieceUpdateMarkers on every piece. Was func_ov002_021247a8.
+// EVIDENCE: sets showPieceMarkers and calls trackPieceUpdateMarkers on every piece. Was func_ov002_021247a8.
 extern "C" void editorGridUpdateMarkers(EditorGrid* self, u8 flag) {
-    data_ov002_0212e244 = flag;
+    showPieceMarkers = flag;
     for (s32 i = 0; i < 127; i++) {
         if (self->pieces[i] != NULL) {
             trackPieceUpdateMarkers(self->pieces[i]);

@@ -27,7 +27,7 @@ struct Unk_020d1c4c {
     Unk_020d1c4c_04 unk_04;  // what the item leads to
     u32 unk_08;
     u8 unk_0C;
-    s32 unk_10;  // an index into data_020ffdc8's records (src/unk_020c5d20.cpp)
+    s32 unk_10;  // an index into savedTracks's records (src/unk_020c5d20.cpp)
     s32 unk_14;
     u32 unk_18;
     u8 unk_1C;

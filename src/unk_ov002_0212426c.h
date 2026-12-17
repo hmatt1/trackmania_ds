@@ -12,7 +12,7 @@
 
 #include "unk_02006588.h"
 
-// EVIDENCE: PuzzleMode's (src/unk_020986dc.cpp) test drive of the track being built: it starts the car at the
+// EVIDENCE: TrackEditor's (src/unk_020986dc.cpp) test drive of the track being built: it starts the car at the
 //   placed piece or the track's start (puzzleTestDriveSetStart), START either opens the pause screen (0x50) or goes
 //   back to the editor, and at the finish it goes to PuzzleTestResultScreen (0x2d). Was Unk_ov002_0212426c.
 struct PuzzleTestDrive : RaceState {
@@ -28,14 +28,14 @@ struct PuzzleTestDrive : RaceState {
     virtual BOOL canRestart();
     virtual void vf13();
 
-    u8 restarted;   // set: restarted. EVIDENCE: update sets it when START ends a test from a piece; PuzzleMode reads
+    u8 restarted;   // set: restarted. EVIDENCE: update sets it when START ends a test from a piece; TrackEditor reads
                     //   it. Was unk_46.
     u8 endHandled;  // set: the end of the race was handled. EVIDENCE: update stops the player once. Was unk_47.
     u8 hasStart;    // set: startPos holds a place to start from (puzzleTestDriveSetStart). EVIDENCE: restart drops
                     //   the car there. Was unk_48.
     VecFx32 startPos;  // EVIDENCE: the start place given by puzzleTestDriveSetStart, set onto the track. Was unk_4C.
     u8 startDir;    // the direction to start in. EVIDENCE: passed to setRespawnPoint with startPos. Was unk_58.
-    u8 fullRun;     // EVIDENCE: set by PuzzleMode for a run from the track's start (no start place): then the laps
+    u8 fullRun;     // EVIDENCE: set by TrackEditor for a run from the track's start (no start place): then the laps
                     //   come from the track, checkpoints and the finish count, START opens the pause screen and the
                     //   finish ends it. Clear: a drive from a placed piece. Was unk_59.
 };

@@ -60,14 +60,14 @@ static u8 s_pad_020c70c0_2[16];
 static Unk_Vec2 data_020ffd58(0xf7000, 0xaf000);
 
 SavedTrackScreen::SavedTrackScreen(u32 index)
-    : MenuScreen(index), unk_B4(0), unk_B8(0), unk_BC(0), unk_C0(-1), unk_C4(2), unk_C8(0x74), unk_CC(0x77),
-      unk_D0(0x98), unk_D4(0), unk_EC(1) {
+    : MenuScreen(index), hasBlankSlot(0), sortOrder(0), envFilter(0), chosenEntry(-1), chosenKind(2), blankSlotState(0x74), itemState(0x77),
+      unk_D0(0x98), cancelled(0), filterEnabled(1) {
     unk_18 = 0;
     unk_7C = 1;
 }
 
 void SavedTrackScreen::enter(int arg) {
-    if (arg != unk_C8 && arg != unk_CC && arg != 0x51 && arg != 0x55 && arg != 0x97) {
+    if (arg != blankSlotState && arg != itemState && arg != 0x51 && arg != 0x55 && arg != 0x97) {
         unk_D0 = arg;
     }
     if (arg == 0x56 || arg == 0x55 || arg == 0x97) {
@@ -75,18 +75,18 @@ void SavedTrackScreen::enter(int arg) {
         func_020c8120();
         m->vf78(1);
     }
-    unk_B8 = 0;
-    unk_BC = 0;
+    sortOrder = 0;
+    envFilter = 0;
     MenuScreen::enter(arg);
-    unk_D4 = 0;
+    cancelled = 0;
 }
 
 void SavedTrackScreen::leave(int arg) {
-    unk_E4 = (MenuNode*)0;
-    unk_E8 = (MenuNode*)0;
-    unk_D8 = (TextNode*)0;
-    unk_E0 = (TextNode*)0;
-    unk_DC = (TextNode*)0;
+    sortButton = (MenuNode*)0;
+    filterButton = (MenuNode*)0;
+    blocksText = (TextNode*)0;
+    dateText = (TextNode*)0;
+    environmentText = (TextNode*)0;
     MenuScreen::leave(arg);
     if (arg == 0x55 || arg == 0x56) {
         GraphicsManagerBase* m = graphicsManager;
@@ -125,17 +125,17 @@ void SavedTrackScreen::func_020c8048() {
 #pragma auto_inline reset
 
 BOOL SavedTrackScreen::onItemChosen(u32 i) {
-    if (unk_B4 != 0 && i == 0) {
-        unk_C0 = vf29();
+    if (hasBlankSlot != 0 && i == 0) {
+        chosenEntry = vf29();
     } else {
-        unk_C0 = unk_64[i].unk_10;
+        chosenEntry = unk_64[i].unk_10;
     }
-    if (unk_B4 != 0 && i == 0) {
-        unk_C4 = 2;
+    if (hasBlankSlot != 0 && i == 0) {
+        chosenKind = 2;
     } else if ((unk_64[i].unk_14 & 3) == 1) {
-        unk_C4 = 0;
+        chosenKind = 0;
     } else {
-        unk_C4 = 1;
+        chosenKind = 1;
     }
     return 1;
 }
@@ -143,43 +143,43 @@ BOOL SavedTrackScreen::onItemChosen(u32 i) {
 void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     UiFactory* m = uiFactory;
-    unk_E4 = makeSilentButton(m, 0x9c, 0x1f4, 0, data_020ffd78);
-    b.ptr->addNode(unk_E4);
+    sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, data_020ffd78);
+    b.ptr->addNode(sortButton);
     b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, data_020ffd50));
-    unk_E8 = makeSilentButton(m, 0x95, 0x1f6, 0, data_020ffd68);
-    b.ptr->addNode(unk_E8);
-    u32 k = (unk_BC >> 2) & 7;
+    filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, data_020ffd68);
+    b.ptr->addNode(filterButton);
+    u32 k = (envFilter >> 2) & 7;
     if (k == 0) {
-        setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x95));
+        setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x95));
     } else if (k == 6) {
-        setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x98));
+        setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x98));
     } else if (k == 5) {
-        setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x97));
+        setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x97));
     } else if (k == 3) {
-        setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x96));
+        setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
     }
-    unk_D8 = makeText(m, "", data_020ffd80.x, data_020ffd80.y, 0, 2, 0, 0xfc000);
-    unk_DC = makeText(m, "", data_020ffd60.x, data_020ffd60.y, 0, 2, 0, 0xfc000);
-    unk_E0 = makeText(m, "", data_020ffd58.x, data_020ffd58.y, 0, 2, 0, 0xfc000);
-    a.ptr->addNode(func_0208f868(unk_D8.ptr));
-    a.ptr->addNode(func_0208f868(unk_E0.ptr));
-    a.ptr->addNode(func_0208f868(unk_DC.ptr));
+    blocksText = makeText(m, "", data_020ffd80.x, data_020ffd80.y, 0, 2, 0, 0xfc000);
+    environmentText = makeText(m, "", data_020ffd60.x, data_020ffd60.y, 0, 2, 0, 0xfc000);
+    dateText = makeText(m, "", data_020ffd58.x, data_020ffd58.y, 0, 2, 0, 0xfc000);
+    a.ptr->addNode(func_0208f868(blocksText.ptr));
+    a.ptr->addNode(func_0208f868(dateText.ptr));
+    a.ptr->addNode(func_0208f868(environmentText.ptr));
     showItemDetails(selected);
 }
 
 void SavedTrackScreen::onButton(s32 r) {
     switch (r) {
     case 0x1f4:
-        unk_B8++;
-        if (unk_B8 >= 3) {
-            unk_B8 = 0;
+        sortOrder++;
+        if (sortOrder >= 3) {
+            sortOrder = 0;
         }
-        if (unk_B8 == 0) {
-            setNodeSpriteEntry(&unk_E4->sprites[0], getSpriteEntry(uiFactory, 0x9c));
-        } else if (unk_B8 == 1) {
-            setNodeSpriteEntry(&unk_E4->sprites[0], getSpriteEntry(uiFactory, 0x9d));
-        } else if (unk_B8 == 2) {
-            setNodeSpriteEntry(&unk_E4->sprites[0], getSpriteEntry(uiFactory, 0x9e));
+        if (sortOrder == 0) {
+            setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9c));
+        } else if (sortOrder == 1) {
+            setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9d));
+        } else if (sortOrder == 2) {
+            setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9e));
         }
         clearItems();
         makeItems(&unk_64, (Unk_020bb914_15*)unk_2C);
@@ -191,8 +191,8 @@ void SavedTrackScreen::onButton(s32 r) {
     case 0x1f5:
         break;
     case 0x1f6:
-        if (unk_EC != 0) {
-            s32 k = (unk_BC >> 2) & 7;
+        if (filterEnabled != 0) {
+            s32 k = (envFilter >> 2) & 7;
             // REVISIT: <= 0 for the ROM's bgt; 0 is the lowest k can be.
             if (k <= 0) {
                 k = 6;
@@ -203,15 +203,15 @@ void SavedTrackScreen::onButton(s32 r) {
             } else if (k == 3) {
                 k = 0;
             }
-            unk_BC = (unk_BC | 0x1c) & (k << 2);
+            envFilter = (envFilter | 0x1c) & (k << 2);
             if (k == 0) {
-                setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x95));
+                setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x95));
             } else if (k == 6) {
-                setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x98));
+                setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x98));
             } else if (k == 5) {
-                setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x97));
+                setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x97));
             } else if (k == 3) {
-                setNodeSpriteEntry(&unk_E8->sprites[0], getSpriteEntry(uiFactory, 0x96));
+                setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
             }
             clearItems();
             makeItems(&unk_64, (Unk_020bb914_15*)unk_2C);
@@ -241,10 +241,10 @@ void SavedTrackScreen::onItemsMade() {
 }
 
 void SavedTrackScreen::showItemDetails(u32 i) {
-    if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size() || (unk_B4 != 0 && i == 0)) {
-        unk_D8->setText("");
-        unk_E0->setText("");
-        unk_DC->setText("");
+    if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size() || (hasBlankSlot != 0 && i == 0)) {
+        blocksText->setText("");
+        dateText->setText("");
+        environmentText->setText("");
         return;
     }
     // REVISIT: `&unk_64[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&unk_64.front() + i`
@@ -257,7 +257,7 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     char date[0x100];
     if ((e->unk_14 & 3) == 1) {
         TrackInfo r;
-        data_020ffdc8->func_020d199c(e->unk_10, &r);
+        savedTracks->getInfo(e->unk_10, &r);
         s32 day = r.day;
         s32 month = r.month;
         if (data_020f35e0->func_0203e0a0() == 1) {
@@ -287,17 +287,17 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     const char* mode = func_0208a4a4(t, func_0208a4c8(t, modeName));
     func_0208a344(envText, 0x100, "%s >> %s", func_0208a4a4(t, func_0208a4c8(t, envName)), mode);
     const char* label = func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks"));
-    func_0208a344(blocks, 0x100, "%s (%u %s)", e->unk_00, data_020ffdc8->func_020d19e0(e->unk_10), label);
-    unk_D8->setText(blocks);
-    unk_E0->setText(date);
-    unk_DC->setText(envText);
+    func_0208a344(blocks, 0x100, "%s (%u %s)", e->unk_00, savedTracks->getPieceCount(e->unk_10), label);
+    blocksText->setText(blocks);
+    dateText->setText(date);
+    environmentText->setText(envText);
 }
 
 void SavedTrackScreen::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {
-    Unk_02042720* d = data_020ffdc8;
+    SavedTracks* d = savedTracks;
     u32 flags = 0;
     if (kind == 0) {
-        flags = ((1 << d->func_020d1a30(i)) << 2) | 1;
+        flags = ((1 << d->getEnvironment(i)) << 2) | 1;
     } else if (kind == 1) {
         // REVISIT: the one-pass loop stands for whatever made the ROM load the environment before the 1 (see "Argument
         // before the object" in docs/2026-11-30_mwcc_compiler_behaviour.md).
@@ -307,11 +307,11 @@ void SavedTrackScreen::func_020c767c(Unk_020bb914_Items* items, int kind, int i)
         }
         flags = ((1 << env) << 2) | 2;
     }
-    if ((unk_BC & flags) == 0 && kind == 0) {
+    if ((envFilter & flags) == 0 && kind == 0) {
         TrackInfo r;
-        d->func_020d199c(i, &r);
-        memcpy(unk_FC[i].unk_00, r.trackName, 12);
-        Unk_020bb9d0 item(nameOf(i), unk_CC, 2, 0);
+        d->getInfo(i, &r);
+        memcpy(entryNames[i].unk_00, r.trackName, 12);
+        Unk_020bb9d0 item(nameOf(i), itemState, 2, 0);
         item.unk_10 = i;
         item.unk_14 = flags;
         item.unk_34.x = 0x14000;
@@ -328,10 +328,10 @@ void SavedTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) 
     p->unk_04 = 0x56;
     p->unk_0C = 2;
     p->unk_08 = 1;
-    if (unk_B4 != 0) {
-        items->push_back(Unk_020bb9d0("CustomDataBlankSlot", unk_C8, 2, 0));
+    if (hasBlankSlot != 0) {
+        items->push_back(Unk_020bb9d0("CustomDataBlankSlot", blankSlotState, 2, 0));
     }
-    s32 n = data_020ffdc8->func_020d1ad8();
+    s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
         func_020c767c(items, 0, i);
     }
@@ -339,15 +339,15 @@ void SavedTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) 
     Unk_020c846c_Vec& v = *(Unk_020c846c_Vec*)items;
     Unk_020c846c_Vec::iterator first = v.begin();
     Unk_020c846c_Vec::reverse_iterator last = v.rend();
-    if (unk_B4 != 0) {
+    if (hasBlankSlot != 0) {
         first = v.begin() + 1;
         last = v.rend() - 1;
     }
-    if (unk_B8 == 0) {
+    if (sortOrder == 0) {
         std::sort(first, v.end(), func_020c7548);
-    } else if (unk_B8 == 1) {
+    } else if (sortOrder == 1) {
         std::sort(v.rbegin(), last, func_020c7548);
-    } else if (unk_B8 == 2) {
+    } else if (sortOrder == 2) {
         std::sort(first, v.end(), func_020c7480);
     }
 }
@@ -360,11 +360,11 @@ bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b) {
 }
 
 bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b) {
-    Unk_02042720* d = data_020ffdc8;
+    SavedTracks* d = savedTracks;
     TrackInfo ra;
-    d->func_020d199c(a.unk_10, &ra);
+    d->getInfo(a.unk_10, &ra);
     TrackInfo rb;
-    d->func_020d199c(b.unk_10, &rb);
+    d->getInfo(b.unk_10, &rb);
     if (ra.year > rb.year) {
         return 1;
     }

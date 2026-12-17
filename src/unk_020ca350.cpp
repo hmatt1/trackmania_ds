@@ -1,4 +1,4 @@
-// 0x020ca350..0x020ca6cc (.text), 0x020e443c..0x020e44d8 (.data): Unk_020ca698, one of the classes 0x02042b70
+// 0x020ca350..0x020ca6cc (.text), 0x020e443c..0x020e44d8 (.data): SaveGhostScreen, one of the classes 0x02042b70
 // creates (src/unk_02042a10.cpp, its index 0x72), derived from SavedTrackScreen (src/unk_020c846c.h). Its vf26 adds the
 // title "CustomDataSaveGhostTitle"; vf9 and vf3 hand the entry chosen to Unk_020cdfa4 (src/unk_020cde64.cpp) and go on
 // to the screens 0x77 and 0x73. All ARM code (the whole file is read in ARM mode): the copies of its inline
@@ -31,35 +31,37 @@ struct Unk_020cdfa4 {
 
 #include <nitro/code32.h>
 
-struct Unk_020ca698 : SavedTrackScreen {
-    Unk_020ca698();
-    virtual ~Unk_020ca698() {}
+// EVIDENCE: the save screen titled "CustomDataSaveGhostTitle" (state 0x72): its chosen entry goes to Unk_020cdfa4
+//   (state 0x73). Was Unk_020ca698.
+struct SaveGhostScreen : SavedTrackScreen {
+    SaveGhostScreen();
+    virtual ~SaveGhostScreen() {}
     virtual void enter(int arg);
     virtual BOOL onItemChosen(u32 i);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual s32 vf29();
 };
 
-Unk_020ca698::Unk_020ca698() : SavedTrackScreen(0x72) {
-    unk_C8 = 0x73;
-    unk_CC = 0x77;
+SaveGhostScreen::SaveGhostScreen() : SavedTrackScreen(0x72) {
+    blankSlotState = 0x73;
+    itemState = 0x77;
 }
 
-void Unk_020ca698::enter(int arg) {
-    Unk_02042720* d = data_020ffdc8;
+void SaveGhostScreen::enter(int arg) {
+    SavedTracks* d = savedTracks;
     Unk_020cdfa4::func_020cdf80(-1);
     if (arg == 0x51 && func_020bd698()) {
         switch (Unk_020cdb4c::func_020cd50c()) {
         case 0:
-            if (unk_C4 == 0) {
-                d->func_020d145c(unk_C0);
+            if (chosenKind == 0) {
+                d->deleteTrack(chosenEntry);
             }
             break;
         case 1:
-            if (unk_C4 == 0) {
+            if (chosenKind == 0) {
                 stateMachine->setNextState(0x73);
-            } else if (unk_C4 == 1) {
-                Unk_020cdfa4::func_020cdf80(unk_C0);
+            } else if (chosenKind == 1) {
+                Unk_020cdfa4::func_020cdf80(chosenEntry);
                 stateMachine->setNextState(0x73);
             }
             break;
@@ -68,8 +70,8 @@ void Unk_020ca698::enter(int arg) {
     SavedTrackScreen::enter(arg);
 }
 
-BOOL Unk_020ca698::onItemChosen(u32 i) {
-    if (unk_B4 != 0 && i == 0) {
+BOOL SaveGhostScreen::onItemChosen(u32 i) {
+    if (hasBlankSlot != 0 && i == 0) {
         Unk_020cdfa4::func_020cdf80(vf29());
     } else {
         Unk_020cdb4c::func_020cd4f4(1);
@@ -79,11 +81,11 @@ BOOL Unk_020ca698::onItemChosen(u32 i) {
     return 1;
 }
 
-void Unk_020ca698::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void SaveGhostScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     SavedTrackScreen::makeMenus(a, b);
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataSaveGhostTitle"));
 }
 
-s32 Unk_020ca698::vf29() {
+s32 SaveGhostScreen::vf29() {
     return 0;
 }

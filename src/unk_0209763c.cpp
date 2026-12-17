@@ -132,7 +132,7 @@ void Unk_02097e6c::update(int arg) {
             unk_20 = 2;
             return;
         case 2:
-            unk_28 = data_020ffdc8->func_020d1584();
+            unk_28 = savedTracks->writeTrack();
             if (unk_28 == 0) {
                 unk_28 = tables->save();
             }

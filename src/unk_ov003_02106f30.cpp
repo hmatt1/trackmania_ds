@@ -28,11 +28,11 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // REVISIT: the name entry screen (src/unk_020d2f14.cpp); only its static functions are used here.
-struct Unk_020d3744 {
-    static BOOL func_020d300c(const char* name);
-    static u8 func_020d305c();
-    static char* func_020d3078();
-    static void func_020d3090(const char* name);
+struct ShareNameEntryScreen {
+    static BOOL isNameFree(const char* name);
+    static u8 wasNameRejected();
+    static char* getEnteredName();
+    static void setEnteredName(const char* name);
 };
 
 struct UiSpriteTable;
@@ -145,11 +145,11 @@ ReceiveTrackScreen::~ReceiveTrackScreen() {}
 void ReceiveTrackScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     if (arg == 0x4a) {
-        if (!Unk_020d3744::func_020d305c()) {
-            Unk_02042720* s = data_020ffdc8;
-            s->func_020d1434(unk_E8, (const u8*)Unk_020d3744::func_020d3078());
-            s = data_020ffdc8;
-            s->func_020d174c(s->func_020d1ad8(), unk_F4, unk_E8);
+        if (!ShareNameEntryScreen::wasNameRejected()) {
+            SavedTracks* s = savedTracks;
+            s->setPackedTrackName(unk_E8, (const u8*)ShareNameEntryScreen::getEnteredName());
+            s = savedTracks;
+            s->storeTrack(s->savedCount(), unk_F4, unk_E8);
             func_0209763c(0x38, 2, 1, 3);
             return;
         }
@@ -192,7 +192,7 @@ void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareClientTitle"));
     unk_B4 = makeAButton(uiSpriteTable, 0x17);
     b.ptr->addNode(unk_B4);
-    if (!data_020ffdc8->func_020d1a80()) {
+    if (!savedTracks->hasFreeSlot()) {
         unk_BC = makeTextByName(m, "NetShareClientNoSpace", FX32_CONST(128), FX32_CONST(80), 1, 1, 0, FX32_CONST(252));
         b.ptr->addNode(func_0208f868(unk_BC.ptr));
         return;
@@ -247,8 +247,8 @@ void ReceiveTrackScreen::updateScreen(int arg) {
         return;
     }
     if (unk_109 != 0 && data_020ffc44->unk_1D == 0) {
-        Unk_02042720* s = data_020ffdc8;
-        s->func_020d174c(s->func_020d1ad8(), unk_F4, unk_E8);
+        SavedTracks* s = savedTracks;
+        s->storeTrack(s->savedCount(), unk_F4, unk_E8);
         func_0209763c(0x38, 2, 1, 3);
         return;
     }
@@ -334,12 +334,12 @@ void ReceiveTrackScreen::updateScreen(int arg) {
             if (func_02106f3c()) {
                 unk_30 = 0;
                 data_020f35ec->vf18();
-                if (Unk_020d3744::func_020d300c(unk_A1.unk_00)) {
+                if (ShareNameEntryScreen::isNameFree(unk_A1.unk_00)) {
                     unk_109 = 1;
                     func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
                     return;
                 }
-                Unk_020d3744::func_020d3090(unk_A1.unk_00);
+                ShareNameEntryScreen::setEnteredName(unk_A1.unk_00);
                 goTo(0x4a, 2, 0, 0, 1);
             }
         }
@@ -349,7 +349,7 @@ void ReceiveTrackScreen::updateScreen(int arg) {
 
 // Back to the list of games: connects again (vf8's ggid is the wireless layer's), or with no room says so (3).
 void ReceiveTrackScreen::func_021072f8() {
-    if (!data_020ffdc8->func_020d1a80()) {
+    if (!savedTracks->hasFreeSlot()) {
         unk_58 = 3;
         return;
     }

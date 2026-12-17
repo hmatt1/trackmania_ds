@@ -145,8 +145,11 @@ struct Unk_0210a098_Vec3 {
 
 // ---- static data ----
 
-extern "C" u8 data_ov002_0212e244;
-u8 data_ov002_0212e244;
+// EVIDENCE: trackPieceUpdateMarkers makes and places the "Arrow*"/"Arch*" models only while it is set;
+//   editorGridUpdateMarkers sets it (TrackEditor: 1 in the editor, 0 for the test drive), raceTrackLoad clears it for
+//   a race. Was data_ov002_0212e244.
+extern "C" u8 showPieceMarkers;
+u8 showPieceMarkers;
 
 static const u8 s_unk_0212b64c[4] = { 1, 2, 4, 8 };
 static const u8 s_unk_0212b650[4] = { 25, 30, 50, 60 };
@@ -290,7 +293,9 @@ struct TrackPiece {
     u8 rotation;  // EVIDENCE: 0..3 quarter turns (Y rotation 0, pi/2, pi, 3pi/2); the bit stream's 2-bit rotation. Was unk_9C.
     u8 collisionEnabled;  // EVIDENCE: trackPieceSetCollision's state (the collision model added/removed). Was unk_9D.
     u8 raised;  // EVIDENCE: above height 1 and with a 2nd model name (the "balloon"/"zeppelin" variants); pillars only then. Was unk_9E.
-    u8 unk_9F;
+    // EVIDENCE: a puzzle's given piece: editorGridAddPieces sets it for the "puz/%s/%d" pieces; TrackEditor will
+    //   not pick, move, delete or cover such a piece (editorGridOverlapsFixed). Was unk_9F.
+    u8 fixed;
     u8 unk_A0;  // NOTE: whether "<modelPath>_low" exists (graphicsManager vf31)
     u8 unk_A1;
     u8 unk_A2;
@@ -334,7 +339,7 @@ TrackPiece::TrackPiece(u32 id, VecFx32* pos, int c)
       rotation(c),
       collisionEnabled(0),
       raised(0),
-      unk_9F(0),
+      fixed(0),
       unk_A0(0),
       unk_A2(0),
       collision(0),
@@ -358,7 +363,7 @@ TrackPiece::TrackPiece(const TrackPiece& o)
       rotation(o.rotation),
       collisionEnabled(0),
       raised(o.raised),
-      unk_9F(0),
+      fixed(0),
       unk_A0(0),
       unk_A2(0),
       collision(0),
@@ -923,7 +928,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
     if (!trackPieceIsCheckpoint(e) && !Unk_0210a098_isFinish(e) && !Unk_0210a098_isStart(e) && !trackPieceIsMultilap(e)) {
         return;
     }
-    if (data_ov002_0212e244) {
+    if (showPieceMarkers) {
         // REVISIT: cfg wrapped in Unk_0210a098_CfgBox and declared before entry so mwcc colours entry=r4, e=r5, cfg=r7.
         Unk_0210a098_CfgBox cfg;
         Unk_ov002_0212e678_Entry* entry;

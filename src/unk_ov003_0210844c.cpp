@@ -100,7 +100,7 @@ SendTrackScreen::SendTrackScreen() : FrontEndScreen(0x46), unk_7C(0) {}
 SendTrackScreen::~SendTrackScreen() {}
 
 void SendTrackScreen::enter(int arg) {
-    int has = data_020ffdc8->func_020d1ad8();
+    int has = savedTracks->savedCount();
     if (has != 0 && arg != 0x48) {
         stateMachine->setNextState(0x48);
         return;
@@ -285,7 +285,7 @@ void SendTrackScreen::func_02108580() {
     s32 rec = data_ov003_02126e0c;
     Unk_ov003_02109074_Info info;
     TrackInfo d;
-    data_020ffdc8->func_020d199c(rec, &d);
+    savedTracks->getInfo(rec, &d);
     memcpy(info.unk_00, d.trackName, sizeof(info.unk_00));
     info.unk_0B = 1;
     w->vf13(0, 0, name, &info, 0xe);
@@ -306,7 +306,7 @@ BOOL SendTrackScreen::func_02108464() {
     s32 error;
     u32 from;
     Unk_ov003_02109074_Msg msg;
-    u8* data = data_020ffdc8->func_020d18e8(data_ov003_02126e0c, &size, &error);
+    u8* data = savedTracks->readTrack(data_ov003_02126e0c, &size, &error);
     if (error != 0) {
         data_020ffc5c->func_020953c0(0);
         func_02097604(error, 1, 5, 3);

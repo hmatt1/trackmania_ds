@@ -1,7 +1,7 @@
 // Overlay 2, 0x0210a6e8..0x0210af48 (.text), 0x0212b688..0x0212b72c (.rodata): one translation unit, all ARM code.
 //
-// Unk_0209d25c_58 (0x2c bytes): the puzzle/track editor's road painter (src/unk_020986dc.cpp's PuzzleMode::unk_58).
-// While the stylus drags over the grid (func_ov002_0210ab34, the new and the previous grid position) it lays road
+// RoadPainter (0x2c bytes): the puzzle/track editor's road painter (src/unk_020986dc.cpp's TrackEditor::roadPainter).
+// While the stylus drags over the grid (roadPainterPaint, the new and the previous grid position) it lays road
 // pieces: the piece under the old position is replaced by the one that joins it to its neighbours in the direction
 // of the move, and a new piece goes under the new position. unk_02 is the first id of the chosen piece family (0:
 // the default family through the table data_ov002_0212b6a8), unk_03 the families allowed per environment.
@@ -20,7 +20,7 @@ struct TrackPiece {
     u8 rotation;  // rotation (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9C.
     u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
     u8 raised;  // See src/unk_ov002_02106a20.cpp. Was unk_9E.
-    u8 unk_9F;  // locked
+    u8 fixed;  // See src/unk_ov002_02106a20.cpp. Was unk_9F.
     u8 unk_A0[0xc0 - 0xa0];
 
     TrackPiece(u32 pieceId, VecFx32* pos, int rot);
@@ -71,7 +71,10 @@ static const u32 data_ov002_0212b698[4] = {2, 1, 6, 3};
 // The kind of each piece id of the default family.
 static const u8 data_ov002_0212b6a8[0x84] = {0, 1, 0, 3, 1, 1, 2};
 
-struct Unk_0209d25c_58 {
+// EVIDENCE: the editor's draw mode (TrackEditor::editMode 0, EditorUi button 7): roadPainterPaint lays and joins road
+//   pieces along the stylus' path (each with an undo group); TrackEditor makes it in enter and resets it when the
+//   stylus is lifted. Was Unk_0209d25c_58.
+struct RoadPainter {
     u8 unk_00;  // set: no previous position
     u8 unk_01;  // set: the grid changed
     u8 unk_02;  // the family's first piece id, 0 for the default family
@@ -79,26 +82,26 @@ struct Unk_0209d25c_58 {
     EditorUndoEntry* unk_24;
     TrackPiece* unk_28;
 
-    Unk_0209d25c_58();
+    RoadPainter();
 };
 
 extern "C" {
-void func_ov002_0210a6e8(Unk_0209d25c_58* self, TrackPiece* piece);
-void func_ov002_0210a774(Unk_0209d25c_58* self);
-BOOL func_ov002_0210a790(Unk_0209d25c_58* self, TrackPiece* a, TrackPiece* b);
-TrackPiece* func_ov002_0210a86c(Unk_0209d25c_58* self, VecFx32* pos, int dir);
-void func_ov002_0210ab34(Unk_0209d25c_58* self, VecFx32* pos, VecFx32* old);
-void func_ov002_0210ae80(Unk_0209d25c_58* self, u8 family);
+void func_ov002_0210a6e8(RoadPainter* self, TrackPiece* piece);
+void roadPainterReset(RoadPainter* self);
+BOOL func_ov002_0210a790(RoadPainter* self, TrackPiece* a, TrackPiece* b);
+TrackPiece* func_ov002_0210a86c(RoadPainter* self, VecFx32* pos, int dir);
+void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
+void roadPainterSetFamily(RoadPainter* self, u8 family);
 }
 
-static inline void Unk_0209d25c_58_reset(Unk_0209d25c_58* self) {
+static inline void Unk_0209d25c_58_reset(RoadPainter* self) {
     self->unk_00 = 1;
     self->unk_01 = 0;
     self->unk_28 = 0;
     self->unk_24 = 0;
 }
 
-Unk_0209d25c_58::Unk_0209d25c_58() : unk_00(1), unk_01(0), unk_24(0), unk_28(0) {
+RoadPainter::RoadPainter() : unk_00(1), unk_01(0), unk_24(0), unk_28(0) {
     unk_02 = 0;
     for (int i = 0; i < 10; i++) {
         unk_03[0][i] = 0;
@@ -110,7 +113,10 @@ Unk_0209d25c_58::Unk_0209d25c_58() : unk_00(1), unk_01(0), unk_24(0), unk_28(0) 
     Unk_0209d25c_58_reset(this);
 }
 
-void func_ov002_0210ae80(Unk_0209d25c_58* self, u8 family) {
+// EVIDENCE: the piece family to paint with (unk_02): the chosen piece if it is one of the environment's allowed
+//   families (unk_03), else the default (0); TrackEditor::setEditMode(1) passes EditorUi's chosen piece. Was
+//   func_ov002_0210ae80.
+void roadPainterSetFamily(RoadPainter* self, u8 family) {
     self->unk_02 = 0;
     if (family == 0) {
         return;
@@ -125,7 +131,7 @@ void func_ov002_0210ae80(Unk_0209d25c_58* self, u8 family) {
 
 // Puts the piece n where e is (or nothing is): e stays when it is the same piece the same way round.
 // REVISIT: an inline function because the ROM has its code twice (after both branches that set n).
-static inline void Unk_0209d25c_58_put(Unk_0209d25c_58* self, EditorGrid* grid, TrackPiece* e,
+static inline void Unk_0209d25c_58_put(RoadPainter* self, EditorGrid* grid, TrackPiece* e,
                                        TrackPiece* n) {
     if (e != 0) {
         if (!func_ov002_0210a790(self, e, n)) {
@@ -143,7 +149,9 @@ static inline void Unk_0209d25c_58_put(Unk_0209d25c_58* self, EditorGrid* grid, 
     }
 }
 
-void func_ov002_0210ab34(Unk_0209d25c_58* self, VecFx32* pos, VecFx32* old) {
+// EVIDENCE: one step of the stylus from old to pos in draw mode (TrackEditor::handleInput): replaces the piece at old
+//   by the one joining it in the move's direction and lays a piece at pos. Was func_ov002_0210ab34.
+void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
     // REVISIT: dir declared before grid (register order).
     u8 dir = 0;
     EditorGrid* grid = editorGrid;
@@ -201,7 +209,7 @@ void func_ov002_0210ab34(Unk_0209d25c_58* self, VecFx32* pos, VecFx32* old) {
     }
 }
 
-static inline u8 Unk_0209d25c_58_kind(Unk_0209d25c_58* self, TrackPiece* p) {
+static inline u8 Unk_0209d25c_58_kind(RoadPainter* self, TrackPiece* p) {
     u8 base = self->unk_02;
     if (base != 0) {
         return p->id - base;
@@ -209,7 +217,7 @@ static inline u8 Unk_0209d25c_58_kind(Unk_0209d25c_58* self, TrackPiece* p) {
     return data_ov002_0212b6a8[p->id];
 }
 
-TrackPiece* func_ov002_0210a86c(Unk_0209d25c_58* self, VecFx32* pos, int dir) {
+TrackPiece* func_ov002_0210a86c(RoadPainter* self, VecFx32* pos, int dir) {
     u8 dirs = dir;
     VecFx32 v;
     EditorGrid* grid;
@@ -261,7 +269,7 @@ TrackPiece* func_ov002_0210a86c(Unk_0209d25c_58* self, VecFx32* pos, int dir) {
     return 0;
 }
 
-BOOL func_ov002_0210a790(Unk_0209d25c_58* self, TrackPiece* a, TrackPiece* b) {
+BOOL func_ov002_0210a790(RoadPainter* self, TrackPiece* a, TrackPiece* b) {
     if (a->id != b->id) {
         return FALSE;
     }
@@ -292,19 +300,21 @@ BOOL func_ov002_0210a790(Unk_0209d25c_58* self, TrackPiece* a, TrackPiece* b) {
     return a->rotation == b->rotation;
 }
 
-void func_ov002_0210a774(Unk_0209d25c_58* self) {
+// EVIDENCE: forgets the previous position and the changed flag (unk_00 = 1, unk_01 = 0); TrackEditor calls it on
+//   release, restart and when leaving draw mode. Was func_ov002_0210a774.
+void roadPainterReset(RoadPainter* self) {
     Unk_0209d25c_58_reset(self);
 }
 
-// REVISIT: the ROM calls it from func_ov002_0210ab34; with -inline auto it would be inlined there.
+// REVISIT: the ROM calls it from roadPainterPaint; with -inline auto it would be inlined there.
 #pragma auto_inline off
-void func_ov002_0210a6e8(Unk_0209d25c_58* self, TrackPiece* piece) {
+void func_ov002_0210a6e8(RoadPainter* self, TrackPiece* piece) {
     EditorGrid* grid = editorGrid;
     u16 k = editorGridNewUndoGroup(grid);
     BOOL ok = TRUE;
     if (editorGridFindOverlap(grid, piece)) {
         for (TrackPiece* q = editorGridFindOverlap(grid, piece); q != 0; q = editorGridFindOverlap(grid, piece)) {
-            if (q->unk_9F) {
+            if (q->fixed) {
                 ok = FALSE;
                 break;
             }

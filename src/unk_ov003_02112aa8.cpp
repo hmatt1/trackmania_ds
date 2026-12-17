@@ -75,7 +75,7 @@ void StartRaceState::enter(int arg) {
             s32 d = 3;
             if (diff == 6) {
                 TrackInfo rec;
-                data_020ffdc8->func_020d199c(a, &rec);
+                savedTracks->getInfo(a, &rec);
                 env = rec.environment;
                 d = rec.timeOfDay;
                 if (rec.unk_01 == 1) {

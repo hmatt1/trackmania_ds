@@ -165,8 +165,8 @@ BOOL DeleteDataScreen::onItemChosen(int i) {
             goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         case 3:
-            for (int k = data_020ffdc8->func_020d1ad8() - 1; k >= 0; k--) {
-                data_020ffdc8->func_020d145c(k);
+            for (int k = savedTracks->savedCount() - 1; k >= 0; k--) {
+                savedTracks->deleteTrack(k);
             }
             unk_EC = 0;
             unk_F0 = 0;
@@ -178,8 +178,8 @@ BOOL DeleteDataScreen::onItemChosen(int i) {
             for (u8 k = 0; k < 3; k++) {
                 Unk_ov003_02117794_clear(k);
             }
-            for (int k = data_020ffdc8->func_020d1ad8() - 1; k >= 0; k--) {
-                data_020ffdc8->func_020d145c(k);
+            for (int k = savedTracks->savedCount() - 1; k >= 0; k--) {
+                savedTracks->deleteTrack(k);
             }
             unk_EC = 0;
             unk_F0 = 0;

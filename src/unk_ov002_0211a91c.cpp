@@ -1306,12 +1306,12 @@ void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize) {
         }
         return;
     }
-    Unk_02042720* m = data_020ffdc8;
+    SavedTracks* m = savedTracks;
     TrackInfo r;
     if (data_020f3618->unk_B7) {
-        data_020ffdc8->func_020d0ec8(data_020f3618->unk_D8, &r);
+        savedTracks->parseInfo(data_020f3618->unk_D8, &r);
     } else {
-        m->func_020d199c(g->trackNumber, &r);
+        m->getInfo(g->trackNumber, &r);
     }
     func_0208a388(a, r.trackName);
     func_0208a388(b, r.authorName);

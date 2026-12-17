@@ -56,8 +56,8 @@ struct HotSeatRace {
 // REVISIT: src/unk_020bdbf0.cpp has the same class as Unk_020bdbf0_56 (unk_E6 only); not joined in a header.
 struct Unk_ov002_0210199c_56 {
     u8 unk_00[0xe5];
-    u8 unk_E5;
-    u8 unk_E6;
+    u8 testDriving;  // See src/unk_020986dc.cpp. Was unk_E5.
+    u8 endTestDrive;  // See src/unk_020986dc.cpp. Was unk_E6.
 };
 
 struct UiSpriteTable;
@@ -104,7 +104,7 @@ void carAudioFadeIn(CarAudio* p, int a);
 //   RaceState::update opens it (state 0x50) on START (inputDevice->isPressed(8)). Was Unk_ov002_0210199c.
 struct PauseScreen : MenuScreen {
     u32 chosenItem;      // the item chosen (onItemChosen). EVIDENCE: kept for runConfirmedItem after the dialog. Was unk_B4.
-    u8 editorItems;      // from PuzzleMode (index 0x56; mode 7). EVIDENCE: when set the items have "RestartRaceMsg"
+    u8 editorItems;      // from TrackEditor (index 0x56; mode 7). EVIDENCE: when set the items have "RestartRaceMsg"
                          //   and "EditorMsg". Was unk_B8.
     u8 backPressed;      // EVIDENCE: set by onBack; updateScreen then resumes. Was unk_B9.
     u8 topWasShown;      // EVIDENCE: raceHud->topShown when the screen opened; resumeRace shows it again. Was unk_BA.
@@ -195,7 +195,7 @@ void PauseScreen::enter(int arg) {
         }
         func_020a76c8(data_020ffca4);
         if (raceSetup->mode == 7) {
-            editorItems = ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->unk_E5;
+            editorItems = ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->testDriving;
             unk_18 = 1;
         }
         unk_BC = 0;
@@ -417,7 +417,7 @@ void PauseScreen::runItem(u32 i) {
         } else if (i == 1) {
             restartRace();
         } else if (i == 2) {
-            ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->unk_E6 = 1;
+            ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->endTestDrive = 1;
             goTo(0x56, 2, 0, 0, 1);
         }
         break;
@@ -427,7 +427,7 @@ void PauseScreen::runItem(u32 i) {
         } else if (editorItems && i == 1) {
             restartRace();
         } else if (editorItems && i == 2) {
-            ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->unk_E6 = 1;
+            ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->endTestDrive = 1;
             goTo(0x56, 2, 0, 0, 1);
         }
         break;

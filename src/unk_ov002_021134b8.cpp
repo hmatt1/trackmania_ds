@@ -261,7 +261,7 @@ extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern CarAudio* carAudio;
 extern Unk_ov002_0212e598_Hud* raceHud;
 extern void* trackLoader;
-extern u8 data_ov002_0212e244;
+extern u8 showPieceMarkers;
 extern Unk_ov002_0212e598_Bac* cameraManager;
 extern Unk_ov002_0212e598_Bb8* trackScene;
 extern Unk_ov002_0212e598_Players* playerManager;
@@ -724,7 +724,7 @@ RaceTrack::RaceTrack()
 BOOL raceTrackLoad(RaceTrack* p) {
     RaceSetup* g = raceSetup;
     if (g->mode != 6 && g->mode != 7) {
-    data_ov002_0212e244 = 0;
+    showPieceMarkers = 0;
     std::vector<u32> list;
     if (g->difficulty != 6) {
         char name[64];
@@ -742,14 +742,14 @@ BOOL raceTrackLoad(RaceTrack* p) {
             size = r->unk_8D8;
             data = r->unk_0D8;
         } else {
-            Unk_02042720* save = data_020ffdc8;
+            SavedTracks* save = savedTracks;
             s32 error;
-            data = save->func_020d18e8(g->trackNumber, &size, &error);
+            data = save->readTrack(g->trackNumber, &size, &error);
             if (error != 0) {
                 p->loadError = error;
                 return FALSE;
             }
-            save->func_020d199c(g->trackNumber, &p->unk_0004);
+            save->getInfo(g->trackNumber, &p->unk_0004);
         }
         trackLoaderUnpack(trackLoader, &p->unk_0004, data, size, &list);
     }

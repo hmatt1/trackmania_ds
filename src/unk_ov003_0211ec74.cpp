@@ -4,7 +4,7 @@
 //
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of the saved tracks that the load challenge screen
 // (src/unk_020c5d20.cpp) and the share host menu (src/unk_ov003_0210c0b0.cpp) derive from: the twin of the main
-// module's SavedTrackScreen (src/unk_020c70c0.cpp). vf25 adds an item per record of data_020ffdc8 (func_0211ee2c; with
+// module's SavedTrackScreen (src/unk_020c70c0.cpp). vf25 adds an item per record of savedTracks (func_0211ee2c; with
 // unk_E8 only those whose func_020936dc is true; not the environments unk_F0 leaves out) and sorts them by name, by
 // name backwards or by date (unk_EC). vf21 takes the bottom screen's two buttons: 0x1f4 changes the order, 0x1f6 the
 // environment filter, and both fill the items again. vf28 shows the chosen track's name, date, environment and mode,
@@ -194,7 +194,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
     char date[0x100];
     if ((e->unk_14 & 3) == 1) {
         TrackInfo r;
-        data_020ffdc8->func_020d199c(e->unk_10, &r);
+        savedTracks->getInfo(e->unk_10, &r);
         s32 day = r.day;
         s32 month = r.month;
         if (data_020f35e0->func_0203e0a0() == 1) {
@@ -204,7 +204,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
         func_0208a344(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
                       Unk_ov003_0211fbb0_text(t, "LoadChallengeLastUpdate"), day, month, r.year, r.hour,
                       r.minute);
-        u32 n = data_020ffdc8->func_020d19e0(e->unk_10);
+        u32 n = savedTracks->getPieceCount(e->unk_10);
         func_0208a344(blocks, 0x100, "%s %u", Unk_ov003_0211fbb0_text(t, "LoadChallengeBlocks"), n);
         platform = r.unk_01;
     }
@@ -236,15 +236,15 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
 }
 
 void FrontEndSavedTrackScreen::func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind, int i) {
-    Unk_02042720* d = data_020ffdc8;
+    SavedTracks* d = savedTracks;
     s32 flags = 0;
     if (kind == 0) {
         TrackInfo r;
-        d->func_020d199c(i, &r);
+        d->getInfo(i, &r);
         if (unk_E8 != 0 && !r.func_020936dc()) {
             return;
         }
-        flags = ((1 << d->func_020d1a30(i)) << 2) | 1;
+        flags = ((1 << d->getEnvironment(i)) << 2) | 1;
     } else if (kind == 1) {
         // REVISIT: the one-pass loop stands for whatever made the ROM load the constant 1 before the environment (as in
         // SavedTrackScreen::func_020c767c).
@@ -256,7 +256,7 @@ void FrontEndSavedTrackScreen::func_0211ee2c(Unk_ov003_0211113c_Items* items, in
     }
     if ((unk_F0 & flags) == 0 && kind == 0) {
         TrackInfo r;
-        d->func_020d199c(i, &r);
+        d->getInfo(i, &r);
         memcpy(unk_F4[i].unk_00, r.trackName, 12);
         Unk_020d1c4c item(nameOf(i), vf27(), 2, 0, 0, 0);
         item.unk_10 = i;
@@ -273,7 +273,7 @@ void FrontEndSavedTrackScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov
     p->unk_18 = 0x21000;
     p->unk_1C = 0x1a000;
     p->unk_14 = 0;
-    s32 n = data_020ffdc8->func_020d1ad8();
+    s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
         func_0211ee2c(items, 0, i);
     }
@@ -294,11 +294,11 @@ bool func_ov003_0211ed3c(Unk_020d1c4c a, Unk_020d1c4c b) {
 }
 
 bool func_ov003_0211ec74(Unk_020d1c4c a, Unk_020d1c4c b) {
-    Unk_02042720* d = data_020ffdc8;
+    SavedTracks* d = savedTracks;
     TrackInfo ra;
-    d->func_020d199c(a.unk_10, &ra);
+    d->getInfo(a.unk_10, &ra);
     TrackInfo rb;
-    d->func_020d199c(b.unk_10, &rb);
+    d->getInfo(b.unk_10, &rb);
     if (ra.year > rb.year) {
         return 1;
     }

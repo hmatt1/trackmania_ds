@@ -26,7 +26,7 @@ struct Unk_027e0c00;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern Unk_027e0c00* data_027e0c00;
-extern Unk_02042720* data_020ffdc8;
+extern SavedTracks* savedTracks;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
@@ -79,11 +79,11 @@ void SoloMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_021111
     s32 i;
     BOOL used;
     Progression* g = progression;
-    Unk_02042720* save = data_020ffdc8;
+    SavedTracks* save = savedTracks;
     used = FALSE;
-    for (i = 0; i < save->func_020d1ad8(); i++) {
+    for (i = 0; i < save->savedCount(); i++) {
         TrackInfo rec;
-        save->func_020d199c(i, &rec);
+        save->getInfo(i, &rec);
         if (rec.func_020936dc()) {
             used = TRUE;
             break;

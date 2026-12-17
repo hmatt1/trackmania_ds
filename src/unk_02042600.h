@@ -1,9 +1,9 @@
 // The save tables: SaveTables holds ten objects derived from SaveTable (entries 3i, 3i + 1, 3i + 2 for
-// i = 0..2, and 9) and creates the one Unk_02042720 (data_020ffdc8). Its functions write each object's data through
+// i = 0..2, and 9) and creates the one SavedTracks (savedTracks). Its functions write each object's data through
 // SaveWriter to the object behind data_020f362c, and read it back through SaveReader. Both put the bits through
 // a shift register with the polynomial 0x04c11db7 (unk_04), and a 16-bit word (unk_10 / unk_14) at the start of
 // every unk_14 / unk_18 bytes. src/unk_02041c40.cpp and src/unk_02041e40.cpp have the functions.
-// SaveTable's and Unk_02042720's inline destructors are ARM code in the ROM: their classes are read in ARM mode.
+// SaveTable's and SavedTracks's inline destructors are ARM code in the ROM: their classes are read in ARM mode.
 #ifndef UNK_02042600_H
 #define UNK_02042600_H
 
@@ -114,8 +114,8 @@ struct Progression {
 extern Unk_020f362c* data_020f362c;
 extern Progression* progression;
 
-struct Unk_02042720;
-extern Unk_02042720* data_020ffdc8;
+struct SavedTracks;
+extern SavedTracks* savedTracks;
 
 
 // ---- SaveWriter, SaveReader ----
@@ -186,7 +186,7 @@ struct SaveReader {
     void func_020cc728(u32 n, void* p);  // ARM: src/unk_020cb8b8.cpp
 };
 
-// ---- Unk_02042720 and the objects of SaveTables (vtables 0x020dd2e0, 0x020dd2f0) ----
+// ---- SavedTracks and the objects of SaveTables (vtables 0x020dd2e0, 0x020dd2f0) ----
 
 #include <nitro/code32.h>
 
@@ -219,7 +219,7 @@ enum Unk_02093828_04 { Unk_02093828_04_0 };
 // Its functions are at 0x020935fc..0x02093890 (draft: docs/drafts/unk_020935ac.cpp.txt).
 // EVIDENCE: a track's header: trackLoaderLoadTrack (ov002 0x0212a9d8) fills it from the track script's "Track"
 //   table ("LapCount", "Environment", "TimeOfDay", "AuthorTime", "AuthorName"), trackLoaderPack/Unpack write it
-//   before the pieces; RaceTrack keeps one, the 60 saved tracks are 60 of them (Unk_02042720). Was Unk_02093828.
+//   before the pieces; RaceTrack keeps one, the 60 saved tracks are 60 of them (SavedTracks). Was Unk_02093828.
 struct TrackInfo {
     TrackInfo();
     void func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e);  // NOTE: sets lapCount, pieceCount, environment, timeOfDay, unk_0C
@@ -254,21 +254,25 @@ struct TrackInfo {
 };
 
 // The table of 60 records (TrackInfo) and two save buffers (src/unk_020d0da0.cpp, all ARM code). The records are
-// read back from a buffer's bits (unk_1800: the bit position); the buffers go through SaveWriter / SaveReader to
+// read back from a buffer's bits (bitPos: the bit position); the buffers go through SaveWriter / SaveReader to
 // 0xd00 + slot * 0x1fc of the object behind data_020f362c (0x8500 + slot * 0x1fc: the second copy).
-struct Unk_02042720 {
-    Unk_02042720() : unk_444(0) {}
-    virtual ~Unk_02042720() {}
+// EVIDENCE: the saved tracks: 60 TrackInfo records (infos) with their packed data in the save, slot by slot through
+//   SavedTrackSlots; TrackEditor::saveTrack stores the grid with storeTrack, loadTrack reads it with readTrack; the
+//   save/load screens (SavedTrackScreen, LoadChallengeScreen) list savedCount() records by getInfo. Was
+//   Unk_02042720.
+struct SavedTracks {
+    SavedTracks() : needsRepair(0) {}
+    virtual ~SavedTracks() {}
 
-    // One bit from buf at unk_1800. readBits goes through it: with the bit's expression written in readBits' loop the
+    // One bit from buf at bitPos. readBits goes through it: with the bit's expression written in readBits' loop the
     // 1-bit read of 0x020d0ec8 takes other scratch registers.
     u32 readBit(const u8* buf) {
-        u32 b = (buf[unk_1800 >> 3] & (1u << (unk_1800 & 7))) >> (unk_1800 & 7);
-        unk_1800++;
+        u32 b = (buf[bitPos >> 3] & (1u << (bitPos & 7))) >> (bitPos & 7);
+        bitPos++;
         return b;
     }
 
-    // n bits from buf at unk_1800, the first one lowest.
+    // n bits from buf at bitPos, the first one lowest.
     u32 readBits(const u8* buf, u32 n) {
         u32 v = 0;
         for (u32 i = 0; i < n; i++) {
@@ -277,32 +281,32 @@ struct Unk_02042720 {
         return v;
     }
 
-    u32 func_020d0da0(const u8* buf);
-    void func_020d0ec8(const u8* buf, TrackInfo* out);
-    void func_020d1434(u8* dst, const u8* src);
-    void func_020d145c(int a);
-    int func_020d147c();
-    int func_020d1584();
-    void func_020d174c(int a, u32 n, const u8* src);
-    u8* func_020d17bc(int a, u16* size, s32* error, u8 second);
-    u8* func_020d18e8(int a, u16* size, s32* error);
-    void func_020d199c(int a, TrackInfo* out);
-    u8 func_020d19e0(int a);
-    s32 func_020d1a30(int a);
-    BOOL func_020d1a80();
-    u32 func_020d1ab0();
-    int func_020d1ad8();
-    int func_020d1af4();
+    u32 readU32(const u8* buf);
+    void parseInfo(const u8* buf, TrackInfo* out);
+    void setPackedTrackName(u8* dst, const u8* src);
+    void deleteTrack(int a);
+    int repairCopy();
+    int writeTrack();
+    void storeTrack(int a, u32 n, const u8* src);
+    u8* readCopy(int a, u16* size, s32* error, u8 second);
+    u8* readTrack(int a, u16* size, s32* error);
+    void getInfo(int a, TrackInfo* out);
+    u8 getPieceCount(int a);
+    s32 getEnvironment(int a);
+    BOOL hasFreeSlot();
+    u32 freeSlotCount();
+    int savedCount();
+    int loadHeaders();
 
-    u8 unk_004[0x21c];
-    u8 unk_220[0x21c];
-    u32 unk_43C;
-    u32 unk_440;
-    u8 unk_444;
-    u32 unk_448;
-    u16 unk_44C;
-    TrackInfo unk_450[60];
-    u32 unk_1800;
+    u8 trackBuffer[0x21c];  // EVIDENCE: readCopy reads a slot's data into it; storeTrack copies the data to write. Was unk_004.
+    u8 backupBuffer[0x21c];  // EVIDENCE: the good second copy readTrack found, for repairCopy to write back. Was unk_220.
+    u32 pendingIndex;  // EVIDENCE: storeTrack's slot index, written by writeTrack. Was unk_43C.
+    u32 pendingSize;  // EVIDENCE: storeTrack's data size, written by writeTrack. Was unk_440.
+    u8 needsRepair;  // EVIDENCE: readTrack set it when the first copy failed its check and the second was good. Was unk_444.
+    u32 repairSlot;  // EVIDENCE: the slot of backupBuffer (readTrack). Was unk_448.
+    u16 repairSize;  // EVIDENCE: the size of backupBuffer (readTrack). Was unk_44C.
+    TrackInfo infos[60];  // EVIDENCE: the 60 tracks' headers (parseInfo; getInfo copies one). Was unk_450.
+    u32 bitPos;  // EVIDENCE: the bit position readBit reads at. Was unk_1800.
 };
 
 #include <nitro/codereset.h>
@@ -429,15 +433,18 @@ struct ShopLocks : SaveTable {
     u8 skinLocks[49];      // EVIDENCE: skinLocks: getSkinLock/setSkinLock. Was unk_F6.
 };
 // The fourth save table (src/unk_020b5208.cpp): 60 slots of 10 bits; saveTables->tables[9]. vf5 gives 410.
-struct Unk_020b5344 : SaveTable {
-    Unk_020b5344();
-    virtual ~Unk_020b5344();
+// EVIDENCE: the slots of the 60 saved tracks: SavedTracks reads, stores and deletes a track through these slots (the
+//   n-th used one, savedTrackSlotsFind) and counts them (savedTrackSlotsCount: savedCount, freeSlotCount). Was
+//   Unk_020b5344.
+struct SavedTrackSlots : SaveTable {
+    SavedTrackSlots();
+    virtual ~SavedTrackSlots();
     virtual void reset();
     virtual void load(SaveReader* r);
     virtual void save(SaveWriter* w);
     virtual u32 vf5();
 
-    u16 unk_06[60];
+    u16 sizes[60];  // EVIDENCE: each slot's saved data size (10 bits), 0 for a free slot; SavedTracks::storeTrack sets it. Was unk_06.
 };
 
 // EVIDENCE: SaveTableEntry: one of SaveTables' ten slots (a SaveTable and where its data lies). Was Unk_02042600_Entry.

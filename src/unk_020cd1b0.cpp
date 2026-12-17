@@ -5,7 +5,7 @@
 // Unk_020cdb4c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x77), derived from
 // MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("CustomDataDeleteButton", "CustomDataOverwriteButton");
 // its vf26 adds the title "CustomDataOverwriteTitle", the texts func_020cd380 makes ("CustomDataBlocks" with the count
-// overlay 2 keeps, "CustomDataAvailableBlocks" with func_020d1ab0's count) and, once func_020cd4c8 has set it up, the
+// overlay 2 keeps, "CustomDataAvailableBlocks" with freeSlotCount's count) and, once func_020cd4c8 has set it up, the
 // texts of one saved entry (its "CustomDataBlocks", "CustomDataLastUpdate" with the date and time, and its
 // environment and "RaceMode"). vf9 sets the texts of the base object's question ("CustomDataDeleteConfirm",
 // "CustomDataOverwriteConfirm"). The copies of its inline functions come first (D1, the inline virtual functions,
@@ -164,7 +164,7 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         char date[0x100];
         if (unk_BC == 0) {
             TrackInfo r;
-            data_020ffdc8->func_020d199c(unk_C0, &r);
+            savedTracks->getInfo(unk_C0, &r);
             func_0208a344(blocks, 0x100, "%s (%u %s)", r.trackName, r.pieceCount, func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks")));
             unk_C8 = makeText(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
             env = r.environment;
@@ -234,7 +234,7 @@ void Unk_020cdb4c::func_020cd380(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     char blocks[0x100];
     char avail[0x100];
     func_0208a344(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
-    int count = data_020ffdc8->func_020d1ab0();
+    int count = savedTracks->freeSlotCount();
     func_0208a344(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
     a.ptr->addNode(makeText(uiFactory, blocks, data_020ffdc0.x, data_020ffdc0.y, 0, 2, 0, 0xfc000));
     a.ptr->addNode(makeText(uiFactory, avail, data_020ffdb8.x, data_020ffdb8.y, 0, 2, 0, 0xfc000));

@@ -12,7 +12,7 @@
 // EVIDENCE: save: writes every dirty table through a SaveWriter (then its 32-bit check value) and clears dirty; the save
 //   screen calls it for its "Saving" jobs (src/unk_0209763c.cpp). Nothing while a cheat is on. Was func_02041d50.
 int SaveTables::save() {
-    if (data_020ffdc8->func_020d147c() == 1) {
+    if (savedTracks->repairCopy() == 1) {
         return 1;
     }
     if (progression->cheats != 0) {

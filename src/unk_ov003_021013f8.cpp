@@ -657,7 +657,7 @@ const char* ChallengeSelectScreen::func_021022a4() {
 // (8), else 5.
 extern "C" s32 func_ov003_02102278(s32 mode, s32 diff) {
     if (diff == 6) {
-        return data_020ffdc8->func_020d1ad8();
+        return savedTracks->savedCount();
     }
     if ((u32)(mode - 7) <= 1) {
         return 3;
@@ -671,7 +671,7 @@ extern "C" void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int
     const char* prefix;
     if (diff == 6) {
         TrackInfo rec;
-        data_020ffdc8->func_020d199c(i, &rec);
+        savedTracks->getInfo(i, &rec);
         func_0208a388(buf, rec.trackName);
     }
     if (mode == 1 || mode == 2 || (u32)(mode - 4) <= 1) {
