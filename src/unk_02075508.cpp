@@ -33,8 +33,8 @@ struct NNSFndArchive {
 };
 extern "C" BOOL NNS_FndMountArchive(NNSFndArchive* archive, const char* arcName, void* arcBinary);
 
-inline void* operator new(size_t size, Unk_020fbef4& pool) {
-    return func_0207a784(&pool, size, size);
+inline void* operator new(size_t size, ObjectPool& pool) {
+    return poolAlloc(&pool, size, size);
 }
 
 #include "unk_0208a190.h"
@@ -94,8 +94,8 @@ void FileSystem::create() {
         fileSystemObject = new FileSystem();
     }
     fileSystem = fileSystemObject;
-    func_0207a6e4(&data_020fc090, func_0207a784(&data_020fc090, 84, 84), 84, 84);
-    func_0207a6e4(&data_020fc058, func_0207a784(&data_020fc058, 32, 32), 32, 32);
+    poolFree(&data_020fc090, poolAlloc(&data_020fc090, 84, 84), 84, 84);
+    poolFree(&data_020fc058, poolAlloc(&data_020fc058, 32, 32), 32, 32);
     fileSystemObject->createThread();
     OS_InitMessageQueue(&loaderQueue, loaderMessages, 10);
     fileSystemObject->wakeThread();
@@ -243,10 +243,10 @@ void FileSystem::openZip(const char* zip, const char* dat, const char* bin) {
             dsRawFile g(bin);
             if (g.opened) {
                 PackedFileIndex* x = zipIndex;
-                g.read(&x->unk_24, x->func_020888a4());
-                g.read(zipIndex->func_020888b0(), w * zipIndex->func_020888a4());
-                g.read(zipIndex->func_020888ac(), h * zipIndex->func_020888a0());
-                g.read(zipIndex->func_020888a8(), d);
+                g.read(&x->unk_24, x->entryByteSize());
+                g.read(zipIndex->getEntries(), w * zipIndex->entryByteSize());
+                g.read(zipIndex->getEntryWords(), h * zipIndex->wordByteSize());
+                g.read(zipIndex->getNames(), d);
                 g.close();
                 zipIndex->func_0208889c(w);
                 zipIndex->func_02088898(h);
@@ -277,7 +277,7 @@ u32* FileSystem::findPackedEntry(const char* name) {
 
 u32* FileSystem::func_02075ef8() {
     if (zipIndex != 0) {
-        return zipIndex->func_020888ac();
+        return zipIndex->getEntryWords();
     }
     return 0;
 }
@@ -288,7 +288,7 @@ void FileSystem::vf12(u32 a, void* p) {
     std::vector<u32>* v = (std::vector<u32>*)p;
     v->clear();
     if (zipIndex != 0) {
-        zipIndex->func_020888b4(a, v);
+        zipIndex->listDir(a, v);
     }
 }
 

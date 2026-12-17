@@ -81,13 +81,16 @@ struct FrontEndScreen : GameState {
 
     // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/unk_020cf7e8.cpp, which defines
     // UNK_OV003_0211FBB0_GETTERS.
+    // EVIDENCE: as MenuScreen's two: getTitleMenu returns unk_40, makeMenus' first (the titles, e.g.
+    //   "NetShareEntryTitle"), getItemMenu unk_44, its second (the buttons and the keyboard), whose update gives
+    //   the key updateScreen acts on. Were func_020d0714 and func_020d06f4.
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.
 #ifdef UNK_OV003_0211FBB0_GETTERS
-    Unk_Ptr<Menu> func_020d0714() { return unk_40; }
-    Unk_Ptr<Menu> func_020d06f4() { return unk_44; }
+    Unk_Ptr<Menu> getTitleMenu() { return unk_40; }
+    Unk_Ptr<Menu> getItemMenu() { return unk_44; }
 #else
-    Unk_Ptr<Menu> func_020d0714();
-    Unk_Ptr<Menu> func_020d06f4();
+    Unk_Ptr<Menu> getTitleMenu();
+    Unk_Ptr<Menu> getItemMenu();
 #endif
 };
 
@@ -202,7 +205,7 @@ struct FrontEndSavedTrackName {
 //   chosen one), twin of SavedTrackScreen. showItemDetails (was vf28) fills the four detail texts for item i
 //   (called from onSelectionChanged). Was Unk_ov003_0211fbb0.
 struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
-    u8 unk_E8;  // only the tracks whose record's func_020936dc is true
+    u8 unk_E8;  // only the tracks whose record's isValidated is true
     s32 sortOrder;  // EVIDENCE: the order: 0 by name, 1 by name backwards, 2 by date (as SavedTrackScreen::sortOrder). Was unk_EC.
     s32 envFilter;  // EVIDENCE: the environments left out (bits 2..4; key 0x1f6), as SavedTrackScreen::envFilter. Was unk_F0.
     FrontEndSavedTrackName entryNames[60];  // EVIDENCE: the tracks' names the items show (addEntry copies them). Was unk_F4.

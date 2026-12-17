@@ -20,9 +20,12 @@ struct Unk_ov002_021231bc_Visual : Visual {
     VecFx32 unk_1C;
 };
 
-struct Unk_ov002_0212e670_Elem {
-    RefPtr<Unk_ov002_021236e0_Sim> unk_00;
-    RefPtr<Unk_ov002_021231bc_Visual> unk_04;
+// EVIDENCE: ParticleManager's list element: a simulation and the layer element drawing it (particleManagerUpdate
+//   steps the one and moves the other; the destructor removes the element from the layer). Was
+//   Unk_ov002_0212e670_Elem.
+struct ParticleEntry {
+    RefPtr<Unk_ov002_021236e0_Sim> sim;  // EVIDENCE: passed to particleSimUpdate each frame. Was unk_00.
+    RefPtr<Unk_ov002_021231bc_Visual> visual;  // EVIDENCE: the layer element, moved to the camera; removeVisual'd at the end. Was unk_04.
 };
 
 // EVIDENCE: the race's (src/unk_02091efc.cpp news and deletes particleManager with the other race singletons) list
@@ -30,7 +33,7 @@ struct Unk_ov002_0212e670_Elem {
 //   the layer element drawing it; particleManagerUpdate runs each one every frame. NOTE: nothing in the linked code
 //   adds a pair (0x02123238.., not decompiled, may). Was Unk_ov002_0212e670.
 struct ParticleManager {
-    std::vector<Unk_ov002_0212e670_Elem> unk_04;
+    std::vector<ParticleEntry> entries;  // EVIDENCE: the pairs (reserve(2)); each frame particleManagerUpdate walks them. Was unk_04.
 
     ParticleManager();
     virtual ~ParticleManager();
@@ -42,28 +45,28 @@ ParticleManager* particleManager;
 extern "C" void particleSimUpdate(Unk_ov002_021236e0_Sim* sim, const VecFx32* camPos);
 
 ParticleManager::ParticleManager() {
-    unk_04.reserve(2);
+    entries.reserve(2);
 }
 
 ParticleManager::~ParticleManager() {
     RefPtr<Layer> layer = application->getLayer(0);
-    for (std::vector<Unk_ov002_0212e670_Elem>::iterator it = unk_04.begin(); it != unk_04.end(); ++it) {
-        Unk_ov002_0212e670_Elem& e = *it;
-        layer->func_02057a10(e.unk_04);
-        e.unk_00 = 0;
-        e.unk_04 = 0;
+    for (std::vector<ParticleEntry>::iterator it = entries.begin(); it != entries.end(); ++it) {
+        ParticleEntry& e = *it;
+        layer->removeVisual(e.visual);
+        e.sim = 0;
+        e.visual = 0;
     }
-    unk_04.clear();
+    entries.clear();
 }
 
 // EVIDENCE: the frame code (src/unk_01fffa74.cpp) calls it on particleManager: each simulation gets
 //   particleSimUpdate with the camera's position and its element is moved there. Was func_ov002_021231bc.
 extern "C" void particleManagerUpdate(ParticleManager* self) {
     const VecFx32* camPos = (const VecFx32*)&application->getLayer(0)->camera->matrix.m[3];
-    for (std::vector<Unk_ov002_0212e670_Elem>::iterator it = self->unk_04.begin(); it != self->unk_04.end(); ++it) {
-        if (it->unk_00.ptr != 0) {
-            particleSimUpdate(it->unk_00.ptr, camPos);
-            it->unk_04->unk_1C = *camPos;
+    for (std::vector<ParticleEntry>::iterator it = self->entries.begin(); it != self->entries.end(); ++it) {
+        if (it->sim.ptr != 0) {
+            particleSimUpdate(it->sim.ptr, camPos);
+            it->visual->unk_1C = *camPos;
         }
     }
 }

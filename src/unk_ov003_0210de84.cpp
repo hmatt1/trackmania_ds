@@ -3,9 +3,9 @@
 //
 // CarViewerScreen, a screen (derived from GameState) that shows a car's model on the top screen: the base of
 // the vehicle select (VehicleSelectScreen, the next object). vf3 sets up the graphics and the lights and takes the
-// first layer (application's unk_04), vf5 puts them back; func_0210df58 asks for a car ("cars/<name>/<b>/lod<a>"),
+// first layer (application's unk_04), vf5 puts them back; requestCar asks for a car ("cars/<name>/<b>/lod<a>"),
 // loaded at once the first time and else after a fade out (vf4 loads it when the fade is over, then fades in);
-// func_0210dfc0 loads it into a Visual3d on the layer. The object starts with the copies of vf7 and vf8, then the
+// loadCarModel loads it into a Visual3d on the layer. The object starts with the copies of vf7 and vf8, then the
 // Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0210de84_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -94,7 +94,7 @@ void CarViewerScreen::enter(int arg) {
 
 void CarViewerScreen::leave(int arg) {
     if (unk_18 != 0) {
-        unk_18->func_02057a10(unk_14);
+        unk_18->removeVisual(unk_14);
         Layer* l = unk_18;
         l->viewportX1 = 0;
         l->viewportY1 = 0;
@@ -117,10 +117,11 @@ void CarViewerScreen::leave(int arg) {
     g->setDisplayMode(unk_10);
 }
 
-void CarViewerScreen::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
+// EVIDENCE: loads the car "cars/<name>/<b>/lod<a>" into a Visual3d on the layer. Was func_0210dfc0.
+void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 a, s32 b) {
     GraphicsManagerBase* g = graphicsManager;
     if (unk_14 != 0) {
-        unk_18->func_02057a10(unk_14);
+        unk_18->removeVisual(unk_14);
     }
     g->releaseKeptModels();
     if (!unk_3F) {
@@ -134,15 +135,17 @@ void CarViewerScreen::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
         unk_14 = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(unk_14, NameId<GraphicsNames>(path));
         unk_14->unk_08 = 14;
-        unk_18->func_02057ba4(unk_14);
-        unk_18->func_020578f0();
+        unk_18->addVisual(unk_14);
+        unk_18->sortVisuals();
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
     } else {
         unk_14 = 0;
     }
 }
 
-void CarViewerScreen::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
+// EVIDENCE: asks for a car: loaded at once the first time, else after a fade out (vf4 loads it). Was
+//   func_0210df58.
+void CarViewerScreen::requestCar(const Unk_020069b8& name, s32 a, s32 b) {
     unk_28 = name;
     unk_2C = a;
     unk_34 = b;
@@ -150,7 +153,7 @@ void CarViewerScreen::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
         brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 0xf6, 0xf6);
         unk_3D = 1;
     } else {
-        func_0210dfc0(unk_28, unk_2C, unk_34);
+        loadCarModel(unk_28, unk_2C, unk_34);
         vf7();
     }
     unk_3E = 0;
@@ -161,7 +164,7 @@ void CarViewerScreen::update(int arg) {
     if (unk_3D) {
         if (!brightnessFade->fading) {
             graphicsManager->releaseAllModels();
-            func_0210dfc0(unk_28, unk_2C, unk_34);
+            loadCarModel(unk_28, unk_2C, unk_34);
             vf7();
             unk_3D = 0;
             brightnessFadeToNormal(brightnessFade, 1, 1, 0xf6);

@@ -99,8 +99,8 @@ void DisplayOptionsScreen::leave(int arg) {
 }
 
 void DisplayOptionsScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     switch (key) {
     case 1000:
         unk_58 = 1;

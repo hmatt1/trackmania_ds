@@ -11,7 +11,7 @@
 #include "unk_020069b8.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 visual3dPool;
+extern "C" ObjectPool visual3dPool;
 
 // EVIDENCE: the class's pool is named "elVisual3d" (visual3dPool, src/unk_020559dc.cpp); the prefix dropped as
 //   for Visual2dSprite. Was elVisual3d.
@@ -46,7 +46,7 @@ struct Visual3d : Visual {
     Visual3d();
     virtual ~Visual3d();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&visual3dPool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&visual3dPool, p, size, size); }
 };
 
 #endif

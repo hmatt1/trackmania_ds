@@ -86,10 +86,10 @@ struct RoadPainter {
 };
 
 extern "C" {
-void func_ov002_0210a6e8(RoadPainter* self, TrackPiece* piece);
+void roadPainterClearOverlaps(RoadPainter* self, TrackPiece* piece);
 void roadPainterReset(RoadPainter* self);
-BOOL func_ov002_0210a790(RoadPainter* self, TrackPiece* a, TrackPiece* b);
-TrackPiece* func_ov002_0210a86c(RoadPainter* self, VecFx32* pos, int dir);
+BOOL roadPainterIsSamePiece(RoadPainter* self, TrackPiece* a, TrackPiece* b);
+TrackPiece* roadPainterMakeJoiningPiece(RoadPainter* self, VecFx32* pos, int dir);
 void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
 void roadPainterSetFamily(RoadPainter* self, u8 family);
 }
@@ -134,16 +134,16 @@ void roadPainterSetFamily(RoadPainter* self, u8 family) {
 static inline void Unk_0209d25c_58_put(RoadPainter* self, EditorGrid* grid, TrackPiece* e,
                                        TrackPiece* n) {
     if (e != 0) {
-        if (!func_ov002_0210a790(self, e, n)) {
+        if (!roadPainterIsSamePiece(self, e, n)) {
             u16 k = editorGridNewUndoGroup(grid);
-            func_ov002_0210a6e8(self, n);
+            roadPainterClearOverlaps(self, n);
             editorGridAddPiece(grid, n, 1, k);
             self->unk_01 = 1;
         } else {
             delete n;
         }
     } else {
-        func_ov002_0210a6e8(self, n);
+        roadPainterClearOverlaps(self, n);
         editorGridAddPiece(grid, n, 1, 0);
         self->unk_01 = 1;
     }
@@ -175,11 +175,11 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
         self->unk_28 = 0;
         self->unk_24 = 0;
     }
-    TrackPiece* n = func_ov002_0210a86c(self, old, dir);
+    TrackPiece* n = roadPainterMakeJoiningPiece(self, old, dir);
     if (n != 0) {
         TrackPiece* e = editorGridPieceAt(grid, old);
         if (e != 0) {
-            if (!func_ov002_0210a790(self, e, n)) {
+            if (!roadPainterIsSamePiece(self, e, n)) {
                 u16 k = editorGridNewUndoGroup(grid);
                 editorGridRemovePiece(grid, e, 1, k);
                 editorGridAddPiece(grid, n, 1, k);
@@ -192,7 +192,7 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
             self->unk_01 = 1;
         }
     }
-    n = func_ov002_0210a86c(self, pos, 0);
+    n = roadPainterMakeJoiningPiece(self, pos, 0);
     TrackPiece* e = editorGridPieceAt(grid, pos);
     if (n != 0) {
         Unk_0209d25c_58_put(self, grid, e, n);
@@ -217,7 +217,10 @@ static inline u8 Unk_0209d25c_58_kind(RoadPainter* self, TrackPiece* p) {
     return data_ov002_0212b6a8[p->id];
 }
 
-TrackPiece* func_ov002_0210a86c(RoadPainter* self, VecFx32* pos, int dir) {
+// EVIDENCE: collects the directions the four neighbours of pos (and dir) join towards pos and makes the piece of
+//   the family that joins exactly those (data_ov002_0212b688 by rotation and kind), or 0; roadPainterPaint lays it.
+//   Was func_ov002_0210a86c.
+TrackPiece* roadPainterMakeJoiningPiece(RoadPainter* self, VecFx32* pos, int dir) {
     u8 dirs = dir;
     VecFx32 v;
     EditorGrid* grid;
@@ -269,7 +272,9 @@ TrackPiece* func_ov002_0210a86c(RoadPainter* self, VecFx32* pos, int dir) {
     return 0;
 }
 
-BOOL func_ov002_0210a790(RoadPainter* self, TrackPiece* a, TrackPiece* b) {
+// EVIDENCE: TRUE when b is a's piece the same way round (a straight either way along its axis, a cross any way);
+//   roadPainterPaint then keeps a and deletes b. Was func_ov002_0210a790.
+BOOL roadPainterIsSamePiece(RoadPainter* self, TrackPiece* a, TrackPiece* b) {
     if (a->id != b->id) {
         return FALSE;
     }
@@ -308,7 +313,9 @@ void roadPainterReset(RoadPainter* self) {
 
 // REVISIT: the ROM calls it from roadPainterPaint; with -inline auto it would be inlined there.
 #pragma auto_inline off
-void func_ov002_0210a6e8(RoadPainter* self, TrackPiece* piece) {
+// EVIDENCE: removes (with undo) the pieces the new piece overlaps (editorGridFindOverlap), stopping at a fixed one.
+//   Was func_ov002_0210a6e8.
+void roadPainterClearOverlaps(RoadPainter* self, TrackPiece* piece) {
     EditorGrid* grid = editorGrid;
     u16 k = editorGridNewUndoGroup(grid);
     BOOL ok = TRUE;

@@ -11,7 +11,7 @@
 
 #include "unk_020578d4.h"
 
-extern Unk_020fbef4 extendedMapContextPool;
+extern ObjectPool extendedMapContextPool;
 
 // EVIDENCE: the class of the pool extendedMapContextPool, named "dsVisual2dTileMapContextExtended"
 //   (src/unk_020912f8.cpp). Was Unk_020918c4.
@@ -34,7 +34,7 @@ struct Visual2dTileMapContextExtended {
     Visual2dTileMapContextExtended(int bg);
     virtual ~Visual2dTileMapContextExtended();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&extendedMapContextPool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&extendedMapContextPool, p, size, size); }
 };
 
 #endif

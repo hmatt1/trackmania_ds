@@ -12,7 +12,7 @@
 #include "unk_020069b8.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 mapPool;
+extern "C" ObjectPool mapPool;
 
 // Two fx32 (the accessors copy them a word at a time).
 struct Unk_02047bfc_V {
@@ -65,7 +65,7 @@ struct Visual2dMap : Visual {
     void func_02070a20(Unk_02047bfc_V* a, Unk_02047bfc_V* b);
     void func_02070a34(s32* a, s32* b, Unk_02047bfc_V* c, Unk_02047bfc_V* d);
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&mapPool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&mapPool, p, size, size); }
 };
 
 #endif

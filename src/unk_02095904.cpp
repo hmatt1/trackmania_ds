@@ -106,7 +106,8 @@ struct TrackScene {
 // REVISIT: a stand-in. The list trackLoaderListFiles fills is a vector of another type than unk_2C's: its
 // destructor and erase_at_end are copies of their own (0x02097220, 0x020974d8). What its element or allocator is is
 // not known; a class deriving from std::string gives the copies.
-struct Unk_0212a500_Str : std::string {};
+// EVIDENCE: a track file's path (see src/unk_ov002_02128c58.cpp's TrackFileName). Was Unk_0212a500_Str.
+struct TrackFileName : std::string {};
 
 extern "C" {
 extern RaceSetup* raceSetup;
@@ -126,7 +127,7 @@ const char* raceSetupGetDifficultyName(RaceSetup* p);
 void trackSceneSetLights(TrackScene* p);
 void raceTrackLoad(RaceTrack* p);
 void trackLoaderListFiles(TrackLoader* p, s32 n, const char* env, const char* mode,
-                         std::vector<Unk_0212a500_Str>* files, u8 a, void* b, void* c);
+                         std::vector<TrackFileName>* files, u8 a, void* b, void* c);
 }
 static inline void loadLayout(TrackPieceCatalog* p, const char* env) {
     p->loadLayout(env);
@@ -137,23 +138,28 @@ static inline void clearPieces(TrackPieceCatalog* p) {
 
 // ---- the unit ----
 
-// The messages (types 17, 18, 19): unk_04's top four bits are a kind, its low 24 bits a value.
-struct Unk_02097188_Msg {
-    s32 unk_00;
-    u32 unk_04;
-    s32 unk_08;
-    char unk_0C[0x80];
+// The messages (types 17, 18, 19): kindAndValue's top four bits are a kind, its low 24 bits a value.
+// EVIDENCE: message 17 (a file's start: kind 1, the file's index, its size and name; kind 3 the end) and the header
+//   NetworkFileTransfer::update reads every message's type from. Was Unk_02097188_Msg.
+struct FileTransferMsg {
+    s32 type;  // EVIDENCE: 17, 18 or 19 (update dispatches on it). Was unk_00.
+    u32 kindAndValue;  // EVIDENCE: kind << 28 | a 24-bit value (file index or offset). Was unk_04.
+    s32 fileSize;  // EVIDENCE: the file's size (onFileStart keeps it as fileSize). Was unk_08.
+    char fileName[0x80];  // EVIDENCE: the file's name (onFileStart creates the memory file by it). Was unk_0C.
 };
 
-struct Unk_02097188_Msg8 {
-    s32 unk_00;
-    u32 unk_04;
+// EVIDENCE: message 18, a player's answer (kind 1: has the start of file index; kind 3: has the file up to
+//   offset). Was Unk_02097188_Msg8.
+struct FileTransferAnswer {
+    s32 type;  // EVIDENCE: 18. Was unk_00.
+    u32 kindAndValue;  // EVIDENCE: kind << 28 | file index or offset. Was unk_04.
 };
 
-struct Unk_02097188_Msg19 {
-    s32 unk_00;
-    u32 unk_04;
-    u8 unk_08[0x1f0];
+// EVIDENCE: message 19, a piece of 0x1f0 bytes of the file at an offset (kind 2). Was Unk_02097188_Msg19.
+struct FileTransferPiece {
+    s32 type;  // EVIDENCE: 19. Was unk_00.
+    u32 kindAndValue;  // EVIDENCE: 2 << 28 | the piece's offset in the file. Was unk_04.
+    u8 data[0x1f0];  // EVIDENCE: the piece's bytes (memcpy to/from the file at the offset). Was unk_08.
 };
 
 // EVIDENCE: the game state (0x3d) that sends the files a network race needs (the track's texture batch, sky and
@@ -180,9 +186,9 @@ struct NetworkFileTransfer : GameState {
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
-    void onFileStart(Unk_02097188_Msg* msg, u32 from);
-    void onAnswer(Unk_02097188_Msg* msg, u32 from);
-    void onFilePiece(Unk_02097188_Msg* msg, u32 from);
+    void onFileStart(FileTransferMsg* msg, u32 from);
+    void onAnswer(FileTransferMsg* msg, u32 from);
+    void onFilePiece(FileTransferMsg* msg, u32 from);
     void readFileToSend();
 };
 
@@ -240,7 +246,7 @@ void NetworkFileTransfer::enter(int arg) {
         trackSceneSetLights(trackScene);
         RaceTrack* q = raceTrack;
         raceTrackLoad(q);
-        std::vector<Unk_0212a500_Str> files;
+        std::vector<TrackFileName> files;
         s32 n = p->trackNumber;
         TrackLoader* t = trackLoader;
         const char* env = raceSetupGetEnvironmentShortName(p);
@@ -319,9 +325,9 @@ void NetworkFileTransfer::enter(int arg) {
 void NetworkFileTransfer::update(int arg) {
     u32 size;
     u32 from;
-    Unk_02097188_Msg* msg;
-    while ((msg = (Unk_02097188_Msg*)networkLink->receive(&from, &size)) != 0) {
-        s32 type = msg->unk_00;
+    FileTransferMsg* msg;
+    while ((msg = (FileTransferMsg*)networkLink->receive(&from, &size)) != 0) {
+        s32 type = msg->type;
         if (type == 17) {
             onFileStart(msg, from);
         } else if (type == 18) {
@@ -335,23 +341,23 @@ void NetworkFileTransfer::update(int arg) {
         readFileToSend();
         offset = 0;
         pieceAhead = 0;
-        Unk_02097188_Msg m;
-        m.unk_00 = 17;
-        m.unk_04 = fileIndex | 0x10000000;
-        m.unk_08 = fileSize;
-        strcpy(m.unk_0C, fileList[fileIndex].c_str());
+        FileTransferMsg m;
+        m.type = 17;
+        m.kindAndValue = fileIndex | 0x10000000;
+        m.fileSize = fileSize;
+        strcpy(m.fileName, fileList[fileIndex].c_str());
         wirelessLayer->send(&m, sizeof(m), 0);
     } else if (state == 3) {
-        Unk_02097188_Msg19 m;
-        m.unk_00 = 19;
+        FileTransferPiece m;
+        m.type = 19;
         s32 off = offset + pieceAhead * 0x1f0;
-        m.unk_04 = off | 0x20000000;
+        m.kindAndValue = off | 0x20000000;
         s32 n = 0x1f0;
         if (off + n > fileSize) {
             n = fileSize - off;
         }
         if (n > 0) {
-            memcpy(m.unk_08, sendData + off, n);
+            memcpy(m.data, sendData + off, n);
         }
         pieceAhead++;
         if (pieceAhead == 3) {
@@ -359,9 +365,9 @@ void NetworkFileTransfer::update(int arg) {
         }
         wirelessLayer->send(&m, sizeof(m), 1);
     } else if (state == 2) {
-        Unk_02097188_Msg8 m;
-        m.unk_00 = 18;
-        m.unk_04 = offset | 0x30000000;
+        FileTransferAnswer m;
+        m.type = 18;
+        m.kindAndValue = offset | 0x30000000;
         wirelessLayer->send(&m, sizeof(m), 1);
     } else if (state == 4) {
         doneFrames--;
@@ -400,25 +406,25 @@ void NetworkFileTransfer::leave(int arg) {
 
 // EVIDENCE: handles message 17: a file's start (its name and size; allocates receiveData) or the end. Was
 //   func_02095e64.
-void NetworkFileTransfer::onFileStart(Unk_02097188_Msg* msg, u32 from) {
-    u32 kind = msg->unk_04 >> 28;
+void NetworkFileTransfer::onFileStart(FileTransferMsg* msg, u32 from) {
+    u32 kind = msg->kindAndValue >> 28;
     if (kind == 1) {
         offset = 0;
         state = 2;
-        fileSize = msg->unk_08;
+        fileSize = msg->fileSize;
         if (receiveData == 0) {
-            std::string s(msg->unk_0C);
+            std::string s(msg->fileName);
             u32 len = strlen(s.c_str());
             if (strcmp(s.c_str() + len - 8, "_dup.hzc") == 0) {
                 s.erase(len - 9, len);
                 s.append(".hzc");
             }
-            fileName = msg->unk_0C;
+            fileName = msg->fileName;
             receiveData = fileSystem->createMemoryFile(s.c_str(), fileSize);
         }
-        Unk_02097188_Msg8 m;
-        m.unk_00 = 18;
-        m.unk_04 = (msg->unk_04 & 0xffffff) | 0x10000000;
+        FileTransferAnswer m;
+        m.type = 18;
+        m.kindAndValue = (msg->kindAndValue & 0xffffff) | 0x10000000;
         wirelessLayer->send(&m, sizeof(m), 0);
     } else if (kind == 3) {
         state = 4;
@@ -428,10 +434,10 @@ void NetworkFileTransfer::onFileStart(Unk_02097188_Msg* msg, u32 from) {
 
 // An answer (type 18): a player has the start of a file (kind 1) or has the file up to an offset (kind 3).
 // EVIDENCE: handles message 18: a player's answer; when all have the file, the next one. Was func_02095d14.
-void NetworkFileTransfer::onAnswer(Unk_02097188_Msg* msg, u32 from) {
+void NetworkFileTransfer::onAnswer(FileTransferMsg* msg, u32 from) {
     s32 n = from;
     if (state == 1) {
-        u32 w = msg->unk_04;
+        u32 w = msg->kindAndValue;
         if ((w >> 28) == 1 && (w & 0xffffff) == fileIndex) {
             s32 k = 0;
             for (s32 i = 1; i < n; i++) {
@@ -453,7 +459,7 @@ void NetworkFileTransfer::onAnswer(Unk_02097188_Msg* msg, u32 from) {
             pieceAhead = 0;
         }
     } else if (state == 3) {
-        u32 w = msg->unk_04;
+        u32 w = msg->kindAndValue;
         if ((w >> 28) == 3) {
             s32 k = 0;
             for (s32 i = 1; i < n; i++) {
@@ -480,10 +486,10 @@ void NetworkFileTransfer::onAnswer(Unk_02097188_Msg* msg, u32 from) {
                 sendData = 0;
                 fileIndex++;
                 if (fileIndex == fileList.size()) {
-                    Unk_02097188_Msg m;
-                    m.unk_00 = 17;
-                    m.unk_04 = 0x30ffffff;
-                    m.unk_08 = 0xffffff;
+                    FileTransferMsg m;
+                    m.type = 17;
+                    m.kindAndValue = 0x30ffffff;
+                    m.fileSize = 0xffffff;
                     wirelessLayer->send(&m, sizeof(m), 0);
                     state = 4;
                     doneFrames = 8;
@@ -498,8 +504,8 @@ void NetworkFileTransfer::onAnswer(Unk_02097188_Msg* msg, u32 from) {
 
 // EVIDENCE: handles message 19: copies a piece at offset; at the end loads the file by its ending. Was
 //   func_020959f4.
-void NetworkFileTransfer::onFilePiece(Unk_02097188_Msg* msg, u32 from) {
-    if ((((Unk_02097188_Msg19*)msg)->unk_04 & 0xffffff) != offset) {
+void NetworkFileTransfer::onFilePiece(FileTransferMsg* msg, u32 from) {
+    if ((((FileTransferPiece*)msg)->kindAndValue & 0xffffff) != offset) {
         return;
     }
     u8* buf = (u8*)receiveData;
@@ -510,7 +516,7 @@ void NetworkFileTransfer::onFilePiece(Unk_02097188_Msg* msg, u32 from) {
     if (offset + n > fileSize) {
         n = fileSize - offset;
     }
-    memcpy(buf + offset, ((Unk_02097188_Msg19*)msg)->unk_08, n);
+    memcpy(buf + offset, ((FileTransferPiece*)msg)->data, n);
     offset += 0x1f0;
     if (offset < fileSize) {
         return;

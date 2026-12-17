@@ -54,11 +54,11 @@ u8 Unk_020a6b5c_Flag<T>::s_unk;
 
 template <class T>
 struct Unk_020a6b5c_Pool {
-    static Unk_020fbef4 s_pool;
+    static ObjectPool s_pool;
 };
 
 template <class T>
-Unk_020fbef4 Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
+ObjectPool Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
 
 struct gaTrigger : Trigger {
     TriggerPlane unk_80;
@@ -115,10 +115,10 @@ struct gaTrigger : Trigger {
     virtual void setDebugDrawn(u8 v) { Unk_020a6b5c_Flag<gaTrigger>::s_unk = v; }
 
     static void* operator new(size_t size) {
-        return func_0207a784(&Unk_020a6b5c_Pool<gaTrigger>::s_pool, size, size);
+        return poolAlloc(&Unk_020a6b5c_Pool<gaTrigger>::s_pool, size, size);
     }
     static void operator delete(void* p, size_t size) {
-        func_0207a6e4(&Unk_020a6b5c_Pool<gaTrigger>::s_pool, p, size, size);
+        poolFree(&Unk_020a6b5c_Pool<gaTrigger>::s_pool, p, size, size);
     }
 };
 

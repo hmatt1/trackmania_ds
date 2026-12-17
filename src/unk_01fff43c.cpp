@@ -71,9 +71,9 @@ struct CarAudio {
 };
 
 // The Rumble Pak's requests (src/unk_020a759c.cpp), made on first use.
-struct Unk_020a79ac {
+struct CarRumble {
     u8 unk_00[0x48];
-    Unk_020a79ac();
+    CarRumble();
 };
 
 // One of cameraManager's items (overlay 2's 0x0211dc34 gives them); only unk_84 is written here.
@@ -92,14 +92,14 @@ struct ApplicationView {
 extern "C" {
 extern CarAudio* carAudio;
 extern Unk_01fff43c_Players* playerManager;
-extern Unk_020a79ac* data_020ffca4;
+extern CarRumble* carRumble;
 extern ApplicationView* application;
 extern fx32 frameTime;  // the frame time
 extern CameraManager* cameraManager;
 
 s32 _Z15getWheelSurfaceP10CarPhysicsi(CarPhysics* p, int i);
-void func_020a7614(Unk_020a79ac* p, s32 a);
-void func_020a78ac(Unk_020a79ac* p, s32 a);
+void carRumbleOnImpact(CarRumble* p, s32 a);
+void carRumbleOnSkid(CarRumble* p, s32 a);
 void _ZN11LocalPlayer13applyControlsEv(Unk_ov002_0212d370* p);
 void _ZN6Player8placeCarEPK7MtxFx43(Unk_ov002_0212d370* p, Unk_020a58ac_Mtx* m);
 void _ZN6Player6updateEi(Unk_ov002_0212d370* p, s32 a);
@@ -122,11 +122,11 @@ static inline CarAudio* carAudioGetInstance() {
     return carAudio;
 }
 
-static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
-    if (data_020ffca4 == 0) {
-        data_020ffca4 = new Unk_020a79ac();
+static inline CarRumble* Unk_020a79ac_getInstance() {
+    if (carRumble == 0) {
+        carRumble = new CarRumble();
     }
-    return data_020ffca4;
+    return carRumble;
 }
 
 struct Unk_01fff43c_Vec : FxVec3 {
@@ -181,14 +181,14 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
         BOOL fast = v > 0x1666 || v < -0x1665;
         carAudioUpdateSkids(o, fast && p->unk_B4->onGround, b, c);
         if (fast && p->unk_B4->onGround) {
-            func_020a78ac(Unk_020a79ac_getInstance(), v);
+            carRumbleOnSkid(Unk_020a79ac_getInstance(), v);
         }
         if (p->unk_A0 > p->unk_D8) {
             p->unk_D8 = p->unk_A0;
         }
         if (p->unk_B4->atBounds && p->unk_B4->speedMagnitude > 0x2000 && p->unk_CC <= 0) {
             if (Unk_01fff43c_distance(Unk_01fff43c_pos(p), getPlayerCarMatrix(p)->unk_24) > 50) {
-                func_020a7614(Unk_020a79ac_getInstance(), 0x14000);
+                carRumbleOnImpact(Unk_020a79ac_getInstance(), 0x14000);
                 func_ov002_02116f7c(o);
                 p->unk_CC = 0x800;
             }

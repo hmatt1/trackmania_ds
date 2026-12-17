@@ -1,5 +1,5 @@
 // StateMachine (src/unk_0204288c.cpp, src/unk_02042a10.cpp) keeps 0x99 objects derived from GameState in a
-// table, each at its index; Unk_02042858 (src/unk_0204279c.cpp) is the one at index 0.
+// table, each at its index; BootState (src/unk_0204279c.cpp) is the one at index 0.
 // src/unk_020052cc.cpp calls setNextState on stateMachine. No instruction-mode pragmas: the including file
 // chooses.
 #ifndef UNK_02042AA4_H
@@ -10,9 +10,11 @@
 
 #include "unk_02042750.h"
 
-struct Unk_02042858 : GameState {
-    Unk_02042858();
-    virtual ~Unk_02042858();
+// EVIDENCE: state 0, the first of the table: enter fades to white; then it sets textTable's default language and
+//   does switchMode(0, 3, 1) (LoadSaveState). Was Unk_02042858.
+struct BootState : GameState {
+    BootState();
+    virtual ~BootState();
     virtual void enter(int arg);
     virtual void update(int arg);
 };

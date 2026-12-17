@@ -65,8 +65,8 @@ void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void NetworkErrorScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    s32 r = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 r = getItemMenu().ptr->update();
     if (!wirelessLayer->isMultiBootChild() && r == 1000) {
         NetworkGame* s = networkGame;
         s->unk_B3 = 0;

@@ -139,20 +139,20 @@ struct RecordingManager {
     u8 unk_00[0x18];
     RecordingManager();
     ~RecordingManager();
-    void func_0209d984();
+    void allocBuffer();
 };
 
-struct Unk_020a79ac {
-    virtual ~Unk_020a79ac();
+struct CarRumble {
+    virtual ~CarRumble();
     u8 unk_04[0x44];
-    Unk_020a79ac();
+    CarRumble();
 };
 
-struct Unk_027e0ba4 {
-    virtual ~Unk_027e0ba4();
+struct PadInput {
+    virtual ~PadInput();
     u8 unk_04[0x30];
     s32 unk_34;
-    Unk_027e0ba4();
+    PadInput();
 };
 
 struct PlayerCarList {
@@ -167,10 +167,10 @@ struct CameraManager {
     ~CameraManager();
 };
 
-struct Unk_027e0bb0 {
+struct TrackObjectSetup {
     u8 unk_00[0xc];
-    Unk_027e0bb0();
-    ~Unk_027e0bb0();
+    TrackObjectSetup();
+    ~TrackObjectSetup();
 };
 
 struct TrackScene {
@@ -200,11 +200,11 @@ extern TrackPieceCatalog* trackPieceCatalog;
 extern TrackLoader* trackLoader;
 extern VehicleConfig* vehicleConfig;
 extern RecordingManager* recordingManager;
-extern Unk_020a79ac* data_020ffca4;
-extern Unk_027e0ba4* data_027e0ba4;
+extern CarRumble* carRumble;
+extern PadInput* padInput;
 extern PlayerCarList* playerCarList;
 extern CameraManager* cameraManager;
-extern Unk_027e0bb0* data_027e0bb0;
+extern TrackObjectSetup* trackObjectSetup;
 extern TrackScene* trackScene;
 
 void audioManagerSetSoundsOn(AudioManager* self, u8 enable, fx32 fadeSeconds);
@@ -217,14 +217,14 @@ void func_0203d930(AudioManager* self);
 void raceSetupNextShuffledTrack(RaceSetup* p);
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 void raceSetupReset(RaceSetup* p);
-void func_020a7338(Unk_027e0ba4* p, int a, int b);
-void func_020a7518(Unk_027e0ba4* p);
-void func_020a75d0(Unk_020a79ac* p);
+void padInputSetKeys(PadInput* p, int a, int b);
+void padInputReset(PadInput* p);
+void carRumbleDisable(CarRumble* p);
 void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a);
 void raceTrackResetToStart(RaceTrack* p);
 void raceTrackLoad(RaceTrack* p);
 void raceHudLoadPalette(RaceHud* p);
-void func_ov002_0211e7ac(Unk_027e0bb0* p);
+void func_ov002_0211e7ac(TrackObjectSetup* p);
 Unk_02092458_Obj* playerManagerAddGhost(PlayerManager* p, BOOL a);
 Unk_02092458_Obj* playerManagerAddNetworkPlayer(PlayerManager* p);
 Unk_02092458_Obj* playerManagerAddLocalPlayer(PlayerManager* p);
@@ -311,8 +311,8 @@ void InGameMode::enter() {
     if (trackLoader == 0) {
         trackLoader = new TrackLoader();
     }
-    if (data_027e0ba4 == 0) {
-        data_027e0ba4 = new Unk_027e0ba4();
+    if (padInput == 0) {
+        padInput = new PadInput();
     }
     if (particleManager == 0) {
         particleManager = new ParticleManager();
@@ -320,8 +320,8 @@ void InGameMode::enter() {
     if (cameraManager == 0) {
         cameraManager = new CameraManager();
     }
-    if (data_027e0bb0 == 0) {
-        data_027e0bb0 = new Unk_027e0bb0();
+    if (trackObjectSetup == 0) {
+        trackObjectSetup = new TrackObjectSetup();
     }
     if (playerCarList == 0) {
         playerCarList = new PlayerCarList();
@@ -348,7 +348,7 @@ void InGameMode::enter() {
         recordingManager = new RecordingManager();
     }
     if (list->mode != 2 && list->mode != 4 && list->mode != 5) {
-        recordingManager->func_0209d984();
+        recordingManager->allocBuffer();
     }
     if (playerManager == 0) {
         playerManager = new PlayerManager();
@@ -407,7 +407,7 @@ void InGameMode::enter() {
     audioManagerLoadRaceSounds(audioManager, env, horn, mode);
     triggerList->unk_44 = 0;
     trackSceneLoad(trackScene);
-    func_ov002_0211e7ac(data_027e0bb0);
+    func_ov002_0211e7ac(trackObjectSetup);
     playerManagerLoadAll(playerManager);
     g->keepModel(NameId<GraphicsNames>("particles/spray"), 0);
     g->keepModel(NameId<GraphicsNames>("particles/finesmoke"), 0);
@@ -418,21 +418,21 @@ void InGameMode::enter() {
         raceTrack = new RaceTrack();
     }
     raceTrackLoad(raceTrack);
-    if (data_020ffca4 == 0) {
-        data_020ffca4 = new Unk_020a79ac();
+    if (carRumble == 0) {
+        carRumble = new CarRumble();
     }
     if (rec->unk_0F == 0) {
-        if (data_020ffca4 == 0) {
-            data_020ffca4 = new Unk_020a79ac();
+        if (carRumble == 0) {
+            carRumble = new CarRumble();
         }
-        func_020a75d0(data_020ffca4);
+        carRumbleDisable(carRumble);
     }
     stateMachine->loadAll(2);
-    Unk_027e0ba4* p = data_027e0ba4;
+    PadInput* p = padInput;
     Unk_02092458_308* q = ((Unk_02092458_308**)playerManagerGetLocalPlayer(playerManager)->unk_B4)[0xc2];
-    func_020a7518(p);
+    padInputReset(p);
     p->unk_34 = q->unk_1C;
-    func_020a7338(p, 0, 0);
+    padInputSetKeys(p, 0, 0);
     q->unk_10 = 1;
     RaceHud* r = raceHud;
     r->load();
@@ -464,10 +464,10 @@ void InGameMode::leave() {
     playerCarList = 0;
     delete cameraManager;
     cameraManager = 0;
-    delete data_027e0bb0;
-    data_027e0bb0 = 0;
-    delete data_027e0ba4;
-    data_027e0ba4 = 0;
+    delete trackObjectSetup;
+    trackObjectSetup = 0;
+    delete padInput;
+    padInput = 0;
     delete recordingManager;
     recordingManager = 0;
     clearPieces(trackPieceCatalog);
@@ -482,8 +482,8 @@ void InGameMode::leave() {
     audioManagerUnloadSounds(audioManager);
     delete playerManager;
     playerManager = 0;
-    delete data_020ffca4;
-    data_020ffca4 = 0;
+    delete carRumble;
+    carRumble = 0;
     application->releaseLayers();
     CollisionWorldHolder<CollisionWorldBase>::s_instance->removeAllShapes();
     GraphicsManagerBase* g = graphicsManager;

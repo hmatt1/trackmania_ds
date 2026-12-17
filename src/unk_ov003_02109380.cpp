@@ -85,8 +85,8 @@ void NetworkWarningScreen::updateScreen(int arg) {
         goTo(0x3c, 2, 0, 0, 1);
         return;
     }
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     if (key == 1001) {
         goTo(unk_58, 2, 0, 0, 1);
         return;

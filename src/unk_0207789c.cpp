@@ -1,6 +1,6 @@
 // 0x0207789c..0x02078244 (.text), .data 0x020e0740..0x020e0774: one translation unit, Thumb.
 //
-// Unk_02077d68, the graphics manager's character areas (src/unk_02077d68.h): a character of an MapCharacters is
+// CharArea, the graphics manager's character areas (src/unk_02077d68.h): a character of an MapCharacters is
 // copied into a free slot of the area the first time it is asked for and shared by count after that; a slot whose
 // count reaches 0 is given back to its characters object and freed. The functions come in the reverse of their
 // order here, then the copies of the vector of counted pointers.
@@ -11,116 +11,123 @@
 #include "unk_02046e5c.h"
 #include "unk_02077d68.h"
 
-Unk_02077d68::Unk_02077d68()
-    : unk_00(0), unk_04(0), unk_14(0), unk_18(0), unk_1C(0), unk_20(0), unk_24(0), unk_28(0x20), unk_2C(-1) {}
+CharArea::CharArea()
+    : nextFree(0), counts(0), pendingReleases(0), firstFree(0), slotCount(0), vram(0), usedCount(0), slotSize(0x20), engine(-1) {}
 
-Unk_02077d68::~Unk_02077d68() { func_02077d18(this); }
+CharArea::~CharArea() { charAreaFree(this); }
 
 extern "C" {
 
-void func_02077d18(Unk_02077d68* p) {
-    delete[] p->unk_00;
-    delete[] p->unk_04;
-    delete[] p->unk_14;
-    p->unk_00 = 0;
-    p->unk_04 = 0;
-    p->unk_14 = 0;
-    p->unk_08.resize(0);
+// EVIDENCE: deletes the slot tables; the destructor calls it. Was func_02077d18.
+void charAreaFree(CharArea* p) {
+    delete[] p->nextFree;
+    delete[] p->counts;
+    delete[] p->pendingReleases;
+    p->nextFree = 0;
+    p->counts = 0;
+    p->pendingReleases = 0;
+    p->owners.resize(0);
 }
 
-void func_02077b94(Unk_02077d68* p, int engine, void* vram, u32 size, u32 slot, int first) {
+// EVIDENCE: cuts size bytes of VRAM into slots of slot bytes and makes the free list (GraphicsManager::setDisplayMode).
+//   Was func_02077b94.
+void charAreaInit(CharArea* p, int engine, void* vram, u32 size, u32 slot, int first) {
     if (size == 0) {
-        p->unk_1C = 0;
+        p->slotCount = 0;
         return;
     }
-    p->unk_28 = slot;
+    p->slotSize = slot;
     MI_CpuClear16(vram, slot);
-    p->unk_20 = (u8*)vram;
-    p->unk_1C = size / p->unk_28;
-    if (p->unk_1C > 0x400) {
-        p->unk_1C = 0x400;
+    p->vram = (u8*)vram;
+    p->slotCount = size / p->slotSize;
+    if (p->slotCount > 0x400) {
+        p->slotCount = 0x400;
     }
-    p->unk_00 = new u16[p->unk_1C];
-    p->unk_04 = new u32[p->unk_1C];
-    p->unk_08.resize(p->unk_1C);
-    p->unk_14 = new u16[p->unk_1C];
-    for (int i = 0; i < p->unk_1C; i++) {
-        p->unk_00[i] = i + 1;
-        p->unk_04[i] = 0;
-        p->unk_08[i] = 0;
-        p->unk_14[i] = 0;
+    p->nextFree = new u16[p->slotCount];
+    p->counts = new u32[p->slotCount];
+    p->owners.resize(p->slotCount);
+    p->pendingReleases = new u16[p->slotCount];
+    for (int i = 0; i < p->slotCount; i++) {
+        p->nextFree[i] = i + 1;
+        p->counts[i] = 0;
+        p->owners[i] = 0;
+        p->pendingReleases[i] = 0;
     }
-    p->unk_00[p->unk_1C - 1] = 0xffff;
-    p->unk_18 = first;
-    p->unk_2C = engine;
-    p->unk_24 = 0;
+    p->nextFree[p->slotCount - 1] = 0xffff;
+    p->firstFree = first;
+    p->engine = engine;
+    p->usedCount = 0;
 }
 
-u16 func_02077ae0(Unk_02077d68* p, MapCharacters* q, u16 n) {
-    if (p->unk_1C == 0) {
+// EVIDENCE: takes a free slot and DMAs character n of q into it; returns the slot (0xffff: full). Was func_02077ae0.
+u16 charAreaAdd(CharArea* p, MapCharacters* q, u16 n) {
+    if (p->slotCount == 0) {
         return 0xffff;
     }
-    u16 i = p->unk_18;
+    u16 i = p->firstFree;
     if (i == 0xffff) {
         return i;
     }
-    p->unk_18 = p->unk_00[i];
-    p->unk_04[i] = 1;
-    p->unk_08.at(i) = q;
-    q->func_02071898(p->unk_2C, n, i);
-    u32 size = p->unk_28;
-    MI_DmaCopy16(3, q->unk_18->unk_14 + n * size, p->unk_20 + i * size, size);
-    p->unk_24++;
+    p->firstFree = p->nextFree[i];
+    p->counts[i] = 1;
+    p->owners.at(i) = q;
+    q->func_02071898(p->engine, n, i);
+    u32 size = p->slotSize;
+    MI_DmaCopy16(3, q->unk_18->unk_14 + n * size, p->vram + i * size, size);
+    p->usedCount++;
     return i;
 }
 
-void func_02077a34(Unk_02077d68* p, u16 i, BOOL later) {
+// EVIDENCE: takes one user off slot i (or, later, counts it for charAreaFlushReleases); frees the slot at 0. Was
+//   func_02077a34.
+void charAreaRelease(CharArea* p, u16 i, BOOL later) {
     if (i == 0xffff) {
         return;
     }
     if (later) {
-        p->unk_14[i]++;
+        p->pendingReleases[i]++;
         return;
     }
-    if (p->unk_04[i] != 0) {
-        if (--p->unk_04[i] == 0) {
-            RefPtr<MapCharacters>& r = p->unk_08.at(i);
-            r->func_02071868(p->unk_2C, i);
+    if (p->counts[i] != 0) {
+        if (--p->counts[i] == 0) {
+            RefPtr<MapCharacters>& r = p->owners.at(i);
+            r->func_02071868(p->engine, i);
             r = 0;
-            p->unk_00[i] = p->unk_18;
-            p->unk_18 = i;
-            p->unk_24--;
+            p->nextFree[i] = p->firstFree;
+            p->firstFree = i;
+            p->usedCount--;
             if (i != 0) {
-                MI_CpuClear16(p->unk_20, p->unk_28);
+                MI_CpuClear16(p->vram, p->slotSize);
             }
         }
     }
 }
 
-static inline void Unk_02077d68_free(Unk_02077d68* p, u16 i) {
-    p->unk_08.at(i)->func_02071868(p->unk_2C, i);
-    p->unk_08.at(i) = 0;
-    p->unk_00[i] = p->unk_18;
-    p->unk_18 = i;
-    p->unk_24--;
+static inline void Unk_02077d68_free(CharArea* p, u16 i) {
+    p->owners.at(i)->func_02071868(p->engine, i);
+    p->owners.at(i) = 0;
+    p->nextFree[i] = p->firstFree;
+    p->firstFree = i;
+    p->usedCount--;
     if (i != 0) {
-        MI_CpuClear16(p->unk_20, p->unk_28);
+        MI_CpuClear16(p->vram, p->slotSize);
     }
 }
 
-void func_02077968(Unk_02077d68* p) {
-    u16* q = p->unk_14;
-    for (u32 i = 0; i < p->unk_1C; q++, i++) {
+// EVIDENCE: applies the releases counted in pendingReleases. Was func_02077968.
+void charAreaFlushReleases(CharArea* p) {
+    u16* q = p->pendingReleases;
+    for (u32 i = 0; i < p->slotCount; q++, i++) {
         if (*q != 0) {
-            p->unk_04[i] -= *q;
-            if (p->unk_04[i] == 0) {
-                p->unk_08.at(i)->func_02071868(p->unk_2C, (u16)i);
-                p->unk_08.at(i) = 0;
-                p->unk_00[i] = p->unk_18;
-                p->unk_18 = i;
-                p->unk_24--;
+            p->counts[i] -= *q;
+            if (p->counts[i] == 0) {
+                p->owners.at(i)->func_02071868(p->engine, (u16)i);
+                p->owners.at(i) = 0;
+                p->nextFree[i] = p->firstFree;
+                p->firstFree = i;
+                p->usedCount--;
                 if (i != 0) {
-                    MI_CpuClear16(p->unk_20, p->unk_28);
+                    MI_CpuClear16(p->vram, p->slotSize);
                 }
             }
             *q = 0;
@@ -128,18 +135,20 @@ void func_02077968(Unk_02077d68* p) {
     }
 }
 
-void func_02077944(Unk_02077d68* p) {
-    for (u32 i = 0; i < p->unk_1C; i++) {
-        func_0207789c(p, i);
+// EVIDENCE: frees every slot (charAreaFreeSlot). Was func_02077944.
+void charAreaClear(CharArea* p) {
+    for (u32 i = 0; i < p->slotCount; i++) {
+        charAreaFreeSlot(p, i);
     }
 }
 
-// REVISIT: func_02077944 is the only caller and a function called once is always inlined; the pragma stands for
+// REVISIT: charAreaClear is the only caller and a function called once is always inlined; the pragma stands for
 // whatever kept it out of line in the original.
 #pragma auto_inline off
-void func_0207789c(Unk_02077d68* p, u16 i) {
-    if (i != 0 && i != 0xffff && p->unk_04 != 0 && p->unk_04[i] != 0) {
-        p->unk_04[i] = 0;
+// EVIDENCE: frees slot i whatever its count (not slot 0). Was func_0207789c.
+void charAreaFreeSlot(CharArea* p, u16 i) {
+    if (i != 0 && i != 0xffff && p->counts != 0 && p->counts[i] != 0) {
+        p->counts[i] = 0;
         Unk_02077d68_free(p, i);
     }
 }

@@ -1,6 +1,6 @@
 // 0x020a759c..0x020a7a0c (.text), 0x020e2074..0x020e2084 (.data), 0x020ffca4 (.bss): one translation unit, ARM.
 //
-// Unk_020a79ac (data_020ffca4): the rumbles the game asks of the Rumble Pak (src/unk_02091cd0.h). It keeps one
+// CarRumble (carRumble): the rumbles the game asks of the Rumble Pak (src/unk_02091cd0.h). It keeps one
 // pulse set, which it fills and hands to the Rumble Pak's vf2. The functions come in the reverse of their order
 // here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -14,38 +14,42 @@ struct Unk_020a759c_Rec {
     u8 rumble;  // See src/unk_02042600.h (Profile). Was unk_0F.
 };
 
-struct Unk_020a79ac {
+// EVIDENCE: the car's rumbles: the car physics asks for one on the rumble surface (carRumbleOnRumbleStrip), when
+//   braking (carRumbleOnBrake), when skidding fast (carRumbleOnSkid) and on hitting the bounds (carRumbleOnImpact);
+//   off unless the profile's rumble option is set (carRumbleApplyOption, carRumbleDisable). Was Unk_020a79ac.
+struct CarRumble {
     Unk_02091cd0_Pulses unk_04;
     s32 unk_40;  // counts down
-    u8 unk_44;   // off
+    u8 disabled;  // EVIDENCE: set by carRumbleDisable, cleared by carRumbleApplyOption when the profile has rumble on; every request is ignored while set. Was unk_44.
     u8 unk_45;
     u8 unk_46;
 
-    Unk_020a79ac();
-    virtual ~Unk_020a79ac();
+    CarRumble();
+    virtual ~CarRumble();
 };
 
 // Made on first use by unk_020052cc.cpp and unk_01fff43c.cpp.
 extern "C" {
-Unk_020a79ac* data_020ffca4;
+// EVIDENCE: the one CarRumble. Was data_020ffca4.
+CarRumble* carRumble;
 }
 
 extern "C" {
-void func_020a759c(Unk_020a79ac* p);
-void func_020a75d0(Unk_020a79ac* p);
-void func_020a7614(Unk_020a79ac* p, s32 a);
-void func_020a76c8(Unk_020a79ac* p);
-void func_020a7704(Unk_020a79ac* p, s32 a, u8 b, u8 c, u8 d);
-void func_020a78ac(Unk_020a79ac* p, s32 a);
-void func_020a78cc(Unk_020a79ac* p, s32 a);
-void func_020a78ec(Unk_020a79ac* p, s32 a);
+void carRumbleApplyOption(CarRumble* p);
+void carRumbleDisable(CarRumble* p);
+void carRumbleOnImpact(CarRumble* p, s32 a);
+void carRumbleStop(CarRumble* p);
+void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d);
+void carRumbleOnSkid(CarRumble* p, s32 a);
+void carRumbleOnBrake(CarRumble* p, s32 a);
+void carRumbleOnRumbleStrip(CarRumble* p, s32 a);
 }
 
 #include <nitro/code32.h>
 
-Unk_020a79ac::Unk_020a79ac() {
+CarRumble::CarRumble() {
     unk_40 = 0;
-    unk_44 = 0;
+    disabled = 0;
     unk_45 = 0;
     unk_04.unk_00 = 2;
     unk_04.unk_38 = 50000;
@@ -55,24 +59,30 @@ Unk_020a79ac::Unk_020a79ac() {
     }
 }
 
-Unk_020a79ac::~Unk_020a79ac() {
-    func_020a76c8(this);
+CarRumble::~CarRumble() {
+    carRumbleStop(this);
 }
 
-void func_020a78ec(Unk_020a79ac* p, s32 a) {
-    func_020a7704(p, a, 1, 0, 0);
+// EVIDENCE: CarPhysics asks for it while a wheel is on SURFACE_RUMBLE (src/unk_020a58ac.cpp). Was func_020a78ec.
+void carRumbleOnRumbleStrip(CarRumble* p, s32 a) {
+    carRumbleShake(p, a, 1, 0, 0);
 }
 
-void func_020a78cc(Unk_020a79ac* p, s32 a) {
-    func_020a7704(p, a, 0, 1, 0);
+// EVIDENCE: CarPhysics asks for it while the gearbox brakes. Was func_020a78cc.
+void carRumbleOnBrake(CarRumble* p, s32 a) {
+    carRumbleShake(p, a, 0, 1, 0);
 }
 
-void func_020a78ac(Unk_020a79ac* p, s32 a) {
-    func_020a7704(p, a, 0, 1, 1);
+// EVIDENCE: LocalPlayer's update asks for it while the car skids fast on the ground (src/unk_01fff43c.cpp). Was
+//   func_020a78ac.
+void carRumbleOnSkid(CarRumble* p, s32 a) {
+    carRumbleShake(p, a, 0, 1, 1);
 }
 
-void func_020a7704(Unk_020a79ac* p, s32 a, u8 b, u8 c, u8 d) {
-    if (p->unk_44 != 0) {
+// EVIDENCE: the common rumble: a pulse set from the speed a and the kind (b strip, c brake, d skid) handed to the
+//   Rumble Pak's vf2. Was func_020a7704.
+void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
+    if (p->disabled != 0) {
         return;
     }
     if (!Unk_02091cd0_get()->vf4()) {
@@ -125,7 +135,9 @@ void func_020a7704(Unk_020a79ac* p, s32 a, u8 b, u8 c, u8 d) {
     }
 }
 
-void func_020a76c8(Unk_020a79ac* p) {
+// EVIDENCE: the Rumble Pak's vf3 (stop); CarPhysics calls it when no rumble is asked for, the pause and test drive
+//   screens on leaving. Was func_020a76c8.
+void carRumbleStop(CarRumble* p) {
     Unk_02091cd0_get()->vf3();
     p->unk_45 = 0;
     if (p->unk_40 != 0) {
@@ -133,8 +145,9 @@ void func_020a76c8(Unk_020a79ac* p) {
     }
 }
 
-void func_020a7614(Unk_020a79ac* p, s32 a) {
-    if (p->unk_44 != 0) {
+// EVIDENCE: a full pulse; LocalPlayer's update asks for it when the car hits the bounds fast. Was func_020a7614.
+void carRumbleOnImpact(CarRumble* p, s32 a) {
+    if (p->disabled != 0) {
         return;
     }
     if (!Unk_02091cd0_get()->vf4()) {
@@ -154,14 +167,18 @@ void func_020a7614(Unk_020a79ac* p, s32 a) {
     p->unk_40 = 2;
 }
 
-void func_020a75d0(Unk_020a79ac* p) {
-    func_020a76c8(p);
-    p->unk_44 = 1;
+// EVIDENCE: stops and sets disabled; InGameMode::enter calls it when the profile's rumble option is off. Was
+//   func_020a75d0.
+void carRumbleDisable(CarRumble* p) {
+    carRumbleStop(p);
+    p->disabled = 1;
 }
 
-void func_020a759c(Unk_020a79ac* p) {
+// EVIDENCE: clears disabled when the profile's rumble option is on; RaceState calls it at the start. Was
+//   func_020a759c.
+void carRumbleApplyOption(CarRumble* p) {
     SaveTables* t = saveTables;
     if (((Unk_020a759c_Rec*)t->tables[t->profile * 3].table)->rumble != 0) {
-        p->unk_44 = 0;
+        p->disabled = 0;
     }
 }

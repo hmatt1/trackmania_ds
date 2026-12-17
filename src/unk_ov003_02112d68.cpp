@@ -33,7 +33,7 @@ extern MenuState* menuState;
 
 void profileSetCarSkin(Profile* p, u32 i, s32 v);
 u32 profileGetCarSkins(Profile* p);
-void func_020b0750(char* s);
+void keyboardFilterText(char* s);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
@@ -298,8 +298,8 @@ static inline u32 get_8f0(NetworkGame* g, int i) {
 void NetworkLobbyScreen::updateScreen(int arg) {
     WirelessLayerBase* net = wirelessLayer;
     func_ov003_02111908(this);
-    func_020d0714()->update();
-    s32 btn = func_020d06f4()->update();
+    getTitleMenu()->update();
+    s32 btn = getItemMenu()->update();
     if (btn != -1 && choice == -1) {
         choice = btn;
     }
@@ -313,7 +313,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
         case 2:
             handleMessages();
             if (slidingOut) {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if ((!err && choice == 1001) || inactive) {
                         if (!inactive) {
                             return;
@@ -344,7 +344,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if (updatePlayerNames()) {
                         net->end();
                         networkGame->downloadPlay = 0;
@@ -357,8 +357,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             net->end();
                         }
                         slidingOut = 1;
-                        func_020d06f4()->slideOut(0xc);
-                        func_020d0714()->slideOut(0xc);
+                        getItemMenu()->slideOut(0xc);
+                        getTitleMenu()->slideOut(0xc);
                         return;
                     } else if (choice == 1000 || net->getOtherPlayerCount() == 3) {
                         if (net->getOtherPlayerCount() == 0) {
@@ -367,8 +367,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             if (net->requestStart()) {
                                 slidingOut = 1;
                                 canStart = 0;
-                                func_020d06f4()->slideOut(0xc);
-                                func_020d0714()->slideOut(0xc);
+                                getItemMenu()->slideOut(0xc);
+                                getTitleMenu()->slideOut(0xc);
                             }
                         } else {
                             choice = -1;
@@ -379,7 +379,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 3:
             if (slidingOut) {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if ((!err && choice == 1001) || inactive) {
                         if (inactive) {
                             hideAll();
@@ -413,25 +413,25 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     return;
                 }
             } else {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     updateGameList();
                     if (choice == 1000) {
-                        choice = get_cur_id(func_020d06f4().ptr);
+                        choice = get_cur_id(getItemMenu().ptr);
                     }
                     if ((!err && choice == 1001) || inactive) {
                         if (choice == 1001) {
                             net->end();
                         }
                         slidingOut = 1;
-                        func_020d06f4()->slideOut(0xc);
-                        func_020d0714()->slideOut(0xc);
+                        getItemMenu()->slideOut(0xc);
+                        getTitleMenu()->slideOut(0xc);
                         return;
                     } else if (choice >= 0 && choice < 4) {
                         net->getParentName(rowParent[choice], (char*)hostName, 0x40);
-                        func_020b0750((char*)hostName);
+                        keyboardFilterText((char*)hostName);
                         if (net->selectParent(rowParent[choice])) {
                             slidingOut = 1;
-                            func_020d06f4()->slideOut(0xc);
+                            getItemMenu()->slideOut(0xc);
                         } else {
                             choice = -1;
                         }
@@ -442,7 +442,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 4:
             if (slidingOut) {
-                BOOL anim = func_020d06f4()->root->isAnyMoving();
+                BOOL anim = getItemMenu()->root->isAnyMoving();
                 if (!anim) {
                     if ((!err && choice == 1001) || inactive) {
                         if (inactive) {
@@ -491,14 +491,14 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if ((!err && choice == 1001) || inactive) {
                         if (choice == 1001) {
                             net->end();
                         }
                         slidingOut = 1;
-                        func_020d06f4()->slideOut(0xc);
-                        func_020d0714()->slideOut(0xc);
+                        getItemMenu()->slideOut(0xc);
+                        getTitleMenu()->slideOut(0xc);
                     } else if (netState == 1) {
                         slidingOut = 1;
                     }
@@ -515,7 +515,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 5:
             if (slidingOut) {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if (((!err && choice == 1001) || inactive) && inactive) {
                         hideAll();
                         if (!isDownloadPlay && choice == 1001) {
@@ -529,14 +529,14 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if ((!err && choice == 1001) || inactive) {
                         if (choice == 1001) {
                             net->end();
                         }
                         slidingOut = 1;
-                        func_020d06f4()->slideOut(0xc);
-                        func_020d0714()->slideOut(0xc);
+                        getItemMenu()->slideOut(0xc);
+                        getTitleMenu()->slideOut(0xc);
                         return;
                     }
                     handleMessages();
@@ -546,7 +546,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 6:
             if (slidingOut) {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if (((!err && choice == 1001) || inactive) && inactive) {
                         hideAll();
                         if (!isDownloadPlay && choice == 1001) {
@@ -559,14 +559,14 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if ((!err && choice == 1001) || inactive) {
                         if (choice == 1001) {
                             net->end();
                         }
                         slidingOut = 1;
-                        func_020d06f4()->slideOut(0xc);
-                        func_020d0714()->slideOut(0xc);
+                        getItemMenu()->slideOut(0xc);
+                        getTitleMenu()->slideOut(0xc);
                     } else if (net->isReadyToStart()) {
                         if (!isDownloadPlay) {
                             net->updateGameInfo(1);
@@ -590,7 +590,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 7:
             if (slidingOut) {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if (((!err && choice == 1001) || inactive) && inactive) {
                         hideAll();
                         if (!isDownloadPlay && choice == 1001) {
@@ -603,14 +603,14 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if ((!err && choice == 1001) || inactive) {
                         if (choice == 1001) {
                             net->end();
                         }
                         slidingOut = 1;
-                        func_020d06f4()->slideOut(0xc);
-                        func_020d0714()->slideOut(0xc);
+                        getItemMenu()->slideOut(0xc);
+                        getTitleMenu()->slideOut(0xc);
                     } else {
                         handleMessages();
                         if ((playerInfoMask & net->getPlayerMask()) == net->getPlayerMask()) {
@@ -647,7 +647,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             break;
         case 8:
             if (slidingOut) {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if ((!err && choice == 1001) || inactive) {
                         if (inactive) {
                             hideAll();
@@ -672,18 +672,18 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                 }
             } else {
-                if (!func_020d06f4()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving()) {
                     if ((!err && choice == 1001) || inactive) {
                         if (choice == 1001) {
                             net->end();
                         }
                         slidingOut = 1;
-                        func_020d06f4()->slideOut(0xc);
-                        func_020d0714()->slideOut(0xc);
+                        getItemMenu()->slideOut(0xc);
+                        getTitleMenu()->slideOut(0xc);
                         return;
                     } else if (net->getPendingSendCount() == 0) {
                         slidingOut = 1;
-                        func_020d06f4()->slideOut(0xc);
+                        getItemMenu()->slideOut(0xc);
                     }
                 }
             }
@@ -707,8 +707,8 @@ void NetworkLobbyScreen::handleMessages() {
         switch (msg->type) {
             case 1:
                 slidingOut = 1;
-                func_020d06f4()->slideOut(0xc);
-                func_020d0714()->slideOut(0xc);
+                getItemMenu()->slideOut(0xc);
+                getTitleMenu()->slideOut(0xc);
                 step = 8;
                 done = 1;
                 break;
@@ -834,7 +834,7 @@ static void setLobbyDownloadInfo() {
 
 void NetworkLobbyScreen::updateGameList() {
     WirelessLayerBase* net = wirelessLayer;
-    s32 curId = get_cur_id(func_020d06f4().ptr);
+    s32 curId = get_cur_id(getItemMenu().ptr);
     u8 hasSel = 0;
     int shown = 0;
     for (int i = 0; i < 4; i++) {
@@ -849,7 +849,7 @@ void NetworkLobbyScreen::updateGameList() {
         }
         char name[64];
         if (net->getParentName(i, name, 64)) {
-            func_020b0750(name);
+            keyboardFilterText(name);
             gameNameTexts[shown]->setText(name);
             gameButtons[shown]->setVisible(1);
             gameButtons[shown]->inputEnabled = 1;
@@ -861,7 +861,7 @@ void NetworkLobbyScreen::updateGameList() {
         }
     }
     if (curId >= shown) {
-        func_020d06f4()->selectNode(gameButtons[0]);
+        getItemMenu()->selectNode(gameButtons[0]);
     }
     waitChooseText->setVisible(shown == 0);
     chooseGameText->setVisible(shown != 0);
@@ -882,7 +882,7 @@ BOOL NetworkLobbyScreen::updatePlayerNames() {
                 left = 1;
             }
         }
-        func_020b0750(name);
+        keyboardFilterText(name);
         playerNameTexts[i]->setText(name);
     }
     return left;

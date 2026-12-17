@@ -19,7 +19,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_ov002_0212e598_Elem;
+struct TrackPiece;
 struct EditorGrid;
 struct EditorUi;
 struct UiSpriteTable;
@@ -48,8 +48,8 @@ MenuNode* makeBButton(UiSpriteTable* p, int i);
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(TextNode* p);
 
-Unk_ov002_0212e598_Elem* editorGridFindStart(EditorGrid* p);
-BOOL trackPieceIsMultilap(Unk_ov002_0212e598_Elem* elem);
+TrackPiece* editorGridFindStart(EditorGrid* p);
+BOOL trackPieceIsMultilap(TrackPiece* elem);
 void editorUiBlinkMeter(EditorUi* p, int arg);  // as src/unk_020c45f8.cpp calls it
 }
 
@@ -94,8 +94,8 @@ struct TrackSettingsScreen : MenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
-    void func_020c291c();
-    void func_020c2b8c();
+    void updateMedalTexts();
+    void showMedalRows();
 
     // REVISIT: inline for the order of its copies (D1, vf23, D0 at the start of the object); their bodies are read
     // at the end of the class, in ARM.
@@ -113,7 +113,7 @@ static inline void Unk_020c4580_setMode(u8* p) {
     g->unk_24A9 = b != 1;
 }
 
-// The three values' texts; both are inlined into func_020c291c. They are defined at the end of the file, the counts'
+// The three values' texts; both are inlined into updateMedalTexts. They are defined at the end of the file, the counts'
 // last: the string pool has "--" and "%d" before "--:--:--", and it is filled in the order the functions are
 // compiled, the file's last first.
 static void Unk_020c4580_count(u8 n, char* buf);
@@ -170,8 +170,8 @@ void TrackSettingsScreen::update(int arg) {
     }
     TrackInfo* g = &raceTrack->unk_0004;
     if (id == 0 && unk_F8 != unk_B8->choice) {
-        func_020c2b8c();
-        func_020c291c();
+        showMedalRows();
+        updateMedalTexts();
     }
     if (unk_F8 == 0 && g->authorTime != 0) {
         s32 min = g->authorTime;
@@ -182,14 +182,14 @@ void TrackSettingsScreen::update(int arg) {
             } else {
                 unk_FC[0] = unk_FC[1] - 0x19a;
             }
-            func_020c291c();
+            updateMedalTexts();
         } else if (cC4 < 1) {
             if (unk_FC[0] - 0x19a >= min) {
                 unk_FC[0] -= 0x19a;
             } else {
                 unk_FC[0] = min;
             }
-            func_020c291c();
+            updateMedalTexts();
         }
         u32 cC8 = unk_C8->choice;
         if (cC8 > 1) {
@@ -198,26 +198,26 @@ void TrackSettingsScreen::update(int arg) {
             } else {
                 unk_FC[1] = unk_FC[2] - 0x19a;
             }
-            func_020c291c();
+            updateMedalTexts();
         } else if (cC8 < 1) {
             if (unk_FC[1] - 0x19a >= unk_FC[0] + 0x19a) {
                 unk_FC[1] -= 0x19a;
             } else {
                 unk_FC[1] = unk_FC[0] + 0x19a;
             }
-            func_020c291c();
+            updateMedalTexts();
         }
         u32 cCC = unk_CC->choice;
         if (cCC > 1) {
             unk_FC[2] += 0x19a;
-            func_020c291c();
+            updateMedalTexts();
         } else if (cCC < 1) {
             if (unk_FC[2] - 0x19a >= unk_FC[1] + 0x19a) {
                 unk_FC[2] -= 0x19a;
             } else {
                 unk_FC[2] = unk_FC[1] + 0x19a;
             }
-            func_020c291c();
+            updateMedalTexts();
         }
     } else if (unk_F8 == 1 && g->unk_02 != 0xff) {
         u32 min = g->unk_02;
@@ -226,36 +226,36 @@ void TrackSettingsScreen::update(int arg) {
             if (unk_108[0] + 1 <= unk_108[1]) {
                 unk_108[0] = unk_108[0] + 1;
             }
-            func_020c291c();
+            updateMedalTexts();
         } else if (cD0 < 1) {
             if (unk_108[0] - 1 >= (s32)min) {
                 unk_108[0] = unk_108[0] - 1;
             }
-            func_020c291c();
+            updateMedalTexts();
         }
         u32 cD4 = unk_D4->choice;
         if (cD4 > 1) {
             if (unk_108[1] + 1 <= unk_108[2]) {
                 unk_108[1] = unk_108[1] + 1;
             }
-            func_020c291c();
+            updateMedalTexts();
         } else if (cD4 < 1) {
             if (unk_108[1] - 1 >= unk_108[0]) {
                 unk_108[1] = unk_108[1] - 1;
             }
-            func_020c291c();
+            updateMedalTexts();
         }
         u32 cD8 = unk_D8->choice;
         if (cD8 > 1) {
             if (unk_108[2] + 1 <= 0xfe) {
                 unk_108[2] = unk_108[2] + 1;
             }
-            func_020c291c();
+            updateMedalTexts();
         } else if (cD8 < 1) {
             if (unk_108[2] - 1 >= unk_108[1]) {
                 unk_108[2] = unk_108[2] - 1;
             }
-            func_020c291c();
+            updateMedalTexts();
         }
     }
 }
@@ -274,7 +274,7 @@ Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p) { return Unk_Ptr<MenuNode>(p); }
 void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     TrackInfo* g = &raceTrack->unk_0004;
-    Unk_ov002_0212e598_Elem* e = editorGridFindStart(editorGrid);
+    TrackPiece* e = editorGridFindStart(editorGrid);
     unk_10B = (e != 0 && trackPieceIsMultilap(e)) ? 1 : 0;
     if (unk_10B == 0) {
         g->lapCount = 1;
@@ -449,8 +449,8 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(func_0208f868(unk_E8.ptr));
     b.ptr->addNode(func_0208f868(unk_EC.ptr));
     b.ptr->addNode(func_0208f868(unk_F0.ptr));
-    func_020c291c();
-    func_020c2b8c();
+    updateMedalTexts();
+    showMedalRows();
 }
 
 void TrackSettingsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -471,7 +471,10 @@ void TrackSettingsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_F0 = 0;
 }
 
-void TrackSettingsScreen::func_020c2b8c() {
+// EVIDENCE: for the challenge type chosen (unk_B8: "RaceMode" 0, "PlatformMode" 1) shows the row of arrows of the
+//   three medal times (0) or of the three counts (1) and hides the other; vf4 calls it when the type changes. Was
+//   func_020c2b8c.
+void TrackSettingsScreen::showMedalRows() {
     unk_F8 = unk_B8->choice;
     switch (unk_F8) {
     case 0:
@@ -511,7 +514,9 @@ void TrackSettingsScreen::func_020c2b8c() {
     }
 }
 
-void TrackSettingsScreen::func_020c291c() {
+// EVIDENCE: writes the three medal values' texts (gold/silver/bronze times "%.2d:%.2d:%.2d", or the counts) after
+//   each arrow press; leave stores the times as the track's goldTime/silverTime/bronzeTime. Was func_020c291c.
+void TrackSettingsScreen::updateMedalTexts() {
     char buf[12];
     switch (unk_F8) {
     case 0:

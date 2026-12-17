@@ -10,7 +10,7 @@
 #include "unk_02070894.h"
 
 // EVIDENCE: the pool of Visual2dSprite, named "elVisual2dSprite" here. Was data_020fbef4.
-Unk_020fbef4 spritePool(0x1d6, "elVisual2dSprite");
+ObjectPool spritePool(0x1d6, "elVisual2dSprite");
 
 Visual2dSprite::Visual2dSprite()
     : scaleX(FX32_ONE), scaleY(FX32_ONE), x(0), y(0), rotation(0), width(0), height(0), cellCount(0),

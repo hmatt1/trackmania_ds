@@ -208,7 +208,7 @@ void MenuNode::addSprite(const NodeSprite& g) {
 }
 
 // Puts the sprites of this node and the nodes below on the layer.
-// EVIDENCE: makes the sprites (createNodeSpriteVisual), places them and adds them to the layer (func_02057ba4), then
+// EVIDENCE: makes the sprites (createNodeSpriteVisual), places them and adds them to the layer (addVisual), then
 //   the children's. Was func_0208d99c.
 void MenuNode::addToLayer(RefPtr<Layer> layer, s32 a, u8 b) {
     s32 depth = this->depth;
@@ -226,7 +226,7 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 a, u8 b) {
         s->depth = depth - g->depth;
         Unk_setPos(s, x + g->offset.x, y + g->offset.y);
         s->screen = a;
-        layer->func_02057ba4(s);
+        layer->addVisual(s);
         if (s->cell != 0xff) {
             s->unk_10 = visible;
         }
@@ -252,12 +252,12 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 a, u8 b) {
 }
 
 // Takes the sprites of this node and the nodes below off the layer.
-// EVIDENCE: takes the sprites of the node and its children off the layer (func_02057a10). Was func_0208d81c.
+// EVIDENCE: takes the sprites of the node and its children off the layer (removeVisual). Was func_0208d81c.
 void MenuNode::removeFromLayer(RefPtr<Layer> layer) {
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
         RefPtr<Visual2dSprite> s = g->sprite;
         if (s != 0) {
-            layer->func_02057a10(s);
+            layer->removeVisual(s);
             g->sprite = 0;
         }
     }

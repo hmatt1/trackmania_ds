@@ -31,14 +31,14 @@ struct RecordingManager {
 
     RecordingManager();
     ~RecordingManager();
-    void func_0209d984();
+    void allocBuffer();
     // EVIDENCE: news a CarRecording, keeps it in unk_00 and returns it. Was func_0209d858.
     Unk_Ptr<CarRecording> newRecording();
-    void func_0209d79c(int a, int b);
-    void func_0209d690(BOOL keep, BOOL b);
-    void func_0209d5dc();
-    void func_0209d5a0();
-    u8* func_0209d598(CarRecording* p);
+    void startRecordingIn(int a, int b);
+    void stopRecording(BOOL keep, BOOL b);
+    void startRecording();
+    void stepRecording();
+    u8* getSharedBuffer(CarRecording* p);
 };
 
 extern "C" {
@@ -54,7 +54,9 @@ RecordingManager::~RecordingManager() {
     delete[] unk_0C;
 }
 
-void RecordingManager::func_0209d984() {
+// EVIDENCE: news the shared write buffer unk_0C (data_020e1c40 bytes); InGameMode::enter calls it but in modes 2, 4
+//   and 5. Was func_0209d984.
+void RecordingManager::allocBuffer() {
     unk_0C = new u8[data_020e1c40];
 }
 
@@ -65,7 +67,9 @@ Unk_Ptr<CarRecording> RecordingManager::newRecording() {
 
 // REVISIT: `a` is declared int and passed on as the buffer through a cast; its real type (and so this function's
 // mangled name) is probably a pointer.
-void RecordingManager::func_0209d79c(int a, int b) {
+// EVIDENCE: makes the current recording unk_10 if there is none (CarRecording::begin mode 0, write, into buffer a
+//   of size b) and rewinds and resumes it; the race states call it (0, 0) at the start. Was func_0209d79c.
+void RecordingManager::startRecordingIn(int a, int b) {
     if (unk_10.ptr == 0) {
         unk_10 = new CarRecording();
         unk_10.ptr->begin(0, (u8*)a, b);
@@ -74,7 +78,9 @@ void RecordingManager::func_0209d79c(int a, int b) {
     unk_10.ptr->resume();
 }
 
-void RecordingManager::func_0209d690(BOOL keep, BOOL b) {
+// EVIDENCE: ends the current recording (begin mode 1, read) and, with keep, keeps it as the last race's (unk_14,
+//   what a ghost of index -1 plays); the result screens and HotSeatRace call it. Was func_0209d690.
+void RecordingManager::stopRecording(BOOL keep, BOOL b) {
     if (unk_10.ptr == 0) {
         return;
     }
@@ -89,7 +95,9 @@ void RecordingManager::func_0209d690(BOOL keep, BOOL b) {
     unk_10 = 0;
 }
 
-void RecordingManager::func_0209d5dc() {
+// EVIDENCE: as startRecordingIn with the shared buffer (begin(0, 0, 0)); the result screens' retry calls it. Was
+//   func_0209d5dc.
+void RecordingManager::startRecording() {
     if (unk_10.ptr == 0) {
         unk_10 = new CarRecording();
         unk_10.ptr->begin(0, 0, 0);
@@ -98,13 +106,16 @@ void RecordingManager::func_0209d5dc() {
     unk_10.ptr->resume();
 }
 
-void RecordingManager::func_0209d5a0() {
+// EVIDENCE: once a frame (src/unk_01fffa74.cpp): the current recording's stepFrame while the local player's unk_E6
+//   is set. Was func_0209d5a0.
+void RecordingManager::stepRecording() {
     PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     if (unk_10.ptr != 0 && e->unk_E6) {
         unk_10.ptr->stepFrame();
     }
 }
 
-u8* RecordingManager::func_0209d598(CarRecording* p) {
+// EVIDENCE: unk_0C; CarRecording takes it as its buffer when begun without one. Was func_0209d598.
+u8* RecordingManager::getSharedBuffer(CarRecording* p) {
     return unk_0C;
 }

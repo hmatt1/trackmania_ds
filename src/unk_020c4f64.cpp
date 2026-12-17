@@ -1,8 +1,8 @@
 // 0x020c4f64..0x020c5718 (.text), 0x020e3f18..0x020e4018 (.data): one translation unit, all ARM code.
 //
 // GhostSelectScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x58), derived from
-// MenuScreen (src/unk_020bb914.h), with a slot of its own (vf28). Its vf15 adds five items ("GhostAll", "GhostGold",
-// "GhostSilver", "GhostBronze", "GhostNone"), each with a time written as minutes:seconds:hundredths (func_020c4fac);
+// MenuScreen (src/unk_020bb914.h), with a slot of its own (addGhostItem, was vf28). Its vf15 adds five items ("GhostAll", "GhostGold",
+// "GhostSilver", "GhostBronze", "GhostNone"), each with a time written as minutes:seconds:hundredths (formatGhostTime);
 // its vf26 adds the title "SelectGhostTitle" and a text made by overlay 2. vf3 and vf5 tell the players (overlay 2's
 // playerManager) which of them are on. The functions come in the reverse of their order here, after the destructor's
 // copies.
@@ -61,9 +61,9 @@ struct GhostSelectScreen : MenuScreen {
     virtual void leave(int arg);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void vf28(const char* name, s32 a, fx32 time, MenuItems* items);
+    virtual void addGhostItem(const char* name, s32 a, fx32 time, MenuItems* items);
 
-    void func_020c4fac(fx32 time, char* buf);
+    void formatGhostTime(fx32 time, char* buf);
 };
 
 GhostSelectScreen::GhostSelectScreen() : MenuScreen(0x58), chosenGhost(0) {}
@@ -147,17 +147,19 @@ void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     s32 bronze;
     func_020c5174_inline(saveTables, raceSetup, &bronze);
     getGhostFinishTimes(&bronze, &silver, &gold);
-    vf28("GhostAll", 145, 0, items);
-    vf28("GhostGold", 144, gold, items);
-    vf28("GhostSilver", 143, silver, items);
-    vf28("GhostBronze", 142, bronze, items);
-    vf28("GhostNone", 0, 0, items);
+    addGhostItem("GhostAll", 145, 0, items);
+    addGhostItem("GhostGold", 144, gold, items);
+    addGhostItem("GhostSilver", 143, silver, items);
+    addGhostItem("GhostBronze", 142, bronze, items);
+    addGhostItem("GhostNone", 0, 0, items);
     p->unk_10 = 5;
     p->unk_18 = FX32_CONST(19);
     p->unk_1C = FX32_CONST(30);
 }
 
-void GhostSelectScreen::vf28(const char* name, s32 a, fx32 time, MenuItems* items) {
+// EVIDENCE: adds one ghost's item (its name, e.g. "GhostGold", and its time through formatGhostTime) to the list;
+//   vf15 calls it five times. Was vf28.
+void GhostSelectScreen::addGhostItem(const char* name, s32 a, fx32 time, MenuItems* items) {
     s32 b = 87;
     if (raceSetup->mode == 3) {
         b = 89;
@@ -167,7 +169,7 @@ void GhostSelectScreen::vf28(const char* name, s32 a, fx32 time, MenuItems* item
     item.unk_30 = a;
     item.unk_34.x = FX32_CONST(20);
     item.unk_34.y = FX32_CONST(19);
-    func_020c4fac(time, buf);
+    formatGhostTime(time, buf);
     copyString(item.unk_19, buf);
     item.unk_28.x = FX32_CONST(46);
     item.unk_28.y = 0;
@@ -179,7 +181,9 @@ void GhostSelectScreen::vf28(const char* name, s32 a, fx32 time, MenuItems* item
     items->push_back(item);
 }
 
-void GhostSelectScreen::func_020c4fac(fx32 time, char* buf) {
+// EVIDENCE: writes a ghost's time as "%.2d:%.2d:%.2d" (minutes, seconds, hundredths; "-" before a negative one,
+//   "-- :-- :--" for none). Was func_020c4fac.
+void GhostSelectScreen::formatGhostTime(fx32 time, char* buf) {
     BOOL negative = FALSE;
     if (time < 0) {
         time *= -1;

@@ -10,7 +10,7 @@
 #include "unk_020559dc.h"
 
 // EVIDENCE: the pool of Visual3d, named "elVisual3d". Was data_020f56f4.
-Unk_020fbef4 visual3dPool(0x136, "elVisual3d");
+ObjectPool visual3dPool(0x136, "elVisual3d");
 
 Visual3d::Visual3d()
     : unk_50(FX32_ONE), unk_54(FX32_ONE), unk_58(FX32_ONE), unk_60(0), unk_64(0), unk_68(0), unk_6C(0), unk_70(FX32_ONE),

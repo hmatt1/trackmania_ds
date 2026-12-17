@@ -22,7 +22,7 @@
 // REVISIT: src/unk_0209d598.cpp has the class; only what this file uses is declared.
 struct CarRecording;
 struct RecordingManager {
-    u8* func_0209d598(CarRecording* p);
+    u8* getSharedBuffer(CarRecording* p);
 };
 extern RecordingManager* recordingManager;
 extern u32 data_020e1c40;
@@ -115,7 +115,7 @@ void CarRecording::begin(s32 mode, u8* buf, u32 size) {
         return;
     }
     if (buf == 0) {
-        buffer = recordingManager->func_0209d598(this);
+        buffer = recordingManager->getSharedBuffer(this);
         bufferSize = data_020e1c40;
     } else {
         buffer = buf;

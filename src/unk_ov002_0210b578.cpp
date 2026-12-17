@@ -19,7 +19,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" Unk_020fbef4 particlePool;
+extern "C" ObjectPool particlePool;
 
 struct TrackScene {
     u8 unk_00[0x3c];
@@ -74,8 +74,8 @@ struct VisualParticle : Visual {
     VisualParticle();
     virtual ~VisualParticle();
 
-    static void* operator new(size_t size) { return func_0207a784(&particlePool, size, size); }
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&particlePool, p, size, size); }
+    static void* operator new(size_t size) { return poolAlloc(&particlePool, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&particlePool, p, size, size); }
 };
 
 extern "C" void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);

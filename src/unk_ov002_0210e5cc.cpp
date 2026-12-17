@@ -22,21 +22,21 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// src/unk_020437a0.cpp: a time in fx32 seconds that func_020437a0 moves on by a number of frames (down while unk_04
+// src/unk_020437a0.cpp: a time in fx32 seconds that advanceFrames moves on by a number of frames (down while countingDown
 // is set, not below 0).
-struct Unk_020437a0 {
-    fx32 unk_00;
-    u8 unk_04;
-    void func_020437a0(u32 a);
+struct Timer {
+    fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
+    u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
+    void advanceFrames(u32 a);
     // REVISIT: the two shapes of 0x0210e8ac/0x0210e8c4/0x0210eb60 (a store of the value just read); their real form
     // is not known.
     void countDown(fx32 t) {
-        unk_00 = t;
-        unk_04 = 1;
+        seconds = t;
+        countingDown = 1;
     }
     void countUp() {
-        unk_00 = 0;
-        unk_04 = 0;
+        seconds = 0;
+        countingDown = 0;
     }
 };
 
@@ -50,7 +50,7 @@ struct HudTimer {
     RefPtr<Visual2dSprite> unk_00[8];
     RefPtr<Visual2dSprite> unk_20;
     RefPtr<Layer> unk_24;
-    Unk_020437a0 time;  // EVIDENCE: the time the digits show (updateDigits: minutes, seconds, hundredths). Was unk_28.
+    Timer time;  // EVIDENCE: the time the digits show (updateDigits: minutes, seconds, hundredths). Was unk_28.
     s32 unk_30;  // the digits' first cell
     s32 unk_34;  // the separators' cell
     u8 shown;    // EVIDENCE: setShown stores it. Was unk_38.
@@ -69,7 +69,7 @@ struct HudTimer {
     void setDashes(int v);
     void update(s32 v);
     void setShown(u8 show);
-    void func_0210ebb4(const RefPtr<Layer>& layer);
+    void moveToLayer(const RefPtr<Layer>& layer);
     void removeSprites();
     // c and e are read as bytes from the stack (ldrb); b is not used. The callers (src/unk_020b1454.h,
     // src/unk_020b536c.cpp, src/unk_020bdbf0.cpp, src/unk_020c6010.cpp) still declare them int.
@@ -93,8 +93,8 @@ static const char* data_ov002_0212d214 = "Fonts/Cell/Font28";
 static const char* data_ov002_0212d210 = "Fonts/Cell/Font40";
 
 HudTimer::HudTimer() {
-    time.unk_00 = 0;
-    time.unk_04 = 0;
+    time.seconds = 0;
+    time.countingDown = 0;
     unk_30 = 15;
     unk_34 = 25;
     shown = 0;
@@ -111,7 +111,7 @@ HudTimer::HudTimer() {
 
 HudTimer::~HudTimer() {
     if (unk_24) {
-        func_0210ebb4(RefPtr<Layer>((Layer*)0));
+        moveToLayer(RefPtr<Layer>((Layer*)0));
     }
 }
 
@@ -159,7 +159,7 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
         }
         s->unk_10 = 1;
         if (layer) {
-            layer->func_02057ba4(s);
+            layer->addVisual(s);
         }
     }
     unk_24 = layer;
@@ -174,14 +174,14 @@ void HudTimer::removeSprites() {
     for (int i = 0; i < 8; i++) {
         if (unk_00[i]) {
             if (unk_24) {
-                unk_24->func_02057a10(unk_00[i]);
+                unk_24->removeVisual(unk_00[i]);
             }
             unk_00[i] = (Visual2dSprite*)0;
         }
     }
     if (unk_20) {
         if (unk_24) {
-            unk_24->func_02057a10(unk_20);
+            unk_24->removeVisual(unk_20);
         }
     }
     unk_20 = (Visual2dSprite*)0;
@@ -190,27 +190,29 @@ void HudTimer::removeSprites() {
     running = 0;
 }
 
-void HudTimer::func_0210ebb4(const RefPtr<Layer>& layer) {
+// EVIDENCE: moves the digit sprites (and the backing) from the layer they are on to layer (removeVisual/addVisual);
+//   the destructor passes none. Was func_0210ebb4.
+void HudTimer::moveToLayer(const RefPtr<Layer>& layer) {
     if (unk_24.ptr != layer.ptr) {
         if (unk_24) {
             for (int i = 0; i < 8; i++) {
                 if (unk_00[i]) {
-                    unk_24->func_02057a10(unk_00[i]);
+                    unk_24->removeVisual(unk_00[i]);
                 }
             }
             if (unk_20) {
-                unk_24->func_02057a10(unk_20);
+                unk_24->removeVisual(unk_20);
             }
         }
         unk_24 = layer;
         if (unk_24) {
             for (int i = 0; i < 8; i++) {
                 if (unk_00[i]) {
-                    unk_24->func_02057ba4(unk_00[i]);
+                    unk_24->addVisual(unk_00[i]);
                 }
             }
             if (unk_20) {
-                unk_24->func_02057ba4(unk_20);
+                unk_24->addVisual(unk_20);
             }
         }
     }
@@ -230,7 +232,7 @@ void hudTimerReset(HudTimer* p) {
         p->time.countDown(p->unk_50);
     } else {
         p->time.countUp();
-        p->time.unk_00 = p->unk_50;
+        p->time.seconds = p->unk_50;
     }
     if (p->unk_00[0]) {
         p->updateDigits();
@@ -263,7 +265,7 @@ Unk_Vec2 func_ov002_0210eb0c(int a) {
 //   Was func_0210e9ac.
 void HudTimer::update(s32 v) {
     if (running) {
-        time.func_020437a0(v);
+        time.advanceFrames(v);
     }
     if (unk_3C > 0) {
         unk_3C--;
@@ -332,27 +334,27 @@ void func_ov002_0210e908(HudTimer* p) {
 
 // EVIDENCE: stores the time and redraws. Was func_0210e8e0.
 void HudTimer::setTime(s32 v) {
-    time.unk_00 = v;
+    time.seconds = v;
     if (unk_40 == 0) {
         updateDigits();
     }
 }
 
-// EVIDENCE: keeps the time, counts it up (Unk_020437a0::countUp), no dashes. Was func_ov002_0210e8c4.
+// EVIDENCE: keeps the time, counts it up (Timer::countUp), no dashes. Was func_ov002_0210e8c4.
 void hudTimerSetCountUp(HudTimer* p) {
-    fx32 t = p->time.unk_00;
+    fx32 t = p->time.seconds;
     p->time.countUp();
-    p->time.unk_00 = t;
+    p->time.seconds = t;
     p->dashes = 0;
 }
 
 // EVIDENCE: keeps the time, counts it down (unk_04 = 1), shows dashes; raceHudRestart uses it for the start
 //   countdown. Was func_ov002_0210e8ac.
 void hudTimerSetCountDown(HudTimer* p) {
-    fx32 t = p->time.unk_00;
+    fx32 t = p->time.seconds;
     // REVISIT: volatile keeps the store of the value just read (the ROM has it).
-    *(volatile fx32*)&p->time.unk_00 = t;
-    p->time.unk_04 = 1;
+    *(volatile fx32*)&p->time.seconds = t;
+    p->time.countingDown = 1;
     p->dashes = 1;
 }
 
@@ -378,7 +380,7 @@ void HudTimer::updateDigits() {
         unk_00[6]->setCell(12);
         unk_00[7]->setCell(12);
     } else {
-        fx32 time = this->time.unk_00;
+        fx32 time = this->time.seconds;
         if (time < 0) {
             time = 0;
         } else if (time >= 0x176ffd7) {

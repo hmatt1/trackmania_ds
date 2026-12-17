@@ -30,10 +30,10 @@ extern "C" BOOL collideSphereTrimesh(CollisionShape* a, CollisionShape* b, Colli
 extern "C" void trimeshCreateGrid(TrimeshPrimitive* p, u32 a, u32 b, u32 c);
 
 // The shapes' pools (their files define them).
-extern "C" Unk_020fbef4 spherePrimitivePool;
-extern "C" Unk_020fbef4 box3dPrimitivePool;
-extern "C" Unk_020fbef4 plane3dPrimitivePool;
-extern "C" Unk_020fbef4 trimeshPrimitivePool;
+extern "C" ObjectPool spherePrimitivePool;
+extern "C" ObjectPool box3dPrimitivePool;
+extern "C" ObjectPool plane3dPrimitivePool;
+extern "C" ObjectPool trimeshPrimitivePool;
 extern "C" std::vector<u32> candidateTriangles;
 
 
@@ -50,13 +50,13 @@ ShapePairTest shapePairTests[4][4];
 struct SpherePrimitive : SphereShape {
     SpherePrimitive(fx32 r, u32 mask) : SphereShape(r, mask) {}
     virtual ~SpherePrimitive() {}
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&spherePrimitivePool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&spherePrimitivePool, p, size, size); }
 };
 
 struct Plane3dPrimitive : PlaneShape {
     Plane3dPrimitive(const VecFx32* n, fx32 d, u32 mask, s32 v) : PlaneShape(n, d, mask, v) {}
     virtual ~Plane3dPrimitive() {}
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&plane3dPrimitivePool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&plane3dPrimitivePool, p, size, size); }
 };
 
 struct Box3dPrimitive : BoxShape {
@@ -76,10 +76,10 @@ CollisionWorld::CollisionWorld() : unk_3C(0), unk_40(0) {
     shapePairTests[0][1].swap = 0;
     shapePairTests[0][2].test = collideSphereTrimesh;
     shapePairTests[0][2].swap = 0;
-    func_0207a6e4(&trimeshPrimitivePool, func_0207a784(&trimeshPrimitivePool, 0x2a0, 0x2a0), 0x2a0, 0x2a0);
-    func_0207a6e4(&box3dPrimitivePool, func_0207a784(&box3dPrimitivePool, 0x94, 0x94), 0x94, 0x94);
-    func_0207a6e4(&spherePrimitivePool, func_0207a784(&spherePrimitivePool, 0x68, 0x68), 0x68, 0x68);
-    func_0207a6e4(&plane3dPrimitivePool, func_0207a784(&plane3dPrimitivePool, 0x6c, 0x6c), 0x6c, 0x6c);
+    poolFree(&trimeshPrimitivePool, poolAlloc(&trimeshPrimitivePool, 0x2a0, 0x2a0), 0x2a0, 0x2a0);
+    poolFree(&box3dPrimitivePool, poolAlloc(&box3dPrimitivePool, 0x94, 0x94), 0x94, 0x94);
+    poolFree(&spherePrimitivePool, poolAlloc(&spherePrimitivePool, 0x68, 0x68), 0x68, 0x68);
+    poolFree(&plane3dPrimitivePool, poolAlloc(&plane3dPrimitivePool, 0x6c, 0x6c), 0x6c, 0x6c);
     candidateTriangles.reserve(0x100);
     shapes.reserve(0x40);
     queuedSegments.reserve(0x10);

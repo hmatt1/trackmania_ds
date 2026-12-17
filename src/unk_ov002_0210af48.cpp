@@ -18,7 +18,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" Unk_020fbef4 particlePool;
+extern "C" ObjectPool particlePool;
 
 // A particle (0x22 bytes), matching src/unk_02077390.h's Particle with its default constructor.
 struct Particle {

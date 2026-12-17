@@ -247,7 +247,7 @@ void MenuScreen::makeBackgrounds(int side) {
         }
         unk_88.ptr->func_02070a04(0, 1);
         unk_88.ptr->unk_10 = 1;
-        unk_B0.ptr->func_02057ba4(unk_88.ptr);
+        unk_B0.ptr->addVisual(unk_88.ptr);
     }
     if (unk_8C.ptr == 0 && topScreenBackground() && topScreenPalette()) {
         Visual2dMap::H h;
@@ -260,7 +260,7 @@ void MenuScreen::makeBackgrounds(int side) {
         }
         unk_8C.ptr->func_02070a04(0, 1);
         unk_8C.ptr->unk_10 = 1;
-        unk_B0.ptr->func_02057ba4(unk_8C.ptr);
+        unk_B0.ptr->addVisual(unk_8C.ptr);
     }
 }
 
@@ -268,11 +268,11 @@ void MenuScreen::makeBackgrounds(int side) {
 void MenuScreen::freeBackgrounds() {
     RefPtr<Layer> layer = application->getLayer(0);
     if (unk_88.ptr != 0) {
-        layer.ptr->func_02057a10(unk_88.ptr);
+        layer.ptr->removeVisual(unk_88.ptr);
     }
     unk_88 = (Visual2dMap*)0;
     if (unk_8C.ptr != 0) {
-        layer.ptr->func_02057a10(unk_8C.ptr);
+        layer.ptr->removeVisual(unk_8C.ptr);
     }
     unk_8C = (Visual2dMap*)0;
 }
@@ -379,7 +379,7 @@ static inline s32 Unk_selectedOf(Menu* m) {
 }
 
 void MenuScreen::updateScreen(int arg) {
-    func_020ba594().ptr->update();
+    getTitleMenu().ptr->update();
     Unk_Ptr<Menu> t = getItemMenu();
     u32 old = selected;
     s32 sel = Unk_selectedOf(t.get());

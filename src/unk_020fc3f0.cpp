@@ -9,4 +9,4 @@
 
 #include "unk_020578d4.h"
 
-Unk_020fbef4 data_020fc3f0(0x200, "elPooledString");
+ObjectPool data_020fc3f0(0x200, "elPooledString");

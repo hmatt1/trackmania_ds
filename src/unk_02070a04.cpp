@@ -9,7 +9,7 @@
 #include "unk_02047bfc.h"
 
 // EVIDENCE: the pool of Visual2dMap, named "elVisual2dMap". Was data_020fbf2c.
-Unk_020fbef4 mapPool(0x10, "elVisual2dMap");
+ObjectPool mapPool(0x10, "elVisual2dMap");
 
 Visual2dMap::Visual2dMap()
     : unk_14(0), unk_18(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), unk_34(2), unk_44(0, 0), unk_4C(0xff000, 0xc0000),

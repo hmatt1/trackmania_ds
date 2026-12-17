@@ -84,12 +84,12 @@ struct PackedFileIndex {
     void func_02088894(int d);
     void func_02088898(int h);
     void func_0208889c(int w);
-    s32 func_020888a0();
-    s32 func_020888a4();
-    void* func_020888a8();
-    u32* func_020888ac();
-    void* func_020888b0();
-    void func_020888b4(u32 a, void* v);
+    s32 wordByteSize();
+    s32 entryByteSize();
+    void* getNames();
+    u32* getEntryWords();
+    void* getEntries();
+    void listDir(u32 a, void* v);
     u32* find(const char* name);  // EVIDENCE: walks the tree by the path's parts and returns the entry's word (FileSystem::findPackedEntry). Was func_02088a48.
 };
 

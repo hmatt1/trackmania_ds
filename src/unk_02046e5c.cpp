@@ -57,17 +57,17 @@ struct TextureManager;
 struct VideoPlayer;
 
 extern "C" {
-// pools (func_0207a784 takes a block, func_0207a6e4 gives one back)
-extern Unk_020fbef4 mapPool;
-extern Unk_020fbef4 visual3dPool;
-extern Unk_020fbef4 data_020ff974;
-extern Unk_020fbef4 particlePool;
-extern Unk_020fbef4 particleContextPool;
-extern Unk_020fbef4 mapContextPool;
-extern Unk_020fbef4 visual3dContextPool;
-extern Unk_020fbef4 texturePool;
-extern Unk_020fbef4 extendedMapContextPool;
-void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b);
+// pools (poolAlloc takes a block, poolFree gives one back)
+extern ObjectPool mapPool;
+extern ObjectPool visual3dPool;
+extern ObjectPool data_020ff974;
+extern ObjectPool particlePool;
+extern ObjectPool particleContextPool;
+extern ObjectPool mapContextPool;
+extern ObjectPool visual3dContextPool;
+extern ObjectPool texturePool;
+extern ObjectPool extendedMapContextPool;
+void poolFree(ObjectPool* pool, void* p, u32 size, u32 b);
 
 extern u8 shininessTable[128];
 extern u16 subTextMap[64][32];
@@ -220,7 +220,7 @@ struct Unk_02057a08_Elem : Visual {
     RefPtr<Unk_02057a08_Elem> getNext();  // EVIDENCE: returns unk_14, the next element drawFrame draws. Was func_0204d558.
 };
 struct Layer;  // src/unk_0203df5c.h
-extern "C" Unk_02057a08_Elem** func_02057a0c(Layer* p);
+extern "C" Unk_02057a08_Elem** layerGetVisuals(Layer* p);
 extern "C" Unk_020f5724* data_020f5724;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
@@ -458,17 +458,17 @@ BOOL GraphicsManager::initialize() {
     setDisplayMode(1);
     G3_SwapBuffers(GX_SORTMODE_AUTO, GX_BUFFERMODE_W);
     getVideoPlayer();
-    func_0207a6e4(&spritePool, func_0207a784(&spritePool, 88, 88), 88, 88);
-    func_0207a6e4(&mapPool, func_0207a784(&mapPool, 120, 120), 120, 120);
-    func_0207a6e4(&visual3dPool, func_0207a784(&visual3dPool, 144, 144), 144, 144);
-    func_0207a6e4(&data_020ff974, func_0207a784(&data_020ff974, 76, 76), 76, 76);
-    func_0207a6e4(&particlePool, func_0207a784(&particlePool, 64, 64), 64, 64);
-    func_0207a6e4(&particleContextPool, func_0207a784(&particleContextPool, 44, 44), 44, 44);
-    func_0207a6e4(&mapContextPool, func_0207a784(&mapContextPool, 224, 224), 224, 224);
-    func_0207a6e4(&affineMapContextPool, func_0207a784(&affineMapContextPool, 128, 128), 128, 128);
-    func_0207a6e4(&spriteContextPool, func_0207a784(&spriteContextPool, 80, 80), 80, 80);
-    func_0207a6e4(&visual3dContextPool, func_0207a784(&visual3dContextPool, 120, 120), 120, 120);
-    func_0207a6e4(&texturePool, func_0207a784(&texturePool, 68, 68), 68, 68);
+    poolFree(&spritePool, poolAlloc(&spritePool, 88, 88), 88, 88);
+    poolFree(&mapPool, poolAlloc(&mapPool, 120, 120), 120, 120);
+    poolFree(&visual3dPool, poolAlloc(&visual3dPool, 144, 144), 144, 144);
+    poolFree(&data_020ff974, poolAlloc(&data_020ff974, 76, 76), 76, 76);
+    poolFree(&particlePool, poolAlloc(&particlePool, 64, 64), 64, 64);
+    poolFree(&particleContextPool, poolAlloc(&particleContextPool, 44, 44), 44, 44);
+    poolFree(&mapContextPool, poolAlloc(&mapContextPool, 224, 224), 224, 224);
+    poolFree(&affineMapContextPool, poolAlloc(&affineMapContextPool, 128, 128), 128, 128);
+    poolFree(&spriteContextPool, poolAlloc(&spriteContextPool, 80, 80), 80, 80);
+    poolFree(&visual3dContextPool, poolAlloc(&visual3dContextPool, 120, 120), 120, 120);
+    poolFree(&texturePool, poolAlloc(&texturePool, 68, 68), 68, 68);
     ResourceTable<MapPaletteTable>::reserve(32);
     ResourceTable<MapScreenTable>::reserve(32);
     ResourceTable<MapCharTable>::reserve(32);
@@ -518,7 +518,7 @@ void drawDebugRect(GXRgb color, int x, int y, int w, int h) {
 // Stand-in (nothing calls it; the link drops it) for code outside this file's matched functions that loaded
 // entries of the tables before modelExists..loadSprite did. It only fixes the order of the nine zero temporaries in .data
 // (0x020dd440..0x020dd460): the compiler sorts each batch of data objects by size with MSL's heapsort, so
-// equal-sized items come out in an order set by when each was created; func_0204c04c<T> creates table T's
+// equal-sized items come out in an order set by when each was created; addLoaded<T> creates table T's
 // temporary when the first function needing it is compiled. The ROM's order (e0 e4 d0 d4 c0 cc d8 c4 dc) comes
 // from this creation order (dc c4 e4 e0 d4 c0 d8 d0 cc) with this file's other data (it was d8 dc e4 c4 e0 cc d0 d4
 // c0 before the DTCM data_027e049c and graphicsManagerObject joined the batch, 2026-12-10): the permutation depends on
@@ -610,7 +610,7 @@ BOOL GraphicsManager::screenToWorldLine(u32 a, int px, int py, VecFx32* pNear, V
 
 // ======== 0x0204d2a4 .. 0x0204bf70: the resource-loading virtuals ========
 // Inlining: a function inlined into another does not get the calls in its own body inlined (addUser in
-// addUser, func_0204d208/func_0204d138 in get, func_0204d050_a/release/_c in animExists/modelExists); that is what
+// addUser, hasNamedEntry/makeEntry in get, func_0204d050_a/release/_c in animExists/modelExists); that is what
 // makes the copies of the small functions (size, capacity, the pointer's members, ...) and keeps strcpy a call.
 
 
@@ -793,7 +793,7 @@ void GraphicsManager::releaseKeptModels() {
     keptModels.clear();
 }
 
-Unk_02077d68* GraphicsManager::getCharArea(int a, int i) {
+CharArea* GraphicsManager::getCharArea(int a, int i) {
     if (a != 0) {
         return subCharAreas[i];
     }
@@ -896,8 +896,8 @@ void GraphicsManager::drawFrame() {
         }
         NNS_G3dGlb.prmViewPort =
             layer->viewportX1 | (layer->viewportY1 << 8) | (layer->viewportX2 << 16) | (layer->viewportY2 << 24);
-        Unk_02057a08_Elem** arr = func_02057a0c(layer);
-        u32 n = func_02057a08(layer);
+        Unk_02057a08_Elem** arr = layerGetVisuals(layer);
+        u32 n = layerGetVisualCount(layer);
         for (u32 i = 0; i < n; i++) {
             Unk_02057a08_Elem* e = arr[i];
             if (e == 0 || e->unk_04 != 3 || e->unk_10) {
@@ -1185,8 +1185,8 @@ void GraphicsManager::deleteContexts() {
     Unk_020f5724* p = data_020f5724;
     for (std::vector<Layer*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
         Layer* q = *it;
-        Unk_02057a08_Elem** arr = func_02057a0c(q);
-        u32 n = func_02057a08(q);
+        Unk_02057a08_Elem** arr = layerGetVisuals(q);
+        u32 n = layerGetVisualCount(q);
         for (u32 i = 0; i < n; i++) {
             Unk_02057a08_Elem* e = arr[i];
             if (e != 0) {
@@ -1229,8 +1229,8 @@ void GraphicsManager::setDisplayMode(int mode) {
         mainCharAreas[i] = subCharAreas[i] = 0;
     }
     for (int i = 0; i < 6; i++) {
-        func_02077944(&charAreas[i]);
-        func_02077d18(&charAreas[i]);
+        charAreaClear(&charAreas[i]);
+        charAreaFree(&charAreas[i]);
     }
     func_020783d4(&objPalettes[0]);
     func_020783d4(&objPalettes[1]);
@@ -1588,28 +1588,28 @@ void GraphicsManager::setDisplayMode(int mode) {
     if (subBgSize > 0x8000) {
         subBgSize = 0x8000;
     }
-    func_02077b94(&charAreas[0], 0, (void*)(HW_BG_VRAM + mainChar * 0x4000), mainBgSize, 32, 1);
-    func_02077b94(&charAreas[1], 1, (void*)(HW_DB_BG_VRAM + subChar * 0x4000), subBgSize, 32, 1);
+    charAreaInit(&charAreas[0], 0, (void*)(HW_BG_VRAM + mainChar * 0x4000), mainBgSize, 32, 1);
+    charAreaInit(&charAreas[1], 1, (void*)(HW_DB_BG_VRAM + subChar * 0x4000), subBgSize, 32, 1);
     for (int i = 0; i < 4; i++) {
         mainCharAreas[i] = &charAreas[0];
         subCharAreas[i] = &charAreas[1];
     }
     if (unk_90D) {
-        func_02077b94(&charAreas[2], 0, (void*)(HW_BG_VRAM + 0x10000), 0x8000, 32, 1);
+        charAreaInit(&charAreas[2], 0, (void*)(HW_BG_VRAM + 0x10000), 0x8000, 32, 1);
         mainCharAreas[3] = &charAreas[2];
     } else if (extendedBg[0]) {
-        func_02077b94(&charAreas[2], 0, (void*)HW_BG_VRAM, 0xc000, 64, 0);
-        func_02077b94(&charAreas[3], 0, (void*)(HW_BG_VRAM + 0x10000), 0xc000, 64, 0);
+        charAreaInit(&charAreas[2], 0, (void*)HW_BG_VRAM, 0xc000, 64, 0);
+        charAreaInit(&charAreas[3], 0, (void*)(HW_BG_VRAM + 0x10000), 0xc000, 64, 0);
         mainCharAreas[2] = &charAreas[2];
         mainCharAreas[3] = &charAreas[3];
         bitmapBgs[0] = new (extendedMapContextPool) Visual2dTileMapContextExtended(2);
     }
     if (unk_90C) {
-        func_02077b94(&charAreas[4], 1, (void*)(HW_DB_BG_VRAM + 0x4000), 0x8000, 32, 1);
+        charAreaInit(&charAreas[4], 1, (void*)(HW_DB_BG_VRAM + 0x4000), 0x8000, 32, 1);
         subCharAreas[2] = &charAreas[4];
     } else if (extendedBg[1]) {
-        func_02077b94(&charAreas[4], 1, (void*)HW_DB_BG_VRAM, 0xc000, 64, 0);
-        func_02077b94(&charAreas[5], 1, (void*)(HW_DB_BG_VRAM + 0x10000), 0xc000, 64, 0);
+        charAreaInit(&charAreas[4], 1, (void*)HW_DB_BG_VRAM, 0xc000, 64, 0);
+        charAreaInit(&charAreas[5], 1, (void*)(HW_DB_BG_VRAM + 0x10000), 0xc000, 64, 0);
         subCharAreas[2] = &charAreas[4];
         subCharAreas[3] = &charAreas[5];
         bitmapBgs[1] = new (extendedMapContextPool) Visual2dTileMapContextExtended(6);
@@ -1721,9 +1721,9 @@ void GraphicsManager::setupTextLayer() {
         }
     }
     for (int k = 0; k < 2; k++) {
-        Unk_02077d68* p = k != 0 ? subCharAreas[1] : mainCharAreas[1];
+        CharArea* p = k != 0 ? subCharAreas[1] : mainCharAreas[1];
         for (u32 n = 0; n < GlyphCount<int>::n; n++) {
-            func_02077ae0(p, font, n);
+            charAreaAdd(p, font, n);
         }
     }
     G2_SetBG1Offset(0, 0);
@@ -1879,14 +1879,14 @@ void GraphicsManager::printSubRight(int x, int y, int color, const char* fmt, ..
 }
 
 void GraphicsManager::setTextColor(u32 color, int sel) {
-    Unk_02077d68* t;
+    CharArea* t;
     if (sel) {
         t = subCharAreas[1];
     } else {
         t = mainCharAreas[1];
     }
     u8* buf = font->unk_18->unk_14;
-    u8* dst = t->unk_20;
+    u8* dst = t->vram;
     u8 lo = color & 15;
     u8 hi = lo << 4;
     u8 both = hi | lo;

@@ -277,16 +277,16 @@ struct TrackPiece {
     u32 shapeId;  // EVIDENCE: TrackPieceCatalog::getShapeId(id). Was unk_04.
     std::string modelPath;  // EVIDENCE: "Tracks/<env>/" + the catalog's model name (trackPieceSetPosition). Was unk_08.
     std::string lowModelPath;  // EVIDENCE: modelPath + "_low", kept if that model exists. Was unk_14.
-    NameId<GraphicsNames> unk_20;  // NOTE: "%s%d_dup" (modelPath, unk_24): the collision model's name (0x02108438)
-    u8 unk_24;
+    NameId<GraphicsNames> unk_20;  // NOTE: "%s%d_dup" (modelPath, dupIndex): the collision model's name (trackPieceSetDupCollision)
+    u8 dupIndex;  // EVIDENCE: the "%s%d_dup" collision variant (trackPieceSetDupCollision; raceTrackFillGrid gives neighbours of one kind different ones). Was unk_24.
     u8 checkpointNumber;  // EVIDENCE: RaceTrack numbers the checkpoint pieces into it (the "cp%d" triggers). Was unk_25.
     Unk_0210a098_Vec3 position;  // EVIDENCE: the world position (trackPieceSetPosition; gridPos = position / (32, 8, 32)). Was unk_28.
     VecFx32 gridPos;  // EVIDENCE: the grid cell: position.x / 32, .y / 8, .z / 32 (the bit stream's 6-bit x/y/z). Was unk_34.
-    Unk_0210a098_Vec3 unk_40;
-    Unk_0210a098_Vec3 unk_4C;
-    fx32 unk_58;
+    Unk_0210a098_Vec3 centreOffset;  // EVIDENCE: half the shape's size (in world units) turned by rotation (trackPieceUpdateCentre). Was unk_40.
+    Unk_0210a098_Vec3 centre;  // EVIDENCE: the centre in grid cells (model position + centreOffset, / 32, 8, 32); the detail level test measures from it. Was unk_4C.
+    fx32 size;  // EVIDENCE: the shape's larger side in cells (fx32), taken off the squared distance in the detail test. Was unk_58.
     u8 unk_5C;
-    s32 unk_60;
+    s32 detailLevel;  // EVIDENCE: the level trackPieceSetDetailLevel was given (0 for the near pieces, more by distance). Was unk_60.
     MtxFx43 unk_64;
     RefPtr<Visual3d> model;  // EVIDENCE: the visual of modelPath (trackPieceLoadModel). Was unk_94.
     RefPtr<Visual3d> lowModel;  // EVIDENCE: the visual of lowModelPath, made only if unk_A0. Was unk_98.
@@ -320,7 +320,7 @@ void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a);
 void trackPieceUpdateTransform(TrackPiece* e);
 void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& key);
 void trackPieceSetCollision(TrackPiece* e, int a);
-void func_ov002_02108c78(TrackPiece* e);
+void trackPieceUpdateCentre(TrackPiece* e);
 void trackPieceSetPosition(TrackPiece* e, VecFx32* pos);
 }
 
@@ -330,12 +330,12 @@ void trackPieceSetPosition(TrackPiece* e, VecFx32* pos);
 TrackPiece::TrackPiece(u32 id, VecFx32* pos, int c)
     : id(id),
       shapeId(trackPieceCatalog->getShapeId(id)),
-      unk_24(0),
+      dupIndex(0),
       checkpointNumber(0xff),
       position(*pos),
-      unk_58(0),
+      size(0),
       unk_5C(1),
-      unk_60(0),
+      detailLevel(0),
       rotation(c),
       collisionEnabled(0),
       raised(0),
@@ -355,10 +355,10 @@ TrackPiece::TrackPiece(u32 id, VecFx32* pos, int c)
 TrackPiece::TrackPiece(const TrackPiece& o)
     : id(o.id),
       shapeId(o.shapeId),
-      unk_24(0),
+      dupIndex(0),
       checkpointNumber(0xff),
       position(o.getUnk28()),
-      unk_58(o.unk_58),
+      size(o.size),
       unk_5C(o.unk_5C),
       rotation(o.rotation),
       collisionEnabled(0),
@@ -386,17 +386,17 @@ TrackPiece::~TrackPiece() {
     }
     Layer* layer = application->getLayer(1);
     if (lowModel.ptr != 0) {
-        layer->func_02057a10(lowModel.ptr);
+        layer->removeVisual(lowModel.ptr);
     }
     lowModel = 0;
-    layer->func_02057a10(model.ptr);
+    layer->removeVisual(model.ptr);
     model = 0;
     if (arrow.ptr != 0) {
-        layer->func_02057a10(arrow.ptr);
+        layer->removeVisual(arrow.ptr);
         arrow = 0;
     }
     if (arch.ptr != 0) {
-        layer->func_02057a10(arch.ptr);
+        layer->removeVisual(arch.ptr);
         arch = 0;
     }
 }
@@ -557,7 +557,9 @@ extern "C" void trackPiecePlace(TrackPiece* e, u8 rot, VecFx32* pos) {
     }
 }
 
-extern "C" void func_ov002_02108c78(TrackPiece* e) {
+// EVIDENCE: computes centre (in cells) and size from the shape and rotation; trackPieceUpdateTransform calls it last,
+//   RaceTrack's detail pass reads them. Was func_ov002_02108c78.
+extern "C" void trackPieceUpdateCentre(TrackPiece* e) {
     TrackPieceShape* shape = trackPieceCatalog->getShape(e->shapeId);
     s32 sx = shape->sx - 1;
     s32 sz = shape->sz - 1;
@@ -568,35 +570,35 @@ extern "C" void func_ov002_02108c78(TrackPiece* e) {
         sz--;
     }
     const VecFx32& t = *(const VecFx32*)&e->model.ptr->unk_20._30;
-    e->unk_4C.x = t.x;
-    e->unk_4C.y = t.y;
-    e->unk_4C.z = t.z;
-    e->unk_40.y = 0;
+    e->centre.x = t.x;
+    e->centre.y = t.y;
+    e->centre.z = t.z;
+    e->centreOffset.y = 0;
     if (e->rotation == 0) {
-        e->unk_40.x = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-        e->unk_40.z = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        e->centreOffset.x = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        e->centreOffset.z = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
     } else if (e->rotation == 1) {
-        e->unk_40.x = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-        e->unk_40.z = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        e->centreOffset.x = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        e->centreOffset.z = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
     } else if (e->rotation == 2) {
-        e->unk_40.x = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-        e->unk_40.z = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        e->centreOffset.x = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        e->centreOffset.z = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
     } else if (e->rotation == 3) {
-        e->unk_40.x = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-        e->unk_40.z = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        e->centreOffset.x = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        e->centreOffset.z = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
     }
-    e->unk_4C.x += e->unk_40.x;
-    e->unk_4C.y += e->unk_40.y;
-    e->unk_4C.z += e->unk_40.z;
-    e->unk_4C.x = FX_Div(e->unk_4C.x, FX32_CONST(32));
-    e->unk_4C.y = FX_Div(e->unk_4C.y, FX32_CONST(8));
-    e->unk_4C.z = FX_Div(e->unk_4C.z, FX32_CONST(32));
-    e->unk_58 = (shape->sx > shape->sz)
+    e->centre.x += e->centreOffset.x;
+    e->centre.y += e->centreOffset.y;
+    e->centre.z += e->centreOffset.z;
+    e->centre.x = FX_Div(e->centre.x, FX32_CONST(32));
+    e->centre.y = FX_Div(e->centre.y, FX32_CONST(8));
+    e->centre.z = FX_Div(e->centre.z, FX32_CONST(32));
+    e->size = (shape->sx > shape->sz)
         ? (fx32)((double)(shape->sx << 12) + 0.5)
         : (fx32)((double)(shape->sz << 12) + 0.5);
     RaceSetup* s = raceSetup;
     if ((e->id == 106 || e->id == 101) && s->environment == 1 && s->difficulty == 0 && s->trackNumber == 1) {
-        e->unk_58 = FX32_CONST(10);
+        e->size = FX32_CONST(10);
     }
 }
 
@@ -642,11 +644,11 @@ static inline GraphicsManagerBase* Unk_0210a098_gfx() {
 extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& key) {
     Layer* layer = application->getLayer(1);
     if (e->model.ptr != 0) {
-        layer->func_02057a10(e->model.ptr);
+        layer->removeVisual(e->model.ptr);
         e->model = 0;
     }
     if (e->lowModel.ptr != 0) {
-        layer->func_02057a10(e->lowModel.ptr);
+        layer->removeVisual(e->lowModel.ptr);
         e->lowModel = 0;
     }
     s32 env = raceSetup->environment;
@@ -665,7 +667,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     e->model.ptr->unk_86_5 = flag;
     Unk_0210a098_rotY(&e->model.ptr->unk_20, s_unk_0212b654[e->rotation]);
     trackPieceUpdateTransform(e);
-    layer->func_02057ba4(e->model.ptr);
+    layer->addVisual(e->model.ptr);
     gfx->loadModel(key, FALSE);
     gfx->makeVisual3dContext(e->model.ptr);
     if (e->unk_A0) {
@@ -675,7 +677,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
         MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
         e->lowModel.ptr->unk_10 = 1;
         e->lowModel.ptr->unk_86_5 = flag;
-        layer->func_02057ba4(e->lowModel.ptr);
+        layer->addVisual(e->lowModel.ptr);
         gfx->loadModel(NameId<GraphicsNames>(e->lowModelPath.c_str()), FALSE);
         gfx->makeVisual3dContext(e->lowModel.ptr);
     } else {
@@ -683,12 +685,14 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     }
 }
 
-extern "C" void func_ov002_02108438(TrackPiece* e, int a) {
+// EVIDENCE: switches the piece (and its pillars) to collision variant a: loads the CollisionMesh "<modelPath><a>_dup"
+//   (the "_dup.hzc" files trackLoaderListFiles lists) and names it in unk_20. Was func_ov002_02108438.
+extern "C" void trackPieceSetDupCollision(TrackPiece* e, int a) {
     if (e->id == -1) {
         return;
     }
     trackPieceSetCollision(e, 0);
-    e->unk_24 = a;
+    e->dupIndex = a;
     char buf[128];
     snprintf(buf, 127, "%s%d_dup", e->modelPath.c_str(), a);
     Singleton<ResourceTable<CollisionMeshTable> >::getInstance()->get(
@@ -697,19 +701,22 @@ extern "C" void func_ov002_02108438(TrackPiece* e, int a) {
     if (e->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
             if (e->pillars[i] != 0) {
-                func_ov002_02108438(e->pillars[i], a);
+                trackPieceSetDupCollision(e->pillars[i], a);
             }
         }
     }
 }
 
-extern "C" void func_ov002_02108380(TrackPiece* e, int a, u8 b) {
+// EVIDENCE: sets the detail level a: the models' draw order (s_unk_0212b650[a]) and their unk_10 flags (model or
+//   lowModel by level); RaceTrack sets 0 for the near pieces and 1.. by distance (raceTrackSetDetailLevels). Was
+//   trackPieceSetDetailLevel.
+extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b) {
     u8 v = s_unk_0212b650[a];
     e->model.ptr->unk_08 = v;
     if (e->lowModel.ptr != 0) {
         e->lowModel.ptr->unk_08 = v + b;
     }
-    e->unk_60 = a;
+    e->detailLevel = a;
     if (!e->unk_A0 && a == 1) {
         e->model.ptr->unk_10 = 1;
         return;
@@ -788,7 +795,7 @@ extern "C" void trackPieceUpdateTransform(TrackPiece* e) {
     }
     MI_CpuCopyFast(&e->model.ptr->unk_20, &e->unk_64, sizeof(MtxFx43));
     MTX_Inverse43(&e->unk_64, &e->unk_64);
-    func_ov002_02108c78(e);
+    trackPieceUpdateCentre(e);
 }
 
 // EVIDENCE: deletes the pillars if not raised, else (re)creates them when the height changed. Was
@@ -956,7 +963,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             setModel(e->arrow.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arrow.ptr->unk_08 = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
-            application->getLayer(1)->func_02057ba4(e->arrow.ptr);
+            application->getLayer(1)->addVisual(e->arrow.ptr);
         }
 
         Unk_0210a098_rotY(&mtx, s_unk_0212b664[e->rotation]);
@@ -1008,7 +1015,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             setModel(e->arch.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arch.ptr->unk_08 = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
-            application->getLayer(1)->func_02057ba4(e->arch.ptr);
+            application->getLayer(1)->addVisual(e->arch.ptr);
         }
 
         // REVISIT: local angle + Unk_0210a098_MtxBox match ROM's r6=m, r7=cfg, r8=neg/cos, r9=rad, sl=neg2.

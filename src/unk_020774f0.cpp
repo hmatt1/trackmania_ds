@@ -16,7 +16,7 @@ extern "C" void modelReleaseTextures(Resource<GraphicsNames>* p);
 extern u8 data_027e049c;  // the mirror flag (the frame code's)
 
 // EVIDENCE: the pool of ParticleContext, named "dsParticleContext" here. Was data_020fc124.
-Unk_020fbef4 particleContextPool(0x1c, "dsParticleContext");
+ObjectPool particleContextPool(0x1c, "dsParticleContext");
 
 ParticleContext::ParticleContext(const NameId<GraphicsNames>& k)
     : model(0), texture(0), texFormat(0), texSizeS(0), texSizeT(0), width(0), height(0), textureFound(0) {

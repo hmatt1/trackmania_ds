@@ -210,7 +210,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
         fx32 x = i == 0 ? 0x79000 : 0x84000;
         countdownDigits[i]->setPos(x, 0xbe000);
         countdownDigits[i]->unk_10 = 0;
-        layer->func_02057ba4(countdownDigits[i].ptr);
+        layer->addVisual(countdownDigits[i].ptr);
     }
 }
 
@@ -228,7 +228,7 @@ void NetworkPanel::destroy() {
     limitText = 0;
     for (int i = 0; i < 2; i++) {
         if (countdownDigits[i].ptr != 0) {
-            layer->func_02057a10(countdownDigits[i].ptr);
+            layer->removeVisual(countdownDigits[i].ptr);
         }
         countdownDigits[i] = 0;
     }

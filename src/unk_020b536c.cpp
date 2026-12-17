@@ -191,7 +191,7 @@ void HotSeatPanel::create(s32 count) {
         barSprites[i]->screen = 1;
         barSprites[i]->setCell(4);
         barSprites[i]->depth = 8;
-        layer->func_02057ba4(barSprites[i].ptr);
+        layer->addVisual(barSprites[i].ptr);
         barEndSprites[i] = new (spritePool) Visual2dSprite();
         barEndSprites[i]->setCellsName(H("HUD/Cell/updownsprites"));
         barEndSprites[i]->setCharsName(H("HUD/Cell/updownsprites"));
@@ -201,7 +201,7 @@ void HotSeatPanel::create(s32 count) {
         barEndSprites[i]->setCell(4);
         barEndSprites[i]->unk_10 = 0;
         barEndSprites[i]->depth = 4;
-        layer->func_02057ba4(barEndSprites[i].ptr);
+        layer->addVisual(barEndSprites[i].ptr);
         pos.y += step;
         textPos.y += step;
         spritePos.y += step;
@@ -218,7 +218,7 @@ void HotSeatPanel::create(s32 count) {
     upArrow->setPos(0x80000, 0x4a000);
     upArrow->screen = 1;
     upArrow->setCell(3);
-    layer->func_02057ba4(upArrow.ptr);
+    layer->addVisual(upArrow.ptr);
     downArrow = new (spritePool) Visual2dSprite();
     downArrow->setCellsName(H("HUD/Cell/updownsprites"));
     downArrow->setCharsName(H("HUD/Cell/updownsprites"));
@@ -226,7 +226,7 @@ void HotSeatPanel::create(s32 count) {
     downArrow->setPos(0x80000, 0xaf000);
     downArrow->screen = 1;
     downArrow->setCell(2);
-    layer->func_02057ba4(downArrow.ptr);
+    layer->addVisual(downArrow.ptr);
     playerText = makeTextByName(fonts, "", 0xf7000, 0x2a000, 3, 2, 0, 0xfc000);
     topTree->addNode(func_0208f868(playerText.ptr));
     playerTextSmall = makeTextByName(fonts, "", 0xf7000, 0x2a000, 2, 2, 0, 0xfc000);
@@ -262,20 +262,20 @@ void HotSeatPanel::destroy() {
     noTriesText = 0;
     for (int i = 0; i < 4; i++) {
         if (barSprites[i].ptr != 0) {
-            layer->func_02057a10(barSprites[i].ptr);
+            layer->removeVisual(barSprites[i].ptr);
         }
         barSprites[i] = 0;
         if (barEndSprites[i].ptr != 0) {
-            layer->func_02057a10(barEndSprites[i].ptr);
+            layer->removeVisual(barEndSprites[i].ptr);
         }
         barEndSprites[i] = 0;
     }
     if (upArrow.ptr != 0) {
-        layer->func_02057a10(upArrow.ptr);
+        layer->removeVisual(upArrow.ptr);
     }
     upArrow = 0;
     if (downArrow.ptr != 0) {
-        layer->func_02057a10(downArrow.ptr);
+        layer->removeVisual(downArrow.ptr);
     }
     downArrow = 0;
     unk_000 = 0;

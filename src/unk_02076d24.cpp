@@ -9,7 +9,7 @@
 #include "unk_020f5720.h"
 #include "game_unzip.h"
 
-Unk_020fbef4 data_020fc058(8, "dsPackedFile");
+ObjectPool data_020fc058(8, "dsPackedFile");
 
 dsPackedFile::dsPackedFile(const char* name, u8 wait) : opened(0), bytesRead(0), waitForLoader(wait) {
     FileSystem* fs = fileSystem;

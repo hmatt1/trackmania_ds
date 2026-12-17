@@ -52,7 +52,7 @@ struct Visual2dTileMapContextAffine : Unk_020dd5b8 {
     u32* offsetReg;   // the BG offset register  // EVIDENCE: the BG's offset register. Was unk_4C.
     u8* placed;    // the screen as placed (0xff: empty)  // EVIDENCE: copied to screenVram by drawAffineMap. Was unk_50.
     u32 placedSize;    // its size  // EVIDENCE: 0x400. Was unk_54.
-    Unk_02077d68* unk_58;
+    CharArea* unk_58;
     u8 unk_5C[0x15];
     u8 dirty;    // the screen is to be copied  // EVIDENCE: drawAffineMap copies the screen and palette while set, then clears it. Was unk_71.
     u8 flipped;    // flipped  // EVIDENCE: the element's unk_6D_6. Was unk_72.
@@ -64,7 +64,7 @@ struct Visual2dTileMapContextAffine : Unk_020dd5b8 {
     Visual2dTileMapContextAffine(void* a, void* b, int c);
     virtual ~Visual2dTileMapContextAffine();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&affineMapContextPool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&affineMapContextPool, p, size, size); }
 };
 
 // The parts of NitroSystem's 2D cell data these functions use (nnsys/g2d is not in the include path).
@@ -90,7 +90,7 @@ extern s16 objHeights[16];
 }
 
 // EVIDENCE: the pool of Visual2dTileMapContextAffine, named "dsVisual2dTileMapContextAffine". Was data_020ff9b0.
-Unk_020fbef4 affineMapContextPool(2, "dsVisual2dTileMapContextAffine");
+ObjectPool affineMapContextPool(2, "dsVisual2dTileMapContextAffine");
 
 static u8 data_020ff9a0;
 static u8 data_020ff9dc[0x100];
@@ -155,7 +155,7 @@ Visual2dTileMapContextAffine::~Visual2dTileMapContextAffine() {
     if (!forSprites && placed != 0) {
         for (u32 i = 0; i < placedSize; i++) {
             if (placed[i] != 0xff) {
-                func_02077a34(unk_58, placed[i], 0);
+                charAreaRelease(unk_58, placed[i], 0);
             }
             placed[i] = 0xff;
         }
@@ -239,15 +239,15 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
                 int i = x + y * 32;
                 u16 c = p->chars->unk_20[p->subScreen][src[i]];
                 if (c == 0xffff) {
-                    c = func_02077ae0(p->unk_58, p->chars, src[i]);
+                    c = charAreaAdd(p->unk_58, p->chars, src[i]);
                 } else {
-                    p->unk_58->unk_04[c]++;
+                    p->unk_58->counts[c]++;
                 }
                 dst[i] = c;
             }
         }
     } else {
-        MI_CpuClear16(p->unk_58->unk_20, 0x40);
+        MI_CpuClear16(p->unk_58->vram, 0x40);
     }
     p->dirty = 1;
 }
@@ -353,7 +353,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContext
     u8* sp = &p->spriteChars[id];
     u8 slot = *sp;
     if (slot == 0xff) {
-        u8* vram = p->unk_58->unk_20;
+        u8* vram = p->unk_58->vram;
         vram += p->nextFreeChar * 64;
         slot = p->nextFreeChar;
         *sp = slot;

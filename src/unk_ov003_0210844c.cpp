@@ -3,8 +3,8 @@
 //
 // The send track screen's sending side: SendTrackScreen (index 0x46), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). vf3 makes the wireless layer (wirelessLayer) offer the track chosen in the share host
-// menu (data_ov003_02126e0c, src/unk_ov003_0210c0b0.cpp) as a game (func_02108580); a client that connects (state
-// 4) is sent the track in 0x100-byte pieces (func_02108464, message 0x14) until it answers (message 0x15), then
+// menu (data_ov003_02126e0c, src/unk_ov003_0210c0b0.cpp) as a game (offerTrack); a client that connects (state
+// 4) is sent the track in 0x100-byte pieces (sendTrackPieces, message 0x14) until it answers (message 0x15), then
 // "NetShareComplete". The receiving side is src/unk_ov003_02106f30.cpp.
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
@@ -88,8 +88,8 @@ struct SendTrackScreen : FrontEndScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
-    BOOL func_02108464();
-    void func_02108580();
+    BOOL sendTrackPieces();
+    void offerTrack();
 };
 
 // the share host menu's record (the track to send)
@@ -128,7 +128,7 @@ void SendTrackScreen::enter(int arg) {
         unk_6C->setTextByName("NetShareHostNone");
         return;
     }
-    func_02108580();
+    offerTrack();
 }
 
 void SendTrackScreen::leave(int arg) {
@@ -160,8 +160,8 @@ static void Unk_ov003_0210844c_done(SendTrackScreen* s);
 
 void SendTrackScreen::updateScreen(int arg) {
     WirelessLayerBase* w = wirelessLayer;
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     if (key != -1 && unk_5C == -1) {
         unk_5C = key;
     }
@@ -170,14 +170,14 @@ void SendTrackScreen::updateScreen(int arg) {
     switch (unk_58) {
     case 0:
         if (unk_60 != 0) {
-            if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
+            if (!getItemMenu()->root->isAnyMoving() && !getTitleMenu()->root->isAnyMoving()) {
                 goTo(0x38, 0, 0, 0, 1);
                 return;
             }
         } else if (unk_5C == 1001) {
             unk_60 = 1;
-            func_020d06f4()->slideOut(0xc);
-            func_020d0714()->slideOut(0xc);
+            getItemMenu()->slideOut(0xc);
+            getTitleMenu()->slideOut(0xc);
         }
         break;
     case 3:
@@ -187,7 +187,7 @@ void SendTrackScreen::updateScreen(int arg) {
             return;
         }
         if (unk_60 != 0) {
-            if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
+            if (!getItemMenu()->root->isAnyMoving() && !getTitleMenu()->root->isAnyMoving()) {
                 if (unk_5C == 1001) {
                     goTo(0x38, 0, 0, 0, 1);
                     return;
@@ -242,7 +242,7 @@ void SendTrackScreen::updateScreen(int arg) {
     case 5:
         if (unk_60 != 0) {
             if (lost) {
-                if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
+                if (!getItemMenu()->root->isAnyMoving() && !getTitleMenu()->root->isAnyMoving()) {
                     goTo(0x38, 0, 0, 0, 1);
                     return;
                 }
@@ -250,12 +250,12 @@ void SendTrackScreen::updateScreen(int arg) {
         } else {
             if (unk_5C == 1001) {
                 unk_60 = 1;
-                func_020d06f4()->slideOut(0xc);
-                func_020d0714()->slideOut(0xc);
+                getItemMenu()->slideOut(0xc);
+                getTitleMenu()->slideOut(0xc);
                 w->end();
                 return;
             }
-            if (func_02108464()) {
+            if (sendTrackPieces()) {
                 Unk_ov003_0210844c_done(this);
                 return;
             }
@@ -275,7 +275,9 @@ void SendTrackScreen::updateScreen(int arg) {
 }
 
 // Offers the track as a game: the player's name to the network game's state and the wireless layer.
-void SendTrackScreen::func_02108580() {
+// EVIDENCE: as above: startParent with the player's name and the chosen saved track's name as user data. Was
+//   func_02108580.
+void SendTrackScreen::offerTrack() {
     SaveTables* q = saveTables;
     const char* name = ((Profile*)q->tables[q->profile * 3].table)->name;
     NetworkGame* s = networkGame;
@@ -300,7 +302,8 @@ void SendTrackScreen::func_02108580() {
 
 // Sends the next piece of the track (each twice; message 0x14) and takes the answers (message 0x15). TRUE when the
 // network layer says all have answered. A save error leaves for the error screen.
-BOOL SendTrackScreen::func_02108464() {
+// EVIDENCE: as above (savedTracks->readTrack, message 0x14 with the piece number, answers 0x15). Was func_02108464.
+BOOL SendTrackScreen::sendTrackPieces() {
     u16 size = 0;
     u16 got;
     s32 error;

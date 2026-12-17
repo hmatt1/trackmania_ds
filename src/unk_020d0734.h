@@ -47,9 +47,9 @@ struct ShopBlockListScreen : ShopListScreen {
     virtual const char* bottomScreenBackground() { return 0; }
     virtual void onSelectionChanged(int i);
 
-    void func_020cf998(LuaScript* obj, const char* name);
-    void func_020cfb40();
-    void func_020cfce8(int id);
+    void readLayoutFolder(LuaScript* obj, const char* name);
+    void updateBlockModel();
+    void loadBlockModel(int id);
     // REVISIT: an inline ARM function (its copy 0x020cff7c follows its first user) setting the model's key; whose
     // it was in the original is not known. The key by value keeps the compiler from inlining it, as in the ROM.
     static void func_020cff7c(Visual3d* v, NameId<GraphicsNames> key) { v->unk_1C = key; }

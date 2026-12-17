@@ -13,18 +13,18 @@
 #include <string>
 #include "unk_020069b8.h"
 
-struct Unk_020fbef4;
-extern "C" void* func_0207a784(Unk_020fbef4* pool, u32 size, u32 b);
+struct ObjectPool;
+extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 b);
 
-inline void* operator new(size_t size, Unk_020fbef4& pool) {
-    return func_0207a784(&pool, size, size);
+inline void* operator new(size_t size, ObjectPool& pool) {
+    return poolAlloc(&pool, size, size);
 }
 
-extern "C" Unk_020fbef4 spritePool;  // the pool of Visual2dSprite objects
+extern "C" ObjectPool spritePool;  // the pool of Visual2dSprite objects
 
 struct Layer;  // src/unk_0203df5c.h
 struct Camera;  // src/unk_0203df5c.h
-extern "C" u32 func_02057a08(Layer* p);
+extern "C" u32 layerGetVisualCount(Layer* p);
 
 // ---- element types defined elsewhere (their constructors/destructors are other files' functions) ----
 
@@ -67,7 +67,7 @@ struct Visual2dSpriteContextFast {
 #else
 struct Visual2dSpriteContextFast;
 #endif
-extern "C" Unk_020fbef4 spriteContextPool;
+extern "C" ObjectPool spriteContextPool;
 #include "unk_02070894.h"
 #ifndef UNK_02084368_FULL
 inline Visual2dSpriteContextFast* Visual2dSprite::getContext() {
@@ -190,7 +190,8 @@ struct ResourceEntry {
     ResourceEntry() : users(0) {}
 
     // 0x0204d0f4, 0x0204d37c
-    BOOL func_0204d0f4() { return object.ptr != 0 && object.ptr->loaded != 0; }
+    // EVIDENCE: the object exists and is loaded (the table's exists checks, func_0204d050_a). Was func_0204d0f4.
+    BOOL isObjectLoaded() { return object.ptr != 0 && object.ptr->loaded != 0; }
     // 0x0204d108, 0x0204d390
     void func_0204d108() {
         if (object.ptr != 0 && object.ptr->vf6()) {
@@ -211,7 +212,8 @@ struct ResourceEntry {
         }
     }
     // 0x020930c0 (src/unk_02092e38.cpp): release's first half, telling whether the object is gone.
-    BOOL func_020930c0() {
+    // EVIDENCE: as above: drops the object when it has no users; TRUE when there is none. Was func_020930c0.
+    BOOL dropUnusedObject() {
         if (object != 0 && users == 0) {
             std::list<Unk_020f3614_0C>::iterator it = listPos;
             Table* t = Table::Single::getInstance();
@@ -254,7 +256,7 @@ struct ResourceTable {
     typedef NameId<Tag> Key;
     typedef ResourceHandle<T> Handle;
     std::vector<Elem> entries;  // EVIDENCE: the entries by NameId::tableIndex. Was unk_00.
-    // EVIDENCE: the indices of the entries whose object was made, newest first (func_0204c04c); releaseAll walks it
+    // EVIDENCE: the indices of the entries whose object was made, newest first (addLoaded); releaseAll walks it
     //   from the end. Was unk_0C.
     std::list<Unk_020f3614_0C> loadedList;
     u32 unk_18;
@@ -283,7 +285,7 @@ struct ResourceTable {
             it = prev;
         }
     }
-    // The same through func_020930c0 (src/unk_02092e38.cpp).
+    // The same through dropUnusedObject (src/unk_02092e38.cpp).
     // REVISIT: a twin of releaseAll; whether the original had one function with the other's body is not known.
     static void func_releaseAll_b() {
         ResourceTable* t = Single::getInstance();
@@ -291,7 +293,7 @@ struct ResourceTable {
         while (it != t->loadedList.end()) {
             std::list<Unk_020f3614_0C>::iterator prev = it;
             --prev;
-            t->entries.at(it->unk_00).func_020930c0();
+            t->entries.at(it->unk_00).dropUnusedObject();
             it = prev;
         }
     }
@@ -317,7 +319,8 @@ struct ResourceTable {
         }
     }
     // 0x0204d208, 0x0204d490
-    BOOL func_0204d208(const Key& k) {
+    // EVIDENCE: the name's entry exists and has a name. Was func_0204d208.
+    BOOL hasNamedEntry(const Key& k) {
         BOOL ok = TRUE;
         u32 i = k.tableIndex();
         if (i >= entries.size()) {
@@ -328,7 +331,9 @@ struct ResourceTable {
         return ok;
     }
     // 0x0204d138, 0x0204d3c0
-    Elem& func_0204d138(const Key& k) {
+    // EVIDENCE: grows entries to the name's index and names the entry; called when hasNamedEntry is FALSE. Was
+    //   func_0204d138.
+    Elem& makeEntry(const Key& k) {
         u32 i = k.tableIndex();
         if (i >= entries.size()) {
             if (i + 1 > unk_18) {
@@ -345,20 +350,23 @@ struct ResourceTable {
         return e;
     }
     // 0x0204d12c, 0x0204d3b4
-    Elem* func_0204d12c(const Key& k) { return &entries.at(k.id + 1); }
+    // EVIDENCE: the name's entry. Was func_0204d12c.
+    Elem* entryOf(const Key& k) { return &entries.at(k.id + 1); }
 
     Handle get(const Key& k, bool flag);  // EVIDENCE: the name's entry (made if new) as a handle. Was func_0204c114.
     static BOOL func_0204d050_a(const Key& k) {
         ResourceTable* t = Single::getInstance();
-        if (!t->func_0204d208(k)) {
-            t->func_0204d138(k);
+        if (!t->hasNamedEntry(k)) {
+            t->makeEntry(k);
         }
-        Elem* e = t->func_0204d12c(k);
+        Elem* e = t->entryOf(k);
         e->func_0204d108();
-        return e->func_0204d0f4();
+        return e->isObjectLoaded();
     }
     void addUser(const Key& k, bool flag);  // EVIDENCE: ResourceEntry::addUser on the name's entry. Was func_0204c1d4.
-    std::list<Unk_020f3614_0C>::iterator func_0204c04c(const Key& k) {
+    // EVIDENCE: puts the name's index at the front of loadedList (ResourceEntry::addUser keeps the place in
+    //   listPos when the object is made). Was func_0204c04c.
+    std::list<Unk_020f3614_0C>::iterator addLoaded(const Key& k) {
         u32 i = k.tableIndex();
         loadedList.push_front(Unk_020f3614_0C(i, 0));
         return loadedList.begin();
@@ -487,7 +495,7 @@ struct Visual2dTileMapContextAffine {
     Visual2dTileMapContextAffine(void* a, void* b, int c);
     u8 unk_00[0x80];
 };
-extern "C" Unk_020fbef4 affineMapContextPool;
+extern "C" ObjectPool affineMapContextPool;
 struct Unk_020486a8_A {
     u8 unk_00[0xc];
     Visual2dTileMapContextAffine* unk_0C;
@@ -754,9 +762,9 @@ struct GraphicsManager : GraphicsManagerBase {
     std::vector<u32> immediateParticle;  // EVIDENCE: one element: a VisualParticle with drawImmediately, drawn at once. Was unk_060.
     Unk_0207841c objPalettes[2];  // EVIDENCE: on HW_OBJ_PLTT / HW_DB_OBJ_PLTT (setDisplayMode); getObjPalette. Was unk_06C.
     Unk_0207841c bgPalettes[2];  // EVIDENCE: on HW_BG_PLTT / HW_DB_BG_PLTT (setDisplayMode); getBgPalette. Was unk_294.
-    Unk_02077d68 charAreas[6];  // EVIDENCE: the BG character areas setDisplayMode sets up (func_02077b94) per mode. Was unk_4BC.
-    Unk_02077d68* mainCharAreas[4];  // EVIDENCE: the character area of main BG0..3 (getCharArea(0, bg)). Was unk_5DC.
-    Unk_02077d68* subCharAreas[4];  // EVIDENCE: the same for the sub BGs (getCharArea(1, bg)). Was unk_5EC.
+    CharArea charAreas[6];  // EVIDENCE: the BG character areas setDisplayMode sets up (charAreaInit) per mode. Was unk_4BC.
+    CharArea* mainCharAreas[4];  // EVIDENCE: the character area of main BG0..3 (getCharArea(0, bg)). Was unk_5DC.
+    CharArea* subCharAreas[4];  // EVIDENCE: the same for the sub BGs (getCharArea(1, bg)). Was unk_5EC.
     u8 unk_5FC[0xc];
     Unk_020dd464_608 unk_608[2];
     Unk_020dd464_608 unk_688[2];
@@ -975,7 +983,7 @@ struct GraphicsManager : GraphicsManagerBase {
     Unk_0207841c* getBgPalette(int i);
     // EVIDENCE: returns subCharAreas[i] when a, else mainCharAreas[i] (the tile map contexts' character areas).
     //   Was func_0204ac04.
-    Unk_02077d68* getCharArea(int a, int i);
+    CharArea* getCharArea(int a, int i);
     // EVIDENCE: adds x to affineMapDraws once (the affine map contexts' draw at the frame's end). Was func_0204ae04.
     void queueAffineMapDraw(u32 x);
     // EVIDENCE: adds x to tileMapCopies once (updateTileMap; flushTileMap at the frame's end). Was func_0204ae7c.

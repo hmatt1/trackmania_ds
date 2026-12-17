@@ -110,11 +110,11 @@ extern PlayerManager* playerManager;
 extern TrackScene* trackScene;
 extern RaceTrack* raceTrack;
 extern Unk_ov002_0210bddc_Save* saveTables;
-extern Unk_020fbef4 data_020ff974;
+extern ObjectPool data_020ff974;
 
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
-s32 func_ov002_02122b50(TrackScene* self, u32 idx);
+s32 trackSceneGetSurface(TrackScene* self, u32 idx);
 void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 }
 
@@ -258,8 +258,8 @@ struct Unk_027e0bb8_9C_18 : virtual RefCounted {
     }
     virtual ~Unk_027e0bb8_9C_18();
 
-    static void* operator new(size_t size) { return func_0207a784(&data_020ff974, size, size); }
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020ff974, p, size, size); }
+    static void* operator new(size_t size) { return poolAlloc(&data_020ff974, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&data_020ff974, p, size, size); }
 };
 
 // REVISIT: Visual3d's unk_18 holds the material.
@@ -348,7 +348,7 @@ struct PlayerCarView : PlayerCar {
 extern "C" {
 fx32 data_ov002_0212d138 = 0x400;
 
-void func_ov002_0210bdfc(PlayerCar* car, s32 variant);
+void playerCarSetSkin(PlayerCar* car, s32 variant);
 void playerCarPlaceWheels(PlayerCar* car);
 void func_ov002_0210c26c(PlayerCar* car, int a);
 void playerCarSetVisible(PlayerCar* car, int a);
@@ -500,7 +500,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     char buf[128];
     snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", ((Unk_020069b8&)carName).c_str(), variant);
     matOf(body)->unk_1C.assign(buf);
-    layer->func_02057ba4(body);
+    layer->addVisual(body);
 
     const CarParams* c = vehicleConfig->getCarParams(carName);
     fx32 ratio = safeDiv(c->rearRadius, c->frontRadius);  // REVISIT: unused
@@ -513,7 +513,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     unk_2BC = c->rpmMin;
     unk_2C0 = c->rpmMax;
     unk_2C4 = unk_2BC + (unk_2BC >> 2);
-    surface = func_ov002_02122b50(trackScene, -1);
+    surface = trackSceneGetSurface(trackScene, -1);
 
     char path[128];
     for (u32 i = 0; i < 4; i++) {
@@ -529,7 +529,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         wheels[i]->unk_86_5 = 0;
         Visual3d* w = wheels[i];
         w->unk_08 = (i == 0 || i == 2) ? 16 : 18;
-        layer->func_02057ba4(wheels[i]);
+        layer->addVisual(wheels[i]);
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
         if (i <= 1) {
             g->keepModel(NameId<GraphicsNames>(path), 0);
@@ -558,7 +558,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
             Visual3d* h = hubs[i];
             h->unk_08 = (i == 0 || i == 2) ? 19 : 20;
             setMat(hubs[i], body->unk_18);
-            layer->func_02057ba4(hubs[i]);
+            layer->addVisual(hubs[i]);
             g->loadModel(NameId<GraphicsNames>(hubs[i]->unk_1C.c_str()), FALSE);
             g->keepModel(hubs[i]->unk_1C, 1);
         }
@@ -588,7 +588,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     } else {
         shadow->unk_08 = 24;
     }
-    layer->func_02057ba4(shadow);
+    layer->addVisual(shadow);
     g->loadModel(shadowKey, FALSE);
     g->keepModel(shadowKey, 1);
 
@@ -599,7 +599,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         }
         fineSmokes[i] = e;
         fineSmokeVisuals[i] = fineSmokeEmitterCreateVisual(fineSmokes[i]);
-        layer->func_02057ba4(fineSmokeVisuals[i]);
+        layer->addVisual(fineSmokeVisuals[i]);
     }
 
     NetworkGame* net = networkGame;
@@ -613,14 +613,14 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         visualParticleSetTexture(nameTextVisual, NameId<GraphicsNames>("network/font"));
         *(Vec*)&nameTextVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
         nameTextVisual->unk_10 = 0;
-        layer->func_02057ba4(nameTextVisual);
+        layer->addVisual(nameTextVisual);
         nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((PlayerView*)player)->unk_50), 0x34 - ((PlayerView*)player)->unk_50);
         nameBackingVisual = new VisualParticle();
         setSys(nameBackingVisual, nameBacking);
         visualParticleSetTexture(nameBackingVisual, NameId<GraphicsNames>("hud/backing"));
         *(Vec*)&nameBackingVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
         nameBackingVisual->unk_10 = 0;
-        layer->func_02057ba4(nameBackingVisual);
+        layer->addVisual(nameBackingVisual);
     }
 
     unk_B8 = FX32_ONE;
@@ -639,35 +639,35 @@ PlayerCar::~PlayerCar() {
     RefPtr<Layer> layer = application->getLayer(0);
     for (int i = 0; i < 4; i++) {
         if (hubs[i] != 0) {
-            layer->func_02057a10(hubs[i]);
+            layer->removeVisual(hubs[i]);
         }
-        layer->func_02057a10(wheels[i]);
+        layer->removeVisual(wheels[i]);
         hubs[i] = 0;
         wheels[i] = 0;
     }
     for (int i = 0; i < 4; i++) {
         if (fineSmokeVisuals[i] != 0) {
-            layer->func_02057a10(fineSmokeVisuals[i]);
+            layer->removeVisual(fineSmokeVisuals[i]);
         }
         fineSmokeVisuals[i] = 0;
         fineSmokes[i] = 0;
     }
     for (int i = 0; i < 2; i++) {
         if (sprayVisuals[i] != 0) {
-            layer->func_02057a10(sprayVisuals[i]);
+            layer->removeVisual(sprayVisuals[i]);
         }
         sprayVisuals[i] = 0;
         sprays[i] = 0;
     }
-    layer->func_02057a10(nameBackingVisual);
+    layer->removeVisual(nameBackingVisual);
     nameBackingVisual = 0;
     nameBacking = 0;
-    layer->func_02057a10(nameTextVisual);
+    layer->removeVisual(nameTextVisual);
     nameTextVisual = 0;
     nameText = 0;
-    layer->func_02057a10(shadow);
+    layer->removeVisual(shadow);
     shadow = 0;
-    layer->func_02057a10(body);
+    layer->removeVisual(body);
     body = 0;
 }
 
@@ -966,8 +966,11 @@ void PlayerCarView::setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s
     unk_2CC = 1;
 }
 
+// EVIDENCE: sets the car's models to skin variant ("Cars/<env>/<variant>/lod1..3", the wheel hubs "fl".."rr" in the
+//   stadium), the path the skin shop and the vehicle select use for a colour ("cars/<name>/<skin>/"); HotSeatRace
+//   passes each turn's player's. Was func_ov002_0210bdfc.
 // REVISIT: the lod loop steps the index through the next index (i = n) and its index is a CarLod (see there).
-void func_ov002_0210bdfc(PlayerCar* car, s32 variant) {
+void playerCarSetSkin(PlayerCar* car, s32 variant) {
     const char* name = raceSetupGetEnvironmentName(raceSetup, raceSetup->environment);
     for (CarLod i = CAR_LOD_0; i < CAR_LOD_COUNT;) {
         CarLod n = (CarLod)(i + 1);

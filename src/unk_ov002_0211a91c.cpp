@@ -719,7 +719,7 @@ void RaceHud::load() {
     }
     topStrip->func_02070a04(0, 1);
     topStrip->unk_10 = 0;
-    layer->func_02057ba4(topStrip);
+    layer->addVisual(topStrip);
     GraphicsManagerBase* g = graphicsManager;
     g->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"), 0);
     g->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip2"), 0);
@@ -743,7 +743,7 @@ void RaceHud::load() {
         bottomBackground->unk_34 = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
-        layer->func_02057ba4(bottomBackground);
+        layer->addVisual(bottomBackground);
         break;
     case 4:
     case 5:
@@ -751,14 +751,14 @@ void RaceHud::load() {
         bottomBackground->unk_34 = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
-        layer->func_02057ba4(bottomBackground);
+        layer->addVisual(bottomBackground);
         break;
     case 2:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/MultiHUDBottomScreen"));
         bottomBackground->unk_34 = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
-        layer->func_02057ba4(bottomBackground);
+        layer->addVisual(bottomBackground);
         g->loadMap(Visual2dMap::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
         break;
     }
@@ -772,12 +772,12 @@ void RaceHud::load() {
 void RaceHud::unload() {
     RefPtr<Layer> layer = application->getLayer(0);
     if (bottomBackground.ptr) {
-        layer->func_02057a10(bottomBackground);
+        layer->removeVisual(bottomBackground);
     }
     bottomBackground = 0;
-    layer->func_02057a10(topStrip);
+    layer->removeVisual(topStrip);
     topStrip = 0;
-    layer->func_02057a10(backingVisual);
+    layer->removeVisual(backingVisual);
     backingVisual = 0;
     lapCounter.destroy();
     speedometer.destroy();
@@ -878,7 +878,7 @@ void raceHudCreateBacking(RaceHud* p) {
     p->backingVisual->unk_10 = 0;
     p->backingVisual->unk_08 = 255;
     p->backing->splitTimeOnly = 0;
-    layer->func_02057ba4(p->backingVisual);
+    layer->addVisual(p->backingVisual);
 }
 
 // ---- ARM ----

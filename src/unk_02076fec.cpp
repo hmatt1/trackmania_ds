@@ -7,7 +7,7 @@
 
 #include "unk_02076fec.h"
 
-Unk_020fbef4 data_020fc090(8, "dsRawFile");
+ObjectPool data_020fc090(8, "dsRawFile");
 
 dsRawFile::dsRawFile(const char* path) : opened(0) {
     FS_InitFile(&fsFile);

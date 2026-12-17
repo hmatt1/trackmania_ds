@@ -8,7 +8,7 @@
 #include "unk_0205d438.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 box3dPrimitivePool;
+extern "C" ObjectPool box3dPrimitivePool;
 
 // EVIDENCE: BoxShape's centre, half sizes and axes as intersectSegmentBox reads them (Box3dPrimitive passes its
 //   center). Was Unk_0207b86c_Box.
@@ -34,7 +34,7 @@ struct Box3dPrimitive : BoxShape {
     Box3dPrimitive(const VecFx32* half, u32 mask) : BoxShape(half, mask) {}
     virtual ~Box3dPrimitive();
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&box3dPrimitivePool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&box3dPrimitivePool, p, size, size); }
 };
 
 static inline fx32 dotFx(const VecFx32& a, const VecFx32& b) {

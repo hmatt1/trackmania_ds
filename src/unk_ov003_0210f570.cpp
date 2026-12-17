@@ -119,8 +119,8 @@ static inline s32 Unk_selectedOf(Menu* m) {
 }
 
 void FrontEndMenuScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    Unk_Ptr<Menu> t = func_020d06f4();
+    getTitleMenu().ptr->update();
+    Unk_Ptr<Menu> t = getItemMenu();
     s32 old = selected;
     s32 sel = Unk_selectedOf(t.get());
     if (sel >= 0 && sel < unk_64.size()) {
@@ -204,7 +204,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         }
         if (sel == unk_70[n - 1].unk_00.ptr->id &&
             unk_70[unk_70.size() - 1].unk_00.ptr->id < unk_64.size() - 1) {
-            func_020d06f4().ptr->removeNode(unk_70[0].unk_00);
+            getItemMenu().ptr->removeNode(unk_70[0].unk_00);
             for (u32 j = 1; j < unk_70.size(); j++) {
                 unk_70[j].unk_00.ptr->moveDelay = 0;
                 s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
@@ -217,13 +217,13 @@ void FrontEndMenuScreen::updateScreen(int arg) {
             FrontEndMenuItemNodes e =
                 frontEndMenuScreenMakeItemNode(this, unk_70[unk_7C.unk_10 - 2].unk_00.ptr->id + 1,
                                     &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18 + (unk_7C.unk_10 - 1) * step));
-            func_020d06f4().ptr->addNode(e.unk_00);
+            getItemMenu().ptr->addNode(e.unk_00);
             unk_70[unk_7C.unk_10 - 1] = e;
             moved = TRUE;
         }
         s32 first = unk_70[0].unk_00.ptr->id;
         if (sel == first && first > 0) {
-            func_020d06f4().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
+            getItemMenu().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
             for (int j = unk_70.size() - 2; j >= 0; j--) {
                 unk_70[j].unk_00.ptr->moveDelay = 0;
                 s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
@@ -235,7 +235,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
             }
             FrontEndMenuItemNodes e = frontEndMenuScreenMakeItemNode(this, unk_70[1].unk_00.ptr->id - 1,
                                                           &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18));
-            func_020d06f4().ptr->addNode(e.unk_00);
+            getItemMenu().ptr->addNode(e.unk_00);
             unk_70[0] = e;
             moved = TRUE;
         }
@@ -418,7 +418,7 @@ void FrontEndMenuScreen::chooseItem(int i) {
 // EVIDENCE: the twin of MenuScreen::clearItems (takes the item rows out of the menu, empties both vectors).
 //   Was func_ov003_0210fb18.
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* p) {
-    Unk_Ptr<Menu> t = p->func_020d06f4();
+    Unk_Ptr<Menu> t = p->getItemMenu();
     for (u32 i = 0; i < p->unk_70.size(); i++) {
         t->removeNode(p->unk_70[i].unk_00);
     }

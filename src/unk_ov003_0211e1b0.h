@@ -31,7 +31,7 @@ struct ShopSkinListScreen : ShopListScreen {
     Unk_020069b8 unk_114;                  // the car asked for
     s32 unk_118;                           // its lod
     s32 unk_11C;                           // the car loaded (vf3: 2)
-    u8 unk_120;                            // a skin is asked for: loaded by func_0211d634 when the fade is over
+    u8 unk_120;                            // a skin is asked for: loaded by updateSkinView when the fade is over
     u8 unk_121;                            // the next skin is the first (loaded at once)
     s32 unk_124;                           // the camera's setFov
     fx32 unk_128;                          // the camera's angle around the car
@@ -51,8 +51,8 @@ struct ShopSkinListScreen : ShopListScreen {
     virtual const char* bottomScreenBackground() { return 0; }
     virtual void onSelectionChanged(int i);
 
-    void func_0211d634();
-    void func_0211d940(Unk_020069b8& name, s32 lod, s32 skin);
+    void updateSkinView();
+    void loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin);
 };
 
 #endif

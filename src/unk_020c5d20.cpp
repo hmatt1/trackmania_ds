@@ -4,7 +4,7 @@
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h) with the index 0x68. Its vf10 and vf11 return the names
 // "FrontEnd/Screen/SaveLoadChallengeTopBG" and "FrontEnd/Screen/ShopFourButtonBottomBG"; its vf8 adds a node made
 // from "LoadChallengeButton"; its vf23 reads record i of savedTracks (its items' unk_10) into menuState; its vf3
-// looks for a record whose func_020936dc is true and shows "LoadChallengeNoTracksTitle" and
+// looks for a record whose isValidated is true and shows "LoadChallengeNoTracksTitle" and
 // "LoadChallengeNoTracksMsg" when there is none. The object starts with the copies of its inline functions (D1, vf10,
 // vf11, D0) and of its bases' (vf16..vf20, vf24, vf9, vf12), then its Thumb functions in the reverse of their order
 // here.
@@ -92,7 +92,7 @@ void LoadChallengeScreen::enter(int arg) {
         for (i = 0; i < s->savedCount(); i++) {
             TrackInfo rec;
             s->getInfo(i, &rec);
-            if (rec.func_020936dc()) {
+            if (rec.isValidated()) {
                 found = TRUE;
                 break;
             }

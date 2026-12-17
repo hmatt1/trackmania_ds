@@ -5,9 +5,9 @@
 // ShopListScreen: the twin of the main module's ShopBlockListScreen (src/unk_020cf7e8.cpp) with a car's skin in place of
 // a block. vf3 sets the backgrounds, the lights and the camera and lists the three cars (raceSetup's names); vf22
 // asks for the skin of item i (i + 6) of the car unk_E8, loaded at once the first time and else after a fade out
-// (func_0211d634 loads it when the fade is over); func_0211d940 loads it ("cars/<name>/<skin>/lod<lod>shop") into an
-// Visual3d on the layer, with the textures of lod 1 and of the wheels; func_0211d634 turns the camera around it every
-// frame (vf4) and lights it, as the vehicle select's func_0210e5d0 (src/unk_ov003_0210e5d0.cpp).
+// (updateSkinView loads it when the fade is over); loadSkinModel loads it ("cars/<name>/<skin>/lod<lod>shop") into an
+// Visual3d on the layer, with the textures of lod 1 and of the wheels; updateSkinView turns the camera around it every
+// frame (vf4) and lights it, as the vehicle select's updateCarView (src/unk_ov003_0210e5d0.cpp).
 // The object starts with the copies of the inline destructor (D1, D0; the inline vf10/vf11 between them are dropped
 // by the link for the derived lists' copies), then its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211d3f4_notes.md. Names are placeholders except where the code shows what a thing
@@ -152,15 +152,15 @@ void ShopSkinListScreen::update(int arg) {
         updateScreen(arg);
         break;
     case 1:
-        func_020d0714().ptr->update();
-        func_020d06f4().ptr->update();
+        getTitleMenu().ptr->update();
+        getItemMenu().ptr->update();
         if (brightnessFade->fading != 0) {
             break;
         }
-        if (func_020d0714().ptr->root.ptr->isAnyMoving()) {
+        if (getTitleMenu().ptr->root.ptr->isAnyMoving()) {
             break;
         }
-        if (func_020d06f4().ptr->root.ptr->isAnyMoving()) {
+        if (getItemMenu().ptr->root.ptr->isAnyMoving()) {
             break;
         }
         if (backgroundFader->unk_04.unk_08 > 0 || backgroundFader->unk_1C.unk_08 > 0) {
@@ -182,7 +182,7 @@ void ShopSkinListScreen::update(int arg) {
     if (unk_20 != 0) {
         cycleTopBackground();
     }
-    func_0211d634();
+    updateSkinView();
 }
 
 void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -240,7 +240,7 @@ void ShopSkinListScreen::leave(int arg) {
         std::vector<Unk_020069b8> names;
         unk_108.swap(names);
         if (unk_F8 != 0) {
-            unk_F8->func_02057a10(unk_F4);
+            unk_F8->removeVisual(unk_F4);
             Layer* l = unk_F8;
             l->viewportX1 = 0;
             l->viewportY1 = 0;
@@ -264,10 +264,12 @@ void ShopSkinListScreen::leave(int arg) {
     ShopListScreen::leave(arg);
 }
 
-void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
+// EVIDENCE: loads "cars/<name>/<skin>/lod<lod>shop" into a Visual3d on the layer (keeping lod 1's and the wheel's
+//   textures). Was func_0211d940.
+void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin) {
     GraphicsManagerBase* g = graphicsManager;
     if (unk_F4 != 0) {
-        unk_F8->func_02057a10(unk_F4);
+        unk_F8->removeVisual(unk_F4);
     }
     g->releaseKeptModels();
     g->releaseAllModels();
@@ -282,8 +284,8 @@ void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
         unk_F4 = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
         unk_F4->unk_08 = 14;
-        unk_F8->func_02057ba4(unk_F4);
-        unk_F8->func_020578f0();
+        unk_F8->addVisual(unk_F4);
+        unk_F8->sortVisuals();
         g->keepModel(NameId<GraphicsNames>(lod1), 1);
         g->keepModel(NameId<GraphicsNames>(wheel), 1);
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
@@ -292,12 +294,14 @@ void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
     }
 }
 
-void ShopSkinListScreen::func_0211d634() {
+// EVIDENCE: once a frame (vf4): loads the skin asked for when the fade is over, turns the camera around the car and
+//   sets the two lights from it. Was func_0211d634.
+void ShopSkinListScreen::updateSkinView() {
     if (unk_120 && !brightnessFade->fading) {
         unk_120 = 0;
-        func_0211d940(unk_114, unk_118, unk_EC);
+        loadSkinModel(unk_114, unk_118, unk_EC);
         unk_11C = unk_E8;
-        func_0211d634();
+        updateSkinView();
         brightnessFadeToNormal(brightnessFade, 1, 1, 0xf6);
     }
     Camera* cam = application->getLayer(0)->camera;
@@ -340,7 +344,7 @@ void ShopSkinListScreen::func_0211d634() {
     Unk_ov003_0211e1b0_setLightC(g, 1, &d1, 0x59a, 0x59a, 0x59a, 0x59a);
 }
 
-// Asks for the skin of item i of the car unk_E8 (as the car viewer's func_0210df58).
+// Asks for the skin of item i of the car unk_E8 (as the car viewer's requestCar).
 static inline void Unk_ov003_0211e1b0_ask(ShopSkinListScreen* self, const Unk_020069b8& name, s32 lod, s32 skin) {
     self->unk_114 = name;
     self->unk_118 = lod;
@@ -349,7 +353,7 @@ static inline void Unk_ov003_0211e1b0_ask(ShopSkinListScreen* self, const Unk_02
         brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 0xf6, 0xf6);
         self->unk_120 = 1;
     } else {
-        self->func_0211d940(self->unk_114, self->unk_118, self->unk_EC);
+        self->loadSkinModel(self->unk_114, self->unk_118, self->unk_EC);
     }
     self->unk_121 = 0;
 }

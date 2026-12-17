@@ -8,7 +8,7 @@
 
 #include "unk_02042750.h"
 
-struct Unk_ov002_0212e598_Elem;
+struct TrackPiece;
 
 // EVIDENCE: the base of the game states that run a race (NetworkRace 0x27, HotSeatRace 0x29, TrackEditor 0x56, the
 //   states 0x57, 0x59, 0x5a, 0x98): the race object raceTrack keeps it (unk_58, set by restart) and calls
@@ -36,7 +36,7 @@ struct RaceState : GameState {
     // EVIDENCE: sets respawnPosition, respawnDirection (from elem's piece, turned by rot) and respawnCheckpoint and
     //   gives them to trackScene (0x02120bf4), as restart(FALSE) does with the last checkpoint's; restart(TRUE)
     //   calls it with the race's start piece. Was func_020052e0.
-    void setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_Elem* elem);
+    void setRespawnPoint(const VecFx32* src, int rot, TrackPiece* elem);
     // EVIDENCE: the start countdown: by the race clock (raceHud->raceTime) above 2.0, above 1.0, above 0
     //   and at 0 it sets byte 4, 4, 5, then 6 of trackScene->unk_9C's unk_18 to 13 (the others 0) with a sound
     //   each step, and at 0 starts the players (0x021201e0) and the race counter. update calls it while
@@ -50,7 +50,7 @@ struct RaceState : GameState {
     u8 unk_20;
     u8 finished;  // EVIDENCE: set when the last lap or checkpoint is done (with 0x0211d078 on the HUD); update stops. Was unk_21.
     u8 unk_22;
-    u8 unk_23;  // Unk_020b104c::canRestart returns it (src/unk_020b0cb0.cpp)
+    u8 unk_23;  // QuickRace::canRestart returns it (src/unk_020b0cb0.cpp)
     VecFx32 respawnPosition;  // EVIDENCE: onCheckpoint: the checkpoint piece's place; restart(FALSE) puts the car there. Was unk_24.
     VecFx32 respawnDirection;  // EVIDENCE: onCheckpoint: the piece's direction turned by its rotation; passed with respawnPosition. Was unk_30.
     s32 respawnCheckpoint;  // EVIDENCE: onCheckpoint's piece index; restart(FALSE) passes it to 0x02115730. Was unk_3C.

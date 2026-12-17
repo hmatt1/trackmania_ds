@@ -87,7 +87,7 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
     virtual u32 backScreen() = 0;
     virtual void showLockedMessage(u32 text, int level);
 
-    void func_02103c70(FrontEndMenuItems* items, int level, const char* name);
+    void addDifficultyItem(FrontEndMenuItems* items, int level, const char* name);
 };
 
 #include <nitro/codereset.h>
@@ -101,13 +101,13 @@ static inline const char* Unk_ov003_021037c0_text(const char* name) {
 }
 
 void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
-    func_02103c70(items, 0, "DifficultyPracticeButton");
-    func_02103c70(items, 1, "DifficultyEasyButton");
-    func_02103c70(items, 2, "DifficultyMediumButton");
-    func_02103c70(items, 3, "DifficultyHardButton");
-    func_02103c70(items, 4, "DifficultyExtremeButton");
+    addDifficultyItem(items, 0, "DifficultyPracticeButton");
+    addDifficultyItem(items, 1, "DifficultyEasyButton");
+    addDifficultyItem(items, 2, "DifficultyMediumButton");
+    addDifficultyItem(items, 3, "DifficultyHardButton");
+    addDifficultyItem(items, 4, "DifficultyExtremeButton");
     if (unk_E8 != 0) {
-        func_02103c70(items, 5, "DifficultyInsaneButton");
+        addDifficultyItem(items, 5, "DifficultyInsaneButton");
     }
     p->unk_10 = 6;
     p->unk_04 = backScreen();
@@ -118,7 +118,9 @@ void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIte
     p->unk_14 = 1;
 }
 
-void DifficultySelectScreen::func_02103c70(FrontEndMenuItems* items, int level, const char* name) {
+// EVIDENCE: adds the button of one difficulty ("DifficultyPracticeButton" ...): to 0x95 when the progression locks
+//   it, else to the next screen with the best medal of its tracks (getMedals). Was func_02103c70.
+void DifficultySelectScreen::addDifficultyItem(FrontEndMenuItems* items, int level, const char* name) {
     u32 next = itemScreen();
     if (level == 6) {
         next = 0x5b;

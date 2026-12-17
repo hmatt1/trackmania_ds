@@ -6,7 +6,7 @@
 // derived from overlay 3's FrontEndScreen (src/unk_ov003_0211fbb0.h). It keeps the name typed (nameBuf, at most
 // maxChars characters, the cursor typed; the rest shows '_') and a copy of it from before (oldName); its vf8 adds the
 // title "NetShareEntryTitle", the keyboard (keyboard, from uiSpriteTable) and the name's text (nameNode); its vf7 handles
-// a key: 0x100 a space, 0x101 the keyboard's vf7, 0x102 back, 1000 enter (checkName: the name is not empty, not
+// a key: 0x100 a space, 0x101 the keyboard's toggleAccents, 0x102 back, 1000 enter (checkName: the name is not empty, not
 // only spaces and no record of savedTracks has it, else it shows "NameEntryDuplicateErrorTitle"), others a character
 // from the keyboard. vf5 trims the spaces of the name. The static functions read the screen's flag (rejected) and name
 // and set the name. The functions are in the reverse of their order here.
@@ -29,7 +29,7 @@
 struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
     virtual void setLanguage(s32 language);
-    virtual void vf7();
+    virtual void toggleAccents();
     // REVISIT: a non-virtual wrapper; with textTableLanguageArg() it gives the ROM's order of vf8's loads.
     void func_vf6(s32 language) { setLanguage(language); }
 };
@@ -48,8 +48,8 @@ OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
-void func_020b06f4(OnScreenKeyboard* p, int v);
-char func_020b07c0(OnScreenKeyboard* p, s32 key);
+void keyboardSetLocked(OnScreenKeyboard* p, int v);
+char keyboardGetChar(OnScreenKeyboard* p, s32 key);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2ByName(const char* s);
@@ -159,8 +159,8 @@ void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void ShareNameEntryScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     switch (key) {
     case 1000:
         nameBuf[typed] = 0;
@@ -173,11 +173,11 @@ void ShareNameEntryScreen::updateScreen(int arg) {
     case -1:
         return;
     case 0x101:
-        keyboard.ptr->vf7();
+        keyboard.ptr->toggleAccents();
         return;
     case 0x102:
         if (typed == maxChars) {
-            func_020b06f4(keyboard.ptr, 0);
+            keyboardSetLocked(keyboard.ptr, 0);
             typed--;
             nameBuf[typed] = '_';
         } else if (typed > 0) {
@@ -192,17 +192,17 @@ void ShareNameEntryScreen::updateScreen(int arg) {
             nameNode.ptr->setText((char*)nameBuf);
             typed++;
             if (typed == maxChars) {
-                func_020b06f4(keyboard.ptr, 1);
+                keyboardSetLocked(keyboard.ptr, 1);
             }
         }
         return;
     default:
-        if (func_020b07c0(keyboard.ptr, key) != ' ' && typed < maxChars) {
-            nameBuf[typed] = func_020b07c0(keyboard.ptr, key);
+        if (keyboardGetChar(keyboard.ptr, key) != ' ' && typed < maxChars) {
+            nameBuf[typed] = keyboardGetChar(keyboard.ptr, key);
             typed++;
             nameNode.ptr->setText((char*)nameBuf);
             if (typed == maxChars) {
-                func_020b06f4(keyboard.ptr, 1);
+                keyboardSetLocked(keyboard.ptr, 1);
             }
             if (maxChars == 1) {
                 nameBuf[typed] = 0;

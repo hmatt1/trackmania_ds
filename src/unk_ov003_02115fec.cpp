@@ -5,9 +5,9 @@
 // (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (modeChoice: rounds, time attack,
 // championship), the time limit (timeLimitChoice, shown in time attack) or the points (pointsChoice, the other modes), the
 // environment (environmentChoice; Desert and Rally only off line, networkGame->downloadPlay clear), the difficulty (difficultyChoice, made by
-// func_021162f4: the difficulties the progression tables do not lock, and "custom" when a saved track exists) and the
+// makeDifficultyChoice: the difficulties the progression tables do not lock, and "custom" when a saved track exists) and the
 // order of the tracks (orderChoice: sorted, random, select). Key 1000 (vf7) writes the choices to networkGame's
-// unk_8DC and the menu state (func_02116574) and goes on to 0x5b (or, to select the tracks, to 0x45); 1001 goes back
+// unk_8DC and the menu state (applySettings) and goes on to 0x5b (or, to select the tracks, to 0x45); 1001 goes back
 // to 0x41. In a network game that has changed or ended it goes to 0x3c.
 // The object starts with the copies of the inline functions (D1, vf10, vf11, D0), then its Thumb functions in the
 // reverse of their order here.
@@ -82,8 +82,8 @@ struct NetworkGameSetupScreen : FrontEndScreen {
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
     virtual const char* bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
 
-    void func_021162f4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    void func_02116574();
+    void makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void applySettings();
 };
 
 #include <nitro/codereset.h>
@@ -148,7 +148,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     b.ptr->addNode(func_020c4198(environmentChoice.ptr));
 
-    func_021162f4(a, b);
+    makeDifficultyChoice(a, b);
 
     orderChoice = new ChoiceNode(FX32_CONST(128), s_ys[4], FX32_CONST(240), 5, 3, 0, FX32_CONST(128));
     orderChoice->setLabelByName("HotseatOrderPrefix");
@@ -186,8 +186,8 @@ void NetworkGameSetupScreen::updateScreen(int arg) {
     } else {
         environmentChoice->func_0208e9fc(0, 0);
     }
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     if (choiceDifficulties[difficultyChoice->choice] == 6 && orderChoice->choice == 0) {
         if (lastOrderChoice == 1) {
             lastOrderChoice = 2;
@@ -199,7 +199,7 @@ void NetworkGameSetupScreen::updateScreen(int arg) {
     lastOrderChoice = orderChoice->choice;
     switch (key) {
     case 1000:
-        func_02116574();
+        applySettings();
         break;
     case 1001:
         goTo(0x41, 2, 0, 0, 1);
@@ -217,7 +217,9 @@ void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     orderChoice = (ChoiceNode*)0;
 }
 
-void NetworkGameSetupScreen::func_02116574() {
+// EVIDENCE: key 1000: writes the choices to networkGame's settings and the menu state (the track order: sorted,
+//   random, or 0x45 to select them), sends them (sendSettings) and goes on to 0x5b. Was func_02116574.
+void NetworkGameSetupScreen::applySettings() {
     // REVISIT: declared here (used only in the random order's loop) for the ROM's stack slots (found below s).
     BOOL found;
     NetworkGame* g = networkGame;
@@ -252,7 +254,7 @@ void NetworkGameSetupScreen::func_02116574() {
                 TrackInfo rec;
                 r %= n;
                 t->getInfo(r, &rec);
-                if (rec.func_020936dc()) {
+                if (rec.isValidated()) {
                     menuStateSetListTrack(o, i, r);
                     s->tracks[i] = r;
                 } else {
@@ -283,7 +285,9 @@ void NetworkGameSetupScreen::func_02116574() {
     goTo(0x5b, 2, 0, 0, 1);
 }
 
-void NetworkGameSetupScreen::func_021162f4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+// EVIDENCE: makes difficultyChoice ("HotseatDifficultyPrefix"): the difficulties the progression does not lock,
+//   the custom one when a saved track is validated. Was func_021162f4.
+void NetworkGameSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Progression* g = progression;
     choiceDifficultyCount = 0;
     u8 net = networkGame->downloadPlay;
@@ -321,7 +325,7 @@ void NetworkGameSetupScreen::func_021162f4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         for (int i = 0; i < n; i++) {
             TrackInfo rec;
             t->getInfo(i, &rec);
-            if (rec.func_020936dc()) {
+            if (rec.isValidated()) {
                 found = TRUE;
                 break;
             }

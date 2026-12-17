@@ -32,8 +32,8 @@ UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 int compareStrings(const char* a, const char* b);
-u32 func_02057a08(Layer* p);
-RefPtr<Visual>* func_02057a0c(Layer* p);
+u32 layerGetVisualCount(Layer* p);
+RefPtr<Visual>* layerGetVisuals(Layer* p);
 }
 
 // A text by its name (textTable's).
@@ -101,9 +101,9 @@ void SavedTrackScreen::saveLayers() {
     savedLayer1 = application->getLayer(1);
     savedLayer1.ptr->unk_2C = 0;
     application->setLayers(0, 0, 0);
-    s32 n = func_02057a08(savedLayer0.ptr);
+    s32 n = layerGetVisualCount(savedLayer0.ptr);
     for (s32 i = 0; i < n; i++) {
-        Visual* e = func_02057a0c(savedLayer0.ptr)[i].ptr;
+        Visual* e = layerGetVisuals(savedLayer0.ptr)[i].ptr;
         if (e->unk_04 == 2 || e->unk_04 == 3) {
             delete e->unk_0C;
             e->unk_0C = 0;
@@ -183,7 +183,7 @@ void SavedTrackScreen::onButton(s32 r) {
         }
         clearItems();
         makeItems(&unk_64, (MenuItemLayout*)unk_2C);
-        makeItemNodes(func_020ba594(), getItemMenu());
+        makeItemNodes(getTitleMenu(), getItemMenu());
         updateScrollArrows();
         onItemsMade();
         showItemDetails(selected);
@@ -215,7 +215,7 @@ void SavedTrackScreen::onButton(s32 r) {
             }
             clearItems();
             makeItems(&unk_64, (MenuItemLayout*)unk_2C);
-            makeItemNodes(func_020ba594(), getItemMenu());
+            makeItemNodes(getTitleMenu(), getItemMenu());
             updateScrollArrows();
             onItemsMade();
             showItemDetails(selected);

@@ -1,7 +1,7 @@
 // 0x020d0ac0..0x020d0da0 (.text), 0x020e50b0..0x020e5180 (.data): one translation unit, all ARM code.
 //
-// Unk_020d0d7c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6c), derived from
-// MenuScreen (src/unk_020bb914.h); src/unk_020c5718.cpp's Unk_020d0d7c is its twin. Its vf15 adds two items
+// QuitQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6c), derived from
+// MenuScreen (src/unk_020bb914.h); src/unk_020c5718.cpp's QuitQueryScreen is its twin. Its vf15 adds two items
 // ("NoButtonText", "YesButtonText"), its vf26 adds the text "QueryClearAll" to the tree. The functions come in the reverse of their order here, after the destructor's
 // copies.
 // Names are placeholders except where the code shows what a thing is.
@@ -24,12 +24,16 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 
 // ---- the unit ----
 
-struct Unk_020d0d7c : MenuScreen {
-    s32 unk_B4;
+// EVIDENCE: the track editor's quit query (state 0x6c, "QueryClearAll" with "NoButtonText" / "YesButtonText"):
+//   TrackEditor::quit comes here when there is nothing to save; answer 1 (yes) quits (state 5), 0 and 2 (B) go back
+//   to the editor (src/unk_020986dc.cpp).
+//   Was Unk_020d0d7c.
+struct QuitQueryScreen : MenuScreen {
+    s32 answer;  // EVIDENCE: the item chosen (onItemChosen), 2 for B (onBack); TrackEditor reads it. Was unk_B4.
 
-    Unk_020d0d7c();
+    QuitQueryScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
-    virtual ~Unk_020d0d7c() {}
+    virtual ~QuitQueryScreen() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual BOOL onItemChosen(u32 i);
@@ -45,24 +49,24 @@ inline const char* func_020d0b08_name() {
     return "Editor/cell/EditorTop";
 }
 
-Unk_020d0d7c::Unk_020d0d7c() : MenuScreen(0x6c) {}
+QuitQueryScreen::QuitQueryScreen() : MenuScreen(0x6c) {}
 
-void Unk_020d0d7c::enter(int arg) {
-    unk_B4 = 2;
+void QuitQueryScreen::enter(int arg) {
+    answer = 2;
     MenuScreen::enter(arg);
 }
 
-void Unk_020d0d7c::update(int arg) {
+void QuitQueryScreen::update(int arg) {
     editorUiBlinkMeter(editorUi, arg);
     MenuScreen::update(arg);
 }
 
-void Unk_020d0d7c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void QuitQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     b.ptr->addNode(makeTextByName(uiFactory, "QueryClearAll", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }
 
-void Unk_020d0d7c::makeItems(MenuItems* items, MenuItemLayout* p) {
+void QuitQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->unk_04 = prevScreen;
     p->unk_0C = 2;
     p->unk_08 = 1;
@@ -73,16 +77,16 @@ void Unk_020d0d7c::makeItems(MenuItems* items, MenuItemLayout* p) {
     items->push_back(MenuItem("YesButtonText", prevScreen, 2, 0));
 }
 
-BOOL Unk_020d0d7c::onItemChosen(u32 i) {
-    unk_B4 = i;
+BOOL QuitQueryScreen::onItemChosen(u32 i) {
+    answer = i;
     return TRUE;
 }
 
-BOOL Unk_020d0d7c::onBack() {
-    unk_B4 = 2;
+BOOL QuitQueryScreen::onBack() {
+    answer = 2;
     return TRUE;
 }
 
-const char* Unk_020d0d7c::topScreenCells() {
+const char* QuitQueryScreen::topScreenCells() {
     return func_020d0b08_name();
 }

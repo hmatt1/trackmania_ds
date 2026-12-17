@@ -9,7 +9,7 @@
 #include "unk_020dd5b8.h"
 #include "unk_02077390.h"
 
-extern "C" Unk_020fbef4 particleContextPool;
+extern "C" ObjectPool particleContextPool;
 
 // EVIDENCE: the class's pool is named "dsParticleContext" (particleContextPool, src/unk_020774f0.cpp); the prefix
 //   dropped as for Visual2dSprite. Was dsParticleContext.
@@ -30,8 +30,8 @@ struct ParticleContext : Unk_020dd5b8 {
     ParticleContext(const NameId<GraphicsNames>& k);
     virtual ~ParticleContext();
 
-    static void* operator new(size_t size) { return func_0207a784(&particleContextPool, size, size); }
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&particleContextPool, p, size, size); }
+    static void* operator new(size_t size) { return poolAlloc(&particleContextPool, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&particleContextPool, p, size, size); }
 };
 
 extern "C" void particleContextFindTexture(ParticleContext* c);

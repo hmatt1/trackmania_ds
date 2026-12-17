@@ -105,10 +105,10 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
     o->unk_34 = mode;
     RefPtr<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
-        l->func_02057a10(bg->shown);
+        l->removeVisual(bg->shown);
     }
     if (bg->incoming.ptr != 0) {
-        l->func_02057a10(bg->incoming);
+        l->removeVisual(bg->incoming);
         bg->incoming = (Visual2dMap*)0;
         bg->fadeLeft = 0;
         bg->fadeStep = 0;
@@ -130,7 +130,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
     func_ov003_021159d8(bg->shown, key);
     func_ov003_021159b8(bg->shown, key);
     setMapPalette(bg->shown, key);
-    l->func_02057ba4(bg->shown);
+    l->addVisual(bg->shown);
     bg->fadeLeft = 0;
 }
 
@@ -138,11 +138,11 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
     RefPtr<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
-        l->func_02057a10(bg->shown);
+        l->removeVisual(bg->shown);
     }
     bg->shown = (Visual2dMap*)0;
     if (bg->incoming.ptr != 0) {
-        l->func_02057a10(bg->incoming);
+        l->removeVisual(bg->incoming);
     }
     bg->incoming = (Visual2dMap*)0;
     bg->fadeLeft = 0;
@@ -187,7 +187,7 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
     func_ov003_021159d8(bg->incoming, key);
     func_ov003_021159b8(bg->incoming, key);
     setMapPalette(bg->incoming, key);
-    application->getLayer(0)->func_02057ba4(bg->incoming);
+    application->getLayer(0)->addVisual(bg->incoming);
     bg->fadeLeft = FX32_CONST(100);
     bg->fadeStep = FX32_CONST(100) / frames;
     // The new layer at 100, the old at 0 (the graphics manager's blend).
@@ -230,7 +230,7 @@ void updateBackgroundFades(BackgroundFader* o) {
             }
             graphicsManager->setBlendAlpha(12, 12, a, b, i == 1);
             if (bg->fadeLeft == 0) {
-                application->getLayer(0)->func_02057a10(bg->shown);
+                application->getLayer(0)->removeVisual(bg->shown);
                 bg->shown = bg->incoming;
                 bg->incoming = (Visual2dMap*)0;
             }

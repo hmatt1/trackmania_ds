@@ -13,7 +13,7 @@
 #include "unk_020069b8.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 particlePool;
+extern "C" ObjectPool particlePool;
 
 // A particle (0x22 bytes) of the particle system a VisualParticle points to.
 // EVIDENCE: one camera-facing textured quad of drawVisualParticles (position, texture corners, size, angle, color,
@@ -81,8 +81,8 @@ struct VisualParticle : Visual {
     VisualParticle();
     virtual ~VisualParticle();
 
-    static void* operator new(size_t size) { return func_0207a784(&particlePool, size, size); }
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&particlePool, p, size, size); }
+    static void* operator new(size_t size) { return poolAlloc(&particlePool, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&particlePool, p, size, size); }
 };
 
 // Returns a copy of e->system (src/unk_02077390.cpp); the ITCM particle drawing calls it.

@@ -28,12 +28,12 @@
 
 struct UiSpriteTable;
 
-// The keyboard node (from makeKeyboard): func_020b07c0 gives a key's character, func_020b06f4 locks it (when the
+// The keyboard node (from makeKeyboard): keyboardGetChar gives a key's character, keyboardSetLocked locks it (when the
 // name is full); vf6 is given the language.
 struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
     virtual void setLanguage(s32 lang);
-    virtual void vf7();
+    virtual void toggleAccents();
     // REVISIT: a non-virtual wrapper; with textTableLanguageArg() it gives the ROM's order of vf26's loads.
     void func_vf6(s32 lang) { setLanguage(lang); }
 };
@@ -47,8 +47,8 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
-void func_020b06f4(OnScreenKeyboard* p, BOOL lock);
-char func_020b07c0(OnScreenKeyboard* p, s32 key);
+void keyboardSetLocked(OnScreenKeyboard* p, BOOL lock);
+char keyboardGetChar(OnScreenKeyboard* p, s32 key);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
@@ -182,7 +182,7 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void FileNameEntryScreen::updateScreen(int arg) {
-    func_020ba594().ptr->update();
+    getTitleMenu().ptr->update();
     s32 r = getItemMenu().ptr->update();
     switch (r) {
     case -1:
@@ -200,11 +200,11 @@ void FileNameEntryScreen::updateScreen(int arg) {
         cancelled = 1;
         break;
     case 0x101:
-        keyboard->vf7();
+        keyboard->toggleAccents();
         break;
     case 0x102:
         if (typed == maxChars) {
-            func_020b06f4(keyboard.ptr, FALSE);
+            keyboardSetLocked(keyboard.ptr, FALSE);
             typed--;
             nameBuf[typed] = '_';
         } else if (typed > 0) {
@@ -219,17 +219,17 @@ void FileNameEntryScreen::updateScreen(int arg) {
             nameNode->setText((char*)nameBuf);
             typed++;
             if (typed == maxChars) {
-                func_020b06f4(keyboard.ptr, TRUE);
+                keyboardSetLocked(keyboard.ptr, TRUE);
             }
         }
         break;
     default:
-        if (func_020b07c0(keyboard.ptr, r) != ' ' && typed < maxChars) {
-            nameBuf[typed] = func_020b07c0(keyboard.ptr, r);
+        if (keyboardGetChar(keyboard.ptr, r) != ' ' && typed < maxChars) {
+            nameBuf[typed] = keyboardGetChar(keyboard.ptr, r);
             typed++;
             nameNode->setText((char*)nameBuf);
             if (typed == maxChars) {
-                func_020b06f4(keyboard.ptr, TRUE);
+                keyboardSetLocked(keyboard.ptr, TRUE);
             }
             if (maxChars == 1) {
                 nameBuf[typed] = 0;

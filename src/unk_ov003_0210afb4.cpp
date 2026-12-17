@@ -118,8 +118,8 @@ void ScrollingTextScreen::leave(int arg) {
 
 void ScrollingTextScreen::updateScreen(int arg) {
     unk_84->update();
-    func_020d0714()->update();
-    s32 key = func_020d06f4()->update();
+    getTitleMenu()->update();
+    s32 key = getItemMenu()->update();
     if (unk_58 != 0) {
         if (brightnessFade->fading == 0) {
             makeTextTree();
@@ -214,27 +214,27 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     RefPtr<Layer> layer = application->getLayer(0);
     unk_70 = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));
     unk_70->unk_34 = 3;
-    layer->func_02057ba4(unk_70);
+    layer->addVisual(unk_70);
     unk_6C = new (mapPool) Visual2dMap(Visual2dMap::H(overlayBackground()));
     unk_6C->unk_34 = 2;
-    layer->func_02057ba4(unk_6C);
+    layer->addVisual(unk_6C);
     unk_74 = new (mapPool) Visual2dMap(Visual2dMap::H(bottomBackground()));
     unk_74->unk_34 = 7;
-    layer->func_02057ba4(unk_74);
+    layer->addVisual(unk_74);
 }
 
 void ScrollingTextScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     RefPtr<Layer> layer = application->getLayer(0);
     if (unk_6C.ptr != 0) {
-        layer->func_02057a10(unk_6C);
+        layer->removeVisual(unk_6C);
     }
     unk_6C = (Visual2dMap*)0;
     if (unk_70.ptr != 0) {
-        layer->func_02057a10(unk_70);
+        layer->removeVisual(unk_70);
     }
     unk_70 = (Visual2dMap*)0;
     if (unk_74.ptr != 0) {
-        layer->func_02057a10(unk_74);
+        layer->removeVisual(unk_74);
     }
     unk_74 = (Visual2dMap*)0;
     unk_84 = (Menu*)0;

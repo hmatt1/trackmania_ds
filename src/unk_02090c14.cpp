@@ -11,9 +11,9 @@
 #include "unk_02053a78.h"
 #include "unk_02060a0c.h"
 
-extern "C" void* func_0207a784(Unk_020fbef4* pool, u32 size, u32 b);
-inline void* operator new(size_t size, Unk_020fbef4& pool) {
-    return func_0207a784(&pool, size, size);
+extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 b);
+inline void* operator new(size_t size, ObjectPool& pool) {
+    return poolAlloc(&pool, size, size);
 }
 
 static inline void setCell(Visual2dSprite* s, u16 cell) {

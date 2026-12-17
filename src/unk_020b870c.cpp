@@ -1,9 +1,9 @@
 // 0x020b870c..0x020b8b00 (.text), 0x020e30e8..0x020e3124 (.data): one translation unit, ARM.
 //
-// Unk_020b8ad0, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on RaceState
-// (src/unk_020052cc.cpp). Close to Unk_020b104c (src/unk_020b0cb0.cpp): vf3 takes states 46 and 35, vf4 watches
+// PlatformRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on RaceState
+// (src/unk_020052cc.cpp). Close to QuickRace (src/unk_020b0cb0.cpp): vf3 takes states 46 and 35, vf4 watches
 // raceTrack's unk_24A4 and counts unk_10 down from 100, then starts a fade (brightnessFade) and goes to
-// state 46 when the fade is over. vf8 counts its calls in unk_48 except the first after state 35. The functions come
+// state 46 when the fade is over. vf8 counts its calls in restartCount except the first after state 35. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
@@ -26,7 +26,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void func_0209d79c(int a, int b);
+    void startRecordingIn(int a, int b);
 };
 
 extern "C" {
@@ -46,51 +46,54 @@ void cameraManagerSwitchTo(void* p, int a, int b);
 
 // ---- the unit ----
 
-struct Unk_020b8ad0 : RaceState {
-    s32 unk_48;
-    u8 unk_4C;
-    u8 unk_4D;
-    u8 unk_4E;
+// EVIDENCE: state 0x5a, the race of platform mode (race mode 8, "pla/" tracks): StartRaceState
+//   (src/unk_ov003_02112aa8.cpp) goes to it for mode 8 (and for a saved track made as a platform track), and its
+//   end goes to 46 (0x2e, PlatformResultScreen). Was Unk_020b8ad0.
+struct PlatformRace : RaceState {
+    s32 restartCount;  // EVIDENCE: restart adds one, except the first restart after entering from 35. Was unk_48.
+    u8 firstStart;  // EVIDENCE: set by enter from 35; the next restart clears it instead of counting. Was unk_4C.
+    u8 finishHandled;  // EVIDENCE: set once the finish was handled (finish time, camera 4). Was unk_4D.
+    u8 fadingOut;  // EVIDENCE: a fade to white is running; when it is over, state 46. Was unk_4E.
 
-    Unk_020b8ad0();
-    virtual ~Unk_020b8ad0() {}
+    PlatformRace();
+    virtual ~PlatformRace() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void restart(BOOL arg);
     virtual BOOL canRestart();
 };
 
-Unk_020b8ad0::Unk_020b8ad0() : RaceState(0x5a) {
-    unk_48 = 0;
-    unk_4C = 0;
+PlatformRace::PlatformRace() : RaceState(0x5a) {
+    restartCount = 0;
+    firstStart = 0;
 }
 
-void Unk_020b8ad0::enter(int arg) {
+void PlatformRace::enter(int arg) {
     unk_10 = 100;
     unk_23 = 1;
-    unk_4D = 0;
-    unk_4E = 0;
+    finishHandled = 0;
+    fadingOut = 0;
     raceHudSetGhostChoice(raceHud, 0);
     if (arg == 46) {
         restart(TRUE);
         raceHudShowBottom(raceHud);
     } else if (arg == 35) {
         RaceState::enter(arg);
-        unk_4C = 1;
-        recordingManager->func_0209d79c(0, 0);
+        firstStart = 1;
+        recordingManager->startRecordingIn(0, 0);
         u32 none = 0;  // REVISIT: a local 0 for the ROM's unsigned "> 0" (bls); a literal gives "!= 0"
         if (playerManager->unk_28 > none) {
             playerManagerGetGhost(playerManager, 0)->vf4(0);
         }
     } else {
-        recordingManager->func_0209d79c(0, 0);
+        recordingManager->startRecordingIn(0, 0);
     }
 }
 
-void Unk_020b8ad0::update(int arg) {
-    if (unk_4E) {
+void PlatformRace::update(int arg) {
+    if (fadingOut) {
         if (!brightnessFade->fading) {
-            unk_4E = 0;
+            fadingOut = 0;
             raceHudHideBottom(raceHud);
             stateMachine->setNextState(46);
         }
@@ -112,7 +115,7 @@ void Unk_020b8ad0::update(int arg) {
         return;
     }
     if (p->unk_24A4 == 2 && inputDevice->isPressed(8)) {
-        unk_4E = 1;
+        fadingOut = 1;
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         finished = 0;
         return;
@@ -122,11 +125,11 @@ void Unk_020b8ad0::update(int arg) {
     }
     if (finished) {
         RaceHud* race = raceHud;
-        if (!unk_4D) {
+        if (!finishHandled) {
             PlayerView* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
             e->setFinishTime(race->raceTime);
-            unk_4D = 1;
+            finishHandled = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
@@ -135,7 +138,7 @@ void Unk_020b8ad0::update(int arg) {
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current == this) {
             unk_23 = 1;
-            unk_4E = 1;
+            fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             finished = 0;
         }
@@ -143,15 +146,15 @@ void Unk_020b8ad0::update(int arg) {
     RaceState::update(arg);
 }
 
-void Unk_020b8ad0::restart(BOOL arg) {
+void PlatformRace::restart(BOOL arg) {
     RaceState::restart(arg);
-    if (unk_4C) {
-        unk_4C = 0;
+    if (firstStart) {
+        firstStart = 0;
     } else {
-        unk_48++;
+        restartCount++;
     }
 }
 
-BOOL Unk_020b8ad0::canRestart() {
+BOOL PlatformRace::canRestart() {
     return unk_23;
 }

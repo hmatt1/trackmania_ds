@@ -46,7 +46,7 @@ struct BackgroundFader {
 
 // The lists 0x7e..0x80 (src/unk_020cf7e8.cpp): only the function this unit calls (rebuilds the list).
 struct ShopBlockListScreen {
-    void func_020cfb40();
+    void updateBlockModel();
 };
 
 // The lists 0x81..0x83 (overlay 3's 0x02118bf0, 0x02118df8, 0x02119000): their base's function this unit calls
@@ -54,7 +54,7 @@ struct ShopBlockListScreen {
 // REVISIT: only that function; the class is src/unk_ov003_0211e1b0.h, not included here (it would bring <string> and
 // <vector> into this unit).
 struct ShopSkinListScreen {
-    void func_0211d634();
+    void updateSkinView();
 };
 
 extern "C" {
@@ -126,17 +126,17 @@ void ShopPurchaseConfirmScreen::updateScreen(int arg) {
     if (unk_1F0) {
         s32 back = prevScreen;
         if (back == 0x81) {
-            ((ShopSkinListScreen*)stateMachine->getState(0x81))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x81))->updateSkinView();
         } else if (back == 0x82) {
-            ((ShopSkinListScreen*)stateMachine->getState(0x82))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x82))->updateSkinView();
         } else if (back == 0x83) {
-            ((ShopSkinListScreen*)stateMachine->getState(0x83))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x83))->updateSkinView();
         } else if (back == 0x7e) {
-            ((ShopBlockListScreen*)stateMachine->getState(0x7e))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x7e))->updateBlockModel();
         } else if (back == 0x7f) {
-            ((ShopBlockListScreen*)stateMachine->getState(0x7f))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x7f))->updateBlockModel();
         } else if (back == 0x80) {
-            ((ShopBlockListScreen*)stateMachine->getState(0x80))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x80))->updateBlockModel();
         }
     }
     FrontEndMenuScreen::updateScreen(arg);

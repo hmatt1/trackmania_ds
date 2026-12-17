@@ -15,7 +15,7 @@
 
 struct Visual2dSpriteContextFast;
 
-extern "C" Unk_020fbef4 spritePool;
+extern "C" ObjectPool spritePool;
 
 // EVIDENCE: the class of the pool spritePool, which src/unk_02070678.cpp makes with the name "elVisual2dSprite" (pool
 //   names are the pooled class's name: "elVisual3d", "dsVisual3dContext", ...); a layer element of type 2 (the
@@ -76,7 +76,7 @@ struct Visual2dSprite : Visual {
     // EVIDENCE: makes (once) the Visual2dSpriteContextFast that draws this sprite (src/unk_02046e5c.h). Was getUnk0C.
     Visual2dSpriteContextFast* getContext();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&spritePool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&spritePool, p, size, size); }
 };
 
 #endif

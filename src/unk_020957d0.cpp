@@ -1,6 +1,6 @@
 // 0x020957d0..0x020958a4 (.text), 0x020e1624..0x020e1648 (.data): one translation unit, Thumb except vf4.
 //
-// Unk_02095884, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 3). The functions come in
+// LoadSaveState, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 3). The functions come in
 // the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -26,20 +26,23 @@ struct Unk_020957d4_Rec {
 
 // ---- the unit ----
 
-struct Unk_02095884 : GameState {
-    Unk_02095884();
-    virtual ~Unk_02095884();
+// EVIDENCE: state 3, which BootState (state 0) switches to: entered from the mode switch (0x23) it starts the
+//   save screen with job 0, load (saveScreenStart(3, 0, 1, 3)); back from it (0x55) it turns the menu music on
+//   and goes to the splash screens (state 2), or switches mode when the language changed. Was Unk_02095884.
+struct LoadSaveState : GameState {
+    LoadSaveState();
+    virtual ~LoadSaveState();
     virtual void enter(int arg);
     virtual void update(int arg);
 };
 
-Unk_02095884::Unk_02095884() : GameState(3, -1) {
+LoadSaveState::LoadSaveState() : GameState(3, -1) {
 }
 
-Unk_02095884::~Unk_02095884() {
+LoadSaveState::~LoadSaveState() {
 }
 
-void Unk_02095884::enter(int arg) {
+void LoadSaveState::enter(int arg) {
     if (arg == 0x23) {
         saveScreenStart(3, 0, 1, 3);
     } else if (arg == 0x55) {
@@ -58,6 +61,6 @@ void Unk_02095884::enter(int arg) {
 
 // REVISIT: vf4 is ARM code in the ROM (the rest is Thumb); why the original had it in a code32 block is not known.
 #include <nitro/code32.h>
-void Unk_02095884::update(int arg) {
+void LoadSaveState::update(int arg) {
 }
 #include <nitro/codereset.h>

@@ -117,8 +117,8 @@ void ControlOptionsScreen::leave(int arg) {
 }
 
 void ControlOptionsScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     switch (key) {
     case 1000:
         unk_59 = 1;
@@ -129,7 +129,7 @@ void ControlOptionsScreen::updateScreen(int arg) {
         goTo(6, 0, 0, 0, 1);
         break;
     case -1: {
-        s32 id = Unk_ov003_02109ad4_id(func_020d06f4().ptr);
+        s32 id = Unk_ov003_02109ad4_id(getItemMenu().ptr);
         if (unk_5C != id) {
             unk_5C = id;
         }

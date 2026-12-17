@@ -8,7 +8,7 @@
 #include "unk_020dd150.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 data_020fc058;
+extern "C" ObjectPool data_020fc058;
 
 struct dsPackedFile : FileStream {
     void* zipCopy;           // EVIDENCE: its own handle on the zip (unzOpenCopy). Was unk_0C.
@@ -29,7 +29,7 @@ struct dsPackedFile : FileStream {
     static s32 getFileSize(const char* name);  // EVIDENCE: opens the entry and returns its uncompressed_size (-1 when missing); FileSystem::getFileSize. Was func_02076e08.
     static BOOL fileExists(const char* name);  // EVIDENCE: opens the entry and returns isOpen(); FileSystem::exists. Was func_02076e90.
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc058, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&data_020fc058, p, size, size); }
 };
 
 #endif

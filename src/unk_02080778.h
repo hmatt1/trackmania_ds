@@ -12,10 +12,10 @@
 #include "unk_020dd5b8.h"
 #include "unk_020578d4.h"
 
-extern Unk_020fbef4 mapContextPool;
+extern ObjectPool mapContextPool;
 
 struct Visual2dMap;
-struct Unk_02077d68;
+struct CharArea;
 
 // A rectangle of the map (fx32), and which edges it wraps over (unk_00: 1 left, 2 right, 4 top, 8 bottom).
 struct Unk_02080778_R {
@@ -61,7 +61,7 @@ struct Visual2dTileMapContext : Unk_020dd5b8 {
     u16* placed;  // EVIDENCE: the screen as placed, copied to vramScreen (0xffff: empty). Was unk_50.
     u32 placedSize;  // EVIDENCE: placed's size in u16. Was unk_54.
     u16* changedPalette;  // EVIDENCE: the palette's copy setTileMapColor changes; flushTileMap loads it instead. Was unk_58.
-    Unk_02077d68* charArea;  // EVIDENCE: the BG's character area (GraphicsManager::getCharArea); placeTiles allocates in it. Was unk_5C.
+    CharArea* charArea;  // EVIDENCE: the BG's character area (GraphicsManager::getCharArea); placeTiles allocates in it. Was unk_5C.
     u32 bgOffset;  // EVIDENCE: the BG offset flushTileMap writes to offsetReg. Was unk_60.
     u32 rectCount;  // EVIDENCE: how many of rects are used (getUpdateRects' count). Was unk_64.
     Unk_02080778_R rects[5];  // EVIDENCE: [0] the map, [1..] the view's rectangles split at its edges (getUpdateRects, splitRect). Was unk_68.
@@ -77,7 +77,7 @@ struct Visual2dTileMapContext : Unk_020dd5b8 {
     Visual2dTileMapContext(void* a, Visual2dMap* p);
     virtual ~Visual2dTileMapContext();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&mapContextPool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&mapContextPool, p, size, size); }
 };
 
 #endif

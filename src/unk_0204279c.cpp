@@ -1,6 +1,6 @@
 // 0x0204279c..0x0204288c (.text), 0x020dd334..0x020dd35c (.data): one translation unit, ARM.
 //
-// Unk_02042858 is the object at index 0 of StateMachine's table (src/unk_02042a10.cpp creates it first). The
+// BootState is the object at index 0 of StateMachine's table (src/unk_02042a10.cpp creates it first). The
 // object's functions come in the reverse of their order here. Its .data is sorted by size: data_020dd334 (used
 // elsewhere), then the vtable.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
@@ -16,17 +16,17 @@
 
 s32 data_020dd334 = 1;
 
-Unk_02042858::Unk_02042858() : GameState(0, -1) {
+BootState::BootState() : GameState(0, -1) {
 }
 
-Unk_02042858::~Unk_02042858() {
+BootState::~BootState() {
 }
 
-void Unk_02042858::enter(int arg) {
+void BootState::enter(int arg) {
     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
 
-void Unk_02042858::update(int arg) {
+void BootState::update(int arg) {
     if (brightnessFade->fading) {
         return;
     }

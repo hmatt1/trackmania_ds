@@ -26,7 +26,7 @@ struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
     virtual s32 update();
     virtual void setLanguage(s32 language);
-    virtual void vf7();
+    virtual void toggleAccents();
 };
 
 extern "C" {

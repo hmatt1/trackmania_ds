@@ -42,7 +42,7 @@ void initTileMap(Visual2dTileMapContext* p, int bg);
 static inline u32 Unk_bgOfs(int h, int v) { return (h & 0x1ff) | (v & 0x1ff) << 16; }
 
 // EVIDENCE: the pool of Visual2dTileMapContext, named "dsVisual2dTileMapContext". Was data_020fc3b4.
-Unk_020fbef4 mapContextPool(4, "dsVisual2dTileMapContext");
+ObjectPool mapContextPool(4, "dsVisual2dTileMapContext");
 
 Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
     : screen(0), chars(0), palette(0), lastX(0xfffff), lastY(0xffffe), vramScreen(0), vramChars(0), offsetReg(0), placed(0),
@@ -441,7 +441,7 @@ BOOL wrapRect(Visual2dTileMapContext* p, Unk_02080778_R* r) {
     return FALSE;
 }
 
-// EVIDENCE: frees the characters of the placed tiles in the rectangle (func_02077a34) and empties them.
+// EVIDENCE: frees the characters of the placed tiles in the rectangle (charAreaRelease) and empties them.
 //   Was func_0207f6f8.
 void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h) {
     if (p->screen->unk_18.unk_0C != 0) {
@@ -451,7 +451,7 @@ void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h) {
                 k = k * 2 + 1;
                 u16 v = p->placed[k];
                 if (v != 0xffff) {
-                    func_02077a34(p->charArea, p->chars->unk_20[p->subScreen][v], 0);
+                    charAreaRelease(p->charArea, p->chars->unk_20[p->subScreen][v], 0);
                     p->placed[k] = 0xffff;
                 }
             }
@@ -463,7 +463,7 @@ void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h) {
                 u16 v = p->placed[k];
                 u16 c = v & 0x3ff;
                 if (v != 0xffff) {
-                    func_02077a34(p->charArea, c, 0);
+                    charAreaRelease(p->charArea, c, 0);
                 }
                 p->placed[k] = 0xffff;
             }
@@ -472,7 +472,7 @@ void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h) {
 }
 
 // EVIDENCE: copies a rectangle of the map's screen into placed, allocating each new tile's character in the
-//   character area (func_02077ae0) and freeing the replaced one, with palette and flip. Was func_0207f288.
+//   character area (charAreaAdd) and freeing the replaced one, with palette and flip. Was func_0207f288.
 void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h) {
     u32 sw = (u32)scr->unk_04 >> 3;
     u32 sh = (u32)scr->unk_08 >> 3;
@@ -511,12 +511,12 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
                         u16 ti = t & 0x3ff;
                         c = p->chars->unk_20[p->subScreen][ti];
                         if (c == 0xffff) {
-                            c = func_02077ae0(p->charArea, p->chars, ti);
+                            c = charAreaAdd(p->charArea, p->chars, ti);
                         } else {
-                            p->charArea->unk_04[c]++;
+                            p->charArea->counts[c]++;
                         }
                         if (cur != 0xffff) {
-                            func_02077a34(p->charArea, cur & 0x3ff, 1);
+                            charAreaRelease(p->charArea, cur & 0x3ff, 1);
                         }
                         if (pal == 0xff && !p->extendedPalette) {
                             u32 m = p->palette->unk_24[p->subScreen][t >> 12] & 0xf;
@@ -539,13 +539,13 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
                         u16 c = tbl[t];
                         if (c == 0xffff) {
                             if (cur != 0xffff) {
-                                func_02077a34(p->charArea, tbl[cur], 1);
+                                charAreaRelease(p->charArea, tbl[cur], 1);
                             }
-                            c = func_02077ae0(p->charArea, p->chars, t);
+                            c = charAreaAdd(p->charArea, p->chars, t);
                         } else {
-                            p->charArea->unk_04[c]++;
+                            p->charArea->counts[c]++;
                             if (cur != 0xffff) {
-                                func_02077a34(p->charArea, p->chars->unk_20[p->subScreen][cur], 1);
+                                charAreaRelease(p->charArea, p->chars->unk_20[p->subScreen][cur], 1);
                             }
                         }
                         u32 pi = a & 0xf;
@@ -571,7 +571,7 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
             row += 32;
         } while (--h != 0);
     }
-    func_02077968(p->charArea);
+    charAreaFlushReleases(p->charArea);
 }
 
 // EVIDENCE: what drawFrame calls for each visible map element of type 3: when shown or moved, computes the
@@ -772,7 +772,7 @@ void clearTileMap(Visual2dTileMapContext* p) {
         for (u32 i = 1; i < p->placedSize; i += 2) {
             u16 v = p->placed[i];
             if (v != 0xffff) {
-                func_02077a34(p->charArea, p->chars->unk_20[p->subScreen][v], 0);
+                charAreaRelease(p->charArea, p->chars->unk_20[p->subScreen][v], 0);
                 p->placed[i] = 0xffff;
             }
         }
@@ -780,7 +780,7 @@ void clearTileMap(Visual2dTileMapContext* p) {
         for (u32 i = 0; i < p->placedSize; i++) {
             u16 v = p->placed[i];
             if (v != 0xffff) {
-                func_02077a34(p->charArea, v & 0x3ff, 0);
+                charAreaRelease(p->charArea, v & 0x3ff, 0);
             }
             p->placed[i] = 0xffff;
         }

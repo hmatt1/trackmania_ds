@@ -4,7 +4,7 @@
 // ShopListScreen (src/unk_ov003_0211fbb0.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
 // (src/unk_02042a10.cpp). It shows a model of the item at index unk_EC of record unk_E8 (vf22): its file is
 // "Tracks/<getEnvironmentShortNameOf(unk_E8)>/<unk_FC[unk_EC]>", where unk_FC maps numbers to names read from the script
-// "screens/<...>/TrackPieceLayout" (the "TopFolder" table and the tables it names, func_020cf998). func_020cfb40
+// "screens/<...>/TrackPieceLayout" (the "TopFolder" table and the tables it names, readLayoutFolder). updateBlockModel
 // turns the model (unk_F4, in the layer unk_F8) every frame. vf3 sets the backgrounds, the lights and the camera.
 // The object starts with the copies of the inline functions (D1, vf10, vf11, D0, then its bases' vf27, vf21, vf23),
 // then its Thumb functions in the reverse of their order here (with the copies of the inline ARM functions after
@@ -135,7 +135,7 @@ static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
 }
 
 // REVISIT: a stand-in. vf3 has this function's code in it (its locals after vf3's own on the stack); defined after
-// func_020cfce8, it puts its strings before func_020cfce8's in the pool, as in the ROM (the compiler takes the
+// loadBlockModel, it puts its strings before loadBlockModel's in the pool, as in the ROM (the compiler takes the
 // literals in the reverse of the functions' order). Not inline: an inline function's literals are not in the pool.
 // The copy the compiler also makes of it is not called, and the link drops it.
 static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name);
@@ -150,15 +150,15 @@ void ShopBlockListScreen::update(int arg) {
         updateScreen(arg);
         break;
     case 1:
-        func_020d0714().ptr->update();
-        func_020d06f4().ptr->update();
+        getTitleMenu().ptr->update();
+        getItemMenu().ptr->update();
         if (brightnessFade->fading != 0) {
             break;
         }
-        if (func_020d0714().ptr->root.ptr->isAnyMoving()) {
+        if (getTitleMenu().ptr->root.ptr->isAnyMoving()) {
             break;
         }
-        if (func_020d06f4().ptr->root.ptr->isAnyMoving()) {
+        if (getItemMenu().ptr->root.ptr->isAnyMoving()) {
             break;
         }
         if (backgroundFader->unk_04.unk_08 > 0 || backgroundFader->unk_1C.unk_08 > 0) {
@@ -180,7 +180,7 @@ void ShopBlockListScreen::update(int arg) {
     if (unk_20 != 0) {
         cycleTopBackground();
     }
-    func_020cfb40();
+    updateBlockModel();
 }
 
 void ShopBlockListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -247,7 +247,7 @@ void ShopBlockListScreen::leave(int arg) {
     default: {
         unk_FC.clear();
         if (unk_F8 != 0) {
-            unk_F8->func_02057a10(unk_F4);
+            unk_F8->removeVisual(unk_F4);
             Layer* l = unk_F8;
             l->viewportX1 = 0;
             l->viewportY1 = 0;
@@ -271,10 +271,12 @@ void ShopBlockListScreen::leave(int arg) {
     ShopListScreen::leave(arg);
 }
 
-void ShopBlockListScreen::func_020cfce8(int id) {
+// EVIDENCE: replaces the shown model by "Tracks/<env>/<unk_FC[id]>" (scaled and placed by the shop entry's
+//   numbers) on the layer; onSelectionChanged and updateBlockModel call it for the block chosen. Was func_020cfce8.
+void ShopBlockListScreen::loadBlockModel(int id) {
     GraphicsManagerBase* g = graphicsManager;
     if (unk_F4 != 0) {
-        unk_F8->func_02057a10(unk_F4);
+        unk_F8->removeVisual(unk_F4);
     }
     g->releaseAllModels();
     const char* name = getEnvironmentShortNameOf(unk_E8);
@@ -291,8 +293,8 @@ void ShopBlockListScreen::func_020cfce8(int id) {
         unk_F4->unk_08 = 14;
         fx32 s = unk_118;
         VEC_Set((VecFx32*)&unk_F4->unk_50, s, s, s);
-        unk_F8->func_02057ba4(unk_F4);
-        unk_F8->func_020578f0();
+        unk_F8->addVisual(unk_F4);
+        unk_F8->sortVisuals();
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
         g->getModelSize(NameId<GraphicsNames>(path), &unk_10C);
     } else {
@@ -305,13 +307,15 @@ static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name) {
         char path[200];
         snprintf(path, 200, "screens/%s/TrackPieceLayout", name);
         LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
-        self->func_020cf998(obj.ptr, "TopFolder");
+        self->readLayoutFolder(obj.ptr, "TopFolder");
     }
 }
 
-void ShopBlockListScreen::func_020cfb40() {
+// EVIDENCE: once a frame (vf4): loads the block asked for when the fade is over, then turns the model about Y. Was
+//   func_020cfb40.
+void ShopBlockListScreen::updateBlockModel() {
     if (unk_108 != 0 && brightnessFade->fading == 0) {
-        func_020cfce8(unk_EC);
+        loadBlockModel(unk_EC);
         unk_108 = 0;
         brightnessFadeToNormal(brightnessFade, 1, 1, 246);
     }
@@ -345,12 +349,14 @@ void ShopBlockListScreen::onSelectionChanged(int i) {
         brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 246, 246);
         unk_108 = 1;
     } else {
-        func_020cfce8(id);
+        loadBlockModel(id);
     }
     unk_109 = 0;
 }
 
-void ShopBlockListScreen::func_020cf998(LuaScript* obj, const char* name) {
+// EVIDENCE: reads the "TrackPieceLayout" script's table name ("TopFolder" first): a string entry is a sub folder
+//   (read in turn), a table entry a piece (its id and model name into unk_FC). Was func_020cf998.
+void ShopBlockListScreen::readLayoutFolder(LuaScript* obj, const char* name) {
     LuaRef table = obj->getGlobal(name);
     if (table.isNil()) {
         return;
@@ -362,7 +368,7 @@ void ShopBlockListScreen::func_020cf998(LuaScript* obj, const char* name) {
         }
         v.getNumber(0);
         if (v.getType(1) == 3) {
-            func_020cf998(obj, v.getString(1));
+            readLayoutFolder(obj, v.getString(1));
         } else if (v.getType(1) == 4) {
             LuaRef t = v.get(1);
             int id = (int)strtod(t.getString(0), NULL);

@@ -224,7 +224,7 @@ struct TrackInfo {
     TrackInfo();
     void func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e);  // NOTE: sets lapCount, pieceCount, environment, timeOfDay, unk_0C
     void copyFrom(const TrackInfo& other);
-    BOOL func_020936dc();
+    BOOL isValidated();
     void stampDate();
     void setAuthorTime(s32 v);
     void func_020935fc(u8 v);

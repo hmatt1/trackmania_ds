@@ -1,6 +1,6 @@
 // 0x020cc8d8..0x020ccd10 (.text), 0x020e47cc..0x020e48f0 (.data): one translation unit, all ARM code.
 //
-// Unk_020cccec, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x76), derived from
+// InsufficientSpaceScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x76), derived from
 // MenuScreen (src/unk_020bb914.h). Its vf19..vf22 return the names "Editor/Screen/PauseTopBG",
 // "Editor/Screen/help_all", "hud/screen/pausebottomscreen" and "hud/screen/hud_palette8bit"; its vf26 adds the texts
 // "CustomDataInsufficentSpace" and "CustomDataSelectAlternativeSlot" and a node from uiSpriteTable to the tree. The
@@ -30,10 +30,12 @@ void updateRace(RaceTrack* p, int arg);
 
 // ---- the unit ----
 
-struct Unk_020cccec : MenuScreen {
-    Unk_020cccec();
+// EVIDENCE: state 0x76: "CustomDataInsufficentSpace" and "CustomDataSelectAlternativeSlot"; A or B goes back
+//   to the screen it came from. Was Unk_020cccec.
+struct InsufficientSpaceScreen : MenuScreen {
+    InsufficientSpaceScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_020cccec() {}
+    virtual ~InsufficientSpaceScreen() {}
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
@@ -43,10 +45,10 @@ struct Unk_020cccec : MenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
-Unk_020cccec::Unk_020cccec() : MenuScreen(0x76) {}
+InsufficientSpaceScreen::InsufficientSpaceScreen() : MenuScreen(0x76) {}
 
-void Unk_020cccec::updateScreen(int arg) {
-    func_020ba594().ptr->update();
+void InsufficientSpaceScreen::updateScreen(int arg) {
+    getTitleMenu().ptr->update();
     s32 r = getItemMenu().ptr->update();
     // REVISIT: the ROM tests -1, 1000 and 1001 one after the other; an if with || gives a range test.
     switch (r) {
@@ -61,7 +63,7 @@ void Unk_020cccec::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
 }
 
-void Unk_020cccec::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void InsufficientSpaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     UiFactory* m = uiFactory;
     b.ptr->addNode(makeTextByName(m, "CustomDataInsufficentSpace", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));

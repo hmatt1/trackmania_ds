@@ -38,14 +38,16 @@ struct Unk_02126ee4_Entry {
     VecFx32 unk_24;
 };
 
-struct Unk_ov002_0212e598_Elem {
-    u32 unk_00;
+// EVIDENCE: overlay 2's TrackPiece (src/unk_ov002_02106a20.cpp), as far as this file reads it: raceTrack's pieces,
+//   trackPieceIsMultilap and raceTrackGetStart take and give it. Was Unk_ov002_0212e598_Elem.
+struct TrackPiece {
+    u32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
     u8 unk_04[0x24];
-    VecFx32 unk_28;
+    VecFx32 position;  // See src/unk_ov002_02106a20.cpp. Was unk_28.
     u8 unk_34[0x68];
-    u8 unk_9C;
-    u8 unk_9D;
-    u8 unk_9E;
+    u8 rotation;  // See src/unk_ov002_02106a20.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
+    u8 raised;  // See src/unk_ov002_02106a20.cpp. Was unk_9E.
 };
 
 struct RaceState;
@@ -54,7 +56,7 @@ struct RaceTrack {
     u8 unk_0000[0x58];
     RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[4];
-    Unk_ov002_0212e598_Elem* pieces[(0x2498 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
+    TrackPiece* pieces[(0x2498 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
     u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
     u8 unk_2499[7];
     u8 pauseAllowed;
@@ -110,9 +112,9 @@ struct SoundEffectNames {
     SoundEffectNames();
 };
 
-struct Unk_020a79ac {
+struct CarRumble {
     u8 unk_00[0x48];
-    Unk_020a79ac();
+    CarRumble();
 };
 
 struct CarAudio {
@@ -130,7 +132,7 @@ extern CarAudio* carAudio;
 extern void* cameraManager;
 extern TrackScene* trackScene;
 extern SoundEffectNames* soundEffectNames;
-extern Unk_020a79ac* data_020ffca4;
+extern CarRumble* carRumble;
 
 // The object's .bss has these at 0x020e54c0, 0x020e54c4, 0x020e54c8. The compiler's order for them depends on
 // every name the file declares (not only on this order); with the headers included above, this order gives it.
@@ -153,7 +155,7 @@ static inline Unk_02126ee4_Entry* getPiece(void* table, u32 id) {
     return ((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
 extern "C" {
-s32 raceTrackIndexOf(RaceTrack* p, Unk_ov002_0212e598_Elem* elem);
+s32 raceTrackIndexOf(RaceTrack* p, TrackPiece* elem);
 void func_ov002_02120bf4(TrackScene* p, VecFx32* a, VecFx32* b);
 void hudTimerStart(void* p);
 void hudTimerSetCountUp(void* p);
@@ -161,10 +163,10 @@ void hudTimerReset(void* p);
 void playerManagerStartAll(PlayerManager* p);
 void playerManagerResetAll(PlayerManager* p);
 void localPlayerPassCheckpoint(PlayerView* p, int idx, int arg);
-Unk_ov002_0212e598_Elem* raceTrackGetStart(RaceTrack* p);
+TrackPiece* raceTrackGetStart(RaceTrack* p);
 void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
-BOOL trackPieceIsMultilap(Unk_ov002_0212e598_Elem* elem);
+BOOL trackPieceIsMultilap(TrackPiece* elem);
 void raceHudOnFinish(RaceHud* p);
 Unk_ov002_0211015c_Obj* triggerListFind(void* p, const char* str);
 void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
@@ -178,7 +180,7 @@ void raceHudShowTop(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
 void carAudioFadeIn(CarAudio* p, int a);
 void audioManagerFadeIn(AudioManager* p, void* a, int b);
-void func_020a759c(Unk_020a79ac* p);
+void carRumbleApplyOption(CarRumble* p);
 }
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {
@@ -188,11 +190,11 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
     return soundEffectNames;
 }
 
-static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
-    if (data_020ffca4 == 0) {
-        data_020ffca4 = new Unk_020a79ac();
+static inline CarRumble* Unk_020a79ac_getInstance() {
+    if (carRumble == 0) {
+        carRumble = new CarRumble();
     }
-    return data_020ffca4;
+    return carRumble;
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -284,7 +286,7 @@ void RaceState::restart(BOOL arg) {
         void* q = cameraManager;
         cameraManagerSwitchTo(q, cameraManagerGetChosenKind(q), 1);
     }
-    Unk_ov002_0212e598_Elem* elem = 0;
+    TrackPiece* elem = 0;
     finished = 0;
     if (arg) {
         checkpointsPassed = 0;
@@ -298,7 +300,7 @@ void RaceState::restart(BOOL arg) {
         unk_20 = 1;
         if (elem != 0) {
             raceTrackSetCurrentPiece(p598, raceTrackIndexOf(p598, elem), 0, 0);
-            setRespawnPoint(&elem->unk_28, elem->unk_9C, elem);
+            setRespawnPoint(&elem->position, elem->rotation, elem);
         }
         if (p598->unk_24A4 == 2) {
             countdownRunning = 0;
@@ -314,7 +316,7 @@ void RaceState::restart(BOOL arg) {
         playerManagerStartAll(p0bb4);
     }
     if (p598->unk_24A4 == 0) {
-        func_020a759c(Unk_020a79ac_getInstance());
+        carRumbleApplyOption(Unk_020a79ac_getInstance());
     }
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
@@ -340,7 +342,7 @@ void RaceState::update(int arg) {
 }
 
 void RaceState::onFinishLine(int arg) {
-    Unk_ov002_0212e598_Elem* elem = raceTrackGetStart(raceTrack);
+    TrackPiece* elem = raceTrackGetStart(raceTrack);
     if (elem != 0 && !trackPieceIsMultilap(elem)) {
         if (checkpointsPassed == raceTrack->checkpointCount) {
             finished = 1;
@@ -352,7 +354,7 @@ void RaceState::onFinishLine(int arg) {
         unk_20 = 0;
         return;
     }
-    Unk_ov002_0212e598_Elem* elem2 = raceTrackGetStart(raceTrack);
+    TrackPiece* elem2 = raceTrackGetStart(raceTrack);
     BOOL result = elem2 != 0 ? trackPieceIsMultilap(elem2) : FALSE;
     if (!result) {
         return;
@@ -396,24 +398,24 @@ void RaceState::onFinishLine(int arg) {
 void RaceState::onCheckpoint(int index, int arg) {
     RaceTrack* p598 = raceTrack;
     u32 unk;
-    Unk_ov002_0212e598_Elem* elem = p598->pieces[index];
-    unk = elem->unk_00 & 0xff;
+    TrackPiece* elem = p598->pieces[index];
+    unk = elem->id & 0xff;
     Unk_02126ee4_Entry* entry = getPiece(trackPieceCatalog, unk);
     checkpointsPassed++;
     if (raceSetup->environment != 0 || (unk != 0x81 && unk != 0x80)) {
         respawnCheckpoint = index;
-        const VecFx32* src = &elem->unk_28;
+        const VecFx32* src = &elem->position;
         respawnPosition.x = src->x;
         respawnPosition.y = src->y;
         respawnPosition.z = src->z;
         respawnDirection = entry->unk_24;
-        const VecFx32* v = elem->unk_9E ? &entry->unk_18 : &entry->unk_0C;
+        const VecFx32* v = elem->raised ? &entry->unk_18 : &entry->unk_0C;
         VecFx32 vAdd;
         vAdd.x = v->x;
         vAdd.y = v->y;
         vAdd.z = v->z;
         MtxFx43 m;
-        switch (elem->unk_9C) {
+        switch (elem->rotation) {
         case 0:
             RotY(&m, 0);
             break;
@@ -499,7 +501,7 @@ void RaceState::updateCountdown() {
     }
 }
 
-void RaceState::setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_Elem* elem) {
+void RaceState::setRespawnPoint(const VecFx32* src, int rot, TrackPiece* elem) {
     VecFx32 v30;
     VecFx32 vAdd;
     VecFx32 v24;
@@ -513,9 +515,9 @@ void RaceState::setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_
     v24.y = src->y;
     v24.z = src->z;
     if (elem != 0) {
-        Unk_02126ee4_Entry* entry = getPiece(trackPieceCatalog, elem->unk_00);
+        Unk_02126ee4_Entry* entry = getPiece(trackPieceCatalog, elem->id);
         v30 = entry->unk_24;
-        vAdd = elem->unk_9E ? entry->unk_18 : entry->unk_0C;
+        vAdd = elem->raised ? entry->unk_18 : entry->unk_0C;
     }
     MtxFx43 m;
     switch (rot) {

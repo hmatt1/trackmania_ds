@@ -54,7 +54,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
-void func_020b0750(char* s);
+void keyboardFilterText(char* s);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
 void profileSetInUse(Profile* p, u8 v);
@@ -132,7 +132,7 @@ void ProfileSelectScreen::leave(int arg) {
         saveTables->profile = selected;
         char name[68];
         copyString(name, (char*)ownerInfo->getNicknameChars());
-        func_020b0750(name);
+        keyboardFilterText(name);
         nameEntryScreenSetName(name);
     }
     ProfileSlotMenuScreen::setSlot(selected);
@@ -141,7 +141,7 @@ void ProfileSelectScreen::leave(int arg) {
 
 void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     for (u8 i = 0; i < 3; i++) {
-        addProfileItem(i, items, func_020d06f4());
+        addProfileItem(i, items, getItemMenu());
     }
     p->unk_08 = 0;
     p->unk_0C = 0;

@@ -33,7 +33,9 @@ Layer::~Layer() {
     getUnk_020f5724()->func_02058368(this);
 }
 
-void Layer::func_02057ba4(Visual* e) {
+// EVIDENCE: appends e to elements unless it is there already; TrackScene adds its sky, ground particles and backdrop
+//   with it (removed again by removeVisual). Was func_02057ba4.
+void Layer::addVisual(Visual* e) {
     for (u32 i = 0; i < elements.size(); i++) {
         if (elements[i].ptr == e) {
             return;
@@ -42,7 +44,8 @@ void Layer::func_02057ba4(Visual* e) {
     elements.push_back(e);
 }
 
-void Layer::func_02057a10(Visual* e) {
+// EVIDENCE: takes e out of elements (deleting its unk_0C) and closes the gap. Was func_02057a10.
+void Layer::removeVisual(Visual* e) {
     u32 n = elements.size();
     for (u32 i = 0; i < n; i++) {
         if (e == elements[i].ptr) {
@@ -59,11 +62,14 @@ void Layer::func_02057a10(Visual* e) {
     }
 }
 
-extern "C" RefPtr<Visual>* func_02057a0c(Layer* p) { return &*p->elements.begin(); }
+// EVIDENCE: the elements' array (the frame code walks it). Was func_02057a0c.
+extern "C" RefPtr<Visual>* layerGetVisuals(Layer* p) { return &*p->elements.begin(); }
 
-extern "C" u32 func_02057a08(Layer* p) { return p->elements.size(); }
+// EVIDENCE: elements.size(). Was func_02057a08.
+extern "C" u32 layerGetVisualCount(Layer* p) { return p->elements.size(); }
 
-void Layer::func_020578f0() {
+// EVIDENCE: a bubble sort of elements by their unk_08 (the draw order). Was func_020578f0.
+void Layer::sortVisuals() {
     if (elements.size() == 0) {
         return;
     }
@@ -86,7 +92,8 @@ void Layer::func_020578f0() {
 // bit 0 of unk_24 is clear, the odd ones (from the middle) when it is set; the bit flips each call.
 #include <nitro/itcm_begin.h>
 
-void Layer::func_01ff9950() {
+// EVIDENCE: one odd-even round of sortVisuals's sort (see above). Was func_01ff9950.
+void Layer::sortVisualsStep() {
     u32 n = elements.size();
     if (n == 0) {
         return;

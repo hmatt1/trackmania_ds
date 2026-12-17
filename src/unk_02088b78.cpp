@@ -13,7 +13,7 @@
 // REVISIT: the name as a global array, not a string literal: the ROM has it before the vtable, as the size sort
 // of the object's data puts a 15-byte item, where the string pool would come after it.
 char data_020e0f80[] = "elVisualShader";
-Unk_020fbef4 data_020ff974(0x10, data_020e0f80);
+ObjectPool data_020ff974(0x10, data_020e0f80);
 
 // The parts of NitroSystem's G3D types these functions use.
 struct Unk_02088ba8_MatAnmResult {

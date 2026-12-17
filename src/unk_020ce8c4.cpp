@@ -1,11 +1,11 @@
 // 0x020ce8c4..0x020ced8c (.text), 0x020e4d30..0x020e4dc0 (.data): one translation unit, Thumb code except for the
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h).
 //
-// Unk_020ced38, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x97), derived from
-// MenuScreen (src/unk_020bb914.h). It keeps four names of 0x100 bytes, each behind a flag (unk_B5, unk_1B6,
-// unk_2B7, unk_3B8); its vf26 adds the first (a node of uiSpriteTable's, with the second under it when its flag is
+// EditorMessageScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x97), derived from
+// MenuScreen (src/unk_020bb914.h). It keeps four names of 0x100 bytes, each behind a flag (title, subtitle,
+// line1, line2); its vf26 adds the first (a node of uiSpriteTable's, with the second under it when its flag is
 // set) to the first tree, and the third and fourth as texts to the second. The static functions set the third name
-// from a text (func_020ce91c), its flag (func_020ce958), and unk_4BC/unk_4B8, which vf25 passes to vf7. The copies of
+// from a text (setLine1ByName), its flag (setLine1Shown), and nextScreen/fadeToNext, which vf25 passes to vf7. The copies of
 // its inline functions come first (D1, the inline virtual functions, D0), then its functions in the reverse of their
 // order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -39,22 +39,26 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 #include <nitro/code32.h>
 
-struct Unk_020ced38 : MenuScreen {
-    u8 unk_B4;
-    char unk_B5[0x100];
-    u8 unk_1B5;
-    char unk_1B6[0x100];
-    u8 unk_2B6;
-    char unk_2B7[0x100];
-    u8 unk_3B7;
-    char unk_3B8[0x100];
-    u8 unk_4B8;
-    s32 unk_4BC;
-    u8 unk_4C0;
+// EVIDENCE: the track editor's message screen (state 0x97, "Editor/cell/EditorTop", blinks editorUi's meter): the
+//   editor's save and load buttons (src/unk_ov002_02101cd0.cpp) set its line ("CustomDataSaveValidateMsg",
+//   "CustomDataNoTracksMsg") and the screen to go to (113, 86), then go to 151 (0x97); A goes on, B back.
+//   Was Unk_020ced38.
+struct EditorMessageScreen : MenuScreen {
+    u8 hasTitle;  // EVIDENCE: makeMenus adds title only when set. Was unk_B4.
+    char title[0x100];  // EVIDENCE: the title's text name (makeFittedTextByName). Was unk_B5.
+    u8 hasSubtitle;  // EVIDENCE: makeMenus adds subtitle under the title when set. Was unk_1B5.
+    char subtitle[0x100];  // EVIDENCE: the node under the title (0x020acaec). Was unk_1B6.
+    u8 hasLine1;  // EVIDENCE: makeMenus adds line1 when set (setLine1Shown). Was unk_2B6.
+    char line1[0x100];  // EVIDENCE: the first text (y 0x28000), set by setLine1ByName. Was unk_2B7.
+    u8 hasLine2;  // EVIDENCE: makeMenus adds line2 when set. Was unk_3B7.
+    char line2[0x100];  // EVIDENCE: the second text (y 0x64000). Was unk_3B8.
+    u8 fadeToNext;  // EVIDENCE: goTo's transition 2 (else 0) when leaving; set by setNextScreen. Was unk_4B8.
+    s32 nextScreen;  // EVIDENCE: where A goes (0x98: back to prevScreen); set by setNextScreen. Was unk_4BC.
+    u8 backPressed;  // EVIDENCE: set by onBack, cleared by enter; nothing else reads it. Was unk_4C0.
 
-    Unk_020ced38();
+    EditorMessageScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_020ced38() {}
+    virtual ~EditorMessageScreen() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
@@ -64,9 +68,9 @@ struct Unk_020ced38 : MenuScreen {
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
-    static void func_020ce91c(const char* name);
-    static void func_020ce958(u8 v);
-    static void func_020ce974(s32 a, u8 b);
+    static void setLine1ByName(const char* name);
+    static void setLine1Shown(u8 v);
+    static void setNextScreen(s32 a, u8 b);
 };
 
 #include <nitro/codereset.h>
@@ -77,89 +81,92 @@ inline const char* func_020ced38_text(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-inline Unk_020ced38* func_020ced38_get() {
-    return (Unk_020ced38*)stateMachine->getState(0x97);
+inline EditorMessageScreen* func_020ced38_get() {
+    return (EditorMessageScreen*)stateMachine->getState(0x97);
 }
 
-Unk_020ced38::Unk_020ced38()
-    : MenuScreen(0x97), unk_B4(0), unk_1B5(0), unk_2B6(0), unk_3B7(0), unk_4B8(0), unk_4BC(0x98), unk_4C0(0) {
+EditorMessageScreen::EditorMessageScreen()
+    : MenuScreen(0x97), hasTitle(0), hasSubtitle(0), hasLine1(0), hasLine2(0), fadeToNext(0), nextScreen(0x98), backPressed(0) {
     unk_18 = 1;
 }
 
-void Unk_020ced38::enter(int arg) {
+void EditorMessageScreen::enter(int arg) {
     MenuScreen::enter(arg);
-    unk_4C0 = 0;
+    backPressed = 0;
 }
 
-void Unk_020ced38::leave(int arg) {
+void EditorMessageScreen::leave(int arg) {
     MenuScreen::leave(arg);
-    unk_B4 = 0;
-    unk_1B5 = 0;
-    unk_2B6 = 0;
-    unk_3B7 = 0;
-    unk_4B8 = 0;
-    unk_4BC = 0x98;
+    hasTitle = 0;
+    hasSubtitle = 0;
+    hasLine1 = 0;
+    hasLine2 = 0;
+    fadeToNext = 0;
+    nextScreen = 0x98;
 }
 
-BOOL Unk_020ced38::onBack() {
-    unk_4C0 = 1;
+BOOL EditorMessageScreen::onBack() {
+    backPressed = 1;
     return TRUE;
 }
 
-void Unk_020ced38::update(int arg) {
+void EditorMessageScreen::update(int arg) {
     editorUiBlinkMeter(editorUi, arg);
     MenuScreen::update(arg);
 }
 
-void Unk_020ced38::updateScreen(int arg) {
-    func_020ba594().ptr->update();
+void EditorMessageScreen::updateScreen(int arg) {
+    getTitleMenu().ptr->update();
     Unk_Ptr<Menu> p = getItemMenu();
     s32 r = p->update();
     if (r == 1000) {
-        s32 next = unk_4BC;
+        s32 next = nextScreen;
         if (next == 0x98) {
             next = prevScreen;
         }
-        goTo(next, unk_4B8 ? 2 : 0, 0, 0, 1);
+        goTo(next, fadeToNext ? 2 : 0, 0, 0, 1);
         return;
     }
     if (r == 1001 && onBack()) {
-        goTo(prevScreen, unk_4B8 ? 2 : 0, 0, 0, 1);
+        goTo(prevScreen, fadeToNext ? 2 : 0, 0, 0, 1);
     }
 }
 
-void Unk_020ced38::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c = uiSpriteTable;
     UiFactory* m = uiFactory;
-    if (unk_B4) {
-        Unk_Ptr<MenuNode> title = makeFittedTextByName(c, unk_B5);
-        if (unk_1B5) {
-            title->setPos(0xf7000, 0x38000);
-            a.ptr->addNode(func_020acaec(uiSpriteTable, unk_1B6));
+    if (hasTitle) {
+        Unk_Ptr<MenuNode> titleNode = makeFittedTextByName(c, title);
+        if (hasSubtitle) {
+            titleNode->setPos(0xf7000, 0x38000);
+            a.ptr->addNode(func_020acaec(uiSpriteTable, subtitle));
         }
-        a.ptr->addNode(func_0208f868(title.get()));
+        a.ptr->addNode(func_0208f868(titleNode.get()));
     }
-    if (unk_2B6) {
-        b.ptr->addNode(makeText(m, unk_2B7, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));
+    if (hasLine1) {
+        b.ptr->addNode(makeText(m, line1, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));
     }
-    if (unk_3B7) {
-        b.ptr->addNode(makeText(m, unk_3B8, 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+    if (hasLine2) {
+        b.ptr->addNode(makeText(m, line2, 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
     }
     b.ptr->addNode(makeAButton(c, 23));
     b.ptr->addNode(makeBButton(c, 25));
 }
 
-void Unk_020ced38::func_020ce974(s32 a, u8 b) {
-    Unk_020ced38* p = func_020ced38_get();
-    p->unk_4BC = a;
-    p->unk_4B8 = b;
+// EVIDENCE: sets the state A goes to and the fade (src/unk_ov002_02101cd0.cpp: 113, 86). Was func_020ce974.
+void EditorMessageScreen::setNextScreen(s32 a, u8 b) {
+    EditorMessageScreen* p = func_020ced38_get();
+    p->nextScreen = a;
+    p->fadeToNext = b;
 }
 
-void Unk_020ced38::func_020ce958(u8 v) {
-    func_020ced38_get()->unk_2B6 = v;
+// EVIDENCE: shows or hides line1. Was func_020ce958.
+void EditorMessageScreen::setLine1Shown(u8 v) {
+    func_020ced38_get()->hasLine1 = v;
 }
 
-void Unk_020ced38::func_020ce91c(const char* name) {
-    Unk_020ced38* p = func_020ced38_get();
-    copyString(p->unk_2B7, func_020ced38_text(name));
+// EVIDENCE: copies the text of a text name ("CustomDataNoTracksMsg") into line1. Was func_020ce91c.
+void EditorMessageScreen::setLine1ByName(const char* name) {
+    EditorMessageScreen* p = func_020ced38_get();
+    copyString(p->line1, func_020ced38_text(name));
 }

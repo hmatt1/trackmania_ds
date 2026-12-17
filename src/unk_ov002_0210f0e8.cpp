@@ -69,11 +69,11 @@ TriggerMarker::TriggerMarker(Trigger* a, int b, int c, NameId<GraphicsNames> id)
     unk_04 = new (visual3dPool) Visual3d();
     _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(unk_04, id);
     place((const MtxFx43*)c);
-    application->getLayer(0)->func_02057ba4(unk_04);
+    application->getLayer(0)->addVisual(unk_04);
 }
 
 TriggerMarker::~TriggerMarker() {
-    application->getLayer(0)->func_02057a10(unk_04);
+    application->getLayer(0)->removeVisual(unk_04);
     unk_04 = (Visual3d*)0;
 }
 

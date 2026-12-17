@@ -35,8 +35,8 @@ struct RecordingManager {
     Unk_Ptr<CarRecording> unk_10;
     Unk_Ptr<CarRecording> unk_14;
 
-    void func_0209d79c(int a, int b);
-    void func_0209d690(BOOL keep, BOOL b);
+    void startRecordingIn(int a, int b);
+    void stopRecording(BOOL keep, BOOL b);
 };
 
 // A counter of overlay 2's (as in src/unk_020b536c.cpp).
@@ -83,7 +83,7 @@ extern TrackScene* trackScene;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
-void func_ov002_0210bdfc(Unk_027e0bb4_4C* p, s32 v);
+void playerCarSetSkin(Unk_027e0bb4_4C* p, s32 v);
 void hudTimerStop(HudTimer* p);
 void hudTimerSetCountDown(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);
@@ -256,7 +256,7 @@ void HotSeatRace::enter(int arg) {
         unk_5D = 0;
         records.clear();
         records.resize(s->playerCount);
-        ghosts->func_0209d79c((int)ghostBuffers[currentPlayer], ghostBufferSize);
+        ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
         ghosts->unk_10.ptr->unk_B8 = 0;
         timeLimit = s->timeLimit;
         triesLimit = s->tries;
@@ -334,8 +334,8 @@ void HotSeatRace::enter(int arg) {
         for (int i = 0; i < 1; i++) {
             name = playerManager->players[currentPlayer % 4]->unk_08;
         }
-        func_ov002_0210bdfc(playerManagerGetLocalPlayer(playerManager)->unk_4C, name);
-        ghosts->func_0209d79c((int)ghostBuffers[currentPlayer], ghostBufferSize);
+        playerCarSetSkin(playerManagerGetLocalPlayer(playerManager)->unk_4C, name);
+        ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
         int k = 0;
         ghosts->unk_10.ptr->unk_B8 = 0;
         std::vector<HotSeatTimeEntry> order;
@@ -349,7 +349,7 @@ void HotSeatRace::enter(int arg) {
                 PlayerView* e = playerManagerGetGhost(playerManager, k);
                 ghostViewOf(e)->setGhost(records[j].bestGhost.ptr);
                 e->vf4(1);
-                func_ov002_0210bdfc(e->unk_4C, playerManager->players[j % 4]->unk_08);
+                playerCarSetSkin(e->unk_4C, playerManager->players[j % 4]->unk_08);
                 k++;
             }
         }
@@ -397,7 +397,7 @@ void HotSeatRace::restart(BOOL arg) {
     func_ov002_0210e974(raceClockOf(race), 0xb4);
     u8* buf = ghostBuffers[currentPlayer];
     if (buf != 0) {
-        recordingManager->func_0209d79c((int)buf, ghostBufferSize);
+        recordingManager->startRecordingIn((int)buf, ghostBufferSize);
         for (i = 0; i < 3; i++) {
             PlayerView* e = playerManagerGetGhost(playerManager, i);
             if (e->unk_AC && e->unk_D4 != 0) {
@@ -485,7 +485,7 @@ void HotSeatRace::update(int arg) {
         me->setFinishTime(timeLimit);
         records[currentPlayer].timeUsed = timeLimit;
         restartAllowed = 0;
-        recordingManager->func_0209d690(FALSE, FALSE);
+        recordingManager->stopRecording(FALSE, FALSE);
         void* q = cameraManager;
         cameraManagerSetSwitchEnabled(q, 0);
         cameraManagerSwitchTo(q, 4, 0);
@@ -499,7 +499,7 @@ void HotSeatRace::update(int arg) {
             hotSeatPanelOf(race)->hideMessage();
             waitingForKey = 0;
         } else {
-            recordingManager->func_0209d690(FALSE, FALSE);
+            recordingManager->stopRecording(FALSE, FALSE);
             stateMachine->setNextState(0x29);
             waitingForKey = 0;
             turnFinished = 0;
@@ -517,7 +517,7 @@ void HotSeatRace::update(int arg) {
                 g->dataSize = g->position;
                 g->fromFile = 1;
             }
-            recordingManager->func_0209d690(FALSE, FALSE);
+            recordingManager->stopRecording(FALSE, FALSE);
             stateMachine->setNextState(0x29);
             waitingForKey = 0;
             turnFinished = 0;

@@ -1,6 +1,6 @@
 // 0x020b0cb0..0x020b1070 (.text), 0x020e2e8c..0x020e2ec0 (.data): one translation unit, ARM.
 //
-// Unk_020b104c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x59), on RaceState
+// QuickRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x59), on RaceState
 // (src/unk_020052cc.cpp). vf3 takes states 47, 35 and 88; vf4 watches raceTrack's unk_24A4 (1 or 2) and
 // counts unk_10 down from 100 before going to state 47. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -35,7 +35,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void func_0209d79c(int a, int b);
+    void startRecordingIn(int a, int b);
 };
 
 extern "C" {
@@ -54,23 +54,27 @@ void cameraManagerSwitchTo(void* p, int a, int b);
 
 // ---- the unit ----
 
-struct Unk_020b104c : RaceState {
-    u8 unk_46;
+// EVIDENCE: state 0x59, the race of the quick race: StartRaceState (src/unk_ov003_02112aa8.cpp) shuffles the
+//   tracks for race mode 3 and does switchMode(1, 0x59, 1), QuickRaceDoneScreen's "YesButtonText" and the
+//   result screen's "RetryButton" lead to 0x59, and its end goes to 47 (0x2f, QuickRaceResultScreen).
+//   Was Unk_020b104c.
+struct QuickRace : RaceState {
+    u8 finishHandled;  // EVIDENCE: set once the finish was handled (finish time, camera 4); cleared by enter. Was unk_46.
 
-    Unk_020b104c();
-    virtual ~Unk_020b104c() {}
+    QuickRace();
+    virtual ~QuickRace() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual BOOL canRestart();
 };
 
-Unk_020b104c::Unk_020b104c() : RaceState(0x59) {
+QuickRace::QuickRace() : RaceState(0x59) {
 }
 
-void Unk_020b104c::enter(int arg) {
+void QuickRace::enter(int arg) {
     unk_10 = 100;
     unk_23 = 1;
-    unk_46 = 0;
+    finishHandled = 0;
     if (arg == 47) {
         restart(TRUE);
         raceHudShowBottom(raceHud);
@@ -84,11 +88,11 @@ void Unk_020b104c::enter(int arg) {
         countdownRunning = saved;
     } else if (arg == 88) {
         raceHudShowBottom(raceHud);
-        recordingManager->func_0209d79c(0, 0);
+        recordingManager->startRecordingIn(0, 0);
     }
 }
 
-void Unk_020b104c::update(int arg) {
+void QuickRace::update(int arg) {
     RaceTrack* p = raceTrack;
     updateRace(p, arg);
     if (p->unk_24A4 == 1) {
@@ -121,11 +125,11 @@ void Unk_020b104c::update(int arg) {
     }
     if (finished) {
         RaceHud* race = raceHud;
-        if (!unk_46) {
+        if (!finishHandled) {
             PlayerView* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
             e->setFinishTime(race->raceTime);
-            unk_46 = 1;
+            finishHandled = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
@@ -142,6 +146,6 @@ void Unk_020b104c::update(int arg) {
     RaceState::update(arg);
 }
 
-BOOL Unk_020b104c::canRestart() {
+BOOL QuickRace::canRestart() {
     return unk_23;
 }

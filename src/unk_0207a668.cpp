@@ -1,7 +1,7 @@
-// 0x0207a668..0x0207a8c4: the pools of blocks of one size (Unk_020fbef4, src/unk_020578d4.h). func_0207a784 takes
+// 0x0207a668..0x0207a8c4: the pools of blocks of one size (ObjectPool, src/unk_020578d4.h). poolAlloc takes
 // a block: when no block is free it allocates unk_00 blocks at once, the first time only (later ones, and blocks of
-// another size, come from operator new and count in unk_24); func_0207a6e4 gives one back (to the free list, or to
-// operator delete for those not from the pool's first chunk); func_0207a668 frees the chunks once no block is used.
+// another size, come from operator new and count in unk_24); poolFree gives one back (to the free list, or to
+// operator delete for those not from the pool's first chunk); poolRelease frees the chunks once no block is used.
 // The object has no data. Its functions come in the reverse of their order here.
 #include <nitro.h>
 #include <vector>
@@ -10,7 +10,9 @@
 
 extern "C" {
 
-void* func_0207a784(Unk_020fbef4* pool, u32 size, u32 b) {
+// EVIDENCE: see the file's head: takes a block (the pools' classes' operator new, e.g. Visual3d's visual3dPool).
+//   Was func_0207a784.
+void* poolAlloc(ObjectPool* pool, u32 size, u32 b) {
     if (size != b) {
         void* r = operator new(size);
         pool->unk_24++;
@@ -38,7 +40,8 @@ void* func_0207a784(Unk_020fbef4* pool, u32 size, u32 b) {
     return r;
 }
 
-void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b) {
+// EVIDENCE: gives a block back (the classes' operator delete). Was func_0207a6e4.
+void poolFree(ObjectPool* pool, void* p, u32 size, u32 b) {
     if (p != 0) {
         BOOL out = FALSE;
         u8* base = (u8*)pool->unk_14[0];
@@ -56,7 +59,9 @@ void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b) {
     }
 }
 
-void func_0207a668(Unk_020fbef4* pool) {
+// EVIDENCE: frees the chunks once no block is used; TrackObjectSetup's destructor calls it on the "gaTrigger"
+//   pool. Was func_0207a668.
+void poolRelease(ObjectPool* pool) {
     if (pool->unk_20 == 0) {
         for (std::vector<void*>::iterator p = pool->unk_14.begin(); p != pool->unk_14.end(); p++) {
             delete[] (u8*)*p;

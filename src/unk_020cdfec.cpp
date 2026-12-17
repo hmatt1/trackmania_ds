@@ -109,7 +109,7 @@ void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8
         }
         s->unk_10 = 1;
         if (layer.ptr != 0) {
-            layer->func_02057ba4(s.ptr);
+            layer->addVisual(s.ptr);
         }
     }
     currentLayer = layer;
@@ -123,13 +123,13 @@ void SplitTimeDisplay::removeSprites() {
     for (int i = 0; i < 9; i++) {
         if (sprites[i].ptr != 0) {
             if (currentLayer.ptr != 0) {
-                currentLayer->func_02057a10(sprites[i].ptr);
+                currentLayer->removeVisual(sprites[i].ptr);
             }
             sprites[i] = (Visual2dSprite*)0;
         }
     }
     if (unk_24.ptr != 0 && currentLayer.ptr != 0) {
-        currentLayer->func_02057a10(unk_24.ptr);
+        currentLayer->removeVisual(unk_24.ptr);
     }
     unk_24 = (Visual*)0;
     currentLayer = (Layer*)0;
@@ -144,22 +144,22 @@ void SplitTimeDisplay::setLayer(const RefPtr<Layer>& layer) {
     if (currentLayer.ptr != 0) {
         for (int i = 0; i < 9; i++) {
             if (sprites[i].ptr != 0) {
-                currentLayer->func_02057a10(sprites[i].ptr);
+                currentLayer->removeVisual(sprites[i].ptr);
             }
         }
         if (unk_24.ptr != 0) {
-            currentLayer->func_02057a10(unk_24.ptr);
+            currentLayer->removeVisual(unk_24.ptr);
         }
     }
     currentLayer = layer;
     if (currentLayer.ptr != 0) {
         for (int i = 0; i < 9; i++) {
             if (sprites[i].ptr != 0) {
-                currentLayer->func_02057ba4(sprites[i].ptr);
+                currentLayer->addVisual(sprites[i].ptr);
             }
         }
         if (unk_24.ptr != 0) {
-            currentLayer->func_02057ba4(unk_24.ptr);
+            currentLayer->addVisual(unk_24.ptr);
         }
     }
 }

@@ -30,7 +30,7 @@ struct CarViewerScreen : GameState {
     u8 unk_3C;
     u8 unk_3D;  // a car is asked for: loaded by vf4 when the fade is over
     u8 unk_3E;  // the next car is the first (loaded at once)
-    u8 unk_3F;  // vf3 has called the graphics manager's vf40 (func_0210dfc0 does not)
+    u8 unk_3F;  // vf3 has called the graphics manager's vf40 (loadCarModel does not)
 
     CarViewerScreen(u32 index);
     virtual ~CarViewerScreen();
@@ -41,8 +41,8 @@ struct CarViewerScreen : GameState {
     virtual void vf8();
 
     void func_0210de8c(BOOL fade);
-    void func_0210df58(const Unk_020069b8& name, s32 a, s32 b);
-    void func_0210dfc0(Unk_020069b8& name, s32 a, s32 b);
+    void requestCar(const Unk_020069b8& name, s32 a, s32 b);
+    void loadCarModel(Unk_020069b8& name, s32 a, s32 b);
 };
 
 #endif

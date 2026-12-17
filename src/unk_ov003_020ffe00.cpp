@@ -5,7 +5,7 @@
 // MultiplayerChallengeSelectScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x45), derived from
 // FrontEndScreen (src/unk_ov003_0211fbb0.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
 // Its vf8 makes five choice nodes (ChoiceNode, "MultiplayerChallengeItemTitle"), each listing the challenges: with
-// the menu state's mode 6 (menuStateGetDifficulty) the names of the records of savedTracks whose func_020936dc is true,
+// the menu state's mode 6 (menuStateGetDifficulty) the names of the records of savedTracks whose isValidated is true,
 // else getChallengeCount's count of names made by getChallengeName; nodes 1..4 also have
 // "MultiplayerChallengeNone" after them. Key 1000 (vf7) confirms (screen 0x5b), 1001 goes back; vf5 then writes the
 // chosen challenges to the menu state (and, in a network game, unk_58, to networkGame). The functions come in the
@@ -77,9 +77,9 @@ struct MultiplayerChallengeSelectScreen : FrontEndScreen {
     virtual const char* topScreenBackground() { return "Frontend/Screen/HotSeatTopBG"; }
     virtual const char* bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
 
-    void func_020ffe98(Unk_Ptr<ChoiceNode> node);
-    void func_020fff60(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    s32 func_021002e0(u32 n);
+    void addTrackChoices(Unk_Ptr<ChoiceNode> node);
+    void makeTrackChoices(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    s32 trackIndexOfChoice(u32 n);
 };
 
 #include <nitro/codereset.h>
@@ -108,7 +108,7 @@ void MultiplayerChallengeSelectScreen::leave(int arg) {
                 s->tracks[i] = -1;
             }
             if (unk_5C != unk_64[i]->choice) {
-                s32 v = func_021002e0(unk_64[i]->choice);
+                s32 v = trackIndexOfChoice(unk_64[i]->choice);
                 menuStateSetListTrack(o, n, v);
                 if (unk_58 != 0) {
                     s->tracks[n] = v;
@@ -124,7 +124,9 @@ void MultiplayerChallengeSelectScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
+// EVIDENCE: the saved track of choice n (the n-th validated one) in the custom difficulty (6); leave writes it to
+//   the menu state's and the network settings' track list. Was func_021002e0.
+s32 MultiplayerChallengeSelectScreen::trackIndexOfChoice(u32 n) {
     SavedTracks* s = savedTracks;
     MenuState* o = menuState;
     if (menuStateGetDifficulty(o) == 6) {
@@ -132,7 +134,7 @@ s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
         TrackInfo rec;
         for (int i = 0; i < s->savedCount(); i++) {
             s->getInfo(i, &rec);
-            if (rec.func_020936dc()) {
+            if (rec.isValidated()) {
                 if (n == k) {
                     return i;
                 }
@@ -153,8 +155,8 @@ s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
 }
 
 void MultiplayerChallengeSelectScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     if (unk_58 != 0 && (!networkLink->isConnected() || unk_60 != networkLink->getPlayerMask())) {
         networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
@@ -175,7 +177,7 @@ void MultiplayerChallengeSelectScreen::updateScreen(int arg) {
 
 void MultiplayerChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "MultiplayerChallengeSelectMenuTitle"));
-    func_020fff60(a, b);
+    makeTrackChoices(a, b);
     b.ptr->addNode(makeAButton(uiSpriteTable, 23));
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }
@@ -188,11 +190,13 @@ void MultiplayerChallengeSelectScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> 
 
 static const fx32 s_ys[5] = {FX32_CONST(8), FX32_CONST(38), FX32_CONST(68), FX32_CONST(98), FX32_CONST(128)};
 
-void MultiplayerChallengeSelectScreen::func_020fff60(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+// EVIDENCE: makes the five ChoiceNodes "MultiplayerChallengeItemTitle" (each with the tracks, addTrackChoices, the
+//   later ones also "MultiplayerChallengeNone"). Was func_020fff60.
+void MultiplayerChallengeSelectScreen::makeTrackChoices(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     for (int i = 0; i < 5; i++) {
         unk_64[i] = new ChoiceNode(0x80000, s_ys[i], 0xf0000, i, 7, 0, 0x80000);
         unk_64[i]->setLabelByName("MultiplayerChallengeItemTitle");
-        func_020ffe98(unk_64[i]);
+        addTrackChoices(unk_64[i]);
         if (i != 0) {
             unk_64[i]->addChoiceByName("MultiplayerChallengeNone");
         }
@@ -205,7 +209,9 @@ void MultiplayerChallengeSelectScreen::func_020fff60(Unk_Ptr<Menu> a, Unk_Ptr<Me
     }
 }
 
-void MultiplayerChallengeSelectScreen::func_020ffe98(Unk_Ptr<ChoiceNode> node) {
+// EVIDENCE: adds the tracks to choose from to node: the validated saved tracks' names (difficulty 6) or the
+//   challenges' names (getChallengeName); keeps their count in unk_5C. Was func_020ffe98.
+void MultiplayerChallengeSelectScreen::addTrackChoices(Unk_Ptr<ChoiceNode> node) {
     SavedTracks* s = savedTracks;
     MenuState* o = menuState;
     if (menuStateGetDifficulty(o) == 6) {
@@ -213,7 +219,7 @@ void MultiplayerChallengeSelectScreen::func_020ffe98(Unk_Ptr<ChoiceNode> node) {
         TrackInfo rec;
         for (int i = 0; i < s->savedCount(); i++) {
             s->getInfo(i, &rec);
-            if (rec.func_020936dc()) {
+            if (rec.isValidated()) {
                 node.ptr->addChoice(rec.trackName);
                 n++;
             }

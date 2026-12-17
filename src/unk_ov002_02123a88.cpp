@@ -2,7 +2,7 @@
 //
 // EditorTestDrive (src/unk_ov002_0212426c.h), one of the classes 0x02042b70 creates (index 0x98): the track
 // editor's testDrive outside puzzles (src/unk_020986dc.cpp; src/unk_020b1070.cpp derives PuzzleTestDrive from it).
-// vf13 opens it (the "HUD/cell/HUD_UI_palette" palette, the race reset); vf4 runs it: a key ends the test drive
+// startTestDrive opens it (the "HUD/cell/HUD_UI_palette" palette, the race reset); vf4 runs it: a key ends the test drive
 // (state 0x50) or restarts it, and at the race's end it waits unk_10 frames before state 0x2d. vf8 drops the car
 // onto the track below the place editorTestDriveSetStart set. The functions come in the reverse of their order here,
 // after the destructor's and constructor's copies. See docs/2026-12-10_object_ov002_02123a88_notes.md. Names are
@@ -52,10 +52,10 @@ struct CarAudio {
     CarAudio();
 };
 
-// data_020ffca4 (0x48 bytes, constructor 0x020a79ac), as src/unk_ov002_020ffe00.cpp has it.
-struct Unk_020a79ac {
+// carRumble (0x48 bytes, constructor 0x020a79ac), as src/unk_ov002_020ffe00.cpp has it.
+struct CarRumble {
     u8 unk_00[0x48];
-    Unk_020a79ac();
+    CarRumble();
 };
 
 // What Unk_0209d25c_e598Elem::unk_94 points to (src/unk_020986dc.cpp); only what this file writes.
@@ -82,12 +82,12 @@ extern "C" {
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
 extern EditorGrid* editorGrid;
-extern Unk_020a79ac* data_020ffca4;
+extern CarRumble* carRumble;
 extern void* cameraManager;
 extern TrackScene* trackScene;
 
 void updateRace(RaceTrack* p, int arg);
-void func_020a76c8(Unk_020a79ac* p);
+void carRumbleStop(CarRumble* p);
 void func_ov002_02108b28(Unk_0209d25c_e598Elem* e);
 Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
 void raceTrackSetPieces(RaceTrack* p, EditorGrid* grid, int a);
@@ -185,7 +185,10 @@ void EditorTestDrive::restart(BOOL arg) {
     raceHudUpdateTrackName(raceHud);
 }
 
-void EditorTestDrive::vf13() {
+// EVIDENCE: TrackEditor (src/unk_020986dc.cpp) calls it on testDrive when it starts a test drive: hands the editor
+//   grid's pieces to raceTrack, sets the laps (the track's for a full run, else 1), the HUD (retries or clock) and
+//   restarts the race. Was vf13.
+void EditorTestDrive::startTestDrive() {
     raceTrackSetPieces(raceTrack, editorGrid, 1);
     Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
     if (e != 0) {
@@ -233,7 +236,7 @@ void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot) {
     }
 }
 
-// NOTE: raceTrackSetPieces(raceTrack, editorGrid, 0), the counterpart of vf13's (..., 1); TrackEditor
+// NOTE: raceTrackSetPieces(raceTrack, editorGrid, 0), the counterpart of startTestDrive's (..., 1); TrackEditor
 //   calls it (src/unk_020986dc.cpp).
 void func_ov002_02123d88(EditorTestDrive* p) {
     raceTrackSetPieces(raceTrack, editorGrid, 0);
@@ -278,10 +281,10 @@ void EditorTestDrive::update(int arg) {
         unk_23 = 0;
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
-            if (data_020ffca4 == 0) {
-                data_020ffca4 = new Unk_020a79ac();
+            if (carRumble == 0) {
+                carRumble = new CarRumble();
             }
-            func_020a76c8(data_020ffca4);
+            carRumbleStop(carRumble);
             stateMachine->setNextState(0x2d);
         }
     }

@@ -63,10 +63,10 @@ struct RaceTrack {
 };
 
 // The message box (src/unk_020ce8c4.cpp).
-struct Unk_020ced38 {
-    static void func_020ce91c(const char* name);
-    static void func_020ce958(u8 v);
-    static void func_020ce974(s32 a, u8 b);
+struct EditorMessageScreen {
+    static void setLine1ByName(const char* name);
+    static void setLine1Shown(u8 v);
+    static void setNextScreen(s32 a, u8 b);
 };
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and the two played here matter.
@@ -572,22 +572,22 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
             break;
         }
         p->saveSlot = -1;
-        if (raceTrack->unk_04.func_020936dc()) {
+        if (raceTrack->unk_04.isValidated()) {
             p->editor->fadeToState(113, 1, 1);
             break;
         }
         editorUiShowHelp(p, id, 0);
-        Unk_020ced38::func_020ce974(113, 1);
-        Unk_020ced38::func_020ce91c("CustomDataSaveValidateMsg");
-        Unk_020ced38::func_020ce958(1);
+        EditorMessageScreen::setNextScreen(113, 1);
+        EditorMessageScreen::setLine1ByName("CustomDataSaveValidateMsg");
+        EditorMessageScreen::setLine1Shown(1);
         p->editor->fadeToState(151, 0, 1);
         break;
     case 17:
         if (savedTracks->savedCount() == 0) {
             editorUiShowHelp(p, id, 0);
-            Unk_020ced38::func_020ce974(86, 1);
-            Unk_020ced38::func_020ce91c("CustomDataNoTracksMsg");
-            Unk_020ced38::func_020ce958(1);
+            EditorMessageScreen::setNextScreen(86, 1);
+            EditorMessageScreen::setLine1ByName("CustomDataNoTracksMsg");
+            EditorMessageScreen::setLine1Shown(1);
             p->editor->fadeToState(151, 0, 1);
             break;
         }
@@ -821,7 +821,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
     Visual2dMap::H bg("editor/screen/ContextSensitiveTopBG");
     if (p->topBg.ptr != 0) {
         p->topBg.ptr->unk_10 = 0;
-        p->layer.ptr->func_02057a10(p->topBg.ptr);
+        p->layer.ptr->removeVisual(p->topBg.ptr);
     }
     p->topBg = (Visual2dMap*)0;
     p->topBg = new (mapPool) Visual2dMap();
@@ -831,7 +831,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
     setMapPalette(p->topBg.ptr, Visual2dMap::H("editor/screen/help_all"));
     p->topBg.ptr->func_02070a04(0, 1);
     p->topBg.ptr->unk_10 = 1;
-    p->layer.ptr->func_02057ba4(p->topBg.ptr);
+    p->layer.ptr->addVisual(p->topBg.ptr);
     p->helpTitle = makeText(m, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
     p->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(p->helpTitle));
     p->helpTitleIcon = makeEntryNode(m, 125, Unk_Vec2(0, 0));
@@ -915,7 +915,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
     setMapPalette(p->bottomBg.ptr, bg);
     p->bottomBg.ptr->unk_10 = 1;
     p->bottomBg.ptr->func_02070a04(0, 1);
-    p->layer.ptr->func_02057ba4(p->bottomBg.ptr);
+    p->layer.ptr->addVisual(p->bottomBg.ptr);
     for (int i = 0; i < 5; i++) {
         p->lockIcons[i] = makeEntryNode(m, 115, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(162)));
         p->lockIcons[i].ptr->depth = -2;
@@ -1135,7 +1135,7 @@ extern "C" void editorUiDestroy(EditorUi* p) {
     }
     p->topMenu = 0;
     if (p->bottomBg.ptr != 0) {
-        p->layer.ptr->func_02057a10(p->bottomBg.ptr);
+        p->layer.ptr->removeVisual(p->bottomBg.ptr);
     }
     p->bottomBg = 0;
     if (p->touchMenu.ptr != 0) {
@@ -1143,7 +1143,7 @@ extern "C" void editorUiDestroy(EditorUi* p) {
     }
     p->touchMenu = 0;
     if (p->topBg.ptr != 0) {
-        p->layer.ptr->func_02057a10(p->topBg.ptr);
+        p->layer.ptr->removeVisual(p->topBg.ptr);
     }
     p->topBg = 0;
     p->layer = 0;

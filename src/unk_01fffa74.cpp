@@ -118,7 +118,7 @@ struct CarAudio {
 };
 
 struct RecordingManager {
-    void func_0209d5a0();
+    void stepRecording();
 };
 struct VehicleConfig {
     void updateCars();
@@ -126,7 +126,7 @@ struct VehicleConfig {
 struct PlayerCarList {
     void update();
 };
-struct Unk_027e0ba4;
+struct PadInput;
 
 extern "C" {
 extern Unk_01fffa74_Keys* inputDevice;
@@ -134,7 +134,7 @@ extern Unk_01fffa74_Players* playerManager;
 extern void* cameraManager;
 extern Unk_01fffa74_Hud* raceHud;
 extern CarAudio* carAudio;
-extern Unk_027e0ba4* data_027e0ba4;
+extern PadInput* padInput;
 extern RecordingManager* recordingManager;
 extern VehicleConfig* vehicleConfig;
 extern void* triggerList;
@@ -144,7 +144,7 @@ extern PlayerCarList* playerCarList;
 
 void saveScreenShowResult(s32 error, int b, int c, int d);
 void audioManagerUpdate(AudioManager* p);
-void func_020a743c(Unk_027e0ba4* p);
+void padInputUpdate(PadInput* p);
 s32 cameraManagerGetMainKind(void* p);
 void trackPieceSetCollision(void* p, int a);
 void raceTrackRestart(RaceTrack* p, BOOL a);
@@ -251,8 +251,8 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
             }
         }
     }
-    func_020a743c(data_027e0ba4);
-    recordingManager->func_0209d5a0();
+    padInputUpdate(padInput);
+    recordingManager->stepRecording();
     vehicleConfig->updateCars();
     playerManagerUpdateAll(players, arg);
     raceTrackUpdate(p, &getPlayerCarMatrix(pl)->unk_24, &pl->unk_94);

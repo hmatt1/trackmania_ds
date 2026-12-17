@@ -39,7 +39,7 @@ struct TrimeshQueuedHit {
     u32 hitOut;  // EVIDENCE: the hit buffer passed to the triangle test, 0 when the segment has no hit list. Was unk_2C.
 };
 
-extern "C" Unk_020fbef4 trimeshPrimitivePool;
+extern "C" ObjectPool trimeshPrimitivePool;
 
 // EVIDENCE: the shape of type 2 (0x2a0 bytes) from the pool named "dsTrimeshPrimitive" (trimeshPrimitivePool,
 //   src/unk_0206daa8.cpp): a triangle mesh, a collision mesh of the 12th table, and twelve queued hits. Overlay 2's
@@ -61,7 +61,7 @@ struct TrimeshPrimitive : TrimeshShape {
     virtual BOOL intersectQueuedSegments(std::vector<QueuedSegment>* segs, VecFx32* lo, VecFx32* hi);
     // EVIDENCE: CollisionMesh::transformFromOriginal on the loaded mesh. Was func_0206dd68.
     void transformMeshFromOriginal(u32 a, u32 b);
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&trimeshPrimitivePool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&trimeshPrimitivePool, p, size, size); }
 };
 
 // EVIDENCE: the base keeps its s_instance (0x020f57b4, the object's .bss) pointing at the collision world while it

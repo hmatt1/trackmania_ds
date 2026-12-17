@@ -49,16 +49,18 @@ struct GameModes {
 
     GameModes();
     virtual ~GameModes();
-    void func_02091d80();
+    void createModes();
     void enterMode(int i);
     void leaveMode(int i);
 };
 
-GameModes::GameModes() { func_02091d80(); }
+GameModes::GameModes() { createModes(); }
 
 GameModes::~GameModes() {}
 
-void GameModes::func_02091d80() {
+// EVIDENCE: news the three modes in order (FrontEndMode 0, InGameMode 1, mode 2); the constructor calls it. Was
+//   func_02091d80.
+void GameModes::createModes() {
     unk_04.push_back(new FrontEndMode());
     unk_04.push_back(new InGameMode());
     unk_04.push_back(new Unk_0209d574());

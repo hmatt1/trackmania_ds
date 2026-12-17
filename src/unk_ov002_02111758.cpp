@@ -69,7 +69,7 @@ struct CarAudio {
     CarAudio();
 };
 
-// The controls (data_027e0ba4's unk_04, copied to the player's input).
+// The controls (padInput's unk_04, copied to the player's input).
 // EVIDENCE: applyControls turns them into the CarControls setControls gives the car's physics: throttle and brake
 //   0..255 (/ 255), steer -127..127 (/ 127), gear passed to gearboxSetGear when the gearbox is not automatic.
 //   Was Unk_ov002_02111c84_Input.
@@ -80,7 +80,7 @@ struct PlayerInput {
     s32 gear;     // EVIDENCE: gearboxSetGear's argument when the gearbox is manual. Was unk_04.
     u8 unk_08;  // NOTE: copied to CarControls unk_0C
 };
-struct Unk_027e0ba4 {
+struct PadInput {
     u8 unk_00[4];
     PlayerInput unk_04;
 };
@@ -91,7 +91,7 @@ extern VehicleConfig* vehicleConfig;
 extern RecordingManager* recordingManager;
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
-extern Unk_027e0ba4* data_027e0ba4;
+extern PadInput* padInput;
 extern void* cameraManager;
 
 MtxFx43* getPlayerCarMatrix(Player* p);
@@ -121,13 +121,13 @@ static inline CarAudio* carAudioGetInstance() {
 
 // EVIDENCE: the player this console drives: the players manager's 0x0211feec news it and makes it the current
 //   player (playerManager->localPlayerIndex, which updateRace, the camera and the recording follow); load makes its
-//   CarPhysics (createCar), applyControls feeds it the pad's controls (data_027e0ba4) every frame, and
+//   CarPhysics (createCar), applyControls feeds it the pad's controls (padInput) every frame, and
 //   localPlayerPassCheckpoint writes its checkpoint times into the recording being made. Was Unk_ov002_02111c84.
 struct LocalPlayer : Player {
     CarPhysics* physics;  // EVIDENCE: load: vehicleConfig->createCar(vehicleName); stepped by update. Was unk_B4.
     s32 unk_B8;
-    s32 unk_BC;  // 0: the controls are read from data_027e0ba4
-    PlayerInput input;  // EVIDENCE: copied from data_027e0ba4->unk_04 by applyControls. Was unk_C0.
+    s32 unk_BC;  // 0: the controls are read from padInput
+    PlayerInput input;  // EVIDENCE: copied from padInput->unk_04 by applyControls. Was unk_C0.
     s32 unk_CC;
     s32 unk_D0;  // raceHud->raceTime at the last vf14
     s32 unk_D4;  // the shortest time between two vf14s
@@ -267,7 +267,7 @@ void LocalPlayer::setFinishTime(u32 a) {
 }
 
 // Gives the car the controls (ITCM's update calls it).
-// EVIDENCE: copies the pad's controls (data_027e0ba4) to input and passes them to setControls (CarControls) and
+// EVIDENCE: copies the pad's controls (padInput) to input and passes them to setControls (CarControls) and
 //   gearboxSetGear. Was func_ov002_021118b4.
 void LocalPlayer::applyControls() {
     CarControls in;
@@ -275,7 +275,7 @@ void LocalPlayer::applyControls() {
     in.brake = 0;
     in.steer = 0;
     in.unk_0C = 0;
-    Unk_027e0ba4* src = data_027e0ba4;
+    PadInput* src = padInput;
     if (unk_BC == 0) {
         const PlayerInput& s = src->unk_04;
         input.throttle = s.throttle;

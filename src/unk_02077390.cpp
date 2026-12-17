@@ -14,7 +14,7 @@
 #include "unk_02077390.h"
 
 // EVIDENCE: the pool of VisualParticle, named "elVisualParticle" here. Was data_020fc0ec.
-Unk_020fbef4 particlePool(0x40, "elVisualParticle");
+ObjectPool particlePool(0x40, "elVisualParticle");
 
 VisualParticle::VisualParticle()
     : posX(0), posY(0), posZ(0), scaleX(FX32_ONE), scaleY(FX32_ONE), scaleZ(FX32_ONE), drawImmediately(0) {

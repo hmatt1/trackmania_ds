@@ -182,19 +182,21 @@ struct Visual2dSpriteContextFast : Unk_020dd5b8 {
     void loadPalette();
     void reportMissing(const char* s);
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&spriteContextPool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&spriteContextPool, p, size, size); }
 };
 
 // EVIDENCE: the pool of Visual2dSpriteContextFast, named "dsVisual2dSpriteContextFast". Was data_020fc428.
-Unk_020fbef4 spriteContextPool(0x118, "dsVisual2dSpriteContextFast");
+ObjectPool spriteContextPool(0x118, "dsVisual2dSpriteContextFast");
 
-struct Unk_027e08b8_E {
-    void* unk_00;
-    void* unk_04;
-    u32 unk_08;
+// EVIDENCE: one queued copy of vramTransfers: flushOam DMAs size bytes from src to dst (MI_DmaCopy16Async) after
+//   loading the OAM; func_push queues a cell's characters. Was Unk_027e08b8_E.
+struct VramTransfer {
+    void* src;  // EVIDENCE: DC_FlushRange'd and the DMA's source. Was unk_00.
+    void* dst;  // EVIDENCE: the DMA's destination (the OBJ VRAM address). Was unk_04.
+    u32 size;  // EVIDENCE: the DMA's byte count. Was unk_08.
     // A user default constructor (no copy constructor): the ROM's vector copies fill with fill_n (trivial copy) and
     // move element by element with a null-checked placement new.
-    Unk_027e08b8_E() {}
+    VramTransfer() {}
 };
 
 extern "C" {
@@ -225,7 +227,7 @@ u32 oamCountMain = (u32)-1;
 u32 affineCountMain;
 // EVIDENCE: the queued (source, destination, size) copies flushOam DMAs to VRAM after loading the OAM. Was
 //   data_027e08b8.
-std::vector<Unk_027e08b8_E> vramTransfers;
+std::vector<VramTransfer> vramTransfers;
 // EVIDENCE: as affineCountMain, sub screen. Was data_027e08a8.
 u32 affineCountSub;
 // EVIDENCE: per screen, the shift between OAM character names and 32-byte tiles (VRAM offset = index * (32 <<
@@ -240,10 +242,10 @@ static void func_01ffe5a4(void* arg);
 static inline u16 func_numFrames(const NNSG2dCellAnimation* a) { return a->animCtrl.pAnimSequence->numFrames; }
 
 static inline void func_push(void* src, void* dst, u32 size) {
-    Unk_027e08b8_E e;
-    e.unk_04 = dst;
-    e.unk_00 = src;
-    e.unk_08 = size;
+    VramTransfer e;
+    e.dst = dst;
+    e.src = src;
+    e.size = size;
     vramTransfers.push_back(e);
 }
 
@@ -266,10 +268,10 @@ GXOamAttr oamBufferMain[128] ATTRIBUTE_ALIGN(32);
 // EVIDENCE: returns the first queued VRAM copy of vramTransfers (zeros when empty). Was func_02084470.
 extern "C" void getFirstVramTransfer(void** a, void** b, u32* c) {
     if (!vramTransfers.empty()) {
-        Unk_027e08b8_E& e = vramTransfers[0];
-        *a = e.unk_00;
-        *b = e.unk_04;
-        *c = e.unk_08;
+        VramTransfer& e = vramTransfers[0];
+        *a = e.src;
+        *b = e.dst;
+        *c = e.size;
     } else {
         *c = 0;
         *b = (void*)*c;
@@ -1001,9 +1003,9 @@ void flushOam(int a) {
     GXS_LoadOAM(oamBufferSub, 0, sizeof(oamBufferSub));
     u32 n = vramTransfers.size();
     for (u32 i = 0; i < n; i++) {
-        Unk_027e08b8_E& e = vramTransfers[i];
-        DC_FlushRange(e.unk_00, e.unk_08);
-        MI_DmaCopy16Async(3, e.unk_00, e.unk_04, e.unk_08, func_01ffe5a4, 0);
+        VramTransfer& e = vramTransfers[i];
+        DC_FlushRange(e.src, e.size);
+        MI_DmaCopy16Async(3, e.src, e.dst, e.size, func_01ffe5a4, 0);
     }
     line = GX_GetVCount();
     vramTransfers.clear();

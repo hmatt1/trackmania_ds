@@ -4,7 +4,7 @@
 // The hot seat's game setup ("HotseatMenuTitle"): HotSeatSetupScreen (index 0x39), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (modeChoice: tries, time attack), the time
 // limit (timeLimitChoice, shown in time attack) or the tries (triesChoice, the other mode) on the same row, the environment
-// (environmentChoice), the difficulty (difficultyChoice, made by func_0211a4d4: the difficulties the progression tables do not lock, and
+// (environmentChoice), the difficulty (difficultyChoice, made by makeDifficultyChoice: the difficulties the progression tables do not lock, and
 // "custom" when a saved track exists) and the order of the tracks (orderChoice: sorted, random, select). vf5 writes the
 // choices to the menu state menuState (with the random order's five tracks); vf3 sets the defaults and the
 // players' default names, or, coming back from the player count (0x3a), shows the menu state's choices again. Key
@@ -96,7 +96,7 @@ struct HotSeatSetupScreen : FrontEndScreen {
     // REVISIT: a slot of its own (no other class of overlay 3 has a 16th); nothing is known to call it.
     virtual s32 vf15() { return 0; }
 
-    void func_0211a4d4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 #include <nitro/codereset.h>
@@ -252,7 +252,7 @@ void HotSeatSetupScreen::leave(int arg) {
                 TrackInfo rec;
                 r %= n;
                 t->getInfo(r, &rec);
-                if (rec.func_020936dc()) {
+                if (rec.isValidated()) {
                     menuStateSetListTrack(o, i, r);
                 } else {
                     i--;
@@ -317,7 +317,7 @@ void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     environmentChoice->addChoiceByName("HotseatEnvironmentRally");
     b.ptr->addNode(func_020c4198(environmentChoice.ptr));
 
-    func_0211a4d4(a, b);
+    makeDifficultyChoice(a, b);
 
     orderChoice = new ChoiceNode(FX32_CONST(128), s_ys[4], FX32_CONST(240), 5, 3, 0, FX32_CONST(128));
     orderChoice->setLabelByName("HotseatOrderPrefix");
@@ -344,8 +344,8 @@ void HotSeatSetupScreen::updateScreen(int arg) {
     } else {
         environmentChoice->func_0208e9fc(0, 0);
     }
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     if (choiceDifficulties[difficultyChoice->choice] == 6 && orderChoice->choice == 0) {
         if (lastOrderChoice == 1) {
             lastOrderChoice = 2;
@@ -375,7 +375,9 @@ void HotSeatSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     orderChoice = (ChoiceNode*)0;
 }
 
-void HotSeatSetupScreen::func_0211a4d4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+// EVIDENCE: makes difficultyChoice ("HotseatDifficultyPrefix"): each difficulty the progression does not lock
+//   (isDifficultyLocked), and the custom one when a saved track is validated. Was func_0211a4d4.
+void HotSeatSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Progression* g = progression;
     choiceDifficultyCount = 0;
     difficultyChoice = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
@@ -411,7 +413,7 @@ void HotSeatSetupScreen::func_0211a4d4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     for (int i = 0; i < n; i++) {
         TrackInfo rec;
         t->getInfo(i, &rec);
-        if (rec.func_020936dc()) {
+        if (rec.isValidated()) {
             found = TRUE;
             break;
         }

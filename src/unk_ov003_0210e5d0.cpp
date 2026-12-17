@@ -6,7 +6,7 @@
 // makes the trees: the buttons, the left and right arrows, the car's name and its colour ("%d/%d" of 16) and, in the
 // second tree, the colour of each car; then shows the car chosen. vf4 changes the car (keys 1004/1005) or its colour
 // (1008/1009, skipping colours isSkinLocked refuses), keeps the colours (1001) and leaves (1000, 1001), and turns the
-// camera around the car (func_0210e5d0); vf7 writes the name and the colour, vf8 goes to the next screen.
+// camera around the car (updateCarView); vf7 writes the name and the colour, vf8 goes to the next screen.
 // The object has its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0210e5d0_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -104,7 +104,7 @@ struct VehicleSelectScreen : CarViewerScreen {
     virtual void vf7();
     virtual void vf8();
 
-    void func_0210e5d0();
+    void updateCarView();
 };
 
 // The places of the texts (unk_78, unk_7C) and of the arrows (left, right), built by the file's __sinit in this order.
@@ -229,7 +229,7 @@ void VehicleSelectScreen::enter(int arg) {
         x += 0x50000;
     }
     unk_54 = profileGetCarSkin(Unk_ov003_0210f504_rec(), unk_4C);
-    func_0210df58(unk_40[unk_4C], 0, unk_54);
+    requestCar(unk_40[unk_4C], 0, unk_54);
     unk_70->slideIn(15);
     unk_99 = 1;
 }
@@ -338,10 +338,10 @@ void VehicleSelectScreen::update(int arg) {
                 break;
             }
             if (changed) {
-                func_0210df58(unk_40[unk_4C], 0, unk_54);
+                requestCar(unk_40[unk_4C], 0, unk_54);
             }
         }
-        func_0210e5d0();
+        updateCarView();
     }
 }
 
@@ -360,7 +360,8 @@ void VehicleSelectScreen::vf8() {
     stateMachine->setNextState(unk_9C);
 }
 
-void VehicleSelectScreen::func_0210e5d0() {
+// EVIDENCE: once a frame (vf4): turns the camera around the car and sets the lights from it. Was func_0210e5d0.
+void VehicleSelectScreen::updateCarView() {
     Camera* cam = application->getLayer(0)->camera;
     VecFx32 eye;
     eye.x = 0x519a;

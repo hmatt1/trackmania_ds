@@ -1,7 +1,7 @@
 // Overlay 2, 0x0211e7ac..0x0211f2e4 (.text), 0x0212d92c..0x0212da6c (.data), 0x0212c550..0x0212c6f8 (.init, the
 // __sinit), 0x0212e5dc..0x0212e668 (.bss), DTCM .bss 0x027e0bb0: one translation unit, all ARM code.
 //
-// Unk_027e0bb0 (data_027e0bb0, made and deleted in src/unk_02091efc.cpp): a list of pointers (overlay 2's
+// TrackObjectSetup (trackObjectSetup, made and deleted in src/unk_02091efc.cpp): a list of pointers (overlay 2's
 // 0x021103fc, 0x021105a8 and 0x0211086c remove and add them) and the kinds of trigger the track's Lua tables can name.
 // Its constructor registers seven handlers in the kept objects of src/unk_02074d0c.cpp (trackObjectHandlers) and its
 // destructor removes them: "FixedCamera" (the FOV handler, 0x021239c8), "CameraTrigger", "CarCamTrigger",
@@ -119,7 +119,7 @@ extern "C" {
 extern TriggerList* triggerList;
 extern TrackObjectHandlers* trackObjectHandlers;
 
-void func_0207a668(Unk_020fbef4* pool);
+void poolRelease(ObjectPool* pool);
 void func_020a7318(Unk_ov002_0211f014_F4* p, const MtxFx43* m);
 void func_020a731c(Unk_ov002_0211f014_F4* p, const VecFx32* v);
 void func_020a7320(Unk_ov002_0211f014_F4* p, const MtxFx43* m);
@@ -210,18 +210,18 @@ struct ChallengeFinishLineTrigger_T : Trigger {
     virtual void setDebugDrawn(u8 v) { s_unk = v; }
 
     static void* operator new(size_t size) {
-        return func_0207a784(&s_pool, size, size);
+        return poolAlloc(&s_pool, size, size);
     }
     static void operator delete(void* p, size_t size) {
-        func_0207a6e4(&s_pool, p, size, size);
+        poolFree(&s_pool, p, size, size);
     }
 
-    static Unk_020fbef4 s_pool;
+    static ObjectPool s_pool;
     static u8 s_unk;
 };
 
 template <int N>
-Unk_020fbef4 ChallengeFinishLineTrigger_T<N>::s_pool(1, "gaTrigger");
+ObjectPool ChallengeFinishLineTrigger_T<N>::s_pool(1, "gaTrigger");
 
 template <int N>
 u8 ChallengeFinishLineTrigger_T<N>::s_unk;
@@ -284,18 +284,18 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
     virtual void setDebugDrawn(u8 v) { s_unk = v; }
 
     static void* operator new(size_t size) {
-        return func_0207a784(&s_pool, size, size);
+        return poolAlloc(&s_pool, size, size);
     }
     static void operator delete(void* p, size_t size) {
-        func_0207a6e4(&s_pool, p, size, size);
+        poolFree(&s_pool, p, size, size);
     }
 
-    static Unk_020fbef4 s_pool;
+    static ObjectPool s_pool;
     static u8 s_unk;
 };
 
 template <int N>
-Unk_020fbef4 ChallengeFinishBoxTrigger_T<N>::s_pool(1, "gaTrigger");
+ObjectPool ChallengeFinishBoxTrigger_T<N>::s_pool(1, "gaTrigger");
 
 template <int N>
 u8 ChallengeFinishBoxTrigger_T<N>::s_unk;
@@ -306,11 +306,11 @@ typedef ChallengeFinishBoxTrigger_T<0> ChallengeFinishBoxTrigger;
 // makes it too (under main's guard, data_020ffca0); the link keeps main's copy of it.
 template <class T>
 struct Unk_020a6b5c_Pool {
-    static Unk_020fbef4 s_pool;
+    static ObjectPool s_pool;
 };
 
 template <class T>
-Unk_020fbef4 Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
+ObjectPool Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
 
 // The trigger's "CullIndex", when its table has one.
 // REVISIT: a function template stands for the four separate "CullIndex" strings (the strings of an inline function
@@ -346,24 +346,30 @@ struct ChallengeFinishBoxHandler : TrackObjectHandler {
 // What the list holds. REVISIT: its callers (0x021103fc, 0x021105a8, 0x0211086c) are not decompiled.
 struct Unk_027e0bb0_Elem;
 
-struct Unk_027e0bb0 {
+// EVIDENCE: made by InGameMode::enter, deleted by its leave (src/unk_02091efc.cpp); its constructor registers overlay
+//   2's track object handlers ("FixedCamera", "CameraTrigger", "CarCamTrigger", "CameraFovTrigger", "SoundSource",
+//   "ChallengeFinishLine", "ChallengeFinishBox") with trackObjectHandlers, its destructor removes them and deletes
+//   the registry; TriggerList adds itself to its list (addElement) and takes itself off (removeElement).
+//   Was Unk_027e0bb0.
+struct TrackObjectSetup {
     std::list<Unk_027e0bb0_Elem*> unk_00;
 
-    Unk_027e0bb0();
-    ~Unk_027e0bb0();
-    void func_ov002_0211e7b0(Unk_027e0bb0_Elem* e);
-    void func_ov002_0211e80c(Unk_027e0bb0_Elem* e);
+    TrackObjectSetup();
+    ~TrackObjectSetup();
+    void removeElement(Unk_027e0bb0_Elem* e);
+    void addElement(Unk_027e0bb0_Elem* e);
 };
 
-// The one Unk_027e0bb0 (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// The one TrackObjectSetup (src/unk_02091efc.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown.
 #include <nitro/dtcm_begin.h>
-Unk_027e0bb0* data_027e0bb0;
+// EVIDENCE: the one TrackObjectSetup (InGameMode::enter news it, leave deletes it). Was data_027e0bb0.
+TrackObjectSetup* trackObjectSetup;
 #include <nitro/dtcm_end.h>
 
 // REVISIT: main calls it by address (src/unk_02091efc.cpp); it does nothing.
-extern "C" void func_ov002_0211e7ac(Unk_027e0bb0* p);
+extern "C" void func_ov002_0211e7ac(TrackObjectSetup* p);
 
 BOOL ChallengeFinishBoxHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
                                 LuaRef* t) {
@@ -411,7 +417,7 @@ ChallengeFinishBoxHandler::~ChallengeFinishBoxHandler() {}
 
 ChallengeFinishLineHandler::~ChallengeFinishLineHandler() {}
 
-Unk_027e0bb0::Unk_027e0bb0() {
+TrackObjectSetup::TrackObjectSetup() {
     TrackObjectHandlers* r = trackObjectHandlersGetInstance();
     r->add("FixedCamera", new FixedCameraHandler());
     r->add("CameraTrigger", new CameraTriggerHandler(0));
@@ -422,7 +428,7 @@ Unk_027e0bb0::Unk_027e0bb0() {
     r->add("ChallengeFinishBox", new ChallengeFinishBoxHandler());
 }
 
-Unk_027e0bb0::~Unk_027e0bb0() {
+TrackObjectSetup::~TrackObjectSetup() {
     TrackObjectHandlers* r = trackObjectHandlersGetInstance();
     r->remove("ChallengeFinishBox");
     r->remove("ChallengeFinishLine");
@@ -433,14 +439,16 @@ Unk_027e0bb0::~Unk_027e0bb0() {
     r->remove("FixedCamera");
     delete trackObjectHandlers;
     trackObjectHandlers = 0;
-    func_0207a668(&Unk_020a6b5c_Pool<gaTrigger>::s_pool);
+    poolRelease(&Unk_020a6b5c_Pool<gaTrigger>::s_pool);
 }
 
-void Unk_027e0bb0::func_ov002_0211e80c(Unk_027e0bb0_Elem* e) {
+// EVIDENCE: push_back to the list; TriggerList's constructor passes itself. Was func_ov002_0211e80c.
+void TrackObjectSetup::addElement(Unk_027e0bb0_Elem* e) {
     unk_00.push_back(e);
 }
 
-void Unk_027e0bb0::func_ov002_0211e7b0(Unk_027e0bb0_Elem* e) {
+// EVIDENCE: erases e from the list; TriggerList's destructor passes itself. Was func_ov002_0211e7b0.
+void TrackObjectSetup::removeElement(Unk_027e0bb0_Elem* e) {
     for (std::list<Unk_027e0bb0_Elem*>::iterator it = unk_00.begin(); it != unk_00.end(); ++it) {
         if (*it == e) {
             unk_00.erase(it);
@@ -449,4 +457,4 @@ void Unk_027e0bb0::func_ov002_0211e7b0(Unk_027e0bb0_Elem* e) {
     }
 }
 
-void func_ov002_0211e7ac(Unk_027e0bb0* p) {}
+void func_ov002_0211e7ac(TrackObjectSetup* p) {}

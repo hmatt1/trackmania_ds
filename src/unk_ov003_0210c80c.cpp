@@ -131,8 +131,8 @@ void StatisticsPageScreen::leave(int arg) {
 }
 
 void StatisticsPageScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    s32 r = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 r = getItemMenu().ptr->update();
     // The ROM tests -1 first and puts its block last: the switch is in the `if`.
     if (r != -1) {
         switch (r) {
@@ -151,7 +151,7 @@ void StatisticsPageScreen::updateScreen(int arg) {
             break;
         }
     } else {
-        s32 id = Unk_ov003_0210c80c_id(func_020d06f4().ptr);
+        s32 id = Unk_ov003_0210c80c_id(getItemMenu().ptr);
         if (unk_58 != id) {
             unk_58 = id;
         }

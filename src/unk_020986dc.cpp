@@ -315,7 +315,7 @@ struct Unk_0209d25c_54 : RaceState {
     u8 unk_47[0x12];
     u8 fullRun;    // See src/unk_ov002_0212426c.h. Was unk_59.
 
-    virtual void vf13();
+    virtual void startTestDrive();
 };
 
 // The two kinds of testDrive (0x5c bytes each); the names are their constructors' addresses.
@@ -335,7 +335,7 @@ struct PuzzleTestDrive : Unk_0209d25c_54 {
 // REVISIT: read through a cast; which class it is is not known.
 struct Unk_0209d25c_Dlg : GameState {
     u8 unk_10[0xb4 - 0x10];
-    s32 unk_B4;
+    s32 answer;  // EVIDENCE: QuitSaveQueryScreen / QuitQueryScreen's answer. Was unk_B4.
 };
 
 // gridOverlay's object is EditorGridOverlay (unk_020d1ff8.h).
@@ -346,7 +346,7 @@ struct Unk_0209d25c_94 : virtual RefCounted {
     u8 unk_04[4];
 };
 
-// An element of overlay 2's 0x0212e598 list (Unk_ov002_0212e598_Elem in src/unk_020052cc.cpp); only what this file
+// An element of overlay 2's 0x0212e598 list (TrackPiece in src/unk_020052cc.cpp); only what this file
 // uses. Its counted getter is this file's ARM code.
 struct Unk_0209d25c_e598Elem {
     u8 unk_00[0x28];
@@ -965,7 +965,7 @@ void TrackEditor::enter(int arg) {
     }
     if (arg == 0x6b) {
         EditorUi* ui = editorUi;
-        switch (((Unk_0209d25c_Dlg*)stateMachine->getState(0x6b))->unk_B4) {
+        switch (((Unk_0209d25c_Dlg*)stateMachine->getState(0x6b))->answer) {
         case 0:
             quitAfterSave = 1;
             next(0x71, 1, 1);
@@ -982,7 +982,7 @@ void TrackEditor::enter(int arg) {
     }
     if (arg == 0x6c) {
         EditorUi* ui = editorUi;
-        switch (((Unk_0209d25c_Dlg*)stateMachine->getState(0x6c))->unk_B4) {
+        switch (((Unk_0209d25c_Dlg*)stateMachine->getState(0x6c))->answer) {
         case 1:
             next(5, 1, 1);
             return;
@@ -1047,8 +1047,8 @@ void TrackEditor::enter(int arg) {
     overlayParticle->unk_10 = 1;
     overlayParticle->unk_08 = 4;
     ((VisualParticle*)overlayParticle.ptr)->drawImmediately = 1;
-    application->getLayer(0)->func_02057ba4(overlayParticle.ptr);
-    application->getLayer(0)->func_020578f0();
+    application->getLayer(0)->addVisual(overlayParticle.ptr);
+    application->getLayer(0)->sortVisuals();
     TrackInfo* rec = &raceTrack->unk_0004;
     rec->func_02093808(1, 0, g->environment, g->timeOfDay, 2);
     rec->unk_01 = 0;
@@ -1135,7 +1135,7 @@ void TrackEditor::unload(u32 flags) {
         delete newPiece;
     }
     newPiece = 0;
-    application->getLayer(0)->func_02057a10(overlayParticle);
+    application->getLayer(0)->removeVisual(overlayParticle);
     overlayParticle = 0;
     gridOverlay = 0;
     delete editorGrid;
@@ -2305,7 +2305,7 @@ void TrackEditor::toggleTestDrive() {
     }
     p598->unk_248D = 1;
     MIi_CpuCopyFast(&application->getLayer(0)->camera->matrix, savedCamera, 0x30);
-    testDrive->vf13();
+    testDrive->startTestDrive();
     CameraManager* items = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
     // "Argument before the object").

@@ -7,7 +7,7 @@
 // 127 in a list linked by index, as the file system's lists (src/unk_020f5720.h). Each frame (triggerListUpdate)
 // it tells each trigger where the local player's car is heading (testPoint) and where the player of playerManagerGetLocalPlayer is (update); it moves the triggers
 // by a matrix (moveGroup), sorts them by address (sort), finds one by name (triggerListFind) and drops the ones marked
-// for it (triggerListReset). It is one of the elements of data_027e0bb0 (src/unk_ov002_0211e7ac.cpp).
+// for it (triggerListReset). It is one of the elements of trackObjectSetup (src/unk_ov002_0211e7ac.cpp).
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 #include <nitro.h>
@@ -82,23 +82,23 @@ struct CollisionVertex {
     fx32 z;
 };
 
-// What data_027e0bb0 holds (src/unk_ov002_0211e7ac.cpp): its three functions are pure.
+// What trackObjectSetup holds (src/unk_ov002_0211e7ac.cpp): its three functions are pure.
 struct Unk_027e0bb0_Elem {
     virtual void startGroup() = 0;
     virtual void sort() = 0;
     virtual void moveGroup(const MtxFx43* m, BOOL sort) = 0;
 };
 
-struct Unk_027e0bb0 {
-    void func_ov002_0211e7b0(Unk_027e0bb0_Elem* e);
-    void func_ov002_0211e80c(Unk_027e0bb0_Elem* e);
+struct TrackObjectSetup {
+    void removeElement(Unk_027e0bb0_Elem* e);
+    void addElement(Unk_027e0bb0_Elem* e);
 };
 
 extern "C" {
-extern Unk_027e0bb0* data_027e0bb0;
+extern TrackObjectSetup* trackObjectSetup;
 extern RaceTrack* raceTrack;
 
-void func_0207a668(Unk_020fbef4* pool);
+void poolRelease(ObjectPool* pool);
 MtxFx43* getPlayerCarMatrix(Unk_ov002_0212e518_Player* p);
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 }
@@ -295,19 +295,19 @@ struct TriggerSlotList {
 // CheckpointTrigger and FinishLineTrigger allocate from them (Were Unk_ov002_0212e528_T, Unk_ov002_0212e560_T).
 template <int N>
 struct FinishLineTriggerPool {
-    static Unk_020fbef4 s_pool;
+    static ObjectPool s_pool;
 };
 
 template <int N>
-Unk_020fbef4 FinishLineTriggerPool<N>::s_pool(10, "gaTrigger");
+ObjectPool FinishLineTriggerPool<N>::s_pool(10, "gaTrigger");
 
 template <int N>
 struct CheckpointTriggerPool {
-    static Unk_020fbef4 s_pool;
+    static ObjectPool s_pool;
 };
 
 template <int N>
-Unk_020fbef4 CheckpointTriggerPool<N>::s_pool(15, "gaTrigger");
+ObjectPool CheckpointTriggerPool<N>::s_pool(15, "gaTrigger");
 
 // ---- the unit ----
 
@@ -353,7 +353,7 @@ TriggerList::TriggerList() : unk_44(0), unk_48(0), unk_4C(0), unk_54(0) {
         *it = 0;
     }
     unk_04.func_reset(127);
-    data_027e0bb0->func_ov002_0211e80c(this);
+    trackObjectSetup->addElement(this);
 }
 
 TriggerList::~TriggerList() {
@@ -368,9 +368,9 @@ TriggerList::~TriggerList() {
     unk_04.unk_10.unk_08 = 0;
     unk_04.unk_00 = 0;
     unk_04.unk_04 = 0;
-    data_027e0bb0->func_ov002_0211e7b0(this);
-    func_0207a668(&FinishLineTriggerPool<0>::s_pool);
-    func_0207a668(&CheckpointTriggerPool<0>::s_pool);
+    trackObjectSetup->removeElement(this);
+    poolRelease(&FinishLineTriggerPool<0>::s_pool);
+    poolRelease(&CheckpointTriggerPool<0>::s_pool);
 }
 
 s16 TriggerSlotList::func_findFree(int skip) {
@@ -505,7 +505,7 @@ extern "C" void triggerListClear(TriggerList* p) {
 
 // Triggers added from now on are the ones moveGroup moves.
 // EVIDENCE: records the trigger count; moveGroup moves only the triggers added after it. Was vf0.
-// NOTE: slots 0..2 of Unk_027e0bb0_Elem; no caller of them is known yet (data_027e0bb0's list holds TriggerList).
+// NOTE: slots 0..2 of Unk_027e0bb0_Elem; no caller of them is known yet (trackObjectSetup's list holds TriggerList).
 void TriggerList::startGroup() {
     unk_50 = unk_04.unk_04;
 }

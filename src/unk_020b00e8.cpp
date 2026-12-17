@@ -3,10 +3,10 @@
 //
 // The on-screen keyboard (OnScreenKeyboard, vtable 0x020e2e54; uiSpriteTable's makeKeyboard gives it): a node of the
 // texts' tree (src/unk_0208a960.h) with 41 keys (KeyboardKey, vtable 0x020e2e34), each a node holding the text of
-// its character; the layout (unk_144) is one of three strings of 41 characters (by the language: data_020e2e1c), the
-// third the accented letters vf7 switches to. unk_140 is the node moved onto a key when it is pressed (shown for 10
-// frames, unk_14C), unk_13C and the local nodes of ids 0x100..0x102 are the three other keys, unk_138 the text on the
-// accent key.
+// its character; the layout (layout) is one of three strings of 41 characters (by the language: data_020e2e1c), the
+// third the accented letters toggleAccents switches to. pressMarker is the node moved onto a key when it is pressed
+// (shown for 10 frames, markerFrames), spaceKey and the local nodes of ids 0x100..0x102 are the three other keys,
+// accentKeyText the text on the accent key.
 // The functions are in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 #include "unk_0208a960.h"
@@ -68,20 +68,20 @@ struct KeyboardKey : MenuNode {
 //   third layout of accented letters; makeKeyboard makes it (callers: the name entry screens src/unk_020caeec.cpp,
 //   src/unk_020d2f14.cpp, src/unk_ov003_0211c938.cpp). Was Unk_020aca90.
 struct OnScreenKeyboard : MenuNode {
-    Unk_Ptr<TextNode> unk_94[41];
-    Unk_Ptr<TextNode> unk_138;
-    Unk_Ptr<MenuNode> unk_13C;
-    Unk_Ptr<MenuNode> unk_140;
-    const u8* unk_144;
-    u8 unk_148;
-    s32 unk_14C;
+    Unk_Ptr<TextNode> keyTexts[41];  // EVIDENCE: each key's character text (set from layout). Was unk_94.
+    Unk_Ptr<TextNode> accentKeyText;  // EVIDENCE: the text on key 0x101: "A 1" on the accented layout, else an accented one. Was unk_138.
+    Unk_Ptr<MenuNode> spaceKey;  // EVIDENCE: the button of id 0x100 (the name screens type a space for it); keyboardSetLocked gives it the error sound. Was unk_13C.
+    Unk_Ptr<MenuNode> pressMarker;  // EVIDENCE: the entry node KeyboardKey::activate moves onto the key pressed and shows. Was unk_140.
+    const u8* layout;  // EVIDENCE: the 41 characters of the keys (by language, or the accented ones). Was unk_144.
+    u8 built;  // EVIDENCE: set at the end of buildKeys; setLanguage sets the keys' texts only then. Was unk_148.
+    s32 markerFrames;  // EVIDENCE: frames left before update hides pressMarker (10 from activate). Was unk_14C.
 
     OnScreenKeyboard();
     virtual ~OnScreenKeyboard();
     virtual s32 update();
     virtual void setLanguage(s32 language);
-    virtual void vf7();
-    void func_020b020c(s32 language);
+    virtual void toggleAccents();
+    void buildKeys(s32 language);
 };
 
 static const u8 data_020db480[] = "0123456789QWERTYUIOPASDFGHJKL'!ZXCVBNM,.?";
@@ -94,33 +94,35 @@ static const u8* data_020e2e1c[] = {data_020db480, data_020db480, data_020db4ac,
 
 // REVISIT: this order of definition gives the ROM's order of the .bss items and of their initialisation.
 static Unk_Vec2 data_020ffd14(0xcc000, 0x1e000);
-static u8 data_020ffd00;
+// EVIDENCE: set by keyboardSetLocked; KeyboardKey::activate plays the error sound instead while set. Was
+//   data_020ffd00.
+static u8 keyboardLocked;
 static Unk_Vec2 data_020ffd0c(0x1a000, 0x72000);
 static Unk_Vec2 data_020ffd04(0x48000, 0x72000);
 
-OnScreenKeyboard::OnScreenKeyboard() : MenuNode(0, 0, 0, 0, 0), unk_140(0) {
-    unk_144 = data_020db480;
-    unk_148 = 0;
-    unk_14C = 0;
-    func_020b020c(0);
-    data_020ffd00 = 0;
+OnScreenKeyboard::OnScreenKeyboard() : MenuNode(0, 0, 0, 0, 0), pressMarker(0) {
+    layout = data_020db480;
+    built = 0;
+    markerFrames = 0;
+    buildKeys(0);
+    keyboardLocked = 0;
 }
 
 OnScreenKeyboard::~OnScreenKeyboard() {
-    unk_138 = 0;
-    unk_13C = 0;
-    unk_140 = 0;
+    accentKeyText = 0;
+    spaceKey = 0;
+    pressMarker = 0;
     for (u32 i = 0; i < 41; i++) {
-        unk_94[i] = 0;
+        keyTexts[i] = 0;
     }
 }
 
 s32 OnScreenKeyboard::update() {
-    if (unk_14C > 0) {
-        unk_14C--;
-        if (unk_14C <= 0) {
-            unk_14C = 0;
-            unk_140->setVisible(0);
+    if (markerFrames > 0) {
+        markerFrames--;
+        if (markerFrames <= 0) {
+            markerFrames = 0;
+            pressMarker->setVisible(0);
         }
     }
     return MenuNode::update();
@@ -130,46 +132,51 @@ s32 OnScreenKeyboard::update() {
 //   calls it with the language. Was vf6.
 void OnScreenKeyboard::setLanguage(s32 language) {
     if (language >= 0 && language <= 6) {
-        unk_144 = data_020e2e1c[language];
-        if (unk_148 != 0) {
+        layout = data_020e2e1c[language];
+        if (built != 0) {
             char s[2];
             s[1] = 0;
             for (u32 i = 0; i < 41; i++) {
-                s[0] = unk_144[i];
-                unk_94[i]->setText(s);
+                s[0] = layout[i];
+                keyTexts[i]->setText(s);
             }
-            if (unk_144 == data_020db4d8) {
-                unk_138->setText("A 1");
+            if (layout == data_020db4d8) {
+                accentKeyText->setText("A 1");
             } else {
-                unk_138->setText("\xc4 \xca");
+                accentKeyText->setText("\xc4 \xca");
             }
         }
     }
 }
 
-void OnScreenKeyboard::vf7() {
-    if (unk_144 == data_020db4d8) {
-        unk_144 = data_020e2e1c[textTable->language];
+// EVIDENCE: switches layout between the language's and the accented letters and sets the keys' texts; the name
+//   entry screens call it for key 0x101. Was vf7.
+void OnScreenKeyboard::toggleAccents() {
+    if (layout == data_020db4d8) {
+        layout = data_020e2e1c[textTable->language];
     } else {
-        unk_144 = data_020db4d8;
+        layout = data_020db4d8;
     }
     char s[2];
     s[1] = 0;
     for (u32 i = 0; i < 41; i++) {
-        s[0] = unk_144[i];
-        unk_94[i]->setText(s);
+        s[0] = layout[i];
+        keyTexts[i]->setText(s);
     }
-    if (unk_144 == data_020db4d8) {
-        unk_138->setText("A 1");
+    if (layout == data_020db4d8) {
+        accentKeyText->setText("A 1");
     } else {
-        unk_138->setText("\xc4 \xca");
+        accentKeyText->setText("\xc4 \xca");
     }
 }
 
-extern "C" u8 func_020b07c0(OnScreenKeyboard* p, s32 key) { return p->unk_144[key]; }
+// EVIDENCE: layout[key]: the name entry screens type the character of the key the menu returns. Was func_020b07c0.
+extern "C" u8 keyboardGetChar(OnScreenKeyboard* p, s32 key) { return p->layout[key]; }
 
 // Every character of s (made upper case) that is on no layout becomes '?'.
-extern "C" void func_020b0750(char* s) {
+// EVIDENCE: as above; the lobby and the track receiving screens pass received names through it before showing them.
+//   Was func_020b0750.
+extern "C" void keyboardFilterText(char* s) {
     toUpperLatin1(s);
     u32 n = stringLength(s);
     for (u32 i = 0; i < n; i++) {
@@ -194,13 +201,15 @@ extern "C" void func_020b0750(char* s) {
     }
 }
 
-extern "C" void func_020b06f4(OnScreenKeyboard* p, int v) {
+// EVIDENCE: sets keyboardLocked (keys then play the error sound), and the space key's sound; the name entry screens
+//   lock at the most characters and unlock when one is deleted. Was func_020b06f4.
+extern "C" void keyboardSetLocked(OnScreenKeyboard* p, int v) {
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
-    data_020ffd00 = v;
+    keyboardLocked = v;
     if (v != 0) {
-        p->unk_13C->selectSound = sfx->menuError;
+        p->spaceKey->selectSound = sfx->menuError;
     } else {
-        p->unk_13C->selectSound = sfx->menuKeypress;
+        p->spaceKey->selectSound = sfx->menuKeypress;
     }
 }
 
@@ -209,7 +218,9 @@ extern "C" void func_020b06f4(OnScreenKeyboard* p, int v) {
 Unk_Ptr<MenuNode> func_020b06d8(KeyboardKey* p) { return Unk_Ptr<MenuNode>(p); }
 #include <nitro/codereset.h>
 
-void OnScreenKeyboard::func_020b020c(s32 language) {
+// EVIDENCE: makes the pressMarker, the 41 KeyboardKeys in four rows with their texts, and the back (0x102), space
+//   (0x100) and accent (0x101) buttons; the constructor calls it. Was func_020b020c.
+void OnScreenKeyboard::buildKeys(s32 language) {
     // REVISIT: declared first and set after the sound object only because that gives the ROM's stack slots.
     Unk_02060e30_Name* s34;
     UiFactory* m = uiFactory;
@@ -217,16 +228,16 @@ void OnScreenKeyboard::func_020b020c(s32 language) {
     s34 = &sfx->menuKeypress;
     setLanguage(language);
     Unk_Vec2 pos(0xc000, 0x1e000);
-    unk_140 = makeEntryNode(m, 126, pos);
-    unk_140->setVisible(0);
-    addChild(unk_140);
+    pressMarker = makeEntryNode(m, 126, pos);
+    pressMarker->setVisible(0);
+    addChild(pressMarker);
     for (u32 i = 0; i < 41; i++) {
         char s[2];
         s[1] = 0;
-        s[0] = unk_144[i];
-        unk_94[i] = makeText(m, s, 0x8000, 0x9000, 0, 1, 1, 0xfc000);
+        s[0] = layout[i];
+        keyTexts[i] = makeText(m, s, 0x8000, 0x9000, 0, 1, 1, 0xfc000);
         Unk_Ptr<KeyboardKey> key(new KeyboardKey(pos.x, pos.y, i));
-        key->addChild(func_0208f868(unk_94[i].ptr));
+        key->addChild(func_0208f868(keyTexts[i].ptr));
         addChild(func_020b06d8(key.ptr));
         pos.x += 0x13000;
         if (i == 9) {
@@ -243,20 +254,20 @@ void OnScreenKeyboard::func_020b020c(s32 language) {
     Unk_Ptr<MenuNode> n(makeButton(m, 127, 0x102, 0, data_020ffd14));
     n->selectSound = sfx->menuBack;
     addChild(n);
-    unk_13C = makeButton(m, 128, 0x100, 0, data_020ffd04);
-    unk_13C->selectSound = *s34;
-    addChild(unk_13C);
+    spaceKey = makeButton(m, 128, 0x100, 0, data_020ffd04);
+    spaceKey->selectSound = *s34;
+    addChild(spaceKey);
     n = makeButton(m, 129, 0x101, 0, data_020ffd0c);
     n->selectSound = *s34;
-    unk_138 = makeText(m, "\xc4 \xca", 0x6000, 0xe000, 0, 0, 0, 0xfc000);
-    n->addChild(func_0208f868(unk_138.ptr));
+    accentKeyText = makeText(m, "\xc4 \xca", 0x6000, 0xe000, 0, 0, 0, 0xfc000);
+    n->addChild(func_0208f868(accentKeyText.ptr));
     addChild(n);
-    unk_148 = 1;
+    built = 1;
 }
 
 void KeyboardKey::activate() {
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
-    u8 locked = data_020ffd00;
+    u8 locked = keyboardLocked;
     if (locked == 0 && selectSound.id >= 0 && uiFactory->soundsOn != 0) {
         for (int i = 0; i < selectSoundCount; i++) {
             soundSystem->play(selectSound);
@@ -272,9 +283,9 @@ void KeyboardKey::activate() {
         // REVISIT: the second test of the parent is in the ROM; a checked cast of the original's, not known.
         OnScreenKeyboard* kb = (OnScreenKeyboard*)p;
         if (kb != 0) {
-            kb->unk_140->setPos(pos.x, pos.y);
-            kb->unk_140->setVisible(1);
-            kb->unk_14C = 10;
+            kb->pressMarker->setPos(pos.x, pos.y);
+            kb->pressMarker->setVisible(1);
+            kb->markerFrames = 10;
         }
     }
 }

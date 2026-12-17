@@ -87,14 +87,14 @@ extern "C" TriangleIndexList candidateTriangles;
 
 // EVIDENCE: the shapes' pools, by the names they are made with ("dsSpherePrimitive" ..). Were data_020fbe38,
 //   data_020fbe64, data_020fbe90, data_020fbebc.
-extern "C" Unk_020fbef4 spherePrimitivePool;
-extern "C" Unk_020fbef4 box3dPrimitivePool;
-extern "C" Unk_020fbef4 plane3dPrimitivePool;
-extern "C" Unk_020fbef4 trimeshPrimitivePool;
-Unk_020fbef4 spherePrimitivePool(8, "dsSpherePrimitive");
-Unk_020fbef4 box3dPrimitivePool(8, "dsBox3dPrimitive");
-Unk_020fbef4 plane3dPrimitivePool(2, "dsPlane3dPrimitive");
-Unk_020fbef4 trimeshPrimitivePool(4, "dsTrimeshPrimitive");
+extern "C" ObjectPool spherePrimitivePool;
+extern "C" ObjectPool box3dPrimitivePool;
+extern "C" ObjectPool plane3dPrimitivePool;
+extern "C" ObjectPool trimeshPrimitivePool;
+ObjectPool spherePrimitivePool(8, "dsSpherePrimitive");
+ObjectPool box3dPrimitivePool(8, "dsBox3dPrimitive");
+ObjectPool plane3dPrimitivePool(2, "dsPlane3dPrimitive");
+ObjectPool trimeshPrimitivePool(4, "dsTrimeshPrimitive");
 // REVISIT: dead-stripped 24-byte stand-in for an unreferenced header/VTT item in mwcc's data-sort batch so the
 // five .bss destructor-chain blocks land in the ROM's heapsort order.
 static u8 Unk_0206daa8_bss_batch_pad[24];

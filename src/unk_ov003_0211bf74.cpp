@@ -36,10 +36,10 @@ struct BackgroundFader {
 };
 
 // src/unk_020437a0.cpp: a timer (fx32 seconds) and its direction.
-struct Unk_020437a0 {
-    fx32 unk_00;
-    u8 unk_04;
-    void func_020437a0(u32 a);
+struct Timer {
+    fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
+    u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
+    void advanceFrames(u32 a);
 };
 
 // REVISIT: videoPlayer (src/unk_020fc1b4.h, the video player) as this unit calls its open: with two more arguments
@@ -64,56 +64,58 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<
 // ---- the unit ----
 
 // A splash screen.
-struct Unk_ov003_0211bf74_Rec {
-    const char* unk_00;  // the main screen's background, or the video when unk_0C ("": none)
-    const char* unk_04;  // the sub screen's background ("": none)
-    fx32 unk_08;         // the time after which a press skips it
-    u8 unk_0C;           // a video
-    u8 unk_0D;           // a press skips it
+// EVIDENCE: one splash screen of SplashScreen::pages (a background pair or a video, e.g. "Focus/Screen/FocusSplash" +
+//   "Focus/Screen/Nadeo"), shown by showPage. Was Unk_ov003_0211bf74_Rec.
+struct SplashPage {
+    const char* image;  // EVIDENCE: the main screen's background (showBackground/fadeToBackground [0]), or the video videoPlayer opens when isVideo ("": none). Was unk_00.
+    const char* subImage;  // EVIDENCE: the sub screen's background (the fader's [1]; "": none). Was unk_04.
+    fx32 skipAfter;  // EVIDENCE: the time shown after which a press skips it (update compares the timer). Was unk_08.
+    u8 isVideo;  // EVIDENCE: image is a video (display mode 7, videoPlayer open/play). Was unk_0C.
+    u8 skippable;  // EVIDENCE: a press (button 1 or a touch) skips it. Was unk_0D.
 
-    Unk_ov003_0211bf74_Rec(const char* a, const char* b, fx32 t, u8 video, u8 skip)
-        : unk_00(a), unk_04(b), unk_08(t), unk_0C(video), unk_0D(skip) {}
+    SplashPage(const char* a, const char* b, fx32 t, u8 video, u8 skip)
+        : image(a), subImage(b), skipAfter(t), isVideo(video), skippable(skip) {}
 };
 
 // EVIDENCE: SplashScreen: the splash screens ("LBNintendo/Screen/LBNintendo", "Focus/Screen/FocusSplash",
 //   "Focus/Screen/Nadeo", "Firebrand/Screen/Firebrand", by region), shown one after another, then state 1
 //   (FrontEndEntryState). Was Unk_ov003_0211c330.
 struct SplashScreen : GameState {
-    typedef Unk_ov003_0211bf74_Rec Rec;
+    typedef SplashPage Rec;
 
-    s32 unk_10;  // 0: fading in, 1: shown, 2: fading out
-    std::vector<Rec> unk_14;
-    u32 unk_20;          // the screen shown
-    u8 unk_24;           // a video is playing
-    Unk_020437a0 unk_28;  // the time shown
+    s32 phase;  // EVIDENCE: 0 fading in, 1 shown, 2 fading out (update's switch). Was unk_10.
+    std::vector<Rec> pages;  // EVIDENCE: the splash screens to show, filled by region in the constructor. Was unk_14.
+    u32 current;  // EVIDENCE: the index in pages shown (nextPage increments it). Was unk_20.
+    u8 videoPlaying;  // EVIDENCE: the page shown is a video (copied from isVideo; stops videoPlayer). Was unk_24.
+    Timer shownTime;  // EVIDENCE: the time the page has been shown (reset by nextPage, compared to 2 s / skipAfter). Was unk_28.
 
     SplashScreen();
     virtual ~SplashScreen();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
-    void func_0211c0a4(BOOL last);
-    void func_0211bf74(const Rec* rec, BOOL fade);
+    void nextPage(BOOL last);
+    void showPage(const Rec* rec, BOOL fade);
 };
 
-SplashScreen::SplashScreen() : GameState(2, 1), unk_10(0) {
-    unk_20 = 0;
-    unk_24 = 0;
-    unk_28.unk_00 = 0;
-    unk_28.unk_04 = 0;
+SplashScreen::SplashScreen() : GameState(2, 1), phase(0) {
+    current = 0;
+    videoPlaying = 0;
+    shownTime.seconds = 0;
+    shownTime.countingDown = 0;
     switch (application->getRegion()) {
     case 0:
-        unk_14.push_back(Rec("LBNintendo/Screen/LBNintendo", "", FX32_CONST(1.5), 0, 0));
-        unk_14.push_back(Rec("Focus/Screen/FocusSplash", "Focus/Screen/Nadeo", FX32_CONST(0.5), 0, 1));
-        unk_14.push_back(Rec("Firebrand/Screen/Firebrand", "Firebrand/Screen/OctaneEngine",
+        pages.push_back(Rec("LBNintendo/Screen/LBNintendo", "", FX32_CONST(1.5), 0, 0));
+        pages.push_back(Rec("Focus/Screen/FocusSplash", "Focus/Screen/Nadeo", FX32_CONST(0.5), 0, 1));
+        pages.push_back(Rec("Firebrand/Screen/Firebrand", "Firebrand/Screen/OctaneEngine",
                                                 FX32_CONST(0.5), 0, 1));
         break;
     case 1:
-        unk_14.push_back(Rec("LBNintendo/Screen/LBNintendo", "", FX32_CONST(1.5), 0, 0));
-        unk_14.push_back(Rec("Focus/Screen/FocusSplash", "Focus/Screen/Nadeo", FX32_CONST(0.5), 0, 1));
-        unk_14.push_back(Rec("Frontend/Screen/AtlusLogoBG", "Frontend/Screen/LegalBottomBG",
+        pages.push_back(Rec("LBNintendo/Screen/LBNintendo", "", FX32_CONST(1.5), 0, 0));
+        pages.push_back(Rec("Focus/Screen/FocusSplash", "Focus/Screen/Nadeo", FX32_CONST(0.5), 0, 1));
+        pages.push_back(Rec("Frontend/Screen/AtlusLogoBG", "Frontend/Screen/LegalBottomBG",
                                                 FX32_CONST(1.5), 0, 1));
-        unk_14.push_back(Rec("Firebrand/Screen/Firebrand", "Firebrand/Screen/OctaneEngine",
+        pages.push_back(Rec("Firebrand/Screen/Firebrand", "Firebrand/Screen/OctaneEngine",
                                                 FX32_CONST(0.5), 0, 1));
         break;
     }
@@ -122,51 +124,51 @@ SplashScreen::SplashScreen() : GameState(2, 1), unk_10(0) {
 SplashScreen::~SplashScreen() {}
 
 void SplashScreen::enter(int arg) {
-    func_0211bf74(&unk_14[unk_20], FALSE);
+    showPage(&pages[current], FALSE);
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
-    unk_10 = 0;
+    phase = 0;
 }
 
 void SplashScreen::update(int arg) {
     BackgroundFader* f = backgroundFader;
     updateBackgroundFades(f);
-    switch (unk_10) {
+    switch (phase) {
     case 0:
         if (!brightnessFade->fading && f->unk_04[0].unk_08 <= 0 && f->unk_04[1].unk_08 <= 0) {
-            unk_10 = 1;
+            phase = 1;
         }
         break;
     case 1:
-        unk_28.func_020437a0(1);
+        shownTime.advanceFrames(1);
         if (inputDevice->isPressed(1) || inputDevice->isTouchStarted()) {
-            Rec* rec = &unk_14[unk_20];
-            if (rec->unk_0D && unk_28.unk_00 >= rec->unk_08) {
-                if (unk_20 + 1 >= unk_14.size() || unk_14[unk_20 + 1].unk_0C || unk_24) {
+            Rec* rec = &pages[current];
+            if (rec->skippable && shownTime.seconds >= rec->skipAfter) {
+                if (current + 1 >= pages.size() || pages[current + 1].isVideo || videoPlaying) {
                     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
-                    unk_10 = 2;
+                    phase = 2;
                 } else {
-                    func_0211c0a4(FALSE);
+                    nextPage(FALSE);
                 }
             }
         }
-        if (unk_24 && !videoPlayer->isPlaying()) {
+        if (videoPlaying && !videoPlayer->isPlaying()) {
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
-            unk_10 = 2;
+            phase = 2;
             return;
         }
-        if (!unk_24 && unk_28.unk_00 >= FX32_CONST(2)) {
-            if (unk_20 + 1 >= unk_14.size() || unk_14[unk_20 + 1].unk_0C) {
+        if (!videoPlaying && shownTime.seconds >= FX32_CONST(2)) {
+            if (current + 1 >= pages.size() || pages[current + 1].isVideo) {
                 brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
-                unk_10 = 2;
+                phase = 2;
                 return;
             }
-            func_0211c0a4(FALSE);
+            nextPage(FALSE);
             return;
         }
         break;
     case 2:
         if (!brightnessFade->fading) {
-            func_0211c0a4(TRUE);
+            nextPage(TRUE);
         }
         break;
     }
@@ -176,16 +178,17 @@ void SplashScreen::leave(int arg) {
     graphicsManager->releaseAllMaps();
 }
 
-void SplashScreen::func_0211c0a4(BOOL last) {
-    unk_28.unk_00 = 0;
-    if (unk_24) {
+// EVIDENCE: goes to the next page (current++, showPage, fade in); after the last, state 1. Was func_0211c0a4.
+void SplashScreen::nextPage(BOOL last) {
+    shownTime.seconds = 0;
+    if (videoPlaying) {
         videoPlayer->stop();
     }
-    u32 size = unk_14.size();  // REVISIT: read before the increment, as in the ROM
-    if (++unk_20 >= size) {
+    u32 size = pages.size();  // REVISIT: read before the increment, as in the ROM
+    if (++current >= size) {
         if (!last) {
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
-            unk_10 = 2;
+            phase = 2;
             return;
         }
         videoPlayer->stop();
@@ -193,39 +196,41 @@ void SplashScreen::func_0211c0a4(BOOL last) {
         stateMachine->setNextState(1);
         return;
     }
-    func_0211bf74(&unk_14[unk_20], last == FALSE);
+    showPage(&pages[current], last == FALSE);
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
-    unk_10 = 0;
+    phase = 0;
 }
 
-void SplashScreen::func_0211bf74(const Rec* rec, BOOL fade) {
+// EVIDENCE: shows a page: opens and plays its video, or shows (fade: fades to) its two backgrounds. Was
+//   func_0211bf74.
+void SplashScreen::showPage(const Rec* rec, BOOL fade) {
     GraphicsManagerBase* g = graphicsManager;
     BackgroundFader* f = backgroundFader;
     g->releaseAllMaps();
-    if (rec->unk_0C && !unk_24) {
+    if (rec->isVideo && !videoPlaying) {
         g->setDisplayMode(7);
-    } else if (unk_24 && !rec->unk_0C) {
+    } else if (videoPlaying && !rec->isVideo) {
         g->setDisplayMode(4);
     }
-    unk_24 = rec->unk_0C;
-    if (rec->unk_0C && rec->unk_00 != 0) {
+    videoPlaying = rec->isVideo;
+    if (rec->isVideo && rec->image != 0) {
         VideoPlayerBase* v = videoPlayer;
-        ((Unk_ov003_0211bf74_Video*)v)->open(rec->unk_00, 0, 0);
+        ((Unk_ov003_0211bf74_Video*)v)->open(rec->image, 0, 0);
         v->play();
-    } else if (rec->unk_00 != "") {
+    } else if (rec->image != "") {
         if (fade) {
-            fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), 0x13);
+            fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(rec->image), 0x13);
         } else {
-            showBackground(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), -1);
+            showBackground(f, &f->unk_04[0], NameId<MapNames>(rec->image), -1);
         }
     } else {
         removeBackgrounds(f, &f->unk_04[0]);
     }
-    if (rec->unk_04 != "") {
+    if (rec->subImage != "") {
         if (fade) {
-            fadeToBackground(f, &f->unk_04[1], NameId<MapNames>(rec->unk_04), 0x13);
+            fadeToBackground(f, &f->unk_04[1], NameId<MapNames>(rec->subImage), 0x13);
         } else {
-            showBackground(f, &f->unk_04[1], NameId<MapNames>(rec->unk_04), -1);
+            showBackground(f, &f->unk_04[1], NameId<MapNames>(rec->subImage), -1);
         }
     } else {
         removeBackgrounds(f, &f->unk_04[1]);

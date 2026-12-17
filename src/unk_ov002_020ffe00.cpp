@@ -38,10 +38,10 @@ struct CarAudio {
 // Overlay 2's race object raceTrack; nothing of it is read here.
 struct RaceTrack;
 
-// data_020ffca4 (0x48 bytes, constructor 0x020a79ac), as src/unk_020bdbf0.cpp has it.
-struct Unk_020a79ac {
+// carRumble (0x48 bytes, constructor 0x020a79ac), as src/unk_020bdbf0.cpp has it.
+struct CarRumble {
     u8 unk_00[0x48];
-    Unk_020a79ac();
+    CarRumble();
 };
 
 // Two of the classes 0x02042b70 creates (src/unk_02042a10.cpp): only the functions this file calls.
@@ -65,12 +65,12 @@ struct UiSpriteTable;
 extern "C" {
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
-extern Unk_020a79ac* data_020ffca4;
+extern CarRumble* carRumble;
 extern UiSpriteTable* uiSpriteTable;
 extern SoundSystemBase* soundSystem;
 
 BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
-void func_020a76c8(Unk_020a79ac* p);
+void carRumbleStop(CarRumble* p);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
@@ -190,10 +190,10 @@ void PauseScreen::enter(int arg) {
             carAudio = new CarAudio();
         }
         carAudioFadeOut(carAudio, 30);
-        if (data_020ffca4 == 0) {
-            data_020ffca4 = new Unk_020a79ac();
+        if (carRumble == 0) {
+            carRumble = new CarRumble();
         }
-        func_020a76c8(data_020ffca4);
+        carRumbleStop(carRumble);
         if (raceSetup->mode == 7) {
             editorItems = ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->testDriving;
             unk_18 = 1;
@@ -517,8 +517,8 @@ void PauseScreen::resumeRace() {
     if (!ready()) {
         return;
     }
-    if (func_020ba594().ptr) {
-        func_020ba594().ptr->removeAllNodes();
+    if (getTitleMenu().ptr) {
+        getTitleMenu().ptr->removeAllNodes();
     }
     if (getItemMenu().ptr) {
         getItemMenu().ptr->removeAllNodes();
@@ -540,8 +540,8 @@ void PauseScreen::restartRace() {
     }
     raceTrackReleaseNearPieces(raceTrack);
     raceTrackRestart(raceTrack, 1);
-    if (func_020ba594().ptr) {
-        func_020ba594().ptr->removeAllNodes();
+    if (getTitleMenu().ptr) {
+        getTitleMenu().ptr->removeAllNodes();
     }
     if (getItemMenu().ptr) {
         getItemMenu().ptr->removeAllNodes();

@@ -50,8 +50,8 @@ void DownloadCompleteScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void DownloadCompleteScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    getItemMenu().ptr->update();
 }
 
 #include <nitro/code32.h>

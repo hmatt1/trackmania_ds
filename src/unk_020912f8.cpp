@@ -51,7 +51,7 @@ u8 bitmapBgGetPixel(Visual2dTileMapContextExtended* p, int x, int y);
 
 // EVIDENCE: the pool of Visual2dTileMapContextExtended, named "dsVisual2dTileMapContextExtended". Was
 //   data_020ffc18.
-Unk_020fbef4 extendedMapContextPool(2, "dsVisual2dTileMapContextExtended");
+ObjectPool extendedMapContextPool(2, "dsVisual2dTileMapContextExtended");
 
 Visual2dTileMapContextExtended::Visual2dTileMapContextExtended(int bg)
     : screenVram(0), charVram(0), scrollReg(0), screen(0), bitmap(0), palette(0), screenDirty(0), bitmapDirty(0), paletteDirty(0), show(0),

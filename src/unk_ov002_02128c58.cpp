@@ -55,17 +55,20 @@ struct Unk_ov002_0212a500_Piece {
     u8 getUnk24() const { return unk_24; }
 };
 
-struct Unk_0212a500_Str {
+// EVIDENCE: an element of the file list trackLoaderListFiles / trackLoaderAddPieceFiles fill: a track file's path
+//   under "graphics/" ("Tracks/<env>/<piece>.nsbmd", "_low.nsbmd", "%s.hzc", "_dup.hzc"); NetworkFileTransfer::enter
+//   prefixes "graphics/" and sends each. Was Unk_0212a500_Str.
+struct TrackFileName {
     std::string s;
-    Unk_0212a500_Str() {}
-    Unk_0212a500_Str(const char* p) : s(p) {}
+    TrackFileName() {}
+    TrackFileName(const char* p) : s(p) {}
 };
 
-static inline bool operator==(const Unk_0212a500_Str& a, const Unk_0212a500_Str& b) {
+static inline bool operator==(const TrackFileName& a, const TrackFileName& b) {
     return a.s == b.s;
 }
 
-static inline bool operator==(const Unk_0212a500_Str& a, const std::string& b) {
+static inline bool operator==(const TrackFileName& a, const std::string& b) {
     return a.s == b;
 }
 
@@ -105,7 +108,7 @@ TrackLoader* trackLoader;
 void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
 
 void trackLoaderAddPieceFiles(TrackLoader* self, const std::string* dir, s32 pieceId, s32 y,
-                         std::vector<Unk_0212a500_Str>* files);
+                         std::vector<TrackFileName>* files);
 void trackLoaderUnpackInfo(TrackLoader* self, TrackInfo* rec, const u8* buf);
 void trackLoaderWriteU32(TrackLoader* self, u8* buf, s32 val);
 u32 trackLoaderReadU32(TrackLoader* self, const u8* buf);
@@ -153,7 +156,7 @@ extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const ch
         }
     }
     if (out != NULL) {
-        application->getLayer(0)->func_020578f0();
+        application->getLayer(0)->sortVisuals();
     }
 }
 
@@ -161,7 +164,7 @@ extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const ch
 //   "Tracks/<env>/") and of the given pieces (".hzc", "%s%s%d_dup.hzc"); NetworkFileTransfer sends them. Was
 //   func_ov002_0212a500.
 extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, const char* mode,
-                                    std::vector<Unk_0212a500_Str>* files, u8 count, Unk_ov002_0212a500_Piece** pieces,
+                                    std::vector<TrackFileName>* files, u8 count, Unk_ov002_0212a500_Piece** pieces,
                                     void* unused) {
     (void)unused;
     std::string dir("Tracks/");
@@ -181,7 +184,7 @@ extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, 
 
     for (int i = 0; i < count; i++) {
         snprintf(buf, 256, "%s.hzc", pieces[i]->unk_20.c_str());
-        Unk_0212a500_Str hzc(buf);
+        TrackFileName hzc(buf);
         if (std::find(files->begin(), files->end(), hzc) == files->end()) {
             files->push_back(hzc);
         }
@@ -193,7 +196,7 @@ extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, 
             for (int j = 0; j < 4; j++) {
                 TrackPieceInfo* sub = trackPieceCatalog->getPiece(piece->unk_30[j]);
                 snprintf(buf, 256, "%s%s%d_dup.hzc", dir.c_str(), sub->name1, pieces[i]->getUnk24());
-                Unk_0212a500_Str dup(buf);
+                TrackFileName dup(buf);
                 if (std::find(files->begin(), files->end(), dup) == files->end()) {
                     files->push_back(dup);
                 }
@@ -292,7 +295,7 @@ extern "C" void trackLoaderUnpack(TrackLoader* self, TrackInfo* rec, const u8* b
         out->push_back((u32)piece);
     }
 
-    application->getLayer(0)->func_020578f0();
+    application->getLayer(0)->sortVisuals();
 }
 
 // EVIDENCE: reads the TrackInfo part of a packed track (the fields trackLoaderPack writes, in order). Was
@@ -333,7 +336,7 @@ extern "C" void trackLoaderUnpackInfo(TrackLoader* self, TrackInfo* rec, const u
 // EVIDENCE: adds a piece's "<dir><name>.nsbmd" (and "_low.nsbmd" if the file exists) to files, then its combo
 //   parts'. Was func_ov002_02128f0c.
 extern "C" void trackLoaderAddPieceFiles(TrackLoader* self, const std::string* dir, s32 pieceId, s32 y,
-                                    std::vector<Unk_0212a500_Str>* files) {
+                                    std::vector<TrackFileName>* files) {
     std::string base(*dir);
     TrackPieceInfo* piece = trackPieceCatalog->getPiece(pieceId);
     if (y < 1 || piece->name2 == NULL) {
@@ -348,11 +351,11 @@ extern "C" void trackLoaderAddPieceFiles(TrackLoader* self, const std::string* d
 
     std::string nsbmd = base + ".nsbmd";
     if (std::find(files->begin(), files->end(), nsbmd) == files->end()) {
-        files->push_back(*reinterpret_cast<const Unk_0212a500_Str*>(&nsbmd));
+        files->push_back(*reinterpret_cast<const TrackFileName*>(&nsbmd));
         std::string low = base + "_low.nsbmd";
         std::string lowPath = "Graphics/" + low;
         if (fileSystem->exists(lowPath.c_str())) {
-            files->push_back(*reinterpret_cast<const Unk_0212a500_Str*>(&low));
+            files->push_back(*reinterpret_cast<const TrackFileName*>(&low));
         }
     }
 

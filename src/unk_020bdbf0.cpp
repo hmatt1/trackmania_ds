@@ -50,9 +50,9 @@ struct CarAudio {
     CarAudio();
 };
 
-struct Unk_020a79ac {
+struct CarRumble {
     u8 unk_00[0x48];
-    Unk_020a79ac();
+    CarRumble();
 };
 
 // src/unk_0209d598.cpp.
@@ -60,8 +60,8 @@ struct RecordingManager {
     u8 unk_00[0x14];
     Unk_Ptr<CarRecording> unk_14;
 
-    void func_0209d690(BOOL keep, BOOL b);
-    void func_0209d5dc();
+    void stopRecording(BOOL keep, BOOL b);
+    void startRecording();
 };
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the byte set here is known.
@@ -119,9 +119,9 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 extern RecordingManager* recordingManager;
 extern u8 data_020dd334;
 extern CarAudio* carAudio;
-extern Unk_020a79ac* data_020ffca4;
+extern CarRumble* carRumble;
 
-void func_020a75d0(Unk_020a79ac* p);
+void carRumbleDisable(CarRumble* p);
 void carAudioReset(CarAudio* p);
 void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
 
@@ -409,10 +409,10 @@ static inline void Unk_020bdbf0_end(MenuScreen* self) {
 #pragma auto_inline off
 
 void RaceResultScreen::enter(int arg) {
-    if (data_020ffca4 == 0) {
-        data_020ffca4 = new Unk_020a79ac();
+    if (carRumble == 0) {
+        carRumble = new CarRumble();
     }
-    func_020a75d0(data_020ffca4);
+    carRumbleDisable(carRumble);
     raceHudSetMenuOpen(raceHud, 1, 0, 1);
     MenuScreen::enter(arg);
     replayChosen = 0;
@@ -917,7 +917,7 @@ void RaceResultScreen::startReplay() {
                 replayGhost = 0;
                 break;
             }
-            recordingManager->func_0209d690(1, 0);
+            recordingManager->stopRecording(1, 0);
             PlayerManager* pl = playerManager;
             RaceTrack* r = raceTrack;
             CameraManager* x = cameraManager;
@@ -985,7 +985,7 @@ void RaceModeResultScreen::leave(int arg) {
             RecordingManager* m = recordingManager;
             m->unk_14 = (CarRecording*)0;
         }
-        recordingManager->func_0209d5dc();
+        recordingManager->startRecording();
         raceTrackResetWithHud(r);
         raceTrackRestart(r, 1);
         break;
@@ -998,7 +998,7 @@ void RaceModeResultScreen::leave(int arg) {
         i = s->trackNumber;
         if (Unk_020bdbf0_nextRace(progression, s, kind, i)) {
             raceSetupSetRace(s, 1, i, kind, s->environment, 3);
-            recordingManager->func_0209d690(0, 0);
+            recordingManager->stopRecording(0, 0);
         }
         break;
     }
@@ -1023,7 +1023,7 @@ void RaceModeResultScreen::leave(int arg) {
         break;
     default:
         if (data_020dd334 != 0) {
-            recordingManager->func_0209d5dc();
+            recordingManager->startRecording();
         }
         break;
     }
@@ -1037,7 +1037,7 @@ PuzzleResultScreen::PuzzleResultScreen() : RaceResultScreen(0x2c) {
 }
 void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     raceTrackReleaseNearPieces(raceTrack);
-    recordingManager->func_0209d690(1, 0);
+    recordingManager->stopRecording(1, 0);
     RaceSetup* s = raceSetup;
     s32 kind = s->difficulty;
     u32 i = s->trackNumber;
@@ -1068,13 +1068,13 @@ void PuzzleResultScreen::leave(int arg) {
         if (Unk_020bdbf0_nextIn(progression, 7, kind, i)) {
             raceSetupSetRace(s, 7, i, kind, 3, 3);
         }
-        recordingManager->func_0209d690(0, 0);
+        recordingManager->stopRecording(0, 0);
         raceTrackSetFollowedPlayer(r, 0);
         {
             RecordingManager* m = recordingManager;
             m->unk_14 = (CarRecording*)0;
         }
-        recordingManager->func_0209d5dc();
+        recordingManager->startRecording();
         break;
     }
     case 1:
@@ -1163,7 +1163,7 @@ void PlatformResultScreen::leave(int arg) {
         }
         RecordingManager* m = recordingManager;
         m->unk_14 = (CarRecording*)0;
-        recordingManager->func_0209d5dc();
+        recordingManager->startRecording();
         break;
     }
     case 3:
@@ -1217,13 +1217,13 @@ void QuickRaceResultScreen::leave(int arg) {
             RecordingManager* m = recordingManager;
             m->unk_14 = (CarRecording*)0;
         }
-        recordingManager->func_0209d5dc();
+        recordingManager->startRecording();
         raceTrackResetWithHud(r);
         raceTrackRestart(r, 1);
         break;
     case 1:
         if (data_020dd334 != 0) {
-            recordingManager->func_0209d5dc();
+            recordingManager->startRecording();
         }
         break;
     case 2:

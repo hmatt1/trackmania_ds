@@ -30,10 +30,12 @@ struct WirelessLayer {
     u32 getState();
 };
 
-struct Unk_020437a0 {
-    fx32 unk_00;
-    u8 unk_04;
-    void func_020437a0(u32 a);
+// EVIDENCE: a time in fx32 seconds counted up or down by frames (advanceFrames); HudTimer's race time, SplashScreen's
+//   shown time. Was Unk_020437a0.
+struct Timer {
+    fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
+    u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
+    void advanceFrames(u32 a);
 };
 
 // The video player (src/unk_020fc1b4.h; its base VideoPlayerHolder keeps this pointing at the one object).
@@ -75,15 +77,17 @@ u8 CardBackup::isBusy() {
 
 #include <nitro/code32.h>
 
-void Unk_020437a0::func_020437a0(u32 a) {
+// EVIDENCE: adds (or, counting down, takes off, stopping at 0) a frames * frameTime; HudTimer and SplashScreen call
+//   it once a frame for their shown time. Was func_020437a0.
+void Timer::advanceFrames(u32 a) {
     fx32 v = FX_Mul((fx32)((double)(a * FX32_ONE) + 0.5), frameTime);
-    if (unk_04) {
-        unk_00 -= v;
-        if (unk_00 < 0) {
-            unk_00 = 0;
+    if (countingDown) {
+        seconds -= v;
+        if (seconds < 0) {
+            seconds = 0;
         }
     } else {
-        unk_00 += v;
+        seconds += v;
     }
 }
 

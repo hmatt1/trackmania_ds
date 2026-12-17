@@ -58,7 +58,7 @@ struct HostSettingsWaitScreen : FrontEndScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
-    void func_021090e0();
+    void receiveSettings();
 };
 
 // the texts' heights
@@ -77,20 +77,22 @@ void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void HostSettingsWaitScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    getItemMenu().ptr->update();
     if (!networkLink->isConnected()) {
         networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
         return;
     }
-    func_021090e0();
+    receiveSettings();
 }
 
 void HostSettingsWaitScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
 
 // Takes the host's settings (message 2) from the wireless layer, at most one a frame.
-void HostSettingsWaitScreen::func_021090e0() {
+// EVIDENCE: see the line above (message 2 into networkGame->settings, the tracks into the menu state, then 0x5b).
+//   Was func_021090e0.
+void HostSettingsWaitScreen::receiveSettings() {
     BOOL done = FALSE;
     u32 from;
     s32* msg = (s32*)wirelessLayer->receive(&from);

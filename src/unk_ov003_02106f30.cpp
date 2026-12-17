@@ -4,7 +4,7 @@
 // The send track screen's receiving side: ReceiveTrackScreen (index 0x47), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Its vf8 lists up to four games the wireless layer (wirelessLayer) finds (unk_C0, the
 // texts unk_D0 "<name> - <player>"); choosing one connects to it (state 1, "NetShareClientWait" until the host
-// answers or 180 frames pass), then the track comes in 0x100-byte pieces (func_02106f3c, message 0x14; message 0x15
+// answers or 180 frames pass), then the track comes in 0x100-byte pieces (receiveTrackPieces, message 0x14; message 0x15
 // answers when all eight are in) and goes to the name entry (0x4a) or, if a record of that name is there, is saved
 // (vf7, unk_109). Without room for another track it only shows "NetShareClientNoSpace".
 // The object starts with the copy of vf10 (ARM), then its Thumb functions in the reverse of their order here.
@@ -48,7 +48,7 @@ MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& p
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-void func_020b0750(char* s);
+void keyboardFilterText(char* s);
 void saveScreenStart(int a, int b, int c, int d);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
@@ -122,10 +122,10 @@ struct ReceiveTrackScreen : FrontEndScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
-    BOOL func_02106f3c();
-    void func_02107044();
-    void func_02107268();
-    void func_021072f8();
+    BOOL receiveTrackPieces();
+    void listGames();
+    void waitForHost();
+    void startSearch();
 };
 
 // the number of times the games were listed
@@ -156,7 +156,7 @@ void ReceiveTrackScreen::enter(int arg) {
     } else {
         wirelessLayer->setGgid(0x0080022b);
         networkLink->unk_00 = 0;
-        func_021072f8();
+        startSearch();
     }
     unk_109 = 0;
     unk_60 = 0;
@@ -238,8 +238,8 @@ static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s);
 void ReceiveTrackScreen::updateScreen(int arg) {
     WirelessLayerBase* w = wirelessLayer;
     func_ov003_02111908(this);
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     if (key != -1 && unk_5C == -1) {
         unk_5C = key;
     }
@@ -268,18 +268,18 @@ void ReceiveTrackScreen::updateScreen(int arg) {
             return;
         }
         if (unk_60 != 0) {
-            if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
+            if (!getItemMenu()->root->isAnyMoving() && !getTitleMenu()->root->isAnyMoving()) {
                 if (unk_5C == 1001) {
                     goTo(0x38, 2, 0, 0, 1);
                     return;
                 }
-                func_02107268();
+                waitForHost();
                 return;
             }
         } else {
-            func_02107044();
+            listGames();
             if (unk_5C == 1000) {
-                unk_5C = Unk_ov003_02106f30_id(func_020d06f4().ptr);
+                unk_5C = Unk_ov003_02106f30_id(getItemMenu().ptr);
             }
             if (key == 1001) {
                 w->end();
@@ -288,11 +288,11 @@ void ReceiveTrackScreen::updateScreen(int arg) {
                 return;
             }
             if (unk_5C >= 0 && unk_5C < 4) {
-                s32 i = Unk_ov003_02106f30_id(func_020d06f4().ptr);
+                s32 i = Unk_ov003_02106f30_id(getItemMenu().ptr);
                 if (w->getParentName(unk_10C[i], unk_61, 0x40)) {
                     Unk_ov003_021083cc_Info info;
                     u8 data[0x40];
-                    func_020b0750(unk_61);
+                    keyboardFilterText(unk_61);
                     w->getParentUserData(unk_10C[i], data, 0x40);
                     memcpy(&info, data, sizeof(info));
                     memcpy(&unk_A1, &info, sizeof(unk_A1));
@@ -319,8 +319,8 @@ void ReceiveTrackScreen::updateScreen(int arg) {
     case 2:
         if (unk_60 != 0) {
             if (lost) {
-                if (!func_020d06f4()->root->isAnyMoving() && !func_020d0714()->root->isAnyMoving()) {
-                    func_021072f8();
+                if (!getItemMenu()->root->isAnyMoving() && !getTitleMenu()->root->isAnyMoving()) {
+                    startSearch();
                     return;
                 }
             }
@@ -331,7 +331,7 @@ void ReceiveTrackScreen::updateScreen(int arg) {
                 unk_60 = 1;
                 return;
             }
-            if (func_02106f3c()) {
+            if (receiveTrackPieces()) {
                 unk_30 = 0;
                 wirelessLayer->end();
                 if (ShareNameEntryScreen::isNameFree(unk_A1.unk_00)) {
@@ -348,7 +348,9 @@ void ReceiveTrackScreen::updateScreen(int arg) {
 }
 
 // Back to the list of games: connects again (vf8's ggid is the wireless layer's), or with no room says so (3).
-void ReceiveTrackScreen::func_021072f8() {
+// EVIDENCE: without a free saved-track slot goes to state 3 ("NetShareClientNoSpace"); else starts looking for
+//   games (wirelessLayer->startChild with the player's name) and empties the list. Was func_021072f8.
+void ReceiveTrackScreen::startSearch() {
     if (!savedTracks->hasFreeSlot()) {
         unk_58 = 3;
         return;
@@ -371,7 +373,8 @@ void ReceiveTrackScreen::func_021072f8() {
 }
 
 // The game was chosen: hides the list and waits for the host (180 frames).
-void ReceiveTrackScreen::func_02107268() {
+// EVIDENCE: see the line above (state 1, 180 frames). Was func_02107268.
+void ReceiveTrackScreen::waitForHost() {
     unk_E0->setVisible(0);
     unk_E4->setVisible(0);
     unk_B8->setVisible(0);
@@ -390,9 +393,10 @@ void ReceiveTrackScreen::func_02107268() {
 }
 
 // Lists the games the wireless layer finds (at most four), each as "<game> - <player>".
-void ReceiveTrackScreen::func_02107044() {
+// EVIDENCE: see the line above (getParentName / getParentUserData, "%s - %s"). Was func_02107044.
+void ReceiveTrackScreen::listGames() {
     WirelessLayerBase* w = wirelessLayer;
-    s32 sel = Unk_ov003_02106f30_id(func_020d06f4().ptr);
+    s32 sel = Unk_ov003_02106f30_id(getItemMenu().ptr);
     u8 found = FALSE;
     int n = 0;
     for (int i = 0; i < 4; i++) {
@@ -410,7 +414,7 @@ void ReceiveTrackScreen::func_02107044() {
             Unk_ov003_021083cc_Info info;
             char text[0x40];
             u8 data[0x40];
-            func_020b0750(unk_61);
+            keyboardFilterText(unk_61);
             w->getParentUserData(j, data, 0x40);
             info = *(Unk_ov003_021083cc_Info*)data;
             snprintf(text, 0x40, "%s - %s", name, info.unk_00);
@@ -425,7 +429,7 @@ void ReceiveTrackScreen::func_02107044() {
         }
     }
     if (sel >= n) {
-        func_020d06f4().ptr->selectNode(unk_C0[0]);
+        getItemMenu().ptr->selectNode(unk_C0[0]);
     }
     data_ov003_02126e08++;
     unk_E4->setVisible(n == 0);
@@ -435,7 +439,9 @@ void ReceiveTrackScreen::func_02107044() {
 
 // Takes the track's pieces (message 0x14) from the network layer; when all eight are in, answers (message 0x15).
 // TRUE the first time all are in. A lost connection leaves for the network error screen (0x3c).
-BOOL ReceiveTrackScreen::func_02106f3c() {
+// EVIDENCE: copies each message 0x14's 0x100-byte piece into the track buffer; once all eight are in, answers
+//   0x15; TRUE after the first answer; a lost link goes to 0x3c. Was func_02106f3c.
+BOOL ReceiveTrackScreen::receiveTrackPieces() {
     u32 size;
     u32 from;
     Unk_ov003_021083cc_Msg* msg;

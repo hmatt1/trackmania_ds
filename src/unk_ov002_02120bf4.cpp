@@ -27,7 +27,7 @@ struct CollisionMeshTable { typedef GraphicsNames Tag; };
 #include "unk_020ffc58.h"
 
 extern "C" {
-extern Unk_020fbef4 data_020ff974;
+extern ObjectPool data_020ff974;
 extern const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 extern const char* raceSetupGetTimeOfDayName(RaceSetup* p);
 extern const char* raceSetupGetGroundName(RaceSetup* p);
@@ -108,8 +108,8 @@ struct Unk_027e0bb8_9C_18 : virtual RefCounted {
     }
     virtual ~Unk_027e0bb8_9C_18();
 
-    static void* operator new(size_t size) { return func_0207a784(&data_020ff974, size, size); }
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020ff974, p, size, size); }
+    static void* operator new(size_t size) { return poolAlloc(&data_020ff974, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&data_020ff974, p, size, size); }
 };
 
 struct Unk_027e0bb8_9C_0C {
@@ -161,6 +161,7 @@ struct Unk_027e0bb8_Vec {
     }
 };
 
+// NOTE: the 12 values trackSceneLoad stores (0..11) match the 12 surface names below; not named, nothing reads them.
 // REVISIT: the element type of unk_04 is not known. It is a 4-byte type other than long/unsigned long: the ROM has
 // the overlay's own __vec_deleter copies for it (0x02122d74..0x021231bc), while unk_10's calls go to main's
 // __vec_deleter<unsigned long> (msl_thread.o). An enum gives the copies their own names and the same code.
@@ -209,8 +210,8 @@ struct Unk_02005a3c {
 //   InGameMode::enter makes it and calls trackSceneLoad. Was Unk_027e0bb8.
 struct TrackScene {
     RefPtr<Visual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
-    std::vector<Unk_027e0bb8_E04> unk_04;
-    std::vector<u32> unk_10;
+    std::vector<Unk_027e0bb8_E04> unk_04;  // NOTE: 12 entries set to 0..11 by trackSceneLoad (as surfaces); nothing reads it
+    std::vector<u32> surfaces;  // EVIDENCE: 12 surface numbers (0..11, trackSceneLoad); trackSceneGetSurface reads them. Was unk_10.
     FxColor unk_1C;
     FxColor unk_2C;
     FxColor unk_3C;
@@ -302,19 +303,22 @@ TrackScene::TrackScene()
 TrackScene::~TrackScene() {
 }
 
-extern "C" s32 func_ov002_02122b50(TrackScene* self, u32 idx) {
-    u32 sz = self->unk_10.size();
+// EVIDENCE: surfaces[idx] (the last for an index past the end, then the first if negative, else 0); PlayerCarView's
+//   load (src/unk_ov002_0210bdfc.cpp) starts its wheels' surface with trackSceneGetSurface(trackScene, -1), the
+//   slot setWheel fills with CarPhysics's wheel surface. Was func_ov002_02122b50.
+extern "C" s32 trackSceneGetSurface(TrackScene* self, u32 idx) {
+    u32 sz = self->surfaces.size();
     if (sz == 0) {
         return 0;
     }
     if (idx >= sz) {
-        return self->unk_10[-1];
+        return self->surfaces[-1];
     }
-    s32 val = (s32)self->unk_10[idx];
+    s32 val = (s32)self->surfaces[idx];
     if (val < 0) {
-        val = (s32)self->unk_10[-1];
+        val = (s32)self->surfaces[-1];
         if (val < 0) {
-            val = (s32)self->unk_10[0];
+            val = (s32)self->surfaces[0];
             if (val < 0) {
                 return 0;
             }
@@ -337,14 +341,14 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     ShopBlockListScreen::func_020cff7c(self->sky, NameId<GraphicsNames>(buf));
     self->sky->unk_08 = 11;
     *(Unk_027e0bb8_Vec*)&self->sky->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
-    layer->func_02057ba4(self->sky);
+    layer->addVisual(self->sky);
     gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
     gfx->keepModel(NameId<GraphicsNames>(buf), 0);
 
     self->unk_04.resize(12);
-    self->unk_10.resize(12);
+    self->surfaces.resize(12);
     for (u32 i = 0; i < 12; i++) {
-        self->unk_10[i] = i;
+        self->surfaces[i] = i;
         self->unk_04[i] = (Unk_027e0bb8_E04)i;
     }
 
@@ -359,8 +363,8 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     self->groundParticles->drawImmediately = 1;
     gfx->loadModel(self->groundParticles->textureName, FALSE);
     gfx->keepModel(self->groundParticles->textureName, 0);
-    application->getLayer(0)->func_02057ba4(self->groundParticles);
-    application->getLayer(0)->func_020578f0();
+    application->getLayer(0)->addVisual(self->groundParticles);
+    application->getLayer(0)->sortVisuals();
 
     trackSceneSetLights(self);
 
@@ -424,14 +428,14 @@ extern "C" void trackSceneUnload(TrackScene* self) {
     std::vector<Unk_027e0bb8_E04> empty0;
     self->unk_04.swap(empty0);
     std::vector<u32> empty1;
-    self->unk_10.swap(empty1);
+    self->surfaces.swap(empty1);
 
     RefPtr<Layer> layer = application->getLayer(0);
-    layer->func_02057a10(self->sky);
+    layer->removeVisual(self->sky);
     self->sky = 0;
 
     if (self->groundParticles != 0) {
-        application->getLayer(0)->func_02057a10(self->groundParticles);
+        application->getLayer(0)->removeVisual(self->groundParticles);
         self->groundParticles = 0;
     }
 
@@ -442,7 +446,7 @@ extern "C" void trackSceneUnload(TrackScene* self) {
 
     for (int i = 0; i < 4; i++) {
         if (self->backdrop[i] != 0) {
-            application->getLayer(0)->func_02057a10(self->backdrop[i]);
+            application->getLayer(0)->removeVisual(self->backdrop[i]);
         }
         self->backdrop[i] = 0;
     }
@@ -500,7 +504,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
         }
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
-        application->getLayer(0)->func_02057ba4(self->backdrop[i]);
+        application->getLayer(0)->addVisual(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }
@@ -524,7 +528,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
         }
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
-        application->getLayer(0)->func_02057ba4(self->backdrop[i]);
+        application->getLayer(0)->addVisual(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }
@@ -548,7 +552,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
         }
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
-        application->getLayer(0)->func_02057ba4(self->backdrop[i]);
+        application->getLayer(0)->addVisual(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }

@@ -5,9 +5,9 @@
 // The language select screen: LanguageSelectScreen (index 7), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). unk_58 is the language chosen, as the screen's index (0 English, 1 French, 2 German,
 // 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
-// (Profile::language) or else the texts' (func_02104364). vf8 adds the buttons (makeButton, kind 0x84) at the
+// (Profile::language) or else the texts' (currentLanguageIndex). vf8 adds the buttons (makeButton, kind 0x84) at the
 // places in DTCM (the US region's three, the others' five), vf7 follows the selected one, shows its language's top
-// background (vf10) and, on 1000 (confirm), sets the language (func_021043cc) and leaves.
+// background (vf10) and, on 1000 (confirm), sets the language (applyLanguage) and leaves.
 // See docs/2026-12-10_object_ov003_0210435c_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro/types.h>
@@ -73,9 +73,9 @@ struct LanguageSelectScreen : FrontEndScreen {
     // REVISIT: a slot of this class's own (FrontEndScreen has 15); what it is is not known.
     virtual BOOL vf15() { return FALSE; }
 
-    BOOL func_021043cc(int i);
+    BOOL applyLanguage(int i);
     void showLanguage();
-    s32 func_02104364();
+    s32 currentLanguageIndex();
 };
 
 #include <nitro/codereset.h>
@@ -108,12 +108,12 @@ static inline s32 Unk_ov003_0210435c_id(Menu* tree) {
 // loading), and hides the bottom screen's buttons for six frames (vf7 shows them again).
 // REVISIT: inline (vf7 and vf8 end the same way); its name and real form are not known.
 inline void LanguageSelectScreen::showLanguage() {
-    func_020d06f4()->selectNodeById(unk_58);
+    getItemMenu()->selectNodeById(unk_58);
     if (backgroundFader->unk_04.unk_08 <= 0 && backgroundFader->unk_1C.unk_08 <= 0) {
         fadeToBackground(backgroundFader, &backgroundFader->unk_04, NameId<MapNames>(topScreenBackground()), 6);
     }
     unk_5C = 6;
-    func_020d06f4()->setPadEnabled(0);
+    getItemMenu()->setPadEnabled(0);
 }
 
 LanguageSelectScreen::LanguageSelectScreen() : FrontEndScreen(7) {
@@ -124,7 +124,7 @@ LanguageSelectScreen::~LanguageSelectScreen() {}
 
 void LanguageSelectScreen::enter(int arg) {
     unk_60 = arg;
-    unk_58 = func_02104364();
+    unk_58 = currentLanguageIndex();
     FrontEndScreen::enter(arg);
 }
 
@@ -153,8 +153,8 @@ void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void LanguageSelectScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    Unk_Ptr<Menu> b = func_020d06f4();
+    getTitleMenu().ptr->update();
+    Unk_Ptr<Menu> b = getItemMenu();
     if (unk_5C != 0 && --unk_5C == 0) {
         b->setPadEnabled(1);
     }
@@ -168,7 +168,7 @@ void LanguageSelectScreen::updateScreen(int arg) {
     }
     switch (b->update()) {
     case 1000:
-        func_021043cc(unk_58);
+        applyLanguage(unk_58);
         goTo(prevScreen, 2, textTable->language != textTable->loadedLanguage, 0, 1);
         break;
     case 1001:
@@ -212,7 +212,9 @@ const char* LanguageSelectScreen::bottomScreenBackground() {
 }
 
 // Sets the language for the screen's index i (the texts' and the current profile's).
-BOOL LanguageSelectScreen::func_021043cc(int i) {
+// EVIDENCE: maps the screen's index to a language and sets it (textTableSetLanguage); key 1000 calls it. Was
+//   func_021043cc.
+BOOL LanguageSelectScreen::applyLanguage(int i) {
     s32 lang;
     switch (i) {
     case 0:
@@ -249,7 +251,9 @@ BOOL LanguageSelectScreen::func_021043cc(int i) {
 // The screen's index of the current profile's language, or else the texts'.
 // REVISIT: kept out of vf3 (its only caller here) with dont_inline; the original perhaps had another caller.
 #pragma dont_inline on
-s32 LanguageSelectScreen::func_02104364() {
+// EVIDENCE: the screen's index of the current profile's language (else the texts'); vf3 starts the selection on it.
+//   Was func_02104364.
+s32 LanguageSelectScreen::currentLanguageIndex() {
     s32 lang = -1;
     SaveTables* q = saveTables;
     if (q->unk_01 != 0) {

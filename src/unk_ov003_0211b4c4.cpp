@@ -97,8 +97,8 @@ void MessageScreen::leave(int arg) {
 }
 
 void MessageScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    Unk_Ptr<Menu> bottom = func_020d06f4();
+    getTitleMenu().ptr->update();
+    Unk_Ptr<Menu> bottom = getItemMenu();
     s32 key = bottom->update();
     if ((u32)(key - 1000) <= 1) {
         s32 next = exitScreen;

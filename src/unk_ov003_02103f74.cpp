@@ -84,7 +84,7 @@ void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     for (i = 0; i < save->savedCount(); i++) {
         TrackInfo rec;
         save->getInfo(i, &rec);
-        if (rec.func_020936dc()) {
+        if (rec.isValidated()) {
             used = TRUE;
             break;
         }

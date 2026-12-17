@@ -62,7 +62,7 @@ extern u32 OVERLAY_3_ID[];
 
 #include "unk_02046e5c.h"
 
-struct Unk_020fbef4;
+struct ObjectPool;
 
 #include "unk_020dd150.h"
 
@@ -239,14 +239,14 @@ Unk_020f35e4* Application::getArchive() {
     return data_020f35e4.unk_00 != 0 ? &data_020f35e4 : 0;
 }
 
-// EVIDENCE: releases layer0 and layer1 (func_02057a08) and clears them; the modes' leave calls it. Was func_0203e970.
+// EVIDENCE: releases layer0 and layer1 (layerGetVisualCount) and clears them; the modes' leave calls it. Was func_0203e970.
 void Application::releaseLayers() {
     if (layer0 != 0) {
-        func_02057a08(layer0);
+        layerGetVisualCount(layer0);
     }
     layer0 = 0;
     if (layer1 != 0) {
-        func_02057a08(layer1);
+        layerGetVisualCount(layer1);
     }
     layer1 = 0;
 }
@@ -255,10 +255,10 @@ void Application::releaseLayers() {
 //   Camera when b is 0. Was func_0203e490.
 void Application::setLayers(BOOL a, Layer* b, Layer* c) {
     if (layer0 != 0 && a) {
-        func_02057a08(layer0);
+        layerGetVisualCount(layer0);
     }
     if (layer1 != 0 && a) {
-        func_02057a08(layer1);
+        layerGetVisualCount(layer1);
     }
     layer0 = 0;
     layer1 = 0;

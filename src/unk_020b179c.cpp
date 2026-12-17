@@ -73,7 +73,7 @@ void LapCounter::create(int mode) {
     for (u32 i = 0; i < 5; i++) {
         digits[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
         digits[i]->unk_10 = 0;
-        layer->func_02057ba4(digits[i].ptr);
+        layer->addVisual(digits[i].ptr);
     }
     fx32 x = 0x21000;
     x -= Unk_020b1de4_width(0);
@@ -101,7 +101,7 @@ void LapCounter::destroy() {
     RefPtr<Layer> layer = application->getLayer(0);
     for (u32 i = 0; i < 5; i++) {
         if (digits[i].ptr != 0) {
-            layer->func_02057a10(digits[i].ptr);
+            layer->removeVisual(digits[i].ptr);
         }
         digits[i] = 0;
     }

@@ -18,7 +18,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The classes 0x02042b70 creates (src/unk_0204279c.cpp has Unk_02042858). Each one's base is what its
+// The classes 0x02042b70 creates (src/unk_0204279c.cpp has BootState). Each one's base is what its
 // constructor calls (or, inlined, the vtable it stores first); the ones in between are named after their
 // constructors. A class declares the virtual functions of GameState whose vtable slots differ from its base's
 // vtable. Fields are not declared, except as one array up to the size 0x02042b70 allocates; the classes in between
@@ -106,7 +106,7 @@ struct ShopSkinListScreen : ShopListScreen {
 struct ModeSwitchState : GameState { ModeSwitchState(); VF3; VF4; VF5; u8 unk_10[0x24 - 0x10]; };
 struct NetworkFileTransfer : GameState { NetworkFileTransfer(); VF3; VF4; VF5; u8 unk_10[0x5c - 0x10]; };
 struct SplashScreen : GameState { SplashScreen(); VF3; VF4; VF5; u8 unk_10[0x30 - 0x10]; };
-struct Unk_02095884 : GameState { Unk_02095884(); VF3; VF4; };
+struct LoadSaveState : GameState { LoadSaveState(); VF3; VF4; };
 struct FrontEndEntryState : GameState { FrontEndEntryState(); VF3; VF4; VF5; };
 struct NameEntryScreen : FrontEndScreen { NameEntryScreen(); VF3; VF5; u8 unk_10[0x8c - 0x10]; };
 struct NetworkRace : RaceState { NetworkRace(); VF3; VF4; u8 unk_48[0x64 - 0x48]; };
@@ -114,26 +114,26 @@ struct NetworkRaceResultScreen : MenuScreen { NetworkRaceResultScreen(); VF3; VF
 struct NetworkNextRaceScreen : MenuScreen { NetworkNextRaceScreen(); VF3; VF4; VF5; u8 unk_10[0x1c8 - 0x10]; };
 struct PauseScreen : MenuScreen { PauseScreen(); VF3; VF5; u8 unk_10[0xc0 - 0x10]; };
 struct YesNoQueryScreen : MenuScreen { YesNoQueryScreen(); VF3; u8 unk_10[0x2c8 - 0x10]; };
-struct Unk_020ced38 : MenuScreen { Unk_020ced38(); VF3; VF4; VF5; u8 unk_10[0x4c4 - 0x10]; };
+struct EditorMessageScreen : MenuScreen { EditorMessageScreen(); VF3; VF4; VF5; u8 unk_10[0x4c4 - 0x10]; };
 struct TrackEditor : RaceState { TrackEditor(); VF3; VF4; VF5; VF6; u8 unk_48[0x130 - 0x48]; };
 struct ClearAllQueryScreen : MenuScreen { ClearAllQueryScreen(); VF4; u8 unk_10[0xb4 - 0x10]; };
 struct TrackSettingsScreen : MenuScreen { TrackSettingsScreen(); VF4; VF5; u8 unk_10[0x10c - 0x10]; };
 struct TrackCheckScreen : MenuScreen { TrackCheckScreen(); VF3; u8 unk_10[0xc4 - 0x10]; };
-struct Unk_020c59d4 : MenuScreen { Unk_020c59d4(); VF3; VF4; u8 unk_10[0xb8 - 0x10]; };
-struct Unk_020d0d7c : MenuScreen { Unk_020d0d7c(); VF3; VF4; u8 unk_10[0xb8 - 0x10]; };
+struct QuitSaveQueryScreen : MenuScreen { QuitSaveQueryScreen(); VF3; VF4; u8 unk_10[0xb8 - 0x10]; };
+struct QuitQueryScreen : MenuScreen { QuitQueryScreen(); VF3; VF4; u8 unk_10[0xb8 - 0x10]; };
 struct LoadConfirmScreen : MenuScreen { LoadConfirmScreen(); VF3; VF4; u8 unk_10[0xb8 - 0x10]; };
 struct SaveGhostQueryScreen : GameState { SaveGhostQueryScreen(); VF3; VF4; VF5; u8 unk_10[0x18 - 0x10]; };
 struct SaveGhostScreen : SavedTrackScreen { SaveGhostScreen(); VF3; u8 unk_10[0x3cc - 0x10]; };
 struct SaveTrackScreen : SavedTrackScreen { SaveTrackScreen(); VF3; VF5; u8 unk_10[0x3cc - 0x10]; };
 struct LoadTrackScreen : SavedTrackScreen { LoadTrackScreen(); VF3; VF5; u8 unk_10[0x3cc - 0x10]; };
 struct FileNameEntryScreen : MenuScreen { FileNameEntryScreen(); VF3; VF5; u8 unk_10[0xe8 - 0x10]; };
-struct Unk_020cd184 : MenuScreen { Unk_020cd184(); u8 unk_10[0xb4 - 0x10]; };
-struct Unk_020cccec : MenuScreen { Unk_020cccec(); u8 unk_10[0xb4 - 0x10]; };
+struct NameAlreadyUsedScreen : MenuScreen { NameAlreadyUsedScreen(); u8 unk_10[0xb4 - 0x10]; };
+struct InsufficientSpaceScreen : MenuScreen { InsufficientSpaceScreen(); u8 unk_10[0xb4 - 0x10]; };
 struct OverwriteQueryScreen : MenuScreen { OverwriteQueryScreen(); VF3; VF5; u8 unk_10[0xd4 - 0x10]; };
-struct Unk_ov002_0210a6c4 : RaceState { Unk_ov002_0210a6c4(); VF3; VF4; };
+struct RaceModeRace : RaceState { RaceModeRace(); VF3; VF4; };
 struct GhostSelectScreen : MenuScreen { GhostSelectScreen(); VF3; VF4; VF5; u8 unk_10[0xb8 - 0x10]; };
-struct Unk_020b104c : RaceState { Unk_020b104c(); VF3; VF4; };
-struct Unk_020b8ad0 : RaceState { Unk_020b8ad0(); VF3; VF4; u8 unk_48[0x50 - 0x48]; };
+struct QuickRace : RaceState { QuickRace(); VF3; VF4; };
+struct PlatformRace : RaceState { PlatformRace(); VF3; VF4; u8 unk_48[0x50 - 0x48]; };
 struct HotSeatRace : RaceState { HotSeatRace(); VF3; VF4; VF6; u8 unk_48[0x94 - 0x48]; };
 struct HotSeatResultScreen : MenuScreen { HotSeatResultScreen(); VF3; VF5; u8 unk_10[0x1c4 - 0x10]; };
 struct RaceModeResultScreen : MenuScreen { RaceModeResultScreen(); VF3; VF5; u8 unk_10[0x1c4 - 0x10]; };
@@ -213,11 +213,11 @@ struct DeleteDataScreen : FrontEndMenuScreen { DeleteDataScreen(); VF3; u8 unk_1
 struct CreditsScreen : ScrollingTextScreen { CreditsScreen(); VF4; u8 unk_10[0x8c - 0x10]; };
 
 void StateMachine::createStates() {
-    addState(new Unk_02042858);
+    addState(new BootState);
     addState(new ModeSwitchState);
     addState(new NetworkFileTransfer);
     addState(new SplashScreen);
-    addState(new Unk_02095884);
+    addState(new LoadSaveState);
     addState(new FrontEndEntryState);
     addState(new NameEntryScreen);
     application->switchToOverlay2();
@@ -226,26 +226,26 @@ void StateMachine::createStates() {
     addState(new NetworkNextRaceScreen);
     addState(new PauseScreen);
     addState(new YesNoQueryScreen);
-    addState(new Unk_020ced38);
+    addState(new EditorMessageScreen);
     addState(new TrackEditor);
     addState(new ClearAllQueryScreen);
     addState(new TrackSettingsScreen);
     addState(new TrackCheckScreen);
-    addState(new Unk_020c59d4);
-    addState(new Unk_020d0d7c);
+    addState(new QuitSaveQueryScreen);
+    addState(new QuitQueryScreen);
     addState(new LoadConfirmScreen);
     addState(new SaveGhostQueryScreen);
     addState(new SaveGhostScreen);
     addState(new SaveTrackScreen);
     addState(new LoadTrackScreen);
     addState(new FileNameEntryScreen);
-    addState(new Unk_020cd184);
-    addState(new Unk_020cccec);
+    addState(new NameAlreadyUsedScreen);
+    addState(new InsufficientSpaceScreen);
     addState(new OverwriteQueryScreen);
-    addState(new Unk_ov002_0210a6c4);
+    addState(new RaceModeRace);
     addState(new GhostSelectScreen);
-    addState(new Unk_020b104c);
-    addState(new Unk_020b8ad0);
+    addState(new QuickRace);
+    addState(new PlatformRace);
     addState(new HotSeatRace);
     addState(new HotSeatResultScreen);
     addState(new RaceModeResultScreen);

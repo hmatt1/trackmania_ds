@@ -4,7 +4,7 @@
 // The name entry: NameEntryScreen (index 8), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), the
 // overlay's twin of the editor's src/unk_020caeec.cpp. nameBuf is the name (at most maxChars characters, typed typed)
 // with a keyboard node (keyboard) of uiSpriteTable's; vf8 keeps the name as it was (oldName) and makes the text node
-// (nameNode) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's vf7, 1000
+// (nameNode) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's toggleAccents, 1000
 // accepts it if checkName does, 1001 puts the old name back); checkName refuses a name of spaces, unlocks
 // the cheat a name is (findCheat: tracks, blocks, skins, coppers, two messages) and refuses a name another
 // profile has, through the message screen (0x96); vf5 trims the spaces and stores the name in the current profile.
@@ -33,7 +33,7 @@ struct UiSpriteTable;
 struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
     virtual void setLanguage(s32 lang);
-    virtual void vf7();
+    virtual void toggleAccents();
     // REVISIT: a non-virtual wrapper, as in src/unk_020caeec.cpp (the ROM's order of the loads).
     void func_vf6(s32 lang) { setLanguage(lang); }
 };
@@ -63,8 +63,8 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
-void func_020b06f4(OnScreenKeyboard* p, BOOL lock);
-char func_020b07c0(OnScreenKeyboard* p, s32 key);
+void keyboardSetLocked(OnScreenKeyboard* p, BOOL lock);
+char keyboardGetChar(OnScreenKeyboard* p, s32 key);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 int compareStrings(const char* a, const char* b);
@@ -208,8 +208,8 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void NameEntryScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    s32 r = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 r = getItemMenu().ptr->update();
     switch (r) {
     case -1:
         break;
@@ -231,11 +231,11 @@ void NameEntryScreen::updateScreen(int arg) {
         storeName = 0;
         break;
     case 0x101:
-        keyboard->vf7();
+        keyboard->toggleAccents();
         break;
     case 0x102:
         if (typed == maxChars) {
-            func_020b06f4(keyboard.ptr, FALSE);
+            keyboardSetLocked(keyboard.ptr, FALSE);
             typed--;
             nameBuf[typed] = '_';
         } else if (typed > 0) {
@@ -250,17 +250,17 @@ void NameEntryScreen::updateScreen(int arg) {
             nameNode->setText((char*)nameBuf);
             typed++;
             if (typed == maxChars) {
-                func_020b06f4(keyboard.ptr, TRUE);
+                keyboardSetLocked(keyboard.ptr, TRUE);
             }
         }
         break;
     default:
-        if (func_020b07c0(keyboard.ptr, r) != ' ' && typed < maxChars) {
-            nameBuf[typed] = func_020b07c0(keyboard.ptr, r);
+        if (keyboardGetChar(keyboard.ptr, r) != ' ' && typed < maxChars) {
+            nameBuf[typed] = keyboardGetChar(keyboard.ptr, r);
             typed++;
             nameNode->setText((char*)nameBuf);
             if (typed == maxChars) {
-                func_020b06f4(keyboard.ptr, TRUE);
+                keyboardSetLocked(keyboard.ptr, TRUE);
             }
             if (maxChars == 1) {
                 nameBuf[typed] = 0;

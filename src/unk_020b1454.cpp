@@ -74,7 +74,7 @@ void Speedometer::create(int mode) {
         digits[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
         digits[i]->setPos(0xfc000, 0xb3000);
         digits[i]->unk_10 = 0;
-        layer->func_02057ba4(digits[i].ptr);
+        layer->addVisual(digits[i].ptr);
     }
     graphicsManager->loadSprite(H(data_020e2f00));
     created = 1;
@@ -83,7 +83,7 @@ void Speedometer::create(int mode) {
 void Speedometer::destroy() {
     RefPtr<Layer> layer = application->getLayer(0);
     for (u32 i = 0; i < 3; i++) {
-        layer->func_02057a10(digits[i].ptr);
+        layer->removeVisual(digits[i].ptr);
         digits[i] = 0;
     }
 }

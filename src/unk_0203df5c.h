@@ -37,13 +37,13 @@ struct Camera : virtual RefCounted {
     void setFov(s32 v);
 };
 
-// A layer of things to draw: elements (func_02057a0c, func_02057a08: their array and count; func_020578f0 sorts them
+// A layer of things to draw: elements (layerGetVisuals, layerGetVisualCount: their array and count; sortVisuals sorts them
 // by their unk_08), with its camera and viewport (viewportX1..viewportY2; the ITCM frame code puts them in
 // NNS_G3dGlb.prmViewPort). Every layer is in data_020f5724's list. src/unk_020578f0.cpp has its functions.
 // EVIDENCE: the frame code draws each layer's elements with its camera and viewport, as above (src/unk_02046e5c.cpp
 //   func_01ff897c). Was Unk_02057d90.
 struct Layer : virtual RefCounted {
-    // EVIDENCE: the things drawn (func_02057ba4 adds). Was unk_04.
+    // EVIDENCE: the things drawn (addVisual adds). Was unk_04.
     std::vector<RefPtr<Visual> > elements;
     s32 unk_10;
     s32 viewportX1;  // EVIDENCE: prmViewPort's bits 0-7 (0 by default). Was unk_14.
@@ -55,10 +55,10 @@ struct Layer : virtual RefCounted {
     u8 unk_2C;
     Layer(const NameId<LayerNames>& name, int a, u32 b);
     virtual ~Layer();
-    void func_020578f0();
-    void func_02057a10(Visual* e);
-    void func_02057ba4(Visual* e);
-    void func_01ff9950();  // ITCM, src/unk_020578f0.cpp
+    void sortVisuals();
+    void removeVisual(Visual* e);
+    void addVisual(Visual* e);
+    void sortVisualsStep();  // ITCM, src/unk_020578f0.cpp
     void setCamera(Camera* p) { camera = p; }  // EVIDENCE: sets camera. Was setUnk28.
 };
 

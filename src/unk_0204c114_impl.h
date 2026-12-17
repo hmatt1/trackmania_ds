@@ -10,8 +10,8 @@
 // the ROM. Written as `Handle h; load; h = e.unk_0C;` they are all inlined.
 template <class T>
 inline typename ResourceTable<T>::Handle ResourceTable<T>::get(const Key& k, bool flag) {
-    if (!func_0204d208(k)) {
-        func_0204d138(k);
+    if (!hasNamedEntry(k)) {
+        makeEntry(k);
     }
     Elem& e = entries.at(k.id + 1);
     return Handle(k, flag, e.object);
@@ -19,7 +19,7 @@ inline typename ResourceTable<T>::Handle ResourceTable<T>::get(const Key& k, boo
 
 template <class T>
 inline void ResourceTable<T>::addUser(const Key& k, bool flag) {
-    func_0204d12c(k)->addUser(flag);
+    entryOf(k)->addUser(flag);
 }
 
 template <class T>
@@ -66,7 +66,7 @@ inline void ResourceEntry<T>::addUser(bool flag) {
             object = T::create(name, flag);
             object->setName(name);
             if (object) {
-                listPos = Table::Single::getInstance()->func_0204c04c(name);
+                listPos = Table::Single::getInstance()->addLoaded(name);
                 if (flag == 0) {
                     object->vf5();
                 }

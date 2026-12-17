@@ -99,7 +99,7 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
-    void func_0210597c(s32 i);
+    void showOpponent(s32 i);
     void func_push_standin(const Unk_ov003_02106e70_Rec& r);
 };
 
@@ -186,7 +186,7 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         a.ptr->addNode(func_0208f868(unk_A4.ptr));
         unk_A8 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(156), 1, 1, 0, FX32_CONST(252));
         a.ptr->addNode(func_0208f868(unk_A8.ptr));
-        func_0210597c(0);
+        showOpponent(0);
     } else {
         // (direct-initialised: copy-initialised, its release reads the pointer again from the slot)
         Unk_Ptr<TextNode> t(
@@ -196,8 +196,8 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void MultiplayerRecordsScreen::updateScreen(int arg) {
-    func_020d0714().ptr->update();
-    s32 key = func_020d06f4().ptr->update();
+    getTitleMenu().ptr->update();
+    s32 key = getItemMenu().ptr->update();
     switch (key) {
     case 1008:
         if (unk_68 > 1) {
@@ -207,7 +207,7 @@ void MultiplayerRecordsScreen::updateScreen(int arg) {
             }
             AudioManager* o = audioManager;
             o->playSound(Unk_ov003_02105194_getInstance()->unk_20);
-            func_0210597c(unk_64);
+            showOpponent(unk_64);
         }
         break;
     case 1009:
@@ -218,7 +218,7 @@ void MultiplayerRecordsScreen::updateScreen(int arg) {
             }
             AudioManager* o = audioManager;
             o->playSound(Unk_ov003_02105194_getInstance()->unk_20);
-            func_0210597c(unk_64);
+            showOpponent(unk_64);
         }
         break;
     case 1001:
@@ -249,7 +249,9 @@ void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     none.swap(unk_58);
 }
 
-void MultiplayerRecordsScreen::func_0210597c(s32 i) {
+// EVIDENCE: shows record i of unk_58: the counts against that opponent and the two names (the arrows step i). Was
+//   func_0210597c.
+void MultiplayerRecordsScreen::showOpponent(s32 i) {
     char* name = Unk_ov003_02105194_name();
     char buf[20];
     unk_64 = i;

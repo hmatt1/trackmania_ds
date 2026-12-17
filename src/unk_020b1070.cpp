@@ -1,7 +1,7 @@
 // 0x020b1070..0x020b1454 (.text), 0x020e2ec0..0x020e2f00 (.data): one translation unit, ARM.
 //
 // PuzzleTestDrive, on overlay 2's EditorTestDrive (src/unk_ov002_0212426c.h): one of the two kinds of the track
-// editor's testDrive (0x0209c474 creates it). vf4 counts unk_10 down like Unk_020b104c's (src/unk_020b0cb0.cpp) and
+// editor's testDrive (0x0209c474 creates it). vf4 counts unk_10 down like QuickRace's (src/unk_020b0cb0.cpp) and
 // fades the screens out (fadingOut) before going to state 0x2c; vf5 deletes two of overlay 2's singletons. The first
 // two functions are the base's empty inline vf3 and vf7. Names are placeholders except where the code shows what a
 // thing is.
@@ -30,7 +30,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void func_0209d79c(int a, int b);
+    void startRecordingIn(int a, int b);
 };
 
 struct CarAudio {
@@ -86,7 +86,7 @@ struct PuzzleTestDrive : EditorTestDrive {
     virtual void restart(BOOL arg);
     virtual void onFinishLine(int arg);
     virtual void onCheckpoint(int index, int arg);
-    virtual void vf13();
+    virtual void startTestDrive();
 };
 
 PuzzleTestDrive::PuzzleTestDrive() {
@@ -102,7 +102,9 @@ void PuzzleTestDrive::restart(BOOL arg) {
     RaceState::restart(arg);
 }
 
-void PuzzleTestDrive::vf13() {
+// EVIDENCE: see EditorTestDrive::startTestDrive (src/unk_ov002_02123a88.cpp); also clears this class's flags. Was
+//   vf13.
+void PuzzleTestDrive::startTestDrive() {
     unk_10 = 100;
     restarted = 0;
     finishHandled = 0;
@@ -110,9 +112,9 @@ void PuzzleTestDrive::vf13() {
     countdownRunning = 1;
     finished = 0;
     fullRun = 0;
-    EditorTestDrive::vf13();
+    EditorTestDrive::startTestDrive();
     if (raceTrack->unk_24A4 == 0) {
-        recordingManager->func_0209d79c(0, 0);
+        recordingManager->startRecordingIn(0, 0);
     }
 }
 

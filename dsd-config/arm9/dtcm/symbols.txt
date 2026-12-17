@@ -82,10 +82,10 @@ NNS_G3dRS kind:bss addr:0x027e0b3c
 data_027e0b40 kind:bss addr:0x027e0b40
 data_027e0b44 kind:bss addr:0x027e0b44
 data_027e0b74 kind:bss addr:0x027e0b74
-data_027e0ba4 kind:bss addr:0x027e0ba4
+padInput kind:bss addr:0x027e0ba4
 playerCarList kind:bss addr:0x027e0ba8
 cameraManager kind:bss addr:0x027e0bac
-data_027e0bb0 kind:bss addr:0x027e0bb0
+trackObjectSetup kind:bss addr:0x027e0bb0
 playerManager kind:bss addr:0x027e0bb4
 trackScene kind:bss addr:0x027e0bb8
 data_027e0bbc kind:bss addr:0x027e0bbc

@@ -1,8 +1,8 @@
-// Unk_02077d68: the graphics manager's character areas (0x4bc[6]): an area of VRAM cut into unk_1C slots of unk_28
-// bytes, each holding one character of an MapCharacters and shared by count. unk_00 links the free slots (0xffff
-// ends the list, unk_18 is the first), unk_04 is each slot's count, unk_08 the characters object each slot holds,
-// unk_14 the releases asked for until the next func_02077968, unk_20 the VRAM, unk_24 how many slots are taken,
-// unk_2C the screen. src/unk_0207789c.cpp has the functions (C names: the graphics manager declares them so).
+// CharArea: the graphics manager's character areas (0x4bc[6]): an area of VRAM cut into slotCount slots of slotSize
+// bytes, each holding one character of an MapCharacters and shared by count. nextFree links the free slots (0xffff
+// ends the list, firstFree is the first), counts is each slot's count, owners the characters object each slot
+// holds, pendingReleases the releases asked for until the next charAreaFlushReleases, vram the VRAM, usedCount how
+// many slots are taken, engine the screen. src/unk_0207789c.cpp has the functions (C names: the graphics manager declares them so).
 #ifndef UNK_02077D68_H
 #define UNK_02077D68_H
 
@@ -14,29 +14,32 @@
 
 struct MapCharacters;
 
-struct Unk_02077d68 {
-    Unk_02077d68();
-    ~Unk_02077d68();
-    u16* unk_00;
-    u32* unk_04;
-    std::vector<RefPtr<MapCharacters> > unk_08;
-    u16* unk_14;
-    u16 unk_18;
-    u32 unk_1C;
-    u8* unk_20;
-    s32 unk_24;
-    u32 unk_28;
-    s32 unk_2C;
+// EVIDENCE: a BG character area: GraphicsManager::setDisplayMode sets each up over a part of BG VRAM
+//   (charAreaInit), the font's glyphs and the maps' tiles are copied into its slots (charAreaAdd) and given back
+//   (charAreaRelease). Was Unk_02077d68.
+struct CharArea {
+    CharArea();
+    ~CharArea();
+    u16* nextFree;  // EVIDENCE: per slot, the next free slot (0xffff: none). Was unk_00.
+    u32* counts;  // EVIDENCE: per slot, its users (charAreaAdd 1, charAreaRelease takes one; 0 frees it). Was unk_04.
+    std::vector<RefPtr<MapCharacters> > owners;  // EVIDENCE: per slot, the characters object copied into it. Was unk_08.
+    u16* pendingReleases;  // EVIDENCE: per slot, releases charAreaRelease(later) counts until charAreaFlushReleases. Was unk_14.
+    u16 firstFree;  // EVIDENCE: the first free slot. Was unk_18.
+    u32 slotCount;  // EVIDENCE: size / slotSize, at most 0x400. Was unk_1C.
+    u8* vram;  // EVIDENCE: the area's VRAM (charAreaInit; the DMA destination). Was unk_20.
+    s32 usedCount;  // EVIDENCE: the slots taken. Was unk_24.
+    u32 slotSize;  // EVIDENCE: the bytes of one slot (32 or 64). Was unk_28.
+    s32 engine;  // EVIDENCE: 0 main, 1 sub (charAreaInit's engine; passed to the characters object). Was unk_2C.
 };
 
 extern "C" {
-void func_0207789c(Unk_02077d68* p, u16 i);
-void func_02077944(Unk_02077d68* p);
-void func_02077968(Unk_02077d68* p);
-void func_02077a34(Unk_02077d68* p, u16 i, BOOL later);
-u16 func_02077ae0(Unk_02077d68* p, MapCharacters* q, u16 n);
-void func_02077b94(Unk_02077d68* p, int engine, void* vram, u32 size, u32 slot, int first);
-void func_02077d18(Unk_02077d68* p);
+void charAreaFreeSlot(CharArea* p, u16 i);
+void charAreaClear(CharArea* p);
+void charAreaFlushReleases(CharArea* p);
+void charAreaRelease(CharArea* p, u16 i, BOOL later);
+u16 charAreaAdd(CharArea* p, MapCharacters* q, u16 n);
+void charAreaInit(CharArea* p, int engine, void* vram, u32 size, u32 slot, int first);
+void charAreaFree(CharArea* p);
 }
 
 #endif

@@ -72,9 +72,9 @@ struct VehicleConfig {
 extern VehicleConfig* vehicleConfig;
 
 // The Rumble Pak's requests (src/unk_020a759c.cpp), made on first use.
-struct Unk_020a79ac {
+struct CarRumble {
     u8 unk_00[0x48];
-    Unk_020a79ac();
+    CarRumble();
 };
 // 0x68 bytes, made on first use (src/unk_020052cc.cpp has the same stand-in).
 struct SoundEffectNames {
@@ -87,21 +87,21 @@ struct CameraManager {
     u8 unk_2C;
 };
 extern "C" {
-extern Unk_020a79ac* data_020ffca4;
+extern CarRumble* carRumble;
 extern SoundEffectNames* soundEffectNames;
 extern CameraManager* cameraManager;
-void func_020a7614(Unk_020a79ac* p, s32 a);
-void func_020a76c8(Unk_020a79ac* p);
-void func_020a78cc(Unk_020a79ac* p, s32 a);
-void func_020a78ec(Unk_020a79ac* p, s32 a);
+void carRumbleOnImpact(CarRumble* p, s32 a);
+void carRumbleStop(CarRumble* p);
+void carRumbleOnBrake(CarRumble* p, s32 a);
+void carRumbleOnRumbleStrip(CarRumble* p, s32 a);
 }
 #include "unk_020f35d0.h"
 
-static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
-    if (data_020ffca4 == 0) {
-        data_020ffca4 = new Unk_020a79ac();
+static inline CarRumble* Unk_020a79ac_getInstance() {
+    if (carRumble == 0) {
+        carRumble = new CarRumble();
     }
-    return data_020ffca4;
+    return carRumble;
 }
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {
@@ -1486,7 +1486,7 @@ void CarPhysics::collideCorner(int i, const FxVec3& p) {
     unk_140 += n.y;
     unk_144 += n.z;
     unk_138++;
-    func_020a7614(Unk_020a79ac_getInstance(), speedFraction);
+    carRumbleOnImpact(Unk_020a79ac_getInstance(), speedFraction);
     unk_1B4[i].clear();
     unk_30C = 1;
     unk_32C += VEC_Mag(&J);
@@ -1531,13 +1531,13 @@ void CarPhysics::updateSurface() {
             bestCount = count;
         }
     }
-    Unk_020a79ac* r = Unk_020a79ac_getInstance();
+    CarRumble* r = Unk_020a79ac_getInstance();
     if (f4) {
-        func_020a78ec(r, forwardSpeed);
+        carRumbleOnRumbleStrip(r, forwardSpeed);
     } else if (gearbox->brake > 0) {
-        func_020a78cc(r, forwardSpeed);
+        carRumbleOnBrake(r, forwardSpeed);
     } else {
-        func_020a76c8(r);
+        carRumbleStop(r);
     }
     SurfaceParams surf;
     if (vehicleConfig->getSurfaceParams(best, &surf)) {

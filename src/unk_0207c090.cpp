@@ -64,7 +64,9 @@ static inline void setHitPos(const SphereGeom* s, const Unk_0205d438_Vec* n, Col
     VEC_Set((VecFx32*)&hit->point, ox, oy, oz);
 }
 
-extern "C" BOOL func_0207cc00(SphereBoxCtx* ctx) {
+// EVIDENCE: sphereBoxLocal's case of the centre inside the box on all three axes: the hit along the axis of least
+//   penetration. Was func_0207cc00.
+extern "C" BOOL sphereBoxInside(SphereBoxCtx* ctx) {
     if (ctx->hit != NULL) {
         Vec3 pen;
         fx32 r = ctx->sphere->radius;
@@ -98,7 +100,8 @@ extern "C" BOOL func_0207cc00(SphereBoxCtx* ctx) {
     return TRUE;
 }
 
-extern "C" BOOL func_0207cb60(SphereBoxCtx* ctx) {
+// EVIDENCE: the case of the centre outside the box on one axis (axis0): a face contact. Was func_0207cb60.
+extern "C" BOOL sphereBoxFace(SphereBoxCtx* ctx) {
     u32 axis = ctx->axis0;
     fx32 maxDist = ctx->sphere->radius + vecElem(ctx->box->halfSize, axis);
     // REVISIT: the index is read from the context again here (ctx->axis0, not axis): with the local the
@@ -122,7 +125,8 @@ extern "C" BOOL func_0207cb60(SphereBoxCtx* ctx) {
     return FALSE;
 }
 
-extern "C" BOOL func_0207c944(SphereBoxCtx* ctx) {
+// EVIDENCE: the case of the centre outside on two axes (axis0, axis1): the distance to an edge. Was func_0207c944.
+extern "C" BOOL sphereBoxEdge(SphereBoxCtx* ctx) {
     u32 a0 = ctx->axis0;
     u32 a1 = ctx->axis1;
     fx32 d0;
@@ -172,7 +176,8 @@ extern "C" BOOL func_0207c944(SphereBoxCtx* ctx) {
     return FALSE;
 }
 
-extern "C" BOOL func_0207c708(SphereBoxCtx* ctx) {
+// EVIDENCE: the case of the centre outside on all three axes: the distance to a corner. Was func_0207c708.
+extern "C" BOOL sphereBoxCorner(SphereBoxCtx* ctx) {
     fx32 dx;
     fx32 dy;
     fx32 dz;
@@ -227,7 +232,9 @@ extern "C" BOOL func_0207c708(SphereBoxCtx* ctx) {
     return FALSE;
 }
 
-extern "C" BOOL func_0207c5f8(const BoxGeom* box, const SphereGeom* sphere, CollisionHit* hit, fx32* outDepth) {
+// EVIDENCE: the sphere in the box's frame: counts the axes on which the centre is outside the half size and calls
+//   sphereBoxInside / Face / Edge / Corner; collideSphereBox calls it. Was func_0207c5f8.
+extern "C" BOOL sphereBoxLocal(const BoxGeom* box, const SphereGeom* sphere, CollisionHit* hit, fx32* outDepth) {
     SphereBoxCtx ctx;
     ctx.box = box;
     ctx.sphere = sphere;
@@ -275,25 +282,25 @@ extern "C" BOOL func_0207c5f8(const BoxGeom* box, const SphereGeom* sphere, Coll
     }
     switch (count) {
     case 0:
-        if (func_0207cc00(&ctx)) {
+        if (sphereBoxInside(&ctx)) {
             *outDepth = ctx.depth;
             return TRUE;
         }
         break;
     case 1:
-        if (func_0207cb60(&ctx)) {
+        if (sphereBoxFace(&ctx)) {
             *outDepth = ctx.depth;
             return TRUE;
         }
         break;
     case 2:
-        if (func_0207c944(&ctx)) {
+        if (sphereBoxEdge(&ctx)) {
             *outDepth = ctx.depth;
             return TRUE;
         }
         break;
     case 3:
-        if (func_0207c708(&ctx)) {
+        if (sphereBoxCorner(&ctx)) {
             *outDepth = ctx.depth;
             return TRUE;
         }
@@ -319,7 +326,7 @@ extern "C" BOOL collideSphereBox(CollisionShape* a, CollisionShape* b, std::vect
     CollisionHit hit;
     CollisionHit* hitPtr = (hits != NULL) ? &hit : NULL;
     fx32 depth;
-    if (func_0207c5f8(bx, &localSphere, hitPtr, &depth)) {
+    if (sphereBoxLocal(bx, &localSphere, hitPtr, &depth)) {
         if (hitPtr != NULL) {
             fx64 a1z = bx->axes[1].z;
             fx64 py0 = hitPtr->point.y;

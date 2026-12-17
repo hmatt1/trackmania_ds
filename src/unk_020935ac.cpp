@@ -84,7 +84,10 @@ void TrackInfo::copyFrom(const TrackInfo& other) {
     unk_52 = other.unk_52;
 }
 
-BOOL TrackInfo::func_020936dc() {
+// EVIDENCE: a race track (unk_01 0) with an author time, or a platform track (unk_01 1, StartRaceState runs it as
+//   0x5a) with unk_02 set; the editor saves only such a track (else "CustomDataSaveValidateMsg") and the saved-track
+//   lists offer only them. Was func_020936dc.
+BOOL TrackInfo::isValidated() {
     if (unk_01 == 0 && authorTime != 0) {
         return TRUE;
     }

@@ -28,7 +28,7 @@ struct EditorTestDrive : RaceState {
     virtual void onFinishLine(int arg);
     virtual void onCheckpoint(int index, int arg);
     virtual BOOL canRestart();
-    virtual void vf13();
+    virtual void startTestDrive();
 
     u8 restarted;   // set: restarted. EVIDENCE: update sets it when START ends a test from a piece; TrackEditor reads
                     //   it. Was unk_46.

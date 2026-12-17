@@ -311,7 +311,7 @@ u32& Unk_AtT<V>::at(V& v, u32 i) {
 }
 
 // EVIDENCE: the pool of Visual3dContext, named "dsVisual3dContext". Was data_020fbf64.
-Unk_020fbef4 visual3dContextPool(0x145, "dsVisual3dContext");
+ObjectPool visual3dContextPool(0x145, "dsVisual3dContext");
 
 typedef ResourceHandle<ModelTable> Unk_020738a0_MdlH;
 typedef ResourceHandle<PvsTable> Unk_020738a0_PvsH;
@@ -390,7 +390,7 @@ struct Visual3dContext : Unk_020dd5b8 {
     // EVIDENCE: pushes a ModelSlot for the name. Was func_02072fdc.
     void addModelSlot(const NameId<GraphicsNames>& id);
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&visual3dContextPool, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&visual3dContextPool, p, size, size); }
 };
 
 struct NNSG3dResShp {
@@ -740,13 +740,13 @@ extern "C" int shapeCallback(NNSG3dRS* rs) {
 
 #include <nitro/itcm_end.h>
 // Stand-in (nothing calls it; the link drops it). The object's two 4-byte .data temporaries are sorted by size only,
-// so their order comes from the order they are created: func_0204c04c<AnimTable>'s 0 (0x020e02d4) has to exist
+// so their order comes from the order they are created: addLoaded<AnimTable>'s 0 (0x020e02d4) has to exist
 // before addAnimations's -1 (0x020e02d0). Created by addUser<AnimTable> at the end of the file, it comes
 // second and the two swap.
-// REVISIT: stand-in. Find what in the original used the animation table's func_0204c04c before addAnimations (a
+// REVISIT: stand-in. Find what in the original used the animation table's addLoaded before addAnimations (a
 // function the link removed?).
 void func_tmp_standin(const ResourceTable<AnimTable>::Key& k) {
-    ResourceTable<AnimTable>::Single::getInstance()->func_0204c04c(k);
+    ResourceTable<AnimTable>::Single::getInstance()->addLoaded(k);
 }
 
 void Visual3dContext::addAnimations() {

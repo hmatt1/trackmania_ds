@@ -88,11 +88,11 @@ extern "C" {
 // EVIDENCE: see src/unk_020fc150.h. Was data_020fc150.
 TextureManager* textureManager;
 // EVIDENCE: the pool of Texture, named "dsTexture" (0x60 blocks). Was data_020fc160.
-Unk_020fbef4 texturePool(0x60, "dsTexture");
+ObjectPool texturePool(0x60, "dsTexture");
 }
 
-inline void* Texture::operator new(size_t size) { return func_0207a784(&texturePool, size, size); }
-inline void Texture::operator delete(void* p, size_t size) { func_0207a6e4(&texturePool, p, size, size); }
+inline void* Texture::operator new(size_t size) { return poolAlloc(&texturePool, size, size); }
+inline void Texture::operator delete(void* p, size_t size) { poolFree(&texturePool, p, size, size); }
 
 Texture::~Texture() { getTextureManager()->freeTexture(this); }
 

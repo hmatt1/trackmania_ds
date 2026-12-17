@@ -78,13 +78,13 @@ void CountdownDisplay::create(BOOL b) {
     sprite = new (spritePool) Visual2dSprite(cell, palette, flag, 50, 10);
     sprite->setPos(0x80000, 0x4b000);
     sprite->unk_10 = 0;
-    layer->func_02057ba4(sprite.ptr);
+    layer->addVisual(sprite.ptr);
     created = 1;
 }
 
 void CountdownDisplay::destroy() {
     RefPtr<Layer> layer = application->getLayer(0);
-    layer->func_02057a10(sprite.ptr);
+    layer->removeVisual(sprite.ptr);
     sprite = (Visual2dSprite*)0;
 }
 

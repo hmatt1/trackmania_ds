@@ -8,7 +8,7 @@
 #include "unk_020dd150.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 data_020fc090;
+extern "C" ObjectPool data_020fc090;
 
 struct dsRawFile : FileStream {
     u8 opened;      // EVIDENCE: FS_OpenFile succeeded; isOpen returns it. Was unk_09.
@@ -26,7 +26,7 @@ struct dsRawFile : FileStream {
     static s32 getFileSize(const char* path);  // EVIDENCE: FS_GetLength of the opened file (-1 when missing); FileSystem::getFileSize. Was func_02077040.
     static BOOL fileExists(const char* path);  // EVIDENCE: opens it and returns isOpen(); FileSystem::exists. Was func_020770d4.
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc090, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&data_020fc090, p, size, size); }
 };
 
 #endif

@@ -1,10 +1,11 @@
 // Overlay 2, 0x0210a260..0x0210a6e8 (.text), 0x0212d008..0x0212d044 (.data, the vtable), 0x0212c22c..0x0212c278
 // (.init, the __sinit), 0x0212e4e8..0x0212e500 (.bss): one translation unit, ARM.
 //
-// Unk_ov002_0210a6c4, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x57), on
-// RaceState (src/unk_020052cc.cpp): the track editor's test drive, the twin of main's Unk_020b104c
+// RaceModeRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x57), on
+// RaceState (src/unk_020052cc.cpp): race mode's race (see the class; batch 30 replaced the earlier reading "the
+// track editor's test drive", which the NOTE below already doubted), the twin of main's QuickRace
 // (src/unk_020b0cb0.cpp). vf3 takes states 43 and 35 (and 88); vf4 watches raceTrack's unk_24A4 (1 or 2):
-// B leaves through a fade (unk_47) to state 43, the end of the race waits unk_10 frames and does the same. The
+// B leaves through a fade (fadingOut) to state 43, the end of the race waits unk_10 frames and does the same. The
 // functions come in the reverse of their order here. Names are placeholders except where the code shows what a thing
 // is.
 // NOTE (naming batch 15): no code here or in TrackEditor (state 0x56, src/unk_020986dc.cpp) ties this state to the
@@ -42,7 +43,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void func_0209d79c(int a, int b);
+    void startRecordingIn(int a, int b);
 };
 
 extern "C" {
@@ -73,26 +74,29 @@ struct Unk_ov002_0210a260_Vec3 {
 static Unk_ov002_0210a260_Vec3 data_ov002_0212e4f4(-0x265, 0, -0x199);
 static Unk_ov002_0210a260_Vec3 data_ov002_0212e4e8(0x266, 0x19a, 0x19a);
 
-struct Unk_ov002_0210a6c4 : RaceState {
-    u8 unk_46;
-    u8 unk_47;  // set: leaving through a fade
+// EVIDENCE: state 0x57, the race of race mode (raceSetupSetRace mode 1, "%s/%s/%d" tracks): StartRaceState
+//   (src/unk_ov003_02112aa8.cpp) does switchMode(1, 0x57, 1) for race mode 1, PauseScreen's "RestartRaceMsg"
+//   leads to it on a saved track, and its end goes to 43 (0x2b, RaceModeResultScreen). Was Unk_ov002_0210a6c4.
+struct RaceModeRace : RaceState {
+    u8 finishHandled;  // EVIDENCE: set once the finish was handled (finish time, camera 4). Was unk_46.
+    u8 fadingOut;  // EVIDENCE: set: leaving through a fade (to state 43 when it is over). Was unk_47.
 
-    Unk_ov002_0210a6c4();
-    virtual ~Unk_ov002_0210a6c4() {}
+    RaceModeRace();
+    virtual ~RaceModeRace() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     // REVISIT: vf11 is defined in the class only because that puts its copy between the destructor copies (D1, vf11, D0) as in the ROM.
     virtual BOOL canRestart() { return unk_23; }
 };
 
-Unk_ov002_0210a6c4::Unk_ov002_0210a6c4() : RaceState(0x57) {
+RaceModeRace::RaceModeRace() : RaceState(0x57) {
 }
 
-void Unk_ov002_0210a6c4::enter(int arg) {
+void RaceModeRace::enter(int arg) {
     unk_10 = 100;
     unk_23 = 1;
-    unk_46 = 0;
-    unk_47 = 0;
+    finishHandled = 0;
+    fadingOut = 0;
     if (arg == 43) {
         restart(TRUE);
         raceHudShowBottom(raceHud);
@@ -100,7 +104,7 @@ void Unk_ov002_0210a6c4::enter(int arg) {
         RaceState::enter(arg);
         if (raceSetup->difficulty == 6) {
             raceHudShowBottom(raceHud);
-            recordingManager->func_0209d79c(0, 0);
+            recordingManager->startRecordingIn(0, 0);
             for (int i = 0; i < 4; i++) {
                 if ((u32)i < playerManager->unk_28) {
                     playerManagerGetGhost(playerManager, i)->vf4(0);
@@ -116,14 +120,14 @@ void Unk_ov002_0210a6c4::enter(int arg) {
         }
     } else if (arg == 88) {
         raceHudShowBottom(raceHud);
-        recordingManager->func_0209d79c(0, 0);
+        recordingManager->startRecordingIn(0, 0);
     }
 }
 
-void Unk_ov002_0210a6c4::update(int arg) {
-    if (unk_47) {
+void RaceModeRace::update(int arg) {
+    if (fadingOut) {
         if (!brightnessFade->fading) {
-            unk_47 = 0;
+            fadingOut = 0;
             raceHudHideBottom(raceHud);
             stateMachine->setNextState(43);
         }
@@ -150,7 +154,7 @@ void Unk_ov002_0210a6c4::update(int arg) {
             return;
         }
         if (in->isPressed(8)) {
-            unk_47 = 1;
+            fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 63, 63, 246);
             finished = 0;
             return;
@@ -162,10 +166,10 @@ void Unk_ov002_0210a6c4::update(int arg) {
     if (finished) {
         PlayerView* e = playerManagerGetLocalPlayer(playerManager);
         RaceHud* race = raceHud;
-        if (!unk_46) {
+        if (!finishHandled) {
             e->vf6();
             e->setFinishTime(race->raceTime);
-            unk_46 = 1;
+            finishHandled = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
@@ -174,7 +178,7 @@ void Unk_ov002_0210a6c4::update(int arg) {
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current == this) {
             unk_23 = 1;
-            unk_47 = 1;
+            fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 63, 63, 246);
             finished = 0;
         }
