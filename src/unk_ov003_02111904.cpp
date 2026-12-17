@@ -35,12 +35,12 @@
 // unit uses: its two parts' backgrounds (0x18 bytes each, unk_08 the fade left).
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 unk_08;
+    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 struct BackgroundFader {
     virtual ~BackgroundFader();
-    BackgroundFaderScreen unk_04[2];
+    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04.
 };
 
 extern "C" {
@@ -87,8 +87,8 @@ static Unk_Vec2 data_ov003_02126e78(FX32_CONST(120), FX32_CONST(172));
 
 FrontEndScreen::FrontEndScreen(u32 index)
     : GameState(index, 1), prevScreen(0x98), leaving(0), nextHow(0), nextScreen(0x98), cyclesTopBackground(0), menusAtLoad(0),
-      linkIconPos(data_ov003_02126e78), linkIconCell(0), linkIconInItemMenu(0), unk_2E(1), linkIconAlways(0), linkIconVisible(1), unk_31(0), unk_32(0),
-      unk_34(0), topCycleTimer(0), topBackgroundIndex(0), paletteTimer(0), paletteStep(0) {}
+      linkIconPos(data_ov003_02126e78), linkIconCell(0), linkIconInItemMenu(0), unk_2E(1), linkIconAlways(0), linkIconVisible(1), hasWaitIcon(0), waitIconVisible(0),
+      waitIconTimer(0), topCycleTimer(0), topBackgroundIndex(0), paletteTimer(0), paletteStep(0) {}
 
 FrontEndScreen::~FrontEndScreen() {}
 
@@ -107,7 +107,7 @@ void FrontEndScreen::unload(u32 flags) {
     if ((flags & 1) && menusAtLoad) {
         freeMenus(titleMenu, itemMenu);
         linkIcon = (MenuNode*)0;
-        unk_4C = (MenuNode*)0;
+        waitIcon = (MenuNode*)0;
         titleMenu = (Menu*)0;
         itemMenu = (Menu*)0;
     }
@@ -137,16 +137,16 @@ void FrontEndScreen::enter(int arg) {
     }
     if (top != 0 && *top != 0) {
         if (s->fading == 0 && s->mainBrightness == s->mainTarget) {
-            fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(top), 9);
+            fadeToBackground(f, &f->screens[0], NameId<MapNames>(top), 9);
         } else {
-            showBackground(f, &f->unk_04[0], NameId<MapNames>(top), -1);
+            showBackground(f, &f->screens[0], NameId<MapNames>(top), -1);
         }
     }
     if (bottom != 0 && *bottom != 0) {
         if (s->fading == 0 && s->subBrightness == s->subTarget) {
-            fadeToBackground(f, &f->unk_04[1], NameId<MapNames>(bottom), 9);
+            fadeToBackground(f, &f->screens[1], NameId<MapNames>(bottom), 9);
         } else {
-            showBackground(f, &f->unk_04[1], NameId<MapNames>(bottom), -1);
+            showBackground(f, &f->screens[1], NameId<MapNames>(bottom), -1);
         }
     }
     graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_02124b64), 1);
@@ -181,19 +181,19 @@ void FrontEndScreen::update(int arg) {
             c->sprite.ptr->visible = linkIconVisible;
         }
     }
-    if (unk_4C.ptr != 0) {
-        NodeSprite* c = &unk_4C.ptr->sprites[0];
+    if (waitIcon.ptr != 0) {
+        NodeSprite* c = &waitIcon.ptr->sprites[0];
         int frame = c->sprite.ptr->cell;
-        if (++unk_34 > 12) {
+        if (++waitIconTimer > 12) {
             if (++frame > 2) {
                 frame = 0;
             }
-            unk_34 = 0;
+            waitIconTimer = 0;
         }
         Visual2dSprite* sp = c->sprite.ptr;
         sp->animated = 0;
         sp->cell = frame;
-        unk_4C.ptr->setVisible(unk_32);
+        waitIcon.ptr->setVisible(waitIconVisible);
     }
     Input* in = inputDevice;
     GraphicsManagerBase* gfx = graphicsManager;
@@ -212,7 +212,7 @@ void FrontEndScreen::update(int arg) {
         // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays, as the twin.
         if (brightnessFade->fading == 0 && *(s32*)&g->unk_14[8] == 0 && *(s32*)&g->unk_20[8] == 0 &&
             !titleMenu.ptr->root.ptr->isAnyMoving() && !itemMenu.ptr->root.ptr->isAnyMoving() &&
-            backgroundFader->unk_04[0].unk_08 <= 0 && backgroundFader->unk_04[1].unk_08 <= 0) {
+            backgroundFader->screens[0].fadeLeft <= 0 && backgroundFader->screens[1].fadeLeft <= 0) {
             switch (nextHow) {
             case 0:
                 stateMachine->setNextState(nextScreen);
@@ -243,19 +243,19 @@ void FrontEndScreen::leave(int arg) {
     } else {
         freeMenus(titleMenu, itemMenu);
         linkIcon = (MenuNode*)0;
-        unk_4C = (MenuNode*)0;
+        waitIcon = (MenuNode*)0;
         titleMenu = (Menu*)0;
         itemMenu = (Menu*)0;
     }
     if (arg == 0x55) {
         BackgroundFader* f = backgroundFader;
-        removeBackgrounds(f, &f->unk_04[0]);
-        removeBackgrounds(f, &f->unk_04[1]);
+        removeBackgrounds(f, &f->screens[0]);
+        removeBackgrounds(f, &f->screens[1]);
     }
     if (arg == 0x5b) {
         BackgroundFader* f = backgroundFader;
-        removeBackgrounds(f, &f->unk_04[0]);
-        removeBackgrounds(f, &f->unk_04[1]);
+        removeBackgrounds(f, &f->screens[0]);
+        removeBackgrounds(f, &f->screens[1]);
     }
     topBackgroundIndex = 0;
     topCycleTimer = 0;
@@ -277,7 +277,7 @@ void FrontEndScreen::goTo(s32 a, int b, int c, int d, u8 e) {
     leaving = 1;
 }
 
-// The link icon (kind 3, 7, 11 or 15 by the network layer's backend and unk_2E) and the second sprite (0xa1).
+// The link icon (kind 3, 7, 11 or 15 by the network layer's backend and unk_2E) and the wait icon (sprite entry 0xa1).
 // EVIDENCE: makeLinkIcon: makes the wireless link icon's sprite node (linkIcon) at linkIconPos in one of the two menus
 //   (FrontEndScreen::update sets its cell to base + networkLink->getLinkLevel()), called by load/enter right after
 //   makeMenus. Was makeBackButton (F5), func_ov003_02111ccc.
@@ -305,10 +305,10 @@ void makeLinkIcon(FrontEndScreen* p) {
         }
         p->linkIconCell = getSpriteEntry(m, kind)->selectedCell;
     }
-    if (p->unk_31) {
-        p->unk_4C = makeEntryNode(m, 0xa1, Unk_Vec2(FX32_CONST(116), FX32_CONST(163)));
-        p->itemMenu.ptr->addNode(p->unk_4C);
-        p->unk_4C.ptr->setVisible(p->unk_32);
+    if (p->hasWaitIcon) {
+        p->waitIcon = makeEntryNode(m, 0xa1, Unk_Vec2(FX32_CONST(116), FX32_CONST(163)));
+        p->itemMenu.ptr->addNode(p->waitIcon);
+        p->waitIcon.ptr->setVisible(p->waitIconVisible);
     }
 }
 
@@ -321,9 +321,9 @@ void FrontEndScreen::cycleTopBackground() {
         const char* top = data_ov003_02124b68[topBackgroundIndex];
         if (top != 0 && *top != 0) {
             if (brightnessFade->mainBrightness == brightnessFade->mainTarget) {
-                fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(top), 9);
+                fadeToBackground(f, &f->screens[0], NameId<MapNames>(top), 9);
             } else {
-                showBackground(f, &f->unk_04[0], NameId<MapNames>(top), -1);
+                showBackground(f, &f->screens[0], NameId<MapNames>(top), -1);
             }
         }
         topCycleTimer = 0;

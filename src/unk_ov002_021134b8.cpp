@@ -510,7 +510,11 @@ struct RaceTrack {
     TrackPiece* detailPieces[9];  // EVIDENCE: raceTrackUpdateDetail/0x021147f8: the nearest pieces, shown at the finer levels (0x02108330/0x02108380). Was unk_2444.
     u32 detailDistances[9];  // EVIDENCE: detailPieces' distances; 0x021147f8 replaces the farthest. Was unk_2468.
     u8 unk_248C;
-    u8 unk_248D;  // NOTE: TrackEditor sets it when a test drive starts; in modes 6/7 raceTrackUpdate then measures the detail from the camera until camera vf9 reaches 0xf33, and clears it
+    // EVIDENCE: while set raceTrackUpdate (modes 6/7) updates the detailed pieces around the camera, not the car,
+    //   until the chosen camera's vf9 reaches 0xf33, then from the car once and clears it; the track's start and
+    //   restart skip their detail update while it is set. TrackEditor::toggleTestDrive sets it when a test drive
+    //   starts. Was unk_248D.
+    u8 detailFollowsCamera;
     s32 loadError;  // EVIDENCE: raceTrackLoad stores the save's error and returns FALSE; updateRace shows it and leaves (state 0x55). Was unk_2490.
     u32 nextDetailPiece;  // EVIDENCE: the next piece raceTrackUpdateDetail looks at (8 a call, back to 0 at pieceCount). Was unk_2494.
     u8 checkpointCount;  // EVIDENCE: raceTrackMakeCheckpoints counts the "cp%d" triggers it makes (and the start when it is one). Was unk_2498.
@@ -687,7 +691,7 @@ static inline u8& Unk_ov002_0212e598_cell(RaceTrack* p, s32 x, s32 y, s32 z) {
 // The functions come out in the reverse of their order here.
 
 RaceTrack::RaceTrack()
-    : state(0), pieceCount(0), startPiece(0), unk_248C(0), unk_248D(0), nextDetailPiece(0), checkpointCount(0), pauseAllowed(1),
+    : state(0), pieceCount(0), startPiece(0), unk_248C(0), detailFollowsCamera(0), nextDetailPiece(0), checkpointCount(0), pauseAllowed(1),
       replayMode(0), unk_24A8(0), multilap(0), lapCount(1), respawnCount(0), followedPlayer(-1) {
     RaceSetup* g = raceSetup;
     memset(pieces, 0, sizeof(pieces));
@@ -852,7 +856,7 @@ void raceTrackResetToStart(RaceTrack* p) {
     raceTrackSetCurrentPiece(p, Unk_ov002_0212e598_indexOf(p, p->startPiece), 0, 0);
     p->maxDetailPieces = Unk_ov002_0212e598_maxDetail();
     p->detailRangeSq = 0x2000;
-    if (p->unk_248D == 0) {
+    if (p->detailFollowsCamera == 0) {
         raceTrackUpdateDetail(p, &p->startPiece->position, TRUE);
     }
 }
@@ -1017,16 +1021,16 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
     if (g->mode == 6 || g->mode == 7) {
         Unk_ov002_0212e598_Bac* bac = cameraManager;
         Unk_ov002_0212e598_Item* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
-        if (p->unk_248D != 0) {
+        if (p->detailFollowsCamera != 0) {
             if (it->vf9() < 0xf33) {
                 MtxFx43* m = &application->getLayer(0)->camera->matrix;
                 raceTrackUpdateDetail(p, (VecFx32*)&m->_30, FALSE);
             } else {
                 raceTrackUpdateDetail(p, pos, TRUE);
-                p->unk_248D = 0;
+                p->detailFollowsCamera = 0;
             }
         } else {
-            p->unk_248D = 0;
+            p->detailFollowsCamera = 0;
             if (stateMachine->current->testDriving != 0) {
                 raceTrackUpdateDetail(p, pos, FALSE);
             } else {
@@ -1034,7 +1038,7 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
             }
         }
     } else {
-        p->unk_248D = 0;
+        p->detailFollowsCamera = 0;
         raceTrackUpdateDetail(p, pos, FALSE);
     }
     fx32 qx = pos->x;
@@ -1163,7 +1167,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
             lim = 0x3000;
         }
         BOOL far = TRUE;
-        if (p->unk_248D == 0 && d2 <= p->detailRangeSq) {
+        if (p->detailFollowsCamera == 0 && d2 <= p->detailRangeSq) {
             fx32 dy = cy - c.y;
             if (dy < 0) {
                 dy = -dy;
@@ -1356,7 +1360,7 @@ void raceTrackRestart(RaceTrack* p, BOOL a) {
     bac->fovKick = 0;
     carAudioReset(carAudioGetInstance());
     p->state->restart(a);
-    if (p->unk_248D == 0) {
+    if (p->detailFollowsCamera == 0) {
         raceTrackUpdateDetail(p, &trackScene->startPosition, TRUE);
     }
     trackSceneUpdate(trackScene);

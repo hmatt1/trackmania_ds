@@ -139,12 +139,12 @@ void ControlOptionsScreen::updateScreen(int arg) {
     if (unk_68.ptr != 0) {
         if (unk_60 == 1 && unk_68->choice == 0) {
             RumblePulses p;
-            p.unk_00 = 2;
-            p.unk_34 = 1;
-            p.unk_04[0].unk_00 = p.unk_04[0].unk_04 = 1500;
-            // REVISIT: as the ROM stores them; unk_04[1].unk_04 is left unset.
-            p.unk_04[1].unk_00 = p.unk_04[0].unk_04 = 1500;
-            p.unk_38 = 50000;
+            p.pulseNum = 2;
+            p.repeatNum = 1;
+            p.pulses[0].onTime = p.pulses[0].offTime = 1500;
+            // REVISIT: as the ROM stores them; pulses[1].offTime is left unset.
+            p.pulses[1].onTime = p.pulses[0].offTime = 1500;
+            p.restTime = 50000;
             getRumblePak()->startRumble(&p);
         }
         unk_60 = unk_68->choice;

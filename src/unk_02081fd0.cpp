@@ -625,7 +625,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
                     *loaded = 1;
                     paletteLoaded = 1;
                     paletteSlotsTakeAll(objPalette, 1);
-                    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData, objPalette->unk_108, 512);
+                    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData, objPalette->paletteMemory, 512);
                     break;
                 }
             }
@@ -1116,7 +1116,7 @@ void Visual2dSpriteContextFast::drawCell() {
                 *loaded = 1;
                 paletteLoaded = 1;
                 paletteSlotsTakeAll(objPalette, 1);
-                MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData, objPalette->unk_108, 512);
+                MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData, objPalette->paletteMemory, 512);
             }
             o2 = sprite;
             scale1 = &o2->scaleX;

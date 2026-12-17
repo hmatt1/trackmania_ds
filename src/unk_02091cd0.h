@@ -18,13 +18,13 @@ struct RumblePakHolder {
 
 // A rumble: pulses of on and off times, how many times to repeat them (0: no end) and a rest after them.
 struct RumblePulses {
-    u32 unk_00;  // how many pulses
+    u32 pulseNum;  // EVIDENCE: VIBPulseState pulse_num (startRumble). Was unk_00.
     struct {
-        u32 unk_00;  // on
-        u32 unk_04;  // off
-    } unk_04[6];
-    u32 unk_34;  // repeat
-    u32 unk_38;  // rest
+        u32 onTime;  // EVIDENCE: on_time * 100 (startRumble). Was unk_00.
+        u32 offTime;  // EVIDENCE: off_time * 100. Was unk_04.
+    } pulses[6];  // EVIDENCE: each pulse's on and off time (startRumble). Was unk_04.
+    u32 repeatNum;  // EVIDENCE: VIBPulseState repeat_num (0: no end). Was unk_34.
+    u32 restTime;  // EVIDENCE: rest_time * 100. Was unk_38.
 };
 
 struct RumblePakBase : RumblePakHolder {

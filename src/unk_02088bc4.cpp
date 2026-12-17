@@ -284,10 +284,10 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
         u16* pal = p->palette->paletteData->unk_0C;
         PaletteSlots* s = graphicsManagerObject->getBgPalette(p->subScreen);
         DC_FlushRange(pal, 0x200);
-        MI_DmaCopy16(3, pal, s->unk_108, 0x200);
+        MI_DmaCopy16(3, pal, s->paletteMemory, 0x200);
         Unk_02047bfc_V a;
         Unk_02047bfc_V b;
-        e->func_02070a20(&a, &b);
+        e->getWindow(&a, &b);
         G2S_SetWndOutsidePlane(GX_WND_PLANEMASK_BG0 | GX_WND_PLANEMASK_BG1 | GX_WND_PLANEMASK_BG3 |
                                    GX_WND_PLANEMASK_OBJ,
                                FALSE);
@@ -302,7 +302,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
     s32 x = 0;
     Unk_02047bfc_V c;
     Unk_02047bfc_V d;
-    e->func_02070a34(&x, &y, &c, &d);
+    e->getAffine(&x, &y, &c, &d);
     MtxFx22 m;
     m._00 = x;
     m._01 = y;

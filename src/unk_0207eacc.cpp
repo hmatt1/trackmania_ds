@@ -685,7 +685,7 @@ void flushTileMap(Visual2dTileMapContext* p) {
                 GXS_EndLoadBGExtPltt();
             }
         } else {
-            MI_DmaCopy16(3, pal, s->unk_108, 0x200);
+            MI_DmaCopy16(3, pal, s->paletteMemory, 0x200);
         }
         p->paletteDirty = 0;
     }

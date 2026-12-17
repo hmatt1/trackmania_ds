@@ -18,11 +18,15 @@ struct Trigger {
     s32 playerMask;  // EVIDENCE: triggerListUpdate tests only the players whose bit is set (-1 from the constructor). Was unk_70.
     u16 unk_74;
     s32 insideMask;  // EVIDENCE: testPoint sets bit i when point i comes inside, clears it when it leaves. Was unk_78.
-    u16 unk_7C;
+    // EVIDENCE: the trigger table's "CullIndex" (setCullIndex, src/unk_ov002_0211e7ac.cpp); 0xffff (none) from the
+    //   constructor. Nothing in the sessions' tracks set it. Was unk_7C.
+    u16 cullIndex;
     u8 enabled : 1;  // EVIDENCE: testPoint does nothing (clears insideMask) unless set; reset sets it. Was unk_7E_0.
     u8 unk_7E_1 : 1;
     u8 markerVisible : 1;  // EVIDENCE: TriggerMarker::updateVisible shows its model as this says; ChallengeFinishBoxPart sets it (setMarkerVisible); reset clears it. Was unk_7E_2.
-    u8 unk_7E_3 : 1;
+    // EVIDENCE: set only by CameraTriggerPart's constructor (setCameraTrigger(1)); triggerListUpdate skips these
+    //   triggers unless TriggerList::testCameraTriggers. Was unk_7E_3.
+    u8 cameraTrigger : 1;
     u8 unk_7E_4 : 1;
 
     Trigger(const char* name, const MtxFx43* m);
@@ -54,11 +58,15 @@ struct Trigger {
     virtual u8 isDebugDrawn() = 0;
     virtual void setDebugDrawn(u8 v) = 0;
 
-    void func_020a60a0(u16 v);
+    // EVIDENCE: sets cullIndex; the challenge handlers pass the table's "CullIndex" (src/unk_ov002_0211e7ac.cpp).
+    //   Was func_020a60a0.
+    void setCullIndex(u16 v);
     // EVIDENCE: sets markerVisible; ChallengeFinishBoxPart calls it with 1 on construction and reset. Was
     //   func_020a60ec.
     void setMarkerVisible(u8 b);
-    void func_020a6104(u8 b);
+    // EVIDENCE: sets cameraTrigger; its only caller is CameraTriggerPart's constructor, with 1 (src/unk_020a6acc.cpp).
+    //   Was func_020a6104.
+    void setCameraTrigger(u8 b);
 };
 
 // ARM code in the ROM (copies in src/unk_020a6050.cpp, inlined in src/unk_020a6b5c.cpp).

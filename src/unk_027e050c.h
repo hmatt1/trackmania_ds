@@ -189,13 +189,14 @@ struct SoundPlaySlot {
         NNSSndStrmHandle strm;
         NNSSndWaveOutHandle wave;
     } unk_04;
-    s8 unk_08;  // volume set
-    s8 unk_09;  // volume wanted
-    s8 unk_0A;  // pan set
-    s8 unk_0B;  // pan wanted
-    s32 unk_0C_0 : 1;  // paused
-    s32 unk_0C_1 : 1;  // stopping
-    u32 unk_10;  // the frame it started on
+    s8 appliedVolume;  // EVIDENCE: the volume last given to NNS (volume scaled by the sfx/music volume). Was unk_08.
+    s8 volume;  // EVIDENCE: setVolume's volume (0..0x7f). Was unk_09.
+    s8 appliedPan;  // EVIDENCE: the pan last given to NNS. Was unk_0A.
+    s8 pan;  // EVIDENCE: setPan's pan (-0x80..0x7f). Was unk_0B.
+    s32 paused : 1;  // EVIDENCE: set by pauseAll, cleared by resumeAll (NNS_SndPlayerPause / stream stop and restart). Was unk_0C_0.
+    // EVIDENCE: stop came within 8 frames of the start; update stops it once 8 frames have passed. Was unk_0C_1.
+    s32 stopPending : 1;
+    u32 startFrame;  // EVIDENCE: the sound system's frame count when it started (the 8-frame stop test). Was unk_10.
 };
 
 // ---- SoundSystemHolder (vtable 0x020dee2c): keeps soundSystem pointing at the object while it lives ----

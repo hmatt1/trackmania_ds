@@ -119,9 +119,9 @@ static inline HotSeatPanel* hotSeatPanelOf(RaceHud* race) {
 //   recording (setGhost). Was Unk_020b39f4_Player / Unk_020b39f4_ghost.
 struct GhostPlayerView {
     u8 unk_00[0xd4];
-    Unk_Ptr<CarRecording> unk_D4;
+    Unk_Ptr<CarRecording> recording;
 
-    void setGhost(CarRecording* g) { unk_D4 = g; }
+    void setGhost(CarRecording* g) { recording = g; }
 };
 
 static inline GhostPlayerView* ghostViewOf(PlayerView* e) {
@@ -400,11 +400,11 @@ void HotSeatRace::restart(BOOL arg) {
         recordingManager->startRecordingIn((int)buf, ghostBufferSize);
         for (i = 0; i < 3; i++) {
             PlayerView* e = playerManagerGetGhost(playerManager, i);
-            if (e->active && e->unk_D4 != 0) {
-                CarRecording* g = ghostViewOf(e)->unk_D4.ptr;
+            if (e->active && e->recording != 0) {
+                CarRecording* g = ghostViewOf(e)->recording.ptr;
                 g->rewind();
-                ghostViewOf(e)->unk_D4.ptr->begin(1, 0, 0);
-                ghostViewOf(e)->unk_D4.ptr->pause();
+                ghostViewOf(e)->recording.ptr->begin(1, 0, 0);
+                ghostViewOf(e)->recording.ptr->pause();
             }
         }
     }
@@ -438,8 +438,8 @@ void HotSeatRace::update(int arg) {
             restartAllowed = 1;
             for (int i = 0; i < 3; i++) {
                 PlayerView* e = playerManagerGetGhost(playerManager, i);
-                if (e->active && e->unk_D4 != 0) {
-                    ghostViewOf(e)->unk_D4.ptr->resume();
+                if (e->active && e->recording != 0) {
+                    ghostViewOf(e)->recording.ptr->resume();
                 }
             }
         }

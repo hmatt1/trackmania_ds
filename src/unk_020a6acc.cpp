@@ -10,7 +10,7 @@ CameraTriggerPart::CameraTriggerPart(Trigger* base, const char* name, const MtxF
     mode = 0;
     newFov = 0x41000;
     lerpDuration = FX32_ONE;
-    trigger->func_020a6104(1);
+    trigger->setCameraTrigger(1);
 }
 
 void CameraTriggerPart::setCameraName(const NameId<Unk_020f35fc>& id) {

@@ -667,15 +667,15 @@ s32 RaceResultScreen::getRaceMedal() {
     } else {
         TrackInfo r = raceTrack->trackInfo;
         author = r.authorTime;
-        if (pl->unk_28 > 2 && playerManagerGetGhost(pl, 2)->unk_D4 != 0) {
-            gold = playerManagerGetGhost(pl, 2)->unk_D4->unk_B0;
+        if (pl->ghostCount > 2 && playerManagerGetGhost(pl, 2)->recording != 0) {
+            gold = playerManagerGetGhost(pl, 2)->recording->finishTime;
         }
-        if (pl->unk_28 > 1 && playerManagerGetGhost(pl, 1)->unk_D4 != 0) {
-            silver = playerManagerGetGhost(pl, 1)->unk_D4->unk_B0;
+        if (pl->ghostCount > 1 && playerManagerGetGhost(pl, 1)->recording != 0) {
+            silver = playerManagerGetGhost(pl, 1)->recording->finishTime;
         }
         s32 k = 0;  // REVISIT: a constant 0 compares as `!= 0`; the ROM keeps `> 0` (bls)
-        if (pl->unk_28 > k && playerManagerGetGhost(pl, k)->unk_D4 != 0) {
-            bronze = playerManagerGetGhost(pl, k)->unk_D4->unk_B0;
+        if (pl->ghostCount > k && playerManagerGetGhost(pl, k)->recording != 0) {
+            bronze = playerManagerGetGhost(pl, k)->recording->finishTime;
         }
     }
     s32 t = raceTime;
@@ -973,7 +973,7 @@ void RaceModeResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
     raceTrackReleaseNearPieces(r);
-    if (replayGhost < pl->unk_28) {
+    if (replayGhost < pl->ghostCount) {
         playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
     playerManagerGetLocalPlayer(pl)->setActive(1);
@@ -1056,7 +1056,7 @@ void PuzzleResultScreen::leave(int arg) {
     raceTrack->replayMode = 0;
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
-    if (replayGhost < pl->unk_28) {
+    if (replayGhost < pl->ghostCount) {
         playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
     switch (selected) {
@@ -1082,7 +1082,7 @@ void PuzzleResultScreen::leave(int arg) {
             RecordingManager* m = recordingManager;
             m->lastRecording = (CarRecording*)0;
         }
-        if (replayGhost < pl->unk_28) {
+        if (replayGhost < pl->ghostCount) {
             playerManagerGetGhost(pl, replayGhost)->setActive(0);
         }
         playerManagerGetLocalPlayer(pl)->setActive(1);
@@ -1142,7 +1142,7 @@ void PlatformResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
 
 void PlatformResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
-    if (replayGhost < pl->unk_28) {
+    if (replayGhost < pl->ghostCount) {
         playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
     playerManagerGetLocalPlayer(pl)->setActive(1);
@@ -1204,7 +1204,7 @@ void QuickRaceResultScreen::leave(int arg) {
     if (arg == 82) {
         r->replayMode = 1;
     } else {
-        if (replayGhost < pl->unk_28) {
+        if (replayGhost < pl->ghostCount) {
             playerManagerGetGhost(pl, replayGhost)->setActive(0);
         }
         playerManagerGetLocalPlayer(pl)->setActive(1);

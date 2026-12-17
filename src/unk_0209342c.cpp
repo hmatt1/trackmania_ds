@@ -19,7 +19,7 @@
 // src/unk_02091d48.cpp has its functions.
 struct GameMode;
 struct GameModes {
-    std::vector<GameMode*> unk_04;
+    std::vector<GameMode*> modes;  // See src/unk_02091d48.cpp. Was unk_04.
 
     GameModes();
     virtual ~GameModes();

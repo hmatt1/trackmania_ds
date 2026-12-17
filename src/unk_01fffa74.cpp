@@ -76,14 +76,14 @@ struct Unk_01fffa74_Player {
     virtual void vf10();
     virtual s32 vf11();
     u8 unk_04[0x94 - 0x04];
-    VecFx32 unk_94;
+    VecFx32 velocity;  // See src/unk_ov002_02110e00.h (Player::velocity). Was unk_94.
 };
 
 // The players (src/unk_027e0bb4.h's PlayerManager).
 struct Unk_01fffa74_Players {
     Unk_01fffa74_Player** unk_00;  // a std::vector's start
     u8 unk_04[0x34 - 0x04];
-    s32 unk_34;  // the index of the player on this console
+    s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp (PlayerManager). Was unk_34.
 };
 
 // The buttons (src/unk_020e54c0.h's Input); vf4 says whether a button was pressed.
@@ -203,7 +203,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     Unk_01fffa74_Keys* keys = inputDevice;
     Unk_01fffa74_Players* players = playerManager;
     if (idx < 0) {
-        idx = players->unk_34;
+        idx = players->localPlayerIndex;
     }
     // REVISIT: the HUD read after the player and stateMachine only for the ROM's registers.
     Unk_01fffa74_Player* pl = Unk_01fffa74_player(players, idx);
@@ -255,11 +255,11 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     recordingManager->stepRecording();
     vehicleConfig->updateCars();
     playerManagerUpdateAll(players, arg);
-    raceTrackUpdate(p, &getPlayerCarMatrix(pl)->unk_24, &pl->unk_94);
+    raceTrackUpdate(p, &getPlayerCarMatrix(pl)->unk_24, &pl->velocity);
     triggerListUpdate(triggerList);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
     void* items = cameraManager;
-    cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->unk_94, pl->vf11());
+    cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->velocity, pl->vf11());
     trackSceneUpdate(trackScene);
     particleManagerUpdate(particleManager);
     audioManagerUpdate(audioManager);

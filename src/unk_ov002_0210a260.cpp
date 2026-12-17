@@ -86,7 +86,7 @@ struct RaceModeRace : RaceState {
     virtual void enter(int arg);
     virtual void update(int arg);
     // REVISIT: vf11 is defined in the class only because that puts its copy between the destructor copies (D1, vf11, D0) as in the ROM.
-    virtual BOOL canRestart() { return unk_23; }
+    virtual BOOL canRestart() { return restartAllowed; }
 };
 
 RaceModeRace::RaceModeRace() : RaceState(0x57) {
@@ -94,7 +94,7 @@ RaceModeRace::RaceModeRace() : RaceState(0x57) {
 
 void RaceModeRace::enter(int arg) {
     unk_10 = 100;
-    unk_23 = 1;
+    restartAllowed = 1;
     finishHandled = 0;
     fadingOut = 0;
     if (arg == 43) {
@@ -106,7 +106,7 @@ void RaceModeRace::enter(int arg) {
             raceHudShowBottom(raceHud);
             recordingManager->startRecordingIn(0, 0);
             for (int i = 0; i < 4; i++) {
-                if ((u32)i < playerManager->unk_28) {
+                if ((u32)i < playerManager->ghostCount) {
                     playerManagerGetGhost(playerManager, i)->setActive(0);
                 }
             }
@@ -137,7 +137,7 @@ void RaceModeRace::update(int arg) {
     updateRace(p, arg);
     if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(playerManager, 3);
-        if (e->unk_D4->unk_16) {
+        if (e->recording->atEnd) {
             e->reset();
             raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
@@ -174,10 +174,10 @@ void RaceModeRace::update(int arg) {
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
         }
-        unk_23 = 0;
+        restartAllowed = 0;
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current == this) {
-            unk_23 = 1;
+            restartAllowed = 1;
             fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 63, 63, 246);
             finished = 0;

@@ -41,12 +41,12 @@ struct Visual2dMap : Visual {
     H screenName;  // EVIDENCE: the MapScreenTable name the tile map context loads. Was unk_38.
     H charsName;  // EVIDENCE: the MapCharTable name it loads. Was unk_3C.
     H paletteName;  // EVIDENCE: the MapPaletteTable name it loads (setMapPalette). Was unk_40.
-    Unk_02047bfc_V windowMin;  // EVIDENCE: func_02070a20's first; the affine context passes it (>> 12) as G2S_SetWnd0Position's x1, y1 ((0, 0) by the constructors). Was unk_44.
+    Unk_02047bfc_V windowMin;  // EVIDENCE: getWindow's first; the affine context passes it (>> 12) as G2S_SetWnd0Position's x1, y1 ((0, 0) by the constructors). Was unk_44.
     Unk_02047bfc_V windowMax;  // EVIDENCE: its second: G2S_SetWnd0Position's x2, y2 ((255, 192) by the constructors). Was unk_4C.
-    Unk_02047bfc_V affineCenter;  // EVIDENCE: func_02070a34's c: G2S_SetBG2Affine's centre (x, y). Was unk_54.
-    Unk_02047bfc_V affineOffset;  // EVIDENCE: func_02070a34's d: G2S_SetBG2Affine's x1, y1 (the BG offset). Was unk_5C.
-    s32 affineCos;  // EVIDENCE: func_02070a34's a: the affine matrix's _00 and _11 (with affineSin a rotation/scale). Was unk_64.
-    s32 affineSin;  // EVIDENCE: func_02070a34's b: the matrix's _01 (and -_10). Was unk_68.
+    Unk_02047bfc_V affineCenter;  // EVIDENCE: getAffine's c: G2S_SetBG2Affine's centre (x, y). Was unk_54.
+    Unk_02047bfc_V affineOffset;  // EVIDENCE: getAffine's d: G2S_SetBG2Affine's x1, y1 (the BG offset). Was unk_5C.
+    s32 affineCos;  // EVIDENCE: getAffine's a: the affine matrix's _00 and _11 (with affineSin a rotation/scale). Was unk_64.
+    s32 affineSin;  // EVIDENCE: getAffine's b: the matrix's _01 (and -_10). Was unk_68.
     u8 unk_6C;  // NOTE: a BG palette number: 0xff (the constructors') makes showTileMap take BG palette slots for the map's palette; func_02070a04 sets it.
     // bit fields are allocated from bit 0 up
     u8 unk_6D_0 : 1;  // NOTE: func_02070a04's b; with unk_6C != 0xff showTileMap marks the palette for loading when set.
@@ -62,8 +62,12 @@ struct Visual2dMap : Visual {
     Visual2dMap(const H& h);
     virtual ~Visual2dMap();
     void func_02070a04(u8 a, u8 b);
-    void func_02070a20(Unk_02047bfc_V* a, Unk_02047bfc_V* b);
-    void func_02070a34(s32* a, s32* b, Unk_02047bfc_V* c, Unk_02047bfc_V* d);
+    // EVIDENCE: returns windowMin and windowMax; the affine tile map context passes them (>> 12) to
+    //   G2S_SetWnd0Position (src/unk_02088bc4.cpp). Was func_02070a20.
+    void getWindow(Unk_02047bfc_V* a, Unk_02047bfc_V* b);
+    // EVIDENCE: returns affineCos, affineSin, affineCenter and affineOffset; the affine tile map context builds
+    //   G2S_SetBG2Affine's matrix and arguments from them (src/unk_02088bc4.cpp). Was func_02070a34.
+    void getAffine(s32* a, s32* b, Unk_02047bfc_V* c, Unk_02047bfc_V* d);
 
     static void operator delete(void* p, size_t size) { poolFree(&mapPool, p, size, size); }
 };

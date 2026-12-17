@@ -34,9 +34,9 @@ struct Unk_020d1ff8_Owner {
 
 struct Unk_02126f2c_Info {
     u8 unk_00[8];
-    u8 unk_08;
-    u8 unk_09;
-    u8 unk_0A;
+    u8 sx;  // See src/unk_020986dc.cpp (TrackPieceShape). Was unk_08.
+    u8 sy;  // See TrackPieceShape. Was unk_09.
+    u8 sz;  // See TrackPieceShape. Was unk_0A.
 };
 
 extern "C" {
@@ -56,11 +56,11 @@ struct TrackPieceCatalog {
 // the store for the first row and before it for the other two, is what gives the ROM's order of the zero stores.
 #define UNK_020D1FF8_MTX(m, p)                                                                         \
     Unk_02126f2c_Info* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->unk_04); \
-    int w = info->unk_08;                                                            \
-    int d = info->unk_0A;                                                            \
+    int w = info->sx;                                                            \
+    int d = info->sz;                                                            \
     if ((p)->unk_9C == 1 || (p)->unk_9C == 3) {                                      \
-        w = info->unk_0A;                                                            \
-        d = info->unk_08;                                                            \
+        w = info->sz;                                                            \
+        d = info->sx;                                                            \
     }                                                                                \
     fx64 t = (fx32)(w * FX32_ONE + 0.5);                                                          \
     (m)._00 = (fx32)((t * (16 * FX32_ONE) + 0x800) >> FX32_SHIFT);                                \
@@ -70,7 +70,7 @@ struct TrackPieceCatalog {
     (m)._20 = 0;                                                                                  \
     (m)._21 = 0;                                                                                  \
     (m)._22 = (fx32)((t * (16 * FX32_ONE) + 0x800) >> FX32_SHIFT);                                \
-    t = (fx32)(info->unk_09 * FX32_ONE + 0.5);                                                    \
+    t = (fx32)(info->sy * FX32_ONE + 0.5);                                                    \
     (m)._10 = 0;                                                                                  \
     (m)._12 = 0;                                                                                  \
     (m)._11 = (fx32)((t * (8 * FX32_ONE) + 0x800) >> FX32_SHIFT);                                 \

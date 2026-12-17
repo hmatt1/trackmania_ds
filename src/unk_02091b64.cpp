@@ -30,13 +30,13 @@ template <class T> struct RumblePakHolder {
 // EVIDENCE: startRumble copies it into a VIBPulseState (pulse_num, on_time/off_time, repeat_num, rest_time) for
 //   VIB_StartPulse. Was Unk_02091cd0_Pulses.
 struct RumblePulses {
-    u32 unk_00;  // how many pulses
+    u32 pulseNum;  // EVIDENCE: VIBPulseState pulse_num (startRumble). Was unk_00.
     struct {
-        u32 unk_00;  // on
-        u32 unk_04;  // off
-    } unk_04[VIB_PULSE_NUM_MAX];
-    u32 unk_34;  // repeat
-    u32 unk_38;  // rest
+        u32 onTime;  // EVIDENCE: on_time * 100 (startRumble). Was unk_00.
+        u32 offTime;  // EVIDENCE: off_time * 100. Was unk_04.
+    } pulses[VIB_PULSE_NUM_MAX];  // EVIDENCE: each pulse's on and off time (startRumble). Was unk_04.
+    u32 repeatNum;  // EVIDENCE: VIBPulseState repeat_num (0: no end). Was unk_34.
+    u32 restTime;  // EVIDENCE: rest_time * 100. Was unk_38.
 };
 
 // The interface. No destructor of its own: with a user-declared one its copies come after the base's.
@@ -52,7 +52,9 @@ struct RumblePakBase : RumblePakHolder<RumblePakBase> {
 //   VIB_IsCartridgeEnabled, VIB_SetCartridgePulloutCallback(onPulledOut), VIB_End in the destructor. NitroMain makes
 //   it (getInstance) and calls init. Was Unk_02091c98; rumblePakInstance was data_020ffc4c.
 struct RumblePak : RumblePakBase {
-    u8 unk_04;  // a Rumble Pak is in
+    // EVIDENCE: VIB_IsCartridgeEnabled at construction; onPulledOut clears it; startRumble does nothing
+    //   without it; isInserted returns it. Was unk_04.
+    u8 inserted;
 
     RumblePak();
     virtual ~RumblePak();
@@ -79,9 +81,9 @@ RumblePak* rumblePakInstance;
 
 
 RumblePak::RumblePak() {
-    unk_04 = 0;
+    inserted = 0;
     if (VIB_IsCartridgeEnabled()) {
-        unk_04 = 1;
+        inserted = 1;
     }
 }
 
@@ -93,14 +95,14 @@ void RumblePak::init() {
 }
 
 void RumblePak::startRumble(const RumblePulses* p) {
-    if (unk_04) {
+    if (inserted) {
         VIBPulseState st;
-        st.pulse_num = p->unk_00;
-        st.rest_time = p->unk_38 / 100;
-        st.repeat_num = p->unk_34;
+        st.pulse_num = p->pulseNum;
+        st.rest_time = p->restTime / 100;
+        st.repeat_num = p->repeatNum;
         for (u32 i = 0; i < st.pulse_num; i++) {
-            st.on_time[i] = p->unk_04[i].unk_00 / 100;
-            st.off_time[i] = p->unk_04[i].unk_04 / 100;
+            st.on_time[i] = p->pulses[i].onTime / 100;
+            st.off_time[i] = p->pulses[i].offTime / 100;
         }
         VIB_StartPulse(&st);
     }
@@ -109,6 +111,6 @@ void RumblePak::startRumble(const RumblePulses* p) {
 void RumblePak::stopRumble() { VIB_StopPulse(); }
 
 // The Rumble Pak was pulled out.
-void RumblePak::onPulledOut() { getInstance()->unk_04 = 0; }
+void RumblePak::onPulledOut() { getInstance()->inserted = 0; }
 
-u8 RumblePak::isInserted() { return unk_04; }
+u8 RumblePak::isInserted() { return inserted; }

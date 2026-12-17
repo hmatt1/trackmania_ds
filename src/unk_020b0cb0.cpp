@@ -73,7 +73,7 @@ QuickRace::QuickRace() : RaceState(0x59) {
 
 void QuickRace::enter(int arg) {
     unk_10 = 100;
-    unk_23 = 1;
+    restartAllowed = 1;
     finishHandled = 0;
     if (arg == 47) {
         restart(TRUE);
@@ -97,7 +97,7 @@ void QuickRace::update(int arg) {
     updateRace(p, arg);
     if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(playerManager, 3);
-        if (e->unk_D4->unk_16) {
+        if (e->recording->atEnd) {
             e->reset();
             raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
@@ -134,10 +134,10 @@ void QuickRace::update(int arg) {
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
         }
-        unk_23 = 0;
+        restartAllowed = 0;
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current == this) {
-            unk_23 = 1;
+            restartAllowed = 1;
             raceHudHideBottom(raceHud);
             stateMachine->setNextState(47);
             finished = 0;
@@ -147,5 +147,5 @@ void QuickRace::update(int arg) {
 }
 
 BOOL QuickRace::canRestart() {
-    return unk_23;
+    return restartAllowed;
 }

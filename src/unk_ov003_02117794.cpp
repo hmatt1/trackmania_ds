@@ -93,8 +93,8 @@ void DeleteDataScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayou
     } else {
         items->push_back(FrontEndMenuItem("DeleteDataYes", 0xd, 0, 0, 0, 0));
     }
-    p->unk_30 = FX32_CONST(150);
-    p->unk_34 = FX32_CONST(11);
+    p->itemTextX = FX32_CONST(150);
+    p->itemTextY = FX32_CONST(11);
     p->backScreen = backScreen;
     p->hasBack = 1;
     p->backFade = 0;

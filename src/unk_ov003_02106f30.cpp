@@ -60,17 +60,17 @@ void frontEndCyclePalette(FrontEndScreen* p);
 // A piece of the track (message 0x14): its size in all, and its number (low byte) and the sender's (high byte).
 // REVISIT: only the fields read here.
 struct Unk_ov003_021083cc_Msg {
-    s32 unk_00;  // 0x14
-    u16 unk_04;
-    u16 unk_06;
+    s32 type;  // See src/unk_02098398.cpp (TrackDataPiece; 20). Was unk_00.
+    u16 dataSize;  // See TrackDataPiece: the track's size. Was unk_04.
+    u16 index;  // See TrackDataPiece; here the piece in the low byte, the sender in the high byte. Was unk_06.
     u8 unk_08;
-    u8 unk_09[0x100];
+    u8 data[0x100];  // See TrackDataPiece. Was unk_09.
 };
 
 // The answer when all eight pieces are in (message 0x15).
 struct Unk_ov003_021083cc_Ack {
-    s32 unk_00;
-    u16 unk_04;
+    s32 type;  // See src/unk_02098398.cpp (TrackDataAck; 21). Was unk_00.
+    u16 pieces;  // See TrackDataAck. Was unk_04.
 };
 
 // A player's name (as Profile::name).
@@ -200,8 +200,8 @@ void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     linkIconAlways = 1;
     linkIconVisible = 1;
-    unk_31 = 1;
-    unk_32 = 0;
+    hasWaitIcon = 1;
+    waitIconVisible = 0;
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     chooseGameText = makeTextByName(m, "NetChooseGameData", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
     chooseGameText->setVisible(0);
@@ -367,7 +367,7 @@ void ReceiveTrackScreen::startSearch() {
     chooseGameText->setVisible(0);
     waitChooseText->setVisible(0);
     linkIconVisible = 1;
-    unk_32 = 1;
+    waitIconVisible = 1;
     chosenKey = -1;
     done = 0;
     screenState = 0;
@@ -447,23 +447,23 @@ BOOL ReceiveTrackScreen::receiveTrackPieces() {
     u32 from;
     Unk_ov003_021083cc_Msg* msg;
     while ((msg = (Unk_ov003_021083cc_Msg*)networkLink->receive(&from, &size)) != 0) {
-        if (msg->unk_00 == 0x14) {
-            s32 sender = msg->unk_06 >> 8;
-            u32 piece = msg->unk_06 & 0xff;
+        if (msg->type == 0x14) {
+            s32 sender = msg->index >> 8;
+            u32 piece = msg->index & 0xff;
             if (pieceSender != sender) {
                 piecesReceived = 0;
             }
             pieceSender = sender;
             piecesReceived |= 1 << piece;
-            trackSize = msg->unk_04;
-            memcpy(trackData + piece * 0x100, msg->unk_09, 0x100);
+            trackSize = msg->dataSize;
+            memcpy(trackData + piece * 0x100, msg->data, 0x100);
         }
         networkLink->release();
     }
     if (piecesReceived == 0xff) {
         Unk_ov003_021083cc_Ack ack;
-        ack.unk_00 = 0x15;
-        ack.unk_04 = 0xff;
+        ack.type = 0x15;
+        ack.pieces = 0xff;
         networkLink->send(&ack, 8, 0);
         completeCount++;
     } else if (!networkLink->isConnected()) {

@@ -1,7 +1,6 @@
 // PaletteSlots: the graphics manager's palette slots (0x06c: OBJ, 0x294: BG; [0] main, [1] sub). Sixteen slots of
-// 16 colours each in the palette memory at unk_108, shared by count: unk_000 says which palette (an MapPalette
-// and one of its 16) a slot holds, unk_0C0 links the free slots, unk_100 is the first free one and unk_104 how many
-// are taken. src/unk_02078244.cpp has the functions (C names: the graphics manager declares them so).
+// 16 colours each in paletteMemory, shared by count: slots says which palette (a MapPalette and one of its 16) a
+// slot holds, nextFree links the free slots, firstFree is the first free one and takenCount how many are taken. src/unk_02078244.cpp has the functions (C names: the graphics manager declares them so).
 // EVIDENCE: sixteen 16-colour palette slots in one palette memory, shared by count (the graphics manager's
 //   objPalettes / bgPalettes on HW_OBJ_PLTT, HW_BG_PLTT, ...). Was Unk_0207841c; PaletteSlot was Unk_0207841c_E.
 #ifndef UNK_0207841C_H
@@ -12,21 +11,21 @@
 struct MapPalette;
 
 struct PaletteSlot {
-    void* unk_00;  // the palette object
-    s32 unk_04;    // which of its palettes
-    s32 unk_08;    // how many use the slot
+    void* key;  // EVIDENCE: the palette object the slot holds (paletteSlotsAdd's key; Acquire compares it). Was unk_00.
+    s32 paletteIndex;  // EVIDENCE: which of its 16 palettes (paletteSlotsAdd's id). Was unk_04.
+    s32 users;  // EVIDENCE: Acquire counts it up, Release down and frees the slot at 0. Was unk_08.
 };
 
 struct PaletteSlots {
     PaletteSlots();
     ~PaletteSlots();
-    PaletteSlot unk_000[16];
-    s32 unk_0C0[16];
-    s32 unk_100;
-    s32 unk_104;
-    u16* unk_108;
+    PaletteSlot slots[16];  // EVIDENCE: what each slot holds (paletteSlotsAdd/Acquire/Release). Was unk_000.
+    s32 nextFree[16];  // EVIDENCE: the free list's links (Release pushes, Add pops; Init: i + 1). Was unk_0C0.
+    s32 firstFree;  // EVIDENCE: the first free slot (paletteSlotsAdd takes it). Was unk_100.
+    s32 takenCount;  // EVIDENCE: the slots taken (16: none left, paletteSlotsAdd fails). Was unk_104.
+    u16* paletteMemory;  // EVIDENCE: the palette memory (paletteSlotsInit's pltt); slot i is 16 colours at i * 16. Was unk_108.
     u8 unk_10C[4];
-    u8 unk_110;  // set by paletteSlotsTakeAll: all 16 slots taken (unk_104 = 16)
+    u8 allTaken;  // EVIDENCE: set by paletteSlotsTakeAll: all 16 slots taken (takenCount = 16). Was unk_110.
 };
 
 extern "C" {

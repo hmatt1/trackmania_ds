@@ -61,7 +61,7 @@ void Profile::reset() {
     unk_0D = 1;
     unk_0E = 0;
     rumble = 1;
-    unk_10 = 1;
+    mainOnTop = 1;
     for (int i = 0; i < 3; i++) {
         cameras[i] = 0;
     }
@@ -119,7 +119,7 @@ void Profile::load(SaveReader* r) {
     unk_0D = r->readBits(1) ? 1 : 0;
     unk_0E = r->readBits(1) ? 1 : 0;
     rumble = r->readBits(1) ? 1 : 0;
-    unk_10 = r->readBits(1) ? 1 : 0;
+    mainOnTop = r->readBits(1) ? 1 : 0;
     for (int i = 0; i < 3; i++) {
         cameras[i] = r->readBits(2);
     }
@@ -174,7 +174,7 @@ void Profile::save(SaveWriter* w) {
     w->writeByteBits(unk_0D, 1);
     w->writeByteBits(unk_0E, 1);
     w->writeByteBits(rumble, 1);
-    w->writeByteBits(unk_10, 1);
+    w->writeByteBits(mainOnTop, 1);
     for (int i = 0; i < 3; i++) {
         w->writeByteBits(cameras[i], 2);
     }

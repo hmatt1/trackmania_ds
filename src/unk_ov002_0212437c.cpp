@@ -52,10 +52,10 @@ struct TrackPiece {
     Unk_0210a098_GridPos gridPos; // grid x, y, z See src/unk_ov002_02106a20.cpp. Was unk_34.
     u8 unk_40[0x5c];
     u8 rotation;        // rotation (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9c.
-    u8 unk_9d;
-    u8 unk_9e;
+    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9d.
+    u8 raised;  // See src/unk_ov002_02106a20.cpp. Was unk_9e.
     u8 fixed;         // See src/unk_ov002_02106a20.cpp. Was unk_9F.
-    u8 unk_a0;
+    u8 hasLowModel;  // See src/unk_ov002_02106a20.cpp. Was unk_a0.
     u8 unk_a1;
     u8 fullEnvCost;  // See src/unk_ov002_02106a20.cpp. Was unk_a2.
     u8 unk_a3;

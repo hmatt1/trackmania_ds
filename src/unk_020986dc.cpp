@@ -209,7 +209,7 @@ struct RaceTrack {
     u8 unk_0000[4];
     TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
     u8 unk_0004_end[0x248d - 0x04 - sizeof(TrackInfo)];
-    u8 unk_248D;  // NOTE: see src/unk_ov002_021134b8.cpp
+    u8 detailFollowsCamera;  // See src/unk_ov002_021134b8.cpp. Was unk_248D.
     u8 unk_248E[0x24a4 - 0x248e];
     s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
     u8 unk_24A8[8];
@@ -2307,7 +2307,7 @@ void TrackEditor::toggleTestDrive() {
     if (p598->replayMode == 0) {
         playerManagerGetLocalPlayer(playerManager)->setActive(1);
     }
-    p598->unk_248D = 1;
+    p598->detailFollowsCamera = 1;
     MIi_CpuCopyFast(&application->getLayer(0)->camera->matrix, savedCamera, 0x30);
     testDrive->startTestDrive();
     CameraManager* items = cameraManager;
@@ -2645,7 +2645,7 @@ void TrackEditor::makeDefaultName() {
 #include <nitro/code32.h>
 // Overlay 2's vtable (0x0212dcd8) and PuzzleTestDrive's (0x020e2ec8, src/unk_020b1070.cpp) have this in their vf11 slots.
 BOOL EditorTestDrive::canRestart() {
-    return unk_23;
+    return restartAllowed;
 }
 
 BOOL TrackEditor::canRestart() {

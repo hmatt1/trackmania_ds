@@ -68,8 +68,8 @@ HostSettingsWaitScreen::HostSettingsWaitScreen() : FrontEndScreen(0x3b) {}
 
 void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory* m = uiFactory;
-    unk_31 = 1;
-    unk_32 = 1;
+    hasWaitIcon = 1;
+    waitIconVisible = 1;
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "MultiCardTitle"));
     b.ptr->addNode(makeText(m, networkGame->getPlayerName(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
                                        FX32_CONST(252)));

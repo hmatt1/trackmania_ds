@@ -70,7 +70,7 @@ PlatformRace::PlatformRace() : RaceState(0x5a) {
 
 void PlatformRace::enter(int arg) {
     unk_10 = 100;
-    unk_23 = 1;
+    restartAllowed = 1;
     finishHandled = 0;
     fadingOut = 0;
     raceHudSetGhostChoice(raceHud, 0);
@@ -82,7 +82,7 @@ void PlatformRace::enter(int arg) {
         firstStart = 1;
         recordingManager->startRecordingIn(0, 0);
         u32 none = 0;  // REVISIT: a local 0 for the ROM's unsigned "> 0" (bls); a literal gives "!= 0"
-        if (playerManager->unk_28 > none) {
+        if (playerManager->ghostCount > none) {
             playerManagerGetGhost(playerManager, 0)->setActive(0);
         }
     } else {
@@ -106,7 +106,7 @@ void PlatformRace::update(int arg) {
     updateRace(p, arg);
     if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(players, 0);
-        if (e->unk_D4->unk_16) {
+        if (e->recording->atEnd) {
             e->reset();
             raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
@@ -134,10 +134,10 @@ void PlatformRace::update(int arg) {
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
         }
-        unk_23 = 0;
+        restartAllowed = 0;
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current == this) {
-            unk_23 = 1;
+            restartAllowed = 1;
             fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             finished = 0;
@@ -156,5 +156,5 @@ void PlatformRace::restart(BOOL arg) {
 }
 
 BOOL PlatformRace::canRestart() {
-    return unk_23;
+    return restartAllowed;
 }

@@ -27,12 +27,12 @@
 // unit uses: its two parts' backgrounds (0x18 bytes each, unk_08 the fade left).
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 unk_08;
+    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 struct BackgroundFader {
     virtual ~BackgroundFader();
-    BackgroundFaderScreen unk_04[2];
+    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04.
 };
 
 // src/unk_020437a0.cpp: a timer (fx32 seconds) and its direction.
@@ -134,7 +134,7 @@ void SplashScreen::update(int arg) {
     updateBackgroundFades(f);
     switch (phase) {
     case 0:
-        if (!brightnessFade->fading && f->unk_04[0].unk_08 <= 0 && f->unk_04[1].unk_08 <= 0) {
+        if (!brightnessFade->fading && f->screens[0].fadeLeft <= 0 && f->screens[1].fadeLeft <= 0) {
             phase = 1;
         }
         break;
@@ -219,20 +219,20 @@ void SplashScreen::showPage(const Rec* rec, BOOL fade) {
         v->play();
     } else if (rec->image != "") {
         if (fade) {
-            fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(rec->image), 0x13);
+            fadeToBackground(f, &f->screens[0], NameId<MapNames>(rec->image), 0x13);
         } else {
-            showBackground(f, &f->unk_04[0], NameId<MapNames>(rec->image), -1);
+            showBackground(f, &f->screens[0], NameId<MapNames>(rec->image), -1);
         }
     } else {
-        removeBackgrounds(f, &f->unk_04[0]);
+        removeBackgrounds(f, &f->screens[0]);
     }
     if (rec->subImage != "") {
         if (fade) {
-            fadeToBackground(f, &f->unk_04[1], NameId<MapNames>(rec->subImage), 0x13);
+            fadeToBackground(f, &f->screens[1], NameId<MapNames>(rec->subImage), 0x13);
         } else {
-            showBackground(f, &f->unk_04[1], NameId<MapNames>(rec->subImage), -1);
+            showBackground(f, &f->screens[1], NameId<MapNames>(rec->subImage), -1);
         }
     } else {
-        removeBackgrounds(f, &f->unk_04[1]);
+        removeBackgrounds(f, &f->screens[1]);
     }
 }

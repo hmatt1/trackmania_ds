@@ -176,7 +176,7 @@ struct SoundSystem : SoundSystemBase {
             NNS_SndHandleReleaseSeq(&e.unk_04.seq);
             e.unk_00.slot = 0xfe;
             e.unk_00.serial = 0;
-            e.unk_0C_1 = 0;
+            e.stopPending = 0;
             soundPlaySlots.moveToList(0, i);
         }
     }

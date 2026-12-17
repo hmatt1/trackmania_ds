@@ -50,7 +50,9 @@ struct RaceState : GameState {
     u8 unk_20;
     u8 finished;  // EVIDENCE: set when the last lap or checkpoint is done (with 0x0211d078 on the HUD); update stops. Was unk_21.
     u8 unk_22;
-    u8 unk_23;  // QuickRace::canRestart returns it (src/unk_020b0cb0.cpp)
+    // EVIDENCE: the subclasses' canRestart returns it (QuickRace, PlatformRace, RaceModeRace, EditorTestDrive; as
+    //   HotSeatRace's restartAllowed): set on enter, cleared from the finish until the next state. Was unk_23.
+    u8 restartAllowed;
     VecFx32 respawnPosition;  // EVIDENCE: onCheckpoint: the checkpoint piece's place; restart(FALSE) puts the car there. Was unk_24.
     VecFx32 respawnDirection;  // EVIDENCE: onCheckpoint: the piece's direction turned by its rotation; passed with respawnPosition. Was unk_30.
     s32 respawnCheckpoint;  // EVIDENCE: onCheckpoint's piece index; restart(FALSE) passes it to 0x02115730. Was unk_3C.

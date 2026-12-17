@@ -15,11 +15,11 @@ Trigger::Trigger(const char* name, const MtxFx43* m) : name(name) {
     insideMask = 0;
     // REVISIT: the ROM reads the halfword and masks it (ldrh; and ~0xffff; orr 0xffff) where a plain store would
     // do; a field macro or a 16-bit field of a wider packed struct in the original? Written out, it matches.
-    unk_7C = (unk_7C & ~0xffff) | 0xffff;
+    cullIndex = (cullIndex & ~0xffff) | 0xffff;
     enabled = 1;
     unk_7E_1 = 0;
     markerVisible = 0;
-    unk_7E_3 = 0;
+    cameraTrigger = 0;
     unk_7E_4 = 0;
 }
 
@@ -33,8 +33,8 @@ void Trigger::setMatrix(const MtxFx43* m) {
     MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
 }
 
-void Trigger::func_020a6104(u8 b) {
-    unk_7E_3 = b;
+void Trigger::setCameraTrigger(u8 b) {
+    cameraTrigger = b;
 }
 
 void Trigger::setMarkerVisible(u8 b) {
@@ -48,6 +48,6 @@ void Trigger::reset() {
     markerVisible = 0;
 }
 
-void Trigger::func_020a60a0(u16 v) {
-    unk_7C = v;
+void Trigger::setCullIndex(u16 v) {
+    cullIndex = v;
 }

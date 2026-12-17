@@ -468,7 +468,7 @@ u32 SoundSystem::playWave(const Unk_02060e30_Name& name, u32 index) {
     }
     NNS_SndWaveOutStart(e->unk_04.wave, w->param.format, w->samples, w->param.loopflag, w->param.loopstart,
                         w->param.looplen, w->param.rate, 0x7f, 0x8000, 0x40);
-    e->unk_10 = frame;
+    e->startFrame = frame;
     return *(u32*)&e->unk_00;
 }
 
@@ -487,7 +487,7 @@ u32 SoundSystem::play(const Unk_02060e30_Name& name) {
         return noHandle();
     }
         setVolume(*(u32*)&e->unk_00, 0x7f);
-        e->unk_10 = frame;
+        e->startFrame = frame;
         return *(u32*)&e->unk_00;
 }
 
@@ -508,7 +508,7 @@ u32 SoundSystem::playStream(const Unk_02060e30_Name& name, u8 b, int fade) {
     if (fade > 0) {
         NNS_SndArcStrmMoveVolume(&e->unk_04.strm, 0x7f, secondsToFrames(fade));
     }
-    e->unk_10 = frame;
+    e->startFrame = frame;
     return *(u32*)&e->unk_00;
 }
 
@@ -534,7 +534,7 @@ u32 SoundSystem::playSequence(const Unk_02060e30_Name& name, int fade) {
             NNS_SndPlayerMoveVolume(&e->unk_04.seq, 0x7f, secondsToFrames(fade));
         }
         NNS_SndPlayerSetPlayerPriority(&e->unk_04.seq, 0x7f);
-        e->unk_10 = frame;
+        e->startFrame = frame;
         return *(u32*)&e->unk_00;
 }
 
@@ -562,12 +562,12 @@ u32 SoundSystem::stop(u32 h, int fade) {
         NNS_SndWaveOutStop(e->unk_04.wave);
         NNS_SndWaveOutFreeChannel(e->unk_04.wave);
     } else {
-        if (frame - e->unk_10 < 8) {
-            e->unk_0C_1 = 1;
+        if (frame - e->startFrame < 8) {
+            e->stopPending = 1;
             return noHandle();
         }
-        e->unk_0C_1 = 0;
-        e->unk_10 = 0;
+        e->stopPending = 0;
+        e->startFrame = 0;
         h2 = &e->unk_04.seq;
         SNDPlayerInfo info;
         NNS_SndPlayerReadDriverPlayerInfo(h2, &info);
@@ -611,8 +611,8 @@ void SoundSystem::stopAll(int fade) {
 void SoundSystem::pauseAll() {
     for (u32 i = soundPlaySlots.nextOf(1); i != 1;) {
         SoundPlaySlot& e = soundPlaySlots.nodes[i];
-        if (!e.unk_0C_0) {
-            e.unk_0C_0 = 1;
+        if (!e.paused) {
+            e.paused = 1;
             if (e.unk_00.type == 3) {
                 streamPos = NNS_SndArcStrmGetCurrentPlayingPos(&e.unk_04.strm);
                 NNS_SndArcStrmStop(&e.unk_04.strm, 0);
@@ -629,8 +629,8 @@ void SoundSystem::resumeAll() {
     if (paused != 0) {
         for (u32 i = soundPlaySlots.nextOf(1); i != 1;) {
             SoundPlaySlot& e = soundPlaySlots.nodes[i];
-            if (e.unk_0C_0) {
-                e.unk_0C_0 = 0;
+            if (e.paused) {
+                e.paused = 0;
                 if (e.unk_00.type == 3) {
                     NNS_SndArcStrmStart(&e.unk_04.strm, streamNo, streamPos);
                 } else if (e.unk_00.type != 5) {
@@ -648,31 +648,31 @@ void SoundSystem::setPan(u32 h, int pan) {
         SoundId id;
         *(u32*)&id = h;
         SoundPlaySlot& e = soundPlaySlots.nodes[id.slot];
-        e.unk_0B = Unk_MIN(Unk_MAX(pan, -0x80), 0x7f);
-        s8 p = e.unk_0B;
+        e.pan = Unk_MIN(Unk_MAX(pan, -0x80), 0x7f);
+        s8 p = e.pan;
         switch (id.type) {
         case 1:
         case 2:
-            if (p != e.unk_0A) {
+            if (p != e.appliedPan) {
                 NNS_SndPlayerSetTrackPan(&e.unk_04.seq, 0xffff, p);
-                e.unk_0A = p;
+                e.appliedPan = p;
             }
             break;
         case 3:
-            if (p != e.unk_0A) {
+            if (p != e.appliedPan) {
                 if (streamChannels == 1) {
                     NNS_SndArcStrmSetChannelPan(&e.unk_04.strm, 0, (p + 0x80) >> 1);
                 } else {
                     NNS_SndArcStrmSetChannelPan(&e.unk_04.strm, 0, p < 0 ? 0 : p);
                     NNS_SndArcStrmSetChannelPan(&e.unk_04.strm, 1, p < 0 ? p + 0x7f : 0x7f);
                 }
-                e.unk_0A = p;
+                e.appliedPan = p;
             }
             break;
         case 5:
-            if (p != e.unk_0A) {
+            if (p != e.appliedPan) {
                 NNS_SndWaveOutSetPan(e.unk_04.wave, (p + 0x80) >> 1);
-                e.unk_0A = p;
+                e.appliedPan = p;
             }
             break;
         }
@@ -684,7 +684,7 @@ void SoundSystem::setVolume(u32 h, int volume) {
         SoundId id;
         *(u32*)&id = h;
         SoundPlaySlot* e = &soundPlaySlots.nodes[id.slot];
-        e->unk_09 = Unk_MIN(Unk_MAX(volume, 0), 0x7f);
+        e->volume = Unk_MIN(Unk_MAX(volume, 0), 0x7f);
         applyVolume(e);
     }
 }
@@ -723,35 +723,35 @@ void SoundSystem::setTempo(u32 h, int tempo) {
 void SoundSystem::applyVolume(SoundPlaySlot* e) {
     switch (e->unk_00.type) {
     case 1: {
-        s8 v = (e->unk_09 * sfxVolume + 0x40) >> 7;
-        if (v != e->unk_08) {
+        s8 v = (e->volume * sfxVolume + 0x40) >> 7;
+        if (v != e->appliedVolume) {
             NNS_SndPlayerSetTrackVolume(&e->unk_04.seq, 0xffff, v);
-            e->unk_08 = v;
+            e->appliedVolume = v;
         }
         break;
     }
     case 2: {
-        s8 v = (e->unk_09 * musicVolume + 0x40) >> 7;
-        if (v != e->unk_08) {
+        s8 v = (e->volume * musicVolume + 0x40) >> 7;
+        if (v != e->appliedVolume) {
             NNS_SndPlayerSetTrackVolume(&e->unk_04.seq, 0xffff, v);
-            e->unk_08 = v;
+            e->appliedVolume = v;
         }
         break;
     }
     case 3: {
-        s8 v = (e->unk_09 * (streamIsMusic ? musicVolume : sfxVolume) + 0x40) >> 7;
-        if (v != e->unk_08) {
+        s8 v = (e->volume * (streamIsMusic ? musicVolume : sfxVolume) + 0x40) >> 7;
+        if (v != e->appliedVolume) {
             NNS_SndArcStrmSetChannelVolume(&e->unk_04.strm, 0, v);
             NNS_SndArcStrmSetChannelVolume(&e->unk_04.strm, 1, v);
-            e->unk_08 = v;
+            e->appliedVolume = v;
         }
         break;
     }
     case 5: {
-        s8 v = (e->unk_09 * sfxVolume + 0x40) >> 7;
-        if (v != e->unk_08) {
+        s8 v = (e->volume * sfxVolume + 0x40) >> 7;
+        if (v != e->appliedVolume) {
             NNS_SndWaveOutSetVolume(e->unk_04.wave, v);
-            e->unk_08 = v;
+            e->appliedVolume = v;
         }
         break;
     }
@@ -825,12 +825,12 @@ SoundPlaySlot* SoundSystem::allocSlot(int type) {
     } else if (type == 1 || type == 2) {
         NNS_SndHandleInit(&e->unk_04.seq);
     }
-    e->unk_09 = 0x7f;
-    e->unk_0B = 0;
-    e->unk_08 = -0x80;
-    e->unk_0A = -0x80;
-    e->unk_0C_1 = 0;
-    e->unk_0C_0 = 0;
+    e->volume = 0x7f;
+    e->pan = 0;
+    e->appliedVolume = -0x80;
+    e->appliedPan = -0x80;
+    e->stopPending = 0;
+    e->paused = 0;
     nextSerial = (nextSerial + 1) & 0xfffff;
     if (nextSerial == 0) {
         nextSerial = (nextSerial + 1) & 0xfffff;
@@ -847,9 +847,9 @@ void SoundSystem::update() {
         for (u32 i = soundPlaySlots.nextOf(1); i != 1; i = next) {
             SoundPlaySlot& e = soundPlaySlots.nodes[i];
             next = soundPlaySlots.nodes[i].next;
-            if (e.unk_0C_1 && frame - e.unk_10 >= 8) {
+            if (e.stopPending && frame - e.startFrame >= 8) {
                 stop(*(u32*)&e.unk_00, 0);
-            } else if (!e.unk_0C_0) {
+            } else if (!e.paused) {
                 if (e.unk_00.type == 3) {
                     if (!NNS_SndStrmHandleIsValid(&e.unk_04.strm)) {
                         freeSlot(i);

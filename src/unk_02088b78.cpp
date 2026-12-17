@@ -34,10 +34,10 @@ struct Unk_02088ba8_Shp {
     u32 sizeDL;
 };
 
-// What data_027e0b40 points to (src/unk_02071d9c.cpp sets it while a model is drawn): a byte per light kind at +4.
+// What data_027e0b40 points to (src/unk_02071d9c.cpp sets it while a model is drawn): a byte per light kind at +4 (VisualShader).
 struct Unk_027e0b40 {
     u8 unk_00[4];
-    s8 unk_04[3];
+    s8 lampAlpha[3];  // See src/unk_ov002_02120bf4.cpp (VisualShader lampAlpha0..2). Was unk_04.
 };
 
 extern "C" {
@@ -84,7 +84,7 @@ LampMaterial::~LampMaterial() {}
 
 void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
     Unk_02088ba8_MatAnmResult* m = rs->pMatAnmResult;
-    s8 a = data_027e0b40->unk_04[lampKind];
+    s8 a = data_027e0b40->lampAlpha[lampKind];
     m->prmPolygonAttr &= 0xc0e0ffff;
     m->prmPolygonAttr |= ((49 - lampKind) << 24) & 0x3f000000;
     m->prmPolygonAttr |= (a << 16) & 0x1f0000;
@@ -93,7 +93,7 @@ void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
 }
 
 void LampMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
-    if (data_027e0b40->unk_04[lampKind] != 0) {
+    if (data_027e0b40->lampAlpha[lampKind] != 0) {
         const Unk_02088ba8_Shp* s = (const Unk_02088ba8_Shp*)shp;
         NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
     }

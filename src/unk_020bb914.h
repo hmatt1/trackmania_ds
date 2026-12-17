@@ -93,11 +93,13 @@ struct MenuItemLayout {
     fx32 itemStep;  // EVIDENCE: the step between rows (0: the height left divided by shownCount). Was unk_1C.
     fx32 itemRightX;  // EVIDENCE: the rows' right edge (a row's x is it minus the text's width). Was unk_20.
     u8 unk_24;
-    u8 unk_25;
+    // EVIDENCE: when set makeMenus keeps itemFont 1 without measuring the item texts (else it measures them and
+    //   takes font 1 when one is over two lines high); makeMenus clears it. Was unk_25.
+    u8 fixedItemFont;
     s32 unk_28;
-    s32 unk_2C;
-    fx32 unk_30;
-    fx32 unk_34;
+    s32 itemHAlign;  // EVIDENCE: makeText's halign when makeMenus measures the item texts (2 by makeMenus). Was unk_2C.
+    fx32 itemTextX;  // EVIDENCE: makeText's x there. Was unk_30.
+    fx32 itemTextY;  // EVIDENCE: makeText's y there. Was unk_34.
 };
 
 // EVIDENCE: MenuScreen: the main program's screen of a menu of items (26 GameStates derive from it: race results,

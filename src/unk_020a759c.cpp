@@ -18,11 +18,13 @@ struct Unk_020a759c_Rec {
 //   braking (carRumbleOnBrake), when skidding fast (carRumbleOnSkid) and on hitting the bounds (carRumbleOnImpact);
 //   off unless the profile's rumble option is set (carRumbleApplyOption, carRumbleDisable). Was Unk_020a79ac.
 struct CarRumble {
-    RumblePulses unk_04;
-    s32 unk_40;  // counts down
+    RumblePulses pulses;  // EVIDENCE: the pulses carRumbleShake sets and hands to startRumble. Was unk_04.
+    // EVIDENCE: carRumbleShake starts a new rumble only while it is 0, then sets it by the kind (strip, brake, skid);
+    //   carRumbleOnImpact sets 2; shake and stop count it down. Was unk_40.
+    s32 holdFrames;
     u8 disabled;  // EVIDENCE: set by carRumbleDisable, cleared by carRumbleApplyOption when the profile has rumble on; every request is ignored while set. Was unk_44.
-    u8 unk_45;
-    u8 unk_46;
+    u8 unk_45;  // NOTE: set by carRumbleShake when it starts a rumble, cleared by carRumbleStop; nothing reads it
+    u8 unk_46;  // NOTE: set by carRumbleOnImpact, cleared by carRumbleShake; nothing reads it
 
     CarRumble();
     virtual ~CarRumble();
@@ -48,14 +50,14 @@ void carRumbleOnRumbleStrip(CarRumble* p, s32 a);
 #include <nitro/code32.h>
 
 CarRumble::CarRumble() {
-    unk_40 = 0;
+    holdFrames = 0;
     disabled = 0;
     unk_45 = 0;
-    unk_04.unk_00 = 2;
-    unk_04.unk_38 = 50000;
-    unk_04.unk_34 = 1;
+    pulses.pulseNum = 2;
+    pulses.restTime = 50000;
+    pulses.repeatNum = 1;
     for (u32 i = 0; i < 6; i++) {
-        unk_04.unk_04[i].unk_00 = unk_04.unk_04[i].unk_04 = 1500;
+        pulses.pulses[i].onTime = pulses.pulses[i].offTime = 1500;
     }
 }
 
@@ -98,7 +100,7 @@ void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
     if (a > 0x1ffff) {
         a = 0x1ffff;
     }
-    if (a > 0 && p->unk_40 == 0) {
+    if (a > 0 && p->holdFrames == 0) {
         // REVISIT: one variable for both shifts (a >> 13, then t >> 14) gives the ROM's registers; two locals do not.
         s32 n = a >> 13;
         s32 k = n + ((b != 0 || d != 0) ? 9 : 1);
@@ -113,25 +115,25 @@ void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
         if (k > 15) {
             k = 15;
         }
-        p->unk_04.unk_04[0].unk_00 = k * 100;
-        p->unk_04.unk_04[1].unk_00 = b != 0 ? 1500 : (c != 0 ? 200 : 300);
-        p->unk_04.unk_04[1].unk_04 = p->unk_04.unk_04[0].unk_04 = 1500;
-        p->unk_04.unk_38 = (b != 0 ? t >> 24 : t >> 16) + 50000;
+        p->pulses.pulses[0].onTime = k * 100;
+        p->pulses.pulses[1].onTime = b != 0 ? 1500 : (c != 0 ? 200 : 300);
+        p->pulses.pulses[1].offTime = p->pulses.pulses[0].offTime = 1500;
+        p->pulses.restTime = (b != 0 ? t >> 24 : t >> 16) + 50000;
         if (d != 0) {
-            p->unk_40 = n + 4;
+            p->holdFrames = n + 4;
         } else if (b != 0) {
-            p->unk_40 = n + 5;
+            p->holdFrames = n + 5;
         } else if (c != 0) {
-            p->unk_40 = 1;
+            p->holdFrames = 1;
         } else {
-            p->unk_40 = 2;
+            p->holdFrames = 2;
         }
-        getRumblePak()->startRumble(&p->unk_04);
+        getRumblePak()->startRumble(&p->pulses);
         p->unk_45 = 1;
         p->unk_46 = 0;
     }
-    if (p->unk_40 != 0) {
-        p->unk_40--;
+    if (p->holdFrames != 0) {
+        p->holdFrames--;
     }
 }
 
@@ -140,8 +142,8 @@ void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
 void carRumbleStop(CarRumble* p) {
     getRumblePak()->stopRumble();
     p->unk_45 = 0;
-    if (p->unk_40 != 0) {
-        p->unk_40--;
+    if (p->holdFrames != 0) {
+        p->holdFrames--;
     }
 }
 
@@ -159,12 +161,12 @@ void carRumbleOnImpact(CarRumble* p, s32 a) {
     if (a < 64) {
         return;
     }
-    p->unk_04.unk_04[0].unk_00 = p->unk_04.unk_04[0].unk_04 = 1500;
-    p->unk_04.unk_04[1].unk_00 = p->unk_04.unk_04[0].unk_04 = 1500;
-    p->unk_04.unk_38 = 50000;
-    getRumblePak()->startRumble(&p->unk_04);
+    p->pulses.pulses[0].onTime = p->pulses.pulses[0].offTime = 1500;
+    p->pulses.pulses[1].onTime = p->pulses.pulses[0].offTime = 1500;
+    p->pulses.restTime = 50000;
+    getRumblePak()->startRumble(&p->pulses);
     p->unk_46 = 1;
-    p->unk_40 = 2;
+    p->holdFrames = 2;
 }
 
 // EVIDENCE: stops and sets disabled; InGameMode::enter calls it when the profile's rumble option is off. Was

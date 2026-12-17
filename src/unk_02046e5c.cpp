@@ -1771,7 +1771,7 @@ inline void GraphicsManager::loadTextColors(int s, int a) {
             textColorPalettes[s][i] = paletteSlotsAcquire(p, fontPalette, i, 0);
             if (textColorPalettes[s][i] != -1) {
                 MIi_CpuCopy16((void*)(fontNclr + 0x28 + (i + 1) * 0x10),
-                              (u8*)p->unk_108 + textColorPalettes[s][i] * 0x20, 0x10);
+                              (u8*)p->paletteMemory + textColorPalettes[s][i] * 0x20, 0x10);
             }
         } else if (textColorPalettes[s][i] != -1) {
             paletteSlotsRelease(p, textColorPalettes[s][i]);
@@ -2374,7 +2374,7 @@ void GraphicsManager::setLinePalette(u32 a, int b, const NameId<MapNames>& id, u
     if (a == 0) {
         a = 0x200;
     }
-    u16* pal = sub ? bgPalettes[1].unk_108 : bgPalettes[0].unk_108;
+    u16* pal = sub ? bgPalettes[1].paletteMemory : bgPalettes[0].paletteMemory;
     LinePaletteTransfer* found = 0;
     BOOL same = FALSE;
     for (u32 i = 0; i < 3; i++) {
@@ -2604,7 +2604,7 @@ void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which)
     SpritePaletteView* o = static_cast<SpritePaletteView*>(h.p.ptr);
     if (h.p.ptr != 0) {
         if (h.p.ptr != 0 && o->paletteData != 0 && o->paletteData->unk_0C != 0) {
-            MIi_CpuCopy16(o->paletteData->unk_0C, t.unk_108, 0x200);
+            MIi_CpuCopy16(o->paletteData->unk_0C, t.paletteMemory, 0x200);
         }
         if (which) {
             data_027e089c = 2;
@@ -2624,8 +2624,8 @@ void GraphicsManager::clearSpritePalette(BOOL which) {
 
 void GraphicsManager::setMapColor(Visual2dMap* p, u32 i, u16 v) {
     if (p == 0) {
-        bgPalettes[1].unk_108[i] = v;
-        bgPalettes[0].unk_108[i] = v;
+        bgPalettes[1].paletteMemory[i] = v;
+        bgPalettes[0].paletteMemory[i] = v;
         return;
     }
     Visual2dTileMapContext* q = (Visual2dTileMapContext*)p->context;

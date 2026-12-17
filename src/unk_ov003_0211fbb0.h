@@ -45,15 +45,20 @@ struct FrontEndScreen : GameState {
     // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp).
     u8 linkIconAlways;  // EVIDENCE: makeLinkIcon makes it even when networkLink->isConnected() is false. Was unk_2F.
     u8 linkIconVisible;  // EVIDENCE: update copies it to the icon's sprite's visible. Was unk_30.
-    u8 unk_31;  // a second sprite (0xa1) in the second menu
-    u8 unk_32;  // the second sprite is shown
-    s32 unk_34;  // the second sprite's frame counter (vf4)
+    // EVIDENCE: hasWaitIcon..waitIcon: makeLinkIcon also makes sprite entry 0xa1 at (116, 163) in the item menu when
+    //   hasWaitIcon (waitIcon); update cycles its cells 0..2 every 13 frames (waitIconTimer) and shows it as
+    //   waitIconVisible says. The network screens (NetworkLobbyScreen, SendTrackScreen, ...) set hasWaitIcon and show it
+    //   once they start the wireless session (startParent / startChild) and hide it when it ends (SendTrackScreen's
+    //   "NetShareComplete"). Were unk_31, unk_32, unk_34, unk_4C.
+    u8 hasWaitIcon;
+    u8 waitIconVisible;  // EVIDENCE: see hasWaitIcon. Was unk_32.
+    s32 waitIconTimer;  // EVIDENCE: see hasWaitIcon. Was unk_34.
     s32 topCycleTimer;  // EVIDENCE: cycleTopBackground's frame counter (changes the top background at 1000). Was unk_38.
     s32 topBackgroundIndex;  // EVIDENCE: cycleTopBackground's top background (0..2, data_ov003_02124b68). Was unk_3C.
     Unk_Ptr<Menu> titleMenu;  // EVIDENCE: getTitleMenu returns it (makeMenus' first). Was unk_40.
     Unk_Ptr<Menu> itemMenu;  // EVIDENCE: getItemMenu returns it (makeMenus' second). Was unk_44.
     Unk_Ptr<MenuNode> linkIcon;  // EVIDENCE: see linkIconPos. Was unk_48.
-    Unk_Ptr<MenuNode> unk_4C;  // the second sprite
+    Unk_Ptr<MenuNode> waitIcon;  // EVIDENCE: see hasWaitIcon. Was unk_4C.
     s32 paletteTimer;  // EVIDENCE: frontEndCyclePalette steps every fourth frame, as MenuScreen's. Was unk_50.
     s32 paletteStep;  // EVIDENCE: frontEndCyclePalette's colour (0..15). Was unk_54.
 
@@ -117,11 +122,13 @@ struct FrontEndMenuItemLayout {
     fx32 itemStep;  // EVIDENCE: the step between rows (0: the height left divided by shownCount). Was unk_1C.
     fx32 itemRightX;  // EVIDENCE: the rows' right edge (a row's x is it minus the text's width). Was unk_20.
     u8 unk_24;
-    u8 unk_25;
+    // EVIDENCE: when set makeMenus keeps itemFont 1 without measuring the item texts (else it measures them and
+    //   takes font 1 when one is over two lines high); makeMenus clears it. Was unk_25.
+    u8 fixedItemFont;
     s32 unk_28;
-    s32 unk_2C;
-    fx32 unk_30;
-    fx32 unk_34;
+    s32 itemHAlign;  // EVIDENCE: makeText's halign when makeMenus measures the item texts (2 by makeMenus). Was unk_2C.
+    fx32 itemTextX;  // EVIDENCE: makeText's x there. Was unk_30.
+    fx32 itemTextY;  // EVIDENCE: makeText's y there. Was unk_34.
     Unk_Vec2 rowSpritePos;  // EVIDENCE: where addItemSprites puts each row's sprite 0x82 (makeMenus: data_ov003_02126e68). Was unk_38.
 };
 

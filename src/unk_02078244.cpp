@@ -23,7 +23,7 @@ u32 data_027e089c;
 }
 #include <nitro/dtcm_end.h>
 
-PaletteSlots::PaletteSlots() : unk_108(0), unk_110(0) {}
+PaletteSlots::PaletteSlots() : paletteMemory(0), allTaken(0) {}
 
 PaletteSlots::~PaletteSlots() {}
 
@@ -31,21 +31,21 @@ extern "C" {
 
 void paletteSlotsInit(PaletteSlots* p, void* pltt) {
     for (int i = 0; i < 16; i++) {
-        p->unk_0C0[i] = i + 1;
+        p->nextFree[i] = i + 1;
     }
-    p->unk_108 = (u16*)pltt;
-    p->unk_104 = 0;
-    p->unk_100 = 0;
-    MI_CpuClearFast(p->unk_000, sizeof(p->unk_000));
+    p->paletteMemory = (u16*)pltt;
+    p->takenCount = 0;
+    p->firstFree = 0;
+    MI_CpuClearFast(p->slots, sizeof(p->slots));
 }
 
-void paletteSlotsClose(PaletteSlots* p) { p->unk_108 = 0; }
+void paletteSlotsClose(PaletteSlots* p) { p->paletteMemory = 0; }
 
 s32 paletteSlotsAcquire(PaletteSlots* p, MapPalette* q, int i, u8 b) {
-    PaletteSlot* e = p->unk_000;
+    PaletteSlot* e = p->slots;
     for (int k = 0; k < 16; e++, k++) {
-        if (e->unk_00 == q && e->unk_04 == i) {
-            e->unk_08++;
+        if (e->key == q && e->paletteIndex == i) {
+            e->users++;
             return k;
         }
     }
@@ -60,32 +60,32 @@ s32 paletteSlotsAcquire(PaletteSlots* p, MapPalette* q, int i, u8 b) {
 // the pragma stands for whatever kept it out of line in the original (another caller the link removed?).
 #pragma auto_inline off
 s32 paletteSlotsAdd(PaletteSlots* p, void* key, s32 id, const void* src, u8 any) {
-    if (p->unk_104 == 16) {
+    if (p->takenCount == 16) {
         return -1;
     }
-    s32 i = p->unk_100;
+    s32 i = p->firstFree;
     if (any == 0 && i == 0) {
-        i = p->unk_0C0[i];
-        p->unk_0C0[0] = p->unk_0C0[i];
+        i = p->nextFree[i];
+        p->nextFree[0] = p->nextFree[i];
     } else {
-        p->unk_100 = p->unk_0C0[i];
+        p->firstFree = p->nextFree[i];
     }
-    p->unk_104++;
-    MI_CpuCopy16(src, p->unk_108 + i * 16, 0x20);
-    p->unk_000[i].unk_00 = key;
-    p->unk_000[i].unk_04 = id;
-    p->unk_000[i].unk_08 = 1;
+    p->takenCount++;
+    MI_CpuCopy16(src, p->paletteMemory + i * 16, 0x20);
+    p->slots[i].key = key;
+    p->slots[i].paletteIndex = id;
+    p->slots[i].users = 1;
     return i;
 }
 #pragma auto_inline reset
 
 void paletteSlotsRelease(PaletteSlots* p, s32 i) {
-    if (p->unk_000[i].unk_08 != 0) {
-        if (--p->unk_000[i].unk_08 == 0) {
-            p->unk_0C0[i] = p->unk_100;
-            p->unk_100 = i;
-            p->unk_104--;
-            p->unk_000[i].unk_00 = 0;
+    if (p->slots[i].users != 0) {
+        if (--p->slots[i].users == 0) {
+            p->nextFree[i] = p->firstFree;
+            p->firstFree = i;
+            p->takenCount--;
+            p->slots[i].key = 0;
         }
     }
 }
@@ -93,20 +93,20 @@ void paletteSlotsRelease(PaletteSlots* p, s32 i) {
 BOOL paletteSlotsTakeAll(PaletteSlots* p, BOOL on) {
     BOOL r = FALSE;
     if (on) {
-        r = p->unk_110 == 0;
-        if (p->unk_110 == 0 && p->unk_104 != 0) {
+        r = p->allTaken == 0;
+        if (p->allTaken == 0 && p->takenCount != 0) {
             for (int i = 0; i < 16; i++) {
-                p->unk_0C0[i] = i + 1;
+                p->nextFree[i] = i + 1;
             }
-            p->unk_100 = 0;
-            p->unk_104 = 0;
-            MI_CpuClearFast(p->unk_000, sizeof(p->unk_000));
+            p->firstFree = 0;
+            p->takenCount = 0;
+            MI_CpuClearFast(p->slots, sizeof(p->slots));
         }
-        p->unk_110 = 1;
-        p->unk_104 = 16;
-    } else if (p->unk_110 == 1) {
-        p->unk_110 = 0;
-        p->unk_104 = 0;
+        p->allTaken = 1;
+        p->takenCount = 16;
+    } else if (p->allTaken == 1) {
+        p->allTaken = 0;
+        p->takenCount = 0;
     }
     return r;
 }

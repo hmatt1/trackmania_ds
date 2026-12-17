@@ -201,7 +201,7 @@ struct Unk_ov002_0212e598_58 {
 };
 
 struct RaceTrack {
-    u32 unk_00;
+    u32 detailRangeSq;  // See src/unk_ov002_021134b8.cpp. Was unk_00.
     TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
     Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
     u8 unk_5C[0x24ac - 0x5c];
@@ -462,11 +462,11 @@ void raceHudShowSplitGhost(RaceHud* p, u32 sel) {
     RaceTrack* race = raceTrack;
     u32 t = race->lapCount - race->state->lapsLeft;
     u32 best = 0;
-    if (p->targetGhost < pl->unk_28 && playerManagerGetGhost(pl, p->targetGhost)->unk_D4) {
+    if (p->targetGhost < pl->ghostCount && playerManagerGetGhost(pl, p->targetGhost)->recording) {
         if (sel == 255) {
-            best = playerManagerGetGhost(pl, p->targetGhost)->unk_D4->unk_B0;
+            best = playerManagerGetGhost(pl, p->targetGhost)->recording->finishTime;
         } else {
-            best = ((CarRecording*)playerManagerGetGhost(pl, p->targetGhost)->unk_D4)->getCheckpointTime(sel, t);
+            best = ((CarRecording*)playerManagerGetGhost(pl, p->targetGhost)->recording)->getCheckpointTime(sel, t);
         }
     }
     s32 cur = p->raceClock.time;
@@ -1210,8 +1210,8 @@ void raceHudSetupTargets(RaceHud* p) {
 // REVISIT: a helper for the three players' times: `i < unk_28` with a constant i keeps the ROM's unsigned compare
 // (`cmp; bls`) where `unk_28 > 0` becomes `beq`.
 static inline void Unk_0212e5c0_best(PlayerManager* pl, u32 i, s32* out) {
-    if (i < pl->unk_28 && playerManagerGetGhost(pl, i)->unk_D4) {
-        *out = playerManagerGetGhost(pl, i)->unk_D4->unk_B0;
+    if (i < pl->ghostCount && playerManagerGetGhost(pl, i)->recording) {
+        *out = playerManagerGetGhost(pl, i)->recording->finishTime;
     }
 }
 

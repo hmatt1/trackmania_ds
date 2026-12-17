@@ -99,7 +99,7 @@ void GhostSelectScreen::leave(int arg) {
         break;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (i < playerManager->unk_28) {
+        if (i < playerManager->ghostCount) {
             PlayerView* e = playerManagerGetGhost(playerManager, i);
             e->setActive((mask & (1 << i)) ? 1 : 0);
         }

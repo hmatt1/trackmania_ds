@@ -27,15 +27,19 @@ struct Visual2dMap;
 struct ScrollingTextScreen : FrontEndScreen {
     // REVISIT: nothing here or in the credits sets it; while set, vf7 makes the texts again once the fade is done.
     u8 unk_58;
-    fx32 unk_5C;                                // how far the texts have scrolled
-    s32 unk_60;                                 // the graphics manager's mode before (vf3; -1 none)
-    Unk_Ptr<MenuNode> unk_64;               // the up and down arrows, nodes 1008 and 1009 (vf8, if vf16)
-    Unk_Ptr<MenuNode> unk_68;
-    RefPtr<Visual2dMap> unk_6C;        // the backgrounds named by vf18, vf19 and vf20 (BG layers 2, 3, 7)
-    RefPtr<Visual2dMap> unk_70;
-    RefPtr<Visual2dMap> unk_74;
-    std::vector<Unk_0208e034_Link> unk_78;      // the texts vf15 makes
-    Unk_Ptr<Menu> unk_84;               // the texts' tree (0x0210b300)
+    // EVIDENCE: how far the texts have scrolled: updateScreen moves it (faster with up/down), passes it to
+    //   textTree->scrollTo and puts it back to 0 after the last text. Was unk_5C.
+    fx32 scrollY;
+    // EVIDENCE: the graphics manager's getDisplayMode before enter set mode 4; leave puts it back (-1: none). Was unk_60.
+    s32 prevDisplayMode;
+    Unk_Ptr<MenuNode> upArrow;  // EVIDENCE: makeMenus' button node 1008 (onArrowUp), if showsArrows. Was unk_64.
+    Unk_Ptr<MenuNode> downArrow;  // EVIDENCE: the button node 1009 (onArrowDown). Was unk_68.
+    RefPtr<Visual2dMap> overlayMap;  // EVIDENCE: the Visual2dMap of overlayBackground() on BG layer 2. Was unk_6C.
+    RefPtr<Visual2dMap> topMap;  // EVIDENCE: the Visual2dMap of topBackground() on BG layer 3. Was unk_70.
+    RefPtr<Visual2dMap> bottomMap;  // EVIDENCE: the Visual2dMap of bottomBackground() on BG layer 7. Was unk_74.
+    // EVIDENCE: the texts makeTexts makes; updateScreen adds those scrolled into view to textTree. Was unk_78.
+    std::vector<Unk_0208e034_Link> textNodes;
+    Unk_Ptr<Menu> textTree;  // EVIDENCE: the tree of the texts in view (makeTextTree; scrollTo). Was unk_84.
 
     ScrollingTextScreen(u32 index);
     ~ScrollingTextScreen() {}

@@ -49,8 +49,8 @@ extern "C" RaceSetup* raceSetup;
 // REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast.
 struct Unk_02092458_Rec {
     u8 unk_00[0xf];
-    u8 unk_0F;
-    u8 unk_10;
+    u8 rumble;  // See src/unk_02042600.h (Profile). Was unk_0F.
+    u8 mainOnTop;  // See src/unk_02042600.h (Profile). Was unk_10.
     u8 unk_11[0x14];
     u8 raceMusic;  // See src/unk_02042600.h (Profile). Was unk_25.
     u8 raceSounds;  // See src/unk_02042600.h (Profile). Was unk_26.
@@ -101,7 +101,7 @@ struct TriggerList {
     virtual void vf2();
     virtual ~TriggerList();
     u8 unk_04[0x40];
-    u8 unk_44;
+    u8 testCameraTriggers;  // See src/unk_ov002_0210f770.cpp. Was unk_44.
     u8 unk_45[0x13];
     TriggerList();
 };
@@ -182,7 +182,7 @@ struct TrackScene {
 // A player: one of the classes derived from the players' base class (src/unk_ov002_02110e00.h).
 struct Unk_02092458_Obj : Player {
     u8 unk_B4[0xd0 - 0xb4];
-    s32 unk_D0;
+    s32 ghostIndex;  // See src/unk_ov002_02110e78.cpp (GhostPlayer; set only for ghosts here). Was unk_D0.
 };
 
 struct Unk_02092458_308 {
@@ -245,11 +245,12 @@ u8 data_020e13c0 = 1;
 // The interface of GameModes's objects (src/unk_02091d48.cpp declares only its first two functions; its vtable
 // 0x020e13dc and destructor copies are this object's, the first in link order).
 // REVISIT: a shared header for the interface and its three classes would replace the two partial declarations.
-// unk_04: the object's number in that list (this one 1; 0x02093408's 0, 0x0209d574's 2).
 struct GameMode {
-    u32 unk_04;
+    // EVIDENCE: the mode's number in GameModes::modes, which picks it by that number (FrontEndMode 0, this one 1,
+    //   0x0209d574's 2; each constructor passes its own). Nothing reads it. Was unk_04.
+    u32 index;
 
-    GameMode(u32 n) : unk_04(n) {}
+    GameMode(u32 n) : index(n) {}
     virtual void enter() = 0;
     virtual void leave() = 0;
     virtual ~GameMode() {}
@@ -287,7 +288,7 @@ void InGameMode::enter() {
     list = raceSetup;
     g->setDisplayMode(1);
     if (list->mode != 7 && list->mode != 6) {
-        g->setMainOnBottom(rec->unk_10 == 0);
+        g->setMainOnBottom(rec->mainOnTop == 0);
     }
     if (list->mode == 3) {
         raceSetupReset(list);
@@ -369,7 +370,7 @@ void InGameMode::enter() {
             Unk_02092458_Obj* o = playerManagerAddGhost(players, e.ghostIndex == -1 ? TRUE : FALSE);
             o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
-            o->unk_D0 = e.ghostIndex;
+            o->ghostIndex = e.ghostIndex;
             break;
         }
         case 2: {
@@ -405,7 +406,7 @@ void InGameMode::enter() {
         break;
     }
     audioManagerLoadRaceSounds(audioManager, env, horn, mode);
-    triggerList->unk_44 = 0;
+    triggerList->testCameraTriggers = 0;
     trackSceneLoad(trackScene);
     func_ov002_0211e7ac(trackObjectSetup);
     playerManagerLoadAll(playerManager);
@@ -421,7 +422,7 @@ void InGameMode::enter() {
     if (carRumble == 0) {
         carRumble = new CarRumble();
     }
-    if (rec->unk_0F == 0) {
+    if (rec->rumble == 0) {
         if (carRumble == 0) {
             carRumble = new CarRumble();
         }

@@ -35,11 +35,11 @@ struct TriggerView {
     s32 playerMask;  // a bit per player
     u16 unk_74;
     s32 insideMask;
-    u16 unk_7C;
+    u16 cullIndex;  // See src/unk_020a6154.h. Was unk_7C.
     u8 enabled : 1;
     u8 unk_7E_1 : 1;  // to be dropped (triggerListReset)
     u8 markerVisible : 1;
-    u8 unk_7E_3 : 1;  // left alone by triggerListUpdate unless unk_44
+    u8 cameraTrigger : 1;  // See src/unk_020a6154.h; triggerListUpdate skips it unless testCameraTriggers. Was unk_7E_3.
     u8 unk_7E_4 : 1;
 
     virtual ~TriggerView();
@@ -70,7 +70,7 @@ struct Unk_ov002_0212e518_Vec : VecFx32 {
 // A player (src/unk_ov002_02110e00.h); only its movement is read here.
 struct Unk_ov002_0212e518_Player {
     u8 unk_00[0x94];
-    Unk_ov002_0212e518_Vec unk_94;  // the car's movement in the last frame
+    Unk_ov002_0212e518_Vec velocity;  // See src/unk_ov002_02110e00.h (Player::velocity). Was unk_94.
 };
 
 // The race object (raceTrack).
@@ -332,7 +332,9 @@ struct TriggerList : MovableObjectList {
     std::vector<u32> unk_20;
     std::vector<u32> unk_2C;
     std::vector<CollisionVertex> unk_38;
-    u8 unk_44;  // every trigger, also those with unk_7E_3
+    // EVIDENCE: triggerListUpdate tests the triggers marked cameraTrigger (CameraTriggerPart's) only while set; the
+    //   constructor and InGameMode::enter (src/unk_02091efc.cpp) clear it, nothing sets it. Was unk_44.
+    u8 testCameraTriggers;
     s32 unk_48;
     u8 unk_4C;
     s32 groupStart;  // EVIDENCE: startGroup stores the trigger count; moveGroup moves only the triggers after that many. Was unk_50.
@@ -357,7 +359,7 @@ TriggerView* triggerListFind(TriggerList* p, const char* name);
 void triggerListAdd(TriggerList* p, TriggerView* t);
 }
 
-TriggerList::TriggerList() : unk_44(0), unk_48(0), unk_4C(0), showDebug(0) {
+TriggerList::TriggerList() : testCameraTriggers(0), unk_48(0), unk_4C(0), showDebug(0) {
     unk_20.resize(16);
     for (std::vector<u32>::iterator it = unk_20.begin(); it != unk_20.end(); ++it) {
         *it = 0;
@@ -447,7 +449,7 @@ extern "C" void triggerListUpdate(TriggerList* p) {
     s32 local = raceTrackGetFollowedPlayer(raceTrack);
     for (TriggerListIter it = p->triggers.begin(); it.index != p->triggers.end().index; it.next(0)) {
         TriggerView* e = *it.get();
-        if (p->unk_44 == 0 && e->unk_7E_3) {
+        if (p->testCameraTriggers == 0 && e->cameraTrigger) {
             continue;
         }
         s32 mask = e->playerMask;
@@ -456,7 +458,7 @@ extern "C" void triggerListUpdate(TriggerList* p) {
                 Unk_ov002_0212e518_Player* pl = list[i];
                 if (mask & (1 << i)) {
                     // REVISIT: through a pointer, for the ROM's copy (from a base register).
-                    const Unk_ov002_0212e518_Vec* mv = &pl->unk_94;
+                    const Unk_ov002_0212e518_Vec* mv = &pl->velocity;
                     Unk_ov002_0212e518_Vec dir = *mv;
                     Unk_ov002_0212e518_Vec pos = POS(getPlayerCarMatrix(pl));
                     fx32 d = data_ov002_0212b72c[mode];

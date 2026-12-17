@@ -2,10 +2,10 @@
 // counter's small functions, after nitro/code32.h) then Thumb code (the functions before it).
 //
 // HudTimer: the HUD's time counter (84 bytes; src/unk_020b1454.h, src/unk_020b536c.cpp, src/unk_020c6010.cpp
-// and the hot seat race hold them). unk_00 are its eight digit sprites (minutes, ':', seconds, ':', hundredths; font
-// "Fonts/Cell/Font40" or "Fonts/Cell/Font28", palette "HUD/cell/HUD_UI_palette"), put in the layer unk_24 by
+// and the hot seat race hold them). digits are its eight digit sprites (minutes, ':', seconds, ':', hundredths; font
+// "Fonts/Cell/Font40" or "Fonts/Cell/Font28", palette "HUD/cell/HUD_UI_palette"), put in currentLayer by
 // createSprites. time is the time (counting down when its unk_04 is set); dashes set shows dashes instead.
-// update runs it a frame: the time, the highlight (unk_3C frames of unk_30/unk_34 other than 15/25) and the
+// update runs it a frame: the time, the highlight (unk_3C frames of digitCell/separatorCell other than 15/25) and the
 // blinking (blinkFrames frames, every 10th toggles the sprites). The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -47,20 +47,22 @@ struct Timer {
 struct HudTimer {
     typedef Visual2dSprite::H H;
 
-    RefPtr<Visual2dSprite> unk_00[8];
-    RefPtr<Visual2dSprite> unk_20;
-    RefPtr<Layer> unk_24;
+    // EVIDENCE: mm:ss:hh, [2] and [5] the separators (createSprites makes eight; updateDigits sets their cells).
+    //   Was unk_00.
+    RefPtr<Visual2dSprite> digits[8];
+    RefPtr<Visual2dSprite> unk_20;  // NOTE: shown, blinked and moved with the digits; nothing here makes it
+    RefPtr<Layer> currentLayer;  // EVIDENCE: the sprites' layer (createSprites, moveToLayer). Was unk_24.
     Timer time;  // EVIDENCE: the time the digits show (updateDigits: minutes, seconds, hundredths). Was unk_28.
-    s32 unk_30;  // the digits' first cell
-    s32 unk_34;  // the separators' cell
+    s32 digitCell;  // EVIDENCE: the digits' first cell (15): updateDigits adds the digit to it. Was unk_30.
+    s32 separatorCell;  // EVIDENCE: the separators' cell (25): digits[2] and [5] (updateDigits). Was unk_34.
     u8 shown;    // EVIDENCE: setShown stores it. Was unk_38.
     u8 running;  // EVIDENCE: update moves the time on only while set; hudTimerStart/hudTimerStop. Was unk_39.
     s32 unk_3C;
     s32 unk_40;
     s32 blinkFrames;  // EVIDENCE: hudTimerBlink sets it; update toggles the sprites every 10th frame. Was unk_44.
-    s32 unk_48;
+    s32 palette;  // EVIDENCE: updateDigits gives it to every sprite's paletteOffset. Was unk_48.
     u8 dashes;   // EVIDENCE: updateDigits shows cell 12 (a dash) in every digit while set. Was unk_4C.
-    s32 unk_50;
+    s32 resetTime;  // EVIDENCE: the time hudTimerReset puts back (createSprites' d). Was unk_50.
 
     HudTimer();
     ~HudTimer();
@@ -95,22 +97,22 @@ static const char* data_ov002_0212d210 = "Fonts/Cell/Font40";
 HudTimer::HudTimer() {
     time.seconds = 0;
     time.countingDown = 0;
-    unk_30 = 15;
-    unk_34 = 25;
+    digitCell = 15;
+    separatorCell = 25;
     shown = 0;
     running = 0;
     unk_3C = 0;
     unk_40 = 0;
     blinkFrames = 0;
-    unk_48 = 0;
+    palette = 0;
     dashes = 0;
-    unk_50 = 0;
+    resetTime = 0;
     graphicsManager->loadSprite(H(data_ov002_0212d214));
     graphicsManager->loadSprite(H(data_ov002_0212d210));
 }
 
 HudTimer::~HudTimer() {
-    if (unk_24) {
+    if (currentLayer) {
         moveToLayer(RefPtr<Layer>((Layer*)0));
     }
 }
@@ -136,21 +138,21 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
     }
     for (int i = 0; i < 8; i++) {
         RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite();
-        unk_00[i] = s;
+        digits[i] = s;
         s->setCellsName(font);
         s->setCharsName(font);
         s->setPaletteName(pal);
         s->setPos(x, y);
         s->screen = flag;
         if (i == 2 || i == 5) {
-            s->setCell(unk_34);
+            s->setCell(separatorCell);
             if (e) {
                 x += 0x5000;
             } else {
                 x += 0x8000;
             }
         } else {
-            s->setCell(unk_30);
+            s->setCell(digitCell);
             if (e) {
                 x += 0xa000;
             } else {
@@ -162,30 +164,30 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
             layer->addVisual(s);
         }
     }
-    unk_24 = layer;
+    currentLayer = layer;
     shown = 1;
     running = 0;
     dashes = c;
-    unk_50 = d;
+    resetTime = d;
 }
 
 // EVIDENCE: takes the digit sprites out of their layer and drops them. Was func_0210ec5c.
 void HudTimer::removeSprites() {
     for (int i = 0; i < 8; i++) {
-        if (unk_00[i]) {
-            if (unk_24) {
-                unk_24->removeVisual(unk_00[i]);
+        if (digits[i]) {
+            if (currentLayer) {
+                currentLayer->removeVisual(digits[i]);
             }
-            unk_00[i] = (Visual2dSprite*)0;
+            digits[i] = (Visual2dSprite*)0;
         }
     }
     if (unk_20) {
-        if (unk_24) {
-            unk_24->removeVisual(unk_20);
+        if (currentLayer) {
+            currentLayer->removeVisual(unk_20);
         }
     }
     unk_20 = (Visual2dSprite*)0;
-    unk_24 = (Layer*)0;
+    currentLayer = (Layer*)0;
     shown = 0;
     running = 0;
 }
@@ -193,48 +195,48 @@ void HudTimer::removeSprites() {
 // EVIDENCE: moves the digit sprites (and the backing) from the layer they are on to layer (removeVisual/addVisual);
 //   the destructor passes none. Was func_0210ebb4.
 void HudTimer::moveToLayer(const RefPtr<Layer>& layer) {
-    if (unk_24.ptr != layer.ptr) {
-        if (unk_24) {
+    if (currentLayer.ptr != layer.ptr) {
+        if (currentLayer) {
             for (int i = 0; i < 8; i++) {
-                if (unk_00[i]) {
-                    unk_24->removeVisual(unk_00[i]);
+                if (digits[i]) {
+                    currentLayer->removeVisual(digits[i]);
                 }
             }
             if (unk_20) {
-                unk_24->removeVisual(unk_20);
+                currentLayer->removeVisual(unk_20);
             }
         }
-        unk_24 = layer;
-        if (unk_24) {
+        currentLayer = layer;
+        if (currentLayer) {
             for (int i = 0; i < 8; i++) {
-                if (unk_00[i]) {
-                    unk_24->addVisual(unk_00[i]);
+                if (digits[i]) {
+                    currentLayer->addVisual(digits[i]);
                 }
             }
             if (unk_20) {
-                unk_24->addVisual(unk_20);
+                currentLayer->addVisual(unk_20);
             }
         }
     }
 }
 
-// EVIDENCE: back to the cells 15/25, shown, stopped, no highlight or blinking, the time back to unk_50.
+// EVIDENCE: back to the cells 15/25, shown, stopped, no highlight or blinking, the time back to resetTime.
 //   Was func_ov002_0210eb60.
 void hudTimerReset(HudTimer* p) {
-    p->unk_30 = 15;
-    p->unk_34 = 25;
+    p->digitCell = 15;
+    p->separatorCell = 25;
     p->shown = 1;
     p->running = 0;
     p->unk_3C = 0;
     p->unk_40 = 0;
     p->blinkFrames = 0;
     if (p->dashes) {
-        p->time.countDown(p->unk_50);
+        p->time.countDown(p->resetTime);
     } else {
         p->time.countUp();
-        p->time.seconds = p->unk_50;
+        p->time.seconds = p->resetTime;
     }
-    if (p->unk_00[0]) {
+    if (p->digits[0]) {
         p->updateDigits();
     }
 }
@@ -242,8 +244,8 @@ void hudTimerReset(HudTimer* p) {
 // EVIDENCE: shows or hides every sprite and keeps the flag in shown. Was func_0210eb34.
 void HudTimer::setShown(u8 show) {
     for (int i = 0; i < 8; i++) {
-        if (unk_00[i]) {
-            unk_00[i]->visible = show;
+        if (digits[i]) {
+            digits[i]->visible = show;
         }
     }
     if (unk_20) {
@@ -272,8 +274,8 @@ void HudTimer::update(s32 v) {
     if (unk_3C > 0) {
         unk_3C--;
         if (unk_3C == 0) {
-            unk_30 = 15;
-            unk_34 = 25;
+            digitCell = 15;
+            separatorCell = 25;
         }
     }
     if (unk_40 > 0) {
@@ -285,8 +287,8 @@ void HudTimer::update(s32 v) {
             setShown(shown);
         } else if (shown && blinkFrames % 10 == 0) {
             for (int i = 0; i < 8; i++) {
-                if (unk_00[i]) {
-                    unk_00[i]->visible = !unk_00[i]->visible;
+                if (digits[i]) {
+                    digits[i]->visible = !digits[i]->visible;
                 }
             }
             if (unk_20) {
@@ -294,7 +296,7 @@ void HudTimer::update(s32 v) {
             }
         }
     }
-    if (unk_00[0] && unk_40 == 0) {
+    if (digits[0] && unk_40 == 0) {
         updateDigits();
     }
 }
@@ -304,8 +306,8 @@ void HudTimer::update(s32 v) {
 //   selected player's, so a highlight is likely but the cells set here are the normal ones.
 void func_ov002_0210e974(HudTimer* p, int v) {
     p->unk_3C = v;
-    p->unk_30 = 15;
-    p->unk_34 = 25;
+    p->digitCell = 15;
+    p->separatorCell = 25;
     if (p->unk_40 == 0) {
         p->updateDigits();
     }
@@ -313,8 +315,8 @@ void func_ov002_0210e974(HudTimer* p, int v) {
 
 void func_ov002_0210e938(HudTimer* p) {
     p->unk_3C = 0;
-    p->unk_30 = 15;
-    p->unk_34 = 25;
+    p->digitCell = 15;
+    p->separatorCell = 25;
     if (p->unk_40 == 0) {
         p->updateDigits();
     }
@@ -378,14 +380,14 @@ void hudTimerStop(HudTimer* p) {
 // EVIDENCE: sets the eight sprites' cells from the time (or dashes). Was func_0210e5cc.
 void HudTimer::updateDigits() {
     if (dashes) {
-        unk_00[0]->setCell(12);
-        unk_00[1]->setCell(12);
-        unk_00[2]->setCell(25);
-        unk_00[3]->setCell(12);
-        unk_00[4]->setCell(12);
-        unk_00[5]->setCell(25);
-        unk_00[6]->setCell(12);
-        unk_00[7]->setCell(12);
+        digits[0]->setCell(12);
+        digits[1]->setCell(12);
+        digits[2]->setCell(25);
+        digits[3]->setCell(12);
+        digits[4]->setCell(12);
+        digits[5]->setCell(25);
+        digits[6]->setCell(12);
+        digits[7]->setCell(12);
     } else {
         fx32 time = this->time.seconds;
         if (time < 0) {
@@ -398,16 +400,16 @@ void HudTimer::updateDigits() {
         s32 minutes = seconds / 60;
         seconds -= minutes * 60;
         s32 hundredths = FX_Mul(time, FX32_CONST(100)) >> FX32_SHIFT;
-        unk_00[0]->setCell(unk_30 + (minutes / 10 >= 10 ? 9 : minutes / 10));
-        unk_00[1]->setCell(unk_30 + minutes % 10);
-        unk_00[2]->setCell(unk_34);
-        unk_00[3]->setCell(unk_30 + seconds / 10);
-        unk_00[4]->setCell(unk_30 + seconds % 10);
-        unk_00[5]->setCell(unk_34);
-        unk_00[6]->setCell(unk_30 + hundredths / 10);
-        unk_00[7]->setCell(unk_30 + hundredths % 10);
+        digits[0]->setCell(digitCell + (minutes / 10 >= 10 ? 9 : minutes / 10));
+        digits[1]->setCell(digitCell + minutes % 10);
+        digits[2]->setCell(separatorCell);
+        digits[3]->setCell(digitCell + seconds / 10);
+        digits[4]->setCell(digitCell + seconds % 10);
+        digits[5]->setCell(separatorCell);
+        digits[6]->setCell(digitCell + hundredths / 10);
+        digits[7]->setCell(digitCell + hundredths % 10);
     }
     for (int i = 0; i < 8; i++) {
-        unk_00[i]->paletteOffset = unk_48;
+        digits[i]->paletteOffset = palette;
     }
 }

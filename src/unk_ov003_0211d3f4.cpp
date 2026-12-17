@@ -42,14 +42,13 @@
 // REVISIT: only what is used here (src/unk_02092e38.cpp creates it; as src/unk_020cf7e8.cpp has it).
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 unk_08;
+    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen unk_04;
-    BackgroundFaderScreen unk_1C;
+    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
     u8 unk_34[0x38 - 0x34];
 };
 
@@ -163,7 +162,7 @@ void ShopSkinListScreen::update(int arg) {
         if (getItemMenu().ptr->root.ptr->isAnyMoving()) {
             break;
         }
-        if (backgroundFader->unk_04.unk_08 > 0 || backgroundFader->unk_1C.unk_08 > 0) {
+        if (backgroundFader->screens[0].fadeLeft > 0 || backgroundFader->screens[1].fadeLeft > 0) {
             break;
         }
         switch (nextHow) {
@@ -192,8 +191,8 @@ void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void ShopSkinListScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
-    removeBackgrounds(backgroundFader, &backgroundFader->unk_1C);
-    showBackground(backgroundFader, &backgroundFader->unk_1C, NameId<MapNames>(data_ov003_021268a4), 6);
+    removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
+    showBackground(backgroundFader, &backgroundFader->screens[1], NameId<MapNames>(data_ov003_021268a4), 6);
     switch (arg) {
     case 121:
     case 122:
@@ -204,8 +203,8 @@ void ShopSkinListScreen::enter(int arg) {
     g->setDisplayMode(1);
     g->setWaitForVBlank(1);
     Unk_ov003_0211e1b0_setClear(g, 0x1000, 0x1000, 0x1000, 0);
-    removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
-    showBackground(backgroundFader, &backgroundFader->unk_04, NameId<MapNames>(data_ov003_021268a8), 3);
+    removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
+    showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(data_ov003_021268a8), 3);
     FxColor a(0x148, 0x148, 0x148, 0x1000);
     FxColor b(0x852, 0x852, 0x852, 0x1000);
     FxColor c;

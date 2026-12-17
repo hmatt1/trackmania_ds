@@ -26,14 +26,13 @@
 // REVISIT: only what is used here (src/unk_02092e38.cpp creates it), as in src/unk_020cf7e8.cpp.
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 unk_08;
+    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen unk_04;
-    BackgroundFaderScreen unk_1C;
+    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
     u8 unk_34[0x38 - 0x34];
 };
 
@@ -109,8 +108,8 @@ static inline s32 Unk_ov003_0210435c_id(Menu* tree) {
 // REVISIT: inline (vf7 and vf8 end the same way); its name and real form are not known.
 inline void LanguageSelectScreen::showLanguage() {
     getItemMenu()->selectNodeById(unk_58);
-    if (backgroundFader->unk_04.unk_08 <= 0 && backgroundFader->unk_1C.unk_08 <= 0) {
-        fadeToBackground(backgroundFader, &backgroundFader->unk_04, NameId<MapNames>(topScreenBackground()), 6);
+    if (backgroundFader->screens[0].fadeLeft <= 0 && backgroundFader->screens[1].fadeLeft <= 0) {
+        fadeToBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(topScreenBackground()), 6);
     }
     unk_5C = 6;
     getItemMenu()->setPadEnabled(0);

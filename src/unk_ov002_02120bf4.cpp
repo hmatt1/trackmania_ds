@@ -66,18 +66,28 @@ extern "C" RaceTrack* raceTrack;
 //   "elVisualShader" (src/unk_02088b78.cpp), the el prefix dropped as for Visual3d; it is set as a Visual3d's
 //   unk_18. Was Unk_027e0bb8_9C_18.
 struct VisualShader : virtual RefCounted {
-    s8 unk_04;
-    s8 unk_05;
-    s8 unk_06;
+    // EVIDENCE: lampAlpha0..2: the alpha (0..31) of the lamp materials of kind 0..2: LampMaterial (src/unk_02088b78.cpp)
+    //   puts byte 4 + kind into the material's polygon alpha and draws nothing while it is 0; kind 0 is "blight" /
+    //   "StartRed", 1 "rlight" / "StartAmber", 2 "hlight" / "StartGreen" (src/unk_02071d9c.cpp). The start lights
+    //   below and PlayerCar's brake and reverse lights (src/unk_ov002_0210bdfc.cpp) set them. Was unk_04.
+    s8 lampAlpha0;
+    s8 lampAlpha1;  // EVIDENCE: see lampAlpha0 (kind 1). Was unk_05.
+    s8 lampAlpha2;  // EVIDENCE: see lampAlpha0 (kind 2). Was unk_06.
     s8 unk_07;
     u8 unk_08;
     fx32 unk_0C;
     fx32 unk_10;
     fx32 unk_14;
     fx32 unk_18;
-    s32 unk_1C;
-    u8 unk_20;
-    u32 unk_24;
+    // EVIDENCE: for the "matt" material the 3D context takes the palette from this model (ModelTable) when it is not
+    //   -1 (loadModelSlot, src/unk_02071d9c.cpp); PlayerCar assigns it a name. Was unk_1C.
+    s32 paintModelName;
+    // EVIDENCE: the palette variant the 3D context fills ("matt", Model::fillPaletteVariant) when it differs from the
+    //   one it last filled (drawVisual3dContext). Was unk_20.
+    u8 paletteVariant;
+    // EVIDENCE: the palette VRAM the 3D context allocates for "matt" on first load and keeps here; later loads reuse
+    //   it (PaletteMaterial, loadModelSlot). Was unk_24.
+    u32 paletteVram;
     s8 unk_28;
     s8 unk_29;
     s8 unk_2A;
@@ -96,9 +106,9 @@ struct VisualShader : virtual RefCounted {
           unk_10(FX32_ONE),
           unk_14(FX32_ONE),
           unk_18(FX32_ONE),
-          unk_1C(-1),
-          unk_20(0),
-          unk_24(0),
+          paintModelName(-1),
+          paletteVariant(0),
+          paletteVram(0),
           unk_2C(-1),
           unk_30(-1),
           unk_34(0),
@@ -106,7 +116,7 @@ struct VisualShader : virtual RefCounted {
           unk_3C(0),
           unk_3E(0),
           unk_40(0) {
-        unk_04 = unk_05 = unk_06 = unk_07 = 0;
+        lampAlpha0 = lampAlpha1 = lampAlpha2 = unk_07 = 0;
         unk_28 = unk_29 = unk_2A = unk_2B = -1;
     }
     virtual ~VisualShader();
@@ -624,9 +634,9 @@ extern "C" void trackSceneSetStartModel(TrackScene* self, Unk_027e0bb8_9C* q) {
             self->startModel->setUnk18(p);
         }
         if (raceTrack->replayMode == 0) {
-            self->startModel->unk_18->unk_04 = 13;
-            self->startModel->unk_18->unk_05 = 0;
-            self->startModel->unk_18->unk_06 = 0;
+            self->startModel->unk_18->lampAlpha0 = 13;
+            self->startModel->unk_18->lampAlpha1 = 0;
+            self->startModel->unk_18->lampAlpha2 = 0;
         }
     }
 }

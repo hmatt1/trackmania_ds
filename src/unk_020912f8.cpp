@@ -30,7 +30,7 @@ struct Visual2dSpriteContextFast {
     NNSG2dCellData* getCell();
     void getCellChars(u8** chr, u32* size);
     u8 unk_00[0x20];
-    Unk_020918c4_Pal* unk_20;
+    Unk_020918c4_Pal* palette;  // See src/unk_02081fd0.cpp. Was unk_20.
 };
 typedef Visual2dSpriteContextFast Unk_020918c4_Sprite;
 
@@ -225,8 +225,8 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* 
             }
         }
     }
-    if (q->unk_20 != 0) {
-        NNSG2dPaletteData* d = q->unk_20->unk_14;
+    if (q->palette != 0) {
+        NNSG2dPaletteData* d = q->palette->unk_14;
         void* raw = d->pRawData;
         DC_FlushRange(raw, d->szByte);
         MI_DmaCopy16(3, raw, p->palette, 0x200);

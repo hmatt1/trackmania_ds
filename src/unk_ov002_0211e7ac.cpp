@@ -61,7 +61,7 @@ struct CameraTriggerHandler : TrackObjectHandler {
 
 // Overlay 2's "SoundSource" handler (12 bytes; 0x0211e660..0x0211e7ac is its object).
 struct SoundSourceHandler : TrackObjectHandler {
-    u32 unk_08;
+    u32 noSample;  // See src/unk_ov002_0211e660.cpp. Was unk_08.
 
     SoundSourceHandler();
     virtual ~SoundSourceHandler();
@@ -320,7 +320,7 @@ inline void Unk_ov002_0211e7ac_setCull(T* g, LuaRef* t) {
     if (t->has("CullIndex")) {
         int i = t->getNumber("CullIndex");
         if (i >= 0) {
-            g->func_020a60a0(i >> FX32_SHIFT);
+            g->setCullIndex(i >> FX32_SHIFT);
         }
     }
 }

@@ -39,8 +39,7 @@ struct BackgroundFaderScreen {
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen unk_04;
-    BackgroundFaderScreen unk_1C;
+    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
 };
 
 extern "C" {
@@ -189,14 +188,14 @@ void VehicleSelectScreen::enter(int arg) {
     carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
     carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
     carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
-    removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
-    removeBackgrounds(backgroundFader, &backgroundFader->unk_1C);
+    removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
+    removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
     CarViewerScreen::enter(arg);
     graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_021249f8), 1);
     graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_021249f8), 0);
-    showBackground(backgroundFader, &backgroundFader->unk_04,
+    showBackground(backgroundFader, &backgroundFader->screens[0],
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectBackGround"), 2);
-    showBackground(backgroundFader, &backgroundFader->unk_1C,
+    showBackground(backgroundFader, &backgroundFader->screens[1],
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectTopBG"), 6);
     UiSpriteTable* p = uiSpriteTable;
     RefPtr<Layer> layer = application->getLayer(0);
@@ -245,8 +244,8 @@ void VehicleSelectScreen::leave(int arg) {
         }
         std::vector<Unk_020069b8> none;
         none.swap(carNames);
-        removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
-        removeBackgrounds(backgroundFader, &backgroundFader->unk_1C);
+        removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
+        removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
         graphicsManager->clearSpritePalette(1);
         CarViewerScreen::leave(arg);
     }

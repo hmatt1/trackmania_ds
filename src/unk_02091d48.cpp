@@ -19,7 +19,7 @@ struct GameMode {
 
 // See src/unk_02092e38.cpp.
 struct FrontEndMode : GameMode {
-    u32 unk_04;  // 8 bytes in all
+    u32 index;  // See src/unk_02091efc.cpp. Was unk_04. (8 bytes in all)
 
     FrontEndMode();
     virtual void enter();
@@ -27,7 +27,7 @@ struct FrontEndMode : GameMode {
 };
 
 struct InGameMode : GameMode {
-    u32 unk_04;  // 8 bytes in all
+    u32 index;  // See src/unk_02091efc.cpp. Was unk_04. (8 bytes in all)
 
     InGameMode();
     virtual void enter();
@@ -35,7 +35,7 @@ struct InGameMode : GameMode {
 };
 
 struct Unk_0209d574 : GameMode {
-    u32 unk_04;  // 8 bytes in all
+    u32 index;  // See src/unk_02091efc.cpp. Was unk_04. (8 bytes in all)
 
     Unk_0209d574();
     virtual void enter();
@@ -45,7 +45,8 @@ struct Unk_0209d574 : GameMode {
 // EVIDENCE: the list of the game's modes (FrontEndMode, InGameMode, Unk_0209d574): ModeSwitchState leaves and
 //   enters them by number. Was Unk_02091eb0.
 struct GameModes {
-    std::vector<GameMode*> unk_04;
+    // EVIDENCE: the three modes by number (createModes pushes 0, 1, 2; enterMode/leaveMode index it). Was unk_04.
+    std::vector<GameMode*> modes;
 
     GameModes();
     virtual ~GameModes();
@@ -61,21 +62,21 @@ GameModes::~GameModes() {}
 // EVIDENCE: news the three modes in order (FrontEndMode 0, InGameMode 1, mode 2); the constructor calls it. Was
 //   func_02091d80.
 void GameModes::createModes() {
-    unk_04.push_back(new FrontEndMode());
-    unk_04.push_back(new InGameMode());
-    unk_04.push_back(new Unk_0209d574());
+    modes.push_back(new FrontEndMode());
+    modes.push_back(new InGameMode());
+    modes.push_back(new Unk_0209d574());
 }
 
 // EVIDENCE: calls mode i's vf0 (3: none); ModeSwitchState::update calls it for toMode. Was func_02091d64.
 void GameModes::enterMode(int i) {
     if (i != 3) {
-        unk_04.at(i)->enter();
+        modes.at(i)->enter();
     }
 }
 
 // EVIDENCE: calls mode i's vf1 (3: none); ModeSwitchState::update calls it for fromMode. Was func_02091d48.
 void GameModes::leaveMode(int i) {
     if (i != 3) {
-        unk_04.at(i)->leave();
+        modes.at(i)->leave();
     }
 }

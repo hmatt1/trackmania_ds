@@ -84,7 +84,7 @@ struct SoundEffectNames {
 };
 struct CameraManager {
     u8 unk_00[0x2c];
-    u8 unk_2C;
+    u8 fovKickRising;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_2C.
 };
 extern "C" {
 extern CarRumble* carRumble;
@@ -1563,7 +1563,7 @@ void CarPhysics::updateSurface() {
         if (torqueScale != speedBoostTorque) {
             AudioManager* o = audioManager;
             o->playSound(soundEffectNamesGetInstance()->unk_50);
-            cameraManager->unk_2C = 1;
+            cameraManager->fovKickRising = 1;
         }
         torqueScale = speedBoostTorque;
     }

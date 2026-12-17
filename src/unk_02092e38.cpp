@@ -91,9 +91,9 @@ u8 data_020e1450 = 1;
 
 // The interface of GameModes's objects (src/unk_02091efc.cpp).
 struct GameMode {
-    u32 unk_04;
+    u32 index;  // See src/unk_02091efc.cpp. Was unk_04.
 
-    GameMode(u32 n) : unk_04(n) {}
+    GameMode(u32 n) : index(n) {}
     virtual void enter() = 0;
     virtual void leave() = 0;
     virtual ~GameMode() {}

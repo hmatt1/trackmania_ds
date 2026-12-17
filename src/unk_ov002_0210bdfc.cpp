@@ -72,7 +72,7 @@ struct CarParams {
 
 struct PlayerView {
     u8 unk_00[0x50];
-    u32 unk_50;
+    u32 index;  // See src/unk_027e0bb4.h (Player::index). Was unk_50.
 };
 
 struct PlayerManager {
@@ -217,18 +217,18 @@ struct RefPtr<EditorGridOverlay> {
 // The car's material (src/unk_ov002_02120bf4.cpp makes one too); its destructor is this unit's.
 // EVIDENCE: see src/unk_ov002_02120bf4.cpp (blocks of the "elVisualShader" pool). Was Unk_027e0bb8_9C_18.
 struct VisualShader : virtual RefCounted {
-    s8 unk_04;
-    s8 unk_05;
-    s8 unk_06;
+    s8 lampAlpha0;  // See src/unk_ov002_02120bf4.cpp ("blight": the brake lights here). Was unk_04.
+    s8 lampAlpha1;  // See src/unk_ov002_02120bf4.cpp ("rlight": the reverse lights here). Was unk_05.
+    s8 lampAlpha2;  // See src/unk_ov002_02120bf4.cpp ("hlight": 19 here). Was unk_06.
     s8 unk_07;
     u8 unk_08;
     fx32 unk_0C;
     fx32 unk_10;
     fx32 unk_14;
     fx32 unk_18;
-    NameId<GraphicsNames> unk_1C;
-    u8 unk_20;
-    u32 unk_24;
+    NameId<GraphicsNames> paintModelName;  // See src/unk_ov002_02120bf4.cpp. Was unk_1C.
+    u8 paletteVariant;  // See src/unk_ov002_02120bf4.cpp. Was unk_20.
+    u32 paletteVram;  // See src/unk_ov002_02120bf4.cpp. Was unk_24.
     s8 unk_28;
     s8 unk_29;
     s8 unk_2A;
@@ -247,14 +247,14 @@ struct VisualShader : virtual RefCounted {
           unk_10(FX32_ONE),
           unk_14(FX32_ONE),
           unk_18(FX32_ONE),
-          unk_20(0),
-          unk_24(0),
+          paletteVariant(0),
+          paletteVram(0),
           unk_34(0),
           unk_38(0),
           unk_3C(0),
           unk_3E(0),
           unk_40(0) {
-        unk_04 = unk_05 = unk_06 = unk_07 = 0;
+        lampAlpha0 = lampAlpha1 = lampAlpha2 = unk_07 = 0;
         unk_28 = unk_29 = unk_2A = unk_2B = -1;
     }
     virtual ~VisualShader();
@@ -274,7 +274,7 @@ static inline RefPtr<VisualShader>& matOf(Visual3d* v) {
 //   playerCarList->func_020aa4fc makes for each player; it shows the car (body lods "Cars/<name>/<variant>/lod<n>",
 //   wheels, hubs, shadow, spray and fine smoke, the network name tag). Was Unk_0210d6a4.
 struct PlayerCar : RefCounted {
-    // EVIDENCE: the constructor's player (the PlayerView whose index unk_50 playerCarUpdate reads). Was unk_08.
+    // EVIDENCE: the constructor's player (the PlayerView whose index playerCarUpdate reads). Was unk_08.
     s32 player;
     RefPtr<Visual3d> body;  // EVIDENCE: the body, shown with lodModels[shownLod] (playerCarSetLod). Was unk_0C.
     RefPtr<Visual3d> shadow;  // EVIDENCE: "Cars/<name>/shadow". Was unk_10.
@@ -361,7 +361,7 @@ struct PlayerCar : RefCounted {
     fx32 rpmMin;  // EVIDENCE: CarParams::rpmMin (constructor). Was unk_2BC.
     fx32 rpmMax;  // EVIDENCE: CarParams::rpmMax (constructor). Was unk_2C0.
     fx32 unk_2C4;  // NOTE: rpmMin * 1.25 (constructor); nothing in this unit reads it
-    // EVIDENCE: the lowest the body material's brake light level (unk_04) goes (playerCarSetBrakeLights); 10 for
+    // EVIDENCE: the lowest the body material's brake light level (lampAlpha0) goes (playerCarSetBrakeLights); 10 for
     //   environment 1. Was unk_2C8.
     u8 brakeLightMin;
     // EVIDENCE: the highest it goes (16; 23 for environment 1). Was unk_2C9.
@@ -458,10 +458,10 @@ static inline GraphicsManagerBase* gfx() {
     return graphicsManager;
 }
 
-// The id (unk_50) of a player passed as an int. REVISIT: read through this inline in the network name test, the id
+// The id (index) of a player passed as an int. REVISIT: read through this inline in the network name test, the id
 // is loaded again for the bit test after the call; written out there, the first load is reused.
 static inline u32 playerId(int p) {
-    return ((PlayerView*)p)->unk_50;
+    return ((PlayerView*)p)->index;
 }
 
 // REVISIT: the body lods' index as an enum: the compiler does not fold the entry test of a loop over an enum-typed
@@ -537,9 +537,9 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     setModel(body, lodModels[0]);
     // REVISIT: Visual3d's unk_18 holds the material; the counted pointer's code is the same for either type.
     setMat(body, (Visual*)new VisualShader());
-    matOf(body)->unk_04 = 0;
-    matOf(body)->unk_05 = 0;
-    matOf(body)->unk_06 = 0;
+    matOf(body)->lampAlpha0 = 0;
+    matOf(body)->lampAlpha1 = 0;
+    matOf(body)->lampAlpha2 = 0;
     if (this->player == (s32)players->players[players->localPlayerIndex] || isGhost(players, this->player)) {
         body->drawOrder = 14;
     } else {
@@ -547,7 +547,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     }
     char buf[128];
     snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", ((Unk_020069b8&)carName).c_str(), variant);
-    matOf(body)->unk_1C.assign(buf);
+    matOf(body)->paintModelName.assign(buf);
     layer->addVisual(body);
 
     const CarParams* c = vehicleConfig->getCarParams(carName);
@@ -615,8 +615,8 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1))) {
         brakeLightMin = 10;
         brakeLightMax = 23;
-        matOf(body)->unk_04 = brakeLightMin;
-        matOf(body)->unk_06 = 19;
+        matOf(body)->lampAlpha0 = brakeLightMin;
+        matOf(body)->lampAlpha2 = 19;
         frontSmokeSpeed = 0x2c000;
         rearSmokeSideSpeed = 0xc000;
     } else if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0))) {
@@ -655,14 +655,14 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     Unk_ov002_0210bddc_SaveEntry* entry = save->unk_04[save->unk_02 * 3].unk_00;
     if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player) &&
         (net->racePlayerMask & (1 << playerId(player)))) {
-        nameText = new PlayerNameText((const u8*)net->getPlayerName(((PlayerView*)player)->unk_50), 0x3e - ((PlayerView*)player)->unk_50);
+        nameText = new PlayerNameText((const u8*)net->getPlayerName(((PlayerView*)player)->index), 0x3e - ((PlayerView*)player)->index);
         nameTextVisual = new VisualParticle();
         setSys(nameTextVisual, nameText);
         visualParticleSetTexture(nameTextVisual, NameId<GraphicsNames>("network/font"));
         *(Vec*)&nameTextVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
         nameTextVisual->visible = 0;
         layer->addVisual(nameTextVisual);
-        nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((PlayerView*)player)->unk_50), 0x34 - ((PlayerView*)player)->unk_50);
+        nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((PlayerView*)player)->index), 0x34 - ((PlayerView*)player)->index);
         nameBackingVisual = new VisualParticle();
         setSys(nameBackingVisual, nameBacking);
         visualParticleSetTexture(nameBackingVisual, NameId<GraphicsNames>("hud/backing"));
@@ -729,15 +729,15 @@ void playerCarSetBrakeLights(PlayerCar* car, BOOL on) {
     VisualShader* m = matOf(car->body);
     car->braking = on;
     if (on) {
-        m->unk_04 += 3;
+        m->lampAlpha0 += 3;
     } else {
-        m->unk_04 -= 3;
+        m->lampAlpha0 -= 3;
     }
-    if (m->unk_04 > car->brakeLightMax) {
-        m->unk_04 = car->brakeLightMax;
+    if (m->lampAlpha0 > car->brakeLightMax) {
+        m->lampAlpha0 = car->brakeLightMax;
     }
-    if (m->unk_04 < car->brakeLightMin) {
-        m->unk_04 = car->brakeLightMin;
+    if (m->lampAlpha0 < car->brakeLightMin) {
+        m->lampAlpha0 = car->brakeLightMin;
     }
 }
 
@@ -747,15 +747,15 @@ void playerCarSetReverseLights(PlayerCar* car, BOOL on) {
     VisualShader* m = matOf(car->body);
     car->reversing = on;
     if (on) {
-        m->unk_05 += 3;
+        m->lampAlpha1 += 3;
     } else {
-        m->unk_05 -= 3;
+        m->lampAlpha1 -= 3;
     }
-    if (m->unk_05 > 24) {
-        m->unk_05 = 24;
+    if (m->lampAlpha1 > 24) {
+        m->lampAlpha1 = 24;
     }
-    if (m->unk_05 < 0) {
-        m->unk_05 = 0;
+    if (m->lampAlpha1 < 0) {
+        m->lampAlpha1 = 0;
     }
 }
 
@@ -767,7 +767,7 @@ void playerCarUpdate(PlayerCar* car) {
     u8 shadow = car->shadowShown;
     s32 local = raceTrackGetFollowedPlayer(race);
     s32 d;  // REVISIT: declared before idx for the registers
-    s32 idx = ((PlayerView*)car->player)->unk_50;
+    s32 idx = ((PlayerView*)car->player)->index;
     if (local != idx) {
         d = (s32)players->distances[local][idx];
         if (d < 0x5000) {
@@ -1035,7 +1035,7 @@ void playerCarSetSkin(PlayerCar* car, s32 variant) {
     setModel(car->body, car->lodModels[car->shownLod]);
     char buf[128];
     snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", name, variant);
-    matOf(car->body)->unk_1C.assign(buf);
+    matOf(car->body)->paintModelName.assign(buf);
     if (raceSetup->environment != 0) {
         return;
     }

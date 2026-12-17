@@ -16,11 +16,12 @@ struct Unk_027e0bb4_4C {
     u8 reversing;  // See src/unk_ov002_0210bdfc.cpp. Was unk_295.
 };
 
+// A view of CarRecording (src/unk_0209f3d8.h), a ghost's recording.
 struct Unk_027e0bb4_D4 {
     u8 unk_00[0x16];
-    u8 unk_16;
+    u8 atEnd;  // See src/unk_0209f3d8.h (CarRecording). Was unk_16.
     u8 unk_17[0xb0 - 0x17];
-    s32 unk_B0;  // a time the race result screens (src/unk_020bdbf0.cpp) compare
+    s32 finishTime;  // See src/unk_0209f3d8.h (CarRecording); the race result screens (src/unk_020bdbf0.cpp) compare it. Was unk_B0.
 };
 
 // A player: a view of src/unk_ov002_02110e00.h's Player, with Player's slot names (load 2, unload 3, setActive 4, start 5, reset 8,
@@ -54,7 +55,9 @@ struct PlayerView {
     u8 unk_AE[6];
     void* unk_B4;
     u8 unk_B8[0x1c];
-    Unk_027e0bb4_D4* unk_D4;
+    // See src/unk_ov002_02110e78.cpp (GhostPlayer::recording; read only through playerManagerGetGhost's players).
+    //   Was unk_D4.
+    Unk_027e0bb4_D4* recording;
     u8 unk_D8[0xe];
     u8 unk_E6;
 };
@@ -63,7 +66,9 @@ struct PlayerView {
 struct PlayerManager {
     std::vector<PlayerView*> players;  // EVIDENCE: all players (src/unk_ov002_0211fa40.cpp). Was unk_00.
     u8 unk_0C[0x1c];
-    u32 unk_28;  // how many playerManagerGetGhost counts (the ghosts vector's end pointer, compared as a count)
+    // EVIDENCE: the ghosts vector's (src/unk_ov002_0211fa40.cpp, at 0x24) second word, compared as the count of
+    //   ghosts playerManagerGetGhost can return. Was unk_28.
+    u32 ghostCount;
     u8 unk_2C[8];
     s32 localPlayerIndex;  // EVIDENCE: the local player's index (src/unk_ov002_0211fa40.cpp). Was unk_34.
     u8 unk_38[0x23c - 0x38];

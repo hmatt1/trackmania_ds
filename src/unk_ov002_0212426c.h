@@ -3,7 +3,7 @@
 // src/unk_ov002_02123a88.cpp). The track editor (TrackEditor, 0x020986dc) creates it or, in a puzzle, the derived
 // PuzzleTestDrive (src/unk_020b1070.cpp) as its testDrive. Its fields start in
 // RaceState's tail padding (0x46). vf3 and vf7 are empty inlines whose copies the ROM has at 0x020b1070 and
-// 0x020b1074; vf11 (return unk_23) is 0x020986fc. No instruction-mode pragmas: the including file chooses.
+// 0x020b1074; vf11 (return restartAllowed) is 0x020986fc. No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_OV002_0212426C_H
 #define UNK_OV002_0212426C_H
 

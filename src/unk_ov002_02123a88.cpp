@@ -220,7 +220,7 @@ void EditorTestDrive::startTestDrive() {
     unk_10 = 100;
     restarted = 0;
     endHandled = 0;
-    unk_23 = 1;
+    restartAllowed = 1;
     restart(TRUE);
     cameraManagerSetSwitchEnabled(cameraManager, 1);
 }
@@ -250,7 +250,7 @@ void EditorTestDrive::update(int arg) {
     }
     PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     Input* in = inputDevice;
-    if (unk_23 && in->isPressed(8) && !in->isHeld(0x100)) {
+    if (restartAllowed && in->isPressed(8) && !in->isHeld(0x100)) {
         if (fullRun) {
             if (!finished) {
                 stateMachine->setNextState(0x50);
@@ -279,7 +279,7 @@ void EditorTestDrive::update(int arg) {
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
         }
-        unk_23 = 0;
+        restartAllowed = 0;
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
             if (carRumble == 0) {

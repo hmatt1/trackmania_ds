@@ -160,7 +160,7 @@ void PuzzleTestDrive::update(int arg) {
             cameraManagerSwitchTo(q, 4, 0);
             carAudioFadeOut(carAudioGetInstance(), 0x1e);
         }
-        unk_23 = 0;
+        restartAllowed = 0;
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
             fadingOut = 1;

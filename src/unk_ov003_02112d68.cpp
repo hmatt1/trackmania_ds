@@ -155,8 +155,8 @@ void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory& m = *Unk_020ffc08_get();
     linkIconAlways = 1;
     linkIconVisible = 1;
-    unk_31 = 1;
-    unk_32 = 0;
+    hasWaitIcon = 1;
+    waitIconVisible = 0;
 
     chooseGameText = makeTextByName(&m, "NetChooseGame", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
     chooseGameText->setVisible(0);
@@ -779,7 +779,7 @@ void NetworkLobbyScreen::startHost(BOOL dlPlay) {
     g->downloadPlay = isDownloadPlay;
     choice = -1;
     slidingOut = 0;
-    unk_32 = 1;
+    waitIconVisible = 1;
     step = 2;
     hideAll();
     bButton->setVisible(1);
@@ -805,7 +805,7 @@ void NetworkLobbyScreen::startJoin(BOOL dlPlay) {
     if (!wirelessLayer->shouldRejoinParent()) {
         chooseGameText->setVisible(1);
     }
-    unk_32 = 1;
+    waitIconVisible = 1;
     choice = -1;
     slidingOut = 0;
     timeout = 180;

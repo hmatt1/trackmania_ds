@@ -2,7 +2,7 @@
 // copies of the class's inline destructor and vf25 (ARM).
 //
 // ScrollingTextScreen (src/unk_ov003_0210c048.h), the base of the credits (src/unk_ov003_0210abf0.cpp): a screen of
-// texts that scroll up. vf3 sets the graphics manager's mode 4 (the old one kept in unk_60, put back by vf5) and puts
+// texts that scroll up. vf3 sets the graphics manager's mode 4 (the old one kept in prevDisplayMode, put back by vf5) and puts
 // three sprites of the cells vf21 names on the screens; vf8 makes the texts (func_ov003_0210b300, through vf15), the
 // up and down arrows (nodes 1008 and 1009, when vf16 says so), a third node and the backgrounds vf18..vf20 name;
 // vf7 scrolls the texts (faster up or down with the keys 0x40/0x80), puts those that come into view into the tree
@@ -38,8 +38,7 @@ struct BackgroundFaderScreen {
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen unk_04;
-    BackgroundFaderScreen unk_1C;
+    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
 };
 
 extern "C" {
@@ -63,15 +62,15 @@ void Unk_freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);
 }
 
-ScrollingTextScreen::ScrollingTextScreen(u32 index) : FrontEndScreen(index), unk_58(0), unk_5C(0), unk_60(-1) {}
+ScrollingTextScreen::ScrollingTextScreen(u32 index) : FrontEndScreen(index), unk_58(0), scrollY(0), prevDisplayMode(-1) {}
 
 void ScrollingTextScreen::enter(int arg) {
     BackgroundFader* o = backgroundFader;
-    removeBackgrounds(o, &o->unk_04);
-    removeBackgrounds(o, &o->unk_1C);
+    removeBackgrounds(o, &o->screens[0]);
+    removeBackgrounds(o, &o->screens[1]);
     GraphicsManagerBase* g = graphicsManager;
-    unk_60 = g->getDisplayMode();
-    if (unk_60 != 4) {
+    prevDisplayMode = g->getDisplayMode();
+    if (prevDisplayMode != 4) {
         g->setDisplayMode(4);
     }
     FrontEndScreen::enter(arg);
@@ -102,7 +101,7 @@ void ScrollingTextScreen::enter(int arg) {
     g->setSpritePalette(cells, 0);
     g->setSpritePalette(cells, 1);
     unk_58 = 0;
-    unk_5C = 0;
+    scrollY = 0;
 }
 
 void ScrollingTextScreen::leave(int arg) {
@@ -111,13 +110,13 @@ void ScrollingTextScreen::leave(int arg) {
     g->clearSpritePalette(1);
     g->clearBitmap(1);
     FrontEndScreen::leave(arg);
-    if (unk_60 != 4) {
-        g->setDisplayMode(unk_60);
+    if (prevDisplayMode != 4) {
+        g->setDisplayMode(prevDisplayMode);
     }
 }
 
 void ScrollingTextScreen::updateScreen(int arg) {
-    unk_84->update();
+    textTree->update();
     getTitleMenu()->update();
     s32 key = getItemMenu()->update();
     if (unk_58 != 0) {
@@ -128,40 +127,40 @@ void ScrollingTextScreen::updateScreen(int arg) {
         }
     } else if (brightnessFade->fading == 0) {
         Input* in = inputDevice;
-        fx32 old = unk_5C;
+        fx32 old = scrollY;
         if (in->isHeld(0x40)) {
-            unk_5C -= 0x666c;
+            scrollY -= 0x666c;
         } else if (in->isHeld(0x80)) {
-            unk_5C += 0x666c;
+            scrollY += 0x666c;
         } else {
-            unk_5C += 0x889;
+            scrollY += 0x889;
         }
-        unk_84->scrollTo(0, unk_5C);
-        if (unk_78.size() != 0 && unk_78.back()->pos.y - unk_5C < -FX32_CONST(30)) {
+        textTree->scrollTo(0, scrollY);
+        if (textNodes.size() != 0 && textNodes.back()->pos.y - scrollY < -FX32_CONST(30)) {
             onScrolledToEnd();
-            unk_5C = 0;
-        } else if (unk_5C < 0) {
-            unk_5C = 0;
+            scrollY = 0;
+        } else if (scrollY < 0) {
+            scrollY = 0;
         }
-        for (u32 i = 0; i < unk_78.size(); i++) {
+        for (u32 i = 0; i < textNodes.size(); i++) {
             // REVISIT: both read through the element before the node is named: the ROM loads unk_5C first, then the
             // node (named first, the registers come out the other way round).
-            fx32 now = unk_78[i]->pos.y - unk_5C;
-            fx32 before = unk_78[i]->pos.y - old;
-            MenuNode* t = unk_78[i].ptr;
-            if (old < unk_5C) {
+            fx32 now = textNodes[i]->pos.y - scrollY;
+            fx32 before = textNodes[i]->pos.y - old;
+            MenuNode* t = textNodes[i].ptr;
+            if (old < scrollY) {
                 if (before >= -FX32_CONST(30) && now < -FX32_CONST(30)) {
-                    unk_84->removeNode(t);
+                    textTree->removeNode(t);
                 }
                 if (before >= FX32_CONST(414) && now < FX32_CONST(414)) {
-                    unk_84->addNode(unk_78[i]);
+                    textTree->addNode(textNodes[i]);
                 }
             } else {
                 if (before <= -FX32_CONST(30) && now > -FX32_CONST(30)) {
-                    unk_84->addNode(t);
+                    textTree->addNode(t);
                 }
                 if (before <= FX32_CONST(414) && now > FX32_CONST(414)) {
-                    unk_84->removeNode(unk_78[i]);
+                    textTree->removeNode(textNodes[i]);
                 }
             }
         }
@@ -190,16 +189,16 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c = uiSpriteTable;
     makeTextTree();
     if (showsArrows()) {
-        unk_64 = makeButton(m, 0x15, 1008, 0x20, Unk_Vec2(0, FX32_CONST(72)));
-        unk_64->unk_50 = 0;
-        unk_64->visitMask = 0x10000000;
-        unk_64->selectSound = m->moveSound;
-        b.ptr->addNode(unk_64);
-        unk_68 = makeButton(m, 0x16, 1009, 0x10, Unk_Vec2(FX32_CONST(240), FX32_CONST(72)));
-        unk_68->unk_50 = 0;
-        unk_68->visitMask = 0x20000000;
-        unk_68->selectSound = m->moveSound;
-        b.ptr->addNode(unk_68);
+        upArrow = makeButton(m, 0x15, 1008, 0x20, Unk_Vec2(0, FX32_CONST(72)));
+        upArrow->unk_50 = 0;
+        upArrow->visitMask = 0x10000000;
+        upArrow->selectSound = m->moveSound;
+        b.ptr->addNode(upArrow);
+        downArrow = makeButton(m, 0x16, 1009, 0x10, Unk_Vec2(FX32_CONST(240), FX32_CONST(72)));
+        downArrow->unk_50 = 0;
+        downArrow->visitMask = 0x20000000;
+        downArrow->selectSound = m->moveSound;
+        b.ptr->addNode(downArrow);
     }
     UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
     // REVISIT: the height declared before the node and the node's pointer named: the ROM keeps the height in a stack
@@ -212,48 +211,48 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     p->size.y = h;
     b.ptr->addNode(n);
     RefPtr<Layer> layer = application->getLayer(0);
-    unk_70 = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));
-    unk_70->bgLayer = 3;
-    layer->addVisual(unk_70);
-    unk_6C = new (mapPool) Visual2dMap(Visual2dMap::H(overlayBackground()));
-    unk_6C->bgLayer = 2;
-    layer->addVisual(unk_6C);
-    unk_74 = new (mapPool) Visual2dMap(Visual2dMap::H(bottomBackground()));
-    unk_74->bgLayer = 7;
-    layer->addVisual(unk_74);
+    topMap = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));
+    topMap->bgLayer = 3;
+    layer->addVisual(topMap);
+    overlayMap = new (mapPool) Visual2dMap(Visual2dMap::H(overlayBackground()));
+    overlayMap->bgLayer = 2;
+    layer->addVisual(overlayMap);
+    bottomMap = new (mapPool) Visual2dMap(Visual2dMap::H(bottomBackground()));
+    bottomMap->bgLayer = 7;
+    layer->addVisual(bottomMap);
 }
 
 void ScrollingTextScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     RefPtr<Layer> layer = application->getLayer(0);
-    if (unk_6C.ptr != 0) {
-        layer->removeVisual(unk_6C);
+    if (overlayMap.ptr != 0) {
+        layer->removeVisual(overlayMap);
     }
-    unk_6C = (Visual2dMap*)0;
-    if (unk_70.ptr != 0) {
-        layer->removeVisual(unk_70);
+    overlayMap = (Visual2dMap*)0;
+    if (topMap.ptr != 0) {
+        layer->removeVisual(topMap);
     }
-    unk_70 = (Visual2dMap*)0;
-    if (unk_74.ptr != 0) {
-        layer->removeVisual(unk_74);
+    topMap = (Visual2dMap*)0;
+    if (bottomMap.ptr != 0) {
+        layer->removeVisual(bottomMap);
     }
-    unk_74 = (Visual2dMap*)0;
-    unk_84 = (Menu*)0;
-    unk_64 = (MenuNode*)0;
-    unk_68 = (MenuNode*)0;
-    Unk_freeVector(unk_78);
+    bottomMap = (Visual2dMap*)0;
+    textTree = (Menu*)0;
+    upArrow = (MenuNode*)0;
+    downArrow = (MenuNode*)0;
+    Unk_freeVector(textNodes);
 }
 
 void ScrollingTextScreen::makeTextTree() {
-    unk_84 = (Menu*)0;
-    unk_5C = 0;
-    unk_78.clear();
-    makeTexts(&unk_78);
-    unk_84 = new Menu(application->getLayer(0), 2);
-    for (u32 i = 0; i < unk_78.size(); i++) {
-        unk_78[i]->depth = 100;
-        MenuNode* t = unk_78[i].ptr;
+    textTree = (Menu*)0;
+    scrollY = 0;
+    textNodes.clear();
+    makeTexts(&textNodes);
+    textTree = new Menu(application->getLayer(0), 2);
+    for (u32 i = 0; i < textNodes.size(); i++) {
+        textNodes[i]->depth = 100;
+        MenuNode* t = textNodes[i].ptr;
         if (t->pos.y > -FX32_CONST(30) && t->pos.y < FX32_CONST(414)) {
-            unk_84->addNode(t);
+            textTree->addNode(t);
         }
     }
 }

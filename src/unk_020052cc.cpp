@@ -74,9 +74,9 @@ struct Unk_ov002_0211015c_Obj {
 // See src/unk_ov002_02120bf4.cpp. Was Unk_027e0bb8_9C_18.
 struct VisualShader {
     u8 unk_00[4];
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
+    u8 lampAlpha0;  // See src/unk_ov002_02120bf4.cpp. Was unk_04.
+    u8 lampAlpha1;  // See src/unk_ov002_02120bf4.cpp. Was unk_05.
+    u8 lampAlpha2;  // See src/unk_ov002_02120bf4.cpp. Was unk_06.
 };
 
 struct Unk_027e0bb8_9C : virtual RefCounted {
@@ -450,9 +450,9 @@ void RaceState::updateCountdown() {
     Unk_02005a3c ref(trackScene->startModel);
     if (n150 > 0x2000) {
         if (ref.ptr != 0) {
-            ref.ptr->unk_18->unk_04 = 13;
-            ref.ptr->unk_18->unk_05 = 0;
-            ref.ptr->unk_18->unk_06 = 0;
+            ref.ptr->unk_18->lampAlpha0 = 13;
+            ref.ptr->unk_18->lampAlpha1 = 0;
+            ref.ptr->unk_18->lampAlpha2 = 0;
         }
         if (countdownStep != 0) {
             AudioManager* q = audioManager;
@@ -461,9 +461,9 @@ void RaceState::updateCountdown() {
         }
     } else if (n150 > 0x1000) {
         if (ref.ptr != 0) {
-            ref.ptr->unk_18->unk_04 = 13;
-            ref.ptr->unk_18->unk_05 = 0;
-            ref.ptr->unk_18->unk_06 = 0;
+            ref.ptr->unk_18->lampAlpha0 = 13;
+            ref.ptr->unk_18->lampAlpha1 = 0;
+            ref.ptr->unk_18->lampAlpha2 = 0;
         }
         if (countdownStep != 1) {
             AudioManager* q = audioManager;
@@ -472,9 +472,9 @@ void RaceState::updateCountdown() {
         }
     } else if (n150 > 0) {
         if (ref.ptr != 0) {
-            ref.ptr->unk_18->unk_04 = 0;
-            ref.ptr->unk_18->unk_05 = 13;
-            ref.ptr->unk_18->unk_06 = 0;
+            ref.ptr->unk_18->lampAlpha0 = 0;
+            ref.ptr->unk_18->lampAlpha1 = 13;
+            ref.ptr->unk_18->lampAlpha2 = 0;
         }
         if (countdownStep != 2) {
             AudioManager* q = audioManager;
@@ -483,9 +483,9 @@ void RaceState::updateCountdown() {
         }
     } else if (n150 == 0) {
         if (ref.ptr != 0) {
-            ref.ptr->unk_18->unk_04 = 0;
-            ref.ptr->unk_18->unk_05 = 0;
-            ref.ptr->unk_18->unk_06 = 13;
+            ref.ptr->unk_18->lampAlpha0 = 0;
+            ref.ptr->unk_18->lampAlpha1 = 0;
+            ref.ptr->unk_18->lampAlpha2 = 13;
         }
         countdownRunning = 0;
         hudTimerSetCountUp(p->unk_128);

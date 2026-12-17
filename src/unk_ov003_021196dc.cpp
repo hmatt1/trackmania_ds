@@ -33,14 +33,13 @@ struct MenuState;
 // REVISIT: as src/unk_020cf7e8.cpp has it.
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 unk_08;
+    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen unk_04;
-    BackgroundFaderScreen unk_1C;
+    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
     u8 unk_34[0x38 - 0x34];
 };
 
@@ -117,7 +116,7 @@ void ShopPurchaseConfirmScreen::enter(int arg) {
     }
     FrontEndMenuScreen::enter(arg);
     if (unk_1F0) {
-        showBackground(backgroundFader, &backgroundFader->unk_1C,
+        showBackground(backgroundFader, &backgroundFader->screens[1],
                             NameId<MapNames>("FrontEnd/Screen/BlankConfirmScreen_1Bit"), 6);
     }
 }

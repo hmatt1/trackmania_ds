@@ -221,12 +221,13 @@ static inline const NNSG3dResName* Unk_matName(const NNSG3dResMdl* mdl, u32 idx)
     return (const NNSG3dResName*)((u8*)hdr + hdr->ofsName + idx * sizeof(NNSG3dResName));
 }
 
-// What Visual3d::unk_18 points to when the model has lights or a "matt" material.
+// What Visual3d::unk_18 points to when the model has lights or a "matt" material: a view of overlay 2's VisualShader
+// (src/unk_ov002_02120bf4.cpp; the DTCM pointer data_027e0b40 is the one being drawn).
 struct Unk_020738a0_Src {
     u8 unk_00[0x1c];
-    NameId<GraphicsNames> unk_1C;
-    u8 unk_20;
-    u32 unk_24;
+    NameId<GraphicsNames> paintModelName;  // See src/unk_ov002_02120bf4.cpp (VisualShader). Was unk_1C.
+    u8 paletteVariant;  // See src/unk_ov002_02120bf4.cpp. Was unk_20.
+    u32 paletteVram;  // See src/unk_ov002_02120bf4.cpp. Was unk_24.
 };
 
 extern "C" int materialCallback(NNSG3dRS_* rs);
@@ -581,22 +582,22 @@ void Visual3dContext::loadModelSlot(u32 i) {
                 } else if (stricmp(name, "matt") == 0) {
                     paintModel = m;
                     Unk_020738a0_Src* t = (Unk_020738a0_Src*)visual->unk_18.ptr;
-                    if (t->unk_1C.id >= 0) {
-                        paintModelHandle = ResourceTable<ModelTable>::Single::getInstance()->get(t->unk_1C, 0);
+                    if (t->paintModelName.id >= 0) {
+                        paintModelHandle = ResourceTable<ModelTable>::Single::getInstance()->get(t->paintModelName, 0);
                         if (paintModelHandle.p.ptr != 0 && paintModelHandle.p.ptr != 0 && paintModelHandle.p.ptr->loaded != 0) {
                             paintModel = (Model*)paintModelHandle.p.ptr;
                         }
                     }
-                    if (((Unk_020738a0_Src*)visual->unk_18.ptr)->unk_24 == 0) {
+                    if (((Unk_020738a0_Src*)visual->unk_18.ptr)->paletteVram == 0) {
                         paletteSize = paintModel->getCustomPaletteSize() >> 1;
                         if (paletteSize != 0) {
                             paletteBuffer = new u16[paletteSize];
                             paletteVram = getTextureManager()->allocPaletteVram(paletteSize * 2);
-                            ((Unk_020738a0_Src*)visual->unk_18.ptr)->unk_24 = paletteVram;
+                            ((Unk_020738a0_Src*)visual->unk_18.ptr)->paletteVram = paletteVram;
                             materialHandlers[k] = new PaletteMaterial(paletteVram);
                         }
                     } else {
-                        materialHandlers[k] = new PaletteMaterial(((Unk_020738a0_Src*)visual->unk_18.ptr)->unk_24);
+                        materialHandlers[k] = new PaletteMaterial(((Unk_020738a0_Src*)visual->unk_18.ptr)->paletteVram);
                     }
                 } else {
                     materialHandlers[k] = 0;
@@ -892,7 +893,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
     }
     Unk_020738a0_Src* src = (Unk_020738a0_Src*)c->visual->unk_18.ptr;
     data_027e0b40 = src;
-    if (src != 0 && c->paletteVariant != src->unk_20 && c->paletteVram != 0 && c->slots[0].loaded) {
+    if (src != 0 && c->paletteVariant != src->paletteVariant && c->paletteVram != 0 && c->slots[0].loaded) {
         Model* mm = c->paintModel;
         if (mm == 0) {
             mm = (Model*)c->slots[0].model.p.ptr;
@@ -902,8 +903,8 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
             if (c->slots[0].model.p.ptr != 0 && c->slots[0].model.p.ptr->loaded) {
                 b = TRUE;
             }
-            if (b && mm->fillPaletteVariant(src->unk_20, c->paletteVram, c->paletteBuffer, c->paletteSize)) {
-                c->paletteVariant = data_027e0b40->unk_20;
+            if (b && mm->fillPaletteVariant(src->paletteVariant, c->paletteVram, c->paletteBuffer, c->paletteSize)) {
+                c->paletteVariant = data_027e0b40->paletteVariant;
             }
         }
     }

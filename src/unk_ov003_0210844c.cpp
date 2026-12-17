@@ -46,11 +46,11 @@ void saveScreenShowResult(s32 error, int b, int c, int d);
 // A piece of the track (message 0x14): the track's size, the piece's number (low byte) and the sender's (high byte).
 // REVISIT: as Unk_ov003_021083cc_Msg in src/unk_ov003_02106f30.cpp.
 struct Unk_ov003_02109074_Msg {
-    s32 unk_00;  // 0x14
-    u16 unk_04;
-    u16 unk_06;
+    s32 type;  // See src/unk_02098398.cpp (TrackDataPiece; 20). Was unk_00.
+    u16 dataSize;  // See TrackDataPiece: the track's size. Was unk_04.
+    u16 index;  // See TrackDataPiece; here the piece in the low byte, the sender in the high byte. Was unk_06.
     u8 unk_08;
-    u8 unk_09[0x100];
+    u8 data[0x100];  // See TrackDataPiece. Was unk_09.
 };
 
 // What the game offers (the wireless layer's startParent): the player's name and a flag.
@@ -74,7 +74,7 @@ struct SendTrackScreen : FrontEndScreen {
     Unk_Ptr<TextNode> statusText;  // EVIDENCE: "NetShareHostNone" / "NetShareActive" / "NetShareComplete". Was unk_6C.
     Unk_Ptr<TextNode> waitClientsText;  // EVIDENCE: "NetShareWaitClients". Was unk_70.
     s32 nextPiece;  // EVIDENCE: sendTrackPieces' next piece (twice each, 0..15; piece = nextPiece >> 1). Was unk_74.
-    s32 senderId;  // EVIDENCE: the sender's number in the pieces (high byte of the message's unk_06). Was unk_78.
+    s32 senderId;  // EVIDENCE: the sender's number in the pieces (high byte of the message's index). Was unk_78.
     s32 connectTimer;  // EVIDENCE: frames left to connect (180). Was unk_7C.
     u32 unk_80;                    // a bit per player that has answered
     s32 unk_84;
@@ -108,8 +108,8 @@ void SendTrackScreen::enter(int arg) {
     }
     FrontEndScreen::enter(arg);
     linkIconVisible = 0;
-    unk_31 = 1;
-    unk_32 = 0;
+    hasWaitIcon = 1;
+    waitIconVisible = 0;
     done = 0;
     chosenKey = -1;
     connectTimer = 0;
@@ -294,7 +294,7 @@ void SendTrackScreen::offerTrack() {
     w->startParent(0, 0, name, &info, 0xe);
     waitClientsText->setVisible(1);
     aButton->setVisible(0);
-    unk_32 = 1;
+    waitIconVisible = 1;
     chosenKey = -1;
     done = 0;
     linkIconVisible = 1;
@@ -323,13 +323,13 @@ BOOL SendTrackScreen::sendTrackPieces() {
     if (n > 0x100) {
         n = 0x100;
     }
-    msg.unk_00 = 0x14;
+    msg.type = 0x14;
     if ((nextPiece & 1) == 0) {
-        msg.unk_04 = size;
+        msg.dataSize = size;
         msg.unk_08 = 0;
-        msg.unk_06 = (nextPiece >> 1) | (senderId << 8);
+        msg.index = (nextPiece >> 1) | (senderId << 8);
         if (n != 0) {
-            memcpy(msg.unk_09, data + (nextPiece >> 1) * 0x100, n);
+            memcpy(msg.data, data + (nextPiece >> 1) * 0x100, n);
         }
         networkLink->send(&msg, sizeof(msg), 0);
     }
@@ -355,7 +355,7 @@ BOOL SendTrackScreen::sendTrackPieces() {
 // REVISIT: vf7's block, defined last so that its string is pooled first (as the ROM has it); inlined into vf7.
 static void Unk_ov003_0210844c_done(SendTrackScreen* s) {
     s->linkIconVisible = 0;
-    s->unk_32 = 0;
+    s->waitIconVisible = 0;
     wirelessLayer->end();
     s->statusText->setTextByName("NetShareComplete");
     s->chosenKey = -1;

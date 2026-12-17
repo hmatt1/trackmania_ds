@@ -529,11 +529,11 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     layout.itemStep = 0;
     layout.itemRightX = 0xf7000;
     layout.unk_28 = 0;
-    layout.unk_2C = 2;
-    layout.unk_30 = 0;
-    layout.unk_34 = 0;
+    layout.itemHAlign = 2;
+    layout.itemTextX = 0;
+    layout.itemTextY = 0;
     layout.unk_24 = 1;
-    layout.unk_25 = 0;
+    layout.fixedItemFont = 0;
     menuItems.clear();
     makeItems(&menuItems, &layout);
     TextTable* t = textTable;
@@ -543,14 +543,14 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (layout.title != -1) {
         a.ptr->addNode(makeFittedText(c, textTableGetText(t, layout.title)));
     }
-    if (layout.unk_25) {
+    if (layout.fixedItemFont) {
         itemFont = 1;
     } else {
         itemFont = 1;
         s32 maxH = 0;
         for (u32 i = 0; i < menuItems.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(m, menuItems[i].text, layout.unk_30, layout.unk_34, itemFont,
-                                                    layout.unk_2C, 1, 0xd0000);
+            Unk_Ptr<TextNode> n = makeText(m, menuItems[i].text, layout.itemTextX, layout.itemTextY, itemFont,
+                                                    layout.itemHAlign, 1, 0xd0000);
             if (n.ptr->size.y > maxH) {
                 maxH = n.ptr->size.y;
             }

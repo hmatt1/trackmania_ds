@@ -360,7 +360,9 @@ struct Profile : SaveTable {
     // EVIDENCE: ControlOptionsScreen's "RumbleOn" (choice 0) when 1; the Rumble Pak object (src/unk_020a759c.cpp)
     //   rumbles only while it is set. Was unk_0F.
     u8 rumble;
-    u8 unk_10;  // NOTE: 1 bit, 1 by default; InGameMode::enter passes unk_10 == 0 to the graphics manager's setMainOnBottom
+    // EVIDENCE: InGameMode::enter (src/unk_02091efc.cpp) puts the main (3D) screen at the bottom unless it is set
+    //   (setMainOnBottom(mainOnTop == 0)); 1 bit, 1 by default; nothing sets it. Was unk_10.
+    u8 mainOnTop;
     // EVIDENCE: DisplayOptionsScreen's "StadiumCamera", "DesertCamera", "RallyCamera" (0 "CameraTypeChase1", 1
     //   "CameraTypeBumper", 2 "CameraTypeChase2"), by environment; the race's camera switch stores its choice here
     //   (profileSetCamera, src/unk_ov002_0211d9b0.cpp). Was unk_14.

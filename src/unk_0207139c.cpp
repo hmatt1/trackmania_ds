@@ -25,17 +25,17 @@ struct Unk_0207139c_File {
     u16 unk_04;
     u16 unk_06;
     u32 unk_08;
-    u16 unk_0C;  // the header's size: where the blocks start
-    u16 unk_0E;  // the number of blocks
+    u16 headerSize;  // EVIDENCE: the header's size: the blocks start there (NitroSystem's headerSize). Was unk_0C.
+    u16 dataBlocks;  // EVIDENCE: the number of blocks the search walks (NitroSystem's dataBlocks). Was unk_0E.
 };
 
 struct Unk_0207139c_Blk {
-    u32 unk_00;  // its kind (the bytes "SCRN", "ESCR")
-    u32 unk_04;  // its size
-    s32 unk_08;  // the screen's width in tiles
-    s32 unk_0C;  // and height
+    u32 kind;  // EVIDENCE: compared with "SCRN" (0x4e524353) and "ESCR" (0x52435345). Was unk_00.
+    u32 size;  // EVIDENCE: the step to the next block. Was unk_04.
+    s32 widthTiles;  // EVIDENCE: the screen's width in tiles (screenData.width = it << 3). Was unk_08.
+    s32 heightTiles;  // EVIDENCE: its height in tiles (screenData.height = it << 3). Was unk_0C.
     u32 unk_10[2];
-    u8 unk_18[1];  // the entries
+    u8 entries[1];  // EVIDENCE: the screen entries (screenData.entries). Was unk_18.
 };
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
@@ -86,17 +86,17 @@ BOOL MapScreen::load(const char* name) {
         u16 i = 0;
         BOOL scrn = FALSE;
         BOOL escr = FALSE;
-        b = (Unk_0207139c_Blk*)((u8*)file + file->unk_0C);
-        for (; i < file->unk_0E; i++) {
-            if (b->unk_00 == 0x4e524353) {
+        b = (Unk_0207139c_Blk*)((u8*)file + file->headerSize);
+        for (; i < file->dataBlocks; i++) {
+            if (b->kind == 0x4e524353) {
                 scrn = TRUE;
                 break;
             }
-            b = (Unk_0207139c_Blk*)((u8*)b + b->unk_04);
+            b = (Unk_0207139c_Blk*)((u8*)b + b->size);
         }
         if (scrn) {
-            s32 w = b->unk_08;
-            s32 h = b->unk_0C;
+            s32 w = b->widthTiles;
+            s32 h = b->heightTiles;
             screenData.byteSize = w * h * 2;
             screenData.width = w << 3;
             screenData.height = h << 3;
@@ -104,21 +104,21 @@ BOOL MapScreen::load(const char* name) {
             screenData.unk_10 = 0;
             screenData.unk_14 = 0;
             screenData.unk_18 = 0x3ff;
-            screenData.entries = b->unk_18;
+            screenData.entries = b->entries;
         }
         if ((u32)(screenData.width * screenData.height) >> 6 > 0x400) {
             i = 0;
-            b = (Unk_0207139c_Blk*)((u8*)file + file->unk_0C);
-            for (; i < file->unk_0E; i++) {
-                if (b->unk_00 == 0x52435345) {
+            b = (Unk_0207139c_Blk*)((u8*)file + file->headerSize);
+            for (; i < file->dataBlocks; i++) {
+                if (b->kind == 0x52435345) {
                     escr = TRUE;
                     break;
                 }
-                b = (Unk_0207139c_Blk*)((u8*)b + b->unk_04);
+                b = (Unk_0207139c_Blk*)((u8*)b + b->size);
             }
             if (escr) {
-                s32 w = b->unk_08;
-                s32 h = b->unk_0C;
+                s32 w = b->widthTiles;
+                s32 h = b->heightTiles;
                 screenData.byteSize = w * h * 4;
                 screenData.width = w << 3;
                 screenData.height = h << 3;
@@ -126,7 +126,7 @@ BOOL MapScreen::load(const char* name) {
                 screenData.unk_10 = 0;
                 screenData.unk_14 = 0;
                 screenData.unk_18 = 0x3ff;
-                screenData.entries = b->unk_18;
+                screenData.entries = b->entries;
             }
         }
         if (!scrn && !escr) {

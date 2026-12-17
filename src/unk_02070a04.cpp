@@ -29,14 +29,14 @@ Visual2dMap::Visual2dMap(const H& h)
 
 Visual2dMap::~Visual2dMap() {}
 
-void Visual2dMap::func_02070a34(s32* a, s32* b, Unk_02047bfc_V* c, Unk_02047bfc_V* d) {
+void Visual2dMap::getAffine(s32* a, s32* b, Unk_02047bfc_V* c, Unk_02047bfc_V* d) {
     *c = affineCenter;
     *d = affineOffset;
     *a = affineCos;
     *b = affineSin;
 }
 
-void Visual2dMap::func_02070a20(Unk_02047bfc_V* a, Unk_02047bfc_V* b) {
+void Visual2dMap::getWindow(Unk_02047bfc_V* a, Unk_02047bfc_V* b) {
     *a = windowMin;
     *b = windowMax;
 }
