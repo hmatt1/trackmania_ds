@@ -146,11 +146,12 @@ _rom = {}
 
 def same_bytes(archive, member):
     """True when every function of the object that symbols.txt places in the main module has the ROM's bytes
-    there (relocated words masked), and at least one is placed."""
+    there (relocated words masked), and at least one is placed. An object with no code (fx_sincos.o: a table) is
+    judged by its global data instead."""
     if "main" not in _rom:
         syms = {}
         for ln in module_files()["main"][0].read_text(encoding="latin-1").splitlines():
-            m = re.match(r"(\S+) kind:function\S* addr:0x([0-9a-fA-F]+)", ln)
+            m = re.match(r"(\S+) kind:(?:function|data)\S* addr:0x([0-9a-fA-F]+)", ln)
             if m:
                 syms.setdefault(m[1], int(m[2], 16))
         _rom["main"] = ((ROOT / "extract/arm9/arm9.bin").read_bytes(), syms)
@@ -163,6 +164,9 @@ def same_bytes(archive, member):
     if not funcs:
         funcs = [s for s in o.symbols if s.bind != 0 and s.type == 0 and s.size > 0
                  and 0 < s.shndx < len(o.sections) and o.sections[s.shndx].name == ".text"]
+    if not funcs:  # no code at all: the global data objects (STT_OBJECT)
+        funcs = [s for s in o.symbols if s.bind != 0 and s.type == 1 and s.size > 0
+                 and 0 < s.shndx < len(o.sections) and o.sections[s.shndx].data]
     for f in funcs:
         a = syms.get(f.name)
         if a is None:
