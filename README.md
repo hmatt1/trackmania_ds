@@ -178,6 +178,10 @@ python windows/sync_data_symbols.py [--write]                  the data and bss 
                                                                 dsd's entries inside one become relocs.txt to:+add:
                                                                 (objdiff pairs data by name and size); after ninja, then
                                                                 ninja, ninja check and the report again
+python windows/names_index.py [--check]                        docs/names_index.md: the old placeholder names that
+                                                                docs/*_notes.md still use (Unk_<addr>, func_<addr>,
+                                                                data_<addr>, Class::vfN, Class::unk_XX) to the current ones,
+                                                                from the "Was ..." comments in src/; run after renames
 python windows/unit_bounds.py 02041e00 02042c00                 where objects can begin and end (==== lines): code and
                                                                 data are in the same order, so a cut needs everything
                                                                 the code before it uses (privately, vtables included)
