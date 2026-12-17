@@ -352,7 +352,7 @@ extern "C" BOOL func_02093b8c(Unk_020ffc58* p) {
 }
 
 extern "C" void func_02093890(Unk_020ffc58* p, const char* path, s32* env, s32* tod, s32* lap, s32* time) {
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj.ptr->getGlobal("Track");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);

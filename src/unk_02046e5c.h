@@ -355,7 +355,7 @@ UNK_0204C114_TABLE(Unk_020f56d0, Unk_020f3604)  // func_02055fa0
 UNK_0204C114_TABLE(Unk_020f56d4, Unk_020f35f0)  // func_02054d08
 UNK_0204C114_TABLE(Unk_020f56cc, Unk_020f35f0)  // func_020598f8
 // The 11th table, the startup unit's (src/unk_0203df5c.cpp: getInstance 0x0203fcac, ARM; s_instance 0x020f3614).
-// Unk_02060a0c::func_02060598 and func_0206073c (Thumb, elsewhere) use it.
+// ScriptLoader::load and func_0206073c (Thumb, elsewhere) use it.
 UNK_0204C114_TABLE(Unk_020f3614, Unk_020f3608)
 
 // The singleton, the tables' constructor (defined outside the class: defined in it, it changes the order of the

@@ -51,8 +51,10 @@ const char* LuaRef::toString() {
     return s;
 }
 
-Unk_020704ec_Result LuaRef::func_020704ec() {
-    return Unk_020704ec_Result(getNumber(0), getNumber(1), getNumber(2));
+// EVIDENCE: elements 1..3 of the table as numbers; overlay 2 reads "BumperCamPos"/"BonnetCamTarget"/... of
+//   "config/cameras" with it (src/unk_ov002_0211f2e4.cpp). Was func_020704ec.
+LuaVec3 LuaRef::getVec3() {
+    return LuaVec3(getNumber(0), getNumber(1), getNumber(2));
 }
 
 int LuaRef::count() {

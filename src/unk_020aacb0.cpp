@@ -306,7 +306,7 @@ void Unk_020abae4::vf6() {
 
 void Unk_020abae4::func_020aacc0() {
     Unk_020ffc58* list = data_020ffc58;
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/cameras"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/cameras"));
     LuaRef cameras = script->getGlobal("cameras");
     if (cameras.type == 4) {
         for (LuaRef key = cameras.first(); key.type != 0; key = cameras.next(key)) {

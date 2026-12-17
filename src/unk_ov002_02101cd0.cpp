@@ -177,7 +177,7 @@ s32 func_ov002_021252d8(Unk_ov002_0212e674* g);
 void func_ov002_02103f2c(Unk_ov002_0212e240* p);
 void func_ov002_02103a00(Unk_ov002_0212e240* p);
 void func_ov002_0210373c(Unk_ov002_0212e240* p, s32 mode);
-Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p, Unk_02060598_Obj* doc, const char* name);
+Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p, LuaScript* doc, const char* name);
 void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Folder* a, u8 b);
 void func_ov002_02102c28(Unk_ov002_0212e240* p, const Unk_020069b8_T<Unk_020e54cc>& name);
 void func_ov002_02101e68(Unk_ov002_0212e240* p, int a, int b);
@@ -1264,14 +1264,14 @@ extern "C" void func_ov002_021033a0(Unk_ov002_0212e240* p) {
     } else {
         snprintf(buf, 200, "puz/%s/%d-Layout", func_02094bb4(m), m->unk_2C);
     }
-    Unk_02060598_Ptr doc = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(buf));
+    LuaScriptPtr doc = ScriptLoader::getInstance()->load(Unk_02044310(buf));
     p->unk_140 = func_ov002_02102f28(p, doc.ptr, "TopFolder");
     p->unk_140->unk_04.func_020443bc(0);
     p->unk_134.push_back(p->unk_140);
 }
 #pragma auto_inline reset
 
-extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p, Unk_02060598_Obj* doc, const char* name) {
+extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p, LuaScript* doc, const char* name) {
     Unk_ov002_02101cd0_Folder* folder;
     u8 count;
     s32 stock;

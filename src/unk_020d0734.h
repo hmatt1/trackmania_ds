@@ -12,7 +12,7 @@
 #include <string>
 #include <map>
 
-struct Unk_02060598_Obj;
+struct LuaScript;
 
 struct Unk_020d0734 : Unk_ov003_02118444 {
     s32 unk_E8;
@@ -44,7 +44,7 @@ struct Unk_020d0734 : Unk_ov003_02118444 {
     virtual const char* vf11() { return 0; }
     virtual void vf22(int i);
 
-    void func_020cf998(Unk_02060598_Obj* obj, const char* name);
+    void func_020cf998(LuaScript* obj, const char* name);
     void func_020cfb40();
     void func_020cfce8(int id);
     // REVISIT: an inline ARM function (its copy 0x020cff7c follows its first user) setting the model's key; whose

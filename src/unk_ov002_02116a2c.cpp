@@ -349,7 +349,7 @@ void func_ov002_02118e4c(Self* self, Unk_ov002_02119484_Engine* s, Unk_020069b8*
         self->unk_2DC[i] = car->gearSpeed[i];
         self->unk_2F4[i] = car->gearTime[i];
     }
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/caraudio"));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310("config/caraudio"));
     LuaRef params = obj->getGlobal("AudioParams");
     for (LuaRef key = params.first(); key.type != 0; key = params.next(key)) {
         LuaRef val = params.get(key);

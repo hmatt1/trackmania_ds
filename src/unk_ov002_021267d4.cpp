@@ -431,7 +431,7 @@ struct Unk_ov002_0212e678 {
     void func_ov002_02126bc0(const char* envName);
     void func_ov002_02126ad4(s32 unusedKind, LuaRef* entry);
     void func_ov002_02126a44(const char* envName);
-    void func_ov002_021267d4(Unk_02060598_Obj* script, const char* tableName);
+    void func_ov002_021267d4(LuaScript* script, const char* tableName);
 };
 
 Unk_ov002_0212e678* data_ov002_0212e678;
@@ -555,7 +555,7 @@ bool Unk_ov002_0212e678::func_ov002_02126e44(s32 pieceId) {
 void Unk_ov002_0212e678::func_ov002_02126bc0(const char* envName) {
     char path[200];
     snprintf(path, sizeof(path), "screens/%s/PieceData", envName);
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(path));
 
     LuaRef table = script->getGlobal("PieceDataCombo");
     if (table.count() != 0) {
@@ -633,12 +633,12 @@ void Unk_ov002_0212e678::func_ov002_02126a44(const char* envName) {
     char path[200];
     snprintf(path, sizeof(path), "screens/%s/TrackPieceLayout", envName);
     func_ov002_02126f50();
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(path));
     func_ov002_021267d4(script.ptr, "TopFolder");
     func_ov002_021267d4(script.ptr, "PillarList");
 }
 
-void Unk_ov002_0212e678::func_ov002_021267d4(Unk_02060598_Obj* script, const char* tableName) {
+void Unk_ov002_0212e678::func_ov002_021267d4(LuaScript* script, const char* tableName) {
     LuaRef table = script->getGlobal(tableName);
     if (table.isNil()) {
         return;

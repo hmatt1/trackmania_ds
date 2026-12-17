@@ -376,7 +376,7 @@ u8 func_020bcd00(Unk_020ffd2c* p, s32 a, s32 b) {
 void func_020bcb94(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/PlatformProgression");
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("PlatformProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -398,7 +398,7 @@ void func_020bcb94(Unk_020ffd2c* p) {
 void func_020bca40(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/RaceProgression");
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("RaceProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -418,7 +418,7 @@ void func_020bca40(Unk_020ffd2c* p) {
 void func_020bc8d4(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/PuzzleProgression");
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("PuzzleProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -440,7 +440,7 @@ void func_020bc8d4(Unk_020ffd2c* p) {
 void func_020bc744(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/BlockShop");
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("BlockShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -469,7 +469,7 @@ void func_020bc744(Unk_020ffd2c* p) {
 void func_020bc5ec(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/TrackShop");
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("TrackShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -494,7 +494,7 @@ void func_020bc5ec(Unk_020ffd2c* p) {
 void func_020bc498(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/SkinShop");
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("SkinShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);

@@ -8,12 +8,14 @@
 
 struct lua_State;
 
-// Three numbers in a row (0x020704ec reads elements 1, 2 and 3 of a table into it).
-struct Unk_020704ec_Result {
-    int unk_00;
-    int unk_04;
-    int unk_08;
-    Unk_020704ec_Result(int a, int b, int c) : unk_00(a), unk_04(b), unk_08(c) {}
+// EVIDENCE: three numbers in a row: getVec3 (0x020704ec) reads elements 1, 2 and 3 of a table into it, and its only
+//   callers (overlay 2, 0x0211f48c..0x0211f564, src/unk_ov002_0211f2e4.cpp) store it as the camera vectors
+//   "BumperCamPos"/"BumperCamTarget"/"BonnetCamPos"/"BonnetCamTarget" of "config/cameras". Was Unk_020704ec_Result.
+struct LuaVec3 {
+    int x;   // EVIDENCE: table element 1 (getNumber(0)). Was unk_00.
+    int y;   // EVIDENCE: table element 2 (getNumber(1)). Was unk_04.
+    int z;   // EVIDENCE: table element 3 (getNumber(2)). Was unk_08.
+    LuaVec3(int a, int b, int c) : x(a), y(b), z(c) {}
 };
 
 // EVIDENCE: a reference to a Lua value kept in the Lua registry. The constructor (0x02070640) and operator=
@@ -31,7 +33,7 @@ struct LuaRef {
     LuaRef& operator=(const LuaRef& rhs);
     BOOL isNil();
     const char* toString();                     // lua_tostring
-    Unk_020704ec_Result func_020704ec();
+    LuaVec3 getVec3();   // EVIDENCE: getNumber(0), (1), (2) into a LuaVec3 (camera position vectors). Was func_020704ec.
     int count();
     BOOL inRange(u32 i);
     BOOL has(const char* key);

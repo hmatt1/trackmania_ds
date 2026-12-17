@@ -177,7 +177,7 @@ void Unk_ov002_0211f8b4::func_ov002_0211f334() {
     if (unk_04 != 3) {
         return;
     }
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/cameras"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/cameras"));
     Unk_020ffc58* list = data_020ffc58;
     LuaRef cameras = script->getGlobal("cameras");
     if (cameras.type == 4) {
@@ -186,13 +186,13 @@ void Unk_ov002_0211f8b4::func_ov002_0211f334() {
             BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(func_02094c00(list));
             if (found) {
                 if (unk_04 == 3) {
-                    *(Unk_020704ec_Result*)&camPos = camera.get("BumperCamPos").func_020704ec();
-                    *(Unk_020704ec_Result*)&camTarget = camera.get("BumperCamTarget").func_020704ec();
+                    *(LuaVec3*)&camPos = camera.get("BumperCamPos").getVec3();
+                    *(LuaVec3*)&camTarget = camera.get("BumperCamTarget").getVec3();
                     unk_2C = camera.getNumber("BumperCamFOV");
                     upDamp = camera.getNumber("BumperCamUpDamp");
                 } else {
-                    *(Unk_020704ec_Result*)&camPos = camera.get("BonnetCamPos").func_020704ec();
-                    *(Unk_020704ec_Result*)&camTarget = camera.get("BonnetCamTarget").func_020704ec();
+                    *(LuaVec3*)&camPos = camera.get("BonnetCamPos").getVec3();
+                    *(LuaVec3*)&camTarget = camera.get("BonnetCamTarget").getVec3();
                     unk_2C = camera.getNumber("BonnetCamFOV");
                     upDamp = 0;
                 }

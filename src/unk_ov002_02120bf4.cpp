@@ -538,7 +538,7 @@ extern "C" void func_ov002_02120fa8(Unk_027e0bb8* self) {
     const char* tod = func_02094bc8(data_020ffc58);
     char trackName[128];
     snprintf(trackName, sizeof(trackName), "%s_%s", env, tod);
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_020069b8_T<Unk_020f3608>("config/tracks"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_020069b8_T<Unk_020f3608>("config/tracks"));
     {
         LuaRef tracks = script->getGlobal("tracks");
         for (LuaRef key = tracks.first(); !key.isNilType(); key = tracks.next(key)) {

@@ -2606,14 +2606,14 @@ _ZN12Unk_020538ecD0Ev kind:function(thumb,size=0x24) addr:0x020539e0
 _ZN12Unk_020538ecD1Ev kind:function(thumb,size=0x1c) addr:0x02053a04
 _ZTv0_n12_N12Unk_020538ecD0Ev kind:function(thumb,size=0x24) addr:0x02053a20
 _ZTv0_n12_N12Unk_020538ecD1Ev kind:function(thumb,size=0x24) addr:0x02053a44
-_Z13func_02053a68P9lua_State kind:function(thumb,size=0x4) addr:0x02053a68
-_ZN16Unk_02060598_Obj13func_02053a6cEv kind:function(thumb,size=0xc) addr:0x02053a6c
-_ZN16Unk_02060598_Obj9getGlobalEPKc kind:function(thumb,size=0x38) addr:0x02053a78
-_ZN16Unk_02060598_Obj13func_02053ab0EP16Unk_02053ab0_Arg kind:function(thumb,size=0x52) addr:0x02053ab0
-_ZN16Unk_02060598_Obj13func_02053b04Ev kind:function(thumb,size=0x52) addr:0x02053b04
-_ZN16Unk_02060598_ObjD0Ev kind:function(thumb,size=0x40) addr:0x02053b58
-_ZN16Unk_02060598_ObjD1Ev kind:function(thumb,size=0x38) addr:0x02053b98
-_ZN16Unk_02060598_ObjC1Ev kind:function(thumb,size=0x6c) addr:0x02053bd0
+_Z10onLuaPanicP9lua_State kind:function(thumb,size=0x4) addr:0x02053a68
+_ZN9LuaScript14collectGarbageEv kind:function(thumb,size=0xc) addr:0x02053a6c
+_ZN9LuaScript9getGlobalEPKc kind:function(thumb,size=0x38) addr:0x02053a78
+_ZN9LuaScript3runEP12LuaChunkView kind:function(thumb,size=0x52) addr:0x02053ab0
+_ZN9LuaScript5closeEv kind:function(thumb,size=0x52) addr:0x02053b04
+_ZN9LuaScriptD0Ev kind:function(thumb,size=0x40) addr:0x02053b58
+_ZN9LuaScriptD1Ev kind:function(thumb,size=0x38) addr:0x02053b98
+_ZN9LuaScriptC1Ev kind:function(thumb,size=0x6c) addr:0x02053bd0
 _ZNSt14__list_deleterIPKvSaIS1_EE5eraseENS3_16generic_iteratorILb0EEES5_ kind:function(thumb,size=0x4c) addr:0x02053c3c
 _ZNSt14__list_deleterIPKvSaIS1_EE5eraseENS3_16generic_iteratorILb0EEE kind:function(thumb,size=0x2a) addr:0x02053c88
 _ZNSt14__list_deleterIPKvSaIS1_EE6insertENS3_16generic_iteratorILb0EEERKS1_ kind:function(thumb,size=0x68) addr:0x02053cb4
@@ -3076,7 +3076,7 @@ _ZTv0_n12_N12Unk_020deb88D0Ev kind:function(thumb,size=0x24) addr:0x02060508
 _ZTv0_n12_N12Unk_020deb88D1Ev kind:function(thumb,size=0x24) addr:0x0206052c
 _ZTv0_n12_N12Unk_020deb28D0Ev kind:function(thumb,size=0x24) addr:0x02060550
 _ZTv0_n12_N12Unk_020deb28D1Ev kind:function(thumb,size=0x24) addr:0x02060574
-_ZN12Unk_02060a0c13func_02060598ERK14Unk_020069b8_TI12Unk_020f3608E kind:function(thumb,size=0xe6) addr:0x02060598
+_ZN12ScriptLoader4loadERK14Unk_020069b8_TI12Unk_020f3608E kind:function(thumb,size=0xe6) addr:0x02060598
 _ZN14Unk_0204d0f4_TI12Unk_020f3614E13func_0204b0c4Ev kind:function(thumb,size=0x76) addr:0x02060680
 _ZNKSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f3614ESaIS2_EE4sizeEv kind:function(thumb,size=0x4) addr:0x020606f8
 _ZNK14Unk_020069b8_TI12Unk_020f3608E13func_020473bcEv kind:function(thumb,size=0x6) addr:0x020606fc
@@ -3092,7 +3092,7 @@ _ZNK14Unk_0203fb84_TI14Unk_0204ce98_TI12Unk_020f3608EEcvPS2_Ev kind:function(thu
 _ZN14Unk_0203fb84_TI14Unk_0204ce98_TI12Unk_020f3608EEC1Ev kind:function(thumb,size=0x6) addr:0x02060970
 _ZNSt6vectorI14Unk_0204d0f4_TI12Unk_020f3614ESaIS2_EE6resizeEm kind:function(thumb,size=0x8e) addr:0x02060978
 _ZNKSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f3614ESaIS2_EE8capacityEv kind:function(thumb,size=0x4) addr:0x02060a08
-_ZN12Unk_02060a0cC1Ev kind:function(thumb,size=0x2) addr:0x02060a0c
+_ZN12ScriptLoaderC1Ev kind:function(thumb,size=0x2) addr:0x02060a0c
 _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f3614ESaIS2_EE6appendEmRKS2_N10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x66) addr:0x02060a10
 _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f3614ESaIS2_EE16construct_at_endEmRKS2_N10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x3a) addr:0x02060a78
 _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f3614ESaIS2_EE2atEm kind:function(thumb,size=0x2c) addr:0x02060ab4
@@ -3568,7 +3568,7 @@ _ZN6LuaRef7getTypeEi kind:function(thumb,size=0x3c) addr:0x020703b0
 _ZN6LuaRef3hasEPKc kind:function(thumb,size=0x30) addr:0x020703ec
 _ZN6LuaRef7inRangeEm kind:function(thumb,size=0x70) addr:0x0207041c
 _ZN6LuaRef5countEv kind:function(thumb,size=0x60) addr:0x0207048c
-_ZN6LuaRef13func_020704ecEv kind:function(thumb,size=0xb0) addr:0x020704ec
+_ZN6LuaRef7getVec3Ev kind:function(thumb,size=0xb0) addr:0x020704ec
 _ZN6LuaRef8toStringEv kind:function(thumb,size=0x30) addr:0x0207059c
 _ZN6LuaRef5isNilEv kind:function(thumb,size=0xe) addr:0x020705cc
 _ZN6LuaRefaSERKS_ kind:function(thumb,size=0x4c) addr:0x020705dc
@@ -5661,7 +5661,7 @@ _ZN12Unk_020d0734D0Ev kind:function(arm,size=0xc8) addr:0x020cf8b8
 _ZN18Unk_ov003_021184444vf27Ev kind:function(arm,size=0xc) addr:0x020cf980
 _ZN18Unk_ov003_0211113c4vf21El kind:function(arm,size=0x4) addr:0x020cf98c
 _ZN18Unk_ov003_0211113c4vf23Ei kind:function(arm,size=0x8) addr:0x020cf990
-_ZN12Unk_020d073413func_020cf998EP16Unk_02060598_ObjPKc kind:function(thumb,size=0x13e) addr:0x020cf998
+_ZN12Unk_020d073413func_020cf998EP9LuaScriptPKc kind:function(thumb,size=0x13e) addr:0x020cf998
 _ZN12Unk_020d07344vf22Ei kind:function(thumb,size=0x68) addr:0x020cfad8
 _ZN12Unk_020d073413func_020cfb40Ev kind:function(thumb,size=0x1a8) addr:0x020cfb40
 _ZN12Unk_020d073413func_020cfce8Ei kind:function(thumb,size=0x294) addr:0x020cfce8
@@ -6362,7 +6362,7 @@ _ZTV12Unk_02053780 kind:data(any) addr:0x020dd8e8
 _ZTV12Unk_020e54c0 kind:data(any) addr:0x020dd92c
 _ZTV14Unk_020dd970_TI12Unk_020e54c0E kind:data(any) addr:0x020dd970
 _ZTV12Unk_020538ec kind:data(any) addr:0x020dd980
-_ZTV16Unk_02060598_Obj kind:data(any) addr:0x020dd9a8
+_ZTV9LuaScript kind:data(any) addr:0x020dd9a8
 _ZZNSt9allocatorINSt14__list_deleterIPKvSaIS2_EE4nodeEE8allocateEmS2_Es kind:data(any) addr:0x020dd9b8
 _ZTT12Unk_02054d08 kind:data(any) addr:0x020dd9d4
 _ZTV14Unk_0204ce98_TI12Unk_020f35f0E__12Unk_020065f0_at_108 kind:data(any) addr:0x020dd9ec
@@ -7686,7 +7686,7 @@ data_020f5730 kind:bss addr:0x020f5730
 data_020f5734 kind:bss addr:0x020f5734
 _ZN14Unk_020dec44_TI12Unk_020debe8E10s_instanceE kind:bss addr:0x020f57b4
 _ZN14Unk_02050174_TI14Unk_0204c114_TI12Unk_020f57b8EE10s_instanceE kind:bss addr:0x020f57b8
-_ZN12Unk_02060a0c10s_instanceE kind:bss addr:0x020f57bc
+_ZN12ScriptLoader10s_instanceE kind:bss addr:0x020f57bc
 _ZN12Unk_020def3c10s_instanceE kind:bss addr:0x020f57c0
 data_020f57e0 kind:bss addr:0x020f57e0
 data_020f5800 kind:bss addr:0x020f5800

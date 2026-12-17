@@ -169,7 +169,7 @@ Unk_020ffca8::~Unk_020ffca8() {
 
 void Unk_020ffca8::func_020a8828() {
     Unk_020ffc58* list = data_020ffc58;
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/vehicles"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/vehicles"));
     LuaRef cars = script->getGlobal("carParams");
     unk_10.reserve(cars.count());
     for (LuaRef key = cars.first(); key.type != 0; key = cars.next(key)) {

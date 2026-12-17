@@ -304,7 +304,7 @@ static void Unk_020cf7e8_layout(Unk_020d0734* self, const char* name) {
     if (self->unk_FC.size() == 0) {
         char path[200];
         snprintf(path, 200, "screens/%s/TrackPieceLayout", name);
-        Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
+        LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
         self->func_020cf998(obj.ptr, "TopFolder");
     }
 }
@@ -350,7 +350,7 @@ void Unk_020d0734::vf22(int i) {
     unk_109 = 0;
 }
 
-void Unk_020d0734::func_020cf998(Unk_02060598_Obj* obj, const char* name) {
+void Unk_020d0734::func_020cf998(LuaScript* obj, const char* name) {
     LuaRef table = obj->getGlobal(name);
     if (table.isNil()) {
         return;

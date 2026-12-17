@@ -90,7 +90,7 @@ void Unk_ov003_0210af94::vf15(std::vector<Unk_0208e034_Link>* texts) {
     Unk_020ffbe0* t = data_020ffbe0;
     texts->reserve(320);
     fx32 y = FX32_CONST(352);
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/credits"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/credits"));
     LuaRef credits = script->getGlobal("credits");
     for (LuaRef key = credits.first(); key.type != 0; key = credits.next(key)) {
         LuaRef line = credits.get(key);

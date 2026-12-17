@@ -1,16 +1,18 @@
-// Unk_02060a0c (singleton s_instance 0x020f57bc, src/unk_02060598.cpp): makes the Lua objects (Unk_02060598_Obj)
-// of the scripts in the 11th resource table; Unk_02060598_Ptr is its counted pointer to them.
+// ScriptLoader (singleton s_instance 0x020f57bc, src/unk_02060598.cpp): makes the Lua objects (LuaScript)
+// of the scripts in the 11th resource table; LuaScriptPtr is its counted pointer to them.
 #ifndef UNK_02060A0C_H
 #define UNK_02060A0C_H
 
 #include "unk_020069b8.h"
 #include "unk_02060598.h"
 
-struct Unk_02060598_Ptr {
-    Unk_02060598_Obj* ptr;
-    Unk_02060598_Ptr() : ptr(0) {}
-    Unk_02060598_Ptr& operator=(Unk_02060598_Obj* o) {
-        Unk_02060598_Obj* p = ptr;
+// EVIDENCE: the counted pointer to a LuaScript that ScriptLoader::load returns (refCount of Unk_020065f0, the script
+//   deleted when it reaches 0); every caller keeps its loaded "config/..." script in one. Was Unk_02060598_Ptr.
+struct LuaScriptPtr {
+    LuaScript* ptr;
+    LuaScriptPtr() : ptr(0) {}
+    LuaScriptPtr& operator=(LuaScript* o) {
+        LuaScript* p = ptr;
         if (p != o) {
             if (p != 0) {
                 p->refCount--;
@@ -25,9 +27,9 @@ struct Unk_02060598_Ptr {
         }
         return *this;
     }
-    Unk_02060598_Obj* operator->() const { return ptr; }
-    ~Unk_02060598_Ptr() {
-        Unk_02060598_Obj* p = ptr;
+    LuaScript* operator->() const { return ptr; }
+    ~LuaScriptPtr() {
+        LuaScript* p = ptr;
         if (p != 0) {
             p->refCount--;
             if (p->refCount == 0) {
@@ -37,16 +39,20 @@ struct Unk_02060598_Ptr {
     }
 };
 
-struct Unk_02060a0c {
-    static Unk_02060a0c* s_instance;
-    Unk_02060a0c();
-    static Unk_02060a0c* getInstance() {
+// EVIDENCE: the singleton (s_instance 0x020f57bc, made by getInstance; constructor 0x02060a0c) whose only method
+//   load (0x02060598) turns a script name into a LuaScript: every Lua config is read through it
+//   (ScriptLoader::getInstance()->load("config/vehicles"), "config/cameras", "config/caraudio", "config/credits",
+//   "config/tracks", ...). Was Unk_02060a0c.
+struct ScriptLoader {
+    static ScriptLoader* s_instance;
+    ScriptLoader();
+    static ScriptLoader* getInstance() {
         if (s_instance == 0) {
-            s_instance = new Unk_02060a0c();
+            s_instance = new ScriptLoader();
         }
         return s_instance;
     }
-    Unk_02060598_Ptr func_02060598(const Unk_02044310& path);
+    LuaScriptPtr load(const Unk_02044310& path);
 };
 
 #endif

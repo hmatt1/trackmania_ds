@@ -47,7 +47,7 @@ extern "C" {
 
 void func_020910bc(Unk_020ffc08* m, const Unk_02044310& path, const Unk_H& h, Unk_02091090_Entry* entries,
                    u32 count) {
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(path);
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(path);
     for (u32 i = 0; i < 5; i++) {
         LuaRef font = obj->getGlobal(data_020e1298[i]);
         Unk_H res(font.getString(data_020e1290));

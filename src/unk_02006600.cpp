@@ -5,7 +5,7 @@
 // src/unk_020069b8.h (the table, its element and the handle, as instances of the templates there) and
 // src/unk_02053a78.h, and the compiler's own choice of what to inline and what to emit out of line gives the ROM's
 // functions, in the ROM's order, once the linker has removed the ones nothing refers to (the C2/D2 copies,
-// Unk_02060598_Ptr's destructor, ~Unk_02006a40, ~__vec_deleter<Elem>).
+// LuaScriptPtr's destructor, ~Unk_02006a40, ~__vec_deleter<Elem>).
 // Flags: manifest.toml's cflags (-O4,p -thumb -inline on,auto -str pool).
 #include <nitro/types.h>
 
@@ -44,7 +44,7 @@ Unk_02006914::~Unk_02006914() {
 }
 
 void Unk_02006914::loadVehicles() {
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/vehicles"));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310("config/vehicles"));
     LuaRef table = obj.ptr->getGlobal("carParams");
     LuaRef key = table.first();
     while (key.type != 0) {
@@ -54,7 +54,7 @@ void Unk_02006914::loadVehicles() {
 }
 
 void Unk_02006914::loadTracks() {
-    Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/tracks"));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310("config/tracks"));
     LuaRef table = obj.ptr->getGlobal("tracks");
     LuaRef key = table.first();
     while (key.type != 0) {

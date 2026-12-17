@@ -110,7 +110,7 @@ u32 func_ov002_02128c58(Unk_ov002_0212e778* self, const u8* buf);
 extern "C" void func_ov002_0212a9d8(Unk_ov002_0212e778* self, Unk_02093828* rec, const char* name,
                                     std::vector<u32>* out) {
     (void)self;
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(name));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(name));
     LuaRef track = script->getGlobal("Track");
     for (LuaRef key = track.first(); key.type != 0; key = track.next(key)) {
         LuaRef entry = track.get(key);
@@ -160,7 +160,7 @@ extern "C" void func_ov002_0212a500(Unk_ov002_0212e778* self, s32 n, const char*
 
     char buf[256];
     snprintf(buf, 256, "%s/%s/%d", env, mode, n);
-    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(buf));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(buf));
     LuaRef track = script->getGlobal("Track");
     for (LuaRef key = track.first(); key.type != 0; key = track.next(key)) {
         LuaRef entry = track.get(key);
