@@ -1,4 +1,4 @@
-// elVisualParticle: the layer elements of type 4 (0x40 bytes, from the pool particlePool, which its file names
+// VisualParticle: the layer elements of type 4 (0x40 bytes, from the pool particlePool, which its file names
 // "elVisualParticle" and makes room for 0x40 of). src/unk_02077390.cpp has its functions; the ITCM frame code
 // hands the ones with drawImmediately set to drawVisualParticles at once and the others after the sprites
 // (src/unk_02046e5c.cpp, Unk_02057a08_E4).
@@ -15,7 +15,7 @@
 
 extern "C" Unk_020fbef4 particlePool;
 
-// A particle (0x22 bytes) of the particle system an elVisualParticle points to.
+// A particle (0x22 bytes) of the particle system a VisualParticle points to.
 // EVIDENCE: one camera-facing textured quad of drawVisualParticles (position, texture corners, size, angle, color,
 //   alpha, polygon id); ParticleSystem::particles holds them and the emitters fill them ("particles/spray", 12;
 //   "particles/finesmoke", 4). Was Unk_02077374_P.
@@ -34,7 +34,7 @@ struct Particle {
     u8 polyid;
 };
 
-// The particle system (elVisualParticle::system, a counted object): vtables 0x020e1cdc, 0x020e1d18 (slots 0..4,
+// The particle system (VisualParticle::system, a counted object): vtables 0x020e1cdc, 0x020e1d18 (slots 0..4,
 // then the destructors 0x0209f4b4 and 0x0209f470).
 // update is pure and the other four are inline: their copies (0x02077364: draw, setupOwnMatrix, hasCustomDraw,
 // isHidden, Thumb) are at the start of
@@ -45,7 +45,7 @@ struct Particle {
 // The destructor is implicit: the classes derived from it have its code inline
 // (src/unk_020cf094.cpp). There is no interface class under it: a derived class's constructor stores no vtable
 // between the virtual base's and the construction vtable's.
-// EVIDENCE: what an elVisualParticle (pool "elVisualParticle") draws: drawVisualParticles draws its particles as
+// EVIDENCE: what a VisualParticle (pool "elVisualParticle") draws: drawVisualParticles draws its particles as
 //   quads, or calls its draw; the car's "particles/spray" and "particles/finesmoke" emitters (SprayEmitter,
 //   FineSmokeEmitter) derive from it, as do the HUD backing, the network name tag and the editor's grid overlay.
 //   Was Unk_02077374_Sys.
@@ -65,8 +65,10 @@ struct ParticleSystem : virtual Unk_020065f0 {
     virtual BOOL isHidden() { return FALSE; }  // 0x02077370
 };
 
-struct elVisualParticle : Unk_020578d4 {
-    NameId<GraphicsNames> textureName;  // EVIDENCE: the model whose texture the particles use (dsParticleContext's key; visualParticleSetTexture). Was unk_14.
+// EVIDENCE: the class's pool is named "elVisualParticle" (particlePool, src/unk_02077390.cpp); the prefix dropped
+//   as for Visual2dSprite. Was elVisualParticle.
+struct VisualParticle : Unk_020578d4 {
+    NameId<GraphicsNames> textureName;  // EVIDENCE: the model whose texture the particles use (ParticleContext's key; visualParticleSetTexture). Was unk_14.
     Unk_0203fb84_T<ParticleSystem> system;  // EVIDENCE: the system drawVisualParticles draws (visualParticleGetSystem returns it). Was unk_18.
     s32 posX;  // EVIDENCE: the G3_Translate x (negated when mirrored) before the particles are drawn. Was unk_1C.
     s32 posY;  // EVIDENCE: as posX, y. Was unk_20.
@@ -76,8 +78,8 @@ struct elVisualParticle : Unk_020578d4 {
     fx32 scaleZ;  // EVIDENCE: as scaleX, z. Was unk_30.
     u8 drawImmediately;  // EVIDENCE: set: the frame code draws it at its place in the layer; clear: with the others after the sprites (src/unk_02046e5c.cpp). Was unk_34.
 
-    elVisualParticle();
-    virtual ~elVisualParticle();
+    VisualParticle();
+    virtual ~VisualParticle();
 
     static void* operator new(size_t size) { return func_0207a784(&particlePool, size, size); }
     static void operator delete(void* p, size_t size) { func_0207a6e4(&particlePool, p, size, size); }
@@ -85,6 +87,6 @@ struct elVisualParticle : Unk_020578d4 {
 
 // Returns a copy of e->system (src/unk_02077390.cpp); the ITCM particle drawing calls it.
 // EVIDENCE: returns the element's system. Was func_02077374.
-extern "C" Unk_0203fb84_T<ParticleSystem> visualParticleGetSystem(elVisualParticle* e);
+extern "C" Unk_0203fb84_T<ParticleSystem> visualParticleGetSystem(VisualParticle* e);
 
 #endif

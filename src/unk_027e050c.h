@@ -1,5 +1,5 @@
 // The sound object's types (src/unk_02060e30.cpp) up to its pool of play slots: the NitroSystem sound functions it
-// calls, the play ids and slots, Unk_020dee2c_T, and the pool template Unk_027e050c_T, which
+// calls, the play ids and slots, SoundSystemHolder, and the pool template Unk_027e050c_T, which
 // src/unk_02063748.cpp uses too. The text stands where it stood in src/unk_02060e30.cpp (the order of the
 // templates decides the order of their copies there).
 #ifndef UNK_027E050C_H
@@ -194,7 +194,7 @@ struct SoundPlaySlot {
     u32 unk_10;  // the frame it started on
 };
 
-// ---- Unk_020dee2c_T (vtable 0x020dee2c): keeps soundSystem pointing at the object while it lives ----
+// ---- SoundSystemHolder (vtable 0x020dee2c): keeps soundSystem pointing at the object while it lives ----
 // REVISIT: defined before the pool's template (and the pool's func_02062f64/func_02062fb8 declared first in it) only
 // because that gives the ROM's order of the template copies (the base's D1 after the pool's first members, those two
 // after the vectors' copies); where the original had them is not known.
@@ -202,10 +202,12 @@ struct SoundPlaySlot {
 struct SoundSystemBase;
 extern SoundSystemBase* soundSystem;
 
+// EVIDENCE: its constructor points soundSystem at the object, its destructor clears it (SoundSystemBase's base).
+//   Was Unk_020dee2c_T.
 template <class T>
-struct Unk_020dee2c_T {
-    Unk_020dee2c_T() { soundSystem = (T*)this; }
-    virtual ~Unk_020dee2c_T() { soundSystem = 0; }
+struct SoundSystemHolder {
+    SoundSystemHolder() { soundSystem = (T*)this; }
+    virtual ~SoundSystemHolder() { soundSystem = 0; }
 };
 
 // A pool of N slots in two lists, slot 0 heading the free ones and slot 1 the used ones.

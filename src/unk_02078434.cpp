@@ -1,7 +1,7 @@
 // 0x02078434..0x02079064 (.text), 0x01ffc744..0x01ffc950 (.itcm), 0x020d3d20..0x020d3d68 (.init), 0x020db628
 // (.ctor), 0x020e0774..0x020e07c0 (.data), 0x020fc150..0x020fc18c (.bss): one translation unit, Thumb.
 //
-// Unk_020fc150, the texture manager (src/unk_020fc150.h), and the textures it makes (dsTexture, from the pool
+// Unk_020fc150, the texture manager (src/unk_020fc150.h), and the textures it makes (Texture, from the pool
 // data_020fc160). The functions come in the reverse of their order here, then the copies of the load queue's
 // vector.
 #include <nitro.h>
@@ -89,10 +89,10 @@ Unk_020fc150* data_020fc150;
 Unk_020fbef4 data_020fc160(0x60, "dsTexture");
 }
 
-inline void* dsTexture::operator new(size_t size) { return func_0207a784(&data_020fc160, size, size); }
-inline void dsTexture::operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc160, p, size, size); }
+inline void* Texture::operator new(size_t size) { return func_0207a784(&data_020fc160, size, size); }
+inline void Texture::operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc160, p, size, size); }
 
-dsTexture::~dsTexture() { getUnk_020fc150()->func_0207880c(this); }
+Texture::~Texture() { getUnk_020fc150()->func_0207880c(this); }
 
 Unk_020fc150::Unk_020fc150() : unk_00(0), unk_04(0), unk_08(0) {
     unk_0C.reserve(0x50);
@@ -103,20 +103,20 @@ Unk_020fc150::Unk_020fc150() : unk_00(0), unk_04(0), unk_08(0) {
     }
 }
 
-dsTexture* Unk_020fc150::func_020788a4(Model* o, void* p, int i) {
+Texture* Unk_020fc150::func_020788a4(Model* o, void* p, int i) {
     NNSG3dResTex* tex = (NNSG3dResTex*)p;
     u32 fmt;
     const NNSG3dResName* name = NNS_G3dGetResNameByIdx(&tex->dict, i);
     for (u32 k = 0; k < 0x60; k++) {
         if (unk_18[k] != 0) {
-            dsTexture* t = (dsTexture*)unk_18[k];
+            Texture* t = (Texture*)unk_18[k];
             if (UNK_NAME_EQ(t->unk_08, name->val)) {
                 return t;
             }
         }
     }
     u32* data = (u32*)NNS_G3dGetResDataByIdx(&tex->dict, i);
-    dsTexture* t = new dsTexture;
+    Texture* t = new Texture;
     t->unk_28 = data[0];
     t->unk_2C = data[1];
     MI_CpuCopy8(name, t->unk_08, 0x10);
@@ -198,7 +198,7 @@ dsTexture* Unk_020fc150::func_020788a4(Model* o, void* p, int i) {
     return t;
 }
 
-void Unk_020fc150::func_0207880c(dsTexture* t) {
+void Unk_020fc150::func_0207880c(Texture* t) {
     if (((t->unk_28 & 0x1c000000) >> 26) == 5) {
         unk_04 -= t->unk_38;
     } else {
@@ -212,7 +212,7 @@ void Unk_020fc150::func_0207880c(dsTexture* t) {
         (*NNS_GfdDefaultFuncFreePlttVram)(t->unk_34);
     }
     for (u32 i = 0; i < 0x60; i++) {
-        if ((dsTexture*)unk_18[i] == t) {
+        if ((Texture*)unk_18[i] == t) {
             unk_18[i] = 0;
             // REVISIT: the loop is left by setting the index past the end, as the ROM's code does (a `break` gives other code).
             i = 0x60;
@@ -246,7 +246,7 @@ void Unk_020fc150::func_02078748(Model* o) {
     }
 }
 
-dsTexture* Unk_020fc150::func_02078664(Model* o, const NNSG3dResName* name) {
+Texture* Unk_020fc150::func_02078664(Model* o, const NNSG3dResName* name) {
     u32 n;
     u32 i;
     NNSG3dResTex* tex;
@@ -267,7 +267,7 @@ dsTexture* Unk_020fc150::func_02078664(Model* o, const NNSG3dResName* name) {
     }
     for (u32 k = 0; k < 0x60; k++) {
         if (unk_18[k] != 0) {
-            dsTexture* t = (dsTexture*)unk_18[k];
+            Texture* t = (Texture*)unk_18[k];
             if (UNK_NAME_EQ(t->unk_08, name->val)) {
                 return t;
             }
@@ -276,7 +276,7 @@ dsTexture* Unk_020fc150::func_02078664(Model* o, const NNSG3dResName* name) {
     return 0;
 }
 
-void Unk_020fc150::func_02078528(Model* o, std::vector<Unk_0203fb84_T<dsTexture> >* v) {
+void Unk_020fc150::func_02078528(Model* o, std::vector<Unk_0203fb84_T<Texture> >* v) {
     // REVISIT: unk_24 is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
     // is probably a pointer).
     unk_24.push_back(*(u32*)&o);
@@ -286,7 +286,7 @@ void Unk_020fc150::func_02078528(Model* o, std::vector<Unk_0203fb84_T<dsTexture>
             v->reserve(tex->dict.numEntry);
             for (u32 i = 0; i < tex->dict.numEntry; i++) {
                 Unk_02053f14_Ref r(func_020788a4(o, tex, i));
-                v->push_back(reinterpret_cast<const Unk_0203fb84_T<dsTexture>&>(r));
+                v->push_back(reinterpret_cast<const Unk_0203fb84_T<Texture>&>(r));
             }
         }
     }
@@ -357,7 +357,7 @@ extern "C" void func_01ffc744(Unk_020fc150* p) {
             u32 loaded = 0;
             u32 n = p->unk_0C.size();
             for (u32 i = 0; i < n; i++) {
-                dsTexture* t;
+                Texture* t;
                 Unk_020fc150_Load* e = &p->unk_0C[i];
                 if (e->unk_14 != 0 && (t = e->unk_00) != 0) {
                     u32 param = t->unk_28;

@@ -156,7 +156,7 @@ CarPhysics::CarPhysics(const Unk_020069b8& id)
       angularVelocityX(0), angularVelocityY(0), angularVelocityZ(0), unk_270(0), time(0), unk_278(0), unk_27C(0),
       unk_280(0), unk_284(0), unk_288(0), unk_28C(0), unk_290(0), unk_294(0), steerRate(0), random(0), unk_2E0(0),
       powerSlide(0), throttle(0), brake(0), steerInput(0), unk_2F4(0), wheelSteerAngle(0), frameCount(0),
-      speedFraction(0), unk_304(0), gearbox(0), unk_30C(0), unk_310(0), unk_314(1), unk_315(1), vehicleName(id),
+      speedFraction(0), playerCar(0), gearbox(0), unk_30C(0), unk_310(0), unk_314(1), unk_315(1), vehicleName(id),
       unk_31C(0), unk_320(0), unk_324(-0x1fff), torqueScale(FX32_ONE), unk_32C(0), onSpeedBoost(0), onSpeedTrap(0),
       onLoopDeLoop(0), unk_36B(0), atBounds(0), bodyRoll(0), bodyRollMultiplier(0x10), bodyRollMax(0x5666),
       centreOfGravityInZ(0x3666), speedBoostTorque(0x3800), speedTrapTorque(0x800), steerBrakeFriction(0),
@@ -172,7 +172,7 @@ CarPhysics::CarPhysics(const Unk_020069b8& id)
         isRally = 1;
     }
     init(id);
-    random.func_0205d388(0);
+    random.setSeed(0);
 }
 
 CarPhysics::~CarPhysics() {
@@ -279,7 +279,7 @@ void CarPhysics::reset() {
         wheelHits[i].clear();
         unk_1B4[i].clear();
     }
-    random.func_0205d388(0);
+    random.setSeed(0);
 }
 
 // EVIDENCE: the per-frame step: VehicleConfig::updateCars calls it once a frame (overlay 2's player 30 / 16 times after
@@ -667,7 +667,7 @@ void CarPhysics::applySuspension() {
     } else if (bodyRoll < -bodyRollMax) {
         bodyRoll = -bodyRollMax;
     }
-    unk_304->unk_2B8 = bodyRoll;
+    playerCar->unk_2B8 = bodyRoll;
     if (!onGround && framesInAir > 4) {
         if (matrix.row1.y >= 0xf29) {
             T.x -= FX_Mul(matrix.row0.x, centreOfGravityInZ);
@@ -878,7 +878,7 @@ void CarPhysics::init(const Unk_020069b8& id) {
 }
 
 // 0x020a25a8, OK (step 9 of update, and 0x020a2e48): the wheels turned (by the speed; the rear ones by overlay 2's spin
-// when it is faster) and their surface noted; then, with overlay 2's object (unk_304), each wheel's matrix: the body's
+// when it is faster) and their surface noted; then, with overlay 2's object (playerCar), each wheel's matrix: the body's
 // rows, the wheel's place, its roll (unk_38), the front ones' steering (wheelSteerAngle), and in the desert the tilt
 // (bodyRoll: one side's wheels raised along row 1 and the matrix turned about row 2). The spills' stack slots follow
 // the order the variables are declared in: contact, the roll's cosine, -speed and spin (a temporary goes after them
@@ -917,7 +917,7 @@ void CarPhysics::updateWheels() {
             surf = hits[0].unk_20;
         }
         wheels[i]->surface = surf;
-        if (unk_304 != 0 && unk_314) {
+        if (playerCar != 0 && unk_314) {
             Unk_020738a0_Vec p = wheels[i]->getVisualPosition(matrix);
             contact = wheels[i]->touching;
             Unk_020a58ac_Mtx m;
@@ -957,7 +957,7 @@ void CarPhysics::updateWheels() {
                 MtxFx43 w;
                 MI_CpuCopyFast(&roll, &w, sizeof(MtxFx43));
                 MTX_Concat43(&w, (MtxFx43*)&m, &w);
-                unk_304->func_0210bfb8(i, &w, contact, surface, wheel->getVisualCompression());
+                playerCar->setWheel(i, &w, contact, surface, wheel->getVisualCompression());
             } else {
                 CarWheel*& wheel = wheels[i];
                 s32 surface = hits.size() == 0 ? -1 : hits[0].unk_20;
@@ -967,19 +967,19 @@ void CarPhysics::updateWheels() {
                 MTX_Concat43(&rs, &steer, &rs);
                 MI_CpuCopyFast(&rs, &w, sizeof(MtxFx43));
                 MTX_Concat43(&w, (MtxFx43*)&m, &w);
-                unk_304->func_0210bfb8(i, &w, contact, surface, wheel->getVisualCompression());
+                playerCar->setWheel(i, &w, contact, surface, wheel->getVisualCompression());
             }
             if (i >= 2) {
-                unk_304->func_0210c00c(i, (MtxFx43*)&m);
+                playerCar->setHubMatrix(i, (MtxFx43*)&m);
             } else {
                 MtxFx43 w;
                 MI_CpuCopyFast(&steer, &w, sizeof(MtxFx43));
                 MTX_Concat43(&w, (MtxFx43*)&m, &w);
-                unk_304->func_0210c00c(i, &w);
+                playerCar->setHubMatrix(i, &w);
             }
         }
     }
-    if (unk_304 == 0) {
+    if (playerCar == 0) {
         return;
     }
     fx32 turn = func_020a0350_div(FX_Mul(speed, 0x44), wheels[0]->radius);
@@ -991,8 +991,8 @@ void CarPhysics::updateWheels() {
     } else {
         v = data_020e1e68;
     }
-    unk_304->unk_28C = v;
-    unk_304->unk_290 = steering;
+    playerCar->unk_28C = v;
+    playerCar->unk_290 = steering;
 }
 
 // 0x020a2238, OK (the constructor's step, 0x020a2e18): the vehicle's numbers (CarParams) copied in; overlay 2's
@@ -1125,7 +1125,7 @@ void CarPhysics::updateContacts() {
     for (int i = 0; i < (int)wheels.size(); i++) {
         castWheelRay(wheels[i], &wheelHits[i]);
     }
-    fx32 h = FX_Mul(FX_Mul(unk_304->unk_27C, FX32_HALF), 0xae1);
+    fx32 h = FX_Mul(FX_Mul(playerCar->unk_27C, FX32_HALF), 0xae1);
     Unk_020738a0_Vec up(0, h + frontWheel.y, 0);
     Unk_020738a0_Vec c0(chassisLeftFront);
     Unk_020738a0_Vec c1(chassisRightFront);
@@ -1514,13 +1514,13 @@ void CarPhysics::updateSurface() {
             if (s == t) {
                 count++;
             }
-            if (s == 4) {
+            if (s == SURFACE_RUMBLE) {
                 f4 = 1;
-            } else if (s == 7) {
+            } else if (s == SURFACE_SPEED_BOOST) {
                 f7 = 1;
-            } else if (s == 8) {
+            } else if (s == SURFACE_SPEED_TRAP) {
                 f8 = 1;
-            } else if (s == 9) {
+            } else if (s == SURFACE_LOOP_DE_LOOP) {
                 f9 = 1;
             } else if (s == 10) {
                 f10 = 1;

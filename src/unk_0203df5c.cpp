@@ -90,7 +90,7 @@ static inline NetworkLink* Unk_020ffc5c_get() {
 // the reverse of their order here, but the last one last.
 extern "C" {
 Unk_020f35e4 data_020f35e4;
-// EVIDENCE: the wireless layer (WirelessLayer, src/unk_0206472c.cpp, WM and MB calls), kept by Unk_020df4ec_T.
+// EVIDENCE: the wireless layer (WirelessLayer, src/unk_0206472c.cpp, WM and MB calls), kept by WirelessLayerHolder.
 //   Was data_020f35ec.
 WirelessLayerBase* wirelessLayer;
 // EVIDENCE: the one Application (getInstance creates it). Was data_020f35e0.
@@ -301,7 +301,7 @@ void Visual2dSprite::setPaletteName(const H& h) {
 
 #pragma auto_inline reset
 
-// EVIDENCE: TRUE: gives the graphics manager (vf50) the "FrontEnd/cell/loading" sprites (a second one with the link
+// EVIDENCE: TRUE: gives the graphics manager (setLoadingSprites) the "FrontEnd/cell/loading" sprites (a second one with the link
 //   level in a network game); FALSE takes them away. Called before and after loading a race (src/unk_02091efc.cpp).
 //   Was func_0203e19c.
 void Application::showLoadingScreen(BOOL show, int a, u8 b) {
@@ -339,10 +339,10 @@ void Application::showLoadingScreen(BOOL show, int a, u8 b) {
         }
         Visual2dSprite* s[2] = {s1, s2};
         loadingScreenShown = 1;
-        graphicsManager->vf50(s, 2, a, b);
+        graphicsManager->setLoadingSprites(s, 2, a, b);
     } else {
         loadingScreenShown = 0;
-        graphicsManager->vf50(0, 0, 0, 1);
+        graphicsManager->setLoadingSprites(0, 0, 0, 1);
         graphicsManager->clearSpritePalette(0);
     }
 }
@@ -357,8 +357,8 @@ void Application::newRandomSeeds() {
 
 // EVIDENCE: seeds twister with twisterSeed and random with randomSeed. Was func_0203e140.
 void Application::seedRandom() {
-    twister.func_0205d388(twisterSeed);
-    random.func_0205d338(randomSeed);
+    twister.setSeed(twisterSeed);
+    random.setSeed(randomSeed);
 }
 
 // EVIDENCE: unloads overlay 3 if loaded, loads overlay 2 if not, loadedOverlays = 2. Was func_0203e0f4.

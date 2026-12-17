@@ -86,7 +86,7 @@ struct CameraManager;
 // A view of Application (src/unk_0203df5c.h). Was Unk_020f35e0_View.
 struct ApplicationView {
     u8 unk_00[0x20];
-    Unk_0205d338 random;  // EVIDENCE: see src/unk_0203df5c.h. Was unk_20.
+    SmallRandom random;  // EVIDENCE: see src/unk_0203df5c.h. Was unk_20.
 };
 
 extern "C" {
@@ -198,7 +198,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
             Unk_020738a0_Vec n(V3(p->unk_B4->velocityX));
             n.normalize();
             Unk_01fff43c_Vec dv = (*(Unk_01fff43c_Vec*)&p->unk_B4->unk_148 - p->unk_B4->matrix.row3) * 0x5000;
-            s32 r = application->random.func_0205d2ac() & 3;
+            s32 r = application->random.next() & 3;
             func_ov002_02116ffc(o, r, &dv, p->unk_A0, u.dot(n));
             p->unk_CC = 0x800;
         }

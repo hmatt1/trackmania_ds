@@ -1,7 +1,7 @@
 // 0x0208a1b4..0x0208a21c (.text), 0x01ffeb1c..0x01ffeb58 (ITCM), 0x020e1044..0x020e105c (.data): one translation
 // unit, ARM.
 //
-// Unk_0208a1fc, dsVisual3dContext's light object for a "matt" material (src/unk_02071d9c.cpp makes it with a
+// Unk_0208a1fc, Visual3dContext's light object for a "matt" material (src/unk_02071d9c.cpp makes it with a
 // value): vf2 sets the material's palette parameter to half the value, vf3 sends a shape's display list and
 // sets bit 6 of the render state's flag.
 #include <nitro.h>

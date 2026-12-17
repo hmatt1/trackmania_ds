@@ -8,13 +8,13 @@
 #include <vector>
 
 // The interface, as far as this file calls it.
-// EVIDENCE: what GameModes holds: one per mode, by number (0 FrontEndMode, 1 Unk_02092da0, 2 Unk_0209d574);
+// EVIDENCE: what GameModes holds: one per mode, by number (0 FrontEndMode, 1 InGameMode, 2 Unk_0209d574);
 //   ModeSwitchState enters one and leaves another. Was Unk_02091eb0_Elem.
-// NOTE: vf0 is what enterMode calls (each mode loads its overlay, singletons and sounds there), vf1 what leaveMode
-//   calls (each deletes them).
+// EVIDENCE (slots): enter is what enterMode calls (each mode loads its overlay, singletons and sounds there), leave
+//   what leaveMode calls (each deletes them). Were vf0, vf1.
 struct GameMode {
-    virtual void vf0() = 0;
-    virtual void vf1() = 0;
+    virtual void enter() = 0;
+    virtual void leave() = 0;
 };
 
 // See src/unk_02092e38.cpp.
@@ -22,27 +22,27 @@ struct FrontEndMode : GameMode {
     u32 unk_04;  // 8 bytes in all
 
     FrontEndMode();
-    virtual void vf0();
-    virtual void vf1();
+    virtual void enter();
+    virtual void leave();
 };
 
-struct Unk_02092da0 : GameMode {
+struct InGameMode : GameMode {
     u32 unk_04;  // 8 bytes in all
 
-    Unk_02092da0();
-    virtual void vf0();
-    virtual void vf1();
+    InGameMode();
+    virtual void enter();
+    virtual void leave();
 };
 
 struct Unk_0209d574 : GameMode {
     u32 unk_04;  // 8 bytes in all
 
     Unk_0209d574();
-    virtual void vf0();
-    virtual void vf1();
+    virtual void enter();
+    virtual void leave();
 };
 
-// EVIDENCE: the list of the game's modes (FrontEndMode, Unk_02092da0, Unk_0209d574): ModeSwitchState leaves and
+// EVIDENCE: the list of the game's modes (FrontEndMode, InGameMode, Unk_0209d574): ModeSwitchState leaves and
 //   enters them by number. Was Unk_02091eb0.
 struct GameModes {
     std::vector<GameMode*> unk_04;
@@ -60,20 +60,20 @@ GameModes::~GameModes() {}
 
 void GameModes::func_02091d80() {
     unk_04.push_back(new FrontEndMode());
-    unk_04.push_back(new Unk_02092da0());
+    unk_04.push_back(new InGameMode());
     unk_04.push_back(new Unk_0209d574());
 }
 
 // EVIDENCE: calls mode i's vf0 (3: none); ModeSwitchState::update calls it for toMode. Was func_02091d64.
 void GameModes::enterMode(int i) {
     if (i != 3) {
-        unk_04.at(i)->vf0();
+        unk_04.at(i)->enter();
     }
 }
 
 // EVIDENCE: calls mode i's vf1 (3: none); ModeSwitchState::update calls it for fromMode. Was func_02091d48.
 void GameModes::leaveMode(int i) {
     if (i != 3) {
-        unk_04.at(i)->vf1();
+        unk_04.at(i)->leave();
     }
 }

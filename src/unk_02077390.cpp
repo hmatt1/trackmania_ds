@@ -1,7 +1,7 @@
 // 0x02077364..0x020774f0 (.text), 0x020d3c68..0x020d3cb0 (.init), 0x020db620 (.ctor), 0x020e065c..0x020e06d0
 // (.data), 0x020fc0e0..0x020fc118 (.bss): one translation unit, Thumb.
 //
-// elVisualParticle (src/unk_02077390.h), the layer elements of type 4: its constructor and destructors, and its pool
+// VisualParticle (src/unk_02077390.h), the layer elements of type 4: its constructor and destructors, and its pool
 // particlePool (made by the static initializer, the pool's destructor registered for the end; the pool's
 // destructor copy the link keeps is src/unk_020559dc.cpp's). The object's functions come in the reverse of their
 // order here, then the virtual base thunks.
@@ -13,18 +13,18 @@
 
 #include "unk_02077390.h"
 
-// EVIDENCE: the pool of elVisualParticle, named "elVisualParticle" here. Was data_020fc0ec.
+// EVIDENCE: the pool of VisualParticle, named "elVisualParticle" here. Was data_020fc0ec.
 Unk_020fbef4 particlePool(0x40, "elVisualParticle");
 
-elVisualParticle::elVisualParticle()
+VisualParticle::VisualParticle()
     : posX(0), posY(0), posZ(0), scaleX(FX32_ONE), scaleY(FX32_ONE), scaleZ(FX32_ONE), drawImmediately(0) {
     unk_04 = 4;
     unk_08 = 0xb4;
 }
 
-elVisualParticle::~elVisualParticle() {}
+VisualParticle::~VisualParticle() {}
 
-Unk_0203fb84_T<ParticleSystem> visualParticleGetSystem(elVisualParticle* e) {
+Unk_0203fb84_T<ParticleSystem> visualParticleGetSystem(VisualParticle* e) {
     return e->system;
 }
 
@@ -36,7 +36,7 @@ Unk_0203fb84_T<ParticleSystem> visualParticleGetSystem(elVisualParticle* e) {
 // Nothing refers to it, so the link drops it and keeps the copies (the first in link order). What the function was
 // (an earlier drawing or update of the element, or something else in this file) is not known; that it was in this
 // object and not in one of its own before it is only the simpler reading.
-void func_02077364_standin(elVisualParticle* e) {
+void func_02077364_standin(VisualParticle* e) {
     ParticleSystem* s = e->system.ptr;
     if (!s->isHidden() && s->hasCustomDraw()) {
         if (!s->setupOwnMatrix()) {

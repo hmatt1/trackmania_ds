@@ -137,7 +137,7 @@ struct LocalPlayer : Player {
     u8 unk_E4;
     u8 unk_E5;
     u8 started;  // EVIDENCE: start sets it (when unk_AC); applyControls cuts throttle and brake until it is set. Was unk_E6.
-    Unk_0205d338 random;  // EVIDENCE: a random number generator (func_0205d338 seeds it with the player's index). Was unk_E8.
+    SmallRandom random;  // EVIDENCE: a random number generator (func_0205d338 seeds it with the player's index). Was unk_E8.
     u8 unk_EC;
     s32 unk_F0;
     s32 unk_F4;
@@ -187,7 +187,7 @@ LocalPlayer::LocalPlayer(s32 a) : Player(a) {
     unk_EC = 0;
     unk_F0 = 0;
     unk_F4 = 0;
-    random.func_0205d338(index);
+    random.setSeed(index);
 }
 
 LocalPlayer::~LocalPlayer() {}
@@ -196,8 +196,8 @@ void LocalPlayer::load() {
     Player::load();
     PlayerCar* car = this->car;
     physics = vehicleConfig->createCar(vehicleName);
-    // REVISIT: the car at unk_4C is the physics' Unk_020a58ac_304 (two views of one class).
-    physics->unk_304 = (Unk_020a58ac_304*)car;
+    // REVISIT: the car at unk_4C is the physics' PlayerCarView (two views of one class).
+    physics->playerCar = (PlayerCarView*)car;
     physics->setMatrix(getPlayerCarMatrix(this), TRUE);
     func_ov002_0210c26c(car, 12);
     for (s32 i = 0; i < 30; i++) {
@@ -255,7 +255,7 @@ void LocalPlayer::reset() {
     unk_E4 = 0;
     unk_E5 = 0;
     started = 0;
-    random.func_0205d338(index);
+    random.setSeed(index);
     placeAtStart();
 }
 

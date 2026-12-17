@@ -38,13 +38,13 @@ struct Unk_02060e30_E12 {
 };
 
 
-// ---- SoundSystemBase (vtable 0x020dedb0), on Unk_020dee2c_T (above) ----
+// ---- SoundSystemBase (vtable 0x020dedb0), on SoundSystemHolder (above) ----
 // EVIDENCE: the interface behind the global soundSystem: every slot wraps NitroSystem sound (NNS_SndArc*,
 //   NNS_SndPlayer*, NNS_SndWaveOut*); its users load "SEQARC_*" sets, play "MENU_*" effects and the music through it.
 //   Slot names: each one's NNS calls in SoundSystem (src/unk_02060e30.cpp), and the vf<offset> views'
 //   calls in src/unk_0203d16c.cpp. Was Unk_020f35d8.
 
-struct SoundSystemBase : Unk_020dee2c_T<SoundSystemBase> {
+struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
     virtual BOOL loadArchive(const char* path, u32 size) = 0;  // EVIDENCE: NNS_SndArcInitWithResult on the path (AudioManager passes "audio/sound_data.sdat") into a new heap. Was vf2.
     virtual BOOL loadArchiveFromMemory(void* data, u32 size) = 0;  // EVIDENCE: NNS_SndArcInitOnMemory on the data. Was vf3.
     virtual void unloadArchive() = 0;  // EVIDENCE: clears the name tables, NNS_SndHeapDestroy. Was vf4.

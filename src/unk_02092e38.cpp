@@ -2,8 +2,8 @@
 // .bss is empty in the ROM (0x020ffc54): its copies of three tag tables' s_instance are dropped by the link.
 //
 // FrontEndMode, the first of the three objects behind GameModes's interface (src/unk_02091d48.cpp, its vtable in
-// src/unk_02091efc.cpp). Its vf0 sets the screens and the sound up from the save tables' record and creates two of
-// overlay 2's singletons and VehicleAndTrackNames (vehicleAndTrackNames); its vf1 deletes them, releases the 11th resource table's
+// src/unk_02091efc.cpp). Its enter sets the screens and the sound up from the save tables' record and creates two of
+// overlay 2's singletons and VehicleAndTrackNames (vehicleAndTrackNames); its leave deletes them, releases the 11th resource table's
 // entries and empties three tag tables. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #define UNK_020069B8_NO_FUNC_02044DB4
@@ -94,25 +94,25 @@ struct GameMode {
     u32 unk_04;
 
     GameMode(u32 n) : unk_04(n) {}
-    virtual void vf0() = 0;
-    virtual void vf1() = 0;
+    virtual void enter() = 0;
+    virtual void leave() = 0;
     virtual ~GameMode() {}
 };
 
-// EVIDENCE: mode 0 of GameModes: vf0 loads overlay 3 (application->switchToOverlay3, where the front end's screens
+// EVIDENCE: mode 0 of GameModes: enter loads overlay 3 (application->switchToOverlay3, where the front end's screens
 //   are), the front end's texts (textTableLoad 1), menu sounds and states (stateMachine->loadAll(1)) and creates
-//   menuState; vf1 deletes them. Was Unk_02093408.
+//   menuState; leave deletes them. Was Unk_02093408.
 struct FrontEndMode : GameMode {
     FrontEndMode();
-    virtual void vf0();
-    virtual void vf1();
-    // REVISIT: inline only for the order of its copies (as Unk_02092da0's in src/unk_02091efc.cpp).
+    virtual void enter();
+    virtual void leave();
+    // REVISIT: inline only for the order of its copies (as InGameMode's in src/unk_02091efc.cpp).
     virtual ~FrontEndMode() {}
 };
 
 FrontEndMode::FrontEndMode() : GameMode(0) {}
 
-void FrontEndMode::vf0() {
+void FrontEndMode::enter() {
     GraphicsManagerBase* g;
     SaveTables* tables;
     Unk_02093194_Rec* rec;
@@ -162,7 +162,7 @@ void FrontEndMode::vf0() {
     networkGame->inNetworkGame = 0;
 }
 
-void FrontEndMode::vf1() {
+void FrontEndMode::leave() {
     delete backgroundFader;
     backgroundFader = 0;
     delete vehicleAndTrackNames;

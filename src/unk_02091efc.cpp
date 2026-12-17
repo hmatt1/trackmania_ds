@@ -1,9 +1,9 @@
 // 0x02091efc..0x02092e38 (.text), 0x020e13c0..0x020e1450 (.data): one translation unit. All of it is ARM code. Its
 // .bss is empty in the ROM (0x020ffc54): its copies of three tag tables' s_instance are dropped by the link.
 //
-// Unk_02092da0, one of the three objects behind GameModes's interface (src/unk_02091d48.cpp). Its vf0 creates
+// InGameMode, one of the three objects behind GameModes's interface (src/unk_02091d48.cpp). Its enter creates
 // the singletons of a mode (most of them overlay 2's objects), sets them up from raceSetup's list and the save
-// tables' record, and starts the screen fade; its vf1 deletes them again and clears three tag tables. The functions
+// tables' record, and starts the screen fade; its leave deletes them again and clears three tag tables. The functions
 // come in the reverse of their order here, then the interface's destructor copies and the list's at().
 // Names are placeholders except where the code shows what a thing is.
 #define UNK_020069B8_NO_FUNC_02044DB4
@@ -155,10 +155,10 @@ struct Unk_027e0ba4 {
     Unk_027e0ba4();
 };
 
-struct Unk_027e0ba8 {
+struct PlayerCarList {
     u8 unk_00[0x10];
-    Unk_027e0ba8();
-    ~Unk_027e0ba8();
+    PlayerCarList();
+    ~PlayerCarList();
 };
 
 struct CameraManager {
@@ -202,7 +202,7 @@ extern VehicleConfig* vehicleConfig;
 extern RecordingManager* recordingManager;
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_027e0ba4* data_027e0ba4;
-extern Unk_027e0ba8* data_027e0ba8;
+extern PlayerCarList* playerCarList;
 extern CameraManager* cameraManager;
 extern Unk_027e0bb0* data_027e0bb0;
 extern TrackScene* trackScene;
@@ -250,23 +250,28 @@ struct GameMode {
     u32 unk_04;
 
     GameMode(u32 n) : unk_04(n) {}
-    virtual void vf0() = 0;
-    virtual void vf1() = 0;
+    virtual void enter() = 0;
+    virtual void leave() = 0;
     virtual ~GameMode() {}
 };
 
-struct Unk_02092da0 : GameMode {
-    Unk_02092da0();
-    virtual void vf0();
-    virtual void vf1();
+// EVIDENCE: mode 1 of GameModes: enter loads overlay 2 (application->switchToOverlay2), the race texts
+//   (textTableLoad 2), the track (trackSceneLoad, raceTrackLoad), raceSetup's players, the HUD and the race sounds,
+//   and the states of overlay 2 (stateMachine->loadAll(2)); leave deletes them. The races (switchMode(1, 0x27 /
+//   0x29 / 0x59 / 0x5a ...)) and the track editor (switchMode(1, 0x56, 1)) run under it, so "in game" rather than
+//   "race". Was Unk_02092da0.
+struct InGameMode : GameMode {
+    InGameMode();
+    virtual void enter();
+    virtual void leave();
     // REVISIT: inline only for the order of its copies (D1, D0, at the start of the object as in the ROM); defined
     // out of line it gives D0 before D1.
-    virtual ~Unk_02092da0() {}
+    virtual ~InGameMode() {}
 };
 
-Unk_02092da0::Unk_02092da0() : GameMode(1) {}
+InGameMode::InGameMode() : GameMode(1) {}
 
-void Unk_02092da0::vf0() {
+void InGameMode::enter() {
     s32 last;
     Unk_02092458_Rec* rec;
     GraphicsManagerBase* g;
@@ -282,7 +287,7 @@ void Unk_02092da0::vf0() {
     list = raceSetup;
     g->vf2(1);
     if (list->mode != 7 && list->mode != 6) {
-        g->vf4(rec->unk_10 == 0);
+        g->setMainOnBottom(rec->unk_10 == 0);
     }
     if (list->mode == 3) {
         raceSetupReset(list);
@@ -318,8 +323,8 @@ void Unk_02092da0::vf0() {
     if (data_027e0bb0 == 0) {
         data_027e0bb0 = new Unk_027e0bb0();
     }
-    if (data_027e0ba8 == 0) {
-        data_027e0ba8 = new Unk_027e0ba8();
+    if (playerCarList == 0) {
+        playerCarList = new PlayerCarList();
     }
     if (playerManager == 0) {
         playerManager = new PlayerManager();
@@ -440,7 +445,7 @@ void Unk_02092da0::vf0() {
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
 
-void Unk_02092da0::vf1() {
+void InGameMode::leave() {
     delete raceTrack;
     raceTrack = 0;
     stateMachine->unloadAll(2);
@@ -455,8 +460,8 @@ void Unk_02092da0::vf1() {
     vehicleConfig = 0;
     delete playerManager;
     playerManager = 0;
-    delete data_027e0ba8;
-    data_027e0ba8 = 0;
+    delete playerCarList;
+    playerCarList = 0;
     delete cameraManager;
     cameraManager = 0;
     delete data_027e0bb0;
@@ -482,7 +487,7 @@ void Unk_02092da0::vf1() {
     application->releaseLayers();
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf15();
     GraphicsManagerBase* g = graphicsManager;
-    g->vf4(0);
+    g->setMainOnBottom(0);
     g->vf53();
     g->releaseAllModels();
     g->releaseAllAnims();
@@ -496,6 +501,6 @@ void Unk_02092da0::vf1() {
         data_020ffc48->vf1();
     }
     application->setLayers(TRUE, 0, 0);
-    g->vf4(0);
+    g->setMainOnBottom(0);
 }
 

@@ -209,8 +209,8 @@ struct RecordingManager {
     void func_0209d5dc();
 };
 
-struct Unk_027e0ba8 {
-    void func_020aa35c();
+struct PlayerCarList {
+    void updateLods();
 };
 
 struct RetriesPanel {
@@ -265,7 +265,7 @@ extern u8 showPieceMarkers;
 extern Unk_ov002_0212e598_Bac* cameraManager;
 extern Unk_ov002_0212e598_Bb8* trackScene;
 extern Unk_ov002_0212e598_Players* playerManager;
-extern Unk_027e0ba8* data_027e0ba8;
+extern PlayerCarList* playerCarList;
 extern Unk_ov002_0212e598_04a0* graphicsManagerObject;
 extern RecordingManager* recordingManager;
 extern Unk_ov002_0212e598_3634* stateMachine;
@@ -823,10 +823,10 @@ void raceTrackResetToStart(RaceTrack* p) {
     pl.p = players->players[Unk_ov002_0212e598_player(p)];
     cameraManagerSwitchTo(bac, cameraManagerGetChosenKind(bac), 1);
     cameraManagerUpdate(bac, getPlayerCarMatrix(pl.p), &pl.p->unk_94, 0);
-    data_027e0ba8->func_020aa35c();
+    playerCarList->updateLods();
     trackSceneUpdate(trackScene);
     playerManagerResetAll(players);
-    data_027e0ba8->func_020aa35c();
+    playerCarList->updateLods();
     func_ov002_0210fc08(data_ov002_0212e518);
     carAudioReset(carAudioGetInstance());
     for (s32 i = 0; i < 5; i++) {

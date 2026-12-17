@@ -49,7 +49,7 @@ const u32 Unk_020da150_T<T>::n = 0x80;
 // ======== outside things ========
 
 struct Unk_020fc150;
-struct Unk_020fc1b4;
+struct VideoPlayer;
 
 extern "C" {
 // pools (func_0207a784 takes a block, func_0207a6e4 gives one back)
@@ -77,7 +77,7 @@ extern s32 loadingPaletteLevel;
 void beginOamFrame(void);
 void flushOam(int a);
 void func_01ff95a0(void);
-int func_01ffa9b4(dsVisual3dContext* p, u32 frame, u32 camera, BOOL a);
+int func_01ffa9b4(Visual3dContext* p, u32 frame, u32 camera, BOOL a);
 void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v);
 void func_01ffc744(Unk_020fc150* p);
 void func_02091624(Visual2dTileMapContextExtended* p);
@@ -192,9 +192,9 @@ static inline NNSG3dResMdlInfo* NNS_G3dGetMdlInfo(const NNSG3dResMdl* mdl) {
 #include "unk_020fc150.h"
 #include "unk_020fc1b4.h"
 
-static inline Unk_020fc1b4* getUnk_020fc1b4() {
+static inline VideoPlayer* getUnk_020fc1b4() {
     if (data_020fc1b4 == 0) {
-        data_020fc1b4 = new Unk_020fc1b4();
+        data_020fc1b4 = new VideoPlayer();
     }
     return data_020fc1b4;
 }
@@ -478,7 +478,7 @@ BOOL GraphicsManager::func_0204d8e4() {
     return TRUE;
 }
 
-void GraphicsManager::vf4(u8 v) {
+void GraphicsManager::setMainOnBottom(u8 v) {
     if (v != unk_90F) {
         unk_90F = v;
         GX_SetDispSelect(v ? GX_DISP_SELECT_SUB_MAIN : GX_DISP_SELECT_MAIN_SUB);
@@ -925,17 +925,17 @@ void GraphicsManager::func_01ff897c() {
                 u32 type = e->unk_04;
                 if (type == 1 && unk_748 != 7) {
                     int done = 0;
-                    BOOL first = ((elVisual3d*)e)->unk_86_5;
+                    BOOL first = ((Visual3d*)e)->unk_86_5;
                     Unk_02057a08_Elem* c = e;
                     while (c != 0 && done == 0) {
-                        elVisual3d* e1 = (elVisual3d*)c;
-                        dsVisual3dContext* obj = (dsVisual3dContext*)e1->unk_0C;
+                        Visual3d* e1 = (Visual3d*)c;
+                        Visual3dContext* obj = (Visual3dContext*)e1->unk_0C;
                         if (obj != 0 && obj->unk_08 != e1->unk_1C.id) {
                             delete (Unk_020dd5b8*)obj;
                             obj = 0;
                         }
                         if (obj == 0) {
-                            obj = new (visual3dContextPool) dsVisual3dContext(e1->unk_1C, e1);
+                            obj = new (visual3dContextPool) Visual3dContext(e1->unk_1C, e1);
                             e1->unk_0C = (Unk_020dd5b8*)obj;
                         }
                         if (c->unk_10) {
@@ -1962,7 +1962,7 @@ void GraphicsManager::func_02049140() {
     }
 }
 
-void GraphicsManager::vf45(u32 a, s32 b, s32 c, s32 d, u8 sub) {
+void GraphicsManager::setBlendAlpha(u32 a, s32 b, s32 c, s32 d, u8 sub) {
     s32 cc = c << 12;
     s32 dd = d << 12;
     if (sub) {
@@ -1982,7 +1982,7 @@ void GraphicsManager::vf45(u32 a, s32 b, s32 c, s32 d, u8 sub) {
     }
 }
 
-void GraphicsManager::vf46(u32 a, s32 b, BOOL sub) {
+void GraphicsManager::setBrightness(u32 a, s32 b, BOOL sub) {
     b = (b << 4) >> 12;
     if (sub) {
         unk_8A8[1].unk_11 = 1;
@@ -1997,7 +1997,7 @@ void GraphicsManager::vf46(u32 a, s32 b, BOOL sub) {
     }
 }
 
-void GraphicsManager::vf50(Visual2dSprite** objs, u32 n, int mode, u8 flag) {
+void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, u8 flag) {
     for (u32 i = 0; i < n; i++) {
         unk_87C[i] = objs[i];
     }
@@ -2646,9 +2646,9 @@ void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
     }
 }
 
-void GraphicsManager::vf80(elVisual3d* p) {
+void GraphicsManager::vf80(Visual3d* p) {
     if (p != 0 && p->unk_0C == 0) {
-        dsVisual3dContext* q = new (visual3dContextPool) dsVisual3dContext(p->unk_1C, p);
+        Visual3dContext* q = new (visual3dContextPool) Visual3dContext(p->unk_1C, p);
         p->unk_0C = (Unk_020dd5b8*)q;
     }
 }

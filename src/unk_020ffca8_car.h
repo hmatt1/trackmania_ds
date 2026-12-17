@@ -7,6 +7,29 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
+// The surface under a wheel (CarWheel::surface, -1 for none) and the index of VehicleConfig::surfaceParams.
+// An enum: the ROM's copies of std::map<std::string, ...>'s templates in src/unk_020a863c.cpp are that file's own
+// (with an int they would be std::map<std::string, unsigned long>'s, which src/unk_02074d0c.cpp also has, and the
+// link would keep one copy).
+// EVIDENCE: VehicleConfig::loadParams maps the "surfaceParams" keys "Tarmac".."Wood" to 0..6. 7..9: the unused names
+//   table in src/unk_020a58ac.cpp ("SURFACE_Unknown", "SURFACE_Tarmac", .., "SURFACE_Wood", "SURFACE_SpeedBoost",
+//   "SURFACE_SpeedTrap", "SURFACE_LoopDeLoop", "SURFACE_Count") is the same list from -1, and CarPhysics::updateSurface
+//   does on 7, 8 and 9 what those names say (torqueScale = speedBoostTorque, speedTrapTorque, gravity toward the
+//   track; naming batch 4, docs/2026-12-09_object_020a0330_notes.md). Was Unk_020ffca8_SurfaceType (moved here from
+//   src/unk_020a863c.cpp).
+enum SurfaceType {
+    SURFACE_TARMAC,
+    SURFACE_GRASS,
+    SURFACE_GRAVEL,
+    SURFACE_SAND,
+    SURFACE_RUMBLE,
+    SURFACE_DIRT,
+    SURFACE_WOOD,
+    SURFACE_SPEED_BOOST,
+    SURFACE_SPEED_TRAP,
+    SURFACE_LOOP_DE_LOOP
+};
+
 // One vehicle's numbers (0x14c bytes). Fields are named after the keys VehicleConfig::loadParams reads them from.
 // EVIDENCE: one entry of the script's global table "carParams" ("config/vehicles", string at src/unk_020a863c.cpp's
 //   loadParams). Was Unk_020ffca8_Car.

@@ -2,8 +2,8 @@
 // (.ctor), 0x020db3f0..0x020db3fc (.rodata), 0x020e06d0..0x020e0724 (.data), 0x020fc118..0x020fc150 (.bss): one
 // translation unit, Thumb, then ARM from the ITCM part on (the static initializer and the template copies are ARM).
 //
-// dsParticleContext (src/unk_020774f0.h) and the particles' drawing (drawVisualParticles, which the ITCM frame code calls
-// with the elVisualParticles to draw). The object's functions come in the reverse of their order here.
+// ParticleContext (src/unk_020774f0.h) and the particles' drawing (drawVisualParticles, which the ITCM frame code calls
+// with the VisualParticles to draw). The object's functions come in the reverse of their order here.
 #include <nitro.h>
 
 #include "unk_020774f0.h"
@@ -15,10 +15,10 @@ extern "C" void func_020548cc(Resource<GraphicsNames>* p);
 
 extern u8 data_027e049c;  // the mirror flag (the frame code's)
 
-// EVIDENCE: the pool of dsParticleContext, named "dsParticleContext" here. Was data_020fc124.
+// EVIDENCE: the pool of ParticleContext, named "dsParticleContext" here. Was data_020fc124.
 Unk_020fbef4 particleContextPool(0x1c, "dsParticleContext");
 
-dsParticleContext::dsParticleContext(const NameId<GraphicsNames>& k)
+ParticleContext::ParticleContext(const NameId<GraphicsNames>& k)
     : model(0), texture(0), texFormat(0), texSizeS(0), texSizeT(0), width(0), height(0), textureFound(0) {
     modelName = k;
     modelHandle = Table::Single::getInstance()->get(k, TRUE);
@@ -55,12 +55,12 @@ static inline s32 Unk_texSize(s32 n) {
 
 // EVIDENCE: takes the context's model when loaded and finds its widest bound texture, its format and size (unk_08,
 //   unk_10..unk_24), then sets unk_28. Was func_020775f8.
-extern "C" void particleContextFindTexture(dsParticleContext* c) {
+extern "C" void particleContextFindTexture(ParticleContext* c) {
     c->model = (Model*)(Resource<GraphicsNames>*)c->modelHandle.p;
     Model* m = c->model;
     if (m != 0 && c->modelHandle.isLoaded()) {
         func_020548b4(c->model);
-        std::vector<Unk_0203fb84_T<dsTexture> >& v = c->model->unk_14;
+        std::vector<Unk_0203fb84_T<Texture> >& v = c->model->unk_14;
         if (v.size() != 0) {
             u32 best = 0;
             s16 w = 0;
@@ -135,7 +135,7 @@ extern "C" void particleContextFindTexture(dsParticleContext* c) {
     }
 }
 
-dsParticleContext::~dsParticleContext() {
+ParticleContext::~ParticleContext() {
     if (model != 0) {
         func_020548cc(model);
     }
@@ -160,11 +160,11 @@ static inline int Unk_radToIdx(fx32 rad) {
 
 // EVIDENCE: G3_TexImageParam/G3_TexPlttBase with the context's texture (or no texture, returning FALSE). Was
 //   func_01ffc658.
-extern "C" BOOL particleContextBindTexture(dsParticleContext* c, BOOL trns) {
+extern "C" BOOL particleContextBindTexture(ParticleContext* c, BOOL trns) {
     if (!c->textureFound) {
         particleContextFindTexture(c);
     }
-    dsTexture* t = c->texture;
+    Texture* t = c->texture;
     if (t == 0 || c->width == 0 || c->height == 0) {
         G3_TexImageParam(GX_TEXFMT_NONE, GX_TEXGEN_NONE, GX_TEXSIZE_S8, GX_TEXSIZE_T8, GX_TEXREPEAT_ST, GX_TEXFLIP_NONE,
                          GX_TEXPLTTCOLOR0_USE, 0);
@@ -187,7 +187,7 @@ struct PVec : VecFx32 {
 };
 static inline PVec operator*(const VecFx32& a, fx32 s) { return PVec(FX_MUL(a.x, s), FX_MUL(a.y, s), FX_MUL(a.z, s)); }
 
-// EVIDENCE: the frame code (src/unk_02046e5c.cpp) calls it with the elVisualParticles (layer elements of type 4) to
+// EVIDENCE: the frame code (src/unk_02046e5c.cpp) calls it with the VisualParticles (layer elements of type 4) to
 //   draw: for each, the system's particles as camera-facing quads, then its own draw. Was func_01ffb7c0.
 extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) {
     VecFx32 scale = {FX32_ONE, FX32_ONE, FX32_ONE};
@@ -226,11 +226,11 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) 
     u32 alpha = 0xff;
     u8 polyid = 0xff;
     BOOL begun = FALSE;
-    std::vector<elVisualParticle*>& pv = *(std::vector<elVisualParticle*>*)v;
+    std::vector<VisualParticle*>& pv = *(std::vector<VisualParticle*>*)v;
     u32 n = pv.size();
     for (u32 i = 0; i < n; i++) {
-        elVisualParticle* e;
-        dsParticleContext* c;
+        VisualParticle* e;
+        ParticleContext* c;
         u32 np;
         BOOL tex;
         Particle** pp;
@@ -240,13 +240,13 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) 
         e = pv[i];
         s = visualParticleGetSystem(e);
         if (s != 0 && e->unk_10 && !s->isHidden()) {
-            c = (dsParticleContext*)e->unk_0C;
+            c = (ParticleContext*)e->unk_0C;
             if (c != 0 && c->modelName.id != e->textureName.id) {
                 delete c;
                 c = 0;
             }
             if (c == 0) {
-                c = new dsParticleContext(e->textureName);
+                c = new ParticleContext(e->textureName);
                 e->unk_0C = c;
             }
             s->update(frame);

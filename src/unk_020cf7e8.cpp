@@ -286,7 +286,7 @@ void ShopBlockListScreen::func_020cfce8(int id) {
     char path[256];
     snprintf(path, 0x100, "Tracks/%s/%s", name, unk_FC[id].c_str());
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_F4 = new (visual3dPool) elVisual3d();
+        unk_F4 = new (visual3dPool) Visual3d();
         func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
         unk_F4->unk_08 = 14;
         fx32 s = unk_118;
@@ -325,7 +325,7 @@ void ShopBlockListScreen::func_020cfb40() {
     v.y = 0;
     v.z = z;
     MTX_MultVec33(&v, (MtxFx33*)&m, &v);
-    elVisual3d* p = unk_F4;
+    Visual3d* p = unk_F4;
     if (p != 0) {
         fx32 b = unk_12C;
         MtxFx43* pm = &p->unk_20;

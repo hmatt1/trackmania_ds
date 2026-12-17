@@ -16,10 +16,10 @@
 
 // constructor 0x0210e594 (C2; its argument is the index, as GameState's)
 // EVIDENCE: CarViewerScreen: the screen base that shows a car's model on the top screen ("cars/%s/%d/lod%d" into an
-//   elVisual3d, lights, camera): the base of VehicleSelectScreen. Was Unk_ov003_0210e594.
+//   Visual3d, lights, camera): the base of VehicleSelectScreen. Was Unk_ov003_0210e594.
 struct CarViewerScreen : GameState {
     u32 unk_10;                            // the graphics manager's vf3 before vf3, given back by vf5
-    Unk_0203fb84_T<elVisual3d> unk_14;     // the car's model
+    Unk_0203fb84_T<Visual3d> unk_14;     // the car's model
     Unk_0203fb84_T<Layer> unk_18;   // the layer it is on
     std::string unk_1C;                    // its path
     Unk_020069b8 unk_28;                   // the car's name

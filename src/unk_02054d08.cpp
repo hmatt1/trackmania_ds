@@ -438,7 +438,7 @@ BOOL Model::func_02053f14() {
         Unk_020fc150* tb = getUnk_020fc150();
         int i;
         for (i = 0; i < texDict->numEntry; i++) {
-            dsTexture* t;
+            Texture* t;
             if (unk_34 != 0) {
                 t = tb->func_020788a4(this, unk_34, i);
             } else {
@@ -446,7 +446,7 @@ BOOL Model::func_02053f14() {
             }
             if (t != 0) {
                 Unk_02053f14_Ref p(t);
-                unk_14.push_back(reinterpret_cast<const Unk_0203fb84_T<dsTexture>&>(p));
+                unk_14.push_back(reinterpret_cast<const Unk_0203fb84_T<Texture>&>(p));
             }
         }
         for (u32 j = 0; j < texDict->numEntry; j++) {
@@ -454,7 +454,7 @@ BOOL Model::func_02053f14() {
             NNSG3dResDictTexToMatIdxData* data = (NNSG3dResDictTexToMatIdxData*)NNS_G3dGetResDataByIdx(texDict, j);
             u32 count = unk_14.size();
             for (u32 k = 0; k < count; k++) {
-                dsTexture* t = unk_14[k];
+                Texture* t = unk_14[k];
                 if (t->unk_08[0] == name->val[0] && t->unk_08[1] == name->val[1] && t->unk_08[2] == name->val[2] &&
                     t->unk_08[3] == name->val[3]) {
                     u8* idx = (u8*)mat + data->offset;
@@ -476,7 +476,7 @@ BOOL Model::func_02053f14() {
             NNSG3dResDictPlttToMatIdxData* data = (NNSG3dResDictPlttToMatIdxData*)NNS_G3dGetResDataByIdx(plttDict, j);
             u32 count = unk_14.size();
             for (u32 k = 0; k < count; k++) {
-                dsTexture* t = unk_14[k];
+                Texture* t = unk_14[k];
                 if (t->unk_18[0] == name->val[0] && t->unk_18[1] == name->val[1] && t->unk_18[2] == name->val[2] &&
                     t->unk_18[3] == name->val[3]) {
                     // As NitroSystem's bindMdlPltt_Internal_ (kernel.c), with the palette at offset 0.

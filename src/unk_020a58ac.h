@@ -10,7 +10,7 @@
 // Field types come from the constructor's and reset's stores (word, byte); the gaps are fields neither sets.
 // Names are placeholders except where the code shows what a thing is.
 //
-// Surface types: CarWheel::surface is the SurfaceType of the ground under the wheel (src/unk_020a863c.cpp: 0 Tarmac ..
+// Surface types: CarWheel::surface is the SurfaceType of the ground under the wheel (src/unk_020ffca8_car.h: 0 Tarmac ..
 // 6 Wood, the "surfaceParams" keys), -1 for none. The unused names table in src/unk_020a58ac.cpp ("SURFACE_Unknown",
 // "SURFACE_Tarmac", .., "SURFACE_Wood", "SURFACE_SpeedBoost", "SURFACE_SpeedTrap", "SURFACE_LoopDeLoop",
 // "SURFACE_Count") is the same list from -1: what updateSurface does on 4, 7, 8 and 9 matches Rumble (the Rumble
@@ -173,8 +173,10 @@ struct CarWheel {
     void clampCompression();
 };
 
-// Overlay 2's object at unk_304: the wheels' and the car's models? (0x020a25a8 gives it each wheel's matrix.)
-struct Unk_020a58ac_304 {
+// EVIDENCE: main's view of overlay 2's PlayerCar (src/unk_ov002_0210bdfc.cpp; CarPhysics::playerCar is the
+//   player's car, cast); its two methods are PlayerCar's, defined in overlay 2 under this class's name. Was
+//   Unk_020a58ac_304.
+struct PlayerCarView {
     u8 unk_00[0x27c];
     fx32 unk_27C;  // 0x020a17c0 raises the corners' segments by half of it
     u8 unk_280[0x28c - 0x280];
@@ -183,8 +185,11 @@ struct Unk_020a58ac_304 {
     u8 unk_294[0x2b8 - 0x294];
     fx32 unk_2B8;  // 0x020a35c0 gives it the tilt bodyRoll
 
-    void func_0210bfb8(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
-    void func_0210c00c(int i, const MtxFx43* m);
+    // EVIDENCE: wheel i's matrix (with its roll), whether it touches, its surface and visual compression, kept
+    //   by PlayerCar for wheels[i] (CarPhysics::updateWheels). Was func_0210bfb8.
+    void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
+    // EVIDENCE: wheel i's matrix without the roll, which PlayerCar copies to hubs[i]. Was func_0210c00c.
+    void setHubMatrix(int i, const MtxFx43* m);
 };
 
 // Overlay 2's object at gearbox (its destructor 0x02112ef8): the fields main uses. The class and the evidence for
@@ -329,7 +334,7 @@ struct CarPhysics {
     // EVIDENCE: matrix copied at the end of update (last frame's, collideCorner's velocity). Was unk_298.
     Unk_020a58ac_Mtx prevMatrix;
     s32 steerRate;  // EVIDENCE: loadCarParams copies CarParams::steerRate. Was unk_2C8.
-    Unk_0205d3d4 random;  // EVIDENCE: a random number generator (src/unk_0205d1ac.h), seeded with 0. Was unk_2CC.
+    MersenneTwister random;  // EVIDENCE: a random number generator (src/unk_0205d1ac.h), seeded with 0. Was unk_2CC.
     s32 unk_2E0;  // which row update makes again (0..3)
     // EVIDENCE: rises by powerSlideIncrement while braking and steering, falls by powerSlideDecrement; lowers the side
     //   friction. Was unk_2E4.
@@ -344,7 +349,9 @@ struct CarPhysics {
     s32 frameCount;  // EVIDENCE: update counts it up. Was unk_2FC.
     // EVIDENCE: forwardSpeed / topSpeed (applyDriveForce); steerAndMove blends steering by it. Was unk_300.
     s32 speedFraction;
-    Unk_020a58ac_304* unk_304;
+    // EVIDENCE: the player's PlayerCar (LocalPlayer::load sets it, src/unk_ov002_02111758.cpp); updateWheels gives it the
+    //   wheels' matrices. Was unk_304.
+    PlayerCarView* playerCar;
     Gearbox* gearbox;  // EVIDENCE: the Gearbox made from the same CarParams (loadCarParams). Was unk_308.
     u8 unk_30C;
     s32 unk_310;  // NOTE: CarParams::gearSpeed[0] / 2; below it, throttle and brake together give full drive

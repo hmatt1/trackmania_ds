@@ -32,14 +32,14 @@ extern const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 extern const char* raceSetupGetTimeOfDayName(RaceSetup* p);
 extern const char* raceSetupGetGroundName(RaceSetup* p);
 extern void func_02057654(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
-extern void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key);
+extern void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 }
 
-static inline void setParticleSys(elVisualParticle* e, ParticleSystem* p) {
+static inline void setParticleSys(VisualParticle* e, ParticleSystem* p) {
     e->system = p;
 }
 struct ShopBlockListScreen {
-    static void func_020cff7c(elVisual3d* v, NameId<GraphicsNames> key);
+    static void func_020cff7c(Visual3d* v, NameId<GraphicsNames> key);
 };
 
 struct GroundParticles : ParticleSystem {
@@ -170,7 +170,7 @@ enum Unk_027e0bb8_E04 { UNK_027E0BB8_E04_MAX = 0x7fffffff };
 // _ZN12Unk_02005a3cD1Ev (0x02005a3c, src/unk_020052cc.cpp) and a Thumb default constructor at 0x0210e4f4, so the four
 // visuals' counted pointer is a class with the name unk_020052cc.cpp gives it; its body is Unk_0203fb84_T's.
 struct Unk_02005a3c {
-    elVisual3d* ptr;
+    Visual3d* ptr;
 
     void release() {
         if (ptr != 0) {
@@ -183,7 +183,7 @@ struct Unk_02005a3c {
     }
     Unk_02005a3c() : ptr(0) {}
     ~Unk_02005a3c() { release(); }
-    Unk_02005a3c& operator=(elVisual3d* p) {
+    Unk_02005a3c& operator=(Visual3d* p) {
         if (ptr != p) {
             if (ptr != 0) {
                 Unk_020065f0& b = *ptr;
@@ -199,16 +199,16 @@ struct Unk_02005a3c {
         }
         return *this;
     }
-    elVisual3d* operator->() const { return ptr; }
-    operator elVisual3d*() const { return ptr; }
+    Visual3d* operator->() const { return ptr; }
+    operator Visual3d*() const { return ptr; }
 };
 
 // EVIDENCE: builds and runs the track's surroundings: its lighting from "config/tracks" (tracks["<env>_<tod>"]),
 //   the sky "Sky/%s/sky_%s", the ground's particles "misc/%s/%s", the ground plane, the "Tracks/%s/textureBatch",
 //   the piece catalog of the environment and four backdrop models (StadiumSide/StadiumScreen, dunes, hills).
-//   Unk_02092da0::vf0 makes it and calls trackSceneLoad. Was Unk_027e0bb8.
+//   InGameMode::enter makes it and calls trackSceneLoad. Was Unk_027e0bb8.
 struct TrackScene {
-    Unk_0203fb84_T<elVisual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
+    Unk_0203fb84_T<Visual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
     std::vector<Unk_027e0bb8_E04> unk_04;
     std::vector<u32> unk_10;
     Unk_020dd464_7B8 unk_1C;
@@ -220,7 +220,7 @@ struct TrackScene {
     Unk_020dd464_7B8 unk_7C;
     Unk_020dd464_7B8 unk_8C;
     Unk_0203fb84_T<Unk_027e0bb8_9C> unk_9C;
-    Unk_0203fb84_T<elVisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
+    Unk_0203fb84_T<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
     Unk_027e0bb8_Vec unk_A4;
     Unk_02005a3c backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
     Unk_0203fb84_T<Unk_020de838> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
@@ -279,7 +279,7 @@ static inline void rotY43(fx32 rad, MtxFx43* m) {
 
 // REVISIT: the visual's matrix through an inline accessor; `&v->unk_20` written at the call swaps the matrix
 // pointer's register with the sign test's / cosine's (4 rows in each of the four users).
-static inline MtxFx43* mtxOf(elVisual3d* v) {
+static inline MtxFx43* mtxOf(Visual3d* v) {
     return &v->unk_20;
 }
 
@@ -333,7 +333,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
 
     char buf[128];
     snprintf(buf, sizeof(buf), "Sky/%s/sky_%s", raceSetupGetEnvironmentShortName(cfg), raceSetupGetTimeOfDayName(cfg));
-    self->sky = new (visual3dPool) elVisual3d();
+    self->sky = new (visual3dPool) Visual3d();
     ShopBlockListScreen::func_020cff7c(self->sky, NameId<GraphicsNames>(buf));
     self->sky->unk_08 = 11;
     *(Unk_027e0bb8_Vec*)&self->sky->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
@@ -350,7 +350,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
 
     snprintf(buf, sizeof(buf), "misc/%s/%s", raceSetupGetGroundName(cfg), raceSetupGetGroundName(cfg));
     Unk_0203fb84_T<ParticleSystem> sim(new GroundParticles(buf));
-    self->groundParticles = new elVisualParticle();
+    self->groundParticles = new VisualParticle();
     setParticleSys(self->groundParticles, sim);
     visualParticleSetTexture(self->groundParticles, NameId<GraphicsNames>(buf));
     *(Unk_027e0bb8_Vec*)&self->groundParticles->scaleX = Unk_027e0bb8_Vec(FX32_ONE, FX32_ONE, FX32_ONE);
@@ -492,7 +492,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
         Unk_027e0bb8_Vec(0, 0,  0x1d8000)
     };
     for (int i = 0; i < 4; i++) {
-        self->backdrop[i] = new (visual3dPool) elVisual3d();
+        self->backdrop[i] = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
@@ -516,7 +516,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
         Unk_027e0bb8_Vec(0, 0,  0x271000)
     };
     for (int i = 0; i < 4; i++) {
-        self->backdrop[i] = new (visual3dPool) elVisual3d();
+        self->backdrop[i] = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
@@ -540,7 +540,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
         Unk_027e0bb8_Vec(0, 0,  0x244000)
     };
     for (int i = 0; i < 4; i++) {
-        self->backdrop[i] = new (visual3dPool) elVisual3d();
+        self->backdrop[i] = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
@@ -597,7 +597,7 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
         }
     }
     if (cfg->mode == 1 || cfg->mode == 8) {
-        self->unk_FC = (u32)application->random.func_0205d2ac() % 3;
+        self->unk_FC = (u32)application->random.next() % 3;
     }
 }
 

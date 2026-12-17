@@ -1,12 +1,12 @@
 // 0x020aa35c..0x020aac48 (.text), 0x020e2990..0x020e29c0 (.data): one translation unit, ARM.
 //
-// Unk_027e0ba8 (data_027e0ba8, created and deleted by src/unk_02091efc.cpp): a std::vector of pairs, each an object
+// PlayerCarList (playerCarList, created and deleted by src/unk_02091efc.cpp): a std::vector of pairs, each an object
 // of overlay 2's class PlayerCar (0x2e4 bytes, made with new by func_020aa4fc) and a word. The constructor
 // reserves room for 8. func_020aa35c and func_020aa418 call 0x0210c2f4 on the entries whose index is
 // playerManager's unk_34 or unk_23C; func_020aa418 then calls 0x0210c45c on every entry. The functions come in the
 // reverse of their order here, then the copies of std::vector's templates and the unit's string pool ("Memory
 // allocation failure", "vector length error"). Names are placeholders except where the code shows what a thing is.
-// DTCM .bss 0x027e0ba8: data_027e0ba8 itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
+// DTCM .bss 0x027e0ba8: playerCarList itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
 #include <nitro/types.h>
 
 #include <vector>
@@ -34,54 +34,62 @@ void playerCarUpdate(PlayerCar* p);
 
 // ---- the unit ----
 
-struct Unk_027e0ba8_Elem {
-    PlayerCar* unk_00;
+// EVIDENCE: one entry of PlayerCarList: the car createCar made and a word (-0xfff). Was Unk_027e0ba8_Elem.
+struct PlayerCarListEntry {
+    PlayerCar* car;  // EVIDENCE: createCar's new PlayerCar; the destructor deletes it. Was unk_00.
     s32 unk_04;
 
     // REVISIT: a declared (empty) constructor makes the vector's copies move the pair field by field, as the ROM's do.
-    Unk_027e0ba8_Elem() {}
+    PlayerCarListEntry() {}
 };
 
-struct Unk_027e0ba8 {
-    std::vector<Unk_027e0ba8_Elem> unk_00;
+// EVIDENCE: the list of the PlayerCars: createCar makes one per player (Player::load), update sets their LODs
+//   (playerCarSetLod) and updates each (playerCarUpdate), the destructor deletes them. InGameMode makes and deletes
+//   it. Was Unk_027e0ba8.
+struct PlayerCarList {
+    std::vector<PlayerCarListEntry> cars;  // EVIDENCE: see createCar. Was unk_00.
     u32 unk_0C;
 
-    Unk_027e0ba8();
-    ~Unk_027e0ba8();
-    PlayerCar* func_020aa4fc(int a, int b, int c);
-    void func_020aa418();
-    void func_020aa35c();
+    PlayerCarList();
+    ~PlayerCarList();
+    // EVIDENCE: new PlayerCar(a, b, c) pushed with -0xfff; returns it (Player::load keeps it as car). Was func_020aa4fc.
+    PlayerCar* createCar(int a, int b, int c);
+    // EVIDENCE: updateLods' work, then playerCarUpdate on every car. Was func_020aa418.
+    void update();
+    // EVIDENCE: playerCarSetLod on every car (the local player's and playerManager->unk_23C's 0, or 4 with camera kind 3; the others 2). Was func_020aa35c.
+    void updateLods();
 };
 
-// The one Unk_027e0ba8 (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// EVIDENCE: the one PlayerCarList. Was data_027e0ba8.
+// The one PlayerCarList (src/unk_02091efc.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: each singleton pointer of
 // 0x027e0ba4..0x027e0c04 stands where its class's file stands in the link (docs/2026-12-10_dtcm_notes.md).
 #include <nitro/dtcm_begin.h>
-Unk_027e0ba8* data_027e0ba8;
+PlayerCarList* playerCarList;
 #include <nitro/dtcm_end.h>
 
-Unk_027e0ba8::Unk_027e0ba8() : unk_0C(0) {
-    unk_00.reserve(8);
+PlayerCarList::PlayerCarList() : unk_0C(0) {
+    cars.reserve(8);
 }
 
-Unk_027e0ba8::~Unk_027e0ba8() {
-    for (std::vector<Unk_027e0ba8_Elem>::iterator it = unk_00.begin(); it != unk_00.end(); ++it) {
-        delete it->unk_00;
-        it->unk_00 = 0;
+PlayerCarList::~PlayerCarList() {
+    for (std::vector<PlayerCarListEntry>::iterator it = cars.begin(); it != cars.end(); ++it) {
+        delete it->car;
+        it->car = 0;
     }
-    unk_00.clear();
+    cars.clear();
 }
 
-PlayerCar* Unk_027e0ba8::func_020aa4fc(int a, int b, int c) {
+PlayerCar* PlayerCarList::createCar(int a, int b, int c) {
     PlayerCar* p = new PlayerCar(a, b, c);
-    Unk_027e0ba8_Elem e;
-    e.unk_00 = p;
+    PlayerCarListEntry e;
+    e.car = p;
     e.unk_04 = -0xfff;
-    unk_00.push_back(e);
-    return unk_00.back().unk_00;
+    cars.push_back(e);
+    return cars.back().car;
 }
 
-void Unk_027e0ba8::func_020aa418() {
+void PlayerCarList::update() {
     void* q;
     PlayerManager* g;
     BOOL m;
@@ -97,7 +105,7 @@ void Unk_027e0ba8::func_020aa418() {
     q = cameraManager;
     g = playerManager;
     m = cameraManagerGetMainKind(q) == 3;
-    n = unk_00.size();
+    n = cars.size();
     a = g->localPlayerIndex;
     b = g->unk_23C;
     z0 = 0;
@@ -105,18 +113,18 @@ void Unk_027e0ba8::func_020aa418() {
     z2 = 0;
     for (i = 0; i < n; i++) {
         if (i == a || i == b) {
-            playerCarSetLod(unk_00[i].unk_00, m ? 4 : z0, z1);
+            playerCarSetLod(cars[i].car, m ? 4 : z0, z1);
         } else {
-            playerCarSetLod(unk_00[i].unk_00, 2, z2);
+            playerCarSetLod(cars[i].car, 2, z2);
         }
     }
-    n2 = unk_00.size();
+    n2 = cars.size();
     for (j = 0; j < n2; j++) {
-        playerCarUpdate(unk_00[j].unk_00);
+        playerCarUpdate(cars[j].car);
     }
 }
 
-void Unk_027e0ba8::func_020aa35c() {
+void PlayerCarList::updateLods() {
     void* q;
     PlayerManager* g;
     BOOL m;
@@ -130,7 +138,7 @@ void Unk_027e0ba8::func_020aa35c() {
     q = cameraManager;
     g = playerManager;
     m = cameraManagerGetMainKind(q) == 3;
-    n = unk_00.size();
+    n = cars.size();
     a = g->localPlayerIndex;
     b = g->unk_23C;
     z0 = 0;
@@ -138,9 +146,9 @@ void Unk_027e0ba8::func_020aa35c() {
     z2 = 0;
     for (i = 0; i < n; i++) {
         if (i == a || i == b) {
-            playerCarSetLod(unk_00[i].unk_00, m ? 4 : z0, z1);
+            playerCarSetLod(cars[i].car, m ? 4 : z0, z1);
         } else {
-            playerCarSetLod(unk_00[i].unk_00, 2, z2);
+            playerCarSetLod(cars[i].car, 2, z2);
         }
     }
 }

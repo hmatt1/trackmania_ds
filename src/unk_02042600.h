@@ -347,7 +347,7 @@ struct Profile : SaveTable {
     // EVIDENCE: ControlOptionsScreen's "RumbleOn" (choice 0) when 1; the Rumble Pak object (src/unk_020a759c.cpp)
     //   rumbles only while it is set. Was unk_0F.
     u8 rumble;
-    u8 unk_10;  // NOTE: 1 bit, 1 by default; the race mode's vf0 passes unk_10 == 0 to the graphics manager's vf4
+    u8 unk_10;  // NOTE: 1 bit, 1 by default; InGameMode::enter passes unk_10 == 0 to the graphics manager's setMainOnBottom
     // EVIDENCE: DisplayOptionsScreen's "StadiumCamera", "DesertCamera", "RallyCamera" (0 "CameraTypeChase1", 1
     //   "CameraTypeBumper", 2 "CameraTypeChase2"), by environment; the race's camera switch stores its choice here
     //   (profileSetCamera, src/unk_ov002_0211d9b0.cpp). Was unk_14.
@@ -356,18 +356,18 @@ struct Profile : SaveTable {
     u8 unk_21;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[1].
     // EVIDENCE: DisplayOptionsScreen's "OpponentNamesOn" (choice 0) when 1 (profileSetShowOpponentNames). Was unk_20[2].
     u8 showOpponentNames;
-    // EVIDENCE: FrontEndMode's vf0 and the state 3 entered from 0x55 turn the music on or off by it
+    // EVIDENCE: FrontEndMode::enter and the state 3 entered from 0x55 turn the music on or off by it
     //   (audioManagerSetMusicOn). Was unk_20[3] (unk_23 in the partial views).
     u8 menuMusic;
-    // EVIDENCE: FrontEndMode's vf0 turns the sounds on or off by it (audioManagerSetSoundsOn). Was unk_20[4].
+    // EVIDENCE: FrontEndMode::enter turns the sounds on or off by it (audioManagerSetSoundsOn). Was unk_20[4].
     u8 menuSounds;
-    // EVIDENCE: the race mode's vf0 (src/unk_02091efc.cpp) turns the music on or off by it (audioManagerSetMusicOn).
+    // EVIDENCE: InGameMode::enter (src/unk_02091efc.cpp) turns the music on or off by it (audioManagerSetMusicOn).
     //   Was unk_20[5] (unk_25 in the partial views).
     u8 raceMusic;
-    // EVIDENCE: the race mode's vf0 turns the sounds on or off by it (audioManagerSetSoundsOn). Not saved. Was
+    // EVIDENCE: InGameMode::enter turns the sounds on or off by it (audioManagerSetSoundsOn). Not saved. Was
     //   unk_20[6].
     u8 raceSounds;
-    // EVIDENCE: both modes' vf0 turn the ambient sounds on or off by it (audioManagerSetAmbientOn). Not saved. Was
+    // EVIDENCE: both modes' enter turn the ambient sounds on or off by it (audioManagerSetAmbientOn). Not saved. Was
     //   unk_20[7].
     u8 ambient;
     // EVIDENCE: SoundOptionsScreen's "SoundModeStereo" (0), "SoundModeSurround" (1), "SoundModeHeadphones" (2); the

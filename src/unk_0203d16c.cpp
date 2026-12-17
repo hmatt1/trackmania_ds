@@ -141,7 +141,7 @@ s32 soundHeapSize = 0x67c28;
 const char* soundArchivePath = "audio/sound_data.sdat";
 
 // REVISIT: declaration order for .bss layout (0x020f35d0, 0x020f35d4, 0x020f35d8).
-// EVIDENCE: SoundSystemBase's singleton (Unk_020dee2c_T sets it). Was data_020f35d8.
+// EVIDENCE: SoundSystemBase's singleton (SoundSystemHolder sets it). Was data_020f35d8.
 SoundSystemBase* soundSystem;
 // EVIDENCE: AudioManager's singleton (Application::start makes it, src/unk_0203df5c.cpp). Was data_020f35d0.
 AudioManager* audioManager;

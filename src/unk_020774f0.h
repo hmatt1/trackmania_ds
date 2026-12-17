@@ -1,4 +1,4 @@
-// dsParticleContext: what the ITCM particle drawing (drawVisualParticles) makes for an elVisualParticle (its unk_0C), from
+// ParticleContext: what the ITCM particle drawing (drawVisualParticles) makes for a VisualParticle (its unk_0C), from
 // the pool particleContextPool, which its file names "dsParticleContext" and makes room for 0x1c of. It holds the element's
 // model (modelHandle, the 9th table's handle for the element's key modelName) and, from it, the texture the particles
 // are drawn with: the model's widest bound texture (texture), its format and its size as GX_TEXSIZE values and in fx32.
@@ -11,11 +11,13 @@
 
 extern "C" Unk_020fbef4 particleContextPool;
 
-struct dsParticleContext : Unk_020dd5b8 {
+// EVIDENCE: the class's pool is named "dsParticleContext" (particleContextPool, src/unk_020774f0.cpp); the prefix
+//   dropped as for Visual2dSprite. Was dsParticleContext.
+struct ParticleContext : Unk_020dd5b8 {
     typedef ResourceTable<ModelTable> Table;
 
     Model* model;  // EVIDENCE: the model, while its textures are bound (func_020548b4). Was unk_04.
-    dsTexture* texture;  // EVIDENCE: the texture particleContextBindTexture binds. Was unk_08.
+    Texture* texture;  // EVIDENCE: the texture particleContextBindTexture binds. Was unk_08.
     Table::Handle modelHandle;  // EVIDENCE: the model table's handle for modelName (the constructor). Was unk_0C.
     s32 texFormat;  // EVIDENCE: GXTexFmt (G3_TexImageParam). Was unk_10.
     s32 texSizeS;  // EVIDENCE: GXTexSizeS. Was unk_14.
@@ -25,13 +27,13 @@ struct dsParticleContext : Unk_020dd5b8 {
     fx32 height;  // EVIDENCE: its height, scales v. Was unk_24.
     u8 textureFound;  // EVIDENCE: set once particleContextFindTexture has looked. Was unk_28.
 
-    dsParticleContext(const NameId<GraphicsNames>& k);
-    virtual ~dsParticleContext();
+    ParticleContext(const NameId<GraphicsNames>& k);
+    virtual ~ParticleContext();
 
     static void* operator new(size_t size) { return func_0207a784(&particleContextPool, size, size); }
     static void operator delete(void* p, size_t size) { func_0207a6e4(&particleContextPool, p, size, size); }
 };
 
-extern "C" void particleContextFindTexture(dsParticleContext* c);
+extern "C" void particleContextFindTexture(ParticleContext* c);
 
 #endif

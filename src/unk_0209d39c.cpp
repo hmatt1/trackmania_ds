@@ -1,7 +1,7 @@
 // 0x0209d39c..0x0209d598 (.text), 0x020e1c24..0x020e1c40 (.data): one translation unit, all ARM code.
 //
 // Unk_0209d574, the third of the objects behind GameModes's interface (src/unk_02091d48.cpp; its number 2).
-// Its vf0 sets up the graphics manager (two modes, three colours through slot 48) and the fade; its vf1 stops the
+// Its enter sets up the graphics manager (two modes, three colours through slot 48) and the fade; its leave stops the
 // fade and goes on through application. The functions come in the reverse of their order here, after the class's
 // destructor copies.
 // Names are placeholders except where the code shows what a thing is.
@@ -45,25 +45,28 @@ struct GameMode {
     u32 unk_04;
 
     GameMode(u32 n) : unk_04(n) {}
-    virtual void vf0() = 0;
-    virtual void vf1() = 0;
+    virtual void enter() = 0;
+    virtual void leave() = 0;
     virtual ~GameMode() {}
 };
 
+// NOTE: mode 2 of GameModes; enter loads the editor's sounds (audioManagerLoadEditorSounds) and sets the graphics
+//   manager up, loading no overlay; but no switchMode / func_0209763c call found passes mode 2 (the track editor,
+//   state 0x56, is entered with mode 1), so what it is for is not shown. Placeholder kept.
 struct Unk_0209d574 : GameMode {
     Unk_0209d574();
-    virtual void vf0();
-    virtual void vf1();
+    virtual void enter();
+    virtual void leave();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
     virtual ~Unk_0209d574() {}
 };
 
 Unk_0209d574::Unk_0209d574() : GameMode(2) {}
 
-void Unk_0209d574::vf0() {
+void Unk_0209d574::enter() {
     GraphicsManagerBase* g = graphicsManager;
     g->vf2(1);
-    g->vf4(1);
+    g->setMainOnBottom(1);
     if (data_020e1c24) {
         data_020ffc48->vf0(3);
     }
@@ -75,7 +78,7 @@ void Unk_0209d574::vf0() {
     audioManagerLoadEditorSounds(audioManager);
 }
 
-void Unk_0209d574::vf1() {
+void Unk_0209d574::leave() {
     audioManagerUnloadSounds(audioManager);
     if (data_020e1c24) {
         data_020ffc48->vf1();

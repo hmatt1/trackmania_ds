@@ -2,7 +2,7 @@
 // 0x020e0f80..0x020e0fa8 (.data), 0x020ff968..0x020ff9a0 (.bss), DTCM .bss 0x027e0b40..0x027e0ba4 (data_027e0b40,
 // data_027e0b44, data_027e0b74): one translation unit, Thumb, its ITCM code ARM.
 //
-// Unk_02088ba8, one of dsVisual3dContext's light objects (src/unk_02071d9c.cpp makes them with a kind 0..2 and a
+// Unk_02088ba8, one of Visual3dContext's light objects (src/unk_02071d9c.cpp makes them with a kind 0..2 and a
 // colour): vf2 sets a material's polygon ID (49 - kind) and alpha (the byte at kind + 4 of data_027e0b40) and both
 // material colours to the colour, vf3 sends a shape's display list when that byte is not 0. And the pool
 // "elVisualShader" (16 blocks), made by the static initializer; nothing here takes blocks from it.

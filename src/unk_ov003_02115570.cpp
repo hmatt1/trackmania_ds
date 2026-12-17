@@ -5,7 +5,7 @@
 // the sub screen's backgrounds), each with the shown background (an Visual2dMap on layer 0), the one fading in, the
 // time left and the step. fadeToBackground fades a part to another background (showBackground sets one at
 // once), updateBackgroundFades runs the fades every frame (blending the two BG layers through the graphics manager's
-// vf45), removeBackgrounds takes a part's backgrounds off the layer.
+// setBlendAlpha), removeBackgrounds takes a part's backgrounds off the layer.
 // See docs/2026-12-10_object_ov003_02115570_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro/types.h>
@@ -39,9 +39,9 @@ struct BackgroundFaderScreen {
 };
 
 // EVIDENCE: cross-fades the overlay 3 menus' backgrounds: per screen a background shown and one fading in, blended
-//   through the graphics manager's vf45 each frame (updateBackgroundFades). Was Unk_027e0bfc.
+//   through the graphics manager's setBlendAlpha each frame (updateBackgroundFades). Was Unk_027e0bfc.
 struct BackgroundFader {
-    BackgroundFaderScreen screens[2];  // EVIDENCE: [0] main, [1] sub (vf45's last argument). Was unk_04.
+    BackgroundFaderScreen screens[2];  // EVIDENCE: [0] main, [1] sub (setBlendAlpha's last argument). Was unk_04.
     u32 unk_34;  // the graphics manager's vf3 when the backgrounds were last set
 
     BackgroundFader();
@@ -202,11 +202,11 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
         b = 100;
         a = 0;
     }
-    graphicsManager->vf45(12, 12, a, b, bg == &o->screens[1]);
+    graphicsManager->setBlendAlpha(12, 12, a, b, bg == &o->screens[1]);
 }
 
 // Runs the fades: when one ends, the background faded in is the one shown.
-// EVIDENCE: runs the fades one frame (vf45 blend of the two BG layers); at the end the incoming background is the
+// EVIDENCE: runs the fades one frame (setBlendAlpha blend of the two BG layers); at the end the incoming background is the
 //   shown one. Was func_ov003_02115570.
 void updateBackgroundFades(BackgroundFader* o) {
     for (int i = 0; i < 2; i++) {
@@ -228,7 +228,7 @@ void updateBackgroundFades(BackgroundFader* o) {
                 b = bg->fadeLeft >> FX32_SHIFT;
                 a = 100 - b;
             }
-            graphicsManager->vf45(12, 12, a, b, i == 1);
+            graphicsManager->setBlendAlpha(12, 12, a, b, i == 1);
             if (bg->fadeLeft == 0) {
                 application->getLayer(0)->func_02057a10(bg->shown);
                 bg->shown = bg->incoming;

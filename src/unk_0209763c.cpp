@@ -75,7 +75,7 @@ void Unk_02097e6c::enter(int arg) {
     } else {
         unk_20 = 0;
     }
-    graphicsManager->vf4(0);
+    graphicsManager->setMainOnBottom(0);
 }
 
 void Unk_02097e6c::update(int arg) {
@@ -217,7 +217,7 @@ void Unk_02097e6c::leave(int arg) {
     data_020f362c->vf5(0);
     unk_2C = 0;
     unk_30 = 0;
-    graphicsManager->vf4(unk_35);
+    graphicsManager->setMainOnBottom(unk_35);
     Unk_0203fb84_T<Layer> a = application->getLayer(0);
     Unk_0203fb84_T<Layer> b = application->getLayer(1);
     a->unk_2C = unk_34;

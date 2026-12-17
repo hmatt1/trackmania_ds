@@ -2,13 +2,13 @@
 // 0x027e089c (DTCM .bss), 0x020d3b30 (.init), 0x020db610 (.ctor), 0x020e02d0..0x020e03b8 (.data), 0x020fbf58..
 // 0x020fbf90 (.bss): one translation unit, ARM (the six NitroSystem accessors at 0x02071d9c.. and a few copies Thumb).
 //
-// dsVisual3dContext, the 3D context of an elVisual3d (0x78 bytes from the pool visual3dContextPool, named
+// Visual3dContext, the 3D context of a Visual3d (0x78 bytes from the pool visual3dContextPool, named
 // "dsVisual3dContext"): its model, animations, lights and the ITCM drawing the frame code calls (func_01ffa9b4).
 // The functions come in the reverse of their order here; the ITCM block is split around func_02071e04 so that the
 // copies each part needs land in the ROM's section (docs/2026-11-30_mwcc_compiler_behaviour.md).
 // REVISIT: the file ends in ARM (no codereset.h after code32.h): with it, the vector copies come out Thumb and do
 // not match. The Thumb functions (0x02071d9c.., 0x02072608, 0x02072fb4, 0x02073338, 0x02073d20) still come out Thumb.
-// REVISIT: unk_02046e5c.h has a view of dsVisual3dContext (what the frame code uses); this file renames it with a
+// REVISIT: unk_02046e5c.h has a view of Visual3dContext (what the frame code uses); this file renames it with a
 // #define while including the header. The class needs the G3D structs defined here, so it is not in a shared
 // header yet.
 #include <nitro.h>
@@ -16,9 +16,9 @@
 #include <vector>
 #include <new>
 
-#define dsVisual3dContext dsVisual3dContext_View
+#define Visual3dContext Visual3dContext_View
 #include "unk_02046e5c.h"
-#undef dsVisual3dContext
+#undef Visual3dContext
 #include "unk_0204c114_impl.h"
 #include "unk_020598f8.h"
 #include "unk_020dd5b8.h"
@@ -221,7 +221,7 @@ static inline const NNSG3dResName* Unk_matName(const NNSG3dResMdl* mdl, u32 idx)
     return (const NNSG3dResName*)((u8*)hdr + hdr->ofsName + idx * sizeof(NNSG3dResName));
 }
 
-// What elVisual3d::unk_18 points to when the model has lights or a "matt" material.
+// What Visual3d::unk_18 points to when the model has lights or a "matt" material.
 struct Unk_020738a0_Src {
     u8 unk_00[0x1c];
     NameId<GraphicsNames> unk_1C;
@@ -290,7 +290,7 @@ u32& Unk_AtT<V>::at(V& v, u32 i) {
     return (u32&)v[i];
 }
 
-// EVIDENCE: the pool of dsVisual3dContext, named "dsVisual3dContext". Was data_020fbf64.
+// EVIDENCE: the pool of Visual3dContext, named "dsVisual3dContext". Was data_020fbf64.
 Unk_020fbef4 visual3dContextPool(0x145, "dsVisual3dContext");
 
 typedef ResourceHandle<ModelTable> Unk_020738a0_MdlH;
@@ -324,10 +324,12 @@ struct Unk_020738a0_Entry {
     Unk_020738a0_Entry(NameId<GraphicsNames> id) : unk_00(id), unk_58(0), unk_6C(0), unk_6D(0), unk_7C(0) {}
 };
 
-struct dsVisual3dContext : Unk_020dd5b8 {
+// EVIDENCE: the class's pool is named "dsVisual3dContext" (visual3dContextPool, below); the prefix dropped as for
+//   Visual2dSprite. Was dsVisual3dContext.
+struct Visual3dContext : Unk_020dd5b8 {
     Unk_020738a0_PvsH unk_04;
     NameId<GraphicsNames> unk_08;
-    elVisual3d* unk_0C;
+    Visual3d* unk_0C;
     Unk_020738a0_AnmSet* unk_10;
     Unk_027e0894* unk_14;
     std::vector<NNSG3dAnmObj*> unk_18;
@@ -348,8 +350,8 @@ struct dsVisual3dContext : Unk_020dd5b8 {
     u8 unk_75;
     u8 unk_76;
 
-    dsVisual3dContext(NameId<GraphicsNames> id, elVisual3d* p);
-    virtual ~dsVisual3dContext();
+    Visual3dContext(NameId<GraphicsNames> id, Visual3d* p);
+    virtual ~Visual3dContext();
     void func_02071e04();
     void func_0207223c();
     void func_02072384(u32 i);
@@ -408,10 +410,10 @@ static inline void NNS_G3dGeScale(fx32 x, fx32 y, fx32 z) {
 #include <nitro/dtcm_begin.h>
 Unk_020e02e8* data_027e0898;
 Unk_027e0894* data_027e0894;
-dsVisual3dContext* data_027e0890;
+Visual3dContext* data_027e0890;
 #include <nitro/dtcm_end.h>
 
-int func_01ffa7c0(dsVisual3dContext* c, elVisual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a);
+int func_01ffa7c0(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a);
 
 static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
     u32 a[3];
@@ -435,7 +437,7 @@ static inline NNSG3dAnmObj* Unk_newAnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRe
 }
 
 extern "C" int func_01ffb448(NNSG3dRS_* rs);
-dsVisual3dContext::dsVisual3dContext(NameId<GraphicsNames> id, elVisual3d* p)
+Visual3dContext::Visual3dContext(NameId<GraphicsNames> id, Visual3d* p)
     : unk_08(id), unk_0C(p), unk_10(0), unk_14(0), unk_50(0), unk_54(-1), unk_58(0), unk_5C(0), unk_60(0),
       unk_62(0xffff), unk_64(0), unk_74(0), unk_75(0), unk_76(0) {
     Unk_020738a0_PvsH h = ResourceTable<PvsTable>::Single::getInstance()->get(id, 0);
@@ -460,7 +462,7 @@ dsVisual3dContext::dsVisual3dContext(NameId<GraphicsNames> id, elVisual3d* p)
     }
 }
 
-dsVisual3dContext::~dsVisual3dContext() {
+Visual3dContext::~Visual3dContext() {
     u32 n = unk_3C.size();
     for (u32 i = 0; i < n; i++) {
         func_02072384(i);
@@ -472,11 +474,11 @@ dsVisual3dContext::~dsVisual3dContext() {
     func_0207223c();
 }
 
-void dsVisual3dContext::func_02072fdc(const NameId<GraphicsNames>& id) {
+void Visual3dContext::func_02072fdc(const NameId<GraphicsNames>& id) {
     unk_3C.push_back(Unk_020738a0_Entry(id));
 }
 
-void dsVisual3dContext::func_0207261c(u32 i) {
+void Visual3dContext::func_0207261c(u32 i) {
     Unk_020738a0_Entry& e = unk_3C[i];
     Unk_020738a0_MdlH h = ResourceTable<ModelTable>::Single::getInstance()->get(e.unk_00, 1);
     Model* m = (Model*)h.p.ptr;
@@ -573,7 +575,7 @@ void dsVisual3dContext::func_0207261c(u32 i) {
     }
 }
 
-void dsVisual3dContext::func_02072384(u32 i) {
+void Visual3dContext::func_02072384(u32 i) {
     Unk_020738a0_Entry& e = unk_3C[i];
     u32 n = e.unk_60.size();
     for (u32 j = 0; j < n; j++) {
@@ -606,7 +608,7 @@ static int func_0207230c(NNSG3dRS* rs) {
     return 0;
 }
 
-void dsVisual3dContext::func_0207223c() {
+void Visual3dContext::func_0207223c() {
     NNSG3dRenderObj* ro = &unk_3C[0].unk_04;
     u32 n = unk_18.size();
     for (u32 i = 0; i < n; i++) {
@@ -624,8 +626,8 @@ void dsVisual3dContext::func_0207223c() {
 // ======== ITCM (0x01ffa7c0 .. 0x01ffb7c0) ========
 
 extern "C" {
-Unk_0203fb84_T<Unk_020738a0_AnmSet> func_0203cfe0(elVisual3d* v);
-int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, elVisual3d* v, VecFx32* center, fx32 radius, BOOL a);
+Unk_0203fb84_T<Unk_020738a0_AnmSet> func_0203cfe0(Visual3d* v);
+int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
@@ -705,7 +707,7 @@ void func_tmp_standin(const ResourceTable<AnimTable>::Key& k) {
     ResourceTable<AnimTable>::Single::getInstance()->func_0204c04c(k);
 }
 
-void dsVisual3dContext::func_02071e04() {
+void Visual3dContext::func_02071e04() {
     if (unk_3C.size() == 0) {
         return;
     }
@@ -746,7 +748,7 @@ void dsVisual3dContext::func_02071e04() {
 }
 
 #include <nitro/itcm_begin.h>
-extern "C" int func_01ffa9b4(dsVisual3dContext* c, u32 frame, u32 camera, BOOL a) {
+extern "C" int func_01ffa9b4(Visual3dContext* c, u32 frame, u32 camera, BOOL a) {
     int ret = 0;
     Unk_020738a0_AnmSet* set = func_0203cfe0(c->unk_0C);
     if (c->unk_10 != set || (set != 0 && set->unk_14)) {
@@ -887,7 +889,7 @@ extern "C" int func_01ffa9b4(dsVisual3dContext* c, u32 frame, u32 camera, BOOL a
         }
         Unk_020738a0_Entry& e = c->unk_3C[0];
         if (e.unk_6C) {
-            elVisual3d* v = c->unk_0C;
+            Visual3d* v = c->unk_0C;
             if (v->unk_86_1) {
                 ret = func_01ffa7c0(c, v, camera, &e.unk_70, e.unk_7C, a);
             } else {
@@ -941,7 +943,7 @@ extern "C" int func_01ffa9b4(dsVisual3dContext* c, u32 frame, u32 camera, BOOL a
 }
 
 // The "matt" model: drawn twice, as the shadow volume's back faces and then its front faces.
-int func_01ffa7c0(dsVisual3dContext* c, elVisual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
+int func_01ffa7c0(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
     if (c->unk_3C[0].unk_58 == 0) {
         return 0;
     }

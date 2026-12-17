@@ -657,7 +657,7 @@ struct TrackEditor : RaceState {
     s32 moveSoundTimer;  // EVIDENCE: frames since the move sound; the sound plays again at 5 or more. Was unk_120.
     u8 modified;  // EVIDENCE: set by every change to the grid, cleared by saveTrack/loadTrack; quit and load ask to save while set. Was unk_124.
     Unk_0203fb84_T<EditorGridOverlay> gridOverlay;  // EVIDENCE: the EditorGridOverlay made in enter (box, grid lines). Was unk_128.
-    Unk_0203fb84_T<Unk_020578d4> overlayParticle;  // EVIDENCE: the elVisualParticle that draws gridOverlay (its system). Was unk_12C.
+    Unk_0203fb84_T<Unk_020578d4> overlayParticle;  // EVIDENCE: the VisualParticle that draws gridOverlay (its system). Was unk_12C.
 
     TrackEditor();
     virtual ~TrackEditor();
@@ -994,7 +994,7 @@ void TrackEditor::enter(int arg) {
         }
         return;
     }
-    graphicsManager->vf4(1);
+    graphicsManager->setMainOnBottom(1);
     controlScheme = ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->rightHanded == 0;
     isPuzzle = g->mode == 7;
     editorGridGetInstance();
@@ -1037,16 +1037,16 @@ void TrackEditor::enter(int arg) {
         testDriveCamera = 3;
     }
     gridOverlay = new EditorGridOverlay(this);
-    overlayParticle = new elVisualParticle();
+    overlayParticle = new VisualParticle();
     // REVISIT: gridOverlay is the particle's system; read through casts.
     ParticleSystem* sys = (ParticleSystem*)gridOverlay.ptr;
-    elVisualParticle* part = (elVisualParticle*)overlayParticle.ptr;
+    VisualParticle* part = (VisualParticle*)overlayParticle.ptr;
     part->system = sys;
     // REVISIT: the ROM sets scaleX..scaleZ as one vector (through its address).
-    *(Unk_0209d25c_Vec*)&((elVisualParticle*)overlayParticle.ptr)->scaleX = Unk_0209d25c_Vec(0x1000, 0x1000, 0x1000);
+    *(Unk_0209d25c_Vec*)&((VisualParticle*)overlayParticle.ptr)->scaleX = Unk_0209d25c_Vec(0x1000, 0x1000, 0x1000);
     overlayParticle->unk_10 = 1;
     overlayParticle->unk_08 = 4;
-    ((elVisualParticle*)overlayParticle.ptr)->drawImmediately = 1;
+    ((VisualParticle*)overlayParticle.ptr)->drawImmediately = 1;
     application->getLayer(0)->func_02057ba4(overlayParticle.ptr);
     application->getLayer(0)->func_020578f0();
     TrackInfo* rec = &raceTrack->unk_0004;

@@ -1,6 +1,6 @@
 // brightnessFade (src/unk_02091904.cpp): the screens' brightness fade, which NitroMain makes. Each screen has a
 // brightness (fx32, -0x0fff..0x1000) moved by a step a frame towards a target (brightnessFadeUpdate, once a frame), and
-// the planes the brightness is set for (the graphics manager's vf46, which G2_SetBlendBrightness / G2S_ apply: above 0
+// the planes the brightness is set for (the graphics manager's setBrightness, which G2_SetBlendBrightness / G2S_ apply: above 0
 // towards white, below 0 towards black).
 #ifndef UNK_020FFC44_H
 #define UNK_020FFC44_H

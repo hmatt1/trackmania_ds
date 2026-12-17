@@ -123,8 +123,8 @@ struct RecordingManager {
 struct VehicleConfig {
     void updateCars();
 };
-struct Unk_027e0ba8 {
-    void func_020aa418();
+struct PlayerCarList {
+    void update();
 };
 struct Unk_027e0ba4;
 
@@ -140,7 +140,7 @@ extern VehicleConfig* vehicleConfig;
 extern void* data_ov002_0212e518;
 extern void* trackScene;
 extern void* particleManager;
-extern Unk_027e0ba8* data_027e0ba8;
+extern PlayerCarList* playerCarList;
 
 void func_02097604(s32 error, int b, int c, int d);
 void audioManagerUpdate(AudioManager* p);
@@ -263,7 +263,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     trackSceneUpdate(trackScene);
     particleManagerUpdate(particleManager);
     audioManagerUpdate(audioManager);
-    data_027e0ba8->func_020aa418();
+    playerCarList->update();
     raceHudUpdate(hud, arg);
 }
 

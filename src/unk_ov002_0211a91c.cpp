@@ -236,7 +236,7 @@ void hudTimerSetCountDown(HudTimer* p);
 void hudTimerSetCountUp(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);
 void hudTimerReset(HudTimer* p);
-void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key);
+void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 
 // REVISIT: these members take an argument in the ROM (the callers pass it in r1) though dsd's names (and the units
 // that define them) have none: called by their symbol names with the argument.
@@ -274,7 +274,7 @@ struct RaceHud {
     s32 splitFrames;          // EVIDENCE: 120 frames the split times stay (raceHudUpdate). Was unk_118.
     u8 splitShown;            // EVIDENCE: set with the split times shown. Was unk_11C.
     Unk_0203fb84_T<HudBacking> backing;  // EVIDENCE: made with "HUD/Backing" (raceHudCreateBacking). Was unk_120.
-    Unk_0203fb84_T<elVisualParticle> backingVisual;  // EVIDENCE: draws backing (its system). Was unk_124.
+    Unk_0203fb84_T<VisualParticle> backingVisual;  // EVIDENCE: draws backing (its system). Was unk_124.
     HudTimer raceClock;       // EVIDENCE: the race time (its time is read as the race clock by the race states,
                               //   the players' finish times and the result screens). Was unk_128.
     u8 clockShown;            // EVIDENCE: raceHudShowClock sets it, raceHudShowRetries clears it. Was unk_17C.
@@ -868,10 +868,10 @@ void raceHudCreateBacking(RaceHud* p) {
     p->backing = new HudBacking(data_ov002_0212d5f8);
     p->backing->showLaps = p->lapsShown;
     p->backing->showSplit = 0;
-    p->backingVisual = new elVisualParticle();
+    p->backingVisual = new VisualParticle();
     // REVISIT: both pointers read into locals first (the ROM's order of the loads).
     HudBacking* sys = p->backing.ptr;
-    elVisualParticle* e = p->backingVisual.ptr;
+    VisualParticle* e = p->backingVisual.ptr;
     e->system = sys;
     visualParticleSetTexture(p->backingVisual, NameId<GraphicsNames>(data_ov002_0212d5f8));
     VEC_Set((VecFx32*)&p->backingVisual->scaleX, FX32_ONE, FX32_ONE, FX32_ONE);

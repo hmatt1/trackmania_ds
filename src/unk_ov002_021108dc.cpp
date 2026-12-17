@@ -1,7 +1,7 @@
 // Overlay 2, 0x021108dc..0x02110e78 (.text), 0x0212d2c8..0x0212d30c (.data): one translation unit, all ARM code.
 //
 // Player (src/unk_ov002_02110e00.h), the base class of the players: the vehicle's name, the car the
-// player drives (car, made by data_027e0ba8 in load), its transform and how far it moved. Its vtable is the
+// player drives (car, made by playerCarList in load), its transform and how far it moved. Its vtable is the
 // .data; vf6 is the main module's. The functions come in the reverse of their order here. See
 // docs/2026-12-10_object_ov002_021108dc_notes.md. Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -47,9 +47,9 @@ struct VehicleConfig {
 };
 
 // The cars (src/unk_020aa35c.cpp).
-struct Unk_027e0ba8 {
+struct PlayerCarList {
     // REVISIT: its parameters are ints in src/unk_020aa35c.cpp; they are the player, its name and unk_08.
-    PlayerCar* func_020aa4fc(int a, int b, int c);
+    PlayerCar* createCar(int a, int b, int c);
 };
 
 // trackScene (an overlay 2 object in DTCM); only the matrix is read here.
@@ -67,7 +67,7 @@ struct RaceTrack {
 struct Unk_ov002_0212e518;
 
 extern "C" {
-extern Unk_027e0ba8* data_027e0ba8;
+extern PlayerCarList* playerCarList;
 extern TrackScene* trackScene;
 extern VehicleConfig* vehicleConfig;
 extern RaceTrack* raceTrack;
@@ -116,7 +116,7 @@ void Player::func_ov002_02110d34(const char* name) {
 }
 
 void Player::load() {
-    car = data_027e0ba8->func_020aa4fc((int)this, (int)&vehicleName, unk_08);
+    car = playerCarList->createCar((int)this, (int)&vehicleName, unk_08);
     const CarParams* c = vehicleConfig->getCarParams(vehicleName);
     s32 top = c->numGears - 1;
     topGearSpeed = c->gearSpeed[top];

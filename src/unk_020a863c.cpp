@@ -72,19 +72,7 @@ struct Unk_020ffca8_2AC {
     u32 unk_00;
 };
 
-// The indices of surfaceParams the surface names map to. An enum: the ROM's copies of std::map<std::string, ...>'s
-// templates are this file's own (with an int they would be std::map<std::string, unsigned long>'s, which
-// src/unk_02074d0c.cpp also has, and the link would keep one copy).
-// EVIDENCE: loadParams maps the "surfaceParams" keys "Tarmac".."Wood" to these. Was Unk_020ffca8_SurfaceType.
-enum SurfaceType {
-    SURFACE_TARMAC,
-    SURFACE_GRASS,
-    SURFACE_GRAVEL,
-    SURFACE_SAND,
-    SURFACE_RUMBLE,
-    SURFACE_DIRT,
-    SURFACE_WOOD
-};
+// SurfaceType (the indices of surfaceParams the surface names map to) is in src/unk_020ffca8_car.h.
 
 // EVIDENCE: holds what the script "config/vehicles" gives (its "carParams" and "surfaceParams" tables, read by
 //   loadParams) and makes the per-vehicle objects (createCar). Singleton vehicleConfig, created by

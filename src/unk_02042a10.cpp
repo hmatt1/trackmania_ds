@@ -333,7 +333,7 @@ void StateMachine::createStates() {
 // EVIDENCE: stateMachine: the one StateMachine (src/unk_02042aa4.h). Was data_020f3634.
 StateMachine* stateMachine;
 
-// The save data's backup object (src/unk_0205cc9c.cpp's Unk_0204382c; its base Unk_020de750_T keeps this pointing
+// The save data's backup object (src/unk_0205cc9c.cpp's Unk_0204382c; its base BackupHolder keeps this pointing
 // at it). REVISIT: owner picked, not shown: src/unk_02041e40.cpp is the only unit the link order allows that uses
 // it (its save tables), but there the size sort would put it before that file's 11-byte data_020f3620, not after;
 // so it stands here with the next interface pointers.

@@ -4,7 +4,7 @@
 // body's lods ("Cars/<name>/<variant>/lod<n>"), the four wheels ("lwheel"/"rwheel"), the four hubs (fl, fr, rl, rr, on
 // one environment only), the shadow and, in a network race, the player's name over the car ("network/font",
 // "hud/backing"). It puts them on layer 0 of application and moves them each frame (playerCarUpdate) from the
-// car's matrix (matrix) and the wheels' matrices the physics hand it (Unk_020a58ac_304::func_0210bfb8/func_0210c00c,
+// car's matrix (matrix) and the wheels' matrices the physics hand it (PlayerCarView::setWheel/setHubMatrix,
 // main's name for this class). The object starts at 0x0210bdfc: 0x0210bddc and 0x0210bdec are virtual base thunks of
 // the object before (its vtable slots 0x0212d0cc/0x0212d0d0). It ends with the destructor of the car's material
 // Unk_027e0bb8_9C_18 (ARM, the class's key function; src/unk_ov002_02120bf4.cpp makes one too) and its thunks.
@@ -33,9 +33,9 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 // ShopBlockListScreen::func_020cff7c (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the car passes its own handles without a copy, which the by-value declaration cannot give; declared
 // by its mangled name with the key by reference, as src/unk_ov002_0210f0e8.cpp does.
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(
-    elVisual3d* v, const NameId<GraphicsNames>& key);
-#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(
+    Visual3d* v, const NameId<GraphicsNames>& key);
+#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE
 
 struct PlayerNameText : ParticleSystem {
     u8 unk_14[0x28 - 0x14];
@@ -115,7 +115,7 @@ extern Unk_020fbef4 data_020ff974;
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 s32 func_ov002_02122b50(TrackScene* self, u32 idx);
-void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key);
+void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 }
 
 // ---- the classes of the members ----
@@ -138,7 +138,7 @@ struct Unk_ov002_0210bddc_Vec {
 };
 typedef Unk_ov002_0210bddc_Vec Vec;
 
-static inline Vec& posOf(elVisualParticle* p) {
+static inline Vec& posOf(VisualParticle* p) {
     return *(Vec*)&p->posX;
 }
 
@@ -150,7 +150,7 @@ extern "C" {
 void sprayEmitterReset(SprayEmitter* p);
 void fineSmokeEmitterReset(FineSmokeEmitter* p);
 void fineSmokeEmitterUpdate(FineSmokeEmitter* p, Unk_ov002_0210bddc_Vec v, BOOL on);
-elVisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* p);
+VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* p);
 // REVISIT: the emitter's constructor (src/unk_ov002_0210b578.cpp) by its symbol name, called on raw memory as the
 // ROM does; the class here is only a view of it.
 FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
@@ -192,7 +192,7 @@ FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
 
 // The four wheels' visuals (main's destructor _ZN12Unk_02005a3cD1Ev; the name is src/unk_020052cc.cpp's).
 struct Unk_02005a3c {
-    UNK_OV002_0210BDDC_PTR(Unk_02005a3c, elVisual3d)
+    UNK_OV002_0210BDDC_PTR(Unk_02005a3c, Visual3d)
     ~Unk_02005a3c();
 };
 
@@ -210,7 +210,7 @@ struct Unk_ov002_0210bddc_P3C {
 struct EditorGridOverlay;
 template <>
 struct Unk_0203fb84_T<EditorGridOverlay> {
-    UNK_OV002_0210BDDC_PTR(Unk_0203fb84_T, elVisualParticle)
+    UNK_OV002_0210BDDC_PTR(Unk_0203fb84_T, VisualParticle)
     ~Unk_0203fb84_T();
 };
 
@@ -262,28 +262,28 @@ struct Unk_027e0bb8_9C_18 : virtual Unk_020065f0 {
     static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020ff974, p, size, size); }
 };
 
-// REVISIT: elVisual3d's unk_18 holds the material.
-static inline Unk_0203fb84_T<Unk_027e0bb8_9C_18>& matOf(elVisual3d* v) {
+// REVISIT: Visual3d's unk_18 holds the material.
+static inline Unk_0203fb84_T<Unk_027e0bb8_9C_18>& matOf(Visual3d* v) {
     return *(Unk_0203fb84_T<Unk_027e0bb8_9C_18>*)&v->unk_18;
 }
 
 // ---- the car ----
 
 // EVIDENCE: the class of Player::car (src/unk_ov002_02110e00.h has the players' view of it under this name): what
-//   data_027e0ba8->func_020aa4fc makes for each player; it shows the car (body lods "Cars/<name>/<variant>/lod<n>",
+//   playerCarList->func_020aa4fc makes for each player; it shows the car (body lods "Cars/<name>/<variant>/lod<n>",
 //   wheels, hubs, shadow, spray and fine smoke, the network name tag). Was Unk_0210d6a4.
 struct PlayerCar : Unk_020065f0 {
     s32 unk_08;  // the player (Unk_027e0bb4_Elem*)
-    Unk_0203fb84_T<elVisual3d> body;  // EVIDENCE: the body, shown with lodModels[shownLod] (playerCarSetLod). Was unk_0C.
-    Unk_0203fb84_T<elVisual3d> shadow;  // EVIDENCE: "Cars/<name>/shadow". Was unk_10.
+    Unk_0203fb84_T<Visual3d> body;  // EVIDENCE: the body, shown with lodModels[shownLod] (playerCarSetLod). Was unk_0C.
+    Unk_0203fb84_T<Visual3d> shadow;  // EVIDENCE: "Cars/<name>/shadow". Was unk_10.
     Unk_02005a3c wheels[4];  // EVIDENCE: "Cars/<name>/lwheel" / "rwheel". Was unk_14.
     Unk_02005a3c hubs[4];  // EVIDENCE: "Cars/<name>/<variant>/fl" (fr, rl, rr), on one environment only. Was unk_24.
     Unk_ov002_0210bddc_P34 sprays[2];  // EVIDENCE: SprayEmitters (reset by playerCarResetParticles; never made). Was unk_34.
     Unk_ov002_0210bddc_P3C fineSmokes[4];  // EVIDENCE: the wheels' FineSmokeEmitters, made in the constructor. Was unk_3C.
     Unk_0203fb84_T<EditorGridOverlay> fineSmokeVisuals[4];  // EVIDENCE: their elements (fineSmokeEmitterCreateVisual), placed under the wheels. Was unk_4C.
     Unk_0203fb84_T<EditorGridOverlay> sprayVisuals[2];  // EVIDENCE: removed from the layer with sprays in the destructor. Was unk_5C.
-    Unk_0203fb84_T<elVisualParticle> nameTextVisual;  // EVIDENCE: draws nameText with "network/font". Was unk_64.
-    Unk_0203fb84_T<elVisualParticle> nameBackingVisual;  // EVIDENCE: draws nameBacking with "hud/backing". Was unk_68.
+    Unk_0203fb84_T<VisualParticle> nameTextVisual;  // EVIDENCE: draws nameText with "network/font". Was unk_64.
+    Unk_0203fb84_T<VisualParticle> nameBackingVisual;  // EVIDENCE: draws nameBacking with "hud/backing". Was unk_68.
     Unk_0203fb84_T<PlayerNameText> nameText;  // EVIDENCE: the player's name over the car in a network race. Was unk_6C.
     Unk_0203fb84_T<PlayerNameBacking> nameBacking;  // EVIDENCE: the quad behind it. Was unk_70.
     NameId<GraphicsNames> lodModels[4];  // EVIDENCE: the body's models "Cars/<name>/<variant>/lod<n>". Was unk_74.
@@ -340,9 +340,9 @@ struct PlayerCar : Unk_020065f0 {
 };
 
 // REVISIT: the main module's and the players' name of the car class (unk_020a58ac.h).
-struct Unk_020a58ac_304 : PlayerCar {
-    void func_0210bfb8(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
-    void func_0210c00c(int i, const MtxFx43* m);
+struct PlayerCarView : PlayerCar {
+    void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
+    void setHubMatrix(int i, const MtxFx43* m);
 };
 
 extern "C" {
@@ -387,7 +387,7 @@ Unk_027e0bb8_9C_18::~Unk_027e0bb8_9C_18() {}
 #include <nitro/codereset.h>
 
 // As src/unk_ov002_02120bf4.cpp's setParticleSys.
-static inline void setSys(elVisualParticle* e, ParticleSystem* p) {
+static inline void setSys(VisualParticle* e, ParticleSystem* p) {
     e->system = p;
 }
 
@@ -400,7 +400,7 @@ static inline fx32 safeDiv(fx32 a, fx32 b) {
 }
 
 // REVISIT: an inline setter: the assignment written at the call keeps the counted pointer's address in a register.
-static inline void setMat(elVisual3d* v, Unk_020578d4* m) {
+static inline void setMat(Visual3d* v, Unk_020578d4* m) {
     v->unk_18 = m;
 }
 
@@ -468,7 +468,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         unk_244[i] = 0;
     }
     MTX_Identity43(&matrix);
-    body = new (visual3dPool) elVisual3d();
+    body = new (visual3dPool) Visual3d();
     for (CarLod i = CAR_LOD_0; i < CAR_LOD_COUNT;) {
         CarLod n = (CarLod)(i + 1);
         int lod = n;
@@ -487,7 +487,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     }
     body->unk_86_5 = 1;
     setModel(body, lodModels[0]);
-    // REVISIT: elVisual3d's unk_18 holds the material; the counted pointer's code is the same for either type.
+    // REVISIT: Visual3d's unk_18 holds the material; the counted pointer's code is the same for either type.
     setMat(body, (Unk_020578d4*)new Unk_027e0bb8_9C_18());
     matOf(body)->unk_04 = 0;
     matOf(body)->unk_05 = 0;
@@ -524,10 +524,10 @@ PlayerCar::PlayerCar(int player, int name, int variant)
             wheel = "rwheel";
         }
         snprintf(path, sizeof(path), "Cars/%s/%s", ((Unk_020069b8&)carName).c_str(), wheel);
-        wheels[i] = new (visual3dPool) elVisual3d();
+        wheels[i] = new (visual3dPool) Visual3d();
         setModel(wheels[i], NameId<GraphicsNames>(path));
         wheels[i]->unk_86_5 = 0;
-        elVisual3d* w = wheels[i];
+        Visual3d* w = wheels[i];
         w->unk_08 = (i == 0 || i == 2) ? 16 : 18;
         layer->func_02057ba4(wheels[i]);
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
@@ -538,7 +538,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         unk_264[i] = 1;
         unk_254[i] = surface;
         if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0))) {
-            hubs[i] = new (visual3dPool) elVisual3d();
+            hubs[i] = new (visual3dPool) Visual3d();
             switch (i) {
             case 0:
                 sprintf(path, "Cars/%s/%d/fl", ((Unk_020069b8&)carName).c_str(), variant);
@@ -555,7 +555,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
             }
             setModel(hubs[i], NameId<GraphicsNames>(path));
             hubs[i]->unk_86_5 = 0;
-            elVisual3d* h = hubs[i];
+            Visual3d* h = hubs[i];
             h->unk_08 = (i == 0 || i == 2) ? 19 : 20;
             setMat(hubs[i], body->unk_18);
             layer->func_02057ba4(hubs[i]);
@@ -578,7 +578,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
 
     snprintf(buf, sizeof(buf), "Cars/%s/shadow", ((Unk_020069b8&)carName).c_str());
     NameId<GraphicsNames> shadowKey(buf);
-    shadow = new (visual3dPool) elVisual3d();
+    shadow = new (visual3dPool) Visual3d();
     setModel(shadow, shadowKey);
     shadow->unk_86_1 = 1;
     shadow->unk_10 = 1;
@@ -608,14 +608,14 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player) &&
         (net->unk_BE & (1 << playerId(player)))) {
         nameText = new PlayerNameText((const u8*)net->getPlayerName(((Unk_027e0bb4_Elem*)player)->unk_50), 0x3e - ((Unk_027e0bb4_Elem*)player)->unk_50);
-        nameTextVisual = new elVisualParticle();
+        nameTextVisual = new VisualParticle();
         setSys(nameTextVisual, nameText);
         visualParticleSetTexture(nameTextVisual, NameId<GraphicsNames>("network/font"));
         *(Vec*)&nameTextVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
         nameTextVisual->unk_10 = 0;
         layer->func_02057ba4(nameTextVisual);
         nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((Unk_027e0bb4_Elem*)player)->unk_50), 0x34 - ((Unk_027e0bb4_Elem*)player)->unk_50);
-        nameBackingVisual = new elVisualParticle();
+        nameBackingVisual = new VisualParticle();
         setSys(nameBackingVisual, nameBacking);
         visualParticleSetTexture(nameBackingVisual, NameId<GraphicsNames>("hud/backing"));
         *(Vec*)&nameBackingVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
@@ -948,14 +948,14 @@ void playerCarPlaceWheels(PlayerCar* car) {
     MI_CpuCopyFast(&m, &car->unk_C4[3], sizeof(MtxFx43));
 }
 
-void Unk_020a58ac_304::func_0210c00c(int i, const MtxFx43* m) {
+void PlayerCarView::setHubMatrix(int i, const MtxFx43* m) {
     if (i >= 4) {
         return;
     }
     MI_CpuCopyFast(m, &unk_184[i], sizeof(MtxFx43));
 }
 
-void Unk_020a58ac_304::func_0210bfb8(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v) {
+void PlayerCarView::setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v) {
     if (i >= 4) {
         return;
     }

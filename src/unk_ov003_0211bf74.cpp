@@ -42,13 +42,13 @@ struct Unk_020437a0 {
     void func_020437a0(u32 a);
 };
 
-// REVISIT: data_020f363c (src/unk_020fc1b4.h, the video player) as this unit calls its vf2: with two more arguments
-// (0, 0) than the header has. Only vf2 goes through this view; vf4 through the header's class (with the view's vf4
+// REVISIT: videoPlayer (src/unk_020fc1b4.h, the video player) as this unit calls its open: with two more arguments
+// (0, 0) than the header has. Only open goes through this view; play through the header's class (with the view's play
 // the two spilled pointers swap stack slots).
 struct Unk_ov003_0211bf74_Video {
     virtual void vf0();
     virtual void vf1();
-    virtual int vf2(const char* path, int a, int b);
+    virtual int open(const char* path, int a, int b);
 };
 
 extern "C" {
@@ -149,7 +149,7 @@ void SplashScreen::update(int arg) {
                 }
             }
         }
-        if (unk_24 && !data_020f363c->vf6()) {
+        if (unk_24 && !videoPlayer->isPlaying()) {
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             unk_10 = 2;
             return;
@@ -179,7 +179,7 @@ void SplashScreen::leave(int arg) {
 void SplashScreen::func_0211c0a4(BOOL last) {
     unk_28.unk_00 = 0;
     if (unk_24) {
-        data_020f363c->vf3();
+        videoPlayer->stop();
     }
     u32 size = unk_14.size();  // REVISIT: read before the increment, as in the ROM
     if (++unk_20 >= size) {
@@ -188,7 +188,7 @@ void SplashScreen::func_0211c0a4(BOOL last) {
             unk_10 = 2;
             return;
         }
-        data_020f363c->vf3();
+        videoPlayer->stop();
         graphicsManager->vf2(4);
         stateMachine->setNextState(1);
         return;
@@ -209,9 +209,9 @@ void SplashScreen::func_0211bf74(const Rec* rec, BOOL fade) {
     }
     unk_24 = rec->unk_0C;
     if (rec->unk_0C && rec->unk_00 != 0) {
-        Unk_020f363c* v = data_020f363c;
-        ((Unk_ov003_0211bf74_Video*)v)->vf2(rec->unk_00, 0, 0);
-        v->vf4();
+        VideoPlayerBase* v = videoPlayer;
+        ((Unk_ov003_0211bf74_Video*)v)->open(rec->unk_00, 0, 0);
+        v->play();
     } else if (rec->unk_00 != "") {
         if (fade) {
             fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), 0x13);

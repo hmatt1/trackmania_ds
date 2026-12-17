@@ -1,34 +1,43 @@
-// Unk_020fc1b4 (0x0207cce0..0x0207d01c, src/unk_0207cce0.cpp): an object that plays from a file opened with
+// VideoPlayer (0x0207cce0..0x0207d01c, src/unk_0207cce0.cpp): an object that plays from a file opened with
 // FS_OpenFile, showing frames from VRAM A or B (GX_SetGraphicsMode with GX_DISPMODE_VRAM_A/_B, swapped each frame) and
 // streaming sound on channels 4 and 5. data_020fc1b4 is the one the graphics manager makes on first use; its
-// interface Unk_020f363c has slots 2..8 pure, and Unk_020e0dc8_T under it keeps data_020f363c pointing at the one
+// interface VideoPlayerBase has slots 2..8 pure, and VideoPlayerHolder under it keeps videoPlayer pointing at the one
 // object, as the owner settings' base does (src/unk_0207a998.cpp).
 #ifndef UNK_020FC1B4_H
 #define UNK_020FC1B4_H
 
 #include <nitro.h>
 
-struct Unk_020f363c;
-extern "C" Unk_020f363c* data_020f363c;
+struct VideoPlayerBase;
+// EVIDENCE: VideoPlayerHolder keeps it pointing at the video player; SplashScreen opens a "video" record's path
+//   through it (open, play) and stops it (stop). Was data_020f363c.
+extern "C" VideoPlayerBase* videoPlayer;
 
 // REVISIT: a class template only as the owner settings' base is one (for the order of its destructor copies).
+// EVIDENCE: its constructor points videoPlayer at the object, its destructor clears it. Was Unk_020e0dc8_T.
 template <class T>
-struct Unk_020e0dc8_T {
-    Unk_020e0dc8_T() { data_020f363c = (T*)this; }
-    virtual ~Unk_020e0dc8_T() { data_020f363c = 0; }
+struct VideoPlayerHolder {
+    VideoPlayerHolder() { videoPlayer = (T*)this; }
+    virtual ~VideoPlayerHolder() { videoPlayer = 0; }
 };
 
-struct Unk_020f363c : Unk_020e0dc8_T<Unk_020f363c> {
-    virtual int vf2(const char* path) = 0;
-    virtual void vf3() = 0;
-    virtual void vf4() = 0;
-    virtual void vf5() = 0;
-    virtual BOOL vf6() = 0;
-    virtual BOOL vf7() = 0;
-    virtual BOOL vf8() = 0;
+// EVIDENCE: VideoPlayer's interface (slots 2..8 pure); videoPlayer points at the object through it.
+//   Was Unk_020f363c.
+struct VideoPlayerBase : VideoPlayerHolder<VideoPlayerBase> {
+    virtual int open(const char* path) = 0;  // EVIDENCE: FS_OpenFile(path). Was vf2.
+    virtual void stop() = 0;  // EVIDENCE: stops the sound and alarm, frees the buffer, FS_CloseFile; state -1. Was vf3.
+    virtual void play() = 0;  // EVIDENCE: state 2, which isPlaying tests (SplashScreen calls it after open). Was vf4.
+    virtual void vf5() = 0;  // NOTE: from state 2 stops the sound; state 1 (a pause?).
+    // EVIDENCE: state 2; SplashScreen ends a video record when it turns FALSE; the frame swap runs only then. Was vf6.
+    virtual BOOL isPlaying() = 0;
+    virtual BOOL vf7() = 0;  // NOTE: state 1 (what vf5 sets).
+    virtual BOOL isOpen() = 0;  // EVIDENCE: state != -1 (-1 after the constructor and stop). Was vf8.
 };
 
-struct Unk_020fc1b4 : Unk_020f363c {
+// EVIDENCE: plays a file: opened with FS_OpenFile, frames shown from VRAM A or B swapped each frame
+//   (GX_SetGraphicsMode GX_DISPMODE_VRAM_A/_B), sound streamed on channels 4 and 5; SplashScreen plays its "video"
+//   records through it. Was Unk_020fc1b4.
+struct VideoPlayer : VideoPlayerBase {
     u32 unk_04;
     u32 unk_08;  // 0 or 1: the frames are shown (GX_SetGraphicsMode) and the LCDs swapped back on stop
     u32 unk_0C;
@@ -52,19 +61,19 @@ struct Unk_020fc1b4 : Unk_020f363c {
     s32 unk_9C;  // -1: nothing open; 1, 2 (vf6)
     OSAlarm unk_A0;
 
-    Unk_020fc1b4();
-    virtual ~Unk_020fc1b4();
-    virtual int vf2(const char* path);
-    virtual void vf3();
-    virtual void vf4();
+    VideoPlayer();
+    virtual ~VideoPlayer();
+    virtual int open(const char* path);
+    virtual void stop();
+    virtual void play();
     virtual void vf5();
-    virtual BOOL vf6();
+    virtual BOOL isPlaying();
     virtual BOOL vf7();
-    virtual BOOL vf8();
+    virtual BOOL isOpen();
     void func_0207cd10();
     BOOL func_0207cd60();
 };
 
-extern "C" Unk_020fc1b4* data_020fc1b4;
+extern "C" VideoPlayer* data_020fc1b4;
 
 #endif

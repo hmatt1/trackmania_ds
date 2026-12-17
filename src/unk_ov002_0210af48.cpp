@@ -2,7 +2,7 @@
 //
 // SprayEmitter: the car's spray particle emitter (src/unk_ov002_0210bdfc.cpp's PlayerCar::sprays[2], 12
 // particles, "particles/spray"). The car never constructs one, so the linker dead-stripped its constructor and other
-// methods, leaving only visualParticleSetTexture (elVisualParticle's texture setter, called by other units),
+// methods, leaving only visualParticleSetTexture (VisualParticle's texture setter, called by other units),
 // sprayEmitterReset (the 12-particle reset), the std::vector<Particle> template copies (0x0210af88..0x0210b578,
 // called by src/unk_ov002_0210b578.cpp), and the string pool ("Memory allocation failure", "particles/spray",
 // "vector length error").
@@ -50,7 +50,7 @@ struct ParticleSystem : virtual Unk_020065f0 {
     virtual BOOL isHidden() { return FALSE; }
 };
 
-struct elVisualParticle : Unk_020578d4 {
+struct VisualParticle : Unk_020578d4 {
     NameId<GraphicsNames> textureName;
     Unk_0203fb84_T<ParticleSystem> system;
     s32 posX;
@@ -61,8 +61,8 @@ struct elVisualParticle : Unk_020578d4 {
     fx32 scaleZ;
     u8 drawImmediately;
 
-    elVisualParticle();
-    virtual ~elVisualParticle();
+    VisualParticle();
+    virtual ~VisualParticle();
 };
 
 // ---- the unit ----
@@ -78,7 +78,7 @@ struct SprayEmitter : ParticleSystem {
 };
 
 extern "C" {
-void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key);
+void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 void sprayEmitterReset(SprayEmitter* self);
 }
 
@@ -103,6 +103,6 @@ void sprayEmitterReset(SprayEmitter* self) {
 
 // EVIDENCE: sets the element's textureName (callers pass "particles/finesmoke", "network/font", "hud/backing",
 //   "HUD/Backing"). Was func_ov002_0210af48.
-void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key) {
+void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key) {
     p->textureName = key;
 }

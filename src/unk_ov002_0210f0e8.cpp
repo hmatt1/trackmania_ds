@@ -1,7 +1,7 @@
 // Overlay 2, 0x0210f0e8..0x0210f770 (.text), 0x0212d254..0x0212d264 (.data): one translation unit, all ARM code.
 //
 // Unk_ov002_0210f624 (vtable 0x0212d254): the base of the box trigger's marker (src/unk_020a7228.cpp derives
-// Unk_020a72a4 from it; src/unk_ov002_0211e7ac.cpp holds one). Its constructor makes a model (unk_04, an elVisual3d with
+// Unk_020a72a4 from it; src/unk_ov002_0211e7ac.cpp holds one). Its constructor makes a model (unk_04, a Visual3d with
 // the id it is given), places it with a matrix (func_0210f128: the rows normalized) and puts it in the first layer; the
 // destructor takes it out. func_0210f228 shows it as the trigger's (unk_08) flag bit 2 says. The functions come in
 // the reverse of their order here.
@@ -23,15 +23,15 @@
 // copy). REVISIT: the constructor hands it its own id parameter without a copy (the address its caller passed), which
 // the by-value declaration cannot give; declared by its mangled name with the key by reference (as
 // src/unk_ov003_02115570.cpp declares 0x0203dc64).
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(
-    elVisual3d* v, const NameId<GraphicsNames>& key);
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(
+    Visual3d* v, const NameId<GraphicsNames>& key);
 
 // ---- the unit ----
 
 #include <nitro/code32.h>
 
 struct Unk_ov002_0210f624 {
-    Unk_0203fb84_T<elVisual3d> unk_04;
+    Unk_0203fb84_T<Visual3d> unk_04;
     Unk_020a6154* unk_08;
 
     // REVISIT: c is the matrix func_0210f128 places the model with; int keeps the name the main module's
@@ -59,15 +59,15 @@ static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
 
 Unk_ov002_0210f624::Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, NameId<GraphicsNames> id) {
     unk_08 = a;
-    unk_04 = new (visual3dPool) elVisual3d();
-    _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(unk_04, id);
+    unk_04 = new (visual3dPool) Visual3d();
+    _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(unk_04, id);
     func_0210f128((const MtxFx43*)c);
     application->getLayer(0)->func_02057ba4(unk_04);
 }
 
 Unk_ov002_0210f624::~Unk_ov002_0210f624() {
     application->getLayer(0)->func_02057a10(unk_04);
-    unk_04 = (elVisual3d*)0;
+    unk_04 = (Visual3d*)0;
 }
 
 // REVISIT: returning the flag gives the ROM's registers (the value in r0); src/unk_020a7228.cpp declares it void.

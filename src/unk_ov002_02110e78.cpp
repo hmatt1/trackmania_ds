@@ -32,16 +32,16 @@ struct RecordingManager {
     Unk_Ptr<CarRecording> newRecording();
 };
 
-// The car's wheels (src/unk_020a58ac.h has the class as Unk_020a58ac_304).
+// The car's wheels (src/unk_020a58ac.h has the class as PlayerCarView).
 // REVISIT: the player's car is PlayerCar (a view) in the base class's header; cast to this here.
-struct Unk_020a58ac_304 {
+struct PlayerCarView {
     u8 unk_000[0x84];
     s32 unk_084;
     u8 unk_088[0x2b4 - 0x88];
     s32 unk_2B4;
     fx32 unk_2B8;
-    void func_0210bfb8(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
-    void func_0210c00c(int i, const MtxFx43* m);
+    void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
+    void setHubMatrix(int i, const MtxFx43* m);
 };
 
 extern "C" {
@@ -74,7 +74,7 @@ static inline int radToIdx(fx32 rad) {
 
 // A matrix's translation row as a vector.
 #define TRANS(mtx) (*(VecFx32*)(mtx).m[3])
-#define CAR(p) ((Unk_020a58ac_304*)(p))
+#define CAR(p) ((PlayerCarView*)(p))
 
 // ---- the unit ----
 
@@ -166,10 +166,10 @@ void GhostPlayer::update(int a) {
             MTX_Concat43(&a0, &steer, &a0);
             MI_CpuCopyFast(&a0, &b0, sizeof(MtxFx43));
             MTX_Concat43(&b0, &t, &b0);
-            CAR(car)->func_0210bfb8(0, &b0, 1, 0, 0);
+            CAR(car)->setWheel(0, &b0, 1, 0, 0);
             MI_CpuCopyFast(&steer, &c0, sizeof(MtxFx43));
             MTX_Concat43(&c0, &t, &c0);
-            CAR(car)->func_0210c00c(0, &c0);
+            CAR(car)->setHubMatrix(0, &c0);
 
             TRANS(t) = frontWheels;
             t.m[3][0] = -t.m[3][0];
@@ -179,18 +179,18 @@ void GhostPlayer::update(int a) {
             MTX_Concat43(&a1, &steer, &a1);
             MI_CpuCopyFast(&a1, &b1, sizeof(MtxFx43));
             MTX_Concat43(&b1, &t, &b1);
-            CAR(car)->func_0210bfb8(1, &b1, 1, 0, 0);
+            CAR(car)->setWheel(1, &b1, 1, 0, 0);
             MI_CpuCopyFast(&steer, &c1, sizeof(MtxFx43));
             MTX_Concat43(&c1, &t, &c1);
-            CAR(car)->func_0210c00c(1, &c1);
+            CAR(car)->setHubMatrix(1, &c1);
 
             TRANS(t) = rearWheels;
             t.m[3][1] += ((w >> 16) & 0xff) * 2;
             MTX_MultVec43(&TRANS(t), m, &TRANS(t));
             MI_CpuCopyFast(&tilt, &b2, sizeof(MtxFx43));
             MTX_Concat43(&b2, &t, &b2);
-            CAR(car)->func_0210bfb8(2, &b2, 1, 0, 0);
-            CAR(car)->func_0210c00c(2, &t);
+            CAR(car)->setWheel(2, &b2, 1, 0, 0);
+            CAR(car)->setHubMatrix(2, &t);
 
             TRANS(t) = rearWheels;
             t.m[3][0] = -t.m[3][0];
@@ -198,8 +198,8 @@ void GhostPlayer::update(int a) {
             MTX_MultVec43(&TRANS(t), m, &TRANS(t));
             MI_CpuCopyFast(&tilt, &b3, sizeof(MtxFx43));
             MTX_Concat43(&b3, &t, &b3);
-            CAR(car)->func_0210bfb8(3, &b3, 1, 0, 0);
-            CAR(car)->func_0210c00c(3, &t);
+            CAR(car)->setWheel(3, &b3, 1, 0, 0);
+            CAR(car)->setHubMatrix(3, &t);
         }
     }
     Player::update(a);

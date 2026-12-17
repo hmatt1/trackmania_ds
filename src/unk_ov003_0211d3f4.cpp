@@ -6,7 +6,7 @@
 // a block. vf3 sets the backgrounds, the lights and the camera and lists the three cars (raceSetup's names); vf22
 // asks for the skin of item i (i + 6) of the car unk_E8, loaded at once the first time and else after a fade out
 // (func_0211d634 loads it when the fade is over); func_0211d940 loads it ("cars/<name>/<skin>/lod<lod>shop") into an
-// elVisual3d on the layer, with the textures of lod 1 and of the wheels; func_0211d634 turns the camera around it every
+// Visual3d on the layer, with the textures of lod 1 and of the wheels; func_0211d634 turns the camera around it every
 // frame (vf4) and lights it, as the vehicle select's func_0210e5d0 (src/unk_ov003_0210e5d0.cpp).
 // The object starts with the copies of the inline destructor (D1, D0; the inline vf10/vf11 between them are dropped
 // by the link for the derived lists' copies), then its Thumb functions in the reverse of their order here.
@@ -69,7 +69,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
 struct ShopBlockListScreen {
-    static void func_020cff7c(elVisual3d* v, NameId<GraphicsNames> key);
+    static void func_020cff7c(Visual3d* v, NameId<GraphicsNames> key);
 };
 
 // ---- the unit ----
@@ -279,7 +279,7 @@ void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
     snprintf(wheel, 0x80, "cars/%s/lwheel", name.c_str());
     unk_FC = path;
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_F4 = new (visual3dPool) elVisual3d();
+        unk_F4 = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
         unk_F4->unk_08 = 14;
         unk_F8->func_02057ba4(unk_F4);

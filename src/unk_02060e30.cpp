@@ -6,7 +6,7 @@
 // archive's sequences, sequence archives, streams and wave archives (four vectors of name and number, and one of
 // the sequence archives' sequences), and a pool of 32 play slots in DTCM (two lists: free and playing). Each play
 // is a slot id (serial, slot, type) that the other functions take. The interface SoundSystemBase has all its slots
-// pure; Unk_020dee2c_T under it keeps soundSystem pointing at the one object, as Unk_020de750_T does for the
+// pure; SoundSystemHolder under it keeps soundSystem pointing at the one object, as BackupHolder does for the
 // backup object (src/unk_0205cc9c.cpp). The object's functions come in the reverse of their order here, then the
 // copies of the inline functions and templates they need.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.

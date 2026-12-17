@@ -38,11 +38,11 @@ s32 profileGetCarSkin(Unk_020942c0_Rec* p, s32 a);
 // ---- RaceSetup ----
 
 // 16-byte entries: a type (0 or 1), the environment, a value, and -1 or a number.
-// EVIDENCE: one player of the race: Unk_02092da0::vf0 (src/unk_02091efc.cpp) walks the list and adds, by kind, a
+// EVIDENCE: one player of the race: InGameMode::enter (src/unk_02091efc.cpp) walks the list and adds, by kind, a
 //   local player (0), a ghost (1) or a network player (2) to the PlayerManager with the entry's car. Was
 //   Unk_020ffc58_Entry.
 struct RaceSetupPlayer {
-    s32 kind;  // EVIDENCE: 0 local player, 1 ghost, 2 network player (Unk_02092da0::vf0's switch). Was unk_00.
+    s32 kind;  // EVIDENCE: 0 local player, 1 ghost, 2 network player (InGameMode::enter's switch). Was unk_00.
     s32 environment;  // EVIDENCE: index of the car's name, raceSetupGetEnvironmentName ("stadium"..). Was unk_04.
     s32 carModel;  // EVIDENCE: the %d of "graphics/cars/%s/%d/lod1.nsbmd" (src/unk_02095904.cpp), setVehicle's 2nd arg. Was unk_08.
     s32 ghostIndex;  // EVIDENCE: given to the ghost's ghostIndex (-1: the last race's recording); 0..2 from raceSetupSetRace. Was unk_0C.
@@ -241,7 +241,7 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
     for (n = 0; n < 3; n++) {
         ok = FALSE;
         do {
-            r = (u32)application->random.func_0205d2ac() % 13;
+            r = (u32)application->random.next() % 13;
             if (r != x) {
                 ok = TRUE;
                 for (j = 0; j < n; j++) {
@@ -315,7 +315,7 @@ extern "C" void raceSetupNextShuffledTrack(RaceSetup* p) {
     for (n = 0; n < 3; n++) {
         ok = FALSE;
         do {
-            r = (u32)application->random.func_0205d2ac() % 13;
+            r = (u32)application->random.next() % 13;
             if (r != x) {
                 ok = TRUE;
                 for (j = 0; j < n; j++) {
@@ -346,9 +346,9 @@ extern "C" void raceSetupShuffleTracks(RaceSetup* p) {
     for (n = 0; n < 90; n++) {
         tmp[n] = n;
     }
-    Unk_0205d3d4 rng(application->updateCount);
+    MersenneTwister rng(application->updateCount);
     for (i = 0; i < 90; i++) {
-        r = rng.func_0205d33c(0, 89 - i);
+        r = rng.nextInRange(0, 89 - i);
         j = 0;
         for (k = 0; k < 90; k++) {
             if (tmp[k] != 0xff) {

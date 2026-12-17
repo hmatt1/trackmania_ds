@@ -110,9 +110,10 @@ struct FixedCameraEntry {
     }
 };
 
-struct Unk_027e0bac_020ffc58 {
+// RaceSetup (src/unk_020ffc58.h, src/unk_02093890.cpp), only what this file reads. Was Unk_027e0bac_020ffc58.
+struct RaceSetup {
     u8 unk_00[0x20];
-    u32 unk_20;
+    u32 environment;  // See src/unk_02093890.cpp. Was unk_20.
 };
 
 struct Unk_027e0bac_Player {
@@ -149,7 +150,7 @@ struct CameraManager {
 
 extern "C" {
 extern fx32 frameTime;
-extern Unk_027e0bac_020ffc58* raceSetup;
+extern RaceSetup* raceSetup;
 
 void func_020567e0(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
 void profileSetCamera(void* p, u32 i, s32 v);
@@ -379,16 +380,16 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
         car->setMatrix(cams[0]->getMatrix(), FALSE);
     }
 
-    Unk_027e0bac_020ffc58* list = raceSetup;
+    RaceSetup* list = raceSetup;
     SaveTables* tables = saveTables;
     void* slot = tables->tables[tables->profile * 3].table;
     s32 cam = cameraSwitchCycle[self->cycleIndex];
     if (cam == 1) {
-        profileSetCamera(slot, list->unk_20, 0);
+        profileSetCamera(slot, list->environment, 0);
     } else if (cam == 3) {
-        profileSetCamera(slot, list->unk_20, 1);
+        profileSetCamera(slot, list->environment, 1);
     } else if (cam == 2) {
-        profileSetCamera(slot, list->unk_20, 2);
+        profileSetCamera(slot, list->environment, 2);
     }
 
     cameraManagerActivate(self, cameraSwitchCycle[self->cycleIndex], TRUE, FX32_ONE);

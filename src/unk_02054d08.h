@@ -19,8 +19,10 @@ struct NNSG3dResFileHeader;
 // its palette's ("<name>_pl"), unk_28/unk_2C the texture's two dictionary words, unk_30/unk_34 its texture and
 // palette VRAM keys, unk_38 the texture's size, unk_3C the palette's size, unk_3E/unk_40 the palette dictionary's
 // two halfwords. Its destructor gives its VRAM back (Unk_020fc150::func_0207880c). The name: the pool is named
-// "dsTexture", its blocks are sizeof(dsTexture), and only this class's D0 frees to it (as elVisual3d's pool).
-struct dsTexture : Unk_020065f0 {
+// "dsTexture", its blocks are sizeof(Texture), and only this class's D0 frees to it (as Visual3d's pool).
+// EVIDENCE: the pool its blocks come from is named "dsTexture" (data_020fc160, src/unk_02078434.cpp); the prefix
+//   dropped as for Visual2dSprite. Was dsTexture.
+struct Texture : Unk_020065f0 {
     u32 unk_08[4];
     union {
         u32 unk_18[4];
@@ -35,8 +37,8 @@ struct dsTexture : Unk_020065f0 {
     u16 unk_3E;
     u16 unk_40;
 
-    dsTexture() : unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_3E(0), unk_40(0) {}
-    virtual ~dsTexture();
+    Texture() : unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_3E(0), unk_40(0) {}
+    virtual ~Texture();
     static void* operator new(size_t size);
     static void operator delete(void* p, size_t size);
 };
@@ -45,8 +47,8 @@ struct dsTexture : Unk_020065f0 {
 // temporaries in Model::func_02053f14's first loop and Unk_020fc150::func_02078528 do (Unk_0203fb84_T keeps
 // it, as the vectors' copies need). Which type the original pushed (or what made it read ptr again) is not known.
 struct Unk_02053f14_Ref {
-    dsTexture* ptr;
-    Unk_02053f14_Ref(dsTexture* p) : ptr(p) {
+    Texture* ptr;
+    Unk_02053f14_Ref(Texture* p) : ptr(p) {
         if (ptr != 0) {
             ptr->refCount++;
         }
@@ -83,7 +85,7 @@ struct FileResource : Resource<Tag>, Unk_020ddbbc {
 // (the file's second block, unk_38 bytes), unk_14 the textures bound to it.
 // EVIDENCE: load reads "graphics/<name>" .nsbmd (and .nsbta, .nsbma); ModelTable's object. Was Unk_02054d08.
 struct Model : FileResource<GraphicsNames> {
-    std::vector<Unk_0203fb84_T<dsTexture> > unk_14;
+    std::vector<Unk_0203fb84_T<Texture> > unk_14;
     NNSG3dResMdl* unk_20;
     u32 unk_24;
     s32 unk_28;

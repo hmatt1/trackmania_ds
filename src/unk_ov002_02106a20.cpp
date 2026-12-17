@@ -64,12 +64,12 @@ struct TrackScene {
 };
 
 struct Unk_0209d25c_e598Elem {
-    Unk_0203fb84_T<elVisual3d> func_0209d150();
+    Unk_0203fb84_T<Visual3d> func_0209d150();
 };
 
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(
-    elVisual3d* v, const NameId<GraphicsNames>& key);
-#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(
+    Visual3d* v, const NameId<GraphicsNames>& key);
+#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE
 
 extern "C" {
 extern TrackPieceCatalog* trackPieceCatalog;
@@ -288,8 +288,8 @@ struct TrackPiece {
     u8 unk_5C;
     s32 unk_60;
     MtxFx43 unk_64;
-    Unk_0203fb84_T<elVisual3d> model;  // EVIDENCE: the visual of modelPath (trackPieceLoadModel). Was unk_94.
-    Unk_0203fb84_T<elVisual3d> lowModel;  // EVIDENCE: the visual of lowModelPath, made only if unk_A0. Was unk_98.
+    Unk_0203fb84_T<Visual3d> model;  // EVIDENCE: the visual of modelPath (trackPieceLoadModel). Was unk_94.
+    Unk_0203fb84_T<Visual3d> lowModel;  // EVIDENCE: the visual of lowModelPath, made only if unk_A0. Was unk_98.
     u8 rotation;  // EVIDENCE: 0..3 quarter turns (Y rotation 0, pi/2, pi, 3pi/2); the bit stream's 2-bit rotation. Was unk_9C.
     u8 collisionEnabled;  // EVIDENCE: trackPieceSetCollision's state (the collision model added/removed). Was unk_9D.
     u8 raised;  // EVIDENCE: above height 1 and with a 2nd model name (the "balloon"/"zeppelin" variants); pillars only then. Was unk_9E.
@@ -300,8 +300,8 @@ struct TrackPiece {
     u8 unk_A1;
     u8 unk_A2;
     Unk_0206e6c4* collision;  // EVIDENCE: the collision world's (vf5) mesh of unk_20, added (vf13) and removed (vf14) by trackPieceSetCollision. Was unk_A4.
-    Unk_0203fb84_T<elVisual3d> arrow;  // EVIDENCE: the "/ArrowStart|Finish|Multilap|Checkpoint" model. Was unk_A8.
-    Unk_0203fb84_T<elVisual3d> arch;  // EVIDENCE: the "/ArchStart|Finish|Multilap|Checkpoint" model. Was unk_AC.
+    Unk_0203fb84_T<Visual3d> arrow;  // EVIDENCE: the "/ArrowStart|Finish|Multilap|Checkpoint" model. Was unk_A8.
+    Unk_0203fb84_T<Visual3d> arch;  // EVIDENCE: the "/ArchStart|Finish|Multilap|Checkpoint" model. Was unk_AC.
     TrackPiece* pillars[4];  // EVIDENCE: the pieces stacked under a raised piece (its combo parts, by height bits); RaceTrack's and the editor's views call it "stands on pillars". Was unk_B0.
 
     const Unk_0210a098_Vec3& getUnk28() const { return position; }
@@ -658,7 +658,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
         }
     }
     u8 flag = e->unk_5C;
-    e->model = new (visual3dPool) elVisual3d();
+    e->model = new (visual3dPool) Visual3d();
     setModel(e->model.ptr, key);
     e->model.ptr->unk_08 = s_unk_0212b650[0];
     e->model.ptr->unk_10 = 0;
@@ -669,7 +669,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     gfx->loadModel(key, FALSE);
     gfx->vf80(e->model.ptr);
     if (e->unk_A0) {
-        e->lowModel = new (visual3dPool) elVisual3d();
+        e->lowModel = new (visual3dPool) Visual3d();
         setModel(e->lowModel.ptr, NameId<GraphicsNames>(e->lowModelPath.c_str()));
         e->lowModel.ptr->unk_08 = s_unk_0212b650[1];
         MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
@@ -733,7 +733,7 @@ extern "C" void func_ov002_02108380(TrackPiece* e, int a, u8 b) {
 }
 
 extern "C" void func_ov002_02108330(TrackPiece* e, bool a) {
-    elVisual3d* p = e->lowModel.ptr;
+    Visual3d* p = e->lowModel.ptr;
     if (p == 0) {
         return;
     }
@@ -952,7 +952,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
                 suffix = 0;
             }
             name += suffix;
-            e->arrow = new (visual3dPool) elVisual3d();
+            e->arrow = new (visual3dPool) Visual3d();
             setModel(e->arrow.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arrow.ptr->unk_08 = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
@@ -1004,7 +1004,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
                 suffix = 0;
             }
             name += suffix;
-            e->arch = new (visual3dPool) elVisual3d();
+            e->arch = new (visual3dPool) Visual3d();
             setModel(e->arch.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arch.ptr->unk_08 = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);

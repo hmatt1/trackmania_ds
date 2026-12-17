@@ -2,7 +2,7 @@
 // one translation unit, Thumb.
 //
 // The object behind wirelessLayer: the game's wireless layer (WM and multiboot, parent and child, as NitroSDK's
-// wireless helper demo code does it, made a class). Unk_020df4ec_T keeps wirelessLayer pointing at it, the
+// wireless helper demo code does it, made a class). WirelessLayerHolder keeps wirelessLayer pointing at it, the
 // interface WirelessLayerBase has the slots the game calls, and WirelessLayer is the class; s_instance (data_020f57c0)
 // is the same object for the WM callbacks.
 // Names are placeholders (an address, a vtable slot or an offset) except the batch-19 names, whose evidence is at

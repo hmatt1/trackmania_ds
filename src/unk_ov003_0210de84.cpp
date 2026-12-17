@@ -5,7 +5,7 @@
 // the vehicle select (VehicleSelectScreen, the next object). vf3 sets up the graphics and the lights and takes the
 // first layer (application's unk_04), vf5 puts them back; func_0210df58 asks for a car ("cars/<name>/<b>/lod<a>"),
 // loaded at once the first time and else after a fade out (vf4 loads it when the fade is over, then fades in);
-// func_0210dfc0 loads it into an elVisual3d on the layer. The object starts with the copies of vf7 and vf8, then the
+// func_0210dfc0 loads it into a Visual3d on the layer. The object starts with the copies of vf7 and vf8, then the
 // Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0210de84_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -35,7 +35,7 @@ void audioManagerFadeOut(AudioManager* p, void* fade, fx32 seconds);
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
 struct ShopBlockListScreen {
-    static void func_020cff7c(elVisual3d* v, NameId<GraphicsNames> key);
+    static void func_020cff7c(Visual3d* v, NameId<GraphicsNames> key);
 };
 
 // ---- the unit ----
@@ -60,7 +60,7 @@ CarViewerScreen::~CarViewerScreen() {}
 void CarViewerScreen::enter(int arg) {
     GraphicsManagerBase* g = graphicsManager;
     unk_10 = g->vf3();
-    g->vf4(1);
+    g->setMainOnBottom(1);
     g->vf2(1);
     g->vf78(1);
     Unk_ov003_0210e594_setClear(g, 0x1000, 0x1000, 0x1000, 0x1000);
@@ -111,7 +111,7 @@ void CarViewerScreen::leave(int arg) {
     g->vf47(15, 0);
     g->vf53();
     g->releaseAllModels();
-    g->vf4(0);
+    g->setMainOnBottom(0);
     Unk_020dd464_7B8 clear(0, 0, 0, 0);
     g->setClearColor(&clear);
     g->vf2(unk_10);
@@ -131,7 +131,7 @@ void CarViewerScreen::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
     snprintf(path, 0x100, "cars/%s/%d/lod%d", name.c_str(), b, a);
     unk_1C = path;
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_14 = new (visual3dPool) elVisual3d();
+        unk_14 = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(unk_14, NameId<GraphicsNames>(path));
         unk_14->unk_08 = 14;
         unk_18->func_02057ba4(unk_14);

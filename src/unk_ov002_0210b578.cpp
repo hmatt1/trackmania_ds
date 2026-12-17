@@ -60,7 +60,7 @@ struct ParticleSystem : virtual Unk_020065f0 {
     virtual BOOL isHidden() { return FALSE; }
 };
 
-struct elVisualParticle : Unk_020578d4 {
+struct VisualParticle : Unk_020578d4 {
     NameId<GraphicsNames> textureName;
     Unk_0203fb84_T<ParticleSystem> system;
     s32 posX;
@@ -71,14 +71,14 @@ struct elVisualParticle : Unk_020578d4 {
     fx32 scaleZ;
     u8 drawImmediately;
 
-    elVisualParticle();
-    virtual ~elVisualParticle();
+    VisualParticle();
+    virtual ~VisualParticle();
 
     static void* operator new(size_t size) { return func_0207a784(&particlePool, size, size); }
     static void operator delete(void* p, size_t size) { func_0207a6e4(&particlePool, p, size, size); }
 };
 
-extern "C" void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key);
+extern "C" void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 
 // ---- the unit ----
 
@@ -113,7 +113,7 @@ struct Unk_ov002_0210ba58_Item {
 //   Unk_ov002_0210ba58.
 struct FineSmokeEmitter : ParticleSystem {
     Unk_ov002_0210ba58_Item unk_14[4];
-    Unk_0205d338 unk_54;
+    SmallRandom unk_54;
     s32 unk_58;
     s32 unk_5C;
     u32 unk_60;
@@ -125,7 +125,7 @@ struct FineSmokeEmitter : ParticleSystem {
 };
 
 extern "C" {
-elVisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
+VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
 void fineSmokeEmitterSpawn(FineSmokeEmitter* self);
 void fineSmokeEmitterReset(FineSmokeEmitter* self);
 void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on);
@@ -159,9 +159,9 @@ FineSmokeEmitter::FineSmokeEmitter() : unk_58(0), unk_5C(0), unk_60(0) {
         p.visible = 0;
         p.u0 = p.v0 = 0;
         p.u1 = p.v1 = FX32_ONE;
-        fx32 cb = (fx32)(((fx64)b * unk_54.func_0205d2dc(0xee1, 0xfd7) + 0x800) >> 12);
-        fx32 cg = (fx32)(((fx64)g * unk_54.func_0205d2dc(0xee1, 0xfd7) + 0x800) >> 12);
-        fx32 cr = (fx32)(((fx64)r * unk_54.func_0205d2dc(0xee1, 0xfd7) + 0x800) >> 12);
+        fx32 cb = (fx32)(((fx64)b * unk_54.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
+        fx32 cg = (fx32)(((fx64)g * unk_54.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
+        fx32 cr = (fx32)(((fx64)r * unk_54.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
         p.color = GX_RGB(cr / 132, cg / 132, cb / 132);
         p.angle = 0;
         p.polyid = i + 10;
@@ -229,9 +229,9 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
     s32 idx = self->unk_58;
     Unk_ov002_0210ba58_Item& item = self->unk_14[idx];
     Particle& p = self->particles[idx];
-    item.pos = Vec(self->unk_54.func_0205d2dc(data_ov002_0212e50c.x, data_ov002_0212e500.x),
-                   self->unk_54.func_0205d2dc(data_ov002_0212e50c.y, data_ov002_0212e500.y),
-                   self->unk_54.func_0205d2dc(data_ov002_0212e50c.z, data_ov002_0212e500.z));
+    item.pos = Vec(self->unk_54.nextInRange(data_ov002_0212e50c.x, data_ov002_0212e500.x),
+                   self->unk_54.nextInRange(data_ov002_0212e50c.y, data_ov002_0212e500.y),
+                   self->unk_54.nextInRange(data_ov002_0212e50c.z, data_ov002_0212e500.z));
     item.pos.y -= 0x266;
     item.age = item.pos.x & 15;
     p.x = item.pos.x;
@@ -245,10 +245,10 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
     self->unk_5C = 0;
 }
 
-// EVIDENCE: a new elVisualParticle with this emitter as its system and "particles/finesmoke" as its texture
+// EVIDENCE: a new VisualParticle with this emitter as its system and "particles/finesmoke" as its texture
 //   (PlayerCar's fineSmokeVisuals). Was func_ov002_0210b58c.
-elVisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self) {
-    elVisualParticle* v = new elVisualParticle();
+VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self) {
+    VisualParticle* v = new VisualParticle();
     v->system = self;
     visualParticleSetTexture(v, NameId<GraphicsNames>(data_ov002_0212d084));
     Vec* s = (Vec*)&v->scaleX;

@@ -1,5 +1,5 @@
 // 0x020437a0..0x02043858 (.text), 0x020dd388..0x020dd390 (.data), 0x020f3638..0x020f3640 (.bss, frameTime,
-// data_020f363c), __sinit
+// videoPlayer), __sinit
 // 0x020d37b0 (.ctor 0x020db5ec): one translation unit, Thumb with an ARM region (at the end, so the __sinit is ARM).
 //
 // Four small functions and two globals other objects read (func_020a5024 and the static initializer read
@@ -36,13 +36,13 @@ struct Unk_020437a0 {
     void func_020437a0(u32 a);
 };
 
-// The video player (src/unk_020fc1b4.h; its base Unk_020e0dc8_T keeps this pointing at the one object).
+// The video player (src/unk_020fc1b4.h; its base VideoPlayerHolder keeps this pointing at the one object).
 // REVISIT: owner picked, not shown: nothing in this file uses it; of the two units the link order allows, this is
 // the one with globals of its own (src/unk_02043858.cpp has only template copies). Defined first so the size sort
 // keeps all four of the file's words in the ROM's order.
-struct Unk_020f363c;
+struct VideoPlayerBase;
 extern "C" {
-Unk_020f363c* data_020f363c;
+VideoPlayerBase* videoPlayer;
 }
 
 extern s32 refreshRate;
@@ -57,7 +57,7 @@ s32 data_020dd388 = 0x3c;
 s32 refreshRate = 0x3bd38;
 
 // EVIDENCE: sets the source, destination and size of the loading animation's DMA that vblankHandler runs
-//   (src/unk_02003000.cpp); GraphicsManager::vf50 calls it with the loading sprites, (0, 0, 0) to stop.
+//   (src/unk_02003000.cpp); GraphicsManager::setLoadingSprites calls it with the loading sprites, (0, 0, 0) to stop.
 //   Was func_0204383c.
 void setLoadingAnimDma(s32 a, s32 b, s32 c) {
     loadingAnimDest = b;

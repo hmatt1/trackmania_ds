@@ -448,11 +448,11 @@ typedef s32 Unk_020dd464_78C[4];
 // vf80's argument (the draw list's elements of type 1) and what it makes for it (0x78 bytes from the pool
 // visual3dContextPool; the constructor is ARM code at 0x020738a0). A view: the class is in src/unk_02071d9c.cpp.
 #include "unk_020559dc.h"
-struct dsVisual3dContext {
+struct Visual3dContext {
     u8 unk_00[0x8];
     s32 unk_08;  // the id it was made for (the frame code remakes it when the element's unk_1C differs)
     u8 unk_0C[0x6c];
-    dsVisual3dContext(NameId<GraphicsNames> id, elVisual3d* p);
+    Visual3dContext(NameId<GraphicsNames> id, Visual3d* p);
 };
 
 // vf74's argument and what it makes (0xe0 bytes from the pool mapContextPool; the constructor is ARM code at
@@ -532,7 +532,9 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     GraphicsManagerBase();
     virtual void vf2(int mode) = 0;
     virtual u32 vf3() = 0;
-    virtual void vf4(u8 v) = 0;
+    // EVIDENCE: GX_SetDispSelect(v ? GX_DISP_SELECT_SUB_MAIN : GX_DISP_SELECT_MAIN_SUB): the main engine's picture on
+    //   the bottom screen when v (unk_90F keeps the setting). Was vf4.
+    virtual void setMainOnBottom(u8 v) = 0;
     virtual u8 vf5() = 0;
     virtual BOOL vf6(u32 a, const VecFx32* pWorld, int* px, int* py) = 0;
     virtual BOOL vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) = 0;
@@ -598,12 +600,18 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void releaseAll2d() = 0;
     // EVIDENCE: releaseAll on the three map tables. Was vf44.
     virtual void releaseAllMaps() = 0;
-    virtual void vf45(u32 a, s32 b, s32 c, s32 d, u8 sub) = 0;
-    virtual void vf46(u32 a, s32 b, BOOL sub) = 0;
+    // EVIDENCE: stores (a, b, c, d) in unk_8A8[sub] for the frame code's G2_SetBlendAlpha / G2S_SetBlendAlpha (main
+    //   or sub engine; BackgroundFader's cross-fades). Was vf45.
+    virtual void setBlendAlpha(u32 a, s32 b, s32 c, s32 d, u8 sub) = 0;
+    // EVIDENCE: stores the planes a and brightness b in unk_8A8[sub] for the frame code's G2_SetBlendBrightness /
+    //   G2S_SetBlendBrightness (BrightnessFade calls it per screen). Was vf46.
+    virtual void setBrightness(u32 a, s32 b, BOOL sub) = 0;
     virtual void vf47(u8 a, u8 b) = 0;
     virtual void vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d) = 0;
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c) = 0;
-    virtual void vf50(Visual2dSprite** objs, u32 n, int mode, u8 flag) = 0;
+    // EVIDENCE: keeps the n sprites in unk_87C (the loading animation vblankHandler steps) and draws them;
+    //   Application::showLoadingScreen passes the "FrontEnd/cell/loading" sprites, (0, 0, 0, 1) to stop. Was vf50.
+    virtual void setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, u8 flag) = 0;
     virtual void vf51(int i, s32 v) = 0;  // v is stored as a u16; 0x02095fec passes it untruncated
     virtual void vf52(const NameId<GraphicsNames>& k, int b) = 0;
     virtual void vf53() = 0;
@@ -639,7 +647,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual u8 vf77() = 0;
     virtual void vf78(u8 v) = 0;
     virtual void vf79(const NameId<GraphicsNames>& id) = 0;
-    virtual void vf80(elVisual3d* p) = 0;
+    virtual void vf80(Visual3d* p) = 0;
 };
 
 // EVIDENCE: the graphics manager: loads and releases models, animations, 2D maps and sprites through the resource
@@ -757,7 +765,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual ~GraphicsManager();
     virtual void vf2(int mode);
     virtual u32 vf3();
-    virtual void vf4(u8 v);
+    virtual void setMainOnBottom(u8 v);
     virtual u8 vf5();
     virtual BOOL vf6(u32 a, const VecFx32* pWorld, int* px, int* py);
     virtual BOOL vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar);
@@ -798,12 +806,12 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void releaseAllAnims();
     virtual void releaseAll2d();
     virtual void releaseAllMaps();
-    virtual void vf45(u32 a, s32 b, s32 c, s32 d, u8 sub);
-    virtual void vf46(u32 a, s32 b, BOOL sub);
+    virtual void setBlendAlpha(u32 a, s32 b, s32 c, s32 d, u8 sub);
+    virtual void setBrightness(u32 a, s32 b, BOOL sub);
     virtual void vf47(u8 a, u8 b);
     virtual void vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d);
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c);
-    virtual void vf50(Visual2dSprite** objs, u32 n, int mode, u8 flag);
+    virtual void setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, u8 flag);
     virtual void vf51(int i, s32 v);
     virtual void vf52(const NameId<GraphicsNames>& k, int b);
     virtual void vf53();
@@ -833,7 +841,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual u8 vf77();
     virtual void vf78(u8 v);
     virtual void vf79(const NameId<GraphicsNames>& id);
-    virtual void vf80(elVisual3d* p);
+    virtual void vf80(Visual3d* p);
     virtual u8 vf81();
     virtual u8 vf82();
     void func_01ff8484(Camera* c, Layer* v);

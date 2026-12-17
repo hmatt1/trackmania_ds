@@ -227,12 +227,12 @@ static inline Unk_020fc1b0* Unk_020fc1b0_get() {
 // The definitions are in the order the size sort turns into the ROM's (0x027e0484 upwards; see
 // docs/2026-11-30_mwcc_compiler_behaviour.md, "Order of data").
 #include <nitro/dtcm_begin.h>
-// The loading animation: GraphicsManager::vf50, which shows the loading screen's sprites
+// The loading animation: GraphicsManager::setLoadingSprites, which shows the loading screen's sprites
 // (Application::showLoadingScreen), sets the DMA (setLoadingAnimDma) and the palette level (0 or -1); the VBlank
 // handler then copies one of six 0x800-byte frames every 4 VBlanks and moves sprite 0's palette number.
 // EVIDENCE: the palette level's direction: 1 up, 0 down (vblankHandler). Was data_027e0058.
 u8 loadingPaletteRising = 1;
-// EVIDENCE: sprite 0's palette number, stepped 0..14..0 by vblankHandler; -1 when off (GraphicsManager::vf50).
+// EVIDENCE: sprite 0's palette number, stepped 0..14..0 by vblankHandler; -1 when off (GraphicsManager::setLoadingSprites).
 //   Was data_027e005c.
 s32 loadingPaletteLevel = -1;
 u8 lidClosed;  // EVIDENCE: set by vblankHandler when PAD_DetectFold; NitroMain clears it. Was data_027e0480.
@@ -369,7 +369,7 @@ void NitroMain(void) {
                     on = FALSE;
                 }
             } else if (getWirelessLayer()->getState() == 3) {
-                data_020f363c->vf3();
+                videoPlayer->stop();
                 if (Unk_020f5730_get()->func_0204382c() == 0) {
                     PM_GoSleepMode(PM_TRIGGER_COVER_OPEN | PM_TRIGGER_CARD, 0, 0);
                     lidClosed = 0;

@@ -6,7 +6,7 @@
 // a listener matrix (listener). They are slots of the same pool template the sound object uses (Unk_027e050c_T,
 // src/unk_027e050c.h), here of 64 entries with a constructor; ids are (serial, slot, type 3). The interface
 // WorldSoundsBase has all its slots pure; Unk_020def2c_T under it keeps worldSounds pointing at the one object, as
-// Unk_020dee2c_T does for the sound object. The object's functions come in the reverse of their order here, then
+// SoundSystemHolder does for the sound object. The object's functions come in the reverse of their order here, then
 // the copies of the inline functions and templates they need.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
@@ -16,7 +16,7 @@
 
 // ---- Unk_020def2c_T (vtable 0x020def2c): keeps worldSounds pointing at the object while it lives ----
 // REVISIT: defined before the sound object's headers (so before the pool's template) only because that gives the
-// ROM's order of the copies (its D1 after the pool's first members), as Unk_020dee2c_T in src/unk_027e050c.h; where
+// ROM's order of the copies (its D1 after the pool's first members), as SoundSystemHolder in src/unk_027e050c.h; where
 // the original had it is not known.
 
 struct WorldSoundsBase;

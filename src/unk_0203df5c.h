@@ -91,11 +91,11 @@ struct Application : ApplicationBase {
     // EVIDENCE: getLayer(0); setLayers sets it (by default a new Layer with the shared Camera). Was unk_04.
     Unk_0203fb84_T<Layer> layer0;
     Unk_0203fb84_T<Layer> layer1;  // EVIDENCE: getLayer(1) (any index but 0); as layer0. Was unk_08.
-    // EVIDENCE: a Mersenne Twister (Unk_0205d3d4, src/unk_0205d1ac.h), seeded with twisterSeed by seedRandom. Was unk_0C.
-    Unk_0205d3d4 twister;
-    // EVIDENCE: the small random generator (Unk_0205d338) seeded with randomSeed by seedRandom; the game's random
+    // EVIDENCE: a Mersenne Twister (MersenneTwister, src/unk_0205d1ac.h), seeded with twisterSeed by seedRandom. Was unk_0C.
+    MersenneTwister twister;
+    // EVIDENCE: the small random generator (SmallRandom) seeded with randomSeed by seedRandom; the game's random
     //   choices read it (func_0205d2ac: src/unk_02093890.cpp, overlays 2 and 3). Was unk_20.
-    Unk_0205d338 random;
+    SmallRandom random;
     // EVIDENCE: runFrames counts the calls that would run more than one update; past 25 it is set to -1 and every
     //   call runs one update from then on. Was unk_24.
     s32 slowFrames;
@@ -110,7 +110,7 @@ struct Application : ApplicationBase {
     //   unloadAll and it with each state's mask (stateMasks). Was unk_3C.
     u32 loadedOverlays;
     s32 region;  // EVIDENCE: readRegion: 0 for "eu", 1 for "us" in "raw:sku.bin" (0 otherwise); 1 by default. Was unk_40.
-    // NOTE: vf3 gives it. Set by NetworkRace::enter, cleared by FrontEndMode::vf0. While set runFrames runs 2 or 3
+    // NOTE: vf3 gives it. Set by NetworkRace::enter, cleared by FrontEndMode::enter. While set runFrames runs 2 or 3
     //   updates a call (else 1 to 3) and NitroMain waits a further VBlank when no frame has passed.
     u8 unk_44;
 

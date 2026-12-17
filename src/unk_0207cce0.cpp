@@ -1,8 +1,8 @@
 // 0x0207cce0..0x0207d01c (.text), 0x020e0d68..0x020e0dd0 (.data), 0x020fc1b4..0x020fc1c4 (.bss): one translation
 // unit, Thumb.
 //
-// Unk_020fc1b4 (src/unk_020fc1b4.h): vf2 opens the file, vf3 stops (sound, alarm, buffer, file), vf4/vf5 set the
-// state, vf6..vf8 test it; func_0207cd10 (each frame, from the graphics manager) swaps the VRAM shown and drains the
+// VideoPlayer (src/unk_020fc1b4.h): open opens the file, stop stops (sound, alarm, buffer, file), play/vf5 set the
+// state, isPlaying/vf7/isOpen test it; func_0207cd10 (each frame, from the graphics manager) swaps the VRAM shown and drains the
 // sound replies. The object's functions come in the reverse of their order here, then the copies of the inline
 // functions its vtables need.
 #include "unk_020fc1b4.h"
@@ -11,11 +11,11 @@
 // two words at 0x020fc1b8/0x020fc1bc are (only the constructor clears them) is not known.
 extern "C" {
 u32 data_020fc1b8;
-Unk_020fc1b4* data_020fc1b4;
+VideoPlayer* data_020fc1b4;
 u32 data_020fc1bc[2];
 }
 
-Unk_020fc1b4::Unk_020fc1b4() {
+VideoPlayer::VideoPlayer() {
     unk_08 = 0;
     unk_0C = 0;
     unk_18 = 0;
@@ -40,15 +40,15 @@ Unk_020fc1b4::Unk_020fc1b4() {
     data_020fc1bc[1] = 0;
 }
 
-Unk_020fc1b4::~Unk_020fc1b4() {}
+VideoPlayer::~VideoPlayer() {}
 
-int Unk_020fc1b4::vf2(const char* path) {
+int VideoPlayer::open(const char* path) {
     FS_InitFile(&unk_54);
     FS_OpenFile(&unk_54, path);
     return 0;
 }
 
-void Unk_020fc1b4::vf3() {
+void VideoPlayer::stop() {
     if (unk_9C == -1) {
         return;
     }
@@ -73,9 +73,9 @@ void Unk_020fc1b4::vf3() {
     unk_9C = -1;
 }
 
-void Unk_020fc1b4::vf4() { unk_9C = 2; }
+void VideoPlayer::play() { unk_9C = 2; }
 
-void Unk_020fc1b4::vf5() {
+void VideoPlayer::vf5() {
     if (unk_9C == 2 && unk_51 != 0 && unk_50 == 1) {
         if (unk_2C == 1) {
             SND_StopTimer(0x30, 0, 1, 0);
@@ -90,13 +90,13 @@ void Unk_020fc1b4::vf5() {
     unk_9C = 1;
 }
 
-BOOL Unk_020fc1b4::func_0207cd60() {
-    vf6();
+BOOL VideoPlayer::func_0207cd60() {
+    isPlaying();
     return FALSE;
 }
 
-void Unk_020fc1b4::func_0207cd10() {
-    if (vf6()) {
+void VideoPlayer::func_0207cd10() {
+    if (isPlaying()) {
         if (unk_14 == 0) {
             unk_14 = 1;
             if (unk_08 <= 1) {
@@ -113,16 +113,16 @@ void Unk_020fc1b4::func_0207cd10() {
     }
 }
 
-BOOL Unk_020fc1b4::vf8() { return unk_9C != -1; }
+BOOL VideoPlayer::isOpen() { return unk_9C != -1; }
 
-BOOL Unk_020fc1b4::vf7() {
+BOOL VideoPlayer::vf7() {
     if (unk_9C == 1) {
         return TRUE;
     }
     return FALSE;
 }
 
-BOOL Unk_020fc1b4::vf6() {
+BOOL VideoPlayer::isPlaying() {
     if (unk_9C == 2) {
         return TRUE;
     }

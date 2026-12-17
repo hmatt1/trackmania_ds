@@ -36,7 +36,7 @@ struct RaceTrack {
 };
 extern RaceTrack* raceTrack;
 
-// REVISIT: a view of the player's unk_4C (overlay 2's object, src/unk_020a58ac.h's Unk_020a58ac_304).
+// REVISIT: a view of the player's unk_4C (overlay 2's object, src/unk_020a58ac.h's PlayerCarView).
 struct Unk_0209e1e4_Car {
     u8 unk_000[0x244];
     s32 unk_244[4];

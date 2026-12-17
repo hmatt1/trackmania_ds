@@ -1,6 +1,6 @@
-// elVisual3d: the layer elements of type 1 (0x90 bytes, from the pool visual3dPool, which its file names
+// Visual3d: the layer elements of type 1 (0x90 bytes, from the pool visual3dPool, which its file names
 // "elVisual3d" and makes room for 0x136 of). src/unk_020559dc.cpp has its functions; the ITCM frame code draws it
-// through unk_0C (a dsVisual3dContext it makes for unk_1C) and walks unk_14.
+// through unk_0C (a Visual3dContext it makes for unk_1C) and walks unk_14.
 #ifndef UNK_020559DC_H
 #define UNK_020559DC_H
 
@@ -13,7 +13,9 @@
 
 extern "C" Unk_020fbef4 visual3dPool;
 
-struct elVisual3d : Unk_020578d4 {
+// EVIDENCE: the class's pool is named "elVisual3d" (visual3dPool, src/unk_020559dc.cpp); the prefix dropped as
+//   for Visual2dSprite. Was elVisual3d.
+struct Visual3d : Unk_020578d4 {
     Unk_0203fb84_T<Unk_020578d4> unk_14;  // the next one (the frame code draws the chain)
     Unk_0203fb84_T<Unk_020578d4> unk_18;
     NameId<GraphicsNames> unk_1C;  // its model's handle
@@ -41,8 +43,8 @@ struct elVisual3d : Unk_020578d4 {
     u8 unk_86_5 : 1;
     u8 unk_86_6 : 1;
 
-    elVisual3d();
-    virtual ~elVisual3d();
+    Visual3d();
+    virtual ~Visual3d();
 
     static void operator delete(void* p, size_t size) { func_0207a6e4(&visual3dPool, p, size, size); }
 };
