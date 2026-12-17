@@ -9,7 +9,7 @@ extern Unk_027e050c data_027e050c;
 
 // ---- the names ----
 
-typedef Unk_020069b8_T<Unk_020f360c> Unk_02060e30_Name;
+typedef NameId<SoundNames> Unk_02060e30_Name;
 
 // A number in the archive.
 struct Unk_02060e30_No {

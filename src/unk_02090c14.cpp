@@ -5,7 +5,7 @@
 // "upperCaseOnly" and the "glyphs" table, a character and its width each), and the functions that make the texts'
 // nodes from it; and three functions of a text's character (Unk_0208b3b8) that set its sprite from an entry.
 // The object has the functions in the reverse of this file's order.
-// The object has no -1 halfwords of src/unk_020069b8.h's func_02044db4 (see there).
+// The object has no -1 halfwords of src/unk_020069b8.h's add (see there).
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_0208a960.h"
 #include "unk_02053a78.h"
@@ -45,7 +45,7 @@ Unk_020ffc08::Unk_020ffc08() : unk_18(0), unk_1C(0), unk_20(1) {}
 
 extern "C" {
 
-void func_020910bc(Unk_020ffc08* m, const Unk_02044310& path, const Unk_H& h, Unk_02091090_Entry* entries,
+void func_020910bc(Unk_020ffc08* m, const ScriptName& path, const Unk_H& h, Unk_02091090_Entry* entries,
                    u32 count) {
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(path);
     for (u32 i = 0; i < 5; i++) {

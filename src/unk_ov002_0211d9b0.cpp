@@ -126,9 +126,9 @@ struct Unk_027e0bac_Player {
 //   PuzzleMode (src/unk_020986dc.cpp, "puz/%s/%d") to kind 5). Made and deleted by 0x02091efc and 0x02095904 around the race. Was Unk_027e0bac.
 struct CameraManager {
     std::vector<CameraController*> cameras;  // EVIDENCE: 12 slots, each camera at its kind; cameraManagerGetCamera returns one. Was unk_00.
-    std::map<Unk_020069b8_T<Unk_020f35fc>, FixedCameraEntry> fixedCameras;  // EVIDENCE: cameraManagerAddFixedCamera's map (name -> pos, fov). Was unk_0C.
+    std::map<NameId<Unk_020f35fc>, FixedCameraEntry> fixedCameras;  // EVIDENCE: cameraManagerAddFixedCamera's map (name -> pos, fov). Was unk_0C.
     // NOTE: a map from a name to a list of points (Unk_02069814_Vtx); nothing in this unit fills or reads it.
-    std::map<Unk_020069b8_T<Unk_020f35fc>, std::vector<Unk_02069814_Vtx> > unk_18;
+    std::map<NameId<Unk_020f35fc>, std::vector<Unk_02069814_Vtx> > unk_18;
     s32 mainKind;  // EVIDENCE: the kind of the active camera with the greatest weight, set each update. Was unk_24.
     fx32 fovKick;  // EVIDENCE: added to the FOV; rises by 0xA66 a frame while fovKickRising, then falls by 0x10A. Was unk_28.
     u8 fovKickRising;  // EVIDENCE: set by the car (0x020a58ac, on a surface change) to start fovKick; cleared above 9.0. Was unk_2C.
@@ -159,7 +159,7 @@ s32 cameraManagerGetChosenKind(CameraManager* self);
 void cameraManagerSetChosenKind(CameraManager* self, s32 kind);
 void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov);
 void cameraManagerHandleSwitchButton(CameraManager* self);
-void cameraManagerAddFixedCamera(CameraManager* self, const Unk_020069b8_T<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
+void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
 s32 cameraManagerGetMainKind(CameraManager* self);
 CameraController* cameraManagerGetCamera(CameraManager* self, int i);
 void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
@@ -236,7 +236,7 @@ void cameraManagerUpdate(CameraManager* self, const CameraTarget* target, const 
     fx32 fovSum;
     fx32 weightSum;
     fx32 maxWeight;
-    MtxFx43* dst = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+    MtxFx43* dst = &data_020f35e0->func_0203dc64(0)->camera->matrix;
     int count = 0;
     fovSum = 0;
     weightSum = 0;
@@ -331,7 +331,7 @@ s32 cameraManagerGetMainKind(CameraManager* self) {
 }
 
 // EVIDENCE: stores pos and fov under name in fixedCameras; called by the "FixedCamera" handler. Was func_ov002_0211dc10.
-void cameraManagerAddFixedCamera(CameraManager* self, const Unk_020069b8_T<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov) {
+void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov) {
     fx32 x = pos->x;
     fx32 y = pos->y;
     fx32 z = pos->z;
@@ -394,7 +394,7 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
     cameraManagerActivate(self, cameraSwitchCycle[self->cycleIndex], TRUE, FX32_ONE);
 }
 
-// EVIDENCE: runs the FOV lerp and kick and sets the scene camera's FOV (func_0205383c), the blended FOV when there is
+// EVIDENCE: runs the FOV lerp and kick and sets the scene camera's FOV (setFov), the blended FOV when there is
 //   no override. Was func_ov002_0211d9f4.
 void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov) {
     if (self->fovLerpTime >= 0 && self->fovLerpTime < self->fovLerpDuration) {
@@ -423,7 +423,7 @@ void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov) {
     if (self->fovKick != 0) {
         fov += self->fovKick;
     }
-    data_020f35e0->func_0203dc64(0)->unk_28->func_0205383c(fov);
+    data_020f35e0->func_0203dc64(0)->camera->setFov(fov);
 }
 
 // EVIDENCE: sets chosenKind and cycleIndex to that kind's place in cameraSwitchCycle (0x021134b8 passes 1, 3 or 2

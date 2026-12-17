@@ -15,7 +15,7 @@
 
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
-UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
+UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 #include "unk_0205e334.h"
 #include "unk_0203df5c.h"
 #include "unk_02042750.h"
@@ -379,8 +379,8 @@ void NetworkFileTransfer::update(int arg) {
         data_020ffc5c->func_020953c0(0);
         func_020935ac(0, 0x3c, 0);
     }
-    // REVISIT: the ROM reads data_020e54c4 before it calls vf30; written in one expression it reads it after.
-    Unk_020dd5c8* g = data_020e54c4;
+    // REVISIT: the ROM reads graphicsManager before it calls vf30; written in one expression it reads it after.
+    GraphicsManagerBase* g = graphicsManager;
     g->vf51(1, data_020f35ec->vf30() + 10);
 }
 
@@ -541,14 +541,14 @@ void NetworkFileTransfer::onFilePiece(Unk_02097188_Msg* msg, u32 from) {
     }
     if (hzc) {
         Unk_0203fb84_T<Unk_020de838> s(
-            Unk_020dec44_T<Unk_020debe8>::s_instance->vf5(Unk_020069b8_T<Unk_020f35f0>(fileName.c_str()), 1));
+            Unk_020dec44_T<Unk_020debe8>::s_instance->vf5(NameId<GraphicsNames>(fileName.c_str()), 1));
     } else if (dcsc) {
-        Unk_0204c114_T<Unk_020f3614>::Single::getInstance()->func_0204c114(
-            Unk_020069b8_T<Unk_020f3608>(fileName.c_str()), 0);
+        ResourceTable<ScriptTable>::Single::getInstance()->get(
+            NameId<ScriptNames>(fileName.c_str()), 0);
     } else if (ncgr) {
-        data_020e54c4->vf36(Unk_020069b8_T<Unk_020f3600>(fileName.c_str()), 0);
+        graphicsManager->loadMap(NameId<MapNames>(fileName.c_str()), 0);
     } else {
-        data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(fileName.c_str()), 0);
+        graphicsManager->loadModel(NameId<GraphicsNames>(fileName.c_str()), 0);
     }
     data_020f5720->vf11(receiveData);
     receiveData = 0;

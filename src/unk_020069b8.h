@@ -1,8 +1,9 @@
 // Tables of named, counted entries, one per tag type, and counted ids into them.
 //
-// Unk_020069f8_T<T> is a table (a singleton, created on first use) of entries with a name (Unk_02080fc4) and a
-// count; Unk_020069b8_T<T> holds an id into it (-1: none), counting the entry up while it does. Ten tag types use
-// them (src/unk_02043858.cpp has their functions). The tags are named after their table's s_instance.
+// NameTable<T> is a table (a singleton, created on first use) of entries with a name (Unk_02080fc4) and a
+// count; NameId<T> holds an id into it (-1: none), counting the entry up while it does. Ten tag types use
+// them (src/unk_02043858.cpp has their functions). The tags were named after their table's s_instance; those
+// with a known kind of name are named after it (their EVIDENCE comments keep the address).
 // Names are placeholders except where the code shows what a thing is: id, refCount, addRef, release, lookup.
 #ifndef UNK_020069B8_H
 #define UNK_020069B8_H
@@ -60,8 +61,8 @@ struct Unk_02006a40 {
     Unk_02006a40_Elem* getElem(int index) { return &unk_24[unk_00[index]]; }
     void reserve(u32 n);
 
-    // Unk_020069f8_T<T>::func_02044d1c's and func_02044db4's work (inlined into them).
-    void func_02044d1c(int id) {
+    // NameTable<T>::remove's and add's work (inlined into them).
+    void remove(int id) {
         s16 slot = unk_00.at(id);
         unk_30--;
         if (slot != unk_30) {
@@ -76,7 +77,7 @@ struct Unk_02006a40 {
     // Its two -1 temporaries are data of every object that reads this header; a file whose object in the ROM has
     // none defines UNK_020069B8_NO_FUNC_02044DB4 first (src/unk_0205d438.cpp).
 #ifndef UNK_020069B8_NO_FUNC_02044DB4
-    int func_02044db4() {
+    int add() {
         s16 slot = unk_30++;
         if (unk_30 > unk_32) {
             unk_32 = unk_30;
@@ -115,8 +116,11 @@ inline void Unk_02006a40::reserve(u32 n) {
 }
 #include <nitro/codereset.h>
 
+// EVIDENCE: a table of names: find looks a name up (strcmp over the entries), add stores a new one, remove frees
+//   one when its count drops to 0, normalize makes a name lower case with '/' and '\\' made one character
+//   (src/unk_02043858.cpp). Was Unk_020069f8_T.
 template <class T>
-struct Unk_020069f8_T {
+struct NameTable {
     // Per tag (each tag's getInstance copy in src/unk_0203df5c.cpp calls its own copies of their constructors).
     struct Unk_02006a70 {
         u8 unk_00;
@@ -145,10 +149,10 @@ struct Unk_020069f8_T {
     Unk_02006a40 unk_04;
     Unk_02006a30 unk_3C;
 
-    static Unk_020069f8_T* s_instance;
-    static Unk_020069f8_T* getInstance() {
+    static NameTable* s_instance;
+    static NameTable* getInstance() {
         if (s_instance == 0) {
-            s_instance = new Unk_020069f8_T();
+            s_instance = new NameTable();
         }
         return s_instance;
     }
@@ -158,68 +162,96 @@ struct Unk_020069f8_T {
     static Unk_02006a40_Elem* lookup(int id) { return getInstance()->getUnk04()->getElem(id); }
 
     // The object has these in the reverse of their order here.
-    static int func_02044ea4(const char* name);
-    static int func_02044db4(const char* name);
-    static void func_02044d1c(int id);
-    static std::string func_02044c4c(const char* name);
+    // EVIDENCE: the id of the entry whose name strcmp's equal, -1 if none. Was func_02044ea4.
+    static int find(const char* name);
+    static int add(const char* name);   // EVIDENCE: a new entry (a free id) given the name. Was func_02044db4.
+    static void remove(int id);         // EVIDENCE: frees the entry (release, at count 0). Was func_02044d1c.
+    // EVIDENCE: the name lower case, '/' and '\\' made unk_3C.unk_02 (NameId's constructor, assign). Was func_02044c4c.
+    static std::string normalize(const char* name);
 };
 
 template <class T>
-Unk_020069f8_T<T>* Unk_020069f8_T<T>::s_instance;
+NameTable<T>* NameTable<T>::s_instance;
 
+// EVIDENCE: a counted id of a name in NameTable<T>: made from a string (normalize, then find or add), compared by
+//   id; c_str gives the name back. Was Unk_020069b8_T.
 template <class T>
-struct Unk_020069b8_T {
-    typedef Unk_020069f8_T<T> M;
+struct NameId {
+    typedef NameTable<T> M;
     s32 id;
 
     // The object has these in the reverse of their order here.
     void release();
-    Unk_020069b8_T(const char* str);
+    NameId(const char* str);
     // An empty id (the entries of the tables' vectors).
-    Unk_020069b8_T() : id(-1) {}
+    NameId() : id(-1) {}
     // 0x0204d294, 0x0204d4cc (copies).
-    bool func_0204d294() const { return id >= 0; }
+    bool isValid() const { return id >= 0; }  // EVIDENCE: id >= 0 (-1 is none). Was func_0204d294.
     // The entry's index in the tables (0x020473bc, 0x0204b76c, 0x02047bf4 are copies).
-    u32 func_020473bc() const { return id + 1; }
+    u32 tableIndex() const { return id + 1; }  // EVIDENCE: the index into ResourceTable's entries. Was func_020473bc.
     // The id names an entry with a name (0x02047380, 0x0204779c, 0x0204b774, 0x02047bb8 are copies).
-    BOOL func_02047380() const {
+    BOOL hasName() const {  // EVIDENCE: the entry's name is not empty. Was func_02047380.
         BOOL r = FALSE;
-        if (func_0204d294() && M::lookup(id)->unk_00.func_0204d244() > 0) {
+        if (isValid() && M::lookup(id)->unk_00.func_0204d244() > 0) {
             r = TRUE;
         }
         return r;
     }
-    const char* func_020444e4();
+    const char* c_str();  // EVIDENCE: the entry's name (Unk_02080fc4::c_str), NULL for none. Was func_020444e4.
     // Compares the ids (0x0205be40 and 0x0205c5a4 compare through these: written out, the compiler orders the loads
     // otherwise).
-    bool operator==(const Unk_020069b8_T& other) const { return id == other.id; }
-    bool operator!=(const Unk_020069b8_T& other) const { return id != other.id; }
+    bool operator==(const NameId& other) const { return id == other.id; }
+    bool operator!=(const NameId& other) const { return id != other.id; }
     // The vehicle settings' std::map keyed by these orders them by id (src/unk_020a863c.cpp).
-    bool operator<(const Unk_020069b8_T& other) const { return id < other.id; }
-    Unk_020069b8_T& operator=(const Unk_020069b8_T& other);
-    Unk_020069b8_T& func_020443bc(const char* str);
-    Unk_020069b8_T(const Unk_020069b8_T& other) : id(other.id) {
+    bool operator<(const NameId& other) const { return id < other.id; }
+    NameId& operator=(const NameId& other);
+    NameId& assign(const char* str);  // EVIDENCE: the constructor's work on an existing id. Was func_020443bc.
+    NameId(const NameId& other) : id(other.id) {
         if (id >= 0) {
             M::lookup(id)->addRef();
         }
     }
-    ~Unk_020069b8_T() { release(); }
+    ~NameId() { release(); }
 };
 
-// The tag types.
+// The tag types (each names one NameTable; a tag is named by what its names name).
+// NOTE: Unk_020e54cc names vehicle environments (setVehicle, src/unk_02091efc.cpp) and editor folders ("TopFolder",
+//   src/unk_ov002_02101cd0.cpp): no one kind of thing, placeholder kept.
 struct Unk_020e54cc;
-struct Unk_020f35f0;
-struct Unk_020f35f4;
+// EVIDENCE: the names of ModelTable, PvsTable and CollisionMeshTable, whose loaders read "graphics/<name>.nsbmd",
+//   "graphics/<name>.pvs" and "graphics/<name>.hzc" (src/unk_02054d08.cpp, unk_02058474.cpp, unk_02069814.cpp).
+//   Was Unk_020f35f0.
+struct GraphicsNames;
+// EVIDENCE: the XML reader's element and attribute names ("pvs", "sets", "count", "Set", "name", src/unk_02058474.cpp;
+//   "__EmbeddedData", "data", src/unk_0205c348.cpp). Was Unk_020f35f4.
+struct XmlNames;
+// NOTE: Unk_020f35f8 names layers (Layer's constructor; "savescreen", src/unk_0209763c.cpp). Kept: one use.
 struct Unk_020f35f8;
+// NOTE: Unk_020f35fc names cameras ("follow", "bonnet", ..., src/unk_020a6b5c.cpp) and others (src/unk_020df9c0.h,
+//   src/unk_0205d438.h). Kept: more than one kind.
 struct Unk_020f35fc;
-struct Unk_020f3600;
-struct Unk_020f3604;
-struct Unk_020f3608;
-struct Unk_020f360c;
-struct Unk_020f3610;
+// EVIDENCE: the names of the 2D map tables MapPaletteTable, MapScreenTable and MapCharTable, whose loaders read
+//   "graphics/2dmaps/<region>/<name>" .nclr, .nsc and .ncgr (src/unk_02070d3c.cpp, unk_0207139c.cpp,
+//   unk_0207185c.cpp). Was Unk_020f3600.
+struct MapNames;
+// EVIDENCE: the names of AnimTable, whose loader reads "graphics/<name>.nsbca" (src/unk_02055e14.cpp).
+//   Was Unk_020f3604.
+struct AnimNames;
+// EVIDENCE: the names of ScriptTable, whose loader reads "scripts/%s.lua" or "scenes/%s.dcs" (src/unk_020562b4.cpp).
+//   Was Unk_020f3608.
+struct ScriptNames;
+// EVIDENCE: sound sample names: the "Sample" key of a sound source (src/unk_ov002_0211e660.cpp), the SoundName
+//   typedefs of the sound units (src/unk_0203ddb0.cpp, unk_0203d010.cpp, unk_0203d16c.cpp). Was Unk_020f360c.
+struct SoundNames;
+// EVIDENCE: the names of the 2D sprite tables (SpriteAnimTable, SpriteCellTable, SpriteCharTable,
+//   SpritePaletteTable), whose loaders read "graphics/2dsprites/<language>/<name>" .nanr, .ncer, .ncgr, .nclr
+//   (src/unk_02079684.cpp, unk_02079b60.cpp, unk_02079e90.cpp, unk_0207a1a4.cpp). Was Unk_020f3610.
+struct SpriteNames;
 
-typedef Unk_020069f8_T<Unk_020e54cc> Unk_020069f8;
-typedef Unk_020069b8_T<Unk_020e54cc> Unk_020069b8;
-typedef Unk_020069b8_T<Unk_020f3608> Unk_02044310;
+typedef NameTable<Unk_020e54cc> Unk_020069f8;
+typedef NameId<Unk_020e54cc> Unk_020069b8;
+// EVIDENCE: a script's name (NameId<ScriptNames>): the key of ScriptTable, e.g. "config/vehicles"
+//   (src/unk_020a863c.cpp). Was Unk_02044310.
+typedef NameId<ScriptNames> ScriptName;
 
 #endif

@@ -114,7 +114,7 @@ Unk_020d3744::~Unk_020d3744() {
 }
 
 void Unk_020d3744::enter(int arg) {
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     unk_60 = g->vf3();
     g->vf2(4);
     s32 old = prevScreen;
@@ -249,7 +249,7 @@ void Unk_020d3744::leave(int arg) {
             }
         }
     }
-    data_020e54c4->vf2(unk_60);
+    graphicsManager->vf2(unk_60);
     unk_60 = -1;
 }
 

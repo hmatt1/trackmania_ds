@@ -93,7 +93,7 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
     Unk_020ffbe0* t = data_020ffbe0;
     texts->reserve(320);
     fx32 y = FX32_CONST(352);
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/credits"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName("config/credits"));
     LuaRef credits = script->getGlobal("credits");
     for (LuaRef key = credits.first(); key.type != 0; key = credits.next(key)) {
         LuaRef line = credits.get(key);

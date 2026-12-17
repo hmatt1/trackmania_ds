@@ -63,13 +63,13 @@ void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32
 // data_027e0bfc's functions (overlay 3, ARM)
 void func_ov003_02115570(Unk_027e0bfc* o);
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int n);
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
 }
 
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
 struct ShopBlockListScreen {
-    static void func_020cff7c(elVisual3d* v, Unk_020069b8_T<Unk_020f35f0> key);
+    static void func_020cff7c(elVisual3d* v, NameId<GraphicsNames> key);
 };
 
 // ---- the unit ----
@@ -105,9 +105,9 @@ static inline int Unk_ov003_0211e1b0_idx(fx32 rad) {
 }
 
 // REVISIT: as src/unk_020cf7e8.cpp's helpers (their locals come after the caller's on the stack).
-static inline void Unk_ov003_0211e1b0_setClear(Unk_020dd5c8* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
+static inline void Unk_ov003_0211e1b0_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
     Unk_020dd464_7B8 c(r, gg, b, a);
-    g->vf9(&c);
+    g->setClearColor(&c);
 }
 
 static inline void Unk_ov003_0211e1b0_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z) {
@@ -123,23 +123,23 @@ static inline void Unk_ov003_0211e1b0_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z)
     }
 }
 
-static inline void Unk_ov003_0211e1b0_setLight(Unk_020dd5c8* g, int i, const VecFx32* dir) {
+static inline void Unk_ov003_0211e1b0_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
     Unk_020dd464_7B8 color;
     g->vf10(i, dir, &color);
 }
 
-static inline void Unk_ov003_0211e1b0_setLightC(Unk_020dd5c8* g, int i, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
+static inline void Unk_ov003_0211e1b0_setLightC(GraphicsManagerBase* g, int i, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
                                                 fx32 a) {
     Unk_020dd464_7B8 c(r, gg, b, a);
     g->vf10(i, dir, &c);
 }
 
-static inline void Unk_ov003_0211e1b0_lookAt(Unk_020538ec* cam, const VecFx32* eye, const ShopSkinListScreen* self) {
+static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, const ShopSkinListScreen* self) {
     VecFx32 at;
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
     VEC_Set(&at, 0, data_ov003_021218e8[self->unk_E8].y, 0);
-    func_01ff9748(&cam->unk_28, eye, &at, &up);
+    func_01ff9748(&cam->matrix, eye, &at, &up);
 }
 
 ShopSkinListScreen::ShopSkinListScreen(u32 index) : ShopListScreen(index) {}
@@ -193,19 +193,19 @@ void ShopSkinListScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
 void ShopSkinListScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, Unk_020069b8_T<Unk_020f3600>(data_ov003_021268a4), 6);
+    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, NameId<MapNames>(data_ov003_021268a4), 6);
     switch (arg) {
     case 121:
     case 122:
         return;
     }
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     unk_F0 = g->vf3();
     g->vf2(1);
     g->vf78(1);
     Unk_ov003_0211e1b0_setClear(g, 0x1000, 0x1000, 0x1000, 0);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020069b8_T<Unk_020f3600>(data_ov003_021268a8), 3);
+    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04, NameId<MapNames>(data_ov003_021268a8), 3);
     Unk_020dd464_7B8 a(0x148, 0x148, 0x148, 0x1000);
     Unk_020dd464_7B8 b(0x852, 0x852, 0x852, 0x1000);
     Unk_020dd464_7B8 c;
@@ -214,7 +214,7 @@ void ShopSkinListScreen::enter(int arg) {
     Unk_ov003_0211e1b0_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_ov003_0211e1b0_setLight(g, 0, &dir);
     unk_F8 = data_020f35e0->func_0203dc64(0);
-    unk_114.func_020443bc("");
+    unk_114.assign("");
     unk_118 = 0;
     unk_11C = 2;
     unk_120 = 0;
@@ -241,22 +241,22 @@ void ShopSkinListScreen::leave(int arg) {
         unk_108.swap(names);
         if (unk_F8 != 0) {
             unk_F8->func_02057a10(unk_F4);
-            Unk_02057d90* l = unk_F8;
-            l->unk_14 = 0;
-            l->unk_18 = 0;
-            l->unk_1C = 255;
-            l->unk_20 = 191;
+            Layer* l = unk_F8;
+            l->viewportX1 = 0;
+            l->viewportY1 = 0;
+            l->viewportX2 = 255;
+            l->viewportY2 = 191;
             fx32 aspect = FX_Div(0x100000, 0xc0000);
-            unk_F8->unk_28->unk_04 = aspect;
+            unk_F8->camera->aspect = aspect;
         }
         unk_F8 = 0;
         unk_F4 = 0;
-        Unk_020dd5c8* g = data_020e54c4;
+        GraphicsManagerBase* g = graphicsManager;
         g->vf47(15, 0);
         g->vf53();
-        g->vf40();
+        g->releaseAllModels();
         Unk_020dd464_7B8 clear(0, 0, 0, 0);
-        g->vf9(&clear);
+        g->setClearColor(&clear);
         g->vf2(unk_F0);
         break;
     }
@@ -265,28 +265,28 @@ void ShopSkinListScreen::leave(int arg) {
 }
 
 void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     if (unk_F4 != 0) {
         unk_F8->func_02057a10(unk_F4);
     }
     g->vf53();
-    g->vf40();
+    g->releaseAllModels();
     char path[128];
     char lod1[128];
     char wheel[128];
-    snprintf(path, 0x80, "cars/%s/%d/lod%dshop", name.func_020444e4(), skin, lod);
-    snprintf(lod1, 0x80, "cars/%s/%d/lod%d", name.func_020444e4(), skin, 1);
-    snprintf(wheel, 0x80, "cars/%s/lwheel", name.func_020444e4());
+    snprintf(path, 0x80, "cars/%s/%d/lod%dshop", name.c_str(), skin, lod);
+    snprintf(lod1, 0x80, "cars/%s/%d/lod%d", name.c_str(), skin, 1);
+    snprintf(wheel, 0x80, "cars/%s/lwheel", name.c_str());
     unk_FC = path;
-    if (g->vf31(Unk_020069b8_T<Unk_020f35f0>(path))) {
+    if (g->modelExists(NameId<GraphicsNames>(path))) {
         unk_F4 = new (data_020f56f4) elVisual3d();
-        ShopBlockListScreen::func_020cff7c(unk_F4, Unk_020069b8_T<Unk_020f35f0>(path));
+        ShopBlockListScreen::func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
         unk_F4->unk_08 = 14;
         unk_F8->func_02057ba4(unk_F4);
         unk_F8->func_020578f0();
-        g->vf52(Unk_020069b8_T<Unk_020f35f0>(lod1), 1);
-        g->vf52(Unk_020069b8_T<Unk_020f35f0>(wheel), 1);
-        g->vf33(Unk_020069b8_T<Unk_020f35f0>(path), FALSE);
+        g->vf52(NameId<GraphicsNames>(lod1), 1);
+        g->vf52(NameId<GraphicsNames>(wheel), 1);
+        g->loadModel(NameId<GraphicsNames>(path), FALSE);
     } else {
         unk_F4 = 0;
     }
@@ -300,7 +300,7 @@ void ShopSkinListScreen::func_0211d634() {
         func_0211d634();
         func_02091a58(data_020ffc44, 1, 1, 0xf6);
     }
-    Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
+    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
     VecFx32 eye;
     eye.x = data_ov003_021218e8[unk_E8].dist;
     eye.y = 0;
@@ -312,7 +312,7 @@ void ShopSkinListScreen::func_0211d634() {
     // REVISIT: a copy of the vector onto itself is in the ROM here, as in the vehicle select.
     eye = eye;
     eye.y = unk_12C + 0x1333;
-    cam->func_0205383c(unk_124);
+    cam->setFov(unk_124);
     Unk_ov003_0211e1b0_lookAt(cam, &eye, this);
     unk_130 = 0;
     unk_128 += 41;
@@ -327,14 +327,14 @@ void ShopSkinListScreen::func_0211d634() {
     }
     fx32 h = unk_12C;
     unk_12C = h + FX_MulInline(unk_130 - h, 0xf33);
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     VecFx32 f;
-    Unk_ov003_0211e1b0_setDir(&f, cam->unk_28._20, 0, cam->unk_28._22);
+    Unk_ov003_0211e1b0_setDir(&f, cam->matrix._20, 0, cam->matrix._22);
     VecFx32 d0;
     Unk_ov003_0211e1b0_setDir(&d0, f.x, -0x1665, f.z);
     Unk_ov003_0211e1b0_setLightC(g, 0, &d0, 0xfd7, 0xfae, 0xfae, 0x1000);
     VecFx32 s;
-    Unk_ov003_0211e1b0_setDir(&s, cam->unk_28._20, 0, cam->unk_28._22);
+    Unk_ov003_0211e1b0_setDir(&s, cam->matrix._20, 0, cam->matrix._22);
     VecFx32 d1;
     Unk_ov003_0211e1b0_setDir(&d1, s.z, -0x2ccc, s.x);
     Unk_ov003_0211e1b0_setLightC(g, 1, &d1, 0x59a, 0x59a, 0x59a, 0x59a);

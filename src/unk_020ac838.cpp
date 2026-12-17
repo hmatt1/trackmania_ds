@@ -108,7 +108,7 @@ void PullBackCamera::setActive(BOOL on) {
         pullBackShrink = 4;
         pullBackGrow = 0x14;
         growing = 1;
-        MI_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->unk_28->unk_28, &heldMatrix, sizeof(MtxFx43));
+        MI_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->camera->matrix, &heldMatrix, sizeof(MtxFx43));
     }
     CameraController::setActive(on);
 }

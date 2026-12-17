@@ -20,7 +20,7 @@
 #include "unk_02046e5c.h"
 #include "unk_02053a78.h"
 #include "unk_020559dc.h"
-struct Unk_020f57b8 { typedef Unk_020f35f0 Tag; };
+struct CollisionMeshTable { typedef GraphicsNames Tag; };
 #include "unk_0205e334.h"
 #include "unk_02060a0c.h"
 #include "unk_02077390.h"
@@ -32,14 +32,14 @@ extern const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 extern const char* raceSetupGetTimeOfDayName(RaceSetup* p);
 extern const char* raceSetupGetGroundName(RaceSetup* p);
 extern void func_02057654(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
-extern void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key);
+extern void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
 }
 
 static inline void setParticleSys(elVisualParticle* e, Unk_02077374_Sys* p) {
     e->unk_18 = p;
 }
 struct ShopBlockListScreen {
-    static void func_020cff7c(elVisual3d* v, Unk_020069b8_T<Unk_020f35f0> key);
+    static void func_020cff7c(elVisual3d* v, NameId<GraphicsNames> key);
 };
 
 struct Unk_0209f5b8 : Unk_02077374_Sys {
@@ -228,7 +228,7 @@ struct TrackScene {
     fx32 skyAngle;  // EVIDENCE: the sky's Y turn; trackSceneUpdateSky adds skySpinSpeed and wraps at 0x6488 (2 pi). Was unk_F4.
     fx32 skySpinSpeed;  // EVIDENCE: config/tracks entry's 25th number * 0x29, added to skyAngle each frame. Was unk_F8.
     u32 unk_FC;  // NOTE: random 0..2 in modes 1 and 8; picks "balloon"/"balloonF"/"balloonFB" piece models
-    Unk_020069b8_T<Unk_020e54cc> unk_100;
+    NameId<Unk_020e54cc> unk_100;
 
     TrackScene();
     ~TrackScene();
@@ -328,18 +328,18 @@ extern "C" s32 func_ov002_02122b50(TrackScene* self, u32 idx) {
 //   func_ov002_021224f4.
 extern "C" void trackSceneLoad(TrackScene* self) {
     RaceSetup* cfg = raceSetup;
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
-    Unk_020dd5c8* gfx = data_020e54c4;
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    GraphicsManagerBase* gfx = graphicsManager;
 
     char buf[128];
     snprintf(buf, sizeof(buf), "Sky/%s/sky_%s", raceSetupGetEnvironmentShortName(cfg), raceSetupGetTimeOfDayName(cfg));
     self->sky = new (data_020f56f4) elVisual3d();
-    ShopBlockListScreen::func_020cff7c(self->sky, Unk_020069b8_T<Unk_020f35f0>(buf));
+    ShopBlockListScreen::func_020cff7c(self->sky, NameId<GraphicsNames>(buf));
     self->sky->unk_08 = 11;
     *(Unk_027e0bb8_Vec*)&self->sky->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
     layer->func_02057ba4(self->sky);
-    gfx->vf33(Unk_020069b8_T<Unk_020f35f0>(buf), FALSE);
-    gfx->vf52(Unk_020069b8_T<Unk_020f35f0>(buf), 0);
+    gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
+    gfx->vf52(NameId<GraphicsNames>(buf), 0);
 
     self->unk_04.resize(12);
     self->unk_10.resize(12);
@@ -352,12 +352,12 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     Unk_0203fb84_T<Unk_02077374_Sys> sim(new Unk_0209f5b8(buf));
     self->groundParticles = new elVisualParticle();
     setParticleSys(self->groundParticles, sim);
-    func_ov002_0210af48(self->groundParticles, Unk_020069b8_T<Unk_020f35f0>(buf));
+    func_ov002_0210af48(self->groundParticles, NameId<GraphicsNames>(buf));
     *(Unk_027e0bb8_Vec*)&self->groundParticles->unk_28 = Unk_027e0bb8_Vec(FX32_ONE, FX32_ONE, FX32_ONE);
     self->groundParticles->unk_10 = 1;
     self->groundParticles->unk_08 = 4;
     self->groundParticles->unk_34 = 1;
-    gfx->vf33(self->groundParticles->unk_14, FALSE);
+    gfx->loadModel(self->groundParticles->unk_14, FALSE);
     gfx->vf52(self->groundParticles->unk_14, 0);
     data_020f35e0->func_0203dc64(0)->func_02057ba4(self->groundParticles);
     data_020f35e0->func_0203dc64(0)->func_020578f0();
@@ -375,8 +375,8 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf13(self->groundCollision);
 
     snprintf(buf, sizeof(buf), "Tracks/%s/textureBatch", raceSetupGetEnvironmentShortName(cfg));
-    gfx->vf33(Unk_020069b8_T<Unk_020f35f0>(buf), FALSE);
-    gfx->vf52(Unk_020069b8_T<Unk_020f35f0>(buf), 1);
+    gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
+    gfx->vf52(NameId<GraphicsNames>(buf), 1);
 
     TrackPieceCatalog* pieces = trackPieceCatalog;
     pieces->loadLayout(raceSetupGetEnvironmentShortName(cfg));
@@ -391,15 +391,15 @@ extern "C" void trackSceneLoad(TrackScene* self) {
         trackSceneCreateRallyBackdrop(self);
     }
 
-    Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
-    cam->unk_0C = 0x578000;
-    cam->unk_08 = FX32_ONE;
+    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    cam->farClip = 0x578000;
+    cam->nearClip = FX32_ONE;
 }
 
 // EVIDENCE: sets the four lights' directions and the colours read from config/tracks (gfx vf10/vf48/vf49). Was
 //   func_ov002_0212233c.
 extern "C" void trackSceneSetLights(TrackScene* self) {
-    Unk_020dd5c8* gfx = data_020e54c4;
+    GraphicsManagerBase* gfx = graphicsManager;
 
     Unk_027e0bb8_Vec dir0(-0xfff, -0x13ff, 0);
     dir0.normalize();
@@ -426,7 +426,7 @@ extern "C" void trackSceneUnload(TrackScene* self) {
     std::vector<u32> empty1;
     self->unk_10.swap(empty1);
 
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     layer->func_02057a10(self->sky);
     self->sky = 0;
 
@@ -454,11 +454,11 @@ extern "C" void trackSceneUnload(TrackScene* self) {
 // EVIDENCE: per frame (src/unk_01fffa74.cpp, RaceTrack): moves the sky with the camera and turns two lights to
 //   the camera's direction. Was func_ov002_02121ee4.
 extern "C" void trackSceneUpdate(TrackScene* self) {
-    Unk_020dd5c8* gfx = data_020e54c4;
-    Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
-    trackSceneUpdateSky(self, (const VecFx32*)&cam->unk_28.m[3]);
+    GraphicsManagerBase* gfx = graphicsManager;
+    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    trackSceneUpdateSky(self, (const VecFx32*)&cam->matrix.m[3]);
 
-    Unk_027e0bb8_Vec dir(cam->unk_28._20, 0, cam->unk_28._22);
+    Unk_027e0bb8_Vec dir(cam->matrix._20, 0, cam->matrix._22);
     dir.normalize();
 
     Unk_027e0bb8_Vec l1(dir.x, -0x2665, dir.z);
@@ -493,7 +493,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (data_020f56f4) elVisual3d();
-        ShopBlockListScreen::func_020cff7c(self->backdrop[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
@@ -501,7 +501,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
         data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
-        data_020e54c4->vf33(self->backdrop[i]->unk_1C, FALSE);
+        graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }
 
@@ -517,7 +517,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (data_020f56f4) elVisual3d();
-        ShopBlockListScreen::func_020cff7c(self->backdrop[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
@@ -525,7 +525,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
         data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
-        data_020e54c4->vf33(self->backdrop[i]->unk_1C, FALSE);
+        graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }
 
@@ -541,7 +541,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (data_020f56f4) elVisual3d();
-        ShopBlockListScreen::func_020cff7c(self->backdrop[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
@@ -549,7 +549,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
         data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
-        data_020e54c4->vf33(self->backdrop[i]->unk_1C, FALSE);
+        graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }
 
@@ -561,12 +561,12 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
     const char* tod = raceSetupGetTimeOfDayName(raceSetup);
     char trackName[128];
     snprintf(trackName, sizeof(trackName), "%s_%s", env, tod);
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_020069b8_T<Unk_020f3608>("config/tracks"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(NameId<ScriptNames>("config/tracks"));
     {
         LuaRef tracks = script->getGlobal("tracks");
         for (LuaRef key = tracks.first(); !key.isNilType(); key = tracks.next(key)) {
             LuaRef val = tracks.get(key);
-            if (Unk_020069b8_T<Unk_020e54cc>(key.toString()) == Unk_020069b8_T<Unk_020e54cc>(trackName)) {
+            if (NameId<Unk_020e54cc>(key.toString()) == NameId<Unk_020e54cc>(trackName)) {
                 self->unk_1C.unk_00 = val.getNumber(0);
                 self->unk_1C.unk_04 = val.getNumber(1);
                 self->unk_1C.unk_08 = val.getNumber(2);

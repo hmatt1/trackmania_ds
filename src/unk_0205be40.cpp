@@ -22,7 +22,7 @@ void func_0205be40_standin(Unk_020de370* e, const Unk_020de370* o, const Unk_020
     e->unk_18 = o->unk_18;
 }
 
-const char* Unk_020de370::func_0205be40(const Unk_020069b8_T<Unk_020f35f4>& key) const {
+const char* Unk_020de370::func_0205be40(const NameId<XmlNames>& key) const {
     u32 n = unk_18.size();
     for (u32 i = 0; i < n; i++) {
         if (unk_18[i].unk_00 == key) {

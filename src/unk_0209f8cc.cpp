@@ -61,13 +61,13 @@ Unk_020a0210::Unk_020a0210(const u8* text, u8 id) {
     }
     unk_14[unk_26] = 0;
     data_020f3630->vf8(unk_14);
-    data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>("network/font"), 0);
+    graphicsManager->loadModel(NameId<GraphicsNames>("network/font"), 0);
 }
 
 Unk_020a0210::~Unk_020a0210() {}
 
 void Unk_020a0210::func_020a0004(VecFx32* pos) {
-    fx32 d = VEC_Distance((VecFx32*)&data_020f35e0->func_0203dc64(0)->unk_28->unk_28.m[3], pos);
+    fx32 d = VEC_Distance((VecFx32*)&data_020f35e0->func_0203dc64(0)->camera->matrix.m[3], pos);
     if (unk_25 != 0 && (d > 0x37000 || d < 0x4b33)) {
         unk_25--;
     } else {

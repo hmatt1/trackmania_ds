@@ -411,7 +411,7 @@ u8 isSkinLocked(Progression* p, s32 a, s32 b) {
 void loadPlatformProgression(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/PlatformProgression");
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("PlatformProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -433,7 +433,7 @@ void loadPlatformProgression(Progression* p) {
 void loadRaceProgression(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/RaceProgression");
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("RaceProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -453,7 +453,7 @@ void loadRaceProgression(Progression* p) {
 void loadPuzzleProgression(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/PuzzleProgression");
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("PuzzleProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -475,7 +475,7 @@ void loadPuzzleProgression(Progression* p) {
 void loadBlockShop(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/BlockShop");
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("BlockShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -504,7 +504,7 @@ void loadBlockShop(Progression* p) {
 void loadTrackShop(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/TrackShop");
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("TrackShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
@@ -529,7 +529,7 @@ void loadTrackShop(Progression* p) {
 void loadSkinShop(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/SkinShop");
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("SkinShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);

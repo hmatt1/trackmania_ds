@@ -1,6 +1,6 @@
-// The tables' objects of Unk_020f56d4 (tag Unk_020f35f0): Unk_02054d08, made by its loader (0x02054d08) from a
+// The tables' objects of ModelTable (tag GraphicsNames): Model, made by its loader (0x02054d08) from a
 // name, and its bases. src/unk_02054d08.cpp has the functions. Included by src/unk_02046e5c.h, after
-// Unk_0204ce98_T.
+// Resource.
 #ifndef UNK_02054D08_H
 #define UNK_02054D08_H
 
@@ -42,7 +42,7 @@ struct dsTexture : Unk_020065f0 {
 };
 
 // REVISIT: a counted pointer like Unk_0203fb84_T whose release reads ptr again after the count's decrement, as the
-// temporaries in Unk_02054d08::func_02053f14's first loop and Unk_020fc150::func_02078528 do (Unk_0203fb84_T keeps
+// temporaries in Model::func_02053f14's first loop and Unk_020fc150::func_02078528 do (Unk_0203fb84_T keeps
 // it, as the vectors' copies need). Which type the original pushed (or what made it read ptr again) is not known.
 struct Unk_02053f14_Ref {
     dsTexture* ptr;
@@ -61,13 +61,17 @@ struct Unk_02053f14_Ref {
     }
 };
 
-// The base of Unk_02054d08 (vtable 0x020ddadc for this tag). A class template: the object at 0x02055e14 has the
-// same base for Unk_020f3604, and as a template its vtables come after Unk_02054d08's in .data, as in the ROM.
+// The base of Model (vtable 0x020ddadc for this tag). A class template: the object at 0x02055e14 has the
+// same base for AnimNames, and as a template its vtables come after Model's in .data, as in the ROM.
+// EVIDENCE: the base of every table object made from a file: each derived class's load reads its file by
+//   name, the loaders (T::create) call load and then set loaded. Was Unk_020ddadc_T.
 template <class Tag>
-struct Unk_020ddadc_T : Unk_0204ce98_T<Tag>, Unk_020ddbbc {
+struct FileResource : Resource<Tag>, Unk_020ddbbc {
     u8 unk_10;
-    Unk_020ddadc_T() : unk_10(1) {}
-    virtual BOOL vf7(const char* name) = 0;
+    FileResource() : unk_10(1) {}
+    // EVIDENCE: reads the object's file by name ("graphics/<name>.nsbmd", ".nsbca", ...); FALSE when it is
+    //   missing. Was vf7.
+    virtual BOOL load(const char* name) = 0;
     virtual void vf0();
     virtual BOOL vf1();
     // REVISIT: declared after vf1 only for the ROM's order of their code (vf1, then vf6); vf6 overrides the base's
@@ -77,7 +81,8 @@ struct Unk_020ddadc_T : Unk_0204ce98_T<Tag>, Unk_020ddbbc {
 
 // A model (.nsbmd, with .nsbta and .nsbma when there are such files): unk_30 its model set, unk_34 its textures
 // (the file's second block, unk_38 bytes), unk_14 the textures bound to it.
-struct Unk_02054d08 : Unk_020ddadc_T<Unk_020f35f0> {
+// EVIDENCE: load reads "graphics/<name>" .nsbmd (and .nsbta, .nsbma); ModelTable's object. Was Unk_02054d08.
+struct Model : FileResource<GraphicsNames> {
     std::vector<Unk_0203fb84_T<dsTexture> > unk_14;
     NNSG3dResMdl* unk_20;
     u32 unk_24;
@@ -103,12 +108,12 @@ struct Unk_02054d08 : Unk_020ddadc_T<Unk_020f35f0> {
     u8 unk_68;
     u8 unk_69;
 
-    Unk_02054d08(u8 flag);
-    virtual ~Unk_02054d08();
+    Model(u8 flag);
+    virtual ~Model();
     virtual void vf2();
     virtual void vf3();
     virtual void vf4();
-    virtual BOOL vf7(const char* name);
+    virtual BOOL load(const char* name);
     virtual void vf0();
     virtual BOOL vf1();
     virtual void vf10();
@@ -122,10 +127,10 @@ struct Unk_02054d08 : Unk_020ddadc_T<Unk_020f35f0> {
     BOOL func_02054908(std::string path, const char* ext);
     BOOL func_02054aec(std::string path, const char* ext, void** out);
     void func_02053e4c();
-    // REVISIT: the loader's last step once vf7 has loaded it, as an inline only so that 0x02054d08 keeps the object
+    // REVISIT: the loader's last step once load has loaded it, as an inline only so that 0x02054d08 keeps the object
     // in one register for both statements; written in the loader it reloads it. What the original had is not known.
     void func_02054d08_a() {
-        unk_08 = 1;
+        loaded = 1;
         vf4();
     }
 };

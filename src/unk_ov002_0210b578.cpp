@@ -61,7 +61,7 @@ struct Unk_02077374_Sys : virtual Unk_020065f0 {
 };
 
 struct elVisualParticle : Unk_020578d4 {
-    Unk_020069b8_T<Unk_020f35f0> unk_14;
+    NameId<GraphicsNames> unk_14;
     Unk_0203fb84_T<Unk_02077374_Sys> unk_18;
     s32 unk_1C;
     s32 unk_20;
@@ -78,7 +78,7 @@ struct elVisualParticle : Unk_020578d4 {
     static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc0ec, p, size, size); }
 };
 
-extern "C" void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key);
+extern "C" void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
 
 // ---- the unit ----
 
@@ -164,7 +164,7 @@ Unk_ov002_0210ba58::Unk_ov002_0210ba58() : unk_58(0), unk_5C(0), unk_60(0) {
         p.polyid = i + 10;
     }
 
-    data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(data_ov002_0212d084), FALSE);
+    graphicsManager->loadModel(NameId<GraphicsNames>(data_ov002_0212d084), FALSE);
 }
 
 Unk_ov002_0210ba58::~Unk_ov002_0210ba58() {}
@@ -240,7 +240,7 @@ void func_ov002_0210b680(Unk_ov002_0210ba58* self) {
 elVisualParticle* func_ov002_0210b58c(Unk_ov002_0210ba58* self) {
     elVisualParticle* v = new elVisualParticle();
     v->unk_18 = self;
-    func_ov002_0210af48(v, Unk_020069b8_T<Unk_020f35f0>(data_ov002_0212d084));
+    func_ov002_0210af48(v, NameId<GraphicsNames>(data_ov002_0212d084));
     Vec* s = (Vec*)&v->unk_28;
     s->x = FX32_ONE;
     s->y = FX32_ONE;

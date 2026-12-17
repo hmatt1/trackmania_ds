@@ -90,13 +90,13 @@ struct Unk_027e0bfc_Layer {
 
 // Shows a background on a part at once (on the layer given, or else the other of the part's two).
 void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer) {
-    u32 mode = data_020e54c4->vf3();
+    u32 mode = graphicsManager->vf3();
     if (bg->unk_00.ptr != 0 && bg->unk_00->unk_38 == key && o->unk_34 == mode && layer == -1) {
         bg->unk_00->unk_10 = 1;
         return;
     }
     o->unk_34 = mode;
-    Unk_0203fb84_T<Unk_02057d90> l = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> l = data_020f35e0->func_0203dc64(0);
     if (bg->unk_00.ptr != 0) {
         l->func_02057a10(bg->unk_00);
     }
@@ -128,7 +128,7 @@ void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bf
 }
 
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg) {
-    Unk_0203fb84_T<Unk_02057d90> l = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> l = data_020f35e0->func_0203dc64(0);
     if (bg->unk_00.ptr != 0) {
         l->func_02057a10(bg->unk_00);
     }
@@ -192,7 +192,7 @@ void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bf
         b = 100;
         a = 0;
     }
-    data_020e54c4->vf45(12, 12, a, b, bg == &o->unk_04[1]);
+    graphicsManager->vf45(12, 12, a, b, bg == &o->unk_04[1]);
 }
 
 // Runs the fades: when one ends, the background faded in is the one shown.
@@ -216,7 +216,7 @@ void func_ov003_02115570(Unk_027e0bfc* o) {
                 b = bg->unk_08 >> FX32_SHIFT;
                 a = 100 - b;
             }
-            data_020e54c4->vf45(12, 12, a, b, i == 1);
+            graphicsManager->vf45(12, 12, a, b, i == 1);
             if (bg->unk_08 == 0) {
                 data_020f35e0->func_0203dc64(0)->func_02057a10(bg->unk_00);
                 bg->unk_00 = bg->unk_04;

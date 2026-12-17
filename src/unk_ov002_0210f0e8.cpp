@@ -9,7 +9,7 @@
 #include <nitro.h>
 #include <nitro/fx/fx_vec.h>
 
-// The object has no -1 temporaries of func_02044db4 (src/unk_020069b8.h).
+// The object has no -1 temporaries of add (src/unk_020069b8.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
 
 #include "unk_0203df5c.h"
@@ -23,8 +23,8 @@
 // copy). REVISIT: the constructor hands it its own id parameter without a copy (the address its caller passed), which
 // the by-value declaration cannot give; declared by its mangled name with the key by reference (as
 // src/unk_ov003_02115570.cpp declares 0x0203dc64).
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
-    elVisual3d* v, const Unk_020069b8_T<Unk_020f35f0>& key);
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(
+    elVisual3d* v, const NameId<GraphicsNames>& key);
 
 // ---- the unit ----
 
@@ -36,7 +36,7 @@ struct Unk_ov002_0210f624 {
 
     // REVISIT: c is the matrix func_0210f128 places the model with; int keeps the name the main module's
     // src/unk_020a7228.cpp calls.
-    Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, Unk_020069b8_T<Unk_020f35f0> id);
+    Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, NameId<GraphicsNames> id);
     virtual ~Unk_ov002_0210f624();
     void func_0210f128(const MtxFx43* m);
     u8 func_0210f228();
@@ -57,10 +57,10 @@ static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
     }
 }
 
-Unk_ov002_0210f624::Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, Unk_020069b8_T<Unk_020f35f0> id) {
+Unk_ov002_0210f624::Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, NameId<GraphicsNames> id) {
     unk_08 = a;
     unk_04 = new (data_020f56f4) elVisual3d();
-    _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(unk_04, id);
+    _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(unk_04, id);
     func_0210f128((const MtxFx43*)c);
     data_020f35e0->func_0203dc64(0)->func_02057ba4(unk_04);
 }

@@ -36,7 +36,7 @@ Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int 
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void func_020910bc(Unk_020ffc08* m, const Unk_02044310& path, const Unk_H& h, Unk_02091090_Entry* entries,
+void func_020910bc(Unk_020ffc08* m, const ScriptName& path, const Unk_H& h, Unk_02091090_Entry* entries,
                    u32 count);
 }
 
@@ -307,7 +307,7 @@ void Unk_020ffcac::func_020ace10() {
     set(unk_00[148], h22, 128, 8, 1, 1, 1, 1, 0, 0);
     Unk_H h23("FE/Cell/PlayerIcon");
     set(unk_00[160], h23, 21, 23, 0, 0, 0, 0, 0, 0);
-    func_020910bc(data_020ffc08, Unk_02044310("config/ui"), Unk_H("fonts/cell/font"), (Unk_02091090_Entry*)unk_00, 162);
+    func_020910bc(data_020ffc08, ScriptName("config/ui"), Unk_H("fonts/cell/font"), (Unk_02091090_Entry*)unk_00, 162);
 
 }
 

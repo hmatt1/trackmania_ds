@@ -29,7 +29,7 @@ struct Unk_0209f7ec : Unk_02077374_Sys {
 };
 
 Unk_0209f7ec::Unk_0209f7ec(const char* name) : unk_14(0), unk_15(0), unk_16(0), unk_17(0), unk_18(-21) {
-    data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(name), 0);
+    graphicsManager->loadModel(NameId<GraphicsNames>(name), 0);
 }
 
 Unk_0209f7ec::~Unk_0209f7ec() {}

@@ -110,12 +110,12 @@ struct Unk_02093408 : Unk_02091eb0_Elem {
 Unk_02093408::Unk_02093408() : Unk_02091eb0_Elem(0) {}
 
 void Unk_02093408::vf0() {
-    Unk_020dd5c8* g;
+    GraphicsManagerBase* g;
     SaveTables* tables;
     Unk_02093194_Rec* rec;
     data_020f35e0->func_0203e0a8();
     data_020f35e0->unk_44 = 0;
-    g = data_020e54c4;
+    g = graphicsManager;
     g->vf2(4);
     g->vf25(0);
     g->vf26(0);
@@ -170,13 +170,13 @@ void Unk_02093408::vf1() {
     func_0208a6e0(data_020ffbe0);
     func_0203d350(data_020f35d0);
     data_020f35e0->func_0203e970();
-    Unk_0204c114_T<Unk_020f3614>::func_releaseAll_b();
-    data_020e54c4->vf40();
-    data_020e54c4->vf42();
-    data_020e54c4->vf43();
+    ResourceTable<ScriptTable>::func_releaseAll_b();
+    graphicsManager->releaseAllModels();
+    graphicsManager->releaseAllAnims();
+    graphicsManager->releaseAll2d();
     func_clearTable<Unk_020f35f8>();
-    func_clearTable<Unk_020f35f0>();
-    func_clearTable<Unk_020f3604>();
+    func_clearTable<GraphicsNames>();
+    func_clearTable<AnimNames>();
     data_020ffc48->vf3();
     if (data_020e1450) {
         data_020ffc48->vf1();

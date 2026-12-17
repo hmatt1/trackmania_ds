@@ -4,10 +4,10 @@
 // one translation unit, Thumb except vf6/vf7 and two ITCM functions (ARM). The functions stand in the reverse of
 // their order in the ROM.
 //
-// Unk_020dd464 (0xb80 bytes, created by NitroMain, singleton pointer data_020e54c4) is the 2D/3D graphics and text
+// GraphicsManager (0xb80 bytes, created by NitroMain, singleton pointer graphicsManager) is the 2D/3D graphics and text
 // manager: VRAM and BG modes (vf2), fonts and glyphs (func_0204e580 maps characters to glyphs), palettes, lights,
-// fog, and the ten resource tables (Unk_0204c114_T, one per table instance, keyed by an Unk_020069b8_T id) that load
-// models and animations from "graphics/" files. Its abstract base Unk_020dd5c8 has 79 pure virtual functions.
+// fog, and the ten resource tables (ResourceTable, one per table instance, keyed by an NameId id) that load
+// models and animations from "graphics/" files. Its abstract base GraphicsManagerBase has 79 pure virtual functions.
 
 // The unit's own .bss, 0x020f3640..0x020f56c0 (before the resource tables' s_instance copies, a later batch): the
 // glyph table and the two screens' BG1 maps (func_020498cc fills them, vf3 loads them).
@@ -36,7 +36,7 @@ unsigned short data_020f46c0[64][32];
 #include <stdio.h>
 
 // 0x80 (data_020da150, this unit's last .rodata word): the number of glyphs (func_0204e580 returns it less 1,
-// func_020498cc loops over them, vf20 recolours 32 bytes each). It is loaded, not folded, and comes
+// func_020498cc loops over them, setTextColor recolours 32 bytes each). It is loaded, not folded, and comes
 // after func_0204d574's local initializers in .rodata: a class template's static member does both (instantiated
 // late); a const global or a class's static member is folded or comes first. T says nothing.
 template <class T>
@@ -107,9 +107,9 @@ void NNS_GfdInitLnkTexVramManager(u32 szByte, u32 szByteFor4x4, void* pManagemen
                                   BOOL bUseAsDefault);
 void NNS_GfdInitLnkPlttVramManager(u32 szByte, void* pManagementWork, u32 szByteManagementWork, BOOL bUseAsDefault);
 
-void func_020548cc(Unk_0204ce98_T<Unk_020f35f0>* p);
-void func_020548b4(Unk_0204ce98_T<Unk_020f35f0>* p);
-void func_02053e08(Unk_0204ce98_T<Unk_020f35f0>* p);
+void func_020548cc(Resource<GraphicsNames>* p);
+void func_020548b4(Resource<GraphicsNames>* p);
+void func_02053e08(Resource<GraphicsNames>* p);
 }
 
 void func_0204383c(s32 a, s32 b, s32 c);
@@ -212,8 +212,8 @@ struct Unk_02057a08_Elem : Unk_020578d4 {
     Unk_0203fb84_T<Unk_02057a08_Elem> unk_14;
     Unk_0203fb84_T<Unk_02057a08_Elem> func_0204d558();
 };
-struct Unk_02057d90;  // src/unk_0203df5c.h
-extern "C" Unk_02057a08_Elem** func_02057a0c(Unk_02057d90* p);
+struct Layer;  // src/unk_0203df5c.h
+extern "C" Unk_02057a08_Elem** func_02057a0c(Layer* p);
 extern "C" Unk_020f5724* data_020f5724;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
@@ -226,22 +226,22 @@ extern "C" Unk_020f5724* data_020f5724;
 extern "C" Unk_027e04b0 data_027e04b0[3];
 Unk_027e04b0 data_027e04b0[3];
 u8 data_027e049c;  // the mirror flag (unk_05)
-extern "C" Unk_020dd464* data_027e04a0;
-Unk_020dd464* data_027e04a0;
+extern "C" GraphicsManager* data_027e04a0;
+GraphicsManager* data_027e04a0;
 #include <nitro/dtcm_end.h>
 
 // The tables' vector code (0x0204e8cc..0x020500b0) comes in the order the file first needs their classes:
-// Unk_027e04b0 needs Unk_020f56e0's, then these. This unused function (no code) stands for what did that.
+// Unk_027e04b0 needs MapPaletteTable's, then these. This unused function (no code) stands for what did that.
 static inline void func_classes() {
-    (void)sizeof(Unk_0204c114_T<Unk_020f56d4>);
-    (void)sizeof(Unk_0204c114_T<Unk_020f56cc>);
-    (void)sizeof(Unk_0204c114_T<Unk_020f56d0>);
-    (void)sizeof(Unk_0204c114_T<Unk_020f56d8>);
-    (void)sizeof(Unk_0204c114_T<Unk_020f56e4>);
-    (void)sizeof(Unk_0204c114_T<Unk_020f56c8>);
-    (void)sizeof(Unk_0204c114_T<Unk_020f56c4>);
-    (void)sizeof(Unk_0204c114_T<Unk_020f56c0>);
-    (void)sizeof(Unk_0204c114_T<Unk_020f56dc>);
+    (void)sizeof(ResourceTable<ModelTable>);
+    (void)sizeof(ResourceTable<PvsTable>);
+    (void)sizeof(ResourceTable<AnimTable>);
+    (void)sizeof(ResourceTable<MapScreenTable>);
+    (void)sizeof(ResourceTable<MapCharTable>);
+    (void)sizeof(ResourceTable<SpriteAnimTable>);
+    (void)sizeof(ResourceTable<SpriteCellTable>);
+    (void)sizeof(ResourceTable<SpriteCharTable>);
+    (void)sizeof(ResourceTable<SpritePaletteTable>);
 }
 
 // ======== the tables' template members ========
@@ -251,10 +251,10 @@ static inline void func_classes() {
 // ======== the root, the abstract base and X (their constructors are inlined into the manager's) ========
 
 template <class T>
-inline Unk_020dd714_T<T>::Unk_020dd714_T() { data_020e54c4 = static_cast<T*>(this); }
+inline Unk_020dd714_T<T>::Unk_020dd714_T() { graphicsManager = static_cast<T*>(this); }
 template <class T>
-inline Unk_020dd714_T<T>::~Unk_020dd714_T() { data_020e54c4 = 0; }
-inline Unk_020dd5c8::Unk_020dd5c8() : unk_04(0), unk_05(0) {}
+inline Unk_020dd714_T<T>::~Unk_020dd714_T() { graphicsManager = 0; }
+inline GraphicsManagerBase::GraphicsManagerBase() : unk_04(0), unk_05(0) {}
 
 
 // ======== 0x0204e580: characters to glyph numbers ========
@@ -323,7 +323,7 @@ extern "C" u16 func_0204e580(char c) {
 
 // ======== the manager: 0x0204e0b8 .. 0x0204d4dc ========
 
-Unk_020dd464::Unk_020dd464()
+GraphicsManager::GraphicsManager()
     : unk_008(0), unk_00C(0), unk_010(0), unk_70C(0), unk_70D(0), unk_730(0), unk_734(0), unk_738(0), unk_73C(0),
       unk_740(0), unk_744(0), unk_748(0), unk_74C(0), unk_750(0), unk_754(0), unk_758(0), unk_75C(0), unk_760(0),
       unk_764(-1.0f), unk_768(0), unk_769(0), unk_76C(0), unk_770(0), unk_774(0), unk_778(0), unk_77C(0),
@@ -367,11 +367,11 @@ Unk_020dd464::Unk_020dd464()
     }
 }
 
-Unk_020dd464::~Unk_020dd464() {}
+GraphicsManager::~GraphicsManager() {}
 
-int Unk_020dd464::vf15() { return func_02077294(); }
+int GraphicsManager::vf15() { return func_02077294(); }
 
-BOOL Unk_020dd464::func_0204d8e4() {
+BOOL GraphicsManager::func_0204d8e4() {
     GX_SetBankForLCDC(GX_VRAM_LCDC_ALL);
     MI_CpuClearFast((void*)HW_LCDC_VRAM, HW_LCDC_VRAM_SIZE);
     GX_DisableBankForLCDC();
@@ -417,7 +417,7 @@ BOOL Unk_020dd464::func_0204d8e4() {
     }
     G3X_SetFogTable(fog);
     Unk_020dd464_7B8 c0(0, 0, 0, 0);
-    vf9(&c0);
+    setClearColor(&c0);
     {
         VecFx32 d;
         Unk_020dd464_7B8 c(FX32_ONE, FX32_ONE, FX32_ONE, FX32_ONE);
@@ -456,16 +456,16 @@ BOOL Unk_020dd464::func_0204d8e4() {
     func_0207a6e4(&data_020fc428, func_0207a784(&data_020fc428, 80, 80), 80, 80);
     func_0207a6e4(&data_020fbf64, func_0207a784(&data_020fbf64, 120, 120), 120, 120);
     func_0207a6e4(&data_020fc160, func_0207a784(&data_020fc160, 68, 68), 68, 68);
-    Unk_0204c114_T<Unk_020f56e0>::reserve(32);
-    Unk_0204c114_T<Unk_020f56d8>::reserve(32);
-    Unk_0204c114_T<Unk_020f56e4>::reserve(32);
-    Unk_0204c114_T<Unk_020f56dc>::reserve(80);
-    Unk_0204c114_T<Unk_020f56c8>::reserve(80);
-    Unk_0204c114_T<Unk_020f56c4>::reserve(80);
-    Unk_0204c114_T<Unk_020f56c0>::reserve(80);
-    Unk_0204c114_T<Unk_020f56cc>::reserve(0x180);
-    Unk_0204c114_T<Unk_020f56d4>::reserve(0x180);
-    Unk_0204c114_T<Unk_020f56d0>::reserve(8);
+    ResourceTable<MapPaletteTable>::reserve(32);
+    ResourceTable<MapScreenTable>::reserve(32);
+    ResourceTable<MapCharTable>::reserve(32);
+    ResourceTable<SpritePaletteTable>::reserve(80);
+    ResourceTable<SpriteAnimTable>::reserve(80);
+    ResourceTable<SpriteCellTable>::reserve(80);
+    ResourceTable<SpriteCharTable>::reserve(80);
+    ResourceTable<PvsTable>::reserve(0x180);
+    ResourceTable<ModelTable>::reserve(0x180);
+    ResourceTable<AnimTable>::reserve(8);
     unk_B74.reserve(64);
     getUnk_020f5728();
     getUnk_020fc150();
@@ -475,7 +475,7 @@ BOOL Unk_020dd464::func_0204d8e4() {
     return TRUE;
 }
 
-void Unk_020dd464::vf4(u8 v) {
+void GraphicsManager::vf4(u8 v) {
     if (v != unk_90F) {
         unk_90F = v;
         GX_SetDispSelect(v ? GX_DISP_SELECT_SUB_MAIN : GX_DISP_SELECT_MAIN_SUB);
@@ -502,7 +502,7 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
 
 
 // Stand-in (nothing calls it; the link drops it) for code outside this file's matched functions that loaded
-// entries of the tables before vf31..vf38 did. It only fixes the order of the nine zero temporaries in .data
+// entries of the tables before modelExists..loadSprite did. It only fixes the order of the nine zero temporaries in .data
 // (0x020dd440..0x020dd460): the compiler sorts each batch of data objects by size with MSL's heapsort, so
 // equal-sized items come out in an order set by when each was created; func_0204c04c<T> creates table T's
 // temporary when the first function needing it is compiled. The ROM's order (e0 e4 d0 d4 c0 cc d8 c4 dc) comes
@@ -515,20 +515,20 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
 // REVISIT: stand-in. Which original functions created these temporaries first is not known (unused functions of
 // this object the link removed, most likely). Try the overlays' callers of the tables' functions; when found,
 // replace this and re-check .data 0x020dd440..0x020dd460.
-void func_tables_standin(const Unk_020069b8_T<Unk_020f35f0>& a, const Unk_020069b8_T<Unk_020f3604>& b,
-                         const Unk_020069b8_T<Unk_020f3600>& c, const Unk_020069b8_T<Unk_020f3610>& d) {
-    Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56c4>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(a, 0);
-    Unk_0204c114_T<Unk_020f56c0>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(b, 0);
-    Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(a, 0);
+void func_tables_standin(const NameId<GraphicsNames>& a, const NameId<AnimNames>& b,
+                         const NameId<MapNames>& c, const NameId<SpriteNames>& d) {
+    ResourceTable<SpritePaletteTable>::Single::getInstance()->get(d, 0);
+    ResourceTable<SpriteCellTable>::Single::getInstance()->get(d, 0);
+    ResourceTable<MapCharTable>::Single::getInstance()->get(c, 0);
+    ResourceTable<MapPaletteTable>::Single::getInstance()->get(c, 0);
+    ResourceTable<ModelTable>::Single::getInstance()->get(a, 0);
+    ResourceTable<SpriteCharTable>::Single::getInstance()->get(d, 0);
+    ResourceTable<MapScreenTable>::Single::getInstance()->get(c, 0);
+    ResourceTable<AnimTable>::Single::getInstance()->get(b, 0);
+    ResourceTable<PvsTable>::Single::getInstance()->get(a, 0);
 }
 
-void Unk_020dd464::func_0204d574() {
+void GraphicsManager::func_0204d574() {
     MtxFx33 rot;
     MTX_Identity33(&rot);
     NNS_G3dGlbSetBaseRot(&rot);
@@ -582,36 +582,36 @@ Unk_0203fb84_T<Unk_02057a08_Elem> Unk_02057a08_Elem::func_0204d558() { return un
 
 #include <nitro/code32.h>
 
-BOOL Unk_020dd464::vf6(u32 a, const VecFx32* pWorld, int* px, int* py) {
-    func_01ff8484((Unk_020538ec*)a, 0);
+BOOL GraphicsManager::vf6(u32 a, const VecFx32* pWorld, int* px, int* py) {
+    func_01ff8484((Camera*)a, 0);
     return NNS_G3dWorldPosToScrPos(pWorld, px, py) == 0;
 }
 
-BOOL Unk_020dd464::vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) {
-    func_01ff8484((Unk_020538ec*)a, 0);
+BOOL GraphicsManager::vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) {
+    func_01ff8484((Camera*)a, 0);
     return NNS_G3dScrPosToWorldLine(px, py, pNear, pFar) == 0;
 }
 
 #include <nitro/codereset.h>
 
 // ======== 0x0204d2a4 .. 0x0204bf70: the resource-loading virtuals ========
-// Inlining: a function inlined into another does not get the calls in its own body inlined (func_0204bf70_a in
-// func_0204c1d4, func_0204d208/func_0204d138 in func_0204c114, func_0204d050_a/_b/_c in vf32/vf31); that is what
+// Inlining: a function inlined into another does not get the calls in its own body inlined (addUser in
+// addUser, func_0204d208/func_0204d138 in get, func_0204d050_a/release/_c in animExists/modelExists); that is what
 // makes the copies of the small functions (size, capacity, the pointer's members, ...) and keeps strcpy a call.
 
 
-BOOL Unk_020dd464::vf31(const Unk_020069b8_T<Unk_020f35f0>& k) {
-    if (Unk_0204c114_T<Unk_020f56d4>::func_0204d050_a(k)) {
+BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& k) {
+    if (ResourceTable<ModelTable>::func_0204d050_a(k)) {
         return TRUE;
     }
-    Unk_0204c114_T<Unk_020f56d4>::func_0204d050_b(k);
+    ResourceTable<ModelTable>::release(k);
     char path[256];
     // Through a pointer: strcpy with the literal itself is expanded inline, the ROM calls it.
     // REVISIT: the pointer is only there to keep strcpy a call. The original may have had the directory
     // elsewhere (a constant, a macro, a member) or used another copy function.
     const char* const dir = "graphics/";
     strcpy(path, dir);
-    strcat(path, const_cast<Unk_020069b8_T<Unk_020f35f0>&>(k).func_020444e4());
+    strcat(path, const_cast<NameId<GraphicsNames>&>(k).c_str());
     strcat(path, ".pvs");
     if (data_020f5720->vf1(path)) {
         return TRUE;
@@ -621,127 +621,127 @@ BOOL Unk_020dd464::vf31(const Unk_020069b8_T<Unk_020f35f0>& k) {
     return data_020f5720->vf1(path);
 }
 
-BOOL Unk_020dd464::vf32(const Unk_020069b8_T<Unk_020f3604>& k) {
-    if (Unk_0204c114_T<Unk_020f56d0>::func_0204d050_a(k)) {
+BOOL GraphicsManager::animExists(const NameId<AnimNames>& k) {
+    if (ResourceTable<AnimTable>::func_0204d050_a(k)) {
         return TRUE;
     }
-    Unk_0204c114_T<Unk_020f56d0>::func_0204d050_b(k);
+    ResourceTable<AnimTable>::release(k);
     char path[256];
     // Through a pointer: strcpy with the literal itself is expanded inline, the ROM calls it.
     // REVISIT: the pointer is only there to keep strcpy a call. The original may have had the directory
     // elsewhere (a constant, a macro, a member) or used another copy function.
     const char* const dir = "graphics/";
     strcpy(path, dir);
-    strcat(path, const_cast<Unk_020069b8_T<Unk_020f3604>&>(k).func_020444e4());
+    strcat(path, const_cast<NameId<AnimNames>&>(k).c_str());
     strcat(path, ".nsbca");
     return data_020f5720->vf1(path);
 }
 
-void Unk_020dd464::vf33(const Unk_020069b8_T<Unk_020f35f0>& k, BOOL flag) {
-    Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(k, 0);
-    Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(k, flag ? true : false);
+void GraphicsManager::loadModel(const NameId<GraphicsNames>& k, BOOL flag) {
+    ResourceTable<PvsTable>::Single::getInstance()->get(k, 0);
+    ResourceTable<ModelTable>::Single::getInstance()->get(k, flag ? true : false);
 }
 
-void Unk_020dd464::vf34(const Unk_020069b8_T<Unk_020f3604>& k) {
-    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(k, 0);
+void GraphicsManager::loadAnim(const NameId<AnimNames>& k) {
+    ResourceTable<AnimTable>::Single::getInstance()->get(k, 0);
 }
 
-void Unk_020dd464::vf35(const Unk_020069b8_T<Unk_020f35f0>& k) {
-    Unk_0204c114_T<Unk_020f56cc>::Handle h = Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(k, 0);
+void GraphicsManager::loadPvsModels(const NameId<GraphicsNames>& k) {
+    ResourceTable<PvsTable>::Handle h = ResourceTable<PvsTable>::Single::getInstance()->get(k, 0);
     BOOL ok = FALSE;
-    if (h.p.ptr != 0 && h.p.ptr->unk_08 != 0) {
+    if (h.p.ptr != 0 && h.p.ptr->loaded != 0) {
         ok = TRUE;
     }
     if (ok) {
-        Unk_020598f8* o = static_cast<Unk_020598f8*>(h.p.ptr);
+        PvsData* o = static_cast<PvsData*>(h.p.ptr);
         if (o->unk_6C != 0) {
-            Unk_020069b8_T<Unk_020f35f0> n(o->unk_5C.c_str());
-            Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(n, 0);
+            NameId<GraphicsNames> n(o->unk_5C.c_str());
+            ResourceTable<ModelTable>::Single::getInstance()->get(n, 0);
         }
-        std::vector<Unk_020069b8_T<Unk_020f35f0> >& v = o->unk_20;
+        std::vector<NameId<GraphicsNames> >& v = o->unk_20;
         u32 cnt = v.size();
         for (u32 i = 0; i < cnt; i++) {
-            Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(v[i], 0);
+            ResourceTable<ModelTable>::Single::getInstance()->get(v[i], 0);
         }
-        h.func_0204c9d0_a();
+        h.reset();
     }
 }
 
-void Unk_020dd464::vf36(const Unk_020069b8_T<Unk_020f3600>& k, BOOL flag) {
+void GraphicsManager::loadMap(const NameId<MapNames>& k, BOOL flag) {
     if (flag) {
-        Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(k, 0);
+        ResourceTable<MapPaletteTable>::Single::getInstance()->get(k, 0);
     }
-    Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(k, 0);
-    Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(k, 0);
+    ResourceTable<MapScreenTable>::Single::getInstance()->get(k, 0);
+    ResourceTable<MapCharTable>::Single::getInstance()->get(k, 0);
 }
 
-void Unk_020dd464::vf37(const Unk_020069b8_T<Unk_020f3610>& k) {
-    Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(k, 0);
+void GraphicsManager::loadSpritePalette(const NameId<SpriteNames>& k) {
+    ResourceTable<SpritePaletteTable>::Single::getInstance()->get(k, 0);
 }
 
 // ======== 0x0204bde8 .. 0x0204ab30 ========
 
-void Unk_020dd464::vf38(const Unk_020069b8_T<Unk_020f3610>& k) {
-    Unk_0204c114_T<Unk_020f56c4>::Single::getInstance()->func_0204c114(k, 0);
-    Unk_0204c114_T<Unk_020f56c0>::Single::getInstance()->func_0204c114(k, 0);
+void GraphicsManager::loadSprite(const NameId<SpriteNames>& k) {
+    ResourceTable<SpriteCellTable>::Single::getInstance()->get(k, 0);
+    ResourceTable<SpriteCharTable>::Single::getInstance()->get(k, 0);
 }
 
-void Unk_020dd464::vf39(const Unk_020069b8_T<Unk_020f35f0>& k) {
-    Unk_0204c114_T<Unk_020f56cc>::Handle h = Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(k, 0);
+void GraphicsManager::releaseModel(const NameId<GraphicsNames>& k) {
+    ResourceTable<PvsTable>::Handle h = ResourceTable<PvsTable>::Single::getInstance()->get(k, 0);
     BOOL ok = FALSE;
-    Unk_020598f8* o = static_cast<Unk_020598f8*>(h.p.ptr);
-    if (o != 0 && o->unk_08 != 0) {
+    PvsData* o = static_cast<PvsData*>(h.p.ptr);
+    if (o != 0 && o->loaded != 0) {
         ok = TRUE;
     }
     if (ok) {
         if (o->unk_6C != 0) {
-            Unk_020069b8_T<Unk_020f35f0> n(o->unk_5C.c_str());
-            Unk_0204c114_T<Unk_020f56d4>::func_0204d050_b(n);
+            NameId<GraphicsNames> n(o->unk_5C.c_str());
+            ResourceTable<ModelTable>::release(n);
         }
-        std::vector<Unk_020069b8_T<Unk_020f35f0> >& v = o->unk_20;
+        std::vector<NameId<GraphicsNames> >& v = o->unk_20;
         u32 cnt = v.size();
         for (u32 i = 0; i < cnt; i++) {
-            Unk_0204c114_T<Unk_020f56d4>::func_0204d050_b(v[i]);
+            ResourceTable<ModelTable>::release(v[i]);
         }
-        h.func_0204c9d0_a();
+        h.reset();
     }
-    Unk_0204c114_T<Unk_020f56d4>::func_0204d050_b(k);
-    Unk_0204c114_T<Unk_020f56cc>::func_0204d050_b(k);
+    ResourceTable<ModelTable>::release(k);
+    ResourceTable<PvsTable>::release(k);
 }
 
-void Unk_020dd464::vf40() {
-    Unk_0204c114_T<Unk_020f56d4>::func_releaseAll();
-    Unk_0204c114_T<Unk_020f56cc>::func_releaseAll();
+void GraphicsManager::releaseAllModels() {
+    ResourceTable<ModelTable>::releaseAll();
+    ResourceTable<PvsTable>::releaseAll();
 }
 
-void Unk_020dd464::vf41(const Unk_020069b8_T<Unk_020f3604>& k) {
-    Unk_0204c114_T<Unk_020f56d0>::func_0204d050_b(k);
+void GraphicsManager::releaseAnim(const NameId<AnimNames>& k) {
+    ResourceTable<AnimTable>::release(k);
 }
 
-void Unk_020dd464::vf42() {
-    Unk_0204c114_T<Unk_020f56d0>::func_releaseAll();
+void GraphicsManager::releaseAllAnims() {
+    ResourceTable<AnimTable>::releaseAll();
 }
 
-void Unk_020dd464::vf43() {
-    vf44();
-    Unk_0204c114_T<Unk_020f56dc>::func_releaseAll();
-    Unk_0204c114_T<Unk_020f56c8>::func_releaseAll();
-    Unk_0204c114_T<Unk_020f56c4>::func_releaseAll();
-    Unk_0204c114_T<Unk_020f56c0>::func_releaseAll();
+void GraphicsManager::releaseAll2d() {
+    releaseAllMaps();
+    ResourceTable<SpritePaletteTable>::releaseAll();
+    ResourceTable<SpriteAnimTable>::releaseAll();
+    ResourceTable<SpriteCellTable>::releaseAll();
+    ResourceTable<SpriteCharTable>::releaseAll();
 }
 
-void Unk_020dd464::vf44() {
-    Unk_0204c114_T<Unk_020f56e0>::func_releaseAll();
-    Unk_0204c114_T<Unk_020f56d8>::func_releaseAll();
-    Unk_0204c114_T<Unk_020f56e4>::func_releaseAll();
+void GraphicsManager::releaseAllMaps() {
+    ResourceTable<MapPaletteTable>::releaseAll();
+    ResourceTable<MapScreenTable>::releaseAll();
+    ResourceTable<MapCharTable>::releaseAll();
 }
 
-void Unk_020dd464::vf9(const Unk_020dd464_7B8* c) {
+void GraphicsManager::setClearColor(const Unk_020dd464_7B8* c) {
     G3X_SetClearColor(GX_RGB(c->unk_00 / 0x84, c->unk_04 / 0x84, c->unk_08 / 0x84), c->unk_0C * 31 / 0x1000, 0x7fff,
                       63, FALSE);
 }
 
-void Unk_020dd464::func_0204ae7c(u32 x) {
+void GraphicsManager::func_0204ae7c(u32 x) {
     for (u32* p = &*unk_018.begin(); p != &*unk_018.end(); p++) {
         if (*p == x) {
             return;
@@ -750,7 +750,7 @@ void Unk_020dd464::func_0204ae7c(u32 x) {
     unk_018.push_back(x);
 }
 
-void Unk_020dd464::func_0204ae04(u32 x) {
+void GraphicsManager::func_0204ae04(u32 x) {
     for (u32* p = &*unk_024.begin(); p != &*unk_024.end(); p++) {
         if (*p == x) {
             return;
@@ -759,10 +759,10 @@ void Unk_020dd464::func_0204ae04(u32 x) {
     unk_024.push_back(x);
 }
 
-void Unk_020dd464::vf52(const Unk_020069b8_T<Unk_020f35f0>& k, int b) {
-    Unk_020dd464_B74 h = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(k, 0);
-    Unk_0204ce98_T<Unk_020f35f0>* o = h.p.ptr;
-    if (o != 0 && o != 0 && o->unk_08 != 0) {
+void GraphicsManager::vf52(const NameId<GraphicsNames>& k, int b) {
+    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
+    Resource<GraphicsNames>* o = h.p.ptr;
+    if (o != 0 && o != 0 && o->loaded != 0) {
         unk_B74.push_back(h);
         func_020548b4(o);
         if (b == 0) {
@@ -771,7 +771,7 @@ void Unk_020dd464::vf52(const Unk_020069b8_T<Unk_020f35f0>& k, int b) {
     }
 }
 
-void Unk_020dd464::vf53() {
+void GraphicsManager::vf53() {
     u32 n = unk_B74.size();
     for (u32 i = 0; i < n; i++) {
         func_020548cc(unk_B74[i].p);
@@ -779,22 +779,22 @@ void Unk_020dd464::vf53() {
     unk_B74.clear();
 }
 
-Unk_02077d68* Unk_020dd464::func_0204ac04(int a, int i) {
+Unk_02077d68* GraphicsManager::func_0204ac04(int a, int i) {
     if (a != 0) {
         return unk_5EC[i];
     }
     return unk_5DC[i];
 }
 
-Unk_0207841c* Unk_020dd464::func_0204abf0(int i) {
+Unk_0207841c* GraphicsManager::func_0204abf0(int i) {
     return &unk_294[i];
 }
 
-Unk_0207841c* Unk_020dd464::func_0204abe0(int i) {
+Unk_0207841c* GraphicsManager::func_0204abe0(int i) {
     return &unk_06C[i];
 }
 
-Unk_0207a648* Unk_020dd464::func_0204abd0(int i) {
+Unk_0207a648* GraphicsManager::func_0204abd0(int i) {
     return &unk_710[i];
 }
 
@@ -803,8 +803,8 @@ Unk_0207a648* Unk_020dd464::func_0204abd0(int i) {
 // 0x01ff95a0 and std::sort's copy 0x01ff95f4 (instantiated here, so in .itcm, Thumb). The functions before
 // 0x01ff842c (0x01ff831c, NitroMain's VBlank handler, and its DMA callback) are another object's. Where the block
 // stands decides where the inline functions' copies it shares with .text code go: a copy is in the section of the
-// first function that needs it and comes after the last one: anywhere from vf34 to here, the copies the frame
-// code shares with .text code (Unk_020069b8_T<Unk_020f35f0>'s, Unk_020dd5b8's destructor) are .text ones placed
+// first function that needs it and comes after the last one: anywhere from loadAnim to here, the copies the frame
+// code shares with .text code (NameId<GraphicsNames>'s, Unk_020dd5b8's destructor) are .text ones placed
 // after func_0204ab30 and vf80, as in the ROM. See docs/2026-12-01_func_01ff8484.md.
 #include <nitro/itcm_begin.h>
 
@@ -827,7 +827,7 @@ extern "C" void func_01ff95a0(void) {
 // the frame code, the vectors' clear() temporaries get other stack slots).
 // REVISIT: the helpers exist only for the stack layout. The original may have had a member function or a
 // shared helper of the vector type here.
-static inline void Unk_flush018(Unk_020dd464* m) {
+static inline void Unk_flush018(GraphicsManager* m) {
     if (m->unk_018.size() != 0) {
         for (u32* q = &*m->unk_018.begin(); q != &*m->unk_018.end(); q++) {
             func_0207ebf8(*q);
@@ -835,7 +835,7 @@ static inline void Unk_flush018(Unk_020dd464* m) {
         m->unk_018.clear();
     }
 }
-static inline void Unk_flush024(Unk_020dd464* m) {
+static inline void Unk_flush024(GraphicsManager* m) {
     if (m->unk_024.size() != 0) {
         for (u32* q = &*m->unk_024.begin(); q != &*m->unk_024.end(); q++) {
             func_02089010(*q);
@@ -848,7 +848,7 @@ static inline void Unk_flush024(Unk_020dd464* m) {
 
 // The frame: 3D state, then each layer of data_020f5724 with its camera and viewport and its objects by type,
 // the 2D objects sorted, then the buffers swapped and the blends and the capture set for the next frame.
-void Unk_020dd464::func_01ff897c() {
+void GraphicsManager::func_01ff897c() {
     G3X_AlphaTest(FALSE, 0);
     G3X_AlphaBlend(TRUE);
     G3X_EdgeMarking(FALSE);
@@ -867,16 +867,17 @@ void Unk_020dd464::func_01ff897c() {
         data_020f5724 = new Unk_020f5724();
     }
     Unk_020f5724* p = data_020f5724;
-    for (std::vector<Unk_02057d90*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
-        Unk_02057d90* layer = *it;
+    for (std::vector<Layer*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
+        Layer* layer = *it;
         if (!layer->unk_2C) {
             continue;
         }
-        unk_008 = (u32)layer->unk_28.ptr;
+        unk_008 = (u32)layer->camera.ptr;
         if (unk_008) {
-            func_01ff8484((Unk_020538ec*)unk_008, layer);
+            func_01ff8484((Camera*)unk_008, layer);
         }
-        NNS_G3dGlb.prmViewPort = layer->unk_14 | (layer->unk_18 << 8) | (layer->unk_1C << 16) | (layer->unk_20 << 24);
+        NNS_G3dGlb.prmViewPort =
+            layer->viewportX1 | (layer->viewportY1 << 8) | (layer->viewportX2 << 16) | (layer->viewportY2 << 24);
         Unk_02057a08_Elem** arr = func_02057a0c(layer);
         u32 n = func_02057a08(layer);
         for (u32 i = 0; i < n; i++) {
@@ -943,7 +944,7 @@ void Unk_020dd464::func_01ff897c() {
                 } else if (type == 4 && unk_748 != 7) {
                     if (((Unk_02057a08_E4*)e)->unk_34) {
                         unk_060[0] = (u32)e;
-                        func_01ffb7c0(unk_010, &((Unk_020538ec*)unk_008)->unk_28, &unk_060);
+                        func_01ffb7c0(unk_010, &((Camera*)unk_008)->matrix, &unk_060);
                     } else {
                         // REVISIT: unk_03C is a vector<u32> holding element pointers, and the pun gives the
                         // ROM's code (the element is stored, then passed by address). Its real element type is
@@ -1001,7 +1002,7 @@ void Unk_020dd464::func_01ff897c() {
             unk_054.clear();
         }
         if (unk_008 && unk_03C.size() != 0) {
-            func_01ffb7c0(unk_010, &((Unk_020538ec*)unk_008)->unk_28, &unk_03C);
+            func_01ffb7c0(unk_010, &((Camera*)unk_008)->matrix, &unk_03C);
             unk_03C.clear();
         }
     }
@@ -1096,10 +1097,10 @@ struct Unk_01ffff28 {
 
 #include <nitro/code32.h>
 
-void Unk_020dd464::func_01ff8484(Unk_020538ec* c, Unk_02057d90* v) {
-    NNS_G3dGlbPerspectiveW(c->unk_5C, c->unk_60, c->unk_04, c->unk_08, c->unk_0C, FX32_ONE);
+void GraphicsManager::func_01ff8484(Camera* c, Layer* v) {
+    NNS_G3dGlbPerspectiveW(c->fovSin, c->fovCos, c->aspect, c->nearClip, c->farClip, FX32_ONE);
     MtxFx43 m;
-    MI_CpuCopyFast(&c->unk_28, &m, sizeof(MtxFx43));
+    MI_CpuCopyFast(&c->matrix, &m, sizeof(MtxFx43));
     if (unk_05) {
         static bool s_init;
         static Unk_01ffff28 s_mirror;
@@ -1122,9 +1123,9 @@ void Unk_020dd464::func_01ff8484(Unk_020538ec* c, Unk_02057d90* v) {
     if (v == 0) {
         return;
     }
-    s32 half = c->unk_58 / 2;
-    fx32 dy = v->unk_20 - v->unk_18;
-    fx32 dx = v->unk_1C - v->unk_14;
+    s32 half = c->fov / 2;
+    fx32 dy = v->viewportY2 - v->viewportY1;
+    fx32 dx = v->viewportX2 - v->viewportX1;
     fx32 t = FX_Mul(dy == 0 ? 0 : FX_Div(dx, dy), half);
     MtxFx43 r;
     VecFx32 w[2];
@@ -1138,7 +1139,7 @@ void Unk_020dd464::func_01ff8484(Unk_020538ec* c, Unk_02057d90* v) {
     w[1].z = 0;
     MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(-t)), FX_CosIdx(Unk_degToIdx(-t)));
     MTX_MultVec43(&w[1], &r, &w[1]);
-    MI_CpuCopyFast(&c->unk_28, &r, sizeof(MtxFx43));
+    MI_CpuCopyFast(&c->matrix, &r, sizeof(MtxFx43));
     r._30 = 0;
     r._31 = 0;
     r._32 = 0;
@@ -1152,20 +1153,20 @@ void Unk_020dd464::func_01ff8484(Unk_020538ec* c, Unk_02057d90* v) {
 
 #include <nitro/codereset.h>
 
-void Unk_020dd464::vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) {
+void GraphicsManager::vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) {
     NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
     NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->unk_00 / 0x84, b->unk_04 / 0x84, b->unk_08 / 0x84));
 }
 
 #include <nitro/itcm_end.h>
 
-void Unk_020dd464::func_0204ab30() {
+void GraphicsManager::func_0204ab30() {
     if (data_020f5724 == 0) {
         data_020f5724 = new Unk_020f5724();
     }
     Unk_020f5724* p = data_020f5724;
-    for (std::vector<Unk_02057d90*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
-        Unk_02057d90* q = *it;
+    for (std::vector<Layer*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
+        Layer* q = *it;
         Unk_02057a08_Elem** arr = func_02057a0c(q);
         u32 n = func_02057a08(q);
         for (u32 i = 0; i < n; i++) {
@@ -1180,7 +1181,7 @@ void Unk_020dd464::func_0204ab30() {
 
 // ======== 0x02049d30 .. 0x02049744 ========
 
-void Unk_020dd464::vf2(int mode) {
+void GraphicsManager::vf2(int mode) {
     if (unk_748 == mode) {
         return;
     }
@@ -1642,7 +1643,7 @@ void Unk_020dd464::vf2(int mode) {
     unk_748 = mode;
 }
 
-void Unk_020dd464::vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d) {
+void GraphicsManager::vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d) {
     if (i <= 3) {
         unk_7B8[i] = b;
         unk_7F8[i] = c;
@@ -1651,7 +1652,7 @@ void Unk_020dd464::vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk
     }
 }
 
-u8 Unk_020dd464::func_02049bd8(u32 i, Unk_020dd464_7B8* a, Unk_020dd464_7B8* b, Unk_020dd464_7B8* c) {
+u8 GraphicsManager::func_02049bd8(u32 i, Unk_020dd464_7B8* a, Unk_020dd464_7B8* b, Unk_020dd464_7B8* c) {
     if (i > 3) {
         return 0;
     }
@@ -1661,20 +1662,20 @@ u8 Unk_020dd464::func_02049bd8(u32 i, Unk_020dd464_7B8* a, Unk_020dd464_7B8* b, 
     return unk_878[i];
 }
 
-void Unk_020dd464::vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c) {
+void GraphicsManager::vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c) {
     G3X_SetFogColor(GX_RGB(color.unk_00 / 0x84, color.unk_04 / 0x84, color.unk_08 / 0x84), 0);
     unk_8A4 = a;
     unk_89C = b;
     unk_8A0 = c;
 }
 
-void Unk_020dd464::func_020499d8() {
+void GraphicsManager::func_020499d8() {
     if (unk_730 != 0) {
         return;
     }
-    unk_730 = new Unk_0207179c();
-    unk_734 = new Unk_02071cc4();
-    unk_738 = new Unk_020711d4();
+    unk_730 = new MapScreen();
+    unk_734 = new MapCharacters();
+    unk_738 = new MapPalette();
     unk_730->func_020714c8(0x20, 0x20);
     unk_734->func_0207197c((void*)data_020ddfd8);
     unk_738->func_02070f2c(data_020ddfd4);
@@ -1685,7 +1686,7 @@ void Unk_020dd464::func_020499d8() {
     MI_CpuClearFast(data_020f36c0, sizeof(data_020f36c0));
 }
 
-void Unk_020dd464::func_020498cc() {
+void GraphicsManager::func_020498cc() {
     for (int i = 0; i < 16; i++) {
         unk_688[0][i] = -1;
         unk_688[1][i] = -1;
@@ -1712,7 +1713,7 @@ void Unk_020dd464::func_020498cc() {
     *(u16*)HW_DB_BG_PLTT = 0x7fff;
 }
 
-void Unk_020dd464::vf27(int a) {
+void GraphicsManager::vf27(int a) {
     int row;
     int col;
     u16* p;
@@ -1728,7 +1729,7 @@ void Unk_020dd464::vf27(int a) {
     }
 }
 
-void Unk_020dd464::vf28(int a) {
+void GraphicsManager::vf28(int a) {
     int row;
     int col;
     u16* p;
@@ -1745,7 +1746,7 @@ void Unk_020dd464::vf28(int a) {
 }
 
 // vf29 and vf30 (screens 0 and 1) share this code.
-inline void Unk_020dd464::func_02049744_inl(int s, int a) {
+inline void GraphicsManager::func_02049744_inl(int s, int a) {
     Unk_0207841c* p = &unk_294[s];
     for (int i = 0; i < 4; i++) {
         if (a != 0) {
@@ -1760,17 +1761,17 @@ inline void Unk_020dd464::func_02049744_inl(int s, int a) {
     }
 }
 
-void Unk_020dd464::vf29(int a) {
+void GraphicsManager::vf29(int a) {
     func_02049744_inl(0, a);
 }
 
-void Unk_020dd464::vf30(int a) {
+void GraphicsManager::vf30(int a) {
     func_02049744_inl(1, a);
 }
 
 // ======== 0x02049684 .. 0x020485b0 ========
 
-void Unk_020dd464::vf16(int x, int y, int color, const char* fmt, ...) {
+void GraphicsManager::printMain(int x, int y, int color, const char* fmt, ...) {
     char buf[33];
     va_list va;
     va_start(va, fmt);
@@ -1794,7 +1795,7 @@ void Unk_020dd464::vf16(int x, int y, int color, const char* fmt, ...) {
     }
 }
 
-void Unk_020dd464::vf17(int x, int y, int color, const char* fmt, ...) {
+void GraphicsManager::vf17(int x, int y, int color, const char* fmt, ...) {
     char buf[33];
     va_list va;
     va_start(va, fmt);
@@ -1816,7 +1817,7 @@ void Unk_020dd464::vf17(int x, int y, int color, const char* fmt, ...) {
     }
 }
 
-void Unk_020dd464::vf18(int x, int y, int color, const char* fmt, ...) {
+void GraphicsManager::printSub(int x, int y, int color, const char* fmt, ...) {
     char buf[33];
     va_list va;
     va_start(va, fmt);
@@ -1837,7 +1838,7 @@ void Unk_020dd464::vf18(int x, int y, int color, const char* fmt, ...) {
     }
 }
 
-void Unk_020dd464::vf19(int x, int y, int color, const char* fmt, ...) {
+void GraphicsManager::vf19(int x, int y, int color, const char* fmt, ...) {
     char buf[33];
     va_list va;
     va_start(va, fmt);
@@ -1859,7 +1860,7 @@ void Unk_020dd464::vf19(int x, int y, int color, const char* fmt, ...) {
     }
 }
 
-void Unk_020dd464::vf20(u32 color, int sel) {
+void GraphicsManager::setTextColor(u32 color, int sel) {
     Unk_02077d68* t;
     if (sel) {
         t = unk_5EC[1];
@@ -1897,37 +1898,37 @@ void Unk_020dd464::vf20(u32 color, int sel) {
     }
 }
 
-void Unk_020dd464::vf21(int y, int color, const char* fmt, ...) {
+void GraphicsManager::printMainCentered(int y, int color, const char* fmt, ...) {
     char buf[33];
     va_list va;
     va_start(va, fmt);
     vsnprintf(buf, 33, fmt, va);
     int len = strlen(buf);
-    vf16(16 - (len >> 1), y, color, buf);
+    printMain(16 - (len >> 1), y, color, buf);
 }
 
-void Unk_020dd464::vf22(int y, int color, const char* fmt, ...) {
+void GraphicsManager::printSubCentered(int y, int color, const char* fmt, ...) {
     char buf[33];
     va_list va;
     va_start(va, fmt);
     vsnprintf(buf, 33, fmt, va);
     int len = strlen(buf);
-    vf18(16 - (len >> 1), y, color, buf);
+    printSub(16 - (len >> 1), y, color, buf);
 }
 
-void Unk_020dd464::vf23(s32 a, s32 b) {
+void GraphicsManager::vf23(s32 a, s32 b) {
     unk_8D0[0] = 1;
     unk_8D4 = a;
     unk_8D8 = b;
 }
 
-void Unk_020dd464::vf24(s32 a, s32 b) {
+void GraphicsManager::vf24(s32 a, s32 b) {
     unk_8D0[1] = 1;
     unk_8DC = a;
     unk_8E0 = b;
 }
 
-void Unk_020dd464::func_02049140() {
+void GraphicsManager::func_02049140() {
     if ((GX_GetVisiblePlane() & GX_PLANEMASK_BG1) && unk_748 != 7 && unk_748 != 5) {
         if (unk_8D0[0]) {
             unk_8D0[0] = 0;
@@ -1958,7 +1959,7 @@ void Unk_020dd464::func_02049140() {
     }
 }
 
-void Unk_020dd464::vf45(u32 a, s32 b, s32 c, s32 d, u8 sub) {
+void GraphicsManager::vf45(u32 a, s32 b, s32 c, s32 d, u8 sub) {
     s32 cc = c << 12;
     s32 dd = d << 12;
     if (sub) {
@@ -1978,7 +1979,7 @@ void Unk_020dd464::vf45(u32 a, s32 b, s32 c, s32 d, u8 sub) {
     }
 }
 
-void Unk_020dd464::vf46(u32 a, s32 b, BOOL sub) {
+void GraphicsManager::vf46(u32 a, s32 b, BOOL sub) {
     b = (b << 4) >> 12;
     if (sub) {
         unk_8A8[1].unk_11 = 1;
@@ -1993,7 +1994,7 @@ void Unk_020dd464::vf46(u32 a, s32 b, BOOL sub) {
     }
 }
 
-void Unk_020dd464::vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) {
+void GraphicsManager::vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) {
     for (u32 i = 0; i < n; i++) {
         unk_87C[i] = objs[i];
     }
@@ -2003,7 +2004,7 @@ void Unk_020dd464::vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) {
         if (flag) {
             func_01ffe5a8();
             func_01ffe380(0);
-            vf73(0);
+            clearSpritePalette(0);
         }
         G3_SwapBuffers(GX_SORTMODE_MANUAL, GX_BUFFERMODE_W);
         for (u32 i = 0; i < n; i++) {
@@ -2170,7 +2171,7 @@ void Unk_020dd464::vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) {
     }
 }
 
-void Unk_020dd464::vf51(int i, s32 v) {
+void GraphicsManager::vf51(int i, s32 v) {
     if (i >= 0 && i < sizeof(unk_87C) / sizeof(unk_87C[0])) {
         Unk_02070894* o = unk_87C[i];
         if (o != 0) {
@@ -2184,10 +2185,10 @@ void Unk_020dd464::vf51(int i, s32 v) {
     }
 }
 
-BOOL Unk_020dd464::vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out) {
-    Unk_020dd464_B74 h = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(k, 0);
-    bool ok = h.p.ptr != 0 && h.p.ptr->unk_08 != 0;
-    Unk_02054d08* o = static_cast<Unk_02054d08*>(h.p.ptr);
+BOOL GraphicsManager::vf54(const NameId<GraphicsNames>& k, VecFx32* out) {
+    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
+    bool ok = h.p.ptr != 0 && h.p.ptr->loaded != 0;
+    Model* o = static_cast<Model*>(h.p.ptr);
     if (ok && o->unk_30 != 0) {
         NNSG3dResMdl* mdl = NNS_G3dGetMdlByIdx(o->unk_30, 0);
         if (mdl != 0) {
@@ -2202,14 +2203,14 @@ BOOL Unk_020dd464::vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out) {
     return FALSE;
 }
 
-void Unk_020dd464::vf55(Unk_02070894* obj, u32 a) {
+void GraphicsManager::vf55(Unk_02070894* obj, u32 a) {
     if (unk_8EC != 0) {
         obj->getUnk0C()->func_02082070((const fx32*)a, unk_8EC, unk_8E8);
         unk_900 = 1;
     }
 }
 
-void Unk_020dd464::vf56(const VecFx32* pos) {
+void GraphicsManager::vf56(const VecFx32* pos) {
     if (unk_8EC != 0) {
         int base = 0;
         int x = (pos->x >> 12) / 8;
@@ -2226,7 +2227,7 @@ void Unk_020dd464::vf56(const VecFx32* pos) {
     }
 }
 
-void Unk_020dd464::vf57(const VecFx32* a, const VecFx32* b) {
+void GraphicsManager::vf57(const VecFx32* a, const VecFx32* b) {
     unk_8F0 = a->x;
     unk_8F4 = a->y;
     if (unk_8F0 < 0) {
@@ -2246,14 +2247,14 @@ void Unk_020dd464::vf57(const VecFx32* a, const VecFx32* b) {
     unk_900 = 1;
 }
 
-void Unk_020dd464::vf58() {
+void GraphicsManager::vf58() {
     GXS_SetVisiblePlane(GXS_GetVisiblePlane() | GX_PLANEMASK_BG3);
     MI_CpuClearFast(unk_8E8, 0x20000);
     MI_CpuClearFast(unk_8EC, 0x2000);
     unk_900 = 1;
 }
 
-void Unk_020dd464::func_02048714() {
+void GraphicsManager::func_02048714() {
     unk_900 = 0;
     if (unk_8E8 != 0) {
         int px = unk_8F0 >> 12;
@@ -2306,43 +2307,43 @@ void Unk_020dd464::func_02048714() {
     }
 }
 
-void Unk_020dd464::vf59(Unk_020486a8_A* a, Unk_02070894* b, u32 c, u8 d) {
+void GraphicsManager::vf59(Unk_020486a8_A* a, Unk_02070894* b, u32 c, u8 d) {
     func_02088bc4(a->getUnk0C(), b->getUnk0C(), c, d);
 }
 
-void Unk_020dd464::vf60(Unk_02070894* obj, u32 a, u32 b) {
+void GraphicsManager::vf60(Unk_02070894* obj, u32 a, u32 b) {
     Unk_02084368* q = obj->getUnk0C();
     if (unk_904[obj->unk_4C] != 0) {
         func_020913ac(unk_904[obj->unk_4C], q, a, b);
     }
 }
 
-void Unk_020dd464::vf61(int i) {
+void GraphicsManager::vf61(int i) {
     if (unk_904[i] != 0) {
         func_020915f4(unk_904[i]);
     }
 }
 
-void Unk_020dd464::vf62(const VecFx32* pos, u32 a, int i) {
+void GraphicsManager::vf62(const VecFx32* pos, u32 a, int i) {
     if (unk_904[i] != 0) {
         func_02091354(unk_904[i], pos->x >> 12, pos->y >> 12, a);
     }
 }
 
-void Unk_020dd464::vf63(u32 a, u32 b, int i) {
+void GraphicsManager::vf63(u32 a, u32 b, int i) {
     if (unk_904[i] != 0) {
         func_02091344(unk_904[i], a, b);
     }
 }
 
-int Unk_020dd464::vf64(const VecFx32* pos, int i) {
+int GraphicsManager::vf64(const VecFx32* pos, int i) {
     if (unk_904[i] != 0) {
         return func_020912f8(unk_904[i], pos->x >> 12, pos->y >> 12);
     }
     return 0;
 }
 
-BOOL Unk_020dd464::func_020485b0() {
+BOOL GraphicsManager::func_020485b0() {
     if (unk_748 != 6) {
         return TRUE;
     }
@@ -2351,7 +2352,7 @@ BOOL Unk_020dd464::func_020485b0() {
 
 // ======== 0x0204820c .. 0x02046db4 ========
 
-void Unk_020dd464::vf67(u32 a, int b, const Unk_020069b8_T<Unk_020f3600>& id, u8 sub) {
+void GraphicsManager::vf67(u32 a, int b, const NameId<MapNames>& id, u8 sub) {
     if (a == 0) {
         a = 0x200;
     }
@@ -2378,8 +2379,8 @@ void Unk_020dd464::vf67(u32 a, int b, const Unk_020069b8_T<Unk_020f3600>& id, u8
     }
     BOOL fail = TRUE;
     OSIntrMode state;  // declared here: with the declaration at its assignment the stack slots of p and state swap
-    Unk_0204c114_T<Unk_020f56e0>::Handle h = Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(id, 0);
-    Unk_020711d4* p = static_cast<Unk_020711d4*>(h.p.ptr);
+    ResourceTable<MapPaletteTable>::Handle h = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
+    MapPalette* p = static_cast<MapPalette*>(h.p.ptr);
     if (p != 0) {
         if (same && p != 0 && p->unk_18 != 0) {
             state = OS_DisableInterrupts();
@@ -2399,7 +2400,7 @@ void Unk_020dd464::vf67(u32 a, int b, const Unk_020069b8_T<Unk_020f3600>& id, u8
     }
     if (fail) {
         found->unk_00 = 0x10000;
-        found->unk_18.func_0204c9d0_a();
+        found->unk_18.reset();
         found->unk_04 = 0;
         found->unk_0C = -1;
         found->unk_10 = 0;
@@ -2427,14 +2428,14 @@ void Unk_020dd464::vf67(u32 a, int b, const Unk_020069b8_T<Unk_020f3600>& id, u8
     }
 }
 
-void Unk_020dd464::vf68() {
+void GraphicsManager::vf68() {
     if (unk_A31) {
         OS_DisableIrqMask(2);
     }
     unk_A31 = 0;
     for (u32 i = 0; i < 3; i++) {
         Unk_027e04b0& e = data_027e04b0[i];
-        e.unk_18.func_0204c9d0_a();
+        e.unk_18.reset();
         e.unk_04 = 0;
         e.unk_08 = 0;
         e.unk_00 = 0x10000;
@@ -2444,7 +2445,7 @@ void Unk_020dd464::vf68() {
     }
 }
 
-void Unk_020dd464::vf69(BOOL sub, int start, int count, const void* src) {
+void GraphicsManager::vf69(BOOL sub, int start, int count, const void* src) {
     u16* dst = (sub ? (u16*)0x5000600 : (u16*)0x5000200) + start;
     OSIntrMode state = OS_DisableInterrupts();
     BOOL found = FALSE;
@@ -2472,7 +2473,7 @@ void Unk_020dd464::vf69(BOOL sub, int start, int count, const void* src) {
     OS_RestoreInterrupts(state);
 }
 
-void Unk_020dd464::func_02047ffc() {
+void GraphicsManager::func_02047ffc() {
     for (u32 i = 0; i < 3; i++) {
         Unk_027e04b0& e = data_027e04b0[i];
         if (e.unk_00 == 0x200) {
@@ -2496,7 +2497,7 @@ void Unk_020dd464::func_02047ffc() {
     }
 }
 
-void Unk_020dd464::vf65(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) {
+void GraphicsManager::vf65(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) {
     vf27(TRUE);
     vf27(FALSE);
     if (str == 0 || *str == 0) {
@@ -2525,12 +2526,12 @@ void Unk_020dd464::vf65(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) {
         p++;
     }
     buf[i] = 0;
-    vf16(0, unk_A20, unk_A24, (char*)buf);
+    printMain(0, unk_A20, unk_A24, (char*)buf);
 }
 
-void Unk_020dd464::vf66(s32 v) { unk_A28 = v; }
+void GraphicsManager::vf66(s32 v) { unk_A28 = v; }
 
-void Unk_020dd464::func_02047d30() {
+void GraphicsManager::func_02047d30() {
     unk_A18 += unk_A28;
     s32 r = unk_A18 % unk_A28;
     if (r != 0) {
@@ -2564,7 +2565,7 @@ void Unk_020dd464::func_02047d30() {
             c[0] = ' ';
         }
         c[1] = 0;
-        vf16(i, unk_A20, unk_A24, c);
+        printMain(i, unk_A20, unk_A24, c);
     }
     if (unk_A1C == 33) {
         if (unk_A30) {
@@ -2577,12 +2578,12 @@ void Unk_020dd464::func_02047d30() {
     func_02049140();
 }
 
-u8 Unk_020dd464::func_02047d24(int i) { return unk_8E6[i]; }
+u8 GraphicsManager::func_02047d24(int i) { return unk_8E6[i]; }
 
-void Unk_020dd464::vf72(const Unk_020069b8_T<Unk_020f3610>& id, int which) {
+void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which) {
     Unk_0207841c& t = unk_06C[which];
-    Unk_0204c114_T<Unk_020f56dc>::Handle h = Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(id, 0);
-    Unk_0207a1c8* o = static_cast<Unk_0207a1c8*>(h.p.ptr);
+    ResourceTable<SpritePaletteTable>::Handle h = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
+    SpritePaletteView* o = static_cast<SpritePaletteView*>(h.p.ptr);
     if (h.p.ptr != 0) {
         if (h.p.ptr != 0 && o->unk_14 != 0 && o->unk_14->unk_0C != 0) {
             MIi_CpuCopy16(o->unk_14->unk_0C, t.unk_108, 0x200);
@@ -2595,7 +2596,7 @@ void Unk_020dd464::vf72(const Unk_020069b8_T<Unk_020f3610>& id, int which) {
     }
 }
 
-void Unk_020dd464::vf73(BOOL which) {
+void GraphicsManager::clearSpritePalette(BOOL which) {
     if (which) {
         data_027e089c = 0;
     } else {
@@ -2603,7 +2604,7 @@ void Unk_020dd464::vf73(BOOL which) {
     }
 }
 
-void Unk_020dd464::vf74(Unk_02047bfc* p, u32 i, u16 v) {
+void GraphicsManager::vf74(Unk_02047bfc* p, u32 i, u16 v) {
     if (p == 0) {
         unk_294[1].unk_108[i] = v;
         unk_294[0].unk_108[i] = v;
@@ -2617,58 +2618,58 @@ void Unk_020dd464::vf74(Unk_02047bfc* p, u32 i, u16 v) {
     func_0207fe4c(q, i, v);
 }
 
-BOOL Unk_020dd464::vf70(const Unk_020069b8_T<Unk_020f3610>& id, void* dst, int start, int count) {
-    Unk_0204c114_T<Unk_020f56dc>::Handle h = Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(id, 0);
+BOOL GraphicsManager::copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count) {
+    ResourceTable<SpritePaletteTable>::Handle h = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
     if (h.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<Unk_0207a1c8*>(h.p.ptr)->unk_14->unk_0C + start, dst, count * 2);
+        MIi_CpuCopy16(static_cast<SpritePaletteView*>(h.p.ptr)->unk_14->unk_0C + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;
 }
 
-BOOL Unk_020dd464::vf71(const Unk_020069b8_T<Unk_020f3600>& id, void* dst, int start, int count) {
-    Unk_0204c114_T<Unk_020f56e0>::Handle h = Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(id, 0);
+BOOL GraphicsManager::copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count) {
+    ResourceTable<MapPaletteTable>::Handle h = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
     if (h.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<Unk_020711d4*>(h.p.ptr)->unk_18->unk_0C + start, dst, count * 2);
+        MIi_CpuCopy16(static_cast<MapPalette*>(h.p.ptr)->unk_18->unk_0C + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;
 }
 
-void Unk_020dd464::vf79(const Unk_020069b8_T<Unk_020f35f0>& id) {
-    Unk_020dd464_B74 h = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(id, 0);
-    if (h.func_isLoaded()) {
+void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
+    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(id, 0);
+    if (h.isLoaded()) {
         func_02053e08(h.p.ptr);
     }
 }
 
-void Unk_020dd464::vf80(elVisual3d* p) {
+void GraphicsManager::vf80(elVisual3d* p) {
     if (p != 0 && p->unk_0C == 0) {
         dsVisual3dContext* q = new (data_020fbf64) dsVisual3dContext(p->unk_1C, p);
         p->unk_0C = (Unk_020dd5b8*)q;
     }
 }
 
-void Unk_020dd464::vf78(u8 v) { unk_90E = v; }
-u8 Unk_020dd464::vf77() { return unk_784; }
-BOOL Unk_020dd464::vf76() { return unk_788 < 15; }
-u8 Unk_020dd464::vf75() { return unk_785; }
-void Unk_020dd464::vf47(u8 a, u8 b) {
+void GraphicsManager::vf78(u8 v) { unk_90E = v; }
+u8 GraphicsManager::vf77() { return unk_784; }
+BOOL GraphicsManager::vf76() { return unk_788 < 15; }
+u8 GraphicsManager::vf75() { return unk_785; }
+void GraphicsManager::vf47(u8 a, u8 b) {
     unk_7B5 = a;
     unk_7B6 = b;
 }
 
-u8 Unk_020dd464::vf82() { return unk_014[1]; }
-u8 Unk_020dd464::vf81() { return unk_014[0]; }
-void Unk_020dd464::vf26(u8 v) { unk_014[1] = v; }
-void Unk_020dd464::vf25(u8 v) { unk_014[0] = v; }
-u32 Unk_020dd464::vf14() { return unk_774; }
-u32 Unk_020dd464::vf13() { return unk_770; }
-u32 Unk_020dd464::vf12() { return unk_76C; }
-void Unk_020dd464::vf11(u8 v) { unk_769 = v; }
-void Unk_020dd464::vf8(u8 v) { unk_00C = v; }
-u8 Unk_020dd464::vf5() { return unk_90F; }
-u32 Unk_020dd464::vf3() { return unk_748; }
+u8 GraphicsManager::vf82() { return unk_014[1]; }
+u8 GraphicsManager::vf81() { return unk_014[0]; }
+void GraphicsManager::vf26(u8 v) { unk_014[1] = v; }
+void GraphicsManager::vf25(u8 v) { unk_014[0] = v; }
+u32 GraphicsManager::vf14() { return unk_774; }
+u32 GraphicsManager::vf13() { return unk_770; }
+u32 GraphicsManager::vf12() { return unk_76C; }
+void GraphicsManager::vf11(u8 v) { unk_769 = v; }
+void GraphicsManager::vf8(u8 v) { unk_00C = v; }
+u8 GraphicsManager::vf5() { return unk_90F; }
+u32 GraphicsManager::vf3() { return unk_748; }
 
 // 0x02046db4 (std::operator+(const string&, const char*)) and 0x02046e28 (string::replace) are not this unit's:
 // instantiating them here brings do_replace/reserve and their strings into this pool, which the ROM's (0x020dd894)

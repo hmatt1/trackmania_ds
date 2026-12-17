@@ -22,7 +22,7 @@ struct ShopBlockListScreen : ShopListScreen {
     s32 unk_EC;
     u32 unk_F0;
     Unk_0203fb84_T<elVisual3d> unk_F4;
-    Unk_0203fb84_T<Unk_02057d90> unk_F8;
+    Unk_0203fb84_T<Layer> unk_F8;
     std::map<int, std::string> unk_FC;
     u8 unk_108;
     u8 unk_109;
@@ -52,7 +52,7 @@ struct ShopBlockListScreen : ShopListScreen {
     void func_020cfce8(int id);
     // REVISIT: an inline ARM function (its copy 0x020cff7c follows its first user) setting the model's key; whose
     // it was in the original is not known. The key by value keeps the compiler from inlining it, as in the ROM.
-    static void func_020cff7c(elVisual3d* v, Unk_020069b8_T<Unk_020f35f0> key) { v->unk_1C = key; }
+    static void func_020cff7c(elVisual3d* v, NameId<GraphicsNames> key) { v->unk_1C = key; }
 };
 
 #endif

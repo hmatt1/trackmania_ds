@@ -48,9 +48,9 @@ extern Unk_027e0bfc* data_027e0bfc;
 
 // the cross-fader's (overlay 3, ARM)
 void func_ov003_02115570(Unk_027e0bfc* o);
-void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int frames);
+void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int frames);
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int layer);
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int layer);
 
 // the music (src/unk_0203d16c.cpp): plays a track, fading over the time given.
 void func_0203d184(Unk_020f35d0* p, s32 track, fx32 fadeSeconds);
@@ -126,31 +126,31 @@ void FrontEndScreen::enter(int arg) {
     }
     Unk_020ffc44* s = data_020ffc44;
     func_02091a58(s, 63, 63, 246);
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     const char* top = topScreenBackground();
     const char* bottom = bottomScreenBackground();
     Unk_027e0bfc* f = data_027e0bfc;
-    if (data_020e54c4->vf5()) {
+    if (graphicsManager->vf5()) {
         const char* t = top;
         top = bottom;
         bottom = t;
     }
     if (top != 0 && *top != 0) {
         if (s->unk_1D == 0 && s->unk_08 == s->unk_0C) {
-            func_ov003_02115794(f, &f->unk_04[0], Unk_020069b8_T<Unk_020f3600>(top), 9);
+            func_ov003_02115794(f, &f->unk_04[0], NameId<MapNames>(top), 9);
         } else {
-            func_ov003_02115b94(f, &f->unk_04[0], Unk_020069b8_T<Unk_020f3600>(top), -1);
+            func_ov003_02115b94(f, &f->unk_04[0], NameId<MapNames>(top), -1);
         }
     }
     if (bottom != 0 && *bottom != 0) {
         if (s->unk_1D == 0 && s->unk_14 == s->unk_18) {
-            func_ov003_02115794(f, &f->unk_04[1], Unk_020069b8_T<Unk_020f3600>(bottom), 9);
+            func_ov003_02115794(f, &f->unk_04[1], NameId<MapNames>(bottom), 9);
         } else {
-            func_ov003_02115b94(f, &f->unk_04[1], Unk_020069b8_T<Unk_020f3600>(bottom), -1);
+            func_ov003_02115b94(f, &f->unk_04[1], NameId<MapNames>(bottom), -1);
         }
     }
-    data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov003_02124b64), 1);
-    data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov003_02124b64), 0);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_02124b64), 1);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_02124b64), 0);
     if (unk_21) {
         unk_40.ptr->func_02090508(layer, 0);
         unk_44.ptr->func_02090508(layer, 1);
@@ -196,7 +196,7 @@ void FrontEndScreen::update(int arg) {
         unk_4C.ptr->func_0208c4d8(unk_32);
     }
     Unk_020e54c0* in = data_020e54c0;
-    Unk_020dd5c8* gfx = data_020e54c4;
+    GraphicsManagerBase* gfx = graphicsManager;
     if (in->vf2(0x200) || in->vf2(0x100)) {
         gfx->vf66(4);
     } else {
@@ -233,8 +233,8 @@ void FrontEndScreen::update(int arg) {
 }
 
 void FrontEndScreen::leave(int arg) {
-    data_020e54c4->vf73(0);
-    data_020e54c4->vf73(1);
+    graphicsManager->clearSpritePalette(0);
+    graphicsManager->clearSpritePalette(1);
     if (unk_21) {
         unk_40.ptr->func_020900b4();
         unk_44.ptr->func_020900b4();
@@ -259,7 +259,7 @@ void FrontEndScreen::leave(int arg) {
     }
     unk_3C = 0;
     unk_38 = 0;
-    data_020e54c4->vf44();
+    graphicsManager->releaseAllMaps();
 }
 
 void FrontEndScreen::goTo(s32 a, int b, int c, int d, u8 e) {
@@ -320,9 +320,9 @@ void FrontEndScreen::cycleTopBackground() {
         const char* top = data_ov003_02124b68[unk_3C];
         if (top != 0 && *top != 0) {
             if (data_020ffc44->unk_08 == data_020ffc44->unk_0C) {
-                func_ov003_02115794(f, &f->unk_04[0], Unk_020069b8_T<Unk_020f3600>(top), 9);
+                func_ov003_02115794(f, &f->unk_04[0], NameId<MapNames>(top), 9);
             } else {
-                func_ov003_02115b94(f, &f->unk_04[0], Unk_020069b8_T<Unk_020f3600>(top), -1);
+                func_ov003_02115b94(f, &f->unk_04[0], NameId<MapNames>(top), -1);
             }
         }
         unk_38 = 0;

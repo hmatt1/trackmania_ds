@@ -27,7 +27,7 @@ struct Unk_0212e5c0_128 {
 };
 
 struct Unk_020cde4c {
-    typedef Unk_020069b8_T<Unk_020f3610> H;
+    typedef NameId<SpriteNames> H;
 
     u8 unk_00;
     u8 unk_01;  // the sprite is made
@@ -61,7 +61,7 @@ Unk_020cde4c::~Unk_020cde4c() {}
 void Unk_020cde4c::func_020cdd24(BOOL b) {
     H cell(data_020e4c68);
     H palette(data_020e4c6c);
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first); b ? 1 : 0 and every if/else put 1 first.
     int flag;
     switch (b) {
@@ -80,7 +80,7 @@ void Unk_020cde4c::func_020cdd24(BOOL b) {
 }
 
 void Unk_020cde4c::func_020cdc9c() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     layer->func_02057a10(unk_04.ptr);
     unk_04 = (Unk_02070894*)0;
 }

@@ -51,7 +51,7 @@ struct Unk_020bb914_70;  // the second vector's element (src/unk_020bb914.h)
     u8 unk_A4;                                                                                                       \
     s32 unk_A8;                                                                                                      \
     s32 unk_AC;                                                                                                      \
-    Unk_0203fb84_T<Unk_02057d90> unk_B0;                                                                             \
+    Unk_0203fb84_T<Layer> unk_B0;                                                                             \
                                                                                                                      \
     void freeBackgrounds();                                                                                            \
     void makeBackgrounds(int side);                                                                                    \
@@ -166,8 +166,8 @@ void MenuScreen::enter(int arg) {
     }
     unk_B0 = data_020f35e0->func_0203dc64(0);
     if (arg == 86 || unk_18) {
-        data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(topScreenCells()), 1);
-        data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(bottomScreenCells()), 0);
+        graphicsManager->setSpritePalette(NameId<SpriteNames>(topScreenCells()), 1);
+        graphicsManager->setSpritePalette(NameId<SpriteNames>(bottomScreenCells()), 0);
     }
     if (unk_98) {
         unk_80.ptr->func_02090508(unk_B0, 0);
@@ -213,10 +213,10 @@ void MenuScreen::leave(int arg) {
     unk_20 = (Unk_0208e034*)0;
     unk_24 = (Unk_0208e034*)0;
     unk_28 = (Unk_0208e034*)0;
-    unk_B0 = (Unk_02057d90*)0;
+    unk_B0 = (Layer*)0;
     if (arg == 86) {
-        data_020e54c4->vf73(0);
-        data_020e54c4->vf73(1);
+        graphicsManager->clearSpritePalette(0);
+        graphicsManager->clearSpritePalette(1);
     }
 }
 
@@ -264,7 +264,7 @@ void MenuScreen::makeBackgrounds(int side) {
 
 // EVIDENCE: freeBackgrounds: takes the two BG elements out of the layer. Was func_020ba7d4.
 void MenuScreen::freeBackgrounds() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     if (unk_88.ptr != 0) {
         layer.ptr->func_02057a10(unk_88.ptr);
     }

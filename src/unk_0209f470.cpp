@@ -48,7 +48,7 @@ struct Unk_0209f5b8 : Unk_02077374_Sys {
 };
 
 Unk_0209f5b8::Unk_0209f5b8(const char* name) {
-    data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(name), 0);
+    graphicsManager->loadModel(NameId<GraphicsNames>(name), 0);
     unk_14 = trackScene->getUnk5C();
 }
 
@@ -66,7 +66,7 @@ void Unk_0209f5b8::vf3(VecFx32* right, VecFx32* up) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, GX_POLYGON_ATTR_MISC_FOG);
     // REVISIT: one variable and two compound assignments: "(y - 0x2666) >> 2" adds a negative literal, the ROM
     // subtracts a positive one.
-    fx32 h = data_020f35e0->func_0203dc64(0)->unk_28->unk_28.m[3][1];
+    fx32 h = data_020f35e0->func_0203dc64(0)->camera->matrix.m[3][1];
     h -= 0x2666;
     h >>= 2;
     if (h < 0) {

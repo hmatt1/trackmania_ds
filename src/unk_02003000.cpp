@@ -38,9 +38,9 @@ extern "C" void func_0207ac4c(void);
 // every variant tried). The ROM's 0x020d8490 has them as src/unk_020052cc.cpp gives them (trailing, leading), so
 // the original object had none: it did not include <vector> or <algorithm>. Only the size (operator new's
 // argument), the constructor and the functions NitroMain calls; the virtual functions in their slots' order.
-struct Unk_020dd464 {
+struct GraphicsManager {
     u8 unk_00[0xb80];
-    Unk_020dd464();
+    GraphicsManager();
     void func_01ff897c();
     void func_02047ffc();
     BOOL func_0204d8e4();
@@ -183,7 +183,7 @@ Unk_020def3c* func_020689e8();
 
 // Other objects' singletons and globals (all in .bss gaps but data_020ffc4c, data_020fc1b0).
 extern Unk_020f35e8* data_020ff964;
-extern "C" Unk_020dd464* data_027e04a0;
+extern "C" GraphicsManager* data_027e04a0;
 extern Unk_02053780* data_027e0504;
 extern Unk_0204382c* data_020f5730;
 extern "C" Unk_02091c98* data_020ffc4c;
@@ -228,7 +228,7 @@ u8 data_027e0058 = 1;  // the level's direction: 1 up, 0 down
 s32 data_027e005c = -1;  // the level (sprite 0's palette number), -1 when off
 u8 data_027e0480;  // set by the VBlank handler while the lid is closed
 u32 data_027e048c;  // frames since the frame loop last looked
-Unk_020dd464* data_027e0488;  // the graphics manager, for the VBlank handler
+GraphicsManager* data_027e0488;  // the graphics manager, for the VBlank handler
 u32 data_027e0490;  // frames
 s32 data_027e0484;  // the DMA's size (src/unk_020437a0.cpp sets it)
 // REVISIT: volatile only because the handler loads it twice (the test, then the address); not known.
@@ -312,7 +312,7 @@ void NitroMain(void) {
     data_020f5720->vf3(1);
     data_020ff964 = new Unk_020f35e8();
     if (data_027e04a0 == 0) {
-        data_027e04a0 = new Unk_020dd464();
+        data_027e04a0 = new GraphicsManager();
     }
     data_027e04a0->func_0204d8e4();
     Unk_027e0504_get()->func_020536c0();

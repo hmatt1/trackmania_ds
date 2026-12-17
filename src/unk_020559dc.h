@@ -16,7 +16,7 @@ extern "C" Unk_020fbef4 data_020f56f4;
 struct elVisual3d : Unk_020578d4 {
     Unk_0203fb84_T<Unk_020578d4> unk_14;  // the next one (the frame code draws the chain)
     Unk_0203fb84_T<Unk_020578d4> unk_18;
-    Unk_020069b8_T<Unk_020f35f0> unk_1C;  // its model's handle
+    NameId<GraphicsNames> unk_1C;  // its model's handle
     MtxFx43 unk_20;
     fx32 unk_50;
     fx32 unk_54;

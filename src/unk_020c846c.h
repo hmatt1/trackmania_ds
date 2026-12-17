@@ -79,8 +79,8 @@ struct SavedTrackScreen : MenuScreen {
     Unk_Ptr<Unk_0208e034> unk_E8;
     u8 unk_EC;
     u32 unk_F0;
-    Unk_0203fb84_T<Unk_02057d90> unk_F4;
-    Unk_0203fb84_T<Unk_02057d90> unk_F8;
+    Unk_0203fb84_T<Layer> unk_F4;
+    Unk_0203fb84_T<Layer> unk_F8;
     Unk_020c846c_Name unk_FC[60];  // the entries' names
 
     SavedTrackScreen(u32 index);

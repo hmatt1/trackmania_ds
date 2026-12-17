@@ -1,6 +1,6 @@
 // 0x02069814..0x0206daa8 (.text), 0x020df910..0x020dfbe0 (.data), 0x020fbde8 (.bss): one translation unit, Thumb.
 //
-// Unk_020df9c0, the objects of the 12th table (Unk_020f57b8, tag Unk_020f35f0): a collision mesh loaded from
+// CollisionMesh, the objects of the 12th table (CollisionMeshTable, tag GraphicsNames): a collision mesh loaded from
 // "graphics/<name>.hzc" (the name without a trailing "_dup"): vertices (unk_14, a copy in unk_20), triangles
 // (unk_2C), a material index per triangle (unk_44) and the materials (unk_50: a name and a table of typed values
 // parsed from "type(name)=value, ..."), the triangles' normals (unk_E8, and as s16 in unk_F4), and a uniform grid
@@ -20,7 +20,8 @@
 #include "unk_020f5728.h"
 
 // The 12th table (its other functions are in the object at 0x0205e334).
-UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
+// EVIDENCE: its loader (CollisionMeshTable::create) reads "graphics/<name>.hzc". Was Unk_020f57b8.
+UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 
 #include "unk_020df9c0.h"
 
@@ -29,29 +30,29 @@ static u32 data_020fbde8;
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h) and the base's slots, as in src/unk_02055e14.cpp.
 template <class Tag>
-inline Unk_0204ce98_T<Tag>::~Unk_0204ce98_T() {}
+inline Resource<Tag>::~Resource() {}
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::vf1() { return TRUE; }
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::vf6() { return unk_10; }
 
-Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f35f0> > Unk_020f57b8::create(const Unk_020069b8_T<Unk_020f35f0>& k, BOOL) {
-    Unk_0203fb84_T<Unk_020df9c0> p = new Unk_020df9c0();
-    BOOL ok = p->vf7(const_cast<Unk_020069b8_T<Unk_020f35f0>&>(k).func_020444e4());
+Unk_0203fb84_T<Resource<GraphicsNames> > CollisionMeshTable::create(const NameId<GraphicsNames>& k, BOOL) {
+    Unk_0203fb84_T<CollisionMesh> p = new CollisionMesh();
+    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
-        Unk_020df9c0* o = p.ptr;
-        o->unk_08 = 1;
+        CollisionMesh* o = p.ptr;
+        o->loaded = 1;
         o->vf4();
     }
     return p.ptr;
 }
 
-static BOOL func_02069b0c(u32* cell, Unk_020df9c0* o);
+static BOOL func_02069b0c(u32* cell, CollisionMesh* o);
 
-void Unk_020df9c0::func_0206b83c(const Unk_02069814_Seg* p, std::vector<u32>* out) {
+void CollisionMesh::func_0206b83c(const Unk_02069814_Seg* p, std::vector<u32>* out) {
     if (unk_C8 != 0) {
         unk_CC = out;
         Unk_02069814_Vtx e;
@@ -110,7 +111,7 @@ void Unk_020df9c0::func_0206b83c(const Unk_02069814_Seg* p, std::vector<u32>* ou
     }
 }
 
-void Unk_020df9c0::func_0206b73c(const Unk_02069814_Sphere* p, std::vector<u32>* out) {
+void CollisionMesh::func_0206b73c(const Unk_02069814_Sphere* p, std::vector<u32>* out) {
     if (unk_C8 != 0) {
         Unk_02069814_Vtx lo;
         lo.x = p->unk_00.x;
@@ -146,7 +147,7 @@ void Unk_020df9c0::func_0206b73c(const Unk_02069814_Sphere* p, std::vector<u32>*
 }
 
 // Debug drawing: the grid's lines in the 7x7x7 cells around p, through data_020f5728.
-void Unk_020df9c0::func_0206b42c(const VecFx32* p) {
+void CollisionMesh::func_0206b42c(const VecFx32* p) {
     if (data_020f5728 == 0) {
         data_020f5728 = new Unk_020f5728();
     }
@@ -261,7 +262,7 @@ void Unk_020df9c0::func_0206b42c(const VecFx32* p) {
     }
 }
 
-void Unk_020df9c0::func_0206b3dc(u32 x, u32 y, u32 z) {
+void CollisionMesh::func_0206b3dc(u32 x, u32 y, u32 z) {
     if (unk_C8 == 0) {
         u32 n = x * y * z;
         unk_C8 = new u16[n];
@@ -274,11 +275,11 @@ void Unk_020df9c0::func_0206b3dc(u32 x, u32 y, u32 z) {
     }
 }
 
-Unk_020df9c0::Unk_020df9c0() : unk_C8(0), unk_130(0) {
+CollisionMesh::CollisionMesh() : unk_C8(0), unk_130(0) {
     MTX_Identity43(&unk_100);
 }
 
-Unk_020df9c0::~Unk_020df9c0() {
+CollisionMesh::~CollisionMesh() {
     if (unk_C8 != 0) {
         delete[] unk_C8;
         unk_C8 = 0;
@@ -288,12 +289,12 @@ Unk_020df9c0::~Unk_020df9c0() {
 #pragma auto_inline off
 // REVISIT: the ROM calls these empty functions (from func_0206b07c and func_0206ad28); the pragma stands for
 // whatever kept them out of line.
-BOOL Unk_020df9c0::func_0206b10c(u32, u32) { return FALSE; }
+BOOL CollisionMesh::func_0206b10c(u32, u32) { return FALSE; }
 
-void Unk_020df9c0::func_0206b108() {}
+void CollisionMesh::func_0206b108() {}
 #pragma auto_inline reset
 
-void Unk_020df9c0::func_0206b07c(u32 x, u32 y, u32 z) {
+void CollisionMesh::func_0206b07c(u32 x, u32 y, u32 z) {
     func_0206b108();
     func_0206a928();
     if (unk_C8 != 0) {
@@ -307,7 +308,7 @@ void Unk_020df9c0::func_0206b07c(u32 x, u32 y, u32 z) {
 // REVISIT: the name's copy is a C99 variable-length array (the ROM's sp adjustment with an 8-byte header is mwcc's
 // VLA); whether the original turned c99 on for this function or for the whole file is not known.
 #pragma c99 on
-BOOL Unk_020df9c0::vf7(const char* name) {
+BOOL CollisionMesh::load(const char* name) {
     u32 len = strlen(name);
     char buf[len + 1];
     memset(buf, 0, len + 1);
@@ -355,7 +356,7 @@ BOOL Unk_020df9c0::vf7(const char* name) {
 }
 #pragma c99 reset
 
-void Unk_020df9c0::func_0206ad28(const MtxFx43* m, const MtxFx43* keep) {
+void CollisionMesh::func_0206ad28(const MtxFx43* m, const MtxFx43* keep) {
     u32 n = unk_14.size();
     for (u32 i = 0; i < n; i++) {
         MTX_MultVec43(&unk_14[i], m, &unk_14[i]);
@@ -366,7 +367,7 @@ void Unk_020df9c0::func_0206ad28(const MtxFx43* m, const MtxFx43* keep) {
     unk_130 = 1;
 }
 
-void Unk_020df9c0::func_0206abc0(const MtxFx43* m, const MtxFx43* keep) {
+void CollisionMesh::func_0206abc0(const MtxFx43* m, const MtxFx43* keep) {
     u32 n = unk_14.size();
     if (unk_20.size() != 0) {
         unk_14.clear();
@@ -382,7 +383,7 @@ void Unk_020df9c0::func_0206abc0(const MtxFx43* m, const MtxFx43* keep) {
     func_0206ad28(m, keep);
 }
 
-void Unk_020df9c0::func_0206a928() {
+void CollisionMesh::func_0206a928() {
     unk_E8.clear();
     unk_F4.clear();
     u32 n = unk_2C.size();
@@ -409,7 +410,7 @@ void Unk_020df9c0::func_0206a928() {
     }
 }
 
-BOOL Unk_020df9c0::func_0206a668(const u16* hdr, Unk_020dd150* f) {
+BOOL CollisionMesh::func_0206a668(const u16* hdr, Unk_020dd150* f) {
     if (hdr[3] != 0) {
         unk_44.resize(hdr[2]);
         if (f->vf3(&unk_44[0], hdr[2] * 2)) {
@@ -432,7 +433,7 @@ BOOL Unk_020df9c0::func_0206a668(const u16* hdr, Unk_020dd150* f) {
                 if (vlen != 0) {
                     f->vf3(&values.at(0), vlen);
                 }
-                m.unk_00.func_020443bc(name.c_str());
+                m.unk_00.assign(name.c_str());
                 func_0206a1c4(t, values.c_str());
             }
             return TRUE;
@@ -492,7 +493,7 @@ static inline void Unk_copy(std::string& d, const char* s, u32 n) {
     d.resize(n);
 }
 
-void Unk_020df9c0::func_0206a1c4(Unk_020dfa24* t, const char* str) {
+void CollisionMesh::func_0206a1c4(Unk_020dfa24* t, const char* str) {
     const char* s = str;
     std::string type;
     std::string name;
@@ -546,9 +547,9 @@ void Unk_020df9c0::func_0206a1c4(Unk_020dfa24* t, const char* str) {
     }
 }
 
-static BOOL func_02069be4(u32* cell, Unk_020df9c0* o);
+static BOOL func_02069be4(u32* cell, CollisionMesh* o);
 
-void Unk_020df9c0::func_02069ca8(const u32* dims) {
+void CollisionMesh::func_02069ca8(const u32* dims) {
     u32 n = unk_14.size();
     Unk_02069814_Vtx min = unk_14[0];
     Unk_02069814_Vtx max = unk_14[0];
@@ -648,7 +649,7 @@ void Unk_020df9c0::func_02069ca8(const u32* dims) {
 // REVISIT: the ROM calls this from func_02069ca8 (and passes no pointer to it), so something kept it out of line;
 // the pragma stands for it.
 #pragma auto_inline off
-static BOOL func_02069be4(u32* cell, Unk_020df9c0* o) {
+static BOOL func_02069be4(u32* cell, CollisionMesh* o) {
     u16 k = (u16)o->unk_BC.size();
     o->unk_BC.resize(k + 1);
     // REVISIT: the index in separate statements, only so that the compiler does not factor nx out (as the ROM).
@@ -665,7 +666,7 @@ static BOOL func_02069be4(u32* cell, Unk_020df9c0* o) {
 }
 #pragma auto_inline reset
 
-static BOOL func_02069b0c(u32* cell, Unk_020df9c0* o) {
+static BOOL func_02069b0c(u32* cell, CollisionMesh* o) {
     u32* d = o->unk_5C.unk_00;
     if (cell[0] < d[0] && cell[1] < d[1] && cell[2] < d[2]) {
         // REVISIT: the cells' pointer moved by the index and the index in separate statements, only for the ROM's
@@ -696,7 +697,7 @@ static BOOL func_02069b0c(u32* cell, Unk_020df9c0* o) {
     return TRUE;
 }
 
-void Unk_020df9c0::func_02069824() {
+void CollisionMesh::func_02069824() {
     u32 n = unk_2C.size();
     unk_E8.reserve(n);
     unk_F4.reserve(n * 3);
@@ -723,13 +724,13 @@ void Unk_020df9c0::func_02069824() {
     }
 }
 
-void Unk_020df9c0::vf10() {}
+void CollisionMesh::vf10() {}
 
-void Unk_020df9c0::vf4() {}
+void CollisionMesh::vf4() {}
 
-void Unk_020df9c0::vf3() {}
+void CollisionMesh::vf3() {}
 
-void Unk_020df9c0::vf2() {}
+void CollisionMesh::vf2() {}
 
 // ======== ITCM (0x01ff99c0 .. 0x01ff9d5c) ========
 // The box query: the triangles of the grid's cells that the box lo..hi (taken through unk_100 when unk_130 is set)
@@ -739,7 +740,7 @@ void Unk_020df9c0::vf2() {}
 // REVISIT: inline wrapper puts resize's inner int2type temporary after push_back's (0x73 vs 0x72), as in the ROM.
 static inline void func_01ff99c0_resize(std::vector<u32>* v, u32 m) { v->resize(m); }
 
-extern "C" void func_01ff99c0(Unk_020df9c0* o, const VecFx32* lo_, const VecFx32* hi_, std::vector<u32>* out) {
+extern "C" void func_01ff99c0(CollisionMesh* o, const VecFx32* lo_, const VecFx32* hi_, std::vector<u32>* out) {
     if (o->unk_C8 != 0) {
         Unk_02069814_Vtx lo;
         lo.x = lo_->x;

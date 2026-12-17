@@ -13,7 +13,7 @@ CameraTriggerPart::CameraTriggerPart(Unk_020a6154* base, const char* name, const
     trigger->func_020a6104(1);
 }
 
-void CameraTriggerPart::setCameraName(const Unk_020069b8_T<Unk_020f35fc>& id) {
+void CameraTriggerPart::setCameraName(const NameId<Unk_020f35fc>& id) {
     mode = 0;
     cameraName = id;
 }

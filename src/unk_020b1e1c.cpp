@@ -71,7 +71,7 @@ extern "C" Unk_Ptr<Unk_02090a08> func_020b218c(RaceHud* p) {
 
 void Unk_020b2228::func_020b1f04(int mode) {
     Unk_020ffc08* fonts = data_020ffc08;
-    Unk_0203fb84_T<Unk_02057d90> unused = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
     bool second = mode == 1;
     Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
     unk_0C = func_02091010(fonts, "", 0x80000, 0x70000, 0, 1, 0, 0xfc000);

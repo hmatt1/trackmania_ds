@@ -176,7 +176,7 @@ VehicleConfig::~VehicleConfig() {
 // EVIDENCE: reads "config/vehicles": globals "carParams" and "surfaceParams". Was func_020a8828.
 void VehicleConfig::loadParams() {
     RaceSetup* list = raceSetup;
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/vehicles"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName("config/vehicles"));
     LuaRef carTable = script->getGlobal("carParams");
     carParams.reserve(carTable.count());
     for (LuaRef key = carTable.first(); key.type != 0; key = carTable.next(key)) {

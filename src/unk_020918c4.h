@@ -1,5 +1,5 @@
 // Unk_020918c4 (src/unk_020912f8.cpp): what the graphics manager makes from the pool data_020ffc18
-// ("dsVisual2dTileMapContextExtended", 0x30 bytes) for BG 2 of each screen (Unk_020dd464::unk_904). It keeps a
+// ("dsVisual2dTileMapContextExtended", 0x30 bytes) for BG 2 of each screen (GraphicsManager::unk_904). It keeps a
 // bitmap of 256x192 pixels, one byte each, as 8x8 tiles of 64 bytes in 32 columns (unk_20), a screen that shows the
 // tiles in order (unk_1C) and an extended palette (unk_24), and copies what changed to VRAM once a frame
 // (func_02091624). Sprites' cells are drawn into it (func_020913ac).

@@ -1,6 +1,6 @@
 // 0x02053d2c..0x020559dc (.text), 0x020dd9d4..0x020ddd6c (.data): one translation unit, Thumb.
 //
-// Unk_02054d08, the objects of the table Unk_020f56d4: a model loaded by name from "graphics/<name>" (.nsbmd, and
+// Model, the objects of the table ModelTable: a model loaded by name from "graphics/<name>" (.nsbmd, and
 // .nsbta/.nsbma when they exist), its textures bound from Unk_020fc150, its materials' colours set from the manager
 // (data_027e04a0) and its bounding sphere (unk_58..unk_64). The object's functions come in the reverse of their
 // order here, then the copies (std::string's, the vector's, the bases' inline functions) and the thunks.
@@ -162,7 +162,7 @@ void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 #include "unk_020fc150.h"
 #include "unk_020fc1b0.h"
 extern "C" Unk_020fc1b0* data_020fc1b0;
-extern "C" Unk_020dd464* data_027e04a0;
+extern "C" GraphicsManager* data_027e04a0;
 
 static inline Unk_020fc1b0* getUnk_020fc1b0() {
     if (data_020fc1b0 == 0) {
@@ -173,20 +173,20 @@ static inline Unk_020fc1b0* getUnk_020fc1b0() {
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>
-inline Unk_0204ce98_T<Tag>::~Unk_0204ce98_T() {}
+inline Resource<Tag>::~Resource() {}
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::vf1() { return TRUE; }
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::vf6() { return unk_10; }
 
-Unk_02054d08::Unk_02054d08(u8 flag)
+Model::Model(u8 flag)
     : unk_20(0), unk_24(0), unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_3C(0), unk_40(0), unk_44(0), unk_45(0),
       unk_46(0), unk_48(-1), unk_4C(-1), unk_50(-1), unk_54(0), unk_55(flag), unk_58(0), unk_5C(0), unk_60(0),
       unk_64(0), unk_68(0), unk_69(0) {}
 
-Unk_02054d08::~Unk_02054d08() {
+Model::~Model() {
     Unk_020f5720* fs = data_020f5720;
     if (unk_48 != -1) {
         fs->vf8(unk_48);
@@ -206,14 +206,14 @@ Unk_02054d08::~Unk_02054d08() {
     delete[] (u8*)unk_40;
 }
 
-Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f35f0> > Unk_020f56d4::create(const Unk_020069b8_T<Unk_020f35f0>& k, BOOL) {
+Unk_0203fb84_T<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>& k, BOOL) {
     u8 flag = 0;
-    if (strstr(const_cast<Unk_020069b8_T<Unk_020f35f0>&>(k).func_020444e4(), "texturebatch") != 0 ||
-        strstr(const_cast<Unk_020069b8_T<Unk_020f35f0>&>(k).func_020444e4(), "textureBatch") != 0) {
+    if (strstr(const_cast<NameId<GraphicsNames>&>(k).c_str(), "texturebatch") != 0 ||
+        strstr(const_cast<NameId<GraphicsNames>&>(k).c_str(), "textureBatch") != 0) {
         flag = 1;
     }
-    Unk_0203fb84_T<Unk_02054d08> p = new Unk_02054d08(flag);
-    BOOL ok = p->vf7(const_cast<Unk_020069b8_T<Unk_020f35f0>&>(k).func_020444e4());
+    Unk_0203fb84_T<Model> p = new Model(flag);
+    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
         p->func_02054d08_a();
@@ -221,11 +221,11 @@ Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f35f0> > Unk_020f56d4::create(const Unk_020
     return p.ptr;
 }
 
-void Unk_02054d08::vf0() {}
+void Model::vf0() {}
 
-BOOL Unk_02054d08::vf1() { return FALSE; }
+BOOL Model::vf1() { return FALSE; }
 
-BOOL Unk_02054d08::vf7(const char* name) {
+BOOL Model::load(const char* name) {
     std::string path(name);
     path.insert(0, "graphics/");
     if (strstr(name, "cars") != 0) {
@@ -260,7 +260,7 @@ BOOL Unk_02054d08::vf7(const char* name) {
     return FALSE;
 }
 
-BOOL Unk_02054d08::func_02054aec(std::string path, const char* ext, void** out) {
+BOOL Model::func_02054aec(std::string path, const char* ext, void** out) {
     path += ext;
     Unk_020dd150* f = data_020f5720->vf0(path.c_str(), 1);
     if (f->vf2()) {
@@ -279,7 +279,7 @@ BOOL Unk_02054d08::func_02054aec(std::string path, const char* ext, void** out) 
     return FALSE;
 }
 
-BOOL Unk_02054d08::func_02054908(std::string path, const char* ext) {
+BOOL Model::func_02054908(std::string path, const char* ext) {
     path += ext;
     Unk_020dd150* f = data_020f5720->vf0(path.c_str(), 1);
     if (f->vf2()) {
@@ -344,15 +344,15 @@ BOOL Unk_02054d08::func_02054908(std::string path, const char* ext) {
     return FALSE;
 }
 
-extern "C" void func_020548cc(Unk_0204ce98_T<Unk_020f35f0>* p) {
-    Unk_02054d08* o = static_cast<Unk_02054d08*>(p);
+extern "C" void func_020548cc(Resource<GraphicsNames>* p) {
+    Model* o = static_cast<Model*>(p);
     if (o->unk_28 != 0 && --o->unk_28 == 0) {
         o->unk_14.clear();
     }
 }
 
-extern "C" void func_020548b4(Unk_0204ce98_T<Unk_020f35f0>* p) {
-    Unk_02054d08* o = static_cast<Unk_02054d08*>(p);
+extern "C" void func_020548b4(Resource<GraphicsNames>* p) {
+    Model* o = static_cast<Model*>(p);
     if (++o->unk_28 == 1) {
         o->func_02053f14();
     }
@@ -362,7 +362,7 @@ static inline GXRgb Unk_toRgb(const Unk_020dd464_7B8& c) {
     return GX_RGB(c.unk_00 / 132, c.unk_04 / 132, c.unk_08 / 132);
 }
 
-void Unk_02054d08::func_020543ac() {
+void Model::func_020543ac() {
     Unk_020dd464_7B8 amb(0x11f, 0x11f, 0x11f, 0x1000);
     Unk_020dd464_7B8 diff(0x9ec, 0x9ec, 0x9ec, 0x1000);
     Unk_020dd464_7B8 spec;
@@ -426,7 +426,7 @@ void Unk_02054d08::func_020543ac() {
     }
 }
 
-BOOL Unk_02054d08::func_02053f14() {
+BOOL Model::func_02053f14() {
     if (unk_55 != 0) {
         return FALSE;
     }
@@ -515,16 +515,16 @@ BOOL Unk_02054d08::func_02053f14() {
     return TRUE;
 }
 
-u8 Unk_02054d08::func_02053f00(const NNSG3dResFileHeader* file) {
+u8 Model::func_02053f00(const NNSG3dResFileHeader* file) {
     if (file == 0) {
         return 0;
     }
     return ((NNSG3dResMdlSet*)Unk_firstBlock(file))->dict.numEntry;
 }
 
-void* Unk_02054d08::func_02053efc() { return unk_34; }
+void* Model::func_02053efc() { return unk_34; }
 
-u32 Unk_02054d08::func_02053ea4() {
+u32 Model::func_02053ea4() {
     if (unk_34 != 0) {
         char name[16];
         MI_CpuClearFast(name, sizeof(name));
@@ -537,12 +537,12 @@ u32 Unk_02054d08::func_02053ea4() {
     return 0;
 }
 
-BOOL Unk_02054d08::func_02053ea0(u8 a, u32 b, u16* c, u16 n) { return FALSE; }
+BOOL Model::func_02053ea0(u8 a, u32 b, u16* c, u16 n) { return FALSE; }
 
-// REVISIT: vf7 is its only caller and the compiler would inline it there; the ROM calls it. The pragma stands for
+// REVISIT: load is its only caller and the compiler would inline it there; the ROM calls it. The pragma stands for
 // whatever kept it out of line in the original (as in unk_0203df5c.cpp).
 #pragma auto_inline off
-void Unk_02054d08::func_02053e4c() {
+void Model::func_02053e4c() {
     NNSG3dResMdlSet* set = unk_30;
     if (set != 0) {
         unk_20 = NNS_G3dGetMdlByIdx(set, 0);
@@ -563,8 +563,8 @@ void Unk_02054d08::func_02053e4c() {
 }
 #pragma auto_inline reset
 
-extern "C" void func_02053e08(Unk_0204ce98_T<Unk_020f35f0>* p) {
-    Unk_02054d08* o = static_cast<Unk_02054d08*>(p);
+extern "C" void func_02053e08(Resource<GraphicsNames>* p) {
+    Model* o = static_cast<Model*>(p);
     if (o->unk_34 != 0) {
         DC_FlushRange(o->unk_34, o->unk_38);
     }
@@ -573,12 +573,12 @@ extern "C" void func_02053e08(Unk_0204ce98_T<Unk_020f35f0>* p) {
     o->unk_34 = 0;
 }
 
-void Unk_02054d08::vf10() {}
-void Unk_02054d08::vf4() {}
-void Unk_02054d08::vf3() {}
-void Unk_02054d08::vf2() {}
+void Model::vf10() {}
+void Model::vf4() {}
+void Model::vf3() {}
+void Model::vf2() {}
 
 // REVISIT: defined for this tag only, last in the file, so that its code comes with the base's destructors as in the
 // ROM; a member template definition puts it with vf1 and vf6. How the original defined it is not known.
 template <>
-void Unk_020ddadc_T<Unk_020f35f0>::vf0() {}
+void FileResource<GraphicsNames>::vf0() {}

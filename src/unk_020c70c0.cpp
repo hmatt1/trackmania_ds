@@ -32,8 +32,8 @@ Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
 // real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 int func_0208a368(const char* a, const char* b);
-u32 func_02057a08(Unk_02057d90* p);
-Unk_0203fb84_T<Unk_020578d4>* func_02057a0c(Unk_02057d90* p);
+u32 func_02057a08(Layer* p);
+Unk_0203fb84_T<Unk_020578d4>* func_02057a0c(Layer* p);
 }
 
 // A text by its name (data_020ffbe0's).
@@ -71,7 +71,7 @@ void SavedTrackScreen::enter(int arg) {
         unk_D0 = arg;
     }
     if (arg == 0x56 || arg == 0x55 || arg == 0x97) {
-        Unk_020dd5c8* m = data_020e54c4;
+        GraphicsManagerBase* m = graphicsManager;
         func_020c8120();
         m->vf78(1);
     }
@@ -89,7 +89,7 @@ void SavedTrackScreen::leave(int arg) {
     unk_DC = (Unk_0208fd8c*)0;
     MenuScreen::leave(arg);
     if (arg == 0x55 || arg == 0x56) {
-        Unk_020dd5c8* m = data_020e54c4;
+        GraphicsManagerBase* m = graphicsManager;
         func_020c8048();
         m->vf78(0);
     }
@@ -118,9 +118,9 @@ void SavedTrackScreen::func_020c8048() {
     data_020f35e0->func_0203e970();
     data_020f35e0->func_0203e490(0, unk_F4.ptr, unk_F8.ptr);
     unk_F4.ptr->unk_2C = 1;
-    unk_F4 = (Unk_02057d90*)0;
+    unk_F4 = (Layer*)0;
     unk_F8.ptr->unk_2C = 1;
-    unk_F8 = (Unk_02057d90*)0;
+    unk_F8 = (Layer*)0;
 }
 #pragma auto_inline reset
 

@@ -120,7 +120,7 @@ struct CarAudio {
     CarAudio();
 };
 
-struct Unk_020dd5c8;
+struct GraphicsManagerBase;
 
 extern "C" {
 extern RaceTrack* raceTrack;
@@ -138,7 +138,9 @@ extern Unk_020a79ac* data_020ffca4;
 // be reversed). If a header change moves them in .bss, reorder these three definitions first.
 // EVIDENCE: holds the VehicleAndTrackNames src/unk_02092e38.cpp news (and deletes); a word here. Was data_020e54c8.
 u32 vehicleAndTrackNames;
-Unk_020dd5c8* data_020e54c4;  // the graphics manager (src/unk_02046e5c.cpp)
+// EVIDENCE: set to the GraphicsManager by its root's constructor (src/unk_02046e5c.cpp); every caller of the
+//   manager's slots reads it. Was data_020e54c4.
+GraphicsManagerBase* graphicsManager;
 Unk_020e54c0* data_020e54c0;
 }
 

@@ -139,7 +139,7 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
     fx32 step;
     Unk_020ffc08* fonts;
     fonts = Unk_020c6010_fonts();
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     unk_00 = new Unk_02090a08(layer, 0);
     unk_04 = new Unk_02090a08(layer, 1);
     unk_1F9 = 1;
@@ -210,7 +210,7 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
 }
 
 void Unk_020c6ffc::func_020c6468() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     unk_00 = 0;
     unk_04 = 0;
     for (int i = 0; i < 4; i++) {

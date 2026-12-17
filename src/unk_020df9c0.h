@@ -1,4 +1,4 @@
-// The collision mesh of the 12th table (src/unk_02069814.cpp): Unk_020df9c0 and its parts. The shape of type 2
+// The collision mesh of the 12th table (src/unk_02069814.cpp): CollisionMesh and its parts. The shape of type 2
 // (src/unk_0206daa8.cpp) reads it. Include after src/unk_02046e5c.h (which has no include guard).
 #ifndef UNK_020DF9C0_H
 #define UNK_020DF9C0_H
@@ -10,7 +10,7 @@
 #include "unk_020dd150.h"
 #include "unk_0207ea1c.h"
 
-typedef Unk_020069b8_T<Unk_020f35fc> Unk_02069814_Id;
+typedef NameId<Unk_020f35fc> Unk_02069814_Id;
 
 // A typed value of a material's table: the name's id and the value.
 template <class V>
@@ -76,7 +76,7 @@ struct Unk_02069814_Mat {
 
 extern "C" BOOL func_02079064(const VecFx32* p, const VecFx32* tri);
 
-struct Unk_020df9c0;
+struct CollisionMesh;
 // A sphere (the box query's argument) and a segment (the segment query's: a start, a direction and a length).
 struct Unk_02069814_Sphere {
     VecFx32 unk_00;
@@ -89,8 +89,10 @@ struct Unk_02069814_Seg {
 };
 // The ITCM query (another object's): the grid's cells in a box. The one along a segment is func_01ffc950
 // (src/unk_0207ea1c.h).
-extern "C" void func_01ff99c0(Unk_020df9c0* o, const VecFx32* lo, const VecFx32* hi, std::vector<u32>* out);
-struct Unk_020df9c0 : Unk_020ddadc_T<Unk_020f35f0> {
+extern "C" void func_01ff99c0(CollisionMesh* o, const VecFx32* lo, const VecFx32* hi, std::vector<u32>* out);
+// EVIDENCE: load reads "graphics/<name>.hzc": vertices, triangles, materials and a grid of cells, which the
+//   collision queries walk (src/unk_02069814.cpp); CollisionMeshTable's object. Was Unk_020df9c0.
+struct CollisionMesh : FileResource<GraphicsNames> {
     std::vector<Unk_02069814_Vtx> unk_14;
     std::vector<Unk_02069814_Vtx> unk_20;
     std::vector<Unk_02069814_Tri> unk_2C;
@@ -108,12 +110,12 @@ struct Unk_020df9c0 : Unk_020ddadc_T<Unk_020f35f0> {
     MtxFx43 unk_100;
     u8 unk_130;
 
-    Unk_020df9c0();
-    virtual ~Unk_020df9c0();
+    CollisionMesh();
+    virtual ~CollisionMesh();
     virtual void vf2();
     virtual void vf3();
     virtual void vf4();
-    virtual BOOL vf7(const char* name);
+    virtual BOOL load(const char* name);
     virtual void vf10();
 
     void func_02069824();

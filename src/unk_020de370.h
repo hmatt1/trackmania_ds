@@ -29,15 +29,15 @@ struct Unk_0205cc88 {
 };
 
 struct Unk_020de370_Attr {
-    Unk_020069b8_T<Unk_020f35f4> unk_00;
+    NameId<XmlNames> unk_00;
     std::string unk_04;
 };
 
 struct Unk_020de370 : Unk_0205cc88 {
-    Unk_020069b8_T<Unk_020f35f4> unk_14;
+    NameId<XmlNames> unk_14;
     std::vector<Unk_020de370_Attr> unk_18;
 
-    const char* func_0205be40(const Unk_020069b8_T<Unk_020f35f4>& key) const;
+    const char* func_0205be40(const NameId<XmlNames>& key) const;
 };
 
 struct Unk_0205c594 {

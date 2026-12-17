@@ -13,8 +13,8 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
 // The 12th table (its other functions are in the objects at 0x0205e334 and 0x02069814).
-UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
-typedef Unk_0204c114_T<Unk_020f57b8> Unk_020f57b8_Table;
+UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
+typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 #include "unk_0205e334.h"
 #include "unk_020df9c0.h"
 #include "unk_020f5728.h"
@@ -102,10 +102,10 @@ static inline Unk_020f5728* Unk_020f5728_get() {
     return data_020f5728;
 }
 
-static inline Unk_020df9c0* Unk_0206e6c4_mesh(Unk_0206e6c4* s) { return (Unk_020df9c0*)s->unk_54.p.ptr; }
+static inline CollisionMesh* Unk_0206e6c4_mesh(Unk_0206e6c4* s) { return (CollisionMesh*)s->unk_54.p.ptr; }
 
-Unk_0206e6c4::Unk_0206e6c4(Unk_020069b8_T<Unk_020f35f0> k, u32 v) : Unk_020dea38(2, v), unk_50(k) {
-    unk_54 = Unk_020f57b8_Table::Single::getInstance()->func_0204c114(unk_50, 0);
+Unk_0206e6c4::Unk_0206e6c4(NameId<GraphicsNames> k, u32 v) : Unk_020dea38(2, v), unk_50(k) {
+    unk_54 = CollisionMeshResourceTable::Single::getInstance()->get(unk_50, 0);
     std::vector<Unk_02069814_Mat>& mats = Unk_0206e6c4_mesh(this)->unk_50;
     u32 n = mats.size();
     for (u32 i = 0; i < n; i++) {
@@ -119,11 +119,11 @@ Unk_0206e6c4::~Unk_0206e6c4() {}
 BOOL Unk_0206e6c4::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
     Unk_0205d438_Hit* ph;
     u32 best_i;
-    Unk_020df9c0* m;
+    CollisionMesh* m;
     u32 n;
     s16* nrm;
     Unk_02069814_Tri* tris;
-    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->loaded) {
         m = Unk_0206e6c4_mesh(this);
         data_020fbe2c.clear();
         m->func_0206b83c((const Unk_02069814_Seg*)seg, &data_020fbe2c);
@@ -192,32 +192,32 @@ BOOL Unk_0206e6c4::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
 }
 
 void Unk_0206e6c4::func_0206dd68(u32 a, u32 b) {
-    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->loaded) {
         Unk_0206e6c4_mesh(this)->func_0206abc0((const MtxFx43*)a, (const MtxFx43*)b);
     }
 }
 
 void Unk_0206e6c4::vf3(u32 a, u32 b) {
-    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->loaded) {
         Unk_0206e6c4_mesh(this)->func_0206ad28((const MtxFx43*)a, (const MtxFx43*)b);
     }
 }
 
 void Unk_0206e6c4::vf4(u32 a, u32 b) {
-    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->loaded) {
         Unk_0206e6c4_mesh(this)->func_0206b10c(a, b);
     }
 }
 
 void Unk_0206e6c4::vf5(u32 a, u32 b, u32 c) {
-    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->loaded) {
         Unk_0206e6c4_mesh(this)->func_0206b07c(a, b, c);
     }
 }
 
 void Unk_0206e6c4::vf8(u32 a, u32 b) {
     const VecFx32* p = (const VecFx32*)a;
-    Unk_020df9c0* m = Unk_0206e6c4_mesh(this);
+    CollisionMesh* m = Unk_0206e6c4_mesh(this);
     u16 n = m->unk_2C.size();
     Unk_02069814_Tri* t = &*m->unk_2C.begin();
     Unk_02069814_Vtx* v = &*m->unk_14.begin();
@@ -319,9 +319,9 @@ BOOL func_01ffa424(const Unk_0205d438_Seg* seg, Unk_02069814_Vtx e1_, Unk_020698
 
 BOOL Unk_0206e6c4::vf9(std::vector<Unk_020deacc_Seg>* segs, VecFx32* lo, VecFx32* hi) {
     BOOL ret = FALSE;
-    Unk_020df9c0* m = Unk_0206e6c4_mesh(this);
+    CollisionMesh* m = Unk_0206e6c4_mesh(this);
     u32 n = segs->size();
-    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08 && n != 0) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->loaded && n != 0) {
         data_020fbe2c.clear();
         func_01ff99c0(m, lo, hi, &data_020fbe2c);
         Unk_0205d438_Hit h;

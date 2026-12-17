@@ -1,6 +1,6 @@
 // 0x02058474..0x0205ae14 (.text), 0x020de268..0x020de4f0 (.data): one translation unit, Thumb with ARM parts.
 //
-// Unk_020598f8, the objects of the table Unk_020f56cc (tag Unk_020f35f0): "graphics/<name>.pvs" read as XML (the
+// PvsData, the objects of the table PvsTable (tag GraphicsNames): "graphics/<name>.pvs" read as XML (the
 // reader data_020f572c, made for the file and deleted after it). <pvs> holds <sets count=n> of <Set name=model>
 // (unk_20: the model names, prefixed with the file's directory), <viewVolume> (a matrix from Translate/Up/Dir/
 // Lateral, six planes from it, and the models visible and streamed from inside: VisibleSet, Streaming) and
@@ -20,19 +20,19 @@
 #include "unk_020f5720.h"
 
 extern "C" Unk_0205ca80* data_020f572c;
-extern "C" Unk_020dd464* data_027e04a0;
+extern "C" GraphicsManager* data_027e04a0;
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h) and the base's slots, as in src/unk_02055e14.cpp
 // (vf0 is src/unk_02054d08.cpp's explicit specialization for this tag).
 template <class Tag>
-inline Unk_0204ce98_T<Tag>::~Unk_0204ce98_T() {}
+inline Resource<Tag>::~Resource() {}
 
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::vf1() { return TRUE; }
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::vf6() { return unk_10; }
 
 // Stand-in (nothing calls it; the link drops it): the object's string pool has "vector::at index out of range"
 // between std::string's copies' strings and the bit vector's, which only a copy (a template function's instance) that
@@ -43,19 +43,19 @@ template <class T>
 void func_02058474_at(std::vector<T>& v) {
     v.at(0);
 }
-void func_02058474_standin(std::vector<Unk_020069b8_T<Unk_020f35f0> >& v) { func_02058474_at(v); }
+void func_02058474_standin(std::vector<NameId<GraphicsNames> >& v) { func_02058474_at(v); }
 
-Unk_020598f8::Unk_020598f8() : unk_68(0), unk_6C(0) {}
+PvsData::PvsData() : unk_68(0), unk_6C(0) {}
 
-Unk_020598f8::~Unk_020598f8() {}
+PvsData::~PvsData() {}
 
-Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f35f0> > Unk_020f56cc::create(const Unk_020069b8_T<Unk_020f35f0>& k, BOOL) {
-    Unk_0203fb84_T<Unk_020598f8> p = new Unk_020598f8();
-    BOOL ok = p->vf7(const_cast<Unk_020069b8_T<Unk_020f35f0>&>(k).func_020444e4());
+Unk_0203fb84_T<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& k, BOOL) {
+    Unk_0203fb84_T<PvsData> p = new PvsData();
+    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
-        Unk_020598f8* o = p.ptr;
-        o->unk_08 = 1;
+        PvsData* o = p.ptr;
+        o->loaded = 1;
         o->vf4();
     }
     return p.ptr;
@@ -65,7 +65,7 @@ Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f35f0> > Unk_020f56cc::create(const Unk_020
 // REVISIT: the rows read through a cast in a macro: an inline accessor (or references to the rows) gives other code
 // (the rows' addresses kept in registers, other stack slots). What the original read the rows with is not known.
 #define ROW(i) (*(const VecFx32*)m->m[i])
-void Unk_020598f8::func_02059520(const MtxFx43* m, Unk_020598f8_Set* s) {
+void PvsData::func_02059520(const MtxFx43* m, Unk_020598f8_Set* s) {
     Unk_020598f8_Vec hu(ROW(1).x >> 1, ROW(1).y >> 1, ROW(1).z >> 1);
     Unk_020598f8_Vec hd(ROW(2).x >> 1, ROW(2).y >> 1, ROW(2).z >> 1);
     Unk_020598f8_Vec hl(ROW(0).x >> 1, ROW(0).y >> 1, ROW(0).z >> 1);
@@ -105,26 +105,26 @@ void Unk_020598f8::func_02059520(const MtxFx43* m, Unk_020598f8_Set* s) {
 }
 #undef ROW
 
-void Unk_020598f8::func_020593fc(VecFx32* v, const std::vector<Unk_020de370_Attr>& attrs) {
+void PvsData::func_020593fc(VecFx32* v, const std::vector<Unk_020de370_Attr>& attrs) {
     for (u32 i = 0; i < attrs.size(); i++) {
-        if (attrs[i].unk_00 == Unk_020069b8_T<Unk_020f35f4>("x")) {
+        if (attrs[i].unk_00 == NameId<XmlNames>("x")) {
             // REVISIT: the pair through a pointer only so that the string's fields are read off it (+5, +12) as
             // in the ROM; with attrs[i].unk_04.c_str() the string's address is kept in a register.
             const Unk_020de370_Attr* a = &attrs[i];
             v->x = (fx32)((f32)atof(a->unk_04.c_str()) * 4096.0f);
         }
-        if (attrs[i].unk_00 == Unk_020069b8_T<Unk_020f35f4>("y")) {
+        if (attrs[i].unk_00 == NameId<XmlNames>("y")) {
             const Unk_020de370_Attr* a = &attrs[i];
             v->y = (fx32)((f32)atof(a->unk_04.c_str()) * 4096.0f);
         }
-        if (attrs[i].unk_00 == Unk_020069b8_T<Unk_020f35f4>("z")) {
+        if (attrs[i].unk_00 == NameId<XmlNames>("z")) {
             const Unk_020de370_Attr* a = &attrs[i];
             v->z = (fx32)((f32)atof(a->unk_04.c_str()) * 4096.0f);
         }
     }
 }
 
-BOOL Unk_020598f8::vf7(const char* name) {
+BOOL PvsData::load(const char* name) {
     std::string path(name);
     std::string dir;
     dir = path;
@@ -151,27 +151,27 @@ BOOL Unk_020598f8::vf7(const char* name) {
                 if (root == 0) {
                     return FALSE;
                 }
-                if (root->unk_14 != Unk_020069b8_T<Unk_020f35f4>("pvs")) {
+                if (root->unk_14 != NameId<XmlNames>("pvs")) {
                     delete root;
                     return FALSE;
                 }
-                std::vector<Unk_020069b8_T<Unk_020f35f0> > names;
+                std::vector<NameId<GraphicsNames> > names;
                 std::string str;
                 for (Unk_020de370* e = (Unk_020de370*)root->unk_04; e != 0; e = (Unk_020de370*)e->unk_08) {
-                    if (e->unk_14 == Unk_020069b8_T<Unk_020f35f4>("sets")) {
-                        const char* count = e->func_0205be40(Unk_020069b8_T<Unk_020f35f4>("count"));
+                    if (e->unk_14 == NameId<XmlNames>("sets")) {
+                        const char* count = e->func_0205be40(NameId<XmlNames>("count"));
                         if (count != 0) {
                             names.reserve(atoi(count));
                         }
                         for (Unk_020de370* c = (Unk_020de370*)e->unk_04; c != 0; c = (Unk_020de370*)c->unk_08) {
-                            if (c->unk_14 == Unk_020069b8_T<Unk_020f35f4>("Set")) {
-                                std::string s(c->func_0205be40(Unk_020069b8_T<Unk_020f35f4>("name")));
-                                names.push_back(Unk_020069b8_T<Unk_020f35f0>(s.c_str()));
+                            if (c->unk_14 == NameId<XmlNames>("Set")) {
+                                std::string s(c->func_0205be40(NameId<XmlNames>("name")));
+                                names.push_back(NameId<GraphicsNames>(s.c_str()));
                                 s.insert(0, dir);
-                                unk_20.push_back(Unk_020069b8_T<Unk_020f35f0>(s.c_str()));
+                                unk_20.push_back(NameId<GraphicsNames>(s.c_str()));
                             }
                         }
-                    } else if (e->unk_14 == Unk_020069b8_T<Unk_020f35f4>("viewVolume")) {
+                    } else if (e->unk_14 == NameId<XmlNames>("viewVolume")) {
                         Unk_020598f8_Set set;
                         VecFx32 scale;
                         // REVISIT: through a pointer only so that the compiler takes the matrix's address again at
@@ -186,18 +186,18 @@ BOOL Unk_020598f8::vf7(const char* name) {
                             set.unk_00.push_back(false);
                         }
                         for (Unk_020de370* c = (Unk_020de370*)e->unk_04; c != 0; c = (Unk_020de370*)c->unk_08) {
-                            if (c->unk_14 == Unk_020069b8_T<Unk_020f35f4>("Translate")) {
+                            if (c->unk_14 == NameId<XmlNames>("Translate")) {
                                 func_020593fc((VecFx32*)mtx->m[3], c->unk_18);
-                            } else if (c->unk_14 == Unk_020069b8_T<Unk_020f35f4>("Scale")) {
+                            } else if (c->unk_14 == NameId<XmlNames>("Scale")) {
                                 func_020593fc(&scale, c->unk_18);
-                            } else if (c->unk_14 == Unk_020069b8_T<Unk_020f35f4>("Up")) {
+                            } else if (c->unk_14 == NameId<XmlNames>("Up")) {
                                 func_020593fc((VecFx32*)mtx->m[1], c->unk_18);
-                            } else if (c->unk_14 == Unk_020069b8_T<Unk_020f35f4>("Dir")) {
+                            } else if (c->unk_14 == NameId<XmlNames>("Dir")) {
                                 func_020593fc((VecFx32*)mtx->m[2], c->unk_18);
-                            } else if (c->unk_14 == Unk_020069b8_T<Unk_020f35f4>("Lateral")) {
+                            } else if (c->unk_14 == NameId<XmlNames>("Lateral")) {
                                 func_020593fc((VecFx32*)mtx->m[0], c->unk_18);
-                            } else if (c->unk_14 == Unk_020069b8_T<Unk_020f35f4>("VisibleSet")) {
-                                Unk_020069b8_T<Unk_020f35f0> n(c->func_0205be40(Unk_020069b8_T<Unk_020f35f4>("name")));
+                            } else if (c->unk_14 == NameId<XmlNames>("VisibleSet")) {
+                                NameId<GraphicsNames> n(c->func_0205be40(NameId<XmlNames>("name")));
                                 bool found = false;
                                 u32 cnt = names.size();
                                 for (u32 i = 0; i < cnt && !found; i++) {
@@ -206,8 +206,8 @@ BOOL Unk_020598f8::vf7(const char* name) {
                                         set.unk_00[i] = true;
                                     }
                                 }
-                            } else if (c->unk_14 == Unk_020069b8_T<Unk_020f35f4>("Streaming")) {
-                                Unk_020069b8_T<Unk_020f35f0> n(c->func_0205be40(Unk_020069b8_T<Unk_020f35f4>("name")));
+                            } else if (c->unk_14 == NameId<XmlNames>("Streaming")) {
+                                NameId<GraphicsNames> n(c->func_0205be40(NameId<XmlNames>("name")));
                                 bool found = false;
                                 u32 cnt = names.size();
                                 for (u32 i = 0; i < cnt && !found; i++) {
@@ -220,8 +220,8 @@ BOOL Unk_020598f8::vf7(const char* name) {
                         }
                         func_02059520(mtx, &set);
                         unk_14.push_back(set);
-                    } else if (e->unk_14 == Unk_020069b8_T<Unk_020f35f4>("TextureBatch")) {
-                        unk_5C = e->func_0205be40(Unk_020069b8_T<Unk_020f35f4>("name"));
+                    } else if (e->unk_14 == NameId<XmlNames>("TextureBatch")) {
+                        unk_5C = e->func_0205be40(NameId<XmlNames>("name"));
                         unk_5C.insert(0, dir);
                         unk_6C = 1;
                     }
@@ -246,7 +246,7 @@ BOOL Unk_020598f8::vf7(const char* name) {
 
 #include <nitro/code32.h>
 
-void Unk_020598f8::func_02058484() {
+void PvsData::func_02058484() {
     u32 n = unk_20.size();
     for (u32 i = 0; i < n; i++) {
         unk_38[i] = unk_2C[i];
@@ -254,7 +254,7 @@ void Unk_020598f8::func_02058484() {
     }
     bool none = true;
     u32 cnt = unk_14.size();
-    const VecFx32& c = *(const VecFx32*)((Unk_020538ec*)data_027e04a0->unk_008)->unk_28.m[3];
+    const VecFx32& c = *(const VecFx32*)((Camera*)data_027e04a0->unk_008)->matrix.m[3];
     fx32 x = c.x;
     fx32 y = c.y;
     fx32 z = c.z;
@@ -280,7 +280,7 @@ void Unk_020598f8::func_02058484() {
 
 #include <nitro/codereset.h>
 
-void Unk_020598f8::vf10() {}
-void Unk_020598f8::vf4() {}
-void Unk_020598f8::vf3() {}
-void Unk_020598f8::vf2() {}
+void PvsData::vf10() {}
+void PvsData::vf4() {}
+void PvsData::vf3() {}
+void PvsData::vf2() {}

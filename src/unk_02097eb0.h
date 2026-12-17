@@ -27,7 +27,7 @@ struct CameraTarget {
 // EVIDENCE: the base of every camera overlay 2's CameraManager (cameraManager) owns: each computes a view matrix
 //   (getMatrix) and a field of view (getFov) from the car's matrix in update; the manager blends the matrices of the
 //   active ones by getWeight and writes the result and the blended FOV to the scene's camera
-//   (data_020f35e0->func_0203dc64(0)->unk_28, the camera Unk_020538ec). Subclasses read "Chase1FOV", "Chase2FOV",
+//   (data_020f35e0->func_0203dc64(0)->unk_28, the camera Camera). Subclasses read "Chase1FOV", "Chase2FOV",
 //   "BumperCamFOV" from "config/cameras" into fov. Was Unk_020e1afc.
 struct CameraController {
     s32 kind;  // EVIDENCE: the constructor's argument; the manager stores the camera at this index and switches by it. Was unk_04.

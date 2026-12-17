@@ -8,8 +8,8 @@
 
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
-UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
-typedef Unk_0204c114_T<Unk_020f57b8> Unk_020f57b8_Table;
+UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
+typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 #include "unk_0205e334.h"
 #include "unk_020df9c0.h"
 
@@ -108,7 +108,7 @@ extern "C" BOOL func_020791c0(Unk_020de838* a, Unk_020de838* b, std::vector<Unk_
     u32 i;
     Unk_02069814_Tri* tris;
     Unk_02069814_Sphere* s = (Unk_02069814_Sphere*)&((Unk_020de8f8*)a)->unk_50;
-    Unk_020df9c0* m = (Unk_020df9c0*)((Unk_0206e6c4*)b)->unk_54.p.ptr;
+    CollisionMesh* m = (CollisionMesh*)((Unk_0206e6c4*)b)->unk_54.p.ptr;
     tris = *(Unk_02069814_Tri**)&m->unk_2C;
     Unk_02069814_Vtx* verts = &*m->unk_14.begin();
     VecFx16* normals = (VecFx16*)&*m->unk_F4.begin();

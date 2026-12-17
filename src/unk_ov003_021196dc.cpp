@@ -77,7 +77,7 @@ SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 s32 func_ov003_0211bd10(Unk_027e0c00* o);
 
 // data_027e0bfc's functions (overlay 3, ARM)
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int n);
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
 }
 
 // ---- the unit ----
@@ -118,7 +118,7 @@ void ShopPurchaseConfirmScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
     if (unk_1F0) {
         func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C,
-                            Unk_020069b8_T<Unk_020f3600>("FrontEnd/Screen/BlankConfirmScreen_1Bit"), 6);
+                            NameId<MapNames>("FrontEnd/Screen/BlankConfirmScreen_1Bit"), 6);
     }
 }
 

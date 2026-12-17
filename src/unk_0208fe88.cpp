@@ -19,7 +19,7 @@ Unk_02090a08::Unk_02090a08() : unk_10(0), unk_18(1), unk_19(1), unk_1C(0), unk_2
     unk_08->unk_4C = 100;
 }
 
-Unk_02090a08::Unk_02090a08(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode)
+Unk_02090a08::Unk_02090a08(Unk_0203fb84_T<Layer> layer, s32 mode)
     : unk_10(mode), unk_18(1), unk_1C(0), unk_20(0), unk_24(-1) {
     unk_08 = new Unk_0208e034(0, 0, 0, 0, -1);
     unk_08->unk_4C = 100;
@@ -67,7 +67,7 @@ void Unk_02090a08::func_020905a8(Unk_Ptr<Unk_0208e034> node) {
 
 void Unk_02090a08::func_0209059c() { unk_08->func_0208dc98(); }
 
-void Unk_02090a08::func_02090508(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode) {
+void Unk_02090a08::func_02090508(Unk_0203fb84_T<Layer> layer, s32 mode) {
     func_0209046c();
     unk_0C = layer;
     unk_10 = mode;
@@ -81,7 +81,7 @@ void Unk_02090a08::func_0209046c() {
     if (unk_0C.ptr != 0) {
         unk_08->func_0208d81c(unk_0C);
     }
-    unk_0C = (Unk_02057d90*)0;
+    unk_0C = (Layer*)0;
     unk_1C = 0;
     unk_20 = 0;
     unk_24 = -1;

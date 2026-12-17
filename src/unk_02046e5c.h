@@ -1,4 +1,4 @@
-// Classes of src/unk_02046e5c.cpp: the graphics manager Unk_020dd464, its bases, the resource-table template and
+// Classes of src/unk_02046e5c.cpp: the graphics manager GraphicsManager, its bases, the resource-table template and
 // the types their members hold.
 
 #include <nitro/types.h>
@@ -22,9 +22,9 @@ inline void* operator new(size_t size, Unk_020fbef4& pool) {
 
 extern "C" Unk_020fbef4 data_020fbef4;  // the pool of Unk_02070894 objects
 
-struct Unk_02057d90;  // src/unk_0203df5c.h
-struct Unk_020538ec;  // src/unk_0203df5c.h
-extern "C" u32 func_02057a08(Unk_02057d90* p);
+struct Layer;  // src/unk_0203df5c.h
+struct Camera;  // src/unk_0203df5c.h
+extern "C" u32 func_02057a08(Layer* p);
 
 // ---- element types defined elsewhere (their constructors/destructors are other files' functions) ----
 
@@ -38,9 +38,9 @@ extern "C" u32 func_02057a08(Unk_02057d90* p);
 #include "unk_0207a648.h"
 
 // ---- the counted objects at 0x730, 0x734, 0x738 (made by func_020499d8; named after their constructors) ----
-struct Unk_0207179c;  // src/unk_0207179c.h
-struct Unk_02071cc4;  // the font: src/unk_02071cc4.h
-struct Unk_020711d4;  // src/unk_020711d4.h
+struct MapScreen;  // src/unk_0207179c.h
+struct MapCharacters;  // the font: src/unk_02071cc4.h
+struct MapPalette;  // src/unk_020711d4.h
 
 // Made by vf2 from the pool data_020ffc18 (0x30 bytes, deleted through a virtual destructor). A light view of the
 // class of src/unk_020918c4.h (the bitmap BG of each screen).
@@ -131,198 +131,215 @@ struct Unk_020f3614_0C {
 
 // The tables' counted objects, one class per tag (the vtables 0x020dddf0 and 0x020dd9ec of classes derived from
 // it have slots 2..4 pure, slot 5 0x0204ce98 / 0x02047294, slot 6 0x0204d128 / 0x0204d3b0).
+// EVIDENCE: what the resource tables hold: a counted object with its name and a loaded flag, made by the table's
+//   loader (T::create) and told through vf2/vf3 when it gains its first user and loses its last
+//   (ResourceEntry::addUser, ResourceTable::removeUser). Was Unk_0204ce98_T.
 template <class Tag>
-struct Unk_0204ce98_T : virtual Unk_020065f0 {
-    typedef Unk_020069b8_T<Tag> Id;
-    Unk_0204ce98_T() : unk_08(0) {}
-    virtual ~Unk_0204ce98_T();
+struct Resource : virtual Unk_020065f0 {
+    typedef NameId<Tag> Id;
+    Resource() : loaded(0) {}
+    virtual ~Resource();
     virtual void vf2() = 0;
     virtual void vf3() = 0;
     virtual void vf4() = 0;
     virtual void vf5() {}
     virtual BOOL vf6() { return FALSE; }
-    Id unk_04;
-    u8 unk_08;
+    Id name;    // EVIDENCE: the name it was loaded by (setName from the entry's name). Was unk_04.
+    u8 loaded;  // EVIDENCE: set by the loaders once load succeeded; ResourceHandle::isLoaded. Was unk_08.
 
-    u8 func_02047290() { return unk_08; }
-    void func_020472d0(const Id& k) { unk_04 = k; }
-    // 0x020485ac (Unk_020f3600), 0x0204add0 (Unk_020f35f0)
-    const Id& func_020485ac() const { return unk_04; }
+    u8 isLoaded() { return loaded; }  // EVIDENCE: returns loaded. Was func_02047290.
+    void setName(const Id& k) { name = k; }  // EVIDENCE: sets name. Was func_020472d0.
+    // 0x020485ac (MapNames), 0x0204add0 (GraphicsNames)
+    const Id& getName() const { return name; }  // EVIDENCE: returns name. Was func_020485ac.
 };
 
-template <class T> struct Unk_0204c114_T;
+template <class T> struct ResourceTable;
 
 // A singleton: getInstance makes the object on first use (0x02050174..0x0205036c, s_instance data_020f56c0..).
+// EVIDENCE: s_instance and a getInstance that news it on first use, nothing else. Was Unk_02050174_T.
 template <class T>
-struct Unk_02050174_T {
+struct Singleton {
     static T* s_instance;
     static T* getInstance();
 };
 
-// A table entry: unk_00 users, unk_04 the name, unk_08 its place in the table's list, unk_0C the object.
+// A table entry: its users, its name, its place in the table's list of loaded entries, its object.
+// EVIDENCE: ResourceTable's vector element: counts users and makes its object through T::create on the first
+//   (addUser). Was Unk_0204d0f4_T.
 template <class T>
-struct Unk_0204d0f4_T {
-    typedef Unk_0204c114_T<T> Table;
+struct ResourceEntry {
+    typedef ResourceTable<T> Table;
     typedef typename T::Tag Tag;
-    typedef Unk_0204ce98_T<Tag> Obj;
-    u32 unk_00;
-    Unk_020069b8_T<Tag> unk_04;
-    std::list<Unk_020f3614_0C>::iterator unk_08;
-    Unk_0203fb84_T<Obj> unk_0C;
+    typedef Resource<Tag> Obj;
+    u32 users;  // EVIDENCE: counted up by addUser (loads at the first), down by ResourceTable::removeUser. Was unk_00.
+    NameId<Tag> name;  // EVIDENCE: the name the object is made from (T::create). Was unk_04.
+    // EVIDENCE: where its index is in ResourceTable::loadedList (erased by release). Was unk_08.
+    std::list<Unk_020f3614_0C>::iterator listPos;
+    Unk_0203fb84_T<Obj> object;  // EVIDENCE: what T::create made. Was unk_0C.
 
-    Unk_0204d0f4_T() : unk_00(0) {}
+    ResourceEntry() : users(0) {}
 
     // 0x0204d0f4, 0x0204d37c
-    BOOL func_0204d0f4() { return unk_0C.ptr != 0 && unk_0C.ptr->unk_08 != 0; }
+    BOOL func_0204d0f4() { return object.ptr != 0 && object.ptr->loaded != 0; }
     // 0x0204d108, 0x0204d390
     void func_0204d108() {
-        if (unk_0C.ptr != 0 && unk_0C.ptr->vf6()) {
-            unk_0C.ptr->vf5();
+        if (object.ptr != 0 && object.ptr->vf6()) {
+            object.ptr->vf5();
         }
     }
     // 0x0204b0c4 and its copies
-    void func_0204b0c4() {
-        if (unk_0C != 0 && unk_00 == 0) {
-            std::list<Unk_020f3614_0C>::iterator it = unk_08;
+    // EVIDENCE: drops the object when it has no users, then the name. Was func_0204b0c4.
+    void release() {
+        if (object != 0 && users == 0) {
+            std::list<Unk_020f3614_0C>::iterator it = listPos;
             Table* t = Table::Single::getInstance();
-            t->unk_0C.erase(it);
-            unk_0C = 0;
+            t->loadedList.erase(it);
+            object = 0;
         }
-        if (unk_0C == 0) {
-            unk_04.release();
+        if (object == 0) {
+            name.release();
         }
     }
-    // 0x020930c0 (src/unk_02092e38.cpp): func_0204b0c4's first half, telling whether the object is gone.
+    // 0x020930c0 (src/unk_02092e38.cpp): release's first half, telling whether the object is gone.
     BOOL func_020930c0() {
-        if (unk_0C != 0 && unk_00 == 0) {
-            std::list<Unk_020f3614_0C>::iterator it = unk_08;
+        if (object != 0 && users == 0) {
+            std::list<Unk_020f3614_0C>::iterator it = listPos;
             Table* t = Table::Single::getInstance();
-            t->unk_0C.erase(it);
-            unk_0C = 0;
+            t->loadedList.erase(it);
+            object = 0;
         }
-        return unk_0C == 0;
+        return object == 0;
     }
-    void func_0204bf70_a(bool flag);
+    void addUser(bool flag);  // EVIDENCE: counts a user; the first makes the object (T::create). Was func_0204bf70_a.
 };
 
 // What the tables hand out: a counted pointer that also counts the table's entry.
+// EVIDENCE: ResourceTable::get's result: holds the object and is one of its entry's users (addUser on copy,
+//   removeUser on destruction). Was Unk_0204cc20_T.
 template <class T>
-struct Unk_0204cc20_T {
-    typedef Unk_0204c114_T<T> Table;
-    typedef Unk_0204ce98_T<typename T::Tag> Obj;
+struct ResourceHandle {
+    typedef ResourceTable<T> Table;
+    typedef Resource<typename T::Tag> Obj;
     Unk_0203fb84_T<Obj> p;
 
-    Unk_0204cc20_T();
-    Unk_0204cc20_T(const Unk_0204cc20_T& o);
-    ~Unk_0204cc20_T();
-    Unk_0204cc20_T(const typename Table::Key& k, bool flag, const Unk_0203fb84_T<Obj>& o);
-    Unk_0204cc20_T& operator=(const Unk_0204cc20_T& o);
-    void func_0204c9d0_a();
-    BOOL func_isLoaded() const { return p.ptr != 0 && p.ptr->unk_08; }
+    ResourceHandle();
+    ResourceHandle(const ResourceHandle& o);
+    ~ResourceHandle();
+    ResourceHandle(const typename Table::Key& k, bool flag, const Unk_0203fb84_T<Obj>& o);
+    ResourceHandle& operator=(const ResourceHandle& o);
+    void reset();  // EVIDENCE: removes its user and clears p. Was func_0204c9d0_a.
+    // EVIDENCE: it has an object and the object is loaded. Was func_isLoaded.
+    BOOL isLoaded() const { return p.ptr != 0 && p.ptr->loaded; }
 };
 
-// The tables (singletons: getInstance 0x02050174..0x0205036c, s_instance data_020f56c0..data_020f56e4); T is
-// named after the s_instance and gives the tag and the loader.
+// The tables (singletons: getInstance 0x02050174..0x0205036c, s_instance data_020f56c0..data_020f56e4); T gives
+// the tag and the loader, and is named after the kind of file its loader reads.
+// EVIDENCE: a table of loaded objects by name: get makes the entry of a name and hands out a counted handle to
+//   its object, made by T::create on the first user; release/releaseAll drop them (the graphics manager's
+//   loadModel.., releaseModel..). Was Unk_0204c114_T.
 template <class T>
-struct Unk_0204c114_T {
+struct ResourceTable {
     typedef typename T::Tag Tag;
-    typedef Unk_0204d0f4_T<T> Elem;
-    typedef Unk_020069b8_T<Tag> Key;
-    typedef Unk_0204cc20_T<T> Handle;
-    std::vector<Elem> unk_00;
-    std::list<Unk_020f3614_0C> unk_0C;
+    typedef ResourceEntry<T> Elem;
+    typedef NameId<Tag> Key;
+    typedef ResourceHandle<T> Handle;
+    std::vector<Elem> entries;  // EVIDENCE: the entries by NameId::tableIndex. Was unk_00.
+    // EVIDENCE: the indices of the entries whose object was made, newest first (func_0204c04c); releaseAll walks it
+    //   from the end. Was unk_0C.
+    std::list<Unk_020f3614_0C> loadedList;
     u32 unk_18;
 
-    Unk_0204c114_T();
-    typedef Unk_02050174_T<Unk_0204c114_T> Single;
-    static void reserve(u32 n) { Single::getInstance()->unk_00.reserve(n); }
+    ResourceTable();
+    typedef Singleton<ResourceTable> Single;
+    static void reserve(u32 n) { Single::getInstance()->entries.reserve(n); }
 
-    // 0x02048584 (Unk_020f56e0): an entry's user is gone.
-    void func_02048584(const Key& k) {
-        Elem& e = unk_00.at(k.id + 1);
-        e.unk_00--;
-        if (e.unk_00 == 0 && e.unk_0C.ptr != 0) {
-            e.unk_0C.ptr->vf3();
+    // 0x02048584 (MapPaletteTable): an entry's user is gone.
+    // EVIDENCE: counts the entry's users down, vf3 at 0. Was func_02048584.
+    void removeUser(const Key& k) {
+        Elem& e = entries.at(k.id + 1);
+        e.users--;
+        if (e.users == 0 && e.object.ptr != 0) {
+            e.object.ptr->vf3();
         }
     }
-    // Release every entry, last first (vf40, vf42, vf43, vf44).
-    static void func_releaseAll() {
-        Unk_0204c114_T* t = Single::getInstance();
-        std::list<Unk_020f3614_0C>::iterator it = --t->unk_0C.end();
-        while (it != t->unk_0C.end()) {
+    // Release every entry, last first (releaseAllModels, releaseAllAnims, releaseAll2d, releaseAllMaps).
+    static void releaseAll() {  // EVIDENCE: release on every loaded entry. Was func_releaseAll.
+        ResourceTable* t = Single::getInstance();
+        std::list<Unk_020f3614_0C>::iterator it = --t->loadedList.end();
+        while (it != t->loadedList.end()) {
             std::list<Unk_020f3614_0C>::iterator prev = it;
             --prev;
-            t->unk_00.at(it->unk_00).func_0204b0c4();
+            t->entries.at(it->unk_00).release();
             it = prev;
         }
     }
     // The same through func_020930c0 (src/unk_02092e38.cpp).
-    // REVISIT: a twin of func_releaseAll; whether the original had one function with the other's body is not known.
+    // REVISIT: a twin of releaseAll; whether the original had one function with the other's body is not known.
     static void func_releaseAll_b() {
-        Unk_0204c114_T* t = Single::getInstance();
-        std::list<Unk_020f3614_0C>::iterator it = --t->unk_0C.end();
-        while (it != t->unk_0C.end()) {
+        ResourceTable* t = Single::getInstance();
+        std::list<Unk_020f3614_0C>::iterator it = --t->loadedList.end();
+        while (it != t->loadedList.end()) {
             std::list<Unk_020f3614_0C>::iterator prev = it;
             --prev;
-            t->unk_00.at(it->unk_00).func_020930c0();
+            t->entries.at(it->unk_00).func_020930c0();
             it = prev;
         }
     }
-    // Release the entry of a name (vf31, vf32, vf39, vf41).
-    static void func_0204d050_b(const Key& k) {
-        Unk_0204c114_T* t = Single::getInstance();
-        if (k.func_02047380()) {
-            u32 i = k.func_020473bc();
-            if (i < t->unk_00.size()) {
-                t->unk_00.at(i).func_0204b0c4();
+    // Release the entry of a name (modelExists, animExists, releaseModel, releaseAnim).
+    static void release(const Key& k) {  // EVIDENCE: ResourceEntry::release on the name's entry. Was func_0204d050_b.
+        ResourceTable* t = Single::getInstance();
+        if (k.hasName()) {
+            u32 i = k.tableIndex();
+            if (i < t->entries.size()) {
+                t->entries.at(i).release();
             }
         }
     }
     // The same on this table (src/unk_02060598.cpp): inlined, its calls stay calls.
-    // REVISIT: a member twin of func_0204d050_b only because 0x02060598 uses the table it already has (no second
-    // getInstance) while what it calls stays out of line; the original may have had func_0204d050_b call this.
+    // REVISIT: a member twin of release only because 0x02060598 uses the table it already has (no second
+    // getInstance) while what it calls stays out of line; the original may have had release call this.
     void func_0204d050_c(const Key& k) {
-        if (k.func_02047380()) {
-            u32 i = k.func_020473bc();
-            if (i < unk_00.size()) {
-                unk_00.at(i).func_0204b0c4();
+        if (k.hasName()) {
+            u32 i = k.tableIndex();
+            if (i < entries.size()) {
+                entries.at(i).release();
             }
         }
     }
     // 0x0204d208, 0x0204d490
     BOOL func_0204d208(const Key& k) {
         BOOL ok = TRUE;
-        u32 i = k.func_020473bc();
-        if (i >= unk_00.size()) {
+        u32 i = k.tableIndex();
+        if (i >= entries.size()) {
             ok = FALSE;
-        } else if (!unk_00.at(i).unk_04.func_02047380()) {
+        } else if (!entries.at(i).name.hasName()) {
             ok = FALSE;
         }
         return ok;
     }
     // 0x0204d138, 0x0204d3c0
     Elem& func_0204d138(const Key& k) {
-        u32 i = k.func_020473bc();
-        if (i >= unk_00.size()) {
+        u32 i = k.tableIndex();
+        if (i >= entries.size()) {
             if (i + 1 > unk_18) {
                 unk_18 = i + 1;
             }
-            if (i + 1 >= unk_00.capacity()) {
-                for (u32 n = 0; n < unk_00.size(); n++) {
+            if (i + 1 >= entries.capacity()) {
+                for (u32 n = 0; n < entries.size(); n++) {
                 }
             }
-            unk_00.resize(i + 1);
+            entries.resize(i + 1);
         }
-        Elem& e = unk_00.at(i);
-        e.unk_04 = k;
+        Elem& e = entries.at(i);
+        e.name = k;
         return e;
     }
     // 0x0204d12c, 0x0204d3b4
-    Elem* func_0204d12c(const Key& k) { return &unk_00.at(k.id + 1); }
+    Elem* func_0204d12c(const Key& k) { return &entries.at(k.id + 1); }
 
-    Handle func_0204c114(const Key& k, bool flag);
+    Handle get(const Key& k, bool flag);  // EVIDENCE: the name's entry (made if new) as a handle. Was func_0204c114.
     static BOOL func_0204d050_a(const Key& k) {
-        Unk_0204c114_T* t = Single::getInstance();
+        ResourceTable* t = Single::getInstance();
         if (!t->func_0204d208(k)) {
             t->func_0204d138(k);
         }
@@ -330,44 +347,56 @@ struct Unk_0204c114_T {
         e->func_0204d108();
         return e->func_0204d0f4();
     }
-    void func_0204c1d4(const Key& k, bool flag);
+    void addUser(const Key& k, bool flag);  // EVIDENCE: ResourceEntry::addUser on the name's entry. Was func_0204c1d4.
     std::list<Unk_020f3614_0C>::iterator func_0204c04c(const Key& k) {
-        u32 i = k.func_020473bc();
-        unk_0C.push_front(Unk_020f3614_0C(i, 0));
-        return unk_0C.begin();
+        u32 i = k.tableIndex();
+        loadedList.push_front(Unk_020f3614_0C(i, 0));
+        return loadedList.begin();
     }
 };
 
-// The tables, named after their s_instance: their tag and their object loader (other units' functions).
+// The tables: their tag and their object loader (other units' functions). Each is named after the files its loader
+// reads (the loader's file has the path); the EVIDENCE comments keep the s_instance each was named after.
 #define UNK_0204C114_TABLE(name, tag)                                                                                 \
     struct name {                                                                                                     \
         typedef tag Tag;                                                                                              \
-        static Unk_0203fb84_T<Unk_0204ce98_T<tag> > create(const Unk_020069b8_T<tag>& k, BOOL flag);                  \
+        static Unk_0203fb84_T<Resource<tag> > create(const NameId<tag>& k, BOOL flag);                            \
     };
-UNK_0204C114_TABLE(Unk_020f56c0, Unk_020f3610)  // loader func_02079eb4
-UNK_0204C114_TABLE(Unk_020f56c4, Unk_020f3610)  // func_02079b84
-UNK_0204C114_TABLE(Unk_020f56c8, Unk_020f3610)  // func_02079770
-UNK_0204C114_TABLE(Unk_020f56dc, Unk_020f3610)  // func_0207a1c8
-UNK_0204C114_TABLE(Unk_020f56e4, Unk_020f3600)  // func_020718e4
-UNK_0204C114_TABLE(Unk_020f56d8, Unk_020f3600)  // func_020713c8
-UNK_0204C114_TABLE(Unk_020f56e0, Unk_020f3600)  // func_02070e28
-UNK_0204C114_TABLE(Unk_020f56d0, Unk_020f3604)  // func_02055fa0
-UNK_0204C114_TABLE(Unk_020f56d4, Unk_020f35f0)  // func_02054d08
-UNK_0204C114_TABLE(Unk_020f56cc, Unk_020f35f0)  // func_020598f8
+// EVIDENCE: loader func_02079eb4 reads "graphics/2dsprites/.../<name>.ncgr" (src/unk_02079e90.cpp). Was Unk_020f56c0.
+UNK_0204C114_TABLE(SpriteCharTable, SpriteNames)
+// EVIDENCE: loader func_02079b84 reads "graphics/2dsprites/.../<name>.ncer" (src/unk_02079b60.cpp). Was Unk_020f56c4.
+UNK_0204C114_TABLE(SpriteCellTable, SpriteNames)
+// EVIDENCE: loader func_02079770 reads "graphics/2dsprites/.../<name>.nanr" (src/unk_02079684.cpp). Was Unk_020f56c8.
+UNK_0204C114_TABLE(SpriteAnimTable, SpriteNames)
+// EVIDENCE: loader func_0207a1c8 reads "graphics/2dsprites/.../<name>.nclr" (src/unk_0207a1a4.cpp). Was Unk_020f56dc.
+UNK_0204C114_TABLE(SpritePaletteTable, SpriteNames)
+// EVIDENCE: loader func_020718e4 reads "graphics/2dmaps/.../<name>.ncgr" (src/unk_0207185c.cpp). Was Unk_020f56e4.
+UNK_0204C114_TABLE(MapCharTable, MapNames)
+// EVIDENCE: loader func_020713c8 reads "graphics/2dmaps/.../<name>.nsc" (src/unk_0207139c.cpp). Was Unk_020f56d8.
+UNK_0204C114_TABLE(MapScreenTable, MapNames)
+// EVIDENCE: loader func_02070e28 reads "graphics/2dmaps/.../<name>.nclr" (src/unk_02070d3c.cpp). Was Unk_020f56e0.
+UNK_0204C114_TABLE(MapPaletteTable, MapNames)
+// EVIDENCE: loader func_02055fa0 reads "graphics/<name>.nsbca" (src/unk_02055e14.cpp). Was Unk_020f56d0.
+UNK_0204C114_TABLE(AnimTable, AnimNames)
+// EVIDENCE: loader func_02054d08 reads "graphics/<name>.nsbmd" (src/unk_02054d08.cpp). Was Unk_020f56d4.
+UNK_0204C114_TABLE(ModelTable, GraphicsNames)
+// EVIDENCE: loader func_020598f8 reads "graphics/<name>.pvs" (src/unk_02058474.cpp). Was Unk_020f56cc.
+UNK_0204C114_TABLE(PvsTable, GraphicsNames)
 // The 11th table, the startup unit's (src/unk_0203df5c.cpp: getInstance 0x0203fcac, ARM; s_instance 0x020f3614).
 // ScriptLoader::load and func_0206073c (Thumb, elsewhere) use it.
-UNK_0204C114_TABLE(Unk_020f3614, Unk_020f3608)
+// EVIDENCE: its loader reads "scripts/%s.lua", "scenes/%s.dcs" (src/unk_020562b4.cpp). Was Unk_020f3614.
+UNK_0204C114_TABLE(ScriptTable, ScriptNames)
 
 // The singleton, the tables' constructor (defined outside the class: defined in it, it changes the order of the
 // startup unit's template copies).
 template <class T>
-T* Unk_02050174_T<T>::s_instance;
+T* Singleton<T>::s_instance;
 
 template <class T>
-inline Unk_0204c114_T<T>::Unk_0204c114_T() : unk_18(0) {}
+inline ResourceTable<T>::ResourceTable() : unk_18(0) {}
 
 template <class T>
-T* Unk_02050174_T<T>::getInstance() {
+T* Singleton<T>::getInstance() {
     if (s_instance == 0) {
         s_instance = new T();
     }
@@ -381,16 +410,16 @@ T* Unk_02050174_T<T>::getInstance() {
 // REVISIT: stand-in (no code), like func_tables_0203df5c in src/unk_0203df5c.cpp. Also check whether the
 // separate singleton class is the original's design or only a way to get the two orders.
 static inline void func_tables() {
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56e4> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56e0> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56dc> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56d8> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56d4> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56d0> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56cc> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56c8> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56c4> >::s_instance;
-    (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56c0> >::s_instance;
+    (void)Singleton<ResourceTable<MapCharTable> >::s_instance;
+    (void)Singleton<ResourceTable<MapPaletteTable> >::s_instance;
+    (void)Singleton<ResourceTable<SpritePaletteTable> >::s_instance;
+    (void)Singleton<ResourceTable<MapScreenTable> >::s_instance;
+    (void)Singleton<ResourceTable<ModelTable> >::s_instance;
+    (void)Singleton<ResourceTable<AnimTable> >::s_instance;
+    (void)Singleton<ResourceTable<PvsTable> >::s_instance;
+    (void)Singleton<ResourceTable<SpriteAnimTable> >::s_instance;
+    (void)Singleton<ResourceTable<SpriteCellTable> >::s_instance;
+    (void)Singleton<ResourceTable<SpriteCharTable> >::s_instance;
 }
 
 
@@ -399,13 +428,17 @@ static inline void func_tables() {
 #include "unk_020711d4.h"
 #include "unk_0207179c.h"
 #include "unk_02071cc4.h"
-struct Unk_0207a1c8 : Unk_0204ce98_T<Unk_020f3610> {
+// EVIDENCE: the part of SpritePalette (src/unk_0207a1a4.cpp) this unit reads: unk_14 its palette data
+//   (copySpritePalette, setSpritePalette). A view under its own name: that file includes this header.
+//   Was Unk_0207a1c8.
+struct SpritePaletteView : Resource<SpriteNames> {
     u8 unk_09[0xb];
     Unk_0204701c_Data* unk_14;
 };
 #include "unk_020598f8.h"
 
-typedef Unk_0204cc20_T<Unk_020f56d4> Unk_020dd464_B74;
+// EVIDENCE: a handle of ModelTable (unk_B74, vf52). Was Unk_020dd464_B74.
+typedef ResourceHandle<ModelTable> ModelHandle;
 
 // A row of 16 words (0x608, 0x688: [2][16]).
 typedef s32 Unk_020dd464_608[16];
@@ -419,7 +452,7 @@ struct dsVisual3dContext {
     u8 unk_00[0x8];
     s32 unk_08;  // the id it was made for (the frame code remakes it when the element's unk_1C differs)
     u8 unk_0C[0x6c];
-    dsVisual3dContext(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p);
+    dsVisual3dContext(NameId<GraphicsNames> id, elVisual3d* p);
 };
 
 // vf74's argument and what it makes (0xe0 bytes from the pool data_020fc3b4; the constructor is ARM code at
@@ -460,7 +493,7 @@ struct Unk_020486a8_A {
 };
 
 // The vector code comes in the order the file first needs the vectors' classes: std::vector<u32>'s reallocate_copy
-// (0x0204e844), then Unk_020f56e0's table (0x0204e8cc.., needed by Unk_027e04b0 below), then the manager's other
+// (0x0204e844), then MapPaletteTable's table (0x0204e8cc.., needed by Unk_027e04b0 below), then the manager's other
 // vectors. Nothing in this unit needs std::vector<u32> before the manager does; this unused function (no code)
 // stands for what did (a header, probably).
 // REVISIT: stand-in for whatever first needed std::vector<u32> in the original (a header?).
@@ -475,11 +508,11 @@ struct Unk_027e04b0 {
     s32 unk_0C;
     u32 unk_10;
     u8 unk_14;
-    Unk_0204c114_T<Unk_020f56e0>::Handle unk_18;
+    ResourceTable<MapPaletteTable>::Handle unk_18;
 };
 template <class T> struct Unk_020dd714_T;
-struct Unk_020dd5c8;
-extern "C" Unk_020dd5c8* data_020e54c4;
+struct GraphicsManagerBase;
+extern "C" GraphicsManagerBase* graphicsManager;
 
 template <class T>
 struct Unk_020dd714_T {
@@ -487,10 +520,12 @@ struct Unk_020dd714_T {
     virtual ~Unk_020dd714_T();
 };
 
-struct Unk_020dd5c8 : Unk_020dd714_T<Unk_020dd5c8> {
+// EVIDENCE: the abstract base of GraphicsManager (79 pure slots); graphicsManager points to the manager through it.
+//   Was Unk_020dd5c8.
+struct GraphicsManagerBase : Unk_020dd714_T<GraphicsManagerBase> {
     u8 unk_04;
     u8 unk_05;
-    Unk_020dd5c8();
+    GraphicsManagerBase();
     virtual void vf2(int mode) = 0;
     virtual u32 vf3() = 0;
     virtual void vf4(u8 v) = 0;
@@ -498,20 +533,29 @@ struct Unk_020dd5c8 : Unk_020dd714_T<Unk_020dd5c8> {
     virtual BOOL vf6(u32 a, const VecFx32* pWorld, int* px, int* py) = 0;
     virtual BOOL vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) = 0;
     virtual void vf8(u8 v) = 0;
-    virtual void vf9(const Unk_020dd464_7B8* c) = 0;
+    // EVIDENCE: G3X_SetClearColor from the colour (each component / 0x84). Was vf9.
+    virtual void setClearColor(const Unk_020dd464_7B8* c) = 0;
     virtual void vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) = 0;
     virtual void vf11(u8 v) = 0;
     virtual u32 vf12() = 0;
     virtual u32 vf13() = 0;
     virtual u32 vf14() = 0;
     virtual int vf15() = 0;
-    virtual void vf16(int x, int y, int color, const char* fmt, ...) = 0;
+    // EVIDENCE: vsnprintf, then each character's glyph slot (unk_734, the font) at x, y in the main screen's text
+    //   map (data_020f46c0, palettes unk_78C[0]). Was vf16.
+    // NOTE: vf17 and vf19 are the same at y + 32 (main, sub); what those 32 rows are for is not known.
+    virtual void printMain(int x, int y, int color, const char* fmt, ...) = 0;
     virtual void vf17(int x, int y, int color, const char* fmt, ...) = 0;
-    virtual void vf18(int x, int y, int color, const char* fmt, ...) = 0;
+    // EVIDENCE: printMain for the sub screen's text map (data_020f36c0, palettes unk_78C[1]). Was vf18.
+    virtual void printSub(int x, int y, int color, const char* fmt, ...) = 0;
     virtual void vf19(int x, int y, int color, const char* fmt, ...) = 0;
-    virtual void vf20(u32 color, int sel) = 0;
-    virtual void vf21(int y, int color, const char* fmt, ...) = 0;
-    virtual void vf22(int y, int color, const char* fmt, ...) = 0;
+    // EVIDENCE: recolours the font's characters with the colour's 4-bit index and copies them to the screen's
+    //   character area. Was vf20.
+    virtual void setTextColor(u32 color, int sel) = 0;
+    // EVIDENCE: printMain at x = 16 - length / 2. Was vf21.
+    virtual void printMainCentered(int y, int color, const char* fmt, ...) = 0;
+    // EVIDENCE: printSub at x = 16 - length / 2. Was vf22.
+    virtual void printSubCentered(int y, int color, const char* fmt, ...) = 0;
     virtual void vf23(s32 a, s32 b) = 0;
     virtual void vf24(s32 a, s32 b) = 0;
     virtual void vf25(u8 v) = 0;
@@ -520,20 +564,36 @@ struct Unk_020dd5c8 : Unk_020dd714_T<Unk_020dd5c8> {
     virtual void vf28(int a) = 0;
     virtual void vf29(int a) = 0;
     virtual void vf30(int a) = 0;
-    virtual BOOL vf31(const Unk_020069b8_T<Unk_020f35f0>& k) = 0;
-    virtual BOOL vf32(const Unk_020069b8_T<Unk_020f3604>& k) = 0;
-    virtual void vf33(const Unk_020069b8_T<Unk_020f35f0>& k, BOOL flag) = 0;
-    virtual void vf34(const Unk_020069b8_T<Unk_020f3604>& k) = 0;
-    virtual void vf35(const Unk_020069b8_T<Unk_020f35f0>& k) = 0;
-    virtual void vf36(const Unk_020069b8_T<Unk_020f3600>& k, BOOL flag) = 0;
-    virtual void vf37(const Unk_020069b8_T<Unk_020f3610>& k) = 0;
-    virtual void vf38(const Unk_020069b8_T<Unk_020f3610>& k) = 0;
-    virtual void vf39(const Unk_020069b8_T<Unk_020f35f0>& k) = 0;
-    virtual void vf40() = 0;
-    virtual void vf41(const Unk_020069b8_T<Unk_020f3604>& k) = 0;
-    virtual void vf42() = 0;
-    virtual void vf43() = 0;
-    virtual void vf44() = 0;
+    // EVIDENCE: TRUE when ModelTable has it loaded or "graphics/<name>.pvs" or ".nsbmd" exists (vf1 of the file
+    //   system). Was vf31.
+    virtual BOOL modelExists(const NameId<GraphicsNames>& k) = 0;
+    // EVIDENCE: TRUE when AnimTable has it loaded or "graphics/<name>.nsbca" exists. Was vf32.
+    virtual BOOL animExists(const NameId<AnimNames>& k) = 0;
+    // EVIDENCE: get on PvsTable and ModelTable (makes the objects). Was vf33.
+    virtual void loadModel(const NameId<GraphicsNames>& k, BOOL flag) = 0;
+    // EVIDENCE: get on AnimTable. Was vf34.
+    virtual void loadAnim(const NameId<AnimNames>& k) = 0;
+    // EVIDENCE: get on ModelTable for each model the name's PvsData lists (and its TextureBatch). Was vf35.
+    virtual void loadPvsModels(const NameId<GraphicsNames>& k) = 0;
+    // EVIDENCE: get on MapScreenTable and MapCharTable, and MapPaletteTable when flag. Was vf36.
+    virtual void loadMap(const NameId<MapNames>& k, BOOL flag) = 0;
+    // EVIDENCE: get on SpritePaletteTable. Was vf37.
+    virtual void loadSpritePalette(const NameId<SpriteNames>& k) = 0;
+    // EVIDENCE: get on SpriteCellTable and SpriteCharTable. Was vf38.
+    virtual void loadSprite(const NameId<SpriteNames>& k) = 0;
+    // EVIDENCE: ResourceTable::release of the PvsData's models, then of the name in ModelTable and PvsTable.
+    //   Was vf39.
+    virtual void releaseModel(const NameId<GraphicsNames>& k) = 0;
+    // EVIDENCE: releaseAll on ModelTable and PvsTable. Was vf40.
+    virtual void releaseAllModels() = 0;
+    // EVIDENCE: release of the name in AnimTable. Was vf41.
+    virtual void releaseAnim(const NameId<AnimNames>& k) = 0;
+    // EVIDENCE: releaseAll on AnimTable. Was vf42.
+    virtual void releaseAllAnims() = 0;
+    // EVIDENCE: releaseAllMaps, then releaseAll on the four sprite tables. Was vf43.
+    virtual void releaseAll2d() = 0;
+    // EVIDENCE: releaseAll on the three map tables. Was vf44.
+    virtual void releaseAllMaps() = 0;
     virtual void vf45(u32 a, s32 b, s32 c, s32 d, u8 sub) = 0;
     virtual void vf46(u32 a, s32 b, BOOL sub) = 0;
     virtual void vf47(u8 a, u8 b) = 0;
@@ -541,9 +601,9 @@ struct Unk_020dd5c8 : Unk_020dd714_T<Unk_020dd5c8> {
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c) = 0;
     virtual void vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) = 0;
     virtual void vf51(int i, s32 v) = 0;  // v is stored as a u16; 0x02095fec passes it untruncated
-    virtual void vf52(const Unk_020069b8_T<Unk_020f35f0>& k, int b) = 0;
+    virtual void vf52(const NameId<GraphicsNames>& k, int b) = 0;
     virtual void vf53() = 0;
-    virtual BOOL vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out) = 0;
+    virtual BOOL vf54(const NameId<GraphicsNames>& k, VecFx32* out) = 0;
     virtual void vf55(Unk_02070894* obj, u32 a) = 0;
     virtual void vf56(const VecFx32* pos) = 0;
     virtual void vf57(const VecFx32* a, const VecFx32* b) = 0;
@@ -556,23 +616,32 @@ struct Unk_020dd5c8 : Unk_020dd714_T<Unk_020dd5c8> {
     virtual int vf64(const VecFx32* pos, int i) = 0;
     virtual void vf65(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) = 0;
     virtual void vf66(s32 v) = 0;
-    virtual void vf67(u32 a, int b, const Unk_020069b8_T<Unk_020f3600>& id, u8 sub) = 0;
+    virtual void vf67(u32 a, int b, const NameId<MapNames>& id, u8 sub) = 0;
     virtual void vf68() = 0;
     virtual void vf69(BOOL sub, int start, int count, const void* src) = 0;
-    virtual BOOL vf70(const Unk_020069b8_T<Unk_020f3610>& id, void* dst, int start, int count) = 0;
-    virtual BOOL vf71(const Unk_020069b8_T<Unk_020f3600>& id, void* dst, int start, int count) = 0;
-    virtual void vf72(const Unk_020069b8_T<Unk_020f3610>& id, int which) = 0;
-    virtual void vf73(BOOL which) = 0;
+    // EVIDENCE: copies count colours from start of the name's SpritePaletteTable palette to dst. Was vf70.
+    virtual BOOL copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count) = 0;
+    // EVIDENCE: the same from MapPaletteTable. Was vf71.
+    virtual BOOL copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count) = 0;
+    // EVIDENCE: copies the name's sprite palette (SpritePaletteTable, 0x200 bytes) into the screen's OBJ palette
+    //   (unk_06C[which]) and marks it (data_027e089c / data_027e08a0 = 2); callers pass ".../cell/..." names per
+    //   screen ("HUD/cell/HUD_UI_palette", "Editor/cell/EditorTop"). Was vf72.
+    virtual void setSpritePalette(const NameId<SpriteNames>& id, int which) = 0;
+    // EVIDENCE: clears setSpritePalette's mark for the screen (data_027e089c / data_027e08a0 = 0). Was vf73.
+    virtual void clearSpritePalette(BOOL which) = 0;
     virtual void vf74(Unk_02047bfc* p, u32 i, u16 v) = 0;
     virtual u8 vf75() = 0;
     virtual BOOL vf76() = 0;
     virtual u8 vf77() = 0;
     virtual void vf78(u8 v) = 0;
-    virtual void vf79(const Unk_020069b8_T<Unk_020f35f0>& id) = 0;
+    virtual void vf79(const NameId<GraphicsNames>& id) = 0;
     virtual void vf80(elVisual3d* p) = 0;
 };
 
-struct Unk_020dd464 : Unk_020dd5c8 {
+// EVIDENCE: the graphics manager: loads and releases models, animations, 2D maps and sprites through the resource
+//   tables (loadModel.., releaseAll..), keeps the screens' palettes and character areas, prints text (printMain)
+//   and draws the frame (func_01ff897c, each frame from NitroMain). Was Unk_020dd464.
+struct GraphicsManager : GraphicsManagerBase {
     u32 unk_008;
     u8 unk_00C;
     u8 unk_00D[0x3];
@@ -599,9 +668,9 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     u8 unk_70D;
     u8 unk_70E[0x2];
     Unk_0207a648 unk_710[2];
-    Unk_0203fb84_T<Unk_0207179c> unk_730;
-    Unk_0203fb84_T<Unk_02071cc4> unk_734;
-    Unk_0203fb84_T<Unk_020711d4> unk_738;
+    Unk_0203fb84_T<MapScreen> unk_730;
+    Unk_0203fb84_T<MapCharacters> unk_734;
+    Unk_0203fb84_T<MapPalette> unk_738;
     u32 unk_73C;
     u8* unk_740;
     u32 unk_744;
@@ -679,9 +748,9 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     u8 unk_A32;
     u8 unk_A33[0x1];
     Unk_020dd464_A34 unk_A34[8];
-    std::vector<Unk_020dd464_B74> unk_B74;
-    Unk_020dd464();
-    virtual ~Unk_020dd464();
+    std::vector<ModelHandle> unk_B74;
+    GraphicsManager();
+    virtual ~GraphicsManager();
     virtual void vf2(int mode);
     virtual u32 vf3();
     virtual void vf4(u8 v);
@@ -689,20 +758,20 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual BOOL vf6(u32 a, const VecFx32* pWorld, int* px, int* py);
     virtual BOOL vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar);
     virtual void vf8(u8 v);
-    virtual void vf9(const Unk_020dd464_7B8* c);
+    virtual void setClearColor(const Unk_020dd464_7B8* c);
     virtual void vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b);
     virtual void vf11(u8 v);
     virtual u32 vf12();
     virtual u32 vf13();
     virtual u32 vf14();
     virtual int vf15();
-    virtual void vf16(int x, int y, int color, const char* fmt, ...);
+    virtual void printMain(int x, int y, int color, const char* fmt, ...);
     virtual void vf17(int x, int y, int color, const char* fmt, ...);
-    virtual void vf18(int x, int y, int color, const char* fmt, ...);
+    virtual void printSub(int x, int y, int color, const char* fmt, ...);
     virtual void vf19(int x, int y, int color, const char* fmt, ...);
-    virtual void vf20(u32 color, int sel);
-    virtual void vf21(int y, int color, const char* fmt, ...);
-    virtual void vf22(int y, int color, const char* fmt, ...);
+    virtual void setTextColor(u32 color, int sel);
+    virtual void printMainCentered(int y, int color, const char* fmt, ...);
+    virtual void printSubCentered(int y, int color, const char* fmt, ...);
     virtual void vf23(s32 a, s32 b);
     virtual void vf24(s32 a, s32 b);
     virtual void vf25(u8 v);
@@ -711,20 +780,20 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual void vf28(int a);
     virtual void vf29(int a);
     virtual void vf30(int a);
-    virtual BOOL vf31(const Unk_020069b8_T<Unk_020f35f0>& k);
-    virtual BOOL vf32(const Unk_020069b8_T<Unk_020f3604>& k);
-    virtual void vf33(const Unk_020069b8_T<Unk_020f35f0>& k, BOOL flag);
-    virtual void vf34(const Unk_020069b8_T<Unk_020f3604>& k);
-    virtual void vf35(const Unk_020069b8_T<Unk_020f35f0>& k);
-    virtual void vf36(const Unk_020069b8_T<Unk_020f3600>& k, BOOL flag);
-    virtual void vf37(const Unk_020069b8_T<Unk_020f3610>& k);
-    virtual void vf38(const Unk_020069b8_T<Unk_020f3610>& k);
-    virtual void vf39(const Unk_020069b8_T<Unk_020f35f0>& k);
-    virtual void vf40();
-    virtual void vf41(const Unk_020069b8_T<Unk_020f3604>& k);
-    virtual void vf42();
-    virtual void vf43();
-    virtual void vf44();
+    virtual BOOL modelExists(const NameId<GraphicsNames>& k);
+    virtual BOOL animExists(const NameId<AnimNames>& k);
+    virtual void loadModel(const NameId<GraphicsNames>& k, BOOL flag);
+    virtual void loadAnim(const NameId<AnimNames>& k);
+    virtual void loadPvsModels(const NameId<GraphicsNames>& k);
+    virtual void loadMap(const NameId<MapNames>& k, BOOL flag);
+    virtual void loadSpritePalette(const NameId<SpriteNames>& k);
+    virtual void loadSprite(const NameId<SpriteNames>& k);
+    virtual void releaseModel(const NameId<GraphicsNames>& k);
+    virtual void releaseAllModels();
+    virtual void releaseAnim(const NameId<AnimNames>& k);
+    virtual void releaseAllAnims();
+    virtual void releaseAll2d();
+    virtual void releaseAllMaps();
     virtual void vf45(u32 a, s32 b, s32 c, s32 d, u8 sub);
     virtual void vf46(u32 a, s32 b, BOOL sub);
     virtual void vf47(u8 a, u8 b);
@@ -732,9 +801,9 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c);
     virtual void vf50(Unk_02070894** objs, u32 n, int mode, u8 flag);
     virtual void vf51(int i, s32 v);
-    virtual void vf52(const Unk_020069b8_T<Unk_020f35f0>& k, int b);
+    virtual void vf52(const NameId<GraphicsNames>& k, int b);
     virtual void vf53();
-    virtual BOOL vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out);
+    virtual BOOL vf54(const NameId<GraphicsNames>& k, VecFx32* out);
     virtual void vf55(Unk_02070894* obj, u32 a);
     virtual void vf56(const VecFx32* pos);
     virtual void vf57(const VecFx32* a, const VecFx32* b);
@@ -747,23 +816,23 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual int vf64(const VecFx32* pos, int i);
     virtual void vf65(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e);
     virtual void vf66(s32 v);
-    virtual void vf67(u32 a, int b, const Unk_020069b8_T<Unk_020f3600>& id, u8 sub);
+    virtual void vf67(u32 a, int b, const NameId<MapNames>& id, u8 sub);
     virtual void vf68();
     virtual void vf69(BOOL sub, int start, int count, const void* src);
-    virtual BOOL vf70(const Unk_020069b8_T<Unk_020f3610>& id, void* dst, int start, int count);
-    virtual BOOL vf71(const Unk_020069b8_T<Unk_020f3600>& id, void* dst, int start, int count);
-    virtual void vf72(const Unk_020069b8_T<Unk_020f3610>& id, int which);
-    virtual void vf73(BOOL which);
+    virtual BOOL copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count);
+    virtual BOOL copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count);
+    virtual void setSpritePalette(const NameId<SpriteNames>& id, int which);
+    virtual void clearSpritePalette(BOOL which);
     virtual void vf74(Unk_02047bfc* p, u32 i, u16 v);
     virtual u8 vf75();
     virtual BOOL vf76();
     virtual u8 vf77();
     virtual void vf78(u8 v);
-    virtual void vf79(const Unk_020069b8_T<Unk_020f35f0>& id);
+    virtual void vf79(const NameId<GraphicsNames>& id);
     virtual void vf80(elVisual3d* p);
     virtual u8 vf81();
     virtual u8 vf82();
-    void func_01ff8484(Unk_020538ec* c, Unk_02057d90* v);
+    void func_01ff8484(Camera* c, Layer* v);
     void func_01ff897c();
     u8 func_02047d24(int i);
     void func_02047d30();

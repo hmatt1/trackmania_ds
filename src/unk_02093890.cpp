@@ -384,7 +384,7 @@ extern "C" BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p) {
 // EVIDENCE: reads a track script's "Track" table: "Environment", "TimeOfDay", "LapCount", "AuthorTime". Was
 //   func_02093890.
 extern "C" void raceSetupReadTrackInfo(RaceSetup* p, const char* path, s32* env, s32* tod, s32* lap, s32* time) {
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj.ptr->getGlobal("Track");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);

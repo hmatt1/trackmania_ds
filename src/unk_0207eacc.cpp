@@ -17,7 +17,7 @@
 #include "unk_0204c114_impl.h"
 #include "unk_02080778.h"
 
-extern "C" Unk_020dd464* data_027e04a0;
+extern "C" GraphicsManager* data_027e04a0;
 
 #include <nitro/code32.h>
 
@@ -49,31 +49,31 @@ Unk_02080778::Unk_02080778(void* a, Unk_02047bfc* p)
     Unk_02047bfc* e = unk_DC;
     u32 bg = e->unk_34;
     if (e->unk_6D_2) {
-        unk_08 = Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(e->unk_38, 0);
+        unk_08 = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
         if (unk_08.p.ptr != 0) {
-            unk_14 = (Unk_0207179c*)unk_08.p.ptr;
+            unk_14 = (MapScreen*)unk_08.p.ptr;
         } else {
             unk_14 = 0;
         }
     }
     if (e->unk_6D_3) {
-        unk_0C = Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(e->unk_3C, 0);
+        unk_0C = ResourceTable<MapCharTable>::Single::getInstance()->get(e->unk_3C, 0);
         if (unk_0C.p.ptr != 0) {
-            unk_18 = (Unk_02071cc4*)unk_0C.p.ptr;
+            unk_18 = (MapCharacters*)unk_0C.p.ptr;
         } else {
             unk_18 = 0;
         }
     }
     if (e->unk_6D_4) {
-        unk_10 = Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(e->unk_40, 0);
+        unk_10 = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->unk_40, 0);
         if (unk_10.p.ptr != 0) {
-            unk_1C = (Unk_020711d4*)unk_10.p.ptr;
+            unk_1C = (MapPalette*)unk_10.p.ptr;
         } else {
             unk_1C = 0;
         }
     }
     bool ok = false;
-    if (unk_08.p.ptr != 0 && unk_08.p.ptr->unk_08 != 0) {
+    if (unk_08.p.ptr != 0 && unk_08.p.ptr->loaded != 0) {
         ok = true;
     }
     if (ok) {
@@ -108,7 +108,7 @@ void func_020800b4(Unk_02080778* p, int bg) {
     p->unk_2C = h;
     p->unk_30 = w >> 3;
     p->unk_34 = h >> 3;
-    Unk_020dd464* gm = data_027e04a0;
+    GraphicsManager* gm = data_027e04a0;
     if (bg <= 3) {
         p->unk_44 = (u16*)(HW_BG_VRAM + p->unk_3C * 0x800);
         p->unk_4C = (u32*)&reg_G2_BG0OFS + bg;
@@ -153,10 +153,10 @@ void func_0207ff9c(Unk_02080778* p) {
     if (e->unk_6D_5) {
         return;
     }
-    Unk_020dd464* gm = data_027e04a0;
+    GraphicsManager* gm = data_027e04a0;
     if (e->unk_6C == 0xff && !p->unk_D8) {
         Unk_0207841c* s = gm->func_0204abf0(p->unk_38);
-        Unk_020711d4* q = p->unk_1C;
+        MapPalette* q = p->unk_1C;
         for (int i = 0; i < q->unk_20; i++) {
             if (q->unk_24[p->unk_38][i] == -1) {
                 p->unk_1C->unk_24[p->unk_38][i] = func_02078394(s, q, i, 1);
@@ -180,7 +180,7 @@ void func_0207fec0(Unk_02080778* p) {
     func_0207eacc(p);
     if (e->unk_6C == 0xff && !p->unk_D8) {
         Unk_0207841c* s = data_027e04a0->func_0204abf0(p->unk_38);
-        Unk_020711d4* q = p->unk_1C;
+        MapPalette* q = p->unk_1C;
         for (int i = 0; i < q->unk_20; i++) {
             if (q->unk_24[p->unk_38][i] != -1) {
                 func_020782bc(s, q->unk_24[p->unk_38][i]);
@@ -628,7 +628,7 @@ void func_0207f000(Unk_02080778* p) {
 
 void func_0207ebf8(Unk_02080778* p) {
     Unk_02047bfc* e = p->unk_DC;
-    Unk_020dd464* gm = data_027e04a0;
+    GraphicsManager* gm = data_027e04a0;
     if (e->unk_6D_1) {
         Unk_02080778_P* o = (Unk_02080778_P*)&e->unk_2C;
         *p->unk_4C = Unk_bgOfs(o->unk_00 >> 12, o->unk_04 >> 12);

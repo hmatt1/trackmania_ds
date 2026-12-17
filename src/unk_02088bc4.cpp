@@ -22,20 +22,20 @@
 #include "unk_02047bfc.h"
 #include "unk_02077d68.h"
 
-extern "C" Unk_020dd464* data_027e04a0;
+extern "C" GraphicsManager* data_027e04a0;
 
 struct Unk_02084368;
 
 #include <nitro/code32.h>
 
 struct Unk_02089b20 : Unk_020dd5b8 {
-    Unk_020069b8_T<Unk_020f3600> unk_04;
-    Unk_0204cc20_T<Unk_020f56d8> unk_08;
-    Unk_0204cc20_T<Unk_020f56e4> unk_0C;
-    Unk_0204cc20_T<Unk_020f56e0> unk_10;
-    Unk_0207179c* unk_14;  // the screen
-    Unk_02071cc4* unk_18;  // the characters
-    Unk_020711d4* unk_1C;  // the palette
+    NameId<MapNames> unk_04;
+    ResourceHandle<MapScreenTable> unk_08;
+    ResourceHandle<MapCharTable> unk_0C;
+    ResourceHandle<MapPaletteTable> unk_10;
+    MapScreen* unk_14;  // the screen
+    MapCharacters* unk_18;  // the characters
+    MapPalette* unk_1C;  // the palette
     s32 unk_20;
     s32 unk_24;
     s32 unk_28;  // the screen's size in pixels
@@ -93,9 +93,9 @@ static u8 data_020ff9a0;
 static u8 data_020ff9dc[0x100];
 
 // Whether the screen table entry holds a loaded screen.
-static inline bool Unk_02089b20_loaded(const Unk_0204cc20_T<Unk_020f56d8>& t) {
+static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& t) {
     bool ok = false;
-    if (t.p.ptr != 0 && t.p.ptr->unk_08 != 0) {
+    if (t.p.ptr != 0 && t.p.ptr->loaded != 0) {
         ok = true;
     }
     return ok;
@@ -111,17 +111,17 @@ Unk_02089b20::Unk_02089b20(void* a, void* b, int c)
     unk_1C = 0;
     if (!unk_73) {
         if (e->unk_6D_2) {
-            unk_08 = Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(e->unk_38, 0);
+            unk_08 = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
             if (unk_08.p.ptr != 0) {
-                unk_14 = (Unk_0207179c*)unk_08.p.ptr;
+                unk_14 = (MapScreen*)unk_08.p.ptr;
             } else {
                 unk_14 = 0;
             }
         }
         if (e->unk_6D_3) {
-            unk_0C = Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(e->unk_3C, 0);
+            unk_0C = ResourceTable<MapCharTable>::Single::getInstance()->get(e->unk_3C, 0);
             if (unk_0C.p.ptr != 0) {
-                unk_18 = (Unk_02071cc4*)unk_0C.p.ptr;
+                unk_18 = (MapCharacters*)unk_0C.p.ptr;
             } else {
                 unk_18 = 0;
             }
@@ -133,9 +133,9 @@ Unk_02089b20::Unk_02089b20(void* a, void* b, int c)
         }
     }
     if (e->unk_6D_4) {
-        unk_10 = Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(e->unk_40, 0);
+        unk_10 = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->unk_40, 0);
         if (unk_10.p.ptr != 0) {
-            unk_1C = (Unk_020711d4*)unk_10.p.ptr;
+            unk_1C = (MapPalette*)unk_10.p.ptr;
         } else {
             unk_1C = 0;
         }
@@ -193,7 +193,7 @@ void func_020892a0(Unk_02089b20* p, int bg) {
     p->unk_2C = h;
     p->unk_30 = w >> 3;
     p->unk_34 = h >> 3;
-    Unk_020dd464* gm = data_027e04a0;
+    GraphicsManager* gm = data_027e04a0;
     if (bg <= 3) {
         p->unk_44 = (u8*)(HW_BG_VRAM + p->unk_3C * 0x800);
         p->unk_4C = (u32*)&reg_G2_BG0OFS + bg;

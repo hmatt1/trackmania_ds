@@ -7,7 +7,7 @@
 
 #include <nitro/code32.h>
 
-typedef Unk_020069b8_T<Unk_020f360c> SoundName;
+typedef NameId<SoundNames> SoundName;
 
 struct Unk_0203d010 {
     SoundName unk_00;

@@ -41,11 +41,11 @@ extern "C" Unk_020fbef4 data_020fbebc;
 // The shape of type 2 (0x2a0 bytes, from the pool data_020fbebc; src/unk_0206daa8.cpp): a collision mesh of the 12th
 // table (unk_54, by the name unk_50) and twelve hits.
 struct Unk_0206e6c4 : Unk_020dea38 {
-    Unk_020069b8_T<Unk_020f35f0> unk_50;
-    Unk_0204cc20_T<Unk_020f57b8> unk_54;
+    NameId<GraphicsNames> unk_50;
+    ResourceHandle<CollisionMeshTable> unk_54;
     Unk_0206e6c4_58 unk_58[12];
 
-    Unk_0206e6c4(Unk_020069b8_T<Unk_020f35f0> k, u32 v);
+    Unk_0206e6c4(NameId<GraphicsNames> k, u32 v);
     virtual ~Unk_0206e6c4();
     virtual BOOL vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit);
     virtual void vf3(u32 a, u32 b);
@@ -80,8 +80,8 @@ public:
     virtual Unk_020de838* vf2(fx32 r, u32 mask) = 0;
     virtual Unk_020de838* vf3(const VecFx32* half, u32 mask) = 0;
     virtual Unk_020de838* vf4(const VecFx32* n, fx32 d, u32 mask, s32 v) = 0;
-    virtual Unk_020de838* vf5(const Unk_020069b8_T<Unk_020f35f0>& k, u32 v) = 0;
-    virtual Unk_020de838* vf6(const Unk_020069b8_T<Unk_020f35f0>& k, u32 a, u32 b, u32 c, u32 v) = 0;
+    virtual Unk_020de838* vf5(const NameId<GraphicsNames>& k, u32 v) = 0;
+    virtual Unk_020de838* vf6(const NameId<GraphicsNames>& k, u32 a, u32 b, u32 c, u32 v) = 0;
     virtual BOOL vf7(Unk_020de838* a, Unk_020de838* b, Unk_0205d438_Hit* hit) = 0;
     virtual BOOL vf8(const Unk_0205d438_Seg* seg, std::vector<Unk_0205d438_Hit>* hits, u32 mask, u32 exclude) = 0;
     virtual void vf9(u32 mask, u32 exclude) = 0;
@@ -116,8 +116,8 @@ public:
     virtual Unk_020de838* vf2(fx32 r, u32 mask);
     virtual Unk_020de838* vf3(const VecFx32* half, u32 mask);
     virtual Unk_020de838* vf4(const VecFx32* n, fx32 d, u32 mask, s32 v);
-    virtual Unk_020de838* vf5(const Unk_020069b8_T<Unk_020f35f0>& k, u32 v);
-    virtual Unk_020de838* vf6(const Unk_020069b8_T<Unk_020f35f0>& k, u32 a, u32 b, u32 c, u32 v);
+    virtual Unk_020de838* vf5(const NameId<GraphicsNames>& k, u32 v);
+    virtual Unk_020de838* vf6(const NameId<GraphicsNames>& k, u32 a, u32 b, u32 c, u32 v);
     virtual BOOL vf7(Unk_020de838* a, Unk_020de838* b, Unk_0205d438_Hit* hit);
     virtual BOOL vf8(const Unk_0205d438_Seg* seg, std::vector<Unk_0205d438_Hit>* hits, u32 mask, u32 exclude);
     virtual void vf9(u32 mask, u32 exclude);

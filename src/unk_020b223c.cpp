@@ -51,7 +51,7 @@ Unk_020b2548::~Unk_020b2548() {
 
 void Unk_020b2548::func_020b22a8(int mode) {
     Unk_020ffc08* fonts = data_020ffc08;
-    Unk_0203fb84_T<Unk_02057d90> unused = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
     bool second = mode == 1;
     Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
     Unk_Vec2 size = func_ov002_0210eb0c(1);

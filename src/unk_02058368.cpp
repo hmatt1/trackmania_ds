@@ -16,12 +16,12 @@ Unk_020f5724* data_020f5724;
 
 Unk_020f5724::Unk_020f5724() { unk_00.reserve(4); }
 
-void Unk_020f5724::func_020583c8(Unk_02057d90* p) {
+void Unk_020f5724::func_020583c8(Layer* p) {
     unk_00.push_back(p);
 }
 
-void Unk_020f5724::func_02058368(Unk_02057d90* p) {
-    for (std::vector<Unk_02057d90*>::iterator it = unk_00.begin(); it != unk_00.end();) {
+void Unk_020f5724::func_02058368(Layer* p) {
+    for (std::vector<Layer*>::iterator it = unk_00.begin(); it != unk_00.end();) {
         if (*it == p) {
             it = unk_00.erase(it);
         } else {

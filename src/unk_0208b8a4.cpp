@@ -202,7 +202,7 @@ void Unk_0208e034::func_0208db68(const Unk_0208b3b8& g) {
 }
 
 // Puts the sprites of this node and the nodes below on the layer.
-void Unk_0208e034::func_0208d99c(Unk_0203fb84_T<Unk_02057d90> layer, s32 a, u8 b) {
+void Unk_0208e034::func_0208d99c(Unk_0203fb84_T<Layer> layer, s32 a, u8 b) {
     s32 depth = unk_4C;
     for (Unk_0208e034* p = unk_1C; p != 0; p = p->unk_1C) {
         depth += p->unk_4C;
@@ -244,7 +244,7 @@ void Unk_0208e034::func_0208d99c(Unk_0203fb84_T<Unk_02057d90> layer, s32 a, u8 b
 }
 
 // Takes the sprites of this node and the nodes below off the layer.
-void Unk_0208e034::func_0208d81c(Unk_0203fb84_T<Unk_02057d90> layer) {
+void Unk_0208e034::func_0208d81c(Unk_0203fb84_T<Layer> layer) {
     for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
         Unk_0203fb84_T<Unk_02070894> s = g->unk_0C;
         if (s != 0) {

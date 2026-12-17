@@ -64,7 +64,7 @@ extern int (*NNS_GfdDefaultFuncFreeTexVram)(u32 key);
 extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, BOOL is4pltt, u32 opt);
 extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
 
-extern Unk_020dd464* data_027e04a0;
+extern GraphicsManager* data_027e04a0;
 }
 
 static inline NNSG3dResDict* Unk_plttDict(NNSG3dResTex* tex) {
@@ -103,7 +103,7 @@ Unk_020fc150::Unk_020fc150() : unk_00(0), unk_04(0), unk_08(0) {
     }
 }
 
-dsTexture* Unk_020fc150::func_020788a4(Unk_02054d08* o, void* p, int i) {
+dsTexture* Unk_020fc150::func_020788a4(Model* o, void* p, int i) {
     NNSG3dResTex* tex = (NNSG3dResTex*)p;
     u32 fmt;
     const NNSG3dResName* name = NNS_G3dGetResNameByIdx(&tex->dict, i);
@@ -227,7 +227,7 @@ void Unk_020fc150::func_0207880c(dsTexture* t) {
     }
 }
 
-void Unk_020fc150::func_02078748(Unk_02054d08* o) {
+void Unk_020fc150::func_02078748(Model* o) {
     u32 n = unk_0C.size();
     for (u32 i = 0; i < n; i++) {
         Unk_020fc150_Load& e = unk_0C[i];
@@ -237,7 +237,7 @@ void Unk_020fc150::func_02078748(Unk_02054d08* o) {
     }
     u32 m = unk_24.size();
     for (u32 i = 0; i < m; i++) {
-        if ((Unk_02054d08*)unk_24[i] == o) {
+        if ((Model*)unk_24[i] == o) {
             if (i != m - 1) {
                 unk_24[i] = unk_24.begin()[m - 1];
             }
@@ -246,21 +246,21 @@ void Unk_020fc150::func_02078748(Unk_02054d08* o) {
     }
 }
 
-dsTexture* Unk_020fc150::func_02078664(Unk_02054d08* o, const NNSG3dResName* name) {
+dsTexture* Unk_020fc150::func_02078664(Model* o, const NNSG3dResName* name) {
     u32 n;
     u32 i;
     NNSG3dResTex* tex;
     u32 j;
     n = unk_24.size();
     for (i = 0; i < n; i++) {
-        tex = (NNSG3dResTex*)((Unk_02054d08*)unk_24[i])->func_02053efc();
+        tex = (NNSG3dResTex*)((Model*)unk_24[i])->func_02053efc();
         if (tex != 0) {
             for (j = 0; j < tex->dict.numEntry; j++) {
                 // REVISIT: the name pointer as a local, with the count read in the loop test, only together give the ROM's
                 // spilled count; the original's shape is unknown.
                 const u32* v = NNS_G3dGetResNameByIdx(&tex->dict, j)->val;
                 if (UNK_NAME_EQ(name->val, v)) {
-                    return func_020788a4((Unk_02054d08*)unk_24[i], tex, j);
+                    return func_020788a4((Model*)unk_24[i], tex, j);
                 }
             }
         }
@@ -276,7 +276,7 @@ dsTexture* Unk_020fc150::func_02078664(Unk_02054d08* o, const NNSG3dResName* nam
     return 0;
 }
 
-void Unk_020fc150::func_02078528(Unk_02054d08* o, std::vector<Unk_0203fb84_T<dsTexture> >* v) {
+void Unk_020fc150::func_02078528(Model* o, std::vector<Unk_0203fb84_T<dsTexture> >* v) {
     // REVISIT: unk_24 is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
     // is probably a pointer).
     unk_24.push_back(*(u32*)&o);
@@ -376,7 +376,7 @@ extern "C" void func_01ffc744(Unk_020fc150* p) {
                         sz += t->unk_3C;
                     }
                     if (loaded == 0 || loaded + sz < 0xabe0) {
-                        Unk_02054d08* o = e->unk_04;
+                        Model* o = e->unk_04;
                         if (key != 0) {
                             if (fmt == 5) {
                                 u32 ofs = (param & 0xffff) << 3;

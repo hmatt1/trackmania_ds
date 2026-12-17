@@ -1,6 +1,6 @@
 // 0x0207789c..0x02078244 (.text), .data 0x020e0740..0x020e0774: one translation unit, Thumb.
 //
-// Unk_02077d68, the graphics manager's character areas (src/unk_02077d68.h): a character of an Unk_02071cc4 is
+// Unk_02077d68, the graphics manager's character areas (src/unk_02077d68.h): a character of an MapCharacters is
 // copied into a free slot of the area the first time it is asked for and shared by count after that; a slot whose
 // count reaches 0 is given back to its characters object and freed. The functions come in the reverse of their
 // order here, then the copies of the vector of counted pointers.
@@ -56,7 +56,7 @@ void func_02077b94(Unk_02077d68* p, int engine, void* vram, u32 size, u32 slot, 
     p->unk_24 = 0;
 }
 
-u16 func_02077ae0(Unk_02077d68* p, Unk_02071cc4* q, u16 n) {
+u16 func_02077ae0(Unk_02077d68* p, MapCharacters* q, u16 n) {
     if (p->unk_1C == 0) {
         return 0xffff;
     }
@@ -84,7 +84,7 @@ void func_02077a34(Unk_02077d68* p, u16 i, BOOL later) {
     }
     if (p->unk_04[i] != 0) {
         if (--p->unk_04[i] == 0) {
-            Unk_0203fb84_T<Unk_02071cc4>& r = p->unk_08.at(i);
+            Unk_0203fb84_T<MapCharacters>& r = p->unk_08.at(i);
             r->func_02071868(p->unk_2C, i);
             r = 0;
             p->unk_00[i] = p->unk_18;

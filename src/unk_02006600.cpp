@@ -47,7 +47,7 @@ VehicleAndTrackNames::~VehicleAndTrackNames() {
 }
 
 void VehicleAndTrackNames::loadVehicles() {
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310("config/vehicles"));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName("config/vehicles"));
     LuaRef table = obj.ptr->getGlobal("carParams");
     LuaRef key = table.first();
     while (key.type != 0) {
@@ -57,7 +57,7 @@ void VehicleAndTrackNames::loadVehicles() {
 }
 
 void VehicleAndTrackNames::loadTracks() {
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310("config/tracks"));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName("config/tracks"));
     LuaRef table = obj.ptr->getGlobal("tracks");
     LuaRef key = table.first();
     while (key.type != 0) {

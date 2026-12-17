@@ -34,8 +34,8 @@ extern "C" void func_0207ea1c(Unk_02069814_Grid* g, const u32* dims, const VecFx
 // The cells of a grid of unit cells (FX32_ONE) along the segment from a to b: cb is called with each cell's three
 // indices, from a's cell on, until b's cell is reached or the segment's length is passed. It returns 0 as soon as
 // cb returns 0, else 1.
-extern "C" BOOL func_01ffc950(const VecFx32* a, const VecFx32* b, BOOL (*cb)(u32* cell, Unk_020df9c0* o),
-                              Unk_020df9c0* o) {
+extern "C" BOOL func_01ffc950(const VecFx32* a, const VecFx32* b, BOOL (*cb)(u32* cell, CollisionMesh* o),
+                              CollisionMesh* o) {
     VecFx32 d;
     s32 cell[3];
     fx32 len;

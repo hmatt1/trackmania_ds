@@ -56,9 +56,9 @@ extern Unk_027e0bfc* data_027e0bfc;
 
 // the cross-fader's (overlay 3, ARM)
 void func_ov003_02115570(Unk_027e0bfc* o);
-void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int frames);
+void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int frames);
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int layer);
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----
@@ -173,7 +173,7 @@ void SplashScreen::update(int arg) {
 }
 
 void SplashScreen::leave(int arg) {
-    data_020e54c4->vf44();
+    graphicsManager->releaseAllMaps();
 }
 
 void SplashScreen::func_0211c0a4(BOOL last) {
@@ -189,7 +189,7 @@ void SplashScreen::func_0211c0a4(BOOL last) {
             return;
         }
         data_020f363c->vf3();
-        data_020e54c4->vf2(4);
+        graphicsManager->vf2(4);
         stateMachine->setNextState(1);
         return;
     }
@@ -199,9 +199,9 @@ void SplashScreen::func_0211c0a4(BOOL last) {
 }
 
 void SplashScreen::func_0211bf74(const Rec* rec, BOOL fade) {
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     Unk_027e0bfc* f = data_027e0bfc;
-    g->vf44();
+    g->releaseAllMaps();
     if (rec->unk_0C && !unk_24) {
         g->vf2(7);
     } else if (unk_24 && !rec->unk_0C) {
@@ -214,18 +214,18 @@ void SplashScreen::func_0211bf74(const Rec* rec, BOOL fade) {
         v->vf4();
     } else if (rec->unk_00 != "") {
         if (fade) {
-            func_ov003_02115794(f, &f->unk_04[0], Unk_020069b8_T<Unk_020f3600>(rec->unk_00), 0x13);
+            func_ov003_02115794(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), 0x13);
         } else {
-            func_ov003_02115b94(f, &f->unk_04[0], Unk_020069b8_T<Unk_020f3600>(rec->unk_00), -1);
+            func_ov003_02115b94(f, &f->unk_04[0], NameId<MapNames>(rec->unk_00), -1);
         }
     } else {
         func_ov003_021159f8(f, &f->unk_04[0]);
     }
     if (rec->unk_04 != "") {
         if (fade) {
-            func_ov003_02115794(f, &f->unk_04[1], Unk_020069b8_T<Unk_020f3600>(rec->unk_04), 0x13);
+            func_ov003_02115794(f, &f->unk_04[1], NameId<MapNames>(rec->unk_04), 0x13);
         } else {
-            func_ov003_02115b94(f, &f->unk_04[1], Unk_020069b8_T<Unk_020f3600>(rec->unk_04), -1);
+            func_ov003_02115b94(f, &f->unk_04[1], NameId<MapNames>(rec->unk_04), -1);
         }
     } else {
         func_ov003_021159f8(f, &f->unk_04[1]);

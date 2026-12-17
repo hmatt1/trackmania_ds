@@ -35,15 +35,15 @@
 // REVISIT: stand-in (no code). Find what in the original referred to the tables in this order first, probably
 // a function the link removed or one in another object's inline code.
 static inline void func_tables_0203df5c() {
-    Unk_020069f8_T<Unk_020f3610>::getInstance();
-    Unk_020069f8_T<Unk_020f360c>::getInstance();
-    Unk_020069f8_T<Unk_020f3608>::getInstance();
-    Unk_020069f8_T<Unk_020f3604>::getInstance();
-    Unk_020069f8_T<Unk_020f3600>::getInstance();
-    Unk_020069f8_T<Unk_020f35fc>::getInstance();
-    Unk_020069f8_T<Unk_020f35f8>::getInstance();
-    Unk_020069f8_T<Unk_020f35f4>::getInstance();
-    Unk_020069f8_T<Unk_020f35f0>::getInstance();
+    NameTable<SpriteNames>::getInstance();
+    NameTable<SoundNames>::getInstance();
+    NameTable<ScriptNames>::getInstance();
+    NameTable<AnimNames>::getInstance();
+    NameTable<MapNames>::getInstance();
+    NameTable<Unk_020f35fc>::getInstance();
+    NameTable<Unk_020f35f8>::getInstance();
+    NameTable<XmlNames>::getInstance();
+    NameTable<GraphicsNames>::getInstance();
 }
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
@@ -109,24 +109,24 @@ void Unk_020f35e0::vf0() {
     FS_LoadOverlay(0, OVERLAY_ID(1));
     FS_LoadOverlay(0, OVERLAY_ID(3));
     unk_3C = 1;
-    Unk_020069f8_T<Unk_020f3610>::reserve(0x40);
-    Unk_020069f8_T<Unk_020f3600>::reserve(0x20);
-    Unk_020069f8_T<Unk_020e54cc>::reserve(0xc0);
-    Unk_020069f8_T<Unk_020f35fc>::reserve(0x200);
-    Unk_020069f8_T<Unk_020f3608>::reserve(0x20);
-    Unk_020069f8_T<Unk_020f35f8>::reserve(0x20);
-    Unk_020069f8_T<Unk_020f35f4>::reserve(0x20);
-    Unk_020069f8_T<Unk_020f360c>::reserve(0xe0);
-    Unk_020069f8_T<Unk_020f35f0>::reserve(0x180);
-    Unk_020069f8_T<Unk_020f3604>::reserve(0x20);
-    Unk_0204c114_T<Unk_020f3614>::reserve(0x20);
+    NameTable<SpriteNames>::reserve(0x40);
+    NameTable<MapNames>::reserve(0x20);
+    NameTable<Unk_020e54cc>::reserve(0xc0);
+    NameTable<Unk_020f35fc>::reserve(0x200);
+    NameTable<ScriptNames>::reserve(0x20);
+    NameTable<Unk_020f35f8>::reserve(0x20);
+    NameTable<XmlNames>::reserve(0x20);
+    NameTable<SoundNames>::reserve(0xe0);
+    NameTable<GraphicsNames>::reserve(0x180);
+    NameTable<AnimNames>::reserve(0x20);
+    ResourceTable<ScriptTable>::reserve(0x20);
     if (data_020f5728 == 0) {
         data_020f5728 = new Unk_020f5728();
     }
     data_020f35e8->unk_04 = 0;
     func_0203df64();
     func_0203e490(TRUE, 0, 0);
-    Unk_020dd5c8* p = data_020e54c4;
+    GraphicsManagerBase* p = graphicsManager;
     p->vf8(1);
     p->vf25(0);
     p->vf26(0);
@@ -238,7 +238,7 @@ void Unk_020f35e0::func_0203e970() {
     unk_08 = 0;
 }
 
-void Unk_020f35e0::func_0203e490(BOOL a, Unk_02057d90* b, Unk_02057d90* c) {
+void Unk_020f35e0::func_0203e490(BOOL a, Layer* b, Layer* c) {
     if (unk_04 != 0 && a) {
         func_02057a08(unk_04);
     }
@@ -252,12 +252,12 @@ void Unk_020f35e0::func_0203e490(BOOL a, Unk_02057d90* b, Unk_02057d90* c) {
         unk_08 = c;
         return;
     }
-    unk_04 = new Unk_02057d90(Unk_020069b8_T<Unk_020f35f8>(""), 0, 0x200);
-    unk_08 = new Unk_02057d90(Unk_020069b8_T<Unk_020f35f8>(""), 1, 0x200);
-    Unk_020538ec* p = new Unk_020538ec();
-    p->unk_0C = 0x226000;
-    unk_04->setUnk28(p);
-    unk_08->setUnk28(p);
+    unk_04 = new Layer(NameId<Unk_020f35f8>(""), 0, 0x200);
+    unk_08 = new Layer(NameId<Unk_020f35f8>(""), 1, 0x200);
+    Camera* p = new Camera();
+    p->farClip = 0x226000;
+    unk_04->setCamera(p);
+    unk_08->setCamera(p);
 }
 
 // 0x0203e19c calls these, twice each, where the compiler would inline them: it inlines a function that more than one
@@ -288,7 +288,7 @@ void Unk_020f35e0::func_0203e19c(BOOL show, int a, u8 b) {
         if (unk_30) {
             return;
         }
-        data_020e54c4->vf72(Unk_02070894::H("FrontEnd/cell/loading"), 0);
+        graphicsManager->setSpritePalette(Unk_02070894::H("FrontEnd/cell/loading"), 0);
         Unk_02070894* s1 = new (data_020fbef4) Unk_02070894();
         s1->func_0203e46c(Unk_02070894::H("FrontEnd/cell/loading"));
         s1->func_0203e450(Unk_02070894::H("FrontEnd/cell/loading"));
@@ -318,11 +318,11 @@ void Unk_020f35e0::func_0203e19c(BOOL show, int a, u8 b) {
         }
         Unk_02070894* s[2] = {s1, s2};
         unk_30 = 1;
-        data_020e54c4->vf50(s, 2, a, b);
+        graphicsManager->vf50(s, 2, a, b);
     } else {
         unk_30 = 0;
-        data_020e54c4->vf50(0, 0, 0, 1);
-        data_020e54c4->vf73(0);
+        graphicsManager->vf50(0, 0, 0, 1);
+        graphicsManager->clearSpritePalette(0);
     }
 }
 

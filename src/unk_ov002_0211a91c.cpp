@@ -132,7 +132,7 @@ struct Unk_020cde4c {
 struct Unk_020ce7e4 {
     Unk_0203fb84_T<Unk_02070894> unk_00[9];
     Unk_0203fb84_T<Unk_020578d4> unk_24;
-    Unk_0203fb84_T<Unk_02057d90> unk_28;
+    Unk_0203fb84_T<Layer> unk_28;
     fx32 unk_2C;
     u8 unk_30;
     s32 unk_34;
@@ -236,7 +236,7 @@ void hudTimerSetCountDown(HudTimer* p);
 void hudTimerSetCountUp(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);
 void hudTimerReset(HudTimer* p);
-void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key);
+void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
 
 // REVISIT: these members take an argument in the ROM (the callers pass it in r1) though dsd's names (and the units
 // that define them) have none: called by their symbol names with the argument.
@@ -254,7 +254,7 @@ void func_020baafc(Unk_02047bfc* e, const Unk_02047bfc::H& h);
 
 // ---- the unit ----
 
-typedef Unk_020069b8_T<Unk_020f3610> Unk_0212e5c0_H;
+typedef NameId<SpriteNames> Unk_0212e5c0_H;
 
 // EVIDENCE: the race's HUD: load creates the "HUD/Screen/..." backgrounds ("SoloHUDBottomScreen",
 //   "HotSeatHUDBottomScreen", "MultiHUDBottomScreen", "BlankTextStrip"), the "HUD/Backing" quads and the HUD's
@@ -402,9 +402,9 @@ RaceHud::~RaceHud() {}
 // EVIDENCE: loads "HUD/cell/HUD_UI_palette" (data_ov002_0212d5fc) on both screens (vf72); src/unk_02091efc.cpp
 //   calls it after RaceHud::load. Was func_ov002_0211d454.
 void raceHudLoadPalette(RaceHud* p) {
-    Unk_020dd5c8* g = data_020e54c4;
-    g->vf72(Unk_0212e5c0_H(data_ov002_0212d5fc), 1);
-    g->vf72(Unk_0212e5c0_H(data_ov002_0212d5fc), 0);
+    GraphicsManagerBase* g = graphicsManager;
+    g->setSpritePalette(Unk_0212e5c0_H(data_ov002_0212d5fc), 1);
+    g->setSpritePalette(Unk_0212e5c0_H(data_ov002_0212d5fc), 0);
 }
 
 // EVIDENCE: resets the race clock (to 3.0 counting down with the start countdown shown when `a`, else 0),
@@ -654,7 +654,7 @@ static inline void Unk_0212e5c0_netIcon(RaceHud* p, Unk_020ffc08* m) {
 void RaceHud::load() {
     Unk_020ffc08* m;
     Unk_Vec2 namePos;
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     topTree = new Unk_02090a08(layer, 0);
     bottomTree = new Unk_02090a08(layer, 1);
     messages.func_020b1f04(0);
@@ -721,18 +721,18 @@ void RaceHud::load() {
     topStrip->func_02070a04(0, 1);
     topStrip->unk_10 = 0;
     layer->func_02057ba4(topStrip);
-    Unk_020dd5c8* g = data_020e54c4;
-    g->vf36(Unk_02047bfc::H("HUD/Screen/BlankTextStrip"), 0);
-    g->vf36(Unk_02047bfc::H("HUD/Screen/BlankTextStrip2"), 0);
-    g->vf36(Unk_02047bfc::H("HUD/Screen/pausebottomscreen"), 0);
-    g->vf38(Unk_0212e5c0_H("fonts/cell/font48"));
-    g->vf38(Unk_0212e5c0_H("fonts/cell/font32"));
-    g->vf38(Unk_0212e5c0_H("fonts/cell/font20"));
-    g->vf38(Unk_0212e5c0_H("hud/cell/pausedividers"));
-    g->vf38(Unk_0212e5c0_H("hud/cell/timericon"));
-    g->vf38(Unk_0212e5c0_H("hud/cell/coppers"));
-    g->vf38(Unk_0212e5c0_H("hud/cell/ab"));
-    g->vf38(Unk_0212e5c0_H("fe/cell/arrows_cursor"));
+    GraphicsManagerBase* g = graphicsManager;
+    g->loadMap(Unk_02047bfc::H("HUD/Screen/BlankTextStrip"), 0);
+    g->loadMap(Unk_02047bfc::H("HUD/Screen/BlankTextStrip2"), 0);
+    g->loadMap(Unk_02047bfc::H("HUD/Screen/pausebottomscreen"), 0);
+    g->loadSprite(Unk_0212e5c0_H("fonts/cell/font48"));
+    g->loadSprite(Unk_0212e5c0_H("fonts/cell/font32"));
+    g->loadSprite(Unk_0212e5c0_H("fonts/cell/font20"));
+    g->loadSprite(Unk_0212e5c0_H("hud/cell/pausedividers"));
+    g->loadSprite(Unk_0212e5c0_H("hud/cell/timericon"));
+    g->loadSprite(Unk_0212e5c0_H("hud/cell/coppers"));
+    g->loadSprite(Unk_0212e5c0_H("hud/cell/ab"));
+    g->loadSprite(Unk_0212e5c0_H("fe/cell/arrows_cursor"));
     bottomScrolls = 0;
     switch (mode) {
     case 1:
@@ -760,18 +760,18 @@ void RaceHud::load() {
         func_020baafc(bottomBackground, Unk_02047bfc::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->func_02057ba4(bottomBackground);
-        g->vf36(Unk_02047bfc::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
+        g->loadMap(Unk_02047bfc::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
         break;
     }
     if (bottomBackground.ptr) {
-        g->vf36(Unk_02047bfc::H(bottomBackground->unk_38.func_020444e4()), 0);
+        g->loadMap(Unk_02047bfc::H(bottomBackground->unk_38.c_str()), 0);
     }
     raceHudHideBottom(this);
     raceHudHideTop(this);
 }
 
 void RaceHud::unload() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     if (bottomBackground.ptr) {
         layer->func_02057a10(bottomBackground);
     }
@@ -865,7 +865,7 @@ void raceHudUpdateTrackName(RaceHud* p) {
 
 // EVIDENCE: makes backing ("HUD/Backing", data_ov002_0212d5f8) and its visual in layer 0. Was func_ov002_0211bb78.
 void raceHudCreateBacking(RaceHud* p) {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     p->backing = new Unk_0209f7ec(data_ov002_0212d5f8);
     p->backing->unk_15 = p->lapsShown;
     p->backing->unk_16 = 0;
@@ -874,7 +874,7 @@ void raceHudCreateBacking(RaceHud* p) {
     Unk_0209f7ec* sys = p->backing.ptr;
     elVisualParticle* e = p->backingVisual.ptr;
     e->unk_18 = sys;
-    func_ov002_0210af48(p->backingVisual, Unk_020069b8_T<Unk_020f35f0>(data_ov002_0212d5f8));
+    func_ov002_0210af48(p->backingVisual, NameId<GraphicsNames>(data_ov002_0212d5f8));
     VEC_Set((VecFx32*)&p->backingVisual->unk_28, FX32_ONE, FX32_ONE, FX32_ONE);
     p->backingVisual->unk_10 = 0;
     p->backingVisual->unk_08 = 255;
@@ -990,18 +990,18 @@ void func_ov002_0211b748(RaceHud* p) {
     }
     fx32 s = p->unk_708;
     fx32 h = (FX32_CONST(192) - s) / 2;
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     fx32 bottom = s + h - FX32_ONE;
-    Unk_02057d90* l = layer.ptr;
-    l->unk_14 = 0;
-    l->unk_18 = h >> 12;
-    l->unk_1C = 255;
-    l->unk_20 = bottom >> 12;
+    Layer* l = layer.ptr;
+    l->viewportX1 = 0;
+    l->viewportY1 = h >> 12;
+    l->viewportX2 = 255;
+    l->viewportY2 = bottom >> 12;
     fx32 r = 0;
     if (p->unk_708 != 0) {
         r = FX_Div(FX32_CONST(256), p->unk_708);
     }
-    layer->unk_28->unk_04 = r;
+    layer->camera->aspect = r;
 }
 
 // EVIDENCE: topShown = 1 and shows topTree, messages, countdown, laps and backing. Was func_ov002_0211b66c.

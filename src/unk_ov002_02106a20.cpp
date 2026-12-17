@@ -16,7 +16,7 @@
 #include "unk_020069b8.h"
 #include "unk_0203df5c.h"
 #include "unk_02046e5c.h"
-UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
+UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 #include "unk_0204c114_impl.h"
 #include "unk_020559dc.h"
 #include "unk_0205e334.h"
@@ -67,9 +67,9 @@ struct Unk_0209d25c_e598Elem {
     Unk_0203fb84_T<elVisual3d> func_0209d150();
 };
 
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
-    elVisual3d* v, const Unk_020069b8_T<Unk_020f35f0>& key);
-#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(
+    elVisual3d* v, const NameId<GraphicsNames>& key);
+#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE
 
 extern "C" {
 extern TrackPieceCatalog* trackPieceCatalog;
@@ -274,7 +274,7 @@ struct TrackPiece {
     u32 shapeId;  // EVIDENCE: TrackPieceCatalog::getShapeId(id). Was unk_04.
     std::string modelPath;  // EVIDENCE: "Tracks/<env>/" + the catalog's model name (trackPieceSetPosition). Was unk_08.
     std::string lowModelPath;  // EVIDENCE: modelPath + "_low", kept if that model exists. Was unk_14.
-    Unk_020069b8_T<Unk_020f35f0> unk_20;  // NOTE: "%s%d_dup" (modelPath, unk_24): the collision model's name (0x02108438)
+    NameId<GraphicsNames> unk_20;  // NOTE: "%s%d_dup" (modelPath, unk_24): the collision model's name (0x02108438)
     u8 unk_24;
     u8 checkpointNumber;  // EVIDENCE: RaceTrack numbers the checkpoint pieces into it (the "cp%d" triggers). Was unk_25.
     Unk_0210a098_Vec3 position;  // EVIDENCE: the world position (trackPieceSetPosition; gridPos = position / (32, 8, 32)). Was unk_28.
@@ -291,7 +291,7 @@ struct TrackPiece {
     u8 collisionEnabled;  // EVIDENCE: trackPieceSetCollision's state (the collision model added/removed). Was unk_9D.
     u8 raised;  // EVIDENCE: above height 1 and with a 2nd model name (the "balloon"/"zeppelin" variants); pillars only then. Was unk_9E.
     u8 unk_9F;
-    u8 unk_A0;  // NOTE: whether "<modelPath>_low" exists (data_020e54c4 vf31)
+    u8 unk_A0;  // NOTE: whether "<modelPath>_low" exists (graphicsManager vf31)
     u8 unk_A1;
     u8 unk_A2;
     Unk_0206e6c4* collision;  // EVIDENCE: the collision world's (vf5) mesh of unk_20, added (vf13) and removed (vf14) by trackPieceSetCollision. Was unk_A4.
@@ -313,7 +313,7 @@ void trackPieceUpdateMarkers(TrackPiece* e);
 void trackPieceCreatePillars(TrackPiece* e);
 void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a);
 void trackPieceUpdateTransform(TrackPiece* e);
-void trackPieceLoadModel(TrackPiece* e, const Unk_020069b8_T<Unk_020f35f0>& key);
+void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& key);
 void trackPieceSetCollision(TrackPiece* e, int a);
 void func_ov002_02108c78(TrackPiece* e);
 void trackPieceSetPosition(TrackPiece* e, VecFx32* pos);
@@ -379,7 +379,7 @@ TrackPiece::~TrackPiece() {
             pillars[i] = 0;
         }
     }
-    Unk_02057d90* layer = data_020f35e0->func_0203dc64(1);
+    Layer* layer = data_020f35e0->func_0203dc64(1);
     if (lowModel.ptr != 0) {
         layer->func_02057a10(lowModel.ptr);
     }
@@ -418,7 +418,7 @@ extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
         e->modelPath += std::string("TestArrow");
         e->unk_A0 = 0;
         if (e->model.ptr == 0) {
-            trackPieceLoadModel(e, Unk_020069b8_T<Unk_020f35f0>(e->modelPath.c_str()));
+            trackPieceLoadModel(e, NameId<GraphicsNames>(e->modelPath.c_str()));
         }
         trackPieceUpdateTransform(e);
         return;
@@ -458,13 +458,13 @@ extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
 
     if (e->raised != raised || e->lowModelPath.empty()) {
         e->lowModelPath = e->modelPath + "_low";
-        e->unk_A0 = data_020e54c4->vf31(Unk_020069b8_T<Unk_020f35f0>(e->lowModelPath.c_str()));
+        e->unk_A0 = graphicsManager->modelExists(NameId<GraphicsNames>(e->lowModelPath.c_str()));
         if (!e->unk_A0) {
             e->lowModelPath.clear();
         }
     }
     if (e->model.ptr == 0 || raised != e->raised) {
-        trackPieceLoadModel(e, Unk_020069b8_T<Unk_020f35f0>(e->modelPath.c_str()));
+        trackPieceLoadModel(e, NameId<GraphicsNames>(e->modelPath.c_str()));
     }
     e->raised = raised;
     trackPieceUpdateTransform(e);
@@ -605,7 +605,7 @@ extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
     e->collisionEnabled = a;
     if (e->collisionEnabled) {
         if (e->collision == 0) {
-            e->collision = (Unk_0206e6c4*)phys->vf5(Unk_020069b8_T<Unk_020f35f0>(e->unk_20), (u32)-1);
+            e->collision = (Unk_0206e6c4*)phys->vf5(NameId<GraphicsNames>(e->unk_20), (u32)-1);
             e->collision->func_0206dd68((u32)&e->model.ptr->unk_20, (u32)&e->unk_64);
         }
         phys->vf13(e->collision);
@@ -623,19 +623,19 @@ extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
 }
 
 extern "C" void func_ov002_02108b28(TrackPiece* e) {
-    trackPieceLoadModel(e, Unk_020069b8_T<Unk_020f35f0>(e->modelPath.c_str()));
+    trackPieceLoadModel(e, NameId<GraphicsNames>(e->modelPath.c_str()));
 }
 
-// REVISIT: data_020e54c4 read through an inline (match only): written out, `gfx` is given earlier and r4..r7 rotate
+// REVISIT: graphicsManager read through an inline (match only): written out, `gfx` is given earlier and r4..r7 rotate
 // (the ROM has gfx r4, layer r5, list/new visual r6, flag r7).
-static inline Unk_020dd5c8* Unk_0210a098_gfx() {
-    return data_020e54c4;
+static inline GraphicsManagerBase* Unk_0210a098_gfx() {
+    return graphicsManager;
 }
 
 // EVIDENCE: replaces model (and lowModel) by new visuals of key / lowModelPath, turned by rotation. Was
 //   func_ov002_0210859c.
-extern "C" void trackPieceLoadModel(TrackPiece* e, const Unk_020069b8_T<Unk_020f35f0>& key) {
-    Unk_02057d90* layer = data_020f35e0->func_0203dc64(1);
+extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& key) {
+    Layer* layer = data_020f35e0->func_0203dc64(1);
     if (e->model.ptr != 0) {
         layer->func_02057a10(e->model.ptr);
         e->model = 0;
@@ -645,7 +645,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const Unk_020069b8_T<Unk_020f
         e->lowModel = 0;
     }
     s32 env = raceSetup->environment;
-    Unk_020dd5c8* gfx = Unk_0210a098_gfx();
+    GraphicsManagerBase* gfx = Unk_0210a098_gfx();
     e->unk_5C = 1;
     for (int i = 0; i < 6; i++) {
         if (e->id == s_unk_0212b674[env][i]) {
@@ -661,17 +661,17 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const Unk_020069b8_T<Unk_020f
     Unk_0210a098_rotY(&e->model.ptr->unk_20, s_unk_0212b654[e->rotation]);
     trackPieceUpdateTransform(e);
     layer->func_02057ba4(e->model.ptr);
-    gfx->vf33(key, FALSE);
+    gfx->loadModel(key, FALSE);
     gfx->vf80(e->model.ptr);
     if (e->unk_A0) {
         e->lowModel = new (data_020f56f4) elVisual3d();
-        setModel(e->lowModel.ptr, Unk_020069b8_T<Unk_020f35f0>(e->lowModelPath.c_str()));
+        setModel(e->lowModel.ptr, NameId<GraphicsNames>(e->lowModelPath.c_str()));
         e->lowModel.ptr->unk_08 = s_unk_0212b650[1];
         MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
         e->lowModel.ptr->unk_10 = 1;
         e->lowModel.ptr->unk_86_5 = flag;
         layer->func_02057ba4(e->lowModel.ptr);
-        gfx->vf33(Unk_020069b8_T<Unk_020f35f0>(e->lowModelPath.c_str()), FALSE);
+        gfx->loadModel(NameId<GraphicsNames>(e->lowModelPath.c_str()), FALSE);
         gfx->vf80(e->lowModel.ptr);
     } else {
         e->model.ptr->unk_10 = 1;
@@ -686,9 +686,9 @@ extern "C" void func_ov002_02108438(TrackPiece* e, int a) {
     e->unk_24 = a;
     char buf[128];
     snprintf(buf, 127, "%s%d_dup", e->modelPath.c_str(), a);
-    Unk_02050174_T<Unk_0204c114_T<Unk_020f57b8> >::getInstance()->func_0204c114(
-        Unk_020069b8_T<Unk_020f35f0>(buf), false);
-    e->unk_20.func_020443bc(buf);
+    Singleton<ResourceTable<CollisionMeshTable> >::getInstance()->get(
+        NameId<GraphicsNames>(buf), false);
+    e->unk_20.assign(buf);
     if (e->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
             if (e->pillars[i] != 0) {
@@ -948,9 +948,9 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             }
             name += suffix;
             e->arrow = new (data_020f56f4) elVisual3d();
-            setModel(e->arrow.ptr, Unk_020069b8_T<Unk_020f35f0>(name.c_str()));
+            setModel(e->arrow.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arrow.ptr->unk_08 = 20;
-            data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(name.c_str()), FALSE);
+            graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
             data_020f35e0->func_0203dc64(1)->func_02057ba4(e->arrow.ptr);
         }
 
@@ -1000,9 +1000,9 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             }
             name += suffix;
             e->arch = new (data_020f56f4) elVisual3d();
-            setModel(e->arch.ptr, Unk_020069b8_T<Unk_020f35f0>(name.c_str()));
+            setModel(e->arch.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arch.ptr->unk_08 = 20;
-            data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(name.c_str()), FALSE);
+            graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
             data_020f35e0->func_0203dc64(1)->func_02057ba4(e->arch.ptr);
         }
 

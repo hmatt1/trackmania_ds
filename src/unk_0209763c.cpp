@@ -34,7 +34,7 @@ struct Unk_02097e6c : GameState {
     s32 unk_24;  // frames in the state
     s32 unk_28;  // the job's result
     Unk_0203fb84_T<Unk_02090a08> unk_2C;
-    Unk_0203fb84_T<Unk_02057d90> unk_30;
+    Unk_0203fb84_T<Layer> unk_30;
     u8 unk_34;
     u8 unk_35;
 
@@ -54,17 +54,17 @@ Unk_02097e6c::~Unk_02097e6c() {
 }
 
 void Unk_02097e6c::enter(int arg) {
-    unk_35 = data_020e54c4->vf5();
+    unk_35 = graphicsManager->vf5();
     data_020f362c->vf5(1);
     SaveTables* tables = saveTables;
-    Unk_0203fb84_T<Unk_02057d90> a = data_020f35e0->func_0203dc64(0);
-    Unk_0203fb84_T<Unk_02057d90> b = data_020f35e0->func_0203dc64(1);
+    Unk_0203fb84_T<Layer> a = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> b = data_020f35e0->func_0203dc64(1);
     unk_34 = a->unk_2C;
     a->unk_2C = 0;
     if (b) {
         b->unk_2C = 0;
     }
-    unk_30 = new Unk_02057d90(Unk_020069b8_T<Unk_020f35f8>("savescreen"), 0, 0x80);
+    unk_30 = new Layer(NameId<Unk_020f35f8>("savescreen"), 0, 0x80);
     if (unk_14 == 1 && !tables->func_02041c78()) {
         unk_28 = tables->save();
         unk_20 = 3;
@@ -75,7 +75,7 @@ void Unk_02097e6c::enter(int arg) {
     } else {
         unk_20 = 0;
     }
-    data_020e54c4->vf4(0);
+    graphicsManager->vf4(0);
 }
 
 void Unk_02097e6c::update(int arg) {
@@ -217,9 +217,9 @@ void Unk_02097e6c::leave(int arg) {
     data_020f362c->vf5(0);
     unk_2C = 0;
     unk_30 = 0;
-    data_020e54c4->vf4(unk_35);
-    Unk_0203fb84_T<Unk_02057d90> a = data_020f35e0->func_0203dc64(0);
-    Unk_0203fb84_T<Unk_02057d90> b = data_020f35e0->func_0203dc64(1);
+    graphicsManager->vf4(unk_35);
+    Unk_0203fb84_T<Layer> a = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> b = data_020f35e0->func_0203dc64(1);
     a->unk_2C = unk_34;
     if (b) {
         b->unk_2C = unk_34;

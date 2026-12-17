@@ -29,7 +29,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-typedef Unk_020069b8_T<Unk_020f360c> Unk_ov002_02119484_Name;
+typedef NameId<SoundNames> Unk_ov002_02119484_Name;
 
 // The world sounds (src/unk_02063748.cpp); only the slots called here.
 struct Unk_020f35d4 {
@@ -220,8 +220,8 @@ struct CarSound {
         s32 unk_4C;
 
         void setNames(const char* idle, const char* rev) {
-            v[0].name.func_020443bc(idle);
-            v[1].name.func_020443bc(rev);
+            v[0].name.assign(idle);
+            v[1].name.assign(rev);
         }
     } unk_1C;
 };
@@ -355,9 +355,9 @@ CarAudio::~CarAudio() {
 // EVIDENCE: reads the vehicle's entry of "config/caraudio"'s "AudioParams" (MaxRPM, ReverseGear, Gears or one
 //   Idle/RevLow/RevMed set) and CarParams' gear speeds and times. Was func_ov002_02118e4c.
 void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
-    s->v[0].name.func_020443bc("CAR_IDLE");
-    s->v[1].name.func_020443bc("CAR_LOW");
-    s->v[2].name.func_020443bc("CAR_MED");
+    s->v[0].name.assign("CAR_IDLE");
+    s->v[1].name.assign("CAR_LOW");
+    s->v[2].name.assign("CAR_MED");
     for (int g = 0; g < 6; g++) {
         for (int i = 0; i < 3; i++) {
             s->g[g].r[i].maxVolume = 0;
@@ -372,7 +372,7 @@ void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
         self->gearSpeed[i] = car->gearSpeed[i];
         self->gearTime[i] = car->gearTime[i];
     }
-    LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310("config/caraudio"));
+    LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName("config/caraudio"));
     LuaRef params = obj->getGlobal("AudioParams");
     for (LuaRef key = params.first(); key.type != 0; key = params.next(key)) {
         LuaRef val = params.get(key);
@@ -390,7 +390,7 @@ void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
                 LuaRef gear = gears.get((int)i);
                 {
                     LuaRef idle = gear.get("Idle");
-                    name->func_020444e4();
+                    name->c_str();
                     s32 maxRpm = s->maxRpm;
                     s->g[i].r[0].maxVolume = idle.getNumber("MaxVolume") >> FX32_SHIFT;
                     s->g[i].r[0].startRpm = carAudioScaleRpm(idle.getNumber("StartRPM"), maxRpm);
@@ -400,7 +400,7 @@ void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
                 }
                 {
                     LuaRef low = gear.get("RevLow");
-                    name->func_020444e4();
+                    name->c_str();
                     s32 maxRpm = s->maxRpm;
                     s->g[i].r[1].maxVolume = low.getNumber("MaxVolume") >> FX32_SHIFT;
                     s->g[i].r[1].startRpm = carAudioScaleRpm(low.getNumber("StartRPM"), maxRpm);
@@ -410,7 +410,7 @@ void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
                 }
                 {
                     LuaRef med = gear.get("RevMed");
-                    name->func_020444e4();
+                    name->c_str();
                     s32 maxRpm = s->maxRpm;
                     s->g[i].r[2].maxVolume = med.getNumber("MaxVolume") >> FX32_SHIFT;
                     s->g[i].r[2].startRpm = carAudioScaleRpm(med.getNumber("StartRPM"), maxRpm);
@@ -425,7 +425,7 @@ void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
         } else {
             {
                 LuaRef idle = val.get("Idle");
-                name->func_020444e4();
+                name->c_str();
                 s32 maxRpm = s->maxRpm;
                 s->g[0].r[0].maxVolume = idle.getNumber("MaxVolume") >> FX32_SHIFT;
                 s->g[0].r[0].startRpm = carAudioScaleRpm(idle.getNumber("StartRPM"), maxRpm);
@@ -435,7 +435,7 @@ void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
             }
             {
                 LuaRef low = val.get("RevLow");
-                name->func_020444e4();
+                name->c_str();
                 s32 maxRpm = s->maxRpm;
                 s->g[0].r[1].maxVolume = low.getNumber("MaxVolume") >> FX32_SHIFT;
                 s->g[0].r[1].startRpm = carAudioScaleRpm(low.getNumber("StartRPM"), maxRpm);
@@ -445,7 +445,7 @@ void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
             }
             {
                 LuaRef med = val.get("RevMed");
-                name->func_020444e4();
+                name->c_str();
                 s32 maxRpm = s->maxRpm;
                 s->g[0].r[2].maxVolume = med.getNumber("MaxVolume") >> FX32_SHIFT;
                 s->g[0].r[2].startRpm = carAudioScaleRpm(med.getNumber("StartRPM"), maxRpm);
@@ -502,7 +502,7 @@ void carAudioLoad(Self* self) {
     for (j = 0; j < 2; j++) {
         char buf[0x100];
         snprintf(buf, sizeof(buf), "%s", skids.n[j]);
-        self->skids[j].name.func_020443bc(buf);
+        self->skids[j].name.assign(buf);
     }
     self->unk_23C[0].name = names->unk_10;
     self->unk_23C[0].vol = 0;

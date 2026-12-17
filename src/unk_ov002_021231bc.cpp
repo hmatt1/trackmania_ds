@@ -41,7 +41,7 @@ Unk_ov002_0212e670::Unk_ov002_0212e670() {
 }
 
 Unk_ov002_0212e670::~Unk_ov002_0212e670() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     for (std::vector<Unk_ov002_0212e670_Elem>::iterator it = unk_04.begin(); it != unk_04.end(); ++it) {
         Unk_ov002_0212e670_Elem& e = *it;
         layer->func_02057a10(e.unk_04);
@@ -52,7 +52,7 @@ Unk_ov002_0212e670::~Unk_ov002_0212e670() {
 }
 
 extern "C" void func_ov002_021231bc(Unk_ov002_0212e670* self) {
-    const VecFx32* camPos = (const VecFx32*)&data_020f35e0->func_0203dc64(0)->unk_28->unk_28.m[3];
+    const VecFx32* camPos = (const VecFx32*)&data_020f35e0->func_0203dc64(0)->camera->matrix.m[3];
     for (std::vector<Unk_ov002_0212e670_Elem>::iterator it = self->unk_04.begin(); it != self->unk_04.end(); ++it) {
         if (it->unk_00.ptr != 0) {
             func_ov002_021236e0(it->unk_00.ptr, camPos);

@@ -51,7 +51,7 @@ struct Unk_02077374_Sys : virtual Unk_020065f0 {
 };
 
 struct elVisualParticle : Unk_020578d4 {
-    Unk_020069b8_T<Unk_020f35f0> unk_14;
+    NameId<GraphicsNames> unk_14;
     Unk_0203fb84_T<Unk_02077374_Sys> unk_18;
     s32 unk_1C;
     s32 unk_20;
@@ -76,7 +76,7 @@ struct Unk_ov002_0210af58 : Unk_02077374_Sys {
 };
 
 extern "C" {
-void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key);
+void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
 void func_ov002_0210af58(Unk_ov002_0210af58* self);
 }
 
@@ -97,6 +97,6 @@ void func_ov002_0210af58(Unk_ov002_0210af58* self) {
     self->unk_17C = 0;
 }
 
-void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key) {
+void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key) {
     p->unk_14 = key;
 }

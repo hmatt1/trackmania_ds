@@ -49,7 +49,7 @@ struct TrackPiece {
 struct Unk_ov002_0212a500_Piece {
     s32 unk_00;
     u8 unk_04[0x1c];
-    Unk_020069b8_T<Unk_020f35f0> unk_20;
+    NameId<GraphicsNames> unk_20;
     u8 unk_24;
 
     u8 getUnk24() const { return unk_24; }
@@ -117,7 +117,7 @@ u32 trackLoaderReadU32(TrackLoader* self, const u8* buf);
 extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const char* name,
                                     std::vector<u32>* out) {
     (void)self;
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(name));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName(name));
     LuaRef track = script->getGlobal("Track");
     for (LuaRef key = track.first(); key.type != 0; key = track.next(key)) {
         LuaRef entry = track.get(key);
@@ -170,7 +170,7 @@ extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, 
 
     char buf[256];
     snprintf(buf, 256, "%s/%s/%d", env, mode, n);
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(buf));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName(buf));
     LuaRef track = script->getGlobal("Track");
     for (LuaRef key = track.first(); key.type != 0; key = track.next(key)) {
         LuaRef entry = track.get(key);
@@ -180,7 +180,7 @@ extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, 
     }
 
     for (int i = 0; i < count; i++) {
-        snprintf(buf, 256, "%s.hzc", pieces[i]->unk_20.func_020444e4());
+        snprintf(buf, 256, "%s.hzc", pieces[i]->unk_20.c_str());
         Unk_0212a500_Str hzc(buf);
         if (std::find(files->begin(), files->end(), hzc) == files->end()) {
             files->push_back(hzc);

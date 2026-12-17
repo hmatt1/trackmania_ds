@@ -16,7 +16,7 @@ void Unk_0208fd8c::func_0208fd64(const char* name) {
 }
 
 void Unk_0208fd8c::func_0208fbfc(const char* s) {
-    Unk_0203fb84_T<Unk_02057d90> layer = unk_44;
+    Unk_0203fb84_T<Layer> layer = unk_44;
     Unk_Size size;
     if (layer.ptr != 0) {
         func_0208d81c(layer);

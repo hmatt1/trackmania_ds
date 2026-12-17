@@ -1002,7 +1002,7 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
         Unk_ov002_0212e598_Item* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
         if (p->unk_248D != 0) {
             if (it->vf9() < 0xf33) {
-                MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+                MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
                 raceTrackUpdateDetail(p, (VecFx32*)&m->_30, FALSE);
             } else {
                 raceTrackUpdateDetail(p, pos, TRUE);

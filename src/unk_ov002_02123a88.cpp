@@ -14,7 +14,7 @@
 
 #include "unk_02046e5c.h"
 // The 12th table (src/unk_02046e5c.h), which src/unk_0205e334.h needs, as src/unk_02079064.cpp has it.
-UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
+UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 #include "unk_0205e334.h"
 #include "unk_020065f0.h"
 #include "unk_020069b8.h"
@@ -192,7 +192,7 @@ void PuzzleTestDrive::vf13() {
         func_ov002_02108b28(e);
         func_ov002_02120d64(trackScene, e->func_0209d150().ptr);
     }
-    data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>("HUD/cell/HUD_UI_palette"), 0);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>("HUD/cell/HUD_UI_palette"), 0);
     RaceTrack* p = raceTrack;
     RaceHud* race = raceHud;
     Unk_ov002_0212e598_04* s = &p->unk_0004;

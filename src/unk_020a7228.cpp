@@ -13,7 +13,7 @@
 struct Unk_ov002_0210f624 {
     u8 unk_04[8];
 
-    Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, Unk_020069b8_T<Unk_020f35f0> id);
+    Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, NameId<GraphicsNames> id);
     virtual ~Unk_ov002_0210f624();
     void func_0210f128(const MtxFx43* m);
     void func_0210f228();
@@ -36,7 +36,7 @@ struct Unk_020a72a4 : Unk_ov002_0210f624 {
 #include <nitro/code32.h>
 
 Unk_020a72a4::Unk_020a72a4(Unk_020a6154* a, int b, int c)
-    : Unk_ov002_0210f624(a, b, c, Unk_020069b8_T<Unk_020f35f0>("Misc/Marker/Marker")) {
+    : Unk_ov002_0210f624(a, b, c, NameId<GraphicsNames>("Misc/Marker/Marker")) {
     unk_0C = a;
     unk_0C->func_020a60ec(1);
 }

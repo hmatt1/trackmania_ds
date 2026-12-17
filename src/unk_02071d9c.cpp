@@ -205,8 +205,8 @@ u32 NNS_G3dAnmObjCalcSizeRequired(const void* pAnm, const NNSG3dResMdl* pMdl);
 void NNS_G3dAnmObjInit(NNSG3dAnmObj* pAnmObj, void* pResAnm, const NNSG3dResMdl* pResMdl, const void* pResTex);
 void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 void NNS_G3dGeBufferOP_N(u32 op, const u32* args, u32 num);
-void func_020548b4(Unk_02054d08* m);
-void func_020548cc(Unk_02054d08* m);
+void func_020548b4(Model* m);
+void func_020548cc(Model* m);
 }
 
 static inline const NNSG3dResName* Unk_nodeName(const NNSG3dResMdl* mdl, int idx) {
@@ -224,7 +224,7 @@ static inline const NNSG3dResName* Unk_matName(const NNSG3dResMdl* mdl, u32 idx)
 // What elVisual3d::unk_18 points to when the model has lights or a "matt" material.
 struct Unk_020738a0_Src {
     u8 unk_00[0x1c];
-    Unk_020069b8_T<Unk_020f35f0> unk_1C;
+    NameId<GraphicsNames> unk_1C;
     u8 unk_20;
     u32 unk_24;
 };
@@ -259,7 +259,7 @@ struct Unk_027e0894 {
 // An animation set (unk_10): its animations by key.
 struct Unk_020738a0_Anm {
     u32 unk_00;
-    Unk_020069b8_T<Unk_020f3604> unk_04;
+    NameId<AnimNames> unk_04;
     fx32 unk_08;
     fx32 unk_0C;
     fx32 unk_10;
@@ -292,9 +292,9 @@ u32& Unk_AtT<V>::at(V& v, u32 i) {
 
 Unk_020fbef4 data_020fbf64(0x145, "dsVisual3dContext");
 
-typedef Unk_0204cc20_T<Unk_020f56d4> Unk_020738a0_MdlH;
-typedef Unk_0204cc20_T<Unk_020f56cc> Unk_020738a0_PvsH;
-typedef Unk_0204cc20_T<Unk_020f56d0> Unk_020738a0_AnmH;
+typedef ResourceHandle<ModelTable> Unk_020738a0_MdlH;
+typedef ResourceHandle<PvsTable> Unk_020738a0_PvsH;
+typedef ResourceHandle<AnimTable> Unk_020738a0_AnmH;
 
 // A vector with a copy constructor of its own (its copy is 0x02056f54, Thumb, in an earlier object).
 // REVISIT: guessed type. Entry's copy (0x02073238) calls 0x02056f54 for unk_70; a plain VecFx32 is copied inline.
@@ -310,7 +310,7 @@ struct Unk_020738a0_Vec : VecFx32 {
 
 // One model of the context (0x80 bytes).
 struct Unk_020738a0_Entry {
-    Unk_020069b8_T<Unk_020f35f0> unk_00;
+    NameId<GraphicsNames> unk_00;
     NNSG3dRenderObj unk_04;
     NNSG3dResMdl* unk_58;
     Unk_020738a0_MdlH unk_5C;
@@ -320,12 +320,12 @@ struct Unk_020738a0_Entry {
     Unk_020738a0_Vec unk_70;
     fx32 unk_7C;
 
-    Unk_020738a0_Entry(Unk_020069b8_T<Unk_020f35f0> id) : unk_00(id), unk_58(0), unk_6C(0), unk_6D(0), unk_7C(0) {}
+    Unk_020738a0_Entry(NameId<GraphicsNames> id) : unk_00(id), unk_58(0), unk_6C(0), unk_6D(0), unk_7C(0) {}
 };
 
 struct dsVisual3dContext : Unk_020dd5b8 {
     Unk_020738a0_PvsH unk_04;
-    Unk_020069b8_T<Unk_020f35f0> unk_08;
+    NameId<GraphicsNames> unk_08;
     elVisual3d* unk_0C;
     Unk_020738a0_AnmSet* unk_10;
     Unk_027e0894* unk_14;
@@ -335,7 +335,7 @@ struct dsVisual3dContext : Unk_020dd5b8 {
     std::vector<Unk_020738a0_Entry> unk_3C;
     Unk_020738a0_MdlH unk_48;
     Unk_020738a0_MdlH unk_4C;
-    Unk_02054d08* unk_50;
+    Model* unk_50;
     s32 unk_54;
     u32 unk_58;
     u16* unk_5C;
@@ -347,13 +347,13 @@ struct dsVisual3dContext : Unk_020dd5b8 {
     u8 unk_75;
     u8 unk_76;
 
-    dsVisual3dContext(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p);
+    dsVisual3dContext(NameId<GraphicsNames> id, elVisual3d* p);
     virtual ~dsVisual3dContext();
     void func_02071e04();
     void func_0207223c();
     void func_02072384(u32 i);
     void func_0207261c(u32 i);
-    void func_02072fdc(const Unk_020069b8_T<Unk_020f35f0>& id);
+    void func_02072fdc(const NameId<GraphicsNames>& id);
 
     static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbf64, p, size, size); }
 };
@@ -434,20 +434,20 @@ static inline NNSG3dAnmObj* Unk_newAnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRe
 }
 
 extern "C" int func_01ffb448(NNSG3dRS_* rs);
-dsVisual3dContext::dsVisual3dContext(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p)
+dsVisual3dContext::dsVisual3dContext(NameId<GraphicsNames> id, elVisual3d* p)
     : unk_08(id), unk_0C(p), unk_10(0), unk_14(0), unk_50(0), unk_54(-1), unk_58(0), unk_5C(0), unk_60(0),
       unk_62(0xffff), unk_64(0), unk_74(0), unk_75(0), unk_76(0) {
-    Unk_020738a0_PvsH h = Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(id, 0);
-    if (h.func_isLoaded()) {
+    Unk_020738a0_PvsH h = ResourceTable<PvsTable>::Single::getInstance()->get(id, 0);
+    if (h.isLoaded()) {
         unk_04 = h;
         unk_76 = 1;
-        Unk_020598f8* pvs = (Unk_020598f8*)unk_04.p.ptr;
+        PvsData* pvs = (PvsData*)unk_04.p.ptr;
         if (pvs->unk_6C) {
-            Unk_020069b8_T<Unk_020f35f0> k(pvs->unk_5C.c_str());
-            unk_48 = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(k, 0);
+            NameId<GraphicsNames> k(pvs->unk_5C.c_str());
+            unk_48 = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
         }
         // REVISIT: the vector through a reference only so that the loop walks it by a byte offset, as the ROM does.
-        std::vector<Unk_020069b8_T<Unk_020f35f0> >& v = pvs->unk_20;
+        std::vector<NameId<GraphicsNames> >& v = pvs->unk_20;
         u32 n = v.size();
         for (u32 i = 0; i < n; i++) {
             func_02072fdc(v[i]);
@@ -471,15 +471,15 @@ dsVisual3dContext::~dsVisual3dContext() {
     func_0207223c();
 }
 
-void dsVisual3dContext::func_02072fdc(const Unk_020069b8_T<Unk_020f35f0>& id) {
+void dsVisual3dContext::func_02072fdc(const NameId<GraphicsNames>& id) {
     unk_3C.push_back(Unk_020738a0_Entry(id));
 }
 
 void dsVisual3dContext::func_0207261c(u32 i) {
     Unk_020738a0_Entry& e = unk_3C[i];
-    Unk_020738a0_MdlH h = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(e.unk_00, 1);
-    Unk_02054d08* m = (Unk_02054d08*)h.p.ptr;
-    if (m != 0 && h.p.ptr != 0 && h.p.ptr->unk_08 != 0) {
+    Unk_020738a0_MdlH h = ResourceTable<ModelTable>::Single::getInstance()->get(e.unk_00, 1);
+    Model* m = (Model*)h.p.ptr;
+    if (m != 0 && h.p.ptr != 0 && h.p.ptr->loaded != 0) {
         NNSG3dRenderObj* ro = &e.unk_04;
         e.unk_5C = h;
         func_020548b4(m);
@@ -544,9 +544,9 @@ void dsVisual3dContext::func_0207261c(u32 i) {
                     unk_50 = m;
                     Unk_020738a0_Src* t = (Unk_020738a0_Src*)unk_0C->unk_18.ptr;
                     if (t->unk_1C.id >= 0) {
-                        unk_4C = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(t->unk_1C, 0);
-                        if (unk_4C.p.ptr != 0 && unk_4C.p.ptr != 0 && unk_4C.p.ptr->unk_08 != 0) {
-                            unk_50 = (Unk_02054d08*)unk_4C.p.ptr;
+                        unk_4C = ResourceTable<ModelTable>::Single::getInstance()->get(t->unk_1C, 0);
+                        if (unk_4C.p.ptr != 0 && unk_4C.p.ptr != 0 && unk_4C.p.ptr->loaded != 0) {
+                            unk_50 = (Model*)unk_4C.p.ptr;
                         }
                     }
                     if (((Unk_020738a0_Src*)unk_0C->unk_18.ptr)->unk_24 == 0) {
@@ -579,16 +579,16 @@ void dsVisual3dContext::func_02072384(u32 i) {
         delete[] (u8*)e.unk_60[j];
     }
     e.unk_60.clear();
-    if (e.unk_5C.p.ptr != 0 && e.unk_5C.p.ptr != 0 && e.unk_5C.p.ptr->unk_08 != 0) {
-        func_020548cc((Unk_02054d08*)e.unk_5C.p.ptr);
+    if (e.unk_5C.p.ptr != 0 && e.unk_5C.p.ptr != 0 && e.unk_5C.p.ptr->loaded != 0) {
+        func_020548cc((Model*)e.unk_5C.p.ptr);
     }
-    e.unk_5C.func_0204c9d0_a();
+    e.unk_5C.reset();
     e.unk_58 = 0;
     e.unk_6C = 0;
     e.unk_7C = 0;
     unk_64 = 0;
     unk_50 = 0;
-    unk_4C.func_0204c9d0_a();
+    unk_4C.reset();
     for (int j = 0; j < unk_68.size(); j++) {
         delete unk_68[j];
     }
@@ -634,7 +634,7 @@ extern MtxFx43 data_027e0b44;
 extern MtxFx43 data_027e0b74;
 extern Unk_020738a0_Src* data_027e0b40;
 }
-extern "C" Unk_020dd464* data_027e04a0;
+extern "C" GraphicsManager* data_027e04a0;
 
 // An animation resource's header (frames at +4, the loop flag in +8's bit 0).
 struct Unk_020738a0_AnmRes {
@@ -695,20 +695,20 @@ extern "C" int func_01ffb448(NNSG3dRS* rs) {
 
 #include <nitro/itcm_end.h>
 // Stand-in (nothing calls it; the link drops it). The object's two 4-byte .data temporaries are sorted by size only,
-// so their order comes from the order they are created: func_0204c04c<Unk_020f56d0>'s 0 (0x020e02d4) has to exist
-// before func_02071e04's -1 (0x020e02d0). Created by func_0204bf70_a<Unk_020f56d0> at the end of the file, it comes
+// so their order comes from the order they are created: func_0204c04c<AnimTable>'s 0 (0x020e02d4) has to exist
+// before func_02071e04's -1 (0x020e02d0). Created by addUser<AnimTable> at the end of the file, it comes
 // second and the two swap.
 // REVISIT: stand-in. Find what in the original used the animation table's func_0204c04c before func_02071e04 (a
 // function the link removed?).
-void func_tmp_standin(const Unk_0204c114_T<Unk_020f56d0>::Key& k) {
-    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c04c(k);
+void func_tmp_standin(const ResourceTable<AnimTable>::Key& k) {
+    ResourceTable<AnimTable>::Single::getInstance()->func_0204c04c(k);
 }
 
 void dsVisual3dContext::func_02071e04() {
     if (unk_3C.size() == 0) {
         return;
     }
-    Unk_02054d08* m = (Unk_02054d08*)unk_3C[0].unk_5C.p.ptr;
+    Model* m = (Model*)unk_3C[0].unk_5C.p.ptr;
     if (m == 0) {
         return;
     }
@@ -718,8 +718,8 @@ void dsVisual3dContext::func_02071e04() {
     u32 n = unk_10->unk_08.size();
     for (u32 i = unk_18.size(); i < n;) {
         Unk_020738a0_Anm* a = Unk_AtT<std::vector<Unk_020738a0_Anm*> >::ref(unk_10->unk_08, i);
-        Unk_020738a0_AnmH h = Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(a->unk_04, 0);
-        if (!(h.p.ptr != 0 && m != 0 && h.func_isLoaded())) {
+        Unk_020738a0_AnmH h = ResourceTable<AnimTable>::Single::getInstance()->get(a->unk_04, 0);
+        if (!(h.p.ptr != 0 && m != 0 && h.isLoaded())) {
             unk_18.push_back(0);
             i++;
             continue;
@@ -820,7 +820,7 @@ extern "C" int func_01ffa9b4(dsVisual3dContext* c, u32 frame, u32 camera, BOOL a
         MtxFx43 m;
         MI_CpuCopyFast(&c->unk_0C->unk_20, &m, sizeof(MtxFx43));
         MTX_Inverse43(&m, &m);
-        MI_CpuCopyFast(&((Unk_020538ec*)data_027e04a0->unk_008)->unk_28, &data_027e0b44, sizeof(MtxFx43));
+        MI_CpuCopyFast(&((Camera*)data_027e04a0->unk_008)->matrix, &data_027e0b44, sizeof(MtxFx43));
         MTX_Concat43(&data_027e0b44, &m, &data_027e0b44);
         if (c->unk_75) {
             VecFx32 s;
@@ -842,13 +842,13 @@ extern "C" int func_01ffa9b4(dsVisual3dContext* c, u32 frame, u32 camera, BOOL a
     Unk_020738a0_Src* src = (Unk_020738a0_Src*)c->unk_0C->unk_18.ptr;
     data_027e0b40 = src;
     if (src != 0 && c->unk_62 != src->unk_20 && c->unk_58 != 0 && c->unk_3C[0].unk_6C) {
-        Unk_02054d08* mm = c->unk_50;
+        Model* mm = c->unk_50;
         if (mm == 0) {
-            mm = (Unk_02054d08*)c->unk_3C[0].unk_5C.p.ptr;
+            mm = (Model*)c->unk_3C[0].unk_5C.p.ptr;
         }
         if (mm != 0) {
             BOOL b = FALSE;
-            if (c->unk_3C[0].unk_5C.p.ptr != 0 && c->unk_3C[0].unk_5C.p.ptr->unk_08) {
+            if (c->unk_3C[0].unk_5C.p.ptr != 0 && c->unk_3C[0].unk_5C.p.ptr->loaded) {
                 b = TRUE;
             }
             if (b && mm->func_02053ea0(src->unk_20, c->unk_58, c->unk_5C, c->unk_60)) {
@@ -858,7 +858,7 @@ extern "C" int func_01ffa9b4(dsVisual3dContext* c, u32 frame, u32 camera, BOOL a
     }
     data_027e0890 = c;
     if (c->unk_76) {
-        Unk_020598f8* pvs = (Unk_020598f8*)c->unk_04.p.ptr;
+        PvsData* pvs = (PvsData*)c->unk_04.p.ptr;
         u32 n = c->unk_3C.size();
         pvs->func_02058484();
         std::vector<bool>& bits = pvs->unk_2C;

@@ -2,7 +2,7 @@
 // unit, Thumb.
 //
 // Unk_0207841c, the graphics manager's palette slots (src/unk_0207841c.h): a palette (one of the 16 of an
-// Unk_020711d4) is copied into a free slot the first time it is asked for and shared by count after that. Slot 0 is
+// MapPalette) is copied into a free slot the first time it is asked for and shared by count after that. Slot 0 is
 // kept back unless the caller allows it. The functions come in the reverse of their order here.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #define UNK_020069B8_NO_FUNC_02044DB4
@@ -41,7 +41,7 @@ void func_020783e0(Unk_0207841c* p, void* pltt) {
 
 void func_020783d4(Unk_0207841c* p) { p->unk_108 = 0; }
 
-s32 func_02078394(Unk_0207841c* p, Unk_020711d4* q, int i, u8 b) {
+s32 func_02078394(Unk_0207841c* p, MapPalette* q, int i, u8 b) {
     Unk_0207841c_E* e = p->unk_000;
     for (int k = 0; k < 16; e++, k++) {
         if (e->unk_00 == q && e->unk_04 == i) {

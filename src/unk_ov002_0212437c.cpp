@@ -145,7 +145,7 @@ struct Unk_020e54c4 {
 };
 
 extern "C" {
-extern Unk_020e54c4* data_020e54c4;
+extern Unk_020e54c4* graphicsManager;
 extern RaceSetup* raceSetup;
 extern u8* progression;
 extern void* data_ov002_0212e240;
@@ -333,7 +333,7 @@ extern "C" void func_ov002_0212647c(Unk_ov002_0212e674* self) {
             }
         }
         if (count == 0) {
-            data_020e54c4->vf40();
+            graphicsManager->vf40();
             Unk_020debe8::s_instance->vf16();
         }
     }

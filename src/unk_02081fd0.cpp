@@ -22,7 +22,7 @@
 #include "unk_020dd5b8.h"
 
 extern "C" {
-extern Unk_020dd464* data_027e04a0;
+extern GraphicsManager* data_027e04a0;
 extern u32 data_027e089c;
 extern u32 data_027e08a0;
 }
@@ -134,12 +134,12 @@ struct NNSG2dCellDataWithBR {
 static inline BOOL NNS_G2dCellHasBR(const NNSG2dCellData* pCell) { return (BOOL)((pCell->cellAttr >> 11) & 0x1); }
 
 struct Unk_02084368 : Unk_020dd5b8 {
-    typedef Unk_0204ce98_T<Unk_020f3610> Obj;
+    typedef Resource<SpriteNames> Obj;
 
-    Unk_0204cc20_T<Unk_020f56c8> unk_04;  // "animation"
-    Unk_0204cc20_T<Unk_020f56c4> unk_08;  // "cells"
-    Unk_0204cc20_T<Unk_020f56c0> unk_0C;  // "char"
-    Unk_0204cc20_T<Unk_020f56dc> unk_10;  // "palette"
+    ResourceHandle<SpriteAnimTable> unk_04;  // "animation"
+    ResourceHandle<SpriteCellTable> unk_08;  // "cells"
+    ResourceHandle<SpriteCharTable> unk_0C;  // "char"
+    ResourceHandle<SpritePaletteTable> unk_10;  // "palette"
     Obj* unk_14;
     Unk_02084368_Cells* unk_18;
     Unk_02084368_Char* unk_1C;
@@ -284,7 +284,7 @@ Unk_02084368::~Unk_02084368() {
     }
 }
 
-// REVISIT: the ROM's function only walks the four flags and calls func_020444e4 for the first one set; the result
+// REVISIT: the ROM's function only walks the four flags and calls c_str for the first one set; the result
 // is unused. The OS_Printf lines (format guessed, nothing in the ROM shows it) stand for debug output the FINALROM
 // build strips: without such code-free statements the function is inlined into its four callers.
 void Unk_02084368::func_02083d10(const char* s) {
@@ -293,22 +293,22 @@ void Unk_02084368::func_02083d10(const char* s) {
         return;
     }
     if (o->unk_4E_0) {
-        const char* name = o->unk_14.func_020444e4();
+        const char* name = o->unk_14.c_str();
         OS_Printf("%s %s\n", s, name);
         return;
     }
     if (o->unk_4E_2) {
-        const char* name = o->unk_1C.func_020444e4();
+        const char* name = o->unk_1C.c_str();
         OS_Printf("%s %s\n", s, name);
         return;
     }
     if (o->unk_4E_3) {
-        const char* name = o->unk_20.func_020444e4();
+        const char* name = o->unk_20.c_str();
         OS_Printf("%s %s\n", s, name);
         return;
     }
     if (o->unk_4E_1) {
-        const char* name = o->unk_18.func_020444e4();
+        const char* name = o->unk_18.c_str();
         OS_Printf("%s %s\n", s, name);
     }
 }
@@ -319,7 +319,7 @@ void Unk_02084368::func_02083b2c() {
         func_02083d10("palette");
         return;
     }
-    unk_10 = Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(o->unk_18, 0);
+    unk_10 = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(o->unk_18, 0);
     if (unk_10.p != 0) {
         unk_20 = unk_10.p;
         return;
@@ -333,8 +333,8 @@ void Unk_02084368::func_02083930() {
         func_02083d10("char");
         return;
     }
-    unk_0C = Unk_0204c114_T<Unk_020f56c0>::Single::getInstance()->func_0204c114(o->unk_1C, 0);
-    if (unk_0C.p == 0 || !(unk_0C.p.ptr != 0 && unk_0C.p.ptr->unk_08)) {
+    unk_0C = ResourceTable<SpriteCharTable>::Single::getInstance()->get(o->unk_1C, 0);
+    if (unk_0C.p == 0 || !(unk_0C.p.ptr != 0 && unk_0C.p.ptr->loaded)) {
         func_02083d10("char");
         return;
     }
@@ -347,8 +347,8 @@ void Unk_02084368::func_02083734() {
         func_02083d10("cells");
         return;
     }
-    unk_08 = Unk_0204c114_T<Unk_020f56c4>::Single::getInstance()->func_0204c114(o->unk_14, 0);
-    if (unk_08.p == 0 || !(unk_08.p.ptr != 0 && unk_08.p.ptr->unk_08)) {
+    unk_08 = ResourceTable<SpriteCellTable>::Single::getInstance()->get(o->unk_14, 0);
+    if (unk_08.p == 0 || !(unk_08.p.ptr != 0 && unk_08.p.ptr->loaded)) {
         func_02083d10("cells");
         return;
     }
@@ -361,7 +361,7 @@ void Unk_02084368::func_02083178() {
         func_02083d10("animation");
         return;
     }
-    unk_04 = Unk_0204c114_T<Unk_020f56c8>::Single::getInstance()->func_0204c114(o->unk_20, 0);
+    unk_04 = ResourceTable<SpriteAnimTable>::Single::getInstance()->get(o->unk_20, 0);
     if (unk_04.p != 0) {
         unk_14 = unk_04.p;
         return;

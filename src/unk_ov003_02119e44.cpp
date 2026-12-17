@@ -69,7 +69,7 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 s32 func_ov003_0211bd10(Unk_027e0c00* o);
 
 // data_027e0bfc's functions (overlay 3, ARM)
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int n);
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
 }
 
 // ---- the unit ----
@@ -100,7 +100,7 @@ void ShopInsufficientFundsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     if (unk_58) {
         func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C,
-                            Unk_020069b8_T<Unk_020f3600>("FrontEnd/Screen/GenericBlankButtonBG_1bit"), 6);
+                            NameId<MapNames>("FrontEnd/Screen/GenericBlankButtonBG_1bit"), 6);
     }
 }
 

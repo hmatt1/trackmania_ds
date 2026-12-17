@@ -172,7 +172,7 @@ PauseScreen::PauseScreen() : MenuScreen(0x50) {
 }
 
 void PauseScreen::enter(int arg) {
-    data_020e54c4->vf78(1);
+    graphicsManager->vf78(1);
     unk_18 = 0;
     if (arg == 0x51) {
         if (func_020bd698()) {
@@ -185,7 +185,7 @@ void PauseScreen::enter(int arg) {
         bottomWasShown = r->bottomShown;
         raceHudHideTop(r);
         raceHudHideBottom(r);
-        data_020e54c4->unk_04 = 1;
+        graphicsManager->unk_04 = 1;
         if (carAudio == 0) {
             carAudio = new CarAudio();
         }
@@ -222,14 +222,14 @@ void PauseScreen::leave(int arg) {
         } else {
             raceHudSetMenuOpen(raceHud, 0, 0, 1);
         }
-        data_020e54c4->unk_04 = 0;
+        graphicsManager->unk_04 = 0;
         if (carAudio == 0) {
             carAudio = new CarAudio();
         }
         carAudioFadeIn(carAudio, 30);
     }
     MenuScreen::leave(arg);
-    data_020e54c4->vf78(0);
+    graphicsManager->vf78(0);
 }
 
 void PauseScreen::updateScreen(int arg) {
@@ -523,7 +523,7 @@ void PauseScreen::resumeRace() {
     if (func_020b9428().ptr) {
         func_020b9428().ptr->func_0209059c();
     }
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     RaceHud* r = raceHud;
     if (topWasShown) {
         raceHudShowTop(r);
@@ -559,7 +559,7 @@ void PauseScreen::restartRace() {
     if (mode != 6) {
         func_ov002_02115bac(raceTrack);
     }
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     RaceHud* r = raceHud;
     if (topWasShown) {
         raceHudShowTop(r);

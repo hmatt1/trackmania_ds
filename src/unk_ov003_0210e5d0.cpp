@@ -67,7 +67,7 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 
 // data_027e0bfc's functions (overlay 3, ARM)
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int n);
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
 }
 
 // ---- the unit ----
@@ -80,7 +80,7 @@ struct VehicleSelectScreen : CarViewerScreen {
     s32 unk_4C;                         // the car chosen
     s32 unk_50;                         // the car whose name is shown (vf7)
     s32 unk_54;                         // its colour (0..15)
-    s32 unk_58;                         // the camera's func_0205383c
+    s32 unk_58;                         // the camera's setFov
     fx32 unk_5C;                        // the camera's angle around the car
     fx32 unk_60;                        // its height, going to unk_64
     fx32 unk_64;
@@ -154,18 +154,18 @@ static inline void Unk_ov003_0210f504_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z)
     }
 }
 
-static inline void Unk_ov003_0210f504_setLight(Unk_020dd5c8* g, int i, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
+static inline void Unk_ov003_0210f504_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
                                                fx32 a) {
     Unk_020dd464_7B8 c(r, gg, b, a);
     g->vf10(i, dir, &c);
 }
 
-static inline void Unk_ov003_0210f504_lookAt(Unk_020538ec* cam, const VecFx32* eye) {
+static inline void Unk_ov003_0210f504_lookAt(Camera* cam, const VecFx32* eye) {
     VecFx32 at;
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
     VEC_Set(&at, 0, 0x733, 0);
-    func_01ff9748(&cam->unk_28, eye, &at, &up);
+    func_01ff9748(&cam->matrix, eye, &at, &up);
 }
 
 VehicleSelectScreen::VehicleSelectScreen()
@@ -192,14 +192,14 @@ void VehicleSelectScreen::enter(int arg) {
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
     CarViewerScreen::enter(arg);
-    data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov003_021249f8), 1);
-    data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov003_021249f8), 0);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_021249f8), 1);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_021249f8), 0);
     func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04,
-                        Unk_020069b8_T<Unk_020f3600>("FrontEnd/screen/VehicleSelectBackGround"), 2);
+                        NameId<MapNames>("FrontEnd/screen/VehicleSelectBackGround"), 2);
     func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C,
-                        Unk_020069b8_T<Unk_020f3600>("FrontEnd/screen/VehicleSelectTopBG"), 6);
+                        NameId<MapNames>("FrontEnd/screen/VehicleSelectTopBG"), 6);
     Unk_020ffcac* p = data_020ffcac;
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     unk_70 = new Unk_02090a08(layer, 0);
     unk_74 = new Unk_02090a08(layer, 1);
     Unk_Ptr<Unk_0208fd8c> title = func_020acbd8(data_020ffcac, "VehicleEditorMenuTitle");
@@ -247,7 +247,7 @@ void VehicleSelectScreen::leave(int arg) {
         none.swap(unk_40);
         func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
         func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
-        data_020e54c4->vf73(1);
+        graphicsManager->clearSpritePalette(1);
         CarViewerScreen::leave(arg);
     }
 }
@@ -348,7 +348,7 @@ void VehicleSelectScreen::update(int arg) {
 void VehicleSelectScreen::vf7() {
     char count[7];
     char name[0x40];
-    func_0208a344(name, 0x40, "CarName%s", unk_40[unk_4C].func_020444e4());
+    func_0208a344(name, 0x40, "CarName%s", unk_40[unk_4C].c_str());
     unk_78->func_0208fd64(name);
     func_0208a344(count, 7, "%d/%d", unk_54 + 1, 16);
     unk_7C->func_0208fbfc(count);
@@ -361,7 +361,7 @@ void VehicleSelectScreen::vf8() {
 }
 
 void VehicleSelectScreen::func_0210e5d0() {
-    Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
+    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
     VecFx32 eye;
     eye.x = 0x519a;
     eye.y = 0;
@@ -373,7 +373,7 @@ void VehicleSelectScreen::func_0210e5d0() {
     // REVISIT: a copy of the vector onto itself is in the ROM here (an inline function returning it?).
     eye = eye;
     eye.y = unk_60 + 0x1333;
-    cam->func_0205383c(unk_58);
+    cam->setFov(unk_58);
     Unk_ov003_0210f504_lookAt(cam, &eye);
     unk_64 = 0;
     unk_5C += 41;
@@ -388,14 +388,14 @@ void VehicleSelectScreen::func_0210e5d0() {
     }
     fx32 h = unk_60;
     unk_60 = h + FX_MulInline(unk_64 - h, 0xf33);
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     VecFx32 f;
-    Unk_ov003_0210f504_setDir(&f, cam->unk_28._20, 0, cam->unk_28._22);
+    Unk_ov003_0210f504_setDir(&f, cam->matrix._20, 0, cam->matrix._22);
     VecFx32 d0;
     Unk_ov003_0210f504_setDir(&d0, f.x, -0x1665, f.z);
     Unk_ov003_0210f504_setLight(g, 0, &d0, 0xfd7, 0xfae, 0xfae, 0x1000);
     VecFx32 s;
-    Unk_ov003_0210f504_setDir(&s, cam->unk_28._20, 0, cam->unk_28._22);
+    Unk_ov003_0210f504_setDir(&s, cam->matrix._20, 0, cam->matrix._22);
     VecFx32 d1;
     Unk_ov003_0210f504_setDir(&d1, s.z, -0x2ccc, s.x);
     Unk_ov003_0210f504_setLight(g, 1, &d1, 0x59a, 0x59a, 0x59a, 0x59a);

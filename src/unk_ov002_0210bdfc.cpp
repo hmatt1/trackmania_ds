@@ -20,7 +20,7 @@
 // array unk_74) is ARM, among the Thumb copies of the other arrays' constructors.
 #include <nitro/code32.h>
 template <>
-inline Unk_020069b8_T<Unk_020f35f0>::Unk_020069b8_T() : id(-1) {}
+inline NameId<GraphicsNames>::NameId() : id(-1) {}
 #include <nitro/codereset.h>
 #include "unk_0203df5c.h"
 #include "unk_02046e5c.h"
@@ -33,9 +33,9 @@ inline Unk_020069b8_T<Unk_020f35f0>::Unk_020069b8_T() : id(-1) {}
 // ShopBlockListScreen::func_020cff7c (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the car passes its own handles without a copy, which the by-value declaration cannot give; declared
 // by its mangled name with the key by reference, as src/unk_ov002_0210f0e8.cpp does.
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
-    elVisual3d* v, const Unk_020069b8_T<Unk_020f35f0>& key);
-#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(
+    elVisual3d* v, const NameId<GraphicsNames>& key);
+#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE
 
 struct Unk_020a0210 : Unk_02077374_Sys {
     u8 unk_14[0x28 - 0x14];
@@ -115,7 +115,7 @@ extern Unk_020fbef4 data_020ff974;
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 s32 func_ov002_02122b50(TrackScene* self, u32 idx);
-void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key);
+void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
 }
 
 // ---- the classes of the members ----
@@ -225,15 +225,15 @@ struct Unk_027e0bb8_9C_18 : virtual Unk_020065f0 {
     fx32 unk_10;
     fx32 unk_14;
     fx32 unk_18;
-    Unk_020069b8_T<Unk_020f35f0> unk_1C;
+    NameId<GraphicsNames> unk_1C;
     u8 unk_20;
     u32 unk_24;
     s8 unk_28;
     s8 unk_29;
     s8 unk_2A;
     s8 unk_2B;
-    Unk_020069b8_T<Unk_020f35f0> unk_2C;
-    Unk_020069b8_T<Unk_020f35f0> unk_30;
+    NameId<GraphicsNames> unk_2C;
+    NameId<GraphicsNames> unk_30;
     u8 unk_34;
     u32 unk_38;
     u8 unk_3C;
@@ -283,7 +283,7 @@ struct Unk_0210d6a4 : Unk_020065f0 {
     Unk_0203fb84_T<elVisualParticle> unk_68;
     Unk_0203fb84_T<Unk_020a0210> unk_6C;
     Unk_0203fb84_T<Unk_020cf6a8> unk_70;
-    Unk_020069b8_T<Unk_020f35f0> unk_74[4];  // the bodies' models (lod)
+    NameId<GraphicsNames> unk_74[4];  // the bodies' models (lod)
     s32 unk_84;                               // the lod shown
     MtxFx43 unk_88;
     fx32 unk_B8;
@@ -401,10 +401,10 @@ static inline void setMat(elVisual3d* v, Unk_020578d4* m) {
     v->unk_18 = m;
 }
 
-// REVISIT: data_020e54c4 read through an inline: `g = data_020e54c4` written out gives `g` the first of the
+// REVISIT: graphicsManager read through an inline: `g = graphicsManager` written out gives `g` the first of the
 // constructor's three spill slots (sp+28) instead of the ROM's last (sp+36).
-static inline Unk_020dd5c8* gfx() {
-    return data_020e54c4;
+static inline GraphicsManagerBase* gfx() {
+    return graphicsManager;
 }
 
 // The id (unk_50) of a player passed as an int. REVISIT: read through this inline in the network name test, the id
@@ -458,8 +458,8 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
     const Unk_020069b8& carName = *(const Unk_020069b8*)name;
     s32 surface;
     PlayerManager* players = playerManager;
-    Unk_020dd5c8* g = gfx();
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    GraphicsManagerBase* g = gfx();
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     for (int i = 0; i < 4; i++) {
         unk_254[i] = 0;
         unk_244[i] = 0;
@@ -473,9 +473,9 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
             lod = 3;
         }
         char path[128];
-        snprintf(path, sizeof(path), "Cars/%s/%d/lod%d", ((Unk_020069b8&)carName).func_020444e4(), variant, lod);
-        unk_74[i].func_020443bc(path);
-        g->vf33(unk_74[i], FALSE);
+        snprintf(path, sizeof(path), "Cars/%s/%d/lod%d", ((Unk_020069b8&)carName).c_str(), variant, lod);
+        unk_74[i].assign(path);
+        g->loadModel(unk_74[i], FALSE);
         if (i == 0) {
             g->vf52(unk_74[i], 0);
             g->vf54(unk_74[i], (VecFx32*)&unk_278);
@@ -495,8 +495,8 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
         unk_0C->unk_08 = 21;
     }
     char buf[128];
-    snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", ((Unk_020069b8&)carName).func_020444e4(), variant);
-    matOf(unk_0C)->unk_1C.func_020443bc(buf);
+    snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", ((Unk_020069b8&)carName).c_str(), variant);
+    matOf(unk_0C)->unk_1C.assign(buf);
     layer->func_02057ba4(unk_0C);
 
     const CarParams* c = vehicleConfig->getCarParams(carName);
@@ -520,16 +520,16 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
         } else {
             wheel = "rwheel";
         }
-        snprintf(path, sizeof(path), "Cars/%s/%s", ((Unk_020069b8&)carName).func_020444e4(), wheel);
+        snprintf(path, sizeof(path), "Cars/%s/%s", ((Unk_020069b8&)carName).c_str(), wheel);
         unk_14[i] = new (data_020f56f4) elVisual3d();
-        setModel(unk_14[i], Unk_020069b8_T<Unk_020f35f0>(path));
+        setModel(unk_14[i], NameId<GraphicsNames>(path));
         unk_14[i]->unk_86_5 = 0;
         elVisual3d* w = unk_14[i];
         w->unk_08 = (i == 0 || i == 2) ? 16 : 18;
         layer->func_02057ba4(unk_14[i]);
-        g->vf33(Unk_020069b8_T<Unk_020f35f0>(path), FALSE);
+        g->loadModel(NameId<GraphicsNames>(path), FALSE);
         if (i <= 1) {
-            g->vf52(Unk_020069b8_T<Unk_020f35f0>(path), 0);
+            g->vf52(NameId<GraphicsNames>(path), 0);
         }
         MTX_Identity43(&unk_C4[i]);
         unk_264[i] = 1;
@@ -538,25 +538,25 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
             unk_24[i] = new (data_020f56f4) elVisual3d();
             switch (i) {
             case 0:
-                sprintf(path, "Cars/%s/%d/fl", ((Unk_020069b8&)carName).func_020444e4(), variant);
+                sprintf(path, "Cars/%s/%d/fl", ((Unk_020069b8&)carName).c_str(), variant);
                 break;
             case 1:
-                sprintf(path, "Cars/%s/%d/fr", ((Unk_020069b8&)carName).func_020444e4(), variant);
+                sprintf(path, "Cars/%s/%d/fr", ((Unk_020069b8&)carName).c_str(), variant);
                 break;
             case 2:
-                sprintf(path, "Cars/%s/%d/rl", ((Unk_020069b8&)carName).func_020444e4(), variant);
+                sprintf(path, "Cars/%s/%d/rl", ((Unk_020069b8&)carName).c_str(), variant);
                 break;
             case 3:
-                sprintf(path, "Cars/%s/%d/rr", ((Unk_020069b8&)carName).func_020444e4(), variant);
+                sprintf(path, "Cars/%s/%d/rr", ((Unk_020069b8&)carName).c_str(), variant);
                 break;
             }
-            setModel(unk_24[i], Unk_020069b8_T<Unk_020f35f0>(path));
+            setModel(unk_24[i], NameId<GraphicsNames>(path));
             unk_24[i]->unk_86_5 = 0;
             elVisual3d* h = unk_24[i];
             h->unk_08 = (i == 0 || i == 2) ? 19 : 20;
             setMat(unk_24[i], unk_0C->unk_18);
             layer->func_02057ba4(unk_24[i]);
-            g->vf33(Unk_020069b8_T<Unk_020f35f0>(unk_24[i]->unk_1C.func_020444e4()), FALSE);
+            g->loadModel(NameId<GraphicsNames>(unk_24[i]->unk_1C.c_str()), FALSE);
             g->vf52(unk_24[i]->unk_1C, 1);
         }
     }
@@ -573,8 +573,8 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
         unk_2E0 = 0xa000;
     }
 
-    snprintf(buf, sizeof(buf), "Cars/%s/shadow", ((Unk_020069b8&)carName).func_020444e4());
-    Unk_020069b8_T<Unk_020f35f0> shadowKey(buf);
+    snprintf(buf, sizeof(buf), "Cars/%s/shadow", ((Unk_020069b8&)carName).c_str());
+    NameId<GraphicsNames> shadowKey(buf);
     unk_10 = new (data_020f56f4) elVisual3d();
     setModel(unk_10, shadowKey);
     unk_10->unk_86_1 = 1;
@@ -586,7 +586,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
         unk_10->unk_08 = 24;
     }
     layer->func_02057ba4(unk_10);
-    g->vf33(shadowKey, FALSE);
+    g->loadModel(shadowKey, FALSE);
     g->vf52(shadowKey, 1);
 
     for (int i = 0; i < 4; i++) {
@@ -607,14 +607,14 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
         unk_6C = new Unk_020a0210((const u8*)net->func_02041104(((Unk_027e0bb4_Elem*)player)->unk_50), 0x3e - ((Unk_027e0bb4_Elem*)player)->unk_50);
         unk_64 = new elVisualParticle();
         setSys(unk_64, unk_6C);
-        func_ov002_0210af48(unk_64, Unk_020069b8_T<Unk_020f35f0>("network/font"));
+        func_ov002_0210af48(unk_64, NameId<GraphicsNames>("network/font"));
         *(Vec*)&unk_64->unk_28 = Vec(0x3b85, 0x3b85, 0x3b85);
         unk_64->unk_10 = 0;
         layer->func_02057ba4(unk_64);
         unk_70 = new Unk_020cf6a8((const u8*)net->func_02041104(((Unk_027e0bb4_Elem*)player)->unk_50), 0x34 - ((Unk_027e0bb4_Elem*)player)->unk_50);
         unk_68 = new elVisualParticle();
         setSys(unk_68, unk_70);
-        func_ov002_0210af48(unk_68, Unk_020069b8_T<Unk_020f35f0>("hud/backing"));
+        func_ov002_0210af48(unk_68, NameId<GraphicsNames>("hud/backing"));
         *(Vec*)&unk_68->unk_28 = Vec(0x3b85, 0x3b85, 0x3b85);
         unk_68->unk_10 = 0;
         layer->func_02057ba4(unk_68);
@@ -633,7 +633,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
 }
 
 Unk_0210d6a4::~Unk_0210d6a4() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     for (int i = 0; i < 4; i++) {
         if (unk_24[i] != 0) {
             layer->func_02057a10(unk_24[i]);
@@ -960,13 +960,13 @@ void func_ov002_0210bdfc(Unk_0210d6a4* car, s32 variant) {
         }
         char path[128];
         snprintf(path, sizeof(path), "Cars/%s/%d/lod%d", name, variant, lod);
-        car->unk_74[i].func_020443bc(path);
+        car->unk_74[i].assign(path);
         i = n;
     }
     setModel(car->unk_0C, car->unk_74[car->unk_84]);
     char buf[128];
     snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", name, variant);
-    matOf(car->unk_0C)->unk_1C.func_020443bc(buf);
+    matOf(car->unk_0C)->unk_1C.assign(buf);
     if (raceSetup->environment != 0) {
         return;
     }
@@ -985,6 +985,6 @@ void func_ov002_0210bdfc(Unk_0210d6a4* car, s32 variant) {
             sprintf(buf, "Cars/%s/%d/rr", name, variant);
             break;
         }
-        setModel(car->unk_24[i], Unk_020069b8_T<Unk_020f35f0>(buf));
+        setModel(car->unk_24[i], NameId<GraphicsNames>(buf));
     }
 }

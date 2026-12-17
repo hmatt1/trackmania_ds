@@ -64,7 +64,7 @@ void LuaScript::close() {
 BOOL LuaScript::run(LuaChunkView* arg) {
     u32 size = arg->size;
     const char* buf = arg->data;
-    int status = luaL_loadbuffer(L, buf, size, arg->name.func_020444e4());
+    int status = luaL_loadbuffer(L, buf, size, arg->name.c_str());
     if (status == 0) {
         status = lua_pcall(L, 0, 0, 0);
     }

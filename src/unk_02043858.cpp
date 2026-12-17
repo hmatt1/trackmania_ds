@@ -1,6 +1,6 @@
 // 0x02043858..0x02046e5c (.text), 0x020dd390..0x020dd440 (.data): one translation unit, Thumb.
 //
-// The functions of Unk_020069b8_T<T> and Unk_020069f8_T<T> (src/unk_020069b8.h), instantiated for ten tag types,
+// The functions of NameId<T> and NameTable<T> (src/unk_020069b8.h), instantiated for ten tag types,
 // and the std::vector and std::string functions they need. The linker drops what nothing calls (some tags' handles
 // have no constructor from a name, for example).
 #include <nitro/types.h>
@@ -9,36 +9,36 @@
 #include "unk_020069b8.h"
 
 template <class T>
-void Unk_020069b8_T<T>::release() {
+void NameId<T>::release() {
     if (id >= 0) {
         Unk_02006a40_Elem* e = M::lookup(id);
         e->refCount--;
         if (e->refCount == 0) {
-            M::func_02044d1c(id);
+            M::remove(id);
         }
         id = -1;
     }
 }
 
 template <class T>
-Unk_020069b8_T<T>::Unk_020069b8_T(const char* str) {
+NameId<T>::NameId(const char* str) {
     id = -1;
     if (str == NULL) {
         release();
     } else {
-        std::string s = M::func_02044c4c(str);
-        int i = M::func_02044ea4(s.c_str());
+        std::string s = M::normalize(str);
+        int i = M::find(s.c_str());
         if (i >= 0) {
             id = i;
         } else {
-            id = M::func_02044db4(s.c_str());
+            id = M::add(s.c_str());
         }
         M::lookup(id)->addRef();
     }
 }
 
 template <class T>
-const char* Unk_020069b8_T<T>::func_020444e4() {
+const char* NameId<T>::c_str() {
     const char* r = NULL;
     if (id >= 0) {
         r = M::lookup(id)->unk_00.c_str();
@@ -47,13 +47,13 @@ const char* Unk_020069b8_T<T>::func_020444e4() {
 }
 
 template <class T>
-Unk_020069b8_T<T>& Unk_020069b8_T<T>::operator=(const Unk_020069b8_T& other) {
+NameId<T>& NameId<T>::operator=(const NameId& other) {
     if (id != other.id) {
         if (id >= 0) {
             Unk_02006a40_Elem* e = M::lookup(id);
             e->refCount--;
             if (e->refCount == 0) {
-                M::func_02044d1c(id);
+                M::remove(id);
             }
         }
         id = other.id;
@@ -65,19 +65,19 @@ Unk_020069b8_T<T>& Unk_020069b8_T<T>::operator=(const Unk_020069b8_T& other) {
 }
 
 template <class T>
-Unk_020069b8_T<T>& Unk_020069b8_T<T>::func_020443bc(const char* str) {
+NameId<T>& NameId<T>::assign(const char* str) {
     if (str == NULL) {
         release();
     } else {
-        std::string s = M::func_02044c4c(str);
-        int i = M::func_02044ea4(s.c_str());
+        std::string s = M::normalize(str);
+        int i = M::find(s.c_str());
         if (i >= 0) {
             if (id != i) {
                 if (id >= 0) {
                     Unk_02006a40_Elem* e = M::lookup(id);
                     e->refCount--;
                     if (e->refCount == 0) {
-                        M::func_02044d1c(id);
+                        M::remove(id);
                     }
                 }
                 id = i;
@@ -88,10 +88,10 @@ Unk_020069b8_T<T>& Unk_020069b8_T<T>::func_020443bc(const char* str) {
                 Unk_02006a40_Elem* e = M::lookup(id);
                 e->refCount--;
                 if (e->refCount == 0) {
-                    M::func_02044d1c(id);
+                    M::remove(id);
                 }
             }
-            id = M::func_02044db4(s.c_str());
+            id = M::add(s.c_str());
             M::lookup(id)->addRef();
         }
     }
@@ -99,7 +99,7 @@ Unk_020069b8_T<T>& Unk_020069b8_T<T>::func_020443bc(const char* str) {
 }
 
 template <class T>
-int Unk_020069f8_T<T>::func_02044ea4(const char* name) {
+int NameTable<T>::find(const char* name) {
     int r = -1;
     u32 n = getInstance()->unk_04.unk_30;
     for (u32 i = 0; i < n; i++) {
@@ -112,19 +112,19 @@ int Unk_020069f8_T<T>::func_02044ea4(const char* name) {
 }
 
 template <class T>
-int Unk_020069f8_T<T>::func_02044db4(const char* name) {
-    int id = getInstance()->getUnk04()->func_02044db4();
+int NameTable<T>::add(const char* name) {
+    int id = getInstance()->getUnk04()->add();
     lookup(id)->unk_00.func_02080f4c(name);
     return id;
 }
 
 template <class T>
-void Unk_020069f8_T<T>::func_02044d1c(int id) {
-    getInstance()->getUnk04()->func_02044d1c(id);
+void NameTable<T>::remove(int id) {
+    getInstance()->getUnk04()->remove(id);
 }
 
 template <class T>
-std::string Unk_020069f8_T<T>::func_02044c4c(const char* name) {
+std::string NameTable<T>::normalize(const char* name) {
     std::string s(name);
     u32 n = s.size();
     for (u32 i = 0; i < n; i++) {
@@ -140,26 +140,26 @@ std::string Unk_020069f8_T<T>::func_02044c4c(const char* name) {
     return s;
 }
 
-template struct Unk_020069f8_T<Unk_020f3600>;
-template struct Unk_020069f8_T<Unk_020f3610>;
-template struct Unk_020069f8_T<Unk_020f3604>;
-template struct Unk_020069f8_T<Unk_020f35f0>;
-template struct Unk_020069f8_T<Unk_020f360c>;
-template struct Unk_020069f8_T<Unk_020f35f4>;
-template struct Unk_020069f8_T<Unk_020f35f8>;
-template struct Unk_020069f8_T<Unk_020f3608>;
-template struct Unk_020069f8_T<Unk_020e54cc>;
-template struct Unk_020069f8_T<Unk_020f35fc>;
-template struct Unk_020069b8_T<Unk_020f35fc>;
-template struct Unk_020069b8_T<Unk_020e54cc>;
-template struct Unk_020069b8_T<Unk_020f3608>;
-template struct Unk_020069b8_T<Unk_020f35f8>;
-template struct Unk_020069b8_T<Unk_020f35f4>;
-template struct Unk_020069b8_T<Unk_020f360c>;
-template struct Unk_020069b8_T<Unk_020f35f0>;
-template struct Unk_020069b8_T<Unk_020f3604>;
-template struct Unk_020069b8_T<Unk_020f3610>;
-template struct Unk_020069b8_T<Unk_020f3600>;
+template struct NameTable<MapNames>;
+template struct NameTable<SpriteNames>;
+template struct NameTable<AnimNames>;
+template struct NameTable<GraphicsNames>;
+template struct NameTable<SoundNames>;
+template struct NameTable<XmlNames>;
+template struct NameTable<Unk_020f35f8>;
+template struct NameTable<ScriptNames>;
+template struct NameTable<Unk_020e54cc>;
+template struct NameTable<Unk_020f35fc>;
+template struct NameId<Unk_020f35fc>;
+template struct NameId<Unk_020e54cc>;
+template struct NameId<ScriptNames>;
+template struct NameId<Unk_020f35f8>;
+template struct NameId<XmlNames>;
+template struct NameId<SoundNames>;
+template struct NameId<GraphicsNames>;
+template struct NameId<AnimNames>;
+template struct NameId<SpriteNames>;
+template struct NameId<MapNames>;
 
 // ======== 0x02046db4, 0x02046e28 ========
 // std::operator+(const string&, const char*) (0x02046db4) and string::replace(pos, n, const string&) (0x02046e28)

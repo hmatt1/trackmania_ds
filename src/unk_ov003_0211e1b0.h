@@ -25,7 +25,7 @@ struct ShopSkinListScreen : ShopListScreen {
     s32 unk_EC;                            // the skin shown (the item's number + 6)
     u32 unk_F0;                            // the graphics manager's vf3 before vf3, given back by vf5
     Unk_0203fb84_T<elVisual3d> unk_F4;     // the skin's model
-    Unk_0203fb84_T<Unk_02057d90> unk_F8;   // the layer it is on
+    Unk_0203fb84_T<Layer> unk_F8;   // the layer it is on
     std::string unk_FC;                    // its path
     std::vector<Unk_020069b8> unk_108;     // the cars' names (raceSetup's)
     Unk_020069b8 unk_114;                  // the car asked for
@@ -33,7 +33,7 @@ struct ShopSkinListScreen : ShopListScreen {
     s32 unk_11C;                           // the car loaded (vf3: 2)
     u8 unk_120;                            // a skin is asked for: loaded by func_0211d634 when the fade is over
     u8 unk_121;                            // the next skin is the first (loaded at once)
-    s32 unk_124;                           // the camera's func_0205383c
+    s32 unk_124;                           // the camera's setFov
     fx32 unk_128;                          // the camera's angle around the car
     fx32 unk_12C;                          // its height, going to unk_130
     fx32 unk_130;

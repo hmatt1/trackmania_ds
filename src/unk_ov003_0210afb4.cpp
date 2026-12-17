@@ -69,7 +69,7 @@ void ScrollingTextScreen::enter(int arg) {
     Unk_027e0bfc* o = data_027e0bfc;
     func_ov003_021159f8(o, &o->unk_04);
     func_ov003_021159f8(o, &o->unk_1C);
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     unk_60 = g->vf3();
     if (unk_60 != 4) {
         g->vf2(4);
@@ -99,16 +99,16 @@ void ScrollingTextScreen::enter(int arg) {
         s->unk_10 = 1;
         g->vf60(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
     }
-    g->vf72(cells, 0);
-    g->vf72(cells, 1);
+    g->setSpritePalette(cells, 0);
+    g->setSpritePalette(cells, 1);
     unk_58 = 0;
     unk_5C = 0;
 }
 
 void ScrollingTextScreen::leave(int arg) {
-    Unk_020dd5c8* g = data_020e54c4;
-    g->vf73(0);
-    g->vf73(1);
+    GraphicsManagerBase* g = graphicsManager;
+    g->clearSpritePalette(0);
+    g->clearSpritePalette(1);
     g->vf61(1);
     FrontEndScreen::leave(arg);
     if (unk_60 != 4) {
@@ -179,7 +179,7 @@ void ScrollingTextScreen::updateScreen(int arg) {
                 new (data_020fbef4) Unk_02070894(e->unk_00, Unk_H(spriteCells()), 1, 0, e->unk_0A);
             s->unk_4C = 1;
             s->unk_10 = 1;
-            data_020e54c4->vf60(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+            graphicsManager->vf60(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
             goTo(backScreen(), 2, 0, 0, 1);
         }
     }
@@ -211,7 +211,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a0
     p->unk_30.x = (fx32)(0.5 + e->unk_04 * FX32_ONE);
     p->unk_30.y = h;
     b.ptr->func_0209073c(n);
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     unk_70 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(topBackground()));
     unk_70->unk_34 = 3;
     layer->func_02057ba4(unk_70);
@@ -224,7 +224,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a0
 }
 
 void ScrollingTextScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     if (unk_6C.ptr != 0) {
         layer->func_02057a10(unk_6C);
     }

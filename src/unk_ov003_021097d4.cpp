@@ -64,7 +64,7 @@ void func_ov003_021177f4(s32 a, u8 b);
 OptionsMenuScreen::OptionsMenuScreen() : FrontEndMenuScreen(6), unk_E8(-1) {}
 
 void OptionsMenuScreen::enter(int arg) {
-    data_020e54c4->vf44();
+    graphicsManager->releaseAllMaps();
     FrontEndMenuScreen::enter(arg);
     if (arg == 0x23) {
         func_0203d184(data_020f35d0, 1, FX32_CONST(0.75));

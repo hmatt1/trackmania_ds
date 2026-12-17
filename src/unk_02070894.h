@@ -1,6 +1,6 @@
 // Unk_02070894: the layer elements of type 2 (0x58 bytes, from the pool data_020fbef4, which src/unk_02070678.cpp
 // names "elVisual2dSprite" and makes room for 0x1d6 of): the objects the graphics manager draws
-// (Unk_020dd464::unk_87C, set by vf50) and Unk_020f35e0::func_0203e19c shows. Counted (0x020ce538 keeps one in a
+// (GraphicsManager::unk_87C, set by vf50) and Unk_020f35e0::func_0203e19c shows. Counted (0x020ce538 keeps one in a
 // counted pointer). src/unk_02070678.cpp has its constructors and destructors; src/unk_0203df5c.cpp has
 // func_0203e434..46c; src/unk_02046e5c.h has getUnk0C, which needs the graphics manager's classes.
 #ifndef UNK_02070894_H
@@ -18,7 +18,7 @@ struct Unk_02084368;
 extern "C" Unk_020fbef4 data_020fbef4;
 
 struct Unk_02070894 : Unk_020578d4 {
-    typedef Unk_020069b8_T<Unk_020f3610> H;
+    typedef NameId<SpriteNames> H;
 
     H unk_14;
     H unk_18;

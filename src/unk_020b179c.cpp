@@ -58,7 +58,7 @@ Unk_020b1de4::~Unk_020b1de4() {
 void Unk_020b1de4::func_020b1bcc(int mode) {
     H palette("HUD/cell/HUD_UI_palette");
     H cell("HUD/cell/HUD_Small");
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first), as in src/unk_020cdb94.cpp.
     BOOL flag;
     switch (mode) {
@@ -98,7 +98,7 @@ void Unk_020b1de4::func_020b1bcc(int mode) {
 }
 
 void Unk_020b1de4::func_020b1b38() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     for (u32 i = 0; i < 5; i++) {
         if (unk_10[i].ptr != 0) {
             layer->func_02057a10(unk_10[i].ptr);

@@ -52,7 +52,7 @@ struct ScriptLoader {
         }
         return s_instance;
     }
-    LuaScriptPtr load(const Unk_02044310& path);
+    LuaScriptPtr load(const ScriptName& path);
 };
 
 #endif

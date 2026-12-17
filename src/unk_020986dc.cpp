@@ -390,7 +390,7 @@ extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
 extern TrackScene* trackScene;
 extern CarAudio* carAudio;
-extern Unk_020dd464* data_027e04a0;
+extern GraphicsManager* data_027e04a0;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 extern void* data_ov002_0212e518;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
@@ -755,7 +755,7 @@ static inline void Unk_0209d25c_clamp(Unk_0209d25c_Vec* v) {
 // Places overlay 2's 0x021149b8 at the camera.
 // REVISIT: an inline; the name is a placeholder.
 static inline void Unk_0209d25c_toCamera(int b) {
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, b);
 }
 
@@ -988,7 +988,7 @@ void PuzzleMode::enter(int arg) {
         }
         return;
     }
-    data_020e54c4->vf4(1);
+    graphicsManager->vf4(1);
     unk_11E = ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->unk_0C == 0;
     unk_E4 = g->mode == 7;
     Unk_ov002_0212e674_getInstance();
@@ -1151,7 +1151,7 @@ void PuzzleMode::restart(BOOL arg) {
         unk_124 = 1;
         raceTrack->unk_0004.setAuthorTime(0);
         raceTrack->unk_0004.func_020935fc(0xff);
-        data_020e54c4->vf40();
+        graphicsManager->releaseAllModels();
         Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
         return;
     }
@@ -1212,15 +1212,15 @@ void PuzzleMode::update(int arg) {
         func_020996a8(1);
         // REVISIT: the second camera pointer as a named local of an inner block: it then takes sp+0 and the first
         // call's temporary sp+4, as in the ROM; as two temporaries they are slotted in creation order.
-        MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+        MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
         raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
-        Unk_020dd464* gm = data_027e04a0;
+        GraphicsManager* gm = data_027e04a0;
         if (gm->unk_008 != 0) {
-            gm->func_01ff8484((Unk_020538ec*)gm->unk_008, 0);
+            gm->func_01ff8484((Camera*)gm->unk_008, 0);
         }
         {
-        Unk_0203fb84_T<Unk_02057d90> c = data_020f35e0->func_0203dc64(0);
-        m = &c->unk_28->unk_28;
+        Unk_0203fb84_T<Layer> c = data_020f35e0->func_0203dc64(0);
+        m = &c->camera->matrix;
         }
         raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
         func_02098b48(3);
@@ -1692,7 +1692,7 @@ done:
     if (in->vf4(0x2000)) {
         func_ov002_0212a4fc(trackLoader, grid.p, &raceTrack->unk_0004);
     }
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
 }
 
@@ -1741,10 +1741,10 @@ BOOL PuzzleMode::func_0209a6ec(TrackPiece* p) {
 }
 
 void PuzzleMode::func_0209a588(fx32 h, s32* outX, s32* outZ) {
-    Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
+    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
     Unk_0209d25c_Vec nearPos;
     Unk_0209d25c_Vec farPos;
-    data_020e54c4->vf7((u32)cam, unk_88, unk_8C, &nearPos, &farPos);
+    graphicsManager->vf7((u32)cam, unk_88, unk_8C, &nearPos, &farPos);
     fx64c t = FX_DivFx64c(nearPos.y - h, nearPos.y - farPos.y);
     Unk_0209d25c_Vec hit = (farPos - nearPos) * t;
     hit += nearPos;
@@ -2087,7 +2087,7 @@ BOOL PuzzleMode::func_02099864() {
 }
 
 void PuzzleMode::func_020996a8(int a) {
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
     VecFx32 v;
     fx32 dist = unk_5C;
     v.x = 0;
@@ -2261,13 +2261,13 @@ void PuzzleMode::func_02099054() {
     func_ov002_021247a8(data_ov002_0212e674, 0);
     func_ov002_02103fdc(data_ov002_0212e240);
     data_027e04a0->func_01ff897c();
-    data_020e54c4->vf40();
+    graphicsManager->releaseAllModels();
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
     if (p598->unk_24A4 == 0) {
         playerManagerGetLocalPlayer(playerManager)->vf4(1);
     }
     p598->unk_248D = 1;
-    MIi_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->unk_28->unk_28, unk_AC, 0x30);
+    MIi_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->camera->matrix, unk_AC, 0x30);
     unk_54->vf13();
     CameraManager* items = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
@@ -2294,7 +2294,7 @@ void PuzzleMode::func_02099054() {
 
 void PuzzleMode::func_02098ff8() {
     func_ov002_02123d88(unk_54);
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
 }
 
@@ -2375,7 +2375,7 @@ void PuzzleMode::func_02098cf0(s32 slot) {
 void PuzzleMode::func_02098c94(fx32 a, int b) {
     unk_5C = a;
     func_020996a8(b);
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
 }
 

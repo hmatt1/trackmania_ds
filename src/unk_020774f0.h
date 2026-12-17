@@ -12,20 +12,20 @@
 extern "C" Unk_020fbef4 data_020fc124;
 
 struct dsParticleContext : Unk_020dd5b8 {
-    typedef Unk_0204c114_T<Unk_020f56d4> Table;
+    typedef ResourceTable<ModelTable> Table;
 
-    Unk_02054d08* unk_04;  // the model, while its textures are bound (func_020548b4)
+    Model* unk_04;  // the model, while its textures are bound (func_020548b4)
     dsTexture* unk_08;  // the texture
     Table::Handle unk_0C;
     s32 unk_10;  // GXTexFmt
     s32 unk_14;  // GXTexSizeS
     s32 unk_18;  // GXTexSizeT
-    Unk_020069b8_T<Unk_020f35f0> unk_1C;
+    NameId<GraphicsNames> unk_1C;
     fx32 unk_20;  // width
     fx32 unk_24;  // height
     u8 unk_28;    // set once func_020775f8 has looked
 
-    dsParticleContext(const Unk_020069b8_T<Unk_020f35f0>& k);
+    dsParticleContext(const NameId<GraphicsNames>& k);
     virtual ~dsParticleContext();
 
     static void* operator new(size_t size) { return func_0207a784(&data_020fc124, size, size); }

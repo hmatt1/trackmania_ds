@@ -254,7 +254,7 @@ void NetworkLobbyScreen::enter(int arg) {
 }
 
 void NetworkLobbyScreen::leave(int arg) {
-    data_020e54c4->vf73(0);
+    graphicsManager->clearSpritePalette(0);
     FrontEndScreen::leave(arg);
 }
 

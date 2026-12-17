@@ -1,12 +1,12 @@
 // 0x0207139c..0x0207185c (.text), 0x020e005c..0x020e0194 (.data): one translation unit, Thumb.
 //
-// Unk_0207179c (src/unk_0207179c.h), the objects of the table Unk_020f56d8 (tag Unk_020f3600): a screen loaded by
+// MapScreen (src/unk_0207179c.h), the objects of the table MapScreenTable (tag MapNames): a screen loaded by
 // name (the file's "SCRN" block, or its "ESCR" block when the screen has more than 0x400 tiles), and its loader
-// Unk_020f56d8::create. The graphics manager makes an empty one (func_020714c8). Its base is src/unk_02054d08.cpp's
-// Unk_020ddadc_T for this tag, whose copies src/unk_02070d3c.cpp has. The object's functions come in the reverse of
+// MapScreenTable::create. The graphics manager makes an empty one (func_020714c8). Its base is src/unk_02054d08.cpp's
+// FileResource for this tag, whose copies src/unk_02070d3c.cpp has. The object's functions come in the reverse of
 // their order here, then the thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
-// The header's func_02044db4 makes two -1 temporaries this object does not have (see src/unk_020069b8.h).
+// The header's add makes two -1 temporaries this object does not have (see src/unk_020069b8.h).
 // REVISIT: as in src/unk_02070d3c.cpp, what kept them out of this object is not known.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro.h>
@@ -40,26 +40,26 @@ struct Unk_0207139c_Blk {
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>
-inline Unk_0204ce98_T<Tag>::~Unk_0204ce98_T() {}
+inline Resource<Tag>::~Resource() {}
 
 template <class Tag>
-void Unk_020ddadc_T<Tag>::vf0() {}
+void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::vf1() { return TRUE; }
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::vf6() { return unk_10; }
 
-Unk_0207179c::Unk_0207179c() : unk_11(0), unk_14(0) {
+MapScreen::MapScreen() : unk_11(0), unk_14(0) {
     MI_CpuClear32(&unk_18, sizeof(unk_18));
 }
 
-Unk_0207179c::~Unk_0207179c() {
+MapScreen::~MapScreen() {
     vf10();
 }
 
-BOOL Unk_0207179c::vf7(const char* name) {
+BOOL MapScreen::load(const char* name) {
     char path[304];
     // REVISIT: through pointers only so that strcpy stays a call (with the literal it is expanded inline), as in
     // src/unk_02070d3c.cpp; the original may have had the directories elsewhere.
@@ -140,7 +140,7 @@ BOOL Unk_0207179c::vf7(const char* name) {
     return TRUE;
 }
 
-BOOL Unk_0207179c::func_020714c8(int w, int h) {
+BOOL MapScreen::func_020714c8(int w, int h) {
     u32 size = w * h * 2;
     unk_14 = new u8[size];
     if (unk_14 != 0) {
@@ -159,19 +159,19 @@ BOOL Unk_0207179c::func_020714c8(int w, int h) {
     return FALSE;
 }
 
-Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f3600> > Unk_020f56d8::create(const Unk_020069b8_T<Unk_020f3600>& k, BOOL) {
-    Unk_0203fb84_T<Unk_0207179c> p = new Unk_0207179c();
-    BOOL ok = p->vf7(const_cast<Unk_020069b8_T<Unk_020f3600>&>(k).func_020444e4());
+Unk_0203fb84_T<Resource<MapNames> > MapScreenTable::create(const NameId<MapNames>& k, BOOL) {
+    Unk_0203fb84_T<MapScreen> p = new MapScreen();
+    BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
-        Unk_0207179c* o = p.ptr;
-        o->unk_08 = 1;
+        MapScreen* o = p.ptr;
+        o->loaded = 1;
         o->vf4();
     }
     return p.ptr;
 }
 
-void Unk_0207179c::vf10() {
+void MapScreen::vf10() {
     if (unk_14 != 0) {
         delete[] unk_14;
         unk_14 = 0;
@@ -179,6 +179,6 @@ void Unk_0207179c::vf10() {
     }
 }
 
-void Unk_0207179c::vf4() {}
-void Unk_0207179c::vf3() {}
-void Unk_0207179c::vf2() {}
+void MapScreen::vf4() {}
+void MapScreen::vf3() {}
+void MapScreen::vf2() {}

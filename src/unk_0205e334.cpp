@@ -11,13 +11,14 @@
 #include <string.h>
 
 #include "unk_02046e5c.h"
-// The 12th table (src/unk_02046e5c.h): its s_instance is this object's 0x020f57b8.
-UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
-typedef Unk_0204c114_T<Unk_020f57b8> Unk_020f57b8_Table;
+// The 12th table (src/unk_02046e5c.h): its s_instance is this object's 0x020f57b8. See src/unk_02069814.cpp.
+UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
+// EVIDENCE: ResourceTable<CollisionMeshTable>. Was Unk_020f57b8_Table.
+typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 // REVISIT: stand-in (no code, no data). Template copies come out in the order their classes are instantiated, and
 // the ROM has the table's vector code (0x0205f55c..) before the shapes' vector's; naming the class here, before
 // unk_0205e334.h, does that. What instantiated it first in the original is not known (a header?).
-enum { Unk_0205e334_tablesize = sizeof(Unk_020f57b8_Table) };
+enum { Unk_0205e334_tablesize = sizeof(CollisionMeshResourceTable) };
 #include "unk_0205e334.h"
 #include "unk_020f5728.h"
 
@@ -78,7 +79,7 @@ Unk_020deacc::Unk_020deacc() : unk_3C(0), unk_40(0) {
     data_020fbe2c.reserve(0x100);
     unk_04.reserve(0x40);
     unk_10.reserve(0x10);
-    Unk_020f57b8_Table::reserve(0x180);
+    CollisionMeshResourceTable::reserve(0x180);
 }
 
 Unk_020deacc::~Unk_020deacc() {}
@@ -95,11 +96,11 @@ Unk_020de838* Unk_020deacc::vf4(const VecFx32* n, fx32 d, u32 mask, s32 v) {
     return new (data_020fbe90) Unk_020deb28(n, d, mask, v);
 }
 
-Unk_020de838* Unk_020deacc::vf5(const Unk_020069b8_T<Unk_020f35f0>& k, u32 v) {
+Unk_020de838* Unk_020deacc::vf5(const NameId<GraphicsNames>& k, u32 v) {
     return new (data_020fbebc) Unk_0206e6c4(k, v);
 }
 
-Unk_020de838* Unk_020deacc::vf6(const Unk_020069b8_T<Unk_020f35f0>& k, u32 a, u32 b, u32 c, u32 v) {
+Unk_020de838* Unk_020deacc::vf6(const NameId<GraphicsNames>& k, u32 a, u32 b, u32 c, u32 v) {
     Unk_0206e6c4* p = new (data_020fbebc) Unk_0206e6c4(k, v);
     func_0206daa8(p, a, b, c);
     return p;
@@ -306,15 +307,15 @@ void Unk_020deacc::vf14(Unk_020de838* s) {
 
 void Unk_020deacc::vf15() {
     unk_04.clear();
-    Unk_020f57b8_Table::func_releaseAll();
-    Unk_020f57b8_Table* t = Unk_020f57b8_Table::Single::getInstance();
+    CollisionMeshResourceTable::releaseAll();
+    CollisionMeshResourceTable* t = CollisionMeshResourceTable::Single::getInstance();
     // REVISIT: an empty walk of the table's list: the ROM's loop has no body left (a debug print compiled out?).
-    for (std::list<Unk_020f3614_0C>::iterator it = t->unk_0C.begin(); it != t->unk_0C.end(); ++it) {
+    for (std::list<Unk_020f3614_0C>::iterator it = t->loadedList.begin(); it != t->loadedList.end(); ++it) {
     }
 }
 
 void Unk_020deacc::vf16() {
-    Unk_020f57b8_Table::func_releaseAll();
+    CollisionMeshResourceTable::releaseAll();
 }
 
 struct Unk_0205e334_V {

@@ -1,6 +1,6 @@
 // Unk_02080778 (src/unk_0207eacc.cpp): the 2D map context of a layer element of type 3 (0xe0 bytes from the pool
 // data_020fc3b4, named "dsVisual2dTileMapContext"). It holds the element's screen, characters and palette (the
-// tables Unk_020f56d8, Unk_020f56e4, Unk_020f56e0), keeps a copy of the BG screen (unk_50) whose characters it
+// tables MapScreenTable, MapCharTable, MapPaletteTable), keeps a copy of the BG screen (unk_50) whose characters it
 // places in a character area (unk_5C), and copies it to VRAM once a frame (func_0207ebf8, from the graphics
 // manager's end of frame). Needs src/unk_02046e5c.h's table templates, src/unk_0207179c.h, src/unk_02071cc4.h and
 // src/unk_020711d4.h.
@@ -36,13 +36,13 @@ struct Unk_02080778_P {
 };
 
 struct Unk_02080778 : Unk_020dd5b8 {
-    Unk_020069b8_T<Unk_020f3600> unk_04;
-    Unk_0204cc20_T<Unk_020f56d8> unk_08;
-    Unk_0204cc20_T<Unk_020f56e4> unk_0C;
-    Unk_0204cc20_T<Unk_020f56e0> unk_10;
-    Unk_0207179c* unk_14;  // the screen
-    Unk_02071cc4* unk_18;  // the characters
-    Unk_020711d4* unk_1C;  // the palette
+    NameId<MapNames> unk_04;
+    ResourceHandle<MapScreenTable> unk_08;
+    ResourceHandle<MapCharTable> unk_0C;
+    ResourceHandle<MapPaletteTable> unk_10;
+    MapScreen* unk_14;  // the screen
+    MapCharacters* unk_18;  // the characters
+    MapPalette* unk_1C;  // the palette
     s32 unk_20;            // the element's position when the screen was last copied
     s32 unk_24;
     s32 unk_28;  // the screen's size in pixels

@@ -24,7 +24,7 @@ struct Unk_02047bfc_V {
 };
 
 struct Unk_02047bfc : Unk_020578d4 {
-    typedef Unk_020069b8_T<Unk_020f3600> H;
+    typedef NameId<MapNames> H;
 
     s32 unk_14;
     s32 unk_18;

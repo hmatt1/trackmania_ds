@@ -1,8 +1,8 @@
 // 0x02079e90..0x0207a1a4 (.text), 0x020e0b20..0x020e0bcc (.data): one translation unit, Thumb.
 //
-// Unk_020e0b44, the objects of the table Unk_020f56c0 (tag Unk_020f3610): 2D character data loaded by name from
+// SpriteCharacters, the objects of the table SpriteCharTable (tag SpriteNames): 2D character data loaded by name from
 // "graphics/2dsprites/<language>/<name>.ncgr", or "graphics/2dsprites/common/<name>.ncgr" when the first does not
-// exist, and its loader Unk_020f56c0::create. Its base is src/unk_02054d08.cpp's Unk_020ddadc_T for this tag (the bases'
+// exist, and its loader SpriteCharTable::create. Its base is src/unk_02054d08.cpp's FileResource for this tag (the bases'
 // copies the ROM keeps are src/unk_02079684.cpp's, the tag's first object). The object's functions come in the
 // reverse of their order here, then the thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
@@ -19,35 +19,37 @@ const char* func_0208a684(Unk_020ffbe0* p);
 void NNS_G2dGetUnpackedBGCharacterData(void* data, void** chr);
 }
 
-struct Unk_020e0b44 : Unk_020ddadc_T<Unk_020f3610> {
+// EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.ncgr" (NNS_G2dGetUnpackedBGCharacterData).
+//   Was Unk_020e0b44.
+struct SpriteCharacters : FileResource<SpriteNames> {
     void* unk_14;
     u8* unk_18;
 
-    Unk_020e0b44() : unk_14(0), unk_18(0) {}
-    virtual ~Unk_020e0b44();
+    SpriteCharacters() : unk_14(0), unk_18(0) {}
+    virtual ~SpriteCharacters();
     virtual void vf2();
     virtual void vf3();
     virtual void vf4();
-    virtual BOOL vf7(const char* name);
+    virtual BOOL load(const char* name);
     virtual void vf10();
 };
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>
-inline Unk_0204ce98_T<Tag>::~Unk_0204ce98_T() {}
+inline Resource<Tag>::~Resource() {}
 
 template <class Tag>
-void Unk_020ddadc_T<Tag>::vf0() {}
+void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::vf1() { return TRUE; }
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::vf6() { return unk_10; }
 
-Unk_020e0b44::~Unk_020e0b44() { vf10(); }
+SpriteCharacters::~SpriteCharacters() { vf10(); }
 
-BOOL Unk_020e0b44::vf7(const char* name) {
+BOOL SpriteCharacters::load(const char* name) {
     char path[304];
     // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
     // src/unk_02079684.cpp; the original may have had the directories elsewhere.
@@ -77,19 +79,19 @@ BOOL Unk_020e0b44::vf7(const char* name) {
     return TRUE;
 }
 
-Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f3610> > Unk_020f56c0::create(const Unk_020069b8_T<Unk_020f3610>& k, BOOL) {
-    Unk_0203fb84_T<Unk_020e0b44> p = new Unk_020e0b44();
-    BOOL ok = p->vf7(const_cast<Unk_020069b8_T<Unk_020f3610>&>(k).func_020444e4());
+Unk_0203fb84_T<Resource<SpriteNames> > SpriteCharTable::create(const NameId<SpriteNames>& k, BOOL) {
+    Unk_0203fb84_T<SpriteCharacters> p = new SpriteCharacters();
+    BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
-        Unk_020e0b44* o = p.ptr;
-        o->unk_08 = 1;
+        SpriteCharacters* o = p.ptr;
+        o->loaded = 1;
         o->vf4();
     }
     return p.ptr;
 }
 
-void Unk_020e0b44::vf10() {
+void SpriteCharacters::vf10() {
     unk_14 = 0;
     if (unk_18 != 0) {
         delete[] unk_18;
@@ -97,6 +99,6 @@ void Unk_020e0b44::vf10() {
     }
 }
 
-void Unk_020e0b44::vf4() {}
-void Unk_020e0b44::vf3() {}
-void Unk_020e0b44::vf2() {}
+void SpriteCharacters::vf4() {}
+void SpriteCharacters::vf3() {}
+void SpriteCharacters::vf2() {}

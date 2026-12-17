@@ -11,7 +11,7 @@
 #include "unk_020f35d0.h"
 #include "unk_027e0bb4.h"
 
-typedef Unk_020069b8_T<Unk_020f360c> SoundName;
+typedef NameId<SoundNames> SoundName;
 
 struct Unk_020f35d0_Fade {
     u8 unk_00;
@@ -261,7 +261,7 @@ extern "C" void func_0203dae4(Unk_020f35d0_Impl* self) {
     }
 
     if (self->unk_00 == 4) {
-        MtxFx43* mtx = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+        MtxFx43* mtx = &data_020f35e0->func_0203dc64(0)->camera->matrix;
         carAudioUpdate(carAudioGetInstance(), mtx);
     }
 }
@@ -453,13 +453,13 @@ extern "C" void func_0203d44c(Unk_020f35d0_Impl* self, s32 env, s32 horn, s32 ar
     } else if (self->unk_10 != 0) {
         switch (env) {
             case 0:
-                name.func_020443bc("SEQARC_StadiumMusic");
+                name.assign("SEQARC_StadiumMusic");
                 break;
             case 2:
-                name.func_020443bc("SEQARC_RallyMusic");
+                name.assign("SEQARC_RallyMusic");
                 break;
             case 1:
-                name.func_020443bc("SEQARC_DesertMusic");
+                name.assign("SEQARC_DesertMusic");
                 break;
         }
         drv->vf14(&name);
@@ -477,7 +477,7 @@ extern "C" void func_0203d44c(Unk_020f35d0_Impl* self, s32 env, s32 horn, s32 ar
     drv->vf6C(127);
 
     char buf[0x100];
-    snprintf(buf, 0x100, "SEQARC_CAR_%s", ((Unk_020069b8*)playerManagerGetLocalPlayer(playerManager)->unk_04)->func_020444e4());
+    snprintf(buf, 0x100, "SEQARC_CAR_%s", ((Unk_020069b8*)playerManagerGetLocalPlayer(playerManager)->unk_04)->c_str());
     {
         SoundName carBank(buf);
         drv->vf14(&carBank);
@@ -568,16 +568,16 @@ extern "C" void func_0203d184(Unk_020f35d0_Impl* self, s32 track, fx32 fadeSecon
     if (self->unk_10 != 0) {
         switch (track) {
             case 1:
-                name.func_020443bc("SEQARC_FrontEndMusic");
+                name.assign("SEQARC_FrontEndMusic");
                 break;
             case 2:
-                name.func_020443bc("SEQARC_DesertMusic");
+                name.assign("SEQARC_DesertMusic");
                 break;
             case 3:
-                name.func_020443bc("SEQARC_RallyMusic");
+                name.assign("SEQARC_RallyMusic");
                 break;
             case 4:
-                name.func_020443bc("SEQARC_StadiumMusic");
+                name.assign("SEQARC_StadiumMusic");
                 break;
             case 0:
                 break;

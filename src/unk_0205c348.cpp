@@ -91,9 +91,9 @@ void func_0205c348_standin(Unk_020de370* e, int depth) {
         std::printf("\t");
     }
     std::printf("<");
-    std::printf(e->unk_14.func_020444e4());
+    std::printf(e->unk_14.c_str());
     for (u32 j = 0; j < e->unk_18.size(); j++) {
-        std::printf(" %s=\"%s\"", e->unk_18[j].unk_00.func_020444e4(), e->unk_18[j].unk_04.c_str());
+        std::printf(" %s=\"%s\"", e->unk_18[j].unk_00.c_str(), e->unk_18[j].unk_04.c_str());
     }
     if (e->unk_04 == 0) {
         std::printf("/>\n");
@@ -107,17 +107,17 @@ void func_0205c348_standin(Unk_020de370* e, int depth) {
         std::printf("\t");
     }
     std::printf("</");
-    std::printf(e->unk_14.func_020444e4());
+    std::printf(e->unk_14.c_str());
     std::printf(">\n");
 }
 
 BOOL Unk_0205ca80::func_0205c5a4(Unk_0205c594* p, Unk_020de370* e) {
     p->func_0205c564();
     if (!p->func_0205c468("<")) {
-        e->unk_14 = Unk_020069b8_T<Unk_020f35f4>("__EmbeddedData");
+        e->unk_14 = NameId<XmlNames>("__EmbeddedData");
         e->unk_18.push_back(Unk_020de370_Attr());
         Unk_020de370_Attr& a = e->unk_18.front();
-        a.unk_00 = Unk_020069b8_T<Unk_020f35f4>("data");
+        a.unk_00 = NameId<XmlNames>("data");
         a.unk_04 = "";
         p->func_0205c4c4();
         return TRUE;
@@ -125,11 +125,11 @@ BOOL Unk_0205ca80::func_0205c5a4(Unk_0205c594* p, Unk_020de370* e) {
     if (!p->func_0205c3d4(unk_000, 0x3ff)) {
         return FALSE;
     }
-    e->unk_14 = Unk_020069b8_T<Unk_020f35f4>(unk_000);
+    e->unk_14 = NameId<XmlNames>(unk_000);
     while (p->func_0205c3d4(unk_000, 0x3ff)) {
         e->unk_18.push_back(Unk_020de370_Attr());
         Unk_020de370_Attr& a = e->unk_18.back();
-        a.unk_00 = Unk_020069b8_T<Unk_020f35f4>(unk_000);
+        a.unk_00 = NameId<XmlNames>(unk_000);
         if (!p->func_0205c468("=")) {
             e->unk_18.resize(e->unk_18.size() - 1);
             return FALSE;
@@ -163,7 +163,7 @@ BOOL Unk_0205ca80::func_0205c5a4(Unk_0205c594* p, Unk_020de370* e) {
     if (!p->func_0205c3d4(unk_000, 0x3ff)) {
         return FALSE;
     }
-    if (e->unk_14 != Unk_020069b8_T<Unk_020f35f4>(unk_000)) {
+    if (e->unk_14 != NameId<XmlNames>(unk_000)) {
         return FALSE;
     }
     return p->func_0205c468(">");

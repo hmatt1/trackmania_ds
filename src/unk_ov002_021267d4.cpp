@@ -572,7 +572,7 @@ bool TrackPieceCatalog::hasCombo(s32 pieceId) {
 void TrackPieceCatalog::loadPieceData(const char* envName) {
     char path[200];
     snprintf(path, sizeof(path), "screens/%s/PieceData", envName);
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName(path));
 
     LuaRef table = script->getGlobal("PieceDataCombo");
     if (table.count() != 0) {
@@ -654,7 +654,7 @@ void TrackPieceCatalog::loadLayout(const char* envName) {
     char path[200];
     snprintf(path, sizeof(path), "screens/%s/TrackPieceLayout", envName);
     clearPieces();
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(path));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName(path));
     loadFolder(script.ptr, "TopFolder");
     loadFolder(script.ptr, "PillarList");
 }

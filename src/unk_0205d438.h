@@ -54,7 +54,7 @@ struct Unk_0205d438_Hit {
 // An entry of Unk_020de838's list (8 bytes).
 // REVISIT: the counted pointer's type is a guess: only its virtual base is seen (its release reads the base's offset).
 struct Unk_020de838_E {
-    Unk_020069b8_T<Unk_020f35fc> unk_00;
+    NameId<Unk_020f35fc> unk_00;
     Unk_0203fb84_T<Unk_020de838> unk_04;
 };
 

@@ -153,7 +153,7 @@ NameEntryScreen::~NameEntryScreen() {
 }
 
 void NameEntryScreen::enter(int arg) {
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     unk_60 = g->vf3();
     g->vf2(4);
     s32 old = prevScreen;
@@ -313,7 +313,7 @@ void NameEntryScreen::leave(int arg) {
         func_020af948((Unk_020b00a4*)q->tables[q->profile * 3].table, (char*)unk_64);
         func_020af9a4((Unk_020b00a4*)q->tables[q->profile * 3].table, 1);
     }
-    data_020e54c4->vf2(unk_60);
+    graphicsManager->vf2(unk_60);
     unk_60 = -1;
 }
 

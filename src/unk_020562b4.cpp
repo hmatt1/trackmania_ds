@@ -1,9 +1,9 @@
 // 0x020562b4..0x020567e0 (.text), 0x020ddfdc..0x020de1e8 (.data): one translation unit, Thumb.
 //
-// Unk_020de088, the objects of the startup unit's table Unk_020f3614 (tag Unk_020f3608): a script loaded by name
+// ScriptFile, the objects of the startup unit's table ScriptTable (tag ScriptNames): a script loaded by name
 // from "scripts/<name>.lua", "scripts/<name>.luac", "scenes/<name>.dcs" or "scenes/<name>.dcsc", the first that
 // exists (unk_14 the file, NUL-terminated unless it is a compiled Lua chunk, unk_18 its size), and its loader
-// Unk_020f3614::create. Its base is src/unk_02054d08.cpp's Unk_020ddadc_T for this tag. The object's functions come in the reverse of their
+// ScriptTable::create. Its base is src/unk_02054d08.cpp's FileResource for this tag. The object's functions come in the reverse of their
 // order here, then the copies (the bases' functions) and the thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
@@ -17,45 +17,47 @@
 
 #define LUA_SIGNATURE "Lua"  // lua.h
 
-struct Unk_020de088 : Unk_020ddadc_T<Unk_020f3608> {
+// EVIDENCE: load reads "scripts/%s.lua", "scripts/%s.luac", "scenes/%s.dcs" or "scenes/%s.dcsc" into unk_14;
+//   ScriptTable's object. Was Unk_020de088.
+struct ScriptFile : FileResource<ScriptNames> {
     char* unk_14;
     s32 unk_18;
 
-    Unk_020de088() : unk_14(0), unk_18(0) {}
-    virtual ~Unk_020de088();
+    ScriptFile() : unk_14(0), unk_18(0) {}
+    virtual ~ScriptFile();
     virtual void vf2();
     virtual void vf3();
     virtual void vf4();
-    virtual BOOL vf7(const char* name);
+    virtual BOOL load(const char* name);
     virtual void vf10();
 };
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>
-inline Unk_0204ce98_T<Tag>::~Unk_0204ce98_T() {}
+inline Resource<Tag>::~Resource() {}
 
 template <class Tag>
-void Unk_020ddadc_T<Tag>::vf0() {}
+void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::vf1() { return TRUE; }
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::vf6() { return unk_10; }
 
-Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f3608> > Unk_020f3614::create(const Unk_020069b8_T<Unk_020f3608>& k, BOOL) {
-    Unk_0203fb84_T<Unk_020de088> p = new Unk_020de088();
-    BOOL ok = p->vf7(const_cast<Unk_020069b8_T<Unk_020f3608>&>(k).func_020444e4());
+Unk_0203fb84_T<Resource<ScriptNames> > ScriptTable::create(const NameId<ScriptNames>& k, BOOL) {
+    Unk_0203fb84_T<ScriptFile> p = new ScriptFile();
+    BOOL ok = p->load(const_cast<NameId<ScriptNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
-        Unk_020de088* o = p.ptr;
-        o->unk_08 = 1;
+        ScriptFile* o = p.ptr;
+        o->loaded = 1;
         o->vf4();
     }
     return p.ptr;
 }
 
-BOOL Unk_020de088::vf7(const char* name) {
+BOOL ScriptFile::load(const char* name) {
     char path[256];
     int n = snprintf(path, sizeof(path), "scripts/%s.lua", name);
     if (!data_020f5720->vf1(path)) {
@@ -96,9 +98,9 @@ BOOL Unk_020de088::vf7(const char* name) {
     return FALSE;
 }
 
-Unk_020de088::~Unk_020de088() { delete[] unk_14; }
+ScriptFile::~ScriptFile() { delete[] unk_14; }
 
-void Unk_020de088::vf10() {}
-void Unk_020de088::vf4() {}
-void Unk_020de088::vf3() {}
-void Unk_020de088::vf2() {}
+void ScriptFile::vf10() {}
+void ScriptFile::vf4() {}
+void ScriptFile::vf3() {}
+void ScriptFile::vf2() {}

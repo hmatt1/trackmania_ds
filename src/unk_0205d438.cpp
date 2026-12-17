@@ -9,7 +9,7 @@
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 
-// REVISIT: the ROM's object has no data of Unk_02006a40::func_02044db4 (its two -1 temporaries): the original's
+// REVISIT: the ROM's object has no data of Unk_02006a40::add (its two -1 temporaries): the original's
 // headers did not give this file that inline function. Hidden here so that the data comes out in the ROM's order.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_0205d438.h"

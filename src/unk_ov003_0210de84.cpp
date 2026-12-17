@@ -35,18 +35,18 @@ void func_0203d93c(Unk_020f35d0* p, void* fade, fx32 seconds);
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
 struct ShopBlockListScreen {
-    static void func_020cff7c(elVisual3d* v, Unk_020069b8_T<Unk_020f35f0> key);
+    static void func_020cff7c(elVisual3d* v, NameId<GraphicsNames> key);
 };
 
 // ---- the unit ----
 
 // As in src/unk_020cf7e8.cpp (the locals of inline functions go after the caller's on the stack).
-static inline void Unk_ov003_0210e594_setClear(Unk_020dd5c8* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
+static inline void Unk_ov003_0210e594_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
     Unk_020dd464_7B8 c(r, gg, b, a);
-    g->vf9(&c);
+    g->setClearColor(&c);
 }
 
-static inline void Unk_ov003_0210e594_setLight(Unk_020dd5c8* g, int i, const VecFx32* dir) {
+static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
     Unk_020dd464_7B8 color;
     g->vf10(i, dir, &color);
 }
@@ -58,7 +58,7 @@ CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {
 CarViewerScreen::~CarViewerScreen() {}
 
 void CarViewerScreen::enter(int arg) {
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     unk_10 = g->vf3();
     g->vf4(1);
     g->vf2(1);
@@ -70,7 +70,7 @@ void CarViewerScreen::enter(int arg) {
     g->vf48(0, 3, a, b, c);
     unk_18 = data_020f35e0->func_0203dc64(0);
     unk_2C = 0;
-    unk_28.func_020443bc("");
+    unk_28.assign("");
     unk_30 = 2;
     unk_34 = 0;
     unk_3C = 0;
@@ -95,48 +95,48 @@ void CarViewerScreen::enter(int arg) {
 void CarViewerScreen::leave(int arg) {
     if (unk_18 != 0) {
         unk_18->func_02057a10(unk_14);
-        Unk_02057d90* l = unk_18;
-        l->unk_14 = 0;
-        l->unk_18 = 0;
-        l->unk_1C = 255;
-        l->unk_20 = 191;
+        Layer* l = unk_18;
+        l->viewportX1 = 0;
+        l->viewportY1 = 0;
+        l->viewportX2 = 255;
+        l->viewportY2 = 191;
         fx32 aspect = FX_Div(0x100000, 0xc0000);
-        unk_18->unk_28->unk_04 = aspect;
+        unk_18->camera->aspect = aspect;
     }
     unk_14 = 0;
     unk_18 = 0;
     std::string none;
     unk_1C.swap(none);
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     g->vf47(15, 0);
     g->vf53();
-    g->vf40();
+    g->releaseAllModels();
     g->vf4(0);
     Unk_020dd464_7B8 clear(0, 0, 0, 0);
-    g->vf9(&clear);
+    g->setClearColor(&clear);
     g->vf2(unk_10);
 }
 
 void CarViewerScreen::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     if (unk_14 != 0) {
         unk_18->func_02057a10(unk_14);
     }
     g->vf53();
     if (!unk_3F) {
-        g->vf40();
+        g->releaseAllModels();
     }
     unk_3F = 0;
     char path[256];
-    snprintf(path, 0x100, "cars/%s/%d/lod%d", name.func_020444e4(), b, a);
+    snprintf(path, 0x100, "cars/%s/%d/lod%d", name.c_str(), b, a);
     unk_1C = path;
-    if (g->vf31(Unk_020069b8_T<Unk_020f35f0>(path))) {
+    if (g->modelExists(NameId<GraphicsNames>(path))) {
         unk_14 = new (data_020f56f4) elVisual3d();
-        ShopBlockListScreen::func_020cff7c(unk_14, Unk_020069b8_T<Unk_020f35f0>(path));
+        ShopBlockListScreen::func_020cff7c(unk_14, NameId<GraphicsNames>(path));
         unk_14->unk_08 = 14;
         unk_18->func_02057ba4(unk_14);
         unk_18->func_020578f0();
-        g->vf33(Unk_020069b8_T<Unk_020f35f0>(path), FALSE);
+        g->loadModel(NameId<GraphicsNames>(path), FALSE);
     } else {
         unk_14 = 0;
     }
@@ -160,7 +160,7 @@ void CarViewerScreen::update(int arg) {
     func_0203dae4(data_020f35d0);
     if (unk_3D) {
         if (!data_020ffc44->unk_1D) {
-            data_020e54c4->vf40();
+            graphicsManager->releaseAllModels();
             func_0210dfc0(unk_28, unk_2C, unk_34);
             vf7();
             unk_3D = 0;

@@ -187,7 +187,7 @@ void CarMountedCamera::loadConfig() {
     if (kind != 3) {
         return;
     }
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/cameras"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName("config/cameras"));
     RaceSetup* list = raceSetup;
     LuaRef cameras = script->getGlobal("cameras");
     if (cameras.type == 4) {

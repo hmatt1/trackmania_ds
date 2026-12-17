@@ -10,17 +10,17 @@
 #include "unk_0204c114_impl.h"
 #include "nns_g3d_glb.h"
 
-extern "C" void func_020548b4(Unk_0204ce98_T<Unk_020f35f0>* p);
-extern "C" void func_020548cc(Unk_0204ce98_T<Unk_020f35f0>* p);
+extern "C" void func_020548b4(Resource<GraphicsNames>* p);
+extern "C" void func_020548cc(Resource<GraphicsNames>* p);
 
 extern u8 data_027e049c;  // the mirror flag (the frame code's)
 
 Unk_020fbef4 data_020fc124(0x1c, "dsParticleContext");
 
-dsParticleContext::dsParticleContext(const Unk_020069b8_T<Unk_020f35f0>& k)
+dsParticleContext::dsParticleContext(const NameId<GraphicsNames>& k)
     : unk_04(0), unk_08(0), unk_10(0), unk_14(0), unk_18(0), unk_20(0), unk_24(0), unk_28(0) {
     unk_1C = k;
-    unk_0C = Table::Single::getInstance()->func_0204c114(k, TRUE);
+    unk_0C = Table::Single::getInstance()->get(k, TRUE);
     func_020775f8(this);
 }
 
@@ -53,9 +53,9 @@ static inline s32 Unk_texSize(s32 n) {
 }
 
 extern "C" void func_020775f8(dsParticleContext* c) {
-    c->unk_04 = (Unk_02054d08*)(Unk_0204ce98_T<Unk_020f35f0>*)c->unk_0C.p;
-    Unk_02054d08* m = c->unk_04;
-    if (m != 0 && c->unk_0C.func_isLoaded()) {
+    c->unk_04 = (Model*)(Resource<GraphicsNames>*)c->unk_0C.p;
+    Model* m = c->unk_04;
+    if (m != 0 && c->unk_0C.isLoaded()) {
         func_020548b4(c->unk_04);
         std::vector<Unk_0203fb84_T<dsTexture> >& v = c->unk_04->unk_14;
         if (v.size() != 0) {

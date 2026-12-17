@@ -55,7 +55,7 @@ struct PuzzleMode {
 
 extern const u32 Unk_0209d25c_keys[2][12];
 
-void func_020baafc(Unk_02047bfc* e, const Unk_020069b8_T<Unk_020f3600>& h);
+void func_020baafc(Unk_02047bfc* e, const NameId<MapNames>& h);
 
 struct RaceTrack {
     u8 unk_00[4];
@@ -83,17 +83,17 @@ struct Unk_ov002_0212e674 {
 };
 
 // A folder of the pieces bar (0x5c bytes, made by func_ov002_02102f28 from the Lua layout).
-// REVISIT: read in an ARM block so that the copy of Unk_020069b8_T<Unk_020e54cc>'s default constructor that
+// REVISIT: read in an ARM block so that the copy of NameId<Unk_020e54cc>'s default constructor that
 // __cxa_vec_ctor gets for unk_28 is ARM and comes right after func_ov002_02102f28, as in the ROM (0x02103394).
 #include <nitro/code32.h>
 struct Unk_ov002_02101cd0_Folder {
-    Unk_020069b8_T<Unk_020e54cc> unk_00;
-    Unk_020069b8_T<Unk_020e54cc> unk_04;
+    NameId<Unk_020e54cc> unk_00;
+    NameId<Unk_020e54cc> unk_04;
     u8 unk_08;
     u8 unk_09;
     u8 unk_0A[10];
     s16 unk_14[10];
-    Unk_020069b8_T<Unk_020e54cc> unk_28[10];
+    NameId<Unk_020e54cc> unk_28[10];
     u8 unk_50[10];
 
     Unk_ov002_02101cd0_Folder() : unk_00(0), unk_04(0), unk_08(0), unk_09(0) {
@@ -150,7 +150,7 @@ extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern Unk_0203ddb0* data_020f35dc;
-extern Unk_020dd464* data_027e04a0;
+extern GraphicsManager* data_027e04a0;
 
 void func_0208a388(char* dst, const char* src);
 void func_02090c14(Unk_0208b3b8* g, u8 cell);
@@ -162,11 +162,11 @@ u8 isBlockLocked(Progression* p, s32 a, u32 id);
 Unk_0203fb84_T<Unk_0208e034> _ZN12Unk_02090a0813func_02090060Em(Unk_02090a08* self, u32 id);
 
 BOOL func_ov002_02124d00(Unk_ov002_0212e674* g);
-Unk_0203fb84_T<Unk_02057d90> _ZN12Unk_020f35e013func_0203dc64El(Unk_020f35e0* self, s32 idx);
+Unk_0203fb84_T<Layer> _ZN12Unk_020f35e013func_0203dc64El(Unk_020f35e0* self, s32 idx);
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
 Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
 Unk_0208e034* func_02090d94(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-Unk_0208e034* func_02090f14(Unk_020ffc08* m, const Unk_020069b8_T<Unk_020f3610>& res, int cell, const Unk_Vec2& pos);
+Unk_0208e034* func_02090f14(Unk_020ffc08* m, const NameId<SpriteNames>& res, int cell, const Unk_Vec2& pos);
 void func_ov002_021033a0(Unk_ov002_0212e240* p);
 void _ZN10PuzzleMode13func_02098ee8Ei(PuzzleMode* self);
 void func_ov002_02124954(Unk_ov002_0212e674* g);
@@ -179,7 +179,7 @@ void func_ov002_02103a00(Unk_ov002_0212e240* p);
 void func_ov002_0210373c(Unk_ov002_0212e240* p, s32 mode);
 Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p, LuaScript* doc, const char* name);
 void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Folder* a, u8 b);
-void func_ov002_02102c28(Unk_ov002_0212e240* p, const Unk_020069b8_T<Unk_020e54cc>& name);
+void func_ov002_02102c28(Unk_ov002_0212e240* p, const NameId<Unk_020e54cc>& name);
 void func_ov002_02101e68(Unk_ov002_0212e240* p, int a, int b);
 void func_ov002_02101d0c(Unk_ov002_0212e240* p, u8 show);
 void func_ov002_02101dfc(Unk_ov002_0212e240* p, s32 idx, u16 cell, const Unk_Vec2* pos);
@@ -231,7 +231,7 @@ static inline fx32 Unk_ov002_02101cd0_FX(int v) {
 
 struct Unk_ov002_0212e240 {
     PuzzleMode* unk_000;
-    Unk_0203fb84_T<Unk_02057d90> unk_004;
+    Unk_0203fb84_T<Layer> unk_004;
     Unk_Ptr<Unk_02090a08> unk_008;
     Unk_Ptr<Unk_02090a08> unk_00C;
     Unk_0203fb84_T<Unk_02047bfc> unk_010;
@@ -624,7 +624,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         func_ov002_02101d0c(p, 0);
         func_ov002_02101e68(p, id, 0);
         p->unk_000->func_02098994(0, 0);
-        if (p->unk_140->unk_04 != Unk_020069b8_T<Unk_020e54cc>((const char*)0)) {
+        if (p->unk_140->unk_04 != NameId<Unk_020e54cc>((const char*)0)) {
             func_ov002_02102c28(p, p->unk_140->unk_04);
             Unk_ov002_02101cd0_playSound24();
         } else {
@@ -785,8 +785,8 @@ static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd2(Unk_020ffc08* m) 
 
 // REVISIT: the resource manager read through an inline getter: its spill slot comes after the inline operator='s
 // (docs/2026-11-30_mwcc_compiler_behaviour.md, "Stack slots: where a value goes", group 4).
-static inline Unk_020dd5c8* Unk_ov002_02101cd0_res() {
-    return data_020e54c4;
+static inline GraphicsManagerBase* Unk_ov002_02101cd0_res() {
+    return graphicsManager;
 }
 
 // Builds the editor's screens: the top and bottom backgrounds, the help texts, the pieces bar and its folders, the
@@ -794,9 +794,9 @@ static inline Unk_020dd5c8* Unk_ov002_02101cd0_res() {
 extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     Unk_020ffc08* m = data_020ffc08;
     p->unk_004 = _ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0);
-    Unk_020dd5c8* g = Unk_ov002_02101cd0_res();
+    GraphicsManagerBase* g = Unk_ov002_02101cd0_res();
     BOOL puzzle = raceSetup->mode == 7 ? TRUE : FALSE;
-    g->vf72(Unk_020069b8_T<Unk_020f3610>("Editor/cell/EditorTop"), 1);
+    g->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
     p->unk_00C = new Unk_02090a08(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 1);
     Unk_02047bfc::H bg("editor/screen/ContextSensitiveTopBG");
     if (p->unk_040.ptr != 0) {
@@ -829,7 +829,7 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     p->unk_00C.ptr->func_0209073c(p->unk_080);
     p->unk_09C = func_02090fa4(m, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
     p->unk_00C.ptr->func_0209073c(Unk_Ptr<Unk_0208e034>(p->unk_09C));
-    g->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
+    g->setSpritePalette(NameId<SpriteNames>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
     p->unk_008 = new Unk_02090a08(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 0);
     p->unk_0A0[0] = func_02090d94(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
     p->unk_0A0[1] = func_02090d94(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
@@ -852,12 +852,12 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     s32 env = raceSetup->environment;
     const char* blocks = data_ov002_0212c9d8[env];
     const char* folders = data_ov002_0212c9c0[env];
-    data_020e54c4->vf38(Unk_020069b8_T<Unk_020f3610>(blocks));
-    data_020e54c4->vf38(Unk_020069b8_T<Unk_020f3610>(folders));
+    graphicsManager->loadSprite(NameId<SpriteNames>(blocks));
+    graphicsManager->loadSprite(NameId<SpriteNames>(folders));
     for (int i = 0; i < 5; i++) {
         const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(m);
         const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(m);
-        p->unk_0B0[i] = func_02090f14(m, Unk_020069b8_T<Unk_020f3610>(blocks), 0,
+        p->unk_0B0[i] = func_02090f14(m, NameId<SpriteNames>(blocks), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i]), FX32_CONST(160)));
         p->unk_0B0[i].ptr->unk_08 = i;
         p->unk_0B0[i].ptr->unk_70 = s24;
@@ -868,7 +868,7 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
         p->unk_0B0[i].ptr->unk_4C = 2;
         Unk_ov002_02101cd0_size(p->unk_0B0[i].ptr, FX32_CONST(32), FX32_CONST(32));
         p->unk_008.ptr->func_0209073c(p->unk_0B0[i]);
-        p->unk_0C4[i] = func_02090f14(m, Unk_020069b8_T<Unk_020f3610>(folders), 0,
+        p->unk_0C4[i] = func_02090f14(m, NameId<SpriteNames>(folders), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i]), FX32_CONST(160)));
         p->unk_0C4[i].ptr->unk_70 = s24;
         p->unk_0C4[i].ptr->unk_74 = s2c;
@@ -887,7 +887,7 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     p->unk_0D8.ptr->func_0208c4d8(0);
     p->unk_008.ptr->func_0209073c(p->unk_0D8);
     func_ov002_021033a0(p);
-    bg.func_020443bc("editor/screen/EditorBottomBG");
+    bg.assign("editor/screen/EditorBottomBG");
     p->unk_010 = new (data_020fbf2c) Unk_02047bfc();
     p->unk_010.ptr->unk_34 = 2;
     func_ov002_02105a4c(p->unk_010.ptr, bg);
@@ -1002,7 +1002,7 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     for (int i = 0; i < 4; i++) {
         p->unk_0A0[i].ptr->func_0208c4d8(0);
     }
-    func_ov002_02102c28(p, Unk_020069b8_T<Unk_020e54cc>("TopFolder"));
+    func_ov002_02102c28(p, NameId<Unk_020e54cc>("TopFolder"));
     if (puzzle) {
         func_ov002_02101e68(p, 24, 0);
     } else {
@@ -1050,8 +1050,8 @@ extern "C" void func_ov002_02103f2c(Unk_ov002_0212e240* p) {
 
 extern "C" void func_ov002_02103e24(Unk_ov002_0212e240* p, BOOL reload) {
     if (reload) {
-        data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>("Editor/cell/EditorTop"), 1);
-        data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
+        graphicsManager->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
+        graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
     }
     if (p->unk_040.ptr != 0) {
         p->unk_040.ptr->unk_10 = 1;
@@ -1264,9 +1264,9 @@ extern "C" void func_ov002_021033a0(Unk_ov002_0212e240* p) {
     } else {
         snprintf(buf, 200, "puz/%s/%d-Layout", raceSetupGetDifficultyName(m), m->trackNumber);
     }
-    LuaScriptPtr doc = ScriptLoader::getInstance()->load(Unk_02044310(buf));
+    LuaScriptPtr doc = ScriptLoader::getInstance()->load(ScriptName(buf));
     p->unk_140 = func_ov002_02102f28(p, doc.ptr, "TopFolder");
-    p->unk_140->unk_04.func_020443bc(0);
+    p->unk_140->unk_04.assign(0);
     p->unk_134.push_back(p->unk_140);
 }
 #pragma auto_inline reset
@@ -1290,7 +1290,7 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
         return 0;
     }
     folder = new Unk_ov002_02101cd0_Folder();
-    folder->unk_00 = Unk_020069b8_T<Unk_020e54cc>(name);
+    folder->unk_00 = NameId<Unk_020e54cc>(name);
     count = 0;
     s32 slot = 0;
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
@@ -1310,8 +1310,8 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
                 count++;
                 folder->unk_0A[slot] = strtod(cell, NULL);
                 folder->unk_14[slot] = 255;
-                folder->unk_28[slot] = Unk_020069b8_T<Unk_020e54cc>(subName);
-                sub->unk_04 = Unk_020069b8_T<Unk_020e54cc>(name);
+                folder->unk_28[slot] = NameId<Unk_020e54cc>(subName);
+                sub->unk_04 = NameId<Unk_020e54cc>(name);
                 p->unk_134.push_back(sub);
             }
         } else if (entry.getType(1) == 4) {
@@ -1413,7 +1413,7 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
                     locked = isBlockLocked(prog, raceSetup->environment, (u8)folder->unk_14[idx]);
                 }
                 if (locked) {
-                    p->unk_0B0[i].ptr->unk_70 = Unk_020069b8_T<Unk_020f360c>((const char*)0);
+                    p->unk_0B0[i].ptr->unk_70 = NameId<SoundNames>((const char*)0);
                 } else {
                     p->unk_0B0[i].ptr->unk_70 = data_020ffc08->unk_24;
                 }
@@ -1434,7 +1434,7 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
     }
 }
 
-extern "C" void func_ov002_02102c28(Unk_ov002_0212e240* p, const Unk_020069b8_T<Unk_020e54cc>& name) {
+extern "C" void func_ov002_02102c28(Unk_ov002_0212e240* p, const NameId<Unk_020e54cc>& name) {
     func_ov002_02102d1c(p, p->unk_140, 0);
     Unk_ov002_02101cd0_Folder* found = 0;
     for (int i = 0; i < p->unk_134.size(); i++) {
@@ -1447,7 +1447,7 @@ extern "C" void func_ov002_02102c28(Unk_ov002_0212e240* p, const Unk_020069b8_T<
     p->unk_140 = found;
     {
         Unk_0203fb84_T<Unk_0208e034> n = _ZN12Unk_02090a0813func_02090060Em(p->unk_008.ptr, p->unk_028);
-        if (p->unk_140->unk_04 == Unk_020069b8_T<Unk_020e54cc>((const char*)0)) {
+        if (p->unk_140->unk_04 == NameId<Unk_020e54cc>((const char*)0)) {
             n.ptr->func_0208bd00();
             n.ptr->unk_53 = 0;
         } else if (n.ptr->unk_53 == 0) {

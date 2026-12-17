@@ -6,13 +6,13 @@
 #include <nitro/types.h>
 #include <vector>
 
-struct Unk_02057d90;  // src/unk_0203df5c.h
+struct Layer;  // src/unk_0203df5c.h
 
 struct Unk_020f5724 {
-    std::vector<Unk_02057d90*> unk_00;
+    std::vector<Layer*> unk_00;
     Unk_020f5724();  // 0x02058424
-    void func_02058368(Unk_02057d90* p);
-    void func_020583c8(Unk_02057d90* p);
+    void func_02058368(Layer* p);
+    void func_020583c8(Layer* p);
 };
 
 #endif

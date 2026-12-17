@@ -52,7 +52,7 @@ struct Unk_02077374_Sys : virtual Unk_020065f0 {
 };
 
 struct elVisualParticle : Unk_020578d4 {
-    Unk_020069b8_T<Unk_020f35f0> unk_14;  // a model handle
+    NameId<GraphicsNames> unk_14;  // a model handle
     Unk_0203fb84_T<Unk_02077374_Sys> unk_18;  // func_02077374 returns it
     s32 unk_1C;
     s32 unk_20;

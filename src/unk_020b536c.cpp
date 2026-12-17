@@ -55,7 +55,7 @@ struct Unk_020b536c_Entry {
 };
 
 struct Unk_020b7068 {
-    typedef Unk_020069b8_T<Unk_020f3610> H;
+    typedef NameId<SpriteNames> H;
 
     u8 unk_000;
     Unk_Ptr<Unk_02090a08> unk_004;
@@ -143,7 +143,7 @@ Unk_020b7068::~Unk_020b7068() {
 
 void Unk_020b7068::func_020b6408(s32 count) {
     Unk_020ffc08* fonts = data_020ffc08;
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     unk_004 = new Unk_02090a08(layer, 0);
     unk_008 = new Unk_02090a08(layer, 1);
     unk_1B0 = count;
@@ -235,7 +235,7 @@ void Unk_020b7068::func_020b6408(s32 count) {
 }
 
 void Unk_020b7068::func_020b6048() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     unk_004 = 0;
     unk_008 = 0;
     for (int i = 0; i < 4; i++) {

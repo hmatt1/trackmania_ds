@@ -20,10 +20,10 @@ inline void func_020923ac(Unk_02006a40* t) {
     t->unk_34 = 0;
 }
 
-// A tag table emptied through its singleton (inlined, its calls stay calls: see Unk_020069f8_T::reserve).
+// A tag table emptied through its singleton (inlined, its calls stay calls: see NameTable::reserve).
 template <class T>
 inline void func_clearTable() {
-    func_020923ac(Unk_020069f8_T<T>::getInstance()->getUnk04());
+    func_020923ac(NameTable<T>::getInstance()->getUnk04());
 }
 
 #endif

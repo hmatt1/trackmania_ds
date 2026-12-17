@@ -71,7 +71,7 @@ void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32
 // data_027e0bfc's functions (overlay 3, ARM)
 void func_ov003_02115570(Unk_027e0bfc* o);
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int n);
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
 }
 
 
@@ -103,9 +103,9 @@ static inline int Unk_radToIdx(fx32 rad) {
 // REVISIT: stand-ins for what vf3 does through inline functions (their locals come after vf3's own on the stack):
 // the clear colour, a light (its direction normalized, (0, 0, 1) when zero, as src/unk_020567e0.cpp's vector does)
 // and the camera's matrix.
-static inline void Unk_setClear(Unk_020dd5c8* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
+static inline void Unk_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
     Unk_020dd464_7B8 c(r, gg, b, a);
-    g->vf9(&c);
+    g->setClearColor(&c);
 }
 
 static inline void Unk_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z) {
@@ -121,17 +121,17 @@ static inline void Unk_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z) {
     }
 }
 
-static inline void Unk_setLight(Unk_020dd5c8* g, int i, const VecFx32* dir) {
+static inline void Unk_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
     Unk_020dd464_7B8 color;
     g->vf10(i, dir, &color);
 }
 
-static inline void Unk_lookAt(Unk_020538ec* cam, const VecFx32* eye) {
+static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
     VecFx32 at;
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
     VEC_Set(&at, 0, 0x1333, 0);
-    func_01ff9748(&cam->unk_28, eye, &at, &up);
+    func_01ff9748(&cam->matrix, eye, &at, &up);
 }
 
 // REVISIT: a stand-in. vf3 has this function's code in it (its locals after vf3's own on the stack); defined after
@@ -191,19 +191,19 @@ void ShopBlockListScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a0
 void ShopBlockListScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, Unk_020069b8_T<Unk_020f3600>(data_020e4ef8), 6);
+    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, NameId<MapNames>(data_020e4ef8), 6);
     switch (arg) {
     case 121:
     case 122:
         return;
     }
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     unk_F0 = g->vf3();
     g->vf2(1);
     g->vf78(1);
     Unk_setClear(g, 0x1000, 0x1000, 0x1000, 0);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020069b8_T<Unk_020f3600>(data_020e4ef4), 3);
+    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04, NameId<MapNames>(data_020e4ef4), 3);
     Unk_020dd464_7B8 a(0x47b, 0x47b, 0x47b, 0x1000);
     Unk_020dd464_7B8 b(0x852, 0x852, 0x852, 0x1000);
     Unk_020dd464_7B8 c;
@@ -227,15 +227,15 @@ void ShopBlockListScreen::enter(int arg) {
     eye.x = 0x519a;
     eye.y = 0x2b33;
     eye.z = 0;
-    Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
-    cam->func_0205383c(unk_128);
+    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    cam->setFov(unk_128);
     Unk_lookAt(cam, &eye);
     const char* name = getEnvironmentShortNameOf(unk_E8);
     Unk_020cf7e8_layout(this, name);
     char batch[128];
     snprintf(batch, 128, "Tracks/%s/textureBatch", name);
-    g->vf33(Unk_020069b8_T<Unk_020f35f0>(batch), FALSE);
-    g->vf52(Unk_020069b8_T<Unk_020f35f0>(batch), 1);
+    g->loadModel(NameId<GraphicsNames>(batch), FALSE);
+    g->vf52(NameId<GraphicsNames>(batch), 1);
     onSelectionChanged(selected);
 }
 
@@ -248,22 +248,22 @@ void ShopBlockListScreen::leave(int arg) {
         unk_FC.clear();
         if (unk_F8 != 0) {
             unk_F8->func_02057a10(unk_F4);
-            Unk_02057d90* l = unk_F8;
-            l->unk_14 = 0;
-            l->unk_18 = 0;
-            l->unk_1C = 255;
-            l->unk_20 = 191;
+            Layer* l = unk_F8;
+            l->viewportX1 = 0;
+            l->viewportY1 = 0;
+            l->viewportX2 = 255;
+            l->viewportY2 = 191;
             fx32 aspect = FX_Div(0x100000, 0xc0000);
-            unk_F8->unk_28->unk_04 = aspect;
+            unk_F8->camera->aspect = aspect;
         }
         unk_F8 = 0;
         unk_F4 = 0;
-        Unk_020dd5c8* g = data_020e54c4;
+        GraphicsManagerBase* g = graphicsManager;
         g->vf47(15, 0);
         g->vf53();
-        g->vf40();
+        g->releaseAllModels();
         Unk_020dd464_7B8 clear(0, 0, 0, 0);
-        g->vf9(&clear);
+        g->setClearColor(&clear);
         g->vf2(unk_F0);
         break;
     }
@@ -272,11 +272,11 @@ void ShopBlockListScreen::leave(int arg) {
 }
 
 void ShopBlockListScreen::func_020cfce8(int id) {
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     if (unk_F4 != 0) {
         unk_F8->func_02057a10(unk_F4);
     }
-    g->vf40();
+    g->releaseAllModels();
     const char* name = getEnvironmentShortNameOf(unk_E8);
     Unk_020bce94_Rec* r = getBlockShopEntry(progression, unk_E8, selected);
     unk_118 = (int)((double)(r->unk_0C << 12) + 0.5) / 1000;
@@ -285,16 +285,16 @@ void ShopBlockListScreen::func_020cfce8(int id) {
     unk_124 = (int)((double)(r->unk_14 << 12) + 0.5) / 1000;
     char path[256];
     snprintf(path, 0x100, "Tracks/%s/%s", name, unk_FC[id].c_str());
-    if (g->vf31(Unk_020069b8_T<Unk_020f35f0>(path))) {
+    if (g->modelExists(NameId<GraphicsNames>(path))) {
         unk_F4 = new (data_020f56f4) elVisual3d();
-        func_020cff7c(unk_F4, Unk_020069b8_T<Unk_020f35f0>(path));
+        func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
         unk_F4->unk_08 = 14;
         fx32 s = unk_118;
         VEC_Set((VecFx32*)&unk_F4->unk_50, s, s, s);
         unk_F8->func_02057ba4(unk_F4);
         unk_F8->func_020578f0();
-        g->vf33(Unk_020069b8_T<Unk_020f35f0>(path), FALSE);
-        g->vf54(Unk_020069b8_T<Unk_020f35f0>(path), &unk_10C);
+        g->loadModel(NameId<GraphicsNames>(path), FALSE);
+        g->vf54(NameId<GraphicsNames>(path), &unk_10C);
     } else {
         unk_F4 = 0;
     }
@@ -304,7 +304,7 @@ static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name) {
     if (self->unk_FC.size() == 0) {
         char path[200];
         snprintf(path, 200, "screens/%s/TrackPieceLayout", name);
-        LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
+        LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
         self->func_020cf998(obj.ptr, "TopFolder");
     }
 }

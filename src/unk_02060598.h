@@ -14,15 +14,15 @@
 struct lua_State;
 
 // EVIDENCE: what LuaScript::run (0x02053ab0) passes to luaL_loadbuffer: `data`/`size` the chunk and its size, `name`
-//   the chunk name (luaL_loadbuffer's 4th argument). It is a view of the script resource Unk_020de088
-//   (src/unk_020562b4.cpp), whose vf7 reads "scripts/%s.lua", "scripts/%s.luac", "scenes/%s.dcs" or
+//   the chunk name (luaL_loadbuffer's 4th argument). It is a view of the script resource ScriptFile
+//   (src/unk_020562b4.cpp), whose load reads "scripts/%s.lua", "scripts/%s.luac", "scenes/%s.dcs" or
 //   "scenes/%s.dcsc" into unk_14/unk_18. Was Unk_02053ab0_Arg.
 struct LuaChunkView {
     u32 unk_00;
-    Unk_02044310 name;     // EVIDENCE: luaL_loadbuffer's chunk name (via func_020444e4). Was unk_04.
+    ScriptName name;     // EVIDENCE: luaL_loadbuffer's chunk name (via c_str). Was unk_04.
     u8 unk_08[0xc];
-    const char* data;      // EVIDENCE: luaL_loadbuffer's buffer; Unk_020de088 reads the file into it. Was unk_14.
-    u32 size;              // EVIDENCE: luaL_loadbuffer's size; Unk_020de088's file size. Was unk_18.
+    const char* data;      // EVIDENCE: luaL_loadbuffer's buffer; ScriptFile reads the file into it. Was unk_14.
+    u32 size;              // EVIDENCE: luaL_loadbuffer's size; ScriptFile's file size. Was unk_18.
 };
 
 // The objects in unk_18: only their virtual destructor is known.

@@ -268,7 +268,7 @@ void Chase2Camera::reset() {
 
 void Chase2Camera::loadConfig() {
     RaceSetup* list = raceSetup;
-    LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/cameras"));
+    LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName("config/cameras"));
     LuaRef cameras = script->getGlobal("cameras");
     if (cameras.type == 4) {
         for (LuaRef key = cameras.first(); key.type != 0; key = cameras.next(key)) {

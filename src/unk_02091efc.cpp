@@ -269,7 +269,7 @@ Unk_02092da0::Unk_02092da0() : Unk_02091eb0_Elem(1) {}
 void Unk_02092da0::vf0() {
     s32 last;
     Unk_02092458_Rec* rec;
-    Unk_020dd5c8* g;
+    GraphicsManagerBase* g;
     u32 i;
     RaceSetup* list;
     PlayerManager* players;
@@ -278,7 +278,7 @@ void Unk_02092da0::vf0() {
     data_020f35e0->func_0203e0f4();
     tables = saveTables;
     rec = (Unk_02092458_Rec*)tables->tables[tables->profile * 3].table;
-    g = data_020e54c4;
+    g = graphicsManager;
     list = raceSetup;
     g->vf2(1);
     if (list->mode != 7 && list->mode != 6) {
@@ -355,21 +355,21 @@ void Unk_02092da0::vf0() {
         switch (e.kind) {
         case 0: {
             Unk_02092458_Obj* o = playerManagerAddLocalPlayer(players);
-            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
+            o->setVehicle(NameId<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             last = e.carModel;
             break;
         }
         case 1: {
             Unk_02092458_Obj* o = playerManagerAddGhost(players, e.ghostIndex == -1 ? TRUE : FALSE);
-            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
+            o->setVehicle(NameId<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             o->unk_D0 = e.ghostIndex;
             break;
         }
         case 2: {
             Unk_02092458_Obj* o = playerManagerAddNetworkPlayer(players);
-            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
+            o->setVehicle(NameId<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             break;
         }
@@ -404,10 +404,10 @@ void Unk_02092da0::vf0() {
     trackSceneLoad(trackScene);
     func_ov002_0211e7ac(data_027e0bb0);
     playerManagerLoadAll(playerManager);
-    g->vf52(Unk_020069b8_T<Unk_020f35f0>("particles/spray"), 0);
-    g->vf52(Unk_020069b8_T<Unk_020f35f0>("particles/finesmoke"), 0);
-    g->vf52(Unk_020069b8_T<Unk_020f35f0>("network/font"), 0);
-    g->vf52(Unk_020069b8_T<Unk_020f35f0>("hud/backing"), 0);
+    g->vf52(NameId<GraphicsNames>("particles/spray"), 0);
+    g->vf52(NameId<GraphicsNames>("particles/finesmoke"), 0);
+    g->vf52(NameId<GraphicsNames>("network/font"), 0);
+    g->vf52(NameId<GraphicsNames>("hud/backing"), 0);
     func_ov002_02122338(trackScene);
     if (raceTrack == 0) {
         raceTrack = new RaceTrack();
@@ -481,16 +481,16 @@ void Unk_02092da0::vf1() {
     data_020ffca4 = 0;
     data_020f35e0->func_0203e970();
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf15();
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     g->vf4(0);
     g->vf53();
-    g->vf40();
-    g->vf42();
-    g->vf43();
-    g->vf44();
+    g->releaseAllModels();
+    g->releaseAllAnims();
+    g->releaseAll2d();
+    g->releaseAllMaps();
     func_clearTable<Unk_020f35f8>();
-    func_clearTable<Unk_020f35f0>();
-    func_clearTable<Unk_020f3604>();
+    func_clearTable<GraphicsNames>();
+    func_clearTable<AnimNames>();
     data_020ffc48->vf3();
     if (data_020e13c0) {
         data_020ffc48->vf1();

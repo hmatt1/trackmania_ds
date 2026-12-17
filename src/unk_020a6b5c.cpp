@@ -130,13 +130,13 @@ struct gaTrigger : Unk_020a6154 {
 //   known yet.
 struct CameraTriggerHandler : TrackObjectHandler {
     s32 triggerKind;  // EVIDENCE: the constructor's argument: 0 "CameraTrigger", 1 "CarCamTrigger", 2 "CameraFovTrigger". Was unk_08.
-    Unk_020069b8_T<Unk_020f35fc> followName;  // EVIDENCE: "follow" (CamMode 1). Was unk_0C.
-    Unk_020069b8_T<Unk_020f35fc> bonnetName;  // EVIDENCE: "bonnet" (CamMode 2). Was unk_10.
-    Unk_020069b8_T<Unk_020f35fc> bumperName;  // EVIDENCE: "bumper" (CamMode 3). Was unk_14.
-    Unk_020069b8_T<Unk_020f35fc> leftName;  // EVIDENCE: "left" (CamMode 4, also the default). Was unk_18.
-    Unk_020069b8_T<Unk_020f35fc> rightName;  // EVIDENCE: "right" (CamMode 5). Was unk_1C.
-    Unk_020069b8_T<Unk_020f35fc> backName;  // EVIDENCE: "back" (CamMode 6). Was unk_20.
-    Unk_020069b8_T<Unk_020f35fc> frontName;  // EVIDENCE: "front" (CamMode 7). Was unk_24.
+    NameId<Unk_020f35fc> followName;  // EVIDENCE: "follow" (CamMode 1). Was unk_0C.
+    NameId<Unk_020f35fc> bonnetName;  // EVIDENCE: "bonnet" (CamMode 2). Was unk_10.
+    NameId<Unk_020f35fc> bumperName;  // EVIDENCE: "bumper" (CamMode 3). Was unk_14.
+    NameId<Unk_020f35fc> leftName;  // EVIDENCE: "left" (CamMode 4, also the default). Was unk_18.
+    NameId<Unk_020f35fc> rightName;  // EVIDENCE: "right" (CamMode 5). Was unk_1C.
+    NameId<Unk_020f35fc> backName;  // EVIDENCE: "back" (CamMode 6). Was unk_20.
+    NameId<Unk_020f35fc> frontName;  // EVIDENCE: "front" (CamMode 7). Was unk_24.
 
     CameraTriggerHandler(s32 kind);
     virtual ~CameraTriggerHandler() {}
@@ -168,7 +168,7 @@ BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const Ve
     switch (triggerKind) {
     case 0:
         if (t->has("CameraName")) {
-            Unk_020069b8_T<Unk_020f35fc> id(t->getString("CameraName"));
+            NameId<Unk_020f35fc> id(t->getString("CameraName"));
             part->setMode(0);
             part->setCameraName(id);
         } else {
@@ -179,7 +179,7 @@ BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const Ve
     case 1: {
         s32 kind = 4;
         if (t->has("CamMode")) {
-            Unk_020069b8_T<Unk_020f35fc> id(t->getString("CamMode"));
+            NameId<Unk_020f35fc> id(t->getString("CamMode"));
             if (id == followName) {
                 kind = 1;
             } else if (id == bonnetName) {

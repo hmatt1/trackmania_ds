@@ -11,7 +11,7 @@
 // Linked; every function matches from C.
 #include <nitro.h>
 
-// The object has no data of src/unk_020069b8.h's func_02044db4.
+// The object has no data of src/unk_020069b8.h's add.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_020a58ac.h"
 #include "unk_020e54c0.h"

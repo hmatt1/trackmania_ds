@@ -61,7 +61,7 @@ struct Unk_0209d574 : Unk_02091eb0_Elem {
 Unk_0209d574::Unk_0209d574() : Unk_02091eb0_Elem(2) {}
 
 void Unk_0209d574::vf0() {
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     g->vf2(1);
     g->vf4(1);
     if (data_020e1c24) {

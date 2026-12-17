@@ -17,7 +17,7 @@ struct Unk_020f35d4 {
     virtual void vf3() = 0;
     virtual void vf4() = 0;
     virtual void vf5() = 0;
-    virtual void vf6(const Unk_020069b8_T<Unk_020f360c>& sample, const VecFx32* pos, s32 minDist, s32 maxDist,
+    virtual void vf6(const NameId<SoundNames>& sample, const VecFx32* pos, s32 minDist, s32 maxDist,
                      BOOL loop) = 0;
 };
 
@@ -35,7 +35,7 @@ struct TrackObjectHandler {
 //   create reads "Sample" and "MinDistance" and plays the sample in the world at the object's position. Was
 //   Unk_ov002_0211e76c.
 struct SoundSourceHandler : TrackObjectHandler {
-    Unk_020069b8_T<Unk_020f360c> unk_08;
+    NameId<SoundNames> unk_08;
 
     SoundSourceHandler();
     virtual ~SoundSourceHandler() {}
@@ -47,7 +47,7 @@ SoundSourceHandler::SoundSourceHandler() : unk_08("NONE") {}
 
 BOOL SoundSourceHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
                              const VecFx32* r2, LuaRef* t) {
-    Unk_020069b8_T<Unk_020f360c> sample(t->getString("Sample"));
+    NameId<SoundNames> sample(t->getString("Sample"));
     if (sample.id != unk_08.id) {
         fx32 minDist = t->getNumber("MinDistance");
         s32 maxDist = VEC_Mag(r0) >> 12;

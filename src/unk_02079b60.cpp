@@ -1,8 +1,8 @@
 // 0x02079b60..0x02079e90 (.text), 0x020e09e0..0x020e0b20 (.data): one translation unit, Thumb.
 //
-// Unk_020e0a98, the objects of the table Unk_020f56c4 (tag Unk_020f3610): a 2D cell bank loaded by name from
+// SpriteCellBank, the objects of the table SpriteCellTable (tag SpriteNames): a 2D cell bank loaded by name from
 // "graphics/2dsprites/<language>/<name>.ncer", or "graphics/2dsprites/common/<name>.ncer" when the first does not
-// exist, and its loader Unk_020f56c4::create. Its base is src/unk_02054d08.cpp's Unk_020ddadc_T for this tag (the bases'
+// exist, and its loader SpriteCellTable::create. Its base is src/unk_02054d08.cpp's FileResource for this tag (the bases'
 // copies the ROM keeps are src/unk_02079684.cpp's, the tag's first object). The object's functions come in the
 // reverse of their order here, then the thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
@@ -19,17 +19,18 @@ const char* func_0208a684(Unk_020ffbe0* p);
 void NNS_G2dGetUnpackedCellBank(void* data, void** bank);
 }
 
-struct Unk_020e0a98 : Unk_020ddadc_T<Unk_020f3610> {
+// EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.ncer" (NNS_G2dGetUnpackedCellBank). Was Unk_020e0a98.
+struct SpriteCellBank : FileResource<SpriteNames> {
     u32 unk_14;
     void* unk_18;
     u8* unk_1C;
 
-    Unk_020e0a98() : unk_18(0), unk_1C(0) {}
-    virtual ~Unk_020e0a98();
+    SpriteCellBank() : unk_18(0), unk_1C(0) {}
+    virtual ~SpriteCellBank();
     virtual void vf2();
     virtual void vf3();
     virtual void vf4();
-    virtual BOOL vf7(const char* name);
+    virtual BOOL load(const char* name);
     virtual void vf10();
 };
 
@@ -39,20 +40,20 @@ static inline BOOL Unk_cellBankHasVram(void* b) { return ((u32**)b)[3] != 0; }
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>
-inline Unk_0204ce98_T<Tag>::~Unk_0204ce98_T() {}
+inline Resource<Tag>::~Resource() {}
 
 template <class Tag>
-void Unk_020ddadc_T<Tag>::vf0() {}
+void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::vf1() { return TRUE; }
 
 template <class Tag>
-BOOL Unk_020ddadc_T<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::vf6() { return unk_10; }
 
-Unk_020e0a98::~Unk_020e0a98() { vf10(); }
+SpriteCellBank::~SpriteCellBank() { vf10(); }
 
-BOOL Unk_020e0a98::vf7(const char* name) {
+BOOL SpriteCellBank::load(const char* name) {
     char path[304];
     // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
     // src/unk_02079684.cpp; the original may have had the directories elsewhere.
@@ -83,19 +84,19 @@ BOOL Unk_020e0a98::vf7(const char* name) {
     return TRUE;
 }
 
-Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f3610> > Unk_020f56c4::create(const Unk_020069b8_T<Unk_020f3610>& k, BOOL) {
-    Unk_0203fb84_T<Unk_020e0a98> p = new Unk_020e0a98();
-    BOOL ok = p->vf7(const_cast<Unk_020069b8_T<Unk_020f3610>&>(k).func_020444e4());
+Unk_0203fb84_T<Resource<SpriteNames> > SpriteCellTable::create(const NameId<SpriteNames>& k, BOOL) {
+    Unk_0203fb84_T<SpriteCellBank> p = new SpriteCellBank();
+    BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
-        Unk_020e0a98* o = p.ptr;
-        o->unk_08 = 1;
+        SpriteCellBank* o = p.ptr;
+        o->loaded = 1;
         o->vf4();
     }
     return p.ptr;
 }
 
-void Unk_020e0a98::vf10() {
+void SpriteCellBank::vf10() {
     unk_18 = 0;
     if (unk_1C != 0) {
         delete[] unk_1C;
@@ -103,6 +104,6 @@ void Unk_020e0a98::vf10() {
     }
 }
 
-void Unk_020e0a98::vf4() {}
-void Unk_020e0a98::vf3() {}
-void Unk_020e0a98::vf2() {}
+void SpriteCellBank::vf4() {}
+void SpriteCellBank::vf3() {}
+void SpriteCellBank::vf2() {}

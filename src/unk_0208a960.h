@@ -22,7 +22,7 @@ extern "C" {
 u32 func_0208a390(const char* s);
 }
 
-typedef Unk_020069b8_T<Unk_020f3610> Unk_H;
+typedef NameId<SpriteNames> Unk_H;
 
 // A font (vtable 0x020e10d8): two resources, the width of each character (plus one) and the cell of each character
 // (0xff: none).
@@ -201,9 +201,9 @@ struct Unk_020ffc08 {
     Unk_02091090_Entry* unk_18;
     u32 unk_1C;
     u8 unk_20;
-    Unk_020069b8_T<Unk_020f360c> unk_24;
-    Unk_020069b8_T<Unk_020f360c> unk_28;
-    Unk_020069b8_T<Unk_020f360c> unk_2C;
+    NameId<SoundNames> unk_24;
+    NameId<SoundNames> unk_28;
+    NameId<SoundNames> unk_2C;
 
     Unk_020ffc08();
 };
@@ -231,7 +231,7 @@ struct Unk_0208e034 : Unk_020065f0 {
     u32 unk_38;
     u32 unk_3C;
     u32 unk_40;
-    Unk_0203fb84_T<Unk_02057d90> unk_44;
+    Unk_0203fb84_T<Layer> unk_44;
     u32 unk_48;
     s8 unk_4C;
     u8 unk_4D;
@@ -292,8 +292,8 @@ struct Unk_0208e034 : Unk_020065f0 {
     void func_0208c898(u32 key);
     void func_0208ce90(u32 key);
     Unk_Vec2 getPos() const { return Unk_Vec2(unk_20.x, unk_20.y); }
-    void func_0208d81c(Unk_0203fb84_T<Unk_02057d90> layer);
-    void func_0208d99c(Unk_0203fb84_T<Unk_02057d90> layer, s32 a, u8 b);
+    void func_0208d81c(Unk_0203fb84_T<Layer> layer);
+    void func_0208d99c(Unk_0203fb84_T<Layer> layer, s32 a, u8 b);
     void func_0208db68(const Unk_0208b3b8& g);
     void func_0208dc98();
     void func_0208dd30(Unk_Ptr<Unk_0208e034> child);
@@ -342,7 +342,7 @@ struct Unk_02090be8_V : Unk_0208bdb0_V {
 // the keys 0x20, 0x10, 0x40 and 0x80.
 struct Unk_02090a08 : Unk_020065f0 {
     Unk_Ptr<Unk_0208e034> unk_08;
-    Unk_0203fb84_T<Unk_02057d90> unk_0C;
+    Unk_0203fb84_T<Layer> unk_0C;
     s32 unk_10;
     Unk_Ptr<Unk_0208e034> unk_14;
     u8 unk_18;
@@ -355,7 +355,7 @@ struct Unk_02090a08 : Unk_020065f0 {
     Unk_Ptr<Unk_0208e034> unk_30;
     Unk_Ptr<Unk_0208e034> unk_34;
 
-    Unk_02090a08(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode);
+    Unk_02090a08(Unk_0203fb84_T<Layer> layer, s32 mode);
     Unk_02090a08();
     virtual ~Unk_02090a08();
     void func_0208fe88(Unk_Ptr<Unk_0208e034> node);
@@ -371,7 +371,7 @@ struct Unk_02090a08 : Unk_020065f0 {
     s32 func_020901f8();
     void func_02090460(u8 v);
     void func_0209046c();
-    void func_02090508(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode);
+    void func_02090508(Unk_0203fb84_T<Layer> layer, s32 mode);
     void func_0209059c();
     void func_020905a8(Unk_Ptr<Unk_0208e034> node);
     void func_0209073c(Unk_Ptr<Unk_0208e034> node);

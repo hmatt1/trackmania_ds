@@ -28,7 +28,7 @@ Unk_020ffc44::Unk_020ffc44() {
     unk_14 = 0x1000;
     unk_18 = 0;
     unk_1C = 0;
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     g->vf46(0x3f, unk_08, FALSE);
     g->vf46(0x3f, unk_14, TRUE);
 }
@@ -59,7 +59,7 @@ void func_02091a74(Unk_020ffc44* p) {
             }
         }
         if (!p->unk_1C) {
-            Unk_020dd5c8* g = data_020e54c4;
+            GraphicsManagerBase* g = graphicsManager;
             if (p->unk_00) {
                 g->vf46(p->unk_00, p->unk_08, FALSE);
             }
@@ -133,7 +133,7 @@ void func_02091904(Unk_020ffc44* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlan
     p->unk_0C = main;
     p->unk_18 = sub;
     p->unk_1D = 0;
-    Unk_020dd5c8* g = data_020e54c4;
+    GraphicsManagerBase* g = graphicsManager;
     g->vf46(mainPlanes, main, FALSE);
     g->vf46(subPlanes, sub, TRUE);
 }

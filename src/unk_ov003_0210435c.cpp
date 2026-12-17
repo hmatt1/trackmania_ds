@@ -50,7 +50,7 @@ Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const U
 void func_020afa38(Unk_020b00a4* p, s32 v);
 
 // data_027e0bfc's (overlay 3, ARM)
-void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int n);
+void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const NameId<MapNames>& key, int n);
 }
 
 // ---- the unit ----
@@ -110,7 +110,7 @@ static inline s32 Unk_ov003_0210435c_id(Unk_02090a08* tree) {
 inline void LanguageSelectScreen::showLanguage() {
     func_020d06f4()->func_020900a8(unk_58);
     if (data_027e0bfc->unk_04.unk_08 <= 0 && data_027e0bfc->unk_1C.unk_08 <= 0) {
-        func_ov003_02115794(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020069b8_T<Unk_020f3600>(topScreenBackground()), 6);
+        func_ov003_02115794(data_027e0bfc, &data_027e0bfc->unk_04, NameId<MapNames>(topScreenBackground()), 6);
     }
     unk_5C = 6;
     func_020d06f4()->func_02090054(0);

@@ -1,4 +1,4 @@
-// The tables' objects of Unk_020f56e4 (tag Unk_020f3600): Unk_02071cc4, characters (tiles) loaded by name from
+// The tables' objects of MapCharTable (tag MapNames): MapCharacters, characters (tiles) loaded by name from
 // "graphics/2dmaps/<region>/<name>.ncgr" (or ".../common/<name>.ncgr"); the graphics manager's font is one, made
 // from the characters built into the program (func_0207197c). src/unk_0207185c.cpp has the functions. Included by
 // src/unk_02046e5c.h, after src/unk_0207179c.h.
@@ -20,7 +20,9 @@ struct Unk_02071cc4_18 {
 // unk_14 the file, unk_18 its characters, unk_1C their position info; unk_20[screen] the slot of each character
 // (0xffff: none) and unk_28[screen] the character in each slot, unk_1028 how many characters, unk_102C the bytes
 // of one.
-struct Unk_02071cc4 : Unk_020ddadc_T<Unk_020f3600> {
+// EVIDENCE: load reads "graphics/2dmaps/<region>/<name>.ncgr" (NNS_G2dGetUnpackedBGCharacterData);
+//   MapCharTable's object. Was Unk_02071cc4.
+struct MapCharacters : FileResource<MapNames> {
     u8 unk_11;
     u8* unk_14;
     Unk_02071cc4_18* unk_18;
@@ -30,12 +32,12 @@ struct Unk_02071cc4 : Unk_020ddadc_T<Unk_020f3600> {
     s32 unk_1028;
     s32 unk_102C;
 
-    Unk_02071cc4();
-    virtual ~Unk_02071cc4();
+    MapCharacters();
+    virtual ~MapCharacters();
     virtual void vf2();
     virtual void vf3();
     virtual void vf4();
-    virtual BOOL vf7(const char* name);
+    virtual BOOL load(const char* name);
     virtual void vf10();
     BOOL func_0207197c(void* data);
     void func_02071868(int s, int g);

@@ -57,7 +57,7 @@ void MainMenuScreen::enter(int arg) {
 
 void MainMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
-    data_020e54c4->vf44();
+    graphicsManager->releaseAllMaps();
 }
 
 void MainMenuScreen::updateScreen(int arg) {

@@ -59,7 +59,7 @@ Unk_020b1770::~Unk_020b1770() {
 void Unk_020b1770::func_020b1628(int mode) {
     H cell(data_020e2f00);
     H palette(data_020e2f04);
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first), as in src/unk_020cdb94.cpp.
     BOOL flag;
     switch (mode) {
@@ -76,12 +76,12 @@ void Unk_020b1770::func_020b1628(int mode) {
         unk_04[i]->unk_10 = 0;
         layer->func_02057ba4(unk_04[i].ptr);
     }
-    data_020e54c4->vf38(H(data_020e2f00));
+    graphicsManager->loadSprite(H(data_020e2f00));
     unk_01 = 1;
 }
 
 void Unk_020b1770::func_020b1598() {
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     for (u32 i = 0; i < 3; i++) {
         layer->func_02057a10(unk_04[i].ptr);
         unk_04[i] = 0;

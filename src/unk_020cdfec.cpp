@@ -30,11 +30,11 @@ Unk_020e4cfc data_020e4cfc = {"HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_pale
 }
 
 struct Unk_020ce7e4 {
-    typedef Unk_020069b8_T<Unk_020f3610> H;
+    typedef NameId<SpriteNames> H;
 
     Unk_0203fb84_T<Unk_02070894> unk_00[9];
     Unk_0203fb84_T<Unk_020578d4> unk_24;
-    Unk_0203fb84_T<Unk_02057d90> unk_28;  // the layer the sprites are in
+    Unk_0203fb84_T<Layer> unk_28;  // the layer the sprites are in
     fx32 unk_2C;                          // the time shown
     u8 unk_30;
     s32 unk_34;  // the digits' first frame
@@ -52,7 +52,7 @@ struct Unk_020ce7e4 {
     ~Unk_020ce7e4();
     void func_020ce538(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f);
     void func_020ce434();
-    void func_020ce38c(const Unk_0203fb84_T<Unk_02057d90>& layer);
+    void func_020ce38c(const Unk_0203fb84_T<Layer>& layer);
     void func_020ce338();
     void func_020ce2fc(u8 v);
     static void func_020ce2e8(Unk_Vec2* pos);
@@ -67,7 +67,7 @@ Unk_020ce7e4::Unk_020ce7e4()
       unk_48(0), unk_4C(0), unk_50(0), unk_54(0) {
     {
         H h(data_020e4cf8);
-        data_020e54c4->vf38(h);
+        graphicsManager->loadSprite(h);
     }
     for (int i = 0; i < 9; i++) {
         unk_00[i] = (Unk_02070894*)0;
@@ -76,13 +76,13 @@ Unk_020ce7e4::Unk_020ce7e4()
 
 Unk_020ce7e4::~Unk_020ce7e4() {
     if (unk_28.ptr != 0) {
-        func_020ce38c(Unk_0203fb84_T<Unk_02057d90>((Unk_02057d90*)0));
+        func_020ce38c(Unk_0203fb84_T<Layer>((Layer*)0));
     }
 }
 
 void Unk_020ce7e4::func_020ce538(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f) {
     int flag = b ? 1 : 0;
-    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     fx32 x = pos.x;
     fx32 y = pos.y;
     H palette(data_020e4cf4);
@@ -127,12 +127,12 @@ void Unk_020ce7e4::func_020ce434() {
         unk_28->func_02057a10(unk_24.ptr);
     }
     unk_24 = (Unk_020578d4*)0;
-    unk_28 = (Unk_02057d90*)0;
+    unk_28 = (Layer*)0;
     unk_40 = 0;
     unk_41 = 0;
 }
 
-void Unk_020ce7e4::func_020ce38c(const Unk_0203fb84_T<Unk_02057d90>& layer) {
+void Unk_020ce7e4::func_020ce38c(const Unk_0203fb84_T<Layer>& layer) {
     if (unk_28.ptr == layer.ptr) {
         return;
     }
