@@ -2,9 +2,8 @@
 // 0x0212e244..0x0212e4e8 (.bss), 0x0212bd6c..0x0212c22c (.init), 0x0212c718..0x0212c71c (.ctor): one translation
 // unit, all ARM code.
 //
-// Linked (2026-12-14). REVISIT: func_ov002_0210859c and func_ov002_02109394 are asm-block stand-ins
-// (src/asm/unk_ov002_02106a20/; their C drafts under NONMATCHING are off by register allocation only), and the
-// unused s_pad_* arrays steer the .bss order of the s_off_* arrays (see their note).
+// Linked (2026-12-14). REVISIT: the unused s_pad_* arrays steer the .bss order of the s_off_* arrays (see their
+// note).
 //
 // Unk_0210a098: a track piece on the editor/race grid (0xc0 bytes). Functions are defined in reverse ROM order.
 #include <nitro/types.h>
@@ -474,39 +473,33 @@ extern "C" void func_ov002_021096e8(Unk_0210a098* e, VecFx32* pos) {
     }
 }
 
-#ifndef NONMATCHING
-// What the stand-ins call by their symbol names.
-extern "C" {
-void _ZN12Unk_020f35e013func_0203dc64El();
-void _ZN12Unk_02057d9013func_02057a10EP12Unk_020578d4();
-void _ZN10elVisual3dC1Ev();
-void _ZN12Unk_02057d9013func_02057ba4EP12Unk_020578d4();
-void _ZN14Unk_020069b8_TI12Unk_020f35f0EC1EPKc();
-void _ZN14Unk_020069b8_TI12Unk_020f35f0E7releaseEv();
-}
-#endif
+// REVISIT: a single-field wrapper for a matrix pointer (match only; also used by func_ov002_02106d48). Here each
+// rotation's matrix pointer goes through one so that it takes r6 and the inline's neg/cos r7, as in the ROM (a plain
+// MtxFx43* local swaps them in the first rotation).
+struct Unk_0210a098_MtxBox {
+    MtxFx43* p;
+};
 
-
-// REVISIT: stand-in (src/asm/unk_ov002_02106a20/func_ov002_02109394.inc, the ROM's instructions in an asm block). The C draft
-// under NONMATCHING is 8 rows off, register allocation only (m and neg/cos swap r6/r7).
-#ifdef NONMATCHING
 extern "C" void func_ov002_02109394(Unk_0210a098* e, int dir) {
     e->unk_9C = (dir != 0 ? --e->unk_9C : ++e->unk_9C) & 3;
     fx32 angle = s_unk_0212b654[e->unk_9C];
-    MtxFx43* m = &e->unk_94.ptr->unk_20;
-    MTX_RotY43(m, Unk_0210a098_sinRad(angle), Unk_0210a098_cosRad(angle));
+    Unk_0210a098_MtxBox mb;
+    mb.p = &e->unk_94.ptr->unk_20;
+    Unk_0210a098_rotY(mb.p, angle);
     if (e->unk_98.ptr != 0) {
         MI_CpuCopyFast(&e->unk_94.ptr->unk_20, &e->unk_98.ptr->unk_20, sizeof(MtxFx43));
     }
     if (e->unk_A8.ptr != 0) {
-        angle = s_unk_0212b654[e->unk_9C];
-        m = &e->unk_A8.ptr->unk_20;
-        Unk_0210a098_rotY(m, angle);
+        fx32 angle = s_unk_0212b654[e->unk_9C];
+        Unk_0210a098_MtxBox mb;
+        mb.p = &e->unk_A8.ptr->unk_20;
+        Unk_0210a098_rotY(mb.p, angle);
     }
     if (e->unk_AC.ptr != 0) {
-        angle = s_unk_0212b654[e->unk_9C];
-        m = &e->unk_AC.ptr->unk_20;
-        Unk_0210a098_rotY(m, angle);
+        fx32 angle = s_unk_0212b654[e->unk_9C];
+        Unk_0210a098_MtxBox mb;
+        mb.p = &e->unk_AC.ptr->unk_20;
+        Unk_0210a098_rotY(mb.p, angle);
     }
     for (int i = 0; i < 4; i++) {
         if (e->unk_B0[i] != 0) {
@@ -515,13 +508,6 @@ extern "C" void func_ov002_02109394(Unk_0210a098* e, int dir) {
     }
     func_ov002_02107ca4(e);
 }
-#else
-extern "C" void func_ov002_02109394(Unk_0210a098* e, int dir) {
-    asm {
-#include "asm/unk_ov002_02106a20/func_ov002_02109394.inc"
-    }
-}
-#endif
 
 extern "C" void func_ov002_021090bc(Unk_0210a098* e, u8 rot, VecFx32* pos) {
     e->unk_9C = rot;
@@ -628,9 +614,12 @@ extern "C" void func_ov002_02108b28(Unk_0210a098* e) {
     func_ov002_0210859c(e, Unk_020069b8_T<Unk_020f35f0>(e->unk_08.c_str()));
 }
 
-// REVISIT: stand-in (src/asm/unk_ov002_02106a20/func_ov002_0210859c.inc, the ROM's instructions in an asm block). The C draft
-// under NONMATCHING is 32 rows off, register allocation only (r4..r7 rotated: the ROM has gfx/layer/list/flag, the draft layer/list/flag/gfx).
-#ifdef NONMATCHING
+// REVISIT: data_020e54c4 read through an inline (match only): written out, `gfx` is given earlier and r4..r7 rotate
+// (the ROM has gfx r4, layer r5, list/new visual r6, flag r7).
+static inline Unk_020dd5c8* Unk_0210a098_gfx() {
+    return data_020e54c4;
+}
+
 extern "C" void func_ov002_0210859c(Unk_0210a098* e, const Unk_020069b8_T<Unk_020f35f0>& key) {
     Unk_02057d90* layer = data_020f35e0->func_0203dc64(1);
     if (e->unk_94.ptr != 0) {
@@ -642,7 +631,7 @@ extern "C" void func_ov002_0210859c(Unk_0210a098* e, const Unk_020069b8_T<Unk_02
         e->unk_98 = 0;
     }
     s32 env = data_020ffc58->unk_20;
-    Unk_020dd5c8* gfx = data_020e54c4;
+    Unk_020dd5c8* gfx = Unk_0210a098_gfx();
     e->unk_5C = 1;
     for (int i = 0; i < 6; i++) {
         if (e->unk_00 == s_unk_0212b674[env][i]) {
@@ -674,14 +663,6 @@ extern "C" void func_ov002_0210859c(Unk_0210a098* e, const Unk_020069b8_T<Unk_02
         e->unk_94.ptr->unk_10 = 1;
     }
 }
-#else
-extern "C" void func_ov002_0210859c(Unk_0210a098* e, const Unk_020069b8_T<Unk_020f35f0>& key) {
-    u32 frame[4];
-    asm {
-#include "asm/unk_ov002_02106a20/func_ov002_0210859c.inc"
-    }
-}
-#endif
 
 extern "C" void func_ov002_02108438(Unk_0210a098* e, int a) {
     if (e->unk_00 == -1) {
@@ -904,13 +885,10 @@ static inline BOOL Unk_0210a098_isStart(Unk_0210a098* e) {
 }
 
 // REVISIT: single-field scalarized wrappers put cfg above parameter e and let AC's rotY matrix pointer take r6,
-// forcing cfg into r7 (matching ROM r4=entry, r5=e, r6=temp, r7=cfg).
+// forcing cfg into r7 (matching ROM r4=entry, r5=e, r6=temp, r7=cfg). Unk_0210a098_MtxBox is defined above
+// func_ov002_02109394.
 struct Unk_0210a098_CfgBox {
     Unk_020ffc58* p;
-};
-
-struct Unk_0210a098_MtxBox {
-    MtxFx43* p;
 };
 
 static inline void Unk_0210a098_rotAxis(MtxFx43* m, const Unk_0210a098_Vec3& axis, fx32 rad) {

@@ -2184,3 +2184,67 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **The simulator was wrong once:** with the pads it predicted the two 16-byte `.rodata` tables in the order the
   compile gave reversed; defining them in the other order fixed it without moving the arrays. Always confirm with a
   compile (readelf section order) after applying a solution.
+
+## Found turning the stand-ins back into C (2026-12-16)
+
+Register swaps that hundreds of declaration orders, helpers and loop stand-ins had not moved. What moved them was
+how a value enters the function: through an inline getter, a one-field struct, a reference, or another loop form.
+
+- **A getter for one value and a one-field struct for the other.** `func_ov002_02115c74`: `bac`
+  (`data_027e0bac`) and the player (`players->unk_00[i]`) came out r6/r7 against the ROM's r7/r6 in every
+  declaration and statement order, with use counts changed both ways, `const` globals and inline wrappers. The
+  probe (below) showed nothing outside the two values' own statements mattered. `bac = Unk_ov002_0212e598_bac()`
+  (an inline returning the global) plus `struct { Player* p; } pl; pl.p = ...` matched. Either one alone did not,
+  and the struct with the player assigned before `bac` did not either.
+- **The same one-field struct around a matrix pointer** (`Unk_0210a098_MtxBox`) matched `func_ov002_02109394` once
+  all three rotations used it. **An inline getter for a global** (`Unk_0210a098_gfx()` for `data_020e54c4`) matched
+  `func_ov002_0210859c`, where `gfx` and three other values were rotated through r4..r7.
+- **A `for` loop written as `int i = 0; do { ... } while (++i < 2);`** gave `func_ov002_02116ffc` the ROM's
+  registers for three values that live across the loop (the sound manager, `speed`, `k`).
+- **A reference to an array keeps its address in a register.** `func_ov002_02113ed8` clears `seen[9]` before a
+  loop (the initializer: `add r7, sp, #80; strb r6, [r7, #k]`) and again at the top of each pass. Written as
+  `seen[k] = 0`, the per-pass clear is stored at `[sp, #80 + k]`. So is every pointer copy, `*s++`, inline clear
+  function, `clear()` member, `memset`, one-field struct of the pointer and placement `new`. Through
+  `u8 (&clear)[9] = seen;` (declared after `cat`, before `b` and `a`), the compiler keeps the initializer's `r7` and
+  uses it for the clear, the call argument and the reads, as in the ROM.
+- **mwcc never shares a stack slot between locals.** Two arrays in sibling blocks, a dead array before a loop, or
+  the same name shadowed in the loop: each array gets a slot of its own (small files). So when the ROM initializes
+  one slot twice, it is one variable.
+- **Box a third value, not the two that swap.** `func_ov003_02115b94` had `o`/`n` and `layer`/the new element in
+  r5/r4 where the ROM has r4/r5. About 400 rewrites of `o`, `layer` and the element changed nothing. A small file
+  (`cw_try.py`) reproduced both states: with the counted-pointer local `l` (`Unk_0203fb84_T`, on the stack) the
+  draft's, without it the ROM's. A generator that writes several hundred variant functions into one test file
+  (one compile, registers read per function) then showed that `n` alone in a one-field struct
+  (`struct { u32 v; } n; n.v = ...`) gives the ROM's registers. It matched in the unit at once.
+- **A use site read straight from the member instead of the local.** `func_ov002_02117790`: the car `e`
+  (`self->unk_28`) and the range pointer (the compiler's induction variable for `s->g[gear].r[i]`) were r8/r7
+  against the ROM's r7/r8 in every form of `e`, the range and the voice. A plain `e` goes below the parameters, a
+  getter or a `const` local above or below everything. Writing the first `if`/`else` on `self->unk_28` rather than
+  `e` (same code: the load is shared) matched. It was found by sweeping each use site of `e` between the local and
+  the member, with the other forms, in one compile.
+- **Many variants in one compile of the unit.** Writing each variant as a renamed copy of the draft into the
+  unit (member functions need a copy of their declaration in the class), compiling once and scoring every copy
+  against the ROM bytes runs 500 or more variants in a few minutes. That made the two sweeps above cheap enough to
+  cover every combination of 4 to 6 independent use-site and declaration forms.
+- **How mwcc colours registers (from the decompiled GameCube compiler, github.com/rayanht/mwcc,
+  `src/backend/Coloring.c` and `InterferenceGraph.c`; a sibling of mwccarm, assumed to share the back end).**
+  - Virtual registers: the function's declared locals get them first (in declaration order), then the
+    compiler-made objects and expression temporaries in the order they are created.
+  - Copies are coalesced into the *lower* number (`SpillCode_CoalesceCopies`).
+  - Simplify scans virtual registers in ascending order and pushes every node of degree < K, repeating until none
+    is left (then it spills the cheapest by cost / degree). Select pops the stack: the node pushed last, usually the
+    highest-numbered, is coloured first and takes the lowest free register (`Coloring_SelectColors`).
+  - So "the value given last gets r4" is "the highest virtual register is coloured first". A one-field struct, an
+    inline getter or a use site changes which object a value belongs to, and so its number. Spill slots are given
+    in virtual-register order too, which is why declared scalars come first and CSE temporaries last.
+- **Spill slots follow the order values become objects** (`func_020a0a74`, worker run): named locals first; then
+  struct parts scalarized in the optimizer's first pass; then its CSE temporaries; then struct parts scalarized only
+  in the second pass (a struct whose address is held in a pointer local, `T* pd = &d; pd->x = ...`); then later CSE
+  temporaries. The slots of a struct's parts follow their first stores, so dead stores in the wanted order fix it.
+  That gave the ROM's slots in the draft; J's registers are still off.
+- **Probe: cut the function down and print registers, not rows.** Delete one line range of the draft at a time
+  (or apply replacement variants), compile in parallel, and print regex captures from the disassembly (the
+  register of `add r2, rX, #148`, ...) instead of row counts. It answers "which statement decides" quickly. In `func_ov002_02117790` it
+  showed that the car's only use that pushes it above the range pointer's induction variable is the placement
+  loop's `q(e->unk_10.x + v->pos.x, ...)`. With it removed, the range pointer gets r8 as in the ROM. (It matched
+  later the same day through another use of the car; see above.)

@@ -13,11 +13,7 @@
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 //
-// Linked (2026-12-14). 51 of the 53 functions and the __sinit are C that matches; func_ov002_02113ed8 and
-// func_ov002_02115c74 are stand-ins: C functions whose body is the ROM's instructions in an asm block
-// (src/asm/unk_ov002_021134b8/, made by windows/asm_func.py --ov 2 without the prologue and epilogue). Their C drafts
-// are under NONMATCHING, 23 rows off (the per-piece clear of seen[]) and 7 (bac and pl swap r6/r7):
-// `python windows/match.py --ov 2 compile src/unk_ov002_021134b8.cpp build/match/nm -DNONMATCHING`.
+// Linked (2026-12-14). All 53 functions and the __sinit are C that matches (the last two since 2026-12-16).
 #include <nitro.h>
 #include <stdio.h>
 #include <string.h>
@@ -553,17 +549,6 @@ s32 func_ov002_02115bf8(Unk_ov002_0212e598* p);
 void func_ov002_02115c18(Unk_ov002_0212e598* p);
 void func_ov002_02115c74(Unk_ov002_0212e598* p);
 BOOL func_ov002_02116030(Unk_ov002_0212e598* p);
-#ifndef NONMATCHING
-// What the asm stand-ins call by their symbol names.
-void _ZN18Unk_ov002_0212e67819func_ov002_02126ee4El();
-void _ZN21Unk_0209d25c_e598Elem13func_0209d150Ev();
-void _ZN18Unk_ov002_0212e67819func_ov002_02126f2cEl();
-void _ZN18Unk_ov002_02119484C1Ev();
-void _Znwm();
-void _ZN12Unk_027e0ba813func_020aa35cEv();
-void _ZN12Unk_020f35e013func_0203e140Ev();
-void _ZN12Unk_020b86ec13func_020b7f84El();
-#endif
 }
 
 // ---- inline helpers ----
@@ -678,11 +663,7 @@ static inline u8& Unk_ov002_0212e598_cell(Unk_ov002_0212e598* p, s32 x, s32 y, s
 
 // ---- the unit ----
 
-// The functions come out in the reverse of their order here. The two stand-ins (func_ov002_02113ed8 and
-// func_ov002_02115c74) are C functions whose body is one asm block, not `asm` functions: an `asm` function is
-// written at once and needs a `#pragma defer_codegen off` flush before it, and that flush writes
-// func_ov002_02113844 (which sets the finish's s_unk) early, putting the two s_unk statics before the
-// destructor-chain records in .bss. A deferred C function keeps the file's data in one batch, as in the ROM.
+// The functions come out in the reverse of their order here.
 
 Unk_ov002_0212e598::Unk_ov002_0212e598()
     : unk_0058(0), unk_005C(0), unk_219C(0), unk_248C(0), unk_248D(0), unk_2494(0), unk_2498(0), unk_24A0(1),
@@ -798,10 +779,20 @@ Unk_ov002_0212e598::~Unk_ov002_0212e598() {
     memset(unk_0060, 0, sizeof(unk_0060));
 }
 
+// REVISIT: match only (func_ov002_02115c74): data_027e0bac read through an inline and the player held in a
+// one-field struct. Written as plain locals, `bac` gets r6 and the player r7 (the ROM has them the other way) in every
+// declaration and statement order, with any use counts, helpers or loop stand-ins (2026-12-14/16, ~600 variants);
+// the getter alone or the struct alone leaves them so (7 rows), and the struct with the player assigned before `bac`
+// too (12 rows).
+static inline Unk_ov002_0212e598_Bac* Unk_ov002_0212e598_bac() {
+    return data_027e0bac;
+}
+
+struct Unk_ov002_0212e598_PlayerBox {
+    Unk_ov002_0212e598_Player* p;
+};
+
 // Restarts the race at the start.
-// REVISIT: asm stand-in (src/asm/unk_ov002_021134b8/func_ov002_02115c74.inc, the ROM's instructions in an asm block). The C draft is
-// 7 rows off as C: `bac` and `pl` swap r6/r7 (over 400 variants, all declaration orders, helpers); see the notes in the draft. Compile with -DNONMATCHING to test C changes.
-#ifdef NONMATCHING
 void func_ov002_02115c74(Unk_ov002_0212e598* p) {
     Unk_020f35e0* se = data_020f35e0;
     se->func_0203e140();
@@ -811,17 +802,11 @@ void func_ov002_02115c74(Unk_ov002_0212e598* p) {
     func_ov002_0211b8d8(data_ov002_0212e5c0);
     p->unk_24B0 = 0;
     data_ov002_0212e5c0->unk_264.func_020b7f84(p->unk_24B0);
-    // REVISIT: declaration order only for registers; still 7 rows off (bac and pl swap r6/r7; with bac declared first
-    // p moves to r6 instead). Also tried without effect (2026-12-14, ~400 variants): every order of the locals declared
-    // at the top (with an idx local), inline helpers for the two calls (with and without copies of their parameters),
-    // a member getter on the players and on the race, a std::vector for the players, a local copy of p, statement
-    // splits of the calls' arguments, and the one-pass loop stand-in around bac, pl or the index; pl always comes out
-    // in the highest register.
-    Unk_ov002_0212e598_Player* pl;
-    Unk_ov002_0212e598_Bac* bac = data_027e0bac;
-    pl = players->unk_00[Unk_ov002_0212e598_player(p)];
+    Unk_ov002_0212e598_Bac* bac = Unk_ov002_0212e598_bac();
+    Unk_ov002_0212e598_PlayerBox pl;
+    pl.p = players->unk_00[Unk_ov002_0212e598_player(p)];
     func_ov002_0211dc4c(bac, func_ov002_0211d9b8(bac), 1);
-    func_ov002_0211dcf8(bac, func_ov002_021108fc(pl), &pl->unk_94, 0);
+    func_ov002_0211dcf8(bac, func_ov002_021108fc(pl.p), &pl.p->unk_94, 0);
     data_027e0ba8->func_020aa35c();
     func_ov002_02121ee4(data_027e0bb8);
     func_ov002_021200f8(players);
@@ -846,13 +831,6 @@ void func_ov002_02115c74(Unk_ov002_0212e598* p) {
         func_ov002_021149b8(p, &p->unk_219C->unk_28, TRUE);
     }
 }
-#else
-void func_ov002_02115c74(Unk_ov002_0212e598* p) {
-    asm {
-#include "asm/unk_ov002_021134b8/func_ov002_02115c74.inc"
-    }
-}
-#endif
 
 
 void func_ov002_02115c18(Unk_ov002_0212e598* p) {
@@ -1366,10 +1344,6 @@ void func_ov002_02114368(Unk_ov002_0212e598* p, Unk_0210a098** list, BOOL fill) 
 
 
 // Fills the grid with the pieces (and their pillars) and gives the pieces of a kind their variants.
-// REVISIT: asm stand-in (src/asm/unk_ov002_021134b8/func_ov002_02113ed8.inc, the ROM's instructions in an asm block). The C draft is
-// 23 rows off as C: in its third part the ROM clears seen[0..8] inside the loop through a register
-// holding the array (r7), the draft through sp + offset, and the address and `cat` swap r7/r8; see the notes in the draft. Compile with -DNONMATCHING to test C changes.
-#ifdef NONMATCHING
 void func_ov002_02113ed8(Unk_ov002_0212e598* p) {
     memset(p->unk_025C, 0xff, sizeof(p->unk_025C));
     memset(p->unk_23B4, 0, sizeof(p->unk_23B4));
@@ -1419,23 +1393,24 @@ void func_ov002_02113ed8(Unk_ov002_0212e598* p) {
     }
     u8 seen[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
     Unk_ov002_0212e678* cat = data_ov002_0212e678;
+    // REVISIT: match only: the per-piece clear below goes through a reference to the array, declared here (after cat,
+    // before b and a; b before a only for their registers). Written as seen[k] = 0 (or through a pointer copy, *s++,
+    // an inline clear function, a struct with a clear() member, memset, a loop over k) the compiler stores at sp +
+    // offset; through the reference it keeps the initializer's address in a register (r7), as the ROM does, and cat
+    // takes r8. The array declared in the loop gets a stack slot of its own (the ROM has one array).
+    u8 (&clear)[9] = seen;
     s32 b = 0;
     s32 a = 0;
-    // REVISIT: b declared before a only for their registers. Still 23 rows off here: the ROM clears seen[] below through
-    // the array's address in a register (r7, as the initializer above does), this build through sp + offset, and the
-    // address and cat swap r7/r8. No form tried gave the register: a pointer copy (also through a one-pass loop), *s++,
-    // seen[k++], an inline clear function, a struct with a clear() member or constructor, a loop over j (not unrolled),
-    // or the array declared in the loop (its own stack slot: the ROM has one array).
     for (u32 i = 0; i < p->unk_005C; i++) {
-        seen[0] = 0;
-        seen[1] = 0;
-        seen[2] = 0;
-        seen[3] = 0;
-        seen[4] = 0;
-        seen[5] = 0;
-        seen[6] = 0;
-        seen[7] = 0;
-        seen[8] = 0;
+        clear[0] = 0;
+        clear[1] = 0;
+        clear[2] = 0;
+        clear[3] = 0;
+        clear[4] = 0;
+        clear[5] = 0;
+        clear[6] = 0;
+        clear[7] = 0;
+        clear[8] = 0;
         Unk_ov002_0212e598_Entry* ent = cat->func_ov002_02126ee4(p->unk_0060[i]->unk_00);
         a += ent->unk_08;
         s32 n = 0;
@@ -1464,14 +1439,6 @@ void func_ov002_02113ed8(Unk_ov002_0212e598* p) {
         }
     }
 }
-#else
-void func_ov002_02113ed8(Unk_ov002_0212e598* p) {
-    u32 frame[22];
-    asm {
-#include "asm/unk_ov002_021134b8/func_ov002_02113ed8.inc"
-    }
-}
-#endif
 
 
 Unk_0210a098* func_ov002_02113e48(Unk_ov002_0212e598* p) {

@@ -8,17 +8,9 @@
 // reverse of their order here, then the copies of std::sort and std::vector for the items.
 // Names are placeholders except where the code shows what a thing is.
 //
-// Linked (2026-12-14). REVISIT: 0x02116ffc and 0x02117790 are stand-ins (C functions whose body is the ROM's
-// instructions in an asm block, src/asm/unk_ov002_02116a2c/); their C drafts, under NONMATCHING, are 25 rows off (the
-// sound manager, `speed` and `k` take r7/r9/r8 where the ROM has r9/r7/r8) and 23 (the player's car and the range
-// pointer swap r7/r8), register allocation only; every other function, the data and the template copies match as C
-// (`python windows/match.py --ov 2 compile src/unk_ov002_02116a2c.cpp build/match/nm -DNONMATCHING`). Tried for 0x02116ffc without
-// effect: every order of its local declarations, FX_MUL for each multiply, parameter reuse for k and |dot|, inline
-// getters for the sound manager / voice / k / |dot|, inline helpers for the pitch loop, the volume, the voice start,
-// pos copied by operator= / a Vec parameter, `register`, u32 index. For 0x02117790: declaration orders, pointer
-// walks and index forms of the loop, getters for the range/voice/gear, helpers for the placement loop and the car
-// update, a member-function form, std::min/ternary for the rpm. dsd's 0x02119e10 and 0x0211a188 (4 bytes each) are
-// the last instruction of the two __partition_const_ref copies before them (0x378 bytes each here).
+// Linked (2026-12-14). Every function, the data and the template copies match as C (0x02117790 since 2026-12-16).
+// dsd's 0x02119e10 and 0x0211a188 (4 bytes each) are the last instruction of the two __partition_const_ref copies
+// before them (0x378 bytes each here).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_cp.h>
@@ -763,27 +755,18 @@ void func_ov002_02117b60(Self* self, Unk_ov002_02119484_Player* p, BOOL own, Car
     e->unk_1C.unk_44 = e->unk_1C.unk_4C == 0;
 }
 
-// REVISIT: the player's car read through an inline getter (moves its register next to the ROM's; 23 rows left,
-// the car's and the range pointer's registers swapped).
-static inline Car* Unk_ov002_02119484_ownCar(Self* self) {
-    return self->unk_28;
-}
-
-#ifndef NONMATCHING
-// The division helper the stand-in calls by name.
-extern "C" void _s32_div_f();
-#endif
-// REVISIT: stand-in (src/asm/unk_ov002_02116a2c/func_ov002_02117790.inc, the ROM's instructions in an asm block). The C draft
-// under NONMATCHING is 23 rows off: the car pointer and the range pointer swap r7/r8.
-#ifdef NONMATCHING
+// Plays the player's engine: the three ranges' sounds follow the rpm (the gear's ranges), placed at the car.
+// REVISIT: the car's first if/else reads self->unk_28 itself, not `e` (the same code). With `e` there the car
+// and the range pointer (the compiler's induction variable for s->g[gear].r[i]) swap r7/r8; with a getter for
+// the car it comes out the same. Found 2026-12-16 among ~1,800 variants (docs/2026-11-30_mwcc_compiler_behaviour.md).
 void func_ov002_02117790(Self* self, Unk_ov002_02119484_Player* p, Unk_ov002_02119484_Engine* s) {
     s32 rpm;
     Unk_020f35d4* snd = data_020f35d4;
-    Car* e = Unk_ov002_02119484_ownCar(self);
+    Car* e = self->unk_28;
     if (!self->unk_0D) {
-        e->unk_0C = 0;
+        self->unk_28->unk_0C = 0;
     } else {
-        func_ov002_02116a2c(self, e);
+        func_ov002_02116a2c(self, self->unk_28);
     }
     func_ov002_02117b60(self, p, self->unk_0C == 0, e);
     s32 gear = s->unk_1CC;
@@ -850,14 +833,6 @@ void func_ov002_02117790(Self* self, Unk_ov002_02119484_Player* p, Unk_ov002_021
         }
     }
 }
-#else
-void func_ov002_02117790(Self* self, Unk_ov002_02119484_Player* p, Unk_ov002_02119484_Engine* s) {
-    u32 frame[8];
-    asm {
-#include "asm/unk_ov002_02116a2c/func_ov002_02117790.inc"
-    }
-}
-#endif
 
 void func_ov002_0211730c(Self* self, u32 i) {
     Car* e = &self->unk_1C[i];
@@ -947,9 +922,6 @@ void func_ov002_021171c4(Self* self, const VecFx32* pos, Voice* v, u8 loop) {
     snd->vf13(v->h[0], v->vol);
 }
 
-// REVISIT: stand-in (src/asm/unk_ov002_02116a2c/func_ov002_02116ffc.inc, the ROM's instructions in an asm block). The C draft
-// under NONMATCHING is 25 rows off: snd, speed and k in r7/r8/r9 where the ROM has r9/r7/r8.
-#ifdef NONMATCHING
 void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot) {
     Unk_020f35d4* snd = data_020f35d4;
     fx32 d;
@@ -978,19 +950,15 @@ void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 d
     if (pitch > 600 << FX32_SHIFT) {
         pitch = 600 << FX32_SHIFT;
     }
-    for (int i = 0; i < 2; i++) {
+    // REVISIT: a do/while (a for loop gives the sound manager, `speed` and `k` other registers: r7/r9/r8 against
+    // the ROM's r9/r7/r8).
+    int i = 0;
+    do {
         if (snd->vf15(c.h[i])) {
             snd->vf14(c.h[i], pitch);
         }
-    }
+    } while (++i < 2);
 }
-#else
-void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot) {
-    asm {
-#include "asm/unk_ov002_02116a2c/func_ov002_02116ffc.inc"
-    }
-}
-#endif
 
 void func_ov002_02116f7c(Self* self) {
     Unk_020f35d4* snd = data_020f35d4;

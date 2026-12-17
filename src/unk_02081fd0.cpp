@@ -270,7 +270,17 @@ NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
 // the ROM has the transfer array in r3 and the entry in r2, the draft the other way round. Stepping the entry in
 // place (`t = array; t += (u16)i;`) with the sum written data pointer first gives the ROM's two registers and other
 // ones for the offset, the data pointer and the size, 5 rows again (docs/2026-12-05_object_02081fd0_notes.md, "Fifth
-// run", lists what was tried).
+// run", lists what was tried). Also tried without effect (2026-12-16, ~210 variants, all 5 rows): a one-field struct
+// around the entry, the data pointer, the offset, the size, both outputs, or entry and data; the two early returns as
+// `||`, a nested `if` or two; `const u32*` to the entry's size and offset fields (6 read orders x 2 sum orders);
+// `const u32&` locals for offset and size, `u8* const&` for the data; inline getters for the transfer data, the
+// array, the data pointer, the offset and the size (x 5 entry forms x 2 sum orders). Round 3 (2026-12-16, ~12,000
+// more in stand-alone reproductions and multi-variant unit compiles, all in the two known colourings): boxes on the
+// index, bank and transfer data; each use of bank/i read straight from the members; index types; the entry named,
+// unnamed, stepped, through a reference, a copy, `const u32*`, offset and size through different expression forms;
+// member accessors on the bank (`at`, `ptr`, `arr`, `off`/`sz`); the char data through a local; all load and store
+// orders; folded second adds in the sum; return values; the call's result used or sunk; goto/flag/loop wrappers;
+// output structs and split store helpers; whole-body helpers in every parameter order.
 #ifdef NONMATCHING
 void Unk_02084368::func_02081ff4(u8** a, u32* b) {
     s32 i = unk_4C->unk_46;

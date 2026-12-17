@@ -315,7 +315,13 @@ void Unk_020a58ac::func_020a0444() {
 // normal (with the collision elasticity unk_088, a mass of 10 and an inertia of 2) goes to unk_120 and unk_32C; after
 // 8 frames in the air a spin (unk_12C); the normal less 3/4 of the lever arm, flattened and scaled by the depth, to
 // unk_10C; the hit's point and normal to unk_148 and unk_13C; a rumble; the list is cleared.
-// REVISIT: close (windows/normdiff.py: 65, 30 with --noregs; frame 164 bytes as in the ROM). Found: the moved points
+// REVISIT: asm stand-in; the C draft below is close (2026-12-16: windows/normdiff.py 24, 1 with --noregs; size and
+// frame as in the ROM). It differs in one stack slot: the compiler's temporary for &unk_1B4[i] (the object clear()
+// gets) is at sp+60 where the ROM has it at sp+8 (after rx and rz, before dy), so the slots between move by 4; and
+// in J's registers (0x36c..0x3e0). The draft's shape: rx, ry, rz, dx, dy, dz and the s64 ny, nz, nx declared at the
+// top (C style), r computed z, y, x, the s64 copies of r declared after the vn clamp, J from named s64 products.
+// Every named form of the vector pointer changes the code (clear() then reads the size through it). Earlier notes
+// (normdiff 65 then): the moved points
 // through an inline helper with an out parameter (its temporaries then get the last stack slots, after J, t, u and w);
 // r a copy of a with row 3 taken off in place (x, z, y); the lever arm and the normal as s64 locals (rz, ry, rx then
 // nx, nz, ny) before the dot, so the cross is a full 64 x 64 multiply; imp after the cross; FX_Div(c.dot(c)) then
@@ -323,14 +329,28 @@ void Unk_020a58ac::func_020a0444() {
 // with the lever arm taken off in place; unk_12C, unk_10C and unk_13C added field by field. Not found: the ROM builds
 // r z, y, x and sign-extends r after imp's product (every source that does so moves this to r7 and spills 24 more
 // bytes, unless `-(unk_088 + 1)` is a local, which gives other differences: normdiff about 210), and it multiplies J's
-// fields y, z, x with x rounded and stored first.
+// fields y, z, x with x rounded and stored first. Also tried without effect (2026-12-16, ~250 variants): the cross in
+// an inline helper with r as its own s64 locals (544..568); r sign-extended late (s64 locals after the clamp, after
+// imp, or at the top; `(s64)` casts at the cross; each in all 6 r orders: 270..480); every order of the r subtractions
+// and of the s64 r / n declarations, n declared before r, v or inv; r built by the constructor, field by field or
+// through a `const&` to row 3; r before d; the hit in a one-field struct, `std::vector&` for the hits, n as a
+// reference; imp's coefficient as a local or an inline getter (`FX_Mul(vn, -(unk_088 + FX32_ONE))`: 59/29, other
+// differences); 17 forms of J (func_020a49a0_scale, FX_MulInline, `m.y += ONE`, three fx32 locals in 6 orders x 2);
+// 4 forms of the vn clamp, inv as FX_Div.
 static inline void func_020a0a74_mulo(Unk_020738a0_Vec& out, const Unk_020738a0_Vec& v, const Unk_020a58ac_Mtx& m) {
     Unk_020738a0_Vec t = v;
     MTX_MultVec43(&t, (const MtxFx43*)&m, &t);
     out = t;
 }
 #ifdef NONMATCHING
+// REVISIT: draft-only shapes (2026-12-16): d, n and the s64 copies of r written through pointers to local structs
+// (they are then scalarized in the optimizer's second pass, which gives the ROM's stack slots), with dead stores
+// for the slot order. Only J's registers (0x36c..0x3e0) are left: normdiff 24, 0 with --noregs.
+struct Unk_020a0a74_S64 {
+    s64 x, y, z;
+};
 void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
+    fx32 rx, ry, rz;
     if (unk_36A) {
         return;
     }
@@ -346,38 +366,51 @@ void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
     Unk_020738a0_Vec b;
     func_020a0a74_mulo(b, p, unk_298);
     Unk_020738a0_Vec d;
-    d.x = a.x - b.x;
-    d.y = a.y - b.y;
-    d.z = a.z - b.z;
+    Unk_020738a0_Vec* pd = &d;
+    pd->x = a.x - b.x;
+    pd->y = a.y - b.y;
+    pd->z = a.z - b.z;
 #define n (*(const Unk_020738a0_Vec*)&h.unk_14)
     fx32 inv = FX_Inv(0x44);
-    Unk_020738a0_Vec v(FX_Mul(d.x, inv), FX_Mul(d.y, inv), FX_Mul(d.z, inv));
-    Unk_020738a0_Vec r(a);
-    r.x -= unk_0D4.row3.x;
-    r.z -= unk_0D4.row3.z;
-    r.y -= unk_0D4.row3.y;
-    s64 rz = r.z;
-    s64 ry = r.y;
-    s64 rx = r.x;
-    s64 nx = n.x;
-    s64 nz = n.z;
-    s64 ny = n.y;
+    Unk_020738a0_Vec v(FX_Mul(pd->x, inv), FX_Mul(pd->y, inv), FX_Mul(pd->z, inv));
+    rz = a.z - unk_0D4.row3.z;
+    ry = a.y - unk_0D4.row3.y;
+    rx = a.x - unk_0D4.row3.x;
+    Unk_020a0a74_S64 N;
+    Unk_020a0a74_S64* pn = &N;
+    pn->y = 0;
+    pn->z = 0;
+    pn->x = 0;
+    pn->y = n.y;
+    pn->x = n.x;
+    pn->z = n.z;
     fx32 vn = v.dot(n);
     if (vn >= 0) {
         vn = 0;
     }
+    Unk_020a0a74_S64 R;
+    Unk_020a0a74_S64* pr = &R;
+    pr->x = 0;
+    pr->y = 0;
+    pr->z = 0;
+    pr->z = rz;
+    pr->y = ry;
+    pr->x = rx;
     Unk_020738a0_Vec c;
-    c.x = (fx32)((ry * nz - rz * ny + 0x800) >> FX32_SHIFT);
-    c.y = (fx32)((rz * nx - rx * nz + 0x800) >> FX32_SHIFT);
-    c.z = (fx32)((rx * ny - ry * nx + 0x800) >> FX32_SHIFT);
+    c.x = (fx32)((R.y * N.z - R.z * N.y + 0x800) >> FX32_SHIFT);
+    c.y = (fx32)((R.z * N.x - R.x * N.z + 0x800) >> FX32_SHIFT);
+    c.z = (fx32)((R.x * N.y - R.y * N.x + 0x800) >> FX32_SHIFT);
     fx32 imp = FX_Mul(-(unk_088 + FX32_ONE), vn);
     fx32 cc = FX_Div(c.dot(c), 0x1ffe);
     fx32 im = FX_Inv(0xa000);
     fx32 j = func_020a0350_div(imp, im + cc);
-    Unk_020738a0_Vec J(FX_Mul(n.x, j), FX_Mul(n.y + FX32_ONE, j), FX_Mul(n.z, j));
+    s64 px = (s64)n.x * j;
+    s64 py = (s64)(n.y + FX32_ONE) * j;
+    s64 pz = (s64)n.z * j;
+    Unk_020738a0_Vec J((fx32)((px + 0x800) >> FX32_SHIFT), (fx32)((py + 0x800) >> FX32_SHIFT), (fx32)((pz + 0x800) >> FX32_SHIFT));
     J.y = FX_Mul(J.y, n.y);
     if (unk_334 > 8) {
-        Unk_020738a0_Vec t = r;
+        Unk_020738a0_Vec t = Unk_020738a0_Vec(rx, ry, rz);
         t.normalize();
         t.y = -t.y;
         t.x = -t.x;
@@ -415,9 +448,9 @@ void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
     unk_14C = h.unk_08.y;
     unk_150 = h.unk_08.z;
     Unk_020738a0_Vec w(n);
-    w.x -= FX_Mul(r.x, 0xc00);
-    w.y -= FX_Mul(r.y, 0xc00);
-    w.z -= FX_Mul(r.z, 0xc00);
+    w.x -= (fx32)((R.x * 0xc00 + 0x800) >> FX32_SHIFT);
+    w.y -= (fx32)((R.y * 0xc00 + 0x800) >> FX32_SHIFT);
+    w.z -= (fx32)((R.z * 0xc00 + 0x800) >> FX32_SHIFT);
     w.normalize();
     w.y = 0;
     fx32 q = FX_Mul(h.unk_00, 0x4400);

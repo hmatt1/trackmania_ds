@@ -55,16 +55,69 @@ void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bf
 #pragma auto_inline reset
 }
 
-#ifndef NONMATCHING
-// Declarations for the asm stand-in of func_ov003_02115b94.
-extern "C" {
-void _ZN12Unk_020f35e013func_0203dc64El();
-void _ZN12Unk_02057d9013func_02057a10EP12Unk_020578d4();
-void _ZN12Unk_02047bfcC1Ev();
-void _Z13func_020baafcP12Unk_02047bfcRK14Unk_020069b8_TI12Unk_020f3600E();
-void _ZN12Unk_02057d9013func_02057ba4EP12Unk_020578d4();
+// The functions come out in the reverse of their order here (the constructor's and destructor's copies last).
+
+Unk_027e0bfc::Unk_027e0bfc() : unk_34(-1) {
+    unk_04[0].unk_10 = 2;
+    unk_04[0].unk_14 = 3;
+    unk_04[0].unk_08 = 0;
+    unk_04[0].unk_0C = 0;
+    unk_04[1].unk_10 = 6;
+    unk_04[1].unk_14 = 7;
+    unk_04[1].unk_08 = 0;
+    unk_04[1].unk_0C = 0;
 }
-#endif
+
+Unk_027e0bfc::~Unk_027e0bfc() {
+    func_ov003_021159f8(this, &unk_04[0]);
+    func_ov003_021159f8(this, &unk_04[1]);
+}
+
+// REVISIT: match only: the layer is held in a one-field struct. As a plain u32 the compiler gives o and n r5 and
+// layer and the new element r4 (the ROM has them the other way round); every other shape tried (see
+// docs/2026-11-30_mwcc_compiler_behaviour.md, 2026-12-16) left them so or merged n into layer's register.
+struct Unk_027e0bfc_Layer {
+    u32 v;
+};
+
+// Shows a background on a part at once (on the layer given, or else the other of the part's two).
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer) {
+    u32 mode = data_020e54c4->vf3();
+    if (bg->unk_00.ptr != 0 && bg->unk_00->unk_38 == key && o->unk_34 == mode && layer == -1) {
+        bg->unk_00->unk_10 = 1;
+        return;
+    }
+    o->unk_34 = mode;
+    Unk_0203fb84_T<Unk_02057d90> l = data_020f35e0->func_0203dc64(0);
+    if (bg->unk_00.ptr != 0) {
+        l->func_02057a10(bg->unk_00);
+    }
+    if (bg->unk_04.ptr != 0) {
+        l->func_02057a10(bg->unk_04);
+        bg->unk_04 = (Unk_02047bfc*)0;
+        bg->unk_08 = 0;
+        bg->unk_0C = 0;
+    }
+    Unk_027e0bfc_Layer n;
+    n.v = bg->unk_14;
+    if (bg->unk_00.ptr != 0) {
+        if ((int)bg->unk_00->unk_34 < 4) {
+            n.v = 3;
+        } else {
+            n.v = 7;
+        }
+    }
+    if (layer != -1) {
+        n.v = layer;
+    }
+    bg->unk_00 = new (data_020fbf2c) Unk_02047bfc();
+    bg->unk_00->unk_34 = n.v;
+    func_ov003_021159d8(bg->unk_00, key);
+    func_ov003_021159b8(bg->unk_00, key);
+    func_020baafc(bg->unk_00, key);
+    l->func_02057ba4(bg->unk_00);
+    bg->unk_08 = 0;
+}
 
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg) {
     Unk_0203fb84_T<Unk_02057d90> l = data_020f35e0->func_0203dc64(0);
@@ -163,75 +216,4 @@ void func_ov003_02115570(Unk_027e0bfc* o) {
             }
         }
     }
-}
-
-#ifndef NONMATCHING
-#pragma defer_codegen off
-#endif
-
-// Shows a background on a part at once (on the layer given, or else the other of the part's two).
-// REVISIT: asm stand-in (src/asm/unk_ov003_02115570/func_ov003_02115b94.inc). The C++ draft matches every
-// instruction, branch, and schedule, but MWCC swaps callee-saved r4/r5 between {o, n} and {layer, new_elem}
-// (17 rows). Compile with -DNONMATCHING to test C++ changes.
-#ifdef NONMATCHING
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer) {
-    u32 mode = data_020e54c4->vf3();
-    if (bg->unk_00.ptr != 0 && bg->unk_00->unk_38 == key && o->unk_34 == mode && layer == -1) {
-        bg->unk_00->unk_10 = 1;
-        return;
-    }
-    o->unk_34 = mode;
-    Unk_0203fb84_T<Unk_02057d90> l = data_020f35e0->func_0203dc64(0);
-    if (bg->unk_00.ptr != 0) {
-        l->func_02057a10(bg->unk_00);
-    }
-    if (bg->unk_04.ptr != 0) {
-        l->func_02057a10(bg->unk_04);
-        bg->unk_04 = (Unk_02047bfc*)0;
-        bg->unk_08 = 0;
-        bg->unk_0C = 0;
-    }
-    u32 n = bg->unk_14;
-    if (bg->unk_00.ptr != 0) {
-        if ((int)bg->unk_00->unk_34 < 4) {
-            n = 3;
-        } else {
-            n = 7;
-        }
-    }
-    if (layer != -1) {
-        n = layer;
-    }
-    bg->unk_00 = new (data_020fbf2c) Unk_02047bfc();
-    bg->unk_00->unk_34 = n;
-    func_ov003_021159d8(bg->unk_00, key);
-    func_ov003_021159b8(bg->unk_00, key);
-    func_020baafc(bg->unk_00, key);
-    l->func_02057ba4(bg->unk_00);
-    bg->unk_08 = 0;
-}
-#else
-asm void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer) {
-#include "asm/unk_ov003_02115570/func_ov003_02115b94.inc"
-}
-#endif
-
-#ifndef NONMATCHING
-#pragma defer_codegen reset
-#endif
-
-Unk_027e0bfc::Unk_027e0bfc() : unk_34(-1) {
-    unk_04[0].unk_10 = 2;
-    unk_04[0].unk_14 = 3;
-    unk_04[0].unk_08 = 0;
-    unk_04[0].unk_0C = 0;
-    unk_04[1].unk_10 = 6;
-    unk_04[1].unk_14 = 7;
-    unk_04[1].unk_08 = 0;
-    unk_04[1].unk_0C = 0;
-}
-
-Unk_027e0bfc::~Unk_027e0bfc() {
-    func_ov003_021159f8(this, &unk_04[0]);
-    func_ov003_021159f8(this, &unk_04[1]);
 }

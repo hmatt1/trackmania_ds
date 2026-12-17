@@ -38,9 +38,6 @@ extern Unk_020ffca8* data_020ffca8;
 MtxFx43* func_ov002_021108fc(Unk_ov002_02110e00* p);
 void func_ov002_0210cbcc(Unk_ov002_02110e00_Car* car, BOOL on);
 void func_ov002_0210cb80(Unk_ov002_02110e00_Car* car, BOOL on);
-#ifndef NONMATCHING
-void _ZN18Unk_ov002_02110e0019func_ov002_02110bd8EPK7MtxFx43();
-#endif
 }
 
 // ---- the unit ----
@@ -91,78 +88,59 @@ void func_ov002_02111d54(Unk_ov002_02112538* p, const Unk_020f3618_14* s);
 void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n);
 }
 
-#ifndef NONMATCHING
-extern "C" const fx32 data_ov002_0212b738[7] = {
-    FX32_CONST(1.0 / 1), FX32_CONST(1.0 / 2), FX32_CONST(1.0 / 3), FX32_CONST(1.0 / 4),
-    FX32_CONST(1.0 / 5), FX32_CONST(1.0 / 6), FX32_CONST(1.0 / 7),
-};
-#pragma defer_codegen off
-#endif
-
 // Sign-extends the 16-bit value in v.
 #define UNK_OV002_02112538_SEXT16(v)     if ((v) & 0x8000) {                      (v) |= 0xffff0000;               }
 
-void func_ov002_02111d04(Unk_ov002_02112538* p) {
-    MtxFx43 m;
-    MTX_Identity43(&m);
-    m.m[3][0] = -0x7cffff + p->unk_50 * 0x4000;
-    m.m[3][1] = -0x27fff;
-    m.m[3][2] = -0x7cffff;
-    p->func_ov002_02110bd8(&m);
+// The functions are defined in the reverse of the ROM's order (mwcc emits them last first): the class's members,
+// then func_ov002_02111f44, func_ov002_02111d54, vf13 and func_ov002_02111d04.
+
+Unk_ov002_02112538::Unk_ov002_02112538(s32 a)
+    : Unk_ov002_02110e00(a), unk_CC(0), unk_D0(0), unk_D4(0), unk_D8(0), unk_DC(2), unk_E0(2), unk_E4(1) {
+    unk_3A8.x = 0;
+    unk_3A8.y = 0;
+    unk_3A8.z = 0;
 }
 
-void Unk_ov002_02112538::vf13() {}
+Unk_ov002_02112538::~Unk_ov002_02112538() {}
 
-void func_ov002_02111d54(Unk_ov002_02112538* p, const Unk_020f3618_14* s) {
-    u32 seq = s->unk_18 & 0xff;
-    if (p->unk_DC == p->unk_E0) {
-        p->unk_D8 = seq - 1;
+void Unk_ov002_02112538::vf2() {
+    Unk_ov002_02110e00::vf2();
+    s32 a = 0;
+    s32 b = 0;
+    data_020ffca8->func_020a8700(unk_04, &unk_B4, &unk_C0, &a, &b);
+}
+
+void Unk_ov002_02112538::vf8() {
+    Unk_ov002_02110e00::vf8();
+    unk_D8 = 0;
+    unk_E4 = 1;
+    unk_E0 = data_020ffc5c->unk_00 ? 11 : 2;
+    unk_DC = 0;
+    unk_D4 = 0;
+    unk_CC = 0;
+    unk_D0 = 0;
+    unk_3A8.x = 0;
+    unk_3A8.y = 0;
+    unk_3A8.z = 0;
+    for (s32 i = 0; i < 16; i++) {
+        unk_E8[i].unk_28 = 0;
     }
-    s32 d;
-    if ((p->unk_D8 & 0x80) && !(seq & 0x80)) {
-        d = (seq | 0x100) - (p->unk_D8 & 0xff);
-    } else {
-        d = seq - (p->unk_D8 & 0xff);
-    }
-    if (d < 0) {
+}
+
+void Unk_ov002_02112538::vf9(int a) {
+    Unk_ov002_02110e00::vf9(a);
+    Unk_ov002_02110e00_Car* car = unk_4C;
+    if (car->unk_084 != 0) {
         return;
     }
-    if (p->unk_DC != 0) {
-        p->unk_DC -= d;
+    func_ov002_021108fc(this);
+    unk_CC += unk_D0;
+    while (unk_CC > 0x6488) {
+        unk_CC -= 0x6488;
     }
-    if (p->unk_DC < 0) {
-        p->unk_DC = 0;
-    }
-    Unk_ov002_02112538_State* e = &p->unk_E8[(p->unk_D4 + d) % 16];
-    e->unk_00 = s->unk_00;
-    e->unk_04 = s->unk_04;
-    e->unk_08 = s->unk_08;
-    e->unk_0C = s->unk_0C.unk_00 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_0C);
-    e->unk_10 = (s->unk_0C.unk_00 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_10);
-    e->unk_14 = s->unk_0C.unk_04 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_14);
-    e->unk_18 = (s->unk_0C.unk_04 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_18);
-    e->unk_1C = s->unk_0C.unk_08 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_1C);
-    e->unk_20 = (s->unk_0C.unk_08 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_20);
-    e->unk_28 = 1;
-    e->unk_29 = 1;
-    e->unk_24 = s->unk_18;
-    u32 f = s->unk_18;
-    u16 h = s->unk_1C;
-    u32 a = h | ((f & 0x20000) >> 1);
-    p->unk_AD = (f & 0x10000) != 0;
-    p->vf10(a << 5);
+    car->unk_2B4 = unk_CC;
 }
 
-// REVISIT: asm stand-in (src/asm/unk_ov002_02111d04/func_ov002_02111f44.inc). The C++ draft is 14 rows off in
-// 0x3bc..0x404 of the second branch's easing (MWCC schedules px before py in r3/r2 instead of py before px in r3/ip).
-// Compile with -DNONMATCHING to test C++ changes.
-#ifdef NONMATCHING
 void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n) {
     s32 i;
     for (i = 15; i >= 0; i--) {
@@ -265,15 +243,10 @@ void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n) {
                 ox += (((x - cx) - ox) * 0x8cd) >> FX32_SHIFT;
                 oy += (((y - cy) - oy) * 0x8cd) >> FX32_SHIFT;
                 oz += (((z - cz) - oz) * 0x8cd) >> FX32_SHIFT;
-                fx32 px = cx + ox;
-                fx32 py = cy + oy;
-                fx32 pz = cz + oz;
-                m.m[3][0] = px;
-                m.m[3][1] = py;
-                m.m[3][2] = pz;
-                p->unk_3A8.x = px - cx;
-                p->unk_3A8.y = py - cy;
-                p->unk_3A8.z = pz - cz;
+                // The offset is read back from the matrix: VEC_Set's arguments are all computed before its stores,
+                // which gives the ROM's order (y's line finished before x's); separate stores do not.
+                VEC_Set((VecFx32*)m.m[3], cx + ox, cy + oy, cz + oz);
+                VEC_Set(&p->unk_3A8, m.m[3][0] - cx, m.m[3][1] - cy, m.m[3][2] - cz);
                 p->func_ov002_02110bd8(&m);
                 done = TRUE;
             }
@@ -287,59 +260,60 @@ void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n) {
         }
     }
 }
-#else
-asm void func_ov002_02111f44(Unk_ov002_02112538* p, u32 n) {
-#include "asm/unk_ov002_02111d04/func_ov002_02111f44.inc"
-}
-#endif
 
-#ifndef NONMATCHING
-#pragma defer_codegen reset
-#endif
-
-Unk_ov002_02112538::Unk_ov002_02112538(s32 a)
-    : Unk_ov002_02110e00(a), unk_CC(0), unk_D0(0), unk_D4(0), unk_D8(0), unk_DC(2), unk_E0(2), unk_E4(1) {
-    unk_3A8.x = 0;
-    unk_3A8.y = 0;
-    unk_3A8.z = 0;
-}
-
-Unk_ov002_02112538::~Unk_ov002_02112538() {}
-
-void Unk_ov002_02112538::vf2() {
-    Unk_ov002_02110e00::vf2();
-    s32 a = 0;
-    s32 b = 0;
-    data_020ffca8->func_020a8700(unk_04, &unk_B4, &unk_C0, &a, &b);
-}
-
-void Unk_ov002_02112538::vf8() {
-    Unk_ov002_02110e00::vf8();
-    unk_D8 = 0;
-    unk_E4 = 1;
-    unk_E0 = data_020ffc5c->unk_00 ? 11 : 2;
-    unk_DC = 0;
-    unk_D4 = 0;
-    unk_CC = 0;
-    unk_D0 = 0;
-    unk_3A8.x = 0;
-    unk_3A8.y = 0;
-    unk_3A8.z = 0;
-    for (s32 i = 0; i < 16; i++) {
-        unk_E8[i].unk_28 = 0;
+void func_ov002_02111d54(Unk_ov002_02112538* p, const Unk_020f3618_14* s) {
+    u32 seq = s->unk_18 & 0xff;
+    if (p->unk_DC == p->unk_E0) {
+        p->unk_D8 = seq - 1;
     }
-}
-
-void Unk_ov002_02112538::vf9(int a) {
-    Unk_ov002_02110e00::vf9(a);
-    Unk_ov002_02110e00_Car* car = unk_4C;
-    if (car->unk_084 != 0) {
+    s32 d;
+    if ((p->unk_D8 & 0x80) && !(seq & 0x80)) {
+        d = (seq | 0x100) - (p->unk_D8 & 0xff);
+    } else {
+        d = seq - (p->unk_D8 & 0xff);
+    }
+    if (d < 0) {
         return;
     }
-    func_ov002_021108fc(this);
-    unk_CC += unk_D0;
-    while (unk_CC > 0x6488) {
-        unk_CC -= 0x6488;
+    if (p->unk_DC != 0) {
+        p->unk_DC -= d;
     }
-    car->unk_2B4 = unk_CC;
+    if (p->unk_DC < 0) {
+        p->unk_DC = 0;
+    }
+    Unk_ov002_02112538_State* e = &p->unk_E8[(p->unk_D4 + d) % 16];
+    e->unk_00 = s->unk_00;
+    e->unk_04 = s->unk_04;
+    e->unk_08 = s->unk_08;
+    e->unk_0C = s->unk_0C.unk_00 & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->unk_0C);
+    e->unk_10 = (s->unk_0C.unk_00 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->unk_10);
+    e->unk_14 = s->unk_0C.unk_04 & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->unk_14);
+    e->unk_18 = (s->unk_0C.unk_04 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->unk_18);
+    e->unk_1C = s->unk_0C.unk_08 & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->unk_1C);
+    e->unk_20 = (s->unk_0C.unk_08 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->unk_20);
+    e->unk_28 = 1;
+    e->unk_29 = 1;
+    e->unk_24 = s->unk_18;
+    u32 f = s->unk_18;
+    u16 h = s->unk_1C;
+    u32 a = h | ((f & 0x20000) >> 1);
+    p->unk_AD = (f & 0x10000) != 0;
+    p->vf10(a << 5);
+}
+
+void Unk_ov002_02112538::vf13() {}
+
+void func_ov002_02111d04(Unk_ov002_02112538* p) {
+    MtxFx43 m;
+    MTX_Identity43(&m);
+    m.m[3][0] = -0x7cffff + p->unk_50 * 0x4000;
+    m.m[3][1] = -0x27fff;
+    m.m[3][2] = -0x7cffff;
+    p->func_ov002_02110bd8(&m);
 }
