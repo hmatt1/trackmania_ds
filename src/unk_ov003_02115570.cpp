@@ -42,7 +42,7 @@ struct BackgroundFaderScreen {
 //   through the graphics manager's setBlendAlpha each frame (updateBackgroundFades). Was Unk_027e0bfc.
 struct BackgroundFader {
     BackgroundFaderScreen screens[2];  // EVIDENCE: [0] main, [1] sub (setBlendAlpha's last argument). Was unk_04.
-    u32 unk_34;  // the graphics manager's vf3 when the backgrounds were last set
+    u32 displayMode;  // EVIDENCE: graphicsManager->getDisplayMode() when showBackground last set a background; the same one is kept only in the same mode. Was unk_34.
 
     BackgroundFader();
     virtual ~BackgroundFader();
@@ -70,7 +70,7 @@ BackgroundFader* backgroundFader;
 
 // The functions come out in the reverse of their order here (the constructor's and destructor's copies last).
 
-BackgroundFader::BackgroundFader() : unk_34(-1) {
+BackgroundFader::BackgroundFader() : displayMode(-1) {
     screens[0].bgLayerA = 2;
     screens[0].bgLayerB = 3;
     screens[0].fadeLeft = 0;
@@ -98,11 +98,11 @@ struct Unk_027e0bfc_Layer {
 //   Was func_ov003_02115b94.
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer) {
     u32 mode = graphicsManager->getDisplayMode();
-    if (bg->shown.ptr != 0 && bg->shown->screenName == key && o->unk_34 == mode && layer == -1) {
+    if (bg->shown.ptr != 0 && bg->shown->screenName == key && o->displayMode == mode && layer == -1) {
         bg->shown->visible = 1;
         return;
     }
-    o->unk_34 = mode;
+    o->displayMode = mode;
     RefPtr<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
         l->removeVisual(bg->shown);

@@ -254,7 +254,7 @@ void NetworkGame::sendUpdate(u32 n) {
         frameSkipped = 1;
     }
     frameCount += n;
-    if (networkLink->unk_00 == 0) {
+    if (networkLink->useWifi == 0) {
         sendStates(n);
     }
 }
@@ -441,7 +441,7 @@ void NetworkGame::startSync() {
 }
 
 u8 NetworkGame::isSynced() {
-    if (networkLink->unk_00 != 0 && syncStateCount > 7) {
+    if (networkLink->useWifi != 0 && syncStateCount > 7) {
         return 1;
     }
     return barriers.update(6);

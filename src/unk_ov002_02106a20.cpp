@@ -286,7 +286,7 @@ struct TrackPiece {
     Unk_0210a098_Vec3 centreOffset;  // EVIDENCE: half the shape's size (in world units) turned by rotation (trackPieceUpdateCentre). Was unk_40.
     Unk_0210a098_Vec3 centre;  // EVIDENCE: the centre in grid cells (model position + centreOffset, / 32, 8, 32); the detail level test measures from it. Was unk_4C.
     fx32 size;  // EVIDENCE: the shape's larger side in cells (fx32), taken off the squared distance in the detail test. Was unk_58.
-    u8 unk_5C;  // NOTE: 0 for the 5-6 ids of s_unk_0212b674[environment], else 1 (trackPieceLoadModel); given to the models' Visual3d cull (0: never culled); raceTrackUpdateDetail ignores the height difference for pieces with 0
+    u8 cull;  // EVIDENCE: given to the models' Visual3d cull (trackPieceLoadModel; 0 for the 5-6 ids of s_unk_0212b674[environment], else 1); raceTrackUpdateDetail ignores the height difference for pieces with 0. Was unk_5C.
     s32 detailLevel;  // EVIDENCE: the level trackPieceSetDetailLevel was given (0 for the near pieces, more by distance). Was unk_60.
     MtxFx43 inverseMatrix;  // EVIDENCE: MTX_Inverse43 of the model's matrix (trackPieceUpdateTransform); given with it to the collision mesh's transformMeshFromOriginal. Was unk_64.
     RefPtr<Visual3d> model;  // EVIDENCE: the visual of modelPath (trackPieceLoadModel). Was unk_94.
@@ -335,7 +335,7 @@ TrackPiece::TrackPiece(u32 id, VecFx32* pos, int c)
       checkpointNumber(0xff),
       position(*pos),
       size(0),
-      unk_5C(1),
+      cull(1),
       detailLevel(0),
       rotation(c),
       collisionEnabled(0),
@@ -360,7 +360,7 @@ TrackPiece::TrackPiece(const TrackPiece& o)
       checkpointNumber(0xff),
       position(o.getUnk28()),
       size(o.size),
-      unk_5C(o.unk_5C),
+      cull(o.cull),
       rotation(o.rotation),
       collisionEnabled(0),
       raised(o.raised),
@@ -656,13 +656,13 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     }
     s32 env = raceSetup->environment;
     GraphicsManagerBase* gfx = Unk_0210a098_gfx();
-    e->unk_5C = 1;
+    e->cull = 1;
     for (int i = 0; i < 6; i++) {
         if (e->id == s_unk_0212b674[env][i]) {
-            e->unk_5C = 0;
+            e->cull = 0;
         }
     }
-    u8 flag = e->unk_5C;
+    u8 flag = e->cull;
     e->model = new (visual3dPool) Visual3d();
     setModel(e->model.ptr, key);
     e->model.ptr->drawOrder = s_unk_0212b650[0];
@@ -742,10 +742,11 @@ extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b) {
     }
 }
 
-// NOTE: turns off the low model's useAmbient/useDiffuse and sets useAlpha to a with alpha 30 (a) or 31: the model's
-//   materials are drawn with polygon alpha 30 (just translucent) when a; the race's detail pass gives 1 to the (up to
-//   3) farthest pieces of detailPieces and 0 to the others. Why those pieces are drawn translucent is not known.
-extern "C" void func_ov002_02108330(TrackPiece* e, bool a) {
+// EVIDENCE: turns off the low model's useAmbient/useDiffuse and sets useAlpha to a with alpha 30 (a) or 31: the
+//   model's materials are drawn with polygon alpha 30 (just translucent) when a; the race's detail pass gives 1 to the
+//   (up to 3) farthest pieces of detailPieces and 0 to the others. Why those pieces are drawn translucent is not
+//   known. Was func_ov002_02108330.
+extern "C" void trackPieceSetLowModelTranslucent(TrackPiece* e, bool a) {
     Visual3d* p = e->lowModel.ptr;
     if (p == 0) {
         return;

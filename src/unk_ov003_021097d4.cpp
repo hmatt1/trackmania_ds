@@ -5,7 +5,7 @@
 // leading to 7, "OptionsControlOptionsButton" 10, "OptionsDisplayOptionsButton" 0xb, "OptionsSoundButton" 9,
 // "OptionsCreditsButton" 0x53, "DeleteCustomButton" 0xd), six shown, the first at y 7, step 26, back to screen 5 (the
 // main menu); its vf8 adds the title "OptionsMenuTitle"; its vf24 refuses to leave while the save tables' func_02041c40
-// is true, as the profile menu's. Leaving for the language select (7) it keeps the language (unk_E8); leaving for the
+// is true, as the profile menu's. Leaving for the language select (7) it keeps the language (languageBefore); leaving for the
 // delete data screen (0xd) it tells it what to delete. The object starts with the copies of its inline functions (D1,
 // vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_021097d4_notes.md. Names are placeholders except where the code shows what a thing
@@ -28,7 +28,7 @@
 //   "OptionsDisplayOptionsButton" (0xb), "OptionsSoundButton" (9), "OptionsCreditsButton" (0x53),
 //   "DeleteCustomButton" (0xd); the main menu's "OptionsButton" leads to it. Was Unk_ov003_02109ab4.
 struct OptionsMenuScreen : FrontEndMenuScreen {
-    s32 unk_E8;  // the language when the language select (screen 7) was entered (-1 none)
+    s32 languageBefore;  // EVIDENCE: textTable->language kept when leaving for the language select (7); coming back with another one starts the save screen (-1: none). Was unk_E8.
 
     OptionsMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
@@ -61,7 +61,7 @@ void deleteDataScreenSetTarget(s32 a, u8 b);
 
 // ---- the unit ----
 
-OptionsMenuScreen::OptionsMenuScreen() : FrontEndMenuScreen(6), unk_E8(-1) {}
+OptionsMenuScreen::OptionsMenuScreen() : FrontEndMenuScreen(6), languageBefore(-1) {}
 
 void OptionsMenuScreen::enter(int arg) {
     graphicsManager->releaseAllMaps();
@@ -71,9 +71,9 @@ void OptionsMenuScreen::enter(int arg) {
     } else if (arg == 0x55) {
         switchMode(0, 6, 1);
     } else if (arg == 7) {
-        // REVISIT: volatile load forces MWCC to load textTable->language into r1 before unk_E8 into r0 (`cmp r0, r1`).
+        // REVISIT: volatile load forces MWCC to load textTable->language into r1 before languageBefore into r0 (`cmp r0, r1`).
         s32 lang = *(volatile s32*)&textTable->language;
-        if (unk_E8 != lang) {
+        if (languageBefore != lang) {
             saveScreenStart(6, 1, 1, 3);
         }
     }
@@ -82,7 +82,7 @@ void OptionsMenuScreen::enter(int arg) {
 void OptionsMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
     if (arg == 7) {
-        unk_E8 = textTable->language;
+        languageBefore = textTable->language;
     } else if (arg == 0xd) {
         deleteDataScreenSetTarget(3, 0xff);
     }

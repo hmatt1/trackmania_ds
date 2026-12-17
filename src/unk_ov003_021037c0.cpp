@@ -7,7 +7,7 @@
 // (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp):
 // RaceDifficultySelectScreen (index 0x5d, race, all six difficulties), PuzzleDifficultySelectScreen (0x5e, puzzle) and
 // PlatformDifficultySelectScreen (0x5f, platform). Its vf25 makes an item per difficulty ("DifficultyPracticeButton" ..
-// "DifficultyExtremeButton", and "DifficultyInsaneButton" while unk_E8 is set); a difficulty the progression tables
+// "DifficultyExtremeButton", and "DifficultyInsaneButton" while insaneOffered is set); a difficulty the progression tables
 // call locked (isDifficultyLocked) leads to 0x95 (Insane is left out instead), choosing it (vf15/vf16 call vf29) shows a
 // message with the medals still needed; the others get a medal mark (unk_30) from the third save table and the place
 // data_ov003_02126e00. vf8 draws the mode's three medal counts; vf23 stores the difficulty in the menu state.
@@ -72,9 +72,9 @@ static const char* Unk_ov003_021037c0_title(MenuState* o);
 //   item leads: 0x60, 0x65, 0x66), backScreen vf28 (makeItems' back screen, 0x5c), showLockedMessage vf29
 //   (chooseItem/onConfirmNoItem on a locked item, 0x95: the medals needed into MessageScreen).
 struct DifficultySelectScreen : FrontEndMenuScreen {
-    u8 unk_E8;  // the sixth difficulty ("DifficultyInsaneButton") is offered
+    u8 insaneOffered;  // EVIDENCE: makeItems adds "DifficultyInsaneButton" while it is set; RaceDifficultySelectScreen's constructor sets it. Was unk_E8.
 
-    DifficultySelectScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
+    DifficultySelectScreen(u32 index) : FrontEndMenuScreen(index), insaneOffered(0) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~DifficultySelectScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
@@ -106,7 +106,7 @@ void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIte
     addDifficultyItem(items, 2, "DifficultyMediumButton");
     addDifficultyItem(items, 3, "DifficultyHardButton");
     addDifficultyItem(items, 4, "DifficultyExtremeButton");
-    if (unk_E8 != 0) {
+    if (insaneOffered != 0) {
         addDifficultyItem(items, 5, "DifficultyInsaneButton");
     }
     p->shownCount = 6;
@@ -285,7 +285,7 @@ struct PlatformDifficultySelectScreen : DifficultySelectScreen {
 };
 
 RaceDifficultySelectScreen::RaceDifficultySelectScreen() : DifficultySelectScreen(0x5d) {
-    unk_E8 = 1;
+    insaneOffered = 1;
 }
 PuzzleDifficultySelectScreen::PuzzleDifficultySelectScreen() : DifficultySelectScreen(0x5e) {}
 PlatformDifficultySelectScreen::PlatformDifficultySelectScreen() : DifficultySelectScreen(0x5f) {}

@@ -57,7 +57,7 @@ void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         b.ptr->addNode(
             makeTextByName(uiFactory, "NetError", FX32_CONST(128), FX32_CONST(78), 1, 1, 0, FX32_CONST(252)));
     } else {
-        const char* ok = networkLink->unk_00 != 0 ? "NetErrorOkWifi" : "NetErrorOk";
+        const char* ok = networkLink->useWifi != 0 ? "NetErrorOkWifi" : "NetErrorOk";
         b.ptr->addNode(
             makeTextByName(uiFactory, ok, FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252)));
         b.ptr->addNode(makeAButton(c, 0x17));

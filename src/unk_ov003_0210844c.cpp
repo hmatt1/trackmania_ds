@@ -76,8 +76,8 @@ struct SendTrackScreen : FrontEndScreen {
     s32 nextPiece;  // EVIDENCE: sendTrackPieces' next piece (twice each, 0..15; piece = nextPiece >> 1). Was unk_74.
     s32 senderId;  // EVIDENCE: the sender's number in the pieces (high byte of the message's index). Was unk_78.
     s32 connectTimer;  // EVIDENCE: frames left to connect (180). Was unk_7C.
-    u32 unk_80;                    // a bit per player that has answered
-    s32 unk_84;
+    u32 answeredPlayers;  // EVIDENCE: a bit per player that answered a piece (message 0x15 from it, sendTrackPieces); 1 (this one) at enter and when sending starts. Was unk_80.
+    s32 unk_84;  // NOTE: -1 at enter; copied to senderId when sending starts (nothing else sets it)
     u16 unk_88;
 
     SendTrackScreen();
@@ -113,7 +113,7 @@ void SendTrackScreen::enter(int arg) {
     done = 0;
     chosenKey = -1;
     connectTimer = 0;
-    unk_80 = 1;
+    answeredPlayers = 1;
     unk_84 = -1;
     unk_88 = 0;
     wirelessLayer->setGgid(0x0080022b);
@@ -227,7 +227,7 @@ void SendTrackScreen::updateScreen(int arg) {
             statusText->setVisible(1);
             statusText->setTextByName("NetShareActive");
             nextPiece = 0;
-            unk_80 = 1;
+            answeredPlayers = 1;
             senderId = n;
             done = 0;
             chosenKey = -1;
@@ -341,7 +341,7 @@ BOOL SendTrackScreen::sendTrackPieces() {
     // REVISIT: the size is a u16 here (sp+2), as it is passed.
     while ((ans = (s32*)networkLink->receive(&from, (u32*)&got)) != 0) {
         if (*ans == 0x15) {
-            unk_80 |= 1 << from;
+            answeredPlayers |= 1 << from;
         }
         networkLink->release();
     }

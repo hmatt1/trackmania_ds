@@ -34,7 +34,7 @@ void NetworkBarrier::start() {
     } else {
         answeredMask |= 1;
     }
-    if (networkLink->unk_00 != 0) {
+    if (networkLink->useWifi != 0) {
         resendFrames = 0x78;
     } else {
         resendFrames = 0x3c;
@@ -57,7 +57,7 @@ u8 NetworkBarrier::update() {
         }
     }
     if (passed == 0 && !networkLink->isHost() && --resendFrames == 0) {
-        if (networkLink->unk_00 != 0) {
+        if (networkLink->useWifi != 0) {
             resendFrames = 0x78;
         } else {
             resendFrames = 0x3c;

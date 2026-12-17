@@ -9,7 +9,7 @@
 
 #include "unk_020065f0.h"
 
-struct Unk_020dd5b8;  // src/unk_020dd5b8.h
+struct VisualContext;  // src/unk_020dd5b8.h
 
 // A pool of blocks of one size (poolAlloc takes a block, poolFree gives one back): chunkBlocks the number of
 // blocks, name its name (the pooled class's: "elVisual3d", ...). Each one is a global its class's file defines.
@@ -37,7 +37,7 @@ extern "C" void poolFree(ObjectPool* pool, void* p, u32 size, u32 b);
 struct Visual : virtual RefCounted {
     u32 visualType;  // EVIDENCE: set by each element class's constructor: 1 Visual3d, 2 Visual2dSprite, 3 Visual2dMap, 4 VisualParticle; the frame code draws by it. Was unk_04.
     u8 drawOrder;  // EVIDENCE: Layer::sortVisuals / sortVisualsStep sort the layer's elements by it (ascending). Was unk_08.
-    Unk_020dd5b8* context;  // EVIDENCE: what the graphics manager made to draw the element (Visual2dSprite::getContext, makeVisual3dContext); deleted by ~Visual and deleteContexts. Was unk_0C.
+    VisualContext* context;  // EVIDENCE: what the graphics manager made to draw the element (Visual2dSprite::getContext, makeVisual3dContext); deleted by ~Visual and deleteContexts. Was unk_0C.
     u8 visible;  // EVIDENCE: 1 from the constructor; the frame code skips the element when clear (MenuNode's show/hide set it). Was unk_10.
 
     Visual();

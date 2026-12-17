@@ -222,7 +222,7 @@ static inline const NNSG3dResName* Unk_matName(const NNSG3dResMdl* mdl, u32 idx)
 }
 
 // What Visual3d::shader points to when the model has lights or a "matt" material: a view of overlay 2's VisualShader
-// (src/unk_ov002_02120bf4.cpp; the DTCM pointer data_027e0b40 is the one being drawn).
+// (src/unk_ov002_02120bf4.cpp; the DTCM pointer drawingShader is the one being drawn).
 // EVIDENCE: see src/unk_ov002_02120bf4.cpp (VisualShader); this is its partial view. Was Unk_020738a0_Src.
 struct VisualShader {
     u8 unk_00[0x1c];
@@ -351,7 +351,7 @@ struct ModelSlot {
 
 // EVIDENCE: the class's pool is named "dsVisual3dContext" (visual3dContextPool, below); the prefix dropped as for
 //   Visual2dSprite. Was dsVisual3dContext.
-struct Visual3dContext : Unk_020dd5b8 {
+struct Visual3dContext : VisualContext {
     Unk_020738a0_PvsH pvsHandle;  // EVIDENCE: the PvsTable handle of the id when it has a .pvs (the constructor). Was unk_04.
     NameId<GraphicsNames> modelId;  // EVIDENCE: the id it was made for; the frame code remakes it when the Visual3d's differs. Was unk_08.
     Visual3d* visual;  // EVIDENCE: the Visual3d it draws (the constructor's p). Was unk_0C.
@@ -677,7 +677,7 @@ void NNS_G3dGlbFlushP_TM(void);
 void NNS_G3dGeSendDL(const void* pDL, u32 size);
 extern MtxFx43 data_027e0b44;
 extern MtxFx43 data_027e0b74;
-extern VisualShader* data_027e0b40;
+extern VisualShader* drawingShader;
 }
 extern "C" GraphicsManager* graphicsManagerObject;
 
@@ -893,7 +893,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
         }
     }
     VisualShader* src = (VisualShader*)c->visual->shader.ptr;
-    data_027e0b40 = src;
+    drawingShader = src;
     if (src != 0 && c->paletteVariant != src->paletteVariant && c->paletteVram != 0 && c->slots[0].loaded) {
         Model* mm = c->paintModel;
         if (mm == 0) {
@@ -905,7 +905,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
                 b = TRUE;
             }
             if (b && mm->fillPaletteVariant(src->paletteVariant, c->paletteVram, c->paletteBuffer, c->paletteSize)) {
-                c->paletteVariant = data_027e0b40->paletteVariant;
+                c->paletteVariant = drawingShader->paletteVariant;
             }
         }
     }

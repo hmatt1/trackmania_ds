@@ -79,7 +79,7 @@ NNS_G3dFuncAnmVisNsBvaDefault kind:bss addr:0x027e08d0
 NNS_G3dFuncAnmMatNsBtpDefault kind:bss addr:0x027e08d4
 NNS_G3dGlb kind:bss addr:0x027e08d8
 NNS_G3dRS kind:bss addr:0x027e0b3c
-data_027e0b40 kind:bss addr:0x027e0b40
+drawingShader kind:bss addr:0x027e0b40
 data_027e0b44 kind:bss addr:0x027e0b44
 data_027e0b74 kind:bss addr:0x027e0b74
 padInput kind:bss addr:0x027e0ba4

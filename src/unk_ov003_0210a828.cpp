@@ -2,8 +2,8 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h). One
-// choice node (unk_5C): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). vf3 shows the
-// player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: unk_58) or 1001; vf5 then
+// choice node (soundModeChoice): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). vf3 shows the
+// player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: confirmed) or 1001; vf5 then
 // writes it to the profile (profileSetSoundMode) and gives the sound object (soundSystem) its output mode (setSoundMode).
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
@@ -44,8 +44,8 @@ Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
 // EVIDENCE: SoundOptionsScreen: screen 9, the options' "OptionsSoundButton": top "FrontEnd/Screen/SoundTopBG",
 //   title "AudioMenuTitle", "SoundModePrefix" ("SoundModeStereo"/"Surround"/"Headphones"). Was Unk_ov003_0210abd0.
 struct SoundOptionsScreen : FrontEndScreen {
-    u8 unk_58;                     // leaving with 1000: write the choice to the profile
-    Unk_Ptr<ChoiceNode> unk_5C;  // the sound mode
+    u8 confirmed;  // EVIDENCE: set on 1000 (cleared on 1001); leave then writes the choice to the profile (profileSetSoundMode). Was unk_58.
+    Unk_Ptr<ChoiceNode> soundModeChoice;  // EVIDENCE: the choice node "SoundModePrefix": "SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones" (profile soundMode). Was unk_5C.
 
     SoundOptionsScreen();
     virtual ~SoundOptionsScreen();
@@ -67,19 +67,19 @@ static inline Profile* Unk_ov003_0210a828_profile() {
     return (Profile*)q->tables[q->profile * 3].table;
 }
 
-SoundOptionsScreen::SoundOptionsScreen() : FrontEndScreen(9), unk_58(0) {}
+SoundOptionsScreen::SoundOptionsScreen() : FrontEndScreen(9), confirmed(0) {}
 
 SoundOptionsScreen::~SoundOptionsScreen() {}
 
 void SoundOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
-    unk_5C->setChoice(Unk_ov003_0210a828_profile()->soundMode);
+    soundModeChoice->setChoice(Unk_ov003_0210a828_profile()->soundMode);
 }
 
 void SoundOptionsScreen::leave(int arg) {
-    if (unk_58 != 0) {
+    if (confirmed != 0) {
         Profile* p = Unk_ov003_0210a828_profile();
-        profileSetSoundMode(p, unk_5C->choice);
+        profileSetSoundMode(p, soundModeChoice->choice);
         int mode = 1;
         switch (p->soundMode) {
         case 1:
@@ -99,11 +99,11 @@ void SoundOptionsScreen::updateScreen(int arg) {
     s32 key = getItemMenu().ptr->update();
     switch (key) {
     case 1000:
-        unk_58 = 1;
+        confirmed = 1;
         goTo(6, 0, 0, 0, 1);
         break;
     case 1001:
-        unk_58 = 0;
+        confirmed = 0;
         goTo(6, 0, 0, 0, 1);
         break;
     }
@@ -113,18 +113,18 @@ void SoundOptionsScreen::updateScreen(int arg) {
 void SoundOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "AudioMenuTitle");
     a.ptr->addNode(toNodePtr(title.get()));
-    unk_5C = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 4, 2, 0, FX32_CONST(128));
-    unk_5C->setLabelByName("SoundModePrefix");
-    unk_5C->addChoiceByName("SoundModeStereo");
-    unk_5C->addChoiceByName("SoundModeSurround");
-    unk_5C->addChoiceByName("SoundModeHeadphones");
-    b.ptr->addNode(choiceNodePtr(unk_5C.ptr));
+    soundModeChoice = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 4, 2, 0, FX32_CONST(128));
+    soundModeChoice->setLabelByName("SoundModePrefix");
+    soundModeChoice->addChoiceByName("SoundModeStereo");
+    soundModeChoice->addChoiceByName("SoundModeSurround");
+    soundModeChoice->addChoiceByName("SoundModeHeadphones");
+    b.ptr->addNode(choiceNodePtr(soundModeChoice.ptr));
     b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
 void SoundOptionsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    unk_5C = (ChoiceNode*)0;
+    soundModeChoice = (ChoiceNode*)0;
 }
 
 #include <nitro/code32.h>

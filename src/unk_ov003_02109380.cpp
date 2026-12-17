@@ -2,9 +2,9 @@
 // translation unit, Thumb code but the copy of the base's vf11 (ARM).
 //
 // The network warning screen: NetworkWarningScreen (index 0x41), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered for (unk_58)
-// and the players the network layer has (unk_5C); vf7 leaves for the network error screen (0x3c) when they change,
-// goes on to unk_58 on 1001 and back to 0x34 (leaving the network game) on 1000.
+// (src/unk_ov003_0211fbb0.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered for (continueScreen)
+// and the players the network layer has (playerMask); vf7 leaves for the network error screen (0x3c) when they change,
+// goes on to continueScreen on 1001 and back to 0x34 (leaving the network game) on 1000.
 // The object starts with the implicit destructor's copies (D1, D0) and the base's vf11 copy (ARM; its vf10 copy is
 // dropped by the link, the one at 0x02101954 comes first), then its functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02109380_notes.md. Names are placeholders except where the code shows what a thing
@@ -38,8 +38,8 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 // EVIDENCE: NetworkWarningScreen: screen 0x41: "NetworkWarningTitle", "NetWarning"; confirm goes on to the screen
 //   it was entered for, back leaves the network game (0x34). Was Unk_ov003_0210963c.
 struct NetworkWarningScreen : FrontEndScreen {
-    s32 unk_58;  // the screen to go on to (vf3's argument)
-    u32 unk_5C;  // the network layer's players when it came (func_02095428)
+    s32 continueScreen;  // EVIDENCE: enter's argument, the screen goTo goes on to on 1001. Was unk_58.
+    u32 playerMask;  // EVIDENCE: networkLink->getPlayerMask() at enter; updateScreen leaves for the network error screen when it changes. Was unk_5C.
 
     NetworkWarningScreen();
     virtual void enter(int arg);
@@ -51,7 +51,7 @@ struct NetworkWarningScreen : FrontEndScreen {
 // the text's height
 static const fx32 s_ys[1] = {FX32_CONST(82)};
 
-NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), unk_58(0x41), unk_5C(0) {}
+NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), continueScreen(0x41), playerMask(0) {}
 
 void NetworkWarningScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* t = uiSpriteTable;
@@ -71,8 +71,8 @@ void NetworkWarningScreen::enter(int arg) {
         linkIconPos.y = FX32_CONST(171);
     }
     FrontEndScreen::enter(arg);
-    unk_5C = networkLink->getPlayerMask();
-    unk_58 = arg;
+    playerMask = networkLink->getPlayerMask();
+    continueScreen = arg;
 }
 
 void NetworkWarningScreen::leave(int arg) {
@@ -80,7 +80,7 @@ void NetworkWarningScreen::leave(int arg) {
 }
 
 void NetworkWarningScreen::updateScreen(int arg) {
-    if (!networkLink->isConnected() || unk_5C != networkLink->getPlayerMask()) {
+    if (!networkLink->isConnected() || playerMask != networkLink->getPlayerMask()) {
         networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
         return;
@@ -88,7 +88,7 @@ void NetworkWarningScreen::updateScreen(int arg) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     if (key == 1001) {
-        goTo(unk_58, 2, 0, 0, 1);
+        goTo(continueScreen, 2, 0, 0, 1);
         return;
     }
     if (key == 1000) {

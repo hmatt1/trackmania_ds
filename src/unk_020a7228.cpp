@@ -25,7 +25,7 @@ struct TriggerMarker {
 //   update (TriggerMarker::updateVisible). Was Unk_020a72a4; its functions were func_020a7258, func_020a7254,
 //   func_020a7250, func_020a7234, func_020a7228.
 struct ChallengeFinishBoxPart : TriggerMarker {
-    Trigger* unk_0C;
+    Trigger* boxTrigger;  // EVIDENCE: the constructor's trigger (the box trigger, as the base's trigger), whose setMarkerVisible(1) the constructor and reset call. Was unk_0C.
 
     ChallengeFinishBoxPart(Trigger* a, int b, int c);
     virtual ~ChallengeFinishBoxPart();
@@ -42,8 +42,8 @@ struct ChallengeFinishBoxPart : TriggerMarker {
 
 ChallengeFinishBoxPart::ChallengeFinishBoxPart(Trigger* a, int b, int c)
     : TriggerMarker(a, b, c, NameId<GraphicsNames>("Misc/Marker/Marker")) {
-    unk_0C = a;
-    unk_0C->setMarkerVisible(1);
+    boxTrigger = a;
+    boxTrigger->setMarkerVisible(1);
 }
 
 ChallengeFinishBoxPart::~ChallengeFinishBoxPart() {}
@@ -56,7 +56,7 @@ void ChallengeFinishBoxPart::onLeave(int i) {}
 
 void ChallengeFinishBoxPart::reset(const MtxFx43* m) {
     place(m);
-    unk_0C->setMarkerVisible(1);
+    boxTrigger->setMarkerVisible(1);
 }
 
 void ChallengeFinishBoxPart::update() {

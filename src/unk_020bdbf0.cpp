@@ -196,10 +196,10 @@ struct RaceResultScreen : MenuScreen {
                         //   leave clears it when a replay was chosen (the screen comes back after it). Was unk_B4.
     u8 replayChosen;    // EVIDENCE: set by the derived leave for "ViewReplayButton". Was unk_B5.
     s32 replayGhost;    // EVIDENCE: the ghost the replay shows (startReplay, the derived leave). Was unk_B8.
-    // NOTE: three times: the race time (modes 1, 3, 7) or, in mode 6, the track's three medal times (addTrackTargets).
-    HudTimer unk_BC;
-    HudTimer unk_110;
-    HudTimer unk_164;
+    // Three times: the race time (modes 1, 3, 7) or, in mode 6, the track's three medal times (addTrackTargets).
+    HudTimer timeOrGoldTimer;  // EVIDENCE: shows raceTime (modes 1, 3, 7), or in mode 6 the track's goldTime (addTrackTargets). Was unk_BC.
+    HudTimer silverTimer;  // EVIDENCE: mode 6: the track's silverTime (addTrackTargets). Was unk_110.
+    HudTimer bronzeTimer;  // EVIDENCE: mode 6: the track's bronzeTime (addTrackTargets). Was unk_164.
     s32 raceTime;       // the race time. EVIDENCE: raceHud->raceTime when the screen opened. Was unk_1B8.
     u32 retries;        // EVIDENCE: raceHud's retriesPanel number ("Retries"), the platform score. Was unk_1BC.
     u32 unlockedBefore; // the open entries (getUnlockedBits) before the race. EVIDENCE: compared after saving to
@@ -419,12 +419,12 @@ void RaceResultScreen::enter(int arg) {
 }
 
 void RaceResultScreen::leave(int arg) {
-    unk_BC.setShown(0);
-    unk_BC.removeSprites();
-    unk_110.setShown(0);
-    unk_110.removeSprites();
-    unk_164.setShown(0);
-    unk_164.removeSprites();
+    timeOrGoldTimer.setShown(0);
+    timeOrGoldTimer.removeSprites();
+    silverTimer.setShown(0);
+    silverTimer.removeSprites();
+    bronzeTimer.setShown(0);
+    bronzeTimer.removeSprites();
     if (replayChosen != 0) {
         freshResult = 0;
     } else {
@@ -503,9 +503,9 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
         Unk_Vec2 pos(data_020ffd40.x + x, data_020ffd40.y);
         Unk_Vec2 at(x + 0x64000, 0x40000);
         a.ptr->addNode(makeEntryNode(m, 139, pos));
-        unk_BC.createSprites(at, mode == 7 ? 1 : 0, 17, 0, 0, 1);
-        unk_BC.setTime(raceTime);
-        unk_BC.setShown(1);
+        timeOrGoldTimer.createSprites(at, mode == 7 ? 1 : 0, 17, 0, 0, 1);
+        timeOrGoldTimer.setTime(raceTime);
+        timeOrGoldTimer.setShown(1);
         break;
     }
     case 8: {
@@ -543,21 +543,21 @@ void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> a) {
         a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
         a.ptr->addNode(makeEntryNode(m, 133, icon));
     } else {
-        unk_BC.createSprites(text, 0, 17, 0, 0, 1);
-        unk_BC.setTime(r->goldTime);
-        unk_BC.setShown(1);
+        timeOrGoldTimer.createSprites(text, 0, 17, 0, 0, 1);
+        timeOrGoldTimer.setTime(r->goldTime);
+        timeOrGoldTimer.setShown(1);
         a.ptr->addNode(makeEntryNode(m, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        unk_110.createSprites(text, 0, 17, 0, 0, 1);
-        unk_110.setTime(r->silverTime);
-        unk_110.setShown(1);
+        silverTimer.createSprites(text, 0, 17, 0, 0, 1);
+        silverTimer.setTime(r->silverTime);
+        silverTimer.setShown(1);
         a.ptr->addNode(makeEntryNode(m, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        unk_164.createSprites(text, 0, 17, 0, 0, 1);
-        unk_164.setTime(r->bronzeTime);
-        unk_164.setShown(1);
+        bronzeTimer.createSprites(text, 0, 17, 0, 0, 1);
+        bronzeTimer.setTime(r->bronzeTime);
+        bronzeTimer.setShown(1);
         a.ptr->addNode(makeEntryNode(m, 133, icon));
     }
 }

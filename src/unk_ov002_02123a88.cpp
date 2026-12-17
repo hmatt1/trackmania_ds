@@ -60,7 +60,8 @@ struct CarRumble {
 
 // What TrackPieceView::unk_94 points to (src/unk_020986dc.cpp); only what this file writes.
 // REVISIT: shader is a VisualShader (src/unk_ov002_02120bf4.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.
-struct Unk_0209d25c_94 : virtual RefCounted {
+// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_0209d25c_94.
+struct Visual3dView : virtual RefCounted {
     u8 unk_04[0x14];
     u8* shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
 };
@@ -68,7 +69,7 @@ struct Unk_0209d25c_94 : virtual RefCounted {
 // An element of overlay 2's 0x0212e598 list; its counted getter is main's (src/unk_020986dc.cpp).
 // (TrackPieceView; was Unk_0209d25c_e598Elem.)
 struct TrackPieceView {
-    RefPtr<Unk_0209d25c_94> getModel();
+    RefPtr<Visual3dView> getModel();
 };
 
 // The race's RetriesPanel at 0x264 (src/unk_020b7f00.h); only the function called here.
@@ -105,7 +106,7 @@ void raceHudShowRetries(RaceHud* p);
 void raceHudShowClock(RaceHud* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
-void trackSceneSetStartModel(TrackScene* p, Unk_0209d25c_94* q);
+void trackSceneSetStartModel(TrackScene* p, Visual3dView* q);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -168,7 +169,7 @@ void EditorTestDrive::restart(BOOL arg) {
         countdownRunning = 0;
         TrackPieceView* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
-            Unk_0209d25c_94* q = e->getModel();
+            Visual3dView* q = e->getModel();
             if (q != 0) {
                 q->shader[4] = 13;
                 q->shader[5] = 0;

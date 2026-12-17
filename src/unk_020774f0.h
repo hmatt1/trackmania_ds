@@ -13,7 +13,7 @@ extern "C" ObjectPool particleContextPool;
 
 // EVIDENCE: the class's pool is named "dsParticleContext" (particleContextPool, src/unk_020774f0.cpp); the prefix
 //   dropped as for Visual2dSprite. Was dsParticleContext.
-struct ParticleContext : Unk_020dd5b8 {
+struct ParticleContext : VisualContext {
     typedef ResourceTable<ModelTable> Table;
 
     Model* model;  // EVIDENCE: the model, while its textures are bound (modelAcquireTextures). Was unk_04.

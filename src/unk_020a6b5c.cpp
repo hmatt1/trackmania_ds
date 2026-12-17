@@ -61,43 +61,43 @@ template <class T>
 ObjectPool Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
 
 struct gaTrigger : Trigger {
-    TriggerPlane unk_80;
-    CameraTriggerPart unk_F4;
+    TriggerPlane plane;  // EVIDENCE: the plane testPoint checks the players' points against (crossedInside), reset from the trigger's matrix, as CheckpointTrigger's. Was unk_80.
+    CameraTriggerPart part;  // EVIDENCE: the CameraTriggerPart testPoint reports enter/stay/leave to (getPart; CameraTriggerHandler::create sets its mode, camera name and FOV lerp). Was unk_F4.
 
-    // REVISIT: CameraTriggerHandler::create reads its part through this; written as &g->unk_F4 the part and the kind swap
+    // REVISIT: CameraTriggerHandler::create reads its part through this; written as &g->part the part and the kind swap
     // callee-saved registers (a value from an inline function counts as given later).
-    CameraTriggerPart* getPart() { return &unk_F4; }
+    CameraTriggerPart* getPart() { return &part; }
 
-    gaTrigger(const char* name, const MtxFx43* m) : Trigger(name, m), unk_80(m), unk_F4(this, name, m) {}
+    gaTrigger(const char* name, const MtxFx43* m) : Trigger(name, m), plane(m), part(this, name, m) {}
     virtual ~gaTrigger() {}
     virtual void setPosition(const VecFx32* v) {
         Trigger::setPosition(v);
-        unk_80.setCenter(v);
-        unk_F4.setPosition(v);
+        plane.setCenter(v);
+        part.setPosition(v);
     }
     virtual void setMatrix(const MtxFx43* m) {
         Trigger::setMatrix(m);
-        unk_F4.setMatrix(m);
+        part.setMatrix(m);
     }
-    virtual void vf4(fx32 s) { unk_80.func_020a68d0(); }
+    virtual void vf4(fx32 s) { plane.func_020a68d0(); }
     virtual void resetPoint(int i, const VecFx32* v) {
-        unk_80.recordSide(i, v);
+        plane.recordSide(i, v);
         insideMask &= ~(1 << i);
     }
     virtual void testPoint(int i, const VecFx32* v) {
         if (enabled) {
             s32 bit = 1 << i;
             u8 b = 0;
-            if (unk_80.crossedInside(v, i, &b)) {
+            if (plane.crossedInside(v, i, &b)) {
                 if (!(insideMask & bit)) {
-                    unk_F4.onEnter(i);
+                    part.onEnter(i);
                     insideMask |= bit;
                 } else {
-                    unk_F4.onStay(i);
+                    part.onStay(i);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                unk_F4.onLeave(i);
+                part.onLeave(i);
             }
         } else {
             insideMask = 0;
@@ -105,12 +105,12 @@ struct gaTrigger : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        unk_80.setFromMatrix(&savedMatrix);
-        unk_F4.reset(&savedMatrix);
+        plane.setFromMatrix(&savedMatrix);
+        part.reset(&savedMatrix);
         insideMask = 0;
     }
-    virtual void update() { unk_F4.update(); }
-    virtual void drawDebug(const MtxFx43* m) { unk_80.drawDebug(m); }
+    virtual void update() { part.update(); }
+    virtual void drawDebug(const MtxFx43* m) { plane.drawDebug(m); }
     virtual u8 isDebugDrawn() { return Unk_020a6b5c_Flag<gaTrigger>::s_unk; }
     virtual void setDebugDrawn(u8 v) { Unk_020a6b5c_Flag<gaTrigger>::s_unk = v; }
 
@@ -201,7 +201,7 @@ BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const Ve
     }
     case 2:
         if (t->has("NewFOV") || !t->has("LERPDuration")) {
-            g->unk_F4.setFovLerp(t->getNumber("NewFOV"), t->getNumber("LERPDuration"));
+            g->part.setFovLerp(t->getNumber("NewFOV"), t->getNumber("LERPDuration"));
         } else {
             delete g;
             g = 0;

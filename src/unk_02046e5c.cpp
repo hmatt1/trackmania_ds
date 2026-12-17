@@ -818,7 +818,7 @@ ObjVramAllocator* GraphicsManager::getObjVram(int i) {
 // 0x01ff842c (0x01ff831c, NitroMain's VBlank handler, and its DMA callback) are another object's. Where the block
 // stands decides where the inline functions' copies it shares with .text code go: a copy is in the section of the
 // first function that needs it and comes after the last one: anywhere from loadAnim to here, the copies the frame
-// code shares with .text code (NameId<GraphicsNames>'s, Unk_020dd5b8's destructor) are .text ones placed
+// code shares with .text code (NameId<GraphicsNames>'s, VisualContext's destructor) are .text ones placed
 // after deleteContexts and makeVisual3dContext, as in the ROM. See docs/2026-12-01_func_01ff8484.md.
 #include <nitro/itcm_begin.h>
 
@@ -946,12 +946,12 @@ void GraphicsManager::drawFrame() {
                         Visual3d* e1 = (Visual3d*)c;
                         Visual3dContext* obj = (Visual3dContext*)e1->context;
                         if (obj != 0 && obj->modelId != e1->modelName.id) {
-                            delete (Unk_020dd5b8*)obj;
+                            delete (VisualContext*)obj;
                             obj = 0;
                         }
                         if (obj == 0) {
                             obj = new (visual3dContextPool) Visual3dContext(e1->modelName, e1);
-                            e1->context = (Unk_020dd5b8*)obj;
+                            e1->context = (VisualContext*)obj;
                         }
                         if (c->visible) {
                             done = drawVisual3dContext(obj, frameCount, currentCamera, !first);
@@ -985,7 +985,7 @@ void GraphicsManager::drawFrame() {
                                 continue;
                             }
                             q = new (affineMapContextPool) Visual2dTileMapContextAffine(&e3->screenName, e3, 0);
-                            e3->context = (Unk_020dd5b8*)q;
+                            e3->context = (VisualContext*)q;
                         }
                         queueAffineMap(q);
                     } else {
@@ -995,7 +995,7 @@ void GraphicsManager::drawFrame() {
                                 continue;
                             }
                             q = new (mapContextPool) Visual2dTileMapContext(&e3->screenName, e3);
-                            e3->context = (Unk_020dd5b8*)q;
+                            e3->context = (VisualContext*)q;
                         }
                         updateTileMap(q);
                     }
@@ -1165,7 +1165,7 @@ void GraphicsManager::setupCamera(Camera* c, Layer* v) {
     VecFx32* p;
     for (i = 0, p = w; i < 2; i++, p++) {
         MTX_MultVec43(p, &r, p);
-        c->unk_10[i] = *p;
+        c->sidePlaneNormals[i] = *p;
     }
 }
 
@@ -2031,7 +2031,7 @@ void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, 
                 if (q == 0) {
                     q = new (spriteContextPool) Visual2dSpriteContextFast(&loadingSprites[i]->cellsName, loadingSprites[i]);
                 }
-                loadingSprites[i]->context = (Unk_020dd5b8*)q;
+                loadingSprites[i]->context = (VisualContext*)q;
                 q->drawSprite();
             }
         }
@@ -2631,7 +2631,7 @@ void GraphicsManager::setMapColor(Visual2dMap* p, u32 i, u16 v) {
     Visual2dTileMapContext* q = (Visual2dTileMapContext*)p->context;
     if (q == 0) {
         q = new (mapContextPool) Visual2dTileMapContext(&p->screenName, p);
-        p->context = (Unk_020dd5b8*)q;
+        p->context = (VisualContext*)q;
     }
     setTileMapColor(q, i, v);
 }
@@ -2664,7 +2664,7 @@ void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
 void GraphicsManager::makeVisual3dContext(Visual3d* p) {
     if (p != 0 && p->context == 0) {
         Visual3dContext* q = new (visual3dContextPool) Visual3dContext(p->modelName, p);
-        p->context = (Unk_020dd5b8*)q;
+        p->context = (VisualContext*)q;
     }
 }
 

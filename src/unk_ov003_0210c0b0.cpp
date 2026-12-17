@@ -3,7 +3,7 @@
 //
 // The share host menu ("NetShareHostTitle" as its title): ShareHostScreen (index 0x48), derived from
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of tracks to send. Entered from screen 0x46 it remembers so
-// (unk_3DC), and its vf27 then gives 0x46, else 0x49. Leaving for 0x49 or 0x46 it hands the current item's record
+// (fromSendTrack), and its vf27 then gives 0x46, else 0x49. Leaving for 0x49 or 0x46 it hands the current item's record
 // number, its unk_14 and its text to screen 0x49 (the data share confirmation, src/unk_ov003_0210c258.cpp) and keeps
 // the record number in data_ov003_02126e0c. Its vf3 always sets 0x38 (the share menu) as the screen to go back to.
 // The object starts with the copies of the inline functions (vf10, vf11), then its Thumb functions in the reverse of
@@ -39,7 +39,7 @@ extern s32 data_ov003_02126e0c;
 //   tracks (FrontEndSavedTrackScreen) to send; hands the chosen one to 0x49 (DataShareConfirmScreen) and keeps it
 //   for SendTrackScreen. Was Unk_ov003_0210c230.
 struct ShareHostScreen : FrontEndSavedTrackScreen {
-    u8 unk_3DC;  // entered from screen 0x46
+    u8 fromSendTrack;  // EVIDENCE: enter's argument is 0x46 (SendTrackScreen); backScreen then gives 0x46, else 0x49. Was unk_3DC.
 
     ShareHostScreen();
     virtual ~ShareHostScreen();
@@ -64,14 +64,14 @@ static Unk_Vec2 data_ov003_02126e30(FX32_CONST(128), FX32_CONST(163));
 static Unk_Vec2 data_ov003_02126e10(FX32_CONST(152), FX32_CONST(163));
 static int Unk_ov003_0210c0b0_unused1[4];
 
-ShareHostScreen::ShareHostScreen() : FrontEndSavedTrackScreen(0x48), unk_3DC(0) {
+ShareHostScreen::ShareHostScreen() : FrontEndSavedTrackScreen(0x48), fromSendTrack(0) {
     unk_E8 = 0;
 }
 
 ShareHostScreen::~ShareHostScreen() {}
 
 void ShareHostScreen::enter(int arg) {
-    unk_3DC = arg == 0x46;
+    fromSendTrack = arg == 0x46;
     FrontEndSavedTrackScreen::enter(arg);
     prevScreen = 0x38;
     layout.backScreen = prevScreen;
@@ -94,5 +94,5 @@ void ShareHostScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 int ShareHostScreen::vf27() {
-    return unk_3DC ? 0x46 : 0x49;
+    return fromSendTrack ? 0x46 : 0x49;
 }

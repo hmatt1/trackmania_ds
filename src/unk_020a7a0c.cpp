@@ -90,14 +90,14 @@ struct NetworkRace : RaceState {
     s32 endCountdown;  // EVIDENCE: in rounds mode set to ~15 s when a player's best time improves, counted down and shown by NetworkPanel::setEndCountdown; at its end an unfinished local player retires. Was unk_50.
     s32 savedCameraKind;  // EVIDENCE: cameraManagerGetMainKind at the finish; restart switches back to it. Was unk_54.
     u8 unk_58;
-    u8 unk_59;
+    u8 restartAllowed;  // EVIDENCE: canRestart returns it (as HotSeatRace's): set on enter, cleared when the time runs out, the local player retires or finishes a points game. Was unk_59.
     u8 waitingForPlayers;  // EVIDENCE: set on entering; the countdown starts once networkGame->isSynced(). Was unk_5A.
-    u8 unk_5B;
+    u8 inFinishView;  // EVIDENCE: set at the finish with the finish camera (4, switching disabled) and the menu open; restart then switches back to savedCameraKind, closes the menu and clears it. Was unk_5B.
     u8 pointsMode;  // EVIDENCE: modes 0 (rounds) and 2 (championship): NetworkPanel::create's points flag, setScore from networkGame->points; no time limit. Was unk_5C.
     u8 timerRunning;  // EVIDENCE: set by onStart (the countdown's end); timeLeft only counts down while it is set. Was unk_5D.
     u8 connectionLost;  // EVIDENCE: set when networkLink->isConnected() fails: the car audio fades, then networkLink->end() and state 60. Was unk_5E.
-    u8 unk_5F;
-    u8 unk_60;
+    u8 localPlayerDone;  // EVIDENCE: set when the local player is done (retire; the finish in a points game); update then ends the race once networkGame's allDone; restart does nothing while it is set. Was unk_5F.
+    u8 finishHandled;  // EVIDENCE: set when update handled the local player's finish (finish time, HUD, camera) so it runs once; restart clears it. Was unk_60.
     u8 roundsMode;  // EVIDENCE: mode 0 ("NetRoundMode") only: the end countdown runs after a best time. Was unk_61.
 
     NetworkRace();
@@ -105,7 +105,7 @@ struct NetworkRace : RaceState {
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void restart(BOOL arg);
-    virtual BOOL canRestart() { return unk_59; }
+    virtual BOOL canRestart() { return restartAllowed; }
     virtual void onStart();
 
     // EVIDENCE: hides the HUD, NetworkPanel::showRetired, finish time 0x7fffffff, no more pausing; PauseScreen
@@ -141,8 +141,8 @@ NetworkRace::NetworkRace() : RaceState(0x27) {
     timeLeft = 0;
     endCountdown = 0;
     unk_58 = 0;
-    unk_59 = 1;
-    unk_5B = 0;
+    restartAllowed = 1;
+    inFinishView = 0;
     pointsMode = 0;
     connectionLost = 0;
     roundsMode = 0;
@@ -151,13 +151,13 @@ NetworkRace::NetworkRace() : RaceState(0x27) {
 void NetworkRace::enter(int arg) {
     if (arg == 35) {
         unk_58 = 0;
-        unk_59 = 1;
+        restartAllowed = 1;
         waitingForPlayers = 1;
         timerRunning = 0;
         connectionLost = 0;
-        unk_60 = 0;
-        unk_5F = 0;
-        unk_5B = 0;
+        finishHandled = 0;
+        localPlayerDone = 0;
+        inFinishView = 0;
         NetworkGameSettings* c = &networkGame->settings;
         switch (c->mode) {
         case 0:
@@ -200,7 +200,7 @@ void NetworkRace::enter(int arg) {
 }
 
 void NetworkRace::restart(BOOL arg) {
-    if (unk_5F) {
+    if (localPlayerDone) {
         return;
     }
     if (!arg && checkpointsPassed == 0) {
@@ -208,12 +208,12 @@ void NetworkRace::restart(BOOL arg) {
     }
     RaceState::restart(arg);
     RaceHud* race = raceHud;
-    if (unk_5B || arg) {
-        if (unk_5B || arg) {
+    if (inFinishView || arg) {
+        if (inFinishView || arg) {
             countdownRunning = 1;
         }
         countdownStep = -1;
-        if (!waitingForPlayers && !unk_60 && pointsMode) {
+        if (!waitingForPlayers && !finishHandled && pointsMode) {
             playerManagerStartAll(playerManager);
             countdownRunning = 0;
         } else {
@@ -227,13 +227,13 @@ void NetworkRace::restart(BOOL arg) {
         }
         func_ov002_0210e908(Counter(race));
         Counter(race)->setShown(1);
-        unk_60 = 0;
-        if (unk_5B) {
+        finishHandled = 0;
+        if (inFinishView) {
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 1);
             cameraManagerSwitchTo(q, savedCameraKind, 1);
             raceHudSetMenuOpen(race, 0, 0, 1);
-            unk_5B = 0;
+            inFinishView = 0;
         } else if (pointsMode) {
             Hud(race)->resetBestTimes();
         }
@@ -245,8 +245,8 @@ void NetworkRace::restart(BOOL arg) {
 inline void NetworkRace::func_reset() {
     SoundStop();
     playerManagerGetLocalPlayer(playerManager)->vf6();
-    unk_5F = 0;
-    unk_5B = 0;
+    localPlayerDone = 0;
+    inFinishView = 0;
     timerRunning = 0;
     countdownRunning = 0;
     unk_58 = 0;
@@ -294,14 +294,14 @@ void NetworkRace::update(int arg) {
         }
         if (timeLeft < 0) {
             timeLeft = 0;
-            unk_59 = 0;
+            restartAllowed = 0;
             func_reset();
         }
         Hud(race)->setTimeLeft(timeLeft);
     }
     if (finished) {
         void* q = cameraManager;
-        if (!unk_60) {
+        if (!finishHandled) {
             e->vf6();
             e->setFinishTime(race->raceTime & ~31);
             Counter(race)->setTime(e->finishTime);
@@ -311,12 +311,12 @@ void NetworkRace::update(int arg) {
             savedCameraKind = cameraManagerGetMainKind(q);
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
-            unk_60 = 1;
-            unk_5B = 1;
+            finishHandled = 1;
+            inFinishView = 1;
             if (pointsMode) {
                 e->done = 1;
-                unk_5F = 1;
-                unk_59 = 0;
+                localPlayerDone = 1;
+                restartAllowed = 0;
             }
         }
     }
@@ -347,7 +347,7 @@ void NetworkRace::update(int arg) {
             }
         }
     }
-    if (unk_5F && s->allDone) {
+    if (localPlayerDone && s->allDone) {
         func_reset();
     }
     RaceState::update(arg);
@@ -371,6 +371,6 @@ void NetworkRace::retire() {
     e->done = 1;
     e->setFinishTime(0x7fffffff);
     raceTrack->pauseAllowed = 0;
-    unk_5F = 1;
-    unk_59 = 0;
+    localPlayerDone = 1;
+    restartAllowed = 0;
 }

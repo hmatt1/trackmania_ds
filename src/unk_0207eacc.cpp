@@ -27,10 +27,10 @@ void flushTileMap(Visual2dTileMapContext* p);
 void updateTileMap(Visual2dTileMapContext* p);
 void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h);
 void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h);
-BOOL wrapRect(Visual2dTileMapContext* p, Unk_02080778_R* r);
-BOOL wrapPosition(Visual2dTileMapContext* p, Unk_02080778_P* pt);
-int getUpdateRects(Visual2dTileMapContext* p, Unk_02080778_R* r);
-int splitRect(Visual2dTileMapContext* p, Unk_02080778_R* r);
+BOOL wrapRect(Visual2dTileMapContext* p, MapRect* r);
+BOOL wrapPosition(Visual2dTileMapContext* p, MapPoint* pt);
+int getUpdateRects(Visual2dTileMapContext* p, MapRect* r);
+int splitRect(Visual2dTileMapContext* p, MapRect* r);
 BOOL clampPosition(Visual2dTileMapContext* p);
 void setTileMapColor(Visual2dTileMapContext* p, int i, u16 v);
 void hideTileMap(Visual2dTileMapContext* p);
@@ -218,9 +218,9 @@ void setTileMapColor(Visual2dTileMapContext* p, int i, u16 v) {
 BOOL clampPosition(Visual2dTileMapContext* p) {
     int n = 0;
     Visual2dMap* e = p->map;
-    Unk_02080778_P* q = (Unk_02080778_P*)&e->posX;
-    s32 x = q->unk_00;
-    s32 y = q->unk_04;
+    MapPoint* q = (MapPoint*)&e->posX;
+    s32 x = q->x;
+    s32 y = q->y;
     if (e->wrapX == 2) {
         if (x <= 0) {
             n++;
@@ -246,9 +246,9 @@ BOOL clampPosition(Visual2dTileMapContext* p) {
         }
     }
     if (n != 0) {
-        Unk_02080778_P* q2 = (Unk_02080778_P*)&e->posX;
-        q2->unk_00 = x;
-        q2->unk_04 = y;
+        MapPoint* q2 = (MapPoint*)&e->posX;
+        q2->x = x;
+        q2->y = y;
         if (n == 2) {
             return FALSE;
         }
@@ -258,115 +258,115 @@ BOOL clampPosition(Visual2dTileMapContext* p) {
 
 // EVIDENCE: splits the view rectangle r[1] where it crosses the map r[0]'s edges into r[2..] (edge flags 1, 2, 4,
 //   8); returns the rectangle count. Was func_0207fba0.
-int splitRect(Visual2dTileMapContext* p, Unk_02080778_R* r) {
-    Unk_02080778_R* v = &r[1];
-    Unk_02080778_R* q = &r[2];
+int splitRect(Visual2dTileMapContext* p, MapRect* r) {
+    MapRect* v = &r[1];
+    MapRect* q = &r[2];
     int n = 1;
-    if (v->unk_10 <= r->unk_08) {
+    if (v->bottom <= r->top) {
         return n;
     }
-    if (v->unk_08 >= r->unk_10) {
+    if (v->top >= r->bottom) {
         return n;
     }
-    if (v->unk_0C <= r->unk_04) {
+    if (v->right <= r->left) {
         return n;
     }
-    if (v->unk_04 >= r->unk_0C) {
+    if (v->left >= r->right) {
         return n;
     }
     int m = 0;
-    if (v->unk_10 > r->unk_10 + 0x7000) {
-        q->unk_00 = 8;
-        q->unk_04 = v->unk_04;
-        q->unk_08 = r->unk_10;
-        q->unk_0C = v->unk_0C;
-        q->unk_10 = v->unk_10;
+    if (v->bottom > r->bottom + 0x7000) {
+        q->edges = 8;
+        q->left = v->left;
+        q->top = r->bottom;
+        q->right = v->right;
+        q->bottom = v->bottom;
         q++;
-        v->unk_10 = r->unk_10;
+        v->bottom = r->bottom;
         m++;
         n += 2;
-    } else if (v->unk_08 < r->unk_08) {
-        q->unk_00 = 4;
-        q->unk_04 = v->unk_04;
-        q->unk_08 = v->unk_08;
-        q->unk_0C = v->unk_0C;
-        q->unk_10 = r->unk_08 - 0x1000;
+    } else if (v->top < r->top) {
+        q->edges = 4;
+        q->left = v->left;
+        q->top = v->top;
+        q->right = v->right;
+        q->bottom = r->top - 0x1000;
         q++;
-        v->unk_08 = r->unk_08;
+        v->top = r->top;
         m++;
         n += 2;
     }
-    if (v->unk_04 < r->unk_04) {
-        q->unk_00 = 1;
-        q->unk_04 = v->unk_04;
-        q->unk_08 = v->unk_08;
-        q->unk_0C = r->unk_04;
-        q->unk_10 = v->unk_10;
+    if (v->left < r->left) {
+        q->edges = 1;
+        q->left = v->left;
+        q->top = v->top;
+        q->right = r->left;
+        q->bottom = v->bottom;
         q++;
-        v->unk_04 = r->unk_04;
+        v->left = r->left;
         if (m != 0) {
-            r[2].unk_04 = r->unk_04 - 0x1000;
+            r[2].left = r->left - 0x1000;
         }
         m++;
         n += 2;
-    } else if (v->unk_0C > r->unk_0C) {
-        q->unk_00 = 2;
-        q->unk_04 = r->unk_0C;
-        q->unk_08 = v->unk_08;
-        q->unk_0C = v->unk_0C;
-        q->unk_10 = v->unk_10;
+    } else if (v->right > r->right) {
+        q->edges = 2;
+        q->left = r->right;
+        q->top = v->top;
+        q->right = v->right;
+        q->bottom = v->bottom;
         q++;
-        v->unk_0C = r->unk_0C;
+        v->right = r->right;
         if (m != 0) {
-            r[2].unk_0C = r->unk_0C;
+            r[2].right = r->right;
         }
         m++;
         n += 2;
     }
     if (m > 1) {
-        q->unk_00 = r[2].unk_00 | r[3].unk_00;
-        r[4].unk_04 = r[3].unk_04;
-        r[4].unk_08 = r[2].unk_08;
-        r[4].unk_0C = r[3].unk_0C;
-        r[4].unk_10 = r[2].unk_10;
+        q->edges = r[2].edges | r[3].edges;
+        r[4].left = r[3].left;
+        r[4].top = r[2].top;
+        r[4].right = r[3].right;
+        r[4].bottom = r[2].bottom;
     }
     return n;
 }
 
 // EVIDENCE: the map and the view's rectangles (r[0], r[1], split by splitRect) from the clamped and wrapped
 //   position. Was func_0207faa8.
-int getUpdateRects(Visual2dTileMapContext* p, Unk_02080778_R* r) {
+int getUpdateRects(Visual2dTileMapContext* p, MapRect* r) {
     Visual2dMap* e = p->map;
     BOOL in = clampPosition(p);
     // REVISIT: the element's position read through a pointer to it (unk_14/unk_18 are probably one struct)
-    Unk_02080778_P* q = (Unk_02080778_P*)&e->posX;
-    Unk_02080778_P pt(*q);
-    Unk_02080778_R* v = &r[1];
+    MapPoint* q = (MapPoint*)&e->posX;
+    MapPoint pt(*q);
+    MapRect* v = &r[1];
     if (in) {
         wrapPosition(p, &pt);
-        r[0].unk_00 = 0;
-        r[0].unk_04 = 0;
-        r[0].unk_08 = 0;
-        r[0].unk_0C = p->width << 12;
-        r[0].unk_10 = p->height << 12;
-        v->unk_00 = 0;
-        v->unk_04 = pt.unk_00 & ~0x7fff;
-        v->unk_08 = pt.unk_04 & ~0x7fff;
-        v->unk_0C = v->unk_04 + 0x108000;
-        v->unk_10 = v->unk_08 + 0xc8000;
+        r[0].edges = 0;
+        r[0].left = 0;
+        r[0].top = 0;
+        r[0].right = p->width << 12;
+        r[0].bottom = p->height << 12;
+        v->edges = 0;
+        v->left = pt.x & ~0x7fff;
+        v->top = pt.y & ~0x7fff;
+        v->right = v->left + 0x108000;
+        v->bottom = v->top + 0xc8000;
         return splitRect(p, r);
     }
-    v->unk_00 = 0;
-    v->unk_04 = pt.unk_00;
-    v->unk_08 = pt.unk_04;
-    v->unk_0C = v->unk_04 + 0x108000;
-    v->unk_10 = v->unk_08 + 0xc8000;
+    v->edges = 0;
+    v->left = pt.x;
+    v->top = pt.y;
+    v->right = v->left + 0x108000;
+    v->bottom = v->top + 0xc8000;
     return 2;
 }
 
 // EVIDENCE: for an axis in mode 1 wraps the position into the map (modulo its size); TRUE when it did.
 //   Was func_0207f99c.
-BOOL wrapPosition(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
+BOOL wrapPosition(Visual2dTileMapContext* p, MapPoint* pt) {
     Visual2dMap* e = p->map;
     s32 w = p->width;
     s32 h = p->height;
@@ -374,30 +374,30 @@ BOOL wrapPosition(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
     s32 H = h * 0x1000;
     BOOL r = FALSE;
     if (e->wrapX == 1) {
-        if (pt->unk_00 >= W) {
+        if (pt->x >= W) {
             r = TRUE;
-            while (pt->unk_00 >= W) {
-                pt->unk_00 -= W;
+            while (pt->x >= W) {
+                pt->x -= W;
             }
         }
-        if (pt->unk_00 < 0) {
+        if (pt->x < 0) {
             r = TRUE;
-            while (pt->unk_00 < 0) {
-                pt->unk_00 += W;
+            while (pt->x < 0) {
+                pt->x += W;
             }
         }
     }
     if (e->wrapY == 1) {
-        if (pt->unk_04 >= H) {
+        if (pt->y >= H) {
             r = TRUE;
-            while (pt->unk_04 >= H) {
-                pt->unk_04 -= H;
+            while (pt->y >= H) {
+                pt->y -= H;
             }
         }
-        if (pt->unk_04 < 0) {
+        if (pt->y < 0) {
             r = TRUE;
-            while (pt->unk_04 < 0) {
-                pt->unk_04 += H;
+            while (pt->y < 0) {
+                pt->y += H;
             }
         }
     }
@@ -406,36 +406,36 @@ BOOL wrapPosition(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
 
 // EVIDENCE: moves a rectangle past an edge to the map's other side (mode 1); TRUE when it is off a non-wrapping
 //   map (mode 0), which flushTileMap then clears. Was func_0207f8c4.
-BOOL wrapRect(Visual2dTileMapContext* p, Unk_02080778_R* r) {
+BOOL wrapRect(Visual2dTileMapContext* p, MapRect* r) {
     Visual2dMap* e = p->map;
-    s32 dx = r->unk_0C - r->unk_04;
-    s32 dy = r->unk_10 - r->unk_08;
+    s32 dx = r->right - r->left;
+    s32 dy = r->bottom - r->top;
     s32 w = p->width * 0x1000;
     s32 h = p->height * 0x1000;
     if (e->wrapX == 0) {
-        if (r->unk_00 & 3) {
+        if (r->edges & 3) {
             return TRUE;
         }
     } else if (e->wrapX == 1) {
-        if (r->unk_00 & 2) {
-            r->unk_04 = 0;
-            r->unk_0C = dx;
-        } else if (r->unk_00 & 1) {
-            r->unk_04 = w - dx;
-            r->unk_0C = w;
+        if (r->edges & 2) {
+            r->left = 0;
+            r->right = dx;
+        } else if (r->edges & 1) {
+            r->left = w - dx;
+            r->right = w;
         }
     }
     if (e->wrapY == 0) {
-        if (r->unk_00 & 0xc) {
+        if (r->edges & 0xc) {
             return TRUE;
         }
     } else if (e->wrapY == 1) {
-        if (r->unk_00 & 8) {
-            r->unk_08 = 0;
-            r->unk_10 = dy;
-        } else if (r->unk_00 & 4) {
-            r->unk_08 = h - dy;
-            r->unk_10 = h;
+        if (r->edges & 8) {
+            r->top = 0;
+            r->bottom = dy;
+        } else if (r->edges & 4) {
+            r->top = h - dy;
+            r->bottom = h;
         }
     }
     return FALSE;
@@ -587,12 +587,12 @@ void updateTileMap(Visual2dTileMapContext* p) {
             showTileMap(p);
             dirty = TRUE;
         }
-        Unk_02080778_P* q = (Unk_02080778_P*)&p->map->posX;
-        Unk_02080778_P pos(*q);
+        MapPoint* q = (MapPoint*)&p->map->posX;
+        MapPoint pos(*q);
         BOOL moved;
-        if (pos.unk_00 >> 12 != p->lastX >> 12) {
+        if (pos.x >> 12 != p->lastX >> 12) {
             moved = TRUE;
-        } else if (pos.unk_04 >> 12 != p->lastY >> 12) {
+        } else if (pos.y >> 12 != p->lastY >> 12) {
             moved = TRUE;
         } else {
             moved = FALSE;
@@ -605,37 +605,37 @@ void updateTileMap(Visual2dTileMapContext* p) {
             dirty = FALSE;
         }
         if (dirty) {
-            p->unk_D4 = 0;
+            p->offMap = 0;
             if (p->map->fullScreen) {
                 p->rectCount = 2;
-                p->rects[0].unk_08 = 0;
-                p->rects[0].unk_04 = 0;
-                p->rects[0].unk_0C = 0x100000;
-                p->rects[0].unk_10 = 0x100000;
-                p->rects[1].unk_08 = 0;
-                p->rects[1].unk_04 = 0;
-                p->rects[1].unk_0C = 0x100000;
-                p->rects[1].unk_10 = 0x100000;
+                p->rects[0].top = 0;
+                p->rects[0].left = 0;
+                p->rects[0].right = 0x100000;
+                p->rects[0].bottom = 0x100000;
+                p->rects[1].top = 0;
+                p->rects[1].left = 0;
+                p->rects[1].right = 0x100000;
+                p->rects[1].bottom = 0x100000;
                 p->tileX = p->tileY = 0;
                 p->bgOffset = 0;
             } else {
                 p->rectCount = getUpdateRects(p, p->rects);
                 if (p->rectCount == 1) {
                     p->rectCount++;
-                    p->unk_D4 = (p->rects[1].unk_10 > p->rects[0].unk_08 && p->rects[1].unk_08 < p->rects[0].unk_10 &&
-                                 p->rects[1].unk_0C > p->rects[0].unk_04 && p->rects[1].unk_04 < p->rects[0].unk_0C)
+                    p->offMap = (p->rects[1].bottom > p->rects[0].top && p->rects[1].top < p->rects[0].bottom &&
+                                 p->rects[1].right > p->rects[0].left && p->rects[1].left < p->rects[0].right)
                                     ? 0
                                     : 1;
                 }
-                Unk_02080778_P* q2 = (Unk_02080778_P*)&e->posX;
-                Unk_02080778_P pt(*q2);
+                MapPoint* q2 = (MapPoint*)&e->posX;
+                MapPoint pt(*q2);
                 wrapPosition(p, &pt);
-                s32 x = pt.unk_00;
-                s32 y = pt.unk_04;
+                s32 x = pt.x;
+                s32 y = pt.y;
                 int ox = x >> 12 & 7;
                 int oy = y >> 12 & 7;
                 p->tileX = x >> 15;
-                p->tileY = pt.unk_04 >> 15;
+                p->tileY = pt.y >> 15;
                 p->bgOffset = Unk_bgOfs(ox, oy);
             }
             graphicsManagerObject->queueTileMapCopy((u32)p);
@@ -656,8 +656,8 @@ void flushTileMap(Visual2dTileMapContext* p) {
     Visual2dMap* e = p->map;
     GraphicsManager* gm = graphicsManagerObject;
     if (e->fullScreen) {
-        Unk_02080778_P* o = (Unk_02080778_P*)&e->scrollX;
-        *p->offsetReg = Unk_bgOfs(o->unk_00 >> 12, o->unk_04 >> 12);
+        MapPoint* o = (MapPoint*)&e->scrollX;
+        *p->offsetReg = Unk_bgOfs(o->x >> 12, o->y >> 12);
     } else {
         *p->offsetReg = p->bgOffset;
     }
@@ -700,15 +700,15 @@ void flushTileMap(Visual2dTileMapContext* p) {
     for (u32 i = 1; i < p->rectCount; i++) {
         // REVISIT: the rectangles' address as a byte offset, only so that it is computed after the loop's guard as in
         // the ROM (p->rects or &p->rects[0] there is computed before it or folded).
-        Unk_02080778_R* rs = (Unk_02080778_R*)((u8*)p + 0x68);
-        int dx = (p->rects[i].unk_04 >> 15) - p->tileX;
-        int dy = (p->rects[i].unk_08 >> 15) - p->tileY;
-        int w = (p->rects[i].unk_0C - p->rects[i].unk_04) >> 15;
-        int h = (p->rects[i].unk_10 - p->rects[i].unk_08) >> 15;
-        if (wrapRect(p, &rs[i]) || p->unk_D4) {
+        MapRect* rs = (MapRect*)((u8*)p + 0x68);
+        int dx = (p->rects[i].left >> 15) - p->tileX;
+        int dy = (p->rects[i].top >> 15) - p->tileY;
+        int w = (p->rects[i].right - p->rects[i].left) >> 15;
+        int h = (p->rects[i].bottom - p->rects[i].top) >> 15;
+        if (wrapRect(p, &rs[i]) || p->offMap) {
             releaseTiles(p, dx, dy, w, h);
         } else {
-            placeTiles(p, sd, p->rects[i].unk_04 >> 15, p->rects[i].unk_08 >> 15, dx, dy, w, h);
+            placeTiles(p, sd, p->rects[i].left >> 15, p->rects[i].top >> 15, dx, dy, w, h);
         }
     }
     if (gm->waitForVBlank) {
@@ -745,9 +745,9 @@ void flushTileMap(Visual2dTileMapContext* p) {
         DC_FlushRange(p->placed, 0x800);
         MI_DmaCopy16(3, p->placed, p->vramScreen, 0x800);
     }
-    Unk_02080778_P* q = (Unk_02080778_P*)&e->posX;
-    p->lastX = q->unk_00;
-    p->lastY = q->unk_04;
+    MapPoint* q = (MapPoint*)&e->posX;
+    p->lastX = q->x;
+    p->lastY = q->y;
     int bg = e->bgLayer;
     if (bg <= 3) {
         GX_SetVisiblePlane(1 << bg | GX_GetVisiblePlane());

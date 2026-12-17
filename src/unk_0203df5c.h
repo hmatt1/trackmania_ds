@@ -19,14 +19,17 @@ struct Visual;  // src/unk_020578d4.h
 
 // A camera: the ITCM code (GraphicsManager::setupCamera) makes the projection from aspect..farClip, fovSin/fovCos
 // (NNS_G3dGlbPerspectiveW's aspect, near, far, sine and cosine of the field of view) and the view from matrix (rows 1
-// and 3 are the up vector and the position, row 2 + row 3 the target), and writes unk_10 from fov and a layer's slope.
+// and 3 are the up vector and the position, row 2 + row 3 the target), and writes sidePlaneNormals from fov and a layer's slope.
 // EVIDENCE: the projection's parameters and the view matrix, as above (src/unk_02046e5c.cpp setupCamera, 0x01ff8484); the
 //   layers hold one each (Layer::camera). Was Unk_020538ec.
 struct Camera : virtual RefCounted {
     fx32 aspect;    // EVIDENCE: NNS_G3dGlbPerspectiveW's aspect; 0x1555 (4/3) by default. Was unk_04.
     fx32 nearClip;  // EVIDENCE: its near plane; 0x19a (0.1) by default. Was unk_08.
     fx32 farClip;   // EVIDENCE: its far plane; 0x190000 (400) by default. Was unk_0C.
-    VecFx32 unk_10[2];
+    // EVIDENCE: the normals of the left and right side planes of the view (setupCamera turns the x axis by +-half the
+    //   horizontal field of view, then by matrix); sbc_tm.c's drawRenderObj skips a model whose bounding sphere is
+    //   behind either (its TMCamera view). Was unk_10.
+    VecFx32 sidePlaneNormals[2];
     MtxFx43 matrix;  // EVIDENCE: the view: func_01ff8484 builds the look-at from its rows. Was unk_28.
     s32 fov;         // EVIDENCE: the field of view in fx32 degrees (0x3c000: 60), set by setFov. Was unk_58.
     fx32 fovSin;     // EVIDENCE: the sine of fov / 2, NNS_G3dGlbPerspectiveW's fovySin. Was unk_5C.

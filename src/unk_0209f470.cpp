@@ -25,15 +25,16 @@ struct Unk_0209f5b8_Col {
     Unk_0209f5b8_Col() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
 };
 
+// EVIDENCE: a partial view of TrackScene (src/unk_ov002_02120bf4.cpp). Was Unk_0209f470_027e0bb8.
 // REVISIT: a view of trackScene (src/unk_02091efc.cpp and others declare parts of the class; no header). The
 // constructor loads the four words and then stores them, which only an inline function returning the value gives
 // (an assignment of the member, or of a reference to it, loads and stores word by word).
-struct Unk_0209f470_027e0bb8 {
+struct TrackSceneView {
     u8 unk_00[0x5c];
-    Unk_0209f5b8_Col unk_5C;
-    Unk_0209f5b8_Col getUnk5C() { return unk_5C; }
+    Unk_0209f5b8_Col groundColor;  // See src/unk_ov002_02120bf4.cpp (TrackScene). Was unk_5C.
+    Unk_0209f5b8_Col getGroundColor() { return groundColor; }  // Was getUnk5C.
 };
-extern Unk_0209f470_027e0bb8* trackScene;
+extern TrackSceneView* trackScene;
 
 // ---- the unit ----
 
@@ -43,7 +44,7 @@ extern Unk_0209f470_027e0bb8* trackScene;
 //   Workbench sessions 20261123-000950, 20261210-141258/141300: made once by trackSceneLoad (f2563, f5065); its
 //   hasCustomDraw, update and draw ran from drawVisualParticles every drawn frame of the race and the editor.
 struct GroundParticles : ParticleSystem {
-    Unk_0209f5b8_Col unk_14;
+    Unk_0209f5b8_Col color;  // EVIDENCE: trackScene's groundColor (the constructor); draw gives it to every quad (G3_Color). Was unk_14.
 
     GroundParticles(const char* name);
     virtual ~GroundParticles();
@@ -54,7 +55,7 @@ struct GroundParticles : ParticleSystem {
 
 GroundParticles::GroundParticles(const char* name) {
     graphicsManager->loadModel(NameId<GraphicsNames>(name), 0);
-    unk_14 = trackScene->getUnk5C();
+    color = trackScene->getGroundColor();
 }
 
 GroundParticles::~GroundParticles() {}
@@ -81,7 +82,7 @@ void GroundParticles::draw(VecFx32* right, VecFx32* up) {
         h = 0x2000;
     }
     fx32 y = 0xf9a - h;
-    GXRgb c = GX_RGB(unk_14.r / 132, unk_14.g / 132, unk_14.b / 132);
+    GXRgb c = GX_RGB(color.r / 132, color.g / 132, color.b / 132);
     G3_PopMtx(1);
     for (int i = 0; i < 5; i++) {
         for (int j = 0; j < 5; j++) {

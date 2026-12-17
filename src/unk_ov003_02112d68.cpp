@@ -250,7 +250,7 @@ void NetworkLobbyScreen::enter(int arg) {
             g->playerCars[i] = 0;
         }
     }
-    networkLink->unk_00 = 0;
+    networkLink->useWifi = 0;
     menuStateSetRaceMode(menuState, 2);
     switch (lobbyMode) {
         case 1:

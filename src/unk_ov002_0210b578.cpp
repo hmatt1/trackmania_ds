@@ -113,10 +113,10 @@ struct Unk_ov002_0210ba58_Item {
 //   Unk_ov002_0210ba58.
 struct FineSmokeEmitter : ParticleSystem {
     Unk_ov002_0210ba58_Item unk_14[4];
-    SmallRandom unk_54;
-    s32 unk_58;
-    s32 unk_5C;
-    u32 unk_60;
+    SmallRandom random;  // EVIDENCE: the random generator (nextInRange) for the particles' places near the wheel and their colour tints. Was unk_54.
+    s32 nextParticle;  // EVIDENCE: the particle fineSmokeEmitterSpawn shows next (0..3, then the next one). Was unk_58.
+    s32 spawnCounter;  // EVIDENCE: counts fineSmokeEmitterSpawn's calls; a particle is shown at the 10th, then 0. Was unk_5C.
+    u32 liveMask;  // EVIDENCE: a bit per particle shown (fineSmokeEmitterSpawn sets, fineSmokeEmitterUpdate clears when it fades); isHidden when 0. Was unk_60.
 
     FineSmokeEmitter();
     virtual ~FineSmokeEmitter();
@@ -135,7 +135,7 @@ static inline GXRgb makeColor(fx32 r, fx32 g, fx32 b) {
     return (r / 132) | ((g / 132) << 5) | ((b / 132) << 10);
 }
 
-FineSmokeEmitter::FineSmokeEmitter() : unk_58(0), unk_5C(0), unk_60(0) {
+FineSmokeEmitter::FineSmokeEmitter() : nextParticle(0), spawnCounter(0), liveMask(0) {
     TrackScene* env = trackScene;
     fx32 r = env->diffuseR;
     fx32 g = env->diffuseG;
@@ -159,9 +159,9 @@ FineSmokeEmitter::FineSmokeEmitter() : unk_58(0), unk_5C(0), unk_60(0) {
         p.visible = 0;
         p.u0 = p.v0 = 0;
         p.u1 = p.v1 = FX32_ONE;
-        fx32 cb = (fx32)(((fx64)b * unk_54.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
-        fx32 cg = (fx32)(((fx64)g * unk_54.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
-        fx32 cr = (fx32)(((fx64)r * unk_54.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
+        fx32 cb = (fx32)(((fx64)b * random.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
+        fx32 cg = (fx32)(((fx64)g * random.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
+        fx32 cr = (fx32)(((fx64)r * random.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
         p.color = GX_RGB(cr / 132, cg / 132, cb / 132);
         p.angle = 0;
         p.polyid = i + 10;
@@ -180,7 +180,7 @@ void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on) {
     if (on) {
         fineSmokeEmitterSpawn(self);
     }
-    if (self->unk_60 == 0) {
+    if (self->liveMask == 0) {
         return;
     }
     vel.x = FX_Mul(vel.x, 0x66);
@@ -194,7 +194,7 @@ void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on) {
         }
         if (p.size > 0x3800 || p.alpha < 2) {
             p.visible = 0;
-            self->unk_60 &= ~(1 << i);
+            self->liveMask &= ~(1 << i);
         } else {
             if (item.age % 3 == 0) {
                 p.alpha--;
@@ -211,27 +211,27 @@ void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on) {
     }
 }
 
-// EVIDENCE: hides the 4 particles and clears the live mask unk_60. Was func_ov002_0210b7b4.
+// EVIDENCE: hides the 4 particles and clears the live mask liveMask. Was func_ov002_0210b7b4.
 void fineSmokeEmitterReset(FineSmokeEmitter* self) {
     for (u32 i = 0; i < 4; i++) {
         self->particles[i].visible = 0;
     }
-    self->unk_60 = 0;
+    self->liveMask = 0;
 }
 
 // EVIDENCE: every 10th call shows the next of the 4 particles at a random place near the wheel (size 205,
 //   alpha 21). Was func_ov002_0210b680.
 void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
-    self->unk_5C++;
-    if (self->unk_5C < 10) {
+    self->spawnCounter++;
+    if (self->spawnCounter < 10) {
         return;
     }
-    s32 idx = self->unk_58;
+    s32 idx = self->nextParticle;
     Unk_ov002_0210ba58_Item& item = self->unk_14[idx];
     Particle& p = self->particles[idx];
-    item.pos = Vec(self->unk_54.nextInRange(data_ov002_0212e50c.x, data_ov002_0212e500.x),
-                   self->unk_54.nextInRange(data_ov002_0212e50c.y, data_ov002_0212e500.y),
-                   self->unk_54.nextInRange(data_ov002_0212e50c.z, data_ov002_0212e500.z));
+    item.pos = Vec(self->random.nextInRange(data_ov002_0212e50c.x, data_ov002_0212e500.x),
+                   self->random.nextInRange(data_ov002_0212e50c.y, data_ov002_0212e500.y),
+                   self->random.nextInRange(data_ov002_0212e50c.z, data_ov002_0212e500.z));
     item.pos.y -= 0x266;
     item.age = item.pos.x & 15;
     p.x = item.pos.x;
@@ -240,9 +240,9 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
     p.size = 205;
     p.visible = 1;
     p.alpha = 21;
-    self->unk_60 |= 1 << self->unk_58;
-    self->unk_58 = (self->unk_58 + 1) % 4;
-    self->unk_5C = 0;
+    self->liveMask |= 1 << self->nextParticle;
+    self->nextParticle = (self->nextParticle + 1) % 4;
+    self->spawnCounter = 0;
 }
 
 // EVIDENCE: a new VisualParticle with this emitter as its system and "particles/finesmoke" as its texture
@@ -260,5 +260,5 @@ VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self) {
 }
 
 BOOL FineSmokeEmitter::isHidden() {
-    return unk_60 == 0;
+    return liveMask == 0;
 }

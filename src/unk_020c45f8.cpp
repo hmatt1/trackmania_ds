@@ -27,7 +27,8 @@ struct EditorUi {
 };
 
 // The overlay-2 track object (src/unk_020052cc.cpp has more of it); only what this file reads.
-struct Unk_020c45f8_Track {
+// EVIDENCE: a partial view of RaceTrack (src/unk_ov002_021134b8.cpp). Was Unk_020c45f8_Track.
+struct RaceTrackView {
     u8 unk_0000[4];
     u8 trackInfoLapCount;  // trackInfo.lapCount. See src/unk_ov002_021134b8.cpp. Was unk_0004.
     u8 unk_0005[0x2498 - 5];
@@ -37,12 +38,12 @@ struct Unk_020c45f8_Piece;
 
 extern "C" {
 extern EditorUi* editorUi;
-extern Unk_020c45f8_Track* raceTrack;
+extern RaceTrackView* raceTrack;
 void editorUiBlinkMeter(EditorUi* p, int arg);
 void editorUiShowHelp(EditorUi* p, int a, int b);
-Unk_020c45f8_Piece* raceTrackGetStart(Unk_020c45f8_Track* p);
-u32 raceTrackCountStarts(Unk_020c45f8_Track* p);
-s32 raceTrackCountFinishes(Unk_020c45f8_Track* p);
+Unk_020c45f8_Piece* raceTrackGetStart(RaceTrackView* p);
+u32 raceTrackCountStarts(RaceTrackView* p);
+s32 raceTrackCountFinishes(RaceTrackView* p);
 BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* p);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -80,7 +81,7 @@ TrackCheckScreen::TrackCheckScreen() : MenuScreen(0x6e), result(0) {}
 
 void TrackCheckScreen::enter(int arg) {
     result = 1;
-    Unk_020c45f8_Track* t = raceTrack;
+    RaceTrackView* t = raceTrack;
     Unk_020c45f8_Piece* piece = raceTrackGetStart(t);
     if (piece == 0) {
         result = 2;

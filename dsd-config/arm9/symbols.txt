@@ -2236,7 +2236,7 @@ _ZN15GraphicsManager17getMaterialColorsEmP7FxColorS1_S1_ kind:function(thumb,siz
 _ZN15GraphicsManager17setMaterialColorsEmh7FxColorS0_S0_ kind:function(thumb,size=0xb8) addr:0x02049c78
 _ZN15GraphicsManager14setDisplayModeEi kind:function(thumb,size=0xe00) addr:0x02049d30
 _ZN15GraphicsManager14deleteContextsEv kind:function(thumb,size=0x8c) addr:0x0204ab30
-_ZN12Unk_020dd5b8D0Ev kind:function(thumb,size=0x14) addr:0x0204abbc
+_ZN13VisualContextD0Ev kind:function(thumb,size=0x14) addr:0x0204abbc
 _ZN15GraphicsManager10getObjVramEi kind:function(thumb,size=0x10) addr:0x0204abd0
 _ZN15GraphicsManager13getObjPaletteEi kind:function(thumb,size=0x10) addr:0x0204abe0
 _ZN15GraphicsManager12getBgPaletteEi kind:function(thumb,size=0x14) addr:0x0204abf0
@@ -2363,7 +2363,7 @@ charToGlyph kind:function(thumb,size=0x240) addr:0x0204e580
 _ZN19GraphicsManagerBaseD1Ev kind:function(thumb,size=0x1c) addr:0x0204e7c0
 _ZN19GraphicsManagerBaseD0Ev kind:function(thumb,size=0x28) addr:0x0204e7dc
 _ZN21GraphicsManagerHolderI19GraphicsManagerBaseED0Ev kind:function(thumb,size=0x20) addr:0x0204e804
-_ZN12Unk_020dd5b8D1Ev kind:function(thumb,size=0xc) addr:0x0204e824
+_ZN13VisualContextD1Ev kind:function(thumb,size=0xc) addr:0x0204e824
 _ZN21GraphicsManagerHolderI19GraphicsManagerBaseED1Ev kind:function(thumb,size=0x14) addr:0x0204e830
 _ZNSt13__vec_deleterImSaImEE15reallocate_copyEm kind:function(thumb,size=0x88) addr:0x0204e844
 _ZNSt13__vec_deleterI13ResourceEntryI15MapPaletteTableESaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x0204e8cc
@@ -6334,7 +6334,7 @@ data_020dd458 kind:data(any) addr:0x020dd458
 data_020dd45c kind:data(any) addr:0x020dd45c
 data_020dd460 kind:data(any) addr:0x020dd460
 _ZTV15GraphicsManager kind:data(any) addr:0x020dd464
-_ZTV12Unk_020dd5b8 kind:data(any) addr:0x020dd5b8
+_ZTV13VisualContext kind:data(any) addr:0x020dd5b8
 _ZTV19GraphicsManagerBase kind:data(any) addr:0x020dd5c8
 _ZTV21GraphicsManagerHolderI19GraphicsManagerBaseE kind:data(any) addr:0x020dd714
 _ZZSt4sortISt15__wrap_iteratorISt6vectorI15SpriteSortEntrySaIS2_EEPS2_EEvT_S7_E7shuffle_0 kind:data(any) addr:0x020dd724

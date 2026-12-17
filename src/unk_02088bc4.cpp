@@ -30,7 +30,7 @@ struct Visual2dSpriteContextFast;
 
 // EVIDENCE: the class of the pool affineMapContextPool, named "dsVisual2dTileMapContextAffine" here; its BG is an
 //   affine one (G2S_SetBG2Affine in drawAffineMap). Was Unk_02089b20.
-struct Visual2dTileMapContextAffine : Unk_020dd5b8 {
+struct Visual2dTileMapContextAffine : VisualContext {
     NameId<MapNames> mapName;  // EVIDENCE: the map's name (the constructor's first argument). Was unk_04.
     ResourceHandle<MapScreenTable> screenHandle;  // EVIDENCE: ResourceTable<MapScreenTable>::get. Was unk_08.
     ResourceHandle<MapCharTable> charsHandle;  // EVIDENCE: ResourceTable<MapCharTable>::get. Was unk_0C.

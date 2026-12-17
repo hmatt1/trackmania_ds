@@ -136,7 +136,7 @@ static inline BOOL NNS_G2dCellHasBR(const NNSG2dCellData* pCell) { return (BOOL)
 // EVIDENCE: the class of the pool spriteContextPool, named "dsVisual2dSpriteContextFast" here; what
 //   Visual2dSprite::getContext makes: it loads the sprite's "animation", "cells", "char" and "palette" resources and
 //   writes its OAM entries (drawSprite). Was Unk_02084368.
-struct Visual2dSpriteContextFast : Unk_020dd5b8 {
+struct Visual2dSpriteContextFast : VisualContext {
     typedef Resource<SpriteNames> Obj;
 
     ResourceHandle<SpriteAnimTable> animationHandle;  // "animation"  // EVIDENCE: ResourceTable<SpriteAnimTable>::get of animationName. Was unk_04.

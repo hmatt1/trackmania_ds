@@ -74,7 +74,7 @@ inline Visual2dSpriteContextFast* Visual2dSprite::getContext() {
     Visual2dSpriteContextFast* p = (Visual2dSpriteContextFast*)context;  // the base's context holds what the graphics manager made
     if (p == 0) {
         p = new (spriteContextPool) Visual2dSpriteContextFast(&cellsName, this);
-        context = (Unk_020dd5b8*)p;
+        context = (VisualContext*)p;
     }
     return p;
 }

@@ -1,9 +1,9 @@
 // Overlay 2, 0x0210f0e8..0x0210f770 (.text), 0x0212d254..0x0212d264 (.data): one translation unit, all ARM code.
 //
 // TriggerMarker (vtable 0x0212d254): the base of the box trigger's marker (src/unk_020a7228.cpp derives
-// ChallengeFinishBoxPart from it; src/unk_ov002_0211e7ac.cpp holds one). Its constructor makes a model (unk_04, a Visual3d with
+// ChallengeFinishBoxPart from it; src/unk_ov002_0211e7ac.cpp holds one). Its constructor makes a model (model, a Visual3d with
 // the id it is given), places it with a matrix (place: the rows normalized) and puts it in the first layer; the
-// destructor takes it out. updateVisible shows it as the trigger's (unk_08) flag bit 2 says. The functions come in
+// destructor takes it out. updateVisible shows it as the trigger's (trigger) flag bit 2 says. The functions come in
 // the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -38,8 +38,8 @@ extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13Grap
 //   model's matrix/position, from ChallengeFinishBoxTrigger's setMatrix/setPosition (were func_ov002_0210f0e8,
 //   func_ov002_0210f104).
 struct TriggerMarker {
-    RefPtr<Visual3d> unk_04;
-    Trigger* unk_08;
+    RefPtr<Visual3d> model;  // EVIDENCE: the Visual3d the constructor makes for the id and puts in the first layer; place and the setters move it, updateVisible shows it. Was unk_04.
+    Trigger* trigger;  // EVIDENCE: the constructor's trigger; updateVisible shows the model as its markerVisible says. Was unk_08.
 
     // REVISIT: c is the matrix place() puts the model at; int keeps the name the main module's
     // src/unk_020a7228.cpp calls.
@@ -65,22 +65,22 @@ static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
 }
 
 TriggerMarker::TriggerMarker(Trigger* a, int b, int c, NameId<GraphicsNames> id) {
-    unk_08 = a;
-    unk_04 = new (visual3dPool) Visual3d();
-    _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(unk_04, id);
+    trigger = a;
+    model = new (visual3dPool) Visual3d();
+    _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(model, id);
     place((const MtxFx43*)c);
-    application->getLayer(0)->addVisual(unk_04);
+    application->getLayer(0)->addVisual(model);
 }
 
 TriggerMarker::~TriggerMarker() {
-    application->getLayer(0)->removeVisual(unk_04);
-    unk_04 = (Visual3d*)0;
+    application->getLayer(0)->removeVisual(model);
+    model = (Visual3d*)0;
 }
 
 // REVISIT: returning the flag gives the ROM's registers (the value in r0); src/unk_020a7228.cpp declares it void.
 u8 TriggerMarker::updateVisible() {
-    u8 shown = unk_08->markerVisible;
-    unk_04->visible = shown;
+    u8 shown = trigger->markerVisible;
+    model->visible = shown;
     return shown;
 }
 
@@ -88,8 +88,8 @@ u8 TriggerMarker::updateVisible() {
 // from being inlined (as in src/unk_0203ff90.cpp).
 #pragma auto_inline off
 void TriggerMarker::place(const MtxFx43* m) {
-    MI_CpuCopyFast(m, &unk_04->matrix, sizeof(MtxFx43));
-    VecFx32* rows = (VecFx32*)&unk_04->matrix;
+    MI_CpuCopyFast(m, &model->matrix, sizeof(MtxFx43));
+    VecFx32* rows = (VecFx32*)&model->matrix;
     Unk_ov002_0210f624_normalize(&rows[0]);
     Unk_ov002_0210f624_normalize(&rows[1]);
     Unk_ov002_0210f624_normalize(&rows[2]);
@@ -97,12 +97,12 @@ void TriggerMarker::place(const MtxFx43* m) {
 #pragma auto_inline reset
 
 void triggerMarkerSetPosition(TriggerMarker* p, const VecFx32* v) {
-    VecFx32* t = (VecFx32*)p->unk_04->matrix.m[3];
+    VecFx32* t = (VecFx32*)p->model->matrix.m[3];
     t->x = v->x;
     t->y = v->y;
     t->z = v->z;
 }
 
 void triggerMarkerSetMatrix(TriggerMarker* p, const MtxFx43* m) {
-    MI_CpuCopyFast(m, &p->unk_04->matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(m, &p->model->matrix, sizeof(MtxFx43));
 }

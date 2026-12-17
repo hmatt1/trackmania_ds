@@ -125,13 +125,15 @@ struct VisualShader : virtual RefCounted {
     static void operator delete(void* p, size_t size) { poolFree(&visualShaderPool, p, size, size); }
 };
 
-struct Unk_027e0bb8_9C_0C {
-    virtual ~Unk_027e0bb8_9C_0C();
+// See src/unk_020dd5b8.h (VisualContext). Was Unk_027e0bb8_9C_0C.
+struct VisualContext {
+    virtual ~VisualContext();
 };
 
-struct Unk_027e0bb8_9C : virtual RefCounted {
+// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h); the start piece's model. Was Unk_027e0bb8_9C.
+struct Visual3dView : virtual RefCounted {
     u8 unk_04[0x08];
-    Unk_027e0bb8_9C_0C* unk_0C;
+    VisualContext* context;  // See src/unk_020578d4.h (Visual). Was unk_0C.
     u8 unk_10[0x08];
     RefPtr<VisualShader> shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
     void setShader(VisualShader* p) { shader = p; }
@@ -229,11 +231,11 @@ struct TrackScene {
     FxColor material0Ambient;  // EVIDENCE: setMaterialColors(0, ...)'s ambient (GraphicsManager::materialAmbient[0]); numbers 3..5. Was unk_2C.
     FxColor material0Diffuse;  // EVIDENCE: setMaterialColors(0, ...)'s diffuse (materialDiffuse[0]); numbers 6..8; FineSmokeEmitter tints by it. Was unk_3C.
     FxColor material0Specular;  // EVIDENCE: setMaterialColors(0, ...)'s specular (materialSpecular[0]); numbers 9..11. Was unk_4C.
-    FxColor unk_5C;  // NOTE: config/tracks entry's numbers 12..14; nothing here reads it
+    FxColor groundColor;  // EVIDENCE: config/tracks entry's numbers 12..14; GroundParticles (src/unk_0209f470.cpp) takes it as the vertex colour of its ground quads. Was unk_5C.
     FxColor material1Ambient;  // EVIDENCE: setMaterialColors(1, ...)'s ambient (materialAmbient[1]); numbers 15..17. Was unk_6C.
     FxColor material1Diffuse;  // EVIDENCE: setMaterialColors(1, ...)'s diffuse (materialDiffuse[1]); numbers 18..20. Was unk_7C.
     FxColor material1Specular;  // EVIDENCE: setMaterialColors(1, ...)'s specular (materialSpecular[1]); numbers 21..23. Was unk_8C.
-    RefPtr<Unk_027e0bb8_9C> startModel;  // EVIDENCE: the start piece's model (trackSceneSetStartModel; RaceState::updateCountdown lights its VisualShader per countdown step). Was unk_9C.
+    RefPtr<Visual3dView> startModel;  // EVIDENCE: the start piece's model (trackSceneSetStartModel; RaceState::updateCountdown lights its VisualShader per countdown step). Was unk_9C.
     RefPtr<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
     Unk_027e0bb8_Vec unk_A4;
     Unk_02005a3c backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
@@ -600,9 +602,9 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
                 self->material0Specular.r = val.getNumber(9);
                 self->material0Specular.g = val.getNumber(10);
                 self->material0Specular.b = val.getNumber(11);
-                self->unk_5C.r = val.getNumber(12);
-                self->unk_5C.g = val.getNumber(13);
-                self->unk_5C.b = val.getNumber(14);
+                self->groundColor.r = val.getNumber(12);
+                self->groundColor.g = val.getNumber(13);
+                self->groundColor.b = val.getNumber(14);
                 self->material1Ambient.r = val.getNumber(15);
                 self->material1Ambient.g = val.getNumber(16);
                 self->material1Ambient.b = val.getNumber(17);
@@ -624,12 +626,12 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
 
 // EVIDENCE: keeps q, the start piece's model (getModel of raceTrack's startPiece; the editor passes its start piece's)
 //   in startModel and gives it a VisualShader (13, 0, 0 when raceTrack->replayMode is 0). Was func_ov002_02120d64.
-extern "C" void trackSceneSetStartModel(TrackScene* self, Unk_027e0bb8_9C* q) {
+extern "C" void trackSceneSetStartModel(TrackScene* self, Visual3dView* q) {
     self->startModel = q;
     if (self->startModel != 0) {
         if (self->startModel->shader == 0) {
-            delete self->startModel->unk_0C;
-            self->startModel->unk_0C = 0;
+            delete self->startModel->context;
+            self->startModel->context = 0;
             VisualShader* p = new VisualShader();
             self->startModel->setShader(p);
         }

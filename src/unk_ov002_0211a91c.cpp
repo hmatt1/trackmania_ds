@@ -644,7 +644,7 @@ static inline void Unk_0212e5c0_placeTimes(RaceHud* p) {
 static inline void Unk_0212e5c0_netIcon(RaceHud* p, UiFactory* m) {
     NetworkLink* net = networkLink;
     if (net->isConnected()) {
-        u32 kind = net->unk_00 ? 15 : 7;
+        u32 kind = net->useWifi ? 15 : 7;
         p->netIcon = makeEntryNode(m, kind, data_ov002_0212e5cc);
         p->bottomTree->addNode(p->netIcon);
         p->netIconFrame = getSpriteEntry(m, kind)->selectedCell;

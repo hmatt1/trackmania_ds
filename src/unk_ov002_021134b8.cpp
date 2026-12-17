@@ -38,10 +38,11 @@ struct Unk_ov002_0212e598_Node {
     MtxFx43 matrix;  // See src/unk_020559dc.h (Visual3d). Was unk_20.
 };
 
-// What TrackPieceView::getModel gives (src/unk_020986dc.cpp's Unk_0209d25c_94); only what is used here.
-struct Unk_ov002_0212e598_94 : virtual RefCounted {
+// What TrackPieceView::getModel gives (src/unk_020986dc.cpp's Visual3dView, a Visual3d); only what is used here.
+// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_ov002_0212e598_94.
+struct Visual3dView : virtual RefCounted {
     u8 unk_04[4];
-    u8 unk_08;
+    u8 drawOrder;  // See src/unk_020578d4.h (Visual). Was unk_08.
     u8 unk_09[0x86 - 0x09];
     u8 useAnimFrame : 1;  // See src/unk_020559dc.h (Visual3d). Was unk_86_0.
     u8 shadowVolume : 1;  // See src/unk_020559dc.h. Was unk_86_1.
@@ -64,7 +65,7 @@ struct TrackPiece {
     u8 unk_40[0xc];
     VecFx32 centre;  // See src/unk_ov002_02106a20.cpp. Was unk_4C.
     fx32 size;  // See src/unk_ov002_02106a20.cpp. Was unk_58.
-    u8 unk_5C;
+    u8 cull;  // See src/unk_ov002_02106a20.cpp. Was unk_5C.
     u8 unk_5D[0x94 - 0x5d];
     Unk_ov002_0212e598_Node* model;  // See src/unk_ov002_02106a20.cpp. Was unk_94.
     u8 unk_98[4];
@@ -81,7 +82,7 @@ struct TrackPiece {
 // REVISIT: the pieces are read through a cast to it.
 // (TrackPieceView, src/unk_020986dc.cpp; was Unk_0209d25c_e598Elem.)
 struct TrackPieceView {
-    RefPtr<Unk_ov002_0212e598_94> getModel();
+    RefPtr<Visual3dView> getModel();
 };
 
 static inline TrackPieceView* Unk_ov002_0212e598_elem(TrackPiece* e) {
@@ -295,14 +296,14 @@ BOOL trackPieceIsFinish(TrackPiece* e);
 BOOL trackPieceIsStart(TrackPiece* e);
 void trackPieceGetGridPos(TrackPiece* e, s32* x, s32* y, s32* z);
 void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a);
-void func_ov002_02108330(TrackPiece* e, int a);
+void trackPieceSetLowModelTranslucent(TrackPiece* e, int a);
 void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b);
 void trackPieceSetDupCollision(TrackPiece* e, int a);
 void trackPieceSetCollision(TrackPiece* e, int a);
 u8* rotateShapeGrid(u8 turn, Unk_ov002_0212e598_Info* info);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
-void trackSceneSetStartModel(Unk_ov002_0212e598_Bb8* p, Unk_ov002_0212e598_94* q);
+void trackSceneSetStartModel(Unk_ov002_0212e598_Bb8* p, Visual3dView* q);
 void trackSceneUpdate(Unk_ov002_0212e598_Bb8* p);
 void playerManagerResetAll(Unk_ov002_0212e598_Players* p);
 Unk_ov002_0212e598_Item* cameraManagerGetCamera(Unk_ov002_0212e598_Bac* p, s32 i);
@@ -1132,7 +1133,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
         last = p->pieceCount - 1;
         for (s32 i = 0; i < 9; i++) {
             if (p->detailPieces[i] != 0) {
-                func_ov002_02108330(p->detailPieces[i], 0);
+                trackPieceSetLowModelTranslucent(p->detailPieces[i], 0);
             }
         }
         memset(p->detailPieces, 0, sizeof(p->detailPieces));
@@ -1172,7 +1173,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
             if (dy < 0) {
                 dy = -dy;
             }
-            if (dy < lim || e->unk_5C == 0) {
+            if (dy < lim || e->cull == 0) {
                 far = FALSE;
             }
         }
@@ -1246,12 +1247,12 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
 void raceTrackAddDetailPiece(RaceTrack* p, TrackPiece* e, u32 d) {
     BOOL flag = Unk_ov002_0212e598_elem(e)->getModel()->cull;
     if (!flag) {
-        Unk_ov002_0212e598_elem(e)->getModel()->unk_08 = 0x22;
+        Unk_ov002_0212e598_elem(e)->getModel()->drawOrder = 0x22;
         return;
     }
     for (s32 i = 0; i < 9; i++) {
         if (p->detailPieces[i] == e) {
-            func_ov002_02108330(e, 0);
+            trackPieceSetLowModelTranslucent(e, 0);
             p->detailPieces[i] = 0;
             p->detailDistances[i] = 0;
             break;
@@ -1276,7 +1277,7 @@ void raceTrackAddDetailPiece(RaceTrack* p, TrackPiece* e, u32 d) {
     if (found) {
         return;
     }
-    func_ov002_02108330(p->detailPieces[j], 0);
+    trackPieceSetLowModelTranslucent(p->detailPieces[j], 0);
     p->detailPieces[j] = e;
     p->detailDistances[j] = d;
 }
@@ -1330,7 +1331,7 @@ void raceTrackSetDetailLevels(RaceTrack* p) {
         }
         if (best != -1) {
             used[best] = 1;
-            func_ov002_02108330(p->detailPieces[best], 1);
+            trackPieceSetLowModelTranslucent(p->detailPieces[best], 1);
             if (++n <= 2) {
                 more = TRUE;
             }
@@ -1391,14 +1392,14 @@ void raceTrackSetPieces(RaceTrack* p, TrackPiece** list, BOOL fill) {
         for (s32 j = 0; j < 127; j++) {
             if (list[j] != 0 && list[j]->id == 0x39) {
                 p->pieces[p->pieceCount++] = list[j];
-                func_ov002_02108330(list[j], 0);
+                trackPieceSetLowModelTranslucent(list[j], 0);
             }
         }
     }
     for (s32 j = 0; j < 127; j++) {
         if (list[j] != 0 && (!mode2 || list[j]->id != 0x39)) {
             p->pieces[p->pieceCount++] = list[j];
-            func_ov002_02108330(list[j], 0);
+            trackPieceSetLowModelTranslucent(list[j], 0);
         }
     }
     if (fill) {

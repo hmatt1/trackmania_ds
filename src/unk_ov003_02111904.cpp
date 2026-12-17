@@ -286,7 +286,7 @@ void makeLinkIcon(FrontEndScreen* p) {
     NetworkLink* n = networkLink;
     if (n->isConnected() || p->linkIconAlways) {
         u32 kind;
-        if (n->unk_00 != 0) {
+        if (n->useWifi != 0) {
             if (p->unk_2E != 0) {
                 kind = 15;
             } else {

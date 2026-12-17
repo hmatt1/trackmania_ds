@@ -27,12 +27,12 @@
 
 // ---- the unit ----
 
-// REVISIT: unk_88 is set by vf25 and cleared when vf4 leaves.
+// REVISIT: fadingOut is set by vf25 and cleared when vf4 leaves.
 // EVIDENCE: CreditsScreen: screen 0x53, the options' "OptionsCreditsButton": top "FrontEnd/Screen/CreditsTopBG",
 //   bottom "FrontEnd/Screen/CreditsBottomBG", its texts from the script "config/credits" (table "credits"), on
 //   ScrollingTextScreen. Was Unk_ov003_0210af94.
 struct CreditsScreen : ScrollingTextScreen {
-    u8 unk_88;  // fading out to leave
+    u8 fadingOut;  // EVIDENCE: set by onScrolledToEnd (brightnessFadeToWhite); update waits for the fade, then goes to backScreen and clears it. Was unk_88.
 
     CreditsScreen();
     virtual ~CreditsScreen();
@@ -72,16 +72,16 @@ struct Unk_ov003_0210abf0_Text {
 extern "C" TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign,
                                        s32 valign, fx32 width);
 
-CreditsScreen::CreditsScreen() : ScrollingTextScreen(0x53), unk_88(0) {}
+CreditsScreen::CreditsScreen() : ScrollingTextScreen(0x53), fadingOut(0) {}
 
 CreditsScreen::~CreditsScreen() {}
 
 void CreditsScreen::update(int arg) {
-    if (unk_88 != 0) {
+    if (fadingOut != 0) {
         if (brightnessFade->fading == 0) {
             StateMachine* m = stateMachine;
             m->setNextState(backScreen());
-            unk_88 = 0;
+            fadingOut = 0;
         }
     } else {
         FrontEndScreen::update(arg);
@@ -118,5 +118,5 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
 
 void CreditsScreen::onScrolledToEnd() {
     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
-    unk_88 = 1;
+    fadingOut = 1;
 }

@@ -4,7 +4,7 @@
 // (src/unk_ov003_0211fbb0.h). The shop's lists (src/unk_ov003_02117fd0.cpp) lead to it for a thing dearer than the
 // coins. vf8 shows the environment's title, the list's text (the list is screen unk_10) and "ShopInsufficentFunds",
 // and two buttons (makeAButton 0x17, makeBButton 0x19); vf7 goes back to the list on either (keys 1000, 1001).
-// As the purchase confirmation (src/unk_ov003_021196dc.cpp), vf3 sets unk_58 when entered from one of the lists
+// As the purchase confirmation (src/unk_ov003_021196dc.cpp), vf3 sets fromShopList when entered from one of the lists
 // 0x7e..0x83 and changes the bottom background ("FrontEnd/Screen/GenericBlankButtonBG_1bit"), vf11 is then NULL, and
 // vf7 makes that list rebuild itself.
 // The object is ARM throughout: its functions in the reverse of their order here, the destructor's copies (D0, D1)
@@ -76,7 +76,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<
 // EVIDENCE: ShopInsufficientFundsScreen: screen 0x7a: "ShopInsufficentFunds" (sic); ShopListScreen leads to it for
 //   a thing dearer than the coins. Was Unk_ov003_0211a490.
 struct ShopInsufficientFundsScreen : FrontEndScreen {
-    u8 unk_58;  // entered from one of the lists 0x7e..0x83
+    u8 fromShopList;  // EVIDENCE: enter's argument is one of the shop lists 0x7e..0x83, as ShopPurchaseConfirmScreen's. Was unk_58.
 
     ShopInsufficientFundsScreen();
     ~ShopInsufficientFundsScreen();
@@ -92,12 +92,12 @@ ShopInsufficientFundsScreen::~ShopInsufficientFundsScreen() {}
 
 void ShopInsufficientFundsScreen::enter(int arg) {
     if ((u32)(arg - 0x7e) <= 0x83 - 0x7e) {
-        unk_58 = TRUE;
+        fromShopList = TRUE;
     } else {
-        unk_58 = FALSE;
+        fromShopList = FALSE;
     }
     FrontEndScreen::enter(arg);
-    if (unk_58) {
+    if (fromShopList) {
         showBackground(backgroundFader, &backgroundFader->screens[1],
                             NameId<MapNames>("FrontEnd/Screen/GenericBlankButtonBG_1bit"), 6);
     }
@@ -110,7 +110,7 @@ void ShopInsufficientFundsScreen::updateScreen(int arg) {
     if ((u32)(key - 1000) <= 1001 - 1000) {
         goTo(prevScreen, 0, 0, 0, 1);
     }
-    if (unk_58) {
+    if (fromShopList) {
         s32 back = prevScreen;
         if (back == 0x81) {
             ((ShopSkinListScreen*)stateMachine->getState(0x81))->updateSkinView();
@@ -152,7 +152,7 @@ void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 const char* ShopInsufficientFundsScreen::bottomScreenBackground() {
-    return unk_58 ? NULL : "FrontEnd/Screen/GenericBlankButtonBG";
+    return fromShopList ? NULL : "FrontEnd/Screen/GenericBlankButtonBG";
 }
 
 #include <nitro/codereset.h>

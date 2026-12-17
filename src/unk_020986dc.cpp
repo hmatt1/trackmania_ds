@@ -294,7 +294,8 @@ struct RoadPainter {
 
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
 // REVISIT: which of the SaveTable classes this is is not known; the name is read through a cast.
-struct Unk_02098704_Rec {
+// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02098704_Rec.
+struct ProfileView {
     u8 unk_00[0xc];
     u8 rightHanded;  // See src/unk_02042600.h (Profile). Was unk_0C.
     u8 unk_0D[7];
@@ -342,7 +343,8 @@ struct Unk_0209d25c_Dlg : GameState {
 
 
 // What TrackPieceView::model points to.
-struct Unk_0209d25c_94 : virtual RefCounted {
+// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_0209d25c_94.
+struct Visual3dView : virtual RefCounted {
     u8 unk_04[4];
 };
 
@@ -354,12 +356,12 @@ struct TrackPieceView {
     u8 unk_00[0x28];
     Unk_0209d25c_Vec position;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x60];
-    Unk_0209d25c_94* model;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_94.
+    Visual3dView* model;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_94.
 
     // REVISIT: an inline getter as TrackPiece's; the name is a placeholder.
     const Unk_0209d25c_Vec& getUnk28() const { return position; }
 
-    RefPtr<Unk_0209d25c_94> getModel();
+    RefPtr<Visual3dView> getModel();
 };
 
 struct RaceHud;
@@ -387,7 +389,7 @@ void raceHudSetGhostChoice(RaceHud* p);
 void editorUiBuild(EditorUi* p);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 TrackPieceView* raceTrackGetStart(RaceTrack* p);
-void trackSceneSetStartModel(TrackScene* p, Unk_0209d25c_94* q);
+void trackSceneSetStartModel(TrackScene* p, Visual3dView* q);
 extern SoundEffectNames* soundEffectNames;
 extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
@@ -453,7 +455,7 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 }
 
 static inline const char* func_02098704_name() {
-    return ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->name;
+    return ((ProfileView*)saveTables->tables[saveTables->profile * 3].table)->name;
 }
 
 // fx32 to a whole number, rounding to the nearest.
@@ -727,7 +729,7 @@ TrackEditor::~TrackEditor() {
 #include <nitro/code32.h>
 // EVIDENCE: returns the counted pointer at 0x94, TrackPiece::model (the visual of the piece's model). Was
 //   func_0209d150.
-RefPtr<Unk_0209d25c_94> TrackPieceView::getModel() {
+RefPtr<Visual3dView> TrackPieceView::getModel() {
     return model;
 }
 #include <nitro/codereset.h>
@@ -744,7 +746,7 @@ const u32 Unk_0209d25c_keys[2][12] = {
 // The current profile record's cameras[i].
 // REVISIT: an inline (the ROM loads i before the record); the name is a placeholder.
 static inline s32 Unk_0209d25c_recValue(s32 i) {
-    return *(i + ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->cameras);
+    return *(i + ((ProfileView*)saveTables->tables[saveTables->profile * 3].table)->cameras);
 }
 
 // Keeps the camera target inside the grid.
@@ -999,7 +1001,7 @@ void TrackEditor::enter(int arg) {
         return;
     }
     graphicsManager->setMainOnBottom(1);
-    controlScheme = ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->rightHanded == 0;
+    controlScheme = ((ProfileView*)saveTables->tables[saveTables->profile * 3].table)->rightHanded == 0;
     isPuzzle = g->mode == 7;
     editorGridGetInstance();
     testDrive = 0;
@@ -2392,7 +2394,7 @@ void TrackEditor::saveTrack(s32 slot, BOOL b) {
     for (int i = 0; i < 1; i++) {
         dst = (Unk_02098704_Name*)rec->authorName;
     }
-    *dst = *(Unk_02098704_Name*)((Unk_02098704_Rec*)t->tables[t->profile * 3].table)->name;
+    *dst = *(Unk_02098704_Name*)((ProfileView*)t->tables[t->profile * 3].table)->name;
     void* r = trackLoaderPack(trackLoader, rec, editorGrid, buf, 0x250);
     ((ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table)->setTrackSaved();
     modified = 0;

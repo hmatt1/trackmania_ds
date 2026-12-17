@@ -1,9 +1,9 @@
 // 0x02088b78..0x02088bc4 (.text), 0x01ffea64..0x01ffeb1c (ITCM), 0x020d3ef8..0x020d3f40 (.init), 0x020db63c (.ctor),
-// 0x020e0f80..0x020e0fa8 (.data), 0x020ff968..0x020ff9a0 (.bss), DTCM .bss 0x027e0b40..0x027e0ba4 (data_027e0b40,
+// 0x020e0f80..0x020e0fa8 (.data), 0x020ff968..0x020ff9a0 (.bss), DTCM .bss 0x027e0b40..0x027e0ba4 (drawingShader,
 // data_027e0b44, data_027e0b74): one translation unit, Thumb, its ITCM code ARM.
 //
 // LampMaterial, one of Visual3dContext's light objects (src/unk_02071d9c.cpp makes them with a kind 0..2 and a
-// colour): vf2 sets a material's polygon ID (49 - kind) and alpha (the byte at kind + 4 of data_027e0b40) and both
+// colour): vf2 sets a material's polygon ID (49 - kind) and alpha (the byte at kind + 4 of drawingShader) and both
 // material colours to the colour, vf3 sends a shape's display list when that byte is not 0. And the pool
 // "elVisualShader" (16 blocks), made by the static initializer; nothing here takes blocks from it (VisualShader does).
 #include <nitro.h>
@@ -34,8 +34,10 @@ struct Unk_02088ba8_Shp {
     u32 sizeDL;
 };
 
-// What data_027e0b40 points to (src/unk_02071d9c.cpp sets it while a model is drawn): a byte per light kind at +4 (VisualShader).
-struct Unk_027e0b40 {
+// What drawingShader points to (src/unk_02071d9c.cpp sets it while a model is drawn): a byte per light kind at +4.
+// EVIDENCE: a partial view of overlay 2's VisualShader (src/unk_ov002_02120bf4.cpp): the Visual3d's shader the 3D
+//   context sets while it draws the model (drawVisual3dContext, src/unk_02071d9c.cpp). Was Unk_027e0b40.
+struct VisualShader {
     u8 unk_00[4];
     s8 lampAlpha[3];  // See src/unk_ov002_02120bf4.cpp (VisualShader lampAlpha0..2). Was unk_04.
 };
@@ -51,7 +53,9 @@ void NNS_G3dGeSendDL(const void* pDL, u32 size);
 // one object's size-sorted .bss.
 #include <nitro/dtcm_begin.h>
 extern "C" {
-Unk_027e0b40* data_027e0b40;
+// EVIDENCE: drawVisual3dContext (src/unk_02071d9c.cpp) sets it to the drawn Visual3d's shader before the model is
+//   drawn (as drawingContext); LampMaterial reads its lamp alphas. Was data_027e0b40.
+VisualShader* drawingShader;
 MtxFx43 data_027e0b44;
 MtxFx43 data_027e0b74;
 }
@@ -84,7 +88,7 @@ LampMaterial::~LampMaterial() {}
 
 void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
     Unk_02088ba8_MatAnmResult* m = rs->pMatAnmResult;
-    s8 a = data_027e0b40->lampAlpha[lampKind];
+    s8 a = drawingShader->lampAlpha[lampKind];
     m->prmPolygonAttr &= 0xc0e0ffff;
     m->prmPolygonAttr |= ((49 - lampKind) << 24) & 0x3f000000;
     m->prmPolygonAttr |= (a << 16) & 0x1f0000;
@@ -93,7 +97,7 @@ void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
 }
 
 void LampMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
-    if (data_027e0b40->lampAlpha[lampKind] != 0) {
+    if (drawingShader->lampAlpha[lampKind] != 0) {
         const Unk_02088ba8_Shp* s = (const Unk_02088ba8_Shp*)shp;
         NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
     }

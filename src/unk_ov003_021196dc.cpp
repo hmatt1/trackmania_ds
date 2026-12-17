@@ -2,11 +2,11 @@
 //
 // The shop's purchase confirmation: ShopPurchaseConfirmScreen (index 0x79), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h). The shop's lists (src/unk_ov003_02117fd0.cpp, vf5) give it the thing to buy
-// (setItem: its number unk_E8, its kind unk_EC (0 a track, 1 a block of the current environment, 2 a skin)
+// (setItem: its number itemNumber, its kind itemKind (0 a track, 1 a block of the current environment, 2 a skin)
 // and its name unk_F0). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
 // the price; vf25 makes "YesButtonText" and "NoButtonText", both back to the list (unk_10); vf23 on yes buys: clears
 // the thing's flag in the profile's flags (setTrackLock/88/48) and takes the price from its coins (spendCoppers).
-// vf3, entered from one of the six lists 0x7e..0x83 (unk_1F0), changes the bottom background to
+// vf3, entered from one of the six lists 0x7e..0x83 (fromShopList), changes the bottom background to
 // "FrontEnd/Screen/BlankConfirmScreen_1Bit"; vf7 then makes that list rebuild itself.
 // The object is ARM throughout: its functions in the reverse of their order here, the destructor's copies (D0, D1)
 // before the constructor.
@@ -85,10 +85,10 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<
 //   "YesButtonText"/"NoButtonText"; yes clears the thing's lock flag and takes the coins; ShopListScreen leads to
 //   it. Was Unk_ov003_02119e20.
 struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
-    s32 unk_E8;        // the thing's number
-    u32 unk_EC;        // its kind (the low 3 bits): 0 a track, 1 a block, 2 a skin
+    s32 itemNumber;  // EVIDENCE: setItem's a: the track / block / skin number whose shop entry gives the price (getTrackShopEntry, ...) and is unlocked when bought. Was unk_E8.
+    u32 itemKind;  // EVIDENCE: setItem's b: its low 3 bits pick the shop table (0 track, 1 block, 2 skin). Was unk_EC.
     char unk_F0[256];  // its name
-    u8 unk_1F0;        // entered from one of the lists 0x7e..0x83
+    u8 fromShopList;  // EVIDENCE: enter's argument is one of the shop lists 0x7e..0x83; the confirm background then goes on the shown list. Was unk_1F0.
 
     ShopPurchaseConfirmScreen();
     ~ShopPurchaseConfirmScreen();
@@ -110,19 +110,19 @@ ShopPurchaseConfirmScreen::~ShopPurchaseConfirmScreen() {}
 
 void ShopPurchaseConfirmScreen::enter(int arg) {
     if ((u32)(arg - 0x7e) <= 0x83 - 0x7e) {
-        unk_1F0 = TRUE;
+        fromShopList = TRUE;
     } else {
-        unk_1F0 = FALSE;
+        fromShopList = FALSE;
     }
     FrontEndMenuScreen::enter(arg);
-    if (unk_1F0) {
+    if (fromShopList) {
         showBackground(backgroundFader, &backgroundFader->screens[1],
                             NameId<MapNames>("FrontEnd/Screen/BlankConfirmScreen_1Bit"), 6);
     }
 }
 
 void ShopPurchaseConfirmScreen::updateScreen(int arg) {
-    if (unk_1F0) {
+    if (fromShopList) {
         s32 back = prevScreen;
         if (back == 0x81) {
             ((ShopSkinListScreen*)stateMachine->getState(0x81))->updateSkinView();
@@ -162,13 +162,13 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(
         makeSubtitleByName(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     price = 0;
-    u32 kind = unk_EC & 7;
+    u32 kind = itemKind & 7;
     if (kind == 0) {
-        price = getTrackShopEntry(s, unk_E8)->price;
+        price = getTrackShopEntry(s, itemNumber)->price;
     } else if (kind == 1) {
-        price = getBlockShopEntry(s, menuStateGetEnvironment(menuState), unk_E8)->price;
+        price = getBlockShopEntry(s, menuStateGetEnvironment(menuState), itemNumber)->price;
     } else if (kind == 2) {
-        price = getSkinShopEntry(s, unk_E8)->price;
+        price = getSkinShopEntry(s, itemNumber)->price;
     }
     TextTable* t = textTable;
     char buf[100];
@@ -193,32 +193,32 @@ BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {
         ProfileProgress* coins = (ProfileProgress*)UNK_OV003_021196DC_REC(q, 2);
         ShopLocks* flags = (ShopLocks*)UNK_OV003_021196DC_REC(q, 1);
         Progression* s = progression;
-        u32 kind = unk_EC & 7;
+        u32 kind = itemKind & 7;
         if (kind == 0) {
-            flags->setTrackLock(unk_E8, 0);
-            coins->spendCoppers((u16)getTrackShopEntry(s, unk_E8)->price);
+            flags->setTrackLock(itemNumber, 0);
+            coins->spendCoppers((u16)getTrackShopEntry(s, itemNumber)->price);
         } else if (kind == 1) {
-            BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), unk_E8);
-            flags->setBlockLock(menuStateGetEnvironment(menuState), unk_E8, 0);
+            BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), itemNumber);
+            flags->setBlockLock(menuStateGetEnvironment(menuState), itemNumber, 0);
             coins->spendCoppers((u16)b->price);
         } else if (kind == 2) {
-            flags->setSkinLock(unk_E8, 0);
-            coins->spendCoppers((u16)getSkinShopEntry(s, unk_E8)->price);
+            flags->setSkinLock(itemNumber, 0);
+            coins->spendCoppers((u16)getSkinShopEntry(s, itemNumber)->price);
         }
     }
     return TRUE;
 }
 
-// EVIDENCE: the item to buy: its number (unk_E8), kind (unk_EC: track, block, skin) and name; the shop lists
+// EVIDENCE: the item to buy: its number (itemNumber), kind (itemKind: track, block, skin) and name; the shop lists
 //   call it with the chosen entry before opening the screen. Was func_ov003_021196f4.
 void ShopPurchaseConfirmScreen::setItem(s32 a, s32 b, const char* name) {
-    unk_E8 = a;
-    unk_EC = b;
+    itemNumber = a;
+    itemKind = b;
     copyString(unk_F0, name);
 }
 
 const char* ShopPurchaseConfirmScreen::bottomScreenBackground() {
-    return unk_1F0 ? NULL : "FrontEnd/Screen/GenericBlankBottom_1bit";
+    return fromShopList ? NULL : "FrontEnd/Screen/GenericBlankBottom_1bit";
 }
 
 #include <nitro/codereset.h>

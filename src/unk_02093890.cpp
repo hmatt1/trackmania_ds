@@ -25,14 +25,15 @@
 
 // The record of the current profile (SaveTables::tables[profile * 3].table); only what this file reads.
 // REVISIT: which of the SaveTable classes this is is not known (0x020b00a4's is 0xa8 bytes); read through a cast.
-struct Unk_020942c0_Rec {
+// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_020942c0_Rec.
+struct ProfileView {
     u8 unk_00[0xa4];
     u32 nextTimeOfDay;  // See src/unk_02042600.h (Profile). Was unk_A4.
 };
 
 extern "C" {
 int isLocked(Progression* p, int a, s32 b, u8 c, s32 d);
-s32 profileGetCarSkin(Unk_020942c0_Rec* p, s32 a);
+s32 profileGetCarSkin(ProfileView* p, s32 a);
 }
 
 // ---- RaceSetup ----
@@ -100,9 +101,9 @@ void raceSetupReset(RaceSetup* p);
 void raceSetupAddPlayer(RaceSetup* p, s32 a, s32 b, s32 c, s32 d);
 }
 
-static inline Unk_020942c0_Rec* rec() {
+static inline ProfileView* rec() {
     SaveTables* t = saveTables;
-    return (Unk_020942c0_Rec*)t->tables[t->profile * 3].table;
+    return (ProfileView*)t->tables[t->profile * 3].table;
 }
 
 // EVIDENCE: see the class. Was Unk_020ffc58::Unk_020ffc58.
@@ -205,7 +206,7 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
     s32 picked[3];
     char buf[200];
     SaveTables* t;
-    Unk_020942c0_Rec* rp;
+    ProfileView* rp;
 
     raceSetupReset(p);
     p->mode = mode;
@@ -225,8 +226,8 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
             time = 0;
             raceSetupReadTrackInfo(p, buf, &c, &d, &lap, &time);
             t = saveTables;
-            d = ((Unk_020942c0_Rec*)t->tables[t->profile * 3].table)->nextTimeOfDay;
-            rp = (Unk_020942c0_Rec*)t->tables[t->profile * 3].table;
+            d = ((ProfileView*)t->tables[t->profile * 3].table)->nextTimeOfDay;
+            rp = (ProfileView*)t->tables[t->profile * 3].table;
             rp->nextTimeOfDay++;
             if (rp->nextTimeOfDay > 2) {
                 rp->nextTimeOfDay = 0;

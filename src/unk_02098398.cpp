@@ -72,7 +72,7 @@ SavedTrackTransfer::~SavedTrackTransfer() {
 void SavedTrackTransfer::enter(int arg) {
     data = networkGame->trackData;
     BOOL sender = FALSE;
-    if (!networkLink->unk_00) {
+    if (!networkLink->useWifi) {
         sender = networkLink->isHost();
     }
     if (sender) {
@@ -164,7 +164,7 @@ void SavedTrackTransfer::update(int arg) {
     if (!networkLink->isConnected()) {
         lost = TRUE;
     }
-    if (networkLink->unk_00) {
+    if (networkLink->useWifi) {
         if (playerMask != networkLink->getPlayerMask()) {
             lost = TRUE;
         }
@@ -174,7 +174,7 @@ void SavedTrackTransfer::update(int arg) {
         }
     }
     if (lost) {
-        if (!networkLink->unk_00) {
+        if (!networkLink->useWifi) {
             networkLink->end(0);
         }
         audioManager->unk_2C[1] = 1;

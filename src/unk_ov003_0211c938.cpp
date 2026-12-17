@@ -100,7 +100,7 @@ Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
 struct NameEntryScreen : FrontEndScreen {
     Unk_Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
     s32 returnState;  // EVIDENCE: the screen goTo leads to once the name is accepted (enter's arg). Was unk_5C.
-    s32 unk_60;       // the graphics manager's mode before (vf3 in enter, vf2 back in leave)
+    s32 savedDisplayMode;  // EVIDENCE: graphicsManager->getDisplayMode() at enter, given back to setDisplayMode in leave (-1 after). Was unk_60.
     u8 nameBuf[11];   // EVIDENCE: the name typed ('_' for the free places; nameEntryScreenSetName/GetName). Was unk_64.
     u8 oldName[11];   // EVIDENCE: nameBuf copied by makeMenus, put back on 1001. Was unk_6F.
     s32 typed;        // EVIDENCE: the characters typed (the key 0x102 takes one off). Was unk_7C.
@@ -143,7 +143,7 @@ static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
 }
 
 NameEntryScreen::NameEntryScreen()
-    : FrontEndScreen(8), returnState(0x98), unk_60(-1), typed(0), maxChars(10), cancelled(0), storeName(0),
+    : FrontEndScreen(8), returnState(0x98), savedDisplayMode(-1), typed(0), maxChars(10), cancelled(0), storeName(0),
       keyboard((OnScreenKeyboard*)0) {
     for (u32 i = 0; i < 11; i++) {
         nameBuf[i] = oldName[i] = 0;
@@ -156,7 +156,7 @@ NameEntryScreen::~NameEntryScreen() {
 
 void NameEntryScreen::enter(int arg) {
     GraphicsManagerBase* g = graphicsManager;
-    unk_60 = g->getDisplayMode();
+    savedDisplayMode = g->getDisplayMode();
     g->setDisplayMode(4);
     s32 old = prevScreen;
     FrontEndScreen::enter(arg);
@@ -315,8 +315,8 @@ void NameEntryScreen::leave(int arg) {
         profileSetName((Profile*)q->tables[q->profile * 3].table, (char*)nameBuf);
         profileSetInUse((Profile*)q->tables[q->profile * 3].table, 1);
     }
-    graphicsManager->setDisplayMode(unk_60);
-    unk_60 = -1;
+    graphicsManager->setDisplayMode(savedDisplayMode);
+    savedDisplayMode = -1;
 }
 
 extern "C" {

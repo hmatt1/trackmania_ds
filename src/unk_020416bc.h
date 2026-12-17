@@ -11,16 +11,20 @@
 #include "unk_020065f0.h"
 
 // EVIDENCE: the layer the game sends and receives its messages through (NetworkGame, NetworkBarrier, the screens):
-//   with unk_00 clear every call goes to wirelessLayer (WirelessLayerBase: send, receive, releaseReceived, isParent,
+//   with useWifi clear every call goes to wirelessLayer (WirelessLayerBase: send, receive, releaseReceived, isParent,
 //   getPlayerMask, getLinkLevel, end), else to the second backend data_020ffadc (src/unk_020ffadc.h). Was
 //   Unk_020ffc5c.
 struct NetworkLink {
-    u8 unk_00;  // set: the second backend (data_020ffadc); NetworkBarrier then waits 0x78 frames instead of 0x3c. NOTE: the decompiled code only ever stores 0 (the lobby, ReceiveTrackScreen, src/unk_ov003_02104fa8.cpp)
+    // EVIDENCE: set: the second backend (data_020ffadc), a Wi-Fi one: the network error screen then
+    //   shows "NetErrorOkWifi" (else "NetErrorOk"), the link icon is the Wi-Fi one (11/15, makeLinkIcon) and
+    //   NetworkBarrier waits 0x78 frames instead of 0x3c. NOTE: the decompiled code only ever stores 0 (the lobby,
+    //   ReceiveTrackScreen, src/unk_ov003_02104fa8.cpp). Was unk_00.
+    u8 useWifi;
     u32 unk_04;
     u32 unk_08;
-    u32 unk_0C;  // a bit per player (second backend)
-    s32 unk_10[4];  // frames left per player (second backend; 0x438 when a message comes)
-    u32 unk_20;  // counts calls of isConnected while the first backend's getLinkLevel gives 0
+    u32 wifiPlayerMask;  // EVIDENCE: a bit per player (Wi-Fi backend): getPlayerMask's value; a player's bit is cleared when its timer runs out (receive). Was unk_0C.
+    s32 wifiPlayerTimers[4];  // EVIDENCE: frames left per player (Wi-Fi backend): 0x438 when its message comes, counted down by receive. Was unk_10.
+    u32 zeroLinkLevelCalls;  // EVIDENCE: isConnected counts its calls while getLinkLevel gives 0 (0 otherwise); FALSE past 0x2d. Was unk_20.
     NetworkLink();
     // EVIDENCE: wirelessLayer->getLinkLevel() (WM_GetLinkLevel), or the second backend's value + 9. Was func_02095370.
     int getLinkLevel();

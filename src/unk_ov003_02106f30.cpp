@@ -156,7 +156,7 @@ void ReceiveTrackScreen::enter(int arg) {
         }
     } else {
         wirelessLayer->setGgid(0x0080022b);
-        networkLink->unk_00 = 0;
+        networkLink->useWifi = 0;
         startSearch();
     }
     saveWhenFaded = 0;

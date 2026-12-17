@@ -70,7 +70,7 @@ BOOL MultiCardPlayMenuScreen::onItemChosen(int i) {
     } else if (i == 0) {
         s->lobbyMode = 2;
     }
-    networkLink->unk_00 = 0;
+    networkLink->useWifi = 0;
     return TRUE;
 }
 

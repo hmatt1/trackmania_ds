@@ -47,7 +47,8 @@ extern "C" RaceSetup* raceSetup;
 
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
 // REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast.
-struct Unk_02092458_Rec {
+// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02092458_Rec.
+struct ProfileView {
     u8 unk_00[0xf];
     u8 rumble;  // See src/unk_02042600.h (Profile). Was unk_0F.
     u8 mainOnTop;  // See src/unk_02042600.h (Profile). Was unk_10.
@@ -274,7 +275,7 @@ InGameMode::InGameMode() : GameMode(1) {}
 
 void InGameMode::enter() {
     s32 last;
-    Unk_02092458_Rec* rec;
+    ProfileView* rec;
     GraphicsManagerBase* g;
     u32 i;
     RaceSetup* list;
@@ -283,7 +284,7 @@ void InGameMode::enter() {
     application->newRandomSeeds();
     application->switchToOverlay2();
     tables = saveTables;
-    rec = (Unk_02092458_Rec*)tables->tables[tables->profile * 3].table;
+    rec = (ProfileView*)tables->tables[tables->profile * 3].table;
     g = graphicsManager;
     list = raceSetup;
     g->setDisplayMode(1);

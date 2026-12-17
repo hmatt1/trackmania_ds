@@ -3,7 +3,7 @@
 // of the inline functions (ARM).
 //
 // The language select screen: LanguageSelectScreen (index 7), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). unk_58 is the language chosen, as the screen's index (0 English, 1 French, 2 German,
+// (src/unk_ov003_0211fbb0.h). language is the language chosen, as the screen's index (0 English, 1 French, 2 German,
 // 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
 // (Profile::language) or else the texts' (currentLanguageIndex). vf8 adds the buttons (makeButton, kind 0x84) at the
 // places in DTCM (the US region's three, the others' five), vf7 follows the selected one, shows its language's top
@@ -58,9 +58,9 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameI
 //   ("...USBottomBG" in the US), top background per language ("FrontEnd/Screen/EnglishUSTopBG", "FrenchTopBG",
 //   ...), confirm sets the language; the options' "OptionsLangSelectButton" leads to it. Was Unk_ov003_02104ae0.
 struct LanguageSelectScreen : FrontEndScreen {
-    s32 unk_58;  // the language chosen (0 English, 1 French, 2 German, 3 Italian, 4 Spanish)
-    s32 unk_5C;  // frames until the bottom screen is shown again
-    s32 unk_60;  // vf3's argument
+    s32 language;  // EVIDENCE: the language chosen, as the button ids (0 English, 1 French, 2 German, 3 Italian, 4 Spanish): topScreenBackground's top background, applyLanguage on confirm. Was unk_58.
+    s32 padDisabledFrames;  // EVIDENCE: showLanguage disables the bottom menu's pad and sets 6; updateScreen enables it again when it counts down to 0. Was unk_5C.
+    s32 enteredFrom;  // EVIDENCE: enter's argument (as prevScreen); makeMenus leaves out the B button when it is 1. Was unk_60.
 
     LanguageSelectScreen();
     virtual ~LanguageSelectScreen();
@@ -107,30 +107,30 @@ static inline s32 Unk_ov003_0210435c_id(Menu* tree) {
 // loading), and hides the bottom screen's buttons for six frames (vf7 shows them again).
 // REVISIT: inline (vf7 and vf8 end the same way); its name and real form are not known.
 inline void LanguageSelectScreen::showLanguage() {
-    getItemMenu()->selectNodeById(unk_58);
+    getItemMenu()->selectNodeById(language);
     if (backgroundFader->screens[0].fadeLeft <= 0 && backgroundFader->screens[1].fadeLeft <= 0) {
         fadeToBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(topScreenBackground()), 6);
     }
-    unk_5C = 6;
+    padDisabledFrames = 6;
     getItemMenu()->setPadEnabled(0);
 }
 
 LanguageSelectScreen::LanguageSelectScreen() : FrontEndScreen(7) {
-    unk_58 = -1;
+    language = -1;
 }
 
 LanguageSelectScreen::~LanguageSelectScreen() {}
 
 void LanguageSelectScreen::enter(int arg) {
-    unk_60 = arg;
-    unk_58 = currentLanguageIndex();
+    enteredFrom = arg;
+    language = currentLanguageIndex();
     FrontEndScreen::enter(arg);
 }
 
 void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndScreen::makeMenus(a, b);
     b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
-    if (unk_60 != 1) {
+    if (enteredFrom != 1) {
         b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     }
     switch (application->getRegion()) {
@@ -147,27 +147,27 @@ void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, data_027e0bd4[4]));
         break;
     }
-    b.ptr->selectNodeById(unk_58);
+    b.ptr->selectNodeById(language);
     showLanguage();
 }
 
 void LanguageSelectScreen::updateScreen(int arg) {
     getTitleMenu().ptr->update();
     Unk_Ptr<Menu> b = getItemMenu();
-    if (unk_5C != 0 && --unk_5C == 0) {
+    if (padDisabledFrames != 0 && --padDisabledFrames == 0) {
         b->setPadEnabled(1);
     }
-    s32 old = unk_58;
+    s32 old = language;
     s32 id = Unk_ov003_0210435c_id(b.ptr);
     if (id >= 0 && id < 5) {
-        unk_58 = id;
+        language = id;
     }
-    if (unk_58 != old) {
+    if (language != old) {
         showLanguage();
     }
     switch (b->update()) {
     case 1000:
-        applyLanguage(unk_58);
+        applyLanguage(language);
         goTo(prevScreen, 2, textTable->language != textTable->loadedLanguage, 0, 1);
         break;
     case 1001:
@@ -178,7 +178,7 @@ void LanguageSelectScreen::updateScreen(int arg) {
 
 const char* LanguageSelectScreen::topScreenBackground() {
     if (application->getRegion() == 1) {
-        switch (unk_58) {
+        switch (language) {
         case 0:
             return "FrontEnd/Screen/EnglishUSTopBG";
         case 1:
@@ -188,7 +188,7 @@ const char* LanguageSelectScreen::topScreenBackground() {
         }
         return "FrontEnd/Screen/EnglishUKTopBG";
     }
-    switch (unk_58) {
+    switch (language) {
     case 0:
         return "FrontEnd/Screen/EnglishUKTopBG";
     case 1:

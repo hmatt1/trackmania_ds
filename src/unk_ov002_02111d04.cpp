@@ -125,7 +125,7 @@ void NetworkPlayer::reset() {
     Player::reset();
     lastCounter = 0;
     waiting = 1;
-    emptyWaitFrames = networkLink->unk_00 ? 11 : 2;
+    emptyWaitFrames = networkLink->useWifi ? 11 : 2;
     waitFrames = 0;
     slot = 0;
     wheelAngle = 0;

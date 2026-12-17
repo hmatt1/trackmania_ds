@@ -32,7 +32,8 @@ extern "C" RaceSetup* raceSetup;
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
 // REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast (as in
 // src/unk_02091efc.cpp).
-struct Unk_02093194_Rec {
+// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02093194_Rec.
+struct ProfileView {
     u8 unk_00[0x23];
     u8 menuMusic;  // See src/unk_02042600.h (Profile). Was unk_23.
     u8 menuSounds;  // See src/unk_02042600.h (Profile). Was unk_24.
@@ -115,7 +116,7 @@ FrontEndMode::FrontEndMode() : GameMode(0) {}
 void FrontEndMode::enter() {
     GraphicsManagerBase* g;
     SaveTables* tables;
-    Unk_02093194_Rec* rec;
+    ProfileView* rec;
     application->switchToOverlay3();
     application->unk_44 = 0;
     g = graphicsManager;
@@ -139,7 +140,7 @@ void FrontEndMode::enter() {
     audioManagerLoadMenuSounds(audioManager);
     tables = saveTables;
     if (tables->unk_01) {
-        rec = (Unk_02093194_Rec*)tables->tables[tables->profile * 3].table;
+        rec = (ProfileView*)tables->tables[tables->profile * 3].table;
         audioManagerSetSoundsOn(audioManager, rec->menuSounds, 0);
         audioManagerSetMusicOn(audioManager, rec->menuMusic, 0, 1);
         audioManagerSetAmbientOn(audioManager, rec->ambient);

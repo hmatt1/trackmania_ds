@@ -158,41 +158,41 @@ static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {
 //   Unk_ov002_0211f014 (the template Unk_ov002_0211f014_T).
 template <int N>
 struct ChallengeFinishLineTrigger_T : Trigger {
-    TriggerPlane unk_80;
-    Unk_ov002_0211f014_F4 unk_F4;
+    TriggerPlane plane;  // EVIDENCE: the plane testPoint checks the players' points against (crossedInside), as CheckpointTrigger's. Was unk_80.
+    Unk_ov002_0211f014_F4 part;  // EVIDENCE: the part testPoint reports enter/stay/leave to (main's empty func_020a7330/2c/28). Was unk_F4.
 
-    ChallengeFinishLineTrigger_T(const char* name, const MtxFx43* m) : Trigger(name, m), unk_80(m) {
-        func_020a7334(&unk_F4, this, name, m);
+    ChallengeFinishLineTrigger_T(const char* name, const MtxFx43* m) : Trigger(name, m), plane(m) {
+        func_020a7334(&part, this, name, m);
     }
     virtual ~ChallengeFinishLineTrigger_T() {}
     virtual void setPosition(const VecFx32* v) {
         Trigger::setPosition(v);
-        unk_80.setCenter(v);
-        func_020a731c(&unk_F4, v);
+        plane.setCenter(v);
+        func_020a731c(&part, v);
     }
     virtual void setMatrix(const MtxFx43* m) {
         Trigger::setMatrix(m);
-        func_020a7318(&unk_F4, m);
+        func_020a7318(&part, m);
     }
-    virtual void vf4(fx32 s) { unk_80.func_020a68d0(); }
+    virtual void vf4(fx32 s) { plane.func_020a68d0(); }
     virtual void resetPoint(int i, const VecFx32* v) {
-        unk_80.recordSide(i, v);
+        plane.recordSide(i, v);
         insideMask &= ~(1 << i);
     }
     virtual void testPoint(int i, const VecFx32* v) {
         if (enabled) {
             s32 bit = 1 << i;
             u8 b = 0;
-            if (unk_80.crossedInside(v, i, &b)) {
+            if (plane.crossedInside(v, i, &b)) {
                 if (!(insideMask & bit)) {
-                    func_020a7330(&unk_F4, i);
+                    func_020a7330(&part, i);
                     insideMask |= bit;
                 } else {
-                    func_020a732c(&unk_F4, i);
+                    func_020a732c(&part, i);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                func_020a7328(&unk_F4, i);
+                func_020a7328(&part, i);
             }
         } else {
             insideMask = 0;
@@ -200,12 +200,12 @@ struct ChallengeFinishLineTrigger_T : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        unk_80.setFromMatrix(&savedMatrix);
-        func_020a7320(&unk_F4, &savedMatrix);
+        plane.setFromMatrix(&savedMatrix);
+        func_020a7320(&part, &savedMatrix);
         insideMask = 0;
     }
-    virtual void update() { func_020a7324(&unk_F4); }
-    virtual void drawDebug(const MtxFx43* m) { unk_80.drawDebug(m); }
+    virtual void update() { func_020a7324(&part); }
+    virtual void drawDebug(const MtxFx43* m) { plane.drawDebug(m); }
     virtual u8 isDebugDrawn() { return s_unk; }
     virtual void setDebugDrawn(u8 v) { s_unk = v; }
 
@@ -233,40 +233,40 @@ typedef ChallengeFinishLineTrigger_T<0> ChallengeFinishLineTrigger;
 //   Unk_ov002_0211edf4 (the template Unk_ov002_0211edf4_T).
 template <int N>
 struct ChallengeFinishBoxTrigger_T : Trigger {
-    TriggerBox unk_80;
-    ChallengeFinishBoxPart unk_F0;
+    TriggerBox box;  // EVIDENCE: the box testPoint checks the players' points against (isInside), moved and scaled with the trigger. Was unk_80.
+    ChallengeFinishBoxPart part;  // EVIDENCE: the ChallengeFinishBoxPart (a trigger marker) testPoint reports enter/stay/leave to. Was unk_F0.
 
     ChallengeFinishBoxTrigger_T(const char* name, const MtxFx43* m)
-        : Trigger(name, m), unk_80(m), unk_F0(this, (int)name, (int)m) {}
+        : Trigger(name, m), box(m), part(this, (int)name, (int)m) {}
     virtual ~ChallengeFinishBoxTrigger_T() {}
     virtual void setPosition(const VecFx32* v) {
         Trigger::setPosition(v);
-        unk_80.moveBy(v);
-        triggerMarkerSetPosition(&unk_F0, v);
+        box.moveBy(v);
+        triggerMarkerSetPosition(&part, v);
     }
     virtual void setMatrix(const MtxFx43* m) {
         Trigger::setMatrix(m);
-        triggerMarkerSetMatrix(&unk_F0, m);
+        triggerMarkerSetMatrix(&part, m);
     }
-    virtual void vf4(fx32 s) { unk_80.scaleBy(s); }
+    virtual void vf4(fx32 s) { box.scaleBy(s); }
     virtual void resetPoint(int i, const VecFx32* v) {
-        unk_80.func_020a64d4();
+        box.func_020a64d4();
         insideMask &= ~(1 << i);
     }
     virtual void testPoint(int i, const VecFx32* v) {
         if (enabled) {
             s32 bit = 1 << i;
             u8 b = 0;
-            if (unk_80.isInside(v, i, &b)) {
+            if (box.isInside(v, i, &b)) {
                 if (!(insideMask & bit)) {
-                    unk_F0.onEnter(i);
+                    part.onEnter(i);
                     insideMask |= bit;
                 } else {
-                    unk_F0.onStay(i);
+                    part.onStay(i);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                unk_F0.onLeave(i);
+                part.onLeave(i);
             }
         } else {
             insideMask = 0;
@@ -274,12 +274,12 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        unk_80.func_020a6278(&savedMatrix);
-        unk_F0.reset(&savedMatrix);
+        box.func_020a6278(&savedMatrix);
+        part.reset(&savedMatrix);
         insideMask = 0;
     }
-    virtual void update() { unk_F0.update(); }
-    virtual void drawDebug(const MtxFx43* m) { unk_80.drawDebug(m); }
+    virtual void update() { part.update(); }
+    virtual void drawDebug(const MtxFx43* m) { box.drawDebug(m); }
     virtual u8 isDebugDrawn() { return s_unk; }
     virtual void setDebugDrawn(u8 v) { s_unk = v; }
 

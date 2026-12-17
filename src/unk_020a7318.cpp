@@ -20,13 +20,13 @@ struct PadInput {
     u8 unk_0C;
     s32 throttleKey;  // EVIDENCE: the key mask tested for throttle (A, or the D-pad in the other hand). Was unk_10.
     s32 brakeKey;  // EVIDENCE: the key mask tested for brake. Was unk_14.
-    s32 unk_18;
+    s32 unk_18;  // NOTE: a key mask padInputSetKeys sets (Y, or left when swapHands) that nothing reads
     s32 steerLeftKey;  // EVIDENCE: the key mask giving steer 0x7f. Was unk_1C.
     s32 steerRightKey;  // EVIDENCE: the key mask giving steer -0x7f. Was unk_20.
-    s32 unk_24;
+    s32 unk_24;  // NOTE: unk_24/unk_28 key masks padInputSetKeys sets (R/L in scheme 0, A/B in scheme 1) that nothing reads
     s32 unk_28;
     s32 keyScheme;  // EVIDENCE: padInputSetKeys' first argument (0 or 1: the two key tables). Was unk_2C.
-    u8 unk_30;
+    u8 swapHands;  // EVIDENCE: padInputSetKeys' second argument: the key tables with the hands swapped. Was unk_30.
     s32 unk_34;
 
     PadInput();
@@ -64,7 +64,7 @@ PadInput::PadInput() {
     gear = 0;
     unk_0C = 0;
     keyScheme = 0;
-    unk_30 = 0;
+    swapHands = 0;
     unk_34 = 0;
 }
 
@@ -105,7 +105,7 @@ void padInputUpdate(PadInput* p) {
 //   Was func_020a7338.
 void padInputSetKeys(PadInput* p, int a, int b) {
     p->keyScheme = a;
-    p->unk_30 = b;
+    p->swapHands = b;
     switch (a) {
     case 0:
         p->throttleKey = b ? 0x20 : 1;

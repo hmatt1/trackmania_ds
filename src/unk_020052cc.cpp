@@ -79,13 +79,14 @@ struct VisualShader {
     u8 lampAlpha2;  // See src/unk_ov002_02120bf4.cpp. Was unk_06.
 };
 
-struct Unk_027e0bb8_9C : virtual RefCounted {
+// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_027e0bb8_9C.
+struct Visual3dView : virtual RefCounted {
     u8 unk_04[0x14];
     VisualShader* shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
 };
 
 struct Unk_02005a3c {
-    Unk_027e0bb8_9C* ptr;
+    Visual3dView* ptr;
     Unk_02005a3c(const Unk_02005a3c& other) : ptr(other.ptr) {
         if (ptr != 0) {
             ptr->refCount++;

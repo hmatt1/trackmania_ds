@@ -1,7 +1,7 @@
 // Visual2dTileMapContext (src/unk_0207eacc.cpp): the 2D map context of a layer element of type 3 (0xe0 bytes from the pool
 // mapContextPool, named "dsVisual2dTileMapContext"). It holds the element's screen, characters and palette (the
-// tables MapScreenTable, MapCharTable, MapPaletteTable), keeps a copy of the BG screen (unk_50) whose characters it
-// places in a character area (unk_5C), and copies it to VRAM once a frame (flushTileMap, from the graphics
+// tables MapScreenTable, MapCharTable, MapPaletteTable), keeps a copy of the BG screen (placed) whose characters it
+// places in a character area (charArea), and copies it to VRAM once a frame (flushTileMap, from the graphics
 // manager's end of frame). Needs src/unk_02046e5c.h's table templates, src/unk_0207179c.h, src/unk_02071cc4.h and
 // src/unk_020711d4.h.
 #ifndef UNK_02080778_H
@@ -17,28 +17,31 @@ extern ObjectPool mapContextPool;
 struct Visual2dMap;
 struct CharArea;
 
-// A rectangle of the map (fx32), and which edges it wraps over (unk_00: 1 left, 2 right, 4 top, 8 bottom).
-struct Unk_02080778_R {
-    u32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
+// A rectangle of the map (fx32), and which edges it wraps over (edges: 1 left, 2 right, 4 top, 8 bottom).
+// EVIDENCE: the rectangles getUpdateRects / splitRect make (the map, the view and its parts past the map's edges)
+//   and wrapRect moves to the map's other side by the edge flags. Was Unk_02080778_R.
+struct MapRect {
+    u32 edges;  // EVIDENCE: the map edges it is past (splitRect: 1 left, 2 right, 4 top, 8 bottom; wrapRect tests them). Was unk_00.
+    s32 left;  // EVIDENCE: splitRect / wrapRect: the x the rectangle starts at (right - left its width). Was unk_04.
+    s32 top;  // EVIDENCE: the y it starts at (bottom - top its height). Was unk_08.
+    s32 right;  // EVIDENCE: left + 0x108000 for the view (getUpdateRects); the map's width for the map. Was unk_0C.
+    s32 bottom;  // EVIDENCE: top + 0xc8000 for the view; the map's height for the map. Was unk_10.
 };
 
 // A point of the map (fx32).
-struct Unk_02080778_P {
-    s32 unk_00;
-    s32 unk_04;
+// EVIDENCE: the element's position (Visual2dMap posX, posY read as one) wrapPosition wraps. Was Unk_02080778_P.
+struct MapPoint {
+    s32 x;  // EVIDENCE: Visual2dMap::posX's copy (wrapped by the map's width). Was unk_00.
+    s32 y;  // EVIDENCE: posY's copy. Was unk_04.
 
-    Unk_02080778_P() {}
-    Unk_02080778_P(const Unk_02080778_P& o) : unk_00(o.unk_00), unk_04(o.unk_04) {}
+    MapPoint() {}
+    MapPoint(const MapPoint& o) : x(o.x), y(o.y) {}
 };
 
 // EVIDENCE: the class of the pool mapContextPool, named "dsVisual2dTileMapContext" (src/unk_0207eacc.cpp); the
 //   frame code makes it for a Visual2dMap that is not affine (as Visual2dTileMapContextAffine for one that is).
 //   Was Unk_02080778.
-struct Visual2dTileMapContext : Unk_020dd5b8 {
+struct Visual2dTileMapContext : VisualContext {
     NameId<MapNames> unk_04;
     ResourceHandle<MapScreenTable> screenHandle;  // EVIDENCE: MapScreenTable get of the map's screen name (the constructor). Was unk_08.
     ResourceHandle<MapCharTable> charHandle;  // EVIDENCE: MapCharTable get of its character name. Was unk_0C.
@@ -64,10 +67,10 @@ struct Visual2dTileMapContext : Unk_020dd5b8 {
     CharArea* charArea;  // EVIDENCE: the BG's character area (GraphicsManager::getCharArea); placeTiles allocates in it. Was unk_5C.
     u32 bgOffset;  // EVIDENCE: the BG offset flushTileMap writes to offsetReg. Was unk_60.
     u32 rectCount;  // EVIDENCE: how many of rects are used (getUpdateRects' count). Was unk_64.
-    Unk_02080778_R rects[5];  // EVIDENCE: [0] the map, [1..] the view's rectangles split at its edges (getUpdateRects, splitRect). Was unk_68.
+    MapRect rects[5];  // EVIDENCE: [0] the map, [1..] the view's rectangles split at its edges (getUpdateRects, splitRect). Was unk_68.
     s32 tileX;  // EVIDENCE: the position in tiles the rectangles are relative to. Was unk_CC.
     s32 tileY;  // EVIDENCE: as tileX. Was unk_D0.
-    u8 unk_D4;
+    u8 offMap;  // EVIDENCE: updateTileMap sets it when the view (rects[1]) does not overlap the map (rects[0]); flushTileMap then releases the rectangles' tiles instead of placing them. Was unk_D4.
     u8 screenDirty;  // EVIDENCE: set by updateTileMap; flushTileMap redoes the screen when set. Was unk_D5.
     u8 paletteDirty;  // EVIDENCE: flushTileMap loads the palette when set (showTileMap, setTileMapColor). Was unk_D6.
     u8 flipped;  // EVIDENCE: placeTiles mirrors the columns and flips each tile (0x400) when set (the map's flipped). Was unk_D7.
