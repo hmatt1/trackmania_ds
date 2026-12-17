@@ -62,7 +62,7 @@ data_027e04a4 kind:bss addr:0x027e04a4
 data_027e04b0 kind:bss addr:0x027e04b0
 padTouchInput kind:bss addr:0x027e0504
 data_027e0508 kind:bss addr:0x027e0508
-data_027e050c kind:bss addr:0x027e050c
+soundPlaySlots kind:bss addr:0x027e050c
 data_027e088c kind:bss addr:0x027e088c
 data_027e0890 kind:bss addr:0x027e0890
 data_027e0894 kind:bss addr:0x027e0894

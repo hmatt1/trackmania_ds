@@ -263,7 +263,7 @@ void NetworkRace::update(int arg) {
         if (data_020ffc44->unk_1D) {
             return;
         }
-        data_020f35d0->unk_2C[1] = 1;
+        audioManager->unk_2C[1] = 1;
         data_020ffc5c->func_020953c0(0);
         func_020935ac(0, 60, 1);
         return;

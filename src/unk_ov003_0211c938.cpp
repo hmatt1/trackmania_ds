@@ -40,11 +40,11 @@ struct OnScreenKeyboard : MenuNode {
 
 #include <nitro/codereset.h>
 
-// REVISIT: data_020f35dc's object (0x68 bytes, src/unk_0203ddb0.cpp), only the part this unit passes on.
-struct Unk_0203ddb0 {
+// REVISIT: soundEffectNames's object (0x68 bytes, src/unk_0203ddb0.cpp), only the part this unit passes on.
+struct SoundEffectNames {
     u8 unk_00[0x30];
     u8 unk_30[0x38];
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 
 // REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
@@ -55,7 +55,7 @@ struct Unk_ov003_0211c938_Profile {
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundEffectNames* soundEffectNames;
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -128,11 +128,11 @@ static inline NameEntryScreen* Unk_ov003_0211c938_screen() {
     return (NameEntryScreen*)stateMachine->getState(8);
 }
 
-static inline Unk_0203ddb0* Unk_ov003_0211c938_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* Unk_ov003_0211c938_getInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 // The current profile's name.
@@ -350,8 +350,8 @@ BOOL NameEntryScreen::func_0211c938() {
     int cheat = findCheat(t, (char*)unk_64);
     if (cheat != 0) {
         setCheat(t, cheat);
-        Unk_020f35d0* o = data_020f35d0;
-        o->func_0203d16c(Unk_ov003_0211c938_getInstance()->unk_30);
+        AudioManager* o = audioManager;
+        o->playSound(Unk_ov003_0211c938_getInstance()->unk_30);
         switch (cheat) {
         case 1:
             func_ov003_0211b5d4("CheatUnlockMsgTracks");

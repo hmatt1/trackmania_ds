@@ -67,11 +67,11 @@ extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
 extern Unk_020a79ac* data_020ffca4;
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_020f35d8* data_020f35d8;
+extern SoundSystemBase* soundSystem;
 
 BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
 void func_020a76c8(Unk_020a79ac* p);
-void func_0203da28(Unk_020f35d0* p, s32 id);
+void audioManagerFadeOutAll(AudioManager* p, s32 id);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
@@ -144,7 +144,7 @@ struct PauseScreen : MenuScreen {
         if (prevScreen == 0x56) {
             stateMachine->getState(prevScreen)->leave(5);
         }
-        data_020f35d0->unk_2C[1] = 1;
+        audioManager->unk_2C[1] = 1;
         func_020935ac(0, next, 1);
     }
 
@@ -245,7 +245,7 @@ void PauseScreen::updateScreen(int arg) {
         }
         if (!data_020ffc5c->func_02095484()) {
             func_02091a18(data_020ffc44, 63, 63, 246);
-            func_0203da28(data_020f35d0, 0xc00);
+            audioManagerFadeOutAll(audioManager, 0xc00);
             networkLost = 1;
         }
         check = unk_BC;
@@ -259,14 +259,14 @@ void PauseScreen::updateScreen(int arg) {
             g->unk_B8 = 0;
             g->unk_B7 = 0;
             data_020ffc5c->func_020953c0(0);
-            data_020f35d0->unk_2C[1] = 1;
+            audioManager->unk_2C[1] = 1;
             func_020935ac(0, 60, 1);
         }
         return;
     }
     MenuScreen::updateScreen(arg);
     if (check && (inputDevice->isPressed(8) || inputDevice->isPressed(2) || backPressed)) {
-        data_020f35d8->vf8(uiFactory->selectSound);
+        soundSystem->play(uiFactory->selectSound);
         resumeRace();
         goTo(prevScreen, 0, 0, 0, 1);
     }
@@ -495,7 +495,7 @@ void PauseScreen::runConfirmedItem(u32 i) {
         break;
     case 3:
         if (i == 2) {
-            data_020f35d0->unk_2C[1] = 1;
+            audioManager->unk_2C[1] = 1;
             func_020935ac(1, 0x59, 1);
         }
         if (i == 3) {

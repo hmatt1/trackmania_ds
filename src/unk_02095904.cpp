@@ -118,7 +118,7 @@ extern TrackLoader* trackLoader;
 extern CameraManager* cameraManager;
 extern TrackScene* trackScene;
 
-void func_0203d350(Unk_020f35d0* self);
+void audioManagerUnloadSounds(AudioManager* self);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 const char* raceSetupGetTimeOfDayName(RaceSetup* p);
@@ -373,8 +373,8 @@ void NetworkFileTransfer::update(int arg) {
     }
     if (!data_020ffc5c->func_02095484() ||
         (data_020ffc5c->func_02095580() && data_020f35ec->vf34() != playerMask)) {
-        data_020f35d0->unk_2C[1] = 1;
-        func_0203d350(data_020f35d0);
+        audioManager->unk_2C[1] = 1;
+        audioManagerUnloadSounds(audioManager);
         data_020f35e0->func_0203e19c(FALSE, 0, 1);
         data_020ffc5c->func_020953c0(0);
         func_020935ac(0, 0x3c, 0);

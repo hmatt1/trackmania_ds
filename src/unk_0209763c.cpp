@@ -21,7 +21,7 @@
 
 extern "C" TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                                        fx32 width);
-extern Unk_020f35d8* data_020f35d8;
+extern SoundSystemBase* soundSystem;
 
 // ---- the unit ----
 
@@ -189,7 +189,7 @@ void Unk_02097e6c::update(int arg) {
             unk_2C->addNode(n);
             unk_20 = 5;
         } else {
-            data_020f35d8->vf13(0);
+            soundSystem->stopAll(0);
             unk_20 = 4;
         }
         return;

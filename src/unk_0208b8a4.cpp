@@ -461,7 +461,7 @@ void MenuNode::func_0208ce90(u32 key) {
     if (best != this) {
         MenuNode* b = best;
         if (b->moveSound.id >= 0 && uiFactory->soundsOn != 0) {
-            data_020f35d8->vf8(b->moveSound);
+            soundSystem->play(b->moveSound);
         }
         b->setState(1);
     }
@@ -485,7 +485,7 @@ void MenuNode::func_0208c898(u32 key) {
     if (best != this) {
         MenuNode* b = best;
         if (b->moveSound.id >= 0 && uiFactory->soundsOn != 0) {
-            data_020f35d8->vf8(b->moveSound);
+            soundSystem->play(b->moveSound);
         }
         b->setState(1);
     }
@@ -736,7 +736,7 @@ void MenuNode::setState(int s) {
 void MenuNode::activate() {
     if (selectSound.id >= 0 && uiFactory->soundsOn != 0) {
         for (int i = 0; i < selectSoundCount; i++) {
-            data_020f35d8->vf8(selectSound);
+            soundSystem->play(selectSound);
         }
     }
     setState(3);

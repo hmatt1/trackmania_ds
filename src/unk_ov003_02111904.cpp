@@ -53,8 +53,8 @@ void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 
 // the music (src/unk_0203d16c.cpp): plays a track, fading over the time given.
-void func_0203d184(Unk_020f35d0* p, s32 track, fx32 fadeSeconds);
-void func_0203dae4(Unk_020f35d0* p);
+void audioManagerPlayMusic(AudioManager* p, s32 track, fx32 fadeSeconds);
+void audioManagerUpdate(AudioManager* p);
 
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
@@ -119,10 +119,10 @@ void FrontEndScreen::enter(int arg) {
     prevScreen = arg;
     unk_50 = 0;
     unk_54 = 0;
-    Unk_020f35d0* g = data_020f35d0;
+    AudioManager* g = audioManager;
     // REVISIT: the music's track playing (0: none) through the header's bytes.
     if (*(s32*)&g->unk_00[4] == 0) {
-        func_0203d184(g, musicTrack(), FX32_CONST(0.75));
+        audioManagerPlayMusic(g, musicTrack(), FX32_CONST(0.75));
     }
     Unk_020ffc44* s = data_020ffc44;
     func_02091a58(s, 63, 63, 246);
@@ -165,8 +165,8 @@ void FrontEndScreen::enter(int arg) {
 }
 
 void FrontEndScreen::update(int arg) {
-    Unk_020f35d0* g = data_020f35d0;
-    func_0203dae4(g);
+    AudioManager* g = audioManager;
+    audioManagerUpdate(g);
     updateBackgroundFades(backgroundFader);
     if (unk_48.ptr != 0) {
         u8 v = unk_2C + data_020ffc5c->func_02095370();

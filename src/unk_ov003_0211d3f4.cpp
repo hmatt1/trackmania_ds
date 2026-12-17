@@ -57,7 +57,7 @@ extern "C" {
 extern BackgroundFader* backgroundFader;
 
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
-void func_0203dae4(Unk_020f35d0* p);
+void audioManagerUpdate(AudioManager* p);
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
 // backgroundFader's functions (overlay 3, ARM)
@@ -145,7 +145,7 @@ static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, co
 ShopSkinListScreen::ShopSkinListScreen(u32 index) : ShopListScreen(index) {}
 
 void ShopSkinListScreen::update(int arg) {
-    func_0203dae4(data_020f35d0);
+    audioManagerUpdate(audioManager);
     updateBackgroundFades(backgroundFader);
     switch (leaving) {
     case 0:

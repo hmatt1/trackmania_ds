@@ -25,11 +25,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: data_020f35dc's object (0x68 bytes, src/unk_0203ddb0.cpp), only the part this unit passes on.
-struct Unk_0203ddb0 {
+// REVISIT: soundEffectNames's object (0x68 bytes, src/unk_0203ddb0.cpp), only the part this unit passes on.
+struct SoundEffectNames {
     u8 unk_00[0x20];
     u8 unk_20[0x48];
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 
 // REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
@@ -41,7 +41,7 @@ struct Unk_ov003_02106e70_Profile {
 struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundEffectNames* soundEffectNames;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
@@ -103,11 +103,11 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
     void func_push_standin(const Unk_ov003_02106e70_Rec& r);
 };
 
-static inline Unk_0203ddb0* Unk_ov003_02105194_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 // The player's name.
@@ -205,8 +205,8 @@ void MultiplayerRecordsScreen::updateScreen(int arg) {
             if (unk_64 < 0) {
                 unk_64 = unk_68 - 1;
             }
-            Unk_020f35d0* o = data_020f35d0;
-            o->func_0203d16c(Unk_ov003_02105194_getInstance()->unk_20);
+            AudioManager* o = audioManager;
+            o->playSound(Unk_ov003_02105194_getInstance()->unk_20);
             func_0210597c(unk_64);
         }
         break;
@@ -216,8 +216,8 @@ void MultiplayerRecordsScreen::updateScreen(int arg) {
             if (unk_64 >= unk_68) {
                 unk_64 = 0;
             }
-            Unk_020f35d0* o = data_020f35d0;
-            o->func_0203d16c(Unk_ov003_02105194_getInstance()->unk_20);
+            AudioManager* o = audioManager;
+            o->playSound(Unk_ov003_02105194_getInstance()->unk_20);
             func_0210597c(unk_64);
         }
         break;

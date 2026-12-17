@@ -4,7 +4,7 @@
 // The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h). One
 // choice node (unk_5C): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). vf3 shows the
 // player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: unk_58) or 1001; vf5 then
-// writes it to the profile (func_020af9bc) and gives the sound object (data_020f35d8) its output mode (vf23).
+// writes it to the profile (func_020af9bc) and gives the sound object (soundSystem) its output mode (setSoundMode).
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
 // See docs/2026-12-10_object_ov003_0210a828_notes.md. Names are placeholders except where the code shows what a thing
@@ -89,7 +89,7 @@ void SoundOptionsScreen::leave(int arg) {
             mode = 3;
             break;
         }
-        data_020f35d8->vf23(mode);
+        soundSystem->setSoundMode(mode);
     }
     FrontEndScreen::leave(arg);
 }

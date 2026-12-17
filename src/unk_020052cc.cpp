@@ -104,10 +104,10 @@ struct TrackScene {
     Unk_02005a3c unk_9C;
 };
 
-struct Unk_0203ddb0 {
+struct SoundEffectNames {
     u8 unk_00[4];
     u8 unk_04[0x64];
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 
 struct Unk_020a79ac {
@@ -129,7 +129,7 @@ extern void* data_ov002_0212e518;
 extern CarAudio* carAudio;
 extern void* cameraManager;
 extern TrackScene* trackScene;
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundEffectNames* soundEffectNames;
 extern Unk_020a79ac* data_020ffca4;
 
 // The object's .bss has these at 0x020e54c0, 0x020e54c4, 0x020e54c8. The compiler's order for them depends on
@@ -177,15 +177,15 @@ void func_ov002_0210faa0(void* p);
 void raceHudShowTop(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
 void carAudioFadeIn(CarAudio* p, int a);
-void func_0203d9a0(Unk_020f35d0* p, void* a, int b);
+void audioManagerFadeIn(AudioManager* p, void* a, int b);
 void func_020a759c(Unk_020a79ac* p);
 }
 
-static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* soundEffectNamesGetInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
@@ -250,9 +250,9 @@ void RaceState::enter(int arg) {
         raceHudShowBottom(p);
         countdownRunning = 1;
         countdownStep = -1;
-        Unk_020f35d0* q = data_020f35d0;
-        func_0203d9a0(q, q->unk_14, 0xc00);
-        func_0203d9a0(q, q->unk_20, 0xc00);
+        AudioManager* q = audioManager;
+        audioManagerFadeIn(q, q->unk_14, 0xc00);
+        audioManagerFadeIn(q, q->unk_20, 0xc00);
         carAudioFadeIn(carAudioGetInstance(), 0xf);
     }
 }
@@ -452,8 +452,8 @@ void RaceState::updateCountdown() {
             ref.ptr->unk_18->unk_06 = 0;
         }
         if (countdownStep != 0) {
-            Unk_020f35d0* q = data_020f35d0;
-            q->func_0203d16c(Unk_0203ddb0_getInstance());
+            AudioManager* q = audioManager;
+            q->playSound(soundEffectNamesGetInstance());
             countdownStep = 0;
         }
     } else if (n150 > 0x1000) {
@@ -463,8 +463,8 @@ void RaceState::updateCountdown() {
             ref.ptr->unk_18->unk_06 = 0;
         }
         if (countdownStep != 1) {
-            Unk_020f35d0* q = data_020f35d0;
-            q->func_0203d16c(Unk_0203ddb0_getInstance());
+            AudioManager* q = audioManager;
+            q->playSound(soundEffectNamesGetInstance());
             countdownStep = 1;
         }
     } else if (n150 > 0) {
@@ -474,8 +474,8 @@ void RaceState::updateCountdown() {
             ref.ptr->unk_18->unk_06 = 0;
         }
         if (countdownStep != 2) {
-            Unk_020f35d0* q = data_020f35d0;
-            q->func_0203d16c(Unk_0203ddb0_getInstance());
+            AudioManager* q = audioManager;
+            q->playSound(soundEffectNamesGetInstance());
             countdownStep = 2;
         }
     } else if (n150 == 0) {
@@ -492,8 +492,8 @@ void RaceState::updateCountdown() {
         SaveTables* q = saveTables;
         ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbcf0(raceSetup->mode);
         if (countdownStep != 3) {
-            Unk_020f35d0* q2 = data_020f35d0;
-            q2->func_0203d16c(Unk_0203ddb0_getInstance()->unk_04);
+            AudioManager* q2 = audioManager;
+            q2->playSound(soundEffectNamesGetInstance()->unk_04);
             countdownStep = 3;
         }
     }

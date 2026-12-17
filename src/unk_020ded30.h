@@ -1,11 +1,11 @@
-// The sound object's names, entries, interface Unk_020f35d8 and class Unk_020ded30 (src/unk_02060e30.cpp has
+// The sound object's names, entries, interface SoundSystemBase and class SoundSystem (src/unk_02060e30.cpp has
 // the functions). The text stands where it stood in src/unk_02060e30.cpp, after the pool's definition.
 #ifndef UNK_020DED30_H
 #define UNK_020DED30_H
 
 #include "unk_027e050c.h"
 
-extern Unk_027e050c data_027e050c;
+extern Unk_027e050c soundPlaySlots;
 
 // ---- the names ----
 
@@ -38,36 +38,40 @@ struct Unk_02060e30_E12 {
 };
 
 
-// ---- Unk_020f35d8 (vtable 0x020dedb0), on Unk_020dee2c_T (above) ----
+// ---- SoundSystemBase (vtable 0x020dedb0), on Unk_020dee2c_T (above) ----
+// EVIDENCE: the interface behind the global soundSystem: every slot wraps NitroSystem sound (NNS_SndArc*,
+//   NNS_SndPlayer*, NNS_SndWaveOut*); its users load "SEQARC_*" sets, play "MENU_*" effects and the music through it.
+//   Slot names: each one's NNS calls in SoundSystem (src/unk_02060e30.cpp), and the vf<offset> views'
+//   calls in src/unk_0203d16c.cpp. Was Unk_020f35d8.
 
-struct Unk_020f35d8 : Unk_020dee2c_T<Unk_020f35d8> {
-    virtual BOOL vf2(const char* path, u32 size) = 0;
-    virtual BOOL vf3(void* data, u32 size) = 0;
-    virtual void vf4() = 0;
-    virtual void vf5(const Unk_02060e30_Name& name) = 0;
-    virtual void vf6() = 0;
-    virtual void vf7() = 0;
-    virtual u32 vf8(const Unk_02060e30_Name& name) = 0;
-    virtual u32 vf9(const Unk_02060e30_Name& name, u8 b, int fade) = 0;
-    virtual u32 vf10(const Unk_02060e30_Name& name, int fade) = 0;
-    virtual u32 vf11(const Unk_02060e30_Name& name, u32 index) = 0;
-    virtual u32 vf12(u32 h, int fade) = 0;
-    virtual void vf13(int fade) = 0;
-    virtual void vf14() = 0;
-    virtual void vf15() = 0;
-    virtual void vf16(u32 h, int pan) = 0;
-    virtual void vf17(u32 h, int volume) = 0;
-    virtual void vf18(u32 h, int pitch) = 0;
-    virtual void vf19(u32 h, int tempo) = 0;
-    virtual BOOL vf20(u32 h) = 0;
-    virtual BOOL vf21(u32 h) = 0;
-    virtual u32 vf22() = 0;
-    virtual void vf23(int type) = 0;
-    virtual int vf24() = 0;
-    virtual void vf25(int v) = 0;
-    virtual int vf26() = 0;
-    virtual void vf27(int v) = 0;
-    virtual int vf28() = 0;
+struct SoundSystemBase : Unk_020dee2c_T<SoundSystemBase> {
+    virtual BOOL loadArchive(const char* path, u32 size) = 0;  // EVIDENCE: NNS_SndArcInitWithResult on the path (AudioManager passes "audio/sound_data.sdat") into a new heap. Was vf2.
+    virtual BOOL loadArchiveFromMemory(void* data, u32 size) = 0;  // EVIDENCE: NNS_SndArcInitOnMemory on the data. Was vf3.
+    virtual void unloadArchive() = 0;  // EVIDENCE: clears the name tables, NNS_SndHeapDestroy. Was vf4.
+    virtual void load(const Unk_02060e30_Name& name) = 0;  // EVIDENCE: loads the sequence archive (NNS_SndArcLoadSeqArc) or sequence (NNS_SndArcLoadSeq) of that name; AudioManager loads the "SEQARC_*" sets with it. Was vf5.
+    virtual void unloadLast() = 0;  // EVIDENCE: NNS_SndHeapLoadState back one level, dropping that level's names. Was vf6.
+    virtual void unloadAll() = 0;  // EVIDENCE: unloadLast until the heap level is 0. Was vf7.
+    virtual u32 play(const Unk_02060e30_Name& name) = 0;  // EVIDENCE: NNS_SndArcPlayerStartSeqArc of the named sequence-archive sequence; the menus play "MENU_SELECT" etc. with it. Was vf8.
+    virtual u32 playStream(const Unk_02060e30_Name& name, u8 b, int fade) = 0;  // EVIDENCE: NNS_SndArcStrmStart of the named stream. Was vf9.
+    virtual u32 playSequence(const Unk_02060e30_Name& name, int fade) = 0;  // EVIDENCE: NNS_SndArcPlayerStartSeq of the named sequence; AudioManager plays "SEQARC_*Music" with it. Was vf10.
+    virtual u32 playWave(const Unk_02060e30_Name& name, u32 index) = 0;  // EVIDENCE: NNS_SndWaveOutStart of a wave of the named wave archive. Was vf11.
+    virtual u32 stop(u32 h, int fade) = 0;  // EVIDENCE: NNS_SndPlayerStopSeq/NNS_SndArcStrmStop/NNS_SndWaveOutStop of a handle; returns noHandle. Was vf12.
+    virtual void stopAll(int fade) = 0;  // EVIDENCE: stops every play. Was vf13.
+    virtual void pauseAll() = 0;  // EVIDENCE: NNS_SndPlayerPause(TRUE) of every play, the stream stopped at its position. Was vf14.
+    virtual void resumeAll() = 0;  // EVIDENCE: NNS_SndPlayerPause(FALSE), the stream restarted where pauseAll stopped it. Was vf15.
+    virtual void setPan(u32 h, int pan) = 0;  // EVIDENCE: NNS_SndPlayerSetTrackPan/NNS_SndArcStrmSetChannelPan/NNS_SndWaveOutSetPan. Was vf16.
+    virtual void setVolume(u32 h, int volume) = 0;  // EVIDENCE: a play's volume, applied through NNS_SndPlayerSetTrackVolume etc.. Was vf17.
+    virtual void setPitch(u32 h, int pitch) = 0;  // EVIDENCE: NNS_SndPlayerSetTrackPitch/NNS_SndWaveOutSetSpeed. Was vf18.
+    virtual void setTempo(u32 h, int tempo) = 0;  // EVIDENCE: NNS_SndPlayerSetTempoRatio, clamped to 1..500. Was vf19.
+    virtual BOOL isPlaying(u32 h) = 0;  // EVIDENCE: NNS_SndHandleIsValid/NNS_SndStrmHandleIsValid/NNS_SndWaveOutIsPlaying of a handle. Was vf20.
+    virtual BOOL isValid(u32 h) = 0;  // EVIDENCE: whether a handle's id is still its slot's. Was vf21.
+    virtual u32 noHandle() = 0;  // EVIDENCE: the id of no play, which the play functions return on failure. Was vf22.
+    virtual void setSoundMode(int type) = 0;  // EVIDENCE: NNS_SndCaptureStartOutputEffect; ov003's "SoundModeStereo"/"Surround"/"Headphones" choice calls it. Was vf23.
+    virtual int getSoundMode() = 0;  // EVIDENCE: returns what setSoundMode stored. Was vf24.
+    virtual void setSfxVolume(int v) = 0;  // EVIDENCE: the master volume of sequence-archive and wave plays; AudioManager fades sfx through it. Was vf25.
+    virtual int getSfxVolume() = 0;  // EVIDENCE: returns it. Was vf26.
+    virtual void setMusicVolume(int v) = 0;  // EVIDENCE: the master volume of sequence plays; AudioManager fades the music through it. Was vf27.
+    virtual int getMusicVolume() = 0;  // EVIDENCE: returns it. Was vf28.
 };
 
 // The index of the entry with the name, or the vector's size.
@@ -81,95 +85,103 @@ static inline u32 Unk_02060e30_find(std::vector<T>& v, const Unk_02060e30_Name& 
     return v.size();
 }
 
-// ---- Unk_020ded30 (vtable 0x020ded30) ----
+// ---- SoundSystem (vtable 0x020ded30) ----
+// EVIDENCE: the one SoundSystemBase NitroMain makes: NNS_SndInit in its constructor, NNS_SndMain each frame (update),
+//   the sound archive, heap and play slots. Was Unk_020ded30.
 
-struct Unk_020ded30 : Unk_020f35d8 {
-    void* unk_04;  // the heap's memory
-    void* unk_08;  // the capture buffer
-    u8 unk_0C[0x90];  // the sound archive (NNSSndArc)
-    NNSSndHeapHandle unk_9C;
-    int unk_A0;  // the output effect
+struct SoundSystem : SoundSystemBase {
+    void* heapMemory;  // EVIDENCE: new u8[size], the memory NNS_SndHeapCreate gets (loadArchive). Was unk_04.
+    void* captureBuffer;  // EVIDENCE: the buffer NNS_SndCaptureStartOutputEffect gets (setSoundMode). Was unk_08.
+    u8 archive[0x90];  // EVIDENCE: the NNSSndArc NNS_SndArcInitWithResult/NNS_SndArcInitOnMemory set up. Was unk_0C.
+    NNSSndHeapHandle heap;  // EVIDENCE: NNS_SndHeapCreate's result. Was unk_9C.
+    int soundMode;  // EVIDENCE: setSoundMode/getSoundMode; ov003's "SoundModeStereo"/"Surround"/"Headphones" choice. Was unk_A0.
     u32 unk_A4;
-    int unk_A8;  // the heap level
-    u32 unk_AC;  // the next serial number
-    int unk_B0;
-    int unk_B4;
-    int unk_B8;  // the stream playing
-    u32 unk_BC;  // where it stopped
-    Unk_02060e30_Id unk_C0;  // no play
-    u8 unk_C4;
-    u8 unk_C5;
-    u8 unk_C6;
-    u8 unk_C7;
-    u8* unk_C8;
-    int unk_CC;
-    std::vector<Unk_02060e30_E8> unk_D0;
-    std::vector<Unk_02060e30_E8> unk_DC;
-    std::vector<Unk_02060e30_E8> unk_E8;
-    std::vector<Unk_02060e30_E8> unk_F4;
-    std::vector<Unk_02060e30_E12> unk_100;
-    u8 unk_10C;
-    u32 unk_110;
+    int heapLevel;  // EVIDENCE: NNS_SndHeapSaveState's level; unloadLast goes back one. Was unk_A8.
+    u32 nextSerial;  // EVIDENCE: the serial of the next play's id (allocSlot). Was unk_AC.
+    int sfxVolume;  // EVIDENCE: setSfxVolume; scales sequence-archive and wave plays (applyVolume). Was unk_B0.
+    int musicVolume;  // EVIDENCE: setMusicVolume; scales sequence plays, the music (applyVolume). Was unk_B4.
+    int streamNo;  // EVIDENCE: the stream number playStream starts; resumeAll restarts it. Was unk_B8.
+    u32 streamPos;  // EVIDENCE: NNS_SndArcStrmGetCurrentPlayingPos when pauseAll stops the stream. Was unk_BC.
+    SoundId noHandleId;  // EVIDENCE: what noHandle returns (slot 0xfe). Was unk_C0.
+    u8 archiveInMemory;  // EVIDENCE: set by loadArchiveFromMemory; nothing is loaded into the heap while set. Was unk_C4.
+    u8 firstLoad;  // EVIDENCE: NNS_SndArcStrmInit on the first load, NNS_SndArcStrmSetupPlayer after. Was unk_C5.
+    u8 streamIsMusic;  // EVIDENCE: playStream's flag; the stream's volume is musicVolume when set, else sfxVolume. Was unk_C6.
+    u8 streamChannels;  // EVIDENCE: the stream player's numChannels (playStream); 1 pans one channel (setPan). Was unk_C7.
+    u8* loadFlags;  // EVIDENCE: per bank and wave archive, the flags seqArcLoadSize marks them loaded with. Was unk_C8.
+    int loadFlagCount;  // EVIDENCE: the larger of NNS_SndArcGetBankCount and NNS_SndArcGetWaveArcCount (loadFlags' size). Was unk_CC.
+    std::vector<Unk_02060e30_E8> seqArcs;  // EVIDENCE: names and numbers from NNS_SndArcGetSeqArcSymbol. Was unk_D0.
+    std::vector<Unk_02060e30_E8> seqs;  // EVIDENCE: names and numbers from NNS_SndArcGetSeqSymbol. Was unk_DC.
+    std::vector<Unk_02060e30_E8> streams;  // EVIDENCE: names and numbers from NNS_SndArcGetStrmSymbol. Was unk_E8.
+    std::vector<Unk_02060e30_E8> waveArcs;  // EVIDENCE: names and numbers from NNS_SndArcGetWaveArcSymbol. Was unk_F4.
+    std::vector<Unk_02060e30_E12> seqArcSeqs;  // EVIDENCE: NNS_SndArcGetSeqArcIdxSymbol's names of a loaded sequence archive (loadSeqArc); play looks them up. Was unk_100.
+    u8 paused;  // EVIDENCE: set by pauseAll, cleared by resumeAll. Was unk_10C.
+    u32 frame;  // EVIDENCE: counts up in update; a play's start frame. Was unk_110.
 
-    Unk_020ded30();
-    virtual ~Unk_020ded30();
-    virtual BOOL vf2(const char* path, u32 size);
-    virtual BOOL vf3(void* data, u32 size);
-    virtual void vf4();
-    virtual void vf5(const Unk_02060e30_Name& name);
-    virtual void vf6();
-    virtual void vf7();
-    virtual u32 vf8(const Unk_02060e30_Name& name);
-    virtual u32 vf9(const Unk_02060e30_Name& name, u8 b, int fade);
-    virtual u32 vf10(const Unk_02060e30_Name& name, int fade);
-    virtual u32 vf11(const Unk_02060e30_Name& name, u32 index);
-    virtual u32 vf12(u32 h, int fade);
-    virtual void vf13(int fade);
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16(u32 h, int pan);
-    virtual void vf17(u32 h, int volume);
-    virtual void vf18(u32 h, int pitch);
-    virtual void vf19(u32 h, int tempo);
-    virtual BOOL vf20(u32 h);
-    virtual BOOL vf21(u32 h);
-    virtual u32 vf22();
-    virtual void vf23(int type);
-    virtual int vf24();
-    virtual void vf25(int v);
-    virtual int vf26();
-    virtual void vf27(int v);
-    virtual int vf28();
-    virtual void vf29();
+    SoundSystem();
+    virtual ~SoundSystem();
+    virtual BOOL loadArchive(const char* path, u32 size);
+    virtual BOOL loadArchiveFromMemory(void* data, u32 size);
+    virtual void unloadArchive();
+    virtual void load(const Unk_02060e30_Name& name);
+    virtual void unloadLast();
+    virtual void unloadAll();
+    virtual u32 play(const Unk_02060e30_Name& name);
+    virtual u32 playStream(const Unk_02060e30_Name& name, u8 b, int fade);
+    virtual u32 playSequence(const Unk_02060e30_Name& name, int fade);
+    virtual u32 playWave(const Unk_02060e30_Name& name, u32 index);
+    virtual u32 stop(u32 h, int fade);
+    virtual void stopAll(int fade);
+    virtual void pauseAll();
+    virtual void resumeAll();
+    virtual void setPan(u32 h, int pan);
+    virtual void setVolume(u32 h, int volume);
+    virtual void setPitch(u32 h, int pitch);
+    virtual void setTempo(u32 h, int tempo);
+    virtual BOOL isPlaying(u32 h);
+    virtual BOOL isValid(u32 h);
+    virtual u32 noHandle();
+    virtual void setSoundMode(int type);
+    virtual int getSoundMode();
+    virtual void setSfxVolume(int v);
+    virtual int getSfxVolume();
+    virtual void setMusicVolume(int v);
+    virtual int getMusicVolume();
+    virtual void update();  // EVIDENCE: NNS_SndMain and NNS_SndUpdateDriverInfo; NitroMain calls it each frame. Was vf29.
 
-    u32 func_02062778(u32 seqArcNo, u8 bankFlag, u8 waveArcFlag);
-    u32 func_02062520(const char* path);
-    static void func_020620c8(Unk_020ded30* self, std::vector<Unk_02060e30_E8>* v, u32 (*count)(),
+    // EVIDENCE: the file sizes of a sequence archive with the banks and wave archives it needs (NNS_SndArcGetFileSize). Was func_02062778.
+    u32 seqArcLoadSize(u32 seqArcNo, u8 bankFlag, u8 waveArcFlag);
+    // EVIDENCE: the heap size loadArchive needs when given none: the largest sequence and archive loads + 0x2000. Was func_02062520.
+    u32 archiveHeapSize(const char* path);
+    // EVIDENCE: fills a name table from NNS_SndArcGet*Count and NNS_SndArcGet*Symbol (loadArchive). Was func_020620c8.
+    static void readNames(SoundSystem* self, std::vector<Unk_02060e30_E8>* v, u32 (*count)(),
                               const char* (*symbol)(int));
-    void func_02061e08(u32 seqArcNo);
-    void func_02061178(Unk_027e050c_E* e);
-    Unk_027e050c_E* func_02060fa8(int type);
+    // EVIDENCE: NNS_SndArcLoadSeqArc and its banks, its sequences' names added to seqArcSeqs (load). Was func_02061e08.
+    void loadSeqArc(u32 seqArcNo);
+    // EVIDENCE: a slot's volume times sfxVolume/musicVolume through NNS_SndPlayerSetTrackVolume etc. Was func_02061178.
+    void applyVolume(SoundPlaySlot* e);
+    // EVIDENCE: takes a free play slot of soundPlaySlots, gives it a new id and inits its NNS handle. Was func_02060fa8.
+    SoundPlaySlot* allocSlot(int type);
 
     // Frees slot i: its handle released, its id cleared, back on the free list.
     void freeSlot(u32 i) {
         if (i != 0xfe && i < 0x20) {
-            Unk_027e050c_E& e = data_027e050c.nodes[i];
+            SoundPlaySlot& e = soundPlaySlots.nodes[i];
             NNS_SndHandleReleaseSeq(&e.unk_04.seq);
             e.unk_00.slot = 0xfe;
             e.unk_00.serial = 0;
             e.unk_0C_1 = 0;
-            data_027e050c.func_02062b9c(0, i);
+            soundPlaySlots.func_02062b9c(0, i);
         }
     }
     // Frees the slot of an id that is still the slot's.
     void freeIfLive(u32 h) {
-        Unk_02060e30_Id id;
+        SoundId id;
         *(u32*)&id = h;
         u32 i = id.slot;
         if (i != 0xfe && (int)i < 0x20) {
             // REVISIT: the entry's address as a byte offset only so the offset is computed before the pool's
             // address, as in the ROM (nodes[i] loads the pool first); the original may have had a pool accessor.
-            Unk_027e050c_E& n = *(Unk_027e050c_E*)((u8*)data_027e050c.nodes + i * sizeof(Unk_027e050c_E));
+            SoundPlaySlot& n = *(SoundPlaySlot*)((u8*)soundPlaySlots.nodes + i * sizeof(SoundPlaySlot));
             if (n.unk_00.serial == id.serial) {
                 freeSlot(i);
             }

@@ -70,11 +70,11 @@ struct Unk_020ced38 {
 };
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and the two played here matter.
-struct Unk_0203ddb0 {
+struct SoundEffectNames {
     u8 unk_00[0x24];
     u8 unk_24[8];
     u8 unk_2C[0x68 - 0x2c];
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 
 struct EditorGrid {
@@ -151,7 +151,7 @@ extern EditorUi* editorUi;
 extern RaceTrack* raceTrack;
 extern EditorGrid* editorGrid;
 extern TrackPieceCatalog* trackPieceCatalog;
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundEffectNames* soundEffectNames;
 extern GraphicsManager* data_027e04a0;
 
 void func_0208a388(char* dst, const char* src);
@@ -340,21 +340,21 @@ static inline BOOL Unk_ov002_02101cd0_onPanel(EditorUi* p, s32 x, s32 y, BOOL a)
     return (y >= 160 || (y > 136 && x > 200) || (y < 32 && x < ((p->toolbarShown || p->toolbarMoving) ? 168 : 32)) || x > limit);
 }
 
-static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* soundEffectNamesGetInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 static inline void Unk_ov002_02101cd0_playSound24() {
-    Unk_020f35d0* snd = data_020f35d0;
-    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
+    AudioManager* snd = audioManager;
+    snd->playSound(soundEffectNamesGetInstance()->unk_24);
 }
 
 static inline void Unk_ov002_02101cd0_playSound2C() {
-    Unk_020f35d0* snd = data_020f35d0;
-    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
+    AudioManager* snd = audioManager;
+    snd->playSound(soundEffectNamesGetInstance()->unk_2C);
 }
 
 EditorUi::EditorUi()

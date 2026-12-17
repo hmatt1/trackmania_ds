@@ -165,19 +165,21 @@ static inline int Unk_02060e30_frames(fx32 t) {
 
 // A play's id: a serial number, its slot in the pool and the kind of play (1 sequence of an archive, 2 sequence,
 // 3 stream, 5 wave).
-struct Unk_02060e30_Id {
+// EVIDENCE: the handle SoundSystemBase's play functions return and the others take. Was Unk_02060e30_Id.
+struct SoundId {
     s32 serial : 20;
     s32 slot : 8;
     s32 type : 4;
 
-    bool operator==(const Unk_02060e30_Id& o) const { return *(u32*)this == *(u32*)&o; }
+    bool operator==(const SoundId& o) const { return *(u32*)this == *(u32*)&o; }
 };
 
 // A play slot (0x1c bytes): its links in the pool's lists, then the play.
-struct Unk_027e050c_E {
+// EVIDENCE: one play of the sound system: its id, NNS sequence/stream/wave handle, volume and pan. Was Unk_027e050c_E.
+struct SoundPlaySlot {
     u32 next;
     u32 prev;
-    Unk_02060e30_Id unk_00;
+    SoundId unk_00;
     union {
         NNSSndHandle seq;
         NNSSndStrmHandle strm;
@@ -192,18 +194,18 @@ struct Unk_027e050c_E {
     u32 unk_10;  // the frame it started on
 };
 
-// ---- Unk_020dee2c_T (vtable 0x020dee2c): keeps data_020f35d8 pointing at the object while it lives ----
+// ---- Unk_020dee2c_T (vtable 0x020dee2c): keeps soundSystem pointing at the object while it lives ----
 // REVISIT: defined before the pool's template (and the pool's func_02062f64/func_02062fb8 declared first in it) only
 // because that gives the ROM's order of the template copies (the base's D1 after the pool's first members, those two
 // after the vectors' copies); where the original had them is not known.
 
-struct Unk_020f35d8;
-extern Unk_020f35d8* data_020f35d8;
+struct SoundSystemBase;
+extern SoundSystemBase* soundSystem;
 
 template <class T>
 struct Unk_020dee2c_T {
-    Unk_020dee2c_T() { data_020f35d8 = (T*)this; }
-    virtual ~Unk_020dee2c_T() { data_020f35d8 = 0; }
+    Unk_020dee2c_T() { soundSystem = (T*)this; }
+    virtual ~Unk_020dee2c_T() { soundSystem = 0; }
 };
 
 // A pool of N slots in two lists, slot 0 heading the free ones and slot 1 the used ones.
@@ -417,6 +419,6 @@ void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
     nodes[tail].next = list;
 }
 
-typedef Unk_027e050c_T<Unk_027e050c_E, 32> Unk_027e050c;
+typedef Unk_027e050c_T<SoundPlaySlot, 32> Unk_027e050c;
 
 #endif

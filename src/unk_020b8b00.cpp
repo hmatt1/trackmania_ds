@@ -79,8 +79,8 @@ extern CarAudio* carAudio;
 extern Unk_020f35e0* data_020f35e0;
 
 void carAudioFadeOut(CarAudio* p, s32 id);
-void func_0203da28(Unk_020f35d0* p, s32 id);
-void func_0203dae4(Unk_020f35d0* p);
+void audioManagerFadeOutAll(AudioManager* p, s32 id);
+void audioManagerUpdate(AudioManager* p);
 void func_0209763c(s32 a, s32 b, s32 c, s32 d);
 
 struct UiSpriteTable;
@@ -285,8 +285,8 @@ static inline s32 Unk_020ffc58_getUnk20() {
 }
 
 void MenuScreen::update(int arg) {
-    Unk_020f35d0* g = data_020f35d0;
-    func_0203dae4(g);
+    AudioManager* g = audioManager;
+    audioManagerUpdate(g);
     switch (unk_94) {
     case 0:
         updateScreen(arg);
@@ -326,11 +326,11 @@ void MenuScreen::update(int arg) {
         if (!c && unk_9C != 90) {
             d = FALSE;
         }
-        data_020f35d0->unk_2C[1] = d;
+        audioManager->unk_2C[1] = d;
         mode = 1;
         if (unk_9C == 62) {
             mode = 3;
-            data_020f35d0->unk_2C[1] = 1;
+            audioManager->unk_2C[1] = 1;
         }
         if (unk_1A) {
             unk_1A = 0;
@@ -341,7 +341,7 @@ void MenuScreen::update(int arg) {
         break;
     }
     case 2:
-        data_020f35d0->unk_2C[1] = 1;
+        audioManager->unk_2C[1] = 1;
         if (unk_1A) {
             unk_1A = 0;
             func_0209763c(unk_9C, 1, 1, 0);
@@ -363,7 +363,7 @@ void MenuScreen::goTo(u32 a, s32 b, s32 c, s32 d, s32 e) {
             carAudio = new CarAudio();
         }
         carAudioFadeOut(carAudio, 0x333);
-        func_0203da28(data_020f35d0, 0x333);
+        audioManagerFadeOutAll(audioManager, 0x333);
     }
     unk_9C = a;
     unk_A0 = d;

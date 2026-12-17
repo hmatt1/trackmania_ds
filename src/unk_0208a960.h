@@ -210,9 +210,9 @@ struct UiFactory {
     UiSpriteEntry* spriteEntries;  // EVIDENCE: the UI sprite table (getSpriteEntry). Was unk_18.
     u32 spriteEntryCount;  // EVIDENCE: 162. Was unk_1C.
     u8 soundsOn;  // EVIDENCE: the nodes play their sounds only while set (src/unk_0203d16c.cpp sets it with the sound switch). Was unk_20.
-    NameId<SoundNames> selectSound;  // EVIDENCE: the "MENU_SELECT" name (src/unk_0203d16c.cpp copies Unk_0203ddb0::unk_24). Was unk_24.
-    NameId<SoundNames> backSound;  // EVIDENCE: "MENU_BACK" (Unk_0203ddb0::unk_28); the B button's. Was unk_28.
-    NameId<SoundNames> moveSound;  // EVIDENCE: "MENU_MOVE" (Unk_0203ddb0::unk_20). Was unk_2C.
+    NameId<SoundNames> selectSound;  // EVIDENCE: the "MENU_SELECT" name (src/unk_0203d16c.cpp copies SoundEffectNames::unk_24). Was unk_24.
+    NameId<SoundNames> backSound;  // EVIDENCE: "MENU_BACK" (SoundEffectNames::unk_28); the B button's. Was unk_28.
+    NameId<SoundNames> moveSound;  // EVIDENCE: "MENU_MOVE" (SoundEffectNames::unk_20). Was unk_2C.
 
     UiFactory();
 };

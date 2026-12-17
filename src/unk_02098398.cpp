@@ -19,7 +19,7 @@
 // ---- what the unit uses from elsewhere ----
 
 extern "C" void func_02097604(s32 error, int b, int c, int d);
-extern "C" void func_0203d350(Unk_020f35d0* self);
+extern "C" void audioManagerUnloadSounds(AudioManager* self);
 
 // ---- the unit ----
 
@@ -75,8 +75,8 @@ void Unk_020986b8::enter(int arg) {
         s32 error;
         void* src = savedTracks->readTrack(raceSetup->trackNumber, &size, &error);
         if (error) {
-            data_020f35d0->unk_2C[1] = 1;
-            func_0203d350(data_020f35d0);
+            audioManager->unk_2C[1] = 1;
+            audioManagerUnloadSounds(audioManager);
             data_020ffc5c->func_020953c0(0);
             func_02097604(error, 1, 5, 0);
             return;
@@ -171,8 +171,8 @@ void Unk_020986b8::update(int arg) {
         if (!data_020ffc5c->unk_00) {
             data_020ffc5c->func_020953c0(0);
         }
-        data_020f35d0->unk_2C[1] = 1;
-        func_0203d350(data_020f35d0);
+        audioManager->unk_2C[1] = 1;
+        audioManagerUnloadSounds(audioManager);
         func_020935ac(0, 0x3c, 1);
     }
 }

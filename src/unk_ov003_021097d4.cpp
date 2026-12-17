@@ -50,7 +50,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-void func_0203d184(Unk_020f35d0* self, s32 track, fx32 fadeSeconds);
+void audioManagerPlayMusic(AudioManager* self, s32 track, fx32 fadeSeconds);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 void func_0209763c(int a, int b, int c, int d);
 
@@ -67,7 +67,7 @@ void OptionsMenuScreen::enter(int arg) {
     graphicsManager->releaseAllMaps();
     FrontEndMenuScreen::enter(arg);
     if (arg == 0x23) {
-        func_0203d184(data_020f35d0, 1, FX32_CONST(0.75));
+        audioManagerPlayMusic(audioManager, 1, FX32_CONST(0.75));
     } else if (arg == 0x55) {
         func_020935ac(0, 6, 1);
     } else if (arg == 7) {

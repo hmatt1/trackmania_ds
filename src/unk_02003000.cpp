@@ -63,38 +63,38 @@ struct UiFactory {
 };
 extern UiFactory* uiFactory;
 
-struct Unk_020ded30 {
-    virtual ~Unk_020ded30();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual void vf29();
+struct SoundSystem {
+    virtual ~SoundSystem();
+    virtual void loadArchive();
+    virtual void loadArchiveFromMemory();
+    virtual void unloadArchive();
+    virtual void load();
+    virtual void unloadLast();
+    virtual void unloadAll();
+    virtual void play();
+    virtual void playStream();
+    virtual void playSequence();
+    virtual void playWave();
+    virtual void stop();
+    virtual void stopAll();
+    virtual void pauseAll();
+    virtual void resumeAll();
+    virtual void setPan();
+    virtual void setVolume();
+    virtual void setPitch();
+    virtual void setTempo();
+    virtual void isPlaying();
+    virtual void isValid();
+    virtual void noHandle();
+    virtual void setSoundMode();
+    virtual void getSoundMode();
+    virtual void setSfxVolume();
+    virtual void getSfxVolume();
+    virtual void setMusicVolume();
+    virtual void getMusicVolume();
+    virtual void update();
     u8 unk_04[0x114 - 4];
-    Unk_020ded30();
+    SoundSystem();
 };
 
 // REVISIT: stand-ins for classes other units declare in their .cpp files (src/unk_02053314.cpp,
@@ -146,26 +146,26 @@ struct Unk_020deacc {
     Unk_020deacc();
 };
 
-struct Unk_020dee90 {
-    virtual ~Unk_020dee90();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
+struct WorldSounds {
+    virtual ~WorldSounds();
+    virtual void setListener();
+    virtual void setListenerFromCamera();
+    virtual void playAtXyz();
+    virtual void playAtMatrix();
+    virtual void playAt();
+    virtual void playWaveAt();
+    virtual void stop();
+    virtual void stopAll();
+    virtual void setPositionXyz();
+    virtual void setPositionMatrix();
+    virtual void setPosition();
+    virtual void setVolume();
+    virtual void setPitch();
+    virtual void isValid();
+    virtual void noHandle();
+    virtual void update();
     u8 unk_04[0xd3c - 4];
-    Unk_020dee90();
+    WorldSounds();
 };
 
 struct Unk_020f35e8 {
@@ -188,8 +188,8 @@ extern PadTouchInput* padTouchInput;
 extern Unk_0204382c* data_020f5730;
 extern "C" Unk_02091c98* data_020ffc4c;
 extern "C" Unk_020fc1b0* data_020fc1b0;
-extern Unk_020ded30* data_027e0508;
-extern Unk_020dee90* data_027e088c;
+extern SoundSystem* data_027e0508;
+extern WorldSounds* data_027e088c;
 
 // The singletons NitroMain makes on first use (the frame loop does it again for three of them).
 // REVISIT: names and places are ours; the originals were probably the classes' own getInstance functions.
@@ -322,8 +322,8 @@ void NitroMain(void) {
         Unk_020f5730_get()->func_0205cdd0(2);
     }
     Unk_02091c98::getInstance()->func_02091c1c();
-    data_027e0508 = new Unk_020ded30();
-    data_027e088c = new Unk_020dee90();
+    data_027e0508 = new SoundSystem();
+    data_027e088c = new WorldSounds();
     new Unk_020deacc();
     if (data_020ffadc == 0) {
         data_020ffadc = new Unk_020ffadc();
@@ -382,7 +382,7 @@ void NitroMain(void) {
         data_020f5720->func_0207583c();
         data_027e04a0->func_01ff897c();
         func_0208a060(data_020ffadc);
-        data_027e088c->vf17();
-        data_027e0508->vf29();
+        data_027e088c->update();
+        data_027e0508->update();
     }
 }

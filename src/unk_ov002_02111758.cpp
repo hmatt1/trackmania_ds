@@ -33,10 +33,10 @@ void func_020a0408(CarPhysics* p, u8 v);
 void setControls(CarPhysics* p, const CarControls* s);
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and unk_48 matter here.
-struct Unk_0203ddb0 {
+struct SoundEffectNames {
     u8 unk_00[0x48];
     u8 unk_48[0x68 - 0x48];
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 
 // The vehicles' settings (src/unk_020a863c.cpp); createCar makes a car's physics.
@@ -86,7 +86,7 @@ struct Unk_027e0ba4 {
 };
 
 extern "C" {
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundEffectNames* soundEffectNames;
 extern VehicleConfig* vehicleConfig;
 extern RecordingManager* recordingManager;
 extern RaceTrack* raceTrack;
@@ -103,11 +103,11 @@ void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, s32 a, int b);
 }
 
-static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* soundEffectNamesGetInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -331,8 +331,8 @@ void localPlayerPassCheckpoint(LocalPlayer* p, int idx, u32 v) {
     if (p->physics) {
         clearSpeedTrap(p->physics);
     }
-    Unk_020f35d0* snd = data_020f35d0;
-    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_48);
+    AudioManager* snd = audioManager;
+    snd->playSound(soundEffectNamesGetInstance()->unk_48);
     if (recordingManager->unk_10.ptr) {
         RaceTrack* race = raceTrack;
         recordingManager->unk_10.ptr->setCheckpointTime(v, race->lapCount - race->state->unk_1C,

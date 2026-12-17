@@ -27,9 +27,9 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-void func_0203dae4(Unk_020f35d0* p);
-// REVISIT: the sound fades of src/unk_0203d16c.cpp (its Unk_020f35d0_Impl; fade is &p->unk_20 there).
-void func_0203d93c(Unk_020f35d0* p, void* fade, fx32 seconds);
+void audioManagerUpdate(AudioManager* p);
+// REVISIT: the sound fades of src/unk_0203d16c.cpp (its AudioManagerImpl; fade is &p->unk_20 there).
+void audioManagerFadeOut(AudioManager* p, void* fade, fx32 seconds);
 }
 
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
@@ -157,7 +157,7 @@ void CarViewerScreen::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
 }
 
 void CarViewerScreen::update(int arg) {
-    func_0203dae4(data_020f35d0);
+    audioManagerUpdate(audioManager);
     if (unk_3D) {
         if (!data_020ffc44->unk_1D) {
             graphicsManager->releaseAllModels();
@@ -176,8 +176,8 @@ void CarViewerScreen::func_0210de8c(BOOL fade) {
     unk_3D = 0;
     func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
     if (fade) {
-        Unk_020f35d0* p = data_020f35d0;
-        func_0203d93c(p, p->unk_20, 0x1ec);
+        AudioManager* p = audioManager;
+        audioManagerFadeOut(p, p->unk_20, 0x1ec);
         p->unk_2C[0] = 1;
     }
 }

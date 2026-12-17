@@ -1,5 +1,5 @@
 // 0x0203d16c..0x0203ddb0 (.text), 0x020dcf7c..0x020dcff8 (.data), 0x020f35d0..0x020f35dc (.bss):
-// Sound manager (Unk_020f35d0, singleton data_020f35d0). Thumb code, except Unk_020f35e0::func_0203dc64
+// The game's sound layer (AudioManager, singleton audioManager). Thumb code, except Unk_020f35e0::func_0203dc64
 // (inlined from unk_0203df5c.h, which is ARM).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -13,63 +13,65 @@
 
 typedef NameId<SoundNames> SoundName;
 
-struct Unk_020f35d0_Fade {
-    u8 unk_00;
-    s32 unk_04;
-    s32 unk_08;
+// EVIDENCE: a volume fade over frames (fadingIn, framesLeft, frames), two in AudioManagerImpl. Was Unk_020f35d0_Fade.
+struct VolumeFade {
+    u8 fadingIn;  // EVIDENCE: 1 fades the volume up to 127 (audioManagerFadeIn), 0 down to 0 (audioManagerFadeOut). Was unk_00.
+    s32 framesLeft;  // EVIDENCE: counts down each frame in audioManagerUpdate; the volume is worked out from it. Was unk_04.
+    s32 frames;  // EVIDENCE: seconds * 60 (audioManagerFadeOut/audioManagerFadeIn); 0 when no fade runs. Was unk_08.
 };
 
-struct Unk_020f35d0_Impl {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    u8 unk_10;
-    u8 unk_11;
-    u8 unk_12;
+// EVIDENCE: AudioManager's fields (src/unk_020f35d0.h has it as bytes). Was Unk_020f35d0_Impl.
+struct AudioManagerImpl {
+    s32 loadedSounds;  // EVIDENCE: which sound set is loaded: 1 the menus' (audioManagerLoadMenuSounds), 3 the editor's (audioManagerLoadEditorSounds), 4 a race's (audioManagerLoadRaceSounds), 0 none (audioManagerUnloadSounds). Was unk_00.
+    s32 musicTrack;  // EVIDENCE: the track audioManagerPlayMusic plays (1 "SEQARC_FrontEndMusic", 2 Desert, 3 Rally, 4 Stadium music), 0 none. Was unk_04.
+    s32 musicHandle;  // EVIDENCE: the handle of the music (or ambient) the sound system plays; stopped through its stop slot. Was unk_08.
+    s32 archiveSize;  // EVIDENCE: the heap size the archive "audio/sound_data.sdat" is loaded with (the constructor). Was unk_0C.
+    u8 musicOn;  // EVIDENCE: no music track starts while 0 (audioManagerPlayMusic, audioManagerLoadRaceSounds); audioManagerSetMusicOn sets it. Was unk_10.
+    u8 ambientOn;  // EVIDENCE: the editor test drive plays "AMBIENT" only while set (audioManagerLoadRaceSounds); audioManagerSetAmbientOn sets it. Was unk_11.
+    u8 soundsOn;  // EVIDENCE: copied to UiFactory::soundsOn; 0 fades the sound effects' volume out (audioManagerSetSoundsOn). Was unk_12.
     u8 unk_13;
-    Unk_020f35d0_Fade unk_14;
-    Unk_020f35d0_Fade unk_20;
-    u8 unk_2C;
-    u8 unk_2D;
+    VolumeFade sfxFade;  // EVIDENCE: drives the sound system's setSfxVolume (audioManagerUpdate). Was unk_14.
+    VolumeFade musicFade;  // EVIDENCE: drives the sound system's setMusicVolume (audioManagerUpdate). Was unk_20.
+    u8 stopMusicAfterFade;  // EVIDENCE: when set, the music is stopped once musicFade reaches 0 (audioManagerUpdate); audioManagerFadeOutAll sets it. Was unk_2C.
+    u8 unk_2D;  // NOTE: see src/unk_020f35d0.h (unk_2C[1]).
     u8 unk_2E[2];
 };
 
-struct Unk_0203d010 {
-    SoundName unk_00;
-    SoundName unk_04;
-    SoundName unk_08;
-    SoundName unk_0C;
-    SoundName unk_10;
-    SoundName unk_14;
-    SoundName unk_18;
-    SoundName unk_1C;
-    SoundName unk_20;
-    SoundName unk_24;
-    SoundName unk_28;
-    SoundName unk_2C;
-    SoundName unk_30;
-    SoundName unk_34;
-    SoundName unk_38;
-    SoundName unk_3C;
-    SoundName unk_40;
-    SoundName unk_44;
-    SoundName unk_48;
-    SoundName unk_4C;
-    SoundName unk_50;
+struct SoundBankNames {
+    SoundName driving;  // See src/unk_0203d010.cpp ("SEQARC_DRIVING"). Was unk_00.
+    SoundName menuBasic;  // See src/unk_0203d010.cpp ("SEQARC_MENU_BASIC"). Was unk_04.
+    SoundName menu;  // See src/unk_0203d010.cpp ("SEQARC_MENU"). Was unk_08.
+    SoundName editor;  // See src/unk_0203d010.cpp ("SEQARC_EDITOR"). Was unk_0C.
+    SoundName stadium;  // See src/unk_0203d010.cpp ("SEQARC_STADIUM"). Was unk_10.
+    SoundName rally;  // See src/unk_0203d010.cpp ("SEQARC_RALLY"). Was unk_14.
+    SoundName desert;  // See src/unk_0203d010.cpp ("SEQARC_DESERT"). Was unk_18.
+    SoundName carStadium;  // See src/unk_0203d010.cpp ("SEQARC_CAR_STADIUM"). Was unk_1C.
+    SoundName carRally;  // See src/unk_0203d010.cpp ("SEQARC_CAR_RALLY"). Was unk_20.
+    SoundName carDesert;  // See src/unk_0203d010.cpp ("SEQARC_CAR_DESERT"). Was unk_24.
+    SoundName horn0;  // See src/unk_0203d010.cpp ("SEQARC_HORN_00"). Was unk_28.
+    SoundName horn1;  // See src/unk_0203d010.cpp ("SEQARC_HORN_01"). Was unk_2C.
+    SoundName horn2;  // See src/unk_0203d010.cpp ("SEQARC_HORN_02"). Was unk_30.
+    SoundName horn3;  // See src/unk_0203d010.cpp ("SEQARC_HORN_03"). Was unk_34.
+    SoundName horn4;  // See src/unk_0203d010.cpp ("SEQARC_HORN_04"). Was unk_38.
+    SoundName horn5;  // See src/unk_0203d010.cpp ("SEQARC_HORN_05"). Was unk_3C.
+    SoundName horn6;  // See src/unk_0203d010.cpp ("SEQARC_HORN_06"). Was unk_40.
+    SoundName horn7;  // See src/unk_0203d010.cpp ("SEQARC_HORN_07"). Was unk_44.
+    SoundName ambientStadium;  // See src/unk_0203d010.cpp ("SEQARC_AMB_STADIUM"). Was unk_48.
+    SoundName ambientDesert;  // See src/unk_0203d010.cpp ("SEQARC_AMB_DESERT"). Was unk_4C.
+    SoundName ambientRally;  // See src/unk_0203d010.cpp ("SEQARC_AMB_RALLY"). Was unk_50.
 
-    Unk_0203d010();
+    SoundBankNames();
 };
 
-struct Unk_0203ddb0 {
+struct SoundEffectNames {
     u8 unk_00[0x20];
-    SoundName unk_20;
-    SoundName unk_24;
-    SoundName unk_28;
+    SoundName menuMove;  // See src/unk_0203ddb0.cpp ("MENU_MOVE"). Was unk_20.
+    SoundName menuSelect;  // See src/unk_0203ddb0.cpp ("MENU_SELECT"). Was unk_24.
+    SoundName menuBack;  // See src/unk_0203ddb0.cpp ("MENU_BACK"). Was unk_28.
     u8 unk_2C[0x38];
-    SoundName unk_64;
+    SoundName ambient;  // See src/unk_0203ddb0.cpp ("AMBIENT"). Was unk_64.
 
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 
 struct CarAudio {
@@ -87,62 +89,67 @@ struct UiFactory {
     SoundName moveSound;
 };
 
-struct Unk_020f35d4 {
+struct WorldSoundsBase {
     virtual void vf00();
     virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24(s32 a);
+    virtual void setListener();
+    virtual void setListenerFromCamera();
+    virtual void playAtXyz();
+    virtual void playAtMatrix();
+    virtual void playAt();
+    virtual void playWaveAt();
+    virtual void stop();
+    virtual void stopAll(s32 a);
 };
 
-struct Unk_020f35d8 {
+struct SoundSystemBase {
     virtual void vf00();
     virtual void vf04();
-    virtual void vf08(const char* path, s32 heapSize);
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14(const SoundName* name);
-    virtual void vf18();
-    virtual void vf1C();
-    virtual s32 vf20(void* name);
-    virtual void vf24();
-    virtual s32 vf28(const SoundName* name, s32 a);
-    virtual void vf2C();
-    virtual s32 vf30(s32 handle, s32 fade);
-    virtual void vf34(s32 a);
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual BOOL vf54(s32 handle);
-    virtual s32 vf58();
-    virtual void vf5C(s32 a);
-    virtual void vf60();
-    virtual void vf64(s32 vol);
-    virtual s32 vf68();
-    virtual void vf6C(s32 vol);
-    virtual s32 vf70();
+    virtual void loadArchive(const char* path, s32 heapSize);
+    virtual void loadArchiveFromMemory();
+    virtual void unloadArchive();
+    virtual void load(const SoundName* name);
+    virtual void unloadLast();
+    virtual void unloadAll();
+    virtual s32 play(void* name);
+    virtual void playStream();
+    virtual s32 playSequence(const SoundName* name, s32 a);
+    virtual void playWave();
+    virtual s32 stop(s32 handle, s32 fade);
+    virtual void stopAll(s32 a);
+    virtual void pauseAll();
+    virtual void resumeAll();
+    virtual void setPan();
+    virtual void setVolume();
+    virtual void setPitch();
+    virtual void setTempo();
+    virtual void isPlaying();
+    virtual BOOL isValid(s32 handle);
+    virtual s32 noHandle();
+    virtual void setSoundMode(s32 a);
+    virtual void getSoundMode();
+    virtual void setSfxVolume(s32 vol);
+    virtual s32 getSfxVolume();
+    virtual void setMusicVolume(s32 vol);
+    virtual s32 getMusicVolume();
 };
 
 extern "C" {
-s32 data_020dcf80 = 0x67c28;
-const char* data_020dcf7c = "audio/sound_data.sdat";
+// EVIDENCE: the heap size the constructor gives soundSystem->loadArchive with soundArchivePath. Was data_020dcf80.
+s32 soundHeapSize = 0x67c28;
+// EVIDENCE: "audio/sound_data.sdat", the sound archive the constructor loads. Was data_020dcf7c.
+const char* soundArchivePath = "audio/sound_data.sdat";
 
 // REVISIT: declaration order for .bss layout (0x020f35d0, 0x020f35d4, 0x020f35d8).
-Unk_020f35d8* data_020f35d8;
-Unk_020f35d0* data_020f35d0;
-Unk_020f35d4* data_020f35d4;
+// EVIDENCE: SoundSystemBase's singleton (Unk_020dee2c_T sets it). Was data_020f35d8.
+SoundSystemBase* soundSystem;
+// EVIDENCE: AudioManager's singleton (Unk_020f35e0::vf0 makes it, src/unk_0203df5c.cpp). Was data_020f35d0.
+AudioManager* audioManager;
+// EVIDENCE: WorldSoundsBase's singleton (Unk_020def2c_T sets it). Was data_020f35d4.
+WorldSoundsBase* worldSounds;
 
-extern Unk_0203d010* data_020f35cc;
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundBankNames* soundBankNames;
+extern SoundEffectNames* soundEffectNames;
 extern UiFactory* uiFactory;
 extern CarAudio* carAudio;
 
@@ -150,23 +157,23 @@ void carAudioUpdate(CarAudio* p, MtxFx43* mtx);
 void carAudioUnload(CarAudio* p);
 void carAudioLoad(CarAudio* p);
 
-void func_0203d184(Unk_020f35d0_Impl* self, s32 track, fx32 fadeSeconds);
-void func_0203d93c(Unk_020f35d0_Impl* self, Unk_020f35d0_Fade* fade, fx32 seconds);
-void func_0203d9a0(Unk_020f35d0_Impl* self, void* fade, fx32 seconds);
+void audioManagerPlayMusic(AudioManagerImpl* self, s32 track, fx32 fadeSeconds);
+void audioManagerFadeOut(AudioManagerImpl* self, VolumeFade* fade, fx32 seconds);
+void audioManagerFadeIn(AudioManagerImpl* self, void* fade, fx32 seconds);
 }
 
-static inline Unk_0203d010* Unk_0203d010_getInstance() {
-    if (data_020f35cc == 0) {
-        data_020f35cc = new Unk_0203d010();
+static inline SoundBankNames* soundBankNamesGetInstance() {
+    if (soundBankNames == 0) {
+        soundBankNames = new SoundBankNames();
     }
-    return data_020f35cc;
+    return soundBankNames;
 }
 
-static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* soundEffectNamesGetInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -183,137 +190,141 @@ static inline void Unk_ov002_02119484_destroy() {
     carAudio = 0;
 }
 
-Unk_020f35d0::Unk_020f35d0() {
-    Unk_020f35d0_Impl* self = (Unk_020f35d0_Impl*)this;
-    self->unk_00 = 0;
-    self->unk_04 = 0;
-    self->unk_08 = data_020f35d8->vf58();
-    self->unk_0C = 0;
-    self->unk_10 = 1;
-    self->unk_11 = 1;
-    self->unk_12 = 1;
-    self->unk_2C = 0;
+AudioManager::AudioManager() {
+    AudioManagerImpl* self = (AudioManagerImpl*)this;
+    self->loadedSounds = 0;
+    self->musicTrack = 0;
+    self->musicHandle = soundSystem->noHandle();
+    self->archiveSize = 0;
+    self->musicOn = 1;
+    self->ambientOn = 1;
+    self->soundsOn = 1;
+    self->stopMusicAfterFade = 0;
     self->unk_2D = 0;
-    self->unk_14.unk_00 = 0;
-    self->unk_14.unk_04 = 0;
-    self->unk_14.unk_08 = 0;
-    self->unk_20.unk_00 = 0;
-    self->unk_20.unk_04 = 0;
-    self->unk_20.unk_08 = 0;
+    self->sfxFade.fadingIn = 0;
+    self->sfxFade.framesLeft = 0;
+    self->sfxFade.frames = 0;
+    self->musicFade.fadingIn = 0;
+    self->musicFade.framesLeft = 0;
+    self->musicFade.frames = 0;
 
-    Unk_0203ddb0* sfx = Unk_0203ddb0_getInstance();
-    Unk_0203d010_getInstance();
+    SoundEffectNames* sfx = soundEffectNamesGetInstance();
+    soundBankNamesGetInstance();
     UiFactory* p = uiFactory;
-    p->selectSound = sfx->unk_24;
-    p->backSound = sfx->unk_28;
-    p->moveSound = sfx->unk_20;
+    p->selectSound = sfx->menuSelect;
+    p->backSound = sfx->menuBack;
+    p->moveSound = sfx->menuMove;
 
-    s32 heapSize = data_020dcf80;
-    if (self->unk_0C != heapSize) {
-        Unk_020f35d8* drv = data_020f35d8;
-        drv->vf10();
+    s32 heapSize = soundHeapSize;
+    if (self->archiveSize != heapSize) {
+        SoundSystemBase* drv = soundSystem;
+        drv->unloadArchive();
         if (heapSize != 0) {
-            drv->vf08(data_020dcf7c, heapSize);
+            drv->loadArchive(soundArchivePath, heapSize);
         }
-        self->unk_0C = heapSize;
+        self->archiveSize = heapSize;
     }
 }
 
-extern "C" void func_0203dae4(Unk_020f35d0_Impl* self) {
-    Unk_020f35d0_Fade* fades[2];
-    fades[0] = &self->unk_14;
-    fades[1] = &self->unk_20;
-    Unk_020f35d8* drv = data_020f35d8;
+// EVIDENCE: runs the two volume fades and, with a race's set loaded, updates CarAudio from the camera. Was func_0203dae4.
+extern "C" void audioManagerUpdate(AudioManagerImpl* self) {
+    VolumeFade* fades[2];
+    fades[0] = &self->sfxFade;
+    fades[1] = &self->musicFade;
+    SoundSystemBase* drv = soundSystem;
     for (int i = 0; i < 2; i++) {
-        Unk_020f35d0_Fade* f = fades[i];
-        if (f->unk_08 != 0) {
+        VolumeFade* f = fades[i];
+        if (f->frames != 0) {
             s32 vol;
-            if (f->unk_00 != 0) {
-                vol = ((f->unk_08 - f->unk_04) * 127) / f->unk_08;
-                f->unk_04--;
-                if (f->unk_04 == 0) {
-                    f->unk_08 = 0;
+            if (f->fadingIn != 0) {
+                vol = ((f->frames - f->framesLeft) * 127) / f->frames;
+                f->framesLeft--;
+                if (f->framesLeft == 0) {
+                    f->frames = 0;
                     vol = 127;
                 }
             } else {
-                vol = (f->unk_04 * 127) / f->unk_08;
-                f->unk_04--;
-                if (f->unk_04 == 0) {
-                    f->unk_08 = 0;
+                vol = (f->framesLeft * 127) / f->frames;
+                f->framesLeft--;
+                if (f->framesLeft == 0) {
+                    f->frames = 0;
                     vol = 0;
-                    if (self->unk_2C != 0 && i == 1) {
-                        Unk_020f35d8* drv2 = data_020f35d8;
-                        if (drv2->vf54(self->unk_08)) {
-                            self->unk_08 = drv2->vf30(self->unk_08, 0);
-                            drv2->vf18();
-                            self->unk_04 = 0;
+                    if (self->stopMusicAfterFade != 0 && i == 1) {
+                        SoundSystemBase* drv2 = soundSystem;
+                        if (drv2->isValid(self->musicHandle)) {
+                            self->musicHandle = drv2->stop(self->musicHandle, 0);
+                            drv2->unloadLast();
+                            self->musicTrack = 0;
                         }
-                        self->unk_2C = 0;
+                        self->stopMusicAfterFade = 0;
                     }
                 }
             }
             if (i == 0) {
-                drv->vf64(vol);
+                drv->setSfxVolume(vol);
             } else {
-                drv->vf6C(vol);
+                drv->setMusicVolume(vol);
             }
         }
     }
 
-    if (self->unk_00 == 4) {
+    if (self->loadedSounds == 4) {
         MtxFx43* mtx = &data_020f35e0->func_0203dc64(0)->camera->matrix;
         carAudioUpdate(carAudioGetInstance(), mtx);
     }
 }
 
-extern "C" void func_0203da28(Unk_020f35d0_Impl* self, fx32 seconds) {
-    func_0203d93c(self, &self->unk_14, seconds);
+// EVIDENCE: fades the effects (and the music, then stops it) out over the seconds. Was func_0203da28.
+extern "C" void audioManagerFadeOutAll(AudioManagerImpl* self, fx32 seconds) {
+    audioManagerFadeOut(self, &self->sfxFade, seconds);
     if (self->unk_2D == 0) {
-        func_0203d93c(self, &self->unk_20, seconds);
-        self->unk_2C = 1;
+        audioManagerFadeOut(self, &self->musicFade, seconds);
+        self->stopMusicAfterFade = 1;
     }
 }
 
-extern "C" void func_0203d9a0(Unk_020f35d0_Impl* self, void* fadePtr, fx32 seconds) {
-    Unk_020f35d0_Fade* fade = (Unk_020f35d0_Fade*)fadePtr;
-    Unk_020f35d8* drv = data_020f35d8;
+// EVIDENCE: starts a fade up to 127 (the sound system's set/getSfxVolume or Music volume). Was func_0203d9a0.
+extern "C" void audioManagerFadeIn(AudioManagerImpl* self, void* fadePtr, fx32 seconds) {
+    VolumeFade* fade = (VolumeFade*)fadePtr;
+    SoundSystemBase* drv = soundSystem;
     if (seconds == 0) {
-        if (fade == &self->unk_14) {
-            drv->vf64(127);
+        if (fade == &self->sfxFade) {
+            drv->setSfxVolume(127);
         } else {
-            drv->vf6C(127);
+            drv->setMusicVolume(127);
         }
-        fade->unk_04 = 0;
-        fade->unk_08 = 0;
+        fade->framesLeft = 0;
+        fade->frames = 0;
     } else {
         s32 vol;
-        if (fade == &self->unk_14) {
-            vol = drv->vf68();
+        if (fade == &self->sfxFade) {
+            vol = drv->getSfxVolume();
         } else {
-            vol = drv->vf70();
+            vol = drv->getMusicVolume();
         }
         if (vol != 127) {
-            fade->unk_08 = FX_Whole(FX_MulInline(seconds, FX32_CONST(60.0f)));
-            fade->unk_04 = fade->unk_08;
-            fade->unk_00 = 1;
+            fade->frames = FX_Whole(FX_MulInline(seconds, FX32_CONST(60.0f)));
+            fade->framesLeft = fade->frames;
+            fade->fadingIn = 1;
         }
     }
 }
 
-extern "C" void func_0203d93c(Unk_020f35d0_Impl* self, Unk_020f35d0_Fade* fade, fx32 seconds) {
+// EVIDENCE: starts a fade down to 0, or sets 0 at once. Was func_0203d93c.
+extern "C" void audioManagerFadeOut(AudioManagerImpl* self, VolumeFade* fade, fx32 seconds) {
     if (seconds == 0) {
-        Unk_020f35d8* drv = data_020f35d8;
-        if (fade == &self->unk_14) {
-            drv->vf64(0);
+        SoundSystemBase* drv = soundSystem;
+        if (fade == &self->sfxFade) {
+            drv->setSfxVolume(0);
         } else {
-            drv->vf6C(0);
+            drv->setMusicVolume(0);
         }
-        fade->unk_04 = 0;
-        fade->unk_08 = 0;
+        fade->framesLeft = 0;
+        fade->frames = 0;
     } else {
-        fade->unk_08 = FX_Whole(FX_MulInline(seconds, FX32_CONST(60.0f)));
-        fade->unk_04 = fade->unk_08;
-        fade->unk_00 = 0;
+        fade->frames = FX_Whole(FX_MulInline(seconds, FX32_CONST(60.0f)));
+        fade->framesLeft = fade->frames;
+        fade->fadingIn = 0;
     }
 }
 
@@ -321,136 +332,139 @@ extern "C" void func_0203d938() {}
 extern "C" void func_0203d934() {}
 extern "C" void func_0203d930() {}
 
-extern "C" void func_0203d86c(Unk_020f35d0_Impl* self) {
-    if (self->unk_00 == 1) {
+// EVIDENCE: unloads all, loads "SEQARC_MENU_BASIC" and "SEQARC_MENU". Was func_0203d86c.
+extern "C" void audioManagerLoadMenuSounds(AudioManagerImpl* self) {
+    if (self->loadedSounds == 1) {
         return;
     }
 
-    Unk_020f35d8* drv = data_020f35d8;
-    drv->vf34(0);
-    drv->vf1C();
-    drv->vf14(&Unk_0203d010_getInstance()->unk_04);
-    drv->vf14(&Unk_0203d010_getInstance()->unk_08);
+    SoundSystemBase* drv = soundSystem;
+    drv->stopAll(0);
+    drv->unloadAll();
+    drv->load(&soundBankNamesGetInstance()->menuBasic);
+    drv->load(&soundBankNamesGetInstance()->menu);
 
-    self->unk_14.unk_00 = 0;
-    self->unk_14.unk_04 = 0;
-    self->unk_14.unk_08 = 0;
-    self->unk_20.unk_00 = 0;
-    self->unk_20.unk_04 = 0;
-    self->unk_20.unk_08 = 0;
-    self->unk_2C = 0;
-    drv->vf64(127);
-    drv->vf6C(127);
+    self->sfxFade.fadingIn = 0;
+    self->sfxFade.framesLeft = 0;
+    self->sfxFade.frames = 0;
+    self->musicFade.fadingIn = 0;
+    self->musicFade.framesLeft = 0;
+    self->musicFade.frames = 0;
+    self->stopMusicAfterFade = 0;
+    drv->setSfxVolume(127);
+    drv->setMusicVolume(127);
 
-    self->unk_04 = 0;
-    self->unk_08 = drv->vf58();
+    self->musicTrack = 0;
+    self->musicHandle = drv->noHandle();
     self->unk_2D = 1;
-    self->unk_00 = 1;
+    self->loadedSounds = 1;
 }
 
-extern "C" void func_0203d780(Unk_020f35d0_Impl* self) {
-    if (self->unk_00 == 3) {
+// EVIDENCE: unloads all, loads "SEQARC_MENU_BASIC", "SEQARC_MENU" and "SEQARC_EDITOR". Was func_0203d780.
+extern "C" void audioManagerLoadEditorSounds(AudioManagerImpl* self) {
+    if (self->loadedSounds == 3) {
         return;
     }
 
-    Unk_020f35d8* drv = data_020f35d8;
-    drv->vf34(0);
-    drv->vf1C();
-    drv->vf14(&Unk_0203d010_getInstance()->unk_04);
-    drv->vf14(&Unk_0203d010_getInstance()->unk_08);
-    drv->vf14(&Unk_0203d010_getInstance()->unk_0C);
+    SoundSystemBase* drv = soundSystem;
+    drv->stopAll(0);
+    drv->unloadAll();
+    drv->load(&soundBankNamesGetInstance()->menuBasic);
+    drv->load(&soundBankNamesGetInstance()->menu);
+    drv->load(&soundBankNamesGetInstance()->editor);
 
-    self->unk_14.unk_00 = 0;
-    self->unk_14.unk_04 = 0;
-    self->unk_14.unk_08 = 0;
-    self->unk_20.unk_00 = 0;
-    self->unk_20.unk_04 = 0;
-    self->unk_20.unk_08 = 0;
-    self->unk_2C = 0;
-    drv->vf64(127);
-    drv->vf6C(127);
+    self->sfxFade.fadingIn = 0;
+    self->sfxFade.framesLeft = 0;
+    self->sfxFade.frames = 0;
+    self->musicFade.fadingIn = 0;
+    self->musicFade.framesLeft = 0;
+    self->musicFade.frames = 0;
+    self->stopMusicAfterFade = 0;
+    drv->setSfxVolume(127);
+    drv->setMusicVolume(127);
 
-    self->unk_04 = 0;
-    self->unk_08 = drv->vf58();
+    self->musicTrack = 0;
+    self->musicHandle = drv->noHandle();
     self->unk_2D = 1;
-    self->unk_00 = 3;
+    self->loadedSounds = 3;
 }
 
-extern "C" void func_0203d44c(Unk_020f35d0_Impl* self, s32 env, s32 horn, s32 arg3) {
-    if (self->unk_00 == 4) {
+// EVIDENCE: loads "SEQARC_DRIVING", the environment's and horn's sets and "SEQARC_CAR_<vehicle>", starts the environment's music (or, in the editor test drive, "AMBIENT"), loads CarAudio; the race's load calls it. Was func_0203d44c.
+extern "C" void audioManagerLoadRaceSounds(AudioManagerImpl* self, s32 env, s32 horn, s32 arg3) {
+    if (self->loadedSounds == 4) {
         carAudioLoad(carAudioGetInstance());
         return;
     }
 
-    data_020f35d8->vf5C(arg3);
-    Unk_020f35d8* drv = data_020f35d8;
-    Unk_0203d010* banks = Unk_0203d010_getInstance();
-    drv->vf1C();
-    drv->vf14(&banks->unk_04);
-    drv->vf14(&banks->unk_00);
+    soundSystem->setSoundMode(arg3);
+    SoundSystemBase* drv = soundSystem;
+    SoundBankNames* banks = soundBankNamesGetInstance();
+    drv->unloadAll();
+    drv->load(&banks->menuBasic);
+    drv->load(&banks->driving);
 
     switch (env) {
         case 0:
         case 3:
-            drv->vf14(&banks->unk_10);
+            drv->load(&banks->stadium);
             break;
         case 2:
         case 5:
-            drv->vf14(&banks->unk_14);
+            drv->load(&banks->rally);
             break;
         case 1:
         case 4:
-            drv->vf14(&banks->unk_18);
+            drv->load(&banks->desert);
             break;
     }
 
     switch (horn) {
         case 0:
-            drv->vf14(&banks->unk_28);
+            drv->load(&banks->horn0);
             break;
         case 1:
-            drv->vf14(&banks->unk_2C);
+            drv->load(&banks->horn1);
             break;
         case 2:
-            drv->vf14(&banks->unk_30);
+            drv->load(&banks->horn2);
             break;
         case 3:
-            drv->vf14(&banks->unk_34);
+            drv->load(&banks->horn3);
             break;
         case 4:
-            drv->vf14(&banks->unk_38);
+            drv->load(&banks->horn4);
             break;
         case 5:
-            drv->vf14(&banks->unk_3C);
+            drv->load(&banks->horn5);
             break;
         case 6:
-            drv->vf14(&banks->unk_40);
+            drv->load(&banks->horn6);
             break;
         case 7:
-            drv->vf14(&banks->unk_44);
+            drv->load(&banks->horn7);
             break;
     }
 
     SoundName name;
     if (env == 3 || env == 4 || env == 5) {
-        drv->vf14(&Unk_0203d010_getInstance()->unk_0C);
-        drv->vf14(&Unk_0203d010_getInstance()->unk_08);
-        if (self->unk_11 != 0) {
+        drv->load(&soundBankNamesGetInstance()->editor);
+        drv->load(&soundBankNamesGetInstance()->menu);
+        if (self->ambientOn != 0) {
             switch (env) {
                 case 3:
-                    drv->vf14(&banks->unk_48);
+                    drv->load(&banks->ambientStadium);
                     break;
                 case 4:
-                    drv->vf14(&banks->unk_4C);
+                    drv->load(&banks->ambientDesert);
                     break;
                 case 5:
-                    drv->vf14(&banks->unk_50);
+                    drv->load(&banks->ambientRally);
                     break;
             }
-            name = Unk_0203ddb0_getInstance()->unk_64;
-            self->unk_08 = drv->vf20(&name);
+            name = soundEffectNamesGetInstance()->ambient;
+            self->musicHandle = drv->play(&name);
         }
-    } else if (self->unk_10 != 0) {
+    } else if (self->musicOn != 0) {
         switch (env) {
             case 0:
                 name.assign("SEQARC_StadiumMusic");
@@ -462,110 +476,115 @@ extern "C" void func_0203d44c(Unk_020f35d0_Impl* self, s32 env, s32 horn, s32 ar
                 name.assign("SEQARC_DesertMusic");
                 break;
         }
-        drv->vf14(&name);
-        self->unk_08 = drv->vf28(&name, 0);
+        drv->load(&name);
+        self->musicHandle = drv->playSequence(&name, 0);
     }
 
-    self->unk_14.unk_00 = 0;
-    self->unk_14.unk_04 = 0;
-    self->unk_14.unk_08 = 0;
-    self->unk_20.unk_00 = 0;
-    self->unk_20.unk_04 = 0;
-    self->unk_20.unk_08 = 0;
-    self->unk_2C = 0;
-    drv->vf64(127);
-    drv->vf6C(127);
+    self->sfxFade.fadingIn = 0;
+    self->sfxFade.framesLeft = 0;
+    self->sfxFade.frames = 0;
+    self->musicFade.fadingIn = 0;
+    self->musicFade.framesLeft = 0;
+    self->musicFade.frames = 0;
+    self->stopMusicAfterFade = 0;
+    drv->setSfxVolume(127);
+    drv->setMusicVolume(127);
 
     char buf[0x100];
     snprintf(buf, 0x100, "SEQARC_CAR_%s", ((Unk_020069b8*)playerManagerGetLocalPlayer(playerManager)->unk_04)->c_str());
     {
         SoundName carBank(buf);
-        drv->vf14(&carBank);
+        drv->load(&carBank);
     }
 
     self->unk_2D = (env == 3 || env == 4 || env == 5) ? 1 : 0;
     carAudioLoad(carAudioGetInstance());
-    self->unk_00 = 4;
+    self->loadedSounds = 4;
 }
 
-extern "C" void func_0203d350(Unk_020f35d0_Impl* self) {
+// EVIDENCE: destroys CarAudio, stops the music and every sound (world sounds too), unloads all. Was func_0203d350.
+extern "C" void audioManagerUnloadSounds(AudioManagerImpl* self) {
     if (self->unk_2D == 0) {
         Unk_ov002_02119484_destroy();
         return;
     }
 
-    Unk_020f35d8* drv = data_020f35d8;
-    Unk_020f35d4* drv2 = data_020f35d4;
-    drv->vf3C();
-    if (self->unk_00 == 4) {
+    SoundSystemBase* drv = soundSystem;
+    WorldSoundsBase* drv2 = worldSounds;
+    drv->resumeAll();
+    if (self->loadedSounds == 4) {
         Unk_ov002_02119484_destroy();
     }
-    if (drv->vf54(self->unk_08)) {
-        self->unk_08 = drv->vf30(self->unk_08, 0);
+    if (drv->isValid(self->musicHandle)) {
+        self->musicHandle = drv->stop(self->musicHandle, 0);
     }
-    drv2->vf24(0);
-    drv->vf34(0);
-    drv->vf1C();
-    self->unk_00 = 0;
-    self->unk_04 = 0;
-    drv->vf5C(0);
+    drv2->stopAll(0);
+    drv->stopAll(0);
+    drv->unloadAll();
+    self->loadedSounds = 0;
+    self->musicTrack = 0;
+    drv->setSoundMode(0);
 }
 
-extern "C" void func_0203d324(Unk_020f35d0_Impl* self, u8 enable, fx32 fadeSeconds, s32 track) {
-    if (self->unk_10 != enable) {
-        self->unk_10 = enable;
-        if (self->unk_10 == 0 && self->unk_04 != 0) {
-            func_0203d184(self, 0, fadeSeconds);
-        } else if (self->unk_10 != 0) {
-            func_0203d184(self, track, fadeSeconds);
+// EVIDENCE: sets musicOn and stops or starts the music track; callers pass a save tables' record byte. Was func_0203d324.
+extern "C" void audioManagerSetMusicOn(AudioManagerImpl* self, u8 enable, fx32 fadeSeconds, s32 track) {
+    if (self->musicOn != enable) {
+        self->musicOn = enable;
+        if (self->musicOn == 0 && self->musicTrack != 0) {
+            audioManagerPlayMusic(self, 0, fadeSeconds);
+        } else if (self->musicOn != 0) {
+            audioManagerPlayMusic(self, track, fadeSeconds);
         }
     }
 }
 
-extern "C" void func_0203d318(Unk_020f35d0_Impl* self, u8 enable) {
-    if (self->unk_11 != enable) {
-        self->unk_11 = enable;
+// EVIDENCE: sets ambientOn; callers pass a save tables' record byte. Was func_0203d318.
+extern "C" void audioManagerSetAmbientOn(AudioManagerImpl* self, u8 enable) {
+    if (self->ambientOn != enable) {
+        self->ambientOn = enable;
     }
 }
 
-extern "C" void func_0203d2a0(Unk_020f35d0_Impl* self, u8 enable, fx32 fadeSeconds) {
-    if (self->unk_12 != enable) {
-        self->unk_12 = enable;
-        uiFactory->soundsOn = self->unk_12;
-        if (self->unk_12 == 0) {
+// EVIDENCE: sets soundsOn (and UiFactory::soundsOn), fading the effects out or in. Was func_0203d2a0.
+extern "C" void audioManagerSetSoundsOn(AudioManagerImpl* self, u8 enable, fx32 fadeSeconds) {
+    if (self->soundsOn != enable) {
+        self->soundsOn = enable;
+        uiFactory->soundsOn = self->soundsOn;
+        if (self->soundsOn == 0) {
             if (fadeSeconds == 0) {
-                data_020f35d8->vf64(0);
-                self->unk_14.unk_04 = 0;
-                self->unk_14.unk_08 = 0;
+                soundSystem->setSfxVolume(0);
+                self->sfxFade.framesLeft = 0;
+                self->sfxFade.frames = 0;
             } else {
-                self->unk_14.unk_08 = FX_Whole(FX_MulInline(fadeSeconds, FX32_CONST(60.0f)));
-                self->unk_14.unk_04 = self->unk_14.unk_08;
-                self->unk_14.unk_00 = 0;
+                self->sfxFade.frames = FX_Whole(FX_MulInline(fadeSeconds, FX32_CONST(60.0f)));
+                self->sfxFade.framesLeft = self->sfxFade.frames;
+                self->sfxFade.fadingIn = 0;
             }
-        } else if (self->unk_12 != 0) {
-            func_0203d9a0(self, &self->unk_14, fadeSeconds);
+        } else if (self->soundsOn != 0) {
+            audioManagerFadeIn(self, &self->sfxFade, fadeSeconds);
         }
     }
 }
 
-extern "C" void func_0203d184(Unk_020f35d0_Impl* self, s32 track, fx32 fadeSeconds) {
-    Unk_020f35d8* drv = data_020f35d8;
-    if (self->unk_04 == track && drv->vf54(self->unk_08)) {
-        if (data_020f35d8->vf70() != 127) {
-            func_0203d9a0(self, &self->unk_14, fadeSeconds);
-            func_0203d9a0(self, &self->unk_20, fadeSeconds);
+// EVIDENCE: plays track 1..4 ("SEQARC_FrontEndMusic", Desert, Rally, Stadium music), 0 stops it. Was func_0203d184.
+extern "C" void audioManagerPlayMusic(AudioManagerImpl* self, s32 track, fx32 fadeSeconds) {
+    SoundSystemBase* drv = soundSystem;
+    if (self->musicTrack == track && drv->isValid(self->musicHandle)) {
+        if (soundSystem->getMusicVolume() != 127) {
+            audioManagerFadeIn(self, &self->sfxFade, fadeSeconds);
+            audioManagerFadeIn(self, &self->musicFade, fadeSeconds);
         }
         return;
     }
 
-    if (drv->vf54(self->unk_08)) {
-        self->unk_08 = drv->vf30(self->unk_08, 0);
-        drv->vf18();
-        self->unk_04 = 0;
+    if (drv->isValid(self->musicHandle)) {
+        self->musicHandle = drv->stop(self->musicHandle, 0);
+        drv->unloadLast();
+        self->musicTrack = 0;
     }
 
     SoundName name;
-    if (self->unk_10 != 0) {
+    if (self->musicOn != 0) {
         switch (track) {
             case 1:
                 name.assign("SEQARC_FrontEndMusic");
@@ -583,16 +602,16 @@ extern "C" void func_0203d184(Unk_020f35d0_Impl* self, s32 track, fx32 fadeSecon
                 break;
         }
         if (name.id >= 0) {
-            drv->vf14(&name);
-            self->unk_08 = drv->vf28(&name, 0);
+            drv->load(&name);
+            self->musicHandle = drv->playSequence(&name, 0);
         }
-        func_0203d9a0(self, &self->unk_14, fadeSeconds);
-        func_0203d9a0(self, &self->unk_20, fadeSeconds);
-        self->unk_04 = track;
-        self->unk_2C = 0;
+        audioManagerFadeIn(self, &self->sfxFade, fadeSeconds);
+        audioManagerFadeIn(self, &self->musicFade, fadeSeconds);
+        self->musicTrack = track;
+        self->stopMusicAfterFade = 0;
     }
 }
 
-void Unk_020f35d0::func_0203d16c(void* a) {
-    data_020f35d8->vf20(a);
+void AudioManager::playSound(void* a) {
+    soundSystem->play(a);
 }

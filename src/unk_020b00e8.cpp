@@ -14,23 +14,23 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_0203ddb0 {
+struct SoundEffectNames {
     u8 unk_00[0x28];
-    Unk_02060e30_Name unk_28;
-    Unk_02060e30_Name unk_2C;
+    Unk_02060e30_Name menuBack;  // See src/unk_0203ddb0.cpp ("MENU_BACK"). Was unk_28.
+    Unk_02060e30_Name menuError;  // See src/unk_0203ddb0.cpp ("MENU_ERROR"). Was unk_2C.
     u8 unk_30[4];
-    Unk_02060e30_Name unk_34;
+    Unk_02060e30_Name menuKeypress;  // See src/unk_0203ddb0.cpp ("MENU_KEYPRESS"). Was unk_34.
     u8 unk_38[0x30];
 
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundEffectNames* soundEffectNames;
 
-static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* soundEffectNamesGetInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 extern "C" {
@@ -195,12 +195,12 @@ extern "C" void func_020b0750(char* s) {
 }
 
 extern "C" void func_020b06f4(OnScreenKeyboard* p, int v) {
-    Unk_0203ddb0* sfx = Unk_0203ddb0_getInstance();
+    SoundEffectNames* sfx = soundEffectNamesGetInstance();
     data_020ffd00 = v;
     if (v != 0) {
-        p->unk_13C->selectSound = sfx->unk_2C;
+        p->unk_13C->selectSound = sfx->menuError;
     } else {
-        p->unk_13C->selectSound = sfx->unk_34;
+        p->unk_13C->selectSound = sfx->menuKeypress;
     }
 }
 
@@ -213,8 +213,8 @@ void OnScreenKeyboard::func_020b020c(s32 language) {
     // REVISIT: declared first and set after the sound object only because that gives the ROM's stack slots.
     Unk_02060e30_Name* s34;
     UiFactory* m = uiFactory;
-    Unk_0203ddb0* sfx = Unk_0203ddb0_getInstance();
-    s34 = &sfx->unk_34;
+    SoundEffectNames* sfx = soundEffectNamesGetInstance();
+    s34 = &sfx->menuKeypress;
     setLanguage(language);
     Unk_Vec2 pos(0xc000, 0x1e000);
     unk_140 = makeEntryNode(m, 126, pos);
@@ -241,7 +241,7 @@ void OnScreenKeyboard::func_020b020c(s32 language) {
         }
     }
     Unk_Ptr<MenuNode> n(makeButton(m, 127, 0x102, 0, data_020ffd14));
-    n->selectSound = sfx->unk_28;
+    n->selectSound = sfx->menuBack;
     addChild(n);
     unk_13C = makeButton(m, 128, 0x100, 0, data_020ffd04);
     unk_13C->selectSound = *s34;
@@ -255,15 +255,15 @@ void OnScreenKeyboard::func_020b020c(s32 language) {
 }
 
 void KeyboardKey::activate() {
-    Unk_0203ddb0* sfx = Unk_0203ddb0_getInstance();
+    SoundEffectNames* sfx = soundEffectNamesGetInstance();
     u8 locked = data_020ffd00;
     if (locked == 0 && selectSound.id >= 0 && uiFactory->soundsOn != 0) {
         for (int i = 0; i < selectSoundCount; i++) {
-            data_020f35d8->vf8(selectSound);
+            soundSystem->play(selectSound);
         }
     } else if (locked != 0 && selectSound.id >= 0 && uiFactory->soundsOn != 0) {
         for (int i = 0; i < selectSoundCount; i++) {
-            data_020f35d8->vf8(sfx->unk_2C);
+            soundSystem->play(sfx->menuError);
         }
     }
     setState(3);

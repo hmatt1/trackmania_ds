@@ -143,7 +143,7 @@ extern void* data_ov002_0212e670;
 extern Unk_027e0ba8* data_027e0ba8;
 
 void func_02097604(s32 error, int b, int c, int d);
-void func_0203dae4(Unk_020f35d0* p);
+void audioManagerUpdate(AudioManager* p);
 void func_020a743c(Unk_027e0ba4* p);
 s32 cameraManagerGetMainKind(void* p);
 void trackPieceSetCollision(void* p, int a);
@@ -196,7 +196,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
         func_02097604(p->loadError, 0, 5, 0);
         stateMachine->setNextState(0x55);
-        data_020f35d0->unk_2C[1] = 1;
+        audioManager->unk_2C[1] = 1;
         return;
     }
     s32 idx = p->followedPlayer;
@@ -262,7 +262,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->unk_94, pl->vf11());
     trackSceneUpdate(trackScene);
     func_ov002_021231bc(data_ov002_0212e670);
-    func_0203dae4(data_020f35d0);
+    audioManagerUpdate(audioManager);
     data_027e0ba8->func_020aa418();
     raceHudUpdate(hud, arg);
 }

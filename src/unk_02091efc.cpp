@@ -207,13 +207,13 @@ extern CameraManager* cameraManager;
 extern Unk_027e0bb0* data_027e0bb0;
 extern TrackScene* trackScene;
 
-void func_0203d2a0(Unk_020f35d0* self, u8 enable, fx32 fadeSeconds);
-void func_0203d318(Unk_020f35d0* self, u8 enable);
-void func_0203d324(Unk_020f35d0* self, u8 enable, fx32 fadeSeconds, s32 track);
-void func_0203d350(Unk_020f35d0* self);
-void func_0203d44c(Unk_020f35d0* self, s32 env, s32 horn, s32 arg3);
-// REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes data_020f35d0 here.
-void func_0203d930(Unk_020f35d0* self);
+void audioManagerSetSoundsOn(AudioManager* self, u8 enable, fx32 fadeSeconds);
+void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
+void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
+void audioManagerUnloadSounds(AudioManager* self);
+void audioManagerLoadRaceSounds(AudioManager* self, s32 env, s32 horn, s32 arg3);
+// REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
+void func_0203d930(AudioManager* self);
 void raceSetupNextShuffledTrack(RaceSetup* p);
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 void raceSetupReset(RaceSetup* p);
@@ -297,10 +297,10 @@ void Unk_02092da0::vf0() {
     if (data_020e13c0) {
         data_020ffc48->vf0(2);
     }
-    func_0203d2a0(data_020f35d0, rec->unk_26, 0);
-    func_0203d324(data_020f35d0, rec->unk_25, 0, 0);
-    func_0203d318(data_020f35d0, rec->unk_27);
-    func_0203d930(data_020f35d0);
+    audioManagerSetSoundsOn(audioManager, rec->unk_26, 0);
+    audioManagerSetMusicOn(audioManager, rec->unk_25, 0, 0);
+    audioManagerSetAmbientOn(audioManager, rec->unk_27);
+    func_0203d930(audioManager);
     data_020f35e0->func_0203e19c(TRUE, list->environment + 1, 1);
     func_0208a728(data_020ffbe0, 2);
     if (trackLoader == 0) {
@@ -399,7 +399,7 @@ void Unk_02092da0::vf0() {
         mode = 3;
         break;
     }
-    func_0203d44c(data_020f35d0, env, horn, mode);
+    audioManagerLoadRaceSounds(audioManager, env, horn, mode);
     data_ov002_0212e518->unk_44 = 0;
     trackSceneLoad(trackScene);
     func_ov002_0211e7ac(data_027e0bb0);
@@ -474,7 +474,7 @@ void Unk_02092da0::vf1() {
     delete trackLoader;
     trackLoader = 0;
     func_0208a6e0(data_020ffbe0);
-    func_0203d350(data_020f35d0);
+    audioManagerUnloadSounds(audioManager);
     delete playerManager;
     playerManager = 0;
     delete data_020ffca4;

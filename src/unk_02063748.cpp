@@ -1,47 +1,48 @@
 // 0x02063748..0x0206472c (.text), 0x020dee88..0x020def34 (.data), DTCM 0x027e0060..0x027e0128 (.data) and
 // 0x027e088c (.bss, since 2026-12-10, docs/2026-12-10_dtcm_notes.md): one translation unit, Thumb.
 //
-// The object behind data_020f35d4: 64 sounds placed in the world, each played through the sound object
-// (data_020f35d8, src/unk_02060e30.cpp) with its volume and pan worked out each frame from where it is relative to
-// a listener matrix (unk_D0C). They are slots of the same pool template the sound object uses (Unk_027e050c_T,
+// The object behind worldSounds: 64 sounds placed in the world, each played through the sound object
+// (soundSystem, src/unk_02060e30.cpp) with its volume and pan worked out each frame from where it is relative to
+// a listener matrix (listener). They are slots of the same pool template the sound object uses (Unk_027e050c_T,
 // src/unk_027e050c.h), here of 64 entries with a constructor; ids are (serial, slot, type 3). The interface
-// Unk_020f35d4 has all its slots pure; Unk_020def2c_T under it keeps data_020f35d4 pointing at the one object, as
+// WorldSoundsBase has all its slots pure; Unk_020def2c_T under it keeps worldSounds pointing at the one object, as
 // Unk_020dee2c_T does for the sound object. The object's functions come in the reverse of their order here, then
 // the copies of the inline functions and templates they need.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 
 // The object has no -1 temporaries (src/unk_020069b8.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
 
-// ---- Unk_020def2c_T (vtable 0x020def2c): keeps data_020f35d4 pointing at the object while it lives ----
+// ---- Unk_020def2c_T (vtable 0x020def2c): keeps worldSounds pointing at the object while it lives ----
 // REVISIT: defined before the sound object's headers (so before the pool's template) only because that gives the
 // ROM's order of the copies (its D1 after the pool's first members), as Unk_020dee2c_T in src/unk_027e050c.h; where
 // the original had it is not known.
 
-struct Unk_020f35d4;
-extern Unk_020f35d4* data_020f35d4;
+struct WorldSoundsBase;
+extern WorldSoundsBase* worldSounds;
 
 template <class T>
 struct Unk_020def2c_T {
-    Unk_020def2c_T() { data_020f35d4 = (T*)this; }
-    virtual ~Unk_020def2c_T() { data_020f35d4 = 0; }
+    Unk_020def2c_T() { worldSounds = (T*)this; }
+    virtual ~Unk_020def2c_T() { worldSounds = 0; }
 };
 
 #include "unk_020ded30.h"
 
-// The sound object (data_020f35d8 is the same object through its interface).
-extern Unk_020ded30* data_027e0508;
+// The sound object (soundSystem is the same object through its interface).
+extern SoundSystem* data_027e0508;
 
 // ---- the placed sounds ----
 
 // An id: a serial number, the slot and the type (3).
-struct Unk_02063748_Id {
+// EVIDENCE: what playAtXyz returns and the other slots take as the handle of a WorldSound. Was Unk_02063748_Id.
+struct WorldSoundId {
     s32 serial : 21;
     s32 slot : 8;
     s32 type : 3;
 
-    bool operator==(const Unk_02063748_Id& o) const { return *(u32*)this == *(u32*)&o; }
+    bool operator==(const WorldSoundId& o) const { return *(u32*)this == *(u32*)&o; }
 };
 
 // A position, zero when made.
@@ -53,102 +54,107 @@ struct Unk_02063748_Vec {
 };
 
 // A placed sound (0x34 bytes): its links in the pool's lists, then the sound.
-struct Unk_02063748_E {
+// EVIDENCE: a sound at a position whose volume and pan follow the listener (updateVolumes). Was Unk_02063748_E.
+struct WorldSound {
     u32 next;
     u32 prev;
-    Unk_02063748_Vec unk_08;  // where it is
-    Unk_02060e30_Name unk_14;
-    s32 unk_18;  // nearer than this: full volume
-    s32 unk_1C;  // farther than this: none
-    fx32 unk_20;  // 0x40000000 / (unk_1C - unk_18)
-    u32 unk_24;  // the sound object's handle
-    Unk_02063748_Id unk_28;
-    u8 unk_2C_0 : 1;
+    Unk_02063748_Vec position;  // EVIDENCE: the position playAtXyz/setPositionXyz set; the distance to the listener is from it. Was unk_08.
+    Unk_02060e30_Name name;  // EVIDENCE: the name playAtXyz/playWaveAt are given. Was unk_14.
+    s32 minDistance;  // EVIDENCE: nearer than this: full volume (updateVolumes). Was unk_18.
+    s32 maxDistance;  // EVIDENCE: farther than this: silent, a non-loop sound stopped (updateVolumes). Was unk_1C.
+    fx32 falloff;  // EVIDENCE: 0x40000000 / (maxDistance - minDistance), the volume's slope. Was unk_20.
+    u32 handle;  // EVIDENCE: the sound system's handle of the play. Was unk_24.
+    WorldSoundId id;  // EVIDENCE: the id playAtXyz returns as the handle. Was unk_28.
+    u8 loop : 1;  // EVIDENCE: playAtXyz's flag (SoundSourceHandler passes TRUE): kept and restarted when in reach again, else stopped once done. Was unk_2C_0.
     u8 unk_2C_1 : 1;
-    u8 unk_2C_2 : 1;  // played by index (unk_30)
-    s8 unk_2D;  // volume
-    s8 unk_2E;  // volume heard
-    s8 unk_2F;  // pan
-    u32 unk_30;
+    u8 isWave : 1;  // EVIDENCE: set by playWaveAt; started with the sound system's playWave (startAudible). Was unk_2C_2.
+    s8 volume;  // EVIDENCE: setVolume clamps it to 0..127. Was unk_2D.
+    s8 heardVolume;  // EVIDENCE: volume less the distance's falloff, set with setVolume each frame. Was unk_2E.
+    s8 pan;  // EVIDENCE: given to the sound system's setPan each frame. Was unk_2F.
+    u32 waveIndex;  // EVIDENCE: playWaveAt's index, given to playWave. Was unk_30.
 
-    Unk_02063748_E();
-    ~Unk_02063748_E();
+    WorldSound();
+    ~WorldSound();
 };
 
-typedef Unk_027e050c_T<Unk_02063748_E, 64> Unk_02063748_Pool;
+typedef Unk_027e050c_T<WorldSound, 64> Unk_02063748_Pool;
 
 // An id as the handle the functions take.
-// REVISIT: func_0206400c passes its ids to vf8 through this, by value, only because the ROM copies the id to a
+// REVISIT: updateVolumes passes its ids to stop through this, by value, only because the ROM copies the id to a
 // stack temporary for each call; the original may have stored handles, not ids.
-static inline u32 Unk_02063748_handle(Unk_02063748_Id id) {
+static inline u32 Unk_02063748_handle(WorldSoundId id) {
     return *(u32*)&id;
 }
 
-// ---- Unk_020f35d4 (vtable 0x020deee0), on Unk_020def2c_T ----
+// ---- WorldSoundsBase (vtable 0x020deee0), on Unk_020def2c_T ----
+// EVIDENCE: the interface behind the global worldSounds: sounds placed at a position (playAt..), heard from a
+//   listener matrix; SoundSourceHandler ("SoundSource" track objects) and CarAudio play through it. Slot names: each
+//   one's code in WorldSounds below. Was Unk_020f35d4.
 
-struct Unk_020f35d4 : Unk_020def2c_T<Unk_020f35d4> {
-    virtual void vf2(const MtxFx43* m) = 0;
-    virtual void vf3(const MtxFx43* m) = 0;
-    virtual u32 vf4(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 min, s32 max, u8 flag) = 0;
-    virtual u32 vf5(const Unk_02060e30_Name& name, const MtxFx43* m, s32 min, s32 max, u8 flag) = 0;
-    virtual u32 vf6(const Unk_02060e30_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag) = 0;
-    virtual u32 vf7(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max) = 0;
-    virtual u32 vf8(u32 h, int fade) = 0;
-    virtual void vf9(int fade) = 0;
-    virtual void vf10(u32 h, fx32 x, fx32 y, fx32 z) = 0;
-    virtual void vf11(u32 h, const MtxFx43* m) = 0;
-    virtual void vf12(u32 h, const VecFx32* v) = 0;
-    virtual void vf13(u32 h, int volume) = 0;
-    virtual void vf14(u32 h, int pitch) = 0;
-    virtual BOOL vf15(u32 h) = 0;
-    virtual u32 vf16() = 0;
+struct WorldSoundsBase : Unk_020def2c_T<WorldSoundsBase> {
+    virtual void setListener(const MtxFx43* m) = 0;  // EVIDENCE: copies the matrix into listener. Was vf2.
+    virtual void setListenerFromCamera(const MtxFx43* m) = 0;  // EVIDENCE: inverts a camera matrix into listener (carAudioUpdate passes the race camera's). Was vf3.
+    virtual u32 playAtXyz(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 min, s32 max, u8 flag) = 0;  // EVIDENCE: takes a free slot for the name at x, y, z with a min/max distance; returns its id. Was vf4.
+    virtual u32 playAtMatrix(const Unk_02060e30_Name& name, const MtxFx43* m, s32 min, s32 max, u8 flag) = 0;  // EVIDENCE: playAtXyz at the matrix's translation. Was vf5.
+    virtual u32 playAt(const Unk_02060e30_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag) = 0;  // EVIDENCE: playAtXyz at the vector; SoundSourceHandler plays a track's "Sample" with it, CarAudio its engine sounds. Was vf6.
+    virtual u32 playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max) = 0;  // EVIDENCE: as playAtXyz, played with the sound system's playWave(index). Was vf7.
+    virtual u32 stop(u32 h, int fade) = 0;  // EVIDENCE: the sound system's stop of the sound's handle, the slot freed. Was vf8.
+    virtual void stopAll(int fade) = 0;  // EVIDENCE: stops and frees every slot. Was vf9.
+    virtual void setPositionXyz(u32 h, fx32 x, fx32 y, fx32 z) = 0;  // EVIDENCE: sets the slot's position. Was vf10.
+    virtual void setPositionMatrix(u32 h, const MtxFx43* m) = 0;  // EVIDENCE: setPositionXyz with the matrix's translation. Was vf11.
+    virtual void setPosition(u32 h, const VecFx32* v) = 0;  // EVIDENCE: setPositionXyz with the vector. Was vf12.
+    virtual void setVolume(u32 h, int volume) = 0;  // EVIDENCE: the slot's volume, clamped to 0..127 (the sound system's setVolume for other ids). Was vf13.
+    virtual void setPitch(u32 h, int pitch) = 0;  // EVIDENCE: the sound system's setPitch of the slot's handle. Was vf14.
+    virtual BOOL isValid(u32 h) = 0;  // EVIDENCE: whether an id is still its slot's (the sound system's isValid for other ids). Was vf15.
+    virtual u32 noHandle() = 0;  // EVIDENCE: the sound system's noHandle. Was vf16.
 };
 
-// ---- Unk_020dee90 (vtable 0x020dee90) ----
+// ---- WorldSounds (vtable 0x020dee90) ----
+// EVIDENCE: the one WorldSoundsBase NitroMain makes and updates each frame: 64 WorldSound slots. Was Unk_020dee90.
 
-struct Unk_020dee90 : Unk_020f35d4 {
-    s32 unk_04;  // sounds playing
-    Unk_02063748_Pool unk_08;
-    u32 unk_D08;  // the next serial number
-    MtxFx43 unk_D0C;  // the listener
+struct WorldSounds : WorldSoundsBase {
+    s32 playingCount;  // EVIDENCE: up when a sound starts, down when one stops; at most 8 start (startAudible). Was unk_04.
+    Unk_02063748_Pool sounds;  // EVIDENCE: the pool of 64 placed sounds. Was unk_08.
+    u32 nextSerial;  // EVIDENCE: the serial of the next sound's id (alloc). Was unk_D08.
+    MtxFx43 listener;  // EVIDENCE: setListener copies it; setListenerFromCamera inverts a camera matrix into it. Was unk_D0C.
 
-    Unk_020dee90();
-    virtual ~Unk_020dee90();
-    virtual void vf2(const MtxFx43* m);
-    virtual void vf3(const MtxFx43* m);
-    virtual u32 vf4(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 min, s32 max, u8 flag);
-    virtual u32 vf5(const Unk_02060e30_Name& name, const MtxFx43* m, s32 min, s32 max, u8 flag);
-    virtual u32 vf6(const Unk_02060e30_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag);
-    virtual u32 vf7(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max);
-    virtual u32 vf8(u32 h, int fade);
-    virtual void vf9(int fade);
-    virtual void vf10(u32 h, fx32 x, fx32 y, fx32 z);
-    virtual void vf11(u32 h, const MtxFx43* m);
-    virtual void vf12(u32 h, const VecFx32* v);
-    virtual void vf13(u32 h, int volume);
-    virtual void vf14(u32 h, int pitch);
-    virtual BOOL vf15(u32 h);
-    virtual u32 vf16();
-    virtual void vf17();
+    WorldSounds();
+    virtual ~WorldSounds();
+    virtual void setListener(const MtxFx43* m);
+    virtual void setListenerFromCamera(const MtxFx43* m);
+    virtual u32 playAtXyz(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 min, s32 max, u8 flag);
+    virtual u32 playAtMatrix(const Unk_02060e30_Name& name, const MtxFx43* m, s32 min, s32 max, u8 flag);
+    virtual u32 playAt(const Unk_02060e30_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag);
+    virtual u32 playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max);
+    virtual u32 stop(u32 h, int fade);
+    virtual void stopAll(int fade);
+    virtual void setPositionXyz(u32 h, fx32 x, fx32 y, fx32 z);
+    virtual void setPositionMatrix(u32 h, const MtxFx43* m);
+    virtual void setPosition(u32 h, const VecFx32* v);
+    virtual void setVolume(u32 h, int volume);
+    virtual void setPitch(u32 h, int pitch);
+    virtual BOOL isValid(u32 h);
+    virtual u32 noHandle();
+    virtual void update();  // EVIDENCE: NitroMain calls it each frame; updateVolumes, sort, startAudible. Was vf17.
 
-    void func_0206400c();
-    void func_02063ea8();
+    void updateVolumes();  // EVIDENCE: each sound's heard volume and pan from the listener; out of reach stopped. Was func_0206400c.
+    void startAudible();  // EVIDENCE: starts the sounds with a heard volume (8 at most), sets volume and pan. Was func_02063ea8.
 
     // A free slot moved to the playing list with a new id, or 0.
-    Unk_02063748_E* alloc() {
-        Unk_02063748_E* e;
-        if (!unk_08.func_02062b80()) {
+    WorldSound* alloc() {
+        WorldSound* e;
+        if (!sounds.func_02062b80()) {
             e = 0;
         } else {
-            u32 i = unk_08.func_02062bc0(0);
-            unk_08.func_02062b9c(1, i);
-            e = &unk_08.nodes[i];
-            e->unk_28.type = 3;
-            e->unk_28.slot = i;
-            e->unk_28.serial = unk_D08;
-            unk_D08 = (unk_D08 + 1) & 0xfffff;
-            if (unk_D08 == 0) {
-                unk_D08 = (unk_D08 + 1) & 0xfffff;
+            u32 i = sounds.func_02062bc0(0);
+            sounds.func_02062b9c(1, i);
+            e = &sounds.nodes[i];
+            e->id.type = 3;
+            e->id.slot = i;
+            e->id.serial = nextSerial;
+            nextSerial = (nextSerial + 1) & 0xfffff;
+            if (nextSerial == 0) {
+                nextSerial = (nextSerial + 1) & 0xfffff;
             }
         }
         return e;
@@ -170,82 +176,83 @@ u16 data_027e00a4[65] = {
     0x0d67, 0x0d53, 0x0d3f, 0x0d2b, 0x0d15, 0x0d02, 0x0ced, 0x0cd9, 0x0cc3, 0x0caf, 0x0c9a, 0x0c85, 0x0c6f,
     0x0c59, 0x0c44, 0x0c2e, 0x0c18, 0x0c02, 0x0bed, 0x0bd7, 0x0bc0, 0x0baa, 0x0b93, 0x0b7e, 0x0b67, 0x0b50,
 };
-// The Unk_020dee90 NitroMain makes (src/unk_02003000.cpp, 0x020033a8) and calls each frame.
+// The WorldSounds NitroMain makes (src/unk_02003000.cpp, 0x020033a8) and calls each frame.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right after
 // unk_02060e30's .dtcm.bss, where this object's would; NitroMain's other DTCM pointers stand with their classes'
 // files too (docs/2026-12-10_dtcm_notes.md).
-Unk_020dee90* data_027e088c;
+WorldSounds* data_027e088c;
 #include <nitro/dtcm_end.h>
 
-Unk_02063748_E::Unk_02063748_E() : unk_18(0), unk_1C(0), unk_20(0), unk_24(0) {
-    unk_2C_0 = 0;
+WorldSound::WorldSound() : minDistance(0), maxDistance(0), falloff(0), handle(0) {
+    loop = 0;
     unk_2C_1 = 0;
-    unk_2C_2 = 0;
-    unk_2D = 0;
-    unk_2E = 0;
-    unk_2F = 0;
-    unk_30 = 0;
-    unk_24 = data_020f35d8->vf22();
-    unk_28.slot = 0xfe;
+    isWave = 0;
+    volume = 0;
+    heardVolume = 0;
+    pan = 0;
+    waveIndex = 0;
+    handle = soundSystem->noHandle();
+    id.slot = 0xfe;
 }
 
-Unk_020dee90::Unk_020dee90() {
-    unk_D08 = 0;
-    if (unk_D08 == 0) {
-        unk_D08++;
+WorldSounds::WorldSounds() {
+    nextSerial = 0;
+    if (nextSerial == 0) {
+        nextSerial++;
     }
-    unk_04 = 0;
-    MTX_Identity43(&unk_D0C);
+    playingCount = 0;
+    MTX_Identity43(&listener);
 }
 
-Unk_020dee90::~Unk_020dee90() {
-    vf9(0);
+WorldSounds::~WorldSounds() {
+    stopAll(0);
 }
 
-Unk_02063748_E::~Unk_02063748_E() {}
+WorldSound::~WorldSound() {}
 
-// The pool's order for vf17: the louder first.
-static int func_02064254(Unk_02063748_E* a, Unk_02063748_E* b) {
-    return b->unk_2E - a->unk_2E;
+// The pool's order for update: the louder first.
+// EVIDENCE: b's heardVolume - a's (update sorts the playing list by it). Was func_02064254.
+static int compareHeardVolume(WorldSound* a, WorldSound* b) {
+    return b->heardVolume - a->heardVolume;
 }
 
-void Unk_020dee90::vf17() {
-    if (data_027e0508->unk_10C == 0) {
-        func_0206400c();
-        unk_08.func_02064440(1, func_02064254);
-        func_02063ea8();
+void WorldSounds::update() {
+    if (data_027e0508->paused == 0) {
+        updateVolumes();
+        sounds.func_02064440(1, compareHeardVolume);
+        startAudible();
     }
 }
 
 // Each playing sound's volume and pan from where it is; the ones out of reach stopped.
-void Unk_020dee90::func_0206400c() {
-    Unk_020f35d8* snd = data_020f35d8;
+void WorldSounds::updateVolumes() {
+    SoundSystemBase* snd = soundSystem;
     u32 i;
     BOOL stop;
     BOOL update;
     BOOL restart;
     s32 vol;
     fx32 slope;
-    Unk_02063748_Id id;
+    WorldSoundId id;
     VecFx32 pos;
     u32 next;
-    for (i = unk_08.func_02062bc0(1); i != 1; i = next) {
-        next = unk_08.nodes[i].next;
-        Unk_02063748_E* e = &unk_08.nodes[i];
-        id = e->unk_28;
-        if (!e->unk_2C_0 && !e->unk_2C_1 && !snd->vf20(e->unk_24)) {
-            vf8(Unk_02063748_handle(id), 0);
-            unk_04--;
+    for (i = sounds.func_02062bc0(1); i != 1; i = next) {
+        next = sounds.nodes[i].next;
+        WorldSound* e = &sounds.nodes[i];
+        id = e->id;
+        if (!e->loop && !e->unk_2C_1 && !snd->isPlaying(e->handle)) {
+            this->stop(Unk_02063748_handle(id), 0);
+            playingCount--;
         } else {
-            pos.x = e->unk_08.x;
-            pos.y = e->unk_08.y;
-            pos.z = e->unk_08.z;
-            MTX_MultVec43(&pos, &unk_D0C, &pos);
+            pos.x = e->position.x;
+            pos.y = e->position.y;
+            pos.z = e->position.z;
+            MTX_MultVec43(&pos, &listener, &pos);
             s32 d = VEC_Mag(&pos) >> FX32_SHIFT;
-            s32 max = e->unk_1C;
-            slope = e->unk_20;
-            s32 min = e->unk_18;
-            vol = e->unk_2D;
+            s32 max = e->maxDistance;
+            slope = e->falloff;
+            s32 min = e->minDistance;
+            vol = e->volume;
             if (d > min) {
                 if (d >= max) {
                     vol = 0;
@@ -257,14 +264,14 @@ void Unk_020dee90::func_0206400c() {
             stop = FALSE;
             update = FALSE;
             restart = FALSE;
-            if (!e->unk_2C_0) {
+            if (!e->loop) {
                 if (d >= max) {
                     stop = TRUE;
                 } else {
                     update = TRUE;
                 }
-            } else if (snd->vf21(e->unk_24)) {
-                if (!snd->vf20(e->unk_24) || d >= max) {
+            } else if (snd->isValid(e->handle)) {
+                if (!snd->isPlaying(e->handle) || d >= max) {
                     restart = TRUE;
                 } else {
                     update = TRUE;
@@ -273,12 +280,12 @@ void Unk_020dee90::func_0206400c() {
                 update = TRUE;
             }
             if (stop) {
-                vf8(Unk_02063748_handle(id), 0);
+                this->stop(Unk_02063748_handle(id), 0);
             } else if (restart) {
-                e->unk_24 = snd->vf12(e->unk_24, 0);
-                e->unk_2E = 0;
+                e->handle = snd->stop(e->handle, 0);
+                e->heardVolume = 0;
                 e->unk_2C_1 = 0;
-                unk_04--;
+                playingCount--;
             } else if (update) {
                 fx32 z = pos.z;
                 fx32 x = pos.x;
@@ -300,8 +307,8 @@ void Unk_020dee90::func_0206400c() {
                 } else {
                     pan = -data_027e0060[k] << 1;
                 }
-                e->unk_2E = v;
-                e->unk_2F = pan;
+                e->heardVolume = v;
+                e->pan = pan;
                 e->unk_2C_1 = 0;
             }
         }
@@ -310,74 +317,74 @@ void Unk_020dee90::func_0206400c() {
 
 // The sounds that should be heard started (at most 8 at once: past that, one playing is stopped for it), and the
 // volume and pan of those playing set.
-void Unk_020dee90::func_02063ea8() {
-    Unk_020f35d8* snd = data_020f35d8;
+void WorldSounds::startAudible() {
+    SoundSystemBase* snd = soundSystem;
     u32 next;
-    for (u32 i = unk_08.func_02062bc0(1); i != 1; i = next) {
-        next = unk_08.nodes[i].next;
-        Unk_02063748_E* e = &unk_08.nodes[i];
-        u32 h = e->unk_24;
-        BOOL had = h != snd->vf22();
-        if (e->unk_2E > 0 && !snd->vf20(h)) {
-            if (unk_04 < 8) {
-                if (e->unk_2C_2) {
-                    e->unk_24 = snd->vf11(e->unk_14, e->unk_30);
+    for (u32 i = sounds.func_02062bc0(1); i != 1; i = next) {
+        next = sounds.nodes[i].next;
+        WorldSound* e = &sounds.nodes[i];
+        u32 h = e->handle;
+        BOOL had = h != snd->noHandle();
+        if (e->heardVolume > 0 && !snd->isPlaying(h)) {
+            if (playingCount < 8) {
+                if (e->isWave) {
+                    e->handle = snd->playWave(e->name, e->waveIndex);
                 } else {
-                    e->unk_24 = snd->vf8(e->unk_14);
+                    e->handle = snd->play(e->name);
                 }
-                if (snd->vf21(e->unk_24) && !had) {
-                    unk_04++;
+                if (snd->isValid(e->handle) && !had) {
+                    playingCount++;
                 }
             } else {
-                for (u32 j = unk_08.func_02064664(1); j != 1; j = unk_08.nodes[j].prev) {
-                    if (snd->vf20(e->unk_24)) {
-                        e->unk_24 = snd->vf12(e->unk_24, 0);
-                        if (e->unk_2C_2) {
-                            e->unk_24 = snd->vf11(e->unk_14, e->unk_30);
+                for (u32 j = sounds.func_02064664(1); j != 1; j = sounds.nodes[j].prev) {
+                    if (snd->isPlaying(e->handle)) {
+                        e->handle = snd->stop(e->handle, 0);
+                        if (e->isWave) {
+                            e->handle = snd->playWave(e->name, e->waveIndex);
                         } else {
-                            e->unk_24 = snd->vf8(e->unk_14);
+                            e->handle = snd->play(e->name);
                         }
-                        if (!snd->vf21(e->unk_24)) {
-                            unk_04--;
+                        if (!snd->isValid(e->handle)) {
+                            playingCount--;
                         }
                         break;
                     }
                 }
             }
         }
-        if (snd->vf20(e->unk_24)) {
-            snd->vf16(e->unk_24, e->unk_2F);
-            vf13(e->unk_24, e->unk_2E);
+        if (snd->isPlaying(e->handle)) {
+            snd->setPan(e->handle, e->pan);
+            setVolume(e->handle, e->heardVolume);
         }
     }
 }
 
-void Unk_020dee90::vf2(const MtxFx43* m) {
-    MI_CpuCopyFast(m, &unk_D0C, sizeof(MtxFx43));
+void WorldSounds::setListener(const MtxFx43* m) {
+    MI_CpuCopyFast(m, &listener, sizeof(MtxFx43));
 }
 
 // The listener from a camera matrix: its inverse (the rotation transposed, the position turned back).
-void Unk_020dee90::vf3(const MtxFx43* m) {
-    unk_D0C._00 = m->_00;
-    unk_D0C._01 = m->_10;
-    unk_D0C._02 = m->_20;
-    unk_D0C._10 = m->_01;
-    unk_D0C._11 = m->_11;
-    unk_D0C._12 = m->_21;
-    unk_D0C._20 = m->_02;
-    unk_D0C._21 = m->_12;
-    unk_D0C._22 = m->_22;
+void WorldSounds::setListenerFromCamera(const MtxFx43* m) {
+    listener._00 = m->_00;
+    listener._01 = m->_10;
+    listener._02 = m->_20;
+    listener._10 = m->_01;
+    listener._11 = m->_11;
+    listener._12 = m->_21;
+    listener._20 = m->_02;
+    listener._21 = m->_12;
+    listener._22 = m->_22;
     fx64 x = -m->_30;
     fx64 y = -m->_31;
     fx64 z = -m->_32;
-    unk_D0C._30 = (fx32)((x * unk_D0C._00 + y * unk_D0C._10 + z * unk_D0C._20) >> FX32_SHIFT);
-    unk_D0C._31 = (fx32)((x * unk_D0C._01 + y * unk_D0C._11 + z * unk_D0C._21) >> FX32_SHIFT);
-    unk_D0C._32 = (fx32)((x * unk_D0C._02 + y * unk_D0C._12 + z * unk_D0C._22) >> FX32_SHIFT);
+    listener._30 = (fx32)((x * listener._00 + y * listener._10 + z * listener._20) >> FX32_SHIFT);
+    listener._31 = (fx32)((x * listener._01 + y * listener._11 + z * listener._21) >> FX32_SHIFT);
+    listener._32 = (fx32)((x * listener._02 + y * listener._12 + z * listener._22) >> FX32_SHIFT);
 }
 
-u32 Unk_020dee90::vf4(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 min, s32 max, u8 flag) {
-    if (!unk_08.func_02062b80()) {
-        return data_020f35d8->vf22();
+u32 WorldSounds::playAtXyz(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 min, s32 max, u8 flag) {
+    if (!sounds.func_02062b80()) {
+        return soundSystem->noHandle();
     }
     // REVISIT: zz (and reading it back from v.z) only so z gets a stack slot of its own before v, after x's and
     // y's homes, as in the ROM (a plain copy is propagated away). The original may have passed the position some
@@ -388,98 +395,98 @@ u32 Unk_020dee90::vf4(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32
     v.y = y;
     v.z = zz;
     zz = v.z;
-    MTX_MultVec43(&v, &unk_D0C, &v);
+    MTX_MultVec43(&v, &listener, &v);
     s32 d = VEC_Mag(&v) >> FX32_SHIFT;
     if (!flag && d >= max) {
-        return data_020f35d8->vf22();
+        return soundSystem->noHandle();
     }
-    Unk_02063748_E* e = alloc();
+    WorldSound* e = alloc();
     if (e == 0) {
-        return data_020f35d8->vf22();
+        return soundSystem->noHandle();
     }
-    e->unk_08.x = x;
-    e->unk_08.y = y;
-    e->unk_08.z = zz;
-    e->unk_14 = name;
-    e->unk_18 = min;
-    e->unk_1C = max;
-    e->unk_24 = data_020f35d8->vf22();
-    e->unk_2C_0 = flag;
-    e->unk_2D = 0x7f;
+    e->position.x = x;
+    e->position.y = y;
+    e->position.z = zz;
+    e->name = name;
+    e->minDistance = min;
+    e->maxDistance = max;
+    e->handle = soundSystem->noHandle();
+    e->loop = flag;
+    e->volume = 0x7f;
     e->unk_2C_1 = 1;
-    e->unk_2C_2 = 0;
-    e->unk_2E = 0;
+    e->isWave = 0;
+    e->heardVolume = 0;
     if (max == min) {
-        e->unk_20 = 0x40000000;
+        e->falloff = 0x40000000;
     } else {
-        e->unk_20 = FX_DivS32(0x40000000, max - min);
+        e->falloff = FX_DivS32(0x40000000, max - min);
     }
-    return *(u32*)&e->unk_28;
+    return *(u32*)&e->id;
 }
 
-u32 Unk_020dee90::vf5(const Unk_02060e30_Name& name, const MtxFx43* m, s32 min, s32 max, u8 flag) {
-    return vf4(name, m->_30, m->_31, m->_32, min, max, flag);
+u32 WorldSounds::playAtMatrix(const Unk_02060e30_Name& name, const MtxFx43* m, s32 min, s32 max, u8 flag) {
+    return playAtXyz(name, m->_30, m->_31, m->_32, min, max, flag);
 }
 
-u32 Unk_020dee90::vf6(const Unk_02060e30_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag) {
-    return vf4(name, v->x, v->y, v->z, min, max, flag);
+u32 WorldSounds::playAt(const Unk_02060e30_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag) {
+    return playAtXyz(name, v->x, v->y, v->z, min, max, flag);
 }
 
-u32 Unk_020dee90::vf7(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max) {
-    if (!unk_08.func_02062b80()) {
-        return data_020f35d8->vf22();
+u32 WorldSounds::playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max) {
+    if (!sounds.func_02062b80()) {
+        return soundSystem->noHandle();
     }
     VecFx32 t;
     t.x = v->x;
     t.y = v->y;
     t.z = v->z;
-    MTX_MultVec43(&t, &unk_D0C, &t);
-    Unk_02063748_E* e = alloc();
+    MTX_MultVec43(&t, &listener, &t);
+    WorldSound* e = alloc();
     if (e == 0) {
-        return data_020f35d8->vf22();
+        return soundSystem->noHandle();
     }
-    e->unk_08.x = v->x;
-    e->unk_08.y = v->y;
-    e->unk_08.z = v->z;
-    e->unk_14 = name;
-    e->unk_18 = min;
-    e->unk_1C = max;
-    e->unk_24 = data_020f35d8->vf22();
-    e->unk_2C_0 = 1;
-    e->unk_2D = 0x7f;
+    e->position.x = v->x;
+    e->position.y = v->y;
+    e->position.z = v->z;
+    e->name = name;
+    e->minDistance = min;
+    e->maxDistance = max;
+    e->handle = soundSystem->noHandle();
+    e->loop = 1;
+    e->volume = 0x7f;
     e->unk_2C_1 = 1;
-    e->unk_2C_2 = 1;
-    e->unk_30 = index;
+    e->isWave = 1;
+    e->waveIndex = index;
     if (max == min) {
-        e->unk_20 = 0x40000000;
+        e->falloff = 0x40000000;
     } else {
-        e->unk_20 = FX_DivS32(0x40000000, max - min);
+        e->falloff = FX_DivS32(0x40000000, max - min);
     }
-    return *(u32*)&e->unk_28;
+    return *(u32*)&e->id;
 }
 
-void Unk_020dee90::vf10(u32 h, fx32 x, fx32 y, fx32 z) {
-    Unk_02063748_Id id;
+void WorldSounds::setPositionXyz(u32 h, fx32 x, fx32 y, fx32 z) {
+    WorldSoundId id;
     *(u32*)&id = h;
     s32 slot = id.slot;
     if (slot < 64) {
-        Unk_02063748_E& e = unk_08.nodes[slot];
-        e.unk_08.x = x;
-        e.unk_08.y = y;
-        e.unk_08.z = z;
+        WorldSound& e = sounds.nodes[slot];
+        e.position.x = x;
+        e.position.y = y;
+        e.position.z = z;
     }
 }
 
-void Unk_020dee90::vf11(u32 h, const MtxFx43* m) {
-    vf10(h, m->_30, m->_31, m->_32);
+void WorldSounds::setPositionMatrix(u32 h, const MtxFx43* m) {
+    setPositionXyz(h, m->_30, m->_31, m->_32);
 }
 
-void Unk_020dee90::vf12(u32 h, const VecFx32* v) {
-    vf10(h, v->x, v->y, v->z);
+void WorldSounds::setPosition(u32 h, const VecFx32* v) {
+    setPositionXyz(h, v->x, v->y, v->z);
 }
 
-BOOL Unk_020dee90::vf15(u32 h) {
-    Unk_02063748_Id id;
+BOOL WorldSounds::isValid(u32 h) {
+    WorldSoundId id;
     *(u32*)&id = h;
     if (id.type == 3) {
         s32 slot = id.slot;
@@ -489,81 +496,81 @@ BOOL Unk_020dee90::vf15(u32 h) {
         if (slot >= 64) {
             return FALSE;
         }
-        if (unk_08.nodes[slot].unk_28 == id) {
+        if (sounds.nodes[slot].id == id) {
             return TRUE;
         }
         return FALSE;
     }
-    return data_020f35d8->vf21(h);
+    return soundSystem->isValid(h);
 }
 
-u32 Unk_020dee90::vf8(u32 h, int fade) {
-    if (!vf15(h)) {
-        return data_020f35d8->vf22();
+u32 WorldSounds::stop(u32 h, int fade) {
+    if (!isValid(h)) {
+        return soundSystem->noHandle();
     }
-    Unk_02063748_Id id;
+    WorldSoundId id;
     *(u32*)&id = h;
     if (id.type == 3) {
         s32 slot = id.slot;
         // REVISIT: the offset first, then added to the pool's address, in two statements, only so the
-        // multiplication comes before the pool's address as in the ROM (unk_08.nodes[slot] computes the address first).
-        Unk_02063748_E* p = (Unk_02063748_E*)(slot * sizeof(Unk_02063748_E));
-        p = (Unk_02063748_E*)((u32)&unk_08 + (u32)p);
-        Unk_02063748_E& e = *p;
-        if (data_020f35d8->vf21(e.unk_24)) {
-            e.unk_24 = data_020f35d8->vf12(e.unk_24, fade);
-            unk_04--;
+        // multiplication comes before the pool's address as in the ROM (sounds.nodes[slot] computes the address first).
+        WorldSound* p = (WorldSound*)(slot * sizeof(WorldSound));
+        p = (WorldSound*)((u32)&sounds + (u32)p);
+        WorldSound& e = *p;
+        if (soundSystem->isValid(e.handle)) {
+            e.handle = soundSystem->stop(e.handle, fade);
+            playingCount--;
         }
-        e.unk_28.slot = 0xfe;
-        e.unk_28.serial = 0;
-        unk_08.func_02062b9c(0, slot);
-        return data_020f35d8->vf22();
+        e.id.slot = 0xfe;
+        e.id.serial = 0;
+        sounds.func_02062b9c(0, slot);
+        return soundSystem->noHandle();
     }
     return h;
 }
 
-void Unk_020dee90::vf13(u32 h, int volume) {
-    Unk_02063748_Id id;
+void WorldSounds::setVolume(u32 h, int volume) {
+    WorldSoundId id;
     *(u32*)&id = h;
     if (id.type != 3) {
-        data_020f35d8->vf17(h, volume);
+        soundSystem->setVolume(h, volume);
         return;
     }
     s32 slot = id.slot;
     if (slot < 64) {
-        Unk_02063748_E& e = unk_08.nodes[slot];
-        e.unk_2D = Unk_MIN(Unk_MAX(volume, 0), 127);
+        WorldSound& e = sounds.nodes[slot];
+        e.volume = Unk_MIN(Unk_MAX(volume, 0), 127);
     }
 }
 
-void Unk_020dee90::vf14(u32 h, int pitch) {
-    Unk_02063748_Id id;
+void WorldSounds::setPitch(u32 h, int pitch) {
+    WorldSoundId id;
     *(u32*)&id = h;
     if (id.type == 3) {
         s32 slot = id.slot;
         if (slot < 64) {
-            data_027e0508->vf18(unk_08.nodes[slot].unk_24, pitch);
+            data_027e0508->setPitch(sounds.nodes[slot].handle, pitch);
         }
     }
 }
 
-void Unk_020dee90::vf9(int fade) {
-    if (unk_08.func_02062bc0(1) != 1) {
+void WorldSounds::stopAll(int fade) {
+    if (sounds.func_02062bc0(1) != 1) {
         do {
-            Unk_02063748_E& e = unk_08.nodes[unk_08.func_02062bc0(1)];
-            if (data_020f35d8->vf21(e.unk_24)) {
-                e.unk_24 = data_020f35d8->vf12(e.unk_24, fade);
+            WorldSound& e = sounds.nodes[sounds.func_02062bc0(1)];
+            if (soundSystem->isValid(e.handle)) {
+                e.handle = soundSystem->stop(e.handle, fade);
             }
-            u32 i = unk_08.func_02062bc0(1);
-            Unk_02063748_E& n = unk_08.nodes[i];
-            n.unk_28.slot = 0xfe;
-            n.unk_28.serial = 0;
-            unk_08.func_02062b9c(0, i);
-        } while (unk_08.func_02062bc0(1) != 1);
+            u32 i = sounds.func_02062bc0(1);
+            WorldSound& n = sounds.nodes[i];
+            n.id.slot = 0xfe;
+            n.id.serial = 0;
+            sounds.func_02062b9c(0, i);
+        } while (sounds.func_02062bc0(1) != 1);
     }
-    unk_04 = 0;
+    playingCount = 0;
 }
 
-u32 Unk_020dee90::vf16() {
-    return data_027e0508->vf22();
+u32 WorldSounds::noHandle() {
+    return data_027e0508->noHandle();
 }

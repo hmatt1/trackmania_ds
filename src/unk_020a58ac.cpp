@@ -77,10 +77,10 @@ struct Unk_020a79ac {
     Unk_020a79ac();
 };
 // 0x68 bytes, made on first use (src/unk_020052cc.cpp has the same stand-in).
-struct Unk_0203ddb0 {
+struct SoundEffectNames {
     u8 unk_00[0x50];
     u8 unk_50[0x68 - 0x50];
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 struct CameraManager {
     u8 unk_00[0x2c];
@@ -88,7 +88,7 @@ struct CameraManager {
 };
 extern "C" {
 extern Unk_020a79ac* data_020ffca4;
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundEffectNames* soundEffectNames;
 extern CameraManager* cameraManager;
 void func_020a7614(Unk_020a79ac* p, s32 a);
 void func_020a76c8(Unk_020a79ac* p);
@@ -104,11 +104,11 @@ static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
     return data_020ffca4;
 }
 
-static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* soundEffectNamesGetInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 // Called, not inlined, by func_020a5024_project (0x020a5024, 0x020a17c0).
@@ -1552,8 +1552,8 @@ void CarPhysics::updateSurface() {
     }
     if (f7) {
         if (torqueScale != speedBoostTorque) {
-            Unk_020f35d0* o = data_020f35d0;
-            o->func_0203d16c(Unk_0203ddb0_getInstance()->unk_50);
+            AudioManager* o = audioManager;
+            o->playSound(soundEffectNamesGetInstance()->unk_50);
             cameraManager->unk_2C = 1;
         }
         torqueScale = speedBoostTorque;

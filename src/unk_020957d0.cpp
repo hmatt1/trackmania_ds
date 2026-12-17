@@ -15,7 +15,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" void func_0203d324(Unk_020f35d0* self, u8 enable, fx32 fadeSeconds, s32 track);
+extern "C" void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 extern "C" void func_0209763c(int a, int b, int c, int d);
 
 // What the save tables' entry 3 * unk_02 points to (src/unk_02091efc.cpp reads the same record).
@@ -46,7 +46,7 @@ void Unk_02095884::enter(int arg) {
         SaveTables* tables = saveTables;
         if (tables->unk_01 != 0) {
             Unk_020957d4_Rec* rec = (Unk_020957d4_Rec*)tables->tables[tables->profile * 3].table;
-            func_0203d324(data_020f35d0, rec->unk_23, 0xc00, 1);
+            audioManagerSetMusicOn(audioManager, rec->unk_23, 0xc00, 1);
         }
         if (data_020ffbe0->unk_00 != data_020ffbe0->unk_0C) {
             func_020935ac(0, 2, 1);

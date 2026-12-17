@@ -74,13 +74,13 @@ extern VehicleAndTrackNames* vehicleAndTrackNames;
 extern BackgroundFader* backgroundFader;
 extern Unk_027e0c00* data_027e0c00;
 
-void func_0203d2a0(Unk_020f35d0* self, u8 enable, fx32 fadeSeconds);
-void func_0203d318(Unk_020f35d0* self, u8 enable);
-void func_0203d324(Unk_020f35d0* self, u8 enable, fx32 fadeSeconds, s32 track);
-void func_0203d350(Unk_020f35d0* self);
-void func_0203d86c(Unk_020f35d0* self);
-// REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes data_020f35d0 here.
-void func_0203d938(Unk_020f35d0* self);
+void audioManagerSetSoundsOn(AudioManager* self, u8 enable, fx32 fadeSeconds);
+void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
+void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
+void audioManagerUnloadSounds(AudioManager* self);
+void audioManagerLoadMenuSounds(AudioManager* self);
+// REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
+void func_0203d938(AudioManager* self);
 void raceSetupReset(RaceSetup* p);
 }
 
@@ -124,7 +124,7 @@ void Unk_02093408::vf0() {
     if (data_020e1450) {
         data_020ffc48->vf0(1);
     }
-    func_0203d938(data_020f35d0);
+    func_0203d938(audioManager);
     func_0208a728(data_020ffbe0, 1);
     if (data_027e0c00 == 0) {
         data_027e0c00 = new Unk_027e0c00();
@@ -133,13 +133,13 @@ void Unk_02093408::vf0() {
         backgroundFader = new BackgroundFader();
     }
     stateMachine->loadAll(1);
-    func_0203d86c(data_020f35d0);
+    audioManagerLoadMenuSounds(audioManager);
     tables = saveTables;
     if (tables->unk_01) {
         rec = (Unk_02093194_Rec*)tables->tables[tables->profile * 3].table;
-        func_0203d2a0(data_020f35d0, rec->unk_24, 0);
-        func_0203d324(data_020f35d0, rec->unk_23, 0, 1);
-        func_0203d318(data_020f35d0, rec->unk_27);
+        audioManagerSetSoundsOn(audioManager, rec->unk_24, 0);
+        audioManagerSetMusicOn(audioManager, rec->unk_23, 0, 1);
+        audioManagerSetAmbientOn(audioManager, rec->unk_27);
         s32 mode = 1;
         switch (rec->unk_28) {
         case 1:
@@ -149,7 +149,7 @@ void Unk_02093408::vf0() {
             mode = 3;
             break;
         }
-        data_020f35d8->vf23(mode);
+        soundSystem->setSoundMode(mode);
     }
     raceSetupReset(raceSetup);
     if (vehicleAndTrackNames == 0) {
@@ -168,7 +168,7 @@ void Unk_02093408::vf1() {
     delete data_027e0c00;
     data_027e0c00 = 0;
     func_0208a6e0(data_020ffbe0);
-    func_0203d350(data_020f35d0);
+    audioManagerUnloadSounds(audioManager);
     data_020f35e0->func_0203e970();
     ResourceTable<ScriptTable>::func_releaseAll_b();
     graphicsManager->releaseAllModels();

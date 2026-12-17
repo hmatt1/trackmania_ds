@@ -142,8 +142,8 @@ void Unk_020f35e0::vf0() {
     if (uiSpriteTable == 0) {
         uiSpriteTable = new UiSpriteTable();
     }
-    if (data_020f35d0 == 0) {
-        data_020f35d0 = new Unk_020f35d0();
+    if (audioManager == 0) {
+        audioManager = new AudioManager();
     }
     if (stateMachine == 0) {
         stateMachine = new StateMachine();

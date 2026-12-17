@@ -65,7 +65,7 @@ extern BackgroundFader* backgroundFader;
 
 const char* getEnvironmentShortNameOf(s32 n);
 Unk_020bce94_Rec* getBlockShopEntry(Progression* s, s32 a, s32 b);
-void func_0203dae4(Unk_020f35d0* p);
+void audioManagerUpdate(AudioManager* p);
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
 // backgroundFader's functions (overlay 3, ARM)
@@ -143,7 +143,7 @@ static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name);
 ShopBlockListScreen::ShopBlockListScreen(u32 index) : ShopListScreen(index) {}
 
 void ShopBlockListScreen::update(int arg) {
-    func_0203dae4(data_020f35d0);
+    audioManagerUpdate(audioManager);
     updateBackgroundFades(backgroundFader);
     switch (leaving) {
     case 0:

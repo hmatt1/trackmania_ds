@@ -32,38 +32,38 @@
 typedef NameId<SoundNames> Unk_ov002_02119484_Name;
 
 // The world sounds (src/unk_02063748.cpp); only the slots called here.
-struct Unk_020f35d4 {
+struct WorldSoundsBase {
     virtual void vf0();
     virtual void vf1();
-    virtual void vf2(const MtxFx43* m);
-    virtual void vf3(const MtxFx43* m);
-    virtual void vf4();
-    virtual void vf5();
-    virtual u32 vf6(const Unk_ov002_02119484_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag);
-    virtual void vf7();
-    virtual u32 vf8(u32 h, int fade);
-    virtual void vf9(int fade);
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12(u32 h, const VecFx32* v);
-    virtual void vf13(u32 h, int volume);
-    virtual void vf14(u32 h, int pitch);
-    virtual BOOL vf15(u32 h);
-    virtual u32 vf16();
+    virtual void setListener(const MtxFx43* m);
+    virtual void setListenerFromCamera(const MtxFx43* m);
+    virtual void playAtXyz();
+    virtual void playAtMatrix();
+    virtual u32 playAt(const Unk_ov002_02119484_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag);
+    virtual void playWaveAt();
+    virtual u32 stop(u32 h, int fade);
+    virtual void stopAll(int fade);
+    virtual void setPositionXyz();
+    virtual void setPositionMatrix();
+    virtual void setPosition(u32 h, const VecFx32* v);
+    virtual void setVolume(u32 h, int volume);
+    virtual void setPitch(u32 h, int pitch);
+    virtual BOOL isValid(u32 h);
+    virtual u32 noHandle();
 };
 
-// The sound names (src/unk_0203d16c.cpp's Unk_0203ddb0, 0x68 bytes, made on first use).
-struct Unk_0203ddb0 {
+// The sound names (src/unk_0203d16c.cpp's SoundEffectNames, 0x68 bytes, made on first use).
+struct SoundEffectNames {
     u8 unk_00[0x10];
-    Unk_ov002_02119484_Name unk_10;
-    Unk_ov002_02119484_Name unk_14;
-    Unk_ov002_02119484_Name unk_18;
-    Unk_ov002_02119484_Name unk_1C;
+    Unk_ov002_02119484_Name collisionMetal1;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_1"). Was unk_10.
+    Unk_ov002_02119484_Name collisionMetal2;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_2"). Was unk_14.
+    Unk_ov002_02119484_Name collisionMetal3;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_3"). Was unk_18.
+    Unk_ov002_02119484_Name collisionWood1;  // See src/unk_0203ddb0.cpp ("COLLISION_WOOD_1"). Was unk_1C.
     u8 unk_20[0x60 - 0x20];
-    Unk_ov002_02119484_Name unk_60;
+    Unk_ov002_02119484_Name horn;  // See src/unk_0203ddb0.cpp ("HORN"). Was unk_60.
     u8 unk_64[4];
 
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 
 struct Unk_ov002_02119484_CarData {
@@ -105,8 +105,8 @@ struct VehicleConfig {
 };
 
 extern "C" {
-extern Unk_020f35d4* data_020f35d4;
-extern Unk_0203ddb0* data_020f35dc;
+extern WorldSoundsBase* worldSounds;
+extern SoundEffectNames* soundEffectNames;
 extern VehicleConfig* vehicleConfig;
 extern Unk_ov002_02119484_Players* playerManager;
 
@@ -114,11 +114,11 @@ Unk_ov002_02119484_Player* playerManagerGetLocalPlayer(Unk_ov002_02119484_Player
 MtxFx43* getPlayerCarMatrix(Unk_ov002_02119484_Player* p);
 }
 
-static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* soundEffectNamesGetInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 #include <nitro/code32.h>
@@ -162,7 +162,7 @@ struct Unk_020738a0_Vec : VecFx32 {
 // ---- the unit ----
 
 // A sound placed in the world, played as one or more handles (one per 127 of volume).
-// EVIDENCE: carAudioPlay plays name at a position (the world sounds' vf6) with one handle per 127 of vol; stop
+// EVIDENCE: carAudioPlay plays name at a position (the world sounds' playAt) with one handle per 127 of vol; stop
 //   silences and releases them. Was Unk_ov002_02119484_Voice.
 struct CarAudioVoice {
     Unk_ov002_02119484_Name name;
@@ -177,20 +177,20 @@ struct CarAudioVoice {
         pos.x = 0;
         pos.y = 0;
         pos.z = 0;
-        u32 none = data_020f35d4->vf16();
+        u32 none = worldSounds->noHandle();
         for (int i = 0; i < 2; i++) {
             h[i] = none;
         }
     }
 
     void stop() {
-        Unk_020f35d4* snd = data_020f35d4;
+        WorldSoundsBase* snd = worldSounds;
         int volume = 0;
         int fade = 0;
         for (int i = 0; i < 2; i++) {
-            if (snd->vf15(h[i])) {
-                snd->vf13(h[i], volume);
-                h[i] = snd->vf8(h[i], fade);
+            if (snd->isValid(h[i])) {
+                snd->setVolume(h[i], volume);
+                h[i] = snd->stop(h[i], fade);
             }
         }
         loop = 0;
@@ -271,7 +271,7 @@ struct CarAudio {
     s32 fadeStep;  // EVIDENCE: 127 / the fade's frames; 0 when done. Was unk_08.
     u8 unk_0C;
     u8 unk_0D;
-    Unk_020738a0_Vec listener;  // EVIDENCE: carAudioUpdate's matrix position (the world sounds' vf3). Was unk_10.
+    Unk_020738a0_Vec listener;  // EVIDENCE: carAudioUpdate's matrix position (the world sounds' setListenerFromCamera). Was unk_10.
     std::vector<CarSound> cars;  // EVIDENCE: the CarSounds (carAudioLoad). Was unk_1C.
     CarSound* playerCar;  // the player's
     EngineSound engine;  // EVIDENCE: the local player's engine (carAudioLoadParams, carAudioUpdateEngine). Was unk_2C.
@@ -280,8 +280,8 @@ struct CarAudio {
     CarAudioVoice unk_2BC;
     fx32 gearSpeed[6];  // EVIDENCE: CarParams gearSpeed; carAudioUpdateRpm picks the other cars' gear by it. Was unk_2DC.
     fx32 gearTime[6];  // EVIDENCE: CarParams gearTime. Was unk_2F4.
-    s32 minDistance;  // EVIDENCE: the min distance carAudioPlay passes to the world sounds' vf6 (5). Was unk_30C.
-    s32 maxDistance;  // EVIDENCE: the max distance carAudioPlay passes to the world sounds' vf6 (100). Was unk_310.
+    s32 minDistance;  // EVIDENCE: the min distance carAudioPlay passes to the world sounds' playAt (5). Was unk_30C.
+    s32 maxDistance;  // EVIDENCE: the max distance carAudioPlay passes to the world sounds' playAt (100). Was unk_310.
     s32 unk_314;
 
     CarAudio();
@@ -466,13 +466,13 @@ void carAudioLoadParams(Self* self, EngineSound* s, Unk_020069b8* name) {
 void carAudioLoad(Self* self) {
     // REVISIT: declarations in this order and j outside its loop for the ROM's stack slots; the vehicle's name in a
     // struct of one (the struct locals' slots come after the scalars', so it goes below names as in the ROM).
-    Unk_0203ddb0* names;
+    SoundEffectNames* names;
     Unk_ov002_02119484_Player* own;
     int j;
     struct {
         Unk_020069b8* p;
     } name;
-    names = Unk_0203ddb0_getInstance();
+    names = soundEffectNamesGetInstance();
     Unk_ov002_02119484_Players* players = playerManager;
     own = playerManagerGetLocalPlayer(players);
     self->cars.resize(std::min(data_ov002_0212d4bc, (int)players->players.size()));
@@ -504,16 +504,16 @@ void carAudioLoad(Self* self) {
         snprintf(buf, sizeof(buf), "%s", skids.n[j]);
         self->skids[j].name.assign(buf);
     }
-    self->unk_23C[0].name = names->unk_10;
+    self->unk_23C[0].name = names->collisionMetal1;
     self->unk_23C[0].vol = 0;
-    self->unk_23C[1].name = names->unk_14;
+    self->unk_23C[1].name = names->collisionMetal2;
     self->unk_23C[1].vol = 0;
-    self->unk_23C[2].name = names->unk_18;
+    self->unk_23C[2].name = names->collisionMetal3;
     self->unk_23C[2].vol = 0;
-    self->unk_23C[3].name = names->unk_1C;
+    self->unk_23C[3].name = names->collisionWood1;
     self->unk_23C[3].vol = 0;
     self->unk_314 = -1;
-    self->unk_2BC.name = names->unk_60;
+    self->unk_2BC.name = names->horn;
     self->unk_2BC.vol = 0;
 }
 
@@ -545,8 +545,8 @@ void carAudioUnload(Self* self) {
 // EVIDENCE: main's sound object calls it every frame with the listener's matrix: the fade, the nearest cars'
 //   sounds, the player's engine, the skids. Was func_ov002_02118114.
 void carAudioUpdate(Self* self, const MtxFx43* mtx) {
-    Unk_020f35d4* snd = data_020f35d4;
-    snd->vf3(mtx);
+    WorldSoundsBase* snd = worldSounds;
+    snd->setListenerFromCamera(mtx);
     self->listener.x = mtx->m[3][0];
     self->listener.y = mtx->m[3][1];
     self->listener.z = mtx->m[3][2];
@@ -605,10 +605,10 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
     }
     for (u32 i = count; i < data_ov002_0212b75c; i++) {
         Car* c = &self->cars[i];
-        if (snd->vf15(c->unk_1C.v[0].h[0])) {
+        if (snd->isValid(c->unk_1C.v[0].h[0])) {
             c->unk_1C.v[1].stop();
         }
-        if (snd->vf15(c->unk_1C.v[1].h[0])) {
+        if (snd->isValid(c->unk_1C.v[1].h[0])) {
             c->unk_1C.v[1].stop();
         }
     }
@@ -618,40 +618,40 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
     carAudioUpdateEngine(self, own, &self->engine);
     for (int i = 0; i < 2; i++) {
         Car* c = self->playerCar;
-        Unk_020f35d4* s = data_020f35d4;
+        WorldSoundsBase* s = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->vf15(self->skids[i].h[j])) {
+            if (s->isValid(self->skids[i].h[j])) {
                 if (self->skids[i].vol >= self->volume) {
-                    s->vf13(self->skids[i].h[j], self->volume);
+                    s->setVolume(self->skids[i].h[j], self->volume);
                 }
                 Unk_020738a0_Vec p(c->position.x + self->skids[i].pos.x, c->position.y + self->skids[i].pos.y, c->position.z + self->skids[i].pos.z);
-                s->vf12(self->skids[i].h[j], &p);
+                s->setPosition(self->skids[i].h[j], &p);
             }
         }
     }
     for (int i = 0; i < 4; i++) {
         Car* c = self->playerCar;
-        Unk_020f35d4* s = data_020f35d4;
+        WorldSoundsBase* s = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->vf15(self->unk_23C[i].h[j])) {
+            if (s->isValid(self->unk_23C[i].h[j])) {
                 if (self->unk_23C[i].vol >= self->volume) {
-                    s->vf13(self->unk_23C[i].h[j], self->volume);
+                    s->setVolume(self->unk_23C[i].h[j], self->volume);
                 }
                 Unk_020738a0_Vec p(c->position.x + self->unk_23C[i].pos.x, c->position.y + self->unk_23C[i].pos.y, c->position.z + self->unk_23C[i].pos.z);
-                s->vf12(self->unk_23C[i].h[j], &p);
+                s->setPosition(self->unk_23C[i].h[j], &p);
             }
         }
     }
     {
         Car* c = self->playerCar;
-        Unk_020f35d4* s = data_020f35d4;
+        WorldSoundsBase* s = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->vf15(self->unk_2BC.h[j])) {
+            if (s->isValid(self->unk_2BC.h[j])) {
                 if (self->unk_2BC.vol >= self->volume) {
-                    s->vf13(self->unk_2BC.h[j], self->volume);
+                    s->setVolume(self->unk_2BC.h[j], self->volume);
                 }
                 Unk_020738a0_Vec p(c->position.x + self->unk_2BC.pos.x, c->position.y + self->unk_2BC.pos.y, c->position.z + self->unk_2BC.pos.z);
-                s->vf12(self->unk_2BC.h[j], &p);
+                s->setPosition(self->unk_2BC.h[j], &p);
             }
         }
     }
@@ -694,26 +694,26 @@ void func_ov002_02118020(Self* self, u8 a) {
 }
 
 // REVISIT: the world sounds read through an inline getter here only (the ROM's registers; a plain read of
-// data_020f35d4 gives the same code with three registers rotated).
-static inline Unk_020f35d4* Unk_020f35d4_getInstance() {
-    return data_020f35d4;
+// worldSounds gives the same code with three registers rotated).
+static inline WorldSoundsBase* worldSoundsGetInstance() {
+    return worldSounds;
 }
 
 // EVIDENCE: LocalPlayer::update passes whether the car slides on the ground and its wheels' surfaces; it fades
 //   skids[0] (tarmac) and skids[1] (dirt) in or out. Was func_ov002_02117d08.
 void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c) {
-    Unk_020f35d4* snd = Unk_020f35d4_getInstance();
+    WorldSoundsBase* snd = worldSoundsGetInstance();
     if (a) {
         if (b) {
             self->skids[0].vol += 18;
             if (self->skids[0].vol > self->volume) {
                 self->skids[0].vol = self->volume;
             }
-            if (!snd->vf15(self->skids[0].h[0])) {
+            if (!snd->isValid(self->skids[0].h[0])) {
                 self->skids[0].vol = 0;
                 carAudioPlay(self, &self->playerCar->position, &self->skids[0], TRUE);
             } else {
-                snd->vf13(self->skids[0].h[0], self->skids[0].vol);
+                snd->setVolume(self->skids[0].h[0], self->skids[0].vol);
             }
         }
         if (c) {
@@ -721,33 +721,33 @@ void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c) {
             if (self->skids[1].vol > self->volume >> 2) {
                 self->skids[1].vol = self->volume >> 2;
             }
-            if (!snd->vf15(self->skids[1].h[0])) {
+            if (!snd->isValid(self->skids[1].h[0])) {
                 self->skids[1].vol = 0;
                 carAudioPlay(self, &self->playerCar->position, &self->skids[1], TRUE);
             } else {
-                snd->vf13(self->skids[1].h[0], self->skids[1].vol);
+                snd->setVolume(self->skids[1].h[0], self->skids[1].vol);
             }
         }
     }
     if (!a || !b) {
-        if (snd->vf15(self->skids[0].h[0])) {
+        if (snd->isValid(self->skids[0].h[0])) {
             self->skids[0].vol -= 18;
             if (self->skids[0].vol <= 0) {
                 self->skids[0].stop();
                 self->skids[0].vol = 0;
             } else {
-                snd->vf13(self->skids[0].h[0], self->skids[0].vol);
+                snd->setVolume(self->skids[0].h[0], self->skids[0].vol);
             }
         }
     }
     if (!a || !c) {
-        if (snd->vf15(self->skids[1].h[0])) {
+        if (snd->isValid(self->skids[1].h[0])) {
             self->skids[1].vol -= 18;
             if (self->skids[1].vol <= 0) {
                 self->skids[1].stop();
                 self->skids[1].vol = 0;
             } else {
-                snd->vf13(self->skids[1].h[0], self->skids[1].vol);
+                snd->setVolume(self->skids[1].h[0], self->skids[1].vol);
             }
         }
     }
@@ -799,7 +799,7 @@ void carAudioUpdateRpm(Self* self, Unk_ov002_02119484_Player* p, BOOL own, Car* 
 //   func_ov002_02117790.
 void carAudioUpdateEngine(Self* self, Unk_ov002_02119484_Player* p, EngineSound* s) {
     s32 rpm;
-    Unk_020f35d4* snd = data_020f35d4;
+    WorldSoundsBase* snd = worldSounds;
     Car* e = self->playerCar;
     if (!self->unk_0D) {
         self->playerCar->dopplerPitch = 0;
@@ -828,45 +828,45 @@ void carAudioUpdateEngine(Self* self, Unk_ov002_02119484_Player* p, EngineSound*
         if (rpm > r->releaseRpm || rpm < r->startRpm) {
             v->vol = 0;
             v->stop();
-        } else if (!snd->vf15(v->h[0])) {
+        } else if (!snd->isValid(v->h[0])) {
             carAudioPlay(self, &self->playerCar->position, v, TRUE);
         }
-        if (snd->vf15(v->h[0])) {
+        if (snd->isValid(v->h[0])) {
             if (rpm < r->sustainRpm) {
                 s32 vol = r->maxVolume * (rpm - r->startRpm) / (r->sustainRpm - r->startRpm);
                 if (vol > self->volume) {
                     vol = self->volume;
                 }
-                snd->vf13(v->h[0], vol);
+                snd->setVolume(v->h[0], vol);
                 v->vol = vol;
             } else if (rpm > r->decayRpm) {
                 s32 vol = r->maxVolume * (r->releaseRpm - rpm) / (r->releaseRpm - r->decayRpm);
                 if (vol > self->volume) {
                     vol = self->volume;
                 }
-                snd->vf13(v->h[0], vol);
+                snd->setVolume(v->h[0], vol);
                 v->vol = vol;
             } else if (r->maxVolume > self->volume) {
                 if (v->vol != self->volume) {
-                    snd->vf13(v->h[0], self->volume);
+                    snd->setVolume(v->h[0], self->volume);
                 }
                 v->vol = self->volume;
             } else {
                 if (v->vol != r->maxVolume) {
-                    snd->vf13(v->h[0], r->maxVolume);
+                    snd->setVolume(v->h[0], r->maxVolume);
                 }
                 v->vol = r->maxVolume;
             }
-            snd->vf14(v->h[0], v->vol * 3 + self->playerCar->dopplerPitch);
+            snd->setPitch(v->h[0], v->vol * 3 + self->playerCar->dopplerPitch);
         }
-        Unk_020f35d4* s2 = data_020f35d4;
+        WorldSoundsBase* s2 = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s2->vf15(v->h[j])) {
+            if (s2->isValid(v->h[j])) {
                 if (v->vol >= self->volume) {
-                    s2->vf13(v->h[j], self->volume);
+                    s2->setVolume(v->h[j], self->volume);
                 }
                 Unk_020738a0_Vec q(e->position.x + v->pos.x, e->position.y + v->pos.y, e->position.z + v->pos.z);
-                s2->vf12(v->h[j], &q);
+                s2->setPosition(v->h[j], &q);
             }
         }
     }
@@ -875,16 +875,16 @@ void carAudioUpdateEngine(Self* self, Unk_ov002_02119484_Player* p, EngineSound*
 // EVIDENCE: plays car i's idle or revving sound by its rpm, with its Doppler pitch. Was func_ov002_0211730c.
 void carAudioUpdateCar(Self* self, u32 i) {
     Car* e = &self->cars[i];
-    Unk_020f35d4* snd = data_020f35d4;
+    WorldSoundsBase* snd = worldSounds;
     carAudioUpdateRpm(self, playerManager->players[e->playerIndex], FALSE, e);
     carAudioUpdateDoppler(self, e);
     if (e->unk_1C.unk_44) {
-        if (e->unk_1C.unk_48 == 0 && snd->vf15(e->unk_1C.v[1].h[0])) {
+        if (e->unk_1C.unk_48 == 0 && snd->isValid(e->unk_1C.v[1].h[0])) {
             e->unk_1C.v[1].stop();
         }
-        if (!snd->vf15(e->unk_1C.v[0].h[0])) {
+        if (!snd->isValid(e->unk_1C.v[0].h[0])) {
             carAudioPlay(self, &e->position, &e->unk_1C.v[0], TRUE);
-            snd->vf14(e->unk_1C.v[1].h[0], e->dopplerPitch);
+            snd->setPitch(e->unk_1C.v[1].h[0], e->dopplerPitch);
         }
         if (e->unk_1C.unk_48 != 0) {
             e->unk_1C.unk_48--;
@@ -897,8 +897,8 @@ void carAudioUpdateCar(Self* self, u32 i) {
         if (pitch > 300) {
             pitch = 300;
         }
-        if (snd->vf15(e->unk_1C.v[1].h[0])) {
-            snd->vf14(e->unk_1C.v[1].h[0], pitch + e->dopplerPitch);
+        if (snd->isValid(e->unk_1C.v[1].h[0])) {
+            snd->setPitch(e->unk_1C.v[1].h[0], pitch + e->dopplerPitch);
         } else {
             carAudioPlay(self, &e->position, &e->unk_1C.v[1], TRUE);
         }
@@ -910,36 +910,36 @@ void carAudioUpdateCar(Self* self, u32 i) {
         }
     }
     for (int k = 0; k < 2; k++) {
-        Unk_020f35d4* s = data_020f35d4;
+        WorldSoundsBase* s = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->vf15(e->unk_1C.v[k].h[j])) {
+            if (s->isValid(e->unk_1C.v[k].h[j])) {
                 if (e->unk_1C.v[k].vol >= self->volume) {
-                    s->vf13(e->unk_1C.v[k].h[j], self->volume);
+                    s->setVolume(e->unk_1C.v[k].h[j], self->volume);
                 }
                 Unk_020738a0_Vec q(e->position.x + e->unk_1C.v[k].pos.x, e->position.y + e->unk_1C.v[k].pos.y,
                                    e->position.z + e->unk_1C.v[k].pos.z);
-                s->vf12(e->unk_1C.v[k].h[j], &q);
+                s->setPosition(e->unk_1C.v[k].h[j], &q);
             }
         }
     }
-    snd->vf13(e->unk_1C.v[1].h[0], FX_Mul(e->unk_1C.unk_48, FX32_ONE));
-    if (!snd->vf15(e->unk_1C.v[0].h[0])) {
+    snd->setVolume(e->unk_1C.v[1].h[0], FX_Mul(e->unk_1C.unk_48, FX32_ONE));
+    if (!snd->isValid(e->unk_1C.v[0].h[0])) {
         return;
     }
-    snd->vf13(e->unk_1C.v[0].h[0], FX_Mul(self->volume - e->unk_1C.unk_48 / 2, FX32_ONE));
-    snd->vf14(e->unk_1C.v[0].h[0], e->dopplerPitch);
+    snd->setVolume(e->unk_1C.v[0].h[0], FX_Mul(self->volume - e->unk_1C.unk_48 / 2, FX32_ONE));
+    snd->setPitch(e->unk_1C.v[0].h[0], e->dopplerPitch);
     if (e->unk_1C.unk_48 != self->volume) {
         return;
     }
-    if (!snd->vf15(e->unk_1C.v[0].h[0])) {
+    if (!snd->isValid(e->unk_1C.v[0].h[0])) {
         return;
     }
     e->unk_1C.v[0].stop();
 }
 
-// EVIDENCE: starts voice v at pos (the world sounds' vf6), one handle per 127 of volume. Was func_ov002_021171c4.
+// EVIDENCE: starts voice v at pos (the world sounds' playAt), one handle per 127 of volume. Was func_ov002_021171c4.
 void carAudioPlay(Self* self, const VecFx32* pos, Voice* v, u8 loop) {
-    Unk_020f35d4* snd = data_020f35d4;
+    WorldSoundsBase* snd = worldSounds;
     v->loop = loop;
     // REVISIT: n declared before vol (the ROM's registers).
     int n;
@@ -948,27 +948,27 @@ void carAudioPlay(Self* self, const VecFx32* pos, Voice* v, u8 loop) {
         n = vol / 127;
         for (int i = 0; i < n; i++) {
             int full = 127;
-            v->h[i] = snd->vf6(v->name, pos, self->minDistance, self->maxDistance, loop);
+            v->h[i] = snd->playAt(v->name, pos, self->minDistance, self->maxDistance, loop);
             if (vol > 127) {
-                snd->vf13(v->h[i], full);
+                snd->setVolume(v->h[i], full);
                 vol -= 127;
             } else {
-                snd->vf13(v->h[i], vol);
+                snd->setVolume(v->h[i], vol);
             }
         }
         return;
     }
-    v->h[0] = snd->vf6(v->name, pos, self->minDistance, self->maxDistance, loop);
-    snd->vf13(v->h[0], v->vol);
+    v->h[0] = snd->playAt(v->name, pos, self->minDistance, self->maxDistance, loop);
+    snd->setVolume(v->h[0], v->vol);
 }
 
 // NOTE: plays one of the four voices at 0x23c (picked at random by LocalPlayer::update when CarPhysics unk_30C is
 //   set), louder with the speed and the angle (a hit?).
 void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot) {
-    Unk_020f35d4* snd = data_020f35d4;
+    WorldSoundsBase* snd = worldSounds;
     fx32 d;
     fx32 k;
-    if (snd->vf15(self->unk_23C[r].h[0])) {
+    if (snd->isValid(self->unk_23C[r].h[0])) {
         return;
     }
     d = dot < 0 ? -dot : dot;
@@ -996,8 +996,8 @@ void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 d
     // the ROM's r9/r7/r8).
     int i = 0;
     do {
-        if (snd->vf15(c.h[i])) {
-            snd->vf14(c.h[i], pitch);
+        if (snd->isValid(c.h[i])) {
+            snd->setPitch(c.h[i], pitch);
         }
     } while (++i < 2);
 }
@@ -1005,9 +1005,9 @@ void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 d
 // NOTE: plays voice 0 of the four at 0x23c at full volume; LocalPlayer::update calls it when CarPhysics atBounds
 //   (and the car moved fast).
 void func_ov002_02116f7c(Self* self) {
-    Unk_020f35d4* snd = data_020f35d4;
+    WorldSoundsBase* snd = worldSounds;
     Voice& v = self->unk_23C[0];
-    if (snd->vf15(v.h[0])) {
+    if (snd->isValid(v.h[0])) {
         return;
     }
     v.vol = 254;
@@ -1023,9 +1023,9 @@ void func_ov002_02116f7c(Self* self) {
 // NOTE: plays the voice at 0x2bc (the sound names' unk_60) at the player's car; updateRace calls it on the race
 //   track's third key (0x100).
 void func_ov002_02116f0c(Self* self) {
-    Unk_020f35d4* snd = data_020f35d4;
+    WorldSoundsBase* snd = worldSounds;
     Voice& v = self->unk_2BC;
-    if (snd->vf15(v.h[0])) {
+    if (snd->isValid(v.h[0])) {
         return;
     }
     v.vol = 127;

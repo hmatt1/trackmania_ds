@@ -26,11 +26,11 @@ struct Unk_020e061c_I {
 extern "C" Unk_020e061c_I* data_020ffc48;
 
 extern "C" {
-void func_0203d350(Unk_020f35d0* self);
+void audioManagerUnloadSounds(AudioManager* self);
 // REVISIT: src/unk_0203d16c.cpp defines these two with no parameter (func_0203d934 is empty); the ROM passes
-// data_020f35d0.
-void func_0203d934(Unk_020f35d0* self);
-void func_0203d780(Unk_020f35d0* self);
+// audioManager.
+void func_0203d934(AudioManager* self);
+void audioManagerLoadEditorSounds(AudioManager* self);
 }
 
 // ---- the unit ----
@@ -71,12 +71,12 @@ void Unk_0209d574::vf0() {
     Unk_020dd464_7B8 b(0xa14, 0xa14, 0xa14, 0x1000);
     Unk_020dd464_7B8 c;
     g->vf48(0, 15, a, b, c);
-    func_0203d934(data_020f35d0);
-    func_0203d780(data_020f35d0);
+    func_0203d934(audioManager);
+    audioManagerLoadEditorSounds(audioManager);
 }
 
 void Unk_0209d574::vf1() {
-    func_0203d350(data_020f35d0);
+    audioManagerUnloadSounds(audioManager);
     if (data_020e1c24) {
         data_020ffc48->vf1();
     }

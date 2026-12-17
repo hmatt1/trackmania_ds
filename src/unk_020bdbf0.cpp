@@ -368,7 +368,7 @@ static inline void Unk_020bdbf0_nextPlayer(Unk_020f3618* g) {
         n = 0;
     }
     if (raceSetup->difficulty == 6) {
-        data_020f35d0->unk_2C[1] = 1;
+        audioManager->unk_2C[1] = 1;
     }
     g->unk_928 = n;
     raceSetup->trackNumber = g->unk_914[n];
@@ -377,13 +377,13 @@ static inline void Unk_020bdbf0_nextPlayer(Unk_020f3618* g) {
 
 static inline void Unk_020bdbf0_wait(MenuScreen* self, Unk_020f3618* g) {
     if (g->unk_B8 != 0) {
-        data_020f35d0->unk_2C[1] = 1;
+        audioManager->unk_2C[1] = 1;
         self->goTo(61, 2, 1, 0, 1);
     } else {
         s32 a = 39;
         if (raceSetup->difficulty == 6) {
             a = 62;
-            data_020f35d0->unk_2C[1] = 1;
+            audioManager->unk_2C[1] = 1;
         }
         self->goTo(a, 2, 1, 1, 1);
     }
@@ -391,7 +391,7 @@ static inline void Unk_020bdbf0_wait(MenuScreen* self, Unk_020f3618* g) {
 
 static inline void Unk_020bdbf0_end(MenuScreen* self) {
     if (!data_020ffc5c->func_02095484()) {
-        data_020f35d0->unk_2C[1] = 1;
+        audioManager->unk_2C[1] = 1;
         Unk_020f3618* g = data_020f3618;
         g->unk_B3 = 0;
         g->unk_B8 = 0;

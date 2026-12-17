@@ -149,7 +149,7 @@ struct Unk_020dec44_T {
 };
 
 // The sound names' table (src/unk_0203ddb0.cpp).
-struct Unk_0203ddb0 {
+struct SoundEffectNames {
     u8 unk_00[0x1c];
     u8 unk_1C[8];
     u8 unk_24[8];
@@ -157,7 +157,7 @@ struct Unk_0203ddb0 {
     u8 unk_38[4];
     u8 unk_3C[4];
     u8 unk_40[0x68 - 0x40];
-    Unk_0203ddb0();
+    SoundEffectNames();
 };
 
 // A piece on the grid (0xc0 bytes; overlay 2's 0x0210a098 makes it, 0x02109b38 is its destructor).
@@ -386,7 +386,7 @@ void editorUiBuild(EditorUi* p);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
 void func_ov002_02120d64(TrackScene* p, Unk_0209d25c_94* q);
-extern Unk_0203ddb0* data_020f35dc;
+extern SoundEffectNames* soundEffectNames;
 extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
 extern TrackScene* trackScene;
@@ -401,7 +401,7 @@ extern void* trackLoader;
 int func_0208a368(const char* a, const char* b);
 char* func_0208a398(char* str);
 void editorGridClear(void* p, int a);
-void func_0203da28(Unk_020f35d0* p, fx32 seconds);
+void audioManagerFadeOutAll(AudioManager* p, fx32 seconds);
 void func_02097604(s32 error, BOOL now, s32 next, s32 how);
 void func_0209763c(s32 next, s32 job, BOOL now, s32 how);
 
@@ -443,11 +443,11 @@ void* trackLoaderPack(void* p, TrackInfo* rec, void* a, void* buf, u32 size);
 void editorGridAddPieces(void* p, std::vector<u32>* v, int b);
 }
 
-static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
-    if (data_020f35dc == 0) {
-        data_020f35dc = new Unk_0203ddb0();
+static inline SoundEffectNames* soundEffectNamesGetInstance() {
+    if (soundEffectNames == 0) {
+        soundEffectNames = new SoundEffectNames();
     }
-    return data_020f35dc;
+    return soundEffectNames;
 }
 
 static inline const char* func_02098704_name() {
@@ -817,7 +817,7 @@ void TrackEditor::enter(int arg) {
         editorUiShow(ui, 1);
         if (ui->loadSlot >= 0) {
             raceSetupSetRace(g, 6, ui->loadSlot, 6, 3, 3);
-            data_020f35d0->unk_2C[1] = 1;
+            audioManager->unk_2C[1] = 1;
             func_020935ac(1, 0x56, 1);
             return;
         }
@@ -1189,7 +1189,7 @@ void TrackEditor::update(int arg) {
             editorUiHideBottom(editorUi);
         }
         if (nextState == 5) {
-            data_020f35d0->unk_2C[1] = 1;
+            audioManager->unk_2C[1] = 1;
             func_020935ac(0, 5, 1);
             return;
         }
@@ -1263,7 +1263,7 @@ void TrackEditor::handleInput(u32 arg) {
     BOOL moved;
     BOOL place;
     BOOL ok;
-    Unk_020f35d0* snd;
+    AudioManager* snd;
     EditorUi* ui;
     fx32 dt;
     fx32 speed;
@@ -1277,7 +1277,7 @@ void TrackEditor::handleInput(u32 arg) {
     s32 gz;
     in = inputDevice;
     grid.p = editorGrid;
-    snd = data_020f35d0;
+    snd = audioManager;
     ui = editorUi;
     moved = TRUE;
     place = FALSE;
@@ -1395,7 +1395,7 @@ void TrackEditor::handleInput(u32 arg) {
                     }
                     trackPieceSetPosition(selectedPiece, &cursor);
                     if (moveSoundTimer >= 5) {
-                        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
+                        snd->playSound(soundEffectNamesGetInstance()->unk_24);
                         moveSoundTimer = 0;
                     }
                 } else if (py != cursor.y) {
@@ -1447,7 +1447,7 @@ void TrackEditor::handleInput(u32 arg) {
                 }
             }
             roadPainterPaint(roadPainter, &cursor, &old);
-            snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
+            snd->playSound(soundEffectNamesGetInstance()->unk_24);
             goto done;
         }
     }
@@ -1478,7 +1478,7 @@ void TrackEditor::handleInput(u32 arg) {
             }
         }
         if (moveSoundTimer >= 5) {
-            snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
+            snd->playSound(soundEffectNamesGetInstance()->unk_24);
             moveSoundTimer = 0;
         }
         goto done;
@@ -1500,8 +1500,8 @@ void TrackEditor::handleInput(u32 arg) {
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
     raceTrack->unk_0004.func_020935fc(0xff);
-    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_3C);
-    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
+    snd->playSound(soundEffectNamesGetInstance()->unk_3C);
+    snd->playSound(soundEffectNamesGetInstance()->unk_24);
     goto done;
 
 released:
@@ -1567,8 +1567,8 @@ released:
         if (!commitMove()) {
             trackPiecePlace(selectedPiece, selectedFromRot, &selectedFromPos);
             cursor = selectedPiece->getUnk28();
-            Unk_020f35d0* s2 = data_020f35d0;
-            s2->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
+            AudioManager* s2 = audioManager;
+            s2->playSound(soundEffectNamesGetInstance()->unk_2C);
         }
         lookAtPiece();
         updateCamera(1);
@@ -1711,7 +1711,7 @@ done:
 BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
     s32 k;
     BOOL ok;
-    Unk_020f35d0* snd = data_020f35d0;
+    AudioManager* snd = audioManager;
     void* grid = editorGrid;
     EditorUi* ui = editorUi;
     if (editorGridIsFull(grid)) {
@@ -1739,7 +1739,7 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
     }
     if (ok) {
         editorGridAddPiece(grid, p, 1, k);
-        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
+        snd->playSound(soundEffectNamesGetInstance()->unk_38);
         editorUiOnPiecePlaced(ui, p);
         editorUiShowPieceMoveButtons(ui, 1);
         setEditMode(3);
@@ -1847,8 +1847,8 @@ void TrackEditor::rotatePiece(int dir) {
         }
     }
     if (!editorGridFits(grid, p)) {
-        Unk_020f35d0* snd = data_020f35d0;
-        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_1C);
+        AudioManager* snd = audioManager;
+        snd->playSound(soundEffectNamesGetInstance()->unk_1C);
         trackPieceRotate(p, dir == 0);
         if (square) {
             return;
@@ -1865,16 +1865,16 @@ void TrackEditor::rotatePiece(int dir) {
             trackPiecePlace(selectedPiece, selectedFromRot, &selectedFromPos);
             cursor = selectedPiece->position;
             grabOffset = off;
-            Unk_020f35d0* snd = data_020f35d0;
-            snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
+            AudioManager* snd = audioManager;
+            snd->playSound(soundEffectNamesGetInstance()->unk_2C);
             return;
         }
         modified = 1;
         raceTrack->unk_0004.setAuthorTime(0);
         raceTrack->unk_0004.func_020935fc(0xff);
     }
-    Unk_020f35d0* snd = data_020f35d0;
-    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_40);
+    AudioManager* snd = audioManager;
+    snd->playSound(soundEffectNamesGetInstance()->unk_40);
 }
 
 // Unk_0210a098_isE44 with the table the caller already holds (0x02099d98).
@@ -1959,19 +1959,19 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
                 cameraTarget = target;
                 moved = FALSE;
                 trackPieceSetPosition(selectedPiece, &cursor);
-                Unk_020f35d0* snd = data_020f35d0;
-                snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
+                AudioManager* snd = audioManager;
+                snd->playSound(soundEffectNamesGetInstance()->unk_2C);
             } else {
                 updateCamera(1);
-                Unk_020f35d0* snd = data_020f35d0;
-                snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
+                AudioManager* snd = audioManager;
+                snd->playSound(soundEffectNamesGetInstance()->unk_24);
                 modified = 1;
                 raceTrack->unk_0004.setAuthorTime(0);
                 raceTrack->unk_0004.func_020935fc(0xff);
             }
         } else {
-            Unk_020f35d0* snd = data_020f35d0;
-            snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
+            AudioManager* snd = audioManager;
+            snd->playSound(soundEffectNamesGetInstance()->unk_2C);
         }
     }
     return moved;
@@ -2001,11 +2001,11 @@ BOOL TrackEditor::moveUp() {
         cursor.y += 0x8000;
         unk_60 += 0x8000;
         cameraTarget.y += 0x8000;
-        Unk_020f35d0* snd = data_020f35d0;
-        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
+        AudioManager* snd = audioManager;
+        snd->playSound(soundEffectNamesGetInstance()->unk_24);
     } else {
-        Unk_020f35d0* snd = data_020f35d0;
-        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
+        AudioManager* snd = audioManager;
+        snd->playSound(soundEffectNamesGetInstance()->unk_2C);
     }
     if (moved) {
         updateCamera(1);
@@ -2055,11 +2055,11 @@ BOOL TrackEditor::moveDown() {
         unk_60 -= 0x8000;
         cameraTarget.y -= 0x8000;
         cursor.y -= 0x8000;
-        Unk_020f35d0* snd = data_020f35d0;
-        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
+        AudioManager* snd = audioManager;
+        snd->playSound(soundEffectNamesGetInstance()->unk_24);
     } else {
-        Unk_020f35d0* snd = data_020f35d0;
-        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
+        AudioManager* snd = audioManager;
+        snd->playSound(soundEffectNamesGetInstance()->unk_2C);
     }
     if (moved) {
         updateCamera(1);
@@ -2211,8 +2211,8 @@ void TrackEditor::onUndo() {
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
     raceTrack->unk_0004.func_020935fc(0xff);
-    Unk_020f35d0* snd = data_020f35d0;
-    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
+    AudioManager* snd = audioManager;
+    snd->playSound(soundEffectNamesGetInstance()->unk_38);
 }
 
 // EVIDENCE: what follows editorGridRedo (EditorUi button 12), the same as onUndo. Was func_020993c0.
@@ -2225,8 +2225,8 @@ void TrackEditor::onRedo() {
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
     raceTrack->unk_0004.func_020935fc(0xff);
-    Unk_020f35d0* snd = data_020f35d0;
-    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
+    AudioManager* snd = audioManager;
+    snd->playSound(soundEffectNamesGetInstance()->unk_38);
 }
 
 // EVIDENCE: EditorUi button 10: flips gridShown into gridOverlay->showGrid. Was func_02099398.
@@ -2408,7 +2408,7 @@ void TrackEditor::loadTrack(s32 slot) {
     void* data = save->readTrack(slot, &size, &error);
     if (error) {
         editorUiHide(editorUi);
-        func_0203da28(data_020f35d0, 0);
+        audioManagerFadeOutAll(audioManager, 0);
         func_02097604(error, 0, 5, 0);
         fadeToState(0x55, 1, 1);
         return;
