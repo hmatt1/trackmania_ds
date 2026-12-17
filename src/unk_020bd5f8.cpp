@@ -83,9 +83,9 @@ YesNoQueryScreen::YesNoQueryScreen() : MenuScreen(0x51) {
 
 void YesNoQueryScreen::enter(int arg) {
     if (topScreenBackground() != 0) {
-        unk_7C = 1;
+        fadeInAllPlanes = 1;
     } else {
-        unk_7C = 0;
+        fadeInAllPlanes = 0;
     }
     MenuScreen::enter(arg);
     answeredYes = 0;
@@ -115,12 +115,12 @@ void YesNoQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     }
     items->push_back(MenuItem("YesButtonText", yes, unk_2B7 != 0 ? 2 : 0, 0));
     items->push_back(MenuItem("NoButtonText", no, unk_2B8 != 0 ? 2 : 0, 0));
-    p->unk_04 = no;
-    p->unk_0C = unk_2B8 != 0 ? 2 : 0;
-    p->unk_08 = 1;
-    p->unk_10 = 2;
-    p->unk_18 = FX32_CONST(85);
-    p->unk_1C = FX32_CONST(26);
+    p->backScreen = no;
+    p->backFade = unk_2B8 != 0 ? 2 : 0;
+    p->hasBack = 1;
+    p->shownCount = 2;
+    p->firstY = FX32_CONST(85);
+    p->itemStep = FX32_CONST(26);
 }
 
 BOOL YesNoQueryScreen::onItemChosen(u32 i) {

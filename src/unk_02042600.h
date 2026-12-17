@@ -121,36 +121,36 @@ extern SavedTracks* savedTracks;
 // ---- SaveWriter, SaveReader ----
 
 // EVIDENCE: SaveWriter: SaveTables::save hands it to each table's save, which writes its fields through writeBits /
-//   writeByteBits (n bits, lowest first, into a CRC-like register, polynomial 0x04c11db7, unk_24); flush writes the
-//   buffer to the object behind cardBackup at unk_1C; a 16-bit word (unk_10, 0x3a44) starts every unk_14 bytes.
+//   writeByteBits (n bits, lowest first, into a CRC-like register, polynomial 0x04c11db7, crc); flush writes the
+//   buffer to the object behind cardBackup at cardOffset; a 16-bit word (blockMarker, 0x3a44) starts every blockSize bytes.
 //   Was Unk_02041e40; flush/writeBits/writeByteBits were func_02041e40/func_02041f34/func_02041fcc.
 struct SaveWriter {
-    u8* unk_00;
-    u32 unk_04;
-    u32 unk_08;  // bits written into unk_00
-    u32 unk_0C;  // unk_00's size in bits
-    u16 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u8 unk_20;
-    u32 unk_24;
-    u32 unk_28;
+    u8* buffer;  // EVIDENCE: the bytes writeByteBits fills and flush writes to cardBackup. Was unk_00.
+    u32 crcPolynomial;  // EVIDENCE: 0x04c11db7, xored into crc when its top bit is set. Was unk_04.
+    u32 bitPos;  // EVIDENCE: the bits written into buffer (flush writes bitPos >> 3 bytes). Was unk_08.
+    u32 bufferBits;  // EVIDENCE: buffer's size in bits (init: size << 3); writeByteBits flushes at it. Was unk_0C.
+    u16 blockMarker;  // EVIDENCE: the 16-bit word (0x3a44) written at the start of every blockSize bytes. Was unk_10.
+    u32 blockSize;  // EVIDENCE: see blockMarker (0x100). Was unk_14.
+    u32 bytesLeft;  // EVIDENCE: init's d; flush takes off what it wrote. Was unk_18.
+    u32 cardOffset;  // EVIDENCE: where flush writes on cardBackup (init's c), moved on by what it wrote. Was unk_1C.
+    u8 failed;  // EVIDENCE: flush sets it when cardBackup->write fails or there is no room. Was unk_20.
+    u32 crc;  // EVIDENCE: the CRC-like register each written bit goes into (init: 1). Was unk_24.
+    u32 bitsWritten;  // EVIDENCE: writeByteBits counts every bit (and the markers' 16). Was unk_28.
 
-    SaveWriter(u32 c, u32 d) : unk_00(NULL), unk_04(0x04c11db7) { init(0x200, 0x3a44, 0x100, c, d); }
+    SaveWriter(u32 c, u32 d) : buffer(NULL), crcPolynomial(0x04c11db7) { init(0x200, 0x3a44, 0x100, c, d); }
     void init(u32 size, u16 a, u32 b, u32 c, u32 d) {
-        delete[] unk_00;
-        unk_08 = 0;
-        unk_0C = size << 3;
-        unk_10 = a;
-        unk_14 = b;
-        unk_1C = c;
-        unk_20 = 0;
-        unk_24 = 1;
-        unk_28 = 0;
-        unk_18 = d;
-        unk_00 = new u8[size];
-        memset(unk_00, 0, size);
+        delete[] buffer;
+        bitPos = 0;
+        bufferBits = size << 3;
+        blockMarker = a;
+        blockSize = b;
+        cardOffset = c;
+        failed = 0;
+        crc = 1;
+        bitsWritten = 0;
+        bytesLeft = d;
+        buffer = new u8[size];
+        memset(buffer, 0, size);
     }
     BOOL flush();
     void writeBits(u32 value, u32 n);
@@ -161,27 +161,27 @@ struct SaveWriter {
 };
 
 // EVIDENCE: SaveReader: SaveTables::load hands it to each table's load, which reads its fields through readBits (the same
-//   register, unk_2C, compared with the saved 32-bit value after the table); readBlockHeader reads the next block
-//   and its 16-bit word (counted in unk_30, matches with 0x3a44 in unk_34). Was Unk_0204228c;
+//   register, crc, compared with the saved 32-bit value after the table); readBlockHeader reads the next block
+//   and its 16-bit word (counted in blockCount, matches with 0x3a44 in goodBlocks). Was Unk_0204228c;
 //   init/readBlockHeader/readBits were func_0204245c/func_02042354/func_0204228c.
 struct SaveReader {
-    u8* unk_00;
-    u32 unk_04;
-    u32 unk_08;  // bits read from unk_00
-    u32 unk_0C;  // unk_00's size in bits
-    u32 unk_10;
-    u16 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    u32 unk_24;
-    u8 unk_28;
-    u32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
+    u8* buffer;  // EVIDENCE: the bytes read from cardBackup (init, readBlockHeader). Was unk_00.
+    u32 crcPolynomial;  // EVIDENCE: 0x04c11db7, as SaveWriter's. Was unk_04.
+    u32 bitPos;  // EVIDENCE: the bit readBits reads next in buffer. Was unk_08.
+    u32 bufferBits;  // EVIDENCE: buffer's size in bits (init: size << 3). Was unk_0C.
+    u32 bufferBytes;  // EVIDENCE: the bytes read into buffer (readBlockHeader reads more past them). Was unk_10.
+    u16 blockMarker;  // EVIDENCE: 0x3a44, compared with each block's 16-bit word (goodBlocks). Was unk_14.
+    u32 blockSize;  // EVIDENCE: 0x100: readBlockHeader gives blockBitsLeft blockSize * 8 - 16. Was unk_18.
+    u32 blockBitsLeft;  // EVIDENCE: readBits reads the next block's header when it is 0. Was unk_1C.
+    u32 bytesLeft;  // EVIDENCE: what is left to read on the card (init's d). Was unk_20.
+    u32 cardOffset;  // EVIDENCE: where the next cardBackup->read reads (init's c). Was unk_24.
+    u8 failed;  // EVIDENCE: a cardBackup->read came up short (SaveTables::load resets the tables). Was unk_28.
+    u32 crc;  // EVIDENCE: the CRC-like register; SaveTables::load compares it with the saved 32-bit value. Was unk_2C.
+    u32 blockCount;  // EVIDENCE: readBlockHeader counts the blocks. Was unk_30.
+    u32 goodBlocks;  // EVIDENCE: the blocks whose word is blockMarker (load: under 40% resets). Was unk_34.
+    u32 bitsRead;  // EVIDENCE: every bit read (load: the table's size). Was unk_38.
 
-    SaveReader() : unk_00(NULL), unk_04(0x04c11db7) {}
+    SaveReader() : buffer(NULL), crcPolynomial(0x04c11db7) {}
     void init(u32 size, u16 a, u32 b, u32 c, u32 d);
     void readBlockHeader();
     u32 readBits(u32 n);
@@ -225,7 +225,7 @@ enum Unk_02093828_04 { Unk_02093828_04_0 };
 //   before the pieces; RaceTrack keeps one, the 60 saved tracks are 60 of them (SavedTracks). Was Unk_02093828.
 struct TrackInfo {
     TrackInfo();
-    // EVIDENCE: sets lapCount, pieceCount, environment, timeOfDay and unk_0C in one call (the track editor's start:
+    // EVIDENCE: sets lapCount, pieceCount, environment, timeOfDay and difficulty in one call (the track editor's start:
     //   1, 0, the environment, the time of day, 2). Was func_02093808.
     void setup(u8 a, u8 b, s32 c, s32 d, s32 e);
     void copyFrom(const TrackInfo& other);
@@ -246,7 +246,9 @@ struct TrackInfo {
     u8 pieceCount;  // EVIDENCE: trackLoaderPack counts the grid's pieces into it and writes that many. Was unk_03.
     Unk_02093828_04 environment;  // EVIDENCE: the "Environment" key; copied to RaceSetup::environment by 0x0204037c and 0x020404ac. Was unk_04.
     s32 timeOfDay;  // EVIDENCE: the "TimeOfDay" key; copied to RaceSetup::timeOfDay. Was unk_08.
-    s32 unk_0C;
+    // EVIDENCE: TrackSettingsScreen's "DifficultyType" choice (DifficultyPractice..DifficultyExtreme) sets and shows
+    //   it; setup gives 2. Was unk_0C.
+    s32 difficulty;
     s32 authorTime;  // EVIDENCE: the "AuthorTime" key, through setAuthorTime. Was unk_10.
     char trackName[12];  // EVIDENCE: shown as a custom track's name where campaign tracks show getTrackName (src/unk_ov002_0211a91c.cpp). Was unk_14.
     char authorName[12];  // EVIDENCE: the "AuthorName" key. Was unk_20.

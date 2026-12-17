@@ -97,18 +97,18 @@ void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     items->push_back(FrontEndMenuItem("PuzzleButton", puzzle, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("QuickRaceButton", 0x5b, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("CustomRaceButton", custom, 0, 0, 0, 0));
-    p->unk_04 = 5;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 5;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = 5;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 5;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 void SoloMenuScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
-    if (unk_64[i].unk_04 == 0x95) {
+    if (menuItems[i].target == 0x95) {
         if (i == 1) {
             messageScreenSetTitleByName("PlatformButton");
             messageScreenSetLine1ByName("LockedPlatformMessage");
@@ -126,7 +126,7 @@ void SoloMenuScreen::chooseItem(int i) {
 }
 
 void SoloMenuScreen::onConfirmNoItem() {
-    if (unk_64[selected].unk_04 == 0x95) {
+    if (menuItems[selected].target == 0x95) {
         if (selected == 1) {
             messageScreenSetTitleByName("PlatformButton");
             messageScreenSetLine1ByName("LockedPlatformMessage");
@@ -159,7 +159,7 @@ BOOL SoloMenuScreen::onItemChosen(int i) {
         menuStateSetRaceMode(o, 3);
         break;
     case 4:
-        if (unk_64[4].unk_04 == 0x98) {
+        if (menuItems[4].target == 0x98) {
             return FALSE;
         }
         menuStateSetRaceMode(o, 1);

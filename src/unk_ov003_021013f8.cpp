@@ -185,7 +185,7 @@ static inline const char* Unk_ov003_021013f8_text(const char* name) {
 }
 
 ChallengeSelectScreen::ChallengeSelectScreen(u32 index) : FrontEndMenuScreen(index) {
-    unk_58 = 1;
+    useWidestText = 1;
     unk_244 = 0;
     unk_248 = 0;
     unk_24C = 0;
@@ -229,13 +229,13 @@ void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     for (int i = 0; i < n; i++) {
         addChallengeItem(items, i);
     }
-    p->unk_04 = backScreen();
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 7;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = backScreen();
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 7;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 // EVIDENCE: adds challenge i's item: its name (getChallengeName), leading to 0x95 when locked, else to itemScreen
@@ -266,16 +266,16 @@ void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 i) {
         m = 1;
     }
     if (m == 1) {
-        item.unk_30 = 0x85;
+        item.sprite = 0x85;
     } else if (m == 2) {
-        item.unk_30 = 0x88;
+        item.sprite = 0x88;
     } else if (m == 3) {
-        item.unk_30 = 0x89;
+        item.sprite = 0x89;
     } else if (m == 4) {
-        item.unk_30 = 0x8a;
+        item.sprite = 0x8a;
     }
-    item.unk_34.x = data_ov003_02126df8.x;
-    item.unk_34.y = data_ov003_02126df8.y;
+    item.spritePos.x = data_ov003_02126df8.x;
+    item.spritePos.y = data_ov003_02126df8.y;
     items->push_back(item);
 }
 
@@ -308,7 +308,7 @@ void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void ChallengeSelectScreen::onSelectionChanged(int i) {
     char buf[12];
-    if (unk_64[i].unk_04 == 0x95) {
+    if (menuItems[i].target == 0x95) {
         unk_234->setVisible(0);
         unk_238->setVisible(0);
         unk_23C->setVisible(0);
@@ -461,10 +461,10 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
 
 void ChallengeSelectScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
-    FrontEndMenuItem* it = &unk_64[i];
-    if (it->unk_04 == 0x95) {
+    FrontEndMenuItem* it = &menuItems[i];
+    if (it->target == 0x95) {
         if (i == 4) {
-            showPurchaseRequiredMessage(it->unk_00, i);
+            showPurchaseRequiredMessage(it->text, i);
             return;
         }
         showLockedMessage();
@@ -472,10 +472,10 @@ void ChallengeSelectScreen::chooseItem(int i) {
 }
 
 void ChallengeSelectScreen::onConfirmNoItem() {
-    FrontEndMenuItem* it = &unk_64[selected];
-    if (it->unk_04 == 0x95) {
+    FrontEndMenuItem* it = &menuItems[selected];
+    if (it->target == 0x95) {
         if (selected == 4) {
-            showPurchaseRequiredMessage(it->unk_00, selected);
+            showPurchaseRequiredMessage(it->text, selected);
             return;
         }
         showLockedMessage();

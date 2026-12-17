@@ -76,25 +76,25 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<
 //   "FrontEnd/screen/VehicleSelectTopBG", "FrontEnd/screen/VehicleSelectBackGround", the car's name ("CarName%s")
 //   and colour ("%d/%d"), isSkinLocked. Was Unk_ov003_0210f504.
 struct VehicleSelectScreen : CarViewerScreen {
-    std::vector<Unk_020069b8> unk_40;   // the cars' names
-    s32 unk_4C;                         // the car chosen
-    s32 unk_50;                         // the car whose name is shown (onCarLoaded)
-    s32 unk_54;                         // its colour (0..15)
-    s32 unk_58;                         // the camera's setFov
-    fx32 unk_5C;                        // the camera's angle around the car
-    fx32 unk_60;                        // its height, going to unk_64
-    fx32 unk_64;
+    std::vector<Unk_020069b8> carNames;  // EVIDENCE: the environments' car names (raceSetupGetEnvironmentName; requestCar). Was unk_40.
+    s32 car;  // EVIDENCE: the car chosen (keys 1004/1005 step it; profileGetCarSkin's car). Was unk_4C.
+    s32 shownCar;  // EVIDENCE: the car whose name is shown (onCarLoaded). Was unk_50.
+    s32 skin;  // EVIDENCE: its colour (0..15; profileSetCarSkin, isSkinLocked skips locked ones). Was unk_54.
+    s32 fov;  // EVIDENCE: the camera's setFov (enter: 0x37000). Was unk_58.
+    fx32 cameraAngle;  // EVIDENCE: the camera's angle around the car (updateCarView adds 41 a frame). Was unk_5C.
+    fx32 cameraHeight;  // EVIDENCE: the camera's height, eased toward targetHeight. Was unk_60.
+    fx32 targetHeight;  // EVIDENCE: see cameraHeight (at least 0x800). Was unk_64.
     s32 unk_68;
     s32 unk_6C;
-    Unk_Ptr<Menu> unk_70;       // the buttons' tree
-    Unk_Ptr<Menu> unk_74;       // the title's and the colours' tree
-    Unk_Ptr<TextNode> unk_78;       // the car's name
-    Unk_Ptr<TextNode> unk_7C;       // its colour
-    Unk_Ptr<TextNode> unk_80[3];    // each car's colour
-    s32 unk_8C[3];                      // each car's colour when the screen opened
-    u8 unk_98;                          // leaving
-    u8 unk_99;                          // set by vf3, cleared when no fade runs; the car and colour keys wait
-    s32 unk_9C;                         // the next screen
+    Unk_Ptr<Menu> buttonMenu;  // EVIDENCE: the buttons' tree (A, B, L, R, the arrows, the texts). Was unk_70.
+    Unk_Ptr<Menu> titleMenu;  // EVIDENCE: the title's and the colours' tree. Was unk_74.
+    Unk_Ptr<TextNode> carNameText;  // EVIDENCE: the car's name ("CarName%s"). Was unk_78.
+    Unk_Ptr<TextNode> skinText;  // EVIDENCE: its colour ("%d/%d" of 16). Was unk_7C.
+    Unk_Ptr<TextNode> skinTexts[3];  // EVIDENCE: each car's colour. Was unk_80.
+    s32 savedSkins[3];  // EVIDENCE: each car's colour when the screen opened (put back on B). Was unk_8C.
+    u8 leaving;  // EVIDENCE: set with nextScreen; updateScreen stops reading keys. Was unk_98.
+    u8 waitForFade;  // EVIDENCE: set by enter, cleared when no fade runs; the car and colour keys wait for it. Was unk_99.
+    s32 nextScreen;  // EVIDENCE: onFadedOut's stateMachine->setNextState. Was unk_9C.
 
     VehicleSelectScreen();
     virtual ~VehicleSelectScreen();
@@ -102,12 +102,12 @@ struct VehicleSelectScreen : CarViewerScreen {
     virtual void update(int arg);
     virtual void leave(int arg);
     virtual void onCarLoaded();  // EVIDENCE: shows "CarName<car>" and the colour "%d/%d" of the car loaded. Was vf7.
-    virtual void onFadedOut();  // EVIDENCE: stateMachine->setNextState(unk_9C), the next screen. Was vf8.
+    virtual void onFadedOut();  // EVIDENCE: stateMachine->setNextState(nextScreen), the next screen. Was vf8.
 
     void updateCarView();
 };
 
-// The places of the texts (unk_78, unk_7C) and of the arrows (left, right), built by the file's __sinit in this order.
+// The places of the texts (carNameText, skinText) and of the arrows (left, right), built by the file's __sinit in this order.
 // REVISIT: the compiler orders the file's data objects in .bss by something that changes with every data object
 // defined in the file (not their names, uses or the order of the other declarations); the ROM's order (0x02126e40,
 // e48, e50, e58) came with the two unused ints between them and the pointer after them, which stand in for whatever
@@ -169,26 +169,26 @@ static inline void Unk_ov003_0210f504_lookAt(Camera* cam, const VecFx32* eye) {
 }
 
 VehicleSelectScreen::VehicleSelectScreen()
-    : CarViewerScreen(0x8f), unk_4C(0), unk_50(0), unk_54(0), unk_5C(0), unk_60(0), unk_64(0), unk_98(0),
-      unk_99(0), unk_9C(0x98) {}
+    : CarViewerScreen(0x8f), car(0), shownCar(0), skin(0), cameraAngle(0), cameraHeight(0), targetHeight(0), leaving(0),
+      waitForFade(0), nextScreen(0x98) {}
 
 VehicleSelectScreen::~VehicleSelectScreen() {}
 
 void VehicleSelectScreen::enter(int arg) {
-    unk_98 = 0;
-    unk_9C = 0x98;
+    leaving = 0;
+    nextScreen = 0x98;
     if (arg == 0x87) {
-        unk_4C = 0;
+        car = 0;
     }
-    unk_58 = 0x37000;
-    unk_5C = 0;
-    unk_60 = 0;
-    unk_64 = 0;
+    fov = 0x37000;
+    cameraAngle = 0;
+    cameraHeight = 0;
+    targetHeight = 0;
     unk_68 = 0;
     unk_6C = 0;
-    unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
-    unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
-    unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
+    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
+    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
+    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
     removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
     removeBackgrounds(backgroundFader, &backgroundFader->unk_1C);
     CarViewerScreen::enter(arg);
@@ -200,51 +200,51 @@ void VehicleSelectScreen::enter(int arg) {
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectTopBG"), 6);
     UiSpriteTable* p = uiSpriteTable;
     RefPtr<Layer> layer = application->getLayer(0);
-    unk_70 = new Menu(layer, 0);
-    unk_74 = new Menu(layer, 1);
+    buttonMenu = new Menu(layer, 0);
+    titleMenu = new Menu(layer, 1);
     Unk_Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");
     title->setPos(0xf7000, 0x34000);
-    unk_74->addNode(toNodePtr(title.ptr));
-    unk_70->addNode(makeAButton(p, 0x17));
-    unk_70->addNode(makeBButton(p, 0x19));
-    unk_70->addNode(makeLButton(p, 0x1a));
-    unk_70->addNode(makeRButton(p, 0x1b));
+    titleMenu->addNode(toNodePtr(title.ptr));
+    buttonMenu->addNode(makeAButton(p, 0x17));
+    buttonMenu->addNode(makeBButton(p, 0x19));
+    buttonMenu->addNode(makeLButton(p, 0x1a));
+    buttonMenu->addNode(makeRButton(p, 0x1b));
     Unk_Ptr<MenuNode> left = makeButton(uiFactory, 0x15, 0x3f0, 0x20, data_ov003_02126e58);
     left->unk_50 = 0;
-    unk_70->addNode(left);
+    buttonMenu->addNode(left);
     Unk_Ptr<MenuNode> right = makeButton(uiFactory, 0x16, 0x3f1, 0x10, data_ov003_02126e40);
     right->unk_50 = 0;
-    unk_70->addNode(right);
-    unk_78 = makeTextByName(uiFactory, "", data_ov003_02126e50.x, data_ov003_02126e50.y, 1, 1, 2, 0xa0000);
-    unk_70->addNode(toNodePtr(unk_78.ptr));
-    unk_7C = makeTextByName(uiFactory, "", data_ov003_02126e48.x, data_ov003_02126e48.y, 1, 1, 2, 0xfc000);
-    unk_70->addNode(toNodePtr(unk_7C.ptr));
+    buttonMenu->addNode(right);
+    carNameText = makeTextByName(uiFactory, "", data_ov003_02126e50.x, data_ov003_02126e50.y, 1, 1, 2, 0xa0000);
+    buttonMenu->addNode(toNodePtr(carNameText.ptr));
+    skinText = makeTextByName(uiFactory, "", data_ov003_02126e48.x, data_ov003_02126e48.y, 1, 1, 2, 0xfc000);
+    buttonMenu->addNode(toNodePtr(skinText.ptr));
     fx32 x = 0x32000;
     for (int i = 0; i < 3; i++) {
-        unk_8C[i] = profileGetCarSkin(Unk_ov003_0210f504_rec(), i);
+        savedSkins[i] = profileGetCarSkin(Unk_ov003_0210f504_rec(), i);
         char s[8];
-        formatString(s, 7, "%d/%d", unk_8C[i] + 1, 16);
-        unk_80[i] = makeText(uiFactory, s, x, 0x4b000, 1, 0, 0, 0xfc000);
-        unk_74->addNode(toNodePtr(unk_80[i].ptr));
+        formatString(s, 7, "%d/%d", savedSkins[i] + 1, 16);
+        skinTexts[i] = makeText(uiFactory, s, x, 0x4b000, 1, 0, 0, 0xfc000);
+        titleMenu->addNode(toNodePtr(skinTexts[i].ptr));
         x += 0x50000;
     }
-    unk_54 = profileGetCarSkin(Unk_ov003_0210f504_rec(), unk_4C);
-    requestCar(unk_40[unk_4C], 0, unk_54);
-    unk_70->slideIn(15);
-    unk_99 = 1;
+    skin = profileGetCarSkin(Unk_ov003_0210f504_rec(), car);
+    requestCar(carNames[car], 0, skin);
+    buttonMenu->slideIn(15);
+    waitForFade = 1;
 }
 
 void VehicleSelectScreen::leave(int arg) {
     if (arg != 0x4c) {
-        unk_70 = 0;
-        unk_74 = 0;
-        unk_78 = 0;
-        unk_7C = 0;
+        buttonMenu = 0;
+        titleMenu = 0;
+        carNameText = 0;
+        skinText = 0;
         for (int i = 0; i < 3; i++) {
-            unk_80[i] = 0;
+            skinTexts[i] = 0;
         }
         std::vector<Unk_020069b8> none;
-        none.swap(unk_40);
+        none.swap(carNames);
         removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
         removeBackgrounds(backgroundFader, &backgroundFader->unk_1C);
         graphicsManager->clearSpritePalette(1);
@@ -255,90 +255,90 @@ void VehicleSelectScreen::leave(int arg) {
 void VehicleSelectScreen::update(int arg) {
     CarViewerScreen::update(arg);
     Progression* s = progression;
-    if (!unk_98) {
+    if (!leaving) {
         if (!brightnessFade->fading) {
-            unk_99 = 0;
+            waitForFade = 0;
         }
-        s32 key = unk_70->update();
+        s32 key = buttonMenu->update();
         if (!unk_3D) {
             BOOL changed = FALSE;
             switch (key) {
             case -1:
                 break;
             case 1008:
-                if (!unk_99) {
-                    s32 old = unk_54;
+                if (!waitForFade) {
+                    s32 old = skin;
                     int n = 0;
                     do {
                         if (++n > 16) {
-                            unk_54 = old;
+                            skin = old;
                             break;
                         }
-                        if (--unk_54 < 0) {
-                            unk_54 = 15;
+                        if (--skin < 0) {
+                            skin = 15;
                         }
-                    } while (isSkinLocked(s, unk_4C, unk_54));
-                    changed = unk_54 != old;
-                    profileSetCarSkin(Unk_ov003_0210f504_rec(), unk_4C, unk_54);
+                    } while (isSkinLocked(s, car, skin));
+                    changed = skin != old;
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), car, skin);
                 }
                 break;
             case 1009:
-                if (!unk_99) {
-                    s32 old = unk_54;
+                if (!waitForFade) {
+                    s32 old = skin;
                     int n = 0;
                     do {
                         if (++n > 16) {
-                            unk_54 = old;
+                            skin = old;
                             break;
                         }
-                        if (++unk_54 >= 16) {
-                            unk_54 = 0;
+                        if (++skin >= 16) {
+                            skin = 0;
                         }
-                    } while (isSkinLocked(s, unk_4C, unk_54));
-                    changed = unk_54 != old;
-                    profileSetCarSkin(Unk_ov003_0210f504_rec(), unk_4C, unk_54);
+                    } while (isSkinLocked(s, car, skin));
+                    changed = skin != old;
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), car, skin);
                 }
                 break;
             case 1001:
                 for (int i = 0; i < 3; i++) {
-                    profileSetCarSkin(Unk_ov003_0210f504_rec(), i, unk_8C[i]);
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), i, savedSkins[i]);
                 }
             case 1000:
                 if (!brightnessFade->fading) {
-                    unk_9C = 0x87;
-                    unk_98 = 1;
+                    nextScreen = 0x87;
+                    leaving = 1;
                     fadeOut(FALSE);
                 }
                 break;
             case 1004:
-                if (!unk_99) {
-                    s32 old = unk_4C;
+                if (!waitForFade) {
+                    s32 old = car;
                     if (old == 0) {
-                        unk_4C = unk_40.size() - 1;
+                        car = carNames.size() - 1;
                     } else {
-                        unk_4C = old - 1;
+                        car = old - 1;
                     }
-                    changed = unk_4C != old;
-                    profileSetCarSkin(Unk_ov003_0210f504_rec(), old, unk_54);
-                    unk_54 = profileGetCarSkin(Unk_ov003_0210f504_rec(), unk_4C);
+                    changed = car != old;
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), old, skin);
+                    skin = profileGetCarSkin(Unk_ov003_0210f504_rec(), car);
                 }
                 break;
             case 1005:
-                if (!unk_99) {
-                    s32 old = unk_4C;
-                    if (old == unk_40.size() - 1) {
-                        unk_4C = 0;
+                if (!waitForFade) {
+                    s32 old = car;
+                    if (old == carNames.size() - 1) {
+                        car = 0;
                     } else {
-                        unk_4C = old + 1;
+                        car = old + 1;
                     }
-                    changed = unk_4C != old;
-                    profileSetCarSkin(Unk_ov003_0210f504_rec(), old, unk_54);
-                    unk_54 = profileGetCarSkin(Unk_ov003_0210f504_rec(), unk_4C);
+                    changed = car != old;
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), old, skin);
+                    skin = profileGetCarSkin(Unk_ov003_0210f504_rec(), car);
                 }
                 break;
             }
             if (changed) {
-                requestCar(unk_40[unk_4C], 0, unk_54);
+                requestCar(carNames[car], 0, skin);
             }
         }
         updateCarView();
@@ -348,16 +348,16 @@ void VehicleSelectScreen::update(int arg) {
 void VehicleSelectScreen::onCarLoaded() {
     char count[7];
     char name[0x40];
-    formatString(name, 0x40, "CarName%s", unk_40[unk_4C].c_str());
-    unk_78->setTextByName(name);
-    formatString(count, 7, "%d/%d", unk_54 + 1, 16);
-    unk_7C->setText(count);
-    unk_80[unk_4C]->setText(count);
-    unk_50 = unk_4C;
+    formatString(name, 0x40, "CarName%s", carNames[car].c_str());
+    carNameText->setTextByName(name);
+    formatString(count, 7, "%d/%d", skin + 1, 16);
+    skinText->setText(count);
+    skinTexts[car]->setText(count);
+    shownCar = car;
 }
 
 void VehicleSelectScreen::onFadedOut() {
-    stateMachine->setNextState(unk_9C);
+    stateMachine->setNextState(nextScreen);
 }
 
 // EVIDENCE: once a frame (vf4): turns the camera around the car and sets the lights from it. Was func_0210e5d0.
@@ -368,27 +368,27 @@ void VehicleSelectScreen::updateCarView() {
     eye.y = 0;
     eye.z = 0;
     MtxFx43 m;
-    fx32 a = unk_5C;
+    fx32 a = cameraAngle;
     MTX_RotY43(&m, FX_SinIdx(Unk_ov003_0210f504_idx(a)), FX_CosIdx(Unk_ov003_0210f504_idx(a)));
     MTX_MultVec43(&eye, &m, &eye);
     // REVISIT: a copy of the vector onto itself is in the ROM here (an inline function returning it?).
     eye = eye;
-    eye.y = unk_60 + 0x1333;
-    cam->setFov(unk_58);
+    eye.y = cameraHeight + 0x1333;
+    cam->setFov(fov);
     Unk_ov003_0210f504_lookAt(cam, &eye);
-    unk_64 = 0;
-    unk_5C += 41;
-    if (unk_64 < 0x800) {
-        unk_64 = 0x800;
+    targetHeight = 0;
+    cameraAngle += 41;
+    if (targetHeight < 0x800) {
+        targetHeight = 0x800;
     }
-    if (unk_5C >= 0x6488) {
-        unk_5C -= 0x6488;
+    if (cameraAngle >= 0x6488) {
+        cameraAngle -= 0x6488;
     }
-    if (unk_5C < 0) {
-        unk_5C += 0x6488;
+    if (cameraAngle < 0) {
+        cameraAngle += 0x6488;
     }
-    fx32 h = unk_60;
-    unk_60 = h + FX_MulInline(unk_64 - h, 0xf33);
+    fx32 h = cameraHeight;
+    cameraHeight = h + FX_MulInline(targetHeight - h, 0xf33);
     GraphicsManagerBase* g = graphicsManager;
     VecFx32 f;
     Unk_ov003_0210f504_setDir(&f, cam->matrix._20, 0, cam->matrix._22);

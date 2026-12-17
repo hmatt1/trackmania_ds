@@ -177,7 +177,7 @@ void ShopBlockListScreen::update(int arg) {
         }
         break;
     }
-    if (unk_20 != 0) {
+    if (cyclesTopBackground != 0) {
         cycleTopBackground();
     }
     updateBlockModel();
@@ -185,7 +185,7 @@ void ShopBlockListScreen::update(int arg) {
 
 void ShopBlockListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     ShopListScreen::makeMenus(a, b);
-    unk_7C.unk_0C = 2;
+    layout.backFade = 2;
 }
 
 void ShopBlockListScreen::enter(int arg) {
@@ -342,7 +342,7 @@ void ShopBlockListScreen::updateBlockModel() {
 }
 
 void ShopBlockListScreen::onSelectionChanged(int i) {
-    unk_EC = unk_64[i].unk_14 >> 3;
+    unk_EC = menuItems[i].unk_14 >> 3;
     int id = unk_EC;
     unk_EC = id;
     if (unk_109 == 0) {

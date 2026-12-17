@@ -153,8 +153,8 @@ static inline UiFactory* Unk_020ffc08_get() { return uiFactory; }
 
 void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory& m = *Unk_020ffc08_get();
-    unk_2F = 1;
-    unk_30 = 1;
+    linkIconAlways = 1;
+    linkIconVisible = 1;
     unk_31 = 1;
     unk_32 = 0;
 

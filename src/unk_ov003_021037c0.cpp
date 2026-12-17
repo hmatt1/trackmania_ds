@@ -109,13 +109,13 @@ void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIte
     if (unk_E8 != 0) {
         addDifficultyItem(items, 5, "DifficultyInsaneButton");
     }
-    p->unk_10 = 6;
-    p->unk_04 = backScreen();
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->shownCount = 6;
+    p->backScreen = backScreen();
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 // EVIDENCE: adds the button of one difficulty ("DifficultyPracticeButton" ...): to 0x95 when the progression locks
@@ -156,17 +156,17 @@ void DifficultySelectScreen::addDifficultyItem(FrontEndMenuItems* items, int lev
     }
     u8 w = ((u8)(best & 8) >> 1) | (best << 1);
     if (w & 1) {
-        item.unk_30 = 0x8a;
+        item.sprite = 0x8a;
     }
     if (w & 2) {
-        item.unk_30 = 0x89;
+        item.sprite = 0x89;
     } else if (w & 4) {
-        item.unk_30 = 0x88;
+        item.sprite = 0x88;
     } else if (w & 8) {
-        item.unk_30 = 0x85;
+        item.sprite = 0x85;
     }
-    item.unk_34.x = data_ov003_02126e00.x;
-    item.unk_34.y = data_ov003_02126e00.y;
+    item.spritePos.x = data_ov003_02126e00.x;
+    item.spritePos.y = data_ov003_02126e00.y;
     items->push_back(item);
 }
 
@@ -189,16 +189,16 @@ void DifficultySelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void DifficultySelectScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
-    FrontEndMenuItem* it = &unk_64[i];
-    if (it->unk_04 == 0x95) {
-        showLockedMessage(it->unk_00, i);
+    FrontEndMenuItem* it = &menuItems[i];
+    if (it->target == 0x95) {
+        showLockedMessage(it->text, i);
     }
 }
 
 void DifficultySelectScreen::onConfirmNoItem() {
-    FrontEndMenuItem* it = &unk_64[selected];
-    if (it->unk_04 == 0x95) {
-        showLockedMessage(it->unk_00, selected);
+    FrontEndMenuItem* it = &menuItems[selected];
+    if (it->target == 0x95) {
+        showLockedMessage(it->text, selected);
     }
 }
 

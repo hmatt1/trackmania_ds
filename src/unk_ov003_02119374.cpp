@@ -87,13 +87,13 @@ void ShopEnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMe
     items->push_back(FrontEndMenuItem("EnvironmentStadiumButton", stadiumScreen(), 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("EnvironmentDesertButton", desertScreen(), 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("EnvironmentRallyButton", rallyScreen(), 2, 0, 0, 0));
-    p->unk_04 = 0x78;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 3;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = 0x78;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 3;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 // EVIDENCE: ShopTracksEnvironmentScreen: screen 0x7d (the shop menu's "ShopTracksButton"): its items lead to the

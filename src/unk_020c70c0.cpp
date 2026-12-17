@@ -62,8 +62,8 @@ static Unk_Vec2 data_020ffd58(0xf7000, 0xaf000);
 SavedTrackScreen::SavedTrackScreen(u32 index)
     : MenuScreen(index), hasBlankSlot(0), sortOrder(0), envFilter(0), chosenEntry(-1), chosenKind(2), blankSlotState(0x74), itemState(0x77),
       unk_D0(0x98), cancelled(0), filterEnabled(1) {
-    unk_18 = 0;
-    unk_7C = 1;
+    setCellPalettes = 0;
+    fadeInAllPlanes = 1;
 }
 
 void SavedTrackScreen::enter(int arg) {
@@ -128,11 +128,11 @@ BOOL SavedTrackScreen::onItemChosen(u32 i) {
     if (hasBlankSlot != 0 && i == 0) {
         chosenEntry = blankSlotEntry();
     } else {
-        chosenEntry = unk_64[i].unk_10;
+        chosenEntry = menuItems[i].entryIndex;
     }
     if (hasBlankSlot != 0 && i == 0) {
         chosenKind = 2;
-    } else if ((unk_64[i].unk_14 & 3) == 1) {
+    } else if ((menuItems[i].entryFlags & 3) == 1) {
         chosenKind = 0;
     } else {
         chosenKind = 1;
@@ -182,7 +182,7 @@ void SavedTrackScreen::onButton(s32 r) {
             setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9e));
         }
         clearItems();
-        makeItems(&unk_64, (MenuItemLayout*)unk_2C);
+        makeItems(&menuItems, (MenuItemLayout*)unk_2C);
         makeItemNodes(getTitleMenu(), getItemMenu());
         updateScrollArrows();
         onItemsMade();
@@ -214,7 +214,7 @@ void SavedTrackScreen::onButton(s32 r) {
                 setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
             }
             clearItems();
-            makeItems(&unk_64, (MenuItemLayout*)unk_2C);
+            makeItems(&menuItems, (MenuItemLayout*)unk_2C);
             makeItemNodes(getTitleMenu(), getItemMenu());
             updateScrollArrows();
             onItemsMade();
@@ -229,19 +229,19 @@ void SavedTrackScreen::onSelectionChanged(u32 i) {
 }
 
 void SavedTrackScreen::onItemsMade() {
-    if (unk_24 != 0) {
-        if (unk_64.size() == 0) {
-            unk_24->showDisabledCells();
-            unk_24->inputEnabled = 0;
+    if (aButton != 0) {
+        if (menuItems.size() == 0) {
+            aButton->showDisabledCells();
+            aButton->inputEnabled = 0;
         } else {
-            unk_24->showIdleCells();
-            unk_24->inputEnabled = 1;
+            aButton->showIdleCells();
+            aButton->inputEnabled = 1;
         }
     }
 }
 
 void SavedTrackScreen::showItemDetails(u32 i) {
-    if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size() || (hasBlankSlot != 0 && i == 0)) {
+    if (menuItems.size() == 0 || itemRows.size() == 0 || i >= menuItems.size() || (hasBlankSlot != 0 && i == 0)) {
         blocksText->setText("");
         dateText->setText("");
         environmentText->setText("");
@@ -249,15 +249,15 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     }
     // REVISIT: `&unk_64[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&unk_64.front() + i`
     // matches too.
-    MenuItem* e = &unk_64[0] + i;
+    MenuItem* e = &menuItems[0] + i;
     TextTable* t = textTable;
-    u32 kind = (e->unk_14 >> 2) & 7;
+    u32 kind = (e->entryFlags >> 2) & 7;
     u8 platform = 0;
     char blocks[0x100];
     char date[0x100];
-    if ((e->unk_14 & 3) == 1) {
+    if ((e->entryFlags & 3) == 1) {
         TrackInfo r;
-        savedTracks->getInfo(e->unk_10, &r);
+        savedTracks->getInfo(e->entryIndex, &r);
         s32 day = r.day;
         s32 month = r.month;
         if (application->getRegion() == 1) {
@@ -287,7 +287,7 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     const char* mode = textTableGetText(t, textTableFindId(t, modeName));
     formatString(envText, 0x100, "%s >> %s", textTableGetText(t, textTableFindId(t, envName)), mode);
     const char* label = textTableGetText(t, textTableFindId(t, "CustomDataBlocks"));
-    formatString(blocks, 0x100, "%s (%u %s)", e->unk_00, savedTracks->getPieceCount(e->unk_10), label);
+    formatString(blocks, 0x100, "%s (%u %s)", e->text, savedTracks->getPieceCount(e->entryIndex), label);
     blocksText->setText(blocks);
     dateText->setText(date);
     environmentText->setText(envText);
@@ -312,22 +312,22 @@ void SavedTrackScreen::addEntry(MenuItems* items, int kind, int i) {
         d->getInfo(i, &r);
         memcpy(entryNames[i].unk_00, r.trackName, 12);
         MenuItem item(nameOf(i), itemState, 2, 0);
-        item.unk_10 = i;
-        item.unk_14 = flags;
-        item.unk_34.x = 0x14000;
-        item.unk_34.y = 0;
+        item.entryIndex = i;
+        item.entryFlags = flags;
+        item.spritePos.x = 0x14000;
+        item.spritePos.y = 0;
         items->push_back(item);
     }
 }
 
 void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->unk_10 = 3;
-    p->unk_18 = 0x2b000;
-    p->unk_1C = 0x23000;
-    p->unk_14 = 0;
-    p->unk_04 = 0x56;
-    p->unk_0C = 2;
-    p->unk_08 = 1;
+    p->shownCount = 3;
+    p->firstY = 0x2b000;
+    p->itemStep = 0x23000;
+    p->wraps = 0;
+    p->backScreen = 0x56;
+    p->backFade = 2;
+    p->hasBack = 1;
     if (hasBlankSlot != 0) {
         items->push_back(MenuItem("CustomDataBlankSlot", blankSlotState, 2, 0));
     }
@@ -353,7 +353,7 @@ void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
 }
 
 bool compareSavedTracksByName(MenuItem a, MenuItem b) {
-    if (compareStrings(a.unk_00, b.unk_00) < 0) {
+    if (compareStrings(a.text, b.text) < 0) {
         return 1;
     }
     return 0;
@@ -362,9 +362,9 @@ bool compareSavedTracksByName(MenuItem a, MenuItem b) {
 bool compareSavedTracksByDate(MenuItem a, MenuItem b) {
     SavedTracks* d = savedTracks;
     TrackInfo ra;
-    d->getInfo(a.unk_10, &ra);
+    d->getInfo(a.entryIndex, &ra);
     TrackInfo rb;
-    d->getInfo(b.unk_10, &rb);
+    d->getInfo(b.entryIndex, &rb);
     if (ra.year > rb.year) {
         return 1;
     }

@@ -89,7 +89,7 @@ ShopSkinsStadiumScreen::~ShopSkinsStadiumScreen() {}
 
 void ShopSkinsStadiumScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7c;
+    p->backScreen = 0x7c;
     s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
         if (getSkinShopEntry(progression, i)->car == 0) {
@@ -117,7 +117,7 @@ ShopSkinsDesertScreen::~ShopSkinsDesertScreen() {}
 
 void ShopSkinsDesertScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7c;
+    p->backScreen = 0x7c;
     s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
         if (getSkinShopEntry(progression, i)->car == 1) {
@@ -145,7 +145,7 @@ ShopSkinsRallyScreen::~ShopSkinsRallyScreen() {}
 
 void ShopSkinsRallyScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7c;
+    p->backScreen = 0x7c;
     s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
         if (getSkinShopEntry(progression, i)->car == 2) {

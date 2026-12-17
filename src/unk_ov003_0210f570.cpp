@@ -77,15 +77,15 @@ static Unk_Vec2 data_ov003_02126e60(FX32_CONST(231), (fx32)(-3 * 4096.0 + 0.5));
 static int Unk_ov003_0210f570_unused;
 
 FrontEndMenuItem::FrontEndMenuItem(const char* name, u32 a, u32 b, u32 c, u8 d, s32 e)
-    : unk_00((u32)Unk_textOf(name)), unk_04((FrontEndMenuItemTarget)a), unk_08(b), unk_0C(d), unk_10(e), unk_14(0),
-      unk_18(c), unk_1C(0), unk_28(0, 0), unk_30(0), unk_34(0, 0) {}
+    : text((u32)Unk_textOf(name)), target((FrontEndMenuItemTarget)a), fade(b), changesMode(d), entryIndex(e), unk_14(0),
+      sprite2(c), hasExtraText(0), extraTextPos(0, 0), sprite(0), spritePos(0, 0) {}
 
 FrontEndMenuItem::FrontEndMenuItem(char* name, u32 a, u32 b, u32 c, u8 d, s32 e)
-    : unk_00((u32)name), unk_04((FrontEndMenuItemTarget)a), unk_08(b), unk_0C(d), unk_10(e), unk_14(0), unk_18(c),
-      unk_1C(0), unk_28(0, 0), unk_30(0), unk_34(0, 0) {}
+    : text((u32)name), target((FrontEndMenuItemTarget)a), fade(b), changesMode(d), entryIndex(e), unk_14(0), sprite2(c),
+      hasExtraText(0), extraTextPos(0, 0), sprite(0), spritePos(0, 0) {}
 
 FrontEndMenuScreen::FrontEndMenuScreen(u32 index)
-    : FrontEndScreen(index), unk_58(0), selected(0), unk_60(0), unk_BC(1), unk_D0(0), unk_D4(0), unk_D8(0),
+    : FrontEndScreen(index), useWidestText(0), selected(0), startItem(0), itemFont(1), widestText(0), unk_D4(0), unk_D8(0),
       unk_DC(0), unk_E0(0), unk_E4(0) {}
 
 FrontEndMenuScreen::~FrontEndMenuScreen() {}
@@ -101,14 +101,14 @@ void FrontEndMenuScreen::enter(int arg) {
 
 void FrontEndMenuScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
-    unk_64.clear();
-    Unk_freeVector(unk_64);
-    unk_70.clear();
-    Unk_freeVector(unk_70);
-    unk_C0 = (MenuNode*)0;
-    unk_C4 = (MenuNode*)0;
-    unk_C8 = (MenuNode*)0;
-    unk_CC = (MenuNode*)0;
+    menuItems.clear();
+    Unk_freeVector(menuItems);
+    itemRows.clear();
+    Unk_freeVector(itemRows);
+    aButton = (MenuNode*)0;
+    bButton = (MenuNode*)0;
+    upArrow = (MenuNode*)0;
+    downArrow = (MenuNode*)0;
 }
 
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack, as in
@@ -123,25 +123,25 @@ void FrontEndMenuScreen::updateScreen(int arg) {
     Unk_Ptr<Menu> t = getItemMenu();
     s32 old = selected;
     s32 sel = Unk_selectedOf(t.get());
-    if (sel >= 0 && sel < unk_64.size()) {
+    if (sel >= 0 && sel < menuItems.size()) {
         selected = sel;
     }
     s32 r = t->update();
     switch (r) {
     case 1000:
-        if (unk_64.size() == 0) {
+        if (menuItems.size() == 0) {
             onConfirmNoItem();
         } else {
-            FrontEndMenuItem* e = &unk_64[selected];
-            if (e->unk_04 != 152 && e->unk_04 != 149) {
+            FrontEndMenuItem* e = &menuItems[selected];
+            if (e->target != 152 && e->target != 149) {
                 if (!onItemChosen(selected)) {
                     break;
                 }
                 s32 mode = 0;
-                if (e->unk_0C) {
+                if (e->changesMode) {
                     mode = 1;
                 }
-                goTo(e->unk_04, e->unk_08, 0, mode, 1);
+                goTo(e->target, e->fade, 0, mode, 1);
                 return;
             } else {
                 onConfirmNoItem();
@@ -150,7 +150,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         break;
     case 1001:
         if (onBack()) {
-            goTo(unk_7C.unk_04, unk_7C.unk_0C, 0, 0, 1);
+            goTo(layout.backScreen, layout.backFade, 0, 0, 1);
         }
         break;
     case 1002:
@@ -167,9 +167,9 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         break;
     case 1006:
         selected--;
-        if (unk_7C.unk_14 == 1) {
+        if (layout.wraps == 1) {
             if (selected < 0) {
-                selected = unk_64.size() - 1;
+                selected = menuItems.size() - 1;
             }
         } else if (selected < 0) {
             selected = 0;
@@ -178,71 +178,71 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         break;
     case 1007:
         selected++;
-        if (unk_7C.unk_14 == 1) {
-            if (selected >= unk_64.size()) {
+        if (layout.wraps == 1) {
+            if (selected >= menuItems.size()) {
                 selected = 0;
             }
-        } else if (selected >= unk_64.size()) {
-            selected = unk_64.size() - 1;
+        } else if (selected >= menuItems.size()) {
+            selected = menuItems.size() - 1;
         }
         t->selectNodeById(selected);
         break;
     default:
-        if (r >= 0 && r < unk_64.size()) {
+        if (r >= 0 && r < menuItems.size()) {
             chooseItem(r);
         } else {
             onButton(r);
         }
         break;
     }
-    u32 n = unk_7C.unk_10;
-    if (unk_64.size() > n) {
+    u32 n = layout.shownCount;
+    if (menuItems.size() > n) {
         BOOL moved = FALSE;
-        fx32 step = (0x90000 - unk_7C.unk_18) / n;
-        if (unk_7C.unk_1C != 0) {
-            step = unk_7C.unk_1C;
+        fx32 step = (0x90000 - layout.firstY) / n;
+        if (layout.itemStep != 0) {
+            step = layout.itemStep;
         }
-        if (sel == unk_70[n - 1].unk_00.ptr->id &&
-            unk_70[unk_70.size() - 1].unk_00.ptr->id < unk_64.size() - 1) {
-            getItemMenu().ptr->removeNode(unk_70[0].unk_00);
-            for (u32 j = 1; j < unk_70.size(); j++) {
-                unk_70[j].unk_00.ptr->moveDelay = 0;
-                s32 w = toNodePtr(unk_70[j].unk_04.ptr).ptr->size.x;
-                if (unk_58) {
-                    w = unk_D0;
+        if (sel == itemRows[n - 1].node.ptr->id &&
+            itemRows[itemRows.size() - 1].node.ptr->id < menuItems.size() - 1) {
+            getItemMenu().ptr->removeNode(itemRows[0].node);
+            for (u32 j = 1; j < itemRows.size(); j++) {
+                itemRows[j].node.ptr->moveDelay = 0;
+                s32 w = toNodePtr(itemRows[j].text.ptr).ptr->size.x;
+                if (useWidestText) {
+                    w = widestText;
                 }
-                unk_70[j].unk_00.ptr->moveTo(unk_7C.unk_20 - w, unk_7C.unk_18 + (j - 1) * step, 1);
-                unk_70[j - 1] = unk_70[j];
+                itemRows[j].node.ptr->moveTo(layout.itemRightX - w, layout.firstY + (j - 1) * step, 1);
+                itemRows[j - 1] = itemRows[j];
             }
             FrontEndMenuItemNodes e =
-                frontEndMenuScreenMakeItemNode(this, unk_70[unk_7C.unk_10 - 2].unk_00.ptr->id + 1,
-                                    &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18 + (unk_7C.unk_10 - 1) * step));
-            getItemMenu().ptr->addNode(e.unk_00);
-            unk_70[unk_7C.unk_10 - 1] = e;
+                frontEndMenuScreenMakeItemNode(this, itemRows[layout.shownCount - 2].node.ptr->id + 1,
+                                    &Unk_Vec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
+            getItemMenu().ptr->addNode(e.node);
+            itemRows[layout.shownCount - 1] = e;
             moved = TRUE;
         }
-        s32 first = unk_70[0].unk_00.ptr->id;
+        s32 first = itemRows[0].node.ptr->id;
         if (sel == first && first > 0) {
-            getItemMenu().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
-            for (int j = unk_70.size() - 2; j >= 0; j--) {
-                unk_70[j].unk_00.ptr->moveDelay = 0;
-                s32 w = toNodePtr(unk_70[j].unk_04.ptr).ptr->size.x;
-                if (unk_58) {
-                    w = unk_D0;
+            getItemMenu().ptr->removeNode(itemRows[itemRows.size() - 1].node);
+            for (int j = itemRows.size() - 2; j >= 0; j--) {
+                itemRows[j].node.ptr->moveDelay = 0;
+                s32 w = toNodePtr(itemRows[j].text.ptr).ptr->size.x;
+                if (useWidestText) {
+                    w = widestText;
                 }
-                unk_70[j].unk_00.ptr->moveTo(unk_7C.unk_20 - w, unk_7C.unk_18 + (j + 1) * step, 1);
-                unk_70[j + 1] = unk_70[j];
+                itemRows[j].node.ptr->moveTo(layout.itemRightX - w, layout.firstY + (j + 1) * step, 1);
+                itemRows[j + 1] = itemRows[j];
             }
-            FrontEndMenuItemNodes e = frontEndMenuScreenMakeItemNode(this, unk_70[1].unk_00.ptr->id - 1,
-                                                          &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18));
-            getItemMenu().ptr->addNode(e.unk_00);
-            unk_70[0] = e;
+            FrontEndMenuItemNodes e = frontEndMenuScreenMakeItemNode(this, itemRows[1].node.ptr->id - 1,
+                                                          &Unk_Vec2(layout.itemRightX, layout.firstY));
+            getItemMenu().ptr->addNode(e.node);
+            itemRows[0] = e;
             moved = TRUE;
         }
         if (moved) {
             s32 k = 0;
-            for (u32 j = 0; j < unk_70.size(); j++) {
-                unk_70[j].unk_00.ptr->moveDelay = k;
+            for (u32 j = 0; j < itemRows.size(); j++) {
+                itemRows[j].node.ptr->moveDelay = k;
                 k += 4;
             }
         }
@@ -257,18 +257,18 @@ void FrontEndMenuScreen::updateScreen(int arg) {
 // EVIDENCE: the twin of MenuScreen::updateScrollArrows (the up/down arrows unk_C8/unk_CC lit or dim by the
 //   selection). Was func_ov003_021103a0.
 void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* p) {
-    if (p->unk_C8.ptr != 0) {
-        if (p->unk_70.size() != 0 && p->selected != 0) {
-            setNodeSpriteEntry(&p->unk_C8.ptr->sprites[0], getSpriteEntry(uiFactory, 0x22));
+    if (p->upArrow.ptr != 0) {
+        if (p->itemRows.size() != 0 && p->selected != 0) {
+            setNodeSpriteEntry(&p->upArrow.ptr->sprites[0], getSpriteEntry(uiFactory, 0x22));
         } else {
-            setNodeSpriteEntry(&p->unk_C8.ptr->sprites[0], getSpriteEntry(uiFactory, 0x24));
+            setNodeSpriteEntry(&p->upArrow.ptr->sprites[0], getSpriteEntry(uiFactory, 0x24));
         }
     }
-    if (p->unk_CC.ptr != 0) {
-        if (p->unk_70.size() != 0 && p->selected < p->unk_64.size() - 1) {
-            setNodeSpriteEntry(&p->unk_CC.ptr->sprites[0], getSpriteEntry(uiFactory, 0x23));
+    if (p->downArrow.ptr != 0) {
+        if (p->itemRows.size() != 0 && p->selected < p->menuItems.size() - 1) {
+            setNodeSpriteEntry(&p->downArrow.ptr->sprites[0], getSpriteEntry(uiFactory, 0x23));
         } else {
-            setNodeSpriteEntry(&p->unk_CC.ptr->sprites[0], getSpriteEntry(uiFactory, 0x25));
+            setNodeSpriteEntry(&p->downArrow.ptr->sprites[0], getSpriteEntry(uiFactory, 0x25));
         }
     }
 }
@@ -277,140 +277,140 @@ void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* p) {
 //   button (unk_C4) when there is no back target, else shows them enabled; makeMenus makes both buttons, then
 //   calls it. Was func_ov003_02110324.
 void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* p) {
-    if (p->unk_C0.ptr != 0) {
-        if (p->unk_64.size() == 0) {
-            p->unk_C0.ptr->showDisabledCells();
-            p->unk_C0.ptr->inputEnabled = 0;
+    if (p->aButton.ptr != 0) {
+        if (p->menuItems.size() == 0) {
+            p->aButton.ptr->showDisabledCells();
+            p->aButton.ptr->inputEnabled = 0;
         } else {
-            p->unk_C0.ptr->showIdleCells();
-            p->unk_C0.ptr->inputEnabled = 1;
+            p->aButton.ptr->showIdleCells();
+            p->aButton.ptr->inputEnabled = 1;
         }
     }
-    if (p->unk_C4.ptr != 0) {
+    if (p->bButton.ptr != 0) {
         // REVISIT: the ROM makes a 0/1 of the second test and compares it with 1; this form gives it, the original's
         // is not known.
-        if (p->unk_7C.unk_08 == 0 || (p->unk_7C.unk_04 == 0 ? 1 : 0) == 1) {
-            p->unk_C4.ptr->showDisabledCells();
-            p->unk_C4.ptr->inputEnabled = 0;
+        if (p->layout.hasBack == 0 || (p->layout.backScreen == 0 ? 1 : 0) == 1) {
+            p->bButton.ptr->showDisabledCells();
+            p->bButton.ptr->inputEnabled = 0;
         } else {
-            p->unk_C4.ptr->showIdleCells();
-            p->unk_C4.ptr->inputEnabled = 1;
+            p->bButton.ptr->showIdleCells();
+            p->bButton.ptr->inputEnabled = 1;
         }
     }
 }
 
 void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    unk_7C.unk_00 = -1;
-    unk_7C.unk_04 = prevScreen;
-    unk_7C.unk_08 = 0;
-    unk_7C.unk_0C = 0;
-    unk_7C.unk_10 = 4;
-    unk_7C.unk_14 = 1;
-    unk_7C.unk_18 = 0x14000;
-    unk_7C.unk_1C = 0;
-    unk_7C.unk_20 = 0xf7000;
-    unk_7C.unk_28 = 0;
-    unk_7C.unk_2C = 2;
-    unk_7C.unk_30 = 0;
-    unk_7C.unk_34 = 0;
-    unk_7C.unk_24 = 1;
-    unk_7C.unk_25 = 0;
-    unk_7C.unk_38 = data_ov003_02126e68;
-    unk_64.clear();
-    makeItems(&unk_64, &unk_7C);
+    layout.title = -1;
+    layout.backScreen = prevScreen;
+    layout.hasBack = 0;
+    layout.backFade = 0;
+    layout.shownCount = 4;
+    layout.wraps = 1;
+    layout.firstY = 0x14000;
+    layout.itemStep = 0;
+    layout.itemRightX = 0xf7000;
+    layout.unk_28 = 0;
+    layout.unk_2C = 2;
+    layout.unk_30 = 0;
+    layout.unk_34 = 0;
+    layout.unk_24 = 1;
+    layout.unk_25 = 0;
+    layout.rowSpritePos = data_ov003_02126e68;
+    menuItems.clear();
+    makeItems(&menuItems, &layout);
     u32 i;
     TextTable* t = textTable;
     UiFactory* m;
     UiSpriteTable* c = uiSpriteTable;
     m = uiFactory;
-    if (unk_7C.unk_00 != -1) {
+    if (layout.title != -1) {
         Unk_Ptr<MenuNode> title;
-        title = makeFittedText(c, textTableGetText(t, unk_7C.unk_00));
+        title = makeFittedText(c, textTableGetText(t, layout.title));
         a.ptr->addNode(title);
     }
-    selected = unk_60;
-    if (unk_7C.unk_25) {
-        unk_BC = 1;
+    selected = startItem;
+    if (layout.unk_25) {
+        itemFont = 1;
     } else {
         s32 maxH = 0;
-        for (i = 0; i < unk_64.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(m, (const char*)unk_64[i].unk_00, unk_7C.unk_30, unk_7C.unk_34,
-                                                    unk_BC, unk_7C.unk_2C, 1, 0xd0000);
+        for (i = 0; i < menuItems.size(); i++) {
+            Unk_Ptr<TextNode> n = makeText(m, (const char*)menuItems[i].text, layout.unk_30, layout.unk_34,
+                                                    itemFont, layout.unk_2C, 1, 0xd0000);
             if (n.ptr->size.y > maxH) {
                 maxH = n.ptr->size.y;
             }
         }
-        BOOL big = maxH > getFont(m, unk_BC).ptr->lineHeight * 2;
+        BOOL big = maxH > getFont(m, itemFont).ptr->lineHeight * 2;
         if (big) {
-            unk_BC = 1;
+            itemFont = 1;
         }
     }
-    if (unk_58) {
-        unk_D0 = 0;
-        for (i = 0; i < unk_64.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(m, (const char*)unk_64[i].unk_00, unk_7C.unk_30, unk_7C.unk_34,
-                                                    unk_BC, 0, 1, 0xd0000);
-            if (n.ptr->size.x > unk_D0) {
-                unk_D0 = n.ptr->size.x;
+    if (useWidestText) {
+        widestText = 0;
+        for (i = 0; i < menuItems.size(); i++) {
+            Unk_Ptr<TextNode> n = makeText(m, (const char*)menuItems[i].text, layout.unk_30, layout.unk_34,
+                                                    itemFont, 0, 1, 0xd0000);
+            if (n.ptr->size.x > widestText) {
+                widestText = n.ptr->size.x;
             }
         }
     }
     makeItemNodes(a, b);
-    if (unk_70.size() != 0 && selected != 0) {
-        unk_C8 = makeUpButton(c, 0x22);
+    if (itemRows.size() != 0 && selected != 0) {
+        upArrow = makeUpButton(c, 0x22);
     } else {
-        unk_C8 = makeUpButton(c, 0x24);
+        upArrow = makeUpButton(c, 0x24);
     }
-    unk_C8.ptr->selectSound = m->moveSound;
-    b.ptr->addNode(unk_C8);
-    if (selected < unk_64.size() - 1 && unk_64.size() > unk_7C.unk_10) {
-        unk_CC = makeDownButton(c, 0x23);
+    upArrow.ptr->selectSound = m->moveSound;
+    b.ptr->addNode(upArrow);
+    if (selected < menuItems.size() - 1 && menuItems.size() > layout.shownCount) {
+        downArrow = makeDownButton(c, 0x23);
     } else {
-        unk_CC = makeDownButton(c, 0x25);
+        downArrow = makeDownButton(c, 0x25);
     }
-    unk_CC.ptr->selectSound = m->moveSound;
-    b.ptr->addNode(unk_CC);
-    if (unk_7C.unk_14 && unk_64.size() <= unk_7C.unk_10) {
-        unk_C8.ptr->setVisible(0);
-        unk_CC.ptr->setVisible(0);
+    downArrow.ptr->selectSound = m->moveSound;
+    b.ptr->addNode(downArrow);
+    if (layout.wraps && menuItems.size() <= layout.shownCount) {
+        upArrow.ptr->setVisible(0);
+        downArrow.ptr->setVisible(0);
     }
     // REVISIT: the ROM passes copies (the fields' real type may differ from the parameters'), as in the twin.
-    b.ptr->setUpNode(Unk_Ptr<MenuNode>(unk_C8));
-    b.ptr->setDownNode(Unk_Ptr<MenuNode>(unk_CC));
-    unk_C0 = makeAButton(c, 0x17);
-    unk_C0.ptr->moveDelay = 0;
-    b.ptr->addNode(unk_C0);
-    unk_C4 = makeBButton(c, 0x19);
-    unk_C4.ptr->moveDelay = 0;
-    b.ptr->addNode(unk_C4);
+    b.ptr->setUpNode(Unk_Ptr<MenuNode>(upArrow));
+    b.ptr->setDownNode(Unk_Ptr<MenuNode>(downArrow));
+    aButton = makeAButton(c, 0x17);
+    aButton.ptr->moveDelay = 0;
+    b.ptr->addNode(aButton);
+    bButton = makeBButton(c, 0x19);
+    bButton.ptr->moveDelay = 0;
+    b.ptr->addNode(bButton);
     frontEndMenuScreenUpdateABButtons(this);
 }
 
 void FrontEndMenuScreen::goTo(s32 a, int b, int c, int d, u8 e) {
-    if (unk_BC == 3) {
+    if (itemFont == 3) {
         FrontEndMenuItemNodes* found = 0;
-        for (u32 j = 0; j < unk_70.size(); j++) {
-            if (selected == unk_70[j].unk_00.ptr->id) {
-                found = &unk_70[j];
+        for (u32 j = 0; j < itemRows.size(); j++) {
+            if (selected == itemRows[j].node.ptr->id) {
+                found = &itemRows[j];
             }
         }
         if (found) {
-            found->unk_04.ptr->setPaletteOffset(0);
+            found->text.ptr->setPaletteOffset(0);
         }
     }
     FrontEndScreen::goTo(a, b, c, d, e);
 }
 
 void FrontEndMenuScreen::chooseItem(int i) {
-    if ((u32)i < unk_64.size()) {
+    if ((u32)i < menuItems.size()) {
         selected = i;
-        FrontEndMenuItem* e = &unk_64.begin()[i];
-        if (e->unk_04 != 0x98 && e->unk_04 != 0x95 && onItemChosen(i)) {
+        FrontEndMenuItem* e = &menuItems.begin()[i];
+        if (e->target != 0x98 && e->target != 0x95 && onItemChosen(i)) {
             s32 mode = 0;
-            if (e->unk_0C != 0) {
+            if (e->changesMode != 0) {
                 mode = 1;
             }
-            goTo(e->unk_04, e->unk_08, 0, mode, 1);
+            goTo(e->target, e->fade, 0, mode, 1);
         }
     }
 }
@@ -419,29 +419,29 @@ void FrontEndMenuScreen::chooseItem(int i) {
 //   Was func_ov003_0210fb18.
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* p) {
     Unk_Ptr<Menu> t = p->getItemMenu();
-    for (u32 i = 0; i < p->unk_70.size(); i++) {
-        t->removeNode(p->unk_70[i].unk_00);
+    for (u32 i = 0; i < p->itemRows.size(); i++) {
+        t->removeNode(p->itemRows[i].node);
     }
-    p->unk_70.clear();
-    p->unk_64.clear();
+    p->itemRows.clear();
+    p->menuItems.clear();
     p->selected = 0;
 }
 
 void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    u32 n = unk_7C.unk_10;
-    if (unk_64.size() <= n) {
-        n = unk_64.size();
+    u32 n = layout.shownCount;
+    if (menuItems.size() <= n) {
+        n = menuItems.size();
     }
-    unk_70.reserve(n);
-    fx32 y = unk_7C.unk_18;
+    itemRows.reserve(n);
+    fx32 y = layout.firstY;
     s32 k = 0;
-    fx32 step = (0x90000 - unk_7C.unk_18) / unk_7C.unk_10;
-    if (unk_7C.unk_1C != 0) {
-        step = unk_7C.unk_1C;
+    fx32 step = (0x90000 - layout.firstY) / layout.shownCount;
+    if (layout.itemStep != 0) {
+        step = layout.itemStep;
     }
     u32 start = 0;
-    if (unk_64.size() > unk_7C.unk_10 && selected > n - 2) {
-        start = unk_64.size() - n;
+    if (menuItems.size() > layout.shownCount && selected > n - 2) {
+        start = menuItems.size() - n;
         if (selected <= start + 1) {
             start = selected - 1;
         }
@@ -449,12 +449,12 @@ void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u32 end = start + n;
     for (u32 i = start; i < end; i++) {
         Unk_Vec2 pos;
-        pos.x = unk_7C.unk_20;
+        pos.x = layout.itemRightX;
         pos.y = y;
         FrontEndMenuItemNodes r = frontEndMenuScreenMakeItemNode(this, i, &pos);
-        r.unk_00.ptr->moveDelay = k;
-        b.ptr->addNode(r.unk_00);
-        unk_70.push_back(r);
+        r.node.ptr->moveDelay = k;
+        b.ptr->addNode(r.node);
+        itemRows.push_back(r);
         y += step;
         k += 4;
     }
@@ -464,24 +464,24 @@ void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 // EVIDENCE: the twin of MenuScreen::makeItemNode (item i's row node and text at pos). Was func_ov003_0210f76c.
 FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos) {
     FrontEndMenuItemNodes r;
-    FrontEndMenuItem* e = &p->unk_64[i];
+    FrontEndMenuItem* e = &p->menuItems[i];
     UiFactory* m = uiFactory;
-    s32 h = getFont(m, p->unk_BC).ptr->lineHeight;
-    r.unk_04 = makeText(m, (const char*)e->unk_00, 0, h / 2, p->unk_BC, 0, 1, 0x100000);
-    if (e->unk_04 == 152 || e->unk_04 == 149) {
-        r.unk_04.ptr->setPaletteOffset(1);
+    s32 h = getFont(m, p->itemFont).ptr->lineHeight;
+    r.text = makeText(m, (const char*)e->text, 0, h / 2, p->itemFont, 0, 1, 0x100000);
+    if (e->target == 152 || e->target == 149) {
+        r.text.ptr->setPaletteOffset(1);
     }
-    s32 w = toNodePtr(r.unk_04.ptr).ptr->size.x;
-    if (p->unk_58) {
-        w = p->unk_D0;
+    s32 w = toNodePtr(r.text.ptr).ptr->size.x;
+    if (p->useWidestText) {
+        w = p->widestText;
     }
-    r.unk_00 = new MenuNode(pos->x - w, pos->y, w, h + 0x2000, i);
-    r.unk_00.ptr->addChild(toNodePtr(r.unk_04.ptr));
-    r.unk_00.ptr->navMode = 1;
-    r.unk_00.ptr->navAxes = 2;
-    r.unk_00.ptr->moveSound = m->moveSound;
-    r.unk_00.ptr->selectSound = m->selectSound;
-    r.unk_00.ptr->unk_52 = p->unk_64.size() <= p->unk_7C.unk_10 && p->unk_7C.unk_14 == 1;
+    r.node = new MenuNode(pos->x - w, pos->y, w, h + 0x2000, i);
+    r.node.ptr->addChild(toNodePtr(r.text.ptr));
+    r.node.ptr->navMode = 1;
+    r.node.ptr->navAxes = 2;
+    r.node.ptr->moveSound = m->moveSound;
+    r.node.ptr->selectSound = m->selectSound;
+    r.node.ptr->wraps = p->menuItems.size() <= p->layout.shownCount && p->layout.wraps == 1;
     frontEndMenuScreenAddItemSprites(p, &r, i);
     return r;
 }
@@ -490,25 +490,25 @@ FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* p, u32 
 //   second text). Was func_ov003_0210f570.
 void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* p, FrontEndMenuItemNodes* r, u32 i) {
     UiFactory* m = uiFactory;
-    FrontEndMenuItem* e = &p->unk_64[i];
-    s32 half = getFont(m, p->unk_BC).ptr->lineHeight / 2;
-    fx32 x0 = r->unk_00.ptr->pos.x;
-    r->unk_08 = makeEntryNode(m, 0x82, p->unk_7C.unk_38);
-    r->unk_00.ptr->addChild(r->unk_08);
-    if (e->unk_30 != 0) {
-        r->unk_00.ptr->addChild(makeEntryNode(m, e->unk_30, Unk_Vec2(e->unk_34.x - x0, e->unk_34.y)));
+    FrontEndMenuItem* e = &p->menuItems[i];
+    s32 half = getFont(m, p->itemFont).ptr->lineHeight / 2;
+    fx32 x0 = r->node.ptr->pos.x;
+    r->unk_08 = makeEntryNode(m, 0x82, p->layout.rowSpritePos);
+    r->node.ptr->addChild(r->unk_08);
+    if (e->sprite != 0) {
+        r->node.ptr->addChild(makeEntryNode(m, e->sprite, Unk_Vec2(e->spritePos.x - x0, e->spritePos.y)));
     }
-    if (e->unk_18 != 0) {
-        r->unk_00.ptr->addChild(
-            makeEntryNode(m, e->unk_18, Unk_Vec2(data_ov003_02126e60.x - x0, data_ov003_02126e60.y)));
+    if (e->sprite2 != 0) {
+        r->node.ptr->addChild(
+            makeEntryNode(m, e->sprite2, Unk_Vec2(data_ov003_02126e60.x - x0, data_ov003_02126e60.y)));
     }
-    if (e->unk_1C) {
+    if (e->hasExtraText) {
         // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr, as in the twin.
-        RefPtr<TextNode> t = makeText(uiFactory, (const char*)e->unk_1D, e->unk_28.x - x0,
-                                                       half + e->unk_28.y, 1, 0, 1, 0x100000);
-        if (e->unk_04 == 152 || e->unk_04 == 149) {
+        RefPtr<TextNode> t = makeText(uiFactory, (const char*)e->extraText, e->extraTextPos.x - x0,
+                                                       half + e->extraTextPos.y, 1, 0, 1, 0x100000);
+        if (e->target == 152 || e->target == 149) {
             t.ptr->setPaletteOffset(1);
         }
-        r->unk_00.ptr->addChild(toNodePtr(t.ptr));
+        r->node.ptr->addChild(toNodePtr(t.ptr));
     }
 }

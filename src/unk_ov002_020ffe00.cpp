@@ -173,7 +173,7 @@ PauseScreen::PauseScreen() : MenuScreen(0x50) {
 
 void PauseScreen::enter(int arg) {
     graphicsManager->setWaitForVBlank(1);
-    unk_18 = 0;
+    setCellPalettes = 0;
     if (arg == 0x51) {
         if (yesNoQueryAnsweredYes()) {
             runConfirmedItem(chosenItem);
@@ -196,7 +196,7 @@ void PauseScreen::enter(int arg) {
         carRumbleStop(carRumble);
         if (raceSetup->mode == 7) {
             editorItems = ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->testDriving;
-            unk_18 = 1;
+            setCellPalettes = 1;
         }
         unk_BC = 0;
     }
@@ -288,8 +288,8 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         } else {
             getItemMenu().ptr->addNode(makeBButton(uiSpriteTable, 25));
         }
-    } else if (unk_28) {
-        unk_28->setVisible(0);
+    } else if (bButton) {
+        bButton->setVisible(0);
     }
 }
 
@@ -314,26 +314,26 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
         items->push_back(MenuItem("ResumeMsg", resume, 0, 0));
         items->push_back(MenuItem("RetireMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->unk_10 = 3;
-        p->unk_18 = FX32_CONST(26);
-        p->unk_1C = FX32_CONST(36);
+        p->shownCount = 3;
+        p->firstY = FX32_CONST(26);
+        p->itemStep = FX32_CONST(36);
         break;
     case 4:
     case 5:
         items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("DropOutMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->unk_10 = 3;
-        p->unk_18 = FX32_CONST(26);
-        p->unk_1C = FX32_CONST(36);
+        p->shownCount = 3;
+        p->firstY = FX32_CONST(26);
+        p->itemStep = FX32_CONST(36);
         break;
     case 6:
         items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("EditorMsg", prevScreen, 0, 0));
-        p->unk_10 = 3;
-        p->unk_18 = FX32_CONST(26);
-        p->unk_1C = FX32_CONST(36);
+        p->shownCount = 3;
+        p->firstY = FX32_CONST(26);
+        p->itemStep = FX32_CONST(36);
         break;
     case 7:
         if (editorItems) {
@@ -347,9 +347,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
             items->push_back(MenuItem("ChangeTrackMsg", 0x51, 2, 0));
             items->push_back(MenuItem("QuitMsg", 0x51, 2, 0));
         }
-        p->unk_10 = 5;
-        p->unk_18 = FX32_CONST(18);
-        p->unk_1C = FX32_CONST(30);
+        p->shownCount = 5;
+        p->firstY = FX32_CONST(18);
+        p->itemStep = FX32_CONST(30);
         break;
     case 1:
         next = raceSetup->difficulty == 6 ? 0x57 : 0x58;
@@ -357,9 +357,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
         items->push_back(MenuItem("RestartRaceMsg", next, 0, 0));
         items->push_back(MenuItem("ChangeTrackMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->unk_10 = 4;
-        p->unk_18 = FX32_CONST(24);
-        p->unk_1C = FX32_CONST(37);
+        p->shownCount = 4;
+        p->firstY = FX32_CONST(24);
+        p->itemStep = FX32_CONST(37);
         break;
     case 3:
         next = 0x98;
@@ -370,9 +370,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
         items->push_back(MenuItem("RestartRaceMsg", 0x58, 0, 0));
         items->push_back(MenuItem("SkipTrackMsg", next, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->unk_10 = 4;
-        p->unk_18 = FX32_CONST(24);
-        p->unk_1C = FX32_CONST(37);
+        p->shownCount = 4;
+        p->firstY = FX32_CONST(24);
+        p->itemStep = FX32_CONST(37);
         break;
     case 8:
     default:
@@ -380,9 +380,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
         items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("ChangeTrackMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->unk_10 = 4;
-        p->unk_18 = FX32_CONST(24);
-        p->unk_1C = FX32_CONST(37);
+        p->shownCount = 4;
+        p->firstY = FX32_CONST(24);
+        p->itemStep = FX32_CONST(37);
         break;
     }
 }

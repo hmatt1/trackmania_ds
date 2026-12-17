@@ -79,7 +79,7 @@ ShopTracksStadiumScreen::~ShopTracksStadiumScreen() {}
 
 void ShopTracksStadiumScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7d;
+    p->backScreen = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 0) {
@@ -105,7 +105,7 @@ ShopTracksDesertScreen::~ShopTracksDesertScreen() {}
 
 void ShopTracksDesertScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7d;
+    p->backScreen = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 1) {
@@ -131,7 +131,7 @@ ShopTracksRallyScreen::~ShopTracksRallyScreen() {}
 
 void ShopTracksRallyScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7d;
+    p->backScreen = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 2) {

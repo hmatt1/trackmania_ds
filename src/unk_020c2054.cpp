@@ -62,12 +62,12 @@ void ClearAllQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void ClearAllQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     items->push_back(MenuItem("YesButtonText", prevScreen, 2, 0));
     items->push_back(MenuItem("NoButtonText", prevScreen, 2, 0));
-    p->unk_04 = prevScreen;
-    p->unk_08 = 1;
-    p->unk_0C = 2;
-    p->unk_10 = 2;
-    p->unk_18 = FX32_CONST(100);
-    p->unk_1C = FX32_CONST(30);
+    p->backScreen = prevScreen;
+    p->hasBack = 1;
+    p->backFade = 2;
+    p->shownCount = 2;
+    p->firstY = FX32_CONST(100);
+    p->itemStep = FX32_CONST(30);
 }
 
 BOOL ClearAllQueryScreen::onItemChosen(u32 i) {

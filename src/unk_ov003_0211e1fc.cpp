@@ -111,14 +111,14 @@ void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     items->push_back(FrontEndMenuItem("ProfilePlayButton", 5, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileBackupButton", free != -1 ? 0x90 : 0x98, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileEraseButton", 0xd, 0, 0, 0, 0));
-    p->unk_04 = 0x90;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_20 = FX32_CONST(247);
-    p->unk_10 = 3;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = 0x90;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->itemRightX = FX32_CONST(247);
+    p->shownCount = 3;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 BOOL ProfileSlotMenuScreen::onItemChosen(int i) {

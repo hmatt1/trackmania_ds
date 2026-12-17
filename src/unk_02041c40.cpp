@@ -23,14 +23,14 @@ int SaveTables::save() {
         if (p != NULL && p->unk_05 && p->dirty) {
             SaveWriter w(tables[i].offset, tables[i].size);
             p->save(&w);
-            w.writeBits(w.unk_24, 32);
+            w.writeBits(w.crc, 32);
             w.flush();
-            if (w.unk_20) {
-                delete[] w.unk_00;
+            if (w.failed) {
+                delete[] w.buffer;
                 return 1;
             }
             p->dirty = 0;
-            delete[] w.unk_00;
+            delete[] w.buffer;
         }
     }
     return 0;

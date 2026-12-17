@@ -75,83 +75,83 @@ void SaveTables::copyProfile(int a, int b) {
 #include <nitro/code32.h>
 
 void SaveReader::init(u32 size, u16 a, u32 b, u32 c, u32 d) {
-    delete[] unk_00;
-    unk_08 = 0;
-    unk_0C = size << 3;
-    unk_10 = 0;
-    unk_14 = a;
-    unk_18 = b;
-    unk_1C = 0;
-    unk_24 = c;
-    unk_28 = 0;
-    unk_2C = 1;
-    unk_30 = 0;
-    unk_34 = 0;
-    unk_38 = 0;
-    unk_20 = d;
-    unk_00 = new u8[size];
-    memset(unk_00, 0, size);
-    u32 r = unk_24 % unk_18;
+    delete[] buffer;
+    bitPos = 0;
+    bufferBits = size << 3;
+    bufferBytes = 0;
+    blockMarker = a;
+    blockSize = b;
+    blockBitsLeft = 0;
+    cardOffset = c;
+    failed = 0;
+    crc = 1;
+    blockCount = 0;
+    goodBlocks = 0;
+    bitsRead = 0;
+    bytesLeft = d;
+    buffer = new u8[size];
+    memset(buffer, 0, size);
+    u32 r = cardOffset % blockSize;
     if (r != 0) {
-        u32 n = unk_18 - r;
-        u32 got = cardBackup->read(unk_24, unk_00, n);
+        u32 n = blockSize - r;
+        u32 got = cardBackup->read(cardOffset, buffer, n);
         if (got != n) {
-            unk_28 = 1;
+            failed = 1;
         }
-        unk_24 += n;
-        unk_10 = n;
-        unk_20 -= n;
-        unk_08 = 0;
-        unk_1C = n << 3;
+        cardOffset += n;
+        bufferBytes = n;
+        bytesLeft -= n;
+        bitPos = 0;
+        blockBitsLeft = n << 3;
     }
 }
 
 void SaveReader::readBlockHeader() {
-    if ((unk_08 >> 3) >= unk_10) {
-        u32 n = unk_0C >> 3;
-        if (n > unk_20) {
-            n = unk_20;
+    if ((bitPos >> 3) >= bufferBytes) {
+        u32 n = bufferBits >> 3;
+        if (n > bytesLeft) {
+            n = bytesLeft;
         }
         if (n == 0) {
-            unk_28 = 1;
+            failed = 1;
         } else {
-            u32 got = cardBackup->read(unk_24, unk_00, n);
+            u32 got = cardBackup->read(cardOffset, buffer, n);
             if (got != n) {
-                unk_28 = 1;
+                failed = 1;
             }
         }
-        unk_24 += n;
-        unk_10 = n;
-        unk_20 -= n;
-        unk_08 = 0;
+        cardOffset += n;
+        bufferBytes = n;
+        bytesLeft -= n;
+        bitPos = 0;
     }
-    u16 v = (unk_00[(unk_08 >> 3) + 1] << 8) | unk_00[unk_08 >> 3];
-    unk_1C = unk_18 * 8 - 16;
-    unk_08 += 16;
-    unk_38 += 16;
-    unk_30++;
-    if (v == unk_14) {
-        unk_34++;
+    u16 v = (buffer[(bitPos >> 3) + 1] << 8) | buffer[bitPos >> 3];
+    blockBitsLeft = blockSize * 8 - 16;
+    bitPos += 16;
+    bitsRead += 16;
+    blockCount++;
+    if (v == blockMarker) {
+        goodBlocks++;
     }
 }
 
 u32 SaveReader::readBits(u32 n) {
     u32 v = 0;
-    unk_38 += n;
+    bitsRead += n;
     for (u32 i = 0; i < n; i++) {
-        if (unk_1C == 0) {
+        if (blockBitsLeft == 0) {
             readBlockHeader();
         }
-        unk_1C--;
-        u32 s = unk_08 & 7;
-        u32 bit = unk_00[unk_08 >> 3] & (1 << s);
-        unk_2C <<= 1;
-        unk_2C |= bit >> s;
-        if (unk_2C & 0x80000000) {
-            unk_2C ^= unk_04;
+        blockBitsLeft--;
+        u32 s = bitPos & 7;
+        u32 bit = buffer[bitPos >> 3] & (1 << s);
+        crc <<= 1;
+        crc |= bit >> s;
+        if (crc & 0x80000000) {
+            crc ^= crcPolynomial;
         }
         v |= (bit >> s) << i;
-        unk_08++;
+        bitPos++;
     }
     return v;
 }
@@ -173,21 +173,21 @@ int SaveTables::load() {
             r.init(0x200, 0x3a44, 0x100, pos, size - pos);
             tables[i].offset = pos;
             tables[i].table->load(&r);
-            a += r.unk_30;
-            b += r.unk_34;
-            u32 x = r.unk_2C;
+            a += r.blockCount;
+            b += r.goodBlocks;
+            u32 x = r.crc;
             u32 y = r.readBits(32);
-            if (r.unk_28) {
+            if (r.failed) {
                 c = TRUE;
             } else if (x != y) {
                 d = TRUE;
             }
-            pos += r.unk_38 >> 3;
-            if (r.unk_38 & 7) {
+            pos += r.bitsRead >> 3;
+            if (r.bitsRead & 7) {
                 pos++;
             }
             tables[i].size = pos - tables[i].offset;
-            delete[] r.unk_00;
+            delete[] r.buffer;
         }
     }
     if (c) {
@@ -240,25 +240,25 @@ int SaveTables::load() {
 #include <nitro/code32.h>
 
 void SaveWriter::writeByteBits(u8 value, u32 n) {
-    unk_28 += n;
+    bitsWritten += n;
     for (u32 i = 0; i < n; i++) {
-        if (unk_08 >= unk_0C) {
+        if (bitPos >= bufferBits) {
             flush();
         }
-        if ((unk_1C + (unk_08 >> 3)) % unk_14 == 0) {
-            unk_00[unk_08 >> 3] = unk_10;
-            unk_00[(unk_08 >> 3) + 1] = (unk_10 & 0xff00) >> 8;
-            unk_08 += 16;
-            unk_28 += 16;
+        if ((cardOffset + (bitPos >> 3)) % blockSize == 0) {
+            buffer[bitPos >> 3] = blockMarker;
+            buffer[(bitPos >> 3) + 1] = (blockMarker & 0xff00) >> 8;
+            bitPos += 16;
+            bitsWritten += 16;
         }
         u8 bit = (value & (1 << i)) >> i;
-        unk_00[unk_08 >> 3] |= bit << (unk_08 & 7);
-        unk_24 <<= 1;
-        unk_24 |= bit;
-        if (unk_24 & 0x80000000) {
-            unk_24 ^= unk_04;
+        buffer[bitPos >> 3] |= bit << (bitPos & 7);
+        crc <<= 1;
+        crc |= bit;
+        if (crc & 0x80000000) {
+            crc ^= crcPolynomial;
         }
-        unk_08++;
+        bitPos++;
     }
 }
 
@@ -276,26 +276,26 @@ void SaveWriter::writeBits(u32 value, u32 n) {
 }
 
 BOOL SaveWriter::flush() {
-    if (unk_08 & 7) {
-        unk_08 |= 7;
-        unk_08++;
+    if (bitPos & 7) {
+        bitPos |= 7;
+        bitPos++;
     }
     CardBackupBase* p = cardBackup;
-    u32 bits = unk_08;
+    u32 bits = bitPos;
     int n = bits >> 3;
-    if (unk_1C + (bits >> 3) >= p->getSize()) {
-        n = p->getSize() - unk_1C;
+    if (cardOffset + (bits >> 3) >= p->getSize()) {
+        n = p->getSize() - cardOffset;
     }
     if (n <= 0) {
-        unk_20 = 1;
-    } else if (p->write(unk_1C, unk_00, n) == 0) {
-        unk_20 = 1;
+        failed = 1;
+    } else if (p->write(cardOffset, buffer, n) == 0) {
+        failed = 1;
     }
-    unk_1C += unk_08 >> 3;
-    unk_18 -= unk_08 >> 3;
-    memset(unk_00, 0, unk_08 >> 3);
-    unk_08 = 0;
-    return unk_20 == 0;
+    cardOffset += bitPos >> 3;
+    bytesLeft -= bitPos >> 3;
+    memset(buffer, 0, bitPos >> 3);
+    bitPos = 0;
+    return failed == 0;
 }
 
 #include <nitro/codereset.h>

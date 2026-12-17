@@ -180,12 +180,12 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void ShopPurchaseConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     items->push_back(FrontEndMenuItem("YesButtonText", prevScreen, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("NoButtonText", prevScreen, 0, 0, 0, 0));
-    p->unk_04 = prevScreen;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 2;
-    p->unk_18 = 0x6a000;
-    p->unk_1C = 0x1a000;
+    p->backScreen = prevScreen;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 2;
+    p->firstY = 0x6a000;
+    p->itemStep = 0x1a000;
 }
 
 BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {

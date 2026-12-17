@@ -31,28 +31,31 @@ struct FrontEndScreen : GameState {
     s32 leaving;     // 1 once goTo chose the next screen (update then waits for the fades). EVIDENCE. Was unk_14.
     s32 nextHow;     // how update goes on (goTo's d): 0 setNextState, 1 and 2 switchMode. EVIDENCE. Was unk_18.
     s32 nextScreen;  // the next screen (goTo's a). EVIDENCE. Was unk_1C.
-    u8 unk_20;   // vf4 calls cycleTopBackground (the top backgrounds' cycle) each frame
-    u8 unk_21;   // the two menus are kept between vf5 and enter (vf2/vf6 make and free them)
-    // The back button's place (0x02111ccc); the constructor copies data_ov003_02126e78 (120, 172).
+    u8 cyclesTopBackground;  // EVIDENCE: update calls cycleTopBackground each frame when set. Was unk_20.
+    u8 menusAtLoad;  // EVIDENCE: load/unload make/free the two menus (enter/leave only attach them), as MenuScreen's. Was unk_21.
+    // The link icon: makeBackButton makes it (when the network link is connected, or linkIconAlways) and update sets
+    // its cell to linkIconCell + networkLink->getLinkLevel() each frame: the wireless signal strength.
+    // NOTE: makeBackButton's name (B27) predates this; the node it makes has no key, only the link level's cells.
     // REVISIT: set by the network warning's enter (src/unk_ov003_02109380.cpp) before the base's.
-    Unk_Vec2 unk_24;
-    u8 unk_2C;  // the back button's palette (its sprite entry's byte 9; added to the network layer's in vf4)
-    u8 unk_2D;  // the back button goes in the second menu
-    u8 unk_2E;  // the back button's kind (7 or 15 against 3 or 11)
-    // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp); what they do is partly known.
-    u8 unk_2F;  // the back button also without the network layer's func_02095484
-    u8 unk_30;  // copied to the back button's sprite (vf4)
+    Unk_Vec2 linkIconPos;  // EVIDENCE: where makeBackButton puts it (constructor: data_ov003_02126e78, (120, 172)). Was unk_24.
+    u8 linkIconCell;  // EVIDENCE: its sprite entry's selectedCell, the base update adds getLinkLevel to. Was unk_2C.
+    u8 linkIconInItemMenu;  // EVIDENCE: makeBackButton adds it to the item menu (else the title menu). Was unk_2D.
+    // NOTE: picks the icon's sprite entry 7/15 against 3/11 (11/15 when networkLink's unk_00 is set).
+    u8 unk_2E;
+    // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp).
+    u8 linkIconAlways;  // EVIDENCE: makeBackButton makes it even when networkLink->isConnected() is false. Was unk_2F.
+    u8 linkIconVisible;  // EVIDENCE: update copies it to the icon's sprite's visible. Was unk_30.
     u8 unk_31;  // a second sprite (0xa1) in the second menu
     u8 unk_32;  // the second sprite is shown
     s32 unk_34;  // the second sprite's frame counter (vf4)
-    s32 unk_38;  // vf14's frame counter
-    s32 unk_3C;  // vf14's top background (0..2, data_ov003_02124b68)
-    Unk_Ptr<Menu> unk_40;
-    Unk_Ptr<Menu> unk_44;
-    Unk_Ptr<MenuNode> unk_48;  // the back button
+    s32 topCycleTimer;  // EVIDENCE: cycleTopBackground's frame counter (changes the top background at 1000). Was unk_38.
+    s32 topBackgroundIndex;  // EVIDENCE: cycleTopBackground's top background (0..2, data_ov003_02124b68). Was unk_3C.
+    Unk_Ptr<Menu> titleMenu;  // EVIDENCE: getTitleMenu returns it (makeMenus' first). Was unk_40.
+    Unk_Ptr<Menu> itemMenu;  // EVIDENCE: getItemMenu returns it (makeMenus' second). Was unk_44.
+    Unk_Ptr<MenuNode> linkIcon;  // EVIDENCE: see linkIconPos. Was unk_48.
     Unk_Ptr<MenuNode> unk_4C;  // the second sprite
-    s32 unk_50;  // the palette cycle's counter and position (frontEndCyclePalette)
-    s32 unk_54;
+    s32 paletteTimer;  // EVIDENCE: frontEndCyclePalette steps every fourth frame, as MenuScreen's. Was unk_50.
+    s32 paletteStep;  // EVIDENCE: frontEndCyclePalette's colour (0..15). Was unk_54.
 
     FrontEndScreen(u32 index);
     virtual ~FrontEndScreen();
@@ -86,8 +89,8 @@ struct FrontEndScreen : GameState {
     //   the key updateScreen acts on. Were func_020d0714 and func_020d06f4.
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.
 #ifdef UNK_OV003_0211FBB0_GETTERS
-    Unk_Ptr<Menu> getTitleMenu() { return unk_40; }
-    Unk_Ptr<Menu> getItemMenu() { return unk_44; }
+    Unk_Ptr<Menu> getTitleMenu() { return titleMenu; }
+    Unk_Ptr<Menu> getItemMenu() { return itemMenu; }
 #else
     Unk_Ptr<Menu> getTitleMenu();
     Unk_Ptr<Menu> getItemMenu();
@@ -104,22 +107,22 @@ typedef std::vector<FrontEndMenuItem> FrontEndMenuItems;
 // REVISIT: the fields after unk_1C are named from vf8's stores only.
 // EVIDENCE: FrontEndMenuItemLayout: as MenuItemLayout. Was Unk_ov003_0211113c_25.
 struct FrontEndMenuItemLayout {
-    s32 unk_00;  // a text's number (-1: none)
-    s32 unk_04;
-    u8 unk_08;
-    s32 unk_0C;
-    u32 unk_10;  // how many items are shown at once (vf8: 4)
-    u8 unk_14;
-    fx32 unk_18;  // the first item's y
-    fx32 unk_1C;  // the step between items
-    fx32 unk_20;
+    s32 title;  // EVIDENCE: a text's number (-1: none) makeMenus shows as the title, as MenuItemLayout's. Was unk_00.
+    s32 backScreen;  // EVIDENCE: updateScreen goes there on back (makeMenus: prevScreen). Was unk_04.
+    u8 hasBack;  // EVIDENCE: the B button is enabled only when set (frontEndMenuScreenUpdateABButtons). Was unk_08.
+    s32 backFade;  // EVIDENCE: goTo's b on back. Was unk_0C.
+    u32 shownCount;  // EVIDENCE: how many item rows are shown at once (makeMenus: 4). Was unk_10.
+    u8 wraps;  // EVIDENCE: up/down wrap round the list (updateScreen) and the rows' MenuNode::wraps. Was unk_14.
+    fx32 firstY;  // EVIDENCE: the first row's y. Was unk_18.
+    fx32 itemStep;  // EVIDENCE: the step between rows (0: the height left divided by shownCount). Was unk_1C.
+    fx32 itemRightX;  // EVIDENCE: the rows' right edge (a row's x is it minus the text's width). Was unk_20.
     u8 unk_24;
     u8 unk_25;
     s32 unk_28;
     s32 unk_2C;
     fx32 unk_30;
     fx32 unk_34;
-    Unk_Vec2 unk_38;  // where each item's sprite 0x82 goes (vf8: data_ov003_02126e68)
+    Unk_Vec2 rowSpritePos;  // EVIDENCE: where addItemSprites puts each row's sprite 0x82 (makeMenus: data_ov003_02126e68). Was unk_38.
 };
 
 // A 12-byte element of the base's second vector (unk_70; one per item shown, 0x0210f76c makes it): three nodes of the
@@ -128,9 +131,9 @@ struct MenuNode;
 struct TextNode;
 // EVIDENCE: FrontEndMenuItemNodes: as MenuItemNodes. Was Unk_ov003_0211113c_70.
 struct FrontEndMenuItemNodes {
-    Unk_Ptr<MenuNode> unk_00;  // the item's node
-    Unk_Ptr<TextNode> unk_04;  // its text
-    Unk_Ptr<MenuNode> unk_08;
+    Unk_Ptr<MenuNode> node;  // EVIDENCE: the row's node (its id is the item's index), as MenuItemNodes::node. Was unk_00.
+    Unk_Ptr<TextNode> text;  // EVIDENCE: the item's text, the node's child. Was unk_04.
+    Unk_Ptr<MenuNode> unk_08;  // NOTE: the row's sprite 0x82 (addItemSprites).
 };
 
 // constructor 0x0211113c, destructor 0x02110f34. The second half of the main module's MenuScreen (src/unk_020bb914.h:
@@ -147,18 +150,19 @@ struct FrontEndMenuItemNodes {
 //   change the environment (L) and the difficulty (R).
 // NOTE: vf19, vf20 are the menu results 1002, 1003 (no UiSpriteTable button has those ids; nothing overrides them).
 struct FrontEndMenuScreen : FrontEndScreen {
-    u8 unk_58;   // makeMenus measures the widest item's text (unk_D0)
+    u8 useWidestText;  // EVIDENCE: makeMenus measures the widest item's text; the rows then use its width. Was unk_58.
     s32 selected;  // the current item (chooseItem, updateScreen). EVIDENCE: selected. Was unk_5C.
-    s32 unk_60;  // the item vf8 starts on (ShopListScreen's vf5 keeps the chosen one there)
-    FrontEndMenuItems unk_64;
-    std::vector<FrontEndMenuItemNodes> unk_70;  // the nodes of the items shown
-    FrontEndMenuItemLayout unk_7C;               // what vf25 fills in
-    s32 unk_BC;  // the items' font (vf8: 1); vf13 compares it with 3
-    Unk_Ptr<MenuNode> unk_C0;  // vf8's sprites 0x17 and 0x19 (the twin's unk_24, unk_28)
-    Unk_Ptr<MenuNode> unk_C4;
-    Unk_Ptr<MenuNode> unk_C8;  // the arrows up and down (the twin's unk_1C, unk_20)
-    Unk_Ptr<MenuNode> unk_CC;
-    s32 unk_D0;  // the widest item's text (vf8, when unk_58 is set)
+    // EVIDENCE: makeMenus starts the selection on it (ShopListScreen's leave keeps the chosen one there). Was unk_60.
+    s32 startItem;
+    FrontEndMenuItems menuItems;  // EVIDENCE: makeItems' first argument, as MenuScreen::menuItems. Was unk_64.
+    std::vector<FrontEndMenuItemNodes> itemRows;  // EVIDENCE: the rows of the items shown, as MenuScreen's. Was unk_70.
+    FrontEndMenuItemLayout layout;  // EVIDENCE: makeItems' second argument, as MenuScreen::layout. Was unk_7C.
+    s32 itemFont;  // EVIDENCE: the items' font (getFont/makeText; makeMenus: 1); goTo compares it with 3. Was unk_BC.
+    Unk_Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (sprite 0x17). Was unk_C0.
+    Unk_Ptr<MenuNode> bButton;  // EVIDENCE: makeBButton (sprite 0x19). Was unk_C4.
+    Unk_Ptr<MenuNode> upArrow;  // EVIDENCE: makeUpButton (0x22/0x24). Was unk_C8.
+    Unk_Ptr<MenuNode> downArrow;  // EVIDENCE: makeDownButton (0x23/0x25). Was unk_CC.
+    s32 widestText;  // EVIDENCE: the widest item text's width (makeMenus, when useWidestText). Was unk_D0.
     s32 unk_D4;
     s32 unk_D8;
     s32 unk_DC;

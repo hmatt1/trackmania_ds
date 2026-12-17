@@ -87,7 +87,7 @@ inline EditorMessageScreen* func_020ced38_get() {
 
 EditorMessageScreen::EditorMessageScreen()
     : MenuScreen(0x97), hasTitle(0), hasSubtitle(0), hasLine1(0), hasLine2(0), fadeToNext(0), nextScreen(0x98), backPressed(0) {
-    unk_18 = 1;
+    setCellPalettes = 1;
 }
 
 void EditorMessageScreen::enter(int arg) {

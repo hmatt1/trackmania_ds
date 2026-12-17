@@ -67,12 +67,12 @@ void QuitQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void QuitQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->unk_04 = prevScreen;
-    p->unk_0C = 2;
-    p->unk_08 = 1;
-    p->unk_10 = 2;
-    p->unk_18 = FX32_CONST(100);
-    p->unk_1C = FX32_CONST(30);
+    p->backScreen = prevScreen;
+    p->backFade = 2;
+    p->hasBack = 1;
+    p->shownCount = 2;
+    p->firstY = FX32_CONST(100);
+    p->itemStep = FX32_CONST(30);
     items->push_back(MenuItem("NoButtonText", prevScreen, 2, 0));
     items->push_back(MenuItem("YesButtonText", prevScreen, 2, 0));
 }

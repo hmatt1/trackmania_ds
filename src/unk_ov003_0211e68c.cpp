@@ -143,27 +143,27 @@ void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLa
     for (u8 i = 0; i < 3; i++) {
         addProfileItem(i, items, getItemMenu());
     }
-    p->unk_08 = 0;
-    p->unk_0C = 0;
-    p->unk_20 = FX32_CONST(247);
-    p->unk_10 = 3;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(52);
-    p->unk_14 = 1;
+    p->hasBack = 0;
+    p->backFade = 0;
+    p->itemRightX = FX32_CONST(247);
+    p->shownCount = 3;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(52);
+    p->wraps = 1;
 }
 
 void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileSelectMenuTitle"));
-    for (int i = 0; i < unk_70.size(); i++) {
-        MenuNode* n0 = unk_70[(u32)i].unk_00.ptr;
+    for (int i = 0; i < itemRows.size(); i++) {
+        MenuNode* n0 = itemRows[(u32)i].node.ptr;
         n0->size.x = FX32_CONST(256);
         n0->size.y = FX32_CONST(50);
-        unk_70[(u32)i].unk_00->setPos(0, UNK_OV003_0211E68C_FX(i * 52 + 4));
-        fx32 w = unk_70[(u32)i].unk_04->size.x;
-        fx32 y = unk_70[(u32)i].unk_04->size.y;
-        unk_70[(u32)i].unk_04->setPos(FX32_CONST(247) - w, y + UNK_OV003_0211E68C_FX(i * 52));
-        unk_70[(u32)i].unk_08->setPos(FX32_CONST(219) - w, UNK_OV003_0211E68C_FX(i * 52) + FX32_CONST(9));
+        itemRows[(u32)i].node->setPos(0, UNK_OV003_0211E68C_FX(i * 52 + 4));
+        fx32 w = itemRows[(u32)i].text->size.x;
+        fx32 y = itemRows[(u32)i].text->size.y;
+        itemRows[(u32)i].text->setPos(FX32_CONST(247) - w, y + UNK_OV003_0211E68C_FX(i * 52));
+        itemRows[(u32)i].unk_08->setPos(FX32_CONST(219) - w, UNK_OV003_0211E68C_FX(i * 52) + FX32_CONST(9));
     }
 }
 

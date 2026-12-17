@@ -95,13 +95,13 @@ void DeleteDataScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayou
     }
     p->unk_30 = FX32_CONST(150);
     p->unk_34 = FX32_CONST(11);
-    p->unk_04 = backScreen;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 2;
-    p->unk_18 = FX32_CONST(106);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = backScreen;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 2;
+    p->firstY = FX32_CONST(106);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 void DeleteDataScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

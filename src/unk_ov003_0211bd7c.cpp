@@ -56,13 +56,13 @@ void TimeOfDayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLa
     items->push_back(FrontEndMenuItem("DaytimeSunriseButton", 0x5b, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("DaytimeDaytimButton", 0x5b, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("DaytimeSunsetButton", 0x5b, 2, 0, 0, 0));
-    p->unk_04 = 99;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 3;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = 99;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 3;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 BOOL TimeOfDayMenuScreen::onItemChosen(int i) {

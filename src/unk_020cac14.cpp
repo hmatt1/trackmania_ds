@@ -58,12 +58,12 @@ void LoadTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void LoadTrackScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->unk_10 = 3;
-    p->unk_18 = 0x2b000;
-    p->unk_1C = 0x23000;
-    p->unk_04 = 0x56;
-    p->unk_0C = 2;
-    p->unk_08 = 1;
+    p->shownCount = 3;
+    p->firstY = 0x2b000;
+    p->itemStep = 0x23000;
+    p->backScreen = 0x56;
+    p->backFade = 2;
+    p->hasBack = 1;
     s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
         addEntry(items, 0, i);

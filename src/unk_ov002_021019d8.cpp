@@ -99,9 +99,9 @@ void QuickRaceDoneScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void QuickRaceDoneScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     items->push_back(MenuItem("YesButtonText", 0x59, 2, 1));
     items->push_back(MenuItem("NoButtonText", 5, 2, 1));
-    p->unk_10 = 2;
-    p->unk_18 = FX32_CONST(85);
-    p->unk_1C = FX32_CONST(26);
+    p->shownCount = 2;
+    p->firstY = FX32_CONST(85);
+    p->itemStep = FX32_CONST(26);
 }
 
 void QuickRaceDoneScreen::leave(int arg) {

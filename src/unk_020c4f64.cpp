@@ -152,9 +152,9 @@ void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     addGhostItem("GhostSilver", 143, silver, items);
     addGhostItem("GhostBronze", 142, bronze, items);
     addGhostItem("GhostNone", 0, 0, items);
-    p->unk_10 = 5;
-    p->unk_18 = FX32_CONST(19);
-    p->unk_1C = FX32_CONST(30);
+    p->shownCount = 5;
+    p->firstY = FX32_CONST(19);
+    p->itemStep = FX32_CONST(30);
 }
 
 // EVIDENCE: adds one ghost's item (its name, e.g. "GhostGold", and its time through formatGhostTime) to the list;
@@ -166,17 +166,17 @@ void GhostSelectScreen::addGhostItem(const char* name, s32 a, fx32 time, MenuIte
     }
     char buf[12];
     MenuItem item(name, b, 0, 0);
-    item.unk_30 = a;
-    item.unk_34.x = FX32_CONST(20);
-    item.unk_34.y = FX32_CONST(19);
+    item.sprite = a;
+    item.spritePos.x = FX32_CONST(20);
+    item.spritePos.y = FX32_CONST(19);
     formatGhostTime(time, buf);
-    copyString(item.unk_19, buf);
-    item.unk_28.x = FX32_CONST(46);
-    item.unk_28.y = 0;
+    copyString(item.extraText, buf);
+    item.extraTextPos.x = FX32_CONST(46);
+    item.extraTextPos.y = 0;
     if (a == 145 || a == 0) {
-        item.unk_18 = 0;
+        item.hasExtraText = 0;
     } else {
-        item.unk_18 = 1;
+        item.hasExtraText = 1;
     }
     items->push_back(item);
 }

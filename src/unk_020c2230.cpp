@@ -64,9 +64,9 @@ static const fx32 data_020db5bc[7] = {0x12000, 0x2e000, 0x4b000, 0x6a000, 0x7d00
 //   editorUi when it returns. Was Unk_020c4580.
 struct TrackSettingsScreen : MenuScreen {
     u8 unk_B4;
-    Unk_Ptr<ChoiceNode> unk_B8;  // the challenge type
-    Unk_Ptr<ChoiceNode> unk_BC;  // the difficulty
-    Unk_Ptr<ChoiceNode> unk_C0;  // the number of laps
+    Unk_Ptr<ChoiceNode> typeChoice;  // EVIDENCE: "ChallengeType" ("RaceMode"/"PlatformMode"; leave: isPlatform). Was unk_B8.
+    Unk_Ptr<ChoiceNode> difficultyChoice;  // EVIDENCE: "DifficultyType" (Practice..Extreme; TrackInfo::difficulty). Was unk_BC.
+    Unk_Ptr<ChoiceNode> lapsChoice;  // EVIDENCE: "NumberOfLaps" (2..12; leave: lapCount = choice + 2). Was unk_C0.
     Unk_Ptr<ChoiceNode> unk_C4;  // the arrows of the three times
     Unk_Ptr<ChoiceNode> unk_C8;
     Unk_Ptr<ChoiceNode> unk_CC;
@@ -80,9 +80,9 @@ struct TrackSettingsScreen : MenuScreen {
     Unk_Ptr<TextNode> unk_EC;
     Unk_Ptr<TextNode> unk_F0;
     s32 unk_F4;
-    s32 unk_F8;  // the challenge type: 0 times, 1 counts
-    fx32 unk_FC[3];
-    u8 unk_108[3];
+    s32 isPlatform;  // EVIDENCE: the challenge type (TrackInfo::isPlatform): 0 times, 1 counts. Was unk_F8.
+    fx32 medalTimes[3];  // EVIDENCE: the gold/silver/bronze times (TrackInfo::goldTime..bronzeTime). Was unk_FC.
+    u8 medalRetries[3];  // EVIDENCE: the gold/silver/bronze retries (TrackInfo::goldRetries..). Was unk_108.
     u8 unk_10B;
 
     TrackSettingsScreen();
@@ -124,16 +124,16 @@ TrackSettingsScreen::TrackSettingsScreen() : MenuScreen(0x6d), unk_B4(0) {}
 void TrackSettingsScreen::leave(int arg) {
     if (unk_B4 != 0) {
         TrackInfo* s = &raceTrack->trackInfo;
-        s->unk_0C = unk_BC->choice;
-        s->isPlatform = unk_B8->choice;
-        s->goldTime = unk_FC[0];
-        s->silverTime = unk_FC[1];
-        s->bronzeTime = unk_FC[2];
-        s->goldRetries = unk_108[0];
-        s->silverRetries = unk_108[1];
-        s->bronzeRetries = unk_108[2];
+        s->difficulty = difficultyChoice->choice;
+        s->isPlatform = typeChoice->choice;
+        s->goldTime = medalTimes[0];
+        s->silverTime = medalTimes[1];
+        s->bronzeTime = medalTimes[2];
+        s->goldRetries = medalRetries[0];
+        s->silverRetries = medalRetries[1];
+        s->bronzeRetries = medalRetries[2];
         if (unk_10B != 0) {
-            u8 v = unk_C0->choice + 2;
+            u8 v = lapsChoice->choice + 2;
             if (v != s->lapCount) {
                 s->setAuthorRetries(0xff);
                 s->setAuthorTime(0);
@@ -169,91 +169,91 @@ void TrackSettingsScreen::update(int arg) {
         id = n.ptr != 0 ? n->id : -1;
     }
     TrackInfo* g = &raceTrack->trackInfo;
-    if (id == 0 && unk_F8 != unk_B8->choice) {
+    if (id == 0 && isPlatform != typeChoice->choice) {
         showMedalRows();
         updateMedalTexts();
     }
-    if (unk_F8 == 0 && g->authorTime != 0) {
+    if (isPlatform == 0 && g->authorTime != 0) {
         s32 min = g->authorTime;
         u32 cC4 = unk_C4->choice;
         if (cC4 > 1) {
-            if (unk_FC[0] + 0x19a <= unk_FC[1] - 0x19a) {
-                unk_FC[0] += 0x19a;
+            if (medalTimes[0] + 0x19a <= medalTimes[1] - 0x19a) {
+                medalTimes[0] += 0x19a;
             } else {
-                unk_FC[0] = unk_FC[1] - 0x19a;
+                medalTimes[0] = medalTimes[1] - 0x19a;
             }
             updateMedalTexts();
         } else if (cC4 < 1) {
-            if (unk_FC[0] - 0x19a >= min) {
-                unk_FC[0] -= 0x19a;
+            if (medalTimes[0] - 0x19a >= min) {
+                medalTimes[0] -= 0x19a;
             } else {
-                unk_FC[0] = min;
+                medalTimes[0] = min;
             }
             updateMedalTexts();
         }
         u32 cC8 = unk_C8->choice;
         if (cC8 > 1) {
-            if (unk_FC[1] + 0x19a <= unk_FC[2] - 0x19a) {
-                unk_FC[1] += 0x19a;
+            if (medalTimes[1] + 0x19a <= medalTimes[2] - 0x19a) {
+                medalTimes[1] += 0x19a;
             } else {
-                unk_FC[1] = unk_FC[2] - 0x19a;
+                medalTimes[1] = medalTimes[2] - 0x19a;
             }
             updateMedalTexts();
         } else if (cC8 < 1) {
-            if (unk_FC[1] - 0x19a >= unk_FC[0] + 0x19a) {
-                unk_FC[1] -= 0x19a;
+            if (medalTimes[1] - 0x19a >= medalTimes[0] + 0x19a) {
+                medalTimes[1] -= 0x19a;
             } else {
-                unk_FC[1] = unk_FC[0] + 0x19a;
+                medalTimes[1] = medalTimes[0] + 0x19a;
             }
             updateMedalTexts();
         }
         u32 cCC = unk_CC->choice;
         if (cCC > 1) {
-            unk_FC[2] += 0x19a;
+            medalTimes[2] += 0x19a;
             updateMedalTexts();
         } else if (cCC < 1) {
-            if (unk_FC[2] - 0x19a >= unk_FC[1] + 0x19a) {
-                unk_FC[2] -= 0x19a;
+            if (medalTimes[2] - 0x19a >= medalTimes[1] + 0x19a) {
+                medalTimes[2] -= 0x19a;
             } else {
-                unk_FC[2] = unk_FC[1] + 0x19a;
+                medalTimes[2] = medalTimes[1] + 0x19a;
             }
             updateMedalTexts();
         }
-    } else if (unk_F8 == 1 && g->authorRetries != 0xff) {
+    } else if (isPlatform == 1 && g->authorRetries != 0xff) {
         u32 min = g->authorRetries;
         u32 cD0 = unk_D0->choice;
         if (cD0 > 1) {
-            if (unk_108[0] + 1 <= unk_108[1]) {
-                unk_108[0] = unk_108[0] + 1;
+            if (medalRetries[0] + 1 <= medalRetries[1]) {
+                medalRetries[0] = medalRetries[0] + 1;
             }
             updateMedalTexts();
         } else if (cD0 < 1) {
-            if (unk_108[0] - 1 >= (s32)min) {
-                unk_108[0] = unk_108[0] - 1;
+            if (medalRetries[0] - 1 >= (s32)min) {
+                medalRetries[0] = medalRetries[0] - 1;
             }
             updateMedalTexts();
         }
         u32 cD4 = unk_D4->choice;
         if (cD4 > 1) {
-            if (unk_108[1] + 1 <= unk_108[2]) {
-                unk_108[1] = unk_108[1] + 1;
+            if (medalRetries[1] + 1 <= medalRetries[2]) {
+                medalRetries[1] = medalRetries[1] + 1;
             }
             updateMedalTexts();
         } else if (cD4 < 1) {
-            if (unk_108[1] - 1 >= unk_108[0]) {
-                unk_108[1] = unk_108[1] - 1;
+            if (medalRetries[1] - 1 >= medalRetries[0]) {
+                medalRetries[1] = medalRetries[1] - 1;
             }
             updateMedalTexts();
         }
         u32 cD8 = unk_D8->choice;
         if (cD8 > 1) {
-            if (unk_108[2] + 1 <= 0xfe) {
-                unk_108[2] = unk_108[2] + 1;
+            if (medalRetries[2] + 1 <= 0xfe) {
+                medalRetries[2] = medalRetries[2] + 1;
             }
             updateMedalTexts();
         } else if (cD8 < 1) {
-            if (unk_108[2] - 1 >= unk_108[1]) {
-                unk_108[2] = unk_108[2] - 1;
+            if (medalRetries[2] - 1 >= medalRetries[1]) {
+                medalRetries[2] = medalRetries[2] - 1;
             }
             updateMedalTexts();
         }
@@ -261,8 +261,8 @@ void TrackSettingsScreen::update(int arg) {
 }
 
 void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->unk_04 = 0x56;
-    p->unk_0C = 2;
+    p->backScreen = 0x56;
+    p->backFade = 2;
 }
 
 // REVISIT: the counted pointer to the node from a choice node's (ARM, as 0x020b06d8 in src/unk_020b00e8.cpp); its
@@ -283,32 +283,32 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         Unk_020c4580_setMode(&g->lapCount);
     }
     unk_F4 = 0;
-    unk_FC[0] = g->goldTime;
-    unk_FC[1] = g->silverTime;
-    unk_FC[2] = g->bronzeTime;
-    unk_108[0] = g->goldRetries;
-    unk_108[1] = g->silverRetries;
-    unk_108[2] = g->bronzeRetries;
-    unk_F8 = g->isPlatform;
+    medalTimes[0] = g->goldTime;
+    medalTimes[1] = g->silverTime;
+    medalTimes[2] = g->bronzeTime;
+    medalRetries[0] = g->goldRetries;
+    medalRetries[1] = g->silverRetries;
+    medalRetries[2] = g->bronzeRetries;
+    isPlatform = g->isPlatform;
 
-    unk_B8 = new ChoiceNode(0x80000, data_020db5bc[0], 0xd2000, 0, 3, 0, 0x80000);
-    unk_B8->setLabelByName("ChallengeType");
-    unk_B8->addChoiceByName("RaceMode");
-    unk_B8->addChoiceByName("PlatformMode");
-    unk_B8->setChoice(unk_F8);
-    unk_B8->unk_52 = 0;
-    b.ptr->addNode(choiceNodePtr(unk_B8.ptr));
+    typeChoice = new ChoiceNode(0x80000, data_020db5bc[0], 0xd2000, 0, 3, 0, 0x80000);
+    typeChoice->setLabelByName("ChallengeType");
+    typeChoice->addChoiceByName("RaceMode");
+    typeChoice->addChoiceByName("PlatformMode");
+    typeChoice->setChoice(isPlatform);
+    typeChoice->wraps = 0;
+    b.ptr->addNode(choiceNodePtr(typeChoice.ptr));
 
-    unk_BC = new ChoiceNode(0x80000, data_020db5bc[1], 0xd2000, 1, 5, 0, 0x80000);
-    unk_BC->setLabelByName("DifficultyType");
-    unk_BC->addChoiceByName("DifficultyPractice");
-    unk_BC->addChoiceByName("DifficultyEasy");
-    unk_BC->addChoiceByName("DifficultyMedium");
-    unk_BC->addChoiceByName("DifficultyHard");
-    unk_BC->addChoiceByName("DifficultyExtreme");
-    unk_BC->unk_52 = 0;
-    unk_BC->setChoice(g->unk_0C);
-    b.ptr->addNode(choiceNodePtr(unk_BC.ptr));
+    difficultyChoice = new ChoiceNode(0x80000, data_020db5bc[1], 0xd2000, 1, 5, 0, 0x80000);
+    difficultyChoice->setLabelByName("DifficultyType");
+    difficultyChoice->addChoiceByName("DifficultyPractice");
+    difficultyChoice->addChoiceByName("DifficultyEasy");
+    difficultyChoice->addChoiceByName("DifficultyMedium");
+    difficultyChoice->addChoiceByName("DifficultyHard");
+    difficultyChoice->addChoiceByName("DifficultyExtreme");
+    difficultyChoice->wraps = 0;
+    difficultyChoice->setChoice(g->difficulty);
+    b.ptr->addNode(choiceNodePtr(difficultyChoice.ptr));
 
     u32 laps;
     if (g->lapCount < 2) {
@@ -316,67 +316,67 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     } else {
         laps = g->lapCount - 2;
     }
-    unk_C0 = new ChoiceNode(0x80000, data_020db5bc[2], 0xd2000, 2, 99, 0, 0x80000);
-    unk_C0->setLabelByName("NumberOfLaps");
-    unk_C0->addChoice("2");
-    unk_C0->addChoice("3");
-    unk_C0->addChoice("4");
-    unk_C0->addChoice("5");
-    unk_C0->addChoice("6");
-    unk_C0->addChoice("7");
-    unk_C0->addChoice("8");
-    unk_C0->addChoice("9");
-    unk_C0->addChoice("10");
-    unk_C0->addChoice("11");
-    unk_C0->addChoice("12");
-    unk_C0->addChoice("13");
-    unk_C0->addChoice("14");
-    unk_C0->addChoice("15");
-    unk_C0->addChoice("16");
-    unk_C0->addChoice("17");
-    unk_C0->addChoice("18");
-    unk_C0->addChoice("19");
-    unk_C0->addChoice("20");
-    unk_C0->addChoice("21");
-    unk_C0->addChoice("22");
-    unk_C0->addChoice("23");
-    unk_C0->addChoice("24");
-    unk_C0->addChoice("25");
-    unk_C0->addChoice("26");
-    unk_C0->addChoice("27");
-    unk_C0->addChoice("28");
-    unk_C0->addChoice("29");
-    unk_C0->addChoice("30");
-    unk_C0->addChoice("31");
-    unk_C0->addChoice("32");
-    unk_C0->addChoice("33");
-    unk_C0->addChoice("34");
-    unk_C0->addChoice("35");
-    unk_C0->addChoice("36");
-    unk_C0->addChoice("37");
-    unk_C0->addChoice("38");
-    unk_C0->addChoice("39");
-    unk_C0->addChoice("40");
-    unk_C0->addChoice("41");
-    unk_C0->addChoice("42");
-    unk_C0->addChoice("43");
-    unk_C0->addChoice("44");
-    unk_C0->addChoice("45");
-    unk_C0->addChoice("46");
-    unk_C0->addChoice("47");
-    unk_C0->addChoice("48");
-    unk_C0->addChoice("49");
-    unk_C0->addChoice("50");
-    unk_C0->setChoice(laps);
-    unk_C0->unk_52 = 1;
+    lapsChoice = new ChoiceNode(0x80000, data_020db5bc[2], 0xd2000, 2, 99, 0, 0x80000);
+    lapsChoice->setLabelByName("NumberOfLaps");
+    lapsChoice->addChoice("2");
+    lapsChoice->addChoice("3");
+    lapsChoice->addChoice("4");
+    lapsChoice->addChoice("5");
+    lapsChoice->addChoice("6");
+    lapsChoice->addChoice("7");
+    lapsChoice->addChoice("8");
+    lapsChoice->addChoice("9");
+    lapsChoice->addChoice("10");
+    lapsChoice->addChoice("11");
+    lapsChoice->addChoice("12");
+    lapsChoice->addChoice("13");
+    lapsChoice->addChoice("14");
+    lapsChoice->addChoice("15");
+    lapsChoice->addChoice("16");
+    lapsChoice->addChoice("17");
+    lapsChoice->addChoice("18");
+    lapsChoice->addChoice("19");
+    lapsChoice->addChoice("20");
+    lapsChoice->addChoice("21");
+    lapsChoice->addChoice("22");
+    lapsChoice->addChoice("23");
+    lapsChoice->addChoice("24");
+    lapsChoice->addChoice("25");
+    lapsChoice->addChoice("26");
+    lapsChoice->addChoice("27");
+    lapsChoice->addChoice("28");
+    lapsChoice->addChoice("29");
+    lapsChoice->addChoice("30");
+    lapsChoice->addChoice("31");
+    lapsChoice->addChoice("32");
+    lapsChoice->addChoice("33");
+    lapsChoice->addChoice("34");
+    lapsChoice->addChoice("35");
+    lapsChoice->addChoice("36");
+    lapsChoice->addChoice("37");
+    lapsChoice->addChoice("38");
+    lapsChoice->addChoice("39");
+    lapsChoice->addChoice("40");
+    lapsChoice->addChoice("41");
+    lapsChoice->addChoice("42");
+    lapsChoice->addChoice("43");
+    lapsChoice->addChoice("44");
+    lapsChoice->addChoice("45");
+    lapsChoice->addChoice("46");
+    lapsChoice->addChoice("47");
+    lapsChoice->addChoice("48");
+    lapsChoice->addChoice("49");
+    lapsChoice->addChoice("50");
+    lapsChoice->setChoice(laps);
+    lapsChoice->wraps = 1;
     bool locked = unk_10B == 0;
-    unk_C0->func_0208e9fc(locked, locked);
-    b.ptr->addNode(choiceNodePtr(unk_C0.ptr));
+    lapsChoice->func_0208e9fc(locked, locked);
+    b.ptr->addNode(choiceNodePtr(lapsChoice.ptr));
 
     unk_D0 = new ChoiceNode(0x80000, data_020db5bc[3], 0xd2000, 3, 20, 1, 0x80000);
-    unk_D0->unk_52 = 1;
+    unk_D0->wraps = 1;
     unk_D0->func_0208e9fc(0, 0);
-    unk_D0->setVisible(unk_F8 == 1);
+    unk_D0->setVisible(isPlatform == 1);
     unk_D0->addChoice("");
     unk_D0->addChoice("");
     unk_D0->addChoice("");
@@ -384,9 +384,9 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(choiceNodePtr(unk_D0.ptr));
 
     unk_D4 = new ChoiceNode(0x80000, data_020db5bc[4], 0xd2000, 4, 20, 1, 0x80000);
-    unk_D4->unk_52 = 1;
+    unk_D4->wraps = 1;
     unk_D4->func_0208e9fc(0, 0);
-    unk_D4->setVisible(unk_F8 == 1);
+    unk_D4->setVisible(isPlatform == 1);
     unk_D4->addChoice("");
     unk_D4->addChoice("");
     unk_D4->addChoice("");
@@ -394,9 +394,9 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(choiceNodePtr(unk_D4.ptr));
 
     unk_D8 = new ChoiceNode(0x80000, data_020db5bc[5], 0xd2000, 5, 20, 1, 0x80000);
-    unk_D8->unk_52 = 1;
+    unk_D8->wraps = 1;
     unk_D8->func_0208e9fc(0, 0);
-    unk_D8->setVisible(unk_F8 == 1);
+    unk_D8->setVisible(isPlatform == 1);
     unk_D8->addChoice("");
     unk_D8->addChoice("");
     unk_D8->addChoice("");
@@ -404,9 +404,9 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(choiceNodePtr(unk_D8.ptr));
 
     unk_C4 = new ChoiceNode(0x80000, data_020db5bc[3], 0xd2000, 6, 1, 1, 0x80000);
-    unk_C4->unk_52 = 1;
+    unk_C4->wraps = 1;
     unk_C4->func_0208e9fc(0, 0);
-    unk_C4->setVisible(unk_F8 == 0);
+    unk_C4->setVisible(isPlatform == 0);
     unk_C4->addChoice("");
     unk_C4->addChoice("");
     unk_C4->addChoice("");
@@ -414,9 +414,9 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(choiceNodePtr(unk_C4.ptr));
 
     unk_C8 = new ChoiceNode(0x80000, data_020db5bc[4], 0xd2000, 7, 1, 1, 0x80000);
-    unk_C8->unk_52 = 1;
+    unk_C8->wraps = 1;
     unk_C8->func_0208e9fc(0, 0);
-    unk_C8->setVisible(unk_F8 == 0);
+    unk_C8->setVisible(isPlatform == 0);
     unk_C8->addChoice("");
     unk_C8->addChoice("");
     unk_C8->addChoice("");
@@ -424,9 +424,9 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(choiceNodePtr(unk_C8.ptr));
 
     unk_CC = new ChoiceNode(0x80000, data_020db5bc[5], 0xd2000, 8, 1, 1, 0x80000);
-    unk_CC->unk_52 = 1;
+    unk_CC->wraps = 1;
     unk_CC->func_0208e9fc(0, 0);
-    unk_CC->setVisible(unk_F8 == 0);
+    unk_CC->setVisible(isPlatform == 0);
     unk_CC->addChoice("");
     unk_CC->addChoice("");
     unk_CC->addChoice("");
@@ -456,9 +456,9 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void TrackSettingsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    unk_B8 = 0;
-    unk_BC = 0;
-    unk_C0 = 0;
+    typeChoice = 0;
+    difficultyChoice = 0;
+    lapsChoice = 0;
     unk_D0 = 0;
     unk_D4 = 0;
     unk_D8 = 0;
@@ -477,8 +477,8 @@ void TrackSettingsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 //   three medal times (0) or of the three counts (1) and hides the other; vf4 calls it when the type changes. Was
 //   func_020c2b8c.
 void TrackSettingsScreen::showMedalRows() {
-    unk_F8 = unk_B8->choice;
-    switch (unk_F8) {
+    isPlatform = typeChoice->choice;
+    switch (isPlatform) {
     case 0:
         unk_D0->setVisible(0);
         unk_D0->func_0208e9fc(1, 0);
@@ -520,24 +520,24 @@ void TrackSettingsScreen::showMedalRows() {
 //   each arrow press; leave stores the times as the track's goldTime/silverTime/bronzeTime. Was func_020c291c.
 void TrackSettingsScreen::updateMedalTexts() {
     char buf[12];
-    switch (unk_F8) {
+    switch (isPlatform) {
     case 0:
-        Unk_020c4580_time(unk_FC[0], buf);
+        Unk_020c4580_time(medalTimes[0], buf);
         unk_E8->setText(buf);
-        Unk_020c4580_time(unk_FC[1], buf);
+        Unk_020c4580_time(medalTimes[1], buf);
         unk_EC->setText(buf);
-        Unk_020c4580_time(unk_FC[2], buf);
+        Unk_020c4580_time(medalTimes[2], buf);
         unk_F0->setText(buf);
         unk_C4->setChoice(1);
         unk_C8->setChoice(1);
         unk_CC->setChoice(1);
         break;
     case 1:
-        Unk_020c4580_count(unk_108[0], buf);
+        Unk_020c4580_count(medalRetries[0], buf);
         unk_E8->setText(buf);
-        Unk_020c4580_count(unk_108[1], buf);
+        Unk_020c4580_count(medalRetries[1], buf);
         unk_EC->setText(buf);
-        Unk_020c4580_count(unk_108[2], buf);
+        Unk_020c4580_count(medalRetries[2], buf);
         unk_F0->setText(buf);
         unk_D0->setChoice(1);
         unk_D4->setChoice(1);

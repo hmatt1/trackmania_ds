@@ -159,7 +159,7 @@ void ControlOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_64->setLabelByName("ControlHandedPrefix");
     unk_64->addChoiceByName("ControlRight");
     unk_64->addChoiceByName("ControlLeft");
-    unk_64->unk_52 = 0;
+    unk_64->wraps = 0;
     b.ptr->addNode(choiceNodePtr(unk_64.ptr));
     unk_68 = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 2, 0, FX32_CONST(128));
     unk_68->setLabelByName("RumblePrefix");

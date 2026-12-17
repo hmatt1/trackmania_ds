@@ -233,7 +233,7 @@ extern "C" u16 trackLoaderPack(TrackLoader* self, TrackInfo* rec, TrackPiece** g
     self->writeBits(buf, rec->authorRetries, 8);
     self->writeBits(buf, (u8)rec->environment, 2);
     self->writeBits(buf, (u8)rec->timeOfDay, 2);
-    self->writeBits(buf, (u8)rec->unk_0C, 4);
+    self->writeBits(buf, (u8)rec->difficulty, 4);
     self->writeBits(buf, (u8)rec->year, 7);
     self->writeBits(buf, (u8)rec->month, 4);
     self->writeBits(buf, (u8)rec->day, 5);
@@ -318,7 +318,7 @@ extern "C" void trackLoaderUnpackInfo(TrackLoader* self, TrackInfo* rec, const u
     rec->authorRetries = (u8)self->readBits(buf, 8);
     rec->environment = (Unk_02093828_04)self->readBits(buf, 2);
     rec->timeOfDay = (s32)self->readBits(buf, 2);
-    rec->unk_0C = (s32)self->readBits(buf, 4);
+    rec->difficulty = (s32)self->readBits(buf, 4);
     rec->year = self->readBits(buf, 7);
     rec->month = self->readBits(buf, 4);
     rec->day = self->readBits(buf, 5);

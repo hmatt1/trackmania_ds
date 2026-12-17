@@ -89,8 +89,8 @@ struct Unk_027e0bac_Part {
 
 struct CameraManager {
     u8 unk_00[0x28];
-    s32 unk_28;
-    u8 unk_2C;
+    s32 fovKick;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_28.
+    u8 fovKickRising;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_2C.
 };
 
 extern "C" {
@@ -209,7 +209,7 @@ struct RaceResultScreen : MenuScreen {
     // EVIDENCE (the helpers, by the texts and records they use): addWinnerText "HotSeatDraw" / "HotSeatWinner";
     //   startReplay starts replayGhost's recording again (recordingManager, playerManagerStartAll) and follows it;
     //   saveRecord saves the race time / retries into the profile's records (addPlayTime, recordRaceTime ...) and
-    //   sets unk_1A on a new best; getUnlockedBits: a bit per entry isLocked says is open; addUnlockText
+    //   sets saveOnLeave on a new best; getUnlockedBits: a bit per entry isLocked says is open; addUnlockText
     //   "UnlockChallenges" with "Difficulty*" and "UnlockRaces" / "PuzzleMode" / "PlatformMode"; getNetworkMedal
     //   ranks the players by their times (3 for the first); getPuzzleMedal / getPlatformMedal / getRaceMedal
     //   compare raceTime (or retries) with getPuzzleMedalTargets / getPlatformMedalTargets / the ghosts' times (4 =
@@ -868,7 +868,7 @@ void RaceResultScreen::saveRecord() {
         rec->countFinish(mode);
         rec->addPlayTime(mode, raceHud->raceTime);
         if (rec->recordPlatformRetries(mode, s->difficulty, (u8)s->trackNumber, v)) {
-            unk_1A = 1;
+            saveOnLeave = 1;
         }
     } else {
         s32 time = raceHud->raceTime;
@@ -898,7 +898,7 @@ void RaceResultScreen::saveRecord() {
             }
         }
         if (best) {
-            unk_1A = 1;
+            saveOnLeave = 1;
         }
     }
 }
@@ -930,8 +930,8 @@ void RaceResultScreen::startReplay() {
             playerManagerStartAll(pl);
             cameraManagerGetCamera(x, 1)->vf6();
             cameraManagerGetCamera(x, 2)->vf6();
-            x->unk_2C = 0;
-            x->unk_28 = 0;
+            x->fovKickRising = 0;
+            x->fovKick = 0;
         }
     }
 }
@@ -964,9 +964,9 @@ void RaceModeResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     items->push_back(MenuItem("ChangeTrackButton", change, 2, 1));
     items->push_back(MenuItem("ViewReplayButton", 87, 0, 0));
     items->push_back(MenuItem("MainMenuButton", 5, 2, 1));
-    p->unk_10 = 5;
-    p->unk_18 = FX32_CONST(20);
-    p->unk_1C = FX32_CONST(29);
+    p->shownCount = 5;
+    p->firstY = FX32_CONST(20);
+    p->itemStep = FX32_CONST(29);
 }
 
 void RaceModeResultScreen::leave(int arg) {
@@ -1033,7 +1033,7 @@ void RaceModeResultScreen::leave(int arg) {
 // ---- PuzzleResultScreen ----
 
 PuzzleResultScreen::PuzzleResultScreen() : RaceResultScreen(0x2c) {
-    unk_18 = 1;
+    setCellPalettes = 1;
 }
 void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     raceTrackReleaseNearPieces(raceTrack);
@@ -1047,9 +1047,9 @@ void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     items->push_back(MenuItem("ChangeTrackButton", 101, 2, 1));
     items->push_back(MenuItem("ViewReplayButton", 86, 2, 0));
     items->push_back(MenuItem("MainMenuButton", 5, 2, 1));
-    p->unk_10 = 5;
-    p->unk_18 = FX32_CONST(20);
-    p->unk_1C = FX32_CONST(29);
+    p->shownCount = 5;
+    p->firstY = FX32_CONST(20);
+    p->itemStep = FX32_CONST(29);
 }
 
 void PuzzleResultScreen::leave(int arg) {
@@ -1113,7 +1113,7 @@ EditorTestResultScreen::EditorTestResultScreen() : RaceResultScreen(0x2d) {
 }
 void EditorTestResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     raceTrackReleaseNearPieces(raceTrack);
-    p->unk_08 = 0;
+    p->hasBack = 0;
 }
 
 void EditorTestResultScreen::onConfirmNoItem() {
@@ -1135,9 +1135,9 @@ void PlatformResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     items->push_back(MenuItem("ChangeTrackButton", change, 2, 1));
     items->push_back(MenuItem("ViewReplayButton", 90, 0, 0));
     items->push_back(MenuItem("MainMenuButton", 5, 2, 1));
-    p->unk_10 = 5;
-    p->unk_18 = FX32_CONST(20);
-    p->unk_1C = FX32_CONST(29);
+    p->shownCount = 5;
+    p->firstY = FX32_CONST(20);
+    p->itemStep = FX32_CONST(29);
 }
 
 void PlatformResultScreen::leave(int arg) {
@@ -1193,9 +1193,9 @@ void QuickRaceResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     }
     items->push_back(MenuItem("ViewReplayButton", 89, 0, 0));
     items->push_back(MenuItem("MainMenuButton", 5, 2, 1));
-    p->unk_10 = 4;
-    p->unk_18 = FX32_CONST(18);
-    p->unk_1C = FX32_CONST(30);
+    p->shownCount = 4;
+    p->firstY = FX32_CONST(18);
+    p->itemStep = FX32_CONST(30);
 }
 
 void QuickRaceResultScreen::leave(int arg) {
@@ -1276,9 +1276,9 @@ void HotSeatResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     }
     items->push_back(MenuItem("HotSeatRevenge", 41, 2, 1));
     items->push_back(MenuItem("HotSeatMain", 5, 2, 1));
-    p->unk_10 = 3;
-    p->unk_18 = FX32_CONST(40);
-    p->unk_1C = FX32_CONST(40);
+    p->shownCount = 3;
+    p->firstY = FX32_CONST(40);
+    p->itemStep = FX32_CONST(40);
 }
 
 BOOL HotSeatResultScreen::onItemChosen(u32 i) {
@@ -1313,11 +1313,11 @@ void NetworkNextRaceScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
             items->push_back(MenuItem("NextRaceButton", a, 2, 1));
         }
         items->push_back(MenuItem("MainMenuButton", 5, 2, 1));
-        p->unk_10 = 2;
-        p->unk_18 = FX32_CONST(40);
-        p->unk_1C = FX32_CONST(40);
+        p->shownCount = 2;
+        p->firstY = FX32_CONST(40);
+        p->itemStep = FX32_CONST(40);
     } else {
-        p->unk_10 = 0;
+        p->shownCount = 0;
     }
 }
 
@@ -1340,12 +1340,12 @@ void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (!networkLink->isHost()) {
         clientText = makeTextByName(uiFactory, "NetClientResult", 0x80000, 0x5a000, 1, 1, 0, 0xfc000);
         b.ptr->addNode(toNodePtr(clientText.ptr));
-        if (unk_24 != 0) {
-            unk_24->setVisible(0);
+        if (aButton != 0) {
+            aButton->setVisible(0);
         }
     }
-    if (unk_28 != 0) {
-        unk_28->setVisible(0);
+    if (bButton != 0) {
+        bButton->setVisible(0);
     }
     NetworkGame* g = networkGame;
     if (Unk_020bdbf0_isIdle(g)) {
@@ -1401,7 +1401,7 @@ BOOL NetworkNextRaceScreen::onItemChosen(u32 i) {
 
 NetworkRaceResultScreen::NetworkRaceResultScreen() : RaceResultScreen(0x31) {}
 void NetworkRaceResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->unk_10 = 0;
+    p->shownCount = 0;
 }
 void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     RaceResultScreen::makeMenus(a, b);
@@ -1493,12 +1493,12 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         rec->countRaceLost();
     }
     if (!networkLink->isHost()) {
-        if (unk_24 != 0) {
-            unk_24->setVisible(0);
+        if (aButton != 0) {
+            aButton->setVisible(0);
         }
     }
-    if (unk_28 != 0) {
-        unk_28->setVisible(0);
+    if (bButton != 0) {
+        bButton->setVisible(0);
     }
 }
 void NetworkRaceResultScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

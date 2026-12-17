@@ -61,13 +61,13 @@ void EditorMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayou
     items->push_back(FrontEndMenuItem("CreateChallengeButton", 99, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("LoadChallengeButton", 0x68, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ShareChallengeButton", 0x38, 0, 0, 0, 0));
-    p->unk_04 = 5;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 3;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = 5;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 3;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
     menuStateSetTrack(menuState, -1);
 }
 

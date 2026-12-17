@@ -111,7 +111,7 @@ FileNameEntryScreen::FileNameEntryScreen()
     for (u32 i = 0; i < 11; i++) {
         nameBuf[i] = oldName[i] = 0;
     }
-    unk_7C = 1;
+    fadeInAllPlanes = 1;
 }
 
 FileNameEntryScreen::~FileNameEntryScreen() {

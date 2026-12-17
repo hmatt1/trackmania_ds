@@ -91,29 +91,29 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void ShopListScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
-    p->unk_04 = 0x78;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 4;
-    p->unk_20 = 0xf8000;
-    p->unk_18 = 0x21000;
-    p->unk_1C = 0x1a000;
-    p->unk_14 = 0;
-    p->unk_38.x = -0x19fff;
-    p->unk_38.y = 0x1000;
+    p->backScreen = 0x78;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 4;
+    p->itemRightX = 0xf8000;
+    p->firstY = 0x21000;
+    p->itemStep = 0x1a000;
+    p->wraps = 0;
+    p->rowSpritePos.x = -0x19fff;
+    p->rowSpritePos.y = 0x1000;
 }
 
 void ShopListScreen::leave(int arg) {
     if (arg == 0x79) {
-        unk_60 = selected;
-        FrontEndMenuItem* it = &unk_64[selected];
+        startItem = selected;
+        FrontEndMenuItem* it = &menuItems[selected];
         // REVISIT: the item's text word read as the name.
         ((ShopPurchaseConfirmScreen*)stateMachine->getState(0x79))
-            ->setItem(it->unk_10, it->unk_14, (const char*)it->unk_00);
+            ->setItem(it->entryIndex, it->unk_14, (const char*)it->text);
     } else if (arg == 0x7a) {
-        unk_60 = selected;
+        startItem = selected;
     } else {
-        unk_60 = 0;
+        startItem = 0;
     }
     FrontEndMenuScreen::leave(arg);
 }
@@ -153,13 +153,13 @@ void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 i) {
         next = 0x7a;
     }
     FrontEndMenuItem item(name, next, 0, 0, 0, 0);
-    item.unk_10 = i;
+    item.entryIndex = i;
     item.unk_14 = id;
     char text[12];
     formatString(text, 10, "%dc", price);
-    copyString((char*)item.unk_1D, text);
-    item.unk_28.x = 0x5000;
-    item.unk_28.y = 0;
-    item.unk_1C = 1;
+    copyString((char*)item.extraText, text);
+    item.extraTextPos.x = 0x5000;
+    item.extraTextPos.y = 0;
+    item.hasExtraText = 1;
     items->push_back(item);
 }

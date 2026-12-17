@@ -45,9 +45,9 @@ void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void DataShareConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     items->push_back(FrontEndMenuItem("YesButtonText", prevScreen, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("NoButtonText", prevScreen, 0, 0, 0, 0));
-    p->unk_10 = 2;
-    p->unk_18 = FX32_CONST(80);
-    p->unk_1C = FX32_CONST(36);
+    p->shownCount = 2;
+    p->firstY = FX32_CONST(80);
+    p->itemStep = FX32_CONST(36);
 }
 
 BOOL DataShareConfirmScreen::onItemChosen(int i) {

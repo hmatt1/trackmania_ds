@@ -57,38 +57,38 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 // An opponent's record: the name, then the races and the championships won, played and lost.
 // REVISIT: only the fields read here; the name's size is a guess.
 struct Unk_ov003_02106e70_Rec {
-    char unk_00[12];
-    s32 unk_0C;  // races won
-    s32 unk_10;  // races played
-    s32 unk_14;  // races lost
-    s32 unk_18;  // championships won
-    s32 unk_1C;  // championships played
-    s32 unk_20;  // championships lost
+    char name[12];  // EVIDENCE: the opponent's name (showOpponent's opponentName). Was unk_00.
+    s32 racesWon;  // EVIDENCE: showOpponent's racesWonText (and the opponent's lost). Was unk_0C.
+    s32 racesPlayed;  // EVIDENCE: racesPlayedText. Was unk_10.
+    s32 racesLost;  // EVIDENCE: racesLostText (and the opponent's won). Was unk_14.
+    s32 champsWon;  // EVIDENCE: champsWonText (and the opponent's lost). Was unk_18.
+    s32 champsPlayed;  // EVIDENCE: champsPlayedText. Was unk_1C.
+    s32 champsLost;  // EVIDENCE: champsLostText (and the opponent's won). Was unk_20.
 };
 
 // EVIDENCE: MultiplayerRecordsScreen: screen 0x4b: top "FE/Screen/ReputationRecordsTopBG", title
 //   "ButtonMultiRecords", per opponent "Championship", races won/lost/played, "Versus"; "NoMPRec" when there are
 //   none. Was Unk_ov003_02106e70.
 struct MultiplayerRecordsScreen : FrontEndScreen {
-    std::vector<Unk_ov003_02106e70_Rec> unk_58;  // the opponents
-    s32 unk_64;                                  // the one shown
-    s32 unk_68;                                  // how many
-    Unk_Ptr<TextNode> unk_6C;  // the player's name (top)
-    Unk_Ptr<TextNode> unk_70;  // the opponent's
-    Unk_Ptr<TextNode> unk_74;  // championships won by the player
-    Unk_Ptr<TextNode> unk_78;  // lost by the player
-    Unk_Ptr<TextNode> unk_7C;  // won by the opponent
-    Unk_Ptr<TextNode> unk_80;  // lost by the opponent
-    Unk_Ptr<TextNode> unk_84;  // races won by the player
-    Unk_Ptr<TextNode> unk_88;  // lost by the player
-    Unk_Ptr<TextNode> unk_8C;  // won by the opponent
-    Unk_Ptr<TextNode> unk_90;  // lost by the opponent
-    Unk_Ptr<TextNode> unk_94;  // races played
-    Unk_Ptr<TextNode> unk_98;  // championships played
-    Unk_Ptr<MenuNode> unk_9C;  // the arrows (keys 1008, 1009)
-    Unk_Ptr<MenuNode> unk_A0;
-    Unk_Ptr<TextNode> unk_A4;  // the player's name (bottom)
-    Unk_Ptr<TextNode> unk_A8;  // the opponent's
+    std::vector<Unk_ov003_02106e70_Rec> opponents;  // EVIDENCE: the records showOpponent shows. Was unk_58.
+    s32 shownOpponent;  // EVIDENCE: the one shown (showOpponent's i; the arrows step it). Was unk_64.
+    s32 opponentCount;  // EVIDENCE: how many (the arrows wrap at it). Was unk_68.
+    Unk_Ptr<TextNode> playerNameText;  // EVIDENCE: the player's name (the profile's name). Was unk_6C.
+    Unk_Ptr<TextNode> opponentNameText;  // EVIDENCE: the opponent's (the record's name). Was unk_70.
+    Unk_Ptr<TextNode> champsWonText;  // EVIDENCE: championships won by the player (champsWon). Was unk_74.
+    Unk_Ptr<TextNode> champsLostText;  // EVIDENCE: lost by the player (champsLost). Was unk_78.
+    Unk_Ptr<TextNode> oppChampsWonText;  // EVIDENCE: won by the opponent (champsLost). Was unk_7C.
+    Unk_Ptr<TextNode> oppChampsLostText;  // EVIDENCE: lost by the opponent (champsWon). Was unk_80.
+    Unk_Ptr<TextNode> racesWonText;  // EVIDENCE: races won by the player (racesWon). Was unk_84.
+    Unk_Ptr<TextNode> racesLostText;  // EVIDENCE: lost by the player (racesLost). Was unk_88.
+    Unk_Ptr<TextNode> oppRacesWonText;  // EVIDENCE: won by the opponent (racesLost). Was unk_8C.
+    Unk_Ptr<TextNode> oppRacesLostText;  // EVIDENCE: lost by the opponent (racesWon). Was unk_90.
+    Unk_Ptr<TextNode> racesPlayedText;  // EVIDENCE: races played. Was unk_94.
+    Unk_Ptr<TextNode> champsPlayedText;  // EVIDENCE: championships played. Was unk_98.
+    Unk_Ptr<MenuNode> leftArrow;  // EVIDENCE: the arrow of key 1008 (left, 0x20). Was unk_9C.
+    Unk_Ptr<MenuNode> rightArrow;  // EVIDENCE: the arrow of key 1009 (right, 0x10). Was unk_A0.
+    Unk_Ptr<TextNode> titlePlayerName;  // EVIDENCE: the player's name in the title menu. Was unk_A4.
+    Unk_Ptr<TextNode> titleOpponentName;  // EVIDENCE: the opponent's in the title menu. Was unk_A8.
     Unk_Ptr<TextNode> unk_AC;  // REVISIT: not used here; its type is a guess
 
     MultiplayerRecordsScreen();
@@ -116,28 +116,28 @@ static inline char* Unk_ov003_02105194_name() {
     return ((Unk_ov003_02106e70_Profile*)q->tables[q->profile * 3].table)->name;
 }
 
-MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), unk_64(-1), unk_68(0) {}
+MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), shownOpponent(-1), opponentCount(0) {}
 
 void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory* m = uiFactory;
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonMultiRecords"));
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
-    unk_68 = 0;
-    unk_64 = -1;
-    if (unk_68 > 0) {
-        if (unk_68 > 1) {
-            unk_9C = makeButton(m, 0x13, 1008, 0x20, Unk_Vec2(FX32_CONST(4), FX32_CONST(81)));
-            unk_9C->unk_50 = 0;
-            unk_9C->selectSound = m->moveSound;
-            unk_9C->visitMask = 0x10000000;
-            unk_9C->moveDelay = 4;
-            b.ptr->addNode(unk_9C);
-            unk_A0 = makeButton(m, 0x14, 1009, 0x10, Unk_Vec2(FX32_CONST(216), FX32_CONST(81)));
-            unk_A0->unk_50 = 0;
-            unk_A0->selectSound = m->moveSound;
-            unk_A0->visitMask = 0x20000000;
-            unk_A0->moveDelay = 4;
-            b.ptr->addNode(unk_A0);
+    opponentCount = 0;
+    shownOpponent = -1;
+    if (opponentCount > 0) {
+        if (opponentCount > 1) {
+            leftArrow = makeButton(m, 0x13, 1008, 0x20, Unk_Vec2(FX32_CONST(4), FX32_CONST(81)));
+            leftArrow->unk_50 = 0;
+            leftArrow->selectSound = m->moveSound;
+            leftArrow->visitMask = 0x10000000;
+            leftArrow->moveDelay = 4;
+            b.ptr->addNode(leftArrow);
+            rightArrow = makeButton(m, 0x14, 1009, 0x10, Unk_Vec2(FX32_CONST(216), FX32_CONST(81)));
+            rightArrow->unk_50 = 0;
+            rightArrow->selectSound = m->moveSound;
+            rightArrow->visitMask = 0x20000000;
+            rightArrow->moveDelay = 4;
+            b.ptr->addNode(rightArrow);
         }
         Unk_Ptr<TextNode> t =
             makeTextByName(m, "Championship", FX32_CONST(128), FX32_CONST(34), 1, 1, 0, FX32_CONST(252));
@@ -148,16 +148,16 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "PlayedChamps", FX32_CONST(4), FX32_CONST(79), 1, 0, 0, FX32_CONST(252));
         b.ptr->addNode(toNodePtr(t.ptr));
-        unk_74 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_74.ptr));
-        unk_78 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_78.ptr));
-        unk_7C = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_7C.ptr));
-        unk_80 = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_80.ptr));
-        unk_98 = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(79), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_98.ptr));
+        champsWonText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(champsWonText.ptr));
+        champsLostText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(champsLostText.ptr));
+        oppChampsWonText = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(oppChampsWonText.ptr));
+        oppChampsLostText = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(oppChampsLostText.ptr));
+        champsPlayedText = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(79), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(champsPlayedText.ptr));
         t = makeTextByName(m, "Races", FX32_CONST(128), FX32_CONST(95), 1, 1, 0, FX32_CONST(252));
         b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "WonRaces", FX32_CONST(4), FX32_CONST(114), 1, 0, 0, FX32_CONST(252));
@@ -166,26 +166,26 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "PlayedRaces", FX32_CONST(4), FX32_CONST(144), 1, 0, 0, FX32_CONST(252));
         b.ptr->addNode(toNodePtr(t.ptr));
-        unk_84 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_84.ptr));
-        unk_88 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_88.ptr));
-        unk_8C = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_8C.ptr));
-        unk_90 = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_90.ptr));
-        unk_94 = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(144), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_94.ptr));
-        unk_6C = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(12), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_6C.ptr));
-        unk_70 = makeTextByName(m, "", FX32_CONST(186), FX32_CONST(21), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(unk_70.ptr));
+        racesWonText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(racesWonText.ptr));
+        racesLostText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(racesLostText.ptr));
+        oppRacesWonText = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(oppRacesWonText.ptr));
+        oppRacesLostText = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(oppRacesLostText.ptr));
+        racesPlayedText = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(144), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(racesPlayedText.ptr));
+        playerNameText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(12), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(playerNameText.ptr));
+        opponentNameText = makeTextByName(m, "", FX32_CONST(186), FX32_CONST(21), 1, 1, 0, FX32_CONST(252));
+        b.ptr->addNode(toNodePtr(opponentNameText.ptr));
         t = makeTextByName(m, "Versus", FX32_CONST(128), FX32_CONST(108), 1, 1, 0, FX32_CONST(252));
         a.ptr->addNode(toNodePtr(t.ptr));
-        unk_A4 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(62), 1, 1, 0, FX32_CONST(252));
-        a.ptr->addNode(toNodePtr(unk_A4.ptr));
-        unk_A8 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(156), 1, 1, 0, FX32_CONST(252));
-        a.ptr->addNode(toNodePtr(unk_A8.ptr));
+        titlePlayerName = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(62), 1, 1, 0, FX32_CONST(252));
+        a.ptr->addNode(toNodePtr(titlePlayerName.ptr));
+        titleOpponentName = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(156), 1, 1, 0, FX32_CONST(252));
+        a.ptr->addNode(toNodePtr(titleOpponentName.ptr));
         showOpponent(0);
     } else {
         // (direct-initialised: copy-initialised, its release reads the pointer again from the slot)
@@ -200,25 +200,25 @@ void MultiplayerRecordsScreen::updateScreen(int arg) {
     s32 key = getItemMenu().ptr->update();
     switch (key) {
     case 1008:
-        if (unk_68 > 1) {
-            unk_64--;
-            if (unk_64 < 0) {
-                unk_64 = unk_68 - 1;
+        if (opponentCount > 1) {
+            shownOpponent--;
+            if (shownOpponent < 0) {
+                shownOpponent = opponentCount - 1;
             }
             AudioManager* o = audioManager;
             o->playSound(Unk_ov003_02105194_getInstance()->unk_20);
-            showOpponent(unk_64);
+            showOpponent(shownOpponent);
         }
         break;
     case 1009:
-        if (unk_68 > 1) {
-            unk_64++;
-            if (unk_64 >= unk_68) {
-                unk_64 = 0;
+        if (opponentCount > 1) {
+            shownOpponent++;
+            if (shownOpponent >= opponentCount) {
+                shownOpponent = 0;
             }
             AudioManager* o = audioManager;
             o->playSound(Unk_ov003_02105194_getInstance()->unk_20);
-            showOpponent(unk_64);
+            showOpponent(shownOpponent);
         }
         break;
     case 1001:
@@ -228,25 +228,25 @@ void MultiplayerRecordsScreen::updateScreen(int arg) {
 }
 
 void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    unk_9C = (MenuNode*)0;
-    unk_A0 = (MenuNode*)0;
-    unk_74 = (TextNode*)0;
-    unk_78 = (TextNode*)0;
-    unk_7C = (TextNode*)0;
-    unk_80 = (TextNode*)0;
-    unk_84 = (TextNode*)0;
-    unk_88 = (TextNode*)0;
-    unk_8C = (TextNode*)0;
-    unk_90 = (TextNode*)0;
-    unk_6C = (TextNode*)0;
-    unk_70 = (TextNode*)0;
-    unk_A4 = (TextNode*)0;
-    unk_A8 = (TextNode*)0;
-    unk_94 = (TextNode*)0;
-    unk_98 = (TextNode*)0;
-    unk_58.clear();
+    leftArrow = (MenuNode*)0;
+    rightArrow = (MenuNode*)0;
+    champsWonText = (TextNode*)0;
+    champsLostText = (TextNode*)0;
+    oppChampsWonText = (TextNode*)0;
+    oppChampsLostText = (TextNode*)0;
+    racesWonText = (TextNode*)0;
+    racesLostText = (TextNode*)0;
+    oppRacesWonText = (TextNode*)0;
+    oppRacesLostText = (TextNode*)0;
+    playerNameText = (TextNode*)0;
+    opponentNameText = (TextNode*)0;
+    titlePlayerName = (TextNode*)0;
+    titleOpponentName = (TextNode*)0;
+    racesPlayedText = (TextNode*)0;
+    champsPlayedText = (TextNode*)0;
+    opponents.clear();
     std::vector<Unk_ov003_02106e70_Rec> none;
-    none.swap(unk_58);
+    none.swap(opponents);
 }
 
 // EVIDENCE: shows record i of unk_58: the counts against that opponent and the two names (the arrows step i). Was
@@ -254,37 +254,37 @@ void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void MultiplayerRecordsScreen::showOpponent(s32 i) {
     char* name = Unk_ov003_02105194_name();
     char buf[20];
-    unk_64 = i;
-    s32 lost = unk_58[unk_64].unk_20;
-    s32 played = unk_58[unk_64].unk_1C;
-    sprintf(buf, "%d", unk_58[unk_64].unk_18);
-    unk_74->setText(buf);
-    unk_80->setText(buf);
+    shownOpponent = i;
+    s32 lost = opponents[shownOpponent].champsLost;
+    s32 played = opponents[shownOpponent].champsPlayed;
+    sprintf(buf, "%d", opponents[shownOpponent].champsWon);
+    champsWonText->setText(buf);
+    oppChampsLostText->setText(buf);
     sprintf(buf, "%d", lost);
-    unk_78->setText(buf);
-    unk_7C->setText(buf);
+    champsLostText->setText(buf);
+    oppChampsWonText->setText(buf);
     sprintf(buf, "%d", played);
-    unk_98->setText(buf);
-    lost = unk_58[unk_64].unk_14;
-    played = unk_58[unk_64].unk_10;
-    sprintf(buf, "%d", unk_58[unk_64].unk_0C);
-    unk_84->setText(buf);
-    unk_90->setText(buf);
+    champsPlayedText->setText(buf);
+    lost = opponents[shownOpponent].racesLost;
+    played = opponents[shownOpponent].racesPlayed;
+    sprintf(buf, "%d", opponents[shownOpponent].racesWon);
+    racesWonText->setText(buf);
+    oppRacesLostText->setText(buf);
     sprintf(buf, "%d", lost);
-    unk_88->setText(buf);
-    unk_8C->setText(buf);
+    racesLostText->setText(buf);
+    oppRacesWonText->setText(buf);
     sprintf(buf, "%d", played);
-    unk_94->setText(buf);
-    unk_6C->setText(name);
-    unk_70->setText(unk_58[unk_64].unk_00);
-    unk_A4->setText(name);
-    unk_A8->setText(unk_58[unk_64].unk_00);
+    racesPlayedText->setText(buf);
+    playerNameText->setText(name);
+    opponentNameText->setText(opponents[shownOpponent].name);
+    titlePlayerName->setText(name);
+    titleOpponentName->setText(opponents[shownOpponent].name);
 }
 
 // REVISIT: no such function is in the ROM (nothing refers to it, so the link drops it): unk_58 was filled somewhere,
 // and the vector's growth code that needs ends the string pool with "vector length error", as in the ROM.
 void MultiplayerRecordsScreen::func_push_standin(const Unk_ov003_02106e70_Rec& r) {
-    unk_58.push_back(r);
+    opponents.push_back(r);
 }
 
 #include <nitro/code32.h>

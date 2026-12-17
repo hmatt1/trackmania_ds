@@ -251,7 +251,9 @@ struct MenuNode : RefCounted {
     u8 visible;  // EVIDENCE: setVisible; the sprites are drawn while set. Was unk_4F.
     u8 unk_50;
     u8 unk_51;
-    u8 unk_52;
+    // EVIDENCE: navigation wraps: with no sibling on that side, 0x0208c898 goes to the farthest one on the other
+    //   (UNK_NAV's WRAP); the menu screens set it on their rows when all items are shown. Was unk_52.
+    u8 wraps;
     u8 inputEnabled;  // EVIDENCE: update tests keys and touch only while set (setInputEnabled). Was unk_53.
     u8 touchable;  // EVIDENCE: update tests the touch panel only while set. Was unk_54.
     u8 repeatWhileHeld;  // EVIDENCE: update returns id again each frame the key stays held. Was unk_55.
@@ -328,33 +330,33 @@ struct NodeVisitor {
 // The two visitors leave their destructors implicit: declared `virtual ~X() {}` the copies at the end of
 // src/unk_0208fe88.o come out class by class (base D1, D0, then each class's vf2 and D0), not the ROM's D0, D0, base
 // D1, D0, vf2, vf2.
-// Moves each node it visits by (unk_04, unk_08) over unk_0C frames (vtable 0x020e1264).
+// Moves each node it visits by (dx, dy) over time frames (vtable 0x020e1264).
 // EVIDENCE: moves each node visited by an offset over a time (moveTo); Menu::slideOut. Was Unk_02090bcc_V.
 struct MoveByVisitor : NodeVisitor {
-    fx32 unk_04;
-    fx32 unk_08;
-    int unk_0C;
-    MoveByVisitor(fx32 x, fx32 y, int time) : unk_04(x), unk_08(y), unk_0C(time) {}
+    fx32 dx;  // EVIDENCE: the constructor's x, added to each node's x (moveTo). Was unk_04.
+    fx32 dy;  // EVIDENCE: as dx. Was unk_08.
+    int time;  // EVIDENCE: the constructor's time, moveTo's frames. Was unk_0C.
+    MoveByVisitor(fx32 x, fx32 y, int time) : dx(x), dy(y), time(time) {}
     virtual bool vf2(Unk_Ptr<MenuNode> node) {
-        node->moveTo(node->pos.x + unk_04, node->pos.y + unk_08, unk_0C);
+        node->moveTo(node->pos.x + dx, node->pos.y + dy, this->time);
         return true;
     }
 };
 
-// Puts each node it visits at (unk_04, unk_08) from where it is and moves it back over unk_0C frames (vtable
+// Puts each node it visits at (dx, dy) from where it is and moves it back over time frames (vtable
 // 0x020e1250).
 // EVIDENCE: puts each node visited at an offset and moves it back (setPos then moveTo); Menu::slideIn. Was
 //   Unk_02090be8_V.
 struct MoveBackVisitor : NodeVisitor {
-    fx32 unk_04;
-    fx32 unk_08;
-    int unk_0C;
-    MoveBackVisitor(fx32 x, fx32 y, int time) : unk_04(x), unk_08(y), unk_0C(time) {}
+    fx32 dx;  // EVIDENCE: the constructor's x, the offset each node starts at (setPos). Was unk_04.
+    fx32 dy;  // EVIDENCE: as dx. Was unk_08.
+    int time;  // EVIDENCE: the constructor's time, moveTo's frames back. Was unk_0C.
+    MoveBackVisitor(fx32 x, fx32 y, int time) : dx(x), dy(y), time(time) {}
     virtual bool vf2(Unk_Ptr<MenuNode> node) {
         fx32 y = node->pos.y;
         fx32 x = node->pos.x;
-        node->setPos(x + unk_04, y + unk_08);
-        node->moveTo(x, y, unk_0C);
+        node->setPos(x + dx, y + dy);
+        node->moveTo(x, y, this->time);
         return true;
     }
 };
@@ -451,10 +453,10 @@ struct ChoiceNode : MenuNode {
     Unk_Ptr<TextNode> valueText;  // EVIDENCE: the text node show() writes the choice to. Was unk_A8.
     Unk_Ptr<MenuNode> leftArrow;  // EVIDENCE: the button of id 1008 (UI sprite 19). Was unk_AC.
     Unk_Ptr<MenuNode> rightArrow;  // EVIDENCE: the button of id 1009 (UI sprite 20). Was unk_B0.
-    u8 unk_B4;
-    u8 unk_B5;
-    u8 unk_B6;
-    u8 unk_B7;
+    u8 leftPressed;  // EVIDENCE: update sets it when the left arrow (1008) stepped the choice, clears it otherwise. Was unk_B4.
+    u8 arrowHeld;  // EVIDENCE: an arrow is held: update steps the choice only on the press, not again until release. Was unk_B5.
+    u8 wasSelected;  // EVIDENCE: update keeps state == 1 (selected) from before MenuNode::update. Was unk_B6.
+    u8 disabledPalette;  // EVIDENCE: the texts' palette offset while input is off (func_0208e9fc, show). Was unk_B7.
 
     // REVISIT: the editor (src/unk_020c2230.cpp) passes a seventh value (its x again) that the constructor does not
     // read.
@@ -474,7 +476,7 @@ struct ChoiceNode : MenuNode {
     void show() {
         const char* t = getText();
         valueText->setText(t);
-        valueText->setPaletteOffset(inputEnabled != 0 ? 0 : unk_B7);
+        valueText->setPaletteOffset(inputEnabled != 0 ? 0 : disabledPalette);
     }
     // REVISIT: the editor (src/unk_020c2230.cpp) passes it a 0 it does not read.
     void hideArrows(int unused);

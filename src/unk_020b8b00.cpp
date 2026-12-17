@@ -31,32 +31,32 @@ struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
 
 // REVISIT: the full layout, only for this object (src/unk_020bb914.h keeps byte arrays for the derived files).
 #define UNK_020BB914_OWN_FIELDS                                                                                      \
-    Unk_Ptr<MenuNode> unk_1C;                                                                                    \
-    Unk_Ptr<MenuNode> unk_20;                                                                                    \
-    Unk_Ptr<MenuNode> unk_24; /* the race result screens hide them (0x0208c4d8) */                               \
-    Unk_Ptr<MenuNode> unk_28;                                                                                    \
-    MenuItemLayout unk_2C;                                                                                          \
-    std::vector<MenuItem> unk_64;                                                                                \
-    std::vector<MenuItemNodes> unk_70;                                                                             \
-    u8 unk_7C;                                                                                                       \
-    Unk_Ptr<Menu> unk_80;                                                                                    \
-    Unk_Ptr<Menu> unk_84;                                                                                    \
-    RefPtr<Visual2dMap> unk_88;                                                                             \
-    RefPtr<Visual2dMap> unk_8C;                                                                             \
-    u32 unk_90;                                                                                                      \
-    u32 unk_94;                                                                                                      \
-    u8 unk_98;                                                                                                       \
-    s32 unk_9C;                                                                                                      \
-    u32 unk_A0;                                                                                                      \
+    Unk_Ptr<MenuNode> upArrow;    /* EVIDENCE: makeUpButton (sprites 38/40). Was unk_1C. */                          \
+    Unk_Ptr<MenuNode> downArrow;  /* EVIDENCE: makeDownButton (sprites 39/41). Was unk_20. */                        \
+    Unk_Ptr<MenuNode> aButton;    /* EVIDENCE: makeAButton (makeABButtons); the race result screens hide it. Was unk_24. */\
+    Unk_Ptr<MenuNode> bButton;    /* EVIDENCE: makeBButton (makeABButtons). Was unk_28. */                           \
+    MenuItemLayout layout;        /* EVIDENCE: makeItems' second argument (makeMenus). Was unk_2C. */                \
+    std::vector<MenuItem> menuItems;     /* EVIDENCE: makeItems' first argument. Was unk_64. */                      \
+    std::vector<MenuItemNodes> itemRows; /* EVIDENCE: makeItemNode's rows, one per item shown. Was unk_70. */        \
+    u8 fadeInAllPlanes;           /* EVIDENCE: enter fades in planes 63/63 (else 1/2). Was unk_7C. */                \
+    Unk_Ptr<Menu> titleMenu;      /* EVIDENCE: getTitleMenu returns it. Was unk_80. */                               \
+    Unk_Ptr<Menu> itemMenu;       /* EVIDENCE: getItemMenu returns it. Was unk_84. */                                \
+    RefPtr<Visual2dMap> bottomBackground; /* EVIDENCE: makeBackgrounds: bottomScreenBackground. Was unk_88. */       \
+    RefPtr<Visual2dMap> topBackground;    /* EVIDENCE: makeBackgrounds: topScreenBackground. Was unk_8C. */          \
+    u32 itemFont;                 /* EVIDENCE: the font makeText/getFont use for the items. Was unk_90. */           \
+    u32 leaving;                  /* EVIDENCE: goTo sets 1; update then waits for the fades. Was unk_94. */          \
+    u8 menusAtLoad;               /* EVIDENCE: load/unload make/free the menus (not enter/leave). Was unk_98. */     \
+    s32 nextScreen;               /* EVIDENCE: goTo's a, update switches to it. Was unk_9C. */                       \
+    u32 nextHow;                  /* EVIDENCE: goTo's d: 0 setNextState, 1/2 switchMode. Was unk_A0. */              \
     u8 unk_A4;                                                                                                       \
-    s32 unk_A8;                                                                                                      \
-    s32 unk_AC;                                                                                                      \
-    RefPtr<Layer> unk_B0;                                                                             \
+    s32 paletteTimer;             /* EVIDENCE: cyclePalette steps every fourth frame. Was unk_A8. */                 \
+    s32 paletteStep;              /* EVIDENCE: cyclePalette's colour (0..15). Was unk_AC. */                         \
+    RefPtr<Layer> screenLayer;    /* EVIDENCE: enter: application->getLayer(0). Was unk_B0. */                       \
                                                                                                                      \
-    void freeBackgrounds();                                                                                            \
-    void makeBackgrounds(int side);                                                                                    \
-    void makeABButtons(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);                                            \
-    MenuItemNodes makeItemNode(u32 i, const Unk_Vec2* pos);                                                       \
+    void freeBackgrounds();                                                                                          \
+    void makeBackgrounds(int side);                                                                                  \
+    void makeABButtons(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);                                                            \
+    MenuItemNodes makeItemNode(u32 i, const Unk_Vec2* pos);                                                          \
     void addItemSprites(MenuItemNodes* r, u32 i);
 
 #include "unk_020bb914.h"
@@ -122,36 +122,36 @@ static inline const char* Unk_textOf(const char* name) {
 }
 
 MenuItem::MenuItem(const char* name, s32 a, s32 b, u8 c)
-    : unk_00(Unk_textOf(name)), unk_04((MenuItemTarget)a), unk_08(b), unk_0C(c),
-      unk_10(-1), unk_14(0), unk_18(0), unk_28(0, 0), unk_30(0), unk_34(0, 0), unk_3C(0), unk_40(0, 0) {}
+    : text(Unk_textOf(name)), target((MenuItemTarget)a), fade(b), changesMode(c),
+      entryIndex(-1), entryFlags(0), hasExtraText(0), extraTextPos(0, 0), sprite(0), spritePos(0, 0), sprite2(0), sprite2Pos(0, 0) {}
 
 MenuItem::MenuItem(char* text, s32 a, s32 b, u8 c)
-    : unk_00(text), unk_04((MenuItemTarget)a), unk_08(b), unk_0C(c), unk_10(-1), unk_14(0), unk_18(0), unk_28(0, 0),
-      unk_30(0), unk_34(0, 0), unk_3C(0), unk_40(0, 0) {}
+    : text(text), target((MenuItemTarget)a), fade(b), changesMode(c), entryIndex(-1), entryFlags(0), hasExtraText(0), extraTextPos(0, 0),
+      sprite(0), spritePos(0, 0), sprite2(0), sprite2Pos(0, 0) {}
 
 MenuScreen::MenuScreen(u32 index)
-    : GameState(index, 2), selected(0), prevScreen(0x98), unk_18(0), unk_19(0), unk_1A(0), unk_1B(0), unk_7C(0),
-      unk_94(0), unk_98(0), unk_9C(0x98), unk_A0(0), unk_A4(0) {}
+    : GameState(index, 2), selected(0), prevScreen(0x98), setCellPalettes(0), screensSwapped(0), saveOnLeave(0), unk_1B(0), fadeInAllPlanes(0),
+      leaving(0), menusAtLoad(0), nextScreen(0x98), nextHow(0), unk_A4(0) {}
 
 MenuScreen::~MenuScreen() {}
 
 void MenuScreen::load(u32 flags) {
     GameState::load(flags);
-    if ((flags & 2) && unk_98) {
+    if ((flags & 2) && menusAtLoad) {
         makeBackgrounds(0);
-        unk_80 = new Menu();
-        unk_84 = new Menu();
-        makeMenus(unk_80, unk_84);
+        titleMenu = new Menu();
+        itemMenu = new Menu();
+        makeMenus(titleMenu, itemMenu);
     }
 }
 
 void MenuScreen::unload(u32 flags) {
     GameState::unload(flags);
-    if ((flags & 2) && unk_98) {
-        freeMenus(unk_80, unk_84);
+    if ((flags & 2) && menusAtLoad) {
+        freeMenus(titleMenu, itemMenu);
         freeBackgrounds();
-        unk_80 = (Menu*)0;
-        unk_84 = (Menu*)0;
+        titleMenu = (Menu*)0;
+        itemMenu = (Menu*)0;
     }
 }
 
@@ -159,61 +159,61 @@ void MenuScreen::enter(int arg) {
     if (arg != 81 && arg != 117) {
         prevScreen = arg;
     }
-    if (unk_7C) {
+    if (fadeInAllPlanes) {
         brightnessFadeToNormal(brightnessFade, 63, 63, 246);
     } else {
         brightnessFadeToNormal(brightnessFade, 1, 2, 0x4cd);
     }
-    unk_B0 = application->getLayer(0);
-    if (arg == 86 || unk_18) {
+    screenLayer = application->getLayer(0);
+    if (arg == 86 || setCellPalettes) {
         graphicsManager->setSpritePalette(NameId<SpriteNames>(topScreenCells()), 1);
         graphicsManager->setSpritePalette(NameId<SpriteNames>(bottomScreenCells()), 0);
     }
-    if (unk_98) {
-        unk_80.ptr->attachToLayer(unk_B0, 0);
-        unk_84.ptr->attachToLayer(unk_B0, 1);
+    if (menusAtLoad) {
+        titleMenu.ptr->attachToLayer(screenLayer, 0);
+        itemMenu.ptr->attachToLayer(screenLayer, 1);
     } else {
         s32 mode = raceSetup->mode;
         if (mode == 6 || mode == 7) {
-            unk_19 = 1;
+            screensSwapped = 1;
             makeBackgrounds(1);
-            unk_84 = new Menu(unk_B0, 0);
-            unk_80 = new Menu(unk_B0, 1);
+            itemMenu = new Menu(screenLayer, 0);
+            titleMenu = new Menu(screenLayer, 1);
         } else {
-            unk_19 = 0;
+            screensSwapped = 0;
             makeBackgrounds(0);
-            unk_80 = new Menu(unk_B0, 0);
-            unk_84 = new Menu(unk_B0, 1);
+            titleMenu = new Menu(screenLayer, 0);
+            itemMenu = new Menu(screenLayer, 1);
         }
-        makeMenus(unk_80, unk_84);
+        makeMenus(titleMenu, itemMenu);
     }
-    unk_94 = 0;
-    unk_9C = 0x98;
-    unk_A8 = 0;
-    unk_AC = 0;
+    leaving = 0;
+    nextScreen = 0x98;
+    paletteTimer = 0;
+    paletteStep = 0;
 }
 
 void MenuScreen::leave(int arg) {
-    if (unk_98) {
-        unk_80.ptr->moveOut();
-        unk_84.ptr->moveOut();
-        unk_80.ptr->detachFromLayer();
-        unk_84.ptr->detachFromLayer();
+    if (menusAtLoad) {
+        titleMenu.ptr->moveOut();
+        itemMenu.ptr->moveOut();
+        titleMenu.ptr->detachFromLayer();
+        itemMenu.ptr->detachFromLayer();
     } else {
-        freeMenus(unk_80, unk_84);
+        freeMenus(titleMenu, itemMenu);
         freeBackgrounds();
-        unk_80 = (Menu*)0;
-        unk_84 = (Menu*)0;
+        titleMenu = (Menu*)0;
+        itemMenu = (Menu*)0;
     }
-    unk_64.clear();
-    Unk_freeVector(unk_64);
-    unk_70.clear();
-    Unk_freeVector(unk_70);
-    unk_1C = (MenuNode*)0;
-    unk_20 = (MenuNode*)0;
-    unk_24 = (MenuNode*)0;
-    unk_28 = (MenuNode*)0;
-    unk_B0 = (Layer*)0;
+    menuItems.clear();
+    Unk_freeVector(menuItems);
+    itemRows.clear();
+    Unk_freeVector(itemRows);
+    upArrow = (MenuNode*)0;
+    downArrow = (MenuNode*)0;
+    aButton = (MenuNode*)0;
+    bButton = (MenuNode*)0;
+    screenLayer = (Layer*)0;
     if (arg == 86) {
         graphicsManager->clearSpritePalette(0);
         graphicsManager->clearSpritePalette(1);
@@ -236,45 +236,45 @@ void setMapPalette(Visual2dMap* e, const Visual2dMap::H& h) {
 // EVIDENCE: makeBackgrounds: makes the BG elements named by bottomScreenBackground/Palette and
 //   topScreenBackground/Palette (BG layers 6 and 2, swapped when side is 1). Was func_020ba8c8.
 void MenuScreen::makeBackgrounds(int side) {
-    if (unk_88.ptr == 0 && bottomScreenBackground() && bottomScreenPalette()) {
+    if (bottomBackground.ptr == 0 && bottomScreenBackground() && bottomScreenPalette()) {
         Visual2dMap::H h;
-        unk_88 = new (mapPool) Visual2dMap(Visual2dMap::H(bottomScreenBackground()));
-        setMapPalette(unk_88.ptr, Visual2dMap::H(bottomScreenPalette()));
+        bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H(bottomScreenBackground()));
+        setMapPalette(bottomBackground.ptr, Visual2dMap::H(bottomScreenPalette()));
         if (side == 0) {
-            unk_88.ptr->bgLayer = 6;
+            bottomBackground.ptr->bgLayer = 6;
         } else {
-            unk_88.ptr->bgLayer = 2;
+            bottomBackground.ptr->bgLayer = 2;
         }
-        unk_88.ptr->func_02070a04(0, 1);
-        unk_88.ptr->visible = 1;
-        unk_B0.ptr->addVisual(unk_88.ptr);
+        bottomBackground.ptr->func_02070a04(0, 1);
+        bottomBackground.ptr->visible = 1;
+        screenLayer.ptr->addVisual(bottomBackground.ptr);
     }
-    if (unk_8C.ptr == 0 && topScreenBackground() && topScreenPalette()) {
+    if (topBackground.ptr == 0 && topScreenBackground() && topScreenPalette()) {
         Visual2dMap::H h;
-        unk_8C = new (mapPool) Visual2dMap(Visual2dMap::H(topScreenBackground()));
-        setMapPalette(unk_8C.ptr, Visual2dMap::H(topScreenPalette()));
+        topBackground = new (mapPool) Visual2dMap(Visual2dMap::H(topScreenBackground()));
+        setMapPalette(topBackground.ptr, Visual2dMap::H(topScreenPalette()));
         if (side == 0) {
-            unk_8C.ptr->bgLayer = 2;
+            topBackground.ptr->bgLayer = 2;
         } else {
-            unk_8C.ptr->bgLayer = 6;
+            topBackground.ptr->bgLayer = 6;
         }
-        unk_8C.ptr->func_02070a04(0, 1);
-        unk_8C.ptr->visible = 1;
-        unk_B0.ptr->addVisual(unk_8C.ptr);
+        topBackground.ptr->func_02070a04(0, 1);
+        topBackground.ptr->visible = 1;
+        screenLayer.ptr->addVisual(topBackground.ptr);
     }
 }
 
 // EVIDENCE: freeBackgrounds: takes the two BG elements out of the layer. Was func_020ba7d4.
 void MenuScreen::freeBackgrounds() {
     RefPtr<Layer> layer = application->getLayer(0);
-    if (unk_88.ptr != 0) {
-        layer.ptr->removeVisual(unk_88.ptr);
+    if (bottomBackground.ptr != 0) {
+        layer.ptr->removeVisual(bottomBackground.ptr);
     }
-    unk_88 = (Visual2dMap*)0;
-    if (unk_8C.ptr != 0) {
-        layer.ptr->removeVisual(unk_8C.ptr);
+    bottomBackground = (Visual2dMap*)0;
+    if (topBackground.ptr != 0) {
+        layer.ptr->removeVisual(topBackground.ptr);
     }
-    unk_8C = (Visual2dMap*)0;
+    topBackground = (Visual2dMap*)0;
 }
 
 // REVISIT: the save's track read first (a one-pass loop makes it a load the compiler places before the other side of
@@ -289,7 +289,7 @@ static inline s32 Unk_020ffc58_getUnk20() {
 void MenuScreen::update(int arg) {
     AudioManager* g = audioManager;
     audioManagerUpdate(g);
-    switch (unk_94) {
+    switch (leaving) {
     case 0:
         updateScreen(arg);
         return;
@@ -298,16 +298,16 @@ void MenuScreen::update(int arg) {
     default:
         return;
     }
-    unk_80.ptr->update();
-    unk_84.ptr->update();
+    titleMenu.ptr->update();
+    itemMenu.ptr->update();
     // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays.
     if (brightnessFade->fading != 0 || *(s32*)&g->unk_14[8] != 0 || *(s32*)&g->unk_20[8] != 0 ||
-        unk_80.ptr->root.ptr->isAnyMoving() || unk_84.ptr->root.ptr->isAnyMoving()) {
+        titleMenu.ptr->root.ptr->isAnyMoving() || itemMenu.ptr->root.ptr->isAnyMoving()) {
         return;
     }
-    switch (unk_A0) {
+    switch (nextHow) {
     case 0:
-        stateMachine->setNextState(unk_9C);
+        stateMachine->setNextState(nextScreen);
         break;
     case 1: {
         // REVISIT: four flags set up front and cleared one after the other (an || chain gives other code).
@@ -316,39 +316,39 @@ void MenuScreen::update(int arg) {
         BOOL b = TRUE;
         BOOL a = TRUE;
         s32 mode;
-        if (Unk_020ffc58_getUnk20() == raceTrack->unk_08 && unk_9C != 89) {
+        if (Unk_020ffc58_getUnk20() == raceTrack->unk_08 && nextScreen != 89) {
             a = FALSE;
         }
-        if (!a && unk_9C != 39) {
+        if (!a && nextScreen != 39) {
             b = FALSE;
         }
-        if (!b && unk_9C != 86) {
+        if (!b && nextScreen != 86) {
             c = FALSE;
         }
-        if (!c && unk_9C != 90) {
+        if (!c && nextScreen != 90) {
             d = FALSE;
         }
         audioManager->unk_2C[1] = d;
         mode = 1;
-        if (unk_9C == 62) {
+        if (nextScreen == 62) {
             mode = 3;
             audioManager->unk_2C[1] = 1;
         }
-        if (unk_1A) {
-            unk_1A = 0;
-            saveScreenStart(unk_9C, 1, 1, mode);
+        if (saveOnLeave) {
+            saveOnLeave = 0;
+            saveScreenStart(nextScreen, 1, 1, mode);
         } else {
-            switchMode(mode, unk_9C, 1);
+            switchMode(mode, nextScreen, 1);
         }
         break;
     }
     case 2:
         audioManager->unk_2C[1] = 1;
-        if (unk_1A) {
-            unk_1A = 0;
-            saveScreenStart(unk_9C, 1, 1, 0);
+        if (saveOnLeave) {
+            saveOnLeave = 0;
+            saveScreenStart(nextScreen, 1, 1, 0);
         } else {
-            switchMode(0, unk_9C, 1);
+            switchMode(0, nextScreen, 1);
         }
         break;
     }
@@ -367,9 +367,9 @@ void MenuScreen::goTo(u32 a, s32 b, s32 c, s32 d, s32 e) {
         carAudioFadeOut(carAudio, 0x333);
         audioManagerFadeOutAll(audioManager, 0x333);
     }
-    unk_9C = a;
-    unk_A0 = d;
-    unk_94 = 1;
+    nextScreen = a;
+    nextHow = d;
+    leaving = 1;
 }
 
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack.
@@ -383,23 +383,23 @@ void MenuScreen::updateScreen(int arg) {
     Unk_Ptr<Menu> t = getItemMenu();
     u32 old = selected;
     s32 sel = Unk_selectedOf(t.get());
-    if (sel >= 0 && sel < unk_64.size()) {
+    if (sel >= 0 && sel < menuItems.size()) {
         selected = sel;
     }
     s32 r = t->update();
     switch (r) {
     case 1000:
-        if (unk_64.size() == 0) {
+        if (menuItems.size() == 0) {
             onConfirmNoItem();
         } else {
-            MenuItem* e = &unk_64[selected];
-            if (e->unk_04 != 152) {
+            MenuItem* e = &menuItems[selected];
+            if (e->target != 152) {
                 if (!onItemChosen(selected)) {
                     break;
                 }
                 s32 kind = 0;
-                if (e->unk_0C) {
-                    switch (e->unk_04) {
+                if (e->changesMode) {
+                    switch (e->target) {
                     case 5:
                     case 100:
                     case 101:
@@ -412,7 +412,7 @@ void MenuScreen::updateScreen(int arg) {
                         break;
                     }
                 }
-                goTo(e->unk_04, e->unk_08, 0, kind, 1);
+                goTo(e->target, e->fade, 0, kind, 1);
                 return;
             } else {
                 onConfirmNoItem();
@@ -421,75 +421,75 @@ void MenuScreen::updateScreen(int arg) {
         break;
     case 1001:
         if (onBack()) {
-            goTo(unk_2C.unk_04, unk_2C.unk_0C, 0, 0, 1);
+            goTo(layout.backScreen, layout.backFade, 0, 0, 1);
         }
         break;
     case 1006:
         selected--;
         if ((s32)selected < 0) {
-            selected = unk_64.size() - 1;
+            selected = menuItems.size() - 1;
         }
         t->selectNodeById(selected);
         break;
     case 1007:
         selected++;
-        if (selected >= unk_64.size()) {
+        if (selected >= menuItems.size()) {
             selected = 0;
         }
         t->selectNodeById(selected);
         break;
     default:
-        if (r >= 0 && r < unk_64.size()) {
+        if (r >= 0 && r < menuItems.size()) {
             chooseItem(r);
         } else {
             onButton(r);
         }
         break;
     }
-    u32 n = unk_2C.unk_10;
-    if (unk_64.size() > n) {
+    u32 n = layout.shownCount;
+    if (menuItems.size() > n) {
         BOOL moved = FALSE;
-        fx32 step = (0x90000 - unk_2C.unk_18) / n;
-        if (unk_2C.unk_1C != 0) {
-            step = unk_2C.unk_1C;
+        fx32 step = (0x90000 - layout.firstY) / n;
+        if (layout.itemStep != 0) {
+            step = layout.itemStep;
         }
-        if (sel == unk_70[n - 1].unk_00.ptr->id &&
-            unk_70[unk_70.size() - 1].unk_00.ptr->id < unk_64.size() - 1) {
-            getItemMenu().ptr->removeNode(unk_70[0].unk_00);
-            for (u32 j = 1; j < unk_70.size(); j++) {
-                unk_70[j].unk_00.ptr->moveDelay = 0;
-                s32 w = toNodePtr(unk_70[j].unk_04.ptr).ptr->size.x;
-                unk_70[j].unk_00.ptr->moveTo(unk_2C.unk_20 - w, unk_2C.unk_18 + (j - 1) * step, 4);
-                unk_70[j - 1] = unk_70[j];
-                unk_70[j - 1].unk_08.ptr->setVisible(1);
+        if (sel == itemRows[n - 1].node.ptr->id &&
+            itemRows[itemRows.size() - 1].node.ptr->id < menuItems.size() - 1) {
+            getItemMenu().ptr->removeNode(itemRows[0].node);
+            for (u32 j = 1; j < itemRows.size(); j++) {
+                itemRows[j].node.ptr->moveDelay = 0;
+                s32 w = toNodePtr(itemRows[j].text.ptr).ptr->size.x;
+                itemRows[j].node.ptr->moveTo(layout.itemRightX - w, layout.firstY + (j - 1) * step, 4);
+                itemRows[j - 1] = itemRows[j];
+                itemRows[j - 1].unk_08.ptr->setVisible(1);
             }
-            MenuItemNodes e = makeItemNode(unk_70[unk_2C.unk_10 - 2].unk_00.ptr->id + 1,
-                                              &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18 + (unk_2C.unk_10 - 1) * step));
+            MenuItemNodes e = makeItemNode(itemRows[layout.shownCount - 2].node.ptr->id + 1,
+                                              &Unk_Vec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
             e.unk_08.ptr->setVisible(0);
-            getItemMenu().ptr->addNode(e.unk_00);
-            unk_70[unk_2C.unk_10 - 1] = e;
+            getItemMenu().ptr->addNode(e.node);
+            itemRows[layout.shownCount - 1] = e;
             moved = TRUE;
         }
-        s32 first = unk_70[0].unk_00.ptr->id;
+        s32 first = itemRows[0].node.ptr->id;
         if (sel == first && first > 0) {
-            getItemMenu().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
-            for (int j = unk_70.size() - 2; j >= 0; j--) {
-                unk_70[j].unk_00.ptr->moveDelay = 0;
-                s32 w = toNodePtr(unk_70[j].unk_04.ptr).ptr->size.x;
-                unk_70[j].unk_00.ptr->moveTo(unk_2C.unk_20 - w, unk_2C.unk_18 + (j + 1) * step, 4);
-                unk_70[j + 1] = unk_70[j];
-                unk_70[j + 1].unk_08.ptr->setVisible(1);
+            getItemMenu().ptr->removeNode(itemRows[itemRows.size() - 1].node);
+            for (int j = itemRows.size() - 2; j >= 0; j--) {
+                itemRows[j].node.ptr->moveDelay = 0;
+                s32 w = toNodePtr(itemRows[j].text.ptr).ptr->size.x;
+                itemRows[j].node.ptr->moveTo(layout.itemRightX - w, layout.firstY + (j + 1) * step, 4);
+                itemRows[j + 1] = itemRows[j];
+                itemRows[j + 1].unk_08.ptr->setVisible(1);
             }
-            unk_70[unk_70.size() - 1].unk_08.ptr->setVisible(0);
-            MenuItemNodes e = makeItemNode(unk_70[1].unk_00.ptr->id - 1, &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18));
-            getItemMenu().ptr->addNode(e.unk_00);
-            unk_70[0] = e;
+            itemRows[itemRows.size() - 1].unk_08.ptr->setVisible(0);
+            MenuItemNodes e = makeItemNode(itemRows[1].node.ptr->id - 1, &Unk_Vec2(layout.itemRightX, layout.firstY));
+            getItemMenu().ptr->addNode(e.node);
+            itemRows[0] = e;
             moved = TRUE;
         }
         if (moved) {
             s32 k = 0;
-            for (u32 j = 0; j < unk_70.size(); j++) {
-                unk_70[j].unk_00.ptr->moveDelay = k;
+            for (u32 j = 0; j < itemRows.size(); j++) {
+                itemRows[j].node.ptr->moveDelay = k;
                 k += 4;
             }
         }
@@ -502,90 +502,90 @@ void MenuScreen::updateScreen(int arg) {
 }
 
 void MenuScreen::updateScrollArrows() {
-    if (unk_1C.ptr != 0) {
-        if (unk_70.size() != 0 && selected != 0) {
-            setNodeSpriteEntry(&unk_1C.ptr->sprites[0], getSpriteEntry(uiFactory, 38));
+    if (upArrow.ptr != 0) {
+        if (itemRows.size() != 0 && selected != 0) {
+            setNodeSpriteEntry(&upArrow.ptr->sprites[0], getSpriteEntry(uiFactory, 38));
         } else {
-            setNodeSpriteEntry(&unk_1C.ptr->sprites[0], getSpriteEntry(uiFactory, 40));
+            setNodeSpriteEntry(&upArrow.ptr->sprites[0], getSpriteEntry(uiFactory, 40));
         }
     }
-    if (unk_20.ptr != 0) {
-        if (unk_70.size() != 0 && selected < unk_64.size() - 1) {
-            setNodeSpriteEntry(&unk_20.ptr->sprites[0], getSpriteEntry(uiFactory, 39));
+    if (downArrow.ptr != 0) {
+        if (itemRows.size() != 0 && selected < menuItems.size() - 1) {
+            setNodeSpriteEntry(&downArrow.ptr->sprites[0], getSpriteEntry(uiFactory, 39));
         } else {
-            setNodeSpriteEntry(&unk_20.ptr->sprites[0], getSpriteEntry(uiFactory, 41));
+            setNodeSpriteEntry(&downArrow.ptr->sprites[0], getSpriteEntry(uiFactory, 41));
         }
     }
 }
 
 void MenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    unk_2C.unk_00 = -1;
-    unk_2C.unk_04 = 152;
-    unk_2C.unk_08 = 0;
-    unk_2C.unk_0C = 0;
-    unk_2C.unk_10 = 4;
-    unk_2C.unk_14 = 1;
-    unk_2C.unk_18 = 0x14000;
-    unk_2C.unk_1C = 0;
-    unk_2C.unk_20 = 0xf7000;
-    unk_2C.unk_28 = 0;
-    unk_2C.unk_2C = 2;
-    unk_2C.unk_30 = 0;
-    unk_2C.unk_34 = 0;
-    unk_2C.unk_24 = 1;
-    unk_2C.unk_25 = 0;
-    unk_64.clear();
-    makeItems(&unk_64, &unk_2C);
+    layout.title = -1;
+    layout.backScreen = 152;
+    layout.hasBack = 0;
+    layout.backFade = 0;
+    layout.shownCount = 4;
+    layout.wraps = 1;
+    layout.firstY = 0x14000;
+    layout.itemStep = 0;
+    layout.itemRightX = 0xf7000;
+    layout.unk_28 = 0;
+    layout.unk_2C = 2;
+    layout.unk_30 = 0;
+    layout.unk_34 = 0;
+    layout.unk_24 = 1;
+    layout.unk_25 = 0;
+    menuItems.clear();
+    makeItems(&menuItems, &layout);
     TextTable* t = textTable;
     UiFactory* m;
     UiSpriteTable* c = uiSpriteTable;
     m = uiFactory;
-    if (unk_2C.unk_00 != -1) {
-        a.ptr->addNode(makeFittedText(c, textTableGetText(t, unk_2C.unk_00)));
+    if (layout.title != -1) {
+        a.ptr->addNode(makeFittedText(c, textTableGetText(t, layout.title)));
     }
-    if (unk_2C.unk_25) {
-        unk_90 = 1;
+    if (layout.unk_25) {
+        itemFont = 1;
     } else {
-        unk_90 = 1;
+        itemFont = 1;
         s32 maxH = 0;
-        for (u32 i = 0; i < unk_64.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(m, unk_64[i].unk_00, unk_2C.unk_30, unk_2C.unk_34, unk_90,
-                                                    unk_2C.unk_2C, 1, 0xd0000);
+        for (u32 i = 0; i < menuItems.size(); i++) {
+            Unk_Ptr<TextNode> n = makeText(m, menuItems[i].text, layout.unk_30, layout.unk_34, itemFont,
+                                                    layout.unk_2C, 1, 0xd0000);
             if (n.ptr->size.y > maxH) {
                 maxH = n.ptr->size.y;
             }
         }
-        BOOL big = maxH > getFont(m, unk_90).ptr->lineHeight * 2;
+        BOOL big = maxH > getFont(m, itemFont).ptr->lineHeight * 2;
         if (big) {
-            unk_90 = 1;
+            itemFont = 1;
         }
     }
     makeABButtons(a, b);
     onItemsMade();
     makeItemNodes(a, b);
-    if (unk_70.size() != 0 && selected != 0) {
-        unk_1C = makeUpButton(c, 38);
+    if (itemRows.size() != 0 && selected != 0) {
+        upArrow = makeUpButton(c, 38);
     } else {
-        unk_1C = makeUpButton(c, 40);
+        upArrow = makeUpButton(c, 40);
     }
-    unk_1C.ptr->setPos(0x78000, 0x12000);
-    unk_1C.ptr->selectSound = m->moveSound;
-    b.ptr->addNode(unk_1C);
-    if (selected < unk_64.size() - 1 && unk_64.size() > unk_2C.unk_10) {
-        unk_20 = makeDownButton(c, 39);
+    upArrow.ptr->setPos(0x78000, 0x12000);
+    upArrow.ptr->selectSound = m->moveSound;
+    b.ptr->addNode(upArrow);
+    if (selected < menuItems.size() - 1 && menuItems.size() > layout.shownCount) {
+        downArrow = makeDownButton(c, 39);
     } else {
-        unk_20 = makeDownButton(c, 41);
+        downArrow = makeDownButton(c, 41);
     }
-    unk_20.ptr->setPos(0x78000, 0x94000);
-    unk_20.ptr->selectSound = m->moveSound;
-    b.ptr->addNode(unk_20);
-    if (unk_2C.unk_14 && unk_64.size() <= unk_2C.unk_10) {
-        unk_1C.ptr->setVisible(0);
-        unk_20.ptr->setVisible(0);
+    downArrow.ptr->setPos(0x78000, 0x94000);
+    downArrow.ptr->selectSound = m->moveSound;
+    b.ptr->addNode(downArrow);
+    if (layout.wraps && menuItems.size() <= layout.shownCount) {
+        upArrow.ptr->setVisible(0);
+        downArrow.ptr->setVisible(0);
     }
     // REVISIT: the ROM passes copies (the fields' real type may differ from the parameters').
-    b.ptr->setUpNode(Unk_Ptr<MenuNode>(unk_1C));
-    b.ptr->setDownNode(Unk_Ptr<MenuNode>(unk_20));
+    b.ptr->setUpNode(Unk_Ptr<MenuNode>(upArrow));
+    b.ptr->setDownNode(Unk_Ptr<MenuNode>(downArrow));
     selected = 0;
 }
 
@@ -598,27 +598,27 @@ void MenuScreen::makeABButtons(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     case 6:
     case 7:
         if (unk_1B) {
-            unk_24 = makeAButton(c, 24);
+            aButton = makeAButton(c, 24);
         } else {
-            unk_24 = makeAButton(c, 23);
+            aButton = makeAButton(c, 23);
         }
         break;
     default:
-        unk_24 = makeAButton(c, 140);
+        aButton = makeAButton(c, 140);
         break;
     }
-    b.ptr->addNode(unk_24);
-    if (unk_2C.unk_08 && unk_2C.unk_04 != 152) {
+    b.ptr->addNode(aButton);
+    if (layout.hasBack && layout.backScreen != 152) {
         switch (s->mode) {
         case 6:
         case 7:
-            unk_28 = makeBButton(c, 25);
+            bButton = makeBButton(c, 25);
             break;
         default:
-            unk_28 = makeBButton(c, 141);
+            bButton = makeBButton(c, 141);
             break;
         }
-        b.ptr->addNode(unk_28);
+        b.ptr->addNode(bButton);
     }
 }
 
@@ -634,38 +634,38 @@ void func_020b9448_standin(MenuItems* items, const MenuItem* item) {
 
 void MenuScreen::clearItems() {
     Unk_Ptr<Menu> t = getItemMenu();
-    for (u32 i = 0; i < unk_70.size(); i++) {
-        t->removeNode(unk_70[i].unk_00);
-        unk_70[i].unk_00 = 0;
-        unk_70[i].unk_04 = 0;
-        unk_70[i].unk_08 = 0;
+    for (u32 i = 0; i < itemRows.size(); i++) {
+        t->removeNode(itemRows[i].node);
+        itemRows[i].node = 0;
+        itemRows[i].text = 0;
+        itemRows[i].unk_08 = 0;
     }
-    unk_70.clear();
-    unk_64.clear();
+    itemRows.clear();
+    menuItems.clear();
     selected = 0;
 }
 
 void MenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u32 n;
-    fx32 y = unk_2C.unk_18;
+    fx32 y = layout.firstY;
     s32 k = 0;
-    n = unk_2C.unk_10;
-    if (unk_64.size() <= n) {
-        n = unk_64.size();
+    n = layout.shownCount;
+    if (menuItems.size() <= n) {
+        n = menuItems.size();
     }
-    unk_70.reserve(n);
-    fx32 step = (0x90000 - unk_2C.unk_18) / unk_2C.unk_10;
-    if (unk_2C.unk_1C != 0) {
-        step = unk_2C.unk_1C;
+    itemRows.reserve(n);
+    fx32 step = (0x90000 - layout.firstY) / layout.shownCount;
+    if (layout.itemStep != 0) {
+        step = layout.itemStep;
     }
     for (u32 i = 0; i < n; i++) {
         Unk_Vec2 pos;
-        pos.x = unk_2C.unk_20;
+        pos.x = layout.itemRightX;
         pos.y = y;
         MenuItemNodes r = makeItemNode(i, &pos);
-        r.unk_00.ptr->moveDelay = k;
-        b.ptr->addNode(r.unk_00);
-        unk_70.push_back(r);
+        r.node.ptr->moveDelay = k;
+        b.ptr->addNode(r.node);
+        itemRows.push_back(r);
         if (i == n - 1) {
             r.unk_08.ptr->setVisible(0);
         }
@@ -678,21 +678,21 @@ void MenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 //   updateScreen). Was func_020b8f50.
 MenuItemNodes MenuScreen::makeItemNode(u32 i, const Unk_Vec2* pos) {
     MenuItemNodes r;
-    MenuItem* e = &unk_64[i];
+    MenuItem* e = &menuItems[i];
     UiFactory* m = uiFactory;
-    s32 h = getFont(m, unk_90).ptr->lineHeight;
-    r.unk_04 = makeText(m, e->unk_00, 0, h / 2, unk_90, 0, 1, 0x100000);
-    if (e->unk_04 == 152 || e->unk_04 == 149) {
-        r.unk_04.ptr->setPaletteOffset(1);
+    s32 h = getFont(m, itemFont).ptr->lineHeight;
+    r.text = makeText(m, e->text, 0, h / 2, itemFont, 0, 1, 0x100000);
+    if (e->target == 152 || e->target == 149) {
+        r.text.ptr->setPaletteOffset(1);
     }
-    s32 w = toNodePtr(r.unk_04.ptr).ptr->size.x;
-    r.unk_00 = new MenuNode(pos->x - w, pos->y, w, h + 0x2000, i);
-    r.unk_00.ptr->addChild(toNodePtr(r.unk_04.ptr));
-    r.unk_00.ptr->navMode = 1;
-    r.unk_00.ptr->navAxes = 2;
-    r.unk_00.ptr->moveSound = m->moveSound;
-    r.unk_00.ptr->selectSound = m->selectSound;
-    r.unk_00.ptr->unk_52 = unk_64.size() <= unk_2C.unk_10 && unk_2C.unk_14 == 1;
+    s32 w = toNodePtr(r.text.ptr).ptr->size.x;
+    r.node = new MenuNode(pos->x - w, pos->y, w, h + 0x2000, i);
+    r.node.ptr->addChild(toNodePtr(r.text.ptr));
+    r.node.ptr->navMode = 1;
+    r.node.ptr->navAxes = 2;
+    r.node.ptr->moveSound = m->moveSound;
+    r.node.ptr->selectSound = m->selectSound;
+    r.node.ptr->wraps = menuItems.size() <= layout.shownCount && layout.wraps == 1;
     addItemSprites(&r, i);
     return r;
 }
@@ -705,32 +705,32 @@ void MenuScreen::addItemSprites(MenuItemNodes* r, u32 i) {
     fx32 y;
     fx32 x0;
     UiFactory* m = uiFactory;
-    MenuItem* e = &unk_64[i];
-    half = getFont(m, unk_90).ptr->lineHeight / 2;
-    x0 = r->unk_00.ptr->pos.x;
-    y = unk_2C.unk_1C - (unk_2C.unk_1C - getFont(uiFactory, unk_90).ptr->lineHeight) / 2 - 0x1000;
-    s32 w = r->unk_00.ptr->size.x;
+    MenuItem* e = &menuItems[i];
+    half = getFont(m, itemFont).ptr->lineHeight / 2;
+    x0 = r->node.ptr->pos.x;
+    y = layout.itemStep - (layout.itemStep - getFont(uiFactory, itemFont).ptr->lineHeight) / 2 - 0x1000;
+    s32 w = r->node.ptr->size.x;
     r->unk_08 = makeEntryNode(
         uiFactory, 148,
-        Unk_Vec2((0x100000 - unk_2C.unk_20) + (w - (fx32)((getSpriteEntry(uiFactory, 148)->width << 12) + 0.5)), y));
-    r->unk_00.ptr->addChild(r->unk_08);
-    r->unk_00.ptr->addChild(makeEntryNode(m, 130, data_020ffd24));
-    if (e->unk_30 != 0) {
-        r->unk_00.ptr->addChild(
-            makeEntryNode(m, e->unk_30, Unk_Vec2(e->unk_34.x - r->unk_00.ptr->getPos().x, e->unk_34.y)));
+        Unk_Vec2((0x100000 - layout.itemRightX) + (w - (fx32)((getSpriteEntry(uiFactory, 148)->width << 12) + 0.5)), y));
+    r->node.ptr->addChild(r->unk_08);
+    r->node.ptr->addChild(makeEntryNode(m, 130, data_020ffd24));
+    if (e->sprite != 0) {
+        r->node.ptr->addChild(
+            makeEntryNode(m, e->sprite, Unk_Vec2(e->spritePos.x - r->node.ptr->getPos().x, e->spritePos.y)));
     }
-    if (e->unk_3C != 0) {
-        r->unk_00.ptr->addChild(
-            makeEntryNode(m, e->unk_3C, Unk_Vec2(e->unk_40.x - r->unk_00.ptr->getPos().x, e->unk_40.y)));
+    if (e->sprite2 != 0) {
+        r->node.ptr->addChild(
+            makeEntryNode(m, e->sprite2, Unk_Vec2(e->sprite2Pos.x - r->node.ptr->getPos().x, e->sprite2Pos.y)));
     }
-    if (e->unk_18) {
+    if (e->hasExtraText) {
         // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr.
         RefPtr<TextNode> t =
-            makeText(uiFactory, e->unk_19, e->unk_28.x - x0, half + e->unk_28.y, 1, 0, 1, 0x100000);
-        if (e->unk_04 == 152 || e->unk_04 == 149) {
+            makeText(uiFactory, e->extraText, e->extraTextPos.x - x0, half + e->extraTextPos.y, 1, 0, 1, 0x100000);
+        if (e->target == 152 || e->target == 149) {
             t.ptr->setPaletteOffset(1);
         }
-        r->unk_00.ptr->addChild(toNodePtr(t.ptr));
+        r->node.ptr->addChild(toNodePtr(t.ptr));
     }
 }
 
@@ -739,13 +739,13 @@ void MenuScreen::addItemSprites(MenuItemNodes* r, u32 i) {
 // 0x020b8be4: every fourth call steps the cycle (unk_AC, 0..15) and writes three of its colours to the BG palette
 // (sub screen when unk_19 is set).
 void cyclePalette(MenuScreen* p) {
-    p->unk_A8++;
-    if (p->unk_A8 >= 4) {
-        p->unk_AC++;
-        if (p->unk_AC >= 16) {
-            p->unk_AC = 0;
+    p->paletteTimer++;
+    if (p->paletteTimer >= 4) {
+        p->paletteStep++;
+        if (p->paletteStep >= 16) {
+            p->paletteStep = 0;
         }
-        s32 a = p->unk_AC;
+        s32 a = p->paletteStep;
         s32 b = a;
         for (int i = 0; i < 3; i++) {
             if (--a < 0) {
@@ -755,22 +755,22 @@ void cyclePalette(MenuScreen* p) {
                 b = 0;
             }
         }
-        u16* pal = p->unk_19 != 0 ? (u16*)0x5000200 : (u16*)0x5000600;
+        u16* pal = p->screensSwapped != 0 ? (u16*)0x5000200 : (u16*)0x5000600;
         pal[0xda / 2] = data_020db554[b];
-        pal[0xdc / 2] = data_020db554[p->unk_AC];
+        pal[0xdc / 2] = data_020db554[p->paletteStep];
         pal[0xde / 2] = data_020db554[a];
-        p->unk_A8 = 0;
+        p->paletteTimer = 0;
     }
 }
 
 void MenuScreen::chooseItem(u32 i) {
-    if (i < unk_64.size()) {
+    if (i < menuItems.size()) {
         selected = i;
-        MenuItem* e = &unk_64.begin()[i];
-        if (e->unk_04 != 0x98 && onItemChosen(i)) {
+        MenuItem* e = &menuItems.begin()[i];
+        if (e->target != 0x98 && onItemChosen(i)) {
             s32 mode = 0;
-            if (e->unk_0C != 0) {
-                switch (e->unk_04) {
+            if (e->changesMode != 0) {
+                switch (e->target) {
                 case 5:
                 case 100:
                 case 101:
@@ -783,7 +783,7 @@ void MenuScreen::chooseItem(u32 i) {
                     break;
                 }
             }
-            goTo(e->unk_04, e->unk_08, 0, mode, 1);
+            goTo(e->target, e->fade, 0, mode, 1);
         }
     }
 }

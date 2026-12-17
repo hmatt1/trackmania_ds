@@ -46,7 +46,7 @@ struct NameAlreadyUsedScreen : MenuScreen {
 };
 
 NameAlreadyUsedScreen::NameAlreadyUsedScreen() : MenuScreen(0x75) {
-    unk_7C = 1;
+    fadeInAllPlanes = 1;
 }
 
 void NameAlreadyUsedScreen::updateScreen(int arg) {

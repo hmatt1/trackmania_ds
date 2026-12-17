@@ -73,13 +73,13 @@ void ProfileMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayo
     items->push_back(FrontEndMenuItem("ProfileVehicleButton", 0x8f, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileStatisticsButton", 0x88, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileSwitchButton", 0x90, 0, 0, 0, 0));
-    p->unk_04 = 5;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 5;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = 5;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 5;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 void ProfileMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

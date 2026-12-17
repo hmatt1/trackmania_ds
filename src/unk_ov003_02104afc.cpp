@@ -79,17 +79,17 @@ void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     items->push_back(FrontEndMenuItem("ButtonShare", 0x38, 0, 0, 0, 0));
     // REVISIT: both stored through one pointer to unk_34 (an Unk_Vec2, src/unk_020d1c4c.h); perhaps set by an inline
     // function.
-    Unk_Vec2* v = &(*items)[2].unk_34;
+    Unk_Vec2* v = &(*items)[2].spritePos;
     v->x = 0x5000;
     v->y = 0x2000;
-    (*items)[2].unk_30 = 1;
-    p->unk_04 = 5;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 4;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    (*items)[2].sprite = 1;
+    p->backScreen = 5;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 4;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 BOOL MultiplayerMenuScreen::onItemChosen(int i) {

@@ -54,7 +54,7 @@ static inline void Unk_setPos(Visual2dSprite* p, s32 x, s32 y) {
     }
 
 // One direction of 0x0208c898: the nearest sibling on that side (NEAR: it is on that side of this node, BEST: nearer
-// than the best so far), else, if the node wraps (unk_52), the farthest one on the other side (WRAP).
+// than the best so far), else, if the node wraps (wraps), the farthest one on the other side (WRAP).
 #define UNK_NAV(f, init, NEAR, BEST, WRAP)                                                                             \
     {                                                                                                                  \
         fx32 v = init;                                                                                                 \
@@ -66,7 +66,7 @@ static inline void Unk_setPos(Visual2dSprite* p, s32 x, s32 y) {
                 v = c->f;                                                                                              \
             }                                                                                                          \
         }                                                                                                              \
-        if (best == this && unk_52 != 0) {                                                                             \
+        if (best == this && wraps != 0) {                                                                             \
             v = f;                                                                                                     \
             for (it = sib.begin(); it != sib.end(); it++) {                                                            \
                 MenuNode* c = it->ptr;                                                                                 \
@@ -99,7 +99,7 @@ fx32 directionalDistance(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
                 }                                                                                                      \
             }                                                                                                          \
         }                                                                                                              \
-        if (best == this && unk_52 != 0) {                                                                             \
+        if (best == this && wraps != 0) {                                                                             \
             bd = 0x7fffffff;                                                                                           \
             for (it = sib.begin(); it != sib.end(); it++) {                                                            \
                 MenuNode* c = it->ptr;                                                                                 \
@@ -154,7 +154,7 @@ s32 data_020ffbe4;
 MenuNode::MenuNode(fx32 x, fx32 y, u32 c, u32 d, u32 e)
     : id(e), state(0), pressState(0), navMode(0), navAxes(3), parent(0), pos(x, y), absX(0), absY(0),
       size(c, d), keys(0), pressedKey(0), visitMask(0), screen(0), depth(-1), paletteOffset(0), spansScreens(0), visible(1),
-      unk_50(1), unk_51(1), unk_52(1), inputEnabled(1), touchable(1), repeatWhileHeld(0), unk_56(1), stepX(0), stepY(0), targetX(0),
+      unk_50(1), unk_51(1), wraps(1), inputEnabled(1), touchable(1), repeatWhileHeld(0), unk_56(1), stepX(0), stepY(0), targetX(0),
       targetY(0), moveDelay(0), delayLeft(0), selectSoundCount(1) {
     sprites.reserve(8);
     data_020ffbe4++;

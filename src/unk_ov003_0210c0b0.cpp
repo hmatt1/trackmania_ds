@@ -74,16 +74,16 @@ void ShareHostScreen::enter(int arg) {
     unk_3DC = arg == 0x46;
     FrontEndSavedTrackScreen::enter(arg);
     prevScreen = 0x38;
-    unk_7C.unk_04 = prevScreen;
+    layout.backScreen = prevScreen;
 }
 
 void ShareHostScreen::leave(int arg) {
     if (arg == 0x49 || arg == 0x46) {
-        FrontEndMenuItem* it = &unk_64[selected];
+        FrontEndMenuItem* it = &menuItems[selected];
         // REVISIT: the item's text word read as the name.
         ((DataShareConfirmScreen*)stateMachine->getState(0x49))
-            ->setTrack(it->unk_10, it->unk_14, (const char*)it->unk_00);
-        data_ov003_02126e0c = it->unk_10;
+            ->setTrack(it->entryIndex, it->unk_14, (const char*)it->text);
+        data_ov003_02126e0c = it->entryIndex;
     }
     FrontEndSavedTrackScreen::leave(arg);
 }

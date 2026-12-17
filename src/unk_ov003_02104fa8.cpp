@@ -48,19 +48,19 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
     items->push_back(FrontEndMenuItem("ButtonJoinGame", 0x35, 0, 0, 0, 0));
     for (int i = 0; i < items->size(); i++) {
         // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 unk_34).
-        Unk_Vec2* v = &(*items)[i].unk_34;
+        Unk_Vec2* v = &(*items)[i].spritePos;
         v->x = 0x5000;
         v->y = 0x2000;
-        (*items)[i].unk_30 = 1;
+        (*items)[i].sprite = 1;
     }
     TextTable* t = textTable;
-    p->unk_00 = textTableFindId(t, "MultiCardTitle");
-    p->unk_04 = 0x34;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_14 = 1;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
+    p->title = textTableFindId(t, "MultiCardTitle");
+    p->backScreen = 0x34;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->wraps = 1;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
 }
 
 BOOL MultiCardPlayMenuScreen::onItemChosen(int i) {

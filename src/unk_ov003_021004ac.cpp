@@ -71,9 +71,9 @@ void MainMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     items->push_back(FrontEndMenuItem("ShopButton", 0x78, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileButton", 0x87, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("OptionsButton", 6, 0, 0, 0, 0));
-    p->unk_10 = 6;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
+    p->shownCount = 6;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
 }
 
 BOOL MainMenuScreen::onItemChosen(int i) {

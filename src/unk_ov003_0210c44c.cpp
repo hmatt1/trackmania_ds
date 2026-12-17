@@ -74,26 +74,26 @@ void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout
     items->push_back(FrontEndMenuItem("ButtonSend", 0x46, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonReceive", 0x47, 0, 0, 0, 0));
     // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 unk_34).
-    Unk_Vec2* v = &(*items)[0].unk_34;
+    Unk_Vec2* v = &(*items)[0].spritePos;
     v->x = 0x5000;
     v->y = 0x2000;
-    (*items)[0].unk_30 = 1;
-    v = &(*items)[1].unk_34;
+    (*items)[0].sprite = 1;
+    v = &(*items)[1].spritePos;
     v->x = 0x5000;
     v->y = 0x2000;
-    (*items)[1].unk_30 = 1;
+    (*items)[1].sprite = 1;
     if (menuStateGetMainMenuItem(menuState) == 2) {
         prevScreen = 0x67;
     } else {
         prevScreen = 0x34;
     }
-    p->unk_04 = prevScreen;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 3;
-    p->unk_18 = FX32_CONST(7);
-    p->unk_1C = FX32_CONST(26);
-    p->unk_14 = 1;
+    p->backScreen = prevScreen;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 3;
+    p->firstY = FX32_CONST(7);
+    p->itemStep = FX32_CONST(26);
+    p->wraps = 1;
 }
 
 BOOL ShareMenuScreen::onItemChosen(int i) {

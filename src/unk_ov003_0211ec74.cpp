@@ -135,7 +135,7 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
             setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9e));
         }
         frontEndMenuScreenClearItems(this);
-        makeItems(&unk_64, &unk_7C);
+        makeItems(&menuItems, &layout);
         makeItemNodes(getTitleMenu(), getItemMenu());
         frontEndMenuScreenUpdateScrollArrows(this);
         frontEndMenuScreenUpdateABButtons(this);
@@ -166,7 +166,7 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
             setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
         }
         frontEndMenuScreenClearItems(this);
-        makeItems(&unk_64, &unk_7C);
+        makeItems(&menuItems, &layout);
         makeItemNodes(getTitleMenu(), getItemMenu());
         frontEndMenuScreenUpdateScrollArrows(this);
         frontEndMenuScreenUpdateABButtons(this);
@@ -181,7 +181,7 @@ void FrontEndSavedTrackScreen::onSelectionChanged(int i) {
 }
 
 void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
-    if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size()) {
+    if (menuItems.size() == 0 || itemRows.size() == 0 || i >= menuItems.size()) {
         nameText->setText("");
         dateText->setText("");
         environmentText->setText("");
@@ -189,14 +189,14 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
         return;
     }
     TextTable* t = textTable;
-    FrontEndMenuItem* e = &unk_64[i];
+    FrontEndMenuItem* e = &menuItems[i];
     s32 kind = (e->unk_14 >> 2) & 7;
     u8 platform = 0;
     char blocks[0x100];
     char date[0x100];
     if ((e->unk_14 & 3) == 1) {
         TrackInfo r;
-        savedTracks->getInfo(e->unk_10, &r);
+        savedTracks->getInfo(e->entryIndex, &r);
         s32 day = r.day;
         s32 month = r.month;
         if (application->getRegion() == 1) {
@@ -206,7 +206,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
         formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
                       Unk_ov003_0211fbb0_text(t, "LoadChallengeLastUpdate"), day, month, r.year, r.hour,
                       r.minute);
-        u32 n = savedTracks->getPieceCount(e->unk_10);
+        u32 n = savedTracks->getPieceCount(e->entryIndex);
         formatString(blocks, 0x100, "%s %u", Unk_ov003_0211fbb0_text(t, "LoadChallengeBlocks"), n);
         platform = r.isPlatform;
     }
@@ -231,7 +231,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
     }
     const char* mode = Unk_ov003_0211fbb0_text(t, modeName);
     formatString(envText, 0x100, "%s >> %s", Unk_ov003_0211fbb0_text(t, envName), mode);
-    nameText->setText((const char*)e->unk_00);
+    nameText->setText((const char*)e->text);
     dateText->setText(date);
     environmentText->setText(envText);
     blocksText->setText(blocks);
@@ -261,20 +261,20 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
         d->getInfo(i, &r);
         memcpy(entryNames[i].unk_00, r.trackName, 12);
         FrontEndMenuItem item(nameOf(i), vf27(), 2, 0, 0, 0);
-        item.unk_10 = i;
+        item.entryIndex = i;
         item.unk_14 = flags;
         items->push_back(item);
     }
 }
 
 void FrontEndSavedTrackScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
-    p->unk_04 = prevScreen;
-    p->unk_08 = 1;
-    p->unk_0C = 0;
-    p->unk_10 = 4;
-    p->unk_18 = 0x21000;
-    p->unk_1C = 0x1a000;
-    p->unk_14 = 0;
+    p->backScreen = prevScreen;
+    p->hasBack = 1;
+    p->backFade = 0;
+    p->shownCount = 4;
+    p->firstY = 0x21000;
+    p->itemStep = 0x1a000;
+    p->wraps = 0;
     s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
         addEntry(items, 0, i);
@@ -289,7 +289,7 @@ void FrontEndSavedTrackScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuI
 }
 
 bool frontEndCompareSavedTracksByName(FrontEndMenuItem a, FrontEndMenuItem b) {
-    if (compareStrings((const char*)a.unk_00, (const char*)b.unk_00) < 0) {
+    if (compareStrings((const char*)a.text, (const char*)b.text) < 0) {
         return 1;
     }
     return 0;
@@ -298,9 +298,9 @@ bool frontEndCompareSavedTracksByName(FrontEndMenuItem a, FrontEndMenuItem b) {
 bool frontEndCompareSavedTracksByDate(FrontEndMenuItem a, FrontEndMenuItem b) {
     SavedTracks* d = savedTracks;
     TrackInfo ra;
-    d->getInfo(a.unk_10, &ra);
+    d->getInfo(a.entryIndex, &ra);
     TrackInfo rb;
-    d->getInfo(b.unk_10, &rb);
+    d->getInfo(b.entryIndex, &rb);
     if (ra.year > rb.year) {
         return 1;
     }

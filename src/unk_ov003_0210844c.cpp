@@ -65,16 +65,17 @@ struct Unk_ov003_02109074_Info {
 //   offers the track chosen in ShareHostScreen and sends it in 0x100-byte pieces (message 0x14),
 //   "NetShareActive"/"NetShareComplete". Was Unk_ov003_02109074.
 struct SendTrackScreen : FrontEndScreen {
-    s32 unk_58;                    // 0 no track, 3 waiting for a client, 4 connecting, 5 sending, 6 done
-    s32 unk_5C;                    // the key (1000, 1001), -1: none
-    u8 unk_60;                     // leaving (waits for the trees to stop moving)
-    Unk_Ptr<MenuNode> unk_64;  // the back button
-    Unk_Ptr<MenuNode> unk_68;
-    Unk_Ptr<TextNode> unk_6C;  // "NetShareHostNone" / "NetShareActive" / "NetShareComplete"
-    Unk_Ptr<TextNode> unk_70;  // "NetShareWaitClients"
-    s32 unk_74;                    // the next piece (twice each, 0..15)
-    s32 unk_78;                    // the sender's number in the pieces
-    s32 unk_7C;                    // frames left to connect
+    // EVIDENCE: updateScreen's switch: 0 no track, 3 waiting for a client, 4 connecting, 5 sending, 6 done. Was unk_58.
+    s32 screenState;
+    s32 chosenKey;  // EVIDENCE: the key (1000, 1001), -1: none, as ReceiveTrackScreen's. Was unk_5C.
+    u8 done;  // EVIDENCE: leaving: updateScreen waits for the trees to stop moving. Was unk_60.
+    Unk_Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17). Was unk_64.
+    Unk_Ptr<MenuNode> bButton;  // EVIDENCE: makeBButton (0x19). Was unk_68.
+    Unk_Ptr<TextNode> statusText;  // EVIDENCE: "NetShareHostNone" / "NetShareActive" / "NetShareComplete". Was unk_6C.
+    Unk_Ptr<TextNode> waitClientsText;  // EVIDENCE: "NetShareWaitClients". Was unk_70.
+    s32 nextPiece;  // EVIDENCE: sendTrackPieces' next piece (twice each, 0..15; piece = nextPiece >> 1). Was unk_74.
+    s32 senderId;  // EVIDENCE: the sender's number in the pieces (high byte of the message's unk_06). Was unk_78.
+    s32 connectTimer;  // EVIDENCE: frames left to connect (180). Was unk_7C.
     u32 unk_80;                    // a bit per player that has answered
     s32 unk_84;
     u16 unk_88;
@@ -95,7 +96,7 @@ struct SendTrackScreen : FrontEndScreen {
 // the share host menu's record (the track to send)
 s32 data_ov003_02126e0c;
 
-SendTrackScreen::SendTrackScreen() : FrontEndScreen(0x46), unk_7C(0) {}
+SendTrackScreen::SendTrackScreen() : FrontEndScreen(0x46), connectTimer(0) {}
 
 SendTrackScreen::~SendTrackScreen() {}
 
@@ -106,12 +107,12 @@ void SendTrackScreen::enter(int arg) {
         return;
     }
     FrontEndScreen::enter(arg);
-    unk_30 = 0;
+    linkIconVisible = 0;
     unk_31 = 1;
     unk_32 = 0;
-    unk_60 = 0;
-    unk_5C = -1;
-    unk_7C = 0;
+    done = 0;
+    chosenKey = -1;
+    connectTimer = 0;
     unk_80 = 1;
     unk_84 = -1;
     unk_88 = 0;
@@ -123,9 +124,9 @@ void SendTrackScreen::enter(int arg) {
         s->setPlayerName(i, name);
     }
     if (has == 0) {
-        unk_64->setVisible(0);
-        unk_58 = 0;
-        unk_6C->setTextByName("NetShareHostNone");
+        aButton->setVisible(0);
+        screenState = 0;
+        statusText->setTextByName("NetShareHostNone");
         return;
     }
     offerTrack();
@@ -133,27 +134,27 @@ void SendTrackScreen::enter(int arg) {
 
 void SendTrackScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
-    unk_70 = (TextNode*)0;
-    unk_6C = (TextNode*)0;
-    unk_64 = (MenuNode*)0;
-    unk_68 = (MenuNode*)0;
+    waitClientsText = (TextNode*)0;
+    statusText = (TextNode*)0;
+    aButton = (MenuNode*)0;
+    bButton = (MenuNode*)0;
 }
 
 void SendTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory* m = uiFactory;
-    unk_2F = 1;
-    unk_30 = 1;
-    unk_30 = 0;
+    linkIconAlways = 1;
+    linkIconVisible = 1;
+    linkIconVisible = 0;
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareHostTitle"));
-    unk_64 = makeAButton(uiSpriteTable, 0x17);
-    b.ptr->addNode(unk_64);
-    unk_68 = makeBButton(uiSpriteTable, 0x19);
-    b.ptr->addNode(unk_68);
-    unk_70 = makeTextByName(m, "NetShareWaitClients", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
-    unk_70->setVisible(0);
-    b.ptr->addNode(toNodePtr(unk_70.ptr));
-    unk_6C = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
-    b.ptr->addNode(toNodePtr(unk_6C.ptr));
+    aButton = makeAButton(uiSpriteTable, 0x17);
+    b.ptr->addNode(aButton);
+    bButton = makeBButton(uiSpriteTable, 0x19);
+    b.ptr->addNode(bButton);
+    waitClientsText = makeTextByName(m, "NetShareWaitClients", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
+    waitClientsText->setVisible(0);
+    b.ptr->addNode(toNodePtr(waitClientsText.ptr));
+    statusText = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
+    b.ptr->addNode(toNodePtr(statusText.ptr));
 }
 
 static void Unk_ov003_0210844c_done(SendTrackScreen* s);
@@ -162,20 +163,20 @@ void SendTrackScreen::updateScreen(int arg) {
     WirelessLayerBase* w = wirelessLayer;
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
-    if (key != -1 && unk_5C == -1) {
-        unk_5C = key;
+    if (key != -1 && chosenKey == -1) {
+        chosenKey = key;
     }
     u32 st = w->getState();
     BOOL lost = st == 3;
-    switch (unk_58) {
+    switch (screenState) {
     case 0:
-        if (unk_60 != 0) {
+        if (done != 0) {
             if (!getItemMenu()->root->isAnyMoving() && !getTitleMenu()->root->isAnyMoving()) {
                 goTo(0x38, 0, 0, 0, 1);
                 return;
             }
-        } else if (unk_5C == 1001) {
-            unk_60 = 1;
+        } else if (chosenKey == 1001) {
+            done = 1;
             getItemMenu()->slideOut(0xc);
             getTitleMenu()->slideOut(0xc);
         }
@@ -186,32 +187,32 @@ void SendTrackScreen::updateScreen(int arg) {
             goTo(0x3c, 2, 0, 0, 1);
             return;
         }
-        if (unk_60 != 0) {
+        if (done != 0) {
             if (!getItemMenu()->root->isAnyMoving() && !getTitleMenu()->root->isAnyMoving()) {
-                if (unk_5C == 1001) {
+                if (chosenKey == 1001) {
                     goTo(0x38, 0, 0, 0, 1);
                     return;
                 }
-                unk_70->setVisible(0);
-                unk_5C = -1;
-                unk_60 = 0;
-                unk_7C = 180;
-                unk_58 = 4;
+                waitClientsText->setVisible(0);
+                chosenKey = -1;
+                done = 0;
+                connectTimer = 180;
+                screenState = 4;
                 return;
             }
         } else {
             WirelessLayerBase* v = wirelessLayer;
-            if (unk_5C == 1001) {
+            if (chosenKey == 1001) {
                 v->end();
-                unk_60 = 1;
+                done = 1;
                 return;
             }
             if (v->getOtherPlayerCount() && v->canRequestStart()) {
                 if (v->requestStart()) {
-                    unk_60 = 1;
+                    done = 1;
                     return;
                 }
-                unk_5C = -1;
+                chosenKey = -1;
                 return;
             }
         }
@@ -221,26 +222,26 @@ void SendTrackScreen::updateScreen(int arg) {
             w->updateGameInfo(1);
             w->refuseChildren();
             s32 n = unk_84;
-            unk_64->setVisible(0);
-            unk_70->setVisible(0);
-            unk_6C->setVisible(1);
-            unk_6C->setTextByName("NetShareActive");
-            unk_74 = 0;
+            aButton->setVisible(0);
+            waitClientsText->setVisible(0);
+            statusText->setVisible(1);
+            statusText->setTextByName("NetShareActive");
+            nextPiece = 0;
             unk_80 = 1;
-            unk_78 = n;
-            unk_60 = 0;
-            unk_5C = -1;
-            unk_58 = 5;
+            senderId = n;
+            done = 0;
+            chosenKey = -1;
+            screenState = 5;
         }
-        unk_7C--;
-        if (unk_7C == 0) {
+        connectTimer--;
+        if (connectTimer == 0) {
             wirelessLayer->end();
             goTo(0x3c, 2, 0, 0, 1);
             return;
         }
         break;
     case 5:
-        if (unk_60 != 0) {
+        if (done != 0) {
             if (lost) {
                 if (!getItemMenu()->root->isAnyMoving() && !getTitleMenu()->root->isAnyMoving()) {
                     goTo(0x38, 0, 0, 0, 1);
@@ -248,8 +249,8 @@ void SendTrackScreen::updateScreen(int arg) {
                 }
             }
         } else {
-            if (unk_5C == 1001) {
-                unk_60 = 1;
+            if (chosenKey == 1001) {
+                done = 1;
                 getItemMenu()->slideOut(0xc);
                 getTitleMenu()->slideOut(0xc);
                 w->end();
@@ -291,13 +292,13 @@ void SendTrackScreen::offerTrack() {
     memcpy(info.unk_00, d.trackName, sizeof(info.unk_00));
     info.unk_0B = 1;
     w->startParent(0, 0, name, &info, 0xe);
-    unk_70->setVisible(1);
-    unk_64->setVisible(0);
+    waitClientsText->setVisible(1);
+    aButton->setVisible(0);
     unk_32 = 1;
-    unk_5C = -1;
-    unk_60 = 0;
-    unk_30 = 1;
-    unk_58 = 3;
+    chosenKey = -1;
+    done = 0;
+    linkIconVisible = 1;
+    screenState = 3;
 }
 
 // Sends the next piece of the track (each twice; message 0x14) and takes the answers (message 0x15). TRUE when the
@@ -315,7 +316,7 @@ BOOL SendTrackScreen::sendTrackPieces() {
         saveScreenShowResult(error, 1, 5, 3);
         return FALSE;
     }
-    int n = size - (unk_74 >> 1) * 0x100;
+    int n = size - (nextPiece >> 1) * 0x100;
     if (n < 0) {
         n = 0;
     }
@@ -323,18 +324,18 @@ BOOL SendTrackScreen::sendTrackPieces() {
         n = 0x100;
     }
     msg.unk_00 = 0x14;
-    if ((unk_74 & 1) == 0) {
+    if ((nextPiece & 1) == 0) {
         msg.unk_04 = size;
         msg.unk_08 = 0;
-        msg.unk_06 = (unk_74 >> 1) | (unk_78 << 8);
+        msg.unk_06 = (nextPiece >> 1) | (senderId << 8);
         if (n != 0) {
-            memcpy(msg.unk_09, data + (unk_74 >> 1) * 0x100, n);
+            memcpy(msg.unk_09, data + (nextPiece >> 1) * 0x100, n);
         }
         networkLink->send(&msg, sizeof(msg), 0);
     }
-    unk_74++;
-    if (unk_74 > 15) {
-        unk_74 = 0;
+    nextPiece++;
+    if (nextPiece > 15) {
+        nextPiece = 0;
     }
     s32* ans;
     // REVISIT: the size is a u16 here (sp+2), as it is passed.
@@ -353,14 +354,14 @@ BOOL SendTrackScreen::sendTrackPieces() {
 // The track is sent: shows "NetShareComplete" and the back button.
 // REVISIT: vf7's block, defined last so that its string is pooled first (as the ROM has it); inlined into vf7.
 static void Unk_ov003_0210844c_done(SendTrackScreen* s) {
-    s->unk_30 = 0;
+    s->linkIconVisible = 0;
     s->unk_32 = 0;
     wirelessLayer->end();
-    s->unk_6C->setTextByName("NetShareComplete");
-    s->unk_5C = -1;
-    s->unk_58 = 6;
-    s->unk_64->setVisible(1);
-    s->unk_68->setVisible(0);
+    s->statusText->setTextByName("NetShareComplete");
+    s->chosenKey = -1;
+    s->screenState = 6;
+    s->aButton->setVisible(1);
+    s->bButton->setVisible(0);
 }
 
 #include <nitro/code32.h>

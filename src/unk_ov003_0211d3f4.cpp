@@ -179,7 +179,7 @@ void ShopSkinListScreen::update(int arg) {
         }
         break;
     }
-    if (unk_20 != 0) {
+    if (cyclesTopBackground != 0) {
         cycleTopBackground();
     }
     updateSkinView();
@@ -187,7 +187,7 @@ void ShopSkinListScreen::update(int arg) {
 
 void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     ShopListScreen::makeMenus(a, b);
-    unk_7C.unk_0C = 2;
+    layout.backFade = 2;
 }
 
 void ShopSkinListScreen::enter(int arg) {

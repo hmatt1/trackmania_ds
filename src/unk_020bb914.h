@@ -34,23 +34,25 @@ enum MenuItemTarget { Unk_020bb9d0_04_0 };
 //   such as "YesButtonText", "CustomDataDeleteButton", and the state it leads to; updateScreen goes there on
 //   confirm). Was Unk_020bb9d0.
 struct MenuItem {
-    const char* unk_00;
-    MenuItemTarget unk_04;
-    s32 unk_08;  // 1 or 2: which sound vf7 plays
-    u8 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    u8 unk_18;
-    MenuItemText unk_19;
+    const char* text;  // EVIDENCE: the name's text (textTable), makeItemNode's text. Was unk_00.
+    MenuItemTarget target;  // EVIDENCE: the state goTo goes to on confirm (152: none). Was unk_04.
+    s32 fade;  // EVIDENCE: goTo's b on confirm (2 to white, 1 to black). Was unk_08.
+    u8 changesMode;  // EVIDENCE: goTo's d is 1 or 2 (switchMode) when set, else 0 (setNextState). Was unk_0C.
+    s32 entryIndex;  // EVIDENCE: SavedTrackScreen: the savedTracks record (getInfo, getPieceCount). Was unk_10.
+    // EVIDENCE: SavedTrackScreen: bits 0..1 the kind (1 a saved track), bits 2..4 1 << environment (envFilter).
+    //   Was unk_14.
+    s32 entryFlags;
+    u8 hasExtraText;  // EVIDENCE: addItemSprites adds the second text when set. Was unk_18.
+    MenuItemText extraText;  // EVIDENCE: that text. Was unk_19.
     // The ROM copies an item member by member with a generated copy constructor (0x020ca1d8 out of line; inlined in
     // the base's push_back copies 0x020b94b8 and 0x020bbedc) and passes items by value as the address of a temporary:
     // some member has a user copy constructor. The positions are the game's vector class, which has one.
     // REVISIT: any one of the three as Unk_Vec2 gives the ROM's code; that all three are is not shown by the code.
-    Unk_Vec2 unk_28;  // where the item's own text (unk_19) goes
-    s32 unk_30;       // a sprite's number (0: none)
-    Unk_Vec2 unk_34;  // and its place
-    s32 unk_3C;       // a second sprite
-    Unk_Vec2 unk_40;
+    Unk_Vec2 extraTextPos;  // EVIDENCE: where addItemSprites puts extraText. Was unk_28.
+    s32 sprite;       // EVIDENCE: a sprite entry addItemSprites adds (0: none). Was unk_30.
+    Unk_Vec2 spritePos;  // EVIDENCE: and its place. Was unk_34.
+    s32 sprite2;       // EVIDENCE: a second sprite entry (0: none). Was unk_3C.
+    Unk_Vec2 sprite2Pos;  // EVIDENCE: and its place. Was unk_40.
 
     MenuItem(const char* name, s32 a, s32 b, u8 c);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.
@@ -69,8 +71,9 @@ struct MenuNode;
 struct TextNode;
 // EVIDENCE: MenuItemNodes: the nodes made for one shown item (unk_70's element). Was Unk_020bb914_70.
 struct MenuItemNodes {
-    Unk_Ptr<MenuNode> unk_00;  // the item's node
-    Unk_Ptr<TextNode> unk_04;  // its text
+    Unk_Ptr<MenuNode> node;  // EVIDENCE: the row's node (makeItemNode; its id is the item's index). Was unk_00.
+    Unk_Ptr<TextNode> text;  // EVIDENCE: the item's text, the node's child (makeItemNode). Was unk_04.
+    // NOTE: sprite entry 148 (addItemSprites); updateScreen and makeItemNodes hide it on the last row shown.
     Unk_Ptr<MenuNode> unk_08;
 };
 
@@ -78,15 +81,17 @@ struct MenuItemNodes {
 // EVIDENCE: MenuItemLayout: how the items are laid out (shown count, first y, step; title, back state), makeItems'
 //   second argument. Was Unk_020bb914_15.
 struct MenuItemLayout {
-    s32 unk_00;  // a text's number (-1: none), shown as the title
-    s32 unk_04;
-    u8 unk_08;
-    s32 unk_0C;
-    u32 unk_10;  // how many items are shown at once
-    u8 unk_14;
-    fx32 unk_18;  // the first item's y
-    fx32 unk_1C;  // the step between items (0: the height left divided by unk_10)
-    fx32 unk_20;
+    s32 title;  // EVIDENCE: a text's number (-1: none) makeMenus shows in the title menu (makeFittedText). Was unk_00.
+    s32 backScreen;  // EVIDENCE: updateScreen goes there on back (goTo's a; 152: none, no B button). Was unk_04.
+    u8 hasBack;  // EVIDENCE: makeABButtons makes the B button when set. Was unk_08.
+    s32 backFade;  // EVIDENCE: goTo's b on back (2 white, 1 black). Was unk_0C.
+    u32 shownCount;  // EVIDENCE: how many item rows makeItemNodes makes (more scroll). Was unk_10.
+    // EVIDENCE: the list wraps: makeItemNode sets the rows' MenuNode::wraps when all items are shown (and makeMenus
+    //   then hides the arrows); FrontEndMenuItemLayout's twin makes the up/down keys wrap. Was unk_14.
+    u8 wraps;
+    fx32 firstY;  // EVIDENCE: the first row's y (makeItemNodes). Was unk_18.
+    fx32 itemStep;  // EVIDENCE: the step between rows (0: the height left divided by shownCount). Was unk_1C.
+    fx32 itemRightX;  // EVIDENCE: the rows' right edge (a row's x is it minus the text's width). Was unk_20.
     u8 unk_24;
     u8 unk_25;
     s32 unk_28;
@@ -111,19 +116,27 @@ struct MenuItemLayout {
 struct MenuScreen : GameState {
     u32 selected;  // the item the pad is on (0x020b8b6c). EVIDENCE: selected (updateScreen). Was unk_10.
     s32 prevScreen;  // EVIDENCE: prevScreen: enter(arg) keeps the state it was entered from (unless 81/117). Was unk_14.
-    u8 unk_18;
-    u8 unk_19;
-    u8 unk_1A;  // set by the race result screens (src/unk_020bdbf0.cpp) for a new record
+    // EVIDENCE: enter sets the top/bottom cells' sprite palettes (setSpritePalette of topScreenCells/bottomScreenCells)
+    //   when set (as when entered from 86). Was unk_18.
+    u8 setCellPalettes;
+    // EVIDENCE: enter sets it in race modes 6/7: the menus and backgrounds go on the other screens, cyclePalette writes
+    //   the sub screen's palette. Was unk_19.
+    u8 screensSwapped;
+    // EVIDENCE: update starts the save screen (saveScreenStart) instead of switchMode; set by the race result screens
+    //   (src/unk_020bdbf0.cpp) for a new record. Was unk_1A.
+    u8 saveOnLeave;
+    // NOTE: makeABButtons' A button sprite in modes 6/7: 24 when set, else 23 (EditorTestResultScreen sets it).
     u8 unk_1B;
 #ifndef UNK_020BB914_OWN
-    u32 unk_1C;
-    u32 unk_20;
-    MenuNode* unk_24;  // the race result screens (src/unk_020bdbf0.cpp) hide them (0x0208c4d8)
-    MenuNode* unk_28;
+    // The fields from here are named in the full layout (src/unk_020b8b00.cpp, UNK_020BB914_OWN_FIELDS).
+    u32 upArrow;  // See src/unk_020b8b00.cpp. Was unk_1C.
+    u32 downArrow;  // See src/unk_020b8b00.cpp. Was unk_20.
+    MenuNode* aButton;  // See src/unk_020b8b00.cpp; the race result screens hide it (0x0208c4d8). Was unk_24.
+    MenuNode* bButton;  // See src/unk_020b8b00.cpp. Was unk_28.
     u8 unk_2C[0x64 - 0x2c];
-    MenuItems unk_64;
-    std::vector<MenuItemNodes> unk_70;  // the nodes of the items shown; SavedTrackScreen reads its size
-    u8 unk_7C;
+    MenuItems menuItems;  // See src/unk_020b8b00.cpp. Was unk_64.
+    std::vector<MenuItemNodes> itemRows;  // See src/unk_020b8b00.cpp; SavedTrackScreen reads its size. Was unk_70.
+    u8 fadeInAllPlanes;  // See src/unk_020b8b00.cpp. Was unk_7C.
     u8 unk_7D[0xb4 - 0x7d];
 #else
     // The base's own object (src/unk_020b8b00.cpp) sees the full layout; the same bytes.
@@ -198,8 +211,8 @@ struct MenuScreen : GameState {
     Unk_Ptr<Menu> getItemMenu();
 #else
     // REVISIT: inline (ARM copies after their first callers).
-    Unk_Ptr<Menu> getTitleMenu() { return unk_80; }
-    Unk_Ptr<Menu> getItemMenu() { return unk_84; }
+    Unk_Ptr<Menu> getTitleMenu() { return titleMenu; }
+    Unk_Ptr<Menu> getItemMenu() { return itemMenu; }
 #endif
     // vf6 calls it with the two counted pointers (0x80, 0x84) as vf2 calls vf26.
 #ifndef UNK_020BB914_OWN

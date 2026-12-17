@@ -89,7 +89,7 @@ ShopBlocksStadiumScreen::~ShopBlocksStadiumScreen() {}
 
 void ShopBlocksStadiumScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7b;
+    p->backScreen = 0x7b;
     s32 n = progression->blockCounts[0];
     for (int i = 0; i < n; i++) {
         addShopItem(items, 1, i);
@@ -115,7 +115,7 @@ ShopBlocksDesertScreen::~ShopBlocksDesertScreen() {}
 
 void ShopBlocksDesertScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7b;
+    p->backScreen = 0x7b;
     s32 n = progression->blockCounts[1];
     for (int i = 0; i < n; i++) {
         addShopItem(items, 1, i);
@@ -141,7 +141,7 @@ ShopBlocksRallyScreen::~ShopBlocksRallyScreen() {}
 
 void ShopBlocksRallyScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
-    p->unk_04 = 0x7b;
+    p->backScreen = 0x7b;
     s32 n = progression->blockCounts[2];
     for (int i = 0; i < n; i++) {
         addShopItem(items, 1, i);

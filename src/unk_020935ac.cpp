@@ -41,7 +41,7 @@ struct ModeSwitchState : GameState {
 
 // EVIDENCE: see src/unk_02042600.h. Was Unk_02093828::Unk_02093828.
 TrackInfo::TrackInfo()
-    : lapCount(1), isPlatform(0), authorRetries(0xff), pieceCount(0), environment((Unk_02093828_04)0), timeOfDay(1), unk_0C(0), authorTime(0), year(0),
+    : lapCount(1), isPlatform(0), authorRetries(0xff), pieceCount(0), environment((Unk_02093828_04)0), timeOfDay(1), difficulty(0), authorTime(0), year(0),
       month(0), day(0), hour(0), minute(0), second(0), goldTime(0), silverTime(0), bronzeTime(0), goldRetries(0xff),
       silverRetries(0xff), bronzeRetries(0xff) {
     trackName[0] = 0;
@@ -53,7 +53,7 @@ void TrackInfo::setup(u8 a, u8 b, s32 c, s32 d, s32 e) {
     pieceCount = b;
     environment = (Unk_02093828_04)c;
     timeOfDay = d;
-    unk_0C = e;
+    difficulty = e;
 }
 
 // Member by member, the two names with memcpy: the implicit copy (`*this = other`) copies them with the source
@@ -66,7 +66,7 @@ void TrackInfo::copyFrom(const TrackInfo& other) {
     pieceCount = other.pieceCount;
     environment = other.environment;
     timeOfDay = other.timeOfDay;
-    unk_0C = other.unk_0C;
+    difficulty = other.difficulty;
     authorTime = other.authorTime;
     memcpy(trackName, other.trackName, sizeof(trackName));
     memcpy(authorName, other.authorName, sizeof(authorName));

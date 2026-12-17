@@ -22,7 +22,7 @@ extern "C" Unk_Ptr<MenuNode> toNodePtr(TextNode* p) {
 static inline fx32 Unk_0208f1e8_height(const Unk_Ptr<Font>& f) { return f->lineHeight; }
 
 ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact, fx32 unused)
-    : MenuNode(x, y, width, 0x20000, id), choice(0), unk_B4(0), unk_B5(0), unk_B6(0), unk_B7(1) {
+    : MenuNode(x, y, width, 0x20000, id), choice(0), leftPressed(0), arrowHeld(0), wasSelected(0), disabledPalette(1) {
     choices.reserve(count);
     int leftKind;
     int rightKind;
@@ -120,7 +120,7 @@ void ChoiceNode::addChoice(const char* s) {
 }
 
 s32 ChoiceNode::update() {
-    unk_B6 = state == 1;
+    wasSelected = state == 1;
     s32 result = MenuNode::update();
     if (inputEnabled == 0) {
         leftArrow->setVisible(0);
@@ -142,7 +142,7 @@ s32 ChoiceNode::update() {
         active = false;
     }
     if (result == 1008) {
-        if (unk_B5 == 0 && choices.size() != 0) {
+        if (arrowHeld == 0 && choices.size() != 0) {
             if (choice == 0) {
                 choice = choices.size() - 1;
             } else {
@@ -151,13 +151,13 @@ s32 ChoiceNode::update() {
             show();
             leftArrow->activate();
         }
-        unk_B4 = 1;
+        leftPressed = 1;
         leftArrow->showPressedCells();
         active = true;
-        unk_B5 = 1;
+        arrowHeld = 1;
         result = id;
     } else if (result == 1009) {
-        if (unk_B5 == 0 && choices.size() != 0) {
+        if (arrowHeld == 0 && choices.size() != 0) {
             if (choice == choices.size() - 1) {
                 choice = 0;
             } else {
@@ -166,18 +166,18 @@ s32 ChoiceNode::update() {
             show();
             rightArrow->activate();
         }
-        unk_B4 = 0;
+        leftPressed = 0;
         rightArrow->showPressedCells();
         active = true;
-        unk_B5 = 1;
+        arrowHeld = 1;
         result = id;
     } else {
-        if (unk_B5 != 0) {
+        if (arrowHeld != 0) {
             active = true;
             selectDescendant(Unk_Ptr<MenuNode>(this));
-            unk_B5 = 0;
+            arrowHeld = 0;
         }
-        unk_B4 = 0;
+        leftPressed = 0;
     }
     if (active) {
         Input* in = inputDevice;
@@ -230,8 +230,8 @@ void ChoiceNode::navigate(u32 key) {
 
 void ChoiceNode::activate() {
     MenuNode::activate();
-    // REVISIT: the ROM tests unk_B6 after the call and does nothing either way.
-    if (unk_B6 != 0) {
+    // REVISIT: the ROM tests wasSelected after the call and does nothing either way.
+    if (wasSelected != 0) {
         return;
     }
 }
@@ -250,9 +250,9 @@ void ChoiceNode::func_0208e9fc(bool a, u8 b) {
     if (!a) {
         b = 0;
     }
-    unk_B7 = b;
-    label->setPaletteOffset(unk_B7);
-    valueText->setPaletteOffset(unk_B7);
+    disabledPalette = b;
+    label->setPaletteOffset(disabledPalette);
+    valueText->setPaletteOffset(disabledPalette);
 }
 
 // EVIDENCE: setVisible(0) on both arrows. Was func_0208e9e0.

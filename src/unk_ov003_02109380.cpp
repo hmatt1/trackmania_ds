@@ -64,11 +64,11 @@ void NetworkWarningScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void NetworkWarningScreen::enter(int arg) {
     if (arg == 0x43) {
-        unk_24.x = FX32_CONST(120);
-        unk_24.y = FX32_CONST(148);
+        linkIconPos.x = FX32_CONST(120);
+        linkIconPos.y = FX32_CONST(148);
     } else {
-        unk_24.x = FX32_CONST(120);
-        unk_24.y = FX32_CONST(171);
+        linkIconPos.x = FX32_CONST(120);
+        linkIconPos.y = FX32_CONST(171);
     }
     FrontEndScreen::enter(arg);
     unk_5C = networkLink->getPlayerMask();

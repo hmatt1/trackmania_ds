@@ -26,18 +26,22 @@ enum FrontEndMenuItemTarget { Unk_020d1c4c_04_0 };
 // EVIDENCE: FrontEndMenuItem: an item of FrontEndMenuScreen's list, overlay 3's twin of MenuItem (the menus'
 //   makeItems push_back it: "QuickRaceButton" leading to 0x5b, ...). Was Unk_020d1c4c.
 struct FrontEndMenuItem {
-    u32 unk_00;  // the text (0x021111e0: the name's text through textTable)
-    FrontEndMenuItemTarget unk_04;  // what the item leads to
-    u32 unk_08;
-    u8 unk_0C;
-    s32 unk_10;  // an index into savedTracks's records (src/unk_020c5d20.cpp)
+    u32 text;  // EVIDENCE: the name's text (0x021111e0, through textTable), makeItemNode's text. Was unk_00.
+    FrontEndMenuItemTarget target;  // EVIDENCE: the state goTo goes to on confirm (152, 149: none). Was unk_04.
+    u32 fade;  // EVIDENCE: goTo's b on confirm (2 to white, 1 to black), as MenuItem::fade. Was unk_08.
+    u8 changesMode;  // EVIDENCE: goTo's d is 1 (switchMode) when set, as MenuItem::changesMode. Was unk_0C.
+    // EVIDENCE: the index of what the item stands for: a savedTracks record (src/unk_020c5d20.cpp, src/unk_ov003_0211ec74.cpp),
+    //   a shop entry (src/unk_ov003_02117fd0.cpp: item i), the constructor's e; as MenuItem::entryIndex. Was unk_10.
+    s32 entryIndex;
+    // NOTE: per screen: the saved-track lists' kind (bits 0..1) and 1 << environment (bits 2..4); the shop's id
+    //   (setItem's second argument); cf7e8 reads it >> 3.
     s32 unk_14;
-    u32 unk_18;
-    u8 unk_1C;
-    u8 unk_1D[10];
-    Unk_Vec2 unk_28;  // the item's text's place (src/unk_ov003_02117fd0.cpp)
-    u32 unk_30;       // a sprite's number (src/unk_ov003_02100c3c.cpp)
-    Unk_Vec2 unk_34;  // and its place
+    u32 sprite2;  // EVIDENCE: a sprite entry addItemSprites adds at data_ov003_02126e60 (0: none). Was unk_18.
+    u8 hasExtraText;  // EVIDENCE: addItemSprites adds extraText when set, as MenuItem's. Was unk_1C.
+    u8 extraText[10];  // EVIDENCE: that text. Was unk_1D.
+    Unk_Vec2 extraTextPos;  // EVIDENCE: where addItemSprites puts extraText. Was unk_28.
+    u32 sprite;       // EVIDENCE: a sprite entry addItemSprites adds (0: none). Was unk_30.
+    Unk_Vec2 spritePos;  // EVIDENCE: and its place. Was unk_34.
 
     // 0x021111e0 (overlay 3, Thumb): unk_14, unk_1C and unk_28..unk_38 are set to 0.
     FrontEndMenuItem(const char* name, u32 a, u32 b, u32 c, u8 d, s32 e);

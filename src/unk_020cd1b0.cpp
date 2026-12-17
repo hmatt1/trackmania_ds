@@ -118,7 +118,7 @@ inline const char* func_020cdb4c_text(const char* name) {
 }
 
 OverwriteQueryScreen::OverwriteQueryScreen() : MenuScreen(0x77), choice(2), confirmOverwrite(1), hasEntry(0) {
-    unk_7C = 1;
+    fadeInAllPlanes = 1;
 }
 
 void OverwriteQueryScreen::enter(int arg) {
@@ -216,12 +216,12 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void OverwriteQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->unk_10 = 2;
-    p->unk_18 = 0x3b000;
-    p->unk_1C = 0x1a000;
-    p->unk_04 = prevScreen;
-    p->unk_08 = 1;
-    p->unk_0C = 2;
+    p->shownCount = 2;
+    p->firstY = 0x3b000;
+    p->itemStep = 0x1a000;
+    p->backScreen = prevScreen;
+    p->hasBack = 1;
+    p->backFade = 2;
     items->push_back(MenuItem("CustomDataDeleteButton", 0x51, 2, 0));
     items->push_back(MenuItem("CustomDataOverwriteButton", confirmOverwrite ? 0x51 : 0x98, 2, 0));
 }

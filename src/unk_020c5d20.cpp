@@ -116,7 +116,7 @@ void LoadChallengeScreen::enter(int arg) {
     FrontEndSavedTrackScreen::enter(arg);
     if ((arg != 103 && arg != 92) || arg == 104) {
         prevScreen = 92;
-        unk_7C.unk_04 = prevScreen;
+        layout.backScreen = prevScreen;
     }
 }
 
@@ -126,15 +126,15 @@ void LoadChallengeScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 BOOL LoadChallengeScreen::onItemChosen(int i) {
-    FrontEndMenuItem* it = &unk_64[i];
-    raceSetup->trackNumber = it->unk_10;
+    FrontEndMenuItem* it = &menuItems[i];
+    raceSetup->trackNumber = it->entryIndex;
     TrackInfo rec;
-    savedTracks->getInfo(it->unk_10, &rec);
+    savedTracks->getInfo(it->entryIndex, &rec);
     MenuState* o = menuState;
     menuStateSetDifficulty(o, 6);
     menuStateSetEnvironment(o, rec.environment);
     menuStateSetTimeOfDay(o, rec.timeOfDay);
-    menuStateSetTrack(o, it->unk_10);
+    menuStateSetTrack(o, it->entryIndex);
     return TRUE;
 }
 
