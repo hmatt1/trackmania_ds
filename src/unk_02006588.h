@@ -46,8 +46,15 @@ struct RaceState : GameState {
     s32 unk_10;
     u8 countdownRunning;  // EVIDENCE: update runs updateCountdown while it is set; the countdown clears it at 0. Was unk_14.
     s32 countdownStep;  // EVIDENCE: the countdown's last light (-1 none, 0..3), so each sound plays once. Was unk_18.
-    s32 lapsLeft;  // EVIDENCE: restart sets it to the race's lap count (unk_24AC); onFinishLine counts it down, 0 ends the race. Was unk_1C.
-    u8 unk_20;
+    // EVIDENCE: restart sets it to the race's lap count (unk_24AC); onFinishLine counts it down, 0 ends the race. Was
+    //   unk_1C. Session 20261217-133725 (StadiumB1, 3 laps; the driver's watch of RaceState+0x1c): 3, then 2 at f12373,
+    //   1 at f13591, 0 at f14875 (raceHudOnFinish f14873); 3 again after the restart (f15153).
+    s32 lapsLeft;
+    // EVIDENCE: on a multilap track onFinishLine ignores the first finish-line crossing while it is set (clears it and
+    //   returns): the car starts on the start/finish piece. Set by the constructor, enter and a restart from the start
+    //   (or with no checkpoint passed). Session 20261217-133725 (the driver's watch of RaceState+0x20): 1 after the
+    //   restart (raceTrackRestart f15150, seen f15153), cleared at f15157 by the first crossing. Was unk_20.
+    u8 skipFinishLine;
     u8 finished;  // EVIDENCE: set when the last lap or checkpoint is done (with 0x0211d078 on the HUD); update stops. Was unk_21.
     u8 unk_22;
     // EVIDENCE: the subclasses' canRestart returns it (QuickRace, PlatformRace, RaceModeRace, EditorTestDrive; as

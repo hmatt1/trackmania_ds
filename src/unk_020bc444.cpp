@@ -20,6 +20,18 @@
 // REVISIT: this order of definition gives the ROM's order of the two tables and of their strings in the pool.
 // EVIDENCE: cheatCodes: the ten-character names findCheat matches; the name entry (src/unk_ov003_0211c938.cpp) shows
 //   "CheatUnlockMsgTracks" / "Blocks" / "Skins" / "Coppers" for codes 1..4. Was data_020e3268.
+//   The codes by index (findCheat's result, the bit setCheat sets in Progression::cheats, what the code then does):
+//     1 "TR4KMAN14C"  tracks: bit 1 (2): isRaceLocked, isDifficultyLocked, isEnvironmentLocked and the platform and
+//                     puzzle tests report nothing locked (cheats & 2);
+//     2 "BL0CKR0K3R"  blocks: bit 2 (4): isBlockLocked reports none locked (cheats & 4);
+//     3 "C4RM3K4N1C"  skins: bit 3 (8): isSkinLocked reports none locked (cheats & 8);
+//     4 "M1LL10N41R"  coppers: bit 4 (0x10), ProfileProgress reports 99999 coppers (isCheatOn(.., 4));
+//     5 "AK18319970", 6 "AM26041999": the name entry shows a developer's message instead (bits 5, 6 set, no unlock).
+//   Index 0 "nonenoneno" is never matched (findCheat starts at 1). Workbench session 20261217-130435: the four codes
+//   typed in this order on the profile name entry (NameEntryScreen::checkName -> findCheat -> setCheat) set
+//   Progression::cheats (0x02223558 + 4) 0 -> 2 (setCheat f8035; read back f8095), -> 6 (f8913), -> 0xe (f9448), -> 0x1e (f9983); after
+//   BL0CKR0K3R the message screen read "All Track Blocks have been unlocked. Saving has now been disabled." and
+//   "Restart your Nintendo DS system to de-activate this cheat." (CheatUnlockMsgBlocks, CheatUnlockMsgReboot).
 // EVIDENCE: difficultyNames: the names the scripts' difficulty column is matched against (first four characters).
 //   Was data_020e324c.
 static const char* cheatCodes[] = {"nonenoneno", "TR4KMAN14C", "BL0CKR0K3R", "C4RM3K4N1C",
@@ -562,6 +574,7 @@ BOOL isCheatOn(Progression* p, int n) {
 // The index of a code (1..6), 0 if it is none of them.
 // EVIDENCE: findCheat: the index of a name in cheatCodes; the name entry calls it on the typed name and passes the result to
 //   setCheat. Was func_020bc450.
+//   Session 20261217-130435: called only by NameEntryScreen::checkName, 4 times (f8035..9983), once per code typed.
 int findCheat(Progression* p, const char* s) {
     for (int i = 1; i < 7; i++) {
         if (strncmp(cheatCodes[i], s, 10) == 0) {
@@ -572,6 +585,8 @@ int findCheat(Progression* p, const char* s) {
 }
 
 // EVIDENCE: setCheat: sets Progression::cheats bit n (the name entry, after findCheat). Was func_020bc444.
+//   Session 20261217-130435: called only by NameEntryScreen::checkName (f8035, f8913, f9448, f9983, codes 1..4); its
+//   store (pc 0x020bc44c) made cheats 2 -> 6 -> 0xe -> 0x1e.
 void setCheat(Progression* p, int n) {
     p->cheats |= 1 << n;
 }

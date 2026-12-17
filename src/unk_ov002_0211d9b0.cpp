@@ -457,6 +457,9 @@ s32 cameraManagerGetChosenKind(CameraManager* self) {
 
 // EVIDENCE: sets switchEnabled; callers clear it before switching to kinds 4 and 5 and set it back after. Was
 //   func_ov002_0211d9b0.
+//   R2's sessions: LocalPlayer::update clears it for the loop camera (kind 3) and sets it back after the loop
+//   (20261217-131449, f12382 and f12671); also EditorTestDrive::startTestDrive/update, TrackEditor::enter,
+//   RaceModeRace::update at the finish (20261217-133725 f14873) and RaceState::restart (f15151).
 void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow) {
     self->switchEnabled = allow;
 }

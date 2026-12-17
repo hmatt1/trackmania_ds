@@ -752,6 +752,12 @@ void CarPhysics::applySuspension() {
 //   Gearbox::update. Was func_020a32a4.
 //   Workbench sessions 20261123-000950, 20261210-141258/141300: called only by CarPhysics::update (3819 times, every
 //   car step of the races), and calls Gearbox::update exactly once each time.
+//   Speed trap path, workbench session 20261217-135014 (test car standing on a speed trap block, CarPhysics at
+//   0x0223b168; speedTrapTorque read as 3481, the vehicle's "SpeedTrapTorque"): after CarPhysics::reset (f10977,
+//   torqueScale 4096) its pc 0x020a34fc writes torqueScale 4096 -> 3481 -> 2958 -> 2514 -> ... -> 357 (x 3481/4096 a
+//   step, f10977..10978); the drive stays the speedTrapDrive captured on the first touch (0, the car stood still).
+//   In the full test run (no trap under the car) the plain throttle path writes drive 0/4096 (pc 0x020a348c/
+//   0x020a3548, f11355..).
 void CarPhysics::updateSteeringAndThrottle() {
     if (!useSpringSteering) {
         if (steerInput > steering) {
@@ -1511,6 +1517,10 @@ void CarPhysics::collideCorner(int i, const FxVec3& p) {
 //   Workbench session 20261123-000950: the SURFACE_SPEED_BOOST branch ran 4 times (f4259..5229; its playSound is the
 //   function's only AudioManager::playSound call); carRumbleOnBrake 23 times. The speed trap and loop flags leave no
 //   call to see; clearSpeedTrap ran at both checkpoints (localPlayerPassCheckpoint, f5560, f5781).
+//   Workbench session 20261217-135014 (editor, test car on a speed trap block, CarPhysics at 0x0223b168): at f10977
+//   CarPhysics::reset clears onSpeedTrap (1 -> 0) and this sets it again (pc 0x020a09f8, wheels on 8); the speed trap
+//   path of updateSteeringAndThrottle then scales torqueScale. Session 20261217-131449 (StadiumB3's loop): surface 9
+//   from f12382, onLoopDeLoop read by LocalPlayer::update (loop camera on f12382, off f12671).
 void CarPhysics::updateSurface() {
     s32 best = -1;
     u8 f4 = 0;

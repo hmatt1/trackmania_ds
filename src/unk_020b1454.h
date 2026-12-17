@@ -55,6 +55,10 @@ struct Speedometer {
 //   Workbench session 20261123-000950: update ran from raceHudUpdate every race frame (3279) but redrew the lap
 //   digits only at f2718 and f2821 (after raceHudReset's reset); the first finish-line pass (RaceState::onFinishLine,
 //   f6010) ended the race (raceHudOnFinish), so lapsLeft went 1 -> 0 and the lap shown never changed: a one-lap race.
+//   Workbench session 20261217-133725 (StadiumB1, 3 laps): update redrew the lap at each lap change (lapsLeft 3 -> 2
+//   f12373, -> 1 f13591; _s32_div_f/_dflt only then, f12372..), reading lapsLeft itself; setLapCount never ran during
+//   the race, only from reset (raceHudReset after the finish f14991 and the restart f15226) and setLaps (inlined in
+//   raceHudShowTop / raceHudSetMenuOpen, f15152..15225).
 struct LapCounter {
     typedef Visual2dSprite::H H;
 
@@ -67,7 +71,10 @@ struct LapCounter {
 
     LapCounter();
     ~LapCounter();
-    void setLapCount(u32 n);    // EVIDENCE: RaceHud::setLaps passes raceTrack->lapCount. Was func_020b179c.
+    // EVIDENCE: RaceHud::setLaps passes raceTrack->lapCount; it stores lapCount and lays out the count's digits and
+    //   the separator (redrawing the lap if one is shown). Was func_020b179c. Session 20261217-133725: only on
+    //   reset/restart and the HUD's show, never per lap.
+    void setLapCount(u32 n);
     void update();              // Was func_020b19b8.
     void reset();               // EVIDENCE: lap = -1, redraws. Was func_020b1adc.
     void setShown(u8 show);     // Was func_020b1aec.

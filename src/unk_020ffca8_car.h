@@ -17,6 +17,10 @@
 //   does on 7, 8 and 9 what those names say (torqueScale = speedBoostTorque, speedTrapTorque, gravity toward the
 //   track; naming batch 4, docs/2026-12-09_object_020a0330_notes.md). Was Unk_020ffca8_SurfaceType (moved here from
 //   src/unk_020a863c.cpp).
+//   Workbench sessions (R2): 20261217-135014: the editor's test car dropped on a speed trap block has all four
+//   wheels on 8 (f10817, the driver's wheel read) and CarPhysics::onSpeedTrap set; its torqueScale then shrinks by
+//   speedTrapTorque each step (f10977..10978). 20261217-131449 (StadiumB3's loop): wheels on 9 from f12382, when
+//   LocalPlayer::update turns the loop camera on (onLoopDeLoop), off again after the loop (f12659..12671).
 enum SurfaceType {
     SURFACE_TARMAC,
     SURFACE_GRASS,

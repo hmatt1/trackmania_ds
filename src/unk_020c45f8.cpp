@@ -61,6 +61,11 @@ extern "C" const fx32 trackCheckTextY[5] = {0x36000, 0x56000, 0x76000, 0x99000, 
 //   multilap's start/finish and checkpoints, and either sets editorUi->trackValid and goes back to the editor (0x56) or
 //   shows "Validate1StartPiece", "ValidateOnly1Start", "Validate1FinishPiece", "Validate1MultilapNoStartFinish" or
 //   "ValidateCheckpoint" with the help "HelpValidateTitle" (editorUiShowHelp 19). Was Unk_020c4f0c.
+//   R2's sessions: a valid track (20261217-135433 f4196, 20261217-135014 f11164): enter sets trackValid and
+//   setNextState(0x56) at once (no menus made), and the editor's enter(0x6e) starts the full test run. After Clear All
+//   (20261217-135014 f12922): no start piece (result 2), editorUiShowHelp(19), MenuScreen::enter; makeMenus shows
+//   "Validate1StartPiece" (read "You must place 1 Start Point or 1 Multilap block"), updateScreen f12924..13013, A ->
+//   onConfirmNoItem (f13013) back to the editor.
 struct TrackCheckScreen : MenuScreen {
     s32 result;  // EVIDENCE: what enter found (1: nothing missing; 2..6 pick "Validate1StartPiece".. in makeMenus). Was unk_B4.
     Unk_Ptr<TextNode> messages[3];  // EVIDENCE: the "Validate..." texts makeMenus adds. Was unk_B8.

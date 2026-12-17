@@ -70,7 +70,10 @@ struct RaceTrack {
 // EVIDENCE: a view of a Trigger (what triggerListFind returns). Was Unk_ov002_0211015c_Obj.
 struct TriggerView {
     u8 unk_00[0xf8];
-    u8 unk_F8;
+    // EVIDENCE: a "cp%d" CheckpointTrigger's part.armed (part at 0xf4, src/unk_ov002_021134b8.cpp; armed at its 4):
+    //   onEnter clears it when the checkpoint is passed; onFinishLine counts no lap while one is still set and sets
+    //   them all again after a lap. Was unk_F8.
+    u8 checkpointArmed;
 };
 
 // See src/unk_ov002_02120bf4.cpp. Was Unk_027e0bb8_9C_18.
@@ -224,7 +227,7 @@ RaceState::RaceState(u32 a) : GameState(a, 2) {
     countdownRunning = 1;
     countdownStep = -1;
     lapsLeft = 2;
-    unk_20 = 1;
+    skipFinishLine = 1;
     finished = 0;
     respawnCheckpoint = 0;
     checkpointsPassed = 0;
@@ -238,7 +241,7 @@ RaceState::~RaceState() {
 void RaceState::enter(int arg) {
     if (arg == 0x23) {
         lapsLeft = 2;
-        unk_20 = 1;
+        skipFinishLine = 1;
         finished = 0;
         respawnCheckpoint = 0;
         checkpointsPassed = 0;
@@ -302,7 +305,7 @@ void RaceState::restart(BOOL arg) {
         raceTrackMakeCheckpoints(p598);
     }
     if (arg || checkpointsPassed == 0) {
-        unk_20 = 1;
+        skipFinishLine = 1;
         if (elem != 0) {
             raceTrackSetCurrentPiece(p598, raceTrackIndexOf(p598, elem), 0, 0);
             setRespawnPoint(&elem->position, elem->rotation, elem);
@@ -346,6 +349,12 @@ void RaceState::update(int arg) {
     }
 }
 
+// Workbench sessions (R2): 20261217-133725 (StadiumB1, 3 laps): called by raceTrackOnFinishLine at each crossing;
+// with laps left (f12372, f13589) it calls raceTrackOnCheckpoint for the start piece, on the last (f14873)
+// raceHudOnFinish, once; the first crossing after the restart (raceTrackRestart f15150) only clears skipFinishLine
+// (f15157), the next (f15230) stops at "cp0", armed again by the restart. 20261217-132307
+// (DesertF2, a checkpoint missed): at f13321 it looked up "cp0" and "cp1" (two triggerListFind calls), stopped at cp1
+// (still armed: the missed one) and returned with no lap counted (no raceTrackOnCheckpoint, no raceHudOnFinish).
 void RaceState::onFinishLine(int arg) {
     TrackPiece* elem = raceTrackGetStart(raceTrack);
     if (elem != 0 && !trackPieceIsMultilap(elem)) {
@@ -355,8 +364,8 @@ void RaceState::onFinishLine(int arg) {
         }
         return;
     }
-    if (unk_20) {
-        unk_20 = 0;
+    if (skipFinishLine) {
+        skipFinishLine = 0;
         return;
     }
     TrackPiece* elem2 = raceTrackGetStart(raceTrack);
@@ -373,7 +382,7 @@ void RaceState::onFinishLine(int arg) {
         if (obj == 0) {
             return;
         }
-        if (obj->unk_F8) {
+        if (obj->checkpointArmed) {
             flag = FALSE;
             break;
         }
@@ -396,7 +405,7 @@ void RaceState::onFinishLine(int arg) {
         if (obj == 0) {
             return;
         }
-        obj->unk_F8 = 1;
+        obj->checkpointArmed = 1;
     }
 }
 

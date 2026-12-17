@@ -19,6 +19,9 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
 // EVIDENCE: the editor's load screen (state 0x70, title "CustomDataLoadTrackTitle"): lists the saved tracks and puts
 //   the one chosen in editorUi->loadSlot, which TrackEditor::enter(0x70) loads. Was Unk_020caecc.
+//   Workbench session 20261217-135433: entered f6271 from the editor's load button (openLoadScreen f6252); the saved
+//   track chosen f6375 (onItemChosen -> SavedTrackScreen::onItemChosen), left f6393; TrackEditor::enter(0x70)
+//   switchMode(1, 0x56) f6396, and after the reload TrackEditor::loadTrack (f6527) loads the slot.
 struct LoadTrackScreen : SavedTrackScreen {
     LoadTrackScreen();
     virtual ~LoadTrackScreen() {}

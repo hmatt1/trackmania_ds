@@ -342,6 +342,9 @@ u8 nameEntryScreenWasCancelled() {
 // EVIDENCE: checkName (as the twin ShareNameEntryScreen::checkName): FALSE for an empty name or one of spaces, a
 //   cheat name (findCheat; "CheatUnlockMsg...") or a name another profile has ("NameEntryDuplicateErrorTitle");
 //   updateScreen accepts the name on 1000 only when it returns TRUE. Was func_0211c938.
+//   Workbench session 20261217-130435 (Profile > new profile name entry): the four codes TR4KMAN14C, BL0CKR0K3R,
+//   C4RM3K4N1C, M1LL10N41R typed and entered: called from updateScreen 4 times (f8035..9983), each time findCheat and
+//   setCheat (codes 1..4), the unlock line and "CheatUnlockMsgReboot", state 0x96; no profile was made (FALSE).
 BOOL NameEntryScreen::checkName() {
     if (stringLength((char*)nameBuf) == 0) {
         return FALSE;

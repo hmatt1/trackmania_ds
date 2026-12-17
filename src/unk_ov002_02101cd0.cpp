@@ -353,12 +353,16 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
     return soundEffectNames;
 }
 
-static inline void Unk_ov002_02101cd0_playSound24() {
+// EVIDENCE: plays SoundEffectNames at 0x24, "MENU_SELECT" (src/unk_0203ddb0.cpp's menuSelect). Was
+//   Unk_ov002_02101cd0_playSound24.
+static inline void playMenuSelectSound() {
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_24);
 }
 
-static inline void Unk_ov002_02101cd0_playSound2C() {
+// EVIDENCE: plays SoundEffectNames at 0x2c, "MENU_ERROR" (src/unk_0203ddb0.cpp's menuError): the refusals (save with a
+//   cheat on, a locked block or full grid, no parent folder). Was Unk_ov002_02101cd0_playSound2C.
+static inline void playMenuErrorSound() {
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_2C);
 }
@@ -573,8 +577,12 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
         p->editor->fadeToState(109, 0, 1);
         break;
     case 16:
+        // The save button. With a cheat on (Progression::cheats) it only plays the error sound. Session
+        // 20261217-135014 (cheats 0x1e): the save icon tapped, editorUiUpdate's playSound at 0x021061ec (f12641) and
+        // no SaveTrackScreen; session 20261217-135433 (no cheats): fadeToState(113) at 0x0210620c (f5673), then
+        // SaveTrackScreen (0x71) f5692.
         if (progression->cheats != 0) {
-            Unk_ov002_02101cd0_playSound2C();
+            playMenuErrorSound();
             break;
         }
         p->saveSlot = -1;
@@ -643,9 +651,9 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
         p->editor->takePiece(0, 0);
         if (p->currentFolder->parent != NameId<GeneralNames>((const char*)0)) {
             editorUiOpenFolder(p, p->currentFolder->parent);
-            Unk_ov002_02101cd0_playSound24();
+            playMenuSelectSound();
         } else {
-            Unk_ov002_02101cd0_playSound2C();
+            playMenuErrorSound();
         }
         break;
     case 31: {
@@ -712,7 +720,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
         } else {
             p->editor->setEditMode(3);
             p->selectedPiece = 0;
-            Unk_ov002_02101cd0_playSound2C();
+            playMenuErrorSound();
         }
         break;
     }

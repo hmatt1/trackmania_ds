@@ -538,6 +538,9 @@ void raceHudShowSplitHotSeat(RaceHud* p, u32 sel) {
 
 // EVIDENCE: the split times for 255 (the finish), stops the race clock (hudTimerStop), raceHudUpdateBest, and
 //   blinks the clock; RaceState's onFinishLine path calls it (src/unk_020052cc.cpp). Was func_ov002_0211d078.
+//   R2's sessions: only from RaceState::onFinishLine, once per race end: 20261217-133725 (3 laps) only on the last
+//   lap (f14873, with raceHudShowSplitGhost(255): a ghost race), not on the two earlier crossings; the editor test
+//   runs' finish (20261217-135014 f12152, -135433 f5184); each time hudTimerStop, raceHudUpdateBest, hudTimerBlink.
 void raceHudOnFinish(RaceHud* p) {
     RaceSetup* g = raceSetup;
     if (g->mode == 1 || g->mode == 3) {

@@ -53,6 +53,8 @@ void setCarActive(CarPhysics* p, u8 v) {
 // EVIDENCE: clears onSpeedTrap (surface 8, SURFACE_SpeedTrap). Was func_020a03fc.
 //   Workbench session 20261123-000950: called only by localPlayerPassCheckpoint, at each checkpoint passed (f5560,
 //   f5781).
+//   R2's sessions: called only by localPlayerPassCheckpoint, 18 times, once per checkpoint passed (20261217-133725
+//   14 times f11346..14727, 20261217-132307, the editor test runs 20261217-135014/-135433).
 void clearSpeedTrap(CarPhysics* p) {
     p->onSpeedTrap = 0;
 }

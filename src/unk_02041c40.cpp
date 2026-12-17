@@ -11,6 +11,9 @@
 
 // EVIDENCE: save: writes every dirty table through a SaveWriter (then its 32-bit check value) and clears dirty; the save
 //   screen calls it for its "Saving" jobs (src/unk_0209763c.cpp). Nothing while a cheat is on. Was func_02041d50.
+//   Workbench session 20261217-135433 (editor, no cheats, a track saved to a new slot): SaveScreen::update calls it at
+//   f5944 (after TrackEditor::saveTrack f5909); it writes ProfileProgress (f5944) and SavedTrackSlots (f5951) through
+//   SaveWriter (writeBits, flush f5948..5951).
 int SaveTables::save() {
     if (savedTracks->repairCopy() == 1) {
         return 1;

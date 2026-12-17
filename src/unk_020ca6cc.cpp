@@ -70,6 +70,10 @@ static Unk_Vec2 saveTrackAvailableTextPos(0xf7000, 0x50000);
 // EVIDENCE: the editor's save screen (state 0x71, title "CustomDataSaveTrackTitle"): TrackEditor's save button goes
 //   here; a blank slot or an entry leads to the name entry 0x74 (FileNameEntryScreen) or the overwrite query 0x77,
 //   then editorUi->saveSlot gets the slot and TrackEditor::saveTrack saves. Was Unk_020cabfc.
+//   Workbench session 20261217-135433 (editor, no cheats): entered f5692 from the save button; NEW SLOT chosen f5796
+//   (onItemChosen -> SavedTrackScreen::onItemChosen -> blankSlotEntry, FileNameEntryScreen::setName); the name entry
+//   0x74 f5815..5907; entered again f5908 (FileNameEntryScreen::wasNameCancelled, getName), left f5909 to the editor,
+//   whose enter(0x71) calls saveTrack (SavedTracks::storeTrack, then SaveTables::save f5944).
 struct SaveTrackScreen : SavedTrackScreen {
     SaveTrackScreen();
     virtual ~SaveTrackScreen() {}

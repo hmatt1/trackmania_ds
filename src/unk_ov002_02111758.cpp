@@ -143,9 +143,14 @@ struct LocalPlayer : Player {
     SmallRandom random;  // EVIDENCE: a random number generator (func_0205d338 seeds it with the player's index). Was unk_E8.
     // EVIDENCE: set while update has the loop camera (camera 3) on for CarPhysics::onLoopDeLoop; placeAtStart and
     //   update switch back to savedCameraKind and clear it. Was unk_EC.
+    //   Session 20261217-131449 (StadiumB3's loop, LocalPlayer at 0x0222bc38): 0 -> 1 at f12382 (car on surface 9),
+    //   1 -> 0 at f12671, when update switches camera switching back on and fades to savedCameraKind.
     u8 loopCamera;
-    s32 loopCameraTime;  // EVIDENCE: 0x333 after the loop; update switches back when it runs out. Was unk_F0.
-    // EVIDENCE: cameraManagerGetMainKind before the loop camera; switched back to after it. Was unk_F4.
+    // EVIDENCE: 0x333 after the loop; update switches back when it runs out. Was unk_F0. Session 20261217-131449:
+    //   0x333 at f12382, counted down by the frame time (0x44) from f12659 (off the loop) to below 0 at f12671.
+    s32 loopCameraTime;
+    // EVIDENCE: cameraManagerGetMainKind before the loop camera; switched back to after it. Was unk_F4. Session
+    //   20261217-131449: 1 (the close chase camera) at f12382; the camera faded to 3 and back to 1 at f12671.
     s32 savedCameraKind;
 
     LocalPlayer(s32 a);

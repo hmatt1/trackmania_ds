@@ -2218,6 +2218,8 @@ void TrackEditor::updateZoomLimit(MtxFx43* m) {
 
 // EVIDENCE: what follows editorGridUndo (EditorUi button 11): drops the selection in select mode, marks the track modified,
 //   plays the sound. Was func_02099444.
+//   Session 20261217-135014: the undo button after dropping a speed boost block: editorUiUpdate calls editorGridUndo
+//   then this (f11096; the boost block gone), clearing the author time/retries.
 void TrackEditor::onUndo() {
     if (editMode == 3) {
         selectedPiece = 0;
@@ -2232,6 +2234,8 @@ void TrackEditor::onUndo() {
 }
 
 // EVIDENCE: what follows editorGridRedo (EditorUi button 12), the same as onUndo. Was func_020993c0.
+//   Session 20261217-135014: the redo button: editorUiUpdate calls editorGridRedo (which makes the TrackPiece again)
+//   then this (f11129; the boost block back).
 void TrackEditor::onRedo() {
     if (editMode == 3) {
         selectedPiece = 0;
@@ -2285,6 +2289,12 @@ void TrackEditor::pickTestStart() {
 // EVIDENCE: starts the test drive (EditorUi buttons 18/19 in puzzles, key [5], the start placed): editorTestDriveSetStart,
 //   hides the editor, keeps the camera (savedCamera) and fades to testDriveCamera; flips testDriving. Was
 //   func_02099054.
+//   R2's sessions: partial run (placingTestStart): 20261217-135014 f10807, button 18 (pickTestStart f10761) then the
+//   stylus released on the grid (handleInput's release path) puts the test car on the placed piece (a speed trap).
+//   Full run (fullRun = 1, from the track's start): the flag button 19 (checkTrack) -> TrackCheckScreen 0x6e finds
+//   nothing missing and goes straight back -> enter(0x6e) with editorUi->trackValid calls this (20261217-135014
+//   f11164/11165, 20261217-135433 f4196/4197); the run's finish (EditorTestDrive::onFinishLine -> raceHudOnFinish,
+//   f12152 / f5184) leads to EditorTestResultScreen (0x2d; made f12253 / f5285, A f12485 / f5517).
 void TrackEditor::toggleTestDrive() {
     RaceTrack* p598 = raceTrack;
     if (placingTestStart) {
@@ -2388,6 +2398,10 @@ void TrackEditor::fadeToState(s32 next, BOOL a, BOOL b) {
 
 // EVIDENCE: saves the grid into slot: TrackInfo dated, author from the profile, trackLoaderPack, SavedTracks::storeTrack;
 //   clears modified; with b starts the write (saveScreenStart). Was func_02098dd0.
+//   Session 20261217-135433 (no cheats): save button -> SaveTrackScreen (0x71, f5692) -> NEW SLOT (f5796,
+//   blankSlotEntry) -> FileNameEntryScreen (0x74, f5815; name accepted f5889) -> SaveTrackScreen again (f5908) ->
+//   enter(0x71) with editorUi->saveSlot calls this (f5909): stampDate, trackLoaderPack, setTrackSaved,
+//   SavedTracks::storeTrack, saveScreenStart; SaveScreen (0x55) then runs SaveTables::save (f5944).
 void TrackEditor::saveTrack(s32 slot, BOOL b) {
     u8 buf[0x250];
     SavedTracks* save = savedTracks;
@@ -2416,6 +2430,9 @@ void TrackEditor::saveTrack(s32 slot, BOOL b) {
 
 // EVIDENCE: loads saved track slot: SavedTracks::readTrack (on error saveScreenShowResult and back to 0x55), trackLoaderUnpack,
 //   editorGridAddPieces; clears modified. Was func_02098cf0.
+//   Session 20261217-135433: load button (openLoadScreen f6252) -> LoadTrackScreen (0x70, f6271; slot chosen f6375)
+//   -> enter(0x70) with editorUi->loadSlot: raceSetupSetRace and switchMode(1, 0x56) (f6396) -> the editor's enter
+//   after the reload calls this (f6527): restart, SavedTracks::readTrack, trackLoaderUnpack, SavedTracks::getInfo.
 void TrackEditor::loadTrack(s32 slot) {
     restart(TRUE);
     SavedTracks* save = savedTracks;
@@ -2512,6 +2529,9 @@ void TrackEditor::setEditMode(int mode) {
 
 // EVIDENCE: EditorUi button 19 outside puzzles: the grid's pieces into raceTrack with finish lines and checkpoints, then the
 //   track check screen (state 110). Was func_02098ad8.
+//   R2's sessions: the flag button (editorUiUpdate): 20261217-135433 f4194 and 20261217-135014 f11162 (a valid track:
+//   TrackCheckScreen::enter goes back at once, f4196 / f11164, and a full test run follows), 20261217-135014 f12920
+//   after Clear All (TrackCheckScreen stays and shows "Validate1StartPiece", f12922).
 void TrackEditor::checkTrack() {
     selectedPiece = 0;
     hoverPiece = 0;

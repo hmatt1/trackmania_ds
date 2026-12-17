@@ -241,6 +241,8 @@ void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot) {
 
 // NOTE: raceTrackSetPieces(raceTrack, editorGrid, 0), the counterpart of startTestDrive's (..., 1); TrackEditor
 //   calls it (src/unk_020986dc.cpp).
+//   R2's sessions (20261217-134849, -135014, -135433): 21 calls, all from TrackEditor::syncRaceTrack (called by
+//   editorUiUpdateMeter, f6527..12816), none at a test drive's start or end; what the flag 0 selects is still not shown.
 void func_ov002_02123d88(EditorTestDrive* p) {
     raceTrackSetPieces(raceTrack, editorGrid, 0);
 }

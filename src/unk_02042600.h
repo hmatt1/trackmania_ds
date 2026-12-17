@@ -97,7 +97,8 @@ struct Progression {
     u8 unk_00;  // NOTE: non-zero opens the platform and puzzle modes (isPlatformModeOpen); nothing here sets it.
     // EVIDENCE: cheats: bit n set by setCheat for the name-entry code n (findCheat; "CheatUnlockMsgTracks" 1, "Blocks"
     //   2, "Skins" 3, "Coppers" 4); bit 1 unlocks progression, 2 blocks, 3 skins, 4 gives 99999 coppers; any bit set
-    //   turns saving off (SaveTables::save, isDirty). Was unk_04.
+    //   turns saving off (SaveTables::save, isDirty). Was unk_04. Session 20261217-130435: 0x1e after the four codes
+    //   (cheatCodes, src/unk_020bc444.cpp); in session 20261217-135014 (cheats on) the editor's save button refused.
     u32 cheats;
     PlatformProgressionEntry* platforms[15];  // EVIDENCE: platforms. Was unk_08.
     RaceProgressionEntry* races[90];      // EVIDENCE: races. Was unk_44.

@@ -163,6 +163,10 @@ static inline const FxVec3& Unk_01fff43c_pos(const LocalPlayerView* p) {
 
 // 0x01fff43c: vtable slot 9 of the player class (LocalPlayer, vtable 0x0212d370).
 // REVISIT: a virtual member function; written as extern "C" with its mangled name because only the fields used are known.
+// Loop camera, workbench session 20261217-131449 (StadiumB3's loop): at f12382 (car on surface 9) it writes loopMode 1,
+// savedCameraKind 1, loopCamera 1, loopCameraTime 0x333 and calls cameraManagerSetSwitchEnabled(0) and
+// cameraManagerFadeTo(3); off the loop loopCameraTime counts down (f12659..12671), then switching is enabled again, the
+// camera fades back to kind 1 and loopMode is cleared (f12671).
 extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* p, s32 a) {
     p->unk_E5 = 0;
     PlayerCarSpeedView* m = p->car;

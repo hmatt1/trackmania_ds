@@ -70,6 +70,8 @@ struct CarMountedCamera : CameraController {
     // EVIDENCE: LocalPlayer's update (src/unk_01fff43c.cpp) sets it when its car gets on a loop-de-loop (CarPhysics::onLoopDeLoop)
     //   and starts the loop camera (fade to kind 3, camera switching off), and clears it when fading back; with it
     //   set update skips upDamp and lifts the camera 0.15 along the car's up row. Was unk_84.
+    //   Session 20261217-131449 (StadiumB3's loop): LocalPlayer::update writes it 0 -> 1 at f12382 (0x0222625c) and
+    //   1 -> 0 at f12671, with the fade to kind 3 and back.
     u8 loopMode;
 
     CarMountedCamera(s32 kind);

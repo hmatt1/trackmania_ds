@@ -395,11 +395,12 @@ struct CarPhysics {
     //   updateSteeringAndThrottle). Was unk_31C.
     s32 drive;
     // EVIDENCE: drive when a wheel first touched SURFACE_SpeedTrap (updateSurface); the drive on the trap unless
-    //   braking; corner hits lower it. Was unk_320.
+    //   braking; corner hits lower it. Was unk_320. Session 20261217-135014: 0 for the test car dropped standing on a
+    //   trap (f10817), and the drive stayed 0 on it (updateSteeringAndThrottle).
     s32 speedTrapDrive;
     s32 unk_324;  // NOTE: -0x1fff from the constructor and reset; nothing reads or otherwise writes it (also in session 20261217-125958)
     // EVIDENCE: 1, speedBoostTorque on SURFACE_SpeedBoost, decays by speedTrapTorque on SURFACE_SpeedTrap.
-    //   Was unk_328.
+    //   Was unk_328. Session 20261217-135014: on a trap 4096 -> 3481 -> 2958 -> ... (x 3481/4096 a step, f10977..10978).
     fx32 torqueScale;
     // EVIDENCE: the sizes of this frame's corner impulses and spins added up (collideCorner; updateContacts clears
     //   it). Was unk_32C.
@@ -428,9 +429,10 @@ struct CarPhysics {
     // EVIDENCE: a wheel on surface 7, SURFACE_SpeedBoost (updateSurface; torqueScale = speedBoostTorque). Was unk_368.
     u8 onSpeedBoost;
     // EVIDENCE: a wheel on surface 8, SURFACE_SpeedTrap (updateSurface; speedTrapTorque decays torqueScale).
-    //   Was unk_369.
+    //   Was unk_369. Session 20261217-135014: set with all wheels on 8 (f10817; again f10977 after reset).
     u8 onSpeedTrap;
     // EVIDENCE: a wheel on surface 9, SURFACE_LoopDeLoop (updateSurface; gravity leans to the track). Was unk_36A.
+    //   Session 20261217-131449 (StadiumB3's loop): LocalPlayer::update turns the loop camera on by it at f12382.
     u8 onLoopDeLoop;
     u8 unk_36B;  // NOTE: a wheel on surface 10 (loop-like, no name in the SURFACE_ table; unk_3F4 counts its frames)
     u8 atBounds;  // EVIDENCE: set when steerAndMove clamps the position to the track's bounds. Was unk_36C.
@@ -457,7 +459,7 @@ struct CarPhysics {
     //   row 0 by it. Was unk_3B8.
     s32 centreOfGravityInZ;
     s32 speedBoostTorque;  // EVIDENCE: loadCarParams copies CarParams::speedBoostTorque. Was unk_3BC.
-    s32 speedTrapTorque;  // EVIDENCE: loadCarParams copies CarParams::speedTrapTorque. Was unk_3C0.
+    s32 speedTrapTorque;  // EVIDENCE: loadCarParams copies CarParams::speedTrapTorque. Was unk_3C0. 3481 in session 20261217-135014.
     s32 steerBrakeFriction;  // EVIDENCE: loadCarParams copies CarParams::steerBrakeFriction. Was unk_3C4.
     s32 steerBrakeFrictionLow;  // EVIDENCE: loadCarParams copies CarParams::steerBrakeFrictionLow. Was unk_3C8.
     s32 steerBrakeFrictionHigh;  // EVIDENCE: loadCarParams copies CarParams::steerBrakeFrictionHigh. Was unk_3CC.
