@@ -63,7 +63,7 @@ struct Unk_ov003_0210abf0_Text {
     }
     ~Unk_ov003_0210abf0_Text() {
         if (ptr != 0) {
-            Unk_release(ptr, (Unk_020065f0**)&ptr);
+            Unk_release(ptr, (RefCounted**)&ptr);
         }
     }
     MenuNode* operator->() const { return ptr; }

@@ -61,7 +61,7 @@ struct RaceTrack {
     s32 unk_24C0;
 };
 
-// A player (src/unk_027e0bb4.h's Unk_027e0bb4_Elem); only what is used here.
+// A player (src/unk_027e0bb4.h's PlayerView); only what is used here.
 struct Unk_01fffa74_Player {
     virtual void vf0();
     virtual void vf1();
@@ -137,7 +137,7 @@ extern CarAudio* carAudio;
 extern Unk_027e0ba4* data_027e0ba4;
 extern RecordingManager* recordingManager;
 extern VehicleConfig* vehicleConfig;
-extern void* data_ov002_0212e518;
+extern void* triggerList;
 extern void* trackScene;
 extern void* particleManager;
 extern PlayerCarList* playerCarList;
@@ -152,7 +152,7 @@ void func_ov002_02116f0c(CarAudio* p);
 void playerManagerUpdateAll(Unk_01fffa74_Players* p, int arg);
 Unk_01fffa74_Target* getPlayerCarMatrix(Unk_01fffa74_Player* p);
 void raceTrackUpdate(RaceTrack* p, VecFx32* a, VecFx32* b);
-void func_ov002_0210fdb4(void* p);
+void triggerListUpdate(void* p);
 void cameraManagerUpdate(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
 void trackSceneUpdate(void* p);
 void particleManagerUpdate(void* p);
@@ -256,7 +256,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     vehicleConfig->updateCars();
     playerManagerUpdateAll(players, arg);
     raceTrackUpdate(p, &getPlayerCarMatrix(pl)->unk_24, &pl->unk_94);
-    func_ov002_0210fdb4(data_ov002_0212e518);
+    triggerListUpdate(triggerList);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
     void* items = cameraManager;
     cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->unk_94, pl->vf11());

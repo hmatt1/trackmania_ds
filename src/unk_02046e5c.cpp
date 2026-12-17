@@ -984,7 +984,7 @@ void GraphicsManager::drawFrame() {
                             if (!e3->unk_6D_2) {
                                 continue;
                             }
-                            q = new (affineMapContextPool) Visual2dTileMapContextAffine(&e3->unk_38, e3, 0);
+                            q = new (affineMapContextPool) Visual2dTileMapContextAffine(&e3->screenName, e3, 0);
                             e3->unk_0C = (Unk_020dd5b8*)q;
                         }
                         func_02089244(q);
@@ -994,7 +994,7 @@ void GraphicsManager::drawFrame() {
                             if (!e3->unk_6D_2) {
                                 continue;
                             }
-                            q = new (mapContextPool) Visual2dTileMapContext(&e3->unk_38, e3);
+                            q = new (mapContextPool) Visual2dTileMapContext(&e3->screenName, e3);
                             e3->unk_0C = (Unk_020dd5b8*)q;
                         }
                         updateTileMap(q);
@@ -2630,7 +2630,7 @@ void GraphicsManager::setMapColor(Visual2dMap* p, u32 i, u16 v) {
     }
     Visual2dTileMapContext* q = (Visual2dTileMapContext*)p->unk_0C;
     if (q == 0) {
-        q = new (mapContextPool) Visual2dTileMapContext(&p->unk_38, p);
+        q = new (mapContextPool) Visual2dTileMapContext(&p->screenName, p);
         p->unk_0C = (Unk_020dd5b8*)q;
     }
     setTileMapColor(q, i, v);

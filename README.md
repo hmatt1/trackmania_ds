@@ -168,6 +168,10 @@ python windows/rename.py Class::vf3 update                     a member of one c
                                                                 compiling a copy of src/; overrides: rename them in one --batch)
 python windows/rename.py --batch renames.txt --write           `old new` per line, one check at the end; --revert undoes
                                                                 the last --write
+python windows/sync_symbol_names.py [--write]                  names given in src/ that dsd-config's symbols.txt still has
+                                                                as func_<address>, copied from the linked build/arm9.o
+                                                                (objdiff reads names from symbols.txt); after ninja and
+                                                                objdiff-cli report generate, then ninja check again
 python windows/unit_bounds.py 02041e00 02042c00                 where objects can begin and end (==== lines): code and
                                                                 data are in the same order, so a cut needs everything
                                                                 the code before it uses (privately, vtables included)

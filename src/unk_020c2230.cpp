@@ -164,7 +164,7 @@ void TrackSettingsScreen::update(int arg) {
     // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
     // second read of the pointer and tests the count through the first (Unk_020ba574_Ptr, src/unk_0208a960.h).
     {
-        Unk_Ptr<Menu> t = func_020b9428();
+        Unk_Ptr<Menu> t = getItemMenu();
         Unk_020ba574_Ptr<MenuNode> n = t.ptr->getSelectedNode();
         id = n.ptr != 0 ? n->id : -1;
     }

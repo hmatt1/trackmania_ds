@@ -1,8 +1,8 @@
 // 0x020a7228..0x020a7318 (.text), 0x020e2040..0x020e2064 (.data): one translation unit, ARM.
 //
-// Unk_020a72a4: a class derived from overlay 2's Unk_ov002_0210f624 (constructor 0x0210f624, destructor 0x0210f244),
+// ChallengeFinishBoxPart: a class derived from overlay 2's TriggerMarker (constructor 0x0210f624, destructor 0x0210f244),
 // made from overlay 2. Its constructor hands the base the id of "Misc/Marker/Marker" and keeps the first argument,
-// an Unk_020a6154 (src/unk_020a6154.h), at 0xc, whose flag it sets through func_020a60ec. The
+// an Trigger (src/unk_020a6154.h), at 0xc, whose flag it sets through setMarkerVisible. The
 // functions come in the reverse of their order here. Names are placeholders.
 #include <nitro/types.h>
 
@@ -10,50 +10,55 @@
 #include "unk_020a6154.h"
 
 // Only what this file uses; the class is overlay 2's.
-struct Unk_ov002_0210f624 {
+struct TriggerMarker {
     u8 unk_04[8];
 
-    Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, NameId<GraphicsNames> id);
-    virtual ~Unk_ov002_0210f624();
-    void func_0210f128(const MtxFx43* m);
-    void func_0210f228();
+    TriggerMarker(Trigger* a, int b, int c, NameId<GraphicsNames> id);
+    virtual ~TriggerMarker();
+    void place(const MtxFx43* m);
+    void updateVisible();
 };
 
-struct Unk_020a72a4 : Unk_ov002_0210f624 {
-    Unk_020a6154* unk_0C;
+// EVIDENCE: the part (at 0xf0) of ChallengeFinishBoxTrigger (src/unk_ov002_0211e7ac.cpp), as CheckpointTriggerPart
+//   is CheckpointTrigger's: a TriggerMarker with the model "Misc/Marker/Marker"; the trigger's testPoint calls
+//   onEnter/onStay/onLeave (empty), its reset calls reset (place the marker again, setMarkerVisible(1)), its update
+//   update (TriggerMarker::updateVisible). Was Unk_020a72a4; its functions were func_020a7258, func_020a7254,
+//   func_020a7250, func_020a7234, func_020a7228.
+struct ChallengeFinishBoxPart : TriggerMarker {
+    Trigger* unk_0C;
 
-    Unk_020a72a4(Unk_020a6154* a, int b, int c);
-    virtual ~Unk_020a72a4();
-    void func_020a7228();
+    ChallengeFinishBoxPart(Trigger* a, int b, int c);
+    virtual ~ChallengeFinishBoxPart();
+    void update();
     // REVISIT: the parameters are read from overlay 2's box trigger, which passes its matrix and the index of the
     // point; these functions do not use them.
-    void func_020a7234(const MtxFx43* m);
-    void func_020a7250(int i);
-    void func_020a7254(int i);
-    void func_020a7258(int i);
+    void reset(const MtxFx43* m);
+    void onLeave(int i);
+    void onStay(int i);
+    void onEnter(int i);
 };
 
 #include <nitro/code32.h>
 
-Unk_020a72a4::Unk_020a72a4(Unk_020a6154* a, int b, int c)
-    : Unk_ov002_0210f624(a, b, c, NameId<GraphicsNames>("Misc/Marker/Marker")) {
+ChallengeFinishBoxPart::ChallengeFinishBoxPart(Trigger* a, int b, int c)
+    : TriggerMarker(a, b, c, NameId<GraphicsNames>("Misc/Marker/Marker")) {
     unk_0C = a;
-    unk_0C->func_020a60ec(1);
+    unk_0C->setMarkerVisible(1);
 }
 
-Unk_020a72a4::~Unk_020a72a4() {}
+ChallengeFinishBoxPart::~ChallengeFinishBoxPart() {}
 
-void Unk_020a72a4::func_020a7258(int i) {}
+void ChallengeFinishBoxPart::onEnter(int i) {}
 
-void Unk_020a72a4::func_020a7254(int i) {}
+void ChallengeFinishBoxPart::onStay(int i) {}
 
-void Unk_020a72a4::func_020a7250(int i) {}
+void ChallengeFinishBoxPart::onLeave(int i) {}
 
-void Unk_020a72a4::func_020a7234(const MtxFx43* m) {
-    func_0210f128(m);
-    unk_0C->func_020a60ec(1);
+void ChallengeFinishBoxPart::reset(const MtxFx43* m) {
+    place(m);
+    unk_0C->setMarkerVisible(1);
 }
 
-void Unk_020a72a4::func_020a7228() {
-    func_0210f228();
+void ChallengeFinishBoxPart::update() {
+    updateVisible();
 }

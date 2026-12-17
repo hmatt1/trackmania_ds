@@ -99,7 +99,7 @@ void RecordingManager::func_0209d5dc() {
 }
 
 void RecordingManager::func_0209d5a0() {
-    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     if (unk_10.ptr != 0 && e->unk_E6) {
         unk_10.ptr->stepFrame();
     }

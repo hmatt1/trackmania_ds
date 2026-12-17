@@ -46,7 +46,7 @@ struct Unk_0209e1e4_Car {
     s32 unk_2B8;
 };
 
-extern "C" Unk_020a58ac_Mtx* getPlayerCarMatrix(Unk_027e0bb4_Elem* p);
+extern "C" Unk_020a58ac_Mtx* getPlayerCarMatrix(PlayerView* p);
 
 typedef FxVec3 V;
 
@@ -150,7 +150,7 @@ static inline s32 Unk_abs(s32 x) {
 #define CAR ((Unk_0209e1e4_Car*)e->unk_4C)
 
 void CarRecording::writeFrame() {
-    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     if (buffer == 0) {
         return;
     }

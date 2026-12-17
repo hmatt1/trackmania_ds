@@ -22,7 +22,7 @@ static inline Unk_020f5724* getUnk_020f5724() {
     return data_020f5724;
 }
 
-Layer::Layer(const NameId<Unk_020f35f8>&, int a, u32 b)
+Layer::Layer(const NameId<LayerNames>&, int a, u32 b)
     : unk_10(a), viewportX1(0), viewportY1(0), viewportX2(255), viewportY2(191), unk_24(0), unk_2C(1) {
     getUnk_020f5724()->func_020583c8(this);
     elements.reserve(b);

@@ -183,7 +183,7 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void FileNameEntryScreen::updateScreen(int arg) {
     func_020ba594().ptr->update();
-    s32 r = func_020b9428().ptr->update();
+    s32 r = getItemMenu().ptr->update();
     switch (r) {
     case -1:
         break;

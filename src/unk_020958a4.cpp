@@ -23,7 +23,7 @@
 
 // REVISIT: everything below only steers the compiler to emit the three copies in the ROM's order; the class and the
 // function are not known. The link drops all but the copies: Unk_020958a4_S's functions and
-// func_020958a4_swap (nothing calls them), Unk_Ptr<MenuNode>'s destructor and Unk_020065f0's D0/D1 (earlier
+// func_020958a4_swap (nothing calls them), Unk_Ptr<MenuNode>'s destructor and RefCounted's D0/D1 (earlier
 // copies of the same names).
 
 // The string swap's user. Before the class in the file: functions come in the reverse of their order here, and the

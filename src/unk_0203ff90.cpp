@@ -56,10 +56,10 @@ struct HudMessages {
 
 extern "C" {
 
-void networkPlayerReceiveState(Unk_027e0bb4_Elem* p, void* pos);
-Unk_ov002_021108fc* getPlayerCarMatrix(Unk_027e0bb4_Elem* p);
-void networkPlayerUpdate(Unk_027e0bb4_Elem* p, u32 n);
-void networkPlayerPark(Unk_027e0bb4_Elem* p);
+void networkPlayerReceiveState(PlayerView* p, void* pos);
+Unk_ov002_021108fc* getPlayerCarMatrix(PlayerView* p);
+void networkPlayerUpdate(PlayerView* p, u32 n);
+void networkPlayerPark(PlayerView* p);
 void raceSetupSetPlayerCar(RaceSetup* p, u32 i, s32 a, u32 b);
 void raceSetupAddPlayer(RaceSetup* p, int a, u32 b, u32 c, int d);
 }
@@ -217,7 +217,7 @@ void NetworkGame::receiveMessages(u32 n) {
     PlayerManager* players;
     u32 j0;
     int i;
-    Unk_027e0bb4_Elem* p;
+    PlayerView* p;
     u32 j;
     u32 bit;
     msg = networkLink->receive(&from, &size);
@@ -293,7 +293,7 @@ void NetworkGame::sendStates(u32 n) {
         }
     } else {
         PlayerStateMessage msg;
-        Unk_027e0bb4_Elem* p = playerManagerGetLocalPlayer(players);
+        PlayerView* p = playerManagerGetLocalPlayer(players);
         const VecFx32& v1 = getPlayerCarMatrix(p)->unk_18;
         const VecFx32& v0 = getPlayerCarMatrix(p)->unk_0C;
         msg.unk_04.unk_0C.unk_00 = (v0.x & 0xffff) | ((v0.y & 0xffff) << 16);
@@ -351,7 +351,7 @@ void NetworkGame::sendStates(u32 n) {
     }
 }
 
-void NetworkGame::storePlayerState(u32 i, Unk_027e0bb4_Elem* p) {
+void NetworkGame::storePlayerState(u32 i, PlayerView* p) {
     BOOL clear;
     BOOL first;
     const VecFx32* v1;
@@ -562,7 +562,7 @@ void NetworkGame::checkPlayersLeft() {
 
 BOOL NetworkGame::func_020401ac(void* m, u32 i) {
     PlayerStateMessage* msg = (PlayerStateMessage*)m;
-    Unk_027e0bb4_Elem* p = playerManager->players[i];
+    PlayerView* p = playerManager->players[i];
     u32 bit = 1 << i;
     if (bit & remotePlayerMask) {
         networkPlayerReceiveState(p, &msg->unk_04);

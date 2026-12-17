@@ -1,7 +1,7 @@
 // 0x020aac48..0x020aacb0 (.text): one translation unit, ARM, no data.
 //
-// CheckpointTriggerPart: a part (at 0xf4) of a class of overlay 2 derived from Unk_020a6154 (constructed at ov002 0x02113b40,
-// next to an Unk_020a6a88 at 0x80), the twin of gaTrigger's CameraTriggerPart (src/unk_020a6acc.cpp): its functions are
+// CheckpointTriggerPart: a part (at 0xf4) of a class of overlay 2 derived from Trigger (constructed at ov002 0x02113b40,
+// next to an TriggerPlane at 0x80), the twin of gaTrigger's CameraTriggerPart (src/unk_020a6acc.cpp): its functions are
 // called once each from that class's slots with what they were given (ov002 0x021167a4..0x02116940), so they are
 // another file's. It keeps a piece index (pieceIndex, -1 for none) and a flag (armed) and, when the flag is set,
 // onEnter hands the index to overlay 2's raceTrack. The functions come in the reverse of their order
@@ -10,7 +10,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020a6154;
+struct Trigger;
 // REVISIT: overlay 2's object (src/unk_020052cc.cpp declares more of it); only the name is needed here.
 struct RaceTrack;
 extern "C" RaceTrack* raceTrack;
@@ -24,15 +24,17 @@ extern "C" void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
 //   piece to raceTrackOnCheckpoint (0x02115b54). Was Unk_020aac9c.
 struct CheckpointTriggerPart {
     s32 pieceIndex;  // EVIDENCE: raceTrackMakeCheckpoints stores the checkpoint piece's index (-1 until then); onEnter passes it to raceTrackOnCheckpoint. Was unk_00.
-    u8 armed;  // EVIDENCE: onEnter reports only while it is set and clears it; the trigger's reset (func_020aac50) sets it. Was unk_04.
+    u8 armed;  // EVIDENCE: onEnter reports only while it is set and clears it; the trigger's reset (CheckpointTriggerPart::reset, was func_020aac50) sets it. Was unk_04.
 
     // REVISIT: the parameters are what the caller passes (as for CameraTriggerPart); none is used.
-    CheckpointTriggerPart(Unk_020a6154* base, const char* name, const MtxFx43* m);
-    void func_020aac48(const MtxFx43* m);
-    void func_020aac4c(const VecFx32* v);
-    void func_020aac50(const MtxFx43* m);
-    void func_020aac5c();
-    // EVIDENCE: the checkpoint trigger's vf6 calls onEnter when point i comes inside its plane square, onStay while
+    CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* m);
+    // EVIDENCE: called from the trigger's slot of the same name with what it was given (setMatrix, setPosition, reset
+    //   with the saved matrix, update). Were func_020aac48, func_020aac4c, func_020aac50, func_020aac5c.
+    void setMatrix(const MtxFx43* m);
+    void setPosition(const VecFx32* v);
+    void reset(const MtxFx43* m);
+    void update();
+    // EVIDENCE: the checkpoint trigger's testPoint calls onEnter when point i comes inside its plane square, onStay while
     //   it stays inside, onLeave when it leaves, as gaTrigger's CameraTriggerPart. Were func_020aac68, func_020aac64,
     //   func_020aac60.
     void onLeave(int i);
@@ -42,7 +44,7 @@ struct CheckpointTriggerPart {
 
 #include <nitro/code32.h>
 
-CheckpointTriggerPart::CheckpointTriggerPart(Unk_020a6154* base, const char* name, const MtxFx43* m) {
+CheckpointTriggerPart::CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* m) {
     pieceIndex = -1;
     armed = 1;
 }
@@ -58,14 +60,14 @@ void CheckpointTriggerPart::onStay(int i) {}
 
 void CheckpointTriggerPart::onLeave(int i) {}
 
-void CheckpointTriggerPart::func_020aac5c() {}
+void CheckpointTriggerPart::update() {}
 
-void CheckpointTriggerPart::func_020aac50(const MtxFx43* m) {
+void CheckpointTriggerPart::reset(const MtxFx43* m) {
     armed = 1;
 }
 
-void CheckpointTriggerPart::func_020aac4c(const VecFx32* v) {}
+void CheckpointTriggerPart::setPosition(const VecFx32* v) {}
 
-void CheckpointTriggerPart::func_020aac48(const MtxFx43* m) {}
+void CheckpointTriggerPart::setMatrix(const MtxFx43* m) {}
 
 #include <nitro/codereset.h>

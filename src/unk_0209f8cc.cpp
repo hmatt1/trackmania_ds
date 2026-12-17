@@ -5,7 +5,7 @@
 // which draws the same kind of text as one quad: the same members, constructor and updateFromPosition (the alpha and
 // the size from the distance between the camera of view 0 and a position), and only draw differs. The texture is
 // "network/font", 16 by 16 characters of 16 texels. As the first object in link order with a class whose virtual
-// base is at 40, it has the link's copy of the construction vtable _ZTV14ParticleSystem__12Unk_020065f0_at_40.
+// base is at 40, it has the link's copy of the construction vtable _ZTV14ParticleSystem__10RefCounted_at_40.
 // The functions come in the reverse of their order here, then the virtual base thunks.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>

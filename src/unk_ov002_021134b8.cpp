@@ -39,7 +39,7 @@ struct Unk_ov002_0212e598_Node {
 };
 
 // What Unk_0209d25c_e598Elem::func_0209d150 gives (src/unk_020986dc.cpp's Unk_0209d25c_94); only what is used here.
-struct Unk_ov002_0212e598_94 : virtual Unk_020065f0 {
+struct Unk_ov002_0212e598_94 : virtual RefCounted {
     u8 unk_04[4];
     u8 unk_08;
     u8 unk_09[0x86 - 0x09];
@@ -229,18 +229,18 @@ struct CarAudio {
     CarAudio();
 };
 
-struct Unk_ov002_0212e518;
+struct TriggerList;
 
 // The part of a checkpoint (src/unk_020aac48.cpp).
 struct CheckpointTriggerPart {
     s32 pieceIndex;
     u8 armed;
 
-    CheckpointTriggerPart(Unk_020a6154* base, const char* name, const MtxFx43* m);
-    void func_020aac48(const MtxFx43* m);
-    void func_020aac4c(const VecFx32* v);
-    void func_020aac50(const MtxFx43* m);
-    void func_020aac5c();
+    CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* m);
+    void setMatrix(const MtxFx43* m);
+    void setPosition(const VecFx32* v);
+    void reset(const MtxFx43* m);
+    void update();
     void onLeave(int i);
     void onStay(int i);
     void onEnter(int i);
@@ -248,7 +248,10 @@ struct CheckpointTriggerPart {
 
 // The part of a finish line; its functions are overlay 2's 0x0212679c..0x021267d0 (src/unk_ov002_0212437c.cpp,
 // C linkage there).
-struct Unk_ov002_021267d0 {
+// EVIDENCE: FinishLineTrigger's part (at 0xf4), as CheckpointTriggerPart is CheckpointTrigger's: its slots call
+//   finishLinePartSetMatrix/SetPosition/Reset/Update/OnEnter/OnStay/OnLeave, its constructor finishLinePartInit.
+//   Was Unk_ov002_021267d0.
+struct FinishLineTriggerPart {
     u32 unk_00;
 };
 
@@ -257,7 +260,7 @@ struct RaceTrack;
 extern "C" {
 extern RaceTrack* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
-extern Unk_ov002_0212e518* data_ov002_0212e518;
+extern TriggerList* triggerList;
 extern CarAudio* carAudio;
 extern Unk_ov002_0212e598_Hud* raceHud;
 extern void* trackLoader;
@@ -274,17 +277,17 @@ extern Unk_ov002_0212e598_3618* networkGame;
 const char* raceSetupGetDifficultyName(RaceSetup* p);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 
-void func_ov002_021267d0(Unk_ov002_021267d0* p, Unk_020a6154* base, const char* name, const MtxFx43* m);
-void finishLinePartOnEnter(Unk_ov002_021267d0* p, int i);
-void func_ov002_021267b0(Unk_ov002_021267d0* p, int i);
-void func_ov002_021267ac(Unk_ov002_021267d0* p, int i);
-void func_ov002_021267a8(Unk_ov002_021267d0* p);
-void func_ov002_021267a4(Unk_ov002_021267d0* p, const MtxFx43* m);
-void func_ov002_021267a0(Unk_ov002_021267d0* p, const VecFx32* v);
-void func_ov002_0212679c(Unk_ov002_021267d0* p, const MtxFx43* m);
+void finishLinePartInit(FinishLineTriggerPart* p, Trigger* base, const char* name, const MtxFx43* m);
+void finishLinePartOnEnter(FinishLineTriggerPart* p, int i);
+void finishLinePartOnStay(FinishLineTriggerPart* p, int i);
+void finishLinePartOnLeave(FinishLineTriggerPart* p, int i);
+void finishLinePartUpdate(FinishLineTriggerPart* p);
+void finishLinePartReset(FinishLineTriggerPart* p, const MtxFx43* m);
+void finishLinePartSetPosition(FinishLineTriggerPart* p, const VecFx32* v);
+void finishLinePartSetMatrix(FinishLineTriggerPart* p, const MtxFx43* m);
 
-void func_ov002_02110230(Unk_ov002_0212e518* p, Unk_020a6154* t);
-void func_ov002_0210fc08(Unk_ov002_0212e518* p);
+void triggerListAdd(TriggerList* p, Trigger* t);
+void triggerListReset(TriggerList* p);
 BOOL trackPieceIsCheckpoint(TrackPiece* e);
 BOOL trackPieceIsMultilap(TrackPiece* e);
 BOOL trackPieceIsFinish(TrackPiece* e);
@@ -316,27 +319,29 @@ void raceHudRestart(Unk_ov002_0212e598_Hud* p, BOOL a);
 // ---- the triggers ----
 
 // REVISIT: as in src/unk_ov002_0210f770.cpp (the same names, which the link needs): the two pools of triggers,
-// class templates' static members; whose classes they are is not known. Defined in the reverse of that file's order:
-// this object's __sinit makes the 10-block pool first.
+// class templates' static members. Defined in the reverse of that file's order: this object's __sinit makes the
+// 10-block pool first.
+// EVIDENCE: CheckpointTrigger's operator new/delete use the 15-block pool, FinishLineTrigger's the 10-block one.
+//   Were Unk_ov002_0212e528_T, Unk_ov002_0212e560_T.
 template <int N>
-struct Unk_ov002_0212e528_T {
+struct CheckpointTriggerPool {
     static Unk_020fbef4 s_pool;
 };
 
 template <int N>
-Unk_020fbef4 Unk_ov002_0212e528_T<N>::s_pool(15, "gaTrigger");
+Unk_020fbef4 CheckpointTriggerPool<N>::s_pool(15, "gaTrigger");
 
 template <int N>
-struct Unk_ov002_0212e560_T {
+struct FinishLineTriggerPool {
     static Unk_020fbef4 s_pool;
 };
 
 template <int N>
-Unk_020fbef4 Unk_ov002_0212e560_T<N>::s_pool(10, "gaTrigger");
+Unk_020fbef4 FinishLineTriggerPool<N>::s_pool(10, "gaTrigger");
 
 // REVISIT: the two trigger classes are written as class templates (with a dummy parameter), as the plane and box
 // triggers of src/unk_ov002_0211e7ac.cpp: their functions come after all of this file's own with std::string's
-// destructor inlined in each D0, which is how class templates' members come out. The byte vf10/vf11 read and write is
+// destructor inlined in each D0, which is how class templates' members come out. The byte isDebugDrawn/setDebugDrawn read and write is
 // each one's static member.
 
 // A checkpoint (vtable 0x0212d458, 0xfc bytes).
@@ -344,61 +349,61 @@ template <int N>
 // EVIDENCE: raceTrackMakeCheckpoints makes one per checkpoint piece, named "cp%d"; its part
 //   (CheckpointTriggerPart) reports it to raceTrackOnCheckpoint. Was Unk_ov002_0212d458 (the template
 //   Unk_ov002_0212d458_T).
-struct CheckpointTrigger_T : Unk_020a6154 {
-    Unk_020a6a88 unk_80;
+struct CheckpointTrigger_T : Trigger {
+    TriggerPlane unk_80;
     CheckpointTriggerPart unk_F4;
 
-    CheckpointTrigger_T(const char* name, const MtxFx43* m) : Unk_020a6154(name, m), unk_80(m), unk_F4(this, name, m) {}
+    CheckpointTrigger_T(const char* name, const MtxFx43* m) : Trigger(name, m), unk_80(m), unk_F4(this, name, m) {}
     virtual ~CheckpointTrigger_T() {}
-    virtual void vf2(const VecFx32* v) {
-        Unk_020a6154::vf2(v);
-        unk_80.func_020a68b4(v);
-        unk_F4.func_020aac4c(v);
+    virtual void setPosition(const VecFx32* v) {
+        Trigger::setPosition(v);
+        unk_80.setCenter(v);
+        unk_F4.setPosition(v);
     }
-    virtual void vf3(const MtxFx43* m) {
-        Unk_020a6154::vf3(m);
-        unk_F4.func_020aac48(m);
+    virtual void setMatrix(const MtxFx43* m) {
+        Trigger::setMatrix(m);
+        unk_F4.setMatrix(m);
     }
     virtual void vf4(fx32 s) { unk_80.func_020a68d0(); }
-    virtual void vf5(int i, const VecFx32* v) {
-        unk_80.func_020a6a18(i, v);
-        unk_78 &= ~(1 << i);
+    virtual void resetPoint(int i, const VecFx32* v) {
+        unk_80.recordSide(i, v);
+        insideMask &= ~(1 << i);
     }
-    virtual void vf6(int i, const VecFx32* v) {
-        if (unk_7E_0) {
+    virtual void testPoint(int i, const VecFx32* v) {
+        if (enabled) {
             s32 bit = 1 << i;
             u8 b = 0;
-            if (unk_80.func_020a68d4(v, i, &b)) {
-                if (!(unk_78 & bit)) {
+            if (unk_80.crossedInside(v, i, &b)) {
+                if (!(insideMask & bit)) {
                     unk_F4.onEnter(i);
-                    unk_78 |= bit;
+                    insideMask |= bit;
                 } else {
                     unk_F4.onStay(i);
                 }
-            } else if (unk_78 & bit) {
-                unk_78 &= ~bit;
+            } else if (insideMask & bit) {
+                insideMask &= ~bit;
                 unk_F4.onLeave(i);
             }
         } else {
-            unk_78 = 0;
+            insideMask = 0;
         }
     }
-    virtual void vf8() {
-        Unk_020a6154::vf8();
-        unk_80.func_020a674c(&unk_40);
-        unk_F4.func_020aac50(&unk_40);
-        unk_78 = 0;
+    virtual void reset() {
+        Trigger::reset();
+        unk_80.setFromMatrix(&unk_40);
+        unk_F4.reset(&unk_40);
+        insideMask = 0;
     }
-    virtual void vf7() { unk_F4.func_020aac5c(); }
-    virtual void vf9(const MtxFx43* m) { unk_80.vf0(m); }
-    virtual u8 vf10() { return s_unk; }
-    virtual void vf11(u8 v);
+    virtual void update() { unk_F4.update(); }
+    virtual void drawDebug(const MtxFx43* m) { unk_80.drawDebug(m); }
+    virtual u8 isDebugDrawn() { return s_unk; }
+    virtual void setDebugDrawn(u8 v);
 
     static void* operator new(size_t size) {
-        return func_0207a784(&Unk_ov002_0212e528_T<0>::s_pool, size, size);
+        return func_0207a784(&CheckpointTriggerPool<0>::s_pool, size, size);
     }
     static void operator delete(void* p, size_t size) {
-        func_0207a6e4(&Unk_ov002_0212e528_T<0>::s_pool, p, size, size);
+        func_0207a6e4(&CheckpointTriggerPool<0>::s_pool, p, size, size);
     }
 
     static u8 s_unk;
@@ -413,63 +418,63 @@ typedef CheckpointTrigger_T<0> CheckpointTrigger;
 template <int N>
 // EVIDENCE: raceTrackMakeFinishLine makes it, named "finish"; its part's onEnter (finishLinePartOnEnter) calls
 //   raceTrackOnFinishLine. Was Unk_ov002_0212d420 (the template Unk_ov002_0212d420_T).
-struct FinishLineTrigger_T : Unk_020a6154 {
-    Unk_020a6a88 unk_80;
-    Unk_ov002_021267d0 unk_F4;
+struct FinishLineTrigger_T : Trigger {
+    TriggerPlane unk_80;
+    FinishLineTriggerPart unk_F4;
 
-    FinishLineTrigger_T(const char* name, const MtxFx43* m) : Unk_020a6154(name, m), unk_80(m) {
-        func_ov002_021267d0(&unk_F4, this, name, m);
+    FinishLineTrigger_T(const char* name, const MtxFx43* m) : Trigger(name, m), unk_80(m) {
+        finishLinePartInit(&unk_F4, this, name, m);
     }
     virtual ~FinishLineTrigger_T() {}
-    virtual void vf2(const VecFx32* v) {
-        Unk_020a6154::vf2(v);
-        unk_80.func_020a68b4(v);
-        func_ov002_021267a0(&unk_F4, v);
+    virtual void setPosition(const VecFx32* v) {
+        Trigger::setPosition(v);
+        unk_80.setCenter(v);
+        finishLinePartSetPosition(&unk_F4, v);
     }
-    virtual void vf3(const MtxFx43* m) {
-        Unk_020a6154::vf3(m);
-        func_ov002_0212679c(&unk_F4, m);
+    virtual void setMatrix(const MtxFx43* m) {
+        Trigger::setMatrix(m);
+        finishLinePartSetMatrix(&unk_F4, m);
     }
     virtual void vf4(fx32 s) { unk_80.func_020a68d0(); }
-    virtual void vf5(int i, const VecFx32* v) {
-        unk_80.func_020a6a18(i, v);
-        unk_78 &= ~(1 << i);
+    virtual void resetPoint(int i, const VecFx32* v) {
+        unk_80.recordSide(i, v);
+        insideMask &= ~(1 << i);
     }
-    virtual void vf6(int i, const VecFx32* v) {
-        if (unk_7E_0) {
+    virtual void testPoint(int i, const VecFx32* v) {
+        if (enabled) {
             s32 bit = 1 << i;
             u8 b = 0;
-            if (unk_80.func_020a68d4(v, i, &b)) {
-                if (!(unk_78 & bit)) {
+            if (unk_80.crossedInside(v, i, &b)) {
+                if (!(insideMask & bit)) {
                     finishLinePartOnEnter(&unk_F4, i);
-                    unk_78 |= bit;
+                    insideMask |= bit;
                 } else {
-                    func_ov002_021267b0(&unk_F4, i);
+                    finishLinePartOnStay(&unk_F4, i);
                 }
-            } else if (unk_78 & bit) {
-                unk_78 &= ~bit;
-                func_ov002_021267ac(&unk_F4, i);
+            } else if (insideMask & bit) {
+                insideMask &= ~bit;
+                finishLinePartOnLeave(&unk_F4, i);
             }
         } else {
-            unk_78 = 0;
+            insideMask = 0;
         }
     }
-    virtual void vf8() {
-        Unk_020a6154::vf8();
-        unk_80.func_020a674c(&unk_40);
-        func_ov002_021267a4(&unk_F4, &unk_40);
-        unk_78 = 0;
+    virtual void reset() {
+        Trigger::reset();
+        unk_80.setFromMatrix(&unk_40);
+        finishLinePartReset(&unk_F4, &unk_40);
+        insideMask = 0;
     }
-    virtual void vf7() { func_ov002_021267a8(&unk_F4); }
-    virtual void vf9(const MtxFx43* m) { unk_80.vf0(m); }
-    virtual u8 vf10() { return s_unk; }
-    virtual void vf11(u8 v) { s_unk = v; }
+    virtual void update() { finishLinePartUpdate(&unk_F4); }
+    virtual void drawDebug(const MtxFx43* m) { unk_80.drawDebug(m); }
+    virtual u8 isDebugDrawn() { return s_unk; }
+    virtual void setDebugDrawn(u8 v) { s_unk = v; }
 
     static void* operator new(size_t size) {
-        return func_0207a784(&Unk_ov002_0212e560_T<0>::s_pool, size, size);
+        return func_0207a784(&FinishLineTriggerPool<0>::s_pool, size, size);
     }
     static void operator delete(void* p, size_t size) {
-        func_0207a6e4(&Unk_ov002_0212e560_T<0>::s_pool, p, size, size);
+        func_0207a6e4(&FinishLineTriggerPool<0>::s_pool, p, size, size);
     }
 
     static u8 s_unk;
@@ -827,7 +832,7 @@ void raceTrackResetToStart(RaceTrack* p) {
     trackSceneUpdate(trackScene);
     playerManagerResetAll(players);
     playerCarList->updateLods();
-    func_ov002_0210fc08(data_ov002_0212e518);
+    triggerListReset(triggerList);
     carAudioReset(carAudioGetInstance());
     for (s32 i = 0; i < 5; i++) {
         p->nearPieces[i] = 0;
@@ -1531,9 +1536,9 @@ void raceTrackMakeFinishLines(RaceTrack* p) {
     }
 }
 
-// REVISIT: the checkpoint's vf11 is here in the ROM, among the file's own functions: an explicit specialization.
+// REVISIT: the checkpoint's setDebugDrawn is here in the ROM, among the file's own functions: an explicit specialization.
 template <>
-void CheckpointTrigger_T<0>::vf11(u8 v) {
+void CheckpointTrigger_T<0>::setDebugDrawn(u8 v) {
     s_unk = v;
 }
 
@@ -1597,8 +1602,8 @@ void raceTrackMakeCheckpoints(RaceTrack* p) {
             m.m[3][2] += ent->unk_3C;
             snprintf(name, 20, "cp%d", p->checkpointCount - 1);
             CheckpointTrigger* cp = new CheckpointTrigger(name, &m);
-            cp->vf11(1);
-            func_ov002_02110230(data_ov002_0212e518, cp);
+            cp->setDebugDrawn(1);
+            triggerListAdd(triggerList, cp);
             cp->unk_F4.pieceIndex = i;
         }
     }
@@ -1638,11 +1643,11 @@ void raceTrackMakeFinishLine(RaceTrack* p, TrackPiece* e) {
     m.m[3][0] += v.x;
     m.m[3][1] += ent->unk_40;
     m.m[3][2] += v.z;
-    // REVISIT: held as the base class: through the finish line's own type its vf11 copy comes right after this
+    // REVISIT: held as the base class: through the finish line's own type its setDebugDrawn copy comes right after this
     // function instead of with the class's other copies at the end.
-    Unk_020a6154* f = new FinishLineTrigger("finish", &m);
-    f->vf11(1);
-    func_ov002_02110230(data_ov002_0212e518, f);
+    Trigger* f = new FinishLineTrigger("finish", &m);
+    f->setDebugDrawn(1);
+    triggerListAdd(triggerList, f);
 }
 
 // Whether another piece of e's kind is within a cell of e (on e's row); out[that piece's unk_24] = 1 for each.

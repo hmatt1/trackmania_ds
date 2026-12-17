@@ -81,7 +81,7 @@ QuickRaceDoneScreen::QuickRaceDoneScreen() : MenuScreen(0x52) {
 void QuickRaceDoneScreen::enter(int arg) {
     MenuScreen::enter(arg);
     selected = 1;
-    func_020b9428().ptr->selectNodeById(selected);
+    getItemMenu().ptr->selectNodeById(selected);
 }
 
 void QuickRaceDoneScreen::updateScreen(int arg) {

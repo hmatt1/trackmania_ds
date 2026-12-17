@@ -14,8 +14,9 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // A player (src/unk_ov002_02110e00.h's Player); only what this file uses, with Player's slot names.
-struct Unk_027e0bb4_Elem {
-    virtual ~Unk_027e0bb4_Elem();
+// (PlayerView, as src/unk_027e0bb4.h; was Unk_027e0bb4_Elem.)
+struct PlayerView {
+    virtual ~PlayerView();
     virtual void load();
     virtual void unload();
     virtual void vf4(u8 a);
@@ -28,17 +29,17 @@ struct Unk_027e0bb4_Elem {
     u32 index;  // Player::index; see src/unk_ov002_02110e00.h. Was unk_50.
 };
 
-struct GhostPlayer : Unk_027e0bb4_Elem {
+struct GhostPlayer : PlayerView {
     u8 unk_54[0xdc - 0x54];
     GhostPlayer(s32 a);
 };
 
-struct LocalPlayer : Unk_027e0bb4_Elem {
+struct LocalPlayer : PlayerView {
     u8 unk_54[0xf8 - 0x54];
     LocalPlayer(s32 a);
 };
 
-struct NetworkPlayer : Unk_027e0bb4_Elem {
+struct NetworkPlayer : PlayerView {
     u8 unk_54[0x3b4 - 0x54];
     NetworkPlayer(s32 a);
 };
@@ -69,10 +70,10 @@ struct RaceTrack {
 //   NetworkPlayer, AddGhost a GhostPlayer), keeps them, and loads, starts, resets and updates all of them
 //   (Player::load/start/reset/update); src/unk_02091efc.cpp makes it and adds the race's entries. Was Unk_027e0bb4.
 struct PlayerManager {
-    std::vector<Unk_027e0bb4_Elem*> players;  // EVIDENCE: every player the Add functions make; the *All functions go through it. Was unk_00.
-    std::vector<Unk_027e0bb4_Elem*> unk_0C;
-    std::vector<Unk_027e0bb4_Elem*> unk_18;
-    std::vector<Unk_027e0bb4_Elem*> ghosts;  // EVIDENCE: the GhostPlayers playerManagerAddGhost makes (playerManagerGetGhost). Was unk_24.
+    std::vector<PlayerView*> players;  // EVIDENCE: every player the Add functions make; the *All functions go through it. Was unk_00.
+    std::vector<PlayerView*> unk_0C;
+    std::vector<PlayerView*> unk_18;
+    std::vector<PlayerView*> ghosts;  // EVIDENCE: the GhostPlayers playerManagerAddGhost makes (playerManagerGetGhost). Was unk_24.
     u32 unk_30;
     s32 localPlayerIndex;  // EVIDENCE: playerManagerAddLocalPlayer sets it to the LocalPlayer's index; playerManagerGetLocalPlayer returns players[it]. Was unk_34.
     u32 unk_38;
@@ -88,19 +89,19 @@ extern "C" {
 extern PlayerManager* playerManager;
 extern RaceTrack* raceTrack;
 
-MtxFx43* getPlayerCarMatrix(Unk_027e0bb4_Elem* p);
+MtxFx43* getPlayerCarMatrix(PlayerView* p);
 
-void playerManagerUpdateDistances(PlayerManager* self, Unk_027e0bb4_Elem* p);
-Unk_027e0bb4_Elem* playerManagerAddGhost(PlayerManager* self, BOOL flag);
-Unk_027e0bb4_Elem* playerManagerAddNetworkPlayer(PlayerManager* self);
-Unk_027e0bb4_Elem* playerManagerAddLocalPlayer(PlayerManager* self);
-Unk_027e0bb4_Elem* playerManagerGetGhost(PlayerManager* self, u32 i);
-Unk_027e0bb4_Elem* playerManagerGetLocalPlayer(PlayerManager* self);
+void playerManagerUpdateDistances(PlayerManager* self, PlayerView* p);
+PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag);
+PlayerView* playerManagerAddNetworkPlayer(PlayerManager* self);
+PlayerView* playerManagerAddLocalPlayer(PlayerManager* self);
+PlayerView* playerManagerGetGhost(PlayerManager* self, u32 i);
+PlayerView* playerManagerGetLocalPlayer(PlayerManager* self);
 void playerManagerUpdateAll(PlayerManager* self, int a);
 void playerManagerResetAll(PlayerManager* self);
 void playerManagerStartAll(PlayerManager* self);
 void playerManagerLoadAll(PlayerManager* self);
-bool playerIndexLess(Unk_027e0bb4_Elem* a, Unk_027e0bb4_Elem* b);
+bool playerIndexLess(PlayerView* a, PlayerView* b);
 }
 
 // ---- the unit ----
@@ -114,7 +115,7 @@ PlayerManager* playerManager;
 #include <nitro/dtcm_end.h>
 
 // EVIDENCE: std::sort's comparison in playerManagerResetAll: by Player::index. Was func_ov002_021204c8.
-bool playerIndexLess(Unk_027e0bb4_Elem* a, Unk_027e0bb4_Elem* b) {
+bool playerIndexLess(PlayerView* a, PlayerView* b) {
     return a->index < b->index;
 }
 
@@ -132,7 +133,7 @@ PlayerManager::PlayerManager()
 }
 
 PlayerManager::~PlayerManager() {
-    for (std::vector<Unk_027e0bb4_Elem*>::iterator it = players.begin(); it != players.end(); ++it) {
+    for (std::vector<PlayerView*>::iterator it = players.begin(); it != players.end(); ++it) {
         (*it)->unload();
     }
     for (int i = 0; i < players.size(); i++) {
@@ -147,7 +148,7 @@ PlayerManager::~PlayerManager() {
 
 // EVIDENCE: calls load on every player; src/unk_02091efc.cpp calls it after adding them. Was func_ov002_02120258.
 void playerManagerLoadAll(PlayerManager* self) {
-    for (std::vector<Unk_027e0bb4_Elem*>::iterator it = self->players.begin(); it != self->players.end(); ++it) {
+    for (std::vector<PlayerView*>::iterator it = self->players.begin(); it != self->players.end(); ++it) {
         (*it)->load();
     }
 }
@@ -155,7 +156,7 @@ void playerManagerLoadAll(PlayerManager* self) {
 // EVIDENCE: calls start on every player and the race state's onStart; the start countdown
 //   (RaceState::updateCountdown) calls it at 0. Was func_ov002_021201e0.
 void playerManagerStartAll(PlayerManager* self) {
-    for (std::vector<Unk_027e0bb4_Elem*>::iterator it = self->players.begin(); it != self->players.end(); ++it) {
+    for (std::vector<PlayerView*>::iterator it = self->players.begin(); it != self->players.end(); ++it) {
         (*it)->start();
     }
     if (raceTrack->state != 0) {
@@ -173,7 +174,7 @@ void playerManagerResetAll(PlayerManager* self) {
     }
     std::sort(self->players.begin(), self->players.end(), playerIndexLess);
     std::sort(self->unk_0C.begin(), self->unk_0C.end(), playerIndexLess);
-    for (std::vector<Unk_027e0bb4_Elem*>::iterator it = self->players.begin(); it != self->players.end(); ++it) {
+    for (std::vector<PlayerView*>::iterator it = self->players.begin(); it != self->players.end(); ++it) {
         (*it)->reset();
     }
 }
@@ -183,7 +184,7 @@ void playerManagerResetAll(PlayerManager* self) {
 void playerManagerUpdateAll(PlayerManager* self, int a) {
     getPlayerCarMatrix(self->players[self->localPlayerIndex]);
     for (int i = 0; i < self->players.size(); i++) {
-        Unk_027e0bb4_Elem* e = self->players[i];
+        PlayerView* e = self->players[i];
         e->update(a);
         playerManagerUpdateDistances(self, e);
     }
@@ -191,20 +192,20 @@ void playerManagerUpdateAll(PlayerManager* self, int a) {
 
 // EVIDENCE: players[localPlayerIndex], the player playerManagerAddLocalPlayer added (the car audio, the camera and the
 //   HUD follow it). Was func_ov002_02120074.
-Unk_027e0bb4_Elem* playerManagerGetLocalPlayer(PlayerManager* self) {
+PlayerView* playerManagerGetLocalPlayer(PlayerManager* self) {
     return self->players[self->localPlayerIndex];
 }
 
 // EVIDENCE: ghosts[i]; the result screens read ghosts 0..2's recordings as the gold, silver and bronze times. Was
 //   func_ov002_02120068.
-Unk_027e0bb4_Elem* playerManagerGetGhost(PlayerManager* self, u32 i) {
+PlayerView* playerManagerGetGhost(PlayerManager* self, u32 i) {
     return self->ghosts[i];
 }
 
 // EVIDENCE: news a LocalPlayer with the next index, adds it and makes it the local one (localPlayerIndex). Was
 //   func_ov002_0211feec.
-Unk_027e0bb4_Elem* playerManagerAddLocalPlayer(PlayerManager* self) {
-    Unk_027e0bb4_Elem* e = new LocalPlayer(self->players.size());
+PlayerView* playerManagerAddLocalPlayer(PlayerManager* self) {
+    PlayerView* e = new LocalPlayer(self->players.size());
     self->players.push_back(e);
     self->unk_0C.push_back(e);
     self->unk_18.push_back(e);
@@ -213,8 +214,8 @@ Unk_027e0bb4_Elem* playerManagerAddLocalPlayer(PlayerManager* self) {
 }
 
 // EVIDENCE: news a NetworkPlayer with the next index and adds it. Was func_ov002_0211fd7c.
-Unk_027e0bb4_Elem* playerManagerAddNetworkPlayer(PlayerManager* self) {
-    Unk_027e0bb4_Elem* e = new NetworkPlayer(self->players.size());
+PlayerView* playerManagerAddNetworkPlayer(PlayerManager* self) {
+    PlayerView* e = new NetworkPlayer(self->players.size());
     self->players.push_back(e);
     self->unk_0C.push_back(e);
     self->unk_18.push_back(e);
@@ -223,8 +224,8 @@ Unk_027e0bb4_Elem* playerManagerAddNetworkPlayer(PlayerManager* self) {
 
 // EVIDENCE: news a GhostPlayer with the next index and adds it to the players and ghosts; flag makes it unk_23C.
 //   Was func_ov002_0211fb90.
-Unk_027e0bb4_Elem* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
-    Unk_027e0bb4_Elem* e = new GhostPlayer(self->players.size());
+PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
+    PlayerView* e = new GhostPlayer(self->players.size());
     self->ghosts.push_back(e);
     self->players.push_back(e);
     self->unk_0C.push_back(e);
@@ -249,14 +250,14 @@ struct FxVec3 : VecFx32 {
 
 // EVIDENCE: fills p's row and column of distances with the squared distances between the players' cars. Was
 //   func_ov002_0211fa40.
-void playerManagerUpdateDistances(PlayerManager* self, Unk_027e0bb4_Elem* p) {
+void playerManagerUpdateDistances(PlayerManager* self, PlayerView* p) {
     const VecFx32& a = *(const VecFx32*)getPlayerCarMatrix(p)->m[3];
     fx32 ax = a.x;
     fx32 ay = a.y;
     fx32 az = a.z;
     u32 idx = p->index;
     for (int i = 0; i < self->players.size(); i++) {
-        Unk_027e0bb4_Elem* other = self->players[i];
+        PlayerView* other = self->players[i];
         if ((u32)i > idx) {
             const VecFx32& b = *(const VecFx32*)getPlayerCarMatrix(other)->m[3];
             FxVec3 d = FxVec3(ax, ay, az) - b;

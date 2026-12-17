@@ -40,7 +40,7 @@ MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
 void func_0208a380(char* dst, const char* src);
 
-void func_ov003_021021c4(char* buf, int size, s32 a, s32 mode, int i, s32 c);
+void getChallengeName(char* buf, int size, s32 a, s32 mode, int i, s32 c);
 // REVISIT: as in src/unk_ov003_02100c3c.cpp.
 void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
@@ -257,7 +257,7 @@ static inline void Unk_ov003_0210c80c_challenge(char* buf, int mode) {
     u32 d;
     u8 i;
     if (Unk_ov003_0210c80c_rec()->getFavouriteChallenge(mode, &c, &d, &i)) {
-        func_ov003_021021c4(buf, 30, Unk_ov003_0210c80c_kind(mode), d, i, c);
+        getChallengeName(buf, 30, Unk_ov003_0210c80c_kind(mode), d, i, c);
     } else {
         func_0208a380(buf, "--");
     }

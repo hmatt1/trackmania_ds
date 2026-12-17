@@ -113,7 +113,7 @@ void Unk_020ced38::update(int arg) {
 
 void Unk_020ced38::updateScreen(int arg) {
     func_020ba594().ptr->update();
-    Unk_Ptr<Menu> p = func_020b9428();
+    Unk_Ptr<Menu> p = getItemMenu();
     s32 r = p->update();
     if (r == 1000) {
         s32 next = unk_4BC;

@@ -50,7 +50,7 @@ Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
     Visual2dMap* e = map;
     u32 bg = e->unk_34;
     if (e->unk_6D_2) {
-        screenHandle = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
+        screenHandle = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->screenName, 0);
         if (screenHandle.p.ptr != 0) {
             screen = (MapScreen*)screenHandle.p.ptr;
         } else {
@@ -58,7 +58,7 @@ Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
         }
     }
     if (e->unk_6D_3) {
-        charHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->unk_3C, 0);
+        charHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->charsName, 0);
         if (charHandle.p.ptr != 0) {
             chars = (MapCharacters*)charHandle.p.ptr;
         } else {
@@ -66,7 +66,7 @@ Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
         }
     }
     if (e->unk_6D_4) {
-        paletteHandle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->unk_40, 0);
+        paletteHandle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->paletteName, 0);
         if (paletteHandle.p.ptr != 0) {
             palette = (MapPalette*)paletteHandle.p.ptr;
         } else {
@@ -213,7 +213,7 @@ void setTileMapColor(Visual2dTileMapContext* p, int i, u16 v) {
     p->paletteDirty = 1;
 }
 
-// EVIDENCE: for an axis in mode 2 (the map's unk_24 / unk_28) clamps the position to the map; FALSE when both
+// EVIDENCE: for an axis in mode 2 (the map's wrapX / wrapY) clamps the position to the map; FALSE when both
 //   were clamped. Was func_0207fd98.
 BOOL clampPosition(Visual2dTileMapContext* p) {
     int n = 0;
@@ -221,7 +221,7 @@ BOOL clampPosition(Visual2dTileMapContext* p) {
     Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
     s32 x = q->unk_00;
     s32 y = q->unk_04;
-    if (e->unk_24 == 2) {
+    if (e->wrapX == 2) {
         if (x <= 0) {
             n++;
             x = 0;
@@ -233,7 +233,7 @@ BOOL clampPosition(Visual2dTileMapContext* p) {
             }
         }
     }
-    if (e->unk_28 == 2) {
+    if (e->wrapY == 2) {
         if (y <= 0) {
             n++;
             y = 0;
@@ -373,7 +373,7 @@ BOOL wrapPosition(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
     s32 W = w * 0x1000;
     s32 H = h * 0x1000;
     BOOL r = FALSE;
-    if (e->unk_24 == 1) {
+    if (e->wrapX == 1) {
         if (pt->unk_00 >= W) {
             r = TRUE;
             while (pt->unk_00 >= W) {
@@ -387,7 +387,7 @@ BOOL wrapPosition(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
             }
         }
     }
-    if (e->unk_28 == 1) {
+    if (e->wrapY == 1) {
         if (pt->unk_04 >= H) {
             r = TRUE;
             while (pt->unk_04 >= H) {
@@ -412,11 +412,11 @@ BOOL wrapRect(Visual2dTileMapContext* p, Unk_02080778_R* r) {
     s32 dy = r->unk_10 - r->unk_08;
     s32 w = p->width * 0x1000;
     s32 h = p->height * 0x1000;
-    if (e->unk_24 == 0) {
+    if (e->wrapX == 0) {
         if (r->unk_00 & 3) {
             return TRUE;
         }
-    } else if (e->unk_24 == 1) {
+    } else if (e->wrapX == 1) {
         if (r->unk_00 & 2) {
             r->unk_04 = 0;
             r->unk_0C = dx;
@@ -425,11 +425,11 @@ BOOL wrapRect(Visual2dTileMapContext* p, Unk_02080778_R* r) {
             r->unk_0C = w;
         }
     }
-    if (e->unk_28 == 0) {
+    if (e->wrapY == 0) {
         if (r->unk_00 & 0xc) {
             return TRUE;
         }
-    } else if (e->unk_28 == 1) {
+    } else if (e->wrapY == 1) {
         if (r->unk_00 & 8) {
             r->unk_08 = 0;
             r->unk_10 = dy;

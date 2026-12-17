@@ -26,7 +26,7 @@ typedef std::vector<MaterialProperty<std::string> > MaterialStrings;
 
 // EVIDENCE: a material's values (0x30 bytes, vtable 0x020dfa24): "float", "bool" and "string" values by name, parsed
 //   from the .hzc's "type(name)=value, ..." (parseMaterialValues). Was Unk_020dfa24.
-struct MaterialProperties : virtual Unk_020065f0 {
+struct MaterialProperties : virtual RefCounted {
     MaterialFloats floats;  // EVIDENCE: the "float" values. Was unk_04.
     MaterialBools bools;  // EVIDENCE: the "bool" values. Was unk_10.
     MaterialStrings strings;  // EVIDENCE: the "string" values. Was unk_1C.

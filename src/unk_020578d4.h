@@ -36,7 +36,7 @@ extern "C" void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b);
 //   Visual3d is "elVisual3d" without the prefix. Was Unk_020578d4.
 // NOTE: the fields stay placeholders: unk_04/unk_0C/unk_10 are read through 700-odd uses in many files (the rename
 //   tool's compiler check refuses them).
-struct Visual : virtual Unk_020065f0 {
+struct Visual : virtual RefCounted {
     u32 unk_04;
     u8 unk_08;
     Unk_020dd5b8* unk_0C;

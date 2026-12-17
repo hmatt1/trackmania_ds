@@ -9,7 +9,7 @@
 // Flags: manifest.toml's cflags (-O4,p -thumb -inline on,auto -str pool).
 #include <nitro/types.h>
 
-// Placement new (0x02006a80) and Unk_02006a40_Elem::addRef (0x02006768) are ARM code in the ROM: their
+// Placement new (0x02006a80) and NameTableEntry::addRef (0x02006768) are ARM code in the ROM: their
 // definitions were read in ARM mode.
 #include <nitro/code32.h>
 #include <new>

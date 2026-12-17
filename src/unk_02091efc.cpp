@@ -95,15 +95,15 @@ struct RaceTrack {
     ~RaceTrack();
 };
 
-struct Unk_ov002_0212e518 {
+struct TriggerList {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
-    virtual ~Unk_ov002_0212e518();
+    virtual ~TriggerList();
     u8 unk_04[0x40];
     u8 unk_44;
     u8 unk_45[0x13];
-    Unk_ov002_0212e518();
+    TriggerList();
 };
 
 struct ParticleManager {
@@ -194,7 +194,7 @@ struct Unk_02092458_308 {
 
 extern "C" {
 extern RaceTrack* raceTrack;
-extern Unk_ov002_0212e518* data_ov002_0212e518;
+extern TriggerList* triggerList;
 extern ParticleManager* particleManager;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern TrackLoader* trackLoader;
@@ -335,8 +335,8 @@ void InGameMode::enter() {
     if (vehicleConfig == 0) {
         vehicleConfig = new VehicleConfig();
     }
-    if (data_ov002_0212e518 == 0) {
-        data_ov002_0212e518 = new Unk_ov002_0212e518();
+    if (triggerList == 0) {
+        triggerList = new TriggerList();
     }
     if (trackScene == 0) {
         trackScene = new TrackScene();
@@ -360,21 +360,21 @@ void InGameMode::enter() {
         switch (e.kind) {
         case 0: {
             Unk_02092458_Obj* o = playerManagerAddLocalPlayer(players);
-            o->setVehicle(NameId<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
+            o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             last = e.carModel;
             break;
         }
         case 1: {
             Unk_02092458_Obj* o = playerManagerAddGhost(players, e.ghostIndex == -1 ? TRUE : FALSE);
-            o->setVehicle(NameId<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
+            o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             o->unk_D0 = e.ghostIndex;
             break;
         }
         case 2: {
             Unk_02092458_Obj* o = playerManagerAddNetworkPlayer(players);
-            o->setVehicle(NameId<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
+            o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             break;
         }
@@ -405,7 +405,7 @@ void InGameMode::enter() {
         break;
     }
     audioManagerLoadRaceSounds(audioManager, env, horn, mode);
-    data_ov002_0212e518->unk_44 = 0;
+    triggerList->unk_44 = 0;
     trackSceneLoad(trackScene);
     func_ov002_0211e7ac(data_027e0bb0);
     playerManagerLoadAll(playerManager);
@@ -452,8 +452,8 @@ void InGameMode::leave() {
     raceHud->unload();
     delete raceHud;
     raceHud = 0;
-    delete data_ov002_0212e518;
-    data_ov002_0212e518 = 0;
+    delete triggerList;
+    triggerList = 0;
     delete particleManager;
     particleManager = 0;
     delete vehicleConfig;
@@ -493,7 +493,7 @@ void InGameMode::leave() {
     g->releaseAllAnims();
     g->releaseAll2d();
     g->releaseAllMaps();
-    func_clearTable<Unk_020f35f8>();
+    func_clearTable<LayerNames>();
     func_clearTable<GraphicsNames>();
     func_clearTable<AnimNames>();
     data_020ffc48->vf3();

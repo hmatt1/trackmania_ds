@@ -118,7 +118,7 @@ MenuNode* makeSpriteNode(UiFactory* m, const Unk_H& res, int cell, const Unk_Vec
     g.idleCell = cell;
     g.selectedCell = cell;
     g.pressedCell = cell;
-    g.unk_14 = cell;
+    g.disabledCell = cell;
     g.animated = 0;
     g.cellsName = res;
     MenuNode* n = new MenuNode(pos.x, pos.y, 0, 0, -1);
@@ -145,7 +145,7 @@ MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos) {
         g.idleCell = e->idleCell;
         g.selectedCell = e->selectedCell;
         g.pressedCell = e->pressedCell;
-        g.unk_14 = e->unk_0B;
+        g.disabledCell = e->disabledCell;
         g.animated = e->animated;
         g.cellsName = e->cellsName;
         n->addSprite(g);
@@ -214,8 +214,8 @@ void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e) {
             setCell(s, e->selectedCell);
         } else if (g->pressedCell == cur) {
             setCell(s, e->pressedCell);
-        } else if (g->unk_14 == cur) {
-            setCell(s, e->unk_0B);
+        } else if (g->disabledCell == cur) {
+            setCell(s, e->disabledCell);
         } else {
             setCell(s, e->idleCell);
         }
@@ -223,7 +223,7 @@ void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e) {
     g->idleCell = e->idleCell;
     g->selectedCell = e->selectedCell;
     g->pressedCell = e->pressedCell;
-    g->unk_14 = e->unk_0B;
+    g->disabledCell = e->disabledCell;
     g->animated = e->animated;
 }
 
@@ -232,7 +232,7 @@ void setNodeSpriteCell(NodeSprite* g, u8 cell) {
     g->idleCell = cell;
     g->selectedCell = cell;
     g->pressedCell = cell;
-    g->unk_14 = cell;
+    g->disabledCell = cell;
     Visual2dSprite* s = g->sprite;
     if (s != 0) {
         setCell(s, cell);

@@ -1,4 +1,4 @@
-// Unk_020a6154 (vtable 0x020e1f48, src/unk_020a6050.cpp): a base class with a name and two matrices, the one in use
+// Trigger (vtable 0x020e1f48, src/unk_020a6050.cpp): a base class with a name and two matrices, the one in use
 // (unk_10) and a copy to go back to (unk_40), and flag bits at 0x7e. Seven of its twelve slots are pure; the class at
 // vtable 0x020e1fac (src/unk_020a6b5c.cpp) implements them.
 #ifndef UNK_020A6154_H
@@ -7,42 +7,63 @@
 #include <nitro.h>
 #include <string>
 
-struct Unk_020a6154 {
+// EVIDENCE: the base of every track trigger: gaTrigger (camera triggers, pool "gaTrigger"), CheckpointTrigger
+//   ("cp%d"), FinishLineTrigger ("finish"), ChallengeFinishLine/BoxTrigger; all are handed to triggerList
+//   (src/unk_ov002_0210f770.cpp), which tests the local player's car against each one every frame (testPoint) and
+//   finds them by name. Was Unk_020a6154.
+struct Trigger {
     std::string unk_04;
     MtxFx43 unk_10;
     MtxFx43 unk_40;
-    s32 unk_70;
+    s32 playerMask;  // EVIDENCE: triggerListUpdate tests only the players whose bit is set (-1 from the constructor). Was unk_70.
     u16 unk_74;
-    s32 unk_78;
+    s32 insideMask;  // EVIDENCE: testPoint sets bit i when point i comes inside, clears it when it leaves. Was unk_78.
     u16 unk_7C;
-    u8 unk_7E_0 : 1;
+    u8 enabled : 1;  // EVIDENCE: testPoint does nothing (clears insideMask) unless set; reset sets it. Was unk_7E_0.
     u8 unk_7E_1 : 1;
-    u8 unk_7E_2 : 1;
+    u8 markerVisible : 1;  // EVIDENCE: TriggerMarker::updateVisible shows its model as this says; ChallengeFinishBoxPart sets it (setMarkerVisible); reset clears it. Was unk_7E_2.
     u8 unk_7E_3 : 1;
     u8 unk_7E_4 : 1;
 
-    Unk_020a6154(const char* name, const MtxFx43* m);
-    virtual ~Unk_020a6154();
-    virtual void vf2(const VecFx32* v);
-    virtual void vf3(const MtxFx43* m);
+    Trigger(const char* name, const MtxFx43* m);
+    virtual ~Trigger();
+    // EVIDENCE: writes v into the matrix's position row (unk_10.m[3]); the derived classes pass it on to their plane
+    //   and part. Was vf2.
+    virtual void setPosition(const VecFx32* v);
+    // EVIDENCE: copies m into the matrix in use (unk_10). Was vf3.
+    virtual void setMatrix(const MtxFx43* m);
     // REVISIT: the parameter is read from the box trigger's (overlay 2), which passes it on to a scale.
     virtual void vf4(fx32 s) = 0;
-    virtual void vf5(int i, const VecFx32* v) = 0;
-    virtual void vf6(int i, const VecFx32* v) = 0;
-    virtual void vf7() = 0;
-    virtual void vf8();
-    virtual void vf9(const MtxFx43* m) = 0;
-    virtual u8 vf10() = 0;
-    virtual void vf11(u8 v) = 0;
+    // EVIDENCE: triggerListResetPoint calls it for every trigger with a player's index and position when the player
+    //   is loaded, placed at the start or reset (Player::load/placeAtStart/reset); the derived classes give the point
+    //   to their plane and clear the player's bit in insideMask. Was vf5.
+    virtual void resetPoint(int i, const VecFx32* v) = 0;
+    // EVIDENCE: triggerListUpdate calls it every frame with the local player's index and car position; the derived
+    //   classes test the point against their plane and call their part's onEnter/onStay/onLeave. Was vf6.
+    virtual void testPoint(int i, const VecFx32* v) = 0;
+    // EVIDENCE: triggerListUpdate calls it every frame for every trigger, after testPoint. Was vf7.
+    virtual void update() = 0;
+    // EVIDENCE: puts back the saved matrix (unk_40) and the flags (enabled = 1); triggerListReset (race restart) calls
+    //   it for every trigger. Was vf8.
+    virtual void reset();
+    // EVIDENCE: the derived classes draw their plane (TriggerPlane::drawDebug, through DebugDraw); triggerListUpdate calls it
+    //   only when its debug flag (unk_54) and isDebugDrawn are set. Was vf9.
+    virtual void drawDebug(const MtxFx43* m) = 0;
+    // EVIDENCE: get/set a per-class static byte whose only reader is triggerListUpdate's drawDebug test;
+    //   raceTrackMakeCheckpoints/MakeFinishLine set it to 1. Were vf10, vf11.
+    virtual u8 isDebugDrawn() = 0;
+    virtual void setDebugDrawn(u8 v) = 0;
 
     void func_020a60a0(u16 v);
-    void func_020a60ec(u8 b);
+    // EVIDENCE: sets markerVisible; ChallengeFinishBoxPart calls it with 1 on construction and reset. Was
+    //   func_020a60ec.
+    void setMarkerVisible(u8 b);
     void func_020a6104(u8 b);
 };
 
 // ARM code in the ROM (copies in src/unk_020a6050.cpp, inlined in src/unk_020a6b5c.cpp).
 #include <nitro/code32.h>
-inline Unk_020a6154::~Unk_020a6154() {}
+inline Trigger::~Trigger() {}
 #include <nitro/codereset.h>
 
 #endif

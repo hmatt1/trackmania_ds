@@ -124,7 +124,7 @@ struct GhostPlayerView {
     void setGhost(CarRecording* g) { unk_D4 = g; }
 };
 
-static inline GhostPlayerView* ghostViewOf(Unk_027e0bb4_Elem* e) {
+static inline GhostPlayerView* ghostViewOf(PlayerView* e) {
     return (GhostPlayerView*)e;
 }
 
@@ -346,7 +346,7 @@ void HotSeatRace::enter(int arg) {
         for (int i = 0; i < records.size(); i++) {
             s32 j = order[i].player;
             if (j != currentPlayer && records[j].bestGhost.ptr != 0 && k < 3) {
-                Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, k);
+                PlayerView* e = playerManagerGetGhost(playerManager, k);
                 ghostViewOf(e)->setGhost(records[j].bestGhost.ptr);
                 e->vf4(1);
                 func_ov002_0210bdfc(e->unk_4C, playerManager->players[j % 4]->unk_08);
@@ -399,7 +399,7 @@ void HotSeatRace::restart(BOOL arg) {
     if (buf != 0) {
         recordingManager->func_0209d79c((int)buf, ghostBufferSize);
         for (i = 0; i < 3; i++) {
-            Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, i);
+            PlayerView* e = playerManagerGetGhost(playerManager, i);
             if (e->unk_AC && e->unk_D4 != 0) {
                 CarRecording* g = ghostViewOf(e)->unk_D4.ptr;
                 g->rewind();
@@ -426,7 +426,7 @@ void HotSeatRace::restart(BOOL arg) {
 }
 
 void HotSeatRace::update(int arg) {
-    Unk_027e0bb4_Elem* me = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* me = playerManagerGetLocalPlayer(playerManager);
     RaceHud* race = raceHud;
     updateRace(raceTrack, arg);
     if (roundOver) {
@@ -437,7 +437,7 @@ void HotSeatRace::update(int arg) {
         if (!countdownRunning) {
             restartAllowed = 1;
             for (int i = 0; i < 3; i++) {
-                Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, i);
+                PlayerView* e = playerManagerGetGhost(playerManager, i);
                 if (e->unk_AC && e->unk_D4 != 0) {
                     ghostViewOf(e)->unk_D4.ptr->resume();
                 }

@@ -342,7 +342,7 @@ struct Unk_0209d25c_Dlg : GameState {
 
 
 // What Unk_0209d25c_e598Elem::unk_94 points to.
-struct Unk_0209d25c_94 : virtual Unk_020065f0 {
+struct Unk_0209d25c_94 : virtual RefCounted {
     u8 unk_04[4];
 };
 
@@ -393,7 +393,7 @@ extern TrackScene* trackScene;
 extern CarAudio* carAudio;
 extern GraphicsManager* graphicsManagerObject;
 extern EditorUi* editorUi;
-extern void* data_ov002_0212e518;
+extern void* triggerList;
 extern EditorGrid* editorGrid;
 extern void* trackPieceCatalog;
 extern void* trackLoader;
@@ -432,7 +432,7 @@ void editorUiHideBottom(EditorUi* p);
 void editorUiShowHelp(EditorUi* p, int a, int b);
 void roadPainterSetFamily(void* p, u8 a);
 void roadPainterReset(void* p);
-void func_ov002_0210faa0(void* p);
+void triggerListClear(void* p);
 void raceTrackSetPieces(RaceTrack* p, void* a, int b);
 void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
@@ -929,7 +929,7 @@ void TrackEditor::enter(int arg) {
         return;
     }
     if (arg == 0x2c) {
-        Unk_027e0bb4_Elem* it = playerManagerGetLocalPlayer(playerManager);
+        PlayerView* it = playerManagerGetLocalPlayer(playerManager);
         if (raceTrack->unk_24A4 == 2) {
             it->vf4(0);
             testDriving = 0;
@@ -951,7 +951,7 @@ void TrackEditor::enter(int arg) {
         return;
     }
     if (arg == 0x2d) {
-        Unk_027e0bb4_Elem* it = playerManagerGetLocalPlayer(playerManager);
+        PlayerView* it = playerManagerGetLocalPlayer(playerManager);
         it->reset();
         it->vf4(0);
         cameraManagerSetSwitchEnabled(cameraManager, 0);
@@ -1665,7 +1665,7 @@ done:
             selectedPiece = 0;
             hoverPiece = 0;
             data_020ffc48->vf3();
-            func_ov002_0210faa0(data_ov002_0212e518);
+            triggerListClear(triggerList);
             RaceTrack* p598 = raceTrack;
             raceTrackSetPieces(p598, editorGrid, 0);
             raceTrackMakeFinishLines(p598);
@@ -2500,7 +2500,7 @@ void TrackEditor::checkTrack() {
     selectedPiece = 0;
     hoverPiece = 0;
     data_020ffc48->vf3();
-    func_ov002_0210faa0(data_ov002_0212e518);
+    triggerListClear(triggerList);
     RaceTrack* p = raceTrack;
     raceTrackSetPieces(p, editorGrid, 0);
     raceTrackMakeFinishLines(p);

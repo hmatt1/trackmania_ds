@@ -3,7 +3,7 @@
 //
 // FrontEndMenuScreen, the base of overlay 3's list screens (src/unk_ov003_0211fbb0.h), the twin of the second half of
 // the main module's MenuScreen (src/unk_020b8b00.cpp; its fields are 0x40 further on there): vf8 fills the items
-// (vf25 of the derived class) and makes their nodes (vf26, func_ov003_0210f76c, func_ov003_0210f570), the arrows and
+// (vf25 of the derived class) and makes their nodes (vf26, frontEndMenuScreenMakeItemNode, frontEndMenuScreenAddItemSprites), the arrows and
 // two sprites; vf7 follows the pad, scrolls the nodes when the current item leaves the ones shown and calls vf13 for
 // the chosen item; vf5 frees what vf8 made. The object's functions come out in the reverse of their order here, then
 // the copies of the two vectors' templates. See docs/2026-12-10_object_ov003_0210f570_notes.md. Names are
@@ -45,12 +45,12 @@ void func_ov003_02111908(FrontEndScreen* p);
 
 // REVISIT: non-virtual functions of FrontEndMenuScreen with C names (the saved tracks' list,
 // src/unk_ov003_0211ec74.cpp, calls the first three); their real form is not known. As the twin's clearItems,
-// updateScrollArrows, makeItemNode and func_020b8c88.
-void func_ov003_0210fb18(FrontEndMenuScreen* p);
-void func_ov003_021103a0(FrontEndMenuScreen* p);
-void func_ov003_02110324(FrontEndMenuScreen* p);
-FrontEndMenuItemNodes func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos);
-void func_ov003_0210f570(FrontEndMenuScreen* p, FrontEndMenuItemNodes* r, u32 i);
+// updateScrollArrows, makeItemNode and addItemSprites.
+void frontEndMenuScreenClearItems(FrontEndMenuScreen* p);
+void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* p);
+void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* p);
+FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos);
+void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* p, FrontEndMenuItemNodes* r, u32 i);
 }
 
 // ---- the unit ----
@@ -215,7 +215,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
                 unk_70[j - 1] = unk_70[j];
             }
             FrontEndMenuItemNodes e =
-                func_ov003_0210f76c(this, unk_70[unk_7C.unk_10 - 2].unk_00.ptr->id + 1,
+                frontEndMenuScreenMakeItemNode(this, unk_70[unk_7C.unk_10 - 2].unk_00.ptr->id + 1,
                                     &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18 + (unk_7C.unk_10 - 1) * step));
             func_020d06f4().ptr->addNode(e.unk_00);
             unk_70[unk_7C.unk_10 - 1] = e;
@@ -233,7 +233,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
                 unk_70[j].unk_00.ptr->moveTo(unk_7C.unk_20 - w, unk_7C.unk_18 + (j + 1) * step, 1);
                 unk_70[j + 1] = unk_70[j];
             }
-            FrontEndMenuItemNodes e = func_ov003_0210f76c(this, unk_70[1].unk_00.ptr->id - 1,
+            FrontEndMenuItemNodes e = frontEndMenuScreenMakeItemNode(this, unk_70[1].unk_00.ptr->id - 1,
                                                           &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18));
             func_020d06f4().ptr->addNode(e.unk_00);
             unk_70[0] = e;
@@ -248,13 +248,15 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         }
     }
     if (old != selected) {
-        func_ov003_021103a0(this);
+        frontEndMenuScreenUpdateScrollArrows(this);
         onSelectionChanged(selected);
     }
     func_ov003_02111908(this);
 }
 
-void func_ov003_021103a0(FrontEndMenuScreen* p) {
+// EVIDENCE: the twin of MenuScreen::updateScrollArrows (the up/down arrows unk_C8/unk_CC lit or dim by the
+//   selection). Was func_ov003_021103a0.
+void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* p) {
     if (p->unk_C8.ptr != 0) {
         if (p->unk_70.size() != 0 && p->selected != 0) {
             setNodeSpriteEntry(&p->unk_C8.ptr->sprites[0], getSpriteEntry(uiFactory, 0x22));
@@ -271,10 +273,13 @@ void func_ov003_021103a0(FrontEndMenuScreen* p) {
     }
 }
 
-void func_ov003_02110324(FrontEndMenuScreen* p) {
+// EVIDENCE: greys out (showDisabledCells, input off) the A button (unk_C0) when there are no items and the B
+//   button (unk_C4) when there is no back target, else shows them enabled; makeMenus makes both buttons, then
+//   calls it. Was func_ov003_02110324.
+void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* p) {
     if (p->unk_C0.ptr != 0) {
         if (p->unk_64.size() == 0) {
-            p->unk_C0.ptr->func_0208bd00();
+            p->unk_C0.ptr->showDisabledCells();
             p->unk_C0.ptr->inputEnabled = 0;
         } else {
             p->unk_C0.ptr->showIdleCells();
@@ -285,7 +290,7 @@ void func_ov003_02110324(FrontEndMenuScreen* p) {
         // REVISIT: the ROM makes a 0/1 of the second test and compares it with 1; this form gives it, the original's
         // is not known.
         if (p->unk_7C.unk_08 == 0 || (p->unk_7C.unk_04 == 0 ? 1 : 0) == 1) {
-            p->unk_C4.ptr->func_0208bd00();
+            p->unk_C4.ptr->showDisabledCells();
             p->unk_C4.ptr->inputEnabled = 0;
         } else {
             p->unk_C4.ptr->showIdleCells();
@@ -378,7 +383,7 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_C4 = makeBButton(c, 0x19);
     unk_C4.ptr->moveDelay = 0;
     b.ptr->addNode(unk_C4);
-    func_ov003_02110324(this);
+    frontEndMenuScreenUpdateABButtons(this);
 }
 
 void FrontEndMenuScreen::goTo(s32 a, int b, int c, int d, u8 e) {
@@ -410,7 +415,9 @@ void FrontEndMenuScreen::chooseItem(int i) {
     }
 }
 
-void func_ov003_0210fb18(FrontEndMenuScreen* p) {
+// EVIDENCE: the twin of MenuScreen::clearItems (takes the item rows out of the menu, empties both vectors).
+//   Was func_ov003_0210fb18.
+void frontEndMenuScreenClearItems(FrontEndMenuScreen* p) {
     Unk_Ptr<Menu> t = p->func_020d06f4();
     for (u32 i = 0; i < p->unk_70.size(); i++) {
         t->removeNode(p->unk_70[i].unk_00);
@@ -444,7 +451,7 @@ void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         Unk_Vec2 pos;
         pos.x = unk_7C.unk_20;
         pos.y = y;
-        FrontEndMenuItemNodes r = func_ov003_0210f76c(this, i, &pos);
+        FrontEndMenuItemNodes r = frontEndMenuScreenMakeItemNode(this, i, &pos);
         r.unk_00.ptr->moveDelay = k;
         b.ptr->addNode(r.unk_00);
         unk_70.push_back(r);
@@ -454,7 +461,8 @@ void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->selectNodeById(selected);
 }
 
-FrontEndMenuItemNodes func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos) {
+// EVIDENCE: the twin of MenuScreen::makeItemNode (item i's row node and text at pos). Was func_ov003_0210f76c.
+FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos) {
     FrontEndMenuItemNodes r;
     FrontEndMenuItem* e = &p->unk_64[i];
     UiFactory* m = uiFactory;
@@ -474,11 +482,13 @@ FrontEndMenuItemNodes func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Un
     r.unk_00.ptr->moveSound = m->moveSound;
     r.unk_00.ptr->selectSound = m->selectSound;
     r.unk_00.ptr->unk_52 = p->unk_64.size() <= p->unk_7C.unk_10 && p->unk_7C.unk_14 == 1;
-    func_ov003_0210f570(p, &r, i);
+    frontEndMenuScreenAddItemSprites(p, &r, i);
     return r;
 }
 
-void func_ov003_0210f570(FrontEndMenuScreen* p, FrontEndMenuItemNodes* r, u32 i) {
+// EVIDENCE: the twin of MenuScreen::addItemSprites (the row's entry 0x82 sprite, the item's optional sprites and
+//   second text). Was func_ov003_0210f570.
+void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* p, FrontEndMenuItemNodes* r, u32 i) {
     UiFactory* m = uiFactory;
     FrontEndMenuItem* e = &p->unk_64[i];
     s32 half = getFont(m, p->unk_BC).ptr->lineHeight / 2;

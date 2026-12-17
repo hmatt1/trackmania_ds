@@ -1,4 +1,4 @@
-// Player: overlay 2's base class of the players (src/unk_027e0bb4.h's Unk_027e0bb4_Elem is a view of it),
+// Player: overlay 2's base class of the players (src/unk_027e0bb4.h's PlayerView is a view of it),
 // 0xb4 bytes, functions in src/unk_ov002_021108dc.cpp except vf6, which is the main module's (an empty function at
 // 0x020a7b40, src/unk_020a7a0c.cpp). Its derived classes are overlay 2's (GhostPlayer at 0x02110e78, LocalPlayer at
 // 0x02111758, NetworkPlayer at 0x02111d04); they call the constructor 0x02110e00 and the destructor's D2 copy 0x02110d68.

@@ -61,7 +61,7 @@ struct Unk_ov002_021236e0_Phys {
     s32 age;
 };
 
-struct Unk_ov002_021236e0_Sim : virtual Unk_020065f0 {
+struct Unk_ov002_021236e0_Sim : virtual RefCounted {
     Unk_ov002_021236e0_Vis* unk_04;
     u32 unk_08;
     u32 unk_0C;

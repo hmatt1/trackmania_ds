@@ -1,10 +1,10 @@
 // 0x020a65c8..0x020a6acc (.text), 0x020e1f8c..0x020e1f98 (.data): one translation unit, ARM.
 //
-// Unk_020a6a88 (vtable 0x020e1f8c, one slot), made from a matrix (func_020a674c): its fourth row (unk_08), its third
-// row normalised (unk_14, (0, 0, FX32_ONE) when it is zero), the plane through unk_08 with that normal (unk_20, minus
-// the dot product), the length of half its first two rows (unk_04), what mtxInvert43 makes of the matrix (unk_24)
-// and eight sides of the plane (unk_54: -0xfff, 0 or FX32_ONE). func_020a68d4 records on which side a point is and,
-// when that changed and the point is within unk_04 of unk_08, tells whether the point taken through unk_24 lies
+// TriggerPlane (vtable 0x020e1f8c, one slot), made from a matrix (setFromMatrix): its fourth row (center), its third
+// row normalised (normal, (0, 0, FX32_ONE) when it is zero), the plane through center with that normal (distance, minus
+// the dot product), the length of half its first two rows (radius), what mtxInvert43 makes of the matrix (inverse)
+// and eight sides of the plane (sides: -0xfff, 0 or FX32_ONE). crossedInside records on which side a point is and,
+// when that changed and the point is within radius of center, tells whether the point taken through inverse lies
 // within FX32_CONST(0.55) on x and y. The slot hands four corners of a square through a matrix to debugDraw.
 // The functions come in the reverse of their order here. Names are placeholders.
 #include <nitro.h>
@@ -16,16 +16,16 @@ extern "C" BOOL mtxInvert43(MtxFx43* m);
 
 #include <nitro/code32.h>
 
-Unk_020a6a88::Unk_020a6a88(const MtxFx43* m) {
-    unk_04 = 0;
-    func_020a674c(m);
+TriggerPlane::TriggerPlane(const MtxFx43* m) {
+    radius = 0;
+    setFromMatrix(m);
     for (int i = 0; i < 8; i++) {
-        unk_54[i] = 0;
+        sides[i] = 0;
     }
 }
 
-void Unk_020a6a88::func_020a6a18(int i, const VecFx32* v) {
-    fx32 d = unk_20 + (fx32)(((fx64)unk_14.x * v->x + (fx64)unk_14.y * v->y + (fx64)unk_14.z * v->z + 0x800) >>
+void TriggerPlane::recordSide(int i, const VecFx32* v) {
+    fx32 d = distance + (fx32)(((fx64)normal.x * v->x + (fx64)normal.y * v->y + (fx64)normal.z * v->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
     if (d < 0) {
@@ -33,11 +33,11 @@ void Unk_020a6a88::func_020a6a18(int i, const VecFx32* v) {
     } else if (d > 0) {
         s = FX32_ONE;
     }
-    unk_54[i] = s;
+    sides[i] = s;
 }
 
-BOOL Unk_020a6a88::func_020a68d4(const VecFx32* v, int i, u8* unused) {
-    fx32 d = unk_20 + (fx32)(((fx64)unk_14.x * v->x + (fx64)unk_14.y * v->y + (fx64)unk_14.z * v->z + 0x800) >>
+BOOL TriggerPlane::crossedInside(const VecFx32* v, int i, u8* unused) {
+    fx32 d = distance + (fx32)(((fx64)normal.x * v->x + (fx64)normal.y * v->y + (fx64)normal.z * v->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
     if (d < 0) {
@@ -45,15 +45,15 @@ BOOL Unk_020a6a88::func_020a68d4(const VecFx32* v, int i, u8* unused) {
     } else if (d > 0) {
         s = FX32_ONE;
     }
-    fx32* side = &unk_54[i];
+    fx32* side = &sides[i];
     if (s != *side) {
         *side = s;
-        if (VEC_Distance(&unk_08, v) <= unk_04) {
+        if (VEC_Distance(&center, v) <= radius) {
             VecFx32 p;
             p.x = v->x;
             p.y = v->y;
             p.z = v->z;
-            MTX_MultVec43(&p, &unk_24, &p);
+            MTX_MultVec43(&p, &inverse, &p);
             return p.x > -FX32_CONST(0.55) && p.x < FX32_CONST(0.55) && p.y > -FX32_CONST(0.55) &&
                    p.y < FX32_CONST(0.55);
         }
@@ -62,18 +62,18 @@ BOOL Unk_020a6a88::func_020a68d4(const VecFx32* v, int i, u8* unused) {
     return FALSE;
 }
 
-void Unk_020a6a88::func_020a68d0() {}
+void TriggerPlane::func_020a68d0() {}
 
-void Unk_020a6a88::func_020a68b4(const VecFx32* v) {
-    unk_08.x = v->x;
-    unk_08.y = v->y;
-    unk_08.z = v->z;
+void TriggerPlane::setCenter(const VecFx32* v) {
+    center.x = v->x;
+    center.y = v->y;
+    center.z = v->z;
 }
 
-void Unk_020a6a88::func_020a674c(const MtxFx43* m) {
-    unk_08.x = m->m[3][0];
-    unk_08.y = m->m[3][1];
-    unk_08.z = m->m[3][2];
+void TriggerPlane::setFromMatrix(const MtxFx43* m) {
+    center.x = m->m[3][0];
+    center.y = m->m[3][1];
+    center.z = m->m[3][2];
     VecFx32 n;
     n.x = m->m[2][0];
     n.y = m->m[2][1];
@@ -85,10 +85,10 @@ void Unk_020a6a88::func_020a674c(const MtxFx43* m) {
     } else {
         VEC_Normalize(&n, &n);
     }
-    unk_14.x = n.x;
-    unk_14.y = n.y;
-    unk_14.z = n.z;
-    unk_20 = -(fx32)(((fx64)unk_14.x * unk_08.x + (fx64)unk_14.y * unk_08.y + (fx64)unk_14.z * unk_08.z + 0x800) >>
+    normal.x = n.x;
+    normal.y = n.y;
+    normal.z = n.z;
+    distance = -(fx32)(((fx64)normal.x * center.x + (fx64)normal.y * center.y + (fx64)normal.z * center.z + 0x800) >>
                      FX32_SHIFT);
     fx32 a = VEC_Mag((const VecFx32*)m->m[0]);
     fx32 b = VEC_Mag((const VecFx32*)m->m[1]);
@@ -96,9 +96,9 @@ void Unk_020a6a88::func_020a674c(const MtxFx43* m) {
     h.x = (fx32)(((fx64)a * FX32_HALF + 0x800) >> FX32_SHIFT);
     h.y = (fx32)(((fx64)b * FX32_HALF + 0x800) >> FX32_SHIFT);
     h.z = 0;
-    unk_04 = VEC_Mag(&h);
-    MI_CpuCopyFast(m, &unk_24, sizeof(MtxFx43));
-    mtxInvert43(&unk_24);
+    radius = VEC_Mag(&h);
+    MI_CpuCopyFast(m, &inverse, sizeof(MtxFx43));
+    mtxInvert43(&inverse);
 }
 
 static inline DebugDraw* Unk_020a65c8_get() {
@@ -108,7 +108,7 @@ static inline DebugDraw* Unk_020a65c8_get() {
     return debugDraw;
 }
 
-void Unk_020a6a88::vf0(const MtxFx43* m) {
+void TriggerPlane::drawDebug(const MtxFx43* m) {
     VecFx32 c[4];
     c[0].x = FX32_HALF;
     c[0].y = -FX32_HALF;

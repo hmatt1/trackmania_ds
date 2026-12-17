@@ -22,7 +22,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // src/unk_020b8b00.cpp
-void func_020baafc(Visual2dMap* e, const Visual2dMap::H& h);
+void setMapPalette(Visual2dMap* e, const Visual2dMap::H& h);
 
 // ---- the unit ----
 
@@ -52,7 +52,7 @@ extern "C" {
 void updateBackgroundFades(BackgroundFader* o);
 void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames);
 void func_ov003_021159b8(Visual2dMap* e, const Visual2dMap::H& h);
-// REVISIT: not inlined in the ROM (as func_020baafc); auto_inline off keeps them out of line.
+// REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
 void func_ov003_021159d8(Visual2dMap* e, const Visual2dMap::H& h);
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
@@ -98,7 +98,7 @@ struct Unk_027e0bfc_Layer {
 //   Was func_ov003_02115b94.
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer) {
     u32 mode = graphicsManager->getDisplayMode();
-    if (bg->shown.ptr != 0 && bg->shown->unk_38 == key && o->unk_34 == mode && layer == -1) {
+    if (bg->shown.ptr != 0 && bg->shown->screenName == key && o->unk_34 == mode && layer == -1) {
         bg->shown->unk_10 = 1;
         return;
     }
@@ -129,7 +129,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
     bg->shown->unk_34 = n.v;
     func_ov003_021159d8(bg->shown, key);
     func_ov003_021159b8(bg->shown, key);
-    func_020baafc(bg->shown, key);
+    setMapPalette(bg->shown, key);
     l->func_02057ba4(bg->shown);
     bg->fadeLeft = 0;
 }
@@ -148,15 +148,15 @@ void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
     bg->fadeLeft = 0;
 }
 
-// REVISIT: not inlined in the ROM (as func_020baafc); auto_inline off keeps them out of line.
+// REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
 void func_ov003_021159d8(Visual2dMap* e, const Visual2dMap::H& h) {
-    e->unk_38 = h;
+    e->screenName = h;
     e->unk_6D_2 = 1;
 }
 
 void func_ov003_021159b8(Visual2dMap* e, const Visual2dMap::H& h) {
-    e->unk_3C = h;
+    e->charsName = h;
     e->unk_6D_3 = 1;
 }
 #pragma auto_inline reset
@@ -175,7 +175,7 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
         showBackground(o, bg, key, -1);
         return;
     }
-    if (key == bg->shown->unk_38) {
+    if (key == bg->shown->screenName) {
         return;
     }
     u32 n = bg->bgLayerA;
@@ -186,7 +186,7 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
     bg->incoming->unk_34 = n;
     func_ov003_021159d8(bg->incoming, key);
     func_ov003_021159b8(bg->incoming, key);
-    func_020baafc(bg->incoming, key);
+    setMapPalette(bg->incoming, key);
     application->getLayer(0)->func_02057ba4(bg->incoming);
     bg->fadeLeft = FX32_CONST(100);
     bg->fadeStep = FX32_CONST(100) / frames;

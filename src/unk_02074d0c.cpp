@@ -20,7 +20,7 @@
 struct TrackObjectHandler {
     virtual ~TrackObjectHandler() {}
     // EVIDENCE: slot 2: every override takes an object's name, position, three axes and Lua table and makes what
-    //   the table describes (a trigger handed to data_ov002_0212e518, a fixed camera, a world sound). The declaration
+    //   the table describes (a trigger handed to triggerList, a fixed camera, a world sound). The declaration
     //   here has no parameters (the overlay's copies of this class declare them). Was vf2.
     virtual void create() = 0;
 };

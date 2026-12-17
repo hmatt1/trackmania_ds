@@ -23,7 +23,7 @@
 //   checkpoint of checkpointTimes (the finish line counts in the lap before); localPlayerPassCheckpoint stores the race
 //   clock there. Were func_0209f2e4, func_0209f2c8, func_0209f2bc, func_0209f148, func_0209f10c, func_0209e9b8,
 //   func_0209e470, func_0209e254, func_0209e1e4, func_0209e220.
-struct CarRecording : Unk_020065f0 {
+struct CarRecording : RefCounted {
     u32 frame;  // EVIDENCE: frames done, stepFrame counts it. Was unk_08.
     u32 unk_0C;
     s32 mode;  // EVIDENCE: 0: write, 1: read (begin's argument, stepFrame's test). Was unk_10.

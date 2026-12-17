@@ -10,7 +10,7 @@
 
 #include "unk_020416bc.h"
 
-struct Unk_027e0bb4_Elem;
+struct PlayerView;
 
 // A player's two direction vectors, packed to 16 bits a component.
 // EVIDENCE: sendStates/storePlayerState pack the player's car matrix rows (x, y, z of two vectors, the low 16 bits
@@ -147,7 +147,7 @@ struct NetworkGame {
     BOOL onAllStates(void* msg, u32 from);
     // EVIDENCE: packs player i's car matrix, speed and flags into playerStates[i] (the host does it for all). Was
     //   func_020408d8.
-    void storePlayerState(u32 i, Unk_027e0bb4_Elem* p);
+    void storePlayerState(u32 i, PlayerView* p);
     // EVIDENCE: the host sends every player's state as message 5, the others their own as message 4
     //   (networkLink->send); then updates anyPaused. Was func_02040b5c.
     void sendStates(u32 n);

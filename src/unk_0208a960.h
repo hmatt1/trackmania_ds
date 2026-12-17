@@ -29,7 +29,7 @@ typedef NameId<SpriteNames> Unk_H;
 // EVIDENCE: five are read from "config/ui" ("font20".."font48") by loadFonts; holds each character's width and cell,
 //   a line height, "spaceWidth" and "upperCaseOnly"; getTextWidth/layoutText measure and lay out text with it. Was
 //   Unk_0208afe0.
-struct Font : Unk_020065f0 {
+struct Font : RefCounted {
     Unk_H cellsName;  // EVIDENCE: the font's "resource": the cells each character's sprite shows. Was unk_08.
     Unk_H paletteName;  // EVIDENCE: the palette given to each character's sprite ("fonts/cell/font"). Was unk_0C.
     fx32 lineHeight;  // EVIDENCE: the font's "height". Was unk_10.
@@ -68,7 +68,7 @@ struct NodeSprite {
     u8 idleCell;  // EVIDENCE: the cell of state 0 (showIdleCells). Was unk_11.
     u8 selectedCell;  // EVIDENCE: the cell of state 1, the node the pad is on (showSelectedCells). Was unk_12.
     u8 pressedCell;  // EVIDENCE: the cell of state 3, activated or held (showPressedCells). Was unk_13.
-    u8 unk_14;
+    u8 disabledCell;  // EVIDENCE: the cell shown greyed out (showDisabledCells, with inputEnabled 0). Was unk_14.
     u8 animated;  // EVIDENCE: the cells are animation sequences (sets the sprite's animated). Was unk_15.
 };
 
@@ -90,7 +90,7 @@ inline void Unk_release(T* p) {
     if (p->refCount == 0) {
         // Through the base: deleting the derived class would make each unit emit its inline destructors (the
         // choice node's object, linked before the text node's, would keep its copies).
-        delete static_cast<Unk_020065f0*>(p);
+        delete static_cast<RefCounted*>(p);
     }
 }
 template <class T>
@@ -150,12 +150,12 @@ struct Unk_Ptr {
 // of the pointer and decrements through a second. Unk_Ptr's own release reads the pointer once there; no way of
 // writing it with the pointer's own type gives the ROM's two reads, the cast does. As Unk_Ptr's destructor the same
 // release loses the ROM's code where a temporary is released after a call (0x020b8c88), so it is a type of its own.
-// What the original had (a base class holding a Unk_020065f0*, a helper taking the slot) is not known.
+// What the original had (a base class holding a RefCounted*, a helper taking the slot) is not known.
 template <class T>
-inline void Unk_release(T* p, Unk_020065f0** slot) {
+inline void Unk_release(T* p, RefCounted** slot) {
     (*slot)->refCount--;
     if (p->refCount == 0) {
-        delete static_cast<Unk_020065f0*>(p);
+        delete static_cast<RefCounted*>(p);
     }
 }
 template <class T>
@@ -168,7 +168,7 @@ struct Unk_020ba574_Ptr {
     }
     ~Unk_020ba574_Ptr() {
         if (ptr != 0) {
-            Unk_release(ptr, (Unk_020065f0**)&ptr);
+            Unk_release(ptr, (RefCounted**)&ptr);
         }
     }
     T* operator->() const { return ptr; }
@@ -193,7 +193,7 @@ struct UiSpriteEntry {
     u8 idleCell;  // EVIDENCE: NodeSprite::idleCell. Was unk_08.
     u8 selectedCell;  // EVIDENCE: NodeSprite::selectedCell. Was unk_09.
     u8 pressedCell;  // EVIDENCE: NodeSprite::pressedCell. Was unk_0A.
-    u8 unk_0B;
+    u8 disabledCell;  // EVIDENCE: NodeSprite::disabledCell. Was unk_0B.
     u8 animated;  // EVIDENCE: NodeSprite::animated. Was unk_0C.
     s8 depth;  // EVIDENCE: NodeSprite::depth. Was unk_0D.
     u8 unk_0E[2];
@@ -229,7 +229,7 @@ typedef Unk_Ptr<MenuNode> Unk_0208e034_Link;
 // EVIDENCE: a node of the menus' tree (Menu): a box with sprites, an id returned when its keys are pressed or it is
 //   touched (update), pad navigation between siblings (navigate), states idle/selected/pressed with their cells, and
 //   moves. Base of TextNode, ChoiceNode and the keyboard. Was Unk_0208e034.
-struct MenuNode : Unk_020065f0 {
+struct MenuNode : RefCounted {
     u32 id;  // EVIDENCE: what update returns when the node is activated (1000.. for the buttons; findById). Was unk_08.
     s32 state;  // EVIDENCE: 0 idle, 1 selected (the pad is on it), 3 pressed (setState). Was unk_0C.
     u32 pressState;  // EVIDENCE: update's: 0 waiting, 1 a key held, 2 touched. Was unk_10.
@@ -285,7 +285,7 @@ struct MenuNode : Unk_020065f0 {
     void showPressedCells();
     void showSelectedCells();
     void showIdleCells();
-    void func_0208bd00();
+    void showDisabledCells();
     bool visit(u32 mask, struct NodeVisitor* v);
     void setInputEnabled(u8 v);
     Unk_Ptr<MenuNode> findById(u32 id);
@@ -307,8 +307,8 @@ struct MenuNode : Unk_020065f0 {
     void moveTo(fx32 x, fx32 y, int time);
     // Can be moved to with the pad (0x0208c898).
     bool isSelectable() const { return visible != 0 && unk_50 != 0 && unk_51 != 0 && inputEnabled != 0; }
-    void func_0208c898(u32 key);
-    void func_0208ce90(u32 key);
+    void navigateAlongAxes(u32 key);
+    void navigateByDirection(u32 key);
     Unk_Vec2 getPos() const { return Unk_Vec2(pos.x, pos.y); }
     void removeFromLayer(RefPtr<Layer> layer);
     void addToLayer(RefPtr<Layer> layer, s32 a, u8 b);
@@ -363,7 +363,7 @@ struct MoveBackVisitor : NodeVisitor {
 // EVIDENCE: the tree of a menu screen: the root node, the layer, the node the pad is on, key repeat; update returns
 //   the activated node's id (1000 confirm, 1001 back, ... from the uiSpriteTable buttons), and onButton of the
 //   screens takes it. Was Unk_02090a08.
-struct Menu : Unk_020065f0 {
+struct Menu : RefCounted {
     Unk_Ptr<MenuNode> root;  // EVIDENCE: the root MenuNode (made by the constructors). Was unk_08.
     RefPtr<Layer> layer;  // EVIDENCE: attachToLayer's layer. Was unk_0C.
     s32 mode;  // EVIDENCE: attachToLayer's: 0 main, 1 sub, else spanning (putNodeOnLayer). Was unk_10.

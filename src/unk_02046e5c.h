@@ -145,7 +145,7 @@ struct Unk_020f3614_0C {
 //   loader (T::create) and told through vf2/vf3 when it gains its first user and loses its last
 //   (ResourceEntry::addUser, ResourceTable::removeUser). Was Unk_0204ce98_T.
 template <class Tag>
-struct Resource : virtual Unk_020065f0 {
+struct Resource : virtual RefCounted {
     typedef NameId<Tag> Id;
     Resource() : loaded(0) {}
     virtual ~Resource();

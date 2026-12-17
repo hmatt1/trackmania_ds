@@ -41,7 +41,7 @@ static inline void func_tables_0203df5c() {
     NameTable<AnimNames>::getInstance();
     NameTable<MapNames>::getInstance();
     NameTable<Unk_020f35fc>::getInstance();
-    NameTable<Unk_020f35f8>::getInstance();
+    NameTable<LayerNames>::getInstance();
     NameTable<XmlNames>::getInstance();
     NameTable<GraphicsNames>::getInstance();
 }
@@ -119,10 +119,10 @@ void Application::start() {
     loadedOverlays = 1;
     NameTable<SpriteNames>::reserve(0x40);
     NameTable<MapNames>::reserve(0x20);
-    NameTable<Unk_020e54cc>::reserve(0xc0);
+    NameTable<GeneralNames>::reserve(0xc0);
     NameTable<Unk_020f35fc>::reserve(0x200);
     NameTable<ScriptNames>::reserve(0x20);
-    NameTable<Unk_020f35f8>::reserve(0x20);
+    NameTable<LayerNames>::reserve(0x20);
     NameTable<XmlNames>::reserve(0x20);
     NameTable<SoundNames>::reserve(0xe0);
     NameTable<GraphicsNames>::reserve(0x180);
@@ -267,8 +267,8 @@ void Application::setLayers(BOOL a, Layer* b, Layer* c) {
         layer1 = c;
         return;
     }
-    layer0 = new Layer(NameId<Unk_020f35f8>(""), 0, 0x200);
-    layer1 = new Layer(NameId<Unk_020f35f8>(""), 1, 0x200);
+    layer0 = new Layer(NameId<LayerNames>(""), 0, 0x200);
+    layer1 = new Layer(NameId<LayerNames>(""), 1, 0x200);
     Camera* p = new Camera();
     p->farClip = 0x226000;
     layer0->setCamera(p);

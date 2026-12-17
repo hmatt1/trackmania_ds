@@ -55,7 +55,7 @@ struct TrackEditor {
 
 extern const u32 Unk_0209d25c_keys[2][12];
 
-void func_020baafc(Visual2dMap* e, const NameId<MapNames>& h);
+void setMapPalette(Visual2dMap* e, const NameId<MapNames>& h);
 
 struct RaceTrack {
     u8 unk_00[4];
@@ -85,17 +85,17 @@ struct EditorGrid {
 // EVIDENCE: a folder of the pieces bar, read by editorUiReadFolder from the "TopFolder" table of
 //   "screens/%s/TrackPieceLayout" (or "puz/%s/%d-Layout"): its entries are pieces or sub-folders. Was
 //   Unk_ov002_02101cd0_Folder.
-// REVISIT: read in an ARM block so that the copy of NameId<Unk_020e54cc>'s default constructor that
+// REVISIT: read in an ARM block so that the copy of NameId<GeneralNames>'s default constructor that
 // __cxa_vec_ctor gets for folderNames is ARM and comes right after editorUiReadFolder, as in the ROM (0x02103394).
 #include <nitro/code32.h>
 struct EditorFolder {
-    NameId<Unk_020e54cc> name;    // EVIDENCE: the Lua table's name ("TopFolder", ...). Was unk_00.
-    NameId<Unk_020e54cc> parent;  // EVIDENCE: the folder it was read from (button id 6 opens it). Was unk_04.
+    NameId<GeneralNames> name;    // EVIDENCE: the Lua table's name ("TopFolder", ...). Was unk_00.
+    NameId<GeneralNames> parent;  // EVIDENCE: the folder it was read from (button id 6 opens it). Was unk_04.
     u8 count;   // EVIDENCE: the number of entries read. Was unk_08.
     u8 scroll;  // EVIDENCE: buttons 31/32 move it when count > 5. Was unk_09.
     u8 folderCells[10];  // EVIDENCE: a sub-folder entry's cell (third field) in "...Folders". Was unk_0A.
     s16 pieceIds[10];    // EVIDENCE: the entry's piece id (255: a sub-folder, -1: empty). Was unk_14.
-    NameId<Unk_020e54cc> folderNames[10];  // EVIDENCE: a sub-folder entry's name. Was unk_28.
+    NameId<GeneralNames> folderNames[10];  // EVIDENCE: a sub-folder entry's name. Was unk_28.
     u8 stock[10];  // EVIDENCE: puzzle mode: how many of the piece are left (placing takes one). Was unk_50.
 
     EditorFolder() : name(0), parent(0), count(0), scroll(0) {
@@ -181,7 +181,7 @@ void editorUiDestroy(EditorUi* p);
 void editorUiShowMode(EditorUi* p, s32 mode);
 EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const char* name);
 void editorUiShowFolder(EditorUi* p, EditorFolder* a, u8 b);
-void editorUiOpenFolder(EditorUi* p, const NameId<Unk_020e54cc>& name);
+void editorUiOpenFolder(EditorUi* p, const NameId<GeneralNames>& name);
 void editorUiShowHelp(EditorUi* p, int a, int b);
 void editorUiShowToolbar(EditorUi* p, u8 show);
 void editorUiSetHelpIcon(EditorUi* p, s32 idx, u16 cell, const Unk_Vec2* pos);
@@ -635,7 +635,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
         editorUiShowToolbar(p, 0);
         editorUiShowHelp(p, id, 0);
         p->editor->takePiece(0, 0);
-        if (p->currentFolder->parent != NameId<Unk_020e54cc>((const char*)0)) {
+        if (p->currentFolder->parent != NameId<GeneralNames>((const char*)0)) {
             editorUiOpenFolder(p, p->currentFolder->parent);
             Unk_ov002_02101cd0_playSound24();
         } else {
@@ -773,12 +773,12 @@ extern "C" BOOL editorUiIsOnPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
 #include <nitro/code32.h>
 #pragma auto_inline off
 extern "C" void func_ov002_02105a4c(Visual2dMap* e, const Visual2dMap::H& h) {
-    e->unk_38 = h;
+    e->screenName = h;
     e->unk_6D_2 = 1;
 }
 
 extern "C" void func_ov002_02105a2c(Visual2dMap* e, const Visual2dMap::H& h) {
-    e->unk_3C = h;
+    e->charsName = h;
     e->unk_6D_3 = 1;
 }
 #pragma auto_inline reset
@@ -828,7 +828,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
     p->topBg.ptr->unk_34 = 6;
     func_ov002_02105a4c(p->topBg.ptr, bg);
     func_ov002_02105a2c(p->topBg.ptr, bg);
-    func_020baafc(p->topBg.ptr, Visual2dMap::H("editor/screen/help_all"));
+    setMapPalette(p->topBg.ptr, Visual2dMap::H("editor/screen/help_all"));
     p->topBg.ptr->func_02070a04(0, 1);
     p->topBg.ptr->unk_10 = 1;
     p->layer.ptr->func_02057ba4(p->topBg.ptr);
@@ -912,7 +912,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
     p->bottomBg.ptr->unk_34 = 2;
     func_ov002_02105a4c(p->bottomBg.ptr, bg);
     func_ov002_02105a2c(p->bottomBg.ptr, bg);
-    func_020baafc(p->bottomBg.ptr, bg);
+    setMapPalette(p->bottomBg.ptr, bg);
     p->bottomBg.ptr->unk_10 = 1;
     p->bottomBg.ptr->func_02070a04(0, 1);
     p->layer.ptr->func_02057ba4(p->bottomBg.ptr);
@@ -1022,7 +1022,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
     for (int i = 0; i < 4; i++) {
         p->pieceMoveButtons[i].ptr->setVisible(0);
     }
-    editorUiOpenFolder(p, NameId<Unk_020e54cc>("TopFolder"));
+    editorUiOpenFolder(p, NameId<GeneralNames>("TopFolder"));
     if (puzzle) {
         editorUiShowHelp(p, 24, 0);
     } else {
@@ -1199,7 +1199,7 @@ extern "C" void editorUiEnableUndo(EditorUi* p, u8 a) {
         n.ptr->showIdleCells();
         n.ptr->inputEnabled = a;
     } else {
-        n.ptr->func_0208bd00();
+        n.ptr->showDisabledCells();
         n.ptr->inputEnabled = a;
     }
 }
@@ -1212,7 +1212,7 @@ extern "C" void editorUiEnableRedo(EditorUi* p, u8 a) {
         n.ptr->showIdleCells();
         n.ptr->inputEnabled = a;
     } else {
-        n.ptr->func_0208bd00();
+        n.ptr->showDisabledCells();
         n.ptr->inputEnabled = a;
     }
 }
@@ -1335,7 +1335,7 @@ extern "C" EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const c
         return 0;
     }
     folder = new EditorFolder();
-    folder->name = NameId<Unk_020e54cc>(name);
+    folder->name = NameId<GeneralNames>(name);
     count = 0;
     s32 slot = 0;
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
@@ -1355,8 +1355,8 @@ extern "C" EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const c
                 count++;
                 folder->folderCells[slot] = strtod(cell, NULL);
                 folder->pieceIds[slot] = 255;
-                folder->folderNames[slot] = NameId<Unk_020e54cc>(subName);
-                sub->parent = NameId<Unk_020e54cc>(name);
+                folder->folderNames[slot] = NameId<GeneralNames>(subName);
+                sub->parent = NameId<GeneralNames>(name);
                 p->folders.push_back(sub);
             }
         } else if (entry.getType(1) == 4) {
@@ -1483,7 +1483,7 @@ extern "C" void editorUiShowFolder(EditorUi* p, EditorFolder* folder, u8 show) {
 
 // EVIDENCE: makes the folder of that name current and shows it; the up button (id 6) is greyed out in the top folder.
 //   Was func_ov002_02102c28.
-extern "C" void editorUiOpenFolder(EditorUi* p, const NameId<Unk_020e54cc>& name) {
+extern "C" void editorUiOpenFolder(EditorUi* p, const NameId<GeneralNames>& name) {
     editorUiShowFolder(p, p->currentFolder, 0);
     EditorFolder* found = 0;
     for (int i = 0; i < p->folders.size(); i++) {
@@ -1496,8 +1496,8 @@ extern "C" void editorUiOpenFolder(EditorUi* p, const NameId<Unk_020e54cc>& name
     p->currentFolder = found;
     {
         RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->upButtonId);
-        if (p->currentFolder->parent == NameId<Unk_020e54cc>((const char*)0)) {
-            n.ptr->func_0208bd00();
+        if (p->currentFolder->parent == NameId<GeneralNames>((const char*)0)) {
+            n.ptr->showDisabledCells();
             n.ptr->inputEnabled = 0;
         } else if (n.ptr->inputEnabled == 0) {
             n.ptr->inputEnabled = 1;

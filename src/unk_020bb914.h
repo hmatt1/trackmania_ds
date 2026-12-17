@@ -189,13 +189,16 @@ struct MenuScreen : GameState {
     void clearItems();
 
     // ARM, in the base's object: they return the counted pointers at 0x80 and 0x84.
+    // EVIDENCE: getItemMenu returns the menu (0x84, makeMenus' second) that holds the items' nodes: updateScreen
+    //   adds and removes the scrolled item rows in it, clearItems takes them out. Was func_020b9428.
+    // NOTE: func_020ba594 returns the other menu (0x80, makeMenus' first, which gets the title text).
 #ifndef UNK_020BB914_OWN
     Unk_Ptr<Menu> func_020ba594();
-    Unk_Ptr<Menu> func_020b9428();
+    Unk_Ptr<Menu> getItemMenu();
 #else
     // REVISIT: inline (ARM copies after their first callers).
     Unk_Ptr<Menu> func_020ba594() { return unk_80; }
-    Unk_Ptr<Menu> func_020b9428() { return unk_84; }
+    Unk_Ptr<Menu> getItemMenu() { return unk_84; }
 #endif
     // vf6 calls it with the two counted pointers (0x80, 0x84) as vf2 calls vf26.
 #ifndef UNK_020BB914_OWN

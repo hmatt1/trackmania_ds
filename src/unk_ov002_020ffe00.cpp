@@ -284,9 +284,9 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     if (show) {
         if (s->mode != 7 && s->mode != 6) {
-            func_020b9428().ptr->addNode(makeBButton(uiSpriteTable, 141));
+            getItemMenu().ptr->addNode(makeBButton(uiSpriteTable, 141));
         } else {
-            func_020b9428().ptr->addNode(makeBButton(uiSpriteTable, 25));
+            getItemMenu().ptr->addNode(makeBButton(uiSpriteTable, 25));
         }
     } else if (unk_28) {
         unk_28->setVisible(0);
@@ -520,8 +520,8 @@ void PauseScreen::resumeRace() {
     if (func_020ba594().ptr) {
         func_020ba594().ptr->removeAllNodes();
     }
-    if (func_020b9428().ptr) {
-        func_020b9428().ptr->removeAllNodes();
+    if (getItemMenu().ptr) {
+        getItemMenu().ptr->removeAllNodes();
     }
     RefPtr<Layer> layer = application->getLayer(0);
     RaceHud* r = raceHud;
@@ -543,8 +543,8 @@ void PauseScreen::restartRace() {
     if (func_020ba594().ptr) {
         func_020ba594().ptr->removeAllNodes();
     }
-    if (func_020b9428().ptr) {
-        func_020b9428().ptr->removeAllNodes();
+    if (getItemMenu().ptr) {
+        getItemMenu().ptr->removeAllNodes();
     }
     s32 mode = raceSetup->mode;
     if (mode == 1 || mode == 3) {

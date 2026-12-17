@@ -177,7 +177,7 @@ void FrontEndMode::leave() {
     graphicsManager->releaseAllModels();
     graphicsManager->releaseAllAnims();
     graphicsManager->releaseAll2d();
-    func_clearTable<Unk_020f35f8>();
+    func_clearTable<LayerNames>();
     func_clearTable<GraphicsNames>();
     func_clearTable<AnimNames>();
     data_020ffc48->vf3();

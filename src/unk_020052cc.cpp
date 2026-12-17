@@ -76,7 +76,7 @@ struct Unk_027e0bb8_9C_18 {
     u8 unk_06;
 };
 
-struct Unk_027e0bb8_9C : virtual Unk_020065f0 {
+struct Unk_027e0bb8_9C : virtual RefCounted {
     u8 unk_04[0x14];
     Unk_027e0bb8_9C_18* unk_18;
 };
@@ -90,7 +90,7 @@ struct Unk_02005a3c {
     }
     ~Unk_02005a3c() {
         if (ptr != 0) {
-            Unk_020065f0& p = *ptr;
+            RefCounted& p = *ptr;
             p.refCount--;
             if (p.refCount == 0) {
                 delete &p;
@@ -125,7 +125,7 @@ struct GraphicsManagerBase;
 extern "C" {
 extern RaceTrack* raceTrack;
 extern void* trackPieceCatalog;
-extern void* data_ov002_0212e518;
+extern void* triggerList;
 extern CarAudio* carAudio;
 extern void* cameraManager;
 extern TrackScene* trackScene;
@@ -160,20 +160,20 @@ void hudTimerSetCountUp(void* p);
 void hudTimerReset(void* p);
 void playerManagerStartAll(PlayerManager* p);
 void playerManagerResetAll(PlayerManager* p);
-void localPlayerPassCheckpoint(Unk_027e0bb4_Elem* p, int idx, int arg);
+void localPlayerPassCheckpoint(PlayerView* p, int idx, int arg);
 Unk_ov002_0212e598_Elem* raceTrackGetStart(RaceTrack* p);
 void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
 BOOL trackPieceIsMultilap(Unk_ov002_0212e598_Elem* elem);
 void raceHudOnFinish(RaceHud* p);
-Unk_ov002_0211015c_Obj* func_ov002_0211015c(void* p, const char* str);
+Unk_ov002_0211015c_Obj* triggerListFind(void* p, const char* str);
 void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
 void raceTrackSetCurrentPiece(RaceTrack* p, s32 a, int b, int c);
 void raceHudRestart(RaceHud* p, u8 a);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 int cameraManagerGetChosenKind(void* p);
 void cameraManagerSwitchTo(void* p, int a, int b);
-void func_ov002_0210faa0(void* p);
+void triggerListClear(void* p);
 void raceHudShowTop(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
 void carAudioFadeIn(CarAudio* p, int a);
@@ -289,7 +289,7 @@ void RaceState::restart(BOOL arg) {
     if (arg) {
         checkpointsPassed = 0;
         lapsLeft = p598->lapCount;
-        func_ov002_0210faa0(data_ov002_0212e518);
+        triggerListClear(triggerList);
         elem = raceTrackGetStart(p598);
         raceTrackMakeFinishLines(p598);
         raceTrackMakeCheckpoints(p598);
@@ -362,7 +362,7 @@ void RaceState::onFinishLine(int arg) {
     for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
         char buf[20];
         snprintf(buf, sizeof(buf), "cp%d", i);
-        Unk_ov002_0211015c_Obj* obj = func_ov002_0211015c(data_ov002_0212e518, buf);
+        Unk_ov002_0211015c_Obj* obj = triggerListFind(triggerList, buf);
         if (obj == 0) {
             return;
         }
@@ -385,7 +385,7 @@ void RaceState::onFinishLine(int arg) {
     for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
         char buf[20];
         snprintf(buf, sizeof(buf), "cp%d", i);
-        Unk_ov002_0211015c_Obj* obj = func_ov002_0211015c(data_ov002_0212e518, buf);
+        Unk_ov002_0211015c_Obj* obj = triggerListFind(triggerList, buf);
         if (obj == 0) {
             return;
         }

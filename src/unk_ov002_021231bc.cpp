@@ -11,7 +11,7 @@
 #include "unk_0203df5c.h"
 #include "unk_020578d4.h"
 
-struct Unk_ov002_021236e0_Sim : virtual Unk_020065f0 {
+struct Unk_ov002_021236e0_Sim : virtual RefCounted {
     u8 unk_04[0x28];
 };
 

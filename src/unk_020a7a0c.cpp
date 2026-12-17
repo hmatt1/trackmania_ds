@@ -192,7 +192,7 @@ void NetworkRace::enter(int arg) {
         playerManagerResetAll(playerManager);
         Hud(raceHud)->create(playerManager->players.size(), pointsMode, pointsMode ? pointsLimit : timeLeft);
         if (pointsMode) {
-            Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
+            PlayerView* e = playerManagerGetLocalPlayer(playerManager);
             Hud(raceHud)->setScore(s->points[e->unk_50]);
         }
     }
@@ -255,7 +255,7 @@ inline void NetworkRace::func_reset() {
 }
 
 void NetworkRace::update(int arg) {
-    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     RaceHud* race = raceHud;
     NetworkGame* s = networkGame;
     s->receiveMessages(arg);
@@ -366,7 +366,7 @@ void NetworkRace::retire() {
     HudStop();
     Hud(raceHud)->showRetired();
     SoundStop();
-    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     e->vf6();
     e->unk_AD = 1;
     e->setFinishTime(0x7fffffff);

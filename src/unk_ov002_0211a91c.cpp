@@ -250,7 +250,7 @@ void _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(SplitTimeDisplay* p, c
                                                       int e);
 }
 
-void func_020baafc(Visual2dMap* e, const Visual2dMap::H& h);
+void setMapPalette(Visual2dMap* e, const Visual2dMap::H& h);
 
 // ---- the unit ----
 
@@ -707,15 +707,15 @@ void RaceHud::load() {
     if (mode == 7) {
         topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("Editor/Screen/PauseTopBG"));
         topStrip->unk_34 = 6;
-        func_020baafc(topStrip, Visual2dMap::H("Editor/Screen/Help_All"));
+        setMapPalette(topStrip, Visual2dMap::H("Editor/Screen/Help_All"));
     } else if (mode == 6) {
         topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/BlankTextStrip2"));
         topStrip->unk_34 = 2;
-        func_020baafc(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
+        setMapPalette(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
     } else {
         topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"));
         topStrip->unk_34 = 2;
-        func_020baafc(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
+        setMapPalette(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
     }
     topStrip->func_02070a04(0, 1);
     topStrip->unk_10 = 0;
@@ -741,7 +741,7 @@ void RaceHud::load() {
     case 8:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/SoloHUDBottomScreen"));
         bottomBackground->unk_34 = 4;
-        func_020baafc(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
+        setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->func_02057ba4(bottomBackground);
         break;
@@ -749,21 +749,21 @@ void RaceHud::load() {
     case 5:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/HotSeatHUDBottomScreen"));
         bottomBackground->unk_34 = 4;
-        func_020baafc(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
+        setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->func_02057ba4(bottomBackground);
         break;
     case 2:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/MultiHUDBottomScreen"));
         bottomBackground->unk_34 = 4;
-        func_020baafc(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
+        setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->func_02057ba4(bottomBackground);
         g->loadMap(Visual2dMap::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
         break;
     }
     if (bottomBackground.ptr) {
-        g->loadMap(Visual2dMap::H(bottomBackground->unk_38.c_str()), 0);
+        g->loadMap(Visual2dMap::H(bottomBackground->screenName.c_str()), 0);
     }
     raceHudHideBottom(this);
     raceHudHideTop(this);

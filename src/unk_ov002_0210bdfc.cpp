@@ -70,13 +70,13 @@ struct CarParams {
     fx32 rpmMax;
 };
 
-struct Unk_027e0bb4_Elem {
+struct PlayerView {
     u8 unk_00[0x50];
     u32 unk_50;
 };
 
 struct PlayerManager {
-    std::vector<Unk_027e0bb4_Elem*> players;  // See src/unk_ov002_0211fa40.cpp. Was unk_00.
+    std::vector<PlayerView*> players;  // See src/unk_ov002_0211fa40.cpp. Was unk_00.
     u8 unk_0C[0x34 - 0x0c];
     s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp. Was unk_34.
     u8 unk_38[4];
@@ -143,8 +143,8 @@ static inline Vec& posOf(VisualParticle* p) {
 }
 
 // The particle emitters of the previous object (0x0210a6e8..0x0210bdfc); only their counted base is known here.
-struct SprayEmitter : virtual Unk_020065f0 {};
-struct FineSmokeEmitter : virtual Unk_020065f0 {};
+struct SprayEmitter : virtual RefCounted {};
+struct FineSmokeEmitter : virtual RefCounted {};
 
 extern "C" {
 void sprayEmitterReset(SprayEmitter* p);
@@ -163,7 +163,7 @@ FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
     T* ptr;                                                                                                          \
     void release() {                                                                                                 \
         if (ptr != 0) {                                                                                              \
-            Unk_020065f0& p = *ptr;                                                                                  \
+            RefCounted& p = *ptr;                                                                                  \
             p.refCount--;                                                                                            \
             if (p.refCount == 0) {                                                                                   \
                 delete &p;                                                                                           \
@@ -174,7 +174,7 @@ FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
     Name& operator=(T* p) {                                                                                          \
         if (ptr != p) {                                                                                              \
             if (ptr != 0) {                                                                                          \
-                Unk_020065f0& b = *ptr;                                                                              \
+                RefCounted& b = *ptr;                                                                              \
                 b.refCount--;                                                                                        \
                 if (b.refCount == 0) {                                                                               \
                     delete &b;                                                                                       \
@@ -215,7 +215,7 @@ struct RefPtr<EditorGridOverlay> {
 };
 
 // The car's material (src/unk_ov002_02120bf4.cpp makes one too); its destructor is this unit's.
-struct Unk_027e0bb8_9C_18 : virtual Unk_020065f0 {
+struct Unk_027e0bb8_9C_18 : virtual RefCounted {
     s8 unk_04;
     s8 unk_05;
     s8 unk_06;
@@ -272,8 +272,8 @@ static inline RefPtr<Unk_027e0bb8_9C_18>& matOf(Visual3d* v) {
 // EVIDENCE: the class of Player::car (src/unk_ov002_02110e00.h has the players' view of it under this name): what
 //   playerCarList->func_020aa4fc makes for each player; it shows the car (body lods "Cars/<name>/<variant>/lod<n>",
 //   wheels, hubs, shadow, spray and fine smoke, the network name tag). Was Unk_0210d6a4.
-struct PlayerCar : Unk_020065f0 {
-    s32 unk_08;  // the player (Unk_027e0bb4_Elem*)
+struct PlayerCar : RefCounted {
+    s32 unk_08;  // the player (PlayerView*)
     RefPtr<Visual3d> body;  // EVIDENCE: the body, shown with lodModels[shownLod] (playerCarSetLod). Was unk_0C.
     RefPtr<Visual3d> shadow;  // EVIDENCE: "Cars/<name>/shadow". Was unk_10.
     Unk_02005a3c wheels[4];  // EVIDENCE: "Cars/<name>/lwheel" / "rwheel". Was unk_14.
@@ -413,7 +413,7 @@ static inline GraphicsManagerBase* gfx() {
 // The id (unk_50) of a player passed as an int. REVISIT: read through this inline in the network name test, the id
 // is loaded again for the bit test after the call; written out there, the first load is reused.
 static inline u32 playerId(int p) {
-    return ((Unk_027e0bb4_Elem*)p)->unk_50;
+    return ((PlayerView*)p)->unk_50;
 }
 
 // REVISIT: the body lods' index as an enum: the compiler does not fold the entry test of a loop over an enum-typed
@@ -607,14 +607,14 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     Unk_ov002_0210bddc_SaveEntry* entry = save->unk_04[save->unk_02 * 3].unk_00;
     if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player) &&
         (net->unk_BE & (1 << playerId(player)))) {
-        nameText = new PlayerNameText((const u8*)net->getPlayerName(((Unk_027e0bb4_Elem*)player)->unk_50), 0x3e - ((Unk_027e0bb4_Elem*)player)->unk_50);
+        nameText = new PlayerNameText((const u8*)net->getPlayerName(((PlayerView*)player)->unk_50), 0x3e - ((PlayerView*)player)->unk_50);
         nameTextVisual = new VisualParticle();
         setSys(nameTextVisual, nameText);
         visualParticleSetTexture(nameTextVisual, NameId<GraphicsNames>("network/font"));
         *(Vec*)&nameTextVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
         nameTextVisual->unk_10 = 0;
         layer->func_02057ba4(nameTextVisual);
-        nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((Unk_027e0bb4_Elem*)player)->unk_50), 0x34 - ((Unk_027e0bb4_Elem*)player)->unk_50);
+        nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((PlayerView*)player)->unk_50), 0x34 - ((PlayerView*)player)->unk_50);
         nameBackingVisual = new VisualParticle();
         setSys(nameBackingVisual, nameBacking);
         visualParticleSetTexture(nameBackingVisual, NameId<GraphicsNames>("hud/backing"));
@@ -718,7 +718,7 @@ void playerCarUpdate(PlayerCar* car) {
     u8 shadow = car->unk_297;
     s32 local = raceTrackGetFollowedPlayer(race);
     s32 d;  // REVISIT: declared before idx for the registers
-    s32 idx = ((Unk_027e0bb4_Elem*)car->unk_08)->unk_50;
+    s32 idx = ((PlayerView*)car->unk_08)->unk_50;
     if (local != idx) {
         d = (s32)players->distances[local][idx];
         if (d < 0x5000) {

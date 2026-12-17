@@ -35,16 +35,18 @@ struct Unk_02080fc4 {
 
 // addRef is ARM code in the ROM (0x02006768); the constructor is Thumb (0x020449a4).
 #include <nitro/code32.h>
-struct Unk_02006a40_Elem {
+// EVIDENCE: NameTable's entries: a name and the count of the NameIds that hold it (addRef; remove frees the entry at
+//   0). Was Unk_02006a40_Elem.
+struct NameTableEntry {
     Unk_02080fc4 unk_00;
     s32 refCount;
 
-    Unk_02006a40_Elem();
+    NameTableEntry();
     void addRef() { refCount++; }
 };
 #include <nitro/codereset.h>
 
-inline Unk_02006a40_Elem::Unk_02006a40_Elem() : refCount(0) {}
+inline NameTableEntry::NameTableEntry() : refCount(0) {}
 
 // unk_00: id -> slot, unk_0C: slot -> id, unk_18: free ids, unk_24: the entries by slot; unk_30 entries,
 // unk_32 the most there have been, unk_34 ids handed out.
@@ -52,13 +54,13 @@ struct Unk_02006a40 {
     std::vector<s16> unk_00;
     std::vector<s16> unk_0C;
     std::vector<s16> unk_18;
-    std::vector<Unk_02006a40_Elem> unk_24;
+    std::vector<NameTableEntry> unk_24;
     s16 unk_30;
     s16 unk_32;
     s16 unk_34;
 
     Unk_02006a40() : unk_30(0), unk_32(0), unk_34(0) {}
-    Unk_02006a40_Elem* getElem(int index) { return &unk_24[unk_00[index]]; }
+    NameTableEntry* getElem(int index) { return &unk_24[unk_00[index]]; }
     void reserve(u32 n);
 
     // NameTable<T>::remove's and add's work (inlined into them).
@@ -71,7 +73,7 @@ struct Unk_02006a40 {
             unk_00.at(other) = slot;
             unk_0C.at(slot) = other;
         }
-        unk_24.at(unk_30) = Unk_02006a40_Elem();
+        unk_24.at(unk_30) = NameTableEntry();
         unk_18.push_back(id);
     }
     // Its two -1 temporaries are data of every object that reads this header; a file whose object in the ROM has
@@ -159,7 +161,7 @@ struct NameTable {
     Unk_02006a40* getUnk04() { return &unk_04; }
     // src/unk_0203df5c.cpp calls this; inlined there, its three calls stay calls (README, src/unk_0203df5c.cpp).
     static void reserve(u32 n) { getInstance()->getUnk04()->reserve(n); }
-    static Unk_02006a40_Elem* lookup(int id) { return getInstance()->getUnk04()->getElem(id); }
+    static NameTableEntry* lookup(int id) { return getInstance()->getUnk04()->getElem(id); }
 
     // The object has these in the reverse of their order here.
     // EVIDENCE: the id of the entry whose name strcmp's equal, -1 if none. Was func_02044ea4.
@@ -215,9 +217,11 @@ struct NameId {
 };
 
 // The tag types (each names one NameTable; a tag is named by what its names name).
-// NOTE: Unk_020e54cc names vehicle environments (setVehicle, src/unk_02091efc.cpp) and editor folders ("TopFolder",
-//   src/unk_ov002_02101cd0.cpp): no one kind of thing, placeholder kept.
-struct Unk_020e54cc;
+// EVIDENCE: the tag for names of several unrelated kinds, as opposed to the tables of one kind below: vehicle /
+//   environment names (VehicleConfig's carNames, CarPhysics "desert"/"rally", setVehicle in src/unk_02091efc.cpp),
+//   track names (src/unk_02006600.cpp, src/unk_ov002_02120bf4.cpp) and editor folders ("TopFolder",
+//   src/unk_ov002_02101cd0.cpp). Was Unk_020e54cc.
+struct GeneralNames;
 // EVIDENCE: the names of ModelTable, PvsTable and CollisionMeshTable, whose loaders read "graphics/<name>.nsbmd",
 //   "graphics/<name>.pvs" and "graphics/<name>.hzc" (src/unk_02054d08.cpp, unk_02058474.cpp, unk_02069814.cpp).
 //   Was Unk_020f35f0.
@@ -225,8 +229,9 @@ struct GraphicsNames;
 // EVIDENCE: the XML reader's element and attribute names ("pvs", "sets", "count", "Set", "name", src/unk_02058474.cpp;
 //   "__EmbeddedData", "data", src/unk_0205c348.cpp). Was Unk_020f35f4.
 struct XmlNames;
-// NOTE: Unk_020f35f8 names layers (Layer's constructor; "savescreen", src/unk_0209763c.cpp). Kept: one use.
-struct Unk_020f35f8;
+// EVIDENCE: the names of Layers: Layer's constructor takes one ("savescreen", src/unk_0209763c.cpp; "" for the two
+//   GraphicsManager layers, src/unk_0203df5c.cpp). Was Unk_020f35f8.
+struct LayerNames;
 // NOTE: Unk_020f35fc names cameras ("follow", "bonnet", ..., src/unk_020a6b5c.cpp) and others (src/unk_020df9c0.h,
 //   src/unk_0205d438.h). Kept: more than one kind.
 struct Unk_020f35fc;
@@ -248,8 +253,8 @@ struct SoundNames;
 //   (src/unk_02079684.cpp, unk_02079b60.cpp, unk_02079e90.cpp, unk_0207a1a4.cpp). Was Unk_020f3610.
 struct SpriteNames;
 
-typedef NameTable<Unk_020e54cc> Unk_020069f8;
-typedef NameId<Unk_020e54cc> Unk_020069b8;
+typedef NameTable<GeneralNames> Unk_020069f8;
+typedef NameId<GeneralNames> Unk_020069b8;
 // EVIDENCE: a script's name (NameId<ScriptNames>): the key of ScriptTable, e.g. "config/vehicles"
 //   (src/unk_020a863c.cpp). Was Unk_02044310.
 typedef NameId<ScriptNames> ScriptName;

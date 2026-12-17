@@ -11,7 +11,7 @@
 template <class T>
 void NameId<T>::release() {
     if (id >= 0) {
-        Unk_02006a40_Elem* e = M::lookup(id);
+        NameTableEntry* e = M::lookup(id);
         e->refCount--;
         if (e->refCount == 0) {
             M::remove(id);
@@ -50,7 +50,7 @@ template <class T>
 NameId<T>& NameId<T>::operator=(const NameId& other) {
     if (id != other.id) {
         if (id >= 0) {
-            Unk_02006a40_Elem* e = M::lookup(id);
+            NameTableEntry* e = M::lookup(id);
             e->refCount--;
             if (e->refCount == 0) {
                 M::remove(id);
@@ -74,7 +74,7 @@ NameId<T>& NameId<T>::assign(const char* str) {
         if (i >= 0) {
             if (id != i) {
                 if (id >= 0) {
-                    Unk_02006a40_Elem* e = M::lookup(id);
+                    NameTableEntry* e = M::lookup(id);
                     e->refCount--;
                     if (e->refCount == 0) {
                         M::remove(id);
@@ -85,7 +85,7 @@ NameId<T>& NameId<T>::assign(const char* str) {
             }
         } else {
             if (id >= 0) {
-                Unk_02006a40_Elem* e = M::lookup(id);
+                NameTableEntry* e = M::lookup(id);
                 e->refCount--;
                 if (e->refCount == 0) {
                     M::remove(id);
@@ -146,14 +146,14 @@ template struct NameTable<AnimNames>;
 template struct NameTable<GraphicsNames>;
 template struct NameTable<SoundNames>;
 template struct NameTable<XmlNames>;
-template struct NameTable<Unk_020f35f8>;
+template struct NameTable<LayerNames>;
 template struct NameTable<ScriptNames>;
-template struct NameTable<Unk_020e54cc>;
+template struct NameTable<GeneralNames>;
 template struct NameTable<Unk_020f35fc>;
 template struct NameId<Unk_020f35fc>;
-template struct NameId<Unk_020e54cc>;
+template struct NameId<GeneralNames>;
 template struct NameId<ScriptNames>;
-template struct NameId<Unk_020f35f8>;
+template struct NameId<LayerNames>;
 template struct NameId<XmlNames>;
 template struct NameId<SoundNames>;
 template struct NameId<GraphicsNames>;

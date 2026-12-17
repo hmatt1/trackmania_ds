@@ -183,7 +183,7 @@ void SavedTrackScreen::onButton(s32 r) {
         }
         clearItems();
         makeItems(&unk_64, (MenuItemLayout*)unk_2C);
-        makeItemNodes(func_020ba594(), func_020b9428());
+        makeItemNodes(func_020ba594(), getItemMenu());
         updateScrollArrows();
         onItemsMade();
         showItemDetails(selected);
@@ -215,7 +215,7 @@ void SavedTrackScreen::onButton(s32 r) {
             }
             clearItems();
             makeItems(&unk_64, (MenuItemLayout*)unk_2C);
-            makeItemNodes(func_020ba594(), func_020b9428());
+            makeItemNodes(func_020ba594(), getItemMenu());
             updateScrollArrows();
             onItemsMade();
             showItemDetails(selected);
@@ -231,7 +231,7 @@ void SavedTrackScreen::onSelectionChanged(u32 i) {
 void SavedTrackScreen::onItemsMade() {
     if (unk_24 != 0) {
         if (unk_64.size() == 0) {
-            unk_24->func_0208bd00();
+            unk_24->showDisabledCells();
             unk_24->inputEnabled = 0;
         } else {
             unk_24->showIdleCells();

@@ -1,14 +1,14 @@
 // 0x020a6b5c..0x020a7228 (.text), 0x020e1f98..0x020e2040 (.data), 0x020ffc64..0x020ffca4 (.bss), __sinit at
 // 0x020d4054: one translation unit, ARM.
 //
-// gaTrigger (vtable 0x020e1fac; the name is its pool's, "gaTrigger"): an Unk_020a6154 (src/unk_020a6154.h) with an
-// Unk_020a6a88 (the plane, at 0x80) and an CameraTriggerPart (at 0xf4), made in its pool (data_020ffc70, 0x38 blocks).
-// unk_78 (the base's) holds a bit per point index that was inside the plane's square when it crossed it (vf6).
+// gaTrigger (vtable 0x020e1fac; the name is its pool's, "gaTrigger"): an Trigger (src/unk_020a6154.h) with an
+// TriggerPlane (the plane, at 0x80) and an CameraTriggerPart (at 0xf4), made in its pool (data_020ffc70, 0x38 blocks).
+// insideMask (the base's) holds a bit per point index that was inside the plane's square when it crossed it (testPoint).
 //
 // CameraTriggerHandler (vtable 0x020e1f98), derived from the kept objects of src/unk_02074d0c.cpp, made by overlay 2: the
 // ids of seven names (followName..frontName) and a kind (triggerKind). Its create makes a gaTrigger from a name, a position, three
 // rows and a Lua table: kind 0 reads "CameraName" (an id), kind 1 "CamMode" (which of the seven names, 4 when none or
-// "left"), kind 2 "NewFOV" and "LERPDuration" (numbers); it hands the trigger to overlay 2's data_ov002_0212e518 and
+// "left"), kind 2 "NewFOV" and "LERPDuration" (numbers); it hands the trigger to overlay 2's triggerList and
 // returns 0, or 1 when the table lacks what the kind needs.
 // The functions come in the reverse of their order here. Names are placeholders except gaTrigger and those with an
 // EVIDENCE comment.
@@ -23,8 +23,8 @@
 
 #include <nitro/code32.h>
 
-struct Unk_ov002_0212e518;
-extern "C" Unk_ov002_0212e518* data_ov002_0212e518;
+struct TriggerList;
+extern "C" TriggerList* triggerList;
 
 // The kept objects' base (src/unk_02074d0c.cpp; vtable 0x020e03c8, slot 2 pure).
 struct TrackObjectHandler {
@@ -37,12 +37,12 @@ struct TrackObjectHandler {
                      LuaRef* t) = 0;
 };
 
-extern "C" void func_ov002_02110230(Unk_ov002_0212e518* p, Unk_020a6154* t);
+extern "C" void triggerListAdd(TriggerList* p, Trigger* t);
 
 // REVISIT: a class template's static member stands for the guarded pool (its __sinit tests data_020ffca0); what
 // the original's template was is not known. Its name is written in the initializer: the ROM's pool has "gaTrigger"
 // last, where the __sinit's strings go (an inline function's string would be a data item of its own).
-// REVISIT: the byte vf10/vf11 read and write (data_020ffc9c) comes after the pool in .bss, which a plain static member
+// REVISIT: the byte isDebugDrawn/setDebugDrawn read and write (data_020ffc9c) comes after the pool in .bss, which a plain static member
 // (sorted with the file's other data, smallest first) does not give; as a class template's static it does.
 template <class T>
 struct Unk_020a6b5c_Flag {
@@ -60,59 +60,59 @@ struct Unk_020a6b5c_Pool {
 template <class T>
 Unk_020fbef4 Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
 
-struct gaTrigger : Unk_020a6154 {
-    Unk_020a6a88 unk_80;
+struct gaTrigger : Trigger {
+    TriggerPlane unk_80;
     CameraTriggerPart unk_F4;
 
     // REVISIT: CameraTriggerHandler::create reads its part through this; written as &g->unk_F4 the part and the kind swap
     // callee-saved registers (a value from an inline function counts as given later).
     CameraTriggerPart* getPart() { return &unk_F4; }
 
-    gaTrigger(const char* name, const MtxFx43* m) : Unk_020a6154(name, m), unk_80(m), unk_F4(this, name, m) {}
+    gaTrigger(const char* name, const MtxFx43* m) : Trigger(name, m), unk_80(m), unk_F4(this, name, m) {}
     virtual ~gaTrigger() {}
-    virtual void vf2(const VecFx32* v) {
-        Unk_020a6154::vf2(v);
-        unk_80.func_020a68b4(v);
-        unk_F4.func_020a6ad0(v);
+    virtual void setPosition(const VecFx32* v) {
+        Trigger::setPosition(v);
+        unk_80.setCenter(v);
+        unk_F4.setPosition(v);
     }
-    virtual void vf3(const MtxFx43* m) {
-        Unk_020a6154::vf3(m);
-        unk_F4.func_020a6acc(m);
+    virtual void setMatrix(const MtxFx43* m) {
+        Trigger::setMatrix(m);
+        unk_F4.setMatrix(m);
     }
     virtual void vf4(fx32 s) { unk_80.func_020a68d0(); }
-    virtual void vf5(int i, const VecFx32* v) {
-        unk_80.func_020a6a18(i, v);
-        unk_78 &= ~(1 << i);
+    virtual void resetPoint(int i, const VecFx32* v) {
+        unk_80.recordSide(i, v);
+        insideMask &= ~(1 << i);
     }
-    virtual void vf6(int i, const VecFx32* v) {
-        if (unk_7E_0) {
+    virtual void testPoint(int i, const VecFx32* v) {
+        if (enabled) {
             s32 bit = 1 << i;
             u8 b = 0;
-            if (unk_80.func_020a68d4(v, i, &b)) {
-                if (!(unk_78 & bit)) {
+            if (unk_80.crossedInside(v, i, &b)) {
+                if (!(insideMask & bit)) {
                     unk_F4.onEnter(i);
-                    unk_78 |= bit;
+                    insideMask |= bit;
                 } else {
                     unk_F4.onStay(i);
                 }
-            } else if (unk_78 & bit) {
-                unk_78 &= ~bit;
+            } else if (insideMask & bit) {
+                insideMask &= ~bit;
                 unk_F4.onLeave(i);
             }
         } else {
-            unk_78 = 0;
+            insideMask = 0;
         }
     }
-    virtual void vf8() {
-        Unk_020a6154::vf8();
-        unk_80.func_020a674c(&unk_40);
-        unk_F4.func_020a6ad4(&unk_40);
-        unk_78 = 0;
+    virtual void reset() {
+        Trigger::reset();
+        unk_80.setFromMatrix(&unk_40);
+        unk_F4.reset(&unk_40);
+        insideMask = 0;
     }
-    virtual void vf7() { unk_F4.func_020a6ad8(); }
-    virtual void vf9(const MtxFx43* m) { unk_80.vf0(m); }
-    virtual u8 vf10() { return Unk_020a6b5c_Flag<gaTrigger>::s_unk; }
-    virtual void vf11(u8 v) { Unk_020a6b5c_Flag<gaTrigger>::s_unk = v; }
+    virtual void update() { unk_F4.update(); }
+    virtual void drawDebug(const MtxFx43* m) { unk_80.drawDebug(m); }
+    virtual u8 isDebugDrawn() { return Unk_020a6b5c_Flag<gaTrigger>::s_unk; }
+    virtual void setDebugDrawn(u8 v) { Unk_020a6b5c_Flag<gaTrigger>::s_unk = v; }
 
     static void* operator new(size_t size) {
         return func_0207a784(&Unk_020a6b5c_Pool<gaTrigger>::s_pool, size, size);
@@ -215,6 +215,6 @@ BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const Ve
     if (g == 0) {
         return TRUE;
     }
-    func_ov002_02110230(data_ov002_0212e518, g);
+    triggerListAdd(triggerList, g);
     return FALSE;
 }

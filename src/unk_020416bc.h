@@ -49,7 +49,7 @@ extern "C" NetworkLink* networkLink;
 //   player in networkLink->getPlayerMask() to send it, then sends it back; the others send it every 0x3c (0x78)
 //   frames until the host's comes. NetworkRace waits on number 6 before its countdown (startSync/isSynced). Was
 //   Unk_020418d0.
-struct NetworkBarrier : virtual Unk_020065f0 {
+struct NetworkBarrier : virtual RefCounted {
     u32 answeredMask;  // EVIDENCE: a bit per player whose message came (host). Was unk_04.
     s32 type;  // EVIDENCE: the message type it sends and answers to (its index in NetworkBarriers). Was unk_08.
     u8 passed;  // EVIDENCE: what update returns: set when the host's message came, or the frame after the host sent it. Was unk_0C.

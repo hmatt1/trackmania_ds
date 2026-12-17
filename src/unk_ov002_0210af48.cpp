@@ -39,7 +39,7 @@ struct Particle {
         : size(FX32_ONE), angle(0), color(0x7fff), visible(0), trail(0), stretched(0), alpha(31), polyid(0) {}
 };
 
-struct ParticleSystem : virtual Unk_020065f0 {
+struct ParticleSystem : virtual RefCounted {
     std::vector<Particle> particles;
     u32 unk_10;
     ParticleSystem() : unk_10(0) {}

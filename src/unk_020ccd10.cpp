@@ -48,7 +48,7 @@ Unk_020cd184::Unk_020cd184() : MenuScreen(0x75) {
 
 void Unk_020cd184::updateScreen(int arg) {
     func_020ba594().ptr->update();
-    s32 r = func_020b9428().ptr->update();
+    s32 r = getItemMenu().ptr->update();
     // REVISIT: the ROM tests -1, 1000 and 1001 one after the other; an if with || gives a range test.
     switch (r) {
     case -1:

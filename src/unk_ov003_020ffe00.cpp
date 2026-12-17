@@ -6,7 +6,7 @@
 // FrontEndScreen (src/unk_ov003_0211fbb0.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
 // Its vf8 makes five choice nodes (ChoiceNode, "MultiplayerChallengeItemTitle"), each listing the challenges: with
 // the menu state's mode 6 (menuStateGetDifficulty) the names of the records of savedTracks whose func_020936dc is true,
-// else func_ov003_02102278's count of names made by func_ov003_021021c4; nodes 1..4 also have
+// else getChallengeCount's count of names made by getChallengeName; nodes 1..4 also have
 // "MultiplayerChallengeNone" after them. Key 1000 (vf7) confirms (screen 0x5b), 1001 goes back; vf5 then writes the
 // chosen challenges to the menu state (and, in a network game, unk_58, to networkGame). The functions come in the
 // reverse of their order here, after the copies of the inline functions (D1, vf10, vf11, D0); the last one is the
@@ -44,8 +44,8 @@ s32 menuStateGetEnvironment(MenuState* o);
 s32 menuStateGetRaceMode(MenuState* o);
 
 // the records screen's (overlay 3, Thumb): how many challenges a mode has, and the name of one
-s32 func_ov003_02102278(s32 a, s32 mode);
-void func_ov003_021021c4(char* buf, int size, s32 a, s32 mode, int i, s32 c);
+s32 getChallengeCount(s32 a, s32 mode);
+void getChallengeName(char* buf, int size, s32 a, s32 mode, int i, s32 c);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void func_ov003_02111908(FrontEndScreen* p);
@@ -140,7 +140,7 @@ s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
             }
         }
     } else {
-        s32 count = func_ov003_02102278(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
+        s32 count = getChallengeCount(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
         u32 k = 0;
         for (int i = 0; i < count; i++) {
             if (k == n) {
@@ -220,11 +220,11 @@ void MultiplayerChallengeSelectScreen::func_020ffe98(Unk_Ptr<ChoiceNode> node) {
         }
         unk_5C = n;
     } else {
-        s32 count = func_ov003_02102278(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
+        s32 count = getChallengeCount(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
         s32 n = 0;
         char name[32];
         for (int i = 0; i < count; i++) {
-            func_ov003_021021c4(name, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
+            getChallengeName(name, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
             node.ptr->addChoice(name);
             n++;
         }

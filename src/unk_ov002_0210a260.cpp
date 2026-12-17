@@ -132,7 +132,7 @@ void Unk_ov002_0210a6c4::update(int arg) {
     RaceTrack* p = raceTrack;
     updateRace(p, arg);
     if (p->unk_24A4 == 1) {
-        Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, 3);
+        PlayerView* e = playerManagerGetGhost(playerManager, 3);
         if (e->unk_D4->unk_16) {
             e->reset();
             raceTrackResetWithHud(p);
@@ -160,7 +160,7 @@ void Unk_ov002_0210a6c4::update(int arg) {
         updateCountdown();
     }
     if (finished) {
-        Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
+        PlayerView* e = playerManagerGetLocalPlayer(playerManager);
         RaceHud* race = raceHud;
         if (!unk_46) {
             e->vf6();

@@ -33,14 +33,14 @@ struct Visual2dMap : Visual {
     s32 unk_18;
     s32 unk_1C;
     s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
+    s32 wrapX;  // EVIDENCE: x edge mode: 0 none (clears past the edge), 1 wrap (wrapPosition/wrapRect), 2 clamp; 2 by the constructors. Was unk_24.
+    s32 wrapY;  // EVIDENCE: as wrapX for y. Was unk_28.
     s32 unk_2C;
     s32 unk_30;
     u32 unk_34;
-    H unk_38;
-    H unk_3C;
-    H unk_40;
+    H screenName;  // EVIDENCE: the MapScreenTable name the tile map context loads. Was unk_38.
+    H charsName;  // EVIDENCE: the MapCharTable name it loads. Was unk_3C.
+    H paletteName;  // EVIDENCE: the MapPaletteTable name it loads (setMapPalette). Was unk_40.
     Unk_02047bfc_V unk_44;
     Unk_02047bfc_V unk_4C;
     Unk_02047bfc_V unk_54;

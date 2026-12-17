@@ -55,9 +55,9 @@ struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
                                                                                                                      \
     void freeBackgrounds();                                                                                            \
     void makeBackgrounds(int side);                                                                                    \
-    void func_020b952c(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);                                            \
+    void makeABButtons(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);                                            \
     MenuItemNodes makeItemNode(u32 i, const Unk_Vec2* pos);                                                       \
-    void func_020b8c88(MenuItemNodes* r, u32 i);
+    void addItemSprites(MenuItemNodes* r, u32 i);
 
 #include "unk_020bb914.h"
 
@@ -96,7 +96,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
-void func_020b8be4(MenuScreen* p);
+void cyclePalette(MenuScreen* p);
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 }
 
@@ -108,11 +108,11 @@ void Unk_freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);
 }
 
-// The colours func_020b8be4 cycles through (.rodata 0x020db554).
+// The colours cyclePalette cycles through (.rodata 0x020db554).
 static const u16 data_020db554[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
                                       0x7fe0, 0x7f80, 0x7f00, 0x7e80, 0x7e00, 0x7d80, 0x7d00, 0x7c80};
 
-// The place of a row's kind 130 node (func_020b8c88); built by the file's __sinit (0x020d41e8).
+// The place of a row's kind 130 node (addItemSprites); built by the file's __sinit (0x020d41e8).
 static Unk_Vec2 data_020ffd24(-0x1bfff, 0x1000);
 
 // The text of a name.
@@ -222,10 +222,12 @@ void MenuScreen::leave(int arg) {
 
 #include <nitro/code32.h>
 // Sets an element's second picture and a flag (ARM).
+// EVIDENCE: sets the map's paletteName (and the flag unk_6D_4 the named constructor also sets); makeBackgrounds
+//   passes bottomScreenPalette/topScreenPalette. Was func_020baafc.
 // REVISIT: not inlined in the ROM; auto_inline off keeps it out of line.
 #pragma auto_inline off
-void func_020baafc(Visual2dMap* e, const Visual2dMap::H& h) {
-    e->unk_40 = h;
+void setMapPalette(Visual2dMap* e, const Visual2dMap::H& h) {
+    e->paletteName = h;
     e->unk_6D_4 = 1;
 }
 #pragma auto_inline reset
@@ -237,7 +239,7 @@ void MenuScreen::makeBackgrounds(int side) {
     if (unk_88.ptr == 0 && bottomScreenBackground() && bottomScreenPalette()) {
         Visual2dMap::H h;
         unk_88 = new (mapPool) Visual2dMap(Visual2dMap::H(bottomScreenBackground()));
-        func_020baafc(unk_88.ptr, Visual2dMap::H(bottomScreenPalette()));
+        setMapPalette(unk_88.ptr, Visual2dMap::H(bottomScreenPalette()));
         if (side == 0) {
             unk_88.ptr->unk_34 = 6;
         } else {
@@ -250,7 +252,7 @@ void MenuScreen::makeBackgrounds(int side) {
     if (unk_8C.ptr == 0 && topScreenBackground() && topScreenPalette()) {
         Visual2dMap::H h;
         unk_8C = new (mapPool) Visual2dMap(Visual2dMap::H(topScreenBackground()));
-        func_020baafc(unk_8C.ptr, Visual2dMap::H(topScreenPalette()));
+        setMapPalette(unk_8C.ptr, Visual2dMap::H(topScreenPalette()));
         if (side == 0) {
             unk_8C.ptr->unk_34 = 2;
         } else {
@@ -378,7 +380,7 @@ static inline s32 Unk_selectedOf(Menu* m) {
 
 void MenuScreen::updateScreen(int arg) {
     func_020ba594().ptr->update();
-    Unk_Ptr<Menu> t = func_020b9428();
+    Unk_Ptr<Menu> t = getItemMenu();
     u32 old = selected;
     s32 sel = Unk_selectedOf(t.get());
     if (sel >= 0 && sel < unk_64.size()) {
@@ -453,7 +455,7 @@ void MenuScreen::updateScreen(int arg) {
         }
         if (sel == unk_70[n - 1].unk_00.ptr->id &&
             unk_70[unk_70.size() - 1].unk_00.ptr->id < unk_64.size() - 1) {
-            func_020b9428().ptr->removeNode(unk_70[0].unk_00);
+            getItemMenu().ptr->removeNode(unk_70[0].unk_00);
             for (u32 j = 1; j < unk_70.size(); j++) {
                 unk_70[j].unk_00.ptr->moveDelay = 0;
                 s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
@@ -464,13 +466,13 @@ void MenuScreen::updateScreen(int arg) {
             MenuItemNodes e = makeItemNode(unk_70[unk_2C.unk_10 - 2].unk_00.ptr->id + 1,
                                               &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18 + (unk_2C.unk_10 - 1) * step));
             e.unk_08.ptr->setVisible(0);
-            func_020b9428().ptr->addNode(e.unk_00);
+            getItemMenu().ptr->addNode(e.unk_00);
             unk_70[unk_2C.unk_10 - 1] = e;
             moved = TRUE;
         }
         s32 first = unk_70[0].unk_00.ptr->id;
         if (sel == first && first > 0) {
-            func_020b9428().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
+            getItemMenu().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
             for (int j = unk_70.size() - 2; j >= 0; j--) {
                 unk_70[j].unk_00.ptr->moveDelay = 0;
                 s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
@@ -480,7 +482,7 @@ void MenuScreen::updateScreen(int arg) {
             }
             unk_70[unk_70.size() - 1].unk_08.ptr->setVisible(0);
             MenuItemNodes e = makeItemNode(unk_70[1].unk_00.ptr->id - 1, &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18));
-            func_020b9428().ptr->addNode(e.unk_00);
+            getItemMenu().ptr->addNode(e.unk_00);
             unk_70[0] = e;
             moved = TRUE;
         }
@@ -496,7 +498,7 @@ void MenuScreen::updateScreen(int arg) {
         updateScrollArrows();
         onSelectionChanged(selected);
     }
-    func_020b8be4(this);
+    cyclePalette(this);
 }
 
 void MenuScreen::updateScrollArrows() {
@@ -558,7 +560,7 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             unk_90 = 1;
         }
     }
-    func_020b952c(a, b);
+    makeABButtons(a, b);
     onItemsMade();
     makeItemNodes(a, b);
     if (unk_70.size() != 0 && selected != 0) {
@@ -587,7 +589,9 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     selected = 0;
 }
 
-void MenuScreen::func_020b952c(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+// EVIDENCE: makes the A button (unk_24, makeAButton: sprite 140, or 23/24 in modes 6/7) and, when the screen has a
+//   back target (unk_2C.unk_08), the B button (unk_28, makeBButton), adding them to menu b. Was func_020b952c.
+void MenuScreen::makeABButtons(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c = uiSpriteTable;
     RaceSetup* s = raceSetup;
     switch (s->mode) {
@@ -629,7 +633,7 @@ void func_020b9448_standin(MenuItems* items, const MenuItem* item) {
 
 
 void MenuScreen::clearItems() {
-    Unk_Ptr<Menu> t = func_020b9428();
+    Unk_Ptr<Menu> t = getItemMenu();
     for (u32 i = 0; i < unk_70.size(); i++) {
         t->removeNode(unk_70[i].unk_00);
         unk_70[i].unk_00 = 0;
@@ -689,11 +693,14 @@ MenuItemNodes MenuScreen::makeItemNode(u32 i, const Unk_Vec2* pos) {
     r.unk_00.ptr->moveSound = m->moveSound;
     r.unk_00.ptr->selectSound = m->selectSound;
     r.unk_00.ptr->unk_52 = unk_64.size() <= unk_2C.unk_10 && unk_2C.unk_14 == 1;
-    func_020b8c88(&r, i);
+    addItemSprites(&r, i);
     return r;
 }
 
-void MenuScreen::func_020b8c88(MenuItemNodes* r, u32 i) {
+// EVIDENCE: adds item i's extra nodes to its row: the entry 148 and 130 sprites, the item's two optional sprite
+//   entries (unk_30, unk_3C) and its optional second text (unk_18/unk_19); makeItemNode's last step. Was
+//   func_020b8c88.
+void MenuScreen::addItemSprites(MenuItemNodes* r, u32 i) {
     s32 half;
     fx32 y;
     fx32 x0;
@@ -727,9 +734,11 @@ void MenuScreen::func_020b8c88(MenuItemNodes* r, u32 i) {
     }
 }
 
+// EVIDENCE: steps a 16-colour cycle (data_020db554) into three BG palette entries every fourth frame; updateScreen
+//   calls it at its end. Was func_020b8be4.
 // 0x020b8be4: every fourth call steps the cycle (unk_AC, 0..15) and writes three of its colours to the BG palette
 // (sub screen when unk_19 is set).
-void func_020b8be4(MenuScreen* p) {
+void cyclePalette(MenuScreen* p) {
     p->unk_A8++;
     if (p->unk_A8 >= 4) {
         p->unk_AC++;

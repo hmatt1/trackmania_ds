@@ -100,7 +100,7 @@ void GhostSelectScreen::leave(int arg) {
     }
     for (s32 i = 0; i < 4; i++) {
         if (i < playerManager->unk_28) {
-            Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, i);
+            PlayerView* e = playerManagerGetGhost(playerManager, i);
             e->vf4((mask & (1 << i)) ? 1 : 0);
         }
     }

@@ -43,9 +43,9 @@ int compareStrings(const char* a, const char* b);
 // Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
 // vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onButton's clearItems, updateScrollArrows).
 // REVISIT: C names; their real names (and whether they are members) are not known.
-void func_ov003_0210fb18(FrontEndMenuScreen* p);
-void func_ov003_021103a0(FrontEndMenuScreen* p);
-void func_ov003_02110324(FrontEndMenuScreen* p);
+void frontEndMenuScreenClearItems(FrontEndMenuScreen* p);
+void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* p);
+void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* p);
 
 // The two orders (0x0211ed3c: the names; 0x0211ec74: the saved dates, newest first). They take the items by value,
 // as SavedTrackScreen's. REVISIT: C names, as their real names are not known.
@@ -134,11 +134,11 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
         } else if (sortOrder == 2) {
             setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9e));
         }
-        func_ov003_0210fb18(this);
+        frontEndMenuScreenClearItems(this);
         makeItems(&unk_64, &unk_7C);
         makeItemNodes(func_020d0714(), func_020d06f4());
-        func_ov003_021103a0(this);
-        func_ov003_02110324(this);
+        frontEndMenuScreenUpdateScrollArrows(this);
+        frontEndMenuScreenUpdateABButtons(this);
         showItemDetails(selected);
         break;
     case 0x1f5:
@@ -165,11 +165,11 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
         } else if (k == 3) {
             setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
         }
-        func_ov003_0210fb18(this);
+        frontEndMenuScreenClearItems(this);
         makeItems(&unk_64, &unk_7C);
         makeItemNodes(func_020d0714(), func_020d06f4());
-        func_ov003_021103a0(this);
-        func_ov003_02110324(this);
+        frontEndMenuScreenUpdateScrollArrows(this);
+        frontEndMenuScreenUpdateABButtons(this);
         showItemDetails(selected);
         break;
     }

@@ -29,7 +29,7 @@ static inline void Unk_setPos(Visual2dSprite* p, s32 x, s32 y) {
     p->y = y;
 }
 
-// The sprites' cells for a state: idleCell (0), selectedCell (1), pressedCell (3), unk_14; animated says which of the
+// The sprites' cells for a state: idleCell (0), selectedCell (1), pressedCell (3), disabledCell; animated says which of the
 // sprite's two cell fields it goes to.
 #define UNK_SET_CELLS(name, field)                                                                                   \
     void MenuNode::name() {                                                                                          \
@@ -81,9 +81,9 @@ static inline void Unk_setPos(Visual2dSprite* p, s32 x, s32 y) {
         }                                                                                                              \
     }
 
-fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
+fx32 directionalDistance(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
 
-// One direction of 0x0208ce90: the sibling on that side nearest by func_0208e1f4, else, if the node wraps, the one
+// One direction of 0x0208ce90: the sibling on that side nearest by directionalDistance, else, if the node wraps, the one
 // nearest to (WX, WY) by WDIR.
 #define UNK_NAV2(f, NEAR, dir, WX, WY, wdir)                                                                           \
     {                                                                                                                  \
@@ -92,7 +92,7 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
         for (it = sib.begin(); it != sib.end(); it++) {                                                                \
             MenuNode* c = it->ptr;                                                                                     \
             if (c != this && c->isSelectable() && c->f NEAR f) {                                                       \
-                fx32 d = func_0208e1f4(getPos(), c->getPos(), dir);                                                    \
+                fx32 d = directionalDistance(getPos(), c->getPos(), dir);                                                    \
                 if (d < bd) {                                                                                          \
                     best = c;                                                                                          \
                     bd = d;                                                                                            \
@@ -104,7 +104,7 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
             for (it = sib.begin(); it != sib.end(); it++) {                                                            \
                 MenuNode* c = it->ptr;                                                                                 \
                 if (c != this && c->isSelectable()) {                                                                  \
-                    fx32 d = func_0208e1f4(Unk_Vec2(WX, WY), c->getPos(), wdir);                                       \
+                    fx32 d = directionalDistance(Unk_Vec2(WX, WY), c->getPos(), wdir);                                       \
                     if (d < bd) {                                                                                      \
                         best = c;                                                                                      \
                         bd = d;                                                                                        \
@@ -125,10 +125,11 @@ extern s32 data_020ffbe4;
 
 
 // How far b is from a in the direction dir: the distance, weighted by the angle; 0x7fffffff when b is behind.
+// EVIDENCE: as above; navigateByDirection picks the sibling with the smallest. Was func_0208e1f4.
 // REVISIT: the asserts make no code; they keep the function from being inlined into 0x0208ce90's eight calls, as the
 // ROM has it (see the README's "Inlining": a function called more than once is inlined only while compact). What made it
 // a call in the original is not known.
-fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
+fx32 directionalDistance(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
     SDK_ASSERT(&a.x != 0);
     SDK_ASSERT(&b.x != 0);
     SDK_ASSERT(&dir != 0);
@@ -382,13 +383,13 @@ s32 MenuNode::update() {
 void MenuNode::navigate(u32 key) {
     switch (navMode) {
     case 0:
-        func_0208ce90(key);
+        navigateByDirection(key);
         break;
     case 1:
-        func_0208c898(key);
+        navigateAlongAxes(key);
         break;
     default:
-        func_0208ce90(key);
+        navigateByDirection(key);
         break;
     }
 }
@@ -418,7 +419,7 @@ struct Unk_0208c898_T {
     }
     ~Unk_0208c898_T() {
         if (ptr != 0) {
-            Unk_020065f0& p = *ptr;
+            RefCounted& p = *ptr;
             p.refCount--;
             if (p.refCount == 0) {
                 delete &p;
@@ -428,7 +429,7 @@ struct Unk_0208c898_T {
     Unk_0208c898_T& operator=(T* p) {
         if (ptr != p) {
             if (ptr != 0) {
-                Unk_release(ptr, (Unk_020065f0**)&ptr);
+                Unk_release(ptr, (RefCounted**)&ptr);
             }
             ptr = p;
             if (ptr != 0) {
@@ -443,7 +444,9 @@ struct Unk_0208c898_T {
 
 // REVISIT: the wrapping searches look from the far edge in the direction away from the nodes (and up's from
 // (unk_24, 192)), so they find nothing; written as the ROM has them.
-void MenuNode::func_0208ce90(u32 key) {
+// EVIDENCE: navigate's mode 0 (and default): moves the selection to the selectable sibling nearest in the pad
+//   key's direction (directionalDistance). Was func_0208ce90.
+void MenuNode::navigateByDirection(u32 key) {
     if (parent == 0) {
         return;
     }
@@ -467,7 +470,9 @@ void MenuNode::func_0208ce90(u32 key) {
     }
 }
 
-void MenuNode::func_0208c898(u32 key) {
+// EVIDENCE: navigate's mode 1: moves the selection to the nearest selectable sibling on the key's side along x or
+//   y, only on the axes navAxes allows (bit 0 left/right, bit 1 up/down). Was func_0208c898.
+void MenuNode::navigateAlongAxes(u32 key) {
     if (parent == 0) {
         return;
     }
@@ -651,7 +656,9 @@ bool MenuNode::visit(u32 mask, NodeVisitor* v) {
     }
     return true;
 }
-UNK_SET_CELLS(func_0208bd00, unk_14)
+// EVIDENCE: shows NodeSprite::disabledCell; the callers (editorUiEnableUndo/Redo, SavedTrackScreen::onItemsMade, the
+//   front end's list buttons) call it with inputEnabled = 0 and showIdleCells with inputEnabled = 1. Was func_0208bd00.
+UNK_SET_CELLS(showDisabledCells, disabledCell)
 // EVIDENCE: showIdleCells, showSelectedCells, showPressedCells: the sprites show NodeSprite::idleCell (state 0),
 //   selectedCell (state 1), pressedCell (state 3), as setState calls them. Were func_0208bc50, func_0208bba0,
 //   func_0208baf0.

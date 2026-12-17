@@ -6,7 +6,7 @@
 #include "unk_020069b8.h"
 #include "unk_02060598.h"
 
-// EVIDENCE: the counted pointer to a LuaScript that ScriptLoader::load returns (refCount of Unk_020065f0, the script
+// EVIDENCE: the counted pointer to a LuaScript that ScriptLoader::load returns (refCount of RefCounted, the script
 //   deleted when it reaches 0); every caller keeps its loaded "config/..." script in one. Was Unk_02060598_Ptr.
 struct LuaScriptPtr {
     LuaScript* ptr;

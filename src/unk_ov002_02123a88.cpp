@@ -60,7 +60,7 @@ struct Unk_020a79ac {
 
 // What Unk_0209d25c_e598Elem::unk_94 points to (src/unk_020986dc.cpp); only what this file writes.
 // REVISIT: unk_18's type is not known; three of its bytes are written.
-struct Unk_0209d25c_94 : virtual Unk_020065f0 {
+struct Unk_0209d25c_94 : virtual RefCounted {
     u8 unk_04[0x14];
     u8* unk_18;
 };
@@ -244,7 +244,7 @@ void EditorTestDrive::update(int arg) {
     if (fullRun && countdownRunning) {
         updateCountdown();
     }
-    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     Input* in = inputDevice;
     if (unk_23 && in->isPressed(8) && !in->isHeld(0x100)) {
         if (fullRun) {
@@ -267,7 +267,7 @@ void EditorTestDrive::update(int arg) {
     if (fullRun && finished) {
         RaceHud* race = raceHud;
         if (!endHandled) {
-            Unk_027e0bb4_Elem* e2 = playerManagerGetLocalPlayer(playerManager);
+            PlayerView* e2 = playerManagerGetLocalPlayer(playerManager);
             e2->vf6();
             e2->setFinishTime(race->raceTime);
             endHandled = 1;

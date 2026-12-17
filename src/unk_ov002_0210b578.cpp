@@ -2,7 +2,7 @@
 // 0x0212c720..0x0212c724 (.ctor), 0x0212e500..0x0212e518 (.bss): one translation unit, all ARM code.
 //
 // FineSmokeEmitter (0x6c bytes): a car wheel's fine smoke particle emitter (src/unk_ov002_0210bdfc.cpp's
-// PlayerCar::fineSmokes[4]). It inherits ParticleSystem (with virtual base Unk_020065f0 at +0x64) and manages 4
+// PlayerCar::fineSmokes[4]). It inherits ParticleSystem (with virtual base RefCounted at +0x64) and manages 4
 // particles ("particles/finesmoke").
 // The functions come in the reverse of their order here.
 #include <nitro.h>
@@ -49,7 +49,7 @@ struct Particle {
         : size(FX32_ONE), angle(0), color(0x7fff), visible(0), trail(0), stretched(0), alpha(31), polyid(0) {}
 };
 
-struct ParticleSystem : virtual Unk_020065f0 {
+struct ParticleSystem : virtual RefCounted {
     std::vector<Particle> particles;
     u32 unk_10;
     ParticleSystem() : unk_10(0) {}

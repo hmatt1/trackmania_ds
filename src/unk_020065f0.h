@@ -1,4 +1,4 @@
-// Counted objects (Unk_020065f0, a virtual base holding the count) and the counted pointer to them. 0x020065f0 is the
+// Counted objects (RefCounted, a virtual base holding the count) and the counted pointer to them. 0x020065f0 is the
 // base's destructor (D1).
 #ifndef UNK_020065F0_H
 #define UNK_020065F0_H
@@ -6,9 +6,11 @@
 #include <nitro/types.h>
 
 // Counted objects: the count is in a virtual base.
-struct Unk_020065f0 {
-    Unk_020065f0() : refCount(0) {}
-    virtual ~Unk_020065f0() {}
+// EVIDENCE: holds only refCount, which RefPtr below increments on copy and decrements on release, deleting the
+//   object at 0; base of Resource, Visual, CollisionShape, LuaScript, Texture, Camera, Layer, ... Was Unk_020065f0.
+struct RefCounted {
+    RefCounted() : refCount(0) {}
+    virtual ~RefCounted() {}
     s32 refCount;
 };
 
@@ -21,7 +23,7 @@ struct RefPtr {
 
     void release() {
         if (ptr != 0) {
-            Unk_020065f0& p = *ptr;
+            RefCounted& p = *ptr;
             p.refCount--;
             if (p.refCount == 0) {
                 delete &p;
@@ -50,7 +52,7 @@ struct RefPtr {
     RefPtr& operator=(T* p) {
         if (ptr != p) {
             if (ptr != 0) {
-                Unk_020065f0& b = *ptr;
+                RefCounted& b = *ptr;
                 b.refCount--;
                 if (b.refCount == 0) {
                     delete &b;

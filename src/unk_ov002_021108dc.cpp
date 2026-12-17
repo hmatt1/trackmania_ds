@@ -64,20 +64,20 @@ struct RaceTrack {
     s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
 
-struct Unk_ov002_0212e518;
+struct TriggerList;
 
 extern "C" {
 extern PlayerCarList* playerCarList;
 extern TrackScene* trackScene;
 extern VehicleConfig* vehicleConfig;
 extern RaceTrack* raceTrack;
-extern Unk_ov002_0212e518* data_ov002_0212e518;
+extern TriggerList* triggerList;
 extern s32 refreshRate;
 extern fx32 frameTime;
 
 void copyString(char* dst, const char* src);
 void playerCarSetVisible(PlayerCar* car, int a);
-void func_ov002_021100e0(Unk_ov002_0212e518* p, s32 a, VecFx32* pos);
+void triggerListResetPoint(TriggerList* p, s32 a, VecFx32* pos);
 }
 
 // ---- the unit ----
@@ -126,7 +126,7 @@ void Player::load() {
         car->unk_2D0 = POS(matrix) - POS(car->unk_088);
         MI_CpuCopyFast(&matrix, &car->unk_088, sizeof(MtxFx43));
     }
-    func_ov002_021100e0(data_ov002_0212e518, index, (VecFx32*)matrix.m[3]);
+    triggerListResetPoint(triggerList, index, (VecFx32*)matrix.m[3]);
 }
 
 void Player::unload() {
@@ -158,7 +158,7 @@ void Player::placeAtStart() {
     velocity.y = 0;
     velocity.z = 0;
     speed = 0;
-    func_ov002_021100e0(data_ov002_0212e518, index, (VecFx32*)matrix.m[3]);
+    triggerListResetPoint(triggerList, index, (VecFx32*)matrix.m[3]);
 }
 
 void Player::reset() {
@@ -178,7 +178,7 @@ void Player::reset() {
         car->unk_2D0 = POS(matrix) - POS(car->unk_088);
         MI_CpuCopyFast(&matrix, &car->unk_088, sizeof(MtxFx43));
     }
-    func_ov002_021100e0(data_ov002_0212e518, index, (VecFx32*)matrix.m[3]);
+    triggerListResetPoint(triggerList, index, (VecFx32*)matrix.m[3]);
 }
 
 void Player::update(int a) {

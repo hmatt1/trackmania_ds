@@ -5,7 +5,7 @@
 
 #include <nitro/code32.h>
 
-struct Unk_0203cfe0_Target : virtual Unk_020065f0 {};
+struct Unk_0203cfe0_Target : virtual RefCounted {};
 
 struct Unk_0203cfe0_Holder {
     u8 unk_00[0x5c];

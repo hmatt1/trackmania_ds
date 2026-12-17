@@ -62,7 +62,7 @@ struct RaceTrack {
 extern "C" RaceTrack* raceTrack;
 
 // 0x4c-byte object allocated from data_020ff974 (inlined ctor in func_ov002_02120d64).
-struct Unk_027e0bb8_9C_18 : virtual Unk_020065f0 {
+struct Unk_027e0bb8_9C_18 : virtual RefCounted {
     s8 unk_04;
     s8 unk_05;
     s8 unk_06;
@@ -116,7 +116,7 @@ struct Unk_027e0bb8_9C_0C {
     virtual ~Unk_027e0bb8_9C_0C();
 };
 
-struct Unk_027e0bb8_9C : virtual Unk_020065f0 {
+struct Unk_027e0bb8_9C : virtual RefCounted {
     u8 unk_04[0x08];
     Unk_027e0bb8_9C_0C* unk_0C;
     u8 unk_10[0x08];
@@ -174,7 +174,7 @@ struct Unk_02005a3c {
 
     void release() {
         if (ptr != 0) {
-            Unk_020065f0& p = *ptr;
+            RefCounted& p = *ptr;
             p.refCount--;
             if (p.refCount == 0) {
                 delete &p;
@@ -186,7 +186,7 @@ struct Unk_02005a3c {
     Unk_02005a3c& operator=(Visual3d* p) {
         if (ptr != p) {
             if (ptr != 0) {
-                Unk_020065f0& b = *ptr;
+                RefCounted& b = *ptr;
                 b.refCount--;
                 if (b.refCount == 0) {
                     delete &b;
@@ -228,7 +228,7 @@ struct TrackScene {
     fx32 skyAngle;  // EVIDENCE: the sky's Y turn; trackSceneUpdateSky adds skySpinSpeed and wraps at 0x6488 (2 pi). Was unk_F4.
     fx32 skySpinSpeed;  // EVIDENCE: config/tracks entry's 25th number * 0x29, added to skyAngle each frame. Was unk_F8.
     u32 unk_FC;  // NOTE: random 0..2 in modes 1 and 8; picks "balloon"/"balloonF"/"balloonFB" piece models
-    NameId<Unk_020e54cc> unk_100;
+    NameId<GeneralNames> unk_100;
 
     TrackScene();
     ~TrackScene();
@@ -566,7 +566,7 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
         LuaRef tracks = script->getGlobal("tracks");
         for (LuaRef key = tracks.first(); !key.isNilType(); key = tracks.next(key)) {
             LuaRef val = tracks.get(key);
-            if (NameId<Unk_020e54cc>(key.toString()) == NameId<Unk_020e54cc>(trackName)) {
+            if (NameId<GeneralNames>(key.toString()) == NameId<GeneralNames>(trackName)) {
                 self->unk_1C.unk_00 = val.getNumber(0);
                 self->unk_1C.unk_04 = val.getNumber(1);
                 self->unk_1C.unk_08 = val.getNumber(2);

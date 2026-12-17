@@ -49,7 +49,7 @@ struct Particle {
 //   quads, or calls its draw; the car's "particles/spray" and "particles/finesmoke" emitters (SprayEmitter,
 //   FineSmokeEmitter) derive from it, as do the HUD backing, the network name tag and the editor's grid overlay.
 //   Was Unk_02077374_Sys.
-struct ParticleSystem : virtual Unk_020065f0 {
+struct ParticleSystem : virtual RefCounted {
     std::vector<Particle> particles;  // EVIDENCE: drawVisualParticles draws each visible one as a quad. Was unk_04.
     u32 unk_10;
     ParticleSystem() : unk_10(0) {}

@@ -287,7 +287,7 @@ struct Visual3dAnim {
 };
 // EVIDENCE: what a Visual3d's unk_5C holds (func_0203cfe0): its animations, which drawVisual3dContext binds to the
 //   context (addAnimations) and steps. Was Unk_020738a0_AnmSet.
-struct Visual3dAnimSet : virtual Unk_020065f0 {
+struct Visual3dAnimSet : virtual RefCounted {
     JointHandler* jointHandler;  // EVIDENCE: the context's activeJointHandler; nodeCallback is set while it is not 0. Was unk_04.
     std::vector<Visual3dAnim*> anims;  // EVIDENCE: the animations addAnimations makes objects for. Was unk_08.
     u8 changed;  // EVIDENCE: drawVisual3dContext removes the context's animations when set; addAnimations clears it. Was unk_14.

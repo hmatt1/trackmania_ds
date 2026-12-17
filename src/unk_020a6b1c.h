@@ -14,19 +14,21 @@
 //   (setCameraName), "CamMode" (setMode), "NewFOV" and "LERPDuration" (setFovLerp). Only gaTrigger has one.
 //   Was Unk_020a6b1c.
 struct CameraTriggerPart {
-    Unk_020a6154* trigger;  // EVIDENCE: the gaTrigger it is part of (the constructor's base). Was unk_00.
+    Trigger* trigger;  // EVIDENCE: the gaTrigger it is part of (the constructor's base). Was unk_00.
     NameId<Unk_020f35fc> cameraName;  // EVIDENCE: "CameraName" (setCameraName). Was unk_04.
     s32 mode;  // EVIDENCE: 0 for "CameraName", 1..7 for "CamMode", 8 for "NewFOV". Was unk_08.
     fx32 newFov;  // EVIDENCE: "NewFOV" (65.0 by default). Was unk_0C.
     fx32 lerpDuration;  // EVIDENCE: "LERPDuration" (1.0 by default). Was unk_10.
 
-    CameraTriggerPart(Unk_020a6154* base, const char* name, const MtxFx43* m);
-    void func_020a6acc(const MtxFx43* m);
-    void func_020a6ad0(const VecFx32* v);
-    void func_020a6ad4(const MtxFx43* m);
-    void func_020a6ad8();
-    // EVIDENCE: gaTrigger::vf6 calls onEnter when point i comes inside the trigger's plane square, onStay while it
-    //   stays inside, onLeave when it leaves (its bit in unk_78). All three are empty. Were func_020a6adc,
+    CameraTriggerPart(Trigger* base, const char* name, const MtxFx43* m);
+    // EVIDENCE: called from the trigger's slot of the same name with what it was given (setMatrix, setPosition, reset
+    //   with the saved matrix, update). Were func_020a6acc, func_020a6ad0, func_020a6ad4, func_020a6ad8 (all empty).
+    void setMatrix(const MtxFx43* m);
+    void setPosition(const VecFx32* v);
+    void reset(const MtxFx43* m);
+    void update();
+    // EVIDENCE: gaTrigger::testPoint calls onEnter when point i comes inside the trigger's plane square, onStay while it
+    //   stays inside, onLeave when it leaves (its bit in insideMask). All three are empty. Were func_020a6adc,
     //   func_020a6ae0, func_020a6ae4.
     void onLeave(int i);
     void onStay(int i);

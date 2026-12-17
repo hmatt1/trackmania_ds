@@ -7,11 +7,11 @@
 // RaceChallengeSelectScreen (index 100, race: the top background by the environment), PuzzleChallengeSelectScreen (0x65, puzzle)
 // and PlatformChallengeSelectScreen (0x66, platform). Its vf25 makes an item per challenge of the menu state's mode,
 // difficulty and environment (5, 3 for puzzle and platform, the saved tracks for difficulty 6), named
-// "<prefix><difficulty letter><number>" (func_ov003_021021c4); a challenge the progression tables call locked leads
+// "<prefix><difficulty letter><number>" (getChallengeName); a challenge the progression tables call locked leads
 // to 0x95 (choosing it shows a message: vf29 for the fifth, which is bought, vf30 for the others, with the medals
 // still needed), the others to vf28() with a medal mark from the third save table. vf8 reads the challenges' times
-// (func_02102000: the ghosts' times from "ghosts/..." files for race, the progression tables' for puzzle and
-// platform) and makes the four medal sprites and texts (func_02101a04), which vf22 fills for the current item; onLButton
+// (readChallengeTimes: the ghosts' times from "ghosts/..." files for race, the progression tables' for puzzle and
+// platform) and makes the four medal sprites and texts (makeMedalNodes), which vf22 fills for the current item; onLButton
 // and onRButton change the environment and the difficulty.
 // The object starts with the copies of the race class's and the base's inline functions, then the derived classes'
 // constructors and the base's Thumb functions in the reverse of their order here, then the other derived classes'
@@ -91,8 +91,8 @@ void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Un
 
 // this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
 // src/unk_ov003_0210c80c.cpp, call them)
-s32 func_ov003_02102278(s32 mode, s32 diff);
-void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int i, s32 env);
+s32 getChallengeCount(s32 mode, s32 diff);
+void getChallengeName(char* buf, int size, s32 mode, s32 diff, int i, s32 env);
 }
 
 // ---- the unit ----
@@ -100,7 +100,9 @@ void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int i, s32 env
 // The times of a challenge (unk_180): the gold, silver and bronze ghosts' and the best (race, read from the ghosts'
 // files and the third save table) or the medals' (puzzle and platform, the progression tables'), or the points
 // needed and made (mode 8).
-struct Unk_ov003_02103314_Rec {
+// EVIDENCE: as above, one per challenge (readChallengeTimes fills them, onSelectionChanged shows them). Was
+//   Unk_ov003_02103314_Rec.
+struct ChallengeTimes {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
@@ -115,7 +117,7 @@ struct Unk_ov003_02103314_Rec {
 // constructor 0x02103314; vtable 0x0212270c.
 // EVIDENCE: ChallengeSelectScreen: the abstract base of the challenge lists 100/0x65/0x66: makeItems adds an item
 //   per challenge of the menu state's mode, difficulty and environment, named "<prefix><difficulty letter><number>"
-//   (func_ov003_021021c4), each leading to 0x5b (StartRaceState) unless locked; title "EnvironmentStadiumTitle"..
+//   (getChallengeName), each leading to 0x5b (StartRaceState) unless locked; title "EnvironmentStadiumTitle"..
 //   for race, "PuzzleModeTitle"/"PlatformModeTitle" else; shows the challenges' times. (The overlays survey calls
 //   them the records screens.) Was Unk_ov003_02103314.
 // EVIDENCE: slots (were vf27..vf30, the derived classes' with them): backScreen vf27 (makeItems' back screen:
@@ -123,8 +125,8 @@ struct Unk_ov003_02103314_Rec {
 //   vf29 (the fifth challenge locked: "LockedGenericMessage", "LockedRequirementPurchase"), showLockedMessage
 //   vf30 (the others: the medals needed), both into MessageScreen.
 struct ChallengeSelectScreen : FrontEndMenuScreen {
-    char unk_E8[5][30];                  // the challenges' names (func_ov003_021021c4)
-    Unk_ov003_02103314_Rec unk_180[5];  // their times (func_02102000)
+    char unk_E8[5][30];                  // the challenges' names (getChallengeName)
+    ChallengeTimes unk_180[5];  // their times (readChallengeTimes)
     Unk_Ptr<MenuNode> unk_234;      // the medal sprites 0x85, 0x86, 0x87 and the player's 0xa0
     Unk_Ptr<MenuNode> unk_238;
     Unk_Ptr<MenuNode> unk_23C;
@@ -155,13 +157,13 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void showPurchaseRequiredMessage(u32 text, int i);
     virtual void showLockedMessage();
 
-    void func_02101a04(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    void func_02101eb0(fx32 time, char* buf);
-    s32 func_02101f5c(s32 env, s32 diff, int i, s32 kind);
-    void func_02102000();
-    const char* func_021022a4();
-    const char* func_02102320();
-    void func_02102eb0(FrontEndMenuItems* items, u32 i);
+    void makeMedalNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void formatTime(fx32 time, char* buf);
+    s32 readGhostTime(s32 env, s32 diff, int i, s32 kind);
+    void readChallengeTimes();
+    const char* difficultyTextName();
+    const char* titleTextName();
+    void addChallengeItem(FrontEndMenuItems* items, u32 i);
 };
 
 #include <nitro/codereset.h>
@@ -223,9 +225,9 @@ void ChallengeSelectScreen::leave(int arg) {
 
 void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     MenuState* o = menuState;
-    s32 n = func_ov003_02102278(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
+    s32 n = getChallengeCount(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
     for (int i = 0; i < n; i++) {
-        func_02102eb0(items, i);
+        addChallengeItem(items, i);
     }
     p->unk_04 = backScreen();
     p->unk_08 = 1;
@@ -236,13 +238,15 @@ void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     p->unk_14 = 1;
 }
 
-void ChallengeSelectScreen::func_02102eb0(FrontEndMenuItems* items, u32 i) {
+// EVIDENCE: adds challenge i's item: its name (getChallengeName), leading to 0x95 when locked, else to itemScreen
+//   with the medal mark of the best medal won (getMedals). Was func_02102eb0.
+void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 i) {
     u32 next = itemScreen();
     MenuState* o = menuState;
     Progression* g = progression;
     // REVISIT: the first name written as the row's offset and the others as rows: the ROM forms the address at each
     // use and shares only the multiply; written alike, the three were one value. What the original had is not known.
-    func_ov003_021021c4((char*)unk_E8 + i * 30, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
+    getChallengeName((char*)unk_E8 + i * 30, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
     if (isLocked(g, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o))) {
         items->push_back(FrontEndMenuItem(unk_E8[i], 0x95, 2, 0, 0, 0));
         return;
@@ -288,18 +292,18 @@ void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuState* o = menuState;
     // the table read into a local before each call, as the ROM loads it (passed as is it was loaded after the call)
     UiSpriteTable* c2 = uiSpriteTable;
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(c2, func_02102320());
+    Unk_Ptr<MenuNode> title = makeFittedTextByName(c2, titleTextName());
     title->setPos(FX32_CONST(247), FX32_CONST(56));
     a.ptr->addNode(func_0208f868(title.ptr));
     UiSpriteTable* c3 = uiSpriteTable;
-    a.ptr->addNode(func_020acaec(c3, func_021022a4()));
+    a.ptr->addNode(func_020acaec(c3, difficultyTextName()));
     SaveTables* q = saveTables;
     ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
     drawMedalCounts(this, b, rec->getMedalCount(2, menuStateGetRaceMode(o)),
                         rec->getMedalCount(1, menuStateGetRaceMode(o)), rec->getMedalCount(0, menuStateGetRaceMode(o)),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
-    func_02102000();
-    func_02101a04(a, b);
+    readChallengeTimes();
+    makeMedalNodes(a, b);
 }
 
 void ChallengeSelectScreen::onSelectionChanged(int i) {
@@ -335,7 +339,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
             formatString(buf, 12, "%u", unk_180[i].unk_1C);
         }
     } else {
-        func_02101eb0(unk_180[i].unk_08, buf);
+        formatTime(unk_180[i].unk_08, buf);
     }
     if (unk_244.ptr != 0) {
         unk_244->setText(buf);
@@ -347,7 +351,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
             formatString(buf, 12, "%u", unk_180[i].unk_18);
         }
     } else {
-        func_02101eb0(unk_180[i].unk_04, buf);
+        formatTime(unk_180[i].unk_04, buf);
     }
     if (unk_248.ptr != 0) {
         unk_248->setText(buf);
@@ -359,7 +363,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
             formatString(buf, 12, "%u", unk_180[i].unk_14);
         }
     } else {
-        func_02101eb0(unk_180[i].unk_00, buf);
+        formatTime(unk_180[i].unk_00, buf);
     }
     if (unk_24C.ptr != 0) {
         unk_24C->setText(buf);
@@ -384,7 +388,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
             rank = 3;
         }
     } else {
-        func_02101eb0(unk_180[i].unk_0C, buf);
+        formatTime(unk_180[i].unk_0C, buf);
         s32 t = unk_180[i].unk_0C;
         if (t == 0) {
             rank = 3;
@@ -523,8 +527,8 @@ void ChallengeSelectScreen::onLButton() {
 void ChallengeSelectScreen::showPurchaseRequiredMessage(u32 text, int i) {
     char msg[100];
     formatString(msg, sizeof(msg), "%s %s", text, Unk_ov003_021013f8_text("LockedGenericMessage"));
-    messageScreenSetTitleByName(func_02102320());
-    messageScreenSetTextByName(func_021022a4());
+    messageScreenSetTitleByName(titleTextName());
+    messageScreenSetTextByName(difficultyTextName());
     messageScreenSetLine1(msg);
     messageScreenSetLine2ByName("LockedRequirementPurchase");
     messageScreenShowTitle(1);
@@ -597,8 +601,8 @@ void ChallengeSelectScreen::showLockedMessage() {
     }
     formatString(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_021013f8_text(medals),
                   Unk_ov003_021013f8_text("LockedRequirementDifficulty"));
-    messageScreenSetTitleByName(func_02102320());
-    messageScreenSetTextByName(func_021022a4());
+    messageScreenSetTitleByName(titleTextName());
+    messageScreenSetTextByName(difficultyTextName());
     messageScreenSetLine1(title);
     messageScreenSetLine2(msg);
     messageScreenShowTitle(1);
@@ -609,7 +613,9 @@ void ChallengeSelectScreen::showLockedMessage() {
 }
 
 // The title: the environment's for race, else the mode's.
-const char* ChallengeSelectScreen::func_02102320() {
+// EVIDENCE: returns the text name "EnvironmentStadiumTitle".., "PuzzleModeTitle", "PlatformModeTitle". Was
+//   func_02102320.
+const char* ChallengeSelectScreen::titleTextName() {
     MenuState* o = menuState;
     if (menuStateGetRaceMode(o) == 1) {
         if (menuStateGetEnvironment(o) == 0) {
@@ -628,10 +634,11 @@ const char* ChallengeSelectScreen::func_02102320() {
 }
 
 // The difficulty's name.
+// EVIDENCE: returns the text name "DifficultyPracticeButton".."DifficultyCustomButton". Was func_021022a4.
 // REVISIT: dont_inline keeps it a call in vf29 (the ROM calls it from its three callers); what the original had is
 // not known.
 #pragma dont_inline on
-const char* ChallengeSelectScreen::func_021022a4() {
+const char* ChallengeSelectScreen::difficultyTextName() {
     switch (menuStateGetDifficulty(menuState)) {
     case 0:
         return "DifficultyPracticeButton";
@@ -655,7 +662,8 @@ const char* ChallengeSelectScreen::func_021022a4() {
 
 // How many challenges a mode has at a difficulty: the saved tracks for difficulty 6, 3 for puzzle (7) and platform
 // (8), else 5.
-extern "C" s32 func_ov003_02102278(s32 mode, s32 diff) {
+// EVIDENCE: as above; makeItems makes that many items. Was func_ov003_02102278.
+extern "C" s32 getChallengeCount(s32 mode, s32 diff) {
     if (diff == 6) {
         return savedTracks->savedCount();
     }
@@ -667,7 +675,8 @@ extern "C" s32 func_ov003_02102278(s32 mode, s32 diff) {
 
 // A challenge's name: a saved track's for difficulty 6, else "<the environment's or the mode's prefix><the
 // difficulty's letter><i + 1>".
-extern "C" void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int i, s32 env) {
+// EVIDENCE: as above ("%s%c%d" with "TrackStadiumPrefix".. and 'A' + difficulty). Was func_ov003_021021c4.
+extern "C" void getChallengeName(char* buf, int size, s32 mode, s32 diff, int i, s32 env) {
     const char* prefix;
     if (diff == 6) {
         TrackInfo rec;
@@ -690,22 +699,24 @@ extern "C" void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int
     formatString(buf, size, "%s%c%d", Unk_ov003_021013f8_text(prefix), (char)diff + 'A', i + 1);
 }
 
-void ChallengeSelectScreen::func_02102000() {
+// EVIDENCE: fills each challenge's ChallengeTimes: the gold/silver/bronze ghosts' times (readGhostTime) and the best
+//   time for race, the progression tables' targets for puzzle and platform. Was func_02102000.
+void ChallengeSelectScreen::readChallengeTimes() {
     MenuState* o = menuState;
     SaveTables* q = saveTables;
     ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
     Progression* g = progression;
     s32 diff = menuStateGetDifficulty(o);
     s32 env = menuStateGetEnvironment(o);
-    s32 n = func_ov003_02102278(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
+    s32 n = getChallengeCount(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
     for (u32 i = 0; (int)i < n; i++) {
         if (menuStateGetRaceMode(o) == 8) {
             getPlatformMedalTargets(g, &unk_180[i].unk_14, &unk_180[i].unk_18, &unk_180[i].unk_1C, 8, diff, i);
             unk_180[i].unk_20 = rec->getPlatformBestRetries(8, diff, (u8)i);
         } else if (menuStateGetRaceMode(o) == 1) {
-            unk_180[i].unk_00 = func_02101f5c(env, diff, (u8)i, 2);
-            unk_180[i].unk_04 = func_02101f5c(env, diff, (u8)i, 1);
-            unk_180[i].unk_08 = func_02101f5c(env, diff, (u8)i, 0);
+            unk_180[i].unk_00 = readGhostTime(env, diff, (u8)i, 2);
+            unk_180[i].unk_04 = readGhostTime(env, diff, (u8)i, 1);
+            unk_180[i].unk_08 = readGhostTime(env, diff, (u8)i, 0);
             unk_180[i].unk_0C = rec->getRaceBestTime(env, diff, i);
         } else if (menuStateGetRaceMode(o) == 7) {
             getPuzzleMedalTargets(g, &unk_180[i].unk_00, &unk_180[i].unk_04, &unk_180[i].unk_08, 7, diff, (u8)i);
@@ -715,9 +726,10 @@ void ChallengeSelectScreen::func_02102000() {
 }
 
 // A ghost's time (its file's second word, when the first is 4).
-// REVISIT: dont_inline keeps it a call in func_02102000, as in the ROM; what the original had is not known.
+// EVIDENCE: reads "ghosts/<env>/<difficulty>/<i>/<medal>.bin". Was func_02101f5c.
+// REVISIT: dont_inline keeps it a call in readChallengeTimes, as in the ROM; what the original had is not known.
 #pragma dont_inline on
-s32 ChallengeSelectScreen::func_02101f5c(s32 env, s32 diff, int i, s32 kind) {
+s32 ChallengeSelectScreen::readGhostTime(s32 env, s32 diff, int i, s32 kind) {
     char path[0x60];
     RaceSetup* s = raceSetup;
     snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", getEnvironmentShortNameOf(env), raceSetupGetDifficultyNameOf(s, diff), i,
@@ -739,7 +751,8 @@ s32 ChallengeSelectScreen::func_02101f5c(s32 env, s32 diff, int i, s32 kind) {
 #pragma dont_inline reset
 
 // A time as minutes:seconds:hundredths.
-void ChallengeSelectScreen::func_02101eb0(fx32 time, char* buf) {
+// EVIDENCE: formats "%.2d:%.2d:%.2d" ("-- :-- :--" for 0). Was func_02101eb0.
+void ChallengeSelectScreen::formatTime(fx32 time, char* buf) {
     BOOL negative = FALSE;
     if (time < 0) {
         time *= -1;
@@ -766,7 +779,9 @@ void ChallengeSelectScreen::func_02101eb0(fx32 time, char* buf) {
     }
 }
 
-void ChallengeSelectScreen::func_02101a04(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+// EVIDENCE: makes the four medal sprites (entries 0x87, 0x86, 0x85, 0xa0) and their time texts in menu a. Was
+//   func_02101a04.
+void ChallengeSelectScreen::makeMedalNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     // REVISIT: a struct of one only for the stack slot (after the assignments' temporaries, as in the ROM); as a
     // plain local the pointer took the slot before them. What the original had is not known.
     struct { UiFactory* p; } m;

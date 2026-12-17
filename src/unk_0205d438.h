@@ -2,7 +2,7 @@
 // pointer and a list of materials, and the shapes under it, each tested against a segment (intersectSegment) or a point
 // (containsPoint). The pooled shapes the collision world makes (src/unk_0205e334.cpp: SpherePrimitive,
 // Box3dPrimitive, Plane3dPrimitive; src/unk_0206daa8.cpp: TrimeshPrimitive) derive from SphereShape, BoxShape,
-// PlaneShape and TrimeshShape. Every one derives virtually from the counted base Unk_020065f0 (src/unk_020065f0.h).
+// PlaneShape and TrimeshShape. Every one derives virtually from the counted base RefCounted (src/unk_020065f0.h).
 #ifndef UNK_0205D438_H
 #define UNK_0205D438_H
 
@@ -68,7 +68,7 @@ struct ShapeMaterial {
 //   type; its derived pools are named "dsSpherePrimitive" .. "dsTrimeshPrimitive" (src/unk_0206daa8.cpp). A matrix
 //   (setMatrix copies it in and passes it on to unk_40) and a list of materials. intersectSegment and containsPoint are
 //   pure. Was Unk_020de838.
-struct CollisionShape : virtual Unk_020065f0 {
+struct CollisionShape : virtual RefCounted {
     volatile u32 type;  // EVIDENCE: 0 sphere, 1 box, 2 trimesh, 3 plane (the constructors; shapePairTests index). Was unk_04.
     u32 mask;  // EVIDENCE: tested against the collision world's query masks (castSegment, setQueryMasks). Was unk_08.
     u32 unk_0C;

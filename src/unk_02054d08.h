@@ -22,7 +22,7 @@ struct NNSG3dResFileHeader;
 // "dsTexture", its blocks are sizeof(Texture), and only this class's D0 frees to it (as Visual3d's pool).
 // EVIDENCE: the pool its blocks come from is named "dsTexture" (texturePool, src/unk_02078434.cpp); the prefix
 //   dropped as for Visual2dSprite. Was dsTexture.
-struct Texture : Unk_020065f0 {
+struct Texture : RefCounted {
     u32 unk_08[4];
     union {
         u32 unk_18[4];
@@ -57,7 +57,7 @@ struct Unk_02053f14_Ref {
         if (ptr != 0) {
             ptr->refCount--;
             if (ptr->refCount == 0) {
-                delete static_cast<Unk_020065f0*>(ptr);
+                delete static_cast<RefCounted*>(ptr);
             }
         }
     }

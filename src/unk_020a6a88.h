@@ -1,26 +1,36 @@
-// Unk_020a6a88 (src/unk_020a65c8.cpp, which describes it): a plane through a matrix's position and the sides of it
+// TriggerPlane (src/unk_020a65c8.cpp, which describes it): a plane through a matrix's position and the sides of it
 // eight points were last on. gaTrigger (src/unk_020a6b5c.cpp) holds one at 0x80.
 #ifndef UNK_020A6A88_H
 #define UNK_020A6A88_H
 
 #include <nitro.h>
 
-struct Unk_020a6a88 {
-    fx32 unk_04;
-    VecFx32 unk_08;
-    VecFx32 unk_14;
-    fx32 unk_20;
-    MtxFx43 unk_24;
-    fx32 unk_54[8];
+// EVIDENCE: the plane every plane trigger holds (gaTrigger, CheckpointTrigger, FinishLineTrigger,
+//   ChallengeFinishLineTrigger at 0x80): their testPoint asks crossedInside whether the point went through it, their
+//   drawDebug draws it. Was Unk_020a6a88.
+struct TriggerPlane {
+    fx32 radius;  // EVIDENCE: half the first two rows' length: crossedInside's distance limit. Was unk_04.
+    VecFx32 center;  // EVIDENCE: the matrix's position row (setCenter). Was unk_08.
+    VecFx32 normal;  // EVIDENCE: the third row normalised. Was unk_14.
+    fx32 distance;  // EVIDENCE: minus normal . center (the plane's equation). Was unk_20.
+    MtxFx43 inverse;  // EVIDENCE: the matrix inverted (mtxInvert43), to take points into the square's space. Was unk_24.
+    fx32 sides[8];  // EVIDENCE: which side of the plane each point index was last on (-0xfff, 0, FX32_ONE). Was unk_54.
 
-    Unk_020a6a88(const MtxFx43* m);
-    virtual void vf0(const MtxFx43* m);
-    void func_020a674c(const MtxFx43* m);
-    void func_020a68b4(const VecFx32* v);
+    TriggerPlane(const MtxFx43* m);
+    // EVIDENCE: hands a square through m and a sphere to debugDraw; the triggers' drawDebug calls it. Was vf0.
+    virtual void drawDebug(const MtxFx43* m);
+    // EVIDENCE: computes center, normal, distance, radius and inverse from the matrix; the constructor and the
+    //   triggers' reset (with the saved matrix) call it. Was func_020a674c.
+    void setFromMatrix(const MtxFx43* m);
+    // EVIDENCE: sets center; the triggers' setPosition calls it. Was func_020a68b4.
+    void setCenter(const VecFx32* v);
     void func_020a68d0();
     // REVISIT: gaTrigger passes a pointer to a 0 byte as a third argument that nothing here reads.
-    BOOL func_020a68d4(const VecFx32* v, int i, u8* unused);
-    void func_020a6a18(int i, const VecFx32* v);
+    // EVIDENCE: records the side point i is on; TRUE when it changed side within radius of center and inside the
+    //   square (|x|, |y| < 0.55 through inverse); the triggers' testPoint calls it. Was func_020a68d4.
+    BOOL crossedInside(const VecFx32* v, int i, u8* unused);
+    // EVIDENCE: records the side point i is on (no test); the triggers' resetPoint calls it. Was func_020a6a18.
+    void recordSide(int i, const VecFx32* v);
 };
 
 #endif

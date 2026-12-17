@@ -37,7 +37,7 @@ struct Unk_02060598_Item {
 //   (0x02053a78) reads a global; close (0x02053b04) calls lua_close. ScriptLoader::load (0x02060598) makes one per
 //   "config/..." script ("config/vehicles", "config/cameras", "config/caraudio", "config/credits", ...).
 //   Was Unk_02060598_Obj.
-struct LuaScript : Unk_020065f0 {
+struct LuaScript : RefCounted {
     lua_State* L;
     u8 ownsState;   // EVIDENCE: set to 1 by the constructor; close calls lua_close(L) only if it is set. Was unk_0C.
     u32 unk_10;

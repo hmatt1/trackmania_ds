@@ -67,7 +67,7 @@ void SaveScreen::enter(int arg) {
     if (b) {
         b->unk_2C = 0;
     }
-    layer = new Layer(NameId<Unk_020f35f8>("savescreen"), 0, 0x80);
+    layer = new Layer(NameId<LayerNames>("savescreen"), 0, 0x80);
     if (job == 1 && !tables->func_02041c78()) {
         result = tables->save();
         step = 3;

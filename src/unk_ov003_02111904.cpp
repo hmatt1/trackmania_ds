@@ -359,7 +359,7 @@ void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Un
 }
 
 // Every fourth call steps the cycle (unk_54, 0..15) and writes three of its colours to the sub screen's OBJ palette
-// (as the main module's func_020b8be4, which can also choose the main screen's).
+// (as the main module's cyclePalette, which can also choose the main screen's).
 void func_ov003_02111908(FrontEndScreen* p) {
     p->unk_50++;
     if (p->unk_50 >= 4) {

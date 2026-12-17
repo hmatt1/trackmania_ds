@@ -14,7 +14,7 @@
 #include <nitro/code32.h>
 
 // The players (src/unk_027e0bb4.h); only unk_34 is read here.
-// REVISIT: a view of PlayerManager (its header is not included: its Unk_027e0bb4_Elem has no room for the fields
+// REVISIT: a view of PlayerManager (its header is not included: its PlayerView has no room for the fields
 // this function uses).
 struct Unk_01fff43c_Players {
     u8 unk_00[0x34];
@@ -37,7 +37,7 @@ struct Unk_01fff43c_Target {
     FxVec3 unk_24;
 };
 
-// The player, overlay 2's class with the vtable 0x0212d370 (derived from Unk_027e0bb4_Elem).
+// The player, overlay 2's class with the vtable 0x0212d370 (derived from PlayerView).
 // REVISIT: only the fields this function uses; 0x00 is the vtable.
 struct Unk_ov002_0212d370 {
     u8 unk_00[0x4c];

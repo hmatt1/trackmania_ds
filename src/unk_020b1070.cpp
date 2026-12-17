@@ -149,7 +149,7 @@ void PuzzleTestDrive::update(int arg) {
     if (finished) {
         RaceHud* race = raceHud;
         if (!finishHandled) {
-            Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
+            PlayerView* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
             e->setFinishTime(race->raceTime);
             finishHandled = 1;

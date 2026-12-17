@@ -90,7 +90,7 @@ void YesNoQueryScreen::enter(int arg) {
     MenuScreen::enter(arg);
     answeredYes = 0;
     selected = 1;
-    func_020b9428().ptr->selectNodeById(selected);
+    getItemMenu().ptr->selectNodeById(selected);
 }
 
 void YesNoQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

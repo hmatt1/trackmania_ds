@@ -144,19 +144,21 @@ static inline NetworkPanel* Unk_020bdbf0_hud(RaceHud* p) {
 }
 
 // 20 bytes: a player's place in a network race (0x020c04d0 sorts them by time).
-struct Unk_020bdbf0_Rank {
-    s32 unk_00;
-    s32 unk_04;  // the medal
-    s32 unk_08;  // the player
-    s32 unk_0C;  // the time
-    u8 unk_10;
+// EVIDENCE: getNetworkMedal and the network results sort one per player by best time (or by points) to give medals
+//   and the order of the results. Was Unk_020bdbf0_Rank.
+struct NetworkRaceRank {
+    s32 points;  // EVIDENCE: NetworkGame::points of the player; the order when byTime is 0 (most first). Was unk_00.
+    s32 medal;  // EVIDENCE: 3 - place (0 when out of time), getNetworkMedal's result. Was unk_04.
+    s32 player;  // EVIDENCE: the player index. Was unk_08.
+    s32 time;  // EVIDENCE: the player's best time (0x7fffffff for none). Was unk_0C.
+    u8 byTime;  // EVIDENCE: sort by time (1) or by points (0). Was unk_10.
 
-    Unk_020bdbf0_Rank() : unk_00(0), unk_04(0), unk_08(0), unk_0C(0), unk_10(1) {}
-    bool operator<(const Unk_020bdbf0_Rank& o) const {
-        if (unk_10) {
-            return unk_0C < o.unk_0C;
+    NetworkRaceRank() : points(0), medal(0), player(0), time(0), byTime(1) {}
+    bool operator<(const NetworkRaceRank& o) const {
+        if (byTime) {
+            return time < o.time;
         }
-        return unk_00 > o.unk_00;
+        return points > o.points;
     }
 };
 
@@ -726,31 +728,31 @@ s32 RaceResultScreen::getPuzzleMedal() {
 
 s32 RaceResultScreen::getNetworkMedal(s32 player) {
     s32 n = playerManager->players.size();
-    std::vector<Unk_020bdbf0_Rank> v(n);
+    std::vector<NetworkRaceRank> v(n);
     for (s32 i = 0; i < n; i++) {
-        v[i].unk_08 = i;
-        v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
-        if (v[i].unk_0C == 0) {
-            v[i].unk_0C = 0x7fffffff;
+        v[i].player = i;
+        v[i].time = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
+        if (v[i].time == 0) {
+            v[i].time = 0x7fffffff;
         }
     }
     std::sort(v.begin(), v.end());
     for (s32 i = 0; i < n; i++) {
-        v[i].unk_04 = 3 - i;
-        if (v[i].unk_04 < 0 || v[i].unk_0C >= networkGame->maxRaceTime()) {
-            v[i].unk_04 = 0;
+        v[i].medal = 3 - i;
+        if (v[i].medal < 0 || v[i].time >= networkGame->maxRaceTime()) {
+            v[i].medal = 0;
         }
     }
     for (s32 i = 0; i < n; i++) {
         for (s32 j = 1; j < n; j++) {
-            if (i != j && v[j].unk_0C == v[i].unk_0C) {
-                v[j].unk_04 = v[i].unk_04;
+            if (i != j && v[j].time == v[i].time) {
+                v[j].medal = v[i].medal;
             }
         }
     }
     for (s32 i = 0; i < n; i++) {
-        if (v[i].unk_08 == player) {
-            return v[i].unk_04;
+        if (v[i].player == player) {
+            return v[i].medal;
         }
     }
     return 0;
@@ -1429,19 +1431,19 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             g->points[i] = cur + points[getNetworkMedal(i)];
         }
     }
-    std::vector<Unk_020bdbf0_Rank> v(n);
+    std::vector<NetworkRaceRank> v(n);
     for (s32 i = 0; i < n; i++) {
-        v[i].unk_10 = !idle;
-        v[i].unk_00 = g->points[i];
-        v[i].unk_08 = i;
-        v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
-        if (v[i].unk_0C == 0) {
-            v[i].unk_0C = 0x7fffffff;
+        v[i].byTime = !idle;
+        v[i].points = g->points[i];
+        v[i].player = i;
+        v[i].time = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
+        if (v[i].time == 0) {
+            v[i].time = 0x7fffffff;
         }
     }
     std::sort(v.begin(), v.end());
     for (s32 k = 0; k < n; k++) {
-        s32 player = v[k].unk_08;
+        s32 player = v[k].player;
         s32 time = Unk_020bdbf0_hud(raceHud)->getBestTime(player);
         times[k].createSprites(pos, 1, 0, 0, 0, 1);
         times[k].setTime(time);
@@ -1483,8 +1485,8 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
     rec->addPlayTime(raceSetup->mode, raceHud->raceTime);
-    Unk_027e0bb4_Elem* me = playerManagerGetLocalPlayer(playerManager);
-    s32 w = v[0].unk_08;
+    PlayerView* me = playerManagerGetLocalPlayer(playerManager);
+    s32 w = v[0].player;
     if (w == me->unk_50) {
         rec->countRaceWon();
     } else {

@@ -25,7 +25,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_ov002_0212e518;
+struct TriggerList;
 struct gaTrigger;
 
 // The track objects' handlers' base (src/unk_02074d0c.cpp; vtable 0x020e03c8, slot 2 pure), as src/unk_020a6b5c.cpp has it.
@@ -79,34 +79,34 @@ struct FixedCameraHandler : TrackObjectHandler {
 };
 
 // The box (src/unk_020a6218.cpp).
-struct Unk_020a64d8 {
-    MtxFx43 unk_04;
-    MtxFx43 unk_34;
-    fx32 unk_64;
-    fx32 unk_68;
-    fx32 unk_6C;
+struct TriggerBox {
+    MtxFx43 matrix;
+    MtxFx43 inverse;
+    fx32 halfX;
+    fx32 halfY;
+    fx32 halfZ;
 
-    Unk_020a64d8(const MtxFx43* m);
-    virtual void vf0(const MtxFx43* m);
+    TriggerBox(const MtxFx43* m);
+    virtual void drawDebug(const MtxFx43* m);
     void func_020a6278(const MtxFx43* m);
-    void func_020a627c(fx32 s);
-    void func_020a63a8(const VecFx32* v);
-    BOOL func_020a63fc(const VecFx32* v, int i, u8* out);
+    void scaleBy(fx32 s);
+    void moveBy(const VecFx32* v);
+    BOOL isInside(const VecFx32* v, int i, u8* out);
     void func_020a64d4();
 };
 
-// The box trigger's marker (src/unk_020a7228.cpp; its base is overlay 2's Unk_ov002_0210f624).
-struct Unk_020a72a4 {
+// The box trigger's marker (src/unk_020a7228.cpp; its base is overlay 2's TriggerMarker).
+struct ChallengeFinishBoxPart {
     u8 unk_04[0xc];
 
     // REVISIT: main declares the last two parameters as int; the box trigger passes its name and matrix.
-    Unk_020a72a4(Unk_020a6154* a, int b, int c);
-    virtual ~Unk_020a72a4();
-    void func_020a7228();
-    void func_020a7234(const MtxFx43* m);
-    void func_020a7250(int i);
-    void func_020a7254(int i);
-    void func_020a7258(int i);
+    ChallengeFinishBoxPart(Trigger* a, int b, int c);
+    virtual ~ChallengeFinishBoxPart();
+    void update();
+    void reset(const MtxFx43* m);
+    void onLeave(int i);
+    void onStay(int i);
+    void onEnter(int i);
 };
 
 // The plane trigger's part (4 bytes). REVISIT: main's functions for it (src/unk_020a7318.cpp) are empty and have C
@@ -116,7 +116,7 @@ struct Unk_ov002_0211f014_F4 {
 };
 
 extern "C" {
-extern Unk_ov002_0212e518* data_ov002_0212e518;
+extern TriggerList* triggerList;
 extern TrackObjectHandlers* trackObjectHandlers;
 
 void func_0207a668(Unk_020fbef4* pool);
@@ -127,11 +127,11 @@ void func_020a7324(Unk_ov002_0211f014_F4* p);
 void func_020a7328(Unk_ov002_0211f014_F4* p, int i);
 void func_020a732c(Unk_ov002_0211f014_F4* p, int i);
 void func_020a7330(Unk_ov002_0211f014_F4* p, int i);
-void func_020a7334(Unk_ov002_0211f014_F4* p, Unk_020a6154* base, const char* name, const MtxFx43* m);
-// REVISIT: members of the marker's base, Unk_ov002_0210f624.
-void func_ov002_0210f0e8(Unk_020a72a4* p, const MtxFx43* m);
-void func_ov002_0210f104(Unk_020a72a4* p, const VecFx32* v);
-void func_ov002_02110230(Unk_ov002_0212e518* p, Unk_020a6154* t);
+void func_020a7334(Unk_ov002_0211f014_F4* p, Trigger* base, const char* name, const MtxFx43* m);
+// REVISIT: members of the marker's base, TriggerMarker.
+void triggerMarkerSetMatrix(ChallengeFinishBoxPart* p, const MtxFx43* m);
+void triggerMarkerSetPosition(ChallengeFinishBoxPart* p, const VecFx32* v);
+void triggerListAdd(TriggerList* p, Trigger* t);
 }
 
 static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {
@@ -147,7 +147,7 @@ static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {
 // their functions after all of this file's own, each deleting destructor (D0) last and in reverse order, with
 // std::string's destructor inlined in it, which is how class templates' members come out here (instantiated at the end
 // of the unit). Main's gaTrigger may be one instance of the same template; what the original was is not known.
-// REVISIT: each class's pool (one block, named "gaTrigger") and the byte vf10/vf11 read and write are its static
+// REVISIT: each class's pool (one block, named "gaTrigger") and the byte isDebugDrawn/setDebugDrawn read and write are its static
 // members. That gives the ROM's .bss (0x0212e5dc..0x0212e668): main's pool's destructor-chain entry, then for the box
 // and then the plane the chain entry, the pool and the byte, then the guards. Templates' static members come out per
 // template in the reverse of the order the templates are defined in, which is why the plane is defined first and
@@ -157,57 +157,57 @@ static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {
 // EVIDENCE: what ChallengeFinishLineHandler (the "ChallengeFinishLine" handler) makes from the object's table. Was
 //   Unk_ov002_0211f014 (the template Unk_ov002_0211f014_T).
 template <int N>
-struct ChallengeFinishLineTrigger_T : Unk_020a6154 {
-    Unk_020a6a88 unk_80;
+struct ChallengeFinishLineTrigger_T : Trigger {
+    TriggerPlane unk_80;
     Unk_ov002_0211f014_F4 unk_F4;
 
-    ChallengeFinishLineTrigger_T(const char* name, const MtxFx43* m) : Unk_020a6154(name, m), unk_80(m) {
+    ChallengeFinishLineTrigger_T(const char* name, const MtxFx43* m) : Trigger(name, m), unk_80(m) {
         func_020a7334(&unk_F4, this, name, m);
     }
     virtual ~ChallengeFinishLineTrigger_T() {}
-    virtual void vf2(const VecFx32* v) {
-        Unk_020a6154::vf2(v);
-        unk_80.func_020a68b4(v);
+    virtual void setPosition(const VecFx32* v) {
+        Trigger::setPosition(v);
+        unk_80.setCenter(v);
         func_020a731c(&unk_F4, v);
     }
-    virtual void vf3(const MtxFx43* m) {
-        Unk_020a6154::vf3(m);
+    virtual void setMatrix(const MtxFx43* m) {
+        Trigger::setMatrix(m);
         func_020a7318(&unk_F4, m);
     }
     virtual void vf4(fx32 s) { unk_80.func_020a68d0(); }
-    virtual void vf5(int i, const VecFx32* v) {
-        unk_80.func_020a6a18(i, v);
-        unk_78 &= ~(1 << i);
+    virtual void resetPoint(int i, const VecFx32* v) {
+        unk_80.recordSide(i, v);
+        insideMask &= ~(1 << i);
     }
-    virtual void vf6(int i, const VecFx32* v) {
-        if (unk_7E_0) {
+    virtual void testPoint(int i, const VecFx32* v) {
+        if (enabled) {
             s32 bit = 1 << i;
             u8 b = 0;
-            if (unk_80.func_020a68d4(v, i, &b)) {
-                if (!(unk_78 & bit)) {
+            if (unk_80.crossedInside(v, i, &b)) {
+                if (!(insideMask & bit)) {
                     func_020a7330(&unk_F4, i);
-                    unk_78 |= bit;
+                    insideMask |= bit;
                 } else {
                     func_020a732c(&unk_F4, i);
                 }
-            } else if (unk_78 & bit) {
-                unk_78 &= ~bit;
+            } else if (insideMask & bit) {
+                insideMask &= ~bit;
                 func_020a7328(&unk_F4, i);
             }
         } else {
-            unk_78 = 0;
+            insideMask = 0;
         }
     }
-    virtual void vf8() {
-        Unk_020a6154::vf8();
-        unk_80.func_020a674c(&unk_40);
+    virtual void reset() {
+        Trigger::reset();
+        unk_80.setFromMatrix(&unk_40);
         func_020a7320(&unk_F4, &unk_40);
-        unk_78 = 0;
+        insideMask = 0;
     }
-    virtual void vf7() { func_020a7324(&unk_F4); }
-    virtual void vf9(const MtxFx43* m) { unk_80.vf0(m); }
-    virtual u8 vf10() { return s_unk; }
-    virtual void vf11(u8 v) { s_unk = v; }
+    virtual void update() { func_020a7324(&unk_F4); }
+    virtual void drawDebug(const MtxFx43* m) { unk_80.drawDebug(m); }
+    virtual u8 isDebugDrawn() { return s_unk; }
+    virtual void setDebugDrawn(u8 v) { s_unk = v; }
 
     static void* operator new(size_t size) {
         return func_0207a784(&s_pool, size, size);
@@ -232,56 +232,56 @@ typedef ChallengeFinishLineTrigger_T<0> ChallengeFinishLineTrigger;
 // EVIDENCE: what ChallengeFinishBoxHandler (the "ChallengeFinishBox" handler) makes from the object's table. Was
 //   Unk_ov002_0211edf4 (the template Unk_ov002_0211edf4_T).
 template <int N>
-struct ChallengeFinishBoxTrigger_T : Unk_020a6154 {
-    Unk_020a64d8 unk_80;
-    Unk_020a72a4 unk_F0;
+struct ChallengeFinishBoxTrigger_T : Trigger {
+    TriggerBox unk_80;
+    ChallengeFinishBoxPart unk_F0;
 
     ChallengeFinishBoxTrigger_T(const char* name, const MtxFx43* m)
-        : Unk_020a6154(name, m), unk_80(m), unk_F0(this, (int)name, (int)m) {}
+        : Trigger(name, m), unk_80(m), unk_F0(this, (int)name, (int)m) {}
     virtual ~ChallengeFinishBoxTrigger_T() {}
-    virtual void vf2(const VecFx32* v) {
-        Unk_020a6154::vf2(v);
-        unk_80.func_020a63a8(v);
-        func_ov002_0210f104(&unk_F0, v);
+    virtual void setPosition(const VecFx32* v) {
+        Trigger::setPosition(v);
+        unk_80.moveBy(v);
+        triggerMarkerSetPosition(&unk_F0, v);
     }
-    virtual void vf3(const MtxFx43* m) {
-        Unk_020a6154::vf3(m);
-        func_ov002_0210f0e8(&unk_F0, m);
+    virtual void setMatrix(const MtxFx43* m) {
+        Trigger::setMatrix(m);
+        triggerMarkerSetMatrix(&unk_F0, m);
     }
-    virtual void vf4(fx32 s) { unk_80.func_020a627c(s); }
-    virtual void vf5(int i, const VecFx32* v) {
+    virtual void vf4(fx32 s) { unk_80.scaleBy(s); }
+    virtual void resetPoint(int i, const VecFx32* v) {
         unk_80.func_020a64d4();
-        unk_78 &= ~(1 << i);
+        insideMask &= ~(1 << i);
     }
-    virtual void vf6(int i, const VecFx32* v) {
-        if (unk_7E_0) {
+    virtual void testPoint(int i, const VecFx32* v) {
+        if (enabled) {
             s32 bit = 1 << i;
             u8 b = 0;
-            if (unk_80.func_020a63fc(v, i, &b)) {
-                if (!(unk_78 & bit)) {
-                    unk_F0.func_020a7258(i);
-                    unk_78 |= bit;
+            if (unk_80.isInside(v, i, &b)) {
+                if (!(insideMask & bit)) {
+                    unk_F0.onEnter(i);
+                    insideMask |= bit;
                 } else {
-                    unk_F0.func_020a7254(i);
+                    unk_F0.onStay(i);
                 }
-            } else if (unk_78 & bit) {
-                unk_78 &= ~bit;
-                unk_F0.func_020a7250(i);
+            } else if (insideMask & bit) {
+                insideMask &= ~bit;
+                unk_F0.onLeave(i);
             }
         } else {
-            unk_78 = 0;
+            insideMask = 0;
         }
     }
-    virtual void vf8() {
-        Unk_020a6154::vf8();
+    virtual void reset() {
+        Trigger::reset();
         unk_80.func_020a6278(&unk_40);
-        unk_F0.func_020a7234(&unk_40);
-        unk_78 = 0;
+        unk_F0.reset(&unk_40);
+        insideMask = 0;
     }
-    virtual void vf7() { unk_F0.func_020a7228(); }
-    virtual void vf9(const MtxFx43* m) { unk_80.vf0(m); }
-    virtual u8 vf10() { return s_unk; }
-    virtual void vf11(u8 v) { s_unk = v; }
+    virtual void update() { unk_F0.update(); }
+    virtual void drawDebug(const MtxFx43* m) { unk_80.drawDebug(m); }
+    virtual u8 isDebugDrawn() { return s_unk; }
+    virtual void setDebugDrawn(u8 v) { s_unk = v; }
 
     static void* operator new(size_t size) {
         return func_0207a784(&s_pool, size, size);
@@ -382,7 +382,7 @@ BOOL ChallengeFinishBoxHandler::create(const char* name, const VecFx32* pos, con
     m.m[1][2] = r1->z;
     ChallengeFinishBoxTrigger* g = new ChallengeFinishBoxTrigger(name, &m);
     Unk_ov002_0211e7ac_setCull(g, t);
-    func_ov002_02110230(data_ov002_0212e518, g);
+    triggerListAdd(triggerList, g);
     return FALSE;
 }
 
@@ -403,7 +403,7 @@ BOOL ChallengeFinishLineHandler::create(const char* name, const VecFx32* pos, co
     m.m[1][2] = r1->z;
     ChallengeFinishLineTrigger* g = new ChallengeFinishLineTrigger(name, &m);
     Unk_ov002_0211e7ac_setCull(g, t);
-    func_ov002_02110230(data_ov002_0212e518, g);
+    triggerListAdd(triggerList, g);
     return FALSE;
 }
 

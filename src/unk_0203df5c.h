@@ -22,7 +22,7 @@ struct Visual;  // src/unk_020578d4.h
 // and 3 are the up vector and the position, row 2 + row 3 the target), and writes unk_10 from fov and a layer's slope.
 // EVIDENCE: the projection's parameters and the view matrix, as above (src/unk_02046e5c.cpp setupCamera, 0x01ff8484); the
 //   layers hold one each (Layer::camera). Was Unk_020538ec.
-struct Camera : virtual Unk_020065f0 {
+struct Camera : virtual RefCounted {
     fx32 aspect;    // EVIDENCE: NNS_G3dGlbPerspectiveW's aspect; 0x1555 (4/3) by default. Was unk_04.
     fx32 nearClip;  // EVIDENCE: its near plane; 0x19a (0.1) by default. Was unk_08.
     fx32 farClip;   // EVIDENCE: its far plane; 0x190000 (400) by default. Was unk_0C.
@@ -42,7 +42,7 @@ struct Camera : virtual Unk_020065f0 {
 // NNS_G3dGlb.prmViewPort). Every layer is in data_020f5724's list. src/unk_020578f0.cpp has its functions.
 // EVIDENCE: the frame code draws each layer's elements with its camera and viewport, as above (src/unk_02046e5c.cpp
 //   func_01ff897c). Was Unk_02057d90.
-struct Layer : virtual Unk_020065f0 {
+struct Layer : virtual RefCounted {
     // EVIDENCE: the things drawn (func_02057ba4 adds). Was unk_04.
     std::vector<RefPtr<Visual> > elements;
     s32 unk_10;
@@ -53,7 +53,7 @@ struct Layer : virtual Unk_020065f0 {
     s32 unk_24;
     RefPtr<Camera> camera;  // EVIDENCE: given to func_01ff8484 for the projection and view. Was unk_28.
     u8 unk_2C;
-    Layer(const NameId<Unk_020f35f8>& name, int a, u32 b);
+    Layer(const NameId<LayerNames>& name, int a, u32 b);
     virtual ~Layer();
     void func_020578f0();
     void func_02057a10(Visual* e);

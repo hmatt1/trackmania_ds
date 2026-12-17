@@ -114,7 +114,7 @@ Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int
     palette = 0;
     if (!forSprites) {
         if (e->unk_6D_2) {
-            screenHandle = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
+            screenHandle = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->screenName, 0);
             if (screenHandle.p.ptr != 0) {
                 screen = (MapScreen*)screenHandle.p.ptr;
             } else {
@@ -122,7 +122,7 @@ Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int
             }
         }
         if (e->unk_6D_3) {
-            charsHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->unk_3C, 0);
+            charsHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->charsName, 0);
             if (charsHandle.p.ptr != 0) {
                 chars = (MapCharacters*)charsHandle.p.ptr;
             } else {
@@ -136,7 +136,7 @@ Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int
         }
     }
     if (e->unk_6D_4) {
-        paletteHandle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->unk_40, 0);
+        paletteHandle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->paletteName, 0);
         if (paletteHandle.p.ptr != 0) {
             palette = (MapPalette*)paletteHandle.p.ptr;
         } else {
