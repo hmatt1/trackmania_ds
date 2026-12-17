@@ -56,7 +56,7 @@ struct RaceSetup {
     u8 unk_00[4];
     std::vector<RaceSetupPlayer> players;  // EVIDENCE: see RaceSetupPlayer. Was unk_04.
     s32 mode;  // EVIDENCE: the game mode raceSetupSetRace is given (1 "%s/%s/%d" race, 7 "puz/", 8 "pla/", 6 the editor). Was unk_10.
-    s32 unk_14;
+    s32 unk_14;  // NOTE: 1 from the constructor and raceSetupReset; nothing in src/ reads it; no write in the R3 sessions
     // EVIDENCE: the editor test drive's author time: TrackEditor copies TrackInfo::authorTime into it at a full run; the
     //   result screen (mode 6) keeps a better time in it and in the track's setAuthorTime; TrackEditor sets the track's
     //   authorTime from it after the drive; RaceHud's target panel shows it as the time to beat in mode 6. 0x1fe000 by

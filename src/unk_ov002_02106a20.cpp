@@ -69,9 +69,9 @@ struct TrackPieceView {
     RefPtr<Visual3d> getModel();
 };
 
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(
+extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
     Visual3d* v, const NameId<GraphicsNames>& key);
-#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE
+#define setModel _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE
 
 extern "C" {
 extern TrackPieceCatalog* trackPieceCatalog;

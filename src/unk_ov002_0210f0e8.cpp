@@ -19,11 +19,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// ShopBlockListScreen::func_020cff7c (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
+// ShopBlockListScreen::setModelName (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the constructor hands it its own id parameter without a copy (the address its caller passed), which
 // the by-value declaration cannot give; declared by its mangled name with the key by reference (as
 // src/unk_ov003_02115570.cpp declares 0x0203dc64).
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(
+extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
     Visual3d* v, const NameId<GraphicsNames>& key);
 
 // ---- the unit ----
@@ -67,7 +67,7 @@ static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
 TriggerMarker::TriggerMarker(Trigger* a, int b, int c, NameId<GraphicsNames> id) {
     trigger = a;
     model = new (visual3dPool) Visual3d();
-    _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(model, id);
+    _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(model, id);
     place((const MtxFx43*)c);
     application->getLayer(0)->addVisual(model);
 }

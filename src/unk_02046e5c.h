@@ -750,9 +750,9 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: sets waitForVBlank: flushOam and flushTileMap then wait for the VBlank when called mid-frame
     //   (OS_WaitVBlankIntr if GX_GetVCount is 1..191); PauseScreen and the 3D menus set it. Was vf78.
     virtual void setWaitForVBlank(u8 v) = 0;
-    // NOTE: modelFreeTextureData (texture data flushed and freed after the texture manager's waitForLoads) on the model
-    //   when it is loaded; what that step is for is not shown.
-    virtual void vf79(const NameId<GraphicsNames>& id) = 0;
+    // EVIDENCE: modelFreeTextureData (texture data flushed and freed after the texture manager's waitForLoads) on the
+    //   model named id (ModelTable) when it is loaded; what the step is for is not shown. Was vf79.
+    virtual void freeModelTextureData(const NameId<GraphicsNames>& id) = 0;
     // EVIDENCE: makes the Visual3d's Visual3dContext (from visual3dContextPool) unless it has one. Was vf80.
     virtual void makeVisual3dContext(Visual3d* p) = 0;
 };
@@ -950,7 +950,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void setWaitForVBlank(u8 v);
     // NOTE: modelFreeTextureData on the model of that name when loaded; no caller known (slot 79 unread in the
     //   workbench sessions).
-    virtual void vf79(const NameId<GraphicsNames>& id);
+    virtual void freeModelTextureData(const NameId<GraphicsNames>& id);
     virtual void makeVisual3dContext(Visual3d* p);
     // EVIDENCE: returns autoClearText[0] (setAutoClearMainText's). Was vf81.
     virtual u8 getAutoClearMainText();

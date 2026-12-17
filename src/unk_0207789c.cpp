@@ -71,7 +71,7 @@ u16 charAreaAdd(CharArea* p, MapCharacters* q, u16 n) {
     p->firstFree = p->nextFree[i];
     p->counts[i] = 1;
     p->owners.at(i) = q;
-    q->func_02071898(p->engine, n, i);
+    q->setCharSlot(p->engine, n, i);
     u32 size = p->slotSize;
     MI_DmaCopy16(3, q->characterData->unk_14 + n * size, p->vram + i * size, size);
     p->usedCount++;
@@ -91,7 +91,7 @@ void charAreaRelease(CharArea* p, u16 i, BOOL later) {
     if (p->counts[i] != 0) {
         if (--p->counts[i] == 0) {
             RefPtr<MapCharacters>& r = p->owners.at(i);
-            r->func_02071868(p->engine, i);
+            r->freeSlot(p->engine, i);
             r = 0;
             p->nextFree[i] = p->firstFree;
             p->firstFree = i;
@@ -104,7 +104,7 @@ void charAreaRelease(CharArea* p, u16 i, BOOL later) {
 }
 
 static inline void Unk_02077d68_free(CharArea* p, u16 i) {
-    p->owners.at(i)->func_02071868(p->engine, i);
+    p->owners.at(i)->freeSlot(p->engine, i);
     p->owners.at(i) = 0;
     p->nextFree[i] = p->firstFree;
     p->firstFree = i;
@@ -121,7 +121,7 @@ void charAreaFlushReleases(CharArea* p) {
         if (*q != 0) {
             p->counts[i] -= *q;
             if (p->counts[i] == 0) {
-                p->owners.at(i)->func_02071868(p->engine, (u16)i);
+                p->owners.at(i)->freeSlot(p->engine, (u16)i);
                 p->owners.at(i) = 0;
                 p->nextFree[i] = p->firstFree;
                 p->firstFree = i;

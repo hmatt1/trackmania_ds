@@ -340,7 +340,7 @@ void NitroMain(void) {
     worldSoundsObject = new WorldSounds();
     new CollisionWorld();
     if (wifiBackend == 0) {
-        wifiBackend = new Unk_020ffadc();
+        wifiBackend = new WifiBackend();
     }
     func_0208a06c(wifiBackend);
     vblankGraphicsManager = graphicsManagerObject;

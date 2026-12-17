@@ -50,7 +50,7 @@ void yesNoQuerySetMessage(const char* s);
 void yesNoQueryShowMessage(int a);
 void yesNoQuerySetTargets(s32 a, s32 b);
 void yesNoQuerySetEditorBackground(int a);
-void func_020bd664(int a, int b);
+void yesNoQuerySetFadesWhite(int a, int b);
 }
 
 // ---- the unit ----
@@ -149,7 +149,7 @@ BOOL OverwriteQueryScreen::onItemChosen(u32 i) {
         yesNoQueryShowMessage(1);
         yesNoQuerySetTargets(prevScreen, prevScreen);
         yesNoQuerySetEditorBackground(1);
-        func_020bd664(1, 1);
+        yesNoQuerySetFadesWhite(1, 1);
         break;
     case 1:
         yesNoQuerySetTitle("CustomDataOverwriteTitle");
@@ -158,7 +158,7 @@ BOOL OverwriteQueryScreen::onItemChosen(u32 i) {
         yesNoQueryShowMessage(1);
         yesNoQuerySetTargets(prevScreen, prevScreen);
         yesNoQuerySetEditorBackground(1);
-        func_020bd664(1, 1);
+        yesNoQuerySetFadesWhite(1, 1);
         break;
     }
     return TRUE;

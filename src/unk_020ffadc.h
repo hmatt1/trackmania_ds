@@ -1,10 +1,9 @@
 // wifiBackend: the object behind the network layer's second backend (see src/unk_02095370.cpp), a thread
 // (0x2c78 bytes, priority 16) that NitroMain makes. Its functions (src/unk_0208a048.cpp: 0x0208a048..0x0208a06c,
 // each a few bytes) do nothing; the network layer also reads two of its bytes.
-// NOTE: kept as a placeholder (batch 19): its functions are empty in this build, so no SDK call names it. From
-//   NetworkLink's use their roles are: 0x0208a04c receive (size, aid), 0x0208a050/0x0208a054 send (a == 0 / else),
-//   0x0208a058 player mask, 0x0208a05c/0x0208a064 end (a != 0 / else), 0x0208a048 link level - 9. NitroMain reads
-//   unk_2B53 when the lid closes (screens off instead of sleep) and calls 0x0208a060 every frame.
+// NOTE: its functions are empty in this build, so no SDK call names them; NitroMain reads unk_2B53 when the lid
+//   closes (screens off instead of sleep) and calls 0x0208a060 every frame. 0x0208a054 (send with a != 0) and
+//   0x0208a05c (end with a != 0) stay placeholders: every caller of NetworkLink::send / end passes 0.
 #ifndef UNK_020FFADC_H
 #define UNK_020FFADC_H
 
@@ -12,7 +11,10 @@
 
 #include "unk_0207a984.h"
 
-struct Unk_020ffadc : Thread {
+// EVIDENCE: the object of the global wifiBackend: NetworkLink sends, receives, ends and asks the player mask and the
+//   link level through it while useWifi is set, instead of wirelessLayer (src/unk_02095370.cpp). Medium: every one
+//   of its functions is empty in this build. Was Unk_020ffadc.
+struct WifiBackend : Thread {
     u8 unk_1CC8[0x2b53 - 0x1cc8];
     u8 unk_2B53;
     u8 unk_2B54;
@@ -21,23 +23,30 @@ struct Unk_020ffadc : Thread {
     u32 unk_2B58;  // 0x02095320 tests bits of it, inverted in the low 16
     u8 unk_2B5C[0x2c78 - 0x2b5c];
 
-    Unk_020ffadc();
-    virtual ~Unk_020ffadc();
+    WifiBackend();
+    virtual ~WifiBackend();
     virtual int run();
 };
 
 extern "C" {
-extern Unk_020ffadc* wifiBackend;
+extern WifiBackend* wifiBackend;
 
-int func_0208a048(Unk_020ffadc* p);
-void* func_0208a04c(Unk_020ffadc* p, u32* size, u8* aid);
-void func_0208a050(Unk_020ffadc* p, void* buf, u32 size, int a);
-void func_0208a054(Unk_020ffadc* p, void* buf, u32 size, int a);
-u32 func_0208a058(Unk_020ffadc* p);
-void func_0208a05c(Unk_020ffadc* p);
-void func_0208a060(Unk_020ffadc* p);
-void func_0208a064(Unk_020ffadc* p);
-void func_0208a06c(Unk_020ffadc* p);
+// EVIDENCE: NetworkLink::getLinkLevel returns it + 9 where wirelessLayer->getLinkLevel() is used. Was func_0208a048.
+int wifiBackendGetLinkLevel(WifiBackend* p);
+// EVIDENCE: NetworkLink::receive's message (size, sender aid) where wirelessLayer->receive is used. Was
+//   func_0208a04c.
+void* wifiBackendReceive(WifiBackend* p, u32* size, u8* aid);
+// EVIDENCE: NetworkLink::send with a == 0 (every caller's) where wirelessLayer->send is used. Was func_0208a050.
+void wifiBackendSend(WifiBackend* p, void* buf, u32 size, int a);
+void func_0208a054(WifiBackend* p, void* buf, u32 size, int a);
+// EVIDENCE: NetworkLink::getPlayerMask ands it with wifiPlayerMask where wirelessLayer->getPlayerMask() is used.
+//   Was func_0208a058.
+u32 wifiBackendGetPlayerMask(WifiBackend* p);
+void func_0208a05c(WifiBackend* p);
+void func_0208a060(WifiBackend* p);
+// EVIDENCE: NetworkLink::end with a == 0 (every caller's) where wirelessLayer->end() is used. Was func_0208a064.
+void wifiBackendEnd(WifiBackend* p);
+void func_0208a06c(WifiBackend* p);
 }
 
 #endif

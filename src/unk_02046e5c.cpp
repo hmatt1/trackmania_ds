@@ -2658,7 +2658,7 @@ BOOL GraphicsManager::copyMapPalette(const NameId<MapNames>& id, void* dst, int 
     return FALSE;
 }
 
-void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
+void GraphicsManager::freeModelTextureData(const NameId<GraphicsNames>& id) {
     ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(id, 0);
     if (h.isLoaded()) {
         modelFreeTextureData(h.p.ptr);

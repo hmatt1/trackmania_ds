@@ -320,11 +320,12 @@ struct MenuNode : RefCounted {
     void addChild(Unk_Ptr<MenuNode> child);
 };
 
-// A visitor of the tree's nodes (0x0208bdb0): false from vf2 stops the walk.
+// A visitor of the tree's nodes (0x0208bdb0): false from visit stops the walk.
 // EVIDENCE: what visit calls for each node with a bit of the mask (false stops the walk). Was Unk_0208bdb0_V.
 struct NodeVisitor {
     virtual ~NodeVisitor() {}
-    virtual bool vf2(Unk_Ptr<MenuNode> node) = 0;
+    // EVIDENCE: what MenuNode::visit calls on each node with a bit of the mask; false stops the walk. Was vf2.
+    virtual bool visit(Unk_Ptr<MenuNode> node) = 0;
 };
 
 // The two visitors leave their destructors implicit: declared `virtual ~X() {}` the copies at the end of
@@ -337,7 +338,7 @@ struct MoveByVisitor : NodeVisitor {
     fx32 dy;  // EVIDENCE: as dx. Was unk_08.
     int time;  // EVIDENCE: the constructor's time, moveTo's frames. Was unk_0C.
     MoveByVisitor(fx32 x, fx32 y, int time) : dx(x), dy(y), time(time) {}
-    virtual bool vf2(Unk_Ptr<MenuNode> node) {
+    virtual bool visit(Unk_Ptr<MenuNode> node) {  // NodeVisitor::visit. Was vf2.
         node->moveTo(node->pos.x + dx, node->pos.y + dy, this->time);
         return true;
     }
@@ -352,7 +353,7 @@ struct MoveBackVisitor : NodeVisitor {
     fx32 dy;  // EVIDENCE: as dx. Was unk_08.
     int time;  // EVIDENCE: the constructor's time, moveTo's frames back. Was unk_0C.
     MoveBackVisitor(fx32 x, fx32 y, int time) : dx(x), dy(y), time(time) {}
-    virtual bool vf2(Unk_Ptr<MenuNode> node) {
+    virtual bool visit(Unk_Ptr<MenuNode> node) {  // NodeVisitor::visit. Was vf2.
         fx32 y = node->pos.y;
         fx32 x = node->pos.x;
         node->setPos(x + dx, y + dy);
@@ -456,7 +457,7 @@ struct ChoiceNode : MenuNode {
     u8 leftPressed;  // EVIDENCE: update sets it when the left arrow (1008) stepped the choice, clears it otherwise. Was unk_B4.
     u8 arrowHeld;  // EVIDENCE: an arrow is held: update steps the choice only on the press, not again until release. Was unk_B5.
     u8 wasSelected;  // EVIDENCE: update keeps state == 1 (selected) from before MenuNode::update. Was unk_B6.
-    u8 disabledPalette;  // EVIDENCE: the texts' palette offset while input is off (func_0208e9fc, show). Was unk_B7.
+    u8 disabledPalette;  // EVIDENCE: the texts' palette offset while input is off (setDisabled, show). Was unk_B7.
 
     // REVISIT: the editor (src/unk_020c2230.cpp) passes a seventh value (its x again) that the constructor does not
     // read.
@@ -480,7 +481,10 @@ struct ChoiceNode : MenuNode {
     }
     // REVISIT: the editor (src/unk_020c2230.cpp) passes it a 0 it does not read.
     void hideArrows(int unused);
-    void func_0208e9fc(bool a, u8 b);
+    // EVIDENCE: a set: input off (setInputEnabled(0), unk_50/unk_51 0) and the label and value texts in palette b
+    //   (disabledPalette); a clear: input on, palette 0. The track settings screen calls it on the locked laps choice
+    //   and the medal arrows of the mode not in use, the setup screens on their choices. Was func_0208e9fc.
+    void setDisabled(bool a, u8 b);
     void setChoice(u32 i);
     void addChoice(const char* s);
     void addChoiceByName(const char* name);

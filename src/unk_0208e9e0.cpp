@@ -242,7 +242,7 @@ void ChoiceNode::setChoice(u32 i) {
     show();
 }
 
-void ChoiceNode::func_0208e9fc(bool a, u8 b) {
+void ChoiceNode::setDisabled(bool a, u8 b) {
     u8 v = a == 0;
     setInputEnabled(v);
     unk_50 = v;

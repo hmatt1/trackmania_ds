@@ -5,7 +5,7 @@
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of the saved tracks that the load challenge screen
 // (src/unk_020c5d20.cpp) and the share host menu (src/unk_ov003_0210c0b0.cpp) derive from: the twin of the main
 // module's SavedTrackScreen (src/unk_020c70c0.cpp). vf25 adds an item per record of savedTracks (addEntry; with
-// unk_E8 only those whose isValidated is true; not the environments envFilter leaves out) and sorts them by name, by
+// validatedOnly only those whose isValidated is true; not the environments envFilter leaves out) and sorts them by name, by
 // name backwards or by date (sortOrder). vf21 takes the bottom screen's two buttons: 0x1f4 changes the order, 0x1f6 the
 // environment filter, and both fill the items again. vf28 shows the chosen track's name, date, environment and mode,
 // and blocks. The object has its Thumb functions in the reverse of their order here, then the copies of std::sort for
@@ -88,7 +88,7 @@ inline const char* Unk_ov003_0211fbb0_text(TextTable* t, const char* name) {
 
 // ---- the unit ----
 
-FrontEndSavedTrackScreen::FrontEndSavedTrackScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0), sortOrder(0), envFilter(0) {}
+FrontEndSavedTrackScreen::FrontEndSavedTrackScreen(u32 index) : FrontEndMenuScreen(index), validatedOnly(0), sortOrder(0), envFilter(0) {}
 
 FrontEndSavedTrackScreen::~FrontEndSavedTrackScreen() {}
 
@@ -252,7 +252,7 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
     if (kind == 0) {
         TrackInfo r;
         d->getInfo(i, &r);
-        if (unk_E8 != 0 && !r.isValidated()) {
+        if (validatedOnly != 0 && !r.isValidated()) {
             return;
         }
         flags = ((1 << d->getEnvironment(i)) << 2) | 1;

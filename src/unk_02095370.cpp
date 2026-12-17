@@ -35,7 +35,7 @@ void* NetworkLink::receive(u32* from, u32* size) {
     if (useWifi != 0) {
         u8 aid = 0;
         u32 len = 0;
-        void* msg = func_0208a04c(wifiBackend, &len, &aid);
+        void* msg = wifiBackendReceive(wifiBackend, &len, &aid);
         if (msg != 0) {
             *from = aid;
             *(u16*)size = len;
@@ -72,9 +72,9 @@ void NetworkLink::release() {
 
 void NetworkLink::send(void* buf, u32 size, int a) {
     if (useWifi != 0) {
-        Unk_020ffadc* q = wifiBackend;
+        WifiBackend* q = wifiBackend;
         if (a == 0) {
-            func_0208a050(q, buf, size, a);
+            wifiBackendSend(q, buf, size, a);
         } else {
             func_0208a054(q, buf, size, a);
         }
@@ -92,7 +92,7 @@ BOOL NetworkLink::isHost() {
 
 BOOL NetworkLink::isConnected() {
     if (useWifi != 0) {
-        Unk_020ffadc* p = wifiBackend;
+        WifiBackend* p = wifiBackend;
         BOOL r = FALSE;
         if (p->unk_2B53 == 0) {
             return r;
@@ -115,7 +115,7 @@ BOOL NetworkLink::isConnected() {
 
 u16 NetworkLink::getPlayerMask() {
     if (useWifi != 0) {
-        return wifiPlayerMask & func_0208a058(wifiBackend);
+        return wifiPlayerMask & wifiBackendGetPlayerMask(wifiBackend);
     }
     return wirelessLayer->getPlayerMask();
 }
@@ -125,7 +125,7 @@ void NetworkLink::end(int a) {
         if (a != 0) {
             func_0208a05c(wifiBackend);
         } else {
-            func_0208a064(wifiBackend);
+            wifiBackendEnd(wifiBackend);
         }
         return;
     }
@@ -134,7 +134,7 @@ void NetworkLink::end(int a) {
 
 int NetworkLink::getLinkLevel() {
     if (useWifi != 0) {
-        return func_0208a048(wifiBackend) + 9;
+        return wifiBackendGetLinkLevel(wifiBackend) + 9;
     }
     return wirelessLayer->getLinkLevel();
 }

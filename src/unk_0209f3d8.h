@@ -21,11 +21,10 @@
 //   otherwise. loadFile: reads the file (a word 4, finishTime, the data's size, the table, the data).
 //   setCheckpointTime(checkpoint, lap, time) / getCheckpointTime(checkpoint, lap): word lap * numCheckpoints +
 //   checkpoint of checkpointTimes (the finish line counts in the lap before); localPlayerPassCheckpoint stores the race
-//   clock there. Were func_0209f2e4, func_0209f2c8, func_0209f2bc, func_0209f148, func_0209f10c, func_0209e9b8,
-//   func_0209e470, func_0209e254, func_0209e1e4, func_0209e220.
+//   clock there. (Each method's old name is on its declaration below.)
 struct CarRecording : RefCounted {
     u32 frame;  // EVIDENCE: frames done, stepFrame counts it. Was unk_08.
-    u32 unk_0C;
+    u32 unk_0C;  // NOTE: cleared with frame (constructor, rewind, begin: unk_0C = 0; frame = unk_0C); nothing reads it
     s32 mode;  // EVIDENCE: 0: write, 1: read (begin's argument, stepFrame's test). Was unk_10.
     u8 running;  // EVIDENCE: stepFrame does nothing unless it is set (resume / pause). Was unk_14.
     u8 unk_15;
@@ -56,17 +55,17 @@ struct CarRecording : RefCounted {
 
     CarRecording();
     virtual ~CarRecording();
-    void rewind();
-    void resume();
-    void pause();
-    void begin(s32 mode, u8* buf, u32 size);
-    void stepFrame();
-    void writeFrame();
-    void readFrame();
+    void rewind();  // Was func_0209f2e4.
+    void resume();  // Was func_0209f2c8.
+    void pause();  // Was func_0209f2bc.
+    void begin(s32 mode, u8* buf, u32 size);  // Was func_0209f148.
+    void stepFrame();  // Was func_0209f10c.
+    void writeFrame();  // Was func_0209e9b8.
+    void readFrame();  // Was func_0209e470.
     void func_0209e46c();
-    void loadFile(const char* path);
-    u32 getCheckpointTime(u32 a, u32 b);
-    void setCheckpointTime(u32 a, u32 b, u32 v);
+    void loadFile(const char* path);  // Was func_0209e254.
+    u32 getCheckpointTime(u32 a, u32 b);  // Was func_0209e220.
+    void setCheckpointTime(u32 a, u32 b, u32 v);  // Was func_0209e1e4.
 };
 
 #endif

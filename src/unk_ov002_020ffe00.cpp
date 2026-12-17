@@ -79,7 +79,7 @@ MenuNode* makeBButton(UiSpriteTable* p, int i);
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 void yesNoQuerySetEditorBackground(u8 a);
-void func_020bd664(u8 a, u8 b);
+void yesNoQuerySetFadesWhite(u8 a, u8 b);
 u8 yesNoQueryAnsweredYes();
 void yesNoQuerySetMessage(const char* s);
 void yesNoQueryShowMessage(u8 a);
@@ -223,7 +223,7 @@ void PauseScreen::leave(int arg) {
         yesNoQueryShowMessage(1);
         yesNoQuerySetEditorBackground(0);
         BOOL restart = (prevScreen == 0x29 && chosenItem == 1) || (prevScreen == 0x27 && chosenItem == 1);
-        func_020bd664(!restart, raceSetup->mode == 7);
+        yesNoQuerySetFadesWhite(!restart, raceSetup->mode == 7);
     } else {
         if (arg == 0x56) {
             raceHudSetMenuOpen(raceHud, 0, 1, 0);

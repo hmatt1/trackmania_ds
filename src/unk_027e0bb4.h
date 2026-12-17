@@ -47,7 +47,7 @@ struct PlayerView {
     PlayerCarBrakingView* car;  // See src/unk_ov002_02110e00.h. Was unk_4C.
     s32 index;  // See src/unk_ov002_02110e00.h. Was unk_50.
     u8 unk_54[4];
-    u32 unk_58;
+    u32 unk_58;  // NOTE: see src/unk_ov002_02110e00.h (Player::unk_58: always 0, sent as state bits 24..26)
     u8 unk_5C[0x44];
     s32 speed;  // fx32; src/unk_020b1454.cpp shows it times 3.6. See src/unk_ov002_02110e00.h. Was unk_A0.
     u8 unk_A4[4];

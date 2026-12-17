@@ -72,9 +72,9 @@ LoadChallengeScreen::LoadChallengeScreen() : FrontEndSavedTrackScreen(0x68) {}
 
 void LoadChallengeScreen::enter(int arg) {
     if (arg == 92) {
-        unk_E8 = 1;
+        validatedOnly = 1;
     } else {
-        unk_E8 = 0;
+        validatedOnly = 0;
     }
     MenuState* o = menuState;
     RaceSetup* t = raceSetup;
@@ -83,12 +83,12 @@ void LoadChallengeScreen::enter(int arg) {
         menuStateSetRaceMode(o, t->mode);
         menuStateSetEnvironment(o, t->environment);
         menuStateSetDifficulty(o, 6);
-        unk_E8 = 1;
+        validatedOnly = 1;
     }
     int i;
     SavedTracks* s = savedTracks;
     BOOL found = FALSE;
-    if (unk_E8 != 0) {
+    if (validatedOnly != 0) {
         for (i = 0; i < s->savedCount(); i++) {
             TrackInfo rec;
             s->getInfo(i, &rec);
@@ -102,7 +102,7 @@ void LoadChallengeScreen::enter(int arg) {
     } else {
         found = FALSE;
     }
-    if (unk_E8 != 0 && found == FALSE) {
+    if (validatedOnly != 0 && found == FALSE) {
         messageScreenSetNext(arg, 0);
         messageScreenSetTitleByName("LoadChallengeNoTracksTitle");
         messageScreenSetLine1ByName("LoadChallengeNoTracksMsg");

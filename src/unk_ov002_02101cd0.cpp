@@ -289,7 +289,7 @@ struct EditorUi {
     u8 unk_106[2];
     Unk_Ptr<MenuNode> moveUpButton;  // EVIDENCE: button id 33, which calls TrackEditor::moveUp (at piece move button 27's place). Was unk_108.
     Unk_Ptr<MenuNode> moveDownButton;  // EVIDENCE: button id 34, which calls TrackEditor::moveDown (at button 28's place). Was unk_10C.
-    u8 moveButtonsShown;  // EVIDENCE: moveUpButton/moveDownButton shown (func_ov002_02101cd0 sets both and it; hidden with it cleared). Was unk_110.
+    u8 moveButtonsShown;  // EVIDENCE: moveUpButton/moveDownButton shown (editorUiShowMoveButtons sets both and it; hidden with it cleared). Was unk_110.
     u8 unk_111[3];
     s32 meterLevel;      // EVIDENCE: max of the piece count (of 126) and the two costs, 0..10. Was unk_114.
     TextNode* stockTexts[5];  // EVIDENCE: puzzle mode: "%d" of EditorFolder::stock. Was unk_118.
@@ -1867,7 +1867,11 @@ extern "C" void editorUiShowToolbar(EditorUi* p, u8 show) {
     p->toolbarShown = show;
 }
 
-extern "C" void func_ov002_02101cd0(EditorUi* p, u8 a) {
+// EVIDENCE: shows or hides moveUpButton/moveDownButton and keeps it in moveButtonsShown (not shown while
+//   pieceMoveButtonsShown); TrackEditor shows them while the lKeyMode key is held (no new piece, not placing the
+//   test start) and hides them otherwise.
+//   Was func_ov002_02101cd0.
+extern "C" void editorUiShowMoveButtons(EditorUi* p, u8 a) {
     if (a != 0 && p->pieceMoveButtonsShown != 0) {
         return;
     }

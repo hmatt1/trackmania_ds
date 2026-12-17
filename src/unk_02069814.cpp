@@ -457,11 +457,11 @@ int MaterialProperties::findFloat(const Unk_02069814_Id& k, const MaterialFloats
 }
 
 // EVIDENCE: parseMaterialValues' helpers on a property vector, by their bodies: propertyCount its size,
-//   resizeProperties resize, propertyAt &v[i], assignString s = p (copyChars, inline: n characters of s). Were
-//   Unk_size, Unk_resize, Unk_at, Unk_assign, Unk_copy.
-static u32 propertyCount(const MaterialFloats& v) { return v.size(); }
-static void resizeProperties(MaterialFloats& v, u32 n) { v.resize(n); }
-static MaterialProperty<fx32>* propertyAt(MaterialFloats& v, u32 i) { return &v[i]; }
+//   resizeProperties resize, propertyAt &v[i], assignString s = p (copyChars, inline: n characters of s). Each
+//   one's old name is on its first definition.
+static u32 propertyCount(const MaterialFloats& v) { return v.size(); }  // Was Unk_size.
+static void resizeProperties(MaterialFloats& v, u32 n) { v.resize(n); }  // Was Unk_resize.
+static MaterialProperty<fx32>* propertyAt(MaterialFloats& v, u32 i) { return &v[i]; }  // Was Unk_at.
 
 int MaterialProperties::findBool(const Unk_02069814_Id& k, const MaterialBools& v) {
     u32 n = v.size();
@@ -490,10 +490,10 @@ int MaterialProperties::findString(const Unk_02069814_Id& k, const MaterialStrin
 static u32 propertyCount(const MaterialStrings& v) { return v.size(); }
 static void resizeProperties(MaterialStrings& v, u32 n) { v.resize(n); }
 static MaterialProperty<std::string>* propertyAt(MaterialStrings& v, u32 i) { return &v[i]; }
-static void assignString(std::string& s, const char* p) { s = p; }
+static void assignString(std::string& s, const char* p) { s = p; }  // Was Unk_assign.
 #pragma auto_inline reset
 
-static inline void copyChars(std::string& d, const char* s, u32 n) {
+static inline void copyChars(std::string& d, const char* s, u32 n) {  // Was Unk_copy.
     d.replace(0, n, s, n);
     d.resize(n);
 }

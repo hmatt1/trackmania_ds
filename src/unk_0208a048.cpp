@@ -61,23 +61,23 @@ Unk_020ffae0 data_020ffae0[64];
 
 // EVIDENCE: NetworkLink sends, receives, ends and asks the player mask through it while useWifi is set (else
 //   wirelessLayer). Medium: its functions are empty in this build. Was data_020ffadc.
-Unk_020ffadc* wifiBackend;
+WifiBackend* wifiBackend;
 
-Unk_020ffadc::Unk_020ffadc() : Thread(16) { unk_2B53 = 0; }
+WifiBackend::WifiBackend() : Thread(16) { unk_2B53 = 0; }
 
-Unk_020ffadc::~Unk_020ffadc() {}
+WifiBackend::~WifiBackend() {}
 
-extern "C" void func_0208a06c(Unk_020ffadc* p) {}
+extern "C" void func_0208a06c(WifiBackend* p) {}
 
-int Unk_020ffadc::run() { return 0; }
+int WifiBackend::run() { return 0; }
 
 extern "C" {
-void func_0208a064(Unk_020ffadc* p) {}
-void func_0208a060(Unk_020ffadc* p) {}
-void func_0208a05c(Unk_020ffadc* p) {}
-u32 func_0208a058(Unk_020ffadc* p) { return 0; }
-void func_0208a054(Unk_020ffadc* p, void* buf, u32 size, int a) {}
-void func_0208a050(Unk_020ffadc* p, void* buf, u32 size, int a) {}
-void* func_0208a04c(Unk_020ffadc* p, u32* size, u8* aid) { return 0; }
-int func_0208a048(Unk_020ffadc* p) { return 0; }
+void wifiBackendEnd(WifiBackend* p) {}
+void func_0208a060(WifiBackend* p) {}
+void func_0208a05c(WifiBackend* p) {}
+u32 wifiBackendGetPlayerMask(WifiBackend* p) { return 0; }
+void func_0208a054(WifiBackend* p, void* buf, u32 size, int a) {}
+void wifiBackendSend(WifiBackend* p, void* buf, u32 size, int a) {}
+void* wifiBackendReceive(WifiBackend* p, u32* size, u8* aid) { return 0; }
+int wifiBackendGetLinkLevel(WifiBackend* p) { return 0; }
 }

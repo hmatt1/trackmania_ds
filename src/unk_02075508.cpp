@@ -284,7 +284,7 @@ u32* FileSystem::getPackedEntryWords() {
 
 // REVISIT: the vector's type is a guess (its clear() is all the code shows); the header takes it as void* so as not
 // to include <vector> in the files that use the file system.
-void FileSystem::vf12(u32 a, void* p) {
+void FileSystem::listDir(u32 a, void* p) {
     std::vector<u32>* v = (std::vector<u32>*)p;
     v->clear();
     if (zipIndex != 0) {

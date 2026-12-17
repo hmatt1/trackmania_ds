@@ -121,7 +121,7 @@ static inline CarAudio* carAudioGetInstance() {
 
 // REVISIT: main calls these two by address (src/unk_020986dc.cpp) with its view of the class; C linkage kept.
 extern "C" {
-void func_ov002_02123d88(EditorTestDrive* p);
+void editorTestDriveSetPieces(EditorTestDrive* p);
 void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot);
 }
 
@@ -239,11 +239,12 @@ void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot) {
     }
 }
 
-// NOTE: raceTrackSetPieces(raceTrack, editorGrid, 0), the counterpart of startTestDrive's (..., 1); TrackEditor
-//   calls it (src/unk_020986dc.cpp).
+// EVIDENCE: raceTrackSetPieces(raceTrack, editorGrid, 0): raceTrack takes the editor grid's pieces without
+//   raceTrackFillGrid (fill 0), the counterpart of startTestDrive's (..., 1); TrackEditor calls it after loading a
+//   track and in syncRaceTrack (src/unk_020986dc.cpp). p is not used. Was func_ov002_02123d88.
 //   R2's sessions (20261217-134849, -135014, -135433): 21 calls, all from TrackEditor::syncRaceTrack (called by
 //   editorUiUpdateMeter, f6527..12816), none at a test drive's start or end; what the flag 0 selects is still not shown.
-void func_ov002_02123d88(EditorTestDrive* p) {
+void editorTestDriveSetPieces(EditorTestDrive* p) {
     raceTrackSetPieces(raceTrack, editorGrid, 0);
 }
 

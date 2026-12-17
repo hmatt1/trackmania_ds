@@ -30,12 +30,12 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// ShopBlockListScreen::func_020cff7c (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
+// ShopBlockListScreen::setModelName (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the car passes its own handles without a copy, which the by-value declaration cannot give; declared
 // by its mangled name with the key by reference, as src/unk_ov002_0210f0e8.cpp does.
-extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(
+extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
     Visual3d* v, const NameId<GraphicsNames>& key);
-#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE
+#define setModel _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE
 
 struct PlayerNameText : ParticleSystem {
     u8 unk_14[0x28 - 0x14];

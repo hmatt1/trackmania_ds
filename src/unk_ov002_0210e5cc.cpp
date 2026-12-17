@@ -58,11 +58,11 @@ struct HudTimer {
     u8 shown;    // EVIDENCE: setShown stores it. Was unk_38.
     u8 running;  // EVIDENCE: update moves the time on only while set; hudTimerStart/hudTimerStop. Was unk_39.
     // EVIDENCE: frames left until update puts digitCell/separatorCell back to 15/25 (counted down there; set by
-    //   func_ov002_0210e974); Workbench session 20261217-143328 f13383..: HotSeatRace::restart sets 180 (the 3 s start
+    //   hudTimerResetCellsFor); Workbench session 20261217-143328 f13383..: HotSeatRace::restart sets 180 (the 3 s start
     //   countdown), update counts 0xb3, 0xb2, .. down. No code sets other cells, so nothing visible changes. Was unk_3C.
     s32 cellResetFrames;
-    // EVIDENCE: while > 0, update counts it down and updateDigits is skipped (update, setTime, func_ov002_0210e974);
-    //   only ever cleared in this ROM (constructor, hudTimerReset, func_ov002_0210e908; session 20261217-143328 shows
+    // EVIDENCE: while > 0, update counts it down and updateDigits is skipped (update, setTime, hudTimerResetCellsFor);
+    //   only ever cleared in this ROM (constructor, hudTimerReset, hudTimerClearBlinkAndHold; session 20261217-143328 shows
     //   only the constructor's 0). Was unk_40.
     s32 redrawHoldFrames;
     s32 blinkFrames;  // EVIDENCE: hudTimerBlink sets it; update toggles the sprites every 10th frame. Was unk_44.
@@ -89,10 +89,10 @@ void hudTimerStop(HudTimer* p);
 void hudTimerStart(HudTimer* p);
 void hudTimerSetCountDown(HudTimer* p);
 void hudTimerSetCountUp(HudTimer* p);
-void func_ov002_0210e908(HudTimer* p);
+void hudTimerClearBlinkAndHold(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);
-void func_ov002_0210e938(HudTimer* p);
-void func_ov002_0210e974(HudTimer* p, int v);
+void hudTimerResetCells(HudTimer* p);
+void hudTimerResetCellsFor(HudTimer* p, int v);
 Unk_Vec2 hudTimerGetSize(int a);
 void hudTimerReset(HudTimer* p);
 }
@@ -309,10 +309,11 @@ void HudTimer::update(s32 v) {
     }
 }
 
-// NOTE: cellResetFrames = v frames with the cells 15/25 (the ones update goes back to when cellResetFrames runs out), redraws unless
-//   redrawHoldFrames; e938 is the same with 0. HotSeatPanel::showRanking calls e938 on every row then this with 0 on the
-//   selected player's, so a highlight is likely but the cells set here are the normal ones.
-void func_ov002_0210e974(HudTimer* p, int v) {
+// EVIDENCE: puts the cells back to 15/25 (digitCell/separatorCell), sets cellResetFrames = v (update puts them back
+//   to 15/25 again when it runs out) and redraws unless redrawHoldFrames; HotSeatRace::restart passes 180,
+//   HotSeatPanel::showRanking 0 on the selected player's row (a highlight is likely meant, but the cells set here are
+//   the normal ones). Was func_ov002_0210e974.
+void hudTimerResetCellsFor(HudTimer* p, int v) {
     p->cellResetFrames = v;
     p->digitCell = 15;
     p->separatorCell = 25;
@@ -321,7 +322,9 @@ void func_ov002_0210e974(HudTimer* p, int v) {
     }
 }
 
-void func_ov002_0210e938(HudTimer* p) {
+// EVIDENCE: the same with cellResetFrames 0: the cells back to 15/25 and a redraw unless redrawHoldFrames;
+//   HotSeatPanel::showRanking calls it on every row first. Was func_ov002_0210e938.
+void hudTimerResetCells(HudTimer* p) {
     p->cellResetFrames = 0;
     p->digitCell = 15;
     p->separatorCell = 25;
@@ -342,9 +345,10 @@ void HudTimer::setDashes(int v) {
     updateDigits();
 }
 
-// NOTE: clears blinkFrames and redrawHoldFrames (which holds updateDigits off while counting down); NetworkRace calls it when a
-//   round restarts.
-void func_ov002_0210e908(HudTimer* p) {
+// EVIDENCE: clears blinkFrames and redrawHoldFrames (which holds updateDigits off while counting down), nothing else
+//   (the sprites keep their visibility); NetworkRace calls it on the race clock when a round restarts. Was
+//   func_ov002_0210e908.
+void hudTimerClearBlinkAndHold(HudTimer* p) {
     p->blinkFrames = 0;
     p->redrawHoldFrames = 0;
 }

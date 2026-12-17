@@ -173,18 +173,18 @@ void NetworkGameSetupScreen::updateScreen(int arg) {
         pointsChoice->setVisible(1);
         if (modeChoice->choice == 2) {
             pointsChoice->setChoice(4);
-            pointsChoice->func_0208e9fc(1, 1);
+            pointsChoice->setDisabled(1, 1);
         } else {
-            pointsChoice->func_0208e9fc(0, 0);
+            pointsChoice->setDisabled(0, 0);
         }
     } else if (mode == 1) {
         timeLimitChoice->setVisible(1);
         pointsChoice->setVisible(0);
     }
     if (choiceDifficulties[difficultyChoice->choice] == 6) {
-        environmentChoice->func_0208e9fc(1, 1);
+        environmentChoice->setDisabled(1, 1);
     } else {
-        environmentChoice->func_0208e9fc(0, 0);
+        environmentChoice->setDisabled(0, 0);
     }
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();

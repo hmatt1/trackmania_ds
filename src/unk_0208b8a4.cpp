@@ -652,7 +652,7 @@ void MenuNode::setInputEnabled(u8 v) {
 
 // EVIDENCE: calls the NodeVisitor for each node below with a bit of mask in visitMask. Was func_0208bdb0.
 bool MenuNode::visit(u32 mask, NodeVisitor* v) {
-    if ((visitMask & mask) != 0 && !v->vf2(this)) {
+    if ((visitMask & mask) != 0 && !v->visit(this)) {
         return false;
     }
     for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {

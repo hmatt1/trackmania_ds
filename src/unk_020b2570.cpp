@@ -87,7 +87,7 @@ void playerCarSetSkin(PlayerCarBrakingView* p, s32 v);
 void hudTimerStop(HudTimer* p);
 void hudTimerSetCountDown(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);
-void func_ov002_0210e974(HudTimer* p, int v);
+void hudTimerResetCellsFor(HudTimer* p, int v);
 void hudTimerReset(HudTimer* p);
 void raceTrackUpdateDetail(RaceTrack* p, void* q, int a);
 void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
@@ -168,7 +168,10 @@ struct HotSeatRace : RaceState {
     s32 waitFrames;  // EVIDENCE: frames since the turn finished; past 0x78 update goes on to the next player (0x29). Was unk_48.
     s32 currentPlayer;  // EVIDENCE: the player whose turn it is (panel showRanking/showStart, the records' index). Was unk_4C.
     s32 timeLimit;  // EVIDENCE: the time each player has: raceSetup's unk_30, HotSeatPanel::setTimeLimit; a turn ends when the time used reaches it. Was unk_50.
-    s32 unk_54;
+    // EVIDENCE: the lowest bestTime among the players still in (time or tries left) after a turn (enter 0x29); enter's
+    //   new match sets it to 0 and it only takes a lower best time, so with best times >= 0 it stays 0; nothing
+    //   reads it. Was unk_54.
+    s32 lowestActiveBestTime;
     s32 triesLimit;  // EVIDENCE: the tries each player has: raceSetup's unk_34, HotSeatPanel::setTriesLimit; a turn ends past it. Was unk_58.
     u8 byTime;   // EVIDENCE: by time (raceSetup->mode 4), else by tries; chooses timeLimit or triesLimit. Was unk_5C.
     u8 reopenMenuAfterPause;  // EVIDENCE: endTurn sets it (tries mode, the "HotSeatNoTries" message up, also when the pause menu ends the turn); enter(0x50), back from PauseScreen, then calls raceHudSetMenuOpen(1, 0, 1) again (leaving the pause screen closed it) and clears it. Was unk_5D.
@@ -263,7 +266,7 @@ void HotSeatRace::enter(int arg) {
         timeLimit = s->timeLimit;
         triesLimit = s->tries;
         byTime = s->mode == 4;
-        unk_54 = 0;
+        lowestActiveBestTime = 0;
         restart(TRUE);
         HotSeatPanel* panel = hotSeatPanelOf(raceHud);
         if (arg == 0x23) {
@@ -304,8 +307,8 @@ void HotSeatRace::enter(int arg) {
             worst = records[i].bestTime;
             next = i;
         }
-        if (on && records[i].bestTime < unk_54) {
-            unk_54 = records[i].bestTime;
+        if (on && records[i].bestTime < lowestActiveBestTime) {
+            lowestActiveBestTime = records[i].bestTime;
         }
         if (records[i].bestTime < best) {
             best = records[i].bestTime;
@@ -396,7 +399,7 @@ void HotSeatRace::restart(BOOL arg) {
     raceClockOf(race)->setShown(1);
     raceClockOf(race)->setTime(0x3000);
     hudTimerSetCountDown(raceClockOf(race));
-    func_ov002_0210e974(raceClockOf(race), 0xb4);
+    hudTimerResetCellsFor(raceClockOf(race), 0xb4);
     u8* buf = ghostBuffers[currentPlayer];
     if (buf != 0) {
         recordingManager->startRecordingIn((int)buf, ghostBufferSize);

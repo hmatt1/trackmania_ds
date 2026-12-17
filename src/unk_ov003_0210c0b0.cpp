@@ -65,7 +65,7 @@ static Unk_Vec2 data_ov003_02126e10(FX32_CONST(152), FX32_CONST(163));
 static int Unk_ov003_0210c0b0_unused1[4];
 
 ShareHostScreen::ShareHostScreen() : FrontEndSavedTrackScreen(0x48), fromSendTrack(0) {
-    unk_E8 = 0;
+    validatedOnly = 0;
 }
 
 ShareHostScreen::~ShareHostScreen() {}

@@ -68,9 +68,10 @@ BOOL SaveTables::canReadStorage() {
     return FALSE;
 }
 
-// NOTE: TRUE when the dirty tables' vf5 values add up to 400 or more; when FALSE the save screen's job 1 saves
-//   at once, without its "Saving" message (src/unk_0209763c.cpp vf3).
-BOOL SaveTables::func_02041c78() {
+// EVIDENCE: TRUE when the dirty tables' vf5 values add up to 400 or more (FALSE under a cheat); when FALSE
+//   SaveScreen::enter's job 1 saves at once, without the "Saving" message and the loading screen that step 0 shows
+//   (src/unk_0209763c.cpp). Was func_02041c78.
+BOOL SaveTables::needsSavingMessage() {
     u32 n = 0;
     if (progression->cheats != 0) {
         return FALSE;

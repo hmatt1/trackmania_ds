@@ -28,8 +28,8 @@ struct MapCharacters : FileResource<MapNames> {
     u8* fileData;  // EVIDENCE: the .ncgr file load reads (or loadFromMemory's data); freeFileData delete[]s it. Was unk_14.
     CharacterDataView* characterData;  // EVIDENCE: NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData). Was unk_18.
     void* posInfo;  // EVIDENCE: NNS_G2dGetUnpackedCharacterPosInfo(fileData, &posInfo). Was unk_1C.
-    u16* charSlots[2];  // EVIDENCE: per screen, each character's VRAM slot (0xffff none): the tile map contexts put it in the entries and charAreaRelease it; func_02071898 sets it. Was unk_20.
-    u16 slotChars[2][0x400];  // EVIDENCE: per screen, the character in each slot (func_02071898 sets it, func_02071868 frees it). Was unk_28.
+    u16* charSlots[2];  // EVIDENCE: per screen, each character's VRAM slot (0xffff none): the tile map contexts put it in the entries and charAreaRelease it; setCharSlot sets it. Was unk_20.
+    u16 slotChars[2][0x400];  // EVIDENCE: per screen, the character in each slot (setCharSlot sets it, freeSlot frees it). Was unk_28.
     s32 charCount;  // EVIDENCE: the characters (width * height of the data; 0x400 from memory), the size of charSlots. Was unk_1028.
     s32 charBytes;  // EVIDENCE: a character's bytes: 0x20 for pixel format 3 (16 colours), 0x40 for 4 (256); DC_FlushRange's size. Was unk_102C.
 
@@ -41,8 +41,12 @@ struct MapCharacters : FileResource<MapNames> {
     virtual BOOL load(const char* name);
     virtual void freeFileData();
     BOOL loadFromMemory(void* data);
-    void func_02071868(int s, int g);
-    void func_02071898(int s, int a, int b);
+    // EVIDENCE: on screen s, forgets slot g's character (both tables back to 0xffff); charAreaRelease and
+    //   charAreaFlushReleases call it when a slot's last user goes. Was func_02071868.
+    void freeSlot(int s, int g);
+    // EVIDENCE: on screen s, character a is in slot b (charSlots[s][a] = b, slotChars[s][b] = a); charAreaAdd calls it
+    //   after taking slot b for character a. Was func_02071898.
+    void setCharSlot(int s, int a, int b);
 };
 
 #endif

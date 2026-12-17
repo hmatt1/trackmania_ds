@@ -48,6 +48,8 @@ struct Player {
     PlayerCar* car;  // EVIDENCE: load makes it with playerCarList->func_020aa4fc (the cars) and puts it at the start. Was unk_4C.
     s32 index;  // EVIDENCE: the constructor's argument, the players vector's size when it is added; the manager sorts by it. Was unk_50.
     s32 unk_54;  // NOTE: compared with the race's lap count (raceTrack->lapCount) by vf13
+    // NOTE: only ever 0 (constructor, reset; session 20261217-143328 f15680: the constructor's 0 for all four players);
+    //   NetworkGame::storePlayerState sends its low 3 bits as state flags bits 24..26, which no receiver reads.
     s32 unk_58;
     s64 distance;  // EVIDENCE: update adds speed * the frame time (frameTime) every frame. Was unk_5C.
     MtxFx43 matrix;  // EVIDENCE: the car's matrix at the last update (the start matrix after load/reset). Was unk_64.

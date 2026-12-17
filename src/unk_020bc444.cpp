@@ -419,8 +419,8 @@ u8 isSkinLocked(Progression* p, s32 a, s32 b) {
 
 // EVIDENCE: loadPlatformProgression .. loadSkinShop: each reads the script "config/<Name>" and its global table <Name>
 //   (PlatformProgression, RaceProgression, PuzzleProgression, BlockShop, TrackShop, SkinShop) into a record per
-//   entry. Were func_020bcb94, func_020bca40, func_020bc8d4, func_020bc744, func_020bc5ec, func_020bc498.
-void loadPlatformProgression(Progression* p) {
+//   entry. (Each one's old name is on it.)
+void loadPlatformProgression(Progression* p) {  // Was func_020bcb94.
     char path[256];
     snprintf(path, sizeof(path), "config/PlatformProgression");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
@@ -442,7 +442,7 @@ void loadPlatformProgression(Progression* p) {
     }
 }
 
-void loadRaceProgression(Progression* p) {
+void loadRaceProgression(Progression* p) {  // Was func_020bca40.
     char path[256];
     snprintf(path, sizeof(path), "config/RaceProgression");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
@@ -462,7 +462,7 @@ void loadRaceProgression(Progression* p) {
     }
 }
 
-void loadPuzzleProgression(Progression* p) {
+void loadPuzzleProgression(Progression* p) {  // Was func_020bc8d4.
     char path[256];
     snprintf(path, sizeof(path), "config/PuzzleProgression");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
@@ -484,7 +484,7 @@ void loadPuzzleProgression(Progression* p) {
     }
 }
 
-void loadBlockShop(Progression* p) {
+void loadBlockShop(Progression* p) {  // Was func_020bc744.
     char path[256];
     snprintf(path, sizeof(path), "config/BlockShop");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
@@ -513,7 +513,7 @@ void loadBlockShop(Progression* p) {
     }
 }
 
-void loadTrackShop(Progression* p) {
+void loadTrackShop(Progression* p) {  // Was func_020bc5ec.
     char path[256];
     snprintf(path, sizeof(path), "config/TrackShop");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
@@ -538,7 +538,7 @@ void loadTrackShop(Progression* p) {
     }
 }
 
-void loadSkinShop(Progression* p) {
+void loadSkinShop(Progression* p) {  // Was func_020bc498.
     char path[256];
     snprintf(path, sizeof(path), "config/SkinShop");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));

@@ -2,7 +2,7 @@
 //
 // MapCharacters (src/unk_02071cc4.h), the objects of the table MapCharTable (tag MapNames): characters loaded by
 // name, and their loader MapCharTable::create. The graphics manager makes its font from the characters built into
-// the program (func_0207197c) and keeps which character is in which slot (func_02071868, func_02071898). Its base is
+// the program (func_0207197c) and keeps which character is in which slot (freeSlot, setCharSlot). Its base is
 // src/unk_02054d08.cpp's FileResource for this tag, whose copies src/unk_02070d3c.cpp has. The object's functions
 // come in the reverse of their order here, then the thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
@@ -170,12 +170,12 @@ void MapCharacters::freeFileData() {
     }
 }
 
-void MapCharacters::func_02071898(int s, int a, int b) {
+void MapCharacters::setCharSlot(int s, int a, int b) {
     charSlots[s][a] = b;
     slotChars[s][b] = a;
 }
 
-void MapCharacters::func_02071868(int s, int g) {
+void MapCharacters::freeSlot(int s, int g) {
     u16 v = slotChars[s][g];
     if (v != 0xffff) {
         charSlots[s][v] = 0xffff;

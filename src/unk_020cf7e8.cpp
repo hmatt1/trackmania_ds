@@ -293,7 +293,7 @@ void ShopBlockListScreen::loadBlockModel(int id) {
     snprintf(path, 0x100, "Tracks/%s/%s", name, blockModelNames[id].c_str());
     if (g->modelExists(NameId<GraphicsNames>(path))) {
         model = new (visual3dPool) Visual3d();
-        func_020cff7c(model, NameId<GraphicsNames>(path));
+        setModelName(model, NameId<GraphicsNames>(path));
         model->drawOrder = 14;
         fx32 s = modelScale;
         VEC_Set((VecFx32*)&model->scaleX, s, s, s);

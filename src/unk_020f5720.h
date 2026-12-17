@@ -29,7 +29,9 @@ struct FileSystemBase {
     virtual u8 isLoading() = 0;  // EVIDENCE: returns the flag run() sets while it has requests. Was vf9.
     virtual void* createMemoryFile(const char* path, u32 size) = 0;  // EVIDENCE: allocates size bytes and keeps them under path: open gives a MemoryFile of them; the track receive screen puts a received file there. Was vf10.
     virtual void freeMemoryFile(void* buf) = 0;  // EVIDENCE: deletes that buffer and forgets the file. Was vf11.
-    virtual void vf12(u32 a, void* v) = 0;  // v: a std::vector<u32> (src/unk_02075508.cpp)
+    // EVIDENCE: clears v and fills it with the packed index's listDir(a, v) (none without the zip index); v: a
+    //   std::vector<u32> (src/unk_02075508.cpp). Was vf12.
+    virtual void listDir(u32 a, void* v) = 0;
     // REVISIT: declared (not virtual) because the ROM's destructor stores this class's vtable last, which the
     // implicit destructor does not do.
     ~FileSystemBase() {}
@@ -489,7 +491,7 @@ struct FileSystem : FileSystemBase, Thread {
     //   from it (src/unk_02076d24.cpp). Was func_02075ef8.
     u32* getPackedEntryWords();
     // NOTE: zipIndex->listDir(a, v) into a cleared vector; no caller known (slot 12 unread in the workbench sessions).
-    virtual void vf12(u32 a, void* v);
+    virtual void listDir(u32 a, void* v);
     virtual s32 queueLoad(const char* path, void* buf, s32 size);
     virtual s32 getLoadState(s32 id);
     virtual void cancelLoad(s32 id);

@@ -69,7 +69,7 @@ void raceHudOnFinish(RaceHud* p);
 void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
 void raceHudRestart(RaceHud* p, u8 a);
 void hudTimerStop(HudTimer* p);
-void func_ov002_0210e908(HudTimer* p);
+void hudTimerClearBlinkAndHold(HudTimer* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 s32 cameraManagerGetMainKind(void* p);
 void cameraManagerSwitchTo(void* p, int a, int b);
@@ -225,7 +225,7 @@ void NetworkRace::restart(BOOL arg) {
         } else {
             Hud(race)->setFinished(0);
         }
-        func_ov002_0210e908(Counter(race));
+        hudTimerClearBlinkAndHold(Counter(race));
         Counter(race)->setShown(1);
         finishHandled = 0;
         if (inFinishView) {

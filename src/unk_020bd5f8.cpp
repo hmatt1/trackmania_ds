@@ -35,11 +35,11 @@ struct YesNoQueryScreen : MenuScreen {
     u8 showMessage;  // EVIDENCE: makeMenus adds the message while set (yesNoQueryShowMessage). Was unk_1B5.
     char message[0x100];  // EVIDENCE: the message's text name (yesNoQuerySetMessage; makeTextByName). Was unk_1B6.
     u8 answeredYes;  // EVIDENCE: onItemChosen: 1 for item 0 ("YesButtonText"); yesNoQueryAnsweredYes. Was unk_2B6.
-    // EVIDENCE: "YesButtonText"'s MenuItem::fade is 2 (to white) while set, else 0 (makeItems); func_020bd664's first
+    // EVIDENCE: "YesButtonText"'s MenuItem::fade is 2 (to white) while set, else 0 (makeItems); yesNoQuerySetFadesWhite's first
     //   argument. Workbench session 20261217-143041 f11310: 1 for Quick Race's pause Quit query; -143328 f14008: 0 for
     //   the hot seat's Drop Out query. Was unk_2B7.
     u8 yesFadesWhite;
-    u8 noFadesWhite;  // EVIDENCE: the same for "NoButtonText" and the back key (layout backFade); func_020bd664's second argument. Was unk_2B8.
+    u8 noFadesWhite;  // EVIDENCE: the same for "NoButtonText" and the back key (layout backFade); yesNoQuerySetFadesWhite's second argument. Was unk_2B8.
     s32 yesState;  // EVIDENCE: the state "YesButtonText" leads to (152: back where it came from); yesNoQuerySetTargets. Was unk_2BC.
     s32 noState;  // EVIDENCE: the state "NoButtonText" and back lead to (152: back); yesNoQuerySetTargets. Was unk_2C0.
     u8 editorBackground;  // EVIDENCE: the top screen is the editor's ("Editor/Screen/PauseTopBG", "Editor/Screen/help_all") while set. Was unk_2C4.
@@ -64,7 +64,7 @@ static inline YesNoQueryScreen* getYesNoQueryScreen() {
 
 extern "C" {
 void yesNoQuerySetEditorBackground(u8 a);
-void func_020bd664(u8 a, u8 b);
+void yesNoQuerySetFadesWhite(u8 a, u8 b);
 u8 yesNoQueryAnsweredYes();
 void yesNoQuerySetMessage(const char* s);
 void yesNoQueryShowMessage(u8 a);
@@ -153,42 +153,43 @@ const char* YesNoQueryScreen::bottomScreenPalette() {
     return "hud/screen/hud_palette8bit";
 }
 
-// EVIDENCE: the setters of the instance 0x51 (YesNoQueryScreen's fields of the same names). Were func_020bd768
-//   (SetTargets), func_020bd744 (ShowTitle), func_020bd718 (SetTitle), func_020bd6f4 (ShowMessage), func_020bd6c0
-//   (SetMessage), func_020bd698 (AnsweredYes), func_020bd640 (SetEditorBackground).
-// NOTE: func_020bd664 sets yesFadesWhite/noFadesWhite (the yes/no items' fade 2 or 0 and the layout's backFade).
-void yesNoQuerySetTargets(s32 a, s32 b) {
+// EVIDENCE: the setters of the instance 0x51 (YesNoQueryScreen's fields of the same names); each one's old name is
+//   on it.
+void yesNoQuerySetTargets(s32 a, s32 b) {  // Was func_020bd768.
     YesNoQueryScreen* p = getYesNoQueryScreen();
     p->yesState = a;
     p->noState = b;
 }
 
-void yesNoQueryShowTitle(u8 a) {
+void yesNoQueryShowTitle(u8 a) {  // Was func_020bd744.
     getYesNoQueryScreen()->showTitle = a;
 }
 
-void yesNoQuerySetTitle(const char* s) {
+void yesNoQuerySetTitle(const char* s) {  // Was func_020bd718.
     copyString(getYesNoQueryScreen()->title, s);
 }
 
-void yesNoQueryShowMessage(u8 a) {
+void yesNoQueryShowMessage(u8 a) {  // Was func_020bd6f4.
     getYesNoQueryScreen()->showMessage = a;
 }
 
-void yesNoQuerySetMessage(const char* s) {
+void yesNoQuerySetMessage(const char* s) {  // Was func_020bd6c0.
     copyString(getYesNoQueryScreen()->message, s);
 }
 
-u8 yesNoQueryAnsweredYes() {
+u8 yesNoQueryAnsweredYes() {  // Was func_020bd698.
     return getYesNoQueryScreen()->answeredYes;
 }
 
-void func_020bd664(u8 a, u8 b) {
+// EVIDENCE: sets yesFadesWhite / noFadesWhite (the yes/no items' fade 2 or 0, the layout's backFade); PauseScreen
+//   (quit query: yes fades unless restarting, no in mode 7) and OverwriteQueryScreen (1, 1) set it before 0x51. Was
+//   func_020bd664.
+void yesNoQuerySetFadesWhite(u8 a, u8 b) {
     YesNoQueryScreen* p = getYesNoQueryScreen();
     p->yesFadesWhite = a;
     p->noFadesWhite = b;
 }
 
-void yesNoQuerySetEditorBackground(u8 a) {
+void yesNoQuerySetEditorBackground(u8 a) {  // Was func_020bd640.
     getYesNoQueryScreen()->editorBackground = a;
 }

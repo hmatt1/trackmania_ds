@@ -261,9 +261,8 @@ TrackPiece* editorGridFindUndoPiece(EditorGrid* self, EditorUndoEntry* entry);
 // ---- trailing stubs (emitted at 0x0212679c..0x021267d4) ----
 
 // EVIDENCE: FinishLineTrigger's slots call them (its constructor, testPoint's stay/leave cases, update, reset,
-//   setPosition, setMatrix); all empty. Were func_ov002_021267d0, func_ov002_021267b0, func_ov002_021267ac,
-//   func_ov002_021267a8, func_ov002_021267a4, func_ov002_021267a0, func_ov002_0212679c.
-extern "C" void finishLinePartInit() {}
+//   setPosition, setMatrix); all empty. (Each one's old name is on it.)
+extern "C" void finishLinePartInit() {}  // Was func_ov002_021267d0.
 
 // EVIDENCE: the finish line trigger's testPoint (was vf6) calls it when a point comes inside its plane square (the slot that is
 //   CameraTriggerPart::onEnter in gaTrigger; src/unk_ov002_021134b8.cpp's FinishLineTrigger); it reports the finish
@@ -272,12 +271,12 @@ extern "C" void finishLinePartOnEnter() {
     raceTrackOnFinishLine(raceTrack, 1);
 }
 
-extern "C" void finishLinePartOnStay() {}
-extern "C" void finishLinePartOnLeave() {}
-extern "C" void finishLinePartUpdate() {}
-extern "C" void finishLinePartReset() {}
-extern "C" void finishLinePartSetPosition() {}
-extern "C" void finishLinePartSetMatrix() {}
+extern "C" void finishLinePartOnStay() {}  // Was func_ov002_021267b0.
+extern "C" void finishLinePartOnLeave() {}  // Was func_ov002_021267ac.
+extern "C" void finishLinePartUpdate() {}  // Was func_ov002_021267a8.
+extern "C" void finishLinePartReset() {}  // Was func_ov002_021267a4.
+extern "C" void finishLinePartSetPosition() {}  // Was func_ov002_021267a0.
+extern "C" void finishLinePartSetMatrix() {}  // Was func_ov002_0212679c.
 
 // ---- EditorGrid implementation (in reverse ROM order) ----
 

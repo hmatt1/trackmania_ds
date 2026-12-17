@@ -107,7 +107,8 @@ struct CarParams {
 
 // One surface's numbers (24 bytes).
 // EVIDENCE: one entry of the script's global table "surfaceParams" ("config/vehicles", keys Tarmac, Grass, ...).
-//   Was Unk_020ffca8_Surface.
+//   CarPhysics' carSurfaceParams used the separate type CarSurfaceParams (Unk_020a58ac_00), merged into this one
+//   (src/unk_020a58ac.h says why). Was Unk_020ffca8_Surface, Unk_020a58ac_00, CarSurfaceParams.
 struct SurfaceParams {
     fx32 sideFriction;
     fx32 steerWhenFast;

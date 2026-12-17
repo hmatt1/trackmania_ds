@@ -68,7 +68,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
 struct ShopBlockListScreen {
-    static void func_020cff7c(Visual3d* v, NameId<GraphicsNames> key);
+    static void setModelName(Visual3d* v, NameId<GraphicsNames> key);
 };
 
 // ---- the unit ----
@@ -287,7 +287,7 @@ void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin) {
     modelPath = path;
     if (g->modelExists(NameId<GraphicsNames>(path))) {
         model = new (visual3dPool) Visual3d();
-        ShopBlockListScreen::func_020cff7c(model, NameId<GraphicsNames>(path));
+        ShopBlockListScreen::setModelName(model, NameId<GraphicsNames>(path));
         model->drawOrder = 14;
         layer->addVisual(model);
         layer->sortVisuals();

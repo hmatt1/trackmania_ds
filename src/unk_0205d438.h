@@ -118,22 +118,24 @@ struct CollisionShape : virtual RefCounted {
 inline CollisionHit::CollisionHit() : distance(-1), surface(-1), shape(0) {}
 
 // CollisionShape again, with nothing of its own (vtable 0x020dea7c, VTT 0x020deabc).
-// NOTE: the common base of the sphere, box and plane shapes; nothing tells what it adds.
+// EVIDENCE: the common base of the sphere, box and plane shapes (types 0, 1, 3), the shapes that are not a mesh:
+//   TrimeshShape (type 2) derives from CollisionShape directly. Named by that structure only; nothing tells what it
+//   adds. Was Unk_020dea7c.
 // REVISIT: every class below declares its destructor only because that gives the ROM's order of the destructor copies
 // (several subsets do; all of them is the uniform choice). The classes stand in the order sphere, box, plane,
 // TrimeshShape: their vtables and VTTs are made in the reverse of that order (each class: its vtable, its bases'
 // construction vtables, its VTT; CollisionShape's own vtable last), and that order, sorted by size, is the ROM's
 // .data. A model of the sort (MSL's heapsort, sizes only) with three header items before them gives the ROM's order
 // from this one and from no other class order.
-struct Unk_020dea7c : CollisionShape {
-    Unk_020dea7c(u32 type, u32 mask) : CollisionShape(type, mask) {}
-    virtual ~Unk_020dea7c() {}
+struct NonMeshShape : CollisionShape {
+    NonMeshShape(u32 type, u32 mask) : CollisionShape(type, mask) {}
+    virtual ~NonMeshShape() {}
 };
 
 // EVIDENCE: a sphere (vtable 0x020de8f8, type 0): the segment test solves the quadratic for |p - centre| = radius;
 //   the pool of its pooled form is "dsSpherePrimitive". Was Unk_020de8f8.
-struct SphereShape : Unk_020dea7c {
-    SphereShape(fx32 r, u32 mask) : Unk_020dea7c(0, mask) {
+struct SphereShape : NonMeshShape {
+    SphereShape(fx32 r, u32 mask) : NonMeshShape(0, mask) {
         center.x = 0;
         center.y = 0;
         center.z = 0;
@@ -150,8 +152,8 @@ struct SphereShape : Unk_020dea7c {
 
 // EVIDENCE: a box (vtable 0x020de978, type 1): containsPoint compares p's projections on three axes with three
 //   half sizes; the pool of its pooled form is "dsBox3dPrimitive". Was Unk_020de978.
-struct BoxShape : Unk_020dea7c {
-    BoxShape(const VecFx32* half, u32 mask) : Unk_020dea7c(1, mask) {
+struct BoxShape : NonMeshShape {
+    BoxShape(const VecFx32* half, u32 mask) : NonMeshShape(1, mask) {
         halfSize = *half;
         center.x = 0;
         center.y = 0;
@@ -177,8 +179,8 @@ struct BoxShape : Unk_020dea7c {
 
 // EVIDENCE: a plane through the origin (vtable 0x020de8b8, type 3): the segment test finds where n . p changes sign;
 //   the pool of its pooled form is "dsPlane3dPrimitive". Was Unk_020de8b8.
-struct PlaneShape : Unk_020dea7c {
-    PlaneShape(const VecFx32* n, fx32 d, u32 mask, s32 v) : Unk_020dea7c(3, mask), surface(v) {
+struct PlaneShape : NonMeshShape {
+    PlaneShape(const VecFx32* n, fx32 d, u32 mask, s32 v) : NonMeshShape(3, mask), surface(v) {
         normal = *n;
         offset = d;
     }

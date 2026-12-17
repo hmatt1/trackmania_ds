@@ -340,9 +340,9 @@ void HotSeatSetupScreen::updateScreen(int arg) {
         triesChoice->setVisible(0);
     }
     if (choiceDifficulties[difficultyChoice->choice] == 6) {
-        environmentChoice->func_0208e9fc(1, 1);
+        environmentChoice->setDisabled(1, 1);
     } else {
-        environmentChoice->func_0208e9fc(0, 0);
+        environmentChoice->setDisabled(0, 0);
     }
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();

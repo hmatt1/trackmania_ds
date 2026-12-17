@@ -373,12 +373,12 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     lapsChoice->setChoice(laps);
     lapsChoice->wraps = 1;
     bool locked = multilapStart == 0;
-    lapsChoice->func_0208e9fc(locked, locked);
+    lapsChoice->setDisabled(locked, locked);
     b.ptr->addNode(choiceNodePtr(lapsChoice.ptr));
 
     goldRetriesArrows = new ChoiceNode(0x80000, trackSettingsRowY[3], 0xd2000, 3, 20, 1, 0x80000);
     goldRetriesArrows->wraps = 1;
-    goldRetriesArrows->func_0208e9fc(0, 0);
+    goldRetriesArrows->setDisabled(0, 0);
     goldRetriesArrows->setVisible(isPlatform == 1);
     goldRetriesArrows->addChoice("");
     goldRetriesArrows->addChoice("");
@@ -388,7 +388,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
     silverRetriesArrows = new ChoiceNode(0x80000, trackSettingsRowY[4], 0xd2000, 4, 20, 1, 0x80000);
     silverRetriesArrows->wraps = 1;
-    silverRetriesArrows->func_0208e9fc(0, 0);
+    silverRetriesArrows->setDisabled(0, 0);
     silverRetriesArrows->setVisible(isPlatform == 1);
     silverRetriesArrows->addChoice("");
     silverRetriesArrows->addChoice("");
@@ -398,7 +398,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
     bronzeRetriesArrows = new ChoiceNode(0x80000, trackSettingsRowY[5], 0xd2000, 5, 20, 1, 0x80000);
     bronzeRetriesArrows->wraps = 1;
-    bronzeRetriesArrows->func_0208e9fc(0, 0);
+    bronzeRetriesArrows->setDisabled(0, 0);
     bronzeRetriesArrows->setVisible(isPlatform == 1);
     bronzeRetriesArrows->addChoice("");
     bronzeRetriesArrows->addChoice("");
@@ -408,7 +408,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
     goldTimeArrows = new ChoiceNode(0x80000, trackSettingsRowY[3], 0xd2000, 6, 1, 1, 0x80000);
     goldTimeArrows->wraps = 1;
-    goldTimeArrows->func_0208e9fc(0, 0);
+    goldTimeArrows->setDisabled(0, 0);
     goldTimeArrows->setVisible(isPlatform == 0);
     goldTimeArrows->addChoice("");
     goldTimeArrows->addChoice("");
@@ -418,7 +418,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
     silverTimeArrows = new ChoiceNode(0x80000, trackSettingsRowY[4], 0xd2000, 7, 1, 1, 0x80000);
     silverTimeArrows->wraps = 1;
-    silverTimeArrows->func_0208e9fc(0, 0);
+    silverTimeArrows->setDisabled(0, 0);
     silverTimeArrows->setVisible(isPlatform == 0);
     silverTimeArrows->addChoice("");
     silverTimeArrows->addChoice("");
@@ -428,7 +428,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
     bronzeTimeArrows = new ChoiceNode(0x80000, trackSettingsRowY[5], 0xd2000, 8, 1, 1, 0x80000);
     bronzeTimeArrows->wraps = 1;
-    bronzeTimeArrows->func_0208e9fc(0, 0);
+    bronzeTimeArrows->setDisabled(0, 0);
     bronzeTimeArrows->setVisible(isPlatform == 0);
     bronzeTimeArrows->addChoice("");
     bronzeTimeArrows->addChoice("");
@@ -484,37 +484,37 @@ void TrackSettingsScreen::showMedalRows() {
     switch (isPlatform) {
     case 0:
         goldRetriesArrows->setVisible(0);
-        goldRetriesArrows->func_0208e9fc(1, 0);
+        goldRetriesArrows->setDisabled(1, 0);
         silverRetriesArrows->setVisible(0);
-        silverRetriesArrows->func_0208e9fc(1, 0);
+        silverRetriesArrows->setDisabled(1, 0);
         bronzeRetriesArrows->setVisible(0);
-        bronzeRetriesArrows->func_0208e9fc(1, 0);
+        bronzeRetriesArrows->setDisabled(1, 0);
         goldTimeArrows->setVisible(1);
         goldTimeArrows->hideArrows(0);
-        goldTimeArrows->func_0208e9fc(0, 0);
+        goldTimeArrows->setDisabled(0, 0);
         silverTimeArrows->setVisible(1);
-        silverTimeArrows->func_0208e9fc(0, 0);
+        silverTimeArrows->setDisabled(0, 0);
         silverTimeArrows->hideArrows(0);
         bronzeTimeArrows->setVisible(1);
-        bronzeTimeArrows->func_0208e9fc(0, 0);
+        bronzeTimeArrows->setDisabled(0, 0);
         bronzeTimeArrows->hideArrows(0);
         break;
     case 1:
         goldRetriesArrows->setVisible(1);
-        goldRetriesArrows->func_0208e9fc(0, 0);
+        goldRetriesArrows->setDisabled(0, 0);
         goldRetriesArrows->hideArrows(0);
         silverRetriesArrows->setVisible(1);
-        silverRetriesArrows->func_0208e9fc(0, 0);
+        silverRetriesArrows->setDisabled(0, 0);
         silverRetriesArrows->hideArrows(0);
         bronzeRetriesArrows->setVisible(1);
-        bronzeRetriesArrows->func_0208e9fc(0, 0);
+        bronzeRetriesArrows->setDisabled(0, 0);
         bronzeRetriesArrows->hideArrows(0);
         goldTimeArrows->setVisible(0);
-        goldTimeArrows->func_0208e9fc(1, 0);
+        goldTimeArrows->setDisabled(1, 0);
         silverTimeArrows->setVisible(0);
-        silverTimeArrows->func_0208e9fc(1, 0);
+        silverTimeArrows->setDisabled(1, 0);
         bronzeTimeArrows->setVisible(0);
-        bronzeTimeArrows->func_0208e9fc(1, 0);
+        bronzeTimeArrows->setDisabled(1, 0);
         break;
     }
 }

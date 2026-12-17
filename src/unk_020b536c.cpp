@@ -40,8 +40,8 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 Unk_Ptr<Font> getFont(UiFactory* m, int i);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void func_ov002_0210e938(HudTimer* p);
-void func_ov002_0210e974(HudTimer* p, int v);
+void hudTimerResetCells(HudTimer* p);
+void hudTimerResetCellsFor(HudTimer* p, int v);
 }
 
 // ---- the unit ----
@@ -307,7 +307,7 @@ void HotSeatPanel::update() {
 
 void HotSeatPanel::showRanking(int sel) {
     for (int i = 0; i < rowCount; i++) {
-        func_ov002_0210e938(&bestTimers[i]);
+        hudTimerResetCells(&bestTimers[i]);
     }
     selected = sel;
     std::vector<HotSeatPanelEntry> v(playerCount);
@@ -357,7 +357,7 @@ void HotSeatPanel::showRanking(int sel) {
         }
         nameTexts[row]->setText(buf);
         if (sel == v[first].player) {
-            func_ov002_0210e974(&bestTimers[row], 0);
+            hudTimerResetCellsFor(&bestTimers[row], 0);
         }
         bestTimers[row].setShown(1);
         bestTimers[row].setTime(bestTimes[v[first].player]);

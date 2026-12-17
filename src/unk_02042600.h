@@ -206,7 +206,7 @@ struct SaveTable {
     virtual void reset() = 0;
     virtual void load(SaveReader* r) = 0;
     virtual void save(SaveWriter* w) = 0;
-    virtual u32 vf5() = 0;  // NOTE: 22, 0x84, 12, 410 by class; SaveTables::func_02041c78 sums it over dirty tables (>= 400)
+    virtual u32 vf5() = 0;  // NOTE: 22, 0x84, 12, 410 by class; SaveTables::needsSavingMessage sums it over dirty tables (>= 400)
 
     // EVIDENCE: dirty: the setters set it, SaveTables::save writes only tables with it set and clears it, isDirty
     //   reports it (the options/profile menus refuse to leave while it is set). Was unk_04.
@@ -547,7 +547,7 @@ struct SaveTables {
     int save();
     BOOL erase();
     BOOL canReadStorage();
-    BOOL func_02041c78();
+    BOOL needsSavingMessage();
     BOOL isDirty();
 };
 

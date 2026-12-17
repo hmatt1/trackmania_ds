@@ -221,7 +221,10 @@ struct FrontEndSavedTrackName {
 //   chosen one), twin of SavedTrackScreen. showItemDetails (was vf28) fills the four detail texts for item i
 //   (called from onSelectionChanged). Was Unk_ov003_0211fbb0.
 struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
-    u8 unk_E8;  // only the tracks whose record's isValidated is true
+    // EVIDENCE: makeItems lists only the saved tracks whose TrackInfo::isValidated is true while it is set;
+    //   LoadChallengeScreen sets it (entered from SoloMenuScreen 0x5c, or with no main menu item yet) and then also looks for such a
+    //   track before listing; ShareHostScreen clears it. Was unk_E8.
+    u8 validatedOnly;
     s32 sortOrder;  // EVIDENCE: the order: 0 by name, 1 by name backwards, 2 by date (as SavedTrackScreen::sortOrder). Was unk_EC.
     s32 envFilter;  // EVIDENCE: the environments left out (bits 2..4; key 0x1f6), as SavedTrackScreen::envFilter. Was unk_F0.
     FrontEndSavedTrackName entryNames[60];  // EVIDENCE: the tracks' names the items show (addEntry copies them). Was unk_F4.

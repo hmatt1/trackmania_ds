@@ -39,7 +39,7 @@ static inline void setParticleSys(VisualParticle* e, ParticleSystem* p) {
     e->system = p;
 }
 struct ShopBlockListScreen {
-    static void func_020cff7c(Visual3d* v, NameId<GraphicsNames> key);
+    static void setModelName(Visual3d* v, NameId<GraphicsNames> key);
 };
 
 struct GroundParticles : ParticleSystem {
@@ -359,7 +359,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     char buf[128];
     snprintf(buf, sizeof(buf), "Sky/%s/sky_%s", raceSetupGetEnvironmentShortName(cfg), raceSetupGetTimeOfDayName(cfg));
     self->sky = new (visual3dPool) Visual3d();
-    ShopBlockListScreen::func_020cff7c(self->sky, NameId<GraphicsNames>(buf));
+    ShopBlockListScreen::setModelName(self->sky, NameId<GraphicsNames>(buf));
     self->sky->drawOrder = 11;
     *(TrackSceneVec*)&self->sky->scaleX = TrackSceneVec(0x1b85, 0x1800, 0x1b85);
     layer->addVisual(self->sky);
@@ -518,7 +518,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
-        ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
+        ShopBlockListScreen::setModelName(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->drawOrder = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
@@ -542,7 +542,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
-        ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
+        ShopBlockListScreen::setModelName(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->drawOrder = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
@@ -566,7 +566,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
-        ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
+        ShopBlockListScreen::setModelName(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->drawOrder = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));

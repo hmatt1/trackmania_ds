@@ -451,7 +451,7 @@ void raceTrackSetPieces(RaceTrack* p, void* a, int b);
 void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
 void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, int b);
-void func_ov002_02123d88(EditorTestDriveView* p);
+void editorTestDriveSetPieces(EditorTestDriveView* p);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
 void* trackLoaderPack(void* p, TrackInfo* rec, void* a, void* buf, u32 size);
 void editorGridAddPieces(void* p, std::vector<u32>* v, int b);
@@ -544,7 +544,7 @@ BOOL editorGridIsFull(void* grid);
 void trackPieceSetPosition(TrackPiece* p, VecFx32* pos);
 BOOL editorUiIsOnPanel(EditorUi* ui, s32 x, s32 y, BOOL a);
 void editorUiShowToolbar(EditorUi* ui, int a);
-void func_ov002_02101cd0(EditorUi* ui, int a);
+void editorUiShowMoveButtons(EditorUi* ui, int a);
 BOOL editorGridIsOccupied(void* grid, VecFx32* pos);
 void roadPainterPaint(RoadPainter* p, VecFx32* pos, VecFx32* old);
 void editorGridRemovePieceAt(void* grid, VecFx32* pos, int a, int b);
@@ -1098,7 +1098,7 @@ void TrackEditor::enter(int arg) {
         snprintf(name, 200, "puz/%s/%d", raceSetupGetDifficultyName(g), g->trackNumber);
         trackLoaderLoadTrack(trackLoader, rec, name, &list);
         editorGridAddPieces(editorGrid, &list, 1);
-        func_ov002_02123d88(testDrive);
+        editorTestDriveSetPieces(testDrive);
         Unk_0209d25c_toCamera(1);
         TrackPieceView* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
@@ -1125,7 +1125,7 @@ void TrackEditor::enter(int arg) {
         snprintf(name, 50, "tracks/prebuild%d", g->environment);
         trackLoaderLoadTrack(trackLoader, rec, name, &list);
         editorGridAddPieces(editorGrid, &list, 0);
-        func_ov002_02123d88(testDrive);
+        editorTestDriveSetPieces(testDrive);
         Unk_0209d25c_toCamera(1);
         makeDefaultName();
     } else {
@@ -1607,10 +1607,10 @@ done:
             lKeyMode = 4;
         }
         if (newPiece == 0 && !placingTestStart) {
-            func_ov002_02101cd0(ui, 1);
+            editorUiShowMoveButtons(ui, 1);
         }
     } else {
-        func_ov002_02101cd0(ui, 0);
+        editorUiShowMoveButtons(ui, 0);
     }
     if (in->isPressed(Unk_0209d25c_keys[controlScheme][0])) {
         switch (lKeyMode) {
@@ -2355,10 +2355,10 @@ void TrackEditor::toggleTestDrive() {
     testDriving = !testDriving;
 }
 
-// EVIDENCE: raceTrackSetPieces(editorGrid) through testDrive (func_ov002_02123d88) and the track's detail at the camera;
+// EVIDENCE: raceTrackSetPieces(editorGrid) through testDrive (editorTestDriveSetPieces) and the track's detail at the camera;
 //   EditorUi calls it after counting the pieces. Was func_02098ff8.
 void TrackEditor::syncRaceTrack() {
-    func_ov002_02123d88(testDrive);
+    editorTestDriveSetPieces(testDrive);
     MtxFx43* m = &application->getLayer(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
 }
