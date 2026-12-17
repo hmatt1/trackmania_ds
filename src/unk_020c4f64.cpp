@@ -129,8 +129,8 @@ void Unk_020c56ec::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 
 // REVISIT: a stand-in for whatever zeroed the bronze time between reading the arguments and the call (the ROM stores
 // the 0 there); inlined, it gives that order. The real form is not known.
-inline void func_020c5174_inline(Unk_02042600* m, Unk_020ffc58* s, s32* out) {
-    Unk_02042710* e = m->unk_04[m->unk_02 * 3 + 2].unk_00;
+inline void func_020c5174_inline(SaveTables* m, Unk_020ffc58* s, s32* out) {
+    SaveTable* e = m->tables[m->profile * 3 + 2].table;
     s32 a = s->unk_20;
     s32 b = s->unk_28;
     s32 c = s->unk_2C;
@@ -142,7 +142,7 @@ void Unk_020c56ec::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     s32 gold;
     s32 silver;
     s32 bronze;
-    func_020c5174_inline(data_020f361c, data_020ffc58, &bronze);
+    func_020c5174_inline(saveTables, data_020ffc58, &bronze);
     func_ov002_0211ad24(&bronze, &silver, &gold);
     vf28("GhostAll", 145, 0, items);
     vf28("GhostGold", 144, gold, items);

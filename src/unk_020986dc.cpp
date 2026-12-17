@@ -291,8 +291,8 @@ struct Unk_0209d25c_58 {
     }
 };
 
-// The save tables' record of the current profile (Unk_02042600::unk_04[unk_02 * 3]); only what this file reads.
-// REVISIT: which of the Unk_02042710 classes this is is not known; the name is read through a cast.
+// The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
+// REVISIT: which of the SaveTable classes this is is not known; the name is read through a cast.
 struct Unk_02098704_Rec {
     u8 unk_00[0xc];
     u8 unk_0C;
@@ -450,7 +450,7 @@ static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
 }
 
 static inline const char* func_02098704_name() {
-    return ((Unk_02098704_Rec*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00)->unk_2D;
+    return ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->unk_2D;
 }
 
 // fx32 to a whole number, rounding to the nearest.
@@ -731,7 +731,7 @@ const u32 Unk_0209d25c_keys[2][12] = {
 // The current profile record's unk_14[i].
 // REVISIT: an inline (the ROM loads i before the record); the name is a placeholder.
 static inline s32 Unk_0209d25c_recValue(s32 i) {
-    return *(i + ((Unk_02098704_Rec*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00)->unk_14);
+    return *(i + ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->unk_14);
 }
 
 // Keeps the camera target inside the grid.
@@ -986,7 +986,7 @@ void Unk_0209d25c::vf3(int arg) {
         return;
     }
     data_020e54c4->vf4(1);
-    unk_11E = ((Unk_02098704_Rec*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00)->unk_0C == 0;
+    unk_11E = ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->unk_0C == 0;
     unk_E4 = g->unk_10 == 7;
     Unk_ov002_0212e674_getInstance();
     unk_54 = 0;
@@ -2297,7 +2297,7 @@ void Unk_0209d25c::func_02098ff8() {
 
 void Unk_0209d25c::func_02098f6c() {
     unk_F8 = 0;
-    if (unk_E4 || !unk_124 || data_020ffd2c->unk_04) {
+    if (unk_E4 || !unk_124 || progression->cheats) {
         func_02098e98(0x6c, 0, 1);
     } else {
         func_02098e98(0x6b, 0, 1);
@@ -2333,14 +2333,14 @@ void Unk_0209d25c::func_02098dd0(s32 slot, BOOL b) {
     rec->unk_08 = list->unk_24;
     // REVISIT: the ROM reads the profile table, then makes the destination, then indexes the table; the loop is the
     // stand-in that orders it (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
-    Unk_02042600* t = data_020f361c;
+    SaveTables* t = saveTables;
     Unk_02098704_Name* dst;
     for (int i = 0; i < 1; i++) {
         dst = (Unk_02098704_Name*)rec->unk_20;
     }
-    *dst = *(Unk_02098704_Name*)((Unk_02098704_Rec*)t->unk_04[t->unk_02 * 3].unk_00)->unk_2D;
+    *dst = *(Unk_02098704_Name*)((Unk_02098704_Rec*)t->tables[t->profile * 3].table)->unk_2D;
     void* r = func_ov002_02129c60(data_ov002_0212e778, rec, data_ov002_0212e674, buf, 0x250);
-    ((Unk_020cc8b0*)data_020f361c->unk_04[data_020f361c->unk_02 * 3 + 2].unk_00)->func_020cb994();
+    ((Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table)->func_020cb994();
     unk_124 = 0;
     save->func_020d174c(slot, (u32)r, buf);
     if (b) {

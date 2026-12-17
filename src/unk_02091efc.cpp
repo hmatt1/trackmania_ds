@@ -45,8 +45,8 @@ struct Unk_020ffc58 {
 
 extern "C" Unk_020ffc58* data_020ffc58;
 
-// The save tables' record of the current profile (Unk_02042600::unk_04[unk_02 * 3]); only what this file reads.
-// REVISIT: which of the Unk_02042710 classes this is is not known; the fields are read through a cast.
+// The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
+// REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast.
 struct Unk_02092458_Rec {
     u8 unk_00[0xf];
     u8 unk_0F;
@@ -273,11 +273,11 @@ void Unk_02092da0::vf0() {
     u32 i;
     Unk_020ffc58* list;
     Unk_027e0bb4* players;
-    Unk_02042600* tables;
+    SaveTables* tables;
     data_020f35e0->func_0203e164();
     data_020f35e0->func_0203e0f4();
-    tables = data_020f361c;
-    rec = (Unk_02092458_Rec*)tables->unk_04[tables->unk_02 * 3].unk_00;
+    tables = saveTables;
+    rec = (Unk_02092458_Rec*)tables->tables[tables->profile * 3].table;
     g = data_020e54c4;
     list = data_020ffc58;
     g->vf2(1);

@@ -147,7 +147,7 @@ struct Unk_020e54c4 {
 extern "C" {
 extern Unk_020e54c4* data_020e54c4;
 extern Unk_020ffc58* data_020ffc58;
-extern u8* data_020ffd2c;
+extern u8* progression;
 extern void* data_ov002_0212e240;
 extern u8 data_ov002_0212e244;
 extern void* data_ov002_0212e598;
@@ -825,7 +825,7 @@ extern "C" BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, Unk_0210a098* piec
 
 extern "C" BOOL func_ov002_02124d00(Unk_ov002_0212e674* self) {
     BOOL full = (self->unk_2170 >= 126);
-    if (data_020ffc58->unk_10 != 7 && *data_020ffd2c == 0) {
+    if (data_020ffc58->unk_10 != 7 && *progression == 0) {
         if (!full) {
             full = (self->unk_2174 >= 260);
         }

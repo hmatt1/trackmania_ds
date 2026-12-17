@@ -61,8 +61,8 @@ static const fx32 s_ys[5] = {FX32_CONST(10), FX32_CONST(39), FX32_CONST(68), FX3
 
 // The player's profile.
 static inline Unk_020b00a4* Unk_ov003_0210a828_profile() {
-    Unk_02042600* q = data_020f361c;
-    return (Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00;
+    SaveTables* q = saveTables;
+    return (Unk_020b00a4*)q->tables[q->profile * 3].table;
 }
 
 Unk_ov003_0210abd0::Unk_ov003_0210abd0() : Unk_ov003_02112a20(9), unk_58(0) {}

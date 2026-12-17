@@ -151,11 +151,11 @@ void Unk_020f35e0::vf0() {
     if (data_020ffbe0 == 0) {
         data_020ffbe0 = new Unk_020ffbe0();
     }
-    if (data_020ffd2c == 0) {
-        data_020ffd2c = new Unk_020ffd2c();
+    if (progression == 0) {
+        progression = new Progression();
     }
-    if (data_020f361c == 0) {
-        data_020f361c = new Unk_02042600();
+    if (saveTables == 0) {
+        saveTables = new SaveTables();
     }
     if (data_020ffc58 == 0) {
         data_020ffc58 = new Unk_020ffc58();

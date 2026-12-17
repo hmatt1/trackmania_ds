@@ -51,7 +51,7 @@ struct Unk_027e0bfc {
     u8 unk_34[0x38 - 0x34];
 };
 
-// What func_020bce94 returns (four numbers in thousandths of a unit).
+// What getBlockShopEntry returns (four numbers in thousandths of a unit).
 struct Unk_020bce94_Rec {
     u8 unk_00[0x0C];
     s32 unk_0C;
@@ -64,7 +64,7 @@ extern "C" {
 extern Unk_027e0bfc* data_027e0bfc;
 
 const char* func_02094b80(s32 n);
-Unk_020bce94_Rec* func_020bce94(Unk_020ffd2c* s, s32 a, s32 b);
+Unk_020bce94_Rec* getBlockShopEntry(Progression* s, s32 a, s32 b);
 void func_0203dae4(Unk_020f35d0* p);
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
@@ -278,7 +278,7 @@ void Unk_020d0734::func_020cfce8(int id) {
     }
     g->vf40();
     const char* name = func_02094b80(unk_E8);
-    Unk_020bce94_Rec* r = func_020bce94(data_020ffd2c, unk_E8, unk_5C);
+    Unk_020bce94_Rec* r = getBlockShopEntry(progression, unk_E8, unk_5C);
     unk_118 = (int)((double)(r->unk_0C << 12) + 0.5) / 1000;
     unk_11C = (int)((double)(r->unk_10 << 12) + 0.5) / 1000;
     unk_120 = (int)((double)(r->unk_18 << 12) + 0.5) / 1000;

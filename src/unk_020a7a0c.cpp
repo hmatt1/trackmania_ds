@@ -173,8 +173,8 @@ void Unk_020a85ec::vf3(int arg) {
         }
         unk_4C = c->unk_10 * 0x3c000;
         unk_50 = 0;
-        Unk_02042600* t = data_020f361c;
-        ((Unk_020cc8b0*)t->unk_04[t->unk_02 * 3 + 2].unk_00)->func_020cba28(c->unk_0F);
+        SaveTables* t = saveTables;
+        ((Unk_020cc8b0*)t->tables[t->profile * 3 + 2].table)->func_020cba28(c->unk_0F);
     }
     Unk_02006588::vf3(arg);
     if (arg == 35) {

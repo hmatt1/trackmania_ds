@@ -56,7 +56,7 @@ Unk_02097e6c::~Unk_02097e6c() {
 void Unk_02097e6c::vf3(int arg) {
     unk_35 = data_020e54c4->vf5();
     data_020f362c->vf5(1);
-    Unk_02042600* tables = data_020f361c;
+    SaveTables* tables = saveTables;
     Unk_0203fb84_T<Unk_02057d90> a = data_020f35e0->func_0203dc64(0);
     Unk_0203fb84_T<Unk_02057d90> b = data_020f35e0->func_0203dc64(1);
     unk_34 = a->unk_2C;
@@ -66,7 +66,7 @@ void Unk_02097e6c::vf3(int arg) {
     }
     unk_30 = new Unk_02057d90(Unk_020069b8_T<Unk_020f35f8>("savescreen"), 0, 0x80);
     if (unk_14 == 1 && !tables->func_02041c78()) {
-        unk_28 = tables->func_02041d50();
+        unk_28 = tables->save();
         unk_20 = 3;
         return;
     }
@@ -121,29 +121,29 @@ void Unk_02097e6c::vf4(int arg) {
         if (unk_24 < 30) {
             return;
         }
-        Unk_02042600* tables = data_020f361c;
+        SaveTables* tables = saveTables;
         switch (unk_14) {
         case 0:
-            unk_28 = tables->func_020420f8();
+            unk_28 = tables->load();
             unk_20 = 3;
             return;
         case 1:
-            unk_28 = tables->func_02041d50();
+            unk_28 = tables->save();
             unk_20 = 2;
             return;
         case 2:
             unk_28 = data_020ffdc8->func_020d1584();
             if (unk_28 == 0) {
-                unk_28 = tables->func_02041d50();
+                unk_28 = tables->save();
             }
             unk_20 = 2;
             return;
         case 3:
-            unk_28 = tables->func_02041cf0();
+            unk_28 = tables->erase();
             unk_20 = 2;
             return;
         case 4:
-            if (!tables->func_02041cc8()) {
+            if (!tables->canReadStorage()) {
                 unk_28 = 2;
             } else {
                 unk_28 = 0;

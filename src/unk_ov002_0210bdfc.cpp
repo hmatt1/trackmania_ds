@@ -109,7 +109,7 @@ extern VehicleConfig* vehicleConfig;
 extern Unk_027e0bb4* data_027e0bb4;
 extern Unk_027e0bb8* data_027e0bb8;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_ov002_0210bddc_Save* data_020f361c;
+extern Unk_ov002_0210bddc_Save* saveTables;
 extern Unk_020fbef4 data_020ff974;
 
 const char* func_02094bdc(Unk_020ffc58* p, s32 n);
@@ -600,7 +600,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
     }
 
     Unk_020f3618* net = data_020f3618;
-    Unk_ov002_0210bddc_Save* save = data_020f361c;
+    Unk_ov002_0210bddc_Save* save = saveTables;
     Unk_ov002_0210bddc_SaveEntry* entry = save->unk_04[save->unk_02 * 3].unk_00;
     if (net->unk_B7 && entry->unk_22 && net->func_020410f4() != playerId(player) &&
         (net->unk_BE & (1 << playerId(player)))) {

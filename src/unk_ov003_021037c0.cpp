@@ -8,7 +8,7 @@
 // Unk_ov003_02103864 (index 0x5d, race, all six difficulties), Unk_ov003_0210383c (0x5e, puzzle) and
 // Unk_ov003_02103814 (0x5f, platform). Its vf25 makes an item per difficulty ("DifficultyPracticeButton" ..
 // "DifficultyExtremeButton", and "DifficultyInsaneButton" while unk_E8 is set); a difficulty the progression tables
-// call locked (func_020bcfc4) leads to 0x95 (Insane is left out instead), choosing it (vf15/vf16 call vf29) shows a
+// call locked (isDifficultyLocked) leads to 0x95 (Insane is left out instead), choosing it (vf15/vf16 call vf29) shows a
 // message with the medals still needed; the others get a medal mark (unk_30) from the third save table and the place
 // data_ov003_02126e00. vf8 draws the mode's three medal counts; vf23 stores the difficulty in the menu state.
 // The object starts with the copies of the base's inline functions (D1, vf11, D0; vf10 is Unk_ov003_02112a20's),
@@ -38,8 +38,8 @@ extern Unk_027e0c00* data_027e0c00;
 Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp)
-void func_020bd4dc(Unk_020ffd2c* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
-BOOL func_020bcfc4(Unk_020ffd2c* p, s32 mode, s32 a);
+void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
+BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
 
 // data_027e0c00's functions (overlay 3, ARM)
 void func_ov003_0211bd08(Unk_027e0c00* o, int v);
@@ -117,10 +117,10 @@ void Unk_ov003_02122c64::func_02103c70(Unk_ov003_0211113c_Items* items, int leve
         next = 0x5b;
     }
     Unk_027e0c00* o = data_027e0c00;
-    Unk_020ffd2c* g = data_020ffd2c;
-    Unk_02042600* q = data_020f361c;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
-    if (func_020bcfc4(g, func_ov003_0211bd20(o), level)) {
+    Progression* g = progression;
+    SaveTables* q = saveTables;
+    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
+    if (isDifficultyLocked(g, func_ov003_0211bd20(o), level)) {
         if (level != 5) {
             items->push_back(Unk_020d1c4c(name, 0x95, 0, 0, 0, 0));
         }
@@ -171,8 +171,8 @@ void Unk_ov003_02122c64::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_027e0c00* o = data_027e0c00;
     Unk_020ffcac* c = data_020ffcac;
     a.ptr->func_0209073c(func_020acbd8(c, Unk_ov003_021037c0_title(o)));
-    Unk_02042600* q = data_020f361c;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
+    SaveTables* q = saveTables;
+    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
     func_ov003_02111978(this, b, rec->func_020cc164(2, func_ov003_0211bd20(o)),
                         rec->func_020cc164(1, func_ov003_0211bd20(o)), rec->func_020cc164(0, func_ov003_0211bd20(o)),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
@@ -203,8 +203,8 @@ void Unk_ov003_02122c64::vf29(u32 text, int level) {
     if (level == 6) {
         return;
     }
-    Unk_020ffd2c* g = data_020ffd2c;
-    func_020bd4dc(g, &a, &b, &c, func_ov003_0211bd20(data_027e0c00), level, 0, 0);
+    Progression* g = progression;
+    getRequiredMedals(g, &a, &b, &c, func_ov003_0211bd20(data_027e0c00), level, 0, 0);
     const char* locked;
     switch (unk_04) {
     case 0x5d:

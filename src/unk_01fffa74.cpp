@@ -237,8 +237,8 @@ extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
                 func_ov002_021144d8(p, TRUE);
                 s32 mode = data_020ffc58->unk_10;
                 if (mode == 8 || mode == 7 || mode == 1 || mode == 3) {
-                    Unk_02042600* q = data_020f361c;
-                    ((Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00)->func_020cbd44(mode);
+                    SaveTables* q = saveTables;
+                    ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbd44(mode);
                 }
             }
             if (keys->vf4(p->unk_24C0)) {

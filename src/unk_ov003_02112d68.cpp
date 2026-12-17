@@ -440,14 +440,14 @@ void Unk_ov003_021154b8::vf7(int arg) {
                     } else if (netState == 1) {
                         int aid = net->vf41();
                         Unk_020f3618* g = data_020f3618;
-                        Unk_02042600* save = data_020f361c;
+                        SaveTables* save = saveTables;
                         if (err) {
-                            Unk_020b00a4* prof = (Unk_020b00a4*)save->unk_04[save->unk_02 * 3].unk_00;
+                            Unk_020b00a4* prof = (Unk_020b00a4*)save->tables[save->profile * 3].table;
                             func_020af874(prof, 0, data_020f35ec->vf41());
                         }
                         g->func_020410fc(aid);
-                        g->func_02041114(aid, ((Unk_020b00a4*)save->unk_04[save->unk_02 * 3].unk_00)->unk_2D);
-                        u32 val = func_020af890((Unk_020b00a4*)save->unk_04[save->unk_02 * 3].unk_00);
+                        g->func_02041114(aid, ((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
+                        u32 val = func_020af890((Unk_020b00a4*)save->tables[save->profile * 3].table);
                         if (aid < 4) {
                             g->unk_8F0[aid] = val;
                         }
@@ -737,11 +737,11 @@ static void func_ov003_021132a4();
 void Unk_ov003_021154b8::func_ov003_02113428(BOOL dlPlay) {
     unk_176 = dlPlay;
     func_ov003_021132a4();
-    Unk_02042600* save = data_020f361c;
+    SaveTables* save = saveTables;
     Unk_020f3618* g = data_020f3618;
     g->func_020410fc(0);
-    g->func_02041114(0, ((Unk_020b00a4*)save->unk_04[save->unk_02 * 3].unk_00)->unk_2D);
-    g->unk_8F0[0] = func_020af890((Unk_020b00a4*)save->unk_04[save->unk_02 * 3].unk_00);
+    g->func_02041114(0, ((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
+    g->unk_8F0[0] = func_020af890((Unk_020b00a4*)save->tables[save->profile * 3].table);
     Unk_020f35ec* net = data_020f35ec;
     if (dlPlay) {
         if (data_020f35e0->func_0203e0a0() == 0) {
@@ -752,7 +752,7 @@ void Unk_ov003_021154b8::func_ov003_02113428(BOOL dlPlay) {
     }
     // REVISIT: assigned twice so the profile name is computed before the stack arguments (NULL, 0) are stored.
     const char* name = (const char*)save;
-    name += (save->unk_02 * 3) << 4;
+    name += (save->profile * 3) << 4;
     name = (*(Unk_020b00a4* const*)(name + 4))->unk_2D;
     net->vf13(dlPlay, 3, name, NULL, 0);
     unk_F8 = 1;
@@ -767,15 +767,15 @@ void Unk_ov003_021154b8::func_ov003_02113428(BOOL dlPlay) {
     for (int i = 0; i < 4; i++) {
         unk_D8[i]->func_0208c4d8(1);
     }
-    unk_D8[0]->func_0208fbfc(((Unk_020b00a4*)save->unk_04[save->unk_02 * 3].unk_00)->unk_2D);
+    unk_D8[0]->func_0208fbfc(((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
 }
 
 void Unk_ov003_021154b8::func_ov003_02113368(BOOL dlPlay) {
-    Unk_02042600* save = data_020f361c;
+    SaveTables* save = saveTables;
     func_ov003_021132a4();
     // REVISIT: assigned twice so the profile name is computed before the stack arguments (NULL, 0) are stored.
     const char* name = (const char*)save;
-    name += (save->unk_02 * 3) << 4;
+    name += (save->profile * 3) << 4;
     name = (*(Unk_020b00a4* const*)(name + 4))->unk_2D;
     data_020f35ec->vf14(dlPlay, 3, name, NULL, 0);
     unk_176 = dlPlay;

@@ -3,7 +3,7 @@
 //
 // The shop's lists' base class Unk_ov003_02118444 (src/unk_ov003_0211fbb0.h), derived from Unk_ov003_0211113c: the
 // main module's Unk_020d0734 (src/unk_020cf7e8.cpp) and overlay 3's three lists after this object derive from it. Its
-// vf28 adds one thing to buy (kind 0 a track, 1 a block of the current environment, 2 a skin; data_020ffd2c's
+// vf28 adds one thing to buy (kind 0 a track, 1 a block of the current environment, 2 a skin; progression's
 // records) as an item with its price ("%dc") leading to 0x79 (buy), 0x7a (too dear) or 0x98 (already owned); its vf25
 // sets the layout (four rows, back to 0x78); its vf8 shows the environment's title, vf27's text and the coins
 // ("%uc"); its vf5 gives the chosen item to screen 0x79 and keeps which one it was (unk_60).
@@ -40,10 +40,10 @@ Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int 
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
-// data_020ffd2c's records by number: a track, a block of an environment, a skin
-Unk_020ffd2c_Track* func_020bcd98(Unk_020ffd2c* s, s32 i);
-Unk_020ffd2c_Block* func_020bce94(Unk_020ffd2c* s, s32 env, s32 i);
-Unk_020ffd2c_Skin* func_020bcd48(Unk_020ffd2c* s, s32 i);
+// progression's records by number: a track, a block of an environment, a skin
+TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
+BlockShopEntry* getBlockShopEntry(Progression* s, s32 env, s32 i);
+SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 
 // data_027e0c00's functions (overlay 3, ARM)
 s32 func_ov003_0211bd10(Unk_027e0c00* o);
@@ -59,8 +59,8 @@ struct Unk_ov003_02119e20 : Unk_ov003_0211113c {
 
 // The save tables' third record of the current profile (the coins).
 static inline Unk_020cc8b0* Unk_ov003_02117fd0_coins() {
-    Unk_02042600* q = data_020f361c;
-    return (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
+    SaveTables* q = saveTables;
+    return (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
 }
 
 Unk_ov003_02118444::Unk_ov003_02118444(u32 index) : Unk_ov003_0211113c(index) {}
@@ -120,30 +120,30 @@ void Unk_ov003_02118444::vf5(int arg) {
 
 void Unk_ov003_02118444::vf28(Unk_ov003_0211113c_Items* items, u32 kind, s32 i) {
     Unk_020cc8b0* coins = Unk_ov003_02117fd0_coins();
-    Unk_020ffd2c* s = data_020ffd2c;
+    Progression* s = progression;
     u32 env = 0;
     u32 price = 0;
     u8 owned = 0;
     const char* name;
     if (kind == 0) {
-        env = func_020bcd98(s, i)->unk_00;
-        price = (u16)func_020bcd98(s, i)->unk_02;
-        owned = func_020bcd98(s, i)->unk_0D;
-        name = func_020bcd98(s, i)->unk_10;
+        env = getTrackShopEntry(s, i)->unk_00;
+        price = (u16)getTrackShopEntry(s, i)->price;
+        owned = getTrackShopEntry(s, i)->owned;
+        name = getTrackShopEntry(s, i)->name;
     } else if (kind == 1) {
-        Unk_020ffd2c_Block* b = func_020bce94(s, func_ov003_0211bd10(data_027e0c00), i);
-        env = b->unk_04;
-        price = (u16)b->unk_00;
-        owned = b->unk_03;
-        name = b->unk_08;
+        BlockShopEntry* b = getBlockShopEntry(s, func_ov003_0211bd10(data_027e0c00), i);
+        env = b->pieceId;
+        price = (u16)b->price;
+        owned = b->owned;
+        name = b->name;
     } else if (kind == 2) {
-        if (func_020bcd48(s, i)->unk_08 == 1) {
+        if (getSkinShopEntry(s, i)->notInShop == 1) {
             return;
         }
-        env = func_020bcd48(s, i)->unk_00;
-        price = (u16)func_020bcd48(s, i)->unk_02;
-        owned = func_020bcd48(s, i)->unk_09;
-        name = func_020bcd48(s, i)->unk_0C;
+        env = getSkinShopEntry(s, i)->unk_00;
+        price = (u16)getSkinShopEntry(s, i)->price;
+        owned = getSkinShopEntry(s, i)->owned;
+        name = getSkinShopEntry(s, i)->name;
     }
     u32 id = (env << 3) | kind;
     s32 next = 0x79;

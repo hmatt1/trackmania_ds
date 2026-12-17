@@ -31,8 +31,8 @@ extern Unk_02042720* data_020ffdc8;
 Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp): the platform and puzzle modes are open
-BOOL func_020bce00(Unk_020ffd2c* p);
-u8 func_020bcdd4(Unk_020ffd2c* p);
+BOOL isPlatformModeOpen(Progression* p);
+u8 isPuzzleModeOpen(Progression* p);
 
 // data_027e0c00's functions (overlay 3, ARM)
 void func_ov003_0211bd08(Unk_027e0c00* o, int v);
@@ -75,7 +75,7 @@ void Unk_ov003_02104344::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     // REVISIT: i and used declared first, for their registers and stack places.
     s32 i;
     BOOL used;
-    Unk_020ffd2c* g = data_020ffd2c;
+    Progression* g = progression;
     Unk_02042720* save = data_020ffdc8;
     used = FALSE;
     for (i = 0; i < save->func_020d1ad8(); i++) {
@@ -87,8 +87,8 @@ void Unk_ov003_02104344::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
         }
     }
     u32 custom = used ? 0x68 : 0x98;
-    u32 platform = func_020bce00(g) ? 0x5f : 0x95;
-    u32 puzzle = func_020bcdd4(g) ? 0x5e : 0x95;
+    u32 platform = isPlatformModeOpen(g) ? 0x5f : 0x95;
+    u32 puzzle = isPuzzleModeOpen(g) ? 0x5e : 0x95;
     items->push_back(Unk_020d1c4c("RaceButton", 0x5d, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("PlatformButton", platform, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("PuzzleButton", puzzle, 0, 0, 0, 0));

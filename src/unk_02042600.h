@@ -1,9 +1,9 @@
-// The save tables: Unk_02042600 holds ten objects derived from Unk_02042710 (entries 3i, 3i + 1, 3i + 2 for
+// The save tables: SaveTables holds ten objects derived from SaveTable (entries 3i, 3i + 1, 3i + 2 for
 // i = 0..2, and 9) and creates the one Unk_02042720 (data_020ffdc8). Its functions write each object's data through
-// Unk_02041e40 to the object behind data_020f362c, and read it back through Unk_0204228c. Both put the bits through
+// SaveWriter to the object behind data_020f362c, and read it back through SaveReader. Both put the bits through
 // a shift register with the polynomial 0x04c11db7 (unk_04), and a 16-bit word (unk_10 / unk_14) at the start of
 // every unk_14 / unk_18 bytes. src/unk_02041c40.cpp and src/unk_02041e40.cpp have the functions.
-// Unk_02042710's and Unk_02042720's inline destructors are ARM code in the ROM: their classes are read in ARM mode.
+// SaveTable's and Unk_02042720's inline destructors are ARM code in the ROM: their classes are read in ARM mode.
 #ifndef UNK_02042600_H
 #define UNK_02042600_H
 
@@ -21,84 +21,110 @@ struct Unk_020f362c {
 };
 
 // The tables of the game's progression and shops (src/unk_020bc444.cpp reads them from the scripts
-// "config/<name>"): the platform (unk_08) and puzzle (unk_1AC) levels, 15 each (a * 3 + b), the races (unk_44, 90),
-// the three lists of blocks (unk_1E8, counts unk_4E8), the tracks (unk_4F4) and skins (unk_5B8) of the shops.
-// unk_04 holds flags (0x020bc444 sets one; bits 1, 2 and 3 are tested).
-struct Unk_020ffd2c_Platform {
-    u8 unk_00;  // its index
-    u8 unk_01;  // its difficulty (an index into "practice", "easy", ... "custom"; 7 none)
-    u8 unk_02[6];
-    s16 unk_08;
+// "config/<name>"): the platform (platforms) and puzzle (puzzles) levels, 15 each (difficulty * 3 + level), the
+// races (races, 90: race + difficulty * 15 + environment * 5), the three lists of blocks (blocks, one per
+// environment, counts blockCounts), the tracks (tracks) and skins (skins) of the shops. The script entries are
+// positional (no keys), so the fields are named from what the code does with them.
+// Medal triples are gold, silver, bronze: getRequiredMedals' three outputs are printed by the locked message
+// "LockedRequirementBronzeSilverGold" as (third, second, first) (src/unk_ov003_021037c0.cpp vf29), and isLocked
+// compares the first with the profile's count of kind 0, the second with kind 1, the third with kind 2.
+// EVIDENCE: PlatformProgressionEntry, RaceProgressionEntry, PuzzleProgressionEntry: one is made per entry of the
+//   script "config/PlatformProgression" / "config/RaceProgression" / "config/PuzzleProgression" (global tables of the
+//   same names, 0x020bcb94 / 0x020bca40 / 0x020bc8d4). Were Unk_020ffd2c_Platform, Unk_020ffd2c_Race,
+//   Unk_020ffd2c_Puzzle.
+struct PlatformProgressionEntry {
+    u8 index;  // EVIDENCE: index: its index (value 1 - 1), where loadPlatformProgression stores it. Was unk_00.
+    u8 difficulty;  // EVIDENCE: difficulty: an index into difficultyNames ("practice", ... "custom"; 7 none). Was unk_01.
+    // EVIDENCE: medals: 0..2 the gold/silver/bronze medals needed to unlock it (getRequiredMedals, isLocked), 3..5 the
+    //   gold/silver/bronze targets the race result compares the run with (getPlatformMedalTargets). Was unk_02.
+    u8 medals[6];
+    s16 coppers;  // EVIDENCE: coppers: getCopperReward's value for it (added to the profile's coppers). Was unk_08.
 };
-struct Unk_020ffd2c_Race {
-    u8 unk_00;  // its index
-    u8 unk_01;  // its difficulty
-    u8 unk_02;
-    u8 unk_03[3];
-    s16 unk_06;
+struct RaceProgressionEntry {
+    u8 index;  // EVIDENCE: index: its index (value 2 - 1). Was unk_00.
+    u8 difficulty;  // EVIDENCE: difficulty: as PlatformProgressionEntry's. Was unk_01.
+    u8 unk_02;  // NOTE: the entry's value 1; nothing in the ROM reads it here.
+    u8 requiredMedals[3];  // EVIDENCE: requiredMedals: gold/silver/bronze needed (getRequiredMedals, isRaceLocked). Was unk_03.
+    s16 coppers;    // EVIDENCE: coppers: getCopperReward's value for it. Was unk_06.
 };
-struct Unk_020ffd2c_Puzzle {
-    u8 unk_00;  // its index
-    u8 unk_01;  // its difficulty
-    u8 unk_02[3];
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s16 unk_14;
+struct PuzzleProgressionEntry {
+    u8 index;     // EVIDENCE: index: its index (value 1 - 1). Was unk_00.
+    u8 difficulty;     // EVIDENCE: difficulty: as PlatformProgressionEntry's. Was unk_01.
+    u8 requiredMedals[3];  // EVIDENCE: requiredMedals: gold/silver/bronze needed (getRequiredMedals, isLocked). Was unk_02.
+    s32 goldTarget;    // EVIDENCE: goldTarget: getPuzzleMedalTargets' first (the result screen's gold). Was unk_08.
+    s32 silverTarget;    // EVIDENCE: silverTarget: its second. Was unk_0C.
+    s32 bronzeTarget;    // EVIDENCE: bronzeTarget: its third. Was unk_10.
+    s16 coppers;    // EVIDENCE: coppers: getCopperReward's value for it. Was unk_14.
 };
-struct Unk_020ffd2c_Block {
-    s16 unk_00;
-    u8 unk_02;
-    u8 unk_03;
-    u8 unk_04;
-    char* unk_08;
-    s32 unk_0C;
+// EVIDENCE: BlockShopEntry, TrackShopEntry, SkinShopEntry: one per entry of "config/BlockShop" / "config/TrackShop" /
+//   "config/SkinShop"; the shop list (src/unk_ov003_02117fd0.cpp vf28) shows each as an item (name, "%dc" price,
+//   0x98 "already owned" when owned) and the purchase screen (src/unk_ov003_021196dc.cpp) takes the price from the
+//   coppers and clears its ShopLocks flag. Were Unk_020ffd2c_Block, Unk_020ffd2c_Track, Unk_020ffd2c_Skin.
+struct BlockShopEntry {
+    s16 price;  // EVIDENCE: price: the shop's price ("%dc"), taken from the coppers on purchase. Was unk_00.
+    u8 unk_02;   // NOTE: the entry's value 3; not read here.
+    u8 owned;   // EVIDENCE: owned: set from ShopLocks (flag 0) by getBlockShopEntry; 0x98 "owned" in the shop. Was unk_03.
+    u8 pieceId;   // EVIDENCE: pieceId: the editor asks isBlockLocked with its piece's id (src/unk_ov002_02101cd0.cpp). Was unk_04.
+    char* name;  // EVIDENCE: name: the shop item's name. Was unk_08.
+    s32 unk_0C;    // NOTE: four numbers in thousandths (src/unk_020cf7e8.cpp's view of the record).
     s32 unk_10;
     s32 unk_14;
     s32 unk_18;
 };
-struct Unk_020ffd2c_Track {
-    u8 unk_00;
-    s16 unk_02;
-    s32 unk_04;
+struct TrackShopEntry {
+    u8 unk_00;   // NOTE: the shop list puts it in the item's id ((unk_00 << 3) | kind); what it is is not shown.
+    s16 price;  // EVIDENCE: price: as BlockShopEntry's. Was unk_02.
+    s32 environment;  // EVIDENCE: environment: the shop's per-environment track lists (src/unk_ov003_02119020.cpp) show the
+                 //   entries whose unk_04 is their environment 0..2. Was unk_04.
     s32 unk_08;
     u8 unk_0C;
-    u8 unk_0D;
-    char* unk_10;
+    u8 owned;     // EVIDENCE: owned: set from ShopLocks' track flag (0) by getTrackShopEntry. Was unk_0D.
+    char* name;  // EVIDENCE: name: the shop item's name. Was unk_10.
 };
-struct Unk_020ffd2c_Skin {
-    u8 unk_00;
-    s16 unk_02;
-    s32 unk_04;
-    u8 unk_08;
-    u8 unk_09;
-    char* unk_0C;
+struct SkinShopEntry {
+    u8 unk_00;   // NOTE: as TrackShopEntry's unk_00.
+    s16 price;  // EVIDENCE: price: as BlockShopEntry's. Was unk_02.
+    s32 car;  // EVIDENCE: car: the shop's per-car skin lists (src/unk_ov003_021189d4.cpp) show the entries whose
+                 //   unk_04 is their car 0..2. Was unk_04.
+    u8 notInShop;   // EVIDENCE: notInShop: 1 leaves it out of the shop list, and isSkinLocked never calls it locked. Was unk_08.
+    u8 owned;   // EVIDENCE: owned: set by getSkinShopEntry (not notInShop and ShopLocks' flag 0). Was unk_09.
+    char* name;  // EVIDENCE: name: the shop item's name. Was unk_0C.
 };
-struct Unk_020ffd2c {
-    u8 unk_00;
-    u32 unk_04;
-    Unk_020ffd2c_Platform* unk_08[15];
-    Unk_020ffd2c_Race* unk_44[90];
-    Unk_020ffd2c_Puzzle* unk_1AC[15];
-    Unk_020ffd2c_Block* unk_1E8[3][64];
-    u32 unk_4E8[3];
-    Unk_020ffd2c_Track* unk_4F4[48];
-    u32 unk_5B4;
-    Unk_020ffd2c_Skin* unk_5B8[49];
-    u32 unk_67C;
-    Unk_020ffd2c();
+// EVIDENCE: Progression: the progression and shop tables, read from the six "config/*Progression" and "config/*Shop"
+//   scripts by its constructor (0x020bc444's unit); the menus ask it what is locked (isLocked, "Locked*Message").
+//   Was Unk_020ffd2c.
+struct Progression {
+    u8 unk_00;  // NOTE: non-zero opens the platform and puzzle modes (isPlatformModeOpen); nothing here sets it.
+    // EVIDENCE: cheats: bit n set by setCheat for the name-entry code n (findCheat; "CheatUnlockMsgTracks" 1, "Blocks"
+    //   2, "Skins" 3, "Coppers" 4); bit 1 unlocks progression, 2 blocks, 3 skins, 4 gives 99999 coppers; any bit set
+    //   turns saving off (SaveTables::save, isDirty). Was unk_04.
+    u32 cheats;
+    PlatformProgressionEntry* platforms[15];  // EVIDENCE: platforms. Was unk_08.
+    RaceProgressionEntry* races[90];      // EVIDENCE: races. Was unk_44.
+    PuzzleProgressionEntry* puzzles[15];   // EVIDENCE: puzzles. Was unk_1AC.
+    BlockShopEntry* blocks[3][64];  // EVIDENCE: blocks: per environment (the shop passes the menu's environment). Was unk_1E8.
+    u32 blockCounts[3];                  // EVIDENCE: blockCounts. Was unk_4E8.
+    TrackShopEntry* tracks[48];     // EVIDENCE: tracks. Was unk_4F4.
+    u32 trackCount;                     // EVIDENCE: trackCount. Was unk_5B4.
+    SkinShopEntry* skins[49];      // EVIDENCE: skins. Was unk_5B8.
+    u32 skinCount;                     // EVIDENCE: skinCount. Was unk_67C.
+    Progression();
 };
 
 extern Unk_020f362c* data_020f362c;
-extern Unk_020ffd2c* data_020ffd2c;
+extern Progression* progression;
 
 struct Unk_02042720;
 extern Unk_02042720* data_020ffdc8;
 
 
-// ---- Unk_02041e40, Unk_0204228c ----
+// ---- SaveWriter, SaveReader ----
 
-struct Unk_02041e40 {
+// EVIDENCE: SaveWriter: SaveTables::save hands it to each table's save, which writes its fields through writeBits /
+//   writeByteBits (n bits, lowest first, into a CRC-like register, polynomial 0x04c11db7, unk_24); flush writes the
+//   buffer to the object behind data_020f362c at unk_1C; a 16-bit word (unk_10, 0x3a44) starts every unk_14 bytes.
+//   Was Unk_02041e40; flush/writeBits/writeByteBits were func_02041e40/func_02041f34/func_02041fcc.
+struct SaveWriter {
     u8* unk_00;
     u32 unk_04;
     u32 unk_08;  // bits written into unk_00
@@ -111,7 +137,7 @@ struct Unk_02041e40 {
     u32 unk_24;
     u32 unk_28;
 
-    Unk_02041e40(u32 c, u32 d) : unk_00(NULL), unk_04(0x04c11db7) { init(0x200, 0x3a44, 0x100, c, d); }
+    SaveWriter(u32 c, u32 d) : unk_00(NULL), unk_04(0x04c11db7) { init(0x200, 0x3a44, 0x100, c, d); }
     void init(u32 size, u16 a, u32 b, u32 c, u32 d) {
         delete[] unk_00;
         unk_08 = 0;
@@ -126,13 +152,17 @@ struct Unk_02041e40 {
         unk_00 = new u8[size];
         memset(unk_00, 0, size);
     }
-    BOOL func_02041e40();
-    void func_02041f34(u32 value, u32 n);
-    void func_02041fcc(u8 value, u32 n);
+    BOOL flush();
+    void writeBits(u32 value, u32 n);
+    void writeByteBits(u8 value, u32 n);
     void func_020cc4f4(const void* p, u32 n);  // ARM: src/unk_020cb8b8.cpp
 };
 
-struct Unk_0204228c {
+// EVIDENCE: SaveReader: SaveTables::load hands it to each table's load, which reads its fields through readBits (the same
+//   register, unk_2C, compared with the saved 32-bit value after the table); readBlockHeader reads the next block
+//   and its 16-bit word (counted in unk_30, matches with 0x3a44 in unk_34). Was Unk_0204228c;
+//   init/readBlockHeader/readBits were func_0204245c/func_02042354/func_0204228c.
+struct SaveReader {
     u8* unk_00;
     u32 unk_04;
     u32 unk_08;  // bits read from unk_00
@@ -149,29 +179,35 @@ struct Unk_0204228c {
     u32 unk_34;
     u32 unk_38;
 
-    Unk_0204228c() : unk_00(NULL), unk_04(0x04c11db7) {}
-    void func_0204245c(u32 size, u16 a, u32 b, u32 c, u32 d);
-    void func_02042354();
-    u32 func_0204228c(u32 n);
+    SaveReader() : unk_00(NULL), unk_04(0x04c11db7) {}
+    void init(u32 size, u16 a, u32 b, u32 c, u32 d);
+    void readBlockHeader();
+    u32 readBits(u32 n);
     void func_020cc728(u32 n, void* p);  // ARM: src/unk_020cb8b8.cpp
 };
 
-// ---- Unk_02042720 and the objects of Unk_02042600 (vtables 0x020dd2e0, 0x020dd2f0) ----
+// ---- Unk_02042720 and the objects of SaveTables (vtables 0x020dd2e0, 0x020dd2f0) ----
 
 #include <nitro/code32.h>
 
 // Its vtable has four empty (pure) slots after the destructors; the classes built on it fill them.
-struct Unk_02042710 {
-    // From the derived constructors (src/unk_020c59f8.cpp): unk_04 0, unk_05 1.
-    Unk_02042710() : unk_04(0), unk_05(1) {}
-    virtual ~Unk_02042710() {}
-    virtual void vf2() = 0;
-    virtual void vf3(Unk_0204228c* r) = 0;
-    virtual void vf4(Unk_02041e40* w) = 0;
-    virtual u32 vf5() = 0;
+// EVIDENCE: SaveTable: the base of the ten objects SaveTables saves and loads; SaveTables::load calls each one's
+//   load (vf3) with a SaveReader, SaveTables::save each one's save (vf4) with a SaveWriter, and both call reset (vf2)
+//   to put back the defaults (the constructors call it too; ShopLocks' sets every flag, Unk_020cc8b0's zeroes the
+//   counts). Was Unk_02042710; reset/load/save were vf2/vf3/vf4.
+struct SaveTable {
+    // From the derived constructors (src/unk_020c59f8.cpp): dirty 0, unk_05 1.
+    SaveTable() : dirty(0), unk_05(1) {}
+    virtual ~SaveTable() {}
+    virtual void reset() = 0;
+    virtual void load(SaveReader* r) = 0;
+    virtual void save(SaveWriter* w) = 0;
+    virtual u32 vf5() = 0;  // NOTE: 22, 0x84, 12, 410 by class; SaveTables::func_02041c78 sums it over dirty tables (>= 400)
 
-    u8 unk_04;
-    u8 unk_05;
+    // EVIDENCE: dirty: the setters set it, SaveTables::save writes only tables with it set and clears it, isDirty
+    //   reports it (the options/profile menus refuse to leave while it is set). Was unk_04.
+    u8 dirty;
+    u8 unk_05;  // NOTE: 1 from the constructor; save/isDirty skip tables without it
 };
 
 // The type of the record's unk_04. It is an enumeration: where the ROM copies a record member by member into a local
@@ -215,7 +251,7 @@ struct Unk_02093828 {
 };
 
 // The table of 60 records (Unk_02093828) and two save buffers (src/unk_020d0da0.cpp, all ARM code). The records are
-// read back from a buffer's bits (unk_1800: the bit position); the buffers go through Unk_02041e40 / Unk_0204228c to
+// read back from a buffer's bits (unk_1800: the bit position); the buffers go through SaveWriter / SaveReader to
 // 0xd00 + slot * 0x1fc of the object behind data_020f362c (0x8500 + slot * 0x1fc: the second copy).
 struct Unk_02042720 {
     Unk_02042720() : unk_444(0) {}
@@ -269,23 +305,23 @@ struct Unk_02042720 {
 #include <nitro/codereset.h>
 
 #define UNK_02042710_CLASS(name, size)              \
-    struct name : Unk_02042710 {                    \
+    struct name : SaveTable {                    \
         name();                                     \
-        virtual void vf2();                         \
-        virtual void vf3(Unk_0204228c* r);          \
-        virtual void vf4(Unk_02041e40* w);          \
+        virtual void reset();                         \
+        virtual void load(SaveReader* r);          \
+        virtual void save(SaveWriter* w);          \
         virtual u32 vf5();                          \
         u8 unk_08[(size) - 8];                      \
     }
 
 // The first save table (src/unk_020af860.cpp): vf5 gives 22; overlay code reads and sets the fields through the
 // plain functions there.
-struct Unk_020b00a4 : Unk_02042710 {
+struct Unk_020b00a4 : SaveTable {
     Unk_020b00a4();
     virtual ~Unk_020b00a4();
-    virtual void vf2();
-    virtual void vf3(Unk_0204228c* r);
-    virtual void vf4(Unk_02041e40* w);
+    virtual void reset();
+    virtual void load(SaveReader* r);
+    virtual void save(SaveWriter* w);
     virtual u32 vf5();
 
     u8 unk_06;
@@ -308,11 +344,11 @@ struct Unk_020b00a4 : Unk_02042710 {
 };
 // The third save table (src/unk_020cb8b8.cpp). The 15-entry tables are indexed a * 3 + b (a < 5, b < 3), the 90-entry
 // ones b * 15 + a * 5 + c; "mode" arguments go through one mapping to 0..4 (src/unk_020cb8b8.cpp).
-struct Unk_020cc8b0 : Unk_02042710 {
+struct Unk_020cc8b0 : SaveTable {
     Unk_020cc8b0();
-    virtual void vf2();
-    virtual void vf3(Unk_0204228c* r);
-    virtual void vf4(Unk_02041e40* w);
+    virtual void reset();
+    virtual void load(SaveReader* r);
+    virtual void save(SaveWriter* w);
     virtual u32 vf5();
     void func_020cb8f0(u32 kind, u32 n, u32* p3, u32* p4, u8* p5);
     void func_020cb994();
@@ -367,60 +403,72 @@ struct Unk_020cc8b0 : Unk_02042710 {
 };
 
 // Three tables of flags (3 x 64, 48 and 49 bytes), saved and loaded one bit each; src/unk_020c59f8.cpp.
-struct Unk_020c5cdc : Unk_02042710 {
-    Unk_020c5cdc();
-    virtual void vf2();
-    virtual void vf3(Unk_0204228c* r);
-    virtual void vf4(Unk_02041e40* w);
+// EVIDENCE: ShopLocks: one flag per BlockShop entry (per environment, 64 each), TrackShop entry (48) and SkinShop
+//   entry (49), matching Progression's tables; reset sets them all (locked), the purchase screen clears the bought
+//   thing's (src/unk_ov003_021196dc.cpp: "ShopConfirmPurchase", then setTrackLock/setBlockLock/setSkinLock(i, 0)),
+//   and getTrackShopEntry & co. call an entry owned when its flag is 0. Was Unk_020c5cdc (its getters/setters were
+//   func_020c5aa0/88/7c/68/5c/48).
+struct ShopLocks : SaveTable {
+    ShopLocks();
+    virtual void reset();
+    virtual void load(SaveReader* r);
+    virtual void save(SaveWriter* w);
     virtual u32 vf5();
-    u8 func_020c5aa0(u32 i, u32 j);
-    void func_020c5a88(u32 i, u32 j, u8 v);
-    u8 func_020c5a7c(u32 i);
-    void func_020c5a68(u32 i, u8 v);
-    u8 func_020c5a5c(u32 i);
-    void func_020c5a48(u32 i, u8 v);
+    u8 getBlockLock(u32 i, u32 j);
+    void setBlockLock(u32 i, u32 j, u8 v);
+    u8 getTrackLock(u32 i);
+    void setTrackLock(u32 i, u8 v);
+    u8 getSkinLock(u32 i);
+    void setSkinLock(u32 i, u8 v);
 
-    u8 unk_06[3][64];
-    u8 unk_C6[48];
-    u8 unk_F6[49];
+    u8 blockLocks[3][64];  // EVIDENCE: blockLocks: getBlockLock/setBlockLock. Was unk_06.
+    u8 trackLocks[48];     // EVIDENCE: trackLocks: getTrackLock/setTrackLock. Was unk_C6.
+    u8 skinLocks[49];      // EVIDENCE: skinLocks: getSkinLock/setSkinLock. Was unk_F6.
 };
-// The fourth save table (src/unk_020b5208.cpp): 60 slots of 10 bits; data_020f361c->unk_04[9]. vf5 gives 410.
-struct Unk_020b5344 : Unk_02042710 {
+// The fourth save table (src/unk_020b5208.cpp): 60 slots of 10 bits; saveTables->tables[9]. vf5 gives 410.
+struct Unk_020b5344 : SaveTable {
     Unk_020b5344();
     virtual ~Unk_020b5344();
-    virtual void vf2();
-    virtual void vf3(Unk_0204228c* r);
-    virtual void vf4(Unk_02041e40* w);
+    virtual void reset();
+    virtual void load(SaveReader* r);
+    virtual void save(SaveWriter* w);
     virtual u32 vf5();
 
     u16 unk_06[60];
 };
 
-struct Unk_02042600_Entry {
-    Unk_02042710* unk_00;
-    u32 unk_04;  // where its data starts
-    u32 unk_08;  // its data's size
-    u32 unk_0C;  // the size of unk_00's object
-    Unk_02042600_Entry() : unk_00(NULL), unk_04(0), unk_08(0), unk_0C(0) {}
+// EVIDENCE: SaveTableEntry: one of SaveTables' ten slots (a SaveTable and where its data lies). Was Unk_02042600_Entry.
+struct SaveTableEntry {
+    SaveTable* table;  // EVIDENCE: table: the object made by SaveTables' constructor. Was unk_00.
+    u32 offset;        // EVIDENCE: offset: where its data starts (SaveTables::load sets it, save writes there). Was unk_04.
+    u32 size;          // EVIDENCE: size: its data's size in bytes (set by load). Was unk_08.
+    u32 objectSize;    // EVIDENCE: objectSize: sizeof the table's object (copyProfile copies that much). Was unk_0C.
+    SaveTableEntry() : table(NULL), offset(0), size(0), objectSize(0) {}
 };
 
-struct Unk_02042600 {
+// EVIDENCE: SaveTables: holds the ten SaveTables (three per profile, entries 3i..3i + 2, and one shared, entry 9) and
+//   saves (save), loads (load) and erases (erase) them on the object behind data_020f362c; the save screen
+//   (src/unk_0209763c.cpp, "savescreen") calls load for job 0, save for 1 and 2 ("Saving"), erase for 3
+//   ("Deleting"), canReadStorage for 4. Was Unk_02042600 (global data_020f361c, now saveTables).
+struct SaveTables {
     u8 unk_00;
     u8 unk_01;
-    u8 unk_02;
-    Unk_02042600_Entry unk_04[10];
+    // EVIDENCE: profile: the current profile; every user takes the profile's tables at profile * 3 + 0/1/2, and
+    //   copyProfile copies one profile's three onto another's (the backup, src/unk_ov003_0211e1fc.cpp). Was unk_02.
+    u8 profile;
+    SaveTableEntry tables[10];  // EVIDENCE: tables. Was unk_04.
 
-    Unk_02042600();
-    ~Unk_02042600();
-    void func_02042568(int a, int b);
-    int func_020420f8();
-    int func_02041d50();
-    BOOL func_02041cf0();
-    BOOL func_02041cc8();
+    SaveTables();
+    ~SaveTables();
+    void copyProfile(int a, int b);
+    int load();
+    int save();
+    BOOL erase();
+    BOOL canReadStorage();
     BOOL func_02041c78();
-    BOOL func_02041c40();
+    BOOL isDirty();
 };
 
-extern "C" Unk_02042600* data_020f361c;
+extern "C" SaveTables* saveTables;
 
 #endif

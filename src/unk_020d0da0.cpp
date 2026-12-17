@@ -1,7 +1,7 @@
 // 0x020d0da0..0x020d1bdc (.text): one translation unit, all ARM code.
 //
 // Unk_02042720 (src/unk_02042600.h, data_020ffdc8): 60 records (Unk_02093828) and two save buffers. The slot table at
-// data_020f361c->unk_04[9] (Unk_020b5344) gives a record's index and a buffer's size. The functions come in the
+// saveTables->tables[9] (Unk_020b5344) gives a record's index and a buffer's size. The functions come in the
 // reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -14,11 +14,11 @@
 
 struct Unk_020f362c;
 extern "C" {
-u32 func_020b5214(Unk_02042710* p, u8 a);
-u16 func_020b5258(Unk_02042710* p, u8 a);
-void func_020b5268(Unk_02042710* p, u8 a);
-u32 func_020b5280(Unk_02042710* p, u8 a, u16 n);
-u32 func_020b529c(Unk_02042710* p);
+u32 func_020b5214(SaveTable* p, u8 a);
+u16 func_020b5258(SaveTable* p, u8 a);
+void func_020b5268(SaveTable* p, u8 a);
+u32 func_020b5280(SaveTable* p, u8 a, u16 n);
+u32 func_020b529c(SaveTable* p);
 }
 
 // ---- the unit ----
@@ -34,12 +34,12 @@ Unk_02042720* data_020ffdc8;
 int Unk_02042720::func_020d1af4() {
     int n;
     int i;
-    Unk_02042710* t;
+    SaveTable* t;
     s32 error;
     unk_444 = 0;
-    t = data_020f361c->unk_04[9].unk_00;
+    t = saveTables->tables[9].table;
     error = 0;
-    n = func_020b529c(data_020f361c->unk_04[9].unk_00);
+    n = func_020b529c(saveTables->tables[9].table);
     for (i = 0; i < n; i++) {
         u32 idx = func_020b5214(t, i);
         u16 size;
@@ -64,31 +64,31 @@ int Unk_02042720::func_020d1af4() {
 }
 
 int Unk_02042720::func_020d1ad8() {
-    return func_020b529c(data_020f361c->unk_04[9].unk_00);
+    return func_020b529c(saveTables->tables[9].table);
 }
 
 u32 Unk_02042720::func_020d1ab0() {
-    return 60 - func_020b529c(data_020f361c->unk_04[9].unk_00);
+    return 60 - func_020b529c(saveTables->tables[9].table);
 }
 
 BOOL Unk_02042720::func_020d1a80() {
-    return func_020b529c(data_020f361c->unk_04[9].unk_00) < 60;
+    return func_020b529c(saveTables->tables[9].table) < 60;
 }
 
 s32 Unk_02042720::func_020d1a30(int a) {
     Unk_02093828 r;
-    r.func_02093718(unk_450[func_020b5214(data_020f361c->unk_04[9].unk_00, a)]);
+    r.func_02093718(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
     return r.unk_04;
 }
 
 u8 Unk_02042720::func_020d19e0(int a) {
     Unk_02093828 r;
-    r.func_02093718(unk_450[func_020b5214(data_020f361c->unk_04[9].unk_00, a)]);
+    r.func_02093718(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
     return r.unk_03;
 }
 
 void Unk_02042720::func_020d199c(int a, Unk_02093828* out) {
-    out->func_02093718(unk_450[func_020b5214(data_020f361c->unk_04[9].unk_00, a)]);
+    out->func_02093718(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
 }
 
 u8* Unk_02042720::func_020d18e8(int a, u16* size, s32* error) {
@@ -102,7 +102,7 @@ u8* Unk_02042720::func_020d18e8(int a, u16* size, s32* error) {
             unk_44C = *size;
             memcpy(unk_220, p, *size);
         } else {
-            func_020b5268(data_020f361c->unk_04[9].unk_00, a);
+            func_020b5268(saveTables->tables[9].table, a);
         }
     }
     return p;
@@ -111,18 +111,18 @@ u8* Unk_02042720::func_020d18e8(int a, u16* size, s32* error) {
 u8* Unk_02042720::func_020d17bc(int a, u16* size, s32* error, u8 second) {
     BOOL c = FALSE;
     BOOL d = FALSE;
-    u32 off = func_020b5214(data_020f361c->unk_04[9].unk_00, a) * 0x1fc;
+    u32 off = func_020b5214(saveTables->tables[9].table, a) * 0x1fc;
     u32 pos = off + 0xd00;
     if (second) {
         pos = off + 0x8500;
     }
     u32 total = data_020f362c->vf2();
-    Unk_0204228c r;
-    r.func_0204245c(0x200, 0x3a44, 0x100, pos, total - pos);
-    u16 n = func_020b5258(data_020f361c->unk_04[9].unk_00, a);
+    SaveReader r;
+    r.init(0x200, 0x3a44, 0x100, pos, total - pos);
+    u16 n = func_020b5258(saveTables->tables[9].table, a);
     r.func_020cc728(n, unk_004);
     u32 x = r.unk_2C;
-    u32 y = r.func_0204228c(32);
+    u32 y = r.readBits(32);
     if (r.unk_28) {
         c = TRUE;
     } else if (x != y) {
@@ -140,7 +140,7 @@ u8* Unk_02042720::func_020d17bc(int a, u16* size, s32* error, u8 second) {
 }
 
 void Unk_02042720::func_020d174c(int a, u32 n, const u8* src) {
-    u32 idx = func_020b5280(data_020f361c->unk_04[9].unk_00, a, n);
+    u32 idx = func_020b5280(saveTables->tables[9].table, a, n);
     func_020d0ec8(src, &unk_450[idx]);
     memcpy(unk_004, src, n);
     unk_43C = idx;
@@ -152,18 +152,18 @@ int Unk_02042720::func_020d1584() {
     if (r) {
         return r;
     }
-    Unk_02041e40 w(unk_43C * 0x1fc + 0xd00, unk_440);
+    SaveWriter w(unk_43C * 0x1fc + 0xd00, unk_440);
     w.func_020cc4f4(unk_004, unk_440);
-    w.func_02041f34(w.unk_24, 32);
-    w.func_02041e40();
+    w.writeBits(w.unk_24, 32);
+    w.flush();
     if (w.unk_20) {
         delete[] w.unk_00;
         return 1;
     }
-    Unk_02041e40 w2(unk_43C * 0x1fc + 0x8500, unk_440);
+    SaveWriter w2(unk_43C * 0x1fc + 0x8500, unk_440);
     w2.func_020cc4f4(unk_004, unk_440);
-    w2.func_02041f34(w2.unk_24, 32);
-    w2.func_02041e40();
+    w2.writeBits(w2.unk_24, 32);
+    w2.flush();
     if (w2.unk_20) {
         delete[] w2.unk_00;
         delete[] w.unk_00;
@@ -179,10 +179,10 @@ int Unk_02042720::func_020d147c() {
         return 0;
     }
     unk_444 = 0;
-    Unk_02041e40 w(unk_448 * 0x1fc + 0xd00, unk_44C);
+    SaveWriter w(unk_448 * 0x1fc + 0xd00, unk_44C);
     w.func_020cc4f4(unk_220, unk_44C);
-    w.func_02041f34(w.unk_24, 32);
-    w.func_02041e40();
+    w.writeBits(w.unk_24, 32);
+    w.flush();
     if (w.unk_20) {
         delete[] w.unk_00;
         return 1;
@@ -192,7 +192,7 @@ int Unk_02042720::func_020d147c() {
 }
 
 void Unk_02042720::func_020d145c(int a) {
-    func_020b5268(data_020f361c->unk_04[9].unk_00, a);
+    func_020b5268(saveTables->tables[9].table, a);
 }
 
 void Unk_02042720::func_020d1434(u8* dst, const u8* src) {

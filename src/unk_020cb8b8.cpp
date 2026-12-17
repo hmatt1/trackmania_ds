@@ -1,7 +1,7 @@
 // 0x020cb8b8..0x020cc8d8 (.text), 0x020e47ac..0x020e47cc (.data): one translation unit, Thumb except vf5 and the
 // copies of the byte reader and writer (src/unk_02042600.h).
 //
-// Unk_020cc8b0, the third of the save tables' objects (src/unk_02042600.h; Unk_02042600's constructor makes three):
+// Unk_020cc8b0, the third of the save tables' objects (src/unk_02042600.h; SaveTables's constructor makes three):
 // counters and best values by track and mode. vf2 clears them, vf3 reads them, vf4 writes them, vf5 gives 0x84; the
 // setters mark the object changed (unk_04). The functions come in the reverse of their order here, after the copies
 // of the destructor the vtable needs.
@@ -10,8 +10,8 @@
 
 #include "unk_02042600.h"
 
-struct Unk_020ffd2c;
-extern "C" BOOL func_020bc484(Unk_020ffd2c* p, int n);
+struct Progression;
+extern "C" BOOL isCheatOn(Progression* p, int n);
 
 // The mapping of a mode to 0..4 every function taking a mode starts with.
 static inline int modeIndex(int mode) {
@@ -41,10 +41,10 @@ static inline u32 index90(int a, int b, int c) {
 }
 
 Unk_020cc8b0::Unk_020cc8b0() {
-    vf2();
+    reset();
 }
 
-void Unk_020cc8b0::vf2() {
+void Unk_020cc8b0::reset() {
     unk_58 = 0;
     unk_48 = 0;
     unk_4C = 0;
@@ -75,121 +75,121 @@ void Unk_020cc8b0::vf2() {
     unk_470 = 0;
 }
 
-// Unk_0204228c's and Unk_02041e40's n bytes, 8 bits each: ARM code between vf2, vf3 and vf4 (the object at
+// SaveReader's and SaveWriter's n bytes, 8 bits each: ARM code between vf2, vf3 and vf4 (the object at
 // 0x020d0da0 calls them too).
 // REVISIT: auto_inline off only so vf3 and vf4 call them, as the ROM does; how the original kept them out is not known.
 #include <nitro/code32.h>
 #pragma auto_inline off
-void Unk_0204228c::func_020cc728(u32 n, void* p) {
+void SaveReader::func_020cc728(u32 n, void* p) {
     u8* q = (u8*)p;
     for (u32 i = 0; i < n; i++) {
-        q[i] = func_0204228c(8);
+        q[i] = readBits(8);
     }
 }
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
-void Unk_020cc8b0::vf3(Unk_0204228c* r) {
-    unk_58 = r->func_0204228c(20);
-    unk_48 = r->func_0204228c(20);
-    unk_4C = r->func_0204228c(20);
-    unk_50 = r->func_0204228c(20);
-    unk_54 = r->func_0204228c(20);
+void Unk_020cc8b0::load(SaveReader* r) {
+    unk_58 = r->readBits(20);
+    unk_48 = r->readBits(20);
+    unk_4C = r->readBits(20);
+    unk_50 = r->readBits(20);
+    unk_54 = r->readBits(20);
     for (int i = 0; i < 3; i++) {
-        unk_5C[i][2] = r->func_0204228c(10);
-        unk_5C[i][1] = r->func_0204228c(10);
-        unk_5C[i][0] = r->func_0204228c(10);
-        unk_5C[i][3] = r->func_0204228c(10);
+        unk_5C[i][2] = r->readBits(10);
+        unk_5C[i][1] = r->readBits(10);
+        unk_5C[i][0] = r->readBits(10);
+        unk_5C[i][3] = r->readBits(10);
     }
-    unk_45C = r->func_0204228c(1) ? 1 : 0;
+    unk_45C = r->readBits(1) ? 1 : 0;
     r->func_020cc728(sizeof(unk_08), unk_08);
     for (int i = 0; i < 5; i++) {
-        unk_28[i] = r->func_0204228c(10);
+        unk_28[i] = r->readBits(10);
     }
     for (int i = 0; i < 3; i++) {
-        unk_1C[i] = r->func_0204228c(10);
-        unk_3C[i] = r->func_0204228c(10);
+        unk_1C[i] = r->readBits(10);
+        unk_3C[i] = r->readBits(10);
     }
     for (int i = 0; i < 90; i++) {
-        unk_8C[i] = r->func_0204228c(32);
-        unk_240[i] = r->func_0204228c(4);
-        unk_2B8[i] = r->func_0204228c(11);
-        unk_3A8[i] = r->func_0204228c(11);
+        unk_8C[i] = r->readBits(32);
+        unk_240[i] = r->readBits(4);
+        unk_2B8[i] = r->readBits(11);
+        unk_3A8[i] = r->readBits(11);
     }
     for (int i = 0; i < 15; i++) {
-        unk_1F4[i] = r->func_0204228c(8);
-        unk_29A[i] = r->func_0204228c(4);
-        unk_36C[i] = r->func_0204228c(11);
+        unk_1F4[i] = r->readBits(8);
+        unk_29A[i] = r->readBits(4);
+        unk_36C[i] = r->readBits(11);
     }
     for (int i = 0; i < 15; i++) {
-        unk_204[i] = r->func_0204228c(32);
-        unk_2A9[i] = r->func_0204228c(4);
-        unk_38A[i] = r->func_0204228c(11);
+        unk_204[i] = r->readBits(32);
+        unk_2A9[i] = r->readBits(4);
+        unk_38A[i] = r->readBits(11);
     }
     for (int i = 0; i < 3; i++) {
-        unk_460[i] = r->func_0204228c(20);
+        unk_460[i] = r->readBits(20);
     }
-    unk_46C = r->func_0204228c(20);
-    unk_470 = r->func_0204228c(20);
+    unk_46C = r->readBits(20);
+    unk_470 = r->readBits(20);
 }
 
 #include <nitro/code32.h>
 #pragma auto_inline off
-void Unk_02041e40::func_020cc4f4(const void* p, u32 n) {
+void SaveWriter::func_020cc4f4(const void* p, u32 n) {
     const u8* q = (const u8*)p;
     for (u32 i = 0; i < n; i++) {
-        func_02041fcc(q[i], 8);
+        writeByteBits(q[i], 8);
     }
 }
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
-void Unk_020cc8b0::vf4(Unk_02041e40* w) {
-    w->func_02041f34(unk_58, 20);
-    w->func_02041f34(unk_48, 20);
-    w->func_02041f34(unk_4C, 20);
-    w->func_02041f34(unk_50, 20);
-    w->func_02041f34(unk_54, 20);
+void Unk_020cc8b0::save(SaveWriter* w) {
+    w->writeBits(unk_58, 20);
+    w->writeBits(unk_48, 20);
+    w->writeBits(unk_4C, 20);
+    w->writeBits(unk_50, 20);
+    w->writeBits(unk_54, 20);
     for (int i = 0; i < 3; i++) {
-        w->func_02041f34(unk_5C[i][2], 10);
-        w->func_02041f34(unk_5C[i][1], 10);
-        w->func_02041f34(unk_5C[i][0], 10);
-        w->func_02041f34(unk_5C[i][3], 10);
+        w->writeBits(unk_5C[i][2], 10);
+        w->writeBits(unk_5C[i][1], 10);
+        w->writeBits(unk_5C[i][0], 10);
+        w->writeBits(unk_5C[i][3], 10);
     }
-    w->func_02041fcc(unk_45C, 1);
+    w->writeByteBits(unk_45C, 1);
     w->func_020cc4f4(unk_08, sizeof(unk_08));
     for (int i = 0; i < 5; i++) {
-        w->func_02041f34(unk_28[i], 10);
+        w->writeBits(unk_28[i], 10);
     }
     for (int i = 0; i < 3; i++) {
-        w->func_02041f34(unk_1C[i], 10);
-        w->func_02041f34(unk_3C[i], 10);
+        w->writeBits(unk_1C[i], 10);
+        w->writeBits(unk_3C[i], 10);
     }
     for (int i = 0; i < 90; i++) {
-        w->func_02041f34(unk_8C[i], 32);
-        w->func_02041fcc(unk_240[i], 4);
-        w->func_02041f34(unk_2B8[i], 11);
-        w->func_02041f34(unk_3A8[i], 11);
+        w->writeBits(unk_8C[i], 32);
+        w->writeByteBits(unk_240[i], 4);
+        w->writeBits(unk_2B8[i], 11);
+        w->writeBits(unk_3A8[i], 11);
     }
     for (int i = 0; i < 15; i++) {
-        w->func_02041fcc(unk_1F4[i], 8);
-        w->func_02041fcc(unk_29A[i], 4);
-        w->func_02041f34(unk_36C[i], 11);
+        w->writeByteBits(unk_1F4[i], 8);
+        w->writeByteBits(unk_29A[i], 4);
+        w->writeBits(unk_36C[i], 11);
     }
     for (int i = 0; i < 15; i++) {
-        w->func_02041f34(unk_204[i], 32);
-        w->func_02041fcc(unk_2A9[i], 4);
-        w->func_02041f34(unk_38A[i], 11);
+        w->writeBits(unk_204[i], 32);
+        w->writeByteBits(unk_2A9[i], 4);
+        w->writeBits(unk_38A[i], 11);
     }
     for (int i = 0; i < 3; i++) {
-        w->func_02041f34(unk_460[i], 20);
+        w->writeBits(unk_460[i], 20);
     }
-    w->func_02041f34(unk_46C, 20);
-    w->func_02041f34(unk_470, 20);
+    w->writeBits(unk_46C, 20);
+    w->writeBits(unk_470, 20);
 }
 
 u32 Unk_020cc8b0::func_020cc2a4(u32 kind) {
-    if (func_020bc484(data_020ffd2c, 4)) {
+    if (isCheatOn(progression, 4)) {
         return 99999;
     }
     switch (kind) {
@@ -212,7 +212,7 @@ u32 Unk_020cc8b0::func_020cc200(u32 v, u32 kind) {
     if (unk_58 > 0xfffff) {
         unk_58 = 0xfffff;
     }
-    unk_04 = 1;
+    dirty = 1;
     switch (kind) {
     case 1:
     case 3:
@@ -240,19 +240,19 @@ u32 Unk_020cc8b0::func_020cc200(u32 v, u32 kind) {
         }
         break;
     }
-    if (func_020bc484(data_020ffd2c, 4)) {
+    if (isCheatOn(progression, 4)) {
         unk_58 = 99999;
     }
     return unk_58;
 }
 
 u32 Unk_020cc8b0::func_020cc1c0(u32 v) {
-    if (!func_020bc484(data_020ffd2c, 4)) {
+    if (!isCheatOn(progression, 4)) {
         unk_58 = (v <= unk_58) ? unk_58 - v : 0;
     } else {
         return 99999;
     }
-    unk_04 = 1;
+    dirty = 1;
     return unk_58;
 }
 
@@ -303,7 +303,7 @@ u32 Unk_020cc8b0::func_020cc070(u32 a, int mode, u32 b, u32 c, u8 d) {
         break;
     }
     }
-    unk_04 = 1;
+    dirty = 1;
     return *p;
 }
 
@@ -345,7 +345,7 @@ BOOL Unk_020cc8b0::func_020cbf18(u32 a, u32 b, u32 c, s32 v) {
         }
         if (unk_8C[n] > v || unk_8C[n] == 0) {
             unk_8C[n] = v;
-            unk_04 = 1;
+            dirty = 1;
             return TRUE;
         }
     }
@@ -377,7 +377,7 @@ BOOL Unk_020cc8b0::func_020cbe6c(int mode, u32 a, u32 b, u8 v) {
         }
         if (unk_1F4[n] > v) {
             unk_1F4[n] = v;
-            unk_04 = 1;
+            dirty = 1;
             return TRUE;
         }
     }
@@ -402,7 +402,7 @@ BOOL Unk_020cc8b0::func_020cbdf4(u32 a, u32 b, s32 v) {
     }
     if (unk_204[n] > v || unk_204[n] == 0) {
         unk_204[n] = v;
-        unk_04 = 1;
+        dirty = 1;
         return TRUE;
     }
     return FALSE;
@@ -413,7 +413,7 @@ void Unk_020cc8b0::func_020cbd98(int mode, s32 v) {
     if (m < 5) {
         if (unk_08[m] < 0x0fffffff) {
             unk_08[m] += v;
-            unk_04 = 1;
+            dirty = 1;
         }
     }
 }
@@ -423,7 +423,7 @@ void Unk_020cc8b0::func_020cbd44(int mode) {
     if (m < 3) {
         if (unk_1C[m] < 0x7fe) {
             unk_1C[m]++;
-            unk_04 = 1;
+            dirty = 1;
         }
     }
 }
@@ -433,7 +433,7 @@ void Unk_020cc8b0::func_020cbcf0(int mode) {
     if (m < 5) {
         if (unk_28[m] < 0x7fe) {
             unk_28[m]++;
-            unk_04 = 1;
+            dirty = 1;
         }
     }
 }
@@ -443,7 +443,7 @@ void Unk_020cc8b0::func_020cbc9c(int mode) {
     if (m < 3) {
         if (unk_3C[m] < 0x7fe) {
             unk_3C[m]++;
-            unk_04 = 1;
+            dirty = 1;
         }
     }
 }
@@ -549,7 +549,7 @@ BOOL Unk_020cc8b0::func_020cba44(u32 kind, u32* p3, u32* p4, u8* p5) {
 void Unk_020cc8b0::func_020cba28(u32 i) {
     if (i < 3) {
         unk_460[i]++;
-        unk_04 = 1;
+        dirty = 1;
     }
 }
 
@@ -568,18 +568,18 @@ u32 Unk_020cc8b0::func_020cb9d4() {
 
 void Unk_020cc8b0::func_020cb9c0() {
     unk_46C++;
-    unk_04 = 1;
+    dirty = 1;
 }
 
 void Unk_020cc8b0::func_020cb9ac() {
     unk_470++;
-    unk_04 = 1;
+    dirty = 1;
 }
 
 void Unk_020cc8b0::func_020cb994() {
     if (unk_45C == 0) {
         unk_45C = 1;
-        unk_04 = 1;
+        dirty = 1;
     }
 }
 

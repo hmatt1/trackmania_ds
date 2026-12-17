@@ -3,38 +3,42 @@
 // The save tables' save and checks (src/unk_02042600.h). It is a file of its own: 0x02041d50 calls the writer's
 // 0x02041f34 (src/unk_02041e40.cpp), which the compiler would inline if they were in one file. The object's functions
 // come in the reverse of their order here.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
 #include <string.h>
 
 #include "unk_02042600.h"
 
-int Unk_02042600::func_02041d50() {
+// EVIDENCE: save: writes every dirty table through a SaveWriter (then its 32-bit check value) and clears dirty; the save
+//   screen calls it for its "Saving" jobs (src/unk_0209763c.cpp). Nothing while a cheat is on. Was func_02041d50.
+int SaveTables::save() {
     if (data_020ffdc8->func_020d147c() == 1) {
         return 1;
     }
-    if (data_020ffd2c->unk_04 != 0) {
+    if (progression->cheats != 0) {
         return 0;
     }
     for (u32 i = 0; i < 10; i++) {
-        Unk_02042710* p = unk_04[i].unk_00;
-        if (p != NULL && p->unk_05 && p->unk_04) {
-            Unk_02041e40 w(unk_04[i].unk_04, unk_04[i].unk_08);
-            p->vf4(&w);
-            w.func_02041f34(w.unk_24, 32);
-            w.func_02041e40();
+        SaveTable* p = tables[i].table;
+        if (p != NULL && p->unk_05 && p->dirty) {
+            SaveWriter w(tables[i].offset, tables[i].size);
+            p->save(&w);
+            w.writeBits(w.unk_24, 32);
+            w.flush();
             if (w.unk_20) {
                 delete[] w.unk_00;
                 return 1;
             }
-            p->unk_04 = 0;
+            p->dirty = 0;
             delete[] w.unk_00;
         }
     }
     return 0;
 }
 
-BOOL Unk_02042600::func_02041cf0() {
+// EVIDENCE: erase: writes zeros over the whole storage and marks every table dirty; the save screen's "Deleting" job.
+//   Was func_02041cf0.
+BOOL SaveTables::erase() {
     u32 size = data_020f362c->vf2();
     u8* buf = new u8[size];
     memset(buf, 0, size);
@@ -44,14 +48,16 @@ BOOL Unk_02042600::func_02041cf0() {
     }
     delete[] buf;
     for (u32 i = 0; i < 10; i++) {
-        if (unk_04[i].unk_00 != NULL) {
-            unk_04[i].unk_00->unk_04 = 1;
+        if (tables[i].table != NULL) {
+            tables[i].table->dirty = 1;
         }
     }
     return FALSE;
 }
 
-BOOL Unk_02042600::func_02041cc8() {
+// EVIDENCE: canReadStorage: TRUE when a one-byte read of the storage returns one byte; the save screen's job 4 reports
+//   error 2 otherwise. Was func_02041cc8.
+BOOL SaveTables::canReadStorage() {
     u8 b;
     if (data_020f362c->vf3(0, &b, 1) == 1) {
         return TRUE;
@@ -59,14 +65,16 @@ BOOL Unk_02042600::func_02041cc8() {
     return FALSE;
 }
 
-BOOL Unk_02042600::func_02041c78() {
+// NOTE: TRUE when the dirty tables' vf5 values add up to 400 or more; when FALSE the save screen's job 1 saves
+//   at once, without its "Saving" message (src/unk_0209763c.cpp vf3).
+BOOL SaveTables::func_02041c78() {
     u32 n = 0;
-    if (data_020ffd2c->unk_04 != 0) {
+    if (progression->cheats != 0) {
         return FALSE;
     }
     for (u32 i = 0; i < 10; i++) {
-        Unk_02042710* p = unk_04[i].unk_00;
-        if (p != NULL && p->unk_05 && p->unk_04) {
+        SaveTable* p = tables[i].table;
+        if (p != NULL && p->unk_05 && p->dirty) {
             n += p->vf5();
         }
     }
@@ -76,13 +84,16 @@ BOOL Unk_02042600::func_02041c78() {
     return FALSE;
 }
 
-BOOL Unk_02042600::func_02041c40() {
-    if (data_020ffd2c->unk_04 != 0) {
+// EVIDENCE: isDirty: some table has unsaved changes; the options and profile menus refuse to leave while it is TRUE
+//   (src/unk_ov003_021097d4.cpp, src/unk_ov003_02100a00.cpp: a message, then the save screen 0x55).
+//   Was func_02041c40.
+BOOL SaveTables::isDirty() {
+    if (progression->cheats != 0) {
         return FALSE;
     }
     for (u32 i = 0; i < 10; i++) {
-        Unk_02042710* p = unk_04[i].unk_00;
-        if (p != NULL && p->unk_05 && p->unk_04) {
+        SaveTable* p = tables[i].table;
+        if (p != NULL && p->unk_05 && p->dirty) {
             return TRUE;
         }
     }

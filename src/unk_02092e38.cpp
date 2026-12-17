@@ -29,8 +29,8 @@
 struct Unk_020ffc58;
 extern "C" Unk_020ffc58* data_020ffc58;
 
-// The save tables' record of the current profile (Unk_02042600::unk_04[unk_02 * 3]); only what this file reads.
-// REVISIT: which of the Unk_02042710 classes this is is not known; the fields are read through a cast (as in
+// The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
+// REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast (as in
 // src/unk_02091efc.cpp).
 struct Unk_02093194_Rec {
     u8 unk_00[0x23];
@@ -111,7 +111,7 @@ Unk_02093408::Unk_02093408() : Unk_02091eb0_Elem(0) {}
 
 void Unk_02093408::vf0() {
     Unk_020dd5c8* g;
-    Unk_02042600* tables;
+    SaveTables* tables;
     Unk_02093194_Rec* rec;
     data_020f35e0->func_0203e0a8();
     data_020f35e0->unk_44 = 0;
@@ -134,9 +134,9 @@ void Unk_02093408::vf0() {
     }
     data_020f3634->func_020428f0(1);
     func_0203d86c(data_020f35d0);
-    tables = data_020f361c;
+    tables = saveTables;
     if (tables->unk_01) {
-        rec = (Unk_02093194_Rec*)tables->unk_04[tables->unk_02 * 3].unk_00;
+        rec = (Unk_02093194_Rec*)tables->tables[tables->profile * 3].table;
         func_0203d2a0(data_020f35d0, rec->unk_24, 0);
         func_0203d324(data_020f35d0, rec->unk_23, 0, 1);
         func_0203d318(data_020f35d0, rec->unk_27);

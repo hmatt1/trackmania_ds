@@ -5,7 +5,7 @@
 // (src/unk_ov003_0210e594.h). vf3 lists the three cars (data_020ffc58's names), sets the backgrounds and the cells, and
 // makes the trees: the buttons, the left and right arrows, the car's name and its colour ("%d/%d" of 16) and, in the
 // second tree, the colour of each car; then shows the car chosen. vf4 changes the car (keys 1004/1005) or its colour
-// (1008/1009, skipping colours func_020bcd00 refuses), keeps the colours (1001) and leaves (1000, 1001), and turns the
+// (1008/1009, skipping colours isSkinLocked refuses), keeps the colours (1001) and leaves (1000, 1001), and turns the
 // camera around the car (func_0210e5d0); vf7 writes the name and the colour, vf8 goes to the next screen.
 // The object has its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0210e5d0_notes.md. Names are placeholders except where the code shows what a thing
@@ -51,7 +51,7 @@ void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32
 const char* func_02094bdc(Unk_020ffc58* p, s32 n);
 void func_020af874(Unk_020b00a4* p, u32 i, s32 v);
 s32 func_020af8a8(Unk_020b00a4* p, u32 i);
-u8 func_020bcd00(Unk_020ffd2c* p, s32 a, s32 b);
+u8 isSkinLocked(Progression* p, s32 a, s32 b);
 Unk_0208fd8c* func_020acbd8(Unk_020ffcac* p, const char* name);
 Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
 Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
@@ -118,10 +118,10 @@ static Unk_Vec2 data_ov003_02126e40(FX32_CONST(240), FX32_CONST(90));
 const char* data_ov003_021249f8 = "FE/Cell/FrontEnd";
 
 // The record of the current profile (as src/unk_020b536c.cpp reads it).
-// REVISIT: read through a cast, as there; which Unk_02042710 class the entry holds is not shown here.
+// REVISIT: read through a cast, as there; which SaveTable class the entry holds is not shown here.
 static inline Unk_020b00a4* Unk_ov003_0210f504_rec() {
-    Unk_02042600* t = data_020f361c;
-    return (Unk_020b00a4*)t->unk_04[t->unk_02 * 3].unk_00;
+    SaveTables* t = saveTables;
+    return (Unk_020b00a4*)t->tables[t->profile * 3].table;
 }
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_020cf7e8.cpp.
@@ -251,7 +251,7 @@ void Unk_ov003_0210f504::vf5(int arg) {
 
 void Unk_ov003_0210f504::vf4(int arg) {
     Unk_ov003_0210e594::vf4(arg);
-    Unk_020ffd2c* s = data_020ffd2c;
+    Progression* s = progression;
     if (!unk_98) {
         if (!data_020ffc44->unk_1D) {
             unk_99 = 0;
@@ -274,7 +274,7 @@ void Unk_ov003_0210f504::vf4(int arg) {
                         if (--unk_54 < 0) {
                             unk_54 = 15;
                         }
-                    } while (func_020bcd00(s, unk_4C, unk_54));
+                    } while (isSkinLocked(s, unk_4C, unk_54));
                     changed = unk_54 != old;
                     func_020af874(Unk_ov003_0210f504_rec(), unk_4C, unk_54);
                 }
@@ -291,7 +291,7 @@ void Unk_ov003_0210f504::vf4(int arg) {
                         if (++unk_54 >= 16) {
                             unk_54 = 0;
                         }
-                    } while (func_020bcd00(s, unk_4C, unk_54));
+                    } while (isSkinLocked(s, unk_4C, unk_54));
                     changed = unk_54 != old;
                     func_020af874(Unk_ov003_0210f504_rec(), unk_4C, unk_54);
                 }

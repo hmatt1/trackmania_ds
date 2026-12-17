@@ -60,16 +60,16 @@ struct Unk_ov003_02117dd8 : Unk_ov003_0211113c {
 
 // Clears the save tables' three objects of profile k (the profile's name with them).
 static inline void Unk_ov003_02117794_clear(u8 k) {
-    Unk_02042600* q = data_020f361c;
-    u8 cur = q->unk_02;
-    q->unk_02 = k;
-    q->unk_04[q->unk_02 * 3].unk_00->vf2();
-    q->unk_04[q->unk_02 * 3 + 1].unk_00->vf2();
-    q->unk_04[q->unk_02 * 3 + 2].unk_00->vf2();
+    SaveTables* q = saveTables;
+    u8 cur = q->profile;
+    q->profile = k;
+    q->tables[q->profile * 3].table->reset();
+    q->tables[q->profile * 3 + 1].table->reset();
+    q->tables[q->profile * 3 + 2].table->reset();
     char name[11] = {0};
-    func_020af948((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00, name);
-    func_020af8b4((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00, 1);
-    q->unk_02 = cur;
+    func_020af948((Unk_020b00a4*)q->tables[q->profile * 3].table, name);
+    func_020af8b4((Unk_020b00a4*)q->tables[q->profile * 3].table, 1);
+    q->profile = cur;
 }
 
 Unk_ov003_02117dd8::Unk_ov003_02117dd8() : Unk_ov003_0211113c(0xd), unk_E8(0x98), unk_EC(0), unk_F0(0), unk_F4(0xff) {}

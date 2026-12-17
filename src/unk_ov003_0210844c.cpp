@@ -273,8 +273,8 @@ void Unk_ov003_02109074::vf7(int arg) {
 
 // Offers the track as a game: the player's name to the network game's state and the wireless layer.
 void Unk_ov003_02109074::func_02108580() {
-    Unk_02042600* q = data_020f361c;
-    const char* name = ((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00)->unk_2D;
+    SaveTables* q = saveTables;
+    const char* name = ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_2D;
     Unk_020f3618* s = data_020f3618;
     s->func_020410fc(0);
     s->func_02041114(0, name);

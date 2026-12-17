@@ -380,8 +380,8 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
     }
 
     Unk_027e0bac_020ffc58* list = data_020ffc58;
-    Unk_02042600* tables = data_020f361c;
-    void* slot = tables->unk_04[tables->unk_02 * 3].unk_00;
+    SaveTables* tables = saveTables;
+    void* slot = tables->tables[tables->profile * 3].table;
     s32 cam = cameraSwitchCycle[self->cycleIndex];
     if (cam == 1) {
         func_020af9ec(slot, list->unk_20, 0);

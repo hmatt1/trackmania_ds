@@ -8,7 +8,7 @@
 #include "unk_02042600.h"
 #include "unk_02091cd0.h"
 
-// The save tables' record of the current profile (Unk_02042600::unk_04[unk_02 * 3]); only what this file reads.
+// The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
 struct Unk_020a759c_Rec {
     u8 unk_00[0xf];
     u8 unk_0F;
@@ -160,8 +160,8 @@ void func_020a75d0(Unk_020a79ac* p) {
 }
 
 void func_020a759c(Unk_020a79ac* p) {
-    Unk_02042600* t = data_020f361c;
-    if (((Unk_020a759c_Rec*)t->unk_04[t->unk_02 * 3].unk_00)->unk_0F != 0) {
+    SaveTables* t = saveTables;
+    if (((Unk_020a759c_Rec*)t->tables[t->profile * 3].table)->unk_0F != 0) {
         p->unk_44 = 0;
     }
 }

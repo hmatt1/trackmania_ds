@@ -6,7 +6,7 @@
 // with a keyboard node (unk_88) of data_020ffcac's; vf8 keeps the name as it was (unk_6F) and makes the text node
 // (unk_58) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's vf7, 1000
 // accepts it if func_0211c938 does, 1001 puts the old name back); func_0211c938 refuses a name of spaces, unlocks
-// the cheat a name is (func_020bc450: tracks, blocks, skins, coppers, two messages) and refuses a name another
+// the cheat a name is (findCheat: tracks, blocks, skins, coppers, two messages) and refuses a name another
 // profile has, through the message screen (0x96); vf5 trims the spaces and stores the name in the current profile.
 // The functions come in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211c938_notes.md. Names are placeholders except where the code shows what a thing
@@ -47,7 +47,7 @@ struct Unk_0203ddb0 {
     Unk_0203ddb0();
 };
 
-// REVISIT: a profile (data_020f361c's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
+// REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
 struct Unk_ov003_0211c938_Profile {
     u8 unk_00[0x2d];
     char unk_2D[11];
@@ -68,8 +68,8 @@ char func_020b07c0(Unk_020aca90* p, s32 key);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 int func_0208a368(const char* a, const char* b);
-int func_020bc450(Unk_020ffd2c* p, const char* s);
-void func_020bc444(Unk_020ffd2c* p, int n);
+int findCheat(Progression* p, const char* s);
+void setCheat(Progression* p, int n);
 void func_020af948(Unk_020b00a4* p, const char* s);
 void func_020af9a4(Unk_020b00a4* p, u8 v);
 
@@ -133,8 +133,8 @@ static inline Unk_0203ddb0* Unk_ov003_0211c938_getInstance() {
 }
 
 // The current profile's name.
-static inline char* Unk_ov003_0211c938_name(Unk_02042600* q) {
-    return ((Unk_ov003_0211c938_Profile*)q->unk_04[q->unk_02 * 3].unk_00)->unk_2D;
+static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
+    return ((Unk_ov003_0211c938_Profile*)q->tables[q->profile * 3].table)->unk_2D;
 }
 
 Unk_ov003_0211d388::Unk_ov003_0211d388()
@@ -306,9 +306,9 @@ void Unk_ov003_0211d388::vf5(int arg) {
         }
     }
     if (unk_85) {
-        Unk_02042600* q = data_020f361c;
-        func_020af948((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00, (char*)unk_64);
-        func_020af9a4((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00, 1);
+        SaveTables* q = saveTables;
+        func_020af948((Unk_020b00a4*)q->tables[q->profile * 3].table, (char*)unk_64);
+        func_020af9a4((Unk_020b00a4*)q->tables[q->profile * 3].table, 1);
     }
     data_020e54c4->vf2(unk_60);
     unk_60 = -1;
@@ -343,10 +343,10 @@ BOOL Unk_ov003_0211d388::func_0211c938() {
     if (!found) {
         return FALSE;
     }
-    Unk_020ffd2c* t = data_020ffd2c;
-    int cheat = func_020bc450(t, (char*)unk_64);
+    Progression* t = progression;
+    int cheat = findCheat(t, (char*)unk_64);
     if (cheat != 0) {
-        func_020bc444(t, cheat);
+        setCheat(t, cheat);
         Unk_020f35d0* o = data_020f35d0;
         o->func_0203d16c(Unk_ov003_0211c938_getInstance()->unk_30);
         switch (cheat) {
@@ -400,10 +400,10 @@ BOOL Unk_ov003_0211d388::func_0211c938() {
         data_020f3634->func_020429e8(0x96);
         return FALSE;
     }
-    Unk_02042600* q = data_020f361c;
-    u8 cur = q->unk_02;
+    SaveTables* q = saveTables;
+    u8 cur = q->profile;
     for (u8 i = 0; i < 3; i++) {
-        q->unk_02 = i;
+        q->profile = i;
         if (i != cur && func_0208a368((char*)unk_64, Unk_ov003_0211c938_name(q)) == 0) {
             func_ov003_0211b6c4("NameEntryDuplicateErrorTitle");
             func_ov003_0211b5d4("NameEntryDuplicateErrorMsg1");
@@ -415,10 +415,10 @@ BOOL Unk_ov003_0211d388::func_0211c938() {
             unk_84 = 1;
             unk_85 = 0;
             data_020f3634->func_020429e8(0x96);
-            q->unk_02 = cur;
+            q->profile = cur;
             return FALSE;
         }
     }
-    q->unk_02 = cur;
+    q->profile = cur;
     return TRUE;
 }

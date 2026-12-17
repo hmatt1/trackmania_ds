@@ -38,7 +38,7 @@ Unk_0208e034* func_020acddc(Unk_020ffcac* p, int i);
 Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
 
 // the progression tables' (src/unk_020bc444.cpp)
-BOOL func_020bcfc4(Unk_020ffd2c* p, s32 mode, s32 a);
+BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
 
 // data_027e0c00's functions (overlay 3, ARM)
 void func_ov003_0211bca8(Unk_027e0c00* o, int i, s32 v);
@@ -280,33 +280,33 @@ void Unk_ov003_02116fe4::func_02116574() {
 }
 
 void Unk_ov003_02116fe4::func_021162f4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffd2c* g = data_020ffd2c;
+    Progression* g = progression;
     unk_8C = 0;
     u8 net = data_020f3618->unk_B8;
     unk_68 = new Unk_0208f1e8(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
     unk_68->func_0208f024("HotseatDifficultyPrefix");
-    if (!func_020bcfc4(g, 1, 0)) {
+    if (!isDifficultyLocked(g, 1, 0)) {
         unk_68->func_0208ef8c("HotseatDifficultyPractice");
         unk_70[unk_8C++] = 0;
     }
-    if (!func_020bcfc4(g, 1, 1)) {
+    if (!isDifficultyLocked(g, 1, 1)) {
         unk_68->func_0208ef8c("HotseatDifficultyEasy");
         unk_70[unk_8C++] = 1;
     }
     if (net == 0) {
-        if (!func_020bcfc4(g, 1, 2)) {
+        if (!isDifficultyLocked(g, 1, 2)) {
             unk_68->func_0208ef8c("HotseatDifficultyMedium");
             unk_70[unk_8C++] = 2;
         }
-        if (!func_020bcfc4(g, 1, 3)) {
+        if (!isDifficultyLocked(g, 1, 3)) {
             unk_68->func_0208ef8c("HotseatDifficultyHard");
             unk_70[unk_8C++] = 3;
         }
-        if (!func_020bcfc4(g, 1, 4)) {
+        if (!isDifficultyLocked(g, 1, 4)) {
             unk_68->func_0208ef8c("HotseatDifficultyExpert");
             unk_70[unk_8C++] = 4;
         }
-        if (!func_020bcfc4(g, 1, 5)) {
+        if (!isDifficultyLocked(g, 1, 5)) {
             unk_68->func_0208ef8c("HotseatDifficultyInsane");
             unk_70[unk_8C++] = 5;
         }

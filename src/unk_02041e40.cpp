@@ -1,77 +1,80 @@
-// 0x02041e40..0x02042750 (.text), 0x020dd2e0..0x020dd310 (.data), 0x020f361c..0x020f362c (.bss, data_020f361c,
+// 0x02041e40..0x02042750 (.text), 0x020dd2e0..0x020dd310 (.data), 0x020f361c..0x020f362c (.bss, saveTables,
 // data_020f3620): one translation unit, Thumb with ARM regions.
 //
 // The save tables' constructor and load (src/unk_02042600.h), with the writer's and the reader's functions. The
-// object's functions come in the reverse of their order here; the destructors of Unk_02042710 and Unk_02042720 are
+// object's functions come in the reverse of their order here; the destructors of SaveTable and Unk_02042720 are
 // copies of inline functions their vtables need. src/unk_02041c40.cpp, which calls this file's writer functions, is
 // a file of its own: the compiler would inline 0x02041f34 into 0x02041d50 if they were in one.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
 #include <string.h>
 
 #include "unk_02042600.h"
 
 // The save tables, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
-Unk_02042600* data_020f361c;
+// EVIDENCE: saveTables: the one SaveTables. Was data_020f361c.
+SaveTables* saveTables;
 
-// The buffer func_020aff40 (src/unk_020af860.cpp) reads a save text into through Unk_0204228c (10 characters and the
+// The buffer func_020aff40 (src/unk_020af860.cpp) reads a save text into through SaveReader (10 characters and the
 // terminator; the next object's .bss starts 4-aligned at 0x020f362c).
-// REVISIT: owner picked, not shown: the only unit the link order allows between data_020f361c and 0x020f362c, and
-// Unk_0204228c is this file's reader class. The size sort puts it after data_020f361c (4 bytes, then 11).
+// REVISIT: owner picked, not shown: the only unit the link order allows between saveTables and 0x020f362c, and
+// SaveReader is this file's reader class. The size sort puts it after saveTables (4 bytes, then 11).
 extern "C" {
 char data_020f3620[11];
 }
 
-Unk_02042600::Unk_02042600() : unk_01(0), unk_02(0) {
+SaveTables::SaveTables() : unk_01(0), profile(0) {
     for (int i = 0; i < 3; i++) {
-        unk_04[i * 3].unk_00 = new Unk_020b00a4;
-        unk_04[i * 3].unk_0C = sizeof(Unk_020b00a4);
-        unk_04[i * 3 + 2].unk_00 = new Unk_020cc8b0;
-        unk_04[i * 3 + 2].unk_0C = sizeof(Unk_020cc8b0);
+        tables[i * 3].table = new Unk_020b00a4;
+        tables[i * 3].objectSize = sizeof(Unk_020b00a4);
+        tables[i * 3 + 2].table = new Unk_020cc8b0;
+        tables[i * 3 + 2].objectSize = sizeof(Unk_020cc8b0);
     }
     for (int i = 0; i < 3; i++) {
-        unk_04[i * 3 + 1].unk_00 = new Unk_020c5cdc;
-        unk_04[i * 3 + 1].unk_0C = sizeof(Unk_020c5cdc);
+        tables[i * 3 + 1].table = new ShopLocks;
+        tables[i * 3 + 1].objectSize = sizeof(ShopLocks);
     }
-    unk_04[9].unk_00 = new Unk_020b5344;
-    unk_04[9].unk_0C = sizeof(Unk_020b5344);
+    tables[9].table = new Unk_020b5344;
+    tables[9].objectSize = sizeof(Unk_020b5344);
     if (data_020ffdc8 == NULL) {
         data_020ffdc8 = new Unk_02042720;
     }
     for (u32 i = 0; i < 10; i++) {
-        if (unk_04[i].unk_00 != NULL) {
-            unk_04[i].unk_00->vf2();
+        if (tables[i].table != NULL) {
+            tables[i].table->reset();
         }
     }
 }
 
 // Nothing calls this, so the link drops it; it is here because the ROM has what it makes the compiler emit: the
-// vtable of Unk_02042710 with copies of its destructors (0x020425e0, 0x02042710), placed around the constructor.
+// vtable of SaveTable with copies of its destructors (0x020425e0, 0x02042710), placed around the constructor.
 // REVISIT: the body is a guess. The link removed the original's, so only the copies it makes the compiler emit
 // are checked; any body that asks for the same copies matches.
-Unk_02042600::~Unk_02042600() {
+SaveTables::~SaveTables() {
     for (u32 i = 0; i < 10; i++) {
-        delete unk_04[i].unk_00;
+        delete tables[i].table;
     }
 }
 
-void Unk_02042600::func_02042568(int a, int b) {
-    if (data_020ffd2c->unk_04 != 0) {
+// EVIDENCE: copyProfile: copies profile b's three tables onto profile a's (index * 3 + 0/1/2) and marks them dirty; the
+//   profile screen's backup (src/unk_ov003_0211e1fc.cpp). Was func_02042568.
+void SaveTables::copyProfile(int a, int b) {
+    if (progression->cheats != 0) {
         return;
     }
     int s = b * 3;
     int d = a * 3;
-    memcpy(unk_04[d].unk_00, unk_04[s].unk_00, unk_04[s].unk_0C);
-    unk_04[d].unk_00->unk_04 = 1;
-    memcpy(unk_04[d + 1].unk_00, unk_04[s + 1].unk_00, unk_04[s + 1].unk_0C);
-    unk_04[d + 1].unk_00->unk_04 = 1;
-    memcpy(unk_04[d + 2].unk_00, unk_04[s + 2].unk_00, unk_04[s + 2].unk_0C);
-    unk_04[d + 2].unk_00->unk_04 = 1;
+    memcpy(tables[d].table, tables[s].table, tables[s].objectSize);
+    tables[d].table->dirty = 1;
+    memcpy(tables[d + 1].table, tables[s + 1].table, tables[s + 1].objectSize);
+    tables[d + 1].table->dirty = 1;
+    memcpy(tables[d + 2].table, tables[s + 2].table, tables[s + 2].objectSize);
+    tables[d + 2].table->dirty = 1;
 }
 
 #include <nitro/code32.h>
 
-void Unk_0204228c::func_0204245c(u32 size, u16 a, u32 b, u32 c, u32 d) {
+void SaveReader::init(u32 size, u16 a, u32 b, u32 c, u32 d) {
     delete[] unk_00;
     unk_08 = 0;
     unk_0C = size << 3;
@@ -103,7 +106,7 @@ void Unk_0204228c::func_0204245c(u32 size, u16 a, u32 b, u32 c, u32 d) {
     }
 }
 
-void Unk_0204228c::func_02042354() {
+void SaveReader::readBlockHeader() {
     if ((unk_08 >> 3) >= unk_10) {
         u32 n = unk_0C >> 3;
         if (n > unk_20) {
@@ -132,12 +135,12 @@ void Unk_0204228c::func_02042354() {
     }
 }
 
-u32 Unk_0204228c::func_0204228c(u32 n) {
+u32 SaveReader::readBits(u32 n) {
     u32 v = 0;
     unk_38 += n;
     for (u32 i = 0; i < n; i++) {
         if (unk_1C == 0) {
-            func_02042354();
+            readBlockHeader();
         }
         unk_1C--;
         u32 s = unk_08 & 7;
@@ -155,7 +158,9 @@ u32 Unk_0204228c::func_0204228c(u32 n) {
 
 #include <nitro/codereset.h>
 
-int Unk_02042600::func_020420f8() {
+// EVIDENCE: load: reads every table through a SaveReader, records its offset and size, checks the 32-bit value; on a
+//   read error or a bad check it resets the tables (returns 2, 0 or 3); the save screen's job 0. Was func_020420f8.
+int SaveTables::load() {
     u32 a = 0;
     u32 b = 0;
     BOOL c = FALSE;
@@ -163,15 +168,15 @@ int Unk_02042600::func_020420f8() {
     u32 size = data_020f362c->vf2();
     u32 pos = 0;
     for (u32 i = 0; i < 10; i++) {
-        if (unk_04[i].unk_00 != NULL) {
-            Unk_0204228c r;
-            r.func_0204245c(0x200, 0x3a44, 0x100, pos, size - pos);
-            unk_04[i].unk_04 = pos;
-            unk_04[i].unk_00->vf3(&r);
+        if (tables[i].table != NULL) {
+            SaveReader r;
+            r.init(0x200, 0x3a44, 0x100, pos, size - pos);
+            tables[i].offset = pos;
+            tables[i].table->load(&r);
             a += r.unk_30;
             b += r.unk_34;
             u32 x = r.unk_2C;
-            u32 y = r.func_0204228c(32);
+            u32 y = r.readBits(32);
             if (r.unk_28) {
                 c = TRUE;
             } else if (x != y) {
@@ -181,19 +186,19 @@ int Unk_02042600::func_020420f8() {
             if (r.unk_38 & 7) {
                 pos++;
             }
-            unk_04[i].unk_08 = pos - unk_04[i].unk_04;
+            tables[i].size = pos - tables[i].offset;
             delete[] r.unk_00;
         }
     }
     if (c) {
         for (u32 i = 0; i < 10; i++) {
-            if (unk_04[i].unk_00 != NULL) {
-                unk_04[i].unk_00->vf2();
+            if (tables[i].table != NULL) {
+                tables[i].table->reset();
             }
         }
         for (u32 i = 0; i < 10; i++) {
-            if (unk_04[i].unk_00 != NULL) {
-                unk_04[i].unk_00->unk_04 = 1;
+            if (tables[i].table != NULL) {
+                tables[i].table->dirty = 1;
             }
         }
         return 2;
@@ -201,32 +206,32 @@ int Unk_02042600::func_020420f8() {
     if (d) {
         if (b * 100 / a < 40) {
             for (u32 i = 0; i < 10; i++) {
-                if (unk_04[i].unk_00 != NULL) {
-                    unk_04[i].unk_00->vf2();
+                if (tables[i].table != NULL) {
+                    tables[i].table->reset();
                 }
             }
             for (u32 i = 0; i < 10; i++) {
-                if (unk_04[i].unk_00 != NULL) {
-                    unk_04[i].unk_00->unk_04 = 1;
+                if (tables[i].table != NULL) {
+                    tables[i].table->dirty = 1;
                 }
             }
             return 0;
         }
         for (u32 i = 0; i < 10; i++) {
-            if (unk_04[i].unk_00 != NULL) {
-                unk_04[i].unk_00->vf2();
+            if (tables[i].table != NULL) {
+                tables[i].table->reset();
             }
         }
         for (u32 i = 0; i < 10; i++) {
-            if (unk_04[i].unk_00 != NULL) {
-                unk_04[i].unk_00->unk_04 = 1;
+            if (tables[i].table != NULL) {
+                tables[i].table->dirty = 1;
             }
         }
         return 3;
     }
     for (u32 i = 0; i < 10; i++) {
-        if (unk_04[i].unk_00 != NULL) {
-            unk_04[i].unk_00->unk_04 = 0;
+        if (tables[i].table != NULL) {
+            tables[i].table->dirty = 0;
         }
     }
     return data_020ffdc8->func_020d1af4();
@@ -234,11 +239,11 @@ int Unk_02042600::func_020420f8() {
 
 #include <nitro/code32.h>
 
-void Unk_02041e40::func_02041fcc(u8 value, u32 n) {
+void SaveWriter::writeByteBits(u8 value, u32 n) {
     unk_28 += n;
     for (u32 i = 0; i < n; i++) {
         if (unk_08 >= unk_0C) {
-            func_02041e40();
+            flush();
         }
         if ((unk_1C + (unk_08 >> 3)) % unk_14 == 0) {
             unk_00[unk_08 >> 3] = unk_10;
@@ -257,20 +262,20 @@ void Unk_02041e40::func_02041fcc(u8 value, u32 n) {
     }
 }
 
-void Unk_02041e40::func_02041f34(u32 value, u32 n) {
-    func_02041fcc(value & 0xff, n >= 8 ? 8 : n);
+void SaveWriter::writeBits(u32 value, u32 n) {
+    writeByteBits(value & 0xff, n >= 8 ? 8 : n);
     if (n > 8) {
-        func_02041fcc((value & 0xff00) >> 8, n >= 16 ? 8 : n - 8);
+        writeByteBits((value & 0xff00) >> 8, n >= 16 ? 8 : n - 8);
     }
     if (n > 16) {
-        func_02041fcc((value & 0xff0000) >> 16, n >= 24 ? 8 : n - 16);
+        writeByteBits((value & 0xff0000) >> 16, n >= 24 ? 8 : n - 16);
     }
     if (n > 24) {
-        func_02041fcc((value & 0xff000000) >> 24, n - 24);
+        writeByteBits((value & 0xff000000) >> 24, n - 24);
     }
 }
 
-BOOL Unk_02041e40::func_02041e40() {
+BOOL SaveWriter::flush() {
     if (unk_08 & 7) {
         unk_08 |= 7;
         unk_08++;

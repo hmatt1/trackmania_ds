@@ -485,8 +485,8 @@ void Unk_02006588::func_020056b0() {
         func_ov002_0210eb60(p->unk_128);
         func_ov002_0210e8a0(p->unk_128);
         func_ov002_021201e0(data_027e0bb4);
-        Unk_02042600* q = data_020f361c;
-        ((Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00)->func_020cbcf0(data_020ffc58->unk_10);
+        SaveTables* q = saveTables;
+        ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbcf0(data_020ffc58->unk_10);
         if (unk_18 != 3) {
             Unk_020f35d0* q2 = data_020f35d0;
             q2->func_0203d16c(Unk_0203ddb0_getInstance()->unk_04);

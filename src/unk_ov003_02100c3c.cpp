@@ -7,7 +7,7 @@
 // (src/unk_02042a10.cpp): Unk_ov003_02100d14 (index 0x60), Unk_ov003_02100cec (0x61), Unk_ov003_02100cc4 (0x62) and
 // Unk_ov003_02100c9c (99). They differ only in vf27 (where an environment's item leads) and vf28 (the screen to go
 // back to). Its vf25 makes three items ("EnvironmentStadiumButton", "EnvironmentDesertButton",
-// "EnvironmentRallyButton", environments 0..2); an environment the progression tables (data_020ffd2c, func_020bcf84)
+// "EnvironmentRallyButton", environments 0..2); an environment the progression tables (progression, isEnvironmentLocked)
 // say is locked leads to 0x95 instead (only for index 0x60), and choosing it (vf15/vf16 call vf29) shows a message
 // with the medals still needed for the menu state's difficulty. For index 0x60 each item also gets a medal mark
 // (unk_30) from the third save table and the place data_ov003_02126de0, and vf8 draws the medal counts
@@ -38,8 +38,8 @@ extern Unk_027e0c00* data_027e0c00;
 Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp)
-void func_020bd4dc(Unk_020ffd2c* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
-BOOL func_020bcf84(Unk_020ffd2c* p, s32 unused, s32 a, s32 c);
+void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
+BOOL isEnvironmentLocked(Progression* p, s32 unused, s32 a, s32 c);
 
 // data_027e0c00's functions (overlay 3, ARM)
 s32 func_ov003_0211bd00(Unk_027e0c00* o);
@@ -112,15 +112,15 @@ static inline Unk_027e0c00* Unk_ov003_02100c3c_state() { return data_027e0c00; }
 void Unk_ov003_021221d8::func_021010f8(Unk_ov003_0211113c_Items* items, int env, const char* name) {
     u32 next = vf27();
     Unk_027e0c00* o = Unk_ov003_02100c3c_state();
-    Unk_020ffd2c* g = data_020ffd2c;
-    if (unk_04 == 0x60 && func_020bcf84(g, 1, func_ov003_0211bd00(o), env)) {
+    Progression* g = progression;
+    if (unk_04 == 0x60 && isEnvironmentLocked(g, 1, func_ov003_0211bd00(o), env)) {
         items->push_back(Unk_020d1c4c(name, 0x95, unk_E8 ? 2 : 0, 0, 0, 0));
         return;
     }
     Unk_020d1c4c item(name, next, unk_E8 ? 2 : 0, 0, 0, 0);
     if (unk_04 == 0x60) {
-        Unk_02042600* q = data_020f361c;
-        Unk_020cc8b0* rec = (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
+        SaveTables* q = saveTables;
+        Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
         u8 best = 7;
         for (int i = 0; i < 5; i++) {
             u8 r = rec->func_020cbfa8(func_ov003_0211bd20(o), env, func_ov003_0211bd00(o), i);
@@ -159,8 +159,8 @@ void Unk_ov003_021221d8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_ov003_0211113c::vf8(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "RaceEnviromentSelectMenuTitle"));
     if (unk_04 == 0x60) {
-        Unk_02042600* q = data_020f361c;
-        Unk_020cc8b0* rec = (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
+        SaveTables* q = saveTables;
+        Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
         func_ov003_02111978(this, b, rec->func_020cc164(2, 1), rec->func_020cc164(1, 1), rec->func_020cc164(0, 1),
                             &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
     }
@@ -188,9 +188,9 @@ void Unk_ov003_021221d8::vf29(u32 text, int env) {
     char title[255];
     char need[100];
     char msg[255];
-    Unk_020ffd2c* g = data_020ffd2c;
+    Progression* g = progression;
     Unk_027e0c00* o = data_027e0c00;
-    func_020bd4dc(g, &a, &b, &c, func_ov003_0211bd20(o), func_ov003_0211bd00(o), 0, env);
+    getRequiredMedals(g, &a, &b, &c, func_ov003_0211bd20(o), func_ov003_0211bd00(o), 0, env);
     const char* level;
     switch (func_ov003_0211bd00(o)) {
     case 0:

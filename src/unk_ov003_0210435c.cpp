@@ -236,9 +236,9 @@ BOOL Unk_ov003_02104ae0::func_021043cc(int i) {
         break;
     }
     func_0208a6dc(data_020ffbe0, lang);
-    Unk_02042600* q = data_020f361c;
+    SaveTables* q = saveTables;
     if (q->unk_01 != 0) {
-        func_020afa38((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00, lang);
+        func_020afa38((Unk_020b00a4*)q->tables[q->profile * 3].table, lang);
     }
     return TRUE;
 }
@@ -248,9 +248,9 @@ BOOL Unk_ov003_02104ae0::func_021043cc(int i) {
 #pragma dont_inline on
 s32 Unk_ov003_02104ae0::func_02104364() {
     s32 lang = -1;
-    Unk_02042600* q = data_020f361c;
+    SaveTables* q = saveTables;
     if (q->unk_01 != 0) {
-        lang = ((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00)->unk_08;
+        lang = ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_08;
     }
     if (lang < 0) {
         lang = data_020ffbe0->unk_00;

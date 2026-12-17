@@ -4,7 +4,7 @@
 // The shop's track lists: three classes derived from the shop lists' base Unk_ov003_02118444
 // (src/unk_ov003_0211fbb0.h), one per environment, which 0x02042b70 creates (src/unk_02042a10.cpp):
 // Unk_ov003_0211935c (index 0x84, environment 0), Unk_ov003_0211924c (0x85, 1) and Unk_ov003_0211913c (0x86, 2).
-// vf25 adds the environment's tracks (data_020ffd2c's tracks whose unk_04 is the environment, the base's vf28 of kind
+// vf25 adds the environment's tracks (progression's tracks whose environment is the list's, the base's vf28 of kind
 // 0) and goes back to the shop's environment menu (0x7d); vf27 is the title "ShopTracksButton". vf17 makes the next
 // environment the menu state's and goes to its list; vf18 goes to a skin list (0x81..0x83).
 // The object starts with the copies of the inline vf27 (ARM), then the Thumb functions in the reverse of their order
@@ -28,7 +28,7 @@ extern "C" {
 extern Unk_027e0c00* data_027e0c00;
 
 void func_0209763c(int a, int b, int c, int d);
-Unk_020ffd2c_Track* func_020bcd98(Unk_020ffd2c* s, s32 i);
+TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
 
 // data_027e0c00's functions (overlay 3, ARM)
 void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
@@ -74,9 +74,9 @@ Unk_ov003_0211935c::~Unk_ov003_0211935c() {}
 void Unk_ov003_0211935c::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7d;
-    s32 n = data_020ffd2c->unk_5B4;
+    s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
-        if (func_020bcd98(data_020ffd2c, i)->unk_04 == 0) {
+        if (getTrackShopEntry(progression, i)->environment == 0) {
             vf28(items, 0, i);
         }
     }
@@ -100,9 +100,9 @@ Unk_ov003_0211924c::~Unk_ov003_0211924c() {}
 void Unk_ov003_0211924c::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7d;
-    s32 n = data_020ffd2c->unk_5B4;
+    s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
-        if (func_020bcd98(data_020ffd2c, i)->unk_04 == 1) {
+        if (getTrackShopEntry(progression, i)->environment == 1) {
             vf28(items, 0, i);
         }
     }
@@ -126,9 +126,9 @@ Unk_ov003_0211913c::~Unk_ov003_0211913c() {}
 void Unk_ov003_0211913c::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7d;
-    s32 n = data_020ffd2c->unk_5B4;
+    s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
-        if (func_020bcd98(data_020ffd2c, i)->unk_04 == 2) {
+        if (getTrackShopEntry(progression, i)->environment == 2) {
             vf28(items, 0, i);
         }
     }

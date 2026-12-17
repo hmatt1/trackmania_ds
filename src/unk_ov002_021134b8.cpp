@@ -641,7 +641,7 @@ static inline void Unk_ov002_0212e598_clearNear(Unk_ov002_0212e598* p) {
 
 // The current profile record's unk_14[i] (as src/unk_020986dc.cpp's Unk_0209d25c_recValue).
 static inline s32 Unk_ov002_0212e598_recValue(s32 i) {
-    return *(i + (s32*)((u8*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00 + 0x14));
+    return *(i + (s32*)((u8*)saveTables->tables[saveTables->profile * 3].table + 0x14));
 }
 
 // REVISIT: a vector with a copying constructor (as src/unk_020986dc.cpp's Unk_0209d25c_Vec).

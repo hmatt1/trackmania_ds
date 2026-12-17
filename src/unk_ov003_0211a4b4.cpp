@@ -42,7 +42,7 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 void func_020af8cc(Unk_020b00a4* p, u32 i, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp)
-BOOL func_020bcfc4(Unk_020ffd2c* p, s32 mode, s32 a);
+BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
 
 // data_027e0c00's functions (overlay 3, ARM)
 void func_ov003_0211bca8(Unk_027e0c00* o, int i, s32 v);
@@ -121,8 +121,8 @@ void Unk_ov003_0211b498::vf3(int arg) {
         unk_6C->func_0208ea54(1);
         // REVISIT: i declared before the profile for the ROM's registers (the profile r4, i r5).
         int i;
-        Unk_02042600* q = data_020f361c;
-        Unk_020b00a4* p = (Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00;
+        SaveTables* q = saveTables;
+        Unk_020b00a4* p = (Unk_020b00a4*)q->tables[q->profile * 3].table;
         func_020af8cc(p, 0, p->unk_2D);
         for (i = 1; i < 8; i++) {
             char name[12];
@@ -372,31 +372,31 @@ void Unk_ov003_0211b498::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 }
 
 void Unk_ov003_0211b498::func_0211a4d4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffd2c* g = data_020ffd2c;
+    Progression* g = progression;
     unk_8C = 0;
     unk_68 = new Unk_0208f1e8(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
     unk_68->func_0208f024("HotseatDifficultyPrefix");
-    if (!func_020bcfc4(g, 1, 0)) {
+    if (!isDifficultyLocked(g, 1, 0)) {
         unk_68->func_0208ef8c("HotseatDifficultyPractice");
         unk_70[unk_8C++] = 0;
     }
-    if (!func_020bcfc4(g, 1, 1)) {
+    if (!isDifficultyLocked(g, 1, 1)) {
         unk_68->func_0208ef8c("HotseatDifficultyEasy");
         unk_70[unk_8C++] = 1;
     }
-    if (!func_020bcfc4(g, 1, 2)) {
+    if (!isDifficultyLocked(g, 1, 2)) {
         unk_68->func_0208ef8c("HotseatDifficultyMedium");
         unk_70[unk_8C++] = 2;
     }
-    if (!func_020bcfc4(g, 1, 3)) {
+    if (!isDifficultyLocked(g, 1, 3)) {
         unk_68->func_0208ef8c("HotseatDifficultyHard");
         unk_70[unk_8C++] = 3;
     }
-    if (!func_020bcfc4(g, 1, 4)) {
+    if (!isDifficultyLocked(g, 1, 4)) {
         unk_68->func_0208ef8c("HotseatDifficultyExpert");
         unk_70[unk_8C++] = 4;
     }
-    if (!func_020bcfc4(g, 1, 5)) {
+    if (!isDifficultyLocked(g, 1, 5)) {
         unk_68->func_0208ef8c("HotseatDifficultyInsane");
         unk_70[unk_8C++] = 5;
     }

@@ -102,7 +102,7 @@ struct Unk_ov003_0211ec54 : Unk_ov003_0211113c {
 #include <nitro/codereset.h>
 
 // The save tables' object i of the current profile.
-#define UNK_OV003_0211E68C_REC(q, i) ((q)->unk_04[(q)->unk_02 * 3 + (i)].unk_00)
+#define UNK_OV003_0211E68C_REC(q, i) ((q)->tables[(q)->profile * 3 + (i)].table)
 
 // n as fx32, through a double.
 #define UNK_OV003_0211E68C_FX(n) ((fx32)(0.5 + (double)((n) << FX32_SHIFT)))
@@ -110,11 +110,11 @@ struct Unk_ov003_0211ec54 : Unk_ov003_0211113c {
 Unk_ov003_0211ec54::Unk_ov003_0211ec54() : Unk_ov003_0211113c(0x90), unk_3E8(0x98) {}
 
 void Unk_ov003_0211ec54::vf3(int arg) {
-    data_020f361c->unk_01 = 1;
-    if (arg == 8 && data_020f361c->func_02041c40() && !func_ov003_0211cbc8()) {
+    saveTables->unk_01 = 1;
+    if (arg == 8 && saveTables->isDirty() && !func_ov003_0211cbc8()) {
         Unk_020ffbe0* t = data_020ffbe0;
-        func_020af9a4((Unk_020b00a4*)UNK_OV003_0211E68C_REC(data_020f361c, 0), 1);
-        func_020afa38((Unk_020b00a4*)UNK_OV003_0211E68C_REC(data_020f361c, 0), t->unk_00);
+        func_020af9a4((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0), 1);
+        func_020afa38((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0), t->unk_00);
         func_0209763c(0x90, 1, 1, 3);
         return;
     }
@@ -126,7 +126,7 @@ void Unk_ov003_0211ec54::vf3(int arg) {
 
 void Unk_ov003_0211ec54::vf5(int arg) {
     if (arg == 8) {
-        data_020f361c->unk_02 = unk_5C;
+        saveTables->profile = unk_5C;
         char name[68];
         func_0208a388(name, (char*)data_020f3630->vf5());
         func_020b0750(name);
@@ -165,7 +165,7 @@ void Unk_ov003_0211ec54::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 }
 
 BOOL Unk_ov003_0211ec54::vf24() {
-    if (((Unk_020b00a4*)UNK_OV003_0211E68C_REC(data_020f361c, 0))->unk_2C) {
+    if (((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0))->unk_2C) {
         return TRUE;
     }
     func_ov003_0211b6c4("ProfileMissingErrorTitle");
@@ -180,10 +180,10 @@ BOOL Unk_ov003_0211ec54::vf24() {
 }
 
 void Unk_ov003_0211ec54::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Unk_02090a08> b) {
-    Unk_02042600* q = data_020f361c;
+    SaveTables* q = saveTables;
     Unk_020ffc08* m = data_020ffc08;
-    u8 cur = q->unk_02;
-    q->unk_02 = profile;
+    u8 cur = q->profile;
+    q->profile = profile;
     Unk_020b00a4* rec = (Unk_020b00a4*)UNK_OV003_0211E68C_REC(q, 0);
     if (!rec->unk_2C) {
         items->push_back(Unk_020d1c4c("ProfileSelectNewSlot", 8, 0, 0, 0, 0));
@@ -191,7 +191,7 @@ void Unk_ov003_0211ec54::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* ite
                                            UNK_OV003_0211E68C_FX((profile + 1) * 52 - 5), 1, 2, 0, FX32_CONST(252)));
     } else {
         items->push_back(Unk_020d1c4c(rec->unk_2D, 0x91, 0, 0, 0, 0));
-        Unk_020cc8b0* r = (Unk_020cc8b0*)UNK_OV003_0211E68C_REC(data_020f361c, 2);
+        Unk_020cc8b0* r = (Unk_020cc8b0*)UNK_OV003_0211E68C_REC(saveTables, 2);
         func_ov003_02111978(this, b, r->func_020cc164(2, 9), r->func_020cc164(1, 9), r->func_020cc164(0, 9),
                             &Unk_Vec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));
         char coins[12];
@@ -199,5 +199,5 @@ void Unk_ov003_0211ec54::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* ite
         b.ptr->func_0209073c(func_02090fa4(m, coins, FX32_CONST(3), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 7), 1, 0, 0,
                                            FX32_CONST(252)));
     }
-    q->unk_02 = cur;
+    q->profile = cur;
 }

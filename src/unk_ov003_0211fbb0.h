@@ -221,7 +221,7 @@ struct Unk_ov003_02118444 : Unk_ov003_0211113c {
 #endif
     virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* vf27() { return "ShopMenuTitle"; }
-    // Adds the item i of kind 0 (data_020ffd2c's tracks), 1 (the blocks of the current environment) or 2 (the skins)
+    // Adds the item i of kind 0 (progression's tracks), 1 (the blocks of the current environment) or 2 (the skins)
     // to the items, with its price; the derived classes' vf25 call it for each.
     virtual void vf28(Unk_ov003_0211113c_Items* items, u32 kind, s32 i);
 };

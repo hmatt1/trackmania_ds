@@ -32,7 +32,7 @@ struct Unk_0203ddb0 {
     Unk_0203ddb0();
 };
 
-// REVISIT: a profile (data_020f361c's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
+// REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
 struct Unk_ov003_02106e70_Profile {
     u8 unk_00[0x2d];
     char unk_2D[11];
@@ -109,8 +109,8 @@ static inline Unk_0203ddb0* Unk_ov003_02105194_getInstance() {
 
 // The player's name.
 static inline char* Unk_ov003_02105194_name() {
-    Unk_02042600* q = data_020f361c;
-    return ((Unk_ov003_02106e70_Profile*)q->unk_04[q->unk_02 * 3].unk_00)->unk_2D;
+    SaveTables* q = saveTables;
+    return ((Unk_ov003_02106e70_Profile*)q->tables[q->profile * 3].table)->unk_2D;
 }
 
 Unk_ov003_02106e70::Unk_ov003_02106e70() : Unk_ov003_02112a20(0x4b), unk_64(-1), unk_68(0) {}

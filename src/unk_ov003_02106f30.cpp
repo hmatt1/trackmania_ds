@@ -350,8 +350,8 @@ void Unk_ov003_021083cc::func_021072f8() {
         unk_58 = 3;
         return;
     }
-    Unk_02042600* q = data_020f361c;
-    data_020f35ec->vf14(0, 0, ((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00)->unk_2D, 0, 0);
+    SaveTables* q = saveTables;
+    data_020f35ec->vf14(0, 0, ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_2D, 0, 0);
     for (int i = 0; i < 4; i++) {
         unk_C0[i]->func_0208c4d8(0);
         unk_C0[i]->unk_53 = 0;

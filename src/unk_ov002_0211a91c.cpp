@@ -215,7 +215,7 @@ struct Unk_020b39f4 {
 
 extern "C" {
 extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_020ffd2c* data_020ffd2c;
+extern Progression* progression;
 extern Unk_020ffc08* data_020ffc08;
 
 Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
@@ -226,8 +226,8 @@ Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 u32 func_0208a390(const char* s);
-void func_020bd440(Unk_020ffd2c* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
-void func_020bd480(Unk_020ffd2c* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
+void getPuzzleMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
+void getPlatformMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
 Unk_Ptr<Unk_02090a08> func_020b218c(struct Unk_0212e5c0* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
 void func_ov002_0210e894(Unk_ov002_0210f04c* p);
@@ -528,8 +528,8 @@ void func_ov002_0211d078(Unk_0212e5c0* p) {
 
 void func_ov002_0211cf38(Unk_0212e5c0* p) {
     Unk_020ffc58* g = data_020ffc58;
-    Unk_02042600* sv = data_020f361c;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)sv->unk_04[sv->unk_02 * 3 + 2].unk_00;
+    SaveTables* sv = saveTables;
+    Unk_020cc8b0* rec = (Unk_020cc8b0*)sv->tables[sv->profile * 3 + 2].table;
     s32 mode = g->unk_10;
     if (mode == 2 || mode == 4 || mode == 5) {
         return;
@@ -1044,17 +1044,17 @@ void func_ov002_0211b318(Unk_0212e5c0* p, s32 v) {
 }
 
 void func_ov002_0211ae08(Unk_0212e5c0* p) {
-    Unk_02042600* sv = data_020f361c;
+    SaveTables* sv = saveTables;
     Unk_020ffc58* g = data_020ffc58;
     u8 track;
     u32 diff;
     s32 a, b;
     Unk_020cc8b0* rec;
     s32 mode;
-    Unk_020ffd2c* tracks;
+    Progression* tracks;
     s32 env;
-    tracks = data_020ffd2c;
-    rec = (Unk_020cc8b0*)sv->unk_04[sv->unk_02 * 3 + 2].unk_00;
+    tracks = progression;
+    rec = (Unk_020cc8b0*)sv->tables[sv->profile * 3 + 2].table;
     track = g->unk_2C;
     mode = g->unk_10;
     env = g->unk_20;
@@ -1063,7 +1063,7 @@ void func_ov002_0211ae08(Unk_0212e5c0* p) {
         p->unk_264.func_020b809c();
         p->unk_264.func_020b7f40(rec->func_020cbed0(mode, diff, track));
         s32 a, b, c;
-        func_020bd480(tracks, &a, &b, &c, mode, diff, track);
+        getPlatformMedalTargets(tracks, &a, &b, &c, mode, diff, track);
         p->unk_264.func_020b7f00(a);
         return;
     }
@@ -1075,7 +1075,7 @@ void func_ov002_0211ae08(Unk_0212e5c0* p) {
             p->unk_1AC.unk_60.func_0210e918(1);
         }
         s32 a, b, c;
-        func_020bd440(tracks, &a, &b, &c, mode, diff, track);
+        getPuzzleMedalTargets(tracks, &a, &b, &c, mode, diff, track);
         s32 v = a;
         if (p->unk_1A4 == 2) {
             v = b;

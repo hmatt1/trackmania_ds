@@ -122,8 +122,8 @@ static inline const char* Unk_020b536c_text(const char* name) {
 }
 
 static inline const char* Unk_020b536c_name(int i) {
-    Unk_02042600* t = data_020f361c;
-    return ((Unk_020b00a4*)t->unk_04[t->unk_02 * 3].unk_00)->unk_38[i];
+    SaveTables* t = saveTables;
+    return ((Unk_020b00a4*)t->tables[t->profile * 3].table)->unk_38[i];
 }
 
 static inline fx32 Unk_020b536c_div(fx32 a, fx32 b) {
@@ -325,8 +325,8 @@ void Unk_020b7068::func_020b5b8c(int sel) {
         last = n;
     }
     s32 row = 0;
-    Unk_02042600* t = data_020f361c;
-    Unk_020b00a4* rec = (Unk_020b00a4*)t->unk_04[t->unk_02 * 3].unk_00;
+    SaveTables* t = saveTables;
+    Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
     for (; first < last; first++) {
         unk_23C[row] = v[first].unk_04;
         unk_21C[v[first].unk_04] = row;
@@ -419,8 +419,8 @@ void Unk_020b7068::setName(int i) {
 
 void Unk_020b7068::func_020b58cc(int i) {
     char buf[256];
-    Unk_02042600* t = data_020f361c;
-    Unk_020b00a4* rec = (Unk_020b00a4*)t->unk_04[t->unk_02 * 3].unk_00;
+    SaveTables* t = saveTables;
+    Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
     func_0208a344(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), rec->unk_38[i]);
     unk_16C->func_0208fbfc(buf);
     unk_170->func_0208fbfc(buf);

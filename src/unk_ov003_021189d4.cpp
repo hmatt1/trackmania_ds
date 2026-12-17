@@ -4,7 +4,7 @@
 // The shop's skin lists: three classes derived from Unk_ov003_0211e1b0 (src/unk_ov003_0211e1b0.h), one per car,
 // which 0x02042b70 creates (src/unk_02042a10.cpp): Unk_ov003_02119000 (index 0x81, car 0), Unk_ov003_02118df8 (0x82,
 // car 1) and Unk_ov003_02118bf0 (0x83, car 2). The constructor sets the car (unk_E8); vf25 adds the car's skins
-// (data_020ffd2c's skins whose unk_04 is the car, the base's vf28 of kind 2) and goes back to 0x7c; vf27 is the title
+// (progression's skins whose car is the list's, the base's vf28 of kind 2) and goes back to 0x7c; vf27 is the title
 // "ShopSkinsButton". vf17 makes the next car the menu state's and goes to its list; vf18 goes to a block list
 // (0x7e..0x80).
 // The object starts with the copies of the inline functions (the three vf27, then Unk_ov003_0211e1b0's vf10 and vf11,
@@ -36,7 +36,7 @@ extern "C" {
 extern Unk_027e0c00* data_027e0c00;
 
 void func_0209763c(int a, int b, int c, int d);
-Unk_020ffd2c_Skin* func_020bcd48(Unk_020ffd2c* s, s32 i);
+SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 
 // data_027e0c00's functions (overlay 3, ARM)
 void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
@@ -84,9 +84,9 @@ Unk_ov003_02119000::~Unk_ov003_02119000() {}
 void Unk_ov003_02119000::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7c;
-    s32 n = data_020ffd2c->unk_67C;
+    s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
-        if (func_020bcd48(data_020ffd2c, i)->unk_04 == 0) {
+        if (getSkinShopEntry(progression, i)->car == 0) {
             vf28(items, 2, i);
         }
     }
@@ -112,9 +112,9 @@ Unk_ov003_02118df8::~Unk_ov003_02118df8() {}
 void Unk_ov003_02118df8::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7c;
-    s32 n = data_020ffd2c->unk_67C;
+    s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
-        if (func_020bcd48(data_020ffd2c, i)->unk_04 == 1) {
+        if (getSkinShopEntry(progression, i)->car == 1) {
             vf28(items, 2, i);
         }
     }
@@ -140,9 +140,9 @@ Unk_ov003_02118bf0::~Unk_ov003_02118bf0() {}
 void Unk_ov003_02118bf0::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7c;
-    s32 n = data_020ffd2c->unk_67C;
+    s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
-        if (func_020bcd48(data_020ffd2c, i)->unk_04 == 2) {
+        if (getSkinShopEntry(progression, i)->car == 2) {
             vf28(items, 2, i);
         }
     }

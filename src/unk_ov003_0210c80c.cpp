@@ -76,8 +76,8 @@ static Unk_Vec2 data_ov003_02126e38(FX32_CONST(128), FX32_CONST(25));
 
 // The third save table (as in src/unk_ov003_02100c3c.cpp).
 static inline Unk_020cc8b0* Unk_ov003_0210c80c_rec() {
-    Unk_02042600* q = data_020f361c;
-    return (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
+    SaveTables* q = saveTables;
+    return (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
 }
 
 // A text by its name.

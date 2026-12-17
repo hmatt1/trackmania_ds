@@ -23,15 +23,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The record of the current profile (Unk_02042600::unk_04[unk_02 * 3].unk_00); only what this file reads.
-// REVISIT: which of the Unk_02042710 classes this is is not known (0x020b00a4's is 0xa8 bytes); read through a cast.
+// The record of the current profile (SaveTables::tables[profile * 3].table); only what this file reads.
+// REVISIT: which of the SaveTable classes this is is not known (0x020b00a4's is 0xa8 bytes); read through a cast.
 struct Unk_020942c0_Rec {
     u8 unk_00[0xa4];
     u32 unk_A4;
 };
 
 extern "C" {
-int func_020bd234(Unk_020ffd2c* p, int a, s32 b, u8 c, s32 d);
+int isLocked(Progression* p, int a, s32 b, u8 c, s32 d);
 s32 func_020af8a8(Unk_020942c0_Rec* p, s32 a);
 }
 
@@ -90,8 +90,8 @@ void func_02094c78(Unk_020ffc58* p, s32 a, s32 b, s32 c, s32 d);
 }
 
 static inline Unk_020942c0_Rec* rec() {
-    Unk_02042600* t = data_020f361c;
-    return (Unk_020942c0_Rec*)t->unk_04[t->unk_02 * 3].unk_00;
+    SaveTables* t = saveTables;
+    return (Unk_020942c0_Rec*)t->tables[t->profile * 3].table;
 }
 
 Unk_020ffc58::Unk_020ffc58() {
@@ -175,7 +175,7 @@ extern "C" void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s3
     s32 time;
     s32 picked[3];
     char buf[200];
-    Unk_02042600* t;
+    SaveTables* t;
     Unk_020942c0_Rec* rp;
 
     func_02094c14(p);
@@ -195,9 +195,9 @@ extern "C" void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s3
             d = 1;
             time = 0;
             func_02093890(p, buf, &c, &d, &lap, &time);
-            t = data_020f361c;
-            d = ((Unk_020942c0_Rec*)t->unk_04[t->unk_02 * 3].unk_00)->unk_A4;
-            rp = (Unk_020942c0_Rec*)t->unk_04[t->unk_02 * 3].unk_00;
+            t = saveTables;
+            d = ((Unk_020942c0_Rec*)t->tables[t->profile * 3].table)->unk_A4;
+            rp = (Unk_020942c0_Rec*)t->tables[t->profile * 3].table;
             rp->unk_A4++;
             if (rp->unk_A4 > 2) {
                 rp->unk_A4 = 0;
@@ -248,7 +248,7 @@ extern "C" void func_02093d14(Unk_020ffc58* p) {
     s32 env;
     u8 num;
     s32 i;
-    Unk_020ffd2c* s;
+    Progression* s;
     s32 x;
     s32 n;
     s32 j;
@@ -261,14 +261,14 @@ extern "C" void func_02093d14(Unk_020ffc58* p) {
     s32 picked[3];
     char buf[200];
 
-    s = data_020ffd2c;
+    s = progression;
     for (i = 0; i < 90; i++) {
         u8 v = p->unk_3C[i];
         if (v != 0xff) {
             diff = v / 15;
             env = (v - diff * 15) / 5;
             num = v - (diff * 15 + env * 5);
-            if (func_020bd234(s, 1, diff, num, env) == 0) {
+            if (isLocked(s, 1, diff, num, env) == 0) {
                 p->unk_3C[i] = 0xff;
                 break;
             }
@@ -337,13 +337,13 @@ extern "C" void func_02093c44(Unk_020ffc58* p) {
 
 extern "C" BOOL func_02093b8c(Unk_020ffc58* p) {
     s32 i;
-    Unk_020ffd2c* s = data_020ffd2c;
+    Progression* s = progression;
     for (i = 0; i < 90; i++) {
         u8 v = p->unk_3C[i];
         if (v != 0xff) {
             s32 diff = v / 15;
             s32 env = (v - diff * 15) / 5;
-            if (func_020bd234(s, 1, diff, v - (diff * 15 + env * 5), env) == 0) {
+            if (isLocked(s, 1, diff, v - (diff * 15 + env * 5), env) == 0) {
                 return TRUE;
             }
         }

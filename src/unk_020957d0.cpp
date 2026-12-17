@@ -43,9 +43,9 @@ void Unk_02095884::vf3(int arg) {
     if (arg == 0x23) {
         func_0209763c(3, 0, 1, 3);
     } else if (arg == 0x55) {
-        Unk_02042600* tables = data_020f361c;
+        SaveTables* tables = saveTables;
         if (tables->unk_01 != 0) {
-            Unk_020957d4_Rec* rec = (Unk_020957d4_Rec*)tables->unk_04[tables->unk_02 * 3].unk_00;
+            Unk_020957d4_Rec* rec = (Unk_020957d4_Rec*)tables->tables[tables->profile * 3].table;
             func_0203d324(data_020f35d0, rec->unk_23, 0xc00, 1);
         }
         if (data_020ffbe0->unk_00 != data_020ffbe0->unk_0C) {

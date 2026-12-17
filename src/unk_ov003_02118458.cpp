@@ -4,7 +4,7 @@
 // The shop's block lists: three classes derived from the main module's Unk_020d0734 (src/unk_020d0734.h), one per
 // environment, which 0x02042b70 creates (src/unk_02042a10.cpp): Unk_ov003_021189b4 (index 0x7e, the stadium's
 // blocks), Unk_ov003_021187ec (0x7f, the desert's) and Unk_ov003_02118624 (0x80, the rally's). The constructor sets
-// the environment (unk_E8); vf25 adds the environment's blocks (data_020ffd2c's count, the base's vf28 of kind 1)
+// the environment (unk_E8); vf25 adds the environment's blocks (progression's count, the base's vf28 of kind 1)
 // and goes back to the shop's environment menu (0x7b); vf27 is the title "ShopBlocksButton". vf17 makes the next
 // environment the menu state's and goes to its block list; vf18 goes to the screen 0x84..0x86 of the same
 // environment.
@@ -83,7 +83,7 @@ Unk_ov003_021189b4::~Unk_ov003_021189b4() {}
 void Unk_ov003_021189b4::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7b;
-    s32 n = data_020ffd2c->unk_4E8[0];
+    s32 n = progression->blockCounts[0];
     for (int i = 0; i < n; i++) {
         vf28(items, 1, i);
     }
@@ -109,7 +109,7 @@ Unk_ov003_021187ec::~Unk_ov003_021187ec() {}
 void Unk_ov003_021187ec::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7b;
-    s32 n = data_020ffd2c->unk_4E8[1];
+    s32 n = progression->blockCounts[1];
     for (int i = 0; i < n; i++) {
         vf28(items, 1, i);
     }
@@ -135,7 +135,7 @@ Unk_ov003_02118624::~Unk_ov003_02118624() {}
 void Unk_ov003_02118624::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_ov003_02118444::vf25(items, p);
     p->unk_04 = 0x7b;
-    s32 n = data_020ffd2c->unk_4E8[2];
+    s32 n = progression->blockCounts[2];
     for (int i = 0; i < n; i++) {
         vf28(items, 1, i);
     }

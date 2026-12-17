@@ -156,7 +156,7 @@ void func_0208a388(char* dst, const char* src);
 void func_02090c14(Unk_0208b3b8* g, u8 cell);
 const char* func_02094bb4(Unk_020ffc58* m);
 const char* func_02094c00(Unk_020ffc58* m);
-u8 func_020bce30(Unk_020ffd2c* p, s32 a, u32 id);
+u8 isBlockLocked(Progression* p, s32 a, u32 id);
 // REVISIT: Unk_02090a08::func_02090060 returns Unk_0203fb84_T<Unk_0208e034> (whose release() caches ptr before refCount--),
 // whereas src/unk_0208a960.h declares it returning Unk_Ptr<Unk_0208e034> (which reloads ptr from the stack in Thumb).
 Unk_0203fb84_T<Unk_0208e034> _ZN12Unk_02090a0813func_02090060Em(Unk_02090a08* self, u32 id);
@@ -380,8 +380,8 @@ Unk_ov002_0212e240::Unk_ov002_0212e240()
     for (int i = 0; i < 5; i++) {
         unk_118[i] = 0;
     }
-    Unk_02042600* s = data_020f361c;
-    unk_03C = ((Unk_020b00a4*)s->unk_04[s->unk_02 * 3].unk_00)->unk_0C == 0;
+    SaveTables* s = saveTables;
+    unk_03C = ((Unk_020b00a4*)s->tables[s->profile * 3].table)->unk_0C == 0;
 }
 
 Unk_ov002_0212e240::~Unk_ov002_0212e240() {
@@ -556,7 +556,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         p->unk_000->func_02098e98(109, 0, 1);
         break;
     case 16:
-        if (data_020ffd2c->unk_04 != 0) {
+        if (progression->cheats != 0) {
             Unk_ov002_02101cd0_playSound2C();
             break;
         }
@@ -682,10 +682,10 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         func_ov002_02101e68(p, 0, 0);
         p->unk_0D8.ptr->func_0208c4d8(0);
         BOOL busy = func_ov002_02124d00(data_ov002_0212e674);
-        Unk_020ffd2c* prog = data_020ffd2c;
+        Progression* prog = progression;
         BOOL locked = 0;
         if (data_020ffc58->unk_10 != 7) {
-            locked = func_020bce30(prog, m->unk_20, piece);
+            locked = isBlockLocked(prog, m->unk_20, piece);
         }
         if (!(busy || locked) || prog->unk_00 != 0) {
             p->unk_12C = piece;
@@ -1397,7 +1397,7 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
             p->unk_118[4]->func_0208c4d8(0);
         }
     }
-    Unk_020ffd2c* prog = data_020ffd2c;
+    Progression* prog = progression;
     for (; i < end; i++) {
         int idx = i + offset;
         s16 piece = folder->unk_14[idx];
@@ -1410,7 +1410,7 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
                 p->unk_0B0[i].ptr->func_0208c4d8(1);
                 locked = 0;
                 if (data_020ffc58->unk_10 != 7) {
-                    locked = func_020bce30(prog, data_020ffc58->unk_20, (u8)folder->unk_14[idx]);
+                    locked = isBlockLocked(prog, data_020ffc58->unk_20, (u8)folder->unk_14[idx]);
                 }
                 if (locked) {
                     p->unk_0B0[i].ptr->unk_70 = Unk_020069b8_T<Unk_020f360c>((const char*)0);
@@ -1420,7 +1420,7 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
             }
             locked = 0;
             if (data_020ffc58->unk_10 != 7) {
-                locked = func_020bce30(data_020ffd2c, data_020ffc58->unk_20, (u8)folder->unk_14[idx]);
+                locked = isBlockLocked(progression, data_020ffc58->unk_20, (u8)folder->unk_14[idx]);
             }
             p->unk_088[i].ptr->func_0208c4d8(locked != 0);
             if (data_020ffc58->unk_10 == 7) {

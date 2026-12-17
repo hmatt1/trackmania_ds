@@ -5,7 +5,7 @@
 // (func_ov003_021196f4: its number unk_E8, its kind unk_EC (0 a track, 1 a block of the current environment, 2 a skin)
 // and its name unk_F0). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
 // the price; vf25 makes "YesButtonText" and "NoButtonText", both back to the list (unk_10); vf23 on yes buys: clears
-// the thing's flag in the profile's flags (func_020c5a68/88/48) and takes the price from its coins (func_020cc1c0).
+// the thing's flag in the profile's flags (setTrackLock/88/48) and takes the price from its coins (func_020cc1c0).
 // vf3, entered from one of the six lists 0x7e..0x83 (unk_1F0), changes the bottom background to
 // "FrontEnd/Screen/BlankConfirmScreen_1Bit"; vf7 then makes that list rebuild itself.
 // The object is ARM throughout: its functions in the reverse of their order here, the destructor's copies (D0, D1)
@@ -68,10 +68,10 @@ Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int 
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
-// data_020ffd2c's records by number: a track, a block of an environment, a skin
-Unk_020ffd2c_Track* func_020bcd98(Unk_020ffd2c* s, s32 i);
-Unk_020ffd2c_Block* func_020bce94(Unk_020ffd2c* s, s32 env, s32 i);
-Unk_020ffd2c_Skin* func_020bcd48(Unk_020ffd2c* s, s32 i);
+// progression's records by number: a track, a block of an environment, a skin
+TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
+BlockShopEntry* getBlockShopEntry(Progression* s, s32 env, s32 i);
+SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 
 // data_027e0c00's functions (overlay 3, ARM)
 s32 func_ov003_0211bd10(Unk_027e0c00* o);
@@ -100,7 +100,7 @@ struct Unk_ov003_02119e20 : Unk_ov003_0211113c {
 };
 
 // The save tables' records of the current profile: i 1 the flags, 2 the coins.
-#define UNK_OV003_021196DC_REC(q, i) ((q)->unk_04[(q)->unk_02 * 3 + (i)].unk_00)
+#define UNK_OV003_021196DC_REC(q, i) ((q)->tables[(q)->profile * 3 + (i)].table)
 
 Unk_ov003_02119e20::Unk_ov003_02119e20() : Unk_ov003_0211113c(0x79) {}
 
@@ -143,7 +143,7 @@ void Unk_ov003_02119e20::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_ov003_0211113c::vf8(a, b);
     const char* title;
     u16 price;
-    Unk_020ffd2c* s = data_020ffd2c;
+    Progression* s = progression;
     switch (func_ov003_0211bd10(data_027e0c00)) {
     case 0:
         title = "EnvironmentStadiumTitle";
@@ -162,11 +162,11 @@ void Unk_ov003_02119e20::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     price = 0;
     u32 kind = unk_EC & 7;
     if (kind == 0) {
-        price = func_020bcd98(s, unk_E8)->unk_02;
+        price = getTrackShopEntry(s, unk_E8)->price;
     } else if (kind == 1) {
-        price = func_020bce94(s, func_ov003_0211bd10(data_027e0c00), unk_E8)->unk_00;
+        price = getBlockShopEntry(s, func_ov003_0211bd10(data_027e0c00), unk_E8)->price;
     } else if (kind == 2) {
-        price = func_020bcd48(s, unk_E8)->unk_02;
+        price = getSkinShopEntry(s, unk_E8)->price;
     }
     Unk_020ffbe0* t = data_020ffbe0;
     char buf[100];
@@ -187,21 +187,21 @@ void Unk_ov003_02119e20::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
 
 BOOL Unk_ov003_02119e20::vf23(int i) {
     if (i == 0) {
-        Unk_02042600* q = data_020f361c;
+        SaveTables* q = saveTables;
         Unk_020cc8b0* coins = (Unk_020cc8b0*)UNK_OV003_021196DC_REC(q, 2);
-        Unk_020c5cdc* flags = (Unk_020c5cdc*)UNK_OV003_021196DC_REC(q, 1);
-        Unk_020ffd2c* s = data_020ffd2c;
+        ShopLocks* flags = (ShopLocks*)UNK_OV003_021196DC_REC(q, 1);
+        Progression* s = progression;
         u32 kind = unk_EC & 7;
         if (kind == 0) {
-            flags->func_020c5a68(unk_E8, 0);
-            coins->func_020cc1c0((u16)func_020bcd98(s, unk_E8)->unk_02);
+            flags->setTrackLock(unk_E8, 0);
+            coins->func_020cc1c0((u16)getTrackShopEntry(s, unk_E8)->price);
         } else if (kind == 1) {
-            Unk_020ffd2c_Block* b = func_020bce94(s, func_ov003_0211bd10(data_027e0c00), unk_E8);
-            flags->func_020c5a88(func_ov003_0211bd10(data_027e0c00), unk_E8, 0);
-            coins->func_020cc1c0((u16)b->unk_00);
+            BlockShopEntry* b = getBlockShopEntry(s, func_ov003_0211bd10(data_027e0c00), unk_E8);
+            flags->setBlockLock(func_ov003_0211bd10(data_027e0c00), unk_E8, 0);
+            coins->func_020cc1c0((u16)b->price);
         } else if (kind == 2) {
-            flags->func_020c5a48(unk_E8, 0);
-            coins->func_020cc1c0((u16)func_020bcd48(s, unk_E8)->unk_02);
+            flags->setSkinLock(unk_E8, 0);
+            coins->func_020cc1c0((u16)getSkinShopEntry(s, unk_E8)->price);
         }
     }
     return TRUE;

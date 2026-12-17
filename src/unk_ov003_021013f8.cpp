@@ -53,10 +53,10 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 void func_0208a388(char* dst, const char* src);
 
 // the progression tables' (src/unk_020bc444.cpp)
-void func_020bd4dc(Unk_020ffd2c* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
-BOOL func_020bd234(Unk_020ffd2c* p, s32 mode, s32 a, s32 b, s32 c);
-void func_020bd440(Unk_020ffd2c* t, s32* a, s32* b, s32* c, s32 mode, s32 x, s32 y);
-void func_020bd480(Unk_020ffd2c* t, u32* a, u32* b, u32* c, s32 mode, s32 x, s32 y);
+void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
+BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
+void getPuzzleMedalTargets(Progression* t, s32* a, s32* b, s32* c, s32 mode, s32 x, s32 y);
+void getPlatformMedalTargets(Progression* t, u32* a, u32* b, u32* c, s32 mode, s32 x, s32 y);
 
 // the names of the environments, difficulties and ghosts (src/unk_02093890.cpp)
 const char* func_02094b80(s32 n);
@@ -230,17 +230,17 @@ void Unk_ov003_02103314::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
 void Unk_ov003_02103314::func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i) {
     u32 next = vf28();
     Unk_027e0c00* o = data_027e0c00;
-    Unk_020ffd2c* g = data_020ffd2c;
+    Progression* g = progression;
     // REVISIT: the first name written as the row's offset and the others as rows: the ROM forms the address at each
     // use and shares only the multiply; written alike, the three were one value. What the original had is not known.
     func_ov003_021021c4((char*)unk_E8 + i * 30, 30, func_ov003_0211bd20(o), func_ov003_0211bd00(o), i, func_ov003_0211bd10(o));
-    if (func_020bd234(g, func_ov003_0211bd20(o), func_ov003_0211bd00(o), i, func_ov003_0211bd10(o))) {
+    if (isLocked(g, func_ov003_0211bd20(o), func_ov003_0211bd00(o), i, func_ov003_0211bd10(o))) {
         items->push_back(Unk_020d1c4c(unk_E8[i], 0x95, 2, 0, 0, 0));
         return;
     }
     Unk_020d1c4c item(unk_E8[i], next, 2, 0, 0, 0);
-    Unk_02042600* q = data_020f361c;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
+    SaveTables* q = saveTables;
+    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
     u8 r = rec->func_020cbfa8(func_ov003_0211bd20(o), func_ov003_0211bd10(o), func_ov003_0211bd00(o), i);
     int m = 0;
     if (r & 1) {
@@ -284,8 +284,8 @@ void Unk_ov003_02103314::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     a.ptr->func_0209073c(func_0208f868(title.ptr));
     Unk_020ffcac* c3 = data_020ffcac;
     a.ptr->func_0209073c(func_020acaec(c3, func_021022a4()));
-    Unk_02042600* q = data_020f361c;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
+    SaveTables* q = saveTables;
+    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
     func_ov003_02111978(this, b, rec->func_020cc164(2, func_ov003_0211bd20(o)),
                         rec->func_020cc164(1, func_ov003_0211bd20(o)), rec->func_020cc164(0, func_ov003_0211bd20(o)),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
@@ -471,7 +471,7 @@ void Unk_ov003_02103314::vf16() {
 
 void Unk_ov003_02103314::vf18() {
     Unk_027e0c00* o = data_027e0c00;
-    Unk_020ffd2c* g = data_020ffd2c;
+    Progression* g = progression;
     s32 d = func_ov003_0211bd00(o);
     int tries = 0;
     int max = 4;
@@ -486,14 +486,14 @@ void Unk_ov003_02103314::vf18() {
         if (++d > max) {
             d = 0;
         }
-    } while (func_020bd234(g, func_ov003_0211bd20(o), d, 0, func_ov003_0211bd10(o)));
+    } while (isLocked(g, func_ov003_0211bd20(o), d, 0, func_ov003_0211bd10(o)));
     func_ov003_0211bd08(o, d);
     vf13(unk_04, 0, 0, 0, 1);
 }
 
 void Unk_ov003_02103314::vf17() {
     Unk_027e0c00* o = data_027e0c00;
-    Unk_020ffd2c* g = data_020ffd2c;
+    Progression* g = progression;
     if (func_ov003_0211bd20(o) == 1) {
         s32 env = func_ov003_0211bd10(o);
         int tries = 0;
@@ -505,7 +505,7 @@ void Unk_ov003_02103314::vf17() {
             if (++env >= 3) {
                 env = 0;
             }
-        } while (func_020bd234(g, func_ov003_0211bd20(o), func_ov003_0211bd00(o), 0, env));
+        } while (isLocked(g, func_ov003_0211bd20(o), func_ov003_0211bd00(o), 0, env));
         func_ov003_0211bd18(o, env);
         vf13(unk_04, 0, 0, 0, 1);
     }
@@ -538,8 +538,8 @@ void Unk_ov003_02103314::vf30() {
     const char* level;
     const char* locked;
     const char* medals;
-    Unk_020ffd2c* g;
-    g = data_020ffd2c;
+    Progression* g;
+    g = progression;
     o = data_027e0c00;
     d = func_ov003_0211bd00(o);
     if (d == 0) {
@@ -555,7 +555,7 @@ void Unk_ov003_02103314::vf30() {
     } else if (d == 5) {
         level = "DifficultyInsaneButton";
     }
-    func_020bd4dc(g, &a, &b, &c, func_ov003_0211bd20(o), d, 0, 0);
+    getRequiredMedals(g, &a, &b, &c, func_ov003_0211bd20(o), d, 0, 0);
     switch (func_ov003_0211bd20(o)) {
     case 1:
         locked = "LockedRaceMessage";
@@ -683,15 +683,15 @@ extern "C" void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int
 
 void Unk_ov003_02103314::func_02102000() {
     Unk_027e0c00* o = data_027e0c00;
-    Unk_02042600* q = data_020f361c;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
-    Unk_020ffd2c* g = data_020ffd2c;
+    SaveTables* q = saveTables;
+    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
+    Progression* g = progression;
     s32 diff = func_ov003_0211bd00(o);
     s32 env = func_ov003_0211bd10(o);
     s32 n = func_ov003_02102278(func_ov003_0211bd20(o), func_ov003_0211bd00(o));
     for (u32 i = 0; (int)i < n; i++) {
         if (func_ov003_0211bd20(o) == 8) {
-            func_020bd480(g, &unk_180[i].unk_14, &unk_180[i].unk_18, &unk_180[i].unk_1C, 8, diff, i);
+            getPlatformMedalTargets(g, &unk_180[i].unk_14, &unk_180[i].unk_18, &unk_180[i].unk_1C, 8, diff, i);
             unk_180[i].unk_20 = rec->func_020cbed0(8, diff, (u8)i);
         } else if (func_ov003_0211bd20(o) == 1) {
             unk_180[i].unk_00 = func_02101f5c(env, diff, (u8)i, 2);
@@ -699,7 +699,7 @@ void Unk_ov003_02103314::func_02102000() {
             unk_180[i].unk_08 = func_02101f5c(env, diff, (u8)i, 0);
             unk_180[i].unk_0C = rec->func_020cbf78(env, diff, i);
         } else if (func_ov003_0211bd20(o) == 7) {
-            func_020bd440(g, &unk_180[i].unk_00, &unk_180[i].unk_04, &unk_180[i].unk_08, 7, diff, (u8)i);
+            getPuzzleMedalTargets(g, &unk_180[i].unk_00, &unk_180[i].unk_04, &unk_180[i].unk_08, 7, diff, (u8)i);
             unk_180[i].unk_0C = rec->func_020cbe50(diff, (u8)i);
         }
     }

@@ -60,7 +60,7 @@ void Unk_ov003_02112d48::vf3(int arg) {
     s32 diff;
     s32 count;
     Unk_020ffc58* g = data_020ffc58;
-    Unk_02042600* t = data_020f361c;
+    SaveTables* t = saveTables;
     s32 a = func_ov003_0211bcf0(o);
     env = func_ov003_0211bd10(o);
     diff = func_ov003_0211bd00(o);
@@ -112,7 +112,7 @@ void Unk_ov003_02112d48::vf3(int arg) {
         switch (func_ov003_0211bd20(o)) {
         case 4:
         case 5: {
-            Unk_020b00a4* rec = (Unk_020b00a4*)t->unk_04[t->unk_02 * 3].unk_00;
+            Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
             s32 k = rec->unk_A4++;
             if ((u32)rec->unk_A4 > 2) {
                 rec->unk_A4 = 0;

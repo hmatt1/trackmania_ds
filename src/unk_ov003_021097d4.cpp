@@ -106,7 +106,7 @@ void Unk_ov003_02109ab4::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
 }
 
 BOOL Unk_ov003_02109ab4::vf24() {
-    if (data_020f361c->func_02041c40()) {
+    if (saveTables->isDirty()) {
         func_0209763c(5, 1, 0, 3);
         vf13(0x55, 2, 0, 0, 1);
         return FALSE;

@@ -69,8 +69,8 @@ static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(90)};
 
 // The player's profile.
 static inline Unk_020b00a4* Unk_ov003_02109ad4_profile() {
-    Unk_02042600* q = data_020f361c;
-    return (Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00;
+    SaveTables* q = saveTables;
+    return (Unk_020b00a4*)q->tables[q->profile * 3].table;
 }
 
 // The id of the node the pad is on (-1: none), the node released at once.

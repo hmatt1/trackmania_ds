@@ -60,8 +60,8 @@ Unk_ov003_02100c24::Unk_ov003_02100c24() : Unk_ov003_0211113c(0x87) {}
 void Unk_ov003_02100c24::vf5(int arg) {
     Unk_ov003_0211113c::vf5(arg);
     if (arg == 8) {
-        Unk_02042600* q = data_020f361c;
-        func_ov003_0211cbfc(((Unk_ov003_02100bfc_Profile*)q->unk_04[q->unk_02 * 3].unk_00)->unk_2D);
+        SaveTables* q = saveTables;
+        func_ov003_0211cbfc(((Unk_ov003_02100bfc_Profile*)q->tables[q->profile * 3].table)->unk_2D);
     }
 }
 
@@ -85,7 +85,7 @@ void Unk_ov003_02100c24::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 }
 
 BOOL Unk_ov003_02100c24::vf24() {
-    if (data_020f361c->func_02041c40()) {
+    if (saveTables->isDirty()) {
         func_0209763c(5, 1, 0, 3);
         vf13(0x55, 2, 0, 0, 1);
         return FALSE;

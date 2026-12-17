@@ -1,10 +1,10 @@
 // 0x020bc444..0x020bd5f8 (.text), 0x020db574..0x020db5ac (.rodata), 0x020e324c..0x020e33d0 (.data), 0x020ffd2c
 // (.bss): one translation unit, Thumb code.
 //
-// The progression and shop tables (Unk_020ffd2c, src/unk_02042600.h; data_020ffd2c, made by src/unk_0203df5c.cpp):
+// The progression and shop tables (Progression, src/unk_02042600.h; progression, made by src/unk_0203df5c.cpp):
 // the constructor reads six scripts ("config/PlatformProgression", "RaceProgression", "PuzzleProgression",
 // "BlockShop", "TrackShop", "SkinShop"), a record per entry; the other functions look records up and check them
-// against the save tables (data_020f361c). func_020bc450 gives the index of a ten-character code (0 none).
+// against the save tables (saveTables). findCheat gives the index of a ten-character code (0 none).
 // The functions are in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 #include <nitro/types.h>
@@ -18,25 +18,30 @@
 // ---- the unit ----
 
 // REVISIT: this order of definition gives the ROM's order of the two tables and of their strings in the pool.
-static const char* data_020e3268[] = {"nonenoneno", "TR4KMAN14C", "BL0CKR0K3R", "C4RM3K4N1C",
-                                      "M1LL10N41R", "AK18319970", "AM26041999"};
-static const char* data_020e324c[] = {"practice", "easy", "medium", "hard", "extreme", "bonus", "custom"};
-Unk_020ffd2c* data_020ffd2c;
+// EVIDENCE: cheatCodes: the ten-character names findCheat matches; the name entry (src/unk_ov003_0211c938.cpp) shows
+//   "CheatUnlockMsgTracks" / "Blocks" / "Skins" / "Coppers" for codes 1..4. Was data_020e3268.
+// EVIDENCE: difficultyNames: the names the scripts' difficulty column is matched against (first four characters).
+//   Was data_020e324c.
+static const char* cheatCodes[] = {"nonenoneno", "TR4KMAN14C", "BL0CKR0K3R", "C4RM3K4N1C",
+                                   "M1LL10N41R", "AK18319970", "AM26041999"};
+static const char* difficultyNames[] = {"practice", "easy", "medium", "hard", "extreme", "bonus", "custom"};
+// EVIDENCE: progression: the one Progression (made by src/unk_0203df5c.cpp). Was data_020ffd2c.
+Progression* progression;
 
-static inline Unk_020c5cdc* Unk_020bc444_flags() {
-    Unk_02042600* t = data_020f361c;
-    return (Unk_020c5cdc*)t->unk_04[t->unk_02 * 3 + 1].unk_00;
+static inline ShopLocks* Unk_020bc444_flags() {
+    SaveTables* t = saveTables;
+    return (ShopLocks*)t->tables[t->profile * 3 + 1].table;
 }
 
 static inline Unk_020cc8b0* Unk_020bc444_progress() {
-    Unk_02042600* t = data_020f361c;
-    return (Unk_020cc8b0*)t->unk_04[t->unk_02 * 3 + 2].unk_00;
+    SaveTables* t = saveTables;
+    return (Unk_020cc8b0*)t->tables[t->profile * 3 + 2].table;
 }
 
 // The index of a difficulty's name (its first four characters), 7 if none.
 static inline int Unk_020bc444_difficulty(const char* s) {
     for (int i = 0; i < 7; i++) {
-        if (strncmp(s, data_020e324c[i], 4) == 0) {
+        if (strncmp(s, difficultyNames[i], 4) == 0) {
             return i;
         }
     }
@@ -52,37 +57,40 @@ static void Unk_020bc444_unused(char* buf, const char* a, const char* b, int n) 
 }
 
 extern "C" {
-BOOL func_020bced8(Unk_020ffd2c* p, s32 a, s32 b, s32 c);
-void func_020bcb94(Unk_020ffd2c* p);
-void func_020bca40(Unk_020ffd2c* p);
-void func_020bc8d4(Unk_020ffd2c* p);
-void func_020bc744(Unk_020ffd2c* p);
-void func_020bc5ec(Unk_020ffd2c* p);
-void func_020bc498(Unk_020ffd2c* p);
+BOOL isRaceLocked(Progression* p, s32 a, s32 b, s32 c);
+void loadPlatformProgression(Progression* p);
+void loadRaceProgression(Progression* p);
+void loadPuzzleProgression(Progression* p);
+void loadBlockShop(Progression* p);
+void loadTrackShop(Progression* p);
+void loadSkinShop(Progression* p);
 }
 
-Unk_020ffd2c::Unk_020ffd2c() {
+Progression::Progression() {
     unk_00 = 0;
-    unk_04 = 0;
-    memset(unk_08, 0, sizeof(unk_08));
-    memset(unk_44, 0, sizeof(unk_44));
-    memset(unk_1AC, 0, sizeof(unk_1AC));
-    unk_4E8[0] = 0;
-    unk_4E8[1] = 0;
-    unk_4E8[2] = 0;
-    unk_5B4 = 0;
-    unk_67C = 0;
-    func_020bcb94(this);
-    func_020bca40(this);
-    func_020bc8d4(this);
-    func_020bc744(this);
-    func_020bc5ec(this);
-    func_020bc498(this);
+    cheats = 0;
+    memset(platforms, 0, sizeof(platforms));
+    memset(races, 0, sizeof(races));
+    memset(puzzles, 0, sizeof(puzzles));
+    blockCounts[0] = 0;
+    blockCounts[1] = 0;
+    blockCounts[2] = 0;
+    trackCount = 0;
+    skinCount = 0;
+    loadPlatformProgression(this);
+    loadRaceProgression(this);
+    loadPuzzleProgression(this);
+    loadBlockShop(this);
+    loadTrackShop(this);
+    loadSkinShop(this);
 }
 
 extern "C" {
 
-void func_020bd4dc(Unk_020ffd2c* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c) {
+// EVIDENCE: getRequiredMedals: the gold, silver, bronze medals needed for a level (mode 8 platform, 1 race, 7 puzzle);
+//   the difficulty menu prints them in "LockedRequirementBronzeSilverGold" (src/unk_ov003_021037c0.cpp vf29).
+//   Was func_020bd4dc.
+void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c) {
     if (a == 6) {
         *x = 0;
         *y = 0;
@@ -91,24 +99,24 @@ void func_020bd4dc(Unk_020ffd2c* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32
     }
     switch (mode) {
     case 8: {
-        Unk_020ffd2c_Platform* r = p->unk_08[b + a * 3];
-        *x = r->unk_02[0];
-        *y = r->unk_02[1];
-        *z = r->unk_02[2];
+        PlatformProgressionEntry* r = p->platforms[b + a * 3];
+        *x = r->medals[0];
+        *y = r->medals[1];
+        *z = r->medals[2];
         return;
     }
     case 1: {
-        Unk_020ffd2c_Race* r = p->unk_44[b + (a * 15 + c * 5)];
-        *x = r->unk_03[0];
-        *y = r->unk_03[1];
-        *z = r->unk_03[2];
+        RaceProgressionEntry* r = p->races[b + (a * 15 + c * 5)];
+        *x = r->requiredMedals[0];
+        *y = r->requiredMedals[1];
+        *z = r->requiredMedals[2];
         return;
     }
     case 7: {
-        Unk_020ffd2c_Puzzle* r = p->unk_1AC[b + a * 3];
-        *x = r->unk_02[0];
-        *y = r->unk_02[1];
-        *z = r->unk_02[2];
+        PuzzleProgressionEntry* r = p->puzzles[b + a * 3];
+        *x = r->requiredMedals[0];
+        *y = r->requiredMedals[1];
+        *z = r->requiredMedals[2];
         return;
     }
     }
@@ -117,13 +125,15 @@ void func_020bd4dc(Unk_020ffd2c* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32
     *z = 0;
 }
 
-void func_020bd480(Unk_020ffd2c* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b) {
+// EVIDENCE: getPlatformMedalTargets: the result screen calls its outputs gold, silver, bronze and grades the run against
+//   them (src/unk_020bdbf0.cpp 0x020c0664). Was func_020bd480.
+void getPlatformMedalTargets(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b) {
     if (mode == 8) {
         if (a != 6) {
-            Unk_020ffd2c_Platform* r = p->unk_08[b + a * 3];
-            *x = r->unk_02[3];
-            *y = r->unk_02[4];
-            *z = r->unk_02[5];
+            PlatformProgressionEntry* r = p->platforms[b + a * 3];
+            *x = r->medals[3];
+            *y = r->medals[4];
+            *z = r->medals[5];
         } else {
             Unk_02093828 rec;
             data_020ffdc8->func_020d199c(b, &rec);
@@ -134,12 +144,13 @@ void func_020bd480(Unk_020ffd2c* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32
     }
 }
 
-void func_020bd440(Unk_020ffd2c* p, s32* x, s32* y, s32* z, s32 mode, s32 a, s32 b) {
+// EVIDENCE: getPuzzleMedalTargets: as getPlatformMedalTargets, for puzzles (0x020c0604). Was func_020bd440.
+void getPuzzleMedalTargets(Progression* p, s32* x, s32* y, s32* z, s32 mode, s32 a, s32 b) {
     if (mode == 7) {
-        Unk_020ffd2c_Puzzle* r = p->unk_1AC[b + a * 3];
-        *x = r->unk_08;
-        *y = r->unk_0C;
-        *z = r->unk_10;
+        PuzzleProgressionEntry* r = p->puzzles[b + a * 3];
+        *x = r->goldTarget;
+        *y = r->silverTarget;
+        *z = r->bronzeTarget;
     } else {
         *x = 0;
         *y = 0;
@@ -147,18 +158,20 @@ void func_020bd440(Unk_020ffd2c* p, s32* x, s32* y, s32* z, s32 mode, s32 a, s32
     }
 }
 
-u16 func_020bd368(Unk_020ffd2c* p, s32 mode, s32 a, s32 b, s32 c, s32 d, s32 e) {
+// EVIDENCE: getCopperReward: the result screen adds its value (cut for lesser medals) to the profile's coppers
+//   (Unk_020cc8b0::func_020cc200, the count the shop prices "%dc" are compared with). Was func_020bd368.
+u16 getCopperReward(Progression* p, s32 mode, s32 a, s32 b, s32 c, s32 d, s32 e) {
     if (a == 6 && mode != 2) {
         return 0;
     }
     switch (mode) {
     case 1:
     case 3:
-        return p->unk_44[b + (a * 15 + c * 5)]->unk_06;
+        return p->races[b + (a * 15 + c * 5)]->coppers;
     case 8:
-        return p->unk_08[b + a * 3]->unk_08;
+        return p->platforms[b + a * 3]->coppers;
     case 7:
-        return p->unk_1AC[b + a * 3]->unk_14;
+        return p->puzzles[b + a * 3]->coppers;
     case 2: {
         u16 t[7][4] = {{5, 15, 20, 25},      {10, 25, 40, 50},     {20, 50, 80, 100}, {30, 75, 120, 150},
                        {40, 100, 160, 200}, {50, 125, 200, 250}, {10, 25, 50, 100}};
@@ -181,44 +194,47 @@ u16 func_020bd368(Unk_020ffd2c* p, s32 mode, s32 a, s32 b, s32 c, s32 d, s32 e) 
     }
 }
 
-static inline BOOL Unk_020bc444_platform(Unk_020ffd2c* p, s32 a, s32 b) {
+static inline BOOL Unk_020bc444_platform(Progression* p, s32 a, s32 b) {
     if (a == 6) {
         return TRUE;
     }
-    if (p->unk_04 & 2) {
+    if (p->cheats & 2) {
         return FALSE;
     }
-    Unk_020ffd2c_Platform* r = p->unk_08[(u32)(b + a * 3)];
+    PlatformProgressionEntry* r = p->platforms[(u32)(b + a * 3)];
     Unk_020cc8b0* q = Unk_020bc444_progress();
-    if (r->unk_02[0] <= q->func_020cc164(0, 8) && r->unk_02[1] <= q->func_020cc164(1, 8) &&
-        r->unk_02[2] <= q->func_020cc164(2, 8)) {
+    if (r->medals[0] <= q->func_020cc164(0, 8) && r->medals[1] <= q->func_020cc164(1, 8) &&
+        r->medals[2] <= q->func_020cc164(2, 8)) {
         return FALSE;
     }
     return TRUE;
 }
 
-static inline BOOL Unk_020bc444_puzzle(Unk_020ffd2c* p, s32 a, s32 b) {
+static inline BOOL Unk_020bc444_puzzle(Progression* p, s32 a, s32 b) {
     if (a == 6) {
         return TRUE;
     }
-    if (p->unk_04 & 2) {
+    if (p->cheats & 2) {
         return FALSE;
     }
-    Unk_020ffd2c_Puzzle* r = p->unk_1AC[(u32)(b + a * 3)];
+    PuzzleProgressionEntry* r = p->puzzles[(u32)(b + a * 3)];
     Unk_020cc8b0* q = Unk_020bc444_progress();
-    if (r->unk_02[0] <= q->func_020cc164(0, 7) && r->unk_02[1] <= q->func_020cc164(1, 7) &&
-        r->unk_02[2] <= q->func_020cc164(2, 7)) {
+    if (r->requiredMedals[0] <= q->func_020cc164(0, 7) && r->requiredMedals[1] <= q->func_020cc164(1, 7) &&
+        r->requiredMedals[2] <= q->func_020cc164(2, 7)) {
         return FALSE;
     }
     return TRUE;
 }
 
-BOOL func_020bd234(Unk_020ffd2c* p, s32 mode, s32 a, s32 b, s32 c) {
+// EVIDENCE: isLocked: TRUE while the profile's medal counts are below the entry's requiredMedals (FALSE with the tracks
+//   cheat); menus lead a locked item to 0x95 / "Locked*Message" (src/unk_ov003_021013f8.cpp, _021037c0.cpp).
+//   Was func_020bd234.
+BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c) {
     switch (mode) {
     case 8:
         return Unk_020bc444_platform(p, a, b);
     case 1:
-        return func_020bced8(p, a, b, c);
+        return isRaceLocked(p, a, b, c);
     case 7:
         return Unk_020bc444_puzzle(p, a, b);
     case 6:
@@ -228,28 +244,30 @@ BOOL func_020bd234(Unk_020ffd2c* p, s32 mode, s32 a, s32 b, s32 c) {
     }
 }
 
-static inline BOOL Unk_020bc444_races(Unk_020ffd2c* p, s32 a, s32 c) {
+static inline BOOL Unk_020bc444_races(Progression* p, s32 a, s32 c) {
     if (a == 6) {
         return data_020ffdc8->func_020d1ad8() == 0;
     }
-    if (p->unk_04 & 2) {
+    if (p->cheats & 2) {
         return FALSE;
     }
     for (int i = 0; i < 5; i++) {
-        if (!func_020bced8(p, a, i, c)) {
+        if (!isRaceLocked(p, a, i, c)) {
             return FALSE;
         }
     }
     return TRUE;
 }
 
-BOOL func_020bcfc4(Unk_020ffd2c* p, s32 mode, s32 a) {
+// EVIDENCE: isDifficultyLocked: every level of the mode's difficulty is locked; the difficulty menu (src/unk_ov003_021037c0.cpp)
+//   leads such a difficulty to 0x95. Was func_020bcfc4.
+BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a) {
     switch (mode) {
     case 8:
         if (a == 6) {
             return TRUE;
         }
-        if (p->unk_04 & 2) {
+        if (p->cheats & 2) {
             return FALSE;
         }
         for (int i = 0; i < 3; i++) {
@@ -267,7 +285,7 @@ BOOL func_020bcfc4(Unk_020ffd2c* p, s32 mode, s32 a) {
         if (a == 6) {
             return TRUE;
         }
-        if (p->unk_04 & 2) {
+        if (p->cheats & 2) {
             return FALSE;
         }
         for (int i = 0; i < 3; i++) {
@@ -280,12 +298,14 @@ BOOL func_020bcfc4(Unk_020ffd2c* p, s32 mode, s32 a) {
     return FALSE;
 }
 
-BOOL func_020bcf84(Unk_020ffd2c* p, s32 unused, s32 a, s32 c) {
-    if (p->unk_04 & 2) {
+// EVIDENCE: isEnvironmentLocked: all five races of the difficulty in the environment are locked; the environment menu
+//   (src/unk_ov003_02100c3c.cpp) leads it to 0x95. Was func_020bcf84.
+BOOL isEnvironmentLocked(Progression* p, s32 unused, s32 a, s32 c) {
+    if (p->cheats & 2) {
         return FALSE;
     }
     for (int i = 0; i < 5; i++) {
-        if (!func_020bced8(p, a, i, c)) {
+        if (!isRaceLocked(p, a, i, c)) {
             return FALSE;
         }
     }
@@ -294,20 +314,22 @@ BOOL func_020bcf84(Unk_020ffd2c* p, s32 unused, s32 a, s32 c) {
 
 // REVISIT: kept out of line only because the ROM's callers call it; how the original did so is not known.
 #pragma auto_inline off
-BOOL func_020bced8(Unk_020ffd2c* p, s32 a, s32 b, s32 c) {
+// EVIDENCE: isRaceLocked: isLocked for a race (difficulty a, race b, environment c); the fifth race of a difficulty is
+//   locked while its TrackShop flag is (ShopLocks::getTrackLock). Was func_020bced8.
+BOOL isRaceLocked(Progression* p, s32 a, s32 b, s32 c) {
     if (a == 6) {
         return TRUE;
     }
-    if (p->unk_04 & 2) {
+    if (p->cheats & 2) {
         return FALSE;
     }
     if (b == 4 && a != 5) {
-        return Unk_020bc444_flags()->func_020c5a7c(a + c * 5);
+        return Unk_020bc444_flags()->getTrackLock(a + c * 5);
     }
-    Unk_020ffd2c_Race* r = p->unk_44[b + (a * 15 + c * 5)];
+    RaceProgressionEntry* r = p->races[b + (a * 15 + c * 5)];
     Unk_020cc8b0* q = Unk_020bc444_progress();
-    if (r->unk_03[0] <= q->func_020cc164(0, 1) && r->unk_03[1] <= q->func_020cc164(1, 1) &&
-        r->unk_03[2] <= q->func_020cc164(2, 1)) {
+    if (r->requiredMedals[0] <= q->func_020cc164(0, 1) && r->requiredMedals[1] <= q->func_020cc164(1, 1) &&
+        r->requiredMedals[2] <= q->func_020cc164(2, 1)) {
         return FALSE;
     }
     return TRUE;
@@ -315,138 +337,151 @@ BOOL func_020bced8(Unk_020ffd2c* p, s32 a, s32 b, s32 c) {
 
 #pragma auto_inline reset
 
-Unk_020ffd2c_Block* func_020bce94(Unk_020ffd2c* p, s32 a, s32 b) {
-    Unk_020ffd2c_Block** r = &p->unk_1E8[a][b];
-    (*r)->unk_03 = Unk_020bc444_flags()->func_020c5aa0(a, b) == 0 ? 1 : 0;
+// EVIDENCE: getBlockShopEntry: the entry (environment a, index b) with owned refreshed from ShopLocks. Was func_020bce94.
+BlockShopEntry* getBlockShopEntry(Progression* p, s32 a, s32 b) {
+    BlockShopEntry** r = &p->blocks[a][b];
+    (*r)->owned = Unk_020bc444_flags()->getBlockLock(a, b) == 0 ? 1 : 0;
     return *r;
 }
 
-u8 func_020bce30(Unk_020ffd2c* p, s32 a, u32 id) {
-    if (p->unk_04 & 4) {
+// EVIDENCE: isBlockLocked: the ShopLocks flag of the block with that pieceId; the editor's caller calls it locked
+//   (src/unk_ov002_02101cd0.cpp); 0 with the blocks cheat. Was func_020bce30.
+u8 isBlockLocked(Progression* p, s32 a, u32 id) {
+    if (p->cheats & 4) {
         return 0;
     }
-    for (u32 i = 0; i < p->unk_4E8[a]; i++) {
-        if (id == p->unk_1E8[a][i]->unk_04) {
-            return Unk_020bc444_flags()->func_020c5aa0(a, i);
+    for (u32 i = 0; i < p->blockCounts[a]; i++) {
+        if (id == p->blocks[a][i]->pieceId) {
+            return Unk_020bc444_flags()->getBlockLock(a, i);
         }
     }
     return 0;
 }
 
-BOOL func_020bce00(Unk_020ffd2c* p) {
+// EVIDENCE: isPlatformModeOpen: the solo menu's "PlatformButton" leads to the platform menu (0x5f) when it is TRUE, else
+//   to 0x95 (src/unk_ov003_02103f74.cpp). Was func_020bce00.
+BOOL isPlatformModeOpen(Progression* p) {
     if (p->unk_00 != 0) {
         return TRUE;
     }
     return Unk_020bc444_progress()->func_020cbc14();
 }
 
-u8 func_020bcdd4(Unk_020ffd2c* p) {
+// EVIDENCE: isPuzzleModeOpen: the same for "PuzzleButton" (0x5e). Was func_020bcdd4.
+u8 isPuzzleModeOpen(Progression* p) {
     if (p->unk_00 != 0) {
         return 1;
     }
     return Unk_020bc444_progress()->unk_45C;
 }
 
-Unk_020ffd2c_Track* func_020bcd98(Unk_020ffd2c* p, s32 i) {
-    Unk_020ffd2c_Track** r = &p->unk_4F4[i];
-    (*r)->unk_0D = Unk_020bc444_flags()->func_020c5a7c(i) == 0 ? 1 : 0;
+// EVIDENCE: getTrackShopEntry: TrackShop entry i with owned refreshed from ShopLocks. Was func_020bcd98.
+TrackShopEntry* getTrackShopEntry(Progression* p, s32 i) {
+    TrackShopEntry** r = &p->tracks[i];
+    (*r)->owned = Unk_020bc444_flags()->getTrackLock(i) == 0 ? 1 : 0;
     return *r;
 }
 
-Unk_020ffd2c_Skin* func_020bcd48(Unk_020ffd2c* p, s32 i) {
+// EVIDENCE: getSkinShopEntry: SkinShop entry i with owned refreshed from ShopLocks. Was func_020bcd48.
+SkinShopEntry* getSkinShopEntry(Progression* p, s32 i) {
     BOOL open = TRUE;
-    if (p->unk_5B8[i]->unk_08 == 0 && Unk_020bc444_flags()->func_020c5a5c(i) == 0) {
+    if (p->skins[i]->notInShop == 0 && Unk_020bc444_flags()->getSkinLock(i) == 0) {
         open = FALSE;
     }
-    p->unk_5B8[i]->unk_09 = open == 0 ? 1 : 0;
-    return p->unk_5B8[i];
+    p->skins[i]->owned = open == 0 ? 1 : 0;
+    return p->skins[i];
 }
 
-u8 func_020bcd00(Unk_020ffd2c* p, s32 a, s32 b) {
-    if (p->unk_04 & 8) {
+// EVIDENCE: isSkinLocked: the ShopLocks flag of skin b + a * 16 (0 with the skins cheat or a notInShop skin); the colour
+//   choice skips colours it calls locked (src/unk_ov003_0210e5d0.cpp). Was func_020bcd00.
+u8 isSkinLocked(Progression* p, s32 a, s32 b) {
+    if (p->cheats & 8) {
         return 0;
     }
     u32 i = b + a * 16;
-    if (p->unk_5B8[i]->unk_08 != 0) {
+    if (p->skins[i]->notInShop != 0) {
         return 0;
     }
-    return Unk_020bc444_flags()->func_020c5a5c(i);
+    return Unk_020bc444_flags()->getSkinLock(i);
 }
 
-void func_020bcb94(Unk_020ffd2c* p) {
+// EVIDENCE: loadPlatformProgression .. loadSkinShop: each reads the script "config/<Name>" and its global table <Name>
+//   (PlatformProgression, RaceProgression, PuzzleProgression, BlockShop, TrackShop, SkinShop) into a record per
+//   entry. Were func_020bcb94, func_020bca40, func_020bc8d4, func_020bc744, func_020bc5ec, func_020bc498.
+void loadPlatformProgression(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/PlatformProgression");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("PlatformProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
-        Unk_020ffd2c_Platform* r = new Unk_020ffd2c_Platform;
-        r->unk_01 = Unk_020bc444_difficulty(v.getString(0));
-        r->unk_00 = v.getNumber(1) >> 12;
-        r->unk_00--;
-        r->unk_02[0] = v.getNumber(2) >> 12;
-        r->unk_02[1] = v.getNumber(3) >> 12;
-        r->unk_02[2] = v.getNumber(4) >> 12;
-        r->unk_02[3] = v.getNumber(5) >> 12;
-        r->unk_02[4] = v.getNumber(6) >> 12;
-        r->unk_02[5] = v.getNumber(7) >> 12;
-        r->unk_08 = v.getNumber(8) >> 12;
-        p->unk_08[r->unk_00] = r;
+        PlatformProgressionEntry* r = new PlatformProgressionEntry;
+        r->difficulty = Unk_020bc444_difficulty(v.getString(0));
+        r->index = v.getNumber(1) >> 12;
+        r->index--;
+        r->medals[0] = v.getNumber(2) >> 12;
+        r->medals[1] = v.getNumber(3) >> 12;
+        r->medals[2] = v.getNumber(4) >> 12;
+        r->medals[3] = v.getNumber(5) >> 12;
+        r->medals[4] = v.getNumber(6) >> 12;
+        r->medals[5] = v.getNumber(7) >> 12;
+        r->coppers = v.getNumber(8) >> 12;
+        p->platforms[r->index] = r;
     }
 }
 
-void func_020bca40(Unk_020ffd2c* p) {
+void loadRaceProgression(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/RaceProgression");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("RaceProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
-        Unk_020ffd2c_Race* r = new Unk_020ffd2c_Race;
-        r->unk_01 = Unk_020bc444_difficulty(v.getString(0));
+        RaceProgressionEntry* r = new RaceProgressionEntry;
+        r->difficulty = Unk_020bc444_difficulty(v.getString(0));
         r->unk_02 = v.getNumber(1) >> 12;
-        r->unk_00 = v.getNumber(2) >> 12;
-        r->unk_00--;
-        r->unk_03[0] = v.getNumber(3) >> 12;
-        r->unk_03[1] = v.getNumber(4) >> 12;
-        r->unk_03[2] = v.getNumber(5) >> 12;
-        r->unk_06 = v.getNumber(6) >> 12;
-        p->unk_44[r->unk_00] = r;
+        r->index = v.getNumber(2) >> 12;
+        r->index--;
+        r->requiredMedals[0] = v.getNumber(3) >> 12;
+        r->requiredMedals[1] = v.getNumber(4) >> 12;
+        r->requiredMedals[2] = v.getNumber(5) >> 12;
+        r->coppers = v.getNumber(6) >> 12;
+        p->races[r->index] = r;
     }
 }
 
-void func_020bc8d4(Unk_020ffd2c* p) {
+void loadPuzzleProgression(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/PuzzleProgression");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("PuzzleProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
-        Unk_020ffd2c_Puzzle* r = new Unk_020ffd2c_Puzzle;
-        r->unk_01 = Unk_020bc444_difficulty(v.getString(0));
-        r->unk_00 = v.getNumber(1) >> 12;
-        r->unk_00--;
-        r->unk_02[0] = v.getNumber(2) >> 12;
-        r->unk_02[1] = v.getNumber(3) >> 12;
-        r->unk_02[2] = v.getNumber(4) >> 12;
-        r->unk_08 = v.getNumber(5);
-        r->unk_0C = v.getNumber(6);
-        r->unk_10 = v.getNumber(7);
-        r->unk_14 = v.getNumber(8) >> 12;
-        p->unk_1AC[r->unk_00] = r;
+        PuzzleProgressionEntry* r = new PuzzleProgressionEntry;
+        r->difficulty = Unk_020bc444_difficulty(v.getString(0));
+        r->index = v.getNumber(1) >> 12;
+        r->index--;
+        r->requiredMedals[0] = v.getNumber(2) >> 12;
+        r->requiredMedals[1] = v.getNumber(3) >> 12;
+        r->requiredMedals[2] = v.getNumber(4) >> 12;
+        r->goldTarget = v.getNumber(5);
+        r->silverTarget = v.getNumber(6);
+        r->bronzeTarget = v.getNumber(7);
+        r->coppers = v.getNumber(8) >> 12;
+        p->puzzles[r->index] = r;
     }
 }
 
-void func_020bc744(Unk_020ffd2c* p) {
+void loadBlockShop(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/BlockShop");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("BlockShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
-        Unk_020ffd2c_Block* r = new Unk_020ffd2c_Block;
-        r->unk_04 = (int)strtod(v.getString(0), NULL);
-        r->unk_00 = v.getNumber(1) >> 12;
+        BlockShopEntry* r = new BlockShopEntry;
+        r->pieceId = (int)strtod(v.getString(0), NULL);
+        r->price = v.getNumber(1) >> 12;
         s32 list = v.getNumber(2);
         r->unk_02 = v.getNumber(3) >> 12;
         const char* s = v.getString(4);
@@ -454,29 +489,29 @@ void func_020bc744(Unk_020ffd2c* p) {
         char* d = new char[n + 1];
         strncpy(d, s, n);
         d[n] = 0;
-        r->unk_08 = d;
-        r->unk_03 = 1;
+        r->name = d;
+        r->owned = 1;
         r->unk_0C = v.getNumber(5) >> 12;
         r->unk_10 = v.getNumber(6) >> 12;
         r->unk_14 = v.getNumber(7) >> 12;
         r->unk_18 = v.getNumber(8) >> 12;
         list >>= 12;
-        p->unk_1E8[list][p->unk_4E8[list]] = r;
-        p->unk_4E8[list]++;
+        p->blocks[list][p->blockCounts[list]] = r;
+        p->blockCounts[list]++;
     }
 }
 
-void func_020bc5ec(Unk_020ffd2c* p) {
+void loadTrackShop(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/TrackShop");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("TrackShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
-        Unk_020ffd2c_Track* r = new Unk_020ffd2c_Track;
+        TrackShopEntry* r = new TrackShopEntry;
         r->unk_00 = v.getNumber(0) >> 12;
-        r->unk_02 = v.getNumber(1) >> 12;
-        r->unk_04 = v.getNumber(2) >> 12;
+        r->price = v.getNumber(1) >> 12;
+        r->environment = v.getNumber(2) >> 12;
         r->unk_0C = v.getNumber(3) >> 12;
         r->unk_08 = v.getNumber(4) >> 12;
         const char* s = v.getString(5);
@@ -484,56 +519,61 @@ void func_020bc5ec(Unk_020ffd2c* p) {
         char* d = new char[n + 1];
         strncpy(d, s, n);
         d[n] = 0;
-        r->unk_10 = d;
-        r->unk_0D = 1;
-        p->unk_4F4[p->unk_5B4] = r;
-        p->unk_5B4++;
+        r->name = d;
+        r->owned = 1;
+        p->tracks[p->trackCount] = r;
+        p->trackCount++;
     }
 }
 
-void func_020bc498(Unk_020ffd2c* p) {
+void loadSkinShop(Progression* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/SkinShop");
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj->getGlobal("SkinShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef v = table.get(key);
-        Unk_020ffd2c_Skin* r = new Unk_020ffd2c_Skin;
+        SkinShopEntry* r = new SkinShopEntry;
         r->unk_00 = v.getNumber(0) >> 12;
-        r->unk_02 = v.getNumber(1) >> 12;
-        r->unk_04 = v.getNumber(2) >> 12;
-        r->unk_08 = v.getNumber(3) >> 12;
+        r->price = v.getNumber(1) >> 12;
+        r->car = v.getNumber(2) >> 12;
+        r->notInShop = v.getNumber(3) >> 12;
         const char* s = v.getString(4);
         u32 n = strlen(s);
         char* d = new char[n + 1];
         strncpy(d, s, n);
         d[n] = 0;
-        r->unk_0C = d;
-        r->unk_09 = r->unk_08 == 0 ? 1 : 0;
-        p->unk_5B8[p->unk_67C] = r;
-        p->unk_67C++;
+        r->name = d;
+        r->owned = r->notInShop == 0 ? 1 : 0;
+        p->skins[p->skinCount] = r;
+        p->skinCount++;
     }
 }
 
-BOOL func_020bc484(Unk_020ffd2c* p, int n) {
-    if (p->unk_04 & (1 << n)) {
+// EVIDENCE: isCheatOn: tests Progression::cheats bit n; Unk_020cc8b0 reports 99999 coppers while cheat 4 ("Coppers") is
+//   on. Was func_020bc484.
+BOOL isCheatOn(Progression* p, int n) {
+    if (p->cheats & (1 << n)) {
         return TRUE;
     }
     return FALSE;
 }
 
 // The index of a code (1..6), 0 if it is none of them.
-int func_020bc450(Unk_020ffd2c* p, const char* s) {
+// EVIDENCE: findCheat: the index of a name in cheatCodes; the name entry calls it on the typed name and passes the result to
+//   setCheat. Was func_020bc450.
+int findCheat(Progression* p, const char* s) {
     for (int i = 1; i < 7; i++) {
-        if (strncmp(data_020e3268[i], s, 10) == 0) {
+        if (strncmp(cheatCodes[i], s, 10) == 0) {
             return i;
         }
     }
     return 0;
 }
 
-void func_020bc444(Unk_020ffd2c* p, int n) {
-    p->unk_04 |= 1 << n;
+// EVIDENCE: setCheat: sets Progression::cheats bit n (the name entry, after findCheat). Was func_020bc444.
+void setCheat(Progression* p, int n) {
+    p->cheats |= 1 << n;
 }
 
 }
