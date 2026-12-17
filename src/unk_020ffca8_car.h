@@ -1,5 +1,5 @@
 // CarParams and SurfaceParams: one vehicle's and one surface's numbers from the script
-// "config/vehicles" (src/unk_020a863c.cpp reads them; Unk_020a58ac::func_020a2238 and func_020a074c use them).
+// "config/vehicles" (src/unk_020a863c.cpp reads them; CarPhysics::loadCarParams and updateSurface use them).
 // Include after the file's own Unk_020738a0_Vec (the files that use it each have their own copy of that class).
 #ifndef UNK_020FFCA8_CAR_H
 #define UNK_020FFCA8_CAR_H

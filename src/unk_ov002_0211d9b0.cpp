@@ -117,7 +117,7 @@ struct Unk_027e0bac_020ffc58 {
 
 struct Unk_027e0bac_Player {
     u8 unk_00[0xB4];
-    Unk_020a58ac* unk_B4;
+    CarPhysics* unk_B4;
 };
 
 // EVIDENCE: owns one CameraController of each kind (indexed by kind), updates them each frame with the car's matrix
@@ -375,8 +375,8 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
     }
     if (cameraSwitchCycle[prev] == 0) {
         CameraController** cams = &self->cameras[0];
-        Unk_020a58ac* car = ((Unk_027e0bac_Player*)func_ov002_02120074(data_027e0bb4))->unk_B4;
-        car->func_020a2e48(cams[0]->getMatrix(), FALSE);
+        CarPhysics* car = ((Unk_027e0bac_Player*)func_ov002_02120074(data_027e0bb4))->unk_B4;
+        car->setMatrix(cams[0]->getMatrix(), FALSE);
     }
 
     Unk_027e0bac_020ffc58* list = data_020ffc58;

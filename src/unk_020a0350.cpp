@@ -1,5 +1,5 @@
-// 0x020a0350..0x020a0444: Unk_020a58ac_244 (the wheels, src/unk_020a58ac.h) and four small functions on
-// Unk_020a58ac that overlay 2 and the ITCM code call. No .data.
+// 0x020a0350..0x020a0444: CarWheel (the wheels, src/unk_020a58ac.h) and four small functions on
+// CarPhysics that overlay 2 and the ITCM code call. No .data.
 // 0x01fff258..0x01fff43c (.itcm): a word (0x333) and the wheels' five per-frame methods, at the end.
 // See docs/2026-12-09_object_020a0330_notes.md.
 //
@@ -13,69 +13,76 @@
 
 #include <nitro/code32.h>
 
-// Three words and a byte (0x020a0420 copies one to unk_2E8..unk_2F4).
-struct Unk_020a58ac_2E8 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
+// Three words and a byte (0x020a0420 copies one to throttle..unk_2F4).
+// EVIDENCE: the car's controls: overlay 2's driving player fills one from the pad state each frame (two bytes / 255,
+//   a signed byte / 127) and gives it to setControls. Was Unk_020a58ac_2E8.
+struct CarControls {
+    s32 throttle;  // EVIDENCE: 0..1; CarPhysics drives forward by it (updateSteeringAndThrottle). Was unk_00.
+    s32 brake;     // EVIDENCE: 0..1; the drive's negative side, and powerSlide while steering. Was unk_04.
+    s32 steer;     // EVIDENCE: -1..1 (s8 / 127); CarPhysics::steering follows it. Was unk_08.
     u8 unk_0C;
 };
 
 // 0x020a0420 (called from overlay 2).
-void func_020a0420(Unk_020a58ac* p, const Unk_020a58ac_2E8* s) {
-    p->unk_2E8 = s->unk_00;
-    p->unk_2EC = s->unk_04;
-    p->unk_2F0 = s->unk_08;
+// EVIDENCE: copies the controls into the car (throttle, brake, steerInput); overlay 2's driving player calls it each
+//   frame. Was func_020a0420.
+void setControls(CarPhysics* p, const CarControls* s) {
+    p->throttle = s->throttle;
+    p->brake = s->brake;
+    p->steerInput = s->steer;
     p->unk_2F4 = s->unk_0C;
 }
 
 // 0x020a0410 (called from the ITCM code 0x01fff580).
-s32 func_020a0410(Unk_020a58ac* p, int i) {
-    return p->unk_244[i]->unk_44;
+// EVIDENCE: returns wheel i's surface (the SurfaceType under it). Was func_020a0410.
+s32 getWheelSurface(CarPhysics* p, int i) {
+    return p->wheels[i]->surface;
 }
 
 // 0x020a0408 (called from overlay 2).
-void func_020a0408(Unk_020a58ac* p, u8 v) {
+void func_020a0408(CarPhysics* p, u8 v) {
     p->unk_315 = v;
 }
 
 // 0x020a03fc (called from overlay 2).
-void func_020a03fc(Unk_020a58ac* p) {
-    p->unk_369 = 0;
+// EVIDENCE: clears onSpeedTrap (surface 8, SURFACE_SpeedTrap). Was func_020a03fc.
+void clearSpeedTrap(CarPhysics* p) {
+    p->onSpeedTrap = 0;
 }
 
-// 0x020a037c: Unk_020a58ac_244's constructor (0x020a2f1c makes the four with new).
-Unk_020a58ac_244::Unk_020a58ac_244(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b, s32 v30, s32 v34, s32 v3C,
-                                   s32 v40)
-    : unk_00(0), unk_04(0, 0, 0), unk_10(a), unk_1C(b), unk_28(0), unk_2C(0), unk_30(v30),
-      unk_34(v34), unk_38(0), unk_3C(v3C), unk_40(v40), unk_44(0) {}
+// 0x020a037c: CarWheel's constructor (0x020a2f1c makes the four with new).
+CarWheel::CarWheel(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b, s32 v30, s32 v34, s32 v3C, s32 v40)
+    : touching(0), contactNormal(0, 0, 0), unk_10(a), unk_1C(b), compression(0), unk_2C(0), travel(v30),
+      radius(v34), rotation(0), visualTravelMin(v3C), visualTravelMax(v40), surface(0) {}
 
 // 0x020a0378 (empty, kept out of line).
-Unk_020a58ac_244::~Unk_020a58ac_244() {}
+CarWheel::~CarWheel() {}
 
 // 0x020a0350.
-void Unk_020a58ac_244::func_020a0350() {
-    unk_28 = 0;
+// EVIDENCE: clears the wheel's contact, compression and rotation; CarPhysics::reset calls it for each.
+//   Was func_020a0350.
+void CarWheel::reset() {
+    compression = 0;
     unk_2C = 0;
-    unk_00 = 0;
-    unk_04.x = 0;
-    unk_04.y = 0;
-    unk_04.z = 0;
-    unk_38 = 0;
-    unk_44 = 0;
+    touching = 0;
+    contactNormal.x = 0;
+    contactNormal.y = 0;
+    contactNormal.z = 0;
+    rotation = 0;
+    surface = 0;
 }
 
 // ======== ITCM (0x01fff258 .. 0x01fff43c) ========
 // A word of data, then five functions; they come in the reverse of their order here.
 #include <nitro/itcm_begin.h>
 
-// 0x01fff258: the cap of the turn func_01fff25c adds to unk_38 (src/unk_020a58ac.cpp has its own 0x333 for the same
+// 0x01fff258: the cap of the turn spin adds to rotation (src/unk_020a58ac.cpp has its own 0x333 for the same
 // cap, data_020e1e68).
 static fx32 data_01fff258 = 0x333;
 
 // v kept between lo and hi.
-// REVISIT: the three copies (lo first) only give the ROM's loads and registers; func_01fff384 has the same code
-// inline, which is why this is a helper and not a call to func_01fff35c (that is defined after it). What the
+// REVISIT: the three copies (lo first) only give the ROM's loads and registers; getVisualPosition has the same code
+// inline, which is why this is a helper and not a call to getVisualCompression (that is defined after it). What the
 // original wrote is not known.
 static inline s32 Unk_020a58ac_244_clamp(s32 v_, s32 lo_, s32 hi_) {
     s32 lo = lo_;
@@ -92,46 +99,53 @@ static inline s32 Unk_020a58ac_244_clamp(s32 v_, s32 lo_, s32 hi_) {
     return r;
 }
 
-// 0x01fff404 (called twice a frame for each wheel by func_020a5320, and by func_020a1550): unk_28 kept within
-// +-unk_30 / 2.
-void Unk_020a58ac_244::func_01fff404() {
-    if (unk_28 > unk_30 / 2) {
-        unk_28 = unk_30 / 2;
+// 0x01fff404 (called twice a frame for each wheel by update, and by setWheelContact): compression kept within
+// +-travel / 2.
+// EVIDENCE: keeps compression within half the wheel's travel (CarParams::wheelTravelPhys). Was func_01fff404.
+void CarWheel::clampCompression() {
+    if (compression > travel / 2) {
+        compression = travel / 2;
     }
-    if (unk_28 < -unk_30 / 2) {
-        unk_28 = -unk_30 / 2;
+    if (compression < -travel / 2) {
+        compression = -travel / 2;
     }
 }
 
-// 0x01fff384: unk_10 raised by func_01fff35c's value, through m.
-Unk_020738a0_Vec Unk_020a58ac_244::func_01fff384(const Unk_020a58ac_Mtx& m) {
+// 0x01fff384: unk_10 raised by getVisualCompression's value, through m.
+// EVIDENCE: the wheel model's place: updateWheels hands overlay 2's car model a matrix at this point.
+//   Was func_01fff384.
+Unk_020738a0_Vec CarWheel::getVisualPosition(const Unk_020a58ac_Mtx& m) {
     Unk_020738a0_Vec v(unk_10);
-    v.y += Unk_020a58ac_244_clamp(unk_28, unk_3C, unk_40);
+    v.y += Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
     MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
     Unk_020738a0_Vec r(v);
     return r;
 }
 
-// 0x01fff35c: unk_28 kept between unk_3C and unk_40.
-s32 Unk_020a58ac_244::func_01fff35c() {
-    return Unk_020a58ac_244_clamp(unk_28, unk_3C, unk_40);
+// 0x01fff35c: compression kept between visualTravelMin and visualTravelMax.
+// EVIDENCE: compression clamped to CarParams::wheelTravelVisualMin/Max; updateWheels gives it to the car model.
+//   Was func_01fff35c.
+s32 CarWheel::getVisualCompression() {
+    return Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
 }
 
 // 0x01fff308: unk_1C through m.
 // REVISIT: the copy into r is only for the ROM's code (the product made in a local and copied out; returning v
 // itself writes the result in place).
-Unk_020738a0_Vec Unk_020a58ac_244::func_01fff308(const Unk_020a58ac_Mtx& m) {
+Unk_020738a0_Vec CarWheel::func_01fff308(const Unk_020a58ac_Mtx& m) {
     Unk_020738a0_Vec v(unk_1C);
     MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
     Unk_020738a0_Vec r(v);
     return r;
 }
 
-// 0x01fff25c: the wheel's turn this frame (speed * 0x44 / unk_34, capped) added to unk_38, kept within 0..2 pi
+// 0x01fff25c: the wheel's turn this frame (speed * 0x44 / radius, capped) added to rotation, kept within 0..2 pi
 // (0x6488).
-void Unk_020a58ac_244::func_01fff25c(fx32 speed) {
+// EVIDENCE: turns the wheel by the distance moved over its radius; updateWheels calls it with the car's speed (the
+//   rear wheels with the gearbox's spin when that is faster). Was func_01fff25c.
+void CarWheel::spin(fx32 speed) {
     fx32 a = FX_Mul(speed, 0x44);
-    fx32 b = unk_34;
+    fx32 b = radius;
     fx32 turn = b == 0 ? 0 : FX_Div(a, b);
     fx32 v;
     if (turn < -data_01fff258) {
@@ -141,7 +155,7 @@ void Unk_020a58ac_244::func_01fff25c(fx32 speed) {
     } else {
         v = data_01fff258;
     }
-    fx32 r = unk_38 + v;
+    fx32 r = rotation + v;
     BOOL neg = r < 0 ? TRUE : FALSE;
     if (neg) {
         r = -r;
@@ -150,7 +164,7 @@ void Unk_020a58ac_244::func_01fff25c(fx32 speed) {
     if (neg) {
         r = 0x6488 - r;
     }
-    unk_38 = r;
+    rotation = r;
 }
 
 #include <nitro/itcm_end.h>

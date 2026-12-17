@@ -1,7 +1,7 @@
 // Overlay 2, 0x02111758..0x02111d04 (.text), 0x0212d368..0x0212d3ac (.data): one translation unit, all ARM code.
 //
 // Unk_ov002_02111c84, the player that drives a car (data_027e0bb4's players, src/unk_027e0bb4.h), derived from the
-// players' base class (src/unk_ov002_02110e00.h). Its car's physics (Unk_020a58ac, src/unk_020a58ac.h) is unk_B4.
+// players' base class (src/unk_ov002_02110e00.h). Its car's physics (CarPhysics, src/unk_020a58ac.h) is unk_B4.
 // Its vf9 is ITCM code (0x01fff43c; draft docs/drafts/unk_01fff43c.cpp.txt), which calls func_ov002_021118b4 here.
 // The functions come in the reverse of their order here. See docs/2026-12-10_object_ov002_02111758_notes.md. Names
 // are placeholders except where the code shows what a thing is.
@@ -19,17 +19,18 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Three words and a byte (src/unk_020a0350.cpp; func_020a0420 copies one to the car's unk_2E8..unk_2F4).
-struct Unk_020a58ac_2E8 {
-    fx32 unk_00;
-    fx32 unk_04;
-    fx32 unk_08;
+// Three words and a byte (src/unk_020a0350.cpp, where the names' evidence is; setControls copies one to the car's
+// throttle..unk_2F4).
+struct CarControls {
+    fx32 throttle;
+    fx32 brake;
+    fx32 steer;
     u8 unk_0C;
 };
 
-void func_020a03fc(Unk_020a58ac* p);
-void func_020a0408(Unk_020a58ac* p, u8 v);
-void func_020a0420(Unk_020a58ac* p, const Unk_020a58ac_2E8* s);
+void clearSpeedTrap(CarPhysics* p);
+void func_020a0408(CarPhysics* p, u8 v);
+void setControls(CarPhysics* p, const CarControls* s);
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and unk_48 matter here.
 struct Unk_0203ddb0 {
@@ -40,7 +41,7 @@ struct Unk_0203ddb0 {
 
 // The vehicles' settings (src/unk_020a863c.cpp); createCar makes a car's physics.
 struct VehicleConfig {
-    Unk_020a58ac* createCar(const Unk_020069b8& id);
+    CarPhysics* createCar(const Unk_020069b8& id);
 };
 
 // The recordings (src/unk_0209d598.cpp); unk_10 is the one being written.
@@ -94,7 +95,7 @@ MtxFx43* func_ov002_021108fc(Unk_ov002_02110e00* p);
 void func_ov002_0210c26c(Unk_ov002_02110e00_Car* car, int a);
 void func_ov002_0210c288(Unk_ov002_02110e00_Car* car);
 void func_ov002_02118020(Unk_ov002_02119484* p, int a);
-void func_ov002_021127c0(Unk_020a58ac_308* p, s32 a);
+void gearboxSetGear(Gearbox* p, s32 a);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, s32 a, int b);
 }
@@ -116,7 +117,7 @@ static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
 // ---- the unit ----
 
 struct Unk_ov002_02111c84 : Unk_ov002_02110e00 {
-    Unk_020a58ac* unk_B4;  // the car's physics (vf2 makes it)
+    CarPhysics* unk_B4;  // the car's physics (vf2 makes it)
     s32 unk_B8;
     s32 unk_BC;  // 0: the controls are read from data_027e0ba4
     Unk_ov002_02111c84_Input unk_C0;
@@ -186,10 +187,10 @@ void Unk_ov002_02111c84::vf2() {
     unk_B4 = vehicleConfig->createCar(unk_04);
     // REVISIT: the car at unk_4C is the physics' Unk_020a58ac_304 (two views of one class).
     unk_B4->unk_304 = (Unk_020a58ac_304*)car;
-    unk_B4->func_020a2e48(func_ov002_021108fc(this), TRUE);
+    unk_B4->setMatrix(func_ov002_021108fc(this), TRUE);
     func_ov002_0210c26c(car, 12);
     for (s32 i = 0; i < 30; i++) {
-        unk_B4->func_020a5320();
+        unk_B4->update();
     }
 }
 
@@ -207,9 +208,9 @@ void Unk_ov002_02111c84::vf5() {
 void Unk_ov002_02111c84::vf12() {
     Unk_ov002_02110e00::vf12();
     if (unk_B4) {
-        unk_B4->func_020a2e48(func_ov002_021108fc(this), TRUE);
+        unk_B4->setMatrix(func_ov002_021108fc(this), TRUE);
         for (s32 i = 0; i < 16; i++) {
-            unk_B4->func_020a5320();
+            unk_B4->update();
         }
     }
     if (unk_EC) {
@@ -237,7 +238,7 @@ void Unk_ov002_02111c84::vf8() {
     unk_C0.unk_04 = 0;
     unk_C0.unk_08 = 0;
     Unk_ov002_02110e00::vf8();
-    unk_B4->func_020a5528();
+    unk_B4->reset();
     func_ov002_02118020(Unk_ov002_02119484_getInstance(), 0);
     unk_B8 = 0;
     unk_E4 = 0;
@@ -256,10 +257,10 @@ void Unk_ov002_02111c84::vf10(u32 a) {
 
 // Gives the car the controls (ITCM's vf9 calls it).
 void Unk_ov002_02111c84::func_ov002_021118b4() {
-    Unk_020a58ac_2E8 in;
-    in.unk_00 = 0;
-    in.unk_04 = 0;
-    in.unk_08 = 0;
+    CarControls in;
+    in.throttle = 0;
+    in.brake = 0;
+    in.steer = 0;
     in.unk_0C = 0;
     Unk_027e0ba4* src = data_027e0ba4;
     if (unk_BC == 0) {
@@ -270,19 +271,19 @@ void Unk_ov002_02111c84::func_ov002_021118b4() {
         unk_C0.unk_04 = s.unk_04;
         unk_C0.unk_08 = s.unk_08;
     }
-    in.unk_00 = FX_Div((fx32)(0.5 + (unk_C0.unk_00 << FX32_SHIFT)), 0xff000);
-    in.unk_04 = FX_Div((fx32)(0.5 + (unk_C0.unk_01 << FX32_SHIFT)), 0xff000);
-    in.unk_08 = FX_Div((fx32)(0.5 + (unk_C0.unk_02 << FX32_SHIFT)), 0x7f000);
+    in.throttle = FX_Div((fx32)(0.5 + (unk_C0.unk_00 << FX32_SHIFT)), 0xff000);
+    in.brake = FX_Div((fx32)(0.5 + (unk_C0.unk_01 << FX32_SHIFT)), 0xff000);
+    in.steer = FX_Div((fx32)(0.5 + (unk_C0.unk_02 << FX32_SHIFT)), 0x7f000);
     in.unk_0C = unk_C0.unk_08;
     if (!unk_E6 || unk_A8) {
-        in.unk_00 = 0;
-        in.unk_04 = 0;
+        in.throttle = 0;
+        in.brake = 0;
     }
     if (unk_B4) {
-        func_020a0420(unk_B4, &in);
-        Unk_020a58ac_308* s = unk_B4->unk_308;
-        if (!s->unk_10) {
-            func_ov002_021127c0(s, unk_C0.unk_04);
+        setControls(unk_B4, &in);
+        Gearbox* s = unk_B4->gearbox;
+        if (!s->automatic) {
+            gearboxSetGear(s, unk_C0.unk_04);
         }
     }
 }
@@ -308,14 +309,14 @@ void Unk_ov002_02111c84::vf4(u8 a) {
 
 s32 Unk_ov002_02111c84::vf11() {
     if (unk_B4) {
-        return unk_B4->unk_334 != 0;
+        return unk_B4->framesInAir != 0;
     }
     return 0;
 }
 
 void func_ov002_02111758(Unk_ov002_02111c84* p, int idx, u32 v) {
     if (p->unk_B4) {
-        func_020a03fc(p->unk_B4);
+        clearSpeedTrap(p->unk_B4);
     }
     Unk_020f35d0* snd = data_020f35d0;
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_48);

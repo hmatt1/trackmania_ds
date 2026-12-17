@@ -48,7 +48,7 @@ struct Unk_ov002_0212d370 {
     u8 unk_94[0xa0 - 0x94];
     fx32 unk_A0;
     u8 unk_A4[0xb4 - 0xa4];
-    Unk_020a58ac* unk_B4;
+    CarPhysics* unk_B4;
     u8 unk_B8[0xc0 - 0xb8];
     u8 unk_C0;
     u8 unk_C1;
@@ -96,7 +96,7 @@ extern Unk_020f35e0_View* data_020f35e0;
 extern fx32 data_020f3638;  // the frame time
 extern CameraManager* cameraManager;
 
-s32 _Z13func_020a0410P12Unk_020a58aci(Unk_020a58ac* p, int i);
+s32 _Z15getWheelSurfaceP10CarPhysicsi(CarPhysics* p, int i);
 void func_020a7614(Unk_020a79ac* p, s32 a);
 void func_020a78ac(Unk_020a79ac* p, s32 a);
 void _ZN18Unk_ov002_02111c8419func_ov002_021118b4Ev(Unk_ov002_0212d370* p);
@@ -160,32 +160,32 @@ extern "C" void _ZN18Unk_ov002_02111c843vf9Ei(Unk_ov002_0212d370* p, s32 a) {
     Unk_ov002_02119484* o = Unk_ov002_02119484_getInstance();
     Unk_01fff43c_Players* players = data_027e0bb4;
     _ZN18Unk_ov002_02111c8419func_ov002_021118b4Ev(p);
-    _ZN18Unk_ov002_02110e0019func_ov002_02110bd8EPK7MtxFx43(p, &p->unk_B4->unk_0D4);
-    Unk_020a58ac_308* s = p->unk_B4->unk_308;
-    m->unk_288 = s->unk_34;
+    _ZN18Unk_ov002_02110e0019func_ov002_02110bd8EPK7MtxFx43(p, &p->unk_B4->matrix);
+    Gearbox* s = p->unk_B4->gearbox;
+    m->unk_288 = s->gear;
     fx32 cur = m->unk_284;
-    fx32 tgt = s->unk_44;
+    fx32 tgt = s->rpm;
     fx32 k = cur > tgt ? 0x4cd : 0x19a;
     m->unk_284 = cur + FX_Mul(tgt - cur, k);
-    func_ov002_0210cbcc(m, (p->unk_C1 && s->unk_34 >= 0) || (p->unk_C0 && s->unk_34 < 0));
-    func_ov002_0210cb80(m, s->unk_34 < 0);
-    m->unk_26C = p->unk_B4->unk_220;
-    m->unk_270 = p->unk_B4->unk_224;
+    func_ov002_0210cbcc(m, (p->unk_C1 && s->gear >= 0) || (p->unk_C0 && s->gear < 0));
+    func_ov002_0210cb80(m, s->gear < 0);
+    m->unk_26C = p->unk_B4->forwardSpeed;
+    m->unk_270 = p->unk_B4->sideSpeed;
     if (players->unk_34 == p->unk_50) {
-        s32 w2 = _Z13func_020a0410P12Unk_020a58aci(p->unk_B4, 2);
-        s32 w3 = _Z13func_020a0410P12Unk_020a58aci(p->unk_B4, 3);
+        s32 w2 = _Z15getWheelSurfaceP10CarPhysicsi(p->unk_B4, 2);
+        s32 w3 = _Z15getWheelSurfaceP10CarPhysicsi(p->unk_B4, 3);
         BOOL b = w2 == 0 || w3 == 0;
         BOOL c = w2 != 0 || w3 != 0;
-        s32 v = p->unk_B4->unk_224;
+        s32 v = p->unk_B4->sideSpeed;
         BOOL fast = v > 0x1666 || v < -0x1665;
-        func_ov002_02117d08(o, fast && p->unk_B4->unk_104, b, c);
-        if (fast && p->unk_B4->unk_104) {
+        func_ov002_02117d08(o, fast && p->unk_B4->onGround, b, c);
+        if (fast && p->unk_B4->onGround) {
             func_020a78ac(Unk_020a79ac_getInstance(), v);
         }
         if (p->unk_A0 > p->unk_D8) {
             p->unk_D8 = p->unk_A0;
         }
-        if (p->unk_B4->unk_36C && p->unk_B4->unk_234 > 0x2000 && p->unk_CC <= 0) {
+        if (p->unk_B4->atBounds && p->unk_B4->speedMagnitude > 0x2000 && p->unk_CC <= 0) {
             if (Unk_01fff43c_distance(Unk_01fff43c_pos(p), func_ov002_021108fc(p)->unk_24) > 50) {
                 func_020a7614(Unk_020a79ac_getInstance(), 0x14000);
                 func_ov002_02116f7c(o);
@@ -194,9 +194,9 @@ extern "C" void _ZN18Unk_ov002_02111c843vf9Ei(Unk_ov002_0212d370* p, s32 a) {
         } else if (p->unk_B4->unk_30C && p->unk_CC <= 0) {
             Unk_020738a0_Vec u(V3(p->unk_B4->unk_13C));
             u.normalize();
-            Unk_020738a0_Vec n(V3(p->unk_B4->unk_228));
+            Unk_020738a0_Vec n(V3(p->unk_B4->velocityX));
             n.normalize();
-            Unk_01fff43c_Vec dv = (*(Unk_01fff43c_Vec*)&p->unk_B4->unk_148 - p->unk_B4->unk_0D4.row3) * 0x5000;
+            Unk_01fff43c_Vec dv = (*(Unk_01fff43c_Vec*)&p->unk_B4->unk_148 - p->unk_B4->matrix.row3) * 0x5000;
             s32 r = data_020f35e0->unk_20.func_0205d2ac() & 3;
             func_ov002_02116ffc(o, r, &dv, p->unk_A0, u.dot(n));
             p->unk_CC = 0x800;
@@ -206,14 +206,14 @@ extern "C" void _ZN18Unk_ov002_02111c843vf9Ei(Unk_ov002_0212d370* p, s32 a) {
         p->unk_CC -= data_020f3638;
     }
     CameraManager* items = cameraManager;
-    if (p->unk_B4 != 0 && p->unk_B4->unk_36A && !p->unk_EC) {
+    if (p->unk_B4 != 0 && p->unk_B4->onLoopDeLoop && !p->unk_EC) {
         cameraManagerGetCamera(items, 3)->unk_84 = 1;
         p->unk_F4 = cameraManagerGetMainKind(items);
         cameraManagerSetSwitchEnabled(items, 0);
         cameraManagerFadeTo(items, 3, 0x1800);
         p->unk_EC = 1;
         p->unk_F0 = 0x333;
-    } else if (p->unk_EC && !p->unk_B4->unk_36A) {
+    } else if (p->unk_EC && !p->unk_B4->onLoopDeLoop) {
         p->unk_F0 -= data_020f3638;
         if (p->unk_F0 < 0) {
             p->unk_EC = 0;

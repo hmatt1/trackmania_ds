@@ -44,14 +44,14 @@ const char* func_02094bdc(Unk_020ffc58* p, s32 n);
 
 // src/unk_020a58ac.h's object (0x3fc bytes); only what this file uses (that header's Unk_020738a0_Vec differs from
 // this file's).
-struct Unk_020a58ac {
+struct CarPhysics {
     u8 unk_000[0x315];
     u8 unk_315;
     u8 unk_316[0x3fc - 0x316];
 
-    Unk_020a58ac(const Unk_020069b8& id);
-    ~Unk_020a58ac();
-    void func_020a5320();
+    CarPhysics(const Unk_020069b8& id);
+    ~CarPhysics();
+    void update();
 };
 
 // ---- VehicleConfig ----
@@ -94,7 +94,7 @@ struct VehicleConfig {
     std::vector<CarParams> carParams;        // EVIDENCE: one per "carParams" entry kept. Was unk_10.
     std::vector<Unk_020069b8> carNames;      // EVIDENCE: the "carParams" keys kept, in order. Was unk_1C.
     CarParams defaultCarParams;              // EVIDENCE: getCarParams' answer for an unknown name. Was unk_28.
-    std::vector<Unk_020a58ac*> cars;         // EVIDENCE: createCar's objects; updateCars walks it. Was unk_174.
+    std::vector<CarPhysics*> cars;         // EVIDENCE: createCar's objects; updateCars walks it. Was unk_174.
     SurfaceParams surfaceParams[12];         // EVIDENCE: "surfaceParams" by SurfaceType. Was unk_180.
     u8 overrideElasticity;   // EVIDENCE: set in a network race (data_020f3618->unk_B7). Was unk_2A0.
     s32 elasticityOverride;  // EVIDENCE: every car's CollisionElasticity then (205). Was unk_2A4.
@@ -108,7 +108,7 @@ struct VehicleConfig {
     virtual ~VehicleConfig();
     void loadParams();
     const CarParams* getCarParams(const Unk_020069b8& name);
-    Unk_020a58ac* createCar(const Unk_020069b8& id);
+    CarPhysics* createCar(const Unk_020069b8& id);
     void getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, fx32* frontRadius,
                    fx32* rearRadius);
     void updateCars();
@@ -167,7 +167,7 @@ VehicleConfig::VehicleConfig() : overrideElasticity(0), elasticityOverride(0), u
 }
 
 VehicleConfig::~VehicleConfig() {
-    for (std::vector<Unk_020a58ac*>::iterator it = cars.begin(); it != cars.end(); ++it) {
+    for (std::vector<CarPhysics*>::iterator it = cars.begin(); it != cars.end(); ++it) {
         delete *it;
     }
     cars.clear();
@@ -320,8 +320,8 @@ const CarParams* VehicleConfig::getCarParams(const Unk_020069b8& name) {
 
 // EVIDENCE: news the per-vehicle object (src/unk_020a58ac.h) for an id, keeps it in cars; called by overlay 2's
 //   driving player (src/unk_ov002_02111758.cpp). Was func_020a876c.
-Unk_020a58ac* VehicleConfig::createCar(const Unk_020069b8& id) {
-    cars.push_back(new Unk_020a58ac(id));
+CarPhysics* VehicleConfig::createCar(const Unk_020069b8& id) {
+    cars.push_back(new CarPhysics(id));
     return cars.back();
 }
 
@@ -342,9 +342,9 @@ void VehicleConfig::getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front,
 // EVIDENCE: calls each car's func_020a5320 (its once-a-frame step, src/unk_020a58ac.h); called once per race frame
 //   from func_01fffa74 (src/unk_01fffa74.cpp). Was func_020a869c.
 void VehicleConfig::updateCars() {
-    for (std::vector<Unk_020a58ac*>::iterator it = cars.begin(); it != cars.end(); ++it) {
+    for (std::vector<CarPhysics*>::iterator it = cars.begin(); it != cars.end(); ++it) {
         if ((*it)->unk_315 != 0 && unk_2A8 == 0) {
-            (*it)->func_020a5320();
+            (*it)->update();
         }
     }
 }
