@@ -3167,7 +3167,8 @@ static void fakeScanCallback(u16 state, void* arg) {
     WirelessLayer::s_instance->onFakeScan(state, arg);
 }
 
-struct Unk_02064a88_Arg {
+// EVIDENCE: what MB_FakeStartScanParent's callback (onFakeScan) gets: the peer index, the game info (name at 0x222) and the WMBssDesc. Was Unk_02064a88_Arg.
+struct FakeScanArg {
     u16 unk_00;
     u16 unk_02;
     u8* unk_04;
@@ -3175,7 +3176,7 @@ struct Unk_02064a88_Arg {
 };
 
 void WirelessLayer::onFakeScan(u32 state, void* arg) {
-    Unk_02064a88_Arg* a = (Unk_02064a88_Arg*)arg;
+    FakeScanArg* a = (FakeScanArg*)arg;
     switch (state) {
     case 0: {
         WMBssDesc* desc = a->unk_08;

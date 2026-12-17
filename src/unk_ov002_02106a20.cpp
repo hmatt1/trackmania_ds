@@ -29,7 +29,8 @@ UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 
 struct TrackPiece;
 
-struct Unk_ov002_0212e678_Entry {
+// EVIDENCE: a view of TrackPieceInfo (offsets, comboParts, name1, name2). Was Unk_ov002_0212e678_Entry.
+struct TrackPieceInfoView {
     u8 unk_00[0x0c];
     VecFx32 groundOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
     VecFx32 raisedOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
@@ -49,7 +50,7 @@ struct TrackPieceShape {
 };
 
 struct TrackPieceCatalog {
-    Unk_ov002_0212e678_Entry* getPiece(s32 id);
+    TrackPieceInfoView* getPiece(s32 id);
     u32 getShapeId(s32 id);
     TrackPieceShape* getShape(s32 shapeId);
     bool hasCombo(s32 id);
@@ -125,18 +126,19 @@ static inline void Unk_0210a098_rotY(MtxFx43* m, fx32 rad) {
     MTX_RotY43(m, s, c);
 }
 
-struct Unk_0210a098_Vec3 {
+// EVIDENCE: the vector type of TrackPiece's functions. Was Unk_0210a098_Vec3.
+struct TrackPieceVec {
     fx32 x;
     fx32 y;
     fx32 z;
-    Unk_0210a098_Vec3() {}
-    Unk_0210a098_Vec3(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
-    Unk_0210a098_Vec3(const VecFx32& v) : x(v.x), y(v.y), z(v.z) {}
-    Unk_0210a098_Vec3(const Unk_0210a098_Vec3& v) : x(v.x), y(v.y), z(v.z) {}
-    Unk_0210a098_Vec3 operator+(const Unk_0210a098_Vec3& o) const {
-        return Unk_0210a098_Vec3(x + o.x, y + o.y, z + o.z);
+    TrackPieceVec() {}
+    TrackPieceVec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
+    TrackPieceVec(const VecFx32& v) : x(v.x), y(v.y), z(v.z) {}
+    TrackPieceVec(const TrackPieceVec& v) : x(v.x), y(v.y), z(v.z) {}
+    TrackPieceVec operator+(const TrackPieceVec& o) const {
+        return TrackPieceVec(x + o.x, y + o.y, z + o.z);
     }
-    Unk_0210a098_Vec3& operator+=(const VecFx32& o) {
+    TrackPieceVec& operator+=(const VecFx32& o) {
         x += o.x;
         y += o.y;
         z += o.z;
@@ -163,102 +165,102 @@ static const u8 s_unk_0212b674[3][6] = {
 };
 
 // 14 arrays of 4 Vec3s initialized by __sinit_ov002_0212bd6c in source order.
-static Unk_0210a098_Vec3 s_off_00[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-131071, 0, 0),
-    Unk_0210a098_Vec3(0, 0, 131072),
-    Unk_0210a098_Vec3(0, 0, 0),
+static TrackPieceVec s_off_00[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-131071, 0, 0),
+    TrackPieceVec(0, 0, 131072),
+    TrackPieceVec(0, 0, 0),
 };
-static Unk_0210a098_Vec3 s_off_01[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-262143, 0, 0),
-    Unk_0210a098_Vec3(0, 0, 262144),
-    Unk_0210a098_Vec3(0, 0, 0),
+static TrackPieceVec s_off_01[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-262143, 0, 0),
+    TrackPieceVec(0, 0, 262144),
+    TrackPieceVec(0, 0, 0),
 };
-static Unk_0210a098_Vec3 s_off_02[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-655359, 0, 0),
-    Unk_0210a098_Vec3(0, 0, 655360),
-    Unk_0210a098_Vec3(0, 0, 0),
+static TrackPieceVec s_off_02[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-655359, 0, 0),
+    TrackPieceVec(0, 0, 655360),
+    TrackPieceVec(0, 0, 0),
 };
-static Unk_0210a098_Vec3 s_off_03[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-131071, 0, 0),
-    Unk_0210a098_Vec3(0, 0, 131072),
+static TrackPieceVec s_off_03[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-131071, 0, 0),
+    TrackPieceVec(0, 0, 131072),
 };
 // REVISIT: the unused s_pad_* arrays (the link drops them) only steer mwcc's size sort so that the 14 s_off_*
 // arrays get the ROM's .bss order (0x0212e248..0x0212e4e8); found with the heapsort simulator of
 // docs/2026-11-30_mwcc_compiler_behaviour.md ("The .bss order is the size sort's heapsort").
 static u8 s_pad_00[38];
-static Unk_0210a098_Vec3 s_off_04[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-131071, 0, 0),
-    Unk_0210a098_Vec3(-131071, 0, 131072),
-    Unk_0210a098_Vec3(0, 0, 131072),
+static TrackPieceVec s_off_04[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-131071, 0, 0),
+    TrackPieceVec(-131071, 0, 131072),
+    TrackPieceVec(0, 0, 131072),
 };
-static Unk_0210a098_Vec3 s_off_05[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-262143, 0, 0),
-    Unk_0210a098_Vec3(-131071, 0, 262144),
-    Unk_0210a098_Vec3(0, 0, 131072),
+static TrackPieceVec s_off_05[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-262143, 0, 0),
+    TrackPieceVec(-131071, 0, 262144),
+    TrackPieceVec(0, 0, 131072),
 };
 static u8 s_pad_01[48];
-static Unk_0210a098_Vec3 s_off_06[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-262143, 0, 0),
-    Unk_0210a098_Vec3(-262143, 0, 262144),
-    Unk_0210a098_Vec3(0, 0, 262144),
+static TrackPieceVec s_off_06[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-262143, 0, 0),
+    TrackPieceVec(-262143, 0, 262144),
+    TrackPieceVec(0, 0, 262144),
 };
 static u8 s_pad_02[81];
-static Unk_0210a098_Vec3 s_off_07[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-131072, 0, 0),
-    Unk_0210a098_Vec3(-262143, 0, 131072),
-    Unk_0210a098_Vec3(0, 0, 262144),
+static TrackPieceVec s_off_07[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-131072, 0, 0),
+    TrackPieceVec(-262143, 0, 131072),
+    TrackPieceVec(0, 0, 262144),
 };
 static u8 s_pad_03[22];
-static Unk_0210a098_Vec3 s_off_08[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-262143, 0, 0),
-    Unk_0210a098_Vec3(0, 0, 262144),
+static TrackPieceVec s_off_08[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-262143, 0, 0),
+    TrackPieceVec(0, 0, 262144),
 };
 static u8 s_pad_04[48];
 static u8 s_pad_05[101];
-static Unk_0210a098_Vec3 s_off_09[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-131071, 0, 0),
-    Unk_0210a098_Vec3(-393215, 0, 131072),
-    Unk_0210a098_Vec3(0, 0, 393216),
+static TrackPieceVec s_off_09[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-131071, 0, 0),
+    TrackPieceVec(-393215, 0, 131072),
+    TrackPieceVec(0, 0, 393216),
 };
 static u8 s_pad_06[85];
 static u8 s_pad_07[4];
-static Unk_0210a098_Vec3 s_off_10[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-262143, 0, 0),
-    Unk_0210a098_Vec3(-393215, 0, 262144),
-    Unk_0210a098_Vec3(0, 0, 393216),
+static TrackPieceVec s_off_10[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-262143, 0, 0),
+    TrackPieceVec(-393215, 0, 262144),
+    TrackPieceVec(0, 0, 393216),
 };
-static Unk_0210a098_Vec3 s_off_11[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-393215, 0, 0),
-    Unk_0210a098_Vec3(-393215, 0, 393216),
-    Unk_0210a098_Vec3(0, 0, 393216),
+static TrackPieceVec s_off_11[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-393215, 0, 0),
+    TrackPieceVec(-393215, 0, 393216),
+    TrackPieceVec(0, 0, 393216),
 };
 static u8 s_pad_08[48];
-static Unk_0210a098_Vec3 s_off_12[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-524287, 0, 0),
-    Unk_0210a098_Vec3(-524287, 0, 524288),
-    Unk_0210a098_Vec3(0, 0, 524288),
+static TrackPieceVec s_off_12[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-524287, 0, 0),
+    TrackPieceVec(-524287, 0, 524288),
+    TrackPieceVec(0, 0, 524288),
 };
 static u8 s_pad_09[42];
-static Unk_0210a098_Vec3 s_off_13[4] = {
-    Unk_0210a098_Vec3(0, 0, 0),
-    Unk_0210a098_Vec3(-393215, 0, 0),
-    Unk_0210a098_Vec3(-786431, 0, 393216),
-    Unk_0210a098_Vec3(0, 0, 786432),
+static TrackPieceVec s_off_13[4] = {
+    TrackPieceVec(0, 0, 0),
+    TrackPieceVec(-393215, 0, 0),
+    TrackPieceVec(-786431, 0, 393216),
+    TrackPieceVec(0, 0, 786432),
 };
 static u8 s_pad_10[4];
 static u8 s_pad_11[10];
@@ -281,10 +283,10 @@ struct TrackPiece {
     NameId<GraphicsNames> dupCollisionName;  // EVIDENCE: "%s%d_dup" of modelPath and dupIndex (trackPieceSetDupCollision); the CollisionMesh trackPieceSetCollision makes (createTrimesh). Was unk_20.
     u8 dupIndex;  // EVIDENCE: the "%s%d_dup" collision variant (trackPieceSetDupCollision; raceTrackFillGrid gives neighbours of one kind different ones). Was unk_24.
     u8 checkpointNumber;  // EVIDENCE: RaceTrack numbers the checkpoint pieces into it (the "cp%d" triggers). Was unk_25.
-    Unk_0210a098_Vec3 position;  // EVIDENCE: the world position (trackPieceSetPosition; gridPos = position / (32, 8, 32)). Was unk_28.
+    TrackPieceVec position;  // EVIDENCE: the world position (trackPieceSetPosition; gridPos = position / (32, 8, 32)). Was unk_28.
     VecFx32 gridPos;  // EVIDENCE: the grid cell: position.x / 32, .y / 8, .z / 32 (the bit stream's 6-bit x/y/z). Was unk_34.
-    Unk_0210a098_Vec3 centreOffset;  // EVIDENCE: half the shape's size (in world units) turned by rotation (trackPieceUpdateCentre). Was unk_40.
-    Unk_0210a098_Vec3 centre;  // EVIDENCE: the centre in grid cells (model position + centreOffset, / 32, 8, 32); the detail level test measures from it. Was unk_4C.
+    TrackPieceVec centreOffset;  // EVIDENCE: half the shape's size (in world units) turned by rotation (trackPieceUpdateCentre). Was unk_40.
+    TrackPieceVec centre;  // EVIDENCE: the centre in grid cells (model position + centreOffset, / 32, 8, 32); the detail level test measures from it. Was unk_4C.
     fx32 size;  // EVIDENCE: the shape's larger side in cells (fx32), taken off the squared distance in the detail test. Was unk_58.
     u8 cull;  // EVIDENCE: given to the models' Visual3d cull (trackPieceLoadModel; 0 for the 5-6 ids of s_unk_0212b674[environment], else 1); raceTrackUpdateDetail ignores the height difference for pieces with 0. Was unk_5C.
     s32 detailLevel;  // EVIDENCE: the level trackPieceSetDetailLevel was given (0 for the near pieces, more by distance). Was unk_60.
@@ -305,7 +307,7 @@ struct TrackPiece {
     RefPtr<Visual3d> arch;  // EVIDENCE: the "/ArchStart|Finish|Multilap|Checkpoint" model. Was unk_AC.
     TrackPiece* pillars[4];  // EVIDENCE: the pieces stacked under a raised piece (its combo parts, by height bits); RaceTrack's and the editor's views call it "stands on pillars". Was unk_B0.
 
-    const Unk_0210a098_Vec3& getUnk28() const { return position; }
+    const TrackPieceVec& getUnk28() const { return position; }
 
     TrackPiece(u32 id, VecFx32* pos, int c);
     TrackPiece(const TrackPiece& o);
@@ -429,7 +431,7 @@ extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
         trackPieceUpdateTransform(e);
         return;
     }
-    Unk_ov002_0212e678_Entry* entry = trackPieceCatalog->getPiece(e->id);
+    TrackPieceInfoView* entry = trackPieceCatalog->getPiece(e->id);
     if (e->position.y <= FX32_CONST(1) || entry->name2 == 0) {
         if (entry->name1 != 0) {
             e->modelPath += std::string(entry->name1);
@@ -762,37 +764,37 @@ extern "C" void trackPieceSetLowModelTranslucent(TrackPiece* e, bool a) {
 extern "C" void trackPieceUpdateTransform(TrackPiece* e) {
     TrackPieceShape* shape = trackPieceCatalog->getShape(e->shapeId);
     if (shape->sx == 1 && shape->sz == 1) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position;
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position;
     } else if (shape->sx == 1 && shape->sz == 2) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_00[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_00[e->rotation];
     } else if (shape->sx == 1 && shape->sz == 3) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_01[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_01[e->rotation];
     } else if (shape->sx == 1 && shape->sz == 6) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_02[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_02[e->rotation];
     } else if (shape->sx == 2 && shape->sz == 1) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_03[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_03[e->rotation];
     } else if (shape->sx == 2 && shape->sz == 2) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_04[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_04[e->rotation];
     } else if (shape->sx == 2 && shape->sz == 3) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_05[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_05[e->rotation];
     } else if (shape->sx == 3 && shape->sz == 1) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_08[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_08[e->rotation];
     } else if (shape->sx == 3 && shape->sz == 2) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_07[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_07[e->rotation];
     } else if (shape->sx == 3 && shape->sz == 3) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_06[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_06[e->rotation];
     } else if (shape->sx == 4 && shape->sz == 2) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_09[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_09[e->rotation];
     } else if (shape->sx == 4 && shape->sz == 3) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_10[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_10[e->rotation];
     } else if (shape->sx == 4 && shape->sz == 4) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_11[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_11[e->rotation];
     } else if (shape->sx == 5 && shape->sz == 5) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_12[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_12[e->rotation];
     } else if (shape->sx == 7 && shape->sz == 4) {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position + s_off_13[e->rotation];
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_13[e->rotation];
     } else {
-        *(Unk_0210a098_Vec3*)&e->model.ptr->matrix._30 = e->position;
+        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position;
     }
     if (e->id != -1) {
         trackPieceUpdateMarkers(e);
@@ -836,7 +838,7 @@ extern "C" void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a) {
 // EVIDENCE: creates pillars: for each set bit of the height (1, 2, 4, 8 cells) a TrackPiece of the catalog's combo
 //   part, stacked from the ground (rally piece 45 stops at a piece 57 below). Was func_ov002_02107978.
 extern "C" void trackPieceCreatePillars(TrackPiece* e) {
-    Unk_ov002_0212e678_Entry* entry = trackPieceCatalog->getPiece(e->id);
+    TrackPieceInfoView* entry = trackPieceCatalog->getPiece(e->id);
     s32 base = 0;
     u8 h = e->gridPos.y;
     if (h > 15 || h == 0) {
@@ -930,7 +932,7 @@ struct Unk_0210a098_CfgBox {
     RaceSetup* p;
 };
 
-static inline void Unk_0210a098_rotAxis(MtxFx43* m, const Unk_0210a098_Vec3& axis, fx32 rad) {
+static inline void Unk_0210a098_rotAxis(MtxFx43* m, const TrackPieceVec& axis, fx32 rad) {
     fx16 s = Unk_0210a098_sinRad(rad);
     fx16 c = Unk_0210a098_cosRad(rad);
     MTX_RotAxis43(m, (const VecFx32*)&axis, s, c);
@@ -945,7 +947,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
     if (showPieceMarkers) {
         // REVISIT: cfg wrapped in Unk_0210a098_CfgBox and declared before entry so mwcc colours entry=r4, e=r5, cfg=r7.
         Unk_0210a098_CfgBox cfg;
-        Unk_ov002_0212e678_Entry* entry;
+        TrackPieceInfoView* entry;
         MtxFx43 mtx;
         entry = trackPieceCatalog->getPiece(e->id);
         cfg.p = raceSetup;
@@ -980,7 +982,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
         dir.y = entry->direction.y;
         dir.z = entry->direction.z;
         MTX_MultVec33(&dir, (MtxFx33*)&mtx, &dir);
-        mtxBasisFromDirection(&e->arrow.ptr->matrix, (VecFx32*)&e->position, &dir, (VecFx32*)&Unk_0210a098_Vec3(0, FX32_CONST(1), 0));
+        mtxBasisFromDirection(&e->arrow.ptr->matrix, (VecFx32*)&e->position, &dir, (VecFx32*)&TrackPieceVec(0, FX32_CONST(1), 0));
 
         if (e->raised) {
             off.x = entry->raisedOffset.x;
@@ -992,12 +994,12 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             off.z = entry->groundOffset.z;
         }
         MTX_MultVec33(&off, (MtxFx33*)&e->model.ptr->matrix, &off);
-        *(Unk_0210a098_Vec3*)&e->arrow.ptr->matrix._30 += off;
+        *(TrackPieceVec*)&e->arrow.ptr->matrix._30 += off;
 
         if (e->id == 129 && cfg.p->environment == 0) {
             MTX_Identity43(&e->arrow.ptr->matrix);
-            Unk_0210a098_rotAxis(&e->arrow.ptr->matrix, Unk_0210a098_Vec3(-4095, 0, 0), 0x1922);
-            *(Unk_0210a098_Vec3*)&e->arrow.ptr->matrix._30 = e->position;
+            Unk_0210a098_rotAxis(&e->arrow.ptr->matrix, TrackPieceVec(-4095, 0, 0), 0x1922);
+            *(TrackPieceVec*)&e->arrow.ptr->matrix._30 = e->position;
             e->arrow.ptr->matrix._32 += FX32_CONST(8);
         }
         e->arrow.ptr->visible = 1;
@@ -1030,7 +1032,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
         Unk_0210a098_MtxBox mb;
         mb.p = &e->arch.ptr->matrix;
         Unk_0210a098_rotY(mb.p, angle);
-        *(Unk_0210a098_Vec3*)&e->arch.ptr->matrix._30 = e->position;
+        *(TrackPieceVec*)&e->arch.ptr->matrix._30 = e->position;
         if (e->raised) {
             off.x = entry->raisedOffset.x;
             off.y = entry->raisedOffset.y;
@@ -1041,12 +1043,12 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             off.z = entry->groundOffset.z;
         }
         MTX_MultVec33(&off, (MtxFx33*)&e->model.ptr->matrix, &off);
-        *(Unk_0210a098_Vec3*)&e->arch.ptr->matrix._30 += off;
+        *(TrackPieceVec*)&e->arch.ptr->matrix._30 += off;
 
         if (e->id == 129 && cfg.p->environment == 0) {
             MTX_Identity43(&e->arch.ptr->matrix);
-            Unk_0210a098_rotAxis(&e->arch.ptr->matrix, Unk_0210a098_Vec3(-4095, 0, 0), 0x1922);
-            *(Unk_0210a098_Vec3*)&e->arch.ptr->matrix._30 = e->position;
+            Unk_0210a098_rotAxis(&e->arch.ptr->matrix, TrackPieceVec(-4095, 0, 0), 0x1922);
+            *(TrackPieceVec*)&e->arch.ptr->matrix._30 = e->position;
             e->arch.ptr->matrix._32 += FX32_CONST(8);
         }
         e->arch.ptr->visible = 1;

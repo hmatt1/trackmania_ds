@@ -18,7 +18,8 @@
 #include <nitro/code32.h>
 
 // The object at the race object's unk_58 (src/unk_02006588.h's RaceState); only what is used here.
-struct Unk_01fffa74_58 {
+// EVIDENCE: a view of RaceState (raceTrack->state; vf11 is RaceState::canRestart, unk_40 checkpointsPassed). Was Unk_01fffa74_58.
+struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -30,22 +31,23 @@ struct Unk_01fffa74_58 {
     virtual void vf8();
     virtual void vf9();
     virtual void vf10();
-    virtual BOOL vf11();
+    virtual BOOL canRestart();  // See src/unk_02006588.h (RaceState). Was vf11.
     u8 unk_04[0x40 - 0x04];
     u32 unk_40;
 };
 
 // One of the race object's unk_60 entries; only unk_00 is read.
-struct Unk_01fffa74_60 {
+// EVIDENCE: a view of TrackPiece (RaceTrack::pieces' elements). Was Unk_01fffa74_60.
+struct TrackPieceView {
     u32 unk_00;
 };
 
 // The race object (raceTrack, overlay 2); only the fields used here.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    Unk_01fffa74_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[4];
-    Unk_01fffa74_60* pieces[(0x23a0 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
+    TrackPieceView* pieces[(0x23a0 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
     void* nearPieces[5];  // See src/unk_ov002_021134b8.cpp. Was unk_23A0.
     u8 unk_23B4[0x2490 - 0x23b4];
     s32 loadError;  // See src/unk_ov002_021134b8.cpp. Was unk_2490.
@@ -62,7 +64,8 @@ struct RaceTrack {
 };
 
 // A player (src/unk_027e0bb4.h's PlayerView); only what is used here.
-struct Unk_01fffa74_Player {
+// EVIDENCE: a view of Player (playerManager's players; velocity at 0x94). Was Unk_01fffa74_Player.
+struct PlayerView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -80,14 +83,16 @@ struct Unk_01fffa74_Player {
 };
 
 // The players (src/unk_027e0bb4.h's PlayerManager).
-struct Unk_01fffa74_Players {
-    Unk_01fffa74_Player** unk_00;  // a std::vector's start
+// EVIDENCE: a view of PlayerManager (playerManager). Was Unk_01fffa74_Players.
+struct PlayerManagerView {
+    PlayerView** unk_00;  // a std::vector's start
     u8 unk_04[0x34 - 0x04];
     s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp (PlayerManager). Was unk_34.
 };
 
 // The buttons (src/unk_020e54c0.h's Input); vf4 says whether a button was pressed.
-struct Unk_01fffa74_Keys {
+// EVIDENCE: a view of Input (inputDevice; isHeld/isPressed slots). Was Unk_01fffa74_Keys.
+struct InputView {
     virtual void vf0();
     virtual void vf1();
     virtual BOOL isHeld(int arg);
@@ -96,7 +101,8 @@ struct Unk_01fffa74_Keys {
 };
 
 // What overlay 2's 0x021108fc returns; only its position (unk_24) is used.
-struct Unk_01fffa74_Target {
+// EVIDENCE: a view of CameraTarget (src/unk_02097eb0.h): getPlayerCarMatrix's result, position at 0x24. Was Unk_01fffa74_Target.
+struct CameraTargetView {
     u8 unk_00[0x24];
     VecFx32 unk_24;
 };
@@ -107,7 +113,8 @@ struct RetriesPanel {
 };
 
 // The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an RetriesPanel.
-struct Unk_01fffa74_Hud {
+// EVIDENCE: a view of RaceHud (raceHud; retriesPanel at 0x264). Was Unk_01fffa74_Hud.
+struct RaceHudView {
     u8 unk_000[0x264];
     RetriesPanel retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
 };
@@ -129,10 +136,10 @@ struct PlayerCarList {
 struct PadInput;
 
 extern "C" {
-extern Unk_01fffa74_Keys* inputDevice;
-extern Unk_01fffa74_Players* playerManager;
+extern InputView* inputDevice;
+extern PlayerManagerView* playerManager;
 extern void* cameraManager;
-extern Unk_01fffa74_Hud* raceHud;
+extern RaceHudView* raceHud;
 extern CarAudio* carAudio;
 extern PadInput* padInput;
 extern RecordingManager* recordingManager;
@@ -149,14 +156,14 @@ s32 cameraManagerGetMainKind(void* p);
 void trackPieceSetCollision(void* p, int a);
 void raceTrackRestart(RaceTrack* p, BOOL a);
 void carAudioPlayHorn(CarAudio* p);
-void playerManagerUpdateAll(Unk_01fffa74_Players* p, int arg);
-Unk_01fffa74_Target* getPlayerCarMatrix(Unk_01fffa74_Player* p);
+void playerManagerUpdateAll(PlayerManagerView* p, int arg);
+CameraTargetView* getPlayerCarMatrix(PlayerView* p);
 void raceTrackUpdate(RaceTrack* p, VecFx32* a, VecFx32* b);
 void triggerListUpdate(void* p);
-void cameraManagerUpdate(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
+void cameraManagerUpdate(void* p, CameraTargetView* t, VecFx32* v, s32 a);
 void trackSceneUpdate(void* p);
 void particleManagerUpdate(void* p);
-void raceHudUpdate(Unk_01fffa74_Hud* p, int arg);
+void raceHudUpdate(RaceHudView* p, int arg);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -178,7 +185,7 @@ static inline void Unk_01fffa74_clear(RaceTrack* p) {
 
 // REVISIT: only for the ROM's registers (the player read straight from the vector takes r9, the ROM has it in r8);
 // what the original called is not known (overlay 2's 0x02120068 is the out-of-line getter).
-static inline Unk_01fffa74_Player* Unk_01fffa74_player(Unk_01fffa74_Players* players, s32 i) {
+static inline PlayerView* Unk_01fffa74_player(PlayerManagerView* players, s32 i) {
     return players->unk_00[i];
 }
 
@@ -200,19 +207,19 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
         return;
     }
     s32 idx = p->followedPlayer;
-    Unk_01fffa74_Keys* keys = inputDevice;
-    Unk_01fffa74_Players* players = playerManager;
+    InputView* keys = inputDevice;
+    PlayerManagerView* players = playerManager;
     if (idx < 0) {
         idx = players->localPlayerIndex;
     }
     // REVISIT: the HUD read after the player and stateMachine only for the ROM's registers.
-    Unk_01fffa74_Player* pl = Unk_01fffa74_player(players, idx);
+    PlayerView* pl = Unk_01fffa74_player(players, idx);
     StateMachine* st = stateMachine;
-    Unk_01fffa74_Hud* hud = raceHud;
+    RaceHudView* hud = raceHud;
     if (cameraManagerGetMainKind(cameraManager)) {
         u32 s = st->current->index;
         if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->replayMode != 2 && p->state != 0 &&
-            p->state->vf11()) {
+            p->state->canRestart()) {
             if (keys->isPressed(p->respawnKey)) {
                 if (p->state->unk_40 != 0) {
                     p->respawnCount++;

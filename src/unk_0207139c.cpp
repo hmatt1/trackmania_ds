@@ -20,7 +20,8 @@
 extern "C" const char* textTableGetLanguageCode(TextTable* p);
 
 // A NitroSystem file's header and blocks, the parts used.
-struct Unk_0207139c_File {
+// EVIDENCE: a view of a NitroSystem file's header (headerSize, dataBlocks). Was Unk_0207139c_File.
+struct NnsFileHeaderView {
     u32 unk_00;
     u16 unk_04;
     u16 unk_06;
@@ -29,7 +30,8 @@ struct Unk_0207139c_File {
     u16 dataBlocks;  // EVIDENCE: the number of blocks the search walks (NitroSystem's dataBlocks). Was unk_0E.
 };
 
-struct Unk_0207139c_Blk {
+// EVIDENCE: the "SCRN"/"ESCR" block the search finds (kind, size, width/height in tiles, entries). Was Unk_0207139c_Blk.
+struct ScreenBlock {
     u32 kind;  // EVIDENCE: compared with "SCRN" (0x4e524353) and "ESCR" (0x52435345). Was unk_00.
     u32 size;  // EVIDENCE: the step to the next block. Was unk_04.
     s32 widthTiles;  // EVIDENCE: the screen's width in tiles (screenData.width = it << 3). Was unk_08.
@@ -81,18 +83,18 @@ BOOL MapScreen::load(const char* name) {
         fileData = new u8[size];
         f->read(fileData, size);
         delete f;
-        Unk_0207139c_File* file = (Unk_0207139c_File*)fileData;
-        Unk_0207139c_Blk* b;
+        NnsFileHeaderView* file = (NnsFileHeaderView*)fileData;
+        ScreenBlock* b;
         u16 i = 0;
         BOOL scrn = FALSE;
         BOOL escr = FALSE;
-        b = (Unk_0207139c_Blk*)((u8*)file + file->headerSize);
+        b = (ScreenBlock*)((u8*)file + file->headerSize);
         for (; i < file->dataBlocks; i++) {
             if (b->kind == 0x4e524353) {
                 scrn = TRUE;
                 break;
             }
-            b = (Unk_0207139c_Blk*)((u8*)b + b->size);
+            b = (ScreenBlock*)((u8*)b + b->size);
         }
         if (scrn) {
             s32 w = b->widthTiles;
@@ -108,13 +110,13 @@ BOOL MapScreen::load(const char* name) {
         }
         if ((u32)(screenData.width * screenData.height) >> 6 > 0x400) {
             i = 0;
-            b = (Unk_0207139c_Blk*)((u8*)file + file->headerSize);
+            b = (ScreenBlock*)((u8*)file + file->headerSize);
             for (; i < file->dataBlocks; i++) {
                 if (b->kind == 0x52435345) {
                     escr = TRUE;
                     break;
                 }
-                b = (Unk_0207139c_Blk*)((u8*)b + b->size);
+                b = (ScreenBlock*)((u8*)b + b->size);
             }
             if (escr) {
                 s32 w = b->widthTiles;

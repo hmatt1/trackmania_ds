@@ -44,7 +44,8 @@ struct NetworkPlayer : PlayerView {
     NetworkPlayer(s32 a);
 };
 
-struct Unk_ov002_0212e598_58 {
+// EVIDENCE: a view of RaceState (slot 12 onStart). Was Unk_ov002_0212e598_58.
+struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -63,7 +64,7 @@ struct Unk_ov002_0212e598_58 {
 // The race track (src/unk_ov002_021134b8.cpp); only its race state.
 struct RaceTrack {
     u8 unk_00[0x58];
-    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
 };
 
 // EVIDENCE: makes the race's players (playerManagerAddLocalPlayer news a LocalPlayer, AddNetworkPlayer a

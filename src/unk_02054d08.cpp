@@ -450,7 +450,7 @@ BOOL Model::bindTextures() {
                 t = tb->findTexture(this, NNS_G3dGetResNameByIdx(texDict, i));
             }
             if (t != 0) {
-                Unk_02053f14_Ref p(t);
+                TextureRef p(t);
                 textures.push_back(reinterpret_cast<const RefPtr<Texture>&>(p));
             }
         }

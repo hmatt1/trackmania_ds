@@ -203,7 +203,7 @@ _ZN24MultiplayerRecordsScreen12updateScreenEi kind:function(thumb,size=0x140) ad
 _ZN24MultiplayerRecordsScreen9makeMenusE7Unk_PtrI4MenuES2_ kind:function(thumb,size=0xed4) addr:0x02105f9c
 .L_02106dba kind:label(thumb) addr:0x02106dba
 _ZN24MultiplayerRecordsScreenC1Ev kind:function(thumb,size=0x7c) addr:0x02106e70
-_ZNSt13__vec_deleterI22Unk_ov003_02106e70_RecSaIS0_EED2Ev kind:function(arm,size=0x44) addr:0x02106eec
+_ZNSt13__vec_deleterI14OpponentRecordSaIS0_EED2Ev kind:function(arm,size=0x44) addr:0x02106eec
 _ZN18ReceiveTrackScreen19topScreenBackgroundEv kind:function(arm,size=0xc) addr:0x02106f30
 _ZN18ReceiveTrackScreen18receiveTrackPiecesEv kind:function(thumb,size=0x108) addr:0x02106f3c
 _ZN18ReceiveTrackScreen9listGamesEv kind:function(thumb,size=0x224) addr:0x02107044

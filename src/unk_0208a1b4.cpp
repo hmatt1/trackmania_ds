@@ -9,7 +9,8 @@
 #include <nitro/code32.h>
 
 // The parts of NitroSystem's G3D types these functions use.
-struct Unk_0208a1fc_MatAnmResult {
+// EVIDENCE: a view of NitroSystem's NNSG3dMatAnmResult (flag .. prmTexPltt). Was Unk_0208a1fc_MatAnmResult.
+struct MatAnmResultView {
     u32 flag;
     u32 prmMatColor0;
     u32 prmMatColor1;
@@ -21,9 +22,10 @@ struct NNSG3dRS_ {
     u8 unk_00[8];
     u32 flag;
     u8 unk_0C[0xa4];
-    Unk_0208a1fc_MatAnmResult* pMatAnmResult;
+    MatAnmResultView* pMatAnmResult;
 };
-struct Unk_0208a1fc_Shp {
+// EVIDENCE: a view of NitroSystem's NNSG3dResShpData (ofsDL, sizeDL). Was Unk_0208a1fc_Shp.
+struct ResShpView {
     u8 unk_00[8];
     u32 ofsDL;
     u32 sizeDL;
@@ -57,7 +59,7 @@ PaletteMaterial::~PaletteMaterial() {}
 void PaletteMaterial::applyMaterial(NNSG3dRS_* rs) { rs->pMatAnmResult->prmTexPltt = paletteVram >> 1; }
 
 void PaletteMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
-    const Unk_0208a1fc_Shp* s = (const Unk_0208a1fc_Shp*)shp;
+    const ResShpView* s = (const ResShpView*)shp;
     NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
     rs->flag |= 0x40;
 }

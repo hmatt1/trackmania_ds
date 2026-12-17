@@ -5,7 +5,7 @@
 // (soundSystem, src/unk_02060e30.cpp) with its volume and pan worked out each frame from where it is relative to
 // a listener matrix (listener). They are slots of the same pool template the sound object uses (SlotPool,
 // src/unk_027e050c.h), here of 64 entries with a constructor; ids are (serial, slot, type 3). The interface
-// WorldSoundsBase has all its slots pure; Unk_020def2c_T under it keeps worldSounds pointing at the one object, as
+// WorldSoundsBase has all its slots pure; WorldSoundsHolder under it keeps worldSounds pointing at the one object, as
 // SoundSystemHolder does for the sound object. The object's functions come in the reverse of their order here, then
 // the copies of the inline functions and templates they need.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
@@ -14,7 +14,7 @@
 // The object has no -1 temporaries (src/unk_020069b8.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
 
-// ---- Unk_020def2c_T (vtable 0x020def2c): keeps worldSounds pointing at the object while it lives ----
+// ---- WorldSoundsHolder (vtable 0x020def2c): keeps worldSounds pointing at the object while it lives ----
 // REVISIT: defined before the sound object's headers (so before the pool's template) only because that gives the
 // ROM's order of the copies (its D1 after the pool's first members), as SoundSystemHolder in src/unk_027e050c.h; where
 // the original had it is not known.
@@ -22,10 +22,11 @@
 struct WorldSoundsBase;
 extern WorldSoundsBase* worldSounds;
 
+// EVIDENCE: sets worldSounds to the object in its constructor and clears it in its destructor (WorldSoundsHolder<WorldSoundsBase>, vtable 0x020def24), as the other *Holder templates. Was Unk_020def2c_T.
 template <class T>
-struct Unk_020def2c_T {
-    Unk_020def2c_T() { worldSounds = (T*)this; }
-    virtual ~Unk_020def2c_T() { worldSounds = 0; }
+struct WorldSoundsHolder {
+    WorldSoundsHolder() { worldSounds = (T*)this; }
+    virtual ~WorldSoundsHolder() { worldSounds = 0; }
 };
 
 #include "unk_020ded30.h"
@@ -46,11 +47,12 @@ struct WorldSoundId {
 };
 
 // A position, zero when made.
-struct Unk_02063748_Vec {
+// EVIDENCE: WorldSound::position's type (zero when made). Was Unk_02063748_Vec.
+struct WorldSoundPos {
     fx32 x;
     fx32 y;
     fx32 z;
-    Unk_02063748_Vec() : x(0), y(0), z(0) {}
+    WorldSoundPos() : x(0), y(0), z(0) {}
 };
 
 // A placed sound (0x34 bytes): its links in the pool's lists, then the sound.
@@ -58,7 +60,7 @@ struct Unk_02063748_Vec {
 struct WorldSound {
     u32 next;
     u32 prev;
-    Unk_02063748_Vec position;  // EVIDENCE: the position playAtXyz/setPositionXyz set; the distance to the listener is from it. Was unk_08.
+    WorldSoundPos position;  // EVIDENCE: the position playAtXyz/setPositionXyz set; the distance to the listener is from it. Was unk_08.
     Unk_02060e30_Name name;  // EVIDENCE: the name playAtXyz/playWaveAt are given. Was unk_14.
     s32 minDistance;  // EVIDENCE: nearer than this: full volume (updateVolumes). Was unk_18.
     s32 maxDistance;  // EVIDENCE: farther than this: silent, a non-loop sound stopped (updateVolumes). Was unk_1C.
@@ -86,12 +88,12 @@ static inline u32 Unk_02063748_handle(WorldSoundId id) {
     return *(u32*)&id;
 }
 
-// ---- WorldSoundsBase (vtable 0x020deee0), on Unk_020def2c_T ----
+// ---- WorldSoundsBase (vtable 0x020deee0), on WorldSoundsHolder ----
 // EVIDENCE: the interface behind the global worldSounds: sounds placed at a position (playAt..), heard from a
 //   listener matrix; SoundSourceHandler ("SoundSource" track objects) and CarAudio play through it. Slot names: each
 //   one's code in WorldSounds below. Was Unk_020f35d4.
 
-struct WorldSoundsBase : Unk_020def2c_T<WorldSoundsBase> {
+struct WorldSoundsBase : WorldSoundsHolder<WorldSoundsBase> {
     virtual void setListener(const MtxFx43* m) = 0;  // EVIDENCE: copies the matrix into listener. Was vf2.
     virtual void setListenerFromCamera(const MtxFx43* m) = 0;  // EVIDENCE: inverts a camera matrix into listener (carAudioUpdate passes the race camera's). Was vf3.
     virtual u32 playAtXyz(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 min, s32 max, u8 flag) = 0;  // EVIDENCE: takes a free slot for the name at x, y, z with a min/max distance; returns its id. Was vf4.

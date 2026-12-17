@@ -1,4 +1,4 @@
-// inputDevice: an object defined in src/unk_020052cc.cpp's .bss, set by Unk_020dd970_T's constructor and cleared
+// inputDevice: an object defined in src/unk_020052cc.cpp's .bss, set by InputHolder's constructor and cleared
 // by its destructor. Input is its interface (vtable 0x020dd92c: the destructors and 13 pure slots); the class
 // src/unk_02053314.cpp defines (PadTouchInput, vtable 0x020dd8e8) implements it with the pad and the touch panel.
 #ifndef UNK_020E54C0_H
@@ -14,16 +14,17 @@ extern "C" Input* inputDevice;
 // the other order (src/unk_02053314.cpp has the order).
 // REVISIT: the template is only known to give the ROM's order of the destructor copies; check whether the original
 // had a template base (other classes deriving from it would show it).
+// EVIDENCE: sets inputDevice to the object in its constructor and clears it in its destructor (InputHolder<Input>, vtable 0x020dd970), as the other *Holder templates. Was Unk_020dd970_T.
 template <class T>
-struct Unk_020dd970_T {
-    Unk_020dd970_T() { inputDevice = static_cast<T*>(this); }
-    virtual ~Unk_020dd970_T() { inputDevice = 0; }
+struct InputHolder {
+    InputHolder() { inputDevice = static_cast<T*>(this); }
+    virtual ~InputHolder() { inputDevice = 0; }
 };
 
 // EVIDENCE: the interface of the game's buttons and touch panel: its one implementation, PadTouchInput, answers each
 //   slot from PAD_Read's keys and TP_* samples (src/unk_02053314.cpp); menus, the race and the camera ask it through
 //   inputDevice. Was Unk_020e54c0.
-struct Input : Unk_020dd970_T<Input> {
+struct Input : InputHolder<Input> {
     // EVIDENCE: PadTouchInput: (keys & arg) != 0, this frame's PAD_Read. Was vf2.
     virtual BOOL isHeld(int arg) = 0;
     // EVIDENCE: PadTouchInput: adds arg to the keys masked out of keys until they are released. Was vf3.

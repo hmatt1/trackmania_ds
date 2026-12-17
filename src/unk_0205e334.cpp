@@ -322,6 +322,8 @@ void CollisionWorld::releaseMeshes() {
     CollisionMeshResourceTable::releaseAll();
 }
 
+// NOTE: three fx32 with a constructor; nothing in this file uses it (a leftover or a stand-in), so its role is not
+//   shown. Kept as a placeholder.
 struct Unk_0205e334_V {
     Unk_0205e334_V(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
     fx32 x, y, z;

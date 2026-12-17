@@ -31,7 +31,8 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_02126ee4_Entry {
+// EVIDENCE: a view of TrackPieceInfo (overlay 2's 0x02126ee4 gives it; offsets as TrackPieceInfo's). Was Unk_02126ee4_Entry.
+struct TrackPieceInfoView {
     u8 unk_00[0xc];
     VecFx32 groundOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
     VecFx32 raisedOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
@@ -66,7 +67,8 @@ struct RaceTrack {
     s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
 
-struct Unk_ov002_0211015c_Obj {
+// EVIDENCE: a view of a Trigger (what triggerListFind returns). Was Unk_ov002_0211015c_Obj.
+struct TriggerView {
     u8 unk_00[0xf8];
     u8 unk_F8;
 };
@@ -85,14 +87,15 @@ struct Visual3dView : virtual RefCounted {
     VisualShader* shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
 };
 
-struct Unk_02005a3c {
+// EVIDENCE: a counted pointer to a Visual3d (its copy adds a reference, its destructor 0x02005a3c releases one); PlayerCar's wheels/hubs and TrackScene's backdrop hold them. Was Unk_02005a3c.
+struct Visual3dRef {
     Visual3dView* ptr;
-    Unk_02005a3c(const Unk_02005a3c& other) : ptr(other.ptr) {
+    Visual3dRef(const Visual3dRef& other) : ptr(other.ptr) {
         if (ptr != 0) {
             ptr->refCount++;
         }
     }
-    ~Unk_02005a3c() {
+    ~Visual3dRef() {
         if (ptr != 0) {
             RefCounted& p = *ptr;
             p.refCount--;
@@ -105,7 +108,7 @@ struct Unk_02005a3c {
 
 struct TrackScene {
     u8 unk_00[0x9c];
-    Unk_02005a3c startModel;  // See src/unk_ov002_02120bf4.cpp. Was unk_9C.
+    Visual3dRef startModel;  // See src/unk_ov002_02120bf4.cpp. Was unk_9C.
 };
 
 struct SoundEffectNames {
@@ -145,15 +148,15 @@ u32 vehicleAndTrackNames;
 // EVIDENCE: set to the GraphicsManager by its root's constructor (src/unk_02046e5c.cpp); every caller of the
 //   manager's slots reads it. Was data_020e54c4.
 GraphicsManagerBase* graphicsManager;
-// EVIDENCE: the one Input (Unk_020dd970_T's constructor sets it to the PadTouchInput NitroMain makes); read for every
+// EVIDENCE: the one Input (InputHolder's constructor sets it to the PadTouchInput NitroMain makes); read for every
 //   key and touch test. Was data_020e54c0.
 Input* inputDevice;
 }
 
 struct TrackPieceCatalog {
-    Unk_02126ee4_Entry* getPiece(s32 id);
+    TrackPieceInfoView* getPiece(s32 id);
 };
-static inline Unk_02126ee4_Entry* getPiece(void* table, u32 id) {
+static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
     return ((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
 extern "C" {
@@ -170,7 +173,7 @@ void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
 BOOL trackPieceIsMultilap(TrackPiece* elem);
 void raceHudOnFinish(RaceHud* p);
-Unk_ov002_0211015c_Obj* triggerListFind(void* p, const char* str);
+TriggerView* triggerListFind(void* p, const char* str);
 void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
 void raceTrackSetCurrentPiece(RaceTrack* p, s32 a, int b, int c);
 void raceHudRestart(RaceHud* p, u8 a);
@@ -366,7 +369,7 @@ void RaceState::onFinishLine(int arg) {
     for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
         char buf[20];
         snprintf(buf, sizeof(buf), "cp%d", i);
-        Unk_ov002_0211015c_Obj* obj = triggerListFind(triggerList, buf);
+        TriggerView* obj = triggerListFind(triggerList, buf);
         if (obj == 0) {
             return;
         }
@@ -389,7 +392,7 @@ void RaceState::onFinishLine(int arg) {
     for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
         char buf[20];
         snprintf(buf, sizeof(buf), "cp%d", i);
-        Unk_ov002_0211015c_Obj* obj = triggerListFind(triggerList, buf);
+        TriggerView* obj = triggerListFind(triggerList, buf);
         if (obj == 0) {
             return;
         }
@@ -402,7 +405,7 @@ void RaceState::onCheckpoint(int index, int arg) {
     u32 unk;
     TrackPiece* elem = p598->pieces[index];
     unk = elem->id & 0xff;
-    Unk_02126ee4_Entry* entry = getPiece(trackPieceCatalog, unk);
+    TrackPieceInfoView* entry = getPiece(trackPieceCatalog, unk);
     checkpointsPassed++;
     if (raceSetup->environment != 0 || (unk != 0x81 && unk != 0x80)) {
         respawnCheckpoint = index;
@@ -448,7 +451,7 @@ void RaceState::updateCountdown() {
         hudTimerStart(p->unk_128);
     }
     s32 n150 = p->raceTime;
-    Unk_02005a3c ref(trackScene->startModel);
+    Visual3dRef ref(trackScene->startModel);
     if (n150 > 0x2000) {
         if (ref.ptr != 0) {
             ref.ptr->shader->lampAlpha0 = 13;
@@ -517,7 +520,7 @@ void RaceState::setRespawnPoint(const VecFx32* src, int rot, TrackPiece* elem) {
     v24.y = src->y;
     v24.z = src->z;
     if (elem != 0) {
-        Unk_02126ee4_Entry* entry = getPiece(trackPieceCatalog, elem->id);
+        TrackPieceInfoView* entry = getPiece(trackPieceCatalog, elem->id);
         v30 = entry->direction;
         vAdd = elem->raised ? entry->raisedOffset : entry->groundOffset;
     }

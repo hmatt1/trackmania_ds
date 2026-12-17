@@ -195,7 +195,8 @@ struct HudBacking : ParticleSystem {
 };
 
 // Overlay 2's race object (raceTrack); only what this file uses.
-struct Unk_ov002_0212e598_58 {
+// EVIDENCE: a view of RaceState (lapsLeft at 0x1c). Was Unk_ov002_0212e598_58.
+struct RaceStateView {
     u8 unk_00[0x1c];
     s32 lapsLeft;  // See src/unk_02006588.h (RaceState). Was unk_1C.
 };
@@ -203,7 +204,7 @@ struct Unk_ov002_0212e598_58 {
 struct RaceTrack {
     u32 detailRangeSq;  // See src/unk_ov002_021134b8.cpp. Was unk_00.
     TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
-    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
     u8 unk_5C[0x24ac - 0x5c];
     s32 lapCount;  // the laps; see src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };

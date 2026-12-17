@@ -25,12 +25,13 @@ struct SavedTrackName {
     char unk_00[12];
 };
 
-struct Unk_020c846c_ov002 {
+// EVIDENCE: a view of EditorUi (editorUi; saveSlot, loadSlot). Was Unk_020c846c_ov002.
+struct EditorUiView {
     u8 unk_00[0x14c];
     s32 saveSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_14C.
     s32 loadSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_150.
 };
-extern "C" Unk_020c846c_ov002* editorUi;
+extern "C" EditorUiView* editorUi;
 
 // The two orders the items are sorted by (0x020c7480: the saved dates, newest first; 0x020c7548: the names).
 // They take the items by value: the ROM's std::sort copies make a copy of both items for every call (the item is

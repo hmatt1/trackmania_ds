@@ -45,7 +45,8 @@ struct Timer {
 // REVISIT: videoPlayer (src/unk_020fc1b4.h, the video player) as this unit calls its open: with two more arguments
 // (0, 0) than the header has. Only open goes through this view; play through the header's class (with the view's play
 // the two spilled pointers swap stack slots).
-struct Unk_ov003_0211bf74_Video {
+// EVIDENCE: a view of VideoPlayer (videoPlayer; slot 2 open). Was Unk_ov003_0211bf74_Video.
+struct VideoPlayerView {
     virtual void vf0();
     virtual void vf1();
     virtual int open(const char* path, int a, int b);
@@ -215,7 +216,7 @@ void SplashScreen::showPage(const Rec* rec, BOOL fade) {
     videoPlaying = rec->isVideo;
     if (rec->isVideo && rec->image != 0) {
         VideoPlayerBase* v = videoPlayer;
-        ((Unk_ov003_0211bf74_Video*)v)->open(rec->image, 0, 0);
+        ((VideoPlayerView*)v)->open(rec->image, 0, 0);
         v->play();
     } else if (rec->image != "") {
         if (fade) {

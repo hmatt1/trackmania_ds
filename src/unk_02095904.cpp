@@ -59,8 +59,8 @@ struct GameModes {
     void leaveMode(int i);
 };
 
-// Rumble (src/unk_02091efc.cpp).
-struct Unk_020e061c_I {
+// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+struct HeapControlView {
     virtual void vf0(int a);
     virtual void vf1();
     virtual void vf2();
@@ -113,7 +113,7 @@ struct TrackFileName : std::string {};
 extern "C" {
 extern RaceSetup* raceSetup;
 extern GameModes* gameModes;
-extern Unk_020e061c_I* data_020ffc48;
+extern HeapControlView* data_020ffc48;
 extern RaceTrack* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern TrackLoader* trackLoader;

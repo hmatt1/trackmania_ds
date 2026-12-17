@@ -53,8 +53,9 @@ struct HotSeatRace {
 };
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the two bytes used here are known.
-// REVISIT: src/unk_020bdbf0.cpp has the same class as Unk_020bdbf0_56 (unk_E6 only); not joined in a header.
-struct Unk_ov002_0210199c_56 {
+// REVISIT: src/unk_020bdbf0.cpp has the same class as TrackEditorView (unk_E6 only); not joined in a header.
+// EVIDENCE: a view of TrackEditor (index 0x56; testDriving, endTestDrive). Was Unk_ov002_0210199c_56.
+struct TrackEditorView {
     u8 unk_00[0xe5];
     u8 testDriving;  // See src/unk_020986dc.cpp. Was unk_E5.
     u8 endTestDrive;  // See src/unk_020986dc.cpp. Was unk_E6.
@@ -195,7 +196,7 @@ void PauseScreen::enter(int arg) {
         }
         carRumbleStop(carRumble);
         if (raceSetup->mode == 7) {
-            editorItems = ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->testDriving;
+            editorItems = ((TrackEditorView*)stateMachine->getState(0x56))->testDriving;
             setCellPalettes = 1;
         }
         unk_BC = 0;
@@ -417,7 +418,7 @@ void PauseScreen::runItem(u32 i) {
         } else if (i == 1) {
             restartRace();
         } else if (i == 2) {
-            ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->endTestDrive = 1;
+            ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
             goTo(0x56, 2, 0, 0, 1);
         }
         break;
@@ -427,7 +428,7 @@ void PauseScreen::runItem(u32 i) {
         } else if (editorItems && i == 1) {
             restartRace();
         } else if (editorItems && i == 2) {
-            ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->endTestDrive = 1;
+            ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
             goTo(0x56, 2, 0, 0, 1);
         }
         break;

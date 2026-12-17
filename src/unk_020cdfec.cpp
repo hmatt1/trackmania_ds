@@ -18,15 +18,16 @@
 // REVISIT: the names are one object, defined after the two pointers, for the ROM's order in .data (the two pointers,
 // the sprites' name, the palette's, with no padding between the names): as string literals the names come in the
 // order the pointers are defined, and the ROM has them the other way round.
-struct Unk_020e4cfc {
+// EVIDENCE: data_020e4cfc: the split time's cell and palette names ("HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"). Was Unk_020e4cfc.
+struct SplitTimeCellNames {
     char unk_00[26];
     char unk_1A[24];
 };
 extern "C" {
-extern Unk_020e4cfc data_020e4cfc;
+extern SplitTimeCellNames data_020e4cfc;
 const char* data_020e4cf4 = data_020e4cfc.unk_1A;
 const char* data_020e4cf8 = data_020e4cfc.unk_00;
-Unk_020e4cfc data_020e4cfc = {"HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"};
+SplitTimeCellNames data_020e4cfc = {"HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"};
 }
 
 // EVIDENCE: the split times: RaceHud's splitTime and splitDiff (raceHudShowSplitGhost / raceHudShowSplitHotSeat set

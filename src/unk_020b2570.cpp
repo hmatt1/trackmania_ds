@@ -83,7 +83,7 @@ extern TrackScene* trackScene;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
-void playerCarSetSkin(Unk_027e0bb4_4C* p, s32 v);
+void playerCarSetSkin(PlayerCarBrakingView* p, s32 v);
 void hudTimerStop(HudTimer* p);
 void hudTimerSetCountDown(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);

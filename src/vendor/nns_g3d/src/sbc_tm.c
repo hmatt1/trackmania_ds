@@ -191,8 +191,8 @@ u8 data_027e08a4;
 typedef struct TMCamera_
 {
     u8       unk_00[0x10];
-    VecFx32  unk_10[2];
-    MtxFx43  unk_28;
+    VecFx32  sidePlaneNormals[2];  /* TM: the game's names (Camera); were unk_10 and unk_28 */
+    MtxFx43  matrix;
 }
 TMCamera;
 
@@ -276,8 +276,8 @@ drawRenderObj(NNSG3dRenderObj* pRenderObj, const TMCamera* camera, const TMVisua
         p.y += trans->y;
         p.z += trans->z;
 
-        camPos = (const VecFx32*)&camera->unk_28.m[3];
-        axis = (const VecFx32*)&camera->unk_28.m[2];
+        camPos = (const VecFx32*)&camera->matrix.m[3];
+        axis = (const VecFx32*)&camera->matrix.m[2];
         dy = camPos->y - p.y;   /* y first, as the ROM computes them */
         dx = camPos->x - p.x;
         dz = camPos->z - p.z;
@@ -285,11 +285,11 @@ drawRenderObj(NNSG3dRenderObj* pRenderObj, const TMCamera* camera, const TMVisua
         {
             return 1;
         }
-        if (TM_DOT(camera->unk_10[0]) < -radius)
+        if (TM_DOT(camera->sidePlaneNormals[0]) < -radius)
         {
             return 1;
         }
-        if (TM_DOT(camera->unk_10[1]) < -radius)
+        if (TM_DOT(camera->sidePlaneNormals[1]) < -radius)
         {
             return 1;
         }

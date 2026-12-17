@@ -145,7 +145,7 @@ const char* soundArchivePath = "audio/sound_data.sdat";
 SoundSystemBase* soundSystem;
 // EVIDENCE: AudioManager's singleton (Application::start makes it, src/unk_0203df5c.cpp). Was data_020f35d0.
 AudioManager* audioManager;
-// EVIDENCE: WorldSoundsBase's singleton (Unk_020def2c_T sets it). Was data_020f35d4.
+// EVIDENCE: WorldSoundsBase's singleton (WorldSoundsHolder sets it). Was data_020f35d4.
 WorldSoundsBase* worldSounds;
 
 extern SoundBankNames* soundBankNames;

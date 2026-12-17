@@ -37,7 +37,8 @@ struct RaceTrack {
 extern RaceTrack* raceTrack;
 
 // REVISIT: a view of the player's car (overlay 2's PlayerCar, src/unk_020a58ac.h's PlayerCarView).
-struct Unk_0209e1e4_Car {
+// EVIDENCE: a view of overlay 2's PlayerCar (wheelCompression, steering, bodyRoll). Was Unk_0209e1e4_Car.
+struct PlayerCarWheelsView {
     u8 unk_000[0x244];
     s32 wheelCompression[4];  // See src/unk_ov002_0210bdfc.cpp. Was unk_244.
     u8 unk_254[0x290 - 0x254];
@@ -147,7 +148,7 @@ static inline s32 Unk_abs(s32 x) {
 }
 
 // REVISIT: no local for the pointer: with one, three registers of the block are permuted.
-#define CAR ((Unk_0209e1e4_Car*)e->car)
+#define CAR ((PlayerCarWheelsView*)e->car)
 
 void CarRecording::writeFrame() {
     PlayerView* e = playerManagerGetLocalPlayer(playerManager);

@@ -24,8 +24,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: screen 0x35 (the single card play screen); only its lobbyMode is known.
-struct Unk_ov003_02104b44_35 {
+// Only its lobbyMode is used here.
+// EVIDENCE: a view of NetworkLobbyScreen (index 0x35; lobbyMode at 0x5c, src/unk_ov003_02112d68.cpp). Was Unk_ov003_02104b44_35.
+struct NetworkLobbyScreenView {
     u8 unk_00[0x5c];
     s32 lobbyMode;
 };
@@ -94,7 +95,7 @@ void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
 
 BOOL MultiplayerMenuScreen::onItemChosen(int i) {
     if (i == 2) {
-        ((Unk_ov003_02104b44_35*)stateMachine->getState(0x35))->lobbyMode = 3;
+        ((NetworkLobbyScreenView*)stateMachine->getState(0x35))->lobbyMode = 3;
     }
     menuStateSetMainMenuItem(menuState, 3);
     return TRUE;

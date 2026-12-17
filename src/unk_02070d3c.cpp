@@ -18,7 +18,7 @@
 #include "unk_020f5720.h"
 #include "unk_020ffbe0.h"
 
-extern "C" BOOL NNS_G2dGetUnpackedPaletteData(void* file, Unk_0204701c_Data** data);
+extern "C" BOOL NNS_G2dGetUnpackedPaletteData(void* file, PaletteDataView** data);
 extern "C" BOOL NNS_G2dGetUnpackedPaletteCompressInfo(void* file, void** info);
 extern "C" const char* textTableGetLanguageCode(TextTable* p);
 

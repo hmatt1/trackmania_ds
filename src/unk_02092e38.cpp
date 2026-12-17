@@ -42,13 +42,14 @@ struct ProfileView {
     s32 soundMode;  // See src/unk_02042600.h (Profile). Was unk_28.
 };
 
-struct Unk_020e061c_I {
+// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+struct HeapControlView {
     virtual void vf0(int a);
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
 };
-extern "C" Unk_020e061c_I* data_020ffc48;
+extern "C" HeapControlView* data_020ffc48;
 
 // src/unk_02006600.cpp has its functions.
 struct VehicleAndTrackNames {
@@ -87,7 +88,7 @@ void raceSetupReset(RaceSetup* p);
 
 // ---- the unit ----
 
-// Rumble (data_020ffc48) is used while this is set (src/unk_02091efc.cpp has its own).
+// HeapControl's slots vf0/vf1 (data_020ffc48, src/unk_020771d0.cpp; empty in this build) are called while this is set (src/unk_02091efc.cpp has its own).
 u8 data_020e1450 = 1;
 
 // The interface of GameModes's objects (src/unk_02091efc.cpp).

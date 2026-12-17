@@ -61,7 +61,7 @@ static inline void addShapeMaterial(CollisionShape* s, const Unk_02069814_Id& id
 // does not give (the vertex type's user copy constructor makes the copy a call argument's temporary).
 extern "C" BOOL intersectSegmentTriangle(const CollisionSegment* seg, CollisionVertex e1, CollisionVertex e2,
                               CollisionVertex d, CollisionHit* hit);
-static inline CollisionVertex Unk_0206daa8_sub(const Unk_0205d438_Vec& p, const CollisionVertex& a) {
+static inline CollisionVertex Unk_0206daa8_sub(const CollisionVec& p, const CollisionVertex& a) {
     CollisionVertex r;
     r.x = p.x - a.x;
     r.z = p.z - a.z;

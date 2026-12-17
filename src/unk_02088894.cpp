@@ -1,6 +1,6 @@
 // 0x02088894..0x02088b78 (.text), no data: one translation unit, Thumb.
 //
-// PackedFileIndex (src/unk_020f5720.h): the zip's index, a tree of entries (Unk_02088b08_E) under a root, with the
+// PackedFileIndex (src/unk_020f5720.h): the zip's index, a tree of entries (PackedFileEntry) under a root, with the
 // names in one block. A path's parts are separated by '\'. func_02088a48 finds a path's entry and gives its word
 // in entryWords; listDir puts the names of the entries below a path into a vector.
 #include <nitro.h>
@@ -11,18 +11,18 @@
 
 PackedFileIndex::PackedFileIndex(int w, int h, int d) : entries(w), entryWords(h), names(d) {}
 
-static inline char* Unk_02088b08_name(char* names, const Unk_02088b08_E* e) {
+static inline char* Unk_02088b08_name(char* names, const PackedFileEntry* e) {
     return names + (e->nameOffset | ((e->wordIndex & 0x8000) << 1));
 }
 
 // The entry named s below dir, or 0.
-static inline Unk_02088b08_E* Unk_02088b08_find(PackedFileIndex* t, Unk_02088b08_E* dir, const char* s) {
+static inline PackedFileEntry* Unk_02088b08_find(PackedFileIndex* t, PackedFileEntry* dir, const char* s) {
     u16 i = dir->firstChild;
     if (i != 0xffff) {
-        Unk_02088b08_E* entries = t->entries.data;
+        PackedFileEntry* entries = t->entries.data;
         char* names = t->names.data;
         do {
-            Unk_02088b08_E* e = &entries[i];
+            PackedFileEntry* e = &entries[i];
             if (strcmp(Unk_02088b08_name(names, e), s) == 0) {
                 return e;
             }
@@ -45,7 +45,7 @@ u32* PackedFileIndex::find(const char* name) {
             n++;
         }
     }
-    Unk_02088b08_E* e = &root;
+    PackedFileEntry* e = &root;
     char* s = buf;
     for (k = 0; k <= n; k++) {
         e = Unk_02088b08_find(this, e, s);
@@ -74,7 +74,7 @@ void PackedFileIndex::listDir(u32 a, void* v) {
             n++;
         }
     }
-    Unk_02088b08_E* e = &root;
+    PackedFileEntry* e = &root;
     char* s = buf;
     for (k = 0; k <= n; k++) {
         e = Unk_02088b08_find(this, e, s);
@@ -111,7 +111,7 @@ void* PackedFileIndex::getNames() {
 
 // EVIDENCE: sizeof an entry (FileSystem multiplies the entry count by it). Was func_020888a4.
 s32 PackedFileIndex::entryByteSize() {
-    return sizeof(Unk_02088b08_E);
+    return sizeof(PackedFileEntry);
 }
 
 // EVIDENCE: sizeof a word (FileSystem multiplies the word count by it). Was func_020888a0.

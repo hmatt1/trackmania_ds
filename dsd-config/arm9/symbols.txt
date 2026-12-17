@@ -76,7 +76,7 @@ _ZN9RaceState7onStartEv kind:function(arm,size=0x4) addr:0x020052d8
 _ZN9GameState5leaveEi kind:function(arm,size=0x4) addr:0x020052dc
 _ZN9RaceState15setRespawnPointEPK7VecFx32iP10TrackPiece kind:function(arm,size=0x3d0) addr:0x020052e0
 _ZN9RaceState15updateCountdownEv kind:function(arm,size=0x38c) addr:0x020056b0
-_ZN12Unk_02005a3cD1Ev kind:function(arm,size=0x54) addr:0x02005a3c
+_ZN11Visual3dRefD1Ev kind:function(arm,size=0x54) addr:0x02005a3c
 _ZN10RefCountedD0Ev kind:function(arm,size=0x20) addr:0x02005a90
 _ZN9RaceState12onCheckpointEii kind:function(arm,size=0x3e8) addr:0x02005ab0
 _ZN9RaceState12onFinishLineEi kind:function(arm,size=0x214) addr:0x02005e98
@@ -2348,7 +2348,7 @@ _ZN13ResourceTableI10ModelTableE13hasNamedEntryERK6NameIdI13GraphicsNamesE kind:
 _ZNK6NameIdI13GraphicsNamesE7isValidEv kind:function(thumb,size=0xe) addr:0x0204d4cc
 _ZN15GraphicsManager17screenToWorldLineEmiiP7VecFx32S1_ kind:function(arm,size=0x40) addr:0x0204d4dc
 _ZN15GraphicsManager13worldToScreenEmPK7VecFx32PiS3_ kind:function(arm,size=0x3c) addr:0x0204d51c
-_ZN17Unk_02057a08_Elem7getNextEv kind:function(thumb,size=0x1a) addr:0x0204d558
+_ZN17Visual3dChainView7getNextEv kind:function(thumb,size=0x1a) addr:0x0204d558
 _ZN15GraphicsManager12drawPerfBarsEv kind:function(thumb,size=0x290) addr:0x0204d574
 _Z13drawDebugRecttiiii kind:function(thumb,size=0xac) addr:0x0204d804
 _ZN15GraphicsManager15setMainOnBottomEh kind:function(thumb,size=0x34) addr:0x0204d8b0
@@ -2598,8 +2598,8 @@ _ZN13PadTouchInputD1Ev kind:function(thumb,size=0x38) addr:0x02053748
 _ZN13PadTouchInputC1Ev kind:function(thumb,size=0x44) addr:0x02053780
 _ZN5InputD1Ev kind:function(thumb,size=0x1c) addr:0x020537c4
 _ZN5InputD0Ev kind:function(thumb,size=0x28) addr:0x020537e0
-_ZN14Unk_020dd970_TI5InputED0Ev kind:function(thumb,size=0x20) addr:0x02053808
-_ZN14Unk_020dd970_TI5InputED1Ev kind:function(thumb,size=0x14) addr:0x02053828
+_ZN11InputHolderI5InputED0Ev kind:function(thumb,size=0x20) addr:0x02053808
+_ZN11InputHolderI5InputED1Ev kind:function(thumb,size=0x14) addr:0x02053828
 _ZN6Camera6setFovEl kind:function(thumb,size=0xb0) addr:0x0205383c
 _ZN6CameraC1Ev kind:function(thumb,size=0xf4) addr:0x020538ec
 _ZN6CameraD0Ev kind:function(thumb,size=0x24) addr:0x020539e0
@@ -3227,7 +3227,7 @@ _ZN11WorldSoundsC1Ev kind:function(thumb,size=0x58) addr:0x02064300
 _ZN10WorldSoundC1Ev kind:function(thumb,size=0x84) addr:0x02064358
 _ZN15WorldSoundsBaseD1Ev kind:function(thumb,size=0x1c) addr:0x020643dc
 _ZN15WorldSoundsBaseD0Ev kind:function(thumb,size=0x28) addr:0x020643f8
-_ZN14Unk_020def2c_TI15WorldSoundsBaseED0Ev kind:function(thumb,size=0x20) addr:0x02064420
+_ZN17WorldSoundsHolderI15WorldSoundsBaseED0Ev kind:function(thumb,size=0x20) addr:0x02064420
 _ZN8SlotPoolI10WorldSoundLi64EE8sortListEmPFiPS0_S2_E kind:function(thumb,size=0x184) addr:0x02064440
 _ZN8SlotPoolI10WorldSoundLi64EEC1Ev kind:function(thumb,size=0x58) addr:0x020645c4
 _ZN8SlotPoolI10WorldSoundLi64EE6isFullEv kind:function(thumb,size=0x1a) addr:0x0206461c
@@ -3235,7 +3235,7 @@ _ZN8SlotPoolI10WorldSoundLi64EE10moveToListEmm kind:function(thumb,size=0x22) ad
 _ZN8SlotPoolI10WorldSoundLi64EE6nextOfEm kind:function(thumb,size=0x8) addr:0x0206465c
 _ZN8SlotPoolI10WorldSoundLi64EE6prevOfEm kind:function(thumb,size=0xa) addr:0x02064664
 _ZN8SlotPoolI10WorldSoundLi64EE11isListEmptyEm kind:function(thumb,size=0x14) addr:0x02064670
-_ZN14Unk_020def2c_TI15WorldSoundsBaseED1Ev kind:function(thumb,size=0x14) addr:0x02064684
+_ZN17WorldSoundsHolderI15WorldSoundsBaseED1Ev kind:function(thumb,size=0x14) addr:0x02064684
 _ZN8SlotPoolI10WorldSoundLi64EE10unlinkSlotEm kind:function(thumb,size=0x54) addr:0x02064698
 _ZN8SlotPoolI10WorldSoundLi64EE8linkSlotEmm kind:function(thumb,size=0x40) addr:0x020646ec
 _ZN13WirelessLayer3vf2Ev kind:function(thumb,size=0x4) addr:0x0206472c
@@ -3581,8 +3581,8 @@ _ZN14Visual2dSpriteC1Ev kind:function(thumb,size=0x128) addr:0x02070894
 _ZTv0_n12_N14Visual2dSpriteD0Ev kind:function(thumb,size=0x24) addr:0x020709bc
 _ZTv0_n12_N14Visual2dSpriteD1Ev kind:function(thumb,size=0x24) addr:0x020709e0
 _ZN11Visual2dMap13func_02070a04Ehh kind:function(thumb,size=0x1a) addr:0x02070a04
-_ZN11Visual2dMap9getWindowEP14Unk_02047bfc_VS1_ kind:function(thumb,size=0x12) addr:0x02070a20
-_ZN11Visual2dMap9getAffineEPlS0_P14Unk_02047bfc_VS2_ kind:function(thumb,size=0x20) addr:0x02070a34
+_ZN11Visual2dMap9getWindowEP6FxVec2S1_ kind:function(thumb,size=0x12) addr:0x02070a20
+_ZN11Visual2dMap9getAffineEPlS0_P6FxVec2S2_ kind:function(thumb,size=0x20) addr:0x02070a34
 _ZN11Visual2dMapD0Ev kind:function(thumb,size=0x54) addr:0x02070a54
 _ZN11Visual2dMapD1Ev kind:function(thumb,size=0x44) addr:0x02070aa8
 _ZN11Visual2dMapC1ERK6NameIdI8MapNamesE kind:function(thumb,size=0x120) addr:0x02070aec
@@ -3790,8 +3790,8 @@ _ZN9dsRawFile10fileExistsEPKc kind:function(thumb,size=0x60) addr:0x020770d4
 _ZN9dsRawFileD0Ev kind:function(thumb,size=0x34) addr:0x02077134
 _ZN9dsRawFileD1Ev kind:function(thumb,size=0x24) addr:0x02077168
 _ZN9dsRawFileC1EPKc kind:function(thumb,size=0x44) addr:0x0207718c
-_ZN12Unk_020e061cD1Ev kind:function(thumb,size=0x14) addr:0x020771d0
-_ZN12Unk_020e061cD0Ev kind:function(thumb,size=0x1c) addr:0x020771e4
+_ZN11HeapControlD1Ev kind:function(thumb,size=0x14) addr:0x020771d0
+_ZN11HeapControlD0Ev kind:function(thumb,size=0x1c) addr:0x020771e4
 game_free kind:function(thumb,size=0x8) addr:0x02077200
 game_realloc kind:function(thumb,size=0x8) addr:0x02077208
 game_malloc kind:function(thumb,size=0x8) addr:0x02077210
@@ -3802,13 +3802,13 @@ _ZdlPv kind:function(thumb,size=0x8) addr:0x02077280
 _Znwm kind:function(thumb,size=0x8) addr:0x02077288
 func_02077290 kind:function(thumb,size=0x2) addr:0x02077290
 heapFreeBytes kind:function(thumb,size=0x2c) addr:0x02077294
-_ZN12Unk_020e061c3vf3Ev kind:function(thumb,size=0xc) addr:0x020772c0
-_ZN12Unk_020e061c3vf2Ev kind:function(thumb,size=0x2) addr:0x020772cc
-_ZN12Unk_020e061c3vf1Ev kind:function(thumb,size=0x2) addr:0x020772d0
-_ZN12Unk_020e061c3vf0Ev kind:function(thumb,size=0x2) addr:0x020772d4
+_ZN11HeapControl3vf3Ev kind:function(thumb,size=0xc) addr:0x020772c0
+_ZN11HeapControl3vf2Ev kind:function(thumb,size=0x2) addr:0x020772cc
+_ZN11HeapControl3vf1Ev kind:function(thumb,size=0x2) addr:0x020772d0
+_ZN11HeapControl3vf0Ev kind:function(thumb,size=0x2) addr:0x020772d4
 initMainHeap kind:function(thumb,size=0x6c) addr:0x020772d8
-_ZN12Unk_020e063cD1Ev kind:function(thumb,size=0xc) addr:0x02077344
-_ZN12Unk_020e063cD0Ev kind:function(thumb,size=0x14) addr:0x02077350
+_ZN15HeapControlBaseD1Ev kind:function(thumb,size=0xc) addr:0x02077344
+_ZN15HeapControlBaseD0Ev kind:function(thumb,size=0x14) addr:0x02077350
 _ZN14ParticleSystem4drawEP7VecFx32S1_ kind:function(thumb,size=0x2) addr:0x02077364
 _ZN14ParticleSystem14setupOwnMatrixEv kind:function(thumb,size=0x4) addr:0x02077368
 _ZN14ParticleSystem13hasCustomDrawEv kind:function(thumb,size=0x4) addr:0x0207736c
@@ -4180,7 +4180,7 @@ _ZN15PackedFileIndex10getEntriesEv kind:function(thumb,size=0x4) addr:0x020888b0
 _ZN15PackedFileIndex7listDirEmPv kind:function(thumb,size=0x194) addr:0x020888b4
 _ZN15PackedFileIndex4findEPKc kind:function(thumb,size=0xc0) addr:0x02088a48
 _ZN15PackedFileIndexC1Eiii kind:function(thumb,size=0x5c) addr:0x02088b08
-_ZN14Unk_02088b08_EC1Ev kind:function(thumb,size=0x14) addr:0x02088b64
+_ZN15PackedFileEntryC1Ev kind:function(thumb,size=0x14) addr:0x02088b64
 _ZN12LampMaterialD0Ev kind:function(thumb,size=0x1c) addr:0x02088b78
 _ZN12LampMaterialD1Ev kind:function(thumb,size=0x14) addr:0x02088b94
 _ZN12LampMaterialC1Eit kind:function(thumb,size=0x1c) addr:0x02088ba8
@@ -6360,7 +6360,7 @@ data_020dd8b3 kind:data(any) addr:0x020dd8b3
 data_020dd8d1 kind:data(any) addr:0x020dd8d1
 _ZTV13PadTouchInput kind:data(any) addr:0x020dd8e8
 _ZTV5Input kind:data(any) addr:0x020dd92c
-_ZTV14Unk_020dd970_TI5InputE kind:data(any) addr:0x020dd970
+_ZTV11InputHolderI5InputE kind:data(any) addr:0x020dd970
 _ZTV6Camera kind:data(any) addr:0x020dd980
 _ZTV9LuaScript kind:data(any) addr:0x020dd9a8
 _ZZNSt9allocatorINSt14__list_deleterIPKvSaIS2_EE4nodeEE8allocateEmS2_Es kind:data(any) addr:0x020dd9b8
@@ -6539,7 +6539,7 @@ _ZZNSt9allocatorI14SoundNameEntryE8allocateEmPKvEs kind:data(any) addr:0x020dee5
 data_020dee74 kind:data(any) addr:0x020dee74
 _ZTV11WorldSounds kind:data(any) addr:0x020dee88
 _ZTV15WorldSoundsBase kind:data(any) addr:0x020deed8
-_ZTV14Unk_020def2c_TI15WorldSoundsBaseE kind:data(any) addr:0x020def24
+_ZTV17WorldSoundsHolderI15WorldSoundsBaseE kind:data(any) addr:0x020def24
 _ZTV13WirelessLayer kind:data(any) addr:0x020def34
 maxChildrenBySize kind:data(any) addr:0x020df004
 parentSizeBySize kind:data(any) addr:0x020df160
@@ -6668,8 +6668,8 @@ _ZTV12dsPackedFile kind:data(any) addr:0x020e05b8
 data_020e05dc kind:data(any) addr:0x020e05dc
 _ZTV9dsRawFile kind:data(any) addr:0x020e05ec
 data_020e0610 kind:data(any) addr:0x020e0610
-_ZTV12Unk_020e061c kind:data(any) addr:0x020e061c
-_ZTV12Unk_020e063c kind:data(any) addr:0x020e063c
+_ZTV11HeapControl kind:data(any) addr:0x020e061c
+_ZTV15HeapControlBase kind:data(any) addr:0x020e063c
 _ZTT14VisualParticle kind:data(any) addr:0x020e065c
 _ZTV14VisualParticle kind:data(any) addr:0x020e066c
 _ZTV6Visual__10RefCounted_at_56 kind:data(any) addr:0x020e0694

@@ -22,16 +22,17 @@ struct CarAudio {
 };
 
 // Overlay 2's race object raceTrack: only the object at 0x58, as src/unk_020bdbf0.cpp has it.
-struct Unk_ov002_0212e598_58 {
+// EVIDENCE: a view of RaceState (raceTrack->state; slot 4 is GameState::update). Was Unk_ov002_0212e598_58.
+struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
-    virtual void vf4(int arg);
+    virtual void update(int arg);  // See src/unk_02042750.h (GameState::update). Was vf4.
 };
 struct RaceTrack {
     u8 unk_0000[0x58];
-    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
 };
 
 extern "C" {
@@ -85,7 +86,7 @@ void QuickRaceDoneScreen::enter(int arg) {
 }
 
 void QuickRaceDoneScreen::updateScreen(int arg) {
-    raceTrack->state->vf4(arg);
+    raceTrack->state->update(arg);
     MenuScreen::updateScreen(arg);
 }
 

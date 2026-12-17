@@ -44,8 +44,9 @@ void saveScreenShowResult(s32 error, int b, int c, int d);
 // ---- the unit ----
 
 // A piece of the track (message 0x14): the track's size, the piece's number (low byte) and the sender's (high byte).
-// REVISIT: as Unk_ov003_021083cc_Msg in src/unk_ov003_02106f30.cpp.
-struct Unk_ov003_02109074_Msg {
+// REVISIT: as TrackDataPieceView in src/unk_ov003_02106f30.cpp.
+// EVIDENCE: a view of TrackDataPiece (message 20, src/unk_02098398.cpp). Was Unk_ov003_02109074_Msg.
+struct TrackDataPieceView {
     s32 type;  // See src/unk_02098398.cpp (TrackDataPiece; 20). Was unk_00.
     u16 dataSize;  // See TrackDataPiece: the track's size. Was unk_04.
     u16 index;  // See TrackDataPiece; here the piece in the low byte, the sender in the high byte. Was unk_06.
@@ -54,8 +55,9 @@ struct Unk_ov003_02109074_Msg {
 };
 
 // What the game offers (the wireless layer's startParent): the player's name and a flag.
-// REVISIT: the receiving side reads it as 14 bytes (Unk_ov003_021083cc_Info).
-struct Unk_ov003_02109074_Info {
+// REVISIT: the receiving side reads it as 14 bytes (ParentUserData).
+// EVIDENCE: the data startParent offers (the player's name and a flag), what getParentUserData gives the children. Was Unk_ov003_02109074_Info.
+struct ParentUserData {
     char unk_00[11];
     u8 unk_0B;
     u8 unk_0C[2];
@@ -286,7 +288,7 @@ void SendTrackScreen::offerTrack() {
     s->setPlayerName(0, name);
     WirelessLayerBase* w = wirelessLayer;
     s32 rec = data_ov003_02126e0c;
-    Unk_ov003_02109074_Info info;
+    ParentUserData info;
     TrackInfo d;
     savedTracks->getInfo(rec, &d);
     memcpy(info.unk_00, d.trackName, sizeof(info.unk_00));
@@ -309,7 +311,7 @@ BOOL SendTrackScreen::sendTrackPieces() {
     u16 got;
     s32 error;
     u32 from;
-    Unk_ov003_02109074_Msg msg;
+    TrackDataPieceView msg;
     u8* data = savedTracks->readTrack(data_ov003_02126e0c, &size, &error);
     if (error != 0) {
         networkLink->end(0);

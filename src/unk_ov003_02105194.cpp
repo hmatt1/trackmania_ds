@@ -33,7 +33,8 @@ struct SoundEffectNames {
 };
 
 // REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
-struct Unk_ov003_02106e70_Profile {
+// EVIDENCE: a view of Profile (name at 0x2d). Was Unk_ov003_02106e70_Profile.
+struct ProfileView {
     u8 unk_00[0x2d];
     char name[11];  // See src/unk_02042600.h (Profile). Was unk_2D.
 };
@@ -56,7 +57,8 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // An opponent's record: the name, then the races and the championships won, played and lost.
 // REVISIT: only the fields read here; the name's size is a guess.
-struct Unk_ov003_02106e70_Rec {
+// EVIDENCE: an opponent's record: the name, races and championships won, played and lost (showOpponent shows them). Was Unk_ov003_02106e70_Rec.
+struct OpponentRecord {
     char name[12];  // EVIDENCE: the opponent's name (showOpponent's opponentName). Was unk_00.
     s32 racesWon;  // EVIDENCE: showOpponent's racesWonText (and the opponent's lost). Was unk_0C.
     s32 racesPlayed;  // EVIDENCE: racesPlayedText. Was unk_10.
@@ -70,7 +72,7 @@ struct Unk_ov003_02106e70_Rec {
 //   "ButtonMultiRecords", per opponent "Championship", races won/lost/played, "Versus"; "NoMPRec" when there are
 //   none. Was Unk_ov003_02106e70.
 struct MultiplayerRecordsScreen : FrontEndScreen {
-    std::vector<Unk_ov003_02106e70_Rec> opponents;  // EVIDENCE: the records showOpponent shows. Was unk_58.
+    std::vector<OpponentRecord> opponents;  // EVIDENCE: the records showOpponent shows. Was unk_58.
     s32 shownOpponent;  // EVIDENCE: the one shown (showOpponent's i; the arrows step it). Was unk_64.
     s32 opponentCount;  // EVIDENCE: how many (the arrows wrap at it). Was unk_68.
     Unk_Ptr<TextNode> playerNameText;  // EVIDENCE: the player's name (the profile's name). Was unk_6C.
@@ -100,7 +102,7 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
     virtual const char* bottomScreenBackground();
 
     void showOpponent(s32 i);
-    void func_push_standin(const Unk_ov003_02106e70_Rec& r);
+    void func_push_standin(const OpponentRecord& r);
 };
 
 static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
@@ -113,7 +115,7 @@ static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
 // The player's name.
 static inline char* Unk_ov003_02105194_name() {
     SaveTables* q = saveTables;
-    return ((Unk_ov003_02106e70_Profile*)q->tables[q->profile * 3].table)->name;
+    return ((ProfileView*)q->tables[q->profile * 3].table)->name;
 }
 
 MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), shownOpponent(-1), opponentCount(0) {}
@@ -245,7 +247,7 @@ void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     racesPlayedText = (TextNode*)0;
     champsPlayedText = (TextNode*)0;
     opponents.clear();
-    std::vector<Unk_ov003_02106e70_Rec> none;
+    std::vector<OpponentRecord> none;
     none.swap(opponents);
 }
 
@@ -283,7 +285,7 @@ void MultiplayerRecordsScreen::showOpponent(s32 i) {
 
 // REVISIT: no such function is in the ROM (nothing refers to it, so the link drops it): unk_58 was filled somewhere,
 // and the vector's growth code that needs ends the string pool with "vector length error", as in the ROM.
-void MultiplayerRecordsScreen::func_push_standin(const Unk_ov003_02106e70_Rec& r) {
+void MultiplayerRecordsScreen::func_push_standin(const OpponentRecord& r) {
     opponents.push_back(r);
 }
 

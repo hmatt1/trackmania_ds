@@ -46,6 +46,8 @@ s32 MemoryFile::getSize() { return dataSize; }
 
 BOOL MemoryFile::isOpen() { return TRUE; }
 
+// NOTE: data_020ffae0's element (64 of them, unk_00 cleared by the constructor); nothing else refers to them, so
+//   what they are is not shown. Kept as a placeholder.
 struct Unk_020ffae0 {
     u16 unk_00;
     u16 unk_02;

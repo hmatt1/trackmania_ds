@@ -59,12 +59,14 @@ extern "C" const NNSG2dCellData* NNS_G2dGetCellDataByIdx(const NNSG2dCellDataBan
 
 // REVISIT: local views of the cells and char objects (classes of src/unk_02079b60.cpp and src/unk_02079e90.cpp);
 // they should come from those files' headers.
-struct Unk_02084368_Cells {
+// EVIDENCE: a view of SpriteCellBank (src/unk_02079b60.cpp). Was Unk_02084368_Cells.
+struct SpriteCellBankView {
     u8 unk_00[0x14];
     u32 transferTiles;  // See src/unk_02079b60.cpp (SpriteCellBank). Was unk_14.
     NNSG2dCellDataBank* cellBank;  // See src/unk_02079b60.cpp (SpriteCellBank). Was unk_18.
 };
-struct Unk_02084368_Char {
+// EVIDENCE: a view of SpriteCharacters (src/unk_02079e90.cpp). Was Unk_02084368_Char.
+struct SpriteCharactersView {
     u8 unk_00[0x14];
     NNSG2dCharacterData* characterData;  // See src/unk_02079e90.cpp (SpriteCharacters). Was unk_14.
 };
@@ -74,7 +76,8 @@ struct NNSG2dPaletteData {
     u32 szByte;
     u8* pRawData;
 };
-struct Unk_02084368_Pal {
+// EVIDENCE: a view of SpritePalette (src/unk_0207a1a4.cpp). Was Unk_02084368_Pal.
+struct SpritePaletteDataView {
     u8 unk_00[0x14];
     NNSG2dPaletteData* paletteData;  // See src/unk_0207a1a4.cpp (SpritePalette). Was unk_14.
 };
@@ -109,7 +112,8 @@ void NNS_G2dSetCellAnimationCurrentFrame(NNSG2dCellAnimation* pCellAnim, u16 fra
 static inline BOOL NNS_G2dCellDataBankHasVramTransferData(const NNSG2dCellDataBank* pCellBank) {
     return (BOOL)(pCellBank->pVramTransferData != NULL);
 }
-struct Unk_02084368_Anim {
+// EVIDENCE: a view of SpriteAnimBank (src/unk_02079684.cpp). Was Unk_02084368_Anim.
+struct SpriteAnimBankView {
     u8 unk_00[0x14];
     NNSG2dAnimBankData* animBank;  // See src/unk_02079684.cpp (SpriteAnimBank). Was unk_14.
 };
@@ -144,8 +148,8 @@ struct Visual2dSpriteContextFast : VisualContext {
     ResourceHandle<SpriteCharTable> charsHandle;  // "char"  // EVIDENCE: ResourceTable<SpriteCharTable>::get of charsName. Was unk_0C.
     ResourceHandle<SpritePaletteTable> paletteHandle;  // "palette"  // EVIDENCE: ResourceTable<SpritePaletteTable>::get of paletteName. Was unk_10.
     Obj* animation;  // EVIDENCE: the loaded animation bank (loadAnimation). Was unk_14.
-    Unk_02084368_Cells* cells;  // EVIDENCE: the loaded cell bank (loadCells; NNS_G2dGetCellDataByIdx's bank). Was unk_18.
-    Unk_02084368_Char* chars;  // EVIDENCE: the loaded characters (loadChars; the DMA source). Was unk_1C.
+    SpriteCellBankView* cells;  // EVIDENCE: the loaded cell bank (loadCells; NNS_G2dGetCellDataByIdx's bank). Was unk_18.
+    SpriteCharactersView* chars;  // EVIDENCE: the loaded characters (loadChars; the DMA source). Was unk_1C.
     Obj* palette;  // EVIDENCE: the loaded palette (loadPalette; copied to the OBJ palette). Was unk_20.
     ObjVramAllocator* objVram;  // EVIDENCE: graphicsManager's getObjVram(screen) (allocVram); objVramAlloc / objVramFree on it. Was unk_24.
     PaletteSlots* objPalette;  // EVIDENCE: getObjPalette(screen); loadPalette takes all its slots and copies the palette into it. Was unk_28.
@@ -364,7 +368,7 @@ void Visual2dSpriteContextFast::loadChars() {
         reportMissing("char");
         return;
     }
-    chars = (Unk_02084368_Char*)(Obj*)charsHandle.p;
+    chars = (SpriteCharactersView*)(Obj*)charsHandle.p;
 }
 
 // EVIDENCE: gets cellsName from ResourceTable<SpriteCellTable> into cells, else reportMissing("cells"). Was
@@ -380,7 +384,7 @@ void Visual2dSpriteContextFast::loadCells() {
         reportMissing("cells");
         return;
     }
-    cells = (Unk_02084368_Cells*)(Obj*)cellsHandle.p;
+    cells = (SpriteCellBankView*)(Obj*)cellsHandle.p;
 }
 
 // EVIDENCE: gets animationName from ResourceTable<SpriteAnimTable> into animation, else reportMissing("animation").
@@ -572,7 +576,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
     if (animation == 0) {
         return;
     }
-    anims = ((Unk_02084368_Anim*)animation)->animBank;
+    anims = ((SpriteAnimBankView*)animation)->animBank;
     if (sprite->restartAnimation) {
         if (cellAnimation->pCurrentCell != 0) {
             NNS_G2dSetCellAnimationCurrentFrame(cellAnimation, 0);
@@ -625,7 +629,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
                     *loaded = 1;
                     paletteLoaded = 1;
                     paletteSlotsTakeAll(objPalette, 1);
-                    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData, objPalette->paletteMemory, 512);
+                    MIi_CpuCopy16(((SpritePaletteDataView*)palette)->paletteData->pRawData, objPalette->paletteMemory, 512);
                     break;
                 }
             }
@@ -825,7 +829,7 @@ void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
     NNS_G2dGetCellDataByIdx(bank, i);
     const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
     u8* src = (u8*)(t->srcDataOffset + (u32)chars->characterData->pRawData);
-    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData + 2, (void*)0x05000402, 0x1fe);
+    MIi_CpuCopy16(((SpritePaletteDataView*)palette)->paletteData->pRawData + 2, (void*)0x05000402, 0x1fe);
     BOOL flag = TRUE;
     Visual2dSprite* o = sprite;
     if (!o->unk_4E_5 && !o->unk_4E_4) {
@@ -1116,7 +1120,7 @@ void Visual2dSpriteContextFast::drawCell() {
                 *loaded = 1;
                 paletteLoaded = 1;
                 paletteSlotsTakeAll(objPalette, 1);
-                MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData, objPalette->paletteMemory, 512);
+                MIi_CpuCopy16(((SpritePaletteDataView*)palette)->paletteData->pRawData, objPalette->paletteMemory, 512);
             }
             o2 = sprite;
             scale1 = &o2->scaleX;

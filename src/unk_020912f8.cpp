@@ -20,17 +20,18 @@ struct NNSG2dPaletteData {
     void* pRawData;
 };
 
-// REVISIT: a view of the sprite context Visual2dSpriteContextFast (src/unk_02081fd0.cpp), the parts
-// read here; getCell and getCellChars are its member functions there.
-struct Unk_020918c4_Pal {
+// EVIDENCE: a view of SpritePalette (paletteData at 0x14, as src/unk_02081fd0.cpp's). Was Unk_020918c4_Pal.
+struct SpritePaletteView {
     u8 unk_00[0x14];
     NNSG2dPaletteData* unk_14;
 };
+// REVISIT: a view of the sprite context Visual2dSpriteContextFast (src/unk_02081fd0.cpp), the parts
+// read here; getCell and getCellChars are its member functions there.
 struct Visual2dSpriteContextFast {
     NNSG2dCellData* getCell();
     void getCellChars(u8** chr, u32* size);
     u8 unk_00[0x20];
-    Unk_020918c4_Pal* palette;  // See src/unk_02081fd0.cpp. Was unk_20.
+    SpritePaletteView* palette;  // See src/unk_02081fd0.cpp. Was unk_20.
 };
 typedef Visual2dSpriteContextFast Unk_020918c4_Sprite;
 
@@ -71,7 +72,8 @@ Visual2dTileMapContextExtended::~Visual2dTileMapContextExtended() {
 extern "C" {
 
 // A BG control register (REG_BGxCNT).
-struct Unk_020918c4_BgCnt {
+// EVIDENCE: a BG control register (REG_BGxCNT) by its bit fields. Was Unk_020918c4_BgCnt.
+struct BgControl {
     u16 priority : 2;
     u16 charBase : 4;
     u16 mosaic : 1;
@@ -85,11 +87,11 @@ struct Unk_020918c4_BgCnt {
 //   register addresses, the screen (tiles in order), bitmap and palette buffers, then bitmapBgClear. Was
 //   func_02091770.
 void bitmapBgInit(Visual2dTileMapContextExtended* p, int bg) {
-    volatile Unk_020918c4_BgCnt* cnt;
+    volatile BgControl* cnt;
     if (bg <= 3) {
-        cnt = (volatile Unk_020918c4_BgCnt*)REG_BG0CNT_ADDR + bg;
+        cnt = (volatile BgControl*)REG_BG0CNT_ADDR + bg;
     } else {
-        cnt = (volatile Unk_020918c4_BgCnt*)REG_DB_BG0CNT_ADDR + (bg - 4);
+        cnt = (volatile BgControl*)REG_DB_BG0CNT_ADDR + (bg - 4);
     }
     p->screenBase = cnt->screenBase;
     p->charBase = cnt->charBase;

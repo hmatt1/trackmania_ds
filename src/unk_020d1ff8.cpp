@@ -13,7 +13,8 @@
 // REVISIT: local views of the owner (TrackEditor) and of its pieces (TrackPiece), read through casts; the real
 // classes are defined inside src/unk_020986dc.cpp and are not in a header yet. Only what this file reads.
 
-struct Unk_020d1ff8_Piece {
+// EVIDENCE: a view of TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece). Was Unk_020d1ff8_Piece.
+struct TrackPieceView {
     s32 unk_00;
     u32 unk_04;
     u8 unk_08[0x20];
@@ -23,16 +24,18 @@ struct Unk_020d1ff8_Piece {
     u8 unk_9C;
 };
 
-struct Unk_020d1ff8_Owner {
+// EVIDENCE: a view of TrackEditor (editMode, newPiece, selectedPiece, hoverPiece). Was Unk_020d1ff8_Owner.
+struct TrackEditorView {
     u8 unk_00[0xa8];
     s32 editMode;  // See src/unk_020986dc.cpp. Was unk_A8.
     u8 unk_AC[0x104 - 0xac];
-    Unk_020d1ff8_Piece* newPiece;  // See src/unk_020986dc.cpp. Was unk_104.
-    Unk_020d1ff8_Piece* selectedPiece;  // See src/unk_020986dc.cpp. Was unk_108.
-    Unk_020d1ff8_Piece* hoverPiece;  // See src/unk_020986dc.cpp. Was unk_10C.
+    TrackPieceView* newPiece;  // See src/unk_020986dc.cpp. Was unk_104.
+    TrackPieceView* selectedPiece;  // See src/unk_020986dc.cpp. Was unk_108.
+    TrackPieceView* hoverPiece;  // See src/unk_020986dc.cpp. Was unk_10C.
 };
 
-struct Unk_02126f2c_Info {
+// EVIDENCE: a view of TrackPieceShape (sx, sy, sz). Was Unk_02126f2c_Info.
+struct TrackPieceShapeView {
     u8 unk_00[8];
     u8 sx;  // See src/unk_020986dc.cpp (TrackPieceShape). Was unk_08.
     u8 sy;  // See TrackPieceShape. Was unk_09.
@@ -42,11 +45,11 @@ struct Unk_02126f2c_Info {
 extern "C" {
 extern void* editorGrid;
 extern void* trackPieceCatalog;
-BOOL editorGridFits(void* grid, Unk_020d1ff8_Piece* p);
-Unk_020d1ff8_Piece* editorGridFindOverlap(void* grid, Unk_020d1ff8_Piece* p);
+BOOL editorGridFits(void* grid, TrackPieceView* p);
+TrackPieceView* editorGridFindOverlap(void* grid, TrackPieceView* p);
 }
 struct TrackPieceCatalog {
-    Unk_02126f2c_Info* getShape(s32 id);
+    TrackPieceShapeView* getShape(s32 id);
 };
 
 // ---- the unit ----
@@ -55,7 +58,7 @@ struct TrackPieceCatalog {
 // 64-bit multiply's narrowing as a call. One fx64 temporary reused for the three scales, with the two zeros after
 // the store for the first row and before it for the other two, is what gives the ROM's order of the zero stores.
 #define UNK_020D1FF8_MTX(m, p)                                                                         \
-    Unk_02126f2c_Info* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->unk_04); \
+    TrackPieceShapeView* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->unk_04); \
     int w = info->sx;                                                            \
     int d = info->sz;                                                            \
     if ((p)->unk_9C == 1 || (p)->unk_9C == 3) {                                      \
@@ -119,12 +122,12 @@ inline void* Unk_020d1ff8_grid() {
 }
 
 void EditorGridOverlay::drawSelectionBox() {
-    Unk_020d1ff8_Owner* o = (Unk_020d1ff8_Owner*)editor;
+    TrackEditorView* o = (TrackEditorView*)editor;
     s32 mode = o->editMode;
     void* grid = Unk_020d1ff8_grid();
-    Unk_020d1ff8_Piece* p = o->selectedPiece;
-    Unk_020d1ff8_Piece* q = o->hoverPiece;
-    Unk_020d1ff8_Piece* r = o->newPiece;
+    TrackPieceView* p = o->selectedPiece;
+    TrackPieceView* q = o->hoverPiece;
+    TrackPieceView* r = o->newPiece;
     MtxFx43 m;
     if (mode == 1 && r == 0) {
         return;
@@ -200,7 +203,7 @@ void EditorGridOverlay::drawSelectionBox() {
 }
 
 void EditorGridOverlay::drawPieceBox(TrackPiece* piece) {
-    Unk_020d1ff8_Piece* p = (Unk_020d1ff8_Piece*)piece;
+    TrackPieceView* p = (TrackPieceView*)piece;
     MtxFx43 m;
     UNK_020D1FF8_MTX(m, p)
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, alpha >> FX32_SHIFT, 0);

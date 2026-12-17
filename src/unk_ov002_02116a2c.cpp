@@ -66,18 +66,20 @@ struct SoundEffectNames {
     SoundEffectNames();
 };
 
-struct Unk_ov002_02119484_CarData {
+// EVIDENCE: a view of PlayerCar (rpm, gear). Was Unk_ov002_02119484_CarData.
+struct PlayerCarView {
     u8 unk_000[0x284];
     fx32 rpm;  // See src/unk_ov002_0210bdfc.cpp (PlayerCar). Was unk_284.
     s32 gear;  // See src/unk_ov002_0210bdfc.cpp (PlayerCar). Was unk_288.
 };
 
 // A player (src/unk_027e0bb4.h).
-struct Unk_ov002_02119484_Player {
+// EVIDENCE: a view of Player (vehicleName, car, index, speed, active). Was Unk_ov002_02119484_Player.
+struct PlayerView {
     void* vtable;
     Unk_020069b8 vehicleName;  // EVIDENCE: Player::vehicleName; carAudioLoad passes it to carAudioLoadParams. Was unk_04.
     u8 unk_08[0x4c - 0x08];
-    Unk_ov002_02119484_CarData* car;  // EVIDENCE: Player::car (its rpm and gear at 0x284/0x288: PlayerCar::rpm, gear). Was unk_4C.
+    PlayerCarView* car;  // EVIDENCE: Player::car (its rpm and gear at 0x284/0x288: PlayerCar::rpm, gear). Was unk_4C.
     u32 index;  // EVIDENCE: Player::index. Was unk_50.
     u8 unk_54[0xa0 - 0x54];
     fx32 speed;  // EVIDENCE: Player::speed. Was unk_A0.
@@ -86,8 +88,9 @@ struct Unk_ov002_02119484_Player {
 };
 
 // The players (src/unk_ov002_0211fa40.cpp's PlayerManager); only its players vector.
-struct Unk_ov002_02119484_Players {
-    std::vector<Unk_ov002_02119484_Player*> players;  // See src/unk_ov002_0211fa40.cpp. Was unk_00.
+// EVIDENCE: a view of PlayerManager (players). Was Unk_ov002_02119484_Players.
+struct PlayerManagerView {
+    std::vector<PlayerView*> players;  // See src/unk_ov002_0211fa40.cpp. Was unk_00.
 };
 
 // The vehicles' settings (src/unk_020a863c.cpp); only gearSpeed and gearTime are read here.
@@ -108,10 +111,10 @@ extern "C" {
 extern WorldSoundsBase* worldSounds;
 extern SoundEffectNames* soundEffectNames;
 extern VehicleConfig* vehicleConfig;
-extern Unk_ov002_02119484_Players* playerManager;
+extern PlayerManagerView* playerManager;
 
-Unk_ov002_02119484_Player* playerManagerGetLocalPlayer(Unk_ov002_02119484_Players* p);
-MtxFx43* getPlayerCarMatrix(Unk_ov002_02119484_Player* p);
+PlayerView* playerManagerGetLocalPlayer(PlayerManagerView* p);
+MtxFx43* getPlayerCarMatrix(PlayerView* p);
 }
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {
@@ -304,8 +307,8 @@ void carAudioPlayBoundsHit(Self* self);
 void carAudioPlayCollision(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot);
 void carAudioPlay(Self* self, const VecFx32* pos, Voice* v, u8 loop);
 void carAudioUpdateCar(Self* self, u32 i);
-void carAudioUpdateEngine(Self* self, Unk_ov002_02119484_Player* p, EngineSound* s);
-void carAudioUpdateRpm(Self* self, Unk_ov002_02119484_Player* p, BOOL own, Car* e);
+void carAudioUpdateEngine(Self* self, PlayerView* p, EngineSound* s);
+void carAudioUpdateRpm(Self* self, PlayerView* p, BOOL own, Car* e);
 void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c);
 void func_ov002_02118020(Self* self, u8 a);
 void carAudioReset(Self* self);
@@ -320,10 +323,11 @@ s32 carAudioScaleRpm(fx32 rpm, s32 maxRpm);
 CarAudio* carAudio;
 
 // The skid sounds' names, copied by 0x02118b68.
-struct Unk_ov002_02119484_SkidNames {
+// EVIDENCE: the skid sounds' names, copied by 0x02118b68. Was Unk_ov002_02119484_SkidNames.
+struct SkidSoundNames {
     const char* n[2];
 };
-static const Unk_ov002_02119484_SkidNames s_skidNames = {{"SKID_TARMAC", "SKID_DIRT"}};
+static const SkidSoundNames s_skidNames = {{"SKID_TARMAC", "SKID_DIRT"}};
 
 // REVISIT: unused names whose strings are in the ROM's string pool (in this order, after the skids'); the arrays
 // themselves are not in the ROM (nothing refers to them, so the link drops them).
@@ -469,13 +473,13 @@ void carAudioLoad(Self* self) {
     // REVISIT: declarations in this order and j outside its loop for the ROM's stack slots; the vehicle's name in a
     // struct of one (the struct locals' slots come after the scalars', so it goes below names as in the ROM).
     SoundEffectNames* names;
-    Unk_ov002_02119484_Player* own;
+    PlayerView* own;
     int j;
     struct {
         Unk_020069b8* p;
     } name;
     names = soundEffectNamesGetInstance();
-    Unk_ov002_02119484_Players* players = playerManager;
+    PlayerManagerView* players = playerManager;
     own = playerManagerGetLocalPlayer(players);
     self->cars.resize(std::min(data_ov002_0212d4bc, (int)players->players.size()));
     name.p = &own->vehicleName;
@@ -500,7 +504,7 @@ void carAudioLoad(Self* self) {
     self->playerCar = &self->cars[self->cars.size() - 1];
     self->playerCar->playerIndex = own->index;
     carAudioLoadParams(self, &self->engine, name.p);
-    Unk_ov002_02119484_SkidNames skids = s_skidNames;
+    SkidSoundNames skids = s_skidNames;
     for (j = 0; j < 2; j++) {
         char buf[0x100];
         snprintf(buf, sizeof(buf), "%s", skids.n[j]);
@@ -568,8 +572,8 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
             self->fadeStep = 0;
         }
     }
-    Unk_ov002_02119484_Players* players = playerManager;
-    Unk_ov002_02119484_Player* own = playerManagerGetLocalPlayer(players);
+    PlayerManagerView* players = playerManager;
+    PlayerView* own = playerManagerGetLocalPlayer(players);
     u32 ownIndex = own->index;
     std::pair<fx64, int> dist[8];
     u32 n = players->players.size();
@@ -757,7 +761,7 @@ void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c) {
 
 // EVIDENCE: the car's rpm and gear: the player's from its car (rpm, gear), the others' made up from their speed and
 //   gearSpeed. Was func_ov002_02117b60.
-void carAudioUpdateRpm(Self* self, Unk_ov002_02119484_Player* p, BOOL own, Car* e) {
+void carAudioUpdateRpm(Self* self, PlayerView* p, BOOL own, Car* e) {
     if (own) {
         e->rpm = p->car->rpm >> FX32_SHIFT;
         e->gear = p->car->gear;
@@ -799,7 +803,7 @@ void carAudioUpdateRpm(Self* self, Unk_ov002_02119484_Player* p, BOOL own, Car* 
 // the car it comes out the same. Found 2026-12-16 among ~1,800 variants (docs/2026-11-30_mwcc_compiler_behaviour.md).
 // EVIDENCE: plays the local player's engine sounds by rpm within the gear's EngineSoundRanges. Was
 //   func_ov002_02117790.
-void carAudioUpdateEngine(Self* self, Unk_ov002_02119484_Player* p, EngineSound* s) {
+void carAudioUpdateEngine(Self* self, PlayerView* p, EngineSound* s) {
     s32 rpm;
     WorldSoundsBase* snd = worldSounds;
     Car* e = self->playerCar;
@@ -1081,9 +1085,9 @@ void carAudioStopAll(Self* self) {
 // EVIDENCE: the car's dopplerPitch from its speed along the line to the listener (0x157000 = the speed of sound
 //   in the formula). Was func_ov002_02116a2c.
 void carAudioUpdateDoppler(Self* self, Car* e) {
-    Unk_ov002_02119484_Players* players = playerManager;
+    PlayerManagerView* players = playerManager;
     fx32 base = self->unk_0D ? 0 : playerManagerGetLocalPlayer(players)->speed;
-    Unk_ov002_02119484_Player* p = players->players[e->playerIndex];
+    PlayerView* p = players->players[e->playerIndex];
     fx32 rel = p->speed - base;
     const VecFx32& pos = POS(*getPlayerCarMatrix(p));
     FxVec3 d(self->listener.x - pos.x, self->listener.y - pos.y, self->listener.z - pos.z);

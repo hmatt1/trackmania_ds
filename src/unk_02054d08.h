@@ -43,14 +43,15 @@ struct Texture : RefCounted {
 // REVISIT: a counted pointer like RefPtr whose release reads ptr again after the count's decrement, as the
 // temporaries in Model::bindTextures's first loop and TextureManager::registerModel do (RefPtr keeps
 // it, as the vectors' copies need). Which type the original pushed (or what made it read ptr again) is not known.
-struct Unk_02053f14_Ref {
+// EVIDENCE: a counted pointer to a Texture (addRef in the constructor, release in the destructor). Was Unk_02053f14_Ref.
+struct TextureRef {
     Texture* ptr;
-    Unk_02053f14_Ref(Texture* p) : ptr(p) {
+    TextureRef(Texture* p) : ptr(p) {
         if (ptr != 0) {
             ptr->refCount++;
         }
     }
-    ~Unk_02053f14_Ref() {
+    ~TextureRef() {
         if (ptr != 0) {
             ptr->refCount--;
             if (ptr->refCount == 0) {

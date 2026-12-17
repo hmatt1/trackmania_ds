@@ -79,12 +79,13 @@ const char* data_ov003_021268a4 = "FrontEnd/Screen/GenericSixButtonBottomBG_1Bit
 }
 
 // The camera for each car: the height it looks at and its distance.
-struct Unk_ov003_0211e1b0_Cam {
+// EVIDENCE: data_ov003_021218e8: per car, the height ShopSkinListScreen's camera looks at and its distance. Was Unk_ov003_0211e1b0_Cam.
+struct SkinViewCamera {
     fx32 y;
     fx32 dist;
 };
 
-static const Unk_ov003_0211e1b0_Cam data_ov003_021218e8[3] = {
+static const SkinViewCamera data_ov003_021218e8[3] = {
     {0x1733, 0x5000},
     {0x2800, 0x6ccd},
     {0x2000, 0x6000},

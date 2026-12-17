@@ -33,7 +33,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // What a piece's model points to: its place (a matrix, the position in its last row).
-struct Unk_ov002_0212e598_Node {
+// EVIDENCE: a view of Visual3d (matrix at 0x20); this file's Visual3dView is another subset. Was Unk_ov002_0212e598_Node.
+struct Visual3dMatrixView {
     u8 unk_00[0x20];
     MtxFx43 matrix;  // See src/unk_020559dc.h (Visual3d). Was unk_20.
 };
@@ -67,7 +68,7 @@ struct TrackPiece {
     fx32 size;  // See src/unk_ov002_02106a20.cpp. Was unk_58.
     u8 cull;  // See src/unk_ov002_02106a20.cpp. Was unk_5C.
     u8 unk_5D[0x94 - 0x5d];
-    Unk_ov002_0212e598_Node* model;  // See src/unk_ov002_02106a20.cpp. Was unk_94.
+    Visual3dMatrixView* model;  // See src/unk_ov002_02106a20.cpp. Was unk_94.
     u8 unk_98[4];
     u8 rotation;   // its turn (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9C.
     u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
@@ -90,7 +91,8 @@ static inline TrackPieceView* Unk_ov002_0212e598_elem(TrackPiece* e) {
 }
 
 // What overlay 2's 0x02126ee4 gives for a kind.
-struct Unk_ov002_0212e598_Entry {
+// EVIDENCE: a view of TrackPieceInfo (id, cost, envCost, trigger offsets). Was Unk_ov002_0212e598_Entry.
+struct TrackPieceInfoView {
     u8 id;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_00.
     u8 unk_01[7];
     u8 cost;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_08.
@@ -103,7 +105,8 @@ struct Unk_ov002_0212e598_Entry {
 };
 
 // What overlay 2's 0x02126f2c gives for an id: the piece's size (sx x sy x sz cells).
-struct Unk_ov002_0212e598_Info {
+// EVIDENCE: a view of TrackPieceShape (sx, sy, sz). Was Unk_ov002_0212e598_Info.
+struct TrackPieceShapeView {
     u8 unk_00[8];
     u8 sx;  // See src/unk_ov002_021267d4.cpp (TrackPieceShape). Was unk_08.
     u8 sy;  // Was unk_09.
@@ -111,12 +114,13 @@ struct Unk_ov002_0212e598_Info {
 };
 
 struct TrackPieceCatalog {
-    Unk_ov002_0212e598_Entry* getPiece(s32 id);
-    Unk_ov002_0212e598_Info* getShape(s32 id);
+    TrackPieceInfoView* getPiece(s32 id);
+    TrackPieceShapeView* getShape(s32 id);
 };
 
 // The object at state (src/unk_02006588.h's RaceState); only what is used here, with RaceState's slot names.
-struct Unk_ov002_0212e598_58 {
+// EVIDENCE: a view of RaceState (raceTrack->state; restart..canRestart, checkpointsPassed). Was Unk_ov002_0212e598_58.
+struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -134,7 +138,8 @@ struct Unk_ov002_0212e598_58 {
 };
 
 // One of cameraManager's items (overlay 2's 0x0211dc34 gives them).
-struct Unk_ov002_0212e598_Item {
+// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; getMatrix, getWeight). Was Unk_ov002_0212e598_Item.
+struct CameraControllerView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -147,40 +152,47 @@ struct Unk_ov002_0212e598_Item {
     virtual fx32 vf9();
 };
 
-struct Unk_ov002_0212e598_Bac {
+// EVIDENCE: a view of CameraManager (cameraManager; fovKick, fovKickRising). Was Unk_ov002_0212e598_Bac.
+struct CameraManagerView {
     u8 unk_00[0x28];
     s32 fovKick;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_28.
     u8 fovKickRising;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_2C.
 };
 
-struct Unk_ov002_0212e598_Bb8 {
+// EVIDENCE: a view of TrackScene (trackScene; startPosition at 0xe8). Was Unk_ov002_0212e598_Bb8.
+struct TrackSceneView {
     u8 unk_00[0xe8];
     VecFx32 startPosition;  // startMatrix's position row. See src/unk_ov002_02120bf4.cpp. Was unk_E8.
 };
 
-struct Unk_ov002_0212e598_Player {
+// EVIDENCE: a view of Player (velocity at 0x94). Was Unk_ov002_0212e598_Player.
+struct PlayerView {
     u8 unk_00[0x94];
     VecFx32 velocity;  // See src/unk_ov002_02110e00.h (Player). Was unk_94.
 };
 
-struct Unk_ov002_0212e598_Players {
-    Unk_ov002_0212e598_Player** players;  // a std::vector's start; see src/unk_ov002_0211fa40.cpp. Was unk_00.
+// EVIDENCE: a view of PlayerManager (players, localPlayerIndex). Was Unk_ov002_0212e598_Players.
+struct PlayerManagerView {
+    PlayerView** players;  // a std::vector's start; see src/unk_ov002_0211fa40.cpp. Was unk_00.
     u8 unk_04[0x34 - 0x04];
     s32 localPlayerIndex;  // the index of the player on this console; see src/unk_ov002_0211fa40.cpp. Was unk_34.
 };
 
-struct Unk_ov002_0212e598_3634_1C {
+// EVIDENCE: a view of TrackEditor (testDriving at 0xe5). Was Unk_ov002_0212e598_3634_1C.
+struct TrackEditorView {
     u8 unk_00[0xe5];
     u8 testDriving;  // TrackEditor's (the state in modes 6/7). See src/unk_020986dc.cpp. Was unk_E5.
 };
 
-struct Unk_ov002_0212e598_3634 {
+// EVIDENCE: a view of StateMachine (stateMachine; current at 0x1c). Was Unk_ov002_0212e598_3634.
+struct StateMachineView {
     u8 unk_00[0x1c];
-    Unk_ov002_0212e598_3634_1C* current;  // See src/unk_02042aa4.h (StateMachine). Was unk_1C.
+    TrackEditorView* current;  // See src/unk_02042aa4.h (StateMachine). Was unk_1C.
 };
 
 // The received track (networkGame); only what is used here.
-struct Unk_ov002_0212e598_3618 {
+// EVIDENCE: a view of NetworkGame (networkGame; inNetworkGame, trackData, trackDataSize). Was Unk_ov002_0212e598_3618.
+struct NetworkGameView {
     u8 unk_000[0xb7];
     u8 inNetworkGame;  // See src/unk_0203ff90.h (NetworkGame). Was unk_0B7.
     u8 unk_0B8[0xd8 - 0xb8];
@@ -188,7 +200,8 @@ struct Unk_ov002_0212e598_3618 {
     s32 trackDataSize;  // See src/unk_0203ff90.h (NetworkGame). Was unk_8D8.
 };
 
-struct Unk_ov002_0212e598_04a0 {
+// EVIDENCE: a view of GraphicsManager (graphicsManager; slot 13 getPolygonCount). Was Unk_ov002_0212e598_04a0.
+struct GraphicsManagerView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -221,7 +234,8 @@ struct RetriesPanel {
 };
 
 // The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an RetriesPanel.
-struct Unk_ov002_0212e598_Hud {
+// EVIDENCE: a view of RaceHud (raceHud; retriesPanel at 0x264). Was Unk_ov002_0212e598_Hud.
+struct RaceHudView {
     u8 unk_000[0x264];
     RetriesPanel retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
 };
@@ -264,17 +278,17 @@ extern RaceTrack* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern TriggerList* triggerList;
 extern CarAudio* carAudio;
-extern Unk_ov002_0212e598_Hud* raceHud;
+extern RaceHudView* raceHud;
 extern void* trackLoader;
 extern u8 showPieceMarkers;
-extern Unk_ov002_0212e598_Bac* cameraManager;
-extern Unk_ov002_0212e598_Bb8* trackScene;
-extern Unk_ov002_0212e598_Players* playerManager;
+extern CameraManagerView* cameraManager;
+extern TrackSceneView* trackScene;
+extern PlayerManagerView* playerManager;
 extern PlayerCarList* playerCarList;
-extern Unk_ov002_0212e598_04a0* graphicsManagerObject;
+extern GraphicsManagerView* graphicsManagerObject;
 extern RecordingManager* recordingManager;
-extern Unk_ov002_0212e598_3634* stateMachine;
-extern Unk_ov002_0212e598_3618* networkGame;
+extern StateMachineView* stateMachine;
+extern NetworkGameView* networkGame;
 
 const char* raceSetupGetDifficultyName(RaceSetup* p);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
@@ -300,22 +314,22 @@ void trackPieceSetLowModelTranslucent(TrackPiece* e, int a);
 void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b);
 void trackPieceSetDupCollision(TrackPiece* e, int a);
 void trackPieceSetCollision(TrackPiece* e, int a);
-u8* rotateShapeGrid(u8 turn, Unk_ov002_0212e598_Info* info);
+u8* rotateShapeGrid(u8 turn, TrackPieceShapeView* info);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
-void trackSceneSetStartModel(Unk_ov002_0212e598_Bb8* p, Visual3dView* q);
-void trackSceneUpdate(Unk_ov002_0212e598_Bb8* p);
-void playerManagerResetAll(Unk_ov002_0212e598_Players* p);
-Unk_ov002_0212e598_Item* cameraManagerGetCamera(Unk_ov002_0212e598_Bac* p, s32 i);
-s32 cameraManagerGetChosenKind(Unk_ov002_0212e598_Bac* p);
-void cameraManagerSetChosenKind(Unk_ov002_0212e598_Bac* p, s32 a);
-void cameraManagerSwitchTo(Unk_ov002_0212e598_Bac* p, s32 a, s32 b);
-void cameraManagerUpdate(Unk_ov002_0212e598_Bac* p, void* t, VecFx32* v, s32 a);
-void* getPlayerCarMatrix(Unk_ov002_0212e598_Player* p);
+void trackSceneSetStartModel(TrackSceneView* p, Visual3dView* q);
+void trackSceneUpdate(TrackSceneView* p);
+void playerManagerResetAll(PlayerManagerView* p);
+CameraControllerView* cameraManagerGetCamera(CameraManagerView* p, s32 i);
+s32 cameraManagerGetChosenKind(CameraManagerView* p);
+void cameraManagerSetChosenKind(CameraManagerView* p, s32 a);
+void cameraManagerSwitchTo(CameraManagerView* p, s32 a, s32 b);
+void cameraManagerUpdate(CameraManagerView* p, void* t, VecFx32* v, s32 a);
+void* getPlayerCarMatrix(PlayerView* p);
 void carAudioReset(CarAudio* p);
-void raceHudReset(Unk_ov002_0212e598_Hud* p);
-void raceHudOnCheckpoint(Unk_ov002_0212e598_Hud* p, u8 a);
-void raceHudRestart(Unk_ov002_0212e598_Hud* p, BOOL a);
+void raceHudReset(RaceHudView* p);
+void raceHudOnCheckpoint(RaceHudView* p, u8 a);
+void raceHudRestart(RaceHudView* p, BOOL a);
 }
 
 // ---- the triggers ----
@@ -497,7 +511,7 @@ typedef FinishLineTrigger_T<0> FinishLineTrigger;
 struct RaceTrack {
     fx32 detailRangeSq;  // EVIDENCE: raceTrackUpdateDetail: a piece shows in detail within this squared distance; 0x2000 at a reset, stepped by 0x1000 in 0x1000..0x9000 with maxDetailPieces. Was unk_0000.
     TrackInfo trackInfo;  // EVIDENCE: the track's header: trackLoaderLoadTrack/Unpack or SavedTracks::getInfo fill it in raceTrackLoad; lapCount comes from it. Was unk_0004.
-    Unk_ov002_0212e598_58* state;  // EVIDENCE: the game's RaceState: raceTrackOnFinishLine/OnCheckpoint call its onFinishLine/onCheckpoint, raceTrackRestart its canRestart and restart. Was unk_0058.
+    RaceStateView* state;  // EVIDENCE: the game's RaceState: raceTrackOnFinishLine/OnCheckpoint call its onFinishLine/onCheckpoint, raceTrackRestart its canRestart and restart. Was unk_0058.
     u32 pieceCount;  // EVIDENCE: the number of pieces raceTrackLoad takes from the track's list. Was unk_005C.
     TrackPiece* pieces[127];  // EVIDENCE: the track's pieces (raceTrackLoad, raceTrackSetPieces; deleted by the destructor). Was unk_0060.
     u8 grid[20][20][20];  // EVIDENCE: raceTrackFillGrid: each cell the index of the piece in it, [y][x][z], 0xff for none. Was unk_025C.
@@ -670,9 +684,10 @@ static inline s32 Unk_ov002_0212e598_recValue(s32 i) {
     return *(i + (s32*)((u8*)saveTables->tables[saveTables->profile * 3].table + 0x14));
 }
 
-// REVISIT: a vector with a copying constructor (as src/unk_020986dc.cpp's Unk_0209d25c_Vec).
-struct Unk_ov002_0212e598_Vec : VecFx32 {
-    Unk_ov002_0212e598_Vec(const VecFx32& o) {
+// REVISIT: a vector with a copying constructor (as src/unk_020986dc.cpp's TrackEditorVec).
+// EVIDENCE: the vector type of RaceTrack's functions (copied from a VecFx32). Was Unk_ov002_0212e598_Vec.
+struct RaceTrackVec : VecFx32 {
+    RaceTrackVec(const VecFx32& o) {
         x = o.x;
         y = o.y;
         z = o.z;
@@ -708,7 +723,7 @@ RaceTrack::RaceTrack()
     for (s32 i = 0; i < 5; i++) {
         nearPieces[i] = 0;
     }
-    Unk_ov002_0212e598_Bac* bac = cameraManager;
+    CameraManagerView* bac = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load after the record's (as
     // src/unk_020986dc.cpp's constructor; compiler notes, "Argument before the object"): without it g->environment is
     // loaded first, into r3 instead of g's r4.
@@ -751,7 +766,7 @@ BOOL raceTrackLoad(RaceTrack* p) {
     } else {
         u16 size = 0;
         void* data;
-        Unk_ov002_0212e598_3618* r = networkGame;
+        NetworkGameView* r = networkGame;
         if (r->inNetworkGame != 0) {
             size = r->trackDataSize;
             data = r->trackData;
@@ -812,12 +827,12 @@ RaceTrack::~RaceTrack() {
 // declaration and statement order, with any use counts, helpers or loop stand-ins (2026-12-14/16, ~600 variants);
 // the getter alone or the struct alone leaves them so (7 rows), and the struct with the player assigned before `bac`
 // too (12 rows).
-static inline Unk_ov002_0212e598_Bac* Unk_ov002_0212e598_bac() {
+static inline CameraManagerView* Unk_ov002_0212e598_bac() {
     return cameraManager;
 }
 
 struct Unk_ov002_0212e598_PlayerBox {
-    Unk_ov002_0212e598_Player* p;
+    PlayerView* p;
 };
 
 // Restarts the race at the start.
@@ -827,12 +842,12 @@ void raceTrackResetToStart(RaceTrack* p) {
     Application* se = application;
     se->seedRandom();
     se->updateCount = 0;
-    Unk_ov002_0212e598_Players* players = playerManager;
+    PlayerManagerView* players = playerManager;
     playerManagerResetAll(players);
     raceHudReset(raceHud);
     p->respawnCount = 0;
     raceHud->retriesPanel.setRetries(p->respawnCount);
-    Unk_ov002_0212e598_Bac* bac = Unk_ov002_0212e598_bac();
+    CameraManagerView* bac = Unk_ov002_0212e598_bac();
     Unk_ov002_0212e598_PlayerBox pl;
     pl.p = players->players[Unk_ov002_0212e598_player(p)];
     cameraManagerSwitchTo(bac, cameraManagerGetChosenKind(bac), 1);
@@ -1020,8 +1035,8 @@ TrackPiece* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1) {
 void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
     RaceSetup* g = raceSetup;
     if (g->mode == 6 || g->mode == 7) {
-        Unk_ov002_0212e598_Bac* bac = cameraManager;
-        Unk_ov002_0212e598_Item* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
+        CameraManagerView* bac = cameraManager;
+        CameraControllerView* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
         if (p->detailFollowsCamera != 0) {
             if (it->vf9() < 0xf33) {
                 MtxFx43* m = &application->getLayer(0)->camera->matrix;
@@ -1046,7 +1061,7 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
     fx32 qy = pos->y;
     fx32 qz = pos->z;
     // REVISIT: the direction copied through a constructor after pos's components (gives the ROM's interleaving).
-    Unk_ov002_0212e598_Vec d(*dir);
+    RaceTrackVec d(*dir);
     if (d.x == 0 && d.y == 0 && d.z == 0) {
         d.x = 0;
         d.y = 0;
@@ -1354,7 +1369,7 @@ void raceTrackRestart(RaceTrack* p, BOOL a) {
     if (g->mode != 6 && (a != 0 || p->state->checkpointsPassed == 0) && h->currentRecording != 0) {
         h->startRecording();
     }
-    Unk_ov002_0212e598_Bac* bac = cameraManager;
+    CameraManagerView* bac = cameraManager;
     cameraManagerGetCamera(bac, 1)->vf6();
     cameraManagerGetCamera(bac, 2)->vf6();
     bac->fovKickRising = 0;
@@ -1417,7 +1432,7 @@ void raceTrackFillGrid(RaceTrack* p) {
         TrackPiece* e = p->pieces[i];
         s32 gx, gy, gz;
         trackPieceGetGridPos(e, &gx, &gy, &gz);
-        Unk_ov002_0212e598_Info* info = trackPieceCatalog->getShape(e->shapeId);
+        TrackPieceShapeView* info = trackPieceCatalog->getShape(e->shapeId);
         u8* shape = rotateShapeGrid(e->rotation, info);
         u8 turn = e->rotation;
         s32 w = info->sx;
@@ -1477,7 +1492,7 @@ void raceTrackFillGrid(RaceTrack* p) {
         clear[6] = 0;
         clear[7] = 0;
         clear[8] = 0;
-        Unk_ov002_0212e598_Entry* ent = cat->getPiece(p->pieces[i]->id);
+        TrackPieceInfoView* ent = cat->getPiece(p->pieces[i]->id);
         a += ent->cost;
         s32 n = 0;
         for (u32 j = 0; j < p->pieceCount; j++) {
@@ -1569,7 +1584,7 @@ void raceTrackMakeCheckpoints(RaceTrack* p) {
             for (int k = 0; k < 1; k++) {
                 id = p->pieces[i]->id;
             }
-            Unk_ov002_0212e598_Entry* ent = trackPieceCatalog->getPiece(id);
+            TrackPieceInfoView* ent = trackPieceCatalog->getPiece(id);
             TrackPiece* e = p->pieces[i];
             u8 kind = e->id;
             e->checkpointNumber = p->checkpointCount;
@@ -1631,7 +1646,7 @@ void raceTrackMakeFinishLine(RaceTrack* p, TrackPiece* e) {
     if (e == 0) {
         return;
     }
-    Unk_ov002_0212e598_Entry* ent = trackPieceCatalog->getPiece(e->id);
+    TrackPieceInfoView* ent = trackPieceCatalog->getPiece(e->id);
     MtxFx43 m;
     MI_CpuCopyFast(&e->model->matrix, &m, sizeof(MtxFx43));
     const VecFx32& t = *(VecFx32*)e->model->matrix.m[3];

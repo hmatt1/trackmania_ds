@@ -15,39 +15,43 @@ typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 
 extern "C" std::vector<u32> candidateTriangles;
 
-struct Unk_02079064_Vec {
+// EVIDENCE: the vector type of the collision tests (collideSphereSphere, collideSphereTrimesh, triangleOverlapsUnitCube). Was Unk_02079064_Vec.
+struct CollideVec {
     fx32 x;
     fx32 y;
     fx32 z;
-    Unk_02079064_Vec() {}
-    Unk_02079064_Vec(fx32 vx, fx32 vy, fx32 vz) : x(vx), y(vy), z(vz) {}
-    Unk_02079064_Vec(const Unk_02079064_Vec& o) : x(o.x), y(o.y), z(o.z) {}
-    Unk_02079064_Vec operator-() const { return Unk_02079064_Vec(-x, -y, -z); }
+    CollideVec() {}
+    CollideVec(fx32 vx, fx32 vy, fx32 vz) : x(vx), y(vy), z(vz) {}
+    CollideVec(const CollideVec& o) : x(o.x), y(o.y), z(o.z) {}
+    CollideVec operator-() const { return CollideVec(-x, -y, -z); }
 };
 
-struct Unk_02079064_Plane {
-    Unk_02079064_Vec n;
+// EVIDENCE: a plane (normal n, distance d), what clipPolygonToPlane clips against. Was Unk_02079064_Plane.
+struct CollidePlane {
+    CollideVec n;
     fx32 d;
-    Unk_02079064_Plane(const Unk_02079064_Vec& normal, fx32 dist) : n(normal), d(dist) {}
+    CollidePlane(const CollideVec& normal, fx32 dist) : n(normal), d(dist) {}
 };
 
 // REVISIT: wrapper struct keeps the three translated triangle vertices on the stack at sp+12..44 as in the ROM;
 // a bare array or three locals is scalarized by mwcc.
-struct Unk_02079064_Tri {
-    Unk_02079064_Vec v[3];
+// EVIDENCE: the three translated triangle vertices. Was Unk_02079064_Tri.
+struct CollideTriangle {
+    CollideVec v[3];
 };
 
-struct Unk_02079064_Poly {
+// EVIDENCE: clipPolygonToPlane's polygon (count, up to 16 vertices). Was Unk_02079064_Poly.
+struct ClipPolygon {
     u32 count;
-    Unk_02079064_Vec verts[16];
+    CollideVec verts[16];
 };
 
-extern "C" BOOL clipPolygonToPlane(Unk_02079064_Poly* dst, const Unk_02079064_Poly* src, const Unk_02079064_Plane* plane);
+extern "C" BOOL clipPolygonToPlane(ClipPolygon* dst, const ClipPolygon* src, const CollidePlane* plane);
 extern "C" void closestPointOnTriangle(VecFx32* out, const VecFx32* tri, const VecFx32* p);
 
-static Unk_02079064_Vec data_020fc18c(FX32_ONE, 0, 0);
-static Unk_02079064_Vec data_020fc198(0, FX32_ONE, 0);
-static Unk_02079064_Vec data_020fc1a4(0, 0, FX32_ONE);
+static CollideVec data_020fc18c(FX32_ONE, 0, 0);
+static CollideVec data_020fc198(0, FX32_ONE, 0);
+static CollideVec data_020fc1a4(0, 0, FX32_ONE);
 
 // Sphere against sphere (shapePairTests[0][0]).
 // EVIDENCE: the pair test CollisionWorld sets for two spheres: centre distance <= the radii's sum, the hit's normal,
@@ -165,22 +169,22 @@ extern "C" BOOL collideSphereTrimesh(CollisionShape* a, CollisionShape* b, std::
 // Triangle against unit cube centered at p (six plane clips via clipPolygonToPlane).
 // EVIDENCE: buildGrid links a triangle into a cell when this is TRUE for the cell's centre. Was func_02079064.
 extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* p, const VecFx32* tri) {
-    Unk_02079064_Tri t;
-    t.v[0] = Unk_02079064_Vec(tri[0].x - p->x, tri[0].y - p->y, tri[0].z - p->z);
-    t.v[1] = Unk_02079064_Vec(tri[1].x - p->x, tri[1].y - p->y, tri[1].z - p->z);
-    t.v[2] = Unk_02079064_Vec(tri[2].x - p->x, tri[2].y - p->y, tri[2].z - p->z);
-    Unk_02079064_Poly polyA;
-    Unk_02079064_Poly polyB;
+    CollideTriangle t;
+    t.v[0] = CollideVec(tri[0].x - p->x, tri[0].y - p->y, tri[0].z - p->z);
+    t.v[1] = CollideVec(tri[1].x - p->x, tri[1].y - p->y, tri[1].z - p->z);
+    t.v[2] = CollideVec(tri[2].x - p->x, tri[2].y - p->y, tri[2].z - p->z);
+    ClipPolygon polyA;
+    ClipPolygon polyB;
     polyA.count = 3;
     polyA.verts[0] = t.v[0];
     polyA.verts[1] = t.v[1];
     polyA.verts[2] = t.v[2];
-    if (clipPolygonToPlane(&polyB, &polyA, &Unk_02079064_Plane(data_020fc18c, FX32_HALF)) &&
-        clipPolygonToPlane(&polyA, &polyB, &Unk_02079064_Plane(-data_020fc18c, FX32_HALF)) &&
-        clipPolygonToPlane(&polyB, &polyA, &Unk_02079064_Plane(data_020fc198, FX32_HALF)) &&
-        clipPolygonToPlane(&polyA, &polyB, &Unk_02079064_Plane(-data_020fc198, FX32_HALF)) &&
-        clipPolygonToPlane(&polyB, &polyA, &Unk_02079064_Plane(data_020fc1a4, FX32_HALF)) &&
-        clipPolygonToPlane(&polyA, &polyB, &Unk_02079064_Plane(-data_020fc1a4, FX32_HALF))) {
+    if (clipPolygonToPlane(&polyB, &polyA, &CollidePlane(data_020fc18c, FX32_HALF)) &&
+        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-data_020fc18c, FX32_HALF)) &&
+        clipPolygonToPlane(&polyB, &polyA, &CollidePlane(data_020fc198, FX32_HALF)) &&
+        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-data_020fc198, FX32_HALF)) &&
+        clipPolygonToPlane(&polyB, &polyA, &CollidePlane(data_020fc1a4, FX32_HALF)) &&
+        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-data_020fc1a4, FX32_HALF))) {
         return TRUE;
     }
     return FALSE;

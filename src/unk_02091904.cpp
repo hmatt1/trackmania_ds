@@ -11,12 +11,12 @@
 // EVIDENCE: the one BrightnessFade (NitroMain creates it). Was data_020ffc44.
 BrightnessFade* brightnessFade;
 
-// Rumble's interface: points to the static object src/unk_020771d0.cpp's __sinit builds (data_020fc0cc).
+// HeapControl's interface (earlier read as Rumble's; its only non-empty slot trims the heap): points to the static object src/unk_020771d0.cpp's __sinit builds (data_020fc0cc).
 // REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit (after
 // brightnessFade) or src/unk_02091b64.cpp (before its 0x020ffc4c), and neither refers to it.
-struct Unk_020e061c_I;
+struct HeapControlView;
 extern "C" {
-Unk_020e061c_I* data_020ffc48;
+HeapControlView* data_020ffc48;
 }
 
 BrightnessFade::BrightnessFade() {

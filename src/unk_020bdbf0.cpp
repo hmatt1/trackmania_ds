@@ -29,18 +29,19 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_ov002_0212e598_58 {
+// EVIDENCE: a view of RaceState (raceTrack->state; slot 4 is GameState::update). Was Unk_ov002_0212e598_58.
+struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
-    virtual void vf4(int arg);
+    virtual void update(int arg);  // See src/unk_02042750.h (GameState::update). Was vf4.
 };
 
 struct RaceTrack {
     u8 unk_0000[4];
     TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
-    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
     s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };
@@ -65,19 +66,22 @@ struct RecordingManager {
 };
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the byte set here is known.
-struct Unk_020bdbf0_56 {
+// EVIDENCE: a view of TrackEditor (index 0x56; endTestDrive at 0xe6). Was Unk_020bdbf0_56.
+struct TrackEditorView {
     u8 unk_00[0xe6];
     u8 endTestDrive;  // See src/unk_020986dc.cpp. Was unk_E6.
 };
 
 // What a save record's object (saveTables's) keeps at 0x38: names of 11 characters.
-struct Unk_020bdbf0_Names {
+// EVIDENCE: a view of Profile (hotSeatNames at 0x38). Was Unk_020bdbf0_Names.
+struct ProfileView {
     u8 unk_00[0x38];
     char hotSeatNames[1][11];  // See src/unk_02042600.h (Profile). Was unk_38.
 };
 
 // What cameraManager points to (overlay 2's); 0x0211dc34 gives one of its parts.
-struct Unk_027e0bac_Part {
+// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result). Was Unk_027e0bac_Part.
+struct CameraControllerView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -100,7 +104,7 @@ extern CameraManager* cameraManager;
 
 u32 isPlatformModeOpen(Progression* p);
 void playerManagerStartAll(PlayerManager* p);
-Unk_027e0bac_Part* cameraManagerGetCamera(CameraManager* p, int i);
+CameraControllerView* cameraManagerGetCamera(CameraManager* p, int i);
 
 void updateRace(RaceTrack* p, int arg);
 
@@ -441,7 +445,7 @@ void RaceResultScreen::leave(int arg) {
 }
 
 void RaceResultScreen::updateScreen(int arg) {
-    raceTrack->state->vf4(arg);
+    raceTrack->state->update(arg);
     MenuScreen::updateScreen(arg);
 }
 void RaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -1061,7 +1065,7 @@ void PuzzleResultScreen::leave(int arg) {
     }
     switch (selected) {
     case 0: {
-        ((Unk_020bdbf0_56*)stateMachine->getState(0x56))->endTestDrive = 1;
+        ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
         RaceSetup* s = raceSetup;
         s32 kind = s->difficulty;
         u32 i = s->trackNumber;
@@ -1257,7 +1261,7 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         if (w == -1) {
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
         } else {
-            Unk_020bdbf0_Names* n = (Unk_020bdbf0_Names*)saveTables->tables[saveTables->profile * 3].table;
+            ProfileView* n = (ProfileView*)saveTables->tables[saveTables->profile * 3].table;
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->hotSeatNames[w]);
         }
         BOOL big = getTextWidth(getFont(uiFactory, 2).ptr, buf) > 0xf2000;

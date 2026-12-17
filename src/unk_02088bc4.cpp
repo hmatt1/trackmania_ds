@@ -68,19 +68,21 @@ struct Visual2dTileMapContextAffine : VisualContext {
 };
 
 // The parts of NitroSystem's 2D cell data these functions use (nnsys/g2d is not in the include path).
-struct Unk_02088bc4_Oam {
+// EVIDENCE: a view of NitroSystem's GXOamAttr (attr0..attr2). Was Unk_02088bc4_Oam.
+struct OamAttrView {
     u16 attr0;
     u16 attr1;
     u16 attr2;
 };
-struct Unk_02088bc4_Cell {
+// EVIDENCE: a view of NitroSystem's NNSG2dCellData (numOAMAttrs, cellAttr, pOamAttrArrayHead). Was Unk_02088bc4_Cell.
+struct CellDataView {
     u16 numOAMAttrs;
     u16 cellAttr;
-    const Unk_02088bc4_Oam* pOamAttrArrayHead;
+    const OamAttrView* pOamAttrArrayHead;
 };
 
 extern "C" {
-void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const Unk_02047bfc_V* pos, u8 id);
+void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const FxVec2* pos, u8 id);
 void drawAffineMap(Visual2dTileMapContextAffine* p);
 void queueAffineMap(Visual2dTileMapContextAffine* p);
 void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg);
@@ -285,8 +287,8 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
         PaletteSlots* s = graphicsManagerObject->getBgPalette(p->subScreen);
         DC_FlushRange(pal, 0x200);
         MI_DmaCopy16(3, pal, s->paletteMemory, 0x200);
-        Unk_02047bfc_V a;
-        Unk_02047bfc_V b;
+        FxVec2 a;
+        FxVec2 b;
         e->getWindow(&a, &b);
         G2S_SetWndOutsidePlane(GX_WND_PLANEMASK_BG0 | GX_WND_PLANEMASK_BG1 | GX_WND_PLANEMASK_BG3 |
                                    GX_WND_PLANEMASK_OBJ,
@@ -300,8 +302,8 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
     }
     s32 y = 0;
     s32 x = 0;
-    Unk_02047bfc_V c;
-    Unk_02047bfc_V d;
+    FxVec2 c;
+    FxVec2 d;
     e->getAffine(&x, &y, &c, &d);
     MtxFx22 m;
     m._00 = x;
@@ -338,7 +340,7 @@ static inline bool Unk_isEmpty(const u8* c_, u32 off) {
 
 // EVIDENCE: copies a Visual2dSpriteContextFast's cell characters into the context's screen (GraphicsManager::vf59
 //   calls it with an element's sprite). Was func_02088bc4.
-void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const Unk_02047bfc_V* pos, u8 id) {
+void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const FxVec2* pos, u8 id) {
     int tx = (u8)((pos->x >> 12) / 8);
     u8 ty = (pos->y >> 12) / 8;
     u8* chr = 0;
@@ -387,7 +389,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContext
             chr += 32;
         }
     }
-    Unk_02088bc4_Cell* cell = (Unk_02088bc4_Cell*)s->getCell();
+    CellDataView* cell = (CellDataView*)s->getCell();
     const u16* oam = (const u16*)cell->pOamAttrArrayHead;
     int c = 0;
     for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {

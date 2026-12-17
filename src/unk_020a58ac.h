@@ -127,14 +127,15 @@ struct RowMtx43 {
 //   SurfaceParams' (EVIDENCE: loadCarParams copies CarParams' sideFriction, steerWhenFast, steerWhenSlow,
 //   angularFrictionYGround, normalDrivingFriction into them in that order; updateSurface scales each by the
 //   SurfaceParams field of the same name. Were unk_00, unk_04, unk_08, unk_0C, unk_10).
-struct Unk_020a58ac_00 {
+// EVIDENCE: CarPhysics' carSurfaceParams / surfaceParams: SurfaceParams' five numbers and a byte (see the NOTE). Was Unk_020a58ac_00.
+struct CarSurfaceParams {
     s32 sideFriction;
     s32 steerWhenFast;
     s32 steerWhenSlow;
     s32 angularFrictionYGround;
     s32 normalDrivingFriction;
     u8 unk_14;
-    Unk_020a58ac_00()
+    CarSurfaceParams()
         : sideFriction(0), steerWhenFast(0), steerWhenSlow(0), angularFrictionYGround(0), normalDrivingFriction(0),
           unk_14(0) {}
 };
@@ -240,9 +241,9 @@ struct Gearbox {
 //   Was Unk_020a58ac.
 struct CarPhysics {
     // EVIDENCE: the car's own SurfaceParams-keyed numbers (loadCarParams copies CarParams'). Was unk_000.
-    Unk_020a58ac_00 carSurfaceParams;
+    CarSurfaceParams carSurfaceParams;
     // EVIDENCE: carSurfaceParams scaled by the SurfaceParams under most wheels (updateSurface). Was unk_018.
-    Unk_020a58ac_00 surfaceParams;
+    CarSurfaceParams surfaceParams;
     fx32 frontRadius;  // EVIDENCE: loadCarParams copies CarParams::frontRadius. Was unk_030.
     fx32 rearRadius;  // EVIDENCE: loadCarParams copies CarParams::rearRadius. Was unk_034.
     // EVIDENCE: -0x29fff (-0x257ff desert, -0x2cfff rally), added to velocityY (applyFrictionAndGravity). Was unk_038.

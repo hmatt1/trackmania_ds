@@ -87,17 +87,19 @@ struct PlayerManager {
 struct RaceTrack;
 struct TrackScene;
 
-struct Unk_ov002_0210bddc_SaveEntry {
+// EVIDENCE: a view of Profile (saveTables' entry 3 * profile). Was Unk_ov002_0210bddc_SaveEntry.
+struct ProfileView {
     u8 unk_00[0x22];
     u8 unk_22;
 };
 
-struct Unk_ov002_0210bddc_Save {
+// EVIDENCE: a view of SaveTables (saveTables; the current profile at 0x02, the tables at 0x04). Was Unk_ov002_0210bddc_Save.
+struct SaveTablesView {
     u8 unk_00;
     u8 unk_01;
     u8 unk_02;
     struct {
-        Unk_ov002_0210bddc_SaveEntry* unk_00;
+        ProfileView* unk_00;
         u32 unk_04;
         u32 unk_08;
         u32 unk_0C;
@@ -109,7 +111,7 @@ extern VehicleConfig* vehicleConfig;
 extern PlayerManager* playerManager;
 extern TrackScene* trackScene;
 extern RaceTrack* raceTrack;
-extern Unk_ov002_0210bddc_Save* saveTables;
+extern SaveTablesView* saveTables;
 extern ObjectPool visualShaderPool;
 
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
@@ -120,23 +122,24 @@ void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 
 // ---- the classes of the members ----
 
-// A position (as src/unk_ov002_02120bf4.cpp's Unk_027e0bb8_Vec): a class with a copy constructor, passed by value
+// A position (as src/unk_ov002_02120bf4.cpp's TrackSceneVec): a class with a copy constructor, passed by value
 // through a copy.
-struct Unk_ov002_0210bddc_Vec {
+// EVIDENCE: the vector type of PlayerCar's functions. Was Unk_ov002_0210bddc_Vec.
+struct PlayerCarVec {
     fx32 x;
     fx32 y;
     fx32 z;
-    Unk_ov002_0210bddc_Vec() {}
-    Unk_ov002_0210bddc_Vec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
-    Unk_ov002_0210bddc_Vec(const Unk_ov002_0210bddc_Vec& o) : x(o.x), y(o.y), z(o.z) {}
-    Unk_ov002_0210bddc_Vec& operator=(const Unk_ov002_0210bddc_Vec& o) {
+    PlayerCarVec() {}
+    PlayerCarVec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
+    PlayerCarVec(const PlayerCarVec& o) : x(o.x), y(o.y), z(o.z) {}
+    PlayerCarVec& operator=(const PlayerCarVec& o) {
         x = o.x;
         y = o.y;
         z = o.z;
         return *this;
     }
 };
-typedef Unk_ov002_0210bddc_Vec Vec;
+typedef PlayerCarVec Vec;
 
 static inline Vec& posOf(VisualParticle* p) {
     return *(Vec*)&p->posX;
@@ -149,7 +152,7 @@ struct FineSmokeEmitter : virtual RefCounted {};
 extern "C" {
 void sprayEmitterReset(SprayEmitter* p);
 void fineSmokeEmitterReset(FineSmokeEmitter* p);
-void fineSmokeEmitterUpdate(FineSmokeEmitter* p, Unk_ov002_0210bddc_Vec v, BOOL on);
+void fineSmokeEmitterUpdate(FineSmokeEmitter* p, PlayerCarVec v, BOOL on);
 VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* p);
 // REVISIT: the emitter's constructor (src/unk_ov002_0210b578.cpp) by its symbol name, called on raw memory as the
 // ROM does; the class here is only a view of it.
@@ -190,20 +193,23 @@ FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
     T* operator->() const { return ptr; }                                                                            \
     operator T*() const { return ptr; }
 
-// The four wheels' visuals (main's destructor _ZN12Unk_02005a3cD1Ev; the name is src/unk_020052cc.cpp's).
-struct Unk_02005a3c {
-    UNK_OV002_0210BDDC_PTR(Unk_02005a3c, Visual3d)
-    ~Unk_02005a3c();
+// The four wheels' visuals (main's destructor _ZN11Visual3dRefD1Ev; the name is src/unk_020052cc.cpp's).
+// EVIDENCE: a counted pointer to a Visual3d, as src/unk_020052cc.cpp's. Was Unk_02005a3c.
+struct Visual3dRef {
+    UNK_OV002_0210BDDC_PTR(Visual3dRef, Visual3d)
+    ~Visual3dRef();
 };
 
-struct Unk_ov002_0210bddc_P34 {
-    UNK_OV002_0210BDDC_PTR(Unk_ov002_0210bddc_P34, SprayEmitter)
-    ~Unk_ov002_0210bddc_P34() { release(); }
+// EVIDENCE: a counted pointer to a SprayEmitter (PlayerCar's sprays; destructor 0x0210cc18). Was Unk_ov002_0210bddc_P34.
+struct SprayEmitterRef {
+    UNK_OV002_0210BDDC_PTR(SprayEmitterRef, SprayEmitter)
+    ~SprayEmitterRef() { release(); }
 };
 
-struct Unk_ov002_0210bddc_P3C {
-    UNK_OV002_0210BDDC_PTR(Unk_ov002_0210bddc_P3C, FineSmokeEmitter)
-    ~Unk_ov002_0210bddc_P3C() { release(); }
+// EVIDENCE: a counted pointer to a FineSmokeEmitter (PlayerCar's fineSmokes; destructor 0x0210cc44). Was Unk_ov002_0210bddc_P3C.
+struct FineSmokeEmitterRef {
+    UNK_OV002_0210BDDC_PTR(FineSmokeEmitterRef, FineSmokeEmitter)
+    ~FineSmokeEmitterRef() { release(); }
 };
 
 // REVISIT: the name only: main's copy 0x0209d370, which the array destructor calls, is named for this type.
@@ -278,10 +284,10 @@ struct PlayerCar : RefCounted {
     s32 player;
     RefPtr<Visual3d> body;  // EVIDENCE: the body, shown with lodModels[shownLod] (playerCarSetLod). Was unk_0C.
     RefPtr<Visual3d> shadow;  // EVIDENCE: "Cars/<name>/shadow". Was unk_10.
-    Unk_02005a3c wheels[4];  // EVIDENCE: "Cars/<name>/lwheel" / "rwheel". Was unk_14.
-    Unk_02005a3c hubs[4];  // EVIDENCE: "Cars/<name>/<variant>/fl" (fr, rl, rr), on one environment only. Was unk_24.
-    Unk_ov002_0210bddc_P34 sprays[2];  // EVIDENCE: SprayEmitters (reset by playerCarResetParticles; never made). Was unk_34.
-    Unk_ov002_0210bddc_P3C fineSmokes[4];  // EVIDENCE: the wheels' FineSmokeEmitters, made in the constructor. Was unk_3C.
+    Visual3dRef wheels[4];  // EVIDENCE: "Cars/<name>/lwheel" / "rwheel". Was unk_14.
+    Visual3dRef hubs[4];  // EVIDENCE: "Cars/<name>/<variant>/fl" (fr, rl, rr), on one environment only. Was unk_24.
+    SprayEmitterRef sprays[2];  // EVIDENCE: SprayEmitters (reset by playerCarResetParticles; never made). Was unk_34.
+    FineSmokeEmitterRef fineSmokes[4];  // EVIDENCE: the wheels' FineSmokeEmitters, made in the constructor. Was unk_3C.
     RefPtr<EditorGridOverlay> fineSmokeVisuals[4];  // EVIDENCE: their elements (fineSmokeEmitterCreateVisual), placed under the wheels. Was unk_4C.
     RefPtr<EditorGridOverlay> sprayVisuals[2];  // EVIDENCE: removed from the layer with sprays in the destructor. Was unk_5C.
     RefPtr<VisualParticle> nameTextVisual;  // EVIDENCE: draws nameText with "network/font". Was unk_64.
@@ -651,8 +657,8 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     }
 
     NetworkGame* net = networkGame;
-    Unk_ov002_0210bddc_Save* save = saveTables;
-    Unk_ov002_0210bddc_SaveEntry* entry = save->unk_04[save->unk_02 * 3].unk_00;
+    SaveTablesView* save = saveTables;
+    ProfileView* entry = save->unk_04[save->unk_02 * 3].unk_00;
     if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player) &&
         (net->racePlayerMask & (1 << playerId(player)))) {
         nameText = new PlayerNameText((const u8*)net->getPlayerName(((PlayerView*)player)->index), 0x3e - ((PlayerView*)player)->index);

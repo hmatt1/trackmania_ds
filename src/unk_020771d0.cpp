@@ -18,25 +18,27 @@ int dlmalloc_trim(size_t pad);
 }
 
 // vtable 0x020e063c: four pure slots and the destructor (its copies 0x02077344, 0x02077350 come last).
-struct Unk_020e063c {
+// EVIDENCE: HeapControl's abstract base (vtable 0x020e063c): its four pure slots and the destructor. Was Unk_020e063c.
+struct HeapControlBase {
     virtual void vf0() = 0;
     virtual void vf1() = 0;
     virtual void vf2() = 0;
     virtual void vf3() = 0;
-    virtual ~Unk_020e063c() {}
+    virtual ~HeapControlBase() {}
 };
 
 // vtable 0x020e061c.
-struct Unk_020e061c : Unk_020e063c {
-    Unk_020e061c();
+// EVIDENCE: the allocation unit's object behind data_020ffc48 (vtable 0x020e061c): vf3 trims dlmalloc's heap (dlmalloc_trim(0)), the mode objects call it when they leave (vf0(mode) / vf1 around it are empty in this build). Medium: only vf3 does something. Was Unk_020e061c.
+struct HeapControl : HeapControlBase {
+    HeapControl();
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
-    virtual ~Unk_020e061c() {}
+    virtual ~HeapControl() {}
 };
 
-extern "C" Unk_020e061c* data_020ffc48;
+extern "C" HeapControl* data_020ffc48;
 
 // REVISIT: defined in this order only for the ROM's .bss order (0x020fc0bc..0x020fc0d0). The compiler gives each
 // item a section of its own, and their order follows no simple rule of the definition order (the nitro.h inline's
@@ -44,7 +46,7 @@ extern "C" Unk_020e061c* data_020ffc48;
 // found by compiling all of them. Whether any of them was static in the original is not known (mainHeap is
 // used elsewhere).
 extern "C" {
-Unk_020e061c data_020fc0cc;
+HeapControl data_020fc0cc;
 u32 data_020fc0c8;
 u8* data_020fc0c4;
 u32 data_020fc0d0;
@@ -52,7 +54,7 @@ u32 data_020fc0bc;
 OSHeapHandle mainHeap;  // EVIDENCE: the main arena's heap (initMainHeap); src/unk_0206472c.cpp allocates from it. Was data_020fc0c0.
 }
 
-inline Unk_020e061c::Unk_020e061c() {
+inline HeapControl::HeapControl() {
     data_020ffc48 = this;
 }
 
@@ -71,30 +73,31 @@ extern "C" void initMainHeap(void) {
     mainHeap = OS_SetCurrentHeap(OS_ARENA_MAIN, mainHeap);
 }
 
-void Unk_020e061c::vf0() {}
+void HeapControl::vf0() {}
 
-void Unk_020e061c::vf1() {}
+void HeapControl::vf1() {}
 
-void Unk_020e061c::vf2() {}
+void HeapControl::vf2() {}
 
-void Unk_020e061c::vf3() {
+void HeapControl::vf3() {
     dlmalloc_trim(0);
 }
 
 // What dlmallinfo returns: dlmalloc's struct mallinfo (ten size_t; unk_1C is uordblks). Declared here as 0x28 bytes
 // copied as 8-byte pairs, so 8-aligned, which is the copy the ROM has.
-struct Unk_0207d01c_Info {
+// EVIDENCE: dlmalloc's struct mallinfo (what dlmallinfo returns). Was Unk_0207d01c_Info.
+struct MallInfo {
     u32 unk_00[7];
     u32 unk_1C;
     u64 unk_20;
 };
 
-extern "C" Unk_0207d01c_Info dlmallinfo(void);
+extern "C" MallInfo dlmallinfo(void);
 
 // EVIDENCE: data_020fc0d0 (the block MORECORE took) less dlmallinfo's in-use bytes; GraphicsManager::getFreeMemory
 //   returns it. Was func_02077294.
 extern "C" int heapFreeBytes(void) {
-    Unk_0207d01c_Info a = dlmallinfo();
+    MallInfo a = dlmallinfo();
     return data_020fc0d0 - a.unk_1C;
 }
 

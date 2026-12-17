@@ -17,19 +17,21 @@
 
 struct UiSpriteTable;
 // Overlay 2's: a count at 0x2170 (taken as a u16).
-struct Unk_ov002_0212e674_ca6cc {
+// EVIDENCE: a view of EditorGrid (editorGrid; pieceCount at 0x2170). Was Unk_ov002_0212e674_ca6cc.
+struct EditorGridView {
     u8 unk_0000[0x2170];
     u32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
 };
 // Overlay 2's: a name at 0x18.
-struct Unk_ov002_0212e598_ca6cc {
+// EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_ca6cc.
+struct RaceTrackView {
     u8 unk_00[0x18];
     char unk_18[1];
 };
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_ov002_0212e674_ca6cc* editorGrid;
-extern Unk_ov002_0212e598_ca6cc* raceTrack;
+extern EditorGridView* editorGrid;
+extern RaceTrackView* raceTrack;
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -38,7 +40,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 BOOL yesNoQueryAnsweredYes();
-void editorUiSetTrackName(Unk_020c846c_ov002* p, char* name);
+void editorUiSetTrackName(EditorUiView* p, char* name);
 }
 
 // The name entry screen (src/unk_020caeec.cpp) and the overwrite screen (src/unk_020cd1b0.cpp): only their static
@@ -92,7 +94,7 @@ inline const char* func_020cabfc_text(const char* name) {
 SaveTrackScreen::SaveTrackScreen() : SavedTrackScreen(0x71) {}
 
 void SaveTrackScreen::enter(int arg) {
-    Unk_020c846c_ov002* o = editorUi;
+    EditorUiView* o = editorUi;
     SavedTracks* d = savedTracks;
     o->saveSlot = -1;
     if (arg == 0x74) {

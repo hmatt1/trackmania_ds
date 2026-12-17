@@ -17,7 +17,7 @@
 #include "unk_020f5720.h"
 #include "unk_020ffbe0.h"
 
-extern "C" BOOL NNS_G2dGetUnpackedBGCharacterData(void* file, Unk_02071cc4_18** data);
+extern "C" BOOL NNS_G2dGetUnpackedBGCharacterData(void* file, CharacterDataView** data);
 extern "C" BOOL NNS_G2dGetUnpackedCharacterPosInfo(void* file, void** info);
 extern "C" const char* textTableGetLanguageCode(TextTable* p);
 

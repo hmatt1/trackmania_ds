@@ -139,27 +139,28 @@ struct Visual3dView : virtual RefCounted {
     void setShader(VisualShader* p) { shader = p; }
 };
 
-struct Unk_027e0bb8_Vec {
+// EVIDENCE: the vector type of TrackScene's functions. Was Unk_027e0bb8_Vec.
+struct TrackSceneVec {
     fx32 x;
     fx32 y;
     fx32 z;
-    Unk_027e0bb8_Vec() {}
-    Unk_027e0bb8_Vec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
-    Unk_027e0bb8_Vec(const Unk_027e0bb8_Vec& o) : x(o.x), y(o.y), z(o.z) {}
-    Unk_027e0bb8_Vec(const VecFx32& o) : x(o.x), y(o.y), z(o.z) {}
-    Unk_027e0bb8_Vec& operator=(const Unk_027e0bb8_Vec& o) {
+    TrackSceneVec() {}
+    TrackSceneVec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
+    TrackSceneVec(const TrackSceneVec& o) : x(o.x), y(o.y), z(o.z) {}
+    TrackSceneVec(const VecFx32& o) : x(o.x), y(o.y), z(o.z) {}
+    TrackSceneVec& operator=(const TrackSceneVec& o) {
         x = o.x;
         y = o.y;
         z = o.z;
         return *this;
     }
-    Unk_027e0bb8_Vec& operator=(const Unk_0205d438_Vec& o) {
+    TrackSceneVec& operator=(const CollisionVec& o) {
         x = o.x;
         y = o.y;
         z = o.z;
         return *this;
     }
-    Unk_027e0bb8_Vec& operator=(const VecFx32& o) {
+    TrackSceneVec& operator=(const VecFx32& o) {
         x = o.x;
         y = o.y;
         z = o.z;
@@ -183,9 +184,10 @@ struct Unk_027e0bb8_Vec {
 enum Unk_027e0bb8_E04 { UNK_027E0BB8_E04_MAX = 0x7fffffff };
 
 // REVISIT: the name only. The ROM's array constructor/destructor pointers for backdrop are main's
-// _ZN12Unk_02005a3cD1Ev (0x02005a3c, src/unk_020052cc.cpp) and a Thumb default constructor at 0x0210e4f4, so the four
+// _ZN11Visual3dRefD1Ev (0x02005a3c, src/unk_020052cc.cpp) and a Thumb default constructor at 0x0210e4f4, so the four
 // visuals' counted pointer is a class with the name unk_020052cc.cpp gives it; its body is RefPtr's.
-struct Unk_02005a3c {
+// EVIDENCE: a counted pointer to a Visual3d, as src/unk_020052cc.cpp's. Was Unk_02005a3c.
+struct Visual3dRef {
     Visual3d* ptr;
 
     void release() {
@@ -197,9 +199,9 @@ struct Unk_02005a3c {
             }
         }
     }
-    Unk_02005a3c() : ptr(0) {}
-    ~Unk_02005a3c() { release(); }
-    Unk_02005a3c& operator=(Visual3d* p) {
+    Visual3dRef() : ptr(0) {}
+    ~Visual3dRef() { release(); }
+    Visual3dRef& operator=(Visual3d* p) {
         if (ptr != p) {
             if (ptr != 0) {
                 RefCounted& b = *ptr;
@@ -237,8 +239,8 @@ struct TrackScene {
     FxColor material1Specular;  // EVIDENCE: setMaterialColors(1, ...)'s specular (materialSpecular[1]); numbers 21..23. Was unk_8C.
     RefPtr<Visual3dView> startModel;  // EVIDENCE: the start piece's model (trackSceneSetStartModel; RaceState::updateCountdown lights its VisualShader per countdown step). Was unk_9C.
     RefPtr<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
-    Unk_027e0bb8_Vec unk_A4;
-    Unk_02005a3c backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
+    TrackSceneVec unk_A4;
+    Visual3dRef backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
     RefPtr<CollisionShape> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
     // EVIDENCE: where the players' cars are put (Player::load, reset, placeAtStart copy it); set by
     //   trackSceneSetStartPoint. Was unk_C4.
@@ -359,7 +361,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     self->sky = new (visual3dPool) Visual3d();
     ShopBlockListScreen::func_020cff7c(self->sky, NameId<GraphicsNames>(buf));
     self->sky->drawOrder = 11;
-    *(Unk_027e0bb8_Vec*)&self->sky->scaleX = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
+    *(TrackSceneVec*)&self->sky->scaleX = TrackSceneVec(0x1b85, 0x1800, 0x1b85);
     layer->addVisual(self->sky);
     gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
     gfx->keepModel(NameId<GraphicsNames>(buf), 0);
@@ -376,7 +378,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     self->groundParticles = new VisualParticle();
     setParticleSys(self->groundParticles, sim);
     visualParticleSetTexture(self->groundParticles, NameId<GraphicsNames>(buf));
-    *(Unk_027e0bb8_Vec*)&self->groundParticles->scaleX = Unk_027e0bb8_Vec(FX32_ONE, FX32_ONE, FX32_ONE);
+    *(TrackSceneVec*)&self->groundParticles->scaleX = TrackSceneVec(FX32_ONE, FX32_ONE, FX32_ONE);
     self->groundParticles->visible = 1;
     self->groundParticles->drawOrder = 4;
     self->groundParticles->drawImmediately = 1;
@@ -387,7 +389,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
 
     trackSceneSetLights(self);
 
-    Unk_027e0bb8_Vec normal(0, FX32_ONE, 0);
+    TrackSceneVec normal(0, FX32_ONE, 0);
     if (cfg->environment == 0) {
         self->groundCollision = CollisionWorldHolder<CollisionWorldBase>::s_instance->createPlane((const VecFx32*)&normal, 0, -1, 1);
     } else if (cfg->environment == 1) {
@@ -424,12 +426,12 @@ extern "C" void trackSceneLoad(TrackScene* self) {
 extern "C" void trackSceneSetLights(TrackScene* self) {
     GraphicsManagerBase* gfx = graphicsManager;
 
-    Unk_027e0bb8_Vec dir0(-0xfff, -0x13ff, 0);
+    TrackSceneVec dir0(-0xfff, -0x13ff, 0);
     dir0.normalize();
     gfx->setLight(0, (const VecFx32*)&dir0, &FxColor());
     gfx->setLight(1, (const VecFx32*)&dir0, &FxColor());
 
-    Unk_027e0bb8_Vec dir1(0x800, -0x1a65, 0x800);
+    TrackSceneVec dir1(0x800, -0x1a65, 0x800);
     dir1.normalize();
     gfx->setLight(2, (const VecFx32*)&dir1, &FxColor());
     gfx->setLight(3, (const VecFx32*)&dir1, &FxColor());
@@ -481,14 +483,14 @@ extern "C" void trackSceneUpdate(TrackScene* self) {
     Camera* cam = application->getLayer(0)->camera;
     trackSceneUpdateSky(self, (const VecFx32*)&cam->matrix.m[3]);
 
-    Unk_027e0bb8_Vec dir(cam->matrix._20, 0, cam->matrix._22);
+    TrackSceneVec dir(cam->matrix._20, 0, cam->matrix._22);
     dir.normalize();
 
-    Unk_027e0bb8_Vec l1(dir.x, -0x2665, dir.z);
+    TrackSceneVec l1(dir.x, -0x2665, dir.z);
     l1.normalize();
     gfx->setLight(1, (const VecFx32*)&l1, &FxColor(0x385, 0x385, 0x385, 0x385));
 
-    Unk_027e0bb8_Vec l2(dir.x, -0x665, dir.z);
+    TrackSceneVec l2(dir.x, -0x665, dir.z);
     l2.normalize();
     gfx->setLight(2, (const VecFx32*)&l2, &FxColor(0x68f, 0x68f, 0x68f, 0x68f));
 }
@@ -500,7 +502,7 @@ extern "C" void trackSceneUpdateSky(TrackScene* self, const VecFx32* pos) {
         self->skyAngle = 0;
     }
     rotY43(self->skyAngle, mtxOf(self->sky));
-    *(Unk_027e0bb8_Vec*)&self->sky->matrix._30 = *pos;
+    *(TrackSceneVec*)&self->sky->matrix._30 = *pos;
     self->sky->matrix._31 = 0;
 }
 
@@ -508,11 +510,11 @@ extern "C" void trackSceneUpdateSky(TrackScene* self, const VecFx32* pos) {
 //   func_ov002_02121a80.
 extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
     const char* names[2] = { "tracks/sta/StadiumSide", "tracks/sta/StadiumScreen" };
-    Unk_027e0bb8_Vec offsets[4] = {
-        Unk_027e0bb8_Vec( 0x1e0000, 0, 0),
-        Unk_027e0bb8_Vec(-0x1fffff, 0, 0),
-        Unk_027e0bb8_Vec(0, 0, -0x1d7fff),
-        Unk_027e0bb8_Vec(0, 0,  0x1d8000)
+    TrackSceneVec offsets[4] = {
+        TrackSceneVec( 0x1e0000, 0, 0),
+        TrackSceneVec(-0x1fffff, 0, 0),
+        TrackSceneVec(0, 0, -0x1d7fff),
+        TrackSceneVec(0, 0,  0x1d8000)
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
@@ -521,7 +523,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->matrix._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        *(TrackSceneVec*)&self->backdrop[i]->matrix._30 = TrackSceneVec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->cull = 0;
         application->getLayer(0)->addVisual(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->modelName, FALSE);
@@ -532,11 +534,11 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
 //   func_ov002_02121774.
 extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
     const char* names[2] = { "misc/desertsand/lg_dune", "misc/desertsand/sm_dune" };
-    Unk_027e0bb8_Vec offsets[4] = {
-        Unk_027e0bb8_Vec( 0x271000, 0, 0),
-        Unk_027e0bb8_Vec(-0x270fff, 0, 0),
-        Unk_027e0bb8_Vec(0, 0, -0x270fff),
-        Unk_027e0bb8_Vec(0, 0,  0x271000)
+    TrackSceneVec offsets[4] = {
+        TrackSceneVec( 0x271000, 0, 0),
+        TrackSceneVec(-0x270fff, 0, 0),
+        TrackSceneVec(0, 0, -0x270fff),
+        TrackSceneVec(0, 0,  0x271000)
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
@@ -545,7 +547,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->matrix._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        *(TrackSceneVec*)&self->backdrop[i]->matrix._30 = TrackSceneVec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->cull = 0;
         application->getLayer(0)->addVisual(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->modelName, FALSE);
@@ -556,11 +558,11 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
 //   func_ov002_0212145c.
 extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
     const char* names[2] = { "misc/rallygrass/bighill", "misc/rallygrass/smallhill" };
-    Unk_027e0bb8_Vec offsets[4] = {
-        Unk_027e0bb8_Vec( 0x24e000, 0, 0),
-        Unk_027e0bb8_Vec(-0x24dfff, 0, 0),
-        Unk_027e0bb8_Vec(0, 0, -0x243fff),
-        Unk_027e0bb8_Vec(0, 0,  0x244000)
+    TrackSceneVec offsets[4] = {
+        TrackSceneVec( 0x24e000, 0, 0),
+        TrackSceneVec(-0x24dfff, 0, 0),
+        TrackSceneVec(0, 0, -0x243fff),
+        TrackSceneVec(0, 0,  0x244000)
     };
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
@@ -569,7 +571,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->matrix._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        *(TrackSceneVec*)&self->backdrop[i]->matrix._30 = TrackSceneVec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->cull = 0;
         application->getLayer(0)->addVisual(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->modelName, FALSE);
@@ -647,7 +649,7 @@ extern "C" void trackSceneSetStartModel(TrackScene* self, Visual3dView* q) {
 //   collision world) looking along b; RaceState calls it with the respawn position and direction before resetting
 //   the local player. Was func_ov002_02120bf4.
 extern "C" void trackSceneSetStartPoint(TrackScene* self, VecFx32* a, VecFx32* b) {
-    Unk_027e0bb8_Vec pos(*a);
+    TrackSceneVec pos(*a);
     CollisionSegment seg;
     seg.start.x = a->x;
     seg.start.y = a->y;
@@ -661,7 +663,7 @@ extern "C" void trackSceneSetStartPoint(TrackScene* self, VecFx32* a, VecFx32* b
         hits[0].point.y -= 0xb8;
         pos = hits[0].point;
     }
-    Unk_027e0bb8_Vec dir;
+    TrackSceneVec dir;
     VecFx32 up;
     if (b->y != 0) {
         dir = *b;

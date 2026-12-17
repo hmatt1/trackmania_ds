@@ -23,7 +23,8 @@
 
 // REVISIT: the object in the save tables' entry 3 * unk_02 (the current profile's); only that its bytes from 0x2d
 // are what nameEntryScreenSetName takes is known.
-struct Unk_ov003_02100bfc_Profile {
+// EVIDENCE: a view of Profile (name at 0x2d). Was Unk_ov003_02100bfc_Profile.
+struct ProfileView {
     u8 unk_00[0x2d];
     char name[1];  // See src/unk_02042600.h (Profile). Was unk_2D.
 };
@@ -64,7 +65,7 @@ void ProfileMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
     if (arg == 8) {
         SaveTables* q = saveTables;
-        nameEntryScreenSetName(((Unk_ov003_02100bfc_Profile*)q->tables[q->profile * 3].table)->name);
+        nameEntryScreenSetName(((ProfileView*)q->tables[q->profile * 3].table)->name);
     }
 }
 

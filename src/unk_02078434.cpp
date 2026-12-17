@@ -287,7 +287,7 @@ void TextureManager::registerModel(Model* o, std::vector<RefPtr<Texture> >* v) {
         if (tex != 0) {
             v->reserve(tex->dict.numEntry);
             for (u32 i = 0; i < tex->dict.numEntry; i++) {
-                Unk_02053f14_Ref r(createTexture(o, tex, i));
+                TextureRef r(createTexture(o, tex, i));
                 v->push_back(reinterpret_cast<const RefPtr<Texture>&>(r));
             }
         }

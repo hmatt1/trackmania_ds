@@ -48,7 +48,8 @@ struct SoundEffectNames {
 };
 
 // REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
-struct Unk_ov003_0211c938_Profile {
+// EVIDENCE: a view of Profile (name at 0x2d). Was Unk_ov003_0211c938_Profile.
+struct ProfileView {
     u8 unk_00[0x2d];
     char name[11];  // See src/unk_02042600.h (Profile). Was unk_2D.
 };
@@ -139,7 +140,7 @@ static inline SoundEffectNames* Unk_ov003_0211c938_getInstance() {
 
 // The current profile's name.
 static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
-    return ((Unk_ov003_0211c938_Profile*)q->tables[q->profile * 3].table)->name;
+    return ((ProfileView*)q->tables[q->profile * 3].table)->name;
 }
 
 NameEntryScreen::NameEntryScreen()

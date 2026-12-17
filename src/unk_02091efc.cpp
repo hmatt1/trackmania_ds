@@ -59,13 +59,14 @@ struct ProfileView {
     s32 soundMode;  // See src/unk_02042600.h (Profile). Was unk_28.
 };
 
-struct Unk_020e061c_I {
+// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+struct HeapControlView {
     virtual void vf0(int a);
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
 };
-extern "C" Unk_020e061c_I* data_020ffc48;
+extern "C" HeapControlView* data_020ffc48;
 
 // The collision world's interface (src/unk_0205e334.h); only its slot 15 is called here.
 struct CollisionWorldBase {
@@ -181,14 +182,17 @@ struct TrackScene {
 };
 
 // A player: one of the classes derived from the players' base class (src/unk_ov002_02110e00.h).
-struct Unk_02092458_Obj : Player {
+// EVIDENCE: a view of GhostPlayer (a Player with ghostIndex at 0xd0). Was Unk_02092458_Obj.
+struct GhostPlayerView : Player {
     u8 unk_B4[0xd0 - 0xb4];
     s32 ghostIndex;  // See src/unk_ov002_02110e78.cpp (GhostPlayer; set only for ghosts here). Was unk_D0.
 };
 
-struct Unk_02092458_308 {
+// EVIDENCE: a view of Gearbox (src/unk_020a58ac.h): the local player's CarPhysics::gearbox (the word at 0x308 of the
+//   object at the player's 0xb4). Was Unk_02092458_308.
+struct GearboxView {
     u8 unk_00[0x10];
-    u8 unk_10;
+    u8 automatic;  // See src/unk_020a58ac.h (Gearbox). Was unk_10.
     u8 unk_11[0xb];
     s32 unk_1C;
 };
@@ -226,9 +230,9 @@ void raceTrackResetToStart(RaceTrack* p);
 void raceTrackLoad(RaceTrack* p);
 void raceHudLoadPalette(RaceHud* p);
 void func_ov002_0211e7ac(TrackObjectSetup* p);
-Unk_02092458_Obj* playerManagerAddGhost(PlayerManager* p, BOOL a);
-Unk_02092458_Obj* playerManagerAddNetworkPlayer(PlayerManager* p);
-Unk_02092458_Obj* playerManagerAddLocalPlayer(PlayerManager* p);
+GhostPlayerView* playerManagerAddGhost(PlayerManager* p, BOOL a);
+GhostPlayerView* playerManagerAddNetworkPlayer(PlayerManager* p);
+GhostPlayerView* playerManagerAddLocalPlayer(PlayerManager* p);
 void playerManagerLoadAll(PlayerManager* p);
 void trackSceneUnload(TrackScene* p);
 void trackSceneLoad(TrackScene* p);
@@ -240,7 +244,7 @@ static inline void clearPieces(TrackPieceCatalog* p) {
 
 // ---- the unit ----
 
-// Rumble (data_020ffc48) is used while this is set.
+// HeapControl's slots vf0/vf1 (data_020ffc48, src/unk_020771d0.cpp; empty in this build) are called while this is set.
 u8 data_020e13c0 = 1;
 
 // The interface of GameModes's objects (src/unk_02091d48.cpp declares only its first two functions; its vtable
@@ -361,21 +365,21 @@ void InGameMode::enter() {
         RaceSetupPlayer& e = list->players.at(i);
         switch (e.kind) {
         case 0: {
-            Unk_02092458_Obj* o = playerManagerAddLocalPlayer(players);
+            GhostPlayerView* o = playerManagerAddLocalPlayer(players);
             o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             last = e.carModel;
             break;
         }
         case 1: {
-            Unk_02092458_Obj* o = playerManagerAddGhost(players, e.ghostIndex == -1 ? TRUE : FALSE);
+            GhostPlayerView* o = playerManagerAddGhost(players, e.ghostIndex == -1 ? TRUE : FALSE);
             o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             o->ghostIndex = e.ghostIndex;
             break;
         }
         case 2: {
-            Unk_02092458_Obj* o = playerManagerAddNetworkPlayer(players);
+            GhostPlayerView* o = playerManagerAddNetworkPlayer(players);
             o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             break;
@@ -431,11 +435,11 @@ void InGameMode::enter() {
     }
     stateMachine->loadAll(2);
     PadInput* p = padInput;
-    Unk_02092458_308* q = ((Unk_02092458_308**)playerManagerGetLocalPlayer(playerManager)->unk_B4)[0xc2];
+    GearboxView* q = ((GearboxView**)playerManagerGetLocalPlayer(playerManager)->unk_B4)[0xc2];
     padInputReset(p);
     p->unk_34 = q->unk_1C;
     padInputSetKeys(p, 0, 0);
-    q->unk_10 = 1;
+    q->automatic = 1;
     RaceHud* r = raceHud;
     r->load();
     raceTrackResetToStart(raceTrack);

@@ -160,24 +160,25 @@ BOOL Box3dPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHit*
 
 Box3dPrimitive::~Box3dPrimitive() {}
 
-struct Unk_0207aed0_Vec : VecFx32 {
-    Unk_0207aed0_Vec() {}
-    Unk_0207aed0_Vec(fx32 vx, fx32 vy, fx32 vz) {
+// EVIDENCE: the vector type of the geometry helpers (clipping, closest point, Box3dPrimitive). Was Unk_0207aed0_Vec.
+struct GeometryVec : VecFx32 {
+    GeometryVec() {}
+    GeometryVec(fx32 vx, fx32 vy, fx32 vz) {
         x = vx;
         y = vy;
         z = vz;
     }
-    Unk_0207aed0_Vec operator-(const Unk_0207aed0_Vec& o) const {
-        return Unk_0207aed0_Vec(x - o.x, y - o.y, z - o.z);
+    GeometryVec operator-(const GeometryVec& o) const {
+        return GeometryVec(x - o.x, y - o.y, z - o.z);
     }
-    Unk_0207aed0_Vec operator+(const Unk_0207aed0_Vec& o) const {
-        return Unk_0207aed0_Vec(x + o.x, y + o.y, z + o.z);
+    GeometryVec operator+(const GeometryVec& o) const {
+        return GeometryVec(x + o.x, y + o.y, z + o.z);
     }
-    Unk_0207aed0_Vec operator*(fx32 s) const {
-        return Unk_0207aed0_Vec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
+    GeometryVec operator*(fx32 s) const {
+        return GeometryVec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
     }
-    Unk_0207aed0_Vec operator-() const {
-        Unk_0207aed0_Vec r;
+    GeometryVec operator-() const {
+        GeometryVec r;
         r.x = -x;
         r.y = -y;
         r.z = -z;
@@ -185,23 +186,23 @@ struct Unk_0207aed0_Vec : VecFx32 {
     }
 };
 
-static inline void crossVec(const Unk_0207aed0_Vec& a, const Unk_0207aed0_Vec& b, Unk_0207aed0_Vec* out) {
+static inline void crossVec(const GeometryVec& a, const GeometryVec& b, GeometryVec* out) {
     VEC_CrossProduct(&a, &b, out);
 }
 
 // EVIDENCE: the point of the triangle tri nearest p (vertex, edge and face regions by barycentric tests);
 //   collideSphereTrimesh tests it against the sphere. Was func_0207aed0.
-extern "C" void closestPointOnTriangle(Unk_0207aed0_Vec* out, const Unk_0207aed0_Vec* tri, const Unk_0207aed0_Vec* p) {
+extern "C" void closestPointOnTriangle(GeometryVec* out, const GeometryVec* tri, const GeometryVec* p) {
     // REVISIT: declared at the top and computed inline (rather than through a helper returning fx64)
     // so mwcc assigns their stack slots (sp+72..140) before the scalarized vectors (sp+144..188).
     fx64 snom, sdenom, tnom, tdenom, unom, udenom, vc, va, vb;
-    Unk_0207aed0_Vec ab = tri[1] - tri[0];
-    Unk_0207aed0_Vec ac = tri[2] - tri[0];
-    Unk_0207aed0_Vec bc = tri[2] - tri[1];
+    GeometryVec ab = tri[1] - tri[0];
+    GeometryVec ac = tri[2] - tri[0];
+    GeometryVec bc = tri[2] - tri[1];
 
-    Unk_0207aed0_Vec ap = *p - tri[0];
-    Unk_0207aed0_Vec bp = *p - tri[1];
-    Unk_0207aed0_Vec cp = *p - tri[2];
+    GeometryVec ap = *p - tri[0];
+    GeometryVec bp = *p - tri[1];
+    GeometryVec cp = *p - tri[2];
 
     snom = (fx64)ap.x * ab.x + (fx64)ap.y * ab.y + (fx64)ap.z * ab.z;
     sdenom = (fx64)bp.x * (-ab.x) + (fx64)bp.y * (-ab.y) + (fx64)bp.z * (-ab.z);
@@ -225,10 +226,10 @@ extern "C" void closestPointOnTriangle(Unk_0207aed0_Vec* out, const Unk_0207aed0
         return;
     }
 
-    Unk_0207aed0_Vec n;
+    GeometryVec n;
     VEC_CrossProduct(&ab, &ac, &n);
 
-    Unk_0207aed0_Vec c;
+    GeometryVec c;
     crossVec(-ap, -bp, &c);
     vc = (fx64)n.x * c.x + (fx64)n.y * c.y + (fx64)n.z * c.z;
     if (vc <= 0 && snom >= 0 && sdenom >= 0) {

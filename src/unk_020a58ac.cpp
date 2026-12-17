@@ -1355,7 +1355,8 @@ static inline void func_020a0a74_mulo(FxVec3& out, const FxVec3& v, const RowMtx
     MTX_MultVec43(&t, (const MtxFx43*)&m, &t);
     out = t;
 }
-struct Unk_020a0a74_S64 {
+// EVIDENCE: a vector of three s64 (the wide products of the physics sums). Was Unk_020a0a74_S64.
+struct Vec64 {
     s64 x, y, z;
 };
 
@@ -1400,8 +1401,8 @@ void CarPhysics::collideCorner(int i, const FxVec3& p) {
     rz = a.z - matrix.row3.z;
     ry = a.y - matrix.row3.y;
     rx = a.x - matrix.row3.x;
-    Unk_020a0a74_S64 N;
-    Unk_020a0a74_S64* pn = &N;
+    Vec64 N;
+    Vec64* pn = &N;
     pn->y = 0;
     pn->z = 0;
     pn->x = 0;
@@ -1412,8 +1413,8 @@ void CarPhysics::collideCorner(int i, const FxVec3& p) {
     if (vn >= 0) {
         vn = 0;
     }
-    Unk_020a0a74_S64 R;
-    Unk_020a0a74_S64* pr = &R;
+    Vec64 R;
+    Vec64* pr = &R;
     pr->x = 0;
     pr->y = 0;
     pr->z = 0;

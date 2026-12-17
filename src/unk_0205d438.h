@@ -18,13 +18,14 @@ struct CollisionShape;
 // REVISIT: a VecFx32 with a user copy constructor is a guess from the code: the ROM copies segments and hits a word
 // at a time (a plain VecFx32 is copied with ldmia/stmia), and the hit list's push_back is too big to inline at its
 // two calls (0x0205ea80), which a plain copy does not give.
-struct Unk_0205d438_Vec {
+// EVIDENCE: the point / direction of a CollisionSegment and a CollisionHit. Was Unk_0205d438_Vec.
+struct CollisionVec {
     fx32 x;
     fx32 y;
     fx32 z;
-    Unk_0205d438_Vec() {}
-    Unk_0205d438_Vec(const Unk_0205d438_Vec& o) : x(o.x), y(o.y), z(o.z) {}
-    Unk_0205d438_Vec& operator=(const Unk_0205d438_Vec& o) {
+    CollisionVec() {}
+    CollisionVec(const CollisionVec& o) : x(o.x), y(o.y), z(o.z) {}
+    CollisionVec& operator=(const CollisionVec& o) {
         x = o.x;
         y = o.y;
         z = o.z;
@@ -36,8 +37,8 @@ struct Unk_0205d438_Vec {
 //   fills it with the wheel's point, -row 1 (down) and a length; the hit's point is start + dir * distance (every
 //   shape's test). Was Unk_0205d438_Seg.
 struct CollisionSegment {
-    Unk_0205d438_Vec start;  // EVIDENCE: the point the hit's distance is measured from. Was unk_00.
-    Unk_0205d438_Vec dir;  // EVIDENCE: unit direction (castCornerSegment divides by the length). Was unk_0C.
+    CollisionVec start;  // EVIDENCE: the point the hit's distance is measured from. Was unk_00.
+    CollisionVec dir;  // EVIDENCE: unit direction (castCornerSegment divides by the length). Was unk_0C.
     fx32 length;  // EVIDENCE: hits beyond it are rejected (sphere t < length, triangle w <= length). Was unk_18.
 };
 
@@ -46,8 +47,8 @@ struct CollisionSegment {
 struct CollisionHit {
     fx32 distance;  // EVIDENCE: along the segment (point = start + dir * distance); setWheelContact: 0x1800 - it. Was unk_00.
     s32 depth;  // EVIDENCE: the sphere pair test's rsum - centre distance (0 for segments). Was unk_04.
-    Unk_0205d438_Vec point;  // EVIDENCE: start + dir * distance; the closest point in the sphere tests. Was unk_08.
-    Unk_0205d438_Vec normal;  // EVIDENCE: the triangle's/plane's normal; setWheelContact copies it to contactNormal. Was unk_14.
+    CollisionVec point;  // EVIDENCE: start + dir * distance; the closest point in the sphere tests. Was unk_08.
+    CollisionVec normal;  // EVIDENCE: the triangle's/plane's normal; setWheelContact copies it to contactNormal. Was unk_14.
     s32 surface;  // EVIDENCE: the triangle's surface (CollisionMesh::triangleSurfaces) or the plane's; updateWheels sets
                   //   wheels[i]->surface from it. Was unk_20.
     RefPtr<CollisionShape> shape;  // EVIDENCE: the shape hit (each test stores `this`). Was unk_24.

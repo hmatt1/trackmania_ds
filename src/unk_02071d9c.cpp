@@ -682,7 +682,8 @@ extern VisualShader* drawingShader;
 extern "C" GraphicsManager* graphicsManagerObject;
 
 // An animation resource's header (frames at +4, the loop flag in +8's bit 0).
-struct Unk_020738a0_AnmRes {
+// EVIDENCE: an animation resource's header (numFrame, the loop flag). Was Unk_020738a0_AnmRes.
+struct AnimResHeader {
     u32 unk_00;
     u16 numFrame;
     u16 unk_06;
@@ -822,11 +823,11 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
                     ratio = 0;
                 }
                 if (an->loop) {
-                    ((Unk_020738a0_AnmRes*)o->resAnm)->flag |= 1;
+                    ((AnimResHeader*)o->resAnm)->flag |= 1;
                 } else {
-                    ((Unk_020738a0_AnmRes*)o->resAnm)->flag &= ~1;
+                    ((AnimResHeader*)o->resAnm)->flag &= ~1;
                 }
-                fx32 end = ((Unk_020738a0_AnmRes*)o->resAnm)->numFrame << 12;
+                fx32 end = ((AnimResHeader*)o->resAnm)->numFrame << 12;
                 o->frame = an->frame;
                 if (o->frame >= end) {
                     o->frame %= end;
@@ -862,8 +863,8 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
                     } else {
                         o->frame += FX32_ONE;
                     }
-                    if (o->frame >= (fx32)(((Unk_020738a0_AnmRes*)o->resAnm)->numFrame << 12)) {
-                        o->frame %= ((Unk_020738a0_AnmRes*)o->resAnm)->numFrame << 12;
+                    if (o->frame >= (fx32)(((AnimResHeader*)o->resAnm)->numFrame << 12)) {
+                        o->frame %= ((AnimResHeader*)o->resAnm)->numFrame << 12;
                     }
                 }
             }

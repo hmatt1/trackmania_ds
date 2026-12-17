@@ -8,7 +8,8 @@
 #include <vector>
 
 // A view of overlay 2's PlayerCar (src/unk_ov002_0210bdfc.cpp), the player's car.
-struct Unk_027e0bb4_4C {
+// EVIDENCE: a view of overlay 2's PlayerCar (wheelStep, braking, reversing). Was Unk_027e0bb4_4C.
+struct PlayerCarBrakingView {
     u8 unk_000[0x28c];
     s32 wheelStep;  // See src/unk_ov002_0210bdfc.cpp. Was unk_28C.
     u8 unk_290[4];
@@ -17,7 +18,8 @@ struct Unk_027e0bb4_4C {
 };
 
 // A view of CarRecording (src/unk_0209f3d8.h), a ghost's recording.
-struct Unk_027e0bb4_D4 {
+// EVIDENCE: a view of CarRecording (atEnd, finishTime). Was Unk_027e0bb4_D4.
+struct CarRecordingView {
     u8 unk_00[0x16];
     u8 atEnd;  // See src/unk_0209f3d8.h (CarRecording). Was unk_16.
     u8 unk_17[0xb0 - 0x17];
@@ -42,7 +44,7 @@ struct PlayerView {
     u8 unk_04[4];
     s32 carModel;  // See src/unk_ov002_02110e00.h. Was unk_08.
     u8 unk_0C[0x40];
-    Unk_027e0bb4_4C* car;  // See src/unk_ov002_02110e00.h. Was unk_4C.
+    PlayerCarBrakingView* car;  // See src/unk_ov002_02110e00.h. Was unk_4C.
     s32 index;  // See src/unk_ov002_02110e00.h. Was unk_50.
     u8 unk_54[4];
     u32 unk_58;
@@ -57,7 +59,7 @@ struct PlayerView {
     u8 unk_B8[0x1c];
     // See src/unk_ov002_02110e78.cpp (GhostPlayer::recording; read only through playerManagerGetGhost's players).
     //   Was unk_D4.
-    Unk_027e0bb4_D4* recording;
+    CarRecordingView* recording;
     u8 unk_D8[0xe];
     u8 unk_E6;
 };

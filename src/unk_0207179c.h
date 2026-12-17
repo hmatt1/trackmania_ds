@@ -8,7 +8,8 @@
 
 // What the screen is: byteSize its size in bytes, width/height in pixels, wordEntries 1 when its entries are words
 // ("ESCR"), unk_18 0x3ff, entries its entries.
-struct Unk_0207179c_18 {
+// EVIDENCE: MapScreen::screenData's type (what load reads from the "SCRN"/"ESCR" block). Was Unk_0207179c_18.
+struct MapScreenData {
     u32 byteSize;  // EVIDENCE: width * height in tiles * 2 (SCRN), * 4 (ESCR); createBlank's size. Was unk_00.
     s32 width;  // EVIDENCE: the width in tiles << 3; the tile map contexts take it as their width. Was unk_04.
     s32 height;  // EVIDENCE: as width for the height. Was unk_08.
@@ -24,7 +25,7 @@ struct Unk_0207179c_18 {
 struct MapScreen : FileResource<MapNames> {
     u8 unk_11;  // NOTE: set by load/createBlank and by the tile map contexts when they (re)place it; nothing reads it.
     u8* fileData;  // EVIDENCE: the .nsc file load reads (or createBlank's buffer); freeFileData delete[]s it. Was unk_14.
-    Unk_0207179c_18 screenData;  // EVIDENCE: what load reads from the "SCRN"/"ESCR" block (size, width, height, entries); the tile map contexts read it. Was unk_18.
+    MapScreenData screenData;  // EVIDENCE: what load reads from the "SCRN"/"ESCR" block (size, width, height, entries); the tile map contexts read it. Was unk_18.
 
     MapScreen();
     virtual ~MapScreen();

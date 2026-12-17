@@ -38,7 +38,8 @@ public:
     virtual void releaseMeshes();
 };
 
-struct Unk_0210a098_GridPos {
+// EVIDENCE: TrackPiece::gridPos's type (grid x, y, z). Was Unk_0210a098_GridPos.
+struct GridPos {
     s32 x;
     s32 y;
     s32 z;
@@ -49,7 +50,7 @@ struct TrackPiece {
     s32 shapeId;       // shape id See src/unk_ov002_02106a20.cpp. Was unk_04.
     u8 unk_08[0x20];
     VecFx32 position;   // world pos See src/unk_ov002_02106a20.cpp. Was unk_28.
-    Unk_0210a098_GridPos gridPos; // grid x, y, z See src/unk_ov002_02106a20.cpp. Was unk_34.
+    GridPos gridPos; // grid x, y, z See src/unk_ov002_02106a20.cpp. Was unk_34.
     u8 unk_40[0x5c];
     u8 rotation;        // rotation (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9c.
     u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9d.
@@ -100,7 +101,8 @@ struct RaceSetup {
     s32 environment; // environment (0, 1, 2) See src/unk_02093890.cpp. Was unk_20.
 };
 
-struct Unk_020e54c4 {
+// EVIDENCE: a view of GraphicsManager (graphicsManager). Was Unk_020e54c4.
+struct GraphicsManagerView {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -145,7 +147,7 @@ struct Unk_020e54c4 {
 };
 
 extern "C" {
-extern Unk_020e54c4* graphicsManager;
+extern GraphicsManagerView* graphicsManager;
 extern RaceSetup* raceSetup;
 extern u8* progression;
 extern void* editorUi;
@@ -993,7 +995,7 @@ extern "C" void editorGridUpdateMarkers(EditorGrid* self, u8 flag) {
 //   a piece costs its full envCost. Was func_ov002_0212464c.
 extern "C" BOOL editorGridHasSameNeighbour(EditorGrid* self, TrackPiece* piece) {
     s32 y;
-    const Unk_0210a098_GridPos& gp = piece->gridPos;
+    const GridPos& gp = piece->gridPos;
     u8 pid = (u8)piece->id;
     for (y = gp.y; y < gp.y + 1; y++) {
         for (s32 x = 0; x < 20; x++) {

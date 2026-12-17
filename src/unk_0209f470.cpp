@@ -17,12 +17,13 @@
 // ---- what the unit uses from elsewhere ----
 
 // Four fx32, each FX32_ONE at first.
-struct Unk_0209f5b8_Col {
+// EVIDENCE: trackScene's groundColor (four fx32, 1.0 each by default) that GroundParticles gives every quad (G3_Color). Was Unk_0209f5b8_Col.
+struct GroundColor {
     fx32 r;
     fx32 g;
     fx32 b;
     fx32 a;
-    Unk_0209f5b8_Col() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
+    GroundColor() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
 };
 
 // EVIDENCE: a partial view of TrackScene (src/unk_ov002_02120bf4.cpp). Was Unk_0209f470_027e0bb8.
@@ -31,8 +32,8 @@ struct Unk_0209f5b8_Col {
 // (an assignment of the member, or of a reference to it, loads and stores word by word).
 struct TrackSceneView {
     u8 unk_00[0x5c];
-    Unk_0209f5b8_Col groundColor;  // See src/unk_ov002_02120bf4.cpp (TrackScene). Was unk_5C.
-    Unk_0209f5b8_Col getGroundColor() { return groundColor; }  // Was getUnk5C.
+    GroundColor groundColor;  // See src/unk_ov002_02120bf4.cpp (TrackScene). Was unk_5C.
+    GroundColor getGroundColor() { return groundColor; }  // Was getUnk5C.
 };
 extern TrackSceneView* trackScene;
 
@@ -44,7 +45,7 @@ extern TrackSceneView* trackScene;
 //   Workbench sessions 20261123-000950, 20261210-141258/141300: made once by trackSceneLoad (f2563, f5065); its
 //   hasCustomDraw, update and draw ran from drawVisualParticles every drawn frame of the race and the editor.
 struct GroundParticles : ParticleSystem {
-    Unk_0209f5b8_Col color;  // EVIDENCE: trackScene's groundColor (the constructor); draw gives it to every quad (G3_Color). Was unk_14.
+    GroundColor color;  // EVIDENCE: trackScene's groundColor (the constructor); draw gives it to every quad (G3_Color). Was unk_14.
 
     GroundParticles(const char* name);
     virtual ~GroundParticles();

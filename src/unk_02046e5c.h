@@ -463,7 +463,7 @@ static inline void func_tables() {
 //   Was Unk_0207a1c8.
 struct SpritePaletteView : Resource<SpriteNames> {
     u8 unk_09[0xb];
-    Unk_0204701c_Data* paletteData;  // See src/unk_0207a1a4.cpp. Was unk_14.
+    PaletteDataView* paletteData;  // See src/unk_0207a1a4.cpp. Was unk_14.
 };
 #include "unk_020598f8.h"
 

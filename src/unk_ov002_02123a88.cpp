@@ -32,14 +32,15 @@ UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 
 // Overlay 2's race object raceTrack; only what this file reads.
 // REVISIT: trackInfo's type (TrackInfo's first two bytes) is not known; the code reaches its two bytes through its address.
-struct Unk_ov002_0212e598_04 {
+// EVIDENCE: a view of TrackInfo (lapCount, isPlatform). Was Unk_ov002_0212e598_04.
+struct TrackInfoView {
     u8 lapCount;  // See src/unk_02042600.h (TrackInfo). Was unk_00.
     u8 isPlatform;  // See src/unk_02042600.h (TrackInfo). Was unk_01.
 };
 
 struct RaceTrack {
     u8 unk_0000[4];
-    Unk_ov002_0212e598_04 trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
+    TrackInfoView trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
     u8 unk_0006[0x24a9 - 0x6];
     u8 multilap;  // See src/unk_ov002_021134b8.cpp. Was unk_24A9.
     u8 unk_24AA[2];
@@ -153,7 +154,7 @@ void EditorTestDrive::restart(BOOL arg) {
                 seg.length = 0x12000;
                 std::vector<CollisionHit> hits;
                 if (CollisionWorldHolder<CollisionWorldBase>::s_instance->castSegment(&seg, &hits, 1, 0) && hits.size() != 0) {
-                    const Unk_0205d438_Vec& v = hits[0].point;
+                    const CollisionVec& v = hits[0].point;
                     startPos.x = v.x;
                     startPos.y = v.y;
                     startPos.z = v.z;
@@ -200,7 +201,7 @@ void EditorTestDrive::startTestDrive() {
     graphicsManager->setSpritePalette(NameId<SpriteNames>("HUD/cell/HUD_UI_palette"), 0);
     RaceTrack* p = raceTrack;
     RaceHud* race = raceHud;
-    Unk_ov002_0212e598_04* s = &p->trackInfo;
+    TrackInfoView* s = &p->trackInfo;
     if (fullRun) {
         u8 v = s->lapCount;
         p->lapCount = v;

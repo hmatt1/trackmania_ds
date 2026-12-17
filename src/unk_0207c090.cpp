@@ -19,7 +19,7 @@ struct Vec3 {
 };
 
 struct SphereGeom {
-    Unk_0205d438_Vec center;
+    CollisionVec center;
     fx32 radius;
 };
 
@@ -48,15 +48,15 @@ static inline const fx32& vecElem(const VecFx32& v, u32 i) {
     return (&v.x)[i];
 }
 
-static inline fx32& vecElem(Unk_0205d438_Vec& v, u32 i) {
+static inline fx32& vecElem(CollisionVec& v, u32 i) {
     return (&v.x)[i];
 }
 
-static inline const fx32& vecElem(const Unk_0205d438_Vec& v, u32 i) {
+static inline const fx32& vecElem(const CollisionVec& v, u32 i) {
     return (&v.x)[i];
 }
 
-static inline void setHitPos(const SphereGeom* s, const Unk_0205d438_Vec* n, CollisionHit* hit, fx32 offset) {
+static inline void setHitPos(const SphereGeom* s, const CollisionVec* n, CollisionHit* hit, fx32 offset) {
     fx64 d = offset;
     fx32 oz = s->center.z - (fx32)((n->z * d + 0x800) >> 12);
     fx32 oy = s->center.y - (fx32)((n->y * d + 0x800) >> 12);

@@ -47,24 +47,26 @@ struct FileSystemLock {
 };
 
 // An entry of the zip index's tree (8 bytes; the constructor is 0x02088b64).
-struct Unk_02088b08_E {
+// EVIDENCE: an entry of PackedFileIndex's tree (name offset, next sibling, first child, word index); constructor 0x02088b64. Was Unk_02088b08_E.
+struct PackedFileEntry {
     u16 nameOffset;  // EVIDENCE: the name's offset in names (the low 16 bits; bit 16 is wordIndex's bit 15); find compares the name there. Was unk_00.
     u16 nextSibling;  // EVIDENCE: the next entry at the same level, 0xffff for none (find and listDir walk it). Was unk_02.
     u16 firstChild;  // EVIDENCE: the first entry below this one, 0xffff for none (find starts there). Was unk_04.
     u16 wordIndex;  // EVIDENCE: bits 0..14: find returns &entryWords.data[wordIndex & 0x7fff]. Was unk_06.
 
-    Unk_02088b08_E() : nameOffset(0), nextSibling(0xffff), firstChild(0xffff), wordIndex(0xffff) {}
+    PackedFileEntry() : nameOffset(0), nextSibling(0xffff), firstChild(0xffff), wordIndex(0xffff) {}
 };
 
 // An array the zip index holds: its entries, a count (0 when made) and the number it was made for.
 template <class T>
-struct Unk_02088b08_A {
+// EVIDENCE: PackedFileIndex's tables (entries, entryWords): data and size. Was Unk_02088b08_A.
+struct PackedFileArray {
     T* data;  // EVIDENCE: new T[n] (the constructor); getEntries/getEntryWords/getNames return it and openZip reads the tables into it. Was unk_00.
     u32 unk_04;  // NOTE: 0 from the constructor; nothing else touches it.
     u32 size;  // EVIDENCE: the constructor's n; openZip sets it again to the count read (func_0208889c/98/94). Was unk_08.
 
-    Unk_02088b08_A(int n) : data(0), unk_04(0), size(n) { data = new T[n]; }
-    ~Unk_02088b08_A() {
+    PackedFileArray(int n) : data(0), unk_04(0), size(n) { data = new T[n]; }
+    ~PackedFileArray() {
         delete[] data;
         data = 0;
     }
@@ -75,10 +77,10 @@ struct Unk_02088b08_A {
 // EVIDENCE: the index of the packed files (vfs.zip), read by FileSystem::openZip from vfs.dat (its three counts) and
 //   vfs.bin (the tables); find(name) gives a file's central directory offset. Was Unk_02088b08.
 struct PackedFileIndex {
-    Unk_02088b08_A<Unk_02088b08_E> entries;  // EVIDENCE: the tree's entries (getEntries; vfs.bin's first table, w of them). Was unk_00.
-    Unk_02088b08_A<u32> entryWords;  // EVIDENCE: the table of words find returns from (getEntryWords; the central directory offsets). Was unk_0C.
-    Unk_02088b08_A<char> names;  // EVIDENCE: the entries' names (getNames; find compares them). Was unk_18.
-    Unk_02088b08_E root;  // EVIDENCE: the root entry (read first from vfs.bin); find and listDir start from it. Was unk_24.
+    PackedFileArray<PackedFileEntry> entries;  // EVIDENCE: the tree's entries (getEntries; vfs.bin's first table, w of them). Was unk_00.
+    PackedFileArray<u32> entryWords;  // EVIDENCE: the table of words find returns from (getEntryWords; the central directory offsets). Was unk_0C.
+    PackedFileArray<char> names;  // EVIDENCE: the entries' names (getNames; find compares them). Was unk_18.
+    PackedFileEntry root;  // EVIDENCE: the root entry (read first from vfs.bin); find and listDir start from it. Was unk_24.
 
     PackedFileIndex(int w, int h, int d);
     void func_02088894(int d);

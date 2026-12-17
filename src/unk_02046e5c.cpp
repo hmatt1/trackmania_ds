@@ -215,12 +215,13 @@ static inline DebugDraw* getDebugDraw() {
 #include "unk_020dd5b8.h"
 
 // What deleteContexts and the ITCM frame code walk (layerList, made by func_02058424): next is the next one.
-struct Unk_02057a08_Elem : Visual {
-    RefPtr<Unk_02057a08_Elem> next;  // See src/unk_020559dc.h (Visual3d). Was unk_14.
-    RefPtr<Unk_02057a08_Elem> getNext();  // EVIDENCE: returns next (was unk_14), the next element drawFrame draws. Was func_0204d558.
+// EVIDENCE: a view of Visual3d: next at 0x14 (Visual3d::next) is the chain the frame code walks; named apart from the other Visual3dView subsets (rename.py keeps one per name). Was Unk_02057a08_Elem.
+struct Visual3dChainView : Visual {
+    RefPtr<Visual3dChainView> next;  // See src/unk_020559dc.h (Visual3d). Was unk_14.
+    RefPtr<Visual3dChainView> getNext();  // EVIDENCE: returns next (was unk_14), the next element drawFrame draws. Was func_0204d558.
 };
 struct Layer;  // src/unk_0203df5c.h
-extern "C" Unk_02057a08_Elem** layerGetVisuals(Layer* p);
+extern "C" Visual3dChainView** layerGetVisuals(Layer* p);
 extern "C" LayerList* layerList;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
@@ -592,7 +593,7 @@ void GraphicsManager::drawPerfBars() {
     G3_PopMtx(1);
 }
 
-RefPtr<Unk_02057a08_Elem> Unk_02057a08_Elem::getNext() { return next; }
+RefPtr<Visual3dChainView> Visual3dChainView::getNext() { return next; }
 
 #include <nitro/code32.h>
 
@@ -896,10 +897,10 @@ void GraphicsManager::drawFrame() {
         }
         NNS_G3dGlb.prmViewPort =
             layer->viewportX1 | (layer->viewportY1 << 8) | (layer->viewportX2 << 16) | (layer->viewportY2 << 24);
-        Unk_02057a08_Elem** arr = layerGetVisuals(layer);
+        Visual3dChainView** arr = layerGetVisuals(layer);
         u32 n = layerGetVisualCount(layer);
         for (u32 i = 0; i < n; i++) {
-            Unk_02057a08_Elem* e = arr[i];
+            Visual3dChainView* e = arr[i];
             if (e == 0 || e->visualType != 3 || e->visible) {
                 continue;
             }
@@ -932,7 +933,7 @@ void GraphicsManager::drawFrame() {
             e3->wasVisible = e->visible;
         }
         for (u32 i = 0; i < n; i++) {
-            Unk_02057a08_Elem* e = arr[i];
+            Visual3dChainView* e = arr[i];
             if (e == 0) {
                 continue;
             }
@@ -941,7 +942,7 @@ void GraphicsManager::drawFrame() {
                 if (type == 1 && displayMode != 7) {
                     int done = 0;
                     BOOL first = ((Visual3d*)e)->cull;
-                    Unk_02057a08_Elem* c = e;
+                    Visual3dChainView* c = e;
                     while (c != 0 && done == 0) {
                         Visual3d* e1 = (Visual3d*)c;
                         Visual3dContext* obj = (Visual3dContext*)e1->context;
@@ -1108,9 +1109,10 @@ static inline int Unk_degToIdx(fx32 deg) {
     return Unk_radToIdx(rad);
 }
 
-struct Unk_01ffff28 {
+// EVIDENCE: setupCamera's static s_mirror: identity with the x column negated, used while mirrored. Was Unk_01ffff28.
+struct MirrorMatrix {
     MtxFx43 m;
-    Unk_01ffff28() {}
+    MirrorMatrix() {}
 };
 
 #include <nitro/code32.h>
@@ -1121,7 +1123,7 @@ void GraphicsManager::setupCamera(Camera* c, Layer* v) {
     MI_CpuCopyFast(&c->matrix, &m, sizeof(MtxFx43));
     if (mirrored) {
         static bool s_init;
-        static Unk_01ffff28 s_mirror;
+        static MirrorMatrix s_mirror;
         if (!s_init) {
             MTX_Identity43(&s_mirror.m);
             s_mirror.m._00 = FX_Mul(s_mirror.m._00, -0xfff);
@@ -1185,10 +1187,10 @@ void GraphicsManager::deleteContexts() {
     LayerList* p = layerList;
     for (std::vector<Layer*>::iterator it = p->layers.begin(); it != p->layers.end(); it++) {
         Layer* q = *it;
-        Unk_02057a08_Elem** arr = layerGetVisuals(q);
+        Visual3dChainView** arr = layerGetVisuals(q);
         u32 n = layerGetVisualCount(q);
         for (u32 i = 0; i < n; i++) {
-            Unk_02057a08_Elem* e = arr[i];
+            Visual3dChainView* e = arr[i];
             if (e != 0) {
                 delete e->context;
                 e->context = 0;

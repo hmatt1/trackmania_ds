@@ -18,7 +18,8 @@ char data_020e0f80[] = "elVisualShader";
 ObjectPool visualShaderPool(0x10, data_020e0f80);
 
 // The parts of NitroSystem's G3D types these functions use.
-struct Unk_02088ba8_MatAnmResult {
+// EVIDENCE: a view of NitroSystem's NNSG3dMatAnmResult (flag, prmMatColor0/1, prmPolygonAttr). Was Unk_02088ba8_MatAnmResult.
+struct MatAnmResultView {
     u32 flag;
     u32 prmMatColor0;
     u32 prmMatColor1;
@@ -26,9 +27,10 @@ struct Unk_02088ba8_MatAnmResult {
 };
 struct NNSG3dRS_ {
     u8 unk_00[0xb0];
-    Unk_02088ba8_MatAnmResult* pMatAnmResult;
+    MatAnmResultView* pMatAnmResult;
 };
-struct Unk_02088ba8_Shp {
+// EVIDENCE: a view of NitroSystem's NNSG3dResShpData (ofsDL, sizeDL). Was Unk_02088ba8_Shp.
+struct ResShpView {
     u8 unk_00[8];
     u32 ofsDL;
     u32 sizeDL;
@@ -87,7 +89,7 @@ LampMaterial::~LampMaterial() {}
 #include <nitro/code32.h>
 
 void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
-    Unk_02088ba8_MatAnmResult* m = rs->pMatAnmResult;
+    MatAnmResultView* m = rs->pMatAnmResult;
     s8 a = drawingShader->lampAlpha[lampKind];
     m->prmPolygonAttr &= 0xc0e0ffff;
     m->prmPolygonAttr |= ((49 - lampKind) << 24) & 0x3f000000;
@@ -98,7 +100,7 @@ void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
 
 void LampMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
     if (drawingShader->lampAlpha[lampKind] != 0) {
-        const Unk_02088ba8_Shp* s = (const Unk_02088ba8_Shp*)shp;
+        const ResShpView* s = (const ResShpView*)shp;
         NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
     }
 }

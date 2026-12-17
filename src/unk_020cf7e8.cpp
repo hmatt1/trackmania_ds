@@ -51,7 +51,8 @@ struct BackgroundFader {
 };
 
 // What getBlockShopEntry returns (four numbers in thousandths of a unit).
-struct Unk_020bce94_Rec {
+// EVIDENCE: a view of BlockShopEntry (src/unk_02042600.h; what getBlockShopEntry returns, its four numbers at 0x0c). Was Unk_020bce94_Rec.
+struct BlockShopEntryView {
     u8 unk_00[0x0C];
     s32 unk_0C;
     s32 unk_10;
@@ -63,7 +64,7 @@ extern "C" {
 extern BackgroundFader* backgroundFader;
 
 const char* getEnvironmentShortNameOf(s32 n);
-Unk_020bce94_Rec* getBlockShopEntry(Progression* s, s32 a, s32 b);
+BlockShopEntryView* getBlockShopEntry(Progression* s, s32 a, s32 b);
 void audioManagerUpdate(AudioManager* p);
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
@@ -279,7 +280,7 @@ void ShopBlockListScreen::loadBlockModel(int id) {
     }
     g->releaseAllModels();
     const char* name = getEnvironmentShortNameOf(environment);
-    Unk_020bce94_Rec* r = getBlockShopEntry(progression, environment, selected);
+    BlockShopEntryView* r = getBlockShopEntry(progression, environment, selected);
     modelScale = (int)((double)(r->unk_0C << 12) + 0.5) / 1000;
     offsetZ = (int)((double)(r->unk_10 << 12) + 0.5) / 1000;
     offsetX = (int)((double)(r->unk_18 << 12) + 0.5) / 1000;

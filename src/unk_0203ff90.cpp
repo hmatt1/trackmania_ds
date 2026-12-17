@@ -40,7 +40,8 @@ void MTX_Identity43_(MtxFx43* pDst);
 }
 
 // A player's transform: two direction vectors and the position.
-struct Unk_ov002_021108fc {
+// EVIDENCE: a view of CameraTarget (src/unk_02097eb0.h): what getPlayerCarMatrix (0x021108fc) returns. Was Unk_ov002_021108fc.
+struct CameraTargetView {
     u8 unk_00[0xc];
     VecFx32 unk_0C;
     VecFx32 unk_18;
@@ -57,7 +58,7 @@ struct HudMessages {
 extern "C" {
 
 void networkPlayerReceiveState(PlayerView* p, void* pos);
-Unk_ov002_021108fc* getPlayerCarMatrix(PlayerView* p);
+CameraTargetView* getPlayerCarMatrix(PlayerView* p);
 void networkPlayerUpdate(PlayerView* p, u32 n);
 void networkPlayerPark(PlayerView* p);
 void raceSetupSetPlayerCar(RaceSetup* p, u32 i, s32 a, u32 b);
@@ -451,12 +452,13 @@ u8 NetworkGame::isSynced() {
 // as a local array; 0x0204037c copies this one. Guess: an anonymous local in both puts 0x0204037c's first in .rodata
 // (the later-compiled one comes first), and the ROM has 0x020404ac's first; a constant defined before the functions
 // comes after them.
-struct Unk_020da120 {
+// EVIDENCE: the shift of each of a player's three bytes in playerCars (0, 8, 16). Was Unk_020da120.
+struct PlayerByteShifts {
     u32 v[3];
 };
 // REVISIT: guessed shape (a file-level constant, so .rodata comes out in the ROM's order); the original may have had
 // a local array in both functions.
-static const Unk_020da120 s_shifts = {{0, 8, 16}};
+static const PlayerByteShifts s_shifts = {{0, 8, 16}};
 
 void NetworkGame::setupRace(BOOL a) {
     for (int i = 0; i < 4; i++) {
@@ -529,7 +531,7 @@ void NetworkGame::setupPlayerCars() {
     for (u32 i = 0; i < s->unk_08; i++) {
         u32 v = i;
         if (inNetworkGame) {
-            Unk_020da120 sh = s_shifts;
+            PlayerByteShifts sh = s_shifts;
             u32* shifts = sh.v;
             v = (playerCars[i] >> shifts[s->environment]) & 0xff;
         }

@@ -536,8 +536,8 @@ diff --git src/sbc.c src/sbc_tm.c
 -    }
 -    while(!(pRS->flag & NNS_G3D_RSFLAG_RETURN));
 +    u8       unk_00[0x10];
-+    VecFx32  unk_10[2];
-+    MtxFx43  unk_28;
++    VecFx32  sidePlaneNormals[2];  /* TM: the game's names (Camera); were unk_10 and unk_28 */
++    MtxFx43  matrix;
  }
 -
 -
@@ -725,8 +725,8 @@ diff --git src/sbc.c src/sbc_tm.c
 +        p.y += trans->y;
 +        p.z += trans->z;
 +
-+        camPos = (const VecFx32*)&camera->unk_28.m[3];
-+        axis = (const VecFx32*)&camera->unk_28.m[2];
++        camPos = (const VecFx32*)&camera->matrix.m[3];
++        axis = (const VecFx32*)&camera->matrix.m[2];
 +        dy = camPos->y - p.y;   /* y first, as the ROM computes them */
 +        dx = camPos->x - p.x;
 +        dz = camPos->z - p.z;
@@ -734,11 +734,11 @@ diff --git src/sbc.c src/sbc_tm.c
 +        {
 +            return 1;
 +        }
-+        if (TM_DOT(camera->unk_10[0]) < -radius)
++        if (TM_DOT(camera->sidePlaneNormals[0]) < -radius)
 +        {
 +            return 1;
 +        }
-+        if (TM_DOT(camera->unk_10[1]) < -radius)
++        if (TM_DOT(camera->sidePlaneNormals[1]) < -radius)
 +        {
 +            return 1;
 +        }

@@ -28,11 +28,12 @@ struct CollisionVertex {
 };
 
 #include <nitro/code32.h>
-struct Unk_027e0bac_Vec {
+// EVIDENCE: SpringCamera's velocity and lookAt (constructor 0x0211e114, made zero). Was Unk_027e0bac_Vec.
+struct SpringCameraVec {
     fx32 x;
     fx32 y;
     fx32 z;
-    Unk_027e0bac_Vec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
+    SpringCameraVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
 };
 #include <nitro/codereset.h>
 
@@ -69,9 +70,9 @@ struct PullBackCamera : CameraController {
 
 #include <nitro/code32.h>
 struct SpringCamera : CameraController {
-    Unk_027e0bac_Vec velocity;
-    Unk_027e0bac_Vec lookAt;
-    // REVISIT: dead statements keep MWCC from inlining CameraController(11) and Unk_027e0bac_Vec(0,0,0) inside this
+    SpringCameraVec velocity;
+    SpringCameraVec lookAt;
+    // REVISIT: dead statements keep MWCC from inlining CameraController(11) and SpringCameraVec(0,0,0) inside this
     // inlined constructor, matching the ROM's out-of-line ARM copies (0x0211e114, 0x0211e124).
     SpringCamera() : CameraController(11), velocity(0, 0, 0), lookAt(0, 0, 0) {
         int _x = 0;
@@ -116,7 +117,8 @@ struct RaceSetup {
     u32 environment;  // See src/unk_02093890.cpp. Was unk_20.
 };
 
-struct Unk_027e0bac_Player {
+// EVIDENCE: a view of LocalPlayer (physics at 0xb4). Was Unk_027e0bac_Player.
+struct LocalPlayerView {
     u8 unk_00[0xB4];
     CarPhysics* physics;  // See src/unk_ov002_02111758.cpp (LocalPlayer). Was unk_B4.
 };
@@ -380,7 +382,7 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
     }
     if (cameraSwitchCycle[prev] == 0) {
         CameraController** cams = &self->cameras[0];
-        CarPhysics* car = ((Unk_027e0bac_Player*)playerManagerGetLocalPlayer(playerManager))->physics;
+        CarPhysics* car = ((LocalPlayerView*)playerManagerGetLocalPlayer(playerManager))->physics;
         car->setMatrix(cams[0]->getMatrix(), FALSE);
     }
 

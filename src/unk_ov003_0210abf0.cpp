@@ -54,14 +54,15 @@ struct CreditsScreen : ScrollingTextScreen {
 // decremented through the slot read again, tested through the value read before), as vf15's ROM has it; vf15 passes
 // it to push_back as the Unk_Ptr it is laid out as. With Unk_Ptr the release uses one register. What the original had
 // is not known.
-struct Unk_ov003_0210abf0_Text {
+// EVIDENCE: a counted pointer to a text node (MenuNode*, addRef / release). Was Unk_ov003_0210abf0_Text.
+struct TextNodeRef {
     MenuNode* ptr;
-    Unk_ov003_0210abf0_Text(MenuNode* p) : ptr(p) {
+    TextNodeRef(MenuNode* p) : ptr(p) {
         if (ptr != 0) {
             Unk_addRef(ptr);
         }
     }
-    ~Unk_ov003_0210abf0_Text() {
+    ~TextNodeRef() {
         if (ptr != 0) {
             Unk_release(ptr, (RefCounted**)&ptr);
         }
@@ -109,7 +110,7 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
         }
         // REVISIT: the ROM reads the byte unsigned here (ldrb), signed in the test above.
         if (*(const u8*)s != 0) {
-            Unk_ov003_0210abf0_Text text = makeText(m, s, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
+            TextNodeRef text = makeText(m, s, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
             texts->push_back(*(const Unk_0208e034_Link*)&text);
             y += text->size.y + FX32_ONE;
         }

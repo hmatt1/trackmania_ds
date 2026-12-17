@@ -25,7 +25,7 @@ extern "C" {
 void clearTileMap(Visual2dTileMapContext* p);
 void flushTileMap(Visual2dTileMapContext* p);
 void updateTileMap(Visual2dTileMapContext* p);
-void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h);
+void placeTiles(Visual2dTileMapContext* p, MapScreenData* scr, int sx, int sy, int dx, int dy, int w, int h);
 void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h);
 BOOL wrapRect(Visual2dTileMapContext* p, MapRect* r);
 BOOL wrapPosition(Visual2dTileMapContext* p, MapPoint* pt);
@@ -473,7 +473,7 @@ void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h) {
 
 // EVIDENCE: copies a rectangle of the map's screen into placed, allocating each new tile's character in the
 //   character area (charAreaAdd) and freeing the replaced one, with palette and flip. Was func_0207f288.
-void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h) {
+void placeTiles(Visual2dTileMapContext* p, MapScreenData* scr, int sx, int sy, int dx, int dy, int w, int h) {
     u32 sw = (u32)scr->width >> 3;
     u32 sh = (u32)scr->height >> 3;
     int skip = sw - w;
@@ -696,7 +696,7 @@ void flushTileMap(Visual2dTileMapContext* p) {
         return;
     }
     p->screenDirty = 0;
-    Unk_0207179c_18* sd = &p->screen->screenData;
+    MapScreenData* sd = &p->screen->screenData;
     for (u32 i = 1; i < p->rectCount; i++) {
         // REVISIT: the rectangles' address as a byte offset, only so that it is computed after the loop's guard as in
         // the ROM (p->rects or &p->rects[0] there is computed before it or folded).

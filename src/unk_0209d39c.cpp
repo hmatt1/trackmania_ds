@@ -16,14 +16,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Rumble's interface (data_020ffc48), as src/unk_02091efc.cpp declares it.
-struct Unk_020e061c_I {
+// HeapControl's interface (data_020ffc48), as src/unk_02091efc.cpp declares it.
+// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+struct HeapControlView {
     virtual void vf0(int a);
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
 };
-extern "C" Unk_020e061c_I* data_020ffc48;
+extern "C" HeapControlView* data_020ffc48;
 
 extern "C" {
 void audioManagerUnloadSounds(AudioManager* self);
@@ -35,7 +36,7 @@ void audioManagerLoadEditorSounds(AudioManager* self);
 
 // ---- the unit ----
 
-// Rumble (data_020ffc48) is used while this is set (as data_020e13c0 in src/unk_02091efc.cpp).
+// HeapControl's slots vf0/vf1 (data_020ffc48, src/unk_020771d0.cpp; empty in this build) are called while this is set (as data_020e13c0 in src/unk_02091efc.cpp).
 u8 data_020e1c24 = 1;
 
 // The interface of GameModes's objects, as src/unk_02091efc.cpp declares it (its vtable and destructor copies

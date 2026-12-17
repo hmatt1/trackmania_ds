@@ -13,23 +13,24 @@ extern "C" {
 extern fx32 frameTime;
 }
 
-struct Unk_ov002_021236e0_Vec {
+// EVIDENCE: the vector type of the particle simulation update. Was Unk_ov002_021236e0_Vec.
+struct ParticleVec {
     fx32 x;
     fx32 y;
     fx32 z;
 
-    Unk_ov002_021236e0_Vec() {}
-    Unk_ov002_021236e0_Vec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
+    ParticleVec() {}
+    ParticleVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
 
-    Unk_ov002_021236e0_Vec operator*(fx32 s) const {
-        return Unk_ov002_021236e0_Vec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
+    ParticleVec operator*(fx32 s) const {
+        return ParticleVec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
     }
 
-    Unk_ov002_021236e0_Vec operator-(const Unk_ov002_021236e0_Vec& o) const {
-        return Unk_ov002_021236e0_Vec(x - o.x, y - o.y, z - o.z);
+    ParticleVec operator-(const ParticleVec& o) const {
+        return ParticleVec(x - o.x, y - o.y, z - o.z);
     }
 
-    Unk_ov002_021236e0_Vec& operator+=(const Unk_ov002_021236e0_Vec& o) {
+    ParticleVec& operator+=(const ParticleVec& o) {
         x += o.x;
         y += o.y;
         z += o.z;
@@ -37,7 +38,8 @@ struct Unk_ov002_021236e0_Vec {
     }
 };
 
-struct Unk_ov002_021236e0_Vis {
+// EVIDENCE: a view of Particle (src/unk_02077390.h; polyid at 0x21). Was Unk_ov002_021236e0_Vis.
+struct ParticleView {
     s16 x;
     s16 y;
     s16 z;
@@ -50,10 +52,11 @@ struct Unk_ov002_021236e0_Vis {
     u8 polyid;  // See src/unk_02077390.h (Particle). Was unk_21.
 };
 
-struct Unk_ov002_021236e0_Phys {
-    Unk_ov002_021236e0_Vec pos;
-    Unk_ov002_021236e0_Vec vel;
-    Unk_ov002_021236e0_Vec acc;
+// EVIDENCE: one particle's physics (pos, vel, acc, angVel, age), physics[i] with particles[i]. Was Unk_ov002_021236e0_Phys.
+struct ParticlePhysics {
+    ParticleVec pos;
+    ParticleVec vel;
+    ParticleVec acc;
     s16 angVel;
     u8 unk_26[2];
     u8 flags;
@@ -61,12 +64,13 @@ struct Unk_ov002_021236e0_Phys {
     s32 age;
 };
 
-struct Unk_ov002_021236e0_Sim : virtual RefCounted {
-    Unk_ov002_021236e0_Vis* particles;  // EVIDENCE: ParticleSystem::particles' data (src/unk_02077390.h; Vis is its Particle): the loop places and fades them. Was unk_04.
+// EVIDENCE: a view of a ParticleSystem (particles, their count, physics). Was Unk_ov002_021236e0_Sim.
+struct ParticleSystemView : virtual RefCounted {
+    ParticleView* particles;  // EVIDENCE: ParticleSystem::particles' data (src/unk_02077390.h; Vis is its Particle): the loop places and fades them. Was unk_04.
     u32 particleCount;  // EVIDENCE: that vector's size, the loop's count. Was unk_08.
     u32 unk_0C;
     u32 unk_10;
-    Unk_ov002_021236e0_Phys* physics;  // EVIDENCE: a second vector's data, one per particle (physics[i] with particles[i]): position, velocity, acceleration, spin, age. Was unk_14.
+    ParticlePhysics* physics;  // EVIDENCE: a second vector's data, one per particle (physics[i] with particles[i]): position, velocity, acceleration, spin, age. Was unk_14.
     u32 unk_18;
     u32 unk_1C;
     fx32 cameraDivX;  // EVIDENCE: particleSimUpdate divides the camera's x by it (0: 0) for the origin the particles are placed from. Was unk_20.
@@ -77,19 +81,19 @@ struct Unk_ov002_021236e0_Sim : virtual RefCounted {
 // EVIDENCE: one step of the particles' physics (gravity, velocity, position, spin) and their place relative
 //   to the camera (its position divided by cameraDivX/Y/Z), shown within 7.5 of it; the ones that have fallen fade.
 //   Was func_ov002_021236e0.
-extern "C" void particleSimUpdate(Unk_ov002_021236e0_Sim* sim, const VecFx32* camPos) {
+extern "C" void particleSimUpdate(ParticleSystemView* sim, const VecFx32* camPos) {
     fx32 cx = camPos->x;
     fx32 cy = camPos->y;
     fx32 cz = camPos->z;
 
-    Unk_ov002_021236e0_Vec origin;
+    ParticleVec origin;
     origin.x = (sim->cameraDivX != 0) ? FX_Div(cx, sim->cameraDivX) : 0;
     origin.y = (sim->cameraDivY != 0) ? FX_Div(cy, sim->cameraDivY) : 0;
     origin.z = (sim->cameraDivZ != 0) ? FX_Div(cz, sim->cameraDivZ) : 0;
 
     for (u32 i = 0; i < sim->particleCount; i++) {
-        Unk_ov002_021236e0_Phys& phys = sim->physics[i];
-        Unk_ov002_021236e0_Vis& vis = sim->particles[i];
+        ParticlePhysics& phys = sim->physics[i];
+        ParticleView& vis = sim->particles[i];
         fx32 prevY = phys.pos.y;
         if (vis.active != 0 && (phys.flags & 1)) {
             phys.acc.y += -4095;
@@ -104,7 +108,7 @@ extern "C" void particleSimUpdate(Unk_ov002_021236e0_Sim* sim, const VecFx32* ca
         phys.acc.y = 0;
         phys.acc.z = 0;
 
-        Unk_ov002_021236e0_Vec d = phys.pos - origin;
+        ParticleVec d = phys.pos - origin;
         vis.active = (vis.alpha > 1 && d.x <= 0x7800 && d.x >= -0x77ff && d.y <= 0x7800 && d.y >= -0x77ff &&
                       d.z <= 0x7800 && d.z >= -0x77ff);
         if (vis.active != 0) {

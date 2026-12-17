@@ -52,13 +52,14 @@ struct RecordingManager {
 };
 
 // The race object raceTrack; only what this file reads.
-struct Unk_ov002_0212e598_58 {
+// EVIDENCE: a view of RaceState (lapsLeft at 0x1c). Was Unk_ov002_0212e598_58.
+struct RaceStateView {
     u8 unk_00[0x1c];
     s32 lapsLeft;  // See src/unk_02006588.h (RaceState). Was unk_1C.
 };
 struct RaceTrack {
     u8 unk_0000[0x58];
-    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
     u8 unk_005C[0x24ac - 0x5c];
     s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };

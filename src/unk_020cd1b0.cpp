@@ -28,14 +28,15 @@ struct EditorGrid {
     u32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
 };
 // Overlay 2's: a name at 0x18.
-struct Unk_ov002_0212e598_cd1b0 {
+// EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_cd1b0.
+struct RaceTrackView {
     u8 unk_00[0x18];
     char unk_18[1];
 };
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern EditorGrid* editorGrid;
-extern Unk_ov002_0212e598_cd1b0* raceTrack;
+extern RaceTrackView* raceTrack;
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);

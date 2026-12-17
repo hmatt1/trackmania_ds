@@ -59,7 +59,8 @@ void frontEndCyclePalette(FrontEndScreen* p);
 
 // A piece of the track (message 0x14): its size in all, and its number (low byte) and the sender's (high byte).
 // REVISIT: only the fields read here.
-struct Unk_ov003_021083cc_Msg {
+// EVIDENCE: a view of TrackDataPiece (message 20, src/unk_02098398.cpp). Was Unk_ov003_021083cc_Msg.
+struct TrackDataPieceView {
     s32 type;  // See src/unk_02098398.cpp (TrackDataPiece; 20). Was unk_00.
     u16 dataSize;  // See TrackDataPiece: the track's size. Was unk_04.
     u16 index;  // See TrackDataPiece; here the piece in the low byte, the sender in the high byte. Was unk_06.
@@ -68,19 +69,22 @@ struct Unk_ov003_021083cc_Msg {
 };
 
 // The answer when all eight pieces are in (message 0x15).
-struct Unk_ov003_021083cc_Ack {
+// EVIDENCE: a view of TrackDataAck (message 21, src/unk_02098398.cpp). Was Unk_ov003_021083cc_Ack.
+struct TrackDataAckView {
     s32 type;  // See src/unk_02098398.cpp (TrackDataAck; 21). Was unk_00.
     u16 pieces;  // See TrackDataAck. Was unk_04.
 };
 
 // A player's name (as Profile::name).
-struct Unk_ov003_021083cc_Name {
+// EVIDENCE: a player's name (11 characters, as Profile::name), copied as one. Was Unk_ov003_021083cc_Name.
+struct PlayerName {
     char unk_00[11];
 };
 
 // REVISIT: what the wireless layer's getParentUserData gives for a game; only its first 14 bytes are copied (as one), the
 // player's name first.
-struct Unk_ov003_021083cc_Info {
+// EVIDENCE: what getParentUserData gives for a game (the host player's name first). Was Unk_ov003_021083cc_Info.
+struct ParentUserData {
     char unk_00[14];
 };
 
@@ -93,7 +97,7 @@ struct ReceiveTrackScreen : FrontEndScreen {
     u8 done;  // EVIDENCE: set when leaving; updateScreen then waits for the trees to stop moving. Was unk_60.
     char gameName[0x40];  // EVIDENCE: the chosen game's name (wirelessLayer->getParentName). Was unk_61.
     // EVIDENCE: the chosen game's player name (getParentUserData), the name the track is saved under. Was unk_A1.
-    Unk_ov003_021083cc_Name hostPlayerName;
+    PlayerName hostPlayerName;
     u8 unk_AC[0xb4 - 0xac];                // REVISIT: not used here
     Unk_Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17). Was unk_B4.
     Unk_Ptr<TextNode> waitText;  // EVIDENCE: the waiting text ("NetShareClientWait" once a game is chosen). Was unk_B8.
@@ -291,7 +295,7 @@ void ReceiveTrackScreen::updateScreen(int arg) {
             if (chosenKey >= 0 && chosenKey < 4) {
                 s32 i = Unk_ov003_02106f30_id(getItemMenu().ptr);
                 if (w->getParentName(gameIndices[i], gameName, 0x40)) {
-                    Unk_ov003_021083cc_Info info;
+                    ParentUserData info;
                     u8 data[0x40];
                     keyboardFilterText(gameName);
                     w->getParentUserData(gameIndices[i], data, 0x40);
@@ -412,12 +416,12 @@ void ReceiveTrackScreen::listGames() {
             break;
         }
         if (w->getParentName(j, name, 0x40)) {
-            Unk_ov003_021083cc_Info info;
+            ParentUserData info;
             char text[0x40];
             u8 data[0x40];
             keyboardFilterText(gameName);
             w->getParentUserData(j, data, 0x40);
-            info = *(Unk_ov003_021083cc_Info*)data;
+            info = *(ParentUserData*)data;
             snprintf(text, 0x40, "%s - %s", name, info.unk_00);
             gameTexts[n]->setText(text);
             gameButtons[n]->setVisible(1);
@@ -445,8 +449,8 @@ void ReceiveTrackScreen::listGames() {
 BOOL ReceiveTrackScreen::receiveTrackPieces() {
     u32 size;
     u32 from;
-    Unk_ov003_021083cc_Msg* msg;
-    while ((msg = (Unk_ov003_021083cc_Msg*)networkLink->receive(&from, &size)) != 0) {
+    TrackDataPieceView* msg;
+    while ((msg = (TrackDataPieceView*)networkLink->receive(&from, &size)) != 0) {
         if (msg->type == 0x14) {
             s32 sender = msg->index >> 8;
             u32 piece = msg->index & 0xff;
@@ -461,7 +465,7 @@ BOOL ReceiveTrackScreen::receiveTrackPieces() {
         networkLink->release();
     }
     if (piecesReceived == 0xff) {
-        Unk_ov003_021083cc_Ack ack;
+        TrackDataAckView ack;
         ack.type = 0x15;
         ack.pieces = 0xff;
         networkLink->send(&ack, 8, 0);

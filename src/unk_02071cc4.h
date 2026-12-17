@@ -9,7 +9,8 @@
 
 // NitroSystem's NNSG2dCharacterData, the parts used: its height and width in characters, its pixel format (3: 16
 // colours, 4: 256) and its characters (unk_14, pRawData).
-struct Unk_02071cc4_18 {
+// EVIDENCE: a view of NitroSystem's NNSG2dCharacterData (height, width, format, pRawData). Was Unk_02071cc4_18.
+struct CharacterDataView {
     u16 unk_00;
     u16 unk_02;
     u32 unk_04;
@@ -25,7 +26,7 @@ struct Unk_02071cc4_18 {
 struct MapCharacters : FileResource<MapNames> {
     u8 unk_11;  // NOTE: set once the character data is there; nothing reads it.
     u8* fileData;  // EVIDENCE: the .ncgr file load reads (or loadFromMemory's data); freeFileData delete[]s it. Was unk_14.
-    Unk_02071cc4_18* characterData;  // EVIDENCE: NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData). Was unk_18.
+    CharacterDataView* characterData;  // EVIDENCE: NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData). Was unk_18.
     void* posInfo;  // EVIDENCE: NNS_G2dGetUnpackedCharacterPosInfo(fileData, &posInfo). Was unk_1C.
     u16* charSlots[2];  // EVIDENCE: per screen, each character's VRAM slot (0xffff none): the tile map contexts put it in the entries and charAreaRelease it; func_02071898 sets it. Was unk_20.
     u16 slotChars[2][0x400];  // EVIDENCE: per screen, the character in each slot (func_02071898 sets it, func_02071868 frees it). Was unk_28.

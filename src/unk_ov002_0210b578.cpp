@@ -82,37 +82,39 @@ extern "C" void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames
 
 // ---- the unit ----
 
-struct Unk_ov002_0210b578_Vec {
+// EVIDENCE: the vector type of FineSmokeEmitter's functions. Was Unk_ov002_0210b578_Vec.
+struct FineSmokeVec {
     fx32 x;
     fx32 y;
     fx32 z;
-    Unk_ov002_0210b578_Vec() {}
-    Unk_ov002_0210b578_Vec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
-    Unk_ov002_0210b578_Vec(const Unk_ov002_0210b578_Vec& o) : x(o.x), y(o.y), z(o.z) {}
-    Unk_ov002_0210b578_Vec& operator=(const Unk_ov002_0210b578_Vec& o) {
+    FineSmokeVec() {}
+    FineSmokeVec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
+    FineSmokeVec(const FineSmokeVec& o) : x(o.x), y(o.y), z(o.z) {}
+    FineSmokeVec& operator=(const FineSmokeVec& o) {
         x = o.x;
         y = o.y;
         z = o.z;
         return *this;
     }
 };
-typedef Unk_ov002_0210b578_Vec Vec;
+typedef FineSmokeVec Vec;
 
 static const char* data_ov002_0212d084 = "particles/finesmoke";
 static Vec data_ov002_0212e50c(-0x199, 0, -0x199);
 static Vec data_ov002_0212e500(0x19a, 0x19a, 0x19a);
 
-struct Unk_ov002_0210ba58_Item {
+// EVIDENCE: one of FineSmokeEmitter's 4 particles (pos, age). Was Unk_ov002_0210ba58_Item.
+struct FineSmokeParticle {
     Vec pos;
     u8 age;
-    Unk_ov002_0210ba58_Item() : age(0) {}
+    FineSmokeParticle() : age(0) {}
 };
 
 // EVIDENCE: 4 particles textured "particles/finesmoke" (its constructor loads it, fineSmokeEmitterCreateVisual
 //   sets it), each growing and fading as it drifts; PlayerCar makes one per wheel (fineSmokes). Was
 //   Unk_ov002_0210ba58.
 struct FineSmokeEmitter : ParticleSystem {
-    Unk_ov002_0210ba58_Item unk_14[4];
+    FineSmokeParticle unk_14[4];
     SmallRandom random;  // EVIDENCE: the random generator (nextInRange) for the particles' places near the wheel and their colour tints. Was unk_54.
     s32 nextParticle;  // EVIDENCE: the particle fineSmokeEmitterSpawn shows next (0..3, then the next one). Was unk_58.
     s32 spawnCounter;  // EVIDENCE: counts fineSmokeEmitterSpawn's calls; a particle is shown at the 10th, then 0. Was unk_5C.
@@ -187,7 +189,7 @@ void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on) {
     vel.y = FX_Mul(vel.y, 0x66);
     vel.z = FX_Mul(vel.z, 0x66);
     for (u32 i = 0; i < 4; i++) {
-        Unk_ov002_0210ba58_Item& item = self->unk_14[i];
+        FineSmokeParticle& item = self->unk_14[i];
         Particle& p = self->particles[i];
         if (!p.visible) {
             continue;
@@ -227,7 +229,7 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
         return;
     }
     s32 idx = self->nextParticle;
-    Unk_ov002_0210ba58_Item& item = self->unk_14[idx];
+    FineSmokeParticle& item = self->unk_14[idx];
     Particle& p = self->particles[idx];
     item.pos = Vec(self->random.nextInRange(data_ov002_0212e50c.x, data_ov002_0212e500.x),
                    self->random.nextInRange(data_ov002_0212e50c.y, data_ov002_0212e500.y),
