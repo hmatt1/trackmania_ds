@@ -29,9 +29,9 @@ struct EditorUi {
 // The overlay-2 track object (src/unk_020052cc.cpp has more of it); only what this file reads.
 struct Unk_020c45f8_Track {
     u8 unk_0000[4];
-    u8 unk_0004;
+    u8 trackInfoLapCount;  // trackInfo.lapCount. See src/unk_ov002_021134b8.cpp. Was unk_0004.
     u8 unk_0005[0x2498 - 5];
-    u8 unk_2498;
+    u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
 };
 struct Unk_020c45f8_Piece;
 
@@ -92,11 +92,11 @@ void TrackCheckScreen::enter(int arg) {
             if (raceTrackCountFinishes(t) != 1) {
                 result = 5;
             }
-            if (t->unk_2498 == 1) {
+            if (t->checkpointCount == 1) {
                 result = 6;
             }
             if (result == 1) {
-                u8& s = t->unk_0004;
+                u8& s = t->trackInfoLapCount;
                 if (s <= 1) {
                     s = 2;
                 }
@@ -106,7 +106,7 @@ void TrackCheckScreen::enter(int arg) {
                 result = 4;
             }
             if (result == 1) {
-                t->unk_0004 = 1;
+                t->trackInfoLapCount = 1;
             }
         }
     }

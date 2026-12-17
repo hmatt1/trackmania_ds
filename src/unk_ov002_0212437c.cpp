@@ -57,7 +57,7 @@ struct TrackPiece {
     u8 fixed;         // See src/unk_ov002_02106a20.cpp. Was unk_9F.
     u8 unk_a0;
     u8 unk_a1;
-    u8 unk_a2;        // full cost flag
+    u8 fullEnvCost;  // See src/unk_ov002_02106a20.cpp. Was unk_a2.
     u8 unk_a3;
     u8 unk_a4[0x0c];
     s32 pillars;       // has pillar / supports See src/unk_ov002_02106a20.cpp. Was unk_b0.
@@ -81,8 +81,8 @@ struct TrackPieceShape {
 struct TrackPieceInfo {
     s32 id;
     s32 shapeId;
-    u8 unk_08;
-    u8 unk_09;
+    u8 cost;  // See src/unk_ov002_021267d4.cpp. Was unk_08.
+    u8 envCost;  // See src/unk_ov002_021267d4.cpp. Was unk_09.
 };
 
 struct TrackPieceCatalog {
@@ -203,11 +203,11 @@ struct EditorGrid {
     s32 unloadTimer;             // EVIDENCE: 300 frames between two of those drops (editorGridUpdate). Was unk_22c.
     u8 grid[20][20][20];                      // 0x230..0x2170 (y, x, z)
     s32 pieceCount;  // EVIDENCE: +1 per piece added, -1 per removed; full at 126 (editorGridIsFull). Was unk_2170.
-    // EVIDENCE: + the piece's TrackPieceInfo::unk_08 (and pillars) per piece; full at 260 (editorGridIsFull); the
+    // EVIDENCE: + the piece's TrackPieceInfo::cost (and pillars) per piece; full at 260 (editorGridIsFull); the
     //   meter shows it (editorGridCostLevel). Was unk_2174.
     // NOTE: what the cost stands for (memory, polygons, ...) is not known.
     s32 cost;
-    // EVIDENCE: + unk_09 for the first piece of an id (1 for repeats); full at envCostLimits[environment]
+    // EVIDENCE: + TrackPieceInfo::envCost for the first piece of an id (1 for repeats); full at envCostLimits[environment]
     //   (310/300/290); the meter shows it (editorGridEnvCostLevel). Was unk_2178.
     s32 envCost;
     u16 undoGroup;   // EVIDENCE: the last undo group id (editorGridNewUndoGroup, never 0). Was unk_217c.
@@ -485,7 +485,7 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
             if (y >= 16) {
                 y = 15;
             }
-            if (pinfo->unk_09 > 5) {
+            if (pinfo->envCost > 5) {
                 add2 += data_ov002_0212b790[y];
                 add1 += data_ov002_0212b790[y];
             } else {
@@ -498,7 +498,7 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
     }
 
     TrackPieceInfo* pinfo = trackPieceCatalog->getPiece(piece->id);
-    self->cost += pinfo->unk_08;
+    self->cost += pinfo->cost;
     s32 count = 0;
     s32 pid = piece->id;
     for (s32 i = 0; i < 127; i++) {
@@ -507,11 +507,11 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
         }
     }
     if (count == 1) {
-        self->envCost += pinfo->unk_09;
-        piece->unk_a2 = 1;
+        self->envCost += pinfo->envCost;
+        piece->fullEnvCost = 1;
     } else if (editorGridHasSameNeighbour(self, piece)) {
-        self->envCost += pinfo->unk_09;
-        piece->unk_a2 = 1;
+        self->envCost += pinfo->envCost;
+        piece->fullEnvCost = 1;
     } else {
         self->envCost += 1;
     }
@@ -582,7 +582,7 @@ extern "C" BOOL editorGridRemovePiece(
     TrackPiece* above = NULL;
     u8 pid = (u8)p->id;
     TrackPieceInfo* pinfo;
-    u8 fullCost = p->unk_a2;
+    u8 fullCost = p->fullEnvCost;
     if (p->id == 57 && raceSetup->environment == 2) {
         const VecFx32& ppos = p->getPos();
         VecFx32 abovePos;
@@ -606,7 +606,7 @@ extern "C" BOOL editorGridRemovePiece(
             if (y >= 16) {
                 y = 15;
             }
-            if (pinfo->unk_09 > 5) {
+            if (pinfo->envCost > 5) {
                 sub2 += data_ov002_0212b790[y];
                 sub1 += data_ov002_0212b790[y];
             } else {
@@ -645,8 +645,8 @@ extern "C" BOOL editorGridRemovePiece(
     }
 
     pinfo = trackPieceCatalog->getPiece(pid);
-    self->cost -= pinfo->unk_08;
-    self->envCost -= (fullCost != 0) ? pinfo->unk_09 : 1;
+    self->cost -= pinfo->cost;
+    self->envCost -= (fullCost != 0) ? pinfo->envCost : 1;
     editorUiUpdateMeter(editorUi);
     return TRUE;
 }
@@ -987,7 +987,7 @@ extern "C" void editorGridUpdateMarkers(EditorGrid* self, u8 flag) {
 }
 
 // EVIDENCE: whether a piece with the same id is in a cell next to (or at) one of the piece's cells on its level; such
-//   a piece costs its full unk_09. Was func_ov002_0212464c.
+//   a piece costs its full envCost. Was func_ov002_0212464c.
 extern "C" BOOL editorGridHasSameNeighbour(EditorGrid* self, TrackPiece* piece) {
     s32 y;
     const Unk_0210a098_GridPos& gp = piece->gridPos;

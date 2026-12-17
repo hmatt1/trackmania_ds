@@ -52,7 +52,7 @@ struct RaceTrack {
     u8 unk_2494[0x249c - 0x2494];
     s32 lastCheckpointPiece;  // See src/unk_ov002_021134b8.cpp. Was unk_249C.
     u8 unk_24A0[4];
-    s32 unk_24A4;
+    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
     u8 unk_24A8[0x24b0 - 0x24a8];
     s32 respawnCount;
     s32 followedPlayer;  // See src/unk_ov002_021134b8.cpp. Was unk_24B4.
@@ -211,7 +211,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     Unk_01fffa74_Hud* hud = raceHud;
     if (cameraManagerGetMainKind(cameraManager)) {
         u32 s = st->current->index;
-        if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->unk_24A4 != 2 && p->state != 0 &&
+        if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->replayMode != 2 && p->state != 0 &&
             p->state->vf11()) {
             if (keys->isPressed(p->respawnKey)) {
                 if (p->state->unk_40 != 0) {

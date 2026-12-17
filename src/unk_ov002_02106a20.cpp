@@ -35,8 +35,8 @@ struct Unk_ov002_0212e678_Entry {
     VecFx32 unk_18;
     VecFx32 unk_24;
     u8 unk_30[4];
-    const char* unk_34;
-    const char* unk_38;
+    const char* name1;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_34.
+    const char* name2;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_38.
 };
 
 struct TrackPieceShape {
@@ -60,7 +60,7 @@ struct RaceTrack;
 
 struct TrackScene {
     u8 unk_00[0xfc];
-    s32 unk_FC;
+    s32 balloonVariant;  // See src/unk_ov002_02120bf4.cpp. Was unk_FC.
 };
 
 // A view of TrackPiece with main's getModel (src/unk_020986dc.cpp). Was Unk_0209d25c_e598Elem.
@@ -278,7 +278,7 @@ struct TrackPiece {
     u32 shapeId;  // EVIDENCE: TrackPieceCatalog::getShapeId(id). Was unk_04.
     std::string modelPath;  // EVIDENCE: "Tracks/<env>/" + the catalog's model name (trackPieceSetPosition). Was unk_08.
     std::string lowModelPath;  // EVIDENCE: modelPath + "_low", kept if that model exists. Was unk_14.
-    NameId<GraphicsNames> unk_20;  // NOTE: "%s%d_dup" (modelPath, dupIndex): the collision model's name (trackPieceSetDupCollision)
+    NameId<GraphicsNames> dupCollisionName;  // EVIDENCE: "%s%d_dup" of modelPath and dupIndex (trackPieceSetDupCollision); the CollisionMesh trackPieceSetCollision makes (createTrimesh). Was unk_20.
     u8 dupIndex;  // EVIDENCE: the "%s%d_dup" collision variant (trackPieceSetDupCollision; raceTrackFillGrid gives neighbours of one kind different ones). Was unk_24.
     u8 checkpointNumber;  // EVIDENCE: RaceTrack numbers the checkpoint pieces into it (the "cp%d" triggers). Was unk_25.
     Unk_0210a098_Vec3 position;  // EVIDENCE: the world position (trackPieceSetPosition; gridPos = position / (32, 8, 32)). Was unk_28.
@@ -286,21 +286,21 @@ struct TrackPiece {
     Unk_0210a098_Vec3 centreOffset;  // EVIDENCE: half the shape's size (in world units) turned by rotation (trackPieceUpdateCentre). Was unk_40.
     Unk_0210a098_Vec3 centre;  // EVIDENCE: the centre in grid cells (model position + centreOffset, / 32, 8, 32); the detail level test measures from it. Was unk_4C.
     fx32 size;  // EVIDENCE: the shape's larger side in cells (fx32), taken off the squared distance in the detail test. Was unk_58.
-    u8 unk_5C;
+    u8 unk_5C;  // NOTE: 0 for the 5-6 ids of s_unk_0212b674[environment], else 1 (trackPieceLoadModel); given to the models' Visual3d unk_86_5; raceTrackUpdateDetail ignores the height difference for pieces with 0
     s32 detailLevel;  // EVIDENCE: the level trackPieceSetDetailLevel was given (0 for the near pieces, more by distance). Was unk_60.
-    MtxFx43 unk_64;
+    MtxFx43 inverseMatrix;  // EVIDENCE: MTX_Inverse43 of the model's matrix (trackPieceUpdateTransform); given with it to the collision mesh's transformMeshFromOriginal. Was unk_64.
     RefPtr<Visual3d> model;  // EVIDENCE: the visual of modelPath (trackPieceLoadModel). Was unk_94.
-    RefPtr<Visual3d> lowModel;  // EVIDENCE: the visual of lowModelPath, made only if unk_A0. Was unk_98.
+    RefPtr<Visual3d> lowModel;  // EVIDENCE: the visual of lowModelPath, made only if hasLowModel. Was unk_98.
     u8 rotation;  // EVIDENCE: 0..3 quarter turns (Y rotation 0, pi/2, pi, 3pi/2); the bit stream's 2-bit rotation. Was unk_9C.
     u8 collisionEnabled;  // EVIDENCE: trackPieceSetCollision's state (the collision model added/removed). Was unk_9D.
     u8 raised;  // EVIDENCE: above height 1 and with a 2nd model name (the "balloon"/"zeppelin" variants); pillars only then. Was unk_9E.
     // EVIDENCE: a puzzle's given piece: editorGridAddPieces sets it for the "puz/%s/%d" pieces; TrackEditor will
     //   not pick, move, delete or cover such a piece (editorGridOverlapsFixed). Was unk_9F.
     u8 fixed;
-    u8 unk_A0;  // NOTE: whether "<modelPath>_low" exists (graphicsManager vf31)
+    u8 hasLowModel;  // EVIDENCE: graphicsManager->modelExists("<modelPath>_low") (trackPieceSetPosition); lowModel is made only while set. Was unk_A0.
     u8 unk_A1;
-    u8 unk_A2;
-    TrimeshPrimitive* collision;  // EVIDENCE: the collision world's (vf5) mesh of unk_20, added (vf13) and removed (vf14) by trackPieceSetCollision. Was unk_A4.
+    u8 fullEnvCost;  // EVIDENCE: editorGridAddPiece sets it when the piece paid its kind's full envCost (the first of its id, or next to one); editorGridRemovePiece takes the full cost back only then. Was unk_A2.
+    TrimeshPrimitive* collision;  // EVIDENCE: the collision world's (vf5) mesh of dupCollisionName, added (vf13) and removed (vf14) by trackPieceSetCollision. Was unk_A4.
     RefPtr<Visual3d> arrow;  // EVIDENCE: the "/ArrowStart|Finish|Multilap|Checkpoint" model. Was unk_A8.
     RefPtr<Visual3d> arch;  // EVIDENCE: the "/ArchStart|Finish|Multilap|Checkpoint" model. Was unk_AC.
     TrackPiece* pillars[4];  // EVIDENCE: the pieces stacked under a raised piece (its combo parts, by height bits); RaceTrack's and the editor's views call it "stands on pillars". Was unk_B0.
@@ -341,8 +341,8 @@ TrackPiece::TrackPiece(u32 id, VecFx32* pos, int c)
       collisionEnabled(0),
       raised(0),
       fixed(0),
-      unk_A0(0),
-      unk_A2(0),
+      hasLowModel(0),
+      fullEnvCost(0),
       collision(0),
       arrow(0),
       arch(0) {
@@ -365,8 +365,8 @@ TrackPiece::TrackPiece(const TrackPiece& o)
       collisionEnabled(0),
       raised(o.raised),
       fixed(0),
-      unk_A0(0),
-      unk_A2(0),
+      hasLowModel(0),
+      fullEnvCost(0),
       collision(0),
       arrow(0),
       arch(0) {
@@ -422,7 +422,7 @@ extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
     e->modelPath += "/";
     if (e->id == -1) {
         e->modelPath += std::string("TestArrow");
-        e->unk_A0 = 0;
+        e->hasLowModel = 0;
         if (e->model.ptr == 0) {
             trackPieceLoadModel(e, NameId<GraphicsNames>(e->modelPath.c_str()));
         }
@@ -430,17 +430,17 @@ extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
         return;
     }
     Unk_ov002_0212e678_Entry* entry = trackPieceCatalog->getPiece(e->id);
-    if (e->position.y <= FX32_CONST(1) || entry->unk_38 == 0) {
-        if (entry->unk_34 != 0) {
-            e->modelPath += std::string(entry->unk_34);
+    if (e->position.y <= FX32_CONST(1) || entry->name2 == 0) {
+        if (entry->name1 != 0) {
+            e->modelPath += std::string(entry->name1);
         } else {
-            e->modelPath += std::string(entry->unk_38);
+            e->modelPath += std::string(entry->name2);
         }
         raised = false;
     } else {
         TrackScene* g = trackScene;
-        if (stricmp(entry->unk_38, "balloon") == 0) {
-            s32 v = g->unk_FC;
+        if (stricmp(entry->name2, "balloon") == 0) {
+            s32 v = g->balloonVariant;
             if (v == 1) {
                 e->modelPath += "balloonF";
             } else if (v == 2) {
@@ -448,8 +448,8 @@ extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
             } else {
                 e->modelPath += "balloon";
             }
-        } else if (stricmp(entry->unk_38, "zeppelin") == 0) {
-            s32 v = g->unk_FC;
+        } else if (stricmp(entry->name2, "zeppelin") == 0) {
+            s32 v = g->balloonVariant;
             if (v == 1) {
                 e->modelPath += "zeppelinF";
             } else if (v == 2) {
@@ -458,14 +458,14 @@ extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
                 e->modelPath += "zeppelin";
             }
         } else {
-            e->modelPath += std::string(entry->unk_38);
+            e->modelPath += std::string(entry->name2);
         }
     }
 
     if (e->raised != raised || e->lowModelPath.empty()) {
         e->lowModelPath = e->modelPath + "_low";
-        e->unk_A0 = graphicsManager->modelExists(NameId<GraphicsNames>(e->lowModelPath.c_str()));
-        if (!e->unk_A0) {
+        e->hasLowModel = graphicsManager->modelExists(NameId<GraphicsNames>(e->lowModelPath.c_str()));
+        if (!e->hasLowModel) {
             e->lowModelPath.clear();
         }
     }
@@ -613,8 +613,8 @@ extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
     e->collisionEnabled = a;
     if (e->collisionEnabled) {
         if (e->collision == 0) {
-            e->collision = (TrimeshPrimitive*)phys->createTrimesh(NameId<GraphicsNames>(e->unk_20), (u32)-1);
-            e->collision->transformMeshFromOriginal((u32)&e->model.ptr->unk_20, (u32)&e->unk_64);
+            e->collision = (TrimeshPrimitive*)phys->createTrimesh(NameId<GraphicsNames>(e->dupCollisionName), (u32)-1);
+            e->collision->transformMeshFromOriginal((u32)&e->model.ptr->unk_20, (u32)&e->inverseMatrix);
         }
         phys->addShape(e->collision);
     } else {
@@ -673,7 +673,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     layer->addVisual(e->model.ptr);
     gfx->loadModel(key, FALSE);
     gfx->makeVisual3dContext(e->model.ptr);
-    if (e->unk_A0) {
+    if (e->hasLowModel) {
         e->lowModel = new (visual3dPool) Visual3d();
         setModel(e->lowModel.ptr, NameId<GraphicsNames>(e->lowModelPath.c_str()));
         e->lowModel.ptr->unk_08 = s_unk_0212b650[1];
@@ -689,7 +689,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
 }
 
 // EVIDENCE: switches the piece (and its pillars) to collision variant a: loads the CollisionMesh "<modelPath><a>_dup"
-//   (the "_dup.hzc" files trackLoaderListFiles lists) and names it in unk_20. Was func_ov002_02108438.
+//   (the "_dup.hzc" files trackLoaderListFiles lists) and names it in dupCollisionName. Was func_ov002_02108438.
 extern "C" void trackPieceSetDupCollision(TrackPiece* e, int a) {
     if (e->id == -1) {
         return;
@@ -700,7 +700,7 @@ extern "C" void trackPieceSetDupCollision(TrackPiece* e, int a) {
     snprintf(buf, 127, "%s%d_dup", e->modelPath.c_str(), a);
     Singleton<ResourceTable<CollisionMeshTable> >::getInstance()->get(
         NameId<GraphicsNames>(buf), false);
-    e->unk_20.assign(buf);
+    e->dupCollisionName.assign(buf);
     if (e->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
             if (e->pillars[i] != 0) {
@@ -720,7 +720,7 @@ extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b) {
         e->lowModel.ptr->unk_08 = v + b;
     }
     e->detailLevel = a;
-    if (!e->unk_A0 && a == 1) {
+    if (!e->hasLowModel && a == 1) {
         e->model.ptr->unk_10 = 1;
         return;
     }
@@ -757,7 +757,7 @@ extern "C" void func_ov002_02108330(TrackPiece* e, bool a) {
 }
 
 // EVIDENCE: puts the model's matrix at position plus the shape's offset for its size and rotation, then the markers,
-//   the low model and the inverse matrix unk_64. Was func_ov002_02107ca4.
+//   the low model and the inverse matrix inverseMatrix. Was func_ov002_02107ca4.
 extern "C" void trackPieceUpdateTransform(TrackPiece* e) {
     TrackPieceShape* shape = trackPieceCatalog->getShape(e->shapeId);
     if (shape->sx == 1 && shape->sz == 1) {
@@ -799,8 +799,8 @@ extern "C" void trackPieceUpdateTransform(TrackPiece* e) {
     if (e->lowModel.ptr != 0) {
         MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
     }
-    MI_CpuCopyFast(&e->model.ptr->unk_20, &e->unk_64, sizeof(MtxFx43));
-    MTX_Inverse43(&e->unk_64, &e->unk_64);
+    MI_CpuCopyFast(&e->model.ptr->unk_20, &e->inverseMatrix, sizeof(MtxFx43));
+    MTX_Inverse43(&e->inverseMatrix, &e->inverseMatrix);
     trackPieceUpdateCentre(e);
 }
 

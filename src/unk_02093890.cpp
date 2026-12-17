@@ -56,7 +56,11 @@ struct RaceSetup {
     std::vector<RaceSetupPlayer> players;  // EVIDENCE: see RaceSetupPlayer. Was unk_04.
     s32 mode;  // EVIDENCE: the game mode raceSetupSetRace is given (1 "%s/%s/%d" race, 7 "puz/", 8 "pla/", 6 the editor). Was unk_10.
     s32 unk_14;
-    s32 unk_18;  // NOTE: 0x1fe000 by default; src/unk_020986dc.cpp sets it to the track's TrackInfo::authorTime
+    // EVIDENCE: the editor test drive's author time: TrackEditor copies TrackInfo::authorTime into it at a full run; the
+    //   result screen (mode 6) keeps a better time in it and in the track's setAuthorTime; TrackEditor sets the track's
+    //   authorTime from it after the drive; RaceHud's target panel shows it as the time to beat in mode 6. 0x1fe000 by
+    //   default. Was unk_18.
+    s32 authorTime;
     u8 unk_1C;
     u8 unk_1D;
     s32 environment;  // EVIDENCE: index into "sta"/"stadium"/"stadiumGrass"; the Lua "Environment" key. Was unk_20.
@@ -105,7 +109,7 @@ static inline Unk_020942c0_Rec* rec() {
 RaceSetup::RaceSetup() {
     mode = 0;
     unk_14 = 1;
-    unk_18 = 0x1fe000;
+    authorTime = 0x1fe000;
     unk_1C = 0;
     unk_1D = 1;
     environment = 0;
@@ -132,13 +136,13 @@ extern "C" void raceSetupSetPlayerCar(RaceSetup* p, u32 i, s32 a, s32 b) {
     p->players[i].carModel = b;
 }
 
-// EVIDENCE: clears players and puts timeOfDay, trackNumber, unk_14, unk_18 back to their defaults. Was func_02094c14.
+// EVIDENCE: clears players and puts timeOfDay, trackNumber, unk_14, authorTime back to their defaults. Was func_02094c14.
 extern "C" void raceSetupReset(RaceSetup* p) {
     p->players.clear();
     p->unk_14 = 1;
     p->timeOfDay = 2;
     p->trackNumber = 0;
-    p->unk_18 = 0x1fe000;
+    p->authorTime = 0x1fe000;
 }
 
 // EVIDENCE: "sta"/"des"/"ral" by environment: the directory of "graphics/tracks/%s/texturebatch.nsbmd". Was func_02094c00.

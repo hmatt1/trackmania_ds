@@ -73,7 +73,7 @@ struct Player {
     //   puts the car at the start. update (9): the manager's 0x02120084 calls it on every player every frame
     //   (updateRace). setFinishTime (10): stores finishTime (& ~0x1f). isInAir (11): the local player returns
     //   CarPhysics framesInAir != 0; the camera (cameraManagerUpdate) is passed it. placeAtStart (12): copies the start
-    //   matrix (trackScene->unk_C4) to the car. Were vf2, vf3, vf5, vf8, vf9, vf10, vf11, vf12.
+    //   matrix (trackScene->startMatrix) to the car. Were vf2, vf3, vf5, vf8, vf9, vf10, vf11, vf12.
     virtual void load();
     virtual void unload();
     // EVIDENCE: stores active (update follows the car only while set; the local player's start needs it) and shows

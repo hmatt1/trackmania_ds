@@ -25,7 +25,7 @@
 // Overlay 2's object at raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x24a4];
-    s32 unk_24A4;
+    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };
 
 // src/unk_0209d598.cpp.
@@ -73,7 +73,7 @@ static inline CarAudio* carAudioGetInstance() {
 // ---- the unit ----
 
 // EVIDENCE: the test drive of a puzzle: TrackEditor::enter makes it when isPuzzle (raceSetup->mode 7, "puz/%s/%d")
-//   and EditorTestDrive otherwise; at the finish (or key 8 while raceTrack->unk_24A4 is 2) it fades out and goes to
+//   and EditorTestDrive otherwise; at the finish (or key 8 while raceTrack->replayMode is 2) it fades out and goes to
 //   PuzzleResultScreen (0x2c), where EditorTestDrive goes to EditorTestResultScreen (0x2d). Was Unk_020b1410.
 struct PuzzleTestDrive : EditorTestDrive {
     u8 finishHandled;  // EVIDENCE: update stops the player and the camera once at the finish. Was unk_5A.
@@ -113,7 +113,7 @@ void PuzzleTestDrive::startTestDrive() {
     finished = 0;
     fullRun = 0;
     EditorTestDrive::startTestDrive();
-    if (raceTrack->unk_24A4 == 0) {
+    if (raceTrack->replayMode == 0) {
         recordingManager->startRecordingIn(0, 0);
     }
 }
@@ -136,10 +136,10 @@ void PuzzleTestDrive::update(int arg) {
         }
         return;
     }
-    if (raceTrack->unk_24A4 == 1) {
+    if (raceTrack->replayMode == 1) {
         return;
     }
-    if (raceTrack->unk_24A4 == 2 && inputDevice->isPressed(8)) {
+    if (raceTrack->replayMode == 2 && inputDevice->isPressed(8)) {
         fadingOut = 1;
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         finished = 0;

@@ -166,16 +166,16 @@ struct TrackPiece {
     u32 shapeId;  // See src/unk_ov002_02106a20.cpp. Was unk_04.
     u8 unk_08[0x20];
     Unk_0209d25c_Vec position;  // See src/unk_ov002_02106a20.cpp. Was unk_28.
-    fx32 unk_34;
-    s32 unk_38;
+    fx32 gridX;  // gridPos.x. See src/unk_ov002_02106a20.cpp. Was unk_34.
+    s32 gridY;  // gridPos.y. See src/unk_ov002_02106a20.cpp. Was unk_38.
     u8 unk_3C[4];
-    Unk_0209d25c_Vec unk_40;
-    VecFx32 unk_4C;
+    Unk_0209d25c_Vec centreOffset;  // See src/unk_ov002_02106a20.cpp. Was unk_40.
+    VecFx32 centre;  // See src/unk_ov002_02106a20.cpp. Was unk_4C.
 
     // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them); names are placeholders.
     const Unk_0209d25c_Vec& getUnk28() const { return position; }
-    const Unk_0209d25c_Vec& getUnk40() const { return unk_40; }
-    const VecFx32& getUnk4C() const { return unk_4C; }
+    const Unk_0209d25c_Vec& getCentreOffset() const { return centreOffset; }
+    const VecFx32& getCentre() const { return centre; }
     u8 unk_58[0x44];
     u8 rotation;  // See src/unk_ov002_02106a20.cpp. Was unk_9C.
     u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
@@ -191,39 +191,39 @@ struct TrackPiece {
 // What overlay 2's 0x02126ee4 gives for an id.
 struct Unk_02126ee4_Entry {
     u8 unk_00[4];
-    u32 unk_04;
+    u32 shapeId;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_04.
     u8 unk_08[0x2c];
-    s32 unk_34;
-    s32 unk_38;
+    s32 name1;  // the 1st model name (0: none). See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_34.
+    s32 name2;  // the 2nd model name, for a raised piece. See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_38.
 };
 
 // What overlay 2's 0x02126f2c gives for an id.
 struct Unk_02126f2c_Info {
     u8 unk_00[8];
-    u8 unk_08;
-    u8 unk_09;
-    u8 unk_0A;
+    u8 sx;  // See src/unk_ov002_021267d4.cpp (TrackPieceShape). Was unk_08.
+    u8 sy;  // See TrackPieceShape. Was unk_09.
+    u8 sz;  // See TrackPieceShape. Was unk_0A.
 };
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo unk_0004;
+    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
     u8 unk_0004_end[0x248d - 0x04 - sizeof(TrackInfo)];
-    u8 unk_248D;
+    u8 unk_248D;  // NOTE: see src/unk_ov002_021134b8.cpp
     u8 unk_248E[0x24a4 - 0x248e];
-    s32 unk_24A4;
+    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
     u8 unk_24A8[8];
     s32 respawnCount;
 };
 
 struct Unk_ov002_0212e240_8_8 {
     u8 unk_00[0x4f];
-    u8 unk_4F;
+    u8 visible;  // See src/unk_0208a960.h (MenuNode). Was unk_4F.
 };
 
 struct Unk_ov002_0212e240_8 {
     u8 unk_00[8];
-    Unk_ov002_0212e240_8_8* unk_08;
+    Unk_ov002_0212e240_8_8* root;  // See src/unk_0208a960.h (Menu). Was unk_08.
 };
 
 struct EditorUi {
@@ -278,9 +278,9 @@ struct CarAudio {
 
 // roadPainter's object (overlay 2's RoadPainter, src/unk_ov002_0210a6e8.cpp); only what this file uses.
 struct RoadPainter {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
+    u8 noPreviousPos;  // See src/unk_ov002_0210a6e8.cpp. Was unk_00.
+    u8 changed;  // See src/unk_ov002_0210a6e8.cpp. Was unk_01.
+    u8 family;  // See src/unk_ov002_0210a6e8.cpp. Was unk_02.
     u8 unk_03[0x21];
     u32 unk_24;
     u32 unk_28;
@@ -341,7 +341,7 @@ struct Unk_0209d25c_Dlg : GameState {
 // gridOverlay's object is EditorGridOverlay (unk_020d1ff8.h).
 
 
-// What TrackPieceView::unk_94 points to.
+// What TrackPieceView::model points to.
 struct Unk_0209d25c_94 : virtual RefCounted {
     u8 unk_04[4];
 };
@@ -352,12 +352,12 @@ struct Unk_0209d25c_94 : virtual RefCounted {
 //   src/unk_ov002_02128c58.cpp's TrackPieceView. Was Unk_0209d25c_e598Elem.
 struct TrackPieceView {
     u8 unk_00[0x28];
-    Unk_0209d25c_Vec unk_28;
+    Unk_0209d25c_Vec position;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x60];
-    Unk_0209d25c_94* unk_94;
+    Unk_0209d25c_94* model;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_94.
 
     // REVISIT: an inline getter as TrackPiece's; the name is a placeholder.
-    const Unk_0209d25c_Vec& getUnk28() const { return unk_28; }
+    const Unk_0209d25c_Vec& getUnk28() const { return position; }
 
     RefPtr<Unk_0209d25c_94> getModel();
 };
@@ -591,11 +591,11 @@ static inline fx32 Unk_0210a098_maxHeight(TrackPiece* p) {
     void* table = trackPieceCatalog;
     Unk_02126f2c_Info* info = getShape(table, p->shapeId);
     Unk_02126ee4_Entry* e = getPiece(table, p->id);
-    fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->unk_09) * FX32_CONST(8) + 0x800) >> 12);
+    fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, p->id)) {
-        h = (fx32)((double)((16 - info->unk_09) << 15) + 0.5);
+        h = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
-    if (e->unk_38 == 0) {
+    if (e->name2 == 0) {
         h = 0;
     }
     return h;
@@ -615,9 +615,9 @@ extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 t);
 //   drive runs in testDrive (overlay 2's EditorTestDrive, or PuzzleTestDrive in a puzzle). Was Unk_0209d25c, then
 //   PuzzleMode.
 struct TrackEditor : RaceState {
-    s32 unk_48;
-    fx32 unk_4C;
-    s32 unk_50;
+    s32 unk_48;  // NOTE: 0 from the constructor; nothing in the ROM's editor code reads it
+    fx32 unk_4C;  // NOTE: 0x1000 from the constructor; nothing reads it
+    s32 unk_50;  // NOTE: 0 from the constructor; nothing reads it
     Unk_0209d25c_54* testDrive;  // EVIDENCE: EditorTestDrive / PuzzleTestDrive made in enter; update runs it while testDriving. Was unk_54.
     RoadPainter* roadPainter;  // EVIDENCE: the RoadPainter the draw mode (0) paints with (roadPainterPaint). Was unk_58.
     fx32 zoom;  // EVIDENCE: the camera's distance (updateCamera); setZoom from the EditorUi zoom slider. Was unk_5C.
@@ -626,7 +626,7 @@ struct TrackEditor : RaceState {
     s32 cameraPitch;  // EVIDENCE: updateCamera's MTX_RotX43 angle (kept in -0x7ff..0x800). Was unk_68.
     s32 testDriveCamera;  // EVIDENCE: the camera toggleTestDrive fades to (cameraManagerFadeTo), from the profile's choice for the environment. Was unk_6C.
     Unk_0209d25c_Vec cameraTarget;  // EVIDENCE: the look-at target of updateCamera (mtxLookAt). Was unk_70.
-    Unk_0209d25c_Vec unk_7C;
+    Unk_0209d25c_Vec unk_7C;  // NOTE: cameraTarget's start copied in the constructor; nothing reads it
     s32 lastTouchX;  // EVIDENCE: the last touch point (0x7fffffff when released); touchToGrid's screen x. Was unk_88.
     s32 lastTouchY;  // EVIDENCE: see lastTouchX. Was unk_8C.
     Unk_0209d25c_Vec forward;  // EVIDENCE: (0, 0, 1) turned by cameraYaw (updateCamera); the d-pad moves cameraTarget along it. Was unk_90.
@@ -634,7 +634,7 @@ struct TrackEditor : RaceState {
     s32 editMode;  // EVIDENCE: setEditMode: 0 draw (road painter), 1 place, 2 delete, 3 select; 4 before the first. Was unk_A8.
     u8 savedCamera[0xdc - 0xac];  // EVIDENCE: the camera matrix kept by toggleTestDrive and put back after the drive. Was unk_AC.
     u8 gridShown;  // EVIDENCE: toggleGrid / key [7] flip it into gridOverlay->showGrid. Was unk_DC.
-    u8 unk_DD;
+    u8 unk_DD;  // NOTE: cleared by the constructor and enter; nothing reads it
     s32 unk_E0;  // NOTE: 3 (a piece held) or 4 (none) while key [10] is held, else 0; then keys [0]/[1] call moveDown/moveUp
     u8 isPuzzle;  // EVIDENCE: raceSetup->mode == 7 (enter); loads "puz/%s/%d", forbids covering fixed pieces. Was unk_E4.
     u8 testDriving;  // EVIDENCE: toggled by toggleTestDrive; update runs testDrive while set; PauseScreen reads it. Was unk_E5.
@@ -653,7 +653,7 @@ struct TrackEditor : RaceState {
     TrackPiece* hoverPiece;  // EVIDENCE: the piece under the stylus in select mode (pickPiece) until released. Was unk_10C.
     VecFx32 selectedFromPos;  // EVIDENCE: selectedPiece's place when chosen; trackPiecePlace puts it back if commitMove fails. Was unk_110.
     u8 selectedFromRot;  // EVIDENCE: selectedPiece's rotation when chosen (see selectedFromPos). Was unk_11C.
-    u8 unk_11D;
+    u8 unk_11D;  // NOTE: cleared by the constructor and enter; nothing reads it
     u8 controlScheme;  // EVIDENCE: the profile's control setting, as EditorUi::controlScheme; picks the row of Unk_0209d25c_keys. Was unk_11E.
     u8 wasTouching;  // EVIDENCE: inputDevice->isTouching() of the last frame (handleInput). Was unk_11F.
     s32 moveSoundTimer;  // EVIDENCE: frames since the move sound; the sound plays again at 5 or more. Was unk_120.
@@ -728,7 +728,7 @@ TrackEditor::~TrackEditor() {
 // EVIDENCE: returns the counted pointer at 0x94, TrackPiece::model (the visual of the piece's model). Was
 //   func_0209d150.
 RefPtr<Unk_0209d25c_94> TrackPieceView::getModel() {
-    return unk_94;
+    return model;
 }
 #include <nitro/codereset.h>
 
@@ -800,7 +800,7 @@ inline void TrackEditor::lookAtPiece() {
         p = newPiece;
     }
     if (p != 0) {
-        const VecFx32& c = p->getUnk4C();
+        const VecFx32& c = p->getCentre();
         cameraTarget.x = (fx32)(((fx64)c.x * FX32_CONST(32) + 0x800) >> 12);
         cameraTarget.y = (fx32)(((fx64)c.y * FX32_CONST(8) + 0x800) >> 12);
         cameraTarget.z = (fx32)(((fx64)c.z * FX32_CONST(32) + 0x800) >> 12);
@@ -934,7 +934,7 @@ void TrackEditor::enter(int arg) {
     }
     if (arg == 0x2c) {
         PlayerView* it = playerManagerGetLocalPlayer(playerManager);
-        if (raceTrack->unk_24A4 == 2) {
+        if (raceTrack->replayMode == 2) {
             it->setActive(0);
             testDriving = 0;
             testDrive->restarted = 0;
@@ -1053,7 +1053,7 @@ void TrackEditor::enter(int arg) {
     ((VisualParticle*)overlayParticle.ptr)->drawImmediately = 1;
     application->getLayer(0)->addVisual(overlayParticle.ptr);
     application->getLayer(0)->sortVisuals();
-    TrackInfo* rec = &raceTrack->unk_0004;
+    TrackInfo* rec = &raceTrack->trackInfo;
     rec->setup(1, 0, g->environment, g->timeOfDay, 2);
     rec->isPlatform = 0;
     raceHudHideBottom(raceHud);
@@ -1097,7 +1097,7 @@ void TrackEditor::enter(int arg) {
                 p = newPiece;
             }
             if (p != 0) {
-                const VecFx32& c = p->getUnk4C();
+                const VecFx32& c = p->getCentre();
                 cameraTarget.x = (fx32)(((fx64)c.x * FX32_CONST(32) + 0x800) >> 12);
                 cameraTarget.y = (fx32)(((fx64)c.y * FX32_CONST(8) + 0x800) >> 12);
                 cameraTarget.z = (fx32)(((fx64)c.z * FX32_CONST(32) + 0x800) >> 12);
@@ -1159,8 +1159,8 @@ void TrackEditor::restart(BOOL arg) {
         editorGridClear(editorGrid, 0);
         roadPainterReset(roadPainter);
         modified = 1;
-        raceTrack->unk_0004.setAuthorTime(0);
-        raceTrack->unk_0004.setAuthorRetries(0xff);
+        raceTrack->trackInfo.setAuthorTime(0);
+        raceTrack->trackInfo.setAuthorRetries(0xff);
         graphicsManager->releaseAllModels();
         CollisionWorldHolder<CollisionWorldBase>::s_instance->releaseMeshes();
         return;
@@ -1206,8 +1206,8 @@ void TrackEditor::update(int arg) {
         testDriving = 0;
         endTestDrive = 0;
         if (testDrive->fullRun) {
-            TrackInfo* rec = &raceTrack->unk_0004;
-            s32 v = raceSetup->unk_18;
+            TrackInfo* rec = &raceTrack->trackInfo;
+            s32 v = raceSetup->authorTime;
             if (rec->authorTime == 0 || v < rec->authorTime) {
                 rec->setAuthorTime(v);
             }
@@ -1252,7 +1252,7 @@ void TrackEditor::update(int arg) {
     }
     debugDraw->addBox(&m);
     EditorUi* ui = editorUi;
-    if (ui->touchMenu != 0 && ui->touchMenu->unk_08->unk_4F) {
+    if (ui->touchMenu != 0 && ui->touchMenu->root->visible) {
         gridOverlay->showBox = 1;
         EditorGridOverlay* c = gridOverlay;
         c->boxPos.x = cursor.x;
@@ -1439,7 +1439,7 @@ void TrackEditor::handleInput(u32 arg) {
                 goto done;
             }
             if (raceSetup->environment == 2) {
-                u8 t = roadPainter->unk_02;
+                u8 t = roadPainter->family;
                 if (t == 0) {
                     cursor.y = 0;
                     unk_60 = 0xc000;
@@ -1463,7 +1463,7 @@ void TrackEditor::handleInput(u32 arg) {
                 editorUiShowHelp(u, 22, 0);
                 takePiece(id, 0);
                 editorUi->selectedPiece = 0;
-                grabOffset = newPiece->getUnk40();
+                grabOffset = newPiece->getCentreOffset();
             }
         }
         if (newPiece != 0) {
@@ -1502,8 +1502,8 @@ void TrackEditor::handleInput(u32 arg) {
     }
     editorGridRemovePieceAt(grid.p, &cursor, 1, 0);
     modified = 1;
-    raceTrack->unk_0004.setAuthorTime(0);
-    raceTrack->unk_0004.setAuthorRetries(0xff);
+    raceTrack->trackInfo.setAuthorTime(0);
+    raceTrack->trackInfo.setAuthorRetries(0xff);
     snd->playSound(soundEffectNamesGetInstance()->unk_3C);
     snd->playSound(soundEffectNamesGetInstance()->unk_24);
     goto done;
@@ -1536,12 +1536,12 @@ released:
         return;
     }
     if (editMode == 0) {
-        if (wasTouching && roadPainter->unk_01) {
+        if (wasTouching && roadPainter->changed) {
             lookAtPiece();
             updateCamera(1);
             modified = 1;
-            raceTrack->unk_0004.setAuthorTime(0);
-            raceTrack->unk_0004.setAuthorRetries(0xff);
+            raceTrack->trackInfo.setAuthorTime(0);
+            raceTrack->trackInfo.setAuthorRetries(0xff);
         }
         roadPainterReset(roadPainter);
         goto done;
@@ -1703,7 +1703,7 @@ done:
         }
     }
     if (in->isPressed(0x2000)) {
-        func_ov002_0212a4fc(trackLoader, grid.p, &raceTrack->unk_0004);
+        func_ov002_0212a4fc(trackLoader, grid.p, &raceTrack->trackInfo);
     }
     MtxFx43* m = &application->getLayer(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
@@ -1751,8 +1751,8 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
         return FALSE;
     }
     modified = 1;
-    raceTrack->unk_0004.setAuthorTime(0);
-    raceTrack->unk_0004.setAuthorRetries(0xff);
+    raceTrack->trackInfo.setAuthorTime(0);
+    raceTrack->trackInfo.setAuthorRetries(0xff);
     return TRUE;
 }
 
@@ -1792,25 +1792,25 @@ void TrackEditor::rotatePiece(int dir) {
     BOOL square = TRUE;
     BOOL wide = FALSE;
     if (p->id != -1) {
-        Unk_02126f2c_Info* info = getShape(table, getPiece(table, p->id)->unk_04);
-        square = info->unk_08 == info->unk_0A;
-        wide = info->unk_0A > info->unk_08;
+        Unk_02126f2c_Info* info = getShape(table, getPiece(table, p->id)->shapeId);
+        square = info->sx == info->sz;
+        wide = info->sz > info->sx;
     }
     if (!square) {
         u8 rot = p->rotation;
         if (wide) {
             if (rot == 0 || rot == 3) {
-                Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
+                Unk_0209d25c_Vec v = p->getUnk28() + p->getCentreOffset();
                 trackPieceSetPosition(p, &v);
             } else {
-                Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
+                Unk_0209d25c_Vec v = p->getUnk28() - p->getCentreOffset();
                 trackPieceSetPosition(p, &v);
             }
         } else if (rot <= 1) {
-            Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
+            Unk_0209d25c_Vec v = p->getUnk28() + p->getCentreOffset();
             trackPieceSetPosition(p, &v);
         } else {
-            Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
+            Unk_0209d25c_Vec v = p->getUnk28() - p->getCentreOffset();
             trackPieceSetPosition(p, &v);
         }
     }
@@ -1819,17 +1819,17 @@ void TrackEditor::rotatePiece(int dir) {
         u8 rot = p->rotation;
         if (wide) {
             if (rot == 3 || rot == 0) {
-                Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
+                Unk_0209d25c_Vec v = p->getUnk28() - p->getCentreOffset();
                 trackPieceSetPosition(p, &v);
             } else {
-                Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
+                Unk_0209d25c_Vec v = p->getUnk28() + p->getCentreOffset();
                 trackPieceSetPosition(p, &v);
             }
         } else if (rot == 2 || rot == 3) {
-            Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
+            Unk_0209d25c_Vec v = p->getUnk28() + p->getCentreOffset();
             trackPieceSetPosition(p, &v);
         } else {
-            Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
+            Unk_0209d25c_Vec v = p->getUnk28() - p->getCentreOffset();
             trackPieceSetPosition(p, &v);
         }
         if (grabOffset.lenSq() != 0) {
@@ -1844,9 +1844,9 @@ void TrackEditor::rotatePiece(int dir) {
                 grabOffset.y = 0;
                 grabOffset.z = pz - (fx32)((double)(gz << 12) + 0.5);
             } else if (rot == 0 || rot == 3) {
-                grabOffset = p->getUnk40();
+                grabOffset = p->getCentreOffset();
             } else {
-                grabOffset = -p->getUnk40();
+                grabOffset = -p->getCentreOffset();
             }
         }
     }
@@ -1874,8 +1874,8 @@ void TrackEditor::rotatePiece(int dir) {
             return;
         }
         modified = 1;
-        raceTrack->unk_0004.setAuthorTime(0);
-        raceTrack->unk_0004.setAuthorRetries(0xff);
+        raceTrack->trackInfo.setAuthorTime(0);
+        raceTrack->trackInfo.setAuthorRetries(0xff);
     }
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_40);
@@ -1925,7 +1925,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
             }
         } else {
             fx32 lim = 0x2000;
-            if (e->unk_34 == 0) {
+            if (e->name1 == 0) {
                 lim = 0x859a;
             }
             if (selectedPiece->id == 45 && raceSetup->environment == 2) {
@@ -1934,7 +1934,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
                 v.x = src->x;
                 v.y = src->y;
                 v.z = src->z;
-                for (s32 i = selectedPiece->unk_38; i >= 0; i--) {
+                for (s32 i = selectedPiece->gridY; i >= 0; i--) {
                     double y = i << 15;
                     v.y = (fx32)(y + 0.5);
                     TrackPiece* r = editorGridPieceAt(editorGrid, &v);
@@ -1970,8 +1970,8 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
                 AudioManager* snd = audioManager;
                 snd->playSound(soundEffectNamesGetInstance()->unk_24);
                 modified = 1;
-                raceTrack->unk_0004.setAuthorTime(0);
-                raceTrack->unk_0004.setAuthorRetries(0xff);
+                raceTrack->trackInfo.setAuthorTime(0);
+                raceTrack->trackInfo.setAuthorRetries(0xff);
             }
         } else {
             AudioManager* snd = audioManager;
@@ -2029,7 +2029,7 @@ BOOL TrackEditor::moveDown() {
         if (q == 0) {
             q = p;
         }
-        if (getPiece(trackPieceCatalog, q->id)->unk_34 == 0) {
+        if (getPiece(trackPieceCatalog, q->id)->name1 == 0) {
             lim = 0x859a;
         }
         if (q->id == 45 && raceSetup->environment == 2) {
@@ -2038,7 +2038,7 @@ BOOL TrackEditor::moveDown() {
             v.x = src->x;
             v.y = src->y;
             v.z = src->z;
-            for (s32 i = q->unk_38; i >= 0; i--) {
+            for (s32 i = q->gridY; i >= 0; i--) {
                 double y = i << 15;
                 v.y = (fx32)(y + 0.5);
                 TrackPiece* r = editorGridPieceAt(editorGrid, &v);
@@ -2105,8 +2105,8 @@ BOOL TrackEditor::commitMove() {
         selectedFromPos = selectedPiece->position;
         selectedFromRot = selectedPiece->rotation;
         modified = 1;
-        raceTrack->unk_0004.setAuthorTime(0);
-        raceTrack->unk_0004.setAuthorRetries(0xff);
+        raceTrack->trackInfo.setAuthorTime(0);
+        raceTrack->trackInfo.setAuthorRetries(0xff);
     } else {
         cursor = selectedPiece->position;
     }
@@ -2213,8 +2213,8 @@ void TrackEditor::onUndo() {
         editorUiShowPieceMoveButtons(editorUi, 0);
     }
     modified = 1;
-    raceTrack->unk_0004.setAuthorTime(0);
-    raceTrack->unk_0004.setAuthorRetries(0xff);
+    raceTrack->trackInfo.setAuthorTime(0);
+    raceTrack->trackInfo.setAuthorRetries(0xff);
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_38);
 }
@@ -2227,8 +2227,8 @@ void TrackEditor::onRedo() {
         editorUiShowPieceMoveButtons(editorUi, 0);
     }
     modified = 1;
-    raceTrack->unk_0004.setAuthorTime(0);
-    raceTrack->unk_0004.setAuthorRetries(0xff);
+    raceTrack->trackInfo.setAuthorTime(0);
+    raceTrack->trackInfo.setAuthorRetries(0xff);
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_38);
 }
@@ -2246,7 +2246,7 @@ void TrackEditor::centerCamera() {
         p = newPiece;
     }
     if (p != 0) {
-        VecFx32* v = &p->unk_4C;
+        VecFx32* v = &p->centre;
         cameraTarget.x = (fx32)(((fx64)v->x * FX32_CONST(32) + 0x800) >> 12);
         cameraTarget.y = (fx32)(((fx64)v->y * FX32_CONST(8) + 0x800) >> 12);
         cameraTarget.z = (fx32)(((fx64)v->z * FX32_CONST(32) + 0x800) >> 12);
@@ -2290,7 +2290,7 @@ void TrackEditor::toggleTestDrive() {
         }
     } else {
         testDrive->fullRun = 1;
-        raceSetup->unk_18 = p598->unk_0004.authorTime;
+        raceSetup->authorTime = p598->trackInfo.authorTime;
         editorTestDriveSetStart(testDrive, 0, &cursor, 0);
         if (editorGrid->pieceCount == 0) {
             return;
@@ -2304,7 +2304,7 @@ void TrackEditor::toggleTestDrive() {
     graphicsManagerObject->drawFrame();
     graphicsManager->releaseAllModels();
     CollisionWorldHolder<CollisionWorldBase>::s_instance->releaseMeshes();
-    if (p598->unk_24A4 == 0) {
+    if (p598->replayMode == 0) {
         playerManagerGetLocalPlayer(playerManager)->setActive(1);
     }
     p598->unk_248D = 1;
@@ -2381,7 +2381,7 @@ void TrackEditor::saveTrack(s32 slot, BOOL b) {
     SavedTracks* save = savedTracks;
     save->savedCount();
     RaceSetup* list = raceSetup;
-    TrackInfo* rec = &raceTrack->unk_0004;
+    TrackInfo* rec = &raceTrack->trackInfo;
     rec->stampDate();
     rec->environment = (Unk_02093828_04)list->environment;
     rec->timeOfDay = list->timeOfDay;
@@ -2418,7 +2418,7 @@ void TrackEditor::loadTrack(s32 slot) {
         return;
     }
     std::vector<u32> v;
-    TrackInfo* rec = &raceTrack->unk_0004;
+    TrackInfo* rec = &raceTrack->trackInfo;
     trackLoaderUnpack(trackLoader, rec, data, size, &v);
     save->getInfo(slot, rec);
     editorGridAddPieces(editorGrid, &v, 0);
@@ -2532,18 +2532,18 @@ void TrackEditor::takePiece(u32 id, BOOL keep) {
     }
     void* table = trackPieceCatalog;
     Unk_02126ee4_Entry* e = getPiece(table, id);
-    Unk_02126f2c_Info* info = getShape(table, e->unk_04);
-    fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->unk_09) * FX32_CONST(8) + 0x800) >> 12);
+    Unk_02126f2c_Info* info = getShape(table, e->shapeId);
+    fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, id)) {
-        h = (fx32)((double)((16 - info->unk_09) << 15) + 0.5);
+        h = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
-    if (e->unk_38 == 0) {
+    if (e->name2 == 0) {
         h = 0;
         unk_60 = 0xc000;
         cameraTarget.y = h;
     }
     fx32 lo = 0x59a;
-    if (e->unk_34 == 0) {
+    if (e->name1 == 0) {
         lo = 0x859a;
     }
     if (cursor.y > h + 0x59a) {
@@ -2587,8 +2587,8 @@ BOOL TrackEditor::fitsGrid(s32 x, s32 y) {
     }
     Unk_02126f2c_Info* info = getShape(trackPieceCatalog, id);
     rot &= 1;
-    s32 w = rot ? info->unk_0A : info->unk_08;
-    s32 h = rot ? info->unk_08 : info->unk_0A;
+    s32 w = rot ? info->sz : info->sx;
+    s32 h = rot ? info->sx : info->sz;
     if (x - (w - 1) >= 0 && y < 20 - (h - 1)) {
         return TRUE;
     }
@@ -2600,8 +2600,8 @@ BOOL TrackEditor::fitsGrid(s32 x, s32 y) {
 void TrackEditor::makeDefaultName() {
     RaceSetup* list = raceSetup;
     RaceTrack* p = raceTrack;
-    if ((u8)p->unk_0004.authorName[0] == 0) {
-        copyString(p->unk_0004.authorName, func_02098704_name());
+    if ((u8)p->trackInfo.authorName[0] == 0) {
+        copyString(p->trackInfo.authorName, func_02098704_name());
     }
     const char* env;
     if (list->environment == 0) {
@@ -2639,7 +2639,7 @@ void TrackEditor::makeDefaultName() {
         }
         i++;
     } while (!done);
-    copyString(p->unk_0004.trackName, buf);
+    copyString(p->trackInfo.trackName, buf);
 }
 
 #include <nitro/code32.h>

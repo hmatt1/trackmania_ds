@@ -384,8 +384,8 @@ extern "C" u8* rotateShapeGrid(int rot, TrackPieceShape* shape) {
 struct TrackPieceInfo {
     u8 id;
     s32 shapeId;
-    u8 unk_08;
-    u8 unk_09;
+    u8 cost;  // EVIDENCE: the layout entry's 3rd number (1 by default); editorGridAddPiece/RemovePiece add/take it to/from EditorGrid::cost. Was unk_08.
+    u8 envCost;  // EVIDENCE: the 4th number (1 by default); the first piece of an id adds it to EditorGrid::envCost (repeats 1). Was unk_09.
     fx32 unk_0c;
     fx32 unk_10;
     fx32 unk_14;
@@ -404,7 +404,7 @@ struct TrackPieceInfo {
     fx32 unk_48;
 
     TrackPieceInfo(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* n1, char* n2)
-        : id(id_), shapeId(shapeId_), unk_08(u8_), unk_09(u9_),
+        : id(id_), shapeId(shapeId_), cost(u8_), envCost(u9_),
           unk_0c(0), unk_10(0), unk_14(0),
           unk_18(0), unk_1c(0), unk_20(0),
           unk_24(0), unk_28(0), unk_2c(-0xFFF),

@@ -202,7 +202,7 @@ struct Unk_ov002_0212e598_58 {
 
 struct RaceTrack {
     u32 unk_00;
-    TrackInfo unk_04;
+    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
     Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
     u8 unk_5C[0x24ac - 0x5c];
     s32 lapCount;  // the laps; see src/unk_ov002_021134b8.cpp. Was unk_24AC.
@@ -409,7 +409,7 @@ void raceHudLoadPalette(RaceHud* p) {
 
 // EVIDENCE: resets the race clock (to 3.0 counting down with the start countdown shown when `a`, else 0),
 //   the targets, the split times, then starts the clock; raceTrack's reset (raceTrackResetWithHud) calls it with
-//   unk_24A4 == 0, RaceState's countdown with countdownRunning. Was func_ov002_0211d3ac.
+//   replayMode == 0, RaceState's countdown with countdownRunning. Was func_ov002_0211d3ac.
 void raceHudRestart(RaceHud* p, u8 a) {
     hudTimerReset(&p->raceClock);
     if (a) {
@@ -568,9 +568,9 @@ void raceHudUpdateBest(RaceHud* p) {
     }
     if (mode == 6) {
         RaceTrack* race = raceTrack;
-        if (race->unk_04.isPlatform == 0) {
+        if (race->trackInfo.isPlatform == 0) {
             s32 t = p->raceClock.time;
-            s32 lim = g->unk_18;
+            s32 lim = g->authorTime;
             if (t < lim || lim == 0) {
                 p->targetPanel.bestTime.setDashes(0);
                 p->targetPanel.bestTime.setTime(t);
@@ -579,7 +579,7 @@ void raceHudUpdateBest(RaceHud* p) {
             return;
         }
         s32 v = p->retriesPanel.getRetries();
-        if (v < race->unk_04.authorRetries) {
+        if (v < race->trackInfo.authorRetries) {
             p->retriesPanel.setBest(v);
             p->retriesPanel.blinkBest(1000);
         }
@@ -1143,9 +1143,9 @@ void raceHudSetupTargets(RaceHud* p) {
         return;
     }
     if (mode == 6) {
-        TrackInfo* r = &raceTrack->unk_04;
+        TrackInfo* r = &raceTrack->trackInfo;
         if (r->isPlatform == 0) {
-            s32 t = g->unk_18;
+            s32 t = g->authorTime;
             hudTimerReset(&p->targetPanel.bestTime);
             p->targetPanel.bestTime.setTime(t);
             if (t == 0) {
@@ -1164,7 +1164,7 @@ void raceHudSetupTargets(RaceHud* p) {
         return;
     }
     if (diff == 6) {
-        TrackInfo r = raceTrack->unk_04;
+        TrackInfo r = raceTrack->trackInfo;
         hudTimerReset(&p->targetPanel.bestTime);
         s32 t = r.authorTime;
         p->targetPanel.bestTime.setTime(t);
@@ -1295,14 +1295,14 @@ extern "C" const char* func_ov002_0211a9fc_replay() {
 void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize) {
     RaceSetup* g = raceSetup;
     if (g->mode == 6) {
-        copyString(a, raceTrack->unk_04.trackName);
-        copyString(b, raceTrack->unk_04.authorName);
+        copyString(a, raceTrack->trackInfo.trackName);
+        copyString(b, raceTrack->trackInfo.authorName);
         return;
     }
     if (g->difficulty != 6) {
         getTrackName(a, aSize);
-        if (*(u8*)raceTrack->unk_04.authorName) {
-            copyString(b, raceTrack->unk_04.authorName);
+        if (*(u8*)raceTrack->trackInfo.authorName) {
+            copyString(b, raceTrack->trackInfo.authorName);
         } else {
             copyString(b, "Firebrand");
         }

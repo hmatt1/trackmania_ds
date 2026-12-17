@@ -4,7 +4,7 @@
 // RaceModeRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x57), on
 // RaceState (src/unk_020052cc.cpp): race mode's race (see the class; batch 30 replaced the earlier reading "the
 // track editor's test drive", which the NOTE below already doubted), the twin of main's QuickRace
-// (src/unk_020b0cb0.cpp). vf3 takes states 43 and 35 (and 88); vf4 watches raceTrack's unk_24A4 (1 or 2):
+// (src/unk_020b0cb0.cpp). vf3 takes states 43 and 35 (and 88); vf4 watches raceTrack's replayMode (1 or 2):
 // B leaves through a fade (fadingOut) to state 43, the end of the race waits unk_10 frames and does the same. The
 // functions come in the reverse of their order here. Names are placeholders except where the code shows what a thing
 // is.
@@ -38,7 +38,7 @@ struct RaceTrack {
     u8 unk_0000[0x58];
     Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 unk_24A4;
+    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };
 
 // src/unk_0209d598.cpp.
@@ -135,7 +135,7 @@ void RaceModeRace::update(int arg) {
     }
     RaceTrack* p = raceTrack;
     updateRace(p, arg);
-    if (p->unk_24A4 == 1) {
+    if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(playerManager, 3);
         if (e->unk_D4->unk_16) {
             e->reset();
@@ -145,7 +145,7 @@ void RaceModeRace::update(int arg) {
         RaceState::update(arg);
         return;
     }
-    if (p->unk_24A4 == 2) {
+    if (p->replayMode == 2) {
         Input* in = inputDevice;
         if (in->isPressed(unk_22 ? 0x400 : 0x40)) {
             playerManagerGetGhost(playerManager, 3)->reset();

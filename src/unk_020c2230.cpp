@@ -6,7 +6,7 @@
 // nodes (ChoiceNode): the challenge type ("RaceMode", "PlatformMode"), the difficulty, the number of laps (2..50)
 // and two rows of three arrow nodes, one row for three times (minutes:seconds:hundredths) and one for three counts;
 // vf4 moves the times by 0x19a (a tenth of a second) or the counts by one as the arrows are pressed, and vf5 writes
-// them back to overlay 2's settings (raceTrack's unk_0004). The copies of its inline functions come first
+// them back to overlay 2's settings (raceTrack's trackInfo). The copies of its inline functions come first
 // (D1, vf23, D0), then its functions in the reverse of their order here.
 // The object's last function, after C1, is Unk_Ptr<ChoiceNode>'s destructor (0x020c45f8, ARM; overlay 3 uses it).
 // Names are placeholders except where the code shows what a thing is.
@@ -26,9 +26,9 @@ struct UiSpriteTable;
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo unk_0004;
+    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
     u8 unk_0058[0x24a9 - 0x58];
-    bool unk_24A9;
+    bool multilap;  // See src/unk_ov002_021134b8.cpp. Was unk_24A9.
     u8 unk_24AA[2];
     u32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
@@ -110,7 +110,7 @@ static inline void Unk_020c4580_setMode(u8* p) {
     u8 b = *p;
     RaceTrack* g = raceTrack;
     g->lapCount = b;
-    g->unk_24A9 = b != 1;
+    g->multilap = b != 1;
 }
 
 // The three values' texts; both are inlined into updateMedalTexts. They are defined at the end of the file, the counts'
@@ -123,7 +123,7 @@ TrackSettingsScreen::TrackSettingsScreen() : MenuScreen(0x6d), unk_B4(0) {}
 
 void TrackSettingsScreen::leave(int arg) {
     if (unk_B4 != 0) {
-        TrackInfo* s = &raceTrack->unk_0004;
+        TrackInfo* s = &raceTrack->trackInfo;
         s->unk_0C = unk_BC->choice;
         s->isPlatform = unk_B8->choice;
         s->goldTime = unk_FC[0];
@@ -168,7 +168,7 @@ void TrackSettingsScreen::update(int arg) {
         Unk_020ba574_Ptr<MenuNode> n = t.ptr->getSelectedNode();
         id = n.ptr != 0 ? n->id : -1;
     }
-    TrackInfo* g = &raceTrack->unk_0004;
+    TrackInfo* g = &raceTrack->trackInfo;
     if (id == 0 && unk_F8 != unk_B8->choice) {
         showMedalRows();
         updateMedalTexts();
@@ -275,7 +275,7 @@ Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p) { return Unk_Ptr<MenuNode>(p); }
 
 void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    TrackInfo* g = &raceTrack->unk_0004;
+    TrackInfo* g = &raceTrack->trackInfo;
     TrackPiece* e = editorGridFindStart(editorGrid);
     unk_10B = (e != 0 && trackPieceIsMultilap(e)) ? 1 : 0;
     if (unk_10B == 0) {

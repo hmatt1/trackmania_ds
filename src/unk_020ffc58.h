@@ -12,7 +12,7 @@ struct RaceSetup {
     u8 unk_0C[4];
     s32 mode;  // See src/unk_02093890.cpp. Was unk_10.
     u8 unk_14[4];
-    s32 unk_18;  // src/unk_020986dc.cpp sets it
+    s32 authorTime;  // See src/unk_02093890.cpp. Was unk_18.
     u8 unk_1C[4];
     s32 environment;  // See src/unk_02093890.cpp. Was unk_20.
     s32 timeOfDay;  // See src/unk_02093890.cpp. Was unk_24.

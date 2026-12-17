@@ -71,7 +71,8 @@ struct RaceTrack {
     u8 unk_0000[0x5c];
     u32 pieceCount;  // See src/unk_ov002_021134b8.cpp. Was unk_005C.
     u8 pieces[0x23b4 - 0x60];  // See src/unk_ov002_021134b8.cpp (the pieces and the grid, as bytes). Was unk_0060.
-    u8 unk_23B4[0x24c4 - 0x23b4];
+    u8 maxDupIndex[127];  // See src/unk_ov002_021134b8.cpp. Was unk_23B4.
+    u8 unk_2433[0x24c4 - 0x2433];
     RaceTrack();
     ~RaceTrack();
 };
@@ -250,7 +251,7 @@ void NetworkFileTransfer::enter(int arg) {
         s32 n = p->trackNumber;
         TrackLoader* t = trackLoader;
         const char* env = raceSetupGetEnvironmentShortName(p);
-        trackLoaderListFiles(t, n, env, raceSetupGetDifficultyName(p), &files, q->pieceCount, q->pieces, q->unk_23B4);
+        trackLoaderListFiles(t, n, env, raceSetupGetDifficultyName(p), &files, q->pieceCount, q->pieces, q->maxDupIndex);
         for (int j = 0; j < files.size(); j++) {
             std::string s(files[j]);
             s.replace(0, 0, "graphics/");

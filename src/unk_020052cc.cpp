@@ -61,7 +61,7 @@ struct RaceTrack {
     u8 unk_2499[7];
     u8 pauseAllowed;
     u8 unk_24A1[3];
-    s32 unk_24A4;
+    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
     u8 unk_24A8[4];
     s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
@@ -104,7 +104,7 @@ struct Unk_02005a3c {
 
 struct TrackScene {
     u8 unk_00[0x9c];
-    Unk_02005a3c unk_9C;
+    Unk_02005a3c startModel;  // See src/unk_ov002_02120bf4.cpp. Was unk_9C.
 };
 
 struct SoundEffectNames {
@@ -275,7 +275,7 @@ void RaceState::restart(BOOL arg) {
         RaceHud* p = raceHud;
         if (arg) {
             playerManagerResetAll(p0bb4);
-            countdownRunning = p598->unk_24A4 == 0;
+            countdownRunning = p598->replayMode == 0;
             countdownStep = -1;
             raceHudRestart(p, countdownRunning);
         } else {
@@ -303,7 +303,7 @@ void RaceState::restart(BOOL arg) {
             raceTrackSetCurrentPiece(p598, raceTrackIndexOf(p598, elem), 0, 0);
             setRespawnPoint(&elem->position, elem->rotation, elem);
         }
-        if (p598->unk_24A4 == 2) {
+        if (p598->replayMode == 2) {
             countdownRunning = 0;
             playerManagerGetLocalPlayer(p0bb4)->reset();
             playerManagerStartAll(p0bb4);
@@ -316,7 +316,7 @@ void RaceState::restart(BOOL arg) {
         playerManagerGetLocalPlayer(p0bb4)->reset();
         playerManagerStartAll(p0bb4);
     }
-    if (p598->unk_24A4 == 0) {
+    if (p598->replayMode == 0) {
         carRumbleApplyOption(Unk_020a79ac_getInstance());
     }
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
@@ -337,7 +337,7 @@ void RaceState::update(int arg) {
     if (!pe54c0->isPressed(8)) {
         return;
     }
-    if (p598->unk_24A4 == 0) {
+    if (p598->replayMode == 0) {
         stateMachine->setNextState(0x50);
     }
 }
@@ -436,7 +436,7 @@ void RaceState::onCheckpoint(int index, int arg) {
         respawnPosition.y += vAdd.y;
         respawnPosition.z += vAdd.z;
     }
-    if (p598->unk_24A4 == 0) {
+    if (p598->replayMode == 0) {
         localPlayerPassCheckpoint(playerManagerGetLocalPlayer(playerManager), index, arg);
     }
 }
@@ -447,7 +447,7 @@ void RaceState::updateCountdown() {
         hudTimerStart(p->unk_128);
     }
     s32 n150 = p->raceTime;
-    Unk_02005a3c ref(trackScene->unk_9C);
+    Unk_02005a3c ref(trackScene->startModel);
     if (n150 > 0x2000) {
         if (ref.ptr != 0) {
             ref.ptr->unk_18->unk_04 = 13;

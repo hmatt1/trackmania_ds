@@ -2,7 +2,7 @@
 //
 // PlatformRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on RaceState
 // (src/unk_020052cc.cpp). Close to QuickRace (src/unk_020b0cb0.cpp): vf3 takes states 46 and 35, vf4 watches
-// raceTrack's unk_24A4 and counts unk_10 down from 100, then starts a fade (brightnessFade) and goes to
+// raceTrack's replayMode and counts unk_10 down from 100, then starts a fade (brightnessFade) and goes to
 // state 46 when the fade is over. vf8 counts its calls in restartCount except the first after state 35. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -21,7 +21,7 @@
 
 struct RaceTrack {
     u8 unk_0000[0x24a4];
-    s32 unk_24A4;
+    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };
 
 // src/unk_0209d598.cpp.
@@ -104,7 +104,7 @@ void PlatformRace::update(int arg) {
     players = playerManager;
     p = raceTrack;
     updateRace(p, arg);
-    if (p->unk_24A4 == 1) {
+    if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(players, 0);
         if (e->unk_D4->unk_16) {
             e->reset();
@@ -114,7 +114,7 @@ void PlatformRace::update(int arg) {
         RaceState::update(arg);
         return;
     }
-    if (p->unk_24A4 == 2 && inputDevice->isPressed(8)) {
+    if (p->replayMode == 2 && inputDevice->isPressed(8)) {
         fadingOut = 1;
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         finished = 0;

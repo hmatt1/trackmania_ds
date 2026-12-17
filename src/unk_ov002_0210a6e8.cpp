@@ -3,8 +3,8 @@
 // RoadPainter (0x2c bytes): the puzzle/track editor's road painter (src/unk_020986dc.cpp's TrackEditor::roadPainter).
 // While the stylus drags over the grid (roadPainterPaint, the new and the previous grid position) it lays road
 // pieces: the piece under the old position is replaced by the one that joins it to its neighbours in the direction
-// of the move, and a new piece goes under the new position. unk_02 is the first id of the chosen piece family (0:
-// the default family through the table data_ov002_0212b6a8), unk_03 the families allowed per environment.
+// of the move, and a new piece goes under the new position. family is the first id of the chosen piece family (0:
+// the default family through the table data_ov002_0212b6a8), allowedFamilies the families allowed per environment.
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 #include <nitro.h>
@@ -75,10 +75,10 @@ static const u8 data_ov002_0212b6a8[0x84] = {0, 1, 0, 3, 1, 1, 2};
 //   pieces along the stylus' path (each with an undo group); TrackEditor makes it in enter and resets it when the
 //   stylus is lifted. Was Unk_0209d25c_58.
 struct RoadPainter {
-    u8 unk_00;  // set: no previous position
-    u8 unk_01;  // set: the grid changed
-    u8 unk_02;  // the family's first piece id, 0 for the default family
-    u8 unk_03[3][10];  // the families allowed, per environment
+    u8 noPreviousPos;  // EVIDENCE: set by the reset (roadPainterReset); roadPainterPaint takes no direction from old while set, then clears it. Was unk_00.
+    u8 changed;  // EVIDENCE: roadPainterPaint sets it when it adds a piece; TrackEditor then marks the track modified on release. Was unk_01.
+    u8 family;  // EVIDENCE: roadPainterSetFamily: the chosen family's first piece id (0: the default family); the pieces laid are family + kind. Was unk_02.
+    u8 allowedFamilies[3][10];  // EVIDENCE: per environment, the piece ids roadPainterSetFamily accepts (rally: 45, 34). Was unk_03.
     EditorUndoEntry* unk_24;
     TrackPiece* unk_28;
 
@@ -95,35 +95,35 @@ void roadPainterSetFamily(RoadPainter* self, u8 family);
 }
 
 static inline void Unk_0209d25c_58_reset(RoadPainter* self) {
-    self->unk_00 = 1;
-    self->unk_01 = 0;
+    self->noPreviousPos = 1;
+    self->changed = 0;
     self->unk_28 = 0;
     self->unk_24 = 0;
 }
 
-RoadPainter::RoadPainter() : unk_00(1), unk_01(0), unk_24(0), unk_28(0) {
-    unk_02 = 0;
+RoadPainter::RoadPainter() : noPreviousPos(1), changed(0), unk_24(0), unk_28(0) {
+    family = 0;
     for (int i = 0; i < 10; i++) {
-        unk_03[0][i] = 0;
-        unk_03[1][i] = 0;
-        unk_03[2][i] = 0;
+        allowedFamilies[0][i] = 0;
+        allowedFamilies[1][i] = 0;
+        allowedFamilies[2][i] = 0;
     }
-    unk_03[2][0] = 45;
-    unk_03[2][1] = 34;
+    allowedFamilies[2][0] = 45;
+    allowedFamilies[2][1] = 34;
     Unk_0209d25c_58_reset(this);
 }
 
-// EVIDENCE: the piece family to paint with (unk_02): the chosen piece if it is one of the environment's allowed
-//   families (unk_03), else the default (0); TrackEditor::setEditMode(1) passes EditorUi's chosen piece. Was
+// EVIDENCE: the piece family to paint with (family): the chosen piece if it is one of the environment's allowed
+//   families (allowedFamilies), else the default (0); TrackEditor::setEditMode(1) passes EditorUi's chosen piece. Was
 //   func_ov002_0210ae80.
 void roadPainterSetFamily(RoadPainter* self, u8 family) {
-    self->unk_02 = 0;
+    self->family = 0;
     if (family == 0) {
         return;
     }
     for (int i = 0; i < 10; i++) {
-        if (family == self->unk_03[(u8)raceSetup->environment][i]) {
-            self->unk_02 = family;
+        if (family == self->allowedFamilies[(u8)raceSetup->environment][i]) {
+            self->family = family;
             return;
         }
     }
@@ -138,14 +138,14 @@ static inline void Unk_0209d25c_58_put(RoadPainter* self, EditorGrid* grid, Trac
             u16 k = editorGridNewUndoGroup(grid);
             roadPainterClearOverlaps(self, n);
             editorGridAddPiece(grid, n, 1, k);
-            self->unk_01 = 1;
+            self->changed = 1;
         } else {
             delete n;
         }
     } else {
         roadPainterClearOverlaps(self, n);
         editorGridAddPiece(grid, n, 1, 0);
-        self->unk_01 = 1;
+        self->changed = 1;
     }
 }
 
@@ -155,7 +155,7 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
     // REVISIT: dir declared before grid (register order).
     u8 dir = 0;
     EditorGrid* grid = editorGrid;
-    if (self->unk_00 == 0) {
+    if (self->noPreviousPos == 0) {
         if (pos->x < old->x) {
             dir = 2;
         } else if (pos->x > old->x) {
@@ -166,7 +166,7 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
             dir = 1;
         }
     }
-    self->unk_00 = 0;
+    self->noPreviousPos = 0;
     if (self->unk_28 != 0) {
         if (dir == 1 || dir == 4) {
             trackPieceRotate(self->unk_28, 0);
@@ -183,13 +183,13 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
                 u16 k = editorGridNewUndoGroup(grid);
                 editorGridRemovePiece(grid, e, 1, k);
                 editorGridAddPiece(grid, n, 1, k);
-                self->unk_01 = 1;
+                self->changed = 1;
             } else {
                 delete n;
             }
         } else {
             editorGridAddPiece(grid, n, 1, 0);
-            self->unk_01 = 1;
+            self->changed = 1;
         }
     }
     n = roadPainterMakeJoiningPiece(self, pos, 0);
@@ -197,8 +197,8 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
     if (n != 0) {
         Unk_0209d25c_58_put(self, grid, e, n);
     } else {
-        if (self->unk_02 != 0) {
-            n = new TrackPiece(self->unk_02, pos, 0);
+        if (self->family != 0) {
+            n = new TrackPiece(self->family, pos, 0);
         } else {
             n = new TrackPiece(2, pos, 0);
         }
@@ -210,7 +210,7 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
 }
 
 static inline u8 Unk_0209d25c_58_kind(RoadPainter* self, TrackPiece* p) {
-    u8 base = self->unk_02;
+    u8 base = self->family;
     if (base != 0) {
         return p->id - base;
     }
@@ -256,8 +256,8 @@ TrackPiece* roadPainterMakeJoiningPiece(RoadPainter* self, VecFx32* pos, int dir
             for (u8 k = 0; k < 4; k++) {
                 if (dirs == data_ov002_0212b688[r][k]) {
                     TrackPiece* n;
-                    if (self->unk_02 != 0) {
-                        u8 id = k + self->unk_02;
+                    if (self->family != 0) {
+                        u8 id = k + self->family;
                         n = new TrackPiece(id, pos, r);
                     } else {
                         n = new TrackPiece(data_ov002_0212b698[k], pos, r);
@@ -278,7 +278,7 @@ BOOL roadPainterIsSamePiece(RoadPainter* self, TrackPiece* a, TrackPiece* b) {
     if (a->id != b->id) {
         return FALSE;
     }
-    u8 base = self->unk_02;
+    u8 base = self->family;
     BOOL straight;
     if (base != 0) {
         straight = a->id - base == 0;
@@ -305,7 +305,7 @@ BOOL roadPainterIsSamePiece(RoadPainter* self, TrackPiece* a, TrackPiece* b) {
     return a->rotation == b->rotation;
 }
 
-// EVIDENCE: forgets the previous position and the changed flag (unk_00 = 1, unk_01 = 0); TrackEditor calls it on
+// EVIDENCE: forgets the previous position and the changed flag (noPreviousPos = 1, changed = 0); TrackEditor calls it on
 //   release, restart and when leaving draw mode. Was func_ov002_0210a774.
 void roadPainterReset(RoadPainter* self) {
     Unk_0209d25c_58_reset(self);

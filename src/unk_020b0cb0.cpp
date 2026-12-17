@@ -1,7 +1,7 @@
 // 0x020b0cb0..0x020b1070 (.text), 0x020e2e8c..0x020e2ec0 (.data): one translation unit, ARM.
 //
 // QuickRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x59), on RaceState
-// (src/unk_020052cc.cpp). vf3 takes states 47, 35 and 88; vf4 watches raceTrack's unk_24A4 (1 or 2) and
+// (src/unk_020052cc.cpp). vf3 takes states 47, 35 and 88; vf4 watches raceTrack's replayMode (1 or 2) and
 // counts unk_10 down from 100 before going to state 47. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -30,7 +30,7 @@ struct RaceTrack {
     u8 unk_0000[0x58];
     Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 unk_24A4;
+    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };
 
 // src/unk_0209d598.cpp.
@@ -95,7 +95,7 @@ void QuickRace::enter(int arg) {
 void QuickRace::update(int arg) {
     RaceTrack* p = raceTrack;
     updateRace(p, arg);
-    if (p->unk_24A4 == 1) {
+    if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(playerManager, 3);
         if (e->unk_D4->unk_16) {
             e->reset();
@@ -105,7 +105,7 @@ void QuickRace::update(int arg) {
         RaceState::update(arg);
         return;
     }
-    if (p->unk_24A4 == 2) {
+    if (p->replayMode == 2) {
         Input* in = inputDevice;
         if (in->isPressed(unk_22 ? 0x400 : 0x40)) {
             playerManagerGetGhost(playerManager, 3)->reset();

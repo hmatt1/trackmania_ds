@@ -57,7 +57,7 @@ extern "C" TrackPieceCatalog* trackPieceCatalog;
 
 struct RaceTrack {
     u8 unk_00[0x24a4];
-    u32 unk_24A4;
+    u32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };
 extern "C" RaceTrack* raceTrack;
 
@@ -215,15 +215,15 @@ struct TrackScene {
     RefPtr<Visual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
     std::vector<Unk_027e0bb8_E04> unk_04;  // NOTE: 12 entries set to 0..11 by trackSceneLoad (as surfaces); nothing reads it
     std::vector<u32> surfaces;  // EVIDENCE: 12 surface numbers (0..11, trackSceneLoad); trackSceneGetSurface reads them. Was unk_10.
-    FxColor unk_1C;
-    FxColor unk_2C;
-    FxColor unk_3C;
-    FxColor unk_4C;
-    FxColor unk_5C;
-    FxColor unk_6C;
-    FxColor unk_7C;
-    FxColor unk_8C;
-    RefPtr<Unk_027e0bb8_9C> unk_9C;
+    FxColor fogColor;  // EVIDENCE: the fog colour (trackSceneSetLights: graphicsManager setFog); config/tracks entry's numbers 0..2. Was unk_1C.
+    FxColor material0Ambient;  // EVIDENCE: setMaterialColors(0, ...)'s ambient (GraphicsManager::materialAmbient[0]); numbers 3..5. Was unk_2C.
+    FxColor material0Diffuse;  // EVIDENCE: setMaterialColors(0, ...)'s diffuse (materialDiffuse[0]); numbers 6..8; FineSmokeEmitter tints by it. Was unk_3C.
+    FxColor material0Specular;  // EVIDENCE: setMaterialColors(0, ...)'s specular (materialSpecular[0]); numbers 9..11. Was unk_4C.
+    FxColor unk_5C;  // NOTE: config/tracks entry's numbers 12..14; nothing here reads it
+    FxColor material1Ambient;  // EVIDENCE: setMaterialColors(1, ...)'s ambient (materialAmbient[1]); numbers 15..17. Was unk_6C.
+    FxColor material1Diffuse;  // EVIDENCE: setMaterialColors(1, ...)'s diffuse (materialDiffuse[1]); numbers 18..20. Was unk_7C.
+    FxColor material1Specular;  // EVIDENCE: setMaterialColors(1, ...)'s specular (materialSpecular[1]); numbers 21..23. Was unk_8C.
+    RefPtr<Unk_027e0bb8_9C> startModel;  // EVIDENCE: the start piece's model (trackSceneSetStartModel; RaceState::updateCountdown lights its VisualShader per countdown step). Was unk_9C.
     RefPtr<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
     Unk_027e0bb8_Vec unk_A4;
     Unk_02005a3c backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
@@ -233,7 +233,7 @@ struct TrackScene {
     MtxFx43 startMatrix;
     fx32 skyAngle;  // EVIDENCE: the sky's Y turn; trackSceneUpdateSky adds skySpinSpeed and wraps at 0x6488 (2 pi). Was unk_F4.
     fx32 skySpinSpeed;  // EVIDENCE: config/tracks entry's 25th number * 0x29, added to skyAngle each frame. Was unk_F8.
-    u32 unk_FC;  // NOTE: random 0..2 in modes 1 and 8; picks "balloon"/"balloonF"/"balloonFB" piece models
+    u32 balloonVariant;  // EVIDENCE: random 0..2 in modes 1 and 8 (trackSceneLoadConfig); trackPieceSetPosition picks "balloon"/"balloonF"/"balloonFB" (and the "zeppelin" ones) by it. Was unk_FC.
     NameId<GeneralNames> unk_100;
 
     TrackScene();
@@ -292,15 +292,15 @@ static inline MtxFx43* mtxOf(Visual3d* v) {
 
 // EVIDENCE: see the class. Was Unk_027e0bb8::Unk_027e0bb8.
 TrackScene::TrackScene()
-    : unk_1C(0xe14, 0xd9a, 0xfd7, FX32_ONE),
-      unk_2C(0xe14, 0xd9a, 0xfd7, FX32_ONE),
-      unk_3C(0xe14, 0xd9a, 0xfd7, FX32_ONE),
-      unk_4C(0xe14, 0xd9a, 0xfd7, FX32_ONE),
+    : fogColor(0xe14, 0xd9a, 0xfd7, FX32_ONE),
+      material0Ambient(0xe14, 0xd9a, 0xfd7, FX32_ONE),
+      material0Diffuse(0xe14, 0xd9a, 0xfd7, FX32_ONE),
+      material0Specular(0xe14, 0xd9a, 0xfd7, FX32_ONE),
       groundParticles(0),
       unk_A4(0, FX32_ONE, 0),
       skyAngle(0),
       skySpinSpeed(1),
-      unk_FC(0) {
+      balloonVariant(0) {
     MTX_Identity43(&startMatrix);
     trackSceneLoadConfig(this);
 }
@@ -420,9 +420,9 @@ extern "C" void trackSceneSetLights(TrackScene* self) {
     gfx->setLight(2, (const VecFx32*)&dir1, &FxColor());
     gfx->setLight(3, (const VecFx32*)&dir1, &FxColor());
 
-    gfx->setMaterialColors(0, 3, self->unk_2C, self->unk_3C, self->unk_4C);
-    gfx->setMaterialColors(1, 12, self->unk_6C, self->unk_7C, self->unk_8C);
-    gfx->setFog(1, self->unk_1C, 1, 0x60);
+    gfx->setMaterialColors(0, 3, self->material0Ambient, self->material0Diffuse, self->material0Specular);
+    gfx->setMaterialColors(1, 12, self->material1Ambient, self->material1Diffuse, self->material1Specular);
+    gfx->setFog(1, self->fogColor, 1, 0x60);
 }
 
 extern "C" void func_ov002_02122338(TrackScene*) {
@@ -576,55 +576,55 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
         for (LuaRef key = tracks.first(); !key.isNilType(); key = tracks.next(key)) {
             LuaRef val = tracks.get(key);
             if (NameId<GeneralNames>(key.toString()) == NameId<GeneralNames>(trackName)) {
-                self->unk_1C.unk_00 = val.getNumber(0);
-                self->unk_1C.unk_04 = val.getNumber(1);
-                self->unk_1C.unk_08 = val.getNumber(2);
-                self->unk_2C.unk_00 = val.getNumber(3);
-                self->unk_2C.unk_04 = val.getNumber(4);
-                self->unk_2C.unk_08 = val.getNumber(5);
-                self->unk_3C.unk_00 = val.getNumber(6);
-                self->unk_3C.unk_04 = val.getNumber(7);
-                self->unk_3C.unk_08 = val.getNumber(8);
-                self->unk_4C.unk_00 = val.getNumber(9);
-                self->unk_4C.unk_04 = val.getNumber(10);
-                self->unk_4C.unk_08 = val.getNumber(11);
+                self->fogColor.unk_00 = val.getNumber(0);
+                self->fogColor.unk_04 = val.getNumber(1);
+                self->fogColor.unk_08 = val.getNumber(2);
+                self->material0Ambient.unk_00 = val.getNumber(3);
+                self->material0Ambient.unk_04 = val.getNumber(4);
+                self->material0Ambient.unk_08 = val.getNumber(5);
+                self->material0Diffuse.unk_00 = val.getNumber(6);
+                self->material0Diffuse.unk_04 = val.getNumber(7);
+                self->material0Diffuse.unk_08 = val.getNumber(8);
+                self->material0Specular.unk_00 = val.getNumber(9);
+                self->material0Specular.unk_04 = val.getNumber(10);
+                self->material0Specular.unk_08 = val.getNumber(11);
                 self->unk_5C.unk_00 = val.getNumber(12);
                 self->unk_5C.unk_04 = val.getNumber(13);
                 self->unk_5C.unk_08 = val.getNumber(14);
-                self->unk_6C.unk_00 = val.getNumber(15);
-                self->unk_6C.unk_04 = val.getNumber(16);
-                self->unk_6C.unk_08 = val.getNumber(17);
-                self->unk_7C.unk_00 = val.getNumber(18);
-                self->unk_7C.unk_04 = val.getNumber(19);
-                self->unk_7C.unk_08 = val.getNumber(20);
-                self->unk_8C.unk_00 = val.getNumber(21);
-                self->unk_8C.unk_04 = val.getNumber(22);
-                self->unk_8C.unk_08 = val.getNumber(23);
+                self->material1Ambient.unk_00 = val.getNumber(15);
+                self->material1Ambient.unk_04 = val.getNumber(16);
+                self->material1Ambient.unk_08 = val.getNumber(17);
+                self->material1Diffuse.unk_00 = val.getNumber(18);
+                self->material1Diffuse.unk_04 = val.getNumber(19);
+                self->material1Diffuse.unk_08 = val.getNumber(20);
+                self->material1Specular.unk_00 = val.getNumber(21);
+                self->material1Specular.unk_04 = val.getNumber(22);
+                self->material1Specular.unk_08 = val.getNumber(23);
                 self->skySpinSpeed = FX_Mul(val.getNumber(24), 0x29);
                 self->skyAngle = val.getNumber(25);
             }
         }
     }
     if (cfg->mode == 1 || cfg->mode == 8) {
-        self->unk_FC = (u32)application->random.next() % 3;
+        self->balloonVariant = (u32)application->random.next() % 3;
     }
 }
 
 // EVIDENCE: keeps q, the start piece's model (getModel of raceTrack's startPiece; the editor passes its start piece's)
-//   in unk_9C and gives it a VisualShader (13, 0, 0 when raceTrack->unk_24A4 is 0). Was func_ov002_02120d64.
+//   in startModel and gives it a VisualShader (13, 0, 0 when raceTrack->replayMode is 0). Was func_ov002_02120d64.
 extern "C" void trackSceneSetStartModel(TrackScene* self, Unk_027e0bb8_9C* q) {
-    self->unk_9C = q;
-    if (self->unk_9C != 0) {
-        if (self->unk_9C->unk_18 == 0) {
-            delete self->unk_9C->unk_0C;
-            self->unk_9C->unk_0C = 0;
+    self->startModel = q;
+    if (self->startModel != 0) {
+        if (self->startModel->unk_18 == 0) {
+            delete self->startModel->unk_0C;
+            self->startModel->unk_0C = 0;
             VisualShader* p = new VisualShader();
-            self->unk_9C->setUnk18(p);
+            self->startModel->setUnk18(p);
         }
-        if (raceTrack->unk_24A4 == 0) {
-            self->unk_9C->unk_18->unk_04 = 13;
-            self->unk_9C->unk_18->unk_05 = 0;
-            self->unk_9C->unk_18->unk_06 = 0;
+        if (raceTrack->replayMode == 0) {
+            self->startModel->unk_18->unk_04 = 13;
+            self->startModel->unk_18->unk_05 = 0;
+            self->startModel->unk_18->unk_06 = 0;
         }
     }
 }

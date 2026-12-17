@@ -39,10 +39,10 @@ struct Unk_ov002_0212e598_58 {
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo unk_0004;
+    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
     Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 unk_24A4;
+    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };
 
 struct CarAudio {
@@ -523,7 +523,7 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
 void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> a) {
     Unk_Vec2 text = data_020ffd38;
     Unk_Vec2 icon = data_020ffd30;
-    TrackInfo* r = &raceTrack->unk_0004;
+    TrackInfo* r = &raceTrack->trackInfo;
     UiFactory* m = uiFactory;
     if (r->isPlatform == 1) {
         text.x += 0x28000;
@@ -659,13 +659,13 @@ s32 RaceResultScreen::getRaceMedal() {
     PlayerManager* pl = playerManager;
     bronze = (s32)0xf423f001;
     if (raceSetup->difficulty == 6) {
-        TrackInfo r = raceTrack->unk_0004;
+        TrackInfo r = raceTrack->trackInfo;
         author = r.authorTime;
         gold = r.goldTime;
         silver = r.silverTime;
         bronze = r.bronzeTime;
     } else {
-        TrackInfo r = raceTrack->unk_0004;
+        TrackInfo r = raceTrack->trackInfo;
         author = r.authorTime;
         if (pl->unk_28 > 2 && playerManagerGetGhost(pl, 2)->unk_D4 != 0) {
             gold = playerManagerGetGhost(pl, 2)->unk_D4->unk_B0;
@@ -883,11 +883,11 @@ void RaceResultScreen::saveRecord() {
             best = rec->recordPuzzleTime(s->difficulty, (u8)s->trackNumber, time);
         } else if (mode == 6) {
             RaceTrack* r = raceTrack;
-            TrackInfo* e = &r->unk_0004;
+            TrackInfo* e = &r->trackInfo;
             if (e->isPlatform == 0) {
-                if (s->unk_18 == 0 || s->unk_18 > time) {
-                    r->unk_0004.setAuthorTime(time);
-                    raceSetup->unk_18 = time;
+                if (s->authorTime == 0 || s->authorTime > time) {
+                    r->trackInfo.setAuthorTime(time);
+                    raceSetup->authorTime = time;
                     best = TRUE;
                 }
             } else {
@@ -925,7 +925,7 @@ void RaceResultScreen::startReplay() {
             playerManagerGetGhost(pl, replayGhost)->reset();
             playerManagerGetGhost(pl, replayGhost)->setActive(1);
             raceTrackSetFollowedPlayer(r, replayGhost + 1);
-            r->unk_24A4 = 1;
+            r->replayMode = 1;
             raceTrackResetWithHud(r);
             playerManagerStartAll(pl);
             cameraManagerGetCamera(x, 1)->vf6();
@@ -977,7 +977,7 @@ void RaceModeResultScreen::leave(int arg) {
         playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
     playerManagerGetLocalPlayer(pl)->setActive(1);
-    r->unk_24A4 = 0;
+    r->replayMode = 0;
     raceTrackSetFollowedPlayer(r, 0);
     switch (selected) {
     case 0:
@@ -1008,7 +1008,7 @@ void RaceModeResultScreen::leave(int arg) {
         playerManagerGetGhost(pl, replayGhost)->reset();
         playerManagerGetGhost(pl, replayGhost)->setActive(1);
         playerManagerGetLocalPlayer(pl)->setActive(0);
-        r->unk_24A4 = 2;
+        r->replayMode = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
         raceTrackResetWithHud(r);
         replayChosen = 1;
@@ -1053,7 +1053,7 @@ void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
 }
 
 void PuzzleResultScreen::leave(int arg) {
-    raceTrack->unk_24A4 = 0;
+    raceTrack->replayMode = 0;
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
     if (replayGhost < pl->unk_28) {
@@ -1096,7 +1096,7 @@ void PuzzleResultScreen::leave(int arg) {
         playerManagerGetGhost(pl, replayGhost)->reset();
         playerManagerGetGhost(pl, replayGhost)->setActive(1);
         playerManagerGetLocalPlayer(pl)->setActive(0);
-        r2->unk_24A4 = 2;
+        r2->replayMode = 2;
         raceTrackSetFollowedPlayer(r2, replayGhost + 1);
         raceTrackResetWithHud(r2);
         replayChosen = 1;
@@ -1147,7 +1147,7 @@ void PlatformResultScreen::leave(int arg) {
     }
     playerManagerGetLocalPlayer(pl)->setActive(1);
     RaceTrack* r = raceTrack;
-    r->unk_24A4 = 0;
+    r->replayMode = 0;
     raceTrackSetFollowedPlayer(r, 0);
     switch (selected) {
     case 0:
@@ -1171,7 +1171,7 @@ void PlatformResultScreen::leave(int arg) {
         playerManagerGetLocalPlayer(pl)->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
         playerManagerGetGhost(pl, replayGhost)->setActive(1);
-        r->unk_24A4 = 2;
+        r->replayMode = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
         raceTrackResetWithHud(r);
         replayChosen = 1;
@@ -1202,13 +1202,13 @@ void QuickRaceResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
     if (arg == 82) {
-        r->unk_24A4 = 1;
+        r->replayMode = 1;
     } else {
         if (replayGhost < pl->unk_28) {
             playerManagerGetGhost(pl, replayGhost)->setActive(0);
         }
         playerManagerGetLocalPlayer(pl)->setActive(1);
-        r->unk_24A4 = 0;
+        r->replayMode = 0;
         raceTrackSetFollowedPlayer(r, 0);
     }
     switch (selected) {
@@ -1231,7 +1231,7 @@ void QuickRaceResultScreen::leave(int arg) {
         pl->players[0]->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
         playerManagerGetGhost(pl, replayGhost)->setActive(1);
-        r->unk_24A4 = 2;
+        r->replayMode = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
         raceTrackResetWithHud(r);
         replayChosen = 1;
