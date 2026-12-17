@@ -502,6 +502,24 @@ Commit `92fa0f9` alone gets two things wrong for this game:
 
 ## Next
 
+Since 2026-12-16 the whole ARM9 binary (main, ITCM, DTCM, the four overlays) is built from source: `ninja check`
+gives the ROM's SHA-1 with nothing copied from it, and objdiff gives 100% of the code (7381 functions, 589 units).
+objdiff's "matched data" figure is lower because it pairs data by name (`@stringBase0`, `@1234` against dsd's
+`data_...`), not because bytes differ: `ninja check` compares every byte.
+
+What is left is understanding the code:
+
+1. **Names.** About 97% of the game's own code bytes (main, overlays 2 and 3) still have placeholder names
+   (`Unk_<address>`, `func_<address>`, `vf<slot>`, `unk_<offset>`, `data_<address>`). The rule of "Names in `src/`"
+   below holds: a name says what something is only where the code or a recording shows it. Each name given
+   carries an `// EVIDENCE:` comment at its definition with what shows it (strings, Lua bindings, callers,
+   workbench sessions) and the placeholder it replaces, so the address can still be found with `grep`.
+2. **`REVISIT:` notes** (about 850 in 260 files): stand-in shapes, guessed types, object boundaries picked by
+   best fit. `grep -rn "REVISIT:" src --include=*.cpp --include=*.h`.
+3. **objdiff's data figure**: name the string pools and compiler-named data so objdiff pairs them.
+
+## Notes from the first units (2026-11-28 .. 2026-12-01)
+
 The auto matcher's open addresses are all decided, and the names are in `symbols.txt`
 (`docs/2026-11-28_matcher_open_addresses.md` has the evidence for each).
 
