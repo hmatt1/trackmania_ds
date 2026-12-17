@@ -44,8 +44,8 @@ extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
-void func_ov002_0211b320(Unk_0212e5c0* p);
-void func_ov002_0211b3b0(Unk_0212e5c0* p);
+void raceHudHideBottom(RaceHud* p);
+void raceHudShowBottom(RaceHud* p);
 void func_ov002_02115bac(RaceTrack* p);
 void playerManagerStartAll(PlayerManager* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
@@ -73,17 +73,17 @@ void Unk_020b104c::enter(int arg) {
     unk_46 = 0;
     if (arg == 47) {
         restart(TRUE);
-        func_ov002_0211b3b0(data_ov002_0212e5c0);
+        raceHudShowBottom(raceHud);
     } else if (arg == 35) {
         RaceState::enter(arg);
-        func_ov002_0211b320(data_ov002_0212e5c0);
+        raceHudHideBottom(raceHud);
         stateMachine->setNextState(88);
         u8 saved = countdownRunning;
         countdownRunning = 0;
         raceTrack->state->vf4(0);
         countdownRunning = saved;
     } else if (arg == 88) {
-        func_ov002_0211b3b0(data_ov002_0212e5c0);
+        raceHudShowBottom(raceHud);
         recordingManager->func_0209d79c(0, 0);
     }
 }
@@ -111,7 +111,7 @@ void Unk_020b104c::update(int arg) {
         }
         if (in->vf4(8)) {
             finished = 0;
-            func_ov002_0211b320(data_ov002_0212e5c0);
+            raceHudHideBottom(raceHud);
             stateMachine->setNextState(47);
             return;
         }
@@ -120,11 +120,11 @@ void Unk_020b104c::update(int arg) {
         updateCountdown();
     }
     if (finished) {
-        Unk_0212e5c0* race = data_ov002_0212e5c0;
+        RaceHud* race = raceHud;
         if (!unk_46) {
             Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
-            e->setFinishTime(race->unk_150);
+            e->setFinishTime(race->raceTime);
             unk_46 = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);
@@ -134,7 +134,7 @@ void Unk_020b104c::update(int arg) {
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current == this) {
             unk_23 = 1;
-            func_ov002_0211b320(data_ov002_0212e5c0);
+            raceHudHideBottom(raceHud);
             stateMachine->setNextState(47);
             finished = 0;
         }

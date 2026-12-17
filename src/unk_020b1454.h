@@ -1,4 +1,4 @@
-// The race object's HUD parts (data_ov002_0212e5c0 + 0x2c, 0x04, 0x3c and 0x1ac): src/unk_020b1454.cpp,
+// The race object's HUD parts (raceHud + 0x2c, 0x04, 0x3c and 0x1ac): src/unk_020b1454.cpp,
 // src/unk_020b179c.cpp, src/unk_020b1e1c.cpp and src/unk_020b223c.cpp. No instruction-mode pragmas: the including
 // file chooses.
 #ifndef UNK_020B1454_H
@@ -10,18 +10,18 @@
 #include "unk_0208a960.h"
 #include "unk_02070894.h"
 
-struct Unk_0212e5c0;
+struct RaceHud;
 
 // A counter of overlay 2's (84 bytes; as in src/unk_020c6010.cpp).
-struct Unk_ov002_0210f04c {
+struct HudTimer {
     u8 unk_00[0x54];
 
-    Unk_ov002_0210f04c();
-    ~Unk_ov002_0210f04c();
-    void func_0210e9ac(s32 v);
-    void func_0210eb34(u8 show);
-    void func_0210ec5c();
-    void func_0210ed60(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    HudTimer();
+    ~HudTimer();
+    void update(s32 v);
+    void setShown(u8 show);
+    void removeSprites();
+    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
 };
 
 // Three digit sprites (race + 0x2c).
@@ -87,9 +87,9 @@ struct Unk_020b2548 {
     u8 unk_00;
     u8 unk_01;
     Unk_Ptr<Unk_0208fd8c> unk_04;
-    Unk_ov002_0210f04c unk_08;
+    HudTimer unk_08;
     Unk_Ptr<Unk_0208fd8c> unk_5C;
-    Unk_ov002_0210f04c unk_60;
+    HudTimer unk_60;
 
     Unk_020b2548();
     ~Unk_020b2548();
@@ -102,8 +102,8 @@ struct Unk_020b2548 {
 
 // The race object's two layers (unk_6F4, unk_6F8).
 extern "C" {
-Unk_Ptr<Unk_02090a08> func_020b218c(Unk_0212e5c0* p);
-Unk_Ptr<Unk_02090a08> func_020b21ac(Unk_0212e5c0* p);
+Unk_Ptr<Unk_02090a08> func_020b218c(RaceHud* p);
+Unk_Ptr<Unk_02090a08> func_020b21ac(RaceHud* p);
 }
 
 #endif

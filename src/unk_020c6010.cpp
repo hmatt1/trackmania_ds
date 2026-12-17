@@ -35,21 +35,21 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
-void func_ov002_0211a91c(Unk_0212e5c0* p, int v);
+void func_ov002_0211a91c(RaceHud* p, int v);
 }
 
 // A counter of overlay 2's (84 bytes; its functions are overlay 2's: 0x0210f04c constructs it, 0x0210efa0 destroys
 // it).
-struct Unk_ov002_0210f04c {
+struct HudTimer {
     u8 unk_00[0x54];
 
-    Unk_ov002_0210f04c();
-    ~Unk_ov002_0210f04c();
-    void func_0210e8e0(s32 v);
-    void func_0210e918(int v);
-    void func_0210eb34(u8 show);
-    void func_0210ec5c();
-    void func_0210ed60(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    HudTimer();
+    ~HudTimer();
+    void setTime(s32 v);
+    void setDashes(int v);
+    void setShown(u8 show);
+    void removeSprites();
+    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
 };
 
 // ---- the unit ----
@@ -57,8 +57,8 @@ struct Unk_ov002_0210f04c {
 struct Unk_020c6ffc {
     Unk_Ptr<Unk_02090a08> unk_00;
     Unk_Ptr<Unk_02090a08> unk_04;
-    Unk_ov002_0210f04c unk_08[4];
-    Unk_ov002_0210f04c unk_158;
+    HudTimer unk_08[4];
+    HudTimer unk_158;
     Unk_Ptr<Unk_0208fd8c> unk_1AC[4];
     Unk_Ptr<Unk_0208fd8c> unk_1BC;
     Unk_Ptr<Unk_0208fd8c> unk_1C0;
@@ -92,8 +92,8 @@ struct Unk_020c6ffc {
 
     void setLimit(s32 v) {
         unk_1FC = v;
-        unk_158.func_0210e8e0(unk_1FC);
-        unk_158.func_0210eb34(unk_1F9);
+        unk_158.setTime(unk_1FC);
+        unk_158.setShown(unk_1F9);
     }
     void updatePoints();
 };
@@ -163,8 +163,8 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
         step = 0x16000;
     }
     for (int i = 0; i < unk_1D4; i++) {
-        unk_08[i].func_0210ed60(pos, 1, 0, 0, 0, 1);
-        unk_08[i].func_0210e918(1);
+        unk_08[i].createSprites(pos, 1, 0, 0, 0, 1);
+        unk_08[i].setDashes(1);
         unk_1AC[i] = func_02090fa4(fonts, data_020f3618->func_02041104(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
         unk_1AC[i]->func_0208c494(i == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
         unk_04->func_0209073c(func_0208f868(unk_1AC[i].ptr));
@@ -183,7 +183,7 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
     } else {
         unk_1BC = func_02091010(fonts, "TimeRemainingText", 0xaa000, 0x44000, 0, 2, 0, 0xfc000);
         unk_04->func_0209073c(func_0208f868(unk_1BC.ptr));
-        unk_158.func_0210ed60(Unk_Vec2(0xae000, 0x46000), 1, 0, 0, 0, 1);
+        unk_158.createSprites(Unk_Vec2(0xae000, 0x46000), 1, 0, 0, 0, 1);
         setLimit(unk_1FC);
     }
     s32 w;
@@ -214,9 +214,9 @@ void Unk_020c6ffc::func_020c6468() {
     unk_00 = 0;
     unk_04 = 0;
     for (int i = 0; i < 4; i++) {
-        unk_08[i].func_0210ec5c();
+        unk_08[i].removeSprites();
     }
-    unk_158.func_0210ec5c();
+    unk_158.removeSprites();
     for (int i = 0; i < 4; i++) {
         unk_1AC[i] = 0;
     }
@@ -244,9 +244,9 @@ void Unk_020c6ffc::func_020c6438() {
 
 void Unk_020c6ffc::func_020c63b4() {
     for (int i = 0; i < unk_1D4; i++) {
-        unk_08[i].func_0210e8e0(unk_1D8[i]);
+        unk_08[i].setTime(unk_1D8[i]);
         if (unk_1D8[i] != 0 && unk_1D8[i] < data_020f3618->func_02040064()) {
-            unk_08[i].func_0210e918(0);
+            unk_08[i].setDashes(0);
         }
     }
 }
@@ -273,7 +273,7 @@ void Unk_020c6ffc::func_020c6260() {
         return;
     }
     for (int i = 0; i < unk_1D4; i++) {
-        unk_08[i].func_0210eb34(1);
+        unk_08[i].setShown(1);
         if (unk_1AC[i].ptr != 0) {
             unk_1AC[i]->func_0208c4d8(1);
         }
@@ -286,7 +286,7 @@ void Unk_020c6ffc::func_020c6260() {
 
 void Unk_020c6ffc::func_020c6168() {
     for (int i = 0; i < unk_1D4; i++) {
-        unk_08[i].func_0210eb34(0);
+        unk_08[i].setShown(0);
         if (unk_1AC[i].ptr != 0) {
             unk_1AC[i]->func_0208c4d8(0);
         }
@@ -309,8 +309,8 @@ void Unk_020c6ffc::func_020c6168() {
     if (unk_1CC[1].ptr != 0) {
         unk_1CC[1]->unk_10 = 0;
     }
-    func_ov002_0211a91c(data_ov002_0212e5c0, 0);
-    unk_158.func_0210eb34(0);
+    func_ov002_0211a91c(raceHud, 0);
+    unk_158.setShown(0);
     unk_1F9 = 0;
 }
 
@@ -341,7 +341,7 @@ void Unk_020c6ffc::func_020c6010(fx32 v) {
         unk_1CC[1]->setUnk46(n % 10);
         unk_1CC[1]->unk_10 = 1;
     }
-    func_ov002_0211a91c(data_ov002_0212e5c0, 1);
+    func_ov002_0211a91c(raceHud, 1);
 }
 
 #include <nitro/codereset.h>

@@ -1,6 +1,6 @@
 // 0x020b7f00..0x020b870c (.text), 0x020e30c0..0x020e30e8 (.data): one translation unit, Thumb.
 //
-// Unk_020b86ec: the object at data_ov002_0212e5c0's unk_264 (overlay 2 calls these functions; the race result
+// Unk_020b86ec: the object at raceHud's unk_264 (overlay 2 calls these functions; the race result
 // screens read unk_04 through func_020b7f80). func_020b81cc makes six texts: "Retries" and a number (unk_04, "%d"),
 // "TargetText" and a number (unk_08, "--" for 0xff), "BestTriesText" and a number (unk_0C, "--" for 0xff), on the
 // layer race->unk_6F4 or, for 1, unk_6F8. unk_10 and unk_14 count down and blink the texts while they do.
@@ -25,8 +25,8 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 // The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
-Unk_Ptr<Unk_02090a08> func_020b218c(Unk_0212e5c0* p);
-Unk_Ptr<Unk_02090a08> func_020b21ac(Unk_0212e5c0* p);
+Unk_Ptr<Unk_02090a08> func_020b218c(RaceHud* p);
+Unk_Ptr<Unk_02090a08> func_020b21ac(RaceHud* p);
 }
 
 // ---- the unit (src/unk_020b7f00.h) ----
@@ -43,7 +43,7 @@ void Unk_020b86ec::func_020b81cc(int mode) {
     // REVISIT: the condition as a select into a bool: the ROM computes it (0/1 in r0) before the ternary's
     // temporaries' flags are cleared; `mode == 1` written in the ternary or in a plain bool is tested after them.
     bool second = mode == 1 ? true : false;
-    Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(data_ov002_0212e5c0) : func_020b218c(data_ov002_0212e5c0);
+    Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
     unk_18 = func_02091010(fonts, "Retries", 0x80000, 0x4b000, 0, 1, 0, 0xfc000);
     layer->func_0209073c(func_0208f868(unk_18.ptr));
     unk_1C = func_02090fa4(fonts, "", 0x80000, 0x63000, 2, 1, 0, 0xfc000);

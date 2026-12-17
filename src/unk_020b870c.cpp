@@ -35,9 +35,9 @@ extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
-void func_ov002_0211b318(Unk_0212e5c0* p, u32 i);
-void func_ov002_0211b320(Unk_0212e5c0* p);
-void func_ov002_0211b3b0(Unk_0212e5c0* p);
+void raceHudSetGhostChoice(RaceHud* p, u32 i);
+void raceHudHideBottom(RaceHud* p);
+void raceHudShowBottom(RaceHud* p);
 void func_ov002_02115bac(RaceTrack* p);
 void playerManagerStartAll(PlayerManager* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
@@ -70,10 +70,10 @@ void Unk_020b8ad0::enter(int arg) {
     unk_23 = 1;
     unk_4D = 0;
     unk_4E = 0;
-    func_ov002_0211b318(data_ov002_0212e5c0, 0);
+    raceHudSetGhostChoice(raceHud, 0);
     if (arg == 46) {
         restart(TRUE);
-        func_ov002_0211b3b0(data_ov002_0212e5c0);
+        raceHudShowBottom(raceHud);
     } else if (arg == 35) {
         RaceState::enter(arg);
         unk_4C = 1;
@@ -91,7 +91,7 @@ void Unk_020b8ad0::update(int arg) {
     if (unk_4E) {
         if (!data_020ffc44->unk_1D) {
             unk_4E = 0;
-            func_ov002_0211b320(data_ov002_0212e5c0);
+            raceHudHideBottom(raceHud);
             stateMachine->setNextState(46);
         }
         return;
@@ -121,11 +121,11 @@ void Unk_020b8ad0::update(int arg) {
         updateCountdown();
     }
     if (finished) {
-        Unk_0212e5c0* race = data_ov002_0212e5c0;
+        RaceHud* race = raceHud;
         if (!unk_4D) {
             Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
-            e->setFinishTime(race->unk_150);
+            e->setFinishTime(race->raceTime);
             unk_4D = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);

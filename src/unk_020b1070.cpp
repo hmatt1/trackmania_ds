@@ -1,6 +1,6 @@
 // 0x020b1070..0x020b1454 (.text), 0x020e2ec0..0x020e2f00 (.data): one translation unit, ARM.
 //
-// Unk_020b1410, on overlay 2's Unk_ov002_0212426c (src/unk_ov002_0212426c.h): one of the two kinds of the puzzle
+// Unk_020b1410, on overlay 2's PuzzleTestDrive (src/unk_ov002_0212426c.h): one of the two kinds of the puzzle
 // editor's unk_54 (0x0209c474 creates it). vf4 counts unk_10 down like Unk_020b104c's (src/unk_020b0cb0.cpp) and
 // fades the screens out (unk_5B) before going to state 0x2c; vf5 deletes two of overlay 2's singletons. The first
 // two functions are the base's empty inline vf3 and vf7. Names are placeholders except where the code shows what a
@@ -56,8 +56,8 @@ extern Unk_ov002_0212e240* data_ov002_0212e240;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
-void func_ov002_0211b320(Unk_0212e5c0* p);
-void func_ov002_0211b50c(Unk_0212e5c0* p);
+void raceHudHideBottom(RaceHud* p);
+void raceHudHideTop(RaceHud* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
 void carAudioFadeOut(CarAudio* p, int a);
@@ -72,7 +72,7 @@ static inline CarAudio* carAudioGetInstance() {
 
 // ---- the unit ----
 
-struct Unk_020b1410 : Unk_ov002_0212426c {
+struct Unk_020b1410 : PuzzleTestDrive {
     u8 unk_5A;
     u8 unk_5B;
 
@@ -87,9 +87,9 @@ struct Unk_020b1410 : Unk_ov002_0212426c {
 };
 
 Unk_020b1410::Unk_020b1410() {
-    Unk_0212e5c0* race = data_ov002_0212e5c0;
-    func_ov002_0211b50c(race);
-    func_ov002_0211b320(race);
+    RaceHud* race = raceHud;
+    raceHudHideTop(race);
+    raceHudHideBottom(race);
 }
 
 Unk_020b1410::~Unk_020b1410() {
@@ -101,13 +101,13 @@ void Unk_020b1410::restart(BOOL arg) {
 
 void Unk_020b1410::vf13() {
     unk_10 = 100;
-    unk_46 = 0;
+    restarted = 0;
     unk_5A = 0;
     unk_5B = 0;
     countdownRunning = 1;
     finished = 0;
-    unk_59 = 0;
-    Unk_ov002_0212426c::vf13();
+    fullRun = 0;
+    PuzzleTestDrive::vf13();
     if (raceTrack->unk_24A4 == 0) {
         recordingManager->func_0209d79c(0, 0);
     }
@@ -124,9 +124,9 @@ void Unk_020b1410::update(int arg) {
     if (unk_5B) {
         if (!data_020ffc44->unk_1D) {
             unk_5B = 0;
-            Unk_0212e5c0* race = data_ov002_0212e5c0;
-            func_ov002_0211b50c(race);
-            func_ov002_0211b320(race);
+            RaceHud* race = raceHud;
+            raceHudHideTop(race);
+            raceHudHideBottom(race);
             stateMachine->setNextState(0x2c);
         }
         return;
@@ -144,11 +144,11 @@ void Unk_020b1410::update(int arg) {
         updateCountdown();
     }
     if (finished) {
-        Unk_0212e5c0* race = data_ov002_0212e5c0;
+        RaceHud* race = raceHud;
         if (!unk_5A) {
             Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
-            e->setFinishTime(race->unk_150);
+            e->setFinishTime(race->raceTime);
             unk_5A = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);

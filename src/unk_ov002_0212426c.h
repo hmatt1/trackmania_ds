@@ -1,4 +1,4 @@
-// Unk_ov002_0212426c: one of overlay 2's classes on RaceState (index 0x98; constructors 0x0212426c C1 and
+// PuzzleTestDrive: one of overlay 2's classes on RaceState (index 0x98; constructors 0x0212426c C1 and
 // 0x021242c0 C2, destructors 0x02124204 D2, 0x02124224 D0, 0x0212424c D1, vtable 0x0212dcd0; its code is
 // src/unk_ov002_02123a88.cpp). The puzzle editor (0x020986dc) creates it or the derived Unk_020b1410
 // (src/unk_020b1070.cpp) as its unk_54 for a test drive. Its fields start in
@@ -12,9 +12,12 @@
 
 #include "unk_02006588.h"
 
-struct Unk_ov002_0212426c : RaceState {
-    Unk_ov002_0212426c();
-    virtual ~Unk_ov002_0212426c();
+// EVIDENCE: PuzzleMode's (src/unk_020986dc.cpp) test drive of the track being built: it starts the car at the
+//   placed piece or the track's start (puzzleTestDriveSetStart), START either opens the pause screen (0x50) or goes
+//   back to the editor, and at the finish it goes to PuzzleTestResultScreen (0x2d). Was Unk_ov002_0212426c.
+struct PuzzleTestDrive : RaceState {
+    PuzzleTestDrive();
+    virtual ~PuzzleTestDrive();
     virtual void enter(int arg) {}
     virtual void update(int arg);
     virtual void leave(int arg);
@@ -25,12 +28,16 @@ struct Unk_ov002_0212426c : RaceState {
     virtual BOOL canRestart();
     virtual void vf13();
 
-    u8 unk_46;  // set: restarted
-    u8 unk_47;  // set: the end of the race was handled
-    u8 unk_48;  // set: unk_4C holds a place to start from (func_ov002_02123db0)
-    VecFx32 unk_4C;
-    u8 unk_58;  // the direction to start in
-    u8 unk_59;
+    u8 restarted;   // set: restarted. EVIDENCE: update sets it when START ends a test from a piece; PuzzleMode reads
+                    //   it. Was unk_46.
+    u8 endHandled;  // set: the end of the race was handled. EVIDENCE: update stops the player once. Was unk_47.
+    u8 hasStart;    // set: startPos holds a place to start from (puzzleTestDriveSetStart). EVIDENCE: restart drops
+                    //   the car there. Was unk_48.
+    VecFx32 startPos;  // EVIDENCE: the start place given by puzzleTestDriveSetStart, set onto the track. Was unk_4C.
+    u8 startDir;    // the direction to start in. EVIDENCE: passed to setRespawnPoint with startPos. Was unk_58.
+    u8 fullRun;     // EVIDENCE: set by PuzzleMode for a run from the track's start (no start place): then the laps
+                    //   come from the track, checkpoints and the finish count, START opens the pause screen and the
+                    //   finish ends it. Clear: a drive from a placed piece. Was unk_59.
 };
 
 #endif

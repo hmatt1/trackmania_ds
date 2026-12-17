@@ -151,9 +151,9 @@ static inline Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id) {
 extern "C" {
 s32 func_ov002_021150ac(RaceTrack* p, Unk_ov002_0212e598_Elem* elem);
 void func_ov002_02120bf4(Unk_027e0bb8* p, VecFx32* a, VecFx32* b);
-void func_ov002_0210e8a0(void* p);
-void func_ov002_0210e8c4(void* p);
-void func_ov002_0210eb60(void* p);
+void hudTimerStart(void* p);
+void hudTimerSetCountUp(void* p);
+void hudTimerReset(void* p);
 void playerManagerStartAll(PlayerManager* p);
 void playerManagerResetAll(PlayerManager* p);
 void localPlayerPassCheckpoint(Unk_027e0bb4_Elem* p, int idx, int arg);
@@ -161,17 +161,17 @@ Unk_ov002_0212e598_Elem* raceTrackGetStart(RaceTrack* p);
 void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
 BOOL func_ov002_02106bc0(Unk_ov002_0212e598_Elem* elem);
-void func_ov002_0211d078(Unk_0212e5c0* p);
+void raceHudOnFinish(RaceHud* p);
 Unk_ov002_0211015c_Obj* func_ov002_0211015c(void* p, const char* str);
 void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
 void raceTrackSetCurrentPiece(RaceTrack* p, s32 a, int b, int c);
-void func_ov002_0211d3ac(Unk_0212e5c0* p, u8 a);
+void raceHudRestart(RaceHud* p, u8 a);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 int cameraManagerGetChosenKind(void* p);
 void cameraManagerSwitchTo(void* p, int a, int b);
 void func_ov002_0210faa0(void* p);
-void func_ov002_0211b66c(Unk_0212e5c0* p);
-void func_ov002_0211b3b0(Unk_0212e5c0* p);
+void raceHudShowTop(RaceHud* p);
+void raceHudShowBottom(RaceHud* p);
 void carAudioFadeIn(CarAudio* p, int a);
 void func_0203d9a0(Unk_020f35d0* p, void* a, int b);
 void func_020a759c(Unk_020a79ac* p);
@@ -241,9 +241,9 @@ void RaceState::enter(int arg) {
         respawnDirection.z = 0;
         unk_22 = 1;
         restart(TRUE);
-        Unk_0212e5c0* p = data_ov002_0212e5c0;
-        func_ov002_0211b66c(p);
-        func_ov002_0211b3b0(p);
+        RaceHud* p = raceHud;
+        raceHudShowTop(p);
+        raceHudShowBottom(p);
         countdownRunning = 1;
         countdownStep = -1;
         Unk_020f35d0* q = data_020f35d0;
@@ -265,12 +265,12 @@ void RaceState::restart(BOOL arg) {
         arg = TRUE;
     }
     if (pffc58->unk_10 != 2 && pffc58->unk_10 != 4 && pffc58->unk_10 != 5) {
-        Unk_0212e5c0* p = data_ov002_0212e5c0;
+        RaceHud* p = raceHud;
         if (arg) {
             playerManagerResetAll(p0bb4);
             countdownRunning = p598->unk_24A4 == 0;
             countdownStep = -1;
-            func_ov002_0211d3ac(p, countdownRunning);
+            raceHudRestart(p, countdownRunning);
         } else {
             playerManagerStartAll(p0bb4);
         }
@@ -340,7 +340,7 @@ void RaceState::onFinishLine(int arg) {
     if (elem != 0 && !func_ov002_02106bc0(elem)) {
         if (checkpointsPassed == raceTrack->checkpointCount) {
             finished = 1;
-            func_ov002_0211d078(data_ov002_0212e5c0);
+            raceHudOnFinish(raceHud);
         }
         return;
     }
@@ -373,7 +373,7 @@ void RaceState::onFinishLine(int arg) {
     lapsLeft--;
     if (lapsLeft == 0) {
         finished = 1;
-        func_ov002_0211d078(data_ov002_0212e5c0);
+        raceHudOnFinish(raceHud);
     } else {
         RaceTrack* p598b = raceTrack;
         raceTrackOnCheckpoint(p598b, func_ov002_021150ac(p598b, elem));
@@ -435,11 +435,11 @@ void RaceState::onCheckpoint(int index, int arg) {
 }
 
 void RaceState::updateCountdown() {
-    Unk_0212e5c0* p = data_ov002_0212e5c0;
-    if (!p->unk_161) {
-        func_ov002_0210e8a0(p->unk_128);
+    RaceHud* p = raceHud;
+    if (!p->clockRunning) {
+        hudTimerStart(p->unk_128);
     }
-    s32 n150 = p->unk_150;
+    s32 n150 = p->raceTime;
     Unk_02005a3c ref(data_027e0bb8->unk_9C);
     if (n150 > 0x2000) {
         if (ref.ptr != 0) {
@@ -481,9 +481,9 @@ void RaceState::updateCountdown() {
             ref.ptr->unk_18->unk_06 = 13;
         }
         countdownRunning = 0;
-        func_ov002_0210e8c4(p->unk_128);
-        func_ov002_0210eb60(p->unk_128);
-        func_ov002_0210e8a0(p->unk_128);
+        hudTimerSetCountUp(p->unk_128);
+        hudTimerReset(p->unk_128);
+        hudTimerStart(p->unk_128);
         playerManagerStartAll(playerManager);
         SaveTables* q = saveTables;
         ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbcf0(data_020ffc58->unk_10);

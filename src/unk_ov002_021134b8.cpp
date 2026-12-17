@@ -218,10 +218,10 @@ struct Unk_020b86ec {
     void func_020b7f84(s32 v);
 };
 
-// The HUD (src/unk_ov002_0212e5c0.h's Unk_0212e5c0); unk_264 is an Unk_020b86ec.
+// The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an Unk_020b86ec.
 struct Unk_ov002_0212e598_Hud {
     u8 unk_000[0x264];
-    Unk_020b86ec unk_264;
+    Unk_020b86ec retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
 };
 
 struct CarAudio {
@@ -259,7 +259,7 @@ extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e678* data_ov002_0212e678;
 extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern CarAudio* carAudio;
-extern Unk_ov002_0212e598_Hud* data_ov002_0212e5c0;
+extern Unk_ov002_0212e598_Hud* raceHud;
 extern void* data_ov002_0212e778;
 extern u8 data_ov002_0212e244;
 extern Unk_ov002_0212e598_Bac* cameraManager;
@@ -308,9 +308,9 @@ void cameraManagerSwitchTo(Unk_ov002_0212e598_Bac* p, s32 a, s32 b);
 void cameraManagerUpdate(Unk_ov002_0212e598_Bac* p, void* t, VecFx32* v, s32 a);
 void* getPlayerCarMatrix(Unk_ov002_0212e598_Player* p);
 void carAudioReset(CarAudio* p);
-void func_ov002_0211b8d8(Unk_ov002_0212e598_Hud* p);
-void func_ov002_0211d328(Unk_ov002_0212e598_Hud* p, u8 a);
-void func_ov002_0211d3ac(Unk_ov002_0212e598_Hud* p, BOOL a);
+void raceHudReset(Unk_ov002_0212e598_Hud* p);
+void raceHudOnCheckpoint(Unk_ov002_0212e598_Hud* p, u8 a);
+void raceHudRestart(Unk_ov002_0212e598_Hud* p, BOOL a);
 }
 
 // ---- the triggers ----
@@ -815,9 +815,9 @@ void raceTrackResetToStart(RaceTrack* p) {
     se->unk_28 = 0;
     Unk_ov002_0212e598_Players* players = playerManager;
     playerManagerResetAll(players);
-    func_ov002_0211b8d8(data_ov002_0212e5c0);
+    raceHudReset(raceHud);
     p->unk_24B0 = 0;
-    data_ov002_0212e5c0->unk_264.func_020b7f84(p->unk_24B0);
+    raceHud->retriesPanel.func_020b7f84(p->unk_24B0);
     Unk_ov002_0212e598_Bac* bac = Unk_ov002_0212e598_bac();
     Unk_ov002_0212e598_PlayerBox pl;
     pl.p = players->players[Unk_ov002_0212e598_player(p)];
@@ -870,7 +870,7 @@ void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a) {
 void func_ov002_02115bac(RaceTrack* p) {
     p->unk_24A8 = 1;
     raceTrackResetToStart(p);
-    func_ov002_0211d3ac(data_ov002_0212e5c0, p->unk_24A4 == 0);
+    raceHudRestart(raceHud, p->unk_24A4 == 0);
 }
 
 // A checkpoint was passed (src/unk_020aac48.cpp).
@@ -885,7 +885,7 @@ void raceTrackOnCheckpoint(RaceTrack* p, s32 a) {
     if (p->state != 0) {
         p->state->onCheckpoint(a, n);
     }
-    func_ov002_0211d328(data_ov002_0212e5c0, n);
+    raceHudOnCheckpoint(raceHud, n);
 }
 
 // The finish line was crossed (src/unk_ov002_0212437c.cpp).

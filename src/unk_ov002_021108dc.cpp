@@ -200,9 +200,9 @@ void Player::vf13() {
     if (finishTime != 0) {
         return;
     }
-    Unk_0212e5c0* hud = data_ov002_0212e5c0;
+    RaceHud* hud = raceHud;
     if (unk_54 == raceTrack->lapCount) {
-        finishTime = hud->unk_150;
+        finishTime = hud->raceTime;
         finishTime &= ~0x1f;
     }
 }

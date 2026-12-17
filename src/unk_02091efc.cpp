@@ -223,7 +223,7 @@ void func_020a75d0(Unk_020a79ac* p);
 void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a);
 void raceTrackResetToStart(RaceTrack* p);
 void raceTrackLoad(RaceTrack* p);
-void func_ov002_0211d454(Unk_0212e5c0* p);
+void raceHudLoadPalette(RaceHud* p);
 void func_ov002_0211e7ac(Unk_027e0bb0* p);
 Unk_02092458_Obj* playerManagerAddGhost(PlayerManager* p, BOOL a);
 Unk_02092458_Obj* playerManagerAddNetworkPlayer(PlayerManager* p);
@@ -324,8 +324,8 @@ void Unk_02092da0::vf0() {
     if (playerManager == 0) {
         playerManager = new PlayerManager();
     }
-    if (data_ov002_0212e5c0 == 0) {
-        data_ov002_0212e5c0 = new Unk_0212e5c0();
+    if (raceHud == 0) {
+        raceHud = new RaceHud();
     }
     if (vehicleConfig == 0) {
         vehicleConfig = new VehicleConfig();
@@ -429,14 +429,14 @@ void Unk_02092da0::vf0() {
     p->unk_34 = q->unk_1C;
     func_020a7338(p, 0, 0);
     q->unk_10 = 1;
-    Unk_0212e5c0* r = data_ov002_0212e5c0;
-    r->vf0();
+    RaceHud* r = raceHud;
+    r->load();
     raceTrackResetToStart(raceTrack);
     raceTrackSetFollowedPlayer(raceTrack, playerManager->localPlayerIndex);
     Unk_020f35e0* s = data_020f35e0;
     s->func_0203e164();
     s->func_0203e19c(FALSE, 0, 1);
-    func_ov002_0211d454(r);
+    raceHudLoadPalette(r);
     func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
 }
 
@@ -444,9 +444,9 @@ void Unk_02092da0::vf1() {
     delete raceTrack;
     raceTrack = 0;
     stateMachine->unloadAll(2);
-    data_ov002_0212e5c0->vf1();
-    delete data_ov002_0212e5c0;
-    data_ov002_0212e5c0 = 0;
+    raceHud->unload();
+    delete raceHud;
+    raceHud = 0;
     delete data_ov002_0212e518;
     data_ov002_0212e518 = 0;
     delete data_ov002_0212e670;

@@ -1,5 +1,5 @@
 // Unk_020b86ec (src/unk_020b7f00.cpp): the "Retries", "TargetText" and "BestTriesText" texts and their numbers,
-// data_ov002_0212e5c0's unk_264. No instruction-mode pragmas: the including file chooses.
+// raceHud's unk_264. No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_020B7F00_H
 #define UNK_020B7F00_H
 

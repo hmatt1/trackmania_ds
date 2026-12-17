@@ -45,7 +45,7 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 static Unk_Vec2 data_020ffd1c(0x2000, 0x2000);
 
 // REVISIT: the race object's parts are reached through these casts (src/unk_ov002_0212e5c0.h keeps them as bytes).
-static inline Unk_Ptr<Unk_02090a08>& Unk_020b1454_layer(Unk_0212e5c0* race, int off) {
+static inline Unk_Ptr<Unk_02090a08>& Unk_020b1454_layer(RaceHud* race, int off) {
     return *(Unk_Ptr<Unk_02090a08>*)((u8*)race + off);
 }
 
@@ -59,11 +59,11 @@ Unk_020b2228::~Unk_020b2228() {
 
 #include <nitro/code32.h>
 
-extern "C" Unk_Ptr<Unk_02090a08> func_020b21ac(Unk_0212e5c0* p) {
+extern "C" Unk_Ptr<Unk_02090a08> func_020b21ac(RaceHud* p) {
     return Unk_020b1454_layer(p, 0x6f8);
 }
 
-extern "C" Unk_Ptr<Unk_02090a08> func_020b218c(Unk_0212e5c0* p) {
+extern "C" Unk_Ptr<Unk_02090a08> func_020b218c(RaceHud* p) {
     return Unk_020b1454_layer(p, 0x6f4);
 }
 
@@ -73,7 +73,7 @@ void Unk_020b2228::func_020b1f04(int mode) {
     Unk_020ffc08* fonts = data_020ffc08;
     Unk_0203fb84_T<Unk_02057d90> unused = data_020f35e0->func_0203dc64(0);
     bool second = mode == 1;
-    Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(data_ov002_0212e5c0) : func_020b218c(data_ov002_0212e5c0);
+    Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
     unk_0C = func_02091010(fonts, "", 0x80000, 0x70000, 0, 1, 0, 0xfc000);
     unk_0C->func_0208c494(7);
     layer->func_0209073c(func_0208f868(unk_0C.ptr));

@@ -1,7 +1,7 @@
 // 0x020b536c..0x020b7f00 (.text), 0x020e3024..0x020e30c0 (.data): one translation unit, Thumb code then ARM code
 // (between nitro/code32.h and the end of the file, where the std::sort and std::vector copies are made).
 //
-// Unk_020b7068: the hot seat panel at data_ov002_0212e5c0 + 0x298 (overlay 2 constructs and destroys it; the in-race
+// Unk_020b7068: the hot seat panel at raceHud + 0x298 (overlay 2 constructs and destroys it; the in-race
 // HUD, 0x020b31e4, calls the rest). func_020b6408 sets it up for unk_1B0 players ("HotSeatPlayer"), up to four rows
 // (unk_24C) of a name text, an overlay 2 counter and two sprites ("HUD/Cell/updownsprites"), two arrows (unk_1A0,
 // unk_1A4) and the texts "HotSeatStart", "HotSeatTime" and "HotSeatNoTries". func_020b5b8c sorts the players by
@@ -23,15 +23,15 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // A counter of overlay 2's (84 bytes; as in src/unk_020c6010.cpp).
-struct Unk_ov002_0210f04c {
+struct HudTimer {
     u8 unk_00[0x54];
 
-    Unk_ov002_0210f04c();
-    ~Unk_ov002_0210f04c();
-    void func_0210e8e0(s32 v);
-    void func_0210eb34(u8 show);
-    void func_0210ec5c();
-    void func_0210ed60(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    HudTimer();
+    ~HudTimer();
+    void setTime(s32 v);
+    void setShown(u8 show);
+    void removeSprites();
+    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
 };
 
 extern "C" {
@@ -40,8 +40,8 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
-void func_ov002_0210e938(Unk_ov002_0210f04c* p);
-void func_ov002_0210e974(Unk_ov002_0210f04c* p, int v);
+void func_ov002_0210e938(HudTimer* p);
+void func_ov002_0210e974(HudTimer* p, int v);
 }
 
 // ---- the unit ----
@@ -60,7 +60,7 @@ struct Unk_020b7068 {
     u8 unk_000;
     Unk_Ptr<Unk_02090a08> unk_004;
     Unk_Ptr<Unk_02090a08> unk_008;
-    Unk_ov002_0210f04c unk_00C[4];
+    HudTimer unk_00C[4];
     Unk_Ptr<Unk_0208fd8c> unk_15C[4];
     Unk_Ptr<Unk_0208fd8c> unk_16C;
     Unk_Ptr<Unk_0208fd8c> unk_170;
@@ -169,7 +169,7 @@ void Unk_020b7068::func_020b6408(s32 count) {
         step = 0x16000;
     }
     for (int i = 0; i < unk_24C; i++) {
-        unk_00C[i].func_0210ed60(pos, 1, 0, 0, 0, 1);
+        unk_00C[i].createSprites(pos, 1, 0, 0, 0, 1);
         unk_15C[i] = func_02091010(fonts, "", 0x1b000, textPos.y, 0, 0, 0, 0xfc000);
         unk_008->func_0209073c(func_0208f868(unk_15C[i].ptr));
         unk_180[i] = new (data_020fbef4) Unk_02070894();
@@ -239,7 +239,7 @@ void Unk_020b7068::func_020b6048() {
     unk_004 = 0;
     unk_008 = 0;
     for (int i = 0; i < 4; i++) {
-        unk_00C[i].func_0210ec5c();
+        unk_00C[i].removeSprites();
     }
     for (int i = 0; i < 4; i++) {
         unk_15C[i] = 0;
@@ -347,8 +347,8 @@ void Unk_020b7068::func_020b5b8c(int sel) {
         if (sel == v[first].unk_04) {
             func_ov002_0210e974(&unk_00C[row], 0);
         }
-        unk_00C[row].func_0210eb34(1);
-        unk_00C[row].func_0210e8e0(unk_1D8[v[first].unk_04]);
+        unk_00C[row].setShown(1);
+        unk_00C[row].setTime(unk_1D8[v[first].unk_04]);
         func_020b536c(v[first].unk_04);
         row++;
     }
@@ -363,7 +363,7 @@ void Unk_020b7068::func_020b5b8c(int sel) {
 void Unk_020b7068::func_020b5b48(int i, s32 v) {
     s32 row = unk_21C[i];
     if (row != -1) {
-        unk_00C[row].func_0210e8e0(v);
+        unk_00C[row].setTime(v);
     }
     unk_1D8[i] = v;
 }
@@ -385,7 +385,7 @@ void Unk_020b7068::func_020b5b00() {
 
 void Unk_020b7068::func_020b5a10() {
     for (int i = 0; i < unk_24C; i++) {
-        unk_00C[i].func_0210eb34(0);
+        unk_00C[i].setShown(0);
         if (unk_15C[i].ptr != 0) {
             unk_15C[i]->func_0208c4d8(0);
         }

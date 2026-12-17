@@ -4,7 +4,7 @@
 // (src/unk_020052cc.cpp): the hot seat race. unk_64 keeps a record per player (a ghost, the best time, the time
 // used, the last time, the tries); vf3 sets them up (states 0x23 and 0x30) and, in state 0x29, picks the next player
 // who still has time or tries left and gives the other players' ghosts to the race's three ghost cars; vf4 runs a
-// turn and the hot seat panel at data_ov002_0212e5c0 + 0x298 (src/unk_020b536c.cpp) shows them. The std::vector and
+// turn and the hot seat panel at raceHud + 0x298 (src/unk_020b536c.cpp) shows them. The std::vector and
 // std::sort copies come after the constructor. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -40,11 +40,11 @@ struct RecordingManager {
 };
 
 // A counter of overlay 2's (as in src/unk_020b536c.cpp).
-struct Unk_ov002_0210f04c {
+struct HudTimer {
     u8 unk_00[0x54];
 
-    void func_0210e8e0(s32 v);
-    void func_0210eb34(u8 show);
+    void setTime(s32 v);
+    void setShown(u8 show);
 };
 
 // The hot seat panel (src/unk_020b536c.cpp); only what this file calls.
@@ -84,15 +84,15 @@ extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
 void func_ov002_0210bdfc(Unk_027e0bb4_4C* p, s32 v);
-void func_ov002_0210e894(Unk_ov002_0210f04c* p);
-void func_ov002_0210e8ac(Unk_ov002_0210f04c* p);
-void func_ov002_0210e930(Unk_ov002_0210f04c* p, int v);
-void func_ov002_0210e974(Unk_ov002_0210f04c* p, int v);
-void func_ov002_0210eb60(Unk_ov002_0210f04c* p);
+void hudTimerStop(HudTimer* p);
+void hudTimerSetCountDown(HudTimer* p);
+void hudTimerBlink(HudTimer* p, int v);
+void func_ov002_0210e974(HudTimer* p, int v);
+void hudTimerReset(HudTimer* p);
 void raceTrackUpdateDetail(RaceTrack* p, void* q, int a);
-void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
-void func_ov002_0211b320(Unk_0212e5c0* p);
-void func_ov002_0211b50c(Unk_0212e5c0* p);
+void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
+void raceHudHideBottom(RaceHud* p);
+void raceHudHideTop(RaceHud* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
 void playerManagerResetAll(PlayerManager* p);
@@ -103,11 +103,11 @@ extern fx32 data_020f3638;
 
 // REVISIT: the race object's counter (unk_128) and hot seat panel (unk_298) by offset; src/unk_ov002_0212e5c0.h
 // keeps that part as bytes.
-static inline Unk_ov002_0210f04c* Unk_020b39f4_counter(Unk_0212e5c0* race) {
-    return (Unk_ov002_0210f04c*)race->unk_128;
+static inline HudTimer* Unk_020b39f4_counter(RaceHud* race) {
+    return (HudTimer*)race->unk_128;
 }
 
-static inline Unk_020b7068* Unk_020b39f4_panel(Unk_0212e5c0* race) {
+static inline Unk_020b7068* Unk_020b39f4_panel(RaceHud* race) {
     return (Unk_020b7068*)((u8*)race + 0x298);
 }
 
@@ -202,7 +202,7 @@ void HotSeatRace::enter(int arg) {
     int i;
     Unk_020ffc58* s;
     if (arg == 0x50 && unk_5D) {
-        func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
+        raceHudSetMenuOpen(raceHud, 1, 0, 1);
         unk_5D = 0;
     }
     if (arg == 0x50 || arg == 0x51) {
@@ -247,7 +247,7 @@ void HotSeatRace::enter(int arg) {
         unk_5C = s->unk_10 == 4;
         unk_54 = 0;
         restart(TRUE);
-        Unk_020b7068* panel = Unk_020b39f4_panel(data_ov002_0212e5c0);
+        Unk_020b7068* panel = Unk_020b39f4_panel(raceHud);
         if (arg == 0x23) {
             panel->func_020b6408(unk_64.size());
             if (unk_5C) {
@@ -261,7 +261,7 @@ void HotSeatRace::enter(int arg) {
         }
         panel->func_020b5b8c(unk_4C);
         panel->func_020b58cc(unk_4C);
-        func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
+        raceHudSetMenuOpen(raceHud, 1, 0, 1);
         return;
     }
     if (arg != 0x29) {
@@ -296,10 +296,10 @@ void HotSeatRace::enter(int arg) {
     }
     if (!(next != (u32)-1 && (!unk_5C || left != 1 || unk_64[next].unk_04 == 0x7fffffff) &&
           (unk_5C || left != 1 || next != fastest))) {
-        Unk_0212e5c0* race = data_ov002_0212e5c0;
-        func_ov002_0211b50c(race);
-        func_ov002_0211b320(race);
-        Unk_020b39f4_panel(data_ov002_0212e5c0)->func_020b5a10();
+        RaceHud* race = raceHud;
+        raceHudHideTop(race);
+        raceHudHideBottom(race);
+        Unk_020b39f4_panel(raceHud)->func_020b5a10();
         unk_61 = 0;
         unk_62 = 1;
         stateMachine->setNextState(0x30);
@@ -341,10 +341,10 @@ void HotSeatRace::enter(int arg) {
             playerManagerGetGhost(playerManager, i)->reset();
         }
         restart(TRUE);
-        Unk_020b7068* panel = Unk_020b39f4_panel(data_ov002_0212e5c0);
+        Unk_020b7068* panel = Unk_020b39f4_panel(raceHud);
         panel->func_020b5b8c(unk_4C);
         panel->func_020b58cc(unk_4C);
-        func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
+        raceHudSetMenuOpen(raceHud, 1, 0, 1);
     }
 }
 
@@ -367,17 +367,17 @@ void HotSeatRace::restart(BOOL arg) {
         arg = TRUE;
     }
     RaceState::restart(arg);
-    Unk_0212e5c0* race = data_ov002_0212e5c0;
+    RaceHud* race = raceHud;
     if (arg != FALSE) {
     unk_5E = 0;
     unk_46 = 0;
     countdownRunning = 1;
     unk_61 = 0;
     countdownStep = -1;
-    func_ov002_0210eb60(Unk_020b39f4_counter(race));
-    Unk_020b39f4_counter(race)->func_0210eb34(1);
-    Unk_020b39f4_counter(race)->func_0210e8e0(0x3000);
-    func_ov002_0210e8ac(Unk_020b39f4_counter(race));
+    hudTimerReset(Unk_020b39f4_counter(race));
+    Unk_020b39f4_counter(race)->setShown(1);
+    Unk_020b39f4_counter(race)->setTime(0x3000);
+    hudTimerSetCountDown(Unk_020b39f4_counter(race));
     func_ov002_0210e974(Unk_020b39f4_counter(race), 0xb4);
     u8* buf = unk_74[unk_4C];
     if (buf != 0) {
@@ -411,7 +411,7 @@ void HotSeatRace::restart(BOOL arg) {
 
 void HotSeatRace::update(int arg) {
     Unk_027e0bb4_Elem* me = playerManagerGetLocalPlayer(playerManager);
-    Unk_0212e5c0* race = data_ov002_0212e5c0;
+    RaceHud* race = raceHud;
     updateRace(raceTrack, arg);
     if (unk_62) {
         return;
@@ -437,7 +437,7 @@ void HotSeatRace::update(int arg) {
     if (finished) {
         void* q = cameraManager;
         if (!unk_5E) {
-            s32 t = race->unk_150;
+            s32 t = race->raceTime;
             me->vf6();
             me->setFinishTime(t);
             unk_64[unk_4C].unk_0C = t;
@@ -449,8 +449,8 @@ void HotSeatRace::update(int arg) {
                 unk_63 = 0;
             }
             unk_64[unk_4C].unk_10++;
-            func_ov002_0210e894(Unk_020b39f4_counter(race));
-            func_ov002_0210e930(Unk_020b39f4_counter(race), 1000);
+            hudTimerStop(Unk_020b39f4_counter(race));
+            hudTimerBlink(Unk_020b39f4_counter(race), 1000);
             Unk_020b39f4_panel(race)->func_020b5b48(unk_4C, unk_64[unk_4C].unk_04);
             Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
             cameraManagerSetSwitchEnabled(q, 0);
@@ -461,9 +461,9 @@ void HotSeatRace::update(int arg) {
         }
     }
     if (unk_5C && !unk_5F && !unk_60 && unk_64[unk_4C].unk_08 >= unk_50) {
-        func_ov002_0211ab18(race, 1, 0, 1);
-        func_ov002_0210e894(Unk_020b39f4_counter(race));
-        func_ov002_0210e930(Unk_020b39f4_counter(race), 1000);
+        raceHudSetMenuOpen(race, 1, 0, 1);
+        hudTimerStop(Unk_020b39f4_counter(race));
+        hudTimerBlink(Unk_020b39f4_counter(race), 1000);
         Unk_020b39f4_panel(race)->func_020b5774(unk_4C);
         me->vf6();
         me->setFinishTime(unk_50);
@@ -479,7 +479,7 @@ void HotSeatRace::update(int arg) {
     Unk_020e54c0* in = data_020e54c0;
     if (unk_5F && in->vf4(1)) {
         if (countdownRunning) {
-            func_ov002_0211ab18(race, 0, 0, 1);
+            raceHudSetMenuOpen(race, 0, 0, 1);
             Unk_020b39f4_panel(race)->func_020b55cc();
             unk_5F = 0;
         } else {
@@ -523,11 +523,11 @@ void HotSeatRace::func_020b28b8() {
         unk_5E = 0;
         countdownRunning = 0;
         unk_5D = 1;
-        Unk_0212e5c0* race = data_ov002_0212e5c0;
-        Unk_020b39f4_counter(race)->func_0210e8e0(0);
-        func_ov002_0211ab18(race, 1, 0, 1);
-        func_ov002_0210e894(Unk_020b39f4_counter(race));
-        func_ov002_0210e930(Unk_020b39f4_counter(race), 1000);
+        RaceHud* race = raceHud;
+        Unk_020b39f4_counter(race)->setTime(0);
+        raceHudSetMenuOpen(race, 1, 0, 1);
+        hudTimerStop(Unk_020b39f4_counter(race));
+        hudTimerBlink(Unk_020b39f4_counter(race), 1000);
         Unk_020b39f4_panel(race)->func_020b561c(unk_4C);
         Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
         void* q = cameraManager;

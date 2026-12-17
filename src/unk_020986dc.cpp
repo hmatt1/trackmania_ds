@@ -310,9 +310,9 @@ struct Unk_02098704_Name {
 // What unk_54 points to (another of the classes 0x02042b70 creates); only what this file reads.
 // Its fields start in RaceState's tail padding (0x46).
 struct Unk_0209d25c_54 : RaceState {
-    u8 unk_46;
+    u8 restarted;  // See src/unk_ov002_0212426c.h. Was unk_46.
     u8 unk_47[0x12];
-    u8 unk_59;
+    u8 fullRun;    // See src/unk_ov002_0212426c.h. Was unk_59.
 
     virtual void vf13();
 };
@@ -320,9 +320,9 @@ struct Unk_0209d25c_54 : RaceState {
 // The two kinds of unk_54 (0x5c bytes each); the names are their constructors' addresses.
 // Its vf11 (0x020986fc) is this file's code in the ROM, the rest of it overlay 2's (src/unk_ov002_0212426c.h; the
 // destructor declared here keeps its vtable out of this object).
-struct Unk_ov002_0212426c : Unk_0209d25c_54 {
-    Unk_ov002_0212426c();
-    virtual ~Unk_ov002_0212426c();
+struct PuzzleTestDrive : Unk_0209d25c_54 {
+    PuzzleTestDrive();
+    virtual ~PuzzleTestDrive();
     virtual BOOL canRestart();
 };
 
@@ -359,7 +359,7 @@ struct Unk_0209d25c_e598Elem {
     Unk_0203fb84_T<Unk_0209d25c_94> func_0209d150();
 };
 
-struct Unk_ov002_0212e5c0;
+struct RaceHud;
 
 // Static functions of two menu classes (src/unk_020ced8c.cpp, src/unk_020ca6cc.cpp); only what this file calls.
 struct Unk_020cf070 {
@@ -372,15 +372,15 @@ struct Unk_020cabfc {
 
 extern "C" {
 extern Unk_020e061c_I* data_020ffc48;
-extern Unk_ov002_0212e5c0* data_ov002_0212e5c0;
+extern RaceHud* raceHud;
 extern u8 data_ov002_0212e244;
 void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
 const char* func_02094bb4(Unk_020ffc58* p);
 void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
 void carAudioFadeOut(CarAudio* p, int a);
-void func_ov002_0211b50c(Unk_ov002_0212e5c0* p);
-void func_ov002_0211b320(Unk_ov002_0212e5c0* p);
-void func_ov002_0211b318(Unk_ov002_0212e5c0* p);
+void raceHudHideTop(RaceHud* p);
+void raceHudHideBottom(RaceHud* p);
+void raceHudSetGhostChoice(RaceHud* p);
 void func_ov002_02104000(Unk_ov002_0212e240* p);
 void func_ov002_0212a9d8(void* p, Unk_02093828* rec, const char* name, std::vector<u32>* v);
 Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
@@ -536,7 +536,7 @@ void func_ov002_02125c80(void* grid, VecFx32* pos, int a, int b);
 void func_ov002_0212a4fc(void* p, void* grid, Unk_02093828* rec);
 void func_ov002_02103554(Unk_ov002_0212e240* ui, Unk_0210a098* p);
 void func_ov002_02109394(Unk_0210a098* p, int dir);
-void func_ov002_02123db0(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
+void puzzleTestDriveSetStart(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
 void func_ov002_021247a8(Unk_ov002_0212e674* grid, int a);
 void func_ov002_02103fbc(Unk_ov002_0212e240* ui);
 void cameraManagerSwitchTo(CameraManager* p, int index, int a);
@@ -604,7 +604,7 @@ extern "C" void func_ov002_02105b08(Unk_ov002_0212e240* p, fx32 t);
 // ---- the unit ----
 
 // EVIDENCE: the puzzle mode (state 0x56): it loads the puzzle "puz/%s/%d" (and "tracks/prebuild%d"), keeps a 20 x 20
-//   grid of pieces and runs its test drive in unk_54 (state 0x98's class, overlay 2's Unk_ov002_0212426c, "the
+//   grid of pieces and runs its test drive in unk_54 (state 0x98's class, overlay 2's PuzzleTestDrive, "the
 //   puzzle editor's test drive"). Was Unk_0209d25c.
 struct PuzzleMode : RaceState {
     s32 unk_48;
@@ -836,7 +836,7 @@ void PuzzleMode::enter(int arg) {
     }
     if (arg == 0x50 || arg == 0x56) {
         if (!unk_E4 && unk_E6) {
-            unk_54->unk_46 = 1;
+            unk_54->restarted = 1;
         }
         if (unk_E5) {
             return;
@@ -927,7 +927,7 @@ void PuzzleMode::enter(int arg) {
         if (raceTrack->unk_24A4 == 2) {
             it->vf4(0);
             unk_E5 = 0;
-            unk_54->unk_46 = 0;
+            unk_54->restarted = 0;
             func_02099054();
             return;
         }
@@ -938,10 +938,10 @@ void PuzzleMode::enter(int arg) {
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
         carAudioFadeOut(carAudioGetInstance(), 0);
-        Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
-        func_ov002_0211b50c(q);
-        func_ov002_0211b320(q);
-        unk_54->unk_46 = 1;
+        RaceHud* q = raceHud;
+        raceHudHideTop(q);
+        raceHudHideBottom(q);
+        unk_54->restarted = 1;
         return;
     }
     if (arg == 0x2d) {
@@ -951,10 +951,10 @@ void PuzzleMode::enter(int arg) {
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
         carAudioFadeOut(carAudioGetInstance(), 0);
-        Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
-        func_ov002_0211b50c(q);
-        func_ov002_0211b320(q);
-        unk_54->unk_46 = 1;
+        RaceHud* q = raceHud;
+        raceHudHideTop(q);
+        raceHudHideBottom(q);
+        unk_54->restarted = 1;
         return;
     }
     if (arg == 0x6b) {
@@ -1046,9 +1046,9 @@ void PuzzleMode::enter(int arg) {
     Unk_02093828* rec = &raceTrack->unk_0004;
     rec->func_02093808(1, 0, g->unk_20, g->unk_24, 2);
     rec->unk_01 = 0;
-    func_ov002_0211b320(data_ov002_0212e5c0);
+    raceHudHideBottom(raceHud);
     if (!unk_E4) {
-        unk_54 = new Unk_ov002_0212426c();
+        unk_54 = new PuzzleTestDrive();
     } else {
         unk_54 = new Unk_020b1410();
     }
@@ -1071,7 +1071,7 @@ void PuzzleMode::enter(int arg) {
     unk_124 = 0;
     std::vector<u32> list;
     if (unk_E4) {
-        func_ov002_0211b318(data_ov002_0212e5c0);
+        raceHudSetGhostChoice(raceHud);
         char name[200];
         snprintf(name, 200, "puz/%s/%d", func_02094bb4(g), g->unk_2C);
         func_ov002_0212a9d8(data_ov002_0212e778, rec, name, &list);
@@ -1159,13 +1159,13 @@ void PuzzleMode::restart(BOOL arg) {
 }
 
 void PuzzleMode::onCheckpoint(int index, int arg) {
-    if (unk_E4 || unk_54->unk_59) {
+    if (unk_E4 || unk_54->fullRun) {
         unk_54->onCheckpoint(index, arg);
     }
 }
 
 void PuzzleMode::onFinishLine(int arg) {
-    if (unk_E4 || unk_54->unk_59) {
+    if (unk_E4 || unk_54->fullRun) {
         unk_54->onFinishLine(arg);
     }
 }
@@ -1191,11 +1191,11 @@ void PuzzleMode::update(int arg) {
         return;
     }
     if (unk_E5) {
-        unk_E5 = unk_54->unk_46 == 0;
+        unk_E5 = unk_54->restarted == 0;
         if (!unk_E5 || unk_E6) {
         unk_E5 = 0;
         unk_E6 = 0;
-        if (unk_54->unk_59) {
+        if (unk_54->fullRun) {
             Unk_02093828* rec = &raceTrack->unk_0004;
             s32 v = data_020ffc58->unk_18;
             if (rec->unk_10 == 0 || v < rec->unk_10) {
@@ -2236,11 +2236,11 @@ void PuzzleMode::func_02099054() {
     RaceTrack* p598 = raceTrack;
     if (unk_E7) {
         unk_E7 = 0;
-        unk_54->unk_59 = 0;
+        unk_54->fullRun = 0;
         if (unk_104 != 0) {
             Unk_0209d25c_Vec pos(unk_9C);
             ((fx32*)&pos)[1] += 0x2000;  // REVISIT: indexed so the ROM's reload of pos.y comes out
-            func_ov002_02123db0(unk_54, 1, &pos, unk_104->unk_9C);
+            puzzleTestDriveSetStart(unk_54, 1, &pos, unk_104->unk_9C);
             delete unk_104;
             unk_104 = 0;
         } else {
@@ -2248,9 +2248,9 @@ void PuzzleMode::func_02099054() {
             return;
         }
     } else {
-        unk_54->unk_59 = 1;
+        unk_54->fullRun = 1;
         data_020ffc58->unk_18 = p598->unk_0004.unk_10;
-        func_ov002_02123db0(unk_54, 0, &unk_9C, 0);
+        puzzleTestDriveSetStart(unk_54, 0, &unk_9C, 0);
         if (data_ov002_0212e674->unk_2170 == 0) {
             return;
         }
@@ -2580,7 +2580,7 @@ void PuzzleMode::func_02098704() {
 
 #include <nitro/code32.h>
 // Overlay 2's vtable (0x0212dcd8) and Unk_020b1410's (0x020e2ec8, src/unk_020b1070.cpp) have this in their vf11 slots.
-BOOL Unk_ov002_0212426c::canRestart() {
+BOOL PuzzleTestDrive::canRestart() {
     return unk_23;
 }
 

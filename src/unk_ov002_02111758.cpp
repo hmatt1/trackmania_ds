@@ -129,7 +129,7 @@ struct LocalPlayer : Player {
     s32 unk_BC;  // 0: the controls are read from data_027e0ba4
     PlayerInput input;  // EVIDENCE: copied from data_027e0ba4->unk_04 by applyControls. Was unk_C0.
     s32 unk_CC;
-    s32 unk_D0;  // data_ov002_0212e5c0->unk_150 at the last vf14
+    s32 unk_D0;  // raceHud->raceTime at the last vf14
     s32 unk_D4;  // the shortest time between two vf14s
     s32 unk_D8;
     s32 unk_DC;
@@ -162,7 +162,7 @@ struct LocalPlayer : Player {
 // REVISIT: a member function (main calls it by this name, src/unk_020052cc.cpp, with its view of the player).
 // EVIDENCE: RaceState::onCheckpoint (a checkpoint was passed, overlay 2's 0x02115b54) calls it on the current player
 //   with the checkpoint's number (v): it clears the speed trap, plays a sound and stores the race clock
-//   (data_ov002_0212e5c0->unk_150) as the time of checkpoint v in the lap being driven (laps - laps left) in the
+//   (raceHud->raceTime) as the time of checkpoint v in the lap being driven (laps - laps left) in the
 //   recording being made (CarRecording::setCheckpointTime). Was func_ov002_02111758.
 extern "C" void localPlayerPassCheckpoint(LocalPlayer* p, int idx, u32 v);
 
@@ -302,7 +302,7 @@ void LocalPlayer::applyControls() {
 }
 
 void LocalPlayer::vf14() {
-    s32 now = data_ov002_0212e5c0->unk_150;
+    s32 now = raceHud->raceTime;
     s32 last = unk_D0;
     unk_D0 = now;
     s32 d = now - last;
@@ -336,6 +336,6 @@ void localPlayerPassCheckpoint(LocalPlayer* p, int idx, u32 v) {
     if (recordingManager->unk_10.ptr) {
         RaceTrack* race = raceTrack;
         recordingManager->unk_10.ptr->setCheckpointTime(v, race->lapCount - race->state->unk_1C,
-                                                 data_ov002_0212e5c0->unk_150);
+                                                 raceHud->raceTime);
     }
 }

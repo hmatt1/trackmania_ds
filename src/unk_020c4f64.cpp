@@ -1,6 +1,6 @@
 // 0x020c4f64..0x020c5718 (.text), 0x020e3f18..0x020e4018 (.data): one translation unit, all ARM code.
 //
-// Unk_020c56ec, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x58), derived from
+// GhostSelectScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x58), derived from
 // MenuScreen (src/unk_020bb914.h), with a slot of its own (vf28). Its vf15 adds five items ("GhostAll", "GhostGold",
 // "GhostSilver", "GhostBronze", "GhostNone"), each with a time written as minutes:seconds:hundredths (func_020c4fac);
 // its vf26 adds the title "SelectGhostTitle" and a text made by overlay 2. vf3 and vf5 tell the players (overlay 2's
@@ -34,25 +34,28 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
 Unk_0208e034* func_020acabc(Unk_020ffcac* p, const char* s);
 void updateRace(RaceTrack* p);
 
-void func_ov002_0211ad24(s32* a, s32* b, s32* c);
-void func_ov002_0211a9fc(char* a, u32 aSize, char* b, u32 bSize);
-void func_ov002_0211b318(Unk_0212e5c0* p, u32 i);
-void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
-void func_ov002_0211b66c(Unk_0212e5c0* p);
-void func_ov002_0211b3b0(Unk_0212e5c0* p);
-void func_ov002_0211b50c(Unk_0212e5c0* p);
-void func_ov002_0211b320(Unk_0212e5c0* p);
+void getGhostFinishTimes(s32* a, s32* b, s32* c);
+void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize);
+void raceHudSetGhostChoice(RaceHud* p, u32 i);
+void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
+void raceHudShowTop(RaceHud* p);
+void raceHudShowBottom(RaceHud* p);
+void raceHudHideTop(RaceHud* p);
+void raceHudHideBottom(RaceHud* p);
 void func_ov002_02115bac(RaceTrack* p);
 }
 
 // ---- the unit ----
 
-struct Unk_020c56ec : MenuScreen {
-    u32 unk_B4;
+// EVIDENCE: "SelectGhostTitle" and the items "GhostAll", "GhostGold", "GhostSilver", "GhostBronze", "GhostNone";
+//   leave shows those ghosts and passes the choice to raceHudSetGhostChoice; the pause screen's "RestartRaceMsg"
+//   leads here (0x58) in mode 1. Was Unk_020c56ec.
+struct GhostSelectScreen : MenuScreen {
+    u32 chosenGhost;  // EVIDENCE: the item chosen, selected again next time (makeMenus). Was unk_B4.
 
-    Unk_020c56ec();
+    GhostSelectScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
-    virtual ~Unk_020c56ec() {}
+    virtual ~GhostSelectScreen() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
@@ -63,21 +66,21 @@ struct Unk_020c56ec : MenuScreen {
     void func_020c4fac(fx32 time, char* buf);
 };
 
-Unk_020c56ec::Unk_020c56ec() : MenuScreen(0x58), unk_B4(0) {}
+GhostSelectScreen::GhostSelectScreen() : MenuScreen(0x58), chosenGhost(0) {}
 
-void Unk_020c56ec::enter(int arg) {
+void GhostSelectScreen::enter(int arg) {
     MenuScreen::enter(arg);
-    Unk_0212e5c0* p = data_ov002_0212e5c0;
-    func_ov002_0211b50c(p);
-    func_ov002_0211b320(p);
-    func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
+    RaceHud* p = raceHud;
+    raceHudHideTop(p);
+    raceHudHideBottom(p);
+    raceHudSetMenuOpen(raceHud, 1, 0, 1);
     PlayerManager* players;
     for (s32 i = 0; i < (s32)(players = playerManager)->players.size(); i++) {
         players->players[i]->vf4(i == players->localPlayerIndex ? 1 : 0);
     }
 }
 
-void Unk_020c56ec::leave(int arg) {
+void GhostSelectScreen::leave(int arg) {
     u32 mask = 0;
     switch (selected) {
     case 0:
@@ -101,30 +104,30 @@ void Unk_020c56ec::leave(int arg) {
             e->vf4((mask & (1 << i)) ? 1 : 0);
         }
     }
-    func_ov002_0211b318(data_ov002_0212e5c0, selected);
-    func_ov002_0211ab18(data_ov002_0212e5c0, 0, 0, 1);
-    Unk_0212e5c0* p = data_ov002_0212e5c0;
-    func_ov002_0211b66c(p);
-    func_ov002_0211b3b0(p);
+    raceHudSetGhostChoice(raceHud, selected);
+    raceHudSetMenuOpen(raceHud, 0, 0, 1);
+    RaceHud* p = raceHud;
+    raceHudShowTop(p);
+    raceHudShowBottom(p);
     func_ov002_02115bac(raceTrack);
-    unk_B4 = selected;
+    chosenGhost = selected;
     MenuScreen::leave(arg);
 }
 
-void Unk_020c56ec::update(int arg) {
+void GhostSelectScreen::update(int arg) {
     updateRace(raceTrack);
     MenuScreen::update(arg);
 }
 
-void Unk_020c56ec::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void GhostSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     MenuScreen::makeMenus(a, b);
     Unk_Ptr<Unk_0208fd8c> title = func_02091010(data_020ffc08, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
     a.ptr->func_0209073c(func_0208f868(title.get()));
     char text[30];
     char text2[11];
-    func_ov002_0211a9fc(text, sizeof(text), text2, sizeof(text2));
+    getTrackNameAndAuthor(text, sizeof(text), text2, sizeof(text2));
     a.ptr->func_0209073c(func_020acabc(data_020ffcac, text));
-    b.ptr->func_020900a8(unk_B4);
+    b.ptr->func_020900a8(chosenGhost);
 }
 
 // REVISIT: a stand-in for whatever zeroed the bronze time between reading the arguments and the call (the ROM stores
@@ -138,12 +141,12 @@ inline void func_020c5174_inline(SaveTables* m, Unk_020ffc58* s, s32* out) {
     ((Unk_020cc8b0*)e)->func_020cbf78(a, b, c);
 }
 
-void Unk_020c56ec::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void GhostSelectScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     s32 gold;
     s32 silver;
     s32 bronze;
     func_020c5174_inline(saveTables, data_020ffc58, &bronze);
-    func_ov002_0211ad24(&bronze, &silver, &gold);
+    getGhostFinishTimes(&bronze, &silver, &gold);
     vf28("GhostAll", 145, 0, items);
     vf28("GhostGold", 144, gold, items);
     vf28("GhostSilver", 143, silver, items);
@@ -154,7 +157,7 @@ void Unk_020c56ec::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(30);
 }
 
-void Unk_020c56ec::vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* items) {
+void GhostSelectScreen::vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* items) {
     s32 b = 87;
     if (data_020ffc58->unk_10 == 3) {
         b = 89;
@@ -176,7 +179,7 @@ void Unk_020c56ec::vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* 
     items->push_back(item);
 }
 
-void Unk_020c56ec::func_020c4fac(fx32 time, char* buf) {
+void GhostSelectScreen::func_020c4fac(fx32 time, char* buf) {
     BOOL negative = FALSE;
     if (time < 0) {
         time *= -1;

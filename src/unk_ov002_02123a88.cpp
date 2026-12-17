@@ -1,10 +1,10 @@
 // Overlay 2, 0x02123a88..0x02124314 (.text), 0x0212dcd0..0x0212dd28 (.data): one translation unit, all ARM code.
 //
-// Unk_ov002_0212426c (src/unk_ov002_0212426c.h), one of the classes 0x02042b70 creates (index 0x98): the puzzle
+// PuzzleTestDrive (src/unk_ov002_0212426c.h), one of the classes 0x02042b70 creates (index 0x98): the puzzle
 // editor's unk_54 in its test drive (src/unk_020986dc.cpp; src/unk_020b1070.cpp derives the other kind from it).
 // vf13 opens it (the "HUD/cell/HUD_UI_palette" palette, the race reset); vf4 runs it: a key ends the test drive
 // (state 0x50) or restarts it, and at the race's end it waits unk_10 frames before state 0x2d. vf8 drops the car
-// onto the track below the place func_ov002_02123db0 set. The functions come in the reverse of their order here,
+// onto the track below the place puzzleTestDriveSetStart set. The functions come in the reverse of their order here,
 // after the destructor's and constructor's copies. See docs/2026-12-10_object_ov002_02123a88_notes.md. Names are
 // placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -93,15 +93,15 @@ Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
 void raceTrackSetPieces(RaceTrack* p, Unk_ov002_0212e674* grid, int a);
 BOOL func_ov002_0211584c(RaceTrack* p, VecFx32* pos);
 void carAudioFadeOut(CarAudio* p, int a);
-void func_ov002_0211b318(Unk_0212e5c0* p, int a);
-void func_ov002_0211b320(Unk_0212e5c0* p);
-void func_ov002_0211b3b0(Unk_0212e5c0* p);
-void func_ov002_0211b50c(Unk_0212e5c0* p);
-void func_ov002_0211b66c(Unk_0212e5c0* p);
-void func_ov002_0211b8d8(Unk_0212e5c0* p);
-void func_ov002_0211bd20(Unk_0212e5c0* p);
-void func_ov002_0211cea8(Unk_0212e5c0* p);
-void func_ov002_0211cef0(Unk_0212e5c0* p);
+void raceHudSetGhostChoice(RaceHud* p, int a);
+void raceHudHideBottom(RaceHud* p);
+void raceHudShowBottom(RaceHud* p);
+void raceHudHideTop(RaceHud* p);
+void raceHudShowTop(RaceHud* p);
+void raceHudReset(RaceHud* p);
+void raceHudUpdateTrackName(RaceHud* p);
+void raceHudShowRetries(RaceHud* p);
+void raceHudShowClock(RaceHud* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
 void func_ov002_02120d64(Unk_027e0bb8* p, Unk_0209d25c_94* q);
@@ -118,27 +118,27 @@ static inline CarAudio* carAudioGetInstance() {
 
 // REVISIT: main calls these two by address (src/unk_020986dc.cpp) with its view of the class; C linkage kept.
 extern "C" {
-void func_ov002_02123d88(Unk_ov002_0212426c* p);
-void func_ov002_02123db0(Unk_ov002_0212426c* p, int a, VecFx32* pos, u8 rot);
+void func_ov002_02123d88(PuzzleTestDrive* p);
+void puzzleTestDriveSetStart(PuzzleTestDrive* p, int a, VecFx32* pos, u8 rot);
 }
 
-Unk_ov002_0212426c::Unk_ov002_0212426c() : RaceState(0x98) {
-    unk_46 = 0;
-    unk_59 = 0;
-    Unk_0212e5c0* race = data_ov002_0212e5c0;
-    func_ov002_0211b50c(race);
-    func_ov002_0211b320(race);
+PuzzleTestDrive::PuzzleTestDrive() : RaceState(0x98) {
+    restarted = 0;
+    fullRun = 0;
+    RaceHud* race = raceHud;
+    raceHudHideTop(race);
+    raceHudHideBottom(race);
 }
 
-Unk_ov002_0212426c::~Unk_ov002_0212426c() {}
+PuzzleTestDrive::~PuzzleTestDrive() {}
 
-void Unk_ov002_0212426c::restart(BOOL arg) {
+void PuzzleTestDrive::restart(BOOL arg) {
     RaceState::restart(arg);
-    if (unk_48) {
+    if (hasStart) {
         VecFx32 pos;
-        pos.x = unk_4C.x;
-        pos.y = unk_4C.y;
-        pos.z = unk_4C.z;
+        pos.x = startPos.x;
+        pos.y = startPos.y;
+        pos.z = startPos.z;
         for (; pos.y >= 0; pos.y -= 0x8000) {
             if (func_ov002_0211584c(raceTrack, &pos)) {
                 Unk_0205d438_Seg seg;
@@ -152,17 +152,17 @@ void Unk_ov002_0212426c::restart(BOOL arg) {
                 std::vector<Unk_0205d438_Hit> hits;
                 if (Unk_020dec44_T<Unk_020debe8>::s_instance->vf8(&seg, &hits, 1, 0) && hits.size() != 0) {
                     const Unk_0205d438_Vec& v = hits[0].unk_08;
-                    unk_4C.x = v.x;
-                    unk_4C.y = v.y;
-                    unk_4C.z = v.z;
+                    startPos.x = v.x;
+                    startPos.y = v.y;
+                    startPos.z = v.z;
                     break;
                 }
             }
         }
         if (pos.y < 0) {
-            unk_4C.y = 0;
+            startPos.y = 0;
         }
-        setRespawnPoint(&unk_4C, unk_58, 0);
+        setRespawnPoint(&startPos, startDir, 0);
         playerManagerGetLocalPlayer(playerManager)->reset();
         countdownRunning = 0;
         Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
@@ -175,17 +175,17 @@ void Unk_ov002_0212426c::restart(BOOL arg) {
             }
         }
     }
-    if (unk_59) {
-        func_ov002_0211b318(data_ov002_0212e5c0, 0);
+    if (fullRun) {
+        raceHudSetGhostChoice(raceHud, 0);
     } else {
         playerManagerGetLocalPlayer(playerManager)->start();
         // REVISIT: the race's byte at 0x54 (inside what main reads as unk_03C).
-        data_ov002_0212e5c0->unk_03C[0x54 - 0x3c] = 0;
+        raceHud->unk_03C[0x54 - 0x3c] = 0;
     }
-    func_ov002_0211bd20(data_ov002_0212e5c0);
+    raceHudUpdateTrackName(raceHud);
 }
 
-void Unk_ov002_0212426c::vf13() {
+void PuzzleTestDrive::vf13() {
     raceTrackSetPieces(raceTrack, data_ov002_0212e674, 1);
     Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
     if (e != 0) {
@@ -194,9 +194,9 @@ void Unk_ov002_0212426c::vf13() {
     }
     data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>("HUD/cell/HUD_UI_palette"), 0);
     RaceTrack* p = raceTrack;
-    Unk_0212e5c0* race = data_ov002_0212e5c0;
+    RaceHud* race = raceHud;
     Unk_ov002_0212e598_04* s = &p->unk_0004;
-    if (unk_59) {
+    if (fullRun) {
         u8 v = s->unk_00;
         p->lapCount = v;
         p->unk_24A9 = v != 1;
@@ -205,45 +205,49 @@ void Unk_ov002_0212426c::vf13() {
         p->unk_24A9 = 0;
     }
     if (s->unk_01) {
-        func_ov002_0211cea8(race);
+        raceHudShowRetries(race);
         ((Unk_020b86ec*)race->unk_264)->func_020b7f84(0);
     } else {
-        func_ov002_0211cef0(race);
+        raceHudShowClock(race);
     }
-    func_ov002_0211b8d8(race);
-    func_ov002_0211b66c(race);
-    func_ov002_0211b3b0(race);
+    raceHudReset(race);
+    raceHudShowTop(race);
+    raceHudShowBottom(race);
     unk_10 = 100;
-    unk_46 = 0;
-    unk_47 = 0;
+    restarted = 0;
+    endHandled = 0;
     unk_23 = 1;
     restart(TRUE);
     cameraManagerSetSwitchEnabled(cameraManager, 1);
 }
 
-void func_ov002_02123db0(Unk_ov002_0212426c* p, int a, VecFx32* pos, u8 rot) {
-    p->unk_48 = a;
-    if (p->unk_48) {
-        p->unk_4C.x = pos->x;
-        p->unk_4C.y = pos->y;
-        p->unk_4C.z = pos->z;
-        p->unk_58 = rot;
+// EVIDENCE: stores hasStart and, when set, startPos and startDir; PuzzleMode (src/unk_020986dc.cpp) passes the
+//   placed piece's position or none. Was func_ov002_02123db0.
+void puzzleTestDriveSetStart(PuzzleTestDrive* p, int a, VecFx32* pos, u8 rot) {
+    p->hasStart = a;
+    if (p->hasStart) {
+        p->startPos.x = pos->x;
+        p->startPos.y = pos->y;
+        p->startPos.z = pos->z;
+        p->startDir = rot;
     }
 }
 
-void func_ov002_02123d88(Unk_ov002_0212426c* p) {
+// NOTE: raceTrackSetPieces(raceTrack, data_ov002_0212e674, 0), the counterpart of vf13's (..., 1); PuzzleMode
+//   calls it (src/unk_020986dc.cpp).
+void func_ov002_02123d88(PuzzleTestDrive* p) {
     raceTrackSetPieces(raceTrack, data_ov002_0212e674, 0);
 }
 
-void Unk_ov002_0212426c::update(int arg) {
+void PuzzleTestDrive::update(int arg) {
     updateRace(raceTrack, arg);
-    if (unk_59 && countdownRunning) {
+    if (fullRun && countdownRunning) {
         updateCountdown();
     }
     Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
     Unk_020e54c0* in = data_020e54c0;
     if (unk_23 && in->vf4(8) && !in->vf2(0x100)) {
-        if (unk_59) {
+        if (fullRun) {
             if (!finished) {
                 stateMachine->setNextState(0x50);
             }
@@ -254,19 +258,19 @@ void Unk_ov002_0212426c::update(int arg) {
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
         carAudioFadeOut(carAudioGetInstance(), 0);
-        Unk_0212e5c0* race = data_ov002_0212e5c0;
-        func_ov002_0211b50c(race);
-        func_ov002_0211b320(race);
-        unk_46 = 1;
+        RaceHud* race = raceHud;
+        raceHudHideTop(race);
+        raceHudHideBottom(race);
+        restarted = 1;
         return;
     }
-    if (unk_59 && finished) {
-        Unk_0212e5c0* race = data_ov002_0212e5c0;
-        if (!unk_47) {
+    if (fullRun && finished) {
+        RaceHud* race = raceHud;
+        if (!endHandled) {
             Unk_027e0bb4_Elem* e2 = playerManagerGetLocalPlayer(playerManager);
             e2->vf6();
-            e2->setFinishTime(race->unk_150);
-            unk_47 = 1;
+            e2->setFinishTime(race->raceTime);
+            endHandled = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
@@ -284,16 +288,16 @@ void Unk_ov002_0212426c::update(int arg) {
     RaceState::update(arg);
 }
 
-void Unk_ov002_0212426c::onCheckpoint(int index, int arg) {
-    if (unk_59) {
+void PuzzleTestDrive::onCheckpoint(int index, int arg) {
+    if (fullRun) {
         RaceState::onCheckpoint(index, arg);
     }
 }
 
-void Unk_ov002_0212426c::onFinishLine(int arg) {
-    if (unk_59) {
+void PuzzleTestDrive::onFinishLine(int arg) {
+    if (fullRun) {
         RaceState::onFinishLine(arg);
     }
 }
 
-void Unk_ov002_0212426c::leave(int arg) {}
+void PuzzleTestDrive::leave(int arg) {}

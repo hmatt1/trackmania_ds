@@ -183,3 +183,22 @@ Solved:
 | `020c1ef8` | 0x32 t | matches |
 | `020c1f2c` | 0xe6 t | matches |
 | `020c2014` | 0x40 t | matches |
+
+## Names (naming batch 10, 2026-12-17)
+
+| was | now |
+|---|---|
+| `Unk_020e38c0` | `RaceResultScreen` (base) |
+| `Unk_020bfee4` (0x2b) | `RaceModeResultScreen` |
+| `Unk_020bfb78` (0x2c) | `PuzzleResultScreen` |
+| `Unk_020bf804` (0x2d) | `PuzzleTestResultScreen` |
+| `Unk_020bf780` (0x2e) | `PlatformResultScreen` |
+| `Unk_020bf4a0` (0x2f) | `QuickRaceResultScreen` |
+| `Unk_020bf250` (0x30) | `HotSeatResultScreen` |
+| `Unk_020be9b8` (0x31) | `NetworkRaceResultScreen` |
+| `Unk_020bef3c` (0x32) | `NetworkNextRaceScreen` |
+
+The base's helpers (`addResult`, `getMedal` and the four per-mode medal functions, `saveRecord`, `saveMedal`,
+`getUnlockedBits`, `addUnlockText`, `addCoppersText`, `addMedalIcon`, `addTrackTargets`, `addWinnerText`,
+`startReplay`) and fields (`freshResult`, `replayChosen`, `replayGhost`, `raceTime`, `retries`, `unlockedBefore`) are
+named with their evidence in the source. The counters (`Unk_ov002_0210f04c`) are `HudTimer` (`src/unk_ov002_0210e5cc.cpp`).

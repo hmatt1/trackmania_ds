@@ -1,12 +1,12 @@
 // Overlay 2, 0x0210e5cc..0x0210f0e8 (.text), 0x0212d210..0x0212d254 (.data): one translation unit, ARM code (the
 // counter's small functions, after nitro/code32.h) then Thumb code (the functions before it).
 //
-// Unk_ov002_0210f04c: the HUD's time counter (84 bytes; src/unk_020b1454.h, src/unk_020b536c.cpp, src/unk_020c6010.cpp
+// HudTimer: the HUD's time counter (84 bytes; src/unk_020b1454.h, src/unk_020b536c.cpp, src/unk_020c6010.cpp
 // and the hot seat race hold them). unk_00 are its eight digit sprites (minutes, ':', seconds, ':', hundredths; font
 // "Fonts/Cell/Font40" or "Fonts/Cell/Font28", palette "HUD/cell/HUD_UI_palette"), put in the layer unk_24 by
-// func_0210ed60. unk_28 is the time (counting down when its unk_04 is set); unk_4C set shows dashes instead.
-// func_0210e9ac runs it a frame: the time, the highlight (unk_3C frames of unk_30/unk_34 other than 15/25) and the
-// blinking (unk_44 frames, every 10th toggles the sprites). The functions come in the reverse of their order here.
+// createSprites. time is the time (counting down when its unk_04 is set); dashes set shows dashes instead.
+// update runs it a frame: the time, the highlight (unk_3C frames of unk_30/unk_34 other than 15/25) and the
+// blinking (blinkFrames frames, every 10th toggles the sprites). The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -42,78 +42,82 @@ struct Unk_020437a0 {
 
 // ---- the unit ----
 
-struct Unk_ov002_0210f04c {
+// EVIDENCE: a time shown as eight digit sprites mm:ss:hh (updateDigits), the HUD's race clock (RaceHud::raceClock)
+//   and the result screens' times. Was Unk_ov002_0210f04c.
+struct HudTimer {
     typedef Unk_02070894::H H;
 
     Unk_0203fb84_T<Unk_02070894> unk_00[8];
     Unk_0203fb84_T<Unk_02070894> unk_20;
     Unk_0203fb84_T<Unk_02057d90> unk_24;
-    Unk_020437a0 unk_28;
+    Unk_020437a0 time;  // EVIDENCE: the time the digits show (updateDigits: minutes, seconds, hundredths). Was unk_28.
     s32 unk_30;  // the digits' first cell
     s32 unk_34;  // the separators' cell
-    u8 unk_38;   // shown
-    u8 unk_39;   // the time runs
+    u8 shown;    // EVIDENCE: setShown stores it. Was unk_38.
+    u8 running;  // EVIDENCE: update moves the time on only while set; hudTimerStart/hudTimerStop. Was unk_39.
     s32 unk_3C;
     s32 unk_40;
-    s32 unk_44;
+    s32 blinkFrames;  // EVIDENCE: hudTimerBlink sets it; update toggles the sprites every 10th frame. Was unk_44.
     s32 unk_48;
-    u8 unk_4C;
+    u8 dashes;   // EVIDENCE: updateDigits shows cell 12 (a dash) in every digit while set. Was unk_4C.
     s32 unk_50;
 
-    Unk_ov002_0210f04c();
-    ~Unk_ov002_0210f04c();
-    void func_0210e5cc();
-    void func_0210e8e0(s32 v);
-    void func_0210e918(int v);
-    void func_0210e9ac(s32 v);
-    void func_0210eb34(u8 show);
+    HudTimer();
+    ~HudTimer();
+    void updateDigits();
+    void setTime(s32 v);
+    void setDashes(int v);
+    void update(s32 v);
+    void setShown(u8 show);
     void func_0210ebb4(const Unk_0203fb84_T<Unk_02057d90>& layer);
-    void func_0210ec5c();
+    void removeSprites();
     // c and e are read as bytes from the stack (ldrb); b is not used. The callers (src/unk_020b1454.h,
     // src/unk_020b536c.cpp, src/unk_020bdbf0.cpp, src/unk_020c6010.cpp) still declare them int.
-    void func_0210ed60(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
 };
 
 extern "C" {
-void func_ov002_0210e894(Unk_ov002_0210f04c* p);
-void func_ov002_0210e8a0(Unk_ov002_0210f04c* p);
-void func_ov002_0210e8ac(Unk_ov002_0210f04c* p);
-void func_ov002_0210e8c4(Unk_ov002_0210f04c* p);
-void func_ov002_0210e908(Unk_ov002_0210f04c* p);
-void func_ov002_0210e930(Unk_ov002_0210f04c* p, int v);
-void func_ov002_0210e938(Unk_ov002_0210f04c* p);
-void func_ov002_0210e974(Unk_ov002_0210f04c* p, int v);
+void hudTimerStop(HudTimer* p);
+void hudTimerStart(HudTimer* p);
+void hudTimerSetCountDown(HudTimer* p);
+void hudTimerSetCountUp(HudTimer* p);
+void func_ov002_0210e908(HudTimer* p);
+void hudTimerBlink(HudTimer* p, int v);
+void func_ov002_0210e938(HudTimer* p);
+void func_ov002_0210e974(HudTimer* p, int v);
 Unk_Vec2 func_ov002_0210eb0c(int a);
-void func_ov002_0210eb60(Unk_ov002_0210f04c* p);
+void hudTimerReset(HudTimer* p);
 }
 
 static const char* data_ov002_0212d214 = "Fonts/Cell/Font28";
 static const char* data_ov002_0212d210 = "Fonts/Cell/Font40";
 
-Unk_ov002_0210f04c::Unk_ov002_0210f04c() {
-    unk_28.unk_00 = 0;
-    unk_28.unk_04 = 0;
+HudTimer::HudTimer() {
+    time.unk_00 = 0;
+    time.unk_04 = 0;
     unk_30 = 15;
     unk_34 = 25;
-    unk_38 = 0;
-    unk_39 = 0;
+    shown = 0;
+    running = 0;
     unk_3C = 0;
     unk_40 = 0;
-    unk_44 = 0;
+    blinkFrames = 0;
     unk_48 = 0;
-    unk_4C = 0;
+    dashes = 0;
     unk_50 = 0;
     data_020e54c4->vf38(H(data_ov002_0212d214));
     data_020e54c4->vf38(H(data_ov002_0212d210));
 }
 
-Unk_ov002_0210f04c::~Unk_ov002_0210f04c() {
+HudTimer::~HudTimer() {
     if (unk_24) {
         func_0210ebb4(Unk_0203fb84_T<Unk_02057d90>((Unk_02057d90*)0));
     }
 }
 
-void Unk_ov002_0210f04c::func_0210ed60(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e) {
+// EVIDENCE: makes the eight digit sprites (font "Fonts/Cell/Font40" or "Font28") at pos in layer 0.
+//   Was func_0210ed60.
+void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e) {
     int flag;
     if (a) {
         flag = 1;
@@ -159,13 +163,14 @@ void Unk_ov002_0210f04c::func_0210ed60(const Unk_Vec2& pos, int a, int b, u8 c, 
         }
     }
     unk_24 = layer;
-    unk_38 = 1;
-    unk_39 = 0;
-    unk_4C = c;
+    shown = 1;
+    running = 0;
+    dashes = c;
     unk_50 = d;
 }
 
-void Unk_ov002_0210f04c::func_0210ec5c() {
+// EVIDENCE: takes the digit sprites out of their layer and drops them. Was func_0210ec5c.
+void HudTimer::removeSprites() {
     for (int i = 0; i < 8; i++) {
         if (unk_00[i]) {
             if (unk_24) {
@@ -181,11 +186,11 @@ void Unk_ov002_0210f04c::func_0210ec5c() {
     }
     unk_20 = (Unk_02070894*)0;
     unk_24 = (Unk_02057d90*)0;
-    unk_38 = 0;
-    unk_39 = 0;
+    shown = 0;
+    running = 0;
 }
 
-void Unk_ov002_0210f04c::func_0210ebb4(const Unk_0203fb84_T<Unk_02057d90>& layer) {
+void HudTimer::func_0210ebb4(const Unk_0203fb84_T<Unk_02057d90>& layer) {
     if (unk_24.ptr != layer.ptr) {
         if (unk_24) {
             for (int i = 0; i < 8; i++) {
@@ -211,26 +216,29 @@ void Unk_ov002_0210f04c::func_0210ebb4(const Unk_0203fb84_T<Unk_02057d90>& layer
     }
 }
 
-void func_ov002_0210eb60(Unk_ov002_0210f04c* p) {
+// EVIDENCE: back to the cells 15/25, shown, stopped, no highlight or blinking, the time back to unk_50.
+//   Was func_ov002_0210eb60.
+void hudTimerReset(HudTimer* p) {
     p->unk_30 = 15;
     p->unk_34 = 25;
-    p->unk_38 = 1;
-    p->unk_39 = 0;
+    p->shown = 1;
+    p->running = 0;
     p->unk_3C = 0;
     p->unk_40 = 0;
-    p->unk_44 = 0;
-    if (p->unk_4C) {
-        p->unk_28.countDown(p->unk_50);
+    p->blinkFrames = 0;
+    if (p->dashes) {
+        p->time.countDown(p->unk_50);
     } else {
-        p->unk_28.countUp();
-        p->unk_28.unk_00 = p->unk_50;
+        p->time.countUp();
+        p->time.unk_00 = p->unk_50;
     }
     if (p->unk_00[0]) {
-        p->func_0210e5cc();
+        p->updateDigits();
     }
 }
 
-void Unk_ov002_0210f04c::func_0210eb34(u8 show) {
+// EVIDENCE: shows or hides every sprite and keeps the flag in shown. Was func_0210eb34.
+void HudTimer::setShown(u8 show) {
     for (int i = 0; i < 8; i++) {
         if (unk_00[i]) {
             unk_00[i]->unk_10 = show;
@@ -239,7 +247,7 @@ void Unk_ov002_0210f04c::func_0210eb34(u8 show) {
     if (unk_20) {
         unk_20->unk_10 = show;
     }
-    unk_38 = show;
+    shown = show;
 }
 
 Unk_Vec2 func_ov002_0210eb0c(int a) {
@@ -251,9 +259,11 @@ Unk_Vec2 func_ov002_0210eb0c(int a) {
 
 #include <nitro/code32.h>
 
-void Unk_ov002_0210f04c::func_0210e9ac(s32 v) {
-    if (unk_39) {
-        unk_28.func_020437a0(v);
+// EVIDENCE: a frame of v: moves the time on while running, counts the highlight and blinking down, redraws.
+//   Was func_0210e9ac.
+void HudTimer::update(s32 v) {
+    if (running) {
+        time.func_020437a0(v);
     }
     if (unk_3C > 0) {
         unk_3C--;
@@ -265,11 +275,11 @@ void Unk_ov002_0210f04c::func_0210e9ac(s32 v) {
     if (unk_40 > 0) {
         unk_40--;
     }
-    if (unk_44 != 0) {
-        unk_44--;
-        if (unk_44 == 0) {
-            func_0210eb34(unk_38);
-        } else if (unk_38 && unk_44 % 10 == 0) {
+    if (blinkFrames != 0) {
+        blinkFrames--;
+        if (blinkFrames == 0) {
+            setShown(shown);
+        } else if (shown && blinkFrames % 10 == 0) {
             for (int i = 0; i < 8; i++) {
                 if (unk_00[i]) {
                     unk_00[i]->unk_10 = !unk_00[i]->unk_10;
@@ -281,75 +291,84 @@ void Unk_ov002_0210f04c::func_0210e9ac(s32 v) {
         }
     }
     if (unk_00[0] && unk_40 == 0) {
-        func_0210e5cc();
+        updateDigits();
     }
 }
 
-void func_ov002_0210e974(Unk_ov002_0210f04c* p, int v) {
+void func_ov002_0210e974(HudTimer* p, int v) {
     p->unk_3C = v;
     p->unk_30 = 15;
     p->unk_34 = 25;
     if (p->unk_40 == 0) {
-        p->func_0210e5cc();
+        p->updateDigits();
     }
 }
 
-void func_ov002_0210e938(Unk_ov002_0210f04c* p) {
+void func_ov002_0210e938(HudTimer* p) {
     p->unk_3C = 0;
     p->unk_30 = 15;
     p->unk_34 = 25;
     if (p->unk_40 == 0) {
-        p->func_0210e5cc();
+        p->updateDigits();
     }
 }
 
-void func_ov002_0210e930(Unk_ov002_0210f04c* p, int v) {
-    p->unk_44 = v;
+// EVIDENCE: sets blinkFrames (raceHudOnFinish blinks the clock 1000 frames). Was func_ov002_0210e930.
+void hudTimerBlink(HudTimer* p, int v) {
+    p->blinkFrames = v;
 }
 
-void Unk_ov002_0210f04c::func_0210e918(int v) {
-    unk_39 = 0;
-    unk_4C = v;
-    func_0210e5cc();
+// EVIDENCE: stops it and shows dashes when v (a missing record, src/unk_ov002_0211a91c.cpp). Was func_0210e918.
+void HudTimer::setDashes(int v) {
+    running = 0;
+    dashes = v;
+    updateDigits();
 }
 
-void func_ov002_0210e908(Unk_ov002_0210f04c* p) {
-    p->unk_44 = 0;
+void func_ov002_0210e908(HudTimer* p) {
+    p->blinkFrames = 0;
     p->unk_40 = 0;
 }
 
-void Unk_ov002_0210f04c::func_0210e8e0(s32 v) {
-    unk_28.unk_00 = v;
+// EVIDENCE: stores the time and redraws. Was func_0210e8e0.
+void HudTimer::setTime(s32 v) {
+    time.unk_00 = v;
     if (unk_40 == 0) {
-        func_0210e5cc();
+        updateDigits();
     }
 }
 
-void func_ov002_0210e8c4(Unk_ov002_0210f04c* p) {
-    fx32 t = p->unk_28.unk_00;
-    p->unk_28.countUp();
-    p->unk_28.unk_00 = t;
-    p->unk_4C = 0;
+// EVIDENCE: keeps the time, counts it up (Unk_020437a0::countUp), no dashes. Was func_ov002_0210e8c4.
+void hudTimerSetCountUp(HudTimer* p) {
+    fx32 t = p->time.unk_00;
+    p->time.countUp();
+    p->time.unk_00 = t;
+    p->dashes = 0;
 }
 
-void func_ov002_0210e8ac(Unk_ov002_0210f04c* p) {
-    fx32 t = p->unk_28.unk_00;
+// EVIDENCE: keeps the time, counts it down (unk_04 = 1), shows dashes; raceHudRestart uses it for the start
+//   countdown. Was func_ov002_0210e8ac.
+void hudTimerSetCountDown(HudTimer* p) {
+    fx32 t = p->time.unk_00;
     // REVISIT: volatile keeps the store of the value just read (the ROM has it).
-    *(volatile fx32*)&p->unk_28.unk_00 = t;
-    p->unk_28.unk_04 = 1;
-    p->unk_4C = 1;
+    *(volatile fx32*)&p->time.unk_00 = t;
+    p->time.unk_04 = 1;
+    p->dashes = 1;
 }
 
-void func_ov002_0210e8a0(Unk_ov002_0210f04c* p) {
-    p->unk_39 = 1;
+// EVIDENCE: running = 1. Was func_ov002_0210e8a0.
+void hudTimerStart(HudTimer* p) {
+    p->running = 1;
 }
 
-void func_ov002_0210e894(Unk_ov002_0210f04c* p) {
-    p->unk_39 = 0;
+// EVIDENCE: running = 0 (raceHudOnFinish stops the race clock). Was func_ov002_0210e894.
+void hudTimerStop(HudTimer* p) {
+    p->running = 0;
 }
 
-void Unk_ov002_0210f04c::func_0210e5cc() {
-    if (unk_4C) {
+// EVIDENCE: sets the eight sprites' cells from the time (or dashes). Was func_0210e5cc.
+void HudTimer::updateDigits() {
+    if (dashes) {
         unk_00[0]->setUnk46(12);
         unk_00[1]->setUnk46(12);
         unk_00[2]->setUnk46(25);
@@ -359,7 +378,7 @@ void Unk_ov002_0210f04c::func_0210e5cc() {
         unk_00[6]->setUnk46(12);
         unk_00[7]->setUnk46(12);
     } else {
-        fx32 time = unk_28.unk_00;
+        fx32 time = this->time.unk_00;
         if (time < 0) {
             time = 0;
         } else if (time >= 0x176ffd7) {

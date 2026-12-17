@@ -106,10 +106,10 @@ struct Unk_020b86ec {
     void func_020b7f84(s32 v);
 };
 
-// The HUD (src/unk_ov002_0212e5c0.h's Unk_0212e5c0); unk_264 is an Unk_020b86ec.
+// The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an Unk_020b86ec.
 struct Unk_01fffa74_Hud {
     u8 unk_000[0x264];
-    Unk_020b86ec unk_264;
+    Unk_020b86ec retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
 };
 
 struct CarAudio {
@@ -132,7 +132,7 @@ extern "C" {
 extern Unk_01fffa74_Keys* data_020e54c0;
 extern Unk_01fffa74_Players* playerManager;
 extern void* cameraManager;
-extern Unk_01fffa74_Hud* data_ov002_0212e5c0;
+extern Unk_01fffa74_Hud* raceHud;
 extern CarAudio* carAudio;
 extern Unk_027e0ba4* data_027e0ba4;
 extern RecordingManager* recordingManager;
@@ -156,7 +156,7 @@ void func_ov002_0210fdb4(void* p);
 void cameraManagerUpdate(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
 void func_ov002_02121ee4(void* p);
 void func_ov002_021231bc(void* p);
-void func_ov002_0211b924(Unk_01fffa74_Hud* p, int arg);
+void raceHudUpdate(Unk_01fffa74_Hud* p, int arg);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -208,7 +208,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     // REVISIT: the HUD read after the player and stateMachine only for the ROM's registers.
     Unk_01fffa74_Player* pl = Unk_01fffa74_player(players, idx);
     StateMachine* st = stateMachine;
-    Unk_01fffa74_Hud* hud = data_ov002_0212e5c0;
+    Unk_01fffa74_Hud* hud = raceHud;
     if (cameraManagerGetMainKind(cameraManager)) {
         u32 s = st->current->index;
         if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->unk_24A4 != 2 && p->state != 0 &&
@@ -231,13 +231,13 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                         p->unk_24B0 = 0;
                     }
                 }
-                hud->unk_264.func_020b7f84(p->unk_24B0);
+                hud->retriesPanel.func_020b7f84(p->unk_24B0);
                 Unk_01fffa74_clear(p);
                 raceTrackRestart(p, b);
             }
             if (keys->vf4(p->restartKey)) {
                 p->unk_24B0 = 0;
-                hud->unk_264.func_020b7f84(p->unk_24B0);
+                hud->retriesPanel.func_020b7f84(p->unk_24B0);
                 Unk_01fffa74_clear(p);
                 raceTrackRestart(p, TRUE);
                 s32 mode = data_020ffc58->unk_10;
@@ -264,7 +264,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     func_ov002_021231bc(data_ov002_0212e670);
     func_0203dae4(data_020f35d0);
     data_027e0ba8->func_020aa418();
-    func_ov002_0211b924(hud, arg);
+    raceHudUpdate(hud, arg);
 }
 
 #include <nitro/itcm_end.h>

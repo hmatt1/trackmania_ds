@@ -53,21 +53,21 @@ void Unk_020b2548::func_020b22a8(int mode) {
     Unk_020ffc08* fonts = data_020ffc08;
     Unk_0203fb84_T<Unk_02057d90> unused = data_020f35e0->func_0203dc64(0);
     bool second = mode == 1;
-    Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(data_ov002_0212e5c0) : func_020b218c(data_ov002_0212e5c0);
+    Unk_Ptr<Unk_02090a08> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
     Unk_Vec2 size = func_ov002_0210eb0c(1);
     fx32 x = 0x80000 - size.x / 2;
     unk_04 = func_02091010(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
     layer->func_0209073c(func_0208f868(unk_04.ptr));
-    unk_08.func_0210ed60(Unk_Vec2(x, 0x8b000), second, 0x12, 0, 0, 1);
+    unk_08.createSprites(Unk_Vec2(x, 0x8b000), second, 0x12, 0, 0, 1);
     unk_5C = func_02091010(fonts, "BestText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
     layer->func_0209073c(func_0208f868(unk_5C.ptr));
-    unk_60.func_0210ed60(Unk_Vec2(x, 0xb8000), second, 0x12, 0, 0, 1);
+    unk_60.createSprites(Unk_Vec2(x, 0xb8000), second, 0x12, 0, 0, 1);
     unk_01 = 1;
 }
 
 void Unk_020b2548::func_020b2294() {
-    unk_08.func_0210ec5c();
-    unk_60.func_0210ec5c();
+    unk_08.removeSprites();
+    unk_60.removeSprites();
 }
 
 void Unk_020b2548::func_020b2290() {
@@ -77,13 +77,13 @@ void Unk_020b2548::func_020b2258(u8 show) {
     if (unk_01) {
         unk_00 = show;
         unk_04->func_0208c4d8(show);
-        unk_08.func_0210eb34(show);
+        unk_08.setShown(show);
         unk_5C->func_0208c4d8(show);
-        unk_60.func_0210eb34(show);
+        unk_60.setShown(show);
     }
 }
 
 void Unk_020b2548::func_020b223c(s32 v) {
-    unk_08.func_0210e9ac(v);
-    unk_60.func_0210e9ac(v);
+    unk_08.update(v);
+    unk_60.update(v);
 }

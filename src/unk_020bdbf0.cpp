@@ -3,7 +3,7 @@
 // unit, Thumb code but the base's destructor and three classes' inline virtuals (ARM).
 //
 // The race result screens: eight classes 0x02042b70 creates (indexes 0x2b..0x32), derived from one abstract base
-// (Unk_020e38c0, named for its vtable; its constructor is inlined into theirs), itself derived from MenuScreen
+// (RaceResultScreen, named for its vtable; its constructor is inlined into theirs), itself derived from MenuScreen
 // (src/unk_020bb914.h). See docs/2026-12-07_object_020bdbf0_notes.md.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -123,7 +123,7 @@ extern Unk_020a79ac* data_020ffca4;
 
 void func_020a75d0(Unk_020a79ac* p);
 void carAudioReset(CarAudio* p);
-void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
+void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
 
 BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
 BOOL func_02093b8c(Unk_020ffc58* p);
@@ -139,7 +139,7 @@ struct Unk_020c6ffc {
     s32 func_020c63a8(int i);
 };
 
-static inline Unk_020c6ffc* Unk_020bdbf0_hud(Unk_0212e5c0* p) {
+static inline Unk_020c6ffc* Unk_020bdbf0_hud(RaceHud* p) {
     return (Unk_020c6ffc*)((u8*)p + 0x4ec);
 }
 
@@ -161,16 +161,16 @@ struct Unk_020bdbf0_Rank {
 };
 
 // A counter of overlay 2's (84 bytes; as in src/unk_020c6010.cpp).
-struct Unk_ov002_0210f04c {
+struct HudTimer {
     u8 unk_00[0x54];
 
-    Unk_ov002_0210f04c();
-    ~Unk_ov002_0210f04c();
-    void func_0210e8e0(s32 v);
-    void func_0210e918(int v);
-    void func_0210eb34(u8 show);
-    void func_0210ec5c();
-    void func_0210ed60(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    HudTimer();
+    ~HudTimer();
+    void setTime(s32 v);
+    void setDashes(int v);
+    void setShown(u8 show);
+    void removeSprites();
+    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
 };
 
 // ---- the unit ----
@@ -186,84 +186,118 @@ static Unk_Vec2 data_020ffd38(0xb4000, 0x1a000);
 
 #include <nitro/code32.h>
 
-struct Unk_020e38c0 : MenuScreen {
-    u8 unk_B4;
-    u8 unk_B5;
-    s32 unk_B8;
-    Unk_ov002_0210f04c unk_BC;
-    Unk_ov002_0210f04c unk_110;
-    Unk_ov002_0210f04c unk_164;
-    s32 unk_1B8;  // the race time
-    u32 unk_1BC;
-    u32 unk_1C0;  // the open entries (0x020c0260) before the race
+// EVIDENCE: the base of the race result screens: makeMenus adds "RaceResultsTitle", the medal, the coppers won
+//   ("%uc"), the time and the unlock texts ("UnlockChallenges", "AuthorMedalAwarded"); slot 15 is pure. Was
+//   Unk_020e38c0 (named for its vtable).
+struct RaceResultScreen : MenuScreen {
+    u8 freshResult;     // EVIDENCE: set by the constructor; addResult then reads the race's results and saves them.
+                        //   leave clears it when a replay was chosen (the screen comes back after it). Was unk_B4.
+    u8 replayChosen;    // EVIDENCE: set by the derived leave for "ViewReplayButton". Was unk_B5.
+    s32 replayGhost;    // EVIDENCE: the ghost the replay shows (startReplay, the derived leave). Was unk_B8.
+    // NOTE: three times: the race time (modes 1, 3, 7) or, in mode 6, the track's three medal times (addTrackTargets).
+    HudTimer unk_BC;
+    HudTimer unk_110;
+    HudTimer unk_164;
+    s32 raceTime;       // the race time. EVIDENCE: raceHud->raceTime when the screen opened. Was unk_1B8.
+    u32 retries;        // EVIDENCE: raceHud's retriesPanel number ("Retries"), the platform score. Was unk_1BC.
+    u32 unlockedBefore; // the open entries (getUnlockedBits) before the race. EVIDENCE: compared after saving to
+                        //   find the newly unlocked entry for "UnlockChallenges". Was unk_1C0.
 
-    Unk_020e38c0(u32 index) : MenuScreen(index), unk_B4(1), unk_B8(-1) {}
-    void func_020bff34(Unk_Ptr<Unk_02090a08> a, BOOL b, const char* name);
-    void func_020c0020();
-    void func_020c011c();
-    u32 func_020c0260();
-    void func_020c02f0(Unk_Ptr<Unk_02090a08> a, s32 before, s32 after);
-    s32 func_020c04d0(s32 player);
-    s32 func_020c0604();
-    s32 func_020c0664();
-    s32 func_020c06c4();
-    s32 func_020c089c();
-    void func_020c0914(u32 medal);
-    void func_020c09fc(Unk_Ptr<Unk_02090a08> a, u32 n, fx32* x);
-    void func_020c0a94(Unk_Ptr<Unk_02090a08> a, u32 medal, fx32* x);
-    void func_020c0b24(Unk_Ptr<Unk_02090a08> a);
-    void func_020c0ec4(Unk_Ptr<Unk_02090a08> a);
-    virtual ~Unk_020e38c0() {}
+    RaceResultScreen(u32 index) : MenuScreen(index), freshResult(1), replayGhost(-1) {}
+    // EVIDENCE (the helpers, by the texts and records they use): addWinnerText "HotSeatDraw" / "HotSeatWinner";
+    //   startReplay starts replayGhost's recording again (recordingManager, playerManagerStartAll) and follows it;
+    //   saveRecord saves the race time / retries into the profile's records (func_020cbd98, func_020cbf18 ...) and
+    //   sets unk_1A on a new best; getUnlockedBits: a bit per entry isLocked says is open; addUnlockText
+    //   "UnlockChallenges" with "Difficulty*" and "UnlockRaces" / "PuzzleMode" / "PlatformMode"; getNetworkMedal
+    //   ranks the players by their times (3 for the first); getPuzzleMedal / getPlatformMedal / getRaceMedal
+    //   compare raceTime (or retries) with getPuzzleMedalTargets / getPlatformMedalTargets / the ghosts' times (4 =
+    //   the author's); getMedal picks one by game mode; saveMedal stores medal bits (func_020cc070);
+    //   addCoppersText "%uc"; addMedalIcon icons 142..146; addTrackTargets the editor track's three targets
+    //   (unk_44/48/4C or unk_50/51/52); addResult all of it. Were func_020bff34, func_020c0020, func_020c011c,
+    //   func_020c0260, func_020c02f0, func_020c04d0, func_020c0604, func_020c0664, func_020c06c4, func_020c089c,
+    //   func_020c0914, func_020c09fc, func_020c0a94, func_020c0b24, func_020c0ec4.
+    void addWinnerText(Unk_Ptr<Unk_02090a08> a, BOOL b, const char* name);
+    void startReplay();
+    void saveRecord();
+    u32 getUnlockedBits();
+    void addUnlockText(Unk_Ptr<Unk_02090a08> a, s32 before, s32 after);
+    s32 getNetworkMedal(s32 player);
+    s32 getPuzzleMedal();
+    s32 getPlatformMedal();
+    s32 getRaceMedal();
+    s32 getMedal();
+    void saveMedal(u32 medal);
+    void addCoppersText(Unk_Ptr<Unk_02090a08> a, u32 n, fx32* x);
+    void addMedalIcon(Unk_Ptr<Unk_02090a08> a, u32 medal, fx32* x);
+    void addTrackTargets(Unk_Ptr<Unk_02090a08> a);
+    void addResult(Unk_Ptr<Unk_02090a08> a);
+    virtual ~RaceResultScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
-struct Unk_020bfee4 : Unk_020e38c0 {
-    Unk_020bfee4();
+// EVIDENCE: the race mode's (1) results: "RetryButton", "NextRaceButton" (the next open race of progression table
+//   1), "ChangeTrackButton", "ViewReplayButton", "MainMenuButton"; index 0x2b. Was Unk_020bfee4.
+struct RaceModeResultScreen : RaceResultScreen {
+    RaceModeResultScreen();
     virtual void leave(int arg);
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
-struct Unk_020bfb78 : Unk_020e38c0 {
-    Unk_020bfb78();
+// EVIDENCE: the puzzle mode's results: "NextPuzzleButton", "ModifyPuzzleButton" (back to PuzzleMode, 0x56);
+//   index 0x2c. Was Unk_020bfb78.
+struct PuzzleResultScreen : RaceResultScreen {
+    PuzzleResultScreen();
     virtual void leave(int arg);
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual const char* topScreenCells() { return "HUD/cell/HUD_UI_palette"; }
 };
 
-struct Unk_020bf780 : Unk_020e38c0 {
-    Unk_020bf780();
+// EVIDENCE: the platform mode's results: "NextPlatformButton" (the next open entry of table 8); index 0x2e.
+//   Was Unk_020bf780.
+struct PlatformResultScreen : RaceResultScreen {
+    PlatformResultScreen();
     virtual void leave(int arg);
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
-struct Unk_020bf4a0 : Unk_020e38c0 {
-    Unk_020bf4a0();
+// EVIDENCE: the quick race's results: "NextRaceButton" leads to QuickRaceDoneScreen ("QuickRaceDoneTitle", 0x52)
+//   unless func_02093b8c (another track to come?); index 0x2f.
+//   Was Unk_020bf4a0.
+struct QuickRaceResultScreen : RaceResultScreen {
+    QuickRaceResultScreen();
     virtual void leave(int arg);
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
-struct Unk_020bf804 : Unk_020e38c0 {
-    Unk_020bf804();
+// EVIDENCE: the end of PuzzleTestDrive's run: its update goes here (0x2d) when finished in PuzzleMode (0x56); no
+//   items, confirming goes back to 0x56. Was Unk_020bf804.
+struct PuzzleTestResultScreen : RaceResultScreen {
+    PuzzleTestResultScreen();
     virtual void onConfirmNoItem();
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual const char* bottomScreenBackground() { return 0; }
     virtual const char* bottomScreenPalette() { return 0; }
 };
 
-struct Unk_020bf250 : Unk_020e38c0 {
-    Unk_020bf250();
+// EVIDENCE: the hot seat results: "HotSeatWinner" / "HotSeatDraw" (HotSeatRace's winner), "HotSeatNext",
+//   "HotSeatRevenge", "HotSeatMain"; index 0x30. Was Unk_020bf250.
+struct HotSeatResultScreen : RaceResultScreen {
+    HotSeatResultScreen();
     virtual BOOL onItemChosen(u32 i);
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
-struct Unk_020bef3c : Unk_020e38c0 {
-    Unk_Ptr<Unk_0208fd8c> unk_1C4;
+// EVIDENCE: a network race's next step: the host gets "NextRaceButton" (or the end, 152) and "MainMenuButton",
+//   the other players "NetClientResult"; the winner's text; index 0x32 (NetworkRaceResultScreen goes here).
+//   Was Unk_020bef3c.
+struct NetworkNextRaceScreen : RaceResultScreen {
+    Unk_Ptr<Unk_0208fd8c> clientText;  // EVIDENCE: the "NetClientResult" text. Was unk_1C4.
 
-    Unk_020bef3c();
+    NetworkNextRaceScreen();
     virtual void update(int arg);
     virtual BOOL onItemChosen(u32 i);
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
@@ -272,13 +306,17 @@ struct Unk_020bef3c : Unk_020e38c0 {
     virtual void freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
-struct Unk_020be9b8 : Unk_020e38c0 {
-    Unk_Ptr<Unk_0208fd8c> unk_1C4[4];
-    Unk_Ptr<Unk_0208fd8c> unk_1D4[4];
-    Unk_ov002_0210f04c unk_1E4[4];
+// EVIDENCE: a network race's results: the players' names, times and points ("PointsResult", 0/4/6/10 by place)
+//   on "singlemulticardendofracebottombg"; index 0x31. Was Unk_020be9b8.
+struct NetworkRaceResultScreen : RaceResultScreen {
+    Unk_Ptr<Unk_0208fd8c> pointsTexts[4];  // EVIDENCE: "PointsResult" per place. Was unk_1C4.
+    Unk_Ptr<Unk_0208fd8c> nameTexts[4];    // EVIDENCE: the players' names per place. Was unk_1D4.
+    HudTimer times[4];                     // EVIDENCE: the players' times per place. Was unk_1E4.
 
-    Unk_020be9b8();
-    void func_020be184();
+    NetworkRaceResultScreen();
+    // EVIDENCE: in a points game (unk_8DC.unk_0F == 0) goes to NetworkNextRaceScreen (50) when a player has
+    //   unk_10 * 10 points, else waits for the next race; in the other games always to 50. Was func_020be184.
+    void checkMatchWon();
     virtual void update(int arg);
     virtual void onConfirmNoItem();
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
@@ -367,27 +405,27 @@ static inline void Unk_020bdbf0_end(MenuScreen* self) {
 // 0x020c0914, 0x020c0b24, ...), as in src/unk_0205c348.cpp; the pragma stands for whatever the original had.
 #pragma auto_inline off
 
-void Unk_020e38c0::enter(int arg) {
+void RaceResultScreen::enter(int arg) {
     if (data_020ffca4 == 0) {
         data_020ffca4 = new Unk_020a79ac();
     }
     func_020a75d0(data_020ffca4);
-    func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
+    raceHudSetMenuOpen(raceHud, 1, 0, 1);
     MenuScreen::enter(arg);
-    unk_B5 = 0;
+    replayChosen = 0;
 }
 
-void Unk_020e38c0::leave(int arg) {
-    unk_BC.func_0210eb34(0);
-    unk_BC.func_0210ec5c();
-    unk_110.func_0210eb34(0);
-    unk_110.func_0210ec5c();
-    unk_164.func_0210eb34(0);
-    unk_164.func_0210ec5c();
-    if (unk_B5 != 0) {
-        unk_B4 = 0;
+void RaceResultScreen::leave(int arg) {
+    unk_BC.setShown(0);
+    unk_BC.removeSprites();
+    unk_110.setShown(0);
+    unk_110.removeSprites();
+    unk_164.setShown(0);
+    unk_164.removeSprites();
+    if (replayChosen != 0) {
+        freshResult = 0;
     } else {
-        unk_B4 = 1;
+        freshResult = 1;
     }
     if (arg != 82) {
         if (carAudio == 0) {
@@ -395,15 +433,15 @@ void Unk_020e38c0::leave(int arg) {
         }
         carAudioReset(carAudio);
     }
-    func_ov002_0211ab18(data_ov002_0212e5c0, 0, 1, 1);
+    raceHudSetMenuOpen(raceHud, 0, 1, 1);
     MenuScreen::leave(arg);
 }
 
-void Unk_020e38c0::updateScreen(int arg) {
+void RaceResultScreen::updateScreen(int arg) {
     raceTrack->state->vf4(arg);
     MenuScreen::updateScreen(arg);
 }
-void Unk_020e38c0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void RaceResultScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     MenuScreen::makeMenus(a, b);
     BOOL single = data_020ffc58->unk_10 == 6;
     Unk_Ptr<Unk_02090a08> to = single ? b : a;
@@ -412,19 +450,19 @@ void Unk_020e38c0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         to.ptr->func_0209073c(func_02091010(data_020ffc08, "RaceResultsTitle", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2,
                                             0, 0xfc000));
     }
-    func_020c0ec4(to);
-    func_020c0020();
+    addResult(to);
+    startReplay();
 }
 
-void Unk_020e38c0::func_020c0ec4(Unk_Ptr<Unk_02090a08> a) {
+void RaceResultScreen::addResult(Unk_Ptr<Unk_02090a08> a) {
     Unk_020ffc58* s = data_020ffc58;
     Unk_020ffc08* m = data_020ffc08;
-    if (unk_B4) {
-        unk_1C0 = func_020c0260();
-        unk_1BC = ((Unk_020b86ec*)data_ov002_0212e5c0->unk_264)->func_020b7f80();
-        unk_1B8 = data_ov002_0212e5c0->unk_150;
+    if (freshResult) {
+        unlockedBefore = getUnlockedBits();
+        retries = ((Unk_020b86ec*)raceHud->unk_264)->func_020b7f80();
+        raceTime = raceHud->raceTime;
     }
-    s32 medal = func_020c089c();
+    s32 medal = getMedal();
     Unk_020ffc58* s2 = data_020ffc58;
     u32 points = getCopperReward(progression, s2->unk_10, s2->unk_28, s2->unk_2C, s2->unk_20, medal,
                                playerManager->players.size());
@@ -438,19 +476,19 @@ void Unk_020e38c0::func_020c0ec4(Unk_Ptr<Unk_02090a08> a) {
         }
     }
     fx32 x = 0;
-    func_020c09fc(a, points, &x);
-    func_020c0a94(a, medal, &x);
-    if (unk_B4) {
-        func_020c0914(medal);
+    addCoppersText(a, points, &x);
+    addMedalIcon(a, medal, &x);
+    if (freshResult) {
+        saveMedal(medal);
         if (points != 0 && index != 50) {
             Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
             rec->func_020cc200(points, data_020ffc58->unk_10);
         }
-        func_020c011c();
+        saveRecord();
     }
-    u32 bits = func_020c0260();
-    if (bits != unk_1C0) {
-        func_020c02f0(a, unk_1C0, bits);
+    u32 bits = getUnlockedBits();
+    if (bits != unlockedBefore) {
+        addUnlockText(a, unlockedBefore, bits);
     } else if (medal == 4) {
         a.ptr->func_0209073c(func_02091010(data_020ffc08, "AuthorMedalAwarded", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     }
@@ -462,24 +500,24 @@ void Unk_020e38c0::func_020c0ec4(Unk_Ptr<Unk_02090a08> a) {
         Unk_Vec2 pos(data_020ffd40.x + x, data_020ffd40.y);
         Unk_Vec2 at(x + 0x64000, 0x40000);
         a.ptr->func_0209073c(func_02090e0c(m, 139, pos));
-        unk_BC.func_0210ed60(at, mode == 7 ? 1 : 0, 17, 0, 0, 1);
-        unk_BC.func_0210e8e0(unk_1B8);
-        unk_BC.func_0210eb34(1);
+        unk_BC.createSprites(at, mode == 7 ? 1 : 0, 17, 0, 0, 1);
+        unk_BC.setTime(raceTime);
+        unk_BC.setShown(1);
         break;
     }
     case 8: {
         char buf[4];
-        func_0208a344(buf, sizeof(buf), "%d", unk_1BC);
+        func_0208a344(buf, sizeof(buf), "%d", retries);
         a.ptr->func_0209073c(func_02090fa4(m, buf, x + 0xa0000, 0x40000, 1, 2, 0, 0xfc000));
         break;
     }
     case 6:
-        func_020c0b24(a);
+        addTrackTargets(a);
         break;
     }
 }
 
-void Unk_020e38c0::func_020c0b24(Unk_Ptr<Unk_02090a08> a) {
+void RaceResultScreen::addTrackTargets(Unk_Ptr<Unk_02090a08> a) {
     Unk_Vec2 text = data_020ffd38;
     Unk_Vec2 icon = data_020ffd30;
     Unk_02093828* r = &raceTrack->unk_0004;
@@ -502,26 +540,26 @@ void Unk_020e38c0::func_020c0b24(Unk_Ptr<Unk_02090a08> a) {
         a.ptr->func_0209073c(func_02090fa4(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
         a.ptr->func_0209073c(func_02090e0c(m, 133, icon));
     } else {
-        unk_BC.func_0210ed60(text, 0, 17, 0, 0, 1);
-        unk_BC.func_0210e8e0(r->unk_44);
-        unk_BC.func_0210eb34(1);
+        unk_BC.createSprites(text, 0, 17, 0, 0, 1);
+        unk_BC.setTime(r->unk_44);
+        unk_BC.setShown(1);
         a.ptr->func_0209073c(func_02090e0c(m, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        unk_110.func_0210ed60(text, 0, 17, 0, 0, 1);
-        unk_110.func_0210e8e0(r->unk_48);
-        unk_110.func_0210eb34(1);
+        unk_110.createSprites(text, 0, 17, 0, 0, 1);
+        unk_110.setTime(r->unk_48);
+        unk_110.setShown(1);
         a.ptr->func_0209073c(func_02090e0c(m, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        unk_164.func_0210ed60(text, 0, 17, 0, 0, 1);
-        unk_164.func_0210e8e0(r->unk_4C);
-        unk_164.func_0210eb34(1);
+        unk_164.createSprites(text, 0, 17, 0, 0, 1);
+        unk_164.setTime(r->unk_4C);
+        unk_164.setShown(1);
         a.ptr->func_0209073c(func_02090e0c(m, 133, icon));
     }
 }
 
-void Unk_020e38c0::func_020c0a94(Unk_Ptr<Unk_02090a08> a, u32 medal, fx32* x) {
+void RaceResultScreen::addMedalIcon(Unk_Ptr<Unk_02090a08> a, u32 medal, fx32* x) {
     if (medal == 0) {
         *x += 0x28000;
         return;
@@ -540,7 +578,7 @@ void Unk_020e38c0::func_020c0a94(Unk_Ptr<Unk_02090a08> a, u32 medal, fx32* x) {
     a.ptr->func_0209073c(func_02090e0c(data_020ffc08, kind, pos));
 }
 
-void Unk_020e38c0::func_020c09fc(Unk_Ptr<Unk_02090a08> a, u32 n, fx32* x) {
+void RaceResultScreen::addCoppersText(Unk_Ptr<Unk_02090a08> a, u32 n, fx32* x) {
     if (n == 0) {
         *x += 0x28000;
         return;
@@ -550,7 +588,7 @@ void Unk_020e38c0::func_020c09fc(Unk_Ptr<Unk_02090a08> a, u32 n, fx32* x) {
     a.ptr->func_0209073c(func_02090fa4(data_020ffc08, buf, *x + 0xf7000, 0x40000, 1, 2, 0, 0xfc000));
 }
 
-void Unk_020e38c0::func_020c0914(u32 medal) {
+void RaceResultScreen::saveMedal(u32 medal) {
     if (medal == 0 || medal > 4 || index == 50) {
         return;
     }
@@ -586,31 +624,31 @@ void Unk_020e38c0::func_020c0914(u32 medal) {
     }
 }
 
-s32 Unk_020e38c0::func_020c089c() {
+s32 RaceResultScreen::getMedal() {
     switch (data_020ffc58->unk_10) {
     case 6:
         return 0;
     case 7:
-        return func_020c0604();
+        return getPuzzleMedal();
     case 1:
-        return func_020c06c4();
+        return getRaceMedal();
     case 3:
-        return func_020c06c4();
+        return getRaceMedal();
     case 2:
-        return func_020c04d0(playerManager->localPlayerIndex);
+        return getNetworkMedal(playerManager->localPlayerIndex);
     case 8:
-        return func_020c0664();
+        return getPlatformMedal();
     case 4:
     case 5:
         return 0;
     default:
-        return func_020c06c4();
+        return getRaceMedal();
     }
 }
 
 // The record is copied member by member into the stack (it has a constructor) and only the copies of bytes 0..3
 // are dropped: the scalar members before the enum at 4 (src/unk_02042600.h).
-s32 Unk_020e38c0::func_020c06c4() {
+s32 RaceResultScreen::getRaceMedal() {
     s32 author;
     s32 gold;
     s32 silver;
@@ -637,7 +675,7 @@ s32 Unk_020e38c0::func_020c06c4() {
             bronze = playerManagerGetGhost(pl, k)->unk_D4->unk_B0;
         }
     }
-    s32 t = unk_1B8;
+    s32 t = raceTime;
     if (t < author) {
         return 4;
     }
@@ -653,44 +691,44 @@ s32 Unk_020e38c0::func_020c06c4() {
     return 0;
 }
 
-s32 Unk_020e38c0::func_020c0664() {
+s32 RaceResultScreen::getPlatformMedal() {
     Unk_020ffc58* s = data_020ffc58;
     u32 gold, silver, bronze;
     getPlatformMedalTargets(progression, &gold, &silver, &bronze, s->unk_10, s->unk_28, s->unk_2C);
-    if (unk_1BC <= gold) {
+    if (retries <= gold) {
         return 3;
     }
-    if (unk_1BC <= silver) {
+    if (retries <= silver) {
         return 2;
     }
-    if (unk_1BC <= bronze) {
+    if (retries <= bronze) {
         return 1;
     }
     return 0;
 }
 
-s32 Unk_020e38c0::func_020c0604() {
+s32 RaceResultScreen::getPuzzleMedal() {
     Unk_020ffc58* s = data_020ffc58;
     s32 gold, silver, bronze;
     getPuzzleMedalTargets(progression, &gold, &silver, &bronze, s->unk_10, s->unk_28, s->unk_2C);
-    if (unk_1B8 < gold) {
+    if (raceTime < gold) {
         return 3;
     }
-    if (unk_1B8 < silver) {
+    if (raceTime < silver) {
         return 2;
     }
-    if (unk_1B8 < bronze) {
+    if (raceTime < bronze) {
         return 1;
     }
     return 0;
 }
 
-s32 Unk_020e38c0::func_020c04d0(s32 player) {
+s32 RaceResultScreen::getNetworkMedal(s32 player) {
     s32 n = playerManager->players.size();
     std::vector<Unk_020bdbf0_Rank> v(n);
     for (s32 i = 0; i < n; i++) {
         v[i].unk_08 = i;
-        v[i].unk_0C = Unk_020bdbf0_hud(data_ov002_0212e5c0)->func_020c63a8(i);
+        v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->func_020c63a8(i);
         if (v[i].unk_0C == 0) {
             v[i].unk_0C = 0x7fffffff;
         }
@@ -717,7 +755,7 @@ s32 Unk_020e38c0::func_020c04d0(s32 player) {
     return 0;
 }
 
-void Unk_020e38c0::func_020c02f0(Unk_Ptr<Unk_02090a08> a, s32 before, s32 after) {
+void RaceResultScreen::addUnlockText(Unk_Ptr<Unk_02090a08> a, s32 before, s32 after) {
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_10;
     if (kind == 3) {
@@ -793,7 +831,7 @@ void Unk_020e38c0::func_020c02f0(Unk_Ptr<Unk_02090a08> a, s32 before, s32 after)
     a.ptr->func_0209073c(func_02090fa4(data_020ffc08, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
 }
 
-u32 Unk_020e38c0::func_020c0260() {
+u32 RaceResultScreen::getUnlockedBits() {
     Unk_020ffc58* s = data_020ffc58;
     s32 n;
     Progression* t = progression;
@@ -818,19 +856,19 @@ u32 Unk_020e38c0::func_020c0260() {
     return bits;
 }
 
-void Unk_020e38c0::func_020c011c() {
+void RaceResultScreen::saveRecord() {
     Unk_020ffc58* s = data_020ffc58;
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
     s32 mode = s->unk_10;
     if (mode == 8) {
-        s32 v = ((Unk_020b86ec*)data_ov002_0212e5c0->unk_264)->func_020b7f80();
+        s32 v = ((Unk_020b86ec*)raceHud->unk_264)->func_020b7f80();
         rec->func_020cbc9c(mode);
-        rec->func_020cbd98(mode, data_ov002_0212e5c0->unk_150);
+        rec->func_020cbd98(mode, raceHud->raceTime);
         if (rec->func_020cbe6c(mode, s->unk_28, (u8)s->unk_2C, v)) {
             unk_1A = 1;
         }
     } else {
-        s32 time = data_ov002_0212e5c0->unk_150;
+        s32 time = raceHud->raceTime;
         BOOL best = FALSE;
         if (mode == 3 || mode == 1) {
             rec->func_020cbc9c(mode);
@@ -850,7 +888,7 @@ void Unk_020e38c0::func_020c011c() {
                     best = TRUE;
                 }
             } else {
-                u8 v = ((Unk_020b86ec*)data_ov002_0212e5c0->unk_264)->func_020b7f80();
+                u8 v = ((Unk_020b86ec*)raceHud->unk_264)->func_020b7f80();
                 if (e->unk_02 == 255 || e->unk_02 > v) {
                     e->func_020935fc(v);
                 }
@@ -862,18 +900,18 @@ void Unk_020e38c0::func_020c011c() {
     }
 }
 
-void Unk_020e38c0::func_020c0020() {
-    unk_B8 = -1;
+void RaceResultScreen::startReplay() {
+    replayGhost = -1;
     if (data_020dd334 != 0) {
         s32 m = data_020ffc58->unk_10;
         if (m == 1 || m == 3 || m == 8) {
             switch (m) {
             case 1:
             case 3:
-                unk_B8 = 3;
+                replayGhost = 3;
                 break;
             case 8:
-                unk_B8 = 0;
+                replayGhost = 0;
                 break;
             }
             recordingManager->func_0209d690(1, 0);
@@ -881,9 +919,9 @@ void Unk_020e38c0::func_020c0020() {
             RaceTrack* r = raceTrack;
             CameraManager* x = cameraManager;
             playerManagerGetLocalPlayer(pl)->vf4(0);
-            playerManagerGetGhost(pl, unk_B8)->reset();
-            playerManagerGetGhost(pl, unk_B8)->vf4(1);
-            raceTrackSetFollowedPlayer(r, unk_B8 + 1);
+            playerManagerGetGhost(pl, replayGhost)->reset();
+            playerManagerGetGhost(pl, replayGhost)->vf4(1);
+            raceTrackSetFollowedPlayer(r, replayGhost + 1);
             r->unk_24A4 = 1;
             func_ov002_02115bac(r);
             playerManagerStartAll(pl);
@@ -895,7 +933,7 @@ void Unk_020e38c0::func_020c0020() {
     }
 }
 
-void Unk_020e38c0::func_020bff34(Unk_Ptr<Unk_02090a08> a, BOOL draw, const char* name) {
+void RaceResultScreen::addWinnerText(Unk_Ptr<Unk_02090a08> a, BOOL draw, const char* name) {
     Unk_020ffc08* m = data_020ffc08;
     if (draw) {
         a.ptr->func_0209073c(func_02091010(m, "HotSeatDraw", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
@@ -907,10 +945,10 @@ void Unk_020e38c0::func_020bff34(Unk_Ptr<Unk_02090a08> a, BOOL draw, const char*
 }
 
 
-// ---- Unk_020bfee4 ----
+// ---- RaceModeResultScreen ----
 
-Unk_020bfee4::Unk_020bfee4() : Unk_020e38c0(0x2b) {}
-void Unk_020bfee4::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+RaceModeResultScreen::RaceModeResultScreen() : RaceResultScreen(0x2b) {}
+void RaceModeResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_28;
@@ -928,12 +966,12 @@ void Unk_020bfee4::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(29);
 }
 
-void Unk_020bfee4::leave(int arg) {
+void RaceModeResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
     func_ov002_02115c18(r);
-    if (unk_B8 < pl->unk_28) {
-        playerManagerGetGhost(pl, unk_B8)->vf4(0);
+    if (replayGhost < pl->unk_28) {
+        playerManagerGetGhost(pl, replayGhost)->vf4(0);
     }
     playerManagerGetLocalPlayer(pl)->vf4(1);
     r->unk_24A4 = 0;
@@ -962,15 +1000,15 @@ void Unk_020bfee4::leave(int arg) {
         break;
     }
     case 3:
-        unk_B8 = 3;
+        replayGhost = 3;
         pl->players[0]->vf4(0);
-        playerManagerGetGhost(pl, unk_B8)->reset();
-        playerManagerGetGhost(pl, unk_B8)->vf4(1);
+        playerManagerGetGhost(pl, replayGhost)->reset();
+        playerManagerGetGhost(pl, replayGhost)->vf4(1);
         playerManagerGetLocalPlayer(pl)->vf4(0);
         r->unk_24A4 = 2;
-        raceTrackSetFollowedPlayer(r, unk_B8 + 1);
+        raceTrackSetFollowedPlayer(r, replayGhost + 1);
         func_ov002_02115bac(r);
-        unk_B5 = 1;
+        replayChosen = 1;
         break;
     case 5:
         if (data_020dd334 != 0) {
@@ -986,15 +1024,15 @@ void Unk_020bfee4::leave(int arg) {
         }
         break;
     }
-    Unk_020e38c0::leave(arg);
+    RaceResultScreen::leave(arg);
 }
 
-// ---- Unk_020bfb78 ----
+// ---- PuzzleResultScreen ----
 
-Unk_020bfb78::Unk_020bfb78() : Unk_020e38c0(0x2c) {
+PuzzleResultScreen::PuzzleResultScreen() : RaceResultScreen(0x2c) {
     unk_18 = 1;
 }
-void Unk_020bfb78::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void PuzzleResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
     recordingManager->func_0209d690(1, 0);
     Unk_020ffc58* s = data_020ffc58;
@@ -1011,12 +1049,12 @@ void Unk_020bfb78::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(29);
 }
 
-void Unk_020bfb78::leave(int arg) {
+void PuzzleResultScreen::leave(int arg) {
     raceTrack->unk_24A4 = 0;
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
-    if (unk_B8 < pl->unk_28) {
-        playerManagerGetGhost(pl, unk_B8)->vf4(0);
+    if (replayGhost < pl->unk_28) {
+        playerManagerGetGhost(pl, replayGhost)->vf4(0);
     }
     switch (selected) {
     case 0: {
@@ -1041,8 +1079,8 @@ void Unk_020bfb78::leave(int arg) {
             RecordingManager* m = recordingManager;
             m->unk_14 = (CarRecording*)0;
         }
-        if (unk_B8 < pl->unk_28) {
-            playerManagerGetGhost(pl, unk_B8)->vf4(0);
+        if (replayGhost < pl->unk_28) {
+            playerManagerGetGhost(pl, replayGhost)->vf4(0);
         }
         playerManagerGetLocalPlayer(pl)->vf4(1);
         playerManagerGetGhost(pl, 0)->reset();
@@ -1050,39 +1088,39 @@ void Unk_020bfb78::leave(int arg) {
         break;
     case 3: {
         RaceTrack* r2 = raceTrack;
-        unk_B8 = 0;
+        replayGhost = 0;
         pl->players[0]->vf4(0);
-        playerManagerGetGhost(pl, unk_B8)->reset();
-        playerManagerGetGhost(pl, unk_B8)->vf4(1);
+        playerManagerGetGhost(pl, replayGhost)->reset();
+        playerManagerGetGhost(pl, replayGhost)->vf4(1);
         playerManagerGetLocalPlayer(pl)->vf4(0);
         r2->unk_24A4 = 2;
-        raceTrackSetFollowedPlayer(r2, unk_B8 + 1);
+        raceTrackSetFollowedPlayer(r2, replayGhost + 1);
         func_ov002_02115bac(r2);
-        unk_B5 = 1;
+        replayChosen = 1;
         break;
     }
     }
-    Unk_020e38c0::leave(arg);
+    RaceResultScreen::leave(arg);
 }
 
-// ---- Unk_020bf804 ----
+// ---- PuzzleTestResultScreen ----
 
-Unk_020bf804::Unk_020bf804() : Unk_020e38c0(0x2d) {
+PuzzleTestResultScreen::PuzzleTestResultScreen() : RaceResultScreen(0x2d) {
     unk_1B = 1;
 }
-void Unk_020bf804::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void PuzzleTestResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
     p->unk_08 = 0;
 }
 
-void Unk_020bf804::onConfirmNoItem() {
+void PuzzleTestResultScreen::onConfirmNoItem() {
     goTo(0x56, 2, 0, 0, 1);
 }
 
-// ---- Unk_020bf780 ----
+// ---- PlatformResultScreen ----
 
-Unk_020bf780::Unk_020bf780() : Unk_020e38c0(0x2e) {}
-void Unk_020bf780::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+PlatformResultScreen::PlatformResultScreen() : RaceResultScreen(0x2e) {}
+void PlatformResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_28;
@@ -1099,10 +1137,10 @@ void Unk_020bf780::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(29);
 }
 
-void Unk_020bf780::leave(int arg) {
+void PlatformResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
-    if (unk_B8 < pl->unk_28) {
-        playerManagerGetGhost(pl, unk_B8)->vf4(0);
+    if (replayGhost < pl->unk_28) {
+        playerManagerGetGhost(pl, replayGhost)->vf4(0);
     }
     playerManagerGetLocalPlayer(pl)->vf4(1);
     RaceTrack* r = raceTrack;
@@ -1126,23 +1164,23 @@ void Unk_020bf780::leave(int arg) {
         break;
     }
     case 3:
-        unk_B8 = 0;
+        replayGhost = 0;
         playerManagerGetLocalPlayer(pl)->vf4(0);
-        playerManagerGetGhost(pl, unk_B8)->reset();
-        playerManagerGetGhost(pl, unk_B8)->vf4(1);
+        playerManagerGetGhost(pl, replayGhost)->reset();
+        playerManagerGetGhost(pl, replayGhost)->vf4(1);
         r->unk_24A4 = 2;
-        raceTrackSetFollowedPlayer(r, unk_B8 + 1);
+        raceTrackSetFollowedPlayer(r, replayGhost + 1);
         func_ov002_02115bac(r);
-        unk_B5 = 1;
+        replayChosen = 1;
         break;
     }
-    Unk_020e38c0::leave(arg);
+    RaceResultScreen::leave(arg);
 }
 
-// ---- Unk_020bf4a0 ----
+// ---- QuickRaceResultScreen ----
 
-Unk_020bf4a0::Unk_020bf4a0() : Unk_020e38c0(0x2f) {}
-void Unk_020bf4a0::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+QuickRaceResultScreen::QuickRaceResultScreen() : RaceResultScreen(0x2f) {}
+void QuickRaceResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
     items->push_back(Unk_020bb9d0("RetryButton", 89, 2, 0));
     if (func_02093b8c(data_020ffc58)) {
@@ -1157,14 +1195,14 @@ void Unk_020bf4a0::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(30);
 }
 
-void Unk_020bf4a0::leave(int arg) {
+void QuickRaceResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
     if (arg == 82) {
         r->unk_24A4 = 1;
     } else {
-        if (unk_B8 < pl->unk_28) {
-            playerManagerGetGhost(pl, unk_B8)->vf4(0);
+        if (replayGhost < pl->unk_28) {
+            playerManagerGetGhost(pl, replayGhost)->vf4(0);
         }
         playerManagerGetLocalPlayer(pl)->vf4(1);
         r->unk_24A4 = 0;
@@ -1186,17 +1224,17 @@ void Unk_020bf4a0::leave(int arg) {
         }
         break;
     case 2:
-        unk_B8 = 3;
+        replayGhost = 3;
         pl->players[0]->vf4(0);
-        playerManagerGetGhost(pl, unk_B8)->reset();
-        playerManagerGetGhost(pl, unk_B8)->vf4(1);
+        playerManagerGetGhost(pl, replayGhost)->reset();
+        playerManagerGetGhost(pl, replayGhost)->vf4(1);
         r->unk_24A4 = 2;
-        raceTrackSetFollowedPlayer(r, unk_B8 + 1);
+        raceTrackSetFollowedPlayer(r, replayGhost + 1);
         func_ov002_02115bac(r);
-        unk_B5 = 1;
+        replayChosen = 1;
         break;
     }
-    Unk_020e38c0::leave(arg);
+    RaceResultScreen::leave(arg);
 }
 
 // REVISIT: a view of the hot seat race (class index 0x29, src/unk_020b2570.cpp): only the member this file calls.
@@ -1204,11 +1242,11 @@ struct HotSeatRace {
     s32 func_020b25d8();  // the winner's index, -1 for a draw
 };
 
-// ---- Unk_020bf250 ----
+// ---- HotSeatResultScreen ----
 
-Unk_020bf250::Unk_020bf250() : Unk_020e38c0(0x30) {}
-void Unk_020bf250::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020e38c0::makeMenus(a, b);
+HotSeatResultScreen::HotSeatResultScreen() : RaceResultScreen(0x30) {}
+void HotSeatResultScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    RaceResultScreen::makeMenus(a, b);
     GameState* o = stateMachine->getState(0x29);
     if (o != 0) {
         s32 w = ((HotSeatRace*)o)->func_020b25d8();
@@ -1225,7 +1263,7 @@ void Unk_020bf250::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020bf250::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void HotSeatResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     Unk_020f3618* g = data_020f3618;
     s32 n = g->unk_928;
     if (n == 4 || g->unk_914[++n] == -1) {
@@ -1240,7 +1278,7 @@ void Unk_020bf250::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(40);
 }
 
-BOOL Unk_020bf250::onItemChosen(u32 i) {
+BOOL HotSeatResultScreen::onItemChosen(u32 i) {
     Unk_020f3618* g = data_020f3618;
     s32 n = g->unk_928;
     if (i == 0) {
@@ -1252,10 +1290,10 @@ BOOL Unk_020bf250::onItemChosen(u32 i) {
     return TRUE;
 }
 
-// ---- Unk_020bef3c ----
+// ---- NetworkNextRaceScreen ----
 
-Unk_020bef3c::Unk_020bef3c() : Unk_020e38c0(0x32) {}
-void Unk_020bef3c::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+NetworkNextRaceScreen::NetworkNextRaceScreen() : RaceResultScreen(0x32) {}
+void NetworkNextRaceScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     if (data_020ffc5c->func_02095580()) {
         Unk_020f3618* g = data_020f3618;
         s32 a = 39;
@@ -1294,11 +1332,11 @@ static inline BOOL Unk_020bdbf0_isIdle(Unk_020f3618* g) {
     return r;
 }
 
-void Unk_020bef3c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020e38c0::makeMenus(a, b);
+void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    RaceResultScreen::makeMenus(a, b);
     if (!data_020ffc5c->func_02095580()) {
-        unk_1C4 = func_02091010(data_020ffc08, "NetClientResult", 0x80000, 0x5a000, 1, 1, 0, 0xfc000);
-        b.ptr->func_0209073c(func_0208f868(unk_1C4.ptr));
+        clientText = func_02091010(data_020ffc08, "NetClientResult", 0x80000, 0x5a000, 1, 1, 0, 0xfc000);
+        b.ptr->func_0209073c(func_0208f868(clientText.ptr));
         if (unk_24 != 0) {
             unk_24->func_0208c4d8(0);
         }
@@ -1310,16 +1348,16 @@ void Unk_020bef3c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     if (Unk_020bdbf0_isIdle(g)) {
         s32 out = -2;
         if (g->func_0203ff90(&out)) {
-            func_020bff34(a, out < 0, out >= 0 ? g->func_02041104(out)->unk_00 : "");
+            addWinnerText(a, out < 0, out >= 0 ? g->func_02041104(out)->unk_00 : "");
         }
     }
 }
 
-void Unk_020bef3c::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    unk_1C4 = (Unk_0208fd8c*)0;
+void NetworkNextRaceScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    clientText = (Unk_0208fd8c*)0;
 }
 
-void Unk_020bef3c::update(int arg) {
+void NetworkNextRaceScreen::update(int arg) {
     Unk_020f3618* g = data_020f3618;
     g->func_02040f70(arg);
     updateRace(raceTrack, arg);
@@ -1327,7 +1365,7 @@ void Unk_020bef3c::update(int arg) {
     MenuScreen::update(arg);
 }
 
-void Unk_020bef3c::updateScreen(int arg) {
+void NetworkNextRaceScreen::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
     if (!data_020ffc5c->func_02095580()) {
         Unk_020f3618* g = data_020f3618;
@@ -1345,7 +1383,7 @@ void Unk_020bef3c::updateScreen(int arg) {
     Unk_020bdbf0_end(this);
 }
 
-BOOL Unk_020bef3c::onItemChosen(u32 i) {
+BOOL NetworkNextRaceScreen::onItemChosen(u32 i) {
     Unk_020f3618* g = data_020f3618;
     if (i == 1) {
         g->func_020400b4();
@@ -1356,14 +1394,14 @@ BOOL Unk_020bef3c::onItemChosen(u32 i) {
     return TRUE;
 }
 
-// ---- Unk_020be9b8 ----
+// ---- NetworkRaceResultScreen ----
 
-Unk_020be9b8::Unk_020be9b8() : Unk_020e38c0(0x31) {}
-void Unk_020be9b8::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+NetworkRaceResultScreen::NetworkRaceResultScreen() : RaceResultScreen(0x31) {}
+void NetworkRaceResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_10 = 0;
 }
-void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020e38c0::makeMenus(a, b);
+void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    RaceResultScreen::makeMenus(a, b);
     Unk_020ffc08* m = data_020ffc08;
     s32 n = playerManager->players.size();
     Unk_Vec2 pos(0xaa000, 0x3e000);
@@ -1387,7 +1425,7 @@ void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         for (s32 i = 0; i < n; i++) {
             s32 points[4] = {0, 4, 6, 10};
             s32 cur = g->unk_92C[i];
-            g->unk_92C[i] = cur + points[func_020c04d0(i)];
+            g->unk_92C[i] = cur + points[getNetworkMedal(i)];
         }
     }
     std::vector<Unk_020bdbf0_Rank> v(n);
@@ -1395,7 +1433,7 @@ void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         v[i].unk_10 = !idle;
         v[i].unk_00 = g->unk_92C[i];
         v[i].unk_08 = i;
-        v[i].unk_0C = Unk_020bdbf0_hud(data_ov002_0212e5c0)->func_020c63a8(i);
+        v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->func_020c63a8(i);
         if (v[i].unk_0C == 0) {
             v[i].unk_0C = 0x7fffffff;
         }
@@ -1403,11 +1441,11 @@ void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     std::sort(v.begin(), v.end());
     for (s32 k = 0; k < n; k++) {
         s32 player = v[k].unk_08;
-        s32 time = Unk_020bdbf0_hud(data_ov002_0212e5c0)->func_020c63a8(player);
-        unk_1E4[k].func_0210ed60(pos, 1, 0, 0, 0, 1);
-        unk_1E4[k].func_0210e8e0(time);
+        s32 time = Unk_020bdbf0_hud(raceHud)->func_020c63a8(player);
+        times[k].createSprites(pos, 1, 0, 0, 0, 1);
+        times[k].setTime(time);
         if (time == 0 || time >= g->func_02040064()) {
-            unk_1E4[k].func_0210e918(1);
+            times[k].setDashes(1);
         }
         if (idle) {
             char buf[64];
@@ -1422,16 +1460,16 @@ void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
                 len--;
                 *p = 0;
             }
-            unk_1D4[k] = func_02090fa4(m, buf, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
+            nameTexts[k] = func_02090fa4(m, buf, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
             s32 points = g->unk_92C[player];
             func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("PointsResult"), points);
-            unk_1C4[k] = func_02090fa4(m, buf, 0xf2000, ys.y, 0, 2, 0, 0xfc000);
-            b.ptr->func_0209073c(func_0208f868(unk_1C4[k].ptr));
+            pointsTexts[k] = func_02090fa4(m, buf, 0xf2000, ys.y, 0, 2, 0, 0xfc000);
+            b.ptr->func_0209073c(func_0208f868(pointsTexts[k].ptr));
         } else {
-            unk_1D4[k] = func_02090fa4(m, g->func_02041104(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
+            nameTexts[k] = func_02090fa4(m, g->func_02041104(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
         }
-        unk_1D4[k].ptr->func_0208c494(player == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
-        b.ptr->func_0209073c(func_0208f868(unk_1D4[k].ptr));
+        nameTexts[k].ptr->func_0208c494(player == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
+        b.ptr->func_0209073c(func_0208f868(nameTexts[k].ptr));
         pos.y += step;
         ys.x += step;
         ys.y += step;
@@ -1439,11 +1477,11 @@ void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     if (idle) {
         s32 out = -2;
         if (g->func_0203ff90(&out)) {
-            func_020bff34(a, out < 0, out >= 0 ? g->func_02041104(out)->unk_00 : "");
+            addWinnerText(a, out < 0, out >= 0 ? g->func_02041104(out)->unk_00 : "");
         }
     }
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
-    rec->func_020cbd98(data_020ffc58->unk_10, data_ov002_0212e5c0->unk_150);
+    rec->func_020cbd98(data_020ffc58->unk_10, raceHud->raceTime);
     Unk_027e0bb4_Elem* me = playerManagerGetLocalPlayer(playerManager);
     s32 w = v[0].unk_08;
     if (w == me->unk_50) {
@@ -1460,15 +1498,15 @@ void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         unk_28->func_0208c4d8(0);
     }
 }
-void Unk_020be9b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void NetworkRaceResultScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 4; i++) {
-        unk_1C4[i] = (Unk_0208fd8c*)0;
-        unk_1D4[i] = (Unk_0208fd8c*)0;
-        unk_1E4[i].func_0210ec5c();
+        pointsTexts[i] = (Unk_0208fd8c*)0;
+        nameTexts[i] = (Unk_0208fd8c*)0;
+        times[i].removeSprites();
     }
 }
 
-void Unk_020be9b8::update(int arg) {
+void NetworkRaceResultScreen::update(int arg) {
     Unk_020f3618* g = data_020f3618;
     g->func_02040f70(arg);
     updateRace(raceTrack, arg);
@@ -1476,22 +1514,22 @@ void Unk_020be9b8::update(int arg) {
     MenuScreen::update(arg);
 }
 
-void Unk_020be9b8::updateScreen(int arg) {
+void NetworkRaceResultScreen::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
     if (!data_020ffc5c->func_02095580()) {
         if (data_020f3618->unk_14[0].unk_18 & 0x20000000) {
-            func_020be184();
+            checkMatchWon();
         }
     }
     Unk_020bdbf0_end(this);
 }
 
-void Unk_020be9b8::onConfirmNoItem() {
+void NetworkRaceResultScreen::onConfirmNoItem() {
     data_020f3618->func_0204009c();
-    func_020be184();
+    checkMatchWon();
 }
 
-void Unk_020be9b8::func_020be184() {
+void NetworkRaceResultScreen::checkMatchWon() {
     Unk_020f3618* g = data_020f3618;
     Unk_020f3618_8DC* e = &g->unk_8DC;
     if (e->unk_0F == 0) {
