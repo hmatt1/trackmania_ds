@@ -109,7 +109,11 @@ objdiff-cli report generate -o build\report.json
 matches the ROM") are never built: each gets as `base_path` the linked object its `replace` lines in
 `lcf_symbols.txt` name (`itcm/unk_02046e5c_itcm` → `build/src/unk_02046e5c.o`, `itcm/gecom_itcm` →
 `gecom.o`, ...), and is `complete`. objdiff pairs the functions by name, so the report counts the ITCM code of
-those objects (all 16 placeholders at 100%). It leaves out the `base_path` of the units objdiff cannot use:
+those objects (all 16 placeholders at 100%). Bytes the linker script reserves after an object's section
+(`NAME = . after unk_020d2f14.o(.data)` in `lcf_symbols.txt`: the overlay digests 0x020e5444..0x020e54c0) are
+not the object's: the unit's target becomes a copy of the delinked object under `build/objdiff_target` with the
+section cut at the first such name (unk_020d2f14's `.data` is judged on its 240 bytes). That copy is made from
+`ninja`'s delinked object when objdiff.json is written. It leaves out the `base_path` of the units objdiff cannot use:
 
 - an object the link does not use (not in `build/objects.txt`);
 - `libdgt/sha1s-arm4cw`. In Nintendo's binary-only object, `DGTi_hash2_arm4_small` starts at `0x14` with the

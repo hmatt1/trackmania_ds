@@ -16,6 +16,13 @@ A placeholder unit (`itcm/unk_02046e5c_itcm`, `dtcm/anm_dtcm`, ...) gets as `bas
 that object's .itcm/.dtcm sections are what the link puts over the placeholder's bytes, so objdiff compares its
 functions with the ROM's and the report counts them. objdiff pairs the functions by name; the object's other
 sections have no counterpart in the placeholder and are not counted there. Such a unit is `complete`.
+
+Bytes the linker script reserves after an object's section (lcf_symbols.txt's `NAME = . after obj.o(.sect)` and
+`. = . + N after ...` lines: the overlay digests 0x020e5444..0x020e54c0 after unk_020d2f14.o's .data) are in the
+delinked object only so dsd makes no gap object; its compiled object cannot have them. The unit's `target_path`
+becomes a copy of the delinked object (under build/objdiff_target) whose section ends at the first such name and
+lacks the symbols from there on. The delinked object comes from `ninja`; made before it, objdiff.json keeps the
+uncut one (and says so). The link does not read the copy.
 """
 import re
 import json
@@ -30,6 +37,9 @@ LCF_SYMBOLS = "dsd-config/arm9/lcf_symbols.txt"
 # whole .text, so it ends 0x14 past it, and objdiff refuses the unit ("Symbol data out of bounds: 0x14..0x2a8").
 # There is no source to compare it with.
 BAD_BASE = {"lib/NitroSDK/libdgt/sha1s-arm4cw"}
+
+# Where a target object goes with the linker script's reserved tail cut off (reservations, cut_reserved).
+TRIMMED_DIR = "build/objdiff_target"
 
 
 def norm(path: str) -> str:
@@ -51,6 +61,90 @@ def replaced_by(linked_paths: list[str]) -> dict[str, str]:
     return out
 
 
+def reservations() -> dict[tuple[str, str], set[str]]:
+    """{(object file name, section): names}: the names lcf_symbols.txt defines at a point the linker script reserves
+    after an object's section (`SDK_OVERLAYTABLE_DIGEST = . after unk_020d2f14.o(.data)`), plus their second names
+    (`OverlaySignatures = SDK_OVERLAY_DIGEST`)."""
+    at: dict[str, tuple[str, str]] = {}
+    second: list[tuple[str, str]] = []
+    with open(LCF_SYMBOLS, encoding="utf-8") as f:
+        for line in f:
+            line = line.split("#", 1)[0].strip()
+            m = re.fullmatch(r"(\w+)\s*=\s*\.\s+after\s+(\S+\.o)\((\S+)\)", line)
+            if m:
+                at[m[1]] = (m[2].lower(), m[3])
+                continue
+            m = re.fullmatch(r"(\w+)\s*=\s*(\w+)", line)
+            if m:
+                second.append((m[1], m[2]))
+    for name, target in second:
+        if target in at:
+            at[name] = at[target]
+    out: dict[tuple[str, str], set[str]] = {}
+    for name, key in at.items():
+        out.setdefault(key, set()).add(name)
+    return out
+
+
+def cut_reserved(src: str, dst: str, section: str, names: set[str]) -> int | None:
+    """Write src to dst with `section` ending at the first of `names` it defines there, and the symbols at or past
+    that point left out. The bytes past it are the linker script's (they are in the delinked object only so dsd makes
+    no gap object). Returns the new size, or None when src defines none of the names there."""
+    import struct
+    data = bytearray(open(src, "rb").read())
+    if data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 1:
+        return None
+    shoff, = struct.unpack_from("<I", data, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x2e)
+    shdrs = [list(struct.unpack_from("<10I", data, shoff + i * shentsize)) for i in range(shnum)]
+    strs_off = shdrs[shstrndx][4]
+
+    def cstr(off: int) -> str:
+        return data[off:data.index(0, off)].decode("latin-1")
+
+    try:
+        sec = next(i for i, h in enumerate(shdrs) if cstr(strs_off + h[0]) == section)
+        symtab = next(i for i, h in enumerate(shdrs) if h[1] == 2)  # SHT_SYMTAB
+    except StopIteration:
+        return None
+    sym_off, sym_size, sym_link, sym_info = shdrs[symtab][4], shdrs[symtab][5], shdrs[symtab][6], shdrs[symtab][7]
+    syms = [struct.unpack_from("<IIIBBH", data, sym_off + i * 16) for i in range(sym_size // 16)]
+    str_off = shdrs[sym_link][4]
+    cut = min((s[1] for s in syms if s[5] == sec and cstr(str_off + s[0]) in names), default=None)
+    if cut is None or cut > shdrs[sec][5]:
+        return None
+    keep = [i for i, s in enumerate(syms) if not (s[5] == sec and s[1] >= cut)]
+    new_index = {old: new for new, old in enumerate(keep)}
+    for new, old in enumerate(keep):
+        struct.pack_into("<IIIBBH", data, sym_off + new * 16, *syms[old])
+    data[sym_off + len(keep) * 16:sym_off + sym_size] = bytes(sym_size - len(keep) * 16)
+    shdrs[symtab][5] = len(keep) * 16
+    shdrs[symtab][7] = sum(1 for old in keep if old < sym_info)  # first non-local symbol
+    for h in shdrs:
+        if h[1] not in (9, 4) or h[6] != symtab:  # SHT_REL, SHT_RELA
+            continue
+        size = 8 if h[1] == 9 else 12
+        entries = [bytes(data[h[4] + j:h[4] + j + size]) for j in range(0, h[5], size)]
+        kept = []
+        for e in entries:
+            offset, info = struct.unpack_from("<II", e)
+            if h[7] == sec and offset >= cut:
+                continue
+            if info >> 8 not in new_index:
+                raise SystemExit(f"{src}: a relocation refers to a symbol in the reserved part of {section}")
+            kept.append(struct.pack("<II", offset, (new_index[info >> 8] << 8) | (info & 0xff)) + e[8:])
+        blob = b"".join(kept)
+        data[h[4]:h[4] + h[5]] = blob + bytes(h[5] - len(blob))
+        h[5] = len(blob)
+    shdrs[sec][5] = cut
+    for i, h in enumerate(shdrs):
+        struct.pack_into("<10I", data, shoff + i * shentsize, *h)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "wb") as f:
+        f.write(data)
+    return cut
+
+
 def main() -> int:
     dsd, objects_txt, out = sys.argv[1:4]
     text = subprocess.run([dsd, "objdiff", "--config-path", CONFIG, "--stdout", "--custom-make", "ninja"],
@@ -60,8 +154,24 @@ def main() -> int:
         paths = [line.strip().strip('"').replace("\\", "/") for line in f if line.strip()]
     linked = {norm(p) for p in paths}
     placeholders = replaced_by(paths)
+    reserved = reservations()
     dropped = mapped = 0
+    cuts = []
     for unit in config["units"]:
+        target = unit.get("target_path")
+        for (obj, section), names in reserved.items() if target else ():
+            if os.path.basename(target).lower() != obj:
+                continue
+            if not os.path.exists(target):
+                print(f"{target}: not built yet (run `ninja`), so its {section} still has the reserved bytes")
+                continue
+            dst = os.path.join(TRIMMED_DIR, os.path.relpath(target, config.get("base_dir", "build/delinks")))
+            dst = dst.replace("\\", "/")
+            size = cut_reserved(target, dst, section, names)
+            if size is not None:
+                unit["target_path"] = dst
+                cuts.append(f"{unit['name']} {section} 0x{size:x}")
+                target = dst
         base = unit.get("base_path")
         if base and (norm(base) not in linked or unit["name"] in BAD_BASE):
             del unit["base_path"]
@@ -77,7 +187,7 @@ def main() -> int:
         f.write("\n")
     os.replace(tmp, out)
     print(f"{out}: {len(config['units'])} units, base_path left out of {dropped}, "
-          f"{mapped} placeholders given their linked object")
+          f"{mapped} placeholders given their linked object, reserved tail cut from {', '.join(cuts) or 'none'}")
     return 0
 
 

@@ -440,6 +440,9 @@ def main():
         known |= set(re.findall(r"kind:link_time_const\(([^)]+)\)", other.read_text(encoding="latin-1")))
     units, problems = {}, []
     archives = {}
+    # sections a `replace` line of lcf_symbols.txt links into .itcm/.dtcm (`unzip.o(.dtcm.bss)`, through
+    # dtcm/unzip_dtcm.o in the dtcm module's delinks.txt): not part of the main module's unit
+    replaced = {x[2] for x in lcf_symbols.read(str(LCF_SYMBOLS)) if x[0] == "replace"}
     for u in UNITS:
         if u["archive"] not in archives:
             archives[u["archive"]] = list(elf.read_objects(ROOT / u["archive"]))
@@ -447,6 +450,7 @@ def main():
         at, theirs = placer.place(o, u["member"][:-2])
         bad = placer.check(o, at) + placer.needs(o, at, theirs, known)
         ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
+        ss = [x for x in ss if f"{u['member']}({x[0]})" not in replaced]
         if bad or bad2:
             problems += [f"{u['unit']}: {b}" for b in bad + bad2]
             continue

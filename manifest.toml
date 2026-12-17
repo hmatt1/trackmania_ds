@@ -80,4 +80,4 @@ types = ["zlib.h", "zutil.h", "deflate.h", "inftrees.h", "inflate.h", "unzip.h"]
 output = "objdiff.json"
 description = "OBJDIFF objdiff.json"
 command = "$python windows/objdiff_json.py $dsd build/objects.txt $out"
-inputs = ["windows/objdiff_json.py", "build/objects.txt", "dsd-config/arm9/config.yaml", "dsd-config/arm9/delinks.txt", "dsd-config/arm9/itcm/delinks.txt", "dsd-config/arm9/dtcm/delinks.txt", "dsd-config/arm9/overlays/ov000/delinks.txt", "dsd-config/arm9/overlays/ov001/delinks.txt", "dsd-config/arm9/overlays/ov002/delinks.txt", "dsd-config/arm9/overlays/ov003/delinks.txt"]
+inputs = ["windows/objdiff_json.py", "build/objects.txt", "dsd-config/arm9/config.yaml", "dsd-config/arm9/lcf_symbols.txt", "dsd-config/arm9/symbols.txt", "dsd-config/arm9/delinks.txt", "dsd-config/arm9/itcm/delinks.txt", "dsd-config/arm9/dtcm/delinks.txt", "dsd-config/arm9/overlays/ov000/delinks.txt", "dsd-config/arm9/overlays/ov001/delinks.txt", "dsd-config/arm9/overlays/ov002/delinks.txt", "dsd-config/arm9/overlays/ov003/delinks.txt"]

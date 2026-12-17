@@ -19,10 +19,6 @@ src/unk_02003000.o:
     complete
     .text       start:0x02003000 end:0x0200342c
 
-lib/NitroSDK/libfx/fx_sincos.o:
-    complete
-    .rodata     start:0x020d438c end:0x020d838c
-
 lib/NitroSDK/libfx/fx_mtx22.o:
     complete
     .text       start:0x0200342c end:0x02003484
@@ -518,10 +514,6 @@ lib/MW/MSL_C_NITRO_Ai_LE/abort_exit_arm.o:
     .text       start:0x0201dab0 end:0x0201dc5c
     .bss        start:0x020eec74 end:0x020eed84
 
-lib/MW/MSL_C_NITRO_Ai_LE/critical_regions.o:
-    complete
-    .bss        start:0x020eed84 end:0x020eeea4
-
 lib/MW/MSL_C_NITRO_Ai_LE/math_arm.o:
     complete
     .text       start:0x0201dc5c end:0x0201dc74
@@ -535,22 +527,6 @@ lib/MW/MSL_C_NITRO_Ai_LE/ansi_files.o:
     .text       start:0x0201dcb8 end:0x0201dd24
     .data       start:0x020db8e0 end:0x020db9c4
     .bss        start:0x020eeea4 end:0x020ef1a4
-
-lib/MW/MSL_C_NITRO_Ai_LE/ctype.o:
-    complete
-    .rodata     start:0x020d90d8 end:0x020d92d8
-
-lib/MW/MSL_C_NITRO_Ai_LE/errno.o:
-    complete
-    .bss        start:0x020ef1a4 end:0x020ef1a8
-
-lib/MW/MSL_C_NITRO_Ai_LE/float.o:
-    complete
-    .data       start:0x020db9c4 end:0x020db9d4
-
-lib/MW/MSL_C_NITRO_Ai_LE/MSL_C_NITRO_Ai_LE-locale.o:
-    complete
-    .data       start:0x020db9d4 end:0x020dbba4
 
 lib/MW/MSL_C_NITRO_Ai_LE/arith.o:
     complete
@@ -798,10 +774,6 @@ lib/MW/NITRO_Runtime_Ai_LE/nmwexception.o:
 lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc.o:
     complete
     .text       start:0x0202c694 end:0x0202c8d0
-
-lib/MW/NITRO_Runtime_Ai_LE/cxxabi_ptmf.o:
-    complete
-    .rodata     start:0x020d9344 end:0x020d934c
 
 lib/MW/NITRO_Runtime_Ai_LE/cxxabi_rtti.o:
     complete
@@ -1219,11 +1191,6 @@ src/unk_02055e14.o:
     .data       start:0x020dddd8 end:0x020ddfd4
     .bss        start:0x020f5720 end:0x020f5724
 
-src/unk_020da154.o:
-    complete
-    .rodata     start:0x020da154 end:0x020db3bc
-    .data       start:0x020ddfd4 end:0x020ddfdc
-
 src/unk_020562b4.o:
     complete
     .text       start:0x020562b4 end:0x020567e0
@@ -1553,13 +1520,6 @@ src/unk_02080cf4.o:
     .text       start:0x02080cf4 end:0x0208100c
     .bss        start:0x020fc3e0 end:0x020fc3e4
 
-src/unk_020fc3f0.o:
-    complete
-    .init       start:0x020d3e08 end:0x020d3e54
-    .ctor       start:0x020db634 end:0x020db638
-    .data       start:0x020e0e2c end:0x020e0e3c
-    .bss        start:0x020fc3e4 end:0x020fc41c
-
 lib/NitroSystem/libnnsg3d/sbc_tm.o:
     complete
     .text       start:0x0208100c end:0x02081fd0
@@ -1572,6 +1532,58 @@ src/unk_02081fd0.o:
     .ctor       start:0x020db638 end:0x020db63c
     .data       start:0x020e0e84 end:0x020e0f20
     .bss        start:0x020fc41c end:0x020fcc60
+
+lib/NitroSystem/libnnsg3d/anm.o:
+    complete
+    .text       start:0x020850e0 end:0x02085538
+
+lib/NitroSystem/libnnsg3d/glbstate.o:
+    complete
+    .text       start:0x02085538 end:0x0208580c
+
+lib/NitroSystem/libnnsg3d/kernel.o:
+    complete
+    .text       start:0x0208580c end:0x02085b4c
+
+lib/NitroSystem/libnnsg3d/model.o:
+    complete
+    .text       start:0x02085b4c end:0x02085c68
+
+lib/NitroSystem/libnnsg3d/util.o:
+    complete
+    .text       start:0x02085c68 end:0x02086290
+
+lib/NitroSystem/libnnsg3d/maya.o:
+    complete
+    .text       start:0x02086290 end:0x02086844
+
+lib/NitroSystem/libnnsg3d/nsbca.o:
+    complete
+    .text       start:0x02086844 end:0x02087e10
+
+lib/NitroSystem/libnnsg3d/nsbma.o:
+    complete
+    .text       start:0x02087e10 end:0x02088130
+
+lib/NitroSystem/libnnsg3d/nsbta.o:
+    complete
+    .text       start:0x02088130 end:0x02088474
+
+lib/NitroSystem/libnnsg3d/nsbtp.o:
+    complete
+    .text       start:0x02088474 end:0x020884e4
+
+lib/NitroSystem/libnnsg3d/nsbva.o:
+    complete
+    .text       start:0x020884e4 end:0x02088520
+
+lib/NitroSystem/libnnsg3d/res_struct_accessor.o:
+    complete
+    .text       start:0x02088520 end:0x020886d0
+
+lib/NitroSystem/libnnsg3d/res_struct_accessor_anm.o:
+    complete
+    .text       start:0x020886d0 end:0x02088700
 
 src/unk_02088700.o:
     complete
@@ -1598,11 +1610,6 @@ src/unk_02088bc4.o:
     .ctor       start:0x020db644 end:0x020db648
     .data       start:0x020e0fa8 end:0x020e100c
     .bss        start:0x020ff9a0 end:0x020ffadc
-
-src/unk_020d3f40.o:
-    complete
-    .init       start:0x020d3f40 end:0x020d3f44
-    .ctor       start:0x020db640 end:0x020db644
 
 src/unk_0208a048.o:
     complete
@@ -2153,9 +2160,54 @@ src/unk_020d2f14.o:
     .data       start:0x020e5354 end:0x020e54c0
     .bss        start:0x020ffdcc end:0x020ffde0
 
-lib/NitroSystem/libnnsg3d/anm.o:
+src/unk_020fc3f0.o:
     complete
-    .text       start:0x020850e0 end:0x02085538
+    .init       start:0x020d3e08 end:0x020d3e54
+    .ctor       start:0x020db634 end:0x020db638
+    .data       start:0x020e0e2c end:0x020e0e3c
+    .bss        start:0x020fc3e4 end:0x020fc41c
+
+src/unk_020d3f40.o:
+    complete
+    .init       start:0x020d3f40 end:0x020d3f44
+    .ctor       start:0x020db640 end:0x020db644
+
+lib/NitroSDK/libfx/fx_sincos.o:
+    complete
+    .rodata     start:0x020d438c end:0x020d838c
+
+lib/MW/MSL_C_NITRO_Ai_LE/ctype.o:
+    complete
+    .rodata     start:0x020d90d8 end:0x020d92d8
+
+lib/MW/NITRO_Runtime_Ai_LE/cxxabi_ptmf.o:
+    complete
+    .rodata     start:0x020d9344 end:0x020d934c
+
+lib/Lua/liblua/lopcodes.o:
+    complete
+    .rodata     start:0x020da008 end:0x020da02c
+
+src/unk_020da154.o:
+    complete
+    .rodata     start:0x020da154 end:0x020db3bc
+    .data       start:0x020ddfd4 end:0x020ddfdc
+
+lib/MW/MSL_C_NITRO_Ai_LE/float.o:
+    complete
+    .data       start:0x020db9c4 end:0x020db9d4
+
+lib/MW/MSL_C_NITRO_Ai_LE/MSL_C_NITRO_Ai_LE-locale.o:
+    complete
+    .data       start:0x020db9d4 end:0x020dbba4
+
+lib/MW/MSL_C_NITRO_Ai_LE/critical_regions.o:
+    complete
+    .bss        start:0x020eed84 end:0x020eeea4
+
+lib/MW/MSL_C_NITRO_Ai_LE/errno.o:
+    complete
+    .bss        start:0x020ef1a4 end:0x020ef1a8
 
 lib/NitroSystem/libnnsg3d/gecom.o:
     complete
@@ -2164,55 +2216,3 @@ lib/NitroSystem/libnnsg3d/gecom.o:
 lib/NitroSystem/libnnsg3d/sbc.o:
     complete
     .bss        start:0x020fcc64 end:0x020ff964
-
-lib/NitroSystem/libnnsg3d/glbstate.o:
-    complete
-    .text       start:0x02085538 end:0x0208580c
-
-lib/NitroSystem/libnnsg3d/kernel.o:
-    complete
-    .text       start:0x0208580c end:0x02085b4c
-
-lib/NitroSystem/libnnsg3d/model.o:
-    complete
-    .text       start:0x02085b4c end:0x02085c68
-
-lib/NitroSystem/libnnsg3d/util.o:
-    complete
-    .text       start:0x02085c68 end:0x02086290
-
-lib/NitroSystem/libnnsg3d/maya.o:
-    complete
-    .text       start:0x02086290 end:0x02086844
-
-lib/NitroSystem/libnnsg3d/nsbca.o:
-    complete
-    .text       start:0x02086844 end:0x02087e10
-
-lib/NitroSystem/libnnsg3d/nsbma.o:
-    complete
-    .text       start:0x02087e10 end:0x02088130
-
-lib/NitroSystem/libnnsg3d/nsbta.o:
-    complete
-    .text       start:0x02088130 end:0x02088474
-
-lib/NitroSystem/libnnsg3d/nsbtp.o:
-    complete
-    .text       start:0x02088474 end:0x020884e4
-
-lib/NitroSystem/libnnsg3d/nsbva.o:
-    complete
-    .text       start:0x020884e4 end:0x02088520
-
-lib/NitroSystem/libnnsg3d/res_struct_accessor.o:
-    complete
-    .text       start:0x02088520 end:0x020886d0
-
-lib/NitroSystem/libnnsg3d/res_struct_accessor_anm.o:
-    complete
-    .text       start:0x020886d0 end:0x02088700
-
-lib/Lua/liblua/lopcodes.o:
-    complete
-    .rodata     start:0x020da008 end:0x020da02c
