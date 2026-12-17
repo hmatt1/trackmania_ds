@@ -33,20 +33,20 @@ PaletteSlots::~PaletteSlots() {}
 
 extern "C" {
 
-void paletteSlotsInit(PaletteSlots* p, void* pltt) {
+void paletteSlotsInit(PaletteSlots* self, void* pltt) {
     for (int i = 0; i < 16; i++) {
-        p->nextFree[i] = i + 1;
+        self->nextFree[i] = i + 1;
     }
-    p->paletteMemory = (u16*)pltt;
-    p->takenCount = 0;
-    p->firstFree = 0;
-    MI_CpuClearFast(p->slots, sizeof(p->slots));
+    self->paletteMemory = (u16*)pltt;
+    self->takenCount = 0;
+    self->firstFree = 0;
+    MI_CpuClearFast(self->slots, sizeof(self->slots));
 }
 
-void paletteSlotsClose(PaletteSlots* p) { p->paletteMemory = 0; }
+void paletteSlotsClose(PaletteSlots* self) { self->paletteMemory = 0; }
 
-s32 paletteSlotsAcquire(PaletteSlots* p, MapPalette* key, int id, u8 b) {
-    PaletteSlot* e = p->slots;
+s32 paletteSlotsAcquire(PaletteSlots* self, MapPalette* key, int id, u8 b) {
+    PaletteSlot* e = self->slots;
     for (int k = 0; k < 16; e++, k++) {
         if (e->key == key && e->paletteIndex == id) {
             e->users++;
@@ -57,60 +57,60 @@ s32 paletteSlotsAcquire(PaletteSlots* p, MapPalette* key, int id, u8 b) {
     // (a local assigned once is folded into the call); the original may have had another shape.
     const u16* src = key->paletteData->unk_0C;
     src += id * 16;
-    return paletteSlotsAdd(p, key, id, src, b);
+    return paletteSlotsAdd(self, key, id, src, b);
 }
 
 // REVISIT: the ROM calls this from paletteSlotsAcquire, its only caller, and a function called once is always inlined;
 // the pragma stands for whatever kept it out of line in the original (another caller the link removed?).
 #pragma auto_inline off
-s32 paletteSlotsAdd(PaletteSlots* p, void* key, s32 id, const void* src, u8 any) {
-    if (p->takenCount == 16) {
+s32 paletteSlotsAdd(PaletteSlots* self, void* key, s32 id, const void* src, u8 any) {
+    if (self->takenCount == 16) {
         return -1;
     }
-    s32 i = p->firstFree;
+    s32 i = self->firstFree;
     if (any == 0 && i == 0) {
-        i = p->nextFree[i];
-        p->nextFree[0] = p->nextFree[i];
+        i = self->nextFree[i];
+        self->nextFree[0] = self->nextFree[i];
     } else {
-        p->firstFree = p->nextFree[i];
+        self->firstFree = self->nextFree[i];
     }
-    p->takenCount++;
-    MI_CpuCopy16(src, p->paletteMemory + i * 16, 0x20);
-    p->slots[i].key = key;
-    p->slots[i].paletteIndex = id;
-    p->slots[i].users = 1;
+    self->takenCount++;
+    MI_CpuCopy16(src, self->paletteMemory + i * 16, 0x20);
+    self->slots[i].key = key;
+    self->slots[i].paletteIndex = id;
+    self->slots[i].users = 1;
     return i;
 }
 #pragma auto_inline reset
 
-void paletteSlotsRelease(PaletteSlots* p, s32 i) {
-    if (p->slots[i].users != 0) {
-        if (--p->slots[i].users == 0) {
-            p->nextFree[i] = p->firstFree;
-            p->firstFree = i;
-            p->takenCount--;
-            p->slots[i].key = 0;
+void paletteSlotsRelease(PaletteSlots* self, s32 slot) {
+    if (self->slots[slot].users != 0) {
+        if (--self->slots[slot].users == 0) {
+            self->nextFree[slot] = self->firstFree;
+            self->firstFree = slot;
+            self->takenCount--;
+            self->slots[slot].key = 0;
         }
     }
 }
 
-BOOL paletteSlotsTakeAll(PaletteSlots* p, BOOL on) {
+BOOL paletteSlotsTakeAll(PaletteSlots* self, BOOL on) {
     BOOL r = FALSE;
     if (on) {
-        r = p->allTaken == 0;
-        if (p->allTaken == 0 && p->takenCount != 0) {
+        r = self->allTaken == 0;
+        if (self->allTaken == 0 && self->takenCount != 0) {
             for (int i = 0; i < 16; i++) {
-                p->nextFree[i] = i + 1;
+                self->nextFree[i] = i + 1;
             }
-            p->firstFree = 0;
-            p->takenCount = 0;
-            MI_CpuClearFast(p->slots, sizeof(p->slots));
+            self->firstFree = 0;
+            self->takenCount = 0;
+            MI_CpuClearFast(self->slots, sizeof(self->slots));
         }
-        p->allTaken = 1;
-        p->takenCount = 16;
-    } else if (p->allTaken == 1) {
-        p->allTaken = 0;
-        p->takenCount = 0;
+        self->allTaken = 1;
+        self->takenCount = 16;
+    } else if (self->allTaken == 1) {
+        self->allTaken = 0;
+        self->takenCount = 0;
     }
     return r;
 }

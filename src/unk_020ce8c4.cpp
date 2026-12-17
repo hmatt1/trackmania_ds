@@ -21,14 +21,14 @@ struct EditorUi;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern EditorUi* editorUi;
-void editorUiBlinkMeter(EditorUi* p, int arg);
+void editorUiBlinkMeter(EditorUi* self, int arg);
 
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, int i);
-MenuNode* makeBButton(UiSpriteTable* p, int i);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, int kind);
+MenuNode* makeBButton(UiSpriteTable* self, int kind);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
@@ -51,7 +51,7 @@ struct EditorMessageScreen : MenuScreen {
     char line1[0x100];  // EVIDENCE: the first text (y 0x28000), set by setLine1ByName. Was unk_2B7.
     u8 hasLine2;  // EVIDENCE: makeMenus adds line2 when set. Was unk_3B7.
     char line2[0x100];  // EVIDENCE: the second text (y 0x64000). Was unk_3B8.
-    u8 fadeToNext;  // EVIDENCE: goTo's transition 2 (else 0) when leaving; set by setNextScreen. Was unk_4B8.
+    u8 fadeToNext;  // EVIDENCE: goTo's fade 2 (else 0) when leaving; set by setNextScreen. Was unk_4B8.
     s32 nextScreen;  // EVIDENCE: where A goes (0x98: back to prevScreen); set by setNextScreen. Was unk_4BC.
     u8 backPressed;  // EVIDENCE: set by onBack, cleared by enter; nothing else reads it. Was unk_4C0.
 
@@ -65,7 +65,7 @@ struct EditorMessageScreen : MenuScreen {
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
     static void setLine1ByName(const char* name);
     static void setLine1Shown(u8 hasLine1);
@@ -131,25 +131,25 @@ void EditorMessageScreen::updateScreen(int frames) {
     }
 }
 
-void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiSpriteTable* c = uiSpriteTable;
     UiFactory* m = uiFactory;
     if (hasTitle) {
         Unk_Ptr<MenuNode> titleNode = makeFittedTextByName(c, title);
         if (hasSubtitle) {
             titleNode->setPos(0xf7000, 0x38000);
-            a.ptr->addNode(makeSubtitleByName(uiSpriteTable, subtitle));
+            titleMenu_.ptr->addNode(makeSubtitleByName(uiSpriteTable, subtitle));
         }
-        a.ptr->addNode(toNodePtr(titleNode.get()));
+        titleMenu_.ptr->addNode(toNodePtr(titleNode.get()));
     }
     if (hasLine1) {
-        b.ptr->addNode(makeText(m, line1, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));
+        itemMenu_.ptr->addNode(makeText(m, line1, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));
     }
     if (hasLine2) {
-        b.ptr->addNode(makeText(m, line2, 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+        itemMenu_.ptr->addNode(makeText(m, line2, 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
     }
-    b.ptr->addNode(makeAButton(c, 23));
-    b.ptr->addNode(makeBButton(c, 25));
+    itemMenu_.ptr->addNode(makeAButton(c, 23));
+    itemMenu_.ptr->addNode(makeBButton(c, 25));
 }
 
 // EVIDENCE: sets the state A goes to and the fade (src/unk_ov002_02101cd0.cpp: 113, 86). Was func_020ce974.

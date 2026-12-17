@@ -41,10 +41,10 @@ inline RefPtr<CollisionShape>& setShapeMaterialProperties(RefPtr<CollisionShape>
 // each other's registers (r7/r8).
 // REVISIT: the parameter as MaterialProperties* and the cast in the body follow the entry's guessed counted-pointer type
 // (src/unk_0205d438.h): with the entry's pointer as RefPtr<MaterialProperties> the cast would go.
-static inline void addShapeMaterial(CollisionShape* s, const Unk_02069814_Id& id, MaterialProperties* p) {
-    u32 n = shapeMaterialsSize(s->materials);
-    shapeMaterialsResize(s->materials, n + 1);
-    ShapeMaterial& e = shapeMaterialsAt(s->materials, n);
+static inline void addShapeMaterial(CollisionShape* self, const Unk_02069814_Id& id, MaterialProperties* p) {
+    u32 n = shapeMaterialsSize(self->materials);
+    shapeMaterialsResize(self->materials, n + 1);
+    ShapeMaterial& e = shapeMaterialsAt(self->materials, n);
     e.name = id;
     setShapeMaterialProperties(e.properties, (CollisionShape*)(void*)p);
 }
@@ -107,7 +107,7 @@ static inline DebugDraw* getDebugDraw() {
     return debugDraw;
 }
 
-static inline CollisionMesh* trimeshMesh(TrimeshPrimitive* s) { return (CollisionMesh*)s->mesh.p.ptr; }
+static inline CollisionMesh* trimeshMesh(TrimeshPrimitive* self) { return (CollisionMesh*)self->mesh.p.ptr; }
 
 TrimeshPrimitive::TrimeshPrimitive(NameId<GraphicsNames> k, u32 v) : TrimeshShape(2, v), name(k) {
     mesh = CollisionMeshResourceTable::Single::getInstance()->get(name, 0);
@@ -196,9 +196,9 @@ BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHi
     return FALSE;
 }
 
-void TrimeshPrimitive::transformMeshFromOriginal(u32 a, u32 b) {
+void TrimeshPrimitive::transformMeshFromOriginal(u32 matrix, u32 keep) {
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded) {
-        trimeshMesh(this)->transformFromOriginal((const MtxFx43*)a, (const MtxFx43*)b);
+        trimeshMesh(this)->transformFromOriginal((const MtxFx43*)matrix, (const MtxFx43*)keep);
     }
 }
 
@@ -263,8 +263,8 @@ void TrimeshPrimitive::drawDebug(u32 a, u32 b) {
 }
 
 // EVIDENCE: the mesh's createGrid with the three cell counts (createTrimeshWithGrid calls it). Was func_0206daa8.
-extern "C" void trimeshCreateGrid(TrimeshPrimitive* p, u32 a, u32 b, u32 c) {
-    trimeshMesh(p)->createGrid(a, b, c);
+extern "C" void trimeshCreateGrid(TrimeshPrimitive* self, u32 a, u32 b, u32 c) {
+    trimeshMesh(self)->createGrid(a, b, c);
 }
 
 // ======== ITCM (0x01ff9d5c .. 0x01ffa7c0) ========

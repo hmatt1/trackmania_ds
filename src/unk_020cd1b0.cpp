@@ -38,9 +38,9 @@ extern UiSpriteTable* uiSpriteTable;
 extern EditorGrid* editorGrid;
 extern RaceTrackView* raceTrack;
 
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
@@ -99,11 +99,11 @@ struct OverwriteQueryScreen : MenuScreen {
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
     // EVIDENCE: makeBlockTexts: the editor's track with its piece count ("CustomDataBlocks") and the free slots
     //   ("CustomDataAvailableBlocks"), as SaveTrackScreen::makeBlockTexts. Was func_020cd380.
-    void makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     // EVIDENCE: setEntry: the instance's entryKind and entry, hasEntry set (SaveTrackScreen::onItemChosen). Was
     //   func_020cd4c8.
     static void setEntry(s32 entryKind, s32 entry);
@@ -164,16 +164,16 @@ BOOL OverwriteQueryScreen::onItemChosen(u32 itemIndex) {
     return TRUE;
 }
 
-void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     s32 day;
     s32 month;
     UiFactory* m;
     const char* mode;
-    MenuScreen::makeMenus(a, b);
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataOverwriteTitle");
     title->setPos(0xf7000, 0x28000);
-    a.ptr->addNode(toNodePtr(title.get()));
-    makeBlockTexts(a, b);
+    titleMenu_.ptr->addNode(toNodePtr(title.get()));
+    makeBlockTexts(titleMenu_, itemMenu_);
     if (hasEntry != 0) {
         m = uiFactory;
         TextTable* t = textTable;
@@ -214,10 +214,10 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         dateText = makeText(m, date, overwriteQueryDateTextPos.x, overwriteQueryDateTextPos.y, 0, 2, 0, 0xfc000);
         environmentText = makeText(m, envText, overwriteQueryEnvironmentTextPos.x, overwriteQueryEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
         if (blocksText.ptr != 0) {
-            a.ptr->addNode(toNodePtr(blocksText.ptr));
+            titleMenu_.ptr->addNode(toNodePtr(blocksText.ptr));
         }
-        a.ptr->addNode(toNodePtr(dateText.ptr));
-        a.ptr->addNode(toNodePtr(environmentText.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(dateText.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(environmentText.ptr));
     }
 }
 
@@ -247,13 +247,13 @@ void OverwriteQueryScreen::setEntry(s32 entryKind, s32 entry) {
     p->hasEntry = 1;
 }
 
-void OverwriteQueryScreen::makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void OverwriteQueryScreen::makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
     formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
     formatString(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
-    a.ptr->addNode(makeText(uiFactory, blocks, overwriteQueryBlockCountTextPos.x, overwriteQueryBlockCountTextPos.y, 0, 2, 0, 0xfc000));
-    a.ptr->addNode(makeText(uiFactory, avail, overwriteQueryAvailableTextPos.x, overwriteQueryAvailableTextPos.y, 0, 2, 0, 0xfc000));
+    titleMenu_.ptr->addNode(makeText(uiFactory, blocks, overwriteQueryBlockCountTextPos.x, overwriteQueryBlockCountTextPos.y, 0, 2, 0, 0xfc000));
+    titleMenu_.ptr->addNode(makeText(uiFactory, avail, overwriteQueryAvailableTextPos.x, overwriteQueryAvailableTextPos.y, 0, 2, 0, 0xfc000));
 }

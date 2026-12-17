@@ -11,7 +11,7 @@
 #include "unk_02042600.h"
 
 struct Progression;
-extern "C" BOOL isCheatOn(Progression* p, int n);
+extern "C" BOOL isCheatOn(Progression* self, int n);
 
 // The mapping of a mode to 0..4 every function taking a mode starts with.
 static inline int modeIndex(int mode) {

@@ -37,7 +37,7 @@ extern MenuState* menuState;
 void saveScreenStart(int a, int b, int c, int d);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetEnvironment(MenuState* o, s32 environment);
+void menuStateSetEnvironment(MenuState* self, s32 environment);
 }
 
 // ---- the unit ----

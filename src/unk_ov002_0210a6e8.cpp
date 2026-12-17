@@ -135,20 +135,20 @@ void roadPainterSetFamily(RoadPainter* self, u8 family) {
 
 // Puts the piece n where e is (or nothing is): e stays when it is the same piece the same way round.
 // REVISIT: an inline function because the ROM has its code twice (after both branches that set n).
-static inline void Unk_0209d25c_58_put(RoadPainter* self, EditorGrid* grid, TrackPiece* e,
-                                       TrackPiece* n) {
-    if (e != 0) {
-        if (!roadPainterIsSamePiece(self, e, n)) {
+static inline void Unk_0209d25c_58_put(RoadPainter* self, EditorGrid* grid, TrackPiece* existing,
+                                       TrackPiece* piece) {
+    if (existing != 0) {
+        if (!roadPainterIsSamePiece(self, existing, piece)) {
             u16 k = editorGridNewUndoGroup(grid);
-            roadPainterClearOverlaps(self, n);
-            editorGridAddPiece(grid, n, 1, k);
+            roadPainterClearOverlaps(self, piece);
+            editorGridAddPiece(grid, piece, 1, k);
             self->changed = 1;
         } else {
-            delete n;
+            delete piece;
         }
     } else {
-        roadPainterClearOverlaps(self, n);
-        editorGridAddPiece(grid, n, 1, 0);
+        roadPainterClearOverlaps(self, piece);
+        editorGridAddPiece(grid, piece, 1, 0);
         self->changed = 1;
     }
 }

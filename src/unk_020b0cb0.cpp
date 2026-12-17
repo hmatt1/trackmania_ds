@@ -44,10 +44,10 @@ extern RecordingManager* recordingManager;
 extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
-void updateRace(RaceTrack* p, int arg);
-void raceHudHideBottom(RaceHud* p);
-void raceHudShowBottom(RaceHud* p);
-void raceTrackResetWithHud(RaceTrack* p);
+void updateRace(RaceTrack* self, int arg);
+void raceHudHideBottom(RaceHud* self);
+void raceHudShowBottom(RaceHud* self);
+void raceTrackResetWithHud(RaceTrack* self);
 void playerManagerStartAll(PlayerManager* self);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);

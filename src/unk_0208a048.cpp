@@ -72,12 +72,12 @@ extern "C" void func_0208a06c(WifiBackend* p) {}
 int WifiBackend::run() { return 0; }
 
 extern "C" {
-void wifiBackendEnd(WifiBackend* p) {}
+void wifiBackendEnd(WifiBackend* self) {}
 void func_0208a060(WifiBackend* p) {}
 void func_0208a05c(WifiBackend* p) {}
-u32 wifiBackendGetPlayerMask(WifiBackend* p) { return 0; }
+u32 wifiBackendGetPlayerMask(WifiBackend* self) { return 0; }
 void func_0208a054(WifiBackend* p, void* buf, u32 size, int a) {}
-void wifiBackendSend(WifiBackend* p, void* buf, u32 size, int a) {}
-void* wifiBackendReceive(WifiBackend* p, u32* size, u8* aid) { return 0; }
-int wifiBackendGetLinkLevel(WifiBackend* p) { return 0; }
+void wifiBackendSend(WifiBackend* self, void* buf, u32 size, int a) {}
+void* wifiBackendReceive(WifiBackend* self, u32* size, u8* aid) { return 0; }
+int wifiBackendGetLinkLevel(WifiBackend* self) { return 0; }
 }

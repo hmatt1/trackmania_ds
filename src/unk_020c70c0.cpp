@@ -22,18 +22,18 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* e);
+UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
-u32 layerGetVisualCount(Layer* p);
-RefPtr<Visual>* layerGetVisuals(Layer* p);
+u32 layerGetVisualCount(Layer* self);
+RefPtr<Visual>* layerGetVisuals(Layer* self);
 }
 
 // A text by its name (textTable's).
@@ -146,14 +146,14 @@ BOOL SavedTrackScreen::onItemChosen(u32 itemIndex) {
     return 1;
 }
 
-void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
+void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* m = uiFactory;
     sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, savedTrackSortButtonPos);
-    b.ptr->addNode(sortButton);
-    b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, savedTrackSprite9fPos));
+    itemMenu_.ptr->addNode(sortButton);
+    itemMenu_.ptr->addNode(makeEntryNode(uiFactory, 0x9f, savedTrackSprite9fPos));
     filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, savedTrackFilterButtonPos);
-    b.ptr->addNode(filterButton);
+    itemMenu_.ptr->addNode(filterButton);
     u32 k = (envFilter >> 2) & 7;
     if (k == 0) {
         setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x95));
@@ -167,9 +167,9 @@ void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     blocksText = makeText(m, "", savedTrackBlocksTextPos.x, savedTrackBlocksTextPos.y, 0, 2, 0, 0xfc000);
     environmentText = makeText(m, "", savedTrackEnvironmentTextPos.x, savedTrackEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
     dateText = makeText(m, "", savedTrackDateTextPos.x, savedTrackDateTextPos.y, 0, 2, 0, 0xfc000);
-    a.ptr->addNode(toNodePtr(blocksText.ptr));
-    a.ptr->addNode(toNodePtr(dateText.ptr));
-    a.ptr->addNode(toNodePtr(environmentText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(blocksText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(dateText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(environmentText.ptr));
     showItemDetails(selected);
 }
 
@@ -301,11 +301,11 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     environmentText->setText(envText);
 }
 
-void SavedTrackScreen::addEntry(MenuItems* items, int kind, int i) {
+void SavedTrackScreen::addEntry(MenuItems* items, int kind, int slotIndex) {
     SavedTracks* d = savedTracks;
     u32 flags = 0;
     if (kind == 0) {
-        flags = ((1 << d->getEnvironment(i)) << 2) | 1;
+        flags = ((1 << d->getEnvironment(slotIndex)) << 2) | 1;
     } else if (kind == 1) {
         // REVISIT: the one-pass loop stands for whatever made the ROM load the environment before the 1 (see "Argument
         // before the object" in docs/2026-11-30_mwcc_compiler_behaviour.md).
@@ -317,10 +317,10 @@ void SavedTrackScreen::addEntry(MenuItems* items, int kind, int i) {
     }
     if ((envFilter & flags) == 0 && kind == 0) {
         TrackInfo r;
-        d->getInfo(i, &r);
-        memcpy(entryNames[i].unk_00, r.trackName, 12);
-        MenuItem item(nameOf(i), itemState, 2, 0);
-        item.entryIndex = i;
+        d->getInfo(slotIndex, &r);
+        memcpy(entryNames[slotIndex].unk_00, r.trackName, 12);
+        MenuItem item(nameOf(slotIndex), itemState, 2, 0);
+        item.entryIndex = slotIndex;
         item.entryFlags = flags;
         item.spritePos.x = 0x14000;
         item.spritePos.y = 0;

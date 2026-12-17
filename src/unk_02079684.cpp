@@ -16,7 +16,7 @@
 #include "unk_020ffbe0.h"
 
 extern "C" {
-const char* textTableGetLanguageCode(TextTable* p);
+const char* textTableGetLanguageCode(TextTable* self);
 void NNS_G2dGetUnpackedAnimBank(void* data, void** bank);
 }
 

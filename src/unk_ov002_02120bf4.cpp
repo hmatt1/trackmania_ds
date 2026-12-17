@@ -28,15 +28,15 @@ struct CollisionMeshTable { typedef GraphicsNames Tag; };
 
 extern "C" {
 extern ObjectPool visualShaderPool;
-extern const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
-extern const char* raceSetupGetTimeOfDayName(RaceSetup* p);
-extern const char* raceSetupGetGroundName(RaceSetup* p);
+extern const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
+extern const char* raceSetupGetTimeOfDayName(RaceSetup* self);
+extern const char* raceSetupGetGroundName(RaceSetup* self);
 extern void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
-extern void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
+extern void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
 }
 
-static inline void setParticleSys(VisualParticle* e, ParticleSystem* system) {
-    e->system = system;
+static inline void setParticleSys(VisualParticle* self, ParticleSystem* system) {
+    self->system = system;
 }
 struct ShopBlockListScreen {
     static void setModelName(Visual3d* v, NameId<GraphicsNames> key);
@@ -299,8 +299,8 @@ static inline void rotY43(fx32 rad, MtxFx43* m) {
 
 // REVISIT: the visual's matrix through an inline accessor; `&v->matrix` written at the call swaps the matrix
 // pointer's register with the sign test's / cosine's (4 rows in each of the four users).
-static inline MtxFx43* mtxOf(Visual3d* v) {
-    return &v->matrix;
+static inline MtxFx43* mtxOf(Visual3d* self) {
+    return &self->matrix;
 }
 
 
@@ -648,12 +648,12 @@ extern "C" void trackSceneSetStartModel(TrackScene* self, Visual3dView* startMod
 // EVIDENCE: puts startMatrix (where Player::reset puts the car) on the ground below a (a ray down through the
 //   collision world) looking along b; RaceState calls it with the respawn position and direction before resetting
 //   the local player. Was func_ov002_02120bf4.
-extern "C" void trackSceneSetStartPoint(TrackScene* self, VecFx32* a, VecFx32* b) {
-    TrackSceneVec pos(*a);
+extern "C" void trackSceneSetStartPoint(TrackScene* self, VecFx32* startPos, VecFx32* startDir) {
+    TrackSceneVec pos(*startPos);
     CollisionSegment seg;
-    seg.start.x = a->x;
-    seg.start.y = a->y;
-    seg.start.z = a->z;
+    seg.start.x = startPos->x;
+    seg.start.y = startPos->y;
+    seg.start.z = startPos->z;
     seg.dir.x = 0;
     seg.dir.y = -0xfff;
     seg.dir.z = 0;
@@ -665,8 +665,8 @@ extern "C" void trackSceneSetStartPoint(TrackScene* self, VecFx32* a, VecFx32* b
     }
     TrackSceneVec dir;
     VecFx32 up;
-    if (b->y != 0) {
-        dir = *b;
+    if (startDir->y != 0) {
+        dir = *startDir;
         VecFx32* dp = (VecFx32*)&dir;
         dp->y *= -0xfff;
         up.x = 0;
@@ -677,6 +677,6 @@ extern "C" void trackSceneSetStartPoint(TrackScene* self, VecFx32* a, VecFx32* b
         up.x = 0;
         up.y = FX32_ONE;
         up.z = 0;
-        mtxBasisFromDirection(&self->startMatrix, (const VecFx32*)&pos, b, &up);
+        mtxBasisFromDirection(&self->startMatrix, (const VecFx32*)&pos, startDir, &up);
     }
 }

@@ -32,23 +32,23 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, int i);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, int kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 
 // the progression tables' (src/unk_020bc444.cpp)
-BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
+BOOL isDifficultyLocked(Progression* self, s32 mode, s32 a);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* o, int trackIndex, s32 v);
-s32 menuStateGetListTrack(MenuState* o, int trackIndex);
-void menuStateSetTrackCount(MenuState* o, int trackCount);
-void menuStateSetTrack(MenuState* o, s32 track);
-void menuStateSetDifficulty(MenuState* o, int difficulty);
-void menuStateSetEnvironment(MenuState* o, s32 environment);
+void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v);
+s32 menuStateGetListTrack(MenuState* self, int trackIndex);
+void menuStateSetTrackCount(MenuState* self, int trackCount);
+void menuStateSetTrack(MenuState* self, s32 track);
+void menuStateSetDifficulty(MenuState* self, int difficulty);
+void menuStateSetEnvironment(MenuState* self, s32 environment);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void frontEndCyclePalette(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
 Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
@@ -76,12 +76,12 @@ struct NetworkGameSetupScreen : FrontEndScreen {
     virtual ~NetworkGameSetupScreen() {}
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
     virtual const char* bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
 
-    void makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void makeDifficultyChoice(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     void applySettings();
 };
 
@@ -103,16 +103,16 @@ void NetworkGameSetupScreen::enter(int prevState) {
     playerMask = networkLink->getPlayerMask();
 }
 
-void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     u8 net = networkGame->downloadPlay;
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SetupGameTitle"));
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SetupGameTitle"));
 
     modeChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
     modeChoice->setLabelByName("HotseatGameModePrefix");
     modeChoice->addChoiceByName("NetRoundMode");
     modeChoice->addChoiceByName("HotseatGameModeTimeAttack");
     modeChoice->addChoiceByName("NetChampMode");
-    b.ptr->addNode(choiceNodePtr(modeChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(modeChoice.ptr));
 
     timeLimitChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 6, 0, FX32_CONST(128));
     timeLimitChoice->setLabelByName("HotseatTimeLimitPrefix");
@@ -122,7 +122,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_4");
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_5");
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_6");
-    b.ptr->addNode(choiceNodePtr(timeLimitChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(timeLimitChoice.ptr));
 
     pointsChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 2, 5, 0, FX32_CONST(128));
     pointsChoice->setLabelByName("NetPoints");
@@ -136,7 +136,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     pointsChoice->addChoiceByName("NetPoints80");
     pointsChoice->addChoiceByName("NetPoints90");
     pointsChoice->addChoiceByName("NetPoints100");
-    b.ptr->addNode(choiceNodePtr(pointsChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(pointsChoice.ptr));
 
     environmentChoice = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 3, 3, 0, FX32_CONST(128));
     environmentChoice->setLabelByName("HotseatEnvironmentPrefix");
@@ -145,19 +145,19 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         environmentChoice->addChoiceByName("HotseatEnvironmentDesert");
         environmentChoice->addChoiceByName("HotseatEnvironmentRally");
     }
-    b.ptr->addNode(choiceNodePtr(environmentChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(environmentChoice.ptr));
 
-    makeDifficultyChoice(a, b);
+    makeDifficultyChoice(titleMenu_, itemMenu_);
 
     orderChoice = new ChoiceNode(FX32_CONST(128), s_ys[4], FX32_CONST(240), 5, 3, 0, FX32_CONST(128));
     orderChoice->setLabelByName("HotseatOrderPrefix");
     orderChoice->addChoiceByName("HotseatOrderSorted");
     orderChoice->addChoiceByName("HotseatOrderRandom");
     orderChoice->addChoiceByName("HotseatOrderSelect");
-    b.ptr->addNode(choiceNodePtr(orderChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(orderChoice.ptr));
 
-    b.ptr->addNode(makeAButton(uiSpriteTable, 23));
-    b.ptr->addNode(makeBButton(uiSpriteTable, 25));
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 23));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }
 
 void NetworkGameSetupScreen::updateScreen(int frames) {
@@ -207,7 +207,7 @@ void NetworkGameSetupScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     modeChoice = (ChoiceNode*)0;
     timeLimitChoice = (ChoiceNode*)0;
     pointsChoice = (ChoiceNode*)0;
@@ -286,7 +286,7 @@ void NetworkGameSetupScreen::applySettings() {
 
 // EVIDENCE: makes difficultyChoice ("HotseatDifficultyPrefix"): the difficulties the progression does not lock,
 //   the custom one when a saved track is validated. Was func_021162f4.
-void NetworkGameSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkGameSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     Progression* g = progression;
     choiceDifficultyCount = 0;
     u8 net = networkGame->downloadPlay;
@@ -334,5 +334,5 @@ void NetworkGameSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu>
             choiceDifficulties[choiceDifficultyCount++] = 6;
         }
     }
-    b.ptr->addNode(choiceNodePtr(difficultyChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(difficultyChoice.ptr));
 }

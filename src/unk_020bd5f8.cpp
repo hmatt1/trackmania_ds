@@ -18,9 +18,9 @@
 struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 }
 
 // ---- the unit ----
@@ -53,7 +53,7 @@ struct YesNoQueryScreen : MenuScreen {
     virtual const char* topScreenPalette();
     virtual const char* bottomScreenBackground();
     virtual const char* bottomScreenPalette();
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 // EVIDENCE: getYesNoQueryScreen: stateMachine->getState(0x51). Was Unk_020bdba4_get.
@@ -95,14 +95,14 @@ void YesNoQueryScreen::enter(int prevState) {
     getItemMenu().ptr->selectNodeById(selected);
 }
 
-void YesNoQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
+void YesNoQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* m = uiFactory;
     if (showTitle != 0) {
-        a.ptr->addNode(makeFittedTextByName(uiSpriteTable, title));
+        titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, title));
     }
     if (showMessage != 0) {
-        b.ptr->addNode(makeTextByName(m, message, 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+        itemMenu_.ptr->addNode(makeTextByName(m, message, 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
     }
 }
 

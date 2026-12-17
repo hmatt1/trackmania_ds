@@ -57,12 +57,12 @@ struct HudMessages {
 
 extern "C" {
 
-void networkPlayerReceiveState(PlayerView* p, void* pos);
-CameraTargetView* getPlayerCarMatrix(PlayerView* p);
-void networkPlayerUpdate(PlayerView* p, u32 n);
-void networkPlayerPark(PlayerView* p);
-void raceSetupSetPlayerCar(RaceSetup* p, u32 playerIndex, s32 environment, u32 carModel);
-void raceSetupAddPlayer(RaceSetup* p, int a, u32 b, u32 c, int d);
+void networkPlayerReceiveState(PlayerView* self, void* pos);
+CameraTargetView* getPlayerCarMatrix(PlayerView* self);
+void networkPlayerUpdate(PlayerView* self, u32 n);
+void networkPlayerPark(PlayerView* self);
+void raceSetupSetPlayerCar(RaceSetup* self, u32 playerIndex, s32 environment, u32 carModel);
+void raceSetupAddPlayer(RaceSetup* self, int a, u32 b, u32 c, int d);
 }
 
 // Message 4: one player's state.

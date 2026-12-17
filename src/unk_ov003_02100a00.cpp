@@ -33,7 +33,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 void saveScreenStart(int a, int b, int c, int d);
 
 // overlay 3 (Thumb)
@@ -50,7 +50,7 @@ struct ProfileMenuScreen : FrontEndMenuScreen {
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ProfileMenuScreen() {}
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
@@ -83,9 +83,9 @@ void ProfileMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayo
     p->wraps = 1;
 }
 
-void ProfileMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileMenuTitle"));
+void ProfileMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileMenuTitle"));
 }
 
 BOOL ProfileMenuScreen::onBack() {

@@ -77,7 +77,7 @@ extern fx32 frameTime;
 
 void copyString(char* dst, const char* src);
 void playerCarSetVisible(PlayerCar* car, int visible);
-void triggerListResetPoint(TriggerList* p, s32 a, VecFx32* pos);
+void triggerListResetPoint(TriggerList* self, s32 sideIndex, VecFx32* pos);
 }
 
 // ---- the unit ----
@@ -214,8 +214,8 @@ void Player::vf13() {
 // NOTE: declared with other result types where a file reads it through a view: CameraTargetView* (src/unk_01fffa74.cpp,
 //   src/unk_01fff43c.cpp, src/unk_0203ff90.cpp: rows 1/2 and the position) and RowMtx43* (src/unk_0209e1e4.cpp); all
 //   are this MtxFx43.
-extern "C" MtxFx43* getPlayerCarMatrix(Player* p) {
-    return &p->car->matrix;
+extern "C" MtxFx43* getPlayerCarMatrix(Player* self) {
+    return &self->car->matrix;
 }
 
 void Player::vf14() {
@@ -225,8 +225,8 @@ s32 Player::isInAir() {
     return 0;
 }
 
-void Player::setFinishTime(u32 a) {
-    finishTime = a & ~0x1f;
+void Player::setFinishTime(u32 finishTime_) {
+    finishTime = finishTime_ & ~0x1f;
 }
 
 void Player::vf7() {

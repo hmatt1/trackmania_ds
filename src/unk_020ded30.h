@@ -51,7 +51,7 @@ struct SeqArcSeqEntry {
 //   calls in src/unk_0203d16c.cpp. Was Unk_020f35d8.
 
 struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
-    virtual BOOL loadArchive(const char* path, u32 size) = 0;  // EVIDENCE: NNS_SndArcInitWithResult on the path (AudioManager passes "audio/sound_data.sdat") into a new heap. Was vf2.
+    virtual BOOL loadArchive(const char* path, u32 heapSize) = 0;  // EVIDENCE: NNS_SndArcInitWithResult on the path (AudioManager passes "audio/sound_data.sdat") into a new heap. Was vf2.
     virtual BOOL loadArchiveFromMemory(void* data, u32 size) = 0;  // EVIDENCE: NNS_SndArcInitOnMemory on the data. Was vf3.
     virtual void unloadArchive() = 0;  // EVIDENCE: clears the name tables, NNS_SndHeapDestroy. Was vf4.
     virtual void load(const Unk_02060e30_Name& name) = 0;  // EVIDENCE: loads the sequence archive (NNS_SndArcLoadSeqArc) or sequence (NNS_SndArcLoadSeq) of that name; AudioManager loads the "SEQARC_*" sets with it. Was vf5.
@@ -70,13 +70,13 @@ struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
     virtual void setPitch(u32 handle, int pitch) = 0;  // EVIDENCE: NNS_SndPlayerSetTrackPitch/NNS_SndWaveOutSetSpeed. Was vf18.
     virtual void setTempo(u32 handle, int tempo) = 0;  // EVIDENCE: NNS_SndPlayerSetTempoRatio, clamped to 1..500. Was vf19.
     virtual BOOL isPlaying(u32 handle) = 0;  // EVIDENCE: NNS_SndHandleIsValid/NNS_SndStrmHandleIsValid/NNS_SndWaveOutIsPlaying of a handle. Was vf20.
-    virtual BOOL isValid(u32 h) = 0;  // EVIDENCE: whether a handle's id is still its slot's. Was vf21.
+    virtual BOOL isValid(u32 handle) = 0;  // EVIDENCE: whether a handle's id is still its slot's. Was vf21.
     virtual u32 noHandle() = 0;  // EVIDENCE: the id of no play, which the play functions return on failure. Was vf22.
     virtual void setSoundMode(int type) = 0;  // EVIDENCE: NNS_SndCaptureStartOutputEffect; ov003's "SoundModeStereo"/"Surround"/"Headphones" choice calls it. Was vf23.
     virtual int getSoundMode() = 0;  // EVIDENCE: returns what setSoundMode stored. Was vf24.
-    virtual void setSfxVolume(int v) = 0;  // EVIDENCE: the master volume of sequence-archive and wave plays; AudioManager fades sfx through it. Was vf25.
+    virtual void setSfxVolume(int volume) = 0;  // EVIDENCE: the master volume of sequence-archive and wave plays; AudioManager fades sfx through it. Was vf25.
     virtual int getSfxVolume() = 0;  // EVIDENCE: returns it. Was vf26.
-    virtual void setMusicVolume(int v) = 0;  // EVIDENCE: the master volume of sequence plays; AudioManager fades the music through it. Was vf27.
+    virtual void setMusicVolume(int volume) = 0;  // EVIDENCE: the master volume of sequence plays; AudioManager fades the music through it. Was vf27.
     virtual int getMusicVolume() = 0;  // EVIDENCE: returns it. Was vf28.
 };
 
@@ -126,7 +126,7 @@ struct SoundSystem : SoundSystemBase {
 
     SoundSystem();
     virtual ~SoundSystem();
-    virtual BOOL loadArchive(const char* path, u32 size);
+    virtual BOOL loadArchive(const char* path, u32 heapSize);
     virtual BOOL loadArchiveFromMemory(void* data, u32 size);
     virtual void unloadArchive();
     virtual void load(const Unk_02060e30_Name& name);
@@ -145,13 +145,13 @@ struct SoundSystem : SoundSystemBase {
     virtual void setPitch(u32 handle, int pitch);
     virtual void setTempo(u32 handle, int tempo);
     virtual BOOL isPlaying(u32 handle);
-    virtual BOOL isValid(u32 h);
+    virtual BOOL isValid(u32 handle);
     virtual u32 noHandle();
     virtual void setSoundMode(int type);
     virtual int getSoundMode();
-    virtual void setSfxVolume(int v);
+    virtual void setSfxVolume(int volume);
     virtual int getSfxVolume();
-    virtual void setMusicVolume(int v);
+    virtual void setMusicVolume(int volume);
     virtual int getMusicVolume();
     virtual void update();  // EVIDENCE: NNS_SndMain and NNS_SndUpdateDriverInfo; NitroMain calls it each frame. Was vf29.
 

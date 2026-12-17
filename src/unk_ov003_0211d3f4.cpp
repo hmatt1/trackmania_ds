@@ -55,14 +55,14 @@ struct BackgroundFader {
 extern "C" {
 extern BackgroundFader* backgroundFader;
 
-const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
 void audioManagerUpdate(AudioManager* p);
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
 // backgroundFader's functions (overlay 3, ARM)
-void updateBackgroundFades(BackgroundFader* o);
-void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
+void updateBackgroundFades(BackgroundFader* self);
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
@@ -128,9 +128,9 @@ static inline void Unk_ov003_0211e1b0_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z)
     }
 }
 
-static inline void Unk_ov003_0211e1b0_setLight(GraphicsManagerBase* g, int lightID, const VecFx32* dir) {
+static inline void Unk_ov003_0211e1b0_setLight(GraphicsManagerBase* self, int lightID, const VecFx32* dir) {
     FxColor color;
-    g->setLight(lightID, dir, &color);
+    self->setLight(lightID, dir, &color);
 }
 
 static inline void Unk_ov003_0211e1b0_setLightC(GraphicsManagerBase* g, int lightID, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
@@ -190,8 +190,8 @@ void ShopSkinListScreen::update(int frames) {
     updateSkinView();
 }
 
-void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    ShopListScreen::makeMenus(a, b);
+void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    ShopListScreen::makeMenus(titleMenu_, itemMenu_);
     layout.backFade = 2;
 }
 

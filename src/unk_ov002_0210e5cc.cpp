@@ -68,7 +68,7 @@ struct HudTimer {
     s32 blinkFrames;  // EVIDENCE: hudTimerBlink sets it; update toggles the sprites every 10th frame. Was unk_44.
     s32 palette;  // EVIDENCE: updateDigits gives it to every sprite's paletteOffset. Was unk_48.
     u8 dashes;   // EVIDENCE: updateDigits shows cell 12 (a dash) in every digit while set. Was unk_4C.
-    s32 resetTime;  // EVIDENCE: the time hudTimerReset puts back (createSprites' d). Was unk_50.
+    s32 resetTime;  // EVIDENCE: the time hudTimerReset puts back (createSprites' resetTime_). Was unk_50.
 
     HudTimer();
     ~HudTimer();
@@ -81,20 +81,20 @@ struct HudTimer {
     void removeSprites();
     // c and e are read as bytes from the stack (ldrb); b is not used. The callers (src/unk_020b1454.h,
     // src/unk_020b536c.cpp, src/unk_020bdbf0.cpp, src/unk_020c6010.cpp) still declare them int.
-    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 extern "C" {
-void hudTimerStop(HudTimer* p);
-void hudTimerStart(HudTimer* p);
-void hudTimerSetCountDown(HudTimer* p);
-void hudTimerSetCountUp(HudTimer* p);
-void hudTimerClearBlinkAndHold(HudTimer* p);
-void hudTimerBlink(HudTimer* p, int blinkFrames);
-void hudTimerResetCells(HudTimer* p);
-void hudTimerResetCellsFor(HudTimer* p, int cellResetFrames);
+void hudTimerStop(HudTimer* self);
+void hudTimerStart(HudTimer* self);
+void hudTimerSetCountDown(HudTimer* self);
+void hudTimerSetCountUp(HudTimer* self);
+void hudTimerClearBlinkAndHold(HudTimer* self);
+void hudTimerBlink(HudTimer* self, int blinkFrames);
+void hudTimerResetCells(HudTimer* self);
+void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
 Unk_Vec2 hudTimerGetSize(int a);
-void hudTimerReset(HudTimer* p);
+void hudTimerReset(HudTimer* self);
 }
 
 // EVIDENCE: "Fonts/Cell/Font28": HudTimer's small digit font (createSprites with e set). Was data_ov002_0212d214.
@@ -127,9 +127,9 @@ HudTimer::~HudTimer() {
 
 // EVIDENCE: makes the eight digit sprites (font "Fonts/Cell/Font40" or "Font28") at pos in layer 0.
 //   Was func_0210ed60.
-void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e) {
+void HudTimer::createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont) {
     int flag;
-    if (a) {
+    if (screen) {
         flag = 1;
     } else {
         flag = 0;
@@ -139,7 +139,7 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
     fx32 y = pos.y;
     H pal("HUD/cell/HUD_UI_palette");
     H font;
-    if (e) {
+    if (smallFont) {
         font.assign(hudTimerFont28);
     } else {
         font.assign(hudTimerFont40);
@@ -154,14 +154,14 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
         s->screen = flag;
         if (i == 2 || i == 5) {
             s->setCell(separatorCell);
-            if (e) {
+            if (smallFont) {
                 x += 0x5000;
             } else {
                 x += 0x8000;
             }
         } else {
             s->setCell(digitCell);
-            if (e) {
+            if (smallFont) {
                 x += 0xa000;
             } else {
                 x += 0xf000;
@@ -175,8 +175,8 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
     currentLayer = layer;
     shown = 1;
     running = 0;
-    dashes = c;
-    resetTime = d;
+    dashes = dashes_;
+    resetTime = resetTime_;
 }
 
 // EVIDENCE: takes the digit sprites out of their layer and drops them. Was func_0210ec5c.
@@ -230,22 +230,22 @@ void HudTimer::moveToLayer(const RefPtr<Layer>& layer) {
 
 // EVIDENCE: back to the cells 15/25, shown, stopped, no highlight or blinking, the time back to resetTime.
 //   Was func_ov002_0210eb60.
-void hudTimerReset(HudTimer* p) {
-    p->digitCell = 15;
-    p->separatorCell = 25;
-    p->shown = 1;
-    p->running = 0;
-    p->cellResetFrames = 0;
-    p->redrawHoldFrames = 0;
-    p->blinkFrames = 0;
-    if (p->dashes) {
-        p->time.countDown(p->resetTime);
+void hudTimerReset(HudTimer* self) {
+    self->digitCell = 15;
+    self->separatorCell = 25;
+    self->shown = 1;
+    self->running = 0;
+    self->cellResetFrames = 0;
+    self->redrawHoldFrames = 0;
+    self->blinkFrames = 0;
+    if (self->dashes) {
+        self->time.countDown(self->resetTime);
     } else {
-        p->time.countUp();
-        p->time.seconds = p->resetTime;
+        self->time.countUp();
+        self->time.seconds = self->resetTime;
     }
-    if (p->digits[0]) {
-        p->updateDigits();
+    if (self->digits[0]) {
+        self->updateDigits();
     }
 }
 
@@ -309,33 +309,33 @@ void HudTimer::update(s32 v) {
     }
 }
 
-// EVIDENCE: puts the cells back to 15/25 (digitCell/separatorCell), sets cellResetFrames = cellResetFrames (update puts them back
+// EVIDENCE: puts the cells back to 15/25 (digitCell/separatorCell), stores the frame count it is given in cellResetFrames (update puts them back
 //   to 15/25 again when it runs out) and redraws unless redrawHoldFrames; HotSeatRace::restart passes 180,
 //   HotSeatPanel::showRanking 0 on the selected player's row (a highlight is likely meant, but the cells set here are
 //   the normal ones). Was func_ov002_0210e974.
-void hudTimerResetCellsFor(HudTimer* p, int cellResetFrames) {
-    p->cellResetFrames = cellResetFrames;
-    p->digitCell = 15;
-    p->separatorCell = 25;
-    if (p->redrawHoldFrames == 0) {
-        p->updateDigits();
+void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames) {
+    self->cellResetFrames = cellResetFrames;
+    self->digitCell = 15;
+    self->separatorCell = 25;
+    if (self->redrawHoldFrames == 0) {
+        self->updateDigits();
     }
 }
 
 // EVIDENCE: the same with cellResetFrames 0: the cells back to 15/25 and a redraw unless redrawHoldFrames;
 //   HotSeatPanel::showRanking calls it on every row first. Was func_ov002_0210e938.
-void hudTimerResetCells(HudTimer* p) {
-    p->cellResetFrames = 0;
-    p->digitCell = 15;
-    p->separatorCell = 25;
-    if (p->redrawHoldFrames == 0) {
-        p->updateDigits();
+void hudTimerResetCells(HudTimer* self) {
+    self->cellResetFrames = 0;
+    self->digitCell = 15;
+    self->separatorCell = 25;
+    if (self->redrawHoldFrames == 0) {
+        self->updateDigits();
     }
 }
 
 // EVIDENCE: sets blinkFrames (raceHudOnFinish blinks the clock 1000 frames). Was func_ov002_0210e930.
-void hudTimerBlink(HudTimer* p, int blinkFrames) {
-    p->blinkFrames = blinkFrames;
+void hudTimerBlink(HudTimer* self, int blinkFrames) {
+    self->blinkFrames = blinkFrames;
 }
 
 // EVIDENCE: stops it and shows dashes when dashes_ (a missing record, src/unk_ov002_0211a91c.cpp). Was func_0210e918.
@@ -348,9 +348,9 @@ void HudTimer::setDashes(int dashes_) {
 // EVIDENCE: clears blinkFrames and redrawHoldFrames (which holds updateDigits off while counting down), nothing else
 //   (the sprites keep their visibility); NetworkRace calls it on the race clock when a round restarts. Was
 //   func_ov002_0210e908.
-void hudTimerClearBlinkAndHold(HudTimer* p) {
-    p->blinkFrames = 0;
-    p->redrawHoldFrames = 0;
+void hudTimerClearBlinkAndHold(HudTimer* self) {
+    self->blinkFrames = 0;
+    self->redrawHoldFrames = 0;
 }
 
 // EVIDENCE: stores the time and redraws. Was func_0210e8e0.
@@ -362,31 +362,31 @@ void HudTimer::setTime(s32 seconds) {
 }
 
 // EVIDENCE: keeps the time, counts it up (Timer::countUp), no dashes. Was func_ov002_0210e8c4.
-void hudTimerSetCountUp(HudTimer* p) {
-    fx32 t = p->time.seconds;
-    p->time.countUp();
-    p->time.seconds = t;
-    p->dashes = 0;
+void hudTimerSetCountUp(HudTimer* self) {
+    fx32 t = self->time.seconds;
+    self->time.countUp();
+    self->time.seconds = t;
+    self->dashes = 0;
 }
 
 // EVIDENCE: keeps the time, counts it down (unk_04 = 1), shows dashes; raceHudRestart uses it for the start
 //   countdown. Was func_ov002_0210e8ac.
-void hudTimerSetCountDown(HudTimer* p) {
-    fx32 t = p->time.seconds;
+void hudTimerSetCountDown(HudTimer* self) {
+    fx32 t = self->time.seconds;
     // REVISIT: volatile keeps the store of the value just read (the ROM has it).
-    *(volatile fx32*)&p->time.seconds = t;
-    p->time.countingDown = 1;
-    p->dashes = 1;
+    *(volatile fx32*)&self->time.seconds = t;
+    self->time.countingDown = 1;
+    self->dashes = 1;
 }
 
 // EVIDENCE: running = 1. Was func_ov002_0210e8a0.
-void hudTimerStart(HudTimer* p) {
-    p->running = 1;
+void hudTimerStart(HudTimer* self) {
+    self->running = 1;
 }
 
 // EVIDENCE: running = 0 (raceHudOnFinish stops the race clock). Was func_ov002_0210e894.
-void hudTimerStop(HudTimer* p) {
-    p->running = 0;
+void hudTimerStop(HudTimer* self) {
+    self->running = 0;
 }
 
 // EVIDENCE: sets the eight sprites' cells from the time (or dashes). Was func_0210e5cc.

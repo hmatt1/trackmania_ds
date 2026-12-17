@@ -46,9 +46,9 @@ static inline void Unk_ov003_0210e594_setClear(GraphicsManagerBase* g, fx32 r, f
     g->setClearColor(&c);
 }
 
-static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* g, int lightID, const VecFx32* dir) {
+static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* self, int lightID, const VecFx32* dir) {
     FxColor color;
-    g->setLight(lightID, dir, &color);
+    self->setLight(lightID, dir, &color);
 }
 
 CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {

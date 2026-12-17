@@ -99,7 +99,7 @@ struct CollisionMeshSegment {
 // (src/unk_0207ea1c.h).
 // EVIDENCE: the triangles of the grid cells the box lo..hi touches, each added to out once (src/unk_02069814.cpp).
 //   Was func_01ff99c0.
-extern "C" void collisionMeshQueryBox(CollisionMesh* o, const VecFx32* lo, const VecFx32* hi, std::vector<u32>* out);
+extern "C" void collisionMeshQueryBox(CollisionMesh* self, const VecFx32* lo, const VecFx32* hi, std::vector<u32>* out);
 // EVIDENCE: load reads "graphics/<name>.hzc": vertices, triangles, materials and a grid of cells, which the
 //   collision queries walk (src/unk_02069814.cpp); CollisionMeshTable's object. Was Unk_020df9c0.
 struct CollisionMesh : FileResource<GraphicsNames> {

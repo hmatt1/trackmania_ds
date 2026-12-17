@@ -22,7 +22,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // src/unk_020b8b00.cpp
-void setMapPalette(Visual2dMap* e, const Visual2dMap::H& paletteName);
+void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
 
 // ---- the unit ----
 
@@ -49,14 +49,14 @@ struct BackgroundFader {
 };
 
 extern "C" {
-void updateBackgroundFades(BackgroundFader* o);
-void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames);
-void setMapChars(Visual2dMap* e, const Visual2dMap::H& charsName);
+void updateBackgroundFades(BackgroundFader* self);
+void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames);
+void setMapChars(Visual2dMap* self, const Visual2dMap::H& charsName);
 // REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
-void setMapScreen(Visual2dMap* e, const Visual2dMap::H& screenName);
-void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer);
+void setMapScreen(Visual2dMap* self, const Visual2dMap::H& screenName);
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer);
 #pragma auto_inline reset
 }
 
@@ -96,13 +96,13 @@ struct Unk_027e0bfc_Layer {
 // Shows a background on a part at once (on the layer given, or else the other of the part's two).
 // EVIDENCE: shows a background on a screen at once (on the layer given, or the other of its two), dropping any fade.
 //   Was func_ov003_02115b94.
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer) {
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer) {
     u32 mode = graphicsManager->getDisplayMode();
-    if (bg->shown.ptr != 0 && bg->shown->screenName == key && o->displayMode == mode && layer == -1) {
+    if (bg->shown.ptr != 0 && bg->shown->screenName == key && self->displayMode == mode && layer == -1) {
         bg->shown->visible = 1;
         return;
     }
-    o->displayMode = mode;
+    self->displayMode = mode;
     RefPtr<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
         l->removeVisual(bg->shown);
@@ -135,7 +135,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
 }
 
 // EVIDENCE: takes a screen's two backgrounds off the layer. Was func_ov003_021159f8.
-void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg) {
     RefPtr<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
         l->removeVisual(bg->shown);
@@ -151,15 +151,15 @@ void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
 // REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
 // EVIDENCE: sets the map's screenName and hasScreen (as setMapPalette for the palette). Was func_ov003_021159d8.
-void setMapScreen(Visual2dMap* e, const Visual2dMap::H& screenName) {
-    e->screenName = screenName;
-    e->hasScreen = 1;
+void setMapScreen(Visual2dMap* self, const Visual2dMap::H& screenName) {
+    self->screenName = screenName;
+    self->hasScreen = 1;
 }
 
 // EVIDENCE: sets the map's charsName and hasChars. Was func_ov003_021159b8.
-void setMapChars(Visual2dMap* e, const Visual2dMap::H& charsName) {
-    e->charsName = charsName;
-    e->hasChars = 1;
+void setMapChars(Visual2dMap* self, const Visual2dMap::H& charsName) {
+    self->charsName = charsName;
+    self->hasChars = 1;
 }
 #pragma auto_inline reset
 
@@ -167,14 +167,14 @@ void setMapChars(Visual2dMap* e, const Visual2dMap::H& charsName) {
 // fade runs).
 // EVIDENCE: starts a cross-fade of a screen to another background over frames (at once when none is shown). Was
 //   func_ov003_02115794.
-void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames) {
+void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames) {
     if (bg->shown.ptr == 0) {
-        showBackground(o, bg, key, -1);
+        showBackground(self, bg, key, -1);
         return;
     }
     if (bg->incoming.ptr != 0) {
-        removeBackgrounds(o, bg);
-        showBackground(o, bg, key, -1);
+        removeBackgrounds(self, bg);
+        showBackground(self, bg, key, -1);
         return;
     }
     if (key == bg->shown->screenName) {
@@ -204,15 +204,15 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
         b = 100;
         a = 0;
     }
-    graphicsManager->setBlendAlpha(12, 12, a, b, bg == &o->screens[1]);
+    graphicsManager->setBlendAlpha(12, 12, a, b, bg == &self->screens[1]);
 }
 
 // Runs the fades: when one ends, the background faded in is the one shown.
 // EVIDENCE: runs the fades one frame (setBlendAlpha blend of the two BG layers); at the end the incoming background is the
 //   shown one. Was func_ov003_02115570.
-void updateBackgroundFades(BackgroundFader* o) {
+void updateBackgroundFades(BackgroundFader* self) {
     for (int i = 0; i < 2; i++) {
-        BackgroundFaderScreen* bg = &o->screens[i];
+        BackgroundFaderScreen* bg = &self->screens[i];
         if (bg->fadeLeft > 0) {
             bg->fadeLeft -= bg->fadeStep;
             if (bg->fadeLeft < 0) {

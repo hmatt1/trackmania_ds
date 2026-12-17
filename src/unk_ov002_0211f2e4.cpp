@@ -22,7 +22,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
+extern "C" const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 extern "C" void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 
 // The game's vector, as src/unk_02098040.cpp has it (here built from a VecFx32).

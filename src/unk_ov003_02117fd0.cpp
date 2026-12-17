@@ -32,21 +32,21 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* name);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // progression's records by number: a track, a block of an environment, a skin
-TrackShopEntry* getTrackShopEntry(Progression* s, s32 trackIndex);
-BlockShopEntry* getBlockShopEntry(Progression* s, s32 env, s32 i);
-SkinShopEntry* getSkinShopEntry(Progression* s, s32 skinIndex);
+TrackShopEntry* getTrackShopEntry(Progression* self, s32 trackIndex);
+BlockShopEntry* getBlockShopEntry(Progression* self, s32 env, s32 i);
+SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex);
 
 // menuState's functions (overlay 3, ARM)
-s32 menuStateGetEnvironment(MenuState* o);
+s32 menuStateGetEnvironment(MenuState* self);
 }
 
 // Screen 0x79 (the object 0x02119694, ARM).
@@ -65,11 +65,11 @@ static inline ProfileProgress* Unk_ov003_02117fd0_coins() {
 
 ShopListScreen::ShopListScreen(u32 index) : FrontEndMenuScreen(index) {}
 
-void ShopListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
+void ShopListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiSpriteTable* m = uiSpriteTable;
-    b.ptr->addNode(makeLButton(m, 0));
-    b.ptr->addNode(makeRButton(m, 0));
+    itemMenu_.ptr->addNode(makeLButton(m, 0));
+    itemMenu_.ptr->addNode(makeRButton(m, 0));
     const char* title;
     switch (menuStateGetEnvironment(menuState)) {
     case 0:
@@ -82,12 +82,12 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         title = "EnvironmentRallyTitle";
         break;
     }
-    a.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
+    titleMenu_.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
     m = uiSpriteTable;
-    a.ptr->addNode(makeSubtitleByName(m, listTitle()));
+    titleMenu_.ptr->addNode(makeSubtitleByName(m, listTitle()));
     char coins[12];
     formatString(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->getCoppers(3));
-    b.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
+    itemMenu_.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
 }
 
 void ShopListScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

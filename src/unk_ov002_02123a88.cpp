@@ -89,22 +89,22 @@ extern CarRumble* carRumble;
 extern void* cameraManager;
 extern TrackScene* trackScene;
 
-void updateRace(RaceTrack* p, int arg);
-void carRumbleStop(CarRumble* p);
+void updateRace(RaceTrack* self, int arg);
+void carRumbleStop(CarRumble* self);
 void trackPieceReloadModel(TrackPieceView* piece);
-TrackPieceView* raceTrackGetStart(RaceTrack* p);
-void raceTrackSetPieces(RaceTrack* p, EditorGrid* grid, BOOL fill);
-BOOL raceTrackSetCurrentPieceAt(RaceTrack* p, VecFx32* pos);
+TrackPieceView* raceTrackGetStart(RaceTrack* self);
+void raceTrackSetPieces(RaceTrack* self, EditorGrid* grid, BOOL fill);
+BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos);
 void carAudioFadeOut(CarAudio* self, int frames);
-void raceHudSetGhostChoice(RaceHud* p, int ghostChoice);
-void raceHudHideBottom(RaceHud* p);
-void raceHudShowBottom(RaceHud* p);
+void raceHudSetGhostChoice(RaceHud* self, int ghostChoice);
+void raceHudHideBottom(RaceHud* self);
+void raceHudShowBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
-void raceHudShowTop(RaceHud* p);
-void raceHudReset(RaceHud* p);
-void raceHudUpdateTrackName(RaceHud* p);
-void raceHudShowRetries(RaceHud* p);
-void raceHudShowClock(RaceHud* p);
+void raceHudShowTop(RaceHud* self);
+void raceHudReset(RaceHud* self);
+void raceHudUpdateTrackName(RaceHud* self);
+void raceHudShowRetries(RaceHud* self);
+void raceHudShowClock(RaceHud* self);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 void trackSceneSetStartModel(TrackScene* self, Visual3dView* startModel);
@@ -121,8 +121,8 @@ static inline CarAudio* carAudioGetInstance() {
 
 // REVISIT: main calls these two by address (src/unk_020986dc.cpp) with its view of the class; C linkage kept.
 extern "C" {
-void editorTestDriveSetPieces(EditorTestDrive* p);
-void editorTestDriveSetStart(EditorTestDrive* p, int hasStart, VecFx32* pos, u8 rot);
+void editorTestDriveSetPieces(EditorTestDrive* self);
+void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, u8 rot);
 }
 
 EditorTestDrive::EditorTestDrive() : RaceState(0x98) {
@@ -229,13 +229,13 @@ void EditorTestDrive::startTestDrive() {
 
 // EVIDENCE: stores hasStart and, when set, startPos and startDir; TrackEditor (src/unk_020986dc.cpp) passes the
 //   placed piece's position or none. Was func_ov002_02123db0, then puzzleTestDriveSetStart.
-void editorTestDriveSetStart(EditorTestDrive* p, int hasStart, VecFx32* pos, u8 rot) {
-    p->hasStart = hasStart;
-    if (p->hasStart) {
-        p->startPos.x = pos->x;
-        p->startPos.y = pos->y;
-        p->startPos.z = pos->z;
-        p->startDir = rot;
+void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, u8 rot) {
+    self->hasStart = hasStart;
+    if (self->hasStart) {
+        self->startPos.x = pos->x;
+        self->startPos.y = pos->y;
+        self->startPos.z = pos->z;
+        self->startDir = rot;
     }
 }
 
@@ -244,7 +244,7 @@ void editorTestDriveSetStart(EditorTestDrive* p, int hasStart, VecFx32* pos, u8 
 //   track and in syncRaceTrack (src/unk_020986dc.cpp). p is not used. Was func_ov002_02123d88.
 //   R2's sessions (20261217-134849, -135014, -135433): 21 calls, all from TrackEditor::syncRaceTrack (called by
 //   editorUiUpdateMeter, f6527..12816), none at a test drive's start or end; what the flag 0 selects is still not shown.
-void editorTestDriveSetPieces(EditorTestDrive* p) {
+void editorTestDriveSetPieces(EditorTestDrive* self) {
     raceTrackSetPieces(raceTrack, editorGrid, 0);
 }
 

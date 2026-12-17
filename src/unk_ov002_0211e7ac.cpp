@@ -129,9 +129,9 @@ void func_020a732c(Unk_ov002_0211f014_F4* p, int i);
 void func_020a7330(Unk_ov002_0211f014_F4* p, int i);
 void func_020a7334(Unk_ov002_0211f014_F4* p, Trigger* base, const char* name, const MtxFx43* m);
 // REVISIT: members of the marker's base, TriggerMarker.
-void triggerMarkerSetMatrix(ChallengeFinishBoxPart* p, const MtxFx43* m);
-void triggerMarkerSetPosition(ChallengeFinishBoxPart* p, const VecFx32* v);
-void triggerListAdd(TriggerList* p, Trigger* t);
+void triggerMarkerSetMatrix(ChallengeFinishBoxPart* self, const MtxFx43* m);
+void triggerMarkerSetPosition(ChallengeFinishBoxPart* self, const VecFx32* v);
+void triggerListAdd(TriggerList* self, Trigger* t);
 }
 
 static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {
@@ -236,8 +236,8 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
     TriggerBox box;  // EVIDENCE: the box testPoint checks the players' points against (isInside), moved and scaled with the trigger. Was unk_80.
     ChallengeFinishBoxPart part;  // EVIDENCE: the ChallengeFinishBoxPart (a trigger marker) testPoint reports enter/stay/leave to. Was unk_F0.
 
-    ChallengeFinishBoxTrigger_T(const char* name, const MtxFx43* m)
-        : Trigger(name, m), box(m), part(this, (int)name, (int)m) {}
+    ChallengeFinishBoxTrigger_T(const char* name, const MtxFx43* matrix)
+        : Trigger(name, matrix), box(matrix), part(this, (int)name, (int)matrix) {}
     virtual ~ChallengeFinishBoxTrigger_T() {}
     virtual void setPosition(const VecFx32* v) {
         Trigger::setPosition(v);
@@ -249,24 +249,24 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
         triggerMarkerSetMatrix(&part, m);
     }
     virtual void vf4(fx32 s) { box.scaleBy(s); }
-    virtual void resetPoint(int i, const VecFx32* v) {
+    virtual void resetPoint(int sideIndex, const VecFx32* v) {
         box.func_020a64d4();
-        insideMask &= ~(1 << i);
+        insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int i, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* v) {
         if (enabled) {
-            s32 bit = 1 << i;
+            s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (box.isInside(v, i, &b)) {
+            if (box.isInside(v, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
-                    part.onEnter(i);
+                    part.onEnter(sideIndex);
                     insideMask |= bit;
                 } else {
-                    part.onStay(i);
+                    part.onStay(sideIndex);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                part.onLeave(i);
+                part.onLeave(sideIndex);
             }
         } else {
             insideMask = 0;

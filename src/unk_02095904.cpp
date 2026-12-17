@@ -121,20 +121,20 @@ extern CameraManager* cameraManager;
 extern TrackScene* trackScene;
 
 void audioManagerUnloadSounds(AudioManager* self);
-const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
-const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
-const char* raceSetupGetTimeOfDayName(RaceSetup* p);
-const char* raceSetupGetDifficultyName(RaceSetup* p);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+const char* raceSetupGetTimeOfDayName(RaceSetup* self);
+const char* raceSetupGetDifficultyName(RaceSetup* self);
 void trackSceneSetLights(TrackScene* p);
-void raceTrackLoad(RaceTrack* p);
+void raceTrackLoad(RaceTrack* self);
 void trackLoaderListFiles(TrackLoader* p, s32 n, const char* env, const char* mode,
                          std::vector<TrackFileName>* files, u8 a, void* b, void* c);
 }
-static inline void loadLayout(TrackPieceCatalog* p, const char* env) {
-    p->loadLayout(env);
+static inline void loadLayout(TrackPieceCatalog* self, const char* env) {
+    self->loadLayout(env);
 }
-static inline void clearPieces(TrackPieceCatalog* p) {
-    p->clearPieces();
+static inline void clearPieces(TrackPieceCatalog* self) {
+    self->clearPieces();
 }
 
 // ---- the unit ----

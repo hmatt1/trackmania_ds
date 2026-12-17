@@ -70,7 +70,7 @@ struct TextNodeRef {
     MenuNode* operator->() const { return ptr; }
 };
 
-extern "C" TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign,
+extern "C" TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign,
                                        s32 valign, fx32 width);
 
 CreditsScreen::CreditsScreen() : ScrollingTextScreen(0x53), fadingOut(0) {}

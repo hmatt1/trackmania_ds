@@ -93,10 +93,10 @@ extern "C" {
 extern CarRumble* carRumble;
 extern SoundEffectNames* soundEffectNames;
 extern CameraManager* cameraManager;
-void carRumbleOnImpact(CarRumble* p, s32 a);
-void carRumbleStop(CarRumble* p);
-void carRumbleOnBrake(CarRumble* p, s32 a);
-void carRumbleOnRumbleStrip(CarRumble* p, s32 a);
+void carRumbleOnImpact(CarRumble* self, s32 a);
+void carRumbleStop(CarRumble* self);
+void carRumbleOnBrake(CarRumble* self, s32 a);
+void carRumbleOnRumbleStrip(CarRumble* self, s32 a);
 }
 #include "unk_020f35d0.h"
 

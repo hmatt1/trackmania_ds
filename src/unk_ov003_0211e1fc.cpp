@@ -28,13 +28,13 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
-void profileSetInUse(Profile* p, u8 inUse);
-void profileSetLanguage(Profile* p, s32 v);
+void profileSetInUse(Profile* self, u8 inUse);
+void profileSetLanguage(Profile* self, s32 v);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd.
 void deleteDataScreenSetTarget(s32 a, u8 b);
@@ -44,7 +44,7 @@ u8 nameEntryScreenWasCancelled();
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -62,7 +62,7 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ProfileSlotMenuScreen() {}
     virtual void enter(int prevState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
@@ -81,20 +81,20 @@ static Unk_Vec2 profileMedalCountsPos(FX32_CONST(140), FX32_CONST(70));
 #define UNK_OV003_0211E1FC_REC(q, i) ((q)->tables[(q)->profile * 3 + (i)].table)
 
 // The first profile not in use (its Profile's inUse clear), or -1.
-static inline s32 Unk_ov003_0211e1fc_free(SaveTables* q) {
+static inline s32 Unk_ov003_0211e1fc_free(SaveTables* self) {
     // REVISIT: found declared first and set after cur, for the ROM's registers and order.
     s32 found;
     u8 i;
-    u8 cur = q->profile;
+    u8 cur = self->profile;
     found = -1;
     for (i = 0; i < 3; i++) {
-        q->profile = i;
-        if (!((Profile*)UNK_OV003_0211E1FC_REC(q, 0))->inUse) {
+        self->profile = i;
+        if (!((Profile*)UNK_OV003_0211E1FC_REC(self, 0))->inUse) {
             found = i;
             break;
         }
     }
-    q->profile = cur;
+    self->profile = cur;
     return found;
 }
 
@@ -158,19 +158,19 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
+void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     SaveTables* q = saveTables;
     u8 cur = q->profile;
     q->profile = slot;
     char name[12];
     copyString(name, ((Profile*)UNK_OV003_0211E1FC_REC(q, 0))->name);
-    a.ptr->addNode(makeText(uiFactory, name, FX32_CONST(247), FX32_CONST(35), 1, 2, 0, FX32_CONST(252)));
+    titleMenu_.ptr->addNode(makeText(uiFactory, name, FX32_CONST(247), FX32_CONST(35), 1, 2, 0, FX32_CONST(252)));
     char coins[10];
     formatString(coins, 10, "[%uc]", ((ProfileProgress*)UNK_OV003_0211E1FC_REC(q, 2))->getCoppers(3));
-    a.ptr->addNode(makeText(uiFactory, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
+    titleMenu_.ptr->addNode(makeText(uiFactory, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
     ProfileProgress* rec = (ProfileProgress*)UNK_OV003_0211E1FC_REC(saveTables, 2);
-    drawMedalCounts(this, a, rec->getMedalCount(2, 9), rec->getMedalCount(1, 9), rec->getMedalCount(0, 9),
+    drawMedalCounts(this, titleMenu_, rec->getMedalCount(2, 9), rec->getMedalCount(1, 9), rec->getMedalCount(0, 9),
                         &Unk_Vec2(profileMedalCountsPos));
     q->profile = cur;
 }

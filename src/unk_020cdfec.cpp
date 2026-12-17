@@ -62,7 +62,7 @@ struct SplitTimeDisplay {
     void removeSprites();       // EVIDENCE: takes them out of currentLayer (RaceHud::unload). Was func_020ce434.
     void setLayer(const RefPtr<Layer>& layer);  // EVIDENCE: moves the sprites to layer. Was func_020ce38c.
     void reset();               // EVIDENCE: the first frames back, timeValue = resetTime (raceHudReset). Was func_020ce338.
-    void setShown(u8 v);        // EVIDENCE: shows or hides the sprites. Was func_020ce2fc.
+    void setShown(u8 shown_);        // EVIDENCE: shows or hides the sprites. Was func_020ce2fc.
     static void getSize(Unk_Vec2* pos);  // EVIDENCE: (80, 11); RaceHud::load centres the two with its x. Was func_020ce2e8.
     void setAhead();            // EVIDENCE: frames 0.., 10, 12; raceHudShowSplit* use it when the time is not
                                 //   behind the ghost's (difference <= 0). Was func_020ce2ac.
@@ -197,18 +197,18 @@ void SplitTimeDisplay::reset() {
     }
 }
 
-void SplitTimeDisplay::setShown(u8 v) {
-    if (v == 0 || unk_48 == 0) {
+void SplitTimeDisplay::setShown(u8 shown_) {
+    if (shown_ == 0 || unk_48 == 0) {
         for (int i = 0; i < 9; i++) {
             if (sprites[i].ptr != 0 && (i != 0 || signFrame != 37)) {
-                sprites[i]->visible = v;
+                sprites[i]->visible = shown_;
             }
         }
     }
     if (unk_24.ptr != 0) {
-        unk_24->visible = v;
+        unk_24->visible = shown_;
     }
-    shown = v;
+    shown = shown_;
 }
 
 void SplitTimeDisplay::getSize(Unk_Vec2* pos) {

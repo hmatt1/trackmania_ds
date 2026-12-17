@@ -39,13 +39,13 @@ struct Unk_020c45f8_Piece;
 extern "C" {
 extern EditorUi* editorUi;
 extern RaceTrackView* raceTrack;
-void editorUiBlinkMeter(EditorUi* p, int arg);
-void editorUiShowHelp(EditorUi* p, int a, int b);
-Unk_020c45f8_Piece* raceTrackGetStart(RaceTrackView* p);
-u32 raceTrackCountStarts(RaceTrackView* p);
-s32 raceTrackCountFinishes(RaceTrackView* p);
-BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* p);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+void editorUiBlinkMeter(EditorUi* self, int arg);
+void editorUiShowHelp(EditorUi* self, int help, int force);
+Unk_020c45f8_Piece* raceTrackGetStart(RaceTrackView* self);
+u32 raceTrackCountStarts(RaceTrackView* self);
+s32 raceTrackCountFinishes(RaceTrackView* self);
+BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* self);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
 }
@@ -79,8 +79,8 @@ struct TrackCheckScreen : MenuScreen {
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 TrackCheckScreen::TrackCheckScreen() : MenuScreen(0x6e), result(0) {}
@@ -135,7 +135,7 @@ void TrackCheckScreen::onConfirmNoItem() {
     goTo(0x56, 2, 0, 0, 1);
 }
 
-void TrackCheckScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void TrackCheckScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     // REVISIT: the font set's pointer is a field of a local struct (a one-element array does the same): as a plain
     // local, used in five blocks, it takes a register below the parameters' (r5), and the ROM has it above (r8).
     // What the original held it in is not known.
@@ -146,33 +146,33 @@ void TrackCheckScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u8 i = 0;
     if (result == 2) {
         messages[i] = makeTextByName(s.m, "Validate1StartPiece", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(toNodePtr(messages[i].ptr));
+        itemMenu_.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 3) {
         messages[i] = makeTextByName(s.m, "ValidateOnly1Start", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(toNodePtr(messages[i].ptr));
+        itemMenu_.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 4) {
         messages[i] = makeTextByName(s.m, "Validate1FinishPiece", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(toNodePtr(messages[i].ptr));
+        itemMenu_.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 5) {
         messages[i] = makeTextByName(s.m, "Validate1MultilapNoStartFinish", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(toNodePtr(messages[i].ptr));
+        itemMenu_.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 6) {
         messages[i] = makeTextByName(s.m, "ValidateCheckpoint", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(toNodePtr(messages[i].ptr));
+        itemMenu_.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
-    MenuScreen::makeMenus(a, b);
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
 }
 
-void TrackCheckScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void TrackCheckScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     for (int i = 0; i < 3; i++) {
         messages[i] = (TextNode*)0;
     }

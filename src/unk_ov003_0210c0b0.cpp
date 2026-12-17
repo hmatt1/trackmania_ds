@@ -27,7 +27,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // the record number of the track being sent (the send track screen's object, 0x0210844c, reads it)
 extern s32 trackToSendRecord;
@@ -45,7 +45,7 @@ struct ShareHostScreen : FrontEndSavedTrackScreen {
     virtual ~ShareHostScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/NetworkTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
     virtual int vf27();
@@ -88,9 +88,9 @@ void ShareHostScreen::leave(int nextState) {
     FrontEndSavedTrackScreen::leave(nextState);
 }
 
-void ShareHostScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndSavedTrackScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareHostTitle"));
+void ShareHostScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndSavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareHostTitle"));
 }
 
 int ShareHostScreen::vf27() {

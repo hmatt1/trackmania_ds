@@ -75,7 +75,7 @@ struct Gearbox {
     ~Gearbox();
     void setParams(const CarParams* car);
     s32 getTopSpeed();
-    void update(fx32 a, fx32 b, fx32 c);
+    void update(fx32 speed_, fx32 drive, fx32 upY);
     void reset();
 };
 
@@ -83,10 +83,10 @@ extern "C" {
 // NOTE: .bss, never set in the decompiled code; Gearbox::update counts unk_5C down by frameTime only while it is set.
 u8 data_ov002_0212e594;
 
-s32 gearboxGetBrake(Gearbox* p, s32 v);
-fx32 gearboxGetTorque(Gearbox* p, fx32 rpm);
-void gearboxSetGear(Gearbox* p, s32 gear);
-void gearboxSetGears(Gearbox* p, const CarParams* car);
+s32 gearboxGetBrake(Gearbox* self, s32 v);
+fx32 gearboxGetTorque(Gearbox* self, fx32 rpm);
+void gearboxSetGear(Gearbox* self, s32 gear);
+void gearboxSetGears(Gearbox* self, const CarParams* car);
 }
 
 static inline fx32 Unk_020a58ac_308_div(fx32 numer, fx32 denom) {
@@ -139,17 +139,17 @@ static inline void Unk_020a58ac_308_setGear(GearboxGear* g, int i, fx32 speed, f
 
 // EVIDENCE: fills gears from CarParams' numGears, gearSpeed and gearTime and reverseGear from reverseSpeed and
 //   reverseTime. Was func_ov002_02112b40.
-void gearboxSetGears(Gearbox* p, const CarParams* car) {
-    p->gears.resize(car->numGears);
+void gearboxSetGears(Gearbox* self, const CarParams* car) {
+    self->gears.resize(car->numGears);
     fx32 prev = 0;
     int i;
     for (i = 0; i < car->numGears - 1; i++) {
-        Unk_020a58ac_308_setGear(&p->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, p->rpmAutoUpshift);
+        Unk_020a58ac_308_setGear(&self->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, self->rpmAutoUpshift);
         prev = car->gearSpeed[i];
     }
     i = car->numGears - 1;
-    Unk_020a58ac_308_setGear(&p->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, p->rpmMax);
-    Unk_020a58ac_308_setGear(&p->reverseGear, 0, car->reverseSpeed, car->reverseTime, 0, p->rpmMax);
+    Unk_020a58ac_308_setGear(&self->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, self->rpmMax);
+    Unk_020a58ac_308_setGear(&self->reverseGear, 0, car->reverseSpeed, car->reverseTime, 0, self->rpmMax);
 }
 
 // EVIDENCE: back to first gear with speed, rpm, throttle, brake and the timers cleared; CarPhysics::reset calls it.
@@ -171,19 +171,19 @@ void Gearbox::reset() {
 // EVIDENCE: once a frame from CarPhysics::updateSteeringAndThrottle with the forward speed, the drive and the up row's
 //   y: sets throttle and brake, switches between reverse and first when braking slowly, computes rpm and driveForce
 //   from the gear, and shifts up above rpmAutoUpshift and down below the gear's downshiftRpm. Was func_021127e0.
-void Gearbox::update(fx32 a, fx32 b, fx32 c) {
-    speed = a;
+void Gearbox::update(fx32 speed_, fx32 drive, fx32 upY) {
+    speed = speed_;
     fx32 t;
     if (automatic) {
-        if (b >= 0 && gear > 0) {
-            t = b;
-        } else if (b <= 0 && gear < 0) {
-            t = -b;
+        if (drive >= 0 && gear > 0) {
+            t = drive;
+        } else if (drive <= 0 && gear < 0) {
+            t = -drive;
         } else {
             t = 0;
         }
     } else {
-        t = b < 0 ? 0 : b;
+        t = drive < 0 ? 0 : drive;
     }
     throttle = t;
     if (shiftDelay > 0) {
@@ -193,13 +193,13 @@ void Gearbox::update(fx32 a, fx32 b, fx32 c) {
             shiftDelay = 0;
         }
     }
-    brake = gearboxGetBrake(this, b);
+    brake = gearboxGetBrake(this, drive);
     s32 g0 = gear;
     if (automatic) {
-        if (c < 0) {
-            c = -c;
+        if (upY < 0) {
+            upY = -upY;
         }
-        fx32 lim = FX_Mul(FX32_ONE - c, FX32_CONST(10)) + 205;
+        fx32 lim = FX_Mul(FX32_ONE - upY, FX32_CONST(10)) + 205;
         fx32 sp = speed;
         if (sp < 0) {
             sp = -sp;
@@ -224,7 +224,7 @@ void Gearbox::update(fx32 a, fx32 b, fx32 c) {
         } else if (cur == -1) {
             ratio = reverseGear.ratio;
         }
-        rpm = Unk_020a58ac_308_div(a, ratio) << 10;
+        rpm = Unk_020a58ac_308_div(speed_, ratio) << 10;
         if (rpm < rpmMin) {
             rpm = rpmMin;
         }
@@ -262,40 +262,40 @@ void Gearbox::update(fx32 a, fx32 b, fx32 c) {
 
 // EVIDENCE: sets gear, clamped to -1..the number of gears; overlay 2's player calls it with the controls' gear when not
 //   automatic. Was func_ov002_021127c0.
-void gearboxSetGear(Gearbox* p, s32 gear) {
-    s32 n = p->gears.size();
+void gearboxSetGear(Gearbox* self, s32 gear) {
+    s32 n = self->gears.size();
     if (gear > n) {
         gear = n;
     }
     if (gear < -1) {
         gear = -1;
     }
-    p->gear = gear;
+    self->gear = gear;
 }
 
 // EVIDENCE: the engine's torque at rpm in this gear: rising to the gear's torque up to startRpm, flat to
 //   rpmAutoUpshift, falling to 0 at rpmMax, then torqueEngineBraking by rpmFullEngineBraking. Was func_ov002_02112690.
-fx32 gearboxGetTorque(Gearbox* p, fx32 rpm) {
-    if (p->gear == 0) {
+fx32 gearboxGetTorque(Gearbox* self, fx32 rpm) {
+    if (self->gear == 0) {
         return 0;
     }
-    GearboxGear* g = p->gear >= 0 ? &p->gears[p->gear - 1] : &p->reverseGear;
+    GearboxGear* g = self->gear >= 0 ? &self->gears[self->gear - 1] : &self->reverseGear;
     fx32 start = g->startRpm;
     fx32 torque = g->torque;
     if (rpm < start) {
         return FX_Mul(torque, Unk_020a58ac_308_div(rpm, start));
     }
-    if (rpm < p->rpmAutoUpshift) {
+    if (rpm < self->rpmAutoUpshift) {
         return torque;
     }
-    if (rpm < p->rpmMax) {
-        return torque + FX_Mul(-torque, Unk_020a58ac_308_div(rpm - p->rpmAutoUpshift, p->rpmMax - p->rpmAutoUpshift));
+    if (rpm < self->rpmMax) {
+        return torque + FX_Mul(-torque, Unk_020a58ac_308_div(rpm - self->rpmAutoUpshift, self->rpmMax - self->rpmAutoUpshift));
     }
-    if (rpm < p->rpmFullEngineBraking) {
-        return FX_Mul(p->torqueEngineBraking,
-                      Unk_020a58ac_308_div(rpm - p->rpmMax, p->rpmFullEngineBraking - p->rpmMax));
+    if (rpm < self->rpmFullEngineBraking) {
+        return FX_Mul(self->torqueEngineBraking,
+                      Unk_020a58ac_308_div(rpm - self->rpmMax, self->rpmFullEngineBraking - self->rpmMax));
     }
-    return p->torqueEngineBraking;
+    return self->torqueEngineBraking;
 }
 
 // EVIDENCE: rpmMax times the top gear's ratio, the speed at the top of the last gear; CarPhysics::topSpeed.
@@ -306,26 +306,26 @@ s32 Gearbox::getTopSpeed() {
 
 // EVIDENCE: the part of the drive v that opposes the motion (or the gear's direction): the brake that
 //   CarPhysics::getForwardFriction scales brakeFriction by. Was func_ov002_021125a8.
-s32 gearboxGetBrake(Gearbox* p, s32 v) {
-    if (p->automatic) {
-        if (p->gear > 0) {
-            if (p->speed >= 0 && v < 0) {
+s32 gearboxGetBrake(Gearbox* self, s32 v) {
+    if (self->automatic) {
+        if (self->gear > 0) {
+            if (self->speed >= 0 && v < 0) {
                 return -v;
             }
-            if (p->speed <= 0 && v > 0) {
+            if (self->speed <= 0 && v > 0) {
                 return v;
             }
-            if (p->speed <= 0 && v < 0) {
+            if (self->speed <= 0 && v < 0) {
                 return -v;
             }
         } else {
-            if (p->speed >= 0 && v > 0) {
+            if (self->speed >= 0 && v > 0) {
                 return v;
             }
-            if (p->speed >= 0 && v < 0) {
+            if (self->speed >= 0 && v < 0) {
                 return -v;
             }
-            if (p->speed <= 0 && v > 0) {
+            if (self->speed <= 0 && v > 0) {
                 return v;
             }
         }

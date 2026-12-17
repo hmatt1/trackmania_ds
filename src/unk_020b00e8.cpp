@@ -35,9 +35,9 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 
 extern "C" {
 u8* toUpperLatin1(char* str);
-MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208e9e0.cpp); its real form is
 // not known.
@@ -182,7 +182,7 @@ void OnScreenKeyboard::toggleAccents() {
 }
 
 // EVIDENCE: layout[key]: the name entry screens type the character of the key the menu returns. Was func_020b07c0.
-extern "C" u8 keyboardGetChar(OnScreenKeyboard* p, s32 key) { return p->layout[key]; }
+extern "C" u8 keyboardGetChar(OnScreenKeyboard* self, s32 key) { return self->layout[key]; }
 
 // Every character of s (made upper case) that is on no layout becomes '?'.
 // EVIDENCE: as above; the lobby and the track receiving screens pass received names through it before showing them.
@@ -214,13 +214,13 @@ extern "C" void keyboardFilterText(char* s) {
 
 // EVIDENCE: sets keyboardLocked (keys then play the error sound), and the space key's sound; the name entry screens
 //   lock at the most characters and unlock when one is deleted. Was func_020b06f4.
-extern "C" void keyboardSetLocked(OnScreenKeyboard* p, int keyboardLocked_) {
+extern "C" void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_) {
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
     keyboardLocked = keyboardLocked_;
     if (keyboardLocked_ != 0) {
-        p->spaceKey->selectSound = sfx->menuError;
+        self->spaceKey->selectSound = sfx->menuError;
     } else {
-        p->spaceKey->selectSound = sfx->menuKeypress;
+        self->spaceKey->selectSound = sfx->menuKeypress;
     }
 }
 

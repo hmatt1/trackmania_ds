@@ -34,35 +34,35 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, int i);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, int kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetHotSeatName(Profile* p, u32 playerIndex, const char* s);
+void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp)
-BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
+BOOL isDifficultyLocked(Progression* self, s32 mode, s32 a);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* o, int trackIndex, s32 v);
-s32 menuStateGetListTrack(MenuState* o, int trackIndex);
-void menuStateSetTrackCount(MenuState* o, int trackCount);
-s32 menuStateGetTries(MenuState* o);
-void menuStateSetTries(MenuState* o, s32 tries);
-fx32 menuStateGetTimeLimit(MenuState* o);
-void menuStateSetTimeLimit(MenuState* o, fx32 timeLimit);
-s32 menuStateGetTrack(MenuState* o);
-void menuStateSetTrack(MenuState* o, s32 track);
-s32 menuStateGetDifficulty(MenuState* o);
-void menuStateSetDifficulty(MenuState* o, int difficulty);
-s32 menuStateGetEnvironment(MenuState* o);
-void menuStateSetEnvironment(MenuState* o, s32 environment);
-s32 menuStateGetRaceMode(MenuState* o);
-void menuStateSetRaceMode(MenuState* o, s32 raceMode);
+void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v);
+s32 menuStateGetListTrack(MenuState* self, int trackIndex);
+void menuStateSetTrackCount(MenuState* self, int trackCount);
+s32 menuStateGetTries(MenuState* self);
+void menuStateSetTries(MenuState* self, s32 tries);
+fx32 menuStateGetTimeLimit(MenuState* self);
+void menuStateSetTimeLimit(MenuState* self, fx32 timeLimit);
+s32 menuStateGetTrack(MenuState* self);
+void menuStateSetTrack(MenuState* self, s32 track);
+s32 menuStateGetDifficulty(MenuState* self);
+void menuStateSetDifficulty(MenuState* self, int difficulty);
+s32 menuStateGetEnvironment(MenuState* self);
+void menuStateSetEnvironment(MenuState* self, s32 environment);
+s32 menuStateGetRaceMode(MenuState* self);
+void menuStateSetRaceMode(MenuState* self, s32 raceMode);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void frontEndCyclePalette(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
 Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
@@ -89,14 +89,14 @@ struct HotSeatSetupScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "Frontend/Screen/HotSeatTopBG"; }
     virtual const char* bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
     // REVISIT: a slot of its own (no other class of overlay 3 has a 16th); nothing is known to call it.
     virtual s32 vf15() { return 0; }
 
-    void makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void makeDifficultyChoice(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 #include <nitro/codereset.h>
@@ -106,8 +106,8 @@ static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX3
 
 // A player's name in the profile.
 // REVISIT: the u32 index keeps vf3's loop from strength-reducing the address (as src/unk_ov003_02117010.cpp).
-static inline char* Unk_ov003_0211a4b4_name(Profile* p, u32 playerIndex) {
-    return p->hotSeatNames[playerIndex];
+static inline char* Unk_ov003_0211a4b4_name(Profile* self, u32 playerIndex) {
+    return self->hotSeatNames[playerIndex];
 }
 
 HotSeatSetupScreen::HotSeatSetupScreen() : FrontEndScreen(0x39), lastOrderChoice(0) {}
@@ -276,15 +276,15 @@ void HotSeatSetupScreen::leave(int nextState) {
     FrontEndScreen::leave(nextState);
 }
 
-void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "HotseatMenuTitle");
-    a.ptr->addNode(toNodePtr(title.get()));
+    titleMenu_.ptr->addNode(toNodePtr(title.get()));
 
     modeChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
     modeChoice->setLabelByName("HotseatGameModePrefix");
     modeChoice->addChoiceByName("HotseatGameModeTries");
     modeChoice->addChoiceByName("HotseatGameModeTimeAttack");
-    b.ptr->addNode(choiceNodePtr(modeChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(modeChoice.ptr));
 
     timeLimitChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 6, 0, FX32_CONST(128));
     timeLimitChoice->setLabelByName("HotseatTimeLimitPrefix");
@@ -294,7 +294,7 @@ void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_4");
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_5");
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_6");
-    b.ptr->addNode(choiceNodePtr(timeLimitChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(timeLimitChoice.ptr));
 
     triesChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 2, 6, 0, FX32_CONST(128));
     triesChoice->setLabelByName("HotseatTryLimitPrefix");
@@ -308,26 +308,26 @@ void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     triesChoice->addChoiceByName("HotseatTryLimit_8");
     triesChoice->addChoiceByName("HotseatTryLimit_9");
     triesChoice->addChoiceByName("HotseatTryLimit_10");
-    b.ptr->addNode(choiceNodePtr(triesChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(triesChoice.ptr));
 
     environmentChoice = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 3, 3, 0, FX32_CONST(128));
     environmentChoice->setLabelByName("HotseatEnvironmentPrefix");
     environmentChoice->addChoiceByName("HotseatEnvironmentStadium");
     environmentChoice->addChoiceByName("HotseatEnvironmentDesert");
     environmentChoice->addChoiceByName("HotseatEnvironmentRally");
-    b.ptr->addNode(choiceNodePtr(environmentChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(environmentChoice.ptr));
 
-    makeDifficultyChoice(a, b);
+    makeDifficultyChoice(titleMenu_, itemMenu_);
 
     orderChoice = new ChoiceNode(FX32_CONST(128), s_ys[4], FX32_CONST(240), 5, 3, 0, FX32_CONST(128));
     orderChoice->setLabelByName("HotseatOrderPrefix");
     orderChoice->addChoiceByName("HotseatOrderSorted");
     orderChoice->addChoiceByName("HotseatOrderRandom");
     orderChoice->addChoiceByName("HotseatOrderSelect");
-    b.ptr->addNode(choiceNodePtr(orderChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(orderChoice.ptr));
 
-    b.ptr->addNode(makeAButton(uiSpriteTable, 23));
-    b.ptr->addNode(makeBButton(uiSpriteTable, 25));
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 23));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }
 
 void HotSeatSetupScreen::updateScreen(int frames) {
@@ -366,7 +366,7 @@ void HotSeatSetupScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void HotSeatSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void HotSeatSetupScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     modeChoice = (ChoiceNode*)0;
     timeLimitChoice = (ChoiceNode*)0;
     triesChoice = (ChoiceNode*)0;
@@ -377,7 +377,7 @@ void HotSeatSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 // EVIDENCE: makes difficultyChoice ("HotseatDifficultyPrefix"): each difficulty the progression does not lock
 //   (isDifficultyLocked), and the custom one when a saved track is validated. Was func_0211a4d4.
-void HotSeatSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void HotSeatSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     Progression* g = progression;
     choiceDifficultyCount = 0;
     difficultyChoice = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
@@ -422,5 +422,5 @@ void HotSeatSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) 
         difficultyChoice->addChoiceByName("HotseatDifficultyCustom");
         choiceDifficulties[choiceDifficultyCount++] = 6;
     }
-    b.ptr->addNode(choiceNodePtr(difficultyChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(difficultyChoice.ptr));
 }

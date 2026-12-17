@@ -28,11 +28,11 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 void saveScreenStart(int a, int b, int c, int d);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetEnvironment(MenuState* o, s32 environment);
+void menuStateSetEnvironment(MenuState* self, s32 environment);
 }
 
 // ---- the unit ----
@@ -51,7 +51,7 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
     virtual ~ShopEnvironmentSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
@@ -77,9 +77,9 @@ void ShopEnvironmentSelectScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
+void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
 }
 
 void ShopEnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

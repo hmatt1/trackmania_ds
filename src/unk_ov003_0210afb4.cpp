@@ -45,12 +45,12 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern BackgroundFader* backgroundFader;
 
-MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
+UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 
 // backgroundFader's functions (overlay 3, ARM)
-void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
 }
 
 // ---- the unit ----
@@ -184,7 +184,7 @@ void ScrollingTextScreen::updateScreen(int frames) {
     }
 }
 
-void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiFactory* m = uiFactory;
     UiSpriteTable* c = uiSpriteTable;
     makeTextTree();
@@ -193,12 +193,12 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         upArrow->unk_50 = 0;
         upArrow->visitMask = 0x10000000;
         upArrow->selectSound = m->moveSound;
-        b.ptr->addNode(upArrow);
+        itemMenu_.ptr->addNode(upArrow);
         downArrow = makeButton(m, 0x16, 1009, 0x10, Unk_Vec2(FX32_CONST(240), FX32_CONST(72)));
         downArrow->unk_50 = 0;
         downArrow->visitMask = 0x20000000;
         downArrow->selectSound = m->moveSound;
-        b.ptr->addNode(downArrow);
+        itemMenu_.ptr->addNode(downArrow);
     }
     UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
     // REVISIT: the height declared before the node and the node's pointer named: the ROM keeps the height in a stack
@@ -209,7 +209,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuNode* p = n.ptr;
     p->size.x = (fx32)(0.5 + e->width * FX32_ONE);
     p->size.y = h;
-    b.ptr->addNode(n);
+    itemMenu_.ptr->addNode(n);
     RefPtr<Layer> layer = application->getLayer(0);
     topMap = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));
     topMap->bgLayer = 3;
@@ -222,7 +222,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     layer->addVisual(bottomMap);
 }
 
-void ScrollingTextScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void ScrollingTextScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     RefPtr<Layer> layer = application->getLayer(0);
     if (overlayMap.ptr != 0) {
         layer->removeVisual(overlayMap);

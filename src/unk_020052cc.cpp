@@ -163,32 +163,32 @@ static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
     return ((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
 extern "C" {
-s32 raceTrackIndexOf(RaceTrack* p, TrackPiece* elem);
-void trackSceneSetStartPoint(TrackScene* p, VecFx32* a, VecFx32* b);
-void hudTimerStart(void* p);
-void hudTimerSetCountUp(void* p);
-void hudTimerReset(void* p);
+s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* elem);
+void trackSceneSetStartPoint(TrackScene* p, VecFx32* startPos, VecFx32* startDir);
+void hudTimerStart(void* self);
+void hudTimerSetCountUp(void* self);
+void hudTimerReset(void* self);
 void playerManagerStartAll(PlayerManager* self);
 void playerManagerResetAll(PlayerManager* self);
-void localPlayerPassCheckpoint(PlayerView* p, int idx, int arg);
-TrackPiece* raceTrackGetStart(RaceTrack* p);
-void raceTrackMakeFinishLines(RaceTrack* p);
-void raceTrackMakeCheckpoints(RaceTrack* p);
+void localPlayerPassCheckpoint(PlayerView* self, int idx, int arg);
+TrackPiece* raceTrackGetStart(RaceTrack* self);
+void raceTrackMakeFinishLines(RaceTrack* self);
+void raceTrackMakeCheckpoints(RaceTrack* self);
 BOOL trackPieceIsMultilap(TrackPiece* elem);
-void raceHudOnFinish(RaceHud* p);
-TriggerView* triggerListFind(void* p, const char* str);
-void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
-void raceTrackSetCurrentPiece(RaceTrack* p, s32 pieceIndex, int c0, int c1);
-void raceHudRestart(RaceHud* p, u8 a);
+void raceHudOnFinish(RaceHud* self);
+TriggerView* triggerListFind(void* self, const char* str);
+void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
+void raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, int c0, int c1);
+void raceHudRestart(RaceHud* self, u8 a);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 int cameraManagerGetChosenKind(void* self);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
-void triggerListClear(void* p);
-void raceHudShowTop(RaceHud* p);
-void raceHudShowBottom(RaceHud* p);
+void triggerListClear(void* self);
+void raceHudShowTop(RaceHud* self);
+void raceHudShowBottom(RaceHud* self);
 void carAudioFadeIn(CarAudio* self, int frames);
 void audioManagerFadeIn(AudioManager* p, void* a, int b);
-void carRumbleApplyOption(CarRumble* p);
+void carRumbleApplyOption(CarRumble* self);
 }
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {

@@ -83,7 +83,7 @@ void audioManagerUnloadSounds(AudioManager* self);
 void audioManagerLoadMenuSounds(AudioManager* self);
 // REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
 void func_0203d938(AudioManager* self);
-void raceSetupReset(RaceSetup* p);
+void raceSetupReset(RaceSetup* self);
 }
 
 // ---- the unit ----

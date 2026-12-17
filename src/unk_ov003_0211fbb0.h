@@ -29,8 +29,8 @@
 struct FrontEndScreen : GameState {
     s32 prevScreen;  // the screen it was entered from (enter's argument; 0x98 by the constructor). EVIDENCE. Was unk_10.
     s32 leaving;     // 1 once goTo chose the next screen (update then waits for the fades). EVIDENCE. Was unk_14.
-    s32 nextHow;     // how update goes on (goTo's d): 0 setNextState, 1 and 2 switchMode. EVIDENCE. Was unk_18.
-    s32 nextScreen;  // the next screen (goTo's a). EVIDENCE. Was unk_1C.
+    s32 nextHow;     // how update goes on (goTo's how): 0 setNextState, 1 and 2 switchMode. EVIDENCE. Was unk_18.
+    s32 nextScreen;  // the next screen (goTo's nextScreen). EVIDENCE. Was unk_1C.
     u8 cyclesTopBackground;  // EVIDENCE: update calls cycleTopBackground each frame when set. Was unk_20.
     u8 menusAtLoad;  // EVIDENCE: load/unload make/free the two menus (enter/leave only attach them), as MenuScreen's. Was unk_21.
     // The link icon: makeLinkIcon makes it (when the network link is connected, or linkIconAlways) and update sets
@@ -75,17 +75,18 @@ struct FrontEndScreen : GameState {
     virtual void updateScreen(int frames) {}
     // Inline (empty): its copy is overlay 3's 0x02104a90, in the language select's object (0x0210435c), which calls
     // it first; the callers do not inline it.
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
     // Inline (empty): 0x020c5d9c. Frees what makeMenus made in the two menus (leave, unload; the twin's freeMenus).
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
     // The top and bottom backgrounds' names (none here): inline, their copies are overlay 3's 0x02101954 and
     // 0x021093b0, in the objects 0x021013f8 and 0x02109380 that need them first.
     virtual const char* topScreenBackground() { return NULL; }
     virtual const char* bottomScreenBackground() { return NULL; }
     virtual s32 musicTrack() { return 1; }  // 0x020c5da0: the music track enter starts when none plays
-    // Chooses the next screen nextScreen_ (update goes there once the fades are done) and how (d); b picks the fade (2 out, 1 in),
-    // e fades the two menus out too.
-    virtual void goTo(s32 nextScreen_, int b, int c, int d, u8 e);
+    // Chooses the next screen nextScreen_ (update goes there once the fades are done) and how (nextHow: 0 setNextState,
+    // 1/2 switchMode); fade picks the brightness fade (2 to white, 1 to black, else none), slideMenusOut slides the two
+    // menus out too. fadeOutSound is MenuScreen::goTo's (here unused).
+    virtual void goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, u8 slideMenusOut);
     virtual void cycleTopBackground();  // the top backgrounds' cycle (topBackgroundNames, through the cross-fader)
 
     // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/unk_020cf7e8.cpp, which defines
@@ -117,7 +118,7 @@ struct FrontEndMenuItemLayout {
     s32 title;  // EVIDENCE: a text's number (-1: none) makeMenus shows as the title, as MenuItemLayout's. Was unk_00.
     s32 backScreen;  // EVIDENCE: updateScreen goes there on back (makeMenus: prevScreen). Was unk_04.
     u8 hasBack;  // EVIDENCE: the B button is enabled only when set (frontEndMenuScreenUpdateABButtons). Was unk_08.
-    s32 backFade;  // EVIDENCE: goTo's b on back. Was unk_0C.
+    s32 backFade;  // EVIDENCE: goTo's fade on back. Was unk_0C.
     u32 shownCount;  // EVIDENCE: how many item rows are shown at once (makeMenus: 4). Was unk_10.
     u8 wraps;  // EVIDENCE: up/down wrap round the list (updateScreen) and the rows' MenuNode::wraps. Was unk_14.
     fx32 firstY;  // EVIDENCE: the first row's y. Was unk_18.
@@ -183,9 +184,9 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void goTo(s32 nextScreen, int b, int c, int d, u8 e);
-    virtual void chooseItem(int selected_);  // 0x0210fbc8: makes item selected_ the current one (selected)
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void goTo(s32 nextScreen, int fade, int fadeOutSound, int how, u8 slideMenusOut);
+    virtual void chooseItem(int menuItemIndex);  // 0x0210fbc8: makes item menuItemIndex the current one (selected)
     virtual void onConfirmNoItem() {}  // 0x020c5d80
     virtual void onLButton() {}  // 0x020c5d84. EVIDENCE: menu result 1004 (the L button). Was vf17.
     virtual void onRButton() {}  // 0x020c5d88. EVIDENCE: menu result 1005 (the R button). Was vf18.
@@ -202,7 +203,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) = 0;
     // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onOtherResult calls it again after sorting).
-    virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 // A saved track's name (12 bytes, copied with a byte loop). REVISIT: its real type is not known (as
@@ -240,7 +241,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual ~FrontEndSavedTrackScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void onOtherResult(s32 r);
     virtual void onSelectionChanged(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
@@ -248,7 +249,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual void showItemDetails(u32 menuItemIndex);
 
     // EVIDENCE: addEntry: pushes saved track i as an item, as SavedTrackScreen::addEntry. Was func_0211ee2c.
-    void addEntry(FrontEndMenuItems* items, int kind, int i);
+    void addEntry(FrontEndMenuItems* items, int kind, int slotIndex);
     // REVISIT: a guess, as SavedTrackScreen::nameOf.
     char* nameOf(int entryNameIndex) const { return (char*)entryNames[entryNameIndex].unk_00; }
 };
@@ -266,7 +267,7 @@ struct ShopListScreen : FrontEndMenuScreen {
     ShopListScreen(u32 index);
     ~ShopListScreen() {}
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     // Inline: their ARM copies are 0x02117ff0 and 0x02117ffc, in the class's own object (src/unk_ov003_02117fd0.cpp,
     // which defines UNK_OV003_02118444_INLINES).
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.

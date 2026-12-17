@@ -19,7 +19,7 @@ struct PlayerView {
     virtual ~PlayerView();
     virtual void load();
     virtual void unload();
-    virtual void setActive(u8 a);
+    virtual void setActive(u8 active_);
     virtual void start();
     virtual void vf6();
     virtual void vf7();
@@ -91,7 +91,7 @@ extern "C" {
 extern PlayerManager* playerManager;
 extern RaceTrack* raceTrack;
 
-MtxFx43* getPlayerCarMatrix(PlayerView* p);
+MtxFx43* getPlayerCarMatrix(PlayerView* self);
 
 void playerManagerUpdateDistances(PlayerManager* self, PlayerView* p);
 PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag);

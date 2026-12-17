@@ -152,19 +152,19 @@ extern PlayerCarList* playerCarList;
 
 void saveScreenShowResult(s32 error, int b, int c, int d);
 void audioManagerUpdate(AudioManager* p);
-void padInputUpdate(PadInput* p);
+void padInputUpdate(PadInput* self);
 s32 cameraManagerGetMainKind(void* self);
-void trackPieceSetCollision(void* p, int collisionEnabled);
-void raceTrackRestart(RaceTrack* p, BOOL a);
+void trackPieceSetCollision(void* self, int collisionEnabled);
+void raceTrackRestart(RaceTrack* self, BOOL a);
 void carAudioPlayHorn(CarAudio* self);
 void playerManagerUpdateAll(PlayerManagerView* self, int arg);
-CameraTargetView* getPlayerCarMatrix(PlayerView* p);
-void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir);
-void triggerListUpdate(void* p);
+CameraTargetView* getPlayerCarMatrix(PlayerView* self);
+void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
+void triggerListUpdate(void* self);
 void cameraManagerUpdate(void* self, CameraTargetView* target, VecFx32* vel, s32 flag);
 void trackSceneUpdate(void* p);
 void particleManagerUpdate(void* p);
-void raceHudUpdate(RaceHudView* p, int arg);
+void raceHudUpdate(RaceHudView* self, int arg);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -175,11 +175,11 @@ static inline CarAudio* carAudioGetInstance() {
 }
 
 // The five pieces of nearPieces (0x23a0) let go.
-static inline void Unk_01fffa74_clear(RaceTrack* p) {
+static inline void Unk_01fffa74_clear(RaceTrack* self) {
     for (u8 i = 0; i < 5; i++) {
-        if (p->nearPieces[i] != 0) {
-            trackPieceSetCollision(p->nearPieces[i], 0);
-            p->nearPieces[i] = 0;
+        if (self->nearPieces[i] != 0) {
+            trackPieceSetCollision(self->nearPieces[i], 0);
+            self->nearPieces[i] = 0;
         }
     }
 }
@@ -202,15 +202,15 @@ static inline PlayerView* Unk_01fffa74_player(PlayerManagerView* players, s32 i)
 //   Workbench session 20261217-122327 (StadiumA1, recording R1): X -> raceTrackRestart from 0x01fffcb0 (respawnKey,
 //   f7552), Y -> from 0x01fffd3c (restartKey, f7563), R -> carAudioPlayHorn from 0x01fffde4 (hornKey, f7528); L did
 //   nothing here.
-extern "C" void updateRace(RaceTrack* p, int arg) {
-    if (p->loadError != 0) {
+extern "C" void updateRace(RaceTrack* self, int arg) {
+    if (self->loadError != 0) {
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
-        saveScreenShowResult(p->loadError, 0, 5, 0);
+        saveScreenShowResult(self->loadError, 0, 5, 0);
         stateMachine->setNextState(0x55);
         audioManager->fullUnload = 1;
         return;
     }
-    s32 idx = p->followedPlayer;
+    s32 idx = self->followedPlayer;
     InputView* keys = inputDevice;
     PlayerManagerView* players = playerManager;
     if (idx < 0) {
@@ -222,42 +222,42 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     RaceHudView* hud = raceHud;
     if (cameraManagerGetMainKind(cameraManager)) {
         u32 s = st->current->index;
-        if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->replayMode != 2 && p->state != 0 &&
-            p->state->canRestart()) {
-            if (keys->isPressed(p->respawnKey)) {
-                if (p->state->checkpointsPassed != 0) {
-                    p->respawnCount++;
+        if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && self->replayMode != 2 && self->state != 0 &&
+            self->state->canRestart()) {
+            if (keys->isPressed(self->respawnKey)) {
+                if (self->state->checkpointsPassed != 0) {
+                    self->respawnCount++;
                 } else {
-                    p->respawnCount = 0;
+                    self->respawnCount = 0;
                 }
                 BOOL b = FALSE;
-                if (raceSetup->environment == 0 && p->state->checkpointsPassed == 1) {
+                if (raceSetup->environment == 0 && self->state->checkpointsPassed == 1) {
                     // REVISIT: the entry read twice (the compiler loads it once): with a u8 local the two
                     // compares become one range check. What the original wrote is not known.
-                    if ((u8)p->pieces[p->lastCheckpointPiece]->unk_00 == 0x81 ||
-                        (u8)p->pieces[p->lastCheckpointPiece]->unk_00 == 0x80) {
+                    if ((u8)self->pieces[self->lastCheckpointPiece]->unk_00 == 0x81 ||
+                        (u8)self->pieces[self->lastCheckpointPiece]->unk_00 == 0x80) {
                         b = TRUE;
                     }
                     if (b) {
-                        p->respawnCount = 0;
+                        self->respawnCount = 0;
                     }
                 }
-                hud->retriesPanel.setRetries(p->respawnCount);
-                Unk_01fffa74_clear(p);
-                raceTrackRestart(p, b);
+                hud->retriesPanel.setRetries(self->respawnCount);
+                Unk_01fffa74_clear(self);
+                raceTrackRestart(self, b);
             }
-            if (keys->isPressed(p->restartKey)) {
-                p->respawnCount = 0;
-                hud->retriesPanel.setRetries(p->respawnCount);
-                Unk_01fffa74_clear(p);
-                raceTrackRestart(p, TRUE);
+            if (keys->isPressed(self->restartKey)) {
+                self->respawnCount = 0;
+                hud->retriesPanel.setRetries(self->respawnCount);
+                Unk_01fffa74_clear(self);
+                raceTrackRestart(self, TRUE);
                 s32 mode = raceSetup->mode;
                 if (mode == 8 || mode == 7 || mode == 1 || mode == 3) {
                     SaveTables* q = saveTables;
                     ((ProfileProgress*)q->tables[q->profile * 3 + 2].table)->countReset(mode);
                 }
             }
-            if (keys->isPressed(p->hornKey)) {
+            if (keys->isPressed(self->hornKey)) {
                 carAudioPlayHorn(carAudioGetInstance());
             }
         }
@@ -266,7 +266,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     recordingManager->stepRecording();
     vehicleConfig->updateCars();
     playerManagerUpdateAll(players, arg);
-    raceTrackUpdate(p, &getPlayerCarMatrix(pl)->position, &pl->velocity);
+    raceTrackUpdate(self, &getPlayerCarMatrix(pl)->position, &pl->velocity);
     triggerListUpdate(triggerList);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
     void* items = cameraManager;

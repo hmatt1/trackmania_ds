@@ -61,15 +61,15 @@ extern CarAudio* carAudio;
 extern void* cameraManager;
 extern fx32 frameTime;
 
-void updateRace(RaceTrack* p, int arg);
+void updateRace(RaceTrack* self, int arg);
 BOOL func_02095320(NetworkLink* p);
 void raceHudHideTop(RaceHud* race);
-void raceHudHideBottom(RaceHud* p);
-void raceHudOnFinish(RaceHud* p);
+void raceHudHideBottom(RaceHud* self);
+void raceHudOnFinish(RaceHud* self);
 void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
-void raceHudRestart(RaceHud* p, u8 a);
-void hudTimerStop(HudTimer* p);
-void hudTimerClearBlinkAndHold(HudTimer* p);
+void raceHudRestart(RaceHud* self, u8 a);
+void hudTimerStop(HudTimer* self);
+void hudTimerClearBlinkAndHold(HudTimer* self);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 s32 cameraManagerGetMainKind(void* self);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
@@ -118,12 +118,12 @@ struct NetworkRace : RaceState {
 };
 
 // REVISIT: RaceHud (src/unk_ov002_0212e5c0.h) has bytes where the HUD and the counter are; these give them.
-static inline NetworkPanel* Hud(RaceHud* p) {
-    return (NetworkPanel*)((u8*)p + 0x4ec);
+static inline NetworkPanel* Hud(RaceHud* self) {
+    return (NetworkPanel*)((u8*)self + 0x4ec);
 }
 
-static inline HudTimer* Counter(RaceHud* p) {
-    return (HudTimer*)p->unk_128;
+static inline HudTimer* Counter(RaceHud* self) {
+    return (HudTimer*)self->unk_128;
 }
 
 // EVIDENCE: hides NetworkPanel and RaceHud's top and bottom (raceHudHideTop/raceHudHideBottom). Was HudStop.

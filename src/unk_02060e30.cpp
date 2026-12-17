@@ -238,8 +238,8 @@ void SoundSystem::setSoundMode(int type) {
 
 int SoundSystem::getSoundMode() { return soundMode; }
 
-void SoundSystem::setSfxVolume(int v) {
-    sfxVolume = Unk_MIN(Unk_MAX(v, 0), 0x7f);
+void SoundSystem::setSfxVolume(int volume) {
+    sfxVolume = Unk_MIN(Unk_MAX(volume, 0), 0x7f);
     for (u32 i = soundPlaySlots.nextOf(1); i != 1; i = soundPlaySlots.nodes[i].next) {
         applyVolume(&soundPlaySlots.nodes[i]);
     }
@@ -247,8 +247,8 @@ void SoundSystem::setSfxVolume(int v) {
 
 int SoundSystem::getSfxVolume() { return sfxVolume; }
 
-void SoundSystem::setMusicVolume(int v) {
-    musicVolume = Unk_MIN(Unk_MAX(v, 0), 0x7f);
+void SoundSystem::setMusicVolume(int volume) {
+    musicVolume = Unk_MIN(Unk_MAX(volume, 0), 0x7f);
     for (u32 i = soundPlaySlots.nextOf(1); i != 1; i = soundPlaySlots.nodes[i].next) {
         applyVolume(&soundPlaySlots.nodes[i]);
     }
@@ -256,16 +256,16 @@ void SoundSystem::setMusicVolume(int v) {
 
 int SoundSystem::getMusicVolume() { return musicVolume; }
 
-BOOL SoundSystem::loadArchive(const char* path, u32 size) {
+BOOL SoundSystem::loadArchive(const char* path, u32 heapSize) {
     if (heapMemory != 0) {
         return TRUE;
     }
     archiveInMemory = 0;
-    if (size == 0 && (size = archiveHeapSize(path)) == 0) {
+    if (heapSize == 0 && (heapSize = archiveHeapSize(path)) == 0) {
         return FALSE;
     }
-    heapMemory = new u8[size];
-    heap = NNS_SndHeapCreate(heapMemory, size);
+    heapMemory = new u8[heapSize];
+    heap = NNS_SndHeapCreate(heapMemory, heapSize);
     heapLevel = 0;
     heapLevel = 0;
     NNS_SndHeapClear(heap);
@@ -783,9 +783,9 @@ BOOL SoundSystem::isPlaying(u32 handle) {
     return FALSE;
 }
 
-BOOL SoundSystem::isValid(u32 h) {
+BOOL SoundSystem::isValid(u32 handle) {
     SoundId id;
-    *(u32*)&id = h;
+    *(u32*)&id = handle;
     switch (id.type) {
     case 1:
     case 2:

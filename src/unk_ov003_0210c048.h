@@ -46,8 +46,8 @@ struct ScrollingTextScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void makeTexts(std::vector<Unk_0208e034_Link>* texts) = 0;  // makes the texts
     virtual BOOL showsArrows() { return FALSE; }                         // the arrows are shown
     virtual s32 backScreen() = 0;                                       // the state to go back to (node 1001, vf7)

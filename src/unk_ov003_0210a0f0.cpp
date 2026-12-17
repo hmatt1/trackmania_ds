@@ -27,16 +27,16 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetShowOpponentNames(Profile* p, u8 showOpponentNames);
-void profileSetCamera(Profile* p, u32 cameraIndex, s32 v);
+void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
+void profileSetCamera(Profile* self, u32 cameraIndex, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void frontEndCyclePalette(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
@@ -59,8 +59,8 @@ struct DisplayOptionsScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
@@ -114,37 +114,37 @@ void DisplayOptionsScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void DisplayOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void DisplayOptionsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "DisplayOptionsMenuTitle");
-    a.ptr->addNode(toNodePtr(title.get()));
+    titleMenu_.ptr->addNode(toNodePtr(title.get()));
     stadiumCameraChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 3, 0, FX32_CONST(128));
     stadiumCameraChoice->setLabelByName("StadiumCamera");
     stadiumCameraChoice->addChoiceByName("CameraTypeChase1");
     stadiumCameraChoice->addChoiceByName("CameraTypeBumper");
     stadiumCameraChoice->addChoiceByName("CameraTypeChase2");
-    b.ptr->addNode(choiceNodePtr(stadiumCameraChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(stadiumCameraChoice.ptr));
     desertCameraChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 3, 0, FX32_CONST(128));
     desertCameraChoice->setLabelByName("DesertCamera");
     desertCameraChoice->addChoiceByName("CameraTypeChase1");
     desertCameraChoice->addChoiceByName("CameraTypeBumper");
     desertCameraChoice->addChoiceByName("CameraTypeChase2");
-    b.ptr->addNode(choiceNodePtr(desertCameraChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(desertCameraChoice.ptr));
     rallyCameraChoice = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 2, 3, 0, FX32_CONST(128));
     rallyCameraChoice->setLabelByName("RallyCamera");
     rallyCameraChoice->addChoiceByName("CameraTypeChase1");
     rallyCameraChoice->addChoiceByName("CameraTypeBumper");
     rallyCameraChoice->addChoiceByName("CameraTypeChase2");
-    b.ptr->addNode(choiceNodePtr(rallyCameraChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(rallyCameraChoice.ptr));
     opponentNamesChoice = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 3, 2, 0, FX32_CONST(128));
     opponentNamesChoice->setLabelByName("OpponentNamesPrefix");
     opponentNamesChoice->addChoiceByName("OpponentNamesOn");
     opponentNamesChoice->addChoiceByName("OpponentNamesOff");
-    b.ptr->addNode(choiceNodePtr(opponentNamesChoice.ptr));
-    b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
-    b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
+    itemMenu_.ptr->addNode(choiceNodePtr(opponentNamesChoice.ptr));
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
-void DisplayOptionsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void DisplayOptionsScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     stadiumCameraChoice = (ChoiceNode*)0;
     desertCameraChoice = (ChoiceNode*)0;
     rallyCameraChoice = (ChoiceNode*)0;

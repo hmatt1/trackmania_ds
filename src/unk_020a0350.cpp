@@ -26,17 +26,17 @@ struct CarControls {
 // 0x020a0420 (called from overlay 2).
 // EVIDENCE: copies the controls into the car (throttle, brake, steerInput); overlay 2's driving player calls it each
 //   frame. Was func_020a0420.
-void setControls(CarPhysics* p, const CarControls* s) {
-    p->throttle = s->throttle;
-    p->brake = s->brake;
-    p->steerInput = s->steer;
-    p->unk_2F4 = s->unk_0C;
+void setControls(CarPhysics* self, const CarControls* s) {
+    self->throttle = s->throttle;
+    self->brake = s->brake;
+    self->steerInput = s->steer;
+    self->unk_2F4 = s->unk_0C;
 }
 
 // 0x020a0410 (called from the ITCM code 0x01fff580).
 // EVIDENCE: returns wheel wheelIndex's surface (the SurfaceType under it). Was func_020a0410.
-s32 getWheelSurface(CarPhysics* p, int wheelIndex) {
-    return p->wheels[wheelIndex]->surface;
+s32 getWheelSurface(CarPhysics* self, int wheelIndex) {
+    return self->wheels[wheelIndex]->surface;
 }
 
 // 0x020a0408 (called from overlay 2).
@@ -45,8 +45,8 @@ s32 getWheelSurface(CarPhysics* p, int wheelIndex) {
 //   Workbench session 20261123-000950: called only by LocalPlayer::setActive (GhostSelectScreen::enter f2719,
 //   RaceResultScreen::startReplay f6128); at f6128 its write turned CarPhysics::active 1 -> 0, and the 67 later
 //   updateCars calls (f6131..6197, the replay) did not step the car (3444 updateCars, 3377 CarPhysics::update).
-void setCarActive(CarPhysics* p, u8 active) {
-    p->active = active;
+void setCarActive(CarPhysics* self, u8 active) {
+    self->active = active;
 }
 
 // 0x020a03fc (called from overlay 2).
@@ -55,8 +55,8 @@ void setCarActive(CarPhysics* p, u8 active) {
 //   f5781).
 //   R2's sessions: called only by localPlayerPassCheckpoint, 18 times, once per checkpoint passed (20261217-133725
 //   14 times f11346..14727, 20261217-132307, the editor test runs 20261217-135014/-135433).
-void clearSpeedTrap(CarPhysics* p) {
-    p->onSpeedTrap = 0;
+void clearSpeedTrap(CarPhysics* self) {
+    self->onSpeedTrap = 0;
 }
 
 // 0x020a037c: CarWheel's constructor (0x020a2f1c makes the four with new).

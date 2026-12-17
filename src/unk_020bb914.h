@@ -37,8 +37,8 @@ enum MenuItemTarget { Unk_020bb9d0_04_0 };
 struct MenuItem {
     const char* text;  // EVIDENCE: the name's text (textTable), makeItemNode's text. Was unk_00.
     MenuItemTarget target;  // EVIDENCE: the state goTo goes to on confirm (152: none). Was unk_04.
-    s32 fade;  // EVIDENCE: goTo's b on confirm (2 to white, 1 to black). Was unk_08.
-    u8 changesMode;  // EVIDENCE: goTo's d is 1 or 2 (switchMode) when set, else 0 (setNextState). Was unk_0C.
+    s32 fade;  // EVIDENCE: goTo's fade on confirm (2 to white, 1 to black). Was unk_08.
+    u8 changesMode;  // EVIDENCE: goTo's how is 1 or 2 (switchMode) when set, else 0 (setNextState). Was unk_0C.
     s32 entryIndex;  // EVIDENCE: SavedTrackScreen: the savedTracks record (getInfo, getPieceCount). Was unk_10.
     // EVIDENCE: SavedTrackScreen: bits 0..1 the kind (1 a saved track), bits 2..4 1 << environment (envFilter).
     //   Was unk_14.
@@ -55,9 +55,9 @@ struct MenuItem {
     s32 sprite2;       // EVIDENCE: a second sprite entry (0: none). Was unk_3C.
     Unk_Vec2 sprite2Pos;  // EVIDENCE: and its place. Was unk_40.
 
-    MenuItem(const char* name, s32 a, s32 b, u8 changesMode_);
+    MenuItem(const char* name, s32 target_, s32 fade_, u8 changesMode_);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.
-    MenuItem(char* text, s32 a, s32 b, u8 changesMode_);
+    MenuItem(char* text, s32 target_, s32 fade_, u8 changesMode_);
 };
 
 // The items (unk_64). The derived classes' files call push_back on it (their vf15): each object gets its own copies
@@ -83,9 +83,9 @@ struct MenuItemNodes {
 //   second argument. Was Unk_020bb914_15.
 struct MenuItemLayout {
     s32 title;  // EVIDENCE: a text's number (-1: none) makeMenus shows in the title menu (makeFittedText). Was unk_00.
-    s32 backScreen;  // EVIDENCE: updateScreen goes there on back (goTo's a; 152: none, no B button). Was unk_04.
+    s32 backScreen;  // EVIDENCE: updateScreen goes there on back (goTo's nextScreen; 152: none, no B button). Was unk_04.
     u8 hasBack;  // EVIDENCE: makeABButtons makes the B button when set. Was unk_08.
-    s32 backFade;  // EVIDENCE: goTo's b on back (2 white, 1 black). Was unk_0C.
+    s32 backFade;  // EVIDENCE: goTo's fade on back (2 white, 1 black). Was unk_0C.
     u32 shownCount;  // EVIDENCE: how many item rows makeItemNodes makes (more scroll). Was unk_10.
     // EVIDENCE: the list wraps: makeItemNode sets the rows' MenuNode::wraps when all items are shown (and makeMenus
     //   then hides the arrows); FrontEndMenuItemLayout's twin makes the up/down keys wrap. Was unk_14.
@@ -164,7 +164,7 @@ struct MenuScreen : GameState {
     virtual void update(int frames);
     virtual void leave(int nextState);
     virtual void unload(u32 flags);
-    virtual void goTo(u32 nextScreen_, s32 b, s32 c, s32 d, s32 e);
+    virtual void goTo(u32 nextScreen_, s32 fade, s32 fadeOutSound, s32 how, s32 slideMenusOut);
 #ifndef UNK_020BB914_OWN
     virtual void onSelectionChanged(u32 itemIndex);
     virtual BOOL onItemChosen(u32 itemIndex);
@@ -186,8 +186,8 @@ struct MenuScreen : GameState {
     virtual void onOtherResult(s32 r) {}
 #endif
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) = 0;
-    virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void chooseItem(u32 selected_);
+    virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void chooseItem(u32 menuItemIndex);
 #ifndef UNK_020BB914_OWN
     virtual void onItemsMade();
     virtual const char* topScreenBackground();  // the base returns 0
@@ -206,7 +206,7 @@ struct MenuScreen : GameState {
     virtual const char* bottomScreenCells() { return "FE/Cell/FrontEnd"; }
 #endif
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
     // SavedTrackScreen::onOtherResult calls the two (src/unk_020c70c0.cpp) before and after making the items again.
     // EVIDENCE: updateScrollArrows: sets the up/down arrows' sprites (38/40, 39/41) by whether there are items above
@@ -230,9 +230,9 @@ struct MenuScreen : GameState {
 #endif
     // unload calls it with the two counted pointers (0x80, 0x84) as load calls vf26.
 #ifndef UNK_020BB914_OWN
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 #else
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
     // REVISIT: the in-class functions' bodies are read at the end of the class, in the mode in effect there: ARM,
     // for the copies at 0x020b8b00. The members' templates were instantiated above, in the file's mode.
 #include <nitro/code32.h>

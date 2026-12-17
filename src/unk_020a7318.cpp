@@ -51,9 +51,9 @@ void func_020a7328(void);
 void func_020a732c(void);
 void func_020a7330(void);
 void func_020a7334(void);
-void padInputSetKeys(PadInput* p, int keyScheme, int swapHands);
-void padInputUpdate(PadInput* p);
-void padInputReset(PadInput* p);
+void padInputSetKeys(PadInput* self, int keyScheme, int swapHands);
+void padInputUpdate(PadInput* self);
+void padInputReset(PadInput* self);
 }
 
 #include <nitro/code32.h>
@@ -72,59 +72,59 @@ PadInput::PadInput() {
 PadInput::~PadInput() {}
 
 // EVIDENCE: clears the values (InGameMode::enter, before padInputSetKeys). Was func_020a7518.
-void padInputReset(PadInput* p) {
-    p->throttle = 0;
-    p->brake = 0;
-    p->steer = 0;
-    p->gear = 0;
-    p->unk_0C = 0;
-    p->gearCount = 0;
+void padInputReset(PadInput* self) {
+    self->throttle = 0;
+    self->brake = 0;
+    self->steer = 0;
+    self->gear = 0;
+    self->unk_0C = 0;
+    self->gearCount = 0;
 }
 
 // EVIDENCE: see the class (inputDevice->isHeld on each key mask). Was func_020a743c.
-void padInputUpdate(PadInput* p) {
+void padInputUpdate(PadInput* self) {
     Input* in = inputDevice;
-    p->throttle = 0;
-    p->brake = 0;
-    p->steer = 0;
-    if (p->brakeKey != 0x800000 && in->isHeld(p->brakeKey)) {
-        p->brake = 0xff;
+    self->throttle = 0;
+    self->brake = 0;
+    self->steer = 0;
+    if (self->brakeKey != 0x800000 && in->isHeld(self->brakeKey)) {
+        self->brake = 0xff;
     }
-    if (p->throttleKey != 0x800000 && in->isHeld(p->throttleKey)) {
-        p->throttle = 0xff;
+    if (self->throttleKey != 0x800000 && in->isHeld(self->throttleKey)) {
+        self->throttle = 0xff;
     }
-    if (p->steerLeftKey != 0x800000 && in->isHeld(p->steerLeftKey)) {
-        p->steer = 0x7f;
+    if (self->steerLeftKey != 0x800000 && in->isHeld(self->steerLeftKey)) {
+        self->steer = 0x7f;
         return;
     }
-    if (p->steerRightKey != 0x800000 && in->isHeld(p->steerRightKey)) {
-        p->steer = -0x7f;
+    if (self->steerRightKey != 0x800000 && in->isHeld(self->steerRightKey)) {
+        self->steer = -0x7f;
     }
 }
 
 // EVIDENCE: sets the key masks from one of two tables (keyScheme), the hands swapped when swapHands; InGameMode::enter passes (0, 0).
 //   Was func_020a7338.
-void padInputSetKeys(PadInput* p, int keyScheme, int swapHands) {
-    p->keyScheme = keyScheme;
-    p->swapHands = swapHands;
+void padInputSetKeys(PadInput* self, int keyScheme, int swapHands) {
+    self->keyScheme = keyScheme;
+    self->swapHands = swapHands;
     switch (keyScheme) {
     case 0:
-        p->throttleKey = swapHands ? 0x20 : 1;
-        p->brakeKey = swapHands ? 0x80 : 2;
-        p->unk_18 = swapHands ? 0x20 : 0x800;
-        p->steerLeftKey = swapHands ? 0x800 : 0x20;
-        p->steerRightKey = swapHands ? 1 : 0x10;
-        p->unk_24 = swapHands ? 0x200 : 0x100;
-        p->unk_28 = swapHands ? 0x100 : 0x200;
+        self->throttleKey = swapHands ? 0x20 : 1;
+        self->brakeKey = swapHands ? 0x80 : 2;
+        self->unk_18 = swapHands ? 0x20 : 0x800;
+        self->steerLeftKey = swapHands ? 0x800 : 0x20;
+        self->steerRightKey = swapHands ? 1 : 0x10;
+        self->unk_24 = swapHands ? 0x200 : 0x100;
+        self->unk_28 = swapHands ? 0x100 : 0x200;
         break;
     case 1:
-        p->throttleKey = swapHands ? 0x200 : 0x100;
-        p->brakeKey = swapHands ? 0x100 : 0x200;
-        p->unk_18 = swapHands ? 0x20 : 0x800;
-        p->steerLeftKey = swapHands ? 0x800 : 0x20;
-        p->steerRightKey = swapHands ? 1 : 0x10;
-        p->unk_24 = swapHands ? 0x10 : 1;
-        p->unk_28 = swapHands ? 0x80 : 2;
+        self->throttleKey = swapHands ? 0x200 : 0x100;
+        self->brakeKey = swapHands ? 0x100 : 0x200;
+        self->unk_18 = swapHands ? 0x20 : 0x800;
+        self->steerLeftKey = swapHands ? 0x800 : 0x20;
+        self->steerRightKey = swapHands ? 1 : 0x10;
+        self->unk_24 = swapHands ? 0x10 : 1;
+        self->unk_28 = swapHands ? 0x80 : 2;
         break;
     }
 }

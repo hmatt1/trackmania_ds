@@ -24,8 +24,8 @@ VisualParticle::VisualParticle()
 
 VisualParticle::~VisualParticle() {}
 
-RefPtr<ParticleSystem> visualParticleGetSystem(VisualParticle* e) {
-    return e->system;
+RefPtr<ParticleSystem> visualParticleGetSystem(VisualParticle* self) {
+    return self->system;
 }
 
 // REVISIT: a stand-in for a function the link dropped. mwcc emits a copy of an inline virtual function for a

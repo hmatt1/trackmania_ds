@@ -30,9 +30,9 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern UiFactory* uiFactory;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -43,24 +43,24 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 struct NetworkErrorScreen : FrontEndScreen {
     NetworkErrorScreen();
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
 
 NetworkErrorScreen::NetworkErrorScreen() : FrontEndScreen(0x3c) {}
 
-void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiSpriteTable* c = uiSpriteTable;
-    a.ptr->addNode(makeFittedTextByName(c, "NetworkErrorTitle"));
+    titleMenu_.ptr->addNode(makeFittedTextByName(c, "NetworkErrorTitle"));
     if (wirelessLayer->isMultiBootChild()) {
-        b.ptr->addNode(
+        itemMenu_.ptr->addNode(
             makeTextByName(uiFactory, "NetError", FX32_CONST(128), FX32_CONST(78), 1, 1, 0, FX32_CONST(252)));
     } else {
         const char* ok = networkLink->useWifi != 0 ? "NetErrorOkWifi" : "NetErrorOk";
-        b.ptr->addNode(
+        itemMenu_.ptr->addNode(
             makeTextByName(uiFactory, ok, FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252)));
-        b.ptr->addNode(makeAButton(c, 0x17));
+        itemMenu_.ptr->addNode(makeAButton(c, 0x17));
     }
 }
 

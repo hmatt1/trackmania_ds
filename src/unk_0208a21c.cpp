@@ -97,70 +97,70 @@ extern "C" {
 
 // EVIDENCE: textTableLoad: reads "strings/Main/Common/<language>.str" and the part's ("FrontEnd" 1 when the front end
 //   loads, "BackEnd" 2: src/unk_02092e38.cpp, src/unk_02091efc.cpp). Was func_0208a728.
-void textTableLoad(TextTable* p, int part) {
+void textTableLoad(TextTable* self, int part) {
     char path[128];
-    p->buffer = new char[part == 0 ? p->partSizes[0] : p->partSizes[0] + p->partSizes[part]];
-    p->loadedPart = part;
-    p->bufferNext = p->buffer;
-    snprintf(path, sizeof(path), "%s/%s/%s.str", stringsFolder[0], stringPartFolders[0], languageCodes[p->language]);
-    textTableReadPart(p, path, 0);
-    if (p->loadedPart != 0) {
-        snprintf(path, sizeof(path), "%s/%s/%s.str", stringsFolder[0], stringPartFolders[p->loadedPart],
-                 languageCodes[p->language]);
-        textTableReadPart(p, path, p->loadedPart);
+    self->buffer = new char[part == 0 ? self->partSizes[0] : self->partSizes[0] + self->partSizes[part]];
+    self->loadedPart = part;
+    self->bufferNext = self->buffer;
+    snprintf(path, sizeof(path), "%s/%s/%s.str", stringsFolder[0], stringPartFolders[0], languageCodes[self->language]);
+    textTableReadPart(self, path, 0);
+    if (self->loadedPart != 0) {
+        snprintf(path, sizeof(path), "%s/%s/%s.str", stringsFolder[0], stringPartFolders[self->loadedPart],
+                 languageCodes[self->language]);
+        textTableReadPart(self, path, self->loadedPart);
     }
-    p->loadedLanguage = p->language;
+    self->loadedLanguage = self->language;
 }
 
 // EVIDENCE: textTableUnload: frees what textTableLoad read (the same callers' unload). Was func_0208a6e0.
-void textTableUnload(TextTable* p) {
+void textTableUnload(TextTable* self) {
     u32 n = 0;
     for (u32 i = 0; i < 3; i++) {
-        n += p->partCounts[i];
+        n += self->partCounts[i];
     }
-    p->loadedPart = -1;
-    p->loadedLanguage = -1;
-    delete[] p->buffer;
-    p->buffer = 0;
-    p->bufferNext = 0;
+    self->loadedPart = -1;
+    self->loadedLanguage = -1;
+    delete[] self->buffer;
+    self->buffer = 0;
+    self->bufferNext = 0;
     for (u32 i = 0; i < n; i++) {
-        p->texts[i] = 0;
+        self->texts[i] = 0;
     }
 }
 
 // EVIDENCE: textTableSetLanguage: sets language (the language select, the profile's language). Was func_0208a6dc.
-void textTableSetLanguage(TextTable* p, int a) { p->language = a; }
+void textTableSetLanguage(TextTable* self, int a) { self->language = a; }
 
 // EVIDENCE: textTableGetLanguageCode: "gb".."es" for the language read (or chosen, or the region's default); the
 //   2D map and sprite loaders append it to their paths. Was func_0208a684.
-const char* textTableGetLanguageCode(TextTable* p) {
-    if (p->loadedLanguage == -1) {
-        if (p->language == -1) {
-            switch (p->region) {
+const char* textTableGetLanguageCode(TextTable* self) {
+    if (self->loadedLanguage == -1) {
+        if (self->language == -1) {
+            switch (self->region) {
             case 0:
                 return languageCodes[0];
             case 1:
                 return languageCodes[1];
             }
         } else {
-            switch (p->region) {
+            switch (self->region) {
             case 0:
-                return languageCodes[p->language];
+                return languageCodes[self->language];
             case 1:
-                return languageCodes[p->language];
+                return languageCodes[self->language];
             }
         }
         return languageCodes[0];
     }
-    return languageCodes[p->loadedLanguage];
+    return languageCodes[self->loadedLanguage];
 }
 
 // EVIDENCE: textTableReadPart: reads a ".str" file's texts of a part into buffer and texts. Was func_0208a5a4.
-void textTableReadPart(TextTable* p, const char* path, int part) {
+void textTableReadPart(TextTable* self, const char* path, int part) {
     FileStream* f = fileSystem->open(path, 1);
-    const char* s = p->names;
+    const char* s = self->names;
     int idx = 0;
-    for (u32 i = 0; i < p->partCounts[part]; i++) {
+    for (u32 i = 0; i < self->partCounts[part]; i++) {
         u16 len = 0;
         if (f->read(&len, 2) != 2) {
             break;
@@ -169,12 +169,12 @@ void textTableReadPart(TextTable* p, const char* path, int part) {
             s += strlen(s + 1) + 2;
             idx++;
         }
-        if (f->read(p->bufferNext, len) != len) {
+        if (f->read(self->bufferNext, len) != len) {
             break;
         }
-        p->bufferNext[len] = 0;
-        p->texts[idx] = p->bufferNext;
-        p->bufferNext += len + 1;
+        self->bufferNext[len] = 0;
+        self->texts[idx] = self->bufferNext;
+        self->bufferNext += len + 1;
         s += strlen(s + 1) + 2;
         idx++;
     }
@@ -213,13 +213,13 @@ static inline BOOL textNameEquals(const char* s, const char* name, int* len) {
 }
 
 // EVIDENCE: textTableFindId: a text's number by its name (the hash list of the name; -1 none). Was func_0208a4c8.
-int textTableFindId(TextTable* p, const char* name) {
+int textTableFindId(TextTable* self, const char* name) {
     if (name[0] == 0) {
         return -1;
     }
     u32 h = textNameHash(name);
-    const char* s = p->names + p->bucketOffsets[h] + 1;
-    u16 idx = p->bucketFirstIds[h];
+    const char* s = self->names + self->bucketOffsets[h] + 1;
+    u16 idx = self->bucketFirstIds[h];
     int len;
     while (!textNameEquals(s, name, &len)) {
         if (h != textNameHash(s)) {
@@ -232,11 +232,11 @@ int textTableFindId(TextTable* p, const char* name) {
 }
 
 // EVIDENCE: textTableGetText: the text of a number ("" for -1 or none). Was func_0208a4a4.
-const char* textTableGetText(TextTable* p, int id) {
+const char* textTableGetText(TextTable* self, int id) {
     if (id == -1) {
         return "";
     }
-    const char* s = p->texts[id];
+    const char* s = self->texts[id];
     if (s == 0) {
         return "";
     }
@@ -340,8 +340,8 @@ char* formatString(char* buf, u32 size, const char* fmt, ...) {
 
 // EVIDENCE: textTableDefaultLanguage: the language for the console's language (ownerInfo->getLanguage) in the region,
 //   else "gb" (0) or "us" (1). Was func_0208a2b0.
-int textTableDefaultLanguage(TextTable* p) {
-    switch (p->region) {
+int textTableDefaultLanguage(TextTable* self) {
+    switch (self->region) {
     case 0:
         switch (ownerInfo->getLanguage()) {
         case 0:
@@ -372,8 +372,8 @@ int textTableDefaultLanguage(TextTable* p) {
 
 // EVIDENCE: textTableHasConsoleLanguage: whether the region has texts in the console's language (FrontEndEntryState
 //   goes to LanguageSelectScreen (7) when not, else sets textTableDefaultLanguage's, src/unk_ov003_0211bb2c.cpp). Was func_0208a21c.
-BOOL textTableHasConsoleLanguage(TextTable* p) {
-    switch (p->region) {
+BOOL textTableHasConsoleLanguage(TextTable* self) {
+    switch (self->region) {
     case 0:
         switch (ownerInfo->getLanguage()) {
         case 0:

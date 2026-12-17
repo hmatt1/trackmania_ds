@@ -24,7 +24,7 @@ extern "C" ObjectPool spritePool;  // the pool of Visual2dSprite objects
 
 struct Layer;  // src/unk_0203df5c.h
 struct Camera;  // src/unk_0203df5c.h
-extern "C" u32 layerGetVisualCount(Layer* p);
+extern "C" u32 layerGetVisualCount(Layer* self);
 
 // ---- element types defined elsewhere (their constructors/destructors are other files' functions) ----
 
@@ -54,7 +54,7 @@ struct Visual2dTileMapContextExtended {
 // REVISIT: the two declarations of one class; it belongs in a header of its own.
 #ifndef UNK_02084368_FULL
 struct Visual2dSpriteContextFast {
-    Visual2dSpriteContextFast(void* a, void* b);
+    Visual2dSpriteContextFast(void* cellsName, void* sprite_);
     void* getCell();  // the cell (NNSG2dCellData) of the element's cell index
     void getCellChars(u8** chr, u32* size);
     void freeVram();
@@ -98,10 +98,10 @@ struct FxColor {
 // EVIDENCE: one engine's pending G2_SetBlendAlpha / G2_SetBlendBrightness arguments (setBlendAlpha, setBrightness;
 //   drawFrame applies and clears them). Was Unk_020dd464_8A8.
 struct BlendSettings {
-    u32 plane1;  // EVIDENCE: G2_SetBlendAlpha's plane1 (setBlendAlpha's a), or G2_SetBlendBrightness's plane (setBrightness's a). Was unk_00.
-    s32 plane2OrBrightness;  // EVIDENCE: G2_SetBlendAlpha's plane2 (setBlendAlpha's b), or G2_SetBlendBrightness's brightness (setBrightness's b). Was unk_04.
-    s32 ev1;  // EVIDENCE: G2_SetBlendAlpha's ev1 (setBlendAlpha's c / 0x6400). Was unk_08.
-    s32 ev2;  // EVIDENCE: G2_SetBlendAlpha's ev2 (setBlendAlpha's d / 0x6400). Was unk_0C.
+    u32 plane1;  // EVIDENCE: G2_SetBlendAlpha's plane1 (setBlendAlpha's plane1), or G2_SetBlendBrightness's plane (setBrightness's plane). Was unk_00.
+    s32 plane2OrBrightness;  // EVIDENCE: G2_SetBlendAlpha's plane2 (setBlendAlpha's plane2), or G2_SetBlendBrightness's brightness (setBrightness's brightness). Was unk_04.
+    s32 ev1;  // EVIDENCE: G2_SetBlendAlpha's ev1 (setBlendAlpha's ev1Percent * 16 / 100). Was unk_08.
+    s32 ev2;  // EVIDENCE: G2_SetBlendAlpha's ev2 (setBlendAlpha's ev2Percent * 16 / 100). Was unk_0C.
     u8 alphaPending;  // EVIDENCE: set by setBlendAlpha; the frame code calls G2_SetBlendAlpha / G2S_SetBlendAlpha and clears it. Was unk_10.
     u8 brightnessPending;  // EVIDENCE: set by setBrightness; the frame code calls G2_SetBlendBrightness / G2S_ and clears it. Was unk_11.
     BlendSettings() : alphaPending(0), brightnessPending(0) {}
@@ -506,7 +506,7 @@ struct VisualParticleView {
 // EVIDENCE: a view of Visual2dMap (src/unk_02047bfc.h): the frame code makes a type 3 element's affine context the
 //   same way, from &screenName (+0x38) into context. Was Unk_020486a8_A.
 struct Visual2dTileMapContextAffine {
-    Visual2dTileMapContextAffine(void* a, void* b, int forSprites_);
+    Visual2dTileMapContextAffine(void* screenName, void* map_, int forSprites_);
     u8 unk_00[0x80];
 };
 extern "C" ObjectPool affineMapContextPool;
@@ -632,9 +632,9 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void clearSubText(int a) = 0;
     // EVIDENCE: loadTextColors(0, a): takes four BG palettes for the text colours (the font palette's colours 1..4)
     //   when a, gives them back when not. Was vf29.
-    virtual void loadMainTextColors(int a) = 0;
+    virtual void loadMainTextColors(int load) = 0;
     // EVIDENCE: loadTextColors(1, a). Was vf30.
-    virtual void loadSubTextColors(int a) = 0;
+    virtual void loadSubTextColors(int load) = 0;
     // EVIDENCE: TRUE when ModelTable has it loaded or "graphics/<name>.pvs" or ".nsbmd" exists (vf1 of the file
     //   system). Was vf31.
     virtual BOOL modelExists(const NameId<GraphicsNames>& k) = 0;
@@ -665,17 +665,18 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void releaseAll2d() = 0;
     // EVIDENCE: releaseAll on the three map tables. Was vf44.
     virtual void releaseAllMaps() = 0;
-    // EVIDENCE: stores (a, b, c, d) in blends[sub] for the frame code's G2_SetBlendAlpha / G2S_SetBlendAlpha (main
-    //   or sub engine; BackgroundFader's cross-fades). Was vf45.
-    virtual void setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s32 d, u8 sub) = 0;
-    // EVIDENCE: stores the planes a and brightness plane2OrBrightness in blends[sub] for the frame code's G2_SetBlendBrightness /
+    // EVIDENCE: stores (plane1, plane2, ev1Percent, ev2Percent) in blends[sub] for the frame code's G2_SetBlendAlpha /
+    //   G2S_SetBlendAlpha (main or sub engine; BackgroundFader's cross-fades); the two blend factors come in percent
+    //   (ev = percent * 16 / 100). Was vf45.
+    virtual void setBlendAlpha(u32 plane1, s32 plane2, s32 ev1Percent, s32 ev2Percent, u8 sub) = 0;
+    // EVIDENCE: stores plane and brightness (>> 8) in blends[sub] for the frame code's G2_SetBlendBrightness /
     //   G2S_SetBlendBrightness (BrightnessFade calls it per screen). Was vf46.
-    virtual void setBrightness(u32 plane1, s32 plane2OrBrightness, BOOL sub) = 0;
+    virtual void setBrightness(u32 plane, s32 brightness, BOOL sub) = 0;
     // EVIDENCE: sets captureEva / captureEvb, the frame code's GX_SetCapture blend factors (eva, evb). Was vf47.
     virtual void setCaptureBlend(u8 captureEva_, u8 captureEvb_) = 0;
     // EVIDENCE: stores ambient b, diffuse c, specular d and light mask a for i (0..3); Model::setupMaterials reads them
     //   back (getMaterialColors) into NNS_G3dMdlSetMdlAmb / Spec / Diff and NNS_G3dMdlSetMdlLightEnableFlag. Was vf48.
-    virtual void setMaterialColors(u32 i, u8 a, FxColor b, FxColor c, FxColor d) = 0;
+    virtual void setMaterialColors(u32 materialIndex, u8 lightFlags, FxColor ambient, FxColor diffuse, FxColor specular) = 0;
     // EVIDENCE: G3X_SetFogColor(color), and keeps fogEnabled_, fogSlope_, fogOffset_ for the frame code's G3X_SetFog(fogEnabled_, ..., slope fogSlope_, offset fogOffset_).
     //   Was vf49.
     virtual void setFog(u32 fogEnabled_, FxColor color, s32 fogSlope_, int fogOffset_) = 0;
@@ -713,7 +714,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: bitmapBgSetPixel on bitmapBgs[bitmapBgIndex]: the pixel at pos set to a. Was vf62.
     virtual void setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgIndex) = 0;
     // EVIDENCE: bitmapBgSetColor on bitmapBgs[bitmapBgIndex]: colour a of its extended palette set to b. Was vf63.
-    virtual void setBitmapColor(u32 a, u32 b, int bitmapBgIndex) = 0;
+    virtual void setBitmapColor(u32 paletteIndex, u32 color, int bitmapBgIndex) = 0;
     // EVIDENCE: bitmapBgGetPixel on bitmapBgs[bitmapBgIndex]: the pixel at pos. Was vf64.
     virtual int getBitmapPixel(const VecFx32* pos, int bitmapBgIndex) = 0;
     // EVIDENCE: copies str to scrollText and starts the BG1 text scrolling in from the right (scrollTextColor_, row scrollTextY_,
@@ -826,12 +827,12 @@ struct GraphicsManager : GraphicsManagerBase {
     FxColor materialAmbient[4];  // EVIDENCE: setMaterialColors' ambient; Model::setupMaterials's NNS_G3dMdlSetMdlAmb. Was unk_7B8.
     FxColor materialDiffuse[4];  // EVIDENCE: setMaterialColors' diffuse (NNS_G3dMdlSetMdlDiff). Was unk_7F8.
     FxColor materialSpecular[4];  // EVIDENCE: setMaterialColors' specular (NNS_G3dMdlSetMdlSpec). Was unk_838.
-    u8 materialLights[4];  // EVIDENCE: setMaterialColors' a; Model's NNS_G3dMdlSetMdlLightEnableFlag. Was unk_878.
+    u8 materialLights[4];  // EVIDENCE: setMaterialColors' lightFlags; Model's NNS_G3dMdlSetMdlLightEnableFlag. Was unk_878.
     RefPtr<Visual2dSprite> loadingSprites[8];  // EVIDENCE: setLoadingSprites' sprites; drawFrame draws them over the frame. Was unk_87C.
-    s32 fogSlope;  // EVIDENCE: G3X_SetFog's slope (setFog's b). Was unk_89C.
-    u16 fogOffset;  // EVIDENCE: G3X_SetFog's offset (setFog's c). Was unk_8A0.
+    s32 fogSlope;  // EVIDENCE: G3X_SetFog's slope (setFog's fogSlope_). Was unk_89C.
+    u16 fogOffset;  // EVIDENCE: G3X_SetFog's offset (setFog's fogOffset_). Was unk_8A0.
     u8 unk_8A2[0x2];
-    u32 fogEnabled;  // EVIDENCE: G3X_SetFog's enable (setFog's a). Was unk_8A4.
+    u32 fogEnabled;  // EVIDENCE: G3X_SetFog's enable (setFog's fogEnabled_). Was unk_8A4.
     BlendSettings blends[2];  // EVIDENCE: setBlendAlpha / setBrightness per engine, applied by drawFrame. Was unk_8A8.
     u8 textScrollPending[2];  // EVIDENCE: setMainTextScroll / SubText set it; flushTextMaps writes the BG1 offset and clears it. Was unk_8D0.
     u8 unk_8D2[0x2];
@@ -899,8 +900,8 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void setAutoClearSubText(u8 v);
     virtual void clearMainText(int a);
     virtual void clearSubText(int a);
-    virtual void loadMainTextColors(int a);
-    virtual void loadSubTextColors(int a);
+    virtual void loadMainTextColors(int load);
+    virtual void loadSubTextColors(int load);
     virtual BOOL modelExists(const NameId<GraphicsNames>& k);
     virtual BOOL animExists(const NameId<AnimNames>& k);
     virtual void loadModel(const NameId<GraphicsNames>& k, BOOL flag);
@@ -915,10 +916,10 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void releaseAllAnims();
     virtual void releaseAll2d();
     virtual void releaseAllMaps();
-    virtual void setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s32 d, u8 sub);
-    virtual void setBrightness(u32 plane1, s32 plane2OrBrightness, BOOL sub);
+    virtual void setBlendAlpha(u32 plane1, s32 plane2, s32 ev1Percent, s32 ev2Percent, u8 sub);
+    virtual void setBrightness(u32 plane, s32 brightness, BOOL sub);
     virtual void setCaptureBlend(u8 captureEva_, u8 captureEvb_);
-    virtual void setMaterialColors(u32 i, u8 a, FxColor b, FxColor c, FxColor d);
+    virtual void setMaterialColors(u32 materialIndex, u8 lightFlags, FxColor ambient, FxColor diffuse, FxColor specular);
     virtual void setFog(u32 fogEnabled_, FxColor color, s32 fogSlope_, int fogOffset_);
     virtual void setLoadingSprites(Visual2dSprite** objs, u32 count, int mode, u8 flag);
     virtual void setLoadingSpriteCell(int loadingSpriteIndex, s32 cell);
@@ -933,7 +934,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal);
     virtual void clearBitmap(int bitmapBgIndex);
     virtual void setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgIndex);
-    virtual void setBitmapColor(u32 a, u32 b, int bitmapBgIndex);
+    virtual void setBitmapColor(u32 paletteIndex, u32 color, int bitmapBgIndex);
     virtual int getBitmapPixel(const VecFx32* pos, int bitmapBgIndex);
     virtual void startScrollingText(const u8* str, s32 scrollTextColor_, s32 scrollTextY_, s32 scrollTextSpeed_, u8 scrollTextLoop_, s32 scrollTextOffsetY_);
     virtual void setScrollingTextSpeed(s32 scrollTextSpeed_);
@@ -981,7 +982,7 @@ struct GraphicsManager : GraphicsManagerBase {
     //   visible; clears them after when autoClearText. Was func_02049140.
     void flushTextMaps();
     // EVIDENCE: loadMainTextColors / loadSubTextColors' shared body. Was func_02049744_inl.
-    void loadTextColors(int s, int a);
+    void loadTextColors(int sub, int load);
     // EVIDENCE: after setDisplayMode's VRAM setup: reserves BG palette 7 for the font and copies its 128 glyphs into
     //   both screens' BG1 character areas, BG1 offset 0. Was func_020498cc.
     void setupTextLayer();
@@ -989,7 +990,7 @@ struct GraphicsManager : GraphicsManagerBase {
     //   maps; initialize calls it. Was func_020499d8.
     void loadFont();
     // EVIDENCE: returns setMaterialColors' colours and light mask for i (Model::setupMaterials). Was func_02049bd8.
-    u8 getMaterialColors(u32 i, FxColor* a, FxColor* b, FxColor* c);
+    u8 getMaterialColors(u32 materialIndex, FxColor* ambient, FxColor* diffuse, FxColor* specular);
     // EVIDENCE: deletes every layer element's context (unk_0C) before setDisplayMode changes the VRAM layout.
     //   Was func_0204ab30.
     void deleteContexts();
@@ -1001,7 +1002,7 @@ struct GraphicsManager : GraphicsManagerBase {
     PaletteSlots* getBgPalette(int bgPaletteIndex);
     // EVIDENCE: returns subCharAreas[i] when a, else mainCharAreas[i] (the tile map contexts' character areas).
     //   Was func_0204ac04.
-    CharArea* getCharArea(int a, int i);
+    CharArea* getCharArea(int sub, int bg);
     // EVIDENCE: adds x to affineMapDraws once (the affine map contexts' draw at the frame's end). Was func_0204ae04.
     void queueAffineMapDraw(u32 x);
     // EVIDENCE: adds x to tileMapCopies once (updateTileMap; flushTileMap at the frame's end). Was func_0204ae7c.

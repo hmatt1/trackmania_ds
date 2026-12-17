@@ -19,8 +19,8 @@ Visual2dMap::Visual2dMap()
     drawOrder = 4;
 }
 
-Visual2dMap::Visual2dMap(const H& h)
-    : posX(0), posY(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), bgLayer(2), screenName(h), charsName(h), paletteName(h),
+Visual2dMap::Visual2dMap(const H& name)
+    : posX(0), posY(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), bgLayer(2), screenName(name), charsName(name), paletteName(name),
       windowMin(0, 0), windowMax(0xff000, 0xc0000), unk_6C(0xff), unk_6D_0(0), fullScreen(0), hasScreen(1), hasChars(1), hasPalette(1), wasVisible(0), flipped(0),
       affine(0) {
     visualType = 3;

@@ -107,7 +107,7 @@ struct WorldSoundsBase {
     virtual void playAt();
     virtual void playWaveAt();
     virtual void stop();
-    virtual void stopAll(s32 a);
+    virtual void stopAll(s32 fade);
 };
 
 struct SoundSystemBase {
@@ -121,10 +121,10 @@ struct SoundSystemBase {
     virtual void unloadAll();
     virtual s32 play(void* name);
     virtual void playStream();
-    virtual s32 playSequence(const SoundName* name, s32 a);
+    virtual s32 playSequence(const SoundName* name, s32 fade);
     virtual void playWave();
     virtual s32 stop(s32 handle, s32 fade);
-    virtual void stopAll(s32 a);
+    virtual void stopAll(s32 fade);
     virtual void pauseAll();
     virtual void resumeAll();
     virtual void setPan();
@@ -134,11 +134,11 @@ struct SoundSystemBase {
     virtual void isPlaying();
     virtual BOOL isValid(s32 handle);
     virtual s32 noHandle();
-    virtual void setSoundMode(s32 a);
+    virtual void setSoundMode(s32 type);
     virtual void getSoundMode();
-    virtual void setSfxVolume(s32 vol);
+    virtual void setSfxVolume(s32 volume);
     virtual s32 getSfxVolume();
-    virtual void setMusicVolume(s32 vol);
+    virtual void setMusicVolume(s32 volume);
     virtual s32 getMusicVolume();
 };
 
@@ -399,13 +399,13 @@ extern "C" void audioManagerLoadEditorSounds(AudioManagerImpl* self) {
 }
 
 // EVIDENCE: loads "SEQARC_DRIVING", the environment's and horn's sets and "SEQARC_CAR_<vehicle>", starts the environment's music (or, in the editor test drive, "AMBIENT"), loads CarAudio; the race's load calls it. Was func_0203d44c.
-extern "C" void audioManagerLoadRaceSounds(AudioManagerImpl* self, s32 env, s32 horn, s32 arg3) {
+extern "C" void audioManagerLoadRaceSounds(AudioManagerImpl* self, s32 env, s32 horn, s32 soundMode) {
     if (self->loadedSounds == 4) {
         carAudioLoad(carAudioGetInstance());
         return;
     }
 
-    soundSystem->setSoundMode(arg3);
+    soundSystem->setSoundMode(soundMode);
     SoundSystemBase* drv = soundSystem;
     SoundBankNames* banks = soundBankNamesGetInstance();
     drv->unloadAll();

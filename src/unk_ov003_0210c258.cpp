@@ -22,7 +22,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -32,14 +32,14 @@ DataShareConfirmScreen::DataShareConfirmScreen() : FrontEndMenuScreen(0x49) {}
 
 DataShareConfirmScreen::~DataShareConfirmScreen() {}
 
-void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
+void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* fonts = uiFactory;
     char msg[255];
     char name[100] = "PlayerNameHere";
     TextTable* t = textTable;
     formatString(msg, sizeof(msg), textTableGetText(t, textTableFindId(t, "NetConfirmTransferMsg")), unk_F0, name);
-    b.ptr->addNode(makeText(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
+    itemMenu_.ptr->addNode(makeText(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
 }
 
 void DataShareConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

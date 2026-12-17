@@ -40,24 +40,24 @@ struct PlayerCarView {
     u8 unk_088[0x2b4 - 0x88];
     s32 wheelAngle;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B4.
     fx32 bodyRoll;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B8.
-    void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
-    void setHubMatrix(int hubMatrixIndex, const MtxFx43* m);
+    void setWheel(int wheelIndex, const MtxFx43* wheelMatrix, u8 contact, s32 surface, s32 compression);
+    void setHubMatrix(int wheelIndex, const MtxFx43* hubMatrix);
 };
 
 extern "C" {
 extern VehicleConfig* vehicleConfig;
 extern RecordingManager* recordingManager;
 
-const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
-const char* raceSetupGetDifficultyName(RaceSetup* p);
-const char* raceSetupGetMedalName(RaceSetup* p, s32 n);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
+const char* raceSetupGetDifficultyName(RaceSetup* self);
+const char* raceSetupGetMedalName(RaceSetup* self, s32 n);
 void playerCarSetVisible(PlayerCar* car, int visible);
 }
 
-static inline const MtxFx43* Unk_0209f3d8_getMtx(CarRecording* r) { return &r->matrix; }
-static inline fx32 Unk_0209f3d8_getRx(CarRecording* r) { return r->wheelAngle; }
-static inline fx32 Unk_0209f3d8_getRy(CarRecording* r) { return r->steering; }
-static inline u32 Unk_0209f3d8_getW(CarRecording* r) { return r->wheelCompression; }
+static inline const MtxFx43* Unk_0209f3d8_getMtx(CarRecording* self) { return &self->matrix; }
+static inline fx32 Unk_0209f3d8_getRx(CarRecording* self) { return self->wheelAngle; }
+static inline fx32 Unk_0209f3d8_getRy(CarRecording* self) { return self->steering; }
+static inline u32 Unk_0209f3d8_getW(CarRecording* self) { return self->wheelCompression; }
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as src/unk_020a58ac.cpp has it.
 static inline int radToIdx(fx32 rad) {
@@ -93,7 +93,7 @@ struct GhostPlayer : Player {
     GhostPlayer(s32 a);
     virtual ~GhostPlayer();
     virtual void load();
-    virtual void setActive(u8 a);
+    virtual void setActive(u8 active_);
     virtual void start();
     virtual void reset();
     virtual void update(int a);
@@ -126,9 +126,9 @@ void GhostPlayer::load() {
     vehicleConfig->getWheels(vehicleName, &frontWheelPos, &rearWheelPos, &a, &b);
 }
 
-void GhostPlayer::setActive(u8 a) {
-    Player::setActive(a);
-    playerCarSetVisible(car, a);
+void GhostPlayer::setActive(u8 active_) {
+    Player::setActive(active_);
+    playerCarSetVisible(car, active_);
 }
 
 void GhostPlayer::update(int a) {

@@ -416,7 +416,7 @@ struct Menu : RefCounted {
 #include <nitro/codereset.h>
 #endif
 
-extern "C" s32 getTextWidth(Font* f, const char* s);
+extern "C" s32 getTextWidth(Font* self, const char* s);
 extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<NodeSprite>& glyphs,
                               fx32 x0, fx32 y0, int halign, int valign, fx32 width);
 

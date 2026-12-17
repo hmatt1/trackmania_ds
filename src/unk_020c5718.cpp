@@ -16,8 +16,8 @@
 struct EditorUi;
 extern "C" {
 extern EditorUi* editorUi;
-void editorUiBlinkMeter(EditorUi* p, int arg);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+void editorUiBlinkMeter(EditorUi* self, int arg);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -39,7 +39,7 @@ struct QuitSaveQueryScreen : MenuScreen {
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenCells();
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 // REVISIT: the string comes from an inline function: the ROM has it in a pool of its own (aligned, after the vtable),
@@ -61,9 +61,9 @@ void QuitSaveQueryScreen::update(int frames) {
     MenuScreen::update(frames);
 }
 
-void QuitSaveQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
-    b.ptr->addNode(makeTextByName(uiFactory, "ExitConfirm", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
+void QuitSaveQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory, "ExitConfirm", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }
 
 void QuitSaveQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {

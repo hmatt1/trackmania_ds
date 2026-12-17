@@ -19,7 +19,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+extern "C" TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                                        fx32 width);
 extern SoundSystemBase* soundSystem;
 

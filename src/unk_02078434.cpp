@@ -347,8 +347,8 @@ void TextureManager::waitForLoads() {
 // ======== ITCM ========
 #include <nitro/itcm_begin.h>
 
-extern "C" void loadQueuedTextures(TextureManager* p) {
-    if (p->loadQueue.size() != 0) {
+extern "C" void loadQueuedTextures(TextureManager* self) {
+    if (self->loadQueue.size() != 0) {
         s32 v = GX_GetVCount();
         if (v <= 240 && v >= 180) {
             GX_BeginLoadTex();
@@ -357,10 +357,10 @@ extern "C" void loadQueuedTextures(TextureManager* p) {
             // registers; the original's declarations are unknown.
             BOOL left = FALSE;
             u32 loaded = 0;
-            u32 n = p->loadQueue.size();
+            u32 n = self->loadQueue.size();
             for (u32 i = 0; i < n; i++) {
                 Texture* t;
-                TextureLoad* e = &p->loadQueue[i];
+                TextureLoad* e = &self->loadQueue[i];
                 if (e->pending != 0 && (t = e->texture) != 0) {
                     u32 param = t->texImageParam;
                     u32 fmt = (t->texImageParam & 0x1c000000) >> 26;
@@ -437,7 +437,7 @@ extern "C" void loadQueuedTextures(TextureManager* p) {
             GX_EndLoadTex();
             GX_EndLoadTexPltt();
             if (loaded == 0 || !left) {
-                p->loadQueue.clear();
+                self->loadQueue.clear();
             }
         }
     }

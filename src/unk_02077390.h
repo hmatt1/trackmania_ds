@@ -87,6 +87,6 @@ struct VisualParticle : Visual {
 
 // Returns a copy of e->system (src/unk_02077390.cpp); the ITCM particle drawing calls it.
 // EVIDENCE: returns the element's system. Was func_02077374.
-extern "C" RefPtr<ParticleSystem> visualParticleGetSystem(VisualParticle* e);
+extern "C" RefPtr<ParticleSystem> visualParticleGetSystem(VisualParticle* self);
 
 #endif

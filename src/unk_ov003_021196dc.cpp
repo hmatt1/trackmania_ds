@@ -61,22 +61,22 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 extern BackgroundFader* backgroundFader;
 
-TextNode* makeSubtitleByName(UiSpriteTable* p, const char* name);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // progression's records by number: a track, a block of an environment, a skin
-TrackShopEntry* getTrackShopEntry(Progression* s, s32 trackIndex);
-BlockShopEntry* getBlockShopEntry(Progression* s, s32 env, s32 i);
-SkinShopEntry* getSkinShopEntry(Progression* s, s32 skinIndex);
+TrackShopEntry* getTrackShopEntry(Progression* self, s32 trackIndex);
+BlockShopEntry* getBlockShopEntry(Progression* self, s32 env, s32 i);
+SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex);
 
 // menuState's functions (overlay 3, ARM)
-s32 menuStateGetEnvironment(MenuState* o);
+s32 menuStateGetEnvironment(MenuState* self);
 
 // backgroundFader's functions (overlay 3, ARM)
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----
@@ -94,7 +94,7 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
     ~ShopPurchaseConfirmScreen();
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
@@ -141,8 +141,8 @@ void ShopPurchaseConfirmScreen::updateScreen(int frames) {
     FrontEndMenuScreen::updateScreen(frames);
 }
 
-void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
+void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     const char* title;
     u16 price;
     Progression* s = progression;
@@ -157,9 +157,9 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         title = "EnvironmentRallyTitle";
         break;
     }
-    a.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
+    titleMenu_.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
     UiSpriteTable* m = uiSpriteTable;
-    a.ptr->addNode(
+    titleMenu_.ptr->addNode(
         makeSubtitleByName(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     price = 0;
     u32 kind = itemKind & 7;
@@ -173,7 +173,7 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     TextTable* t = textTable;
     char buf[100];
     formatString(buf, 100, textTableGetText(t, textTableFindId(t, "ShopConfirmPurchase")), unk_F0, price);
-    b.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
 }
 
 void ShopPurchaseConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

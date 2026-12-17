@@ -19,7 +19,7 @@
 
 extern "C" BOOL NNS_G2dGetUnpackedBGCharacterData(void* file, CharacterDataView** data);
 extern "C" BOOL NNS_G2dGetUnpackedCharacterPosInfo(void* file, void** info);
-extern "C" const char* textTableGetLanguageCode(TextTable* p);
+extern "C" const char* textTableGetLanguageCode(TextTable* self);
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>
@@ -170,16 +170,16 @@ void MapCharacters::freeFileData() {
     }
 }
 
-void MapCharacters::setCharSlot(int s, int a, int b) {
-    charSlots[s][a] = b;
-    slotChars[s][b] = a;
+void MapCharacters::setCharSlot(int engine, int charIndex, int slot) {
+    charSlots[engine][charIndex] = slot;
+    slotChars[engine][slot] = charIndex;
 }
 
-void MapCharacters::freeSlot(int s, int g) {
-    u16 v = slotChars[s][g];
+void MapCharacters::freeSlot(int engine, int slot) {
+    u16 v = slotChars[engine][slot];
     if (v != 0xffff) {
-        charSlots[s][v] = 0xffff;
-        slotChars[s][g] = 0xffff;
+        charSlots[engine][v] = 0xffff;
+        slotChars[engine][slot] = 0xffff;
     }
 }
 

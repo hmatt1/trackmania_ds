@@ -41,38 +41,38 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* name);
-MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
+MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void copyString(char* dst, const char* src);
 
 // the progression tables' (src/unk_020bc444.cpp)
 void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
-BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
+BOOL isLocked(Progression* self, s32 mode, s32 a, s32 b, s32 c);
 void getPuzzleMedalTargets(Progression* t, s32* a, s32* b, s32* c, s32 mode, s32 x, s32 y);
 void getPlatformMedalTargets(Progression* t, u32* a, u32* b, u32* c, s32 mode, s32 x, s32 y);
 
 // the names of the environments, difficulties and ghosts (src/unk_02093890.cpp)
 const char* getEnvironmentShortNameOf(s32 n);
-const char* raceSetupGetDifficultyNameOf(RaceSetup* p, s32 n);
-const char* raceSetupGetMedalName(RaceSetup* p, s32 n);
+const char* raceSetupGetDifficultyNameOf(RaceSetup* self, s32 n);
+const char* raceSetupGetMedalName(RaceSetup* self, s32 n);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetTrack(MenuState* o, s32 track);
-s32 menuStateGetDifficulty(MenuState* o);
-void menuStateSetDifficulty(MenuState* o, int difficulty);
-s32 menuStateGetEnvironment(MenuState* o);
-void menuStateSetEnvironment(MenuState* o, s32 environment);
-s32 menuStateGetRaceMode(MenuState* o);
-void menuStateSetRaceMode(MenuState* o, s32 raceMode);
-BOOL menuStateGetMainMenuItem(MenuState* o);
-void menuStateSetMainMenuItem(MenuState* o, int mainMenuItem);
+void menuStateSetTrack(MenuState* self, s32 track);
+s32 menuStateGetDifficulty(MenuState* self);
+void menuStateSetDifficulty(MenuState* self, int difficulty);
+s32 menuStateGetEnvironment(MenuState* self);
+void menuStateSetEnvironment(MenuState* self, s32 environment);
+s32 menuStateGetRaceMode(MenuState* self);
+void menuStateSetRaceMode(MenuState* self, s32 raceMode);
+BOOL menuStateGetMainMenuItem(MenuState* self);
+void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2(const char* s);
@@ -87,7 +87,7 @@ void messageScreenShowTitle(int showTitle);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 
 // this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
 // src/unk_ov003_0210c80c.cpp, call them)
@@ -142,7 +142,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual ~ChallengeSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual void onLButton();
@@ -157,7 +157,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void showPurchaseRequiredMessage(u32 text, int i);
     virtual void showLockedMessage();
 
-    void makeMedalNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void makeMedalNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     void formatTime(fx32 time, char* buf);
     s32 readGhostTime(s32 env, s32 diff, int i, s32 kind);
     void readChallengeTimes();
@@ -287,26 +287,26 @@ BOOL ChallengeSelectScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
+void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiSpriteTable* c = uiSpriteTable;
-    b.ptr->addNode(makeLButton(c, 0));
-    b.ptr->addNode(makeRButton(c, 0));
+    itemMenu_.ptr->addNode(makeLButton(c, 0));
+    itemMenu_.ptr->addNode(makeRButton(c, 0));
     MenuState* o = menuState;
     // the table read into a local before each call, as the ROM loads it (passed as is it was loaded after the call)
     UiSpriteTable* c2 = uiSpriteTable;
     Unk_Ptr<MenuNode> title = makeFittedTextByName(c2, titleTextName());
     title->setPos(FX32_CONST(247), FX32_CONST(56));
-    a.ptr->addNode(toNodePtr(title.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(title.ptr));
     UiSpriteTable* c3 = uiSpriteTable;
-    a.ptr->addNode(makeSubtitleByName(c3, difficultyTextName()));
+    titleMenu_.ptr->addNode(makeSubtitleByName(c3, difficultyTextName()));
     SaveTables* q = saveTables;
     ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
-    drawMedalCounts(this, b, rec->getMedalCount(2, menuStateGetRaceMode(o)),
+    drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, menuStateGetRaceMode(o)),
                         rec->getMedalCount(1, menuStateGetRaceMode(o)), rec->getMedalCount(0, menuStateGetRaceMode(o)),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
     readChallengeTimes();
-    makeMedalNodes(a, b);
+    makeMedalNodes(titleMenu_, itemMenu_);
 }
 
 void ChallengeSelectScreen::onSelectionChanged(int itemIndex) {
@@ -782,9 +782,9 @@ void ChallengeSelectScreen::formatTime(fx32 time, char* buf) {
     }
 }
 
-// EVIDENCE: makes the four medal sprites (entries 0x87, 0x86, 0x85, 0xa0) and their time texts in menu a. Was
+// EVIDENCE: makes the four medal sprites (entries 0x87, 0x86, 0x85, 0xa0) and their time texts in titleMenu_. Was
 //   func_02101a04.
-void ChallengeSelectScreen::makeMedalNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void ChallengeSelectScreen::makeMedalNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     // REVISIT: a struct of one only for the stack slot (after the assignments' temporaries, as in the ROM); as a
     // plain local the pointer took the slot before them. What the original had is not known.
     struct { UiFactory* p; } m;
@@ -799,21 +799,21 @@ void ChallengeSelectScreen::makeMedalNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         y = challengeMedalPos.y;
     }
     goldIcon = makeEntryNode(m.p, 0x87, Unk_Vec2(x, y));
-    a.ptr->addNode(goldIcon);
+    titleMenu_.ptr->addNode(goldIcon);
     goldText = makeText(m.p, "", x + FX32_CONST(24), y - 0x4fff, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(toNodePtr(goldText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(goldText.ptr));
     silverIcon = makeEntryNode(m.p, 0x86, Unk_Vec2(x, y + FX32_CONST(25)));
-    a.ptr->addNode(silverIcon);
+    titleMenu_.ptr->addNode(silverIcon);
     silverText = makeText(m.p, "", x + FX32_CONST(24), y + 0x14001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(toNodePtr(silverText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(silverText.ptr));
     bronzeIcon = makeEntryNode(m.p, 0x85, Unk_Vec2(x, y + FX32_CONST(50)));
-    a.ptr->addNode(bronzeIcon);
+    titleMenu_.ptr->addNode(bronzeIcon);
     bronzeText = makeText(m.p, "", x + FX32_CONST(24), y + 0x2d001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(toNodePtr(bronzeText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(bronzeText.ptr));
     bestIcon = makeEntryNode(m.p, 0xa0, Unk_Vec2(x, y + FX32_CONST(56)));
-    a.ptr->addNode(bestIcon);
+    titleMenu_.ptr->addNode(bestIcon);
     bestText = makeText(m.p, "", x + FX32_CONST(24), y + 0x46001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(toNodePtr(bestText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(bestText.ptr));
 }
 
 // The race screen (the top background by the environment).

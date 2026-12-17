@@ -24,7 +24,7 @@ extern "C" {
 extern MenuState* menuState;
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetMainMenuItem(MenuState* o, int mainMenuItem);
+void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
 }
 
 // ---- the unit ----

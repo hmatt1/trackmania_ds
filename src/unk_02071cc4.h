@@ -43,10 +43,10 @@ struct MapCharacters : FileResource<MapNames> {
     BOOL loadFromMemory(void* data);
     // EVIDENCE: on screen s, forgets slot g's character (both tables back to 0xffff); charAreaRelease and
     //   charAreaFlushReleases call it when a slot's last user goes. Was func_02071868.
-    void freeSlot(int s, int g);
+    void freeSlot(int engine, int slot);
     // EVIDENCE: on screen s, character a is in slot b (charSlots[s][a] = b, slotChars[s][b] = a); charAreaAdd calls it
     //   after taking slot b for character a. Was func_02071898.
-    void setCharSlot(int s, int a, int b);
+    void setCharSlot(int engine, int charIndex, int slot);
 };
 
 #endif

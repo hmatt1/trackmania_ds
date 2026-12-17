@@ -14,11 +14,11 @@
 
 struct CardBackupBase;
 extern "C" {
-u32 savedTrackSlotsFind(SaveTable* p, u8 a);
-u16 savedTrackSlotsGetSize(SaveTable* p, u8 a);
-void savedTrackSlotsClear(SaveTable* p, u8 a);
-u32 savedTrackSlotsSet(SaveTable* p, u8 a, u16 n);
-u32 savedTrackSlotsCount(SaveTable* p);
+u32 savedTrackSlotsFind(SaveTable* self, u8 a);
+u16 savedTrackSlotsGetSize(SaveTable* self, u8 a);
+void savedTrackSlotsClear(SaveTable* self, u8 a);
+u32 savedTrackSlotsSet(SaveTable* self, u8 a, u16 n);
+u32 savedTrackSlotsCount(SaveTable* self);
 }
 
 // ---- the unit ----

@@ -17,42 +17,42 @@ ObjVramAllocator::~ObjVramAllocator() {
 
 // EVIDENCE: the graphics manager calls it for HW_OBJ_VRAM (engine 0) and HW_DB_OBJ_VRAM (1) with the OBJ
 //   VRAM size: one u16 per 32-byte unit, all free (0xf000). Was func_0207a600.
-void objVramInit(ObjVramAllocator* p, void* vram, u32 size, int engine) {
+void objVramInit(ObjVramAllocator* self, void* vram, u32 size, int engine) {
     if (size != 0) {
-        p->unitCount = size >> 5;
-        p->units = new u16[p->unitCount];
-        p->engine = engine;
-        if (p->units != 0) {
+        self->unitCount = size >> 5;
+        self->units = new u16[self->unitCount];
+        self->engine = engine;
+        if (self->units != 0) {
             u32 i;
-            for (i = 0; i < p->unitCount; i++) {
-                p->units[i] = 0xf000;
+            for (i = 0; i < self->unitCount; i++) {
+                self->units[i] = 0xf000;
             }
-            p->freeUnits = p->unitCount;
+            self->freeUnits = self->unitCount;
         }
     }
 }
 
 // EVIDENCE: deletes the unit map (the graphics manager, before setting a new display mode). Was
 //   func_0207a5f0.
-void objVramRelease(ObjVramAllocator* p) {
-    delete[] p->units;
-    p->units = 0;
+void objVramRelease(ObjVramAllocator* self) {
+    delete[] self->units;
+    self->units = 0;
 }
 
 // EVIDENCE: the first run of count free units (count scaled by objCharShift), marked used; its index or 0xffff.
 //   Visual2dSpriteContextFast takes its sprite's tiles with it. Was func_0207a4f8.
-u16 objVramAlloc(ObjVramAllocator* p, u32 count) {
-    u16* map = p->units;
+u16 objVramAlloc(ObjVramAllocator* self, u32 count) {
+    u16* map = self->units;
     if (map == 0 || count == 0) {
         return 0xffff;
     }
-    u32 mode = objCharShift[p->engine & 1];
+    u32 mode = objCharShift[self->engine & 1];
     if (mode == 1 && count > 1) {
         count = (count >> 1) + (count & 1);
     } else if (mode == 2 && count > 2) {
         count = (count & 1) + ((count >> 2) + ((count >> 1) & 1));
     }
-    for (u32 i = 0; i < p->unitCount; i++) {
+    for (u32 i = 0; i < self->unitCount; i++) {
         u16 v = map[i];
         if (v < 0xfff) {
             i = i + v - 1;
@@ -61,11 +61,11 @@ u16 objVramAlloc(ObjVramAllocator* p, u32 count) {
             // compiler shares the address with v's load and computes it before the v < 0xfff test, the ROM after.
             // Also j declared before r, and r++ before j++, for the ROM's registers. What the original wrote is not
             // known (an iterator over the units?).
-            u16* q = &p->units[i];
+            u16* q = &self->units[i];
             if (v == 0xf000) {
                 BOOL ok = TRUE;
                 u32 j = 0;
-                u16* r = &p->units[i];
+                u16* r = &self->units[i];
                 for (; j < count; r++, j++) {
                     if (*r != 0xf000) {
                         ok = FALSE;
@@ -74,9 +74,9 @@ u16 objVramAlloc(ObjVramAllocator* p, u32 count) {
                 if (ok) {
                     *q = count;
                     for (u32 j = 1; j < count; j++) {
-                        p->units[i + j] = 0xfffe;
+                        self->units[i + j] = 0xfffe;
                     }
-                    p->freeUnits -= count;
+                    self->freeUnits -= count;
                     return i;
                 }
             }
@@ -86,12 +86,12 @@ u16 objVramAlloc(ObjVramAllocator* p, u32 count) {
 }
 
 // EVIDENCE: marks block unitIndex's units free again (Visual2dSpriteContextFast::freeVram). Was func_0207a4c0.
-void objVramFree(ObjVramAllocator* p, u32 unitIndex) {
+void objVramFree(ObjVramAllocator* self, u32 unitIndex) {
     if (unitIndex != 0xffff) {
-        u16 n = p->units[unitIndex];
+        u16 n = self->units[unitIndex];
         for (int j = unitIndex; j < unitIndex + n; j++) {
-            p->units[j] = 0xf000;
+            self->units[j] = 0xf000;
         }
-        p->freeUnits += n;
+        self->freeUnits += n;
     }
 }

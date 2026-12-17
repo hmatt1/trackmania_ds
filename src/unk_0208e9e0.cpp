@@ -3,9 +3,9 @@
 // In the next object (from 0x02090c14): 0x020910a4 gives font i of uiFactory, 0x02091090 entry i of a table of
 // 16-byte entries (unk_04: a width), 0x02090de8 makes a node of a kind at a position with an id and keys.
 extern "C" {
-Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
-MenuNode* makeButton(UiFactory* m, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
+Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
+MenuNode* makeButton(UiFactory* self, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
 }
 
 // REVISIT: 0x0208f868 makes the counted pointer to the node from a text node's (Unk_ptrFrom in src/unk_0208a960.h); it

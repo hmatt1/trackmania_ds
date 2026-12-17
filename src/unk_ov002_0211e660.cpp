@@ -17,7 +17,7 @@ struct WorldSoundsBase {
     virtual void setListenerFromCamera() = 0;
     virtual void playAtXyz() = 0;
     virtual void playAtMatrix() = 0;
-    virtual void playAt(const NameId<SoundNames>& sample, const VecFx32* pos, s32 minDist, s32 maxDist,
+    virtual void playAt(const NameId<SoundNames>& name, const VecFx32* pos, s32 minDistance, s32 maxDistance,
                      BOOL loop) = 0;
 };
 

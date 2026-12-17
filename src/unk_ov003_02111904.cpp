@@ -47,24 +47,24 @@ extern "C" {
 extern BackgroundFader* backgroundFader;
 
 // the cross-fader's (overlay 3, ARM)
-void updateBackgroundFades(BackgroundFader* o);
-void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);
-void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
+void updateBackgroundFades(BackgroundFader* self);
+void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 
 // the music (src/unk_0203d16c.cpp): plays a track, fading over the time given.
 void audioManagerPlayMusic(AudioManager* p, s32 track, fx32 fadeSeconds);
 void audioManagerUpdate(AudioManager* p);
 
-MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
-void makeLinkIcon(FrontEndScreen* p);
-void frontEndCyclePalette(FrontEndScreen* p);
-void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void makeLinkIcon(FrontEndScreen* self);
+void frontEndCyclePalette(FrontEndScreen* self);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -267,18 +267,18 @@ void FrontEndScreen::leave(int nextState) {
     graphicsManager->releaseAllMaps();
 }
 
-void FrontEndScreen::goTo(s32 nextScreen_, int b, int c, int d, u8 e) {
-    if (b == 2) {
+void FrontEndScreen::goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, u8 slideMenusOut) {
+    if (fade == 2) {
         brightnessFadeToWhite(brightnessFade, 63, 63, 246);
-    } else if (b == 1) {
+    } else if (fade == 1) {
         brightnessFadeToBlack(brightnessFade, 63, 63, 246);
     }
-    if (e) {
+    if (slideMenusOut) {
         titleMenu.ptr->slideOut(12);
         itemMenu.ptr->slideOut(12);
     }
     nextScreen = nextScreen_;
-    nextHow = d;
+    nextHow = how;
     leaving = 1;
 }
 
@@ -286,34 +286,34 @@ void FrontEndScreen::goTo(s32 nextScreen_, int b, int c, int d, u8 e) {
 // EVIDENCE: makeLinkIcon: makes the wireless link icon's sprite node (linkIcon) at linkIconPos in one of the two menus
 //   (FrontEndScreen::update sets its cell to base + networkLink->getLinkLevel()), called by load/enter right after
 //   makeMenus. Was makeBackButton (F5), func_ov003_02111ccc.
-void makeLinkIcon(FrontEndScreen* p) {
+void makeLinkIcon(FrontEndScreen* self) {
     UiFactory* m = uiFactory;
     NetworkLink* n = networkLink;
-    if (n->isConnected() || p->linkIconAlways) {
+    if (n->isConnected() || self->linkIconAlways) {
         u32 kind;
         if (n->useWifi != 0) {
-            if (p->unk_2E != 0) {
+            if (self->unk_2E != 0) {
                 kind = 15;
             } else {
                 kind = 11;
             }
-        } else if (p->unk_2E != 0) {
+        } else if (self->unk_2E != 0) {
             kind = 7;
         } else {
             kind = 3;
         }
-        p->linkIcon = makeEntryNode(m, kind, p->linkIconPos);
-        if (p->linkIconInItemMenu != 0) {
-            p->itemMenu.ptr->addNode(p->linkIcon);
+        self->linkIcon = makeEntryNode(m, kind, self->linkIconPos);
+        if (self->linkIconInItemMenu != 0) {
+            self->itemMenu.ptr->addNode(self->linkIcon);
         } else {
-            p->titleMenu.ptr->addNode(p->linkIcon);
+            self->titleMenu.ptr->addNode(self->linkIcon);
         }
-        p->linkIconCell = getSpriteEntry(m, kind)->selectedCell;
+        self->linkIconCell = getSpriteEntry(m, kind)->selectedCell;
     }
-    if (p->hasWaitIcon) {
-        p->waitIcon = makeEntryNode(m, 0xa1, Unk_Vec2(FX32_CONST(116), FX32_CONST(163)));
-        p->itemMenu.ptr->addNode(p->waitIcon);
-        p->waitIcon.ptr->setVisible(p->waitIconVisible);
+    if (self->hasWaitIcon) {
+        self->waitIcon = makeEntryNode(m, 0xa1, Unk_Vec2(FX32_CONST(116), FX32_CONST(163)));
+        self->itemMenu.ptr->addNode(self->waitIcon);
+        self->waitIcon.ptr->setVisible(self->waitIconVisible);
     }
 }
 
@@ -342,40 +342,40 @@ void FrontEndScreen::cycleTopBackground() {
 // EVIDENCE: drawMedalCounts: the callers (challenge, difficulty, environment, statistics and profile screens) pass
 //   the profile record's getMedalCount(2..0, mode) (its medal counts, unk_5C), each drawn as "%d" after one of the
 //   sprites 0x85..0x87. Was func_ov003_02111978.
-void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos) {
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos) {
     char buf[4];
     UiFactory* m = uiFactory;
     fx32 px = pos->x;
     fx32 py = pos->y;
-    b.ptr->addNode(makeEntryNode(m, 0x85, Unk_Vec2(px, py)));
+    menu.ptr->addNode(makeEntryNode(m, 0x85, Unk_Vec2(px, py)));
     formatString(buf, 4, "%d", x);
     Unk_Ptr<TextNode> t = makeText(m, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos(px - t.ptr->size.x - FX32_CONST(2), py - 0x4fff);
-    b.ptr->addNode(toNodePtr(t.ptr));
-    b.ptr->addNode(makeEntryNode(m, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
+    menu.ptr->addNode(toNodePtr(t.ptr));
+    menu.ptr->addNode(makeEntryNode(m, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
     formatString(buf, 4, "%d", y);
     t = makeText(m, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(43) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
-    b.ptr->addNode(toNodePtr(t.ptr));
-    b.ptr->addNode(makeEntryNode(m, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
+    menu.ptr->addNode(toNodePtr(t.ptr));
+    menu.ptr->addNode(makeEntryNode(m, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
     formatString(buf, 4, "%d", z);
     t = makeText(m, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(86) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
-    b.ptr->addNode(toNodePtr(t.ptr));
+    menu.ptr->addNode(toNodePtr(t.ptr));
 }
 
 // Every fourth call steps the cycle (paletteStep, 0..15) and writes three of its colours to the sub screen's OBJ palette
 // (as the main module's cyclePalette, which can also choose the main screen's).
 // EVIDENCE: the overlay's copy of cyclePalette (src/unk_020b8b00.cpp) on the sub screen's OBJ palette; the front-end
 //   screens call it each frame. Was func_ov003_02111908.
-void frontEndCyclePalette(FrontEndScreen* p) {
-    p->paletteTimer++;
-    if (p->paletteTimer >= 4) {
-        p->paletteStep++;
-        if (p->paletteStep >= 16) {
-            p->paletteStep = 0;
+void frontEndCyclePalette(FrontEndScreen* self) {
+    self->paletteTimer++;
+    if (self->paletteTimer >= 4) {
+        self->paletteStep++;
+        if (self->paletteStep >= 16) {
+            self->paletteStep = 0;
         }
-        s32 a = p->paletteStep;
+        s32 a = self->paletteStep;
         s32 b = a;
         for (int i = 0; i < 3; i++) {
             if (--a < 0) {
@@ -387,8 +387,8 @@ void frontEndCyclePalette(FrontEndScreen* p) {
         }
         u16* pal = (u16*)0x5000600;
         pal[0xda / 2] = frontEndCycleColors[b];
-        pal[0xdc / 2] = frontEndCycleColors[p->paletteStep];
+        pal[0xdc / 2] = frontEndCycleColors[self->paletteStep];
         pal[0xde / 2] = frontEndCycleColors[a];
-        p->paletteTimer = 0;
+        self->paletteTimer = 0;
     }
 }

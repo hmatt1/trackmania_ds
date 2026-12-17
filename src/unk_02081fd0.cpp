@@ -169,7 +169,7 @@ struct Visual2dSpriteContextFast : VisualContext {
     u8 paletteLoaded : 1;  // EVIDENCE: this context copied the screen's OBJ palette (the destructor clears the screen's flag). Was unk_4B_0.
     Visual2dSprite* sprite;  // EVIDENCE: the Visual2dSprite it draws (the constructor's second argument). Was unk_4C.
 
-    Visual2dSpriteContextFast(void* a, void* b);
+    Visual2dSpriteContextFast(void* cellsName, void* sprite_);
     virtual ~Visual2dSpriteContextFast();
     void drawSprite();
     void drawCell();
@@ -283,10 +283,10 @@ extern "C" void getFirstVramTransfer(void** a, void** b, u32* c) {
     }
 }
 
-Visual2dSpriteContextFast::Visual2dSpriteContextFast(void* a, void* b)
+Visual2dSpriteContextFast::Visual2dSpriteContextFast(void* cellsName, void* sprite_)
     : animation(0), cells(0), chars(0), palette(0), cellAnimation(0), lastX(-1), lastY(-1), vramOffset(-1), firstOam(0xffff),
       oamCount(0xffff), shownCell(0xffff), shownSequence(0xffff), transferredCell(0xffff), vramTiles(0), lastPaletteOffset(0xff), lastFlip(0xff), paletteLoaded(0),
-      sprite((Visual2dSprite*)b) {
+      sprite((Visual2dSprite*)sprite_) {
     loadPalette();
     loadChars();
     loadCells();

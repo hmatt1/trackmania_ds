@@ -78,7 +78,7 @@ struct VisualParticle : Visual {
     static void operator delete(void* p, size_t size) { poolFree(&particlePool, p, size, size); }
 };
 
-extern "C" void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
+extern "C" void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
 
 // ---- the unit ----
 

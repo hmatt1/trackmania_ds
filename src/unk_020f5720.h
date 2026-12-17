@@ -238,20 +238,20 @@ struct FileLoadRequestList {
         count++;
         return true;
     }
-    FileLoadRequestIter erase(s16 i) {
-        slots.entries[i].~FileLoadRequest();
+    FileLoadRequestIter erase(s16 slot) {
+        slots.entries[slot].~FileLoadRequest();
         if (freeSlot == -1) {
-            freeSlot = i;
+            freeSlot = slot;
             slots.next[tail] = freeSlot;
         }
-        if (i == tail && count > 1) {
-            tail = slots.prev[i];
+        if (slot == tail && count > 1) {
+            tail = slots.prev[slot];
         }
-        s16 prev = slots.prev[i];
-        s16 next = slots.next[i];
-        slots.prev[i] = -1;
-        slots.next[i] = -1;
-        if (i == head) {
+        s16 prev = slots.prev[slot];
+        s16 next = slots.next[slot];
+        slots.prev[slot] = -1;
+        slots.next[slot] = -1;
+        if (slot == head) {
             head = next;
             if (head == -1) {
                 head = freeSlot;
@@ -378,20 +378,20 @@ struct FileLoadStatusList {
         count++;
         return true;
     }
-    FileLoadStatusIter erase(s16 i) {
-        slots.entries[i].~FileLoadStatus();
+    FileLoadStatusIter erase(s16 slot) {
+        slots.entries[slot].~FileLoadStatus();
         if (freeSlot == -1) {
-            freeSlot = i;
+            freeSlot = slot;
             slots.next[tail] = freeSlot;
         }
-        if (i == tail && count > 1) {
-            tail = slots.prev[i];
+        if (slot == tail && count > 1) {
+            tail = slots.prev[slot];
         }
-        s16 prev = slots.prev[i];
-        s16 next = slots.next[i];
-        slots.prev[i] = -1;
-        slots.next[i] = -1;
-        if (i == head) {
+        s16 prev = slots.prev[slot];
+        s16 next = slots.next[slot];
+        slots.prev[slot] = -1;
+        slots.next[slot] = -1;
+        if (slot == head) {
             head = next;
             if (head == -1) {
                 head = freeSlot;

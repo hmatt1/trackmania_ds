@@ -26,10 +26,10 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -45,7 +45,7 @@ struct NetworkWarningScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 // the text's height
@@ -53,12 +53,12 @@ static const fx32 s_ys[1] = {FX32_CONST(82)};
 
 NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), continueScreen(0x41), playerMask(0) {}
 
-void NetworkWarningScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkWarningScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiSpriteTable* t = uiSpriteTable;
-    a.ptr->addNode(makeFittedTextByName(t, "NetworkWarningTitle"));
-    b.ptr->addNode(makeBButton(t, 0x19));
-    b.ptr->addNode(makeAButton(t, 0x17));
-    b.ptr->addNode(makeTextByName(uiFactory, "NetWarning", FX32_CONST(128), s_ys[0], 1, 1, 0,
+    titleMenu_.ptr->addNode(makeFittedTextByName(t, "NetworkWarningTitle"));
+    itemMenu_.ptr->addNode(makeBButton(t, 0x19));
+    itemMenu_.ptr->addNode(makeAButton(t, 0x17));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory, "NetWarning", FX32_CONST(128), s_ys[0], 1, 1, 0,
                                        FX32_CONST(252)));
 }
 

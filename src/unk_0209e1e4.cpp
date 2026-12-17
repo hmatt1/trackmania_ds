@@ -47,7 +47,7 @@ struct PlayerCarWheelsView {
     s32 bodyRoll;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B8.
 };
 
-extern "C" RowMtx43* getPlayerCarMatrix(PlayerView* p);
+extern "C" RowMtx43* getPlayerCarMatrix(PlayerView* self);
 
 typedef FxVec3 V;
 

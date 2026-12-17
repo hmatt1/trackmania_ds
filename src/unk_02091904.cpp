@@ -38,110 +38,110 @@ extern "C" {
 
 // Moves the brightness of each screen by its step towards its target and sets it.
 // EVIDENCE: as above; the state machine calls it once a frame (src/unk_0204288c.cpp). Was func_02091a74.
-void brightnessFadeUpdate(BrightnessFade* p) {
-    if (p->fading) {
-        p->mainBrightness += p->mainStep;
-        if (p->mainStep > 0) {
-            if (p->mainBrightness > p->mainTarget) {
-                p->mainBrightness = p->mainTarget;
+void brightnessFadeUpdate(BrightnessFade* self) {
+    if (self->fading) {
+        self->mainBrightness += self->mainStep;
+        if (self->mainStep > 0) {
+            if (self->mainBrightness > self->mainTarget) {
+                self->mainBrightness = self->mainTarget;
             }
         } else {
-            if (p->mainBrightness < p->mainTarget) {
-                p->mainBrightness = p->mainTarget;
+            if (self->mainBrightness < self->mainTarget) {
+                self->mainBrightness = self->mainTarget;
             }
         }
-        p->subBrightness += p->subStep;
-        if (p->subStep > 0) {
-            if (p->subBrightness > p->subTarget) {
-                p->subBrightness = p->subTarget;
+        self->subBrightness += self->subStep;
+        if (self->subStep > 0) {
+            if (self->subBrightness > self->subTarget) {
+                self->subBrightness = self->subTarget;
             }
         } else {
-            if (p->subBrightness < p->subTarget) {
-                p->subBrightness = p->subTarget;
+            if (self->subBrightness < self->subTarget) {
+                self->subBrightness = self->subTarget;
             }
         }
-        if (!p->unk_1C) {
+        if (!self->unk_1C) {
             GraphicsManagerBase* g = graphicsManager;
-            if (p->mainPlanes) {
-                g->setBrightness(p->mainPlanes, p->mainBrightness, FALSE);
+            if (self->mainPlanes) {
+                g->setBrightness(self->mainPlanes, self->mainBrightness, FALSE);
             }
-            if (p->subPlanes) {
-                g->setBrightness(p->subPlanes, p->subBrightness, TRUE);
+            if (self->subPlanes) {
+                g->setBrightness(self->subPlanes, self->subBrightness, TRUE);
             }
         }
     }
-    p->fading = p->mainBrightness != p->mainTarget || p->subBrightness != p->subTarget;
+    self->fading = self->mainBrightness != self->mainTarget || self->subBrightness != self->subTarget;
 }
 
 // Fades both screens to 0, 0x1000 and -0x0fff, and both to one target.
 // EVIDENCE: starts a fade of both screens to brightness 0 (no change). Was func_02091a58.
-void brightnessFadeToNormal(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step) {
-    brightnessFadeStart(p, 0, 0, mainPlanes, subPlanes, step, step);
+void brightnessFadeToNormal(BrightnessFade* self, u8 mainPlanes, u8 subPlanes, s32 step) {
+    brightnessFadeStart(self, 0, 0, mainPlanes, subPlanes, step, step);
 }
 
 // EVIDENCE: starts a fade of both screens to -0x0fff (G2_SetBlendBrightness -15: darker). Was func_02091a38.
-void brightnessFadeToBlack(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step) {
-    brightnessFadeStart(p, -0xfff, -0xfff, mainPlanes, subPlanes, step, step);
+void brightnessFadeToBlack(BrightnessFade* self, u8 mainPlanes, u8 subPlanes, s32 step) {
+    brightnessFadeStart(self, -0xfff, -0xfff, mainPlanes, subPlanes, step, step);
 }
 
 // EVIDENCE: starts a fade of both screens to 0x1000 (G2_SetBlendBrightness 16: white); the screens call it
 //   before they switch state. Was func_02091a18.
-void brightnessFadeToWhite(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step) {
-    brightnessFadeStart(p, 0x1000, 0x1000, mainPlanes, subPlanes, step, step);
+void brightnessFadeToWhite(BrightnessFade* self, u8 mainPlanes, u8 subPlanes, s32 step) {
+    brightnessFadeStart(self, 0x1000, 0x1000, mainPlanes, subPlanes, step, step);
 }
 
 // EVIDENCE: starts a fade of both screens to target. Was func_020919fc.
-void brightnessFadeTo(BrightnessFade* p, s32 target, u8 mainPlanes, u8 subPlanes, s32 step) {
-    brightnessFadeStart(p, target, target, mainPlanes, subPlanes, step, step);
+void brightnessFadeTo(BrightnessFade* self, s32 target, u8 mainPlanes, u8 subPlanes, s32 step) {
+    brightnessFadeStart(self, target, target, mainPlanes, subPlanes, step, step);
 }
 
 // Starts a fade of each screen to its target; the step's sign is taken from the direction.
 // EVIDENCE: as above. Was func_02091954.
-void brightnessFadeStart(BrightnessFade* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes, s32 mainStep, s32 subStep) {
-    if (p->mainBrightness != main || p->mainPlanes != mainPlanes) {
-        p->mainTarget = main;
-        p->mainPlanes = mainPlanes;
-        p->mainStep = mainStep;
-        if (p->mainTarget < p->mainBrightness) {
-            p->mainStep *= -1;
+void brightnessFadeStart(BrightnessFade* self, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes, s32 mainStep, s32 subStep) {
+    if (self->mainBrightness != main || self->mainPlanes != mainPlanes) {
+        self->mainTarget = main;
+        self->mainPlanes = mainPlanes;
+        self->mainStep = mainStep;
+        if (self->mainTarget < self->mainBrightness) {
+            self->mainStep *= -1;
         }
-        p->fading = 1;
+        self->fading = 1;
     } else {
-        p->mainTarget = main;
-        p->mainStep = mainStep;
-        if (p->mainTarget < p->mainBrightness) {
-            p->mainStep *= -1;
+        self->mainTarget = main;
+        self->mainStep = mainStep;
+        if (self->mainTarget < self->mainBrightness) {
+            self->mainStep *= -1;
         }
     }
-    if (p->subBrightness != sub || p->subPlanes != subPlanes) {
-        p->subTarget = sub;
-        p->subPlanes = subPlanes;
-        p->subStep = subStep;
-        if (p->subTarget < p->subBrightness) {
-            p->subStep *= -1;
+    if (self->subBrightness != sub || self->subPlanes != subPlanes) {
+        self->subTarget = sub;
+        self->subPlanes = subPlanes;
+        self->subStep = subStep;
+        if (self->subTarget < self->subBrightness) {
+            self->subStep *= -1;
         }
-        p->fading = 1;
+        self->fading = 1;
     } else {
-        p->subTarget = sub;
-        p->subStep = subStep;
-        if (p->subTarget < p->subBrightness) {
-            p->subStep *= -1;
+        self->subTarget = sub;
+        self->subStep = subStep;
+        if (self->subTarget < self->subBrightness) {
+            self->subStep *= -1;
         }
     }
 }
 
 // Sets the brightness of each screen at once.
 // EVIDENCE: as above. Was func_02091904.
-void brightnessFadeSet(BrightnessFade* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes) {
-    p->mainPlanes = mainPlanes;
-    p->subPlanes = subPlanes;
-    p->mainStep = 0;
-    p->subStep = 0;
-    p->mainBrightness = main;
-    p->subBrightness = sub;
-    p->mainTarget = main;
-    p->subTarget = sub;
-    p->fading = 0;
+void brightnessFadeSet(BrightnessFade* self, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes) {
+    self->mainPlanes = mainPlanes;
+    self->subPlanes = subPlanes;
+    self->mainStep = 0;
+    self->subStep = 0;
+    self->mainBrightness = main;
+    self->subBrightness = sub;
+    self->mainTarget = main;
+    self->subTarget = sub;
+    self->fading = 0;
     GraphicsManagerBase* g = graphicsManager;
     g->setBrightness(mainPlanes, main, FALSE);
     g->setBrightness(subPlanes, sub, TRUE);

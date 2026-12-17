@@ -91,19 +91,19 @@ struct MessageQueue {
         l->slots.next = 0;
     }
     s16 findFree(int skip);  // EVIDENCE: the first entry with no previous and no next, other than skip. Was func_020685f8.
-    MessageQueueIter erase(s16 i) {
+    MessageQueueIter erase(s16 slot) {
         if (freeSlot == -1) {
-            freeSlot = i;
+            freeSlot = slot;
             slots.next[tail] = freeSlot;
         }
-        if (i == tail && count > 1) {
-            tail = slots.prev[i];
+        if (slot == tail && count > 1) {
+            tail = slots.prev[slot];
         }
-        s16 prev = slots.prev[i];
-        s16 next = slots.next[i];
-        slots.prev[i] = -1;
-        slots.next[i] = -1;
-        if (i == head) {
+        s16 prev = slots.prev[slot];
+        s16 next = slots.next[slot];
+        slots.prev[slot] = -1;
+        slots.next[slot] = -1;
+        if (slot == head) {
             head = next;
             if (head == -1) {
                 head = freeSlot;
@@ -349,7 +349,7 @@ struct WirelessLayer : WirelessLayerBase {
     virtual s32 getLinkLevel();
     virtual BOOL getParentName(int peerIndex, char* buf, u32 size);
     virtual u32 getParentUserData(int peerIndex, void* buf, u32 size);
-    virtual BOOL selectParent(int i);
+    virtual BOOL selectParent(int peerIndex);
     virtual int getOtherPlayerCount();
     virtual u32 takeDisconnectedMask();
     virtual void updateGameInfo(u32 v);
@@ -2433,20 +2433,20 @@ void WirelessLayer::updateGameInfo(u32 v) {
     WM_SetGameInfo(setGameInfoCallback, (u16*)&localGameInfo, 0x60, currentGgid, wmTgid, 1);
 }
 
-BOOL WirelessLayer::selectParent(int i) {
-    if (peers[i].present == 0 || peers[i].gameState == 1) {
+BOOL WirelessLayer::selectParent(int peerIndex) {
+    if (peers[peerIndex].present == 0 || peers[peerIndex].gameState == 1) {
         return FALSE;
     }
     {
         if (sessionFlags.downloadPlay) {
-            if (!MB_FakeReadParentBssDesc((u16)i, &parentBssDesc, (u16)parentMpSize, (u16)childMpSize, FALSE, FALSE)) {
+            if (!MB_FakeReadParentBssDesc((u16)peerIndex, &parentBssDesc, (u16)parentMpSize, (u16)childMpSize, FALSE, FALSE)) {
                 return FALSE;
             }
-            selectedParent = i;
+            selectedParent = peerIndex;
             MB_FakeEndScan();
         } else {
-            selectedParent = i;
-            MI_CpuCopy8(&peers[i].bssDesc, &parentBssDesc, sizeof(WMBssDesc));
+            selectedParent = peerIndex;
+            MI_CpuCopy8(&peers[peerIndex].bssDesc, &parentBssDesc, sizeof(WMBssDesc));
         }
         return TRUE;
     }

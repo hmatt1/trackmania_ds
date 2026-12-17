@@ -33,13 +33,13 @@ struct CharArea {
 };
 
 extern "C" {
-void charAreaFreeSlot(CharArea* p, u16 i);
-void charAreaClear(CharArea* p);
-void charAreaFlushReleases(CharArea* p);
-void charAreaRelease(CharArea* p, u16 i, BOOL later);
-u16 charAreaAdd(CharArea* p, MapCharacters* q, u16 n);
-void charAreaInit(CharArea* p, int engine, void* vram, u32 size, u32 slot, int first);
-void charAreaFree(CharArea* p);
+void charAreaFreeSlot(CharArea* self, u16 slot);
+void charAreaClear(CharArea* self);
+void charAreaFlushReleases(CharArea* self);
+void charAreaRelease(CharArea* self, u16 slot, BOOL later);
+u16 charAreaAdd(CharArea* self, MapCharacters* q, u16 charIndex);
+void charAreaInit(CharArea* self, int engine, void* vram, u32 size, u32 slot, int first);
+void charAreaFree(CharArea* self);
 }
 
 #endif

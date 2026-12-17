@@ -50,8 +50,8 @@ struct TriggerMarker {
 };
 
 extern "C" {
-void triggerMarkerSetMatrix(TriggerMarker* p, const MtxFx43* m);
-void triggerMarkerSetPosition(TriggerMarker* p, const VecFx32* v);
+void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* m);
+void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* v);
 }
 
 static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
@@ -96,13 +96,13 @@ void TriggerMarker::place(const MtxFx43* m) {
 }
 #pragma auto_inline reset
 
-void triggerMarkerSetPosition(TriggerMarker* p, const VecFx32* v) {
-    VecFx32* t = (VecFx32*)p->model->matrix.m[3];
+void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* v) {
+    VecFx32* t = (VecFx32*)self->model->matrix.m[3];
     t->x = v->x;
     t->y = v->y;
     t->z = v->z;
 }
 
-void triggerMarkerSetMatrix(TriggerMarker* p, const MtxFx43* m) {
-    MI_CpuCopyFast(m, &p->model->matrix, sizeof(MtxFx43));
+void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* m) {
+    MI_CpuCopyFast(m, &self->model->matrix, sizeof(MtxFx43));
 }

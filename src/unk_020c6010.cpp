@@ -27,15 +27,15 @@ extern "C" {
 extern UiFactory* uiFactory;
 extern NetworkGame* networkGame;
 
-Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void raceHudShowCountdownBacking(RaceHud* p, int showCountdown);
+void raceHudShowCountdownBacking(RaceHud* self, int showCountdown);
 }
 
 // A counter of overlay 2's (84 bytes; its functions are overlay 2's: 0x0210f04c constructs it, 0x0210efa0 destroys
@@ -49,7 +49,7 @@ struct HudTimer {
     void setDashes(int dashes_);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // ---- the unit ----

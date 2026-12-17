@@ -34,7 +34,7 @@ struct OptionsMenuScreen : FrontEndMenuScreen {
     virtual ~OptionsMenuScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/OptionsTopScreenBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
@@ -50,7 +50,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 void audioManagerPlayMusic(AudioManager* self, s32 track, fx32 fadeSeconds);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 void saveScreenStart(int a, int b, int c, int d);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd (its 0xf0,
@@ -87,9 +87,9 @@ void OptionsMenuScreen::leave(int nextState) {
     }
 }
 
-void OptionsMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "OptionsMenuTitle"));
+void OptionsMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "OptionsMenuTitle"));
 }
 
 void OptionsMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

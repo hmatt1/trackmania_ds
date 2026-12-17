@@ -7,9 +7,9 @@
 
 #include <nitro/code32.h>
 
-Trigger::Trigger(const char* name, const MtxFx43* m) : name(name) {
-    MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
-    MI_CpuCopyFast(m, &savedMatrix, sizeof(MtxFx43));
+Trigger::Trigger(const char* name, const MtxFx43* matrix_) : name(name) {
+    MI_CpuCopyFast(matrix_, &matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(matrix_, &savedMatrix, sizeof(MtxFx43));
     playerMask = -1;
     unk_74 = 0;
     insideMask = 0;

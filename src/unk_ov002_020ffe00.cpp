@@ -70,11 +70,11 @@ extern CarRumble* carRumble;
 extern UiSpriteTable* uiSpriteTable;
 extern SoundSystemBase* soundSystem;
 
-BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
-void carRumbleStop(CarRumble* p);
+BOOL raceSetupHasShuffledTrackLeft(RaceSetup* self);
+void carRumbleStop(CarRumble* self);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeBButton(UiSpriteTable* p, int i);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeBButton(UiSpriteTable* self, int kind);
 // REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
@@ -86,14 +86,14 @@ void yesNoQueryShowMessage(u8 showMessage);
 void yesNoQuerySetTitle(const char* s);
 void yesNoQueryShowTitle(u8 showTitle);
 
-void raceTrackReleaseNearPieces(RaceTrack* p);
-void raceTrackResetWithHud(RaceTrack* p);
-void raceTrackRestart(RaceTrack* p, int a);
-void raceHudShowTop(RaceHud* p);
-void raceHudShowBottom(RaceHud* p);
+void raceTrackReleaseNearPieces(RaceTrack* self);
+void raceTrackResetWithHud(RaceTrack* self);
+void raceTrackRestart(RaceTrack* self, int a);
+void raceHudShowTop(RaceHud* self);
+void raceHudShowBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
-void raceHudHideBottom(RaceHud* p);
-void raceHudUpdateNetIcon(RaceHud* p);
+void raceHudHideBottom(RaceHud* self);
+void raceHudUpdateNetIcon(RaceHud* self);
 void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
 void carAudioFadeOut(CarAudio* self, int frames);
 void carAudioFadeIn(CarAudio* self, int frames);
@@ -129,7 +129,7 @@ struct PauseScreen : MenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
     // EVIDENCE: the item functions: changeTrack leaves for the track list of the mode (100..104; in mode 2 it is
     //   "RetireMsg": back to the race and NetworkRace's retire); restartRace runs raceTrackRestart and shows
@@ -281,10 +281,10 @@ void PauseScreen::updateScreen(int frames) {
     backPressed = 0;
 }
 
-void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
+void PauseScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
     RefPtr<MenuNode> t = makeFittedTextByName(uiSpriteTable, "PauseMsg");
-    a.ptr->addNode(toNodePtr(t.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(t.ptr));
     BOOL show = TRUE;
     RaceSetup* s = raceSetup;
     if (networkGame->inNetworkGame && !ownsPause) {

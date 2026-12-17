@@ -20,7 +20,7 @@
 
 extern "C" BOOL NNS_G2dGetUnpackedPaletteData(void* file, PaletteDataView** data);
 extern "C" BOOL NNS_G2dGetUnpackedPaletteCompressInfo(void* file, void** info);
-extern "C" const char* textTableGetLanguageCode(TextTable* p);
+extern "C" const char* textTableGetLanguageCode(TextTable* self);
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>

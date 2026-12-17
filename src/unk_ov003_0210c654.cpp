@@ -25,7 +25,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 }
 
 // ---- the unit ----
@@ -36,7 +36,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 //   Unk_ov003_0210c7f4.
 struct StatisticsMenuScreen : FrontEndMenuScreen {
     StatisticsMenuScreen();
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
@@ -44,9 +44,9 @@ struct StatisticsMenuScreen : FrontEndMenuScreen {
 
 StatisticsMenuScreen::StatisticsMenuScreen() : FrontEndMenuScreen(0x88) {}
 
-void StatisticsMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "StatisticsMenuTitle"));
+void StatisticsMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "StatisticsMenuTitle"));
 }
 
 void StatisticsMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

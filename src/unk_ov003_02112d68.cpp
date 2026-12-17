@@ -31,21 +31,21 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-void profileSetCarSkin(Profile* p, u32 carSkinIndex, s32 v);
-u32 profileGetCarSkins(Profile* p);
+void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 v);
+u32 profileGetCarSkins(Profile* self);
 void keyboardFilterText(char* s);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
-void frontEndCyclePalette(FrontEndScreen* p);
-void menuStateSetRaceMode(MenuState* o, s32 raceMode);
+void frontEndCyclePalette(FrontEndScreen* self);
+void menuStateSetRaceMode(MenuState* self, s32 raceMode);
 
 
 // ---- stand-in for string pool order (matches ROM at 0x02124c4c) ----
@@ -115,8 +115,8 @@ struct NetworkLobbyScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -151,7 +151,7 @@ NetworkLobbyScreen::NetworkLobbyScreen()
 
 static inline UiFactory* Unk_020ffc08_get() { return uiFactory; }
 
-void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiFactory& m = *Unk_020ffc08_get();
     linkIconAlways = 1;
     linkIconVisible = 1;
@@ -160,23 +160,23 @@ void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
     chooseGameText = makeTextByName(&m, "NetChooseGame", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
     chooseGameText->setVisible(0);
-    b->addNode(toNodePtr(chooseGameText.ptr));
+    itemMenu_->addNode(toNodePtr(chooseGameText.ptr));
 
     waitChooseText = makeTextByName(&m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
     waitChooseText->setVisible(0);
-    b->addNode(toNodePtr(waitChooseText.ptr));
+    itemMenu_->addNode(toNodePtr(waitChooseText.ptr));
 
     waitText = makeTextByName(&m, "NetWaitPlayers", FX32_CONST(128), FX32_CONST(20), 0, 1, 0, FX32_CONST(252));
     waitText->setVisible(0);
-    b->addNode(toNodePtr(waitText.ptr));
+    itemMenu_->addNode(toNodePtr(waitText.ptr));
 
     hostNameText = makeTextByName(&m, "", FX32_CONST(128), FX32_CONST(86), 1, 1, 0, FX32_CONST(252));
     hostNameText->setVisible(0);
-    b->addNode(toNodePtr(hostNameText.ptr));
+    itemMenu_->addNode(toNodePtr(hostNameText.ptr));
 
     for (int i = 0; i < 4; i++) {
         playerNameTexts[i] = makeTextByName(&m, "", FX32_CONST(128), (fx32)((60 + i * 29) * FX32_ONE + 0.5), 1, 1, 0, FX32_CONST(252));
-        b->addNode(toNodePtr(playerNameTexts[i].ptr));
+        itemMenu_->addNode(toNodePtr(playerNameTexts[i].ptr));
     }
 
     for (int i = 0; i < 4; i++) {
@@ -191,22 +191,22 @@ void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         gameButtons[i]->addChild(makeEntryNode(&m, 0x83, Unk_Vec2(FX32_CONST(136), FX32_CONST(4))));
         gameButtons[i]->setVisible(0);
         gameButtons[i]->inputEnabled = 0;
-        b->addNode(gameButtons[i]);
+        itemMenu_->addNode(gameButtons[i]);
     }
 
     if (lobbyMode == 1) {
-        a->addNode(makeFittedTextByName(uiSpriteTable, "JoinGameTitle"));
+        titleMenu_->addNode(makeFittedTextByName(uiSpriteTable, "JoinGameTitle"));
     } else {
-        a->addNode(makeFittedTextByName(uiSpriteTable, "CreateGameTitle"));
+        titleMenu_->addNode(makeFittedTextByName(uiSpriteTable, "CreateGameTitle"));
     }
 
     aButton = makeAButton(uiSpriteTable, 0x17);
-    b->addNode(aButton);
+    itemMenu_->addNode(aButton);
     bButton = makeBButton(uiSpriteTable, 0x19);
-    b->addNode(bButton);
+    itemMenu_->addNode(bButton);
 }
 
-void NetworkLobbyScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkLobbyScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     aButton = (MenuNode*)0;
     bButton = (MenuNode*)0;
     waitText = (TextNode*)0;
@@ -284,13 +284,13 @@ struct LobbyPlayerMessage {
     u32 unk_14;
 };
 
-static inline int send_cmd_u32(WirelessLayerBase* n, u32 t) {
-    return n->send(&t, 4, 0);
+static inline int send_cmd_u32(WirelessLayerBase* self, u32 t) {
+    return self->send(&t, 4, 0);
 }
 
-static inline u32 get_8f0(NetworkGame* g, int playerCarIndex) {
+static inline u32 get_8f0(NetworkGame* self, int playerCarIndex) {
     if (playerCarIndex < 4) {
-        return g->playerCars[playerCarIndex];
+        return self->playerCars[playerCarIndex];
     }
     return 0;
 }

@@ -165,7 +165,7 @@ BOOL trackPieceIsStart(TrackPiece* piece);
 void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
 void trackPieceUpdateMarkers(TrackPiece* piece);
 void trackPieceUpdatePillars(TrackPiece* piece, VecFx32* pos, s32 flag);
-void raceTrackOnFinishLine(void* p, s32 arg);
+void raceTrackOnFinishLine(void* self, s32 arg);
 const u8* rotateShapeGrid(u8 rot, TrackPieceShape* shape);
 }
 

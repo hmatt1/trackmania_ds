@@ -31,19 +31,19 @@ struct PaletteSlots {
 extern "C" {
 // EVIDENCE: on: marks all 16 slots taken (clearing them first if nothing had taken them); off: frees them again.
 //   The 2D sprite context calls it to take a whole OBJ palette. Was func_02078244.
-BOOL paletteSlotsTakeAll(PaletteSlots* p, BOOL on);
+BOOL paletteSlotsTakeAll(PaletteSlots* self, BOOL on);
 // EVIDENCE: counts slot i's users down and frees it at 0 (the font, the 2D maps). Was func_020782bc.
-void paletteSlotsRelease(PaletteSlots* p, s32 i);
+void paletteSlotsRelease(PaletteSlots* self, s32 slot);
 // EVIDENCE: copies 16 colours from src into the first free slot (slot 0 only when any), records key/id, count 1.
 //   Was func_02078308.
-s32 paletteSlotsAdd(PaletteSlots* p, void* key, s32 id, const void* src, u8 any);
+s32 paletteSlotsAdd(PaletteSlots* self, void* key, s32 id, const void* src, u8 any);
 // EVIDENCE: the slot holding palette id of key, counted up, or paletteSlotsAdd of its colours. Was func_02078394.
-s32 paletteSlotsAcquire(PaletteSlots* p, MapPalette* key, int id, u8 b);
+s32 paletteSlotsAcquire(PaletteSlots* self, MapPalette* key, int id, u8 b);
 // EVIDENCE: clears the palette memory pointer (setDisplayMode, before setting up the new mode). Was func_020783d4.
-void paletteSlotsClose(PaletteSlots* p);
+void paletteSlotsClose(PaletteSlots* self);
 // EVIDENCE: all slots free on palette memory pltt (setDisplayMode: HW_BG_PLTT, HW_DB_BG_PLTT, HW_OBJ_PLTT,
 //   HW_DB_OBJ_PLTT). Was func_020783e0.
-void paletteSlotsInit(PaletteSlots* p, void* pltt);
+void paletteSlotsInit(PaletteSlots* self, void* pltt);
 }
 
 #endif

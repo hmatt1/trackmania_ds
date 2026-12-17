@@ -22,8 +22,8 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -35,16 +35,16 @@ struct DownloadCompleteScreen : FrontEndScreen {
     DownloadCompleteScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
 
 DownloadCompleteScreen::DownloadCompleteScreen() : FrontEndScreen(0x3f) {}
 
-void DownloadCompleteScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonSingleCardPlay"));
-    b.ptr->addNode(makeTextByName(uiFactory, "NetDownloadComplete", FX32_CONST(128), FX32_CONST(76), 1, 1, 0,
+void DownloadCompleteScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonSingleCardPlay"));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory, "NetDownloadComplete", FX32_CONST(128), FX32_CONST(76), 1, 1, 0,
                                        FX32_CONST(252)));
 }
 

@@ -103,7 +103,7 @@ struct SavedTrackScreen : MenuScreen {
     virtual void onItemsMade();
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void showItemDetails(u32 i);
     // EVIDENCE: blankSlotEntry: the entry the blank slot item stands for (onItemChosen's chosenEntry; SaveTrackScreen:
     //   savedCount(), the next free one). Was vf29.
@@ -111,7 +111,7 @@ struct SavedTrackScreen : MenuScreen {
 
     // EVIDENCE: addEntry: pushes saved track i as an item (its name into entryNames[i], environment bits for envFilter).
     //   Was func_020c767c.
-    void addEntry(MenuItems* items, int kind, int i);
+    void addEntry(MenuItems* items, int kind, int slotIndex);
     // REVISIT: a guess. SavedTrackScreen::addEntry forms the name's address twice (once to fill it, once for the item); read
     // through a const accessor the second is not merged with the first.
     char* nameOf(int entryNameIndex) const { return (char*)entryNames[entryNameIndex].unk_00; }

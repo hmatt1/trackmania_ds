@@ -28,9 +28,9 @@ struct CarControls {
     u8 unk_0C;
 };
 
-void clearSpeedTrap(CarPhysics* p);
-void setCarActive(CarPhysics* p, u8 active);
-void setControls(CarPhysics* p, const CarControls* s);
+void clearSpeedTrap(CarPhysics* self);
+void setCarActive(CarPhysics* self, u8 active);
+void setControls(CarPhysics* self, const CarControls* s);
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and unk_48 matter here.
 struct SoundEffectNames {
@@ -95,11 +95,11 @@ extern CarAudio* carAudio;
 extern PadInput* padInput;
 extern void* cameraManager;
 
-MtxFx43* getPlayerCarMatrix(Player* p);
+MtxFx43* getPlayerCarMatrix(Player* self);
 void func_ov002_0210c26c(PlayerCar* car, int a);
 void playerCarResetParticles(PlayerCar* car);
 void carAudioSetRpmFromSpeed(CarAudio* self, int rpmFromSpeed);
-void gearboxSetGear(Gearbox* p, s32 gear);
+void gearboxSetGear(Gearbox* self, s32 gear);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 void cameraManagerSwitchTo(void* self, s32 kind, BOOL reset);
 }
@@ -158,7 +158,7 @@ struct LocalPlayer : Player {
     virtual ~LocalPlayer();
     virtual void load();
     virtual void unload();
-    virtual void setActive(u8 a);
+    virtual void setActive(u8 active_);
     virtual void start();
     virtual void reset();
     virtual void update(int a);  // ITCM code (0x01fff43c)
@@ -176,7 +176,7 @@ struct LocalPlayer : Player {
 //   with the checkpoint's number (v): it clears the speed trap, plays a sound and stores the race clock
 //   (raceHud->raceTime) as the time of checkpoint v in the lap being driven (laps - laps left) in the
 //   recording being made (CarRecording::setCheckpointTime). Was func_ov002_02111758.
-extern "C" void localPlayerPassCheckpoint(LocalPlayer* p, int idx, u32 v);
+extern "C" void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 v);
 
 LocalPlayer::LocalPlayer(s32 a) : Player(a) {
     physics = 0;
@@ -327,9 +327,9 @@ void LocalPlayer::vf13() {
     Player::vf13();
 }
 
-void LocalPlayer::setActive(u8 a) {
-    Player::setActive(a);
-    setCarActive(physics, a);
+void LocalPlayer::setActive(u8 active_) {
+    Player::setActive(active_);
+    setCarActive(physics, active_);
 }
 
 s32 LocalPlayer::isInAir() {
@@ -339,9 +339,9 @@ s32 LocalPlayer::isInAir() {
     return 0;
 }
 
-void localPlayerPassCheckpoint(LocalPlayer* p, int idx, u32 v) {
-    if (p->physics) {
-        clearSpeedTrap(p->physics);
+void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 v) {
+    if (self->physics) {
+        clearSpeedTrap(self->physics);
     }
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_48);

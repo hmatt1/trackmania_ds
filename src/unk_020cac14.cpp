@@ -12,7 +12,7 @@ struct UiSpriteTable;
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 }
 
 #include <nitro/code32.h>
@@ -31,7 +31,7 @@ struct LoadTrackScreen : SavedTrackScreen {
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 #include <nitro/codereset.h>
@@ -55,9 +55,9 @@ BOOL LoadTrackScreen::onItemChosen(u32 itemIndex) {
     return 1;
 }
 
-void LoadTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    SavedTrackScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataLoadTrackTitle"));
+void LoadTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    SavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataLoadTrackTitle"));
 }
 
 void LoadTrackScreen::makeItems(MenuItems* items, MenuItemLayout* p) {

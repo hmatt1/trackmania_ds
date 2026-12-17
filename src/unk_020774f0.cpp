@@ -10,8 +10,8 @@
 #include "unk_0204c114_impl.h"
 #include "nns_g3d_glb.h"
 
-extern "C" void modelAcquireTextures(Resource<GraphicsNames>* p);
-extern "C" void modelReleaseTextures(Resource<GraphicsNames>* p);
+extern "C" void modelAcquireTextures(Resource<GraphicsNames>* self);
+extern "C" void modelReleaseTextures(Resource<GraphicsNames>* self);
 
 extern u8 data_027e049c;  // the mirror flag (the frame code's)
 
@@ -55,12 +55,12 @@ static inline s32 Unk_texSize(s32 n) {
 
 // EVIDENCE: takes the context's model when loaded and finds its widest bound texture, its format and size (unk_08,
 //   unk_10..unk_24), then sets unk_28. Was func_020775f8.
-extern "C" void particleContextFindTexture(ParticleContext* c) {
-    c->model = (Model*)(Resource<GraphicsNames>*)c->modelHandle.p;
-    Model* m = c->model;
-    if (m != 0 && c->modelHandle.isLoaded()) {
-        modelAcquireTextures(c->model);
-        std::vector<RefPtr<Texture> >& v = c->model->textures;
+extern "C" void particleContextFindTexture(ParticleContext* self) {
+    self->model = (Model*)(Resource<GraphicsNames>*)self->modelHandle.p;
+    Model* m = self->model;
+    if (m != 0 && self->modelHandle.isLoaded()) {
+        modelAcquireTextures(self->model);
+        std::vector<RefPtr<Texture> >& v = self->model->textures;
         if (v.size() != 0) {
             u32 best = 0;
             s16 w = 0;
@@ -71,67 +71,67 @@ extern "C" void particleContextFindTexture(ParticleContext* c) {
                     best = i;
                 }
             }
-            c->texture = v[best];
+            self->texture = v[best];
         }
-        if (c->texture == 0) {
+        if (self->texture == 0) {
             return;
         }
-        c->width = (s16)(c->texture->extraParam & 0x7ff);
-        c->height = (s16)((c->texture->extraParam >> 11) & 0x7ff);
-        c->texFormat = (c->texture->texImageParam & 0x1c000000) >> 26;
-        switch (c->width) {
+        self->width = (s16)(self->texture->extraParam & 0x7ff);
+        self->height = (s16)((self->texture->extraParam >> 11) & 0x7ff);
+        self->texFormat = (self->texture->texImageParam & 0x1c000000) >> 26;
+        switch (self->width) {
         case 8:
-            c->texSizeS = 0;
+            self->texSizeS = 0;
             break;
         case 16:
-            c->texSizeS = 1;
+            self->texSizeS = 1;
             break;
         case 32:
-            c->texSizeS = 2;
+            self->texSizeS = 2;
             break;
         case 64:
-            c->texSizeS = 3;
+            self->texSizeS = 3;
             break;
         case 128:
-            c->texSizeS = 4;
+            self->texSizeS = 4;
             break;
         case 256:
-            c->texSizeS = 5;
+            self->texSizeS = 5;
             break;
         case 512:
-            c->texSizeS = 6;
+            self->texSizeS = 6;
             break;
         }
-        switch (c->height) {
+        switch (self->height) {
         case 8:
-            c->texSizeT = 0;
+            self->texSizeT = 0;
             break;
         case 16:
-            c->texSizeT = 1;
+            self->texSizeT = 1;
             break;
         case 32:
-            c->texSizeT = 2;
+            self->texSizeT = 2;
             break;
         case 64:
-            c->texSizeT = 3;
+            self->texSizeT = 3;
             break;
         case 128:
-            c->texSizeT = 4;
+            self->texSizeT = 4;
             break;
         case 256:
-            c->texSizeT = 5;
+            self->texSizeT = 5;
             break;
         case 512:
-            c->texSizeT = 6;
+            self->texSizeT = 6;
             break;
         }
-        c->width <<= 12;
-        c->height <<= 12;
-        c->textureFound = 1;
+        self->width <<= 12;
+        self->height <<= 12;
+        self->textureFound = 1;
         return;
     }
     if (m == 0 || !m->isLoading()) {
-        c->textureFound = 1;
+        self->textureFound = 1;
     }
 }
 
@@ -160,21 +160,21 @@ static inline int Unk_radToIdx(fx32 rad) {
 
 // EVIDENCE: G3_TexImageParam/G3_TexPlttBase with the context's texture (or no texture, returning FALSE). Was
 //   func_01ffc658.
-extern "C" BOOL particleContextBindTexture(ParticleContext* c, BOOL trns) {
-    if (!c->textureFound) {
-        particleContextFindTexture(c);
+extern "C" BOOL particleContextBindTexture(ParticleContext* self, BOOL trns) {
+    if (!self->textureFound) {
+        particleContextFindTexture(self);
     }
-    Texture* t = c->texture;
-    if (t == 0 || c->width == 0 || c->height == 0) {
+    Texture* t = self->texture;
+    if (t == 0 || self->width == 0 || self->height == 0) {
         G3_TexImageParam(GX_TEXFMT_NONE, GX_TEXGEN_NONE, GX_TEXSIZE_S8, GX_TEXSIZE_T8, GX_TEXREPEAT_ST, GX_TEXFLIP_NONE,
                          GX_TEXPLTTCOLOR0_USE, 0);
         return FALSE;
     }
     u32 tex = (t->texVramKey & 0xffff) << 3;
     u32 pltt = (t->plttVramKey & 0xffff) << 3;
-    G3_TexImageParam((GXTexFmt)c->texFormat, GX_TEXGEN_TEXCOORD, (GXTexSizeS)c->texSizeS, (GXTexSizeT)c->texSizeT,
+    G3_TexImageParam((GXTexFmt)self->texFormat, GX_TEXGEN_TEXCOORD, (GXTexSizeS)self->texSizeS, (GXTexSizeT)self->texSizeT,
                      GX_TEXREPEAT_ST, GX_TEXFLIP_NONE, trns ? GX_TEXPLTTCOLOR0_TRNS : GX_TEXPLTTCOLOR0_USE, tex);
-    G3_TexPlttBase(pltt, (GXTexFmt)c->texFormat);
+    G3_TexPlttBase(pltt, (GXTexFmt)self->texFormat);
     return TRUE;
 }
 

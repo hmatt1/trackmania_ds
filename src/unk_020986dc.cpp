@@ -390,16 +390,16 @@ extern "C" {
 extern HeapControlView* heapControl;
 extern RaceHud* raceHud;
 extern u8 showPieceMarkers;
-void raceSetupSetRace(RaceSetup* p, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
-const char* raceSetupGetDifficultyName(RaceSetup* p);
+void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
+const char* raceSetupGetDifficultyName(RaceSetup* self);
 void cameraManagerSetSwitchEnabled(CameraManager* self, int allow);
 void carAudioFadeOut(CarAudio* self, int frames);
 void raceHudHideTop(RaceHud* race);
-void raceHudHideBottom(RaceHud* p);
+void raceHudHideBottom(RaceHud* self);
 void raceHudSetGhostChoice(RaceHud* p);
 void editorUiBuild(EditorUi* ui);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
-TrackPieceView* raceTrackGetStart(RaceTrack* p);
+TrackPieceView* raceTrackGetStart(RaceTrack* self);
 void trackSceneSetStartModel(TrackScene* self, Visual3dView* startModel);
 extern SoundEffectNames* soundEffectNames;
 extern RaceTrack* raceTrack;
@@ -440,19 +440,19 @@ static inline u32 getShapeId(void* table, s32 index) {
     return (u32)((TrackPieceCatalog*)table)->getShapeId(index);
 }
 extern "C" {
-void editorUiShowPieceMoveButtons(EditorUi* p, int pieceMoveButtonsShown);
-void editorUiShowMode(EditorUi* p, s32 mode);
-void editorUiHide(EditorUi* p);
-void editorUiHideBottom(EditorUi* p);
-void editorUiShowHelp(EditorUi* p, int a, int b);
+void editorUiShowPieceMoveButtons(EditorUi* self, int pieceMoveButtonsShown);
+void editorUiShowMode(EditorUi* self, s32 mode);
+void editorUiHide(EditorUi* self);
+void editorUiHideBottom(EditorUi* self);
+void editorUiShowHelp(EditorUi* self, int help, int force);
 void roadPainterSetFamily(void* self, u8 family);
 void roadPainterReset(void* self);
-void triggerListClear(void* p);
-void raceTrackSetPieces(RaceTrack* p, void* list, BOOL fill);
-void raceTrackMakeFinishLines(RaceTrack* p);
-void raceTrackMakeCheckpoints(RaceTrack* p);
-void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset);
-void editorTestDriveSetPieces(EditorTestDriveView* p);
+void triggerListClear(void* self);
+void raceTrackSetPieces(RaceTrack* self, void* list, BOOL fill);
+void raceTrackMakeFinishLines(RaceTrack* self);
+void raceTrackMakeCheckpoints(RaceTrack* self);
+void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset);
+void editorTestDriveSetPieces(EditorTestDriveView* self);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
 void* trackLoaderPack(void* p, TrackInfo* rec, void* a, void* buf, u32 size);
 void editorGridAddPieces(void* p, std::vector<u32>* v, int b);
@@ -536,7 +536,7 @@ BOOL editorGridFits(void* grid, TrackPiece* p);
 BOOL editorGridOverlapsFixed(void* grid, TrackPiece* p);
 s32 editorGridNewUndoGroup(void* grid);
 TrackPiece* editorGridFindOverlap(void* grid, TrackPiece* p);
-void editorUiOnPieceRemoved(EditorUi* ui, TrackPiece* p);
+void editorUiOnPieceRemoved(EditorUi* ui, TrackPiece* piece);
 BOOL editorGridRemovePiece(void* grid, TrackPiece* p, int a, s32 k);
 void editorGridAddPiece(void* grid, TrackPiece* p, int a, s32 k);
 void trackPiecePlace(TrackPiece* piece, u8 rot, VecFx32* pos);
@@ -544,19 +544,19 @@ TrackPiece* editorGridPieceAt(void* grid, VecFx32* pos);
 BOOL editorGridIsFull(void* grid);
 void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos);
 BOOL editorUiIsOnPanel(EditorUi* ui, s32 x, s32 y, BOOL a);
-void editorUiShowToolbar(EditorUi* ui, int a);
+void editorUiShowToolbar(EditorUi* ui, int show);
 void editorUiShowMoveButtons(EditorUi* ui, int moveButtonsShown);
 BOOL editorGridIsOccupied(void* grid, VecFx32* pos);
 void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
 void editorGridRemovePieceAt(void* grid, VecFx32* pos, int a, int b);
 void func_ov002_0212a4fc(void* p, void* grid, TrackInfo* rec);
-void editorUiOnPiecePlaced(EditorUi* ui, TrackPiece* p);
+void editorUiOnPiecePlaced(EditorUi* ui, TrackPiece* piece);
 void trackPieceRotate(TrackPiece* piece, int dir);
-void editorTestDriveSetStart(EditorTestDriveView* p, int hasStart, VecFx32* pos, u8 rot);
+void editorTestDriveSetStart(EditorTestDriveView* self, int hasStart, VecFx32* pos, u8 rot);
 void editorGridUpdateMarkers(EditorGrid* grid, int a);
 void editorUiHideTop(EditorUi* ui);
 void cameraManagerSwitchTo(CameraManager* self, int index, BOOL reset);
-void raceTrackReleaseNearPieces(RaceTrack* p);
+void raceTrackReleaseNearPieces(RaceTrack* self);
 void carAudioReset(CarAudio* self);
 void editorUiShow(EditorUi* ui, int reload);
 void editorGridUpdate(EditorGrid* grid);
@@ -591,21 +591,21 @@ static inline CarAudio* carAudioGetInstance() {
 
 // REVISIT: an inline taking the piece gives the ROM's order (the piece read before the table); its name is a
 // placeholder for overlay 2's 0x02126e44.
-static inline BOOL Unk_0210a098_isE44(TrackPiece* p) {
+static inline BOOL Unk_0210a098_isE44(TrackPiece* self) {
     u32 id = 0;
     for (int i = 0; i < 1; i++) {
-        id = p->id;
+        id = self->id;
     }
     return hasCombo(trackPieceCatalog, id);
 }
 
 // How high a piece can go (fx32).
-static inline fx32 Unk_0210a098_maxHeight(TrackPiece* p) {
+static inline fx32 Unk_0210a098_maxHeight(TrackPiece* self) {
     void* table = trackPieceCatalog;
-    TrackPieceShapeView* info = getShape(table, p->shapeId);
-    TrackPieceInfoView* e = getPiece(table, p->id);
+    TrackPieceShapeView* info = getShape(table, self->shapeId);
+    TrackPieceInfoView* e = getPiece(table, self->id);
     fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
-    if (hasCombo(table, p->id)) {
+    if (hasCombo(table, self->id)) {
         h = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
     if (e->name2 == 0) {
@@ -615,7 +615,7 @@ static inline fx32 Unk_0210a098_maxHeight(TrackPiece* p) {
 }
 
 extern "C" void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
-extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 sliderLimit);
+extern "C" void editorUiSetSliderLimit(EditorUi* self, fx32 sliderLimit);
 
 // ---- the unit ----
 

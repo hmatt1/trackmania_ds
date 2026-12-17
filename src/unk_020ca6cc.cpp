@@ -33,14 +33,14 @@ extern UiSpriteTable* uiSpriteTable;
 extern EditorGridView* editorGrid;
 extern RaceTrackView* raceTrack;
 
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 BOOL yesNoQueryAnsweredYes();
-void editorUiSetTrackName(EditorUiView* p, char* name);
+void editorUiSetTrackName(EditorUiView* self, char* name);
 }
 
 // The name entry screen (src/unk_020caeec.cpp) and the overwrite screen (src/unk_020cd1b0.cpp): only their static
@@ -82,10 +82,10 @@ struct SaveTrackScreen : SavedTrackScreen {
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual s32 blankSlotEntry();
 
-    void makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     static u8 wasCancelled();
 };
 
@@ -162,25 +162,25 @@ BOOL SaveTrackScreen::onItemChosen(u32 itemIndex) {
     return 0;
 }
 
-void SaveTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    SavedTrackScreen::makeMenus(a, b);
+void SaveTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    SavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataSaveTrackTitle");
     title->setPos(0xf7000, 0x28000);
-    a.ptr->addNode(toNodePtr(title.get()));
-    makeBlockTexts(a, b);
+    titleMenu_.ptr->addNode(toNodePtr(title.get()));
+    makeBlockTexts(titleMenu_, itemMenu_);
 }
 
 // EVIDENCE: the two texts: the track's name with its piece count ("%s (%d %s)", "CustomDataBlocks") and the free slots
 //   ("CustomDataAvailableBlocks", SavedTracks::freeSlotCount). Was func_020ca7e8.
-void SaveTrackScreen::makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void SaveTrackScreen::makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
     formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cabfc_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
     formatString(avail, 0x100, "%s %d", func_020cabfc_text("CustomDataAvailableBlocks"), count);
-    a.ptr->addNode(makeText(uiFactory, blocks, saveTrackBlockCountTextPos.x, saveTrackBlockCountTextPos.y, 0, 2, 0, 0xfc000));
-    a.ptr->addNode(makeText(uiFactory, avail, saveTrackAvailableTextPos.x, saveTrackAvailableTextPos.y, 0, 2, 0, 0xfc000));
+    titleMenu_.ptr->addNode(makeText(uiFactory, blocks, saveTrackBlockCountTextPos.x, saveTrackBlockCountTextPos.y, 0, 2, 0, 0xfc000));
+    titleMenu_.ptr->addNode(makeText(uiFactory, avail, saveTrackAvailableTextPos.x, saveTrackAvailableTextPos.y, 0, 2, 0, 0xfc000));
 }
 
 s32 SaveTrackScreen::blankSlotEntry() {

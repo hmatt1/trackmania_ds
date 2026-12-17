@@ -38,14 +38,14 @@ CarRumble* carRumble;
 }
 
 extern "C" {
-void carRumbleApplyOption(CarRumble* p);
-void carRumbleDisable(CarRumble* p);
-void carRumbleOnImpact(CarRumble* p, s32 a);
-void carRumbleStop(CarRumble* p);
-void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d);
-void carRumbleOnSkid(CarRumble* p, s32 a);
-void carRumbleOnBrake(CarRumble* p, s32 a);
-void carRumbleOnRumbleStrip(CarRumble* p, s32 a);
+void carRumbleApplyOption(CarRumble* self);
+void carRumbleDisable(CarRumble* self);
+void carRumbleOnImpact(CarRumble* self, s32 a);
+void carRumbleStop(CarRumble* self);
+void carRumbleShake(CarRumble* self, s32 a, u8 b, u8 c, u8 d);
+void carRumbleOnSkid(CarRumble* self, s32 a);
+void carRumbleOnBrake(CarRumble* self, s32 a);
+void carRumbleOnRumbleStrip(CarRumble* self, s32 a);
 }
 
 #include <nitro/code32.h>
@@ -67,25 +67,25 @@ CarRumble::~CarRumble() {
 }
 
 // EVIDENCE: CarPhysics asks for it while a wheel is on SURFACE_RUMBLE (src/unk_020a58ac.cpp). Was func_020a78ec.
-void carRumbleOnRumbleStrip(CarRumble* p, s32 a) {
-    carRumbleShake(p, a, 1, 0, 0);
+void carRumbleOnRumbleStrip(CarRumble* self, s32 a) {
+    carRumbleShake(self, a, 1, 0, 0);
 }
 
 // EVIDENCE: CarPhysics asks for it while the gearbox brakes. Was func_020a78cc.
-void carRumbleOnBrake(CarRumble* p, s32 a) {
-    carRumbleShake(p, a, 0, 1, 0);
+void carRumbleOnBrake(CarRumble* self, s32 a) {
+    carRumbleShake(self, a, 0, 1, 0);
 }
 
 // EVIDENCE: LocalPlayer's update asks for it while the car skids fast on the ground (src/unk_01fff43c.cpp). Was
 //   func_020a78ac.
-void carRumbleOnSkid(CarRumble* p, s32 a) {
-    carRumbleShake(p, a, 0, 1, 1);
+void carRumbleOnSkid(CarRumble* self, s32 a) {
+    carRumbleShake(self, a, 0, 1, 1);
 }
 
 // EVIDENCE: the common rumble: a pulse set from the speed a and the kind (b strip, c brake, d skid) handed to the
 //   Rumble Pak's startRumble. Was func_020a7704.
-void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
-    if (p->disabled != 0) {
+void carRumbleShake(CarRumble* self, s32 a, u8 b, u8 c, u8 d) {
+    if (self->disabled != 0) {
         return;
     }
     if (!getRumblePak()->isInserted()) {
@@ -101,7 +101,7 @@ void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
     if (a > 0x1ffff) {
         a = 0x1ffff;
     }
-    if (a > 0 && p->holdFrames == 0) {
+    if (a > 0 && self->holdFrames == 0) {
         // REVISIT: one variable for both shifts (a >> 13, then t >> 14) gives the ROM's registers; two locals do not.
         s32 n = a >> 13;
         s32 k = n + ((b != 0 || d != 0) ? 9 : 1);
@@ -116,41 +116,41 @@ void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
         if (k > 15) {
             k = 15;
         }
-        p->pulses.pulses[0].onTime = k * 100;
-        p->pulses.pulses[1].onTime = b != 0 ? 1500 : (c != 0 ? 200 : 300);
-        p->pulses.pulses[1].offTime = p->pulses.pulses[0].offTime = 1500;
-        p->pulses.restTime = (b != 0 ? t >> 24 : t >> 16) + 50000;
+        self->pulses.pulses[0].onTime = k * 100;
+        self->pulses.pulses[1].onTime = b != 0 ? 1500 : (c != 0 ? 200 : 300);
+        self->pulses.pulses[1].offTime = self->pulses.pulses[0].offTime = 1500;
+        self->pulses.restTime = (b != 0 ? t >> 24 : t >> 16) + 50000;
         if (d != 0) {
-            p->holdFrames = n + 4;
+            self->holdFrames = n + 4;
         } else if (b != 0) {
-            p->holdFrames = n + 5;
+            self->holdFrames = n + 5;
         } else if (c != 0) {
-            p->holdFrames = 1;
+            self->holdFrames = 1;
         } else {
-            p->holdFrames = 2;
+            self->holdFrames = 2;
         }
-        getRumblePak()->startRumble(&p->pulses);
-        p->unk_45 = 1;
-        p->unk_46 = 0;
+        getRumblePak()->startRumble(&self->pulses);
+        self->unk_45 = 1;
+        self->unk_46 = 0;
     }
-    if (p->holdFrames != 0) {
-        p->holdFrames--;
+    if (self->holdFrames != 0) {
+        self->holdFrames--;
     }
 }
 
 // EVIDENCE: the Rumble Pak's stopRumble; CarPhysics calls it when no rumble is asked for, the pause and test drive
 //   screens on leaving. Was func_020a76c8.
-void carRumbleStop(CarRumble* p) {
+void carRumbleStop(CarRumble* self) {
     getRumblePak()->stopRumble();
-    p->unk_45 = 0;
-    if (p->holdFrames != 0) {
-        p->holdFrames--;
+    self->unk_45 = 0;
+    if (self->holdFrames != 0) {
+        self->holdFrames--;
     }
 }
 
 // EVIDENCE: a full pulse; LocalPlayer's update asks for it when the car hits the bounds fast. Was func_020a7614.
-void carRumbleOnImpact(CarRumble* p, s32 a) {
-    if (p->disabled != 0) {
+void carRumbleOnImpact(CarRumble* self, s32 a) {
+    if (self->disabled != 0) {
         return;
     }
     if (!getRumblePak()->isInserted()) {
@@ -162,26 +162,26 @@ void carRumbleOnImpact(CarRumble* p, s32 a) {
     if (a < 64) {
         return;
     }
-    p->pulses.pulses[0].onTime = p->pulses.pulses[0].offTime = 1500;
-    p->pulses.pulses[1].onTime = p->pulses.pulses[0].offTime = 1500;
-    p->pulses.restTime = 50000;
-    getRumblePak()->startRumble(&p->pulses);
-    p->unk_46 = 1;
-    p->holdFrames = 2;
+    self->pulses.pulses[0].onTime = self->pulses.pulses[0].offTime = 1500;
+    self->pulses.pulses[1].onTime = self->pulses.pulses[0].offTime = 1500;
+    self->pulses.restTime = 50000;
+    getRumblePak()->startRumble(&self->pulses);
+    self->unk_46 = 1;
+    self->holdFrames = 2;
 }
 
 // EVIDENCE: stops and sets disabled; InGameMode::enter calls it when the profile's rumble option is off. Was
 //   func_020a75d0.
-void carRumbleDisable(CarRumble* p) {
-    carRumbleStop(p);
-    p->disabled = 1;
+void carRumbleDisable(CarRumble* self) {
+    carRumbleStop(self);
+    self->disabled = 1;
 }
 
 // EVIDENCE: clears disabled when the profile's rumble option is on; RaceState calls it at the start. Was
 //   func_020a759c.
-void carRumbleApplyOption(CarRumble* p) {
+void carRumbleApplyOption(CarRumble* self) {
     SaveTables* t = saveTables;
     if (((ProfileView*)t->tables[t->profile * 3].table)->rumble != 0) {
-        p->disabled = 0;
+        self->disabled = 0;
     }
 }

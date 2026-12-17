@@ -207,18 +207,18 @@ extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<N
 }
 
 // EVIDENCE: the width of a string in a Font (the sum of its characters' widths). Was func_0208a960.
-extern "C" s32 getTextWidth(Font* f, const char* s) {
+extern "C" s32 getTextWidth(Font* self, const char* s) {
     s32 w = 0;
     while ((u8)*s != 0) {
         u8 c = *s++;
-        if (f->cells[c] == 0xff) {
+        if (self->cells[c] == 0xff) {
             if (c == ' ') {
-                w += Unk_fx(f->widths[' ']);
+                w += Unk_fx(self->widths[' ']);
             } else if (c != '\n') {
-                w += Unk_fx(f->widths['1']);
+                w += Unk_fx(self->widths['1']);
             }
         } else {
-            w += Unk_fx(f->widths[c]);
+            w += Unk_fx(self->widths[c]);
         }
     }
     return w;

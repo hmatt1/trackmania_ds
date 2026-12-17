@@ -216,19 +216,19 @@ void audioManagerSetSoundsOn(AudioManager* self, u8 enable, fx32 fadeSeconds);
 void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
 void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 void audioManagerUnloadSounds(AudioManager* self);
-void audioManagerLoadRaceSounds(AudioManager* self, s32 env, s32 horn, s32 arg3);
+void audioManagerLoadRaceSounds(AudioManager* self, s32 env, s32 horn, s32 soundMode);
 // REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
 void func_0203d930(AudioManager* self);
-void raceSetupNextShuffledTrack(RaceSetup* p);
-const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
-void raceSetupReset(RaceSetup* p);
-void padInputSetKeys(PadInput* p, int keyScheme, int swapHands);
-void padInputReset(PadInput* p);
-void carRumbleDisable(CarRumble* p);
-void raceTrackSetFollowedPlayer(RaceTrack* p, s32 followedPlayer);
-void raceTrackResetToStart(RaceTrack* p);
-void raceTrackLoad(RaceTrack* p);
-void raceHudLoadPalette(RaceHud* p);
+void raceSetupNextShuffledTrack(RaceSetup* self);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+void raceSetupReset(RaceSetup* self);
+void padInputSetKeys(PadInput* self, int keyScheme, int swapHands);
+void padInputReset(PadInput* self);
+void carRumbleDisable(CarRumble* self);
+void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer);
+void raceTrackResetToStart(RaceTrack* self);
+void raceTrackLoad(RaceTrack* self);
+void raceHudLoadPalette(RaceHud* self);
 void func_ov002_0211e7ac(TrackObjectSetup* p);
 GhostPlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag);
 GhostPlayerView* playerManagerAddNetworkPlayer(PlayerManager* self);
@@ -238,8 +238,8 @@ void trackSceneUnload(TrackScene* p);
 void trackSceneLoad(TrackScene* p);
 void func_ov002_02122338(TrackScene* p);
 }
-static inline void clearPieces(TrackPieceCatalog* p) {
-    p->clearPieces();
+static inline void clearPieces(TrackPieceCatalog* self) {
+    self->clearPieces();
 }
 
 // ---- the unit ----

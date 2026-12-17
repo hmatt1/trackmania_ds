@@ -22,20 +22,20 @@ struct MenuState;
 extern "C" {
 extern MenuState* menuState;
 
-void raceSetupSetRace(RaceSetup* p, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
-void raceSetupShuffleTracks(RaceSetup* p);
+void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
+void raceSetupShuffleTracks(RaceSetup* self);
 
-s32 menuStateGetTimeOfDay(MenuState* o);
-s32 menuStateGetPlayerCount(MenuState* o);
-s32 menuStateGetListTrack(MenuState* o, int trackIndex);
-s32 menuStateGetTrackCount(MenuState* o);
-s32 menuStateGetTries(MenuState* o);
-s32 menuStateGetTimeLimit(MenuState* o);
-s32 menuStateGetTrack(MenuState* o);
-s32 menuStateGetDifficulty(MenuState* o);
-s32 menuStateGetEnvironment(MenuState* o);
-s32 menuStateGetRaceMode(MenuState* o);
-s32 menuStateGetMainMenuItem(MenuState* o);
+s32 menuStateGetTimeOfDay(MenuState* self);
+s32 menuStateGetPlayerCount(MenuState* self);
+s32 menuStateGetListTrack(MenuState* self, int trackIndex);
+s32 menuStateGetTrackCount(MenuState* self);
+s32 menuStateGetTries(MenuState* self);
+s32 menuStateGetTimeLimit(MenuState* self);
+s32 menuStateGetTrack(MenuState* self);
+s32 menuStateGetDifficulty(MenuState* self);
+s32 menuStateGetEnvironment(MenuState* self);
+s32 menuStateGetRaceMode(MenuState* self);
+s32 menuStateGetMainMenuItem(MenuState* self);
 }
 
 // ---- the unit ----

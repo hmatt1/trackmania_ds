@@ -16,7 +16,7 @@ struct CardBackupBase {
     virtual ~CardBackupBase();
     virtual u32 getSize();
     virtual u32 read(u32 src, void* dst, u32 len);
-    virtual int write(u32 a, void* buf, u32 n);
+    virtual int write(u32 dst, void* src, u32 len);
     virtual void setBusy(u8 busy_);
 };
 
@@ -493,8 +493,8 @@ struct ShopLocks : SaveTable {
     virtual void load(SaveReader* r);
     virtual void save(SaveWriter* w);
     virtual u32 vf5();
-    u8 getBlockLock(u32 i, u32 j);
-    void setBlockLock(u32 i, u32 j, u8 v);
+    u8 getBlockLock(u32 environment, u32 blockIndex);
+    void setBlockLock(u32 environment, u32 blockIndex, u8 locked);
     u8 getTrackLock(u32 trackIndex);
     void setTrackLock(u32 trackIndex, u8 v);
     u8 getSkinLock(u32 skinIndex);

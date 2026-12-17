@@ -18,8 +18,8 @@
 struct EditorUi;
 extern "C" {
 extern EditorUi* editorUi;
-void editorUiBlinkMeter(EditorUi* p, int arg);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+void editorUiBlinkMeter(EditorUi* self, int arg);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -39,7 +39,7 @@ struct LoadConfirmScreen : MenuScreen {
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenCells();
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
     // EVIDENCE: getChoice: the instance's choice (0x020986dc: 0, 1, 2). Was func_020cede0.
     static s32 getChoice();
@@ -63,9 +63,9 @@ void LoadConfirmScreen::update(int frames) {
     MenuScreen::update(frames);
 }
 
-void LoadConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
-    b.ptr->addNode(makeTextByName(uiFactory, "CustomDataLoadConfirm", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
+void LoadConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory, "CustomDataLoadConfirm", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }
 
 void LoadConfirmScreen::makeItems(MenuItems* items, MenuItemLayout* p) {

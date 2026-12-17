@@ -31,17 +31,17 @@ struct HudTimer {
     void setTime(s32 seconds);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 extern "C" {
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
+Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void hudTimerResetCells(HudTimer* p);
-void hudTimerResetCellsFor(HudTimer* p, int cellResetFrames);
+void hudTimerResetCells(HudTimer* self);
+void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
 }
 
 // ---- the unit ----
@@ -94,7 +94,7 @@ struct HotSeatPanel {
 
     HotSeatPanel();
     ~HotSeatPanel();
-    void updateBar(int i);        // EVIDENCE: sets player i's bar from the time used or the tries. Was func_020b536c.
+    void updateBar(int playerIndex);        // EVIDENCE: sets player i's bar from the time used or the tries. Was func_020b536c.
     void setTriesLimit(s32 triesLimit_);    // EVIDENCE: HotSeatRace::enter by tries (triesLimit). Was func_020b554c.
     void setTimeLimit(s32 timeLimit_);     // EVIDENCE: HotSeatRace::enter by time (timeLimit). Was func_020b55a4.
     void hideMessage();           // EVIDENCE: hides the "HotSeat*" texts (HotSeatRace on a key). Was func_020b55cc.
@@ -106,7 +106,7 @@ struct HotSeatPanel {
     void show();                  // EVIDENCE: raceHudShowBottom. Was func_020b5b00.
     void setTries(int i, s32 v);      // EVIDENCE: sets tries[i]. Was func_020b5b30.
     void setTimeUsed(int i, s32 v);   // EVIDENCE: sets timeUsed[i]. Was func_020b5b3c.
-    void setBestTime(int i, s32 v);   // EVIDENCE: sets bestTimes[i] and the row's counter. Was func_020b5b48.
+    void setBestTime(int playerIndex, s32 time);   // EVIDENCE: sets bestTimes[i] and the row's counter. Was func_020b5b48.
     void showRanking(int sel);    // EVIDENCE: sorts the players by bestTimes into the rows around sel. Was func_020b5b8c.
     void update();                // EVIDENCE: raceHudUpdate; updateBar(selected). Was func_020b5fc4.
     void resetPlayers();          // EVIDENCE: clears timeUsed, bestTimes and tries (a new round, state 0x30). Was func_020b5ffc.
@@ -372,12 +372,12 @@ void HotSeatPanel::showRanking(int sel) {
     }
 }
 
-void HotSeatPanel::setBestTime(int i, s32 v) {
-    s32 row = playerRow[i];
+void HotSeatPanel::setBestTime(int playerIndex, s32 time) {
+    s32 row = playerRow[playerIndex];
     if (row != -1) {
-        bestTimers[row].setTime(v);
+        bestTimers[row].setTime(time);
     }
-    bestTimes[i] = v;
+    bestTimes[playerIndex] = time;
 }
 
 void HotSeatPanel::setTimeUsed(int i, s32 v) {
@@ -479,7 +479,7 @@ void HotSeatPanel::setTriesLimit(s32 triesLimit_) {
     barScale = d == 0 ? 0 : FX_Div(0x48000, d);
 }
 
-void HotSeatPanel::updateBar(int i) {
+void HotSeatPanel::updateBar(int playerIndex) {
     // REVISIT: y and q declared first, C style: a long-lived local declared at the top takes a higher callee-saved
     // register than one declared where it is assigned (row r7, q r8, y r9 as in the ROM).
     fx32 y;
@@ -487,17 +487,17 @@ void HotSeatPanel::updateBar(int i) {
     s32 w;
     if (triesLimit != 0) {
         fx32 a = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
-        fx32 b = (fx32)((tries[i] << FX32_SHIFT) + 0.5);
+        fx32 b = (fx32)((tries[playerIndex] << FX32_SHIFT) + 0.5);
         w = FX_Mul(barScale, a - b) >> FX32_SHIFT;
     } else {
-        w = (0x48000 - divOrZero(timeUsed[i], barScale)) >> FX32_SHIFT;
+        w = (0x48000 - divOrZero(timeUsed[playerIndex], barScale)) >> FX32_SHIFT;
     }
     s32 hi = w / 8;
     s32 lo = w % 8;
     if (hi > 9) {
         hi = 9;
     }
-    s32 row = playerRow[i];
+    s32 row = playerRow[playerIndex];
     if (hi < 0) {
         hi = 0;
     }
@@ -511,7 +511,7 @@ void HotSeatPanel::updateBar(int i) {
     }
     barSprites[row]->setCell(f1);
     barSprites[row]->visible = shown;
-    barSprites[row]->paletteOffset = i == selected ? 2 : 0;
+    barSprites[row]->paletteOffset = playerIndex == selected ? 2 : 0;
     barEndSprites[row]->setCell(f2);
     barEndSprites[row]->visible = lo != 0 && shown ? 1 : 0;
     Visual2dSprite* a = barSprites[row].ptr;
@@ -522,5 +522,5 @@ void HotSeatPanel::updateBar(int i) {
     y = p->y;
     q->x = p->x + (fx32)((hi << 15) + 0.5);
     q->y = y;
-    barEndSprites[row]->paletteOffset = i == selected ? 2 : 0;
+    barEndSprites[row]->paletteOffset = playerIndex == selected ? 2 : 0;
 }

@@ -80,6 +80,6 @@ static inline TextureManager* getTextureManager() {
 
 // EVIDENCE: in VCount 180..240, GX_LoadTex/GX_LoadTexPltt of the queued loads (up to 0xabe0 bytes a frame); the
 //   graphics manager calls it each frame (ITCM). Was func_01ffc744.
-extern "C" void loadQueuedTextures(TextureManager* p);
+extern "C" void loadQueuedTextures(TextureManager* self);
 
 #endif

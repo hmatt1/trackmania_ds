@@ -44,11 +44,11 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern SoundEffectNames* soundEffectNames;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 }
@@ -96,8 +96,8 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
     MultiplayerRecordsScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -120,10 +120,10 @@ static inline char* Unk_ov003_02105194_name() {
 
 MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), shownOpponent(-1), opponentCount(0) {}
 
-void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiFactory* m = uiFactory;
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonMultiRecords"));
-    b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonMultiRecords"));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     opponentCount = 0;
     shownOpponent = -1;
     if (opponentCount > 0) {
@@ -133,67 +133,67 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             leftArrow->selectSound = m->moveSound;
             leftArrow->visitMask = 0x10000000;
             leftArrow->moveDelay = 4;
-            b.ptr->addNode(leftArrow);
+            itemMenu_.ptr->addNode(leftArrow);
             rightArrow = makeButton(m, 0x14, 1009, 0x10, Unk_Vec2(FX32_CONST(216), FX32_CONST(81)));
             rightArrow->unk_50 = 0;
             rightArrow->selectSound = m->moveSound;
             rightArrow->visitMask = 0x20000000;
             rightArrow->moveDelay = 4;
-            b.ptr->addNode(rightArrow);
+            itemMenu_.ptr->addNode(rightArrow);
         }
         Unk_Ptr<TextNode> t =
             makeTextByName(m, "Championship", FX32_CONST(128), FX32_CONST(34), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "WonChampionships", FX32_CONST(4), FX32_CONST(49), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "LostChampionships", FX32_CONST(4), FX32_CONST(64), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "PlayedChamps", FX32_CONST(4), FX32_CONST(79), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
         champsWonText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(champsWonText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(champsWonText.ptr));
         champsLostText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(champsLostText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(champsLostText.ptr));
         oppChampsWonText = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(oppChampsWonText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(oppChampsWonText.ptr));
         oppChampsLostText = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(oppChampsLostText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(oppChampsLostText.ptr));
         champsPlayedText = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(79), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(champsPlayedText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(champsPlayedText.ptr));
         t = makeTextByName(m, "Races", FX32_CONST(128), FX32_CONST(95), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "WonRaces", FX32_CONST(4), FX32_CONST(114), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "LostRaces", FX32_CONST(4), FX32_CONST(129), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "PlayedRaces", FX32_CONST(4), FX32_CONST(144), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
         racesWonText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(racesWonText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(racesWonText.ptr));
         racesLostText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(racesLostText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(racesLostText.ptr));
         oppRacesWonText = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(oppRacesWonText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(oppRacesWonText.ptr));
         oppRacesLostText = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(oppRacesLostText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(oppRacesLostText.ptr));
         racesPlayedText = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(144), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(racesPlayedText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(racesPlayedText.ptr));
         playerNameText = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(12), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(playerNameText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(playerNameText.ptr));
         opponentNameText = makeTextByName(m, "", FX32_CONST(186), FX32_CONST(21), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(toNodePtr(opponentNameText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(opponentNameText.ptr));
         t = makeTextByName(m, "Versus", FX32_CONST(128), FX32_CONST(108), 1, 1, 0, FX32_CONST(252));
-        a.ptr->addNode(toNodePtr(t.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(t.ptr));
         titlePlayerName = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(62), 1, 1, 0, FX32_CONST(252));
-        a.ptr->addNode(toNodePtr(titlePlayerName.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(titlePlayerName.ptr));
         titleOpponentName = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(156), 1, 1, 0, FX32_CONST(252));
-        a.ptr->addNode(toNodePtr(titleOpponentName.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(titleOpponentName.ptr));
         showOpponent(0);
     } else {
         // (direct-initialised: copy-initialised, its release reads the pointer again from the slot)
         Unk_Ptr<TextNode> t(
             makeTextByName(m, "NoMPRec", FX32_CONST(128), FX32_CONST(72), 1, 1, 0, FX32_CONST(252)));
-        b.ptr->addNode(toNodePtr(t.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(t.ptr));
     }
 }
 
@@ -229,7 +229,7 @@ void MultiplayerRecordsScreen::updateScreen(int frames) {
     }
 }
 
-void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     leftArrow = (MenuNode*)0;
     rightArrow = (MenuNode*)0;
     champsWonText = (TextNode*)0;

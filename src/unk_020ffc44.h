@@ -27,13 +27,13 @@ struct BrightnessFade {
 extern BrightnessFade* brightnessFade;
 
 extern "C" {
-void brightnessFadeSet(BrightnessFade* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes);
-void brightnessFadeStart(BrightnessFade* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes, s32 mainStep, s32 subStep);
-void brightnessFadeTo(BrightnessFade* p, s32 target, u8 mainPlanes, u8 subPlanes, s32 step);
-void brightnessFadeToWhite(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step);
-void brightnessFadeToBlack(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step);
-void brightnessFadeToNormal(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step);
-void brightnessFadeUpdate(BrightnessFade* p);
+void brightnessFadeSet(BrightnessFade* self, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes);
+void brightnessFadeStart(BrightnessFade* self, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes, s32 mainStep, s32 subStep);
+void brightnessFadeTo(BrightnessFade* self, s32 target, u8 mainPlanes, u8 subPlanes, s32 step);
+void brightnessFadeToWhite(BrightnessFade* self, u8 mainPlanes, u8 subPlanes, s32 step);
+void brightnessFadeToBlack(BrightnessFade* self, u8 mainPlanes, u8 subPlanes, s32 step);
+void brightnessFadeToNormal(BrightnessFade* self, u8 mainPlanes, u8 subPlanes, s32 step);
+void brightnessFadeUpdate(BrightnessFade* self);
 }
 
 #endif

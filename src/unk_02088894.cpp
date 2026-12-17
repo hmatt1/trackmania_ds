@@ -16,11 +16,11 @@ static inline char* Unk_02088b08_name(char* names, const PackedFileEntry* e) {
 }
 
 // The entry named s below dir, or 0.
-static inline PackedFileEntry* Unk_02088b08_find(PackedFileIndex* t, PackedFileEntry* dir, const char* s) {
+static inline PackedFileEntry* Unk_02088b08_find(PackedFileIndex* self, PackedFileEntry* dir, const char* s) {
     u16 i = dir->firstChild;
     if (i != 0xffff) {
-        PackedFileEntry* entries = t->entries.data;
-        char* names = t->names.data;
+        PackedFileEntry* entries = self->entries.data;
+        char* names = self->names.data;
         do {
             PackedFileEntry* e = &entries[i];
             if (strcmp(Unk_02088b08_name(names, e), s) == 0) {

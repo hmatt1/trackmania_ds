@@ -47,26 +47,26 @@ extern UiSpriteTable* uiSpriteTable;
 extern BackgroundFader* backgroundFader;
 
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
-const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
-void profileSetCarSkin(Profile* p, u32 carSkinIndex, s32 v);
-s32 profileGetCarSkin(Profile* p, u32 carSkinIndex);
-u8 isSkinLocked(Progression* p, s32 a, s32 b);
-TextNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 v);
+s32 profileGetCarSkin(Profile* self, u32 carSkinIndex);
+u8 isSkinLocked(Progression* self, s32 a, s32 b);
+TextNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // backgroundFader's functions (overlay 3, ARM)
-void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----

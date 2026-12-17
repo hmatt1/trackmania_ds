@@ -192,9 +192,9 @@ struct PlayerCarView {
 
     // EVIDENCE: wheel i's matrix (with its roll), whether it touches, its surface and visual compression, kept
     //   by PlayerCar for wheels[i] (CarPhysics::updateWheels). Was func_0210bfb8.
-    void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
+    void setWheel(int wheelIndex, const MtxFx43* wheelMatrix, u8 contact, s32 surface, s32 compression);
     // EVIDENCE: wheel hubMatrixIndex's matrix without the roll, which PlayerCar copies to hubs[hubMatrixIndex]. Was func_0210c00c.
-    void setHubMatrix(int hubMatrixIndex, const MtxFx43* m);
+    void setHubMatrix(int wheelIndex, const MtxFx43* hubMatrix);
 };
 
 // Overlay 2's object at gearbox (its destructor 0x02112ef8): the fields main uses. The class and the evidence for
@@ -220,7 +220,7 @@ struct Gearbox {
     ~Gearbox();
     void setParams(const struct CarParams* car);
     s32 getTopSpeed();
-    void update(fx32 a, fx32 b, fx32 c);
+    void update(fx32 speed_, fx32 drive, fx32 upY);
     void reset();
 };
 

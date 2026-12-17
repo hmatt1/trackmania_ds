@@ -31,17 +31,17 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // menuState's functions (src/unk_ov003_0211bc88.cpp)
-void menuStateSetMainMenuItem(MenuState* o, s32 mainMenuItem);
-void menuStateSetRaceMode(MenuState* o, s32 raceMode);
-void menuStateSetListTrack(MenuState* o, int trackIndex, s32 v);
-void menuStateSetTrackCount(MenuState* o, s32 trackCount);
+void menuStateSetMainMenuItem(MenuState* self, s32 mainMenuItem);
+void menuStateSetRaceMode(MenuState* self, s32 raceMode);
+void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v);
+void menuStateSetTrackCount(MenuState* self, s32 trackCount);
 }
 
 // ---- the unit ----
@@ -53,8 +53,8 @@ struct HostSettingsWaitScreen : FrontEndScreen {
     HostSettingsWaitScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -66,14 +66,14 @@ static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(86)};
 
 HostSettingsWaitScreen::HostSettingsWaitScreen() : FrontEndScreen(0x3b) {}
 
-void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiFactory* m = uiFactory;
     hasWaitIcon = 1;
     waitIconVisible = 1;
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "MultiCardTitle"));
-    b.ptr->addNode(makeText(m, networkGame->getPlayerName(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "MultiCardTitle"));
+    itemMenu_.ptr->addNode(makeText(m, networkGame->getPlayerName(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
                                        FX32_CONST(252)));
-    b.ptr->addNode(makeTextByName(m, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
+    itemMenu_.ptr->addNode(makeTextByName(m, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
 }
 
 void HostSettingsWaitScreen::updateScreen(int frames) {
@@ -87,7 +87,7 @@ void HostSettingsWaitScreen::updateScreen(int frames) {
     receiveSettings();
 }
 
-void HostSettingsWaitScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
+void HostSettingsWaitScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
 
 // Takes the host's settings (message 2) from the wireless layer, at most one a frame.
 // EVIDENCE: see the line above (message 2 into networkGame->settings, the tracks into the menu state, then 0x5b).

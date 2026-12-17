@@ -26,12 +26,12 @@ static Unk_Vec2 navDown(0, 0x1000);
 extern s32 menuNodeCount;
 
 // Makes the character's sprite (in the next object).
-extern "C" void createNodeSpriteVisual(NodeSprite* g);
+extern "C" void createNodeSpriteVisual(NodeSprite* self);
 
 // A sprite's position.
-static inline void Unk_setPos(Visual2dSprite* p, s32 x, s32 y) {
-    p->x = x;
-    p->y = y;
+static inline void Unk_setPos(Visual2dSprite* self, s32 x, s32 y) {
+    self->x = x;
+    self->y = y;
 }
 
 // The sprites' cells for a state: idleCell (0), selectedCell (1), pressedCell (3), disabledCell; animated says which of the

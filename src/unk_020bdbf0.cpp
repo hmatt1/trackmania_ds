@@ -103,21 +103,21 @@ extern RaceTrack* raceTrack;
 extern UiFactory* uiFactory;
 extern CameraManager* cameraManager;
 
-u32 isPlatformModeOpen(Progression* p);
+u32 isPlatformModeOpen(Progression* self);
 void playerManagerStartAll(PlayerManager* self);
 CameraControllerView* cameraManagerGetCamera(CameraManager* self, int cameraIndex);
 
-void updateRace(RaceTrack* p, int arg);
+void updateRace(RaceTrack* self, int arg);
 
-MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 u32 getCopperReward(Progression* t, s32 mode, s32 a, s32 b, s32 c, u32 medal, u32 players);
 void getPuzzleMedalTargets(Progression* t, s32* a, s32* b, s32* c, s32 mode, s32 x, s32 y);
 void getPlatformMedalTargets(Progression* t, u32* a, u32* b, u32* c, s32 mode, s32 x, s32 y);
 
-Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: as in src/unk_020c6010.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
@@ -126,17 +126,17 @@ extern u8 recordingEnabled;
 extern CarAudio* carAudio;
 extern CarRumble* carRumble;
 
-void carRumbleDisable(CarRumble* p);
+void carRumbleDisable(CarRumble* self);
 void carAudioReset(CarAudio* self);
 void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
 
-BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
-BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
-void raceSetupSetRace(RaceSetup* p, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
-void raceTrackReleaseNearPieces(RaceTrack* p);
-void raceTrackSetFollowedPlayer(RaceTrack* p, s32 followedPlayer);
-void raceTrackResetWithHud(RaceTrack* p);
-void raceTrackRestart(RaceTrack* p, int a);
+BOOL isLocked(Progression* self, s32 mode, s32 a, s32 b, s32 c);
+BOOL raceSetupHasShuffledTrackLeft(RaceSetup* self);
+void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
+void raceTrackReleaseNearPieces(RaceTrack* self);
+void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer);
+void raceTrackResetWithHud(RaceTrack* self);
+void raceTrackRestart(RaceTrack* self, int a);
 }
 
 // The HUD (src/unk_020c6010.cpp); only what this file calls.
@@ -177,7 +177,7 @@ struct HudTimer {
     void setDashes(int dashes_);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
+    void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // ---- the unit ----
@@ -227,26 +227,26 @@ struct RaceResultScreen : MenuScreen {
     //   (unk_44/48/4C or unk_50/51/52); addResult all of it. Were func_020bff34, func_020c0020, func_020c011c,
     //   func_020c0260, func_020c02f0, func_020c04d0, func_020c0604, func_020c0664, func_020c06c4, func_020c089c,
     //   func_020c0914, func_020c09fc, func_020c0a94, func_020c0b24, func_020c0ec4.
-    void addWinnerText(Unk_Ptr<Menu> a, BOOL draw, const char* name);
+    void addWinnerText(Unk_Ptr<Menu> menu, BOOL draw, const char* name);
     void startReplay();
     void saveRecord();
     u32 getUnlockedBits();
-    void addUnlockText(Unk_Ptr<Menu> a, s32 before, s32 after);
+    void addUnlockText(Unk_Ptr<Menu> menu, s32 before, s32 after);
     s32 getNetworkMedal(s32 player);
     s32 getPuzzleMedal();
     s32 getPlatformMedal();
     s32 getRaceMedal();
     s32 getMedal();
     void saveMedal(u32 medal);
-    void addCoppersText(Unk_Ptr<Menu> a, u32 n, fx32* x);
-    void addMedalIcon(Unk_Ptr<Menu> a, u32 medal, fx32* x);
-    void addTrackTargets(Unk_Ptr<Menu> a);
-    void addResult(Unk_Ptr<Menu> a);
+    void addCoppersText(Unk_Ptr<Menu> menu, u32 n, fx32* x);
+    void addMedalIcon(Unk_Ptr<Menu> menu, u32 medal, fx32* x);
+    void addTrackTargets(Unk_Ptr<Menu> menu);
+    void addResult(Unk_Ptr<Menu> menu);
     virtual ~RaceResultScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 // EVIDENCE: the race mode's (1) results: "RetryButton", "NextRaceButton" (the next open race of progression table
@@ -303,7 +303,7 @@ struct HotSeatResultScreen : RaceResultScreen {
     HotSeatResultScreen();
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 // EVIDENCE: a network race's next step: the host gets "NextRaceButton" (or the end, 152) and "MainMenuButton",
@@ -317,8 +317,8 @@ struct NetworkNextRaceScreen : RaceResultScreen {
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 // EVIDENCE: a network race's results: the players' names, times and points ("PointsResult", 0/4/6/10 by place)
@@ -338,8 +338,8 @@ struct NetworkRaceResultScreen : RaceResultScreen {
     virtual const char* bottomScreenBackground() { return "hud/screen/singlemulticardendofracebottombg"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 #include <nitro/codereset.h>
@@ -456,10 +456,10 @@ void RaceResultScreen::updateScreen(int frames) {
     raceTrack->state->update(frames);
     MenuScreen::updateScreen(frames);
 }
-void RaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
+void RaceResultScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
     BOOL single = raceSetup->mode == 6;
-    Unk_Ptr<Menu> to = single ? b : a;
+    Unk_Ptr<Menu> to = single ? itemMenu_ : titleMenu_;
     if (!single) {
         s32 w = getTextWidth(getFont(uiFactory, 3).ptr, Unk_020bdbf0_text("RaceResultsTitle"));
         to.ptr->addNode(makeTextByName(uiFactory, "RaceResultsTitle", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2,
@@ -469,7 +469,7 @@ void RaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     startReplay();
 }
 
-void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
+void RaceResultScreen::addResult(Unk_Ptr<Menu> menu) {
     RaceSetup* s = raceSetup;
     UiFactory* m = uiFactory;
     if (freshResult) {
@@ -491,8 +491,8 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
         }
     }
     fx32 x = 0;
-    addCoppersText(a, points, &x);
-    addMedalIcon(a, medal, &x);
+    addCoppersText(menu, points, &x);
+    addMedalIcon(menu, medal, &x);
     if (freshResult) {
         saveMedal(medal);
         if (points != 0 && index != 50) {
@@ -503,9 +503,9 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
     }
     u32 bits = getUnlockedBits();
     if (bits != unlockedBefore) {
-        addUnlockText(a, unlockedBefore, bits);
+        addUnlockText(menu, unlockedBefore, bits);
     } else if (medal == 4) {
-        a.ptr->addNode(makeTextByName(uiFactory, "AuthorMedalAwarded", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
+        menu.ptr->addNode(makeTextByName(uiFactory, "AuthorMedalAwarded", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     }
     s32 mode = s->mode;
     switch (mode) {
@@ -514,7 +514,7 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
     case 7: {
         Unk_Vec2 pos(resultTimeIconPos.x + x, resultTimeIconPos.y);
         Unk_Vec2 at(x + 0x64000, 0x40000);
-        a.ptr->addNode(makeEntryNode(m, 139, pos));
+        menu.ptr->addNode(makeEntryNode(m, 139, pos));
         timeOrGoldTimer.createSprites(at, mode == 7 ? 1 : 0, 17, 0, 0, 1);
         timeOrGoldTimer.setTime(raceTime);
         timeOrGoldTimer.setShown(1);
@@ -523,16 +523,16 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
     case 8: {
         char buf[4];
         formatString(buf, sizeof(buf), "%d", retries);
-        a.ptr->addNode(makeText(m, buf, x + 0xa0000, 0x40000, 1, 2, 0, 0xfc000));
+        menu.ptr->addNode(makeText(m, buf, x + 0xa0000, 0x40000, 1, 2, 0, 0xfc000));
         break;
     }
     case 6:
-        addTrackTargets(a);
+        addTrackTargets(menu);
         break;
     }
 }
 
-void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> a) {
+void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> menu) {
     Unk_Vec2 text = resultTargetsTextPos;
     Unk_Vec2 icon = resultTargetsIconPos;
     TrackInfo* r = &raceTrack->trackInfo;
@@ -542,39 +542,39 @@ void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> a) {
         icon.x += 0x28000;
         char buf[10];
         formatString(buf, sizeof(buf), "%u", r->goldRetries);
-        a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
-        a.ptr->addNode(makeEntryNode(m, 135, icon));
+        menu.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
+        menu.ptr->addNode(makeEntryNode(m, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
         formatString(buf, sizeof(buf), "%u", r->silverRetries);
-        a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
-        a.ptr->addNode(makeEntryNode(m, 134, icon));
+        menu.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
+        menu.ptr->addNode(makeEntryNode(m, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
         formatString(buf, sizeof(buf), "%u", r->bronzeRetries);
-        a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
-        a.ptr->addNode(makeEntryNode(m, 133, icon));
+        menu.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
+        menu.ptr->addNode(makeEntryNode(m, 133, icon));
     } else {
         timeOrGoldTimer.createSprites(text, 0, 17, 0, 0, 1);
         timeOrGoldTimer.setTime(r->goldTime);
         timeOrGoldTimer.setShown(1);
-        a.ptr->addNode(makeEntryNode(m, 135, icon));
+        menu.ptr->addNode(makeEntryNode(m, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
         silverTimer.createSprites(text, 0, 17, 0, 0, 1);
         silverTimer.setTime(r->silverTime);
         silverTimer.setShown(1);
-        a.ptr->addNode(makeEntryNode(m, 134, icon));
+        menu.ptr->addNode(makeEntryNode(m, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
         bronzeTimer.createSprites(text, 0, 17, 0, 0, 1);
         bronzeTimer.setTime(r->bronzeTime);
         bronzeTimer.setShown(1);
-        a.ptr->addNode(makeEntryNode(m, 133, icon));
+        menu.ptr->addNode(makeEntryNode(m, 133, icon));
     }
 }
 
-void RaceResultScreen::addMedalIcon(Unk_Ptr<Menu> a, u32 medal, fx32* x) {
+void RaceResultScreen::addMedalIcon(Unk_Ptr<Menu> menu, u32 medal, fx32* x) {
     if (medal == 0) {
         *x += 0x28000;
         return;
@@ -590,17 +590,17 @@ void RaceResultScreen::addMedalIcon(Unk_Ptr<Menu> a, u32 medal, fx32* x) {
         kind = 146;
     }
     Unk_Vec2 pos(resultMedalIconPos.x + *x, resultMedalIconPos.y);
-    a.ptr->addNode(makeEntryNode(uiFactory, kind, pos));
+    menu.ptr->addNode(makeEntryNode(uiFactory, kind, pos));
 }
 
-void RaceResultScreen::addCoppersText(Unk_Ptr<Menu> a, u32 n, fx32* x) {
+void RaceResultScreen::addCoppersText(Unk_Ptr<Menu> menu, u32 n, fx32* x) {
     if (n == 0) {
         *x += 0x28000;
         return;
     }
     char buf[7];
     formatString(buf, sizeof(buf), "%uc", n);
-    a.ptr->addNode(makeText(uiFactory, buf, *x + 0xf7000, 0x40000, 1, 2, 0, 0xfc000));
+    menu.ptr->addNode(makeText(uiFactory, buf, *x + 0xf7000, 0x40000, 1, 2, 0, 0xfc000));
 }
 
 void RaceResultScreen::saveMedal(u32 medal) {
@@ -770,7 +770,7 @@ s32 RaceResultScreen::getNetworkMedal(s32 player) {
     return 0;
 }
 
-void RaceResultScreen::addUnlockText(Unk_Ptr<Menu> a, s32 before, s32 after) {
+void RaceResultScreen::addUnlockText(Unk_Ptr<Menu> menu, s32 before, s32 after) {
     RaceSetup* s = raceSetup;
     s32 kind = s->mode;
     if (kind == 3) {
@@ -843,7 +843,7 @@ void RaceResultScreen::addUnlockText(Unk_Ptr<Menu> a, s32 before, s32 after) {
     char buf[100];
     formatString(buf, sizeof(buf), Unk_020bdbf0_text("UnlockChallenges"), Unk_020bdbf0_text(levelName),
                   Unk_020bdbf0_text(kindName));
-    a.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
+    menu.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
 }
 
 u32 RaceResultScreen::getUnlockedBits() {
@@ -948,14 +948,14 @@ void RaceResultScreen::startReplay() {
     }
 }
 
-void RaceResultScreen::addWinnerText(Unk_Ptr<Menu> a, BOOL draw, const char* name) {
+void RaceResultScreen::addWinnerText(Unk_Ptr<Menu> menu, BOOL draw, const char* name) {
     UiFactory* m = uiFactory;
     if (draw) {
-        a.ptr->addNode(makeTextByName(m, "HotSeatDraw", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
+        menu.ptr->addNode(makeTextByName(m, "HotSeatDraw", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     } else {
         char buf[100];
         formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), name);
-        a.ptr->addNode(makeText(m, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
+        menu.ptr->addNode(makeText(m, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     }
 }
 
@@ -1260,8 +1260,8 @@ struct HotSeatRace {
 // ---- HotSeatResultScreen ----
 
 HotSeatResultScreen::HotSeatResultScreen() : RaceResultScreen(0x30) {}
-void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    RaceResultScreen::makeMenus(a, b);
+void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    RaceResultScreen::makeMenus(titleMenu_, itemMenu_);
     GameState* o = stateMachine->getState(0x29);
     if (o != 0) {
         s32 w = ((HotSeatRace*)o)->getWinner();
@@ -1274,7 +1274,7 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         }
         BOOL big = getTextWidth(getFont(uiFactory, 2).ptr, buf) > 0xf2000;
         Unk_Ptr<TextNode> t(makeText(uiFactory, buf, 0xf7000, 0x40000, big ? 2 : 1, 2, 0, 0xfc000));
-        a.ptr->addNode(toNodePtr(t.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(t.ptr));
     }
 }
 
@@ -1347,11 +1347,11 @@ static inline BOOL Unk_020bdbf0_isIdle(NetworkGame* g) {
     return r;
 }
 
-void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    RaceResultScreen::makeMenus(a, b);
+void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    RaceResultScreen::makeMenus(titleMenu_, itemMenu_);
     if (!networkLink->isHost()) {
         clientText = makeTextByName(uiFactory, "NetClientResult", 0x80000, 0x5a000, 1, 1, 0, 0xfc000);
-        b.ptr->addNode(toNodePtr(clientText.ptr));
+        itemMenu_.ptr->addNode(toNodePtr(clientText.ptr));
         if (aButton != 0) {
             aButton->setVisible(0);
         }
@@ -1363,12 +1363,12 @@ void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (Unk_020bdbf0_isIdle(g)) {
         s32 out = -2;
         if (g->getPointsWinner(&out)) {
-            addWinnerText(a, out < 0, out >= 0 ? g->getPlayerName(out)->unk_00 : "");
+            addWinnerText(titleMenu_, out < 0, out >= 0 ? g->getPlayerName(out)->unk_00 : "");
         }
     }
 }
 
-void NetworkNextRaceScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkNextRaceScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     clientText = (TextNode*)0;
 }
 
@@ -1415,8 +1415,8 @@ NetworkRaceResultScreen::NetworkRaceResultScreen() : RaceResultScreen(0x31) {}
 void NetworkRaceResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->shownCount = 0;
 }
-void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    RaceResultScreen::makeMenus(a, b);
+void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    RaceResultScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* m = uiFactory;
     s32 n = playerManager->players.size();
     Unk_Vec2 pos(0xaa000, 0x3e000);
@@ -1479,12 +1479,12 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             s32 points = g->points[player];
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("PointsResult"), points);
             pointsTexts[k] = makeText(m, buf, 0xf2000, ys.y, 0, 2, 0, 0xfc000);
-            b.ptr->addNode(toNodePtr(pointsTexts[k].ptr));
+            itemMenu_.ptr->addNode(toNodePtr(pointsTexts[k].ptr));
         } else {
             nameTexts[k] = makeText(m, g->getPlayerName(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
         }
         nameTexts[k].ptr->setPaletteOffset(player == playerManagerGetLocalPlayer(playerManager)->index ? (u8)4 : (u8)0);
-        b.ptr->addNode(toNodePtr(nameTexts[k].ptr));
+        itemMenu_.ptr->addNode(toNodePtr(nameTexts[k].ptr));
         pos.y += step;
         ys.x += step;
         ys.y += step;
@@ -1492,7 +1492,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (idle) {
         s32 out = -2;
         if (g->getPointsWinner(&out)) {
-            addWinnerText(a, out < 0, out >= 0 ? g->getPlayerName(out)->unk_00 : "");
+            addWinnerText(titleMenu_, out < 0, out >= 0 ? g->getPlayerName(out)->unk_00 : "");
         }
     }
     ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
@@ -1513,7 +1513,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         bButton->setVisible(0);
     }
 }
-void NetworkRaceResultScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NetworkRaceResultScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     for (int i = 0; i < 4; i++) {
         pointsTexts[i] = (TextNode*)0;
         nameTexts[i] = (TextNode*)0;

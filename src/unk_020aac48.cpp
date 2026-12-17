@@ -15,7 +15,7 @@ struct Trigger;
 struct RaceTrack;
 extern "C" RaceTrack* raceTrack;
 // REVISIT: overlay 2's function, declared as src/unk_020052cc.cpp has it.
-extern "C" void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
+extern "C" void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
 
 // ---- the unit ----
 

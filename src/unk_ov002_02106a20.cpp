@@ -79,7 +79,7 @@ extern EditorGrid* editorGrid;
 extern RaceTrack* raceTrack;
 extern TrackScene* trackScene;
 
-const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 int stricmp(const char* a, const char* b);
 void mtxBasisFromDirection(MtxFx43* m, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
@@ -315,15 +315,15 @@ struct TrackPiece {
 };
 
 extern "C" {
-BOOL trackPieceIsCheckpoint(TrackPiece* e);
-BOOL trackPieceIsMultilap(TrackPiece* e);
-void trackPieceUpdateMarkers(TrackPiece* e);
-void trackPieceCreatePillars(TrackPiece* e);
-void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a);
+BOOL trackPieceIsCheckpoint(TrackPiece* self);
+BOOL trackPieceIsMultilap(TrackPiece* self);
+void trackPieceUpdateMarkers(TrackPiece* self);
+void trackPieceCreatePillars(TrackPiece* self);
+void trackPieceUpdatePillars(TrackPiece* self, VecFx32* v, BOOL a);
 void trackPieceUpdateTransform(TrackPiece* piece);
 void trackPieceLoadModel(TrackPiece* piece, const NameId<GraphicsNames>& key);
-void trackPieceSetCollision(TrackPiece* e, int collisionEnabled);
-void trackPieceUpdateCentre(TrackPiece* e);
+void trackPieceSetCollision(TrackPiece* self, int collisionEnabled);
+void trackPieceUpdateCentre(TrackPiece* self);
 void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos);
 }
 
@@ -562,8 +562,8 @@ extern "C" void trackPiecePlace(TrackPiece* piece, u8 rot, VecFx32* pos) {
 
 // EVIDENCE: computes centre (in cells) and size from the shape and rotation; trackPieceUpdateTransform calls it last,
 //   RaceTrack's detail pass reads them. Was func_ov002_02108c78.
-extern "C" void trackPieceUpdateCentre(TrackPiece* e) {
-    TrackPieceShape* shape = trackPieceCatalog->getShape(e->shapeId);
+extern "C" void trackPieceUpdateCentre(TrackPiece* self) {
+    TrackPieceShape* shape = trackPieceCatalog->getShape(self->shapeId);
     s32 sx = shape->sx - 1;
     s32 sz = shape->sz - 1;
     if (sx & 1) {
@@ -572,61 +572,61 @@ extern "C" void trackPieceUpdateCentre(TrackPiece* e) {
     if (sz & 1) {
         sz--;
     }
-    const VecFx32& t = *(const VecFx32*)&e->model.ptr->matrix._30;
-    e->centre.x = t.x;
-    e->centre.y = t.y;
-    e->centre.z = t.z;
-    e->centreOffset.y = 0;
-    if (e->rotation == 0) {
-        e->centreOffset.x = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-        e->centreOffset.z = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-    } else if (e->rotation == 1) {
-        e->centreOffset.x = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-        e->centreOffset.z = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-    } else if (e->rotation == 2) {
-        e->centreOffset.x = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-        e->centreOffset.z = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-    } else if (e->rotation == 3) {
-        e->centreOffset.x = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-        e->centreOffset.z = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+    const VecFx32& t = *(const VecFx32*)&self->model.ptr->matrix._30;
+    self->centre.x = t.x;
+    self->centre.y = t.y;
+    self->centre.z = t.z;
+    self->centreOffset.y = 0;
+    if (self->rotation == 0) {
+        self->centreOffset.x = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        self->centreOffset.z = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+    } else if (self->rotation == 1) {
+        self->centreOffset.x = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        self->centreOffset.z = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+    } else if (self->rotation == 2) {
+        self->centreOffset.x = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        self->centreOffset.z = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+    } else if (self->rotation == 3) {
+        self->centreOffset.x = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
+        self->centreOffset.z = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
     }
-    e->centre.x += e->centreOffset.x;
-    e->centre.y += e->centreOffset.y;
-    e->centre.z += e->centreOffset.z;
-    e->centre.x = FX_Div(e->centre.x, FX32_CONST(32));
-    e->centre.y = FX_Div(e->centre.y, FX32_CONST(8));
-    e->centre.z = FX_Div(e->centre.z, FX32_CONST(32));
-    e->size = (shape->sx > shape->sz)
+    self->centre.x += self->centreOffset.x;
+    self->centre.y += self->centreOffset.y;
+    self->centre.z += self->centreOffset.z;
+    self->centre.x = FX_Div(self->centre.x, FX32_CONST(32));
+    self->centre.y = FX_Div(self->centre.y, FX32_CONST(8));
+    self->centre.z = FX_Div(self->centre.z, FX32_CONST(32));
+    self->size = (shape->sx > shape->sz)
         ? (fx32)((double)(shape->sx << 12) + 0.5)
         : (fx32)((double)(shape->sz << 12) + 0.5);
     RaceSetup* s = raceSetup;
-    if ((e->id == 106 || e->id == 101) && s->environment == 1 && s->difficulty == 0 && s->trackNumber == 1) {
-        e->size = FX32_CONST(10);
+    if ((self->id == 106 || self->id == 101) && s->environment == 1 && s->difficulty == 0 && s->trackNumber == 1) {
+        self->size = FX32_CONST(10);
     }
 }
 
 // EVIDENCE: adds (collisionEnabled != 0) or removes the piece's collision mesh in the collision world (createTrimesh/addShape/removeShape), and its
 //   pillars'. Was func_ov002_02108b6c.
-extern "C" void trackPieceSetCollision(TrackPiece* e, int collisionEnabled) {
-    if (collisionEnabled == e->collisionEnabled) {
+extern "C" void trackPieceSetCollision(TrackPiece* self, int collisionEnabled) {
+    if (collisionEnabled == self->collisionEnabled) {
         return;
     }
     CollisionWorldBase* phys = CollisionWorldBase::s_instance;
-    e->collisionEnabled = collisionEnabled;
-    if (e->collisionEnabled) {
-        if (e->collision == 0) {
-            e->collision = (TrimeshPrimitive*)phys->createTrimesh(NameId<GraphicsNames>(e->dupCollisionName), (u32)-1);
-            e->collision->transformMeshFromOriginal((u32)&e->model.ptr->matrix, (u32)&e->inverseMatrix);
+    self->collisionEnabled = collisionEnabled;
+    if (self->collisionEnabled) {
+        if (self->collision == 0) {
+            self->collision = (TrimeshPrimitive*)phys->createTrimesh(NameId<GraphicsNames>(self->dupCollisionName), (u32)-1);
+            self->collision->transformMeshFromOriginal((u32)&self->model.ptr->matrix, (u32)&self->inverseMatrix);
         }
-        phys->addShape(e->collision);
+        phys->addShape(self->collision);
     } else {
-        phys->removeShape(e->collision);
-        e->collision = 0;
+        phys->removeShape(self->collision);
+        self->collision = 0;
     }
-    if (e->pillars[0] != 0) {
+    if (self->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
-            if (e->pillars[i] != 0) {
-                trackPieceSetCollision(e->pillars[i], collisionEnabled);
+            if (self->pillars[i] != 0) {
+                trackPieceSetCollision(self->pillars[i], collisionEnabled);
             }
         }
     }
@@ -692,21 +692,21 @@ extern "C" void trackPieceLoadModel(TrackPiece* piece, const NameId<GraphicsName
 
 // EVIDENCE: switches the piece (and its pillars) to collision variant a: loads the CollisionMesh "<modelPath><a>_dup"
 //   (the "_dup.hzc" files trackLoaderListFiles lists) and names it in dupCollisionName. Was func_ov002_02108438.
-extern "C" void trackPieceSetDupCollision(TrackPiece* e, int dupIndex) {
-    if (e->id == -1) {
+extern "C" void trackPieceSetDupCollision(TrackPiece* self, int dupIndex) {
+    if (self->id == -1) {
         return;
     }
-    trackPieceSetCollision(e, 0);
-    e->dupIndex = dupIndex;
+    trackPieceSetCollision(self, 0);
+    self->dupIndex = dupIndex;
     char buf[128];
-    snprintf(buf, 127, "%s%d_dup", e->modelPath.c_str(), dupIndex);
+    snprintf(buf, 127, "%s%d_dup", self->modelPath.c_str(), dupIndex);
     Singleton<ResourceTable<CollisionMeshTable> >::getInstance()->get(
         NameId<GraphicsNames>(buf), false);
-    e->dupCollisionName.assign(buf);
-    if (e->pillars[0] != 0) {
+    self->dupCollisionName.assign(buf);
+    if (self->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
-            if (e->pillars[i] != 0) {
-                trackPieceSetDupCollision(e->pillars[i], dupIndex);
+            if (self->pillars[i] != 0) {
+                trackPieceSetDupCollision(self->pillars[i], dupIndex);
             }
         }
     }
@@ -715,31 +715,31 @@ extern "C" void trackPieceSetDupCollision(TrackPiece* e, int dupIndex) {
 // EVIDENCE: sets the detail level a: the models' draw order (s_unk_0212b650[a]) and their unk_10 flags (model or
 //   lowModel by level); RaceTrack sets 0 for the near pieces and 1.. by distance (raceTrackSetDetailLevels). Was
 //   trackPieceSetDetailLevel.
-extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int detailLevel, u8 b) {
+extern "C" void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 b) {
     u8 v = s_unk_0212b650[detailLevel];
-    e->model.ptr->drawOrder = v;
-    if (e->lowModel.ptr != 0) {
-        e->lowModel.ptr->drawOrder = v + b;
+    self->model.ptr->drawOrder = v;
+    if (self->lowModel.ptr != 0) {
+        self->lowModel.ptr->drawOrder = v + b;
     }
-    e->detailLevel = detailLevel;
-    if (!e->hasLowModel && detailLevel == 1) {
-        e->model.ptr->visible = 1;
+    self->detailLevel = detailLevel;
+    if (!self->hasLowModel && detailLevel == 1) {
+        self->model.ptr->visible = 1;
         return;
     }
     if (detailLevel == 1 || detailLevel == 2) {
-        e->model.ptr->visible = 0;
-        if (e->lowModel.ptr != 0) {
-            e->lowModel.ptr->visible = 1;
+        self->model.ptr->visible = 0;
+        if (self->lowModel.ptr != 0) {
+            self->lowModel.ptr->visible = 1;
         }
     } else if (detailLevel == 0) {
-        e->model.ptr->visible = 1;
-        if (e->lowModel.ptr != 0) {
-            e->lowModel.ptr->visible = 0;
+        self->model.ptr->visible = 1;
+        if (self->lowModel.ptr != 0) {
+            self->lowModel.ptr->visible = 0;
         }
     } else {
-        e->model.ptr->visible = 0;
-        if (e->lowModel.ptr != 0) {
-            e->lowModel.ptr->visible = 0;
+        self->model.ptr->visible = 0;
+        if (self->lowModel.ptr != 0) {
+            self->lowModel.ptr->visible = 0;
         }
     }
 }
@@ -748,15 +748,15 @@ extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int detailLevel, u8 b) {
 //   model's materials are drawn with polygon alpha 30 (just translucent) when a; the race's detail pass gives 1 to the
 //   (up to 3) farthest pieces of detailPieces and 0 to the others. Why those pieces are drawn translucent is not
 //   known. Was func_ov002_02108330.
-extern "C" void trackPieceSetLowModelTranslucent(TrackPiece* e, bool useAlpha) {
-    Visual3d* p = e->lowModel.ptr;
+extern "C" void trackPieceSetLowModelTranslucent(TrackPiece* self, bool useAlpha) {
+    Visual3d* p = self->lowModel.ptr;
     if (p == 0) {
         return;
     }
     p->useAmbient = 0;
     p->useDiffuse = 0;
     p->useAlpha = useAlpha;
-    e->lowModel.ptr->alpha = useAlpha ? 30 : 31;
+    self->lowModel.ptr->alpha = useAlpha ? 30 : 31;
 }
 
 // EVIDENCE: puts the model's matrix at position plus the shape's offset for its size and rotation, then the markers,
@@ -809,46 +809,46 @@ extern "C" void trackPieceUpdateTransform(TrackPiece* piece) {
 
 // EVIDENCE: deletes the pillars if not raised, else (re)creates them when the height changed. Was
 //   func_ov002_02107bb4.
-extern "C" void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a) {
-    if (!e->raised) {
+extern "C" void trackPieceUpdatePillars(TrackPiece* self, VecFx32* v, BOOL a) {
+    if (!self->raised) {
         for (u8 i = 0; i < 4; i++) {
-            if (e->pillars[i] != 0) {
-                delete e->pillars[i];
-                e->pillars[i] = 0;
+            if (self->pillars[i] != 0) {
+                delete self->pillars[i];
+                self->pillars[i] = 0;
             }
         }
         return;
     }
-    if (e->pillars[0] == 0) {
-        trackPieceCreatePillars(e);
+    if (self->pillars[0] == 0) {
+        trackPieceCreatePillars(self);
         return;
     }
-    if (!a && v->y == e->position.y) {
+    if (!a && v->y == self->position.y) {
         return;
     }
     for (int i = 0; i < 4; i++) {
-        if (e->pillars[i] != 0) {
-            delete e->pillars[i];
-            e->pillars[i] = 0;
+        if (self->pillars[i] != 0) {
+            delete self->pillars[i];
+            self->pillars[i] = 0;
         }
     }
-    trackPieceCreatePillars(e);
+    trackPieceCreatePillars(self);
 }
 
 // EVIDENCE: creates pillars: for each set bit of the height (1, 2, 4, 8 cells) a TrackPiece of the catalog's combo
 //   part, stacked from the ground (rally piece 45 stops at a piece 57 below). Was func_ov002_02107978.
-extern "C" void trackPieceCreatePillars(TrackPiece* e) {
-    TrackPieceInfoView* entry = trackPieceCatalog->getPiece(e->id);
+extern "C" void trackPieceCreatePillars(TrackPiece* self) {
+    TrackPieceInfoView* entry = trackPieceCatalog->getPiece(self->id);
     s32 base = 0;
-    u8 h = e->gridPos.y;
+    u8 h = self->gridPos.y;
     if (h > 15 || h == 0) {
         return;
     }
-    if (e->id == 45 && raceSetup->environment == 2) {
+    if (self->id == 45 && raceSetup->environment == 2) {
         VecFx32 pos;
-        pos.x = e->position.x;
-        pos.y = e->position.y;
-        pos.z = e->position.z;
+        pos.x = self->position.x;
+        pos.y = self->position.y;
+        pos.z = self->position.z;
         for (int y = h; y >= 0; y--) {
             pos.y = (fx32)((double)(y * 0x8000) + 0.5);
             TrackPiece* found;
@@ -864,7 +864,7 @@ extern "C" void trackPieceCreatePillars(TrackPiece* e) {
                 if (y == 1) {
                     return;
                 }
-                if (found->position.y + 0x8000 >= e->position.y) {
+                if (found->position.y + 0x8000 >= self->position.y) {
                     return;
                 }
                 s32 diff = h - y;
@@ -885,11 +885,11 @@ extern "C" void trackPieceCreatePillars(TrackPiece* e) {
     for (u8 i = 0; i < 4; i++) {
         if (h & 1) {
             VecFx32 pos;
-            pos.x = e->position.x;
-            pos.y = e->position.y;
-            pos.z = e->position.z;
+            pos.x = self->position.x;
+            pos.y = self->position.y;
+            pos.z = self->position.z;
             pos.y = (fx32)((double)(base * 0x8000) + 0.5) + 0x59a;
-            e->pillars[idx] = new TrackPiece(entry->comboParts[i], &pos, e->rotation);
+            self->pillars[idx] = new TrackPiece(entry->comboParts[i], &pos, self->rotation);
             idx++;
             base += s_unk_0212b64c[i];
         }
@@ -897,11 +897,11 @@ extern "C" void trackPieceCreatePillars(TrackPiece* e) {
     }
 }
 
-static inline BOOL Unk_0210a098_isFinish(TrackPiece* e) {
-    if (e == 0) {
+static inline BOOL Unk_0210a098_isFinish(TrackPiece* self) {
+    if (self == 0) {
         return FALSE;
     }
-    s32 id = e->id;
+    s32 id = self->id;
     if (id == 7) {
         return TRUE;
     }
@@ -911,11 +911,11 @@ static inline BOOL Unk_0210a098_isFinish(TrackPiece* e) {
     return FALSE;
 }
 
-static inline BOOL Unk_0210a098_isStart(TrackPiece* e) {
-    if (e == 0) {
+static inline BOOL Unk_0210a098_isStart(TrackPiece* self) {
+    if (self == 0) {
         return FALSE;
     }
-    s32 id = e->id;
+    s32 id = self->id;
     if (id == 4) {
         return TRUE;
     }
@@ -940,8 +940,8 @@ static inline void Unk_0210a098_rotAxis(MtxFx43* m, const TrackPieceVec& axis, f
 
 // EVIDENCE: for start/finish/multilap/checkpoint pieces makes and places the "Arrow*" and "Arch*" models by the
 //   catalog's marker vectors; hides them for others. Was func_ov002_02106d48.
-extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
-    if (!trackPieceIsCheckpoint(e) && !Unk_0210a098_isFinish(e) && !Unk_0210a098_isStart(e) && !trackPieceIsMultilap(e)) {
+extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
+    if (!trackPieceIsCheckpoint(self) && !Unk_0210a098_isFinish(self) && !Unk_0210a098_isStart(self) && !trackPieceIsMultilap(self)) {
         return;
     }
     if (showPieceMarkers) {
@@ -949,42 +949,42 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
         Unk_0210a098_CfgBox cfg;
         TrackPieceInfoView* entry;
         MtxFx43 mtx;
-        entry = trackPieceCatalog->getPiece(e->id);
+        entry = trackPieceCatalog->getPiece(self->id);
         cfg.p = raceSetup;
 
-        if (e->arrow.ptr == 0) {
+        if (self->arrow.ptr == 0) {
             std::string name("Tracks/");
             name += raceSetupGetEnvironmentShortName(cfg.p);
             const char* suffix;
-            if (Unk_0210a098_isStart(e)) {
+            if (Unk_0210a098_isStart(self)) {
                 suffix = "/ArrowStart";
-            } else if (Unk_0210a098_isFinish(e)) {
+            } else if (Unk_0210a098_isFinish(self)) {
                 suffix = "/ArrowFinish";
-            } else if (trackPieceIsMultilap(e)) {
+            } else if (trackPieceIsMultilap(self)) {
                 suffix = "/ArrowMultilap";
-            } else if (trackPieceIsCheckpoint(e)) {
+            } else if (trackPieceIsCheckpoint(self)) {
                 suffix = "/ArrowCheckpoint";
             } else {
                 suffix = 0;
             }
             name += suffix;
-            e->arrow = new (visual3dPool) Visual3d();
-            setModel(e->arrow.ptr, NameId<GraphicsNames>(name.c_str()));
-            e->arrow.ptr->drawOrder = 20;
+            self->arrow = new (visual3dPool) Visual3d();
+            setModel(self->arrow.ptr, NameId<GraphicsNames>(name.c_str()));
+            self->arrow.ptr->drawOrder = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
-            application->getLayer(1)->addVisual(e->arrow.ptr);
+            application->getLayer(1)->addVisual(self->arrow.ptr);
         }
 
-        Unk_0210a098_rotY(&mtx, s_unk_0212b664[e->rotation]);
+        Unk_0210a098_rotY(&mtx, s_unk_0212b664[self->rotation]);
         VecFx32 dir;
         VecFx32 off;
         dir.x = entry->direction.x;
         dir.y = entry->direction.y;
         dir.z = entry->direction.z;
         MTX_MultVec33(&dir, (MtxFx33*)&mtx, &dir);
-        mtxBasisFromDirection(&e->arrow.ptr->matrix, (VecFx32*)&e->position, &dir, (VecFx32*)&TrackPieceVec(0, FX32_CONST(1), 0));
+        mtxBasisFromDirection(&self->arrow.ptr->matrix, (VecFx32*)&self->position, &dir, (VecFx32*)&TrackPieceVec(0, FX32_CONST(1), 0));
 
-        if (e->raised) {
+        if (self->raised) {
             off.x = entry->raisedOffset.x;
             off.y = entry->raisedOffset.y;
             off.z = entry->raisedOffset.z;
@@ -993,47 +993,47 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             off.y = entry->groundOffset.y;
             off.z = entry->groundOffset.z;
         }
-        MTX_MultVec33(&off, (MtxFx33*)&e->model.ptr->matrix, &off);
-        *(TrackPieceVec*)&e->arrow.ptr->matrix._30 += off;
+        MTX_MultVec33(&off, (MtxFx33*)&self->model.ptr->matrix, &off);
+        *(TrackPieceVec*)&self->arrow.ptr->matrix._30 += off;
 
-        if (e->id == 129 && cfg.p->environment == 0) {
-            MTX_Identity43(&e->arrow.ptr->matrix);
-            Unk_0210a098_rotAxis(&e->arrow.ptr->matrix, TrackPieceVec(-4095, 0, 0), 0x1922);
-            *(TrackPieceVec*)&e->arrow.ptr->matrix._30 = e->position;
-            e->arrow.ptr->matrix._32 += FX32_CONST(8);
+        if (self->id == 129 && cfg.p->environment == 0) {
+            MTX_Identity43(&self->arrow.ptr->matrix);
+            Unk_0210a098_rotAxis(&self->arrow.ptr->matrix, TrackPieceVec(-4095, 0, 0), 0x1922);
+            *(TrackPieceVec*)&self->arrow.ptr->matrix._30 = self->position;
+            self->arrow.ptr->matrix._32 += FX32_CONST(8);
         }
-        e->arrow.ptr->visible = 1;
+        self->arrow.ptr->visible = 1;
 
-        if (e->arch.ptr == 0) {
+        if (self->arch.ptr == 0) {
             std::string name("Tracks/");
             name += raceSetupGetEnvironmentShortName(cfg.p);
             const char* suffix;
-            if (Unk_0210a098_isStart(e)) {
+            if (Unk_0210a098_isStart(self)) {
                 suffix = "/ArchStart";
-            } else if (Unk_0210a098_isFinish(e)) {
+            } else if (Unk_0210a098_isFinish(self)) {
                 suffix = "/ArchFinish";
-            } else if (trackPieceIsMultilap(e)) {
+            } else if (trackPieceIsMultilap(self)) {
                 suffix = "/ArchMultilap";
-            } else if (trackPieceIsCheckpoint(e)) {
+            } else if (trackPieceIsCheckpoint(self)) {
                 suffix = "/ArchCheckpoint";
             } else {
                 suffix = 0;
             }
             name += suffix;
-            e->arch = new (visual3dPool) Visual3d();
-            setModel(e->arch.ptr, NameId<GraphicsNames>(name.c_str()));
-            e->arch.ptr->drawOrder = 20;
+            self->arch = new (visual3dPool) Visual3d();
+            setModel(self->arch.ptr, NameId<GraphicsNames>(name.c_str()));
+            self->arch.ptr->drawOrder = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
-            application->getLayer(1)->addVisual(e->arch.ptr);
+            application->getLayer(1)->addVisual(self->arch.ptr);
         }
 
         // REVISIT: local angle + Unk_0210a098_MtxBox match ROM's r6=m, r7=cfg, r8=neg/cos, r9=rad, sl=neg2.
-        fx32 angle = s_unk_0212b654[e->rotation];
+        fx32 angle = s_unk_0212b654[self->rotation];
         Unk_0210a098_MtxBox mb;
-        mb.p = &e->arch.ptr->matrix;
+        mb.p = &self->arch.ptr->matrix;
         Unk_0210a098_rotY(mb.p, angle);
-        *(TrackPieceVec*)&e->arch.ptr->matrix._30 = e->position;
-        if (e->raised) {
+        *(TrackPieceVec*)&self->arch.ptr->matrix._30 = self->position;
+        if (self->raised) {
             off.x = entry->raisedOffset.x;
             off.y = entry->raisedOffset.y;
             off.z = entry->raisedOffset.z;
@@ -1042,40 +1042,40 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             off.y = entry->groundOffset.y;
             off.z = entry->groundOffset.z;
         }
-        MTX_MultVec33(&off, (MtxFx33*)&e->model.ptr->matrix, &off);
-        *(TrackPieceVec*)&e->arch.ptr->matrix._30 += off;
+        MTX_MultVec33(&off, (MtxFx33*)&self->model.ptr->matrix, &off);
+        *(TrackPieceVec*)&self->arch.ptr->matrix._30 += off;
 
-        if (e->id == 129 && cfg.p->environment == 0) {
-            MTX_Identity43(&e->arch.ptr->matrix);
-            Unk_0210a098_rotAxis(&e->arch.ptr->matrix, TrackPieceVec(-4095, 0, 0), 0x1922);
-            *(TrackPieceVec*)&e->arch.ptr->matrix._30 = e->position;
-            e->arch.ptr->matrix._32 += FX32_CONST(8);
+        if (self->id == 129 && cfg.p->environment == 0) {
+            MTX_Identity43(&self->arch.ptr->matrix);
+            Unk_0210a098_rotAxis(&self->arch.ptr->matrix, TrackPieceVec(-4095, 0, 0), 0x1922);
+            *(TrackPieceVec*)&self->arch.ptr->matrix._30 = self->position;
+            self->arch.ptr->matrix._32 += FX32_CONST(8);
         }
-        e->arch.ptr->visible = 1;
+        self->arch.ptr->visible = 1;
     } else {
-        if (e->arrow.ptr != 0) {
-            e->arrow.ptr->visible = 0;
+        if (self->arrow.ptr != 0) {
+            self->arrow.ptr->visible = 0;
         }
-        if (e->arch.ptr != 0) {
-            e->arch.ptr->visible = 0;
+        if (self->arch.ptr != 0) {
+            self->arch.ptr->visible = 0;
         }
     }
 }
 
 // EVIDENCE: position / (32, 8, 32) as whole cells (what trackLoaderPack writes). Was func_ov002_02106cec.
-extern "C" void trackPieceGetGridPos(TrackPiece* e, s32* x, s32* y, s32* z) {
-    *x = FX_Div(e->position.x, FX32_CONST(32)) >> 12;
-    *y = FX_Div(e->position.y, FX32_CONST(8)) >> 12;
-    *z = FX_Div(e->position.z, FX32_CONST(32)) >> 12;
+extern "C" void trackPieceGetGridPos(TrackPiece* self, s32* x, s32* y, s32* z) {
+    *x = FX_Div(self->position.x, FX32_CONST(32)) >> 12;
+    *y = FX_Div(self->position.y, FX32_CONST(8)) >> 12;
+    *z = FX_Div(self->position.z, FX32_CONST(32)) >> 12;
 }
 
 // EVIDENCE: piece 4 (rally: 31, 42, 58); the same test picks "/ArrowStart" and "/ArchStart". Was
 //   func_ov002_02106c90.
-extern "C" BOOL trackPieceIsStart(TrackPiece* e) {
-    if (e == 0) {
+extern "C" BOOL trackPieceIsStart(TrackPiece* self) {
+    if (self == 0) {
         return FALSE;
     }
-    s32 id = e->id;
+    s32 id = self->id;
     if (id == 4) {
         return TRUE;
     }
@@ -1087,11 +1087,11 @@ extern "C" BOOL trackPieceIsStart(TrackPiece* e) {
 
 // EVIDENCE: piece 7 (rally: 32, 43, 59); the same test picks "/ArrowFinish" and "/ArchFinish". Was
 //   func_ov002_02106c34.
-extern "C" BOOL trackPieceIsFinish(TrackPiece* e) {
-    if (e == 0) {
+extern "C" BOOL trackPieceIsFinish(TrackPiece* self) {
+    if (self == 0) {
         return FALSE;
     }
-    s32 id = e->id;
+    s32 id = self->id;
     if (id == 7) {
         return TRUE;
     }
@@ -1103,11 +1103,11 @@ extern "C" BOOL trackPieceIsFinish(TrackPiece* e) {
 
 // EVIDENCE: picks "/ArrowMultilap" and "/ArchMultilap" (pieces 23 stadium, 16 desert, 18/60 rally). Was
 //   func_ov002_02106bc0.
-extern "C" BOOL trackPieceIsMultilap(TrackPiece* e) {
-    if (e == 0) {
+extern "C" BOOL trackPieceIsMultilap(TrackPiece* self) {
+    if (self == 0) {
         return FALSE;
     }
-    s32 id = e->id;
+    s32 id = self->id;
     s32 env = raceSetup->environment;
     if (env == 2) {
         if (id == 18 || id == 60) {
@@ -1127,11 +1127,11 @@ extern "C" BOOL trackPieceIsMultilap(TrackPiece* e) {
 
 // EVIDENCE: picks "/ArrowCheckpoint" and "/ArchCheckpoint" (a list of piece ids per environment). Was
 //   func_ov002_02106a20.
-extern "C" BOOL trackPieceIsCheckpoint(TrackPiece* e) {
-    if (e == 0) {
+extern "C" BOOL trackPieceIsCheckpoint(TrackPiece* self) {
+    if (self == 0) {
         return FALSE;
     }
-    s32 id = e->id;
+    s32 id = self->id;
     s32 env = raceSetup->environment;
     if (env == 0) {
         switch (id) {

@@ -24,10 +24,10 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // menuState's functions (overlay 3, ARM, src/unk_ov003_0211bc88.cpp)
-void menuStateSetTimeOfDay(MenuState* o, s32 timeOfDay);
+void menuStateSetTimeOfDay(MenuState* self, s32 timeOfDay);
 }
 
 // ---- the unit ----
@@ -39,7 +39,7 @@ struct TimeOfDayMenuScreen : FrontEndMenuScreen {
     TimeOfDayMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~TimeOfDayMenuScreen() {}
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     // REVISIT: vf11 declared before vf10 for the order of their copies and strings (vf11's first in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SunsetTopBG"; }
@@ -82,7 +82,7 @@ BOOL TimeOfDayMenuScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-void TimeOfDayMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "DaytimeMenuTitle"));
+void TimeOfDayMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "DaytimeMenuTitle"));
 }

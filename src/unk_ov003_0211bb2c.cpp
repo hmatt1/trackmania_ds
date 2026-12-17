@@ -31,7 +31,7 @@ extern "C" {
 extern BackgroundFader* backgroundFader;
 
 // the cross-fader's: takes a part's backgrounds off the layer
-void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
 void saveScreenStart(int a, int b, int c, int d);
 }
 

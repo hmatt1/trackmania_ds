@@ -17,7 +17,7 @@
 #include "unk_020f5720.h"
 #include "unk_020ffbe0.h"
 
-extern "C" const char* textTableGetLanguageCode(TextTable* p);
+extern "C" const char* textTableGetLanguageCode(TextTable* self);
 
 // A NitroSystem file's header and blocks, the parts used.
 // EVIDENCE: a view of a NitroSystem file's header (headerSize, dataBlocks). Was Unk_0207139c_File.

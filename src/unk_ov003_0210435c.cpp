@@ -43,13 +43,13 @@ extern UiSpriteTable* uiSpriteTable;
 extern UiFactory* uiFactory;
 extern BackgroundFader* backgroundFader;
 
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void profileSetLanguage(Profile* p, s32 v);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+void profileSetLanguage(Profile* self, s32 v);
 
 // backgroundFader's (overlay 3, ARM)
-void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);
+void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);
 }
 
 // ---- the unit ----
@@ -66,7 +66,7 @@ struct LanguageSelectScreen : FrontEndScreen {
     virtual ~LanguageSelectScreen();
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     // REVISIT: a slot of this class's own (FrontEndScreen has 15); what it is is not known.
@@ -129,27 +129,27 @@ void LanguageSelectScreen::enter(int prevState) {
     FrontEndScreen::enter(prevState);
 }
 
-void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndScreen::makeMenus(a, b);
-    b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
+void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndScreen::makeMenus(titleMenu_, itemMenu_);
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     if (enteredFrom != 1) {
-        b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
+        itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     }
     switch (application->getRegion()) {
     case 1:
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, usLanguageButtonPos[0]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, usLanguageButtonPos[1]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, usLanguageButtonPos[2]));
+        itemMenu_.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, usLanguageButtonPos[0]));
+        itemMenu_.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, usLanguageButtonPos[1]));
+        itemMenu_.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, usLanguageButtonPos[2]));
         break;
     case 0:
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, languageButtonPos[0]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, languageButtonPos[1]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 2, 0, languageButtonPos[2]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 3, 0, languageButtonPos[3]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, languageButtonPos[4]));
+        itemMenu_.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, languageButtonPos[0]));
+        itemMenu_.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, languageButtonPos[1]));
+        itemMenu_.ptr->addNode(makeButton(uiFactory, 0x84, 2, 0, languageButtonPos[2]));
+        itemMenu_.ptr->addNode(makeButton(uiFactory, 0x84, 3, 0, languageButtonPos[3]));
+        itemMenu_.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, languageButtonPos[4]));
         break;
     }
-    b.ptr->selectNodeById(language);
+    itemMenu_.ptr->selectNodeById(language);
     showLanguage();
 }
 

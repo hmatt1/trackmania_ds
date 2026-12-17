@@ -28,8 +28,8 @@ enum FrontEndMenuItemTarget { Unk_020d1c4c_04_0 };
 struct FrontEndMenuItem {
     u32 text;  // EVIDENCE: the name's text (0x021111e0, through textTable), makeItemNode's text. Was unk_00.
     FrontEndMenuItemTarget target;  // EVIDENCE: the state goTo goes to on confirm (152, 149: none). Was unk_04.
-    u32 fade;  // EVIDENCE: goTo's b on confirm (2 to white, 1 to black), as MenuItem::fade. Was unk_08.
-    u8 changesMode;  // EVIDENCE: goTo's d is 1 (switchMode) when set, as MenuItem::changesMode. Was unk_0C.
+    u32 fade;  // EVIDENCE: goTo's fade on confirm (2 to white, 1 to black), as MenuItem::fade. Was unk_08.
+    u8 changesMode;  // EVIDENCE: goTo's how is 1 (switchMode) when set, as MenuItem::changesMode. Was unk_0C.
     // EVIDENCE: the index of what the item stands for: a savedTracks record (src/unk_020c5d20.cpp, src/unk_ov003_0211ec74.cpp),
     //   a shop entry (src/unk_ov003_02117fd0.cpp: item i), the constructor's e; as MenuItem::entryIndex. Was unk_10.
     s32 entryIndex;
@@ -44,10 +44,10 @@ struct FrontEndMenuItem {
     Unk_Vec2 spritePos;  // EVIDENCE: and its place. Was unk_34.
 
     // 0x021111e0 (overlay 3, Thumb): unk_14, hasExtraText and extraTextPos..spritePos are set to 0.
-    FrontEndMenuItem(const char* name, u32 a, u32 b, u32 c, u8 changesMode_, s32 entryIndex_);
+    FrontEndMenuItem(const char* name, u32 target_, u32 fade_, u32 sprite2_, u8 changesMode_, s32 entryIndex_);
     // 0x021111b4 (overlay 3, Thumb): as above with name stored as it is (the profile select's profile names).
     // REVISIT: the overload's parameter type (char*) is a stand-in.
-    FrontEndMenuItem(char* name, u32 a, u32 b, u32 c, u8 changesMode_, s32 entryIndex_);
+    FrontEndMenuItem(char* name, u32 target_, u32 fade_, u32 sprite2_, u8 changesMode_, s32 entryIndex_);
 };
 
 #endif

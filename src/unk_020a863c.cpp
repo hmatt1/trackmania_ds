@@ -39,7 +39,7 @@ struct RaceSetup {
 
 extern "C" {
 extern RaceSetup* raceSetup;
-const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
 }
 
 // src/unk_020a58ac.h's object (0x3fc bytes); only what this file uses (that header's FxVec3 differs from

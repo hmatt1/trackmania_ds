@@ -13,7 +13,7 @@
 struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 BOOL yesNoQueryAnsweredYes();
 }
 
@@ -37,7 +37,7 @@ struct SaveGhostScreen : SavedTrackScreen {
     virtual ~SaveGhostScreen() {}
     virtual void enter(int prevState);
     virtual BOOL onItemChosen(u32 itemIndex);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual s32 blankSlotEntry();
 };
 
@@ -80,9 +80,9 @@ BOOL SaveGhostScreen::onItemChosen(u32 itemIndex) {
     return 1;
 }
 
-void SaveGhostScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    SavedTrackScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataSaveGhostTitle"));
+void SaveGhostScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    SavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataSaveGhostTitle"));
 }
 
 s32 SaveGhostScreen::blankSlotEntry() {

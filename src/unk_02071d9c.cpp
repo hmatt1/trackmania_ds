@@ -205,8 +205,8 @@ u32 NNS_G3dAnmObjCalcSizeRequired(const void* pAnm, const NNSG3dResMdl* pMdl);
 void NNS_G3dAnmObjInit(NNSG3dAnmObj* pAnmObj, void* pResAnm, const NNSG3dResMdl* pResMdl, const void* pResTex);
 void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 void NNS_G3dGeBufferOP_N(u32 op, const u32* args, u32 num);
-void modelAcquireTextures(Model* m);
-void modelReleaseTextures(Model* m);
+void modelAcquireTextures(Model* self);
+void modelReleaseTextures(Model* self);
 }
 
 static inline const NNSG3dResName* Unk_nodeName(const NNSG3dResMdl* mdl, int idx) {
@@ -665,7 +665,7 @@ void Visual3dContext::removeAnimations() {
 // ======== ITCM (0x01ffa7c0 .. 0x01ffb7c0) ========
 
 extern "C" {
-RefPtr<Visual3dAnimSet> visual3dGetAnimSet(Visual3d* v);
+RefPtr<Visual3dAnimSet> visual3dGetAnimSet(Visual3d* self);
 // EVIDENCE: the game's NNS_G3dDraw (src/vendor/nns_g3d/src/sbc_tm.c): unless a, culls a sphere (center, radius)
 //   against the camera (returns 1 without drawing), then sets NNS_G3dGlb's base matrix and scale from the visual and
 //   runs ro's SBC. Was func_01ffd518.

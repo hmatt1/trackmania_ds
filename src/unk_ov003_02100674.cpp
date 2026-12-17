@@ -21,7 +21,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 }
 
 // ---- the unit ----
@@ -33,7 +33,7 @@ struct ShopMenuScreen : FrontEndMenuScreen {
     ShopMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ShopMenuScreen() {}
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ShopTopScreenBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
@@ -43,9 +43,9 @@ struct ShopMenuScreen : FrontEndMenuScreen {
 
 ShopMenuScreen::ShopMenuScreen() : FrontEndMenuScreen(0x78) {}
 
-void ShopMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ShopMenuTitle"));
+void ShopMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ShopMenuTitle"));
 }
 
 void ShopMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

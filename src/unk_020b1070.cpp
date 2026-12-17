@@ -55,8 +55,8 @@ extern EditorGrid* editorGrid;
 extern EditorUi* editorUi;
 extern void* cameraManager;
 
-void updateRace(RaceTrack* p, int arg);
-void raceHudHideBottom(RaceHud* p);
+void updateRace(RaceTrack* self, int arg);
+void raceHudHideBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);

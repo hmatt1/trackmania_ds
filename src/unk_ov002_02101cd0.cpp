@@ -55,7 +55,7 @@ struct TrackEditor {
 
 extern const u32 Unk_0209d25c_keys[2][12];
 
-void setMapPalette(Visual2dMap* e, const NameId<MapNames>& paletteName);
+void setMapPalette(Visual2dMap* self, const NameId<MapNames>& paletteName);
 
 struct RaceTrack {
     u8 unk_00[4];
@@ -155,36 +155,36 @@ extern SoundEffectNames* soundEffectNames;
 extern GraphicsManager* graphicsManagerObject;
 
 void copyString(char* dst, const char* src);
-void setNodeSpriteCell(NodeSprite* g, u8 cell);
-const char* raceSetupGetDifficultyName(RaceSetup* m);
-const char* raceSetupGetEnvironmentShortName(RaceSetup* m);
-u8 isBlockLocked(Progression* p, s32 blockIndex, u32 id);
+void setNodeSpriteCell(NodeSprite* self, u8 cell);
+const char* raceSetupGetDifficultyName(RaceSetup* self);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
+u8 isBlockLocked(Progression* self, s32 blockIndex, u32 id);
 // REVISIT: Menu::findNode returns RefPtr<MenuNode> (whose release() caches ptr before refCount--),
 // whereas src/unk_0208a960.h declares it returning Unk_Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
 RefPtr<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
 BOOL editorGridIsFull(EditorGrid* g);
 RefPtr<Layer> _ZN11Application8getLayerEl(Application* self, s32 idx);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
-MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-MenuNode* makeSpriteNode(UiFactory* m, const NameId<SpriteNames>& res, int cell, const Unk_Vec2& pos);
-void editorUiLoadLayout(EditorUi* p);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeSpriteNode(UiFactory* self, const NameId<SpriteNames>& res, int cell, const Unk_Vec2& pos);
+void editorUiLoadLayout(EditorUi* self);
 void _ZN11TrackEditor14openLoadScreenEi(TrackEditor* self);
 void editorGridUndo(EditorGrid* g);
 void editorGridRedo(EditorGrid* g);
 s32 editorGridEnvCostLevel(EditorGrid* g);
 s32 editorGridCostLevel(EditorGrid* g);
 
-void editorUiHideBottom(EditorUi* p);
-void editorUiDestroy(EditorUi* p);
-void editorUiShowMode(EditorUi* p, s32 mode);
-EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const char* name);
-void editorUiShowFolder(EditorUi* p, EditorFolder* a, u8 b);
-void editorUiOpenFolder(EditorUi* p, const NameId<GeneralNames>& name);
-void editorUiShowHelp(EditorUi* p, int a, int b);
-void editorUiShowToolbar(EditorUi* p, u8 show);
-void editorUiSetHelpIcon(EditorUi* p, s32 idx, u16 cell, const Unk_Vec2* pos);
+void editorUiHideBottom(EditorUi* self);
+void editorUiDestroy(EditorUi* self);
+void editorUiShowMode(EditorUi* self, s32 mode);
+EditorFolder* editorUiReadFolder(EditorUi* self, LuaScript* doc, const char* name);
+void editorUiShowFolder(EditorUi* self, EditorFolder* folder, u8 show);
+void editorUiOpenFolder(EditorUi* self, const NameId<GeneralNames>& name);
+void editorUiShowHelp(EditorUi* self, int help, int force);
+void editorUiShowToolbar(EditorUi* self, u8 show);
+void editorUiSetHelpIcon(EditorUi* self, s32 idx, u16 cell, const Unk_Vec2* pos);
 }
 
 // The x of the five piece buttons.
@@ -738,8 +738,8 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
 
 // EVIDENCE: the meter's blinking alone (cell 0 for 30 frames while editorGridIsFull); the track check and clear-all
 //   screens call it each frame. Was func_ov002_02105bac.
-extern "C" void editorUiBlinkMeter(EditorUi* p, s32 arg) {
-    Unk_ov002_02101cd0_blinkCounter(p, arg);
+extern "C" void editorUiBlinkMeter(EditorUi* self, s32 arg) {
+    Unk_ov002_02101cd0_blinkCounter(self, arg);
 }
 
 static inline fx32 Unk_ov002_02101cd0_lerp(fx32 a, fx32 b, fx32 t) {
@@ -748,19 +748,19 @@ static inline fx32 Unk_ov002_02101cd0_lerp(fx32 a, fx32 b, fx32 t) {
 
 // EVIDENCE: sets sliderLimit (0 or above 1: 1) and, when it shrinks, pulls the zoom slider back inside it and passes
 //   the new value to TrackEditor::setZoom, as dragging the slider does. Was func_ov002_02105b08.
-extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 sliderLimit) {
-    if (sliderLimit == p->sliderLimit) {
+extern "C" void editorUiSetSliderLimit(EditorUi* self, fx32 sliderLimit) {
+    if (sliderLimit == self->sliderLimit) {
         return;
     }
     if (sliderLimit == 0 || sliderLimit > FX32_ONE) {
-        p->sliderLimit = FX32_ONE;
+        self->sliderLimit = FX32_ONE;
         return;
     }
-    if (sliderLimit < p->sliderLimit) {
-        p->sliderLimit = sliderLimit;
-        MenuNode* n = p->zoomSlider.ptr;
+    if (sliderLimit < self->sliderLimit) {
+        self->sliderLimit = sliderLimit;
+        MenuNode* n = self->zoomSlider.ptr;
         fx32 y = n->pos.y;
-        fx32 maxY = FX_MulInline(p->sliderLimit, FX32_CONST(41)) + FX32_CONST(61);
+        fx32 maxY = FX_MulInline(self->sliderLimit, FX32_CONST(41)) + FX32_CONST(61);
         if (y < FX32_CONST(61)) {
             y = FX32_CONST(61);
         }
@@ -770,16 +770,16 @@ extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 sliderLimit) {
         n->setPos(n->pos.x, y);
         fx32 val = FX32_CONST(40);
         val += FX_MulInline(FX_Div(y - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
-        p->editor->setZoom(val, 0);
+        self->editor->setZoom(val, 0);
     } else {
-        p->sliderLimit = sliderLimit;
+        self->sliderLimit = sliderLimit;
     }
 }
 
 // EVIDENCE: whether a touch point is on the editor's panels (the bottom bar, the toolbar, the right column) rather
 //   than on the track. Was func_ov002_02105a6c.
-extern "C" BOOL editorUiIsOnPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
-    return Unk_ov002_02101cd0_onPanel(p, x, y, a);
+extern "C" BOOL editorUiIsOnPanel(EditorUi* self, s32 x, s32 y, BOOL a) {
+    return Unk_ov002_02101cd0_onPanel(self, x, y, a);
 }
 
 // REVISIT: not inlined in the ROM (ARM copies called from editorUiBuild); auto_inline off keeps them out of
@@ -787,33 +787,33 @@ extern "C" BOOL editorUiIsOnPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
 #include <nitro/code32.h>
 #pragma auto_inline off
 // EVIDENCE: overlay 2's copy of setMapScreen (screenName, hasScreen). Was func_ov002_02105a4c.
-extern "C" void editorSetMapScreen(Visual2dMap* e, const Visual2dMap::H& screenName) {
-    e->screenName = screenName;
-    e->hasScreen = 1;
+extern "C" void editorSetMapScreen(Visual2dMap* self, const Visual2dMap::H& screenName) {
+    self->screenName = screenName;
+    self->hasScreen = 1;
 }
 
 // EVIDENCE: overlay 2's copy of setMapChars (charsName, hasChars). Was func_ov002_02105a2c.
-extern "C" void editorSetMapChars(Visual2dMap* e, const Visual2dMap::H& charsName) {
-    e->charsName = charsName;
-    e->hasChars = 1;
+extern "C" void editorSetMapChars(Visual2dMap* self, const Visual2dMap::H& charsName) {
+    self->charsName = charsName;
+    self->hasChars = 1;
 }
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
 // The pieces bar's buttons' size (one pointer read for both stores).
-static inline void Unk_ov002_02101cd0_size(MenuNode* n, fx32 w, fx32 h) {
-    n->size.x = w;
-    n->size.y = h;
+static inline void Unk_ov002_02101cd0_size(MenuNode* self, fx32 w, fx32 h) {
+    self->size.x = w;
+    self->size.y = h;
 }
 
 // REVISIT: the buttons' two sound names read through inline getters into references in the loops' bodies: mwcc
 // hoists them out of the loops and spills them after the other locals, as in the ROM.
-static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd1(UiFactory* m) {
-    return m->selectSound;
+static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd1(UiFactory* self) {
+    return self->selectSound;
 }
 
-static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd2(UiFactory* m) {
-    return m->moveSound;
+static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd2(UiFactory* self) {
+    return self->moveSound;
 }
 
 // REVISIT: the resource manager read through an inline getter: its spill slot comes after the inline operator='s
@@ -1047,43 +1047,43 @@ extern "C" void editorUiBuild(EditorUi* ui) {
 }
 
 // EVIDENCE: hides the top screen's background and texts, then editorUiHideBottom. Was func_ov002_02103fdc.
-extern "C" void editorUiHide(EditorUi* p) {
-    if (p->topBg.ptr != 0) {
-        p->topBg.ptr->visible = 0;
+extern "C" void editorUiHide(EditorUi* self) {
+    if (self->topBg.ptr != 0) {
+        self->topBg.ptr->visible = 0;
     }
-    if (p->topMenu.ptr != 0) {
-        p->topMenu.ptr->setNodesVisible(0);
+    if (self->topMenu.ptr != 0) {
+        self->topMenu.ptr->setNodesVisible(0);
     }
-    editorUiHideBottom(p);
+    editorUiHideBottom(self);
 }
 
 // EVIDENCE: hides the top screen's background and the help texts (topMenu) only. Was func_ov002_02103fbc.
-extern "C" void editorUiHideTop(EditorUi* p) {
-    if (p->topBg.ptr != 0) {
-        p->topBg.ptr->visible = 0;
+extern "C" void editorUiHideTop(EditorUi* self) {
+    if (self->topBg.ptr != 0) {
+        self->topBg.ptr->visible = 0;
     }
-    if (p->topMenu.ptr != 0) {
-        p->topMenu.ptr->setNodesVisible(0);
+    if (self->topMenu.ptr != 0) {
+        self->topMenu.ptr->setNodesVisible(0);
     }
 }
 
 // EVIDENCE: hides the touch screen's buttons (touchMenu) and the bottom background. Was func_ov002_02103f2c.
-extern "C" void editorUiHideBottom(EditorUi* p) {
-    p->touchMenu.ptr->setNodesVisible(0);
+extern "C" void editorUiHideBottom(EditorUi* self) {
+    self->touchMenu.ptr->setNodesVisible(0);
     graphicsManagerObject->drawFrame();
-    if (p->toolbarMoving != 0) {
-        for (int i = 0; i < p->toolbarCount; i++) {
-            p->toolbarButtons[i].ptr->finishMoves();
+    if (self->toolbarMoving != 0) {
+        for (int i = 0; i < self->toolbarCount; i++) {
+            self->toolbarButtons[i].ptr->finishMoves();
         }
-        if (p->toolbarShown != 0) {
-            for (int i = 0; i < p->toolbarCount - 1; i++) {
-                p->toolbarButtons[i].ptr->inputEnabled = 1;
+        if (self->toolbarShown != 0) {
+            for (int i = 0; i < self->toolbarCount - 1; i++) {
+                self->toolbarButtons[i].ptr->inputEnabled = 1;
             }
         }
-        p->toolbarMoving = 0;
+        self->toolbarMoving = 0;
     }
-    if (p->bottomBg.ptr != 0) {
-        p->bottomBg.ptr->visible = 0;
+    if (self->bottomBg.ptr != 0) {
+        self->bottomBg.ptr->visible = 0;
     }
 }
 
@@ -1119,98 +1119,98 @@ extern "C" void editorUiShow(EditorUi* ui, BOOL reload) {
 }
 
 // EVIDENCE: drops every folder, node, menu and background; EditorUi's destructor calls it. Was func_ov002_02103a00.
-extern "C" void editorUiDestroy(EditorUi* p) {
-    for (int i = 0; i < p->folders.size(); i++) {
-        delete p->folders[i];
+extern "C" void editorUiDestroy(EditorUi* self) {
+    for (int i = 0; i < self->folders.size(); i++) {
+        delete self->folders[i];
     }
     for (int i = 0; i < 5; i++) {
-        p->folderButtons[i].ptr->setVisible(0);
-        p->folderButtons[i] = 0;
-        p->pieceButtons[i].ptr->setVisible(0);
-        p->pieceButtons[i] = 0;
+        self->folderButtons[i].ptr->setVisible(0);
+        self->folderButtons[i] = 0;
+        self->pieceButtons[i].ptr->setVisible(0);
+        self->pieceButtons[i] = 0;
     }
-    p->pieceCursor = 0;
-    p->scrollLeftButton = 0;
-    p->scrollRightButton = 0;
-    for (int i = 0; i < p->toolbarCount; i++) {
-        p->toolbarButtons[i] = 0;
+    self->pieceCursor = 0;
+    self->scrollLeftButton = 0;
+    self->scrollRightButton = 0;
+    for (int i = 0; i < self->toolbarCount; i++) {
+        self->toolbarButtons[i] = 0;
     }
-    p->toolbarTab = 0;
-    p->helpTitleIcon = 0;
+    self->toolbarTab = 0;
+    self->helpTitleIcon = 0;
     for (int i = 0; i < 7; i++) {
-        p->helpIcons[i] = 0;
+        self->helpIcons[i] = 0;
     }
     for (int i = 0; i < 3; i++) {
-        p->helpLines[i] = 0;
+        self->helpLines[i] = 0;
     }
-    p->helpTitle = 0;
-    p->folders.clear();
-    p->currentFolder = 0;
-    if (p->topMenu.ptr != 0) {
-        p->topMenu.ptr->removeAllNodes();
+    self->helpTitle = 0;
+    self->folders.clear();
+    self->currentFolder = 0;
+    if (self->topMenu.ptr != 0) {
+        self->topMenu.ptr->removeAllNodes();
     }
-    p->topMenu = 0;
-    if (p->bottomBg.ptr != 0) {
-        p->layer.ptr->removeVisual(p->bottomBg.ptr);
+    self->topMenu = 0;
+    if (self->bottomBg.ptr != 0) {
+        self->layer.ptr->removeVisual(self->bottomBg.ptr);
     }
-    p->bottomBg = 0;
-    if (p->touchMenu.ptr != 0) {
-        p->touchMenu.ptr->removeAllNodes();
+    self->bottomBg = 0;
+    if (self->touchMenu.ptr != 0) {
+        self->touchMenu.ptr->removeAllNodes();
     }
-    p->touchMenu = 0;
-    if (p->topBg.ptr != 0) {
-        p->layer.ptr->removeVisual(p->topBg.ptr);
+    self->touchMenu = 0;
+    if (self->topBg.ptr != 0) {
+        self->layer.ptr->removeVisual(self->topBg.ptr);
     }
-    p->topBg = 0;
-    p->layer = 0;
+    self->topBg = 0;
+    self->layer = 0;
 }
 
 // EVIDENCE: shows or hides pieceMoveButtons (ids 27..30) and hides the piece cursor when shown; TrackEditor shows
 //   them when a piece is selected. Was func_ov002_021039a0, then editorUiShowCameraButtons.
-extern "C" void editorUiShowPieceMoveButtons(EditorUi* p, u8 pieceMoveButtonsShown) {
-    p->pieceMoveButtonsShown = pieceMoveButtonsShown;
+extern "C" void editorUiShowPieceMoveButtons(EditorUi* self, u8 pieceMoveButtonsShown) {
+    self->pieceMoveButtonsShown = pieceMoveButtonsShown;
     for (int i = 0; i < 4; i++) {
-        p->pieceMoveButtons[i].ptr->setVisible(pieceMoveButtonsShown);
+        self->pieceMoveButtons[i].ptr->setVisible(pieceMoveButtonsShown);
     }
     if (pieceMoveButtonsShown != 0) {
-        p->pieceCursor.ptr->setVisible(0);
-        p->moveUpButton.ptr->setVisible(0);
-        p->moveDownButton.ptr->setVisible(0);
-        p->moveButtonsShown = 0;
+        self->pieceCursor.ptr->setVisible(0);
+        self->moveUpButton.ptr->setVisible(0);
+        self->moveDownButton.ptr->setVisible(0);
+        self->moveButtonsShown = 0;
     }
 }
 
 // EVIDENCE: shows the draw (mode 0), delete (mode 2) or select (mode 3) button pressed and the others idle (none for
 //   mode 1, placing a piece); TrackEditor calls it with its editMode. Was func_ov002_0210373c.
-extern "C" void editorUiShowMode(EditorUi* p, s32 mode) {
+extern "C" void editorUiShowMode(EditorUi* self, s32 mode) {
     switch (mode) {
     case 2:
-        p->touchMenu.ptr->findNode(p->deleteButtonId)->showPressedCells();
-        p->touchMenu.ptr->findNode(p->drawButtonId)->showIdleCells();
-        p->touchMenu.ptr->findNode(p->selectButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->deleteButtonId)->showPressedCells();
+        self->touchMenu.ptr->findNode(self->drawButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->selectButtonId)->showIdleCells();
         break;
     case 0:
-        p->touchMenu.ptr->findNode(p->deleteButtonId)->showIdleCells();
-        p->touchMenu.ptr->findNode(p->drawButtonId)->showPressedCells();
-        p->touchMenu.ptr->findNode(p->selectButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->deleteButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->drawButtonId)->showPressedCells();
+        self->touchMenu.ptr->findNode(self->selectButtonId)->showIdleCells();
         break;
     case 1:
-        p->touchMenu.ptr->findNode(p->deleteButtonId)->showIdleCells();
-        p->touchMenu.ptr->findNode(p->drawButtonId)->showIdleCells();
-        p->touchMenu.ptr->findNode(p->selectButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->deleteButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->drawButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->selectButtonId)->showIdleCells();
         break;
     case 3:
-        p->touchMenu.ptr->findNode(p->deleteButtonId)->showIdleCells();
-        p->touchMenu.ptr->findNode(p->drawButtonId)->showIdleCells();
-        p->touchMenu.ptr->findNode(p->selectButtonId)->showPressedCells();
+        self->touchMenu.ptr->findNode(self->deleteButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->drawButtonId)->showIdleCells();
+        self->touchMenu.ptr->findNode(self->selectButtonId)->showPressedCells();
         break;
     }
 }
 
 // EVIDENCE: enables or greys out the undo button (undoButtonId); editorGridPushUndo enables it, editorGridUndo
 //   disables it when the stack is empty. Was func_ov002_021036ec.
-extern "C" void editorUiEnableUndo(EditorUi* p, u8 inputEnabled) {
-    RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->undoButtonId);
+extern "C" void editorUiEnableUndo(EditorUi* self, u8 inputEnabled) {
+    RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(self->touchMenu.ptr, self->undoButtonId);
     if (inputEnabled != 0) {
         n.ptr->showIdleCells();
         n.ptr->inputEnabled = inputEnabled;
@@ -1222,8 +1222,8 @@ extern "C" void editorUiEnableUndo(EditorUi* p, u8 inputEnabled) {
 
 // EVIDENCE: enables or greys out the redo button (redoButtonId), as editorUiEnableUndo for the redo stack. Was
 //   func_ov002_0210369c.
-extern "C" void editorUiEnableRedo(EditorUi* p, u8 inputEnabled) {
-    RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->redoButtonId);
+extern "C" void editorUiEnableRedo(EditorUi* self, u8 inputEnabled) {
+    RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(self->touchMenu.ptr, self->redoButtonId);
     if (inputEnabled != 0) {
         n.ptr->showIdleCells();
         n.ptr->inputEnabled = inputEnabled;
@@ -1235,12 +1235,12 @@ extern "C" void editorUiEnableRedo(EditorUi* p, u8 inputEnabled) {
 
 // EVIDENCE: writes EditorGrid::pieceCount to pieceCountText and sets meterLevel to the highest of the count (of 126)
 //   and the grid's two costs, 0..10; the grid calls it after each add and remove. Was func_ov002_021035dc.
-extern "C" void editorUiUpdateMeter(EditorUi* p) {
+extern "C" void editorUiUpdateMeter(EditorUi* self) {
     EditorGrid* g = editorGrid;
     s32 cnt = g->pieceCount;
     char buf[4];
     snprintf(buf, 4, "%d", cnt);
-    p->pieceCountText->setText(buf);
+    self->pieceCountText->setText(buf);
     fx32 ratio = FX_Div((fx32)((double)(cnt << 12) + 0.5), FX32_CONST(126));
     fx32 v = FX_MulInline(ratio, FX32_CONST(10));
     if (v < 0) {
@@ -1249,26 +1249,26 @@ extern "C" void editorUiUpdateMeter(EditorUi* p) {
         v = FX32_CONST(10);
     }
     s32 bar = v >> 12;
-    p->meterLevel = editorGridCostLevel(g);
+    self->meterLevel = editorGridCostLevel(g);
     s32 m1 = editorGridEnvCostLevel(g);
-    if (m1 > p->meterLevel) {
-        p->meterLevel = m1;
+    if (m1 > self->meterLevel) {
+        self->meterLevel = m1;
     }
-    if (bar > p->meterLevel) {
-        p->meterLevel = bar;
+    if (bar > self->meterLevel) {
+        self->meterLevel = bar;
     }
-    p->editor->syncRaceTrack();
+    self->editor->syncRaceTrack();
 }
 
 // EVIDENCE: puzzle mode: takes one from the stock of the piece's id in the folders (editorGridRedo of an add,
 //   editorGridUndo of a remove). Was func_ov002_02103554.
-extern "C" void editorUiOnPiecePlaced(EditorUi* p, TrackPiece* piece) {
+extern "C" void editorUiOnPiecePlaced(EditorUi* self, TrackPiece* piece) {
     if (raceSetup->mode != 7 || piece == 0) {
         return;
     }
     bool found = false;
-    for (int i = 0; i < p->folders.size(); i++) {
-        EditorFolder* f = (EditorFolder*)p->folders[i];
+    for (int i = 0; i < self->folders.size(); i++) {
+        EditorFolder* f = (EditorFolder*)self->folders[i];
         for (int j = 0; j < 10; j++) {
             // REVISIT: see editorUiOnPieceRemoved.
             s32 id = f->pieceIds[j];
@@ -1282,18 +1282,18 @@ extern "C" void editorUiOnPiecePlaced(EditorUi* p, TrackPiece* piece) {
             break;
         }
     }
-    editorUiShowFolder(p, p->currentFolder, 1);
+    editorUiShowFolder(self, self->currentFolder, 1);
 }
 
 // EVIDENCE: puzzle mode: gives one back to the stock of the piece's id (editorGridUndo of an add, editorGridClear).
 //   Was func_ov002_021034cc.
-extern "C" void editorUiOnPieceRemoved(EditorUi* p, TrackPiece* piece) {
+extern "C" void editorUiOnPieceRemoved(EditorUi* self, TrackPiece* piece) {
     if (raceSetup->mode != 7 || piece == 0) {
         return;
     }
     bool found = false;
-    for (int i = 0; i < p->folders.size(); i++) {
-        EditorFolder* f = p->folders[i];
+    for (int i = 0; i < self->folders.size(); i++) {
+        EditorFolder* f = self->folders[i];
         for (int j = 0; j < 10; j++) {
             // REVISIT: the id in a local gives the ROM's `cmp r2, r3` (written inline the operands swap).
             s32 id = f->pieceIds[j];
@@ -1307,7 +1307,7 @@ extern "C" void editorUiOnPieceRemoved(EditorUi* p, TrackPiece* piece) {
             break;
         }
     }
-    editorUiShowFolder(p, p->currentFolder, 1);
+    editorUiShowFolder(self, self->currentFolder, 1);
 }
 
 // REVISIT: called (not inlined) from editorUiBuild in the ROM, its only caller; auto_inline off keeps it out of
@@ -1315,7 +1315,7 @@ extern "C" void editorUiOnPieceRemoved(EditorUi* p, TrackPiece* piece) {
 #pragma auto_inline off
 // EVIDENCE: loads "screens/%s/TrackPieceLayout" (or "puz/%s/%d-Layout" in puzzle mode) and reads its "TopFolder". Was
 //   func_ov002_021033a0.
-extern "C" void editorUiLoadLayout(EditorUi* p) {
+extern "C" void editorUiLoadLayout(EditorUi* self) {
     char buf[200];
     RaceSetup* m = raceSetup;
     if (m->mode != 7) {
@@ -1324,15 +1324,15 @@ extern "C" void editorUiLoadLayout(EditorUi* p) {
         snprintf(buf, 200, "puz/%s/%d-Layout", raceSetupGetDifficultyName(m), m->trackNumber);
     }
     LuaScriptPtr doc = ScriptLoader::getInstance()->load(ScriptName(buf));
-    p->currentFolder = editorUiReadFolder(p, doc.ptr, "TopFolder");
-    p->currentFolder->parent.assign(0);
-    p->folders.push_back(p->currentFolder);
+    self->currentFolder = editorUiReadFolder(self, doc.ptr, "TopFolder");
+    self->currentFolder->parent.assign(0);
+    self->folders.push_back(self->currentFolder);
 }
 #pragma auto_inline reset
 
 // EVIDENCE: reads one folder table of the layout script: sub-folders (recursively) and pieces, adding each piece to
 //   trackPieceCatalog. Was func_ov002_02102f28.
-extern "C" EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const char* name) {
+extern "C" EditorFolder* editorUiReadFolder(EditorUi* self, LuaScript* doc, const char* name) {
     EditorFolder* folder;
     u8 count;
     s32 stock;
@@ -1366,14 +1366,14 @@ extern "C" EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const c
         if (entry.getType(1) == 3) {
             const char* subName = entry.getString(1);
             cell = entry.getString(2);
-            EditorFolder* sub = editorUiReadFolder(p, doc, subName);
+            EditorFolder* sub = editorUiReadFolder(self, doc, subName);
             if (sub != 0) {
                 count++;
                 folder->folderCells[slot] = strtod(cell, NULL);
                 folder->pieceIds[slot] = 255;
                 folder->folderNames[slot] = NameId<GeneralNames>(subName);
                 sub->parent = NameId<GeneralNames>(name);
-                p->folders.push_back(sub);
+                self->folders.push_back(sub);
             }
         } else if (entry.getType(1) == 4) {
             LuaRef sub = entry.get(1);
@@ -1430,16 +1430,16 @@ extern "C" EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const c
 
 // EVIDENCE: shows (or hides) a folder's entries on the five buttons of the pieces bar, with the lock icons and the
 //   puzzle stock. Was func_ov002_02102d1c.
-extern "C" void editorUiShowFolder(EditorUi* p, EditorFolder* folder, u8 show) {
-    p->pieceCursor.ptr->setVisible(0);
+extern "C" void editorUiShowFolder(EditorUi* self, EditorFolder* folder, u8 show) {
+    self->pieceCursor.ptr->setVisible(0);
     if (!show) {
         for (int i = 0; i < 5; i++) {
-            p->folderButtons[i].ptr->setVisible(0);
-            p->pieceButtons[i].ptr->setVisible(0);
-            p->lockIcons[i].ptr->setVisible(0);
+            self->folderButtons[i].ptr->setVisible(0);
+            self->pieceButtons[i].ptr->setVisible(0);
+            self->lockIcons[i].ptr->setVisible(0);
         }
-        p->scrollLeftButton.ptr->setVisible(0);
-        p->scrollRightButton.ptr->setVisible(0);
+        self->scrollLeftButton.ptr->setVisible(0);
+        self->scrollRightButton.ptr->setVisible(0);
         return;
     }
     // REVISIT: `locked` set to 0 and then to the call's result gives the ROM's `movs r0, #0` before the test (an
@@ -1453,11 +1453,11 @@ extern "C" void editorUiShowFolder(EditorUi* p, EditorFolder* folder, u8 show) {
         i = 1;
         end = 4;
         offset = folder->scroll - 1;
-        p->scrollLeftButton.ptr->setVisible(1);
-        p->scrollRightButton.ptr->setVisible(1);
+        self->scrollLeftButton.ptr->setVisible(1);
+        self->scrollRightButton.ptr->setVisible(1);
         if (raceSetup->mode == 7) {
-            p->stockTexts[0]->setVisible(0);
-            p->stockTexts[4]->setVisible(0);
+            self->stockTexts[0]->setVisible(0);
+            self->stockTexts[4]->setVisible(0);
         }
     }
     Progression* prog = progression;
@@ -1466,53 +1466,53 @@ extern "C" void editorUiShowFolder(EditorUi* p, EditorFolder* folder, u8 show) {
         s16 piece = folder->pieceIds[idx];
         if (piece != -1) {
             if (piece == 255) {
-                setNodeSpriteCell(&p->folderButtons[i].ptr->sprites[0], folder->folderCells[idx]);
-                p->folderButtons[i].ptr->setVisible(1);
+                setNodeSpriteCell(&self->folderButtons[i].ptr->sprites[0], folder->folderCells[idx]);
+                self->folderButtons[i].ptr->setVisible(1);
             } else {
-                setNodeSpriteCell(&p->pieceButtons[i].ptr->sprites[0], (u8)piece);
-                p->pieceButtons[i].ptr->setVisible(1);
+                setNodeSpriteCell(&self->pieceButtons[i].ptr->sprites[0], (u8)piece);
+                self->pieceButtons[i].ptr->setVisible(1);
                 locked = 0;
                 if (raceSetup->mode != 7) {
                     locked = isBlockLocked(prog, raceSetup->environment, (u8)folder->pieceIds[idx]);
                 }
                 if (locked) {
-                    p->pieceButtons[i].ptr->selectSound = NameId<SoundNames>((const char*)0);
+                    self->pieceButtons[i].ptr->selectSound = NameId<SoundNames>((const char*)0);
                 } else {
-                    p->pieceButtons[i].ptr->selectSound = uiFactory->selectSound;
+                    self->pieceButtons[i].ptr->selectSound = uiFactory->selectSound;
                 }
             }
             locked = 0;
             if (raceSetup->mode != 7) {
                 locked = isBlockLocked(progression, raceSetup->environment, (u8)folder->pieceIds[idx]);
             }
-            p->lockIcons[i].ptr->setVisible(locked != 0);
+            self->lockIcons[i].ptr->setVisible(locked != 0);
             if (raceSetup->mode == 7) {
                 char buf[4];
                 snprintf(buf, 4, "%d", folder->stock[idx]);
-                p->stockTexts[i]->setText(buf);
+                self->stockTexts[i]->setText(buf);
             }
         } else {
-            p->lockIcons[i].ptr->setVisible(0);
+            self->lockIcons[i].ptr->setVisible(0);
         }
     }
 }
 
 // EVIDENCE: makes the folder of that name current and shows it; the up button (id 6) is greyed out in the top folder.
 //   Was func_ov002_02102c28.
-extern "C" void editorUiOpenFolder(EditorUi* p, const NameId<GeneralNames>& name) {
-    editorUiShowFolder(p, p->currentFolder, 0);
+extern "C" void editorUiOpenFolder(EditorUi* self, const NameId<GeneralNames>& name) {
+    editorUiShowFolder(self, self->currentFolder, 0);
     EditorFolder* found = 0;
-    for (int i = 0; i < p->folders.size(); i++) {
-        EditorFolder* f = (EditorFolder*)p->folders[i];
+    for (int i = 0; i < self->folders.size(); i++) {
+        EditorFolder* f = (EditorFolder*)self->folders[i];
         if (f->name == name) {
             found = f;
             break;
         }
     }
-    p->currentFolder = found;
+    self->currentFolder = found;
     {
-        RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->upButtonId);
-        if (p->currentFolder->parent == NameId<GeneralNames>((const char*)0)) {
+        RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(self->touchMenu.ptr, self->upButtonId);
+        if (self->currentFolder->parent == NameId<GeneralNames>((const char*)0)) {
             n.ptr->showDisabledCells();
             n.ptr->inputEnabled = 0;
         } else if (n.ptr->inputEnabled == 0) {
@@ -1520,16 +1520,16 @@ extern "C" void editorUiOpenFolder(EditorUi* p, const NameId<GeneralNames>& name
             n.ptr->showIdleCells();
         }
     }
-    editorUiShowFolder(p, p->currentFolder, 1);
-    if (raceSetup->mode != 7 && p->currentFolder->pieceIds[0] != 255) {
-        editorUiShowHelp(p, 0, 0);
+    editorUiShowFolder(self, self->currentFolder, 1);
+    if (raceSetup->mode != 7 && self->currentFolder->pieceIds[0] != 255) {
+        editorUiShowHelp(self, 0, 0);
     }
 }
 
 // EVIDENCE: copies a name into raceTrack's TrackInfo::trackName; the save screen (src/unk_020ca6cc.cpp) passes the
 //   entered name. Was func_ov002_02102bf8.
-extern "C" void editorUiSetTrackName(EditorUi* p, char* name) {
-    (void)p;
+extern "C" void editorUiSetTrackName(EditorUi* self, char* name) {
+    (void)self;
     TrackInfo* s = &raceTrack->trackInfo;
     memset(s->trackName, 0, 12);
     copyString(s->trackName, name);
@@ -1538,154 +1538,154 @@ extern "C" void editorUiSetTrackName(EditorUi* p, char* name) {
 // Shows the help for an item (by id) on the top screen: a title, up to three lines and the icons next to them.
 // EVIDENCE: shows help number `help` on the top screen ("HelpCameraTitle", "HelpDeleteTitle", ... with their lines
 //   and icons). Was func_ov002_02101e68.
-extern "C" void editorUiShowHelp(EditorUi* p, int help, int force) {
-    if (!force && help >= 0 && help <= 4 && p->helpId >= 0 && p->helpId <= 4) {
+extern "C" void editorUiShowHelp(EditorUi* self, int help, int force) {
+    if (!force && help >= 0 && help <= 4 && self->helpId >= 0 && self->helpId <= 4) {
         return;
     }
-    p->helpTimer = 600;
-    p->helpId = help;
+    self->helpTimer = 600;
+    self->helpId = help;
     for (int i = 0; i < 7; i++) {
-        p->helpIcons[i].ptr->setVisible(0);
+        self->helpIcons[i].ptr->setVisible(0);
     }
     for (int i = 0; i < 3; i++) {
-        p->helpLines[i]->setVisible(0);
+        self->helpLines[i]->setVisible(0);
     }
     Unk_Vec2 title(FX32_CONST(210), 0);
-    switch (p->helpId) {
+    switch (self->helpId) {
     case 21: {
-        p->helpTitle->setTextByName("HelpCameraTitle");
-        editorUiSetHelpIcon(p, -1, 18, &title);
+        self->helpTitle->setTextByName("HelpCameraTitle");
+        editorUiSetHelpIcon(self, -1, 18, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(p, 0, (u8)helpIconCells[p->controlScheme][0], &a);
-        p->helpLines[0]->wrapWidth = FX32_CONST(160);
-        p->helpLines[0]->setTextByName("HelpCamera1");
-        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &a);
+        self->helpLines[0]->wrapWidth = FX32_CONST(160);
+        self->helpLines[0]->setTextByName("HelpCamera1");
+        self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(p, 1, (u8)helpIconCells[p->controlScheme][1], &b);
+        editorUiSetHelpIcon(self, 1, (u8)helpIconCells[self->controlScheme][1], &b);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(93));
-        editorUiSetHelpIcon(p, 2, 9, &c);
+        editorUiSetHelpIcon(self, 2, 9, &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(p, 3, 2, &d);
-        p->helpLines[1]->wrapWidth = FX32_CONST(130);
-        p->helpLines[1]->setTextByName("HelpCamera2");
-        p->helpLines[1]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(100));
-        p->helpLines[1]->setVisible(1);
+        editorUiSetHelpIcon(self, 3, 2, &d);
+        self->helpLines[1]->wrapWidth = FX32_CONST(130);
+        self->helpLines[1]->setTextByName("HelpCamera2");
+        self->helpLines[1]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(100));
+        self->helpLines[1]->setVisible(1);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 4, (u8)helpIconCells[p->controlScheme][1], &e);
+        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &e);
         Unk_Vec2 f(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        editorUiSetHelpIcon(p, 5, 9, &f);
+        editorUiSetHelpIcon(self, 5, 9, &f);
         Unk_Vec2 g(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 6, (u8)helpIconCells[p->controlScheme][3], &g);
-        p->helpLines[2]->wrapWidth = FX32_CONST(130);
-        p->helpLines[2]->setTextByName("HelpCamera3");
-        p->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->helpLines[2]->setVisible(1);
+        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][3], &g);
+        self->helpLines[2]->wrapWidth = FX32_CONST(130);
+        self->helpLines[2]->setTextByName("HelpCamera3");
+        self->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        self->helpLines[2]->setVisible(1);
         break;
     }
     case 18:
-        p->helpTitle->setTextByName("HelpTestTitle");
-        editorUiSetHelpIcon(p, -1, 19, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpTest1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpTestTitle");
+        editorUiSetHelpIcon(self, -1, 19, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpTest1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 22: {
-        p->helpTitle->setTextByName("HelpBlockPlacingTitle");
-        editorUiSetHelpIcon(p, -1, 23, &title);
+        self->helpTitle->setTextByName("HelpBlockPlacingTitle");
+        editorUiSetHelpIcon(self, -1, 23, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(p, 0, (u8)helpIconCells[p->controlScheme][0], &a);
-        p->helpLines[0]->wrapWidth = FX32_CONST(130);
-        p->helpLines[0]->setTextByName("HelpBlockPlacing1");
-        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &a);
+        self->helpLines[0]->wrapWidth = FX32_CONST(130);
+        self->helpLines[0]->setTextByName("HelpBlockPlacing1");
+        self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(p, 1, 2, &b);
-        p->helpLines[1]->wrapWidth = FX32_CONST(130);
-        p->helpLines[1]->setTextByName("HelpBlockPlacing2");
-        p->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->helpLines[1]->setVisible(1);
+        editorUiSetHelpIcon(self, 1, 2, &b);
+        self->helpLines[1]->wrapWidth = FX32_CONST(130);
+        self->helpLines[1]->setTextByName("HelpBlockPlacing2");
+        self->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        self->helpLines[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 4, (u8)helpIconCells[p->controlScheme][1], &c);
+        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        editorUiSetHelpIcon(p, 5, 9, &d);
+        editorUiSetHelpIcon(self, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 6, (u8)helpIconCells[p->controlScheme][0], &e);
-        p->helpLines[2]->wrapWidth = FX32_CONST(130);
-        p->helpLines[2]->setTextByName("HelpBlockPlacing3");
-        p->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->helpLines[2]->setVisible(1);
+        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &e);
+        self->helpLines[2]->wrapWidth = FX32_CONST(130);
+        self->helpLines[2]->setTextByName("HelpBlockPlacing3");
+        self->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        self->helpLines[2]->setVisible(1);
         break;
     }
     case 23: {
-        p->helpTitle->setTextByName("HelpPlacingVehicleTitle");
-        editorUiSetHelpIcon(p, -1, 19, &title);
+        self->helpTitle->setTextByName("HelpPlacingVehicleTitle");
+        editorUiSetHelpIcon(self, -1, 19, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(p, 0, (u8)helpIconCells[p->controlScheme][0], &a);
-        p->helpLines[0]->wrapWidth = FX32_CONST(130);
-        p->helpLines[0]->setTextByName("HelpPlacingVehicle1");
-        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &a);
+        self->helpLines[0]->wrapWidth = FX32_CONST(130);
+        self->helpLines[0]->setTextByName("HelpPlacingVehicle1");
+        self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(p, 1, 2, &b);
-        p->helpLines[1]->wrapWidth = FX32_CONST(130);
-        p->helpLines[1]->setTextByName("HelpPlacingVehicle2");
-        p->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->helpLines[1]->setVisible(1);
+        editorUiSetHelpIcon(self, 1, 2, &b);
+        self->helpLines[1]->wrapWidth = FX32_CONST(130);
+        self->helpLines[1]->setTextByName("HelpPlacingVehicle2");
+        self->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        self->helpLines[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 4, (u8)helpIconCells[p->controlScheme][1], &c);
+        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        editorUiSetHelpIcon(p, 5, 9, &d);
+        editorUiSetHelpIcon(self, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 6, (u8)helpIconCells[p->controlScheme][0], &e);
-        p->helpLines[2]->wrapWidth = FX32_CONST(130);
-        p->helpLines[2]->setTextByName("HelpPlacingVehicle3");
-        p->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->helpLines[2]->setVisible(1);
+        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &e);
+        self->helpLines[2]->wrapWidth = FX32_CONST(130);
+        self->helpLines[2]->setTextByName("HelpPlacingVehicle3");
+        self->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        self->helpLines[2]->setVisible(1);
         break;
     }
     case 20:
-        p->helpTitle->setTextByName("HelpObjectivesTitle");
-        editorUiSetHelpIcon(p, -1, 27, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpObjectives1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
-        p->helpLines[1]->wrapWidth = FX32_CONST(220);
-        p->helpLines[1]->setTextByName("HelpObjectives2");
-        p->helpLines[1]->setPos(FX32_CONST(20), FX32_CONST(100));
-        p->helpLines[1]->setVisible(1);
+        self->helpTitle->setTextByName("HelpObjectivesTitle");
+        editorUiSetHelpIcon(self, -1, 27, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpObjectives1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
+        self->helpLines[1]->wrapWidth = FX32_CONST(220);
+        self->helpLines[1]->setTextByName("HelpObjectives2");
+        self->helpLines[1]->setPos(FX32_CONST(20), FX32_CONST(100));
+        self->helpLines[1]->setVisible(1);
         break;
     case 19:
-        p->helpTitle->setTextByName("HelpValidateTitle");
-        editorUiSetHelpIcon(p, -1, 21, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpValidate1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpValidateTitle");
+        editorUiSetHelpIcon(self, -1, 21, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpValidate1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 6: {
-        p->helpTitle->setTextByName("HelpBlockTitle");
-        editorUiSetHelpIcon(p, -1, 22, &title);
+        self->helpTitle->setTextByName("HelpBlockTitle");
+        editorUiSetHelpIcon(self, -1, 22, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(p, 0, 5, &a);
-        p->helpLines[0]->wrapWidth = FX32_CONST(160);
-        p->helpLines[0]->setTextByName("HelpBlock1");
-        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        editorUiSetHelpIcon(self, 0, 5, &a);
+        self->helpLines[0]->wrapWidth = FX32_CONST(160);
+        self->helpLines[0]->setTextByName("HelpBlock1");
+        self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(p, 1, 6, &b);
-        p->helpLines[1]->wrapWidth = FX32_CONST(130);
-        p->helpLines[1]->setTextByName("HelpBlock2");
-        p->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->helpLines[1]->setVisible(1);
+        editorUiSetHelpIcon(self, 1, 6, &b);
+        self->helpLines[1]->wrapWidth = FX32_CONST(130);
+        self->helpLines[1]->setTextByName("HelpBlock2");
+        self->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        self->helpLines[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 4, 7, &c);
-        p->helpLines[2]->wrapWidth = FX32_CONST(130);
-        p->helpLines[2]->setTextByName("HelpBlock3");
-        p->helpLines[2]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(140));
-        p->helpLines[2]->setVisible(1);
+        editorUiSetHelpIcon(self, 4, 7, &c);
+        self->helpLines[2]->wrapWidth = FX32_CONST(130);
+        self->helpLines[2]->setTextByName("HelpBlock3");
+        self->helpLines[2]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(140));
+        self->helpLines[2]->setVisible(1);
         break;
     }
     case 0:
@@ -1693,152 +1693,152 @@ extern "C" void editorUiShowHelp(EditorUi* p, int help, int force) {
     case 2:
     case 3:
     case 4:
-        p->helpTitle->setTextByName("HelpDragDropTitle");
-        editorUiSetHelpIcon(p, -1, 23, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpDragDrop1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpDragDropTitle");
+        editorUiSetHelpIcon(self, -1, 23, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpDragDrop1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 9:
-        p->helpTitle->setTextByName("HelpSelectTitle");
-        editorUiSetHelpIcon(p, -1, 26, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpSelect1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpSelectTitle");
+        editorUiSetHelpIcon(self, -1, 26, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpSelect1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 25: {
-        p->helpTitle->setTextByName("HelpSelect2Title");
-        editorUiSetHelpIcon(p, -1, 26, &title);
+        self->helpTitle->setTextByName("HelpSelect2Title");
+        editorUiSetHelpIcon(self, -1, 26, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(p, 0, 17, &a);
-        p->helpLines[0]->wrapWidth = FX32_CONST(130);
-        p->helpLines[0]->setTextByName("HelpSelect2_1");
-        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        editorUiSetHelpIcon(self, 0, 17, &a);
+        self->helpLines[0]->wrapWidth = FX32_CONST(130);
+        self->helpLines[0]->setTextByName("HelpSelect2_1");
+        self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(p, 1, 14, &b);
+        editorUiSetHelpIcon(self, 1, 14, &b);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(p, 2, 32, &c);
-        p->helpLines[1]->wrapWidth = FX32_CONST(130);
-        p->helpLines[1]->setTextByName("HelpSelect2_2");
-        p->helpLines[1]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(100));
-        p->helpLines[1]->setVisible(1);
+        editorUiSetHelpIcon(self, 2, 32, &c);
+        self->helpLines[1]->wrapWidth = FX32_CONST(130);
+        self->helpLines[1]->setTextByName("HelpSelect2_2");
+        self->helpLines[1]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(100));
+        self->helpLines[1]->setVisible(1);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 4, 16, &d);
+        editorUiSetHelpIcon(self, 4, 16, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 5, 15, &e);
-        p->helpLines[2]->wrapWidth = FX32_CONST(130);
-        p->helpLines[2]->setTextByName("HelpSelect2_3");
-        p->helpLines[2]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(140));
-        p->helpLines[2]->setVisible(1);
+        editorUiSetHelpIcon(self, 5, 15, &e);
+        self->helpLines[2]->wrapWidth = FX32_CONST(130);
+        self->helpLines[2]->setTextByName("HelpSelect2_3");
+        self->helpLines[2]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(140));
+        self->helpLines[2]->setVisible(1);
         break;
     }
     case 26: {
-        p->helpTitle->setTextByName("HelpSelect3Title");
-        editorUiSetHelpIcon(p, -1, 26, &title);
+        self->helpTitle->setTextByName("HelpSelect3Title");
+        editorUiSetHelpIcon(self, -1, 26, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(p, 0, (u8)helpIconCells[p->controlScheme][0], &a);
-        p->helpLines[0]->wrapWidth = FX32_CONST(130);
-        p->helpLines[0]->setTextByName("HelpSelect3_1");
-        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &a);
+        self->helpLines[0]->wrapWidth = FX32_CONST(130);
+        self->helpLines[0]->setTextByName("HelpSelect3_1");
+        self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(p, 1, 2, &b);
-        p->helpLines[1]->wrapWidth = FX32_CONST(130);
-        p->helpLines[1]->setTextByName("HelpSelect3_2");
-        p->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->helpLines[1]->setVisible(1);
+        editorUiSetHelpIcon(self, 1, 2, &b);
+        self->helpLines[1]->wrapWidth = FX32_CONST(130);
+        self->helpLines[1]->setTextByName("HelpSelect3_2");
+        self->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        self->helpLines[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 4, (u8)helpIconCells[p->controlScheme][1], &c);
+        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        editorUiSetHelpIcon(p, 5, 9, &d);
+        editorUiSetHelpIcon(self, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(p, 6, (u8)helpIconCells[p->controlScheme][0], &e);
-        p->helpLines[2]->wrapWidth = FX32_CONST(130);
-        p->helpLines[2]->setTextByName("HelpSelect3_3");
-        p->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->helpLines[2]->setVisible(1);
+        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &e);
+        self->helpLines[2]->wrapWidth = FX32_CONST(130);
+        self->helpLines[2]->setTextByName("HelpSelect3_3");
+        self->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        self->helpLines[2]->setVisible(1);
         break;
     }
     case 7:
-        p->helpTitle->setTextByName("HelpFreedrawTitle");
-        editorUiSetHelpIcon(p, -1, 28, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpFreedraw1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpFreedrawTitle");
+        editorUiSetHelpIcon(self, -1, 28, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpFreedraw1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 13:
-        p->helpTitle->setTextByName("HelpClearAllTitle");
-        editorUiSetHelpIcon(p, -1, 30, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpClearAll1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpClearAllTitle");
+        editorUiSetHelpIcon(self, -1, 30, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpClearAll1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 5:
-        p->helpTitle->setTextByName("HelpExitTitle");
-        editorUiSetHelpIcon(p, -1, 31, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpExit1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpExitTitle");
+        editorUiSetHelpIcon(self, -1, 31, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpExit1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 17:
-        p->helpTitle->setTextByName("HelpLoadTitle");
-        editorUiSetHelpIcon(p, -1, 34, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpLoad1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpLoadTitle");
+        editorUiSetHelpIcon(self, -1, 34, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpLoad1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 16:
-        p->helpTitle->setTextByName("HelpSaveTitle");
-        editorUiSetHelpIcon(p, -1, 33, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpSave1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
+        self->helpTitle->setTextByName("HelpSaveTitle");
+        editorUiSetHelpIcon(self, -1, 33, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpSave1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
         break;
     case 24:
-        p->helpTitle->setTextByName("HelpPuzzleTitle");
-        editorUiSetHelpIcon(p, -1, 35, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpPuzzle1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
-        p->helpLines[1]->wrapWidth = FX32_CONST(220);
-        p->helpLines[1]->setTextByName("HelpPuzzle2");
-        p->helpLines[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(105));
-        p->helpLines[1]->setVisible(1);
+        self->helpTitle->setTextByName("HelpPuzzleTitle");
+        editorUiSetHelpIcon(self, -1, 35, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpPuzzle1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
+        self->helpLines[1]->wrapWidth = FX32_CONST(220);
+        self->helpLines[1]->setTextByName("HelpPuzzle2");
+        self->helpLines[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(105));
+        self->helpLines[1]->setVisible(1);
         break;
     case 8:
-        p->helpTitle->setTextByName("HelpDeleteTitle");
-        editorUiSetHelpIcon(p, -1, 29, &title);
-        p->helpLines[0]->wrapWidth = FX32_CONST(220);
-        p->helpLines[0]->setTextByName("HelpDelete1");
-        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->helpLines[0]->setVisible(1);
-        p->helpLines[1]->wrapWidth = FX32_CONST(220);
-        p->helpLines[1]->setTextByName("HelpDelete2");
-        p->helpLines[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(100));
-        p->helpLines[1]->setVisible(1);
+        self->helpTitle->setTextByName("HelpDeleteTitle");
+        editorUiSetHelpIcon(self, -1, 29, &title);
+        self->helpLines[0]->wrapWidth = FX32_CONST(220);
+        self->helpLines[0]->setTextByName("HelpDelete1");
+        self->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        self->helpLines[0]->setVisible(1);
+        self->helpLines[1]->wrapWidth = FX32_CONST(220);
+        self->helpLines[1]->setTextByName("HelpDelete2");
+        self->helpLines[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(100));
+        self->helpLines[1]->setVisible(1);
         break;
     }
 }
 
 // EVIDENCE: places one help icon (idx -1: the title's) at a position with a cell. Was func_ov002_02101dfc.
-extern "C" void editorUiSetHelpIcon(EditorUi* p, s32 idx, u16 cell, const Unk_Vec2* pos) {
+extern "C" void editorUiSetHelpIcon(EditorUi* self, s32 idx, u16 cell, const Unk_Vec2* pos) {
     if (idx < 0) {
-        NodeSprite& g = p->helpTitleIcon.ptr->sprites[0];
+        NodeSprite& g = self->helpTitleIcon.ptr->sprites[0];
         g.sprite.ptr->visible = 1;
         g.sprite.ptr->setPos(pos->x, pos->y);
         g.sprite.ptr->setCell(cell);
     } else {
-        NodeSprite& g = p->helpIcons[idx].ptr->sprites[0];
-        p->helpIcons[idx].ptr->setVisible(1);
+        NodeSprite& g = self->helpIcons[idx].ptr->sprites[0];
+        self->helpIcons[idx].ptr->setVisible(1);
         g.sprite.ptr->setPos(pos->x, pos->y);
         g.sprite.ptr->setCell(cell);
     }
@@ -1846,36 +1846,36 @@ extern "C" void editorUiSetHelpIcon(EditorUi* p, s32 idx, u16 cell, const Unk_Ve
 
 // EVIDENCE: slides the toolbar's buttons in (show) or out to the left (all but the tab button disabled); button 35
 //   toggles it, toolbarTimer hides it. Was func_ov002_02101d0c.
-extern "C" void editorUiShowToolbar(EditorUi* p, u8 show) {
-    if (p->toolbarMoving != 0) {
+extern "C" void editorUiShowToolbar(EditorUi* self, u8 show) {
+    if (self->toolbarMoving != 0) {
         return;
     }
     if (show != 0) {
-        for (int i = 0; i < p->toolbarCount; i++) {
-            p->toolbarButtons[i].ptr->moveTo((fx32)((double)((i * 24) << 12) + 0.5), 0, 20);
+        for (int i = 0; i < self->toolbarCount; i++) {
+            self->toolbarButtons[i].ptr->moveTo((fx32)((double)((i * 24) << 12) + 0.5), 0, 20);
         }
-        p->toolbarTimer = 600;
+        self->toolbarTimer = 600;
     } else {
-        for (int i = 0; i < p->toolbarCount; i++) {
-            p->toolbarButtons[i].ptr->moveTo((fx32)((double)((i * 24 - p->toolbarCount * 24) << 12) + 0.5), 0, 20);
-            if (i != p->toolbarCount - 1) {
-                p->toolbarButtons[i].ptr->inputEnabled = 0;
+        for (int i = 0; i < self->toolbarCount; i++) {
+            self->toolbarButtons[i].ptr->moveTo((fx32)((double)((i * 24 - self->toolbarCount * 24) << 12) + 0.5), 0, 20);
+            if (i != self->toolbarCount - 1) {
+                self->toolbarButtons[i].ptr->inputEnabled = 0;
             }
         }
     }
-    p->toolbarMoving = 1;
-    p->toolbarShown = show;
+    self->toolbarMoving = 1;
+    self->toolbarShown = show;
 }
 
 // EVIDENCE: shows or hides moveUpButton/moveDownButton and keeps it in moveButtonsShown (not shown while
 //   pieceMoveButtonsShown); TrackEditor shows them while the shoulder key (shoulderKeyMode, Unk_0209d25c_keys[10]) is held (no new piece, not placing the
 //   test start) and hides them otherwise.
 //   Was func_ov002_02101cd0.
-extern "C" void editorUiShowMoveButtons(EditorUi* p, u8 moveButtonsShown) {
-    if (moveButtonsShown != 0 && p->pieceMoveButtonsShown != 0) {
+extern "C" void editorUiShowMoveButtons(EditorUi* self, u8 moveButtonsShown) {
+    if (moveButtonsShown != 0 && self->pieceMoveButtonsShown != 0) {
         return;
     }
-    p->moveUpButton.ptr->setVisible(moveButtonsShown);
-    p->moveDownButton.ptr->setVisible(moveButtonsShown);
-    p->moveButtonsShown = moveButtonsShown;
+    self->moveUpButton.ptr->setVisible(moveButtonsShown);
+    self->moveDownButton.ptr->setVisible(moveButtonsShown);
+    self->moveButtonsShown = moveButtonsShown;
 }

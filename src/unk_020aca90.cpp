@@ -30,13 +30,13 @@ struct OnScreenKeyboard : MenuNode {
 };
 
 extern "C" {
-Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void loadFonts(UiFactory* m, const ScriptName& path, const Unk_H& paletteName, UiSpriteEntry* entries,
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+void loadFonts(UiFactory* self, const ScriptName& path, const Unk_H& paletteName, UiSpriteEntry* entries,
                    u32 count);
 }
 
@@ -118,15 +118,15 @@ Unk_020af860::~Unk_020af860() {}
 
 #include <nitro/code32.h>
 
-static inline void set(Unk_020af860& e, const Unk_H& h, u16 w, u16 ht, u8 a, u8 b, u8 c, u8 d, u8 f, s8 depth) {
+static inline void set(Unk_020af860& e, const Unk_H& h, u16 w, u16 ht, u8 idleCell, u8 selectedCell, u8 pressedCell, u8 d, u8 animated, s8 depth) {
     e.cellsName = h;
     e.width = w;
     e.height = ht;
-    e.idleCell = a;
-    e.selectedCell = b;
-    e.pressedCell = c;
+    e.idleCell = idleCell;
+    e.selectedCell = selectedCell;
+    e.pressedCell = pressedCell;
     e.unk_0B = d;
-    e.animated = f;
+    e.animated = animated;
     e.depth = depth;
 }
 
@@ -334,7 +334,7 @@ static inline const char* text(const char* name) {
 extern "C" {
 
 // EVIDENCE: makeButton with id 1000 and key 0x1 (PAD_BUTTON_A), at the bottom right. Was func_020acddc.
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind) {
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind) {
     MenuNode* n = makeButton(uiFactory, kind, 0x3e8, 1, aButtonPos);
     n->unk_50 = 0;
     n->unk_51 = 0;
@@ -343,7 +343,7 @@ MenuNode* makeAButton(UiSpriteTable* p, u32 kind) {
 
 // EVIDENCE: makeButton with id 1001 and key 0x2 (PAD_BUTTON_B), at the bottom left, playing backSound. Was
 //   func_020acd98.
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind) {
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind) {
     MenuNode* n = makeButton(uiFactory, kind, 0x3e9, 2, bButtonPos);
     n->unk_50 = 0;
     n->unk_51 = 0;
@@ -352,7 +352,7 @@ MenuNode* makeBButton(UiSpriteTable* p, u32 kind) {
 }
 
 // EVIDENCE: makeButton with id 1004 and key 0x200 (PAD_BUTTON_L), top left. Was func_020acd60.
-MenuNode* makeLButton(UiSpriteTable* p, u32 kind) {
+MenuNode* makeLButton(UiSpriteTable* self, u32 kind) {
     MenuNode* n = makeButton(uiFactory, kind, 0x3ec, 0x200, lButtonPos);
     n->unk_50 = 0;
     n->unk_51 = 0;
@@ -360,7 +360,7 @@ MenuNode* makeLButton(UiSpriteTable* p, u32 kind) {
 }
 
 // EVIDENCE: makeButton with id 1005 and key 0x100 (PAD_BUTTON_R), top right. Was func_020acd28.
-MenuNode* makeRButton(UiSpriteTable* p, u32 kind) {
+MenuNode* makeRButton(UiSpriteTable* self, u32 kind) {
     MenuNode* n = makeButton(uiFactory, kind, 0x3ed, 0x100, rButtonPos);
     n->unk_50 = 0;
     n->unk_51 = 0;
@@ -368,7 +368,7 @@ MenuNode* makeRButton(UiSpriteTable* p, u32 kind) {
 }
 
 // EVIDENCE: makeButton with id 1006 and key 0x40 (PAD_KEY_UP). Was func_020accf4.
-MenuNode* makeUpButton(UiSpriteTable* p, u32 kind) {
+MenuNode* makeUpButton(UiSpriteTable* self, u32 kind) {
     MenuNode* n = makeButton(uiFactory, kind, 0x3ee, 0x40, upButtonPos);
     n->unk_50 = 0;
     n->unk_51 = 0;
@@ -376,7 +376,7 @@ MenuNode* makeUpButton(UiSpriteTable* p, u32 kind) {
 }
 
 // EVIDENCE: makeButton with id 1007 and key 0x80 (PAD_KEY_DOWN). Was func_020accc0.
-MenuNode* makeDownButton(UiSpriteTable* p, u32 kind) {
+MenuNode* makeDownButton(UiSpriteTable* self, u32 kind) {
     MenuNode* n = makeButton(uiFactory, kind, 0x3ef, 0x80, downButtonPos);
     n->unk_50 = 0;
     n->unk_51 = 0;
@@ -384,7 +384,7 @@ MenuNode* makeDownButton(UiSpriteTable* p, u32 kind) {
 }
 
 // EVIDENCE: makeFittedText of the string table's text of that name. Was func_020acbd8.
-TextNode* makeFittedTextByName(UiSpriteTable* p, const char* name) {
+TextNode* makeFittedTextByName(UiSpriteTable* self, const char* name) {
     int w = getTextWidth(getFont(uiFactory, 4).ptr, text(name));
     int font;
     if (w < 0xf8000) {
@@ -402,7 +402,7 @@ TextNode* makeFittedTextByName(UiSpriteTable* p, const char* name) {
 }
 
 // EVIDENCE: a TextNode in the biggest font (4, 3 or 2) whose getTextWidth fits. Was func_020acb1c.
-TextNode* makeFittedText(UiSpriteTable* p, const char* s) {
+TextNode* makeFittedText(UiSpriteTable* self, const char* s) {
     int w = getTextWidth(getFont(uiFactory, 4).ptr, s);
     int font;
     if (w < 0xf8000) {
@@ -421,18 +421,18 @@ TextNode* makeFittedText(UiSpriteTable* p, const char* s) {
 
 // EVIDENCE: the string table's text of that name at subtitlePos (247, 78) under a title; EditorMessageScreen passes
 //   its subtitle, the shop and difficulty screens their list title. Was func_020acaec.
-TextNode* makeSubtitleByName(UiSpriteTable* p, const char* name) {
+TextNode* makeSubtitleByName(UiSpriteTable* self, const char* name) {
     return makeTextByName(uiFactory, name, subtitlePos.x, subtitlePos.y, 1, 2, 2, 0xfc000);
 }
 
 // EVIDENCE: as makeSubtitleByName for a string (MessageScreen's text under its title moved up to y 56,
 //   GhostSelectScreen's track name and author). Was func_020acabc.
-TextNode* makeSubtitle(UiSpriteTable* p, const char* s) {
+TextNode* makeSubtitle(UiSpriteTable* self, const char* s) {
     return makeText(uiFactory, s, subtitlePos.x, subtitlePos.y, 1, 2, 2, 0xfc000);
 }
 
 // EVIDENCE: a new OnScreenKeyboard set to a language (setLanguage). Was func_020aca90.
-OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, s32 language) {
+OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, s32 language) {
     OnScreenKeyboard* k = new OnScreenKeyboard;
     k->setLanguage(language);
     return k;

@@ -105,12 +105,12 @@ extern fx32 frameTime;  // the frame time
 extern CameraManager* cameraManager;
 
 s32 _Z15getWheelSurfaceP10CarPhysicsi(CarPhysics* p, int i);
-void carRumbleOnImpact(CarRumble* p, s32 a);
-void carRumbleOnSkid(CarRumble* p, s32 a);
+void carRumbleOnImpact(CarRumble* self, s32 a);
+void carRumbleOnSkid(CarRumble* self, s32 a);
 void _ZN11LocalPlayer13applyControlsEv(LocalPlayerView* p);
 void _ZN6Player8placeCarEPK7MtxFx43(LocalPlayerView* p, RowMtx43* m);
 void _ZN6Player6updateEi(LocalPlayerView* p, s32 a);
-CameraTargetView* getPlayerCarMatrix(LocalPlayerView* p);
+CameraTargetView* getPlayerCarMatrix(LocalPlayerView* self);
 void playerCarSetBrakeLights(PlayerCarSpeedView* car, BOOL on);
 void playerCarSetReverseLights(PlayerCarSpeedView* car, BOOL on);
 void carAudioUpdateSkids(CarAudio* self, BOOL a, BOOL b, BOOL c);
@@ -155,8 +155,8 @@ static inline fx32 Unk_01fff43c_distance(const FxVec3& a, const FxVec3& b) {
     return VEC_Mag(&d);
 }
 
-static inline const FxVec3& Unk_01fff43c_pos(const LocalPlayerView* p) {
-    return p->position;
+static inline const FxVec3& Unk_01fff43c_pos(const LocalPlayerView* self) {
+    return self->position;
 }
 
 #include <nitro/itcm_begin.h>
@@ -167,75 +167,75 @@ static inline const FxVec3& Unk_01fff43c_pos(const LocalPlayerView* p) {
 // savedCameraKind 1, loopCamera 1, loopCameraTime 0x333 and calls cameraManagerSetSwitchEnabled(0) and
 // cameraManagerFadeTo(3); off the loop loopCameraTime counts down (f12659..12671), then switching is enabled again, the
 // camera fades back to kind 1 and loopMode is cleared (f12671).
-extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* p, s32 a) {
-    p->justPlaced = 0;
-    PlayerCarSpeedView* m = p->car;
+extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 a) {
+    self->justPlaced = 0;
+    PlayerCarSpeedView* m = self->car;
     CarAudio* o = carAudioGetInstance();
     PlayerManagerView* players = playerManager;
-    _ZN11LocalPlayer13applyControlsEv(p);
-    _ZN6Player8placeCarEPK7MtxFx43(p, &p->physics->matrix);
-    Gearbox* s = p->physics->gearbox;
+    _ZN11LocalPlayer13applyControlsEv(self);
+    _ZN6Player8placeCarEPK7MtxFx43(self, &self->physics->matrix);
+    Gearbox* s = self->physics->gearbox;
     m->gear = s->gear;
     fx32 cur = m->rpm;
     fx32 tgt = s->rpm;
     fx32 k = cur > tgt ? 0x4cd : 0x19a;
     m->rpm = cur + FX_Mul(tgt - cur, k);
-    playerCarSetBrakeLights(m, (p->inputBrake && s->gear >= 0) || (p->inputThrottle && s->gear < 0));
+    playerCarSetBrakeLights(m, (self->inputBrake && s->gear >= 0) || (self->inputThrottle && s->gear < 0));
     playerCarSetReverseLights(m, s->gear < 0);
-    m->forwardSpeed = p->physics->forwardSpeed;
-    m->sideSpeed = p->physics->sideSpeed;
-    if (players->localPlayerIndex == p->index) {
-        s32 w2 = _Z15getWheelSurfaceP10CarPhysicsi(p->physics, 2);
-        s32 w3 = _Z15getWheelSurfaceP10CarPhysicsi(p->physics, 3);
+    m->forwardSpeed = self->physics->forwardSpeed;
+    m->sideSpeed = self->physics->sideSpeed;
+    if (players->localPlayerIndex == self->index) {
+        s32 w2 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 2);
+        s32 w3 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 3);
         BOOL b = w2 == 0 || w3 == 0;
         BOOL c = w2 != 0 || w3 != 0;
-        s32 v = p->physics->sideSpeed;
+        s32 v = self->physics->sideSpeed;
         BOOL fast = v > 0x1666 || v < -0x1665;
-        carAudioUpdateSkids(o, fast && p->physics->onGround, b, c);
-        if (fast && p->physics->onGround) {
+        carAudioUpdateSkids(o, fast && self->physics->onGround, b, c);
+        if (fast && self->physics->onGround) {
             carRumbleOnSkid(Unk_020a79ac_getInstance(), v);
         }
-        if (p->speed > p->maxSpeed) {
-            p->maxSpeed = p->speed;
+        if (self->speed > self->maxSpeed) {
+            self->maxSpeed = self->speed;
         }
-        if (p->physics->atBounds && p->physics->speedMagnitude > 0x2000 && p->collisionSoundDelay <= 0) {
-            if (Unk_01fff43c_distance(Unk_01fff43c_pos(p), getPlayerCarMatrix(p)->position) > 50) {
+        if (self->physics->atBounds && self->physics->speedMagnitude > 0x2000 && self->collisionSoundDelay <= 0) {
+            if (Unk_01fff43c_distance(Unk_01fff43c_pos(self), getPlayerCarMatrix(self)->position) > 50) {
                 carRumbleOnImpact(Unk_020a79ac_getInstance(), 0x14000);
                 carAudioPlayBoundsHit(o);
-                p->collisionSoundDelay = 0x800;
+                self->collisionSoundDelay = 0x800;
             }
-        } else if (p->physics->collided && p->collisionSoundDelay <= 0) {
-            FxVec3 u(V3(p->physics->collisionNormalX));
+        } else if (self->physics->collided && self->collisionSoundDelay <= 0) {
+            FxVec3 u(V3(self->physics->collisionNormalX));
             u.normalize();
-            FxVec3 n(V3(p->physics->velocityX));
+            FxVec3 n(V3(self->physics->velocityX));
             n.normalize();
-            LocalPlayerVec dv = (*(LocalPlayerVec*)&p->physics->collisionPointX - p->physics->matrix.row3) * 0x5000;
+            LocalPlayerVec dv = (*(LocalPlayerVec*)&self->physics->collisionPointX - self->physics->matrix.row3) * 0x5000;
             s32 r = application->random.next() & 3;
-            carAudioPlayCollision(o, r, &dv, p->speed, u.dot(n));
-            p->collisionSoundDelay = 0x800;
+            carAudioPlayCollision(o, r, &dv, self->speed, u.dot(n));
+            self->collisionSoundDelay = 0x800;
         }
     }
-    if (p->collisionSoundDelay > 0) {
-        p->collisionSoundDelay -= frameTime;
+    if (self->collisionSoundDelay > 0) {
+        self->collisionSoundDelay -= frameTime;
     }
     CameraManager* items = cameraManager;
-    if (p->physics != 0 && p->physics->onLoopDeLoop && !p->loopCamera) {
+    if (self->physics != 0 && self->physics->onLoopDeLoop && !self->loopCamera) {
         cameraManagerGetCamera(items, 3)->loopMode = 1;
-        p->savedCameraKind = cameraManagerGetMainKind(items);
+        self->savedCameraKind = cameraManagerGetMainKind(items);
         cameraManagerSetSwitchEnabled(items, 0);
         cameraManagerFadeTo(items, 3, 0x1800);
-        p->loopCamera = 1;
-        p->loopCameraTime = 0x333;
-    } else if (p->loopCamera && !p->physics->onLoopDeLoop) {
-        p->loopCameraTime -= frameTime;
-        if (p->loopCameraTime < 0) {
-            p->loopCamera = 0;
+        self->loopCamera = 1;
+        self->loopCameraTime = 0x333;
+    } else if (self->loopCamera && !self->physics->onLoopDeLoop) {
+        self->loopCameraTime -= frameTime;
+        if (self->loopCameraTime < 0) {
+            self->loopCamera = 0;
             cameraManagerSetSwitchEnabled(items, 1);
-            cameraManagerFadeTo(items, p->savedCameraKind, 0x20cd);
+            cameraManagerFadeTo(items, self->savedCameraKind, 0x20cd);
             cameraManagerGetCamera(items, 3)->loopMode = 0;
         }
     }
-    _ZN6Player6updateEi(p, a);
+    _ZN6Player6updateEi(self, a);
 }
 
 #include <nitro/itcm_end.h>

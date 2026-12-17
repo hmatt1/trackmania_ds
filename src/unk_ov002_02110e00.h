@@ -91,7 +91,7 @@ struct Player {
     virtual void vf7();
     virtual void reset();
     virtual void update(int a);  // a: passed on by the ghosts' update, not used here
-    virtual void setFinishTime(u32 a);
+    virtual void setFinishTime(u32 finishTime_);
     virtual s32 isInAir();
     virtual void placeAtStart();
     virtual void vf13();

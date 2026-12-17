@@ -29,7 +29,7 @@ struct Trigger {
     u8 cameraTrigger : 1;
     u8 unk_7E_4 : 1;
 
-    Trigger(const char* name, const MtxFx43* m);
+    Trigger(const char* name, const MtxFx43* matrix_);
     virtual ~Trigger();
     // EVIDENCE: writes v into the matrix's position row (matrix.m[3]); the derived classes pass it on to their plane
     //   and part. Was vf2.

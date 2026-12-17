@@ -30,12 +30,12 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* e);
+UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
@@ -43,9 +43,9 @@ int compareStrings(const char* a, const char* b);
 // Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
 // vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onOtherResult's clearItems, updateScrollArrows).
 // REVISIT: C names; their real names (and whether they are members) are not known.
-void frontEndMenuScreenClearItems(FrontEndMenuScreen* p);
-void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* p);
-void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* p);
+void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);
+void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* self);
+void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* self);
 
 // The two orders (0x0211ed3c: the names; 0x0211ec74: the saved dates, newest first). They take the items by value,
 // as SavedTrackScreen's. REVISIT: C names, as their real names are not known.
@@ -82,8 +82,8 @@ static Unk_Vec2 frontEndSavedTrackDateTextPos(FX32_CONST(247), FX32_CONST(175));
 static int Unk_ov003_0211ec74_unused5[2];
 
 // A text by its name (textTable's).
-inline const char* Unk_ov003_0211fbb0_text(TextTable* t, const char* name) {
-    return textTableGetText(t, textTableFindId(t, name));
+inline const char* Unk_ov003_0211fbb0_text(TextTable* self, const char* name) {
+    return textTableGetText(self, textTableFindId(self, name));
 }
 
 // ---- the unit ----
@@ -108,22 +108,22 @@ void FrontEndSavedTrackScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
+void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* m = uiFactory;
     sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, frontEndSavedTrackSortButtonPos);
-    b.ptr->addNode(sortButton);
-    b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, frontEndSavedTrackSprite9fPos));
+    itemMenu_.ptr->addNode(sortButton);
+    itemMenu_.ptr->addNode(makeEntryNode(uiFactory, 0x9f, frontEndSavedTrackSprite9fPos));
     filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, frontEndSavedTrackFilterButtonPos);
-    b.ptr->addNode(filterButton);
+    itemMenu_.ptr->addNode(filterButton);
     nameText = makeText(m, "", frontEndSavedTrackNameTextPos.x, frontEndSavedTrackNameTextPos.y, 0, 2, 0, 0xfc000);
     dateText = makeText(m, "", frontEndSavedTrackDateTextPos.x, frontEndSavedTrackDateTextPos.y, 0, 2, 0, 0xfc000);
     environmentText = makeText(m, "", frontEndSavedTrackEnvironmentTextPos.x, frontEndSavedTrackEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
     blocksText = makeText(m, "", frontEndSavedTrackBlocksTextPos.x, frontEndSavedTrackBlocksTextPos.y, 0, 2, 0, 0xfc000);
-    a.ptr->addNode(toNodePtr(nameText.ptr));
-    a.ptr->addNode(toNodePtr(dateText.ptr));
-    a.ptr->addNode(toNodePtr(environmentText.ptr));
-    a.ptr->addNode(toNodePtr(blocksText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(nameText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(dateText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(environmentText.ptr));
+    titleMenu_.ptr->addNode(toNodePtr(blocksText.ptr));
     showItemDetails(selected);
 }
 
@@ -246,16 +246,16 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 menuItemIndex) {
     blocksText->setText(blocks);
 }
 
-void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int i) {
+void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int slotIndex) {
     SavedTracks* d = savedTracks;
     s32 flags = 0;
     if (kind == 0) {
         TrackInfo r;
-        d->getInfo(i, &r);
+        d->getInfo(slotIndex, &r);
         if (validatedOnly != 0 && !r.isValidated()) {
             return;
         }
-        flags = ((1 << d->getEnvironment(i)) << 2) | 1;
+        flags = ((1 << d->getEnvironment(slotIndex)) << 2) | 1;
     } else if (kind == 1) {
         // REVISIT: the one-pass loop stands for whatever made the ROM load the constant 1 before the environment (as in
         // SavedTrackScreen::addEntry).
@@ -267,10 +267,10 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
     }
     if ((envFilter & flags) == 0 && kind == 0) {
         TrackInfo r;
-        d->getInfo(i, &r);
-        memcpy(entryNames[i].unk_00, r.trackName, 12);
-        FrontEndMenuItem item(nameOf(i), vf27(), 2, 0, 0, 0);
-        item.entryIndex = i;
+        d->getInfo(slotIndex, &r);
+        memcpy(entryNames[slotIndex].unk_00, r.trackName, 12);
+        FrontEndMenuItem item(nameOf(slotIndex), vf27(), 2, 0, 0, 0);
+        item.entryIndex = slotIndex;
         item.unk_14 = flags;
         items->push_back(item);
     }

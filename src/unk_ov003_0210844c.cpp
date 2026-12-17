@@ -31,10 +31,10 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
@@ -87,7 +87,7 @@ struct SendTrackScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -144,21 +144,21 @@ void SendTrackScreen::leave(int nextState) {
     bButton = (MenuNode*)0;
 }
 
-void SendTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void SendTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiFactory* m = uiFactory;
     linkIconAlways = 1;
     linkIconVisible = 1;
     linkIconVisible = 0;
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareHostTitle"));
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareHostTitle"));
     aButton = makeAButton(uiSpriteTable, 0x17);
-    b.ptr->addNode(aButton);
+    itemMenu_.ptr->addNode(aButton);
     bButton = makeBButton(uiSpriteTable, 0x19);
-    b.ptr->addNode(bButton);
+    itemMenu_.ptr->addNode(bButton);
     waitClientsText = makeTextByName(m, "NetShareWaitClients", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
     waitClientsText->setVisible(0);
-    b.ptr->addNode(toNodePtr(waitClientsText.ptr));
+    itemMenu_.ptr->addNode(toNodePtr(waitClientsText.ptr));
     statusText = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
-    b.ptr->addNode(toNodePtr(statusText.ptr));
+    itemMenu_.ptr->addNode(toNodePtr(statusText.ptr));
 }
 
 static void Unk_ov003_0210844c_done(SendTrackScreen* s);

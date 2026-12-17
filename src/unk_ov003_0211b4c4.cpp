@@ -29,13 +29,13 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedText(UiSpriteTable* p, const char* s);
-MenuNode* makeSubtitle(UiSpriteTable* p, const char* s);
-MenuNode* makeAButton(UiSpriteTable* p, int i);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeFittedText(UiSpriteTable* self, const char* s);
+MenuNode* makeSubtitle(UiSpriteTable* self, const char* s);
+MenuNode* makeAButton(UiSpriteTable* self, int kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -62,7 +62,7 @@ struct MessageScreen : FrontEndScreen {
     virtual ~MessageScreen() {}
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankButtonBG"; }
 };
 
@@ -110,27 +110,27 @@ void MessageScreen::updateScreen(int frames) {
     }
 }
 
-void MessageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void MessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiSpriteTable* c = uiSpriteTable;
     UiFactory* fonts = uiFactory;
     if (showTitle) {
         Unk_Ptr<MenuNode> title = makeFittedText(c, titleText);
         if (textAlone && showText) {
-            a.ptr->addNode(makeText(uiFactory, text, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
+            titleMenu_.ptr->addNode(makeText(uiFactory, text, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
         } else if (showText) {
             title->setPos(FX32_CONST(247), FX32_CONST(56));
-            a.ptr->addNode(makeSubtitle(uiSpriteTable, text));
+            titleMenu_.ptr->addNode(makeSubtitle(uiSpriteTable, text));
         }
-        a.ptr->addNode(toNodePtr(title.get()));
+        titleMenu_.ptr->addNode(toNodePtr(title.get()));
     }
     if (showLine1) {
-        b.ptr->addNode(makeText(fonts, line1, FX32_CONST(128), FX32_CONST(40), 1, 1, 1, FX32_CONST(256)));
+        itemMenu_.ptr->addNode(makeText(fonts, line1, FX32_CONST(128), FX32_CONST(40), 1, 1, 1, FX32_CONST(256)));
     }
     if (showLine2) {
-        b.ptr->addNode(makeText(fonts, line2, FX32_CONST(128), FX32_CONST(100), 1, 1, 1, FX32_CONST(256)));
+        itemMenu_.ptr->addNode(makeText(fonts, line2, FX32_CONST(128), FX32_CONST(100), 1, 1, 1, FX32_CONST(256)));
     }
-    b.ptr->addNode(makeAButton(c, 23));
-    b.ptr->addNode(makeBButton(c, 25));
+    itemMenu_.ptr->addNode(makeAButton(c, 23));
+    itemMenu_.ptr->addNode(makeBButton(c, 25));
 }
 
 // REVISIT: probably the class's static member functions; C functions here because the units that call them declare

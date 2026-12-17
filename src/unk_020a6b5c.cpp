@@ -37,7 +37,7 @@ struct TrackObjectHandler {
                      LuaRef* t) = 0;
 };
 
-extern "C" void triggerListAdd(TriggerList* p, Trigger* t);
+extern "C" void triggerListAdd(TriggerList* self, Trigger* t);
 
 // REVISIT: a class template's static member stands for the guarded pool (its __sinit tests data_020ffca0); what
 // the original's template was is not known. Its name is written in the initializer: the ROM's pool has "gaTrigger"
@@ -68,7 +68,7 @@ struct gaTrigger : Trigger {
     // callee-saved registers (a value from an inline function counts as given later).
     CameraTriggerPart* getPart() { return &part; }
 
-    gaTrigger(const char* name, const MtxFx43* m) : Trigger(name, m), plane(m), part(this, name, m) {}
+    gaTrigger(const char* name, const MtxFx43* matrix) : Trigger(name, matrix), plane(matrix), part(this, name, matrix) {}
     virtual ~gaTrigger() {}
     virtual void setPosition(const VecFx32* v) {
         Trigger::setPosition(v);

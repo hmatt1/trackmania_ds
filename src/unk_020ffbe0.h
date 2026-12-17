@@ -35,21 +35,21 @@ struct TextTable {
 extern "C" {
 extern TextTable* textTable;
 
-BOOL textTableHasConsoleLanguage(TextTable* p);
-int textTableDefaultLanguage(TextTable* p);
-const char* textTableGetText(TextTable* p, int id);
-int textTableFindId(TextTable* p, const char* name);
-void textTableReadPart(TextTable* p, const char* path, int part);
-const char* textTableGetLanguageCode(TextTable* p);
-void textTableSetLanguage(TextTable* p, int a);
-void textTableUnload(TextTable* p);
-void textTableLoad(TextTable* p, int part);
+BOOL textTableHasConsoleLanguage(TextTable* self);
+int textTableDefaultLanguage(TextTable* self);
+const char* textTableGetText(TextTable* self, int id);
+int textTableFindId(TextTable* self, const char* name);
+void textTableReadPart(TextTable* self, const char* path, int part);
+const char* textTableGetLanguageCode(TextTable* self);
+void textTableSetLanguage(TextTable* self, int a);
+void textTableUnload(TextTable* self);
+void textTableLoad(TextTable* self, int part);
 }
 
 // textTable->language as a call's argument, evaluated before the call's object pointer.
 // REVISIT: the loop is a stand-in. mwcc evaluates a call's arguments before its object pointer only when an argument
-// has control flow in it (even control flow the optimiser removes later); a plain `p->vf6(textTable->language)`
-// loads `p` first. The ROM's keyboard calls (0x020cb3ec+0xee, 0x020d33bc+0x104) load the language first. What the
+// has control flow in it (even control flow the optimiser removes later); a plain `keyboard->func_vf6(textTable->language)`
+// loads `keyboard` first. The ROM's keyboard calls (0x020cb3ec+0xee, 0x020d33bc+0x104) load the language first. What the
 // original wrote is not known (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
 // EVIDENCE: returns textTable->language. Was textTableLanguageArg.
 static inline s32 textTableLanguageArg() {

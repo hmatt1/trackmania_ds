@@ -27,15 +27,15 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 extern SavedTracks* savedTracks;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp): the platform and puzzle modes are open
-BOOL isPlatformModeOpen(Progression* p);
-u8 isPuzzleModeOpen(Progression* p);
+BOOL isPlatformModeOpen(Progression* self);
+u8 isPuzzleModeOpen(Progression* self);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetDifficulty(MenuState* o, int difficulty);
-void menuStateSetRaceMode(MenuState* o, s32 raceMode);
+void menuStateSetDifficulty(MenuState* self, int difficulty);
+void menuStateSetRaceMode(MenuState* self, s32 raceMode);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2ByName(const char* name);
@@ -55,7 +55,7 @@ struct SoloMenuScreen : FrontEndMenuScreen {
     SoloMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~SoloMenuScreen() {}
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GameModeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int menuItemIndex);
@@ -68,9 +68,9 @@ struct SoloMenuScreen : FrontEndMenuScreen {
 
 SoloMenuScreen::SoloMenuScreen() : FrontEndMenuScreen(0x5c) {}
 
-void SoloMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SoloMenuTitle"));
+void SoloMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SoloMenuTitle"));
 }
 
 void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

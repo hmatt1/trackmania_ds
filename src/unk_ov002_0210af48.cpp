@@ -78,7 +78,7 @@ struct SprayEmitter : ParticleSystem {
 };
 
 extern "C" {
-void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
+void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
 void sprayEmitterReset(SprayEmitter* self);
 }
 
@@ -103,6 +103,6 @@ void sprayEmitterReset(SprayEmitter* self) {
 
 // EVIDENCE: sets the element's textureName (callers pass "particles/finesmoke", "network/font", "hud/backing",
 //   "HUD/Backing"). Was func_ov002_0210af48.
-void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key) {
-    p->textureName = key;
+void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key) {
+    self->textureName = key;
 }

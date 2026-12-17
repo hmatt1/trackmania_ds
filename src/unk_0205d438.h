@@ -180,9 +180,9 @@ struct BoxShape : NonMeshShape {
 // EVIDENCE: a plane through the origin (vtable 0x020de8b8, type 3): the segment test finds where n . p changes sign;
 //   the pool of its pooled form is "dsPlane3dPrimitive". Was Unk_020de8b8.
 struct PlaneShape : NonMeshShape {
-    PlaneShape(const VecFx32* n, fx32 d, u32 mask, s32 v) : NonMeshShape(3, mask), surface(v) {
-        normal = *n;
-        offset = d;
+    PlaneShape(const VecFx32* normal_, fx32 offset_, u32 mask, s32 surface_) : NonMeshShape(3, mask), surface(surface_) {
+        normal = *normal_;
+        offset = offset_;
     }
     virtual ~PlaneShape() {}
     VecFx32 normal;  // EVIDENCE: the dot products' vector and the hit's normal. Was unk_50.

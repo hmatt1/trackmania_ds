@@ -20,10 +20,10 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeBButton(UiSpriteTable* p, int i);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeBButton(UiSpriteTable* self, int kind);
 }
 
 // ---- the unit ----
@@ -41,7 +41,7 @@ struct NameAlreadyUsedScreen : MenuScreen {
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 NameAlreadyUsedScreen::NameAlreadyUsedScreen() : MenuScreen(0x75) {
@@ -63,11 +63,11 @@ void NameAlreadyUsedScreen::updateScreen(int frames) {
     MenuScreen::updateScreen(frames);
 }
 
-void NameAlreadyUsedScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
+void NameAlreadyUsedScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* m = uiFactory;
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "FileNameEntryTitle"));
-    b.ptr->addNode(makeTextByName(m, "CustomDataNameEntryAlreadyUsed", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
-    b.ptr->addNode(makeTextByName(m, "CustomDataNameEntryPleaseReenter", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
-    b.ptr->addNode(makeBButton(uiSpriteTable, 25));
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "FileNameEntryTitle"));
+    itemMenu_.ptr->addNode(makeTextByName(m, "CustomDataNameEntryAlreadyUsed", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeTextByName(m, "CustomDataNameEntryPleaseReenter", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }

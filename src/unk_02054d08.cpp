@@ -347,8 +347,8 @@ BOOL Model::loadModelFile(std::string path, const char* ext) {
 
 // EVIDENCE: the last user (textureUsers to 0) drops the bound textures; the graphics manager's releaseKeptModels, the 3D
 //   element and the model holder (src/unk_020774f0.cpp) call it when they let a model go. Was func_020548cc.
-extern "C" void modelReleaseTextures(Resource<GraphicsNames>* p) {
-    Model* o = static_cast<Model*>(p);
+extern "C" void modelReleaseTextures(Resource<GraphicsNames>* self) {
+    Model* o = static_cast<Model*>(self);
     if (o->textureUsers != 0 && --o->textureUsers == 0) {
         o->textures.clear();
     }
@@ -356,8 +356,8 @@ extern "C" void modelReleaseTextures(Resource<GraphicsNames>* p) {
 
 // EVIDENCE: the first user (textureUsers to 1) binds the textures (bindTextures); the same callers as
 //   modelReleaseTextures when they take a model. Was func_020548b4.
-extern "C" void modelAcquireTextures(Resource<GraphicsNames>* p) {
-    Model* o = static_cast<Model*>(p);
+extern "C" void modelAcquireTextures(Resource<GraphicsNames>* self) {
+    Model* o = static_cast<Model*>(self);
     if (++o->textureUsers == 1) {
         o->bindTextures();
     }
@@ -570,8 +570,8 @@ void Model::setupModel() {
 
 // EVIDENCE: flushes the texture data (textureData), waits for the texture manager's queued loads (waitForLoads), then
 //   frees it; the graphics manager's keepModel does it for kept models. Was func_02053e08.
-extern "C" void modelFreeTextureData(Resource<GraphicsNames>* p) {
-    Model* o = static_cast<Model*>(p);
+extern "C" void modelFreeTextureData(Resource<GraphicsNames>* self) {
+    Model* o = static_cast<Model*>(self);
     if (o->textureData != 0) {
         DC_FlushRange(o->textureData, o->textureDataSize);
     }

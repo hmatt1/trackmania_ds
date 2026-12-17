@@ -27,16 +27,16 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetRumble(Profile* p, u8 rumble);
-void profileSetRightHanded(Profile* p, u8 rightHanded);
+void profileSetRumble(Profile* self, u8 rumble);
+void profileSetRightHanded(Profile* self, u8 rightHanded);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void frontEndCyclePalette(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
@@ -61,8 +61,8 @@ struct ControlOptionsScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
@@ -152,15 +152,15 @@ void ControlOptionsScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void ControlOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void ControlOptionsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "ControlOptionsMenuTitle");
-    a.ptr->addNode(toNodePtr(title.get()));
+    titleMenu_.ptr->addNode(toNodePtr(title.get()));
     handChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
     handChoice->setLabelByName("ControlHandedPrefix");
     handChoice->addChoiceByName("ControlRight");
     handChoice->addChoiceByName("ControlLeft");
     handChoice->wraps = 0;
-    b.ptr->addNode(choiceNodePtr(handChoice.ptr));
+    itemMenu_.ptr->addNode(choiceNodePtr(handChoice.ptr));
     rumbleChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 2, 0, FX32_CONST(128));
     rumbleChoice->setLabelByName("RumblePrefix");
     if (getRumblePak()->isInserted()) {
@@ -169,12 +169,12 @@ void ControlOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     } else {
         rumbleChoice->addChoiceByName("RumbleNotFound");
     }
-    b.ptr->addNode(choiceNodePtr(rumbleChoice.ptr));
-    b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
-    b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
+    itemMenu_.ptr->addNode(choiceNodePtr(rumbleChoice.ptr));
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
-void ControlOptionsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void ControlOptionsScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     handChoice = (ChoiceNode*)0;
     rumbleChoice = (ChoiceNode*)0;
 }

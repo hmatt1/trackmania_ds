@@ -48,17 +48,17 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern OwnerInfoBase* ownerInfo;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
 void keyboardFilterText(char* s);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
-void profileSetInUse(Profile* p, u8 inUse);
-void profileSetLanguage(Profile* p, s32 v);
+void profileSetInUse(Profile* self, u8 inUse);
+void profileSetLanguage(Profile* self, s32 v);
 
 // the name entry's (src/unk_ov003_0211c938.cpp)
 u8 nameEntryScreenWasCancelled();
@@ -75,7 +75,7 @@ void messageScreenSetLine2ByName(const char* name);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -93,13 +93,13 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     virtual ~ProfileSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
     virtual BOOL onBack();
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 
-    void addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> b);
+    void addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> itemMenu_);
 };
 
 #include <nitro/codereset.h>
@@ -152,9 +152,9 @@ void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLa
     p->wraps = 1;
 }
 
-void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileSelectMenuTitle"));
+void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileSelectMenuTitle"));
     for (int i = 0; i < itemRows.size(); i++) {
         MenuNode* n0 = itemRows[(u32)i].node.ptr;
         n0->size.x = FX32_CONST(256);
@@ -184,7 +184,7 @@ BOOL ProfileSelectScreen::onBack() {
 
 // EVIDENCE: addProfileItem: one profile's item: "ProfileSelectNewSlot"/"ProfileSelectBlankSlot" when not inUse, else its
 //   name (to 0x91), medal counts and coppers. Was func_0211e6ec.
-void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> b) {
+void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> itemMenu_) {
     SaveTables* q = saveTables;
     UiFactory* m = uiFactory;
     u8 cur = q->profile;
@@ -192,16 +192,16 @@ void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, U
     Profile* rec = (Profile*)UNK_OV003_0211E68C_REC(q, 0);
     if (!rec->inUse) {
         items->push_back(FrontEndMenuItem("ProfileSelectNewSlot", 8, 0, 0, 0, 0));
-        b.ptr->addNode(makeTextByName(uiFactory, "ProfileSelectBlankSlot", FX32_CONST(247),
+        itemMenu_.ptr->addNode(makeTextByName(uiFactory, "ProfileSelectBlankSlot", FX32_CONST(247),
                                            UNK_OV003_0211E68C_FX((profile + 1) * 52 - 5), 1, 2, 0, FX32_CONST(252)));
     } else {
         items->push_back(FrontEndMenuItem(rec->name, 0x91, 0, 0, 0, 0));
         ProfileProgress* r = (ProfileProgress*)UNK_OV003_0211E68C_REC(saveTables, 2);
-        drawMedalCounts(this, b, r->getMedalCount(2, 9), r->getMedalCount(1, 9), r->getMedalCount(0, 9),
+        drawMedalCounts(this, itemMenu_, r->getMedalCount(2, 9), r->getMedalCount(1, 9), r->getMedalCount(0, 9),
                             &Unk_Vec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));
         char coins[12];
         formatString(coins, 10, "[%uc]", ((ProfileProgress*)UNK_OV003_0211E68C_REC(q, 2))->getCoppers(3));
-        b.ptr->addNode(makeText(m, coins, FX32_CONST(3), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 7), 1, 0, 0,
+        itemMenu_.ptr->addNode(makeText(m, coins, FX32_CONST(3), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 7), 1, 0, 0,
                                            FX32_CONST(252)));
     }
     q->profile = cur;

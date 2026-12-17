@@ -39,16 +39,16 @@ struct WorldSoundsBase {
     virtual void setListenerFromCamera(const MtxFx43* m);
     virtual void playAtXyz();
     virtual void playAtMatrix();
-    virtual u32 playAt(const Unk_ov002_02119484_Name& name, const VecFx32* v, s32 min, s32 max, u8 flag);
+    virtual u32 playAt(const Unk_ov002_02119484_Name& name, const VecFx32* pos, s32 minDistance, s32 maxDistance, u8 loop);
     virtual void playWaveAt();
-    virtual u32 stop(u32 h, int fade);
+    virtual u32 stop(u32 handle, int fade);
     virtual void stopAll(int fade);
     virtual void setPositionXyz();
     virtual void setPositionMatrix();
     virtual void setPosition(u32 h, const VecFx32* v);
     virtual void setVolume(u32 h, int volume);
     virtual void setPitch(u32 h, int pitch);
-    virtual BOOL isValid(u32 h);
+    virtual BOOL isValid(u32 handle);
     virtual u32 noHandle();
 };
 
@@ -114,7 +114,7 @@ extern VehicleConfig* vehicleConfig;
 extern PlayerManagerView* playerManager;
 
 PlayerView* playerManagerGetLocalPlayer(PlayerManagerView* self);
-MtxFx43* getPlayerCarMatrix(PlayerView* p);
+MtxFx43* getPlayerCarMatrix(PlayerView* self);
 }
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {

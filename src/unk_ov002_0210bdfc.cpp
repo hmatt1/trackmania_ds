@@ -114,10 +114,10 @@ extern RaceTrack* raceTrack;
 extern SaveTablesView* saveTables;
 extern ObjectPool visualShaderPool;
 
-const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
-s32 raceTrackGetFollowedPlayer(RaceTrack* p);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 s32 trackSceneGetSurface(TrackScene* self, u32 idx);
-void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
+void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
 }
 
 // ---- the classes of the members ----
@@ -141,8 +141,8 @@ struct PlayerCarVec {
 };
 typedef PlayerCarVec Vec;
 
-static inline Vec& posOf(VisualParticle* p) {
-    return *(Vec*)&p->posX;
+static inline Vec& posOf(VisualParticle* self) {
+    return *(Vec*)&self->posX;
 }
 
 // The particle emitters of the previous object (0x0210a6e8..0x0210bdfc); only their counted base is known here.
@@ -270,8 +270,8 @@ struct VisualShader : virtual RefCounted {
 };
 
 // REVISIT: Visual3d's shader holds the material (a RefPtr<Visual> in src/unk_020559dc.h).
-static inline RefPtr<VisualShader>& matOf(Visual3d* v) {
-    return *(RefPtr<VisualShader>*)&v->shader;
+static inline RefPtr<VisualShader>& matOf(Visual3d* self) {
+    return *(RefPtr<VisualShader>*)&self->shader;
 }
 
 // ---- the car ----
@@ -395,8 +395,8 @@ struct PlayerCar : RefCounted {
 
 // REVISIT: the main module's and the players' name of the car class (unk_020a58ac.h).
 struct PlayerCarView : PlayerCar {
-    void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
-    void setHubMatrix(int hubMatrixIndex, const MtxFx43* m);
+    void setWheel(int wheelIndex, const MtxFx43* wheelMatrix, u8 contact, s32 surface, s32 compression);
+    void setHubMatrix(int wheelIndex, const MtxFx43* hubMatrix);
 };
 
 extern "C" {
@@ -416,12 +416,12 @@ void playerCarSetBrakeLights(PlayerCar* car, BOOL on);
 }
 
 // Whether the player is the ghost (playerManager's lastRecordingGhost, -1 when none).
-static inline BOOL isGhost(PlayerManager* p, s32 who) {
-    s32 g = p->lastRecordingGhost;
-    if (g < 0 || g >= p->players.size()) {
+static inline BOOL isGhost(PlayerManager* self, s32 who) {
+    s32 g = self->lastRecordingGhost;
+    if (g < 0 || g >= self->players.size()) {
         return FALSE;
     }
-    return who == (s32)p->players[g];
+    return who == (s32)self->players[g];
 }
 
 static inline int Unk_radToIdx(fx32 rad) {
@@ -443,8 +443,8 @@ VisualShader::~VisualShader() {}
 #include <nitro/codereset.h>
 
 // As src/unk_ov002_02120bf4.cpp's setParticleSys.
-static inline void setSys(VisualParticle* e, ParticleSystem* system) {
-    e->system = system;
+static inline void setSys(VisualParticle* self, ParticleSystem* system) {
+    self->system = system;
 }
 
 static inline fx32 safeDiv(fx32 numer, fx32 denom) {
@@ -456,8 +456,8 @@ static inline fx32 safeDiv(fx32 numer, fx32 denom) {
 }
 
 // REVISIT: an inline setter: the assignment written at the call keeps the counted pointer's address in a register.
-static inline void setMat(Visual3d* v, Visual* shader) {
-    v->shader = shader;
+static inline void setMat(Visual3d* self, Visual* shader) {
+    self->shader = shader;
 }
 
 // REVISIT: graphicsManager read through an inline: `g = graphicsManager` written out gives `g` the first of the
@@ -1005,21 +1005,21 @@ void playerCarPlaceWheels(PlayerCar* car) {
     MI_CpuCopyFast(&m, &car->wheelMatrices[3], sizeof(MtxFx43));
 }
 
-void PlayerCarView::setHubMatrix(int hubMatrixIndex, const MtxFx43* m) {
-    if (hubMatrixIndex >= 4) {
+void PlayerCarView::setHubMatrix(int wheelIndex, const MtxFx43* hubMatrix) {
+    if (wheelIndex >= 4) {
         return;
     }
-    MI_CpuCopyFast(m, &hubMatrices[hubMatrixIndex], sizeof(MtxFx43));
+    MI_CpuCopyFast(hubMatrix, &hubMatrices[wheelIndex], sizeof(MtxFx43));
 }
 
-void PlayerCarView::setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v) {
-    if (i >= 4) {
+void PlayerCarView::setWheel(int wheelIndex, const MtxFx43* wheelMatrix, u8 contact, s32 surface, s32 compression) {
+    if (wheelIndex >= 4) {
         return;
     }
-    MI_CpuCopyFast(m, &wheelMatrices[i], sizeof(MtxFx43));
-    wheelContact[i] = contact;
-    wheelSurface[i] = surface;
-    wheelCompression[i] = v;
+    MI_CpuCopyFast(wheelMatrix, &wheelMatrices[wheelIndex], sizeof(MtxFx43));
+    wheelContact[wheelIndex] = contact;
+    wheelSurface[wheelIndex] = surface;
+    wheelCompression[wheelIndex] = compression;
     wheelsSet = 1;
 }
 

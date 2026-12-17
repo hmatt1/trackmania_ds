@@ -63,10 +63,10 @@ void Layer::removeVisual(Visual* e) {
 }
 
 // EVIDENCE: the elements' array (the frame code walks it). Was func_02057a0c.
-extern "C" RefPtr<Visual>* layerGetVisuals(Layer* p) { return &*p->elements.begin(); }
+extern "C" RefPtr<Visual>* layerGetVisuals(Layer* self) { return &*self->elements.begin(); }
 
 // EVIDENCE: elements.size(). Was func_02057a08.
-extern "C" u32 layerGetVisualCount(Layer* p) { return p->elements.size(); }
+extern "C" u32 layerGetVisualCount(Layer* self) { return self->elements.size(); }
 
 // EVIDENCE: a bubble sort of elements by their drawOrder. Was func_020578f0.
 void Layer::sortVisuals() {

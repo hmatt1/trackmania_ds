@@ -34,6 +34,6 @@ struct ParticleContext : VisualContext {
     static void operator delete(void* p, size_t size) { poolFree(&particleContextPool, p, size, size); }
 };
 
-extern "C" void particleContextFindTexture(ParticleContext* c);
+extern "C" void particleContextFindTexture(ParticleContext* self);
 
 #endif

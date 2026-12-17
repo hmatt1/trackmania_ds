@@ -28,16 +28,16 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetTimeOfDay(MenuState* o, s32 timeOfDay);
-void menuStateSetTrack(MenuState* o, s32 track);
-void menuStateSetDifficulty(MenuState* o, int difficulty);
-void menuStateSetEnvironment(MenuState* o, s32 environment);
-void menuStateSetRaceMode(MenuState* o, s32 raceMode);
-BOOL menuStateGetMainMenuItem(MenuState* o);
-void menuStateSetMainMenuItem(MenuState* o, int mainMenuItem);
+void menuStateSetTimeOfDay(MenuState* self, s32 timeOfDay);
+void menuStateSetTrack(MenuState* self, s32 track);
+void menuStateSetDifficulty(MenuState* self, int difficulty);
+void menuStateSetEnvironment(MenuState* self, s32 environment);
+void menuStateSetRaceMode(MenuState* self, s32 raceMode);
+BOOL menuStateGetMainMenuItem(MenuState* self);
+void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
 
 // the message box (overlay 3, Thumb)
 void messageScreenShowLine2(int showLine2);
@@ -59,7 +59,7 @@ struct LoadChallengeScreen : FrontEndSavedTrackScreen {
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~LoadChallengeScreen() {}
     virtual void enter(int prevState);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SaveLoadChallengeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
@@ -120,9 +120,9 @@ void LoadChallengeScreen::enter(int prevState) {
     }
 }
 
-void LoadChallengeScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndSavedTrackScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "LoadChallengeButton"));
+void LoadChallengeScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndSavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "LoadChallengeButton"));
 }
 
 BOOL LoadChallengeScreen::onItemChosen(int itemIndex) {

@@ -155,7 +155,7 @@ extern fx32 frameTime;
 extern RaceSetup* raceSetup;
 
 void mtxInterpolate43(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
-void profileSetCamera(void* p, u32 cameraIndex, s32 v);
+void profileSetCamera(void* self, u32 cameraIndex, s32 v);
 
 void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
 s32 cameraManagerGetChosenKind(CameraManager* self);
@@ -182,8 +182,8 @@ CameraManager* cameraManager;
 static const s32 cameraSwitchCycle[3] = { 1, 3, 2 };
 
 // REVISIT: volatile read keeps MWCC from reordering the c->kind load after cameras's data pointer load.
-static inline s32 getCamKind(const CameraController* c) {
-    return *(const volatile s32*)&c->kind;
+static inline s32 getCamKind(const CameraController* self) {
+    return *(const volatile s32*)&self->kind;
 }
 
 CameraManager::CameraManager()

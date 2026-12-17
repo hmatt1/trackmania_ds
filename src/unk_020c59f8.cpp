@@ -57,12 +57,12 @@ void ShopLocks::save(SaveWriter* w) {
     }
 }
 
-u8 ShopLocks::getBlockLock(u32 i, u32 j) {
-    return blockLocks[i][j];
+u8 ShopLocks::getBlockLock(u32 environment, u32 blockIndex) {
+    return blockLocks[environment][blockIndex];
 }
 
-void ShopLocks::setBlockLock(u32 i, u32 j, u8 v) {
-    blockLocks[i][j] = v;
+void ShopLocks::setBlockLock(u32 environment, u32 blockIndex, u8 locked) {
+    blockLocks[environment][blockIndex] = locked;
     dirty = 1;
 }
 

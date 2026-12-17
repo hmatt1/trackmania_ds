@@ -64,14 +64,14 @@ extern "C" {
 extern BackgroundFader* backgroundFader;
 
 const char* getEnvironmentShortNameOf(s32 n);
-BlockShopEntryView* getBlockShopEntry(Progression* s, s32 a, s32 b);
+BlockShopEntryView* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex);
 void audioManagerUpdate(AudioManager* p);
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
 // backgroundFader's functions (overlay 3, ARM)
-void updateBackgroundFades(BackgroundFader* o);
-void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
+void updateBackgroundFades(BackgroundFader* self);
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 
@@ -125,9 +125,9 @@ static inline void Unk_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z) {
     }
 }
 
-static inline void Unk_setLight(GraphicsManagerBase* g, int lightID, const VecFx32* dir) {
+static inline void Unk_setLight(GraphicsManagerBase* self, int lightID, const VecFx32* dir) {
     FxColor color;
-    g->setLight(lightID, dir, &color);
+    self->setLight(lightID, dir, &color);
 }
 
 static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
@@ -187,8 +187,8 @@ void ShopBlockListScreen::update(int frames) {
     updateBlockModel();
 }
 
-void ShopBlockListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    ShopListScreen::makeMenus(a, b);
+void ShopBlockListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    ShopListScreen::makeMenus(titleMenu_, itemMenu_);
     layout.backFade = 2;
 }
 

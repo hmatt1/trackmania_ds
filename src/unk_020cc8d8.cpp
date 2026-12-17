@@ -21,10 +21,10 @@ extern "C" {
 extern RaceTrack* raceTrack;
 extern UiSpriteTable* uiSpriteTable;
 
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeBButton(UiSpriteTable* p, int i);
-void updateRace(RaceTrack* p, int arg);
+MenuNode* makeBButton(UiSpriteTable* self, int kind);
+void updateRace(RaceTrack* self, int arg);
 }
 
 // ---- the unit ----
@@ -41,7 +41,7 @@ struct InsufficientSpaceScreen : MenuScreen {
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
 
 InsufficientSpaceScreen::InsufficientSpaceScreen() : MenuScreen(0x76) {}
@@ -62,10 +62,10 @@ void InsufficientSpaceScreen::updateScreen(int frames) {
     MenuScreen::updateScreen(frames);
 }
 
-void InsufficientSpaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
+void InsufficientSpaceScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* m = uiFactory;
-    b.ptr->addNode(makeTextByName(m, "CustomDataInsufficentSpace", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
-    b.ptr->addNode(makeTextByName(m, "CustomDataSelectAlternativeSlot", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
-    b.ptr->addNode(makeBButton(uiSpriteTable, 25));
+    itemMenu_.ptr->addNode(makeTextByName(m, "CustomDataInsufficentSpace", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeTextByName(m, "CustomDataSelectAlternativeSlot", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }

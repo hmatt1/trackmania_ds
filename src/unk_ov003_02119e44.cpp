@@ -58,17 +58,17 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 extern BackgroundFader* backgroundFader;
 
-TextNode* makeSubtitleByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
+MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // menuState's functions (overlay 3, ARM)
-s32 menuStateGetEnvironment(MenuState* o);
+s32 menuStateGetEnvironment(MenuState* self);
 
 // backgroundFader's functions (overlay 3, ARM)
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----
@@ -82,7 +82,7 @@ struct ShopInsufficientFundsScreen : FrontEndScreen {
     ~ShopInsufficientFundsScreen();
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground();
 };
 
@@ -128,8 +128,8 @@ void ShopInsufficientFundsScreen::updateScreen(int frames) {
     }
 }
 
-void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndScreen::makeMenus(a, b);
+void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndScreen::makeMenus(titleMenu_, itemMenu_);
     const char* title;
     switch (menuStateGetEnvironment(menuState)) {
     case 0:
@@ -142,13 +142,13 @@ void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         title = "EnvironmentRallyTitle";
         break;
     }
-    a.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
+    titleMenu_.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
     UiSpriteTable* m = uiSpriteTable;
-    a.ptr->addNode(
+    titleMenu_.ptr->addNode(
         makeSubtitleByName(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
-    b.ptr->addNode(makeTextByName(uiFactory, "ShopInsufficentFunds", 0x80000, 0x3c000, 1, 1, 1, 0xf2000));
-    b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
-    b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory, "ShopInsufficentFunds", 0x80000, 0x3c000, 1, 1, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
 const char* ShopInsufficientFundsScreen::bottomScreenBackground() {

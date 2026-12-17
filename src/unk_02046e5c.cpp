@@ -85,37 +85,37 @@ void flushOam(int a);
 void hblankHandler(void);
 int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, u32 camera, BOOL a);
 void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v);
-void loadQueuedTextures(TextureManager* p);
-void bitmapBgFlush(Visual2dTileMapContextExtended* p);
-void flushTileMap(u32 a);
-void drawAffineMap(u32 a);
-void hideAffineMap(Visual2dTileMapContextAffine* p);
-void queueAffineMap(Visual2dTileMapContextAffine* p);
-void updateTileMap(Visual2dTileMapContext* p);
+void loadQueuedTextures(TextureManager* self);
+void bitmapBgFlush(Visual2dTileMapContextExtended* self);
+void flushTileMap(u32 self);
+void drawAffineMap(u32 self);
+void hideAffineMap(Visual2dTileMapContextAffine* self);
+void queueAffineMap(Visual2dTileMapContextAffine* self);
+void updateTileMap(Visual2dTileMapContext* self);
 void drawDebugShapes(void);
 int heapFreeBytes(void);
 u8* toUpperLatin1(char* str);
-void setTileMapColor(Visual2dTileMapContext* p, u8 i, u16 v);
+void setTileMapColor(Visual2dTileMapContext* self, u8 i, u16 v);
 
-int bitmapBgGetPixel(Visual2dTileMapContextExtended* p, int x, int y);
-void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 paletteIndex, u32 b);
-void bitmapBgSetPixel(Visual2dTileMapContextExtended* p, int x, int y, u32 a);
-void bitmapBgClear(Visual2dTileMapContextExtended* p);
-void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Visual2dSpriteContextFast* q, u32 pos, u32 pal);
-void addSpriteToAffineMap(Visual2dTileMapContextAffine* a, Visual2dSpriteContextFast* b, u32 pos, u8 id);
+int bitmapBgGetPixel(Visual2dTileMapContextExtended* self, int x, int y);
+void bitmapBgSetColor(Visual2dTileMapContextExtended* self, u32 paletteIndex, u32 color);
+void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u32 a);
+void bitmapBgClear(Visual2dTileMapContextExtended* self);
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Visual2dSpriteContextFast* q, u32 pos, u32 pal);
+void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* b, u32 pos, u8 id);
 void getFirstVramTransfer(s32* a, s32* b, s32* c);
 
 void func_02077290(int a);
-void objVramRelease(ObjVramAllocator* p);
-void objVramInit(ObjVramAllocator* p, void* vram, u32 size, int engine);
+void objVramRelease(ObjVramAllocator* self);
+void objVramInit(ObjVramAllocator* self, void* vram, u32 size, int engine);
 u32 NNS_GfdGetLnkTexVramManagerWorkSize(u32 numMemBlk);
 void NNS_GfdInitLnkTexVramManager(u32 szByte, u32 szByteFor4x4, void* pManagementWork, u32 szByteManagementWork,
                                   BOOL bUseAsDefault);
 void NNS_GfdInitLnkPlttVramManager(u32 szByte, void* pManagementWork, u32 szByteManagementWork, BOOL bUseAsDefault);
 
-void modelReleaseTextures(Resource<GraphicsNames>* p);
-void modelAcquireTextures(Resource<GraphicsNames>* p);
-void modelFreeTextureData(Resource<GraphicsNames>* p);
+void modelReleaseTextures(Resource<GraphicsNames>* self);
+void modelAcquireTextures(Resource<GraphicsNames>* self);
+void modelFreeTextureData(Resource<GraphicsNames>* self);
 }
 
 void setLoadingAnimDma(s32 loadingAnimFrames_, s32 loadingAnimDest_, s32 loadingAnimSize_);
@@ -222,7 +222,7 @@ struct Visual3dChainView : Visual {
     RefPtr<Visual3dChainView> getNext();  // EVIDENCE: returns next (was unk_14), the next element drawFrame draws. Was func_0204d558.
 };
 struct Layer;  // src/unk_0203df5c.h
-extern "C" Visual3dChainView** layerGetVisuals(Layer* p);
+extern "C" Visual3dChainView** layerGetVisuals(Layer* self);
 extern "C" LayerList* layerList;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
@@ -797,11 +797,11 @@ void GraphicsManager::releaseKeptModels() {
     keptModels.clear();
 }
 
-CharArea* GraphicsManager::getCharArea(int a, int i) {
-    if (a != 0) {
-        return subCharAreas[i];
+CharArea* GraphicsManager::getCharArea(int sub, int bg) {
+    if (sub != 0) {
+        return subCharAreas[bg];
     }
-    return mainCharAreas[i];
+    return mainCharAreas[bg];
 }
 
 PaletteSlots* GraphicsManager::getBgPalette(int bgPaletteIndex) {
@@ -849,20 +849,20 @@ extern "C" void hblankHandler(void) {
 // the frame code, the vectors' clear() temporaries get other stack slots).
 // REVISIT: the helpers exist only for the stack layout. The original may have had a member function or a
 // shared helper of the vector type here.
-static inline void flushTileMapCopies(GraphicsManager* m) {
-    if (m->tileMapCopies.size() != 0) {
-        for (u32* q = &*m->tileMapCopies.begin(); q != &*m->tileMapCopies.end(); q++) {
+static inline void flushTileMapCopies(GraphicsManager* self) {
+    if (self->tileMapCopies.size() != 0) {
+        for (u32* q = &*self->tileMapCopies.begin(); q != &*self->tileMapCopies.end(); q++) {
             flushTileMap(*q);
         }
-        m->tileMapCopies.clear();
+        self->tileMapCopies.clear();
     }
 }
-static inline void drawAffineMaps(GraphicsManager* m) {
-    if (m->affineMapDraws.size() != 0) {
-        for (u32* q = &*m->affineMapDraws.begin(); q != &*m->affineMapDraws.end(); q++) {
+static inline void drawAffineMaps(GraphicsManager* self) {
+    if (self->affineMapDraws.size() != 0) {
+        for (u32* q = &*self->affineMapDraws.begin(); q != &*self->affineMapDraws.end(); q++) {
             drawAffineMap(*q);
         }
-        m->affineMapDraws.clear();
+        self->affineMapDraws.clear();
     }
 }
 
@@ -1666,23 +1666,23 @@ void GraphicsManager::setDisplayMode(int mode) {
     displayMode = mode;
 }
 
-void GraphicsManager::setMaterialColors(u32 i, u8 a, FxColor b, FxColor c, FxColor d) {
-    if (i <= 3) {
-        materialAmbient[i] = b;
-        materialDiffuse[i] = c;
-        materialSpecular[i] = d;
-        materialLights[i] = a;
+void GraphicsManager::setMaterialColors(u32 materialIndex, u8 lightFlags, FxColor ambient, FxColor diffuse, FxColor specular) {
+    if (materialIndex <= 3) {
+        materialAmbient[materialIndex] = ambient;
+        materialDiffuse[materialIndex] = diffuse;
+        materialSpecular[materialIndex] = specular;
+        materialLights[materialIndex] = lightFlags;
     }
 }
 
-u8 GraphicsManager::getMaterialColors(u32 i, FxColor* a, FxColor* b, FxColor* c) {
-    if (i > 3) {
+u8 GraphicsManager::getMaterialColors(u32 materialIndex, FxColor* ambient, FxColor* diffuse, FxColor* specular) {
+    if (materialIndex > 3) {
         return 0;
     }
-    *a = materialAmbient[i];
-    *b = materialDiffuse[i];
-    *c = materialSpecular[i];
-    return materialLights[i];
+    *ambient = materialAmbient[materialIndex];
+    *diffuse = materialDiffuse[materialIndex];
+    *specular = materialSpecular[materialIndex];
+    return materialLights[materialIndex];
 }
 
 void GraphicsManager::setFog(u32 fogEnabled_, FxColor color, s32 fogSlope_, int fogOffset_) {
@@ -1769,27 +1769,27 @@ void GraphicsManager::clearSubText(int a) {
 }
 
 // loadMainTextColors and loadSubTextColors (screens 0 and 1) share this code.
-inline void GraphicsManager::loadTextColors(int s, int a) {
-    PaletteSlots* p = &bgPalettes[s];
+inline void GraphicsManager::loadTextColors(int sub, int load) {
+    PaletteSlots* p = &bgPalettes[sub];
     for (int i = 0; i < 4; i++) {
-        if (a != 0) {
-            textColorPalettes[s][i] = paletteSlotsAcquire(p, fontPalette, i, 0);
-            if (textColorPalettes[s][i] != -1) {
+        if (load != 0) {
+            textColorPalettes[sub][i] = paletteSlotsAcquire(p, fontPalette, i, 0);
+            if (textColorPalettes[sub][i] != -1) {
                 MIi_CpuCopy16((void*)(fontNclr + 0x28 + (i + 1) * 0x10),
-                              (u8*)p->paletteMemory + textColorPalettes[s][i] * 0x20, 0x10);
+                              (u8*)p->paletteMemory + textColorPalettes[sub][i] * 0x20, 0x10);
             }
-        } else if (textColorPalettes[s][i] != -1) {
-            paletteSlotsRelease(p, textColorPalettes[s][i]);
+        } else if (textColorPalettes[sub][i] != -1) {
+            paletteSlotsRelease(p, textColorPalettes[sub][i]);
         }
     }
 }
 
-void GraphicsManager::loadMainTextColors(int a) {
-    loadTextColors(0, a);
+void GraphicsManager::loadMainTextColors(int load) {
+    loadTextColors(0, load);
 }
 
-void GraphicsManager::loadSubTextColors(int a) {
-    loadTextColors(1, a);
+void GraphicsManager::loadSubTextColors(int load) {
+    loadTextColors(1, load);
 }
 
 // ======== 0x02049684 .. 0x020485b0 ========
@@ -1982,38 +1982,38 @@ void GraphicsManager::flushTextMaps() {
     }
 }
 
-void GraphicsManager::setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s32 d, u8 sub) {
-    s32 cc = c << 12;
-    s32 dd = d << 12;
+void GraphicsManager::setBlendAlpha(u32 plane1, s32 plane2, s32 ev1Percent, s32 ev2Percent, u8 sub) {
+    s32 cc = ev1Percent << 12;
+    s32 dd = ev2Percent << 12;
     if (sub) {
         blends[1].brightnessPending = 0;
         blends[1].alphaPending = 1;
         blends[1].plane1 = plane1;
-        blends[1].plane2OrBrightness = plane2OrBrightness;
+        blends[1].plane2OrBrightness = plane2;
         blends[1].ev1 = cc / 0x6400;
         blends[1].ev2 = dd / 0x6400;
     } else {
         blends[0].brightnessPending = 0;
         blends[0].alphaPending = 1;
         blends[0].plane1 = plane1;
-        blends[0].plane2OrBrightness = plane2OrBrightness;
+        blends[0].plane2OrBrightness = plane2;
         blends[0].ev1 = cc / 0x6400;
         blends[0].ev2 = dd / 0x6400;
     }
 }
 
-void GraphicsManager::setBrightness(u32 plane1, s32 plane2OrBrightness, BOOL sub) {
-    plane2OrBrightness = (plane2OrBrightness << 4) >> 12;
+void GraphicsManager::setBrightness(u32 plane, s32 brightness, BOOL sub) {
+    brightness = (brightness << 4) >> 12;
     if (sub) {
         blends[1].brightnessPending = 1;
         blends[1].alphaPending = 0;
-        blends[1].plane1 = plane1;
-        blends[1].plane2OrBrightness = plane2OrBrightness;
+        blends[1].plane1 = plane;
+        blends[1].plane2OrBrightness = brightness;
     } else {
         blends[0].brightnessPending = 1;
         blends[0].alphaPending = 0;
-        blends[0].plane1 = plane1;
-        blends[0].plane2OrBrightness = plane2OrBrightness;
+        blends[0].plane1 = plane;
+        blends[0].plane2OrBrightness = brightness;
     }
 }
 
@@ -2353,9 +2353,9 @@ void GraphicsManager::setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgInde
     }
 }
 
-void GraphicsManager::setBitmapColor(u32 a, u32 b, int bitmapBgIndex) {
+void GraphicsManager::setBitmapColor(u32 paletteIndex, u32 color, int bitmapBgIndex) {
     if (bitmapBgs[bitmapBgIndex] != 0) {
-        bitmapBgSetColor(bitmapBgs[bitmapBgIndex], a, b);
+        bitmapBgSetColor(bitmapBgs[bitmapBgIndex], paletteIndex, color);
     }
 }
 

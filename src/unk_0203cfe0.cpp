@@ -15,6 +15,6 @@ struct Visual3dView {
 
 // EVIDENCE: returns the Visual3d's animSet, its Visual3dAnimSet, which drawVisual3dContext binds to the model
 //   (src/unk_02071d9c.cpp). Was func_0203cfe0.
-extern "C" RefPtr<Unk_0203cfe0_Target> visual3dGetAnimSet(Visual3dView* v) {
-    return v->animSet;
+extern "C" RefPtr<Unk_0203cfe0_Target> visual3dGetAnimSet(Visual3dView* self) {
+    return self->animSet;
 }

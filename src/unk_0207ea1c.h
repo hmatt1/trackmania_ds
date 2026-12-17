@@ -16,7 +16,7 @@ struct CollisionGrid {
 };
 
 // EVIDENCE: stores the cell counts, origin and size and derives the scales. Was func_0207ea1c.
-extern "C" void initCollisionGrid(CollisionGrid* g, const u32* dims, const VecFx32* min, const VecFx32* size);
+extern "C" void initCollisionGrid(CollisionGrid* self, const u32* dims, const VecFx32* min, const VecFx32* size);
 
 // ITCM (0x01ffc950): the cells along a segment, calling back for each (src/unk_0207ea1c.cpp).
 // EVIDENCE: steps a unit grid cell by cell from a to b, calling cb for each cell. Was func_01ffc950.

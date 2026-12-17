@@ -34,13 +34,13 @@ struct PlayerView {
     virtual void vf1();
     virtual void load();
     virtual void unload();
-    virtual void setActive(int a);
+    virtual void setActive(int active_);
     virtual void start();
     virtual void vf6();
     virtual void vf7();
     virtual void reset();
     virtual void update();
-    virtual void setFinishTime(s32 a);
+    virtual void setFinishTime(s32 finishTime_);
     u8 unk_04[4];
     s32 carModel;  // See src/unk_ov002_02110e00.h. Was unk_08.
     u8 unk_0C[0x40];

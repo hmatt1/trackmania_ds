@@ -747,8 +747,8 @@ void CollisionMesh::onFirstUser() {}
 // REVISIT: inline wrapper puts resize's inner int2type temporary after push_back's (0x73 vs 0x72), as in the ROM.
 static inline void func_01ff99c0_resize(std::vector<u32>* v, u32 m) { v->resize(m); }
 
-extern "C" void collisionMeshQueryBox(CollisionMesh* o, const VecFx32* lo_, const VecFx32* hi_, std::vector<u32>* out) {
-    if (o->cells != 0) {
+extern "C" void collisionMeshQueryBox(CollisionMesh* self, const VecFx32* lo_, const VecFx32* hi_, std::vector<u32>* out) {
+    if (self->cells != 0) {
         CollisionVertex lo;
         lo.x = lo_->x;
         lo.y = lo_->y;
@@ -757,9 +757,9 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* o, const VecFx32* lo_, cons
         hi.x = hi_->x;
         hi.y = hi_->y;
         hi.z = hi_->z;
-        if (o->hasQueryTransform) {
-            MTX_MultVec43(&lo, &o->queryTransform, &lo);
-            MTX_MultVec43(&hi, &o->queryTransform, &hi);
+        if (self->hasQueryTransform) {
+            MTX_MultVec43(&lo, &self->queryTransform, &lo);
+            MTX_MultVec43(&hi, &self->queryTransform, &hi);
             if (lo.x > hi.x) {
                 fx32 t = lo.x;
                 lo.x = hi.x;
@@ -777,19 +777,19 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* o, const VecFx32* lo_, cons
             }
         }
         CollisionVertex a = lo;
-        a.x -= o->grid.origin.x;
-        a.y -= o->grid.origin.y;
-        a.z -= o->grid.origin.z;
-        a.x = (fx32)((o->grid.cellsPerUnit[0] * a.x + 0x80000000LL) >> 32);
-        a.y = (fx32)((o->grid.cellsPerUnit[1] * a.y + 0x80000000LL) >> 32);
-        a.z = (fx32)((o->grid.cellsPerUnit[2] * a.z + 0x80000000LL) >> 32);
+        a.x -= self->grid.origin.x;
+        a.y -= self->grid.origin.y;
+        a.z -= self->grid.origin.z;
+        a.x = (fx32)((self->grid.cellsPerUnit[0] * a.x + 0x80000000LL) >> 32);
+        a.y = (fx32)((self->grid.cellsPerUnit[1] * a.y + 0x80000000LL) >> 32);
+        a.z = (fx32)((self->grid.cellsPerUnit[2] * a.z + 0x80000000LL) >> 32);
         CollisionVertex b = hi;
-        b.x -= o->grid.origin.x;
-        b.y -= o->grid.origin.y;
-        b.z -= o->grid.origin.z;
-        b.x = (fx32)((o->grid.cellsPerUnit[0] * b.x + 0x80000000LL) >> 32);
-        b.y = (fx32)((o->grid.cellsPerUnit[1] * b.y + 0x80000000LL) >> 32);
-        b.z = (fx32)((o->grid.cellsPerUnit[2] * b.z + 0x80000000LL) >> 32);
+        b.x -= self->grid.origin.x;
+        b.y -= self->grid.origin.y;
+        b.z -= self->grid.origin.z;
+        b.x = (fx32)((self->grid.cellsPerUnit[0] * b.x + 0x80000000LL) >> 32);
+        b.y = (fx32)((self->grid.cellsPerUnit[1] * b.y + 0x80000000LL) >> 32);
+        b.z = (fx32)((self->grid.cellsPerUnit[2] * b.z + 0x80000000LL) >> 32);
         // The box's cells: c0 the low corner's, c1 the high corner's.
         s32 c0[3];
         s32 c1[3];
@@ -803,7 +803,7 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* o, const VecFx32* lo_, cons
         c1[1] = b.y >> FX32_SHIFT;
         c1[2] = b.z >> FX32_SHIFT;
         u32 n = out->size();
-        s32* d = (s32*)o->grid.cellCount;
+        s32* d = (s32*)self->grid.cellCount;
         if (c0[0] < 0) {
             c0[0] = 0;
         }
@@ -845,16 +845,16 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* o, const VecFx32* lo_, cons
                 c[2] = c0[2];
                 if (c[2] <= c1[2]) {
                     for (; c[2] <= c1[2]; c[2]++) {
-                        u32 nx = o->grid.cellCount[0];
-                        u16* cells = o->cells;
+                        u32 nx = self->grid.cellCount[0];
+                        u16* cells = self->cells;
                         u32 i = c0[1] * nx;
-                        i += c[2] * (nx * o->grid.cellCount[1]);
+                        i += c[2] * (nx * self->grid.cellCount[1]);
                         u32 k = x;
                         k += i;
                         cells += k;
                         u32 e = *cells;
                         while (e != 0xffff) {
-                            GridCellLink* l = &o->cellLinks[e];
+                            GridCellLink* l = &self->cellLinks[e];
                             u32 j;
                             for (j = 0; j < n; j++) {
                                 if (l->triangle == (*out)[j]) {
@@ -877,7 +877,7 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* o, const VecFx32* lo_, cons
     // REVISIT: the new size assigned in two statements and the store through begin() only for the ROM's order (as in
     // queryTrianglesInSphere).
     u32 base = out->size();
-    u32 n = o->triangles.size();
+    u32 n = self->triangles.size();
     u32 m = base;
     m += n;
     func_01ff99c0_resize(out, m);

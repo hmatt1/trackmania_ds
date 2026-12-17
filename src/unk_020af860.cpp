@@ -30,19 +30,19 @@ struct Unk_020af860 {
 };
 
 extern "C" {
-void profileSetCarSkin(Profile* p, u32 carSkinIndex, s32 v);
-u32 profileGetCarSkins(Profile* p);
-s32 profileGetCarSkin(Profile* p, u32 carSkinIndex);
+void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 v);
+u32 profileGetCarSkins(Profile* self);
+s32 profileGetCarSkin(Profile* self, u32 carSkinIndex);
 void func_020af8b4(Profile* p, u8 v);
-void profileSetHotSeatName(Profile* p, u32 playerIndex, const char* s);
-void profileSetName(Profile* p, const char* s);
-void profileSetInUse(Profile* p, u8 inUse);
-void profileSetSoundMode(Profile* p, s32 soundMode);
-void profileSetShowOpponentNames(Profile* p, u8 showOpponentNames);
-void profileSetCamera(Profile* p, u32 cameraIndex, s32 v);
-void profileSetRumble(Profile* p, u8 rumble);
-void profileSetRightHanded(Profile* p, u8 rightHanded);
-void profileSetLanguage(Profile* p, s32 v);
+void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* s);
+void profileSetName(Profile* self, const char* s);
+void profileSetInUse(Profile* self, u8 inUse);
+void profileSetSoundMode(Profile* self, s32 soundMode);
+void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
+void profileSetCamera(Profile* self, u32 cameraIndex, s32 v);
+void profileSetRumble(Profile* self, u8 rumble);
+void profileSetRightHanded(Profile* self, u8 rightHanded);
+void profileSetLanguage(Profile* self, s32 v);
 }
 
 #include <nitro/code32.h>
@@ -94,15 +94,15 @@ void Profile::reset() {
 #pragma auto_inline off
 // EVIDENCE: readSaveText: reads what writeSaveText writes (4-bit length, 10 characters) into the buffer. Was
 //   func_020aff40.
-static char* readSaveText(SaveReader* r) {
-    u32 n = r->readBits(4);
+static char* readSaveText(SaveReader* self) {
+    u32 n = self->readBits(4);
     if (n > 10) {
         n = 10;
     }
     u32 i = 0;
     char* d = saveTextBuffer;
     for (; i < 10; i++) {
-        *d++ = r->readBits(8);
+        *d++ = self->readBits(8);
     }
     saveTextBuffer[n] = 0;
     return saveTextBuffer;
@@ -151,14 +151,14 @@ void Profile::load(SaveReader* r) {
 #pragma auto_inline off
 // EVIDENCE: writeSaveText: writes a text: its length in 4 bits, then 10 characters (spaces after the text). Was
 //   func_020afc2c.
-static void writeSaveText(SaveWriter* w, const char* s) {
+static void writeSaveText(SaveWriter* self, const char* s) {
     s32 n = stringLength(s);
-    w->writeByteBits(n, 4);
+    self->writeByteBits(n, 4);
     for (u32 i = 0; i < n; i++) {
-        w->writeByteBits(s[i], 8);
+        self->writeByteBits(s[i], 8);
     }
     for (; n < 10; n++) {
-        w->writeByteBits(' ', 8);
+        self->writeByteBits(' ', 8);
     }
 }
 #pragma auto_inline reset
@@ -199,88 +199,88 @@ void Profile::save(SaveWriter* w) {
 }
 
 // EVIDENCE: profileSetLanguage: sets language (the language select, the profile screens). Was func_020afa38.
-void profileSetLanguage(Profile* p, s32 v) {
-    if (p->language != v) {
-        p->dirty = 1;
-        p->language = v;
+void profileSetLanguage(Profile* self, s32 v) {
+    if (self->language != v) {
+        self->dirty = 1;
+        self->language = v;
     }
 }
 
 // EVIDENCE: profileSetRightHanded: ControlOptionsScreen's hand choice. Was func_020afa20.
-void profileSetRightHanded(Profile* p, u8 rightHanded) {
-    if (p->rightHanded != rightHanded) {
-        p->dirty = 1;
-        p->rightHanded = rightHanded;
+void profileSetRightHanded(Profile* self, u8 rightHanded) {
+    if (self->rightHanded != rightHanded) {
+        self->dirty = 1;
+        self->rightHanded = rightHanded;
     }
 }
 
 // EVIDENCE: profileSetRumble: ControlOptionsScreen's rumble choice. Was func_020afa08.
-void profileSetRumble(Profile* p, u8 rumble) {
-    if (p->rumble != rumble) {
-        p->dirty = 1;
-        p->rumble = rumble;
+void profileSetRumble(Profile* self, u8 rumble) {
+    if (self->rumble != rumble) {
+        self->dirty = 1;
+        self->rumble = rumble;
     }
 }
 
 // EVIDENCE: profileSetCamera: DisplayOptionsScreen's camera choice per environment; the race's camera switch. Was
 //   func_020af9ec.
-void profileSetCamera(Profile* p, u32 cameraIndex, s32 v) {
-    if (p->cameras[cameraIndex] != v) {
-        p->dirty = 1;
-        p->cameras[cameraIndex] = v;
+void profileSetCamera(Profile* self, u32 cameraIndex, s32 v) {
+    if (self->cameras[cameraIndex] != v) {
+        self->dirty = 1;
+        self->cameras[cameraIndex] = v;
     }
 }
 
 // EVIDENCE: profileSetShowOpponentNames: DisplayOptionsScreen's "OpponentNamesPrefix" choice. Was func_020af9d4.
-void profileSetShowOpponentNames(Profile* p, u8 showOpponentNames) {
-    if (p->showOpponentNames != showOpponentNames) {
-        p->dirty = 1;
-        p->showOpponentNames = showOpponentNames;
+void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames) {
+    if (self->showOpponentNames != showOpponentNames) {
+        self->dirty = 1;
+        self->showOpponentNames = showOpponentNames;
     }
 }
 
 // EVIDENCE: profileSetSoundMode: SoundOptionsScreen's "SoundModePrefix" choice. Was func_020af9bc.
-void profileSetSoundMode(Profile* p, s32 soundMode) {
-    if (p->soundMode != soundMode) {
-        p->dirty = 1;
-        p->soundMode = soundMode;
+void profileSetSoundMode(Profile* self, s32 soundMode) {
+    if (self->soundMode != soundMode) {
+        self->dirty = 1;
+        self->soundMode = soundMode;
     }
 }
 
 // EVIDENCE: profileSetInUse: set when the name entry stored a new profile's name (NameEntryScreen, the profile
 //   screens). Was func_020af9a4.
-void profileSetInUse(Profile* p, u8 inUse) {
-    if (p->inUse != inUse) {
-        p->dirty = 1;
-        p->inUse = inUse;
+void profileSetInUse(Profile* self, u8 inUse) {
+    if (self->inUse != inUse) {
+        self->dirty = 1;
+        self->inUse = inUse;
     }
 }
 
 // EVIDENCE: profileSetName: the name entry's name (up to 10 characters); DeleteDataScreen clears it. Was
 //   func_020af948.
-void profileSetName(Profile* p, const char* s) {
+void profileSetName(Profile* self, const char* s) {
     u32 n = stringLength(s);
-    if (compareStrings(p->name, s) != 0) {
-        p->dirty = 1;
+    if (compareStrings(self->name, s) != 0) {
+        self->dirty = 1;
         if (n > 10) {
             n = 10;
         }
-        memcpy(p->name, s, n);
-        p->name[n] = 0;
+        memcpy(self->name, s, n);
+        self->name[n] = 0;
     }
 }
 
 // EVIDENCE: profileSetHotSeatName: a hot seat player's name (HotSeatPlayersScreen, HotSeatSetupScreen). Was
 //   func_020af8cc.
-void profileSetHotSeatName(Profile* p, u32 playerIndex, const char* s) {
+void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* s) {
     u32 n = stringLength(s);
-    if (compareStrings(p->hotSeatNames[playerIndex], s) != 0) {
-        p->dirty = 1;
+    if (compareStrings(self->hotSeatNames[playerIndex], s) != 0) {
+        self->dirty = 1;
         if (n > 10) {
             n = 10;
         }
-        memcpy(p->hotSeatNames[playerIndex], s, n);
-        p->hotSeatNames[playerIndex][n] = 0;
+        memcpy(self->hotSeatNames[playerIndex], s, n);
+        self->hotSeatNames[playerIndex][n] = 0;
     }
 }
 
@@ -293,21 +293,21 @@ void func_020af8b4(Profile* p, u8 v) {
 }
 
 // EVIDENCE: profileGetCarSkin: an environment's car skin (VehicleSelectScreen, raceSetupSetRace). Was func_020af8a8.
-s32 profileGetCarSkin(Profile* p, u32 carSkinIndex) {
-    return p->carSkins[carSkinIndex];
+s32 profileGetCarSkin(Profile* self, u32 carSkinIndex) {
+    return self->carSkins[carSkinIndex];
 }
 
 // EVIDENCE: profileGetCarSkins: the three car skins packed a byte each; the network game's playerCars. Was
 //   func_020af890.
-u32 profileGetCarSkins(Profile* p) {
-    return p->carSkins[0] | (p->carSkins[1] << 8) | (p->carSkins[2] << 16);
+u32 profileGetCarSkins(Profile* self) {
+    return self->carSkins[0] | (self->carSkins[1] << 8) | (self->carSkins[2] << 16);
 }
 
 // EVIDENCE: profileSetCarSkin: VehicleSelectScreen's choice. Was func_020af874.
-void profileSetCarSkin(Profile* p, u32 carSkinIndex, s32 v) {
-    if (p->carSkins[carSkinIndex] != v) {
-        p->dirty = 1;
-        p->carSkins[carSkinIndex] = v;
+void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 v) {
+    if (self->carSkins[carSkinIndex] != v) {
+        self->dirty = 1;
+        self->carSkins[carSkinIndex] = v;
     }
 }
 

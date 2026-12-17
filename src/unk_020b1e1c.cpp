@@ -32,9 +32,9 @@ struct RaceTrack {
 extern "C" {
 extern RaceTrack* raceTrack;
 
-s32 raceTrackGetFollowedPlayer(RaceTrack* p);
+s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 Unk_Vec2 hudTimerGetSize(int a);
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);

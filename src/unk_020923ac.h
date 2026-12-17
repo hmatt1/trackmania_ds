@@ -9,16 +9,16 @@
 #include "unk_020069b8.h"
 
 // EVIDENCE: when count is 0, clears the four vectors and maxCount/nextId. Was func_020923ac.
-inline void clearNameStorageIfEmpty(NameTableStorage* t) {
-    if (t->count != 0) {
+inline void clearNameStorageIfEmpty(NameTableStorage* self) {
+    if (self->count != 0) {
         return;
     }
-    t->entries.clear();
-    t->slotOfId.clear();
-    t->freeIds.clear();
-    t->idOfSlot.clear();
-    t->maxCount = 0;
-    t->nextId = 0;
+    self->entries.clear();
+    self->slotOfId.clear();
+    self->freeIds.clear();
+    self->idOfSlot.clear();
+    self->maxCount = 0;
+    self->nextId = 0;
 }
 
 // A tag table emptied through its singleton (inlined, its calls stay calls: see NameTable::reserve).

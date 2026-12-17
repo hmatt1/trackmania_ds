@@ -25,23 +25,23 @@ extern "C" {
 extern RaceTrack* raceTrack;
 extern UiSpriteTable* uiSpriteTable;
 
-TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
-MenuNode* makeSubtitle(UiSpriteTable* p, const char* s);
+MenuNode* makeSubtitle(UiSpriteTable* self, const char* s);
 void updateRace(RaceTrack* p);
 
 void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
 void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize);
-void raceHudSetGhostChoice(RaceHud* p, u32 ghostChoice);
+void raceHudSetGhostChoice(RaceHud* self, u32 ghostChoice);
 void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
-void raceHudShowTop(RaceHud* p);
-void raceHudShowBottom(RaceHud* p);
+void raceHudShowTop(RaceHud* self);
+void raceHudShowBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
-void raceHudHideBottom(RaceHud* p);
-void raceTrackResetWithHud(RaceTrack* p);
+void raceHudHideBottom(RaceHud* self);
+void raceTrackResetWithHud(RaceTrack* self);
 }
 
 // ---- the unit ----
@@ -59,7 +59,7 @@ struct GhostSelectScreen : MenuScreen {
     virtual void update(int frames);
     virtual void leave(int nextState);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void addGhostItem(const char* name, s32 sprite, fx32 time, MenuItems* items);
 
     void formatGhostTime(fx32 time, char* buf);
@@ -118,15 +118,15 @@ void GhostSelectScreen::update(int frames) {
     MenuScreen::update(frames);
 }
 
-void GhostSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    MenuScreen::makeMenus(a, b);
+void GhostSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    MenuScreen::makeMenus(titleMenu_, itemMenu_);
     Unk_Ptr<TextNode> title = makeTextByName(uiFactory, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
-    a.ptr->addNode(toNodePtr(title.get()));
+    titleMenu_.ptr->addNode(toNodePtr(title.get()));
     char text[30];
     char text2[11];
     getTrackNameAndAuthor(text, sizeof(text), text2, sizeof(text2));
-    a.ptr->addNode(makeSubtitle(uiSpriteTable, text));
-    b.ptr->selectNodeById(chosenGhost);
+    titleMenu_.ptr->addNode(makeSubtitle(uiSpriteTable, text));
+    itemMenu_.ptr->selectNodeById(chosenGhost);
 }
 
 // REVISIT: a stand-in for whatever zeroed the bronze time between reading the arguments and the call (the ROM stores

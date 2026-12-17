@@ -13,7 +13,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 }
 

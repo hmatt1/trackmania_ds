@@ -35,16 +35,16 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp)
 void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
-BOOL isEnvironmentLocked(Progression* p, s32 unused, s32 a, s32 c);
+BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 a, s32 c);
 
 // menuState's functions (overlay 3, ARM)
-s32 menuStateGetDifficulty(MenuState* o);
-void menuStateSetEnvironment(MenuState* o, s32 environment);
-s32 menuStateGetRaceMode(MenuState* o);
+s32 menuStateGetDifficulty(MenuState* self);
+void menuStateSetEnvironment(MenuState* self, s32 environment);
+s32 menuStateGetRaceMode(MenuState* self);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2(const char* s);
@@ -56,7 +56,7 @@ void messageScreenShowTitle(int showTitle);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -77,10 +77,10 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
     EnvironmentSelectScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~EnvironmentSelectScreen() {}
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void chooseItem(int i);
+    virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
@@ -165,22 +165,22 @@ BOOL EnvironmentSelectScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-void EnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    FrontEndMenuScreen::makeMenus(a, b);
-    a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
+void EnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+    FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
     if (index == 0x60) {
         SaveTables* q = saveTables;
         ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
-        drawMedalCounts(this, b, rec->getMedalCount(2, 1), rec->getMedalCount(1, 1), rec->getMedalCount(0, 1),
+        drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, 1), rec->getMedalCount(1, 1), rec->getMedalCount(0, 1),
                             &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
     }
 }
 
-void EnvironmentSelectScreen::chooseItem(int i) {
-    FrontEndMenuScreen::chooseItem(i);
-    FrontEndMenuItem* it = &menuItems[i];
+void EnvironmentSelectScreen::chooseItem(int menuItemIndex) {
+    FrontEndMenuScreen::chooseItem(menuItemIndex);
+    FrontEndMenuItem* it = &menuItems[menuItemIndex];
     if (it->target == 0x95) {
-        showLockedMessage(it->text, i);
+        showLockedMessage(it->text, menuItemIndex);
     }
 }
 

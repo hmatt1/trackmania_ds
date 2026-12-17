@@ -39,17 +39,17 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 int compareStrings(const char* a, const char* b);
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, int i);
-OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, int kind);
+OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
-void keyboardSetLocked(OnScreenKeyboard* p, int keyboardLocked_);
-char keyboardGetChar(OnScreenKeyboard* p, s32 key);
+void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_);
+char keyboardGetChar(OnScreenKeyboard* self, s32 key);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2ByName(const char* name);
@@ -92,7 +92,7 @@ struct ShareNameEntryScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -130,7 +130,7 @@ void ShareNameEntryScreen::enter(int prevState) {
     }
 }
 
-void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiFactory* m = uiFactory;
     copyString((char*)oldName, (char*)nameBuf);
     u32 len = stringLength((char*)nameBuf);
@@ -145,17 +145,17 @@ void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     if (!one) {
         Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "NetShareEntryTitle");
-        a.ptr->addNode(toNodePtr(title.get()));
+        titleMenu_.ptr->addNode(toNodePtr(title.get()));
     }
     keyboard = makeKeyboard(uiSpriteTable, 0);
     keyboard->func_vf6(textTableLanguageArg());
-    b.ptr->addNode(keyboardNodePtr(keyboard.ptr));
+    itemMenu_.ptr->addNode(keyboardNodePtr(keyboard.ptr));
     nameNode = makeText(m, (char*)nameBuf, shareNameEntryTextPos.x, shareNameEntryTextPos.y, 2, 1, 0, 0xfc000);
     if (!one) {
-        a.ptr->addNode(toNodePtr(nameNode.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(nameNode.ptr));
     }
     if (!one) {
-        b.ptr->addNode(makeAButton(uiSpriteTable, 23));
+        itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 23));
     }
 }
 

@@ -41,14 +41,14 @@ struct OnScreenKeyboard : MenuNode {
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, int i);
-MenuNode* makeBButton(UiSpriteTable* p, int i);
-OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
-void keyboardSetLocked(OnScreenKeyboard* p, BOOL lock);
-char keyboardGetChar(OnScreenKeyboard* p, s32 key);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, int kind);
+MenuNode* makeBButton(UiSpriteTable* self, int kind);
+OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
+void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
+char keyboardGetChar(OnScreenKeyboard* self, s32 key);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
@@ -90,7 +90,7 @@ struct FileNameEntryScreen : MenuScreen {
     virtual const char* bottomScreenBackground() { return "Editor/screen/NameEntryBottomBG"; }
     virtual const char* bottomScreenPalette() { return "Editor/screen/Help_All"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
     static u8 wasNameCancelled();
     static char* getName();
@@ -133,7 +133,7 @@ Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p) {
 }
 #include <nitro/codereset.h>
 
-void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     OnScreenKeyboard* keys;
     TextNode* text;
     UiFactory* m = uiFactory;
@@ -150,36 +150,36 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         single = TRUE;
     }
     if (!single) {
-        a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "FileNameEntryTitle"));
+        titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "FileNameEntryTitle"));
     }
     keys = makeKeyboard(uiSpriteTable, 0);
     keyboard = keys;
     keyboard->func_vf6(textTableLanguageArg());
-    b.ptr->addNode(keyboardNodePtr(keyboard.ptr));
+    itemMenu_.ptr->addNode(keyboardNodePtr(keyboard.ptr));
     text = makeText(m, (char*)nameBuf, fileNameEntryTextPos.x, fileNameEntryTextPos.y, 2, 1, 0, 0xfc000);
     nameNode = text;
     if (!single) {
-        a.ptr->addNode(toNodePtr(nameNode.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(nameNode.ptr));
     }
     if (!single) {
         // REVISIT: a switch for the ROM's two tests (an if with || gives a range test).
         switch (raceSetup->mode) {
         case 6:
         case 7:
-            b.ptr->addNode(makeAButton(c, 23));
+            itemMenu_.ptr->addNode(makeAButton(c, 23));
             break;
         default:
-            b.ptr->addNode(makeAButton(c, 140));
+            itemMenu_.ptr->addNode(makeAButton(c, 140));
             break;
         }
     }
     switch (raceSetup->mode) {
     case 6:
     case 7:
-        b.ptr->addNode(makeBButton(c, 25));
+        itemMenu_.ptr->addNode(makeBButton(c, 25));
         break;
     default:
-        b.ptr->addNode(makeBButton(c, 141));
+        itemMenu_.ptr->addNode(makeBButton(c, 141));
         break;
     }
 }

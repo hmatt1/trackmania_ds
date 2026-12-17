@@ -58,21 +58,21 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern SoundEffectNames* soundEffectNames;
 
-TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
-MenuNode* makeAButton(UiSpriteTable* p, int i);
-MenuNode* makeBButton(UiSpriteTable* p, int i);
-OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
-void keyboardSetLocked(OnScreenKeyboard* p, BOOL lock);
-char keyboardGetChar(OnScreenKeyboard* p, s32 key);
+MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
+MenuNode* makeAButton(UiSpriteTable* self, int kind);
+MenuNode* makeBButton(UiSpriteTable* self, int kind);
+OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
+void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
+char keyboardGetChar(OnScreenKeyboard* self, s32 key);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
-int findCheat(Progression* p, const char* s);
-void setCheat(Progression* p, int n);
-void profileSetName(Profile* p, const char* s);
-void profileSetInUse(Profile* p, u8 inUse);
+int findCheat(Progression* self, const char* s);
+void setCheat(Progression* self, int n);
+void profileSetName(Profile* self, const char* s);
+void profileSetInUse(Profile* self, u8 inUse);
 
 // the message screen's setters (src/unk_ov003_0211b4c4.cpp)
 void messageScreenSetNext(s32 next, u8 flag);
@@ -117,7 +117,7 @@ struct NameEntryScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -139,8 +139,8 @@ static inline SoundEffectNames* Unk_ov003_0211c938_getInstance() {
 }
 
 // The current profile's name.
-static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
-    return ((ProfileView*)q->tables[q->profile * 3].table)->name;
+static inline char* Unk_ov003_0211c938_name(SaveTables* self) {
+    return ((ProfileView*)self->tables[self->profile * 3].table)->name;
 }
 
 NameEntryScreen::NameEntryScreen()
@@ -172,7 +172,7 @@ void NameEntryScreen::enter(int prevState) {
     }
 }
 
-void NameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void NameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     OnScreenKeyboard* keys;
     TextNode* text;
     UiFactory* m = uiFactory;
@@ -189,22 +189,22 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     if (!single) {
         Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "NameEntryTitle"));
-        a.ptr->addNode(toNodePtr(title.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(title.ptr));
     }
     keys = makeKeyboard(uiSpriteTable, 0);
     keyboard = keys;
     keyboard->func_vf6(textTableLanguageArg());
-    b.ptr->addNode(keyboardNodePtr(keyboard.ptr));
+    itemMenu_.ptr->addNode(keyboardNodePtr(keyboard.ptr));
     text = makeText(m, (char*)nameBuf, s_pos.x, s_pos.y, 2, 1, 0, 0xfc000);
     nameNode = text;
     if (!single) {
-        a.ptr->addNode(toNodePtr(nameNode.ptr));
+        titleMenu_.ptr->addNode(toNodePtr(nameNode.ptr));
     }
     if (!single) {
-        b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
+        itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     }
     if (returnState != 2) {
-        b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
+        itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     }
 }
 
