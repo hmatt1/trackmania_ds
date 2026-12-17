@@ -160,11 +160,11 @@ struct Unk_0203ddb0 {
 };
 
 // A piece on the grid (0xc0 bytes; overlay 2's 0x0210a098 makes it, 0x02109b38 is its destructor).
-struct Unk_0210a098 {
-    s32 unk_00;
-    u32 unk_04;
+struct TrackPiece {
+    s32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
+    u32 shapeId;  // See src/unk_ov002_02106a20.cpp. Was unk_04.
     u8 unk_08[0x20];
-    Unk_0209d25c_Vec unk_28;
+    Unk_0209d25c_Vec position;  // See src/unk_ov002_02106a20.cpp. Was unk_28.
     fx32 unk_34;
     s32 unk_38;
     u8 unk_3C[4];
@@ -172,19 +172,19 @@ struct Unk_0210a098 {
     VecFx32 unk_4C;
 
     // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them); names are placeholders.
-    const Unk_0209d25c_Vec& getUnk28() const { return unk_28; }
+    const Unk_0209d25c_Vec& getUnk28() const { return position; }
     const Unk_0209d25c_Vec& getUnk40() const { return unk_40; }
     const VecFx32& getUnk4C() const { return unk_4C; }
     u8 unk_58[0x44];
-    u8 unk_9C;
-    u8 unk_9D;
-    u8 unk_9E;
+    u8 rotation;  // See src/unk_ov002_02106a20.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
+    u8 raised;  // See src/unk_ov002_02106a20.cpp. Was unk_9E.
     u8 unk_9F;
     u8 unk_A0[0xc0 - 0xa0];
 
-    Unk_0210a098(u32 id, VecFx32* pos, int c);
-    Unk_0210a098(const Unk_0210a098& o);
-    ~Unk_0210a098();
+    TrackPiece(u32 id, VecFx32* pos, int c);
+    TrackPiece(const TrackPiece& o);
+    ~TrackPiece();
 };
 
 // What overlay 2's 0x02126ee4 gives for an id.
@@ -206,8 +206,8 @@ struct Unk_02126f2c_Info {
 
 struct RaceTrack {
     u8 unk_0000[4];
-    Unk_02093828 unk_0004;
-    u8 unk_0004_end[0x248d - 0x04 - sizeof(Unk_02093828)];
+    TrackInfo unk_0004;
+    u8 unk_0004_end[0x248d - 0x04 - sizeof(TrackInfo)];
     u8 unk_248D;
     u8 unk_248E[0x24a4 - 0x248e];
     s32 unk_24A4;
@@ -269,7 +269,7 @@ struct Unk_027e0bac_Item {
 };
 
 struct CameraManager;
-struct Unk_027e0bb8;
+struct TrackScene;
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
@@ -353,7 +353,7 @@ struct Unk_0209d25c_e598Elem {
     u8 unk_34[0x60];
     Unk_0209d25c_94* unk_94;
 
-    // REVISIT: an inline getter as Unk_0210a098's; the name is a placeholder.
+    // REVISIT: an inline getter as TrackPiece's; the name is a placeholder.
     const Unk_0209d25c_Vec& getUnk28() const { return unk_28; }
 
     Unk_0203fb84_T<Unk_0209d25c_94> func_0209d150();
@@ -374,28 +374,28 @@ extern "C" {
 extern Unk_020e061c_I* data_020ffc48;
 extern RaceHud* raceHud;
 extern u8 data_ov002_0212e244;
-void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
-const char* func_02094bb4(Unk_020ffc58* p);
+void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
+const char* raceSetupGetDifficultyName(RaceSetup* p);
 void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
 void carAudioFadeOut(CarAudio* p, int a);
 void raceHudHideTop(RaceHud* p);
 void raceHudHideBottom(RaceHud* p);
 void raceHudSetGhostChoice(RaceHud* p);
 void func_ov002_02104000(Unk_ov002_0212e240* p);
-void func_ov002_0212a9d8(void* p, Unk_02093828* rec, const char* name, std::vector<u32>* v);
+void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
-void func_ov002_02120d64(Unk_027e0bb8* p, Unk_0209d25c_94* q);
+void func_ov002_02120d64(TrackScene* p, Unk_0209d25c_94* q);
 extern Unk_0203ddb0* data_020f35dc;
 extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
-extern Unk_027e0bb8* data_027e0bb8;
+extern TrackScene* trackScene;
 extern CarAudio* carAudio;
 extern Unk_020dd464* data_027e04a0;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 extern void* data_ov002_0212e518;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
-extern void* data_ov002_0212e678;
-extern void* data_ov002_0212e778;
+extern void* trackPieceCatalog;
+extern void* trackLoader;
 
 int func_0208a368(const char* a, const char* b);
 char* func_0208a398(char* str);
@@ -405,23 +405,23 @@ void func_02097604(s32 error, BOOL now, s32 next, s32 how);
 void func_0209763c(s32 next, s32 job, BOOL now, s32 how);
 
 }
-struct Unk_ov002_0212e678 {
-    Unk_02126ee4_Entry* func_ov002_02126ee4(s32 id);
-    Unk_02126f2c_Info* func_ov002_02126f2c(s32 id);
-    bool func_ov002_02126e44(s32 id);
-    s32 func_ov002_02126efc(s32 index);
+struct TrackPieceCatalog {
+    Unk_02126ee4_Entry* getPiece(s32 id);
+    Unk_02126f2c_Info* getShape(s32 id);
+    bool hasCombo(s32 id);
+    s32 getShapeId(s32 index);
 };
-static inline Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id) {
-    return ((Unk_ov002_0212e678*)table)->func_ov002_02126ee4((s32)id);
+static inline Unk_02126ee4_Entry* getPiece(void* table, u32 id) {
+    return ((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
-static inline Unk_02126f2c_Info* func_ov002_02126f2c(void* table, u32 id) {
-    return ((Unk_ov002_0212e678*)table)->func_ov002_02126f2c((s32)id);
+static inline Unk_02126f2c_Info* getShape(void* table, u32 id) {
+    return ((TrackPieceCatalog*)table)->getShape((s32)id);
 }
-static inline BOOL func_ov002_02126e44(void* table, u32 id) {
-    return ((Unk_ov002_0212e678*)table)->func_ov002_02126e44((s32)id);
+static inline BOOL hasCombo(void* table, u32 id) {
+    return ((TrackPieceCatalog*)table)->hasCombo((s32)id);
 }
-static inline u32 func_ov002_02126efc(void* table, s32 index) {
-    return (u32)((Unk_ov002_0212e678*)table)->func_ov002_02126efc(index);
+static inline u32 getShapeId(void* table, s32 index) {
+    return (u32)((TrackPieceCatalog*)table)->getShapeId(index);
 }
 extern "C" {
 void func_ov002_021039a0(Unk_ov002_0212e240* p, int a);
@@ -437,8 +437,8 @@ void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
 void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, int b);
 void func_ov002_02123d88(Unk_0209d25c_54* p);
-void func_ov002_021297f0(void* p, Unk_02093828* rec, void* data, u16 size, std::vector<u32>* out);
-void* func_ov002_02129c60(void* p, Unk_02093828* rec, void* a, void* buf, u32 size);
+void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
+void* trackLoaderPack(void* p, TrackInfo* rec, void* a, void* buf, u32 size);
 void func_ov002_0212632c(void* p, std::vector<u32>* v, int b);
 }
 
@@ -516,26 +516,26 @@ static inline fx32 Unk_lerp(fx32 a, fx32 b, fx32 t) {
 }
 
 extern "C" {
-BOOL func_ov002_02125124(void* grid, Unk_0210a098* p);
-BOOL func_ov002_02124d94(void* grid, Unk_0210a098* p);
+BOOL func_ov002_02125124(void* grid, TrackPiece* p);
+BOOL func_ov002_02124d94(void* grid, TrackPiece* p);
 s32 func_ov002_0212574c(void* grid);
-Unk_0210a098* func_ov002_02124f30(void* grid, Unk_0210a098* p);
-void func_ov002_021034cc(Unk_ov002_0212e240* ui, Unk_0210a098* p);
-BOOL func_ov002_02125788(void* grid, Unk_0210a098* p, int a, s32 k);
-void func_ov002_02125cf8(void* grid, Unk_0210a098* p, int a, s32 k);
-void func_ov002_021090bc(Unk_0210a098* p, u8 rot, VecFx32* pos);
-Unk_0210a098* func_ov002_02125414(void* grid, VecFx32* pos);
+TrackPiece* func_ov002_02124f30(void* grid, TrackPiece* p);
+void func_ov002_021034cc(Unk_ov002_0212e240* ui, TrackPiece* p);
+BOOL func_ov002_02125788(void* grid, TrackPiece* p, int a, s32 k);
+void func_ov002_02125cf8(void* grid, TrackPiece* p, int a, s32 k);
+void trackPiecePlace(TrackPiece* p, u8 rot, VecFx32* pos);
+TrackPiece* func_ov002_02125414(void* grid, VecFx32* pos);
 BOOL func_ov002_02124d00(void* grid);
-void func_ov002_021096e8(Unk_0210a098* p, VecFx32* pos);
+void trackPieceSetPosition(TrackPiece* p, VecFx32* pos);
 BOOL func_ov002_02105a6c(Unk_ov002_0212e240* ui, s32 x, s32 y, BOOL a);
 void func_ov002_02101d0c(Unk_ov002_0212e240* ui, int a);
 void func_ov002_02101cd0(Unk_ov002_0212e240* ui, int a);
 BOOL func_ov002_02125360(void* grid, VecFx32* pos);
 void func_ov002_0210ab34(Unk_0209d25c_58* p, VecFx32* pos, VecFx32* old);
 void func_ov002_02125c80(void* grid, VecFx32* pos, int a, int b);
-void func_ov002_0212a4fc(void* p, void* grid, Unk_02093828* rec);
-void func_ov002_02103554(Unk_ov002_0212e240* ui, Unk_0210a098* p);
-void func_ov002_02109394(Unk_0210a098* p, int dir);
+void func_ov002_0212a4fc(void* p, void* grid, TrackInfo* rec);
+void func_ov002_02103554(Unk_ov002_0212e240* ui, TrackPiece* p);
+void trackPieceRotate(TrackPiece* p, int dir);
 void puzzleTestDriveSetStart(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
 void func_ov002_021247a8(Unk_ov002_0212e674* grid, int a);
 void func_ov002_02103fbc(Unk_ov002_0212e240* ui);
@@ -544,7 +544,7 @@ void func_ov002_02115c18(RaceTrack* p);
 void carAudioReset(CarAudio* p);
 void func_ov002_02103e24(Unk_ov002_0212e240* ui, int a);
 void func_ov002_0212647c(Unk_ov002_0212e674* grid);
-void func_ov002_02121ee4(Unk_027e0bb8* p);
+void trackSceneUpdate(TrackScene* p);
 BOOL func_ov002_02105c3c(Unk_ov002_0212e240* ui, int a);
 Unk_027e0bac_Item* cameraManagerGetCamera(CameraManager* p, int index);
 void cameraManagerFadeTo(CameraManager* p, s32 a, s32 b);
@@ -575,21 +575,21 @@ static inline CarAudio* carAudioGetInstance() {
 
 // REVISIT: an inline taking the piece gives the ROM's order (the piece read before the table); its name is a
 // placeholder for overlay 2's 0x02126e44.
-static inline BOOL Unk_0210a098_isE44(Unk_0210a098* p) {
+static inline BOOL Unk_0210a098_isE44(TrackPiece* p) {
     u32 id = 0;
     for (int i = 0; i < 1; i++) {
-        id = p->unk_00;
+        id = p->id;
     }
-    return func_ov002_02126e44(data_ov002_0212e678, id);
+    return hasCombo(trackPieceCatalog, id);
 }
 
 // How high a piece can go (fx32).
-static inline fx32 Unk_0210a098_maxHeight(Unk_0210a098* p) {
-    void* table = data_ov002_0212e678;
-    Unk_02126f2c_Info* info = func_ov002_02126f2c(table, p->unk_04);
-    Unk_02126ee4_Entry* e = func_ov002_02126ee4(table, p->unk_00);
+static inline fx32 Unk_0210a098_maxHeight(TrackPiece* p) {
+    void* table = trackPieceCatalog;
+    Unk_02126f2c_Info* info = getShape(table, p->shapeId);
+    Unk_02126ee4_Entry* e = getPiece(table, p->id);
     fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->unk_09) * FX32_CONST(8) + 0x800) >> 12);
-    if (func_ov002_02126e44(table, p->unk_00)) {
+    if (hasCombo(table, p->id)) {
         h = (fx32)((double)((16 - info->unk_09) << 15) + 0.5);
     }
     if (e->unk_38 == 0) {
@@ -640,9 +640,9 @@ struct PuzzleMode : RaceState {
     u8 unk_FB;
     u8 unk_FC;
     s32 unk_100;  // the state
-    Unk_0210a098* unk_104;
-    Unk_0210a098* unk_108;
-    Unk_0210a098* unk_10C;
+    TrackPiece* unk_104;
+    TrackPiece* unk_108;
+    TrackPiece* unk_10C;
     VecFx32 unk_110;
     u8 unk_11C;
     u8 unk_11D;
@@ -665,9 +665,9 @@ struct PuzzleMode : RaceState {
     virtual BOOL canRestart();
 
     void func_0209a834(u32 arg);
-    Unk_0210a098* pickPiece();
+    TrackPiece* pickPiece();
     void lookAtPiece();
-    BOOL func_0209a6ec(Unk_0210a098* p);
+    BOOL func_0209a6ec(TrackPiece* p);
     void func_0209a588(fx32 h, s32* outX, s32* outZ);
     void func_0209a0a8(int dir);
     BOOL func_02099d98(int a);
@@ -761,10 +761,10 @@ static inline void Unk_0209d25c_toCamera(int b) {
 
 // The piece under the touch point (searched from 0xa0000 down in 0x8000 steps).
 // REVISIT: an inline (its four copies in 0x0209a834 have their own stack slots); the name is a placeholder.
-inline Unk_0210a098* PuzzleMode::pickPiece() {
+inline TrackPiece* PuzzleMode::pickPiece() {
     fx32 h = 0xa0000;
     BOOL done = FALSE;
-    Unk_0210a098* p = 0;
+    TrackPiece* p = 0;
     while (!done && p == 0) {
         s32 gx;
         s32 gz;
@@ -785,7 +785,7 @@ inline Unk_0210a098* PuzzleMode::pickPiece() {
 // Points unk_70 at the held piece's grid cell, or at unk_9C.
 // REVISIT: an inline; the name is a placeholder.
 inline void PuzzleMode::lookAtPiece() {
-    Unk_0210a098* p = unk_108;
+    TrackPiece* p = unk_108;
     if (p == 0) {
         p = unk_104;
     }
@@ -804,13 +804,13 @@ inline void PuzzleMode::lookAtPiece() {
 
 void PuzzleMode::enter(int arg) {
     unk_FA = 0;
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     if (arg == 0x70) {
         Unk_ov002_0212e240* ui = data_ov002_0212e240;
         func_ov002_02101e68(ui, 0x15, 0);
         func_ov002_02103e24(ui, 1);
         if (ui->unk_150 >= 0) {
-            func_020942c0(g, 6, ui->unk_150, 6, 3, 3);
+            raceSetupSetRace(g, 6, ui->unk_150, 6, 3, 3);
             data_020f35d0->unk_2C[1] = 1;
             func_020935ac(1, 0x56, 1);
             return;
@@ -990,7 +990,7 @@ void PuzzleMode::enter(int arg) {
     }
     data_020e54c4->vf4(1);
     unk_11E = ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->unk_0C == 0;
-    unk_E4 = g->unk_10 == 7;
+    unk_E4 = g->mode == 7;
     Unk_ov002_0212e674_getInstance();
     unk_54 = 0;
     unk_A8 = 4;
@@ -1021,7 +1021,7 @@ void PuzzleMode::enter(int arg) {
     // "Argument before the object").
     s32 idx = 0;
     for (int i = 0; i < 1; i++) {
-        idx = g->unk_20;
+        idx = g->environment;
     }
     s32 v = Unk_0209d25c_recValue(idx);
     unk_6C = 2;
@@ -1043,8 +1043,8 @@ void PuzzleMode::enter(int arg) {
     ((elVisualParticle*)unk_12C.ptr)->unk_34 = 1;
     data_020f35e0->func_0203dc64(0)->func_02057ba4(unk_12C.ptr);
     data_020f35e0->func_0203dc64(0)->func_020578f0();
-    Unk_02093828* rec = &raceTrack->unk_0004;
-    rec->func_02093808(1, 0, g->unk_20, g->unk_24, 2);
+    TrackInfo* rec = &raceTrack->unk_0004;
+    rec->func_02093808(1, 0, g->environment, g->timeOfDay, 2);
     rec->unk_01 = 0;
     raceHudHideBottom(raceHud);
     if (!unk_E4) {
@@ -1073,16 +1073,16 @@ void PuzzleMode::enter(int arg) {
     if (unk_E4) {
         raceHudSetGhostChoice(raceHud);
         char name[200];
-        snprintf(name, 200, "puz/%s/%d", func_02094bb4(g), g->unk_2C);
-        func_ov002_0212a9d8(data_ov002_0212e778, rec, name, &list);
+        snprintf(name, 200, "puz/%s/%d", raceSetupGetDifficultyName(g), g->trackNumber);
+        trackLoaderLoadTrack(trackLoader, rec, name, &list);
         func_ov002_0212632c(data_ov002_0212e674, &list, 1);
         func_ov002_02123d88(unk_54);
         Unk_0209d25c_toCamera(1);
         Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
-            func_ov002_02120d64(data_027e0bb8, e->func_0209d150().ptr);
+            func_ov002_02120d64(trackScene, e->func_0209d150().ptr);
             unk_9C = e->getUnk28();
-            Unk_0210a098* p = unk_108;
+            TrackPiece* p = unk_108;
             if (p == 0) {
                 p = unk_104;
             }
@@ -1098,16 +1098,16 @@ void PuzzleMode::enter(int arg) {
             }
             func_020996a8(1);
         }
-    } else if (g->unk_2C < 0) {
+    } else if (g->trackNumber < 0) {
         char name[50];
-        snprintf(name, 50, "tracks/prebuild%d", g->unk_20);
-        func_ov002_0212a9d8(data_ov002_0212e778, rec, name, &list);
+        snprintf(name, 50, "tracks/prebuild%d", g->environment);
+        trackLoaderLoadTrack(trackLoader, rec, name, &list);
         func_ov002_0212632c(data_ov002_0212e674, &list, 0);
         func_ov002_02123d88(unk_54);
         Unk_0209d25c_toCamera(1);
         func_02098704();
     } else {
-        func_02098cf0(g->unk_2C);
+        func_02098cf0(g->trackNumber);
     }
     func_020996a8(1);
     Unk_0209d25c_toCamera(0);
@@ -1149,7 +1149,7 @@ void PuzzleMode::restart(BOOL arg) {
         func_ov002_0212547c(data_ov002_0212e674, 0);
         func_ov002_0210a774(unk_58);
         unk_124 = 1;
-        raceTrack->unk_0004.func_02093648(0);
+        raceTrack->unk_0004.setAuthorTime(0);
         raceTrack->unk_0004.func_020935fc(0xff);
         data_020e54c4->vf40();
         Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
@@ -1196,10 +1196,10 @@ void PuzzleMode::update(int arg) {
         unk_E5 = 0;
         unk_E6 = 0;
         if (unk_54->fullRun) {
-            Unk_02093828* rec = &raceTrack->unk_0004;
-            s32 v = data_020ffc58->unk_18;
-            if (rec->unk_10 == 0 || v < rec->unk_10) {
-                rec->func_02093648(v);
+            TrackInfo* rec = &raceTrack->unk_0004;
+            s32 v = raceSetup->unk_18;
+            if (rec->authorTime == 0 || v < rec->authorTime) {
+                rec->setAuthorTime(v);
             }
         }
         playerManagerGetLocalPlayer(playerManager)->vf4(0);
@@ -1230,7 +1230,7 @@ void PuzzleMode::update(int arg) {
         return;
     }
     func_ov002_0212647c(data_ov002_0212e674);
-    func_ov002_02121ee4(data_027e0bb8);
+    trackSceneUpdate(trackScene);
     if (!func_ov002_02105c3c(data_ov002_0212e240, arg)) {
         func_0209a834(arg);
     }
@@ -1315,7 +1315,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
     if (func_ov002_02105a6c(ui, unk_88, unk_8C, ok)) {
         ok = FALSE;
         if (unk_A8 == 1) {
-            Unk_0210a098* p = unk_104;
+            TrackPiece* p = unk_104;
             if (p != 0) {
                 delete p;
                 unk_104 = 0;
@@ -1333,14 +1333,14 @@ void PuzzleMode::func_0209a834(u32 arg) {
                 unk_10C = 0;
             }
         } else if (unk_10C != 0) {
-            Unk_0210a098* p = pickPiece();
+            TrackPiece* p = pickPiece();
             if (p != 0 && p->unk_9F) {
                 p = 0;
             }
             unk_10C = p;
         } else if (unk_108 != 0) {
             if (unk_11F == 0) {
-                Unk_0210a098* p = pickPiece();
+                TrackPiece* p = pickPiece();
                 if (p != 0 && !p->unk_9F) {
                     if (p != unk_108) {
                         unk_108 = 0;
@@ -1384,13 +1384,13 @@ void PuzzleMode::func_0209a834(u32 arg) {
                     if (ui->unk_074 != 26) {
                         func_ov002_02101e68(ui, 26, 0);
                     }
-                    func_ov002_021096e8(unk_108, &unk_9C);
+                    trackPieceSetPosition(unk_108, &unk_9C);
                     if (unk_120 >= 5) {
                         snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
                         unk_120 = 0;
                     }
                 } else if (py != unk_9C.y) {
-                    func_ov002_021096e8(unk_108, &unk_9C);
+                    trackPieceSetPosition(unk_108, &unk_9C);
                 }
             }
         }
@@ -1405,7 +1405,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
     }
     if (unk_E7 && unk_104 == 0) {
         func_ov002_02101e68(data_ov002_0212e240, 23, 0);
-        unk_104 = new Unk_0210a098(-1, &unk_9C, 0);
+        unk_104 = new TrackPiece(-1, &unk_9C, 0);
         unk_EC.x = 0;
         unk_EC.y = 0;
         unk_EC.z = 0;
@@ -1425,7 +1425,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
             if (func_ov002_02124d00(grid.p)) {
                 goto done;
             }
-            if (data_020ffc58->unk_20 == 2) {
+            if (raceSetup->environment == 2) {
                 u8 t = unk_58->unk_02;
                 if (t == 0) {
                     unk_9C.y = 0;
@@ -1465,7 +1465,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
             gz = nz;
             if (px != Unk_toFx(nx) || pz != Unk_toFx(nz)) {
                 Unk_0209d25c_Vec v = unk_9C - unk_EC;
-                func_ov002_021096e8(unk_104, &v);
+                trackPieceSetPosition(unk_104, &v);
             }
         }
         if (unk_120 >= 5) {
@@ -1481,7 +1481,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
         goto done;
     }
     {
-        Unk_0210a098* q = func_ov002_02125414(grid.p, &unk_9C);
+        TrackPiece* q = func_ov002_02125414(grid.p, &unk_9C);
         if (q->unk_9F) {
             goto done;
         }
@@ -1489,7 +1489,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
     }
     func_ov002_02125c80(grid.p, &unk_9C, 1, 0);
     unk_124 = 1;
-    raceTrack->unk_0004.func_02093648(0);
+    raceTrack->unk_0004.setAuthorTime(0);
     raceTrack->unk_0004.func_020935fc(0xff);
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_3C);
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
@@ -1513,7 +1513,7 @@ released:
         } else {
             unk_108 = unk_104;
             unk_110 = unk_108->getUnk28();
-            unk_11C = unk_108->unk_9C;
+            unk_11C = unk_108->rotation;
             unk_9C = unk_104->getUnk28();
         }
         unk_104 = 0;
@@ -1527,7 +1527,7 @@ released:
             lookAtPiece();
             func_020996a8(1);
             unk_124 = 1;
-            raceTrack->unk_0004.func_02093648(0);
+            raceTrack->unk_0004.setAuthorTime(0);
             raceTrack->unk_0004.func_020935fc(0xff);
         }
         func_ov002_0210a774(unk_58);
@@ -1539,7 +1539,7 @@ released:
     if (unk_10C != 0) {
         unk_108 = unk_10C;
         unk_110 = unk_108->getUnk28();
-        unk_11C = unk_108->unk_9C;
+        unk_11C = unk_108->rotation;
         unk_10C = 0;
         unk_E8 = 0;
         func_ov002_021039a0(ui, 1);
@@ -1554,9 +1554,9 @@ released:
     if (!unk_11F || unk_108 == 0) {
         goto done;
     }
-    if (unk_110.x != unk_9C.x || unk_110.y != unk_9C.y || unk_110.z != unk_9C.z || unk_11C != unk_108->unk_9C) {
+    if (unk_110.x != unk_9C.x || unk_110.y != unk_9C.y || unk_110.z != unk_9C.z || unk_11C != unk_108->rotation) {
         if (!func_02099864()) {
-            func_ov002_021090bc(unk_108, unk_11C, &unk_110);
+            trackPiecePlace(unk_108, unk_11C, &unk_110);
             unk_9C = unk_108->getUnk28();
             Unk_020f35d0* s2 = data_020f35d0;
             s2->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
@@ -1686,17 +1686,17 @@ done:
         // ROM. The second test is the ROM's.
         if (unk_104 != 0) {
             Unk_0209d25c_Vec v = unk_9C - unk_EC;
-            func_ov002_021096e8(unk_104, &v);
+            trackPieceSetPosition(unk_104, &v);
         }
     }
     if (in->vf4(0x2000)) {
-        func_ov002_0212a4fc(data_ov002_0212e778, grid.p, &raceTrack->unk_0004);
+        func_ov002_0212a4fc(trackLoader, grid.p, &raceTrack->unk_0004);
     }
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
 }
 
-BOOL PuzzleMode::func_0209a6ec(Unk_0210a098* p) {
+BOOL PuzzleMode::func_0209a6ec(TrackPiece* p) {
     s32 k;
     BOOL ok;
     Unk_020f35d0* snd = data_020f35d0;
@@ -1714,7 +1714,7 @@ BOOL PuzzleMode::func_0209a6ec(Unk_0210a098* p) {
     k = func_ov002_0212574c(grid);
     ok = TRUE;
     if (func_ov002_02124f30(grid, p)) {
-        for (Unk_0210a098* q = func_ov002_02124f30(grid, p); q != 0; q = func_ov002_02124f30(grid, p)) {
+        for (TrackPiece* q = func_ov002_02124f30(grid, p); q != 0; q = func_ov002_02124f30(grid, p)) {
             if (q->unk_9F) {
                 ok = FALSE;
                 break;
@@ -1735,7 +1735,7 @@ BOOL PuzzleMode::func_0209a6ec(Unk_0210a098* p) {
         return FALSE;
     }
     unk_124 = 1;
-    raceTrack->unk_0004.func_02093648(0);
+    raceTrack->unk_0004.setAuthorTime(0);
     raceTrack->unk_0004.func_020935fc(0xff);
     return TRUE;
 }
@@ -1757,7 +1757,7 @@ void PuzzleMode::func_0209a588(fx32 h, s32* outX, s32* outZ) {
 }
 
 void PuzzleMode::func_0209a0a8(int dir) {
-    Unk_0210a098* p = unk_108;
+    TrackPiece* p = unk_108;
     if (p == 0) {
         p = unk_104;
     }
@@ -1768,49 +1768,49 @@ void PuzzleMode::func_0209a0a8(int dir) {
     pos = p->getUnk28();
     Unk_0209d25c_Vec off(unk_EC);
     void* grid = data_ov002_0212e674;
-    void* table = data_ov002_0212e678;
+    void* table = trackPieceCatalog;
     BOOL square = TRUE;
     BOOL wide = FALSE;
-    if (p->unk_00 != -1) {
-        Unk_02126f2c_Info* info = func_ov002_02126f2c(table, func_ov002_02126ee4(table, p->unk_00)->unk_04);
+    if (p->id != -1) {
+        Unk_02126f2c_Info* info = getShape(table, getPiece(table, p->id)->unk_04);
         square = info->unk_08 == info->unk_0A;
         wide = info->unk_0A > info->unk_08;
     }
     if (!square) {
-        u8 rot = p->unk_9C;
+        u8 rot = p->rotation;
         if (wide) {
             if (rot == 0 || rot == 3) {
                 Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
-                func_ov002_021096e8(p, &v);
+                trackPieceSetPosition(p, &v);
             } else {
                 Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
-                func_ov002_021096e8(p, &v);
+                trackPieceSetPosition(p, &v);
             }
         } else if (rot <= 1) {
             Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
-            func_ov002_021096e8(p, &v);
+            trackPieceSetPosition(p, &v);
         } else {
             Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
-            func_ov002_021096e8(p, &v);
+            trackPieceSetPosition(p, &v);
         }
     }
-    func_ov002_02109394(p, dir);
+    trackPieceRotate(p, dir);
     if (!square) {
-        u8 rot = p->unk_9C;
+        u8 rot = p->rotation;
         if (wide) {
             if (rot == 3 || rot == 0) {
                 Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
-                func_ov002_021096e8(p, &v);
+                trackPieceSetPosition(p, &v);
             } else {
                 Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
-                func_ov002_021096e8(p, &v);
+                trackPieceSetPosition(p, &v);
             }
         } else if (rot == 2 || rot == 3) {
             Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
-            func_ov002_021096e8(p, &v);
+            trackPieceSetPosition(p, &v);
         } else {
             Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
-            func_ov002_021096e8(p, &v);
+            trackPieceSetPosition(p, &v);
         }
         if (unk_EC.lenSq() != 0) {
             if (unk_108 != 0) {
@@ -1833,11 +1833,11 @@ void PuzzleMode::func_0209a0a8(int dir) {
     if (!func_ov002_02125124(grid, p)) {
         Unk_020f35d0* snd = data_020f35d0;
         snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_1C);
-        func_ov002_02109394(p, dir == 0);
+        trackPieceRotate(p, dir == 0);
         if (square) {
             return;
         }
-        func_ov002_021096e8(p, &pos);
+        trackPieceSetPosition(p, &pos);
         unk_EC = off;
         return;
     }
@@ -1846,15 +1846,15 @@ void PuzzleMode::func_0209a0a8(int dir) {
     }
     if (unk_11F == 0 && unk_108 != 0) {
         if (!func_02099864()) {
-            func_ov002_021090bc(unk_108, unk_11C, &unk_110);
-            unk_9C = unk_108->unk_28;
+            trackPiecePlace(unk_108, unk_11C, &unk_110);
+            unk_9C = unk_108->position;
             unk_EC = off;
             Unk_020f35d0* snd = data_020f35d0;
             snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
             return;
         }
         unk_124 = 1;
-        raceTrack->unk_0004.func_02093648(0);
+        raceTrack->unk_0004.setAuthorTime(0);
         raceTrack->unk_0004.func_020935fc(0xff);
     }
     Unk_020f35d0* snd = data_020f35d0;
@@ -1863,17 +1863,17 @@ void PuzzleMode::func_0209a0a8(int dir) {
 
 // Unk_0210a098_isE44 with the table the caller already holds (0x02099d98).
 // REVISIT: the same stand-in: the one-trip loop makes the piece's id before the table is loaded.
-static inline BOOL Unk_0210a098_isE44In(void* table, Unk_0210a098* p) {
+static inline BOOL Unk_0210a098_isE44In(void* table, TrackPiece* p) {
     u32 id = 0;
     for (int i = 0; i < 1; i++) {
-        id = p->unk_00;
+        id = p->id;
     }
-    return func_ov002_02126e44(table, id);
+    return hasCombo(table, id);
 }
 
 BOOL PuzzleMode::func_02099d98(int up) {
     BOOL moved = FALSE;
-    Unk_0210a098* q = unk_108;
+    TrackPiece* q = unk_108;
     if (q != 0) {
         Unk_0209d25c_Vec pos(unk_9C);
         Unk_0209d25c_Vec target(unk_70);
@@ -1884,12 +1884,12 @@ BOOL PuzzleMode::func_02099d98(int up) {
         struct {
             void* p;
         } table;
-        table.p = data_ov002_0212e678;
+        table.p = trackPieceCatalog;
         u32 id;
         for (int i = 0; i < 1; i++) {
-            id = q->unk_00;
+            id = q->id;
         }
-        Unk_02126ee4_Entry* e = func_ov002_02126ee4(table.p, id);
+        Unk_02126ee4_Entry* e = getPiece(table.p, id);
         if (up) {
             fx32 lim = Unk_0210a098_maxHeight(unk_108);
             if (func_ov002_02124d00(data_ov002_0212e674) && Unk_0210a098_isE44In(table.p, unk_108)) {
@@ -1906,21 +1906,21 @@ BOOL PuzzleMode::func_02099d98(int up) {
             if (e->unk_34 == 0) {
                 lim = 0x859a;
             }
-            if (unk_108->unk_00 == 45 && data_020ffc58->unk_20 == 2) {
+            if (unk_108->id == 45 && raceSetup->environment == 2) {
                 VecFx32 v;
-                const VecFx32* src = &unk_108->unk_28;
+                const VecFx32* src = &unk_108->position;
                 v.x = src->x;
                 v.y = src->y;
                 v.z = src->z;
                 for (s32 i = unk_108->unk_38; i >= 0; i--) {
                     double y = i << 15;
                     v.y = (fx32)(y + 0.5);
-                    Unk_0210a098* r = func_ov002_02125414(data_ov002_0212e674, &v);
-                    if (r != 0 && r->unk_00 == 57) {
+                    TrackPiece* r = func_ov002_02125414(data_ov002_0212e674, &v);
+                    if (r != 0 && r->id == 57) {
                         if (i <= 1) {
-                            lim = r->unk_28.y + 0x8000;
+                            lim = r->position.y + 0x8000;
                         } else {
-                            lim = r->unk_28.y + 0x10000;
+                            lim = r->position.y + 0x10000;
                         }
                         break;
                     }
@@ -1934,13 +1934,13 @@ BOOL PuzzleMode::func_02099d98(int up) {
             }
         }
         if (moved) {
-            func_ov002_021096e8(unk_108, &unk_9C);
+            trackPieceSetPosition(unk_108, &unk_9C);
             if (!func_02099864()) {
                 unk_9C = pos;
                 unk_60 = dist;
                 unk_70 = target;
                 moved = FALSE;
-                func_ov002_021096e8(unk_108, &unk_9C);
+                trackPieceSetPosition(unk_108, &unk_9C);
                 Unk_020f35d0* snd = data_020f35d0;
                 snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
             } else {
@@ -1948,7 +1948,7 @@ BOOL PuzzleMode::func_02099d98(int up) {
                 Unk_020f35d0* snd = data_020f35d0;
                 snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
                 unk_124 = 1;
-                raceTrack->unk_0004.func_02093648(0);
+                raceTrack->unk_0004.setAuthorTime(0);
                 raceTrack->unk_0004.func_020935fc(0xff);
             }
         } else {
@@ -1964,8 +1964,8 @@ BOOL PuzzleMode::func_02099b7c() {
         return func_02099d98(1);
     }
     fx32 lim = 0x98000;
-    Unk_0210a098* p = unk_104;
-    if (p != 0 && p->unk_00 != -1) {
+    TrackPiece* p = unk_104;
+    if (p != 0 && p->id != -1) {
         lim = Unk_0210a098_maxHeight(p);
     }
     p = unk_108;
@@ -1998,30 +1998,30 @@ BOOL PuzzleMode::func_020999e0() {
     if (unk_11F == 0 && unk_108 != 0) {
         return func_02099d98(0);
     }
-    Unk_0210a098* p = unk_104;
-    if ((p != 0 && p->unk_00 != -1) || unk_108 != 0) {
-        Unk_0210a098* q = unk_108;
+    TrackPiece* p = unk_104;
+    if ((p != 0 && p->id != -1) || unk_108 != 0) {
+        TrackPiece* q = unk_108;
         if (q == 0) {
             q = p;
         }
-        if (func_ov002_02126ee4(data_ov002_0212e678, q->unk_00)->unk_34 == 0) {
+        if (getPiece(trackPieceCatalog, q->id)->unk_34 == 0) {
             lim = 0x859a;
         }
-        if (q->unk_00 == 45 && data_020ffc58->unk_20 == 2) {
+        if (q->id == 45 && raceSetup->environment == 2) {
             VecFx32 v;
-            const VecFx32* src = &q->unk_28;
+            const VecFx32* src = &q->position;
             v.x = src->x;
             v.y = src->y;
             v.z = src->z;
             for (s32 i = q->unk_38; i >= 0; i--) {
                 double y = i << 15;
                 v.y = (fx32)(y + 0.5);
-                Unk_0210a098* r = func_ov002_02125414(data_ov002_0212e674, &v);
-                if (r != 0 && r->unk_00 == 57) {
+                TrackPiece* r = func_ov002_02125414(data_ov002_0212e674, &v);
+                if (r != 0 && r->id == 57) {
                     if (i <= 1) {
-                        lim = r->unk_28.y + 0x8000;
+                        lim = r->position.y + 0x8000;
                     } else {
-                        lim = r->unk_28.y + 0x10000;
+                        lim = r->position.y + 0x10000;
                     }
                     break;
                 }
@@ -2058,7 +2058,7 @@ BOOL PuzzleMode::func_02099864() {
     s32 k = func_ov002_0212574c(grid);
     BOOL ok = TRUE;
     if (func_ov002_02124f30(grid, unk_108)) {
-        for (Unk_0210a098* q = func_ov002_02124f30(grid, unk_108); q != 0; q = func_ov002_02124f30(grid, unk_108)) {
+        for (TrackPiece* q = func_ov002_02124f30(grid, unk_108); q != 0; q = func_ov002_02124f30(grid, unk_108)) {
             if (q->unk_9F) {
                 ok = FALSE;
                 break;
@@ -2070,18 +2070,18 @@ BOOL PuzzleMode::func_02099864() {
         }
     }
     if (ok) {
-        Unk_0210a098* n = new Unk_0210a098(*unk_108);
-        func_ov002_021090bc(unk_108, unk_11C, &unk_110);
+        TrackPiece* n = new TrackPiece(*unk_108);
+        trackPiecePlace(unk_108, unk_11C, &unk_110);
         func_ov002_02125788(grid, unk_108, 1, k);
         func_ov002_02125cf8(grid, n, 1, k);
         unk_108 = n;
-        unk_110 = unk_108->unk_28;
-        unk_11C = unk_108->unk_9C;
+        unk_110 = unk_108->position;
+        unk_11C = unk_108->rotation;
         unk_124 = 1;
-        raceTrack->unk_0004.func_02093648(0);
+        raceTrack->unk_0004.setAuthorTime(0);
         raceTrack->unk_0004.func_020935fc(0xff);
     } else {
-        unk_9C = unk_108->unk_28;
+        unk_9C = unk_108->position;
     }
     return ok;
 }
@@ -2180,7 +2180,7 @@ void PuzzleMode::func_02099444() {
         func_ov002_021039a0(data_ov002_0212e240, 0);
     }
     unk_124 = 1;
-    raceTrack->unk_0004.func_02093648(0);
+    raceTrack->unk_0004.setAuthorTime(0);
     raceTrack->unk_0004.func_020935fc(0xff);
     Unk_020f35d0* snd = data_020f35d0;
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
@@ -2193,7 +2193,7 @@ void PuzzleMode::func_020993c0() {
         func_ov002_021039a0(data_ov002_0212e240, 0);
     }
     unk_124 = 1;
-    raceTrack->unk_0004.func_02093648(0);
+    raceTrack->unk_0004.setAuthorTime(0);
     raceTrack->unk_0004.func_020935fc(0xff);
     Unk_020f35d0* snd = data_020f35d0;
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
@@ -2205,7 +2205,7 @@ void PuzzleMode::func_02099398() {
 }
 
 void PuzzleMode::func_02099304() {
-    Unk_0210a098* p = unk_108;
+    TrackPiece* p = unk_108;
     if (p == 0) {
         p = unk_104;
     }
@@ -2240,7 +2240,7 @@ void PuzzleMode::func_02099054() {
         if (unk_104 != 0) {
             Unk_0209d25c_Vec pos(unk_9C);
             ((fx32*)&pos)[1] += 0x2000;  // REVISIT: indexed so the ROM's reload of pos.y comes out
-            puzzleTestDriveSetStart(unk_54, 1, &pos, unk_104->unk_9C);
+            puzzleTestDriveSetStart(unk_54, 1, &pos, unk_104->rotation);
             delete unk_104;
             unk_104 = 0;
         } else {
@@ -2249,7 +2249,7 @@ void PuzzleMode::func_02099054() {
         }
     } else {
         unk_54->fullRun = 1;
-        data_020ffc58->unk_18 = p598->unk_0004.unk_10;
+        raceSetup->unk_18 = p598->unk_0004.authorTime;
         puzzleTestDriveSetStart(unk_54, 0, &unk_9C, 0);
         if (data_ov002_0212e674->unk_2170 == 0) {
             return;
@@ -2274,7 +2274,7 @@ void PuzzleMode::func_02099054() {
     // "Argument before the object").
     s32 idx = 0;
     for (int i = 0; i < 1; i++) {
-        idx = data_020ffc58->unk_20;
+        idx = raceSetup->environment;
     }
     s32 v = Unk_0209d25c_recValue(idx);
     unk_6C = 2;
@@ -2329,20 +2329,20 @@ void PuzzleMode::func_02098dd0(s32 slot, BOOL b) {
     u8 buf[0x250];
     Unk_02042720* save = data_020ffdc8;
     save->func_020d1ad8();
-    Unk_020ffc58* list = data_020ffc58;
-    Unk_02093828* rec = &raceTrack->unk_0004;
-    rec->func_0209368c();
-    rec->unk_04 = (Unk_02093828_04)list->unk_20;
-    rec->unk_08 = list->unk_24;
+    RaceSetup* list = raceSetup;
+    TrackInfo* rec = &raceTrack->unk_0004;
+    rec->stampDate();
+    rec->environment = (Unk_02093828_04)list->environment;
+    rec->timeOfDay = list->timeOfDay;
     // REVISIT: the ROM reads the profile table, then makes the destination, then indexes the table; the loop is the
     // stand-in that orders it (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
     SaveTables* t = saveTables;
     Unk_02098704_Name* dst;
     for (int i = 0; i < 1; i++) {
-        dst = (Unk_02098704_Name*)rec->unk_20;
+        dst = (Unk_02098704_Name*)rec->authorName;
     }
     *dst = *(Unk_02098704_Name*)((Unk_02098704_Rec*)t->tables[t->profile * 3].table)->unk_2D;
-    void* r = func_ov002_02129c60(data_ov002_0212e778, rec, data_ov002_0212e674, buf, 0x250);
+    void* r = trackLoaderPack(trackLoader, rec, data_ov002_0212e674, buf, 0x250);
     ((Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table)->func_020cb994();
     unk_124 = 0;
     save->func_020d174c(slot, (u32)r, buf);
@@ -2365,8 +2365,8 @@ void PuzzleMode::func_02098cf0(s32 slot) {
         return;
     }
     std::vector<u32> v;
-    Unk_02093828* rec = &raceTrack->unk_0004;
-    func_ov002_021297f0(data_ov002_0212e778, rec, data, size, &v);
+    TrackInfo* rec = &raceTrack->unk_0004;
+    trackLoaderUnpack(trackLoader, rec, data, size, &v);
     save->func_020d199c(slot, rec);
     func_ov002_0212632c(data_ov002_0212e674, &v, 0);
     unk_124 = 0;
@@ -2470,11 +2470,11 @@ void PuzzleMode::func_02098994(u32 id, BOOL keep) {
     if (keep || unk_104 != 0) {
         return;
     }
-    void* table = data_ov002_0212e678;
-    Unk_02126ee4_Entry* e = func_ov002_02126ee4(table, id);
-    Unk_02126f2c_Info* info = func_ov002_02126f2c(table, e->unk_04);
+    void* table = trackPieceCatalog;
+    Unk_02126ee4_Entry* e = getPiece(table, id);
+    Unk_02126f2c_Info* info = getShape(table, e->unk_04);
     fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->unk_09) * FX32_CONST(8) + 0x800) >> 12);
-    if (func_ov002_02126e44(table, id)) {
+    if (hasCombo(table, id)) {
         h = (fx32)((double)((16 - info->unk_09) << 15) + 0.5);
     }
     if (e->unk_38 == 0) {
@@ -2492,7 +2492,7 @@ void PuzzleMode::func_02098994(u32 id, BOOL keep) {
     if (unk_9C.y < lo) {
         unk_9C.y = lo;
     }
-    unk_104 = new Unk_0210a098(id, &unk_9C, 0);
+    unk_104 = new TrackPiece(id, &unk_9C, 0);
 }
 
 BOOL PuzzleMode::func_02098820(s32 x, s32 y) {
@@ -2511,19 +2511,19 @@ BOOL PuzzleMode::func_02098820(s32 x, s32 y) {
     s32 rot = 0;
     if (mode == 1) {
         if (unk_104 != 0) {
-            id = unk_104->unk_04;
-            rot = unk_104->unk_9C;
+            id = unk_104->shapeId;
+            rot = unk_104->rotation;
         } else {
             s32 sel = data_ov002_0212e240->unk_12C;
             if (sel != 0) {
-                id = func_ov002_02126efc(data_ov002_0212e678, sel);
+                id = getShapeId(trackPieceCatalog, sel);
             }
         }
     } else if (unk_108 != 0) {
-        id = unk_108->unk_04;
-        rot = unk_108->unk_9C;
+        id = unk_108->shapeId;
+        rot = unk_108->rotation;
     }
-    Unk_02126f2c_Info* info = func_ov002_02126f2c(data_ov002_0212e678, id);
+    Unk_02126f2c_Info* info = getShape(trackPieceCatalog, id);
     rot &= 1;
     s32 w = rot ? info->unk_0A : info->unk_08;
     s32 h = rot ? info->unk_08 : info->unk_0A;
@@ -2534,17 +2534,17 @@ BOOL PuzzleMode::func_02098820(s32 x, s32 y) {
 }
 
 void PuzzleMode::func_02098704() {
-    Unk_020ffc58* list = data_020ffc58;
+    RaceSetup* list = raceSetup;
     RaceTrack* p = raceTrack;
-    if ((u8)p->unk_0004.unk_20[0] == 0) {
-        func_0208a388(p->unk_0004.unk_20, func_02098704_name());
+    if ((u8)p->unk_0004.authorName[0] == 0) {
+        func_0208a388(p->unk_0004.authorName, func_02098704_name());
     }
     const char* env;
-    if (list->unk_20 == 0) {
+    if (list->environment == 0) {
         env = "StadiumEnvironment";
-    } else if (list->unk_20 == 1) {
+    } else if (list->environment == 1) {
         env = "DesertEnvironment";
-    } else if (list->unk_20 == 2) {
+    } else if (list->environment == 2) {
         env = "RallyEnvironment";
     }
     s32 i = 1;
@@ -2555,13 +2555,13 @@ void PuzzleMode::func_02098704() {
         func_0208a344(buf, 0x100, "%s%d", func_0208a4a4(texts, func_0208a4c8(texts, env)), i);
         func_0208a398(buf);
         Unk_02042720* save = data_020ffdc8;
-        Unk_02093828 rec;
+        TrackInfo rec;
         BOOL used;
         s32 j = 0;
         if (save->func_020d1ad8() > 0) {
             do {
                 save->func_020d199c(j, &rec);
-                if (func_0208a368(rec.unk_14, buf) == 0) {
+                if (func_0208a368(rec.trackName, buf) == 0) {
                     used = TRUE;
                     goto found;
                 }
@@ -2575,7 +2575,7 @@ void PuzzleMode::func_02098704() {
         }
         i++;
     } while (!done);
-    func_0208a388(p->unk_0004.unk_14, buf);
+    func_0208a388(p->unk_0004.trackName, buf);
 }
 
 #include <nitro/code32.h>

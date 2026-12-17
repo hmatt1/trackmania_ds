@@ -5,7 +5,7 @@
 // RaceHud (raceHud, 0x710 bytes, made by src/unk_02091efc.cpp): the race's HUD. Its parts are the
 // main program's (the lap and position sprites lapCounter/unk_02C, the texts messages, the counters splitTime/splitDiff, the
 // "Retries" texts retriesPanel, the hot seat panel hotSeatPanel, the network texts networkPanel); load (vf0) sets them up for the game
-// mode (data_020ffc58->unk_10) with the bottom screen's background, the track name texts (0x0211bd68) and the
+// mode (raceSetup->mode) with the bottom screen's background, the track name texts (0x0211bd68) and the
 // two text layers topTree/bottomTree; unload (vf1) takes them down. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -202,7 +202,7 @@ struct Unk_ov002_0212e598_58 {
 
 struct RaceTrack {
     u32 unk_00;
-    Unk_02093828 unk_04;
+    TrackInfo unk_04;
     Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
     u8 unk_5C[0x24ac - 0x5c];
     s32 lapCount;  // the laps; see src/unk_ov002_021134b8.cpp. Was unk_24AC.
@@ -437,14 +437,14 @@ void raceHudRestart(RaceHud* p, u8 a) {
 // EVIDENCE: raceTrackOnCheckpoint calls it with the checkpoint's number; shows the split times by game mode
 //   (ghost in 1/3, hot seat in 4/5, the clock alone in 2). Was func_ov002_0211d328.
 void raceHudOnCheckpoint(RaceHud* p, u32 sel) {
-    Unk_020ffc58* g = data_020ffc58;
-    if (g->unk_10 == 1 || g->unk_10 == 3) {
+    RaceSetup* g = raceSetup;
+    if (g->mode == 1 || g->mode == 3) {
         raceHudShowSplitGhost(p, sel);
     }
-    if (!(g->unk_10 != 5 && g->unk_10 != 4)) {
+    if (!(g->mode != 5 && g->mode != 4)) {
         raceHudShowSplitHotSeat(p, sel);
     }
-    if (g->unk_10 == 2) {
+    if (g->mode == 2) {
         p->splitTime.func_020ce248(p->raceClock.time);
         p->splitTime.func_020ce2fc(1);
         p->splitDiff.func_020ce2fc(0);
@@ -480,7 +480,7 @@ void raceHudShowSplitGhost(RaceHud* p, u32 sel) {
     p->splitTime.func_020ce248(cur);
     p->splitDiff.func_020ce248(d);
     p->splitTime.func_020ce2fc(1);
-    if (data_020ffc58->unk_28 != 6) {
+    if (raceSetup->difficulty != 6) {
         p->backing->unk_17 = 0;
         p->splitDiff.func_020ce2fc(1);
     } else {
@@ -529,14 +529,14 @@ void raceHudShowSplitHotSeat(RaceHud* p, u32 sel) {
 // EVIDENCE: the split times for 255 (the finish), stops the race clock (hudTimerStop), raceHudUpdateBest, and
 //   blinks the clock; RaceState's onFinishLine path calls it (src/unk_020052cc.cpp). Was func_ov002_0211d078.
 void raceHudOnFinish(RaceHud* p) {
-    Unk_020ffc58* g = data_020ffc58;
-    if (g->unk_10 == 1 || g->unk_10 == 3) {
+    RaceSetup* g = raceSetup;
+    if (g->mode == 1 || g->mode == 3) {
         raceHudShowSplitGhost(p, 255);
     }
-    if (!(g->unk_10 != 5 && g->unk_10 != 4)) {
+    if (!(g->mode != 5 && g->mode != 4)) {
         raceHudShowSplitHotSeat(p, 255);
     }
-    if (g->unk_10 == 2) {
+    if (g->mode == 2) {
         p->splitTime.func_020ce248(p->raceClock.time);
         p->splitTime.func_020ce2fc(1);
         p->splitDiff.func_020ce2fc(0);
@@ -559,10 +559,10 @@ void raceHudOnFinish(RaceHud* p) {
 //   (func_020cbf78 / func_020cbe50 / func_020cbed0 of the profile's record table) and blinks it.
 //   Was func_ov002_0211cf38.
 void raceHudUpdateBest(RaceHud* p) {
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     SaveTables* sv = saveTables;
     Unk_020cc8b0* rec = (Unk_020cc8b0*)sv->tables[sv->profile * 3 + 2].table;
-    s32 mode = g->unk_10;
+    s32 mode = g->mode;
     if (mode == 2 || mode == 4 || mode == 5) {
         return;
     }
@@ -587,7 +587,7 @@ void raceHudUpdateBest(RaceHud* p) {
     }
     if (mode == 8) {
         s32 v = p->retriesPanel.func_020b7f80();
-        if (v < rec->func_020cbed0(mode, g->unk_28, (u8)g->unk_2C)) {
+        if (v < rec->func_020cbed0(mode, g->difficulty, (u8)g->trackNumber)) {
             p->retriesPanel.func_020b7f40(v);
             p->retriesPanel.func_020b7f3c(1000);
         }
@@ -596,9 +596,9 @@ void raceHudUpdateBest(RaceHud* p) {
     s32 t = p->raceClock.time;
     s32 best;
     if (mode == 3 || mode == 1) {
-        best = rec->func_020cbf78(g->unk_20, g->unk_28, (u8)g->unk_2C);
+        best = rec->func_020cbf78(g->environment, g->difficulty, (u8)g->trackNumber);
     } else if (mode == 7) {
-        best = rec->func_020cbe50(g->unk_28, (u8)g->unk_2C);
+        best = rec->func_020cbe50(g->difficulty, (u8)g->trackNumber);
     }
     if (t < best || best == 0) {
         p->targetPanel.unk_60.setDashes(0);
@@ -666,7 +666,7 @@ void RaceHud::load() {
     setLaps();
     Unk_Vec2 pos(FX32_CONST(142), FX32_CONST(44));
     namePos = data_ov002_0212e5c4;
-    s32 mode = data_020ffc58->unk_10;
+    s32 mode = raceSetup->mode;
     switch (mode) {
     case 1:
     case 3:
@@ -1099,7 +1099,7 @@ void raceHudSetGhostChoice(RaceHud* p, s32 v) {
 //   one to beat) or retriesPanel's numbers, by game mode. Was func_ov002_0211ae08.
 void raceHudSetupTargets(RaceHud* p) {
     SaveTables* sv = saveTables;
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     u8 track;
     u32 diff;
     s32 a, b;
@@ -1109,10 +1109,10 @@ void raceHudSetupTargets(RaceHud* p) {
     s32 env;
     tracks = progression;
     rec = (Unk_020cc8b0*)sv->tables[sv->profile * 3 + 2].table;
-    track = g->unk_2C;
-    mode = g->unk_10;
-    env = g->unk_20;
-    diff = g->unk_28;
+    track = g->trackNumber;
+    mode = g->mode;
+    env = g->environment;
+    diff = g->difficulty;
     if (mode == 8) {
         p->retriesPanel.func_020b809c();
         p->retriesPanel.func_020b7f40(rec->func_020cbed0(mode, diff, track));
@@ -1141,7 +1141,7 @@ void raceHudSetupTargets(RaceHud* p) {
         return;
     }
     if (mode == 6) {
-        Unk_02093828* r = &raceTrack->unk_04;
+        TrackInfo* r = &raceTrack->unk_04;
         if (r->unk_01 == 0) {
             s32 t = g->unk_18;
             hudTimerReset(&p->targetPanel.unk_60);
@@ -1162,21 +1162,21 @@ void raceHudSetupTargets(RaceHud* p) {
         return;
     }
     if (diff == 6) {
-        Unk_02093828 r = raceTrack->unk_04;
+        TrackInfo r = raceTrack->unk_04;
         hudTimerReset(&p->targetPanel.unk_60);
-        s32 t = r.unk_10;
+        s32 t = r.authorTime;
         p->targetPanel.unk_60.setTime(t);
         hudTimerReset(&p->targetPanel.unk_08);
         s32 out = 0;
         if (p->ghostChoice == 4) {
-            getNextTargetTime(r.unk_4C, r.unk_48, r.unk_44, t, &out, &p->targetGhost);
+            getNextTargetTime(r.bronzeTime, r.silverTime, r.goldTime, t, &out, &p->targetGhost);
             p->targetPanel.unk_08.setTime(out);
         } else if (p->ghostChoice <= 1) {
-            p->targetPanel.unk_08.setTime(r.unk_44);
+            p->targetPanel.unk_08.setTime(r.goldTime);
         } else if (p->ghostChoice == 2) {
-            p->targetPanel.unk_08.setTime(r.unk_48);
+            p->targetPanel.unk_08.setTime(r.silverTime);
         } else if (p->ghostChoice == 3) {
-            p->targetPanel.unk_08.setTime(r.unk_4C);
+            p->targetPanel.unk_08.setTime(r.bronzeTime);
         }
         p->targetGhost = 3;
         return;
@@ -1291,52 +1291,52 @@ extern "C" const char* func_ov002_0211a9fc_replay() {
 // EVIDENCE: a: the track's name (getTrackName, or the record's unk_14 for an editor track), b: the record's
 //   unk_20 or "Firebrand" (the developer, so the author). Was func_ov002_0211a9fc.
 void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize) {
-    Unk_020ffc58* g = data_020ffc58;
-    if (g->unk_10 == 6) {
-        func_0208a388(a, raceTrack->unk_04.unk_14);
-        func_0208a388(b, raceTrack->unk_04.unk_20);
+    RaceSetup* g = raceSetup;
+    if (g->mode == 6) {
+        func_0208a388(a, raceTrack->unk_04.trackName);
+        func_0208a388(b, raceTrack->unk_04.authorName);
         return;
     }
-    if (g->unk_28 != 6) {
+    if (g->difficulty != 6) {
         getTrackName(a, aSize);
-        if (*(u8*)raceTrack->unk_04.unk_20) {
-            func_0208a388(b, raceTrack->unk_04.unk_20);
+        if (*(u8*)raceTrack->unk_04.authorName) {
+            func_0208a388(b, raceTrack->unk_04.authorName);
         } else {
             func_0208a388(b, "Firebrand");
         }
         return;
     }
     Unk_02042720* m = data_020ffdc8;
-    Unk_02093828 r;
+    TrackInfo r;
     if (data_020f3618->unk_B7) {
         data_020ffdc8->func_020d0ec8(data_020f3618->unk_D8, &r);
     } else {
-        m->func_020d199c(g->unk_2C, &r);
+        m->func_020d199c(g->trackNumber, &r);
     }
-    func_0208a388(a, r.unk_14);
-    func_0208a388(b, r.unk_20);
+    func_0208a388(a, r.trackName);
+    func_0208a388(b, r.authorName);
 }
 
 // EVIDENCE: "%s%c%d" of the environment's or mode's text ("StadiumEnvironment", "PuzzleMode", ...), the
 //   difficulty's letter and the track's number. Was func_ov002_0211a92c.
 void getTrackName(char* buf, u32 size) {
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     const char* name;
-    if (g->unk_10 == 7) {
+    if (g->mode == 7) {
         name = "PuzzleMode";
-    } else if (g->unk_10 == 8) {
+    } else if (g->mode == 8) {
         name = "PlatformMode";
-    } else if (g->unk_20 == 0) {
+    } else if (g->environment == 0) {
         name = "StadiumEnvironment";
-    } else if (g->unk_20 == 1) {
+    } else if (g->environment == 1) {
         name = "DesertEnvironment";
-    } else if (g->unk_20 == 2) {
+    } else if (g->environment == 2) {
         name = "RallyEnvironment";
     }
     // REVISIT: declared in this order for the ROM's registers.
     Unk_020ffbe0* t = data_020ffbe0;
-    s32 n = g->unk_2C;
-    s32 track = g->unk_28;
+    s32 n = g->trackNumber;
+    s32 track = g->difficulty;
     const char* s = func_0208a4a4(t, func_0208a4c8(t, name));
     func_0208a344(buf, size, "%s%c%d", s, (s8)track + 'A', n + 1);
 }

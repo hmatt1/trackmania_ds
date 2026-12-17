@@ -305,7 +305,7 @@ Unk_020fbef4 Unk_ov002_0212e528_T<N>::s_pool(15, "gaTrigger");
 
 // ---- the unit ----
 
-// How far ahead of the local player's car the triggers are told it is, by the game mode (data_020ffc58->unk_20).
+// How far ahead of the local player's car the triggers are told it is, by the game mode (raceSetup->environment).
 static const fx32 data_ov002_0212b72c[3] = {0x3000, 0x3800, 0x2000};
 
 struct Unk_ov002_0212e518 : Unk_027e0bb0_Elem {
@@ -397,7 +397,7 @@ extern "C" void func_ov002_021100e0(Unk_ov002_0212e518* p, s32 a, VecFx32* pos) 
 }
 
 extern "C" void func_ov002_0210fdb4(Unk_ov002_0212e518* p) {
-    s32 mode = data_020ffc58->unk_20;
+    s32 mode = raceSetup->environment;
     PlayerManager* players = playerManager;
     s32 n = players->players.size();
     Unk_ov002_0212e518_Vec cam = POS(getPlayerCarMatrix((Unk_ov002_0212e518_Player*)playerManagerGetLocalPlayer(players)));

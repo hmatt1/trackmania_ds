@@ -266,11 +266,11 @@ u8 Unk_020d3744::func_020d305c() {
 }
 
 BOOL Unk_020d3744::func_020d300c(const char* name) {
-    Unk_02093828 rec;
+    TrackInfo rec;
     Unk_02042720* s = data_020ffdc8;
     for (int i = 0; i < s->func_020d1ad8(); i++) {
         s->func_020d199c(i, &rec);
-        if (func_0208a368(name, rec.unk_14) == 0) {
+        if (func_0208a368(name, rec.trackName) == 0) {
             return FALSE;
         }
     }

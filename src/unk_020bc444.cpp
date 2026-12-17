@@ -135,7 +135,7 @@ void getPlatformMedalTargets(Progression* p, u32* x, u32* y, u32* z, s32 mode, s
             *y = r->medals[4];
             *z = r->medals[5];
         } else {
-            Unk_02093828 rec;
+            TrackInfo rec;
             data_020ffdc8->func_020d199c(b, &rec);
             *x = rec.unk_50;
             *y = rec.unk_51;

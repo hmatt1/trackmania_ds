@@ -43,7 +43,7 @@ void func_ov002_02101e68(Unk_ov002_0212e240* p, int a, int b);
 Unk_020c45f8_Piece* raceTrackGetStart(Unk_020c45f8_Track* p);
 u32 func_ov002_02113de8(Unk_020c45f8_Track* p);
 s32 func_ov002_02113d88(Unk_020c45f8_Track* p);
-BOOL func_ov002_02106bc0(Unk_020c45f8_Piece* p);
+BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* p);
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
@@ -84,7 +84,7 @@ void Unk_020c4f0c::enter(int arg) {
         unk_B4 = 3;
     }
     if (unk_B4 == 1) {
-        if (func_ov002_02106bc0(piece)) {
+        if (trackPieceIsMultilap(piece)) {
             if (func_ov002_02113d88(t) != 1) {
                 unk_B4 = 5;
             }

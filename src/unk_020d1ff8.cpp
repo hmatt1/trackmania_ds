@@ -10,7 +10,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: local views of the owner (PuzzleMode) and of its pieces (Unk_0210a098), read through casts; the real
+// REVISIT: local views of the owner (PuzzleMode) and of its pieces (TrackPiece), read through casts; the real
 // classes are defined inside src/unk_020986dc.cpp and are not in a header yet. Only what this file reads.
 
 struct Unk_020d1ff8_Piece {
@@ -41,12 +41,12 @@ struct Unk_02126f2c_Info {
 
 extern "C" {
 extern void* data_ov002_0212e674;
-extern void* data_ov002_0212e678;
+extern void* trackPieceCatalog;
 BOOL func_ov002_02125124(void* grid, Unk_020d1ff8_Piece* p);
 Unk_020d1ff8_Piece* func_ov002_02124f30(void* grid, Unk_020d1ff8_Piece* p);
 }
-struct Unk_ov002_0212e678 {
-    Unk_02126f2c_Info* func_ov002_02126f2c(s32 id);
+struct TrackPieceCatalog {
+    Unk_02126f2c_Info* getShape(s32 id);
 };
 
 // ---- the unit ----
@@ -55,7 +55,7 @@ struct Unk_ov002_0212e678 {
 // 64-bit multiply's narrowing as a call. One fx64 temporary reused for the three scales, with the two zeros after
 // the store for the first row and before it for the other two, is what gives the ROM's order of the zero stores.
 #define UNK_020D1FF8_MTX(m, p)                                                                         \
-    Unk_02126f2c_Info* info = ((Unk_ov002_0212e678*)data_ov002_0212e678)->func_ov002_02126f2c((p)->unk_04); \
+    Unk_02126f2c_Info* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->unk_04); \
     int w = info->unk_08;                                                            \
     int d = info->unk_0A;                                                            \
     if ((p)->unk_9C == 1 || (p)->unk_9C == 3) {                                      \
@@ -130,7 +130,7 @@ void Unk_0209d25c_128::func_020d290c() {
         return;
     }
     if (q != 0) {
-        func_020d261c((Unk_0210a098*)q);
+        func_020d261c((TrackPiece*)q);
         return;
     }
     if (mode == 3 && p == 0) {
@@ -199,7 +199,7 @@ void Unk_0209d25c_128::func_020d290c() {
     }
 }
 
-void Unk_0209d25c_128::func_020d261c(Unk_0210a098* piece) {
+void Unk_0209d25c_128::func_020d261c(TrackPiece* piece) {
     Unk_020d1ff8_Piece* p = (Unk_020d1ff8_Piece*)piece;
     MtxFx43 m;
     UNK_020D1FF8_MTX(m, p)

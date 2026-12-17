@@ -138,7 +138,7 @@ extern Unk_027e0ba4* data_027e0ba4;
 extern RecordingManager* recordingManager;
 extern VehicleConfig* vehicleConfig;
 extern void* data_ov002_0212e518;
-extern void* data_027e0bb8;
+extern void* trackScene;
 extern void* data_ov002_0212e670;
 extern Unk_027e0ba8* data_027e0ba8;
 
@@ -146,7 +146,7 @@ void func_02097604(s32 error, int b, int c, int d);
 void func_0203dae4(Unk_020f35d0* p);
 void func_020a743c(Unk_027e0ba4* p);
 s32 cameraManagerGetMainKind(void* p);
-void func_ov002_02108b6c(void* p, int a);
+void trackPieceSetCollision(void* p, int a);
 void raceTrackRestart(RaceTrack* p, BOOL a);
 void func_ov002_02116f0c(CarAudio* p);
 void playerManagerUpdateAll(Unk_01fffa74_Players* p, int arg);
@@ -154,7 +154,7 @@ Unk_01fffa74_Target* getPlayerCarMatrix(Unk_01fffa74_Player* p);
 void raceTrackUpdate(RaceTrack* p, VecFx32* a, VecFx32* b);
 void func_ov002_0210fdb4(void* p);
 void cameraManagerUpdate(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
-void func_ov002_02121ee4(void* p);
+void trackSceneUpdate(void* p);
 void func_ov002_021231bc(void* p);
 void raceHudUpdate(Unk_01fffa74_Hud* p, int arg);
 }
@@ -170,7 +170,7 @@ static inline CarAudio* carAudioGetInstance() {
 static inline void Unk_01fffa74_clear(RaceTrack* p) {
     for (u8 i = 0; i < 5; i++) {
         if (p->nearPieces[i] != 0) {
-            func_ov002_02108b6c(p->nearPieces[i], 0);
+            trackPieceSetCollision(p->nearPieces[i], 0);
             p->nearPieces[i] = 0;
         }
     }
@@ -220,7 +220,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                     p->unk_24B0 = 0;
                 }
                 BOOL b = FALSE;
-                if (data_020ffc58->unk_20 == 0 && p->state->unk_40 == 1) {
+                if (raceSetup->environment == 0 && p->state->unk_40 == 1) {
                     // REVISIT: the entry read twice (the compiler loads it once): with a u8 local the two
                     // compares become one range check. What the original wrote is not known.
                     if ((u8)p->pieces[p->lastCheckpointPiece]->unk_00 == 0x81 ||
@@ -240,7 +240,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                 hud->retriesPanel.func_020b7f84(p->unk_24B0);
                 Unk_01fffa74_clear(p);
                 raceTrackRestart(p, TRUE);
-                s32 mode = data_020ffc58->unk_10;
+                s32 mode = raceSetup->mode;
                 if (mode == 8 || mode == 7 || mode == 1 || mode == 3) {
                     SaveTables* q = saveTables;
                     ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbd44(mode);
@@ -260,7 +260,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
     void* items = cameraManager;
     cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->unk_94, pl->vf11());
-    func_ov002_02121ee4(data_027e0bb8);
+    trackSceneUpdate(trackScene);
     func_ov002_021231bc(data_ov002_0212e670);
     func_0203dae4(data_020f35d0);
     data_027e0ba8->func_020aa418();

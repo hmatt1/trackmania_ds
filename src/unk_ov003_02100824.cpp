@@ -5,7 +5,7 @@
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the editor menu. Its vf25 makes three items
 // ("CreateChallengeButton" leading to 99, "LoadChallengeButton" 0x68, "ShareChallengeButton" 0x38), three shown, the
 // first at y 7, step 26, back to screen 5 (the main menu), and sets the menu state's func_ov003_0211bcf8 value to -1;
-// its vf8 adds the title "EditorMenuTitle"; its vf3 sets data_020ffc58->unk_2C to -1. The object starts with the
+// its vf8 adds the title "EditorMenuTitle"; its vf3 sets raceSetup->trackNumber to -1. The object starts with the
 // copies of its inline functions (D1, vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02100824_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -54,7 +54,7 @@ EditorMenuScreen::EditorMenuScreen() : FrontEndMenuScreen(0x67) {}
 
 void EditorMenuScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
-    data_020ffc58->unk_2C = -1;
+    raceSetup->trackNumber = -1;
 }
 
 void EditorMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {

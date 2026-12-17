@@ -85,7 +85,7 @@ struct PlayerManager {
 };
 
 struct RaceTrack;
-struct Unk_027e0bb8;
+struct TrackScene;
 
 struct Unk_ov002_0210bddc_SaveEntry {
     u8 unk_00[0x22];
@@ -107,14 +107,14 @@ struct Unk_ov002_0210bddc_Save {
 extern "C" {
 extern VehicleConfig* vehicleConfig;
 extern PlayerManager* playerManager;
-extern Unk_027e0bb8* data_027e0bb8;
+extern TrackScene* trackScene;
 extern RaceTrack* raceTrack;
 extern Unk_ov002_0210bddc_Save* saveTables;
 extern Unk_020fbef4 data_020ff974;
 
-const char* func_02094bdc(Unk_020ffc58* p, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
-s32 func_ov002_02122b50(Unk_027e0bb8* self, u32 idx);
+s32 func_ov002_02122b50(TrackScene* self, u32 idx);
 void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key);
 }
 
@@ -510,7 +510,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
     unk_2BC = c->rpmMin;
     unk_2C0 = c->rpmMax;
     unk_2C4 = unk_2BC + (unk_2BC >> 2);
-    surface = func_ov002_02122b50(data_027e0bb8, -1);
+    surface = func_ov002_02122b50(trackScene, -1);
 
     char path[128];
     for (u32 i = 0; i < 4; i++) {
@@ -534,7 +534,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
         MTX_Identity43(&unk_C4[i]);
         unk_264[i] = 1;
         unk_254[i] = surface;
-        if (carName == Unk_020069b8(func_02094bdc(data_020ffc58, 0))) {
+        if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0))) {
             unk_24[i] = new (data_020f56f4) elVisual3d();
             switch (i) {
             case 0:
@@ -561,14 +561,14 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
         }
     }
 
-    if (carName == Unk_020069b8(func_02094bdc(data_020ffc58, 1))) {
+    if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1))) {
         unk_2C8 = 10;
         unk_2C9 = 23;
         matOf(unk_0C)->unk_04 = unk_2C8;
         matOf(unk_0C)->unk_06 = 19;
         unk_2DC = 0x2c000;
         unk_2E0 = 0xc000;
-    } else if (carName == Unk_020069b8(func_02094bdc(data_020ffc58, 0))) {
+    } else if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0))) {
         unk_2DC = 0x24000;
         unk_2E0 = 0xa000;
     }
@@ -951,7 +951,7 @@ void Unk_020a58ac_304::func_0210bfb8(int i, const MtxFx43* m, u8 contact, s32 su
 
 // REVISIT: the lod loop steps the index through the next index (i = n) and its index is a CarLod (see there).
 void func_ov002_0210bdfc(Unk_0210d6a4* car, s32 variant) {
-    const char* name = func_02094bdc(data_020ffc58, data_020ffc58->unk_20);
+    const char* name = raceSetupGetEnvironmentName(raceSetup, raceSetup->environment);
     for (CarLod i = CAR_LOD_0; i < CAR_LOD_COUNT;) {
         CarLod n = (CarLod)(i + 1);
         int lod = n;
@@ -967,7 +967,7 @@ void func_ov002_0210bdfc(Unk_0210d6a4* car, s32 variant) {
     char buf[128];
     snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", name, variant);
     matOf(car->unk_0C)->unk_1C.func_020443bc(buf);
-    if (data_020ffc58->unk_20 != 0) {
+    if (raceSetup->environment != 0) {
         return;
     }
     for (int i = 0; i < 4; i++) {

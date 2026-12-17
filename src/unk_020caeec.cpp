@@ -157,7 +157,7 @@ void Unk_020cb834::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
     if (!single) {
         // REVISIT: a switch for the ROM's two tests (an if with || gives a range test).
-        switch (data_020ffc58->unk_10) {
+        switch (raceSetup->mode) {
         case 6:
         case 7:
             b.ptr->func_0209073c(func_020acddc(c, 23));
@@ -167,7 +167,7 @@ void Unk_020cb834::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
             break;
         }
     }
-    switch (data_020ffc58->unk_10) {
+    switch (raceSetup->mode) {
     case 6:
     case 7:
         b.ptr->func_0209073c(func_020acd98(c, 25));
@@ -287,11 +287,11 @@ BOOL Unk_020cb834::onItemChosen(u32 i) {
         return FALSE;
     }
     if (!unk_E1 || func_0208a368((char*)unk_C0, (char*)unk_CB) != 0) {
-        Unk_02093828 r;
+        TrackInfo r;
         Unk_02042720* d = data_020ffdc8;
         for (int k = 0; k < d->func_020d1ad8(); k++) {
             d->func_020d199c(k, &r);
-            if (func_0208a368((char*)unk_C0, r.unk_14) == 0) {
+            if (func_0208a368((char*)unk_C0, r.trackName) == 0) {
                 goTo(0x75, 2, 0, 0, 1);
                 return FALSE;
             }

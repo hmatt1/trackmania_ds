@@ -48,9 +48,9 @@ extern "C" {
 extern VehicleConfig* vehicleConfig;
 extern RecordingManager* recordingManager;
 
-const char* func_02094c00(Unk_020ffc58* p);
-const char* func_02094bb4(Unk_020ffc58* p);
-const char* func_02094b90(Unk_020ffc58* p, s32 n);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
+const char* raceSetupGetDifficultyName(RaceSetup* p);
+const char* raceSetupGetMedalName(RaceSetup* p, s32 n);
 void func_ov002_0210c270(PlayerCar* car, int a);
 }
 
@@ -86,7 +86,7 @@ struct GhostPlayer : Player {
     u8 waiting;  // EVIDENCE: set by reset, cleared by start; update does not move the car while it is set. Was unk_B5.
     Unk_020738a0_Vec frontWheels;  // EVIDENCE: getWheels' front wheel place (CarParams), the first two wheels' x/z. Was unk_B8.
     Unk_020738a0_Vec rearWheels;  // EVIDENCE: getWheels' rear wheel place, the last two wheels'. Was unk_C4.
-    s32 ghostIndex;  // EVIDENCE: the last %s of the ghost's path is func_02094b90(ghostIndex); -1: the last race's recording (recordingManager->unk_14); src/unk_02091efc.cpp sets it from the race entry. Was unk_D0.
+    s32 ghostIndex;  // EVIDENCE: the last %s of the ghost's path is raceSetupGetMedalName(ghostIndex); -1: the last race's recording (recordingManager->unk_14); src/unk_02091efc.cpp sets it from the race entry. Was unk_D0.
     Unk_Ptr<CarRecording> recording;  // EVIDENCE: the CarRecording load reads and update steps. Was unk_D4.
     s32 unk_D8;
 
@@ -112,11 +112,11 @@ GhostPlayer::~GhostPlayer() {
 void GhostPlayer::load() {
     Player::load();
     if (ghostIndex != -1 && ghostIndex != 4 && ghostIndex != 3) {
-        Unk_020ffc58* s = data_020ffc58;
-        s32 n = s->unk_2C;
+        RaceSetup* s = raceSetup;
+        s32 n = s->trackNumber;
         char path[0x60];
-        snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", func_02094c00(s), func_02094bb4(s), n,
-                 func_02094b90(s, getGhostIndex()));
+        snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", raceSetupGetEnvironmentShortName(s), raceSetupGetDifficultyName(s), n,
+                 raceSetupGetMedalName(s, getGhostIndex()));
         recording = recordingManager->newRecording();
         recording.ptr->loadFile(path);
         recording.ptr->begin(1, 0, 0);

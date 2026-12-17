@@ -1,6 +1,6 @@
 // 0x02093890..0x02095320 (.text), 0x020e1490..0x020e1624 (.data), 0x020ffc58 (.bss): one translation unit, all ARM.
 //
-// Unk_020ffc58 (data_020ffc58, created by Unk_020f35e0::vf0): a list of 16-byte entries built for a race, the
+// RaceSetup (raceSetup, created by Unk_020f35e0::vf0): a list of 16-byte entries built for a race, the
 // tables of names its getters index (the strings name what they hold: "sta"/"stadium"/"stadiumGrass", the times
 // of day, the difficulties, the medals), a shuffled order of the 90 tracks, and the reader of a track's "Track"
 // table. The functions come in the reverse of their order here, then the copies of std::vector's templates.
@@ -35,38 +35,45 @@ int isLocked(Progression* p, int a, s32 b, u8 c, s32 d);
 s32 func_020af8a8(Unk_020942c0_Rec* p, s32 a);
 }
 
-// ---- Unk_020ffc58 ----
+// ---- RaceSetup ----
 
 // 16-byte entries: a type (0 or 1), the environment, a value, and -1 or a number.
-struct Unk_020ffc58_Entry {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+// EVIDENCE: one player of the race: Unk_02092da0::vf0 (src/unk_02091efc.cpp) walks the list and adds, by kind, a
+//   local player (0), a ghost (1) or a network player (2) to the PlayerManager with the entry's car. Was
+//   Unk_020ffc58_Entry.
+struct RaceSetupPlayer {
+    s32 kind;  // EVIDENCE: 0 local player, 1 ghost, 2 network player (Unk_02092da0::vf0's switch). Was unk_00.
+    s32 environment;  // EVIDENCE: index of the car's name, raceSetupGetEnvironmentName ("stadium"..). Was unk_04.
+    s32 carModel;  // EVIDENCE: the %d of "graphics/cars/%s/%d/lod1.nsbmd" (src/unk_02095904.cpp), setVehicle's 2nd arg. Was unk_08.
+    s32 ghostIndex;  // EVIDENCE: given to the ghost's ghostIndex (-1: the last race's recording); 0..2 from raceSetupSetRace. Was unk_0C.
 };
 
-struct Unk_020ffc58 {
+// EVIDENCE: what the next race is: the game mode, the environment, time of day, difficulty and track number its
+//   getters turn into the file names of the track ("%s/%s/%d", "scenes/%s/%s/%d.dcsc"), and the list of its players
+//   (raceSetupAddPlayer). Every race state and the race's loaders read it. Was Unk_020ffc58.
+struct RaceSetup {
     u8 unk_00[4];
-    std::vector<Unk_020ffc58_Entry> unk_04;
-    s32 unk_10;
+    std::vector<RaceSetupPlayer> players;  // EVIDENCE: see RaceSetupPlayer. Was unk_04.
+    s32 mode;  // EVIDENCE: the game mode raceSetupSetRace is given (1 "%s/%s/%d" race, 7 "puz/", 8 "pla/", 6 the editor). Was unk_10.
     s32 unk_14;
-    s32 unk_18;
+    s32 unk_18;  // NOTE: 0x1fe000 by default; src/unk_020986dc.cpp sets it to the track's TrackInfo::authorTime
     u8 unk_1C;
     u8 unk_1D;
-    s32 unk_20;  // an index into the "sta"/"stadium"/"stadiumGrass" tables ("Environment")
-    s32 unk_24;  // an index into the "rise"/"day"/"set" table ("TimeOfDay")
-    s32 unk_28;  // an index into the "practice".."custom" table
-    s32 unk_2C;
+    s32 environment;  // EVIDENCE: index into "sta"/"stadium"/"stadiumGrass"; the Lua "Environment" key. Was unk_20.
+    s32 timeOfDay;  // EVIDENCE: index into "rise"/"day"/"set"; the Lua "TimeOfDay" key. Was unk_24.
+    s32 difficulty;  // EVIDENCE: index into "practice".."custom" (the 2nd %s of a track's path). Was unk_28.
+    s32 trackNumber;  // EVIDENCE: the %d of a track's path "%s/%s/%d". Was unk_2C.
     s32 unk_30;
     s32 unk_34;
     s32 unk_38;
-    u8 unk_3C[90];  // 0..89 in a random order, 0xff where taken
+    u8 trackOrder[90];  // EVIDENCE: 0..89 shuffled by raceSetupShuffleTracks (difficulty * 15 + environment * 5 + number), 0xff where taken. Was unk_3C.
 
-    Unk_020ffc58();
+    RaceSetup();
 };
 
-extern "C" Unk_020ffc58* data_020ffc58;
-Unk_020ffc58* data_020ffc58;
+// EVIDENCE: the one RaceSetup. Was data_020ffc58.
+extern "C" RaceSetup* raceSetup;
+RaceSetup* raceSetup;
 
 // REVISIT: a stand-in nothing uses (the link leaves it out): it puts the tables' strings in the string pool in the
 // ROM's order, while the tables keep a definition order that gives the ROM's .data order (one of the 30 of 720 that
@@ -84,9 +91,9 @@ static const char* s_tbl_020e14c0[5] = {"none", "bronze", "silver", "gold", "aut
 static const char* s_tbl_020e14d4[7] = {"practice", "easy", "medium", "hard", "extreme", "bonus", "custom"};
 
 extern "C" {
-void func_02093c44(Unk_020ffc58* p);
-void func_02094c14(Unk_020ffc58* p);
-void func_02094c78(Unk_020ffc58* p, s32 a, s32 b, s32 c, s32 d);
+void raceSetupShuffleTracks(RaceSetup* p);
+void raceSetupReset(RaceSetup* p);
+void raceSetupAddPlayer(RaceSetup* p, s32 a, s32 b, s32 c, s32 d);
 }
 
 static inline Unk_020942c0_Rec* rec() {
@@ -94,78 +101,96 @@ static inline Unk_020942c0_Rec* rec() {
     return (Unk_020942c0_Rec*)t->tables[t->profile * 3].table;
 }
 
-Unk_020ffc58::Unk_020ffc58() {
-    unk_10 = 0;
+// EVIDENCE: see the class. Was Unk_020ffc58::Unk_020ffc58.
+RaceSetup::RaceSetup() {
+    mode = 0;
     unk_14 = 1;
     unk_18 = 0x1fe000;
     unk_1C = 0;
     unk_1D = 1;
-    unk_20 = 0;
-    unk_24 = 2;
-    unk_28 = 0;
-    unk_2C = 0;
+    environment = 0;
+    timeOfDay = 2;
+    difficulty = 0;
+    trackNumber = 0;
     unk_30 = 0;
     unk_34 = 0;
     unk_38 = 0;
-    unk_04.reserve(8);
-    func_02093c44(this);
+    players.reserve(8);
+    raceSetupShuffleTracks(this);
 }
 
-extern "C" void func_02094c78(Unk_020ffc58* p, s32 a, s32 b, s32 c, s32 d) {
-    Unk_020ffc58_Entry e = {a, b, c, d};
-    p->unk_04.push_back(e);
+// EVIDENCE: pushes a RaceSetupPlayer {kind, environment, carModel, ghostIndex} onto players. Was func_02094c78.
+extern "C" void raceSetupAddPlayer(RaceSetup* p, s32 a, s32 b, s32 c, s32 d) {
+    RaceSetupPlayer e = {a, b, c, d};
+    p->players.push_back(e);
 }
 
-extern "C" void func_02094c5c(Unk_020ffc58* p, u32 i, s32 a, s32 b) {
-    p->unk_04[i].unk_04 = a;
-    p->unk_04[i].unk_08 = b;
+// EVIDENCE: sets player i's environment and carModel (src/unk_0203ff90.cpp: the network players' cars). Was
+//   func_02094c5c.
+extern "C" void raceSetupSetPlayerCar(RaceSetup* p, u32 i, s32 a, s32 b) {
+    p->players[i].environment = a;
+    p->players[i].carModel = b;
 }
 
-extern "C" void func_02094c14(Unk_020ffc58* p) {
-    p->unk_04.clear();
+// EVIDENCE: clears players and puts timeOfDay, trackNumber, unk_14, unk_18 back to their defaults. Was func_02094c14.
+extern "C" void raceSetupReset(RaceSetup* p) {
+    p->players.clear();
     p->unk_14 = 1;
-    p->unk_24 = 2;
-    p->unk_2C = 0;
+    p->timeOfDay = 2;
+    p->trackNumber = 0;
     p->unk_18 = 0x1fe000;
 }
 
-extern "C" const char* func_02094c00(Unk_020ffc58* p) {
-    return s_tbl_020e14a8[p->unk_20];
+// EVIDENCE: "sta"/"des"/"ral" by environment: the directory of "graphics/tracks/%s/texturebatch.nsbmd". Was func_02094c00.
+extern "C" const char* raceSetupGetEnvironmentShortName(RaceSetup* p) {
+    return s_tbl_020e14a8[p->environment];
 }
 
-extern "C" const char* func_02094bec(Unk_020ffc58* p) {
-    return s_tbl_020e149c[p->unk_20];
+// EVIDENCE: "stadiumGrass"/"desertSand"/"rallyGrass" by environment: the ground's "misc/%s/%s" (TrackScene). Was
+//   func_02094bec.
+extern "C" const char* raceSetupGetGroundName(RaceSetup* p) {
+    return s_tbl_020e149c[p->environment];
 }
 
-extern "C" const char* func_02094bdc(Unk_020ffc58* p, s32 n) {
+// EVIDENCE: "stadium"/"desert"/"rally" for n: the car's name in "graphics/cars/%s/...". Was func_02094bdc.
+extern "C" const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n) {
     return s_tbl_020e14b4[n];
 }
 
-extern "C" const char* func_02094bc8(Unk_020ffc58* p) {
-    return s_tbl_020e1490[p->unk_24];
+// EVIDENCE: "rise"/"day"/"set" by timeOfDay: "graphics/sky/%s/sky_%s.nsbmd". Was func_02094bc8.
+extern "C" const char* raceSetupGetTimeOfDayName(RaceSetup* p) {
+    return s_tbl_020e1490[p->timeOfDay];
 }
 
-extern "C" const char* func_02094bb4(Unk_020ffc58* p) {
-    return s_tbl_020e14d4[p->unk_28];
+// EVIDENCE: "practice".."custom" by difficulty: the 2nd %s of "scenes/%s/%s/%d.dcsc". Was func_02094bb4.
+extern "C" const char* raceSetupGetDifficultyName(RaceSetup* p) {
+    return s_tbl_020e14d4[p->difficulty];
 }
 
-extern "C" const char* func_02094ba4(Unk_020ffc58* p, s32 n) {
+// EVIDENCE: "practice".."custom" for n. Was func_02094ba4.
+extern "C" const char* raceSetupGetDifficultyNameOf(RaceSetup* p, s32 n) {
     return s_tbl_020e14d4[n];
 }
 
-extern "C" const char* func_02094b90(Unk_020ffc58* p, s32 n) {
+// EVIDENCE: "none"/"bronze"/"silver"/"gold"/"author" for n + 1: the ghost file "ghosts/%s/%s/%d/%s.bin". Was
+//   func_02094b90.
+extern "C" const char* raceSetupGetMedalName(RaceSetup* p, s32 n) {
     // REVISIT: written as tbl[n + 1] the compiler folds the + 1 into the table's address; the ROM adds it to n.
     n++;
     return s_tbl_020e14c0[n];
 }
 
-extern "C" const char* func_02094b80(s32 n) {
+// EVIDENCE: "sta"/"des"/"ral" for n ("Tracks/%s/...", src/unk_020cf7e8.cpp). Was func_02094b80.
+extern "C" const char* getEnvironmentShortNameOf(s32 n) {
     return s_tbl_020e14a8[n];
 }
 
-extern "C" void func_02093890(Unk_020ffc58* p, const char* path, s32* env, s32* tod, s32* lap, s32* time);
+extern "C" void raceSetupReadTrackInfo(RaceSetup* p, const char* path, s32* env, s32* tod, s32* lap, s32* time);
 
-extern "C" void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d) {
+// EVIDENCE: sets the race up for a mode: track number a, difficulty b, environment c, time of day d (3: read from
+//   the track's "Track" table), then the local player and, by mode, three ghosts. Callers: the solo menus
+//   (src/unk_020bdbf0.cpp modes 1/7/8), the editor test drive (mode 6). Was func_020942c0.
+extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d) {
     s32 x;
     s32 n;
     s32 j;
@@ -178,23 +203,23 @@ extern "C" void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s3
     SaveTables* t;
     Unk_020942c0_Rec* rp;
 
-    func_02094c14(p);
-    p->unk_10 = mode;
-    p->unk_28 = b;
-    p->unk_2C = a;
+    raceSetupReset(p);
+    p->mode = mode;
+    p->difficulty = b;
+    p->trackNumber = a;
     if (d == 3) {
         if (b != 6) {
-            p->unk_20 = c;
+            p->environment = c;
             if (mode == 1) {
-                snprintf(buf, 200, "%s/%s/%d", s_tbl_020e14a8[p->unk_20], s_tbl_020e14d4[p->unk_28], p->unk_2C);
+                snprintf(buf, 200, "%s/%s/%d", s_tbl_020e14a8[p->environment], s_tbl_020e14d4[p->difficulty], p->trackNumber);
             } else if (mode == 7) {
-                snprintf(buf, 200, "puz/%s/%d", s_tbl_020e14d4[p->unk_28], p->unk_2C);
+                snprintf(buf, 200, "puz/%s/%d", s_tbl_020e14d4[p->difficulty], p->trackNumber);
             } else if (mode == 8) {
-                snprintf(buf, 200, "pla/%s/%d", s_tbl_020e14d4[p->unk_28], p->unk_2C);
+                snprintf(buf, 200, "pla/%s/%d", s_tbl_020e14d4[p->difficulty], p->trackNumber);
             }
             d = 1;
             time = 0;
-            func_02093890(p, buf, &c, &d, &lap, &time);
+            raceSetupReadTrackInfo(p, buf, &c, &d, &lap, &time);
             t = saveTables;
             d = ((Unk_020942c0_Rec*)t->tables[t->profile * 3].table)->unk_A4;
             rp = (Unk_020942c0_Rec*)t->tables[t->profile * 3].table;
@@ -203,14 +228,14 @@ extern "C" void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s3
                 rp->unk_A4 = 0;
             }
         } else if (a != -1) {
-            Unk_02093828 r;
+            TrackInfo r;
             data_020ffdc8->func_020d199c(a, &r);
-            d = r.unk_08;
-            c = r.unk_04;
+            d = r.timeOfDay;
+            c = r.environment;
         }
     }
-    p->unk_20 = c;
-    p->unk_24 = d;
+    p->environment = c;
+    p->timeOfDay = d;
     x = func_020af8a8(rec(), c);
     memset(picked, 0, sizeof(picked));
     for (n = 0; n < 3; n++) {
@@ -228,22 +253,24 @@ extern "C" void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s3
         } while (!ok);
         picked[n] = r;
     }
-    func_02094c78(p, 0, c, x, -1);
+    raceSetupAddPlayer(p, 0, c, x, -1);
     if (mode == 1) {
-        func_02094c78(p, 1, c, picked[0], 0);
-        func_02094c78(p, 1, c, picked[1], 1);
-        func_02094c78(p, 1, c, picked[2], 2);
+        raceSetupAddPlayer(p, 1, c, picked[0], 0);
+        raceSetupAddPlayer(p, 1, c, picked[1], 1);
+        raceSetupAddPlayer(p, 1, c, picked[2], 2);
     } else if (mode == 4 || mode == 5) {
-        func_02094c78(p, 1, c, picked[0], 4);
-        func_02094c78(p, 1, c, picked[1], 4);
-        func_02094c78(p, 1, c, picked[2], 4);
+        raceSetupAddPlayer(p, 1, c, picked[0], 4);
+        raceSetupAddPlayer(p, 1, c, picked[1], 4);
+        raceSetupAddPlayer(p, 1, c, picked[2], 4);
     }
     if (mode != 6 && mode != 4 && mode != 5) {
-        func_02094c78(p, 1, c, x, -1);
+        raceSetupAddPlayer(p, 1, c, x, -1);
     }
 }
 
-extern "C" void func_02093d14(Unk_020ffc58* p) {
+// EVIDENCE: takes the next unlocked track of trackOrder (isLocked == 0, marks it 0xff), reads its "Track" table
+//   and sets the race and its players up (mode 3, src/unk_02091efc.cpp). Was func_02093d14.
+extern "C" void raceSetupNextShuffledTrack(RaceSetup* p) {
     s32 diff;
     s32 env;
     u8 num;
@@ -263,26 +290,26 @@ extern "C" void func_02093d14(Unk_020ffc58* p) {
 
     s = progression;
     for (i = 0; i < 90; i++) {
-        u8 v = p->unk_3C[i];
+        u8 v = p->trackOrder[i];
         if (v != 0xff) {
             diff = v / 15;
             env = (v - diff * 15) / 5;
             num = v - (diff * 15 + env * 5);
             if (isLocked(s, 1, diff, num, env) == 0) {
-                p->unk_3C[i] = 0xff;
+                p->trackOrder[i] = 0xff;
                 break;
             }
         }
     }
-    p->unk_28 = diff;
-    p->unk_20 = env;
-    p->unk_2C = num;
-    snprintf(buf, 200, "%s/%s/%d", s_tbl_020e14a8[p->unk_20], s_tbl_020e14d4[p->unk_28], p->unk_2C);
+    p->difficulty = diff;
+    p->environment = env;
+    p->trackNumber = num;
+    snprintf(buf, 200, "%s/%s/%d", s_tbl_020e14a8[p->environment], s_tbl_020e14d4[p->difficulty], p->trackNumber);
     e = env;
     tod = 1;
     time = 0;
-    func_02093890(p, buf, &e, &tod, &lap, &time);
-    p->unk_24 = tod;
+    raceSetupReadTrackInfo(p, buf, &e, &tod, &lap, &time);
+    p->timeOfDay = tod;
     x = func_020af8a8(rec(), env);
     memset(picked, 0, sizeof(picked));
     for (n = 0; n < 3; n++) {
@@ -300,14 +327,15 @@ extern "C" void func_02093d14(Unk_020ffc58* p) {
         } while (!ok);
         picked[n] = r;
     }
-    func_02094c78(p, 0, env, x, -1);
-    func_02094c78(p, 1, env, picked[0], 0);
-    func_02094c78(p, 1, env, picked[1], 1);
-    func_02094c78(p, 1, env, picked[2], 2);
-    func_02094c78(p, 1, env, x, -1);
+    raceSetupAddPlayer(p, 0, env, x, -1);
+    raceSetupAddPlayer(p, 1, env, picked[0], 0);
+    raceSetupAddPlayer(p, 1, env, picked[1], 1);
+    raceSetupAddPlayer(p, 1, env, picked[2], 2);
+    raceSetupAddPlayer(p, 1, env, x, -1);
 }
 
-extern "C" void func_02093c44(Unk_020ffc58* p) {
+// EVIDENCE: fills trackOrder with 0..89 in a random order. Was func_02093c44.
+extern "C" void raceSetupShuffleTracks(RaceSetup* p) {
     u8 tmp[90];
     u8 i;
     u8 k;
@@ -330,16 +358,18 @@ extern "C" void func_02093c44(Unk_020ffc58* p) {
                 j++;
             }
         }
-        p->unk_3C[i] = tmp[k];
+        p->trackOrder[i] = tmp[k];
         tmp[k] = 0xff;
     }
 }
 
-extern "C" BOOL func_02093b8c(Unk_020ffc58* p) {
+// EVIDENCE: TRUE while trackOrder has a track not taken and not locked (asked by the pause screen and the result\n//   screens). Was
+//   func_02093b8c.
+extern "C" BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p) {
     s32 i;
     Progression* s = progression;
     for (i = 0; i < 90; i++) {
-        u8 v = p->unk_3C[i];
+        u8 v = p->trackOrder[i];
         if (v != 0xff) {
             s32 diff = v / 15;
             s32 env = (v - diff * 15) / 5;
@@ -351,7 +381,9 @@ extern "C" BOOL func_02093b8c(Unk_020ffc58* p) {
     return FALSE;
 }
 
-extern "C" void func_02093890(Unk_020ffc58* p, const char* path, s32* env, s32* tod, s32* lap, s32* time) {
+// EVIDENCE: reads a track script's "Track" table: "Environment", "TimeOfDay", "LapCount", "AuthorTime". Was
+//   func_02093890.
+extern "C" void raceSetupReadTrackInfo(RaceSetup* p, const char* path, s32* env, s32* tod, s32* lap, s32* time) {
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310(path));
     LuaRef table = obj.ptr->getGlobal("Track");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {

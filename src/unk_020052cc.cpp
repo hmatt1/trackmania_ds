@@ -99,7 +99,7 @@ struct Unk_02005a3c {
     }
 };
 
-struct Unk_027e0bb8 {
+struct TrackScene {
     u8 unk_00[0x9c];
     Unk_02005a3c unk_9C;
 };
@@ -124,11 +124,11 @@ struct Unk_020dd5c8;
 
 extern "C" {
 extern RaceTrack* raceTrack;
-extern void* data_ov002_0212e678;
+extern void* trackPieceCatalog;
 extern void* data_ov002_0212e518;
 extern CarAudio* carAudio;
 extern void* cameraManager;
-extern Unk_027e0bb8* data_027e0bb8;
+extern TrackScene* trackScene;
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_020a79ac* data_020ffca4;
 
@@ -142,15 +142,15 @@ Unk_020dd5c8* data_020e54c4;  // the graphics manager (src/unk_02046e5c.cpp)
 Unk_020e54c0* data_020e54c0;
 }
 
-struct Unk_ov002_0212e678 {
-    Unk_02126ee4_Entry* func_ov002_02126ee4(s32 id);
+struct TrackPieceCatalog {
+    Unk_02126ee4_Entry* getPiece(s32 id);
 };
-static inline Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id) {
-    return ((Unk_ov002_0212e678*)table)->func_ov002_02126ee4((s32)id);
+static inline Unk_02126ee4_Entry* getPiece(void* table, u32 id) {
+    return ((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
 extern "C" {
 s32 func_ov002_021150ac(RaceTrack* p, Unk_ov002_0212e598_Elem* elem);
-void func_ov002_02120bf4(Unk_027e0bb8* p, VecFx32* a, VecFx32* b);
+void func_ov002_02120bf4(TrackScene* p, VecFx32* a, VecFx32* b);
 void hudTimerStart(void* p);
 void hudTimerSetCountUp(void* p);
 void hudTimerReset(void* p);
@@ -160,7 +160,7 @@ void localPlayerPassCheckpoint(Unk_027e0bb4_Elem* p, int idx, int arg);
 Unk_ov002_0212e598_Elem* raceTrackGetStart(RaceTrack* p);
 void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
-BOOL func_ov002_02106bc0(Unk_ov002_0212e598_Elem* elem);
+BOOL trackPieceIsMultilap(Unk_ov002_0212e598_Elem* elem);
 void raceHudOnFinish(RaceHud* p);
 Unk_ov002_0211015c_Obj* func_ov002_0211015c(void* p, const char* str);
 void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
@@ -257,14 +257,14 @@ void RaceState::restart(BOOL arg) {
     RaceTrack* p598 = raceTrack;
     PlayerManager* p0bb4 = playerManager;
     p598->state = this;
-    Unk_020ffc58* pffc58 = data_020ffc58;
+    RaceSetup* pffc58 = raceSetup;
     if (finished) {
         arg = TRUE;
     }
     if (!arg && checkpointsPassed == 0) {
         arg = TRUE;
     }
-    if (pffc58->unk_10 != 2 && pffc58->unk_10 != 4 && pffc58->unk_10 != 5) {
+    if (pffc58->mode != 2 && pffc58->mode != 4 && pffc58->mode != 5) {
         RaceHud* p = raceHud;
         if (arg) {
             playerManagerResetAll(p0bb4);
@@ -275,7 +275,7 @@ void RaceState::restart(BOOL arg) {
             playerManagerStartAll(p0bb4);
         }
     }
-    if (pffc58->unk_10 != 6 && pffc58->unk_10 != 7) {
+    if (pffc58->mode != 6 && pffc58->mode != 7) {
         cameraManagerSetSwitchEnabled(cameraManager, 1);
         void* q = cameraManager;
         cameraManagerSwitchTo(q, cameraManagerGetChosenKind(q), 1);
@@ -305,7 +305,7 @@ void RaceState::restart(BOOL arg) {
         }
     } else {
         raceTrackSetCurrentPiece(p598, respawnCheckpoint, 0, 0);
-        func_ov002_02120bf4(data_027e0bb8, &respawnPosition, &respawnDirection);
+        func_ov002_02120bf4(trackScene, &respawnPosition, &respawnDirection);
         playerManagerGetLocalPlayer(p0bb4)->reset();
         playerManagerStartAll(p0bb4);
     }
@@ -337,7 +337,7 @@ void RaceState::update(int arg) {
 
 void RaceState::onFinishLine(int arg) {
     Unk_ov002_0212e598_Elem* elem = raceTrackGetStart(raceTrack);
-    if (elem != 0 && !func_ov002_02106bc0(elem)) {
+    if (elem != 0 && !trackPieceIsMultilap(elem)) {
         if (checkpointsPassed == raceTrack->checkpointCount) {
             finished = 1;
             raceHudOnFinish(raceHud);
@@ -349,7 +349,7 @@ void RaceState::onFinishLine(int arg) {
         return;
     }
     Unk_ov002_0212e598_Elem* elem2 = raceTrackGetStart(raceTrack);
-    BOOL result = elem2 != 0 ? func_ov002_02106bc0(elem2) : FALSE;
+    BOOL result = elem2 != 0 ? trackPieceIsMultilap(elem2) : FALSE;
     if (!result) {
         return;
     }
@@ -394,9 +394,9 @@ void RaceState::onCheckpoint(int index, int arg) {
     u32 unk;
     Unk_ov002_0212e598_Elem* elem = p598->pieces[index];
     unk = elem->unk_00 & 0xff;
-    Unk_02126ee4_Entry* entry = func_ov002_02126ee4(data_ov002_0212e678, unk);
+    Unk_02126ee4_Entry* entry = getPiece(trackPieceCatalog, unk);
     checkpointsPassed++;
-    if (data_020ffc58->unk_20 != 0 || (unk != 0x81 && unk != 0x80)) {
+    if (raceSetup->environment != 0 || (unk != 0x81 && unk != 0x80)) {
         respawnCheckpoint = index;
         const VecFx32* src = &elem->unk_28;
         respawnPosition.x = src->x;
@@ -440,7 +440,7 @@ void RaceState::updateCountdown() {
         hudTimerStart(p->unk_128);
     }
     s32 n150 = p->raceTime;
-    Unk_02005a3c ref(data_027e0bb8->unk_9C);
+    Unk_02005a3c ref(trackScene->unk_9C);
     if (n150 > 0x2000) {
         if (ref.ptr != 0) {
             ref.ptr->unk_18->unk_04 = 13;
@@ -486,7 +486,7 @@ void RaceState::updateCountdown() {
         hudTimerStart(p->unk_128);
         playerManagerStartAll(playerManager);
         SaveTables* q = saveTables;
-        ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbcf0(data_020ffc58->unk_10);
+        ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbcf0(raceSetup->mode);
         if (countdownStep != 3) {
             Unk_020f35d0* q2 = data_020f35d0;
             q2->func_0203d16c(Unk_0203ddb0_getInstance()->unk_04);
@@ -509,7 +509,7 @@ void RaceState::setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_
     v24.y = src->y;
     v24.z = src->z;
     if (elem != 0) {
-        Unk_02126ee4_Entry* entry = func_ov002_02126ee4(data_ov002_0212e678, elem->unk_00);
+        Unk_02126ee4_Entry* entry = getPiece(trackPieceCatalog, elem->unk_00);
         v30 = entry->unk_24;
         vAdd = elem->unk_9E ? entry->unk_18 : entry->unk_0C;
     }
@@ -536,6 +536,6 @@ void RaceState::setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_
     respawnPosition = v24;
     respawnDirection = v30;
     respawnCheckpoint = func_ov002_021150ac(raceTrack, elem);
-    func_ov002_02120bf4(data_027e0bb8, &v24, &v30);
+    func_ov002_02120bf4(trackScene, &v24, &v30);
 }
 

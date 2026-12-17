@@ -1,7 +1,7 @@
 // Overlay 2, 0x021267d4..0x02128c58 (.text), 0x0212b7d0..0x0212bd60 (.rodata),
 // 0x0212dd60..0x0212e0e6 (.data), 0x0212e678..0x0212e778 (.bss): one translation unit.
 //
-// Unk_ov002_0212e678 (track piece catalog singleton data_ov002_0212e678): owns the 58 track piece
+// TrackPieceCatalog (track piece catalog singleton trackPieceCatalog): owns the 58 track piece
 // occupancy shapes (Unk_ov002_0212e678_Shape0..57), the rotated-grid scratch buffer, and the map
 // of track piece metadata loaded from Lua (TrackPieceLayout / PieceData).
 #include <nitro/types.h>
@@ -79,254 +79,256 @@ static const u8 s_grid_44[168] = { 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 
 
 #include <nitro/code32.h>
 
-struct Unk_ov002_0212e678_Shape {
+// EVIDENCE: a piece's footprint on the grid: id, size in cells (sx, sy, sz) and the occupancy grid; TrackPiece
+//   offsets its model by sx/sz (trackPieceUpdateTransform). Was Unk_ov002_0212e678_Shape.
+struct TrackPieceShape {
     s32 id;
     u8 sx;
     u8 sy;
     u8 sz;
     u8 unk_0b;
 
-    Unk_ov002_0212e678_Shape(s32 id_, u8 sx_, u8 sy_, u8 sz_)
+    TrackPieceShape(s32 id_, u8 sx_, u8 sy_, u8 sz_)
         : id(id_), sx(sx_), sy(sy_), sz(sz_), unk_0b(0) {}
     virtual const u8* getGrid() const = 0;
 };
 
-struct Unk_ov002_0212e678_Shape0 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape0() : Unk_ov002_0212e678_Shape(0, 1, 1, 1) {}
+struct Unk_ov002_0212e678_Shape0 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape0() : TrackPieceShape(0, 1, 1, 1) {}
     virtual const u8* getGrid() const { return s_grid_0; }
 };
-struct Unk_ov002_0212e678_Shape1 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape1() : Unk_ov002_0212e678_Shape(1, 1, 2, 1) {}
+struct Unk_ov002_0212e678_Shape1 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape1() : TrackPieceShape(1, 1, 2, 1) {}
     virtual const u8* getGrid() const { return s_grid_1; }
 };
-struct Unk_ov002_0212e678_Shape2 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape2() : Unk_ov002_0212e678_Shape(2, 2, 1, 2) {}
+struct Unk_ov002_0212e678_Shape2 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape2() : TrackPieceShape(2, 2, 1, 2) {}
     virtual const u8* getGrid() const { return s_grid_2; }
 };
-struct Unk_ov002_0212e678_Shape3 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape3() : Unk_ov002_0212e678_Shape(3, 4, 1, 4) {}
+struct Unk_ov002_0212e678_Shape3 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape3() : TrackPieceShape(3, 4, 1, 4) {}
     virtual const u8* getGrid() const { return s_grid_3; }
 };
-struct Unk_ov002_0212e678_Shape4 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape4() : Unk_ov002_0212e678_Shape(4, 3, 1, 3) {}
+struct Unk_ov002_0212e678_Shape4 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape4() : TrackPieceShape(4, 3, 1, 3) {}
     virtual const u8* getGrid() const { return s_grid_4; }
 };
-struct Unk_ov002_0212e678_Shape5 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape5() : Unk_ov002_0212e678_Shape(5, 4, 2, 4) {}
+struct Unk_ov002_0212e678_Shape5 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape5() : TrackPieceShape(5, 4, 2, 4) {}
     virtual const u8* getGrid() const { return s_grid_5; }
 };
-struct Unk_ov002_0212e678_Shape6 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape6() : Unk_ov002_0212e678_Shape(6, 5, 1, 5) {}
+struct Unk_ov002_0212e678_Shape6 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape6() : TrackPieceShape(6, 5, 1, 5) {}
     virtual const u8* getGrid() const { return s_grid_6; }
 };
-struct Unk_ov002_0212e678_Shape7 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape7() : Unk_ov002_0212e678_Shape(7, 3, 1, 4) {}
+struct Unk_ov002_0212e678_Shape7 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape7() : TrackPieceShape(7, 3, 1, 4) {}
     virtual const u8* getGrid() const { return s_grid_7; }
 };
-struct Unk_ov002_0212e678_Shape8 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape8() : Unk_ov002_0212e678_Shape(8, 3, 2, 3) { unk_0b = 1; }
+struct Unk_ov002_0212e678_Shape8 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape8() : TrackPieceShape(8, 3, 2, 3) { unk_0b = 1; }
     virtual const u8* getGrid() const { return s_grid_8; }
 };
-struct Unk_ov002_0212e678_Shape9 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape9() : Unk_ov002_0212e678_Shape(9, 4, 2, 4) { unk_0b = 1; }
+struct Unk_ov002_0212e678_Shape9 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape9() : TrackPieceShape(9, 4, 2, 4) { unk_0b = 1; }
     virtual const u8* getGrid() const { return s_grid_9; }
 };
-struct Unk_ov002_0212e678_Shape10 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape10() : Unk_ov002_0212e678_Shape(10, 2, 2, 2) {}
+struct Unk_ov002_0212e678_Shape10 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape10() : TrackPieceShape(10, 2, 2, 2) {}
     virtual const u8* getGrid() const { return s_grid_10; }
 };
-struct Unk_ov002_0212e678_Shape11 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape11() : Unk_ov002_0212e678_Shape(11, 1, 2, 2) {}
+struct Unk_ov002_0212e678_Shape11 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape11() : TrackPieceShape(11, 1, 2, 2) {}
     virtual const u8* getGrid() const { return s_grid_11; }
 };
-struct Unk_ov002_0212e678_Shape12 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape12() : Unk_ov002_0212e678_Shape(12, 2, 3, 2) {}
+struct Unk_ov002_0212e678_Shape12 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape12() : TrackPieceShape(12, 2, 3, 2) {}
     virtual const u8* getGrid() const { return s_grid_12; }
 };
-struct Unk_ov002_0212e678_Shape13 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape13() : Unk_ov002_0212e678_Shape(13, 3, 1, 2) {}
+struct Unk_ov002_0212e678_Shape13 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape13() : TrackPieceShape(13, 3, 1, 2) {}
     virtual const u8* getGrid() const { return s_grid_13; }
 };
-struct Unk_ov002_0212e678_Shape14 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape14() : Unk_ov002_0212e678_Shape(14, 4, 1, 3) {}
+struct Unk_ov002_0212e678_Shape14 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape14() : TrackPieceShape(14, 4, 1, 3) {}
     virtual const u8* getGrid() const { return s_grid_14; }
 };
-struct Unk_ov002_0212e678_Shape15 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape15() : Unk_ov002_0212e678_Shape(15, 2, 11, 3) {}
+struct Unk_ov002_0212e678_Shape15 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape15() : TrackPieceShape(15, 2, 11, 3) {}
     virtual const u8* getGrid() const { return s_grid_15; }
 };
-struct Unk_ov002_0212e678_Shape16 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape16() : Unk_ov002_0212e678_Shape(16, 3, 4, 2) {}
+struct Unk_ov002_0212e678_Shape16 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape16() : TrackPieceShape(16, 3, 4, 2) {}
     virtual const u8* getGrid() const { return s_grid_16; }
 };
-struct Unk_ov002_0212e678_Shape17 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape17() : Unk_ov002_0212e678_Shape(17, 4, 5, 3) {}
+struct Unk_ov002_0212e678_Shape17 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape17() : TrackPieceShape(17, 4, 5, 3) {}
     virtual const u8* getGrid() const { return s_grid_17; }
 };
-struct Unk_ov002_0212e678_Shape18 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape18() : Unk_ov002_0212e678_Shape(18, 2, 4, 3) {}
+struct Unk_ov002_0212e678_Shape18 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape18() : TrackPieceShape(18, 2, 4, 3) {}
     virtual const u8* getGrid() const { return s_grid_18; }
 };
-struct Unk_ov002_0212e678_Shape19 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape19() : Unk_ov002_0212e678_Shape(19, 2, 1, 3) {}
+struct Unk_ov002_0212e678_Shape19 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape19() : TrackPieceShape(19, 2, 1, 3) {}
     virtual const u8* getGrid() const { return s_grid_19; }
 };
-struct Unk_ov002_0212e678_Shape20 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape20() : Unk_ov002_0212e678_Shape(20, 1, 3, 1) {}
+struct Unk_ov002_0212e678_Shape20 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape20() : TrackPieceShape(20, 1, 3, 1) {}
     virtual const u8* getGrid() const { return s_grid_20; }
 };
-struct Unk_ov002_0212e678_Shape21 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape21() : Unk_ov002_0212e678_Shape(21, 1, 4, 1) {}
+struct Unk_ov002_0212e678_Shape21 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape21() : TrackPieceShape(21, 1, 4, 1) {}
     virtual const u8* getGrid() const { return s_grid_21; }
 };
-struct Unk_ov002_0212e678_Shape22 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape22() : Unk_ov002_0212e678_Shape(22, 2, 5, 2) {}
+struct Unk_ov002_0212e678_Shape22 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape22() : TrackPieceShape(22, 2, 5, 2) {}
     virtual const u8* getGrid() const { return s_grid_22; }
 };
-struct Unk_ov002_0212e678_Shape23 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape23() : Unk_ov002_0212e678_Shape(23, 2, 2, 1) {}
+struct Unk_ov002_0212e678_Shape23 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape23() : TrackPieceShape(23, 2, 2, 1) {}
     virtual const u8* getGrid() const { return s_grid_23; }
 };
-struct Unk_ov002_0212e678_Shape24 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape24() : Unk_ov002_0212e678_Shape(24, 3, 2, 3) {}
+struct Unk_ov002_0212e678_Shape24 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape24() : TrackPieceShape(24, 3, 2, 3) {}
     virtual const u8* getGrid() const { return s_grid_24; }
 };
-struct Unk_ov002_0212e678_Shape25 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape25() : Unk_ov002_0212e678_Shape(25, 3, 2, 2) {}
+struct Unk_ov002_0212e678_Shape25 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape25() : TrackPieceShape(25, 3, 2, 2) {}
     virtual const u8* getGrid() const { return s_grid_25; }
 };
-struct Unk_ov002_0212e678_Shape26 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape26() : Unk_ov002_0212e678_Shape(26, 2, 2, 3) {}
+struct Unk_ov002_0212e678_Shape26 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape26() : TrackPieceShape(26, 2, 2, 3) {}
     virtual const u8* getGrid() const { return s_grid_26; }
 };
-struct Unk_ov002_0212e678_Shape27 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape27() : Unk_ov002_0212e678_Shape(27, 5, 2, 5) {}
+struct Unk_ov002_0212e678_Shape27 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape27() : TrackPieceShape(27, 5, 2, 5) {}
     virtual const u8* getGrid() const { return s_grid_27; }
 };
-struct Unk_ov002_0212e678_Shape28 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape28() : Unk_ov002_0212e678_Shape(28, 1, 2, 3) {}
+struct Unk_ov002_0212e678_Shape28 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape28() : TrackPieceShape(28, 1, 2, 3) {}
     virtual const u8* getGrid() const { return s_grid_28; }
 };
-struct Unk_ov002_0212e678_Shape29 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape29() : Unk_ov002_0212e678_Shape(29, 4, 4, 2) {}
+struct Unk_ov002_0212e678_Shape29 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape29() : TrackPieceShape(29, 4, 4, 2) {}
     virtual const u8* getGrid() const { return s_grid_29; }
 };
-struct Unk_ov002_0212e678_Shape30 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape30() : Unk_ov002_0212e678_Shape(30, 2, 6, 2) { unk_0b = 1; }
+struct Unk_ov002_0212e678_Shape30 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape30() : TrackPieceShape(30, 2, 6, 2) { unk_0b = 1; }
     virtual const u8* getGrid() const { return s_grid_30; }
 };
-struct Unk_ov002_0212e678_Shape31 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape31() : Unk_ov002_0212e678_Shape(31, 2, 6, 2) { unk_0b = 1; }
+struct Unk_ov002_0212e678_Shape31 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape31() : TrackPieceShape(31, 2, 6, 2) { unk_0b = 1; }
     virtual const u8* getGrid() const { return s_grid_31; }
 };
-struct Unk_ov002_0212e678_Shape32 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape32() : Unk_ov002_0212e678_Shape(32, 1, 12, 1) {}
+struct Unk_ov002_0212e678_Shape32 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape32() : TrackPieceShape(32, 1, 12, 1) {}
     virtual const u8* getGrid() const { return s_grid_32; }
 };
-struct Unk_ov002_0212e678_Shape33 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape33() : Unk_ov002_0212e678_Shape(33, 1, 3, 3) {}
+struct Unk_ov002_0212e678_Shape33 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape33() : TrackPieceShape(33, 1, 3, 3) {}
     virtual const u8* getGrid() const { return s_grid_33; }
 };
-struct Unk_ov002_0212e678_Shape34 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape34() : Unk_ov002_0212e678_Shape(34, 1, 5, 1) {}
+struct Unk_ov002_0212e678_Shape34 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape34() : TrackPieceShape(34, 1, 5, 1) {}
     virtual const u8* getGrid() const { return s_grid_34; }
 };
-struct Unk_ov002_0212e678_Shape35 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape35() : Unk_ov002_0212e678_Shape(35, 1, 8, 1) {}
+struct Unk_ov002_0212e678_Shape35 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape35() : TrackPieceShape(35, 1, 8, 1) {}
     virtual const u8* getGrid() const { return s_grid_35; }
 };
-struct Unk_ov002_0212e678_Shape36 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape36() : Unk_ov002_0212e678_Shape(36, 1, 3, 6) {}
+struct Unk_ov002_0212e678_Shape36 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape36() : TrackPieceShape(36, 1, 3, 6) {}
     virtual const u8* getGrid() const { return s_grid_36; }
 };
-struct Unk_ov002_0212e678_Shape37 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape37() : Unk_ov002_0212e678_Shape(37, 3, 3, 3) {}
+struct Unk_ov002_0212e678_Shape37 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape37() : TrackPieceShape(37, 3, 3, 3) {}
     virtual const u8* getGrid() const { return s_grid_37; }
 };
-struct Unk_ov002_0212e678_Shape38 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape38() : Unk_ov002_0212e678_Shape(38, 1, 6, 6) {}
+struct Unk_ov002_0212e678_Shape38 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape38() : TrackPieceShape(38, 1, 6, 6) {}
     virtual const u8* getGrid() const { return s_grid_38; }
 };
-struct Unk_ov002_0212e678_Shape39 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape39() : Unk_ov002_0212e678_Shape(39, 2, 4, 1) {}
+struct Unk_ov002_0212e678_Shape39 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape39() : TrackPieceShape(39, 2, 4, 1) {}
     virtual const u8* getGrid() const { return s_grid_39; }
 };
-struct Unk_ov002_0212e678_Shape40 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape40() : Unk_ov002_0212e678_Shape(40, 3, 4, 1) {}
+struct Unk_ov002_0212e678_Shape40 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape40() : TrackPieceShape(40, 3, 4, 1) {}
     virtual const u8* getGrid() const { return s_grid_40; }
 };
-struct Unk_ov002_0212e678_Shape41 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape41() : Unk_ov002_0212e678_Shape(41, 3, 4, 3) {}
+struct Unk_ov002_0212e678_Shape41 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape41() : TrackPieceShape(41, 3, 4, 3) {}
     virtual const u8* getGrid() const { return s_grid_41; }
 };
-struct Unk_ov002_0212e678_Shape42 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape42() : Unk_ov002_0212e678_Shape(42, 3, 12, 3) {}
+struct Unk_ov002_0212e678_Shape42 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape42() : TrackPieceShape(42, 3, 12, 3) {}
     virtual const u8* getGrid() const { return s_grid_42; }
 };
-struct Unk_ov002_0212e678_Shape43 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape43() : Unk_ov002_0212e678_Shape(43, 3, 4, 1) { unk_0b = 1; }
+struct Unk_ov002_0212e678_Shape43 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape43() : TrackPieceShape(43, 3, 4, 1) { unk_0b = 1; }
     virtual const u8* getGrid() const { return s_grid_43; }
 };
-struct Unk_ov002_0212e678_Shape44 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape44() : Unk_ov002_0212e678_Shape(44, 7, 6, 4) { unk_0b = 1; }
+struct Unk_ov002_0212e678_Shape44 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape44() : TrackPieceShape(44, 7, 6, 4) { unk_0b = 1; }
     virtual const u8* getGrid() const { return s_grid_44; }
 };
-struct Unk_ov002_0212e678_Shape45 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape45() : Unk_ov002_0212e678_Shape(45, 2, 3, 1) {}
+struct Unk_ov002_0212e678_Shape45 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape45() : TrackPieceShape(45, 2, 3, 1) {}
     virtual const u8* getGrid() const { return s_grid_45; }
 };
-struct Unk_ov002_0212e678_Shape46 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape46() : Unk_ov002_0212e678_Shape(46, 1, 4, 2) {}
+struct Unk_ov002_0212e678_Shape46 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape46() : TrackPieceShape(46, 1, 4, 2) {}
     virtual const u8* getGrid() const { return s_grid_46; }
 };
-struct Unk_ov002_0212e678_Shape47 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape47() : Unk_ov002_0212e678_Shape(47, 3, 6, 3) {}
+struct Unk_ov002_0212e678_Shape47 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape47() : TrackPieceShape(47, 3, 6, 3) {}
     virtual const u8* getGrid() const { return s_grid_47; }
 };
-struct Unk_ov002_0212e678_Shape48 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape48() : Unk_ov002_0212e678_Shape(48, 2, 4, 2) {}
+struct Unk_ov002_0212e678_Shape48 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape48() : TrackPieceShape(48, 2, 4, 2) {}
     virtual const u8* getGrid() const { return s_grid_48; }
 };
-struct Unk_ov002_0212e678_Shape49 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape49() : Unk_ov002_0212e678_Shape(49, 2, 8, 2) {}
+struct Unk_ov002_0212e678_Shape49 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape49() : TrackPieceShape(49, 2, 8, 2) {}
     virtual const u8* getGrid() const { return s_grid_49; }
 };
-struct Unk_ov002_0212e678_Shape50 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape50() : Unk_ov002_0212e678_Shape(50, 2, 8, 3) {}
+struct Unk_ov002_0212e678_Shape50 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape50() : TrackPieceShape(50, 2, 8, 3) {}
     virtual const u8* getGrid() const { return s_grid_50; }
 };
-struct Unk_ov002_0212e678_Shape51 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape51() : Unk_ov002_0212e678_Shape(51, 3, 8, 2) {}
+struct Unk_ov002_0212e678_Shape51 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape51() : TrackPieceShape(51, 3, 8, 2) {}
     virtual const u8* getGrid() const { return s_grid_51; }
 };
-struct Unk_ov002_0212e678_Shape52 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape52() : Unk_ov002_0212e678_Shape(52, 3, 8, 3) {}
+struct Unk_ov002_0212e678_Shape52 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape52() : TrackPieceShape(52, 3, 8, 3) {}
     virtual const u8* getGrid() const { return s_grid_52; }
 };
-struct Unk_ov002_0212e678_Shape53 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape53() : Unk_ov002_0212e678_Shape(53, 1, 8, 2) {}
+struct Unk_ov002_0212e678_Shape53 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape53() : TrackPieceShape(53, 1, 8, 2) {}
     virtual const u8* getGrid() const { return s_grid_53; }
 };
-struct Unk_ov002_0212e678_Shape54 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape54() : Unk_ov002_0212e678_Shape(54, 1, 4, 3) {}
+struct Unk_ov002_0212e678_Shape54 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape54() : TrackPieceShape(54, 1, 4, 3) {}
     virtual const u8* getGrid() const { return s_grid_54; }
 };
-struct Unk_ov002_0212e678_Shape55 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape55() : Unk_ov002_0212e678_Shape(55, 1, 8, 3) {}
+struct Unk_ov002_0212e678_Shape55 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape55() : TrackPieceShape(55, 1, 8, 3) {}
     virtual const u8* getGrid() const { return s_grid_55; }
 };
-struct Unk_ov002_0212e678_Shape56 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape56() : Unk_ov002_0212e678_Shape(56, 1, 1, 2) {}
+struct Unk_ov002_0212e678_Shape56 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape56() : TrackPieceShape(56, 1, 1, 2) {}
     virtual const u8* getGrid() const { return s_grid_56; }
 };
-struct Unk_ov002_0212e678_Shape57 : Unk_ov002_0212e678_Shape {
-    Unk_ov002_0212e678_Shape57() : Unk_ov002_0212e678_Shape(57, 1, 1, 3) {}
+struct Unk_ov002_0212e678_Shape57 : TrackPieceShape {
+    Unk_ov002_0212e678_Shape57() : TrackPieceShape(57, 1, 1, 3) {}
     virtual const u8* getGrid() const { return s_grid_57; }
 };
 
 static u8 data_ov002_0212e67c[0xFC];
 
-extern "C" u8* func_ov002_021284e0(int rot, Unk_ov002_0212e678_Shape* shape) {
+extern "C" u8* func_ov002_021284e0(int rot, TrackPieceShape* shape) {
     const u8* src = shape->getGrid();
     int size = shape->sx * shape->sy * shape->sz;
     if (shape->sx == 1 && shape->sz == 1) {
@@ -372,7 +374,9 @@ extern "C" u8* func_ov002_021284e0(int rot, Unk_ov002_0212e678_Shape* shape) {
 
 #include <nitro/codereset.h>
 
-struct Unk_ov002_0212e678_Piece {
+// EVIDENCE: one piece of the environment's "screens/%s/TrackPieceLayout" (id, shape id, model names name1/name2)
+//   with its "PieceData*" marker vectors and combo parts (unk_30). Was Unk_ov002_0212e678_Piece.
+struct TrackPieceInfo {
     u8 id;
     s32 shapeId;
     u8 unk_08;
@@ -394,7 +398,7 @@ struct Unk_ov002_0212e678_Piece {
     fx32 unk_44;
     fx32 unk_48;
 
-    Unk_ov002_0212e678_Piece(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* n1, char* n2)
+    TrackPieceInfo(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* n1, char* n2)
         : id(id_), shapeId(shapeId_), unk_08(u8_), unk_09(u9_),
           unk_0c(0), unk_10(0), unk_14(0),
           unk_18(0), unk_1c(0), unk_20(0),
@@ -404,7 +408,7 @@ struct Unk_ov002_0212e678_Piece {
         memset(unk_30, 0xFF, sizeof(unk_30));
     }
 
-    ~Unk_ov002_0212e678_Piece() {
+    ~TrackPieceInfo() {
         if (name1 != NULL) {
             delete[] name1;
         }
@@ -416,27 +420,32 @@ struct Unk_ov002_0212e678_Piece {
     }
 };
 
-struct Unk_ov002_0212e678 {
-    std::vector<Unk_ov002_0212e678_Shape*> shapes;
-    std::map<s32, Unk_ov002_0212e678_Piece*> pieces;
+// EVIDENCE: the catalog of the track pieces: the 58 shapes and a map id -> TrackPieceInfo read from
+//   "screens/<env>/TrackPieceLayout" ("TopFolder", "PillarList") and "screens/<env>/PieceData". Was
+//   Unk_ov002_0212e678.
+struct TrackPieceCatalog {
+    std::vector<TrackPieceShape*> shapes;
+    std::map<s32, TrackPieceInfo*> pieces;
 
-    Unk_ov002_0212e678();
-    ~Unk_ov002_0212e678();
-    void func_ov002_02126f50();
-    Unk_ov002_0212e678_Shape* func_ov002_02126f2c(s32 shapeId);
-    s32 func_ov002_02126efc(s32 pieceId);
-    Unk_ov002_0212e678_Piece* func_ov002_02126ee4(s32 pieceId);
-    void func_ov002_02126e84(Unk_ov002_0212e678_Piece* piece);
-    bool func_ov002_02126e44(s32 pieceId);
-    void func_ov002_02126bc0(const char* envName);
-    void func_ov002_02126ad4(s32 unusedKind, LuaRef* entry);
-    void func_ov002_02126a44(const char* envName);
-    void func_ov002_021267d4(LuaScript* script, const char* tableName);
+    TrackPieceCatalog();
+    ~TrackPieceCatalog();
+    void clearPieces();
+    TrackPieceShape* getShape(s32 shapeId);
+    s32 getShapeId(s32 pieceId);
+    TrackPieceInfo* getPiece(s32 pieceId);
+    void addPiece(TrackPieceInfo* piece);
+    bool hasCombo(s32 pieceId);
+    void loadPieceData(const char* envName);
+    void readMarkerData(s32 unusedKind, LuaRef* entry);
+    void loadLayout(const char* envName);
+    void loadFolder(LuaScript* script, const char* tableName);
 };
 
-Unk_ov002_0212e678* data_ov002_0212e678;
+// EVIDENCE: the one TrackPieceCatalog. Was data_ov002_0212e678.
+TrackPieceCatalog* trackPieceCatalog;
 
-Unk_ov002_0212e678::Unk_ov002_0212e678() {
+// EVIDENCE: see the class. Was Unk_ov002_0212e678::Unk_ov002_0212e678.
+TrackPieceCatalog::TrackPieceCatalog() {
     shapes.reserve(50);
     shapes.push_back(new Unk_ov002_0212e678_Shape0());
     shapes.push_back(new Unk_ov002_0212e678_Shape1());
@@ -498,17 +507,18 @@ Unk_ov002_0212e678::Unk_ov002_0212e678() {
     shapes.push_back(new Unk_ov002_0212e678_Shape57());
 }
 
-Unk_ov002_0212e678::~Unk_ov002_0212e678() {
-    func_ov002_02126f50();
+TrackPieceCatalog::~TrackPieceCatalog() {
+    clearPieces();
     for (u32 i = 0; i < shapes.size(); i++) {
         delete shapes[i];
     }
     shapes.clear();
 }
 
-void Unk_ov002_0212e678::func_ov002_02126f50() {
+// EVIDENCE: deletes every TrackPieceInfo of the map and clears it. Was func_ov002_02126f50.
+void TrackPieceCatalog::clearPieces() {
     if (pieces.size() != 0) {
-        for (std::map<s32, Unk_ov002_0212e678_Piece*>::const_iterator it = pieces.begin();
+        for (std::map<s32, TrackPieceInfo*>::const_iterator it = pieces.begin();
              it != pieces.end(); ++it) {
             delete it->second;
         }
@@ -516,8 +526,9 @@ void Unk_ov002_0212e678::func_ov002_02126f50() {
     }
 }
 
-Unk_ov002_0212e678_Shape* Unk_ov002_0212e678::func_ov002_02126f2c(s32 shapeId) {
-    for (std::vector<Unk_ov002_0212e678_Shape*>::iterator it = shapes.begin();
+// EVIDENCE: the shape whose id is shapeId (else shape 0). Was func_ov002_02126f2c.
+TrackPieceShape* TrackPieceCatalog::getShape(s32 shapeId) {
+    for (std::vector<TrackPieceShape*>::iterator it = shapes.begin();
          it != shapes.end(); ++it) {
         if (shapeId == (*it)->id) {
             return *it;
@@ -526,18 +537,21 @@ Unk_ov002_0212e678_Shape* Unk_ov002_0212e678::func_ov002_02126f2c(s32 shapeId) {
     return shapes[0];
 }
 
-s32 Unk_ov002_0212e678::func_ov002_02126efc(s32 pieceId) {
+// EVIDENCE: the shape id of piece pieceId (0 for -1). Was func_ov002_02126efc.
+s32 TrackPieceCatalog::getShapeId(s32 pieceId) {
     if (pieceId == -1) {
         return 0;
     }
     return pieces[pieceId]->shapeId;
 }
 
-Unk_ov002_0212e678_Piece* Unk_ov002_0212e678::func_ov002_02126ee4(s32 pieceId) {
+// EVIDENCE: pieces[pieceId]. Was func_ov002_02126ee4.
+TrackPieceInfo* TrackPieceCatalog::getPiece(s32 pieceId) {
     return pieces[pieceId];
 }
 
-void Unk_ov002_0212e678::func_ov002_02126e84(Unk_ov002_0212e678_Piece* piece) {
+// EVIDENCE: puts piece in the map under its id (deletes it if the id is there). Was func_ov002_02126e84.
+void TrackPieceCatalog::addPiece(TrackPieceInfo* piece) {
     if (pieces.find(piece->id) == pieces.end()) {
         pieces[piece->id] = piece;
     } else {
@@ -545,14 +559,17 @@ void Unk_ov002_0212e678::func_ov002_02126e84(Unk_ov002_0212e678_Piece* piece) {
     }
 }
 
-bool Unk_ov002_0212e678::func_ov002_02126e44(s32 pieceId) {
+// EVIDENCE: whether the piece has combo parts (unk_30 set from "PieceDataCombo"). Was func_ov002_02126e44.
+bool TrackPieceCatalog::hasCombo(s32 pieceId) {
     if (pieceId == -1) {
         return false;
     }
     return pieces[pieceId]->unk_30[0] != 0xFF;
 }
 
-void Unk_ov002_0212e678::func_ov002_02126bc0(const char* envName) {
+// EVIDENCE: reads "screens/%s/PieceData": "PieceDataCombo", "PieceDataStart", "PieceDataCheckpoint",
+//   "PieceDataFinish". Was func_ov002_02126bc0.
+void TrackPieceCatalog::loadPieceData(const char* envName) {
     char path[200];
     snprintf(path, sizeof(path), "screens/%s/PieceData", envName);
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(path));
@@ -561,7 +578,7 @@ void Unk_ov002_0212e678::func_ov002_02126bc0(const char* envName) {
     if (table.count() != 0) {
         for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
             LuaRef entry = table.get(key);
-            Unk_ov002_0212e678_Piece* piece = pieces[(s32)strtod(entry.getString(0), NULL)];
+            TrackPieceInfo* piece = pieces[(s32)strtod(entry.getString(0), NULL)];
             u8 base = (u8)strtod(entry.getString(1), NULL);
             for (u8 i = 0; i < 4; i++) {
                 piece->unk_30[i] = base + i;
@@ -573,7 +590,7 @@ void Unk_ov002_0212e678::func_ov002_02126bc0(const char* envName) {
     if (table.count() != 0) {
         for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
             LuaRef entry = table.get(key);
-            func_ov002_02126ad4(4, &entry);
+            readMarkerData(4, &entry);
         }
     }
 
@@ -581,7 +598,7 @@ void Unk_ov002_0212e678::func_ov002_02126bc0(const char* envName) {
     if (table.count() != 0) {
         for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
             LuaRef entry = table.get(key);
-            func_ov002_02126ad4(2, &entry);
+            readMarkerData(2, &entry);
         }
     }
 
@@ -589,14 +606,17 @@ void Unk_ov002_0212e678::func_ov002_02126bc0(const char* envName) {
     if (table.count() != 0) {
         for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
             LuaRef entry = table.get(key);
-            func_ov002_02126ad4(3, &entry);
+            readMarkerData(3, &entry);
         }
     }
 }
 
-void Unk_ov002_0212e678::func_ov002_02126ad4(s32, LuaRef* entry) {
+// EVIDENCE: reads one PieceDataStart/Checkpoint/Finish entry: the three vectors TrackPiece places its arrow and arch
+//   by (unk_0c ground offset, unk_18 raised offset, unk_24 direction; trackPieceUpdateMarkers). Was
+//   func_ov002_02126ad4.
+void TrackPieceCatalog::readMarkerData(s32, LuaRef* entry) {
     s32 pieceId = (s32)strtod(entry->getString(0), NULL);
-    Unk_ov002_0212e678_Piece* piece = pieces[pieceId];
+    TrackPieceInfo* piece = pieces[pieceId];
     fx32 a0 = entry->getNumber(1);
     fx32 a1 = entry->getNumber(2);
     fx32 a2 = entry->getNumber(3);
@@ -629,16 +649,19 @@ void Unk_ov002_0212e678::func_ov002_02126ad4(s32, LuaRef* entry) {
     }
 }
 
-void Unk_ov002_0212e678::func_ov002_02126a44(const char* envName) {
+// EVIDENCE: reads "screens/%s/TrackPieceLayout" (tables "TopFolder" and "PillarList"). Was func_ov002_02126a44.
+void TrackPieceCatalog::loadLayout(const char* envName) {
     char path[200];
     snprintf(path, sizeof(path), "screens/%s/TrackPieceLayout", envName);
-    func_ov002_02126f50();
+    clearPieces();
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(path));
-    func_ov002_021267d4(script.ptr, "TopFolder");
-    func_ov002_021267d4(script.ptr, "PillarList");
+    loadFolder(script.ptr, "TopFolder");
+    loadFolder(script.ptr, "PillarList");
 }
 
-void Unk_ov002_0212e678::func_ov002_021267d4(LuaScript* script, const char* tableName) {
+// EVIDENCE: walks a layout table: a string entry is a sub-folder (walked), a table entry a piece (addPiece). Was
+//   func_ov002_021267d4.
+void TrackPieceCatalog::loadFolder(LuaScript* script, const char* tableName) {
     LuaRef table = script->getGlobal(tableName);
     if (table.isNil()) {
         return;
@@ -650,7 +673,7 @@ void Unk_ov002_0212e678::func_ov002_021267d4(LuaScript* script, const char* tabl
         }
         entry.getNumber(0);
         if (entry.getType(1) == 3) {
-            func_ov002_021267d4(script, entry.getString(1));
+            loadFolder(script, entry.getString(1));
         } else if (entry.getType(1) == 4) {
             LuaRef sub = entry.get(1);
             s32 pieceId = (s32)strtod(sub.getString(0), NULL);
@@ -692,9 +715,9 @@ void Unk_ov002_0212e678::func_ov002_021267d4(LuaScript* script, const char* tabl
                 strncpy(n2, s2, len2);
                 n2[len2] = 0;
             }
-            Unk_ov002_0212e678* inst = data_ov002_0212e678;
-            inst->func_ov002_02126e84(
-                new Unk_ov002_0212e678_Piece((u8)pieceId, shapeId, u8Val, u9Val, n1, n2));
+            TrackPieceCatalog* inst = trackPieceCatalog;
+            inst->addPiece(
+                new TrackPieceInfo((u8)pieceId, shapeId, u8Val, u9Val, n1, n2));
         }
     }
 }

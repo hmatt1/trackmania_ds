@@ -163,8 +163,8 @@ template struct Unk_020069b8_T<Unk_020f3600>;
 
 // ======== 0x02046db4, 0x02046e28 ========
 // std::operator+(const string&, const char*) (0x02046db4) and string::replace(pos, n, const string&) (0x02046e28)
-// are this object's last template copies; code elsewhere calls them (overlay 2's func_ov002_021096e8 and
-// func_ov002_02128f0c, and func_020589f0). Nothing here calls them, so what asked for them in the original is not
+// are this object's last template copies; code elsewhere calls them (overlay 2's trackPieceSetPosition and
+// trackLoaderAddPieceFiles, and func_020589f0). Nothing here calls them, so what asked for them in the original is not
 // known. A stand-in: the compiler makes the copies a function needs after those already asked for, one round per
 // level of copies, and the ROM has these after the vectors' last copies (erase_at_end, 0x02046d8c), operator+ a
 // round before replace. Two chains of unused template functions ask for them at those depths (4 and 5; one less

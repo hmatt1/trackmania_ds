@@ -2,7 +2,7 @@
 // unit, all ARM code.
 //
 // Unk_0209f5b8, a particle system (Unk_02077374_Sys, src/unk_02077390.h) that has no particles: it draws 5 by 5
-// textured quads in a plane whose height follows the camera of view 0's, in the color data_027e0bb8 has at 0x5c. It is the first object in link order with a class derived from Unk_02077374_Sys, so the
+// textured quads in a plane whose height follows the camera of view 0's, in the color trackScene has at 0x5c. It is the first object in link order with a class derived from Unk_02077374_Sys, so the
 // link keeps its copies of that class's destructors, their thunks, its vtable and the destructor of its vector.
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what
 // a thing is.
@@ -25,7 +25,7 @@ struct Unk_0209f5b8_Col {
     Unk_0209f5b8_Col() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
 };
 
-// REVISIT: a view of data_027e0bb8 (src/unk_02091efc.cpp and others declare parts of the class; no header). The
+// REVISIT: a view of trackScene (src/unk_02091efc.cpp and others declare parts of the class; no header). The
 // constructor loads the four words and then stores them, which only an inline function returning the value gives
 // (an assignment of the member, or of a reference to it, loads and stores word by word).
 struct Unk_0209f470_027e0bb8 {
@@ -33,7 +33,7 @@ struct Unk_0209f470_027e0bb8 {
     Unk_0209f5b8_Col unk_5C;
     Unk_0209f5b8_Col getUnk5C() { return unk_5C; }
 };
-extern Unk_0209f470_027e0bb8* data_027e0bb8;
+extern Unk_0209f470_027e0bb8* trackScene;
 
 // ---- the unit ----
 
@@ -49,7 +49,7 @@ struct Unk_0209f5b8 : Unk_02077374_Sys {
 
 Unk_0209f5b8::Unk_0209f5b8(const char* name) {
     data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(name), 0);
-    unk_14 = data_027e0bb8->getUnk5C();
+    unk_14 = trackScene->getUnk5C();
 }
 
 Unk_0209f5b8::~Unk_0209f5b8() {}

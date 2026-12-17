@@ -96,7 +96,7 @@ void Unk_ov002_0210a6c4::enter(int arg) {
         raceHudShowBottom(raceHud);
     } else if (arg == 35) {
         RaceState::enter(arg);
-        if (data_020ffc58->unk_28 == 6) {
+        if (raceSetup->difficulty == 6) {
             raceHudShowBottom(raceHud);
             recordingManager->func_0209d79c(0, 0);
             for (int i = 0; i < 4; i++) {

@@ -34,11 +34,11 @@ struct RaceState : GameState {
     virtual void onStart() {}
 
     // EVIDENCE: sets respawnPosition, respawnDirection (from elem's piece, turned by rot) and respawnCheckpoint and
-    //   gives them to data_027e0bb8 (0x02120bf4), as restart(FALSE) does with the last checkpoint's; restart(TRUE)
+    //   gives them to trackScene (0x02120bf4), as restart(FALSE) does with the last checkpoint's; restart(TRUE)
     //   calls it with the race's start piece. Was func_020052e0.
     void setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_Elem* elem);
     // EVIDENCE: the start countdown: by the race clock (raceHud->raceTime) above 2.0, above 1.0, above 0
-    //   and at 0 it sets byte 4, 4, 5, then 6 of data_027e0bb8->unk_9C's unk_18 to 13 (the others 0) with a sound
+    //   and at 0 it sets byte 4, 4, 5, then 6 of trackScene->unk_9C's unk_18 to 13 (the others 0) with a sound
     //   each step, and at 0 starts the players (0x021201e0) and the race counter. update calls it while
     //   countdownRunning. Was func_020056b0.
     void updateCountdown();

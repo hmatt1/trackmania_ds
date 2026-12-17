@@ -2,7 +2,7 @@
 // .bss is empty in the ROM (0x020ffc54): its copies of three tag tables' s_instance are dropped by the link.
 //
 // Unk_02092da0, one of the three objects behind Unk_02091eb0's interface (src/unk_02091d48.cpp). Its vf0 creates
-// the singletons of a mode (most of them overlay 2's objects), sets them up from data_020ffc58's list and the save
+// the singletons of a mode (most of them overlay 2's objects), sets them up from raceSetup's list and the save
 // tables' record, and starts the screen fade; its vf1 deletes them again and clears three tag tables. The functions
 // come in the reverse of their order here, then the interface's destructor copies and the list's at().
 // Names are placeholders except where the code shows what a thing is.
@@ -27,23 +27,23 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// data_020ffc58's list (src/unk_020ffc58.h): 16-byte entries of a type (0..2), a name's number and two values.
-struct Unk_020ffc58_Entry {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+// raceSetup's list (src/unk_020ffc58.h): 16-byte entries of a type (0..2), a name's number and two values.
+struct RaceSetupPlayer {
+    s32 kind;  // See src/unk_02093890.cpp. Was unk_00.
+    s32 environment;  // See src/unk_02093890.cpp. Was unk_04.
+    s32 carModel;  // See src/unk_02093890.cpp. Was unk_08.
+    s32 ghostIndex;  // See src/unk_02093890.cpp. Was unk_0C.
 };
 
-struct Unk_020ffc58 {
+struct RaceSetup {
     u8 unk_00[4];
-    std::vector<Unk_020ffc58_Entry> unk_04;
-    s32 unk_10;
+    std::vector<RaceSetupPlayer> players;  // See src/unk_02093890.cpp. Was unk_04.
+    s32 mode;  // See src/unk_02093890.cpp. Was unk_10.
     u8 unk_14[0xc];
-    s32 unk_20;
+    s32 environment;  // See src/unk_02093890.cpp. Was unk_20.
 };
 
-extern "C" Unk_020ffc58* data_020ffc58;
+extern "C" RaceSetup* raceSetup;
 
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
 // REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast.
@@ -112,20 +112,20 @@ struct Unk_ov002_0212e670 {
     Unk_ov002_0212e670();
 };
 
-struct Unk_ov002_0212e678 {
+struct TrackPieceCatalog {
     u8 unk_00[0x18];
-    Unk_ov002_0212e678();
-    ~Unk_ov002_0212e678();
-    void func_ov002_02126f50();
+    TrackPieceCatalog();
+    ~TrackPieceCatalog();
+    void clearPieces();
 };
 
-struct Unk_ov002_0212e778 {
+struct TrackLoader {
     u8 unk_000[0x2b4];
-    u32 unk_2B4;
-    u32 unk_2B8;
-    Unk_ov002_0212e778() : unk_2B4(0), unk_2B8(0) {}
+    u32 bitCount;  // See src/unk_ov002_02128c58.cpp. Was unk_2B4.
+    u32 bitPos;  // See src/unk_ov002_02128c58.cpp. Was unk_2B8.
+    TrackLoader() : bitCount(0), bitPos(0) {}
     // REVISIT: declared only so that delete tests the pointer first, as the ROM does (with none, it does not).
-    ~Unk_ov002_0212e778() {}
+    ~TrackLoader() {}
 };
 
 struct VehicleConfig {
@@ -173,10 +173,10 @@ struct Unk_027e0bb0 {
     ~Unk_027e0bb0();
 };
 
-struct Unk_027e0bb8 {
+struct TrackScene {
     u8 unk_00[0x104];
-    Unk_027e0bb8();
-    ~Unk_027e0bb8();
+    TrackScene();
+    ~TrackScene();
 };
 
 // A player: one of the classes derived from the players' base class (src/unk_ov002_02110e00.h).
@@ -196,8 +196,8 @@ extern "C" {
 extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern Unk_ov002_0212e670* data_ov002_0212e670;
-extern Unk_ov002_0212e678* data_ov002_0212e678;
-extern Unk_ov002_0212e778* data_ov002_0212e778;
+extern TrackPieceCatalog* trackPieceCatalog;
+extern TrackLoader* trackLoader;
 extern VehicleConfig* vehicleConfig;
 extern RecordingManager* recordingManager;
 extern Unk_020a79ac* data_020ffca4;
@@ -205,7 +205,7 @@ extern Unk_027e0ba4* data_027e0ba4;
 extern Unk_027e0ba8* data_027e0ba8;
 extern CameraManager* cameraManager;
 extern Unk_027e0bb0* data_027e0bb0;
-extern Unk_027e0bb8* data_027e0bb8;
+extern TrackScene* trackScene;
 
 void func_0203d2a0(Unk_020f35d0* self, u8 enable, fx32 fadeSeconds);
 void func_0203d318(Unk_020f35d0* self, u8 enable);
@@ -214,9 +214,9 @@ void func_0203d350(Unk_020f35d0* self);
 void func_0203d44c(Unk_020f35d0* self, s32 env, s32 horn, s32 arg3);
 // REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes data_020f35d0 here.
 void func_0203d930(Unk_020f35d0* self);
-void func_02093d14(Unk_020ffc58* p);
-const char* func_02094bdc(Unk_020ffc58* p, s32 n);
-void func_02094c14(Unk_020ffc58* p);
+void raceSetupNextShuffledTrack(RaceSetup* p);
+const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
+void raceSetupReset(RaceSetup* p);
 void func_020a7338(Unk_027e0ba4* p, int a, int b);
 void func_020a7518(Unk_027e0ba4* p);
 void func_020a75d0(Unk_020a79ac* p);
@@ -229,12 +229,12 @@ Unk_02092458_Obj* playerManagerAddGhost(PlayerManager* p, BOOL a);
 Unk_02092458_Obj* playerManagerAddNetworkPlayer(PlayerManager* p);
 Unk_02092458_Obj* playerManagerAddLocalPlayer(PlayerManager* p);
 void playerManagerLoadAll(PlayerManager* p);
-void func_ov002_021220d8(Unk_027e0bb8* p);
-void func_ov002_021224f4(Unk_027e0bb8* p);
-void func_ov002_02122338(Unk_027e0bb8* p);
+void trackSceneUnload(TrackScene* p);
+void trackSceneLoad(TrackScene* p);
+void func_ov002_02122338(TrackScene* p);
 }
-static inline void func_ov002_02126f50(Unk_ov002_0212e678* p) {
-    p->func_ov002_02126f50();
+static inline void clearPieces(TrackPieceCatalog* p) {
+    p->clearPieces();
 }
 
 // ---- the unit ----
@@ -271,7 +271,7 @@ void Unk_02092da0::vf0() {
     Unk_02092458_Rec* rec;
     Unk_020dd5c8* g;
     u32 i;
-    Unk_020ffc58* list;
+    RaceSetup* list;
     PlayerManager* players;
     SaveTables* tables;
     data_020f35e0->func_0203e164();
@@ -279,15 +279,15 @@ void Unk_02092da0::vf0() {
     tables = saveTables;
     rec = (Unk_02092458_Rec*)tables->tables[tables->profile * 3].table;
     g = data_020e54c4;
-    list = data_020ffc58;
+    list = raceSetup;
     g->vf2(1);
-    if (list->unk_10 != 7 && list->unk_10 != 6) {
+    if (list->mode != 7 && list->mode != 6) {
         g->vf4(rec->unk_10 == 0);
     }
-    if (list->unk_10 == 3) {
-        func_02094c14(list);
-        list->unk_10 = 3;
-        func_02093d14(list);
+    if (list->mode == 3) {
+        raceSetupReset(list);
+        list->mode = 3;
+        raceSetupNextShuffledTrack(list);
     }
     g->vf25(0);
     g->vf26(0);
@@ -301,10 +301,10 @@ void Unk_02092da0::vf0() {
     func_0203d324(data_020f35d0, rec->unk_25, 0, 0);
     func_0203d318(data_020f35d0, rec->unk_27);
     func_0203d930(data_020f35d0);
-    data_020f35e0->func_0203e19c(TRUE, list->unk_20 + 1, 1);
+    data_020f35e0->func_0203e19c(TRUE, list->environment + 1, 1);
     func_0208a728(data_020ffbe0, 2);
-    if (data_ov002_0212e778 == 0) {
-        data_ov002_0212e778 = new Unk_ov002_0212e778();
+    if (trackLoader == 0) {
+        trackLoader = new TrackLoader();
     }
     if (data_027e0ba4 == 0) {
         data_027e0ba4 = new Unk_027e0ba4();
@@ -333,16 +333,16 @@ void Unk_02092da0::vf0() {
     if (data_ov002_0212e518 == 0) {
         data_ov002_0212e518 = new Unk_ov002_0212e518();
     }
-    if (data_027e0bb8 == 0) {
-        data_027e0bb8 = new Unk_027e0bb8();
+    if (trackScene == 0) {
+        trackScene = new TrackScene();
     }
-    if (data_ov002_0212e678 == 0) {
-        data_ov002_0212e678 = new Unk_ov002_0212e678();
+    if (trackPieceCatalog == 0) {
+        trackPieceCatalog = new TrackPieceCatalog();
     }
     if (recordingManager == 0) {
         recordingManager = new RecordingManager();
     }
-    if (list->unk_10 != 2 && list->unk_10 != 4 && list->unk_10 != 5) {
+    if (list->mode != 2 && list->mode != 4 && list->mode != 5) {
         recordingManager->func_0209d984();
     }
     if (playerManager == 0) {
@@ -350,34 +350,34 @@ void Unk_02092da0::vf0() {
     }
     players = playerManager;
     last = 0;
-    for (i = 0; i < list->unk_04.size(); i++) {
-        Unk_020ffc58_Entry& e = list->unk_04.at(i);
-        switch (e.unk_00) {
+    for (i = 0; i < list->players.size(); i++) {
+        RaceSetupPlayer& e = list->players.at(i);
+        switch (e.kind) {
         case 0: {
             Unk_02092458_Obj* o = playerManagerAddLocalPlayer(players);
-            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
-            last = e.unk_08;
+            last = e.carModel;
             break;
         }
         case 1: {
-            Unk_02092458_Obj* o = playerManagerAddGhost(players, e.unk_0C == -1 ? TRUE : FALSE);
-            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            Unk_02092458_Obj* o = playerManagerAddGhost(players, e.ghostIndex == -1 ? TRUE : FALSE);
+            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
-            o->unk_D0 = e.unk_0C;
+            o->unk_D0 = e.ghostIndex;
             break;
         }
         case 2: {
             Unk_02092458_Obj* o = playerManagerAddNetworkPlayer(players);
-            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
             o->func_ov002_02110d34("");
             break;
         }
         }
     }
     s32 horn = last % 8;
-    s32 env = list->unk_20;
-    if (list->unk_10 == 6) {
+    s32 env = list->environment;
+    if (list->mode == 6) {
         switch (env) {
         case 0:
             env = 3;
@@ -401,14 +401,14 @@ void Unk_02092da0::vf0() {
     }
     func_0203d44c(data_020f35d0, env, horn, mode);
     data_ov002_0212e518->unk_44 = 0;
-    func_ov002_021224f4(data_027e0bb8);
+    trackSceneLoad(trackScene);
     func_ov002_0211e7ac(data_027e0bb0);
     playerManagerLoadAll(playerManager);
     g->vf52(Unk_020069b8_T<Unk_020f35f0>("particles/spray"), 0);
     g->vf52(Unk_020069b8_T<Unk_020f35f0>("particles/finesmoke"), 0);
     g->vf52(Unk_020069b8_T<Unk_020f35f0>("network/font"), 0);
     g->vf52(Unk_020069b8_T<Unk_020f35f0>("hud/backing"), 0);
-    func_ov002_02122338(data_027e0bb8);
+    func_ov002_02122338(trackScene);
     if (raceTrack == 0) {
         raceTrack = new RaceTrack();
     }
@@ -465,14 +465,14 @@ void Unk_02092da0::vf1() {
     data_027e0ba4 = 0;
     delete recordingManager;
     recordingManager = 0;
-    func_ov002_02126f50(data_ov002_0212e678);
-    delete data_ov002_0212e678;
-    data_ov002_0212e678 = 0;
-    func_ov002_021220d8(data_027e0bb8);
-    delete data_027e0bb8;
-    data_027e0bb8 = 0;
-    delete data_ov002_0212e778;
-    data_ov002_0212e778 = 0;
+    clearPieces(trackPieceCatalog);
+    delete trackPieceCatalog;
+    trackPieceCatalog = 0;
+    trackSceneUnload(trackScene);
+    delete trackScene;
+    trackScene = 0;
+    delete trackLoader;
+    trackLoader = 0;
     func_0208a6e0(data_020ffbe0);
     func_0203d350(data_020f35d0);
     delete playerManager;

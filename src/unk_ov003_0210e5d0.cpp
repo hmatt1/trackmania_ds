@@ -2,7 +2,7 @@
 // 0x02121c2c..0x02121c30 (.ctor), 0x02126e40..0x02126e60 (.bss): one translation unit, Thumb code.
 //
 // The vehicle select: VehicleSelectScreen (index 0x8f), derived from the car viewer CarViewerScreen
-// (src/unk_ov003_0210e594.h). vf3 lists the three cars (data_020ffc58's names), sets the backgrounds and the cells, and
+// (src/unk_ov003_0210e594.h). vf3 lists the three cars (raceSetup's names), sets the backgrounds and the cells, and
 // makes the trees: the buttons, the left and right arrows, the car's name and its colour ("%d/%d" of 16) and, in the
 // second tree, the colour of each car; then shows the car chosen. vf4 changes the car (keys 1004/1005) or its colour
 // (1008/1009, skipping colours isSkinLocked refuses), keeps the colours (1001) and leaves (1000, 1001), and turns the
@@ -48,7 +48,7 @@ extern Unk_020ffcac* data_020ffcac;
 extern Unk_027e0bfc* data_027e0bfc;
 
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
-const char* func_02094bdc(Unk_020ffc58* p, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 void func_020af874(Unk_020b00a4* p, u32 i, s32 v);
 s32 func_020af8a8(Unk_020b00a4* p, u32 i);
 u8 isSkinLocked(Progression* p, s32 a, s32 b);
@@ -186,9 +186,9 @@ void VehicleSelectScreen::enter(int arg) {
     unk_64 = 0;
     unk_68 = 0;
     unk_6C = 0;
-    unk_40.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 0)));
-    unk_40.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 1)));
-    unk_40.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 2)));
+    unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
+    unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
+    unk_40.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
     CarViewerScreen::enter(arg);

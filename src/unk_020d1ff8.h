@@ -10,7 +10,7 @@
 #include "unk_02077390.h"
 
 struct PuzzleMode;
-struct Unk_0210a098;
+struct TrackPiece;
 
 struct Unk_0209d25c_128 : Unk_02077374_Sys {
     PuzzleMode* unk_14;  // the owner
@@ -28,7 +28,7 @@ struct Unk_0209d25c_128 : Unk_02077374_Sys {
     virtual void vf3(VecFx32* right, VecFx32* up);
 
     void func_020d290c();
-    void func_020d261c(Unk_0210a098* p);
+    void func_020d261c(TrackPiece* p);
     void func_020d24e0(BOOL top);
     void func_020d2288();
     void func_020d20c4();

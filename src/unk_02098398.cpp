@@ -73,7 +73,7 @@ void Unk_020986b8::enter(int arg) {
         unk_10 = 1;
         u16 size = 0;
         s32 error;
-        void* src = data_020ffdc8->func_020d18e8(data_020ffc58->unk_2C, &size, &error);
+        void* src = data_020ffdc8->func_020d18e8(raceSetup->trackNumber, &size, &error);
         if (error) {
             data_020f35d0->unk_2C[1] = 1;
             func_0203d350(data_020f35d0);

@@ -1,10 +1,10 @@
 // Overlay 2, 0x02120bf4..0x021231bc (.text), 0x0212b76c..0x0212b784 (.rodata), 0x0212db24..0x0212dc8c (.data),
-// DTCM .bss 0x027e0bb8 (data_027e0bb8): one translation unit, mixed ARM & Thumb. The Thumb __sinit at 0x0212c6f8 (.ctor 0x0212c734, .bss
+// DTCM .bss 0x027e0bb8 (trackScene): one translation unit, mixed ARM & Thumb. The Thumb __sinit at 0x0212c6f8 (.ctor 0x0212c734, .bss
 // 0x0212e668..0x0212e670: two u16, 0x1922 and 0x4b66, that nothing in .text reads) is not this file's: its
 // template copies are ARM, so the file ends in ARM and its __sinit would be ARM too (every template copy and
 // the __sinit take the mode at the end of the file). It is left to a gap object.
 //
-// Unk_027e0bb8: track/environment config & scene manager (skybox, backdrop,
+// TrackScene: track/environment config & scene manager (skybox, backdrop,
 // lighting, fog, ground plane, particle system, surface tables).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -28,9 +28,9 @@ struct Unk_020f57b8 { typedef Unk_020f35f0 Tag; };
 
 extern "C" {
 extern Unk_020fbef4 data_020ff974;
-extern const char* func_02094c00(Unk_020ffc58* p);
-extern const char* func_02094bc8(Unk_020ffc58* p);
-extern const char* func_02094bec(Unk_020ffc58* p);
+extern const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
+extern const char* raceSetupGetTimeOfDayName(RaceSetup* p);
+extern const char* raceSetupGetGroundName(RaceSetup* p);
 extern void func_02057654(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 extern void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key);
 }
@@ -49,11 +49,11 @@ struct Unk_0209f5b8 : Unk_02077374_Sys {
     virtual void vf0(u32 frame);
 };
 
-struct Unk_ov002_0212e678 {
-    void func_ov002_02126a44(const char* envName);
-    void func_ov002_02126bc0(const char* envName);
+struct TrackPieceCatalog {
+    void loadLayout(const char* envName);
+    void loadPieceData(const char* envName);
 };
-extern "C" Unk_ov002_0212e678* data_ov002_0212e678;
+extern "C" TrackPieceCatalog* trackPieceCatalog;
 
 struct RaceTrack {
     u8 unk_00[0x24a4];
@@ -166,7 +166,7 @@ struct Unk_027e0bb8_Vec {
 // __vec_deleter<unsigned long> (msl_thread.o). An enum gives the copies their own names and the same code.
 enum Unk_027e0bb8_E04 { UNK_027E0BB8_E04_MAX = 0x7fffffff };
 
-// REVISIT: the name only. The ROM's array constructor/destructor pointers for unk_B0 are main's
+// REVISIT: the name only. The ROM's array constructor/destructor pointers for backdrop are main's
 // _ZN12Unk_02005a3cD1Ev (0x02005a3c, src/unk_020052cc.cpp) and a Thumb default constructor at 0x0210e4f4, so the four
 // visuals' counted pointer is a class with the name unk_020052cc.cpp gives it; its body is Unk_0203fb84_T's.
 struct Unk_02005a3c {
@@ -203,8 +203,12 @@ struct Unk_02005a3c {
     operator elVisual3d*() const { return ptr; }
 };
 
-struct Unk_027e0bb8 {
-    Unk_0203fb84_T<elVisual3d> unk_00;
+// EVIDENCE: builds and runs the track's surroundings: its lighting from "config/tracks" (tracks["<env>_<tod>"]),
+//   the sky "Sky/%s/sky_%s", the ground's particles "misc/%s/%s", the ground plane, the "Tracks/%s/textureBatch",
+//   the piece catalog of the environment and four backdrop models (StadiumSide/StadiumScreen, dunes, hills).
+//   Unk_02092da0::vf0 makes it and calls trackSceneLoad. Was Unk_027e0bb8.
+struct TrackScene {
+    Unk_0203fb84_T<elVisual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
     std::vector<Unk_027e0bb8_E04> unk_04;
     std::vector<u32> unk_10;
     Unk_020dd464_7B8 unk_1C;
@@ -216,45 +220,46 @@ struct Unk_027e0bb8 {
     Unk_020dd464_7B8 unk_7C;
     Unk_020dd464_7B8 unk_8C;
     Unk_0203fb84_T<Unk_027e0bb8_9C> unk_9C;
-    Unk_0203fb84_T<elVisualParticle> unk_A0;
+    Unk_0203fb84_T<elVisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
     Unk_027e0bb8_Vec unk_A4;
-    Unk_02005a3c unk_B0[4];
-    Unk_0203fb84_T<Unk_020de838> unk_C0;
+    Unk_02005a3c backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
+    Unk_0203fb84_T<Unk_020de838> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
     MtxFx43 unk_C4;
-    fx32 unk_F4;
-    fx32 unk_F8;
-    u32 unk_FC;
+    fx32 skyAngle;  // EVIDENCE: the sky's Y turn; trackSceneUpdateSky adds skySpinSpeed and wraps at 0x6488 (2 pi). Was unk_F4.
+    fx32 skySpinSpeed;  // EVIDENCE: config/tracks entry's 25th number * 0x29, added to skyAngle each frame. Was unk_F8.
+    u32 unk_FC;  // NOTE: random 0..2 in modes 1 and 8; picks "balloon"/"balloonF"/"balloonFB" piece models
     Unk_020069b8_T<Unk_020e54cc> unk_100;
 
-    Unk_027e0bb8();
-    ~Unk_027e0bb8();
+    TrackScene();
+    ~TrackScene();
 };
 
 // Unused surface names in .data (0x0212db40..0x0212db98).
-// REVISIT: a stand-in that puts the names in the string pool; the link drops the array. With data_027e0bb8 defined
+// REVISIT: a stand-in that puts the names in the string pool; the link drops the array. With trackScene defined
 // after it, one array of twelve gives the ROM's order of the three 8-byte name tables in .rodata (0x0212b76c
 // stadium, 0x0212b774 desert, 0x0212b77c rally): the size sort's order of equal-size items depends on every item of
-// the batch (docs/2026-11-30_mwcc_compiler_behaviour.md, "Order of data"). Before data_027e0bb8 was defined here,
+// the batch (docs/2026-11-30_mwcc_compiler_behaviour.md, "Order of data"). Before trackScene was defined here,
 // two arrays of six did it.
 static const char* const s_surfaceNames[] = {
     "Tarmac", "Grass", "Gravel", "Sand", "Rumble", "Dirt",
     "Wood", "SpeedBoost", "SpeedTrap", "LoopDeLoop", "HalfLoop", "Stone"
 };
 
-// The one Unk_027e0bb8 (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// The one TrackScene (src/unk_02091efc.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown.
 #include <nitro/dtcm_begin.h>
-Unk_027e0bb8* data_027e0bb8;
+// EVIDENCE: the one TrackScene. Was data_027e0bb8.
+TrackScene* trackScene;
 #include <nitro/dtcm_end.h>
 
 
-extern "C" void func_ov002_02120fa8(Unk_027e0bb8* self);
-extern "C" void func_ov002_02121a80(Unk_027e0bb8* self);
-extern "C" void func_ov002_02121774(Unk_027e0bb8* self);
-extern "C" void func_ov002_0212145c(Unk_027e0bb8* self);
-extern "C" void func_ov002_02121d94(Unk_027e0bb8* self, const VecFx32* pos);
-extern "C" void func_ov002_0212233c(Unk_027e0bb8* self);
+extern "C" void trackSceneLoadConfig(TrackScene* self);
+extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self);
+extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self);
+extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self);
+extern "C" void trackSceneUpdateSky(TrackScene* self, const VecFx32* pos);
+extern "C" void trackSceneSetLights(TrackScene* self);
 
 static inline int Unk_radToIdx(fx32 rad) {
     bool neg = rad < 0;
@@ -279,24 +284,25 @@ static inline MtxFx43* mtxOf(elVisual3d* v) {
 }
 
 
-Unk_027e0bb8::Unk_027e0bb8()
+// EVIDENCE: see the class. Was Unk_027e0bb8::Unk_027e0bb8.
+TrackScene::TrackScene()
     : unk_1C(0xe14, 0xd9a, 0xfd7, FX32_ONE),
       unk_2C(0xe14, 0xd9a, 0xfd7, FX32_ONE),
       unk_3C(0xe14, 0xd9a, 0xfd7, FX32_ONE),
       unk_4C(0xe14, 0xd9a, 0xfd7, FX32_ONE),
-      unk_A0(0),
+      groundParticles(0),
       unk_A4(0, FX32_ONE, 0),
-      unk_F4(0),
-      unk_F8(1),
+      skyAngle(0),
+      skySpinSpeed(1),
       unk_FC(0) {
     MTX_Identity43(&unk_C4);
-    func_ov002_02120fa8(this);
+    trackSceneLoadConfig(this);
 }
 
-Unk_027e0bb8::~Unk_027e0bb8() {
+TrackScene::~TrackScene() {
 }
 
-extern "C" s32 func_ov002_02122b50(Unk_027e0bb8* self, u32 idx) {
+extern "C" s32 func_ov002_02122b50(TrackScene* self, u32 idx) {
     u32 sz = self->unk_10.size();
     if (sz == 0) {
         return 0;
@@ -317,18 +323,21 @@ extern "C" s32 func_ov002_02122b50(Unk_027e0bb8* self, u32 idx) {
     return val;
 }
 
-extern "C" void func_ov002_021224f4(Unk_027e0bb8* self) {
-    Unk_020ffc58* cfg = data_020ffc58;
+// EVIDENCE: loads the sky, the ground particles, the lights, the ground plane, the texture batch, the piece catalog
+//   (loadLayout, loadPieceData) and the environment's backdrop (src/unk_02091efc.cpp, starting a race). Was
+//   func_ov002_021224f4.
+extern "C" void trackSceneLoad(TrackScene* self) {
+    RaceSetup* cfg = raceSetup;
     Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
     Unk_020dd5c8* gfx = data_020e54c4;
 
     char buf[128];
-    snprintf(buf, sizeof(buf), "Sky/%s/sky_%s", func_02094c00(cfg), func_02094bc8(cfg));
-    self->unk_00 = new (data_020f56f4) elVisual3d();
-    ShopBlockListScreen::func_020cff7c(self->unk_00, Unk_020069b8_T<Unk_020f35f0>(buf));
-    self->unk_00->unk_08 = 11;
-    *(Unk_027e0bb8_Vec*)&self->unk_00->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
-    layer->func_02057ba4(self->unk_00);
+    snprintf(buf, sizeof(buf), "Sky/%s/sky_%s", raceSetupGetEnvironmentShortName(cfg), raceSetupGetTimeOfDayName(cfg));
+    self->sky = new (data_020f56f4) elVisual3d();
+    ShopBlockListScreen::func_020cff7c(self->sky, Unk_020069b8_T<Unk_020f35f0>(buf));
+    self->sky->unk_08 = 11;
+    *(Unk_027e0bb8_Vec*)&self->sky->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
+    layer->func_02057ba4(self->sky);
     gfx->vf33(Unk_020069b8_T<Unk_020f35f0>(buf), FALSE);
     gfx->vf52(Unk_020069b8_T<Unk_020f35f0>(buf), 0);
 
@@ -339,47 +348,47 @@ extern "C" void func_ov002_021224f4(Unk_027e0bb8* self) {
         self->unk_04[i] = (Unk_027e0bb8_E04)i;
     }
 
-    snprintf(buf, sizeof(buf), "misc/%s/%s", func_02094bec(cfg), func_02094bec(cfg));
+    snprintf(buf, sizeof(buf), "misc/%s/%s", raceSetupGetGroundName(cfg), raceSetupGetGroundName(cfg));
     Unk_0203fb84_T<Unk_02077374_Sys> sim(new Unk_0209f5b8(buf));
-    self->unk_A0 = new elVisualParticle();
-    setParticleSys(self->unk_A0, sim);
-    func_ov002_0210af48(self->unk_A0, Unk_020069b8_T<Unk_020f35f0>(buf));
-    *(Unk_027e0bb8_Vec*)&self->unk_A0->unk_28 = Unk_027e0bb8_Vec(FX32_ONE, FX32_ONE, FX32_ONE);
-    self->unk_A0->unk_10 = 1;
-    self->unk_A0->unk_08 = 4;
-    self->unk_A0->unk_34 = 1;
-    gfx->vf33(self->unk_A0->unk_14, FALSE);
-    gfx->vf52(self->unk_A0->unk_14, 0);
-    data_020f35e0->func_0203dc64(0)->func_02057ba4(self->unk_A0);
+    self->groundParticles = new elVisualParticle();
+    setParticleSys(self->groundParticles, sim);
+    func_ov002_0210af48(self->groundParticles, Unk_020069b8_T<Unk_020f35f0>(buf));
+    *(Unk_027e0bb8_Vec*)&self->groundParticles->unk_28 = Unk_027e0bb8_Vec(FX32_ONE, FX32_ONE, FX32_ONE);
+    self->groundParticles->unk_10 = 1;
+    self->groundParticles->unk_08 = 4;
+    self->groundParticles->unk_34 = 1;
+    gfx->vf33(self->groundParticles->unk_14, FALSE);
+    gfx->vf52(self->groundParticles->unk_14, 0);
+    data_020f35e0->func_0203dc64(0)->func_02057ba4(self->groundParticles);
     data_020f35e0->func_0203dc64(0)->func_020578f0();
 
-    func_ov002_0212233c(self);
+    trackSceneSetLights(self);
 
     Unk_027e0bb8_Vec normal(0, FX32_ONE, 0);
-    if (cfg->unk_20 == 0) {
-        self->unk_C0 = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 1);
-    } else if (cfg->unk_20 == 1) {
-        self->unk_C0 = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 3);
+    if (cfg->environment == 0) {
+        self->groundCollision = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 1);
+    } else if (cfg->environment == 1) {
+        self->groundCollision = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 3);
     } else {
-        self->unk_C0 = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 1);
+        self->groundCollision = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 1);
     }
-    Unk_020dec44_T<Unk_020debe8>::s_instance->vf13(self->unk_C0);
+    Unk_020dec44_T<Unk_020debe8>::s_instance->vf13(self->groundCollision);
 
-    snprintf(buf, sizeof(buf), "Tracks/%s/textureBatch", func_02094c00(cfg));
+    snprintf(buf, sizeof(buf), "Tracks/%s/textureBatch", raceSetupGetEnvironmentShortName(cfg));
     gfx->vf33(Unk_020069b8_T<Unk_020f35f0>(buf), FALSE);
     gfx->vf52(Unk_020069b8_T<Unk_020f35f0>(buf), 1);
 
-    Unk_ov002_0212e678* pieces = data_ov002_0212e678;
-    pieces->func_ov002_02126a44(func_02094c00(cfg));
-    pieces = data_ov002_0212e678;
-    pieces->func_ov002_02126bc0(func_02094c00(cfg));
+    TrackPieceCatalog* pieces = trackPieceCatalog;
+    pieces->loadLayout(raceSetupGetEnvironmentShortName(cfg));
+    pieces = trackPieceCatalog;
+    pieces->loadPieceData(raceSetupGetEnvironmentShortName(cfg));
 
-    if (cfg->unk_20 == 0) {
-        func_ov002_02121a80(self);
-    } else if (cfg->unk_20 == 1) {
-        func_ov002_02121774(self);
+    if (cfg->environment == 0) {
+        trackSceneCreateStadiumBackdrop(self);
+    } else if (cfg->environment == 1) {
+        trackSceneCreateDesertBackdrop(self);
     } else {
-        func_ov002_0212145c(self);
+        trackSceneCreateRallyBackdrop(self);
     }
 
     Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
@@ -387,7 +396,9 @@ extern "C" void func_ov002_021224f4(Unk_027e0bb8* self) {
     cam->unk_08 = FX32_ONE;
 }
 
-extern "C" void func_ov002_0212233c(Unk_027e0bb8* self) {
+// EVIDENCE: sets the four lights' directions and the colours read from config/tracks (gfx vf10/vf48/vf49). Was
+//   func_ov002_0212233c.
+extern "C" void trackSceneSetLights(TrackScene* self) {
     Unk_020dd5c8* gfx = data_020e54c4;
 
     Unk_027e0bb8_Vec dir0(-0xfff, -0x13ff, 0);
@@ -405,44 +416,47 @@ extern "C" void func_ov002_0212233c(Unk_027e0bb8* self) {
     gfx->vf49(1, self->unk_1C, 1, 0x60);
 }
 
-extern "C" void func_ov002_02122338(Unk_027e0bb8*) {
+extern "C" void func_ov002_02122338(TrackScene*) {
 }
 
-extern "C" void func_ov002_021220d8(Unk_027e0bb8* self) {
+// EVIDENCE: removes what trackSceneLoad added (sky, particles, ground plane, backdrop). Was func_ov002_021220d8.
+extern "C" void trackSceneUnload(TrackScene* self) {
     std::vector<Unk_027e0bb8_E04> empty0;
     self->unk_04.swap(empty0);
     std::vector<u32> empty1;
     self->unk_10.swap(empty1);
 
     Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
-    layer->func_02057a10(self->unk_00);
-    self->unk_00 = 0;
+    layer->func_02057a10(self->sky);
+    self->sky = 0;
 
-    if (self->unk_A0 != 0) {
-        data_020f35e0->func_0203dc64(0)->func_02057a10(self->unk_A0);
-        self->unk_A0 = 0;
+    if (self->groundParticles != 0) {
+        data_020f35e0->func_0203dc64(0)->func_02057a10(self->groundParticles);
+        self->groundParticles = 0;
     }
 
-    if (self->unk_C0 != 0) {
-        Unk_020dec44_T<Unk_020debe8>::s_instance->vf14(self->unk_C0);
+    if (self->groundCollision != 0) {
+        Unk_020dec44_T<Unk_020debe8>::s_instance->vf14(self->groundCollision);
     }
-    self->unk_C0 = 0;
+    self->groundCollision = 0;
 
     for (int i = 0; i < 4; i++) {
-        if (self->unk_B0[i] != 0) {
-            data_020f35e0->func_0203dc64(0)->func_02057a10(self->unk_B0[i]);
+        if (self->backdrop[i] != 0) {
+            data_020f35e0->func_0203dc64(0)->func_02057a10(self->backdrop[i]);
         }
-        self->unk_B0[i] = 0;
+        self->backdrop[i] = 0;
     }
 }
 
 
 #include <nitro/code32.h>
 
-extern "C" void func_ov002_02121ee4(Unk_027e0bb8* self) {
+// EVIDENCE: per frame (src/unk_01fffa74.cpp, RaceTrack): moves the sky with the camera and turns two lights to
+//   the camera's direction. Was func_ov002_02121ee4.
+extern "C" void trackSceneUpdate(TrackScene* self) {
     Unk_020dd5c8* gfx = data_020e54c4;
     Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
-    func_ov002_02121d94(self, (const VecFx32*)&cam->unk_28.m[3]);
+    trackSceneUpdateSky(self, (const VecFx32*)&cam->unk_28.m[3]);
 
     Unk_027e0bb8_Vec dir(cam->unk_28._20, 0, cam->unk_28._22);
     dir.normalize();
@@ -456,17 +470,20 @@ extern "C" void func_ov002_02121ee4(Unk_027e0bb8* self) {
     gfx->vf10(2, (const VecFx32*)&l2, &Unk_020dd464_7B8(0x68f, 0x68f, 0x68f, 0x68f));
 }
 
-extern "C" void func_ov002_02121d94(Unk_027e0bb8* self, const VecFx32* pos) {
-    self->unk_F4 += self->unk_F8;
-    if (self->unk_F4 >= 0x6488) {
-        self->unk_F4 = 0;
+// EVIDENCE: turns the sky by skySpinSpeed and puts it at pos (at height 0). Was func_ov002_02121d94.
+extern "C" void trackSceneUpdateSky(TrackScene* self, const VecFx32* pos) {
+    self->skyAngle += self->skySpinSpeed;
+    if (self->skyAngle >= 0x6488) {
+        self->skyAngle = 0;
     }
-    rotY43(self->unk_F4, mtxOf(self->unk_00));
-    *(Unk_027e0bb8_Vec*)&self->unk_00->unk_20._30 = *pos;
-    self->unk_00->unk_20._31 = 0;
+    rotY43(self->skyAngle, mtxOf(self->sky));
+    *(Unk_027e0bb8_Vec*)&self->sky->unk_20._30 = *pos;
+    self->sky->unk_20._31 = 0;
 }
 
-extern "C" void func_ov002_02121a80(Unk_027e0bb8* self) {
+// EVIDENCE: places "tracks/sta/StadiumSide" and "tracks/sta/StadiumScreen" around the track (environment 0). Was
+//   func_ov002_02121a80.
+extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
     const char* names[2] = { "tracks/sta/StadiumSide", "tracks/sta/StadiumScreen" };
     Unk_027e0bb8_Vec offsets[4] = {
         Unk_027e0bb8_Vec( 0x1e0000, 0, 0),
@@ -475,20 +492,22 @@ extern "C" void func_ov002_02121a80(Unk_027e0bb8* self) {
         Unk_027e0bb8_Vec(0, 0,  0x1d8000)
     };
     for (int i = 0; i < 4; i++) {
-        self->unk_B0[i] = new (data_020f56f4) elVisual3d();
-        ShopBlockListScreen::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
-        self->unk_B0[i]->unk_08 = 21;
+        self->backdrop[i] = new (data_020f56f4) elVisual3d();
+        ShopBlockListScreen::func_020cff7c(self->backdrop[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
-            rotY43(0x3244, mtxOf(self->unk_B0[i]));
+            rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->unk_B0[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
-        self->unk_B0[i]->unk_86_5 = 0;
-        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->unk_B0[i]);
-        data_020e54c4->vf33(self->unk_B0[i]->unk_1C, FALSE);
+        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        self->backdrop[i]->unk_86_5 = 0;
+        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
+        data_020e54c4->vf33(self->backdrop[i]->unk_1C, FALSE);
     }
 }
 
-extern "C" void func_ov002_02121774(Unk_027e0bb8* self) {
+// EVIDENCE: places "misc/desertsand/lg_dune" and "sm_dune" around the track (environment 1). Was
+//   func_ov002_02121774.
+extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
     const char* names[2] = { "misc/desertsand/lg_dune", "misc/desertsand/sm_dune" };
     Unk_027e0bb8_Vec offsets[4] = {
         Unk_027e0bb8_Vec( 0x271000, 0, 0),
@@ -497,20 +516,22 @@ extern "C" void func_ov002_02121774(Unk_027e0bb8* self) {
         Unk_027e0bb8_Vec(0, 0,  0x271000)
     };
     for (int i = 0; i < 4; i++) {
-        self->unk_B0[i] = new (data_020f56f4) elVisual3d();
-        ShopBlockListScreen::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
-        self->unk_B0[i]->unk_08 = 21;
+        self->backdrop[i] = new (data_020f56f4) elVisual3d();
+        ShopBlockListScreen::func_020cff7c(self->backdrop[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
-            rotY43(0x3244, mtxOf(self->unk_B0[i]));
+            rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->unk_B0[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
-        self->unk_B0[i]->unk_86_5 = 0;
-        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->unk_B0[i]);
-        data_020e54c4->vf33(self->unk_B0[i]->unk_1C, FALSE);
+        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        self->backdrop[i]->unk_86_5 = 0;
+        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
+        data_020e54c4->vf33(self->backdrop[i]->unk_1C, FALSE);
     }
 }
 
-extern "C" void func_ov002_0212145c(Unk_027e0bb8* self) {
+// EVIDENCE: places "misc/rallygrass/bighill" and "smallhill" around the track (environment 2). Was
+//   func_ov002_0212145c.
+extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
     const char* names[2] = { "misc/rallygrass/bighill", "misc/rallygrass/smallhill" };
     Unk_027e0bb8_Vec offsets[4] = {
         Unk_027e0bb8_Vec( 0x24e000, 0, 0),
@@ -519,23 +540,25 @@ extern "C" void func_ov002_0212145c(Unk_027e0bb8* self) {
         Unk_027e0bb8_Vec(0, 0,  0x244000)
     };
     for (int i = 0; i < 4; i++) {
-        self->unk_B0[i] = new (data_020f56f4) elVisual3d();
-        ShopBlockListScreen::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
-        self->unk_B0[i]->unk_08 = 21;
+        self->backdrop[i] = new (data_020f56f4) elVisual3d();
+        ShopBlockListScreen::func_020cff7c(self->backdrop[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
-            rotY43(0x3244, mtxOf(self->unk_B0[i]));
+            rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->unk_B0[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
-        self->unk_B0[i]->unk_86_5 = 0;
-        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->unk_B0[i]);
-        data_020e54c4->vf33(self->unk_B0[i]->unk_1C, FALSE);
+        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        self->backdrop[i]->unk_86_5 = 0;
+        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
+        data_020e54c4->vf33(self->backdrop[i]->unk_1C, FALSE);
     }
 }
 
-extern "C" void func_ov002_02120fa8(Unk_027e0bb8* self) {
-    Unk_020ffc58* cfg = data_020ffc58;
-    const char* env = func_02094c00(cfg);
-    const char* tod = func_02094bc8(data_020ffc58);
+// EVIDENCE: reads "config/tracks" table "tracks", entry "<env>_<tod>": eight colours and the sky's turn. Was
+//   func_ov002_02120fa8.
+extern "C" void trackSceneLoadConfig(TrackScene* self) {
+    RaceSetup* cfg = raceSetup;
+    const char* env = raceSetupGetEnvironmentShortName(cfg);
+    const char* tod = raceSetupGetTimeOfDayName(raceSetup);
     char trackName[128];
     snprintf(trackName, sizeof(trackName), "%s_%s", env, tod);
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_020069b8_T<Unk_020f3608>("config/tracks"));
@@ -568,17 +591,17 @@ extern "C" void func_ov002_02120fa8(Unk_027e0bb8* self) {
                 self->unk_8C.unk_00 = val.getNumber(21);
                 self->unk_8C.unk_04 = val.getNumber(22);
                 self->unk_8C.unk_08 = val.getNumber(23);
-                self->unk_F8 = FX_Mul(val.getNumber(24), 0x29);
-                self->unk_F4 = val.getNumber(25);
+                self->skySpinSpeed = FX_Mul(val.getNumber(24), 0x29);
+                self->skyAngle = val.getNumber(25);
             }
         }
     }
-    if (cfg->unk_10 == 1 || cfg->unk_10 == 8) {
+    if (cfg->mode == 1 || cfg->mode == 8) {
         self->unk_FC = (u32)data_020f35e0->unk_20.func_0205d2ac() % 3;
     }
 }
 
-extern "C" void func_ov002_02120d64(Unk_027e0bb8* self, Unk_027e0bb8_9C* q) {
+extern "C" void func_ov002_02120d64(TrackScene* self, Unk_027e0bb8_9C* q) {
     self->unk_9C = q;
     if (self->unk_9C != 0) {
         if (self->unk_9C->unk_18 == 0) {
@@ -595,7 +618,9 @@ extern "C" void func_ov002_02120d64(Unk_027e0bb8* self, Unk_027e0bb8_9C* q) {
     }
 }
 
-extern "C" void func_ov002_02120bf4(Unk_027e0bb8* self, VecFx32* a, VecFx32* b) {
+// NOTE: puts unk_C4 at the ground below a (a ray down through the collision world) looking along b; called with
+//   the respawn position/direction (src/unk_020052cc.cpp).
+extern "C" void func_ov002_02120bf4(TrackScene* self, VecFx32* a, VecFx32* b) {
     Unk_027e0bb8_Vec pos(*a);
     Unk_0205d438_Seg seg;
     seg.unk_00.x = a->x;

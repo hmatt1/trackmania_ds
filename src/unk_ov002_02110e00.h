@@ -61,7 +61,7 @@ struct Player {
     //   puts the car at the start. update (9): the manager's 0x02120084 calls it on every player every frame
     //   (updateRace). setFinishTime (10): stores finishTime (& ~0x1f). isInAir (11): the local player returns
     //   CarPhysics framesInAir != 0; the camera (cameraManagerUpdate) is passed it. placeAtStart (12): copies the start
-    //   matrix (data_027e0bb8->unk_C4) to the car. Were vf2, vf3, vf5, vf8, vf9, vf10, vf11, vf12.
+    //   matrix (trackScene->unk_C4) to the car. Were vf2, vf3, vf5, vf8, vf9, vf10, vf11, vf12.
     virtual void load();
     virtual void unload();
     virtual void vf4(u8 a);  // a byte: the overlay passes it on without masking it
@@ -80,7 +80,7 @@ struct Player {
     void placeCar(const MtxFx43* m);
     void func_ov002_02110d34(const char* name);
     // EVIDENCE: sets vehicleName and unk_08; src/unk_02091efc.cpp passes the race entry's vehicle name
-    //   (func_02094bdc). Was func_ov002_02110d44.
+    //   (raceSetupGetEnvironmentName). Was func_ov002_02110d44.
     void setVehicle(const Unk_020069b8& name, s32 b);
 };
 

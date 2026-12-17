@@ -59,9 +59,9 @@ void getPuzzleMedalTargets(Progression* t, s32* a, s32* b, s32* c, s32 mode, s32
 void getPlatformMedalTargets(Progression* t, u32* a, u32* b, u32* c, s32 mode, s32 x, s32 y);
 
 // the names of the environments, difficulties and ghosts (src/unk_02093890.cpp)
-const char* func_02094b80(s32 n);
-const char* func_02094ba4(Unk_020ffc58* p, s32 n);
-const char* func_02094b90(Unk_020ffc58* p, s32 n);
+const char* getEnvironmentShortNameOf(s32 n);
+const char* raceSetupGetDifficultyNameOf(RaceSetup* p, s32 n);
+const char* raceSetupGetMedalName(RaceSetup* p, s32 n);
 
 // data_027e0c00's functions (overlay 3, ARM)
 void func_ov003_0211bcf8(Unk_027e0c00* o, s32 v);
@@ -197,12 +197,12 @@ ChallengeSelectScreen::ChallengeSelectScreen(u32 index) : FrontEndMenuScreen(ind
 
 void ChallengeSelectScreen::enter(int arg) {
     Unk_027e0c00* o = data_027e0c00;
-    Unk_020ffc58* s = data_020ffc58;
+    RaceSetup* s = raceSetup;
     if (!func_ov003_0211bd30(o)) {
         func_ov003_0211bd38(o, 1);
-        func_ov003_0211bd28(o, s->unk_10);
-        func_ov003_0211bd18(o, s->unk_20);
-        func_ov003_0211bd08(o, s->unk_28);
+        func_ov003_0211bd28(o, s->mode);
+        func_ov003_0211bd18(o, s->environment);
+        func_ov003_0211bd08(o, s->difficulty);
     }
     FrontEndMenuScreen::enter(arg);
     onSelectionChanged(selected);
@@ -670,9 +670,9 @@ extern "C" s32 func_ov003_02102278(s32 mode, s32 diff) {
 extern "C" void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int i, s32 env) {
     const char* prefix;
     if (diff == 6) {
-        Unk_02093828 rec;
+        TrackInfo rec;
         data_020ffdc8->func_020d199c(i, &rec);
-        func_0208a388(buf, rec.unk_14);
+        func_0208a388(buf, rec.trackName);
     }
     if (mode == 1 || mode == 2 || (u32)(mode - 4) <= 1) {
         if (env == 0) {
@@ -719,9 +719,9 @@ void ChallengeSelectScreen::func_02102000() {
 #pragma dont_inline on
 s32 ChallengeSelectScreen::func_02101f5c(s32 env, s32 diff, int i, s32 kind) {
     char path[0x60];
-    Unk_020ffc58* s = data_020ffc58;
-    snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", func_02094b80(env), func_02094ba4(s, diff), i,
-             func_02094b90(s, kind));
+    RaceSetup* s = raceSetup;
+    snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", getEnvironmentShortNameOf(env), raceSetupGetDifficultyNameOf(s, diff), i,
+             raceSetupGetMedalName(s, kind));
     s32 time = 0;
     Unk_020dd150* f = data_020f5720->vf0(path, 1);
     if (f != 0 && f->vf2()) {

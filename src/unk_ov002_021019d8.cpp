@@ -37,7 +37,7 @@ struct RaceTrack {
 extern "C" {
 extern CarAudio* carAudio;
 extern RaceTrack* raceTrack;
-void func_02093c44(Unk_020ffc58* p);
+void raceSetupShuffleTracks(RaceSetup* p);
 void carAudioReset(CarAudio* p);
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -105,7 +105,7 @@ void QuickRaceDoneScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* 
 }
 
 void QuickRaceDoneScreen::leave(int arg) {
-    func_02093c44(data_020ffc58);
+    raceSetupShuffleTracks(raceSetup);
     if (carAudio == 0) {
         carAudio = new CarAudio();
     }

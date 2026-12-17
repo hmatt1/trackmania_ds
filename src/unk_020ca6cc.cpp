@@ -119,9 +119,9 @@ void Unk_020cabfc::enter(int arg) {
             break;
         case 1:
             Unk_020cb834::func_020caf54(1);
-            Unk_02093828 rec;
+            TrackInfo rec;
             d->func_020d199c(unk_C0, &rec);
-            Unk_020cb834::func_020caf6c(rec.unk_14);
+            Unk_020cb834::func_020caf6c(rec.trackName);
             stateMachine->setNextState(0x74);
             return;
         }

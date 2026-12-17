@@ -71,7 +71,7 @@ struct RaceTrack {
     u8 unk_24A0;
 };
 
-struct Unk_027e0bb8 {
+struct TrackScene {
     u8 unk_00[0xe8];
     u8 unk_E8[4];
 };
@@ -79,7 +79,7 @@ struct Unk_027e0bb8 {
 extern "C" {
 extern RecordingManager* recordingManager;
 extern RaceTrack* raceTrack;
-extern Unk_027e0bb8* data_027e0bb8;
+extern TrackScene* trackScene;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
@@ -200,7 +200,7 @@ void HotSeatRace::enter(int arg) {
     // The buffers' loop index is declared here, before s: as a local of the loop the settings take r4 and arg r5,
     // the other way round from the ROM (docs/2026-11-30_mwcc_compiler_behaviour.md, "Found finishing the hot seat race").
     int i;
-    Unk_020ffc58* s;
+    RaceSetup* s;
     if (arg == 0x50 && unk_5D) {
         raceHudSetMenuOpen(raceHud, 1, 0, 1);
         unk_5D = 0;
@@ -216,7 +216,7 @@ void HotSeatRace::enter(int arg) {
     u32 fastest;
     RecordingManager* ghosts = recordingManager;
     if (arg == 0x23 || arg == 0x30) {
-        s = data_020ffc58;
+        s = raceSetup;
         if (arg == 0x23) {
             unk_70 = 0x19000;
             if (s->unk_38 >= 6) {
@@ -244,7 +244,7 @@ void HotSeatRace::enter(int arg) {
         ghosts->unk_10.ptr->unk_B8 = 0;
         unk_50 = s->unk_30;
         unk_58 = s->unk_34;
-        unk_5C = s->unk_10 == 4;
+        unk_5C = s->mode == 4;
         unk_54 = 0;
         restart(TRUE);
         Unk_020b7068* panel = Unk_020b39f4_panel(raceHud);
@@ -403,7 +403,7 @@ void HotSeatRace::restart(BOOL arg) {
         }
         Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
     }
-    raceTrackUpdateDetail(raceTrack, data_027e0bb8->unk_E8, 1);
+    raceTrackUpdateDetail(raceTrack, trackScene->unk_E8, 1);
     } else {
         playerManagerStartAll(playerManager);
     }

@@ -249,7 +249,7 @@ void NetworkGameSetupScreen::func_02116574() {
             if (s->unk_12 == 6) {
                 Unk_02042720* t = data_020ffdc8;
                 s32 n = t->func_020d1ad8();
-                Unk_02093828 rec;
+                TrackInfo rec;
                 r %= n;
                 t->func_020d199c(r, &rec);
                 if (rec.func_020936dc()) {
@@ -319,7 +319,7 @@ void NetworkGameSetupScreen::func_021162f4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_
         s32 n = t->func_020d1ad8();
         found = FALSE;
         for (int i = 0; i < n; i++) {
-            Unk_02093828 rec;
+            TrackInfo rec;
             t->func_020d199c(i, &rec);
             if (rec.func_020936dc()) {
                 found = TRUE;

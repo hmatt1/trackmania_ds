@@ -74,11 +74,11 @@ void Unk_020c5ff8::enter(int arg) {
         unk_E8 = 0;
     }
     Unk_027e0c00* o = data_027e0c00;
-    Unk_020ffc58* t = data_020ffc58;
+    RaceSetup* t = raceSetup;
     if (!func_ov003_0211bd30(o)) {
         func_ov003_0211bd38(o, 1);
-        func_ov003_0211bd28(o, t->unk_10);
-        func_ov003_0211bd18(o, t->unk_20);
+        func_ov003_0211bd28(o, t->mode);
+        func_ov003_0211bd18(o, t->environment);
         func_ov003_0211bd08(o, 6);
         unk_E8 = 1;
     }
@@ -87,7 +87,7 @@ void Unk_020c5ff8::enter(int arg) {
     BOOL found = FALSE;
     if (unk_E8 != 0) {
         for (i = 0; i < s->func_020d1ad8(); i++) {
-            Unk_02093828 rec;
+            TrackInfo rec;
             s->func_020d199c(i, &rec);
             if (rec.func_020936dc()) {
                 found = TRUE;
@@ -124,13 +124,13 @@ void Unk_020c5ff8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 
 BOOL Unk_020c5ff8::onItemChosen(int i) {
     Unk_020d1c4c* it = &unk_64[i];
-    data_020ffc58->unk_2C = it->unk_10;
-    Unk_02093828 rec;
+    raceSetup->trackNumber = it->unk_10;
+    TrackInfo rec;
     data_020ffdc8->func_020d199c(it->unk_10, &rec);
     Unk_027e0c00* o = data_027e0c00;
     func_ov003_0211bd08(o, 6);
-    func_ov003_0211bd18(o, rec.unk_04);
-    func_ov003_0211bc90(o, rec.unk_08);
+    func_ov003_0211bd18(o, rec.environment);
+    func_ov003_0211bc90(o, rec.timeOfDay);
     func_ov003_0211bcf8(o, it->unk_10);
     return TRUE;
 }

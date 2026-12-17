@@ -26,7 +26,7 @@ struct Unk_020ffcac;
 
 struct RaceTrack {
     u8 unk_0000[4];
-    Unk_02093828 unk_0004;
+    TrackInfo unk_0004;
     u8 unk_0058[0x24a9 - 0x58];
     bool unk_24A9;
     u8 unk_24AA[2];
@@ -49,7 +49,7 @@ Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
 
 Unk_ov002_0212e598_Elem* func_ov002_021253b8(Unk_ov002_0212e674* p);
-BOOL func_ov002_02106bc0(Unk_ov002_0212e598_Elem* elem);
+BOOL trackPieceIsMultilap(Unk_ov002_0212e598_Elem* elem);
 void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);  // as src/unk_020c45f8.cpp calls it
 }
 
@@ -119,26 +119,26 @@ Unk_020c4580::Unk_020c4580() : MenuScreen(0x6d), unk_B4(0) {}
 
 void Unk_020c4580::leave(int arg) {
     if (unk_B4 != 0) {
-        Unk_02093828* s = &raceTrack->unk_0004;
+        TrackInfo* s = &raceTrack->unk_0004;
         s->unk_0C = unk_BC->unk_A0;
         s->unk_01 = unk_B8->unk_A0;
-        s->unk_44 = unk_FC[0];
-        s->unk_48 = unk_FC[1];
-        s->unk_4C = unk_FC[2];
+        s->goldTime = unk_FC[0];
+        s->silverTime = unk_FC[1];
+        s->bronzeTime = unk_FC[2];
         s->unk_50 = unk_108[0];
         s->unk_51 = unk_108[1];
         s->unk_52 = unk_108[2];
         if (unk_10B != 0) {
             u8 v = unk_C0->unk_A0 + 2;
-            if (v != s->unk_00) {
+            if (v != s->lapCount) {
                 s->func_020935fc(0xff);
-                s->func_02093648(0);
-                s->unk_00 = v;
+                s->setAuthorTime(0);
+                s->lapCount = v;
             }
         } else {
-            s->unk_00 = 1;
+            s->lapCount = 1;
         }
-        Unk_020c4580_setMode(&s->unk_00);
+        Unk_020c4580_setMode(&s->lapCount);
     }
     MenuScreen::leave(arg);
 }
@@ -164,13 +164,13 @@ void Unk_020c4580::update(int arg) {
         Unk_020ba574_Ptr<Unk_0208e034> n = t.ptr->func_020ba574();
         id = n.ptr != 0 ? n->unk_08 : -1;
     }
-    Unk_02093828* g = &raceTrack->unk_0004;
+    TrackInfo* g = &raceTrack->unk_0004;
     if (id == 0 && unk_F8 != unk_B8->unk_A0) {
         func_020c2b8c();
         func_020c291c();
     }
-    if (unk_F8 == 0 && g->unk_10 != 0) {
-        s32 min = g->unk_10;
+    if (unk_F8 == 0 && g->authorTime != 0) {
+        s32 min = g->authorTime;
         u32 cC4 = unk_C4->unk_A0;
         if (cC4 > 1) {
             if (unk_FC[0] + 0x19a <= unk_FC[1] - 0x19a) {
@@ -269,17 +269,17 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p) { return Unk_Ptr<Unk_0208e0
 
 void Unk_020c4580::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_02093828* g = &raceTrack->unk_0004;
+    TrackInfo* g = &raceTrack->unk_0004;
     Unk_ov002_0212e598_Elem* e = func_ov002_021253b8(data_ov002_0212e674);
-    unk_10B = (e != 0 && func_ov002_02106bc0(e)) ? 1 : 0;
+    unk_10B = (e != 0 && trackPieceIsMultilap(e)) ? 1 : 0;
     if (unk_10B == 0) {
-        g->unk_00 = 1;
-        Unk_020c4580_setMode(&g->unk_00);
+        g->lapCount = 1;
+        Unk_020c4580_setMode(&g->lapCount);
     }
     unk_F4 = 0;
-    unk_FC[0] = g->unk_44;
-    unk_FC[1] = g->unk_48;
-    unk_FC[2] = g->unk_4C;
+    unk_FC[0] = g->goldTime;
+    unk_FC[1] = g->silverTime;
+    unk_FC[2] = g->bronzeTime;
     unk_108[0] = g->unk_50;
     unk_108[1] = g->unk_51;
     unk_108[2] = g->unk_52;
@@ -305,10 +305,10 @@ void Unk_020c4580::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_020c4198(unk_BC.ptr));
 
     u32 laps;
-    if (g->unk_00 < 2) {
+    if (g->lapCount < 2) {
         laps = 0;
     } else {
-        laps = g->unk_00 - 2;
+        laps = g->lapCount - 2;
     }
     unk_C0 = new Unk_0208f1e8(0x80000, data_020db5bc[2], 0xd2000, 2, 99, 0, 0x80000);
     unk_C0->func_0208f024("NumberOfLaps");

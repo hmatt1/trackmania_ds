@@ -20,8 +20,8 @@
 
 // ---- declarations of external functions / data ----
 
-struct Unk_0210a098 {
-    s32 unk_00;
+struct TrackPiece {
+    s32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
 };
 
 struct PuzzleMode {
@@ -59,7 +59,7 @@ void func_020baafc(Unk_02047bfc* e, const Unk_020069b8_T<Unk_020f3600>& h);
 
 struct RaceTrack {
     u8 unk_00[4];
-    Unk_02093828 unk_04;
+    TrackInfo unk_04;
 };
 
 // The message box (src/unk_020ce8c4.cpp).
@@ -105,7 +105,7 @@ struct Unk_ov002_02101cd0_Folder {
 #include <nitro/codereset.h>
 
 // The track piece catalog (src/unk_ov002_021267d4.cpp).
-struct Unk_ov002_0212e678_Piece {
+struct TrackPieceInfo {
     u8 id;
     s32 shapeId;
     u8 unk_08;
@@ -127,7 +127,7 @@ struct Unk_ov002_0212e678_Piece {
     fx32 unk_44;
     fx32 unk_48;
 
-    Unk_ov002_0212e678_Piece(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* n1, char* n2)
+    TrackPieceInfo(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* n1, char* n2)
         : id(id_), shapeId(shapeId_), unk_08(u8_), unk_09(u9_),
           unk_0c(0), unk_10(0), unk_14(0),
           unk_18(0), unk_1c(0), unk_20(0),
@@ -138,8 +138,8 @@ struct Unk_ov002_0212e678_Piece {
     }
 };
 
-struct Unk_ov002_0212e678 {
-    void func_ov002_02126e84(Unk_ov002_0212e678_Piece* piece);
+struct TrackPieceCatalog {
+    void addPiece(TrackPieceInfo* piece);
 };
 
 extern "C" {
@@ -148,14 +148,14 @@ extern Unk_ov002_0212e240* data_ov002_0212e240;
 
 extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
-extern Unk_ov002_0212e678* data_ov002_0212e678;
+extern TrackPieceCatalog* trackPieceCatalog;
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_020dd464* data_027e04a0;
 
 void func_0208a388(char* dst, const char* src);
 void func_02090c14(Unk_0208b3b8* g, u8 cell);
-const char* func_02094bb4(Unk_020ffc58* m);
-const char* func_02094c00(Unk_020ffc58* m);
+const char* raceSetupGetDifficultyName(RaceSetup* m);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* m);
 u8 isBlockLocked(Progression* p, s32 a, u32 id);
 // REVISIT: Unk_02090a08::func_02090060 returns Unk_0203fb84_T<Unk_0208e034> (whose release() caches ptr before refCount--),
 // whereas src/unk_0208a960.h declares it returning Unk_Ptr<Unk_0208e034> (which reloads ptr from the stack in Thumb).
@@ -215,7 +215,7 @@ static const char* data_ov002_0212c9cc[3] = {
 static inline s32 Unk_ov002_02101cd0_env() {
     s32 env;
     for (int i = 0; i < 1; i++) {
-        env = data_020ffc58->unk_20;
+        env = raceSetup->environment;
     }
     return env;
 }
@@ -549,7 +549,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         p->unk_000->func_02098e98(106, 0, 1);
         break;
     case 20:
-        if (data_020ffc58->unk_10 == 7) {
+        if (raceSetup->mode == 7) {
             break;
         }
         func_ov002_02101e68(p, id, 0);
@@ -586,7 +586,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         break;
     case 7:
         func_ov002_02101d0c(p, 0);
-        if (data_020ffc58->unk_10 == 7) {
+        if (raceSetup->mode == 7) {
             break;
         }
         p->unk_000->func_02098b48(0);
@@ -603,7 +603,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         return 1;
     case 18:
         func_ov002_02101d0c(p, 0);
-        if (data_020ffc58->unk_10 == 7) {
+        if (raceSetup->mode == 7) {
             p->unk_000->func_02099054();
             break;
         }
@@ -612,7 +612,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         break;
     case 19: {
         func_ov002_02101d0c(p, 0);
-        s32 mode = data_020ffc58->unk_10;
+        s32 mode = raceSetup->mode;
         if (mode != 7) {
             p->unk_000->func_02098ad8();
         } else if (mode == 7) {
@@ -673,8 +673,8 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
             }
             break;
         }
-        Unk_020ffc58* m = data_020ffc58;
-        if (m->unk_10 == 7 && f->unk_50[idx] == 0) {
+        RaceSetup* m = raceSetup;
+        if (m->mode == 7 && f->unk_50[idx] == 0) {
             p->unk_000->func_02098b48(3);
             p->unk_12C = 0;
             break;
@@ -684,8 +684,8 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
         BOOL busy = func_ov002_02124d00(data_ov002_0212e674);
         Progression* prog = progression;
         BOOL locked = 0;
-        if (data_020ffc58->unk_10 != 7) {
-            locked = isBlockLocked(prog, m->unk_20, piece);
+        if (raceSetup->mode != 7) {
+            locked = isBlockLocked(prog, m->environment, piece);
         }
         if (!(busy || locked) || prog->unk_00 != 0) {
             p->unk_12C = piece;
@@ -795,7 +795,7 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     Unk_020ffc08* m = data_020ffc08;
     p->unk_004 = _ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0);
     Unk_020dd5c8* g = Unk_ov002_02101cd0_res();
-    BOOL puzzle = data_020ffc58->unk_10 == 7 ? TRUE : FALSE;
+    BOOL puzzle = raceSetup->mode == 7 ? TRUE : FALSE;
     g->vf72(Unk_020069b8_T<Unk_020f3610>("Editor/cell/EditorTop"), 1);
     p->unk_00C = new Unk_02090a08(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 1);
     Unk_02047bfc::H bg("editor/screen/ContextSensitiveTopBG");
@@ -849,7 +849,7 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     p->unk_0DC.ptr->unk_51 = 0;
     p->unk_0DC.ptr->func_0208c4d8(0);
     p->unk_008.ptr->func_0209073c(p->unk_0DC);
-    s32 env = data_020ffc58->unk_20;
+    s32 env = raceSetup->environment;
     const char* blocks = data_ov002_0212c9d8[env];
     const char* folders = data_ov002_0212c9c0[env];
     data_020e54c4->vf38(Unk_020069b8_T<Unk_020f3610>(blocks));
@@ -1207,8 +1207,8 @@ extern "C" void func_ov002_021035dc(Unk_ov002_0212e240* p) {
     p->unk_000->func_02098ff8();
 }
 
-extern "C" void func_ov002_02103554(Unk_ov002_0212e240* p, Unk_0210a098* piece) {
-    if (data_020ffc58->unk_10 != 7 || piece == 0) {
+extern "C" void func_ov002_02103554(Unk_ov002_0212e240* p, TrackPiece* piece) {
+    if (raceSetup->mode != 7 || piece == 0) {
         return;
     }
     bool found = false;
@@ -1217,7 +1217,7 @@ extern "C" void func_ov002_02103554(Unk_ov002_0212e240* p, Unk_0210a098* piece) 
         for (int j = 0; j < 10; j++) {
             // REVISIT: see func_ov002_021034cc.
             s32 id = f->unk_14[j];
-            if (id == piece->unk_00) {
+            if (id == piece->id) {
                 f->unk_50[j]--;
                 found = true;
                 break;
@@ -1230,8 +1230,8 @@ extern "C" void func_ov002_02103554(Unk_ov002_0212e240* p, Unk_0210a098* piece) 
     func_ov002_02102d1c(p, p->unk_140, 1);
 }
 
-extern "C" void func_ov002_021034cc(Unk_ov002_0212e240* p, Unk_0210a098* piece) {
-    if (data_020ffc58->unk_10 != 7 || piece == 0) {
+extern "C" void func_ov002_021034cc(Unk_ov002_0212e240* p, TrackPiece* piece) {
+    if (raceSetup->mode != 7 || piece == 0) {
         return;
     }
     bool found = false;
@@ -1240,7 +1240,7 @@ extern "C" void func_ov002_021034cc(Unk_ov002_0212e240* p, Unk_0210a098* piece) 
         for (int j = 0; j < 10; j++) {
             // REVISIT: the id in a local gives the ROM's `cmp r2, r3` (written inline the operands swap).
             s32 id = f->unk_14[j];
-            if (id == piece->unk_00) {
+            if (id == piece->id) {
                 f->unk_50[j]++;
                 found = true;
                 break;
@@ -1258,11 +1258,11 @@ extern "C" void func_ov002_021034cc(Unk_ov002_0212e240* p, Unk_0210a098* piece) 
 #pragma auto_inline off
 extern "C" void func_ov002_021033a0(Unk_ov002_0212e240* p) {
     char buf[200];
-    Unk_020ffc58* m = data_020ffc58;
-    if (m->unk_10 != 7) {
-        snprintf(buf, 200, "screens/%s/TrackPieceLayout", func_02094c00(m));
+    RaceSetup* m = raceSetup;
+    if (m->mode != 7) {
+        snprintf(buf, 200, "screens/%s/TrackPieceLayout", raceSetupGetEnvironmentShortName(m));
     } else {
-        snprintf(buf, 200, "puz/%s/%d-Layout", func_02094bb4(m), m->unk_2C);
+        snprintf(buf, 200, "puz/%s/%d-Layout", raceSetupGetDifficultyName(m), m->trackNumber);
     }
     LuaScriptPtr doc = ScriptLoader::getInstance()->load(Unk_02044310(buf));
     p->unk_140 = func_ov002_02102f28(p, doc.ptr, "TopFolder");
@@ -1282,7 +1282,7 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
     char* n1;
     char* n2;
     s32 shapeId;
-    Unk_ov002_0212e678* inst;
+    TrackPieceCatalog* inst;
     const char* s1;
     const char* cell;
     LuaRef table = doc->getGlobal(name);
@@ -1319,7 +1319,7 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
             s32 idx = 0;
             stock = 0;
             // The original reads the stock (puzzle mode) from the entry, not from its piece table.
-            if (data_020ffc58->unk_10 == 7) {
+            if (raceSetup->mode == 7) {
                 stock = entry.getNumber(2) >> 12;
             }
             pieceId = (s32)strtod(sub.getString(0), NULL);
@@ -1359,8 +1359,8 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
                 strncpy(n2, s2, len2);
                 n2[len2] = 0;
             }
-            inst = data_ov002_0212e678;
-            inst->func_ov002_02126e84(new Unk_ov002_0212e678_Piece((u8)pieceId, shapeId, u8Val, u9Val, n1, n2));
+            inst = trackPieceCatalog;
+            inst->addPiece(new TrackPieceInfo((u8)pieceId, shapeId, u8Val, u9Val, n1, n2));
         }
     }
     folder->unk_08 = count;
@@ -1392,7 +1392,7 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
         offset = folder->unk_09 - 1;
         p->unk_0E0.ptr->func_0208c4d8(1);
         p->unk_0DC.ptr->func_0208c4d8(1);
-        if (data_020ffc58->unk_10 == 7) {
+        if (raceSetup->mode == 7) {
             p->unk_118[0]->func_0208c4d8(0);
             p->unk_118[4]->func_0208c4d8(0);
         }
@@ -1409,8 +1409,8 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
                 func_02090c14(&p->unk_0B0[i].ptr->unk_88[0], (u8)piece);
                 p->unk_0B0[i].ptr->func_0208c4d8(1);
                 locked = 0;
-                if (data_020ffc58->unk_10 != 7) {
-                    locked = isBlockLocked(prog, data_020ffc58->unk_20, (u8)folder->unk_14[idx]);
+                if (raceSetup->mode != 7) {
+                    locked = isBlockLocked(prog, raceSetup->environment, (u8)folder->unk_14[idx]);
                 }
                 if (locked) {
                     p->unk_0B0[i].ptr->unk_70 = Unk_020069b8_T<Unk_020f360c>((const char*)0);
@@ -1419,11 +1419,11 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
                 }
             }
             locked = 0;
-            if (data_020ffc58->unk_10 != 7) {
-                locked = isBlockLocked(progression, data_020ffc58->unk_20, (u8)folder->unk_14[idx]);
+            if (raceSetup->mode != 7) {
+                locked = isBlockLocked(progression, raceSetup->environment, (u8)folder->unk_14[idx]);
             }
             p->unk_088[i].ptr->func_0208c4d8(locked != 0);
-            if (data_020ffc58->unk_10 == 7) {
+            if (raceSetup->mode == 7) {
                 char buf[4];
                 snprintf(buf, 4, "%d", folder->unk_50[idx]);
                 p->unk_118[i]->func_0208fbfc(buf);
@@ -1456,16 +1456,16 @@ extern "C" void func_ov002_02102c28(Unk_ov002_0212e240* p, const Unk_020069b8_T<
         }
     }
     func_ov002_02102d1c(p, p->unk_140, 1);
-    if (data_020ffc58->unk_10 != 7 && p->unk_140->unk_14[0] != 255) {
+    if (raceSetup->mode != 7 && p->unk_140->unk_14[0] != 255) {
         func_ov002_02101e68(p, 0, 0);
     }
 }
 
 extern "C" void func_ov002_02102bf8(Unk_ov002_0212e240* p, char* name) {
     (void)p;
-    Unk_02093828* s = &raceTrack->unk_04;
-    memset(s->unk_14, 0, 12);
-    func_0208a388(s->unk_14, name);
+    TrackInfo* s = &raceTrack->unk_04;
+    memset(s->trackName, 0, 12);
+    func_0208a388(s->trackName, name);
 }
 
 // Shows the help for an item (by id) on the top screen: a title, up to three lines and the icons next to them.

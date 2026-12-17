@@ -59,8 +59,8 @@ void networkPlayerReceiveState(Unk_027e0bb4_Elem* p, void* pos);
 Unk_ov002_021108fc* getPlayerCarMatrix(Unk_027e0bb4_Elem* p);
 void networkPlayerUpdate(Unk_027e0bb4_Elem* p, u32 n);
 void networkPlayerPark(Unk_027e0bb4_Elem* p);
-void func_02094c5c(Unk_020ffc58* p, u32 i, s32 a, u32 b);
-void func_02094c78(Unk_020ffc58* p, int a, u32 b, u32 c, int d);
+void raceSetupSetPlayerCar(RaceSetup* p, u32 i, s32 a, u32 b);
+void raceSetupAddPlayer(RaceSetup* p, int a, u32 b, u32 c, int d);
 }
 
 // Message 4: one player's state.
@@ -441,7 +441,7 @@ u8 Unk_020f3618::func_020406c0() {
     return unk_A4.func_02041998(6);
 }
 
-// The shift of each of a player's three bytes in unk_8F0 (by Unk_020ffc58::unk_20). 0x020404ac has the same table
+// The shift of each of a player's three bytes in unk_8F0 (by RaceSetup::unk_20). 0x020404ac has the same table
 // as a local array; 0x0204037c copies this one. Guess: an anonymous local in both puts 0x0204037c's first in .rodata
 // (the later-compiled one comes first), and the ROM has 0x020404ac's first; a constant defined before the functions
 // comes after them.
@@ -458,33 +458,33 @@ void Unk_020f3618::func_020404ac(BOOL a) {
     }
     unk_C0 = 0;
     unk_928 = 0;
-    Unk_020ffc58* s = data_020ffc58;
-    s->unk_10 = 2;
-    s->unk_28 = unk_8DC.unk_12;
-    s->unk_2C = unk_914[unk_928];
-    if (s->unk_28 == 6) {
+    RaceSetup* s = raceSetup;
+    s->mode = 2;
+    s->difficulty = unk_8DC.unk_12;
+    s->trackNumber = unk_914[unk_928];
+    if (s->difficulty == 6) {
         if (!a) {
-            s->unk_20 = 0;
-            s->unk_24 = 0;
+            s->environment = 0;
+            s->timeOfDay = 0;
         } else {
             Unk_02042720* d = data_020ffdc8;
-            Unk_02093828 r;
+            TrackInfo r;
             d->func_020d199c(unk_914[unk_928], &r);
-            s->unk_20 = r.unk_04;
-            s->unk_24 = r.unk_08;
+            s->environment = r.environment;
+            s->timeOfDay = r.timeOfDay;
         }
     } else {
-        s->unk_20 = unk_8DC.unk_11;
-        s->unk_24 = 0;
+        s->environment = unk_8DC.unk_11;
+        s->timeOfDay = 0;
     }
     u32 shifts[3] = {0, 8, 16};
     for (int i = 0; i < 4; i++) {
         if (i == unk_0C) {
-            func_02094c78(s, 0, unk_8DC.unk_11, (unk_8F0[i] >> shifts[unk_8DC.unk_11]) & 0xff, -1);
+            raceSetupAddPlayer(s, 0, unk_8DC.unk_11, (unk_8F0[i] >> shifts[unk_8DC.unk_11]) & 0xff, -1);
         } else if (!a || (unk_8DC.unk_04 & (1 << i))) {
             u32 bit = 1 << i;
             if (unk_8DC.unk_04 & bit) {
-                func_02094c78(s, 2, unk_8DC.unk_11, (unk_8F0[i] >> shifts[unk_8DC.unk_11]) & 0xff, -1);
+                raceSetupAddPlayer(s, 2, unk_8DC.unk_11, (unk_8F0[i] >> shifts[unk_8DC.unk_11]) & 0xff, -1);
                 unk_C0 |= bit;
             }
         }
@@ -495,7 +495,7 @@ void Unk_020f3618::func_020404ac(BOOL a) {
     unk_94 = m;
     if (unk_B8 != 0) {
         stateMachine->setNextState(0x3d);
-    } else if (s->unk_28 == 6) {
+    } else if (s->difficulty == 6) {
         stateMachine->setNextState(0x3e);
     } else {
         func_020935ac(1, 0x27, 1);
@@ -503,31 +503,31 @@ void Unk_020f3618::func_020404ac(BOOL a) {
 }
 
 void Unk_020f3618::func_0204037c() {
-    Unk_020ffc58* s = data_020ffc58;
-    if (s->unk_28 == 6) {
-        Unk_02093828 r;
+    RaceSetup* s = raceSetup;
+    if (s->difficulty == 6) {
+        TrackInfo r;
         if (unk_0C == 0 || unk_B7 == 0) {
             data_020ffdc8->func_020d199c(unk_914[unk_928], &r);
         } else {
             data_020ffdc8->func_020d0ec8(data_020f3618->unk_D8, &r);
         }
-        s->unk_20 = r.unk_04;
-        s->unk_24 = r.unk_08;
+        s->environment = r.environment;
+        s->timeOfDay = r.timeOfDay;
     } else {
-        s32 v = s->unk_24;
+        s32 v = s->timeOfDay;
         if (v >= 3) {
             v = 0;
         }
-        s->unk_24 = v;
+        s->timeOfDay = v;
     }
     for (u32 i = 0; i < s->unk_08; i++) {
         u32 v = i;
         if (unk_B7) {
             Unk_020da120 sh = s_shifts;
             u32* shifts = sh.v;
-            v = (unk_8F0[i] >> shifts[s->unk_20]) & 0xff;
+            v = (unk_8F0[i] >> shifts[s->environment]) & 0xff;
         }
-        func_02094c5c(s, i, s->unk_20, v);
+        raceSetupSetPlayerCar(s, i, s->environment, v);
     }
 }
 

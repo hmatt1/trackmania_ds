@@ -87,7 +87,7 @@ data_027e0ba8 kind:bss addr:0x027e0ba8
 cameraManager kind:bss addr:0x027e0bac
 data_027e0bb0 kind:bss addr:0x027e0bb0
 playerManager kind:bss addr:0x027e0bb4
-data_027e0bb8 kind:bss addr:0x027e0bb8
+trackScene kind:bss addr:0x027e0bb8
 data_027e0bbc kind:bss addr:0x027e0bbc
 data_027e0bc4 kind:bss addr:0x027e0bc4
 data_027e0bcc kind:bss addr:0x027e0bcc

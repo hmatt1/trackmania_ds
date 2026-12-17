@@ -129,7 +129,7 @@ s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
     Unk_027e0c00* o = data_027e0c00;
     if (func_ov003_0211bd00(o) == 6) {
         u32 k = 0;
-        Unk_02093828 rec;
+        TrackInfo rec;
         for (int i = 0; i < s->func_020d1ad8(); i++) {
             s->func_020d199c(i, &rec);
             if (rec.func_020936dc()) {
@@ -210,11 +210,11 @@ void MultiplayerChallengeSelectScreen::func_020ffe98(Unk_Ptr<Unk_0208f1e8> node)
     Unk_027e0c00* o = data_027e0c00;
     if (func_ov003_0211bd00(o) == 6) {
         s32 n = 0;
-        Unk_02093828 rec;
+        TrackInfo rec;
         for (int i = 0; i < s->func_020d1ad8(); i++) {
             s->func_020d199c(i, &rec);
             if (rec.func_020936dc()) {
-                node.ptr->func_0208eeec(rec.unk_14);
+                node.ptr->func_0208eeec(rec.trackName);
                 n++;
             }
         }

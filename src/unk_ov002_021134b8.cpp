@@ -2,7 +2,7 @@
 // 0x0212c3d8 (.init, .ctor 0x0212c728): one translation unit, all ARM code.
 //
 // RaceTrack (raceTrack, 0x24c4 bytes): the race. It holds the track's pieces (unk_60, unk_5C of
-// them, Unk_0210a098), a 20 x 20 x 20 grid of their indices (unk_25C, [y][x][z], 0xff for none), the start piece
+// them, TrackPiece), a 20 x 20 x 20 grid of their indices (unk_25C, [y][x][z], 0xff for none), the start piece
 // (startPiece), the pieces near the camera (nearPieces) and the nine closest pieces it shows in detail (detailPieces, their
 // distances in detailDistances). raceTrackLoad loads the track, raceTrackFillGrid fills the grid, raceTrackMakeCheckpoints
 // and raceTrackMakeFinishLines make its checkpoints ("cp%d") and finish lines ("finish") as triggers.
@@ -52,29 +52,29 @@ struct Unk_ov002_0212e598_94 : virtual Unk_020065f0 {
 };
 
 // A piece of the track (0xc0 bytes; overlay 2's 0x0210a098 makes it); only what is used here.
-struct Unk_0210a098 {
-    s32 unk_00;  // its kind (0x39, 0x2d, 0x81 tested)
-    u32 unk_04;
+struct TrackPiece {
+    s32 id;  // its kind (0x39, 0x2d, 0x81 tested) See src/unk_ov002_02106a20.cpp. Was unk_00.
+    u32 shapeId;  // See src/unk_ov002_02106a20.cpp. Was unk_04.
     u8 unk_08[0x1c];
     u8 unk_24;   // its index in func_ov002_021134b8's array
-    u8 unk_25;   // its checkpoint number
+    u8 checkpointNumber;   // its checkpoint number See src/unk_ov002_02106a20.cpp. Was unk_25.
     u8 unk_26[2];
-    VecFx32 unk_28;
-    VecFx32 unk_34;  // its place on the grid (whole numbers)
+    VecFx32 position;  // See src/unk_ov002_02106a20.cpp. Was unk_28.
+    VecFx32 gridPos;  // its place on the grid (whole numbers) See src/unk_ov002_02106a20.cpp. Was unk_34.
     u8 unk_40[0xc];
     VecFx32 unk_4C;
     fx32 unk_58;
     u8 unk_5C;
     u8 unk_5D[0x94 - 0x5d];
-    Unk_ov002_0212e598_Node* unk_94;
+    Unk_ov002_0212e598_Node* model;  // See src/unk_ov002_02106a20.cpp. Was unk_94.
     u8 unk_98[4];
-    u8 unk_9C;   // its turn (0..3)
-    u8 unk_9D;
+    u8 rotation;   // its turn (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
     u8 unk_9E[0xb0 - 0x9e];
-    s32 unk_B0;  // set: it stands on pillars
+    s32 pillars;  // set: it stands on pillars See src/unk_ov002_02106a20.cpp. Was unk_B0.
     u8 unk_B4[0xc0 - 0xb4];
 
-    ~Unk_0210a098();
+    ~TrackPiece();
 };
 
 // The main module's class with the counted getter of a piece's unk_94 (src/unk_020986dc.cpp).
@@ -83,7 +83,7 @@ struct Unk_0209d25c_e598Elem {
     Unk_0203fb84_T<Unk_ov002_0212e598_94> func_0209d150();
 };
 
-static inline Unk_0209d25c_e598Elem* Unk_ov002_0212e598_elem(Unk_0210a098* e) {
+static inline Unk_0209d25c_e598Elem* Unk_ov002_0212e598_elem(TrackPiece* e) {
     return (Unk_0209d25c_e598Elem*)e;
 }
 
@@ -108,9 +108,9 @@ struct Unk_ov002_0212e598_Info {
     u8 unk_0A;
 };
 
-struct Unk_ov002_0212e678 {
-    Unk_ov002_0212e598_Entry* func_ov002_02126ee4(s32 id);
-    Unk_ov002_0212e598_Info* func_ov002_02126f2c(s32 id);
+struct TrackPieceCatalog {
+    Unk_ov002_0212e598_Entry* getPiece(s32 id);
+    Unk_ov002_0212e598_Info* getShape(s32 id);
 };
 
 // The object at state (src/unk_02006588.h's RaceState); only what is used here, with RaceState's slot names.
@@ -256,14 +256,14 @@ struct RaceTrack;
 
 extern "C" {
 extern RaceTrack* raceTrack;
-extern Unk_ov002_0212e678* data_ov002_0212e678;
+extern TrackPieceCatalog* trackPieceCatalog;
 extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern CarAudio* carAudio;
 extern Unk_ov002_0212e598_Hud* raceHud;
-extern void* data_ov002_0212e778;
+extern void* trackLoader;
 extern u8 data_ov002_0212e244;
 extern Unk_ov002_0212e598_Bac* cameraManager;
-extern Unk_ov002_0212e598_Bb8* data_027e0bb8;
+extern Unk_ov002_0212e598_Bb8* trackScene;
 extern Unk_ov002_0212e598_Players* playerManager;
 extern Unk_027e0ba8* data_027e0ba8;
 extern Unk_ov002_0212e598_04a0* data_027e04a0;
@@ -271,8 +271,8 @@ extern RecordingManager* recordingManager;
 extern Unk_ov002_0212e598_3634* stateMachine;
 extern Unk_ov002_0212e598_3618* data_020f3618;
 
-const char* func_02094bb4(Unk_020ffc58* p);
-const char* func_02094c00(Unk_020ffc58* p);
+const char* raceSetupGetDifficultyName(RaceSetup* p);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 
 void func_ov002_021267d0(Unk_ov002_021267d0* p, Unk_020a6154* base, const char* name, const MtxFx43* m);
 void finishLinePartOnEnter(Unk_ov002_021267d0* p, int i);
@@ -285,21 +285,21 @@ void func_ov002_0212679c(Unk_ov002_021267d0* p, const MtxFx43* m);
 
 void func_ov002_02110230(Unk_ov002_0212e518* p, Unk_020a6154* t);
 void func_ov002_0210fc08(Unk_ov002_0212e518* p);
-BOOL func_ov002_02106a20(Unk_0210a098* e);
-BOOL func_ov002_02106bc0(Unk_0210a098* e);
-BOOL func_ov002_02106c34(Unk_0210a098* e);
-BOOL func_ov002_02106c90(Unk_0210a098* e);
-void func_ov002_02106cec(Unk_0210a098* e, s32* x, s32* y, s32* z);
-void func_ov002_02107bb4(Unk_0210a098* e, VecFx32* v, BOOL a);
-void func_ov002_02108330(Unk_0210a098* e, int a);
-void func_ov002_02108380(Unk_0210a098* e, int a, u8 b);
-void func_ov002_02108438(Unk_0210a098* e, int a);
-void func_ov002_02108b6c(Unk_0210a098* e, int a);
+BOOL trackPieceIsCheckpoint(TrackPiece* e);
+BOOL trackPieceIsMultilap(TrackPiece* e);
+BOOL trackPieceIsFinish(TrackPiece* e);
+BOOL trackPieceIsStart(TrackPiece* e);
+void trackPieceGetGridPos(TrackPiece* e, s32* x, s32* y, s32* z);
+void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a);
+void func_ov002_02108330(TrackPiece* e, int a);
+void func_ov002_02108380(TrackPiece* e, int a, u8 b);
+void func_ov002_02108438(TrackPiece* e, int a);
+void trackPieceSetCollision(TrackPiece* e, int a);
 u8* func_ov002_021284e0(u8 turn, Unk_ov002_0212e598_Info* info);
-void func_ov002_0212a9d8(void* p, Unk_02093828* rec, const char* name, std::vector<u32>* v);
-void func_ov002_021297f0(void* p, Unk_02093828* rec, void* data, u16 size, std::vector<u32>* out);
+void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
+void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
 void func_ov002_02120d64(Unk_ov002_0212e598_Bb8* p, Unk_ov002_0212e598_94* q);
-void func_ov002_02121ee4(Unk_ov002_0212e598_Bb8* p);
+void trackSceneUpdate(Unk_ov002_0212e598_Bb8* p);
 void playerManagerResetAll(Unk_ov002_0212e598_Players* p);
 Unk_ov002_0212e598_Item* cameraManagerGetCamera(Unk_ov002_0212e598_Bac* p, s32 i);
 s32 cameraManagerGetChosenKind(Unk_ov002_0212e598_Bac* p);
@@ -489,19 +489,19 @@ typedef FinishLineTrigger_T<0> FinishLineTrigger;
 //   the restart keys. Was Unk_ov002_0212e598.
 struct RaceTrack {
     fx32 unk_0000;                       // how far pieces show in detail (squared, 0x1000..0x9000)
-    Unk_02093828 unk_0004;               // the track's record
+    TrackInfo unk_0004;               // the track's record
     Unk_ov002_0212e598_58* state;  // EVIDENCE: the game's RaceState: raceTrackOnFinishLine/OnCheckpoint call its onFinishLine/onCheckpoint, raceTrackRestart its canRestart and restart. Was unk_0058.
     u32 pieceCount;  // EVIDENCE: the number of pieces raceTrackLoad takes from the track's list. Was unk_005C.
-    Unk_0210a098* pieces[127];  // EVIDENCE: the track's pieces (raceTrackLoad, raceTrackSetPieces; deleted by the destructor). Was unk_0060.
+    TrackPiece* pieces[127];  // EVIDENCE: the track's pieces (raceTrackLoad, raceTrackSetPieces; deleted by the destructor). Was unk_0060.
     u8 grid[20][20][20];  // EVIDENCE: raceTrackFillGrid: each cell the index of the piece in it, [y][x][z], 0xff for none. Was unk_025C.
-    Unk_0210a098* startPiece;  // EVIDENCE: the first piece that is a start (0x02106c90/0x02106bc0), found by raceTrackGetStart; raceTrackResetToStart puts the players there. Was unk_219C.
-    Unk_0210a098* currentPiece;  // EVIDENCE: raceTrackUpdate: the piece under the car (raceTrackSetCurrentPiece's result). Was unk_21A0.
+    TrackPiece* startPiece;  // EVIDENCE: the first piece that is a start (0x02106c90/0x02106bc0), found by raceTrackGetStart; raceTrackResetToStart puts the players there. Was unk_219C.
+    TrackPiece* currentPiece;  // EVIDENCE: raceTrackUpdate: the piece under the car (raceTrackSetCurrentPiece's result). Was unk_21A0.
     u8 unk_21A4[0x23a0 - 0x21a4];
-    Unk_0210a098* nearPieces[5];  // EVIDENCE: raceTrackSetCurrentPiece: the current piece and those within a cell of it (switched on with 0x02108b6c). Was unk_23A0.
+    TrackPiece* nearPieces[5];  // EVIDENCE: raceTrackSetCurrentPiece: the current piece and those within a cell of it (switched on with 0x02108b6c). Was unk_23A0.
     u8 unk_23B4[127];
     s32 unk_2434;                        // how many pieces show in detail at most
     VecFx32 unk_2438;                    // where raceTrackUpdateDetail last looked from
-    Unk_0210a098* detailPieces[9];  // EVIDENCE: raceTrackUpdateDetail/0x021147f8: the nearest pieces, shown at the finer levels (0x02108330/0x02108380). Was unk_2444.
+    TrackPiece* detailPieces[9];  // EVIDENCE: raceTrackUpdateDetail/0x021147f8: the nearest pieces, shown at the finer levels (0x02108330/0x02108380). Was unk_2444.
     u32 detailDistances[9];  // EVIDENCE: detailPieces' distances; 0x021147f8 replaces the farthest. Was unk_2468.
     u8 unk_248C;
     u8 unk_248D;
@@ -534,25 +534,25 @@ RaceTrack* raceTrack;
 static u32 Unk_ov002_0212e598_unused[4];
 
 extern "C" {
-s32 func_ov002_021134b8(RaceTrack* p, Unk_0210a098* e, u8* out);
-void raceTrackMakeFinishLine(RaceTrack* p, Unk_0210a098* e);
+s32 func_ov002_021134b8(RaceTrack* p, TrackPiece* e, u8* out);
+void raceTrackMakeFinishLine(RaceTrack* p, TrackPiece* e);
 void raceTrackMakeCheckpoints(RaceTrack* p);
 void raceTrackMakeFinishLines(RaceTrack* p);
 s32 func_ov002_02113d88(RaceTrack* p);
 s32 func_ov002_02113de8(RaceTrack* p);
-Unk_0210a098* raceTrackGetStart(RaceTrack* p);
+TrackPiece* raceTrackGetStart(RaceTrack* p);
 void raceTrackFillGrid(RaceTrack* p);
-void raceTrackSetPieces(RaceTrack* p, Unk_0210a098** list, BOOL fill);
+void raceTrackSetPieces(RaceTrack* p, TrackPiece** list, BOOL fill);
 void raceTrackRestart(RaceTrack* p, BOOL a);
 void func_ov002_02114624(RaceTrack* p);
-void func_ov002_021147f8(RaceTrack* p, Unk_0210a098* e, u32 d);
+void func_ov002_021147f8(RaceTrack* p, TrackPiece* e, u32 d);
 void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset);
-Unk_0210a098* raceTrackGetPieceAt(RaceTrack* p, VecFx32* pos);
-s32 func_ov002_021150ac(RaceTrack* p, Unk_0210a098* e);
+TrackPiece* raceTrackGetPieceAt(RaceTrack* p, VecFx32* pos);
+s32 func_ov002_021150ac(RaceTrack* p, TrackPiece* e);
 void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir);
-Unk_0210a098* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1);
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1);
 BOOL func_ov002_0211584c(RaceTrack* p, VecFx32* pos);
-BOOL func_ov002_021159f8(RaceTrack* p, s32* c, Unk_0210a098* e);
+BOOL func_ov002_021159f8(RaceTrack* p, s32* c, TrackPiece* e);
 void raceTrackOnFinishLine(RaceTrack* p, s32 a);
 void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
 void func_ov002_02115bac(RaceTrack* p);
@@ -574,9 +574,9 @@ static inline CarAudio* carAudioGetInstance() {
 
 // How many pieces show in detail at most: 4 in one mode, else 7.
 static inline s32 Unk_ov002_0212e598_maxDetail() {
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     s32 n = 7;
-    if (g->unk_20 == 1 && g->unk_28 == 0 && g->unk_2C == 3) {
+    if (g->environment == 1 && g->difficulty == 0 && g->trackNumber == 3) {
         n = 4;
     }
     return n;
@@ -608,10 +608,10 @@ static inline fx32 Unk_ov002_0212e598_mul(fx32 a, fx32 b) {
     return (fx32)(((fx64)a * b + 0x800) >> 12);
 }
 
-static inline Unk_0210a098* Unk_ov002_0212e598_start(RaceTrack* p) {
+static inline TrackPiece* Unk_ov002_0212e598_start(RaceTrack* p) {
     if (p->startPiece == 0) {
         for (u32 i = 0; i < p->pieceCount; i++) {
-            if (func_ov002_02106c90(p->pieces[i]) || func_ov002_02106bc0(p->pieces[i])) {
+            if (trackPieceIsStart(p->pieces[i]) || trackPieceIsMultilap(p->pieces[i])) {
                 p->startPiece = p->pieces[i];
                 return p->startPiece;
             }
@@ -622,7 +622,7 @@ static inline Unk_0210a098* Unk_ov002_0212e598_start(RaceTrack* p) {
 }
 
 // REVISIT: the goto gives the ROM's shape (the index kept in its register, 0 when not found).
-static inline s32 Unk_ov002_0212e598_indexOf(RaceTrack* p, Unk_0210a098* e) {
+static inline s32 Unk_ov002_0212e598_indexOf(RaceTrack* p, TrackPiece* e) {
     u32 i;
     for (i = 0; i < p->pieceCount; i++) {
         if (p->pieces[i] == e) {
@@ -645,7 +645,7 @@ static inline s32 Unk_ov002_0212e598_player(RaceTrack* p) {
 static inline void Unk_ov002_0212e598_clearNear(RaceTrack* p) {
     for (u8 i = 0; i < 5; i++) {
         if (p->nearPieces[i] != 0) {
-            func_ov002_02108b6c(p->nearPieces[i], 0);
+            trackPieceSetCollision(p->nearPieces[i], 0);
             p->nearPieces[i] = 0;
         }
     }
@@ -680,12 +680,12 @@ static inline u8& Unk_ov002_0212e598_cell(RaceTrack* p, s32 x, s32 y, s32 z) {
 RaceTrack::RaceTrack()
     : state(0), pieceCount(0), startPiece(0), unk_248C(0), unk_248D(0), unk_2494(0), checkpointCount(0), unk_24A0(1),
       unk_24A4(0), unk_24A8(0), unk_24A9(0), lapCount(1), unk_24B0(0), followedPlayer(-1) {
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     memset(pieces, 0, sizeof(pieces));
     unk_0000 = 0x2000;
     loadError = 0;
     s32 n = 7;
-    if (g->unk_20 == 1 && g->unk_28 == 0 && g->unk_2C == 3) {
+    if (g->environment == 1 && g->difficulty == 0 && g->trackNumber == 3) {
         n = 4;
     }
     unk_2434 = n;
@@ -696,11 +696,11 @@ RaceTrack::RaceTrack()
     }
     Unk_ov002_0212e598_Bac* bac = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load after the record's (as
-    // src/unk_020986dc.cpp's constructor; compiler notes, "Argument before the object"): without it g->unk_20 is
+    // src/unk_020986dc.cpp's constructor; compiler notes, "Argument before the object"): without it g->environment is
     // loaded first, into r3 instead of g's r4.
     s32 idx = 0;
     for (int k = 0; k < 1; k++) {
-        idx = g->unk_20;
+        idx = g->environment;
     }
     s32 v = Unk_ov002_0212e598_recValue(idx);
     if (v == 0) {
@@ -722,18 +722,18 @@ RaceTrack::RaceTrack()
 // EVIDENCE: loads the track's pieces from its file ("%s/%s/%d", "pla/%s/%d") or a saved/received track, sets lapCount
 //   and fills the grid; src/unk_02091efc.cpp calls it when the race is made. Was func_ov002_02116030.
 BOOL raceTrackLoad(RaceTrack* p) {
-    Unk_020ffc58* g = data_020ffc58;
-    if (g->unk_10 != 6 && g->unk_10 != 7) {
+    RaceSetup* g = raceSetup;
+    if (g->mode != 6 && g->mode != 7) {
     data_ov002_0212e244 = 0;
     std::vector<u32> list;
-    if (g->unk_28 != 6) {
+    if (g->difficulty != 6) {
         char name[64];
-        if (g->unk_10 != 8) {
-            snprintf(name, 64, "%s/%s/%d", func_02094c00(g), func_02094bb4(g), g->unk_2C);
+        if (g->mode != 8) {
+            snprintf(name, 64, "%s/%s/%d", raceSetupGetEnvironmentShortName(g), raceSetupGetDifficultyName(g), g->trackNumber);
         } else {
-            snprintf(name, 64, "pla/%s/%d", func_02094bb4(g), g->unk_2C);
+            snprintf(name, 64, "pla/%s/%d", raceSetupGetDifficultyName(g), g->trackNumber);
         }
-        func_ov002_0212a9d8(data_ov002_0212e778, &p->unk_0004, name, &list);
+        trackLoaderLoadTrack(trackLoader, &p->unk_0004, name, &list);
     } else {
         u16 size = 0;
         void* data;
@@ -744,46 +744,46 @@ BOOL raceTrackLoad(RaceTrack* p) {
         } else {
             Unk_02042720* save = data_020ffdc8;
             s32 error;
-            data = save->func_020d18e8(g->unk_2C, &size, &error);
+            data = save->func_020d18e8(g->trackNumber, &size, &error);
             if (error != 0) {
                 p->loadError = error;
                 return FALSE;
             }
-            save->func_020d199c(g->unk_2C, &p->unk_0004);
+            save->func_020d199c(g->trackNumber, &p->unk_0004);
         }
-        func_ov002_021297f0(data_ov002_0212e778, &p->unk_0004, data, size, &list);
+        trackLoaderUnpack(trackLoader, &p->unk_0004, data, size, &list);
     }
     // REVISIT: the record's first byte read once (the ROM compares the loaded byte, not lapCount).
-    u8 kind = p->unk_0004.unk_00;
+    u8 kind = p->unk_0004.lapCount;
     p->lapCount = kind;
     p->unk_24A9 = kind != 1;
     p->pieceCount = list.size();
     u32 n = 0;
-    BOOL mode2 = data_020ffc58->unk_20 == 2;
+    BOOL mode2 = raceSetup->environment == 2;
     if (mode2) {
         for (u32 i = 0; i < p->pieceCount; i++) {
-            Unk_0210a098* e = (Unk_0210a098*)list[i];
-            if (e->unk_00 == 0x39) {
+            TrackPiece* e = (TrackPiece*)list[i];
+            if (e->id == 0x39) {
                 p->pieces[n++] = e;
             }
         }
     }
     for (u32 i = 0; i < p->pieceCount; i++) {
-        if (!mode2 || ((Unk_0210a098*)list[i])->unk_00 != 0x39) {
-            p->pieces[n++] = (Unk_0210a098*)list[i];
+        if (!mode2 || ((TrackPiece*)list[i])->id != 0x39) {
+            p->pieces[n++] = (TrackPiece*)list[i];
         }
     }
     raceTrackFillGrid(p);
-    if (Unk_ov002_0212e598_start(p) != 0 && data_027e0bb8 != 0) {
-        func_ov002_02120d64(data_027e0bb8, Unk_ov002_0212e598_elem(p->startPiece)->func_0209d150().ptr);
+    if (Unk_ov002_0212e598_start(p) != 0 && trackScene != 0) {
+        func_ov002_02120d64(trackScene, Unk_ov002_0212e598_elem(p->startPiece)->func_0209d150().ptr);
     }
     }
     return TRUE;
 }
 
 RaceTrack::~RaceTrack() {
-    Unk_020ffc58* g = data_020ffc58;
-    if (g->unk_10 != 7 && g->unk_10 != 6 && pieceCount != 0) {
+    RaceSetup* g = raceSetup;
+    if (g->mode != 7 && g->mode != 6 && pieceCount != 0) {
         for (u32 i = 0; i < pieceCount; i++) {
             delete pieces[i];
             pieces[i] = 0;
@@ -824,7 +824,7 @@ void raceTrackResetToStart(RaceTrack* p) {
     cameraManagerSwitchTo(bac, cameraManagerGetChosenKind(bac), 1);
     cameraManagerUpdate(bac, getPlayerCarMatrix(pl.p), &pl.p->unk_94, 0);
     data_027e0ba8->func_020aa35c();
-    func_ov002_02121ee4(data_027e0bb8);
+    trackSceneUpdate(trackScene);
     playerManagerResetAll(players);
     data_027e0ba8->func_020aa35c();
     func_ov002_0210fc08(data_ov002_0212e518);
@@ -839,12 +839,12 @@ void raceTrackResetToStart(RaceTrack* p) {
     if (Unk_ov002_0212e598_start(p) == 0) {
         return;
     }
-    func_ov002_02120d64(data_027e0bb8, Unk_ov002_0212e598_elem(p->startPiece)->func_0209d150().ptr);
+    func_ov002_02120d64(trackScene, Unk_ov002_0212e598_elem(p->startPiece)->func_0209d150().ptr);
     raceTrackSetCurrentPiece(p, Unk_ov002_0212e598_indexOf(p, p->startPiece), 0, 0);
     p->unk_2434 = Unk_ov002_0212e598_maxDetail();
     p->unk_0000 = 0x2000;
     if (p->unk_248D == 0) {
-        raceTrackUpdateDetail(p, &p->startPiece->unk_28, TRUE);
+        raceTrackUpdateDetail(p, &p->startPiece->position, TRUE);
     }
 }
 
@@ -881,7 +881,7 @@ void raceTrackOnCheckpoint(RaceTrack* p, s32 a) {
         return;
     }
     p->lastCheckpointPiece = a;
-    u8 n = p->pieces[a]->unk_25;
+    u8 n = p->pieces[a]->checkpointNumber;
     if (p->state != 0) {
         p->state->onCheckpoint(a, n);
     }
@@ -902,7 +902,7 @@ void raceTrackOnFinishLine(RaceTrack* p, s32 a) {
 }
 
 // Whether a piece with e's index is within one cell of c.
-BOOL func_ov002_021159f8(RaceTrack* p, s32* c, Unk_0210a098* e) {
+BOOL func_ov002_021159f8(RaceTrack* p, s32* c, TrackPiece* e) {
     u8 idx = Unk_ov002_0212e598_indexOf(p, e);
     u8 x = c[0];
     u8 y = c[1];
@@ -960,19 +960,19 @@ BOOL func_ov002_0211584c(RaceTrack* p, VecFx32* pos) {
 // Piece i becomes the current one: the near pieces not within a cell of c1 (the piece's place when 0) let go.
 // EVIDENCE: piece i becomes one of nearPieces (switched on), those not near it are let go; raceTrackUpdate stores the
 //   result in currentPiece. Was func_ov002_02115730.
-Unk_0210a098* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1) {
-    Unk_0210a098* e = p->pieces[i];
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1) {
+    TrackPiece* e = p->pieces[i];
     for (u8 j = 0; j < 5; j++) {
         if (e == p->nearPieces[j]) {
             return e;
         }
     }
     if (c1 == 0) {
-        c1 = (s32*)&e->unk_34;
+        c1 = (s32*)&e->gridPos;
     }
     for (u8 j = 0; j < 5; j++) {
         if (p->nearPieces[j] != 0 && !func_ov002_021159f8(p, c1, p->nearPieces[j])) {
-            func_ov002_02108b6c(p->nearPieces[j], 0);
+            trackPieceSetCollision(p->nearPieces[j], 0);
             p->nearPieces[j] = 0;
         }
     }
@@ -983,7 +983,7 @@ Unk_0210a098* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1) {
             break;
         }
     }
-    func_ov002_02108b6c(e, 1);
+    trackPieceSetCollision(e, 1);
     if (e != 0) {
         func_ov002_02108380(e, 0, 0);
     }
@@ -996,8 +996,8 @@ Unk_0210a098* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1) {
 // EVIDENCE: updateRace calls it every frame with the followed player's car position and velocity; it updates the
 //   detailed pieces and currentPiece. Was func_ov002_021150e4.
 void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
-    Unk_020ffc58* g = data_020ffc58;
-    if (g->unk_10 == 6 || g->unk_10 == 7) {
+    RaceSetup* g = raceSetup;
+    if (g->mode == 6 || g->mode == 7) {
         Unk_ov002_0212e598_Bac* bac = cameraManager;
         Unk_ov002_0212e598_Item* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
         if (p->unk_248D != 0) {
@@ -1077,7 +1077,7 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
 }
 
 // REVISIT: written out (as the inline is, without the goto): through the inline the returns are not predicated.
-s32 func_ov002_021150ac(RaceTrack* p, Unk_0210a098* e) {
+s32 func_ov002_021150ac(RaceTrack* p, TrackPiece* e) {
     for (u32 i = 0; i < p->pieceCount; i++) {
         if (p->pieces[i] == e) {
             return i;
@@ -1088,7 +1088,7 @@ s32 func_ov002_021150ac(RaceTrack* p, Unk_0210a098* e) {
 
 // The piece at pos, or 0.
 // EVIDENCE: the grid cell under pos: its piece or 0. Was func_ov002_02114f44.
-Unk_0210a098* raceTrackGetPieceAt(RaceTrack* p, VecFx32* pos) {
+TrackPiece* raceTrackGetPieceAt(RaceTrack* p, VecFx32* pos) {
     s32 x = Unk_ov002_0212e598_round(FX_Div(pos->x, 0x20000));
     s32 y = Unk_ov002_0212e598_round(FX_Div(pos->y, 0x8000));
     s32 z = Unk_ov002_0212e598_round(FX_Div(pos->z, 0x20000));
@@ -1115,17 +1115,17 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
         memset(p->detailPieces, 0, sizeof(p->detailPieces));
         memset(p->detailDistances, 0, sizeof(p->detailDistances));
     }
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     fx32 cx = FX_Div(pos->x, 0x20000);
     fx32 cy = FX_Div(pos->y, 0x8000);
     fx32 cz = FX_Div(pos->z, 0x20000);
     BOOL editor = TRUE;
-    if (g->unk_10 != 6 && g->unk_10 != 7) {
+    if (g->mode != 6 && g->mode != 7) {
         editor = FALSE;
     }
     for (s32 i = p->unk_2494; i <= (s32)last; i++) {
-        Unk_0210a098* e = p->pieces[i];
-        if (e->unk_9D != 0) {
+        TrackPiece* e = p->pieces[i];
+        if (e->collisionEnabled != 0) {
             func_ov002_02108380(e, 0, 0);
             continue;
         }
@@ -1182,7 +1182,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
     s32 t = data_027e04a0->vf13();
     if (t > 2000) {
         s32 n = 7;
-        if (g->unk_20 == 1 && g->unk_28 == 0 && g->unk_2C == 3) {
+        if (g->environment == 1 && g->difficulty == 0 && g->trackNumber == 3) {
             n = 4;
         }
         p->unk_2434++;
@@ -1219,7 +1219,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
 }
 
 // e (at distance d) shows in detail, in place of the farthest one if all nine are taken.
-void func_ov002_021147f8(RaceTrack* p, Unk_0210a098* e, u32 d) {
+void func_ov002_021147f8(RaceTrack* p, TrackPiece* e, u32 d) {
     BOOL flag = Unk_ov002_0212e598_elem(e)->func_0209d150()->unk_86_5;
     if (!flag) {
         Unk_ov002_0212e598_elem(e)->func_0209d150()->unk_08 = 0x22;
@@ -1322,9 +1322,9 @@ void raceTrackRestart(RaceTrack* p, BOOL a) {
     if (!p->state->canRestart()) {
         return;
     }
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     RecordingManager* h = recordingManager;
-    if (g->unk_10 != 6 && (a != 0 || p->state->unk_40 == 0) && h->unk_10 != 0) {
+    if (g->mode != 6 && (a != 0 || p->state->unk_40 == 0) && h->unk_10 != 0) {
         h->func_0209d5dc();
     }
     Unk_ov002_0212e598_Bac* bac = cameraManager;
@@ -1335,15 +1335,15 @@ void raceTrackRestart(RaceTrack* p, BOOL a) {
     carAudioReset(carAudioGetInstance());
     p->state->restart(a);
     if (p->unk_248D == 0) {
-        raceTrackUpdateDetail(p, &data_027e0bb8->unk_E8, TRUE);
+        raceTrackUpdateDetail(p, &trackScene->unk_E8, TRUE);
     }
-    func_ov002_02121ee4(data_027e0bb8);
+    trackSceneUpdate(trackScene);
 }
 
 // Takes the track's pieces from list (127 entries, 0 for none); the kind 0x39 first in mode 2.
 // EVIDENCE: takes the pieces from list (the editor's, src/unk_020986dc.cpp) instead of a file. Was
 //   func_ov002_02114368.
-void raceTrackSetPieces(RaceTrack* p, Unk_0210a098** list, BOOL fill) {
+void raceTrackSetPieces(RaceTrack* p, TrackPiece** list, BOOL fill) {
     memset(p->pieces, 0, sizeof(p->pieces));
     memset(p->grid, 0, sizeof(p->grid));
     p->pieceCount = 0;
@@ -1358,19 +1358,19 @@ void raceTrackSetPieces(RaceTrack* p, Unk_0210a098** list, BOOL fill) {
         p->detailDistances[i] = 0;
     }
     BOOL mode2 = FALSE;
-    if (data_020ffc58->unk_20 == 2) {
+    if (raceSetup->environment == 2) {
         mode2 = TRUE;
     }
     if (mode2) {
         for (s32 j = 0; j < 127; j++) {
-            if (list[j] != 0 && list[j]->unk_00 == 0x39) {
+            if (list[j] != 0 && list[j]->id == 0x39) {
                 p->pieces[p->pieceCount++] = list[j];
                 func_ov002_02108330(list[j], 0);
             }
         }
     }
     for (s32 j = 0; j < 127; j++) {
-        if (list[j] != 0 && (!mode2 || list[j]->unk_00 != 0x39)) {
+        if (list[j] != 0 && (!mode2 || list[j]->id != 0x39)) {
             p->pieces[p->pieceCount++] = list[j];
             func_ov002_02108330(list[j], 0);
         }
@@ -1387,12 +1387,12 @@ void raceTrackFillGrid(RaceTrack* p) {
     memset(p->grid, 0xff, sizeof(p->grid));
     memset(p->unk_23B4, 0, sizeof(p->unk_23B4));
     for (u8 i = 0; i < p->pieceCount; i++) {
-        Unk_0210a098* e = p->pieces[i];
+        TrackPiece* e = p->pieces[i];
         s32 gx, gy, gz;
-        func_ov002_02106cec(e, &gx, &gy, &gz);
-        Unk_ov002_0212e598_Info* info = data_ov002_0212e678->func_ov002_02126f2c(e->unk_04);
-        u8* shape = func_ov002_021284e0(e->unk_9C, info);
-        u8 turn = e->unk_9C;
+        trackPieceGetGridPos(e, &gx, &gy, &gz);
+        Unk_ov002_0212e598_Info* info = trackPieceCatalog->getShape(e->shapeId);
+        u8* shape = func_ov002_021284e0(e->rotation, info);
+        u8 turn = e->rotation;
         s32 w = info->unk_08;
         s32 d = info->unk_0A;
         // REVISIT: the swap reads the width again (the ROM keeps the loaded width in a register for it).
@@ -1400,18 +1400,18 @@ void raceTrackFillGrid(RaceTrack* p) {
             w = d;
             d = info->unk_08;
         }
-        if (e->unk_B0 != 0) {
-            BOOL mode2 = data_020ffc58->unk_20 == 2 ? TRUE : FALSE;
-            s32 kind = e->unk_00;
+        if (e->pillars != 0) {
+            BOOL mode2 = raceSetup->environment == 2 ? TRUE : FALSE;
+            s32 kind = e->id;
             for (s32 y = 0; y < gy; y++) {
                 s32 k = 0;
                 for (s32 z = 0; z < d; z++) {
                     for (s32 x = 1 - w; x <= 0; x++) {
                         u8 idx;
                         if (mode2 && kind == 0x2d && (idx = Unk_ov002_0212e598_cell(p, gx + x, y, gz + z)) != 0xff &&
-                            p->pieces[idx]->unk_00 == 0x39) {
+                            p->pieces[idx]->id == 0x39) {
                             k++;
-                            func_ov002_02107bb4(e, &e->unk_28, TRUE);
+                            trackPieceUpdatePillars(e, &e->position, TRUE);
                         } else if (shape[k++] != 0) {
                             Unk_ov002_0212e598_cell(p, gx + x, y, gz + z) = i;
                         }
@@ -1431,7 +1431,7 @@ void raceTrackFillGrid(RaceTrack* p) {
         }
     }
     u8 seen[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-    Unk_ov002_0212e678* cat = data_ov002_0212e678;
+    TrackPieceCatalog* cat = trackPieceCatalog;
     // REVISIT: match only: the per-piece clear below goes through a reference to the array, declared here (after cat,
     // before b and a; b before a only for their registers). Written as seen[k] = 0 (or through a pointer copy, *s++,
     // an inline clear function, a struct with a clear() member, memset, a loop over k) the compiler stores at sp +
@@ -1450,11 +1450,11 @@ void raceTrackFillGrid(RaceTrack* p) {
         clear[6] = 0;
         clear[7] = 0;
         clear[8] = 0;
-        Unk_ov002_0212e598_Entry* ent = cat->func_ov002_02126ee4(p->pieces[i]->unk_00);
+        Unk_ov002_0212e598_Entry* ent = cat->getPiece(p->pieces[i]->id);
         a += ent->unk_08;
         s32 n = 0;
         for (u32 j = 0; j < p->pieceCount; j++) {
-            if (ent->unk_00 == p->pieces[j]->unk_00) {
+            if (ent->unk_00 == p->pieces[j]->id) {
                 n++;
             }
         }
@@ -1481,14 +1481,14 @@ void raceTrackFillGrid(RaceTrack* p) {
 
 
 // EVIDENCE: startPiece, found on first use. Was func_ov002_02113e48.
-Unk_0210a098* raceTrackGetStart(RaceTrack* p) {
+TrackPiece* raceTrackGetStart(RaceTrack* p) {
     return Unk_ov002_0212e598_start(p);
 }
 
 s32 func_ov002_02113de8(RaceTrack* p) {
     s32 n = 0;
     for (u32 i = 0; i < p->pieceCount; i++) {
-        if (func_ov002_02106c90(p->pieces[i]) || func_ov002_02106bc0(p->pieces[i])) {
+        if (trackPieceIsStart(p->pieces[i]) || trackPieceIsMultilap(p->pieces[i])) {
             n++;
         }
     }
@@ -1498,7 +1498,7 @@ s32 func_ov002_02113de8(RaceTrack* p) {
 s32 func_ov002_02113d88(RaceTrack* p) {
     s32 n = 0;
     for (u32 i = 0; i < p->pieceCount; i++) {
-        if (func_ov002_02106c34(p->pieces[i]) || func_ov002_02106bc0(p->pieces[i])) {
+        if (trackPieceIsFinish(p->pieces[i]) || trackPieceIsMultilap(p->pieces[i])) {
             n++;
         }
     }
@@ -1510,7 +1510,7 @@ s32 func_ov002_02113d88(RaceTrack* p) {
 //   func_ov002_02113d18.
 void raceTrackMakeFinishLines(RaceTrack* p) {
     for (u32 i = 0; i < p->pieceCount; i++) {
-        if (func_ov002_02106c34(p->pieces[i]) || func_ov002_02106bc0(p->pieces[i])) {
+        if (trackPieceIsFinish(p->pieces[i]) || trackPieceIsMultilap(p->pieces[i])) {
             raceTrackMakeFinishLine(p, p->pieces[i]);
         }
     }
@@ -1528,30 +1528,30 @@ void CheckpointTrigger_T<0>::vf11(u8 v) {
 void raceTrackMakeCheckpoints(RaceTrack* p) {
     // REVISIT: g read after the store (the ROM's order).
     p->checkpointCount = 0;
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     for (u32 i = 0; i < p->pieceCount; i++) {
-        if (func_ov002_02106a20(p->pieces[i])) {
+        if (trackPieceIsCheckpoint(p->pieces[i])) {
             // REVISIT: the one-pass loop is the loop stand-in (docs/2026-11-30_mwcc_compiler_behaviour.md, "a call's
             // second argument loaded before its first"): it makes the piece's kind come before the table's pointer, as
             // in the ROM. The original probably had an inline getter with a test in it.
             s32 id;
             for (int k = 0; k < 1; k++) {
-                id = p->pieces[i]->unk_00;
+                id = p->pieces[i]->id;
             }
-            Unk_ov002_0212e598_Entry* ent = data_ov002_0212e678->func_ov002_02126ee4(id);
-            Unk_0210a098* e = p->pieces[i];
-            u8 kind = e->unk_00;
-            e->unk_25 = p->checkpointCount;
+            Unk_ov002_0212e598_Entry* ent = trackPieceCatalog->getPiece(id);
+            TrackPiece* e = p->pieces[i];
+            u8 kind = e->id;
+            e->checkpointNumber = p->checkpointCount;
             p->checkpointCount++;
             MtxFx43 m;
             VecFx32 v;
             char name[20];
-            MI_CpuCopyFast(&p->pieces[i]->unk_94->unk_20, &m, sizeof(MtxFx43));
-            const VecFx32& t = *(VecFx32*)p->pieces[i]->unk_94->unk_20.m[3];
+            MI_CpuCopyFast(&p->pieces[i]->model->unk_20, &m, sizeof(MtxFx43));
+            const VecFx32& t = *(VecFx32*)p->pieces[i]->model->unk_20.m[3];
             m.m[3][0] = t.x;
             m.m[3][1] = t.y;
             m.m[3][2] = t.z;
-            if (g->unk_20 == 0 && kind == 0x81) {
+            if (g->environment == 0 && kind == 0x81) {
                 MTX_Identity43(&m);
                 VecFx32 axis;
                 axis.x = -0xfff;
@@ -1560,7 +1560,7 @@ void raceTrackMakeCheckpoints(RaceTrack* p) {
                 fx16 sn = FX_SinIdx(Unk_ov002_0212e598_radToIdx(0x1922));
                 fx16 cs = FX_CosIdx(Unk_ov002_0212e598_radToIdx(0x1922));
                 MTX_RotAxis43(&m, &axis, sn, cs);
-                const VecFx32& t2 = *(VecFx32*)p->pieces[i]->unk_94->unk_20.m[3];
+                const VecFx32& t2 = *(VecFx32*)p->pieces[i]->model->unk_20.m[3];
                 m.m[3][0] = t2.x;
                 m.m[3][1] = t2.y;
                 m.m[3][2] = t2.z;
@@ -1587,23 +1587,23 @@ void raceTrackMakeCheckpoints(RaceTrack* p) {
             cp->unk_F4.pieceIndex = i;
         }
     }
-    if (func_ov002_02106bc0(Unk_ov002_0212e598_start(p))) {
+    if (trackPieceIsMultilap(Unk_ov002_0212e598_start(p))) {
         u8 n = p->checkpointCount;
-        Unk_ov002_0212e598_start(p)->unk_25 = n;
+        Unk_ov002_0212e598_start(p)->checkpointNumber = n;
         p->checkpointCount++;
     }
 }
 
 // Makes the finish line of piece e.
 // EVIDENCE: makes the FinishLineTrigger "finish" at piece e. Was func_ov002_02113654.
-void raceTrackMakeFinishLine(RaceTrack* p, Unk_0210a098* e) {
+void raceTrackMakeFinishLine(RaceTrack* p, TrackPiece* e) {
     if (e == 0) {
         return;
     }
-    Unk_ov002_0212e598_Entry* ent = data_ov002_0212e678->func_ov002_02126ee4(e->unk_00);
+    Unk_ov002_0212e598_Entry* ent = trackPieceCatalog->getPiece(e->id);
     MtxFx43 m;
-    MI_CpuCopyFast(&e->unk_94->unk_20, &m, sizeof(MtxFx43));
-    const VecFx32& t = *(VecFx32*)e->unk_94->unk_20.m[3];
+    MI_CpuCopyFast(&e->model->unk_20, &m, sizeof(MtxFx43));
+    const VecFx32& t = *(VecFx32*)e->model->unk_20.m[3];
     m.m[3][0] = t.x;
     m.m[3][1] = t.y;
     m.m[3][2] = t.z;
@@ -1631,12 +1631,12 @@ void raceTrackMakeFinishLine(RaceTrack* p, Unk_0210a098* e) {
 }
 
 // Whether another piece of e's kind is within a cell of e (on e's row); out[that piece's unk_24] = 1 for each.
-s32 func_ov002_021134b8(RaceTrack* p, Unk_0210a098* e, u8* out) {
+s32 func_ov002_021134b8(RaceTrack* p, TrackPiece* e, u8* out) {
     s32 found = 0;
     s32 y;
     s32 x;
-    const VecFx32& c = e->unk_34;
-    u8 kind = e->unk_00;
+    const VecFx32& c = e->gridPos;
+    u8 kind = e->id;
     // REVISIT: found, y and x declared before the reference only for the ROM's stack slots.
     for (y = c.y; y < c.y + 1; y++) {
         for (x = 0; x < 20; x++) {
@@ -1657,8 +1657,8 @@ s32 func_ov002_021134b8(RaceTrack* p, Unk_0210a098* e, u8* out) {
                         for (s32 j = z0; j <= z1; j++) {
                             u8 k = p->grid[y][i][j];
                             if (k != 0xff) {
-                                Unk_0210a098* o = p->pieces[k];
-                                if (o != e && kind == o->unk_00) {
+                                TrackPiece* o = p->pieces[k];
+                                if (o != e && kind == o->id) {
                                     found = 1;
                                     out[o->unk_24] = 1;
                                 }

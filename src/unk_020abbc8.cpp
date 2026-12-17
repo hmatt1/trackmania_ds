@@ -13,7 +13,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-const char* func_02094c00(Unk_020ffc58* p);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 }
 
@@ -267,13 +267,13 @@ void Chase2Camera::reset() {
 }
 
 void Chase2Camera::loadConfig() {
-    Unk_020ffc58* list = data_020ffc58;
+    RaceSetup* list = raceSetup;
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/cameras"));
     LuaRef cameras = script->getGlobal("cameras");
     if (cameras.type == 4) {
         for (LuaRef key = cameras.first(); key.type != 0; key = cameras.next(key)) {
             LuaRef camera = cameras.get(key);
-            BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(func_02094c00(list));
+            BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(raceSetupGetEnvironmentShortName(list));
             if (found) {
                 height = camera.getNumber("Chase2Height");
                 distance = camera.getNumber("Chase2Distance");

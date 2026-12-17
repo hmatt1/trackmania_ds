@@ -149,7 +149,7 @@ struct CameraManager {
 
 extern "C" {
 extern fx32 data_020f3638;
-extern Unk_027e0bac_020ffc58* data_020ffc58;
+extern Unk_027e0bac_020ffc58* raceSetup;
 
 void func_020567e0(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
 void func_020af9ec(void* p, u32 i, s32 v);
@@ -379,7 +379,7 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
         car->setMatrix(cams[0]->getMatrix(), FALSE);
     }
 
-    Unk_027e0bac_020ffc58* list = data_020ffc58;
+    Unk_027e0bac_020ffc58* list = raceSetup;
     SaveTables* tables = saveTables;
     void* slot = tables->tables[tables->profile * 3].table;
     s32 cam = cameraSwitchCycle[self->cycleIndex];

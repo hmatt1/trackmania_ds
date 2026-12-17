@@ -27,7 +27,7 @@ struct ShopSkinListScreen : ShopListScreen {
     Unk_0203fb84_T<elVisual3d> unk_F4;     // the skin's model
     Unk_0203fb84_T<Unk_02057d90> unk_F8;   // the layer it is on
     std::string unk_FC;                    // its path
-    std::vector<Unk_020069b8> unk_108;     // the cars' names (data_020ffc58's)
+    std::vector<Unk_020069b8> unk_108;     // the cars' names (raceSetup's)
     Unk_020069b8 unk_114;                  // the car asked for
     s32 unk_118;                           // its lod
     s32 unk_11C;                           // the car loaded (vf3: 2)

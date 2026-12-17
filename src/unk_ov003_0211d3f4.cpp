@@ -3,7 +3,7 @@
 //
 // ShopSkinListScreen (src/unk_ov003_0211e1b0.h), the shop's skin lists' class, on the shop lists' base
 // ShopListScreen: the twin of the main module's ShopBlockListScreen (src/unk_020cf7e8.cpp) with a car's skin in place of
-// a block. vf3 sets the backgrounds, the lights and the camera and lists the three cars (data_020ffc58's names); vf22
+// a block. vf3 sets the backgrounds, the lights and the camera and lists the three cars (raceSetup's names); vf22
 // asks for the skin of item i (i + 6) of the car unk_E8, loaded at once the first time and else after a fade out
 // (func_0211d634 loads it when the fade is over); func_0211d940 loads it ("cars/<name>/<skin>/lod<lod>shop") into an
 // elVisual3d on the layer, with the textures of lod 1 and of the wheels; func_0211d634 turns the camera around it every
@@ -56,7 +56,7 @@ struct Unk_027e0bfc {
 extern "C" {
 extern Unk_027e0bfc* data_027e0bfc;
 
-const char* func_02094bdc(Unk_020ffc58* p, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 void func_0203dae4(Unk_020f35d0* p);
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
@@ -223,9 +223,9 @@ void ShopSkinListScreen::enter(int arg) {
     unk_128 = 0;
     unk_12C = 0;
     unk_130 = 0;
-    unk_108.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 0)));
-    unk_108.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 1)));
-    unk_108.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 2)));
+    unk_108.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
+    unk_108.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
+    unk_108.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
     onSelectionChanged(selected);
 }
 

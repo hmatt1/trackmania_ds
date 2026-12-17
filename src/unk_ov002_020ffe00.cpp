@@ -1,7 +1,7 @@
 // Overlay 2, 0x020ffe00..0x021019d8 (.text), 0x0212c740..0x0212c870 (.data): one translation unit, all ARM code.
 //
 // PauseScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x50), derived from
-// MenuScreen (src/unk_020bb914.h): the pause screen. Its items depend on the game mode (data_020ffc58->unk_10):
+// MenuScreen (src/unk_020bb914.h): the pause screen. Its items depend on the game mode (raceSetup->mode):
 // "ResumeMsg", "RetireMsg", "DropOutMsg", "RestartRaceMsg", "EditorMsg", "ChangeTrackMsg", "SkipTrackMsg",
 // "QuitMsg" (which asks "QuitConfirmMsg" on screen 0x51 first). In a network race (data_020f3618->unk_B7) the
 // players' pauses are kept in step. The functions come in the reverse of their order here, after the destructor's
@@ -69,7 +69,7 @@ extern Unk_020a79ac* data_020ffca4;
 extern Unk_020ffcac* data_020ffcac;
 extern Unk_020f35d8* data_020f35d8;
 
-BOOL func_02093b8c(Unk_020ffc58* p);
+BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
 void func_020a76c8(Unk_020a79ac* p);
 void func_0203da28(Unk_020f35d0* p, s32 id);
 Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
@@ -194,7 +194,7 @@ void PauseScreen::enter(int arg) {
             data_020ffca4 = new Unk_020a79ac();
         }
         func_020a76c8(data_020ffca4);
-        if (data_020ffc58->unk_10 == 7) {
+        if (raceSetup->mode == 7) {
             editorItems = ((Unk_ov002_0210199c_56*)stateMachine->getState(0x56))->unk_E5;
             unk_18 = 1;
         }
@@ -215,7 +215,7 @@ void PauseScreen::leave(int arg) {
         func_020bd6f4(1);
         func_020bd640(0);
         BOOL restart = (prevScreen == 0x29 && chosenItem == 1) || (prevScreen == 0x27 && chosenItem == 1);
-        func_020bd664(!restart, data_020ffc58->unk_10 == 7);
+        func_020bd664(!restart, raceSetup->mode == 7);
     } else {
         if (arg == 0x56) {
             raceHudSetMenuOpen(raceHud, 0, 1, 0);
@@ -278,12 +278,12 @@ void PauseScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_0203fb84_T<Unk_0208e034> t = func_020acbd8(data_020ffcac, "PauseMsg");
     a.ptr->func_0209073c(func_0208f868(t.ptr));
     BOOL show = TRUE;
-    Unk_020ffc58* s = data_020ffc58;
+    RaceSetup* s = raceSetup;
     if (data_020f3618->unk_B7 && !unk_BC) {
         show = FALSE;
     }
     if (show) {
-        if (s->unk_10 != 7 && s->unk_10 != 6) {
+        if (s->mode != 7 && s->mode != 6) {
             func_020b9428().ptr->func_0209073c(func_020acd98(data_020ffcac, 141));
         } else {
             func_020b9428().ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
@@ -309,7 +309,7 @@ void PauseScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
             resume = 0x98;
         }
     }
-    switch (data_020ffc58->unk_10) {
+    switch (raceSetup->mode) {
     case 2:
         items->push_back(Unk_020bb9d0("ResumeMsg", resume, 0, 0));
         items->push_back(Unk_020bb9d0("RetireMsg", 0x51, 0, 0));
@@ -352,7 +352,7 @@ void PauseScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         p->unk_1C = FX32_CONST(30);
         break;
     case 1:
-        next = data_020ffc58->unk_28 == 6 ? 0x57 : 0x58;
+        next = raceSetup->difficulty == 6 ? 0x57 : 0x58;
         items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
         items->push_back(Unk_020bb9d0("RestartRaceMsg", next, 0, 0));
         items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 0, 0));
@@ -363,7 +363,7 @@ void PauseScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         break;
     case 3:
         next = 0x98;
-        if (func_02093b8c(data_020ffc58)) {
+        if (raceSetupHasShuffledTrackLeft(raceSetup)) {
             next = 0x51;
         }
         items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
@@ -399,7 +399,7 @@ BOOL PauseScreen::onBack() {
 }
 
 void PauseScreen::runItem(u32 i) {
-    switch (data_020ffc58->unk_10) {
+    switch (raceSetup->mode) {
     case 2:
         if (i == 0) {
             resumeRace();
@@ -443,7 +443,7 @@ void PauseScreen::runItem(u32 i) {
 }
 
 void PauseScreen::runConfirmedItem(u32 i) {
-    switch (data_020ffc58->unk_10) {
+    switch (raceSetup->mode) {
     case 2:
         if (i == 1) {
             changeTrack();
@@ -546,9 +546,9 @@ void PauseScreen::restartRace() {
     if (func_020b9428().ptr) {
         func_020b9428().ptr->func_0209059c();
     }
-    s32 mode = data_020ffc58->unk_10;
+    s32 mode = raceSetup->mode;
     if (mode == 1 || mode == 3) {
-        if (data_020ffc58->unk_28 == 6) {
+        if (raceSetup->difficulty == 6) {
             RaceHud* r = raceHud;
             raceHudShowTop(r);
             raceHudShowBottom(r);
@@ -571,9 +571,9 @@ void PauseScreen::restartRace() {
 
 void PauseScreen::changeTrack() {
     s32 next;
-    Unk_020ffc58* s = data_020ffc58;
-    s32 mode = s->unk_10;
-    s32 kind = s->unk_28;
+    RaceSetup* s = raceSetup;
+    s32 mode = s->mode;
+    s32 kind = s->difficulty;
     switch (mode) {
     case 1:
         next = kind == 6 ? 104 : 100;
@@ -601,9 +601,9 @@ void PauseScreen::changeTrack() {
 }
 
 const char* PauseScreen::topScreenBackground() {
-    return data_020ffc58->unk_10 == 6 ? "Editor/Screen/PauseTopBG" : 0;
+    return raceSetup->mode == 6 ? "Editor/Screen/PauseTopBG" : 0;
 }
 
 const char* PauseScreen::topScreenPalette() {
-    return data_020ffc58->unk_10 == 6 ? "Editor/Screen/help_all" : 0;
+    return raceSetup->mode == 6 ? "Editor/Screen/help_all" : 0;
 }

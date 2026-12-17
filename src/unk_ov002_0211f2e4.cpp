@@ -4,7 +4,7 @@
 // CarMountedCamera, the camera of kind 3 (src/unk_02097eb0.h; overlay 2's CameraManager makes one of each kind, this
 // one with the constructor's switch over kinds 0..10): a camera fixed to the car, at camPos looking at camTarget in
 // the car's frame. Kind 3 reads its place from the script "config/cameras", as src/unk_020abbc8.cpp does: the table
-// in "cameras" whose key is the name func_02094c00(data_020ffc58) gives holds "BumperCamPos", "BumperCamTarget",
+// in "cameras" whose key is the name raceSetupGetEnvironmentShortName(raceSetup) gives holds "BumperCamPos", "BumperCamTarget",
 // "BumperCamFOV" and "BumperCamUpDamp" ("BonnetCam..." for the other branch, which kind 3 never takes); the fields are
 // named after their keys. update raises the up row by upDamp and, with unk_84 set, moves the camera 0.15 along it.
 // The functions come in the reverse of their order here, after the copies of the class's inline functions. Names
@@ -22,7 +22,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" const char* func_02094c00(Unk_020ffc58* p);
+extern "C" const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 extern "C" void func_02057654(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 
 // The game's vector, as src/unk_02098040.cpp has it (here built from a VecFx32).
@@ -188,12 +188,12 @@ void CarMountedCamera::loadConfig() {
         return;
     }
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/cameras"));
-    Unk_020ffc58* list = data_020ffc58;
+    RaceSetup* list = raceSetup;
     LuaRef cameras = script->getGlobal("cameras");
     if (cameras.type == 4) {
         for (LuaRef key = cameras.first(); key.type != 0; key = cameras.next(key)) {
             LuaRef camera = cameras.get(key);
-            BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(func_02094c00(list));
+            BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(raceSetupGetEnvironmentShortName(list));
             if (found) {
                 if (kind == 3) {
                     *(LuaVec3*)&camPos = camera.get("BumperCamPos").getVec3();

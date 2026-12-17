@@ -44,14 +44,14 @@ struct Unk_0210a098_GridPos {
     s32 z;
 };
 
-struct Unk_0210a098 {
-    s32 unk_00;       // piece id
-    s32 unk_04;       // shape id
+struct TrackPiece {
+    s32 id;       // piece id See src/unk_ov002_02106a20.cpp. Was unk_00.
+    s32 shapeId;       // shape id See src/unk_ov002_02106a20.cpp. Was unk_04.
     u8 unk_08[0x20];
-    VecFx32 unk_28;   // world pos
-    Unk_0210a098_GridPos unk_34; // grid x, y, z
+    VecFx32 position;   // world pos See src/unk_ov002_02106a20.cpp. Was unk_28.
+    Unk_0210a098_GridPos gridPos; // grid x, y, z See src/unk_ov002_02106a20.cpp. Was unk_34.
     u8 unk_40[0x5c];
-    u8 unk_9c;        // rotation (0..3)
+    u8 rotation;        // rotation (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9c.
     u8 unk_9d;
     u8 unk_9e;
     u8 unk_9f;        // locked / fixed flag
@@ -60,16 +60,16 @@ struct Unk_0210a098 {
     u8 unk_a2;        // full cost flag
     u8 unk_a3;
     u8 unk_a4[0x0c];
-    s32 unk_b0;       // has pillar / supports
+    s32 pillars;       // has pillar / supports See src/unk_ov002_02106a20.cpp. Was unk_b0.
     u8 unk_b4[0x0c];
 
-    const VecFx32& getPos() const { return unk_28; }
+    const VecFx32& getPos() const { return position; }
 
-    Unk_0210a098(u32 pieceId, VecFx32* pos, int rot); // int: symbols.txt / src/unk_020986dc.cpp mangle it `i`
-    ~Unk_0210a098();
+    TrackPiece(u32 pieceId, VecFx32* pos, int rot); // int: symbols.txt / src/unk_020986dc.cpp mangle it `i`
+    ~TrackPiece();
 };
 
-struct Unk_ov002_0212e678_Shape {
+struct TrackPieceShape {
     s32 id;
     u8 sx;
     u8 sy;
@@ -78,26 +78,26 @@ struct Unk_ov002_0212e678_Shape {
     virtual const u8* getGrid() const = 0;
 };
 
-struct Unk_ov002_0212e678_Piece {
+struct TrackPieceInfo {
     s32 id;
     s32 shapeId;
     u8 unk_08;
     u8 unk_09;
 };
 
-struct Unk_ov002_0212e678 {
+struct TrackPieceCatalog {
     u8 pad[24];
-    Unk_ov002_0212e678();
-    Unk_ov002_0212e678_Shape* func_ov002_02126f2c(s32 shapeId);
-    Unk_ov002_0212e678_Piece* func_ov002_02126ee4(s32 pieceId);
-    bool func_ov002_02126e44(s32 pieceId);
+    TrackPieceCatalog();
+    TrackPieceShape* getShape(s32 shapeId);
+    TrackPieceInfo* getPiece(s32 pieceId);
+    bool hasCombo(s32 pieceId);
 };
 
-struct Unk_020ffc58 {
+struct RaceSetup {
     u8 unk_00[0x10];
-    s32 unk_10; // mode (7 = puzzle?)
+    s32 mode; // mode (7 = puzzle?) See src/unk_02093890.cpp. Was unk_10.
     u8 unk_14[0x0c];
-    s32 unk_20; // environment (0, 1, 2)
+    s32 environment; // environment (0, 1, 2) See src/unk_02093890.cpp. Was unk_20.
 };
 
 struct Unk_020e54c4 {
@@ -146,25 +146,25 @@ struct Unk_020e54c4 {
 
 extern "C" {
 extern Unk_020e54c4* data_020e54c4;
-extern Unk_020ffc58* data_020ffc58;
+extern RaceSetup* raceSetup;
 extern u8* progression;
 extern void* data_ov002_0212e240;
 extern u8 data_ov002_0212e244;
 extern void* raceTrack;
-extern Unk_ov002_0212e678* data_ov002_0212e678;
+extern TrackPieceCatalog* trackPieceCatalog;
 
-void func_ov002_021034cc(void* mgr, Unk_0210a098* piece);
-void func_ov002_02103554(void* mgr, Unk_0210a098* piece);
+void func_ov002_021034cc(void* mgr, TrackPiece* piece);
+void func_ov002_02103554(void* mgr, TrackPiece* piece);
 void func_ov002_021035dc(void* mgr);
 void func_ov002_0210369c(void* mgr, s32 enable);
 void func_ov002_021036ec(void* mgr, s32 enable);
-BOOL func_ov002_02106bc0(Unk_0210a098* piece);
-BOOL func_ov002_02106c90(Unk_0210a098* piece);
-void func_ov002_02106cec(Unk_0210a098* piece, s32* x, s32* y, s32* z);
-void func_ov002_02106d48(Unk_0210a098* piece);
-void func_ov002_02107bb4(Unk_0210a098* piece, VecFx32* pos, s32 flag);
+BOOL trackPieceIsMultilap(TrackPiece* piece);
+BOOL trackPieceIsStart(TrackPiece* piece);
+void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
+void trackPieceUpdateMarkers(TrackPiece* piece);
+void trackPieceUpdatePillars(TrackPiece* piece, VecFx32* pos, s32 flag);
 void raceTrackOnFinishLine(void* p, s32 arg);
-const u8* func_ov002_021284e0(u8 rot, Unk_ov002_0212e678_Shape* shape);
+const u8* func_ov002_021284e0(u8 rot, TrackPieceShape* shape);
 }
 
 // ---- rodata ----
@@ -186,7 +186,7 @@ struct Unk_ov002_0212e674_Undo {
 };
 
 struct Unk_ov002_0212e674 {
-    Unk_0210a098* pieces[127];                  // 0x000..0x1fc
+    TrackPiece* pieces[127];                  // 0x000..0x1fc
     std::vector<Unk_ov002_0212e674_Undo*> unk_1fc; // 0x1fc: undo stack
     std::vector<Unk_ov002_0212e674_Undo*> unk_208; // 0x208: redo stack
     std::vector<Unk_ov002_0212e674_Undo*> unk_214; // 0x214: undo entry pool
@@ -216,28 +216,28 @@ void func_ov002_021267a4();
 void func_ov002_021267a0();
 void func_ov002_0212679c();
 void func_ov002_0212647c(Unk_ov002_0212e674* self);
-void func_ov002_0212632c(Unk_ov002_0212e674* self, std::vector<Unk_0210a098*>* list, BOOL locked);
-Unk_ov002_0212e674_Undo* func_ov002_02125cf8(Unk_ov002_0212e674* self, Unk_0210a098* piece, BOOL recordUndo, u16 groupId);
+void func_ov002_0212632c(Unk_ov002_0212e674* self, std::vector<TrackPiece*>* list, BOOL locked);
+Unk_ov002_0212e674_Undo* func_ov002_02125cf8(Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
 BOOL func_ov002_02125c80(Unk_ov002_0212e674* self, VecFx32* pos, BOOL recordUndo, u16 groupId);
-BOOL func_ov002_02125788(Unk_ov002_0212e674* self, Unk_0210a098* piece, BOOL recordUndo, u16 groupId);
+BOOL func_ov002_02125788(Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
 u16 func_ov002_0212574c(Unk_ov002_0212e674* self);
 void func_ov002_0212547c(Unk_ov002_0212e674* self, BOOL forceAll);
-Unk_0210a098* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos);
-Unk_0210a098* func_ov002_021253b8(Unk_ov002_0212e674* self);
+TrackPiece* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos);
+TrackPiece* func_ov002_021253b8(Unk_ov002_0212e674* self);
 BOOL func_ov002_02125360(Unk_ov002_0212e674* self, VecFx32* pos);
 s32 func_ov002_021252d8(Unk_ov002_0212e674* self);
 s32 func_ov002_02125208(Unk_ov002_0212e674* self);
-BOOL func_ov002_02125124(Unk_ov002_0212e674* self, Unk_0210a098* piece);
-Unk_0210a098* func_ov002_02124f30(Unk_ov002_0212e674* self, Unk_0210a098* piece);
-BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, Unk_0210a098* piece);
+BOOL func_ov002_02125124(Unk_ov002_0212e674* self, TrackPiece* piece);
+TrackPiece* func_ov002_02124f30(Unk_ov002_0212e674* self, TrackPiece* piece);
+BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, TrackPiece* piece);
 BOOL func_ov002_02124d00(Unk_ov002_0212e674* self);
 void func_ov002_02124ba4(Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* entry);
 void func_ov002_02124954(Unk_ov002_0212e674* self);
 void func_ov002_021247e8(Unk_ov002_0212e674* self);
 void func_ov002_021247a8(Unk_ov002_0212e674* self, u8 flag);
-BOOL func_ov002_0212464c(Unk_ov002_0212e674* self, Unk_0210a098* piece);
+BOOL func_ov002_0212464c(Unk_ov002_0212e674* self, TrackPiece* piece);
 BOOL func_ov002_02124540(Unk_ov002_0212e674* self, VecFx32* pos, s32* outX, s32* outY, s32* outZ);
-Unk_0210a098* func_ov002_0212437c(Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* entry);
+TrackPiece* func_ov002_0212437c(Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* entry);
 }
 
 // ---- trailing stubs (emitted at 0x0212679c..0x021267d4) ----
@@ -275,8 +275,8 @@ Unk_ov002_0212e674::Unk_ov002_0212e674() {
     unk_217c = 0;
     unk_220.reserve(127);
     unk_22c = 300;
-    if (data_ov002_0212e678 == NULL) {
-        data_ov002_0212e678 = new Unk_ov002_0212e678();
+    if (trackPieceCatalog == NULL) {
+        trackPieceCatalog = new TrackPieceCatalog();
     }
 }
 
@@ -310,7 +310,7 @@ static inline void clearRedo(Unk_ov002_0212e674* self) {
 static inline s32 countPiecesById(Unk_ov002_0212e674* self, u32 id) {
     s32 count = 0;
     for (s32 i = 0; i < 127; i++) {
-        if (self->pieces[i] != NULL && id == (u32)self->pieces[i]->unk_00) {
+        if (self->pieces[i] != NULL && id == (u32)self->pieces[i]->id) {
             count++;
         }
     }
@@ -328,7 +328,7 @@ extern "C" void func_ov002_0212647c(Unk_ov002_0212e674* self) {
         u32 id = self->unk_220.back();
         self->unk_220.pop_back();
         for (; i < 127; i++) {
-            if (self->pieces[i] != NULL && id == (u32)self->pieces[i]->unk_00) {
+            if (self->pieces[i] != NULL && id == (u32)self->pieces[i]->id) {
                 count++;
             }
         }
@@ -340,18 +340,18 @@ extern "C" void func_ov002_0212647c(Unk_ov002_0212e674* self) {
     self->unk_22c = 300;
 }
 
-extern "C" void func_ov002_0212632c(Unk_ov002_0212e674* self, std::vector<Unk_0210a098*>* list, BOOL locked) {
+extern "C" void func_ov002_0212632c(Unk_ov002_0212e674* self, std::vector<TrackPiece*>* list, BOOL locked) {
     s32 n = list->size();
-    if (data_020ffc58->unk_20 == 2) {
+    if (raceSetup->environment == 2) {
         for (s32 i = 0; i < n; i++) {
-            Unk_0210a098* p = (*list)[i];
-            if (p->unk_00 == 57) {
+            TrackPiece* p = (*list)[i];
+            if (p->id == 57) {
                 func_ov002_02125cf8(self, p, FALSE, 0);
             }
         }
         for (s32 i = 0; i < n; i++) {
-            Unk_0210a098* p = (*list)[i];
-            if (p->unk_00 != 57) {
+            TrackPiece* p = (*list)[i];
+            if (p->id != 57) {
                 func_ov002_02125cf8(self, p, FALSE, 0);
             }
         }
@@ -370,9 +370,9 @@ extern "C" void func_ov002_0212632c(Unk_ov002_0212e674* self, std::vector<Unk_02
 }
 
 extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
-    Unk_ov002_0212e674* self, Unk_0210a098* piece, BOOL recordUndo, u16 groupId) {
+    Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId) {
     s32 gx, gy, gz;
-    func_ov002_02124540(self, &piece->unk_28, &gx, &gy, &gz);
+    func_ov002_02124540(self, &piece->position, &gx, &gy, &gz);
 
     u8 slot;
     for (slot = 1; slot < 127; slot++) {
@@ -383,9 +383,9 @@ extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
         }
     }
 
-    Unk_ov002_0212e678_Shape* shape = data_ov002_0212e678->func_ov002_02126f2c(piece->unk_04);
-    const u8* occ = func_ov002_021284e0(piece->unk_9c, shape);
-    u8 rot = piece->unk_9c;
+    TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
+    const u8* occ = func_ov002_021284e0(piece->rotation, shape);
+    u8 rot = piece->rotation;
     s32 sx = shape->sx;
     s32 sz = shape->sz;
     if (rot == 1 || rot == 3) {
@@ -393,17 +393,17 @@ extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
         sz = shape->sx;
     }
 
-    if (piece->unk_b0 != 0) {
-        BOOL isEnv2 = (data_020ffc58->unk_20 == 2);
-        s32 pid = piece->unk_00;
+    if (piece->pillars != 0) {
+        BOOL isEnv2 = (raceSetup->environment == 2);
+        s32 pid = piece->id;
         for (s32 y = 0; y < gy; y++) {
             s32 idx = 0;
             for (s32 z = 0; z < sz; z++) {
                 for (s32 x = 1 - sx; x <= 0; x++) {
                     if (isEnv2 && pid == 45) {
                         u8 cell = self->grid[y][(u32)(gx + x)][(u32)(gz + z)];
-                        if (cell != 0 && self->pieces[cell]->unk_00 == 57) {
-                            func_ov002_02107bb4(piece, &piece->unk_28, 1);
+                        if (cell != 0 && self->pieces[cell]->id == 57) {
+                            trackPieceUpdatePillars(piece, &piece->position, 1);
                             idx++;
                             continue;
                         }
@@ -445,20 +445,20 @@ extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
         undo->pos.x = ppos.x;
         undo->pos.y = ppos.y;
         undo->pos.z = ppos.z;
-        undo->pieceId = piece->unk_00;
-        undo->rot = piece->unk_9c;
+        undo->pieceId = piece->id;
+        undo->rot = piece->rotation;
         undo->groupId = groupId;
         func_ov002_02124ba4(self, undo);
         clearRedo(self);
     }
 
-    if (piece->unk_b0 != 0) {
+    if (piece->pillars != 0) {
         s32 add2 = 0;
         s32 add1 = 0;
-        Unk_ov002_0212e678* cat = data_ov002_0212e678;
-        Unk_ov002_0212e678_Piece* pinfo = cat->func_ov002_02126ee4(piece->unk_00);
-        if (cat->func_ov002_02126e44(piece->unk_00)) {
-            s32 y = piece->unk_34.y;
+        TrackPieceCatalog* cat = trackPieceCatalog;
+        TrackPieceInfo* pinfo = cat->getPiece(piece->id);
+        if (cat->hasCombo(piece->id)) {
+            s32 y = piece->gridPos.y;
             if (y >= 16) {
                 y = 15;
             }
@@ -474,12 +474,12 @@ extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
         self->unk_2178 += add2;
     }
 
-    Unk_ov002_0212e678_Piece* pinfo = data_ov002_0212e678->func_ov002_02126ee4(piece->unk_00);
+    TrackPieceInfo* pinfo = trackPieceCatalog->getPiece(piece->id);
     self->unk_2174 += pinfo->unk_08;
     s32 count = 0;
-    s32 pid = piece->unk_00;
+    s32 pid = piece->id;
     for (s32 i = 0; i < 127; i++) {
-        if (self->pieces[i] != NULL && self->pieces[i]->unk_00 == pid) {
+        if (self->pieces[i] != NULL && self->pieces[i]->id == pid) {
             count++;
         }
     }
@@ -508,7 +508,7 @@ extern "C" BOOL func_ov002_02125c80(
 }
 
 extern "C" BOOL func_ov002_02125788(
-    Unk_ov002_0212e674* self, Unk_0210a098* piece, BOOL recordUndo, u16 groupId) {
+    Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId) {
     u8 slot = 0;
     for (u8 i = 0; i < 127; i++) {
         if (self->pieces[i] != NULL && self->pieces[i] == piece) {
@@ -538,26 +538,26 @@ extern "C" BOOL func_ov002_02125788(
         }
         Unk_ov002_0212e674_Undo* undo = self->unk_214.back();
         self->unk_214.pop_back();
-        Unk_0210a098* p = self->pieces[slot];
+        TrackPiece* p = self->pieces[slot];
         undo->action = 1;
         const VecFx32& ppos = p->getPos();
         undo->pos.x = ppos.x;
         undo->pos.y = ppos.y;
         undo->pos.z = ppos.z;
-        undo->pieceId = p->unk_00;
-        undo->rot = p->unk_9c;
+        undo->pieceId = p->id;
+        undo->rot = p->rotation;
         undo->groupId = groupId;
         func_ov002_02124ba4(self, undo);
         clearRedo(self);
     }
 
-    Unk_0210a098* p = self->pieces[slot];
+    TrackPiece* p = self->pieces[slot];
     BOOL restorePillar = FALSE;
-    Unk_0210a098* above = NULL;
-    u8 pid = (u8)p->unk_00;
-    Unk_ov002_0212e678_Piece* pinfo;
+    TrackPiece* above = NULL;
+    u8 pid = (u8)p->id;
+    TrackPieceInfo* pinfo;
     u8 fullCost = p->unk_a2;
-    if (p->unk_00 == 57 && data_020ffc58->unk_20 == 2) {
+    if (p->id == 57 && raceSetup->environment == 2) {
         const VecFx32& ppos = p->getPos();
         VecFx32 abovePos;
         abovePos.x = ppos.x;
@@ -565,18 +565,18 @@ extern "C" BOOL func_ov002_02125788(
         abovePos.z = ppos.z;
         abovePos.y += 16 * FX32_ONE;
         above = func_ov002_02125414(self, &abovePos);
-        if (above != NULL && above->unk_b0 != 0) {
+        if (above != NULL && above->pillars != 0) {
             restorePillar = TRUE;
         }
     }
 
-    if (self->pieces[slot]->unk_b0 != 0) {
+    if (self->pieces[slot]->pillars != 0) {
         s32 sub2 = 0;
         s32 sub1 = 0;
-        Unk_ov002_0212e678* cat = data_ov002_0212e678;
-        pinfo = cat->func_ov002_02126ee4(piece->unk_00);
-        if (cat->func_ov002_02126e44(piece->unk_00)) {
-            s32 y = piece->unk_34.y;
+        TrackPieceCatalog* cat = trackPieceCatalog;
+        pinfo = cat->getPiece(piece->id);
+        if (cat->hasCombo(piece->id)) {
+            s32 y = piece->gridPos.y;
             if (y >= 16) {
                 y = 15;
             }
@@ -597,9 +597,9 @@ extern "C" BOOL func_ov002_02125788(
     self->unk_2170--;
 
     if (restorePillar) {
-        func_ov002_02107bb4(above, &above->unk_28, 1);
+        trackPieceUpdatePillars(above, &above->position, 1);
         s32 ax, ay, az;
-        func_ov002_02106cec(above, &ax, &ay, &az);
+        trackPieceGetGridPos(above, &ax, &ay, &az);
         s32 y;
         u8 aboveSlot = self->grid[ay][ax][az];
         for (y = 0; y < ay; y++) {
@@ -609,7 +609,7 @@ extern "C" BOOL func_ov002_02125788(
 
     s32 count = 0;
     for (s32 i = 0; i < 127; i++) {
-        if (self->pieces[i] != NULL && (u32)self->pieces[i]->unk_00 == pid) {
+        if (self->pieces[i] != NULL && (u32)self->pieces[i]->id == pid) {
             count++;
         }
     }
@@ -618,7 +618,7 @@ extern "C" BOOL func_ov002_02125788(
         self->unk_22c = 300;
     }
 
-    pinfo = data_ov002_0212e678->func_ov002_02126ee4(pid);
+    pinfo = trackPieceCatalog->getPiece(pid);
     self->unk_2174 -= pinfo->unk_08;
     self->unk_2178 -= (fullCost != 0) ? pinfo->unk_09 : 1;
     func_ov002_021035dc(data_ov002_0212e240);
@@ -634,7 +634,7 @@ extern "C" u16 func_ov002_0212574c(Unk_ov002_0212e674* self) {
 }
 
 extern "C" void func_ov002_0212547c(Unk_ov002_0212e674* self, BOOL forceAll) {
-    if (forceAll || data_020ffc58->unk_10 != 7) {
+    if (forceAll || raceSetup->mode != 7) {
         for (s32 i = 0; i < 127; i++) {
             if (self->pieces[i] != NULL) {
                 delete self->pieces[i];
@@ -671,7 +671,7 @@ extern "C" void func_ov002_0212547c(Unk_ov002_0212e674* self, BOOL forceAll) {
 }
 
 #pragma dont_inline on
-extern "C" Unk_0210a098* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos) {
+extern "C" TrackPiece* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos) {
     s32 gx, gy, gz;
     if (func_ov002_02124540(self, pos, &gx, &gy, &gz)) {
         u8 slot = self->grid[gy][gx][gz];
@@ -683,10 +683,10 @@ extern "C" Unk_0210a098* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* 
 }
 #pragma dont_inline reset
 
-extern "C" Unk_0210a098* func_ov002_021253b8(Unk_ov002_0212e674* self) {
+extern "C" TrackPiece* func_ov002_021253b8(Unk_ov002_0212e674* self) {
     for (s32 i = 0; i < 127; i++) {
         if (self->pieces[i] != NULL) {
-            if (func_ov002_02106c90(self->pieces[i]) || func_ov002_02106bc0(self->pieces[i])) {
+            if (trackPieceIsStart(self->pieces[i]) || trackPieceIsMultilap(self->pieces[i])) {
                 return self->pieces[i];
             }
         }
@@ -713,7 +713,7 @@ extern "C" s32 func_ov002_021252d8(Unk_ov002_0212e674* self) {
 }
 
 extern "C" s32 func_ov002_02125208(Unk_ov002_0212e674* self) {
-    fx32 maxCost = (fx32)(data_ov002_0212b784[data_020ffc58->unk_20] * FX32_ONE + 0.5);
+    fx32 maxCost = (fx32)(data_ov002_0212b784[raceSetup->environment] * FX32_ONE + 0.5);
     fx32 cur = (fx32)(self->unk_2178 * FX32_ONE + 0.5);
     fx32 ratio = (maxCost != 0) ? FX_Div(cur, maxCost) : 0;
     fx32 scaled = FX_Mul(ratio, 10 * FX32_ONE) + 0x800;
@@ -725,15 +725,15 @@ extern "C" s32 func_ov002_02125208(Unk_ov002_0212e674* self) {
     return scaled >> FX32_SHIFT;
 }
 
-extern "C" BOOL func_ov002_02125124(Unk_ov002_0212e674* self, Unk_0210a098* piece) {
+extern "C" BOOL func_ov002_02125124(Unk_ov002_0212e674* self, TrackPiece* piece) {
     s32 gx, gy, gz;
-    if (!func_ov002_02124540(self, &piece->unk_28, &gx, &gy, &gz)) {
+    if (!func_ov002_02124540(self, &piece->position, &gx, &gy, &gz)) {
         return FALSE;
     }
-    Unk_ov002_0212e678_Shape* shape = data_ov002_0212e678->func_ov002_02126f2c(piece->unk_04);
+    TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
     s32 sx = shape->sx;
     s32 sz = shape->sz;
-    if (piece->unk_9c == 1 || piece->unk_9c == 3) {
+    if (piece->rotation == 1 || piece->rotation == 3) {
         sx = shape->sz;
         sz = shape->sx;
     }
@@ -749,21 +749,21 @@ extern "C" BOOL func_ov002_02125124(Unk_ov002_0212e674* self, Unk_0210a098* piec
     return TRUE;
 }
 
-extern "C" Unk_0210a098* func_ov002_02124f30(Unk_ov002_0212e674* self, Unk_0210a098* piece) {
+extern "C" TrackPiece* func_ov002_02124f30(Unk_ov002_0212e674* self, TrackPiece* piece) {
     s32 gx, gy, gz;
-    func_ov002_02124540(self, &piece->unk_28, &gx, &gy, &gz);
-    Unk_ov002_0212e678_Shape* shape = data_ov002_0212e678->func_ov002_02126f2c(piece->unk_04);
-    const u8* occ = func_ov002_021284e0(piece->unk_9c, shape);
+    func_ov002_02124540(self, &piece->position, &gx, &gy, &gz);
+    TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
+    const u8* occ = func_ov002_021284e0(piece->rotation, shape);
     s32 sx = shape->sx;
     s32 sz = shape->sz;
-    if (piece->unk_9c == 1 || piece->unk_9c == 3) {
+    if (piece->rotation == 1 || piece->rotation == 3) {
         sx = shape->sz;
         sz = shape->sx;
     }
 
     s32 idx;
     s32 origY = gy;
-    s32 yCount = (piece->unk_b0 != 0) ? gy : 0;
+    s32 yCount = (piece->pillars != 0) ? gy : 0;
     while (yCount >= 0) {
         idx = 0;
         for (s32 y = 0; y < shape->sy; y++) {
@@ -772,8 +772,8 @@ extern "C" Unk_0210a098* func_ov002_02124f30(Unk_ov002_0212e674* self, Unk_0210a
                     if (occ[idx] != 0) {
                         u8 slot = self->grid[(u32)(gy + y)][(u32)(gx + x)][(u32)(gz + z)];
                         if (slot != 0) {
-                            if (data_020ffc58->unk_20 == 2 && piece->unk_00 == 45 &&
-                                self->pieces[slot]->unk_00 == 57 && origY > yCount) {
+                            if (raceSetup->environment == 2 && piece->id == 45 &&
+                                self->pieces[slot]->id == 57 && origY > yCount) {
                                 return NULL;
                             }
                             if (self->pieces[slot] != piece) {
@@ -791,20 +791,20 @@ extern "C" Unk_0210a098* func_ov002_02124f30(Unk_ov002_0212e674* self, Unk_0210a
     return NULL;
 }
 
-extern "C" BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, Unk_0210a098* piece) {
+extern "C" BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, TrackPiece* piece) {
     s32 gx, gy, gz;
-    func_ov002_02124540(self, &piece->unk_28, &gx, &gy, &gz);
-    Unk_ov002_0212e678_Shape* shape = data_ov002_0212e678->func_ov002_02126f2c(piece->unk_04);
-    const u8* occ = func_ov002_021284e0(piece->unk_9c, shape);
+    func_ov002_02124540(self, &piece->position, &gx, &gy, &gz);
+    TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
+    const u8* occ = func_ov002_021284e0(piece->rotation, shape);
     s32 idx;
     s32 sx = shape->sx;
     s32 sz = shape->sz;
-    if (piece->unk_9c == 1 || piece->unk_9c == 3) {
+    if (piece->rotation == 1 || piece->rotation == 3) {
         sx = shape->sz;
         sz = shape->sx;
     }
 
-    s32 yCount = (piece->unk_b0 != 0) ? gy : 0;
+    s32 yCount = (piece->pillars != 0) ? gy : 0;
     while (yCount >= 0) {
         idx = 0;
         for (s32 y = 0; y < shape->sy; y++) {
@@ -828,14 +828,14 @@ extern "C" BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, Unk_0210a098* piec
 
 extern "C" BOOL func_ov002_02124d00(Unk_ov002_0212e674* self) {
     BOOL full = (self->unk_2170 >= 126);
-    if (data_020ffc58->unk_10 != 7 && *progression == 0) {
+    if (raceSetup->mode != 7 && *progression == 0) {
         if (!full) {
             full = (self->unk_2174 >= 260);
         }
         if (!full) {
             // REVISIT: the no-op `env = (s32)env;` (a second assignment with a cast) gives the ROM's registers
             // (env r3, count r2); one assignment, every operand/local order, types and helpers give them swapped.
-            s32 env = data_020ffc58->unk_20;
+            s32 env = raceSetup->environment;
             env = (s32)env;
             full = (self->unk_2178 >= data_ov002_0212b784[env]);
         }
@@ -864,8 +864,8 @@ extern "C" void func_ov002_02124954(Unk_ov002_0212e674* self) {
     }
     switch (entry->action) {
     case 0: {
-        Unk_0210a098* piece = func_ov002_0212437c(self, entry);
-        if (data_020ffc58->unk_10 == 7) {
+        TrackPiece* piece = func_ov002_0212437c(self, entry);
+        if (raceSetup->mode == 7) {
             func_ov002_021034cc(data_ov002_0212e240, piece);
         }
         func_ov002_02125788(self, piece, FALSE, entry->groupId);
@@ -873,7 +873,7 @@ extern "C" void func_ov002_02124954(Unk_ov002_0212e674* self) {
         break;
     }
     case 1: {
-        Unk_0210a098* piece = new Unk_0210a098(entry->pieceId, &entry->pos, entry->rot);
+        TrackPiece* piece = new TrackPiece(entry->pieceId, &entry->pos, entry->rot);
         func_ov002_02125cf8(self, piece, FALSE, entry->groupId);
         pushRedo(self, entry);
         func_ov002_02103554(data_ov002_0212e240, piece);
@@ -899,15 +899,15 @@ extern "C" void func_ov002_021247e8(Unk_ov002_0212e674* self) {
     }
     switch (entry->action) {
     case 0: {
-        Unk_0210a098* piece = new Unk_0210a098(entry->pieceId, &entry->pos, entry->rot);
+        TrackPiece* piece = new TrackPiece(entry->pieceId, &entry->pos, entry->rot);
         func_ov002_02103554(data_ov002_0212e240, piece);
         func_ov002_02125cf8(self, piece, FALSE, entry->groupId);
         func_ov002_02124ba4(self, entry);
         break;
     }
     case 1: {
-        Unk_0210a098* piece = func_ov002_0212437c(self, entry);
-        if (data_020ffc58->unk_10 == 7) {
+        TrackPiece* piece = func_ov002_0212437c(self, entry);
+        if (raceSetup->mode == 7) {
             func_ov002_021034cc(data_ov002_0212e240, piece);
         }
         func_ov002_02125788(self, piece, FALSE, entry->groupId);
@@ -927,15 +927,15 @@ extern "C" void func_ov002_021247a8(Unk_ov002_0212e674* self, u8 flag) {
     data_ov002_0212e244 = flag;
     for (s32 i = 0; i < 127; i++) {
         if (self->pieces[i] != NULL) {
-            func_ov002_02106d48(self->pieces[i]);
+            trackPieceUpdateMarkers(self->pieces[i]);
         }
     }
 }
 
-extern "C" BOOL func_ov002_0212464c(Unk_ov002_0212e674* self, Unk_0210a098* piece) {
+extern "C" BOOL func_ov002_0212464c(Unk_ov002_0212e674* self, TrackPiece* piece) {
     s32 y;
-    const Unk_0210a098_GridPos& gp = piece->unk_34;
-    u8 pid = (u8)piece->unk_00;
+    const Unk_0210a098_GridPos& gp = piece->gridPos;
+    u8 pid = (u8)piece->id;
     for (y = gp.y; y < gp.y + 1; y++) {
         for (s32 x = 0; x < 20; x++) {
             for (s32 z = 0; z < 20; z++) {
@@ -955,7 +955,7 @@ extern "C" BOOL func_ov002_0212464c(Unk_ov002_0212e674* self, Unk_0210a098* piec
                         for (s32 nz = zMin; nz <= zMax; nz++) {
                             u8 nslot = self->grid[y][nx][nz];
                             if (nslot != 0 && self->pieces[nslot] != piece &&
-                                self->pieces[nslot]->unk_00 == pid) {
+                                self->pieces[nslot]->id == pid) {
                                 return TRUE;
                             }
                         }
@@ -989,10 +989,10 @@ extern "C" BOOL func_ov002_02124540(
 }
 #pragma dont_inline reset
 
-extern "C" Unk_0210a098* func_ov002_0212437c(
+extern "C" TrackPiece* func_ov002_0212437c(
     Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* entry) {
-    Unk_ov002_0212e678_Piece* pinfo = data_ov002_0212e678->func_ov002_02126ee4(entry->pieceId);
-    Unk_ov002_0212e678_Shape* shape = data_ov002_0212e678->func_ov002_02126f2c(pinfo->shapeId);
+    TrackPieceInfo* pinfo = trackPieceCatalog->getPiece(entry->pieceId);
+    TrackPieceShape* shape = trackPieceCatalog->getShape(pinfo->shapeId);
     s32 gx, gy, gz;
     func_ov002_02124540(self, &entry->pos, &gx, &gy, &gz);
     if (shape->unk_0b == 0) {

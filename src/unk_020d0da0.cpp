@@ -1,6 +1,6 @@
 // 0x020d0da0..0x020d1bdc (.text): one translation unit, all ARM code.
 //
-// Unk_02042720 (src/unk_02042600.h, data_020ffdc8): 60 records (Unk_02093828) and two save buffers. The slot table at
+// Unk_02042720 (src/unk_02042600.h, data_020ffdc8): 60 records (TrackInfo) and two save buffers. The slot table at
 // saveTables->tables[9] (Unk_020b5344) gives a record's index and a buffer's size. The functions come in the
 // reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -76,19 +76,19 @@ BOOL Unk_02042720::func_020d1a80() {
 }
 
 s32 Unk_02042720::func_020d1a30(int a) {
-    Unk_02093828 r;
-    r.func_02093718(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
-    return r.unk_04;
+    TrackInfo r;
+    r.copyFrom(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
+    return r.environment;
 }
 
 u8 Unk_02042720::func_020d19e0(int a) {
-    Unk_02093828 r;
-    r.func_02093718(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
-    return r.unk_03;
+    TrackInfo r;
+    r.copyFrom(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
+    return r.pieceCount;
 }
 
-void Unk_02042720::func_020d199c(int a, Unk_02093828* out) {
-    out->func_02093718(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
+void Unk_02042720::func_020d199c(int a, TrackInfo* out) {
+    out->copyFrom(unk_450[func_020b5214(saveTables->tables[9].table, a)]);
 }
 
 u8* Unk_02042720::func_020d18e8(int a, u16* size, s32* error) {
@@ -202,34 +202,34 @@ void Unk_02042720::func_020d1434(u8* dst, const u8* src) {
     }
 }
 
-void Unk_02042720::func_020d0ec8(const u8* buf, Unk_02093828* out) {
+void Unk_02042720::func_020d0ec8(const u8* buf, TrackInfo* out) {
     unk_1800 = 0;
     for (int i = 0; i < 12; i++) {
-        out->unk_14[i] = readBits(buf, 8);
-        out->unk_20[i] = readBits(buf, 8);
+        out->trackName[i] = readBits(buf, 8);
+        out->authorName[i] = readBits(buf, 8);
     }
-    out->unk_14[11] = 0;
-    out->unk_20[11] = 0;
-    out->unk_00 = readBits(buf, 8);
+    out->trackName[11] = 0;
+    out->authorName[11] = 0;
+    out->lapCount = readBits(buf, 8);
     out->unk_01 = readBits(buf, 1);
     out->unk_02 = readBits(buf, 8);
-    out->unk_04 = (Unk_02093828_04)readBits(buf, 2);
-    out->unk_08 = readBits(buf, 2);
+    out->environment = (Unk_02093828_04)readBits(buf, 2);
+    out->timeOfDay = readBits(buf, 2);
     out->unk_0C = readBits(buf, 4);
-    out->unk_2C = readBits(buf, 7);
-    out->unk_30 = readBits(buf, 4);
-    out->unk_34 = readBits(buf, 5);
-    out->unk_38 = readBits(buf, 5);
-    out->unk_3C = readBits(buf, 6);
-    out->unk_40 = readBits(buf, 6);
-    out->unk_10 = func_020d0da0(buf);
-    out->unk_44 = func_020d0da0(buf);
-    out->unk_48 = func_020d0da0(buf);
-    out->unk_4C = func_020d0da0(buf);
+    out->year = readBits(buf, 7);
+    out->month = readBits(buf, 4);
+    out->day = readBits(buf, 5);
+    out->hour = readBits(buf, 5);
+    out->minute = readBits(buf, 6);
+    out->second = readBits(buf, 6);
+    out->authorTime = func_020d0da0(buf);
+    out->goldTime = func_020d0da0(buf);
+    out->silverTime = func_020d0da0(buf);
+    out->bronzeTime = func_020d0da0(buf);
     out->unk_50 = readBits(buf, 8);
     out->unk_51 = readBits(buf, 8);
     out->unk_52 = readBits(buf, 8);
-    out->unk_03 = readBits(buf, 7);
+    out->pieceCount = readBits(buf, 7);
 }
 
 u32 Unk_02042720::func_020d0da0(const u8* buf) {

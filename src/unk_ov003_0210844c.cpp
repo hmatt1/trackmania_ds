@@ -284,9 +284,9 @@ void SendTrackScreen::func_02108580() {
     Unk_020f35ec* w = data_020f35ec;
     s32 rec = data_ov003_02126e0c;
     Unk_ov003_02109074_Info info;
-    Unk_02093828 d;
+    TrackInfo d;
     data_020ffdc8->func_020d199c(rec, &d);
-    memcpy(info.unk_00, d.unk_14, sizeof(info.unk_00));
+    memcpy(info.unk_00, d.trackName, sizeof(info.unk_00));
     info.unk_0B = 1;
     w->vf13(0, 0, name, &info, 0xe);
     unk_70->func_0208c4d8(1);

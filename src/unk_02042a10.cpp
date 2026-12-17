@@ -104,7 +104,7 @@ struct ShopSkinListScreen : ShopListScreen {
 };
 
 struct Unk_02093554 : GameState { Unk_02093554(); VF3; VF4; VF5; u8 unk_10[0x24 - 0x10]; };
-struct Unk_02097188 : GameState { Unk_02097188(); VF3; VF4; VF5; u8 unk_10[0x5c - 0x10]; };
+struct NetworkFileTransfer : GameState { NetworkFileTransfer(); VF3; VF4; VF5; u8 unk_10[0x5c - 0x10]; };
 struct SplashScreen : GameState { SplashScreen(); VF3; VF4; VF5; u8 unk_10[0x30 - 0x10]; };
 struct Unk_02095884 : GameState { Unk_02095884(); VF3; VF4; };
 struct FrontEndEntryState : GameState { FrontEndEntryState(); VF3; VF4; VF5; };
@@ -215,7 +215,7 @@ struct CreditsScreen : ScrollingTextScreen { CreditsScreen(); VF4; u8 unk_10[0x8
 void StateMachine::createStates() {
     addState(new Unk_02042858);
     addState(new Unk_02093554);
-    addState(new Unk_02097188);
+    addState(new NetworkFileTransfer);
     addState(new SplashScreen);
     addState(new Unk_02095884);
     addState(new FrontEndEntryState);

@@ -256,17 +256,17 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     char blocks[0x100];
     char date[0x100];
     if ((e->unk_14 & 3) == 1) {
-        Unk_02093828 r;
+        TrackInfo r;
         data_020ffdc8->func_020d199c(e->unk_10, &r);
-        s32 day = r.unk_34;
-        s32 month = r.unk_30;
+        s32 day = r.day;
+        s32 month = r.month;
         if (data_020f35e0->func_0203e0a0() == 1) {
-            day = r.unk_30;
-            month = r.unk_34;
+            day = r.month;
+            month = r.day;
         }
         func_0208a344(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
-                      func_0208a4a4(t, func_0208a4c8(t, "CustomDataLastUpdate")), day, month, r.unk_2C, r.unk_38,
-                      r.unk_3C);
+                      func_0208a4a4(t, func_0208a4c8(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
+                      r.minute);
         platform = r.unk_01;
     }
     const char* envName;
@@ -303,14 +303,14 @@ void SavedTrackScreen::func_020c767c(Unk_020bb914_Items* items, int kind, int i)
         // before the object" in docs/2026-11-30_mwcc_compiler_behaviour.md).
         s32 env;
         for (int k = 0; k < 1; k++) {
-            env = data_020ffc58->unk_20;
+            env = raceSetup->environment;
         }
         flags = ((1 << env) << 2) | 2;
     }
     if ((unk_BC & flags) == 0 && kind == 0) {
-        Unk_02093828 r;
+        TrackInfo r;
         d->func_020d199c(i, &r);
-        memcpy(unk_FC[i].unk_00, r.unk_14, 12);
+        memcpy(unk_FC[i].unk_00, r.trackName, 12);
         Unk_020bb9d0 item(nameOf(i), unk_CC, 2, 0);
         item.unk_10 = i;
         item.unk_14 = flags;
@@ -361,44 +361,44 @@ bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b) {
 
 bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b) {
     Unk_02042720* d = data_020ffdc8;
-    Unk_02093828 ra;
+    TrackInfo ra;
     d->func_020d199c(a.unk_10, &ra);
-    Unk_02093828 rb;
+    TrackInfo rb;
     d->func_020d199c(b.unk_10, &rb);
-    if (ra.unk_2C > rb.unk_2C) {
+    if (ra.year > rb.year) {
         return 1;
     }
-    if (ra.unk_2C < rb.unk_2C) {
+    if (ra.year < rb.year) {
         return 0;
     }
-    if (ra.unk_30 > rb.unk_30) {
+    if (ra.month > rb.month) {
         return 1;
     }
-    if (ra.unk_30 < rb.unk_30) {
+    if (ra.month < rb.month) {
         return 0;
     }
-    if (ra.unk_34 > rb.unk_34) {
+    if (ra.day > rb.day) {
         return 1;
     }
-    if (ra.unk_34 < rb.unk_34) {
+    if (ra.day < rb.day) {
         return 0;
     }
-    if (ra.unk_38 > rb.unk_38) {
+    if (ra.hour > rb.hour) {
         return 1;
     }
-    if (ra.unk_38 < rb.unk_38) {
+    if (ra.hour < rb.hour) {
         return 0;
     }
-    if (ra.unk_3C > rb.unk_3C) {
+    if (ra.minute > rb.minute) {
         return 1;
     }
-    if (ra.unk_3C < rb.unk_3C) {
+    if (ra.minute < rb.minute) {
         return 0;
     }
-    if (ra.unk_40 > rb.unk_40) {
+    if (ra.second > rb.second) {
         return 1;
     }
-    if (ra.unk_40 < rb.unk_40) {
+    if (ra.second < rb.second) {
         return 0;
     }
     return 1;

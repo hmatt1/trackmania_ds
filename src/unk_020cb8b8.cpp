@@ -360,7 +360,7 @@ u8 Unk_020cc8b0::func_020cbed0(int mode, u32 a, u32 b) {
         }
         return 99;
     }
-    Unk_02093828 r;
+    TrackInfo r;
     data_020ffdc8->func_020d199c(b, &r);
     return r.unk_02;
 }

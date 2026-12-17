@@ -173,7 +173,7 @@ void MenuScreen::enter(int arg) {
         unk_80.ptr->func_02090508(unk_B0, 0);
         unk_84.ptr->func_02090508(unk_B0, 1);
     } else {
-        s32 mode = data_020ffc58->unk_10;
+        s32 mode = raceSetup->mode;
         if (mode == 6 || mode == 7) {
             unk_19 = 1;
             makeBackgrounds(1);
@@ -279,7 +279,7 @@ void MenuScreen::freeBackgrounds() {
 // the comparison; docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
 static inline s32 Unk_020ffc58_getUnk20() {
     for (int i = 0; i < 1; i++) {
-        return data_020ffc58->unk_20;
+        return raceSetup->environment;
     }
     return 0;
 }
@@ -589,8 +589,8 @@ void MenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 
 void MenuScreen::func_020b952c(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffcac* c = data_020ffcac;
-    Unk_020ffc58* s = data_020ffc58;
-    switch (s->unk_10) {
+    RaceSetup* s = raceSetup;
+    switch (s->mode) {
     case 6:
     case 7:
         if (unk_1B) {
@@ -605,7 +605,7 @@ void MenuScreen::func_020b952c(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b)
     }
     b.ptr->func_0209073c(unk_24);
     if (unk_2C.unk_08 && unk_2C.unk_04 != 152) {
-        switch (s->unk_10) {
+        switch (s->mode) {
         case 6:
         case 7:
             unk_28 = func_020acd98(c, 25);

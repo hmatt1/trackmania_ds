@@ -3,7 +3,7 @@
 // ShopBlockListScreen, the screen with "ShopMenuTitle" (vf27, an inline function of its base): derived from overlay 3's
 // ShopListScreen (src/unk_ov003_0211fbb0.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
 // (src/unk_02042a10.cpp). It shows a model of the item at index unk_EC of record unk_E8 (vf22): its file is
-// "Tracks/<func_02094b80(unk_E8)>/<unk_FC[unk_EC]>", where unk_FC maps numbers to names read from the script
+// "Tracks/<getEnvironmentShortNameOf(unk_E8)>/<unk_FC[unk_EC]>", where unk_FC maps numbers to names read from the script
 // "screens/<...>/TrackPieceLayout" (the "TopFolder" table and the tables it names, func_020cf998). func_020cfb40
 // turns the model (unk_F4, in the layer unk_F8) every frame. vf3 sets the backgrounds, the lights and the camera.
 // The object starts with the copies of the inline functions (D1, vf10, vf11, D0, then its bases' vf27, vf21, vf23),
@@ -63,7 +63,7 @@ struct Unk_020bce94_Rec {
 extern "C" {
 extern Unk_027e0bfc* data_027e0bfc;
 
-const char* func_02094b80(s32 n);
+const char* getEnvironmentShortNameOf(s32 n);
 Unk_020bce94_Rec* getBlockShopEntry(Progression* s, s32 a, s32 b);
 void func_0203dae4(Unk_020f35d0* p);
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
@@ -230,7 +230,7 @@ void ShopBlockListScreen::enter(int arg) {
     Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
     cam->func_0205383c(unk_128);
     Unk_lookAt(cam, &eye);
-    const char* name = func_02094b80(unk_E8);
+    const char* name = getEnvironmentShortNameOf(unk_E8);
     Unk_020cf7e8_layout(this, name);
     char batch[128];
     snprintf(batch, 128, "Tracks/%s/textureBatch", name);
@@ -277,7 +277,7 @@ void ShopBlockListScreen::func_020cfce8(int id) {
         unk_F8->func_02057a10(unk_F4);
     }
     g->vf40();
-    const char* name = func_02094b80(unk_E8);
+    const char* name = getEnvironmentShortNameOf(unk_E8);
     Unk_020bce94_Rec* r = getBlockShopEntry(progression, unk_E8, selected);
     unk_118 = (int)((double)(r->unk_0C << 12) + 0.5) / 1000;
     unk_11C = (int)((double)(r->unk_10 << 12) + 0.5) / 1000;

@@ -217,40 +217,43 @@ struct SaveTable {
 enum Unk_02093828_04 { Unk_02093828_04_0 };
 
 // Its functions are at 0x020935fc..0x02093890 (draft: docs/drafts/unk_020935ac.cpp.txt).
-struct Unk_02093828 {
-    Unk_02093828();
-    void func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e);
-    void func_02093718(const Unk_02093828& other);
+// EVIDENCE: a track's header: trackLoaderLoadTrack (ov002 0x0212a9d8) fills it from the track script's "Track"
+//   table ("LapCount", "Environment", "TimeOfDay", "AuthorTime", "AuthorName"), trackLoaderPack/Unpack write it
+//   before the pieces; RaceTrack keeps one, the 60 saved tracks are 60 of them (Unk_02042720). Was Unk_02093828.
+struct TrackInfo {
+    TrackInfo();
+    void func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e);  // NOTE: sets lapCount, pieceCount, environment, timeOfDay, unk_0C
+    void copyFrom(const TrackInfo& other);
     BOOL func_020936dc();
-    void func_0209368c();
-    void func_02093648(s32 v);
+    void stampDate();
+    void setAuthorTime(s32 v);
     void func_020935fc(u8 v);
 
-    u8 unk_00;
+    u8 lapCount;  // EVIDENCE: the "LapCount" key (trackLoaderLoadTrack). Was unk_00.
     u8 unk_01;
     u8 unk_02;
-    u8 unk_03;
-    Unk_02093828_04 unk_04;  // copied to Unk_020ffc58::unk_20 by 0x0204037c and 0x020404ac
-    s32 unk_08;  // copied to Unk_020ffc58::unk_24
+    u8 pieceCount;  // EVIDENCE: trackLoaderPack counts the grid's pieces into it and writes that many. Was unk_03.
+    Unk_02093828_04 environment;  // EVIDENCE: the "Environment" key; copied to RaceSetup::environment by 0x0204037c and 0x020404ac. Was unk_04.
+    s32 timeOfDay;  // EVIDENCE: the "TimeOfDay" key; copied to RaceSetup::timeOfDay. Was unk_08.
     s32 unk_0C;
-    s32 unk_10;
-    char unk_14[12];
-    char unk_20[12];
-    u32 unk_2C;  // 0x0209368c: the date (data_020f3630's vf6: year, month, day)
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;  // 0x0209368c: the time (vf7: hour, minute, second)
-    u32 unk_3C;
-    u32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
-    s32 unk_4C;
+    s32 authorTime;  // EVIDENCE: the "AuthorTime" key, through setAuthorTime. Was unk_10.
+    char trackName[12];  // EVIDENCE: shown as a custom track's name where campaign tracks show getTrackName (src/unk_ov002_0211a91c.cpp). Was unk_14.
+    char authorName[12];  // EVIDENCE: the "AuthorName" key. Was unk_20.
+    u32 year;  // EVIDENCE: stampDate (0x0209368c): data_020f3630's vf6 (year, month, day). Was unk_2C.
+    u32 month;  // EVIDENCE: see year. Was unk_30.
+    u32 day;  // EVIDENCE: see year. Was unk_34.
+    u32 hour;  // EVIDENCE: stampDate: vf7 (hour, minute, second). Was unk_38.
+    u32 minute;  // EVIDENCE: see hour. Was unk_3C.
+    u32 second;  // EVIDENCE: see hour. Was unk_40.
+    s32 goldTime;  // EVIDENCE: authorTime + 0x2000 (setAuthorTime); read as gold beside silver and bronze (src/unk_020bdbf0.cpp), the HUD's target times (src/unk_ov002_0211a91c.cpp). Was unk_44.
+    s32 silverTime;  // EVIDENCE: goldTime + 0x3000; the silver time beside it. Was unk_48.
+    s32 bronzeTime;  // EVIDENCE: silverTime + 0x5000; the bronze time beside it. Was unk_4C.
     u8 unk_50;
     u8 unk_51;
     u8 unk_52;
 };
 
-// The table of 60 records (Unk_02093828) and two save buffers (src/unk_020d0da0.cpp, all ARM code). The records are
+// The table of 60 records (TrackInfo) and two save buffers (src/unk_020d0da0.cpp, all ARM code). The records are
 // read back from a buffer's bits (unk_1800: the bit position); the buffers go through SaveWriter / SaveReader to
 // 0xd00 + slot * 0x1fc of the object behind data_020f362c (0x8500 + slot * 0x1fc: the second copy).
 struct Unk_02042720 {
@@ -275,7 +278,7 @@ struct Unk_02042720 {
     }
 
     u32 func_020d0da0(const u8* buf);
-    void func_020d0ec8(const u8* buf, Unk_02093828* out);
+    void func_020d0ec8(const u8* buf, TrackInfo* out);
     void func_020d1434(u8* dst, const u8* src);
     void func_020d145c(int a);
     int func_020d147c();
@@ -283,7 +286,7 @@ struct Unk_02042720 {
     void func_020d174c(int a, u32 n, const u8* src);
     u8* func_020d17bc(int a, u16* size, s32* error, u8 second);
     u8* func_020d18e8(int a, u16* size, s32* error);
-    void func_020d199c(int a, Unk_02093828* out);
+    void func_020d199c(int a, TrackInfo* out);
     u8 func_020d19e0(int a);
     s32 func_020d1a30(int a);
     BOOL func_020d1a80();
@@ -298,7 +301,7 @@ struct Unk_02042720 {
     u8 unk_444;
     u32 unk_448;
     u16 unk_44C;
-    Unk_02093828 unk_450[60];
+    TrackInfo unk_450[60];
     u32 unk_1800;
 };
 

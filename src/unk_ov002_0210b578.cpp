@@ -21,14 +21,14 @@
 
 extern "C" Unk_020fbef4 data_020fc0ec;
 
-struct Unk_027e0bb8 {
+struct TrackScene {
     u8 unk_00[0x3c];
     fx32 unk_3C;
     fx32 unk_40;
     fx32 unk_44;
 };
 
-extern "C" Unk_027e0bb8* data_027e0bb8;
+extern "C" TrackScene* trackScene;
 
 // A particle (0x22 bytes), matching src/unk_02077390.h's Unk_02077374_P with its default constructor.
 struct Unk_02077374_P {
@@ -133,7 +133,7 @@ static inline GXRgb makeColor(fx32 r, fx32 g, fx32 b) {
 }
 
 Unk_ov002_0210ba58::Unk_ov002_0210ba58() : unk_58(0), unk_5C(0), unk_60(0) {
-    Unk_027e0bb8* env = data_027e0bb8;
+    TrackScene* env = trackScene;
     fx32 r = env->unk_3C;
     fx32 g = env->unk_40;
     fx32 b = env->unk_44;

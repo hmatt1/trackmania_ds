@@ -39,7 +39,7 @@ struct Unk_ov002_0212e598_58 {
 
 struct RaceTrack {
     u8 unk_0000[4];
-    Unk_02093828 unk_0004;
+    TrackInfo unk_0004;
     Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
     s32 unk_24A4;
@@ -126,8 +126,8 @@ void carAudioReset(CarAudio* p);
 void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
 
 BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
-BOOL func_02093b8c(Unk_020ffc58* p);
-void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
+BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
+void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
 void func_ov002_02115c18(RaceTrack* p);
 void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a);
 void func_ov002_02115bac(RaceTrack* p);
@@ -264,7 +264,7 @@ struct PlatformResultScreen : RaceResultScreen {
 };
 
 // EVIDENCE: the quick race's results: "NextRaceButton" leads to QuickRaceDoneScreen ("QuickRaceDoneTitle", 0x52)
-//   unless func_02093b8c (another track to come?); index 0x2f.
+//   unless raceSetupHasShuffledTrackLeft (another track to come?); index 0x2f.
 //   Was Unk_020bf4a0.
 struct QuickRaceResultScreen : RaceResultScreen {
     QuickRaceResultScreen();
@@ -343,10 +343,10 @@ static inline BOOL Unk_020bdbf0_nextIn(Progression* t, s32 mode, s32 kind, u32& 
     return FALSE;
 }
 
-static inline BOOL Unk_020bdbf0_nextRace(Progression* t, Unk_020ffc58* s, s32 kind, u32& i) {
+static inline BOOL Unk_020bdbf0_nextRace(Progression* t, RaceSetup* s, s32 kind, u32& i) {
     if (kind != 6) {
         for (i++; i < 5; i++) {
-            if (!isLocked(t, 1, kind, i, s->unk_20)) {
+            if (!isLocked(t, 1, kind, i, s->environment)) {
                 return TRUE;
             }
         }
@@ -366,11 +366,11 @@ static inline void Unk_020bdbf0_nextPlayer(Unk_020f3618* g) {
     if (n >= 5) {
         n = 0;
     }
-    if (data_020ffc58->unk_28 == 6) {
+    if (raceSetup->difficulty == 6) {
         data_020f35d0->unk_2C[1] = 1;
     }
     g->unk_928 = n;
-    data_020ffc58->unk_2C = g->unk_914[n];
+    raceSetup->trackNumber = g->unk_914[n];
     g->func_0204037c();
 }
 
@@ -380,7 +380,7 @@ static inline void Unk_020bdbf0_wait(MenuScreen* self, Unk_020f3618* g) {
         self->goTo(61, 2, 1, 0, 1);
     } else {
         s32 a = 39;
-        if (data_020ffc58->unk_28 == 6) {
+        if (raceSetup->difficulty == 6) {
             a = 62;
             data_020f35d0->unk_2C[1] = 1;
         }
@@ -443,7 +443,7 @@ void RaceResultScreen::updateScreen(int arg) {
 }
 void RaceResultScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     MenuScreen::makeMenus(a, b);
-    BOOL single = data_020ffc58->unk_10 == 6;
+    BOOL single = raceSetup->mode == 6;
     Unk_Ptr<Unk_02090a08> to = single ? b : a;
     if (!single) {
         s32 w = func_0208a960(func_020910a4(data_020ffc08, 3).ptr, Unk_020bdbf0_text("RaceResultsTitle"));
@@ -455,7 +455,7 @@ void RaceResultScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> 
 }
 
 void RaceResultScreen::addResult(Unk_Ptr<Unk_02090a08> a) {
-    Unk_020ffc58* s = data_020ffc58;
+    RaceSetup* s = raceSetup;
     Unk_020ffc08* m = data_020ffc08;
     if (freshResult) {
         unlockedBefore = getUnlockedBits();
@@ -463,10 +463,10 @@ void RaceResultScreen::addResult(Unk_Ptr<Unk_02090a08> a) {
         raceTime = raceHud->raceTime;
     }
     s32 medal = getMedal();
-    Unk_020ffc58* s2 = data_020ffc58;
-    u32 points = getCopperReward(progression, s2->unk_10, s2->unk_28, s2->unk_2C, s2->unk_20, medal,
+    RaceSetup* s2 = raceSetup;
+    u32 points = getCopperReward(progression, s2->mode, s2->difficulty, s2->trackNumber, s2->environment, medal,
                                playerManager->players.size());
-    if (s2->unk_10 != 2) {
+    if (s2->mode != 2) {
         if (medal == 1) {
             points >>= 2;
         } else if (medal == 2) {
@@ -482,7 +482,7 @@ void RaceResultScreen::addResult(Unk_Ptr<Unk_02090a08> a) {
         saveMedal(medal);
         if (points != 0 && index != 50) {
             Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
-            rec->func_020cc200(points, data_020ffc58->unk_10);
+            rec->func_020cc200(points, raceSetup->mode);
         }
         saveRecord();
     }
@@ -492,7 +492,7 @@ void RaceResultScreen::addResult(Unk_Ptr<Unk_02090a08> a) {
     } else if (medal == 4) {
         a.ptr->func_0209073c(func_02091010(data_020ffc08, "AuthorMedalAwarded", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     }
-    s32 mode = s->unk_10;
+    s32 mode = s->mode;
     switch (mode) {
     case 1:
     case 3:
@@ -520,7 +520,7 @@ void RaceResultScreen::addResult(Unk_Ptr<Unk_02090a08> a) {
 void RaceResultScreen::addTrackTargets(Unk_Ptr<Unk_02090a08> a) {
     Unk_Vec2 text = data_020ffd38;
     Unk_Vec2 icon = data_020ffd30;
-    Unk_02093828* r = &raceTrack->unk_0004;
+    TrackInfo* r = &raceTrack->unk_0004;
     Unk_020ffc08* m = data_020ffc08;
     if (r->unk_01 == 1) {
         text.x += 0x28000;
@@ -541,19 +541,19 @@ void RaceResultScreen::addTrackTargets(Unk_Ptr<Unk_02090a08> a) {
         a.ptr->func_0209073c(func_02090e0c(m, 133, icon));
     } else {
         unk_BC.createSprites(text, 0, 17, 0, 0, 1);
-        unk_BC.setTime(r->unk_44);
+        unk_BC.setTime(r->goldTime);
         unk_BC.setShown(1);
         a.ptr->func_0209073c(func_02090e0c(m, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
         unk_110.createSprites(text, 0, 17, 0, 0, 1);
-        unk_110.setTime(r->unk_48);
+        unk_110.setTime(r->silverTime);
         unk_110.setShown(1);
         a.ptr->func_0209073c(func_02090e0c(m, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
         unk_164.createSprites(text, 0, 17, 0, 0, 1);
-        unk_164.setTime(r->unk_4C);
+        unk_164.setTime(r->bronzeTime);
         unk_164.setShown(1);
         a.ptr->func_0209073c(func_02090e0c(m, 133, icon));
     }
@@ -593,39 +593,39 @@ void RaceResultScreen::saveMedal(u32 medal) {
         return;
     }
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
-    Unk_020ffc58* s = data_020ffc58;
-    if (s->unk_28 == 6) {
+    RaceSetup* s = raceSetup;
+    if (s->difficulty == 6) {
         return;
     }
-    u8 bits = rec->func_020cbfa8(s->unk_10, s->unk_20, s->unk_28, s->unk_2C);
+    u8 bits = rec->func_020cbfa8(s->mode, s->environment, s->difficulty, s->trackNumber);
     if (bits & 1) {
         return;
     }
     if (medal == 4) {
-        rec->func_020cc070(3, s->unk_10, s->unk_20, s->unk_28, s->unk_2C);
+        rec->func_020cc070(3, s->mode, s->environment, s->difficulty, s->trackNumber);
     }
     if (bits & 2) {
         return;
     }
     if (medal >= 3) {
-        rec->func_020cc070(0, s->unk_10, s->unk_20, s->unk_28, s->unk_2C);
+        rec->func_020cc070(0, s->mode, s->environment, s->difficulty, s->trackNumber);
     }
     if (bits & 4) {
         return;
     }
     if (medal >= 2) {
-        rec->func_020cc070(1, s->unk_10, s->unk_20, s->unk_28, s->unk_2C);
+        rec->func_020cc070(1, s->mode, s->environment, s->difficulty, s->trackNumber);
     }
     if (bits & 8) {
         return;
     }
     if (medal >= 1) {
-        rec->func_020cc070(2, s->unk_10, s->unk_20, s->unk_28, s->unk_2C);
+        rec->func_020cc070(2, s->mode, s->environment, s->difficulty, s->trackNumber);
     }
 }
 
 s32 RaceResultScreen::getMedal() {
-    switch (data_020ffc58->unk_10) {
+    switch (raceSetup->mode) {
     case 6:
         return 0;
     case 7:
@@ -655,15 +655,15 @@ s32 RaceResultScreen::getRaceMedal() {
     s32 bronze;
     PlayerManager* pl = playerManager;
     bronze = (s32)0xf423f001;
-    if (data_020ffc58->unk_28 == 6) {
-        Unk_02093828 r = raceTrack->unk_0004;
-        author = r.unk_10;
-        gold = r.unk_44;
-        silver = r.unk_48;
-        bronze = r.unk_4C;
+    if (raceSetup->difficulty == 6) {
+        TrackInfo r = raceTrack->unk_0004;
+        author = r.authorTime;
+        gold = r.goldTime;
+        silver = r.silverTime;
+        bronze = r.bronzeTime;
     } else {
-        Unk_02093828 r = raceTrack->unk_0004;
-        author = r.unk_10;
+        TrackInfo r = raceTrack->unk_0004;
+        author = r.authorTime;
         if (pl->unk_28 > 2 && playerManagerGetGhost(pl, 2)->unk_D4 != 0) {
             gold = playerManagerGetGhost(pl, 2)->unk_D4->unk_B0;
         }
@@ -692,9 +692,9 @@ s32 RaceResultScreen::getRaceMedal() {
 }
 
 s32 RaceResultScreen::getPlatformMedal() {
-    Unk_020ffc58* s = data_020ffc58;
+    RaceSetup* s = raceSetup;
     u32 gold, silver, bronze;
-    getPlatformMedalTargets(progression, &gold, &silver, &bronze, s->unk_10, s->unk_28, s->unk_2C);
+    getPlatformMedalTargets(progression, &gold, &silver, &bronze, s->mode, s->difficulty, s->trackNumber);
     if (retries <= gold) {
         return 3;
     }
@@ -708,9 +708,9 @@ s32 RaceResultScreen::getPlatformMedal() {
 }
 
 s32 RaceResultScreen::getPuzzleMedal() {
-    Unk_020ffc58* s = data_020ffc58;
+    RaceSetup* s = raceSetup;
     s32 gold, silver, bronze;
-    getPuzzleMedalTargets(progression, &gold, &silver, &bronze, s->unk_10, s->unk_28, s->unk_2C);
+    getPuzzleMedalTargets(progression, &gold, &silver, &bronze, s->mode, s->difficulty, s->trackNumber);
     if (raceTime < gold) {
         return 3;
     }
@@ -756,8 +756,8 @@ s32 RaceResultScreen::getNetworkMedal(s32 player) {
 }
 
 void RaceResultScreen::addUnlockText(Unk_Ptr<Unk_02090a08> a, s32 before, s32 after) {
-    Unk_020ffc58* s = data_020ffc58;
-    s32 kind = s->unk_10;
+    RaceSetup* s = raceSetup;
+    s32 kind = s->mode;
     if (kind == 3) {
         kind = 1;
     }
@@ -765,7 +765,7 @@ void RaceResultScreen::addUnlockText(Unk_Ptr<Unk_02090a08> a, s32 before, s32 af
     s32 bit = 0;
     BOOL found = FALSE;
     BOOL found2 = FALSE;
-    if (s->unk_10 == 1 || s->unk_10 == 3) {
+    if (s->mode == 1 || s->mode == 3) {
         if ((before & 1) != (after & 1)) {
             kind = 8;
             level = 0;
@@ -832,12 +832,12 @@ void RaceResultScreen::addUnlockText(Unk_Ptr<Unk_02090a08> a, s32 before, s32 af
 }
 
 u32 RaceResultScreen::getUnlockedBits() {
-    Unk_020ffc58* s = data_020ffc58;
+    RaceSetup* s = raceSetup;
     s32 n;
     Progression* t = progression;
     u32 bits = 0;
     s32 bit = 0;
-    s32 mode = s->unk_10;
+    s32 mode = s->mode;
     if (mode == 4 || mode == 5 || mode == 2) {
         return 0;
     }
@@ -849,7 +849,7 @@ u32 RaceResultScreen::getUnlockedBits() {
     }
     for (s32 i = 0; i <= n; i++) {
         for (s32 j = 0; j < 3; j++) {
-            bits |= (isLocked(t, s->unk_10, i, 0, j) ? 0 : 1) << bit;
+            bits |= (isLocked(t, s->mode, i, 0, j) ? 0 : 1) << bit;
             bit++;
         }
     }
@@ -857,14 +857,14 @@ u32 RaceResultScreen::getUnlockedBits() {
 }
 
 void RaceResultScreen::saveRecord() {
-    Unk_020ffc58* s = data_020ffc58;
+    RaceSetup* s = raceSetup;
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
-    s32 mode = s->unk_10;
+    s32 mode = s->mode;
     if (mode == 8) {
         s32 v = ((Unk_020b86ec*)raceHud->unk_264)->func_020b7f80();
         rec->func_020cbc9c(mode);
         rec->func_020cbd98(mode, raceHud->raceTime);
-        if (rec->func_020cbe6c(mode, s->unk_28, (u8)s->unk_2C, v)) {
+        if (rec->func_020cbe6c(mode, s->difficulty, (u8)s->trackNumber, v)) {
             unk_1A = 1;
         }
     } else {
@@ -873,18 +873,18 @@ void RaceResultScreen::saveRecord() {
         if (mode == 3 || mode == 1) {
             rec->func_020cbc9c(mode);
             rec->func_020cbd98(mode, time);
-            best = rec->func_020cbf18(s->unk_20, s->unk_28, (u8)s->unk_2C, time);
+            best = rec->func_020cbf18(s->environment, s->difficulty, (u8)s->trackNumber, time);
         } else if (mode == 7) {
             rec->func_020cbc9c(mode);
             rec->func_020cbd98(mode, time);
-            best = rec->func_020cbdf4(s->unk_28, (u8)s->unk_2C, time);
+            best = rec->func_020cbdf4(s->difficulty, (u8)s->trackNumber, time);
         } else if (mode == 6) {
             RaceTrack* r = raceTrack;
-            Unk_02093828* e = &r->unk_0004;
+            TrackInfo* e = &r->unk_0004;
             if (e->unk_01 == 0) {
                 if (s->unk_18 == 0 || s->unk_18 > time) {
-                    r->unk_0004.func_02093648(time);
-                    data_020ffc58->unk_18 = time;
+                    r->unk_0004.setAuthorTime(time);
+                    raceSetup->unk_18 = time;
                     best = TRUE;
                 }
             } else {
@@ -903,7 +903,7 @@ void RaceResultScreen::saveRecord() {
 void RaceResultScreen::startReplay() {
     replayGhost = -1;
     if (data_020dd334 != 0) {
-        s32 m = data_020ffc58->unk_10;
+        s32 m = raceSetup->mode;
         if (m == 1 || m == 3 || m == 8) {
             switch (m) {
             case 1:
@@ -950,9 +950,9 @@ void RaceResultScreen::addWinnerText(Unk_Ptr<Unk_02090a08> a, BOOL draw, const c
 RaceModeResultScreen::RaceModeResultScreen() : RaceResultScreen(0x2b) {}
 void RaceModeResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
-    Unk_020ffc58* s = data_020ffc58;
-    s32 kind = s->unk_28;
-    u32 i = s->unk_2C;
+    RaceSetup* s = raceSetup;
+    s32 kind = s->difficulty;
+    u32 i = s->trackNumber;
     s32 next = Unk_020bdbf0_nextRace(progression, s, kind, i) ? 87 : 152;
     s32 change = kind == 6 ? 104 : 100;
     s32 retry = kind == 6 ? 87 : 88;
@@ -990,11 +990,11 @@ void RaceModeResultScreen::leave(int arg) {
         // REVISIT: declared first for the ROM's registers.
         u32 i;
         s32 kind;
-        Unk_020ffc58* s = data_020ffc58;
-        kind = s->unk_28;
-        i = s->unk_2C;
+        RaceSetup* s = raceSetup;
+        kind = s->difficulty;
+        i = s->trackNumber;
         if (Unk_020bdbf0_nextRace(progression, s, kind, i)) {
-            func_020942c0(s, 1, i, kind, s->unk_20, 3);
+            raceSetupSetRace(s, 1, i, kind, s->environment, 3);
             recordingManager->func_0209d690(0, 0);
         }
         break;
@@ -1035,9 +1035,9 @@ PuzzleResultScreen::PuzzleResultScreen() : RaceResultScreen(0x2c) {
 void PuzzleResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
     recordingManager->func_0209d690(1, 0);
-    Unk_020ffc58* s = data_020ffc58;
-    s32 kind = s->unk_28;
-    u32 i = s->unk_2C;
+    RaceSetup* s = raceSetup;
+    s32 kind = s->difficulty;
+    u32 i = s->trackNumber;
     s32 next = Unk_020bdbf0_nextIn(progression, 7, kind, i) ? 86 : 152;
     items->push_back(Unk_020bb9d0("NextPuzzleButton", next, 2, 1));
     items->push_back(Unk_020bb9d0("ModifyPuzzleButton", 86, 2, 0));
@@ -1059,11 +1059,11 @@ void PuzzleResultScreen::leave(int arg) {
     switch (selected) {
     case 0: {
         ((Unk_020bdbf0_56*)stateMachine->getState(0x56))->unk_E6 = 1;
-        Unk_020ffc58* s = data_020ffc58;
-        s32 kind = s->unk_28;
-        u32 i = s->unk_2C;
+        RaceSetup* s = raceSetup;
+        s32 kind = s->difficulty;
+        u32 i = s->trackNumber;
         if (Unk_020bdbf0_nextIn(progression, 7, kind, i)) {
-            func_020942c0(s, 7, i, kind, 3, 3);
+            raceSetupSetRace(s, 7, i, kind, 3, 3);
         }
         recordingManager->func_0209d690(0, 0);
         raceTrackSetFollowedPlayer(r, 0);
@@ -1122,9 +1122,9 @@ void PuzzleTestResultScreen::onConfirmNoItem() {
 PlatformResultScreen::PlatformResultScreen() : RaceResultScreen(0x2e) {}
 void PlatformResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
-    Unk_020ffc58* s = data_020ffc58;
-    s32 kind = s->unk_28;
-    u32 i = s->unk_2C;
+    RaceSetup* s = raceSetup;
+    s32 kind = s->difficulty;
+    u32 i = s->trackNumber;
     s32 next = Unk_020bdbf0_nextIn(progression, 8, kind, i) ? 90 : 152;
     s32 change = kind == 6 ? 104 : 102;
     items->push_back(Unk_020bb9d0("RetryButton", 90, 2, 0));
@@ -1152,11 +1152,11 @@ void PlatformResultScreen::leave(int arg) {
         raceTrackRestart(r, 1);
         break;
     case 1: {
-        Unk_020ffc58* s = data_020ffc58;
-        s32 kind = s->unk_28;
-        u32 i = s->unk_2C;
+        RaceSetup* s = raceSetup;
+        s32 kind = s->difficulty;
+        u32 i = s->trackNumber;
         if (Unk_020bdbf0_nextIn(progression, 8, kind, i)) {
-            func_020942c0(s, 8, i, kind, 3, 3);
+            raceSetupSetRace(s, 8, i, kind, 3, 3);
         }
         RecordingManager* m = recordingManager;
         m->unk_14 = (CarRecording*)0;
@@ -1183,7 +1183,7 @@ QuickRaceResultScreen::QuickRaceResultScreen() : RaceResultScreen(0x2f) {}
 void QuickRaceResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
     items->push_back(Unk_020bb9d0("RetryButton", 89, 2, 0));
-    if (func_02093b8c(data_020ffc58)) {
+    if (raceSetupHasShuffledTrackLeft(raceSetup)) {
         items->push_back(Unk_020bb9d0("NextRaceButton", 89, 2, 1));
     } else {
         items->push_back(Unk_020bb9d0("NextRaceButton", 82, 0, 0));
@@ -1285,7 +1285,7 @@ BOOL HotSeatResultScreen::onItemChosen(u32 i) {
         n++;
     }
     g->unk_928 = n;
-    data_020ffc58->unk_2C = g->unk_914[n];
+    raceSetup->trackNumber = g->unk_914[n];
     g->func_0204037c();
     return TRUE;
 }
@@ -1297,7 +1297,7 @@ void NetworkNextRaceScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15
     if (data_020ffc5c->func_02095580()) {
         Unk_020f3618* g = data_020f3618;
         s32 a = 39;
-        if (data_020ffc58->unk_28 == 6) {
+        if (raceSetup->difficulty == 6) {
             a = 62;
         }
         s32 n = g->unk_928;
@@ -1481,7 +1481,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_020
         }
     }
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
-    rec->func_020cbd98(data_020ffc58->unk_10, raceHud->raceTime);
+    rec->func_020cbd98(raceSetup->mode, raceHud->raceTime);
     Unk_027e0bb4_Elem* me = playerManagerGetLocalPlayer(playerManager);
     s32 w = v[0].unk_08;
     if (w == me->unk_50) {

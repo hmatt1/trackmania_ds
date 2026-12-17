@@ -3,7 +3,7 @@
 //
 // VehicleConfig (vehicleConfig, created by src/unk_02091efc.cpp): the vehicles' settings. loadParams reads the
 // script "config/vehicles": its "carParams" table holds one table of numbers per vehicle (keyed by the vehicle's
-// name, kept only for the names data_020ffc58 lists), its "surfaceParams" table one table per surface ("Tarmac",
+// name, kept only for the names raceSetup lists), its "surfaceParams" table one table per surface ("Tarmac",
 // "Grass", "Gravel", "Sand", "Rumble", "Dirt", "Wood"). The fields are named after the keys they are read from.
 // The functions come in the reverse of their order here, then the copies of std::map's and std::vector's templates.
 // Names are placeholders except where the code shows what a thing is.
@@ -25,21 +25,21 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // src/unk_02093890.cpp's list (only what this file reads).
-struct Unk_020ffc58_Entry {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+struct RaceSetupPlayer {
+    s32 kind;  // See src/unk_02093890.cpp. Was unk_00.
+    s32 environment;  // See src/unk_02093890.cpp. Was unk_04.
+    s32 carModel;  // See src/unk_02093890.cpp. Was unk_08.
+    s32 ghostIndex;  // See src/unk_02093890.cpp. Was unk_0C.
 };
 
-struct Unk_020ffc58 {
+struct RaceSetup {
     u8 unk_00[4];
-    std::vector<Unk_020ffc58_Entry> unk_04;
+    std::vector<RaceSetupPlayer> players;  // See src/unk_02093890.cpp. Was unk_04.
 };
 
 extern "C" {
-extern Unk_020ffc58* data_020ffc58;
-const char* func_02094bdc(Unk_020ffc58* p, s32 n);
+extern RaceSetup* raceSetup;
+const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 }
 
 // src/unk_020a58ac.h's object (0x3fc bytes); only what this file uses (that header's Unk_020738a0_Vec differs from
@@ -175,7 +175,7 @@ VehicleConfig::~VehicleConfig() {
 
 // EVIDENCE: reads "config/vehicles": globals "carParams" and "surfaceParams". Was func_020a8828.
 void VehicleConfig::loadParams() {
-    Unk_020ffc58* list = data_020ffc58;
+    RaceSetup* list = raceSetup;
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/vehicles"));
     LuaRef carTable = script->getGlobal("carParams");
     carParams.reserve(carTable.count());
@@ -183,8 +183,8 @@ void VehicleConfig::loadParams() {
         LuaRef car = carTable.get(key);
         BOOL found = FALSE;
         Unk_020069b8 name(key.toString());
-        for (u32 i = 0; i < list->unk_04.size(); i++) {
-            if (name == Unk_020069b8(func_02094bdc(list, list->unk_04.at(i).unk_04))) {
+        for (u32 i = 0; i < list->players.size(); i++) {
+            if (name == Unk_020069b8(raceSetupGetEnvironmentName(list, list->players.at(i).environment))) {
                 found = TRUE;
                 break;
             }

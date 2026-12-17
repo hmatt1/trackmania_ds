@@ -157,8 +157,8 @@ void Unk_020f35e0::vf0() {
     if (saveTables == 0) {
         saveTables = new SaveTables();
     }
-    if (data_020ffc58 == 0) {
-        data_020ffc58 = new Unk_020ffc58();
+    if (raceSetup == 0) {
+        raceSetup = new RaceSetup();
     }
     if (data_020ffc5c == 0) {
         data_020ffc5c = new Unk_020ffc5c();

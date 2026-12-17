@@ -82,7 +82,7 @@ void SoloMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_021111
     Unk_02042720* save = data_020ffdc8;
     used = FALSE;
     for (i = 0; i < save->func_020d1ad8(); i++) {
-        Unk_02093828 rec;
+        TrackInfo rec;
         save->func_020d199c(i, &rec);
         if (rec.func_020936dc()) {
             used = TRUE;

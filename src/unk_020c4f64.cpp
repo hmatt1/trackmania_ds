@@ -132,11 +132,11 @@ void GhostSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08>
 
 // REVISIT: a stand-in for whatever zeroed the bronze time between reading the arguments and the call (the ROM stores
 // the 0 there); inlined, it gives that order. The real form is not known.
-inline void func_020c5174_inline(SaveTables* m, Unk_020ffc58* s, s32* out) {
+inline void func_020c5174_inline(SaveTables* m, RaceSetup* s, s32* out) {
     SaveTable* e = m->tables[m->profile * 3 + 2].table;
-    s32 a = s->unk_20;
-    s32 b = s->unk_28;
-    s32 c = s->unk_2C;
+    s32 a = s->environment;
+    s32 b = s->difficulty;
+    s32 c = s->trackNumber;
     *out = 0;
     ((Unk_020cc8b0*)e)->func_020cbf78(a, b, c);
 }
@@ -145,7 +145,7 @@ void GhostSelectScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p)
     s32 gold;
     s32 silver;
     s32 bronze;
-    func_020c5174_inline(saveTables, data_020ffc58, &bronze);
+    func_020c5174_inline(saveTables, raceSetup, &bronze);
     getGhostFinishTimes(&bronze, &silver, &gold);
     vf28("GhostAll", 145, 0, items);
     vf28("GhostGold", 144, gold, items);
@@ -159,7 +159,7 @@ void GhostSelectScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p)
 
 void GhostSelectScreen::vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* items) {
     s32 b = 87;
-    if (data_020ffc58->unk_10 == 3) {
+    if (raceSetup->mode == 3) {
         b = 89;
     }
     char buf[12];

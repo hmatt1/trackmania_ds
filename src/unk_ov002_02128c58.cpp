@@ -1,7 +1,7 @@
 // Overlay 2, 0x02128c58..0x0212b618 (.text), 0x0212bd60..0x0212bd6c (.rodata),
 // 0x0212e0fc..0x0212e240 (.data), 0x0212e778..0x0212e780 (.bss): one translation unit.
 //
-// Unk_ov002_0212e778 (track loader / bitstream serializer / asset list builder, singleton data_ov002_0212e778).
+// TrackLoader (track loader / bitstream serializer / asset list builder, singleton trackLoader).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_const.h>
@@ -20,30 +20,30 @@
 #include "unk_02060a0c.h"
 #include "unk_020f5720.h"
 
-struct Unk_ov002_0212e678_Piece {
+struct TrackPieceInfo {
     u8 unk_00[0x30];
     u8 unk_30[4];
     char* name1;
     char* name2;
 };
 
-struct Unk_ov002_0212e678 {
-    Unk_ov002_0212e678_Piece* func_ov002_02126ee4(s32 pieceId);
+struct TrackPieceCatalog {
+    TrackPieceInfo* getPiece(s32 pieceId);
 };
 
-extern Unk_ov002_0212e678* data_ov002_0212e678;
+extern TrackPieceCatalog* trackPieceCatalog;
 
 #include <nitro/code32.h>
 
 static const fx32 data_ov002_0212bd60[3] = { 0xcd, 0, 0 };
 
-struct Unk_0210a098 {
-    s32 unk_00;
+struct TrackPiece {
+    s32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
     u8 unk_04[0x98];
-    u8 unk_9C;
+    u8 rotation;  // See src/unk_ov002_02106a20.cpp. Was unk_9C.
     u8 unk_9D[0xc0 - 0x9d];
 
-    Unk_0210a098(u32 id, VecFx32* pos, int rot);
+    TrackPiece(u32 id, VecFx32* pos, int rot);
 };
 
 struct Unk_ov002_0212a500_Piece {
@@ -69,45 +69,52 @@ static inline bool operator==(const Unk_0212a500_Str& a, const std::string& b) {
     return a.s == b;
 }
 
-struct Unk_ov002_0212e778 {
+// EVIDENCE: reads a track script's "Track" table into a TrackInfo and TrackPieces (trackLoaderLoadTrack), packs
+//   and unpacks a track to/from a bit stream (trackLoaderPack/Unpack: the header, then 8-bit id, 2-bit rotation and
+//   6-bit grid x/y/z per piece) and lists a track's model files (trackLoaderListFiles). Was Unk_ov002_0212e778.
+struct TrackLoader {
     u8 unk_000[0x2b4];
-    u32 unk_2B4;
-    u32 unk_2B8;
+    u32 bitCount;  // EVIDENCE: readBits/writeBits add the bits they move; trackLoaderPack returns it in bytes. Was unk_2B4.
+    u32 bitPos;  // EVIDENCE: the bit position in the buffer readBits/writeBits use. Was unk_2B8.
 
     u32 readBits(const u8* buf, u32 nBits) {
-        unk_2B4 += nBits;
+        bitCount += nBits;
         u32 val = 0;
         for (u32 i = 0; i < nBits; i++) {
-            u32 bit = (buf[unk_2B8 >> 3] & (1u << (unk_2B8 & 7))) >> (unk_2B8 & 7);
+            u32 bit = (buf[bitPos >> 3] & (1u << (bitPos & 7))) >> (bitPos & 7);
             val |= bit << i;
-            unk_2B8++;
+            bitPos++;
         }
         return val;
     }
 
     void writeBits(u8* buf, u8 val, u32 nBits) {
-        unk_2B4 += nBits;
+        bitCount += nBits;
         for (u32 i = 0; i < nBits; i++) {
             u8 bit = (val & (1 << i)) >> i;
-            buf[unk_2B8 >> 3] |= bit << (unk_2B8 & 7);
-            unk_2B8++;
+            buf[bitPos >> 3] |= bit << (bitPos & 7);
+            bitPos++;
         }
     }
 };
 
 extern "C" {
-Unk_ov002_0212e778* data_ov002_0212e778;
+// EVIDENCE: the one TrackLoader (src/unk_02091efc.cpp makes it). Was data_ov002_0212e778.
+TrackLoader* trackLoader;
 
-void func_ov002_02106cec(Unk_0210a098* piece, s32* x, s32* y, s32* z);
+void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
 
-void func_ov002_02128f0c(Unk_ov002_0212e778* self, const std::string* dir, s32 pieceId, s32 y,
+void trackLoaderAddPieceFiles(TrackLoader* self, const std::string* dir, s32 pieceId, s32 y,
                          std::vector<Unk_0212a500_Str>* files);
-void func_ov002_021291ec(Unk_ov002_0212e778* self, Unk_02093828* rec, const u8* buf);
-void func_ov002_02128da8(Unk_ov002_0212e778* self, u8* buf, s32 val);
-u32 func_ov002_02128c58(Unk_ov002_0212e778* self, const u8* buf);
+void trackLoaderUnpackInfo(TrackLoader* self, TrackInfo* rec, const u8* buf);
+void trackLoaderWriteU32(TrackLoader* self, u8* buf, s32 val);
+u32 trackLoaderReadU32(TrackLoader* self, const u8* buf);
 }
 
-extern "C" void func_ov002_0212a9d8(Unk_ov002_0212e778* self, Unk_02093828* rec, const char* name,
+// EVIDENCE: loads a track script's "Track" table: each "TrackPiece" (id, rotation, grid x/y/z) becomes a new
+//   TrackPiece in out; "Environment", "TimeOfDay", "AuthorTime", "AuthorName", "LapCount" go to the TrackInfo.
+//   Was func_ov002_0212a9d8.
+extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const char* name,
                                     std::vector<u32>* out) {
     (void)self;
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310(name));
@@ -128,21 +135,21 @@ extern "C" void func_ov002_0212a9d8(Unk_ov002_0212e778* self, Unk_02093828* rec,
             VecFx32 pos;
             pos.x = (fx32)((double)FX_Floor(FX_Mul(gx, 0x20000)) + 0.5);
             fx32 py = (fx32)((double)FX_Floor(FX_Mul(gy, 0x8000)) + 0.5) + 0x59a;
-            pos.y = py + data_ov002_0212bd60[rec->unk_04];
+            pos.y = py + data_ov002_0212bd60[rec->environment];
             pos.z = (fx32)((double)FX_Floor(FX_Mul(gz, 0x20000)) + 0.5);
-            u32 piece = (u32)new Unk_0210a098(id, &pos, rot);
+            u32 piece = (u32)new TrackPiece(id, &pos, rot);
             out->push_back(piece);
         } else if (strncmp(typeStr, "Environment", 10) == 0) {
-            rec->unk_04 = (Unk_02093828_04)(entry.getNumber(1) >> 12);
+            rec->environment = (Unk_02093828_04)(entry.getNumber(1) >> 12);
         } else if (strncmp(typeStr, "TimeOfDay", 8) == 0) {
-            rec->unk_08 = entry.getNumber(1) >> 12;
+            rec->timeOfDay = entry.getNumber(1) >> 12;
         } else if (strncmp(typeStr, "AuthorTime", 8) == 0) {
-            rec->func_02093648(entry.getNumber(1));
+            rec->setAuthorTime(entry.getNumber(1));
         } else if (strncmp(typeStr, "AuthorName", 8) == 0) {
-            snprintf(rec->unk_20, 10, "%s", entry.getString(1));
-            rec->unk_20[11] = '\0';
+            snprintf(rec->authorName, 10, "%s", entry.getString(1));
+            rec->authorName[11] = '\0';
         } else if (strncmp(typeStr, "LapCount", 8) == 0) {
-            rec->unk_00 = (u8)(entry.getNumber(1) >> 12);
+            rec->lapCount = (u8)(entry.getNumber(1) >> 12);
         }
     }
     if (out != NULL) {
@@ -150,7 +157,10 @@ extern "C" void func_ov002_0212a9d8(Unk_ov002_0212e778* self, Unk_02093828* rec,
     }
 }
 
-extern "C" void func_ov002_0212a500(Unk_ov002_0212e778* self, s32 n, const char* env, const char* mode,
+// EVIDENCE: lists the model files of the track "%s/%s/%d" (each TrackPiece's ".nsbmd"/"_low.nsbmd" under
+//   "Tracks/<env>/") and of the given pieces (".hzc", "%s%s%d_dup.hzc"); NetworkFileTransfer sends them. Was
+//   func_ov002_0212a500.
+extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, const char* mode,
                                     std::vector<Unk_0212a500_Str>* files, u8 count, Unk_ov002_0212a500_Piece** pieces,
                                     void* unused) {
     (void)unused;
@@ -165,7 +175,7 @@ extern "C" void func_ov002_0212a500(Unk_ov002_0212e778* self, s32 n, const char*
     for (LuaRef key = track.first(); key.type != 0; key = track.next(key)) {
         LuaRef entry = track.get(key);
         if (strncmp(entry.getString(0), "TrackPiece", 10) == 0) {
-            func_ov002_02128f0c(self, &dir, entry.getNumber(1) >> 12, entry.getNumber(4) >> 12, files);
+            trackLoaderAddPieceFiles(self, &dir, entry.getNumber(1) >> 12, entry.getNumber(4) >> 12, files);
         }
     }
 
@@ -178,10 +188,10 @@ extern "C" void func_ov002_0212a500(Unk_ov002_0212e778* self, s32 n, const char*
         // REVISIT: volatile read only to prevent copy-propagation so the scheduler emits
         // ldr r1, [r9, r7, lsl #2] before ldr r0, [pc, #488], matching the ROM.
         s32 pieceId = *(volatile s32*)&pieces[i]->unk_00;
-        Unk_ov002_0212e678_Piece* piece = data_ov002_0212e678->func_ov002_02126ee4(pieceId);
+        TrackPieceInfo* piece = trackPieceCatalog->getPiece(pieceId);
         if (piece->unk_30[0] != 0xff) {
             for (int j = 0; j < 4; j++) {
-                Unk_ov002_0212e678_Piece* sub = data_ov002_0212e678->func_ov002_02126ee4(piece->unk_30[j]);
+                TrackPieceInfo* sub = trackPieceCatalog->getPiece(piece->unk_30[j]);
                 snprintf(buf, 256, "%s%s%d_dup.hzc", dir.c_str(), sub->name1, pieces[i]->getUnk24());
                 Unk_0212a500_Str dup(buf);
                 if (std::find(files->begin(), files->end(), dup) == files->end()) {
@@ -192,40 +202,42 @@ extern "C" void func_ov002_0212a500(Unk_ov002_0212e778* self, s32 n, const char*
     }
 }
 
-extern "C" void func_ov002_0212a4fc(Unk_ov002_0212e778* self, void* grid, Unk_02093828* rec) {
+extern "C" void func_ov002_0212a4fc(TrackLoader* self, void* grid, TrackInfo* rec) {
     (void)self;
     (void)grid;
     (void)rec;
 }
 
-extern "C" u16 func_ov002_02129c60(Unk_ov002_0212e778* self, Unk_02093828* rec, Unk_0210a098** grid, u8* buf,
+// EVIDENCE: writes the TrackInfo and the grid's pieces (8-bit id, 2-bit rotation, 6-bit x/y/z) into buf; returns
+//   its size in bytes (src/unk_020986dc.cpp gives it a 0x250-byte buffer). Was func_ov002_02129c60.
+extern "C" u16 trackLoaderPack(TrackLoader* self, TrackInfo* rec, TrackPiece** grid, u8* buf,
                                    u16 size) {
-    self->unk_2B4 = 0;
-    self->unk_2B8 = 0;
+    self->bitCount = 0;
+    self->bitPos = 0;
     memset(buf, 0, size);
 
     for (int i = 0; i < 12; i++) {
-        self->writeBits(buf, (u8)rec->unk_14[i], 8);
-        self->writeBits(buf, (u8)rec->unk_20[i], 8);
+        self->writeBits(buf, (u8)rec->trackName[i], 8);
+        self->writeBits(buf, (u8)rec->authorName[i], 8);
     }
 
-    self->writeBits(buf, rec->unk_00, 8);
+    self->writeBits(buf, rec->lapCount, 8);
     self->writeBits(buf, rec->unk_01, 1);
     self->writeBits(buf, rec->unk_02, 8);
-    self->writeBits(buf, (u8)rec->unk_04, 2);
-    self->writeBits(buf, (u8)rec->unk_08, 2);
+    self->writeBits(buf, (u8)rec->environment, 2);
+    self->writeBits(buf, (u8)rec->timeOfDay, 2);
     self->writeBits(buf, (u8)rec->unk_0C, 4);
-    self->writeBits(buf, (u8)rec->unk_2C, 7);
-    self->writeBits(buf, (u8)rec->unk_30, 4);
-    self->writeBits(buf, (u8)rec->unk_34, 5);
-    self->writeBits(buf, (u8)rec->unk_38, 5);
-    self->writeBits(buf, (u8)rec->unk_3C, 6);
-    self->writeBits(buf, (u8)rec->unk_38, 6);
+    self->writeBits(buf, (u8)rec->year, 7);
+    self->writeBits(buf, (u8)rec->month, 4);
+    self->writeBits(buf, (u8)rec->day, 5);
+    self->writeBits(buf, (u8)rec->hour, 5);
+    self->writeBits(buf, (u8)rec->minute, 6);
+    self->writeBits(buf, (u8)rec->hour, 6);
 
-    func_ov002_02128da8(self, buf, rec->unk_10);
-    func_ov002_02128da8(self, buf, rec->unk_44);
-    func_ov002_02128da8(self, buf, rec->unk_48);
-    func_ov002_02128da8(self, buf, rec->unk_4C);
+    trackLoaderWriteU32(self, buf, rec->authorTime);
+    trackLoaderWriteU32(self, buf, rec->goldTime);
+    trackLoaderWriteU32(self, buf, rec->silverTime);
+    trackLoaderWriteU32(self, buf, rec->bronzeTime);
 
     self->writeBits(buf, rec->unk_50, 8);
     self->writeBits(buf, rec->unk_51, 8);
@@ -237,33 +249,35 @@ extern "C" u16 func_ov002_02129c60(Unk_ov002_0212e778* self, Unk_02093828* rec, 
             count++;
         }
     }
-    rec->unk_03 = count;
+    rec->pieceCount = count;
     self->writeBits(buf, count, 7);
 
     for (int i = 0; i < 127; i++) {
-        Unk_0210a098* p = grid[i];
+        TrackPiece* p = grid[i];
         if (p != NULL) {
             s32 gx, gy, gz;
-            func_ov002_02106cec(p, &gx, &gy, &gz);
-            self->writeBits(buf, (u8)p->unk_00, 8);
-            self->writeBits(buf, p->unk_9C, 2);
+            trackPieceGetGridPos(p, &gx, &gy, &gz);
+            self->writeBits(buf, (u8)p->id, 8);
+            self->writeBits(buf, p->rotation, 2);
             self->writeBits(buf, (u8)gx, 6);
             self->writeBits(buf, (u8)gy, 6);
             self->writeBits(buf, (u8)gz, 6);
         }
     }
 
-    return (self->unk_2B4 & 7) != 0 ? ((self->unk_2B4 >> 3) + 1) : (self->unk_2B4 >> 3);
+    return (self->bitCount & 7) != 0 ? ((self->bitCount >> 3) + 1) : (self->bitCount >> 3);
 }
 
-extern "C" void func_ov002_021297f0(Unk_ov002_0212e778* self, Unk_02093828* rec, const u8* buf, u16 size,
+// EVIDENCE: the reverse of trackLoaderPack: reads the TrackInfo, then pieceCount pieces into new TrackPieces.
+//   Was func_ov002_021297f0.
+extern "C" void trackLoaderUnpack(TrackLoader* self, TrackInfo* rec, const u8* buf, u16 size,
                                     std::vector<u32>* out) {
     (void)size;
-    func_ov002_021291ec(self, rec, buf);
+    trackLoaderUnpackInfo(self, rec, buf);
 
     u8 id;
     u8 rot;
-    for (int i = 0; i < rec->unk_03; i++) {
+    for (int i = 0; i < rec->pieceCount; i++) {
         id = (u8)self->readBits(buf, 8);
         rot = (u8)self->readBits(buf, 2);
         s32 gx = self->readBits(buf, 6);
@@ -272,52 +286,56 @@ extern "C" void func_ov002_021297f0(Unk_ov002_0212e778* self, Unk_02093828* rec,
         VecFx32 pos;
         pos.x = (fx32)((double)FX_Floor(FX_Mul((fx32)((double)(gx * FX32_ONE) + 0.5), 0x20000)) + 0.5);
         fx32 py = (fx32)((double)FX_Floor(FX_Mul((fx32)((double)(gy * FX32_ONE) + 0.5), 0x8000)) + 0.5) + 0x59a;
-        pos.y = py + data_ov002_0212bd60[rec->unk_04];
+        pos.y = py + data_ov002_0212bd60[rec->environment];
         pos.z = (fx32)((double)FX_Floor(FX_Mul((fx32)((double)(gz * FX32_ONE) + 0.5), 0x20000)) + 0.5);
-        Unk_0210a098* piece = new Unk_0210a098(id, &pos, rot);
+        TrackPiece* piece = new TrackPiece(id, &pos, rot);
         out->push_back((u32)piece);
     }
 
     data_020f35e0->func_0203dc64(0)->func_020578f0();
 }
 
-extern "C" void func_ov002_021291ec(Unk_ov002_0212e778* self, Unk_02093828* rec, const u8* buf) {
-    self->unk_2B4 = 0;
-    self->unk_2B8 = 0;
+// EVIDENCE: reads the TrackInfo part of a packed track (the fields trackLoaderPack writes, in order). Was
+//   func_ov002_021291ec.
+extern "C" void trackLoaderUnpackInfo(TrackLoader* self, TrackInfo* rec, const u8* buf) {
+    self->bitCount = 0;
+    self->bitPos = 0;
 
     for (int i = 0; i < 12; i++) {
-        rec->unk_14[i] = (char)self->readBits(buf, 8);
-        rec->unk_20[i] = (char)self->readBits(buf, 8);
+        rec->trackName[i] = (char)self->readBits(buf, 8);
+        rec->authorName[i] = (char)self->readBits(buf, 8);
     }
 
-    rec->unk_00 = (u8)self->readBits(buf, 8);
+    rec->lapCount = (u8)self->readBits(buf, 8);
     rec->unk_01 = (u8)self->readBits(buf, 1);
     rec->unk_02 = (u8)self->readBits(buf, 8);
-    rec->unk_04 = (Unk_02093828_04)self->readBits(buf, 2);
-    rec->unk_08 = (s32)self->readBits(buf, 2);
+    rec->environment = (Unk_02093828_04)self->readBits(buf, 2);
+    rec->timeOfDay = (s32)self->readBits(buf, 2);
     rec->unk_0C = (s32)self->readBits(buf, 4);
-    rec->unk_2C = self->readBits(buf, 7);
-    rec->unk_30 = self->readBits(buf, 4);
-    rec->unk_34 = self->readBits(buf, 5);
-    rec->unk_38 = self->readBits(buf, 5);
-    rec->unk_3C = self->readBits(buf, 6);
-    rec->unk_40 = self->readBits(buf, 6);
+    rec->year = self->readBits(buf, 7);
+    rec->month = self->readBits(buf, 4);
+    rec->day = self->readBits(buf, 5);
+    rec->hour = self->readBits(buf, 5);
+    rec->minute = self->readBits(buf, 6);
+    rec->second = self->readBits(buf, 6);
 
-    rec->unk_10 = (s32)func_ov002_02128c58(self, buf);
-    rec->unk_44 = (s32)func_ov002_02128c58(self, buf);
-    rec->unk_48 = (s32)func_ov002_02128c58(self, buf);
-    rec->unk_4C = (s32)func_ov002_02128c58(self, buf);
+    rec->authorTime = (s32)trackLoaderReadU32(self, buf);
+    rec->goldTime = (s32)trackLoaderReadU32(self, buf);
+    rec->silverTime = (s32)trackLoaderReadU32(self, buf);
+    rec->bronzeTime = (s32)trackLoaderReadU32(self, buf);
 
     rec->unk_50 = (u8)self->readBits(buf, 8);
     rec->unk_51 = (u8)self->readBits(buf, 8);
     rec->unk_52 = (u8)self->readBits(buf, 8);
-    rec->unk_03 = (u8)self->readBits(buf, 7);
+    rec->pieceCount = (u8)self->readBits(buf, 7);
 }
 
-extern "C" void func_ov002_02128f0c(Unk_ov002_0212e778* self, const std::string* dir, s32 pieceId, s32 y,
+// EVIDENCE: adds a piece's "<dir><name>.nsbmd" (and "_low.nsbmd" if the file exists) to files, then its combo
+//   parts'. Was func_ov002_02128f0c.
+extern "C" void trackLoaderAddPieceFiles(TrackLoader* self, const std::string* dir, s32 pieceId, s32 y,
                                     std::vector<Unk_0212a500_Str>* files) {
     std::string base(*dir);
-    Unk_ov002_0212e678_Piece* piece = data_ov002_0212e678->func_ov002_02126ee4(pieceId);
+    TrackPieceInfo* piece = trackPieceCatalog->getPiece(pieceId);
     if (y < 1 || piece->name2 == NULL) {
         if (piece->name1 != NULL) {
             base += std::string(piece->name1);
@@ -340,19 +358,21 @@ extern "C" void func_ov002_02128f0c(Unk_ov002_0212e778* self, const std::string*
 
     if (piece->unk_30[0] != 0xff) {
         for (int i = 0; i < 4; i++) {
-            func_ov002_02128f0c(self, dir, piece->unk_30[i], 0, files);
+            trackLoaderAddPieceFiles(self, dir, piece->unk_30[i], 0, files);
         }
     }
 }
 
-extern "C" void func_ov002_02128da8(Unk_ov002_0212e778* self, u8* buf, s32 val) {
+// EVIDENCE: writes val as four bytes, high first. Was func_ov002_02128da8.
+extern "C" void trackLoaderWriteU32(TrackLoader* self, u8* buf, s32 val) {
     self->writeBits(buf, (u8)((val >> 24) & 0xff), 8);
     self->writeBits(buf, (u8)((val >> 16) & 0xff), 8);
     self->writeBits(buf, (u8)((val >> 8) & 0xff), 8);
     self->writeBits(buf, (u8)(val & 0xff), 8);
 }
 
-extern "C" u32 func_ov002_02128c58(Unk_ov002_0212e778* self, const u8* buf) {
+// EVIDENCE: reads four bytes, high first. Was func_ov002_02128c58.
+extern "C" u32 trackLoaderReadU32(TrackLoader* self, const u8* buf) {
     u32 val = self->readBits(buf, 8) << 24;
     val |= self->readBits(buf, 8) << 16;
     val |= self->readBits(buf, 8) << 8;

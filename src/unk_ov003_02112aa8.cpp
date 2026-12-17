@@ -23,8 +23,8 @@ struct Unk_027e0c00;
 extern "C" {
 extern Unk_027e0c00* data_027e0c00;
 
-void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
-void func_02093c44(Unk_020ffc58* p);
+void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
+void raceSetupShuffleTracks(RaceSetup* p);
 
 s32 func_ov003_0211bc88(Unk_027e0c00* o);
 s32 func_ov003_0211bc98(Unk_027e0c00* o);
@@ -62,7 +62,7 @@ void StartRaceState::enter(int arg) {
     s32 env;
     s32 diff;
     s32 count;
-    Unk_020ffc58* g = data_020ffc58;
+    RaceSetup* g = raceSetup;
     SaveTables* t = saveTables;
     s32 a = func_ov003_0211bcf0(o);
     env = func_ov003_0211bd10(o);
@@ -74,30 +74,30 @@ void StartRaceState::enter(int arg) {
             s32 mode = 1;
             s32 d = 3;
             if (diff == 6) {
-                Unk_02093828 rec;
+                TrackInfo rec;
                 data_020ffdc8->func_020d199c(a, &rec);
-                env = rec.unk_04;
-                d = rec.unk_08;
+                env = rec.environment;
+                d = rec.timeOfDay;
                 if (rec.unk_01 == 1) {
                     next = 0x5a;
                     mode = 8;
                 }
             }
-            func_020942c0(g, mode, a, diff, env, d);
+            raceSetupSetRace(g, mode, a, diff, env, d);
             func_020935ac(1, next, 1);
             return;
         }
         case 7:
-            func_020942c0(g, 7, a, diff, 3, 3);
+            raceSetupSetRace(g, 7, a, diff, 3, 3);
             func_020935ac(1, 0x56, 1);
             return;
         case 8:
-            func_020942c0(g, 8, a, diff, 3, 3);
+            raceSetupSetRace(g, 8, a, diff, 3, 3);
             func_020935ac(1, 0x5a, 1);
             return;
         case 3:
-            g->unk_10 = 3;
-            func_02093c44(g);
+            g->mode = 3;
+            raceSetupShuffleTracks(g);
             func_020935ac(1, 0x59, 1);
             return;
         }
@@ -120,7 +120,7 @@ void StartRaceState::enter(int arg) {
             if ((u32)rec->unk_A4 > 2) {
                 rec->unk_A4 = 0;
             }
-            func_020942c0(g, func_ov003_0211bd20(o), func_ov003_0211bcb4(o, 0), diff, env, k);
+            raceSetupSetRace(g, func_ov003_0211bd20(o), func_ov003_0211bcb4(o, 0), diff, env, k);
             g->unk_38 = func_ov003_0211bc98(o);
             g->unk_30 = func_ov003_0211bce0(o);
             g->unk_34 = func_ov003_0211bcd0(o);
@@ -133,7 +133,7 @@ void StartRaceState::enter(int arg) {
             break;
         }
     } else if (func_ov003_0211bd30(o) == 2) {
-        func_020942c0(g, 6, func_ov003_0211bcf0(o), 6, env, func_ov003_0211bc88(o));
+        raceSetupSetRace(g, 6, func_ov003_0211bcf0(o), 6, env, func_ov003_0211bc88(o));
         func_020935ac(1, 0x56, 1);
     }
 }

@@ -163,20 +163,20 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         char blocks[0x100];
         char date[0x100];
         if (unk_BC == 0) {
-            Unk_02093828 r;
+            TrackInfo r;
             data_020ffdc8->func_020d199c(unk_C0, &r);
-            func_0208a344(blocks, 0x100, "%s (%u %s)", r.unk_14, r.unk_03, func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks")));
+            func_0208a344(blocks, 0x100, "%s (%u %s)", r.trackName, r.pieceCount, func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks")));
             unk_C8 = func_02090fa4(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
-            env = r.unk_04;
-            day = r.unk_34;
-            month = r.unk_30;
+            env = r.environment;
+            day = r.day;
+            month = r.month;
             if (data_020f35e0->func_0203e0a0() == 1) {
-                day = r.unk_30;
-                month = r.unk_34;
+                day = r.month;
+                month = r.day;
             }
             func_0208a344(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
-                          func_0208a4a4(t, func_0208a4c8(t, "CustomDataLastUpdate")), day, month, r.unk_2C, r.unk_38,
-                          r.unk_3C);
+                          func_0208a4a4(t, func_0208a4c8(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
+                          r.minute);
         } else if (unk_BC != 1) {
             return;
         }

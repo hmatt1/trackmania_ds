@@ -76,7 +76,7 @@ struct Unk_020b86ec {
 };
 
 struct Unk_ov002_0212e674;
-struct Unk_027e0bb8;
+struct TrackScene;
 
 extern "C" {
 extern RaceTrack* raceTrack;
@@ -84,7 +84,7 @@ extern CarAudio* carAudio;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_020a79ac* data_020ffca4;
 extern void* cameraManager;
-extern Unk_027e0bb8* data_027e0bb8;
+extern TrackScene* trackScene;
 
 void updateRace(RaceTrack* p, int arg);
 void func_020a76c8(Unk_020a79ac* p);
@@ -104,7 +104,7 @@ void raceHudShowRetries(RaceHud* p);
 void raceHudShowClock(RaceHud* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
-void func_ov002_02120d64(Unk_027e0bb8* p, Unk_0209d25c_94* q);
+void func_ov002_02120d64(TrackScene* p, Unk_0209d25c_94* q);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -190,7 +190,7 @@ void PuzzleTestDrive::vf13() {
     Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
     if (e != 0) {
         func_ov002_02108b28(e);
-        func_ov002_02120d64(data_027e0bb8, e->func_0209d150().ptr);
+        func_ov002_02120d64(trackScene, e->func_0209d150().ptr);
     }
     data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>("HUD/cell/HUD_UI_palette"), 0);
     RaceTrack* p = raceTrack;

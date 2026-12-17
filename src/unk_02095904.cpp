@@ -1,8 +1,8 @@
 // 0x02095904..0x02097604 (.text), 0x020e1648..0x020e1a90 (.data): one translation unit, Thumb.
 //
-// Unk_02097188, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x3d): it sends the files a
+// NetworkFileTransfer, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x3d): it sends the files a
 // race needs from one player's card to the others over the network layer, a file at a time in pieces of 0x1f0 bytes.
-// vf3 makes the list of files (unk_2C: the track's texture batch, its sky, its scene, the cars' models, the HUD's
+// vf3 makes the list of files (fileList: the track's texture batch, its sky, its scene, the cars' models, the HUD's
 // graphics, ...), vf4 runs the transfer and handles the messages (types 17..19), vf5 frees what is left. The
 // receiving side keeps each file in memory (data_020f5720's vf10) and hands it to the loader its name's ending asks
 // for (".hzc", ".dcsc", ".ncgr"). The functions come in the reverse of their order here, then the copies of the
@@ -31,25 +31,25 @@ UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// data_020ffc58's list (src/unk_02093890.cpp); only what this file reads.
-struct Unk_020ffc58_Entry {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+// raceSetup's list (src/unk_02093890.cpp); only what this file reads.
+struct RaceSetupPlayer {
+    s32 kind;  // See src/unk_02093890.cpp. Was unk_00.
+    s32 environment;  // See src/unk_02093890.cpp. Was unk_04.
+    s32 carModel;  // See src/unk_02093890.cpp. Was unk_08.
+    s32 ghostIndex;  // See src/unk_02093890.cpp. Was unk_0C.
 };
 
-struct Unk_020ffc58 {
+struct RaceSetup {
     u8 unk_00[4];
-    std::vector<Unk_020ffc58_Entry> unk_04;
+    std::vector<RaceSetupPlayer> players;  // See src/unk_02093890.cpp. Was unk_04.
     u8 unk_10[0x10];
-    s32 unk_20;
+    s32 environment;  // See src/unk_02093890.cpp. Was unk_20.
     u8 unk_24[8];
-    s32 unk_2C;
+    s32 trackNumber;  // See src/unk_02093890.cpp. Was unk_2C.
 
-    // REVISIT: an inline getter stand-in. Written as unk_04.at(i) in the call, at() comes after func_02094bdc; the
+    // REVISIT: an inline getter stand-in. Written as unk_04.at(i) in the call, at() comes after raceSetupGetEnvironmentName; the
     // ROM calls at() first, as an inline function's call comes out.
-    Unk_020ffc58_Entry& func_at(u32 i) { return unk_04.at(i); }
+    RaceSetupPlayer& func_at(u32 i) { return players.at(i); }
 };
 
 // The list of three objects (src/unk_02091d48.cpp).
@@ -76,19 +76,19 @@ struct RaceTrack {
     ~RaceTrack();
 };
 
-struct Unk_ov002_0212e678 {
+struct TrackPieceCatalog {
     u8 unk_00[0x18];
-    Unk_ov002_0212e678();
-    ~Unk_ov002_0212e678();
-    void func_ov002_02126a44(const char* env);
-    void func_ov002_02126f50();
+    TrackPieceCatalog();
+    ~TrackPieceCatalog();
+    void loadLayout(const char* env);
+    void clearPieces();
 };
 
-struct Unk_ov002_0212e778 {
+struct TrackLoader {
     u8 unk_000[0x2b4];
-    u32 unk_2B4;
-    u32 unk_2B8;
-    Unk_ov002_0212e778() : unk_2B4(0), unk_2B8(0) {}
+    u32 bitCount;  // See src/unk_ov002_02128c58.cpp. Was unk_2B4.
+    u32 bitPos;  // See src/unk_ov002_02128c58.cpp. Was unk_2B8.
+    TrackLoader() : bitCount(0), bitPos(0) {}
 };
 
 struct CameraManager {
@@ -97,42 +97,42 @@ struct CameraManager {
     ~CameraManager();
 };
 
-struct Unk_027e0bb8 {
+struct TrackScene {
     u8 unk_00[0x104];
-    Unk_027e0bb8();
-    ~Unk_027e0bb8();
+    TrackScene();
+    ~TrackScene();
 };
 
-// REVISIT: a stand-in. The list func_ov002_0212a500 fills is a vector of another type than unk_2C's: its
+// REVISIT: a stand-in. The list trackLoaderListFiles fills is a vector of another type than unk_2C's: its
 // destructor and erase_at_end are copies of their own (0x02097220, 0x020974d8). What its element or allocator is is
 // not known; a class deriving from std::string gives the copies.
 struct Unk_0212a500_Str : std::string {};
 
 extern "C" {
-extern Unk_020ffc58* data_020ffc58;
+extern RaceSetup* raceSetup;
 extern Unk_02091eb0* data_020ffc54;
 extern Unk_020e061c_I* data_020ffc48;
 extern RaceTrack* raceTrack;
-extern Unk_ov002_0212e678* data_ov002_0212e678;
-extern Unk_ov002_0212e778* data_ov002_0212e778;
+extern TrackPieceCatalog* trackPieceCatalog;
+extern TrackLoader* trackLoader;
 extern CameraManager* cameraManager;
-extern Unk_027e0bb8* data_027e0bb8;
+extern TrackScene* trackScene;
 
 void func_0203d350(Unk_020f35d0* self);
-const char* func_02094c00(Unk_020ffc58* p);
-const char* func_02094bdc(Unk_020ffc58* p, s32 n);
-const char* func_02094bc8(Unk_020ffc58* p);
-const char* func_02094bb4(Unk_020ffc58* p);
-void func_ov002_0212233c(Unk_027e0bb8* p);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
+const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
+const char* raceSetupGetTimeOfDayName(RaceSetup* p);
+const char* raceSetupGetDifficultyName(RaceSetup* p);
+void trackSceneSetLights(TrackScene* p);
 void raceTrackLoad(RaceTrack* p);
-void func_ov002_0212a500(Unk_ov002_0212e778* p, s32 n, const char* env, const char* mode,
+void trackLoaderListFiles(TrackLoader* p, s32 n, const char* env, const char* mode,
                          std::vector<Unk_0212a500_Str>* files, u8 a, void* b, void* c);
 }
-static inline void func_ov002_02126a44(Unk_ov002_0212e678* p, const char* env) {
-    p->func_ov002_02126a44(env);
+static inline void loadLayout(TrackPieceCatalog* p, const char* env) {
+    p->loadLayout(env);
 }
-static inline void func_ov002_02126f50(Unk_ov002_0212e678* p) {
-    p->func_ov002_02126f50();
+static inline void clearPieces(TrackPieceCatalog* p) {
+    p->clearPieces();
 }
 
 // ---- the unit ----
@@ -156,39 +156,44 @@ struct Unk_02097188_Msg19 {
     u8 unk_08[0x1f0];
 };
 
-struct Unk_02097188 : GameState {
-    s32 unk_10;  // the state: 1 send a file's start, 2 receiving, 3 send its pieces, 4 done
-    s32 unk_14;  // the offset reached in the file
-    s32 unk_18;  // which of three pieces ahead is sent next
-    s32 unk_1C;  // the file's size
-    std::string unk_20;  // the file's name
-    std::vector<std::string> unk_2C;  // the files to send
-    s32 unk_38;  // the file being sent
-    u8* unk_3C;  // the file being sent, read in
-    void* unk_40;  // the file being received
-    s32 unk_44;  // frames left in state 4
-    s32 unk_48;  // a bit per player
-    s32 unk_4C;  // the number of other players
-    s32 unk_50[3];  // per other player: its answer
+// EVIDENCE: the game state (0x3d) that sends the files a network race needs (the track's texture batch, sky and
+//   scene, the cars' models, the HUD's graphics) from the host's card to the other players in pieces of 0x1f0 bytes
+//   (messages 17 start, 18 answer, 19 piece) and hands each received file to its loader by its ending (".hzc",
+//   ".dcsc", ".ncgr"); then switches to the network race (0x27). Was Unk_02097188.
+struct NetworkFileTransfer : GameState {
+    s32 state;  // EVIDENCE: 1 send a file's start, 2 receiving, 3 send its pieces, 4 done. Was unk_10.
+    s32 offset;  // EVIDENCE: the offset reached in the file. Was unk_14.
+    s32 pieceAhead;  // EVIDENCE: which of three pieces ahead is sent next. Was unk_18.
+    s32 fileSize;  // EVIDENCE: the file's size (message 17's value). Was unk_1C.
+    std::string fileName;  // EVIDENCE: the received file's name (message 17's text). Was unk_20.
+    std::vector<std::string> fileList;  // EVIDENCE: the files to send, made by enter. Was unk_2C.
+    s32 fileIndex;  // EVIDENCE: the index in fileList of the file being sent. Was unk_38.
+    u8* sendData;  // EVIDENCE: the file being sent, read in by readFileToSend. Was unk_3C.
+    void* receiveData;  // EVIDENCE: the file being received (data_020f5720's vf10). Was unk_40.
+    s32 doneFrames;  // EVIDENCE: frames left in state 4 before the switch to the race. Was unk_44.
+    s32 playerMask;  // EVIDENCE: a bit per player (data_020f35ec's vf34). Was unk_48.
+    s32 otherPlayerCount;  // EVIDENCE: the number of other players (vf39), the answers to wait for. Was unk_4C.
+    s32 answers[3];  // EVIDENCE: per other player: its answer (1, or the offset it has). Was unk_50.
 
-    Unk_02097188();
-    virtual ~Unk_02097188();
+    NetworkFileTransfer();
+    virtual ~NetworkFileTransfer();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
-    void func_02095e64(Unk_02097188_Msg* msg, u32 from);
-    void func_02095d14(Unk_02097188_Msg* msg, u32 from);
-    void func_020959f4(Unk_02097188_Msg* msg, u32 from);
-    void func_02095904();
+    void onFileStart(Unk_02097188_Msg* msg, u32 from);
+    void onAnswer(Unk_02097188_Msg* msg, u32 from);
+    void onFilePiece(Unk_02097188_Msg* msg, u32 from);
+    void readFileToSend();
 };
 
-Unk_02097188::Unk_02097188() : GameState(0x3d, -1), unk_3C(0), unk_40(0) {
+// EVIDENCE: see the class. Was Unk_02097188::Unk_02097188.
+NetworkFileTransfer::NetworkFileTransfer() : GameState(0x3d, -1), sendData(0), receiveData(0) {
 }
 
-Unk_02097188::~Unk_02097188() {
+NetworkFileTransfer::~NetworkFileTransfer() {
 }
 
-void Unk_02097188::enter(int arg) {
+void NetworkFileTransfer::enter(int arg) {
     char path[0x40];
     if (data_020f35e0->unk_3C & 1) {
         if (data_020ffc54 == 0) {
@@ -205,169 +210,169 @@ void Unk_02097188::enter(int arg) {
     data_020f35e0->func_0203e0f4();
     data_020f35e0->func_0203e19c(TRUE, 5, 1);
     if (data_020ffc5c->func_02095580()) {
-        Unk_020ffc58* p = data_020ffc58;
-        unk_10 = 1;
+        RaceSetup* p = raceSetup;
+        state = 1;
         u32 i;
-        sprintf(path, "graphics/tracks/%s/texturebatch.nsbmd", func_02094c00(p));
-        unk_2C.push_back(std::string(path));
-        sprintf(path, "graphics/sky/%s/sky_%s.nsbmd", func_02094c00(p), func_02094bc8(p));
-        unk_2C.push_back(std::string(path));
-        sprintf(path, "scenes/%s/%s/%d.dcsc", func_02094c00(p), func_02094bb4(p), p->unk_2C);
-        unk_2C.push_back(std::string(path));
-        if (data_ov002_0212e778 == 0) {
-            data_ov002_0212e778 = new Unk_ov002_0212e778;
+        sprintf(path, "graphics/tracks/%s/texturebatch.nsbmd", raceSetupGetEnvironmentShortName(p));
+        fileList.push_back(std::string(path));
+        sprintf(path, "graphics/sky/%s/sky_%s.nsbmd", raceSetupGetEnvironmentShortName(p), raceSetupGetTimeOfDayName(p));
+        fileList.push_back(std::string(path));
+        sprintf(path, "scenes/%s/%s/%d.dcsc", raceSetupGetEnvironmentShortName(p), raceSetupGetDifficultyName(p), p->trackNumber);
+        fileList.push_back(std::string(path));
+        if (trackLoader == 0) {
+            trackLoader = new TrackLoader;
         }
-        if (data_ov002_0212e678 == 0) {
-            data_ov002_0212e678 = new Unk_ov002_0212e678;
+        if (trackPieceCatalog == 0) {
+            trackPieceCatalog = new TrackPieceCatalog;
         }
-        // REVISIT: the ROM reads data_ov002_0212e678 before it calls func_02094c00.
-        Unk_ov002_0212e678* e = data_ov002_0212e678;
-        func_ov002_02126a44(e, func_02094c00(p));
+        // REVISIT: the ROM reads trackPieceCatalog before it calls raceSetupGetEnvironmentShortName.
+        TrackPieceCatalog* e = trackPieceCatalog;
+        loadLayout(e, raceSetupGetEnvironmentShortName(p));
         if (cameraManager == 0) {
             cameraManager = new CameraManager;
         }
         if (raceTrack == 0) {
             raceTrack = new RaceTrack;
         }
-        if (data_027e0bb8 == 0) {
-            data_027e0bb8 = new Unk_027e0bb8;
+        if (trackScene == 0) {
+            trackScene = new TrackScene;
         }
-        func_ov002_0212233c(data_027e0bb8);
+        trackSceneSetLights(trackScene);
         RaceTrack* q = raceTrack;
         raceTrackLoad(q);
         std::vector<Unk_0212a500_Str> files;
-        s32 n = p->unk_2C;
-        Unk_ov002_0212e778* t = data_ov002_0212e778;
-        const char* env = func_02094c00(p);
-        func_ov002_0212a500(t, n, env, func_02094bb4(p), &files, q->pieceCount, q->pieces, q->unk_23B4);
+        s32 n = p->trackNumber;
+        TrackLoader* t = trackLoader;
+        const char* env = raceSetupGetEnvironmentShortName(p);
+        trackLoaderListFiles(t, n, env, raceSetupGetDifficultyName(p), &files, q->pieceCount, q->pieces, q->unk_23B4);
         for (int j = 0; j < files.size(); j++) {
             std::string s(files[j]);
             s.replace(0, 0, "graphics/");
-            unk_2C.push_back(s);
+            fileList.push_back(s);
         }
-        delete data_027e0bb8;
-        data_027e0bb8 = 0;
+        delete trackScene;
+        trackScene = 0;
         delete raceTrack;
         raceTrack = 0;
         delete cameraManager;
         cameraManager = 0;
-        func_ov002_02126f50(data_ov002_0212e678);
-        delete data_ov002_0212e678;
-        data_ov002_0212e678 = 0;
-        for (i = 0; i < p->unk_04.size(); i++) {
+        clearPieces(trackPieceCatalog);
+        delete trackPieceCatalog;
+        trackPieceCatalog = 0;
+        for (i = 0; i < p->players.size(); i++) {
             char buf[0x100];
-            sprintf(buf, "graphics/cars/%s/%d/lod1.nsbmd", func_02094bdc(p, p->unk_20), p->func_at(i).unk_08);
-            unk_2C.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/%d/lod3.nsbmd", func_02094bdc(p, p->unk_20), p->func_at(i).unk_08);
-            unk_2C.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/lwheel.nsbmd", func_02094bdc(p, p->unk_20));
-            unk_2C.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/rwheel.nsbmd", func_02094bdc(p, p->unk_20));
-            unk_2C.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/shadow.nsbmd", func_02094bdc(p, p->unk_20));
-            unk_2C.push_back(std::string(buf));
-            if (p->unk_20 == 0) {
-                sprintf(buf, "graphics/cars/%s/%d/fl.nsbmd", func_02094bdc(p, p->unk_20), p->func_at(i).unk_08);
-                unk_2C.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/fr.nsbmd", func_02094bdc(p, p->unk_20), p->func_at(i).unk_08);
-                unk_2C.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/rl.nsbmd", func_02094bdc(p, p->unk_20), p->func_at(i).unk_08);
-                unk_2C.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/rr.nsbmd", func_02094bdc(p, p->unk_20), p->func_at(i).unk_08);
-                unk_2C.push_back(std::string(buf));
+            sprintf(buf, "graphics/cars/%s/%d/lod1.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+            fileList.push_back(std::string(buf));
+            sprintf(buf, "graphics/cars/%s/%d/lod3.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+            fileList.push_back(std::string(buf));
+            sprintf(buf, "graphics/cars/%s/lwheel.nsbmd", raceSetupGetEnvironmentName(p, p->environment));
+            fileList.push_back(std::string(buf));
+            sprintf(buf, "graphics/cars/%s/rwheel.nsbmd", raceSetupGetEnvironmentName(p, p->environment));
+            fileList.push_back(std::string(buf));
+            sprintf(buf, "graphics/cars/%s/shadow.nsbmd", raceSetupGetEnvironmentName(p, p->environment));
+            fileList.push_back(std::string(buf));
+            if (p->environment == 0) {
+                sprintf(buf, "graphics/cars/%s/%d/fl.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+                fileList.push_back(std::string(buf));
+                sprintf(buf, "graphics/cars/%s/%d/fr.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+                fileList.push_back(std::string(buf));
+                sprintf(buf, "graphics/cars/%s/%d/rl.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+                fileList.push_back(std::string(buf));
+                sprintf(buf, "graphics/cars/%s/%d/rr.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+                fileList.push_back(std::string(buf));
             }
         }
-        if (p->unk_20 == 0) {
-            unk_2C.push_back(std::string("graphics/tracks/sta/stadiumside.nsbmd"));
-            unk_2C.push_back(std::string("graphics/tracks/sta/stadiumscreen.nsbmd"));
-            unk_2C.push_back(std::string("graphics/misc/stadiumgrass/stadiumgrass.nsbmd"));
+        if (p->environment == 0) {
+            fileList.push_back(std::string("graphics/tracks/sta/stadiumside.nsbmd"));
+            fileList.push_back(std::string("graphics/tracks/sta/stadiumscreen.nsbmd"));
+            fileList.push_back(std::string("graphics/misc/stadiumgrass/stadiumgrass.nsbmd"));
         }
         sprintf(path, "graphics/2dmaps/common/hud/screen/MultiHUDBottomScreen.ncgr");
-        unk_2C.push_back(std::string(path));
+        fileList.push_back(std::string(path));
         sprintf(path, "graphics/2dmaps/common/hud/screen/BlankTextStrip.ncgr");
-        unk_2C.push_back(std::string(path));
+        fileList.push_back(std::string(path));
         sprintf(path, "graphics/2dmaps/common/hud/screen/pausebottomscreen.ncgr");
-        unk_2C.push_back(std::string(path));
-        unk_2C.push_back(std::string("graphics/misc/arrow/arrow.nsbmd"));
-        unk_2C.push_back(std::string("graphics/network/font.nsbmd"));
-        unk_2C.push_back(std::string("graphics/particles/ball.nsbmd"));
-        unk_2C.push_back(std::string("graphics/particles/finesmoke.nsbmd"));
-        unk_2C.push_back(std::string("graphics/particles/spray.nsbmd"));
-        unk_2C.push_back(std::string("graphics/hud/backing.nsbmd"));
+        fileList.push_back(std::string(path));
+        fileList.push_back(std::string("graphics/misc/arrow/arrow.nsbmd"));
+        fileList.push_back(std::string("graphics/network/font.nsbmd"));
+        fileList.push_back(std::string("graphics/particles/ball.nsbmd"));
+        fileList.push_back(std::string("graphics/particles/finesmoke.nsbmd"));
+        fileList.push_back(std::string("graphics/particles/spray.nsbmd"));
+        fileList.push_back(std::string("graphics/hud/backing.nsbmd"));
     } else {
-        if (data_027e0bb8 == 0) {
-            data_027e0bb8 = new Unk_027e0bb8;
+        if (trackScene == 0) {
+            trackScene = new TrackScene;
         }
-        func_ov002_0212233c(data_027e0bb8);
-        delete data_027e0bb8;
-        data_027e0bb8 = 0;
-        unk_10 = 0;
+        trackSceneSetLights(trackScene);
+        delete trackScene;
+        trackScene = 0;
+        state = 0;
     }
-    unk_48 = data_020f35ec->vf34();
-    unk_4C = data_020f35ec->vf39();
-    unk_50[0] = unk_50[1] = unk_50[2] = 0;
-    unk_38 = 0;
-    unk_18 = 0;
-    unk_3C = 0;
+    playerMask = data_020f35ec->vf34();
+    otherPlayerCount = data_020f35ec->vf39();
+    answers[0] = answers[1] = answers[2] = 0;
+    fileIndex = 0;
+    pieceAhead = 0;
+    sendData = 0;
 }
 
-void Unk_02097188::update(int arg) {
+void NetworkFileTransfer::update(int arg) {
     u32 size;
     u32 from;
     Unk_02097188_Msg* msg;
     while ((msg = (Unk_02097188_Msg*)data_020ffc5c->func_02095678(&from, &size)) != 0) {
         s32 type = msg->unk_00;
         if (type == 17) {
-            func_02095e64(msg, from);
+            onFileStart(msg, from);
         } else if (type == 18) {
-            func_02095d14(msg, from);
+            onAnswer(msg, from);
         } else if (type == 19) {
-            func_020959f4(msg, from);
+            onFilePiece(msg, from);
         }
         data_020ffc5c->func_02095640();
     }
-    if (unk_10 == 1) {
-        func_02095904();
-        unk_14 = 0;
-        unk_18 = 0;
+    if (state == 1) {
+        readFileToSend();
+        offset = 0;
+        pieceAhead = 0;
         Unk_02097188_Msg m;
         m.unk_00 = 17;
-        m.unk_04 = unk_38 | 0x10000000;
-        m.unk_08 = unk_1C;
-        strcpy(m.unk_0C, unk_2C[unk_38].c_str());
+        m.unk_04 = fileIndex | 0x10000000;
+        m.unk_08 = fileSize;
+        strcpy(m.unk_0C, fileList[fileIndex].c_str());
         data_020f35ec->vf19(&m, sizeof(m), 0);
-    } else if (unk_10 == 3) {
+    } else if (state == 3) {
         Unk_02097188_Msg19 m;
         m.unk_00 = 19;
-        s32 off = unk_14 + unk_18 * 0x1f0;
+        s32 off = offset + pieceAhead * 0x1f0;
         m.unk_04 = off | 0x20000000;
         s32 n = 0x1f0;
-        if (off + n > unk_1C) {
-            n = unk_1C - off;
+        if (off + n > fileSize) {
+            n = fileSize - off;
         }
         if (n > 0) {
-            memcpy(m.unk_08, unk_3C + off, n);
+            memcpy(m.unk_08, sendData + off, n);
         }
-        unk_18++;
-        if (unk_18 == 3) {
-            unk_18 = 0;
+        pieceAhead++;
+        if (pieceAhead == 3) {
+            pieceAhead = 0;
         }
         data_020f35ec->vf19(&m, sizeof(m), 1);
-    } else if (unk_10 == 2) {
+    } else if (state == 2) {
         Unk_02097188_Msg8 m;
         m.unk_00 = 18;
-        m.unk_04 = unk_14 | 0x30000000;
+        m.unk_04 = offset | 0x30000000;
         data_020f35ec->vf19(&m, sizeof(m), 1);
-    } else if (unk_10 == 4) {
-        unk_44--;
-        if (unk_44 == 0) {
+    } else if (state == 4) {
+        doneFrames--;
+        if (doneFrames == 0) {
             data_020f35e0->func_0203e19c(FALSE, 0, 1);
             func_020935ac(1, 0x27, 0);
             return;
         }
     }
     if (!data_020ffc5c->func_02095484() ||
-        (data_020ffc5c->func_02095580() && data_020f35ec->vf34() != unk_48)) {
+        (data_020ffc5c->func_02095580() && data_020f35ec->vf34() != playerMask)) {
         data_020f35d0->unk_2C[1] = 1;
         func_0203d350(data_020f35d0);
         data_020f35e0->func_0203e19c(FALSE, 0, 1);
@@ -379,109 +384,111 @@ void Unk_02097188::update(int arg) {
     g->vf51(1, data_020f35ec->vf30() + 10);
 }
 
-void Unk_02097188::leave(int arg) {
-    delete[] unk_3C;
-    unk_3C = 0;
-    if (unk_40 != 0) {
-        data_020f5720->vf11(unk_40);
+void NetworkFileTransfer::leave(int arg) {
+    delete[] sendData;
+    sendData = 0;
+    if (receiveData != 0) {
+        data_020f5720->vf11(receiveData);
     }
-    unk_40 = 0;
+    receiveData = 0;
     std::string s;
-    unk_20.swap(s);  // std::string::swap: the copy kept is src/unk_020958a4.cpp's (0x020958d0)
+    fileName.swap(s);  // std::string::swap: the copy kept is src/unk_020958a4.cpp's (0x020958d0)
     std::vector<std::string> v;
-    v.swap(unk_2C);
+    v.swap(fileList);
     func_02091904(data_020ffc44, 0x1000, 0x1000, 0x3f, 0x3f);
 }
 
-// A file's start (type 17): its name and size.
-void Unk_02097188::func_02095e64(Unk_02097188_Msg* msg, u32 from) {
+// EVIDENCE: handles message 17: a file's start (its name and size; allocates receiveData) or the end. Was
+//   func_02095e64.
+void NetworkFileTransfer::onFileStart(Unk_02097188_Msg* msg, u32 from) {
     u32 kind = msg->unk_04 >> 28;
     if (kind == 1) {
-        unk_14 = 0;
-        unk_10 = 2;
-        unk_1C = msg->unk_08;
-        if (unk_40 == 0) {
+        offset = 0;
+        state = 2;
+        fileSize = msg->unk_08;
+        if (receiveData == 0) {
             std::string s(msg->unk_0C);
             u32 len = strlen(s.c_str());
             if (strcmp(s.c_str() + len - 8, "_dup.hzc") == 0) {
                 s.erase(len - 9, len);
                 s.append(".hzc");
             }
-            unk_20 = msg->unk_0C;
-            unk_40 = data_020f5720->vf10(s.c_str(), unk_1C);
+            fileName = msg->unk_0C;
+            receiveData = data_020f5720->vf10(s.c_str(), fileSize);
         }
         Unk_02097188_Msg8 m;
         m.unk_00 = 18;
         m.unk_04 = (msg->unk_04 & 0xffffff) | 0x10000000;
         data_020f35ec->vf19(&m, sizeof(m), 0);
     } else if (kind == 3) {
-        unk_10 = 4;
-        unk_44 = 8;
+        state = 4;
+        doneFrames = 8;
     }
 }
 
 // An answer (type 18): a player has the start of a file (kind 1) or has the file up to an offset (kind 3).
-void Unk_02097188::func_02095d14(Unk_02097188_Msg* msg, u32 from) {
+// EVIDENCE: handles message 18: a player's answer; when all have the file, the next one. Was func_02095d14.
+void NetworkFileTransfer::onAnswer(Unk_02097188_Msg* msg, u32 from) {
     s32 n = from;
-    if (unk_10 == 1) {
+    if (state == 1) {
         u32 w = msg->unk_04;
-        if ((w >> 28) == 1 && (w & 0xffffff) == unk_38) {
+        if ((w >> 28) == 1 && (w & 0xffffff) == fileIndex) {
             s32 k = 0;
             for (s32 i = 1; i < n; i++) {
-                if (((unk_48 >> i) & 1) == 1) {
+                if (((playerMask >> i) & 1) == 1) {
                     k++;
                 }
             }
-            unk_50[k] = 1;
+            answers[k] = 1;
         }
         BOOL all = TRUE;
-        for (s32 i = 0; i < unk_4C; i++) {
-            if (unk_50[i] != 1) {
+        for (s32 i = 0; i < otherPlayerCount; i++) {
+            if (answers[i] != 1) {
                 all = FALSE;
             }
         }
         if (all) {
-            unk_50[0] = unk_50[1] = unk_50[2] = 0;
-            unk_10 = 3;
-            unk_18 = 0;
+            answers[0] = answers[1] = answers[2] = 0;
+            state = 3;
+            pieceAhead = 0;
         }
-    } else if (unk_10 == 3) {
+    } else if (state == 3) {
         u32 w = msg->unk_04;
         if ((w >> 28) == 3) {
             s32 k = 0;
             for (s32 i = 1; i < n; i++) {
-                if (((unk_48 >> i) & 1) == 1) {
+                if (((playerMask >> i) & 1) == 1) {
                     k++;
                 }
             }
-            unk_50[k] = w & 0xffffff;
+            answers[k] = w & 0xffffff;
             s32 min = 0xffffff;
-            for (s32 i = 0; i < unk_4C; i++) {
-                if (unk_50[i] < min) {
-                    min = unk_50[i];
+            for (s32 i = 0; i < otherPlayerCount; i++) {
+                if (answers[i] < min) {
+                    min = answers[i];
                 }
             }
-            if (min >= unk_14 + 0x1f0) {
-                unk_14 += 0x1f0;
-                unk_18--;
-                if (unk_18 < 0) {
-                    unk_18 = 0;
+            if (min >= offset + 0x1f0) {
+                offset += 0x1f0;
+                pieceAhead--;
+                if (pieceAhead < 0) {
+                    pieceAhead = 0;
                 }
             }
-            if (min >= unk_1C) {
-                delete[] unk_3C;
-                unk_3C = 0;
-                unk_38++;
-                if (unk_38 == unk_2C.size()) {
+            if (min >= fileSize) {
+                delete[] sendData;
+                sendData = 0;
+                fileIndex++;
+                if (fileIndex == fileList.size()) {
                     Unk_02097188_Msg m;
                     m.unk_00 = 17;
                     m.unk_04 = 0x30ffffff;
                     m.unk_08 = 0xffffff;
                     data_020f35ec->vf19(&m, sizeof(m), 0);
-                    unk_10 = 4;
-                    unk_44 = 8;
+                    state = 4;
+                    doneFrames = 8;
                 } else {
-                    unk_10 = 1;
+                    state = 1;
                 }
                 data_020ffc48->vf3();
             }
@@ -489,70 +496,71 @@ void Unk_02097188::func_02095d14(Unk_02097188_Msg* msg, u32 from) {
     }
 }
 
-// A piece of the file (type 19).
-void Unk_02097188::func_020959f4(Unk_02097188_Msg* msg, u32 from) {
-    if ((((Unk_02097188_Msg19*)msg)->unk_04 & 0xffffff) != unk_14) {
+// EVIDENCE: handles message 19: copies a piece at offset; at the end loads the file by its ending. Was
+//   func_020959f4.
+void NetworkFileTransfer::onFilePiece(Unk_02097188_Msg* msg, u32 from) {
+    if ((((Unk_02097188_Msg19*)msg)->unk_04 & 0xffffff) != offset) {
         return;
     }
-    u8* buf = (u8*)unk_40;
+    u8* buf = (u8*)receiveData;
     if (buf == 0) {
         return;
     }
     s32 n = 0x1f0;
-    if (unk_14 + n > unk_1C) {
-        n = unk_1C - unk_14;
+    if (offset + n > fileSize) {
+        n = fileSize - offset;
     }
-    memcpy(buf + unk_14, ((Unk_02097188_Msg19*)msg)->unk_08, n);
-    unk_14 += 0x1f0;
-    if (unk_14 < unk_1C) {
+    memcpy(buf + offset, ((Unk_02097188_Msg19*)msg)->unk_08, n);
+    offset += 0x1f0;
+    if (offset < fileSize) {
         return;
     }
-    unk_14 = unk_1C;
-    if (strncmp(unk_20.c_str(), "graphics", 5) == 0) {
-        unk_20.erase(0, 9);
+    offset = fileSize;
+    if (strncmp(fileName.c_str(), "graphics", 5) == 0) {
+        fileName.erase(0, 9);
     }
-    if (strncmp(unk_20.c_str(), "scenes", 5) == 0) {
-        unk_20.erase(0, 7);
+    if (strncmp(fileName.c_str(), "scenes", 5) == 0) {
+        fileName.erase(0, 7);
     }
-    if (strncmp(unk_20.c_str(), "2dmaps", 5) == 0) {
-        unk_20.erase(0, 14);
+    if (strncmp(fileName.c_str(), "2dmaps", 5) == 0) {
+        fileName.erase(0, 14);
     }
     BOOL hzc = FALSE;
     BOOL dcsc = FALSE;
     BOOL ncgr = FALSE;
-    u32 dot = unk_20.rfind('.');
+    u32 dot = fileName.rfind('.');
     if (dot != std::string::npos) {
-        if (strcmp(unk_20.c_str() + dot, ".hzc") == 0) {
+        if (strcmp(fileName.c_str() + dot, ".hzc") == 0) {
             hzc = TRUE;
-        } else if (strcmp(unk_20.c_str() + dot, ".dcsc") == 0) {
+        } else if (strcmp(fileName.c_str() + dot, ".dcsc") == 0) {
             dcsc = TRUE;
-        } else if (strcmp(unk_20.c_str() + dot, ".ncgr") == 0) {
+        } else if (strcmp(fileName.c_str() + dot, ".ncgr") == 0) {
             ncgr = TRUE;
         }
-        unk_20.erase(dot, strlen(unk_20.c_str()));
+        fileName.erase(dot, strlen(fileName.c_str()));
     }
     if (hzc) {
         Unk_0203fb84_T<Unk_020de838> s(
-            Unk_020dec44_T<Unk_020debe8>::s_instance->vf5(Unk_020069b8_T<Unk_020f35f0>(unk_20.c_str()), 1));
+            Unk_020dec44_T<Unk_020debe8>::s_instance->vf5(Unk_020069b8_T<Unk_020f35f0>(fileName.c_str()), 1));
     } else if (dcsc) {
         Unk_0204c114_T<Unk_020f3614>::Single::getInstance()->func_0204c114(
-            Unk_020069b8_T<Unk_020f3608>(unk_20.c_str()), 0);
+            Unk_020069b8_T<Unk_020f3608>(fileName.c_str()), 0);
     } else if (ncgr) {
-        data_020e54c4->vf36(Unk_020069b8_T<Unk_020f3600>(unk_20.c_str()), 0);
+        data_020e54c4->vf36(Unk_020069b8_T<Unk_020f3600>(fileName.c_str()), 0);
     } else {
-        data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(unk_20.c_str()), 0);
+        data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(fileName.c_str()), 0);
     }
-    data_020f5720->vf11(unk_40);
-    unk_40 = 0;
+    data_020f5720->vf11(receiveData);
+    receiveData = 0;
 }
 
-// Reads the file to send.
-void Unk_02097188::func_02095904() {
-    if (unk_3C != 0) {
+// EVIDENCE: reads fileList[fileIndex] from the card into sendData ("_dup.hzc" read as ".hzc"). Was func_02095904.
+void NetworkFileTransfer::readFileToSend() {
+    if (sendData != 0) {
         return;
     }
-    unk_50[0] = unk_50[1] = unk_50[2] = 0;
-    std::string s(unk_2C[unk_38]);
+    answers[0] = answers[1] = answers[2] = 0;
+    std::string s(fileList[fileIndex]);
     u32 len = strlen(s.c_str());
     if (strcmp(s.c_str() + len - 8, "_dup.hzc") == 0) {
         s.erase(len - 9, len);
@@ -560,9 +568,9 @@ void Unk_02097188::func_02095904() {
     }
     Unk_020dd150* f = data_020f5720->vf0(s.c_str(), 1);
     if (f != 0) {
-        unk_1C = f->vf6();
-        unk_3C = new u8[unk_1C];
-        f->vf3(unk_3C, unk_1C);
+        fileSize = f->vf6();
+        sendData = new u8[fileSize];
+        f->vf3(sendData, fileSize);
         f->vf5();
         delete f;
     }

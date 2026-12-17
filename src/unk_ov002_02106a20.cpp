@@ -5,7 +5,7 @@
 // Linked (2026-12-14). REVISIT: the unused s_pad_* arrays steer the .bss order of the s_off_* arrays (see their
 // note).
 //
-// Unk_0210a098: a track piece on the editor/race grid (0xc0 bytes). Functions are defined in reverse ROM order.
+// TrackPiece: a track piece on the editor/race grid (0xc0 bytes). Functions are defined in reverse ROM order.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <stdio.h>
@@ -27,7 +27,7 @@ UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
 
 // ---- what the unit uses from elsewhere ----
 
-struct Unk_0210a098;
+struct TrackPiece;
 
 struct Unk_ov002_0212e678_Entry {
     u8 unk_00[0x0c];
@@ -39,7 +39,7 @@ struct Unk_ov002_0212e678_Entry {
     const char* unk_38;
 };
 
-struct Unk_ov002_0212e678_Shape {
+struct TrackPieceShape {
     void* vtbl;
     s32 id;
     u8 sx;
@@ -48,17 +48,17 @@ struct Unk_ov002_0212e678_Shape {
     u8 unk_0B;
 };
 
-struct Unk_ov002_0212e678 {
-    Unk_ov002_0212e678_Entry* func_ov002_02126ee4(s32 id);
-    u32 func_ov002_02126efc(s32 id);
-    Unk_ov002_0212e678_Shape* func_ov002_02126f2c(s32 shapeId);
-    bool func_ov002_02126e44(s32 id);
+struct TrackPieceCatalog {
+    Unk_ov002_0212e678_Entry* getPiece(s32 id);
+    u32 getShapeId(s32 id);
+    TrackPieceShape* getShape(s32 shapeId);
+    bool hasCombo(s32 id);
 };
 
 struct Unk_ov002_0212e674;
 struct RaceTrack;
 
-struct Unk_027e0bb8 {
+struct TrackScene {
     u8 unk_00[0xfc];
     s32 unk_FC;
 };
@@ -72,16 +72,16 @@ extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_02006
 #define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E
 
 extern "C" {
-extern Unk_ov002_0212e678* data_ov002_0212e678;
+extern TrackPieceCatalog* trackPieceCatalog;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern RaceTrack* raceTrack;
-extern Unk_027e0bb8* data_027e0bb8;
+extern TrackScene* trackScene;
 
-const char* func_02094c00(Unk_020ffc58* p);
+const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 int stricmp(const char* a, const char* b);
 void func_02057654(MtxFx43* m, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
-Unk_0210a098* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos);
-Unk_0210a098* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
+TrackPiece* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos);
+TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
 }
 
 static inline fx16 Unk_0210a098_cosRad(fx32 rad) {
@@ -265,285 +265,295 @@ static u8 s_pad_15[23];
 
 // ---- the class ----
 
-struct Unk_0210a098 {
-    s32 unk_00;
-    u32 unk_04;
-    std::string unk_08;
-    std::string unk_14;
-    Unk_020069b8_T<Unk_020f35f0> unk_20;
+// EVIDENCE: a piece of a track on the grid: the script's "TrackPiece" entries (id, rotation, grid x/y/z) become
+//   these (trackLoaderLoadTrack); its model is "Tracks/<env>/<name>" from the TrackPieceCatalog, and checkpoint,
+//   start, finish and multilap pieces get an "Arrow*" and an "Arch*" model (trackPieceUpdateMarkers). RaceTrack and
+//   the editor's grid hold them. Was Unk_0210a098.
+struct TrackPiece {
+    s32 id;  // EVIDENCE: the piece id: the key of TrackPieceCatalog::getPiece, the "TrackPiece" entry's 1st number. Was unk_00.
+    u32 shapeId;  // EVIDENCE: TrackPieceCatalog::getShapeId(id). Was unk_04.
+    std::string modelPath;  // EVIDENCE: "Tracks/<env>/" + the catalog's model name (trackPieceSetPosition). Was unk_08.
+    std::string lowModelPath;  // EVIDENCE: modelPath + "_low", kept if that model exists. Was unk_14.
+    Unk_020069b8_T<Unk_020f35f0> unk_20;  // NOTE: "%s%d_dup" (modelPath, unk_24): the collision model's name (0x02108438)
     u8 unk_24;
-    u8 unk_25;
-    Unk_0210a098_Vec3 unk_28;
-    VecFx32 unk_34;
+    u8 checkpointNumber;  // EVIDENCE: RaceTrack numbers the checkpoint pieces into it (the "cp%d" triggers). Was unk_25.
+    Unk_0210a098_Vec3 position;  // EVIDENCE: the world position (trackPieceSetPosition; gridPos = position / (32, 8, 32)). Was unk_28.
+    VecFx32 gridPos;  // EVIDENCE: the grid cell: position.x / 32, .y / 8, .z / 32 (the bit stream's 6-bit x/y/z). Was unk_34.
     Unk_0210a098_Vec3 unk_40;
     Unk_0210a098_Vec3 unk_4C;
     fx32 unk_58;
     u8 unk_5C;
     s32 unk_60;
     MtxFx43 unk_64;
-    Unk_0203fb84_T<elVisual3d> unk_94;
-    Unk_0203fb84_T<elVisual3d> unk_98;
-    u8 unk_9C;
-    u8 unk_9D;
-    u8 unk_9E;
+    Unk_0203fb84_T<elVisual3d> model;  // EVIDENCE: the visual of modelPath (trackPieceLoadModel). Was unk_94.
+    Unk_0203fb84_T<elVisual3d> lowModel;  // EVIDENCE: the visual of lowModelPath, made only if unk_A0. Was unk_98.
+    u8 rotation;  // EVIDENCE: 0..3 quarter turns (Y rotation 0, pi/2, pi, 3pi/2); the bit stream's 2-bit rotation. Was unk_9C.
+    u8 collisionEnabled;  // EVIDENCE: trackPieceSetCollision's state (the collision model added/removed). Was unk_9D.
+    u8 raised;  // EVIDENCE: above height 1 and with a 2nd model name (the "balloon"/"zeppelin" variants); pillars only then. Was unk_9E.
     u8 unk_9F;
-    u8 unk_A0;
+    u8 unk_A0;  // NOTE: whether "<modelPath>_low" exists (data_020e54c4 vf31)
     u8 unk_A1;
     u8 unk_A2;
-    Unk_0206e6c4* unk_A4;
-    Unk_0203fb84_T<elVisual3d> unk_A8;
-    Unk_0203fb84_T<elVisual3d> unk_AC;
-    Unk_0210a098* unk_B0[4];
+    Unk_0206e6c4* collision;  // EVIDENCE: the collision world's (vf5) mesh of unk_20, added (vf13) and removed (vf14) by trackPieceSetCollision. Was unk_A4.
+    Unk_0203fb84_T<elVisual3d> arrow;  // EVIDENCE: the "/ArrowStart|Finish|Multilap|Checkpoint" model. Was unk_A8.
+    Unk_0203fb84_T<elVisual3d> arch;  // EVIDENCE: the "/ArchStart|Finish|Multilap|Checkpoint" model. Was unk_AC.
+    TrackPiece* pillars[4];  // EVIDENCE: the pieces stacked under a raised piece (its combo parts, by height bits); RaceTrack's and the editor's views call it "stands on pillars". Was unk_B0.
 
-    const Unk_0210a098_Vec3& getUnk28() const { return unk_28; }
+    const Unk_0210a098_Vec3& getUnk28() const { return position; }
 
-    Unk_0210a098(u32 id, VecFx32* pos, int c);
-    Unk_0210a098(const Unk_0210a098& o);
-    ~Unk_0210a098();
+    TrackPiece(u32 id, VecFx32* pos, int c);
+    TrackPiece(const TrackPiece& o);
+    ~TrackPiece();
 };
 
 extern "C" {
-BOOL func_ov002_02106a20(Unk_0210a098* e);
-BOOL func_ov002_02106bc0(Unk_0210a098* e);
-void func_ov002_02106d48(Unk_0210a098* e);
-void func_ov002_02107978(Unk_0210a098* e);
-void func_ov002_02107bb4(Unk_0210a098* e, VecFx32* v, BOOL a);
-void func_ov002_02107ca4(Unk_0210a098* e);
-void func_ov002_0210859c(Unk_0210a098* e, const Unk_020069b8_T<Unk_020f35f0>& key);
-void func_ov002_02108b6c(Unk_0210a098* e, int a);
-void func_ov002_02108c78(Unk_0210a098* e);
-void func_ov002_021096e8(Unk_0210a098* e, VecFx32* pos);
+BOOL trackPieceIsCheckpoint(TrackPiece* e);
+BOOL trackPieceIsMultilap(TrackPiece* e);
+void trackPieceUpdateMarkers(TrackPiece* e);
+void trackPieceCreatePillars(TrackPiece* e);
+void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a);
+void trackPieceUpdateTransform(TrackPiece* e);
+void trackPieceLoadModel(TrackPiece* e, const Unk_020069b8_T<Unk_020f35f0>& key);
+void trackPieceSetCollision(TrackPiece* e, int a);
+void func_ov002_02108c78(TrackPiece* e);
+void trackPieceSetPosition(TrackPiece* e, VecFx32* pos);
 }
 
 // ---- functions in reverse ROM order ----
 
-Unk_0210a098::Unk_0210a098(u32 id, VecFx32* pos, int c)
-    : unk_00(id),
-      unk_04(data_ov002_0212e678->func_ov002_02126efc(id)),
+// EVIDENCE: see the class. Was Unk_0210a098::Unk_0210a098.
+TrackPiece::TrackPiece(u32 id, VecFx32* pos, int c)
+    : id(id),
+      shapeId(trackPieceCatalog->getShapeId(id)),
       unk_24(0),
-      unk_25(0xff),
-      unk_28(*pos),
+      checkpointNumber(0xff),
+      position(*pos),
       unk_58(0),
       unk_5C(1),
       unk_60(0),
-      unk_9C(c),
-      unk_9D(0),
-      unk_9E(0),
+      rotation(c),
+      collisionEnabled(0),
+      raised(0),
       unk_9F(0),
       unk_A0(0),
       unk_A2(0),
-      unk_A4(0),
-      unk_A8(0),
-      unk_AC(0) {
+      collision(0),
+      arrow(0),
+      arch(0) {
     for (u8 i = 0; i < 4; i++) {
-        unk_B0[i] = 0;
+        pillars[i] = 0;
     }
-    func_ov002_021096e8(this, pos);
-    func_ov002_02106d48(this);
+    trackPieceSetPosition(this, pos);
+    trackPieceUpdateMarkers(this);
 }
 
-Unk_0210a098::Unk_0210a098(const Unk_0210a098& o)
-    : unk_00(o.unk_00),
-      unk_04(o.unk_04),
+TrackPiece::TrackPiece(const TrackPiece& o)
+    : id(o.id),
+      shapeId(o.shapeId),
       unk_24(0),
-      unk_25(0xff),
-      unk_28(o.getUnk28()),
+      checkpointNumber(0xff),
+      position(o.getUnk28()),
       unk_58(o.unk_58),
       unk_5C(o.unk_5C),
-      unk_9C(o.unk_9C),
-      unk_9D(0),
-      unk_9E(o.unk_9E),
+      rotation(o.rotation),
+      collisionEnabled(0),
+      raised(o.raised),
       unk_9F(0),
       unk_A0(0),
       unk_A2(0),
-      unk_A4(0),
-      unk_A8(0),
-      unk_AC(0) {
+      collision(0),
+      arrow(0),
+      arch(0) {
     for (u8 i = 0; i < 4; i++) {
-        unk_B0[i] = 0;
+        pillars[i] = 0;
     }
-    func_ov002_021096e8(this, (VecFx32*)&unk_28);
-    func_ov002_02106d48(this);
+    trackPieceSetPosition(this, (VecFx32*)&position);
+    trackPieceUpdateMarkers(this);
 }
 
-Unk_0210a098::~Unk_0210a098() {
-    func_ov002_02108b6c(this, 0);
+TrackPiece::~TrackPiece() {
+    trackPieceSetCollision(this, 0);
     for (u8 i = 0; i < 4; i++) {
-        if (unk_B0[i] != 0) {
-            delete unk_B0[i];
-            unk_B0[i] = 0;
+        if (pillars[i] != 0) {
+            delete pillars[i];
+            pillars[i] = 0;
         }
     }
     Unk_02057d90* layer = data_020f35e0->func_0203dc64(1);
-    if (unk_98.ptr != 0) {
-        layer->func_02057a10(unk_98.ptr);
+    if (lowModel.ptr != 0) {
+        layer->func_02057a10(lowModel.ptr);
     }
-    unk_98 = 0;
-    layer->func_02057a10(unk_94.ptr);
-    unk_94 = 0;
-    if (unk_A8.ptr != 0) {
-        layer->func_02057a10(unk_A8.ptr);
-        unk_A8 = 0;
+    lowModel = 0;
+    layer->func_02057a10(model.ptr);
+    model = 0;
+    if (arrow.ptr != 0) {
+        layer->func_02057a10(arrow.ptr);
+        arrow = 0;
     }
-    if (unk_AC.ptr != 0) {
-        layer->func_02057a10(unk_AC.ptr);
-        unk_AC = 0;
+    if (arch.ptr != 0) {
+        layer->func_02057a10(arch.ptr);
+        arch = 0;
     }
 }
 
-extern "C" void func_ov002_021096e8(Unk_0210a098* e, VecFx32* pos) {
+// EVIDENCE: sets position and gridPos, builds modelPath "Tracks/<env>/<name>" (the balloon/zeppelin variants by
+//   TrackScene), reloads the model if needed and updates its pillars. Was func_ov002_021096e8.
+extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
     VecFx32 oldPos;
-    oldPos.x = e->unk_28.x;
-    oldPos.y = e->unk_28.y;
-    oldPos.z = e->unk_28.z;
-    e->unk_28.x = pos->x;
-    e->unk_28.y = pos->y;
-    e->unk_28.z = pos->z;
-    e->unk_34.x = FX_Div(e->unk_28.x, FX32_CONST(32)) >> 12;
-    e->unk_34.y = FX_Div(e->unk_28.y, FX32_CONST(8)) >> 12;
-    e->unk_34.z = FX_Div(e->unk_28.z, FX32_CONST(32)) >> 12;
+    oldPos.x = e->position.x;
+    oldPos.y = e->position.y;
+    oldPos.z = e->position.z;
+    e->position.x = pos->x;
+    e->position.y = pos->y;
+    e->position.z = pos->z;
+    e->gridPos.x = FX_Div(e->position.x, FX32_CONST(32)) >> 12;
+    e->gridPos.y = FX_Div(e->position.y, FX32_CONST(8)) >> 12;
+    e->gridPos.z = FX_Div(e->position.z, FX32_CONST(32)) >> 12;
 
     bool raised = true;
-    e->unk_08 = "Tracks/";
-    e->unk_08 += func_02094c00(data_020ffc58);
-    e->unk_08 += "/";
-    if (e->unk_00 == -1) {
-        e->unk_08 += std::string("TestArrow");
+    e->modelPath = "Tracks/";
+    e->modelPath += raceSetupGetEnvironmentShortName(raceSetup);
+    e->modelPath += "/";
+    if (e->id == -1) {
+        e->modelPath += std::string("TestArrow");
         e->unk_A0 = 0;
-        if (e->unk_94.ptr == 0) {
-            func_ov002_0210859c(e, Unk_020069b8_T<Unk_020f35f0>(e->unk_08.c_str()));
+        if (e->model.ptr == 0) {
+            trackPieceLoadModel(e, Unk_020069b8_T<Unk_020f35f0>(e->modelPath.c_str()));
         }
-        func_ov002_02107ca4(e);
+        trackPieceUpdateTransform(e);
         return;
     }
-    Unk_ov002_0212e678_Entry* entry = data_ov002_0212e678->func_ov002_02126ee4(e->unk_00);
-    if (e->unk_28.y <= FX32_CONST(1) || entry->unk_38 == 0) {
+    Unk_ov002_0212e678_Entry* entry = trackPieceCatalog->getPiece(e->id);
+    if (e->position.y <= FX32_CONST(1) || entry->unk_38 == 0) {
         if (entry->unk_34 != 0) {
-            e->unk_08 += std::string(entry->unk_34);
+            e->modelPath += std::string(entry->unk_34);
         } else {
-            e->unk_08 += std::string(entry->unk_38);
+            e->modelPath += std::string(entry->unk_38);
         }
         raised = false;
     } else {
-        Unk_027e0bb8* g = data_027e0bb8;
+        TrackScene* g = trackScene;
         if (stricmp(entry->unk_38, "balloon") == 0) {
             s32 v = g->unk_FC;
             if (v == 1) {
-                e->unk_08 += "balloonF";
+                e->modelPath += "balloonF";
             } else if (v == 2) {
-                e->unk_08 += "balloonFB";
+                e->modelPath += "balloonFB";
             } else {
-                e->unk_08 += "balloon";
+                e->modelPath += "balloon";
             }
         } else if (stricmp(entry->unk_38, "zeppelin") == 0) {
             s32 v = g->unk_FC;
             if (v == 1) {
-                e->unk_08 += "zeppelinF";
+                e->modelPath += "zeppelinF";
             } else if (v == 2) {
-                e->unk_08 += "zeppelinFB";
+                e->modelPath += "zeppelinFB";
             } else {
-                e->unk_08 += "zeppelin";
+                e->modelPath += "zeppelin";
             }
         } else {
-            e->unk_08 += std::string(entry->unk_38);
+            e->modelPath += std::string(entry->unk_38);
         }
     }
 
-    if (e->unk_9E != raised || e->unk_14.empty()) {
-        e->unk_14 = e->unk_08 + "_low";
-        e->unk_A0 = data_020e54c4->vf31(Unk_020069b8_T<Unk_020f35f0>(e->unk_14.c_str()));
+    if (e->raised != raised || e->lowModelPath.empty()) {
+        e->lowModelPath = e->modelPath + "_low";
+        e->unk_A0 = data_020e54c4->vf31(Unk_020069b8_T<Unk_020f35f0>(e->lowModelPath.c_str()));
         if (!e->unk_A0) {
-            e->unk_14.clear();
+            e->lowModelPath.clear();
         }
     }
-    if (e->unk_94.ptr == 0 || raised != e->unk_9E) {
-        func_ov002_0210859c(e, Unk_020069b8_T<Unk_020f35f0>(e->unk_08.c_str()));
+    if (e->model.ptr == 0 || raised != e->raised) {
+        trackPieceLoadModel(e, Unk_020069b8_T<Unk_020f35f0>(e->modelPath.c_str()));
     }
-    e->unk_9E = raised;
-    func_ov002_02107ca4(e);
-    if (data_ov002_0212e678->func_ov002_02126e44(e->unk_00)) {
+    e->raised = raised;
+    trackPieceUpdateTransform(e);
+    if (trackPieceCatalog->hasCombo(e->id)) {
         for (int i = 0; i < 4; i++) {
-            if (e->unk_B0[i] != 0) {
-                e->unk_B0[i]->unk_28.x = e->unk_28.x;
-                e->unk_B0[i]->unk_28.z = e->unk_28.z;
-                func_ov002_02107ca4(e->unk_B0[i]);
+            if (e->pillars[i] != 0) {
+                e->pillars[i]->position.x = e->position.x;
+                e->pillars[i]->position.z = e->position.z;
+                trackPieceUpdateTransform(e->pillars[i]);
             }
         }
-        func_ov002_02107bb4(e, &oldPos, FALSE);
+        trackPieceUpdatePillars(e, &oldPos, FALSE);
     }
 }
 
-// REVISIT: a single-field wrapper for a matrix pointer (match only; also used by func_ov002_02106d48). Here each
+// REVISIT: a single-field wrapper for a matrix pointer (match only; also used by trackPieceUpdateMarkers). Here each
 // rotation's matrix pointer goes through one so that it takes r6 and the inline's neg/cos r7, as in the ROM (a plain
 // MtxFx43* local swaps them in the first rotation).
 struct Unk_0210a098_MtxBox {
     MtxFx43* p;
 };
 
-extern "C" void func_ov002_02109394(Unk_0210a098* e, int dir) {
-    e->unk_9C = (dir != 0 ? --e->unk_9C : ++e->unk_9C) & 3;
-    fx32 angle = s_unk_0212b654[e->unk_9C];
+// EVIDENCE: turns rotation one step (dir != 0: back) and the models' and pillars' matrices with it. Was
+//   func_ov002_02109394.
+extern "C" void trackPieceRotate(TrackPiece* e, int dir) {
+    e->rotation = (dir != 0 ? --e->rotation : ++e->rotation) & 3;
+    fx32 angle = s_unk_0212b654[e->rotation];
     Unk_0210a098_MtxBox mb;
-    mb.p = &e->unk_94.ptr->unk_20;
+    mb.p = &e->model.ptr->unk_20;
     Unk_0210a098_rotY(mb.p, angle);
-    if (e->unk_98.ptr != 0) {
-        MI_CpuCopyFast(&e->unk_94.ptr->unk_20, &e->unk_98.ptr->unk_20, sizeof(MtxFx43));
+    if (e->lowModel.ptr != 0) {
+        MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
     }
-    if (e->unk_A8.ptr != 0) {
-        fx32 angle = s_unk_0212b654[e->unk_9C];
+    if (e->arrow.ptr != 0) {
+        fx32 angle = s_unk_0212b654[e->rotation];
         Unk_0210a098_MtxBox mb;
-        mb.p = &e->unk_A8.ptr->unk_20;
+        mb.p = &e->arrow.ptr->unk_20;
         Unk_0210a098_rotY(mb.p, angle);
     }
-    if (e->unk_AC.ptr != 0) {
-        fx32 angle = s_unk_0212b654[e->unk_9C];
+    if (e->arch.ptr != 0) {
+        fx32 angle = s_unk_0212b654[e->rotation];
         Unk_0210a098_MtxBox mb;
-        mb.p = &e->unk_AC.ptr->unk_20;
+        mb.p = &e->arch.ptr->unk_20;
         Unk_0210a098_rotY(mb.p, angle);
     }
     for (int i = 0; i < 4; i++) {
-        if (e->unk_B0[i] != 0) {
-            func_ov002_02109394(e->unk_B0[i], dir);
+        if (e->pillars[i] != 0) {
+            trackPieceRotate(e->pillars[i], dir);
         }
     }
-    func_ov002_02107ca4(e);
+    trackPieceUpdateTransform(e);
 }
 
-extern "C" void func_ov002_021090bc(Unk_0210a098* e, u8 rot, VecFx32* pos) {
-    e->unk_9C = rot;
-    e->unk_28.x = pos->x;
-    e->unk_28.y = pos->y;
-    e->unk_28.z = pos->z;
-    e->unk_34.x = FX_Div(e->unk_28.x, FX32_CONST(32)) >> 12;
-    e->unk_34.y = FX_Div(e->unk_28.y, FX32_CONST(8)) >> 12;
-    e->unk_34.z = FX_Div(e->unk_28.z, FX32_CONST(32)) >> 12;
+// EVIDENCE: sets rotation, position and gridPos and every model's matrix at once. Was func_ov002_021090bc.
+extern "C" void trackPiecePlace(TrackPiece* e, u8 rot, VecFx32* pos) {
+    e->rotation = rot;
+    e->position.x = pos->x;
+    e->position.y = pos->y;
+    e->position.z = pos->z;
+    e->gridPos.x = FX_Div(e->position.x, FX32_CONST(32)) >> 12;
+    e->gridPos.y = FX_Div(e->position.y, FX32_CONST(8)) >> 12;
+    e->gridPos.z = FX_Div(e->position.z, FX32_CONST(32)) >> 12;
     MtxFx43 mtx;
-    Unk_0210a098_rotY(&mtx, s_unk_0212b654[e->unk_9C]);
+    Unk_0210a098_rotY(&mtx, s_unk_0212b654[e->rotation]);
     mtx._30 = pos->x;
     mtx._31 = pos->y;
     mtx._32 = pos->z;
-    MI_CpuCopyFast(&mtx, &e->unk_94.ptr->unk_20, sizeof(MtxFx43));
-    func_ov002_02107ca4(e);
-    if (e->unk_98.ptr != 0) {
-        MI_CpuCopyFast(&e->unk_94.ptr->unk_20, &e->unk_98.ptr->unk_20, sizeof(MtxFx43));
+    MI_CpuCopyFast(&mtx, &e->model.ptr->unk_20, sizeof(MtxFx43));
+    trackPieceUpdateTransform(e);
+    if (e->lowModel.ptr != 0) {
+        MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
     }
-    if (e->unk_A8.ptr != 0) {
-        MI_CpuCopyFast(&mtx, &e->unk_A8.ptr->unk_20, sizeof(MtxFx43));
+    if (e->arrow.ptr != 0) {
+        MI_CpuCopyFast(&mtx, &e->arrow.ptr->unk_20, sizeof(MtxFx43));
     }
-    if (e->unk_AC.ptr != 0) {
-        MI_CpuCopyFast(&mtx, &e->unk_AC.ptr->unk_20, sizeof(MtxFx43));
+    if (e->arch.ptr != 0) {
+        MI_CpuCopyFast(&mtx, &e->arch.ptr->unk_20, sizeof(MtxFx43));
     }
     for (int i = 0; i < 4; i++) {
-        if (e->unk_B0[i] != 0) {
-            fx32 y = ((Unk_0209d25c_e598Elem*)e->unk_B0[i])->func_0209d150()->unk_20._31;
+        if (e->pillars[i] != 0) {
+            fx32 y = ((Unk_0209d25c_e598Elem*)e->pillars[i])->func_0209d150()->unk_20._31;
             mtx._31 = y;
-            MI_CpuCopyFast(&mtx, &((Unk_0209d25c_e598Elem*)e->unk_B0[i])->func_0209d150()->unk_20, sizeof(MtxFx43));
+            MI_CpuCopyFast(&mtx, &((Unk_0209d25c_e598Elem*)e->pillars[i])->func_0209d150()->unk_20, sizeof(MtxFx43));
         }
     }
 }
 
-extern "C" void func_ov002_02108c78(Unk_0210a098* e) {
-    Unk_ov002_0212e678_Shape* shape = data_ov002_0212e678->func_ov002_02126f2c(e->unk_04);
+extern "C" void func_ov002_02108c78(TrackPiece* e) {
+    TrackPieceShape* shape = trackPieceCatalog->getShape(e->shapeId);
     s32 sx = shape->sx - 1;
     s32 sz = shape->sz - 1;
     if (sx & 1) {
@@ -552,21 +562,21 @@ extern "C" void func_ov002_02108c78(Unk_0210a098* e) {
     if (sz & 1) {
         sz--;
     }
-    const VecFx32& t = *(const VecFx32*)&e->unk_94.ptr->unk_20._30;
+    const VecFx32& t = *(const VecFx32*)&e->model.ptr->unk_20._30;
     e->unk_4C.x = t.x;
     e->unk_4C.y = t.y;
     e->unk_4C.z = t.z;
     e->unk_40.y = 0;
-    if (e->unk_9C == 0) {
+    if (e->rotation == 0) {
         e->unk_40.x = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
         e->unk_40.z = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-    } else if (e->unk_9C == 1) {
+    } else if (e->rotation == 1) {
         e->unk_40.x = FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
         e->unk_40.z = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-    } else if (e->unk_9C == 2) {
+    } else if (e->rotation == 2) {
         e->unk_40.x = FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
         e->unk_40.z = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
-    } else if (e->unk_9C == 3) {
+    } else if (e->rotation == 3) {
         e->unk_40.x = -FX_Mul(FX_Div((fx32)((double)(sz << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
         e->unk_40.z = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
     }
@@ -579,39 +589,41 @@ extern "C" void func_ov002_02108c78(Unk_0210a098* e) {
     e->unk_58 = (shape->sx > shape->sz)
         ? (fx32)((double)(shape->sx << 12) + 0.5)
         : (fx32)((double)(shape->sz << 12) + 0.5);
-    Unk_020ffc58* s = data_020ffc58;
-    if ((e->unk_00 == 106 || e->unk_00 == 101) && s->unk_20 == 1 && s->unk_28 == 0 && s->unk_2C == 1) {
+    RaceSetup* s = raceSetup;
+    if ((e->id == 106 || e->id == 101) && s->environment == 1 && s->difficulty == 0 && s->trackNumber == 1) {
         e->unk_58 = FX32_CONST(10);
     }
 }
 
-extern "C" void func_ov002_02108b6c(Unk_0210a098* e, int a) {
-    if (a == e->unk_9D) {
+// EVIDENCE: adds (a != 0) or removes the piece's collision mesh in the collision world (vf5/vf13/vf14), and its
+//   pillars'. Was func_ov002_02108b6c.
+extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
+    if (a == e->collisionEnabled) {
         return;
     }
     Unk_020debe8* phys = Unk_020debe8::s_instance;
-    e->unk_9D = a;
-    if (e->unk_9D) {
-        if (e->unk_A4 == 0) {
-            e->unk_A4 = (Unk_0206e6c4*)phys->vf5(Unk_020069b8_T<Unk_020f35f0>(e->unk_20), (u32)-1);
-            e->unk_A4->func_0206dd68((u32)&e->unk_94.ptr->unk_20, (u32)&e->unk_64);
+    e->collisionEnabled = a;
+    if (e->collisionEnabled) {
+        if (e->collision == 0) {
+            e->collision = (Unk_0206e6c4*)phys->vf5(Unk_020069b8_T<Unk_020f35f0>(e->unk_20), (u32)-1);
+            e->collision->func_0206dd68((u32)&e->model.ptr->unk_20, (u32)&e->unk_64);
         }
-        phys->vf13(e->unk_A4);
+        phys->vf13(e->collision);
     } else {
-        phys->vf14(e->unk_A4);
-        e->unk_A4 = 0;
+        phys->vf14(e->collision);
+        e->collision = 0;
     }
-    if (e->unk_B0[0] != 0) {
+    if (e->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
-            if (e->unk_B0[i] != 0) {
-                func_ov002_02108b6c(e->unk_B0[i], a);
+            if (e->pillars[i] != 0) {
+                trackPieceSetCollision(e->pillars[i], a);
             }
         }
     }
 }
 
-extern "C" void func_ov002_02108b28(Unk_0210a098* e) {
-    func_ov002_0210859c(e, Unk_020069b8_T<Unk_020f35f0>(e->unk_08.c_str()));
+extern "C" void func_ov002_02108b28(TrackPiece* e) {
+    trackPieceLoadModel(e, Unk_020069b8_T<Unk_020f35f0>(e->modelPath.c_str()));
 }
 
 // REVISIT: data_020e54c4 read through an inline (match only): written out, `gfx` is given earlier and r4..r7 rotate
@@ -620,198 +632,206 @@ static inline Unk_020dd5c8* Unk_0210a098_gfx() {
     return data_020e54c4;
 }
 
-extern "C" void func_ov002_0210859c(Unk_0210a098* e, const Unk_020069b8_T<Unk_020f35f0>& key) {
+// EVIDENCE: replaces model (and lowModel) by new visuals of key / lowModelPath, turned by rotation. Was
+//   func_ov002_0210859c.
+extern "C" void trackPieceLoadModel(TrackPiece* e, const Unk_020069b8_T<Unk_020f35f0>& key) {
     Unk_02057d90* layer = data_020f35e0->func_0203dc64(1);
-    if (e->unk_94.ptr != 0) {
-        layer->func_02057a10(e->unk_94.ptr);
-        e->unk_94 = 0;
+    if (e->model.ptr != 0) {
+        layer->func_02057a10(e->model.ptr);
+        e->model = 0;
     }
-    if (e->unk_98.ptr != 0) {
-        layer->func_02057a10(e->unk_98.ptr);
-        e->unk_98 = 0;
+    if (e->lowModel.ptr != 0) {
+        layer->func_02057a10(e->lowModel.ptr);
+        e->lowModel = 0;
     }
-    s32 env = data_020ffc58->unk_20;
+    s32 env = raceSetup->environment;
     Unk_020dd5c8* gfx = Unk_0210a098_gfx();
     e->unk_5C = 1;
     for (int i = 0; i < 6; i++) {
-        if (e->unk_00 == s_unk_0212b674[env][i]) {
+        if (e->id == s_unk_0212b674[env][i]) {
             e->unk_5C = 0;
         }
     }
     u8 flag = e->unk_5C;
-    e->unk_94 = new (data_020f56f4) elVisual3d();
-    setModel(e->unk_94.ptr, key);
-    e->unk_94.ptr->unk_08 = s_unk_0212b650[0];
-    e->unk_94.ptr->unk_10 = 0;
-    e->unk_94.ptr->unk_86_5 = flag;
-    Unk_0210a098_rotY(&e->unk_94.ptr->unk_20, s_unk_0212b654[e->unk_9C]);
-    func_ov002_02107ca4(e);
-    layer->func_02057ba4(e->unk_94.ptr);
+    e->model = new (data_020f56f4) elVisual3d();
+    setModel(e->model.ptr, key);
+    e->model.ptr->unk_08 = s_unk_0212b650[0];
+    e->model.ptr->unk_10 = 0;
+    e->model.ptr->unk_86_5 = flag;
+    Unk_0210a098_rotY(&e->model.ptr->unk_20, s_unk_0212b654[e->rotation]);
+    trackPieceUpdateTransform(e);
+    layer->func_02057ba4(e->model.ptr);
     gfx->vf33(key, FALSE);
-    gfx->vf80(e->unk_94.ptr);
+    gfx->vf80(e->model.ptr);
     if (e->unk_A0) {
-        e->unk_98 = new (data_020f56f4) elVisual3d();
-        setModel(e->unk_98.ptr, Unk_020069b8_T<Unk_020f35f0>(e->unk_14.c_str()));
-        e->unk_98.ptr->unk_08 = s_unk_0212b650[1];
-        MI_CpuCopyFast(&e->unk_94.ptr->unk_20, &e->unk_98.ptr->unk_20, sizeof(MtxFx43));
-        e->unk_98.ptr->unk_10 = 1;
-        e->unk_98.ptr->unk_86_5 = flag;
-        layer->func_02057ba4(e->unk_98.ptr);
-        gfx->vf33(Unk_020069b8_T<Unk_020f35f0>(e->unk_14.c_str()), FALSE);
-        gfx->vf80(e->unk_98.ptr);
+        e->lowModel = new (data_020f56f4) elVisual3d();
+        setModel(e->lowModel.ptr, Unk_020069b8_T<Unk_020f35f0>(e->lowModelPath.c_str()));
+        e->lowModel.ptr->unk_08 = s_unk_0212b650[1];
+        MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
+        e->lowModel.ptr->unk_10 = 1;
+        e->lowModel.ptr->unk_86_5 = flag;
+        layer->func_02057ba4(e->lowModel.ptr);
+        gfx->vf33(Unk_020069b8_T<Unk_020f35f0>(e->lowModelPath.c_str()), FALSE);
+        gfx->vf80(e->lowModel.ptr);
     } else {
-        e->unk_94.ptr->unk_10 = 1;
+        e->model.ptr->unk_10 = 1;
     }
 }
 
-extern "C" void func_ov002_02108438(Unk_0210a098* e, int a) {
-    if (e->unk_00 == -1) {
+extern "C" void func_ov002_02108438(TrackPiece* e, int a) {
+    if (e->id == -1) {
         return;
     }
-    func_ov002_02108b6c(e, 0);
+    trackPieceSetCollision(e, 0);
     e->unk_24 = a;
     char buf[128];
-    snprintf(buf, 127, "%s%d_dup", e->unk_08.c_str(), a);
+    snprintf(buf, 127, "%s%d_dup", e->modelPath.c_str(), a);
     Unk_02050174_T<Unk_0204c114_T<Unk_020f57b8> >::getInstance()->func_0204c114(
         Unk_020069b8_T<Unk_020f35f0>(buf), false);
     e->unk_20.func_020443bc(buf);
-    if (e->unk_B0[0] != 0) {
+    if (e->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
-            if (e->unk_B0[i] != 0) {
-                func_ov002_02108438(e->unk_B0[i], a);
+            if (e->pillars[i] != 0) {
+                func_ov002_02108438(e->pillars[i], a);
             }
         }
     }
 }
 
-extern "C" void func_ov002_02108380(Unk_0210a098* e, int a, u8 b) {
+extern "C" void func_ov002_02108380(TrackPiece* e, int a, u8 b) {
     u8 v = s_unk_0212b650[a];
-    e->unk_94.ptr->unk_08 = v;
-    if (e->unk_98.ptr != 0) {
-        e->unk_98.ptr->unk_08 = v + b;
+    e->model.ptr->unk_08 = v;
+    if (e->lowModel.ptr != 0) {
+        e->lowModel.ptr->unk_08 = v + b;
     }
     e->unk_60 = a;
     if (!e->unk_A0 && a == 1) {
-        e->unk_94.ptr->unk_10 = 1;
+        e->model.ptr->unk_10 = 1;
         return;
     }
     if (a == 1 || a == 2) {
-        e->unk_94.ptr->unk_10 = 0;
-        if (e->unk_98.ptr != 0) {
-            e->unk_98.ptr->unk_10 = 1;
+        e->model.ptr->unk_10 = 0;
+        if (e->lowModel.ptr != 0) {
+            e->lowModel.ptr->unk_10 = 1;
         }
     } else if (a == 0) {
-        e->unk_94.ptr->unk_10 = 1;
-        if (e->unk_98.ptr != 0) {
-            e->unk_98.ptr->unk_10 = 0;
+        e->model.ptr->unk_10 = 1;
+        if (e->lowModel.ptr != 0) {
+            e->lowModel.ptr->unk_10 = 0;
         }
     } else {
-        e->unk_94.ptr->unk_10 = 0;
-        if (e->unk_98.ptr != 0) {
-            e->unk_98.ptr->unk_10 = 0;
+        e->model.ptr->unk_10 = 0;
+        if (e->lowModel.ptr != 0) {
+            e->lowModel.ptr->unk_10 = 0;
         }
     }
 }
 
-extern "C" void func_ov002_02108330(Unk_0210a098* e, bool a) {
-    elVisual3d* p = e->unk_98.ptr;
+extern "C" void func_ov002_02108330(TrackPiece* e, bool a) {
+    elVisual3d* p = e->lowModel.ptr;
     if (p == 0) {
         return;
     }
     p->unk_86_2 = 0;
     p->unk_86_3 = 0;
     p->unk_86_4 = a;
-    e->unk_98.ptr->unk_85 = a ? 30 : 31;
+    e->lowModel.ptr->unk_85 = a ? 30 : 31;
 }
 
-extern "C" void func_ov002_02107ca4(Unk_0210a098* e) {
-    Unk_ov002_0212e678_Shape* shape = data_ov002_0212e678->func_ov002_02126f2c(e->unk_04);
+// EVIDENCE: puts the model's matrix at position plus the shape's offset for its size and rotation, then the markers,
+//   the low model and the inverse matrix unk_64. Was func_ov002_02107ca4.
+extern "C" void trackPieceUpdateTransform(TrackPiece* e) {
+    TrackPieceShape* shape = trackPieceCatalog->getShape(e->shapeId);
     if (shape->sx == 1 && shape->sz == 1) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28;
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position;
     } else if (shape->sx == 1 && shape->sz == 2) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_00[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_00[e->rotation];
     } else if (shape->sx == 1 && shape->sz == 3) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_01[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_01[e->rotation];
     } else if (shape->sx == 1 && shape->sz == 6) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_02[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_02[e->rotation];
     } else if (shape->sx == 2 && shape->sz == 1) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_03[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_03[e->rotation];
     } else if (shape->sx == 2 && shape->sz == 2) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_04[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_04[e->rotation];
     } else if (shape->sx == 2 && shape->sz == 3) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_05[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_05[e->rotation];
     } else if (shape->sx == 3 && shape->sz == 1) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_08[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_08[e->rotation];
     } else if (shape->sx == 3 && shape->sz == 2) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_07[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_07[e->rotation];
     } else if (shape->sx == 3 && shape->sz == 3) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_06[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_06[e->rotation];
     } else if (shape->sx == 4 && shape->sz == 2) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_09[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_09[e->rotation];
     } else if (shape->sx == 4 && shape->sz == 3) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_10[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_10[e->rotation];
     } else if (shape->sx == 4 && shape->sz == 4) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_11[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_11[e->rotation];
     } else if (shape->sx == 5 && shape->sz == 5) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_12[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_12[e->rotation];
     } else if (shape->sx == 7 && shape->sz == 4) {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28 + s_off_13[e->unk_9C];
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position + s_off_13[e->rotation];
     } else {
-        *(Unk_0210a098_Vec3*)&e->unk_94.ptr->unk_20._30 = e->unk_28;
+        *(Unk_0210a098_Vec3*)&e->model.ptr->unk_20._30 = e->position;
     }
-    if (e->unk_00 != -1) {
-        func_ov002_02106d48(e);
+    if (e->id != -1) {
+        trackPieceUpdateMarkers(e);
     }
-    if (e->unk_98.ptr != 0) {
-        MI_CpuCopyFast(&e->unk_94.ptr->unk_20, &e->unk_98.ptr->unk_20, sizeof(MtxFx43));
+    if (e->lowModel.ptr != 0) {
+        MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
     }
-    MI_CpuCopyFast(&e->unk_94.ptr->unk_20, &e->unk_64, sizeof(MtxFx43));
+    MI_CpuCopyFast(&e->model.ptr->unk_20, &e->unk_64, sizeof(MtxFx43));
     MTX_Inverse43(&e->unk_64, &e->unk_64);
     func_ov002_02108c78(e);
 }
 
-extern "C" void func_ov002_02107bb4(Unk_0210a098* e, VecFx32* v, BOOL a) {
-    if (!e->unk_9E) {
+// EVIDENCE: deletes the pillars if not raised, else (re)creates them when the height changed. Was
+//   func_ov002_02107bb4.
+extern "C" void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a) {
+    if (!e->raised) {
         for (u8 i = 0; i < 4; i++) {
-            if (e->unk_B0[i] != 0) {
-                delete e->unk_B0[i];
-                e->unk_B0[i] = 0;
+            if (e->pillars[i] != 0) {
+                delete e->pillars[i];
+                e->pillars[i] = 0;
             }
         }
         return;
     }
-    if (e->unk_B0[0] == 0) {
-        func_ov002_02107978(e);
+    if (e->pillars[0] == 0) {
+        trackPieceCreatePillars(e);
         return;
     }
-    if (!a && v->y == e->unk_28.y) {
+    if (!a && v->y == e->position.y) {
         return;
     }
     for (int i = 0; i < 4; i++) {
-        if (e->unk_B0[i] != 0) {
-            delete e->unk_B0[i];
-            e->unk_B0[i] = 0;
+        if (e->pillars[i] != 0) {
+            delete e->pillars[i];
+            e->pillars[i] = 0;
         }
     }
-    func_ov002_02107978(e);
+    trackPieceCreatePillars(e);
 }
 
-extern "C" void func_ov002_02107978(Unk_0210a098* e) {
-    Unk_ov002_0212e678_Entry* entry = data_ov002_0212e678->func_ov002_02126ee4(e->unk_00);
+// EVIDENCE: creates pillars: for each set bit of the height (1, 2, 4, 8 cells) a TrackPiece of the catalog's combo
+//   part, stacked from the ground (rally piece 45 stops at a piece 57 below). Was func_ov002_02107978.
+extern "C" void trackPieceCreatePillars(TrackPiece* e) {
+    Unk_ov002_0212e678_Entry* entry = trackPieceCatalog->getPiece(e->id);
     s32 base = 0;
-    u8 h = e->unk_34.y;
+    u8 h = e->gridPos.y;
     if (h > 15 || h == 0) {
         return;
     }
-    if (e->unk_00 == 45 && data_020ffc58->unk_20 == 2) {
+    if (e->id == 45 && raceSetup->environment == 2) {
         VecFx32 pos;
-        pos.x = e->unk_28.x;
-        pos.y = e->unk_28.y;
-        pos.z = e->unk_28.z;
+        pos.x = e->position.x;
+        pos.y = e->position.y;
+        pos.z = e->position.z;
         for (int y = h; y >= 0; y--) {
             pos.y = (fx32)((double)(y * 0x8000) + 0.5);
-            Unk_0210a098* found;
-            s32 mode = data_020ffc58->unk_10;
+            TrackPiece* found;
+            s32 mode = raceSetup->mode;
             // REVISIT: split bool avoids mwcc folding mode == 7 || mode == 6 into sub #6; cmp #1.
             bool isEd = (mode == 7 || mode == 6);
             if (isEd) {
@@ -819,11 +839,11 @@ extern "C" void func_ov002_02107978(Unk_0210a098* e) {
             } else {
                 found = raceTrackGetPieceAt(raceTrack, &pos);
             }
-            if (found != 0 && found->unk_00 == 57) {
+            if (found != 0 && found->id == 57) {
                 if (y == 1) {
                     return;
                 }
-                if (found->unk_28.y + 0x8000 >= e->unk_28.y) {
+                if (found->position.y + 0x8000 >= e->position.y) {
                     return;
                 }
                 s32 diff = h - y;
@@ -844,11 +864,11 @@ extern "C" void func_ov002_02107978(Unk_0210a098* e) {
     for (u8 i = 0; i < 4; i++) {
         if (h & 1) {
             VecFx32 pos;
-            pos.x = e->unk_28.x;
-            pos.y = e->unk_28.y;
-            pos.z = e->unk_28.z;
+            pos.x = e->position.x;
+            pos.y = e->position.y;
+            pos.z = e->position.z;
             pos.y = (fx32)((double)(base * 0x8000) + 0.5) + 0x59a;
-            e->unk_B0[idx] = new Unk_0210a098(entry->unk_30[i], &pos, e->unk_9C);
+            e->pillars[idx] = new TrackPiece(entry->unk_30[i], &pos, e->rotation);
             idx++;
             base += s_unk_0212b64c[i];
         }
@@ -856,29 +876,29 @@ extern "C" void func_ov002_02107978(Unk_0210a098* e) {
     }
 }
 
-static inline BOOL Unk_0210a098_isFinish(Unk_0210a098* e) {
+static inline BOOL Unk_0210a098_isFinish(TrackPiece* e) {
     if (e == 0) {
         return FALSE;
     }
-    s32 id = e->unk_00;
+    s32 id = e->id;
     if (id == 7) {
         return TRUE;
     }
-    if (data_020ffc58->unk_20 == 2 && (id == 32 || id == 43 || id == 59)) {
+    if (raceSetup->environment == 2 && (id == 32 || id == 43 || id == 59)) {
         return TRUE;
     }
     return FALSE;
 }
 
-static inline BOOL Unk_0210a098_isStart(Unk_0210a098* e) {
+static inline BOOL Unk_0210a098_isStart(TrackPiece* e) {
     if (e == 0) {
         return FALSE;
     }
-    s32 id = e->unk_00;
+    s32 id = e->id;
     if (id == 4) {
         return TRUE;
     }
-    if (data_020ffc58->unk_20 == 2 && (id == 31 || id == 42 || id == 58)) {
+    if (raceSetup->environment == 2 && (id == 31 || id == 42 || id == 58)) {
         return TRUE;
     }
     return FALSE;
@@ -886,9 +906,9 @@ static inline BOOL Unk_0210a098_isStart(Unk_0210a098* e) {
 
 // REVISIT: single-field scalarized wrappers put cfg above parameter e and let AC's rotY matrix pointer take r6,
 // forcing cfg into r7 (matching ROM r4=entry, r5=e, r6=temp, r7=cfg). Unk_0210a098_MtxBox is defined above
-// func_ov002_02109394.
+// trackPieceRotate.
 struct Unk_0210a098_CfgBox {
-    Unk_020ffc58* p;
+    RaceSetup* p;
 };
 
 static inline void Unk_0210a098_rotAxis(MtxFx43* m, const Unk_0210a098_Vec3& axis, fx32 rad) {
@@ -897,8 +917,10 @@ static inline void Unk_0210a098_rotAxis(MtxFx43* m, const Unk_0210a098_Vec3& axi
     MTX_RotAxis43(m, (const VecFx32*)&axis, s, c);
 }
 
-extern "C" void func_ov002_02106d48(Unk_0210a098* e) {
-    if (!func_ov002_02106a20(e) && !Unk_0210a098_isFinish(e) && !Unk_0210a098_isStart(e) && !func_ov002_02106bc0(e)) {
+// EVIDENCE: for start/finish/multilap/checkpoint pieces makes and places the "Arrow*" and "Arch*" models by the
+//   catalog's marker vectors; hides them for others. Was func_ov002_02106d48.
+extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
+    if (!trackPieceIsCheckpoint(e) && !Unk_0210a098_isFinish(e) && !Unk_0210a098_isStart(e) && !trackPieceIsMultilap(e)) {
         return;
     }
     if (data_ov002_0212e244) {
@@ -906,42 +928,42 @@ extern "C" void func_ov002_02106d48(Unk_0210a098* e) {
         Unk_0210a098_CfgBox cfg;
         Unk_ov002_0212e678_Entry* entry;
         MtxFx43 mtx;
-        entry = data_ov002_0212e678->func_ov002_02126ee4(e->unk_00);
-        cfg.p = data_020ffc58;
+        entry = trackPieceCatalog->getPiece(e->id);
+        cfg.p = raceSetup;
 
-        if (e->unk_A8.ptr == 0) {
+        if (e->arrow.ptr == 0) {
             std::string name("Tracks/");
-            name += func_02094c00(cfg.p);
+            name += raceSetupGetEnvironmentShortName(cfg.p);
             const char* suffix;
             if (Unk_0210a098_isStart(e)) {
                 suffix = "/ArrowStart";
             } else if (Unk_0210a098_isFinish(e)) {
                 suffix = "/ArrowFinish";
-            } else if (func_ov002_02106bc0(e)) {
+            } else if (trackPieceIsMultilap(e)) {
                 suffix = "/ArrowMultilap";
-            } else if (func_ov002_02106a20(e)) {
+            } else if (trackPieceIsCheckpoint(e)) {
                 suffix = "/ArrowCheckpoint";
             } else {
                 suffix = 0;
             }
             name += suffix;
-            e->unk_A8 = new (data_020f56f4) elVisual3d();
-            setModel(e->unk_A8.ptr, Unk_020069b8_T<Unk_020f35f0>(name.c_str()));
-            e->unk_A8.ptr->unk_08 = 20;
+            e->arrow = new (data_020f56f4) elVisual3d();
+            setModel(e->arrow.ptr, Unk_020069b8_T<Unk_020f35f0>(name.c_str()));
+            e->arrow.ptr->unk_08 = 20;
             data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(name.c_str()), FALSE);
-            data_020f35e0->func_0203dc64(1)->func_02057ba4(e->unk_A8.ptr);
+            data_020f35e0->func_0203dc64(1)->func_02057ba4(e->arrow.ptr);
         }
 
-        Unk_0210a098_rotY(&mtx, s_unk_0212b664[e->unk_9C]);
+        Unk_0210a098_rotY(&mtx, s_unk_0212b664[e->rotation]);
         VecFx32 dir;
         VecFx32 off;
         dir.x = entry->unk_24.x;
         dir.y = entry->unk_24.y;
         dir.z = entry->unk_24.z;
         MTX_MultVec33(&dir, (MtxFx33*)&mtx, &dir);
-        func_02057654(&e->unk_A8.ptr->unk_20, (VecFx32*)&e->unk_28, &dir, (VecFx32*)&Unk_0210a098_Vec3(0, FX32_CONST(1), 0));
+        func_02057654(&e->arrow.ptr->unk_20, (VecFx32*)&e->position, &dir, (VecFx32*)&Unk_0210a098_Vec3(0, FX32_CONST(1), 0));
 
-        if (e->unk_9E) {
+        if (e->raised) {
             off.x = entry->unk_18.x;
             off.y = entry->unk_18.y;
             off.z = entry->unk_18.z;
@@ -950,47 +972,47 @@ extern "C" void func_ov002_02106d48(Unk_0210a098* e) {
             off.y = entry->unk_0C.y;
             off.z = entry->unk_0C.z;
         }
-        MTX_MultVec33(&off, (MtxFx33*)&e->unk_94.ptr->unk_20, &off);
-        *(Unk_0210a098_Vec3*)&e->unk_A8.ptr->unk_20._30 += off;
+        MTX_MultVec33(&off, (MtxFx33*)&e->model.ptr->unk_20, &off);
+        *(Unk_0210a098_Vec3*)&e->arrow.ptr->unk_20._30 += off;
 
-        if (e->unk_00 == 129 && cfg.p->unk_20 == 0) {
-            MTX_Identity43(&e->unk_A8.ptr->unk_20);
-            Unk_0210a098_rotAxis(&e->unk_A8.ptr->unk_20, Unk_0210a098_Vec3(-4095, 0, 0), 0x1922);
-            *(Unk_0210a098_Vec3*)&e->unk_A8.ptr->unk_20._30 = e->unk_28;
-            e->unk_A8.ptr->unk_20._32 += FX32_CONST(8);
+        if (e->id == 129 && cfg.p->environment == 0) {
+            MTX_Identity43(&e->arrow.ptr->unk_20);
+            Unk_0210a098_rotAxis(&e->arrow.ptr->unk_20, Unk_0210a098_Vec3(-4095, 0, 0), 0x1922);
+            *(Unk_0210a098_Vec3*)&e->arrow.ptr->unk_20._30 = e->position;
+            e->arrow.ptr->unk_20._32 += FX32_CONST(8);
         }
-        e->unk_A8.ptr->unk_10 = 1;
+        e->arrow.ptr->unk_10 = 1;
 
-        if (e->unk_AC.ptr == 0) {
+        if (e->arch.ptr == 0) {
             std::string name("Tracks/");
-            name += func_02094c00(cfg.p);
+            name += raceSetupGetEnvironmentShortName(cfg.p);
             const char* suffix;
             if (Unk_0210a098_isStart(e)) {
                 suffix = "/ArchStart";
             } else if (Unk_0210a098_isFinish(e)) {
                 suffix = "/ArchFinish";
-            } else if (func_ov002_02106bc0(e)) {
+            } else if (trackPieceIsMultilap(e)) {
                 suffix = "/ArchMultilap";
-            } else if (func_ov002_02106a20(e)) {
+            } else if (trackPieceIsCheckpoint(e)) {
                 suffix = "/ArchCheckpoint";
             } else {
                 suffix = 0;
             }
             name += suffix;
-            e->unk_AC = new (data_020f56f4) elVisual3d();
-            setModel(e->unk_AC.ptr, Unk_020069b8_T<Unk_020f35f0>(name.c_str()));
-            e->unk_AC.ptr->unk_08 = 20;
+            e->arch = new (data_020f56f4) elVisual3d();
+            setModel(e->arch.ptr, Unk_020069b8_T<Unk_020f35f0>(name.c_str()));
+            e->arch.ptr->unk_08 = 20;
             data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(name.c_str()), FALSE);
-            data_020f35e0->func_0203dc64(1)->func_02057ba4(e->unk_AC.ptr);
+            data_020f35e0->func_0203dc64(1)->func_02057ba4(e->arch.ptr);
         }
 
         // REVISIT: local angle + Unk_0210a098_MtxBox match ROM's r6=m, r7=cfg, r8=neg/cos, r9=rad, sl=neg2.
-        fx32 angle = s_unk_0212b654[e->unk_9C];
+        fx32 angle = s_unk_0212b654[e->rotation];
         Unk_0210a098_MtxBox mb;
-        mb.p = &e->unk_AC.ptr->unk_20;
+        mb.p = &e->arch.ptr->unk_20;
         Unk_0210a098_rotY(mb.p, angle);
-        *(Unk_0210a098_Vec3*)&e->unk_AC.ptr->unk_20._30 = e->unk_28;
-        if (e->unk_9E) {
+        *(Unk_0210a098_Vec3*)&e->arch.ptr->unk_20._30 = e->position;
+        if (e->raised) {
             off.x = entry->unk_18.x;
             off.y = entry->unk_18.y;
             off.z = entry->unk_18.z;
@@ -999,66 +1021,73 @@ extern "C" void func_ov002_02106d48(Unk_0210a098* e) {
             off.y = entry->unk_0C.y;
             off.z = entry->unk_0C.z;
         }
-        MTX_MultVec33(&off, (MtxFx33*)&e->unk_94.ptr->unk_20, &off);
-        *(Unk_0210a098_Vec3*)&e->unk_AC.ptr->unk_20._30 += off;
+        MTX_MultVec33(&off, (MtxFx33*)&e->model.ptr->unk_20, &off);
+        *(Unk_0210a098_Vec3*)&e->arch.ptr->unk_20._30 += off;
 
-        if (e->unk_00 == 129 && cfg.p->unk_20 == 0) {
-            MTX_Identity43(&e->unk_AC.ptr->unk_20);
-            Unk_0210a098_rotAxis(&e->unk_AC.ptr->unk_20, Unk_0210a098_Vec3(-4095, 0, 0), 0x1922);
-            *(Unk_0210a098_Vec3*)&e->unk_AC.ptr->unk_20._30 = e->unk_28;
-            e->unk_AC.ptr->unk_20._32 += FX32_CONST(8);
+        if (e->id == 129 && cfg.p->environment == 0) {
+            MTX_Identity43(&e->arch.ptr->unk_20);
+            Unk_0210a098_rotAxis(&e->arch.ptr->unk_20, Unk_0210a098_Vec3(-4095, 0, 0), 0x1922);
+            *(Unk_0210a098_Vec3*)&e->arch.ptr->unk_20._30 = e->position;
+            e->arch.ptr->unk_20._32 += FX32_CONST(8);
         }
-        e->unk_AC.ptr->unk_10 = 1;
+        e->arch.ptr->unk_10 = 1;
     } else {
-        if (e->unk_A8.ptr != 0) {
-            e->unk_A8.ptr->unk_10 = 0;
+        if (e->arrow.ptr != 0) {
+            e->arrow.ptr->unk_10 = 0;
         }
-        if (e->unk_AC.ptr != 0) {
-            e->unk_AC.ptr->unk_10 = 0;
+        if (e->arch.ptr != 0) {
+            e->arch.ptr->unk_10 = 0;
         }
     }
 }
 
-extern "C" void func_ov002_02106cec(Unk_0210a098* e, s32* x, s32* y, s32* z) {
-    *x = FX_Div(e->unk_28.x, FX32_CONST(32)) >> 12;
-    *y = FX_Div(e->unk_28.y, FX32_CONST(8)) >> 12;
-    *z = FX_Div(e->unk_28.z, FX32_CONST(32)) >> 12;
+// EVIDENCE: position / (32, 8, 32) as whole cells (what trackLoaderPack writes). Was func_ov002_02106cec.
+extern "C" void trackPieceGetGridPos(TrackPiece* e, s32* x, s32* y, s32* z) {
+    *x = FX_Div(e->position.x, FX32_CONST(32)) >> 12;
+    *y = FX_Div(e->position.y, FX32_CONST(8)) >> 12;
+    *z = FX_Div(e->position.z, FX32_CONST(32)) >> 12;
 }
 
-extern "C" BOOL func_ov002_02106c90(Unk_0210a098* e) {
+// EVIDENCE: piece 4 (rally: 31, 42, 58); the same test picks "/ArrowStart" and "/ArchStart". Was
+//   func_ov002_02106c90.
+extern "C" BOOL trackPieceIsStart(TrackPiece* e) {
     if (e == 0) {
         return FALSE;
     }
-    s32 id = e->unk_00;
+    s32 id = e->id;
     if (id == 4) {
         return TRUE;
     }
-    if (data_020ffc58->unk_20 == 2 && (id == 31 || id == 42 || id == 58)) {
+    if (raceSetup->environment == 2 && (id == 31 || id == 42 || id == 58)) {
         return TRUE;
     }
     return FALSE;
 }
 
-extern "C" BOOL func_ov002_02106c34(Unk_0210a098* e) {
+// EVIDENCE: piece 7 (rally: 32, 43, 59); the same test picks "/ArrowFinish" and "/ArchFinish". Was
+//   func_ov002_02106c34.
+extern "C" BOOL trackPieceIsFinish(TrackPiece* e) {
     if (e == 0) {
         return FALSE;
     }
-    s32 id = e->unk_00;
+    s32 id = e->id;
     if (id == 7) {
         return TRUE;
     }
-    if (data_020ffc58->unk_20 == 2 && (id == 32 || id == 43 || id == 59)) {
+    if (raceSetup->environment == 2 && (id == 32 || id == 43 || id == 59)) {
         return TRUE;
     }
     return FALSE;
 }
 
-extern "C" BOOL func_ov002_02106bc0(Unk_0210a098* e) {
+// EVIDENCE: picks "/ArrowMultilap" and "/ArchMultilap" (pieces 23 stadium, 16 desert, 18/60 rally). Was
+//   func_ov002_02106bc0.
+extern "C" BOOL trackPieceIsMultilap(TrackPiece* e) {
     if (e == 0) {
         return FALSE;
     }
-    s32 id = e->unk_00;
-    s32 env = data_020ffc58->unk_20;
+    s32 id = e->id;
+    s32 env = raceSetup->environment;
     if (env == 2) {
         if (id == 18 || id == 60) {
             return TRUE;
@@ -1075,12 +1104,14 @@ extern "C" BOOL func_ov002_02106bc0(Unk_0210a098* e) {
     return FALSE;
 }
 
-extern "C" BOOL func_ov002_02106a20(Unk_0210a098* e) {
+// EVIDENCE: picks "/ArrowCheckpoint" and "/ArchCheckpoint" (a list of piece ids per environment). Was
+//   func_ov002_02106a20.
+extern "C" BOOL trackPieceIsCheckpoint(TrackPiece* e) {
     if (e == 0) {
         return FALSE;
     }
-    s32 id = e->unk_00;
-    s32 env = data_020ffc58->unk_20;
+    s32 id = e->id;
+    s32 env = raceSetup->environment;
     if (env == 0) {
         switch (id) {
         case 24:

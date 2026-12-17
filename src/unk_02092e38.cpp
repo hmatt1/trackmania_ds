@@ -26,8 +26,8 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020ffc58;
-extern "C" Unk_020ffc58* data_020ffc58;
+struct RaceSetup;
+extern "C" RaceSetup* raceSetup;
 
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
 // REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast (as in
@@ -81,7 +81,7 @@ void func_0203d350(Unk_020f35d0* self);
 void func_0203d86c(Unk_020f35d0* self);
 // REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes data_020f35d0 here.
 void func_0203d938(Unk_020f35d0* self);
-void func_02094c14(Unk_020ffc58* p);
+void raceSetupReset(RaceSetup* p);
 }
 
 // ---- the unit ----
@@ -151,7 +151,7 @@ void Unk_02093408::vf0() {
         }
         data_020f35d8->vf23(mode);
     }
-    func_02094c14(data_020ffc58);
+    raceSetupReset(raceSetup);
     if (vehicleAndTrackNames == 0) {
         vehicleAndTrackNames = new VehicleAndTrackNames();
     }
