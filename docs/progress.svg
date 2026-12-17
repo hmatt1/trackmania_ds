@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="648" viewBox="0 0 1000 648" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
 <style>rect{stroke:#ffffff;stroke-width:.35}.named{fill:#2da44e}.placeholder{fill:#9fd2ad}.diff{fill:#d4a72c}.unit{fill:none;stroke:#ffffff;stroke-width:.9}.group{fill:none;stroke:#57606a;stroke-width:1}text{fill:#1f2328}.dim{fill:#57606a}@media (prefers-color-scheme:dark){rect,.unit{stroke:#0d1117}.placeholder{fill:#2b5a3a}.named{fill:#3fb950}.group{stroke:#8b949e}text{fill:#e6edf3}.dim{fill:#8b949e}}</style>
 <text x="0" y="20" font-size="17" font-weight="600">TrackMania DS: ARM9 code, one tile per function, area = bytes</text>
-<text x="0" y="42" font-size="13" class="dim">1,217,190 bytes in 7,390 functions. 99.74% of code bytes match in objdiff; the ROM rebuilds byte-identical. Game code named: 2.5% of its bytes.</text>
+<text x="0" y="42" font-size="13" class="dim">1,217,190 bytes in 7,381 functions. 100.00% of code bytes match in objdiff; the ROM rebuilds byte-identical. Game code named: 2.5% of its bytes.</text>
 <rect x="1.0" y="74.0" width="27.2" height="58.6" class="placeholder"><title>_ZN12Unk_020dd4643vf2Ei (src/unk_02046e5c, 3584 B)</title></rect>
 <rect x="1.0" y="132.6" width="27.2" height="20.6" class="placeholder"><title>_ZN12Unk_020dd46413func_0204d8e4Ev (src/unk_02046e5c, 1260 B)</title></rect>
 <rect x="1.0" y="153.2" width="27.2" height="19.9" class="placeholder"><title>_ZN12Unk_020dd464C1Ev (src/unk_02046e5c, 1216 B)</title></rect>
@@ -6148,7 +6148,7 @@
 <rect x="552.8" y="511.9" width="3.2" height="4.8" class="named"><title>PxiFifoCallback (lib/NitroSDK/libsnd/snd_command, 36 B)</title></rect>
 <rect x="556.0" y="511.9" width="2.5" height="4.8" class="named"/>
 <rect x="532.2" y="487.4" width="26.3" height="29.3" class="unit"><title>lib/NitroSDK/libsnd/snd_command</title></rect>
-<rect x="532.2" y="516.7" width="16.2" height="10.5" class="diff"><title>CARDi_TryReadCardDma (lib/NitroSDK/libcard/card_rom, 396 B, objdiff 99.95%)</title></rect>
+<rect x="532.2" y="516.7" width="16.2" height="10.5" class="named"><title>CARDi_TryReadCardDma (lib/NitroSDK/libcard/card_rom, 396 B)</title></rect>
 <rect x="548.3" y="516.7" width="10.1" height="10.5" class="named"><title>CARDi_ReadRom (lib/NitroSDK/libcard/card_rom, 248 B)</title></rect>
 <rect x="532.2" y="527.2" width="10.4" height="9.9" class="named"><title>CARDi_ReadCard (lib/NitroSDK/libcard/card_rom, 240 B)</title></rect>
 <rect x="532.2" y="537.0" width="10.4" height="8.6" class="named"><title>CARDi_OnReadCard (lib/NitroSDK/libcard/card_rom, 208 B)</title></rect>
@@ -6510,7 +6510,7 @@
 <rect x="637.9" y="547.5" width="17.1" height="14.2" class="unit"><title>lib/NitroSDK/libfs/fs_rom</title></rect>
 <rect x="655.0" y="547.5" width="8.3" height="7.4" class="named"><title>OSi_SetExContext (lib/NitroSDK/libos/os_exception, 144 B)</title></rect>
 <rect x="655.0" y="554.8" width="8.3" height="6.8" class="named"><title>OSi_ExceptionHandler (lib/NitroSDK/libos/os_exception, 132 B)</title></rect>
-<rect x="663.3" y="547.5" width="7.7" height="6.9" class="diff"><title>OSi_DisplayExContext (lib/NitroSDK/libos/os_exception, 124 B, objdiff 99.97%)</title></rect>
+<rect x="663.3" y="547.5" width="7.7" height="6.9" class="named"><title>OSi_DisplayExContext (lib/NitroSDK/libos/os_exception, 124 B)</title></rect>
 <rect x="663.3" y="554.3" width="6.5" height="7.3" class="named"><title>OS_InitException (lib/NitroSDK/libos/os_exception, 112 B)</title></rect>
 <rect x="669.8" y="554.3" width="1.2" height="7.3" class="named"/>
 <rect x="655.0" y="547.5" width="16.0" height="14.2" class="unit"><title>lib/NitroSDK/libos/os_exception</title></rect>
@@ -6730,26 +6730,24 @@
 <rect x="736.9" y="449.1" width="5.5" height="9.1" class="named"><title>__count_trailing_zerol (lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp, 124 B)</title></rect>
 <rect x="742.4" y="449.1" width="5.0" height="9.1" class="named"><title>__must_round (lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp, 112 B)</title></rect>
 <rect x="736.9" y="458.2" width="5.4" height="6.3" class="named"><title>__rounddec (lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp, 84 B)</title></rect>
-<rect x="742.2" y="458.2" width="5.1" height="6.0" class="diff"><title>__dorounddecup (lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp, 76 B, objdiff 94.74%)</title></rect>
-<rect x="742.2" y="464.1" width="5.1" height="0.3" class="placeholder"/>
+<rect x="742.2" y="458.2" width="5.1" height="6.3" class="named"><title>__dorounddecup (lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp, 80 B)</title></rect>
 <rect x="688.5" y="423.9" width="58.8" height="40.6" class="unit"><title>lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp</title></rect>
-<rect x="688.5" y="464.5" width="24.4" height="35.9" class="diff"><title>_Z11UnwindStackP12ThrowContextP13ExceptionInfoPc (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 2164 B, objdiff 99.63%)</title></rect>
-<rect x="712.9" y="464.5" width="22.7" height="16.3" class="named"><title>_Z10NextActionP14ActionIterator (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 916 B)</title></rect>
-<rect x="735.6" y="464.5" width="11.8" height="16.3" class="named"><title>_Z20FindExceptionHandlerP12ThrowContextP13ExceptionInfoPl (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 476 B)</title></rect>
-<rect x="712.9" y="480.8" width="12.6" height="10.8" class="named"><title>_Z23FindMostRecentExceptionP12ThrowContextP13ExceptionInfo (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 336 B)</title></rect>
-<rect x="712.9" y="491.6" width="12.6" height="8.7" class="named"><title>_Z19FindExceptionRecordPcP13ExceptionInfo (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 272 B)</title></rect>
-<rect x="725.5" y="480.8" width="8.4" height="10.8" class="named"><title>_Z14__ThrowHandlerP12ThrowContext (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 224 B)</title></rect>
-<rect x="725.5" y="491.6" width="8.4" height="8.7" class="named"><title>__unexpected (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 180 B)</title></rect>
-<rect x="733.9" y="480.8" width="7.5" height="7.1" class="named"><title>_Z17IsInSpecificationPcP16ex_specification (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 132 B)</title></rect>
-<rect x="741.4" y="480.8" width="5.9" height="7.1" class="named"><title>_Z14SetupCatchInfoP12ThrowContextll (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 104 B)</title></rect>
-<rect x="733.9" y="487.9" width="6.6" height="6.4" class="named"><title>_Z16HandleUnexpectedP12ThrowContextP13ExceptionInfoP16ex_specificationPc (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 104 B)</title></rect>
-<rect x="733.9" y="494.2" width="6.6" height="6.1" class="named"><title>_Z12BinarySearchP19ExceptionTableIndexmPc (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 100 B)</title></rect>
-<rect x="740.5" y="487.9" width="6.9" height="4.5" class="named"><title>_ZNSt13bad_exceptionD0Ev (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 76 B)</title></rect>
-<rect x="740.5" y="492.3" width="6.9" height="3.5" class="named"><title>__end__catch (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 60 B)</title></rect>
-<rect x="740.5" y="495.9" width="2.5" height="4.5" class="named"/>
-<rect x="743.0" y="495.9" width="4.3" height="2.6" class="named"/>
-<rect x="743.0" y="498.5" width="2.6" height="1.9" class="named"/>
-<rect x="745.6" y="498.5" width="1.7" height="1.9" class="placeholder"/>
+<rect x="688.5" y="464.5" width="24.5" height="35.9" class="named"><title>_Z11UnwindStackP12ThrowContextP13ExceptionInfoPc (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 2172 B)</title></rect>
+<rect x="713.0" y="464.5" width="22.6" height="16.4" class="named"><title>_Z10NextActionP14ActionIterator (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 916 B)</title></rect>
+<rect x="735.6" y="464.5" width="11.7" height="16.4" class="named"><title>_Z20FindExceptionHandlerP12ThrowContextP13ExceptionInfoPl (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 476 B)</title></rect>
+<rect x="713.0" y="480.8" width="12.6" height="10.8" class="named"><title>_Z23FindMostRecentExceptionP12ThrowContextP13ExceptionInfo (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 336 B)</title></rect>
+<rect x="713.0" y="491.6" width="12.6" height="8.7" class="named"><title>_Z19FindExceptionRecordPcP13ExceptionInfo (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 272 B)</title></rect>
+<rect x="725.6" y="480.8" width="8.4" height="10.8" class="named"><title>_Z14__ThrowHandlerP12ThrowContext (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 224 B)</title></rect>
+<rect x="725.6" y="491.6" width="8.4" height="8.7" class="named"><title>__unexpected (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 180 B)</title></rect>
+<rect x="734.0" y="480.8" width="7.5" height="7.1" class="named"><title>_Z17IsInSpecificationPcP16ex_specification (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 132 B)</title></rect>
+<rect x="741.5" y="480.8" width="5.9" height="7.1" class="named"><title>_Z14SetupCatchInfoP12ThrowContextll (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 104 B)</title></rect>
+<rect x="734.0" y="488.0" width="6.7" height="6.3" class="named"><title>_Z16HandleUnexpectedP12ThrowContextP13ExceptionInfoP16ex_specificationPc (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 104 B)</title></rect>
+<rect x="734.0" y="494.3" width="6.7" height="6.1" class="named"><title>_Z12BinarySearchP19ExceptionTableIndexmPc (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 100 B)</title></rect>
+<rect x="740.7" y="488.0" width="6.7" height="4.6" class="named"><title>_ZNSt13bad_exceptionD0Ev (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 76 B)</title></rect>
+<rect x="740.7" y="492.6" width="6.7" height="3.6" class="named"><title>__end__catch (lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2, 60 B)</title></rect>
+<rect x="740.7" y="496.2" width="2.8" height="4.1" class="named"/>
+<rect x="743.4" y="496.2" width="3.9" height="2.9" class="named"/>
+<rect x="743.4" y="499.1" width="3.9" height="1.2" class="named"/>
 <rect x="688.5" y="464.5" width="58.8" height="35.9" class="unit"><title>lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2</title></rect>
 <rect x="747.4" y="365.5" width="45.5" height="43.8" class="named"><title>__strtold (lib/MW/MSL_C_NITRO_Ai_LE/strtold, 4936 B)</title></rect>
 <rect x="747.4" y="409.3" width="42.7" height="2.2" class="named"/>
@@ -6834,15 +6832,13 @@
 <rect x="837.8" y="428.2" width="17.3" height="7.1" class="named"><title>fwrite (lib/MW/MSL_C_NITRO_Ai_LE/direct_io, 304 B)</title></rect>
 <rect x="837.8" y="411.5" width="17.3" height="23.8" class="unit"><title>lib/MW/MSL_C_NITRO_Ai_LE/direct_io</title></rect>
 <rect x="855.1" y="411.5" width="17.0" height="8.8" class="named"><title>_ZNSt13__vec_deleterImSaImEE14append_reallocEmRKm (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 372 B)</title></rect>
-<rect x="855.1" y="420.3" width="8.9" height="9.8" class="named"><title>_ZNSt13__vec_deleterImSaImEE7grow_byEm (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 216 B)</title></rect>
-<rect x="855.1" y="430.1" width="8.9" height="5.2" class="diff"><title>_ZNSt3tr16detail25shared_ptr_deleter_common7releaseEv (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 116 B, objdiff 82.76%)</title></rect>
-<rect x="864.1" y="420.3" width="4.0" height="6.8" class="named"><title>_ZNSt13__vec_deleterImSaImEED2Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 68 B)</title></rect>
-<rect x="868.1" y="420.3" width="4.0" height="6.8" class="named"><title>_ZNSt13__vec_deleterImRSaImEED2Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 68 B)</title></rect>
-<rect x="864.1" y="427.1" width="4.2" height="5.8" class="named"><title>_ZNSt13__vec_deleterImSaImEE13sub_push_backERKmN10Metrowerks8int2typeILi1EEE (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 60 B)</title></rect>
-<rect x="868.2" y="427.1" width="3.9" height="5.8" class="named"><title>_ZNSt13__vec_deleterImRSaImEE8allocateEmN10Metrowerks8int2typeILi1EEE (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 56 B)</title></rect>
-<rect x="864.1" y="433.0" width="4.7" height="2.4" class="named"/>
-<rect x="868.8" y="433.0" width="2.0" height="2.4" class="placeholder"/>
-<rect x="870.8" y="433.0" width="1.3" height="2.4" class="placeholder"/>
+<rect x="855.1" y="420.3" width="9.5" height="9.2" class="named"><title>_ZNSt13__vec_deleterImSaImEE7grow_byEm (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 216 B)</title></rect>
+<rect x="855.1" y="429.6" width="9.5" height="5.8" class="named"><title>_ZNSt3tr16detail25shared_ptr_deleter_common7releaseEv (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 136 B)</title></rect>
+<rect x="864.6" y="420.3" width="3.8" height="7.3" class="named"><title>_ZNSt13__vec_deleterImSaImEED2Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 68 B)</title></rect>
+<rect x="868.4" y="420.3" width="3.8" height="7.3" class="named"><title>_ZNSt13__vec_deleterImRSaImEED2Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 68 B)</title></rect>
+<rect x="864.6" y="427.6" width="3.9" height="6.2" class="named"><title>_ZNSt13__vec_deleterImSaImEE13sub_push_backERKmN10Metrowerks8int2typeILi1EEE (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 60 B)</title></rect>
+<rect x="868.5" y="427.6" width="3.6" height="6.2" class="named"><title>_ZNSt13__vec_deleterImRSaImEE8allocateEmN10Metrowerks8int2typeILi1EEE (lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread, 56 B)</title></rect>
+<rect x="864.6" y="433.9" width="7.5" height="1.5" class="named"/>
 <rect x="855.1" y="411.5" width="17.0" height="23.8" class="unit"><title>lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread</title></rect>
 <rect x="784.0" y="435.4" width="16.4" height="24.0" class="named"><title>_drsb (lib/MW/FP_fastI_v5t_LE/_d_sub, 972 B)</title></rect>
 <rect x="784.0" y="435.4" width="16.4" height="24.0" class="unit"><title>lib/MW/FP_fastI_v5t_LE/_d_sub</title></rect>
@@ -6863,10 +6859,8 @@
 <rect x="800.4" y="470.4" width="16.0" height="15.5" class="unit"><title>lib/MW/NITRO_Runtime_Ai_LE/nmwexception</title></rect>
 <rect x="800.4" y="485.9" width="10.4" height="7.5" class="named"><title>__cxa_vec_new (lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc, 192 B)</title></rect>
 <rect x="800.4" y="493.3" width="10.4" height="7.0" class="named"><title>__cxa_vec_ctor (lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc, 180 B)</title></rect>
-<rect x="810.8" y="485.9" width="5.6" height="5.8" class="diff"><title>__cxa_vec_cleanup (lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc, 80 B, objdiff 70.00%)</title></rect>
-<rect x="810.8" y="491.6" width="5.6" height="5.2" class="diff"><title>_ZN26@unnamed@cxxabi_alloc_cpp@17DestroyArrayRangeEPhS0_mPFvPvE (lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc, 72 B, objdiff 66.67%)</title></rect>
-<rect x="810.8" y="496.9" width="2.8" height="3.5" class="placeholder"/>
-<rect x="813.6" y="496.9" width="2.8" height="3.5" class="placeholder"/>
+<rect x="810.8" y="485.9" width="5.6" height="7.5" class="named"><title>__cxa_vec_cleanup (lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc, 104 B)</title></rect>
+<rect x="810.8" y="493.4" width="5.6" height="6.9" class="named"><title>_ZN26@unnamed@cxxabi_alloc_cpp@17DestroyArrayRangeEPhS0_mPFvPvE (lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc, 96 B)</title></rect>
 <rect x="800.4" y="485.9" width="16.0" height="14.5" class="unit"><title>lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc</title></rect>
 <rect x="816.3" y="435.4" width="14.4" height="15.4" class="named"><title>_fadd (lib/MW/FP_fastI_v5t_LE/_f_add, 548 B)</title></rect>
 <rect x="816.3" y="435.4" width="14.4" height="15.4" class="unit"><title>lib/MW/FP_fastI_v5t_LE/_f_add</title></rect>
@@ -6885,18 +6879,16 @@
 <rect x="858.5" y="435.4" width="13.7" height="15.4" class="unit"><title>lib/MW/FP_fastI_v5t_LE/_ll_div</title></rect>
 <rect x="816.3" y="450.7" width="6.1" height="8.8" class="named"><title>_ZNSt3tr110shared_ptrIcEC1IcNSt6detail18apply_array_deleteEEEPT_T0_ (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 132 B)</title></rect>
 <rect x="816.3" y="459.5" width="6.1" height="4.3" class="named"><title>_ZNSt9exceptionD0Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 64 B)</title></rect>
-<rect x="822.4" y="450.7" width="4.7" height="3.8" class="diff"><title>_ZNSt3tr110shared_ptrIcED1Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 44 B, objdiff 54.55%)</title></rect>
-<rect x="827.1" y="450.7" width="4.7" height="3.8" class="named"><title>_ZNSt3tr16detail18shared_ptr_deleterIcNSt6detail18apply_array_deleteEED0Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 44 B)</title></rect>
-<rect x="822.4" y="454.6" width="4.6" height="3.5" class="named"><title>_ZNKSt3tr16detail18shared_ptr_deleterIcNSt6detail18apply_array_deleteEE11get_deleterERKSt9type_info (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 40 B)</title></rect>
-<rect x="822.4" y="458.1" width="4.6" height="2.8" class="named"/>
-<rect x="822.4" y="460.9" width="4.6" height="2.8" class="named"/>
-<rect x="827.0" y="454.6" width="4.7" height="2.4" class="named"/>
-<rect x="827.0" y="457.0" width="2.4" height="2.7" class="named"/>
-<rect x="829.4" y="457.0" width="2.4" height="2.7" class="named"/>
-<rect x="827.0" y="459.7" width="2.8" height="2.3" class="named"/>
-<rect x="827.0" y="462.0" width="2.8" height="1.8" class="named"/>
-<rect x="829.8" y="459.7" width="2.0" height="2.5" class="placeholder"/>
-<rect x="829.8" y="462.1" width="2.0" height="1.6" class="placeholder"/>
+<rect x="822.4" y="450.7" width="5.5" height="4.7" class="named"><title>_ZNSt3tr110shared_ptrIcED1Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 64 B)</title></rect>
+<rect x="827.9" y="450.7" width="3.8" height="4.7" class="named"><title>_ZNSt3tr16detail18shared_ptr_deleterIcNSt6detail18apply_array_deleteEED0Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 44 B)</title></rect>
+<rect x="822.4" y="455.4" width="3.5" height="4.6" class="named"><title>_ZNKSt3tr16detail18shared_ptr_deleterIcNSt6detail18apply_array_deleteEE11get_deleterERKSt9type_info (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 40 B)</title></rect>
+<rect x="822.4" y="460.1" width="3.5" height="3.7" class="named"><title>_ZNSt3tr16detail25shared_ptr_deleter_commonD0Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 32 B)</title></rect>
+<rect x="825.9" y="455.4" width="3.1" height="4.2" class="named"><title>_ZN10Metrowerks8move_ptrIcRNSt6detail18apply_array_deleteEED1Ev (lib/MW/MSL_CPP_NITRO_Ai_LE/ios, 32 B)</title></rect>
+<rect x="829.0" y="455.4" width="2.7" height="4.2" class="named"/>
+<rect x="825.9" y="459.6" width="3.1" height="2.1" class="named"/>
+<rect x="825.9" y="461.7" width="3.1" height="2.1" class="named"/>
+<rect x="829.0" y="459.6" width="2.7" height="2.4" class="named"/>
+<rect x="829.0" y="462.0" width="2.7" height="1.8" class="named"/>
 <rect x="816.3" y="450.7" width="15.4" height="13.0" class="unit"><title>lib/MW/MSL_CPP_NITRO_Ai_LE/ios</title></rect>
 <rect x="816.3" y="463.8" width="15.4" height="12.7" class="named"><title>_u32_div_f (lib/MW/FP_fastI_v5t_LE/_u32_div_f, 484 B)</title></rect>
 <rect x="816.3" y="463.8" width="15.4" height="12.7" class="unit"><title>lib/MW/FP_fastI_v5t_LE/_u32_div_f</title></rect>
@@ -6999,7 +6991,7 @@
 <rect x="870.5" y="496.9" width="1.7" height="2.9" class="named"/>
 <rect x="868.8" y="499.8" width="3.3" height="0.5" class="named"/>
 <rect x="688.5" y="350.5" width="183.6" height="149.9" class="group"/>
-<text x="691.5" y="362.0" font-size="11" font-weight="600">CodeWarrior runtime · 96% named</text>
+<text x="691.5" y="362.0" font-size="11" font-weight="600">CodeWarrior runtime</text>
 <rect x="688.5" y="517.3" width="35.2" height="23.0" class="named"><title>MakeWaveData (lib/NitroSystem/libnnssnd/sndarc_stream, 2088 B)</title></rect>
 <rect x="723.8" y="517.3" width="10.5" height="23.0" class="named"><title>PrepareStrm (lib/NitroSystem/libnnssnd/sndarc_stream, 624 B)</title></rect>
 <rect x="688.5" y="540.4" width="12.1" height="10.4" class="named"><title>OnDataEnd (lib/NitroSystem/libnnssnd/sndarc_stream, 324 B)</title></rect>
@@ -7761,15 +7753,14 @@
 <rect x="973.8" y="519.4" width="12.0" height="6.1" class="named"><title>str_concat (lib/Lua/liblua/ltablib, 192 B)</title></rect>
 <rect x="985.8" y="502.4" width="6.7" height="7.3" class="named"><title>luaB_tinsert (lib/Lua/liblua/ltablib, 130 B)</title></rect>
 <rect x="992.5" y="502.4" width="6.5" height="7.3" class="named"><title>luaB_foreachi (lib/Lua/liblua/ltablib, 126 B)</title></rect>
-<rect x="985.8" y="509.8" width="6.6" height="6.9" class="named"><title>luaB_tremove (lib/Lua/liblua/ltablib, 120 B)</title></rect>
-<rect x="992.4" y="509.8" width="6.6" height="6.9" class="diff"><title>luaB_foreach (lib/Lua/liblua/ltablib, 120 B, objdiff 96.00%)</title></rect>
-<rect x="985.8" y="516.7" width="7.5" height="4.6" class="named"><title>sort_comp (lib/Lua/liblua/ltablib, 90 B)</title></rect>
-<rect x="985.8" y="521.2" width="7.5" height="4.3" class="named"><title>luaB_sort (lib/Lua/liblua/ltablib, 84 B)</title></rect>
-<rect x="993.2" y="516.7" width="3.0" height="4.6" class="named"/>
-<rect x="996.2" y="516.7" width="2.8" height="4.6" class="named"/>
-<rect x="993.2" y="521.3" width="2.9" height="4.2" class="named"/>
-<rect x="996.1" y="521.3" width="2.9" height="3.7" class="named"/>
-<rect x="996.1" y="525.0" width="2.9" height="0.5" class="placeholder"/>
+<rect x="985.8" y="509.8" width="6.7" height="7.0" class="named"><title>luaB_foreach (lib/Lua/liblua/ltablib, 124 B)</title></rect>
+<rect x="992.5" y="509.8" width="6.5" height="7.0" class="named"><title>luaB_tremove (lib/Lua/liblua/ltablib, 120 B)</title></rect>
+<rect x="985.8" y="516.8" width="7.6" height="4.5" class="named"><title>sort_comp (lib/Lua/liblua/ltablib, 90 B)</title></rect>
+<rect x="985.8" y="521.3" width="7.6" height="4.2" class="named"><title>luaB_sort (lib/Lua/liblua/ltablib, 84 B)</title></rect>
+<rect x="993.3" y="516.8" width="2.9" height="4.7" class="named"/>
+<rect x="996.2" y="516.8" width="2.8" height="4.7" class="named"/>
+<rect x="993.3" y="521.5" width="3.0" height="4.0" class="named"><title>set2 (lib/Lua/liblua/ltablib, 32 B)</title></rect>
+<rect x="996.4" y="521.5" width="2.6" height="4.0" class="named"/>
 <rect x="973.8" y="502.4" width="25.2" height="23.1" class="unit"><title>lib/Lua/liblua/ltablib</title></rect>
 <rect x="942.6" y="525.5" width="8.3" height="13.3" class="named"><title>LoadHeader (lib/Lua/liblua/lundump, 292 B)</title></rect>
 <rect x="942.6" y="538.8" width="8.3" height="9.3" class="named"><title>LoadConstants (lib/Lua/liblua/lundump, 204 B)</title></rect>
@@ -7909,9 +7900,9 @@
 <rect x="945.8" y="563.5" width="53.2" height="53.5" class="unit"><title>lib/dlmalloc/libdlmalloc/malloc</title></rect>
 <rect x="945.8" y="563.5" width="53.2" height="53.5" class="group"/>
 <rect x="0.0" y="628.0" width="12" height="12" class="named"/>
-<text x="17.0" y="638.0" font-size="12">matched, named: 281.6 KiB (23.7%)</text>
+<text x="17.0" y="638.0" font-size="12">matched, named: 284.9 KiB (24.0%)</text>
 <rect x="256.8" y="628.0" width="12" height="12" class="placeholder"/>
-<text x="273.8" y="638.0" font-size="12">matched, placeholder name: 903.9 KiB (76.0%)</text>
+<text x="273.8" y="638.0" font-size="12">matched, placeholder name: 903.8 KiB (76.0%)</text>
 <rect x="586.2" y="628.0" width="12" height="12" class="diff"/>
-<text x="603.2" y="638.0" font-size="12">objdiff difference: 3.1 KiB (0.3%)</text>
+<text x="603.2" y="638.0" font-size="12">objdiff difference: 0 B (0.0%)</text>
 </svg>
