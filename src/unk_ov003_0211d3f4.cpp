@@ -154,7 +154,7 @@ void ShopSkinListScreen::update(int arg) {
     case 1:
         func_020d0714().ptr->update();
         func_020d06f4().ptr->update();
-        if (data_020ffc44->unk_1D != 0) {
+        if (brightnessFade->fading != 0) {
             break;
         }
         if (func_020d0714().ptr->root.ptr->isAnyMoving()) {
@@ -171,10 +171,10 @@ void ShopSkinListScreen::update(int arg) {
             stateMachine->setNextState(nextScreen);
             break;
         case 1:
-            func_020935ac(1, nextScreen, 1);
+            switchMode(1, nextScreen, 1);
             break;
         case 2:
-            func_020935ac(0, nextScreen, 1);
+            switchMode(0, nextScreen, 1);
             break;
         }
         break;
@@ -213,7 +213,7 @@ void ShopSkinListScreen::enter(int arg) {
     VecFx32 dir;
     Unk_ov003_0211e1b0_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_ov003_0211e1b0_setLight(g, 0, &dir);
-    unk_F8 = data_020f35e0->func_0203dc64(0);
+    unk_F8 = application->getLayer(0);
     unk_114.assign("");
     unk_118 = 0;
     unk_11C = 2;
@@ -293,14 +293,14 @@ void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
 }
 
 void ShopSkinListScreen::func_0211d634() {
-    if (unk_120 && !data_020ffc44->unk_1D) {
+    if (unk_120 && !brightnessFade->fading) {
         unk_120 = 0;
         func_0211d940(unk_114, unk_118, unk_EC);
         unk_11C = unk_E8;
         func_0211d634();
-        func_02091a58(data_020ffc44, 1, 1, 0xf6);
+        brightnessFadeToNormal(brightnessFade, 1, 1, 0xf6);
     }
-    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    Camera* cam = application->getLayer(0)->camera;
     VecFx32 eye;
     eye.x = data_ov003_021218e8[unk_E8].dist;
     eye.y = 0;
@@ -346,7 +346,7 @@ static inline void Unk_ov003_0211e1b0_ask(ShopSkinListScreen* self, const Unk_02
     self->unk_118 = lod;
     self->unk_EC = skin;
     if (!self->unk_121) {
-        func_02091954(data_020ffc44, 0x1000, 0, 1, 1, 0xf6, 0xf6);
+        brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 0xf6, 0xf6);
         self->unk_120 = 1;
     } else {
         self->func_0211d940(self->unk_114, self->unk_118, self->unk_EC);

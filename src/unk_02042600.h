@@ -239,7 +239,7 @@ struct TrackInfo {
     s32 authorTime;  // EVIDENCE: the "AuthorTime" key, through setAuthorTime. Was unk_10.
     char trackName[12];  // EVIDENCE: shown as a custom track's name where campaign tracks show getTrackName (src/unk_ov002_0211a91c.cpp). Was unk_14.
     char authorName[12];  // EVIDENCE: the "AuthorName" key. Was unk_20.
-    u32 year;  // EVIDENCE: stampDate (0x0209368c): data_020f3630's vf6 (year, month, day). Was unk_2C.
+    u32 year;  // EVIDENCE: stampDate (0x0209368c): ownerInfo's getDate (year, month, day). Was unk_2C.
     u32 month;  // EVIDENCE: see year. Was unk_30.
     u32 day;  // EVIDENCE: see year. Was unk_34.
     u32 hour;  // EVIDENCE: stampDate: vf7 (hour, minute, second). Was unk_38.

@@ -3,7 +3,7 @@
 //
 // CarViewerScreen, a screen (derived from GameState) that shows a car's model on the top screen: the base of
 // the vehicle select (VehicleSelectScreen, the next object). vf3 sets up the graphics and the lights and takes the
-// first layer (data_020f35e0's unk_04), vf5 puts them back; func_0210df58 asks for a car ("cars/<name>/<b>/lod<a>"),
+// first layer (application's unk_04), vf5 puts them back; func_0210df58 asks for a car ("cars/<name>/<b>/lod<a>"),
 // loaded at once the first time and else after a fade out (vf4 loads it when the fade is over, then fades in);
 // func_0210dfc0 loads it into an elVisual3d on the layer. The object starts with the copies of vf7 and vf8, then the
 // Thumb functions in the reverse of their order here.
@@ -68,7 +68,7 @@ void CarViewerScreen::enter(int arg) {
     Unk_020dd464_7B8 b(0x852, 0x852, 0x852, 0x1000);
     Unk_020dd464_7B8 c;
     g->vf48(0, 3, a, b, c);
-    unk_18 = data_020f35e0->func_0203dc64(0);
+    unk_18 = application->getLayer(0);
     unk_2C = 0;
     unk_28.assign("");
     unk_30 = 2;
@@ -88,7 +88,7 @@ void CarViewerScreen::enter(int arg) {
         VEC_Normalize(&dir, &dir);
     }
     Unk_ov003_0210e594_setLight(g, 0, &dir);
-    func_02091a58(data_020ffc44, 0x3f, 0x3f, 0x7b);
+    brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0x7b);
     unk_3F = 1;
 }
 
@@ -147,7 +147,7 @@ void CarViewerScreen::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
     unk_2C = a;
     unk_34 = b;
     if (!unk_3E) {
-        func_02091954(data_020ffc44, 0x1000, 0, 1, 1, 0xf6, 0xf6);
+        brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 0xf6, 0xf6);
         unk_3D = 1;
     } else {
         func_0210dfc0(unk_28, unk_2C, unk_34);
@@ -159,14 +159,14 @@ void CarViewerScreen::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
 void CarViewerScreen::update(int arg) {
     audioManagerUpdate(audioManager);
     if (unk_3D) {
-        if (!data_020ffc44->unk_1D) {
+        if (!brightnessFade->fading) {
             graphicsManager->releaseAllModels();
             func_0210dfc0(unk_28, unk_2C, unk_34);
             vf7();
             unk_3D = 0;
-            func_02091a58(data_020ffc44, 1, 1, 0xf6);
+            brightnessFadeToNormal(brightnessFade, 1, 1, 0xf6);
         }
-    } else if (unk_3C && !data_020ffc44->unk_1D) {
+    } else if (unk_3C && !brightnessFade->fading) {
         vf8();
     }
 }
@@ -174,7 +174,7 @@ void CarViewerScreen::update(int arg) {
 void CarViewerScreen::func_0210de8c(BOOL fade) {
     unk_3C = 1;
     unk_3D = 0;
-    func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
     if (fade) {
         AudioManager* p = audioManager;
         audioManagerFadeOut(p, p->unk_20, 0x1ec);

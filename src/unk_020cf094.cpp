@@ -18,25 +18,25 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // REVISIT: the system settings object (src/unk_0207a998.cpp has the class); only the slot used here is declared.
-struct Unk_020f3630 {
+struct OwnerInfoBase {
     virtual void vf0();
     virtual void vf1();
-    virtual u32 vf2() = 0;
-    virtual void vf3(u32 language) = 0;
-    virtual u16* vf4() = 0;
-    virtual u8* vf5() = 0;
-    virtual void vf6(u32* year, u32* month, u32* day) = 0;
-    virtual void vf7(u32* hour, u32* minute, u32* second) = 0;
-    virtual void vf8(u8* s) = 0;  // the nickname as 8-bit characters
+    virtual u32 getLanguage() = 0;
+    virtual void setLanguage(u32 language) = 0;
+    virtual u16* getNickname() = 0;
+    virtual u8* getNicknameChars() = 0;
+    virtual void getDate(u32* year, u32* month, u32* day) = 0;
+    virtual void getTime(u32* hour, u32* minute, u32* second) = 0;
+    virtual void toUpperCase(u8* s) = 0;  // upper-cases s in place
 };
-extern Unk_020f3630* data_020f3630;
+extern OwnerInfoBase* ownerInfo;
 
 // ---- the unit ----
 
 // EVIDENCE: PlayerCar makes it with PlayerNameText's text and draws it with "hud/backing" (visualParticleSetTexture)
 //   at the same place: one quad as wide as the name, behind it (its nameBacking). Was Unk_020cf6a8.
 struct PlayerNameBacking : ParticleSystem {
-    u8 chars[12];  // EVIDENCE: as PlayerNameText's: the text (8-bit characters, nul-ended; data_020f3630's vf8 rewrites it). Was unk_14.
+    u8 chars[12];  // EVIDENCE: as PlayerNameText's: the text (8-bit characters, nul-ended; ownerInfo's toUpperCase rewrites it). Was unk_14.
     fx32 scale;  // EVIDENCE: from the camera's distance (updateFromPosition); the quads' size. Was unk_20.
     u8 polygonId;  // EVIDENCE: the polygon id (G3_PolygonAttr), the constructor's second argument. Was unk_24.
     u8 alpha;  // EVIDENCE: the polygon alpha, 0 to 31, stepped by updateFromPosition; 0 hides it (isHidden). Was unk_25.
@@ -60,7 +60,7 @@ PlayerNameBacking::PlayerNameBacking(const u8* text, u8 id) {
         chars[i] = *text++;
     }
     chars[length] = 0;
-    data_020f3630->vf8(chars);
+    ownerInfo->toUpperCase(chars);
     graphicsManager->loadModel(NameId<GraphicsNames>("network/font"), 0);
 }
 
@@ -69,7 +69,7 @@ PlayerNameBacking::~PlayerNameBacking() {}
 // EVIDENCE: as PlayerNameText::updateFromPosition (playerCarUpdate calls both with the car's position). Was
 //   func_020cf49c.
 void PlayerNameBacking::updateFromPosition(VecFx32* pos) {
-    fx32 d = VEC_Distance((VecFx32*)&data_020f35e0->func_0203dc64(0)->camera->matrix.m[3], pos);
+    fx32 d = VEC_Distance((VecFx32*)&application->getLayer(0)->camera->matrix.m[3], pos);
     if (alpha != 0 && (d > 0x37000 || d < 0x4b33)) {
         alpha--;
     } else {

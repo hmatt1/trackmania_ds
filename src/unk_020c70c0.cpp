@@ -96,11 +96,11 @@ void SavedTrackScreen::leave(int arg) {
 }
 
 void SavedTrackScreen::func_020c8120() {
-    unk_F4 = data_020f35e0->func_0203dc64(0);
+    unk_F4 = application->getLayer(0);
     unk_F4.ptr->unk_2C = 0;
-    unk_F8 = data_020f35e0->func_0203dc64(1);
+    unk_F8 = application->getLayer(1);
     unk_F8.ptr->unk_2C = 0;
-    data_020f35e0->func_0203e490(0, 0, 0);
+    application->setLayers(0, 0, 0);
     s32 n = func_02057a08(unk_F4.ptr);
     for (s32 i = 0; i < n; i++) {
         Unk_020578d4* e = func_02057a0c(unk_F4.ptr)[i].ptr;
@@ -115,8 +115,8 @@ void SavedTrackScreen::func_020c8120() {
 // src/unk_0203df5c.cpp: more source than code, or another caller the link dropped).
 #pragma auto_inline off
 void SavedTrackScreen::func_020c8048() {
-    data_020f35e0->func_0203e970();
-    data_020f35e0->func_0203e490(0, unk_F4.ptr, unk_F8.ptr);
+    application->releaseLayers();
+    application->setLayers(0, unk_F4.ptr, unk_F8.ptr);
     unk_F4.ptr->unk_2C = 1;
     unk_F4 = (Layer*)0;
     unk_F8.ptr->unk_2C = 1;
@@ -260,7 +260,7 @@ void SavedTrackScreen::showItemDetails(u32 i) {
         savedTracks->getInfo(e->unk_10, &r);
         s32 day = r.day;
         s32 month = r.month;
-        if (data_020f35e0->func_0203e0a0() == 1) {
+        if (application->getRegion() == 1) {
             day = r.month;
             month = r.day;
         }

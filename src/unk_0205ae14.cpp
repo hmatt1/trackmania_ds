@@ -11,7 +11,7 @@
 
 #include "unk_020f5728.h"
 
-// Made on first use by Unk_020f35e0 and the graphics manager.
+// Made on first use by Application and the graphics manager.
 Unk_020f5728* data_020f5728;
 
 Unk_020f5728::Unk_020f5728() { func_0205b1e0(); }

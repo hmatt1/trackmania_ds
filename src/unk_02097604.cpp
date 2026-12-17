@@ -14,7 +14,7 @@
 struct Unk_02097e6c : GameState {
     s32 unk_10;  // the object to switch to when done
     s32 unk_14;  // the job: 0..5
-    s32 unk_18;  // 3: switch with setNextState, else func_020935ac(unk_18, unk_10, 1)
+    s32 unk_18;  // 3: switch with setNextState, else switchMode(unk_18, unk_10, 1)
     s32 unk_1C;
     s32 unk_20;
     s32 unk_24;

@@ -2,8 +2,8 @@
 //
 // SplashScreen, the splash screens (one of the classes 0x02042b70 creates, src/unk_02042a10.cpp), derived
 // from GameState directly. Its constructor fills a vector of records (a picture or a video for each screen, the
-// time shown, whether a press skips it) by the region (data_020f35e0's func_0203e0a0); vf4 runs them, fading the
-// screens' brightness (data_020ffc44) between them and the backgrounds through the cross-fader (backgroundFader), and
+// time shown, whether a press skips it) by the region (application's getRegion); vf4 runs them, fading the
+// screens' brightness (brightnessFade) between them and the backgrounds through the cross-fader (backgroundFader), and
 // goes on to 1 after the last. The vector's out-of-line members (MSL) follow the constructor. The functions come in
 // the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211bf74_notes.md. Names are placeholders except where the code shows what a thing
@@ -101,7 +101,7 @@ SplashScreen::SplashScreen() : GameState(2, 1), unk_10(0) {
     unk_24 = 0;
     unk_28.unk_00 = 0;
     unk_28.unk_04 = 0;
-    switch (data_020f35e0->func_0203e0a0()) {
+    switch (application->getRegion()) {
     case 0:
         unk_14.push_back(Rec("LBNintendo/Screen/LBNintendo", "", FX32_CONST(1.5), 0, 0));
         unk_14.push_back(Rec("Focus/Screen/FocusSplash", "Focus/Screen/Nadeo", FX32_CONST(0.5), 0, 1));
@@ -123,7 +123,7 @@ SplashScreen::~SplashScreen() {}
 
 void SplashScreen::enter(int arg) {
     func_0211bf74(&unk_14[unk_20], FALSE);
-    func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
     unk_10 = 0;
 }
 
@@ -132,7 +132,7 @@ void SplashScreen::update(int arg) {
     updateBackgroundFades(f);
     switch (unk_10) {
     case 0:
-        if (!data_020ffc44->unk_1D && f->unk_04[0].unk_08 <= 0 && f->unk_04[1].unk_08 <= 0) {
+        if (!brightnessFade->fading && f->unk_04[0].unk_08 <= 0 && f->unk_04[1].unk_08 <= 0) {
             unk_10 = 1;
         }
         break;
@@ -142,7 +142,7 @@ void SplashScreen::update(int arg) {
             Rec* rec = &unk_14[unk_20];
             if (rec->unk_0D && unk_28.unk_00 >= rec->unk_08) {
                 if (unk_20 + 1 >= unk_14.size() || unk_14[unk_20 + 1].unk_0C || unk_24) {
-                    func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+                    brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
                     unk_10 = 2;
                 } else {
                     func_0211c0a4(FALSE);
@@ -150,13 +150,13 @@ void SplashScreen::update(int arg) {
             }
         }
         if (unk_24 && !data_020f363c->vf6()) {
-            func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+            brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             unk_10 = 2;
             return;
         }
         if (!unk_24 && unk_28.unk_00 >= FX32_CONST(2)) {
             if (unk_20 + 1 >= unk_14.size() || unk_14[unk_20 + 1].unk_0C) {
-                func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+                brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
                 unk_10 = 2;
                 return;
             }
@@ -165,7 +165,7 @@ void SplashScreen::update(int arg) {
         }
         break;
     case 2:
-        if (!data_020ffc44->unk_1D) {
+        if (!brightnessFade->fading) {
             func_0211c0a4(TRUE);
         }
         break;
@@ -184,7 +184,7 @@ void SplashScreen::func_0211c0a4(BOOL last) {
     u32 size = unk_14.size();  // REVISIT: read before the increment, as in the ROM
     if (++unk_20 >= size) {
         if (!last) {
-            func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+            brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             unk_10 = 2;
             return;
         }
@@ -194,7 +194,7 @@ void SplashScreen::func_0211c0a4(BOOL last) {
         return;
     }
     func_0211bf74(&unk_14[unk_20], last == FALSE);
-    func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
     unk_10 = 0;
 }
 

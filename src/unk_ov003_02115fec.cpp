@@ -245,7 +245,7 @@ void NetworkGameSetupScreen::func_02116574() {
         menuStateSetTrack(o, 1);
         menuStateSetTrackCount(o, 5);
         for (int i = 0; i < 5; i++) {
-            s32 r = data_020f35e0->unk_20.func_0205d2ac() & 0x7fff;
+            s32 r = application->random.func_0205d2ac() & 0x7fff;
             if (s->difficulty == 6) {
                 SavedTracks* t = savedTracks;
                 s32 n = t->savedCount();

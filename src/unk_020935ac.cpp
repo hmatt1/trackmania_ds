@@ -1,8 +1,8 @@
 // 0x020935ac..0x02093890 (.text): one translation unit, ARM code, no data.
 //
-// func_020935ac, which sets Unk_02093554 (src/unk_0209342c.cpp) up and switches to it, and the functions of
+// switchMode, which sets ModeSwitchState (src/unk_0209342c.cpp) up and switches to it, and the functions of
 // TrackInfo (src/unk_02042600.h). The functions come in the reverse of their order here.
-// Names are placeholders except where the code shows what a thing is.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
 #include <string.h>
 
@@ -17,24 +17,24 @@
 // ---- what the unit uses from elsewhere ----
 
 // The console's owner settings (src/unk_0207a998.cpp).
-struct Unk_020f3630 {
-    virtual ~Unk_020f3630();
-    virtual u32 vf2() = 0;
-    virtual void vf3(u32 language) = 0;
-    virtual u16* vf4() = 0;
-    virtual u8* vf5() = 0;
-    virtual void vf6(u32* year, u32* month, u32* day) = 0;
-    virtual void vf7(u32* hour, u32* minute, u32* second) = 0;
+struct OwnerInfoBase {
+    virtual ~OwnerInfoBase();
+    virtual u32 getLanguage() = 0;
+    virtual void setLanguage(u32 language) = 0;
+    virtual u16* getNickname() = 0;
+    virtual u8* getNicknameChars() = 0;
+    virtual void getDate(u32* year, u32* month, u32* day) = 0;
+    virtual void getTime(u32* hour, u32* minute, u32* second) = 0;
 };
-extern Unk_020f3630* data_020f3630;
+extern OwnerInfoBase* ownerInfo;
 
-// src/unk_0209342c.cpp has the class.
-struct Unk_02093554 : GameState {
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    u8 unk_20;
+// src/unk_0209342c.cpp has the class (and the fields' EVIDENCE).
+struct ModeSwitchState : GameState {
+    s32 fromMode;
+    s32 toMode;
+    s32 nextState;
+    s32 updates;
+    u8 leaveFromMode;
 };
 
 // ---- the unit ----
@@ -94,10 +94,10 @@ BOOL TrackInfo::func_020936dc() {
     return FALSE;
 }
 
-// EVIDENCE: stores the console's date and time (data_020f3630 vf6/vf7) in year..second. Was func_0209368c.
+// EVIDENCE: stores the console's date and time (ownerInfo's getDate/getTime) in year..second. Was func_0209368c.
 void TrackInfo::stampDate() {
-    data_020f3630->vf6(&year, &month, &day);
-    data_020f3630->vf7(&hour, &minute, &second);
+    ownerInfo->getDate(&year, &month, &day);
+    ownerInfo->getTime(&hour, &minute, &second);
 }
 
 // EVIDENCE: the "AuthorTime" key goes through it (trackLoaderLoadTrack); it derives the gold/silver/bronze times.
@@ -131,11 +131,14 @@ void TrackInfo::func_020935fc(u8 v) {
     unk_02 = v;
 }
 
-extern "C" void func_020935ac(int a, int b, int c) {
-    Unk_02093554* s = (Unk_02093554*)stateMachine->getState(0x23);
-    s->unk_10 = s->unk_14;
-    s->unk_14 = a;
-    s->unk_18 = b;
-    s->unk_20 = c;
+// EVIDENCE: fills ModeSwitchState (state 0x23) with the mode to enter (a: 0 FrontEndMode, which loads overlay 3,
+//   1 the mode that loads overlay 2 and the race; 3 none), the state to go to after (b) and whether to leave the
+//   current mode (c), and switches to it. Was func_020935ac.
+extern "C" void switchMode(int a, int b, int c) {
+    ModeSwitchState* s = (ModeSwitchState*)stateMachine->getState(0x23);
+    s->fromMode = s->toMode;
+    s->toMode = a;
+    s->nextState = b;
+    s->leaveFromMode = c;
     stateMachine->setNextState(s->index);
 }

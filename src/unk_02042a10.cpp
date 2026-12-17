@@ -1,5 +1,5 @@
 // 0x02042a10..0x020437a0 (.text), 0x020dd35c..0x020dd388 (.data), 0x020f362c..0x020f3638 (.bss, data_020f362c,
-// data_020f3630, stateMachine): one translation unit, Thumb.
+// ownerInfo, stateMachine): one translation unit, Thumb.
 //
 // StateMachine's constructor, destructor (and vtable) and 0x02042b70, which creates the 108 classes declared here
 // (src/unk_02042aa4.h; its other functions are in src/unk_0204288c.cpp, a file of its own: the compiler would inline
@@ -103,7 +103,7 @@ struct ShopSkinListScreen : ShopListScreen {
     virtual void leave(int arg);
 };
 
-struct Unk_02093554 : GameState { Unk_02093554(); VF3; VF4; VF5; u8 unk_10[0x24 - 0x10]; };
+struct ModeSwitchState : GameState { ModeSwitchState(); VF3; VF4; VF5; u8 unk_10[0x24 - 0x10]; };
 struct NetworkFileTransfer : GameState { NetworkFileTransfer(); VF3; VF4; VF5; u8 unk_10[0x5c - 0x10]; };
 struct SplashScreen : GameState { SplashScreen(); VF3; VF4; VF5; u8 unk_10[0x30 - 0x10]; };
 struct Unk_02095884 : GameState { Unk_02095884(); VF3; VF4; };
@@ -214,13 +214,13 @@ struct CreditsScreen : ScrollingTextScreen { CreditsScreen(); VF4; u8 unk_10[0x8
 
 void StateMachine::createStates() {
     addState(new Unk_02042858);
-    addState(new Unk_02093554);
+    addState(new ModeSwitchState);
     addState(new NetworkFileTransfer);
     addState(new SplashScreen);
     addState(new Unk_02095884);
     addState(new FrontEndEntryState);
     addState(new NameEntryScreen);
-    data_020f35e0->func_0203e0f4();
+    application->switchToOverlay2();
     addState(new NetworkRace);
     addState(new NetworkRaceResultScreen);
     addState(new NetworkNextRaceScreen);
@@ -254,7 +254,7 @@ void StateMachine::createStates() {
     addState(new QuickRaceResultScreen);
     addState(new EditorTestResultScreen);
     addState(new QuickRaceDoneScreen);
-    data_020f35e0->func_0203e0a8();
+    application->switchToOverlay3();
     addState(new NetworkLobbyScreen);
     addState(new NetworkErrorScreen);
     addState(new HostSettingsWaitScreen);
@@ -329,7 +329,7 @@ void StateMachine::createStates() {
 // REVISIT: the three pointers are defined in this order only because the size sort's shuffle of equal-sized items
 // then gives the ROM's (362c, 3630, 3634).
 
-// The one StateMachine, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
+// The one StateMachine, made by Application::start (src/unk_0203df5c.cpp).
 // EVIDENCE: stateMachine: the one StateMachine (src/unk_02042aa4.h). Was data_020f3634.
 StateMachine* stateMachine;
 
@@ -340,11 +340,11 @@ StateMachine* stateMachine;
 struct Unk_020f362c;
 Unk_020f362c* data_020f362c;
 
-// The console's owner settings (src/unk_0207a998.cpp's object; its base Unk_020e0cec_T keeps this pointing at it).
+// The console's owner settings (src/unk_0207a998.cpp's object; its base OwnerInfoHolder keeps this pointing at it).
 // REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit or
 // src/unk_02041e40.cpp, whose 11-byte buffer data_020f3620 the size sort would put after it.
-struct Unk_020f3630;
-Unk_020f3630* data_020f3630;
+struct OwnerInfoBase;
+OwnerInfoBase* ownerInfo;
 
 StateMachine::StateMachine() : current(NULL), pending(NULL), unk_24(0), unk_28(0) {
     stateMasks.resize(0x99);

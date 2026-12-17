@@ -1,8 +1,8 @@
 // 0x0209d39c..0x0209d598 (.text), 0x020e1c24..0x020e1c40 (.data): one translation unit, all ARM code.
 //
-// Unk_0209d574, the third of the objects behind Unk_02091eb0's interface (src/unk_02091d48.cpp; its number 2).
+// Unk_0209d574, the third of the objects behind GameModes's interface (src/unk_02091d48.cpp; its number 2).
 // Its vf0 sets up the graphics manager (two modes, three colours through slot 48) and the fade; its vf1 stops the
-// fade and goes on through data_020f35e0. The functions come in the reverse of their order here, after the class's
+// fade and goes on through application. The functions come in the reverse of their order here, after the class's
 // destructor copies.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -38,19 +38,19 @@ void audioManagerLoadEditorSounds(AudioManager* self);
 // Rumble (data_020ffc48) is used while this is set (as data_020e13c0 in src/unk_02091efc.cpp).
 u8 data_020e1c24 = 1;
 
-// The interface of Unk_02091eb0's objects, as src/unk_02091efc.cpp declares it (its vtable and destructor copies
+// The interface of GameModes's objects, as src/unk_02091efc.cpp declares it (its vtable and destructor copies
 // are that object's, the first in link order).
 // REVISIT: a shared header for the interface and its three classes would replace the partial declarations.
-struct Unk_02091eb0_Elem {
+struct GameMode {
     u32 unk_04;
 
-    Unk_02091eb0_Elem(u32 n) : unk_04(n) {}
+    GameMode(u32 n) : unk_04(n) {}
     virtual void vf0() = 0;
     virtual void vf1() = 0;
-    virtual ~Unk_02091eb0_Elem() {}
+    virtual ~GameMode() {}
 };
 
-struct Unk_0209d574 : Unk_02091eb0_Elem {
+struct Unk_0209d574 : GameMode {
     Unk_0209d574();
     virtual void vf0();
     virtual void vf1();
@@ -58,7 +58,7 @@ struct Unk_0209d574 : Unk_02091eb0_Elem {
     virtual ~Unk_0209d574() {}
 };
 
-Unk_0209d574::Unk_0209d574() : Unk_02091eb0_Elem(2) {}
+Unk_0209d574::Unk_0209d574() : GameMode(2) {}
 
 void Unk_0209d574::vf0() {
     GraphicsManagerBase* g = graphicsManager;
@@ -80,5 +80,5 @@ void Unk_0209d574::vf1() {
     if (data_020e1c24) {
         data_020ffc48->vf1();
     }
-    data_020f35e0->func_0203e490(TRUE, 0, 0);
+    application->setLayers(TRUE, 0, 0);
 }

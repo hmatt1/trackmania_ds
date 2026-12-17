@@ -84,21 +84,21 @@ void StartRaceState::enter(int arg) {
                 }
             }
             raceSetupSetRace(g, mode, a, diff, env, d);
-            func_020935ac(1, next, 1);
+            switchMode(1, next, 1);
             return;
         }
         case 7:
             raceSetupSetRace(g, 7, a, diff, 3, 3);
-            func_020935ac(1, 0x56, 1);
+            switchMode(1, 0x56, 1);
             return;
         case 8:
             raceSetupSetRace(g, 8, a, diff, 3, 3);
-            func_020935ac(1, 0x5a, 1);
+            switchMode(1, 0x5a, 1);
             return;
         case 3:
             g->mode = 3;
             raceSetupShuffleTracks(g);
-            func_020935ac(1, 0x59, 1);
+            switchMode(1, 0x59, 1);
             return;
         }
     } else if (menuStateGetMainMenuItem(o) == 3) {
@@ -125,7 +125,7 @@ void StartRaceState::enter(int arg) {
             g->unk_30 = menuStateGetTimeLimit(o);
             g->unk_34 = menuStateGetTries(o);
             n->setupPlayerCars();
-            func_020935ac(1, 0x29, 1);
+            switchMode(1, 0x29, 1);
             break;
         }
         case 2:
@@ -134,6 +134,6 @@ void StartRaceState::enter(int arg) {
         }
     } else if (menuStateGetMainMenuItem(o) == 2) {
         raceSetupSetRace(g, 6, menuStateGetTrack(o), 6, env, menuStateGetTimeOfDay(o));
-        func_020935ac(1, 0x56, 1);
+        switchMode(1, 0x56, 1);
     }
 }

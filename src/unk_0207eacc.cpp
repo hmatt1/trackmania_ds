@@ -17,7 +17,7 @@
 #include "unk_0204c114_impl.h"
 #include "unk_02080778.h"
 
-extern "C" GraphicsManager* data_027e04a0;
+extern "C" GraphicsManager* graphicsManagerObject;
 
 #include <nitro/code32.h>
 
@@ -109,7 +109,7 @@ void func_020800b4(Visual2dTileMapContext* p, int bg) {
     p->unk_2C = h;
     p->unk_30 = w >> 3;
     p->unk_34 = h >> 3;
-    GraphicsManager* gm = data_027e04a0;
+    GraphicsManager* gm = graphicsManagerObject;
     if (bg <= 3) {
         p->unk_44 = (u16*)(HW_BG_VRAM + p->unk_3C * 0x800);
         p->unk_4C = (u32*)&reg_G2_BG0OFS + bg;
@@ -154,7 +154,7 @@ void func_0207ff9c(Visual2dTileMapContext* p) {
     if (e->unk_6D_5) {
         return;
     }
-    GraphicsManager* gm = data_027e04a0;
+    GraphicsManager* gm = graphicsManagerObject;
     if (e->unk_6C == 0xff && !p->unk_D8) {
         Unk_0207841c* s = gm->func_0204abf0(p->unk_38);
         MapPalette* q = p->unk_1C;
@@ -180,7 +180,7 @@ void func_0207fec0(Visual2dTileMapContext* p) {
     }
     func_0207eacc(p);
     if (e->unk_6C == 0xff && !p->unk_D8) {
-        Unk_0207841c* s = data_027e04a0->func_0204abf0(p->unk_38);
+        Unk_0207841c* s = graphicsManagerObject->func_0204abf0(p->unk_38);
         MapPalette* q = p->unk_1C;
         for (int i = 0; i < q->unk_20; i++) {
             if (q->unk_24[p->unk_38][i] != -1) {
@@ -615,13 +615,13 @@ void func_0207f000(Visual2dTileMapContext* p) {
                 p->unk_D0 = pt.unk_04 >> 15;
                 p->unk_60 = Unk_bgOfs(ox, oy);
             }
-            data_027e04a0->func_0204ae7c((u32)p);
+            graphicsManagerObject->func_0204ae7c((u32)p);
             p->unk_D5 = 1;
         } else if (p->unk_D6) {
-            data_027e04a0->func_0204ae7c((u32)p);
+            graphicsManagerObject->func_0204ae7c((u32)p);
         }
         if (e->unk_6D_1) {
-            data_027e04a0->func_0204ae7c((u32)p);
+            graphicsManagerObject->func_0204ae7c((u32)p);
         }
         e->unk_6D_5 = e->unk_10;
     }
@@ -629,7 +629,7 @@ void func_0207f000(Visual2dTileMapContext* p) {
 
 void func_0207ebf8(Visual2dTileMapContext* p) {
     Visual2dMap* e = p->unk_DC;
-    GraphicsManager* gm = data_027e04a0;
+    GraphicsManager* gm = graphicsManagerObject;
     if (e->unk_6D_1) {
         Unk_02080778_P* o = (Unk_02080778_P*)&e->unk_2C;
         *p->unk_4C = Unk_bgOfs(o->unk_00 >> 12, o->unk_04 >> 12);

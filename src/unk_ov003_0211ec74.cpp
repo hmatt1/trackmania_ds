@@ -197,7 +197,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
         savedTracks->getInfo(e->unk_10, &r);
         s32 day = r.day;
         s32 month = r.month;
-        if (data_020f35e0->func_0203e0a0() == 1) {
+        if (application->getRegion() == 1) {
             day = r.month;
             month = r.day;
         }

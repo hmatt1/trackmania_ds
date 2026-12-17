@@ -635,7 +635,7 @@ extern MtxFx43 data_027e0b44;
 extern MtxFx43 data_027e0b74;
 extern Unk_020738a0_Src* data_027e0b40;
 }
-extern "C" GraphicsManager* data_027e04a0;
+extern "C" GraphicsManager* graphicsManagerObject;
 
 // An animation resource's header (frames at +4, the loop flag in +8's bit 0).
 struct Unk_020738a0_AnmRes {
@@ -821,7 +821,7 @@ extern "C" int func_01ffa9b4(dsVisual3dContext* c, u32 frame, u32 camera, BOOL a
         MtxFx43 m;
         MI_CpuCopyFast(&c->unk_0C->unk_20, &m, sizeof(MtxFx43));
         MTX_Inverse43(&m, &m);
-        MI_CpuCopyFast(&((Camera*)data_027e04a0->unk_008)->matrix, &data_027e0b44, sizeof(MtxFx43));
+        MI_CpuCopyFast(&((Camera*)graphicsManagerObject->unk_008)->matrix, &data_027e0b44, sizeof(MtxFx43));
         MTX_Concat43(&data_027e0b44, &m, &data_027e0b44);
         if (c->unk_75) {
             VecFx32 s;

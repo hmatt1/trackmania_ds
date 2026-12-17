@@ -47,7 +47,7 @@ void StateMachine::updateCurrent(int arg) {
     if (pending == NULL) {
         current->update(arg);
     }
-    func_02091a74(data_020ffc44);
+    brightnessFadeUpdate(brightnessFade);
 }
 
 #include <nitro/codereset.h>
@@ -59,7 +59,7 @@ void StateMachine::loadAll(u32 flags) {
     if (flags & 2) {
         unk_28++;
     }
-    u32 mask = data_020f35e0->unk_3C;
+    u32 mask = application->loadedOverlays;
     for (int i = 0; i < states.size(); i++) {
         GameState* obj = states[i];
         if (obj != NULL && (mask & stateMasks[i]) != 0) {
@@ -75,7 +75,7 @@ void StateMachine::unloadAll(u32 flags) {
     if (flags & 2) {
         unk_28--;
     }
-    u32 mask = data_020f35e0->unk_3C;
+    u32 mask = application->loadedOverlays;
     for (int i = 0; i < states.size(); i++) {
         GameState* obj = states[i];
         if (obj != NULL && (mask & stateMasks[i]) != 0) {

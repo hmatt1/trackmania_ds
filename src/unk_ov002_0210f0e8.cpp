@@ -62,11 +62,11 @@ Unk_ov002_0210f624::Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, NameId<Gra
     unk_04 = new (visual3dPool) elVisual3d();
     _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(unk_04, id);
     func_0210f128((const MtxFx43*)c);
-    data_020f35e0->func_0203dc64(0)->func_02057ba4(unk_04);
+    application->getLayer(0)->func_02057ba4(unk_04);
 }
 
 Unk_ov002_0210f624::~Unk_ov002_0210f624() {
-    data_020f35e0->func_0203dc64(0)->func_02057a10(unk_04);
+    application->getLayer(0)->func_02057a10(unk_04);
     unk_04 = (elVisual3d*)0;
 }
 

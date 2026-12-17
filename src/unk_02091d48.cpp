@@ -1,26 +1,32 @@
 // 0x02091d48..0x02091efc (.text), 0x020e137c..0x020e13c0 (.data): one translation unit, Thumb.
 //
-// Unk_02091eb0: a list of three objects (of the classes made at 0x02093408, 0x02092da0 and 0x0209d574, other
+// GameModes: a list of three objects (of the classes made at 0x02093408, 0x02092da0 and 0x0209d574, other
 // files') behind one interface, and two functions that call the interface's first two functions on one of them
 // (3: none). The functions come in the reverse of their order here, then the vector's at.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 #include <vector>
 
 // The interface, as far as this file calls it.
-struct Unk_02091eb0_Elem {
+// EVIDENCE: what GameModes holds: one per mode, by number (0 FrontEndMode, 1 Unk_02092da0, 2 Unk_0209d574);
+//   ModeSwitchState enters one and leaves another. Was Unk_02091eb0_Elem.
+// NOTE: vf0 is what enterMode calls (each mode loads its overlay, singletons and sounds there), vf1 what leaveMode
+//   calls (each deletes them).
+struct GameMode {
     virtual void vf0() = 0;
     virtual void vf1() = 0;
 };
 
-struct Unk_02093408 : Unk_02091eb0_Elem {
+// See src/unk_02092e38.cpp.
+struct FrontEndMode : GameMode {
     u32 unk_04;  // 8 bytes in all
 
-    Unk_02093408();
+    FrontEndMode();
     virtual void vf0();
     virtual void vf1();
 };
 
-struct Unk_02092da0 : Unk_02091eb0_Elem {
+struct Unk_02092da0 : GameMode {
     u32 unk_04;  // 8 bytes in all
 
     Unk_02092da0();
@@ -28,7 +34,7 @@ struct Unk_02092da0 : Unk_02091eb0_Elem {
     virtual void vf1();
 };
 
-struct Unk_0209d574 : Unk_02091eb0_Elem {
+struct Unk_0209d574 : GameMode {
     u32 unk_04;  // 8 bytes in all
 
     Unk_0209d574();
@@ -36,33 +42,37 @@ struct Unk_0209d574 : Unk_02091eb0_Elem {
     virtual void vf1();
 };
 
-struct Unk_02091eb0 {
-    std::vector<Unk_02091eb0_Elem*> unk_04;
+// EVIDENCE: the list of the game's modes (FrontEndMode, Unk_02092da0, Unk_0209d574): ModeSwitchState leaves and
+//   enters them by number. Was Unk_02091eb0.
+struct GameModes {
+    std::vector<GameMode*> unk_04;
 
-    Unk_02091eb0();
-    virtual ~Unk_02091eb0();
+    GameModes();
+    virtual ~GameModes();
     void func_02091d80();
-    void func_02091d64(int i);
-    void func_02091d48(int i);
+    void enterMode(int i);
+    void leaveMode(int i);
 };
 
-Unk_02091eb0::Unk_02091eb0() { func_02091d80(); }
+GameModes::GameModes() { func_02091d80(); }
 
-Unk_02091eb0::~Unk_02091eb0() {}
+GameModes::~GameModes() {}
 
-void Unk_02091eb0::func_02091d80() {
-    unk_04.push_back(new Unk_02093408());
+void GameModes::func_02091d80() {
+    unk_04.push_back(new FrontEndMode());
     unk_04.push_back(new Unk_02092da0());
     unk_04.push_back(new Unk_0209d574());
 }
 
-void Unk_02091eb0::func_02091d64(int i) {
+// EVIDENCE: calls mode i's vf0 (3: none); ModeSwitchState::update calls it for toMode. Was func_02091d64.
+void GameModes::enterMode(int i) {
     if (i != 3) {
         unk_04.at(i)->vf0();
     }
 }
 
-void Unk_02091eb0::func_02091d48(int i) {
+// EVIDENCE: calls mode i's vf1 (3: none); ModeSwitchState::update calls it for fromMode. Was func_02091d48.
+void GameModes::leaveMode(int i) {
     if (i != 3) {
         unk_04.at(i)->vf1();
     }

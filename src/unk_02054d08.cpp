@@ -2,7 +2,7 @@
 //
 // Model, the objects of the table ModelTable: a model loaded by name from "graphics/<name>" (.nsbmd, and
 // .nsbta/.nsbma when they exist), its textures bound from Unk_020fc150, its materials' colours set from the manager
-// (data_027e04a0) and its bounding sphere (unk_58..unk_64). The object's functions come in the reverse of their
+// (graphicsManagerObject) and its bounding sphere (unk_58..unk_64). The object's functions come in the reverse of their
 // order here, then the copies (std::string's, the vector's, the bases' inline functions) and the thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
@@ -162,7 +162,7 @@ void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 #include "unk_020fc150.h"
 #include "unk_020fc1b0.h"
 extern "C" Unk_020fc1b0* data_020fc1b0;
-extern "C" GraphicsManager* data_027e04a0;
+extern "C" GraphicsManager* graphicsManagerObject;
 
 static inline Unk_020fc1b0* getUnk_020fc1b0() {
     if (data_020fc1b0 == 0) {
@@ -241,7 +241,7 @@ BOOL Model::load(const char* name) {
         func_02053e4c();
         if (unk_55) {
             getUnk_020fc150()->func_02078528(this, &unk_14);
-            if (data_027e04a0->func_020485b0()) {
+            if (graphicsManagerObject->func_020485b0()) {
                 getUnk_020fc150()->func_02078434();
                 delete[] (u8*)unk_30;
                 delete[] (u8*)unk_34;
@@ -366,7 +366,7 @@ void Model::func_020543ac() {
     Unk_020dd464_7B8 amb(0x11f, 0x11f, 0x11f, 0x1000);
     Unk_020dd464_7B8 diff(0x9ec, 0x9ec, 0x9ec, 0x1000);
     Unk_020dd464_7B8 spec;
-    u8 light = data_027e04a0->func_02049bd8(0, &amb, &diff, &spec);
+    u8 light = graphicsManagerObject->func_02049bd8(0, &amb, &diff, &spec);
     for (int i = 0; i < unk_20->info.numMat; i++) {
         const char* name = (const char*)NNS_G3dGetMatNameByIdx(NNS_G3dGetMat(unk_20), i);
         if (NNS_G3dMdlGetMdlLightEnableFlag(unk_20, i)) {
@@ -397,7 +397,7 @@ void Model::func_020543ac() {
                 Unk_020dd464_7B8 amb2(0x4a4, 0x4a4, 0x4a4, 0x1000);
                 Unk_020dd464_7B8 diff2(0x51f, 0x51f, 0x51f, 0x1000);
                 Unk_020dd464_7B8 spec2(0x5ec, 0x5ec, 0x68f, 0x1000);
-                data_027e04a0->func_02049bd8(1, &amb2, &diff2, &spec2);
+                graphicsManagerObject->func_02049bd8(1, &amb2, &diff2, &spec2);
                 if (stricmp(name, "Cliff") == 0 || stricmp(name, "DirtRoad_LOD") == 0 || stricmp(name, "DirtRoad") == 0 ||
                     stricmp(name, "RallyGrass") == 0 || stricmp(name, "RallyTroncs") == 0 ||
                     stricmp(name, "Trunk2") == 0 || stricmp(name, "Trunk") == 0 || stricmp(name, "WoodToDirt") == 0 ||

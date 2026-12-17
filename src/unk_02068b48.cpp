@@ -13,7 +13,7 @@
 #include "unk_020598f8.h"
 #include "nns_g3d_glb.h"
 
-extern "C" GraphicsManager* data_027e04a0;
+extern "C" GraphicsManager* graphicsManagerObject;
 
 void func_02069528(void);
 void func_02069074(const VecFx32* c, const VecFx32* a, const VecFx32* b, const Unk_020f5728_Col* col);
@@ -56,8 +56,8 @@ static inline int Unk_radToIdx(fx32 rad) {
 extern "C" void func_020696e8(void) {
     Unk_020f5728* d = Unk_020f5728_get();
     if (d->unk_1C.size() != 0 || d->unk_10.size() != 0 || d->unk_28.size() != 0 || d->unk_34.size() != 0) {
-        if (data_027e04a0->unk_008 != 0) {
-            data_027e04a0->func_01ff8484((Camera*)data_027e04a0->unk_008, 0);
+        if (graphicsManagerObject->unk_008 != 0) {
+            graphicsManagerObject->func_01ff8484((Camera*)graphicsManagerObject->unk_008, 0);
         }
         G3X_AlphaTest(FALSE, 0);
         G3X_AlphaBlend(TRUE);

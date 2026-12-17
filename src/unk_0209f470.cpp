@@ -69,7 +69,7 @@ void GroundParticles::draw(VecFx32* right, VecFx32* up) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, GX_POLYGON_ATTR_MISC_FOG);
     // REVISIT: one variable and two compound assignments: "(y - 0x2666) >> 2" adds a negative literal, the ROM
     // subtracts a positive one.
-    fx32 h = data_020f35e0->func_0203dc64(0)->camera->matrix.m[3][1];
+    fx32 h = application->getLayer(0)->camera->matrix.m[3][1];
     h -= 0x2666;
     h >>= 2;
     if (h < 0) {

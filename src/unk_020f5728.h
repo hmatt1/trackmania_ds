@@ -1,4 +1,4 @@
-// data_020f5728: an object (0x40 bytes) made on first use by Unk_020f35e0 and the graphics manager. It holds a
+// data_020f5728: an object (0x40 bytes) made on first use by Application and the graphics manager. It holds a
 // colour (four fx32, all FX32_ONE after func_0205b1e0) and four lists of entries, each stamped with the colour when
 // it is added: two points (unk_10), three points (unk_1C and unk_34) and a matrix (unk_28). func_0205b1e0 empties
 // them. src/unk_0205ae14.cpp has the functions.

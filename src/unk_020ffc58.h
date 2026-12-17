@@ -1,4 +1,4 @@
-// raceSetup: an object created by Unk_020f35e0::vf0 (0x98 bytes); its functions (0x02094c5c, 0x02094c78) are
+// raceSetup: an object created by Application::start (0x98 bytes); its functions (0x02094c5c, 0x02094c78) are
 // elsewhere. environment and timeOfDay are copied from the save tables' TrackInfo (see src/unk_02042600.h).
 // EVIDENCE: this header's view of RaceSetup; see src/unk_02093890.cpp. Was Unk_020ffc58.
 #ifndef UNK_020FFC58_H

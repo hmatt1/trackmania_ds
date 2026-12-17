@@ -1,6 +1,6 @@
 // Visual2dSprite: the layer elements of type 2 (0x58 bytes, from the pool spritePool, which src/unk_02070678.cpp
 // names "elVisual2dSprite" and makes room for 0x1d6 of): the objects the graphics manager draws
-// (GraphicsManager::unk_87C, set by vf50) and Unk_020f35e0::func_0203e19c shows. Counted (0x020ce538 keeps one in a
+// (GraphicsManager::unk_87C, set by vf50) and Application::showLoadingScreen shows. Counted (0x020ce538 keeps one in a
 // counted pointer). src/unk_02070678.cpp has its constructors and destructors; src/unk_0203df5c.cpp has
 // setPaletteName, setCharsName and setCellsName; src/unk_02046e5c.h has getContext, which needs the graphics manager's classes.
 #ifndef UNK_02070894_H

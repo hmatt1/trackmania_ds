@@ -49,7 +49,7 @@ void Unk_02095884::enter(int arg) {
             audioManagerSetMusicOn(audioManager, rec->unk_23, 0xc00, 1);
         }
         if (textTable->language != textTable->loadedLanguage) {
-            func_020935ac(0, 2, 1);
+            switchMode(0, 2, 1);
         } else {
             stateMachine->setNextState(2);
         }

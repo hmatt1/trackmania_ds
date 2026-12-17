@@ -245,7 +245,7 @@ void HotSeatSetupScreen::leave(int arg) {
     } else if (orderChoice->choice == 1) {
         menuStateSetTrackCount(o, 5);
         for (int i = 0; i < 5; i++) {
-            s32 r = data_020f35e0->unk_20.func_0205d2ac() & 0x7fff;
+            s32 r = application->random.func_0205d2ac() & 0x7fff;
             if (menuStateGetDifficulty(o) == 6) {
                 SavedTracks* t = savedTracks;
                 s32 n = t->savedCount();

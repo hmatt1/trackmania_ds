@@ -1,76 +1,82 @@
 // 0x0207a998..0x0207acdc (.text), 0x020e0c8c..0x020e0cf4 (.data): one translation unit, Thumb.
 //
-// The object behind data_020f3630, which NitroMain makes (func_0207ac4c): the console's owner settings, read once
-// from OS_GetOwnerInfo. vf2/vf3 get and set the language (the game's numbering: 0 English, 2 French, 3 German,
-// 4 Italian, 5 Spanish, 6 Chinese, 7 Japanese), vf4 gives the nickname as the firmware has it (UTF-16), vf5 as
-// 8-bit characters (Latin-1 and the four Windows-1252 extras; '_' for the rest), upper-cased by vf8; vf6 and vf7 give
-// the RTC's date and time. Its interface Unk_020f3630 has those slots pure; Unk_020e0cec_T under it keeps
-// data_020f3630 pointing at the one object, as src/unk_0205cc9c.cpp's base does. The object's functions come in the
+// The object behind ownerInfo, which NitroMain makes (createOwnerInfo): the console's owner settings, read once
+// from OS_GetOwnerInfo. getLanguage/setLanguage (vf2/vf3) get and set the language (the game's numbering: 0
+// English, 2 French, 3 German, 4 Italian, 5 Spanish, 6 Chinese, 7 Japanese), getNickname (vf4) gives the nickname
+// as the firmware has it (UTF-16), getNicknameChars (vf5) as 8-bit characters (Latin-1 and the four Windows-1252
+// extras; '_' for the rest), upper-cased by toUpperCase (vf8); getDate and getTime (vf6, vf7) give the RTC's date
+// and time. Its interface OwnerInfoBase has those slots pure; OwnerInfoHolder under it keeps
+// ownerInfo pointing at the one object, as src/unk_0205cc9c.cpp's base does. The object's functions come in the
 // reverse of their order here, then the copies of the inline functions its vtables need.
 #include <nitro.h>
 
-struct Unk_020f3630;
-extern Unk_020f3630* data_020f3630;
+struct OwnerInfoBase;
+extern OwnerInfoBase* ownerInfo;
 
 // REVISIT: a class template only as src/unk_0205cc9c.cpp's base is one (for the order of its destructor copies).
+// EVIDENCE: its constructor points ownerInfo at the object, its destructor clears it. Was Unk_020e0cec_T.
 template <class T>
-struct Unk_020e0cec_T {
-    Unk_020e0cec_T() { data_020f3630 = (T*)this; }
-    virtual ~Unk_020e0cec_T() { data_020f3630 = 0; }
+struct OwnerInfoHolder {
+    OwnerInfoHolder() { ownerInfo = (T*)this; }
+    virtual ~OwnerInfoHolder() { ownerInfo = 0; }
 };
 
-struct Unk_020f3630 : Unk_020e0cec_T<Unk_020f3630> {
-    virtual u32 vf2() = 0;
-    virtual void vf3(u32 language) = 0;
-    virtual u16* vf4() = 0;
-    virtual u8* vf5() = 0;
-    virtual void vf6(u32* year, u32* month, u32* day) = 0;
-    virtual void vf7(u32* hour, u32* minute, u32* second) = 0;
-    virtual void vf8(u8* s) = 0;
+// EVIDENCE: OwnerInfo's interface (all slots pure); ownerInfo points at the object through it. Was Unk_020f3630.
+struct OwnerInfoBase : OwnerInfoHolder<OwnerInfoBase> {
+    virtual u32 getLanguage() = 0;  // EVIDENCE: see OwnerInfo. Was vf2.
+    virtual void setLanguage(u32 language) = 0;  // EVIDENCE: see OwnerInfo. Was vf3.
+    virtual u16* getNickname() = 0;  // EVIDENCE: see OwnerInfo. Was vf4.
+    virtual u8* getNicknameChars() = 0;  // EVIDENCE: see OwnerInfo. Was vf5.
+    virtual void getDate(u32* year, u32* month, u32* day) = 0;  // EVIDENCE: see OwnerInfo. Was vf6.
+    virtual void getTime(u32* hour, u32* minute, u32* second) = 0;  // EVIDENCE: see OwnerInfo. Was vf7.
+    virtual void toUpperCase(u8* s) = 0;  // EVIDENCE: see OwnerInfo. Was vf8.
 };
 
-struct Unk_020e0c94 : Unk_020f3630 {
-    u32 unk_04;     // the language
-    u16 unk_08[12]; // the nickname
-    u8 unk_20[12];  // the nickname as 8-bit characters
+// EVIDENCE: the console's owner settings: the constructor reads OS_GetOwnerInfo's language and nickname; the
+//   date and time come from RTC_GetDate/RTC_GetTime. Was Unk_020e0c94.
+struct OwnerInfo : OwnerInfoBase {
+    u32 language;          // EVIDENCE: from OSOwnerInfo.language, in the game's numbering. Was unk_04.
+    u16 nickname[12];      // EVIDENCE: OSOwnerInfo.nickName as it is (UTF-16). Was unk_08.
+    u8 nicknameChars[12];  // EVIDENCE: the nickname as 8-bit characters ('_' for the rest). Was unk_20.
 
-    Unk_020e0c94();
-    virtual ~Unk_020e0c94() {}
-    virtual u32 vf2();
-    virtual void vf3(u32 language);
-    virtual u16* vf4();
-    virtual u8* vf5();
-    virtual void vf6(u32* year, u32* month, u32* day);
-    virtual void vf7(u32* hour, u32* minute, u32* second);
-    virtual void vf8(u8* s);
+    OwnerInfo();
+    virtual ~OwnerInfo() {}
+    virtual u32 getLanguage();
+    virtual void setLanguage(u32 language);
+    virtual u16* getNickname();
+    virtual u8* getNicknameChars();
+    virtual void getDate(u32* year, u32* month, u32* day);
+    virtual void getTime(u32* hour, u32* minute, u32* second);
+    virtual void toUpperCase(u8* s);
 };
 
-extern "C" void func_0207ac4c() { new Unk_020e0c94(); }
+// EVIDENCE: creates the OwnerInfo (NitroMain calls it). Was func_0207ac4c.
+extern "C" void createOwnerInfo() { new OwnerInfo(); }
 
-Unk_020e0c94::Unk_020e0c94() {
+OwnerInfo::OwnerInfo() {
     OSOwnerInfo info;
     OS_GetOwnerInfo(&info);
     switch (info.language) {
     case OS_LANGUAGE_FRENCH:
-        unk_04 = 2;
+        language = 2;
         break;
     case OS_LANGUAGE_GERMAN:
-        unk_04 = 3;
+        language = 3;
         break;
     case OS_LANGUAGE_ITALIAN:
-        unk_04 = 4;
+        language = 4;
         break;
     case OS_LANGUAGE_SPANISH:
-        unk_04 = 5;
+        language = 5;
         break;
     case OS_LANGUAGE_CHINESE:
-        unk_04 = 6;
+        language = 6;
         break;
     case OS_LANGUAGE_JAPANESE:
-        unk_04 = 7;
+        language = 7;
         break;
     default:
-        unk_04 = 0;
+        language = 0;
         break;
     }
     u16 i = 0;
@@ -90,20 +96,23 @@ Unk_020e0c94::Unk_020e0c94() {
                     c = '_';
                 }
             }
-            unk_20[i] = c;
-            unk_08[i] = info.nickName[i];
+            nicknameChars[i] = c;
+            nickname[i] = info.nickName[i];
         }
     }
-    unk_08[i] = 0;
-    unk_20[i] = 0;
-    vf8(unk_20);
+    nickname[i] = 0;
+    nicknameChars[i] = 0;
+    toUpperCase(nicknameChars);
 }
 
-u32 Unk_020e0c94::vf2() { return unk_04; }
+// EVIDENCE: gives language. Was vf2.
+u32 OwnerInfo::getLanguage() { return language; }
 
-void Unk_020e0c94::vf3(u32 language) { unk_04 = language; }
+// EVIDENCE: sets language. Was vf3.
+void OwnerInfo::setLanguage(u32 language) { this->language = language; }
 
-void Unk_020e0c94::vf6(u32* year, u32* month, u32* day) {
+// EVIDENCE: RTC_GetDate's year, month, day. Was vf6.
+void OwnerInfo::getDate(u32* year, u32* month, u32* day) {
     RTCDate d;
     RTC_GetDate(&d);
     *year = d.year;
@@ -111,7 +120,8 @@ void Unk_020e0c94::vf6(u32* year, u32* month, u32* day) {
     *day = d.day;
 }
 
-void Unk_020e0c94::vf7(u32* hour, u32* minute, u32* second) {
+// EVIDENCE: RTC_GetTime's hour, minute, second. Was vf7.
+void OwnerInfo::getTime(u32* hour, u32* minute, u32* second) {
     RTCTime t;
     RTC_GetTime(&t);
     *hour = t.hour;
@@ -119,7 +129,8 @@ void Unk_020e0c94::vf7(u32* hour, u32* minute, u32* second) {
     *second = t.second;
 }
 
-void Unk_020e0c94::vf8(u8* s) {
+// EVIDENCE: upper-cases a nul-ended 8-bit string in place ('a'..'z' and the accented Latin-1 letters). Was vf8.
+void OwnerInfo::toUpperCase(u8* s) {
     while (*s != 0) {
         u8 c = *s;
         if (c >= 'a' && c <= 'z') {
@@ -182,6 +193,8 @@ void Unk_020e0c94::vf8(u8* s) {
     }
 }
 
-u8* Unk_020e0c94::vf5() { return unk_20; }
+// EVIDENCE: gives nicknameChars. Was vf5.
+u8* OwnerInfo::getNicknameChars() { return nicknameChars; }
 
-u16* Unk_020e0c94::vf4() { return unk_08; }
+// EVIDENCE: gives nickname. Was vf4.
+u16* OwnerInfo::getNickname() { return nickname; }

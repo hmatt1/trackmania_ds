@@ -246,7 +246,7 @@ void ReceiveTrackScreen::updateScreen(int arg) {
     if (unk_108 != 0) {
         return;
     }
-    if (unk_109 != 0 && data_020ffc44->unk_1D == 0) {
+    if (unk_109 != 0 && brightnessFade->fading == 0) {
         SavedTracks* s = savedTracks;
         s->storeTrack(s->savedCount(), unk_F4, unk_E8);
         func_0209763c(0x38, 2, 1, 3);
@@ -336,7 +336,7 @@ void ReceiveTrackScreen::updateScreen(int arg) {
                 wirelessLayer->end();
                 if (ShareNameEntryScreen::isNameFree(unk_A1.unk_00)) {
                     unk_109 = 1;
-                    func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+                    brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
                     return;
                 }
                 ShareNameEntryScreen::setEnteredName(unk_A1.unk_00);

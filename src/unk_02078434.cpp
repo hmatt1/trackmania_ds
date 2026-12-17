@@ -64,7 +64,7 @@ extern int (*NNS_GfdDefaultFuncFreeTexVram)(u32 key);
 extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, BOOL is4pltt, u32 opt);
 extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
 
-extern GraphicsManager* data_027e04a0;
+extern GraphicsManager* graphicsManagerObject;
 }
 
 static inline NNSG3dResDict* Unk_plttDict(NNSG3dResTex* tex) {
@@ -280,7 +280,7 @@ void Unk_020fc150::func_02078528(Model* o, std::vector<Unk_0203fb84_T<dsTexture>
     // REVISIT: unk_24 is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
     // is probably a pointer).
     unk_24.push_back(*(u32*)&o);
-    if (data_027e04a0->func_020485b0()) {
+    if (graphicsManagerObject->func_020485b0()) {
         NNSG3dResTex* tex = (NNSG3dResTex*)o->func_02053efc();
         if (tex != 0) {
             v->reserve(tex->dict.numEntry);

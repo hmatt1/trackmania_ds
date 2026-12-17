@@ -748,7 +748,7 @@ void NetworkLobbyScreen::func_ov003_02113428(BOOL dlPlay) {
     g->playerCars[0] = func_020af890((Unk_020b00a4*)save->tables[save->profile * 3].table);
     WirelessLayerBase* net = wirelessLayer;
     if (dlPlay) {
-        if (data_020f35e0->func_0203e0a0() == 0) {
+        if (application->getRegion() == 0) {
             net->setDownloadRomPath("download.srl");
         } else {
             net->setDownloadRomPath("downloadus.srl");

@@ -1,5 +1,5 @@
 // 0x0203d16c..0x0203ddb0 (.text), 0x020dcf7c..0x020dcff8 (.data), 0x020f35d0..0x020f35dc (.bss):
-// The game's sound layer (AudioManager, singleton audioManager). Thumb code, except Unk_020f35e0::func_0203dc64
+// The game's sound layer (AudioManager, singleton audioManager). Thumb code, except Application::getLayer
 // (inlined from unk_0203df5c.h, which is ARM).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -143,7 +143,7 @@ const char* soundArchivePath = "audio/sound_data.sdat";
 // REVISIT: declaration order for .bss layout (0x020f35d0, 0x020f35d4, 0x020f35d8).
 // EVIDENCE: SoundSystemBase's singleton (Unk_020dee2c_T sets it). Was data_020f35d8.
 SoundSystemBase* soundSystem;
-// EVIDENCE: AudioManager's singleton (Unk_020f35e0::vf0 makes it, src/unk_0203df5c.cpp). Was data_020f35d0.
+// EVIDENCE: AudioManager's singleton (Application::start makes it, src/unk_0203df5c.cpp). Was data_020f35d0.
 AudioManager* audioManager;
 // EVIDENCE: WorldSoundsBase's singleton (Unk_020def2c_T sets it). Was data_020f35d4.
 WorldSoundsBase* worldSounds;
@@ -269,7 +269,7 @@ extern "C" void audioManagerUpdate(AudioManagerImpl* self) {
     }
 
     if (self->loadedSounds == 4) {
-        MtxFx43* mtx = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+        MtxFx43* mtx = &application->getLayer(0)->camera->matrix;
         carAudioUpdate(carAudioGetInstance(), mtx);
     }
 }

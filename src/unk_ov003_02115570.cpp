@@ -103,7 +103,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
         return;
     }
     o->unk_34 = mode;
-    Unk_0203fb84_T<Layer> l = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
         l->func_02057a10(bg->shown);
     }
@@ -136,7 +136,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
 
 // EVIDENCE: takes a screen's two backgrounds off the layer. Was func_ov003_021159f8.
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
-    Unk_0203fb84_T<Layer> l = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
         l->func_02057a10(bg->shown);
     }
@@ -187,7 +187,7 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
     func_ov003_021159d8(bg->incoming, key);
     func_ov003_021159b8(bg->incoming, key);
     func_020baafc(bg->incoming, key);
-    data_020f35e0->func_0203dc64(0)->func_02057ba4(bg->incoming);
+    application->getLayer(0)->func_02057ba4(bg->incoming);
     bg->fadeLeft = FX32_CONST(100);
     bg->fadeStep = FX32_CONST(100) / frames;
     // The new layer at 100, the old at 0 (the graphics manager's blend).
@@ -230,7 +230,7 @@ void updateBackgroundFades(BackgroundFader* o) {
             }
             graphicsManager->vf45(12, 12, a, b, i == 1);
             if (bg->fadeLeft == 0) {
-                data_020f35e0->func_0203dc64(0)->func_02057a10(bg->shown);
+                application->getLayer(0)->func_02057a10(bg->shown);
                 bg->shown = bg->incoming;
                 bg->incoming = (Visual2dMap*)0;
             }

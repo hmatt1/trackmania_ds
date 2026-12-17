@@ -266,7 +266,7 @@ extern Unk_ov002_0212e598_Bac* cameraManager;
 extern Unk_ov002_0212e598_Bb8* trackScene;
 extern Unk_ov002_0212e598_Players* playerManager;
 extern Unk_027e0ba8* data_027e0ba8;
-extern Unk_ov002_0212e598_04a0* data_027e04a0;
+extern Unk_ov002_0212e598_04a0* graphicsManagerObject;
 extern RecordingManager* recordingManager;
 extern Unk_ov002_0212e598_3634* stateMachine;
 extern Unk_ov002_0212e598_3618* networkGame;
@@ -810,9 +810,9 @@ struct Unk_ov002_0212e598_PlayerBox {
 // EVIDENCE: resets the players (playerManagerResetAll), the HUD, the camera and the car audio and makes the start
 //   piece the current one; src/unk_02091efc.cpp calls it when the race starts. Was func_ov002_02115c74.
 void raceTrackResetToStart(RaceTrack* p) {
-    Unk_020f35e0* se = data_020f35e0;
-    se->func_0203e140();
-    se->unk_28 = 0;
+    Application* se = application;
+    se->seedRandom();
+    se->updateCount = 0;
     Unk_ov002_0212e598_Players* players = playerManager;
     playerManagerResetAll(players);
     raceHudReset(raceHud);
@@ -1002,7 +1002,7 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
         Unk_ov002_0212e598_Item* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
         if (p->unk_248D != 0) {
             if (it->vf9() < 0xf33) {
-                MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+                MtxFx43* m = &application->getLayer(0)->camera->matrix;
                 raceTrackUpdateDetail(p, (VecFx32*)&m->_30, FALSE);
             } else {
                 raceTrackUpdateDetail(p, pos, TRUE);
@@ -1179,7 +1179,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
         p->unk_2438.y = pos->y;
         p->unk_2438.z = pos->z;
     }
-    s32 t = data_027e04a0->vf13();
+    s32 t = graphicsManagerObject->vf13();
     if (t > 2000) {
         s32 n = 7;
         if (g->environment == 1 && g->difficulty == 0 && g->trackNumber == 3) {
@@ -1211,10 +1211,10 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
         p->unk_2494 = 0;
     }
     if (reset) {
-        data_020f35e0->func_0203dc64(1)->func_020578f0();
-        data_020f35e0->func_0203dc64(0)->func_020578f0();
+        application->getLayer(1)->func_020578f0();
+        application->getLayer(0)->func_020578f0();
     } else {
-        data_020f35e0->func_0203dc64(1)->func_01ff9950();
+        application->getLayer(1)->func_01ff9950();
     }
 }
 

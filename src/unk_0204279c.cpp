@@ -23,16 +23,16 @@ Unk_02042858::~Unk_02042858() {
 }
 
 void Unk_02042858::enter(int arg) {
-    func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
 
 void Unk_02042858::update(int arg) {
-    if (data_020ffc44->unk_1D) {
+    if (brightnessFade->fading) {
         return;
     }
     TextTable* p = textTable;
     textTableSetLanguage(p, textTableDefaultLanguage(p));
-    func_020935ac(0, 3, 1);
+    switchMode(0, 3, 1);
 }
 
 #include <nitro/codereset.h>

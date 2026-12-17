@@ -42,9 +42,9 @@ struct Player {
     s32 index;  // EVIDENCE: the constructor's argument, the players vector's size when it is added; the manager sorts by it. Was unk_50.
     s32 unk_54;  // NOTE: compared with the race's lap count (raceTrack->lapCount) by vf13
     s32 unk_58;
-    s64 distance;  // EVIDENCE: update adds speed * the frame time (data_020f3638) every frame. Was unk_5C.
+    s64 distance;  // EVIDENCE: update adds speed * the frame time (frameTime) every frame. Was unk_5C.
     MtxFx43 matrix;  // EVIDENCE: the car's matrix at the last update (the start matrix after load/reset). Was unk_64.
-    VecFx32 velocity;  // EVIDENCE: update: (car position - last position) * the refresh rate data_020dd38c. Was unk_94.
+    VecFx32 velocity;  // EVIDENCE: update: (car position - last position) * the refresh rate refreshRate. Was unk_94.
     fx32 speed;  // EVIDENCE: VEC_Mag(velocity); src/unk_020b1454.cpp shows it times 3.6 (km/h). Was unk_A0.
     s32 unk_A4;
     u32 finishTime;  // EVIDENCE: setFinishTime stores it; the network race sets it from the race clock at the finish and compares it with the HUD's best times. Was unk_A8.

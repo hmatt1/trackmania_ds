@@ -134,7 +134,7 @@ void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (unk_60 != 1) {
         b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     }
-    switch (data_020f35e0->func_0203e0a0()) {
+    switch (application->getRegion()) {
     case 1:
         b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, data_027e0bbc[0]));
         b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, data_027e0bbc[1]));
@@ -178,7 +178,7 @@ void LanguageSelectScreen::updateScreen(int arg) {
 }
 
 const char* LanguageSelectScreen::topScreenBackground() {
-    if (data_020f35e0->func_0203e0a0() == 1) {
+    if (application->getRegion() == 1) {
         switch (unk_58) {
         case 0:
             return "FrontEnd/Screen/EnglishUSTopBG";
@@ -205,7 +205,7 @@ const char* LanguageSelectScreen::topScreenBackground() {
 }
 
 const char* LanguageSelectScreen::bottomScreenBackground() {
-    if (data_020f35e0->func_0203e0a0() == 1) {
+    if (application->getRegion() == 1) {
         return "FrontEnd/Screen/LanguageSelectUSBottomBG";
     }
     return "FrontEnd/Screen/LanguageSelectBottomBG";
@@ -216,7 +216,7 @@ BOOL LanguageSelectScreen::func_021043cc(int i) {
     s32 lang;
     switch (i) {
     case 0:
-        if (data_020f35e0->func_0203e0a0() == 1) {
+        if (application->getRegion() == 1) {
             lang = 1;
         } else {
             lang = 0;

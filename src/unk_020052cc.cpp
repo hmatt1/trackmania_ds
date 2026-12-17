@@ -316,7 +316,7 @@ void RaceState::restart(BOOL arg) {
     if (p598->unk_24A4 == 0) {
         func_020a759c(Unk_020a79ac_getInstance());
     }
-    func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
 
 void RaceState::update(int arg) {

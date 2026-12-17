@@ -10,7 +10,7 @@
 #include "unk_02097eb0.h"
 #include "unk_0203df5c.h"
 
-extern fx32 data_020f3638;
+extern fx32 frameTime;
 
 #include <nitro/code32.h>
 
@@ -82,7 +82,7 @@ void PullBackCamera::reset() {
 void PullBackCamera::update(const CameraTarget* target, const VecFx32* vel, int flag) {
     CameraController::update(target, vel, 0);
     if (delay > 0) {
-        delay -= data_020f3638;
+        delay -= frameTime;
     } else {
         heldMatrix.row3 -= heldMatrix.row2 * pullBack;
         if (growing) {
@@ -108,7 +108,7 @@ void PullBackCamera::setActive(BOOL on) {
         pullBackShrink = 4;
         pullBackGrow = 0x14;
         growing = 1;
-        MI_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->camera->matrix, &heldMatrix, sizeof(MtxFx43));
+        MI_CpuCopyFast(&application->getLayer(0)->camera->matrix, &heldMatrix, sizeof(MtxFx43));
     }
     CameraController::setActive(on);
 }

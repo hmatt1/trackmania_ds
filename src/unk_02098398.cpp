@@ -149,7 +149,7 @@ void Unk_020986b8::update(int arg) {
         unk_20--;
         if (unk_20 == 0) {
             networkGame->setupPlayerCars();
-            func_020935ac(1, 0x27, 1);
+            switchMode(1, 0x27, 1);
             return;
         }
     }
@@ -173,7 +173,7 @@ void Unk_020986b8::update(int arg) {
         }
         audioManager->unk_2C[1] = 1;
         audioManagerUnloadSounds(audioManager);
-        func_020935ac(0, 0x3c, 1);
+        switchMode(0, 0x3c, 1);
     }
 }
 

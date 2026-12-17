@@ -124,7 +124,7 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
     } else {
         flag = 0;
     }
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
     fx32 y = pos.y;
     H pal("HUD/cell/HUD_UI_palette");

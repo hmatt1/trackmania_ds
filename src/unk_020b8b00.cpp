@@ -76,7 +76,7 @@ struct CarAudio {
 extern "C" {
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
-extern Unk_020f35e0* data_020f35e0;
+extern Application* application;
 
 void carAudioFadeOut(CarAudio* p, s32 id);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
@@ -160,11 +160,11 @@ void MenuScreen::enter(int arg) {
         prevScreen = arg;
     }
     if (unk_7C) {
-        func_02091a58(data_020ffc44, 63, 63, 246);
+        brightnessFadeToNormal(brightnessFade, 63, 63, 246);
     } else {
-        func_02091a58(data_020ffc44, 1, 2, 0x4cd);
+        brightnessFadeToNormal(brightnessFade, 1, 2, 0x4cd);
     }
-    unk_B0 = data_020f35e0->func_0203dc64(0);
+    unk_B0 = application->getLayer(0);
     if (arg == 86 || unk_18) {
         graphicsManager->setSpritePalette(NameId<SpriteNames>(topScreenCells()), 1);
         graphicsManager->setSpritePalette(NameId<SpriteNames>(bottomScreenCells()), 0);
@@ -264,7 +264,7 @@ void MenuScreen::makeBackgrounds(int side) {
 
 // EVIDENCE: freeBackgrounds: takes the two BG elements out of the layer. Was func_020ba7d4.
 void MenuScreen::freeBackgrounds() {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     if (unk_88.ptr != 0) {
         layer.ptr->func_02057a10(unk_88.ptr);
     }
@@ -299,7 +299,7 @@ void MenuScreen::update(int arg) {
     unk_80.ptr->update();
     unk_84.ptr->update();
     // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays.
-    if (data_020ffc44->unk_1D != 0 || *(s32*)&g->unk_14[8] != 0 || *(s32*)&g->unk_20[8] != 0 ||
+    if (brightnessFade->fading != 0 || *(s32*)&g->unk_14[8] != 0 || *(s32*)&g->unk_20[8] != 0 ||
         unk_80.ptr->root.ptr->isAnyMoving() || unk_84.ptr->root.ptr->isAnyMoving()) {
         return;
     }
@@ -336,7 +336,7 @@ void MenuScreen::update(int arg) {
             unk_1A = 0;
             func_0209763c(unk_9C, 1, 1, mode);
         } else {
-            func_020935ac(mode, unk_9C, 1);
+            switchMode(mode, unk_9C, 1);
         }
         break;
     }
@@ -346,7 +346,7 @@ void MenuScreen::update(int arg) {
             unk_1A = 0;
             func_0209763c(unk_9C, 1, 1, 0);
         } else {
-            func_020935ac(0, unk_9C, 1);
+            switchMode(0, unk_9C, 1);
         }
         break;
     }
@@ -354,9 +354,9 @@ void MenuScreen::update(int arg) {
 
 void MenuScreen::goTo(u32 a, s32 b, s32 c, s32 d, s32 e) {
     if (b == 2) {
-        func_02091a18(data_020ffc44, 63, 63, 246);
+        brightnessFadeToWhite(brightnessFade, 63, 63, 246);
     } else if (b == 1) {
-        func_02091a38(data_020ffc44, 63, 63, 246);
+        brightnessFadeToBlack(brightnessFade, 63, 63, 246);
     }
     if (c != 0 || (b == 2 && d == 1 && (a == 86 || a == 90 || a == 39))) {
         if (carAudio == 0) {

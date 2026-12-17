@@ -1,6 +1,6 @@
 // 0x02095370..0x020957d0 (.text), 0x020ffc5c (.bss, networkLink): one translation unit. All of it is ARM code.
 //
-// NetworkLink (networkLink, created by Unk_020f35e0::vf0 in unk_0203df5c.cpp) is the layer the game sends and
+// NetworkLink (networkLink, created by Application::start in unk_0203df5c.cpp) is the layer the game sends and
 // receives its messages through (see unk_0203ff90.cpp). It has two backends: while unk_00 is 0 it forwards every
 // call to the object behind wirelessLayer (through its vtable); while unk_00 is set it calls functions on
 // data_020ffadc instead (0x0208a048.., each a few bytes) and keeps per-player bits and timers itself.

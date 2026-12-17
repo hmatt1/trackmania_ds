@@ -1,9 +1,9 @@
 // 0x0203df5c..0x0203ff90 (.text), 0x020dd130..0x020dd228 (.data): one translation unit. All of it is ARM code.
 //
-// Unk_020f35e0 is a singleton (data_020f35e0) whose vtable slots 0 and 1 the game calls once and every frame: slot 0
-// loads overlays 1 and 3, reserves room in the tag tables and creates the other singletons; slot 1 runs the state
-// table (stateMachine) once per elapsed frame. Its base Unk_020dd174 is abstract.
-// Names are placeholders except where the code shows what a thing is: getInstance, refCount, reserve.
+// Application is a singleton (application) whose vtable slots 0 and 1 (start, runFrames) NitroMain calls once and
+// every frame: start loads overlays 1 and 3, reserves room in the tag tables and creates the other singletons;
+// runFrames runs the state table (stateMachine) once per elapsed frame. Its base ApplicationBase is abstract.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
 
 #include <string.h>
@@ -30,7 +30,7 @@
 
 // The tables' s_instance copies are in .bss in the reverse of the order the file first refers to them, and the ROM
 // has them in the order of the tags' names (0x020f35f0 to 0x020f3610): the original referred to the tables in
-// this order before Unk_020f35e0::vf0, which refers to them in another. This unused function (the compiler emits
+// this order before Application::start, which refers to them in another. This unused function (the compiler emits
 // no code for it) stands for whatever did.
 // REVISIT: stand-in (no code). Find what in the original referred to the tables in this order first, probably
 // a function the link removed or one in another object's inline code.
@@ -66,7 +66,8 @@ struct Unk_020fbef4;
 
 #include "unk_020dd150.h"
 
-struct Unk_020f35e8 {
+// A view of BuildName (src/unk_02088700.cpp): its base's byte unk_04.
+struct BuildName {
     u8 unk_00[4];
     u8 unk_04;
 };
@@ -92,25 +93,30 @@ Unk_020f35e4 data_020f35e4;
 // EVIDENCE: the wireless layer (WirelessLayer, src/unk_0206472c.cpp, WM and MB calls), kept by Unk_020df4ec_T.
 //   Was data_020f35ec.
 WirelessLayerBase* wirelessLayer;
-Unk_020f35e0* data_020f35e0;
-Unk_020f35e8* data_020f35e8;
+// EVIDENCE: the one Application (getInstance creates it). Was data_020f35e0.
+Application* application;
+// EVIDENCE: the BuildName (src/unk_02088700.cpp): its base BuildNameHolder points it at the object. Was data_020f35e8.
+BuildName* buildName;
 }
 
-Unk_020f35e0* Unk_020f35e0::getInstance() {
-    if (data_020f35e0 == 0) {
-        data_020f35e0 = new Unk_020f35e0();
+Application* Application::getInstance() {
+    if (application == 0) {
+        application = new Application();
     }
-    return data_020f35e0;
+    return application;
 }
 
-Unk_020f35e0::~Unk_020f35e0() {
+Application::~Application() {
     FS_UnloadOverlay(0, OVERLAY_ID(1));
 }
 
-void Unk_020f35e0::vf0() {
+// EVIDENCE: NitroMain calls it once after making the singletons: loads overlays 1 and 3, reserves the tag tables,
+//   readRegion, setLayers, loads the texts for the region, creates the game's singletons (stateMachine, progression,
+//   saveTables, raceSetup, networkLink, networkGame, ...) and sets state 0. Was vf0.
+void Application::start() {
     FS_LoadOverlay(0, OVERLAY_ID(1));
     FS_LoadOverlay(0, OVERLAY_ID(3));
-    unk_3C = 1;
+    loadedOverlays = 1;
     NameTable<SpriteNames>::reserve(0x40);
     NameTable<MapNames>::reserve(0x20);
     NameTable<Unk_020e54cc>::reserve(0xc0);
@@ -125,15 +131,15 @@ void Unk_020f35e0::vf0() {
     if (data_020f5728 == 0) {
         data_020f5728 = new Unk_020f5728();
     }
-    data_020f35e8->unk_04 = 0;
-    func_0203df64();
-    func_0203e490(TRUE, 0, 0);
+    buildName->unk_04 = 0;
+    readRegion();
+    setLayers(TRUE, 0, 0);
     GraphicsManagerBase* p = graphicsManager;
     p->vf8(1);
     p->vf25(0);
     p->vf26(0);
     TextTable* q = textTable;
-    switch (unk_40) {
+    switch (region) {
     case 0:
         q->loadTokens(0);
         break;
@@ -173,7 +179,9 @@ void Unk_020f35e0::vf0() {
     stateMachine->setNextState(0);
 }
 
-void Unk_020f35e0::vf1(u32 frames) {
+// EVIDENCE: NitroMain calls it every loop with the VBlanks since the last call (pendingFrames); it runs
+//   stateMachine->updateCurrent that many times (1 to 3; see slowFrames, unk_44), reading the input between. Was vf1.
+void Application::runFrames(u32 frames) {
     *(vu16*)0x05000000 = 0x7fff;
     u32 n = frames;
     if (unk_44 != 0) {
@@ -190,19 +198,19 @@ void Unk_020f35e0::vf1(u32 frames) {
         if (frames > 3) {
             n = 3;
         }
-        BOOL b = unk_2C == 1 && n >= 2;
+        BOOL b = lastFrames == 1 && n >= 2;
         if (b) {
             n = 1;
         }
-        unk_2C = frames;
+        lastFrames = frames;
         if (n > 1) {
-            unk_24++;
+            slowFrames++;
         }
-        if (unk_24 > 25) {
-            unk_24 = -1;
+        if (slowFrames > 25) {
+            slowFrames = -1;
             n = 1;
         }
-        if (unk_24 < 0) {
+        if (slowFrames < 0) {
             n = 1;
         }
     }
@@ -215,7 +223,7 @@ void Unk_020f35e0::vf1(u32 frames) {
         }
         data_020f5728->func_0205b1e0();
         stateMachine->updateCurrent(frames - n + 1);
-        unk_28++;
+        updateCount++;
         frames = 1;
         n--;
         if (n != 0) {
@@ -225,41 +233,46 @@ void Unk_020f35e0::vf1(u32 frames) {
     }
 }
 
-Unk_020f35e4* Unk_020f35e0::vf2() {
+// EVIDENCE: NitroMain mounts what it gives (when not 0) through the file system's vf5 (NNS_FndMountArchive "HRZ").
+//   Was vf2.
+Unk_020f35e4* Application::getArchive() {
     return data_020f35e4.unk_00 != 0 ? &data_020f35e4 : 0;
 }
 
-void Unk_020f35e0::func_0203e970() {
-    if (unk_04 != 0) {
-        func_02057a08(unk_04);
+// EVIDENCE: releases layer0 and layer1 (func_02057a08) and clears them; the modes' leave calls it. Was func_0203e970.
+void Application::releaseLayers() {
+    if (layer0 != 0) {
+        func_02057a08(layer0);
     }
-    unk_04 = 0;
-    if (unk_08 != 0) {
-        func_02057a08(unk_08);
+    layer0 = 0;
+    if (layer1 != 0) {
+        func_02057a08(layer1);
     }
-    unk_08 = 0;
+    layer1 = 0;
 }
 
-void Unk_020f35e0::func_0203e490(BOOL a, Layer* b, Layer* c) {
-    if (unk_04 != 0 && a) {
-        func_02057a08(unk_04);
+// EVIDENCE: replaces layer0/layer1 (releasing the old ones when a) with b and c, or with two new Layers sharing a new
+//   Camera when b is 0. Was func_0203e490.
+void Application::setLayers(BOOL a, Layer* b, Layer* c) {
+    if (layer0 != 0 && a) {
+        func_02057a08(layer0);
     }
-    if (unk_08 != 0 && a) {
-        func_02057a08(unk_08);
+    if (layer1 != 0 && a) {
+        func_02057a08(layer1);
     }
-    unk_04 = 0;
-    unk_08 = 0;
+    layer0 = 0;
+    layer1 = 0;
     if (b != 0) {
-        unk_04 = b;
-        unk_08 = c;
+        layer0 = b;
+        layer1 = c;
         return;
     }
-    unk_04 = new Layer(NameId<Unk_020f35f8>(""), 0, 0x200);
-    unk_08 = new Layer(NameId<Unk_020f35f8>(""), 1, 0x200);
+    layer0 = new Layer(NameId<Unk_020f35f8>(""), 0, 0x200);
+    layer1 = new Layer(NameId<Unk_020f35f8>(""), 1, 0x200);
     Camera* p = new Camera();
     p->farClip = 0x226000;
-    unk_04->setCamera(p);
-    unk_08->setCamera(p);
+    layer0->setCamera(p);
+    layer1->setCamera(p);
 }
 
 // 0x0203e19c calls these, twice each, where the compiler would inline them: it inlines a function that more than one
@@ -288,9 +301,12 @@ void Visual2dSprite::setPaletteName(const H& h) {
 
 #pragma auto_inline reset
 
-void Unk_020f35e0::func_0203e19c(BOOL show, int a, u8 b) {
+// EVIDENCE: TRUE: gives the graphics manager (vf50) the "FrontEnd/cell/loading" sprites (a second one with the link
+//   level in a network game); FALSE takes them away. Called before and after loading a race (src/unk_02091efc.cpp).
+//   Was func_0203e19c.
+void Application::showLoadingScreen(BOOL show, int a, u8 b) {
     if (show) {
-        if (unk_30) {
+        if (loadingScreenShown) {
             return;
         }
         graphicsManager->setSpritePalette(Visual2dSprite::H("FrontEnd/cell/loading"), 0);
@@ -322,52 +338,58 @@ void Unk_020f35e0::func_0203e19c(BOOL show, int a, u8 b) {
             s2->cell = v;
         }
         Visual2dSprite* s[2] = {s1, s2};
-        unk_30 = 1;
+        loadingScreenShown = 1;
         graphicsManager->vf50(s, 2, a, b);
     } else {
-        unk_30 = 0;
+        loadingScreenShown = 0;
         graphicsManager->vf50(0, 0, 0, 1);
         graphicsManager->clearSpritePalette(0);
     }
 }
 
-void Unk_020f35e0::func_0203e164() {
+// EVIDENCE: sets randomSeed and twisterSeed from OS_GetTick, then seedRandom. Was func_0203e164.
+void Application::newRandomSeeds() {
     u32 t = (u32)(OS_GetTick() & 0xffffffff);
-    unk_38 = t;
-    unk_34 = t;
-    func_0203e140();
+    twisterSeed = t;
+    randomSeed = t;
+    seedRandom();
 }
 
-void Unk_020f35e0::func_0203e140() {
-    unk_0C.func_0205d388(unk_38);
-    unk_20.func_0205d338(unk_34);
+// EVIDENCE: seeds twister with twisterSeed and random with randomSeed. Was func_0203e140.
+void Application::seedRandom() {
+    twister.func_0205d388(twisterSeed);
+    random.func_0205d338(randomSeed);
 }
 
-void Unk_020f35e0::func_0203e0f4() {
-    if (unk_3C & 1) {
+// EVIDENCE: unloads overlay 3 if loaded, loads overlay 2 if not, loadedOverlays = 2. Was func_0203e0f4.
+void Application::switchToOverlay2() {
+    if (loadedOverlays & 1) {
         FS_UnloadOverlay(0, OVERLAY_ID(3));
     }
-    if (!(unk_3C & 2)) {
+    if (!(loadedOverlays & 2)) {
         FS_LoadOverlay(0, OVERLAY_ID(2));
     }
-    unk_3C = 2;
+    loadedOverlays = 2;
 }
 
-void Unk_020f35e0::func_0203e0a8() {
-    if (unk_3C & 2) {
+// EVIDENCE: unloads overlay 2 if loaded, loads overlay 3 if not, loadedOverlays = 1. Was func_0203e0a8.
+void Application::switchToOverlay3() {
+    if (loadedOverlays & 2) {
         FS_UnloadOverlay(0, OVERLAY_ID(2));
     }
-    if (!(unk_3C & 1)) {
+    if (!(loadedOverlays & 1)) {
         FS_LoadOverlay(0, OVERLAY_ID(3));
     }
-    unk_3C = 1;
+    loadedOverlays = 1;
 }
 
-s32 Unk_020f35e0::func_0203e0a0() {
-    return unk_40;
+// EVIDENCE: gives region. Was func_0203e0a0.
+s32 Application::getRegion() {
+    return region;
 }
 
-void Unk_020f35e0::func_0203df64() {
+// EVIDENCE: reads "raw:sku.bin": "eu" sets region 0, "us" 1, anything else 0. Was func_0203df64.
+void Application::readRegion() {
     Unk_020dd150* f = data_020f5720->vf0("raw:sku.bin", 1);
     if (f->vf2()) {
         u32 n = f->vf6();
@@ -380,14 +402,14 @@ void Unk_020f35e0::func_0203df64() {
         f->vf5();
         BOOL found = TRUE;
         if (strcmp(buf, "eu") == 0) {
-            unk_40 = 0;
+            region = 0;
         } else if (strcmp(buf, "us") == 0) {
-            unk_40 = 1;
+            region = 1;
         } else {
             found = FALSE;
         }
         if (!found) {
-            unk_40 = 0;
+            region = 0;
         }
         delete[] buf;
     }

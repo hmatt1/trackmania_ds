@@ -122,7 +122,7 @@ void Unk_ov002_0210a6c4::enter(int arg) {
 
 void Unk_ov002_0210a6c4::update(int arg) {
     if (unk_47) {
-        if (!data_020ffc44->unk_1D) {
+        if (!brightnessFade->fading) {
             unk_47 = 0;
             raceHudHideBottom(raceHud);
             stateMachine->setNextState(43);
@@ -151,7 +151,7 @@ void Unk_ov002_0210a6c4::update(int arg) {
         }
         if (in->isPressed(8)) {
             unk_47 = 1;
-            func_02091a18(data_020ffc44, 63, 63, 246);
+            brightnessFadeToWhite(brightnessFade, 63, 63, 246);
             finished = 0;
             return;
         }
@@ -175,7 +175,7 @@ void Unk_ov002_0210a6c4::update(int arg) {
         if (unk_10 <= 0 && stateMachine->current == this) {
             unk_23 = 1;
             unk_47 = 1;
-            func_02091a18(data_020ffc44, 63, 63, 246);
+            brightnessFadeToWhite(brightnessFade, 63, 63, 246);
             finished = 0;
         }
     }

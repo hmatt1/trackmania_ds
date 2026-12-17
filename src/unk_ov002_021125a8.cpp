@@ -23,7 +23,7 @@ struct Unk_020738a0_Vec : VecFx32 {
 #include "unk_020ffca8_car.h"
 
 extern "C" {
-extern fx32 data_020f3638;  // the frame time
+extern fx32 frameTime;  // the frame time
 }
 
 // ---- the unit ----
@@ -187,7 +187,7 @@ void Gearbox::update(fx32 a, fx32 b, fx32 c) {
     throttle = t;
     if (shiftDelay > 0) {
         throttle = 0;
-        shiftDelay -= data_020f3638;
+        shiftDelay -= frameTime;
         if (shiftDelay < 0) {
             shiftDelay = 0;
         }
@@ -204,7 +204,7 @@ void Gearbox::update(fx32 a, fx32 b, fx32 c) {
             sp = -sp;
         }
         if (sp < lim && brake > 0) {
-            reverseHoldTime += data_020f3638;
+            reverseHoldTime += frameTime;
             if (reverseHoldTime > 205) {
                 if (g0 == -1) {
                     gearboxSetGear(this, 1);
@@ -252,7 +252,7 @@ void Gearbox::update(fx32 a, fx32 b, fx32 c) {
         }
     }
     if (data_ov002_0212e594 && unk_5C != 0) {
-        unk_5C -= data_020f3638;
+        unk_5C -= frameTime;
         if (unk_5C < 0) {
             unk_5C = 0;
         }

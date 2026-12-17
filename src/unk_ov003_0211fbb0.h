@@ -29,7 +29,7 @@
 struct FrontEndScreen : GameState {
     s32 prevScreen;  // the screen it was entered from (enter's argument; 0x98 by the constructor). EVIDENCE. Was unk_10.
     s32 leaving;     // 1 once goTo chose the next screen (update then waits for the fades). EVIDENCE. Was unk_14.
-    s32 nextHow;     // how update goes on (goTo's d): 0 setNextState, 1 and 2 func_020935ac. EVIDENCE. Was unk_18.
+    s32 nextHow;     // how update goes on (goTo's d): 0 setNextState, 1 and 2 switchMode. EVIDENCE. Was unk_18.
     s32 nextScreen;  // the next screen (goTo's a). EVIDENCE. Was unk_1C.
     u8 unk_20;   // vf4 calls cycleTopBackground (the top backgrounds' cycle) each frame
     u8 unk_21;   // the two menus are kept between vf5 and enter (vf2/vf6 make and free them)

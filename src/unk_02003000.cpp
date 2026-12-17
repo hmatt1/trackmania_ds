@@ -7,15 +7,15 @@
 // VBlank handler is the first game code in ITCM, its DTCM data and .bss come right after the SDK's and minizip's).
 // NitroMain starts the SDK, creates the game's singletons, then runs the frame loop: the lid closed (the screens off
 // while data_020ffadc->unk_2B53 is set, else sleep when getWirelessLayer()'s vf17 gives 3 and data_020f5730's
-// func_0204382c gives 0) or opened (the screens on), the frames counted by the VBlank handler passed to the startup
-// object's vf1. See docs/2026-12-10_object_02003000_notes.md.
-// The VBlank handler (func_01ff831c, ITCM, set with OS_SetIrqFunction) starts a DMA of block (frames / 4) % 6 of
+// func_0204382c gives 0) or opened (the screens on), the frames counted by the VBlank handler passed to the root
+// object's runFrames (Application, src/unk_0203df5c.h). See docs/2026-12-10_object_02003000_notes.md.
+// The VBlank handler (vblankHandler, ITCM, set with OS_SetIrqFunction) starts a DMA of block (frames / 4) % 6 of
 // six 0x800-byte blocks, steps the level in sprite 0's palette number up to 14 and down to 0, flags a closed lid,
 // and calls the graphics manager's palette copies (func_02047ffc).
-// 0x027e049c..0x027e04a4 (data_027e049c, data_027e04a0) come next in DTCM .bss but are not this object's: .bss is
-// sorted by size, and in one object with data_027e0480 the u8 data_027e049c would come before the six words. They
-// are src/unk_02046e5c.cpp's (2026-12-10).
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// 0x027e049c..0x027e04a4 (data_027e049c, graphicsManagerObject) come next in DTCM .bss but are not this object's:
+// .bss is sorted by size, and in one object with lidClosed the u8 data_027e049c would come before the six words.
+// They are src/unk_02046e5c.cpp's (2026-12-10).
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 #include <new>
 
@@ -30,7 +30,7 @@
 
 extern "C" void func_020052c8(void);
 extern "C" void func_020772d8(void);
-extern "C" void func_0207ac4c(void);
+extern "C" void createOwnerInfo(void);
 
 // REVISIT: stand-ins for four classes whose headers (unk_02046e5c.h, unk_0203df5c.h, unk_0208a960.h,
 // unk_020ded30.h) include MSL's <algorithm>: an object that does has its two nibble tables (multidef .rodata), and
@@ -47,14 +47,15 @@ struct GraphicsManager {
 };
 
 struct Unk_020f35e4;
-struct Unk_020f35e0 {
-    virtual void vf0();
-    virtual void vf1(u32 frames);
-    virtual Unk_020f35e4* vf2();
+// See src/unk_0203df5c.h.
+struct Application {
+    virtual void start();
+    virtual void runFrames(u32 frames);
+    virtual Unk_020f35e4* getArchive();
     virtual u8 vf3();
-    virtual ~Unk_020f35e0();
+    virtual ~Application();
     u8 unk_04[0x48 - 4];
-    static Unk_020f35e0* getInstance();
+    static Application* getInstance();
 };
 
 struct UiFactory {
@@ -168,10 +169,11 @@ struct WorldSounds {
     WorldSounds();
 };
 
-struct Unk_020f35e8 {
-    virtual ~Unk_020f35e8();
+// See src/unk_02088700.cpp.
+struct BuildName {
+    virtual ~BuildName();
     u8 unk_04[0xc - 4];
-    Unk_020f35e8();
+    BuildName();
 };
 
 struct WirelessLayer : WirelessLayerBase {
@@ -181,15 +183,16 @@ struct WirelessLayer : WirelessLayerBase {
 void createWirelessLayer();
 WirelessLayer* getWirelessLayer();
 
-// Other objects' singletons and globals (all in .bss gaps but data_020ffc4c, data_020fc1b0).
-extern Unk_020f35e8* data_020ff964;
-extern "C" GraphicsManager* data_027e04a0;
+// Other objects' singletons and globals (all in .bss gaps but data_020ffc4c, data_020fc1b0). buildNameObject,
+// graphicsManagerObject, soundSystemObject and worldSoundsObject: see their definitions.
+extern BuildName* buildNameObject;
+extern "C" GraphicsManager* graphicsManagerObject;
 extern PadTouchInput* padTouchInput;
 extern Unk_0204382c* data_020f5730;
 extern "C" Unk_02091c98* data_020ffc4c;
 extern "C" Unk_020fc1b0* data_020fc1b0;
-extern SoundSystem* data_027e0508;
-extern WorldSounds* data_027e088c;
+extern SoundSystem* soundSystemObject;
+extern WorldSounds* worldSoundsObject;
 
 // The singletons NitroMain makes on first use (the frame loop does it again for three of them).
 // REVISIT: names and places are ours; the originals were probably the classes' own getInstance functions.
@@ -224,46 +227,56 @@ static inline Unk_020fc1b0* Unk_020fc1b0_get() {
 // The definitions are in the order the size sort turns into the ROM's (0x027e0484 upwards; see
 // docs/2026-11-30_mwcc_compiler_behaviour.md, "Order of data").
 #include <nitro/dtcm_begin.h>
-u8 data_027e0058 = 1;  // the level's direction: 1 up, 0 down
-s32 data_027e005c = -1;  // the level (sprite 0's palette number), -1 when off
-u8 data_027e0480;  // set by the VBlank handler while the lid is closed
-u32 data_027e048c;  // frames since the frame loop last looked
-GraphicsManager* data_027e0488;  // the graphics manager, for the VBlank handler
-u32 data_027e0490;  // frames
-s32 data_027e0484;  // the DMA's size (src/unk_020437a0.cpp sets it)
+// The loading animation: GraphicsManager::vf50, which shows the loading screen's sprites
+// (Application::showLoadingScreen), sets the DMA (setLoadingAnimDma) and the palette level (0 or -1); the VBlank
+// handler then copies one of six 0x800-byte frames every 4 VBlanks and moves sprite 0's palette number.
+// EVIDENCE: the palette level's direction: 1 up, 0 down (vblankHandler). Was data_027e0058.
+u8 loadingPaletteRising = 1;
+// EVIDENCE: sprite 0's palette number, stepped 0..14..0 by vblankHandler; -1 when off (GraphicsManager::vf50).
+//   Was data_027e005c.
+s32 loadingPaletteLevel = -1;
+u8 lidClosed;  // EVIDENCE: set by vblankHandler when PAD_DetectFold; NitroMain clears it. Was data_027e0480.
+// EVIDENCE: VBlanks since the frame loop last took them (runFrames' argument; reset to 0 there). Was data_027e048c.
+u32 pendingFrames;
+// EVIDENCE: the graphics manager vblankHandler calls (func_02047ffc); NitroMain sets it. Was data_027e0488.
+GraphicsManager* vblankGraphicsManager;
+u32 vblankCount;  // EVIDENCE: vblankHandler counts every VBlank; picks the animation frame. Was data_027e0490.
+s32 loadingAnimSize;  // EVIDENCE: the animation DMA's size (setLoadingAnimDma). Was data_027e0484.
 // REVISIT: volatile only because the handler loads it twice (the test, then the address); not known.
-vs32 data_027e0494;  // the DMA's six blocks
-s32 data_027e0498;  // the DMA's destination
+vs32 loadingAnimFrames;  // EVIDENCE: the six frames the DMA copies from; 0: no DMA (setLoadingAnimDma). Was data_027e0494.
+s32 loadingAnimDest;  // EVIDENCE: the DMA's destination (setLoadingAnimDma). Was data_027e0498.
 #include <nitro/dtcm_end.h>
 
 #include <nitro/itcm_begin.h>
 
-// The DMA's callback: nothing.
-extern "C" void func_01ff8428(void* arg) {
+// EVIDENCE: the loading animation DMA's callback (vblankHandler passes it); empty. Was func_01ff8428.
+extern "C" void loadingAnimDmaDone(void* arg) {
 }
 
-extern "C" void func_01ff831c(void) {
-    if (data_027e0494 != 0) {
-        u32 src = data_027e0494 + data_027e0490 / 4 % 6 * 0x800;
-        MI_DmaCopy16Async(3, (void*)src, (void*)data_027e0498, data_027e0484, func_01ff8428, NULL);
-        if (data_027e005c != -1) {
-            if (data_027e0058) {
-                data_027e005c++;
-                if (data_027e005c >= 14) {
-                    data_027e0058 = 0;
-                    data_027e005c = 14;
+// EVIDENCE: the VBlank interrupt handler: NitroMain sets it with OS_SetIrqFunction(OS_IE_V_BLANK, ...); it ends with
+//   OS_SetIrqCheckFlag(OS_IE_V_BLANK). Was func_01ff831c.
+extern "C" void vblankHandler(void) {
+    if (loadingAnimFrames != 0) {
+        u32 src = loadingAnimFrames + vblankCount / 4 % 6 * 0x800;
+        MI_DmaCopy16Async(3, (void*)src, (void*)loadingAnimDest, loadingAnimSize, loadingAnimDmaDone, NULL);
+        if (loadingPaletteLevel != -1) {
+            if (loadingPaletteRising) {
+                loadingPaletteLevel++;
+                if (loadingPaletteLevel >= 14) {
+                    loadingPaletteRising = 0;
+                    loadingPaletteLevel = 14;
                 }
             } else {
-                data_027e005c--;
-                if (data_027e005c <= 0) {
-                    data_027e0058 = 1;
-                    data_027e005c = 0;
+                loadingPaletteLevel--;
+                if (loadingPaletteLevel <= 0) {
+                    loadingPaletteRising = 1;
+                    loadingPaletteLevel = 0;
                 }
             }
             // REVISIT: in three statements for the ROM's registers (as one expression r1 and r2 swap).
             u32 v = *(vu16*)(HW_OAM + 4);
             v &= 0x0fff;
-            v |= data_027e005c << 12;
+            v |= loadingPaletteLevel << 12;
             *(vu16*)(HW_OAM + 4) = (u16)v;
         }
         G2_SetBlendBrightness(GX_BLEND_PLANEMASK_BG0 | GX_BLEND_PLANEMASK_BG1 | GX_BLEND_PLANEMASK_BG2 |
@@ -271,13 +284,13 @@ extern "C" void func_01ff831c(void) {
                               16);
     }
     if (PAD_DetectFold()) {
-        data_027e0480 = 1;
+        lidClosed = 1;
     }
-    if (data_027e0488 != 0) {
-        data_027e0488->func_02047ffc();
+    if (vblankGraphicsManager != 0) {
+        vblankGraphicsManager->func_02047ffc();
     }
-    data_027e048c++;
-    data_027e0490++;
+    pendingFrames++;
+    vblankCount++;
     OS_SetIrqCheckFlag(OS_IE_V_BLANK);
 }
 
@@ -294,7 +307,7 @@ void NitroMain(void) {
     RTC_Init();
     GX_DispOff();
     GXS_DispOff();
-    OS_SetIrqFunction(OS_IE_V_BLANK, func_01ff831c);
+    OS_SetIrqFunction(OS_IE_V_BLANK, vblankHandler);
     OS_EnableIrqMask(OS_IE_V_BLANK);
     OS_EnableIrqMask(OS_IE_SPFIFO_RECV);
     (void)OS_EnableIrq();
@@ -303,18 +316,18 @@ void NitroMain(void) {
     (void)GX_VBlankIntr(TRUE);
 
     func_020772d8();
-    func_0207ac4c();
+    createOwnerInfo();
     Unk_020f5720::func_02076560();
-    if (Unk_020f35e0::getInstance()->vf2()) {
+    if (Application::getInstance()->getArchive()) {
         Unk_020f5720* fs = data_020f5720;  // read before the call, as in the ROM
-        fs->vf5(Unk_020f35e0::getInstance()->vf2());
+        fs->vf5(Application::getInstance()->getArchive());
     }
     data_020f5720->vf3(1);
-    data_020ff964 = new Unk_020f35e8();
-    if (data_027e04a0 == 0) {
-        data_027e04a0 = new GraphicsManager();
+    buildNameObject = new BuildName();
+    if (graphicsManagerObject == 0) {
+        graphicsManagerObject = new GraphicsManager();
     }
-    data_027e04a0->func_0204d8e4();
+    graphicsManagerObject->func_0204d8e4();
     Unk_027e0504_get()->initTouchPanel();
     createWirelessLayer();
     getWirelessLayer()->setDmaNo(0);
@@ -322,32 +335,32 @@ void NitroMain(void) {
         Unk_020f5730_get()->func_0205cdd0(2);
     }
     Unk_02091c98::getInstance()->func_02091c1c();
-    data_027e0508 = new SoundSystem();
-    data_027e088c = new WorldSounds();
+    soundSystemObject = new SoundSystem();
+    worldSoundsObject = new WorldSounds();
     new Unk_020deacc();
     if (data_020ffadc == 0) {
         data_020ffadc = new Unk_020ffadc();
     }
     func_0208a06c(data_020ffadc);
-    data_027e0488 = data_027e04a0;
+    vblankGraphicsManager = graphicsManagerObject;
     if (textTable == 0) {
         textTable = new TextTable();
     }
-    if (data_020ffc44 == 0) {
-        data_020ffc44 = new Unk_020ffc44();
+    if (brightnessFade == 0) {
+        brightnessFade = new BrightnessFade();
     }
     if (uiFactory == 0) {
         uiFactory = new UiFactory();
     }
     Unk_020fc1b0_get();
-    Unk_020f35e0::getInstance()->vf0();
+    Application::getInstance()->start();
 
     BOOL on = TRUE;
     for (;;) {
-        if (data_027e0480) {
+        if (lidClosed) {
             getWirelessLayer()->end();
             getWirelessLayer()->update();
-            data_027e0480 = 0;
+            lidClosed = 0;
         }
         if (PAD_DetectFold()) {
             if (data_020ffadc->unk_2B53) {
@@ -359,7 +372,7 @@ void NitroMain(void) {
                 data_020f363c->vf3();
                 if (Unk_020f5730_get()->func_0204382c() == 0) {
                     PM_GoSleepMode(PM_TRIGGER_COVER_OPEN | PM_TRIGGER_CARD, 0, 0);
-                    data_027e0480 = 0;
+                    lidClosed = 0;
                 }
             }
         } else if (!on) {
@@ -369,20 +382,20 @@ void NitroMain(void) {
                 on = FALSE;
             }
         }
-        u32 frames = data_027e048c;
-        data_027e048c = 0;
+        u32 frames = pendingFrames;
+        pendingFrames = 0;
         Unk_027e0504_get()->update();
-        Unk_020f35e0::getInstance()->vf1(frames);
-        if (Unk_020f35e0::getInstance()->vf3() && data_027e048c == 0) {
+        Application::getInstance()->runFrames(frames);
+        if (Application::getInstance()->vf3() && pendingFrames == 0) {
             OS_WaitVBlankIntr();
             getWirelessLayer()->update();
             func_0208a060(data_020ffadc);
         }
         Unk_020fc1b0_get()->func_0207beb0();
         data_020f5720->func_0207583c();
-        data_027e04a0->func_01ff897c();
+        graphicsManagerObject->func_01ff897c();
         func_0208a060(data_020ffadc);
-        data_027e088c->update();
-        data_027e0508->update();
+        worldSoundsObject->update();
+        soundSystemObject->update();
     }
 }

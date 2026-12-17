@@ -1,6 +1,6 @@
 // 0x02093890..0x02095320 (.text), 0x020e1490..0x020e1624 (.data), 0x020ffc58 (.bss): one translation unit, all ARM.
 //
-// RaceSetup (raceSetup, created by Unk_020f35e0::vf0): a list of 16-byte entries built for a race, the
+// RaceSetup (raceSetup, created by Application::start): a list of 16-byte entries built for a race, the
 // tables of names its getters index (the strings name what they hold: "sta"/"stadium"/"stadiumGrass", the times
 // of day, the difficulties, the medals), a shuffled order of the 90 tracks, and the reader of a track's "Track"
 // table. The functions come in the reverse of their order here, then the copies of std::vector's templates.
@@ -241,7 +241,7 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
     for (n = 0; n < 3; n++) {
         ok = FALSE;
         do {
-            r = (u32)data_020f35e0->unk_20.func_0205d2ac() % 13;
+            r = (u32)application->random.func_0205d2ac() % 13;
             if (r != x) {
                 ok = TRUE;
                 for (j = 0; j < n; j++) {
@@ -315,7 +315,7 @@ extern "C" void raceSetupNextShuffledTrack(RaceSetup* p) {
     for (n = 0; n < 3; n++) {
         ok = FALSE;
         do {
-            r = (u32)data_020f35e0->unk_20.func_0205d2ac() % 13;
+            r = (u32)application->random.func_0205d2ac() % 13;
             if (r != x) {
                 ok = TRUE;
                 for (j = 0; j < n; j++) {
@@ -346,7 +346,7 @@ extern "C" void raceSetupShuffleTracks(RaceSetup* p) {
     for (n = 0; n < 90; n++) {
         tmp[n] = n;
     }
-    Unk_0205d3d4 rng(data_020f35e0->unk_28);
+    Unk_0205d3d4 rng(application->updateCount);
     for (i = 0; i < 90; i++) {
         r = rng.func_0205d33c(0, 89 - i);
         j = 0;

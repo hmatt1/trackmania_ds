@@ -31,7 +31,7 @@ struct Unk_020def2c_T {
 #include "unk_020ded30.h"
 
 // The sound object (soundSystem is the same object through its interface).
-extern SoundSystem* data_027e0508;
+extern SoundSystem* soundSystemObject;
 
 // ---- the placed sounds ----
 
@@ -180,7 +180,9 @@ u16 data_027e00a4[65] = {
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right after
 // unk_02060e30's .dtcm.bss, where this object's would; NitroMain's other DTCM pointers stand with their classes'
 // files too (docs/2026-12-10_dtcm_notes.md).
-WorldSounds* data_027e088c;
+// EVIDENCE: NitroMain's pointer to the WorldSounds it creates (as the class; worldSounds is the same object as
+//   WorldSoundsBase); NitroMain calls its update every frame. Was data_027e088c.
+WorldSounds* worldSoundsObject;
 #include <nitro/dtcm_end.h>
 
 WorldSound::WorldSound() : minDistance(0), maxDistance(0), falloff(0), handle(0) {
@@ -217,7 +219,7 @@ static int compareHeardVolume(WorldSound* a, WorldSound* b) {
 }
 
 void WorldSounds::update() {
-    if (data_027e0508->paused == 0) {
+    if (soundSystemObject->paused == 0) {
         updateVolumes();
         sounds.func_02064440(1, compareHeardVolume);
         startAudible();
@@ -549,7 +551,7 @@ void WorldSounds::setPitch(u32 h, int pitch) {
     if (id.type == 3) {
         s32 slot = id.slot;
         if (slot < 64) {
-            data_027e0508->setPitch(sounds.nodes[slot].handle, pitch);
+            soundSystemObject->setPitch(sounds.nodes[slot].handle, pitch);
         }
     }
 }
@@ -572,5 +574,5 @@ void WorldSounds::stopAll(int fade) {
 }
 
 u32 WorldSounds::noHandle() {
-    return data_027e0508->noHandle();
+    return soundSystemObject->noHandle();
 }

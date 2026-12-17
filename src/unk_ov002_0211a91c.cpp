@@ -653,7 +653,7 @@ static inline void Unk_0212e5c0_netIcon(RaceHud* p, UiFactory* m) {
 void RaceHud::load() {
     UiFactory* m;
     Unk_Vec2 namePos;
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
     messages.create(0);
@@ -770,7 +770,7 @@ void RaceHud::load() {
 }
 
 void RaceHud::unload() {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     if (bottomBackground.ptr) {
         layer->func_02057a10(bottomBackground);
     }
@@ -864,7 +864,7 @@ void raceHudUpdateTrackName(RaceHud* p) {
 
 // EVIDENCE: makes backing ("HUD/Backing", data_ov002_0212d5f8) and its visual in layer 0. Was func_ov002_0211bb78.
 void raceHudCreateBacking(RaceHud* p) {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     p->backing = new HudBacking(data_ov002_0212d5f8);
     p->backing->showLaps = p->lapsShown;
     p->backing->showSplit = 0;
@@ -989,7 +989,7 @@ void func_ov002_0211b748(RaceHud* p) {
     }
     fx32 s = p->unk_708;
     fx32 h = (FX32_CONST(192) - s) / 2;
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     fx32 bottom = s + h - FX32_ONE;
     Layer* l = layer.ptr;
     l->viewportX1 = 0;

@@ -152,7 +152,7 @@ void ShopBlockListScreen::update(int arg) {
     case 1:
         func_020d0714().ptr->update();
         func_020d06f4().ptr->update();
-        if (data_020ffc44->unk_1D != 0) {
+        if (brightnessFade->fading != 0) {
             break;
         }
         if (func_020d0714().ptr->root.ptr->isAnyMoving()) {
@@ -169,10 +169,10 @@ void ShopBlockListScreen::update(int arg) {
             stateMachine->setNextState(nextScreen);
             break;
         case 1:
-            func_020935ac(1, nextScreen, 1);
+            switchMode(1, nextScreen, 1);
             break;
         case 2:
-            func_020935ac(0, nextScreen, 1);
+            switchMode(0, nextScreen, 1);
             break;
         }
         break;
@@ -211,7 +211,7 @@ void ShopBlockListScreen::enter(int arg) {
     VecFx32 dir;
     Unk_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_setLight(g, 2, &dir);
-    unk_F8 = data_020f35e0->func_0203dc64(0);
+    unk_F8 = application->getLayer(0);
     unk_F4 = 0;
     unk_108 = 0;
     unk_109 = 1;
@@ -227,7 +227,7 @@ void ShopBlockListScreen::enter(int arg) {
     eye.x = 0x519a;
     eye.y = 0x2b33;
     eye.z = 0;
-    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    Camera* cam = application->getLayer(0)->camera;
     cam->setFov(unk_128);
     Unk_lookAt(cam, &eye);
     const char* name = getEnvironmentShortNameOf(unk_E8);
@@ -310,10 +310,10 @@ static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name) {
 }
 
 void ShopBlockListScreen::func_020cfb40() {
-    if (unk_108 != 0 && data_020ffc44->unk_1D == 0) {
+    if (unk_108 != 0 && brightnessFade->fading == 0) {
         func_020cfce8(unk_EC);
         unk_108 = 0;
-        func_02091a58(data_020ffc44, 1, 1, 246);
+        brightnessFadeToNormal(brightnessFade, 1, 1, 246);
     }
     MtxFx43 m;
     fx32 a = unk_12C;
@@ -342,7 +342,7 @@ void ShopBlockListScreen::onSelectionChanged(int i) {
     int id = unk_EC;
     unk_EC = id;
     if (unk_109 == 0) {
-        func_02091954(data_020ffc44, 0x1000, 0, 1, 1, 246, 246);
+        brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 246, 246);
         unk_108 = 1;
     } else {
         func_020cfce8(id);

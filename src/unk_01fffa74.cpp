@@ -193,7 +193,7 @@ static inline Unk_01fffa74_Player* Unk_01fffa74_player(Unk_01fffa74_Players* pla
 //   every player's update), the camera (cameraManagerUpdate) and the HUD. Was func_01fffa74.
 extern "C" void updateRace(RaceTrack* p, int arg) {
     if (p->loadError != 0) {
-        func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+        brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         func_02097604(p->loadError, 0, 5, 0);
         stateMachine->setNextState(0x55);
         audioManager->unk_2C[1] = 1;

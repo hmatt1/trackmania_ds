@@ -22,7 +22,7 @@
 #include "unk_02047bfc.h"
 #include "unk_02077d68.h"
 
-extern "C" GraphicsManager* data_027e04a0;
+extern "C" GraphicsManager* graphicsManagerObject;
 
 struct Visual2dSpriteContextFast;
 
@@ -200,7 +200,7 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
     p->height = h;
     p->widthTiles = w >> 3;
     p->heightTiles = h >> 3;
-    GraphicsManager* gm = data_027e04a0;
+    GraphicsManager* gm = graphicsManagerObject;
     if (bg <= 3) {
         p->screenVram = (u8*)(HW_BG_VRAM + p->screenBase * 0x800);
         p->offsetReg = (u32*)&reg_G2_BG0OFS + bg;
@@ -260,7 +260,7 @@ void func_02089244(Visual2dTileMapContextAffine* p) {
         return;
     }
     Visual2dMap* e = p->element;
-    data_027e04a0->func_0204ae04((u32)p);
+    graphicsManagerObject->func_0204ae04((u32)p);
     e->unk_6D_5 = e->unk_10;
 }
 
@@ -280,7 +280,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
             GXS_SetVisiblePlane(1 << (bg - 4) | GXS_GetVisiblePlane());
         }
         u16* pal = p->palette->unk_18->unk_0C;
-        Unk_0207841c* s = data_027e04a0->func_0204abf0(p->subScreen);
+        Unk_0207841c* s = graphicsManagerObject->func_0204abf0(p->subScreen);
         DC_FlushRange(pal, 0x200);
         MI_DmaCopy16(3, pal, s->unk_108, 0x200);
         Unk_02047bfc_V a;

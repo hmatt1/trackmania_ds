@@ -1,7 +1,7 @@
 // 0x02092e38..0x02093408 (.text), 0x020e1450..0x020e146c (.data): one translation unit. All of it is ARM code. Its
 // .bss is empty in the ROM (0x020ffc54): its copies of three tag tables' s_instance are dropped by the link.
 //
-// Unk_02093408, the first of the three objects behind Unk_02091eb0's interface (src/unk_02091d48.cpp, its vtable in
+// FrontEndMode, the first of the three objects behind GameModes's interface (src/unk_02091d48.cpp, its vtable in
 // src/unk_02091efc.cpp). Its vf0 sets the screens and the sound up from the save tables' record and creates two of
 // overlay 2's singletons and VehicleAndTrackNames (vehicleAndTrackNames); its vf1 deletes them, releases the 11th resource table's
 // entries and empties three tag tables. The functions come in the reverse of their order here.
@@ -89,32 +89,35 @@ void raceSetupReset(RaceSetup* p);
 // Rumble (data_020ffc48) is used while this is set (src/unk_02091efc.cpp has its own).
 u8 data_020e1450 = 1;
 
-// The interface of Unk_02091eb0's objects (src/unk_02091efc.cpp).
-struct Unk_02091eb0_Elem {
+// The interface of GameModes's objects (src/unk_02091efc.cpp).
+struct GameMode {
     u32 unk_04;
 
-    Unk_02091eb0_Elem(u32 n) : unk_04(n) {}
+    GameMode(u32 n) : unk_04(n) {}
     virtual void vf0() = 0;
     virtual void vf1() = 0;
-    virtual ~Unk_02091eb0_Elem() {}
+    virtual ~GameMode() {}
 };
 
-struct Unk_02093408 : Unk_02091eb0_Elem {
-    Unk_02093408();
+// EVIDENCE: mode 0 of GameModes: vf0 loads overlay 3 (application->switchToOverlay3, where the front end's screens
+//   are), the front end's texts (textTableLoad 1), menu sounds and states (stateMachine->loadAll(1)) and creates
+//   menuState; vf1 deletes them. Was Unk_02093408.
+struct FrontEndMode : GameMode {
+    FrontEndMode();
     virtual void vf0();
     virtual void vf1();
     // REVISIT: inline only for the order of its copies (as Unk_02092da0's in src/unk_02091efc.cpp).
-    virtual ~Unk_02093408() {}
+    virtual ~FrontEndMode() {}
 };
 
-Unk_02093408::Unk_02093408() : Unk_02091eb0_Elem(0) {}
+FrontEndMode::FrontEndMode() : GameMode(0) {}
 
-void Unk_02093408::vf0() {
+void FrontEndMode::vf0() {
     GraphicsManagerBase* g;
     SaveTables* tables;
     Unk_02093194_Rec* rec;
-    data_020f35e0->func_0203e0a8();
-    data_020f35e0->unk_44 = 0;
+    application->switchToOverlay3();
+    application->unk_44 = 0;
     g = graphicsManager;
     g->vf2(4);
     g->vf25(0);
@@ -159,7 +162,7 @@ void Unk_02093408::vf0() {
     networkGame->inNetworkGame = 0;
 }
 
-void Unk_02093408::vf1() {
+void FrontEndMode::vf1() {
     delete backgroundFader;
     backgroundFader = 0;
     delete vehicleAndTrackNames;
@@ -169,7 +172,7 @@ void Unk_02093408::vf1() {
     menuState = 0;
     textTableUnload(textTable);
     audioManagerUnloadSounds(audioManager);
-    data_020f35e0->func_0203e970();
+    application->releaseLayers();
     ResourceTable<ScriptTable>::func_releaseAll_b();
     graphicsManager->releaseAllModels();
     graphicsManager->releaseAllAnims();
@@ -181,5 +184,5 @@ void Unk_02093408::vf1() {
     if (data_020e1450) {
         data_020ffc48->vf1();
     }
-    data_020f35e0->func_0203e490(TRUE, 0, 0);
+    application->setLayers(TRUE, 0, 0);
 }

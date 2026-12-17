@@ -199,7 +199,7 @@ void VehicleSelectScreen::enter(int arg) {
     showBackground(backgroundFader, &backgroundFader->unk_1C,
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectTopBG"), 6);
     UiSpriteTable* p = uiSpriteTable;
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     unk_70 = new Menu(layer, 0);
     unk_74 = new Menu(layer, 1);
     Unk_Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");
@@ -256,7 +256,7 @@ void VehicleSelectScreen::update(int arg) {
     CarViewerScreen::update(arg);
     Progression* s = progression;
     if (!unk_98) {
-        if (!data_020ffc44->unk_1D) {
+        if (!brightnessFade->fading) {
             unk_99 = 0;
         }
         s32 key = unk_70->update();
@@ -304,7 +304,7 @@ void VehicleSelectScreen::update(int arg) {
                     func_020af874(Unk_ov003_0210f504_rec(), i, unk_8C[i]);
                 }
             case 1000:
-                if (!data_020ffc44->unk_1D) {
+                if (!brightnessFade->fading) {
                     unk_9C = 0x87;
                     unk_98 = 1;
                     func_0210de8c(FALSE);
@@ -361,7 +361,7 @@ void VehicleSelectScreen::vf8() {
 }
 
 void VehicleSelectScreen::func_0210e5d0() {
-    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    Camera* cam = application->getLayer(0)->camera;
     VecFx32 eye;
     eye.x = 0x519a;
     eye.y = 0;

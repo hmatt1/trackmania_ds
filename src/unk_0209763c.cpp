@@ -28,7 +28,7 @@ extern SoundSystemBase* soundSystem;
 struct Unk_02097e6c : GameState {
     s32 unk_10;  // the object to switch to when done
     s32 unk_14;  // the job: 0..5
-    s32 unk_18;  // 3: switch with setNextState, else func_020935ac(unk_18, unk_10, 1)
+    s32 unk_18;  // 3: switch with setNextState, else switchMode(unk_18, unk_10, 1)
     s32 unk_1C;
     s32 unk_20;  // the state
     s32 unk_24;  // frames in the state
@@ -57,8 +57,8 @@ void Unk_02097e6c::enter(int arg) {
     unk_35 = graphicsManager->vf5();
     data_020f362c->vf5(1);
     SaveTables* tables = saveTables;
-    Unk_0203fb84_T<Layer> a = data_020f35e0->func_0203dc64(0);
-    Unk_0203fb84_T<Layer> b = data_020f35e0->func_0203dc64(1);
+    Unk_0203fb84_T<Layer> a = application->getLayer(0);
+    Unk_0203fb84_T<Layer> b = application->getLayer(1);
     unk_34 = a->unk_2C;
     a->unk_2C = 0;
     if (b) {
@@ -109,9 +109,9 @@ void Unk_02097e6c::update(int arg) {
             unk_2C->addNode(makeTextByName(uiFactory, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
         }
         if (unk_14 != 4) {
-            data_020f35e0->func_0203e19c(TRUE, 6, 1);
+            application->showLoadingScreen(TRUE, 6, 1);
         }
-        func_020919fc(data_020ffc44, 0, 0x3f, 0x3f, 0xf6);
+        brightnessFadeTo(brightnessFade, 0, 0x3f, 0x3f, 0xf6);
         unk_24 = 0;
         unk_20 = 1;
         unk_28 = 0;
@@ -160,10 +160,10 @@ void Unk_02097e6c::update(int arg) {
         return;
     case 3: {
         if (unk_14 != 4 && unk_14 != 5) {
-            data_020f35e0->func_0203e19c(FALSE, 0, 1);
+            application->showLoadingScreen(FALSE, 0, 1);
         }
         if (unk_28 == 0) {
-            func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+            brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             unk_20 = 6;
             return;
         }
@@ -180,7 +180,7 @@ void Unk_02097e6c::update(int arg) {
             break;
         }
         data_020f362c->vf5(0);
-        func_02091a58(data_020ffc44, 0x10, 0x10, 0xf6);
+        brightnessFadeToNormal(brightnessFade, 0x10, 0x10, 0xf6);
         UiFactory* fonts = uiFactory;
         unk_2C = new Menu(unk_30, 1);
         unk_2C->addNode(makeTextByName(fonts, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
@@ -201,13 +201,13 @@ void Unk_02097e6c::update(int arg) {
         }
         return;
     case 6:
-        if (data_020ffc44->unk_1D) {
+        if (brightnessFade->fading) {
             return;
         }
         if (unk_18 == 3) {
             stateMachine->setNextState(unk_10);
         } else {
-            func_020935ac(unk_18, unk_10, 1);
+            switchMode(unk_18, unk_10, 1);
         }
         return;
     }
@@ -218,8 +218,8 @@ void Unk_02097e6c::leave(int arg) {
     unk_2C = 0;
     unk_30 = 0;
     graphicsManager->vf4(unk_35);
-    Unk_0203fb84_T<Layer> a = data_020f35e0->func_0203dc64(0);
-    Unk_0203fb84_T<Layer> b = data_020f35e0->func_0203dc64(1);
+    Unk_0203fb84_T<Layer> a = application->getLayer(0);
+    Unk_0203fb84_T<Layer> b = application->getLayer(1);
     a->unk_2C = unk_34;
     if (b) {
         b->unk_2C = unk_34;

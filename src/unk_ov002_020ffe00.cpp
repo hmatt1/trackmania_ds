@@ -145,7 +145,7 @@ struct PauseScreen : MenuScreen {
             stateMachine->getState(prevScreen)->leave(5);
         }
         audioManager->unk_2C[1] = 1;
-        func_020935ac(0, next, 1);
+        switchMode(0, next, 1);
     }
 
     // FALSE while another player's pause is still on (a network race).
@@ -244,7 +244,7 @@ void PauseScreen::updateScreen(int arg) {
             goTo(prevScreen, 0, 0, 0, 1);
         }
         if (!networkLink->isConnected()) {
-            func_02091a18(data_020ffc44, 63, 63, 246);
+            brightnessFadeToWhite(brightnessFade, 63, 63, 246);
             audioManagerFadeOutAll(audioManager, 0xc00);
             networkLost = 1;
         }
@@ -253,14 +253,14 @@ void PauseScreen::updateScreen(int arg) {
         check = TRUE;
     }
     if (networkLost) {
-        if (!data_020ffc44->unk_1D) {
+        if (!brightnessFade->fading) {
             NetworkGame* g = networkGame;
             g->unk_B3 = 0;
             g->downloadPlay = 0;
             g->inNetworkGame = 0;
             networkLink->end(0);
             audioManager->unk_2C[1] = 1;
-            func_020935ac(0, 60, 1);
+            switchMode(0, 60, 1);
         }
         return;
     }
@@ -496,7 +496,7 @@ void PauseScreen::runConfirmedItem(u32 i) {
     case 3:
         if (i == 2) {
             audioManager->unk_2C[1] = 1;
-            func_020935ac(1, 0x59, 1);
+            switchMode(1, 0x59, 1);
         }
         if (i == 3) {
             exitPause(5);
@@ -523,7 +523,7 @@ void PauseScreen::resumeRace() {
     if (func_020b9428().ptr) {
         func_020b9428().ptr->removeAllNodes();
     }
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     RaceHud* r = raceHud;
     if (topWasShown) {
         raceHudShowTop(r);
@@ -559,7 +559,7 @@ void PauseScreen::restartRace() {
     if (mode != 6) {
         func_ov002_02115bac(raceTrack);
     }
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     RaceHud* r = raceHud;
     if (topWasShown) {
         raceHudShowTop(r);

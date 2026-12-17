@@ -10,7 +10,7 @@
 #include <nitro/code32.h>
 
 extern "C" {
-extern fx32 data_020f3638;
+extern fx32 frameTime;
 }
 
 struct Unk_ov002_021236e0_Vec {
@@ -93,8 +93,8 @@ extern "C" void particleSimUpdate(Unk_ov002_021236e0_Sim* sim, const VecFx32* ca
         fx32 prevY = phys.pos.y;
         if (vis.active != 0 && (phys.flags & 1)) {
             phys.acc.y += -4095;
-            phys.vel += phys.acc * data_020f3638;
-            phys.pos += phys.vel * data_020f3638;
+            phys.vel += phys.acc * frameTime;
+            phys.pos += phys.vel * frameTime;
             if (prevY > phys.pos.y) {
                 phys.flags |= 2;
             }

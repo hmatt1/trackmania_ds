@@ -1,7 +1,7 @@
 // 0x020cdb94..0x020cde64 (.text), 0x020e4c68..0x020e4c9c (.data): one translation unit, Thumb code.
 //
 // CountdownDisplay: one sprite (Visual2dSprite) of the cell "HUD/cell/HUD_Small", only used by overlay 2's code.
-// create makes it and adds it to the first layer (data_020f35e0's), destroy takes it out and lets go
+// create makes it and adds it to the first layer (application's), destroy takes it out and lets go
 // of it. update sets its frame (10 to 13) from the race clock's time (raceHud->raceTime, 0x150) when the
 // clock's byte at 0x174 is set. The functions come out in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -64,7 +64,7 @@ CountdownDisplay::~CountdownDisplay() {}
 void CountdownDisplay::create(BOOL b) {
     H cell(data_020e4c68);
     H palette(data_020e4c6c);
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first); b ? 1 : 0 and every if/else put 1 first.
     int flag;
     switch (b) {
@@ -83,7 +83,7 @@ void CountdownDisplay::create(BOOL b) {
 }
 
 void CountdownDisplay::destroy() {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     layer->func_02057a10(sprite.ptr);
     sprite = (Visual2dSprite*)0;
 }

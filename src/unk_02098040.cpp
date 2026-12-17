@@ -12,7 +12,7 @@
 
 #include "unk_02097eb0.h"
 
-extern fx32 data_020f3638;
+extern fx32 frameTime;
 extern "C" void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
 #include <nitro/code32.h>
@@ -87,9 +87,9 @@ void SpringCamera::update(const CameraTarget* target, const VecFx32* vel, int fl
     Unk_020738a0_Vec force = (target->position - lookAt) * FX32_CONST(450);
     damping *= FX32_CONST(20);
     force -= damping;
-    force *= data_020f3638;
+    force *= frameTime;
     velocity += force;
-    lookAt += velocity * data_020f3638;
+    lookAt += velocity * frameTime;
     Unk_020738a0_Vec up(0, FX32_ONE, 0);
     func_01ff9748(&matrix, &position, &lookAt, &up);
 }

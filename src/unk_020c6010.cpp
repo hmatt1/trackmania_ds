@@ -144,7 +144,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
     fx32 step;
     UiFactory* fonts;
     fonts = Unk_020c6010_fonts();
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
     shown = 1;
@@ -215,7 +215,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
 }
 
 void NetworkPanel::destroy() {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     topTree = 0;
     bottomTree = 0;
     for (int i = 0; i < 4; i++) {

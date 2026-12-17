@@ -83,17 +83,18 @@ struct Unk_01fff43c_Item {
 };
 struct CameraManager;
 
-struct Unk_020f35e0_View {
+// A view of Application (src/unk_0203df5c.h). Was Unk_020f35e0_View.
+struct ApplicationView {
     u8 unk_00[0x20];
-    Unk_0205d338 unk_20;  // a random number generator
+    Unk_0205d338 random;  // EVIDENCE: see src/unk_0203df5c.h. Was unk_20.
 };
 
 extern "C" {
 extern CarAudio* carAudio;
 extern Unk_01fff43c_Players* playerManager;
 extern Unk_020a79ac* data_020ffca4;
-extern Unk_020f35e0_View* data_020f35e0;
-extern fx32 data_020f3638;  // the frame time
+extern ApplicationView* application;
+extern fx32 frameTime;  // the frame time
 extern CameraManager* cameraManager;
 
 s32 _Z15getWheelSurfaceP10CarPhysicsi(CarPhysics* p, int i);
@@ -197,13 +198,13 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
             Unk_020738a0_Vec n(V3(p->unk_B4->velocityX));
             n.normalize();
             Unk_01fff43c_Vec dv = (*(Unk_01fff43c_Vec*)&p->unk_B4->unk_148 - p->unk_B4->matrix.row3) * 0x5000;
-            s32 r = data_020f35e0->unk_20.func_0205d2ac() & 3;
+            s32 r = application->random.func_0205d2ac() & 3;
             func_ov002_02116ffc(o, r, &dv, p->unk_A0, u.dot(n));
             p->unk_CC = 0x800;
         }
     }
     if (p->unk_CC > 0) {
-        p->unk_CC -= data_020f3638;
+        p->unk_CC -= frameTime;
     }
     CameraManager* items = cameraManager;
     if (p->unk_B4 != 0 && p->unk_B4->onLoopDeLoop && !p->unk_EC) {
@@ -214,7 +215,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
         p->unk_EC = 1;
         p->unk_F0 = 0x333;
     } else if (p->unk_EC && !p->unk_B4->onLoopDeLoop) {
-        p->unk_F0 -= data_020f3638;
+        p->unk_F0 -= frameTime;
         if (p->unk_F0 < 0) {
             p->unk_EC = 0;
             cameraManagerSetSwitchEnabled(items, 1);

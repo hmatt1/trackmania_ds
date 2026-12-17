@@ -475,7 +475,7 @@ void CarPhysics::applyFrictionAndGravity() {
     velocityZ += FX_Mul(g.z, 0x44);
 }
 
-extern "C" fx32 data_020f3638;  // the frame time
+extern "C" fx32 frameTime;  // the frame time
 
 // 0x020a3fe4, OK (step 5 of update): steering and the move. On the ground, the steering spins the body about
 // row 1 (by the speed forwardSpeed and a factor going from the slow to the fast steering of the surface numbers as the
@@ -516,7 +516,7 @@ void CarPhysics::steerAndMove() {
         angularVelocityY -= w.y;
         angularVelocityZ -= w.z;
     }
-    fx32 d = MATH_ABS(FX_Mul(sideSpeed, data_020f3638));
+    fx32 d = MATH_ABS(FX_Mul(sideSpeed, frameTime));
     fx32 h = FX32_ONE - MATH_ABS(steering);
     if (h < 0xe66) {
         driftEnergy += FX_Mul(d, MATH_ABS(steering));

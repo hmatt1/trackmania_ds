@@ -19,7 +19,7 @@ struct Unk_02042858 : GameState {
 
 // EVIDENCE: StateMachine: owns the 0x99 GameStates (createStates makes them, addState files each by its index), keeps
 //   the current one and the one chosen next, and switches between them: updateCurrent (0x02042954) runs once per
-//   elapsed frame from the main loop (Unk_020f35e0::vf1), calls current->leave(next), next->enter(previous), then
+//   elapsed frame from the main loop (Application::runFrames), calls current->leave(next), next->enter(previous), then
 //   current->update(frames). Was Unk_02042aa4.
 struct StateMachine {
     StateMachine();

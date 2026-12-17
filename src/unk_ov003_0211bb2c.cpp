@@ -3,7 +3,7 @@
 // FrontEndEntryState, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from GameState
 // directly. Its vf3 runs when it is entered: from 2 it applies the language chosen (the texts' textTableSetLanguage), then,
 // while the language shown differs from the language read (textTable's language and loadedLanguage), it calls
-// func_020935ac(0, 1, 1), else it goes on to 0x90 (or back to 7 when textTableHasConsoleLanguage says no); from 7 the same test;
+// switchMode(0, 1, 1), else it goes on to 0x90 (or back to 7 when textTableHasConsoleLanguage says no); from 7 the same test;
 // from 0x23 (and from 0x91, which sets unk_0E) it takes both of the cross-fader's backgrounds off and calls
 // func_0209763c(5, 1, 1, 3). The functions come in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211bb2c_notes.md. Names are placeholders except where the code shows what a thing
@@ -71,14 +71,14 @@ void FrontEndEntryState::enter(int arg) {
         }
         textTableSetLanguage(t, textTableDefaultLanguage(t));
         if (t->language != t->loadedLanguage) {
-            func_020935ac(0, 1, 1);
+            switchMode(0, 1, 1);
             return;
         }
         stateMachine->setNextState(0x90);
     } else if (arg == 7) {
         TextTable* t = textTable;
         if (t->language != t->loadedLanguage) {
-            func_020935ac(0, 1, 1);
+            switchMode(0, 1, 1);
             return;
         }
         stateMachine->setNextState(0x90);
@@ -93,7 +93,7 @@ void FrontEndEntryState::enter(int arg) {
         unk_0E = 1;
         TextTable* t = textTable;
         if (t->language != t->loadedLanguage) {
-            func_020935ac(0, 1, 1);
+            switchMode(0, 1, 1);
             return;
         }
         Unk_ov003_0211bb2c_clear();

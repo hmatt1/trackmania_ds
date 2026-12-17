@@ -153,7 +153,7 @@ extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const ch
         }
     }
     if (out != NULL) {
-        data_020f35e0->func_0203dc64(0)->func_020578f0();
+        application->getLayer(0)->func_020578f0();
     }
 }
 
@@ -292,7 +292,7 @@ extern "C" void trackLoaderUnpack(TrackLoader* self, TrackInfo* rec, const u8* b
         out->push_back((u32)piece);
     }
 
-    data_020f35e0->func_0203dc64(0)->func_020578f0();
+    application->getLayer(0)->func_020578f0();
 }
 
 // EVIDENCE: reads the TrackInfo part of a packed track (the fields trackLoaderPack writes, in order). Was

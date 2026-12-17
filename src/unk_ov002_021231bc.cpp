@@ -46,7 +46,7 @@ ParticleManager::ParticleManager() {
 }
 
 ParticleManager::~ParticleManager() {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     for (std::vector<Unk_ov002_0212e670_Elem>::iterator it = unk_04.begin(); it != unk_04.end(); ++it) {
         Unk_ov002_0212e670_Elem& e = *it;
         layer->func_02057a10(e.unk_04);
@@ -59,7 +59,7 @@ ParticleManager::~ParticleManager() {
 // EVIDENCE: the frame code (src/unk_01fffa74.cpp) calls it on particleManager: each simulation gets
 //   particleSimUpdate with the camera's position and its element is moved there. Was func_ov002_021231bc.
 extern "C" void particleManagerUpdate(ParticleManager* self) {
-    const VecFx32* camPos = (const VecFx32*)&data_020f35e0->func_0203dc64(0)->camera->matrix.m[3];
+    const VecFx32* camPos = (const VecFx32*)&application->getLayer(0)->camera->matrix.m[3];
     for (std::vector<Unk_ov002_0212e670_Elem>::iterator it = self->unk_04.begin(); it != self->unk_04.end(); ++it) {
         if (it->unk_00.ptr != 0) {
             particleSimUpdate(it->unk_00.ptr, camPos);

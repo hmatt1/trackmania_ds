@@ -384,7 +384,7 @@ TrackPiece::~TrackPiece() {
             pillars[i] = 0;
         }
     }
-    Layer* layer = data_020f35e0->func_0203dc64(1);
+    Layer* layer = application->getLayer(1);
     if (lowModel.ptr != 0) {
         layer->func_02057a10(lowModel.ptr);
     }
@@ -640,7 +640,7 @@ static inline GraphicsManagerBase* Unk_0210a098_gfx() {
 // EVIDENCE: replaces model (and lowModel) by new visuals of key / lowModelPath, turned by rotation. Was
 //   func_ov002_0210859c.
 extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& key) {
-    Layer* layer = data_020f35e0->func_0203dc64(1);
+    Layer* layer = application->getLayer(1);
     if (e->model.ptr != 0) {
         layer->func_02057a10(e->model.ptr);
         e->model = 0;
@@ -956,7 +956,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             setModel(e->arrow.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arrow.ptr->unk_08 = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
-            data_020f35e0->func_0203dc64(1)->func_02057ba4(e->arrow.ptr);
+            application->getLayer(1)->func_02057ba4(e->arrow.ptr);
         }
 
         Unk_0210a098_rotY(&mtx, s_unk_0212b664[e->rotation]);
@@ -1008,7 +1008,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             setModel(e->arch.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arch.ptr->unk_08 = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
-            data_020f35e0->func_0203dc64(1)->func_02057ba4(e->arch.ptr);
+            application->getLayer(1)->func_02057ba4(e->arch.ptr);
         }
 
         // REVISIT: local angle + Unk_0210a098_MtxBox match ROM's r6=m, r7=cfg, r8=neg/cos, r9=rad, sl=neg2.

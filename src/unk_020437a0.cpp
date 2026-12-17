@@ -1,20 +1,20 @@
-// 0x020437a0..0x02043858 (.text), 0x020dd388..0x020dd390 (.data), 0x020f3638..0x020f3640 (.bss, data_020f3638,
+// 0x020437a0..0x02043858 (.text), 0x020dd388..0x020dd390 (.data), 0x020f3638..0x020f3640 (.bss, frameTime,
 // data_020f363c), __sinit
 // 0x020d37b0 (.ctor 0x020db5ec): one translation unit, Thumb with an ARM region (at the end, so the __sinit is ARM).
 //
 // Four small functions and two globals other objects read (func_020a5024 and the static initializer read
-// data_020dd388; overlay 3 and the static initializer data_020dd38c). 0x0204382c and 0x02043830 are in vtables of
+// data_020dd388; overlay 3 and the static initializer refreshRate). 0x0204382c and 0x02043830 are in vtables of
 // classes whose other functions are elsewhere (0x020de6e8, 0x020def80): members of those classes defined here.
 // The object's functions come in the reverse of their order here.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_const.h>
 #include <nitro/fx/fx_cp.h>
 
-extern s32 data_027e0484;
-extern s32 data_027e0494;
-extern s32 data_027e0498;
+extern s32 loadingAnimSize;
+extern s32 loadingAnimFrames;
+extern s32 loadingAnimDest;
 
 struct Unk_0204382c {
     u8 unk_00[8];
@@ -45,18 +45,24 @@ extern "C" {
 Unk_020f363c* data_020f363c;
 }
 
-extern s32 data_020dd38c;
-// The frame time (1 / data_020dd38c, the refresh rate in fx32), set by the file's __sinit (0x020d37b0).
+extern s32 refreshRate;
+// EVIDENCE: the frame time: 1 / refreshRate, set by the file's __sinit (0x020d37b0); the timers and the physics add
+//   or take it (or a multiple) once a frame (timeLeft, delays, speed * frameTime). Was data_020f3638.
 // REVISIT: defined before the two .data globals only because that keeps them in the ROM's order (the size sort:
-// defined after them, data_020dd38c comes first).
-fx32 data_020f3638 = FX_Inv(data_020dd38c);
+// defined after them, refreshRate comes first).
+fx32 frameTime = FX_Inv(refreshRate);
 s32 data_020dd388 = 0x3c;
-s32 data_020dd38c = 0x3bd38;
+// EVIDENCE: the display's refresh rate in fx32 (0x3bd38: 59.83 Hz, the DS's); frameTime is its inverse, and the
+//   car's velocity is its position change times it. Was data_020dd38c.
+s32 refreshRate = 0x3bd38;
 
-void func_0204383c(s32 a, s32 b, s32 c) {
-    data_027e0498 = b;
-    data_027e0484 = c;
-    data_027e0494 = a;
+// EVIDENCE: sets the source, destination and size of the loading animation's DMA that vblankHandler runs
+//   (src/unk_02003000.cpp); GraphicsManager::vf50 calls it with the loading sprites, (0, 0, 0) to stop.
+//   Was func_0204383c.
+void setLoadingAnimDma(s32 a, s32 b, s32 c) {
+    loadingAnimDest = b;
+    loadingAnimSize = c;
+    loadingAnimFrames = a;
 }
 
 u32 WirelessLayer::getState() {
@@ -70,7 +76,7 @@ u8 Unk_0204382c::func_0204382c() {
 #include <nitro/code32.h>
 
 void Unk_020437a0::func_020437a0(u32 a) {
-    fx32 v = FX_Mul((fx32)((double)(a * FX32_ONE) + 0.5), data_020f3638);
+    fx32 v = FX_Mul((fx32)((double)(a * FX32_ONE) + 0.5), frameTime);
     if (unk_04) {
         unk_00 -= v;
         if (unk_00 < 0) {

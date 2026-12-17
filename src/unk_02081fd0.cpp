@@ -22,7 +22,7 @@
 #include "unk_020dd5b8.h"
 
 extern "C" {
-extern GraphicsManager* data_027e04a0;
+extern GraphicsManager* graphicsManagerObject;
 extern u32 data_027e089c;
 extern u32 data_027e08a0;
 }
@@ -414,8 +414,8 @@ void Visual2dSpriteContextFast::allocVram(u32 n) {
     SDK_ASSERT(sprite);
     SDK_ASSERT(sprite);
     screen = sprite->screen;
-    unk_24 = data_027e04a0->func_0204abd0(screen);
-    unk_28 = data_027e04a0->func_0204abe0(screen);
+    unk_24 = graphicsManagerObject->func_0204abd0(screen);
+    unk_28 = graphicsManagerObject->func_0204abe0(screen);
     if (n == 0) {
         n = cells->unk_14;
     }

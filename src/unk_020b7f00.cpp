@@ -39,7 +39,7 @@ RetriesPanel::~RetriesPanel() {
 
 void RetriesPanel::create(int mode) {
     UiFactory* fonts = uiFactory;
-    Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> unused = application->getLayer(0);
     // REVISIT: the condition as a select into a bool: the ROM computes it (0/1 in r0) before the ternary's
     // temporaries' flags are cleared; `mode == 1` written in the ternary or in a plain bool is tested after them.
     bool second = mode == 1 ? true : false;

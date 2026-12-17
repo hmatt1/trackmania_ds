@@ -78,7 +78,7 @@ CreditsScreen::~CreditsScreen() {}
 
 void CreditsScreen::update(int arg) {
     if (unk_88 != 0) {
-        if (data_020ffc44->unk_1D == 0) {
+        if (brightnessFade->fading == 0) {
             StateMachine* m = stateMachine;
             m->setNextState(backScreen());
             unk_88 = 0;
@@ -117,6 +117,6 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
 }
 
 void CreditsScreen::onScrolledToEnd() {
-    func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
     unk_88 = 1;
 }

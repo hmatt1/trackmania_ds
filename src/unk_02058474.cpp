@@ -20,7 +20,7 @@
 #include "unk_020f5720.h"
 
 extern "C" Unk_0205ca80* data_020f572c;
-extern "C" GraphicsManager* data_027e04a0;
+extern "C" GraphicsManager* graphicsManagerObject;
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h) and the base's slots, as in src/unk_02055e14.cpp
 // (vf0 is src/unk_02054d08.cpp's explicit specialization for this tag).
@@ -254,7 +254,7 @@ void PvsData::func_02058484() {
     }
     bool none = true;
     u32 cnt = unk_14.size();
-    const VecFx32& c = *(const VecFx32*)((Camera*)data_027e04a0->unk_008)->matrix.m[3];
+    const VecFx32& c = *(const VecFx32*)((Camera*)graphicsManagerObject->unk_008)->matrix.m[3];
     fx32 x = c.x;
     fx32 y = c.y;
     fx32 z = c.z;

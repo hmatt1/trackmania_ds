@@ -65,7 +65,7 @@ typedef BOOL (NetworkGame::*NetworkMessageHandler)(void* msg, u32 from);
 //   one), the four players' last states sent and received as messages 4 and 5 over networkLink, the host's settings
 //   (message 2), the chosen tracks and the points; NetworkRace (state 0x27) runs receiveMessages/sendUpdate around
 //   updateRace each frame; the lobby (NetworkLobbyScreen) sets inNetworkGame and downloadPlay. Made by
-//   Unk_020f35e0::vf0. Was Unk_020f3618.
+//   Application::start. Was Unk_020f3618.
 struct NetworkGame {
     std::vector<NetworkPlayerName> names;  // EVIDENCE: getPlayerName/setPlayerName; the HUD and result screens show them. Was unk_00.
     u32 localPlayer;  // EVIDENCE: this console's player index (getLocalPlayer; the lobby sets it from wirelessLayer->getLocalPlayer()). Was unk_0C.

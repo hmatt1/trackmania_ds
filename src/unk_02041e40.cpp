@@ -11,7 +11,7 @@
 
 #include "unk_02042600.h"
 
-// The save tables, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
+// The save tables, made by Application::start (src/unk_0203df5c.cpp).
 // EVIDENCE: saveTables: the one SaveTables. Was data_020f361c.
 SaveTables* saveTables;
 

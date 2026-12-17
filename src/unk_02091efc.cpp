@@ -1,7 +1,7 @@
 // 0x02091efc..0x02092e38 (.text), 0x020e13c0..0x020e1450 (.data): one translation unit. All of it is ARM code. Its
 // .bss is empty in the ROM (0x020ffc54): its copies of three tag tables' s_instance are dropped by the link.
 //
-// Unk_02092da0, one of the three objects behind Unk_02091eb0's interface (src/unk_02091d48.cpp). Its vf0 creates
+// Unk_02092da0, one of the three objects behind GameModes's interface (src/unk_02091d48.cpp). Its vf0 creates
 // the singletons of a mode (most of them overlay 2's objects), sets them up from raceSetup's list and the save
 // tables' record, and starts the screen fade; its vf1 deletes them again and clears three tag tables. The functions
 // come in the reverse of their order here, then the interface's destructor copies and the list's at().
@@ -242,20 +242,20 @@ static inline void clearPieces(TrackPieceCatalog* p) {
 // Rumble (data_020ffc48) is used while this is set.
 u8 data_020e13c0 = 1;
 
-// The interface of Unk_02091eb0's objects (src/unk_02091d48.cpp declares only its first two functions; its vtable
+// The interface of GameModes's objects (src/unk_02091d48.cpp declares only its first two functions; its vtable
 // 0x020e13dc and destructor copies are this object's, the first in link order).
 // REVISIT: a shared header for the interface and its three classes would replace the two partial declarations.
 // unk_04: the object's number in that list (this one 1; 0x02093408's 0, 0x0209d574's 2).
-struct Unk_02091eb0_Elem {
+struct GameMode {
     u32 unk_04;
 
-    Unk_02091eb0_Elem(u32 n) : unk_04(n) {}
+    GameMode(u32 n) : unk_04(n) {}
     virtual void vf0() = 0;
     virtual void vf1() = 0;
-    virtual ~Unk_02091eb0_Elem() {}
+    virtual ~GameMode() {}
 };
 
-struct Unk_02092da0 : Unk_02091eb0_Elem {
+struct Unk_02092da0 : GameMode {
     Unk_02092da0();
     virtual void vf0();
     virtual void vf1();
@@ -264,7 +264,7 @@ struct Unk_02092da0 : Unk_02091eb0_Elem {
     virtual ~Unk_02092da0() {}
 };
 
-Unk_02092da0::Unk_02092da0() : Unk_02091eb0_Elem(1) {}
+Unk_02092da0::Unk_02092da0() : GameMode(1) {}
 
 void Unk_02092da0::vf0() {
     s32 last;
@@ -274,8 +274,8 @@ void Unk_02092da0::vf0() {
     RaceSetup* list;
     PlayerManager* players;
     SaveTables* tables;
-    data_020f35e0->func_0203e164();
-    data_020f35e0->func_0203e0f4();
+    application->newRandomSeeds();
+    application->switchToOverlay2();
     tables = saveTables;
     rec = (Unk_02092458_Rec*)tables->tables[tables->profile * 3].table;
     g = graphicsManager;
@@ -301,7 +301,7 @@ void Unk_02092da0::vf0() {
     audioManagerSetMusicOn(audioManager, rec->unk_25, 0, 0);
     audioManagerSetAmbientOn(audioManager, rec->unk_27);
     func_0203d930(audioManager);
-    data_020f35e0->func_0203e19c(TRUE, list->environment + 1, 1);
+    application->showLoadingScreen(TRUE, list->environment + 1, 1);
     textTableLoad(textTable, 2);
     if (trackLoader == 0) {
         trackLoader = new TrackLoader();
@@ -433,11 +433,11 @@ void Unk_02092da0::vf0() {
     r->load();
     raceTrackResetToStart(raceTrack);
     raceTrackSetFollowedPlayer(raceTrack, playerManager->localPlayerIndex);
-    Unk_020f35e0* s = data_020f35e0;
-    s->func_0203e164();
-    s->func_0203e19c(FALSE, 0, 1);
+    Application* s = application;
+    s->newRandomSeeds();
+    s->showLoadingScreen(FALSE, 0, 1);
     raceHudLoadPalette(r);
-    func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
 
 void Unk_02092da0::vf1() {
@@ -479,7 +479,7 @@ void Unk_02092da0::vf1() {
     playerManager = 0;
     delete data_020ffca4;
     data_020ffca4 = 0;
-    data_020f35e0->func_0203e970();
+    application->releaseLayers();
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf15();
     GraphicsManagerBase* g = graphicsManager;
     g->vf4(0);
@@ -495,7 +495,7 @@ void Unk_02092da0::vf1() {
     if (data_020e13c0) {
         data_020ffc48->vf1();
     }
-    data_020f35e0->func_0203e490(TRUE, 0, 0);
+    application->setLayers(TRUE, 0, 0);
     g->vf4(0);
 }
 

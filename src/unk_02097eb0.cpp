@@ -9,7 +9,7 @@
 
 #include "unk_02097eb0.h"
 
-extern fx32 data_020f3638;
+extern fx32 frameTime;
 
 #include <nitro/code32.h>
 
@@ -45,7 +45,7 @@ void CameraController::reset() {
 
 void CameraController::update(const CameraTarget* target, const VecFx32* vel, int flag) {
     if (weightSpeed != 0) {
-        weight += FX_Mul(data_020f3638, weightSpeed);
+        weight += FX_Mul(frameTime, weightSpeed);
         if (weight <= 0) {
             weight = 0;
             weightSpeed = 0;

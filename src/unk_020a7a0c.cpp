@@ -1,7 +1,7 @@
 // 0x020a7a0c..0x020a863c (.text), 0x020e2084..0x020e20c0 (.data): one translation unit, ARM.
 //
 // NetworkRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x27), on RaceState
-// (src/unk_020052cc.cpp): a race state with a time limit (timeLeft, counted down by data_020f3638 a frame) and a
+// (src/unk_020052cc.cpp): a race state with a time limit (timeLeft, counted down by frameTime a frame) and a
 // second countdown (endCountdown) shown by the HUD (raceHud's NetworkPanel at +0x4ec, src/unk_020c6010.cpp).
 // networkGame->settings.mode (0..2) chooses the mode in vf3. Overlay 2 calls retire. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
@@ -59,7 +59,7 @@ extern "C" {
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
 extern void* cameraManager;
-extern fx32 data_020f3638;
+extern fx32 frameTime;
 
 void updateRace(RaceTrack* p, int arg);
 BOOL func_02095320(NetworkLink* p);
@@ -196,7 +196,7 @@ void NetworkRace::enter(int arg) {
             Hud(raceHud)->setScore(s->points[e->unk_50]);
         }
     }
-    data_020f35e0->unk_44 = 1;
+    application->unk_44 = 1;
 }
 
 void NetworkRace::restart(BOOL arg) {
@@ -262,12 +262,12 @@ void NetworkRace::update(int arg) {
     updateRace(raceTrack, arg);
     s->sendUpdate(arg);
     if (connectionLost) {
-        if (data_020ffc44->unk_1D) {
+        if (brightnessFade->fading) {
             return;
         }
         audioManager->unk_2C[1] = 1;
         networkLink->end(0);
-        func_020935ac(0, 60, 1);
+        switchMode(0, 60, 1);
         return;
     }
     if (!networkLink->isConnected() || func_02095320(networkLink)) {
@@ -276,7 +276,7 @@ void NetworkRace::update(int arg) {
             carAudio = new CarAudio();
         }
         carAudioFadeOut(carAudio, 15);
-        func_02091a18(data_020ffc44, 63, 63, 246);
+        brightnessFadeToWhite(brightnessFade, 63, 63, 246);
     }
     if (!connectionLost && s->anyPaused && raceTrack->pauseAllowed) {
         stateMachine->setNextState(80);
@@ -290,7 +290,7 @@ void NetworkRace::update(int arg) {
     }
     if (!pointsMode) {
         if (timerRunning) {
-            timeLeft -= arg * data_020f3638;
+            timeLeft -= arg * frameTime;
         }
         if (timeLeft < 0) {
             timeLeft = 0;
@@ -338,7 +338,7 @@ void NetworkRace::update(int arg) {
         endCountdown = 0xefd7;
     }
     if (roundsMode && endCountdown != 0) {
-        endCountdown -= arg * data_020f3638;
+        endCountdown -= arg * frameTime;
         Hud(race)->setEndCountdown(endCountdown);
         if (endCountdown < 0x1000) {
             endCountdown = 0;

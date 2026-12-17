@@ -27,14 +27,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The console's owner settings (src/unk_0207a998.cpp); vf5 gives the nickname as 8-bit characters.
-struct Unk_020f3630 {
+// The console's owner settings (src/unk_0207a998.cpp).
+struct OwnerInfoBase {
     virtual void vf0();
     virtual void vf1();
-    virtual u32 vf2() = 0;
-    virtual void vf3(u32 language) = 0;
-    virtual u16* vf4() = 0;
-    virtual u8* vf5() = 0;
+    virtual u32 getLanguage() = 0;
+    virtual void setLanguage(u32 language) = 0;
+    virtual u16* getNickname() = 0;
+    virtual u8* getNicknameChars() = 0;
 };
 
 // The profile menu (src/unk_ov003_0211e1fc.cpp): only the function this unit calls (gives it the profile).
@@ -46,7 +46,7 @@ struct ProfileSlotMenuScreen {
 struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_020f3630* data_020f3630;
+extern OwnerInfoBase* ownerInfo;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -131,7 +131,7 @@ void ProfileSelectScreen::leave(int arg) {
     if (arg == 8) {
         saveTables->profile = selected;
         char name[68];
-        copyString(name, (char*)data_020f3630->vf5());
+        copyString(name, (char*)ownerInfo->getNicknameChars());
         func_020b0750(name);
         nameEntryScreenSetName(name);
     }

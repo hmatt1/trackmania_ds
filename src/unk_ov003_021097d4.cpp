@@ -69,7 +69,7 @@ void OptionsMenuScreen::enter(int arg) {
     if (arg == 0x23) {
         audioManagerPlayMusic(audioManager, 1, FX32_CONST(0.75));
     } else if (arg == 0x55) {
-        func_020935ac(0, 6, 1);
+        switchMode(0, 6, 1);
     } else if (arg == 7) {
         // REVISIT: volatile load forces MWCC to load textTable->language into r1 before unk_E8 into r0 (`cmp r0, r1`).
         s32 lang = *(volatile s32*)&textTable->language;

@@ -1,4 +1,4 @@
-// Unk_020f35e0 (data_020f35e0): the singleton src/unk_0203df5c.cpp has the functions of, with its base and the
+// Application (application): the singleton src/unk_0203df5c.cpp has the functions of, with its base and the
 // classes of its members. The inline functions here (and the template copies the classes need) are ARM code in the
 // ROM: the classes are read in ARM mode.
 #ifndef UNK_0203DF5C_H
@@ -63,73 +63,95 @@ struct Layer : virtual Unk_020065f0 {
 };
 
 
+// NOTE: what Application::getArchive gives when data_020f35e4's first word is set; NitroMain mounts it as the
+//   archive "HRZ" (the file system's vf5, NNS_FndMountArchive). Nothing in the source sets it.
 struct Unk_020f35e4 {
     s32 unk_00;
 };
 
-// The abstract base of Unk_020f35e0 (0x020dd174 is its vtable). It is defined before Unk_020dd150: the order of
+// The abstract base of Application (0x020dd174 is its vtable). It is defined before Unk_020dd150: the order of
 // the two classes decides the order of their vtables in .data and of their functions' copies.
-struct Unk_020dd174 {
-    virtual void vf0() = 0;
-    virtual void vf1(u32 frames) = 0;
-    virtual Unk_020f35e4* vf2() { return 0; }
+// EVIDENCE: Application's base: its slots are the ones NitroMain calls (start once, runFrames each frame, getArchive,
+//   vf3). Was Unk_020dd174.
+struct ApplicationBase {
+    virtual void start() = 0;  // EVIDENCE: see Application::start. Was vf0.
+    virtual void runFrames(u32 frames) = 0;  // EVIDENCE: see Application::runFrames. Was vf1.
+    virtual Unk_020f35e4* getArchive() { return 0; }  // EVIDENCE: see Application::getArchive. Was vf2.
     virtual u8 vf3() = 0;
-    virtual ~Unk_020dd174() {}
+    virtual ~ApplicationBase() {}
 };
 
 #include <nitro/codereset.h>
 
-struct Unk_020f35e0 : Unk_020dd174 {
-    Unk_0203fb84_T<Layer> unk_04;
-    Unk_0203fb84_T<Layer> unk_08;
-    Unk_0205d3d4 unk_0C;
-    Unk_0205d338 unk_20;
-    s32 unk_24;
-    u32 unk_28;
-    u32 unk_2C;
-    u8 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-    u32 unk_3C;  // 1: overlay 3 is loaded, 2: overlay 2 is (anded with StateMachine::unk_04[i])
-    s32 unk_40;  // from raw:sku.bin: 0 "eu", 1 "us"
+// EVIDENCE: the program's root object: NitroMain (src/unk_02003000.cpp) creates it last of the singletons, calls its
+//   start once (loads overlays 1 and 3, reserves the tag tables, creates the game's singletons, reads the region from
+//   "raw:sku.bin", sets the first state) and its runFrames once a frame with the frames elapsed (runs stateMachine's
+//   current state that often). Was Unk_020f35e0.
+struct Application : ApplicationBase {
+    // EVIDENCE: getLayer(0); setLayers sets it (by default a new Layer with the shared Camera). Was unk_04.
+    Unk_0203fb84_T<Layer> layer0;
+    Unk_0203fb84_T<Layer> layer1;  // EVIDENCE: getLayer(1) (any index but 0); as layer0. Was unk_08.
+    // EVIDENCE: a Mersenne Twister (Unk_0205d3d4, src/unk_0205d1ac.h), seeded with twisterSeed by seedRandom. Was unk_0C.
+    Unk_0205d3d4 twister;
+    // EVIDENCE: the small random generator (Unk_0205d338) seeded with randomSeed by seedRandom; the game's random
+    //   choices read it (func_0205d2ac: src/unk_02093890.cpp, overlays 2 and 3). Was unk_20.
+    Unk_0205d338 random;
+    // EVIDENCE: runFrames counts the calls that would run more than one update; past 25 it is set to -1 and every
+    //   call runs one update from then on. Was unk_24.
+    s32 slowFrames;
+    // EVIDENCE: runFrames adds 1 per state update; raceTrackResetToStart sets it to 0 (after seedRandom) and
+    //   src/unk_02093890.cpp seeds a Mersenne Twister with it. Was unk_28.
+    u32 updateCount;
+    u32 lastFrames;  // EVIDENCE: runFrames keeps its frames argument here (the next call tests it for 1). Was unk_2C.
+    u8 loadingScreenShown;  // EVIDENCE: showLoadingScreen(TRUE) sets it (and returns early while it is set), FALSE clears it. Was unk_30.
+    u32 randomSeed;   // EVIDENCE: random's seed: newRandomSeeds sets it from OS_GetTick, seedRandom uses it. Was unk_34.
+    u32 twisterSeed;  // EVIDENCE: twister's seed: as randomSeed. Was unk_38.
+    // EVIDENCE: bit 0 overlay 3 is loaded, bit 1 overlay 2 (start, switchToOverlay2/3); StateMachine::loadAll and
+    //   unloadAll and it with each state's mask (stateMasks). Was unk_3C.
+    u32 loadedOverlays;
+    s32 region;  // EVIDENCE: readRegion: 0 for "eu", 1 for "us" in "raw:sku.bin" (0 otherwise); 1 by default. Was unk_40.
+    // NOTE: vf3 gives it. Set by NetworkRace::enter, cleared by FrontEndMode::vf0. While set runFrames runs 2 or 3
+    //   updates a call (else 1 to 3) and NitroMain waits a further VBlank when no frame has passed.
     u8 unk_44;
 
-    Unk_020f35e0();
-    virtual void vf0();
-    virtual void vf1(u32 frames);
-    virtual Unk_020f35e4* vf2();
+    Application();
+    virtual void start();
+    virtual void runFrames(u32 frames);
+    virtual Unk_020f35e4* getArchive();
     virtual u8 vf3();
-    virtual ~Unk_020f35e0();
+    virtual ~Application();
 
-    static Unk_020f35e0* getInstance();
+    static Application* getInstance();
 
-    void func_0203df64();
-    s32 func_0203e0a0();
-    void func_0203e0a8();
-    void func_0203e0f4();
-    void func_0203e140();
-    void func_0203e164();
-    void func_0203e19c(BOOL show, int a, u8 b);
-    void func_0203e490(BOOL a, Layer* b, Layer* c);
-    void func_0203e970();
+    void readRegion();
+    s32 getRegion();
+    void switchToOverlay3();
+    void switchToOverlay2();
+    void seedRandom();
+    void newRandomSeeds();
+    void showLoadingScreen(BOOL show, int a, u8 b);
+    void setLayers(BOOL a, Layer* b, Layer* c);
+    void releaseLayers();
 
-    Unk_0203fb84_T<Layer> func_0203dc64(s32 idx);
+    Unk_0203fb84_T<Layer> getLayer(s32 idx);
 };
 
-extern "C" Unk_020f35e0* data_020f35e0;
+extern "C" Application* application;
 
 #include <nitro/code32.h>
-inline Unk_020f35e0::Unk_020f35e0()
-    : unk_0C(0), unk_24(0), unk_28(0), unk_30(0), unk_34(0), unk_38(0), unk_40(0), unk_44(0) {
-    unk_40 = 1;
-    func_0203e164();
+inline Application::Application()
+    : twister(0), slowFrames(0), updateCount(0), loadingScreenShown(0), randomSeed(0), twisterSeed(0), region(0), unk_44(0) {
+    region = 1;
+    newRandomSeeds();
 }
-inline u8 Unk_020f35e0::vf3() { return unk_44; }
-inline Unk_0203fb84_T<Layer> Unk_020f35e0::func_0203dc64(s32 idx) {
+inline u8 Application::vf3() { return unk_44; }
+// EVIDENCE: gives layer0 for 0, else layer1; the 3D code takes its camera from getLayer(0) (camera->matrix) and adds
+//   elements to it. Was func_0203dc64.
+inline Unk_0203fb84_T<Layer> Application::getLayer(s32 idx) {
     if (idx != 0) {
-        return unk_08;
+        return layer1;
     }
-    return unk_04;
+    return layer0;
 }
 #include <nitro/codereset.h>
 

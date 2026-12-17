@@ -1,4 +1,4 @@
-// textTable: the game's texts (0x438 bytes; src/unk_0208a21c.cpp). Unk_020f35e0::vf0 creates it and
+// textTable: the game's texts (0x438 bytes; src/unk_0208a21c.cpp). Application::start creates it and
 // loadTokens reads "strings/Main/tokens.dat" (the three parts' text counts and sizes, then the names of the
 // texts, in 256 lists by a hash of the name) and sets the region (0 "eu", 1 "us"). textTableLoad reads part 0's
 // texts and another part's for the language ("strings/Main/<part>/<language>.str"), textTableFindId gives the

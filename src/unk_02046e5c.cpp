@@ -72,7 +72,7 @@ extern u32 data_020ddfd8;
 extern u32 objCharShift[2];
 extern u32 data_027e089c;
 extern u32 data_027e08a0;
-extern s32 data_027e005c;
+extern s32 loadingPaletteLevel;
 
 void beginOamFrame(void);
 void flushOam(int a);
@@ -112,7 +112,7 @@ void func_020548b4(Resource<GraphicsNames>* p);
 void func_02053e08(Resource<GraphicsNames>* p);
 }
 
-void func_0204383c(s32 a, s32 b, s32 c);
+void setLoadingAnimDma(s32 a, s32 b, s32 c);
 
 // The wireless layer (src/unk_0206472c.cpp): getWirelessLayer gets or makes it, and the frame code calls its
 // per-frame step. A view with that one member.
@@ -226,8 +226,11 @@ extern "C" Unk_020f5724* data_020f5724;
 extern "C" Unk_027e04b0 data_027e04b0[3];
 Unk_027e04b0 data_027e04b0[3];
 u8 data_027e049c;  // the mirror flag (unk_05)
-extern "C" GraphicsManager* data_027e04a0;
-GraphicsManager* data_027e04a0;
+extern "C" GraphicsManager* graphicsManagerObject;
+// EVIDENCE: NitroMain's own pointer to the GraphicsManager it creates (as the class, where graphicsManager is the
+//   same object as GraphicsManagerBase); NitroMain and many files call the class's functions through it.
+//   Was data_027e04a0.
+GraphicsManager* graphicsManagerObject;
 #include <nitro/dtcm_end.h>
 
 // The tables' vector code (0x0204e8cc..0x020500b0) comes in the order the file first needs their classes:
@@ -251,9 +254,9 @@ static inline void func_classes() {
 // ======== the root, the abstract base and X (their constructors are inlined into the manager's) ========
 
 template <class T>
-inline Unk_020dd714_T<T>::Unk_020dd714_T() { graphicsManager = static_cast<T*>(this); }
+inline GraphicsManagerHolder<T>::GraphicsManagerHolder() { graphicsManager = static_cast<T*>(this); }
 template <class T>
-inline Unk_020dd714_T<T>::~Unk_020dd714_T() { graphicsManager = 0; }
+inline GraphicsManagerHolder<T>::~GraphicsManagerHolder() { graphicsManager = 0; }
 inline GraphicsManagerBase::GraphicsManagerBase() : unk_04(0), unk_05(0) {}
 
 
@@ -507,7 +510,7 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
 // equal-sized items come out in an order set by when each was created; func_0204c04c<T> creates table T's
 // temporary when the first function needing it is compiled. The ROM's order (e0 e4 d0 d4 c0 cc d8 c4 dc) comes
 // from this creation order (dc c4 e4 e0 d4 c0 d8 d0 cc) with this file's other data (it was d8 dc e4 c4 e0 cc d0 d4
-// c0 before the DTCM data_027e049c and data_027e04a0 joined the batch, 2026-12-10): the permutation depends on
+// c0 before the DTCM data_027e049c and graphicsManagerObject joined the batch, 2026-12-10): the permutation depends on
 // every item's size and place, so adding or moving a data item changes which order is needed. The heapsort
 // compares sizes only, so the permutation of these slots can be read off one compile and inverted. Where it stands
 // matters too: anywhere from the root's section to here it gives .rodata's three vectors (func_0204d574's) the ROM's
@@ -2154,18 +2157,18 @@ void GraphicsManager::vf50(Visual2dSprite** objs, u32 n, int mode, u8 flag) {
                     }
                 }
             }
-            data_027e005c = 0;
+            loadingPaletteLevel = 0;
         } else {
-            data_027e005c = -1;
+            loadingPaletteLevel = -1;
         }
         flushOam(0);
-        func_0204383c(a, b, c);
+        setLoadingAnimDma(a, b, c);
     } else {
         for (u32 i = 0; i < 8; i++) {
             unk_87C[i] = 0;
         }
         unk_A14 = 0;
-        func_0204383c(0, 0, 0);
+        setLoadingAnimDma(0, 0, 0);
         OS_WaitVBlankIntr();
         G2_SetBlendBrightness(63, 16);
     }

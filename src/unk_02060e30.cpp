@@ -29,8 +29,10 @@ Unk_027e050c soundPlaySlots;
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right before this
 // object's pool; NitroMain's other DTCM pointers stand with their classes' files too
 // (docs/2026-12-10_dtcm_notes.md).
+// EVIDENCE: NitroMain's pointer to the SoundSystem it creates (as the class; soundSystem is the same object as
+//   SoundSystemBase); NitroMain calls its update every frame. Was data_027e0508.
 #include <nitro/dtcm_begin.h>
-SoundSystem* data_027e0508;
+SoundSystem* soundSystemObject;
 #include <nitro/dtcm_end.h>
 
 SoundSystem::SoundSystem() : paused(0), frame(0) {

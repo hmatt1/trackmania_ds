@@ -148,7 +148,7 @@ struct CameraManager {
 };
 
 extern "C" {
-extern fx32 data_020f3638;
+extern fx32 frameTime;
 extern Unk_027e0bac_020ffc58* raceSetup;
 
 void func_020567e0(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
@@ -236,7 +236,7 @@ void cameraManagerUpdate(CameraManager* self, const CameraTarget* target, const 
     fx32 fovSum;
     fx32 weightSum;
     fx32 maxWeight;
-    MtxFx43* dst = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+    MtxFx43* dst = &application->getLayer(0)->camera->matrix;
     int count = 0;
     fovSum = 0;
     weightSum = 0;
@@ -399,7 +399,7 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
 void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov) {
     if (self->fovLerpTime >= 0 && self->fovLerpTime < self->fovLerpDuration) {
         fx32 t = (self->fovLerpDuration == 0) ? 0 : FX_Div(self->fovLerpTime, self->fovLerpDuration);
-        self->fovLerpTime += data_020f3638;
+        self->fovLerpTime += frameTime;
         self->fovOverride = self->fovLerpFrom + FX_MulInline(self->fovLerpTo - self->fovLerpFrom, t);
     }
 
@@ -423,7 +423,7 @@ void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov) {
     if (self->fovKick != 0) {
         fov += self->fovKick;
     }
-    data_020f35e0->func_0203dc64(0)->camera->setFov(fov);
+    application->getLayer(0)->camera->setFov(fov);
 }
 
 // EVIDENCE: sets chosenKind and cycleIndex to that kind's place in cameraSwitchCycle (0x021134b8 passes 1, 3 or 2

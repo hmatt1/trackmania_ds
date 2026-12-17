@@ -53,10 +53,10 @@ struct RaceSetup {
 };
 
 // The list of three objects (src/unk_02091d48.cpp).
-struct Unk_02091eb0 {
+struct GameModes {
     u8 unk_00[0x10];
-    Unk_02091eb0();
-    void func_02091d48(int i);
+    GameModes();
+    void leaveMode(int i);
 };
 
 // Rumble (src/unk_02091efc.cpp).
@@ -110,7 +110,7 @@ struct Unk_0212a500_Str : std::string {};
 
 extern "C" {
 extern RaceSetup* raceSetup;
-extern Unk_02091eb0* data_020ffc54;
+extern GameModes* gameModes;
 extern Unk_020e061c_I* data_020ffc48;
 extern RaceTrack* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
@@ -195,20 +195,20 @@ NetworkFileTransfer::~NetworkFileTransfer() {
 
 void NetworkFileTransfer::enter(int arg) {
     char path[0x40];
-    if (data_020f35e0->unk_3C & 1) {
-        if (data_020ffc54 == 0) {
-            data_020ffc54 = new Unk_02091eb0;
+    if (application->loadedOverlays & 1) {
+        if (gameModes == 0) {
+            gameModes = new GameModes;
         }
-        data_020ffc54->func_02091d48(0);
+        gameModes->leaveMode(0);
     }
-    if (data_020f35e0->unk_3C & 2) {
-        if (data_020ffc54 == 0) {
-            data_020ffc54 = new Unk_02091eb0;
+    if (application->loadedOverlays & 2) {
+        if (gameModes == 0) {
+            gameModes = new GameModes;
         }
-        data_020ffc54->func_02091d48(1);
+        gameModes->leaveMode(1);
     }
-    data_020f35e0->func_0203e0f4();
-    data_020f35e0->func_0203e19c(TRUE, 5, 1);
+    application->switchToOverlay2();
+    application->showLoadingScreen(TRUE, 5, 1);
     if (networkLink->isHost()) {
         RaceSetup* p = raceSetup;
         state = 1;
@@ -366,8 +366,8 @@ void NetworkFileTransfer::update(int arg) {
     } else if (state == 4) {
         doneFrames--;
         if (doneFrames == 0) {
-            data_020f35e0->func_0203e19c(FALSE, 0, 1);
-            func_020935ac(1, 0x27, 0);
+            application->showLoadingScreen(FALSE, 0, 1);
+            switchMode(1, 0x27, 0);
             return;
         }
     }
@@ -375,9 +375,9 @@ void NetworkFileTransfer::update(int arg) {
         (networkLink->isHost() && wirelessLayer->getPlayerMask() != playerMask)) {
         audioManager->unk_2C[1] = 1;
         audioManagerUnloadSounds(audioManager);
-        data_020f35e0->func_0203e19c(FALSE, 0, 1);
+        application->showLoadingScreen(FALSE, 0, 1);
         networkLink->end(0);
-        func_020935ac(0, 0x3c, 0);
+        switchMode(0, 0x3c, 0);
     }
     // REVISIT: the ROM reads graphicsManager before it calls vf30; written in one expression it reads it after.
     GraphicsManagerBase* g = graphicsManager;
@@ -395,7 +395,7 @@ void NetworkFileTransfer::leave(int arg) {
     fileName.swap(s);  // std::string::swap: the copy kept is src/unk_020958a4.cpp's (0x020958d0)
     std::vector<std::string> v;
     v.swap(fileList);
-    func_02091904(data_020ffc44, 0x1000, 0x1000, 0x3f, 0x3f);
+    brightnessFadeSet(brightnessFade, 0x1000, 0x1000, 0x3f, 0x3f);
 }
 
 // EVIDENCE: handles message 17: a file's start (its name and size; allocates receiveData) or the end. Was

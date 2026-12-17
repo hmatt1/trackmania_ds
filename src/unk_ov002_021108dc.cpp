@@ -72,8 +72,8 @@ extern TrackScene* trackScene;
 extern VehicleConfig* vehicleConfig;
 extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e518* data_ov002_0212e518;
-extern s32 data_020dd38c;
-extern fx32 data_020f3638;
+extern s32 refreshRate;
+extern fx32 frameTime;
 
 void copyString(char* dst, const char* src);
 void playerCarSetVisible(PlayerCar* car, int a);
@@ -190,10 +190,10 @@ void Player::update(int a) {
         return;
     }
     MtxFx43* m = &car->unk_088;
-    velocity = (POS(*m) - POS(matrix)) * data_020dd38c;
+    velocity = (POS(*m) - POS(matrix)) * refreshRate;
     speed = VEC_Mag(&velocity);
     MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
-    distance += FX_Mul(speed, data_020f3638);
+    distance += FX_Mul(speed, frameTime);
 }
 
 void Player::vf13() {

@@ -149,7 +149,7 @@ HotSeatPanel::~HotSeatPanel() {
 
 void HotSeatPanel::create(s32 count) {
     UiFactory* fonts = uiFactory;
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
     playerCount = count;
@@ -241,7 +241,7 @@ void HotSeatPanel::create(s32 count) {
 }
 
 void HotSeatPanel::destroy() {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     topTree = 0;
     bottomTree = 0;
     for (int i = 0; i < 4; i++) {

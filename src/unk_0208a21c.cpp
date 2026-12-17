@@ -15,13 +15,13 @@
 #include "unk_020dd150.h"
 #include "unk_020f5720.h"
 
-// The console's owner settings (src/unk_0207a998.cpp); vf2 gives the language.
-struct Unk_020f3630 {
+// The console's owner settings (src/unk_0207a998.cpp).
+struct OwnerInfoBase {
     virtual void vf0();
     virtual void vf1();
-    virtual u32 vf2() = 0;  // the language
+    virtual u32 getLanguage() = 0;  // the language
 };
-extern Unk_020f3630* data_020f3630;
+extern OwnerInfoBase* ownerInfo;
 
 // EVIDENCE: textTable: the one TextTable (src/unk_020ffbe0.h). Was data_020ffbe0.
 TextTable* textTable;
@@ -333,12 +333,12 @@ char* formatString(char* buf, u32 size, const char* fmt, ...) {
     return buf;
 }
 
-// EVIDENCE: textTableDefaultLanguage: the language for the console's language (data_020f3630->vf2) in the region,
+// EVIDENCE: textTableDefaultLanguage: the language for the console's language (ownerInfo->getLanguage) in the region,
 //   else "gb" (0) or "us" (1). Was func_0208a2b0.
 int textTableDefaultLanguage(TextTable* p) {
     switch (p->region) {
     case 0:
-        switch (data_020f3630->vf2()) {
+        switch (ownerInfo->getLanguage()) {
         case 0:
             return 0;
         case 2:
@@ -352,7 +352,7 @@ int textTableDefaultLanguage(TextTable* p) {
         }
         return 0;
     case 1:
-        switch (data_020f3630->vf2()) {
+        switch (ownerInfo->getLanguage()) {
         case 0:
             return 1;
         case 2:
@@ -370,7 +370,7 @@ int textTableDefaultLanguage(TextTable* p) {
 BOOL textTableHasConsoleLanguage(TextTable* p) {
     switch (p->region) {
     case 0:
-        switch (data_020f3630->vf2()) {
+        switch (ownerInfo->getLanguage()) {
         case 0:
             return TRUE;
         case 2:
@@ -384,7 +384,7 @@ BOOL textTableHasConsoleLanguage(TextTable* p) {
         }
         return FALSE;
     case 1:
-        switch (data_020f3630->vf2()) {
+        switch (ownerInfo->getLanguage()) {
         case 0:
             return TRUE;
         case 2:

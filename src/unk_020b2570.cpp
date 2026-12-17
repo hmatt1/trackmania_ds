@@ -99,7 +99,7 @@ void playerManagerResetAll(PlayerManager* p);
 void playerManagerStartAll(PlayerManager* p);
 }
 
-extern fx32 data_020f3638;
+extern fx32 frameTime;
 
 // REVISIT: the race object's counter (unk_128) and hot seat panel (unk_298) by offset; src/unk_ov002_0212e5c0.h
 // keeps that part as bytes.
@@ -431,7 +431,7 @@ void HotSeatRace::update(int arg) {
     if (!unk_5F && !unk_60 && !countdownRunning) {
         Unk_020b39f4_Rec& r = unk_64[currentPlayer];
         fx32 step = (u32)(arg << 12) + 0.5;
-        r.unk_08 += FX_MUL(step, data_020f3638);
+        r.unk_08 += FX_MUL(step, frameTime);
     }
     Unk_020b39f4_panel(race)->setTimeUsed(currentPlayer, unk_64[currentPlayer].unk_08);
     if (finished) {

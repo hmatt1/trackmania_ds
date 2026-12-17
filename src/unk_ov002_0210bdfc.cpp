@@ -3,7 +3,7 @@
 // PlayerCar (0x2e4 bytes): a car's visuals in the race (src/unk_020aa35c.cpp makes one per player). It loads the
 // body's lods ("Cars/<name>/<variant>/lod<n>"), the four wheels ("lwheel"/"rwheel"), the four hubs (fl, fr, rl, rr, on
 // one environment only), the shadow and, in a network race, the player's name over the car ("network/font",
-// "hud/backing"). It puts them on layer 0 of data_020f35e0 and moves them each frame (playerCarUpdate) from the
+// "hud/backing"). It puts them on layer 0 of application and moves them each frame (playerCarUpdate) from the
 // car's matrix (matrix) and the wheels' matrices the physics hand it (Unk_020a58ac_304::func_0210bfb8/func_0210c00c,
 // main's name for this class). The object starts at 0x0210bdfc: 0x0210bddc and 0x0210bdec are virtual base thunks of
 // the object before (its vtable slots 0x0212d0cc/0x0212d0d0). It ends with the destructor of the car's material
@@ -462,7 +462,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     s32 surface;
     PlayerManager* players = playerManager;
     GraphicsManagerBase* g = gfx();
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     for (int i = 0; i < 4; i++) {
         unk_254[i] = 0;
         unk_244[i] = 0;
@@ -636,7 +636,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
 }
 
 PlayerCar::~PlayerCar() {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     for (int i = 0; i < 4; i++) {
         if (hubs[i] != 0) {
             layer->func_02057a10(hubs[i]);

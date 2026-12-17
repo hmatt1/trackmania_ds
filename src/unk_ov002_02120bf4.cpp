@@ -328,7 +328,7 @@ extern "C" s32 func_ov002_02122b50(TrackScene* self, u32 idx) {
 //   func_ov002_021224f4.
 extern "C" void trackSceneLoad(TrackScene* self) {
     RaceSetup* cfg = raceSetup;
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     GraphicsManagerBase* gfx = graphicsManager;
 
     char buf[128];
@@ -359,8 +359,8 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     self->groundParticles->drawImmediately = 1;
     gfx->loadModel(self->groundParticles->textureName, FALSE);
     gfx->vf52(self->groundParticles->textureName, 0);
-    data_020f35e0->func_0203dc64(0)->func_02057ba4(self->groundParticles);
-    data_020f35e0->func_0203dc64(0)->func_020578f0();
+    application->getLayer(0)->func_02057ba4(self->groundParticles);
+    application->getLayer(0)->func_020578f0();
 
     trackSceneSetLights(self);
 
@@ -391,7 +391,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
         trackSceneCreateRallyBackdrop(self);
     }
 
-    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    Camera* cam = application->getLayer(0)->camera;
     cam->farClip = 0x578000;
     cam->nearClip = FX32_ONE;
 }
@@ -426,12 +426,12 @@ extern "C" void trackSceneUnload(TrackScene* self) {
     std::vector<u32> empty1;
     self->unk_10.swap(empty1);
 
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     layer->func_02057a10(self->sky);
     self->sky = 0;
 
     if (self->groundParticles != 0) {
-        data_020f35e0->func_0203dc64(0)->func_02057a10(self->groundParticles);
+        application->getLayer(0)->func_02057a10(self->groundParticles);
         self->groundParticles = 0;
     }
 
@@ -442,7 +442,7 @@ extern "C" void trackSceneUnload(TrackScene* self) {
 
     for (int i = 0; i < 4; i++) {
         if (self->backdrop[i] != 0) {
-            data_020f35e0->func_0203dc64(0)->func_02057a10(self->backdrop[i]);
+            application->getLayer(0)->func_02057a10(self->backdrop[i]);
         }
         self->backdrop[i] = 0;
     }
@@ -455,7 +455,7 @@ extern "C" void trackSceneUnload(TrackScene* self) {
 //   the camera's direction. Was func_ov002_02121ee4.
 extern "C" void trackSceneUpdate(TrackScene* self) {
     GraphicsManagerBase* gfx = graphicsManager;
-    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    Camera* cam = application->getLayer(0)->camera;
     trackSceneUpdateSky(self, (const VecFx32*)&cam->matrix.m[3]);
 
     Unk_027e0bb8_Vec dir(cam->matrix._20, 0, cam->matrix._22);
@@ -500,7 +500,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
         }
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
-        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
+        application->getLayer(0)->func_02057ba4(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }
@@ -524,7 +524,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
         }
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
-        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
+        application->getLayer(0)->func_02057ba4(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }
@@ -548,7 +548,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
         }
         *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
         self->backdrop[i]->unk_86_5 = 0;
-        data_020f35e0->func_0203dc64(0)->func_02057ba4(self->backdrop[i]);
+        application->getLayer(0)->func_02057ba4(self->backdrop[i]);
         graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
     }
 }
@@ -597,7 +597,7 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
         }
     }
     if (cfg->mode == 1 || cfg->mode == 8) {
-        self->unk_FC = (u32)data_020f35e0->unk_20.func_0205d2ac() % 3;
+        self->unk_FC = (u32)application->random.func_0205d2ac() % 3;
     }
 }
 

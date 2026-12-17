@@ -124,9 +124,9 @@ void FrontEndScreen::enter(int arg) {
     if (*(s32*)&g->unk_00[4] == 0) {
         audioManagerPlayMusic(g, musicTrack(), FX32_CONST(0.75));
     }
-    Unk_020ffc44* s = data_020ffc44;
-    func_02091a58(s, 63, 63, 246);
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    BrightnessFade* s = brightnessFade;
+    brightnessFadeToNormal(s, 63, 63, 246);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     const char* top = topScreenBackground();
     const char* bottom = bottomScreenBackground();
     BackgroundFader* f = backgroundFader;
@@ -136,14 +136,14 @@ void FrontEndScreen::enter(int arg) {
         bottom = t;
     }
     if (top != 0 && *top != 0) {
-        if (s->unk_1D == 0 && s->unk_08 == s->unk_0C) {
+        if (s->fading == 0 && s->mainBrightness == s->mainTarget) {
             fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(top), 9);
         } else {
             showBackground(f, &f->unk_04[0], NameId<MapNames>(top), -1);
         }
     }
     if (bottom != 0 && *bottom != 0) {
-        if (s->unk_1D == 0 && s->unk_14 == s->unk_18) {
+        if (s->fading == 0 && s->subBrightness == s->subTarget) {
             fadeToBackground(f, &f->unk_04[1], NameId<MapNames>(bottom), 9);
         } else {
             showBackground(f, &f->unk_04[1], NameId<MapNames>(bottom), -1);
@@ -210,7 +210,7 @@ void FrontEndScreen::update(int arg) {
         unk_40.ptr->update();
         unk_44.ptr->update();
         // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays, as the twin.
-        if (data_020ffc44->unk_1D == 0 && *(s32*)&g->unk_14[8] == 0 && *(s32*)&g->unk_20[8] == 0 &&
+        if (brightnessFade->fading == 0 && *(s32*)&g->unk_14[8] == 0 && *(s32*)&g->unk_20[8] == 0 &&
             !unk_40.ptr->root.ptr->isAnyMoving() && !unk_44.ptr->root.ptr->isAnyMoving() &&
             backgroundFader->unk_04[0].unk_08 <= 0 && backgroundFader->unk_04[1].unk_08 <= 0) {
             switch (nextHow) {
@@ -218,10 +218,10 @@ void FrontEndScreen::update(int arg) {
                 stateMachine->setNextState(nextScreen);
                 break;
             case 1:
-                func_020935ac(1, nextScreen, 1);
+                switchMode(1, nextScreen, 1);
                 break;
             case 2:
-                func_020935ac(0, nextScreen, 1);
+                switchMode(0, nextScreen, 1);
                 break;
             }
         }
@@ -264,9 +264,9 @@ void FrontEndScreen::leave(int arg) {
 
 void FrontEndScreen::goTo(s32 a, int b, int c, int d, u8 e) {
     if (b == 2) {
-        func_02091a18(data_020ffc44, 63, 63, 246);
+        brightnessFadeToWhite(brightnessFade, 63, 63, 246);
     } else if (b == 1) {
-        func_02091a38(data_020ffc44, 63, 63, 246);
+        brightnessFadeToBlack(brightnessFade, 63, 63, 246);
     }
     if (e) {
         unk_40.ptr->slideOut(12);
@@ -319,7 +319,7 @@ void FrontEndScreen::cycleTopBackground() {
         BackgroundFader* f = backgroundFader;
         const char* top = data_ov003_02124b68[unk_3C];
         if (top != 0 && *top != 0) {
-            if (data_020ffc44->unk_08 == data_020ffc44->unk_0C) {
+            if (brightnessFade->mainBrightness == brightnessFade->mainTarget) {
                 fadeToBackground(f, &f->unk_04[0], NameId<MapNames>(top), 9);
             } else {
                 showBackground(f, &f->unk_04[0], NameId<MapNames>(top), -1);

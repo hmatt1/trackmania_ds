@@ -2,7 +2,7 @@
 //
 // Unk_020b8ad0, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on RaceState
 // (src/unk_020052cc.cpp). Close to Unk_020b104c (src/unk_020b0cb0.cpp): vf3 takes states 46 and 35, vf4 watches
-// raceTrack's unk_24A4 and counts unk_10 down from 100, then starts a fade (data_020ffc44) and goes to
+// raceTrack's unk_24A4 and counts unk_10 down from 100, then starts a fade (brightnessFade) and goes to
 // state 46 when the fade is over. vf8 counts its calls in unk_48 except the first after state 35. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -89,7 +89,7 @@ void Unk_020b8ad0::enter(int arg) {
 
 void Unk_020b8ad0::update(int arg) {
     if (unk_4E) {
-        if (!data_020ffc44->unk_1D) {
+        if (!brightnessFade->fading) {
             unk_4E = 0;
             raceHudHideBottom(raceHud);
             stateMachine->setNextState(46);
@@ -113,7 +113,7 @@ void Unk_020b8ad0::update(int arg) {
     }
     if (p->unk_24A4 == 2 && inputDevice->isPressed(8)) {
         unk_4E = 1;
-        func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+        brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         finished = 0;
         return;
     }
@@ -136,7 +136,7 @@ void Unk_020b8ad0::update(int arg) {
         if (unk_10 <= 0 && stateMachine->current == this) {
             unk_23 = 1;
             unk_4E = 1;
-            func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+            brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             finished = 0;
         }
     }

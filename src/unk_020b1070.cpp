@@ -77,7 +77,7 @@ static inline CarAudio* carAudioGetInstance() {
 //   PuzzleResultScreen (0x2c), where EditorTestDrive goes to EditorTestResultScreen (0x2d). Was Unk_020b1410.
 struct PuzzleTestDrive : EditorTestDrive {
     u8 finishHandled;  // EVIDENCE: update stops the player and the camera once at the finish. Was unk_5A.
-    u8 fadingOut;      // EVIDENCE: set with the fade (func_02091a18); update goes to 0x2c when it is done. Was unk_5B.
+    u8 fadingOut;      // EVIDENCE: set with the fade (brightnessFadeToWhite); update goes to 0x2c when it is done. Was unk_5B.
 
     PuzzleTestDrive();
     virtual ~PuzzleTestDrive();
@@ -125,7 +125,7 @@ void PuzzleTestDrive::leave(int arg) {
 
 void PuzzleTestDrive::update(int arg) {
     if (fadingOut) {
-        if (!data_020ffc44->unk_1D) {
+        if (!brightnessFade->fading) {
             fadingOut = 0;
             RaceHud* race = raceHud;
             raceHudHideTop(race);
@@ -139,7 +139,7 @@ void PuzzleTestDrive::update(int arg) {
     }
     if (raceTrack->unk_24A4 == 2 && inputDevice->isPressed(8)) {
         fadingOut = 1;
-        func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+        brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         finished = 0;
         return;
     }
@@ -162,7 +162,7 @@ void PuzzleTestDrive::update(int arg) {
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
             fadingOut = 1;
-            func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+            brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             finished = 0;
         }
     }

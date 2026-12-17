@@ -121,12 +121,12 @@ void ScrollingTextScreen::updateScreen(int arg) {
     func_020d0714()->update();
     s32 key = func_020d06f4()->update();
     if (unk_58 != 0) {
-        if (data_020ffc44->unk_1D == 0) {
+        if (brightnessFade->fading == 0) {
             makeTextTree();
-            func_02091a58(data_020ffc44, 0x3f, 0x3f, 0x1ec);
+            brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0x1ec);
             unk_58 = 0;
         }
-    } else if (data_020ffc44->unk_1D == 0) {
+    } else if (brightnessFade->fading == 0) {
         Input* in = inputDevice;
         fx32 old = unk_5C;
         if (in->isHeld(0x40)) {
@@ -211,7 +211,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     p->size.x = (fx32)(0.5 + e->width * FX32_ONE);
     p->size.y = h;
     b.ptr->addNode(n);
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     unk_70 = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));
     unk_70->unk_34 = 3;
     layer->func_02057ba4(unk_70);
@@ -224,7 +224,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void ScrollingTextScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     if (unk_6C.ptr != 0) {
         layer->func_02057a10(unk_6C);
     }
@@ -248,7 +248,7 @@ void ScrollingTextScreen::makeTextTree() {
     unk_5C = 0;
     unk_78.clear();
     makeTexts(&unk_78);
-    unk_84 = new Menu(data_020f35e0->func_0203dc64(0), 2);
+    unk_84 = new Menu(application->getLayer(0), 2);
     for (u32 i = 0; i < unk_78.size(); i++) {
         unk_78[i]->depth = 100;
         MenuNode* t = unk_78[i].ptr;

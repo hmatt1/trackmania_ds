@@ -1,36 +1,39 @@
-// data_020ffc44 (src/unk_02091904.cpp): the screens' brightness fade, which NitroMain makes. Each screen has a
-// brightness (fx32, -0x0fff..0x1000) moved by a step a frame towards a target (func_02091a74, once a frame), and
-// the planes the brightness is set for (the graphics manager's vf46).
+// brightnessFade (src/unk_02091904.cpp): the screens' brightness fade, which NitroMain makes. Each screen has a
+// brightness (fx32, -0x0fff..0x1000) moved by a step a frame towards a target (brightnessFadeUpdate, once a frame), and
+// the planes the brightness is set for (the graphics manager's vf46, which G2_SetBlendBrightness / G2S_ apply: above 0
+// towards white, below 0 towards black).
 #ifndef UNK_020FFC44_H
 #define UNK_020FFC44_H
 
 #include <nitro/types.h>
 
-struct Unk_020ffc44 {
-    u8 unk_00;   // the main screen's planes
-    u8 unk_01;   // the sub screen's
-    s32 unk_04;  // the main screen's step
-    s32 unk_08;  // brightness
-    s32 unk_0C;  // and target
-    s32 unk_10;  // the sub screen's step
-    s32 unk_14;  // brightness
-    s32 unk_18;  // and target
+// EVIDENCE: the brightness of each screen, stepped towards a target once a frame and given to the graphics manager's
+//   vf46 (blend brightness); the screens wait for `fading` to clear before they switch. Was Unk_020ffc44.
+struct BrightnessFade {
+    u8 mainPlanes;       // EVIDENCE: the main screen's planes (vf46's first argument, sub FALSE). Was unk_00.
+    u8 subPlanes;        // EVIDENCE: the sub screen's (vf46 with sub TRUE). Was unk_01.
+    s32 mainStep;        // EVIDENCE: added to mainBrightness each update. Was unk_04.
+    s32 mainBrightness;  // EVIDENCE: the main screen's brightness given to vf46. Was unk_08.
+    s32 mainTarget;      // EVIDENCE: where brightnessFadeUpdate stops mainBrightness. Was unk_0C.
+    s32 subStep;         // EVIDENCE: as mainStep, for the sub screen. Was unk_10.
+    s32 subBrightness;   // EVIDENCE: as mainBrightness. Was unk_14.
+    s32 subTarget;       // EVIDENCE: as mainTarget. Was unk_18.
     u8 unk_1C;   // the brightness is not set
-    u8 unk_1D;   // fading
+    u8 fading;   // EVIDENCE: brightnessFadeUpdate: either brightness not at its target yet. Was unk_1D.
 
-    Unk_020ffc44();
+    BrightnessFade();
 };
 
-extern Unk_020ffc44* data_020ffc44;
+extern BrightnessFade* brightnessFade;
 
 extern "C" {
-void func_02091904(Unk_020ffc44* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes);
-void func_02091954(Unk_020ffc44* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes, s32 mainStep, s32 subStep);
-void func_020919fc(Unk_020ffc44* p, s32 target, u8 mainPlanes, u8 subPlanes, s32 step);
-void func_02091a18(Unk_020ffc44* p, u8 mainPlanes, u8 subPlanes, s32 step);
-void func_02091a38(Unk_020ffc44* p, u8 mainPlanes, u8 subPlanes, s32 step);
-void func_02091a58(Unk_020ffc44* p, u8 mainPlanes, u8 subPlanes, s32 step);
-void func_02091a74(Unk_020ffc44* p);
+void brightnessFadeSet(BrightnessFade* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes);
+void brightnessFadeStart(BrightnessFade* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes, s32 mainStep, s32 subStep);
+void brightnessFadeTo(BrightnessFade* p, s32 target, u8 mainPlanes, u8 subPlanes, s32 step);
+void brightnessFadeToWhite(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step);
+void brightnessFadeToBlack(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step);
+void brightnessFadeToNormal(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step);
+void brightnessFadeUpdate(BrightnessFade* p);
 }
 
 #endif

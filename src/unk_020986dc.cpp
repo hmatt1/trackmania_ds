@@ -391,7 +391,7 @@ extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
 extern TrackScene* trackScene;
 extern CarAudio* carAudio;
-extern GraphicsManager* data_027e04a0;
+extern GraphicsManager* graphicsManagerObject;
 extern EditorUi* editorUi;
 extern void* data_ov002_0212e518;
 extern EditorGrid* editorGrid;
@@ -705,7 +705,7 @@ struct TrackEditor : RaceState {
     void next(s32 n, BOOL a, BOOL b) {
         hideTop = a;
         hideBottom = b;
-        func_02091a18(data_020ffc44, b ? 0x3f : 0, a ? 0x3f : 0, 246);
+        brightnessFadeToWhite(brightnessFade, b ? 0x3f : 0, a ? 0x3f : 0, 246);
         fading = 1;
         nextState = n;
     }
@@ -761,7 +761,7 @@ static inline void Unk_0209d25c_clamp(Unk_0209d25c_Vec* v) {
 // Places overlay 2's 0x021149b8 at the camera.
 // REVISIT: an inline; the name is a placeholder.
 static inline void Unk_0209d25c_toCamera(int b) {
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+    MtxFx43* m = &application->getLayer(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, b);
 }
 
@@ -818,13 +818,13 @@ void TrackEditor::enter(int arg) {
         if (ui->loadSlot >= 0) {
             raceSetupSetRace(g, 6, ui->loadSlot, 6, 3, 3);
             audioManager->unk_2C[1] = 1;
-            func_020935ac(1, 0x56, 1);
+            switchMode(1, 0x56, 1);
             return;
         }
-        func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
+        brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
         return;
     }
-    func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
     if (arg == 0x6f) {
         if (Unk_020cf070::func_020cede0() == 0) {
             loadAfterSave = 1;
@@ -1047,8 +1047,8 @@ void TrackEditor::enter(int arg) {
     overlayParticle->unk_10 = 1;
     overlayParticle->unk_08 = 4;
     ((elVisualParticle*)overlayParticle.ptr)->drawImmediately = 1;
-    data_020f35e0->func_0203dc64(0)->func_02057ba4(overlayParticle.ptr);
-    data_020f35e0->func_0203dc64(0)->func_020578f0();
+    application->getLayer(0)->func_02057ba4(overlayParticle.ptr);
+    application->getLayer(0)->func_020578f0();
     TrackInfo* rec = &raceTrack->unk_0004;
     rec->func_02093808(1, 0, g->environment, g->timeOfDay, 2);
     rec->unk_01 = 0;
@@ -1135,7 +1135,7 @@ void TrackEditor::unload(u32 flags) {
         delete newPiece;
     }
     newPiece = 0;
-    data_020f35e0->func_0203dc64(0)->func_02057a10(overlayParticle);
+    application->getLayer(0)->func_02057a10(overlayParticle);
     overlayParticle = 0;
     gridOverlay = 0;
     delete editorGrid;
@@ -1179,7 +1179,7 @@ void TrackEditor::onFinishLine(int arg) {
 void TrackEditor::update(int arg) {
     moveSoundTimer++;
     if (fading) {
-        if (data_020ffc44->unk_1D) {
+        if (brightnessFade->fading) {
             return;
         }
         if (hideTop) {
@@ -1190,7 +1190,7 @@ void TrackEditor::update(int arg) {
         }
         if (nextState == 5) {
             audioManager->unk_2C[1] = 1;
-            func_020935ac(0, 5, 1);
+            switchMode(0, 5, 1);
             return;
         }
         stateMachine->setNextState(nextState);
@@ -1218,14 +1218,14 @@ void TrackEditor::update(int arg) {
         updateCamera(1);
         // REVISIT: the second camera pointer as a named local of an inner block: it then takes sp+0 and the first
         // call's temporary sp+4, as in the ROM; as two temporaries they are slotted in creation order.
-        MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+        MtxFx43* m = &application->getLayer(0)->camera->matrix;
         raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
-        GraphicsManager* gm = data_027e04a0;
+        GraphicsManager* gm = graphicsManagerObject;
         if (gm->unk_008 != 0) {
             gm->func_01ff8484((Camera*)gm->unk_008, 0);
         }
         {
-        Unk_0203fb84_T<Layer> c = data_020f35e0->func_0203dc64(0);
+        Unk_0203fb84_T<Layer> c = application->getLayer(0);
         m = &c->camera->matrix;
         }
         raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
@@ -1701,7 +1701,7 @@ done:
     if (in->isPressed(0x2000)) {
         func_ov002_0212a4fc(trackLoader, grid.p, &raceTrack->unk_0004);
     }
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+    MtxFx43* m = &application->getLayer(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
 }
 
@@ -1755,7 +1755,7 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
 // EVIDENCE: the grid place under the touch point (lastTouchX/Y) at height h: graphicsManager vf7's near and far points,
 //   cut at h, rounded to the 32-unit cells. Was func_0209a588.
 void TrackEditor::touchToGrid(fx32 h, s32* outX, s32* outZ) {
-    Camera* cam = data_020f35e0->func_0203dc64(0)->camera;
+    Camera* cam = application->getLayer(0)->camera;
     Unk_0209d25c_Vec nearPos;
     Unk_0209d25c_Vec farPos;
     graphicsManager->vf7((u32)cam, lastTouchX, lastTouchY, &nearPos, &farPos);
@@ -2112,7 +2112,7 @@ BOOL TrackEditor::commitMove() {
 // EVIDENCE: sets the camera: eye at zoom from cameraTarget turned by cameraPitch and cameraYaw (func_01ff9748 look-at),
 //   forward from cameraYaw; with a, updateZoomLimit. Was func_020996a8.
 void TrackEditor::updateCamera(int a) {
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+    MtxFx43* m = &application->getLayer(0)->camera->matrix;
     VecFx32 v;
     fx32 dist = zoom;
     v.x = 0;
@@ -2297,14 +2297,14 @@ void TrackEditor::toggleTestDrive() {
     hoverPiece = 0;
     editorGridUpdateMarkers(editorGrid, 0);
     editorUiHide(editorUi);
-    data_027e04a0->func_01ff897c();
+    graphicsManagerObject->func_01ff897c();
     graphicsManager->releaseAllModels();
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
     if (p598->unk_24A4 == 0) {
         playerManagerGetLocalPlayer(playerManager)->vf4(1);
     }
     p598->unk_248D = 1;
-    MIi_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->camera->matrix, savedCamera, 0x30);
+    MIi_CpuCopyFast(&application->getLayer(0)->camera->matrix, savedCamera, 0x30);
     testDrive->vf13();
     CameraManager* items = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
@@ -2333,7 +2333,7 @@ void TrackEditor::toggleTestDrive() {
 //   EditorUi calls it after counting the pieces. Was func_02098ff8.
 void TrackEditor::syncRaceTrack() {
     func_ov002_02123d88(testDrive);
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+    MtxFx43* m = &application->getLayer(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
 }
 
@@ -2365,7 +2365,7 @@ void TrackEditor::openLoadScreen(int arg) {
 void TrackEditor::fadeToState(s32 next, BOOL a, BOOL b) {
     hideTop = a;
     hideBottom = b;
-    func_02091a18(data_020ffc44, b ? 0x3f : 0, a ? 0x3f : 0, 246);
+    brightnessFadeToWhite(brightnessFade, b ? 0x3f : 0, a ? 0x3f : 0, 246);
     fading = 1;
     nextState = next;
 }
@@ -2425,7 +2425,7 @@ void TrackEditor::loadTrack(s32 slot) {
 void TrackEditor::setZoom(fx32 a, int b) {
     zoom = a;
     updateCamera(b);
-    MtxFx43* m = &data_020f35e0->func_0203dc64(0)->camera->matrix;
+    MtxFx43* m = &application->getLayer(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
 }
 

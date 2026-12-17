@@ -2,7 +2,7 @@
 // networkGame): one translation unit. All of it is ARM code. NetworkBarrier and its table NetworkBarriers, which come next in the ROM, are two more
 // files (unk_020416bc.cpp, unk_02041998.cpp).
 //
-// NetworkGame (networkGame, created by Unk_020f35e0::vf0) is the network game's state: the four players' last
+// NetworkGame (networkGame, created by Application::start) is the network game's state: the four players' last
 // positions and flags (playerStates, sent and received as message types 4 and 5), their names (names), a table of member
 // functions that handle each message type (handlers), and a table of objects (NetworkBarrier) that wait until every
 // player has answered a message (barriers). Messages go through networkLink.
@@ -26,7 +26,7 @@
 
 #include <nitro/code32.h>
 
-// The network game's state, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
+// The network game's state, made by Application::start (src/unk_0203df5c.cpp).
 // EVIDENCE: the one NetworkGame (see src/unk_0203ff90.h). Was data_020f3618.
 NetworkGame* networkGame;
 // REVISIT: an unused static (the link drops it) that keeps the file's .data/.rodata in the ROM's order with
@@ -503,7 +503,7 @@ void NetworkGame::setupRace(BOOL a) {
     } else if (s->difficulty == 6) {
         stateMachine->setNextState(0x3e);
     } else {
-        func_020935ac(1, 0x27, 1);
+        switchMode(1, 0x27, 1);
     }
 }
 

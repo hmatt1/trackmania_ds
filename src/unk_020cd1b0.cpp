@@ -170,7 +170,7 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             env = r.environment;
             day = r.day;
             month = r.month;
-            if (data_020f35e0->func_0203e0a0() == 1) {
+            if (application->getRegion() == 1) {
                 day = r.month;
                 month = r.day;
             }

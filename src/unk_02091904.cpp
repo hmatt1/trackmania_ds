@@ -1,138 +1,147 @@
-// 0x02091904..0x02091b64 (.text), 0x020ffc44..0x020ffc4c (.bss, data_020ffc44, data_020ffc48): one translation
+// 0x02091904..0x02091b64 (.text), 0x020ffc44..0x020ffc4c (.bss, brightnessFade, data_020ffc48): one translation
 // unit, Thumb.
 //
-// Unk_020ffc44 (src/unk_020ffc44.h), the screens' brightness fade. The functions come in the reverse of their order
+// BrightnessFade (src/unk_020ffc44.h), the screens' brightness fade. The functions come in the reverse of their order
 // here.
 #include <nitro.h>
 
 #include "unk_02046e5c.h"
 #include "unk_020ffc44.h"
 
-Unk_020ffc44* data_020ffc44;
+// EVIDENCE: the one BrightnessFade (NitroMain creates it). Was data_020ffc44.
+BrightnessFade* brightnessFade;
 
 // Rumble's interface: points to the static object src/unk_020771d0.cpp's __sinit builds (data_020fc0cc).
 // REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit (after
-// data_020ffc44) or src/unk_02091b64.cpp (before its 0x020ffc4c), and neither refers to it.
+// brightnessFade) or src/unk_02091b64.cpp (before its 0x020ffc4c), and neither refers to it.
 struct Unk_020e061c_I;
 extern "C" {
 Unk_020e061c_I* data_020ffc48;
 }
 
-Unk_020ffc44::Unk_020ffc44() {
-    unk_00 = 0x3f;
-    unk_01 = 0x3f;
-    unk_04 = 0xf6;
-    unk_08 = 0x1000;
-    unk_0C = 0;
-    unk_10 = 0xf6;
-    unk_14 = 0x1000;
-    unk_18 = 0;
+BrightnessFade::BrightnessFade() {
+    mainPlanes = 0x3f;
+    subPlanes = 0x3f;
+    mainStep = 0xf6;
+    mainBrightness = 0x1000;
+    mainTarget = 0;
+    subStep = 0xf6;
+    subBrightness = 0x1000;
+    subTarget = 0;
     unk_1C = 0;
     GraphicsManagerBase* g = graphicsManager;
-    g->vf46(0x3f, unk_08, FALSE);
-    g->vf46(0x3f, unk_14, TRUE);
+    g->vf46(0x3f, mainBrightness, FALSE);
+    g->vf46(0x3f, subBrightness, TRUE);
 }
 
 extern "C" {
 
 // Moves the brightness of each screen by its step towards its target and sets it.
-void func_02091a74(Unk_020ffc44* p) {
-    if (p->unk_1D) {
-        p->unk_08 += p->unk_04;
-        if (p->unk_04 > 0) {
-            if (p->unk_08 > p->unk_0C) {
-                p->unk_08 = p->unk_0C;
+// EVIDENCE: as above; the state machine calls it once a frame (src/unk_0204288c.cpp). Was func_02091a74.
+void brightnessFadeUpdate(BrightnessFade* p) {
+    if (p->fading) {
+        p->mainBrightness += p->mainStep;
+        if (p->mainStep > 0) {
+            if (p->mainBrightness > p->mainTarget) {
+                p->mainBrightness = p->mainTarget;
             }
         } else {
-            if (p->unk_08 < p->unk_0C) {
-                p->unk_08 = p->unk_0C;
+            if (p->mainBrightness < p->mainTarget) {
+                p->mainBrightness = p->mainTarget;
             }
         }
-        p->unk_14 += p->unk_10;
-        if (p->unk_10 > 0) {
-            if (p->unk_14 > p->unk_18) {
-                p->unk_14 = p->unk_18;
+        p->subBrightness += p->subStep;
+        if (p->subStep > 0) {
+            if (p->subBrightness > p->subTarget) {
+                p->subBrightness = p->subTarget;
             }
         } else {
-            if (p->unk_14 < p->unk_18) {
-                p->unk_14 = p->unk_18;
+            if (p->subBrightness < p->subTarget) {
+                p->subBrightness = p->subTarget;
             }
         }
         if (!p->unk_1C) {
             GraphicsManagerBase* g = graphicsManager;
-            if (p->unk_00) {
-                g->vf46(p->unk_00, p->unk_08, FALSE);
+            if (p->mainPlanes) {
+                g->vf46(p->mainPlanes, p->mainBrightness, FALSE);
             }
-            if (p->unk_01) {
-                g->vf46(p->unk_01, p->unk_14, TRUE);
+            if (p->subPlanes) {
+                g->vf46(p->subPlanes, p->subBrightness, TRUE);
             }
         }
     }
-    p->unk_1D = p->unk_08 != p->unk_0C || p->unk_14 != p->unk_18;
+    p->fading = p->mainBrightness != p->mainTarget || p->subBrightness != p->subTarget;
 }
 
 // Fades both screens to 0, 0x1000 and -0x0fff, and both to one target.
-void func_02091a58(Unk_020ffc44* p, u8 mainPlanes, u8 subPlanes, s32 step) {
-    func_02091954(p, 0, 0, mainPlanes, subPlanes, step, step);
+// EVIDENCE: starts a fade of both screens to brightness 0 (no change). Was func_02091a58.
+void brightnessFadeToNormal(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step) {
+    brightnessFadeStart(p, 0, 0, mainPlanes, subPlanes, step, step);
 }
 
-void func_02091a38(Unk_020ffc44* p, u8 mainPlanes, u8 subPlanes, s32 step) {
-    func_02091954(p, -0xfff, -0xfff, mainPlanes, subPlanes, step, step);
+// EVIDENCE: starts a fade of both screens to -0x0fff (G2_SetBlendBrightness -15: darker). Was func_02091a38.
+void brightnessFadeToBlack(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step) {
+    brightnessFadeStart(p, -0xfff, -0xfff, mainPlanes, subPlanes, step, step);
 }
 
-void func_02091a18(Unk_020ffc44* p, u8 mainPlanes, u8 subPlanes, s32 step) {
-    func_02091954(p, 0x1000, 0x1000, mainPlanes, subPlanes, step, step);
+// EVIDENCE: starts a fade of both screens to 0x1000 (G2_SetBlendBrightness 16: white); the screens call it
+//   before they switch state. Was func_02091a18.
+void brightnessFadeToWhite(BrightnessFade* p, u8 mainPlanes, u8 subPlanes, s32 step) {
+    brightnessFadeStart(p, 0x1000, 0x1000, mainPlanes, subPlanes, step, step);
 }
 
-void func_020919fc(Unk_020ffc44* p, s32 target, u8 mainPlanes, u8 subPlanes, s32 step) {
-    func_02091954(p, target, target, mainPlanes, subPlanes, step, step);
+// EVIDENCE: starts a fade of both screens to target. Was func_020919fc.
+void brightnessFadeTo(BrightnessFade* p, s32 target, u8 mainPlanes, u8 subPlanes, s32 step) {
+    brightnessFadeStart(p, target, target, mainPlanes, subPlanes, step, step);
 }
 
 // Starts a fade of each screen to its target; the step's sign is taken from the direction.
-void func_02091954(Unk_020ffc44* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes, s32 mainStep, s32 subStep) {
-    if (p->unk_08 != main || p->unk_00 != mainPlanes) {
-        p->unk_0C = main;
-        p->unk_00 = mainPlanes;
-        p->unk_04 = mainStep;
-        if (p->unk_0C < p->unk_08) {
-            p->unk_04 *= -1;
+// EVIDENCE: as above. Was func_02091954.
+void brightnessFadeStart(BrightnessFade* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes, s32 mainStep, s32 subStep) {
+    if (p->mainBrightness != main || p->mainPlanes != mainPlanes) {
+        p->mainTarget = main;
+        p->mainPlanes = mainPlanes;
+        p->mainStep = mainStep;
+        if (p->mainTarget < p->mainBrightness) {
+            p->mainStep *= -1;
         }
-        p->unk_1D = 1;
+        p->fading = 1;
     } else {
-        p->unk_0C = main;
-        p->unk_04 = mainStep;
-        if (p->unk_0C < p->unk_08) {
-            p->unk_04 *= -1;
+        p->mainTarget = main;
+        p->mainStep = mainStep;
+        if (p->mainTarget < p->mainBrightness) {
+            p->mainStep *= -1;
         }
     }
-    if (p->unk_14 != sub || p->unk_01 != subPlanes) {
-        p->unk_18 = sub;
-        p->unk_01 = subPlanes;
-        p->unk_10 = subStep;
-        if (p->unk_18 < p->unk_14) {
-            p->unk_10 *= -1;
+    if (p->subBrightness != sub || p->subPlanes != subPlanes) {
+        p->subTarget = sub;
+        p->subPlanes = subPlanes;
+        p->subStep = subStep;
+        if (p->subTarget < p->subBrightness) {
+            p->subStep *= -1;
         }
-        p->unk_1D = 1;
+        p->fading = 1;
     } else {
-        p->unk_18 = sub;
-        p->unk_10 = subStep;
-        if (p->unk_18 < p->unk_14) {
-            p->unk_10 *= -1;
+        p->subTarget = sub;
+        p->subStep = subStep;
+        if (p->subTarget < p->subBrightness) {
+            p->subStep *= -1;
         }
     }
 }
 
 // Sets the brightness of each screen at once.
-void func_02091904(Unk_020ffc44* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes) {
-    p->unk_00 = mainPlanes;
-    p->unk_01 = subPlanes;
-    p->unk_04 = 0;
-    p->unk_10 = 0;
-    p->unk_08 = main;
-    p->unk_14 = sub;
-    p->unk_0C = main;
-    p->unk_18 = sub;
-    p->unk_1D = 0;
+// EVIDENCE: as above. Was func_02091904.
+void brightnessFadeSet(BrightnessFade* p, s32 main, s32 sub, u8 mainPlanes, u8 subPlanes) {
+    p->mainPlanes = mainPlanes;
+    p->subPlanes = subPlanes;
+    p->mainStep = 0;
+    p->subStep = 0;
+    p->mainBrightness = main;
+    p->subBrightness = sub;
+    p->mainTarget = main;
+    p->subTarget = sub;
+    p->fading = 0;
     GraphicsManagerBase* g = graphicsManager;
     g->vf46(mainPlanes, main, FALSE);
     g->vf46(subPlanes, sub, TRUE);

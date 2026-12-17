@@ -1,4 +1,4 @@
-// audioManager: an object created by Unk_020f35e0::vf0 (0x30 bytes); its functions are elsewhere.
+// audioManager: an object created by Application::start (0x30 bytes); its functions are elsewhere.
 #ifndef UNK_020F35D0_H
 #define UNK_020F35D0_H
 

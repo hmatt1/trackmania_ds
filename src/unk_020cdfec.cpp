@@ -5,7 +5,7 @@
 // overlay 2's code. sprites[1], [2] are the minutes' digits, [4], [5] the seconds', [7], [8] the hundredths', [3] and
 // [6] the separators and [0] a sign (frames: digit d is digitFrame + d, the separators separatorFrame, the sign
 // signFrame, which hides it when 37). redraw shows timeValue (fx32 seconds, from 0 to 0x176ffd7) so. createSprites
-// makes the sprites at a position and adds them to the first layer (data_020f35e0's), setLayer moves them to another
+// makes the sprites at a position and adds them to the first layer (application's), setLayer moves them to another
 // layer, removeSprites takes them out and lets go of them.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -87,7 +87,7 @@ SplitTimeDisplay::~SplitTimeDisplay() {
 
 void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f) {
     int flag = b ? 1 : 0;
-    Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
     fx32 y = pos.y;
     H palette(data_020e4cf4);

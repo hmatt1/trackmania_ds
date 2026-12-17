@@ -7,7 +7,7 @@
 #include <nitro/types.h>
 
 // EVIDENCE: GameState: one of the 0x99 states StateMachine (0x02042aa4) keeps by index; StateMachine::updateCurrent
-//   (0x02042954, called once per frame from Unk_020f35e0::vf1) switches to the state setNextState chose and calls its
+//   (0x02042954, called once per frame from Application::runFrames) switches to the state setNextState chose and calls its
 //   update every frame. Every menu screen (MenuScreen, FrontEndScreen), the race and the editor states derive from it.
 //   Slots: load/unload (vf2/vf6) are what StateMachine::loadAll/unloadAll (0x020428f0/0x0204288c) call on every state
 //   whose mask matches when the front end (flag 1, 0x02093408) or a race (flag 2, 0x02092da0) is set up / torn down;

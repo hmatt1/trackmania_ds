@@ -512,19 +512,21 @@ struct Unk_027e04b0 {
     u8 unk_14;
     ResourceTable<MapPaletteTable>::Handle unk_18;
 };
-template <class T> struct Unk_020dd714_T;
+template <class T> struct GraphicsManagerHolder;
 struct GraphicsManagerBase;
 extern "C" GraphicsManagerBase* graphicsManager;
 
+// EVIDENCE: its constructor points graphicsManager at the object and its destructor clears it (src/unk_02046e5c.cpp);
+//   GraphicsManagerBase's base. Was Unk_020dd714_T.
 template <class T>
-struct Unk_020dd714_T {
-    Unk_020dd714_T();
-    virtual ~Unk_020dd714_T();
+struct GraphicsManagerHolder {
+    GraphicsManagerHolder();
+    virtual ~GraphicsManagerHolder();
 };
 
 // EVIDENCE: the abstract base of GraphicsManager (79 pure slots); graphicsManager points to the manager through it.
 //   Was Unk_020dd5c8.
-struct GraphicsManagerBase : Unk_020dd714_T<GraphicsManagerBase> {
+struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     u8 unk_04;
     u8 unk_05;
     GraphicsManagerBase();

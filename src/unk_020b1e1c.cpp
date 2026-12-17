@@ -72,7 +72,7 @@ extern "C" Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* p) {
 
 void HudMessages::create(int mode) {
     UiFactory* fonts = uiFactory;
-    Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
+    Unk_0203fb84_T<Layer> unused = application->getLayer(0);
     bool second = mode == 1;
     Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
     mainText = makeTextByName(fonts, "", 0x80000, 0x70000, 0, 1, 0, 0xfc000);

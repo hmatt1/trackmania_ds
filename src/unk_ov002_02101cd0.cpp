@@ -152,7 +152,7 @@ extern RaceTrack* raceTrack;
 extern EditorGrid* editorGrid;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern SoundEffectNames* soundEffectNames;
-extern GraphicsManager* data_027e04a0;
+extern GraphicsManager* graphicsManagerObject;
 
 void copyString(char* dst, const char* src);
 void setNodeSpriteCell(NodeSprite* g, u8 cell);
@@ -164,7 +164,7 @@ u8 isBlockLocked(Progression* p, s32 a, u32 id);
 Unk_0203fb84_T<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
 BOOL editorGridIsFull(EditorGrid* g);
-Unk_0203fb84_T<Layer> _ZN12Unk_020f35e013func_0203dc64El(Unk_020f35e0* self, s32 idx);
+Unk_0203fb84_T<Layer> _ZN11Application8getLayerEl(Application* self, s32 idx);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
@@ -813,11 +813,11 @@ static inline GraphicsManagerBase* Unk_ov002_02101cd0_res() {
 //   after creating editorUi. Was func_ov002_02104000.
 extern "C" void editorUiBuild(EditorUi* p) {
     UiFactory* m = uiFactory;
-    p->layer = _ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0);
+    p->layer = _ZN11Application8getLayerEl(application, 0);
     GraphicsManagerBase* g = Unk_ov002_02101cd0_res();
     BOOL puzzle = raceSetup->mode == 7 ? TRUE : FALSE;
     g->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
-    p->topMenu = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 1);
+    p->topMenu = new Menu(_ZN11Application8getLayerEl(application, 0), 1);
     Visual2dMap::H bg("editor/screen/ContextSensitiveTopBG");
     if (p->topBg.ptr != 0) {
         p->topBg.ptr->unk_10 = 0;
@@ -850,7 +850,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
     p->pieceCountText = makeText(m, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
     p->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(p->pieceCountText));
     g->setSpritePalette(NameId<SpriteNames>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
-    p->touchMenu = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 0);
+    p->touchMenu = new Menu(_ZN11Application8getLayerEl(application, 0), 0);
     p->pieceMoveButtons[0] = makeSilentButton(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
     p->pieceMoveButtons[1] = makeSilentButton(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
     p->pieceMoveButtons[2] = makeSilentButton(m, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
@@ -1054,7 +1054,7 @@ extern "C" void editorUiHideTop(EditorUi* p) {
 // EVIDENCE: hides the touch screen's buttons (touchMenu) and the bottom background. Was func_ov002_02103f2c.
 extern "C" void editorUiHideBottom(EditorUi* p) {
     p->touchMenu.ptr->setNodesVisible(0);
-    data_027e04a0->func_01ff897c();
+    graphicsManagerObject->func_01ff897c();
     if (p->toolbarMoving != 0) {
         for (int i = 0; i < p->toolbarCount; i++) {
             p->toolbarButtons[i].ptr->finishMoves();
