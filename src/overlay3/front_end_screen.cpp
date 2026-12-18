@@ -20,7 +20,7 @@
 #include "state_machine.h"
 #include "network_link.h"
 #include "graphics_manager.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "input.h"
 #include "audio_manager.h"
 #include "brightness_fade.h"

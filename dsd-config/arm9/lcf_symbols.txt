@@ -84,7 +84,7 @@ replace graphics_manager_dtcm.o(.bss) -> graphics_manager.o(.dtcm.bss) in .dtcm
 replace graphics_manager_itcm.o(.text) -> graphics_manager.o(.itcm) in .itcm
 replace graphics_manager_itcm.o(.bss) -> graphics_manager.o(.itcm.bss) in .itcm
 replace matrix_math_itcm.o(.text) -> matrix_math.o(.itcm) in .itcm
-replace unk_020578f0_itcm.o(.text) -> unk_020578f0.o(.itcm) in .itcm
+replace unk_020578f0_itcm.o(.text) -> layer.o(.itcm) in .itcm
 replace collision_mesh_itcm.o(.text) -> collision_mesh.o(.itcm) in .itcm
 replace sound_system_dtcm.o(.bss) -> sound_system.o(.dtcm.bss) in .dtcm
 replace visual3d_context_dtcm.o(.bss) -> visual3d_context.o(.dtcm.bss) in .dtcm
@@ -103,8 +103,8 @@ replace palette_material_itcm.o(.text) -> palette_material.o(.itcm) in .itcm
 replace ground_particles_itcm.o(.text) -> ground_particles.o(.itcm) in .itcm
 replace hud_backing_itcm.o(.text) -> hud_backing.o(.itcm) in .itcm
 replace car_wheel_itcm.o(.text) -> car_wheel.o(.itcm) in .itcm
-replace unk_01fff43c.o(.text) -> unk_01fff43c.o(.itcm) in .itcm
-replace unk_01fffa74.o(.text) -> unk_01fffa74.o(.itcm) in .itcm
+replace local_player_update.o(.text) -> local_player_update.o(.itcm) in .itcm
+replace update_race.o(.text) -> update_race.o(.itcm) in .itcm
 replace sbc_tm_dtcm.o(.data) -> sbc_tm.o(.dtcm) in .dtcm
 replace sbc_tm_dtcm.o(.bss) -> sbc_tm.o(.dtcm.bss) in .dtcm
 replace visual2d_sprite_context_fast_itcm.o(.text) -> visual2d_sprite_context_fast.o(.itcm) in .itcm

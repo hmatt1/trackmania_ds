@@ -11,7 +11,7 @@
 #include "state_machine.h"
 #include "application.h"
 #include "owner_info.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 
 #include <nitro/code32.h>
 

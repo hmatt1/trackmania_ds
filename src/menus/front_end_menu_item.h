@@ -10,7 +10,7 @@
 #include <nitro/types.h>
 #include <vector>
 
-#include "unk_vec2.h"
+#include "vec2.h"
 
 // What an item leads to (the constructor's second value: the main menu's 0x5c, 0x67, ...). An enumeration, as the
 // main module's twin MenuItemTarget (src/unk_020bb914.h): overlay 3's std::swap of two items (0x02120548,

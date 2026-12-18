@@ -21,7 +21,7 @@
 #include "brightness_fade.h"
 #include "race_setup.h"
 #include "state_machine.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "menus/text_table.h"
 #include "graphics_manager.h"
 

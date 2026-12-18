@@ -24,7 +24,7 @@
 #include "wireless_layer.h"
 #include "file_system.h"
 #include "brightness_fade.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 
 #include "resource_table_impl.h"
 #include "heap_control.h"

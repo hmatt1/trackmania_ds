@@ -11,7 +11,7 @@
 #include "save_tables.h"
 #include "audio_manager.h"
 #include "menus/text_table.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 
 // ---- what the unit uses from elsewhere ----
 

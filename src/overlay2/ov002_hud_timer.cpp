@@ -18,7 +18,7 @@
 #include "application.h"
 #include "graphics_manager.h"
 #include "visual2d_sprite.h"
-#include "unk_vec2.h"
+#include "vec2.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

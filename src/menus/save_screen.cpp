@@ -15,7 +15,7 @@
 #include "graphics_manager.h"
 #include "menus/ui_nodes.h"
 #include "brightness_fade.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 
 // ---- what the unit uses from elsewhere ----
 

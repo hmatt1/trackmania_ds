@@ -10,7 +10,7 @@
 #include "state_machine.h"
 #include "menus/text_table.h"
 #include "brightness_fade.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 
 
 // EVIDENCE: always 1 here; RaceResultScreen tests it before startRecording, before replaying lastRecording and in

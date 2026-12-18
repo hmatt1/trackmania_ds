@@ -19,7 +19,7 @@
 #include "save_tables.h"
 #include "state_machine.h"
 #include "menus/string_helpers.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "menus/text_table.h"
 #include "race_setup.h"
 #include "overlay2/ov002_race_hud.h"

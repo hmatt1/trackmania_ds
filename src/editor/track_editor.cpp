@@ -26,7 +26,7 @@
 #include "graphics_manager.h"
 #include "menus/string_helpers.h"
 #include "audio_manager.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "debug_draw.h"
 #include "input.h"
 #include "menus/text_table.h"

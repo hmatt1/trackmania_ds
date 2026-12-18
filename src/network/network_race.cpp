@@ -14,7 +14,7 @@
 #include "network_game.h"
 #include "application.h"
 #include "network_link.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "audio_manager.h"
 #include "brightness_fade.h"
 #include "player_manager.h"

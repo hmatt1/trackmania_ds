@@ -15,7 +15,7 @@
 #include "menus/ui_nodes.h"
 #include "save_tables.h"
 #include "graphics_manager.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "audio_manager.h"
 #include "menus/text_table.h"
 

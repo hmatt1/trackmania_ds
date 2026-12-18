@@ -16,7 +16,7 @@
 #include "network_link.h"
 #include "state_machine.h"
 #include "audio_manager.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "wireless_layer.h"
 #include "brightness_fade.h"
 #include "input.h"

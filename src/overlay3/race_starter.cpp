@@ -14,7 +14,7 @@
 #include "race_setup.h"
 #include "network_game.h"
 #include "network_link.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

@@ -76,10 +76,10 @@ itcm/hud_backing_itcm.o:
 itcm/car_wheel_itcm.o:
     .text       start:0x01fff258 end:0x01fff43c
 
-src/unk_01fff43c.o:
+src/car/local_player_update.o:
     complete
     .text       start:0x01fff43c end:0x01fffa74
 
-src/unk_01fffa74.o:
+src/race/update_race.o:
     complete
     .text       start:0x01fffa74 end:0x01ffff04

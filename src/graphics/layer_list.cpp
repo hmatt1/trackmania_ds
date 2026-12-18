@@ -8,7 +8,7 @@
 
 #include "layer_list.h"
 
-// Made on first use by the layers' constructor (src/unk_020578f0.cpp).
+// Made on first use by the layers' constructor (src/graphics/layer.cpp).
 extern "C" {
 LayerList* layerList;
 }

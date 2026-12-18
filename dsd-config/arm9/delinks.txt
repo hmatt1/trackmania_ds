@@ -1059,7 +1059,7 @@ lib/Lua/liblua/lmathlib.o:
     .data       start:0x020dce08 end:0x020dce30
     .bss        start:0x020f35c4 end:0x020f35cc
 
-src/unk_0203cfe0.o:
+src/graphics/visual3d_anim_set_getter.o:
     complete
     .text       start:0x0203cfe0 end:0x0203d010
 
@@ -1205,7 +1205,7 @@ src/graphics/visual.o:
     .text       start:0x02057850 end:0x020578f0
     .data       start:0x020de1e8 end:0x020de210
 
-src/unk_020578f0.o:
+src/graphics/layer.o:
     complete
     .text       start:0x020578f0 end:0x02058368
     .data       start:0x020de210 end:0x020de268
@@ -2167,7 +2167,7 @@ src/resources/pooled_string_pool_unused.o:
     .data       start:0x020e0e2c end:0x020e0e3c
     .bss        start:0x020fc3e4 end:0x020fc41c
 
-src/unk_020d3f40.o:
+src/core/empty_static_init.o:
     complete
     .init       start:0x020d3f40 end:0x020d3f44
     .ctor       start:0x020db640 end:0x020db644

@@ -14,7 +14,7 @@
 #include "network_link.h"
 #include "audio_manager.h"
 #include "race_setup.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 
 // ---- what the unit uses from elsewhere ----
 

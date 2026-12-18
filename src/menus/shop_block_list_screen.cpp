@@ -27,7 +27,7 @@
 #include "graphics_manager.h"
 #include "lua_ref.h"
 #include "script_loader.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "audio_manager.h"
 #include "brightness_fade.h"
 

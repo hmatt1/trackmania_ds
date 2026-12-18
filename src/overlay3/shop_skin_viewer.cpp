@@ -27,7 +27,7 @@
 #include "save_tables.h"
 #include "state_machine.h"
 #include "graphics_manager.h"
-#include "unk_020935ac.h"
+#include "race_state_machine.h"
 #include "audio_manager.h"
 #include "brightness_fade.h"
 #include "race_setup.h"
