@@ -14,31 +14,9 @@ extern fx32 frameTime;
 
 #include <nitro/code32.h>
 
-// The game's vector (src/unk_020a58ac.h and src/unk_02098040.cpp have the same class).
-// REVISIT: operator* is guessed: built by the constructor, whose arguments are evaluated z, y, x, it gives update's
-// order of operations.
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    FxVec3(const FxVec3& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-    FxVec3& operator-=(const FxVec3& o) {
-        x -= o.x;
-        y -= o.y;
-        z -= o.z;
-        return *this;
-    }
-    FxVec3 operator*(fx32 s) const {
-        return FxVec3(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
-    }
-};
+// FxVec3 (src/unk_020567e0.h).
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 // A matrix as four rows (src/unk_020a58ac.h's RowMtx43).
 // EVIDENCE: the same four FxVec3 rows as RowMtx43 (src/unk_020567e0.cpp). Was Unk_020e2b7c_Mtx.

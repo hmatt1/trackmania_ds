@@ -13,30 +13,30 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The game's vector (each file that uses it has its own copy, as src/unk_020ffca8_car.h asks).
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-};
+// FxVec3 (src/unk_020567e0.h).
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 static inline FxVec3 operator-(const FxVec3& a, const FxVec3& b) {
     return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// A matrix's translation row as the game's vector.
-// REVISIT: the matrices are MtxFx43 here; the game's own matrix class (rows of vectors) is not known.
-// (A macro: an inline function returning the reference changes the code.)
-static inline FxVec3 operator*(const FxVec3& a, fx32 k) {
+// A vector times k, field by field into a default-constructed result.
+// REVISIT: not FxVec3::operator*(fx32) (built by the constructor, which src/unk_02098040.cpp, src/unk_020aacb0.cpp,
+// src/unk_020abbc8.cpp, src/unk_020ac838.cpp and src/unk_ov002_0211f2e4.cpp need): that one changes update's code. A
+// free operator*(FxVec3, fx32) beside the member is ambiguous, so it has a name here; what the original wrote
+// (a scale written out, another member) is not known.
+static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
     FxVec3 r;
     r.x = FX_Mul(a.x, k);
     r.y = FX_Mul(a.y, k);
     r.z = FX_Mul(a.z, k);
     return r;
 }
+
+// A matrix's translation row as the game's vector.
+// REVISIT: the matrices are MtxFx43 here; the game's own matrix class (rows of vectors) is not known.
+// (A macro: an inline function returning the reference changes the code.)
 #define POS(mtx) (*(const FxVec3*)(mtx).m[3])
 
 #include "unk_020ffca8_car.h"
@@ -190,7 +190,7 @@ void Player::update(int frames) {
         return;
     }
     MtxFx43* carMatrix = &car_->matrix;
-    velocity = (POS(*carMatrix) - POS(matrix)) * refreshRate;
+    velocity = scaled(POS(*carMatrix) - POS(matrix), refreshRate);
     speed = VEC_Mag(&velocity);
     MI_CpuCopyFast(carMatrix, &matrix, sizeof(MtxFx43));
     distance += FX_Mul(speed, frameTime);

@@ -25,64 +25,15 @@
 #include "unk_020069b8.h"
 #include "unk_0205d1ac.h"
 #include "unk_0205d438.h"
+#include "unk_020567e0.h"
 
 // normalize, cross and operator= are called, not inlined, in update: the compiler does not inline a call made
 // inside a function it inlines (RowMtx43::fixRow there; docs/2026-12-09_object_020a0330_notes.md).
 
-// The game's vector (src/unk_020567e0.cpp has the same class; its normalize is the copy the link keeps).
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    FxVec3(const FxVec3& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-    FxVec3& operator+=(const FxVec3& o) {
-        x += o.x;
-        y += o.y;
-        z += o.z;
-        return *this;
-    }
-    fx32 dot(const FxVec3& other) const {
-        return FX32_CAST(((s64)x * other.x + (s64)y * other.y + (s64)z * other.z + 0x800LL) >> FX32_SHIFT);
-    }
-    FxVec3& operator=(const FxVec3& o);
-    FxVec3& normalize();
-    FxVec3 cross(const FxVec3& b) const;
-};
-
-// ARM code in the ROM (copies after update; the normalize the link keeps is src/unk_020567e0.cpp's, Thumb).
+// FxVec3's operator=, normalize and cross (src/unk_020567e0_impl.h) are ARM code in the ROM (copies after update;
+// the normalize the link keeps is src/unk_020567e0.cpp's, Thumb).
 #include <nitro/code32.h>
-inline FxVec3& FxVec3::operator=(const FxVec3& o) {
-    x = o.x;
-    y = o.y;
-    z = o.z;
-    return *this;
-}
-
-inline FxVec3& FxVec3::normalize() {
-    if (x == 0 && y == 0 && z == 0) {
-        x = 0;
-        y = 0;
-        z = FX32_ONE;
-    } else {
-        VEC_Normalize(this, this);
-    }
-    return *this;
-}
-
-inline FxVec3 FxVec3::cross(const FxVec3& b) const {
-    FxVec3 d;
-    d.x = FX32_CAST(((s64)y * b.z - (s64)z * b.y + 0x800LL) >> FX32_SHIFT);
-    d.y = FX32_CAST(((s64)z * b.x - (s64)x * b.z + 0x800LL) >> FX32_SHIFT);
-    d.z = FX32_CAST(((s64)x * b.y - (s64)y * b.x + 0x800LL) >> FX32_SHIFT);
-    return d;
-}
+#include "unk_020567e0_impl.h"
 #include <nitro/codereset.h>
 
 // A vector scaled (0x020a5ca4, which 0x020a0350..0x020a5320 call).
@@ -121,8 +72,8 @@ struct RowMtx43 {
     }
 };
 
-// CarPhysics' carSurfaceParams / surfaceParams are SurfaceParams (src/unk_020ffca8_car.h, included here after this
-// header's FxVec3, as that header asks); CarPhysics::reset copies carSurfaceParams to surfaceParams.
+// CarPhysics' carSurfaceParams / surfaceParams are SurfaceParams (src/unk_020ffca8_car.h); CarPhysics::reset copies
+// carSurfaceParams to surfaceParams.
 // EVIDENCE: the same layout (five fx32 and the byte `loaded`) and the same five numbers: loadCarParams copies
 //   CarParams' sideFriction, steerWhenFast, steerWhenSlow, angularFrictionYGround, normalDrivingFriction into them
 //   in that order; updateSurface scales each by the SurfaceParams field of the same name; the byte is only cleared

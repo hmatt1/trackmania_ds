@@ -319,19 +319,11 @@ typedef ResourceHandle<ModelTable> Unk_020738a0_MdlH;
 typedef ResourceHandle<PvsTable> Unk_020738a0_PvsH;
 typedef ResourceHandle<AnimTable> Unk_020738a0_AnmH;
 
-// A vector with a copy constructor of its own (its copy is 0x02056f54, Thumb, in an earlier object).
+// FxVec3 (src/unk_020567e0.h): its copy constructor's copy is 0x02056f54, Thumb, in an earlier object.
 // NOTE: ModelSlot's copy (0x02073238, allocator<ModelSlot>::construct) calls 0x02056f54 for center; a plain VecFx32
 // is copied inline. 0x02056f54 is FxVec3's copy constructor (FxVec3::FxVec3(const FxVec3&), symbols.txt), from
 // the math unit src/unk_020567e0.cpp, so this is that class.
-// REVISIT: only the part of FxVec3 this file uses, defined again here; the class has no header of its own yet.
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(const FxVec3& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-};
+#include "unk_020567e0.h"
 
 // One model of the context (0x80 bytes).
 // EVIDENCE: one model of a Visual3dContext (its own, or each model its PvsData lists): name, render object, the

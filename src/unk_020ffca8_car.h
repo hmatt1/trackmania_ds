@@ -1,11 +1,14 @@
 // CarParams and SurfaceParams: one vehicle's and one surface's numbers from the script
 // "config/vehicles" (src/unk_020a863c.cpp reads them; CarPhysics::loadCarParams and updateSurface use them).
-// Include after the file's own FxVec3 (the files that use it each have their own copy of that class).
+// Its FxVec3 is src/unk_020567e0.h's; the files that include this read that header first, where their code's mode
+// wants FxVec3's copies.
 #ifndef UNK_020FFCA8_CAR_H
 #define UNK_020FFCA8_CAR_H
 
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
+
+#include "unk_020567e0.h"
 
 // The surface under a wheel (CarWheel::surface, -1 for none) and the index of VehicleConfig::surfaceParams.
 // An enum: the ROM's copies of std::map<std::string, ...>'s templates in src/unk_020a863c.cpp are that file's own

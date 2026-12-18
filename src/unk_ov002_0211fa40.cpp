@@ -238,17 +238,13 @@ PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
     return player;
 }
 
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    FxVec3 operator-(const VecFx32& o) const {
-        return FxVec3(x - o.x, y - o.y, z - o.z);
-    }
-};
+// FxVec3 (src/unk_020567e0.h).
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
+
+inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
+    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
 
 // EVIDENCE: fills player's row and column of distances with the squared distances between the players' cars. Was
 //   func_ov002_0211fa40.

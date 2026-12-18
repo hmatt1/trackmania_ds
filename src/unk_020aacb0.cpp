@@ -19,62 +19,9 @@ void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const Ve
 
 // ---- the unit ----
 
-// The game's vector (src/unk_020a58ac.h and src/unk_02098040.cpp have the same class).
-// REVISIT: the operators are guessed (as in src/unk_02098040.cpp): built by the constructor, whose arguments are
-// evaluated z, y, x.
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    FxVec3(const FxVec3& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-    FxVec3& operator=(const FxVec3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        return *this;
-    }
-    FxVec3& operator+=(const FxVec3& o) {
-        x += o.x;
-        y += o.y;
-        z += o.z;
-        return *this;
-    }
-    FxVec3& operator*=(fx32 s) {
-        x = FX_MulInline(x, s);
-        y = FX_MulInline(y, s);
-        z = FX_MulInline(z, s);
-        return *this;
-    }
-    FxVec3 operator*(fx32 s) const {
-        return FxVec3(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
-    }
-    FxVec3 operator/(fx32 d) const {
-        return *this * FX_Inv(d);
-    }
-    FxVec3 operator-() const {
-        return FxVec3(-x, -y, -z);
-    }
-    fx32 dot(const FxVec3& other) const {
-        return FX32_CAST(((s64)x * other.x + (s64)y * other.y + (s64)z * other.z + 0x800LL) >> FX32_SHIFT);
-    }
-    FxVec3& normalize() {
-        if (x == 0 && y == 0 && z == 0) {
-            x = 0;
-            y = 0;
-            z = FX32_ONE;
-        } else {
-            VEC_Normalize(this, this);
-        }
-        return *this;
-    }
-};
+// FxVec3 (src/unk_020567e0.h).
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 typedef FxVec3 V;
 

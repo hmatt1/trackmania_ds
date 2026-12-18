@@ -17,8 +17,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The game's vector (each file that uses it has its own copy).
-struct FxVec3 : VecFx32 {};
+// FxVec3 (src/unk_020567e0.h).
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getWheels is called here.
 struct VehicleConfig {

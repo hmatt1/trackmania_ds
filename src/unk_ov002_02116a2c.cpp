@@ -126,39 +126,9 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 
 #include <nitro/code32.h>
 
-// The game's vector (each file that uses it has its own copy).
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    FxVec3(const FxVec3& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-    FxVec3& operator=(const FxVec3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        return *this;
-    }
-    fx32 dot(const VecFx32& other) const {
-        return FX32_CAST(((s64)x * other.x + (s64)y * other.y + (s64)z * other.z + 0x800LL) >> FX32_SHIFT);
-    }
-    FxVec3& normalize() {
-        if (x == 0 && y == 0 && z == 0) {
-            x = 0;
-            y = 0;
-            z = FX32_ONE;
-        } else {
-            VEC_Normalize(this, this);
-        }
-        return *this;
-    }
-};
+// FxVec3 (src/unk_020567e0.h).
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 #define POS(mtx) (*(const VecFx32*)(mtx).m[3])
 

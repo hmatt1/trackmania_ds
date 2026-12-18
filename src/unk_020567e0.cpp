@@ -7,63 +7,8 @@
 
 #include <nitro.h>
 
-// EVIDENCE: a VecFx32 with the vector operations (-=, *= fx32, dot, normalize, orthogonalize) whose copies
-//   (0x02056e48..) many objects share (CarPhysics, the cameras, overlay 2); each object declares the members it needs.
-//   Was Unk_020738a0_Vec.
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    FxVec3(const FxVec3& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-
-    FxVec3& operator-=(const FxVec3& o) {
-        x -= o.x;
-        y -= o.y;
-        z -= o.z;
-        return *this;
-    }
-
-    FxVec3& operator*=(fx32 s) {
-        x = FX_MulInline(x, s);
-        y = FX_MulInline(y, s);
-        z = FX_MulInline(z, s);
-        return *this;
-    }
-
-    fx32 dot(const FxVec3& other) const {
-        return FX32_CAST(((s64)x * other.x + (s64)y * other.y + (s64)z * other.z + 0x800LL) >> FX32_SHIFT);
-    }
-
-    fx32 lenSq() const {
-        return dot(*this);
-    }
-
-    FxVec3& normalize() {
-        if (x == 0 && y == 0 && z == 0) {
-            x = 0;
-            y = 0;
-            z = FX32_ONE;
-        } else {
-            VEC_Normalize(this, this);
-        }
-        return *this;
-    }
-
-    void orthogonalize(const FxVec3& o) {
-        FxVec3 tmp(o);
-        tmp.normalize();
-        tmp *= dot(tmp);
-        *this -= tmp;
-        normalize();
-    }
-};
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 // REVISIT: explicit fx64 locals in this order match the CSE-hoisted load order in mtxBasisFromDirection.
 static inline void crossProduct(const FxVec3& a, const FxVec3& b, FxVec3& dst) {

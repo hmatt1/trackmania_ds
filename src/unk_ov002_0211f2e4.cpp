@@ -25,30 +25,9 @@
 extern "C" const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 extern "C" void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 
-// The game's vector, as src/unk_02098040.cpp has it (here built from a VecFx32).
-// REVISIT: operator- and operator* are guessed, as there: built by the constructor, they give update's code.
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    FxVec3(const VecFx32& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-    FxVec3& operator+=(const FxVec3& o) {
-        x += o.x;
-        y += o.y;
-        z += o.z;
-        return *this;
-    }
-    FxVec3 operator*(fx32 s) const {
-        return FxVec3(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
-    }
-};
+// FxVec3 (src/unk_020567e0.h).
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
     return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -137,14 +116,14 @@ CarMountedCamera::CarMountedCamera(s32 kind_) : CameraController(kind_) {
 }
 
 // REVISIT: the locals are declared at the top in this order for their stack slots (up lowest, eye highest), and the
-// copy to position goes through the vector's constructor (all three fields loaded, then stored); what the original
-// wrote is not known.
+// copy to position goes through FxVec3's copy constructor (all three fields loaded, then stored; eye is an FxVec3 for
+// it, where this file had a constructor from VecFx32); what the original wrote is not known.
 void CarMountedCamera::update(const CameraTarget* target, const VecFx32* vel, int flag) {
     FxVec3 up;
     FxVec3 pos;
     FxVec3 up2;
     VecFx32 lookAt;
-    VecFx32 eye;
+    FxVec3 eye;
     CameraController::update(target, vel, flag);
     eye.x = camPos.x;
     eye.y = camPos.y;

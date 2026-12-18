@@ -17,45 +17,10 @@ extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* targe
 
 #include <nitro/code32.h>
 
-// The game's vector (src/unk_020a58ac.h, src/unk_020567e0.cpp have the same class). Its user copy constructor is what
-// gives update the ROM's code: the copy of the speed is read first and kept as three 64-bit values on the stack.
-// REVISIT: the forms of operator- and operator* are guessed: built by the constructor, whose arguments are evaluated
-// z, y, x, they give update's order of operations. The other units have other forms (src/unk_020567e0.cpp a free
-// operator-(FxVec3, FxVec3), src/unk_020a58ac.h a template operator*(s, FxVec3)); which one is the class's is not known.
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    FxVec3(const FxVec3& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-    FxVec3& operator+=(const FxVec3& o) {
-        x += o.x;
-        y += o.y;
-        z += o.z;
-        return *this;
-    }
-    FxVec3& operator-=(const FxVec3& o) {
-        x -= o.x;
-        y -= o.y;
-        z -= o.z;
-        return *this;
-    }
-    FxVec3& operator*=(fx32 s) {
-        x = FX_MulInline(x, s);
-        y = FX_MulInline(y, s);
-        z = FX_MulInline(z, s);
-        return *this;
-    }
-    FxVec3 operator*(fx32 s) const {
-        return FxVec3(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
-    }
-};
+// FxVec3 (src/unk_020567e0.h). Its user copy constructor is what gives update the ROM's code: the copy of the speed is
+// read first and kept as three 64-bit values on the stack.
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
     return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);

@@ -55,24 +55,17 @@ struct TriggerView {
     virtual void setDebugDrawn(u8 v);
 };
 
-// A vector copied member by member.
-// REVISIT: the game's vector class is not known; a user copy constructor gives the ROM's word-by-word copies.
-// EVIDENCE: the vector type of TriggerList's functions. Was Unk_ov002_0212e518_Vec.
-struct TriggerListVec : VecFx32 {
-    TriggerListVec() {}
-    TriggerListVec(const TriggerListVec& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-};
-#define POS(mtx) (*(const TriggerListVec*)(mtx)->m[3])
+// The vector type of TriggerList's functions (copied member by member): FxVec3 (src/unk_020567e0.h), whose user
+// copy constructor gives the ROM's word-by-word copies. Was Unk_ov002_0212e518_Vec, then TriggerListVec.
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
+#define POS(mtx) (*(const FxVec3*)(mtx)->m[3])
 
 // A player (src/unk_ov002_02110e00.h); only its movement is read here.
 // EVIDENCE: a view of Player (velocity at 0x94). Was Unk_ov002_0212e518_Player.
 struct PlayerVelocityView {
     u8 unk_00[0x94];
-    TriggerListVec velocity;  // See src/unk_ov002_02110e00.h (Player::velocity). Was unk_94.
+    FxVec3 velocity;  // See src/unk_ov002_02110e00.h (Player::velocity). Was unk_94.
 };
 
 // The race object (raceTrack).
@@ -435,7 +428,7 @@ extern "C" void triggerListUpdate(TriggerList* self) {
     s32 mode = raceSetup->environment;
     PlayerManager* players = playerManager;
     s32 n = players->players.size();
-    TriggerListVec cam = POS(getPlayerCarMatrix((PlayerVelocityView*)playerManagerGetLocalPlayer(players)));
+    FxVec3 cam = POS(getPlayerCarMatrix((PlayerVelocityView*)playerManagerGetLocalPlayer(players)));
     if (self->showDebug) {
         if (debugDraw == 0) {
             debugDraw = new DebugDraw();
@@ -463,9 +456,9 @@ extern "C" void triggerListUpdate(TriggerList* self) {
                 PlayerVelocityView* pl = list[i];
                 if (mask & (1 << i)) {
                     // REVISIT: through a pointer, for the ROM's copy (from a base register).
-                    const TriggerListVec* mv = &pl->velocity;
-                    TriggerListVec dir = *mv;
-                    TriggerListVec pos = POS(getPlayerCarMatrix(pl));
+                    const FxVec3* mv = &pl->velocity;
+                    FxVec3 dir = *mv;
+                    FxVec3 pos = POS(getPlayerCarMatrix(pl));
                     fx32 lookAhead = triggerLookAhead[mode];
                     if (dir.x == 0 && dir.y == 0 && dir.z == 0) {
                         dir.x = 0;

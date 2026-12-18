@@ -16,9 +16,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct FxVec3 : VecFx32 {
-    FxVec3() {}
-};
+// FxVec3 (src/unk_020567e0.h).
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 #include "unk_020ffca8_car.h"
 
