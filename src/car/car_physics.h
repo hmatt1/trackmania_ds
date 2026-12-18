@@ -22,7 +22,7 @@
 #include <nitro.h>
 #include <vector>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "random_generators.h"
 #include "collision_shape.h"
 #include "fx_vec3.h"

@@ -52,7 +52,7 @@ dtcm/unk_02060e30_dtcm.o:
 dtcm/unk_02071d9c_dtcm.o:
     .bss        start:0x027e0890 end:0x027e089c
 
-dtcm/unk_02078244_dtcm.o:
+dtcm/palette_slots_dtcm.o:
     .bss        start:0x027e089c end:0x027e08a4
 
 dtcm/glbstate_dtcm.o:

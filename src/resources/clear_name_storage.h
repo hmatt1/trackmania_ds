@@ -6,7 +6,7 @@
 #ifndef UNK_020923AC_H
 #define UNK_020923AC_H
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 // EVIDENCE: when count is 0, clears the four vectors and maxCount/nextId. Was func_020923ac.
 inline void clearNameStorageIfEmpty(NameTableStorage* self) {

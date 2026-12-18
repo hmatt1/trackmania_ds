@@ -10,7 +10,7 @@
 
 #include "ref_counted.h"
 #include "application.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "unk_02070894.h"
 #include "unk_020dd5b8.h"
 #include "unk_020ded30.h"

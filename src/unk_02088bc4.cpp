@@ -20,7 +20,7 @@
 #include "unk_0204c114_impl.h"
 #include "unk_020dd5b8.h"
 #include "unk_02047bfc.h"
-#include "unk_02077d68.h"
+#include "char_area.h"
 
 extern "C" GraphicsManager* graphicsManagerObject;
 

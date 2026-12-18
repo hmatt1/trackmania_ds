@@ -11,7 +11,7 @@
 
 #include <list>
 #include <string>
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 struct ObjectPool;
 extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
@@ -29,10 +29,10 @@ extern "C" u32 layerGetVisualCount(Layer* self);
 // ---- element types defined elsewhere (their constructors/destructors are other files' functions) ----
 
 // Palettes (0x06c: OBJ, 0x294: BG; [0] main, [1] sub).
-#include "unk_0207841c.h"
+#include "palette_slots.h"
 
 // Character areas (0x4bc[6]).
-#include "unk_02077d68.h"
+#include "char_area.h"
 
 // OBJ VRAM allocators (0x710[2]).
 #include "unk_0207a648.h"
@@ -454,10 +454,10 @@ static inline void func_tables() {
 
 
 // The tables' objects (only what this unit uses), named after their loaders.
-#include "unk_02054d08.h"
-#include "unk_020711d4.h"
-#include "unk_0207179c.h"
-#include "unk_02071cc4.h"
+#include "model_resource.h"
+#include "map_palette.h"
+#include "map_screen.h"
+#include "map_characters.h"
 // EVIDENCE: the part of SpritePalette (src/unk_0207a1a4.cpp) this unit reads: paletteData
 //   (copySpritePalette, setSpritePalette). A view under its own name: that file includes this header.
 //   Was Unk_0207a1c8.
@@ -465,7 +465,7 @@ struct SpritePaletteView : Resource<SpriteNames> {
     u8 unk_09[0xb];
     PaletteDataView* paletteData;  // See src/unk_0207a1a4.cpp. Was unk_14.
 };
-#include "unk_020598f8.h"
+#include "pvs_data.h"
 
 // EVIDENCE: a handle of ModelTable (keptModels, keepModel). Was Unk_020dd464_B74.
 typedef ResourceHandle<ModelTable> ModelHandle;

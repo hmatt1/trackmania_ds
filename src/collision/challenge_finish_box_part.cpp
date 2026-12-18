@@ -7,7 +7,7 @@
 // offset) say nothing about what a thing is for.
 #include <nitro/types.h>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "trigger.h"
 
 // Only what this file uses; the class is overlay 2's.

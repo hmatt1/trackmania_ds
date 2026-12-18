@@ -3,8 +3,8 @@
 #ifndef UNK_02060A0C_H
 #define UNK_02060A0C_H
 
-#include "unk_020069b8.h"
-#include "unk_02060598.h"
+#include "name_table.h"
+#include "lua_script.h"
 
 // EVIDENCE: the counted pointer to a LuaScript that ScriptLoader::load returns (refCount of RefCounted, the script
 //   deleted when it reaches 0); every caller keeps its loaded "config/..." script in one. Was Unk_02060598_Ptr.

@@ -6,7 +6,7 @@
 
 #include <nitro.h>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "trigger.h"
 
 // EVIDENCE: what a camera trigger holds: CameraTriggerHandler (the handler of "CameraTrigger", "CarCamTrigger" and

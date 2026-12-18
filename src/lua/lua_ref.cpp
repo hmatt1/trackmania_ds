@@ -11,7 +11,7 @@ extern "C" {
 #include "vendor/lua/include/lauxlib.h"
 }
 
-#include "unk_02053a78.h"
+#include "lua_ref.h"
 
 LuaRef::LuaRef(lua_State* L_, int index) {
     type = 6;

@@ -9,7 +9,7 @@
 #include <nitro.h>
 
 #include "unk_02046e5c.h"
-#include "unk_02077d68.h"
+#include "char_area.h"
 
 CharArea::CharArea()
     : nextFree(0), counts(0), pendingReleases(0), firstFree(0), slotCount(0), vram(0), usedCount(0), slotSize(0x20), engine(-1) {}

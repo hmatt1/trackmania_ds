@@ -13,7 +13,7 @@
 #include "race_setup.h"
 #include "unk_02046e5c.h"
 #include "input.h"
-#include "unk_02060a0c.h"
+#include "script_loader.h"
 #include "unk_020f35d0.h"
 #include <string.h>
 #include <stdio.h>

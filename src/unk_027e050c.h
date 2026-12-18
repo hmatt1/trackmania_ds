@@ -8,7 +8,7 @@
 #include <nitro.h>
 #include <vector>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 #define Unk_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define Unk_MAX(a, b) ((a) > (b) ? (a) : (b))

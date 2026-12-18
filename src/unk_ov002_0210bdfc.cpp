@@ -15,7 +15,7 @@
 #include <stdio.h>
 
 #include "ref_counted.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 // REVISIT: the models' handles' default constructor as an ARM explicit specialization: its copy (0x0210e4d0, for the
 // array lodModels) is ARM, among the Thumb copies of the other arrays' constructors.
 #include <nitro/code32.h>

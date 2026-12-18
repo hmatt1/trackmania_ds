@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 // EVIDENCE: the tree node under XmlElement: readElement inserts each child element into its parent, PvsData::load
 //   walks the children; only the XML code uses it. Was Unk_0205cc88.

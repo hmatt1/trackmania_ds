@@ -10,7 +10,7 @@ struct NNSG3dResMdlSet;
 struct NNSG3dResMdl;
 struct NNSG3dResFileHeader;
 
-#include "unk_020ddbbc.h"
+#include "polled_task.h"
 
 // What TextureManager's findTexture and createTexture give (a counted object): name and paletteName are compared
 // with the names of a model's texture and palette dictionaries, and give the materials' texture parameters

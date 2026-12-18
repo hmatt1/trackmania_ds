@@ -23,7 +23,7 @@
 
 #include <nitro/code32.h>
 
-#include "unk_020923ac.h"
+#include "clear_name_storage.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

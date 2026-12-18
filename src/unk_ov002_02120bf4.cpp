@@ -15,13 +15,13 @@
 #include <vector>
 
 #include "ref_counted.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "application.h"
 #include "unk_02046e5c.h"
-#include "unk_02053a78.h"
+#include "lua_ref.h"
 #include "unk_020559dc.h"
 #include "collision_world.h"
-#include "unk_02060a0c.h"
+#include "script_loader.h"
 #include "unk_02077390.h"
 #include "race_setup.h"
 #include "fx_vec3.h"

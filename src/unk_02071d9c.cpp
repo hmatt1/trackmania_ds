@@ -20,7 +20,7 @@
 #include "unk_02046e5c.h"
 #undef Visual3dContext
 #include "unk_0204c114_impl.h"
-#include "unk_020598f8.h"
+#include "pvs_data.h"
 #include "unk_020dd5b8.h"
 #include "nns_g3d_glb.h"
 #include "application.h"

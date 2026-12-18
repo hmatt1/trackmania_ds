@@ -5,8 +5,8 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_020069b8.h"
-#include "unk_02053a78.h"
+#include "name_table.h"
+#include "lua_ref.h"
 
 #include <nitro/code32.h>
 

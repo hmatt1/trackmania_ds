@@ -5,7 +5,7 @@
 // the reverse of their order here, each followed by the copies it first needs.
 #include "unk_02046e5c.h"
 #include "unk_0204c114_impl.h"
-#include "unk_02060a0c.h"
+#include "script_loader.h"
 
 // EVIDENCE: ResourceTable<ScriptTable>. Was Unk_020f3614_Table.
 typedef ResourceTable<ScriptTable> ScriptResourceTable;

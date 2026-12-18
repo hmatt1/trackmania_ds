@@ -7,7 +7,7 @@
 // order here.
 #include <nitro.h>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 // The header word: the size in 8-byte units, the previous block's size, the flags.
 #define UNK_BLOCK_SIZE 0x00003fff

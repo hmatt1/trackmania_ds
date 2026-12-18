@@ -15,8 +15,8 @@
 #include <nitro.h>
 #include <list>
 
-#include "unk_020069b8.h"
-#include "unk_02053a78.h"
+#include "name_table.h"
+#include "lua_ref.h"
 #include "unk_020578d4.h"
 #include "trigger.h"
 #include "trigger_plane.h"

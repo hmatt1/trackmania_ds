@@ -15,7 +15,7 @@
 #include "game_state.h"
 #include "state_machine.h"
 #include "application.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "unk_02046e5c.h"
 #include "input.h"
 #include "unk_020fc1b4.h"

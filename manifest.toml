@@ -12,7 +12,7 @@ config = "dsd-config/arm9/config.yaml"
 [source]
 dirs = ["src"]
 exclude = ["src/vendor"]
-include = ["src", "src/core", "src/car", "src/race", "src/editor", "src/collision"]
+include = ["src", "src/core", "src/car", "src/race", "src/editor", "src/collision", "src/lua", "src/resources"]
 
 [profile]
 default = "game"

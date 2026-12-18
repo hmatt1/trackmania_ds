@@ -14,7 +14,7 @@ extern "C" {
 #include "vendor/lua/include/lauxlib.h"
 }
 
-#include "unk_02060598.h"
+#include "lua_script.h"
 
 static int onLuaPanic(lua_State* L);
 

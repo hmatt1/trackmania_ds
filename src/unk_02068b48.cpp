@@ -8,7 +8,7 @@
 
 #include "unk_02046e5c.h"
 #include "unk_020f5728.h"
-#include "unk_020598f8.h"
+#include "pvs_data.h"
 #include "fx_vec3.h"
 #include "nns_g3d_glb.h"
 

@@ -12,12 +12,12 @@
 #include <string>
 #include <vector>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "application.h"
 #include "unk_02042600.h"
-#include "unk_02053a78.h"
-#include "unk_02060598.h"
-#include "unk_02060a0c.h"
+#include "lua_ref.h"
+#include "lua_script.h"
+#include "script_loader.h"
 #include "unk_020f5720.h"
 
 struct TrackPieceInfo {

@@ -4,7 +4,7 @@
 #include <nitro.h>
 #include <new>
 
-#include "unk_020fc1b0.h"
+#include "polled_task_list.h"
 
 // Made on first use by unk_02003000.cpp and unk_02054d08.cpp.
 extern "C" {

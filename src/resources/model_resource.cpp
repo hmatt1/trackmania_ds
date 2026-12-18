@@ -161,7 +161,7 @@ void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 
 // Singletons made on first use.
 #include "unk_020fc150.h"
-#include "unk_020fc1b0.h"
+#include "polled_task_list.h"
 extern "C" PolledTaskList* polledTaskList;
 extern "C" GraphicsManager* graphicsManagerObject;
 

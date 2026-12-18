@@ -13,7 +13,7 @@
 #include <nitro.h>
 #include <vector>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 #include "unk_027e050c.h"
 

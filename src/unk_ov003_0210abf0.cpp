@@ -13,10 +13,10 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_0208a960.h"
-#include "unk_020069b8.h"
-#include "unk_02053a78.h"
-#include "unk_02060598.h"
-#include "unk_02060a0c.h"
+#include "name_table.h"
+#include "lua_ref.h"
+#include "lua_script.h"
+#include "script_loader.h"
 #include "unk_020ffbe0.h"
 #include "unk_020ffc44.h"
 #include "state_machine.h"

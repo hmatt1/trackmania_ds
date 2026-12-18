@@ -8,7 +8,7 @@
 #include <nitro/fx/fx.h>
 
 #include "ref_counted.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "unk_020578d4.h"
 
 extern "C" ObjectPool visual3dPool;

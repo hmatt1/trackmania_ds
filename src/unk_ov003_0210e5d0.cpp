@@ -18,7 +18,7 @@
 #include "unk_0208a960.h"
 #include "unk_0208a344.h"
 #include "ref_counted.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "unk_020559dc.h"
 #include "application.h"
 #include "unk_02042600.h"

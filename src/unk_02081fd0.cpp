@@ -10,7 +10,7 @@
 #include <list>
 
 #include "ref_counted.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 #include <nitro/code32.h>
 

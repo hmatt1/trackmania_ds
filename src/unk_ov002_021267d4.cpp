@@ -13,9 +13,9 @@
 #include <map>
 #include <vector>
 
-#include "unk_02053a78.h"
-#include "unk_02060598.h"
-#include "unk_02060a0c.h"
+#include "lua_ref.h"
+#include "lua_script.h"
+#include "script_loader.h"
 
 
 static const u8 s_grid_0[1] = { 6 };

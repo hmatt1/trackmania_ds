@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "ref_counted.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "fx_vec3.h"
 
 struct CollisionShape;

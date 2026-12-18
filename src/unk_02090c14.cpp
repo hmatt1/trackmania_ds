@@ -8,8 +8,8 @@
 // The object has no -1 halfwords of src/unk_020069b8.h's add (see there).
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_0208a960.h"
-#include "unk_02053a78.h"
-#include "unk_02060a0c.h"
+#include "lua_ref.h"
+#include "script_loader.h"
 
 extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
 inline void* operator new(size_t size, ObjectPool& pool) {

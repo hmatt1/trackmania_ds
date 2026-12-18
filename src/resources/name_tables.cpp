@@ -6,7 +6,7 @@
 #include <nitro/types.h>
 #include <string.h>
 
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 template <class T>
 void NameId<T>::release() {

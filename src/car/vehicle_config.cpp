@@ -16,10 +16,10 @@
 #include <vector>
 #include <map>
 
-#include "unk_020069b8.h"
-#include "unk_02053a78.h"
-#include "unk_02060598.h"
-#include "unk_02060a0c.h"
+#include "name_table.h"
+#include "lua_ref.h"
+#include "lua_script.h"
+#include "script_loader.h"
 #include "unk_0203ff90.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

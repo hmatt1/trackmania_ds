@@ -17,11 +17,11 @@
 
 #include <vector>
 
-#include "unk_020069b8.h"
-#include "unk_02053a78.h"
-#include "unk_02060598.h"
+#include "name_table.h"
+#include "lua_ref.h"
+#include "lua_script.h"
 
-#include "unk_02060a0c.h"
+#include "script_loader.h"
 
 // EVIDENCE: loadVehicles keeps the keys of "carParams" ("config/vehicles"), loadTracks those of "tracks"
 //   ("config/tracks"); the constructor runs both. One instance, vehicleAndTrackNames (src/unk_02092e38.cpp).

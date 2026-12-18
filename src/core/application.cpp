@@ -13,7 +13,7 @@
 #include "application.h"
 #include "unk_0203ff90.h"
 #include "ref_counted.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "unk_020416bc.h"
 #include "unk_02042600.h"
 #include "state_machine.h"

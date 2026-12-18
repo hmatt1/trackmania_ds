@@ -16,7 +16,7 @@
 // The 12th table (src/unk_02046e5c.h), which src/unk_0205e334.h needs, as src/unk_02079064.cpp has it.
 #include "collision_world.h"
 #include "ref_counted.h"
-#include "unk_020069b8.h"
+#include "name_table.h"
 #include "race_state.h"
 #include "state_machine.h"
 #include "input.h"

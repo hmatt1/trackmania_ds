@@ -9,7 +9,7 @@
 #include <nitro.h>
 
 #include "unk_02046e5c.h"
-#include "unk_0207841c.h"
+#include "palette_slots.h"
 
 // Per engine (0x027e089c the sub, 0x027e08a0 the main), what has taken the whole OBJ palette: 1 a 2D sprite context
 // (src/unk_02081fd0.cpp), 2 the graphics manager's setSpritePalette (src/unk_02046e5c.cpp), 0 none. In DTCM.

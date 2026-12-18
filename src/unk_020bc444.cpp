@@ -12,8 +12,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "unk_02042600.h"
-#include "unk_02053a78.h"
-#include "unk_02060a0c.h"
+#include "lua_ref.h"
+#include "script_loader.h"
 
 // ---- the unit ----
 

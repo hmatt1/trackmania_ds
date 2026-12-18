@@ -9,7 +9,7 @@
 
 #include <nitro/types.h>
 
-#include "unk_020ddbbc.h"
+#include "polled_task.h"
 #include "unk_020f5720.h"
 
 struct PolledTaskSlots {

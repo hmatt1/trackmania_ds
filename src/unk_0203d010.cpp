@@ -3,7 +3,7 @@
 #include <nitro/types.h>
 
 #define UNK_020069B8_NO_FUNC_02044DB4
-#include "unk_020069b8.h"
+#include "name_table.h"
 
 #include <nitro/code32.h>
 
