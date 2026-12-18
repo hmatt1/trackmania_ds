@@ -39,9 +39,11 @@ struct Timer {
 };
 
 // The video player (src/unk_020fc1b4.h; its base VideoPlayerHolder keeps this pointing at the one object).
-// REVISIT: owner picked, not shown: nothing in this file uses it; of the two units the link order allows, this is
-// the one with globals of its own (src/unk_02043858.cpp has only template copies). Defined first so the size sort
-// keeps all four of the file's words in the ROM's order.
+// REVISIT: owner picked, not shown: it lies after frameTime (this object's: the __sinit sets it) and before
+// src/unk_02046e5c.cpp's .bss, so it is this object's or src/unk_02043858.cpp's (whose .bss holds only template
+// s_instance copies the link drops). Neither refers to it (NitroMain, src/unk_0207cce0.cpp and SplashScreen do), and
+// both link to the same bytes: only the original's source or map would decide. Picked as the one with globals of its
+// own. Defined first so the size sort keeps all four of the file's words in the ROM's order.
 struct VideoPlayerBase;
 extern "C" {
 VideoPlayerBase* videoPlayer;

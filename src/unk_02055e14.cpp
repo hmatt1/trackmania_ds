@@ -16,8 +16,11 @@
 extern "C" void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 
 // The file system (src/unk_020f5720.h), made by FileSystem::create (src/unk_02075508.cpp).
-// REVISIT: owner picked, not shown: it has to come before src/unk_02058368.cpp's layerList; of the units the link
-// order allows, this one and src/unk_020562b4.cpp use it (their load slots), and this one comes first.
+// REVISIT: owner picked, not shown: it lies between src/unk_020559dc.cpp's .bss (not that object's: its 0xc and
+// 0x2c items would come after a 4-byte one in the size sort) and src/unk_02058368.cpp's layerList, so it is this
+// object's or one of the next five (unk_020562b4.o, unk_020567e0.o, unk_02057850.o, unk_020578f0.o, or
+// unk_02058368.o beside layerList). Of these, this one and src/unk_020562b4.cpp use it (their load slots), and this
+// one comes first; each choice links to the same bytes, so only the original's source or map would decide.
 extern "C" {
 FileSystem* fileSystem;
 }

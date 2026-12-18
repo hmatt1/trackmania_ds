@@ -47,7 +47,10 @@ struct MenuState {
 
 // The one MenuState (the main module's src/unk_02092e38.cpp makes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
-// 2026-12-10_dtcm_notes.md), not shown.
+// 2026-12-10_dtcm_notes.md), not shown: backgroundFader's object (src/unk_ov003_02115570.cpp; one object holding
+// both, such as their creator src/unk_02092e38.cpp, would give the ROM's order only by the size sort's chance) or
+// any later one could hold it, among them the overlay 3 screens that use it. Each choice links to the same bytes;
+// only the original's source or map would decide.
 // EVIDENCE: menuState: the one MenuState. Was data_027e0c00.
 #include <nitro/dtcm_begin.h>
 MenuState* menuState;

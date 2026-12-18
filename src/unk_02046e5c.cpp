@@ -230,7 +230,10 @@ extern "C" LayerList* layerList;
 // sort: 1, 4, 12, 0x54 bytes) the mirror flag the frame code sets from unk_05 (sbc_tm.c's billboards and
 // unk_020774f0.cpp's particles read it) and NitroMain's pointer to the graphics manager (0x027e04a0, read all over
 // the game). REVISIT: that these two are this object's is read from their place and use (2026-12-10,
-// docs/2026-12-10_dtcm_notes.md), not shown.
+// docs/2026-12-10_dtcm_notes.md), not shown: any object linked after NitroMain's (whose u8 would sort before its
+// words) and up to this one could hold them (the flag in the pointer's object or an earlier one). Of those objects
+// only this one refers to the flag (its frame code sets it); none refers to the pointer. Each choice links to the
+// same bytes; only the original's source or map would decide.
 #include <nitro/dtcm_begin.h>
 extern "C" LinePaletteTransfer linePaletteTransfers[3];
 // EVIDENCE: setLinePalette's three LinePaletteTransfers (hblankHandler, onVBlank run them). Was data_027e04b0.

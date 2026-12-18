@@ -17,8 +17,12 @@ SaveTables* saveTables;
 
 // The buffer readSaveText (src/unk_020af860.cpp) reads a save text into through SaveReader (10 characters and the
 // terminator; the next object's .bss starts 4-aligned at 0x020f362c).
-// REVISIT: owner picked, not shown: the only unit the link order allows between saveTables and 0x020f362c, and
-// SaveReader is this file's reader class. The size sort puts it after saveTables (4 bytes, then 11).
+// REVISIT: owner picked, not shown. With saveTables here and stateMachine in src/unk_02042a10.cpp, the link order
+// allows this object or one of the three after it (unk_02042750.o, unk_0204279c.o, unk_0204288c.o, which have no
+// .bss in delinks.txt); not unk_02042a10.o, where the size sort would put its 4-byte words before an 11-byte item.
+// Nothing in any of them refers to it (its one user, readSaveText, is in src/unk_020af860.cpp), and each choice
+// links to the same bytes; picked for SaveReader, this file's reader class. Only the original's source or map
+// would decide. The size sort puts it after saveTables here (4 bytes, then 11).
 extern "C" {
 // EVIDENCE: readSaveText reads a save text (10 characters and the terminator) into it and returns it. Was
 //   data_020f3620.

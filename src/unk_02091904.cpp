@@ -13,7 +13,8 @@ BrightnessFade* brightnessFade;
 
 // HeapControl's interface (earlier read as Rumble's; its only non-empty slot trims the heap): points to the static object src/unk_020771d0.cpp's __sinit builds (heapControlObject).
 // REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit (after
-// brightnessFade) or src/unk_02091b64.cpp (before its 0x020ffc4c), and neither refers to it.
+// brightnessFade) or src/unk_02091b64.cpp (before its 0x020ffc4c; all its words are 4 bytes, so the size sort allows
+// it), and neither refers to it. Both link to the same bytes: only the original's source or map would decide.
 struct HeapControlView;
 extern "C" {
 HeapControlView* heapControl;

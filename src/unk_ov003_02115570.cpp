@@ -62,7 +62,10 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visu
 
 // The one BackgroundFader (src/unk_02092e38.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
-// 2026-12-10_dtcm_notes.md), not shown.
+// 2026-12-10_dtcm_notes.md), not shown: any object linked after overlay 3's language select (its 0x18- and 0x28-byte
+// arrays end at 0x027e0bfc) and up to menuState's could hold it, among them its creator src/unk_02092e38.cpp (if
+// linked there) and the overlay 3 screens that use it (FrontEndScreen, SplashScreen, the shop lists, ...). Each
+// choice links to the same bytes; only the original's source or map would decide.
 #include <nitro/dtcm_begin.h>
 // EVIDENCE: the one BackgroundFader (src/unk_02092e38.cpp makes and deletes it). Was data_027e0bfc.
 BackgroundFader* backgroundFader;

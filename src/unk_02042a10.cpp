@@ -334,17 +334,22 @@ void StateMachine::createStates() {
 StateMachine* stateMachine;
 
 // The save data's backup object (src/unk_0205cc9c.cpp's CardBackup; its base BackupHolder keeps this pointing
-// at it). REVISIT: owner picked, not shown: src/unk_02041e40.cpp is the only unit the link order allows that uses
-// it (its save tables), but there the size sort would put it before that file's 11-byte saveTextBuffer, not after;
-// so it stands here with the next interface pointers.
+// at it). REVISIT: owner picked, not shown. Not src/unk_02041e40.cpp's, though its save tables use it: it follows the
+// 11-byte saveTextBuffer, and in one object the size sort would put the 4-byte word first. So it is in an object
+// after the buffer's and up to this one (unk_02042750.o, unk_0204279c.o, unk_0204288c.o or this), none of which
+// refers to it (its users are the save tables, src/unk_0205cc9c.cpp and SaveScreen); each choice links to the same
+// bytes, so only the original's source or map would decide. It stands here with the next interface pointers.
 struct CardBackupBase;
 // EVIDENCE: points at the CardBackup (BackupHolder sets it); the save tables size, read and write the card through it.
 //   Was data_020f362c.
 CardBackupBase* cardBackup;
 
 // The console's owner settings (src/unk_0207a998.cpp's object; its base OwnerInfoHolder keeps this pointing at it).
-// REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit or
-// src/unk_02041e40.cpp, whose 11-byte buffer saveTextBuffer the size sort would put after it.
+// REVISIT: owner picked, not shown: it is in cardBackup's object or a later one up to this one (unk_02042750.o,
+// unk_0204279c.o, unk_0204288c.o or this; not src/unk_02041e40.cpp, whose 11-byte saveTextBuffer the size sort would
+// put after it). None of them refers to it (its users are src/unk_0207a998.cpp, the text table, TrackInfo, the name
+// texts and ProfileSelectScreen), and each choice links to the same bytes: only the original's source or map would
+// decide.
 struct OwnerInfoBase;
 OwnerInfoBase* ownerInfo;
 

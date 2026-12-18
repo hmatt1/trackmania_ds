@@ -78,3 +78,12 @@ pointer in its class's file (`// REVISIT:` there: read from the order, not shown
   and the relocations did not show their objects. Revisit them if a string, a recording of who writes them first, or the original layout of the light objects' and palette code turns up.
 - Adding a data item to a unit reshuffles its equal-sized items (the size sort): in `unk_02046e5c.cpp`
   `func_tables_standin`'s order had to be inverted again; in the other five units nothing moved.
+- 2026-12-17 (REVISIT batch V5): no owner above could be decided; each choice links to the same bytes, so only the
+  original's source or map would decide. The candidate sets, now in the source's `REVISIT`s, are narrower or wider
+  than the table says in three places: `0x027e089c..0x027e08a4` cannot be `sbc_tm.o`'s (its 1-byte
+  `data_027e08a4` would sort before them) but can be `unk_02071d9c.o`'s (its three DTCM words are 4 bytes too);
+  `0x027e088c` can be any object from `unk_02063748.o` to `unk_02071d9c.o`; and in the tail, one object could hold
+  all of `0x027e0ba4..0x027e0bb8`: their creator `unk_02091efc.o`, or overlay 2's RaceTrack object, which the ITCM
+  places after `unk_020a0350.o` (its ITCM part `src/unk_01fffa74.cpp`, `updateRace`, uses all of them but `0bb0`).
+  Either would give the pointers' order (by their constructors' modules and addresses) only by the size sort's
+  chance order of equal-sized items, which is what the class-file reading explains.

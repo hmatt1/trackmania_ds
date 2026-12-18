@@ -13,9 +13,13 @@
 
 // Per engine (0x027e089c the sub, 0x027e08a0 the main), what has taken the whole OBJ palette: 1 a 2D sprite context
 // (src/unk_02081fd0.cpp), 2 the graphics manager's setSpritePalette (src/unk_02046e5c.cpp), 0 none. In DTCM.
-// REVISIT: owner picked, not shown: the link order allows any object from src/unk_02071d9c.cpp to sbc_tm.o; this
-// file's palette slots are the closest topic. Nothing in this file uses them. Defined main first only because the
-// size sort then gives the ROM's order (sub first); defined in address order they come out swapped.
+// REVISIT: owner picked, not shown: the link order allows src/unk_02071d9c.cpp (its three 4-byte DTCM words could
+// sort either side of them) or any object after it and before sbc_tm.o (not sbc_tm.o itself: its 1-byte
+// data_027e08a4 would sort before them), or an overlay object linked there; the two need not even share an object.
+// Their users (src/unk_02046e5c.cpp, src/unk_02081fd0.cpp) are outside that range, and each choice links to the
+// same bytes, so only the original's source or map would decide. This file's palette slots are the closest topic;
+// nothing in it uses them. Defined main first only because the size sort then gives the ROM's order (sub first);
+// defined in address order they come out swapped.
 #include <nitro/dtcm_begin.h>
 extern "C" {
 // EVIDENCE: the main screen's OBJ palette (objPalettes[0], HW_OBJ_PLTT): 0 free, 1 loaded by a sprite context, 2 set

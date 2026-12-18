@@ -52,8 +52,10 @@ void NNS_G3dGeSendDL(const void* pDL, u32 size);
 // The 3D context's draw state in DTCM (src/unk_02071d9c.cpp's ITCM draw code sets all three): the model source being
 // drawn (its bytes at +4 are read here) and two MtxFx43 it builds.
 // REVISIT: owner picked, not shown: the link order allows any object from src/unk_02088700.cpp to
-// src/unk_020a7228.cpp; this is the only one of them that refers to any of the three, and sizes 4, 0x30, 0x30 fit
-// one object's size-sorted .bss.
+// src/unk_020a7228.cpp (or an overlay object linked there; not src/unk_02071d9c.cpp, whose DTCM words are at
+// 0x027e0890); this is the only one of them that refers to any of the three, and sizes 4, 0x30, 0x30 fit one
+// object's size-sorted .bss (they could as well be split). Each choice links to the same bytes, so only the
+// original's source or map would decide.
 #include <nitro/dtcm_begin.h>
 extern "C" {
 // EVIDENCE: drawVisual3dContext (src/unk_02071d9c.cpp) sets it to the drawn Visual3d's shader before the model is

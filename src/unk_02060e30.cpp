@@ -27,8 +27,10 @@ SoundPlaySlotPool soundPlaySlots;
 
 // The SoundSystem NitroMain makes (src/unk_02003000.cpp, 0x020033a0); src/unk_02063748.cpp reads it.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right before this
-// object's pool; NitroMain's other DTCM pointers stand with their classes' files too
-// (docs/2026-12-10_dtcm_notes.md).
+// object's pool, so this object or any after padTouchInput's (src/unk_02053314.cpp) could hold it; of its users
+// NitroMain is before that range and src/unk_02063748.cpp after it, and each choice links to the same bytes.
+// NitroMain's other DTCM pointers stand with their classes' files too (docs/2026-12-10_dtcm_notes.md); only the
+// original's source or map would decide.
 // EVIDENCE: NitroMain's pointer to the SoundSystem it creates (as the class; soundSystem is the same object as
 //   SoundSystemBase); NitroMain calls its update every frame. Was data_027e0508.
 #include <nitro/dtcm_begin.h>
