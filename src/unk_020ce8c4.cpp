@@ -12,7 +12,7 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_020bb914.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

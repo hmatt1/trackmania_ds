@@ -18,10 +18,10 @@
 #include <nitro/code32.h>
 
 #include "unk_02006588.h"
-#include "unk_020065f0.h"
-#include "unk_020e54c0.h"
+#include "ref_counted.h"
+#include "input.h"
 #include "unk_020f35d0.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_020ffc44.h"
 #include "unk_020ffc58.h"
 #include "unk_027e0bb4.h"

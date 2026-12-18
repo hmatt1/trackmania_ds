@@ -77,9 +77,9 @@ replace basic.o(.text) -> basic.o(.itcm) in .itcm
 replace maya_itcm.o(.text) -> maya.o(.itcm) in .itcm
 replace sbc_dtcm.o(.bss) -> sbc.o(.dtcm.bss) in .dtcm
 replace unzip_dtcm.o(.bss) -> unzip.o(.dtcm.bss) in .dtcm
-replace unk_02003000_itcm.o(.text) -> unk_02003000.o(.itcm) in .itcm
-replace unk_02003000_dtcm.o(.data) -> unk_02003000.o(.dtcm) in .dtcm
-replace unk_02003000_dtcm.o(.bss) -> unk_02003000.o(.dtcm.bss) in .dtcm
+replace nitro_main_itcm.o(.text) -> nitro_main.o(.itcm) in .itcm
+replace nitro_main_dtcm.o(.data) -> nitro_main.o(.dtcm) in .dtcm
+replace nitro_main_dtcm.o(.bss) -> nitro_main.o(.dtcm.bss) in .dtcm
 replace unk_02046e5c_dtcm.o(.bss) -> unk_02046e5c.o(.dtcm.bss) in .dtcm
 replace unk_02046e5c_itcm.o(.text) -> unk_02046e5c.o(.itcm) in .itcm
 replace unk_02046e5c_itcm.o(.bss) -> unk_02046e5c.o(.itcm.bss) in .itcm
@@ -110,10 +110,10 @@ replace sbc_tm_dtcm.o(.bss) -> sbc_tm.o(.dtcm.bss) in .dtcm
 replace unk_02081fd0_itcm.o(.text) -> unk_02081fd0.o(.itcm) in .itcm
 replace unk_02081fd0_dtcm.o(.data) -> unk_02081fd0.o(.dtcm) in .dtcm
 replace unk_02081fd0_dtcm.o(.bss) -> unk_02081fd0.o(.dtcm.bss) in .dtcm
-replace unk_020a7318_dtcm.o(.bss) -> unk_020a7318.o(.dtcm.bss) in .dtcm
+replace pad_input_dtcm.o(.bss) -> pad_input.o(.dtcm.bss) in .dtcm
 replace unk_020aa35c_dtcm.o(.bss) -> unk_020aa35c.o(.dtcm.bss) in .dtcm
 replace unk_02063748_dtcm.o(.bss) -> unk_02063748.o(.dtcm.bss) in .dtcm
-replace unk_02053314_dtcm.o(.bss) -> unk_02053314.o(.dtcm.bss) in .dtcm
+replace pad_touch_input_dtcm.o(.bss) -> pad_touch_input.o(.dtcm.bss) in .dtcm
 replace unk_ov002_0211d9b0_dtcm.o(.bss) -> unk_ov002_0211d9b0.o(.dtcm.bss) in .dtcm
 replace unk_ov002_0211e7ac_dtcm.o(.bss) -> unk_ov002_0211e7ac.o(.dtcm.bss) in .dtcm
 replace unk_ov002_0211fa40_dtcm.o(.bss) -> unk_ov002_0211fa40.o(.dtcm.bss) in .dtcm

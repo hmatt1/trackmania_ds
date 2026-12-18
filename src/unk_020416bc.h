@@ -8,7 +8,7 @@
 
 #include <vector>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 
 // EVIDENCE: the layer the game sends and receives its messages through (NetworkGame, NetworkBarrier, the screens):
 //   with useWifi clear every call goes to wirelessLayer (WirelessLayerBase: send, receive, releaseReceived, isParent,

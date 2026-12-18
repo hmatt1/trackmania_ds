@@ -8,10 +8,10 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_020f35d0.h"
-#include "unk_020771d0.h"
+#include "heap_control.h"
 
 #include <nitro/code32.h>
 
@@ -35,7 +35,7 @@ void audioManagerLoadEditorSounds(AudioManager* self);
 u8 gameMode2NotifiesHeap = 1;
 
 // The interface of GameModes's objects.
-#include "unk_02091d48.h"
+#include "game_modes.h"
 
 // NOTE: mode 2 of GameModes; enter loads the editor's sounds (audioManagerLoadEditorSounds) and sets the graphics
 //   manager up, loading no overlay; but no switchMode / saveScreenStart call found passes mode 2 (the track editor,

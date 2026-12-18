@@ -6,7 +6,7 @@
 #include <nitro/types.h>
 
 #include "unk_020c846c.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

@@ -6,8 +6,8 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_02042750.h"
-#include "unk_02042aa4.h"
+#include "game_state.h"
+#include "state_machine.h"
 #include "unk_02042600.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffbe0.h"

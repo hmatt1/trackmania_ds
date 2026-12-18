@@ -10,7 +10,7 @@
 
 #include <vector>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 
 // EVIDENCE: records the current player's car frame by frame (writeFrame: the matrix of getPlayerCarMatrix, packed as
 //   differences) and plays it back (readFrame); the ghost player loads one from "ghosts/%s/%s/%d/%s.bin" (loadFile)

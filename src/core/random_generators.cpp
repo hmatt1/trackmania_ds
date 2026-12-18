@@ -7,7 +7,7 @@
 // Names: see src/unk_0205d1ac.h's EVIDENCE comments.
 #include <nitro.h>
 
-#include "unk_0205d1ac.h"
+#include "random_generators.h"
 
 #define UNK_MT_N 624
 #define UNK_MT_M 397

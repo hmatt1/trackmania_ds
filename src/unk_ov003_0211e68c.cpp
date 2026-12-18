@@ -19,9 +19,9 @@
 #include "unk_0208a960.h"
 #include "unk_0208a344.h"
 #include "unk_02042600.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_020ffbe0.h"
-#include "unk_0207a998.h"
+#include "owner_info.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

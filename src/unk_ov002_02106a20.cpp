@@ -14,12 +14,12 @@
 #include <vector>
 
 #include "unk_020069b8.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_0204c114_impl.h"
 #include "unk_020559dc.h"
 #include "unk_0205e334.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_020ffc58.h"
 
 #include <nitro/code32.h>

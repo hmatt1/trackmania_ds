@@ -8,7 +8,7 @@
 // reverse of their order here, then the copies of the base classes' destructors.
 #include <nitro.h>
 
-#include "unk_020e54c0.h"
+#include "input.h"
 
 // EVIDENCE: implements Input with PAD_Read/PAD_DetectFold and the TP_* touch-panel calls (TP_Init,
 //   TP_RequestCalibratedSampling, TP_RequestAutoSamplingStart). Was Unk_02053780.

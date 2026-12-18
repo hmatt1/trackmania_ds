@@ -10,13 +10,13 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_02006588.h"
-#include "unk_02042aa4.h"
-#include "unk_020065f0.h"
+#include "state_machine.h"
+#include "ref_counted.h"
 #include "unk_0208a960.h"
 #include "unk_0209f3d8.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_020ffc58.h"
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"

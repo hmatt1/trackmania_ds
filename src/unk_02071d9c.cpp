@@ -23,7 +23,7 @@
 #include "unk_020598f8.h"
 #include "unk_020dd5b8.h"
 #include "nns_g3d_glb.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_020fc150.h"
 
 extern "C" int stricmp(const char* a, const char* b);

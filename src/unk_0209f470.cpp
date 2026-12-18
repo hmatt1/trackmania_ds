@@ -9,7 +9,7 @@
 #include <nitro.h>
 
 #include "unk_02077390.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02046e5c.h"
 
 #include <nitro/code32.h>

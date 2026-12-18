@@ -8,12 +8,12 @@
 #include <nitro.h>
 #include <vector>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_020578d4.h"
-#include "unk_0205d1ac.h"
+#include "random_generators.h"
 
 #include <nitro/code32.h>
 #include "unk_020567e0.h"

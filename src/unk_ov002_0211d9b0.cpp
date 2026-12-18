@@ -14,7 +14,7 @@
 #include <vector>
 
 #include "unk_020069b8.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02042600.h"
 #include "unk_02097eb0.h"
 // FxVec3 (the game's vector) is read here in ARM: SpringCamera's velocity and lookAt are made zero by its constructor
@@ -24,7 +24,7 @@
 #include "unk_020567e0.h"
 #include <nitro/codereset.h>
 #include "unk_020a58ac.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_027e0bb4.h"
 
 struct CollisionVertex {

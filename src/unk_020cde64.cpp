@@ -8,8 +8,8 @@
 // destructor's copies come first, then the functions in the reverse of their order here.
 #include <nitro/types.h>
 
-#include "unk_02042750.h"
-#include "unk_02042aa4.h"
+#include "game_state.h"
+#include "state_machine.h"
 
 #include <nitro/code32.h>
 

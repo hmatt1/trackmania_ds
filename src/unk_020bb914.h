@@ -11,7 +11,7 @@
 
 #include <vector>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_0208a960.h"
 
 // A 0x48-byte item (0x020bb9d0 is its constructor): unk_00 the text of the name (textTable's), then the three

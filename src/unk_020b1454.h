@@ -6,7 +6,7 @@
 
 #include <nitro/types.h>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_0208a960.h"
 #include "unk_02070894.h"
 

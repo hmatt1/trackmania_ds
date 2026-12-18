@@ -15,11 +15,11 @@
 #include "unk_02046e5c.h"
 // The 12th table (src/unk_02046e5c.h), which src/unk_0205e334.h needs, as src/unk_02079064.cpp has it.
 #include "unk_0205e334.h"
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 #include "unk_02006588.h"
-#include "unk_02042aa4.h"
-#include "unk_020e54c0.h"
+#include "state_machine.h"
+#include "input.h"
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"
 

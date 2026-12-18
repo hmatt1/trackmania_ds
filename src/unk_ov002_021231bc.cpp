@@ -7,8 +7,8 @@
 
 #include <vector>
 
-#include "unk_020065f0.h"
-#include "unk_0203df5c.h"
+#include "ref_counted.h"
+#include "application.h"
 #include "unk_020578d4.h"
 #include "unk_02077390.h"
 

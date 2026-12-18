@@ -17,7 +17,7 @@
 #include "unk_0208a960.h"
 #include "unk_0208a344.h"
 #include "unk_02042600.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 
 #define UNK_OV003_02118444_INLINES
 #include <nitro/code32.h>

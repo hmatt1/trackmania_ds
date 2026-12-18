@@ -7,7 +7,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_0208a960.h"
 #include "unk_020b7f00.h"
 #include "unk_ov002_0212e5c0.h"

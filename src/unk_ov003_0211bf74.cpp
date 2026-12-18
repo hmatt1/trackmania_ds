@@ -12,12 +12,12 @@
 #include <nitro/fx/fx.h>
 #include <vector>
 
-#include "unk_02042750.h"
-#include "unk_02042aa4.h"
-#include "unk_0203df5c.h"
+#include "game_state.h"
+#include "state_machine.h"
+#include "application.h"
 #include "unk_020069b8.h"
 #include "unk_02046e5c.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_020fc1b4.h"
 #include "unk_020ffc44.h"
 

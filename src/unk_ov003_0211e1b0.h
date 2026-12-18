@@ -11,10 +11,10 @@
 #include <string>
 #include <vector>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 #include "unk_020559dc.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 
 // constructor 0x0211e1b0 (its argument is the index, as GameState's)
 // EVIDENCE: ShopSkinListScreen: the base of the shop's skin lists (0x81..0x83), on ShopListScreen: shows the model

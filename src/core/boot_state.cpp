@@ -7,7 +7,7 @@
 
 #include <nitro/code32.h>
 
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_020ffbe0.h"
 #include "unk_020ffc44.h"
 #include "unk_020935ac.h"

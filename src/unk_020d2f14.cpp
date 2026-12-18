@@ -17,9 +17,9 @@
 
 #include "unk_0208a960.h"
 #include "unk_0208a344.h"
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_02042600.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02046e5c.h"
 #include "unk_020ffbe0.h"
 

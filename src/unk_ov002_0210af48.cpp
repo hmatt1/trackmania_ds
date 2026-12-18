@@ -10,7 +10,7 @@
 #include <nitro.h>
 #include <vector>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 #include "unk_020578d4.h"
 

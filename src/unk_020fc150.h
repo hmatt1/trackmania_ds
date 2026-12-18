@@ -8,7 +8,7 @@
 #include <nitro/types.h>
 #include <vector>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 
 struct Model;  // src/unk_02054d08.h
 struct Texture;  // src/unk_02054d08.h

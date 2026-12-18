@@ -7,7 +7,7 @@
 
 #include <nitro/code32.h>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 
 void GameState::load(u32 flags) {
     loaded = 1;

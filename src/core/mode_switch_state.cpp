@@ -7,9 +7,9 @@
 #include <nitro/types.h>
 #include <vector>
 
-#include "unk_02042750.h"
-#include "unk_02042aa4.h"
-#include "unk_0203df5c.h"
+#include "game_state.h"
+#include "state_machine.h"
+#include "application.h"
 
 #include <nitro/code32.h>
 

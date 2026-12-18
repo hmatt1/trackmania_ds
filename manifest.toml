@@ -12,7 +12,7 @@ config = "dsd-config/arm9/config.yaml"
 [source]
 dirs = ["src"]
 exclude = ["src/vendor"]
-include = []
+include = ["src", "src/core"]
 
 [profile]
 default = "game"

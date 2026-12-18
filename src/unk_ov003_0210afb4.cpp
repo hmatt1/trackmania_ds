@@ -17,10 +17,10 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_0208a960.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_02047bfc.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_020ffc44.h"
 
 #include <nitro/code32.h>

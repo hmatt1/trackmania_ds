@@ -8,7 +8,7 @@
 #include <nitro.h>
 
 #include "unk_02097eb0.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 
 extern fx32 frameTime;
 

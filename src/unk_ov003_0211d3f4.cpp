@@ -20,12 +20,12 @@
 #include <vector>
 
 #include "unk_0208a960.h"
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 #include "unk_020559dc.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02042600.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02046e5c.h"
 #include "unk_020935ac.h"
 #include "unk_020f35d0.h"

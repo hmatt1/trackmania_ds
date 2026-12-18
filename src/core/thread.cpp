@@ -2,7 +2,7 @@
 // Its functions come in the reverse of their order here.
 #include <nitro.h>
 
-#include "unk_0207a984.h"
+#include "thread.h"
 
 Thread::Thread(u32 prio) { priority = prio; }
 

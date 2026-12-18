@@ -7,12 +7,12 @@
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_02006588.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02042600.h"
 #include "unk_0203ff90.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_020416bc.h"
 #include "unk_020935ac.h"
 #include "unk_020f35d0.h"

@@ -5,8 +5,8 @@
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
-#include "unk_02042750.h"
-#include "unk_02042aa4.h"
+#include "game_state.h"
+#include "state_machine.h"
 
 // ---- what the unit uses from elsewhere ----
 

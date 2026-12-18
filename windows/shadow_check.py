@@ -375,6 +375,9 @@ def resolve_include(unit_path, inc):
         p = os.path.normpath(os.path.join(d, inc))
         if os.path.isfile(p):
             return p
+    for p in sorted(glob.glob(os.path.join(SRC, "**", inc), recursive=True)):
+        if os.path.isfile(p) and "vendor" not in os.path.relpath(p, SRC).replace("\\", "/").split("/"):
+            return os.path.normpath(p)
     return None
 
 

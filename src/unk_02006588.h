@@ -6,7 +6,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 
 struct TrackPiece;
 

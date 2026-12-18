@@ -5762,7 +5762,7 @@ __sinit_unk_02070a04.cpp kind:function(thumb,size=0x48) addr:0x020d3ae8
 __sinit_unk_02071d9c.cpp kind:function(arm,size=0x74) addr:0x020d3b30
 __sinit_unk_02076d24.cpp kind:function(thumb,size=0x48) addr:0x020d3ba4
 __sinit_unk_02076fec.cpp kind:function(thumb,size=0x48) addr:0x020d3bec
-__sinit_unk_020771d0.cpp kind:function(thumb,size=0x34) addr:0x020d3c34
+__sinit_game_allocator.cpp kind:function(thumb,size=0x34) addr:0x020d3c34
 __sinit_unk_02077390.cpp kind:function(thumb,size=0x48) addr:0x020d3c68
 __sinit_020d3cb0 kind:function(arm,size=0x70) addr:0x020d3cb0
 __sinit_unk_02078434.cpp kind:function(thumb,size=0x48) addr:0x020d3d20
@@ -5857,7 +5857,7 @@ accentKeyLayout kind:data(byte[42]) addr:0x020db4d8
 speedDigitWidths kind:data(any) addr:0x020db504
 lapDigitWidths kind:data(any) addr:0x020db52c
 menuCycleColors kind:data(any) addr:0x020db554
-@7329 kind:data(any) addr:0x020db574
+@7331 kind:data(any) addr:0x020db574
 @16158 kind:data(any) addr:0x020db5ac
 trackSettingsRowY kind:data(any) addr:0x020db5bc
 trackCheckTextY kind:data(any) addr:0x020db5d8
@@ -6211,7 +6211,7 @@ _ZZNSt9allocatorI13QueuedSegmentE8allocateEmPKvEs kind:data(byte[26]) addr:0x020
 _ZZNSt9allocatorI6RefPtrI14CollisionShapeEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dec8c multidef
 _ZZNSt9allocatorI13ResourceEntryI18CollisionMeshTableEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020deca8 multidef
 @stringBase0 kind:data(byte[50]) addr:0x020decc4
-@8017 kind:data(any) addr:0x020decf8
+@8019 kind:data(any) addr:0x020decf8
 @stringBase0 kind:data(byte[50]) addr:0x020decfc
 _ZTV11SoundSystem kind:data(any) addr:0x020ded30
 _ZTV15SoundSystemBase kind:data(any) addr:0x020dedb0
@@ -6449,8 +6449,8 @@ _ZTV9gaTrigger kind:data(any) addr:0x020e1fac
 _ZTV22ChallengeFinishBoxPart kind:data(any) addr:0x020e2040
 @stringBase0 kind:data(byte[19]) addr:0x020e2050
 _ZTV8PadInput kind:data(any) addr:0x020e2064
-@10304 kind:data(any) addr:0x020e20d0
-@10334 kind:data(any) addr:0x020e20d4
+@10306 kind:data(any) addr:0x020e20d0
+@10336 kind:data(any) addr:0x020e20d4
 _ZZNSt9allocatorINSt14__tree_deleterISt4pairIKSs11SurfaceTypeESt20__base_value_compareISsS4_St4lessISsEESaIS5_EE4nodeEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020e20d8
 _ZZNSt9allocatorINSt14__tree_deleterISt4pairIK6NameIdI12GeneralNamesEmESt20__base_value_compareIS4_mSt4lessIS4_EESaIS6_EE4nodeEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020e20f4
 _ZZNSt9allocatorI9CarParamsE8allocateEmPKvEs kind:data(byte[26]) addr:0x020e2110

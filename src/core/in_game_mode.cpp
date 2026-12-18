@@ -10,9 +10,9 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02042600.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02046e5c.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffbe0.h"
@@ -20,7 +20,7 @@
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"
 #include "unk_ov002_02110e00.h"
-#include "unk_020771d0.h"
+#include "heap_control.h"
 
 #include <nitro/code32.h>
 
@@ -234,7 +234,7 @@ u8 inGameModeNotifiesHeap = 1;
 
 // The interface of GameModes's objects (its vtable 0x020e13dc and destructor copies are this object's, the first in
 // link order).
-#include "unk_02091d48.h"
+#include "game_modes.h"
 
 // EVIDENCE: mode 1 of GameModes: enter loads overlay 2 (application->switchToOverlay2), the race texts
 //   (textTableLoad 2), the track (trackSceneLoad, raceTrackLoad), raceSetup's players, the HUD and the race sounds,

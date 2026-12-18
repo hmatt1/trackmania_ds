@@ -8,7 +8,7 @@
 #include <vector>
 
 // The interface of the modes (GameMode).
-#include "unk_02091d48.h"
+#include "game_modes.h"
 
 // See src/unk_02092e38.cpp.
 struct FrontEndMode : GameMode {

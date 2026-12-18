@@ -9,7 +9,7 @@
 #include <vector>
 #include <list>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 
 #include <nitro/code32.h>

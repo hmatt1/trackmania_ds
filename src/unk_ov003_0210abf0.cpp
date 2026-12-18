@@ -19,7 +19,7 @@
 #include "unk_02060a0c.h"
 #include "unk_020ffbe0.h"
 #include "unk_020ffc44.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02047bfc.h"
 
 #include <nitro/code32.h>

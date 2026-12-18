@@ -8,7 +8,7 @@
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_020578d4.h"
 #include "unk_020dd5b8.h"
 #include "unk_020f5724.h"

@@ -8,8 +8,8 @@
 
 #include <nitro/types.h>
 
-#include "unk_0207a8fc.h"
-#include "unk_0207a984.h"
+#include "mutex.h"
+#include "thread.h"
 
 struct FileStream;  // src/unk_020dd150.h
 

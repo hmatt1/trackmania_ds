@@ -8,7 +8,7 @@
 #include <nitro/types.h>
 #include <vector>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 
 // EVIDENCE: state 0, the first of the table: enter fades to white; then it sets textTable's default language and
 //   does switchMode(0, 3, 1) (LoadSaveState). Was Unk_02042858.

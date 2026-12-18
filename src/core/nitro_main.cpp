@@ -19,7 +19,7 @@
 #include <nitro.h>
 #include <new>
 
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_020f35ec.h"
 #include "unk_020f5720.h"
 #include "unk_020fc1b0.h"

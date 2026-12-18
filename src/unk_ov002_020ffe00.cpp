@@ -14,15 +14,15 @@
 #include "unk_020ffc58.h"
 #include "unk_0203ff90.h"
 #include "unk_020416bc.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_020f35d0.h"
 #include "unk_020935ac.h"
 #include "unk_020f35ec.h"
 #include "unk_020ffc44.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_020ded30.h"
 #include "unk_02046e5c.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_ov002_0212e5c0.h"
 
 #include <nitro/code32.h>

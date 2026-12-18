@@ -8,13 +8,13 @@
 #include <vector>
 #include <new>
 
-#include "unk_020065f0.h"
-#include "unk_0203df5c.h"
+#include "ref_counted.h"
+#include "application.h"
 #include "unk_020069b8.h"
 #include "unk_02070894.h"
 #include "unk_020dd5b8.h"
 #include "unk_020ded30.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_020ffbe0.h"
 #include "unk_0208a344.h"
 

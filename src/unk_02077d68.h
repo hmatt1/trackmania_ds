@@ -10,7 +10,7 @@
 
 #include <vector>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 
 struct MapCharacters;
 

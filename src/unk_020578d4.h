@@ -7,7 +7,7 @@
 #include <nitro/types.h>
 #include <vector>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 
 struct VisualContext;  // src/unk_020dd5b8.h
 

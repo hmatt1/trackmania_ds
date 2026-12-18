@@ -1,7 +1,7 @@
 // 0x0203cfe0..0x0203d010 (.text): ARM getter returning a counted pointer from offset 0x5c.
 #include <nitro/types.h>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 
 #include <nitro/code32.h>
 

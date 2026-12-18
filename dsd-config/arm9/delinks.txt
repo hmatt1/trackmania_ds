@@ -15,7 +15,7 @@ lib/NitroSDK/crt0/crt0.o:
     complete
     .text       start:0x02000800 end:0x02003000
 
-src/unk_02003000.o:
+src/core/nitro_main.o:
     complete
     .text       start:0x02003000 end:0x0200342c
 
@@ -48,7 +48,7 @@ lib/NitroSDK/libfx/fx_atanidx.o:
     .text       start:0x02005120 end:0x020052c8
     .rodata     start:0x020d838c end:0x020d8490
 
-src/unk_020052c8.o:
+src/core/startup_stub.o:
     complete
     .text       start:0x020052c8 end:0x020052cc
 
@@ -1081,7 +1081,7 @@ src/unk_0203ddb0.o:
     .data       start:0x020dcff8 end:0x020dd130
     .bss        start:0x020f35dc end:0x020f35e0
 
-src/unk_0203df5c.o:
+src/core/application.o:
     complete
     .text       start:0x0203df5c end:0x0203ff90
     .data       start:0x020dd130 end:0x020dd228
@@ -1114,27 +1114,27 @@ src/unk_02041e40.o:
     .data       start:0x020dd2e0 end:0x020dd310
     .bss        start:0x020f361c end:0x020f362c
 
-src/unk_02042750.o:
+src/core/game_state.o:
     complete
     .text       start:0x02042750 end:0x0204279c
     .data       start:0x020dd310 end:0x020dd334
 
-src/unk_0204279c.o:
+src/core/boot_state.o:
     complete
     .text       start:0x0204279c end:0x0204288c
     .data       start:0x020dd334 end:0x020dd35c
 
-src/unk_0204288c.o:
+src/core/state_machine.o:
     complete
     .text       start:0x0204288c end:0x02042a10
 
-src/unk_02042a10.o:
+src/core/state_machine_states.o:
     complete
     .text       start:0x02042a10 end:0x020437a0
     .data       start:0x020dd35c end:0x020dd388
     .bss        start:0x020f362c end:0x020f3638
 
-src/unk_020437a0.o:
+src/core/startup_globals.o:
     complete
     .text       start:0x020437a0 end:0x02043858
     .init       start:0x020d37b0 end:0x020d37dc
@@ -1157,7 +1157,7 @@ src/unk_02046e5c.o:
     .data       start:0x020dd440 end:0x020dd8e8
     .bss        start:0x020f3640 end:0x020f56e8
 
-src/unk_02053314.o:
+src/core/pad_touch_input.o:
     complete
     .text       start:0x02053314 end:0x0205383c
     .data       start:0x020dd8e8 end:0x020dd980
@@ -1249,7 +1249,7 @@ src/unk_0205cc9c.o:
     .data       start:0x020de6c8 end:0x020de760
     .bss        start:0x020f5730 end:0x020f5734
 
-src/unk_0205d1ac.o:
+src/core/random_generators.o:
     complete
     .text       start:0x0205d1ac end:0x0205d438
 
@@ -1386,7 +1386,7 @@ src/unk_02076fec.o:
     .data       start:0x020e05ec end:0x020e061c
     .bss        start:0x020fc084 end:0x020fc0bc
 
-src/unk_020771d0.o:
+src/core/game_allocator.o:
     complete
     .text       start:0x020771d0 end:0x02077364
     .init       start:0x020d3c34 end:0x020d3c68
@@ -1463,16 +1463,16 @@ src/unk_0207a668.o:
     complete
     .text       start:0x0207a668 end:0x0207a8c4
 
-src/unk_0207a8c4.o:
+src/core/mutex.o:
     complete
     .text       start:0x0207a8c4 end:0x0207a904
 
-src/unk_0207a904.o:
+src/core/thread.o:
     complete
     .text       start:0x0207a904 end:0x0207a998
     .data       start:0x020e0c78 end:0x020e0c8c
 
-src/unk_0207a998.o:
+src/core/owner_info.o:
     complete
     .text       start:0x0207a998 end:0x0207acdc
     .data       start:0x020e0c8c end:0x020e0cf4
@@ -1585,7 +1585,7 @@ lib/NitroSystem/libnnsg3d/res_struct_accessor_anm.o:
     complete
     .text       start:0x020886d0 end:0x02088700
 
-src/unk_02088700.o:
+src/core/build_name.o:
     complete
     .text       start:0x02088700 end:0x02088894
     .data       start:0x020e0f20 end:0x020e0f80
@@ -1677,28 +1677,28 @@ src/unk_02091904.o:
     .text       start:0x02091904 end:0x02091b64
     .bss        start:0x020ffc44 end:0x020ffc4c
 
-src/unk_02091b64.o:
+src/core/rumble_pak.o:
     complete
     .text       start:0x02091b64 end:0x02091d48
     .data       start:0x020e1334 end:0x020e137c
     .bss        start:0x020ffc4c end:0x020ffc54
 
-src/unk_02091d48.o:
+src/core/game_modes.o:
     complete
     .text       start:0x02091d48 end:0x02091efc
     .data       start:0x020e137c end:0x020e13c0
 
-src/unk_02091efc.o:
+src/core/in_game_mode.o:
     complete
     .text       start:0x02091efc end:0x02092e38
     .data       start:0x020e13c0 end:0x020e1450
 
-src/unk_02092e38.o:
+src/core/front_end_mode.o:
     complete
     .text       start:0x02092e38 end:0x0209342c
     .data       start:0x020e1450 end:0x020e146c
 
-src/unk_0209342c.o:
+src/core/mode_switch_state.o:
     complete
     .text       start:0x0209342c end:0x020935ac
     .data       start:0x020e146c end:0x020e1490
@@ -1767,7 +1767,7 @@ src/unk_020986dc.o:
     .rodata     start:0x020db3fc end:0x020db45c
     .data       start:0x020e1b90 end:0x020e1c24
 
-src/unk_0209d39c.o:
+src/core/game_mode_2.o:
     complete
     .text       start:0x0209d39c end:0x0209d598
     .data       start:0x020e1c24 end:0x020e1c40
@@ -1840,12 +1840,12 @@ src/unk_020a7228.o:
     .text       start:0x020a7228 end:0x020a7318
     .data       start:0x020e2040 end:0x020e2064
 
-src/unk_020a7318.o:
+src/core/pad_input.o:
     complete
     .text       start:0x020a7318 end:0x020a759c
     .data       start:0x020e2064 end:0x020e2074
 
-src/unk_020a759c.o:
+src/core/car_rumble.o:
     complete
     .text       start:0x020a759c end:0x020a7a0c
     .data       start:0x020e2074 end:0x020e2084

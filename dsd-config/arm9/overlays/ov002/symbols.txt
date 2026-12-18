@@ -746,9 +746,9 @@ triggerLookAhead kind:data(any) addr:0x0212b72c
 s_skidNames kind:data(any) addr:0x0212b754
 maxOtherCarSounds kind:data(any) addr:0x0212b75c
 cameraSwitchCycle kind:data(any) addr:0x0212b760
-@16073 kind:data(any) addr:0x0212b76c
-@16113 kind:data(any) addr:0x0212b774
-@16153 kind:data(any) addr:0x0212b77c
+@16077 kind:data(any) addr:0x0212b76c
+@16117 kind:data(any) addr:0x0212b774
+@16157 kind:data(any) addr:0x0212b77c
 envCostLimits kind:data(any) addr:0x0212b784
 pillarCostByHeight kind:data(any) addr:0x0212b790
 s_grid_0 kind:data(byte[1]) addr:0x0212b7d0
@@ -958,7 +958,7 @@ _ZTV16TrackPieceShape2 kind:data(any) addr:0x0212dff4
 _ZTV16TrackPieceShape1 kind:data(any) addr:0x0212e000
 _ZTV16TrackPieceShape0 kind:data(any) addr:0x0212e00c
 _ZTV15TrackPieceShape kind:data(any) addr:0x0212e018
-@11550 kind:data(any) addr:0x0212e024
+@11552 kind:data(any) addr:0x0212e024
 _ZZNSt9allocatorINSt14__tree_deleterISt4pairIKlmESt20__base_value_compareIlmSt4lessIlEESaIS3_EE4nodeEE8allocateEmPKvEs kind:data(byte[26]) addr:0x0212e028
 @stringBase0 kind:data(byte[182]) addr:0x0212e044
 _ZZNSt9allocatorI13TrackFileNameE8allocateEmPKvEs kind:data(byte[26]) addr:0x0212e0fc

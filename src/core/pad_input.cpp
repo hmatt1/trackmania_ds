@@ -8,7 +8,7 @@
 // DTCM .bss 0x027e0ba4: padInput itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
 #include <nitro/types.h>
 
-#include "unk_020e54c0.h"
+#include "input.h"
 
 // EVIDENCE: the race's pad input: once a frame (padInputUpdate, from the frame code) it turns the keys held into a
 //   throttle, brake and steer value, which LocalPlayer::applyControls copies (its PlayerInput) into the car's

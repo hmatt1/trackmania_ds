@@ -28,7 +28,7 @@ unsigned short mainTextMap[64][32];
 }
 
 #include "unk_02046e5c.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_0208a344.h"
 #include "unk_020f5720.h"
 #include "unk_020f5724.h"

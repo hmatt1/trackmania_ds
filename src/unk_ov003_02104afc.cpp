@@ -16,7 +16,7 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_0208a960.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

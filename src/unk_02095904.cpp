@@ -16,8 +16,8 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
 #include "unk_0205e334.h"
-#include "unk_0203df5c.h"
-#include "unk_02042750.h"
+#include "application.h"
+#include "game_state.h"
 #include "unk_020416bc.h"
 #include "unk_020dd150.h"
 #include "unk_020f35d0.h"
@@ -27,7 +27,7 @@
 #include "unk_020935ac.h"
 
 #include "unk_0204c114_impl.h"
-#include "unk_020771d0.h"
+#include "heap_control.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

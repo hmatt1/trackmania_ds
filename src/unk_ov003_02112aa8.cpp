@@ -9,7 +9,7 @@
 // See docs/2026-12-10_object_ov003_02112aa8_notes.md.
 #include <nitro/types.h>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_02042600.h"
 #include "unk_020ffc58.h"
 #include "unk_0203ff90.h"

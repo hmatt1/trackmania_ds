@@ -4,7 +4,7 @@
 dtcm/os_irqtable_dtcm.o:
     .data       start:0x027e0000 end:0x027e0058
 
-dtcm/unk_02003000_dtcm.o:
+dtcm/nitro_main_dtcm.o:
     .data       start:0x027e0058 end:0x027e0060
     .bss        start:0x027e0480 end:0x027e049c
 
@@ -43,7 +43,7 @@ dtcm/unzip_dtcm.o:
 dtcm/unk_02046e5c_dtcm.o:
     .bss        start:0x027e049c end:0x027e0504
 
-dtcm/unk_02053314_dtcm.o:
+dtcm/pad_touch_input_dtcm.o:
     .bss        start:0x027e0504 end:0x027e0508
 
 dtcm/unk_02060e30_dtcm.o:
@@ -64,7 +64,7 @@ dtcm/sbc_dtcm.o:
 dtcm/unk_02088b78_dtcm.o:
     .bss        start:0x027e0b40 end:0x027e0ba4
 
-dtcm/unk_020a7318_dtcm.o:
+dtcm/pad_input_dtcm.o:
     .bss        start:0x027e0ba4 end:0x027e0ba8
 
 dtcm/unk_020aa35c_dtcm.o:

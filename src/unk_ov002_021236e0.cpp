@@ -5,7 +5,7 @@
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_cp.h>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020567e0.h"
 
 #include <nitro/code32.h>

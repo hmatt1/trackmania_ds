@@ -12,7 +12,7 @@
 
 #include <nitro/types.h>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_020d1c4c.h"
 
 // constructor 0x02112a20 (its argument is the index, as GameState's), destructors 0x02112880 (D2) and 0x02112998

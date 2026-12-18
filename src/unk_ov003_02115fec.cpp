@@ -16,7 +16,7 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_0208a960.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_0203ff90.h"
 #include "unk_020416bc.h"
 #include "unk_02042600.h"

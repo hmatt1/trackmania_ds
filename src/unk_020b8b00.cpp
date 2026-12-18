@@ -12,15 +12,15 @@
 
 #include <vector>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_020578d4.h"
 #include "unk_02047bfc.h"
 #include "unk_0208a960.h"
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffc44.h"
 #include "unk_020ffc58.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_020935ac.h"
 #include "unk_020ffbe0.h"
 #include "unk_02046e5c.h"

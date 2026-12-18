@@ -15,7 +15,7 @@
 // The object has no -1 temporaries of add (src/unk_020069b8.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_02070894.h"
 #include "unk_vec2.h"

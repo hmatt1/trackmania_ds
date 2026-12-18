@@ -12,7 +12,7 @@
 #include "unk_02042600.h"
 #include "unk_020ffc58.h"
 #include "unk_02046e5c.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_02060a0c.h"
 #include "unk_020f35d0.h"
 #include <string.h>

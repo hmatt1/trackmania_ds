@@ -10,14 +10,14 @@
 #include <vector>
 #include <list>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_0203ff90.h"
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 #include "unk_020416bc.h"
 #include "unk_02042600.h"
-#include "unk_02042aa4.h"
-#include "unk_020e54c0.h"
+#include "state_machine.h"
+#include "input.h"
 #include "unk_020f35d0.h"
 #include "unk_020f35ec.h"
 #include "unk_020f5720.h"

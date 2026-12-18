@@ -11,7 +11,7 @@
 #include <nitro.h>
 
 // OwnerInfoHolder and OwnerInfoBase (the interface).
-#include "unk_0207a998.h"
+#include "owner_info.h"
 
 // EVIDENCE: the console's owner settings: the constructor reads OS_GetOwnerInfo's language and nickname; the
 //   date and time come from RTC_GetDate/RTC_GetTime. Was Unk_020e0c94.

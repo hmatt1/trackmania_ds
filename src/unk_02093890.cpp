@@ -15,9 +15,9 @@
 #include "unk_02053a78.h"
 #include "unk_02060598.h"
 #include "unk_02060a0c.h"
-#include "unk_0205d1ac.h"
+#include "random_generators.h"
 #include "unk_02042600.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 
 #include <nitro/code32.h>
 

@@ -18,7 +18,7 @@ int dlmalloc_trim(size_t pad);
 }
 
 // HeapControlBase and HeapControl (and heapControl).
-#include "unk_020771d0.h"
+#include "heap_control.h"
 
 // REVISIT: defined in this order only for the ROM's .bss order (0x020fc0bc..0x020fc0d0). The compiler gives each
 // item a section of its own, and their order follows no simple rule of the definition order (the nitro.h inline's

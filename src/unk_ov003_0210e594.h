@@ -8,11 +8,11 @@
 #include <nitro/types.h>
 #include <string>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 #include "unk_020559dc.h"
-#include "unk_0203df5c.h"
-#include "unk_02042750.h"
+#include "application.h"
+#include "game_state.h"
 
 // constructor 0x0210e594 (C2; its argument is the index, as GameState's)
 // EVIDENCE: CarViewerScreen: the screen base that shows a car's model on the top screen ("cars/%s/%d/lod%d" into an

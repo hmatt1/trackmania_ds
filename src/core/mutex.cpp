@@ -2,7 +2,7 @@
 // the reverse of their order here.
 #include <nitro.h>
 
-#include "unk_0207a8fc.h"
+#include "mutex.h"
 
 Mutex::Mutex() { initialized = 0; }
 

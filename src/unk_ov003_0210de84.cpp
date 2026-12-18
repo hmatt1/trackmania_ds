@@ -14,14 +14,14 @@
 #include <stdio.h>
 #include <string>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 #include "unk_020559dc.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffc44.h"
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_ov003_0210e594.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

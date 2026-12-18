@@ -12,10 +12,10 @@
 // editor: it is entered from 43, 35 and 88 and goes to 43; TrackEditor's test drive is its own testDrive object.
 #include <nitro/types.h>
 
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_02006588.h"
-#include "unk_02042aa4.h"
-#include "unk_020e54c0.h"
+#include "state_machine.h"
+#include "input.h"
 #include "unk_020ffc44.h"
 #include "unk_020ffc58.h"
 #include "unk_027e0bb4.h"

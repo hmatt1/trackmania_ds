@@ -14,7 +14,7 @@
 #include <nitro.h>
 #include <stdio.h>
 
-#include "unk_020065f0.h"
+#include "ref_counted.h"
 #include "unk_020069b8.h"
 // REVISIT: the models' handles' default constructor as an ARM explicit specialization: its copy (0x0210e4d0, for the
 // array lodModels) is ARM, among the Thumb copies of the other arrays' constructors.
@@ -22,7 +22,7 @@
 template <>
 inline NameId<GraphicsNames>::NameId() : id(-1) {}
 #include <nitro/codereset.h>
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_02077390.h"
 #include "unk_020ffc58.h"

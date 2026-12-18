@@ -19,19 +19,19 @@
 #include <stdio.h>
 
 #include "unk_02006588.h"
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_020578d4.h"
 #include "unk_02042600.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02046e5c.h"
 #include "unk_0208a344.h"
 #include "unk_020f35d0.h"
 #include "unk_020935ac.h"
 #include "unk_020f5728.h"
-#include "unk_020e54c0.h"
+#include "input.h"
 #include "unk_020ffbe0.h"
 #include "unk_020ffc44.h"
-#include "unk_02042750.h"
+#include "game_state.h"
 #include "unk_02077390.h"
 #include "unk_020ffc58.h"
 #include "unk_020d1ff8.h"
@@ -40,7 +40,7 @@
 #include "unk_020567e0_impl.h"
 #include "unk_020559dc.h"
 #include "unk_02097eb0.h"
-#include "unk_020771d0.h"
+#include "heap_control.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

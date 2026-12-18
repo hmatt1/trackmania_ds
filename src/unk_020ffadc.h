@@ -9,7 +9,7 @@
 
 #include <nitro/types.h>
 
-#include "unk_0207a984.h"
+#include "thread.h"
 
 // EVIDENCE: the object of the global wifiBackend: NetworkLink sends, receives, ends and asks the player mask and the
 //   link level through it while useWifi is set, instead of wirelessLayer (src/unk_02095370.cpp). Medium: every one

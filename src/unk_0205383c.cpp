@@ -7,7 +7,7 @@
 // virtual) and their virtual base thunks.
 #include <nitro.h>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_02046e5c.cpp but with a
 // bool: with BOOL the sine's and the cosine's copies share the sign test (the ROM makes it twice).

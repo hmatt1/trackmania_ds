@@ -20,8 +20,8 @@
 #include <string>
 #include <vector>
 
-#include "unk_020065f0.h"
-#include "unk_0203df5c.h"
+#include "ref_counted.h"
+#include "application.h"
 #include "unk_02042600.h"
 #include "unk_020578d4.h"
 #include "unk_020a6154.h"
@@ -32,7 +32,7 @@
 #include "unk_020559dc.h"
 #include "unk_02097eb0.h"
 #include "unk_0203ff90.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02046e5c.h"
 
 #include <nitro/code32.h>

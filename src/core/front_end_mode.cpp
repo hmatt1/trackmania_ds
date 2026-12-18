@@ -10,16 +10,16 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0203df5c.h"
+#include "application.h"
 #include "unk_0203ff90.h"
 #include "unk_020416bc.h"
 #include "unk_02042600.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02046e5c.h"
 #include "unk_020ded30.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffbe0.h"
-#include "unk_020771d0.h"
+#include "heap_control.h"
 
 #include <nitro/code32.h>
 
@@ -77,7 +77,7 @@ void raceSetupReset(RaceSetup* self);
 u8 frontEndModeNotifiesHeap = 1;
 
 // The interface of GameModes's objects.
-#include "unk_02091d48.h"
+#include "game_modes.h"
 
 // EVIDENCE: mode 0 of GameModes: enter loads overlay 3 (application->switchToOverlay3, where the front end's screens
 //   are), the front end's texts (textTableLoad 1), menu sounds and states (stateMachine->loadAll(1)) and creates

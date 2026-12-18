@@ -20,7 +20,7 @@
 #include <string.h>
 
 #include "unk_020bb914.h"
-#include "unk_02042aa4.h"
+#include "state_machine.h"
 #include "unk_02042600.h"
 #include "unk_020ffc58.h"
 
