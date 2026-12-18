@@ -18,7 +18,7 @@ functions with the ROM's and the report counts them. objdiff pairs the functions
 sections have no counterpart in the placeholder and are not counted there. Such a unit is `complete`.
 
 dsd delinks ITCM code as `.text`; the compiled object has it in `.itcm` (the placeholders above, and the units that
-lie in ITCM whole, src/unk_01fff43c). objdiff pairs a function by name only within sections of one name, so without
+lie in ITCM whole, src/car/local_player_update.cpp). objdiff pairs a function by name only within sections of one name, so without
 more each of these functions would be unpaired and count as matched only because the unit is `complete`. A unit whose
 base object has an `.itcm` section gets `symbol_mappings` (`name: name`) for the functions of the target's `.text`
 that the base defines in `.itcm`: objdiff pairs mapped symbols by section kind (code with code), so they are compared
