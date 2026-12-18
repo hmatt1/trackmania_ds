@@ -17,7 +17,7 @@
 
 #include "name_table.h"
 #include "lua_ref.h"
-#include "unk_020578d4.h"
+#include "visual.h"
 #include "trigger.h"
 #include "trigger_plane.h"
 

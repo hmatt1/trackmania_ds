@@ -15,8 +15,8 @@
 #include <string>
 #include <vector>
 
-#include "unk_020578d4.h"
-#include "unk_020f5728.h"
+#include "visual.h"
+#include "debug_draw.h"
 #include "race_setup.h"
 #include "player_manager.h"
 

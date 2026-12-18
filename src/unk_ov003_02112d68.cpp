@@ -15,7 +15,7 @@
 #include "network_game.h"
 #include "network_link.h"
 #include "save_tables.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "wireless_layer.h"
 
 #include <nitro/code32.h>

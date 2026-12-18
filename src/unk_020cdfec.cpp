@@ -12,7 +12,7 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_0208a960.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 
 // The cells: splitTimeCellName has the sprites, splitTimePaletteName the palette.
 // REVISIT: the names are one object, defined after the two pointers, for the ROM's order in .data (the two pointers,

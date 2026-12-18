@@ -7,7 +7,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_02077390.h"
+#include "visual_particle.h"
 
 struct TrackEditor;
 struct TrackPiece;

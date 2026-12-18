@@ -16,10 +16,10 @@
 #include "state_machine.h"
 #include "application.h"
 #include "name_table.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "input.h"
-#include "unk_020fc1b4.h"
-#include "unk_020ffc44.h"
+#include "video_player.h"
+#include "brightness_fade.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

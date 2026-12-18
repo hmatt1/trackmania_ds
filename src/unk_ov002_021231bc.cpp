@@ -9,8 +9,8 @@
 
 #include "ref_counted.h"
 #include "application.h"
-#include "unk_020578d4.h"
-#include "unk_02077390.h"
+#include "visual.h"
+#include "visual_particle.h"
 
 // ParticleSystem (src/unk_02077390.h) in place of a view; ParticleSystem was Unk_ov002_021236e0_Sim (a view) here.
 

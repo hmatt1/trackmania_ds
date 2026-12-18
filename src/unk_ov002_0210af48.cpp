@@ -12,7 +12,7 @@
 
 #include "ref_counted.h"
 #include "name_table.h"
-#include "unk_020578d4.h"
+#include "visual.h"
 
 #include <nitro/code32.h>
 

@@ -18,9 +18,9 @@
 #include "lua_script.h"
 #include "script_loader.h"
 #include "unk_020ffbe0.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "state_machine.h"
-#include "unk_02047bfc.h"
+#include "visual2d_map.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0210c048.h"

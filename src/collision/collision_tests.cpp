@@ -7,7 +7,7 @@
 #include <nitro.h>
 
 #define UNK_020069B8_NO_FUNC_02044DB4
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "collision_world.h"
 #include "collision_mesh.h"
 #include "fx_vec3.h"

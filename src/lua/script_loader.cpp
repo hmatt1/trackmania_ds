@@ -3,8 +3,8 @@
 // resource table (ScriptTable), runs it in a new LuaScript and releases the table's entry. The rest of the
 // object is that table's template code it instantiates (src/unk_0204c114_impl.h). The object's functions come in
 // the reverse of their order here, each followed by the copies it first needs.
-#include "unk_02046e5c.h"
-#include "unk_0204c114_impl.h"
+#include "graphics_manager.h"
+#include "resource_table_impl.h"
 #include "script_loader.h"
 
 // EVIDENCE: ResourceTable<ScriptTable>. Was Unk_020f3614_Table.

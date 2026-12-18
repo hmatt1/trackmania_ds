@@ -13,7 +13,7 @@
 #include <nitro.h>
 #include <string.h>
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "file_stream.h"
 #include "file_system.h"
 #include "unk_020ffbe0.h"

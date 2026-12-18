@@ -13,17 +13,17 @@
 #include <vector>
 
 #include "application.h"
-#include "unk_020578d4.h"
-#include "unk_02047bfc.h"
+#include "visual.h"
+#include "visual2d_map.h"
 #include "unk_0208a960.h"
 #include "game_state.h"
 #include "audio_manager.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "race_setup.h"
 #include "state_machine.h"
 #include "unk_020935ac.h"
 #include "unk_020ffbe0.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 
 struct MenuItem;
 

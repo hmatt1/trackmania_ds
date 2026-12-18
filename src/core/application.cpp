@@ -21,7 +21,7 @@
 #include "audio_manager.h"
 #include "wireless_layer.h"
 #include "file_system.h"
-#include "unk_020f5728.h"
+#include "debug_draw.h"
 #include "wifi_backend.h"
 #include "unk_020ffbe0.h"
 #include "race_setup.h"
@@ -60,7 +60,7 @@ extern u32 OVERLAY_3_ID[];
 }
 #define OVERLAY_ID(n) ((FSOverlayID)OVERLAY_##n##_ID)
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 
 struct ObjectPool;
 

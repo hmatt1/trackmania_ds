@@ -23,10 +23,10 @@
 #include "wireless_layer.h"
 #include "file_system.h"
 #include "polled_task_list.h"
-#include "unk_020fc1b4.h"
+#include "video_player.h"
 #include "wifi_backend.h"
 #include "unk_020ffbe0.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 
 extern "C" void func_020052c8(void);
 extern "C" void initMainHeap(void);

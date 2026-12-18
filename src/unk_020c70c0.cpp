@@ -15,8 +15,8 @@
 #define UNK_020C846C_OWN
 #include "unk_020c846c.h"
 #include "application.h"
-#include "unk_020578d4.h"
-#include "unk_02046e5c.h"
+#include "visual.h"
+#include "graphics_manager.h"
 #include "race_setup.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

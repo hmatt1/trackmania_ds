@@ -13,8 +13,8 @@
 
 #include "application.h"
 #include "network_game.h"
-#include "unk_02046e5c.h"
-#include "unk_02070894.h"
+#include "graphics_manager.h"
+#include "visual2d_sprite.h"
 #include "unk_0208a960.h"
 #include "unk_0208a344.h"
 #include "unk_020ffbe0.h"

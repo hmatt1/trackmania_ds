@@ -14,10 +14,10 @@
 #include <string>
 #include <vector>
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "file_stream.h"
 #include "file_system.h"
-#include "unk_020f5728.h"
+#include "debug_draw.h"
 
 // The 12th table (its other functions are in the object at 0x0205e334).
 // EVIDENCE: its loader (CollisionMeshTable::create) reads "graphics/<name>.hzc". Was Unk_020f57b8.

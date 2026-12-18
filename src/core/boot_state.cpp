@@ -9,7 +9,7 @@
 
 #include "state_machine.h"
 #include "unk_020ffbe0.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "unk_020935ac.h"
 
 

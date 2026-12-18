@@ -15,9 +15,9 @@
 
 #include "name_table.h"
 #include "application.h"
-#include "unk_02046e5c.h"
-#include "unk_0204c114_impl.h"
-#include "unk_020559dc.h"
+#include "graphics_manager.h"
+#include "resource_table_impl.h"
+#include "visual3d.h"
 #include "collision_world.h"
 #include "input.h"
 #include "race_setup.h"

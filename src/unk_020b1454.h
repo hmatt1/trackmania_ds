@@ -8,7 +8,7 @@
 
 #include "application.h"
 #include "unk_0208a960.h"
-#include "unk_02070894.h"
+#include "visual2d_sprite.h"
 
 struct RaceHud;
 

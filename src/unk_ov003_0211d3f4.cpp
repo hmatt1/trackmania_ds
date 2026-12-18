@@ -22,14 +22,14 @@
 #include "unk_0208a960.h"
 #include "ref_counted.h"
 #include "name_table.h"
-#include "unk_020559dc.h"
+#include "visual3d.h"
 #include "application.h"
 #include "save_tables.h"
 #include "state_machine.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "unk_020935ac.h"
 #include "audio_manager.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "race_setup.h"
 
 #include <nitro/code32.h>

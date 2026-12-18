@@ -13,8 +13,8 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 
 #include "application.h"
-#include "unk_02046e5c.h"
-#include "unk_020559dc.h"
+#include "graphics_manager.h"
+#include "visual3d.h"
 #include "trigger.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

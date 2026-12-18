@@ -10,7 +10,7 @@
 
 #include "ref_counted.h"
 #include "name_table.h"
-#include "unk_020559dc.h"
+#include "visual3d.h"
 #include "application.h"
 #include "game_state.h"
 

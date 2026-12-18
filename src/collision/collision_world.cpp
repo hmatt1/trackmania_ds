@@ -11,10 +11,10 @@
 #include <nitro.h>
 #include <string.h>
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 // The 12th table, CollisionMeshTable, is declared in src/unk_0205e334.h: its s_instance is this object's 0x020f57b8.
 #include "collision_world.h"
-#include "unk_020f5728.h"
+#include "debug_draw.h"
 #include "fx_vec3_impl.h"
 
 // The pair tests the constructor sets (src/unk_02079064.cpp, src/unk_0207c090.cpp).

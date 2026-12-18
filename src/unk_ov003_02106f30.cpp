@@ -19,7 +19,7 @@
 #include "network_link.h"
 #include "save_tables.h"
 #include "wireless_layer.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

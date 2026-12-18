@@ -8,7 +8,7 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro.h>
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "char_area.h"
 
 CharArea::CharArea()

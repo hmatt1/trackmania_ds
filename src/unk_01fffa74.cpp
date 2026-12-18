@@ -12,7 +12,7 @@
 #include "save_tables.h"
 #include "state_machine.h"
 #include "audio_manager.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "race_setup.h"
 #include "camera_controller.h"
 #include "input.h"

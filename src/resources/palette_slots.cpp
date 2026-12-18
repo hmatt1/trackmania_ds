@@ -8,7 +8,7 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro.h>
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "palette_slots.h"
 
 // Per engine (0x027e089c the sub, 0x027e08a0 the main), what has taken the whole OBJ palette: 1 a 2D sprite context

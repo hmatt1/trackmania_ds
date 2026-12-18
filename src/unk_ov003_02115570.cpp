@@ -14,8 +14,8 @@
 #include "ref_counted.h"
 #include "name_table.h"
 #include "application.h"
-#include "unk_02046e5c.h"
-#include "unk_02047bfc.h"
+#include "graphics_manager.h"
+#include "visual2d_map.h"
 
 #include <nitro/code32.h>
 

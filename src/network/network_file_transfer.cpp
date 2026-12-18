@@ -14,7 +14,7 @@
 #include <string.h>
 
 #define UNK_020069B8_NO_FUNC_02044DB4
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "collision_world.h"
 #include "application.h"
 #include "game_state.h"
@@ -23,10 +23,10 @@
 #include "audio_manager.h"
 #include "wireless_layer.h"
 #include "file_system.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "unk_020935ac.h"
 
-#include "unk_0204c114_impl.h"
+#include "resource_table_impl.h"
 #include "heap_control.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

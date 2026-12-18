@@ -11,14 +11,14 @@
 #include <string.h>
 
 #define UNK_020069B8_NO_FUNC_02044DB4
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 // The 12th table, CollisionMeshTable (src/unk_0205e334.h; its other functions are in the objects at 0x0205e334 and
 // 0x02069814). TrimeshPrimitive's base (src/unk_0205d438.h) before the collision world's header: read after it, the copies of NameId's
 // release come in another order.
 #include "collision_shape.h"
 #include "collision_world.h"
 #include "collision_mesh.h"
-#include "unk_020f5728.h"
+#include "debug_draw.h"
 #include "fx_vec3_impl.h"
 
 // The vector's size, resize and element, and the counted pointer's assignment, as non-template functions read in
@@ -53,7 +53,7 @@ static inline void addShapeMaterial(CollisionShape* self, const Unk_02069814_Id&
 
 #include <nitro/code32.h>
 
-#include "unk_0204c114_impl.h"
+#include "resource_table_impl.h"
 
 // The segment against one triangle (ITCM, another part of this object): the triangle as its first point's edges e1,
 // e2 and the segment's start from it d; the hit when there is one and hit is not 0.

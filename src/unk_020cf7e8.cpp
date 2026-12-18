@@ -20,16 +20,16 @@
 #define UNK_OV003_0211FBB0_GETTERS
 #include "unk_0208a960.h"
 #include "ref_counted.h"
-#include "unk_020559dc.h"
+#include "visual3d.h"
 #include "application.h"
 #include "save_tables.h"
 #include "state_machine.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "lua_ref.h"
 #include "script_loader.h"
 #include "unk_020935ac.h"
 #include "audio_manager.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

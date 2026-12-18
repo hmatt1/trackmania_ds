@@ -6,7 +6,7 @@
 #include <nitro.h>
 
 #include "file_stream.h"
-#include "unk_020578d4.h"
+#include "visual.h"
 
 extern "C" ObjectPool rawFilePool;
 

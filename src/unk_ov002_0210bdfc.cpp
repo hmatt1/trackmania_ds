@@ -23,8 +23,8 @@ template <>
 inline NameId<GraphicsNames>::NameId() : id(-1) {}
 #include <nitro/codereset.h>
 #include "application.h"
-#include "unk_02046e5c.h"
-#include "unk_02077390.h"
+#include "graphics_manager.h"
+#include "visual_particle.h"
 #include "race_setup.h"
 #include "network_game.h"
 #include "save_tables.h"

@@ -23,17 +23,17 @@
 #include "ref_counted.h"
 #include "application.h"
 #include "save_tables.h"
-#include "unk_020578d4.h"
+#include "visual.h"
 #include "trigger.h"
 #include "trigger_plane.h"
 #include "race_setup.h"
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
-#include "unk_020559dc.h"
+#include "visual3d.h"
 #include "camera_controller.h"
 #include "network_game.h"
 #include "state_machine.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 
 #include <nitro/code32.h>
 

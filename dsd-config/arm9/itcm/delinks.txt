@@ -10,7 +10,7 @@ itcm/mi_dma_itcm.o:
 itcm/nitro_main_itcm.o:
     .text       start:0x01ff831c end:0x01ff842c
 
-itcm/unk_02046e5c_itcm.o:
+itcm/graphics_manager_itcm.o:
     .text       start:0x01ff842c end:0x01ff9748
     .bss        start:0x01ffff20 end:0x01ffff58
 
@@ -26,14 +26,14 @@ itcm/collision_mesh_itcm.o:
 itcm/trimesh_primitive_itcm.o:
     .text       start:0x01ff9d5c end:0x01ffa7c0
 
-itcm/unk_02071d9c_itcm.o:
+itcm/visual3d_context_itcm.o:
     .text       start:0x01ffa7c0 end:0x01ffb7c0
     .bss        start:0x01ffff58 end:0x01ffffe0
 
-itcm/unk_020774f0_itcm.o:
+itcm/particle_context_itcm.o:
     .text       start:0x01ffb7c0 end:0x01ffc744
 
-itcm/unk_02078434_itcm.o:
+itcm/texture_manager_itcm.o:
     .text       start:0x01ffc744 end:0x01ffc950
 
 itcm/collision_grid_itcm.o:
@@ -42,7 +42,7 @@ itcm/collision_grid_itcm.o:
 itcm/sbc_tm_itcm.o:
     .text       start:0x01ffcc58 end:0x01ffd97c
 
-itcm/unk_02081fd0_itcm.o:
+itcm/visual2d_sprite_context_fast_itcm.o:
     .text       start:0x01ffd97c end:0x01ffe64c
 
 itcm/anm_itcm.o:
@@ -61,16 +61,16 @@ lib/NitroSystem/libnnsg3d/basic.o:
 itcm/maya_itcm.o:
     .text       start:0x01ffe8a4 end:0x01ffea64
 
-itcm/unk_02088b78_itcm.o:
+itcm/lamp_material_itcm.o:
     .text       start:0x01ffea64 end:0x01ffeb1c
 
-itcm/unk_0208a1b4_itcm.o:
+itcm/palette_material_itcm.o:
     .text       start:0x01ffeb1c end:0x01ffeb58
 
-itcm/unk_0209f470_itcm.o:
+itcm/ground_particles_itcm.o:
     .text       start:0x01ffeb58 end:0x01ffeddc
 
-itcm/unk_0209f724_itcm.o:
+itcm/hud_backing_itcm.o:
     .text       start:0x01ffeddc end:0x01fff258
 
 itcm/car_wheel_itcm.o:

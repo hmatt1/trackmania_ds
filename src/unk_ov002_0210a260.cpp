@@ -16,7 +16,7 @@
 #include "race_state.h"
 #include "state_machine.h"
 #include "input.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "race_setup.h"
 #include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"

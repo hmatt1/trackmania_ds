@@ -23,7 +23,7 @@ typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 typedef CollisionMeshResourceTable::Handle CollisionMeshHandle;
 
 #include "collision_shape.h"
-#include "unk_020578d4.h"
+#include "visual.h"
 
 typedef CollisionSegment Unk_020deacc_SegIn;
 typedef CollisionHit Unk_020deacc_Hit;

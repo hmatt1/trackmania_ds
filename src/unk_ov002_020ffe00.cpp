@@ -18,10 +18,10 @@
 #include "audio_manager.h"
 #include "unk_020935ac.h"
 #include "wireless_layer.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "input.h"
 #include "sound_system.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "application.h"
 #include "unk_ov002_0212e5c0.h"
 

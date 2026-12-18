@@ -9,7 +9,7 @@
 #include <nitro.h>
 #include <string.h>
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "file_stream.h"
 #include "file_system.h"
 
@@ -160,7 +160,7 @@ void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 }
 
 // Singletons made on first use.
-#include "unk_020fc150.h"
+#include "texture_manager.h"
 #include "polled_task_list.h"
 extern "C" PolledTaskList* polledTaskList;
 extern "C" GraphicsManager* graphicsManagerObject;

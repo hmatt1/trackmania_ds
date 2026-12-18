@@ -1,5 +1,5 @@
 """python windows/cw_try.py <file.cpp> [function substring]: compile one test file with the game's flags (those
-build.ninja gives src/unk_02046e5c.cpp; add -i src) and print the disassembly, with relocations, of the functions whose
+build.ninja gives src/graphics/graphics_manager.cpp; add -i src) and print the disassembly, with relocations, of the functions whose
 name has the substring. For finding which source shape gives a ROM pattern (docs/tests/). Needs arm-none-eabi-objdump."""
 import os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -10,7 +10,7 @@ OBJDUMP = (os.environ.get("OBJDUMP") or shutil.which("arm-none-eabi-objdump")
 
 def flags():
     text = (ROOT / "build.ninja").read_text()
-    blk = text[text.index("build build\\src\\unk_02046e5c.o"):]
+    blk = text[text.index("build build\\src\\graphics\\graphics_manager.o"):]
     get = lambda k: re.search(rf"^  {k} = (.*)$", blk, re.M).group(1)  # type: ignore[union-attr]
     return get("cc"), get("cflags").split(), get("includes").split()
 

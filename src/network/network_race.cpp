@@ -16,7 +16,7 @@
 #include "network_link.h"
 #include "unk_020935ac.h"
 #include "audio_manager.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"
 #include "unk_ov002_02110e00.h"

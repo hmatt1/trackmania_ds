@@ -12,9 +12,9 @@
 #include "state_machine.h"
 #include "save_tables.h"
 #include "application.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "unk_0208a960.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "unk_020935ac.h"
 
 // ---- what the unit uses from elsewhere ----

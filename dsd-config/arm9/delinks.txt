@@ -1148,7 +1148,7 @@ src/resources/name_tables.o:
     .data       start:0x020dd390 end:0x020dd440
     .bss        start:0x020f3640 end:0x020f3640
 
-src/unk_02046e5c.o:
+src/graphics/graphics_manager.o:
     complete
     .text       start:0x02046e5c end:0x02053314
     .init       start:0x020d37dc end:0x020d3814
@@ -1177,7 +1177,7 @@ src/resources/model_resource.o:
     .text       start:0x02053d2c end:0x020559dc
     .data       start:0x020dd9d4 end:0x020ddd6c
 
-src/unk_020559dc.o:
+src/graphics/visual3d.o:
     complete
     .text       start:0x020559dc end:0x02055e14
     .init       start:0x020d3814 end:0x020d3860
@@ -1200,7 +1200,7 @@ src/collision/matrix_math.o:
     complete
     .text       start:0x020567e0 end:0x02057850
 
-src/unk_02057850.o:
+src/graphics/visual.o:
     complete
     .text       start:0x02057850 end:0x020578f0
     .data       start:0x020de1e8 end:0x020de210
@@ -1210,7 +1210,7 @@ src/unk_020578f0.o:
     .text       start:0x020578f0 end:0x02058368
     .data       start:0x020de210 end:0x020de268
 
-src/unk_02058368.o:
+src/graphics/layer_list.o:
     complete
     .text       start:0x02058368 end:0x02058474
     .bss        start:0x020f5724 end:0x020f5728
@@ -1220,7 +1220,7 @@ src/resources/pvs_data.o:
     .text       start:0x02058474 end:0x0205ae14
     .data       start:0x020de268 end:0x020de4f0
 
-src/unk_0205ae14.o:
+src/graphics/debug_draw.o:
     complete
     .text       start:0x0205ae14 end:0x0205be40
     .data       start:0x020de4f0 end:0x020de574
@@ -1292,7 +1292,7 @@ src/network/wireless_layer.o:
     .data       start:0x020def34 end:0x020df910
     .bss        start:0x020f57c0 end:0x020fbde8
 
-src/unk_02068b48.o:
+src/graphics/debug_draw_render.o:
     complete
     .text       start:0x02068b48 end:0x02069814
     .rodata     start:0x020db3e4 end:0x020db3f0
@@ -1319,7 +1319,7 @@ src/lua/lua_ref.o:
     complete
     .text       start:0x02070014 end:0x02070678
 
-src/unk_02070678.o:
+src/graphics/visual2d_sprite.o:
     complete
     .text       start:0x02070678 end:0x02070a04
     .init       start:0x020d3a9c end:0x020d3ae8
@@ -1327,7 +1327,7 @@ src/unk_02070678.o:
     .data       start:0x020dfd5c end:0x020dfdd0
     .bss        start:0x020fbee8 end:0x020fbf20
 
-src/unk_02070a04.o:
+src/graphics/visual2d_map.o:
     complete
     .text       start:0x02070a04 end:0x02070d3c
     .init       start:0x020d3ae8 end:0x020d3b30
@@ -1350,7 +1350,7 @@ src/resources/map_characters.o:
     .text       start:0x0207185c end:0x02071d9c
     .data       start:0x020e0194 end:0x020e02d0
 
-src/unk_02071d9c.o:
+src/graphics/visual3d_context.o:
     complete
     .text       start:0x02071d9c end:0x02074d0c
     .init       start:0x020d3b30 end:0x020d3ba4
@@ -1394,7 +1394,7 @@ src/core/game_allocator.o:
     .data       start:0x020e061c end:0x020e065c
     .bss        start:0x020fc0bc end:0x020fc0e0
 
-src/unk_02077390.o:
+src/graphics/visual_particle.o:
     complete
     .text       start:0x02077364 end:0x020774f0
     .init       start:0x020d3c68 end:0x020d3cb0
@@ -1402,7 +1402,7 @@ src/unk_02077390.o:
     .data       start:0x020e065c end:0x020e06d0
     .bss        start:0x020fc0e0 end:0x020fc118
 
-src/unk_020774f0.o:
+src/graphics/particle_context.o:
     complete
     .text       start:0x020774f0 end:0x0207789c
     .init       start:0x020d3cb0 end:0x020d3d20
@@ -1420,7 +1420,7 @@ src/resources/palette_slots.o:
     complete
     .text       start:0x02078244 end:0x02078434
 
-src/unk_02078434.o:
+src/graphics/texture_manager.o:
     complete
     .text       start:0x02078434 end:0x02079064
     .init       start:0x020d3d20 end:0x020d3d68
@@ -1455,11 +1455,11 @@ src/resources/sprite_palette.o:
     .text       start:0x0207a1a4 end:0x0207a4c0
     .data       start:0x020e0bcc end:0x020e0c78
 
-src/unk_0207a4c0.o:
+src/graphics/obj_vram_allocator.o:
     complete
     .text       start:0x0207a4c0 end:0x0207a668
 
-src/unk_0207a668.o:
+src/graphics/object_pool.o:
     complete
     .text       start:0x0207a668 end:0x0207a8c4
 
@@ -1492,7 +1492,7 @@ src/collision/sphere_obb_test.o:
     complete
     .text       start:0x0207c090 end:0x0207cce0
 
-src/unk_0207cce0.o:
+src/graphics/video_player.o:
     complete
     .text       start:0x0207cce0 end:0x0207d01c
     .data       start:0x020e0d68 end:0x020e0dd0
@@ -1507,7 +1507,7 @@ src/collision/collision_grid.o:
     complete
     .text       start:0x0207ea1c end:0x0207eacc
 
-src/unk_0207eacc.o:
+src/graphics/visual2d_tile_map_context.o:
     complete
     .text       start:0x0207eacc end:0x02080cf4
     .init       start:0x020d3d98 end:0x020d3e08
@@ -1525,7 +1525,7 @@ lib/NitroSystem/libnnsg3d/sbc_tm.o:
     .text       start:0x0208100c end:0x02081fd0
     .data       start:0x020e0e3c end:0x020e0e84
 
-src/unk_02081fd0.o:
+src/graphics/visual2d_sprite_context_fast.o:
     complete
     .text       start:0x02081fd0 end:0x020850e0
     .init       start:0x020d3e54 end:0x020d3ef8
@@ -1595,7 +1595,7 @@ src/io/packed_file_index.o:
     complete
     .text       start:0x02088894 end:0x02088b78
 
-src/unk_02088b78.o:
+src/graphics/lamp_material.o:
     complete
     .text       start:0x02088b78 end:0x02088bc4
     .init       start:0x020d3ef8 end:0x020d3f40
@@ -1603,7 +1603,7 @@ src/unk_02088b78.o:
     .data       start:0x020e0f80 end:0x020e0fa8
     .bss        start:0x020ff968 end:0x020ff9a0
 
-src/unk_02088bc4.o:
+src/graphics/visual2d_tile_map_context_affine.o:
     complete
     .text       start:0x02088bc4 end:0x0208a048
     .init       start:0x020d3f44 end:0x020d3fb4
@@ -1619,7 +1619,7 @@ src/network/wifi_backend_stub.o:
     .data       start:0x020e100c end:0x020e1044
     .bss        start:0x020ffadc end:0x020ffbe0
 
-src/unk_0208a1b4.o:
+src/graphics/palette_material.o:
     complete
     .text       start:0x0208a1b4 end:0x0208a21c
     .data       start:0x020e1044 end:0x020e105c
@@ -1664,7 +1664,7 @@ src/unk_02090c14.o:
     .data       start:0x020e1284 end:0x020e1300
     .bss        start:0x020ffc08 end:0x020ffc0c
 
-src/unk_020912f8.o:
+src/graphics/visual2d_tile_map_context_extended.o:
     complete
     .text       start:0x020912f8 end:0x02091904
     .init       start:0x020d400c end:0x020d4054
@@ -1672,7 +1672,7 @@ src/unk_020912f8.o:
     .data       start:0x020e1300 end:0x020e1334
     .bss        start:0x020ffc0c end:0x020ffc44
 
-src/unk_02091904.o:
+src/graphics/brightness_fade.o:
     complete
     .text       start:0x02091904 end:0x02091b64
     .bss        start:0x020ffc44 end:0x020ffc4c
@@ -1783,18 +1783,18 @@ src/race/car_recording.o:
     .text       start:0x0209e1e4 end:0x0209f470
     .data       start:0x020e1c74 end:0x020e1c84
 
-src/unk_0209f470.o:
+src/graphics/ground_particles.o:
     complete
     .text       start:0x0209f470 end:0x0209f724
     .data       start:0x020e1c84 end:0x020e1d48
 
-src/unk_0209f724.o:
+src/graphics/hud_backing.o:
     complete
     .text       start:0x0209f724 end:0x0209f8cc
     .rodata     start:0x020db45c end:0x020db480
     .data       start:0x020e1d48 end:0x020e1dd0
 
-src/unk_0209f8cc.o:
+src/graphics/player_name_text.o:
     complete
     .text       start:0x0209f8cc end:0x020a0350
     .data       start:0x020e1dd0 end:0x020e1e68
@@ -2188,7 +2188,7 @@ lib/Lua/liblua/lopcodes.o:
     complete
     .rodata     start:0x020da008 end:0x020da02c
 
-src/unk_020da154.o:
+src/graphics/embedded_font_data.o:
     complete
     .rodata     start:0x020da154 end:0x020db3bc
     .data       start:0x020ddfd4 end:0x020ddfdc

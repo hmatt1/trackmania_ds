@@ -12,7 +12,7 @@
 #include <nitro/code32.h>
 #include "race_state.h"
 #include "state_machine.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 #include "application.h"
 #include <nitro/codereset.h>
 

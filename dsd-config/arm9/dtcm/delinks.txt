@@ -16,7 +16,7 @@ dtcm/sbc_tm_dtcm.o:
     .data       start:0x027e0128 end:0x027e0284
     .bss        start:0x027e08a4 end:0x027e08a8
 
-dtcm/unk_02081fd0_dtcm.o:
+dtcm/visual2d_sprite_context_fast_dtcm.o:
     .data       start:0x027e0284 end:0x027e0310
     .bss        start:0x027e08a8 end:0x027e08d0
 
@@ -40,7 +40,7 @@ dtcm/os_irqhandler_dtcm.o:
 dtcm/unzip_dtcm.o:
     .bss        start:0x027e03e8 end:0x027e0480
 
-dtcm/unk_02046e5c_dtcm.o:
+dtcm/graphics_manager_dtcm.o:
     .bss        start:0x027e049c end:0x027e0504
 
 dtcm/pad_touch_input_dtcm.o:
@@ -49,7 +49,7 @@ dtcm/pad_touch_input_dtcm.o:
 dtcm/sound_system_dtcm.o:
     .bss        start:0x027e0508 end:0x027e088c
 
-dtcm/unk_02071d9c_dtcm.o:
+dtcm/visual3d_context_dtcm.o:
     .bss        start:0x027e0890 end:0x027e089c
 
 dtcm/palette_slots_dtcm.o:
@@ -61,7 +61,7 @@ dtcm/glbstate_dtcm.o:
 dtcm/sbc_dtcm.o:
     .bss        start:0x027e0b3c end:0x027e0b40
 
-dtcm/unk_02088b78_dtcm.o:
+dtcm/lamp_material_dtcm.o:
     .bss        start:0x027e0b40 end:0x027e0ba4
 
 dtcm/pad_input_dtcm.o:

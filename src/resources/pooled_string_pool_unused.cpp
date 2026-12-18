@@ -9,7 +9,7 @@
 // sbc.c's .data); what else the original file held is not known.
 #include <nitro/types.h>
 
-#include "unk_020578d4.h"
+#include "visual.h"
 
 // EVIDENCE: the ObjectPool named "elPooledString" (PooledString, src/unk_020069b8.h). Was data_020fc3f0.
 ObjectPool pooledStringPool(0x200, "elPooledString");

@@ -19,7 +19,7 @@
 #include "state_machine.h"
 #include "save_tables.h"
 #include "unk_020ffbe0.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "audio_manager.h"
 
 #include <nitro/code32.h>

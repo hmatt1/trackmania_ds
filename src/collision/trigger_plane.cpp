@@ -11,7 +11,7 @@
 #include <nitro.h>
 
 #include "trigger_plane.h"
-#include "unk_020f5728.h"
+#include "debug_draw.h"
 
 extern "C" BOOL mtxInvert43(MtxFx43* m);
 

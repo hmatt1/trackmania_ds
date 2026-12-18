@@ -19,11 +19,11 @@
 #include "unk_0208a344.h"
 #include "state_machine.h"
 #include "network_link.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "unk_020935ac.h"
 #include "input.h"
 #include "audio_manager.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

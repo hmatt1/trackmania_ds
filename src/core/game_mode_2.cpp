@@ -9,7 +9,7 @@
 #include <nitro/fx/fx.h>
 
 #include "application.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "audio_manager.h"
 #include "heap_control.h"
 

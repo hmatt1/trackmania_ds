@@ -18,10 +18,10 @@
 
 #include "unk_0208a960.h"
 #include "application.h"
-#include "unk_02046e5c.h"
-#include "unk_02047bfc.h"
+#include "graphics_manager.h"
+#include "visual2d_map.h"
 #include "input.h"
-#include "unk_020ffc44.h"
+#include "brightness_fade.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0210c048.h"

@@ -9,7 +9,7 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_0208a960.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "unk_ov002_0212e5c0.h"
 
 extern "C" {

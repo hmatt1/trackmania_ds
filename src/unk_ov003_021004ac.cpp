@@ -12,7 +12,7 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_0208a960.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

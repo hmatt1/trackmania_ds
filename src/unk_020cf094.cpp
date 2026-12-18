@@ -8,9 +8,9 @@
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
 
-#include "unk_02077390.h"
+#include "visual_particle.h"
 #include "application.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "unk_0208a960.h"
 #include "owner_info.h"
 

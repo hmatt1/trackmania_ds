@@ -2,7 +2,7 @@
 // the item chosen (the shop's blocks), on overlay 3's ShopListScreen. Its own functions and the copies of its
 // inline functions are src/unk_020cf7e8.cpp; overlay 3's block lists (src/unk_ov003_02118458.cpp) derive from it.
 // Include it inside a code32 block (the inline functions are ARM code), after "unk_ov003_0211fbb0.h",
-// "unk_020065f0.h", "unk_020559dc.h" and "unk_0203df5c.h".
+// "unk_020065f0.h", "visual3d.h" and "unk_0203df5c.h".
 // Names are placeholders except where the code shows what a thing is.
 #ifndef UNK_020D0734_H
 #define UNK_020D0734_H

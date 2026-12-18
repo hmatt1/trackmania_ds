@@ -8,10 +8,10 @@
 #include <vector>
 
 #include "unk_0208a960.h"
-#include "unk_02047bfc.h"
+#include "visual2d_map.h"
 #include "save_tables.h"
 #include "race_setup.h"
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "input.h"
 #include "script_loader.h"
 #include "audio_manager.h"

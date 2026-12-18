@@ -9,9 +9,9 @@
 #include <nitro.h>
 
 #include "application.h"
-#include "unk_020578d4.h"
-#include "unk_020dd5b8.h"
-#include "unk_020f5724.h"
+#include "visual.h"
+#include "visual_context.h"
+#include "layer_list.h"
 
 extern "C" LayerList* layerList;
 

@@ -11,8 +11,8 @@
 #include "ref_counted.h"
 #include "name_table.h"
 #include "application.h"
-#include "unk_02046e5c.h"
-#include "unk_020578d4.h"
+#include "graphics_manager.h"
+#include "visual.h"
 #include "random_generators.h"
 
 #include <nitro/code32.h>

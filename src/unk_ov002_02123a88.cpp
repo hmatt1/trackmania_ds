@@ -12,7 +12,7 @@
 
 #include <vector>
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 // The 12th table (src/unk_02046e5c.h), which src/unk_0205e334.h needs, as src/unk_02079064.cpp has it.
 #include "collision_world.h"
 #include "ref_counted.h"

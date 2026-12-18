@@ -19,7 +19,7 @@
 
 #include "unk_0208a960.h"
 #include "ref_counted.h"
-#include "unk_020559dc.h"
+#include "visual3d.h"
 #include "application.h"
 #include "save_tables.h"
 

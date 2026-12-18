@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include "unk_02046e5c.h"
+#include "graphics_manager.h"
 #include "application.h"
 #include "file_stream.h"
 #include "xml.h"
