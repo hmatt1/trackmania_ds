@@ -2,7 +2,7 @@
 // message (BarrierMessage) and waits until every player has answered it. All of it is ARM code.
 #include <nitro/types.h>
 
-#include "unk_020416bc.h"
+#include "network_link.h"
 
 #include <nitro/code32.h>
 

@@ -8,7 +8,7 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "name_table.h"
 #include "application.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "player_manager.h"
 
 typedef NameId<SoundNames> SoundName;

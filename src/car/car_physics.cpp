@@ -98,7 +98,7 @@ void carRumbleStop(CarRumble* self);
 void carRumbleOnBrake(CarRumble* self, s32 strength);
 void carRumbleOnRumbleStrip(CarRumble* self, s32 strength);
 }
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 
 static inline CarRumble* Unk_020a79ac_getInstance() {
     if (carRumble == 0) {

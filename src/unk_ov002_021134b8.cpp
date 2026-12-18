@@ -31,7 +31,7 @@
 #include "fx_vec3_impl.h"
 #include "unk_020559dc.h"
 #include "camera_controller.h"
-#include "unk_0203ff90.h"
+#include "network_game.h"
 #include "state_machine.h"
 #include "unk_02046e5c.h"
 

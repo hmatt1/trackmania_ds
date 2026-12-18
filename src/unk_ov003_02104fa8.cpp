@@ -13,7 +13,7 @@
 
 #include "unk_0208a960.h"
 #include "state_machine.h"
-#include "unk_020416bc.h"
+#include "network_link.h"
 #include "unk_020ffbe0.h"
 
 #include <nitro/code32.h>

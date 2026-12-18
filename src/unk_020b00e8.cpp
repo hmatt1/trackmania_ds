@@ -10,7 +10,7 @@
 // The functions are in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 #include "unk_0208a960.h"
-#include "unk_020ded30.h"
+#include "sound_system.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

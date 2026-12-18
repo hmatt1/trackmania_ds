@@ -17,8 +17,8 @@
 
 #include "unk_0208a960.h"
 #include "application.h"
-#include "unk_0203ff90.h"
-#include "unk_020416bc.h"
+#include "network_game.h"
+#include "network_link.h"
 #include "save_tables.h"
 
 #include <nitro/code32.h>

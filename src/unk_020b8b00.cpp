@@ -17,7 +17,7 @@
 #include "unk_02047bfc.h"
 #include "unk_0208a960.h"
 #include "game_state.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "unk_020ffc44.h"
 #include "race_setup.h"
 #include "state_machine.h"

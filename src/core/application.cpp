@@ -11,18 +11,18 @@
 #include <list>
 
 #include "application.h"
-#include "unk_0203ff90.h"
+#include "network_game.h"
 #include "ref_counted.h"
 #include "name_table.h"
-#include "unk_020416bc.h"
+#include "network_link.h"
 #include "save_tables.h"
 #include "state_machine.h"
 #include "input.h"
-#include "unk_020f35d0.h"
-#include "unk_020f35ec.h"
+#include "audio_manager.h"
+#include "wireless_layer.h"
 #include "file_system.h"
 #include "unk_020f5728.h"
-#include "unk_020ffadc.h"
+#include "wifi_backend.h"
 #include "unk_020ffbe0.h"
 #include "race_setup.h"
 

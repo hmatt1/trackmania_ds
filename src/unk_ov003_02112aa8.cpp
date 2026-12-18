@@ -12,8 +12,8 @@
 #include "game_state.h"
 #include "save_tables.h"
 #include "race_setup.h"
-#include "unk_0203ff90.h"
-#include "unk_020416bc.h"
+#include "network_game.h"
+#include "network_link.h"
 #include "unk_020935ac.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

@@ -19,7 +19,7 @@ extern "C" u32 stringLength(const char* str);
 extern "C" void toUpperLatin1(char* s);
 extern "C" OSHeapHandle mainHeap;
 
-#include "unk_020f35ec.h"
+#include "wireless_layer.h"
 
 // ---- the received messages' list ----
 

@@ -16,7 +16,7 @@
 #include "save_tables.h"
 #include "unk_02046e5c.h"
 #include "unk_020935ac.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "unk_020ffbe0.h"
 
 #include <nitro/code32.h>

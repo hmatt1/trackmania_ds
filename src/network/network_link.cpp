@@ -7,10 +7,10 @@
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
-#include "unk_0203ff90.h"
-#include "unk_020416bc.h"
-#include "unk_020f35ec.h"
-#include "unk_020ffadc.h"
+#include "network_game.h"
+#include "network_link.h"
+#include "wireless_layer.h"
+#include "wifi_backend.h"
 
 #include <nitro/code32.h>
 

@@ -15,7 +15,7 @@
 
 #include "name_table.h"
 
-#include "unk_027e050c.h"
+#include "sound_types.h"
 
 
 #include <nitro/dtcm_begin.h>
@@ -23,7 +23,7 @@
 SoundPlaySlotPool soundPlaySlots;
 #include <nitro/dtcm_end.h>
 
-#include "unk_020ded30.h"
+#include "sound_system.h"
 
 // The SoundSystem NitroMain makes (src/unk_02003000.cpp, 0x020033a0); src/unk_02063748.cpp reads it.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right before this

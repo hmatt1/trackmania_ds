@@ -19,7 +19,7 @@
 #include "unk_020559dc.h"
 #include "application.h"
 #include "unk_02046e5c.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "unk_020ffc44.h"
 #include "game_state.h"
 #include "unk_ov003_0210e594.h"

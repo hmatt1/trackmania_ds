@@ -29,7 +29,7 @@ struct WorldSoundsHolder {
     virtual ~WorldSoundsHolder() { worldSounds = 0; }
 };
 
-#include "unk_020ded30.h"
+#include "sound_system.h"
 #include "fx_vec3.h"
 
 // The sound object (soundSystem is the same object through its interface).

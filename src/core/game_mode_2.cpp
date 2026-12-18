@@ -10,7 +10,7 @@
 
 #include "application.h"
 #include "unk_02046e5c.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "heap_control.h"
 
 #include <nitro/code32.h>

@@ -10,13 +10,13 @@
 #include <nitro/fx/fx.h>
 
 #include "ref_counted.h"
-#include "unk_0203ff90.h"
+#include "network_game.h"
 #include "car_recording.h"
 #include "unk_0208a344.h"
 #include "unk_020ffbe0.h"
 #include "unk_020bb914.h"
-#include "unk_020f35d0.h"
-#include "unk_020f35ec.h"
+#include "audio_manager.h"
+#include "wireless_layer.h"
 #include "save_tables.h"
 #include "state_machine.h"
 #include "race_setup.h"

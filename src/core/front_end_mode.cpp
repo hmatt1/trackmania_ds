@@ -11,13 +11,13 @@
 #include <nitro/fx/fx.h>
 
 #include "application.h"
-#include "unk_0203ff90.h"
-#include "unk_020416bc.h"
+#include "network_game.h"
+#include "network_link.h"
 #include "save_tables.h"
 #include "state_machine.h"
 #include "unk_02046e5c.h"
-#include "unk_020ded30.h"
-#include "unk_020f35d0.h"
+#include "sound_system.h"
+#include "audio_manager.h"
 #include "unk_020ffbe0.h"
 #include "heap_control.h"
 

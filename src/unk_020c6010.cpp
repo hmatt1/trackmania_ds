@@ -12,7 +12,7 @@
 #include <nitro/fx/fx.h>
 
 #include "application.h"
-#include "unk_0203ff90.h"
+#include "network_game.h"
 #include "unk_02046e5c.h"
 #include "unk_02070894.h"
 #include "unk_0208a960.h"

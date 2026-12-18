@@ -18,11 +18,11 @@
 #include "unk_0208a960.h"
 #include "unk_0208a344.h"
 #include "state_machine.h"
-#include "unk_020416bc.h"
+#include "network_link.h"
 #include "unk_02046e5c.h"
 #include "unk_020935ac.h"
 #include "input.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "unk_020ffc44.h"
 
 #include <nitro/code32.h>

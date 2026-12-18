@@ -3,7 +3,7 @@
 #ifndef UNK_020DED30_H
 #define UNK_020DED30_H
 
-#include "unk_027e050c.h"
+#include "sound_types.h"
 
 extern SoundPlaySlotPool soundPlaySlots;
 

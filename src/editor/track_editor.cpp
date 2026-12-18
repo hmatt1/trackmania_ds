@@ -25,7 +25,7 @@
 #include "state_machine.h"
 #include "unk_02046e5c.h"
 #include "unk_0208a344.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "unk_020935ac.h"
 #include "unk_020f5728.h"
 #include "input.h"

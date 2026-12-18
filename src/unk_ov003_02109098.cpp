@@ -14,10 +14,10 @@
 #include <nitro/fx/fx.h>
 #include <string.h>
 
-#include "unk_0203ff90.h"
+#include "network_game.h"
 #include "unk_0208a960.h"
-#include "unk_020416bc.h"
-#include "unk_020f35ec.h"
+#include "network_link.h"
+#include "wireless_layer.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

@@ -1063,19 +1063,19 @@ src/unk_0203cfe0.o:
     complete
     .text       start:0x0203cfe0 end:0x0203d010
 
-src/unk_0203d010.o:
+src/sound/sound_bank_names.o:
     complete
     .text       start:0x0203d010 end:0x0203d16c
     .data       start:0x020dce30 end:0x020dcf7c
     .bss        start:0x020f35cc end:0x020f35d0
 
-src/unk_0203d16c.o:
+src/sound/audio_manager.o:
     complete
     .text       start:0x0203d16c end:0x0203ddb0
     .data       start:0x020dcf7c end:0x020dcff8
     .bss        start:0x020f35d0 end:0x020f35dc
 
-src/unk_0203ddb0.o:
+src/sound/sound_effect_names.o:
     complete
     .text       start:0x0203ddb0 end:0x0203df5c
     .data       start:0x020dcff8 end:0x020dd130
@@ -1087,19 +1087,19 @@ src/core/application.o:
     .data       start:0x020dd130 end:0x020dd228
     .bss        start:0x020f35e0 end:0x020f3618
 
-src/unk_0203ff90.o:
+src/network/network_game.o:
     complete
     .text       start:0x0203ff90 end:0x020416bc
     .data       start:0x020dd228 end:0x020dd29c
     .rodata     start:0x020da114 end:0x020da12c
     .bss        start:0x020f3618 end:0x020f361c
 
-src/unk_020416bc.o:
+src/network/network_barrier.o:
     complete
     .text       start:0x020416bc end:0x02041998
     .data       start:0x020dd29c end:0x020dd2c4
 
-src/unk_02041998.o:
+src/network/network_barriers.o:
     complete
     .text       start:0x02041998 end:0x02041c40
     .data       start:0x020dd2c4 end:0x020dd2e0
@@ -1272,19 +1272,19 @@ src/lua/script_loader.o:
     .data       start:0x020decf8 end:0x020ded30
     .bss        start:0x020f57bc end:0x020f57c0
 
-src/unk_02060e30.o:
+src/sound/sound_system.o:
     complete
     .text       start:0x02060e30 end:0x02063748
     .init       start:0x020d3880 end:0x020d3890
     .ctor       start:0x020db5fc end:0x020db600
     .data       start:0x020ded30 end:0x020dee88
 
-src/unk_02063748.o:
+src/sound/world_sounds.o:
     complete
     .text       start:0x02063748 end:0x0206472c
     .data       start:0x020dee88 end:0x020def34
 
-src/unk_0206472c.o:
+src/network/wireless_layer.o:
     complete
     .text       start:0x0206472c end:0x02068b48
     .init       start:0x020d3890 end:0x020d38bc
@@ -1611,7 +1611,7 @@ src/unk_02088bc4.o:
     .data       start:0x020e0fa8 end:0x020e100c
     .bss        start:0x020ff9a0 end:0x020ffadc
 
-src/unk_0208a048.o:
+src/network/wifi_backend_stub.o:
     complete
     .text       start:0x0208a048 end:0x0208a1b4
     .init       start:0x020d3fb4 end:0x020d3fd4
@@ -1714,11 +1714,11 @@ src/race/race_setup.o:
     .data       start:0x020e1490 end:0x020e1624
     .bss        start:0x020ffc58 end:0x020ffc5c
 
-src/unk_02095320.o:
+src/network/network_link_ready.o:
     complete
     .text       start:0x02095320 end:0x02095370
 
-src/unk_02095370.o:
+src/network/network_link.o:
     complete
     .text       start:0x02095370 end:0x020957d0
     .bss        start:0x020ffc5c end:0x020ffc60
@@ -1732,7 +1732,7 @@ src/unk_020958a4.o:
     complete
     .text       start:0x020958a4 end:0x02095904
 
-src/unk_02095904.o:
+src/network/network_file_transfer.o:
     complete
     .text       start:0x02095904 end:0x02097604
     .data       start:0x020e1648 end:0x020e1a90
@@ -1756,7 +1756,7 @@ src/race/spring_camera.o:
     .text       start:0x02098040 end:0x02098398
     .data       start:0x020e1b34 end:0x020e1b6c
 
-src/unk_02098398.o:
+src/network/saved_track_transfer.o:
     complete
     .text       start:0x02098398 end:0x020986dc
     .data       start:0x020e1b6c end:0x020e1b90
@@ -1851,7 +1851,7 @@ src/core/car_rumble.o:
     .data       start:0x020e2074 end:0x020e2084
     .bss        start:0x020ffca4 end:0x020ffca8
 
-src/unk_020a7a0c.o:
+src/network/network_race.o:
     complete
     .text       start:0x020a7a0c end:0x020a863c
     .data       start:0x020e2084 end:0x020e20c0

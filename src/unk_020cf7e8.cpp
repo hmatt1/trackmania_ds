@@ -28,7 +28,7 @@
 #include "lua_ref.h"
 #include "script_loader.h"
 #include "unk_020935ac.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "unk_020ffc44.h"
 
 #include <nitro/code32.h>

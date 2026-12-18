@@ -16,9 +16,9 @@
 #include <stdio.h>
 
 #include "unk_0208a960.h"
-#include "unk_020416bc.h"
+#include "network_link.h"
 #include "save_tables.h"
-#include "unk_020f35ec.h"
+#include "wireless_layer.h"
 #include "unk_020ffc44.h"
 
 #include <nitro/code32.h>

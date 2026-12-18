@@ -12,9 +12,9 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0203ff90.h"
+#include "network_game.h"
 #include "unk_0208a960.h"
-#include "unk_020416bc.h"
+#include "network_link.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

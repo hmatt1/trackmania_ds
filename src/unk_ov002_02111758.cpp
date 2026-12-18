@@ -12,7 +12,7 @@
 #include "random_generators.h"
 #include "unk_0208a960.h"
 #include "car_recording.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "unk_ov002_0212e5c0.h"
 #include "race_state.h"
 

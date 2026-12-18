@@ -86,12 +86,12 @@ replace unk_02046e5c_itcm.o(.bss) -> unk_02046e5c.o(.itcm.bss) in .itcm
 replace matrix_math_itcm.o(.text) -> matrix_math.o(.itcm) in .itcm
 replace unk_020578f0_itcm.o(.text) -> unk_020578f0.o(.itcm) in .itcm
 replace collision_mesh_itcm.o(.text) -> collision_mesh.o(.itcm) in .itcm
-replace unk_02060e30_dtcm.o(.bss) -> unk_02060e30.o(.dtcm.bss) in .dtcm
+replace sound_system_dtcm.o(.bss) -> sound_system.o(.dtcm.bss) in .dtcm
 replace unk_02071d9c_dtcm.o(.bss) -> unk_02071d9c.o(.dtcm.bss) in .dtcm
 replace unk_02071d9c_itcm.o(.text) -> unk_02071d9c.o(.itcm) in .itcm
 replace unk_02071d9c_itcm.o(.bss) -> unk_02071d9c.o(.itcm.bss) in .itcm
 replace palette_slots_dtcm.o(.bss) -> palette_slots.o(.dtcm.bss) in .dtcm
-replace unk_02063748_dtcm.o(.data) -> unk_02063748.o(.dtcm) in .dtcm
+replace world_sounds_dtcm.o(.data) -> world_sounds.o(.dtcm) in .dtcm
 replace unk_02078434_itcm.o(.text) -> unk_02078434.o(.itcm) in .itcm
 replace trimesh_primitive_itcm.o(.text) -> trimesh_primitive.o(.itcm) in .itcm
 replace unk_020774f0_itcm.o(.text) -> unk_020774f0.o(.itcm) in .itcm
@@ -112,7 +112,7 @@ replace unk_02081fd0_dtcm.o(.data) -> unk_02081fd0.o(.dtcm) in .dtcm
 replace unk_02081fd0_dtcm.o(.bss) -> unk_02081fd0.o(.dtcm.bss) in .dtcm
 replace pad_input_dtcm.o(.bss) -> pad_input.o(.dtcm.bss) in .dtcm
 replace player_car_list_dtcm.o(.bss) -> player_car_list.o(.dtcm.bss) in .dtcm
-replace unk_02063748_dtcm.o(.bss) -> unk_02063748.o(.dtcm.bss) in .dtcm
+replace world_sounds_dtcm.o(.bss) -> world_sounds.o(.dtcm.bss) in .dtcm
 replace pad_touch_input_dtcm.o(.bss) -> pad_touch_input.o(.dtcm.bss) in .dtcm
 replace unk_ov002_0211d9b0_dtcm.o(.bss) -> unk_ov002_0211d9b0.o(.dtcm.bss) in .dtcm
 replace unk_ov002_0211e7ac_dtcm.o(.bss) -> unk_ov002_0211e7ac.o(.dtcm.bss) in .dtcm

@@ -20,7 +20,7 @@
 #include "race_state.h"
 #include "ref_counted.h"
 #include "input.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include "state_machine.h"
 #include "unk_020ffc44.h"
 #include "race_setup.h"

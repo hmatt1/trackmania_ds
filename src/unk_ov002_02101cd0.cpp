@@ -14,7 +14,7 @@
 #include "unk_02046e5c.h"
 #include "input.h"
 #include "script_loader.h"
-#include "unk_020f35d0.h"
+#include "audio_manager.h"
 #include <string.h>
 #include <stdio.h>
 

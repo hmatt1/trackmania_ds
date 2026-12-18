@@ -20,11 +20,11 @@
 #include <new>
 
 #include "input.h"
-#include "unk_020f35ec.h"
+#include "wireless_layer.h"
 #include "file_system.h"
 #include "polled_task_list.h"
 #include "unk_020fc1b4.h"
-#include "unk_020ffadc.h"
+#include "wifi_backend.h"
 #include "unk_020ffbe0.h"
 #include "unk_020ffc44.h"
 

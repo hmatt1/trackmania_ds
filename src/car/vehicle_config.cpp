@@ -20,7 +20,7 @@
 #include "lua_ref.h"
 #include "lua_script.h"
 #include "script_loader.h"
-#include "unk_0203ff90.h"
+#include "network_game.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

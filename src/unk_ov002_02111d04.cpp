@@ -10,8 +10,8 @@
 #include <nitro.h>
 
 #include "unk_ov002_02110e00.h"
-#include "unk_0203ff90.h"
-#include "unk_020416bc.h"
+#include "network_game.h"
+#include "network_link.h"
 
 #include <nitro/code32.h>
 
