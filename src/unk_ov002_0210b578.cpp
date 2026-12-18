@@ -16,6 +16,8 @@
 #include "unk_0205d1ac.h"
 
 #include <nitro/code32.h>
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 // ---- what the unit uses from elsewhere ----
 
@@ -82,34 +84,17 @@ extern "C" void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNa
 
 // ---- the unit ----
 
-// EVIDENCE: the vector type of FineSmokeEmitter's functions. Was Unk_ov002_0210b578_Vec.
-struct FineSmokeVec {
-    fx32 x;
-    fx32 y;
-    fx32 z;
-    FineSmokeVec() {}
-    FineSmokeVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
-    FineSmokeVec(const FineSmokeVec& other) : x(other.x), y(other.y), z(other.z) {}
-    FineSmokeVec& operator=(const FineSmokeVec& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        return *this;
-    }
-};
-typedef FineSmokeVec Vec;
-
 // EVIDENCE: "particles/finesmoke": FineSmokeEmitter loads its model and sets its particles' texture by it. Was
 //   data_ov002_0212d084.
 static const char* fineSmokeName = "particles/finesmoke";
 // EVIDENCE: fineSmokeEmitterSpawn's random range (low end) for a new particle's position. Was data_ov002_0212e50c.
-static Vec fineSmokeSpawnMin(-0x199, 0, -0x199);
+static FxVec3 fineSmokeSpawnMin(-0x199, 0, -0x199);
 // EVIDENCE: fineSmokeEmitterSpawn's random range (high end) for a new particle's position. Was data_ov002_0212e500.
-static Vec fineSmokeSpawnMax(0x19a, 0x19a, 0x19a);
+static FxVec3 fineSmokeSpawnMax(0x19a, 0x19a, 0x19a);
 
 // EVIDENCE: one of FineSmokeEmitter's 4 particles (pos, age). Was Unk_ov002_0210ba58_Item.
 struct FineSmokeParticle {
-    Vec pos;
+    FxVec3 pos;
     u8 age;
     FineSmokeParticle() : age(0) {}
 };
@@ -134,7 +119,7 @@ extern "C" {
 VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
 void fineSmokeEmitterSpawn(FineSmokeEmitter* self);
 void fineSmokeEmitterReset(FineSmokeEmitter* self);
-void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on);
+void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on);
 }
 
 static inline GXRgb makeColor(fx32 r, fx32 g, fx32 b) {
@@ -182,7 +167,7 @@ void FineSmokeEmitter::update(u32 frame) {}
 
 // EVIDENCE: spawns (fineSmokeEmitterSpawn) when on, then moves the live particles against vel, grows them and
 //   fades them, hiding them at size 0x3800 or alpha 1. Was func_ov002_0210b7e4.
-void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on) {
+void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on) {
     if (on) {
         fineSmokeEmitterSpawn(self);
     }
@@ -235,7 +220,7 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
     s32 idx = self->nextParticle;
     FineSmokeParticle& item = self->unk_14[idx];
     Particle& particle = self->particles[idx];
-    item.pos = Vec(self->random.nextInRange(fineSmokeSpawnMin.x, fineSmokeSpawnMax.x),
+    item.pos = FxVec3(self->random.nextInRange(fineSmokeSpawnMin.x, fineSmokeSpawnMax.x),
                    self->random.nextInRange(fineSmokeSpawnMin.y, fineSmokeSpawnMax.y),
                    self->random.nextInRange(fineSmokeSpawnMin.z, fineSmokeSpawnMax.z));
     item.pos.y -= 0x266;
@@ -257,7 +242,7 @@ VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self) {
     VisualParticle* visual = new VisualParticle();
     visual->system = self;
     visualParticleSetTexture(visual, NameId<GraphicsNames>(fineSmokeName));
-    Vec* s = (Vec*)&visual->scaleX;
+    FxVec3* s = (FxVec3*)&visual->scaleX;
     s->x = FX32_ONE;
     s->y = FX32_ONE;
     s->z = FX32_ONE;

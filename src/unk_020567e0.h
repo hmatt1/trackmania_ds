@@ -15,18 +15,25 @@
 //   (0x02056e48..) many objects share (CarPhysics, the cameras, overlay 2); one class: the units that use it had
 //   their own copies of it, each with the members it needed, and each builds the same with this one (also those that
 //   had no user copy constructor or operator=: a copy and an assignment give the same code either way there).
-//   Was Unk_020738a0_Vec.
+//   Was Unk_020738a0_Vec, Unk_0209d25c_Vec, Unk_020704ec_Result.
+// The per-unit vector classes that were the same three fx32s and build the same with this one have been replaced by
+// it (2026-12-17: PvsVector, TrackEditorVec, LocalPlayerVec, RaceTrackVec, SpringCameraVec, WorldSoundPos,
+// ParticleVec, FineSmokeVec, PlayerCarVec, CollideVec, TrackPieceVec, TrackSceneVec, CollisionVec, LuaVec3); a unit
+// that assigns one includes src/unk_020567e0_impl.h for operator=. Where a VecFx32 stood for one through a
+// converting constructor, the unit reads it as an FxVec3 through a cast (this class has no conversion).
 // What the units' trials showed about the operators (2026-12-17):
 // - operator*(fx32) built by the constructor (arguments evaluated z, y, x) is the form src/unk_02098040.cpp,
 //   src/unk_020aacb0.cpp, src/unk_020abbc8.cpp, src/unk_020ac838.cpp and src/unk_ov002_0211f2e4.cpp need, so it is
 //   the member here; src/unk_ov002_021108dc.cpp's update needs a scale written field by field instead (see there)
-//   and src/unk_020a58ac.h a scalar-first template that stays a call.
-// - a - b, built by the constructor, stays in each unit (on VecFx32 in five, on FxVec3 in src/unk_020567e0.cpp and
-//   src/unk_ov002_021108dc.cpp, the same code): a free operator-(VecFx32, VecFx32) here collides with PvsVector's
-//   (src/unk_020598f8.h, which src/unk_02046e5c.h brings to src/unk_02071d9c.cpp).
-// REVISIT: PvsVector (src/unk_020598f8.h) and TrackEditorVec (src/unk_020986dc.cpp) are vectors of the same shape
-// (constructor-built + and -) that may be this class; merging them is not tried yet. Whether the original's
-// subtraction was a member or a free function is not known.
+//   and src/unk_020a58ac.h a scalar-first template that stays a call. src/unk_02068b48.cpp scales a VecFx32 with the
+//   free operator* below.
+// - a + b and a - b are free functions on VecFx32 below, built by the constructor (src/unk_02058474.cpp,
+//   src/unk_02068b48.cpp, src/unk_020aacb0.cpp, src/unk_020abbc8.cpp and others). Two units need them on FxVec3
+//   instead and have their own (src/unk_020986dc.cpp, src/unk_0209e1e4.cpp); with both forms here the first two
+//   change. Two units need members and keep their own classes: src/unk_0207acdc.cpp's GeometryVec (+) and
+//   src/unk_020774f0.cpp's PVec (+ and -); a member + here changes src/unk_020aacb0.cpp and src/unk_020abbc8.cpp.
+// REVISIT: whether the original's + and - were members or free functions, and on which type, is not known: no one
+// form builds every unit (above).
 struct FxVec3 : VecFx32 {
     FxVec3() {}
     FxVec3(fx32 x_, fx32 y_, fx32 z_) {
@@ -80,5 +87,17 @@ struct FxVec3 : VecFx32 {
     FxVec3 cross(const FxVec3& b) const;
     void orthogonalize(const FxVec3& o);
 };
+
+inline FxVec3 operator+(const VecFx32& a, const VecFx32& b) {
+    return FxVec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
+    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+inline FxVec3 operator*(const VecFx32& v, fx32 s) {
+    return FxVec3(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
+}
 
 #endif

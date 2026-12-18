@@ -17,10 +17,6 @@
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
 
-static inline FxVec3 operator-(const FxVec3& a, const FxVec3& b) {
-    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
-}
-
 // A vector times k, field by field into a default-constructed result.
 // REVISIT: not FxVec3::operator*(fx32) (built by the constructor, which src/unk_02098040.cpp, src/unk_020aacb0.cpp,
 // src/unk_020abbc8.cpp, src/unk_020ac838.cpp and src/unk_ov002_0211f2e4.cpp need): that one changes update's code. A

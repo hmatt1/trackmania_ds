@@ -178,6 +178,10 @@ extern "C" BOOL particleContextBindTexture(ParticleContext* self, BOOL trns) {
     return TRUE;
 }
 
+// The particle quads' vector.
+// REVISIT: not the game's vector (FxVec3, src/unk_020567e0.h): this class's + and - are members, and as free
+// functions (on it or on VecFx32, as FxVec3 has them) the quad corners' code below changes (2026-12-17); its
+// FX_MUL scale and the copies build the same as FxVec3's. Whether the original had such a class is not known.
 struct PVec : VecFx32 {
     PVec() {}
     PVec(fx32 x_, fx32 y_, fx32 z_) { x = x_; y = y_; z = z_; }

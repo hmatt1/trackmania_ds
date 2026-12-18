@@ -17,6 +17,12 @@
 #include "unk_0203df5c.h"
 #include "unk_02042600.h"
 #include "unk_02097eb0.h"
+// FxVec3 (the game's vector) is read here in ARM: SpringCamera's velocity and lookAt are made zero by its constructor
+// FxVec3(x, y, z), whose copy (0x0211e114) is ARM (src/unk_020a58ac.h, after this, has the class Thumb otherwise).
+// This file had its own class for SpringCamera's vectors, SpringCameraVec.
+#include <nitro/code32.h>
+#include "unk_020567e0.h"
+#include <nitro/codereset.h>
 #include "unk_020a58ac.h"
 #include "unk_020e54c0.h"
 #include "unk_027e0bb4.h"
@@ -26,16 +32,6 @@ struct CollisionVertex {
     fx32 y;
     fx32 z;
 };
-
-#include <nitro/code32.h>
-// EVIDENCE: SpringCamera's velocity and lookAt (constructor 0x0211e114, made zero). Was Unk_027e0bac_Vec.
-struct SpringCameraVec {
-    fx32 x;
-    fx32 y;
-    fx32 z;
-    SpringCameraVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
-};
-#include <nitro/codereset.h>
 
 struct Chase1Camera : CameraController {
     u8 unk_68[0xC8 - 0x68];
@@ -70,9 +66,9 @@ struct PullBackCamera : CameraController {
 
 #include <nitro/code32.h>
 struct SpringCamera : CameraController {
-    SpringCameraVec velocity;
-    SpringCameraVec lookAt;
-    // REVISIT: dead statements keep MWCC from inlining CameraController(11) and SpringCameraVec(0,0,0) inside this
+    FxVec3 velocity;
+    FxVec3 lookAt;
+    // REVISIT: dead statements keep MWCC from inlining CameraController(11) and FxVec3(0, 0, 0) inside this
     // inlined constructor, matching the ROM's out-of-line ARM copies (0x0211e114, 0x0211e124).
     SpringCamera() : CameraController(11), velocity(0, 0, 0), lookAt(0, 0, 0) {
         int _x = 0;

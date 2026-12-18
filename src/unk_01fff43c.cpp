@@ -137,22 +137,10 @@ static inline CarRumble* Unk_020a79ac_getInstance() {
     return carRumble;
 }
 
-// EVIDENCE: the vector type of LocalPlayer::update's sums (operator-, operator*). Was Unk_01fff43c_Vec.
-struct LocalPlayerVec : FxVec3 {
-    LocalPlayerVec() {}
-    LocalPlayerVec(fx32 x_, fx32 y_, fx32 z_) : FxVec3(x_, y_, z_) {}
-    LocalPlayerVec operator-(const VecFx32& o) const {
-        return LocalPlayerVec(x - o.x, y - o.y, z - o.z);
-    }
-    LocalPlayerVec operator*(fx32 s) const {
-        return LocalPlayerVec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
-    }
-};
-
 #define V3(f) (*(FxVec3*)&(f))
 
 static inline fx32 Unk_01fff43c_distance(const FxVec3& a, const FxVec3& b) {
-    FxVec3 d(a.x - b.x, a.y - b.y, a.z - b.z);
+    FxVec3 d = a - b;
     return VEC_Mag(&d);
 }
 
@@ -210,7 +198,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 frames) {
             normal.normalize();
             FxVec3 n(V3(self->physics->velocityX));
             n.normalize();
-            LocalPlayerVec dv = (*(LocalPlayerVec*)&self->physics->collisionPointX - self->physics->matrix.row3) * 0x5000;
+            FxVec3 dv = (V3(self->physics->collisionPointX) - self->physics->matrix.row3) * 0x5000;
             s32 collisionVoiceIndex = application->random.next() & 3;
             carAudioPlayCollision(audio, collisionVoiceIndex, &dv, self->speed, normal.dot(n));
             self->collisionSoundDelay = 0x800;

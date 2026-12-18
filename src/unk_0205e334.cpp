@@ -22,6 +22,7 @@ typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 enum { Unk_0205e334_tablesize = sizeof(CollisionMeshResourceTable) };
 #include "unk_0205e334.h"
 #include "unk_020f5728.h"
+#include "unk_020567e0_impl.h"
 
 // The pair tests the constructor sets (src/unk_02079064.cpp, src/unk_0207c090.cpp).
 extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);

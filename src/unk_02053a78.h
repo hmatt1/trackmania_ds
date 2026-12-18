@@ -6,17 +6,9 @@
 
 #include <nitro/types.h>
 
-struct lua_State;
+#include "unk_020567e0.h"
 
-// EVIDENCE: three numbers in a row: getVec3 (0x020704ec) reads elements 1, 2 and 3 of a table into it, and its only
-//   callers (overlay 2, 0x0211f48c..0x0211f564, src/unk_ov002_0211f2e4.cpp) store it as the camera vectors
-//   "BumperCamPos"/"BumperCamTarget"/"BonnetCamPos"/"BonnetCamTarget" of "config/cameras". Was Unk_020704ec_Result.
-struct LuaVec3 {
-    int x;   // EVIDENCE: table element 1 (getNumber(0)). Was unk_00.
-    int y;   // EVIDENCE: table element 2 (getNumber(1)). Was unk_04.
-    int z;   // EVIDENCE: table element 3 (getNumber(2)). Was unk_08.
-    LuaVec3(int x_, int y_, int z_) : x(x_), y(y_), z(z_) {}
-};
+struct lua_State;
 
 // EVIDENCE: a reference to a Lua value kept in the Lua registry. The constructor (0x02070640) and operator=
 //   (0x020705dc) store luaL_ref(L, LUA_REGISTRYINDEX) in `ref`, the destructor (0x02070628) calls
@@ -33,7 +25,11 @@ struct LuaRef {
     LuaRef& operator=(const LuaRef& rhs);
     BOOL isNil();
     const char* toString();                     // lua_tostring
-    LuaVec3 getVec3();   // EVIDENCE: getNumber(0), (1), (2) into a LuaVec3 (camera position vectors). Was func_020704ec.
+    // EVIDENCE: getNumber(0), (1), (2), the table's elements 1, 2 and 3, into the game's vector (FxVec3; this header had
+    //   its own three-int class, LuaVec3, which builds the same); its only callers (overlay 2, 0x0211f48c..0x0211f564,
+    //   src/unk_ov002_0211f2e4.cpp) store it as the camera vectors "BumperCamPos"/"BumperCamTarget"/"BonnetCamPos"/
+    //   "BonnetCamTarget" of "config/cameras". Was func_020704ec.
+    FxVec3 getVec3();
     int count();
     BOOL inRange(u32 index);
     BOOL has(const char* key);

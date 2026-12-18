@@ -22,6 +22,7 @@
 #include "unk_ov002_0212e5c0.h"
 
 #include <nitro/code32.h>
+#include "unk_020567e0.h"
 
 // ---- what the unit uses from elsewhere ----
 
@@ -63,17 +64,12 @@ void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 
 // ---- the unit ----
 
-// Three fx32s with a constructor; the __sinit (0x0212c22c) makes the two below, which no code here uses.
-// REVISIT: what they are is not known (main's Unk_Vec2 is the two-value kind).
-struct Unk_ov002_0210a260_Vec3 {
-    s32 x;
-    s32 y;
-    s32 z;
-    Unk_ov002_0210a260_Vec3(s32 x_, s32 y_, s32 z_) : x(x_), y(y_), z(z_) {}
-};
-
-static Unk_ov002_0210a260_Vec3 data_ov002_0212e4f4(-0x265, 0, -0x199);
-static Unk_ov002_0210a260_Vec3 data_ov002_0212e4e8(0x266, 0x19a, 0x19a);
+// Two of the game's vectors (FxVec3) the __sinit (0x0212c22c) makes, which no code here uses (this file had a class of
+// three s32s for them; FxVec3 builds the same). Their values are of the kind of FineSmokeEmitter's spawn box
+// (src/unk_ov002_0210b578.cpp: fineSmokeSpawnMin/Max, -0x199..0x19a).
+// REVISIT: what they are is not known.
+static FxVec3 data_ov002_0212e4f4(-0x265, 0, -0x199);
+static FxVec3 data_ov002_0212e4e8(0x266, 0x19a, 0x19a);
 
 // EVIDENCE: state 0x57, the race of race mode (raceSetupSetRace mode 1, "%s/%s/%d" tracks): StartRaceState
 //   (src/unk_ov003_02112aa8.cpp) does switchMode(1, 0x57, 1) for race mode 1, PauseScreen's "RestartRaceMsg"

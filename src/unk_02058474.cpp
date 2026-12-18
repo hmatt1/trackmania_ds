@@ -18,6 +18,7 @@
 #include "unk_020dd150.h"
 #include "unk_020de370.h"
 #include "unk_020f5720.h"
+#include "unk_020567e0_impl.h"
 
 extern "C" XmlReader* xmlReader;
 extern "C" GraphicsManager* graphicsManagerObject;
@@ -62,16 +63,18 @@ RefPtr<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& n
 }
 
 // The volume's six faces: each through three corners, Translate plus or minus Dir, Up and Lateral, one of them halved.
+// The corners are the game's vector (FxVec3): its + and - on VecFx32 (src/unk_020567e0.h), built by the constructor
+// (arguments evaluated z, y, x), give the order of operations here (this file had its own class, PvsVector).
 // REVISIT: the rows read through a cast in a macro: an inline accessor (or references to the rows) gives other code
 // (the rows' addresses kept in registers, other stack slots). What the original read the rows with is not known.
 #define ROW(i) (*(const VecFx32*)matrix->m[i])
 void PvsData::buildPlanes(const MtxFx43* matrix, PvsViewVolume* volume) {
-    PvsVector hu(ROW(1).x >> 1, ROW(1).y >> 1, ROW(1).z >> 1);
-    PvsVector hd(ROW(2).x >> 1, ROW(2).y >> 1, ROW(2).z >> 1);
-    PvsVector hl(ROW(0).x >> 1, ROW(0).y >> 1, ROW(0).z >> 1);
-    PvsVector a;
-    PvsVector b;
-    PvsVector c;
+    FxVec3 hu(ROW(1).x >> 1, ROW(1).y >> 1, ROW(1).z >> 1);
+    FxVec3 hd(ROW(2).x >> 1, ROW(2).y >> 1, ROW(2).z >> 1);
+    FxVec3 hl(ROW(0).x >> 1, ROW(0).y >> 1, ROW(0).z >> 1);
+    FxVec3 a;
+    FxVec3 b;
+    FxVec3 c;
 
     a = ROW(3) + ROW(2) + hu + ROW(0);
     b = ROW(3) - ROW(2) + hu + ROW(0);

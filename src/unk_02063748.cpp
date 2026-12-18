@@ -30,6 +30,7 @@ struct WorldSoundsHolder {
 };
 
 #include "unk_020ded30.h"
+#include "unk_020567e0.h"
 
 // The sound object (soundSystem is the same object through its interface).
 extern SoundSystem* soundSystemObject;
@@ -46,21 +47,12 @@ struct WorldSoundId {
     bool operator==(const WorldSoundId& o) const { return *(u32*)this == *(u32*)&o; }
 };
 
-// A position, zero when made.
-// EVIDENCE: WorldSound::position's type (zero when made). Was Unk_02063748_Vec.
-struct WorldSoundPos {
-    fx32 x;
-    fx32 y;
-    fx32 z;
-    WorldSoundPos() : x(0), y(0), z(0) {}
-};
-
 // A placed sound (0x34 bytes): its links in the pool's lists, then the sound.
 // EVIDENCE: a sound at a position whose volume and pan follow the listener (updateVolumes). Was Unk_02063748_E.
 struct WorldSound {
     u32 next;
     u32 prev;
-    WorldSoundPos position;  // EVIDENCE: the position playAtXyz/setPositionXyz set; the distance to the listener is from it. Was unk_08.
+    FxVec3 position;  // EVIDENCE: the position playAtXyz/setPositionXyz set (zero when made); the distance to the listener is from it. Was unk_08.
     Unk_02060e30_Name name;  // EVIDENCE: the name playAtXyz/playWaveAt are given. Was unk_14.
     s32 minDistance;  // EVIDENCE: nearer than this: full volume (updateVolumes). Was unk_18.
     s32 maxDistance;  // EVIDENCE: farther than this: silent, a non-loop sound stopped (updateVolumes). Was unk_1C.
@@ -191,7 +183,7 @@ u16 worldSoundVolumeByAngle[65] = {
 WorldSounds* worldSoundsObject;
 #include <nitro/dtcm_end.h>
 
-WorldSound::WorldSound() : minDistance(0), maxDistance(0), falloff(0), handle(0) {
+WorldSound::WorldSound() : position(0, 0, 0), minDistance(0), maxDistance(0), falloff(0), handle(0) {
     loop = 0;
     unk_2C_1 = 0;
     isWave = 0;

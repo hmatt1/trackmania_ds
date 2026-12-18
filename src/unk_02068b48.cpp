@@ -9,6 +9,7 @@
 #include "unk_02046e5c.h"
 #include "unk_020f5728.h"
 #include "unk_020598f8.h"
+#include "unk_020567e0.h"
 #include "nns_g3d_glb.h"
 
 extern "C" GraphicsManager* graphicsManagerObject;
@@ -23,10 +24,6 @@ static inline DebugDraw* getDebugDraw() {
         debugDraw = new DebugDraw();
     }
     return debugDraw;
-}
-
-static inline PvsVector operator*(const VecFx32& v, fx32 s) {
-    return PvsVector(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
 }
 
 static inline fx32 Unk_abs(fx32 a) { return a < 0 ? -a : a; }
@@ -118,7 +115,7 @@ void drawDebugLines(void) {
 }
 
 // A vector into three scalars, z first.
-static inline void Unk_set(fx32& x, fx32& y, fx32& z, const PvsVector& v) {
+static inline void Unk_set(fx32& x, fx32& y, fx32& z, const FxVec3& v) {
     z = v.z;
     y = v.y;
     x = v.x;
@@ -151,15 +148,15 @@ void drawDebugEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32
     G3_Translate(center->x, center->y, center->z);
     G3_Scale(s, s, s);
     G3_Begin(GX_BEGIN_TRIANGLES);
-    PvsVector ua = *axisA * FX_Inv(s);
-    PvsVector ub = *axisB * FX_Inv(s);
+    FxVec3 ua = *axisA * FX_Inv(s);
+    FxVec3 ub = *axisB * FX_Inv(s);
     step = FX_Div(0x6488, 15);
     for (i = 0, t = 0; i < 15; i++) {
         fx32 t1 = t + step;
         Unk_set(a0x, a0y, a0z, ua * FX_CosIdx(Unk_radToIdx(t)));
-        Unk_set(p0x, p0y, p0z, ub * FX_SinIdx(Unk_radToIdx(t)) + PvsVector(a0x, a0y, a0z));
+        Unk_set(p0x, p0y, p0z, ub * FX_SinIdx(Unk_radToIdx(t)) + FxVec3(a0x, a0y, a0z));
         Unk_set(a1x, a1y, a1z, ua * FX_CosIdx(Unk_radToIdx(t1)));
-        PvsVector p1 = ub * FX_SinIdx(Unk_radToIdx(t1)) + PvsVector(a1x, a1y, a1z);
+        FxVec3 p1 = ub * FX_SinIdx(Unk_radToIdx(t1)) + FxVec3(a1x, a1y, a1z);
         G3_Vtx((fx16)p0x, (fx16)p0y, (fx16)p0z);
         G3_Vtx((fx16)p0x, (fx16)p0y, (fx16)p0z);
         G3_Vtx((fx16)p1.x, (fx16)p1.y, (fx16)p1.z);
@@ -230,9 +227,9 @@ void drawDebugTriangles(void) {
         G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
         G3_PushMtx();
         G3_Translate(triangle.a.x, triangle.a.y, triangle.a.z);
-        PvsVector a(triangle.b.x - triangle.a.x, triangle.b.y - triangle.a.y, triangle.b.z - triangle.a.z);
-        PvsVector b(triangle.c.x - triangle.a.x, triangle.c.y - triangle.a.y, triangle.c.z - triangle.a.z);
-        PvsVector c(triangle.c.x - triangle.b.x, triangle.c.y - triangle.b.y, triangle.c.z - triangle.b.z);
+        FxVec3 a(triangle.b.x - triangle.a.x, triangle.b.y - triangle.a.y, triangle.b.z - triangle.a.z);
+        FxVec3 b(triangle.c.x - triangle.a.x, triangle.c.y - triangle.a.y, triangle.c.z - triangle.a.z);
+        FxVec3 c(triangle.c.x - triangle.b.x, triangle.c.y - triangle.b.y, triangle.c.z - triangle.b.z);
         fx32 s = Unk_max(VEC_Mag(&a), VEC_Mag(&b));
         s = Unk_max(s, VEC_Mag(&c));
         s = FX_Div(s, 0x7fd7);

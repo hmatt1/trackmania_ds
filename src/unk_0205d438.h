@@ -11,34 +11,22 @@
 
 #include "unk_020065f0.h"
 #include "unk_020069b8.h"
+#include "unk_020567e0.h"
 
 struct CollisionShape;
 
-// A point or a direction of a segment or a hit.
-// REVISIT: a VecFx32 with a user copy constructor is a guess from the code: the ROM copies segments and hits a word
-// at a time (a plain VecFx32 is copied with ldmia/stmia), and the hit list's push_back is too big to inline at its
-// two calls (0x0205ea80), which a plain copy does not give.
-// EVIDENCE: the point / direction of a CollisionSegment and a CollisionHit. Was Unk_0205d438_Vec.
-struct CollisionVec {
-    fx32 x;
-    fx32 y;
-    fx32 z;
-    CollisionVec() {}
-    CollisionVec(const CollisionVec& other) : x(other.x), y(other.y), z(other.z) {}
-    CollisionVec& operator=(const CollisionVec& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        return *this;
-    }
-};
+// The points and directions of segments and hits are the game's vector, FxVec3 (src/unk_020567e0.h; this header had
+// its own copy, CollisionVec).
+// NOTE: the ROM copies segments and hits a word at a time (a plain VecFx32 is copied with ldmia/stmia), and the
+//   hit list's push_back is too big to inline at its two calls (0x0205ea80): FxVec3's copy constructor and
+//   operator= give both.
 
 // EVIDENCE: what intersectSegment and the collision world's castSegment/queueSegment test: CarPhysics::castWheelRay
 //   fills it with the wheel's point, -row 1 (down) and a length; the hit's point is start + dir * distance (every
 //   shape's test). Was Unk_0205d438_Seg.
 struct CollisionSegment {
-    CollisionVec start;  // EVIDENCE: the point the hit's distance is measured from. Was unk_00.
-    CollisionVec dir;  // EVIDENCE: unit direction (castCornerSegment divides by the length). Was unk_0C.
+    FxVec3 start;  // EVIDENCE: the point the hit's distance is measured from. Was unk_00.
+    FxVec3 dir;  // EVIDENCE: unit direction (castCornerSegment divides by the length). Was unk_0C.
     fx32 length;  // EVIDENCE: hits beyond it are rejected (sphere t < length, triangle w <= length). Was unk_18.
 };
 
@@ -47,8 +35,8 @@ struct CollisionSegment {
 struct CollisionHit {
     fx32 distance;  // EVIDENCE: along the segment (point = start + dir * distance); setWheelContact: 0x1800 - it. Was unk_00.
     s32 depth;  // EVIDENCE: the sphere pair test's rsum - centre distance (0 for segments). Was unk_04.
-    CollisionVec point;  // EVIDENCE: start + dir * distance; the closest point in the sphere tests. Was unk_08.
-    CollisionVec normal;  // EVIDENCE: the triangle's/plane's normal; setWheelContact copies it to contactNormal. Was unk_14.
+    FxVec3 point;  // EVIDENCE: start + dir * distance; the closest point in the sphere tests. Was unk_08.
+    FxVec3 normal;  // EVIDENCE: the triangle's/plane's normal; setWheelContact copies it to contactNormal. Was unk_14.
     s32 surface;  // EVIDENCE: the triangle's surface (CollisionMesh::triangleSurfaces) or the plane's; updateWheels sets
                   //   wheels[i]->surface from it. Was unk_20.
     RefPtr<CollisionShape> shape;  // EVIDENCE: the shape hit (each test stores `this`). Was unk_24.

@@ -12,49 +12,40 @@ UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 #include "unk_0205e334.h"
 #include "unk_020df9c0.h"
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 extern "C" std::vector<u32> candidateTriangles;
 
-// EVIDENCE: the vector type of the collision tests (collideSphereSphere, collideSphereTrimesh, triangleOverlapsUnitCube). Was Unk_02079064_Vec.
-struct CollideVec {
-    fx32 x;
-    fx32 y;
-    fx32 z;
-    CollideVec() {}
-    CollideVec(fx32 vx, fx32 vy, fx32 vz) : x(vx), y(vy), z(vz) {}
-    CollideVec(const CollideVec& other) : x(other.x), y(other.y), z(other.z) {}
-    CollideVec operator-() const { return CollideVec(-x, -y, -z); }
-};
-
 // EVIDENCE: a plane (normal n, distance d), what clipPolygonToPlane clips against. Was Unk_02079064_Plane.
 struct CollidePlane {
-    CollideVec n;
+    FxVec3 n;
     fx32 d;
-    CollidePlane(const CollideVec& normal, fx32 dist) : n(normal), d(dist) {}
+    CollidePlane(const FxVec3& normal, fx32 dist) : n(normal), d(dist) {}
 };
 
 // REVISIT: wrapper struct keeps the three translated triangle vertices on the stack at sp+12..44 as in the ROM;
 // a bare array or three locals is scalarized by mwcc.
 // EVIDENCE: the three translated triangle vertices. Was Unk_02079064_Tri.
 struct CollideTriangle {
-    CollideVec v[3];
+    FxVec3 v[3];
 };
 
 // EVIDENCE: clipPolygonToPlane's polygon (count, up to 16 vertices). Was Unk_02079064_Poly.
 struct ClipPolygon {
     u32 count;
-    CollideVec verts[16];
+    FxVec3 verts[16];
 };
 
 extern "C" BOOL clipPolygonToPlane(ClipPolygon* dst, const ClipPolygon* src, const CollidePlane* plane);
 extern "C" void closestPointOnTriangle(VecFx32* out, const VecFx32* tri, const VecFx32* point);
 
 // EVIDENCE: the unit X axis: triangleOverlapsUnitCube clips the triangle to the planes +-X at 0.5. Was data_020fc18c.
-static CollideVec cubeAxisX(FX32_ONE, 0, 0);
+static FxVec3 cubeAxisX(FX32_ONE, 0, 0);
 // EVIDENCE: the unit Y axis, as cubeAxisX. Was data_020fc198.
-static CollideVec cubeAxisY(0, FX32_ONE, 0);
+static FxVec3 cubeAxisY(0, FX32_ONE, 0);
 // EVIDENCE: the unit Z axis, as cubeAxisX. Was data_020fc1a4.
-static CollideVec cubeAxisZ(0, 0, FX32_ONE);
+static FxVec3 cubeAxisZ(0, 0, FX32_ONE);
 
 // Sphere against sphere (shapePairTests[0][0]).
 // EVIDENCE: the pair test CollisionWorld sets for two spheres: centre distance <= the radii's sum, the hit's normal,
@@ -173,9 +164,9 @@ extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* tri
 // EVIDENCE: buildGrid links a triangle into a cell when this is TRUE for the cell's centre. Was func_02079064.
 extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* center, const VecFx32* tri) {
     CollideTriangle t;
-    t.v[0] = CollideVec(tri[0].x - center->x, tri[0].y - center->y, tri[0].z - center->z);
-    t.v[1] = CollideVec(tri[1].x - center->x, tri[1].y - center->y, tri[1].z - center->z);
-    t.v[2] = CollideVec(tri[2].x - center->x, tri[2].y - center->y, tri[2].z - center->z);
+    t.v[0] = FxVec3(tri[0].x - center->x, tri[0].y - center->y, tri[0].z - center->z);
+    t.v[1] = FxVec3(tri[1].x - center->x, tri[1].y - center->y, tri[1].z - center->z);
+    t.v[2] = FxVec3(tri[2].x - center->x, tri[2].y - center->y, tri[2].z - center->z);
     ClipPolygon polyA;
     ClipPolygon polyB;
     polyA.count = 3;

@@ -6,6 +6,7 @@
 
 #include "unk_0205d438.h"
 #include "unk_020578d4.h"
+#include "unk_020567e0_impl.h"
 
 extern "C" ObjectPool box3dPrimitivePool;
 
@@ -159,6 +160,10 @@ BOOL Box3dPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHit*
 
 Box3dPrimitive::~Box3dPrimitive() {}
 
+// REVISIT: not the game's vector (FxVec3, src/unk_020567e0.h): closestPointOnTriangle's final sum needs + as a
+// member (a free +, on this class or on VecFx32, changes its code, 2026-12-17), and a member + in FxVec3 changes
+// src/unk_020aacb0.cpp and src/unk_020abbc8.cpp; its other members, a copy constructor and operator= all build the same
+// as FxVec3's. Whether the original had its own class here is not known.
 // EVIDENCE: the vector type of the geometry helpers (clipping, closest point, Box3dPrimitive). Was Unk_0207aed0_Vec.
 struct GeometryVec : VecFx32 {
     GeometryVec() {}

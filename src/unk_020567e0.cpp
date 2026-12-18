@@ -39,10 +39,6 @@ static inline FxVec3 crossVec(const FxVec3& a, const FxVec3& b) {
     return dst;
 }
 
-static inline FxVec3 operator-(const FxVec3& a, const FxVec3& b) {
-    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
-}
-
 // EVIDENCE: row 2 the normalized dir, row 0 up x row 2, row 1 row 2 x row 0, row 3 pos (overlay 2's arrows and
 //   objects face a direction with it). Was func_02057654.
 extern "C" void mtxBasisFromDirection(RowMtx43* dst, const FxVec3* pos, const FxVec3* dir, const FxVec3* up) {

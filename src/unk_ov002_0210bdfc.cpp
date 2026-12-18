@@ -27,6 +27,8 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 #include "unk_02077390.h"
 #include "unk_020ffc58.h"
 #include "unk_0203ff90.h"
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -122,27 +124,8 @@ void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
 
 // ---- the classes of the members ----
 
-// A position (as src/unk_ov002_02120bf4.cpp's TrackSceneVec): a class with a copy constructor, passed by value
-// through a copy.
-// EVIDENCE: the vector type of PlayerCar's functions. Was Unk_ov002_0210bddc_Vec.
-struct PlayerCarVec {
-    fx32 x;
-    fx32 y;
-    fx32 z;
-    PlayerCarVec() {}
-    PlayerCarVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
-    PlayerCarVec(const PlayerCarVec& other) : x(other.x), y(other.y), z(other.z) {}
-    PlayerCarVec& operator=(const PlayerCarVec& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        return *this;
-    }
-};
-typedef PlayerCarVec Vec;
-
-static inline Vec& posOf(VisualParticle* self) {
-    return *(Vec*)&self->posX;
+static inline FxVec3& posOf(VisualParticle* self) {
+    return *(FxVec3*)&self->posX;
 }
 
 // The particle emitters of the previous object (0x0210a6e8..0x0210bdfc); only their counted base is known here.
@@ -152,7 +135,7 @@ struct FineSmokeEmitter : virtual RefCounted {};
 extern "C" {
 void sprayEmitterReset(SprayEmitter* self);
 void fineSmokeEmitterReset(FineSmokeEmitter* self);
-void fineSmokeEmitterUpdate(FineSmokeEmitter* self, PlayerCarVec vel, BOOL on);
+void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on);
 VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
 // REVISIT: the emitter's constructor (src/unk_ov002_0210b578.cpp) by its symbol name, called on raw memory as the
 // ROM does; the class here is only a view of it.
@@ -667,14 +650,14 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
         nameTextVisual = new VisualParticle();
         setSys(nameTextVisual, nameText);
         visualParticleSetTexture(nameTextVisual, NameId<GraphicsNames>("network/font"));
-        *(Vec*)&nameTextVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
+        *(FxVec3*)&nameTextVisual->scaleX = FxVec3(0x3b85, 0x3b85, 0x3b85);
         nameTextVisual->visible = 0;
         layer->addVisual(nameTextVisual);
         nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((PlayerView*)player_)->index), 0x34 - ((PlayerView*)player_)->index);
         nameBackingVisual = new VisualParticle();
         setSys(nameBackingVisual, nameBacking);
         visualParticleSetTexture(nameBackingVisual, NameId<GraphicsNames>("hud/backing"));
-        *(Vec*)&nameBackingVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
+        *(FxVec3*)&nameBackingVisual->scaleX = FxVec3(0x3b85, 0x3b85, 0x3b85);
         nameBackingVisual->visible = 0;
         layer->addVisual(nameBackingVisual);
     }
@@ -821,20 +804,20 @@ void playerCarUpdate(PlayerCar* car) {
             car->shadow->visible = shadow;
         }
         if (car->shownLod == 0) {
-            posOf(car->fineSmokeVisuals[0]) = Vec(car->wheelMatrices[0]._30, car->wheelMatrices[0]._31 - 0x400, car->wheelMatrices[0]._32);
-            posOf(car->fineSmokeVisuals[1]) = Vec(car->wheelMatrices[1]._30, car->wheelMatrices[1]._31 - 0x400, car->wheelMatrices[1]._32);
-            posOf(car->fineSmokeVisuals[2]) = Vec(car->wheelMatrices[2]._30, car->wheelMatrices[2]._31 - 0x400, car->wheelMatrices[2]._32);
-            posOf(car->fineSmokeVisuals[3]) = Vec(car->wheelMatrices[3]._30, car->wheelMatrices[3]._31 - 0x400, car->wheelMatrices[3]._32);
-            Vec tmp;
-            const Vec* v;
+            posOf(car->fineSmokeVisuals[0]) = FxVec3(car->wheelMatrices[0]._30, car->wheelMatrices[0]._31 - 0x400, car->wheelMatrices[0]._32);
+            posOf(car->fineSmokeVisuals[1]) = FxVec3(car->wheelMatrices[1]._30, car->wheelMatrices[1]._31 - 0x400, car->wheelMatrices[1]._32);
+            posOf(car->fineSmokeVisuals[2]) = FxVec3(car->wheelMatrices[2]._30, car->wheelMatrices[2]._31 - 0x400, car->wheelMatrices[2]._32);
+            posOf(car->fineSmokeVisuals[3]) = FxVec3(car->wheelMatrices[3]._30, car->wheelMatrices[3]._31 - 0x400, car->wheelMatrices[3]._32);
+            FxVec3 tmp;
+            const FxVec3* v;
             if (car->unk_2CB) {
-                tmp = Vec(FX_Mul(car->matrix._20, smokeDriftSpeed), FX_Mul(car->matrix._21, smokeDriftSpeed),
+                tmp = FxVec3(FX_Mul(car->matrix._20, smokeDriftSpeed), FX_Mul(car->matrix._21, smokeDriftSpeed),
                           FX_Mul(car->matrix._22, smokeDriftSpeed));
                 v = &tmp;
             } else {
-                v = (const Vec*)&car->lastMoveX;
+                v = (const FxVec3*)&car->lastMoveX;
             }
-            Vec vel = *v;
+            FxVec3 vel = *v;
             BOOL front = car->forwardSpeed > car->frontSmokeSpeed && car->braking;
             BOOL rear = car->unk_298 != 0 || car->sideSpeed > car->rearSmokeSideSpeed || car->sideSpeed < -car->rearSmokeSideSpeed || car->unk_2CB;
             fineSmokeEmitterUpdate(car->fineSmokes[0], vel, front && car->wheelContact[0]);
@@ -880,7 +863,7 @@ void playerCarUpdate(PlayerCar* car) {
     if (car->nameTextVisual != 0) {
         car->nameText->updateFromPosition((VecFx32*)car->matrix.m[3]);
         car->nameBacking->updateFromPosition((VecFx32*)car->matrix.m[3]);
-        posOf(car->nameTextVisual) = Vec(car->matrix._30, car->matrix._31 + 0xd1f, car->matrix._32);
+        posOf(car->nameTextVisual) = FxVec3(car->matrix._30, car->matrix._31 + 0xd1f, car->matrix._32);
         posOf(car->nameBackingVisual) = posOf(car->nameTextVisual);
         car->nameTextVisual->visible = car->body->visible;
         car->nameBackingVisual->visible = car->body->visible;

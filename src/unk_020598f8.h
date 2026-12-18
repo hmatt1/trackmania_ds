@@ -16,27 +16,6 @@ struct XmlAttribute;
 
 #include "unk_0206fe2c.h"
 
-// A point (buildPlanes makes the volume's corners with these operators).
-// EVIDENCE: the VecFx32 buildPlanes adds and subtracts for the view volume's corners. Was Unk_020598f8_Vec.
-// REVISIT: guessed: a vector class whose constructor takes the components (evaluated z, y, x) and operators that
-// build one give buildPlanes's order of operations; the original's vector type is not known.
-struct PvsVector : VecFx32 {
-    PvsVector() {}
-    PvsVector(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-};
-
-inline PvsVector operator+(const VecFx32& a, const VecFx32& b) {
-    return PvsVector(a.x + b.x, a.y + b.y, a.z + b.z);
-}
-
-inline PvsVector operator-(const VecFx32& a, const VecFx32& b) {
-    return PvsVector(a.x - b.x, a.y - b.y, a.z - b.z);
-}
-
 // A matrix copied with MI_CpuCopyFast (load makes it the identity).
 // EVIDENCE: the view volume's matrix (rows Lateral, Up, Dir, Translate from <viewVolume>). Was Unk_020598f8_Mtx.
 struct PvsMatrix {

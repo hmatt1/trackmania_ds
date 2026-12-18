@@ -9,7 +9,11 @@
 #include <vector>
 
 #include "unk_0205d438.h"
+#include "unk_020567e0_impl.h"
 
+// Three fx32s read by index (sphereBoxInside's penetration depths).
+// REVISIT: not the game's vector (FxVec3, src/unk_020567e0.h): FxVec3 read through a pointer ((&v.x)[i] or vecElem)
+// instead of this int operator[] changes sphereBoxInside's code (2026-12-17). What the original had is not known.
 struct Vec3 {
     fx32 x;
     fx32 y;
@@ -19,7 +23,7 @@ struct Vec3 {
 };
 
 struct SphereGeom {
-    CollisionVec center;
+    FxVec3 center;
     fx32 radius;
 };
 
@@ -48,15 +52,7 @@ static inline const fx32& vecElem(const VecFx32& v, u32 i) {
     return (&v.x)[i];
 }
 
-static inline fx32& vecElem(CollisionVec& v, u32 i) {
-    return (&v.x)[i];
-}
-
-static inline const fx32& vecElem(const CollisionVec& v, u32 i) {
-    return (&v.x)[i];
-}
-
-static inline void setHitPos(const SphereGeom* sphere, const CollisionVec* normal, CollisionHit* hit, fx32 offset) {
+static inline void setHitPos(const SphereGeom* sphere, const FxVec3* normal, CollisionHit* hit, fx32 offset) {
     fx64 d = offset;
     fx32 oz = sphere->center.z - (fx32)((normal->z * d + 0x800) >> 12);
     fx32 oy = sphere->center.y - (fx32)((normal->y * d + 0x800) >> 12);

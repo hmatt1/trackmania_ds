@@ -154,7 +154,7 @@ void EditorTestDrive::restart(BOOL toStart) {
                 seg.length = 0x12000;
                 std::vector<CollisionHit> hits;
                 if (CollisionWorldHolder<CollisionWorldBase>::s_instance->castSegment(&seg, &hits, 1, 0) && hits.size() != 0) {
-                    const CollisionVec& point = hits[0].point;
+                    const FxVec3& point = hits[0].point;
                     startPos.x = point.x;
                     startPos.y = point.y;
                     startPos.z = point.z;

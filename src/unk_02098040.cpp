@@ -22,9 +22,6 @@ extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* targe
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
 
-inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
-    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
-}
 
 // EVIDENCE: the camera of kind 11: update looks from position (the base's) at lookAt, which follows the car's
 //   position on a spring (force 450 per unit of distance, damping 20 times velocity, integrated by the frame's time).

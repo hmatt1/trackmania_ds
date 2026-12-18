@@ -25,14 +25,6 @@ void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const Ve
 
 typedef FxVec3 V;
 
-static inline V operator-(const VecFx32& a, const VecFx32& b) {
-    return V(a.x - b.x, a.y - b.y, a.z - b.z);
-}
-
-static inline V operator+(const VecFx32& a, const VecFx32& b) {
-    return V(a.x + b.x, a.y + b.y, a.z + b.z);
-}
-
 // A row of the target matrix as the game's vector.
 #define ROW(v) (*(const V*)&(v))
 

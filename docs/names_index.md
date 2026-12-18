@@ -14,7 +14,7 @@ The notes in docs/*_notes.md were written before the renames and still use the o
 - Several rows for one old name: see Ambiguities (merged fields and split types are expected there).
 - `where`: the definition whose comment gives the old name (the first, if several do).
 
-Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 649, global 291.
+Counts: 5984 rows, 5978 old names; field 3119, method 1151, type 774, function 649, global 291.
 
 | old | new | kind | via | where |
 |---|---|---|---|---|
@@ -105,12 +105,12 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `data_020f95c0` | `systemSendPool` | global |  | src/unk_0206472c.cpp:511 |
 | `data_020fa5e0` | `receivePool` | global |  | src/unk_0206472c.cpp:511 |
 | `data_020fbde8` | `gridInsertTriangle` | global |  | src/unk_02069814.cpp:29 |
-| `data_020fbdec` | `debugDrawRange` | global |  | src/unk_0206daa8.cpp:77 |
-| `data_020fbe2c` | `candidateTriangles` | global |  | src/unk_0206daa8.cpp:85 |
-| `data_020fbe38` | `spherePrimitivePool` | global |  | src/unk_0206daa8.cpp:90 |
-| `data_020fbe64` | `box3dPrimitivePool` | global |  | src/unk_0206daa8.cpp:90 |
-| `data_020fbe90` | `plane3dPrimitivePool` | global |  | src/unk_0206daa8.cpp:90 |
-| `data_020fbebc` | `trimeshPrimitivePool` | global |  | src/unk_0206daa8.cpp:90 |
+| `data_020fbdec` | `debugDrawRange` | global |  | src/unk_0206daa8.cpp:78 |
+| `data_020fbe2c` | `candidateTriangles` | global |  | src/unk_0206daa8.cpp:86 |
+| `data_020fbe38` | `spherePrimitivePool` | global |  | src/unk_0206daa8.cpp:91 |
+| `data_020fbe64` | `box3dPrimitivePool` | global |  | src/unk_0206daa8.cpp:91 |
+| `data_020fbe90` | `plane3dPrimitivePool` | global |  | src/unk_0206daa8.cpp:91 |
+| `data_020fbebc` | `trimeshPrimitivePool` | global |  | src/unk_0206daa8.cpp:91 |
 | `data_020fbef4` | `spritePool` | global |  | src/unk_02070678.cpp:13 |
 | `data_020fbf2c` | `mapPool` | global |  | src/unk_02070a04.cpp:12 |
 | `data_020fbf64` | `visual3dContextPool` | global |  | src/unk_02071d9c.cpp:316 |
@@ -132,9 +132,9 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `data_020fc124` | `particleContextPool` | global |  | src/unk_020774f0.cpp:19 |
 | `data_020fc150` | `textureManager` | global |  | src/unk_02078434.cpp:89 (+1) |
 | `data_020fc160` | `texturePool` | global |  | src/unk_02078434.cpp:91 |
-| `data_020fc18c` | `cubeAxisX` | global |  | src/unk_02079064.cpp:53 |
-| `data_020fc198` | `cubeAxisY` | global |  | src/unk_02079064.cpp:55 |
-| `data_020fc1a4` | `cubeAxisZ` | global |  | src/unk_02079064.cpp:57 |
+| `data_020fc18c` | `cubeAxisX` | global |  | src/unk_02079064.cpp:44 |
+| `data_020fc198` | `cubeAxisY` | global |  | src/unk_02079064.cpp:46 |
+| `data_020fc1a4` | `cubeAxisZ` | global |  | src/unk_02079064.cpp:48 |
 | `data_020fc1b4` | `videoPlayerInstance` | global |  | src/unk_0207cce0.cpp:15 |
 | `data_020fc3b4` | `mapContextPool` | global |  | src/unk_0207eacc.cpp:45 |
 | `data_020fc3e0` | `stringPool` | global |  | src/unk_020069b8.h:22 |
@@ -204,8 +204,8 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `data_020ffdcc` | `shareNameEntryTextPos` | global |  | src/unk_020d2f14.cpp:69 |
 | `data_027e0058` | `loadingPaletteRising` | global |  | src/unk_02003000.cpp:237 |
 | `data_027e005c` | `loadingPaletteLevel` | global |  | src/unk_02003000.cpp:240 |
-| `data_027e0060` | `worldSoundPanByAngle` | global |  | src/unk_02063748.cpp:169 |
-| `data_027e00a4` | `worldSoundVolumeByAngle` | global |  | src/unk_02063748.cpp:178 |
+| `data_027e0060` | `worldSoundPanByAngle` | global |  | src/unk_02063748.cpp:161 |
+| `data_027e00a4` | `worldSoundVolumeByAngle` | global |  | src/unk_02063748.cpp:170 |
 | `data_027e0284` | `oamCountSub` | global |  | src/unk_02081fd0.cpp:227 |
 | `data_027e0288` | `oamCountMain` | global |  | src/unk_02081fd0.cpp:229 |
 | `data_027e028c` | `objWidths` | global |  | src/unk_02081fd0.cpp:225 |
@@ -222,7 +222,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `data_027e0504` | `padTouchInput` | global |  | src/unk_02053314.cpp:53 |
 | `data_027e0508` | `soundSystemObject` | global |  | src/unk_02060e30.cpp:35 |
 | `data_027e050c` | `soundPlaySlots` | global |  | src/unk_02060e30.cpp:23 |
-| `data_027e088c` | `worldSoundsObject` | global |  | src/unk_02063748.cpp:191 |
+| `data_027e088c` | `worldSoundsObject` | global |  | src/unk_02063748.cpp:183 |
 | `data_027e0890` | `drawingContext` | global |  | src/unk_02071d9c.cpp:444 |
 | `data_027e0894` | `jointHandler` | global |  | src/unk_02071d9c.cpp:442 |
 | `data_027e0898` | `currentMaterialHandler` | global |  | src/unk_02071d9c.cpp:440 |
@@ -236,10 +236,10 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `data_027e0b44` | `cameraInModelSpace` | global |  | src/unk_02088b78.cpp:64 |
 | `data_027e0ba4` | `padInput` | global |  | src/unk_020a7318.cpp:42 |
 | `data_027e0ba8` | `playerCarList` | global |  | src/unk_020aa35c.cpp:68 |
-| `data_027e0bac` | `cameraManager` | global |  | src/unk_ov002_0211d9b0.cpp:177 |
+| `data_027e0bac` | `cameraManager` | global |  | src/unk_ov002_0211d9b0.cpp:173 |
 | `data_027e0bb0` | `trackObjectSetup` | global |  | src/unk_ov002_0211e7ac.cpp:369 |
 | `data_027e0bb4` | `playerManager` | global |  | src/unk_ov002_0211fa40.cpp:116 |
-| `data_027e0bb8` | `trackScene` | global |  | src/unk_ov002_02120bf4.cpp:273 |
+| `data_027e0bb8` | `trackScene` | global |  | src/unk_ov002_02120bf4.cpp:237 |
 | `data_027e0bbc` | `usLanguageButtonPos` | global |  | src/unk_ov003_0210435c.cpp:93 |
 | `data_027e0bd4` | `languageButtonPos` | global |  | src/unk_ov003_0210435c.cpp:87 |
 | `data_027e0bfc` | `backgroundFader` | global |  | src/unk_ov003_02115570.cpp:68 |
@@ -251,26 +251,26 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `data_ov002_0212b6a8` | `defaultRoadPieceKinds` | global |  | src/unk_ov002_0210a6e8.cpp:76 |
 | `data_ov002_0212b72c` | `triggerLookAhead` | global |  | src/unk_ov002_0210f770.cpp:323 |
 | `data_ov002_0212b75c` | `maxOtherCarSounds` | global |  | src/unk_ov002_02116a2c.cpp:315 |
-| `data_ov002_0212b760` | `cameraSwitchCycle` | global |  | src/unk_ov002_0211d9b0.cpp:182 |
+| `data_ov002_0212b760` | `cameraSwitchCycle` | global |  | src/unk_ov002_0211d9b0.cpp:178 |
 | `data_ov002_0212b784` | `envCostLimits` | global |  | src/unk_ov002_0212437c.cpp:176 |
 | `data_ov002_0212b790` | `pillarCostByHeight` | global |  | src/unk_ov002_0212437c.cpp:179 |
 | `data_ov002_0212bd60` | `pieceYOffsetByEnvironment` | global |  | src/unk_ov002_02128c58.cpp:39 |
 | `data_ov002_0212c9c0` | `editorFolderCellNames` | global |  | src/unk_ov002_02101cd0.cpp:207 |
 | `data_ov002_0212c9cc` | `editorPaletteNames` | global |  | src/unk_ov002_02101cd0.cpp:214 |
 | `data_ov002_0212c9d8` | `editorBlockCellNames` | global |  | src/unk_ov002_02101cd0.cpp:200 |
-| `data_ov002_0212d084` | `fineSmokeName` | global |  | src/unk_ov002_0210b578.cpp:104 |
-| `data_ov002_0212d138` | `smokeDriftSpeed` | global |  | src/unk_ov002_0210bdfc.cpp:405 |
+| `data_ov002_0212d084` | `fineSmokeName` | global |  | src/unk_ov002_0210b578.cpp:89 |
+| `data_ov002_0212d138` | `smokeDriftSpeed` | global |  | src/unk_ov002_0210bdfc.cpp:388 |
 | `data_ov002_0212d210` | `hudTimerFont40` | global |  | src/unk_ov002_0210e5cc.cpp:103 |
 | `data_ov002_0212d214` | `hudTimerFont28` | global |  | src/unk_ov002_0210e5cc.cpp:101 |
 | `data_ov002_0212d4bc` | `maxCarSounds` | global |  | src/unk_ov002_02116a2c.cpp:313 |
 | `data_ov002_0212d5f4` | `raceHudBottomPaletteName` | global |  | src/unk_ov002_0211a91c.cpp:356 |
 | `data_ov002_0212d5f8` | `raceHudBackingName` | global |  | src/unk_ov002_0211a91c.cpp:354 |
 | `data_ov002_0212d5fc` | `raceHudSpritePaletteName` | global |  | src/unk_ov002_0211a91c.cpp:352 |
-| `data_ov002_0212e244` | `showPieceMarkers` | global |  | src/unk_ov002_02106a20.cpp:154 |
-| `data_ov002_0212e500` | `fineSmokeSpawnMax` | global |  | src/unk_ov002_0210b578.cpp:108 |
-| `data_ov002_0212e50c` | `fineSmokeSpawnMin` | global |  | src/unk_ov002_0210b578.cpp:106 |
+| `data_ov002_0212e244` | `showPieceMarkers` | global |  | src/unk_ov002_02106a20.cpp:136 |
+| `data_ov002_0212e500` | `fineSmokeSpawnMax` | global |  | src/unk_ov002_0210b578.cpp:93 |
+| `data_ov002_0212e50c` | `fineSmokeSpawnMin` | global |  | src/unk_ov002_0210b578.cpp:91 |
 | `data_ov002_0212e518` | `triggerList` | global |  | src/unk_ov002_0210f770.cpp:350 |
-| `data_ov002_0212e598` | `raceTrack` | global |  | src/unk_ov002_021134b8.cpp:566 |
+| `data_ov002_0212e598` | `raceTrack` | global |  | src/unk_ov002_021134b8.cpp:568 |
 | `data_ov002_0212e5bc` | `carAudio` | global |  | src/unk_ov002_02116a2c.cpp:296 |
 | `data_ov002_0212e5c0` | `raceHud` | global |  | src/unk_ov002_0211a91c.cpp:369 |
 | `data_ov002_0212e5c4` | `raceHudTrackNamePos` | global |  | src/unk_ov002_0211a91c.cpp:364 |
@@ -402,15 +402,15 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_01ff8484` | `GraphicsManager::setupCamera` | method |  | src/unk_02046e5c.h:963 |
 | `func_01ff897c` | `GraphicsManager::drawFrame` | method |  | src/unk_02046e5c.h:966 |
 | `func_01ff95a0` | `hblankHandler` | function |  | src/unk_02046e5c.cpp:832 |
-| `func_01ff9748` | `mtxLookAt` | function |  | src/unk_020567e0.cpp:194 |
+| `func_01ff9748` | `mtxLookAt` | function |  | src/unk_020567e0.cpp:190 |
 | `func_01ff9950` | `Layer::sortVisualsStep` | method |  | src/unk_020578f0.cpp:96 |
 | `func_01ff99c0` | `collisionMeshQueryBox` | function |  | src/unk_020df9c0.h:102 |
-| `func_01ffa424` | `intersectSegmentTriangle` | function |  | src/unk_0206daa8.cpp:278 |
+| `func_01ffa424` | `intersectSegmentTriangle` | function |  | src/unk_0206daa8.cpp:279 |
 | `func_01ffa7c0` | `drawShadowVolume` | function |  | src/unk_02071d9c.cpp:995 |
 | `func_01ffa9b4` | `drawVisual3dContext` | function |  | src/unk_02071d9c.cpp:796 |
 | `func_01ffb448` | `shapeCallback` | function |  | src/unk_02071d9c.cpp:736 |
 | `func_01ffb49c` | `materialCallback` | function |  | src/unk_02071d9c.cpp:716 |
-| `func_01ffb7c0` | `drawVisualParticles` | function |  | src/unk_020774f0.cpp:192 |
+| `func_01ffb7c0` | `drawVisualParticles` | function |  | src/unk_020774f0.cpp:196 |
 | `func_01ffc658` | `particleContextBindTexture` | function |  | src/unk_020774f0.cpp:163 |
 | `func_01ffc744` | `loadQueuedTextures` | function |  | src/unk_020fc150.h:83 |
 | `func_01ffc950` | `walkGridSegment` | function |  | src/unk_0207ea1c.h:23 |
@@ -582,9 +582,9 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_020548cc` | `modelReleaseTextures` | function |  | src/unk_02054d08.cpp:350 |
 | `func_02054908` | `Model::loadModelFile` | method |  | src/unk_02054d08.h:156 |
 | `func_02054aec` | `Model::readWholeFile` | method |  | src/unk_02054d08.h:158 |
-| `func_020567e0` | `mtxInterpolate43` | function |  | src/unk_020567e0.cpp:125 |
-| `func_02056f64` | `mtxInvert43` | function |  | src/unk_020567e0.cpp:59 |
-| `func_02057654` | `mtxBasisFromDirection` | function |  | src/unk_020567e0.cpp:48 |
+| `func_020567e0` | `mtxInterpolate43` | function |  | src/unk_020567e0.cpp:121 |
+| `func_02056f64` | `mtxInvert43` | function |  | src/unk_020567e0.cpp:55 |
+| `func_02057654` | `mtxBasisFromDirection` | function |  | src/unk_020567e0.cpp:44 |
 | `func_020578f0` | `Layer::sortVisuals` | method |  | src/unk_020578f0.cpp:72 |
 | `func_02057a08` | `layerGetVisualCount` | function |  | src/unk_020578f0.cpp:69 |
 | `func_02057a0c` | `layerGetVisuals` | function |  | src/unk_020578f0.cpp:66 |
@@ -592,9 +592,9 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_02057ba4` | `Layer::addVisual` | method |  | src/unk_020578f0.cpp:38 |
 | `func_02058368` | `LayerList::remove` | method |  | src/unk_020f5724.h:16 |
 | `func_020583c8` | `LayerList::add` | method |  | src/unk_020f5724.h:17 |
-| `func_02058484` | `PvsData::updateVisibility` | method |  | src/unk_020598f8.h:86 |
-| `func_020593fc` | `PvsData::readVector` | method |  | src/unk_020598f8.h:88 |
-| `func_02059520` | `PvsData::buildPlanes` | method |  | src/unk_020598f8.h:89 |
+| `func_02058484` | `PvsData::updateVisibility` | method |  | src/unk_020598f8.h:65 |
+| `func_020593fc` | `PvsData::readVector` | method |  | src/unk_020598f8.h:67 |
+| `func_02059520` | `PvsData::buildPlanes` | method |  | src/unk_020598f8.h:68 |
 | `func_0205ae14` | `DebugDraw::addTriangle` | method |  | src/unk_020f5728.h:110 |
 | `func_0205af28` | `DebugDraw::addBox` | method |  | src/unk_020f5728.h:108 |
 | `func_0205afc0` | `DebugDraw::addSphere` | method |  | src/unk_020f5728.h:106 |
@@ -628,9 +628,9 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_020620c8` | `SoundSystem::readNames` | method |  | src/unk_020ded30.h:163 |
 | `func_02062520` | `SoundSystem::archiveHeapSize` | method |  | src/unk_020ded30.h:161 |
 | `func_02062778` | `SoundSystem::seqArcLoadSize` | method |  | src/unk_020ded30.h:159 |
-| `func_02063ea8` | `WorldSounds::startAudible` | method |  | src/unk_02063748.cpp:143 |
-| `func_0206400c` | `WorldSounds::updateVolumes` | method |  | src/unk_02063748.cpp:142 |
-| `func_02064254` | `compareHeardVolume` | function |  | src/unk_02063748.cpp:223 |
+| `func_02063ea8` | `WorldSounds::startAudible` | method |  | src/unk_02063748.cpp:135 |
+| `func_0206400c` | `WorldSounds::updateVolumes` | method |  | src/unk_02063748.cpp:134 |
+| `func_02064254` | `compareHeardVolume` | function |  | src/unk_02063748.cpp:215 |
 | `func_02064a88` | `WirelessLayer::onFakeScan` | method |  | src/unk_0206472c.cpp:377 |
 | `func_02064b54` | `fakeScanCallback` | function |  | src/unk_0206472c.cpp:3179 |
 | `func_02064b6c` | `WirelessLayer::onFakeChildState` | method |  | src/unk_0206472c.cpp:379 |
@@ -705,11 +705,11 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_02068944` | `WirelessLayer::onPortSend` | method |  | src/unk_0206472c.cpp:450 |
 | `func_020689e8` | `getWirelessLayer` | function |  | src/unk_0206472c.cpp:592 |
 | `func_02068a18` | `createWirelessLayer` | function |  | src/unk_0206472c.cpp:582 |
-| `func_02068b48` | `drawDebugTriangles` | function |  | src/unk_02068b48.cpp:222 |
-| `func_02068e0c` | `drawDebugBoxes` | function |  | src/unk_02068b48.cpp:180 |
-| `func_02069074` | `drawDebugEllipse` | function |  | src/unk_02068b48.cpp:133 |
-| `func_02069528` | `drawDebugLines` | function |  | src/unk_02068b48.cpp:89 |
-| `func_020696e8` | `drawDebugShapes` | function |  | src/unk_02068b48.cpp:56 |
+| `func_02068b48` | `drawDebugTriangles` | function |  | src/unk_02068b48.cpp:219 |
+| `func_02068e0c` | `drawDebugBoxes` | function |  | src/unk_02068b48.cpp:177 |
+| `func_02069074` | `drawDebugEllipse` | function |  | src/unk_02068b48.cpp:130 |
+| `func_02069528` | `drawDebugLines` | function |  | src/unk_02068b48.cpp:86 |
+| `func_020696e8` | `drawDebugShapes` | function |  | src/unk_02068b48.cpp:53 |
 | `func_02069824` | `CollisionMesh::computeNormals` | method |  | src/unk_020df9c0.h:137 |
 | `func_02069b0c` | `collectCellTriangles` | function |  | src/unk_02069814.cpp:54 |
 | `func_02069be4` | `addTriangleToCell` | function |  | src/unk_02069814.cpp:556 |
@@ -727,10 +727,10 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_0206b42c` | `CollisionMesh::debugDrawGrid` | method |  | src/unk_020df9c0.h:158 |
 | `func_0206b73c` | `CollisionMesh::queryTrianglesInSphere` | method |  | src/unk_020df9c0.h:160 |
 | `func_0206b83c` | `CollisionMesh::queryTrianglesAlongSegment` | method |  | src/unk_020df9c0.h:162 |
-| `func_0206daa8` | `trimeshCreateGrid` | function |  | src/unk_0206daa8.cpp:266 |
+| `func_0206daa8` | `trimeshCreateGrid` | function |  | src/unk_0206daa8.cpp:267 |
 | `func_0206dd68` | `TrimeshPrimitive::transformMeshFromOriginal` | method |  | src/unk_0205e334.h:63 |
 | `func_0206fe2c` | `planeFromPoints` | function |  | src/unk_0206fe2c.h:28 |
-| `func_020704ec` | `LuaRef::getVec3` | method |  | src/unk_02053a78.h:36 (+1) |
+| `func_020704ec` | `LuaRef::getVec3` | method |  | src/unk_02053a78.h:32 (+1) |
 | `func_02070a20` | `Visual2dMap::getWindow` | method |  | src/unk_02047bfc.h:68 |
 | `func_02070a34` | `Visual2dMap::getAffine` | method |  | src/unk_02047bfc.h:71 |
 | `func_02071868` | `MapCharacters::freeSlot` | method |  | src/unk_02071cc4.h:46 |
@@ -779,9 +779,9 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_02078748` | `TextureManager::unregisterModel` | method |  | src/unk_020fc150.h:62 |
 | `func_0207880c` | `TextureManager::freeTexture` | method |  | src/unk_020fc150.h:64 |
 | `func_020788a4` | `TextureManager::createTexture` | method |  | src/unk_020fc150.h:67 |
-| `func_02079064` | `triangleOverlapsUnitCube` | function |  | src/unk_02079064.cpp:174 |
-| `func_020791c0` | `collideSphereTrimesh` | function |  | src/unk_02079064.cpp:116 |
-| `func_02079450` | `collideSphereSphere` | function |  | src/unk_02079064.cpp:63 |
+| `func_02079064` | `triangleOverlapsUnitCube` | function |  | src/unk_02079064.cpp:165 |
+| `func_020791c0` | `collideSphereTrimesh` | function |  | src/unk_02079064.cpp:107 |
+| `func_02079450` | `collideSphereSphere` | function |  | src/unk_02079064.cpp:54 |
 | `func_0207a4c0` | `objVramFree` | function |  | src/unk_0207a4c0.cpp:89 |
 | `func_0207a4f8` | `objVramAlloc` | function |  | src/unk_0207a4c0.cpp:44 |
 | `func_0207a5f0` | `objVramRelease` | function |  | src/unk_0207a4c0.cpp:37 |
@@ -795,18 +795,18 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_0207a918` | `Thread::wakeThread` | method |  | src/unk_0207a984.h:20 |
 | `func_0207a928` | `Thread::createThread` | method |  | src/unk_0207a984.h:19 |
 | `func_0207ac4c` | `createOwnerInfo` | function |  | src/unk_0207a998.cpp:54 |
-| `func_0207acdc` | `clipPolygonToPlane` | function |  | src/unk_0207acdc.cpp:283 |
-| `func_0207aed0` | `closestPointOnTriangle` | function |  | src/unk_0207acdc.cpp:194 |
-| `func_0207b86c` | `intersectSegmentBox` | function |  | src/unk_0207acdc.cpp:70 |
-| `func_0207bcb0` | `clipSlab` | function |  | src/unk_0207acdc.cpp:45 |
+| `func_0207acdc` | `clipPolygonToPlane` | function |  | src/unk_0207acdc.cpp:288 |
+| `func_0207aed0` | `closestPointOnTriangle` | function |  | src/unk_0207acdc.cpp:199 |
+| `func_0207b86c` | `intersectSegmentBox` | function |  | src/unk_0207acdc.cpp:71 |
+| `func_0207bcb0` | `clipSlab` | function |  | src/unk_0207acdc.cpp:46 |
 | `func_0207bdbc` | `PolledTaskList::remove` | method |  | src/unk_020fc1b0.h:34 |
 | `func_0207beb0` | `PolledTaskList::pollAll` | method |  | src/unk_020fc1b0.h:37 |
-| `func_0207c090` | `collideSphereBox` | function |  | src/unk_0207c090.cpp:313 |
-| `func_0207c5f8` | `sphereBoxLocal` | function |  | src/unk_0207c090.cpp:237 |
-| `func_0207c708` | `sphereBoxCorner` | function |  | src/unk_0207c090.cpp:180 |
-| `func_0207c944` | `sphereBoxEdge` | function |  | src/unk_0207c090.cpp:129 |
-| `func_0207cb60` | `sphereBoxFace` | function |  | src/unk_0207c090.cpp:104 |
-| `func_0207cc00` | `sphereBoxInside` | function |  | src/unk_0207c090.cpp:69 |
+| `func_0207c090` | `collideSphereBox` | function |  | src/unk_0207c090.cpp:309 |
+| `func_0207c5f8` | `sphereBoxLocal` | function |  | src/unk_0207c090.cpp:233 |
+| `func_0207c708` | `sphereBoxCorner` | function |  | src/unk_0207c090.cpp:176 |
+| `func_0207c944` | `sphereBoxEdge` | function |  | src/unk_0207c090.cpp:125 |
+| `func_0207cb60` | `sphereBoxFace` | function |  | src/unk_0207c090.cpp:100 |
+| `func_0207cc00` | `sphereBoxInside` | function |  | src/unk_0207c090.cpp:65 |
 | `func_0207cd10` | `VideoPlayer::swapFrame` | method |  | src/unk_020fc1b4.h:77 |
 | `func_0207ea1c` | `initCollisionGrid` | function |  | src/unk_0207ea1c.h:19 |
 | `func_0207eacc` | `clearTileMap` | function |  | src/unk_0207eacc.cpp:760 |
@@ -999,35 +999,35 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_02097604` | `saveScreenShowResult` | function |  | src/unk_02097604.cpp:28 |
 | `func_0209763c` | `saveScreenStart` | function |  | src/unk_0209763c.cpp:234 |
 | `func_02098018` | `CameraController::getFov` | method |  | src/unk_02097eb0.h:88 |
-| `func_02098704` | `TrackEditor::makeDefaultName` | method |  | src/unk_020986dc.cpp:2640 |
-| `func_02098820` | `TrackEditor::fitsGrid` | method |  | src/unk_020986dc.cpp:2600 |
-| `func_02098994` | `TrackEditor::takePiece` | method |  | src/unk_020986dc.cpp:2558 |
-| `func_02098ad8` | `TrackEditor::checkTrack` | method |  | src/unk_020986dc.cpp:2543 |
-| `func_02098b48` | `TrackEditor::setEditMode` | method |  | src/unk_020986dc.cpp:2475 |
-| `func_02098c94` | `TrackEditor::setZoom` | method |  | src/unk_020986dc.cpp:2466 |
-| `func_02098cf0` | `TrackEditor::loadTrack` | method |  | src/unk_020986dc.cpp:2444 |
-| `func_02098dd0` | `TrackEditor::saveTrack` | method |  | src/unk_020986dc.cpp:2413 |
-| `func_02098e98` | `TrackEditor::fadeToState` | method |  | src/unk_020986dc.cpp:2399 |
-| `func_02098ee8` | `TrackEditor::openLoadScreen` | method |  | src/unk_020986dc.cpp:2387 |
-| `func_02098f6c` | `TrackEditor::quit` | method |  | src/unk_020986dc.cpp:2376 |
-| `func_02098ff8` | `TrackEditor::syncRaceTrack` | method |  | src/unk_020986dc.cpp:2368 |
-| `func_02099054` | `TrackEditor::toggleTestDrive` | method |  | src/unk_020986dc.cpp:2306 |
-| `func_020992bc` | `TrackEditor::pickTestStart` | method |  | src/unk_020986dc.cpp:2287 |
-| `func_02099304` | `TrackEditor::centerCamera` | method |  | src/unk_020986dc.cpp:2267 |
-| `func_02099398` | `TrackEditor::toggleGrid` | method |  | src/unk_020986dc.cpp:2261 |
-| `func_020993c0` | `TrackEditor::onRedo` | method |  | src/unk_020986dc.cpp:2247 |
-| `func_02099444` | `TrackEditor::onUndo` | method |  | src/unk_020986dc.cpp:2231 |
-| `func_020994c8` | `TrackEditor::updateZoomLimit` | method |  | src/unk_020986dc.cpp:2175 |
-| `func_020996a8` | `TrackEditor::updateCamera` | method |  | src/unk_020986dc.cpp:2138 |
-| `func_02099864` | `TrackEditor::commitMove` | method |  | src/unk_020986dc.cpp:2096 |
-| `func_020999e0` | `TrackEditor::moveDown` | method |  | src/unk_020986dc.cpp:2041 |
-| `func_02099b7c` | `TrackEditor::moveUp` | method |  | src/unk_020986dc.cpp:2006 |
-| `func_02099d98` | `TrackEditor::liftSelectedPiece` | method |  | src/unk_020986dc.cpp:1916 |
-| `func_0209a0a8` | `TrackEditor::rotatePiece` | method |  | src/unk_020986dc.cpp:1799 |
-| `func_0209a588` | `TrackEditor::touchToGrid` | method |  | src/unk_020986dc.cpp:1781 |
-| `func_0209a6ec` | `TrackEditor::placeNewPiece` | method |  | src/unk_020986dc.cpp:1735 |
-| `func_0209a834` | `TrackEditor::handleInput` | method |  | src/unk_020986dc.cpp:1286 |
-| `func_0209d150` | `TrackPieceView::getModel` | method |  | src/unk_020986dc.cpp:745 |
+| `func_02098704` | `TrackEditor::makeDefaultName` | method |  | src/unk_020986dc.cpp:2593 |
+| `func_02098820` | `TrackEditor::fitsGrid` | method |  | src/unk_020986dc.cpp:2553 |
+| `func_02098994` | `TrackEditor::takePiece` | method |  | src/unk_020986dc.cpp:2511 |
+| `func_02098ad8` | `TrackEditor::checkTrack` | method |  | src/unk_020986dc.cpp:2496 |
+| `func_02098b48` | `TrackEditor::setEditMode` | method |  | src/unk_020986dc.cpp:2428 |
+| `func_02098c94` | `TrackEditor::setZoom` | method |  | src/unk_020986dc.cpp:2419 |
+| `func_02098cf0` | `TrackEditor::loadTrack` | method |  | src/unk_020986dc.cpp:2397 |
+| `func_02098dd0` | `TrackEditor::saveTrack` | method |  | src/unk_020986dc.cpp:2366 |
+| `func_02098e98` | `TrackEditor::fadeToState` | method |  | src/unk_020986dc.cpp:2352 |
+| `func_02098ee8` | `TrackEditor::openLoadScreen` | method |  | src/unk_020986dc.cpp:2340 |
+| `func_02098f6c` | `TrackEditor::quit` | method |  | src/unk_020986dc.cpp:2329 |
+| `func_02098ff8` | `TrackEditor::syncRaceTrack` | method |  | src/unk_020986dc.cpp:2321 |
+| `func_02099054` | `TrackEditor::toggleTestDrive` | method |  | src/unk_020986dc.cpp:2259 |
+| `func_020992bc` | `TrackEditor::pickTestStart` | method |  | src/unk_020986dc.cpp:2240 |
+| `func_02099304` | `TrackEditor::centerCamera` | method |  | src/unk_020986dc.cpp:2220 |
+| `func_02099398` | `TrackEditor::toggleGrid` | method |  | src/unk_020986dc.cpp:2214 |
+| `func_020993c0` | `TrackEditor::onRedo` | method |  | src/unk_020986dc.cpp:2200 |
+| `func_02099444` | `TrackEditor::onUndo` | method |  | src/unk_020986dc.cpp:2184 |
+| `func_020994c8` | `TrackEditor::updateZoomLimit` | method |  | src/unk_020986dc.cpp:2128 |
+| `func_020996a8` | `TrackEditor::updateCamera` | method |  | src/unk_020986dc.cpp:2091 |
+| `func_02099864` | `TrackEditor::commitMove` | method |  | src/unk_020986dc.cpp:2049 |
+| `func_020999e0` | `TrackEditor::moveDown` | method |  | src/unk_020986dc.cpp:1994 |
+| `func_02099b7c` | `TrackEditor::moveUp` | method |  | src/unk_020986dc.cpp:1959 |
+| `func_02099d98` | `TrackEditor::liftSelectedPiece` | method |  | src/unk_020986dc.cpp:1869 |
+| `func_0209a0a8` | `TrackEditor::rotatePiece` | method |  | src/unk_020986dc.cpp:1752 |
+| `func_0209a588` | `TrackEditor::touchToGrid` | method |  | src/unk_020986dc.cpp:1734 |
+| `func_0209a6ec` | `TrackEditor::placeNewPiece` | method |  | src/unk_020986dc.cpp:1688 |
+| `func_0209a834` | `TrackEditor::handleInput` | method |  | src/unk_020986dc.cpp:1239 |
+| `func_0209d150` | `TrackPieceView::getModel` | method |  | src/unk_020986dc.cpp:698 |
 | `func_0209d598` | `RecordingManager::getSharedBuffer` | method |  | src/unk_0209d598.cpp:125 |
 | `func_0209d5a0` | `RecordingManager::stepRecording` | method |  | src/unk_0209d598.cpp:117 |
 | `func_0209d5dc` | `RecordingManager::startRecording` | method |  | src/unk_0209d598.cpp:106 |
@@ -1116,8 +1116,8 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_020aac60` | `CheckpointTriggerPart::onLeave` | method |  | src/unk_020aac48.cpp:40 |
 | `func_020aac64` | `CheckpointTriggerPart::onStay` | method |  | src/unk_020aac48.cpp:40 |
 | `func_020aac68` | `CheckpointTriggerPart::onEnter` | method |  | src/unk_020aac48.cpp:40 |
-| `func_020aacc0` | `Chase1Camera::loadConfig` | method |  | src/unk_020aacb0.cpp:85 |
-| `func_020abbd8` | `Chase2Camera::loadConfig` | method |  | src/unk_020abbc8.cpp:83 |
+| `func_020aacc0` | `Chase1Camera::loadConfig` | method |  | src/unk_020aacb0.cpp:77 |
+| `func_020abbd8` | `Chase2Camera::loadConfig` | method |  | src/unk_020abbc8.cpp:75 |
 | `func_020aca90` | `makeKeyboard` | function |  | src/unk_020aca90.cpp:435 |
 | `func_020acabc` | `makeSubtitle` | function |  | src/unk_020aca90.cpp:430 |
 | `func_020acaec` | `makeSubtitleByName` | function |  | src/unk_020aca90.cpp:424 |
@@ -1469,24 +1469,24 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_ov002_02105b08` | `editorUiSetSliderLimit` | function |  | src/unk_ov002_02101cd0.cpp:751 |
 | `func_ov002_02105bac` | `editorUiBlinkMeter` | function |  | src/unk_ov002_02101cd0.cpp:741 |
 | `func_ov002_02105c3c` | `editorUiUpdate` | function |  | src/unk_ov002_02101cd0.cpp:421 |
-| `func_ov002_02106a20` | `trackPieceIsCheckpoint` | function |  | src/unk_ov002_02106a20.cpp:1130 |
-| `func_ov002_02106bc0` | `trackPieceIsMultilap` | function |  | src/unk_ov002_02106a20.cpp:1106 |
-| `func_ov002_02106c34` | `trackPieceIsFinish` | function |  | src/unk_ov002_02106a20.cpp:1090 |
-| `func_ov002_02106c90` | `trackPieceIsStart` | function |  | src/unk_ov002_02106a20.cpp:1074 |
-| `func_ov002_02106cec` | `trackPieceGetGridPos` | function |  | src/unk_ov002_02106a20.cpp:1066 |
-| `func_ov002_02106d48` | `trackPieceUpdateMarkers` | function |  | src/unk_ov002_02106a20.cpp:943 |
-| `func_ov002_02107978` | `trackPieceCreatePillars` | function |  | src/unk_ov002_02106a20.cpp:840 |
-| `func_ov002_02107bb4` | `trackPieceUpdatePillars` | function |  | src/unk_ov002_02106a20.cpp:812 |
-| `func_ov002_02107ca4` | `trackPieceUpdateTransform` | function |  | src/unk_ov002_02106a20.cpp:764 |
-| `func_ov002_02108330` | `trackPieceSetLowModelTranslucent` | function |  | src/unk_ov002_02106a20.cpp:751 |
-| `func_ov002_02108438` | `trackPieceSetDupCollision` | function |  | src/unk_ov002_02106a20.cpp:695 |
-| `func_ov002_0210859c` | `trackPieceLoadModel` | function |  | src/unk_ov002_02106a20.cpp:649 |
-| `func_ov002_02108b28` | `trackPieceReloadModel` | function |  | src/unk_ov002_02106a20.cpp:637 |
-| `func_ov002_02108b6c` | `trackPieceSetCollision` | function |  | src/unk_ov002_02106a20.cpp:610 |
-| `func_ov002_02108c78` | `trackPieceUpdateCentre` | function |  | src/unk_ov002_02106a20.cpp:565 |
-| `func_ov002_021090bc` | `trackPiecePlace` | function |  | src/unk_ov002_02106a20.cpp:530 |
-| `func_ov002_02109394` | `trackPieceRotate` | function |  | src/unk_ov002_02106a20.cpp:500 |
-| `func_ov002_021096e8` | `trackPieceSetPosition` | function |  | src/unk_ov002_02106a20.cpp:409 |
+| `func_ov002_02106a20` | `trackPieceIsCheckpoint` | function |  | src/unk_ov002_02106a20.cpp:1112 |
+| `func_ov002_02106bc0` | `trackPieceIsMultilap` | function |  | src/unk_ov002_02106a20.cpp:1088 |
+| `func_ov002_02106c34` | `trackPieceIsFinish` | function |  | src/unk_ov002_02106a20.cpp:1072 |
+| `func_ov002_02106c90` | `trackPieceIsStart` | function |  | src/unk_ov002_02106a20.cpp:1056 |
+| `func_ov002_02106cec` | `trackPieceGetGridPos` | function |  | src/unk_ov002_02106a20.cpp:1048 |
+| `func_ov002_02106d48` | `trackPieceUpdateMarkers` | function |  | src/unk_ov002_02106a20.cpp:925 |
+| `func_ov002_02107978` | `trackPieceCreatePillars` | function |  | src/unk_ov002_02106a20.cpp:822 |
+| `func_ov002_02107bb4` | `trackPieceUpdatePillars` | function |  | src/unk_ov002_02106a20.cpp:794 |
+| `func_ov002_02107ca4` | `trackPieceUpdateTransform` | function |  | src/unk_ov002_02106a20.cpp:746 |
+| `func_ov002_02108330` | `trackPieceSetLowModelTranslucent` | function |  | src/unk_ov002_02106a20.cpp:733 |
+| `func_ov002_02108438` | `trackPieceSetDupCollision` | function |  | src/unk_ov002_02106a20.cpp:677 |
+| `func_ov002_0210859c` | `trackPieceLoadModel` | function |  | src/unk_ov002_02106a20.cpp:631 |
+| `func_ov002_02108b28` | `trackPieceReloadModel` | function |  | src/unk_ov002_02106a20.cpp:619 |
+| `func_ov002_02108b6c` | `trackPieceSetCollision` | function |  | src/unk_ov002_02106a20.cpp:592 |
+| `func_ov002_02108c78` | `trackPieceUpdateCentre` | function |  | src/unk_ov002_02106a20.cpp:547 |
+| `func_ov002_021090bc` | `trackPiecePlace` | function |  | src/unk_ov002_02106a20.cpp:512 |
+| `func_ov002_02109394` | `trackPieceRotate` | function |  | src/unk_ov002_02106a20.cpp:482 |
+| `func_ov002_021096e8` | `trackPieceSetPosition` | function |  | src/unk_ov002_02106a20.cpp:391 |
 | `func_ov002_0210a6e8` | `roadPainterClearOverlaps` | function |  | src/unk_ov002_0210a6e8.cpp:322 |
 | `func_ov002_0210a774` | `roadPainterReset` | function |  | src/unk_ov002_0210a6e8.cpp:314 |
 | `func_ov002_0210a790` | `roadPainterIsSamePiece` | function |  | src/unk_ov002_0210a6e8.cpp:281 |
@@ -1495,18 +1495,18 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_ov002_0210ae80` | `roadPainterSetFamily` | function |  | src/unk_ov002_0210a6e8.cpp:123 |
 | `func_ov002_0210af48` | `visualParticleSetTexture` | function |  | src/unk_ov002_0210af48.cpp:106 |
 | `func_ov002_0210af58` | `sprayEmitterReset` | function |  | src/unk_ov002_0210af48.cpp:97 |
-| `func_ov002_0210b58c` | `fineSmokeEmitterCreateVisual` | function |  | src/unk_ov002_0210b578.cpp:256 |
-| `func_ov002_0210b680` | `fineSmokeEmitterSpawn` | function |  | src/unk_ov002_0210b578.cpp:230 |
-| `func_ov002_0210b7b4` | `fineSmokeEmitterReset` | function |  | src/unk_ov002_0210b578.cpp:221 |
-| `func_ov002_0210b7e4` | `fineSmokeEmitterUpdate` | function |  | src/unk_ov002_0210b578.cpp:185 |
-| `func_ov002_0210bdfc` | `playerCarSetSkin` | function |  | src/unk_ov002_0210bdfc.cpp:1030 |
-| `func_ov002_0210c040` | `playerCarPlaceWheels` | function |  | src/unk_ov002_0210bdfc.cpp:974 |
-| `func_ov002_0210c270` | `playerCarSetVisible` | function |  | src/unk_ov002_0210bdfc.cpp:965 |
-| `func_ov002_0210c288` | `playerCarResetParticles` | function |  | src/unk_ov002_0210bdfc.cpp:943 |
-| `func_ov002_0210c2f4` | `playerCarSetLod` | function |  | src/unk_ov002_0210bdfc.cpp:895 |
-| `func_ov002_0210c45c` | `playerCarUpdate` | function |  | src/unk_ov002_0210bdfc.cpp:772 |
-| `func_ov002_0210cb80` | `playerCarSetReverseLights` | function |  | src/unk_ov002_0210bdfc.cpp:754 |
-| `func_ov002_0210cbcc` | `playerCarSetBrakeLights` | function |  | src/unk_ov002_0210bdfc.cpp:736 |
+| `func_ov002_0210b58c` | `fineSmokeEmitterCreateVisual` | function |  | src/unk_ov002_0210b578.cpp:241 |
+| `func_ov002_0210b680` | `fineSmokeEmitterSpawn` | function |  | src/unk_ov002_0210b578.cpp:215 |
+| `func_ov002_0210b7b4` | `fineSmokeEmitterReset` | function |  | src/unk_ov002_0210b578.cpp:206 |
+| `func_ov002_0210b7e4` | `fineSmokeEmitterUpdate` | function |  | src/unk_ov002_0210b578.cpp:170 |
+| `func_ov002_0210bdfc` | `playerCarSetSkin` | function |  | src/unk_ov002_0210bdfc.cpp:1013 |
+| `func_ov002_0210c040` | `playerCarPlaceWheels` | function |  | src/unk_ov002_0210bdfc.cpp:957 |
+| `func_ov002_0210c270` | `playerCarSetVisible` | function |  | src/unk_ov002_0210bdfc.cpp:948 |
+| `func_ov002_0210c288` | `playerCarResetParticles` | function |  | src/unk_ov002_0210bdfc.cpp:926 |
+| `func_ov002_0210c2f4` | `playerCarSetLod` | function |  | src/unk_ov002_0210bdfc.cpp:878 |
+| `func_ov002_0210c45c` | `playerCarUpdate` | function |  | src/unk_ov002_0210bdfc.cpp:755 |
+| `func_ov002_0210cb80` | `playerCarSetReverseLights` | function |  | src/unk_ov002_0210bdfc.cpp:737 |
+| `func_ov002_0210cbcc` | `playerCarSetBrakeLights` | function |  | src/unk_ov002_0210bdfc.cpp:719 |
 | `func_ov002_0210e894` | `hudTimerStop` | function |  | src/unk_ov002_0210e5cc.cpp:388 |
 | `func_ov002_0210e8a0` | `hudTimerStart` | function |  | src/unk_ov002_0210e5cc.cpp:383 |
 | `func_ov002_0210e8ac` | `hudTimerSetCountDown` | function |  | src/unk_ov002_0210e5cc.cpp:374 |
@@ -1523,7 +1523,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_ov002_021100e0` | `triggerListResetPoint` | function |  | src/unk_ov002_0210f770.cpp:419 |
 | `func_ov002_0211015c` | `triggerListFind` | function |  | src/unk_ov002_0210f770.cpp:407 |
 | `func_ov002_02110230` | `triggerListAdd` | function |  | src/unk_ov002_0210f770.cpp:397 |
-| `func_ov002_021108fc` | `getPlayerCarMatrix` | function |  | src/unk_ov002_021108dc.cpp:217 |
+| `func_ov002_021108fc` | `getPlayerCarMatrix` | function |  | src/unk_ov002_021108dc.cpp:213 |
 | `func_ov002_02110bd8` | `Player::placeCar` | method |  | src/unk_ov002_02110e00.h:103 |
 | `func_ov002_02110d44` | `Player::setVehicle` | method |  | src/unk_ov002_02110e00.h:107 |
 | `func_ov002_02111758` | `localPlayerPassCheckpoint` | function |  | src/unk_ov002_02111758.cpp:179 |
@@ -1535,33 +1535,33 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_ov002_02112690` | `gearboxGetTorque` | function |  | src/unk_ov002_021125a8.cpp:278 |
 | `func_ov002_021127c0` | `gearboxSetGear` | function |  | src/unk_ov002_021125a8.cpp:265 |
 | `func_ov002_02112b40` | `gearboxSetGears` | function |  | src/unk_ov002_021125a8.cpp:142 |
-| `func_ov002_021134b8` | `raceTrackFindNeighboursOfKind` | function |  | src/unk_ov002_021134b8.cpp:1697 |
-| `func_ov002_02113654` | `raceTrackMakeFinishLine` | function |  | src/unk_ov002_021134b8.cpp:1660 |
-| `func_ov002_02113844` | `raceTrackMakeCheckpoints` | function |  | src/unk_ov002_021134b8.cpp:1589 |
-| `func_ov002_02113d18` | `raceTrackMakeFinishLines` | function |  | src/unk_ov002_021134b8.cpp:1572 |
-| `func_ov002_02113d88` | `raceTrackCountFinishes` | function |  | src/unk_ov002_021134b8.cpp:1559 |
-| `func_ov002_02113de8` | `raceTrackCountStarts` | function |  | src/unk_ov002_021134b8.cpp:1547 |
-| `func_ov002_02113e48` | `raceTrackGetStart` | function |  | src/unk_ov002_021134b8.cpp:1541 |
-| `func_ov002_02113ed8` | `raceTrackFillGrid` | function |  | src/unk_ov002_021134b8.cpp:1443 |
-| `func_ov002_02114368` | `raceTrackSetPieces` | function |  | src/unk_ov002_021134b8.cpp:1403 |
-| `func_ov002_021144d8` | `raceTrackRestart` | function |  | src/unk_ov002_021134b8.cpp:1375 |
-| `func_ov002_02114624` | `raceTrackSetDetailLevels` | function |  | src/unk_ov002_021134b8.cpp:1317 |
-| `func_ov002_021147f8` | `raceTrackAddDetailPiece` | function |  | src/unk_ov002_021134b8.cpp:1274 |
-| `func_ov002_021149b8` | `raceTrackUpdateDetail` | function |  | src/unk_ov002_021134b8.cpp:1153 |
-| `func_ov002_02114f44` | `raceTrackGetPieceAt` | function |  | src/unk_ov002_021134b8.cpp:1142 |
-| `func_ov002_021150ac` | `raceTrackIndexOf` | function |  | src/unk_ov002_021134b8.cpp:1131 |
-| `func_ov002_021150e4` | `raceTrackUpdate` | function |  | src/unk_ov002_021134b8.cpp:1047 |
-| `func_ov002_02115730` | `raceTrackSetCurrentPiece` | function |  | src/unk_ov002_021134b8.cpp:1012 |
-| `func_ov002_0211584c` | `raceTrackSetCurrentPieceAt` | function |  | src/unk_ov002_021134b8.cpp:993 |
-| `func_ov002_021159f8` | `raceTrackIsPieceNear` | function |  | src/unk_ov002_021134b8.cpp:953 |
-| `func_ov002_02115b14` | `raceTrackOnFinishLine` | function |  | src/unk_ov002_021134b8.cpp:940 |
-| `func_ov002_02115b54` | `raceTrackOnCheckpoint` | function |  | src/unk_ov002_021134b8.cpp:925 |
-| `func_ov002_02115bac` | `raceTrackResetWithHud` | function |  | src/unk_ov002_021134b8.cpp:916 |
-| `func_ov002_02115bec` | `raceTrackSetFollowedPlayer` | function |  | src/unk_ov002_021134b8.cpp:904 |
-| `func_ov002_02115bf8` | `raceTrackGetFollowedPlayer` | function |  | src/unk_ov002_021134b8.cpp:898 |
-| `func_ov002_02115c18` | `raceTrackReleaseNearPieces` | function |  | src/unk_ov002_021134b8.cpp:892 |
-| `func_ov002_02115c74` | `raceTrackResetToStart` | function |  | src/unk_ov002_021134b8.cpp:850 |
-| `func_ov002_02116030` | `raceTrackLoad` | function |  | src/unk_ov002_021134b8.cpp:762 |
+| `func_ov002_021134b8` | `raceTrackFindNeighboursOfKind` | function |  | src/unk_ov002_021134b8.cpp:1683 |
+| `func_ov002_02113654` | `raceTrackMakeFinishLine` | function |  | src/unk_ov002_021134b8.cpp:1646 |
+| `func_ov002_02113844` | `raceTrackMakeCheckpoints` | function |  | src/unk_ov002_021134b8.cpp:1575 |
+| `func_ov002_02113d18` | `raceTrackMakeFinishLines` | function |  | src/unk_ov002_021134b8.cpp:1558 |
+| `func_ov002_02113d88` | `raceTrackCountFinishes` | function |  | src/unk_ov002_021134b8.cpp:1545 |
+| `func_ov002_02113de8` | `raceTrackCountStarts` | function |  | src/unk_ov002_021134b8.cpp:1533 |
+| `func_ov002_02113e48` | `raceTrackGetStart` | function |  | src/unk_ov002_021134b8.cpp:1527 |
+| `func_ov002_02113ed8` | `raceTrackFillGrid` | function |  | src/unk_ov002_021134b8.cpp:1429 |
+| `func_ov002_02114368` | `raceTrackSetPieces` | function |  | src/unk_ov002_021134b8.cpp:1389 |
+| `func_ov002_021144d8` | `raceTrackRestart` | function |  | src/unk_ov002_021134b8.cpp:1361 |
+| `func_ov002_02114624` | `raceTrackSetDetailLevels` | function |  | src/unk_ov002_021134b8.cpp:1303 |
+| `func_ov002_021147f8` | `raceTrackAddDetailPiece` | function |  | src/unk_ov002_021134b8.cpp:1260 |
+| `func_ov002_021149b8` | `raceTrackUpdateDetail` | function |  | src/unk_ov002_021134b8.cpp:1139 |
+| `func_ov002_02114f44` | `raceTrackGetPieceAt` | function |  | src/unk_ov002_021134b8.cpp:1128 |
+| `func_ov002_021150ac` | `raceTrackIndexOf` | function |  | src/unk_ov002_021134b8.cpp:1117 |
+| `func_ov002_021150e4` | `raceTrackUpdate` | function |  | src/unk_ov002_021134b8.cpp:1039 |
+| `func_ov002_02115730` | `raceTrackSetCurrentPiece` | function |  | src/unk_ov002_021134b8.cpp:1004 |
+| `func_ov002_0211584c` | `raceTrackSetCurrentPieceAt` | function |  | src/unk_ov002_021134b8.cpp:985 |
+| `func_ov002_021159f8` | `raceTrackIsPieceNear` | function |  | src/unk_ov002_021134b8.cpp:945 |
+| `func_ov002_02115b14` | `raceTrackOnFinishLine` | function |  | src/unk_ov002_021134b8.cpp:932 |
+| `func_ov002_02115b54` | `raceTrackOnCheckpoint` | function |  | src/unk_ov002_021134b8.cpp:917 |
+| `func_ov002_02115bac` | `raceTrackResetWithHud` | function |  | src/unk_ov002_021134b8.cpp:908 |
+| `func_ov002_02115bec` | `raceTrackSetFollowedPlayer` | function |  | src/unk_ov002_021134b8.cpp:896 |
+| `func_ov002_02115bf8` | `raceTrackGetFollowedPlayer` | function |  | src/unk_ov002_021134b8.cpp:890 |
+| `func_ov002_02115c18` | `raceTrackReleaseNearPieces` | function |  | src/unk_ov002_021134b8.cpp:884 |
+| `func_ov002_02115c74` | `raceTrackResetToStart` | function |  | src/unk_ov002_021134b8.cpp:842 |
+| `func_ov002_02116030` | `raceTrackLoad` | function |  | src/unk_ov002_021134b8.cpp:754 |
 | `func_ov002_02116a2c` | `carAudioUpdateDoppler` | function |  | src/unk_ov002_02116a2c.cpp:1067 |
 | `func_ov002_02116b74` | `carAudioStopAll` | function |  | src/unk_ov002_02116a2c.cpp:1048 |
 | `func_ov002_02116eb4` | `carAudioFadeOut` | function |  | src/unk_ov002_02116a2c.cpp:1038 |
@@ -1608,22 +1608,22 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_ov002_0211d328` | `raceHudOnCheckpoint` | function |  | src/unk_ov002_0211a91c.cpp:446 |
 | `func_ov002_0211d3ac` | `raceHudRestart` | function |  | src/unk_ov002_0211a91c.cpp:420 |
 | `func_ov002_0211d454` | `raceHudLoadPalette` | function |  | src/unk_ov002_0211a91c.cpp:411 |
-| `func_ov002_0211d9b0` | `cameraManagerSetSwitchEnabled` | function |  | src/unk_ov002_0211d9b0.cpp:463 |
-| `func_ov002_0211d9b8` | `cameraManagerGetChosenKind` | function |  | src/unk_ov002_0211d9b0.cpp:454 |
-| `func_ov002_0211d9c8` | `cameraManagerSetChosenKind` | function |  | src/unk_ov002_0211d9b0.cpp:442 |
-| `func_ov002_0211d9f4` | `cameraManagerUpdateFov` | function |  | src/unk_ov002_0211d9b0.cpp:410 |
-| `func_ov002_0211dae0` | `cameraManagerHandleSwitchButton` | function |  | src/unk_ov002_0211d9b0.cpp:359 |
-| `func_ov002_0211dc10` | `cameraManagerAddFixedCamera` | function |  | src/unk_ov002_0211d9b0.cpp:337 |
-| `func_ov002_0211dc30` | `cameraManagerGetMainKind` | function |  | src/unk_ov002_0211d9b0.cpp:332 |
-| `func_ov002_0211dc34` | `cameraManagerGetCamera` | function |  | src/unk_ov002_0211d9b0.cpp:327 |
-| `func_ov002_0211dc3c` | `cameraManagerFadeTo` | function |  | src/unk_ov002_0211d9b0.cpp:322 |
-| `func_ov002_0211dc4c` | `cameraManagerSwitchTo` | function |  | src/unk_ov002_0211d9b0.cpp:314 |
-| `func_ov002_0211dc74` | `cameraManagerActivate` | function |  | src/unk_ov002_0211d9b0.cpp:291 |
-| `func_ov002_0211dcf8` | `cameraManagerUpdate` | function |  | src/unk_ov002_0211d9b0.cpp:234 |
+| `func_ov002_0211d9b0` | `cameraManagerSetSwitchEnabled` | function |  | src/unk_ov002_0211d9b0.cpp:459 |
+| `func_ov002_0211d9b8` | `cameraManagerGetChosenKind` | function |  | src/unk_ov002_0211d9b0.cpp:450 |
+| `func_ov002_0211d9c8` | `cameraManagerSetChosenKind` | function |  | src/unk_ov002_0211d9b0.cpp:438 |
+| `func_ov002_0211d9f4` | `cameraManagerUpdateFov` | function |  | src/unk_ov002_0211d9b0.cpp:406 |
+| `func_ov002_0211dae0` | `cameraManagerHandleSwitchButton` | function |  | src/unk_ov002_0211d9b0.cpp:355 |
+| `func_ov002_0211dc10` | `cameraManagerAddFixedCamera` | function |  | src/unk_ov002_0211d9b0.cpp:333 |
+| `func_ov002_0211dc30` | `cameraManagerGetMainKind` | function |  | src/unk_ov002_0211d9b0.cpp:328 |
+| `func_ov002_0211dc34` | `cameraManagerGetCamera` | function |  | src/unk_ov002_0211d9b0.cpp:323 |
+| `func_ov002_0211dc3c` | `cameraManagerFadeTo` | function |  | src/unk_ov002_0211d9b0.cpp:318 |
+| `func_ov002_0211dc4c` | `cameraManagerSwitchTo` | function |  | src/unk_ov002_0211d9b0.cpp:310 |
+| `func_ov002_0211dc74` | `cameraManagerActivate` | function |  | src/unk_ov002_0211d9b0.cpp:287 |
+| `func_ov002_0211dcf8` | `cameraManagerUpdate` | function |  | src/unk_ov002_0211d9b0.cpp:230 |
 | `func_ov002_0211e7b0` | `TrackObjectSetup::removeElement` | method |  | src/unk_ov002_0211e7ac.cpp:452 |
 | `func_ov002_0211e80c` | `TrackObjectSetup::addElement` | method |  | src/unk_ov002_0211e7ac.cpp:447 |
-| `func_ov002_0211f334` | `CarMountedCamera::loadConfig` | method |  | src/unk_ov002_0211f2e4.cpp:62 |
-| `func_ov002_0211fa40` | `playerManagerUpdateDistances` | function |  | src/unk_ov002_0211fa40.cpp:251 |
+| `func_ov002_0211f334` | `CarMountedCamera::loadConfig` | method |  | src/unk_ov002_0211f2e4.cpp:59 |
+| `func_ov002_0211fa40` | `playerManagerUpdateDistances` | function |  | src/unk_ov002_0211fa40.cpp:248 |
 | `func_ov002_0211fb90` | `playerManagerAddGhost` | function |  | src/unk_ov002_0211fa40.cpp:229 |
 | `func_ov002_0211fd7c` | `playerManagerAddNetworkPlayer` | function |  | src/unk_ov002_0211fa40.cpp:219 |
 | `func_ov002_0211feec` | `playerManagerAddLocalPlayer` | function |  | src/unk_ov002_0211fa40.cpp:209 |
@@ -1634,20 +1634,20 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `func_ov002_021201e0` | `playerManagerStartAll` | function |  | src/unk_ov002_0211fa40.cpp:160 |
 | `func_ov002_02120258` | `playerManagerLoadAll` | function |  | src/unk_ov002_0211fa40.cpp:152 |
 | `func_ov002_021204c8` | `playerIndexLess` | function |  | src/unk_ov002_0211fa40.cpp:120 |
-| `func_ov002_02120bf4` | `trackSceneSetStartPoint` | function |  | src/unk_ov002_02120bf4.cpp:651 |
-| `func_ov002_02120d64` | `trackSceneSetStartModel` | function |  | src/unk_ov002_02120bf4.cpp:631 |
-| `func_ov002_02120fa8` | `trackSceneLoadConfig` | function |  | src/unk_ov002_02120bf4.cpp:583 |
-| `func_ov002_0212145c` | `trackSceneCreateRallyBackdrop` | function |  | src/unk_ov002_02120bf4.cpp:559 |
-| `func_ov002_02121774` | `trackSceneCreateDesertBackdrop` | function |  | src/unk_ov002_02120bf4.cpp:535 |
-| `func_ov002_02121a80` | `trackSceneCreateStadiumBackdrop` | function |  | src/unk_ov002_02120bf4.cpp:511 |
-| `func_ov002_02121d94` | `trackSceneUpdateSky` | function |  | src/unk_ov002_02120bf4.cpp:499 |
-| `func_ov002_02121ee4` | `trackSceneUpdate` | function |  | src/unk_ov002_02120bf4.cpp:481 |
-| `func_ov002_021220d8` | `trackSceneUnload` | function |  | src/unk_ov002_02120bf4.cpp:448 |
-| `func_ov002_0212233c` | `trackSceneSetLights` | function |  | src/unk_ov002_02120bf4.cpp:426 |
-| `func_ov002_021224f4` | `trackSceneLoad` | function |  | src/unk_ov002_02120bf4.cpp:354 |
-| `func_ov002_02122b50` | `trackSceneGetSurface` | function |  | src/unk_ov002_02120bf4.cpp:330 |
+| `func_ov002_02120bf4` | `trackSceneSetStartPoint` | function |  | src/unk_ov002_02120bf4.cpp:615 |
+| `func_ov002_02120d64` | `trackSceneSetStartModel` | function |  | src/unk_ov002_02120bf4.cpp:595 |
+| `func_ov002_02120fa8` | `trackSceneLoadConfig` | function |  | src/unk_ov002_02120bf4.cpp:547 |
+| `func_ov002_0212145c` | `trackSceneCreateRallyBackdrop` | function |  | src/unk_ov002_02120bf4.cpp:523 |
+| `func_ov002_02121774` | `trackSceneCreateDesertBackdrop` | function |  | src/unk_ov002_02120bf4.cpp:499 |
+| `func_ov002_02121a80` | `trackSceneCreateStadiumBackdrop` | function |  | src/unk_ov002_02120bf4.cpp:475 |
+| `func_ov002_02121d94` | `trackSceneUpdateSky` | function |  | src/unk_ov002_02120bf4.cpp:463 |
+| `func_ov002_02121ee4` | `trackSceneUpdate` | function |  | src/unk_ov002_02120bf4.cpp:445 |
+| `func_ov002_021220d8` | `trackSceneUnload` | function |  | src/unk_ov002_02120bf4.cpp:412 |
+| `func_ov002_0212233c` | `trackSceneSetLights` | function |  | src/unk_ov002_02120bf4.cpp:390 |
+| `func_ov002_021224f4` | `trackSceneLoad` | function |  | src/unk_ov002_02120bf4.cpp:318 |
+| `func_ov002_02122b50` | `trackSceneGetSurface` | function |  | src/unk_ov002_02120bf4.cpp:294 |
 | `func_ov002_021231bc` | `particleManagerUpdate` | function |  | src/unk_ov002_021231bc.cpp:69 |
-| `func_ov002_021236e0` | `particleSimUpdate` | function |  | src/unk_ov002_021236e0.cpp:84 |
+| `func_ov002_021236e0` | `particleSimUpdate` | function |  | src/unk_ov002_021236e0.cpp:60 |
 | `func_ov002_02123d88` | `editorTestDriveSetPieces` | function |  | src/unk_ov002_02123a88.cpp:247 |
 | `func_ov002_02123db0` | `editorTestDriveSetStart` | function | `puzzleTestDriveSetStart` | src/unk_ov002_02123a88.cpp:232 |
 | `func_ov002_0212437c` | `editorGridFindUndoPiece` | function |  | src/unk_ov002_0212437c.cpp:1058 |
@@ -1784,7 +1784,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `PolledTaskSlots::unk_00` | `PolledTaskSlots::entries` | field |  | src/unk_020fc1b0.h:16 |
 | `PolledTaskSlots::unk_04` | `PolledTaskSlots::prev` | field |  | src/unk_020fc1b0.h:17 |
 | `PolledTaskSlots::unk_08` | `PolledTaskSlots::next` | field |  | src/unk_020fc1b0.h:18 |
-| `PuzzleMode` | `TrackEditor` | type |  | src/unk_020986dc.cpp:632 |
+| `PuzzleMode` | `TrackEditor` | type |  | src/unk_020986dc.cpp:585 |
 | `PuzzleTestDrive` | `EditorTestDrive` (the name `PuzzleTestDrive` was this one's, then passed to `Unk_020b1410`: `PuzzleTestDrive` in src now names that one; see Old names that are also current names) | type |  | src/unk_ov002_0212426c.h:20 |
 | `puzzleTestDriveSetStart` | `editorTestDriveSetStart` | function |  | src/unk_ov002_02123a88.cpp:232 |
 | `PuzzleTestResultScreen` | `EditorTestResultScreen` | type |  | src/unk_020bdbf0.cpp:292 |
@@ -1800,7 +1800,6 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_01fff43c_Players::unk_34` | `PlayerManagerView::localPlayerIndex` | field |  | src/unk_01fff43c.cpp:22 |
 | `Unk_01fff43c_Target` | `CameraTargetView` | type |  | src/unk_01fff43c.cpp:38 |
 | `Unk_01fff43c_Target::unk_24` | `CameraTargetView::position` | field |  | src/unk_01fff43c.cpp:40 |
-| `Unk_01fff43c_Vec` | `LocalPlayerVec` | type |  | src/unk_01fff43c.cpp:141 |
 | `Unk_01fffa74_58` | `RaceStateView` | type |  | src/unk_01fffa74.cpp:22 |
 | `Unk_01fffa74_58::unk_40` | `RaceStateView::checkpointsPassed` | field |  | src/unk_01fffa74.cpp:36 |
 | `Unk_01fffa74_58::vf11` | `RaceStateView::canRestart` | method |  | src/unk_01fffa74.cpp:34 |
@@ -2059,7 +2058,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020538ec::unk_58` | `Camera::fov` | field |  | src/unk_0203df5c.h:34 |
 | `Unk_020538ec::unk_5C` | `Camera::fovSin` | field |  | src/unk_0203df5c.h:35 |
 | `Unk_020538ec::unk_60` | `Camera::fovCos` | field |  | src/unk_0203df5c.h:36 |
-| `Unk_02053a78` | `LuaRef` | type |  | src/unk_02053a78.h:26 |
+| `Unk_02053a78` | `LuaRef` | type |  | src/unk_02053a78.h:18 |
 | `Unk_02053ab0_Arg` | `LuaChunkView` | type |  | src/unk_02060598.h:20 |
 | `Unk_02053ab0_Arg::unk_04` | `LuaChunkView::name` | field |  | src/unk_02060598.h:22 |
 | `Unk_02053ab0_Arg::unk_14` | `LuaChunkView::data` | field |  | src/unk_02060598.h:24 |
@@ -2101,22 +2100,21 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_02057d90::unk_1C` | `Layer::viewportX2` | field |  | src/unk_0203df5c.h:54 |
 | `Unk_02057d90::unk_20` | `Layer::viewportY2` | field |  | src/unk_0203df5c.h:55 |
 | `Unk_02057d90::unk_28` | `Layer::camera` | field |  | src/unk_0203df5c.h:57 |
-| `Unk_020598f8` | `PvsData` | type |  | src/unk_020598f8.h:65 |
-| `Unk_020598f8::unk_14` | `PvsData::viewVolumes` | field |  | src/unk_020598f8.h:66 |
-| `Unk_020598f8::unk_20` | `PvsData::modelNames` | field |  | src/unk_020598f8.h:67 |
-| `Unk_020598f8::unk_2C` | `PvsData::visible` | field |  | src/unk_020598f8.h:68 |
-| `Unk_020598f8::unk_38` | `PvsData::lastVisible` | field |  | src/unk_020598f8.h:69 |
-| `Unk_020598f8::unk_5C` | `PvsData::textureBatch` | field |  | src/unk_020598f8.h:72 |
-| `Unk_020598f8::unk_6C` | `PvsData::hasTextureBatch` | field |  | src/unk_020598f8.h:74 |
-| `Unk_020598f8_Mtx` | `PvsMatrix` | type |  | src/unk_020598f8.h:42 |
-| `Unk_020598f8_Mtx::unk_00` | `PvsMatrix::mtx` | field |  | src/unk_020598f8.h:43 |
+| `Unk_020598f8` | `PvsData` | type |  | src/unk_020598f8.h:44 |
+| `Unk_020598f8::unk_14` | `PvsData::viewVolumes` | field |  | src/unk_020598f8.h:45 |
+| `Unk_020598f8::unk_20` | `PvsData::modelNames` | field |  | src/unk_020598f8.h:46 |
+| `Unk_020598f8::unk_2C` | `PvsData::visible` | field |  | src/unk_020598f8.h:47 |
+| `Unk_020598f8::unk_38` | `PvsData::lastVisible` | field |  | src/unk_020598f8.h:48 |
+| `Unk_020598f8::unk_5C` | `PvsData::textureBatch` | field |  | src/unk_020598f8.h:51 |
+| `Unk_020598f8::unk_6C` | `PvsData::hasTextureBatch` | field |  | src/unk_020598f8.h:53 |
+| `Unk_020598f8_Mtx` | `PvsMatrix` | type |  | src/unk_020598f8.h:21 |
+| `Unk_020598f8_Mtx::unk_00` | `PvsMatrix::mtx` | field |  | src/unk_020598f8.h:22 |
 | `Unk_020598f8_Plane` | `PvsPlane` | type |  | src/unk_0206fe2c.h:12 |
-| `Unk_020598f8_Set` | `PvsViewVolume` | type |  | src/unk_020598f8.h:53 |
-| `Unk_020598f8_Set::unk_00` | `PvsViewVolume::visible` | field |  | src/unk_020598f8.h:54 |
-| `Unk_020598f8_Set::unk_0C` | `PvsViewVolume::streamed` | field |  | src/unk_020598f8.h:55 |
-| `Unk_020598f8_Set::unk_18` | `PvsViewVolume::planes` | field |  | src/unk_020598f8.h:56 |
-| `Unk_020598f8_Set::unk_78` | `PvsViewVolume::matrix` | field |  | src/unk_020598f8.h:57 |
-| `Unk_020598f8_Vec` | `PvsVector` | type |  | src/unk_020598f8.h:23 |
+| `Unk_020598f8_Set` | `PvsViewVolume` | type |  | src/unk_020598f8.h:32 |
+| `Unk_020598f8_Set::unk_00` | `PvsViewVolume::visible` | field |  | src/unk_020598f8.h:33 |
+| `Unk_020598f8_Set::unk_0C` | `PvsViewVolume::streamed` | field |  | src/unk_020598f8.h:34 |
+| `Unk_020598f8_Set::unk_18` | `PvsViewVolume::planes` | field |  | src/unk_020598f8.h:35 |
+| `Unk_020598f8_Set::unk_78` | `PvsViewVolume::matrix` | field |  | src/unk_020598f8.h:36 |
 | `Unk_0205c594` | `XmlCursor` | type |  | src/unk_020de370.h:49 |
 | `Unk_0205c594::unk_00` | `XmlCursor::start` | field |  | src/unk_020de370.h:50 |
 | `Unk_0205c594::unk_04` | `XmlCursor::pos` | field |  | src/unk_020de370.h:51 |
@@ -2137,18 +2135,17 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_0205d3d4::unk_04` | `MersenneTwister::seeded` | field |  | src/unk_0205d1ac.h:16 |
 | `Unk_0205d3d4::unk_08` | `MersenneTwister::nextWord` | field |  | src/unk_0205d1ac.h:17 |
 | `Unk_0205d3d4::unk_0C` | `MersenneTwister::words` | field |  | src/unk_0205d1ac.h:18 |
-| `Unk_0205d438_Hit` | `CollisionHit` | type |  | src/unk_0205d438.h:47 |
-| `Unk_0205d438_Hit::unk_00` | `CollisionHit::distance` | field |  | src/unk_0205d438.h:48 |
-| `Unk_0205d438_Hit::unk_04` | `CollisionHit::depth` | field |  | src/unk_0205d438.h:49 |
-| `Unk_0205d438_Hit::unk_08` | `CollisionHit::point` | field |  | src/unk_0205d438.h:50 |
-| `Unk_0205d438_Hit::unk_14` | `CollisionHit::normal` | field |  | src/unk_0205d438.h:51 |
-| `Unk_0205d438_Hit::unk_20` | `CollisionHit::surface` | field |  | src/unk_0205d438.h:52 |
-| `Unk_0205d438_Hit::unk_24` | `CollisionHit::shape` | field |  | src/unk_0205d438.h:54 |
-| `Unk_0205d438_Seg` | `CollisionSegment` | type |  | src/unk_0205d438.h:39 |
-| `Unk_0205d438_Seg::unk_00` | `CollisionSegment::start` | field |  | src/unk_0205d438.h:40 |
-| `Unk_0205d438_Seg::unk_0C` | `CollisionSegment::dir` | field |  | src/unk_0205d438.h:41 |
-| `Unk_0205d438_Seg::unk_18` | `CollisionSegment::length` | field |  | src/unk_0205d438.h:42 |
-| `Unk_0205d438_Vec` | `CollisionVec` | type |  | src/unk_0205d438.h:22 |
+| `Unk_0205d438_Hit` | `CollisionHit` | type |  | src/unk_0205d438.h:35 |
+| `Unk_0205d438_Hit::unk_00` | `CollisionHit::distance` | field |  | src/unk_0205d438.h:36 |
+| `Unk_0205d438_Hit::unk_04` | `CollisionHit::depth` | field |  | src/unk_0205d438.h:37 |
+| `Unk_0205d438_Hit::unk_08` | `CollisionHit::point` | field |  | src/unk_0205d438.h:38 |
+| `Unk_0205d438_Hit::unk_14` | `CollisionHit::normal` | field |  | src/unk_0205d438.h:39 |
+| `Unk_0205d438_Hit::unk_20` | `CollisionHit::surface` | field |  | src/unk_0205d438.h:40 |
+| `Unk_0205d438_Hit::unk_24` | `CollisionHit::shape` | field |  | src/unk_0205d438.h:42 |
+| `Unk_0205d438_Seg` | `CollisionSegment` | type |  | src/unk_0205d438.h:27 |
+| `Unk_0205d438_Seg::unk_00` | `CollisionSegment::start` | field |  | src/unk_0205d438.h:28 |
+| `Unk_0205d438_Seg::unk_0C` | `CollisionSegment::dir` | field |  | src/unk_0205d438.h:29 |
+| `Unk_0205d438_Seg::unk_18` | `CollisionSegment::length` | field |  | src/unk_0205d438.h:30 |
 | `Unk_02060598_Obj` | `LuaScript` | type |  | src/unk_02060598.h:40 |
 | `Unk_02060598_Obj::unk_0C` | `LuaScript::ownsState` | field |  | src/unk_02060598.h:42 |
 | `Unk_02060598_Ptr` | `LuaScriptPtr` | type |  | src/unk_02060a0c.h:11 |
@@ -2164,22 +2161,21 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_02060e30_Seq` | `SeqArcSeqInfo` | type |  | src/unk_020ded30.h:24 |
 | `Unk_02060e30_SeqArc` | `SeqArcFile` | type |  | src/unk_027e050c.h:81 |
 | `Unk_02060e30_SeqArcSeq` | `SeqArcFileSeq` | type |  | src/unk_027e050c.h:74 |
-| `Unk_02063748_E` | `WorldSound` | type |  | src/unk_02063748.cpp:60 |
-| `Unk_02063748_E::unk_08` | `WorldSound::position` | field |  | src/unk_02063748.cpp:63 |
-| `Unk_02063748_E::unk_14` | `WorldSound::name` | field |  | src/unk_02063748.cpp:64 |
-| `Unk_02063748_E::unk_18` | `WorldSound::minDistance` | field |  | src/unk_02063748.cpp:65 |
-| `Unk_02063748_E::unk_1C` | `WorldSound::maxDistance` | field |  | src/unk_02063748.cpp:66 |
-| `Unk_02063748_E::unk_20` | `WorldSound::falloff` | field |  | src/unk_02063748.cpp:67 |
-| `Unk_02063748_E::unk_24` | `WorldSound::handle` | field |  | src/unk_02063748.cpp:68 |
-| `Unk_02063748_E::unk_28` | `WorldSound::id` | field |  | src/unk_02063748.cpp:69 |
-| `Unk_02063748_E::unk_2D` | `WorldSound::volume` | field |  | src/unk_02063748.cpp:73 |
-| `Unk_02063748_E::unk_2E` | `WorldSound::heardVolume` | field |  | src/unk_02063748.cpp:74 |
-| `Unk_02063748_E::unk_2F` | `WorldSound::pan` | field |  | src/unk_02063748.cpp:75 |
-| `Unk_02063748_E::unk_30` | `WorldSound::waveIndex` | field |  | src/unk_02063748.cpp:76 |
-| `Unk_02063748_E::unk_2C_0` | `WorldSound::loop` | field |  | src/unk_02063748.cpp:70 |
-| `Unk_02063748_E::unk_2C_2` | `WorldSound::isWave` | field |  | src/unk_02063748.cpp:72 |
-| `Unk_02063748_Id` | `WorldSoundId` | type |  | src/unk_02063748.cpp:41 |
-| `Unk_02063748_Vec` | `WorldSoundPos` | type |  | src/unk_02063748.cpp:51 |
+| `Unk_02063748_E` | `WorldSound` | type |  | src/unk_02063748.cpp:52 |
+| `Unk_02063748_E::unk_08` | `WorldSound::position` | field |  | src/unk_02063748.cpp:55 |
+| `Unk_02063748_E::unk_14` | `WorldSound::name` | field |  | src/unk_02063748.cpp:56 |
+| `Unk_02063748_E::unk_18` | `WorldSound::minDistance` | field |  | src/unk_02063748.cpp:57 |
+| `Unk_02063748_E::unk_1C` | `WorldSound::maxDistance` | field |  | src/unk_02063748.cpp:58 |
+| `Unk_02063748_E::unk_20` | `WorldSound::falloff` | field |  | src/unk_02063748.cpp:59 |
+| `Unk_02063748_E::unk_24` | `WorldSound::handle` | field |  | src/unk_02063748.cpp:60 |
+| `Unk_02063748_E::unk_28` | `WorldSound::id` | field |  | src/unk_02063748.cpp:61 |
+| `Unk_02063748_E::unk_2D` | `WorldSound::volume` | field |  | src/unk_02063748.cpp:65 |
+| `Unk_02063748_E::unk_2E` | `WorldSound::heardVolume` | field |  | src/unk_02063748.cpp:66 |
+| `Unk_02063748_E::unk_2F` | `WorldSound::pan` | field |  | src/unk_02063748.cpp:67 |
+| `Unk_02063748_E::unk_30` | `WorldSound::waveIndex` | field |  | src/unk_02063748.cpp:68 |
+| `Unk_02063748_E::unk_2C_0` | `WorldSound::loop` | field |  | src/unk_02063748.cpp:62 |
+| `Unk_02063748_E::unk_2C_2` | `WorldSound::isWave` | field |  | src/unk_02063748.cpp:64 |
+| `Unk_02063748_Id` | `WorldSoundId` | type |  | src/unk_02063748.cpp:42 |
 | `Unk_0206472c_Arr` | `MessageQueueArrays` | type |  | src/unk_0206472c.cpp:38 |
 | `Unk_0206472c_Arr::unk_00` | `MessageQueueArrays::entries` | field |  | src/unk_0206472c.cpp:39 |
 | `Unk_0206472c_Arr::unk_04` | `MessageQueueArrays::prev` | field |  | src/unk_0206472c.cpp:40 |
@@ -2255,10 +2251,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_0206e6c4_58::unk_00` | `TrimeshQueuedHit::triangle` | field |  | src/unk_0205e334.h:37 |
 | `Unk_0206e6c4_58::unk_04` | `TrimeshQueuedHit::hit` | field |  | src/unk_0205e334.h:38 |
 | `Unk_0206e6c4_58::unk_2C` | `TrimeshQueuedHit::hitOut` | field |  | src/unk_0205e334.h:39 |
-| `Unk_020704ec_Result` | `LuaVec3` | type |  | src/unk_02053a78.h:14 |
-| `Unk_020704ec_Result::unk_00` | `LuaVec3::x` | field |  | src/unk_02053a78.h:15 |
-| `Unk_020704ec_Result::unk_04` | `LuaVec3::y` | field |  | src/unk_02053a78.h:16 |
-| `Unk_020704ec_Result::unk_08` | `LuaVec3::z` | field |  | src/unk_02053a78.h:17 |
+| `Unk_020704ec_Result` | `FxVec3` | type |  | src/unk_020567e0.h:37 |
 | `Unk_02070894` | `Visual2dSprite` | type |  | src/unk_02070894.h:24 |
 | `Unk_02070894::getUnk0C` | `Visual2dSprite::getContext` | method |  | src/unk_02070894.h:77 |
 | `Unk_02070894::getUnk4A` | `Visual2dSprite::getDepth` | method |  | src/unk_02070894.h:63 |
@@ -2348,7 +2341,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020738a0_Src::unk_1C` | `VisualShader::paintModelName` | field |  | src/unk_02071d9c.cpp:229 |
 | `Unk_020738a0_Src::unk_20` | `VisualShader::paletteVariant` | field |  | src/unk_02071d9c.cpp:230 |
 | `Unk_020738a0_Src::unk_24` | `VisualShader::paletteVram` | field |  | src/unk_02071d9c.cpp:231 |
-| `Unk_020738a0_Vec` | `FxVec3` | type |  | src/unk_020567e0.h:30 |
+| `Unk_020738a0_Vec` | `FxVec3` | type |  | src/unk_020567e0.h:37 |
 | `Unk_02075508_Arr50` | `FileLoadRequestSlots` | type |  | src/unk_020f5720.h:126 |
 | `Unk_02075508_Arr50::unk_00` | `FileLoadRequestSlots::entries` | field |  | src/unk_020f5720.h:127 |
 | `Unk_02075508_Arr50::unk_04` | `FileLoadRequestSlots::prev` | field |  | src/unk_020f5720.h:128 |
@@ -2420,10 +2413,9 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_0207841c::unk_108` | `PaletteSlots::paletteMemory` | field |  | src/unk_0207841c.h:26 |
 | `Unk_0207841c::unk_110` | `PaletteSlots::allTaken` | field |  | src/unk_0207841c.h:28 |
 | `Unk_0207841c_E` | `PaletteSlot` | type |  | src/unk_0207841c.h:19 |
-| `Unk_02079064_Plane` | `CollidePlane` | type |  | src/unk_02079064.cpp:30 |
-| `Unk_02079064_Poly` | `ClipPolygon` | type |  | src/unk_02079064.cpp:44 |
-| `Unk_02079064_Tri` | `CollideTriangle` | type |  | src/unk_02079064.cpp:39 |
-| `Unk_02079064_Vec` | `CollideVec` | type |  | src/unk_02079064.cpp:19 |
+| `Unk_02079064_Plane` | `CollidePlane` | type |  | src/unk_02079064.cpp:21 |
+| `Unk_02079064_Poly` | `ClipPolygon` | type |  | src/unk_02079064.cpp:35 |
+| `Unk_02079064_Tri` | `CollideTriangle` | type |  | src/unk_02079064.cpp:30 |
 | `Unk_0207a1c8` | `SpritePaletteView` | type |  | src/unk_02046e5c.h:464 |
 | `Unk_0207a1c8::unk_14` | `SpritePaletteView::paletteData` | field |  | src/unk_02046e5c.h:466 |
 | `Unk_0207a648` | `ObjVramAllocator` | type |  | src/unk_0207a648.h:11 |
@@ -2435,13 +2427,13 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_0207a8fc::unk_18` | `Mutex::initialized` | field |  | src/unk_0207a8fc.h:12 |
 | `Unk_0207a984` | `Thread` | type |  | src/unk_0207a984.h:11 |
 | `Unk_0207a984::unk_1C04` | `Thread::priority` | field |  | src/unk_0207a984.h:13 |
-| `Unk_0207acdc_Plane` | `ClipPlane` | type |  | src/unk_0207acdc.cpp:27 |
-| `Unk_0207acdc_Poly` | `ClipPolygon` | type |  | src/unk_0207acdc.cpp:21 |
-| `Unk_0207aed0_Vec` | `GeometryVec` | type |  | src/unk_0207acdc.cpp:163 |
-| `Unk_0207b86c_Box` | `OrientedBox` | type |  | src/unk_0207acdc.cpp:14 |
-| `Unk_0207b86c_Box::unk_00` | `OrientedBox::center` | field |  | src/unk_0207acdc.cpp:15 |
-| `Unk_0207b86c_Box::unk_0C` | `OrientedBox::halfSize` | field |  | src/unk_0207acdc.cpp:16 |
-| `Unk_0207b86c_Box::unk_18` | `OrientedBox::axes` | field |  | src/unk_0207acdc.cpp:17 |
+| `Unk_0207acdc_Plane` | `ClipPlane` | type |  | src/unk_0207acdc.cpp:28 |
+| `Unk_0207acdc_Poly` | `ClipPolygon` | type |  | src/unk_0207acdc.cpp:22 |
+| `Unk_0207aed0_Vec` | `GeometryVec` | type |  | src/unk_0207acdc.cpp:168 |
+| `Unk_0207b86c_Box` | `OrientedBox` | type |  | src/unk_0207acdc.cpp:15 |
+| `Unk_0207b86c_Box::unk_00` | `OrientedBox::center` | field |  | src/unk_0207acdc.cpp:16 |
+| `Unk_0207b86c_Box::unk_0C` | `OrientedBox::halfSize` | field |  | src/unk_0207acdc.cpp:17 |
+| `Unk_0207b86c_Box::unk_18` | `OrientedBox::axes` | field |  | src/unk_0207acdc.cpp:18 |
 | `Unk_0207d01c_Info` | `MallInfo` | type |  | src/unk_020771d0.cpp:105 |
 | `Unk_02080778` | `Visual2dTileMapContext` | type |  | src/unk_02080778.h:44 |
 | `Unk_02080778::unk_04` | `Visual2dTileMapContext::mapName` | field |  | src/unk_02080778.h:45 |
@@ -2848,52 +2840,52 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020986b8::unk_28` | `SavedTrackTransfer::playerMask` | field |  | src/unk_02098398.cpp:55 |
 | `Unk_020986b8::unk_2C` | `SavedTrackTransfer::piecesHave` | field |  | src/unk_02098398.cpp:56 |
 | `Unk_020986b8::unk_4C` | `SavedTrackTransfer::everyoneHas` | field |  | src/unk_02098398.cpp:57 |
-| `Unk_02098704_Name` | `AuthorName` | type |  | src/unk_020986dc.cpp:317 |
-| `Unk_02098704_Rec` | `ProfileView` | type |  | src/unk_020986dc.cpp:306 |
-| `Unk_02098704_Rec::unk_0C` | `ProfileView::rightHanded` | field |  | src/unk_020986dc.cpp:308 |
-| `Unk_02098704_Rec::unk_14` | `ProfileView::cameras` | field |  | src/unk_020986dc.cpp:310 |
-| `Unk_02098704_Rec::unk_2D` | `ProfileView::name` | field |  | src/unk_020986dc.cpp:312 |
-| `Unk_0209d25c` | `TrackEditor` | type | `PuzzleMode` | src/unk_020986dc.cpp:632 |
-| `Unk_0209d25c::lKeyMode` | `TrackEditor::shoulderKeyMode` | field |  | src/unk_020986dc.cpp:653 |
-| `Unk_0209d25c::unk_54` | `TrackEditor::testDrive` | field |  | src/unk_020986dc.cpp:636 |
-| `Unk_0209d25c::unk_58` | `TrackEditor::roadPainter` | field |  | src/unk_020986dc.cpp:637 |
-| `Unk_0209d25c::unk_5C` | `TrackEditor::zoom` | field |  | src/unk_020986dc.cpp:638 |
-| `Unk_0209d25c::unk_60` | `TrackEditor::cursorHeight` | field |  | src/unk_020986dc.cpp:639 |
-| `Unk_0209d25c::unk_64` | `TrackEditor::cameraYaw` | field |  | src/unk_020986dc.cpp:640 |
-| `Unk_0209d25c::unk_68` | `TrackEditor::cameraPitch` | field |  | src/unk_020986dc.cpp:641 |
-| `Unk_0209d25c::unk_6C` | `TrackEditor::testDriveCamera` | field |  | src/unk_020986dc.cpp:642 |
-| `Unk_0209d25c::unk_70` | `TrackEditor::cameraTarget` | field |  | src/unk_020986dc.cpp:643 |
-| `Unk_0209d25c::unk_88` | `TrackEditor::lastTouchX` | field |  | src/unk_020986dc.cpp:645 |
-| `Unk_0209d25c::unk_8C` | `TrackEditor::lastTouchY` | field |  | src/unk_020986dc.cpp:646 |
-| `Unk_0209d25c::unk_90` | `TrackEditor::forward` | field |  | src/unk_020986dc.cpp:647 |
-| `Unk_0209d25c::unk_9C` | `TrackEditor::cursor` | field |  | src/unk_020986dc.cpp:648 |
-| `Unk_0209d25c::unk_A8` | `TrackEditor::editMode` | field |  | src/unk_020986dc.cpp:649 (+1) |
-| `Unk_0209d25c::unk_AC` | `TrackEditor::savedCamera` | field |  | src/unk_020986dc.cpp:650 |
-| `Unk_0209d25c::unk_DC` | `TrackEditor::gridShown` | field |  | src/unk_020986dc.cpp:651 |
-| `Unk_0209d25c::unk_E0` | `TrackEditor::shoulderKeyMode` | field | `lKeyMode` | src/unk_020986dc.cpp:653 |
-| `Unk_0209d25c::unk_E4` | `TrackEditor::isPuzzle` | field |  | src/unk_020986dc.cpp:654 |
-| `Unk_0209d25c::unk_E5` | `TrackEditor::testDriving` | field |  | src/unk_020986dc.cpp:655 |
-| `Unk_0209d25c::unk_E6` | `TrackEditor::endTestDrive` | field |  | src/unk_020986dc.cpp:656 |
-| `Unk_0209d25c::unk_E7` | `TrackEditor::placingTestStart` | field |  | src/unk_020986dc.cpp:657 (+1) |
-| `Unk_0209d25c::unk_E8` | `TrackEditor::dragging` | field |  | src/unk_020986dc.cpp:658 |
-| `Unk_0209d25c::unk_EC` | `TrackEditor::grabOffset` | field |  | src/unk_020986dc.cpp:659 |
-| `Unk_0209d25c::unk_F8` | `TrackEditor::quitAfterSave` | field |  | src/unk_020986dc.cpp:660 |
-| `Unk_0209d25c::unk_F9` | `TrackEditor::loadAfterSave` | field |  | src/unk_020986dc.cpp:661 |
-| `Unk_0209d25c::unk_FA` | `TrackEditor::fading` | field |  | src/unk_020986dc.cpp:662 |
-| `Unk_0209d25c::unk_FB` | `TrackEditor::hideTop` | field |  | src/unk_020986dc.cpp:663 |
-| `Unk_0209d25c::unk_FC` | `TrackEditor::hideBottom` | field |  | src/unk_020986dc.cpp:664 |
-| `Unk_0209d25c::unk_100` | `TrackEditor::nextState` | field |  | src/unk_020986dc.cpp:665 |
-| `Unk_0209d25c::unk_104` | `TrackEditor::newPiece` | field |  | src/unk_020986dc.cpp:666 (+1) |
-| `Unk_0209d25c::unk_108` | `TrackEditor::selectedPiece` | field |  | src/unk_020986dc.cpp:667 (+1) |
-| `Unk_0209d25c::unk_10C` | `TrackEditor::hoverPiece` | field |  | src/unk_020986dc.cpp:668 |
-| `Unk_0209d25c::unk_110` | `TrackEditor::selectedFromPos` | field |  | src/unk_020986dc.cpp:669 |
-| `Unk_0209d25c::unk_11C` | `TrackEditor::selectedFromRot` | field |  | src/unk_020986dc.cpp:670 |
-| `Unk_0209d25c::unk_11E` | `TrackEditor::controlScheme` | field |  | src/unk_020986dc.cpp:672 |
-| `Unk_0209d25c::unk_11F` | `TrackEditor::wasTouching` | field |  | src/unk_020986dc.cpp:673 |
-| `Unk_0209d25c::unk_120` | `TrackEditor::moveSoundTimer` | field |  | src/unk_020986dc.cpp:674 |
-| `Unk_0209d25c::unk_124` | `TrackEditor::modified` | field |  | src/unk_020986dc.cpp:675 |
-| `Unk_0209d25c::unk_128` | `TrackEditor::gridOverlay` | field |  | src/unk_020986dc.cpp:676 |
-| `Unk_0209d25c::unk_12C` | `TrackEditor::overlayParticle` | field |  | src/unk_020986dc.cpp:677 |
+| `Unk_02098704_Name` | `AuthorName` | type |  | src/unk_020986dc.cpp:270 |
+| `Unk_02098704_Rec` | `ProfileView` | type |  | src/unk_020986dc.cpp:259 |
+| `Unk_02098704_Rec::unk_0C` | `ProfileView::rightHanded` | field |  | src/unk_020986dc.cpp:261 |
+| `Unk_02098704_Rec::unk_14` | `ProfileView::cameras` | field |  | src/unk_020986dc.cpp:263 |
+| `Unk_02098704_Rec::unk_2D` | `ProfileView::name` | field |  | src/unk_020986dc.cpp:265 |
+| `Unk_0209d25c` | `TrackEditor` | type | `PuzzleMode` | src/unk_020986dc.cpp:585 |
+| `Unk_0209d25c::lKeyMode` | `TrackEditor::shoulderKeyMode` | field |  | src/unk_020986dc.cpp:606 |
+| `Unk_0209d25c::unk_54` | `TrackEditor::testDrive` | field |  | src/unk_020986dc.cpp:589 |
+| `Unk_0209d25c::unk_58` | `TrackEditor::roadPainter` | field |  | src/unk_020986dc.cpp:590 |
+| `Unk_0209d25c::unk_5C` | `TrackEditor::zoom` | field |  | src/unk_020986dc.cpp:591 |
+| `Unk_0209d25c::unk_60` | `TrackEditor::cursorHeight` | field |  | src/unk_020986dc.cpp:592 |
+| `Unk_0209d25c::unk_64` | `TrackEditor::cameraYaw` | field |  | src/unk_020986dc.cpp:593 |
+| `Unk_0209d25c::unk_68` | `TrackEditor::cameraPitch` | field |  | src/unk_020986dc.cpp:594 |
+| `Unk_0209d25c::unk_6C` | `TrackEditor::testDriveCamera` | field |  | src/unk_020986dc.cpp:595 |
+| `Unk_0209d25c::unk_70` | `TrackEditor::cameraTarget` | field |  | src/unk_020986dc.cpp:596 |
+| `Unk_0209d25c::unk_88` | `TrackEditor::lastTouchX` | field |  | src/unk_020986dc.cpp:598 |
+| `Unk_0209d25c::unk_8C` | `TrackEditor::lastTouchY` | field |  | src/unk_020986dc.cpp:599 |
+| `Unk_0209d25c::unk_90` | `TrackEditor::forward` | field |  | src/unk_020986dc.cpp:600 |
+| `Unk_0209d25c::unk_9C` | `TrackEditor::cursor` | field |  | src/unk_020986dc.cpp:601 |
+| `Unk_0209d25c::unk_A8` | `TrackEditor::editMode` | field |  | src/unk_020986dc.cpp:602 (+1) |
+| `Unk_0209d25c::unk_AC` | `TrackEditor::savedCamera` | field |  | src/unk_020986dc.cpp:603 |
+| `Unk_0209d25c::unk_DC` | `TrackEditor::gridShown` | field |  | src/unk_020986dc.cpp:604 |
+| `Unk_0209d25c::unk_E0` | `TrackEditor::shoulderKeyMode` | field | `lKeyMode` | src/unk_020986dc.cpp:606 |
+| `Unk_0209d25c::unk_E4` | `TrackEditor::isPuzzle` | field |  | src/unk_020986dc.cpp:607 |
+| `Unk_0209d25c::unk_E5` | `TrackEditor::testDriving` | field |  | src/unk_020986dc.cpp:608 |
+| `Unk_0209d25c::unk_E6` | `TrackEditor::endTestDrive` | field |  | src/unk_020986dc.cpp:609 |
+| `Unk_0209d25c::unk_E7` | `TrackEditor::placingTestStart` | field |  | src/unk_020986dc.cpp:610 (+1) |
+| `Unk_0209d25c::unk_E8` | `TrackEditor::dragging` | field |  | src/unk_020986dc.cpp:611 |
+| `Unk_0209d25c::unk_EC` | `TrackEditor::grabOffset` | field |  | src/unk_020986dc.cpp:612 |
+| `Unk_0209d25c::unk_F8` | `TrackEditor::quitAfterSave` | field |  | src/unk_020986dc.cpp:613 |
+| `Unk_0209d25c::unk_F9` | `TrackEditor::loadAfterSave` | field |  | src/unk_020986dc.cpp:614 |
+| `Unk_0209d25c::unk_FA` | `TrackEditor::fading` | field |  | src/unk_020986dc.cpp:615 |
+| `Unk_0209d25c::unk_FB` | `TrackEditor::hideTop` | field |  | src/unk_020986dc.cpp:616 |
+| `Unk_0209d25c::unk_FC` | `TrackEditor::hideBottom` | field |  | src/unk_020986dc.cpp:617 |
+| `Unk_0209d25c::unk_100` | `TrackEditor::nextState` | field |  | src/unk_020986dc.cpp:618 |
+| `Unk_0209d25c::unk_104` | `TrackEditor::newPiece` | field |  | src/unk_020986dc.cpp:619 (+1) |
+| `Unk_0209d25c::unk_108` | `TrackEditor::selectedPiece` | field |  | src/unk_020986dc.cpp:620 (+1) |
+| `Unk_0209d25c::unk_10C` | `TrackEditor::hoverPiece` | field |  | src/unk_020986dc.cpp:621 |
+| `Unk_0209d25c::unk_110` | `TrackEditor::selectedFromPos` | field |  | src/unk_020986dc.cpp:622 |
+| `Unk_0209d25c::unk_11C` | `TrackEditor::selectedFromRot` | field |  | src/unk_020986dc.cpp:623 |
+| `Unk_0209d25c::unk_11E` | `TrackEditor::controlScheme` | field |  | src/unk_020986dc.cpp:625 |
+| `Unk_0209d25c::unk_11F` | `TrackEditor::wasTouching` | field |  | src/unk_020986dc.cpp:626 |
+| `Unk_0209d25c::unk_120` | `TrackEditor::moveSoundTimer` | field |  | src/unk_020986dc.cpp:627 |
+| `Unk_0209d25c::unk_124` | `TrackEditor::modified` | field |  | src/unk_020986dc.cpp:628 |
+| `Unk_0209d25c::unk_128` | `TrackEditor::gridOverlay` | field |  | src/unk_020986dc.cpp:629 |
+| `Unk_0209d25c::unk_12C` | `TrackEditor::overlayParticle` | field |  | src/unk_020986dc.cpp:630 |
 | `Unk_0209d25c_128` | `EditorGridOverlay` | type |  | src/unk_020d1ff8.h:18 |
 | `Unk_0209d25c_128::unk_14` | `EditorGridOverlay::editor` | field |  | src/unk_020d1ff8.h:19 |
 | `Unk_0209d25c_128::unk_18` | `EditorGridOverlay::showBox` | field |  | src/unk_020d1ff8.h:20 |
@@ -2901,24 +2893,24 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_0209d25c_128::unk_1C` | `EditorGridOverlay::boxPos` | field |  | src/unk_020d1ff8.h:23 |
 | `Unk_0209d25c_128::unk_28` | `EditorGridOverlay::alpha` | field |  | src/unk_020d1ff8.h:24 |
 | `Unk_0209d25c_128::unk_2C` | `EditorGridOverlay::alphaRising` | field |  | src/unk_020d1ff8.h:25 |
-| `Unk_0209d25c_54` | `EditorTestDriveView` | type |  | src/unk_020986dc.cpp:324 |
-| `Unk_0209d25c_54::restarted` | `EditorTestDriveView::backToEditor` | field |  | src/unk_020986dc.cpp:325 |
-| `Unk_0209d25c_54::unk_46` | `EditorTestDriveView::backToEditor` | field | `restarted` | src/unk_020986dc.cpp:325 |
-| `Unk_0209d25c_54::unk_59` | `EditorTestDriveView::fullRun` | field |  | src/unk_020986dc.cpp:327 |
+| `Unk_0209d25c_54` | `EditorTestDriveView` | type |  | src/unk_020986dc.cpp:277 |
+| `Unk_0209d25c_54::restarted` | `EditorTestDriveView::backToEditor` | field |  | src/unk_020986dc.cpp:278 |
+| `Unk_0209d25c_54::unk_46` | `EditorTestDriveView::backToEditor` | field | `restarted` | src/unk_020986dc.cpp:278 |
+| `Unk_0209d25c_54::unk_59` | `EditorTestDriveView::fullRun` | field |  | src/unk_020986dc.cpp:280 |
 | `Unk_0209d25c_58` | `RoadPainter` | type |  | src/unk_ov002_0210a6e8.cpp:81 |
-| `Unk_0209d25c_58::unk_00` | `RoadPainter::noPreviousPos` | field |  | src/unk_020986dc.cpp:289 (+1) |
-| `Unk_0209d25c_58::unk_01` | `RoadPainter::changed` | field |  | src/unk_020986dc.cpp:290 (+1) |
-| `Unk_0209d25c_58::unk_02` | `RoadPainter::family` | field |  | src/unk_020986dc.cpp:291 (+1) |
+| `Unk_0209d25c_58::unk_00` | `RoadPainter::noPreviousPos` | field |  | src/unk_020986dc.cpp:242 (+1) |
+| `Unk_0209d25c_58::unk_01` | `RoadPainter::changed` | field |  | src/unk_020986dc.cpp:243 (+1) |
+| `Unk_0209d25c_58::unk_02` | `RoadPainter::family` | field |  | src/unk_020986dc.cpp:244 (+1) |
 | `Unk_0209d25c_58::unk_03` | `RoadPainter::allowedFamilies` | field |  | src/unk_ov002_0210a6e8.cpp:85 |
-| `Unk_0209d25c_94` | `Visual3dView` | type |  | src/unk_020986dc.cpp:360 (+1) |
+| `Unk_0209d25c_94` | `Visual3dView` | type |  | src/unk_020986dc.cpp:313 (+1) |
 | `Unk_0209d25c_94::unk_18` | `Visual3dView::shader` | field |  | src/unk_ov002_02123a88.cpp:67 |
-| `Unk_0209d25c_Dlg` | `QuitQueryView` | type |  | src/unk_020986dc.cpp:350 |
-| `Unk_0209d25c_Dlg::unk_B4` | `QuitQueryView::answer` | field |  | src/unk_020986dc.cpp:352 |
-| `Unk_0209d25c_e598Elem` | `TrackPieceView` | type |  | src/unk_020986dc.cpp:368 (+1) |
-| `Unk_0209d25c_e598Elem::getUnk28` | `TrackPieceView::getPosition` | method |  | src/unk_020986dc.cpp:375 |
-| `Unk_0209d25c_e598Elem::unk_28` | `TrackPieceView::position` | field |  | src/unk_020986dc.cpp:370 |
-| `Unk_0209d25c_e598Elem::unk_94` | `TrackPieceView::model` | field |  | src/unk_020986dc.cpp:372 |
-| `Unk_0209d25c_Vec` | `TrackEditorVec` | type |  | src/unk_020986dc.cpp:47 |
+| `Unk_0209d25c_Dlg` | `QuitQueryView` | type |  | src/unk_020986dc.cpp:303 |
+| `Unk_0209d25c_Dlg::unk_B4` | `QuitQueryView::answer` | field |  | src/unk_020986dc.cpp:305 |
+| `Unk_0209d25c_e598Elem` | `TrackPieceView` | type |  | src/unk_020986dc.cpp:321 (+1) |
+| `Unk_0209d25c_e598Elem::getUnk28` | `TrackPieceView::getPosition` | method |  | src/unk_020986dc.cpp:328 |
+| `Unk_0209d25c_e598Elem::unk_28` | `TrackPieceView::position` | field |  | src/unk_020986dc.cpp:323 |
+| `Unk_0209d25c_e598Elem::unk_94` | `TrackPieceView::model` | field |  | src/unk_020986dc.cpp:325 |
+| `Unk_0209d25c_Vec` | `FxVec3` | type |  | src/unk_020567e0.h:37 |
 | `Unk_0209d574::unk_04` | `Unk_0209d574::index` | field |  | src/unk_02091d48.cpp:38 |
 | `Unk_0209e1e4_Car` | `PlayerCarWheelsView` | type |  | src/unk_0209e1e4.cpp:41 |
 | `Unk_0209e1e4_Car::unk_244` | `PlayerCarWheelsView::wheelCompression` | field |  | src/unk_0209e1e4.cpp:43 |
@@ -3241,26 +3233,26 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020aac9c` | `CheckpointTriggerPart` | type |  | src/unk_020aac48.cpp:25 |
 | `Unk_020aac9c::unk_00` | `CheckpointTriggerPart::pieceIndex` | field |  | src/unk_020aac48.cpp:26 |
 | `Unk_020aac9c::unk_04` | `CheckpointTriggerPart::armed` | field |  | src/unk_020aac48.cpp:27 |
-| `Unk_020abae4` | `Chase1Camera` | type |  | src/unk_020aacb0.cpp:56 |
-| `Unk_020abae4::unk_68` | `Chase1Camera::initialized` | field |  | src/unk_020aacb0.cpp:57 |
-| `Unk_020abae4::unk_74` | `Chase1Camera::forwardDir` | field |  | src/unk_020aacb0.cpp:60 |
-| `Unk_020abae4::unk_80` | `Chase1Camera::upDir` | field |  | src/unk_020aacb0.cpp:61 |
-| `Unk_020abae4::unk_8C` | `Chase1Camera::currentDistance` | field |  | src/unk_020aacb0.cpp:62 |
-| `Unk_020abae4::unk_90` | `Chase1Camera::reverseSwing` | field |  | src/unk_020aacb0.cpp:63 |
-| `Unk_020abae4::unk_B4` | `Chase1Camera::upsideDownDistance` | field |  | src/unk_020aacb0.cpp:72 |
-| `Unk_020abae4::unk_B8` | `Chase1Camera::liftHeight` | field |  | src/unk_020aacb0.cpp:73 |
-| `Unk_020abae4::unk_BC` | `Chase1Camera::airFrames` | field |  | src/unk_020aacb0.cpp:74 |
-| `Unk_020abae4::unk_C0` | `Chase1Camera::reverseFrames` | field |  | src/unk_020aacb0.cpp:75 |
-| `Unk_020abae4::unk_C4` | `Chase1Camera::reversing` | field |  | src/unk_020aacb0.cpp:76 |
-| `Unk_020ac75c` | `Chase2Camera` | type |  | src/unk_020abbc8.cpp:58 |
-| `Unk_020ac75c::unk_68` | `Chase2Camera::initialized` | field |  | src/unk_020abbc8.cpp:59 |
-| `Unk_020ac75c::unk_74` | `Chase2Camera::forwardDir` | field |  | src/unk_020abbc8.cpp:62 |
-| `Unk_020ac75c::unk_80` | `Chase2Camera::currentDistance` | field |  | src/unk_020abbc8.cpp:63 |
-| `Unk_020ac75c::unk_84` | `Chase2Camera::reverseSwing` | field |  | src/unk_020abbc8.cpp:64 |
-| `Unk_020ac75c::unk_A0` | `Chase2Camera::liftHeight` | field |  | src/unk_020abbc8.cpp:71 |
-| `Unk_020ac75c::unk_A4` | `Chase2Camera::airFrames` | field |  | src/unk_020abbc8.cpp:72 |
-| `Unk_020ac75c::unk_A8` | `Chase2Camera::reverseFrames` | field |  | src/unk_020abbc8.cpp:73 |
-| `Unk_020ac75c::unk_AC` | `Chase2Camera::reversing` | field |  | src/unk_020abbc8.cpp:74 |
+| `Unk_020abae4` | `Chase1Camera` | type |  | src/unk_020aacb0.cpp:48 |
+| `Unk_020abae4::unk_68` | `Chase1Camera::initialized` | field |  | src/unk_020aacb0.cpp:49 |
+| `Unk_020abae4::unk_74` | `Chase1Camera::forwardDir` | field |  | src/unk_020aacb0.cpp:52 |
+| `Unk_020abae4::unk_80` | `Chase1Camera::upDir` | field |  | src/unk_020aacb0.cpp:53 |
+| `Unk_020abae4::unk_8C` | `Chase1Camera::currentDistance` | field |  | src/unk_020aacb0.cpp:54 |
+| `Unk_020abae4::unk_90` | `Chase1Camera::reverseSwing` | field |  | src/unk_020aacb0.cpp:55 |
+| `Unk_020abae4::unk_B4` | `Chase1Camera::upsideDownDistance` | field |  | src/unk_020aacb0.cpp:64 |
+| `Unk_020abae4::unk_B8` | `Chase1Camera::liftHeight` | field |  | src/unk_020aacb0.cpp:65 |
+| `Unk_020abae4::unk_BC` | `Chase1Camera::airFrames` | field |  | src/unk_020aacb0.cpp:66 |
+| `Unk_020abae4::unk_C0` | `Chase1Camera::reverseFrames` | field |  | src/unk_020aacb0.cpp:67 |
+| `Unk_020abae4::unk_C4` | `Chase1Camera::reversing` | field |  | src/unk_020aacb0.cpp:68 |
+| `Unk_020ac75c` | `Chase2Camera` | type |  | src/unk_020abbc8.cpp:50 |
+| `Unk_020ac75c::unk_68` | `Chase2Camera::initialized` | field |  | src/unk_020abbc8.cpp:51 |
+| `Unk_020ac75c::unk_74` | `Chase2Camera::forwardDir` | field |  | src/unk_020abbc8.cpp:54 |
+| `Unk_020ac75c::unk_80` | `Chase2Camera::currentDistance` | field |  | src/unk_020abbc8.cpp:55 |
+| `Unk_020ac75c::unk_84` | `Chase2Camera::reverseSwing` | field |  | src/unk_020abbc8.cpp:56 |
+| `Unk_020ac75c::unk_A0` | `Chase2Camera::liftHeight` | field |  | src/unk_020abbc8.cpp:63 |
+| `Unk_020ac75c::unk_A4` | `Chase2Camera::airFrames` | field |  | src/unk_020abbc8.cpp:64 |
+| `Unk_020ac75c::unk_A8` | `Chase2Camera::reverseFrames` | field |  | src/unk_020abbc8.cpp:65 |
+| `Unk_020ac75c::unk_AC` | `Chase2Camera::reversing` | field |  | src/unk_020abbc8.cpp:66 |
 | `Unk_020aca90` | `OnScreenKeyboard` | type |  | src/unk_020b00e8.cpp:69 |
 | `Unk_020aca90::unk_94` | `OnScreenKeyboard::keyTexts` | field |  | src/unk_020b00e8.cpp:70 |
 | `Unk_020aca90::unk_138` | `OnScreenKeyboard::accentKeyText` | field |  | src/unk_020b00e8.cpp:71 |
@@ -3946,34 +3938,34 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020de71c::vf0` | `BackupDevice::read` | method |  | src/unk_0205cc9c.cpp:65 |
 | `Unk_020de71c::vf1` | `BackupDevice::write` | method |  | src/unk_0205cc9c.cpp:66 |
 | `Unk_020de750_T` | `BackupHolder` | type |  | src/unk_0205cc9c.cpp:42 |
-| `Unk_020de838` | `CollisionShape` | type |  | src/unk_0205d438.h:72 |
-| `Unk_020de838::unk_04` | `CollisionShape::type` | field |  | src/unk_0205d438.h:73 |
-| `Unk_020de838::unk_08` | `CollisionShape::mask` | field |  | src/unk_0205d438.h:74 |
-| `Unk_020de838::unk_10` | `CollisionShape::matrix` | field |  | src/unk_0205d438.h:76 |
-| `Unk_020de838::unk_44` | `CollisionShape::materials` | field |  | src/unk_0205d438.h:80 |
-| `Unk_020de838::vf0` | `CollisionShape::intersectSegment` | method |  | src/unk_0205d438.h:87 |
-| `Unk_020de838::vf1` | `CollisionShape::containsPoint` | method |  | src/unk_0205d438.h:89 |
-| `Unk_020de838::vf2` | `CollisionShape::setMatrix` | method |  | src/unk_0205d438.h:91 |
-| `Unk_020de838::vf3` | `CollisionShape::transform` | method |  | src/unk_0205d438.h:98 |
-| `Unk_020de838::vf5` | `CollisionShape::rebuildGrid` | method |  | src/unk_0205d438.h:110 |
-| `Unk_020de838_E` | `ShapeMaterial` | type |  | src/unk_0205d438.h:63 |
-| `Unk_020de838_E::unk_00` | `ShapeMaterial::name` | field |  | src/unk_0205d438.h:64 |
-| `Unk_020de838_E::unk_04` | `ShapeMaterial::properties` | field |  | src/unk_0205d438.h:65 |
-| `Unk_020de8b8` | `PlaneShape` | type |  | src/unk_0205d438.h:182 |
-| `Unk_020de8b8::unk_50` | `PlaneShape::normal` | field |  | src/unk_0205d438.h:188 |
-| `Unk_020de8b8::unk_5C` | `PlaneShape::offset` | field |  | src/unk_0205d438.h:190 |
-| `Unk_020de8b8::unk_60` | `PlaneShape::surface` | field |  | src/unk_0205d438.h:191 |
-| `Unk_020de8f8` | `SphereShape` | type |  | src/unk_0205d438.h:137 |
-| `Unk_020de8f8::unk_50` | `SphereShape::center` | field |  | src/unk_0205d438.h:145 |
-| `Unk_020de8f8::unk_5C` | `SphereShape::radius` | field |  | src/unk_0205d438.h:146 |
-| `Unk_020de978` | `BoxShape` | type |  | src/unk_0205d438.h:155 |
-| `Unk_020de978::unk_50` | `BoxShape::center` | field |  | src/unk_0205d438.h:172 |
-| `Unk_020de978::unk_5C` | `BoxShape::halfSize` | field |  | src/unk_0205d438.h:173 |
-| `Unk_020de978::unk_68` | `BoxShape::axes` | field |  | src/unk_0205d438.h:174 |
-| `Unk_020dea38` | `TrimeshShape` | type |  | src/unk_0205d438.h:201 |
-| `Unk_020dea38::debugDraw` | `TrimeshShape::drawDebug` | method |  | src/unk_0205d438.h:212 |
-| `Unk_020dea38::vf8` | `TrimeshShape::drawDebug` | method | `debugDraw` | src/unk_0205d438.h:212 |
-| `Unk_020dea7c` | `NonMeshShape` | type |  | src/unk_0205d438.h:130 |
+| `Unk_020de838` | `CollisionShape` | type |  | src/unk_0205d438.h:60 |
+| `Unk_020de838::unk_04` | `CollisionShape::type` | field |  | src/unk_0205d438.h:61 |
+| `Unk_020de838::unk_08` | `CollisionShape::mask` | field |  | src/unk_0205d438.h:62 |
+| `Unk_020de838::unk_10` | `CollisionShape::matrix` | field |  | src/unk_0205d438.h:64 |
+| `Unk_020de838::unk_44` | `CollisionShape::materials` | field |  | src/unk_0205d438.h:68 |
+| `Unk_020de838::vf0` | `CollisionShape::intersectSegment` | method |  | src/unk_0205d438.h:75 |
+| `Unk_020de838::vf1` | `CollisionShape::containsPoint` | method |  | src/unk_0205d438.h:77 |
+| `Unk_020de838::vf2` | `CollisionShape::setMatrix` | method |  | src/unk_0205d438.h:79 |
+| `Unk_020de838::vf3` | `CollisionShape::transform` | method |  | src/unk_0205d438.h:86 |
+| `Unk_020de838::vf5` | `CollisionShape::rebuildGrid` | method |  | src/unk_0205d438.h:98 |
+| `Unk_020de838_E` | `ShapeMaterial` | type |  | src/unk_0205d438.h:51 |
+| `Unk_020de838_E::unk_00` | `ShapeMaterial::name` | field |  | src/unk_0205d438.h:52 |
+| `Unk_020de838_E::unk_04` | `ShapeMaterial::properties` | field |  | src/unk_0205d438.h:53 |
+| `Unk_020de8b8` | `PlaneShape` | type |  | src/unk_0205d438.h:170 |
+| `Unk_020de8b8::unk_50` | `PlaneShape::normal` | field |  | src/unk_0205d438.h:176 |
+| `Unk_020de8b8::unk_5C` | `PlaneShape::offset` | field |  | src/unk_0205d438.h:178 |
+| `Unk_020de8b8::unk_60` | `PlaneShape::surface` | field |  | src/unk_0205d438.h:179 |
+| `Unk_020de8f8` | `SphereShape` | type |  | src/unk_0205d438.h:125 |
+| `Unk_020de8f8::unk_50` | `SphereShape::center` | field |  | src/unk_0205d438.h:133 |
+| `Unk_020de8f8::unk_5C` | `SphereShape::radius` | field |  | src/unk_0205d438.h:134 |
+| `Unk_020de978` | `BoxShape` | type |  | src/unk_0205d438.h:143 |
+| `Unk_020de978::unk_50` | `BoxShape::center` | field |  | src/unk_0205d438.h:160 |
+| `Unk_020de978::unk_5C` | `BoxShape::halfSize` | field |  | src/unk_0205d438.h:161 |
+| `Unk_020de978::unk_68` | `BoxShape::axes` | field |  | src/unk_0205d438.h:162 |
+| `Unk_020dea38` | `TrimeshShape` | type |  | src/unk_0205d438.h:189 |
+| `Unk_020dea38::debugDraw` | `TrimeshShape::drawDebug` | method |  | src/unk_0205d438.h:200 |
+| `Unk_020dea38::vf8` | `TrimeshShape::drawDebug` | method | `debugDraw` | src/unk_0205d438.h:200 |
+| `Unk_020dea7c` | `NonMeshShape` | type |  | src/unk_0205d438.h:118 |
 | `Unk_020deacc` | `CollisionWorld` | type |  | src/unk_0205e334.h:113 |
 | `Unk_020deacc::unk_04` | `CollisionWorld::shapes` | field |  | src/unk_0205e334.h:115 |
 | `Unk_020deacc::unk_10` | `CollisionWorld::queuedSegments` | field |  | src/unk_0205e334.h:117 |
@@ -4000,8 +3992,8 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020deacc_Seg` | `QueuedSegment` | type |  | src/unk_0205e334.h:29 |
 | `Unk_020deacc_Seg::unk_00` | `QueuedSegment::segment` | field |  | src/unk_0205e334.h:30 |
 | `Unk_020deacc_Seg::unk_1C` | `QueuedSegment::hits` | field |  | src/unk_0205e334.h:31 |
-| `Unk_020deb28` | `Plane3dPrimitive` | type |  | src/unk_0205e334.cpp:50 |
-| `Unk_020deb88` | `SpherePrimitive` | type |  | src/unk_0205e334.cpp:50 |
+| `Unk_020deb28` | `Plane3dPrimitive` | type |  | src/unk_0205e334.cpp:51 |
+| `Unk_020deb88` | `SpherePrimitive` | type |  | src/unk_0205e334.cpp:51 |
 | `Unk_020debe8` | `CollisionWorldBase` | type |  | src/unk_0205e334.h:84 |
 | `Unk_020dec44_T` | `CollisionWorldHolder` | type |  | src/unk_0205e334.h:73 |
 | `Unk_020ded30` | `SoundSystem` | type |  | src/unk_020ded30.h:99 |
@@ -4032,12 +4024,12 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020ded30::unk_110` | `SoundSystem::frame` | field |  | src/unk_020ded30.h:125 |
 | `Unk_020ded30::vf29` | `SoundSystem::update` | method |  | src/unk_020ded30.h:156 |
 | `Unk_020dee2c_T` | `SoundSystemHolder` | type |  | src/unk_027e050c.h:212 |
-| `Unk_020dee90` | `WorldSounds` | type |  | src/unk_02063748.cpp:117 |
-| `Unk_020dee90::unk_04` | `WorldSounds::playingCount` | field |  | src/unk_02063748.cpp:118 |
-| `Unk_020dee90::unk_08` | `WorldSounds::sounds` | field |  | src/unk_02063748.cpp:119 |
-| `Unk_020dee90::unk_D08` | `WorldSounds::nextSerial` | field |  | src/unk_02063748.cpp:120 |
-| `Unk_020dee90::unk_D0C` | `WorldSounds::listener` | field |  | src/unk_02063748.cpp:121 |
-| `Unk_020dee90::vf17` | `WorldSounds::update` | method |  | src/unk_02063748.cpp:140 |
+| `Unk_020dee90` | `WorldSounds` | type |  | src/unk_02063748.cpp:109 |
+| `Unk_020dee90::unk_04` | `WorldSounds::playingCount` | field |  | src/unk_02063748.cpp:110 |
+| `Unk_020dee90::unk_08` | `WorldSounds::sounds` | field |  | src/unk_02063748.cpp:111 |
+| `Unk_020dee90::unk_D08` | `WorldSounds::nextSerial` | field |  | src/unk_02063748.cpp:112 |
+| `Unk_020dee90::unk_D0C` | `WorldSounds::listener` | field |  | src/unk_02063748.cpp:113 |
+| `Unk_020dee90::vf17` | `WorldSounds::update` | method |  | src/unk_02063748.cpp:132 |
 | `Unk_020def2c_T` | `WorldSoundsHolder` | type |  | src/unk_02063748.cpp:26 |
 | `Unk_020def3c` | `WirelessLayer` | type |  | src/unk_0206472c.cpp:200 |
 | `Unk_020def3c::unk_04` | `WirelessLayer::downloadTextBuffer` | field |  | src/unk_0206472c.cpp:201 |
@@ -4188,7 +4180,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020e0c94::vf7` | `OwnerInfo::getTime` | method |  | src/unk_0207a998.cpp:124 |
 | `Unk_020e0c94::vf8` | `OwnerInfo::toUpperCase` | method |  | src/unk_0207a998.cpp:133 |
 | `Unk_020e0cec_T` | `OwnerInfoHolder` | type |  | src/unk_0207a998.cpp:18 |
-| `Unk_020e0d14` | `Box3dPrimitive` | type |  | src/unk_0205e334.cpp:50 |
+| `Unk_020e0d14` | `Box3dPrimitive` | type |  | src/unk_0205e334.cpp:51 |
 | `Unk_020e0d5c` | `PolledTaskIter` | type |  | src/unk_020fc1b0.h:24 |
 | `Unk_020e0dc8_T` | `VideoPlayerHolder` | type |  | src/unk_020fc1b4.h:18 |
 | `Unk_020e0f38` | `BuildNameBase` | type |  | src/unk_02088700.cpp:33 |
@@ -4217,9 +4209,9 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020e1afc_Target::unk_0C` | `CameraTarget::up` | field |  | src/unk_02097eb0.h:22 |
 | `Unk_020e1afc_Target::unk_18` | `CameraTarget::forward` | field |  | src/unk_02097eb0.h:23 |
 | `Unk_020e1afc_Target::unk_24` | `CameraTarget::position` | field |  | src/unk_02097eb0.h:24 |
-| `Unk_020e1b34` | `SpringCamera` | type |  | src/unk_02098040.cpp:35 |
-| `Unk_020e1b34::unk_68` | `SpringCamera::velocity` | field |  | src/unk_02098040.cpp:36 |
-| `Unk_020e1b34::unk_74` | `SpringCamera::lookAt` | field |  | src/unk_02098040.cpp:37 |
+| `Unk_020e1b34` | `SpringCamera` | type |  | src/unk_02098040.cpp:32 |
+| `Unk_020e1b34::unk_68` | `SpringCamera::velocity` | field |  | src/unk_02098040.cpp:33 |
+| `Unk_020e1b34::unk_74` | `SpringCamera::lookAt` | field |  | src/unk_02098040.cpp:34 |
 | `Unk_020e2b7c` | `PullBackCamera` | type |  | src/unk_020ac838.cpp:39 |
 | `Unk_020e2b7c::unk_68` | `PullBackCamera::heldMatrix` | field |  | src/unk_020ac838.cpp:40 |
 | `Unk_020e2b7c::unk_98` | `PullBackCamera::delay` | field |  | src/unk_020ac838.cpp:41 |
@@ -4278,22 +4270,22 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020f35d0_Impl::unk_20` | `AudioManagerImpl::musicFade` | field |  | src/unk_0203d16c.cpp:34 |
 | `Unk_020f35d0_Impl::unk_2C` | `AudioManagerImpl::stopMusicAfterFade` | field |  | src/unk_0203d16c.cpp:35 |
 | `Unk_020f35d0_Impl::unk_2D` | `AudioManagerImpl::fullUnload` | field |  | src/unk_0203d16c.cpp:44 |
-| `Unk_020f35d4` | `WorldSoundsBase` | type |  | src/unk_02063748.cpp:96 |
-| `Unk_020f35d4::vf2` | `WorldSoundsBase::setListener` | method |  | src/unk_02063748.cpp:97 |
-| `Unk_020f35d4::vf3` | `WorldSoundsBase::setListenerFromCamera` | method |  | src/unk_02063748.cpp:98 |
-| `Unk_020f35d4::vf4` | `WorldSoundsBase::playAtXyz` | method |  | src/unk_02063748.cpp:99 |
-| `Unk_020f35d4::vf5` | `WorldSoundsBase::playAtMatrix` | method |  | src/unk_02063748.cpp:100 |
-| `Unk_020f35d4::vf6` | `WorldSoundsBase::playAt` | method |  | src/unk_02063748.cpp:101 |
-| `Unk_020f35d4::vf7` | `WorldSoundsBase::playWaveAt` | method |  | src/unk_02063748.cpp:102 |
-| `Unk_020f35d4::vf8` | `WorldSoundsBase::stop` | method |  | src/unk_02063748.cpp:103 |
-| `Unk_020f35d4::vf9` | `WorldSoundsBase::stopAll` | method |  | src/unk_02063748.cpp:104 |
-| `Unk_020f35d4::vf10` | `WorldSoundsBase::setPositionXyz` | method |  | src/unk_02063748.cpp:105 |
-| `Unk_020f35d4::vf11` | `WorldSoundsBase::setPositionMatrix` | method |  | src/unk_02063748.cpp:106 |
-| `Unk_020f35d4::vf12` | `WorldSoundsBase::setPosition` | method |  | src/unk_02063748.cpp:107 |
-| `Unk_020f35d4::vf13` | `WorldSoundsBase::setVolume` | method |  | src/unk_02063748.cpp:108 |
-| `Unk_020f35d4::vf14` | `WorldSoundsBase::setPitch` | method |  | src/unk_02063748.cpp:109 |
-| `Unk_020f35d4::vf15` | `WorldSoundsBase::isValid` | method |  | src/unk_02063748.cpp:110 |
-| `Unk_020f35d4::vf16` | `WorldSoundsBase::noHandle` | method |  | src/unk_02063748.cpp:111 |
+| `Unk_020f35d4` | `WorldSoundsBase` | type |  | src/unk_02063748.cpp:88 |
+| `Unk_020f35d4::vf2` | `WorldSoundsBase::setListener` | method |  | src/unk_02063748.cpp:89 |
+| `Unk_020f35d4::vf3` | `WorldSoundsBase::setListenerFromCamera` | method |  | src/unk_02063748.cpp:90 |
+| `Unk_020f35d4::vf4` | `WorldSoundsBase::playAtXyz` | method |  | src/unk_02063748.cpp:91 |
+| `Unk_020f35d4::vf5` | `WorldSoundsBase::playAtMatrix` | method |  | src/unk_02063748.cpp:92 |
+| `Unk_020f35d4::vf6` | `WorldSoundsBase::playAt` | method |  | src/unk_02063748.cpp:93 |
+| `Unk_020f35d4::vf7` | `WorldSoundsBase::playWaveAt` | method |  | src/unk_02063748.cpp:94 |
+| `Unk_020f35d4::vf8` | `WorldSoundsBase::stop` | method |  | src/unk_02063748.cpp:95 |
+| `Unk_020f35d4::vf9` | `WorldSoundsBase::stopAll` | method |  | src/unk_02063748.cpp:96 |
+| `Unk_020f35d4::vf10` | `WorldSoundsBase::setPositionXyz` | method |  | src/unk_02063748.cpp:97 |
+| `Unk_020f35d4::vf11` | `WorldSoundsBase::setPositionMatrix` | method |  | src/unk_02063748.cpp:98 |
+| `Unk_020f35d4::vf12` | `WorldSoundsBase::setPosition` | method |  | src/unk_02063748.cpp:99 |
+| `Unk_020f35d4::vf13` | `WorldSoundsBase::setVolume` | method |  | src/unk_02063748.cpp:100 |
+| `Unk_020f35d4::vf14` | `WorldSoundsBase::setPitch` | method |  | src/unk_02063748.cpp:101 |
+| `Unk_020f35d4::vf15` | `WorldSoundsBase::isValid` | method |  | src/unk_02063748.cpp:102 |
+| `Unk_020f35d4::vf16` | `WorldSoundsBase::noHandle` | method |  | src/unk_02063748.cpp:103 |
 | `Unk_020f35d8` | `SoundSystemBase` | type |  | src/unk_020ded30.h:53 |
 | `Unk_020f35d8::vf2` | `SoundSystemBase::loadArchive` | method |  | src/unk_020ded30.h:54 |
 | `Unk_020f35d8::vf3` | `SoundSystemBase::loadArchiveFromMemory` | method |  | src/unk_020ded30.h:55 |
@@ -4711,106 +4703,105 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_020ffd2c_Track::unk_04` | `TrackShopEntry::environment` | field |  | src/unk_02042600.h:77 |
 | `Unk_020ffd2c_Track::unk_0D` | `TrackShopEntry::owned` | field |  | src/unk_02042600.h:81 |
 | `Unk_020ffd2c_Track::unk_10` | `TrackShopEntry::name` | field |  | src/unk_02042600.h:82 |
-| `Unk_0210a098` | `TrackPiece` | type |  | src/unk_ov002_02106a20.cpp:278 |
-| `Unk_0210a098::getUnk28` | `TrackPiece::getPosition` | method |  | src/unk_ov002_02106a20.cpp:310 |
-| `Unk_0210a098::unk_00` | `TrackPiece::id` | field |  | src/unk_ov002_02106a20.cpp:279 |
-| `Unk_0210a098::unk_04` | `TrackPiece::shapeId` | field |  | src/unk_ov002_02106a20.cpp:280 |
-| `Unk_0210a098::unk_08` | `TrackPiece::modelPath` | field |  | src/unk_ov002_02106a20.cpp:281 |
-| `Unk_0210a098::unk_14` | `TrackPiece::lowModelPath` | field |  | src/unk_ov002_02106a20.cpp:282 |
-| `Unk_0210a098::unk_20` | `TrackPiece::dupCollisionName` | field |  | src/unk_ov002_02106a20.cpp:283 |
-| `Unk_0210a098::unk_24` | `TrackPiece::dupIndex` | field |  | src/unk_ov002_02106a20.cpp:284 |
-| `Unk_0210a098::unk_25` | `TrackPiece::checkpointNumber` | field |  | src/unk_ov002_02106a20.cpp:285 |
-| `Unk_0210a098::unk_28` | `TrackPiece::position` | field |  | src/unk_ov002_02106a20.cpp:286 |
-| `Unk_0210a098::unk_34` | `TrackPiece::gridPos` | field |  | src/unk_ov002_02106a20.cpp:287 |
-| `Unk_0210a098::unk_40` | `TrackPiece::centreOffset` | field |  | src/unk_ov002_02106a20.cpp:288 |
-| `Unk_0210a098::unk_4C` | `TrackPiece::centre` | field |  | src/unk_ov002_02106a20.cpp:289 |
-| `Unk_0210a098::unk_58` | `TrackPiece::size` | field |  | src/unk_ov002_02106a20.cpp:290 |
-| `Unk_0210a098::unk_5C` | `TrackPiece::cull` | field |  | src/unk_ov002_02106a20.cpp:291 |
-| `Unk_0210a098::unk_60` | `TrackPiece::detailLevel` | field |  | src/unk_ov002_02106a20.cpp:292 |
-| `Unk_0210a098::unk_64` | `TrackPiece::inverseMatrix` | field |  | src/unk_ov002_02106a20.cpp:293 |
-| `Unk_0210a098::unk_94` | `TrackPiece::model` | field |  | src/unk_ov002_02106a20.cpp:294 |
-| `Unk_0210a098::unk_98` | `TrackPiece::lowModel` | field |  | src/unk_ov002_02106a20.cpp:295 |
-| `Unk_0210a098::unk_9C` | `TrackPiece::rotation` | field |  | src/unk_ov002_02106a20.cpp:296 |
-| `Unk_0210a098::unk_9D` | `TrackPiece::collisionEnabled` | field |  | src/unk_ov002_02106a20.cpp:297 |
-| `Unk_0210a098::unk_9E` | `TrackPiece::raised` | field |  | src/unk_ov002_02106a20.cpp:298 |
-| `Unk_0210a098::unk_9F` | `TrackPiece::fixed` | field |  | src/unk_ov002_02106a20.cpp:301 |
-| `Unk_0210a098::unk_A0` | `TrackPiece::hasLowModel` | field |  | src/unk_ov002_02106a20.cpp:302 |
-| `Unk_0210a098::unk_A2` | `TrackPiece::fullEnvCost` | field |  | src/unk_ov002_02106a20.cpp:304 |
-| `Unk_0210a098::unk_A4` | `TrackPiece::collision` | field |  | src/unk_ov002_02106a20.cpp:305 |
-| `Unk_0210a098::unk_A8` | `TrackPiece::arrow` | field |  | src/unk_ov002_02106a20.cpp:306 |
-| `Unk_0210a098::unk_AC` | `TrackPiece::arch` | field |  | src/unk_ov002_02106a20.cpp:307 |
-| `Unk_0210a098::unk_B0` | `TrackPiece::pillars` | field |  | src/unk_ov002_02106a20.cpp:308 |
-| `Unk_0210a098::Unk_0210a098` | `TrackPiece::TrackPiece` | method |  | src/unk_ov002_02106a20.cpp:333 |
+| `Unk_0210a098` | `TrackPiece` | type |  | src/unk_ov002_02106a20.cpp:260 |
+| `Unk_0210a098::getUnk28` | `TrackPiece::getPosition` | method |  | src/unk_ov002_02106a20.cpp:292 |
+| `Unk_0210a098::unk_00` | `TrackPiece::id` | field |  | src/unk_ov002_02106a20.cpp:261 |
+| `Unk_0210a098::unk_04` | `TrackPiece::shapeId` | field |  | src/unk_ov002_02106a20.cpp:262 |
+| `Unk_0210a098::unk_08` | `TrackPiece::modelPath` | field |  | src/unk_ov002_02106a20.cpp:263 |
+| `Unk_0210a098::unk_14` | `TrackPiece::lowModelPath` | field |  | src/unk_ov002_02106a20.cpp:264 |
+| `Unk_0210a098::unk_20` | `TrackPiece::dupCollisionName` | field |  | src/unk_ov002_02106a20.cpp:265 |
+| `Unk_0210a098::unk_24` | `TrackPiece::dupIndex` | field |  | src/unk_ov002_02106a20.cpp:266 |
+| `Unk_0210a098::unk_25` | `TrackPiece::checkpointNumber` | field |  | src/unk_ov002_02106a20.cpp:267 |
+| `Unk_0210a098::unk_28` | `TrackPiece::position` | field |  | src/unk_ov002_02106a20.cpp:268 |
+| `Unk_0210a098::unk_34` | `TrackPiece::gridPos` | field |  | src/unk_ov002_02106a20.cpp:269 |
+| `Unk_0210a098::unk_40` | `TrackPiece::centreOffset` | field |  | src/unk_ov002_02106a20.cpp:270 |
+| `Unk_0210a098::unk_4C` | `TrackPiece::centre` | field |  | src/unk_ov002_02106a20.cpp:271 |
+| `Unk_0210a098::unk_58` | `TrackPiece::size` | field |  | src/unk_ov002_02106a20.cpp:272 |
+| `Unk_0210a098::unk_5C` | `TrackPiece::cull` | field |  | src/unk_ov002_02106a20.cpp:273 |
+| `Unk_0210a098::unk_60` | `TrackPiece::detailLevel` | field |  | src/unk_ov002_02106a20.cpp:274 |
+| `Unk_0210a098::unk_64` | `TrackPiece::inverseMatrix` | field |  | src/unk_ov002_02106a20.cpp:275 |
+| `Unk_0210a098::unk_94` | `TrackPiece::model` | field |  | src/unk_ov002_02106a20.cpp:276 |
+| `Unk_0210a098::unk_98` | `TrackPiece::lowModel` | field |  | src/unk_ov002_02106a20.cpp:277 |
+| `Unk_0210a098::unk_9C` | `TrackPiece::rotation` | field |  | src/unk_ov002_02106a20.cpp:278 |
+| `Unk_0210a098::unk_9D` | `TrackPiece::collisionEnabled` | field |  | src/unk_ov002_02106a20.cpp:279 |
+| `Unk_0210a098::unk_9E` | `TrackPiece::raised` | field |  | src/unk_ov002_02106a20.cpp:280 |
+| `Unk_0210a098::unk_9F` | `TrackPiece::fixed` | field |  | src/unk_ov002_02106a20.cpp:283 |
+| `Unk_0210a098::unk_A0` | `TrackPiece::hasLowModel` | field |  | src/unk_ov002_02106a20.cpp:284 |
+| `Unk_0210a098::unk_A2` | `TrackPiece::fullEnvCost` | field |  | src/unk_ov002_02106a20.cpp:286 |
+| `Unk_0210a098::unk_A4` | `TrackPiece::collision` | field |  | src/unk_ov002_02106a20.cpp:287 |
+| `Unk_0210a098::unk_A8` | `TrackPiece::arrow` | field |  | src/unk_ov002_02106a20.cpp:288 |
+| `Unk_0210a098::unk_AC` | `TrackPiece::arch` | field |  | src/unk_ov002_02106a20.cpp:289 |
+| `Unk_0210a098::unk_B0` | `TrackPiece::pillars` | field |  | src/unk_ov002_02106a20.cpp:290 |
+| `Unk_0210a098::Unk_0210a098` | `TrackPiece::TrackPiece` | method |  | src/unk_ov002_02106a20.cpp:315 |
 | `Unk_0210a098_GridPos` | `GridPos` | type |  | src/unk_ov002_0212437c.cpp:42 |
-| `Unk_0210a098_Vec3` | `TrackPieceVec` | type |  | src/unk_ov002_02106a20.cpp:130 |
-| `Unk_0210d6a4` | `PlayerCar` | type |  | src/unk_ov002_0210bdfc.cpp:282 |
-| `Unk_0210d6a4::unk_08` | `PlayerCar::player` | field |  | src/unk_ov002_0210bdfc.cpp:284 |
-| `Unk_0210d6a4::unk_0C` | `PlayerCar::body` | field |  | src/unk_ov002_0210bdfc.cpp:285 |
-| `Unk_0210d6a4::unk_10` | `PlayerCar::shadow` | field |  | src/unk_ov002_0210bdfc.cpp:286 |
-| `Unk_0210d6a4::unk_14` | `PlayerCar::wheels` | field |  | src/unk_ov002_0210bdfc.cpp:287 |
-| `Unk_0210d6a4::unk_24` | `PlayerCar::hubs` | field |  | src/unk_ov002_0210bdfc.cpp:288 |
-| `Unk_0210d6a4::unk_34` | `PlayerCar::sprays` | field |  | src/unk_ov002_0210bdfc.cpp:289 |
-| `Unk_0210d6a4::unk_3C` | `PlayerCar::fineSmokes` | field |  | src/unk_ov002_0210bdfc.cpp:290 |
-| `Unk_0210d6a4::unk_4C` | `PlayerCar::fineSmokeVisuals` | field |  | src/unk_ov002_0210bdfc.cpp:291 |
-| `Unk_0210d6a4::unk_5C` | `PlayerCar::sprayVisuals` | field |  | src/unk_ov002_0210bdfc.cpp:292 |
-| `Unk_0210d6a4::unk_64` | `PlayerCar::nameTextVisual` | field |  | src/unk_ov002_0210bdfc.cpp:293 |
-| `Unk_0210d6a4::unk_68` | `PlayerCar::nameBackingVisual` | field |  | src/unk_ov002_0210bdfc.cpp:294 |
-| `Unk_0210d6a4::unk_6C` | `PlayerCar::nameText` | field |  | src/unk_ov002_0210bdfc.cpp:295 |
-| `Unk_0210d6a4::unk_70` | `PlayerCar::nameBacking` | field |  | src/unk_ov002_0210bdfc.cpp:296 |
-| `Unk_0210d6a4::unk_74` | `PlayerCar::lodModels` | field |  | src/unk_ov002_0210bdfc.cpp:297 |
-| `Unk_0210d6a4::unk_84` | `PlayerCar::shownLod` | field |  | src/unk_ov002_0210bdfc.cpp:298 |
-| `Unk_0210d6a4::unk_88` | `PlayerCar::matrix` | field |  | src/unk_ov002_0210bdfc.cpp:299 |
-| `Unk_0210d6a4::unk_B8` | `PlayerCar::shadowDirX` | field |  | src/unk_ov002_0210bdfc.cpp:302 |
-| `Unk_0210d6a4::unk_BC` | `PlayerCar::shadowDirY` | field |  | src/unk_ov002_0210bdfc.cpp:303 |
-| `Unk_0210d6a4::unk_C0` | `PlayerCar::shadowDirZ` | field |  | src/unk_ov002_0210bdfc.cpp:304 |
-| `Unk_0210d6a4::unk_C4` | `PlayerCar::wheelMatrices` | field |  | src/unk_ov002_0210bdfc.cpp:307 |
-| `Unk_0210d6a4::unk_184` | `PlayerCar::hubMatrices` | field |  | src/unk_ov002_0210bdfc.cpp:310 |
-| `Unk_0210d6a4::unk_244` | `PlayerCar::wheelCompression` | field |  | src/unk_ov002_0210bdfc.cpp:313 |
-| `Unk_0210d6a4::unk_254` | `PlayerCar::wheelSurface` | field |  | src/unk_ov002_0210bdfc.cpp:316 |
-| `Unk_0210d6a4::unk_264` | `PlayerCar::wheelContact` | field |  | src/unk_ov002_0210bdfc.cpp:318 |
-| `Unk_0210d6a4::unk_268` | `PlayerCar::wheelsPlaced` | field |  | src/unk_ov002_0210bdfc.cpp:321 |
-| `Unk_0210d6a4::unk_26C` | `PlayerCar::forwardSpeed` | field |  | src/unk_ov002_0210bdfc.cpp:324 |
-| `Unk_0210d6a4::unk_270` | `PlayerCar::sideSpeed` | field |  | src/unk_ov002_0210bdfc.cpp:327 |
-| `Unk_0210d6a4::unk_274` | `PlayerCar::visible` | field |  | src/unk_ov002_0210bdfc.cpp:328 |
-| `Unk_0210d6a4::unk_278` | `PlayerCar::modelSizeX` | field |  | src/unk_ov002_0210bdfc.cpp:331 |
-| `Unk_0210d6a4::unk_27C` | `PlayerCar::modelSizeY` | field |  | src/unk_ov002_0210bdfc.cpp:332 |
-| `Unk_0210d6a4::unk_280` | `PlayerCar::modelSizeZ` | field |  | src/unk_ov002_0210bdfc.cpp:333 |
-| `Unk_0210d6a4::unk_284` | `PlayerCar::rpm` | field |  | src/unk_ov002_0210bdfc.cpp:335 |
-| `Unk_0210d6a4::unk_288` | `PlayerCar::gear` | field |  | src/unk_ov002_0210bdfc.cpp:336 |
-| `Unk_0210d6a4::unk_28C` | `PlayerCar::wheelStep` | field |  | src/unk_ov002_0210bdfc.cpp:339 |
-| `Unk_0210d6a4::unk_290` | `PlayerCar::steering` | field |  | src/unk_ov002_0210bdfc.cpp:341 |
-| `Unk_0210d6a4::unk_294` | `PlayerCar::braking` | field |  | src/unk_ov002_0210bdfc.cpp:344 |
-| `Unk_0210d6a4::unk_295` | `PlayerCar::reversing` | field |  | src/unk_ov002_0210bdfc.cpp:346 |
-| `Unk_0210d6a4::unk_297` | `PlayerCar::shadowShown` | field |  | src/unk_ov002_0210bdfc.cpp:349 |
-| `Unk_0210d6a4::unk_29C` | `PlayerCar::frontWheelX` | field |  | src/unk_ov002_0210bdfc.cpp:353 |
-| `Unk_0210d6a4::unk_2A0` | `PlayerCar::frontWheelY` | field |  | src/unk_ov002_0210bdfc.cpp:354 |
-| `Unk_0210d6a4::unk_2A4` | `PlayerCar::frontWheelZ` | field |  | src/unk_ov002_0210bdfc.cpp:355 |
-| `Unk_0210d6a4::unk_2A8` | `PlayerCar::rearWheelX` | field |  | src/unk_ov002_0210bdfc.cpp:358 |
-| `Unk_0210d6a4::unk_2AC` | `PlayerCar::rearWheelY` | field |  | src/unk_ov002_0210bdfc.cpp:359 |
-| `Unk_0210d6a4::unk_2B0` | `PlayerCar::rearWheelZ` | field |  | src/unk_ov002_0210bdfc.cpp:360 |
-| `Unk_0210d6a4::unk_2B4` | `PlayerCar::wheelAngle` | field |  | src/unk_ov002_0210bdfc.cpp:363 |
-| `Unk_0210d6a4::unk_2B8` | `PlayerCar::bodyRoll` | field |  | src/unk_ov002_0210bdfc.cpp:366 |
-| `Unk_0210d6a4::unk_2BC` | `PlayerCar::rpmMin` | field |  | src/unk_ov002_0210bdfc.cpp:367 |
-| `Unk_0210d6a4::unk_2C0` | `PlayerCar::rpmMax` | field |  | src/unk_ov002_0210bdfc.cpp:368 |
-| `Unk_0210d6a4::unk_2C8` | `PlayerCar::brakeLightMin` | field |  | src/unk_ov002_0210bdfc.cpp:372 |
-| `Unk_0210d6a4::unk_2C9` | `PlayerCar::brakeLightMax` | field |  | src/unk_ov002_0210bdfc.cpp:374 |
-| `Unk_0210d6a4::unk_2CC` | `PlayerCar::wheelsSet` | field |  | src/unk_ov002_0210bdfc.cpp:379 |
-| `Unk_0210d6a4::unk_2D0` | `PlayerCar::lastMoveX` | field |  | src/unk_ov002_0210bdfc.cpp:382 |
-| `Unk_0210d6a4::unk_2D4` | `PlayerCar::lastMoveY` | field |  | src/unk_ov002_0210bdfc.cpp:383 |
-| `Unk_0210d6a4::unk_2D8` | `PlayerCar::lastMoveZ` | field |  | src/unk_ov002_0210bdfc.cpp:384 |
-| `Unk_0210d6a4::unk_2DC` | `PlayerCar::frontSmokeSpeed` | field |  | src/unk_ov002_0210bdfc.cpp:387 |
-| `Unk_0210d6a4::unk_2E0` | `PlayerCar::rearSmokeSideSpeed` | field |  | src/unk_ov002_0210bdfc.cpp:390 |
+| `Unk_0210d6a4` | `PlayerCar` | type |  | src/unk_ov002_0210bdfc.cpp:265 |
+| `Unk_0210d6a4::unk_08` | `PlayerCar::player` | field |  | src/unk_ov002_0210bdfc.cpp:267 |
+| `Unk_0210d6a4::unk_0C` | `PlayerCar::body` | field |  | src/unk_ov002_0210bdfc.cpp:268 |
+| `Unk_0210d6a4::unk_10` | `PlayerCar::shadow` | field |  | src/unk_ov002_0210bdfc.cpp:269 |
+| `Unk_0210d6a4::unk_14` | `PlayerCar::wheels` | field |  | src/unk_ov002_0210bdfc.cpp:270 |
+| `Unk_0210d6a4::unk_24` | `PlayerCar::hubs` | field |  | src/unk_ov002_0210bdfc.cpp:271 |
+| `Unk_0210d6a4::unk_34` | `PlayerCar::sprays` | field |  | src/unk_ov002_0210bdfc.cpp:272 |
+| `Unk_0210d6a4::unk_3C` | `PlayerCar::fineSmokes` | field |  | src/unk_ov002_0210bdfc.cpp:273 |
+| `Unk_0210d6a4::unk_4C` | `PlayerCar::fineSmokeVisuals` | field |  | src/unk_ov002_0210bdfc.cpp:274 |
+| `Unk_0210d6a4::unk_5C` | `PlayerCar::sprayVisuals` | field |  | src/unk_ov002_0210bdfc.cpp:275 |
+| `Unk_0210d6a4::unk_64` | `PlayerCar::nameTextVisual` | field |  | src/unk_ov002_0210bdfc.cpp:276 |
+| `Unk_0210d6a4::unk_68` | `PlayerCar::nameBackingVisual` | field |  | src/unk_ov002_0210bdfc.cpp:277 |
+| `Unk_0210d6a4::unk_6C` | `PlayerCar::nameText` | field |  | src/unk_ov002_0210bdfc.cpp:278 |
+| `Unk_0210d6a4::unk_70` | `PlayerCar::nameBacking` | field |  | src/unk_ov002_0210bdfc.cpp:279 |
+| `Unk_0210d6a4::unk_74` | `PlayerCar::lodModels` | field |  | src/unk_ov002_0210bdfc.cpp:280 |
+| `Unk_0210d6a4::unk_84` | `PlayerCar::shownLod` | field |  | src/unk_ov002_0210bdfc.cpp:281 |
+| `Unk_0210d6a4::unk_88` | `PlayerCar::matrix` | field |  | src/unk_ov002_0210bdfc.cpp:282 |
+| `Unk_0210d6a4::unk_B8` | `PlayerCar::shadowDirX` | field |  | src/unk_ov002_0210bdfc.cpp:285 |
+| `Unk_0210d6a4::unk_BC` | `PlayerCar::shadowDirY` | field |  | src/unk_ov002_0210bdfc.cpp:286 |
+| `Unk_0210d6a4::unk_C0` | `PlayerCar::shadowDirZ` | field |  | src/unk_ov002_0210bdfc.cpp:287 |
+| `Unk_0210d6a4::unk_C4` | `PlayerCar::wheelMatrices` | field |  | src/unk_ov002_0210bdfc.cpp:290 |
+| `Unk_0210d6a4::unk_184` | `PlayerCar::hubMatrices` | field |  | src/unk_ov002_0210bdfc.cpp:293 |
+| `Unk_0210d6a4::unk_244` | `PlayerCar::wheelCompression` | field |  | src/unk_ov002_0210bdfc.cpp:296 |
+| `Unk_0210d6a4::unk_254` | `PlayerCar::wheelSurface` | field |  | src/unk_ov002_0210bdfc.cpp:299 |
+| `Unk_0210d6a4::unk_264` | `PlayerCar::wheelContact` | field |  | src/unk_ov002_0210bdfc.cpp:301 |
+| `Unk_0210d6a4::unk_268` | `PlayerCar::wheelsPlaced` | field |  | src/unk_ov002_0210bdfc.cpp:304 |
+| `Unk_0210d6a4::unk_26C` | `PlayerCar::forwardSpeed` | field |  | src/unk_ov002_0210bdfc.cpp:307 |
+| `Unk_0210d6a4::unk_270` | `PlayerCar::sideSpeed` | field |  | src/unk_ov002_0210bdfc.cpp:310 |
+| `Unk_0210d6a4::unk_274` | `PlayerCar::visible` | field |  | src/unk_ov002_0210bdfc.cpp:311 |
+| `Unk_0210d6a4::unk_278` | `PlayerCar::modelSizeX` | field |  | src/unk_ov002_0210bdfc.cpp:314 |
+| `Unk_0210d6a4::unk_27C` | `PlayerCar::modelSizeY` | field |  | src/unk_ov002_0210bdfc.cpp:315 |
+| `Unk_0210d6a4::unk_280` | `PlayerCar::modelSizeZ` | field |  | src/unk_ov002_0210bdfc.cpp:316 |
+| `Unk_0210d6a4::unk_284` | `PlayerCar::rpm` | field |  | src/unk_ov002_0210bdfc.cpp:318 |
+| `Unk_0210d6a4::unk_288` | `PlayerCar::gear` | field |  | src/unk_ov002_0210bdfc.cpp:319 |
+| `Unk_0210d6a4::unk_28C` | `PlayerCar::wheelStep` | field |  | src/unk_ov002_0210bdfc.cpp:322 |
+| `Unk_0210d6a4::unk_290` | `PlayerCar::steering` | field |  | src/unk_ov002_0210bdfc.cpp:324 |
+| `Unk_0210d6a4::unk_294` | `PlayerCar::braking` | field |  | src/unk_ov002_0210bdfc.cpp:327 |
+| `Unk_0210d6a4::unk_295` | `PlayerCar::reversing` | field |  | src/unk_ov002_0210bdfc.cpp:329 |
+| `Unk_0210d6a4::unk_297` | `PlayerCar::shadowShown` | field |  | src/unk_ov002_0210bdfc.cpp:332 |
+| `Unk_0210d6a4::unk_29C` | `PlayerCar::frontWheelX` | field |  | src/unk_ov002_0210bdfc.cpp:336 |
+| `Unk_0210d6a4::unk_2A0` | `PlayerCar::frontWheelY` | field |  | src/unk_ov002_0210bdfc.cpp:337 |
+| `Unk_0210d6a4::unk_2A4` | `PlayerCar::frontWheelZ` | field |  | src/unk_ov002_0210bdfc.cpp:338 |
+| `Unk_0210d6a4::unk_2A8` | `PlayerCar::rearWheelX` | field |  | src/unk_ov002_0210bdfc.cpp:341 |
+| `Unk_0210d6a4::unk_2AC` | `PlayerCar::rearWheelY` | field |  | src/unk_ov002_0210bdfc.cpp:342 |
+| `Unk_0210d6a4::unk_2B0` | `PlayerCar::rearWheelZ` | field |  | src/unk_ov002_0210bdfc.cpp:343 |
+| `Unk_0210d6a4::unk_2B4` | `PlayerCar::wheelAngle` | field |  | src/unk_ov002_0210bdfc.cpp:346 |
+| `Unk_0210d6a4::unk_2B8` | `PlayerCar::bodyRoll` | field |  | src/unk_ov002_0210bdfc.cpp:349 |
+| `Unk_0210d6a4::unk_2BC` | `PlayerCar::rpmMin` | field |  | src/unk_ov002_0210bdfc.cpp:350 |
+| `Unk_0210d6a4::unk_2C0` | `PlayerCar::rpmMax` | field |  | src/unk_ov002_0210bdfc.cpp:351 |
+| `Unk_0210d6a4::unk_2C8` | `PlayerCar::brakeLightMin` | field |  | src/unk_ov002_0210bdfc.cpp:355 |
+| `Unk_0210d6a4::unk_2C9` | `PlayerCar::brakeLightMax` | field |  | src/unk_ov002_0210bdfc.cpp:357 |
+| `Unk_0210d6a4::unk_2CC` | `PlayerCar::wheelsSet` | field |  | src/unk_ov002_0210bdfc.cpp:362 |
+| `Unk_0210d6a4::unk_2D0` | `PlayerCar::lastMoveX` | field |  | src/unk_ov002_0210bdfc.cpp:365 |
+| `Unk_0210d6a4::unk_2D4` | `PlayerCar::lastMoveY` | field |  | src/unk_ov002_0210bdfc.cpp:366 |
+| `Unk_0210d6a4::unk_2D8` | `PlayerCar::lastMoveZ` | field |  | src/unk_ov002_0210bdfc.cpp:367 |
+| `Unk_0210d6a4::unk_2DC` | `PlayerCar::frontSmokeSpeed` | field |  | src/unk_ov002_0210bdfc.cpp:370 |
+| `Unk_0210d6a4::unk_2E0` | `PlayerCar::rearSmokeSideSpeed` | field |  | src/unk_ov002_0210bdfc.cpp:373 |
 | `Unk_02126ee4_Entry` | `TrackPieceInfoView` | type |  | src/unk_020052cc.cpp:35 (+1) |
-| `Unk_02126ee4_Entry::unk_04` | `TrackPieceInfoView::shapeId` | field |  | src/unk_020986dc.cpp:197 |
+| `Unk_02126ee4_Entry::unk_04` | `TrackPieceInfoView::shapeId` | field |  | src/unk_020986dc.cpp:150 |
 | `Unk_02126ee4_Entry::unk_0C` | `TrackPieceInfoView::groundOffset` | field |  | src/unk_020052cc.cpp:37 |
 | `Unk_02126ee4_Entry::unk_18` | `TrackPieceInfoView::raisedOffset` | field |  | src/unk_020052cc.cpp:38 |
 | `Unk_02126ee4_Entry::unk_24` | `TrackPieceInfoView::direction` | field |  | src/unk_020052cc.cpp:39 |
-| `Unk_02126ee4_Entry::unk_34` | `TrackPieceInfoView::name1` | field |  | src/unk_020986dc.cpp:199 |
-| `Unk_02126ee4_Entry::unk_38` | `TrackPieceInfoView::name2` | field |  | src/unk_020986dc.cpp:200 |
-| `Unk_02126f2c_Info` | `TrackPieceShapeView` | type |  | src/unk_020986dc.cpp:205 (+1) |
-| `Unk_02126f2c_Info::unk_08` | `TrackPieceShapeView::sx` | field |  | src/unk_020986dc.cpp:207 (+1) |
-| `Unk_02126f2c_Info::unk_09` | `TrackPieceShapeView::sy` | field |  | src/unk_020986dc.cpp:208 (+1) |
-| `Unk_02126f2c_Info::unk_0A` | `TrackPieceShapeView::sz` | field |  | src/unk_020986dc.cpp:209 (+1) |
+| `Unk_02126ee4_Entry::unk_34` | `TrackPieceInfoView::name1` | field |  | src/unk_020986dc.cpp:152 |
+| `Unk_02126ee4_Entry::unk_38` | `TrackPieceInfoView::name2` | field |  | src/unk_020986dc.cpp:153 |
+| `Unk_02126f2c_Info` | `TrackPieceShapeView` | type |  | src/unk_020986dc.cpp:158 (+1) |
+| `Unk_02126f2c_Info::unk_08` | `TrackPieceShapeView::sx` | field |  | src/unk_020986dc.cpp:160 (+1) |
+| `Unk_02126f2c_Info::unk_09` | `TrackPieceShapeView::sy` | field |  | src/unk_020986dc.cpp:161 (+1) |
+| `Unk_02126f2c_Info::unk_0A` | `TrackPieceShapeView::sz` | field |  | src/unk_020986dc.cpp:162 (+1) |
 | `Unk_0212a500_Str` | `TrackFileName` | type |  | src/unk_02095904.cpp:111 (+1) |
 | `Unk_0212e5c0` | `RaceHud` | type |  | src/unk_ov002_0211a91c.cpp:264 (+1) |
 | `Unk_0212e5c0::unk_004` | `RaceHud::lapCounter` | field |  | src/unk_ov002_0211a91c.cpp:265 |
@@ -4899,32 +4890,31 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_027e0ba8::unk_00` | `PlayerCarList::cars` | field |  | src/unk_020aa35c.cpp:50 |
 | `Unk_027e0ba8_Elem` | `PlayerCarListEntry` | type |  | src/unk_020aa35c.cpp:38 |
 | `Unk_027e0ba8_Elem::unk_00` | `PlayerCarListEntry::car` | field |  | src/unk_020aa35c.cpp:39 |
-| `Unk_027e0bac` | `CameraManager` | type |  | src/unk_ov002_0211d9b0.cpp:130 |
-| `Unk_027e0bac::unk_00` | `CameraManager::cameras` | field |  | src/unk_ov002_0211d9b0.cpp:131 |
-| `Unk_027e0bac::unk_0C` | `CameraManager::fixedCameras` | field |  | src/unk_ov002_0211d9b0.cpp:132 |
-| `Unk_027e0bac::unk_24` | `CameraManager::mainKind` | field |  | src/unk_ov002_0211d9b0.cpp:135 |
+| `Unk_027e0bac` | `CameraManager` | type |  | src/unk_ov002_0211d9b0.cpp:126 |
+| `Unk_027e0bac::unk_00` | `CameraManager::cameras` | field |  | src/unk_ov002_0211d9b0.cpp:127 |
+| `Unk_027e0bac::unk_0C` | `CameraManager::fixedCameras` | field |  | src/unk_ov002_0211d9b0.cpp:128 |
+| `Unk_027e0bac::unk_24` | `CameraManager::mainKind` | field |  | src/unk_ov002_0211d9b0.cpp:131 |
 | `Unk_027e0bac::unk_28` | `CameraManager::fovKick` | field |  | src/unk_020bdbf0.cpp:97 (+1) |
 | `Unk_027e0bac::unk_2C` | `CameraManager::fovKickRising` | field |  | src/unk_020a58ac.cpp:90 (+2) |
-| `Unk_027e0bac::unk_34` | `CameraManager::fovLerpFrom` | field |  | src/unk_ov002_0211d9b0.cpp:139 |
-| `Unk_027e0bac::unk_38` | `CameraManager::fovOverride` | field |  | src/unk_ov002_0211d9b0.cpp:140 |
-| `Unk_027e0bac::unk_3C` | `CameraManager::fovLerpTo` | field |  | src/unk_ov002_0211d9b0.cpp:141 |
-| `Unk_027e0bac::unk_40` | `CameraManager::fovLerpDuration` | field |  | src/unk_ov002_0211d9b0.cpp:142 |
-| `Unk_027e0bac::unk_44` | `CameraManager::fovLerpTime` | field |  | src/unk_ov002_0211d9b0.cpp:143 |
-| `Unk_027e0bac::unk_48` | `CameraManager::switchEnabled` | field |  | src/unk_ov002_0211d9b0.cpp:144 |
-| `Unk_027e0bac::unk_4C` | `CameraManager::cycleIndex` | field |  | src/unk_ov002_0211d9b0.cpp:145 |
-| `Unk_027e0bac::unk_50` | `CameraManager::chosenKind` | field |  | src/unk_ov002_0211d9b0.cpp:146 |
-| `Unk_027e0bac::unk_54` | `CameraManager::activeKind` | field |  | src/unk_ov002_0211d9b0.cpp:147 |
-| `Unk_027e0bac_020ffc58` | `RaceSetup` | type |  | src/unk_ov002_0211d9b0.cpp:115 |
+| `Unk_027e0bac::unk_34` | `CameraManager::fovLerpFrom` | field |  | src/unk_ov002_0211d9b0.cpp:135 |
+| `Unk_027e0bac::unk_38` | `CameraManager::fovOverride` | field |  | src/unk_ov002_0211d9b0.cpp:136 |
+| `Unk_027e0bac::unk_3C` | `CameraManager::fovLerpTo` | field |  | src/unk_ov002_0211d9b0.cpp:137 |
+| `Unk_027e0bac::unk_40` | `CameraManager::fovLerpDuration` | field |  | src/unk_ov002_0211d9b0.cpp:138 |
+| `Unk_027e0bac::unk_44` | `CameraManager::fovLerpTime` | field |  | src/unk_ov002_0211d9b0.cpp:139 |
+| `Unk_027e0bac::unk_48` | `CameraManager::switchEnabled` | field |  | src/unk_ov002_0211d9b0.cpp:140 |
+| `Unk_027e0bac::unk_4C` | `CameraManager::cycleIndex` | field |  | src/unk_ov002_0211d9b0.cpp:141 |
+| `Unk_027e0bac::unk_50` | `CameraManager::chosenKind` | field |  | src/unk_ov002_0211d9b0.cpp:142 |
+| `Unk_027e0bac::unk_54` | `CameraManager::activeKind` | field |  | src/unk_ov002_0211d9b0.cpp:143 |
+| `Unk_027e0bac_020ffc58` | `RaceSetup` | type |  | src/unk_ov002_0211d9b0.cpp:111 |
 | `Unk_027e0bac_020ffc58::unk_04` | `RaceSetup::players` | field |  | src/unk_02091efc.cpp:40 (+2) |
 | `Unk_027e0bac_020ffc58::unk_10` | `RaceSetup::mode` | field |  | src/unk_02091efc.cpp:41 (+1) |
 | `Unk_027e0bac_020ffc58::unk_20` | `RaceSetup::environment` | field |  | src/unk_02091efc.cpp:43 (+4) |
 | `Unk_027e0bac_020ffc58::unk_2C` | `RaceSetup::trackNumber` | field |  | src/unk_02095904.cpp:48 |
-| `Unk_027e0bac_FixedCam` | `FixedCameraEntry` | type |  | src/unk_ov002_0211d9b0.cpp:100 |
-| `Unk_027e0bac_Item` | `CameraControllerView` | type |  | src/unk_020986dc.cpp:268 |
+| `Unk_027e0bac_FixedCam` | `FixedCameraEntry` | type |  | src/unk_ov002_0211d9b0.cpp:96 |
+| `Unk_027e0bac_Item` | `CameraControllerView` | type |  | src/unk_020986dc.cpp:221 |
 | `Unk_027e0bac_Part` | `CameraControllerView` | type |  | src/unk_020bdbf0.cpp:85 |
-| `Unk_027e0bac_Player` | `LocalPlayerView` | type |  | src/unk_ov002_0211d9b0.cpp:121 |
-| `Unk_027e0bac_Player::unk_B4` | `LocalPlayerView::physics` | field |  | src/unk_ov002_0211d9b0.cpp:123 |
-| `Unk_027e0bac_Vec` | `SpringCameraVec` | type |  | src/unk_ov002_0211d9b0.cpp:32 |
+| `Unk_027e0bac_Player` | `LocalPlayerView` | type |  | src/unk_ov002_0211d9b0.cpp:117 |
+| `Unk_027e0bac_Player::unk_B4` | `LocalPlayerView::physics` | field |  | src/unk_ov002_0211d9b0.cpp:119 |
 | `Unk_027e0bb0` | `TrackObjectSetup` | type |  | src/unk_ov002_0211e7ac.cpp:355 |
 | `Unk_027e0bb0_Elem` | `MovableObjectList` | type |  | src/unk_ov002_0210f770.cpp:87 |
 | `Unk_027e0bb4` | `PlayerManager` | type |  | src/unk_027e0bb4.h:68 (+1) |
@@ -4932,7 +4922,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_027e0bb4::unk_24` | `PlayerManager::ghosts` | field |  | src/unk_ov002_0211fa40.cpp:77 |
 | `Unk_027e0bb4::unk_28` | `PlayerManager::ghostCount` | field |  | src/unk_027e0bb4.h:73 |
 | `Unk_027e0bb4::unk_34` | `PlayerManager::localPlayerIndex` | field |  | src/unk_027e0bb4.h:75 (+2) |
-| `Unk_027e0bb4::unk_3C` | `PlayerManager::distances` | field |  | src/unk_ov002_0210bdfc.cpp:83 (+1) |
+| `Unk_027e0bb4::unk_3C` | `PlayerManager::distances` | field |  | src/unk_ov002_0210bdfc.cpp:85 (+1) |
 | `Unk_027e0bb4::unk_23C` | `PlayerManager::lastRecordingGhost` | field |  | src/unk_027e0bb4.h:77 (+2) |
 | `Unk_027e0bb4_4C` | `PlayerCarBrakingView` | type |  | src/unk_027e0bb4.h:12 |
 | `Unk_027e0bb4_4C::unk_28C` | `PlayerCarBrakingView::wheelStep` | field |  | src/unk_027e0bb4.h:14 |
@@ -4959,43 +4949,42 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_027e0bb4_Elem::vf8` | `PlayerView::reset` | method |  | src/unk_027e0bb4.h:32 |
 | `Unk_027e0bb4_Elem::vf9` | `PlayerView::update` | method |  | src/unk_027e0bb4.h:32 |
 | `Unk_027e0bb4_Elem::vf10` | `PlayerView::setFinishTime` | method |  | src/unk_027e0bb4.h:32 |
-| `Unk_027e0bb8` | `TrackScene` | type |  | src/unk_ov002_02120bf4.cpp:228 |
-| `Unk_027e0bb8::diffuseB` | `TrackScene::material0Diffuse` | field |  | src/unk_ov002_0210b578.cpp:28 |
-| `Unk_027e0bb8::diffuseG` | `TrackScene::material0Diffuse` | field |  | src/unk_ov002_0210b578.cpp:28 |
-| `Unk_027e0bb8::diffuseR` | `TrackScene::material0Diffuse` | field |  | src/unk_ov002_0210b578.cpp:28 |
-| `Unk_027e0bb8::unk_00` | `TrackScene::sky` | field |  | src/unk_ov002_02120bf4.cpp:229 |
-| `Unk_027e0bb8::unk_10` | `TrackScene::surfaces` | field |  | src/unk_ov002_02120bf4.cpp:231 |
-| `Unk_027e0bb8::unk_1C` | `TrackScene::fogColor` | field |  | src/unk_ov002_02120bf4.cpp:232 |
-| `Unk_027e0bb8::unk_2C` | `TrackScene::material0Ambient` | field |  | src/unk_ov002_02120bf4.cpp:233 |
-| `Unk_027e0bb8::unk_3C` | `TrackScene::material0Diffuse` | field | `diffuseR` | src/unk_ov002_0210b578.cpp:28 (+1) |
-| `Unk_027e0bb8::unk_40` | `TrackScene::material0Diffuse` | field | `diffuseG` | src/unk_ov002_0210b578.cpp:28 |
-| `Unk_027e0bb8::unk_44` | `TrackScene::material0Diffuse` | field | `diffuseB` | src/unk_ov002_0210b578.cpp:28 |
-| `Unk_027e0bb8::unk_4C` | `TrackScene::material0Specular` | field |  | src/unk_ov002_02120bf4.cpp:235 |
-| `Unk_027e0bb8::unk_5C` | `TrackScene::groundColor` | field |  | src/unk_ov002_02120bf4.cpp:236 |
-| `Unk_027e0bb8::unk_6C` | `TrackScene::material1Ambient` | field |  | src/unk_ov002_02120bf4.cpp:237 |
-| `Unk_027e0bb8::unk_7C` | `TrackScene::material1Diffuse` | field |  | src/unk_ov002_02120bf4.cpp:238 |
-| `Unk_027e0bb8::unk_8C` | `TrackScene::material1Specular` | field |  | src/unk_ov002_02120bf4.cpp:239 |
+| `Unk_027e0bb8` | `TrackScene` | type |  | src/unk_ov002_02120bf4.cpp:192 |
+| `Unk_027e0bb8::diffuseB` | `TrackScene::material0Diffuse` | field |  | src/unk_ov002_0210b578.cpp:30 |
+| `Unk_027e0bb8::diffuseG` | `TrackScene::material0Diffuse` | field |  | src/unk_ov002_0210b578.cpp:30 |
+| `Unk_027e0bb8::diffuseR` | `TrackScene::material0Diffuse` | field |  | src/unk_ov002_0210b578.cpp:30 |
+| `Unk_027e0bb8::unk_00` | `TrackScene::sky` | field |  | src/unk_ov002_02120bf4.cpp:193 |
+| `Unk_027e0bb8::unk_10` | `TrackScene::surfaces` | field |  | src/unk_ov002_02120bf4.cpp:195 |
+| `Unk_027e0bb8::unk_1C` | `TrackScene::fogColor` | field |  | src/unk_ov002_02120bf4.cpp:196 |
+| `Unk_027e0bb8::unk_2C` | `TrackScene::material0Ambient` | field |  | src/unk_ov002_02120bf4.cpp:197 |
+| `Unk_027e0bb8::unk_3C` | `TrackScene::material0Diffuse` | field | `diffuseR` | src/unk_ov002_0210b578.cpp:30 (+1) |
+| `Unk_027e0bb8::unk_40` | `TrackScene::material0Diffuse` | field | `diffuseG` | src/unk_ov002_0210b578.cpp:30 |
+| `Unk_027e0bb8::unk_44` | `TrackScene::material0Diffuse` | field | `diffuseB` | src/unk_ov002_0210b578.cpp:30 |
+| `Unk_027e0bb8::unk_4C` | `TrackScene::material0Specular` | field |  | src/unk_ov002_02120bf4.cpp:199 |
+| `Unk_027e0bb8::unk_5C` | `TrackScene::groundColor` | field |  | src/unk_ov002_02120bf4.cpp:200 |
+| `Unk_027e0bb8::unk_6C` | `TrackScene::material1Ambient` | field |  | src/unk_ov002_02120bf4.cpp:201 |
+| `Unk_027e0bb8::unk_7C` | `TrackScene::material1Diffuse` | field |  | src/unk_ov002_02120bf4.cpp:202 |
+| `Unk_027e0bb8::unk_8C` | `TrackScene::material1Specular` | field |  | src/unk_ov002_02120bf4.cpp:203 |
 | `Unk_027e0bb8::unk_9C` | `TrackScene::startModel` | field |  | src/unk_020052cc.cpp:114 (+1) |
-| `Unk_027e0bb8::unk_A0` | `TrackScene::groundParticles` | field |  | src/unk_ov002_02120bf4.cpp:241 |
-| `Unk_027e0bb8::unk_B0` | `TrackScene::backdrop` | field |  | src/unk_ov002_02120bf4.cpp:243 |
-| `Unk_027e0bb8::unk_C0` | `TrackScene::groundCollision` | field |  | src/unk_ov002_02120bf4.cpp:244 |
-| `Unk_027e0bb8::unk_C4` | `TrackScene::startMatrix` | field |  | src/unk_ov002_021108dc.cpp:58 (+1) |
-| `Unk_027e0bb8::unk_F4` | `TrackScene::skyAngle` | field |  | src/unk_ov002_02120bf4.cpp:248 |
-| `Unk_027e0bb8::unk_F8` | `TrackScene::skySpinSpeed` | field |  | src/unk_ov002_02120bf4.cpp:249 |
-| `Unk_027e0bb8::unk_FC` | `TrackScene::balloonVariant` | field |  | src/unk_ov002_02106a20.cpp:64 (+1) |
-| `Unk_027e0bb8::Unk_027e0bb8` | `TrackScene::TrackScene` | method |  | src/unk_ov002_02120bf4.cpp:308 |
+| `Unk_027e0bb8::unk_A0` | `TrackScene::groundParticles` | field |  | src/unk_ov002_02120bf4.cpp:205 |
+| `Unk_027e0bb8::unk_B0` | `TrackScene::backdrop` | field |  | src/unk_ov002_02120bf4.cpp:207 |
+| `Unk_027e0bb8::unk_C0` | `TrackScene::groundCollision` | field |  | src/unk_ov002_02120bf4.cpp:208 |
+| `Unk_027e0bb8::unk_C4` | `TrackScene::startMatrix` | field |  | src/unk_ov002_021108dc.cpp:54 (+1) |
+| `Unk_027e0bb8::unk_F4` | `TrackScene::skyAngle` | field |  | src/unk_ov002_02120bf4.cpp:212 |
+| `Unk_027e0bb8::unk_F8` | `TrackScene::skySpinSpeed` | field |  | src/unk_ov002_02120bf4.cpp:213 |
+| `Unk_027e0bb8::unk_FC` | `TrackScene::balloonVariant` | field |  | src/unk_ov002_02106a20.cpp:66 (+1) |
+| `Unk_027e0bb8::Unk_027e0bb8` | `TrackScene::TrackScene` | method |  | src/unk_ov002_02120bf4.cpp:272 |
 | `Unk_027e0bb8_9C` | `Visual3dView` | type |  | src/unk_020052cc.cpp:88 (+1) |
-| `Unk_027e0bb8_9C::unk_0C` | `Visual3dView::context` | field |  | src/unk_ov002_02120bf4.cpp:136 |
+| `Unk_027e0bb8_9C::unk_0C` | `Visual3dView::context` | field |  | src/unk_ov002_02120bf4.cpp:138 |
 | `Unk_027e0bb8_9C::unk_18` | `Visual3dView::shader` | field |  | src/unk_020052cc.cpp:90 (+1) |
-| `Unk_027e0bb8_9C_0C` | `VisualContext` | type |  | src/unk_ov002_02120bf4.cpp:129 |
+| `Unk_027e0bb8_9C_0C` | `VisualContext` | type |  | src/unk_ov002_02120bf4.cpp:131 |
 | `Unk_027e0bb8_9C_18` | `VisualShader` | type |  | src/unk_020052cc.cpp:80 (+2) |
 | `Unk_027e0bb8_9C_18::unk_04` | `VisualShader::lampAlpha0` | field |  | src/unk_020052cc.cpp:82 (+2) |
 | `Unk_027e0bb8_9C_18::unk_05` | `VisualShader::lampAlpha1` | field |  | src/unk_020052cc.cpp:83 (+2) |
 | `Unk_027e0bb8_9C_18::unk_06` | `VisualShader::lampAlpha2` | field |  | src/unk_020052cc.cpp:84 (+2) |
-| `Unk_027e0bb8_9C_18::unk_1C` | `VisualShader::paintModelName` | field |  | src/unk_ov002_0210bdfc.cpp:235 (+1) |
-| `Unk_027e0bb8_9C_18::unk_20` | `VisualShader::paletteVariant` | field |  | src/unk_ov002_0210bdfc.cpp:236 (+1) |
-| `Unk_027e0bb8_9C_18::unk_24` | `VisualShader::paletteVram` | field |  | src/unk_ov002_0210bdfc.cpp:237 (+1) |
-| `Unk_027e0bb8_Vec` | `TrackSceneVec` | type |  | src/unk_ov002_02120bf4.cpp:143 |
+| `Unk_027e0bb8_9C_18::unk_1C` | `VisualShader::paintModelName` | field |  | src/unk_ov002_0210bdfc.cpp:218 (+1) |
+| `Unk_027e0bb8_9C_18::unk_20` | `VisualShader::paletteVariant` | field |  | src/unk_ov002_0210bdfc.cpp:219 (+1) |
+| `Unk_027e0bb8_9C_18::unk_24` | `VisualShader::paletteVram` | field |  | src/unk_ov002_0210bdfc.cpp:220 (+1) |
 | `Unk_027e0bfc` | `BackgroundFader` | type |  | src/unk_ov003_02115570.cpp:43 |
 | `Unk_027e0bfc::unk_04` | `BackgroundFader::screens` | field |  | src/unk_020cf7e8.cpp:49 (+9) |
 | `Unk_027e0bfc::unk_1C` | `BackgroundFader::screens` | field |  | src/unk_020cf7e8.cpp:49 (+6) |
@@ -5049,22 +5038,20 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_02101cd0_Folder::unk_50` | `EditorFolder::stock` | field |  | src/unk_ov002_02101cd0.cpp:99 |
 | `Unk_ov002_02101cd0_playSound24` | `playMenuSelectSound` | function |  | src/unk_ov002_02101cd0.cpp:358 |
 | `Unk_ov002_02101cd0_playSound2C` | `playMenuErrorSound` | function |  | src/unk_ov002_02101cd0.cpp:365 |
-| `Unk_ov002_0210a6c4` | `RaceModeRace` | type |  | src/unk_ov002_0210a260.cpp:81 |
-| `Unk_ov002_0210a6c4::unk_46` | `RaceModeRace::finishHandled` | field |  | src/unk_ov002_0210a260.cpp:82 |
-| `Unk_ov002_0210a6c4::unk_47` | `RaceModeRace::fadingOut` | field |  | src/unk_ov002_0210a260.cpp:83 |
+| `Unk_ov002_0210a6c4` | `RaceModeRace` | type |  | src/unk_ov002_0210a260.cpp:77 |
+| `Unk_ov002_0210a6c4::unk_46` | `RaceModeRace::finishHandled` | field |  | src/unk_ov002_0210a260.cpp:78 |
+| `Unk_ov002_0210a6c4::unk_47` | `RaceModeRace::fadingOut` | field |  | src/unk_ov002_0210a260.cpp:79 |
 | `Unk_ov002_0210af58` | `SprayEmitter` | type |  | src/unk_ov002_0210af48.cpp:72 |
-| `Unk_ov002_0210b578_Vec` | `FineSmokeVec` | type |  | src/unk_ov002_0210b578.cpp:86 |
-| `Unk_ov002_0210ba58` | `FineSmokeEmitter` | type |  | src/unk_ov002_0210b578.cpp:120 |
-| `Unk_ov002_0210ba58::unk_54` | `FineSmokeEmitter::random` | field |  | src/unk_ov002_0210b578.cpp:122 |
-| `Unk_ov002_0210ba58::unk_58` | `FineSmokeEmitter::nextParticle` | field |  | src/unk_ov002_0210b578.cpp:123 |
-| `Unk_ov002_0210ba58::unk_5C` | `FineSmokeEmitter::spawnCounter` | field |  | src/unk_ov002_0210b578.cpp:124 |
-| `Unk_ov002_0210ba58::unk_60` | `FineSmokeEmitter::liveMask` | field |  | src/unk_ov002_0210b578.cpp:125 |
-| `Unk_ov002_0210ba58_Item` | `FineSmokeParticle` | type |  | src/unk_ov002_0210b578.cpp:111 |
-| `Unk_ov002_0210bddc_P34` | `SprayEmitterRef` | type |  | src/unk_ov002_0210bdfc.cpp:204 |
-| `Unk_ov002_0210bddc_P3C` | `FineSmokeEmitterRef` | type |  | src/unk_ov002_0210bdfc.cpp:210 |
-| `Unk_ov002_0210bddc_Save` | `SaveTablesView` | type |  | src/unk_ov002_0210bdfc.cpp:97 |
-| `Unk_ov002_0210bddc_SaveEntry` | `ProfileView` | type |  | src/unk_ov002_0210bdfc.cpp:91 |
-| `Unk_ov002_0210bddc_Vec` | `PlayerCarVec` | type |  | src/unk_ov002_0210bdfc.cpp:128 |
+| `Unk_ov002_0210ba58` | `FineSmokeEmitter` | type |  | src/unk_ov002_0210b578.cpp:105 |
+| `Unk_ov002_0210ba58::unk_54` | `FineSmokeEmitter::random` | field |  | src/unk_ov002_0210b578.cpp:107 |
+| `Unk_ov002_0210ba58::unk_58` | `FineSmokeEmitter::nextParticle` | field |  | src/unk_ov002_0210b578.cpp:108 |
+| `Unk_ov002_0210ba58::unk_5C` | `FineSmokeEmitter::spawnCounter` | field |  | src/unk_ov002_0210b578.cpp:109 |
+| `Unk_ov002_0210ba58::unk_60` | `FineSmokeEmitter::liveMask` | field |  | src/unk_ov002_0210b578.cpp:110 |
+| `Unk_ov002_0210ba58_Item` | `FineSmokeParticle` | type |  | src/unk_ov002_0210b578.cpp:96 |
+| `Unk_ov002_0210bddc_P34` | `SprayEmitterRef` | type |  | src/unk_ov002_0210bdfc.cpp:187 |
+| `Unk_ov002_0210bddc_P3C` | `FineSmokeEmitterRef` | type |  | src/unk_ov002_0210bdfc.cpp:193 |
+| `Unk_ov002_0210bddc_Save` | `SaveTablesView` | type |  | src/unk_ov002_0210bdfc.cpp:99 |
+| `Unk_ov002_0210bddc_SaveEntry` | `ProfileView` | type |  | src/unk_ov002_0210bdfc.cpp:93 |
 | `Unk_ov002_0210f04c` | `HudTimer` | type |  | src/unk_ov002_0210e5cc.cpp:47 |
 | `Unk_ov002_0210f04c::unk_00` | `HudTimer::digits` | field |  | src/unk_ov002_0210e5cc.cpp:52 |
 | `Unk_ov002_0210f04c::unk_24` | `HudTimer::currentLayer` | field |  | src/unk_ov002_0210e5cc.cpp:54 |
@@ -5223,20 +5210,19 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0211f014` | `ChallengeFinishLineTrigger_T` | type |  | src/unk_ov002_0211e7ac.cpp:159 |
 | `Unk_ov002_0211f014::unk_80` | `ChallengeFinishLineTrigger_T::plane` | field |  | src/unk_ov002_0211e7ac.cpp:161 |
 | `Unk_ov002_0211f014::unk_F4` | `ChallengeFinishLineTrigger_T::part` | field |  | src/unk_ov002_0211e7ac.cpp:162 |
-| `Unk_ov002_0211f8b4` | `CarMountedCamera` | type |  | src/unk_ov002_0211f2e4.cpp:45 |
-| `Unk_ov002_0211f8b4::unk_84` | `CarMountedCamera::loopMode` | field |  | src/unk_ov002_0211f2e4.cpp:54 |
+| `Unk_ov002_0211f8b4` | `CarMountedCamera` | type |  | src/unk_ov002_0211f2e4.cpp:42 |
+| `Unk_ov002_0211f8b4::unk_84` | `CarMountedCamera::loopMode` | field |  | src/unk_ov002_0211f2e4.cpp:51 |
 | `Unk_ov002_021231bc_Visual` | `ParticleVisual` | type |  | src/unk_ov002_021231bc.cpp:20 |
-| `Unk_ov002_021236e0_Phys` | `ParticlePhysics` | type |  | src/unk_ov002_021236e0.cpp:56 |
+| `Unk_ov002_021236e0_Phys` | `ParticlePhysics` | type |  | src/unk_ov002_021236e0.cpp:32 |
 | `Unk_ov002_021236e0_Sim` | `ParticleSystemView` | type |  | src/unk_ov002_021231bc.cpp:15 (+1) |
-| `Unk_ov002_021236e0_Sim::unk_04` | `ParticleSystemView::particles` | field |  | src/unk_ov002_021236e0.cpp:69 |
-| `Unk_ov002_021236e0_Sim::unk_08` | `ParticleSystemView::particleCount` | field |  | src/unk_ov002_021236e0.cpp:70 |
-| `Unk_ov002_021236e0_Sim::unk_14` | `ParticleSystemView::physics` | field |  | src/unk_ov002_021236e0.cpp:73 |
-| `Unk_ov002_021236e0_Sim::unk_20` | `ParticleSystemView::cameraDivX` | field |  | src/unk_ov002_021236e0.cpp:76 |
-| `Unk_ov002_021236e0_Sim::unk_24` | `ParticleSystemView::cameraDivY` | field |  | src/unk_ov002_021236e0.cpp:77 |
-| `Unk_ov002_021236e0_Sim::unk_28` | `ParticleSystemView::cameraDivZ` | field |  | src/unk_ov002_021236e0.cpp:78 |
-| `Unk_ov002_021236e0_Vec` | `ParticleVec` | type |  | src/unk_ov002_021236e0.cpp:17 |
-| `Unk_ov002_021236e0_Vis` | `ParticleView` | type |  | src/unk_ov002_021236e0.cpp:42 |
-| `Unk_ov002_021236e0_Vis::unk_21` | `ParticleView::polyid` | field |  | src/unk_ov002_021236e0.cpp:52 |
+| `Unk_ov002_021236e0_Sim::unk_04` | `ParticleSystemView::particles` | field |  | src/unk_ov002_021236e0.cpp:45 |
+| `Unk_ov002_021236e0_Sim::unk_08` | `ParticleSystemView::particleCount` | field |  | src/unk_ov002_021236e0.cpp:46 |
+| `Unk_ov002_021236e0_Sim::unk_14` | `ParticleSystemView::physics` | field |  | src/unk_ov002_021236e0.cpp:49 |
+| `Unk_ov002_021236e0_Sim::unk_20` | `ParticleSystemView::cameraDivX` | field |  | src/unk_ov002_021236e0.cpp:52 |
+| `Unk_ov002_021236e0_Sim::unk_24` | `ParticleSystemView::cameraDivY` | field |  | src/unk_ov002_021236e0.cpp:53 |
+| `Unk_ov002_021236e0_Sim::unk_28` | `ParticleSystemView::cameraDivZ` | field |  | src/unk_ov002_021236e0.cpp:54 |
+| `Unk_ov002_021236e0_Vis` | `ParticleView` | type |  | src/unk_ov002_021236e0.cpp:18 |
+| `Unk_ov002_021236e0_Vis::unk_21` | `ParticleView::polyid` | field |  | src/unk_ov002_021236e0.cpp:28 |
 | `Unk_ov002_021239c8` | `FixedCameraHandler` | type |  | src/unk_ov002_021239c8.cpp:24 |
 | `Unk_ov002_0212426c` | `EditorTestDrive` | type | `PuzzleTestDrive` | src/unk_ov002_0212426c.h:20 |
 | `Unk_ov002_0212426c::restarted` | `EditorTestDrive::backToEditor` | field |  | src/unk_ov002_0212426c.h:33 |
@@ -5248,7 +5234,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0212426c::unk_59` | `EditorTestDrive::fullRun` | field |  | src/unk_ov002_0212426c.h:43 |
 | `Unk_ov002_0212426c::vf13` | `EditorTestDrive::startTestDrive` | method |  | src/unk_ov002_02123a88.cpp:194 |
 | `Unk_ov002_02124314` | `StaticCamera` | type |  | src/unk_ov002_02124314.cpp:18 |
-| `Unk_ov002_021267d0` | `FinishLineTriggerPart` | type |  | src/unk_ov002_021134b8.cpp:271 |
+| `Unk_ov002_021267d0` | `FinishLineTriggerPart` | type |  | src/unk_ov002_021134b8.cpp:273 |
 | `Unk_ov002_0212a500_Piece` | `TrackPieceView` | type |  | src/unk_ov002_02128c58.cpp:54 |
 | `Unk_ov002_0212a500_Piece::getUnk24` | `TrackPieceView::getDupIndex` | method |  | src/unk_ov002_02128c58.cpp:60 |
 | `Unk_ov002_0212a500_Piece::unk_00` | `TrackPieceView::id` | field |  | src/unk_ov002_02128c58.cpp:55 |
@@ -5268,18 +5254,18 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0212d370::unk_EC` | `LocalPlayerView::loopCamera` | field |  | src/unk_01fff43c.cpp:69 |
 | `Unk_ov002_0212d370::unk_F0` | `LocalPlayerView::loopCameraTime` | field |  | src/unk_01fff43c.cpp:70 |
 | `Unk_ov002_0212d370::unk_F4` | `LocalPlayerView::savedCameraKind` | field |  | src/unk_01fff43c.cpp:71 |
-| `Unk_ov002_0212d420` | `FinishLineTrigger_T` | type |  | src/unk_ov002_021134b8.cpp:438 |
-| `Unk_ov002_0212d420::unk_80` | `FinishLineTrigger_T::plane` | field |  | src/unk_ov002_021134b8.cpp:439 |
-| `Unk_ov002_0212d420::unk_F4` | `FinishLineTrigger_T::part` | field |  | src/unk_ov002_021134b8.cpp:440 |
-| `Unk_ov002_0212d458` | `CheckpointTrigger_T` | type |  | src/unk_ov002_021134b8.cpp:369 |
-| `Unk_ov002_0212d458::unk_80` | `CheckpointTrigger_T::plane` | field |  | src/unk_ov002_021134b8.cpp:370 |
-| `Unk_ov002_0212d458::unk_F4` | `CheckpointTrigger_T::part` | field |  | src/unk_ov002_021134b8.cpp:371 |
+| `Unk_ov002_0212d420` | `FinishLineTrigger_T` | type |  | src/unk_ov002_021134b8.cpp:440 |
+| `Unk_ov002_0212d420::unk_80` | `FinishLineTrigger_T::plane` | field |  | src/unk_ov002_021134b8.cpp:441 |
+| `Unk_ov002_0212d420::unk_F4` | `FinishLineTrigger_T::part` | field |  | src/unk_ov002_021134b8.cpp:442 |
+| `Unk_ov002_0212d458` | `CheckpointTrigger_T` | type |  | src/unk_ov002_021134b8.cpp:371 |
+| `Unk_ov002_0212d458::unk_80` | `CheckpointTrigger_T::plane` | field |  | src/unk_ov002_021134b8.cpp:372 |
+| `Unk_ov002_0212d458::unk_F4` | `CheckpointTrigger_T::part` | field |  | src/unk_ov002_021134b8.cpp:373 |
 | `Unk_ov002_0212e240` | `EditorUi` | type |  | src/unk_ov002_02101cd0.cpp:245 |
 | `Unk_ov002_0212e240::cameraButtons` | `EditorUi::pieceMoveButtons` | field |  | src/unk_ov002_02101cd0.cpp:277 |
 | `Unk_ov002_0212e240::cameraButtonsShown` | `EditorUi::pieceMoveButtonsShown` | field |  | src/unk_ov002_02101cd0.cpp:263 |
-| `Unk_ov002_0212e240::unk_000` | `EditorUi::editor` | field |  | src/unk_020986dc.cpp:236 (+1) |
+| `Unk_ov002_0212e240::unk_000` | `EditorUi::editor` | field |  | src/unk_020986dc.cpp:189 (+1) |
 | `Unk_ov002_0212e240::unk_004` | `EditorUi::layer` | field |  | src/unk_ov002_02101cd0.cpp:247 |
-| `Unk_ov002_0212e240::unk_008` | `EditorUi::touchMenu` | field |  | src/unk_020986dc.cpp:238 (+1) |
+| `Unk_ov002_0212e240::unk_008` | `EditorUi::touchMenu` | field |  | src/unk_020986dc.cpp:191 (+1) |
 | `Unk_ov002_0212e240::unk_00C` | `EditorUi::topMenu` | field |  | src/unk_ov002_02101cd0.cpp:249 |
 | `Unk_ov002_0212e240::unk_010` | `EditorUi::bottomBg` | field |  | src/unk_ov002_02101cd0.cpp:250 |
 | `Unk_ov002_0212e240::unk_014` | `EditorUi::deleteButtonId` | field |  | src/unk_ov002_02101cd0.cpp:251 |
@@ -5299,7 +5285,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0212e240::unk_060` | `EditorUi::helpTitle` | field |  | src/unk_ov002_02101cd0.cpp:267 |
 | `Unk_ov002_0212e240::unk_064` | `EditorUi::helpTitleIcon` | field |  | src/unk_ov002_02101cd0.cpp:268 |
 | `Unk_ov002_0212e240::unk_068` | `EditorUi::helpLines` | field |  | src/unk_ov002_02101cd0.cpp:269 |
-| `Unk_ov002_0212e240::unk_074` | `EditorUi::helpId` | field |  | src/unk_020986dc.cpp:240 (+1) |
+| `Unk_ov002_0212e240::unk_074` | `EditorUi::helpId` | field |  | src/unk_020986dc.cpp:193 (+1) |
 | `Unk_ov002_0212e240::unk_078` | `EditorUi::helpTimer` | field |  | src/unk_ov002_02101cd0.cpp:271 |
 | `Unk_ov002_0212e240::unk_07C` | `EditorUi::toolbarTimer` | field |  | src/unk_ov002_02101cd0.cpp:272 |
 | `Unk_ov002_0212e240::unk_080` | `EditorUi::meter` | field |  | src/unk_ov002_02101cd0.cpp:273 |
@@ -5322,18 +5308,18 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0212e240::unk_110` | `EditorUi::moveButtonsShown` | field |  | src/unk_ov002_02101cd0.cpp:292 |
 | `Unk_ov002_0212e240::unk_114` | `EditorUi::meterLevel` | field |  | src/unk_ov002_02101cd0.cpp:294 |
 | `Unk_ov002_0212e240::unk_118` | `EditorUi::stockTexts` | field |  | src/unk_ov002_02101cd0.cpp:295 |
-| `Unk_ov002_0212e240::unk_12C` | `EditorUi::selectedPiece` | field |  | src/unk_020986dc.cpp:242 (+1) |
+| `Unk_ov002_0212e240::unk_12C` | `EditorUi::selectedPiece` | field |  | src/unk_020986dc.cpp:195 (+1) |
 | `Unk_ov002_0212e240::unk_130` | `EditorUi::buttonTouched` | field |  | src/unk_ov002_02101cd0.cpp:297 |
 | `Unk_ov002_0212e240::unk_134` | `EditorUi::folders` | field |  | src/unk_ov002_02101cd0.cpp:299 |
 | `Unk_ov002_0212e240::unk_140` | `EditorUi::currentFolder` | field |  | src/unk_ov002_02101cd0.cpp:300 |
-| `Unk_ov002_0212e240::unk_148` | `EditorUi::clearAllConfirmed` | field |  | src/unk_020986dc.cpp:244 (+2) |
-| `Unk_ov002_0212e240::unk_149` | `EditorUi::trackValid` | field |  | src/unk_020986dc.cpp:245 (+2) |
-| `Unk_ov002_0212e240::unk_14C` | `EditorUi::saveSlot` | field |  | src/unk_020986dc.cpp:247 (+1) |
-| `Unk_ov002_0212e240::unk_150` | `EditorUi::loadSlot` | field |  | src/unk_020986dc.cpp:248 (+1) |
-| `Unk_ov002_0212e240_8` | `MenuView` | type |  | src/unk_020986dc.cpp:230 |
-| `Unk_ov002_0212e240_8::unk_08` | `MenuView::root` | field |  | src/unk_020986dc.cpp:232 |
-| `Unk_ov002_0212e240_8_8` | `MenuNodeView` | type |  | src/unk_020986dc.cpp:224 |
-| `Unk_ov002_0212e240_8_8::unk_4F` | `MenuNodeView::visible` | field |  | src/unk_020986dc.cpp:226 |
+| `Unk_ov002_0212e240::unk_148` | `EditorUi::clearAllConfirmed` | field |  | src/unk_020986dc.cpp:197 (+2) |
+| `Unk_ov002_0212e240::unk_149` | `EditorUi::trackValid` | field |  | src/unk_020986dc.cpp:198 (+2) |
+| `Unk_ov002_0212e240::unk_14C` | `EditorUi::saveSlot` | field |  | src/unk_020986dc.cpp:200 (+1) |
+| `Unk_ov002_0212e240::unk_150` | `EditorUi::loadSlot` | field |  | src/unk_020986dc.cpp:201 (+1) |
+| `Unk_ov002_0212e240_8` | `MenuView` | type |  | src/unk_020986dc.cpp:183 |
+| `Unk_ov002_0212e240_8::unk_08` | `MenuView::root` | field |  | src/unk_020986dc.cpp:185 |
+| `Unk_ov002_0212e240_8_8` | `MenuNodeView` | type |  | src/unk_020986dc.cpp:177 |
+| `Unk_ov002_0212e240_8_8::unk_4F` | `MenuNodeView::visible` | field |  | src/unk_020986dc.cpp:179 |
 | `Unk_ov002_0212e518` | `TriggerList` | type |  | src/unk_ov002_0210f770.cpp:328 |
 | `Unk_ov002_0212e518::unk_04` | `TriggerList::triggers` | field |  | src/unk_ov002_0210f770.cpp:329 |
 | `Unk_ov002_0212e518::unk_44` | `TriggerList::testCameraTriggers` | field |  | src/unk_02091efc.cpp:106 (+1) |
@@ -5370,33 +5356,33 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0212e518_T::unk_7E_3` | `TriggerView::cameraTrigger` | field |  | src/unk_ov002_0210f770.cpp:42 |
 | `Unk_ov002_0212e528_T` | `CheckpointTriggerPool` | type |  | src/unk_ov002_0210f770.cpp:302 (+1) |
 | `Unk_ov002_0212e560_T` | `FinishLineTriggerPool` | type |  | src/unk_ov002_0210f770.cpp:302 (+1) |
-| `Unk_ov002_0212e598` | `RaceTrack` | type |  | src/unk_ov002_021134b8.cpp:512 |
-| `Unk_ov002_0212e598::unk_0000` | `RaceTrack::detailRangeSq` | field |  | src/unk_ov002_021134b8.cpp:513 |
+| `Unk_ov002_0212e598` | `RaceTrack` | type |  | src/unk_ov002_021134b8.cpp:514 |
+| `Unk_ov002_0212e598::unk_0000` | `RaceTrack::detailRangeSq` | field |  | src/unk_ov002_021134b8.cpp:515 |
 | `Unk_ov002_0212e598::unk_00` | `RaceTrack::detailRangeSq` | field |  | src/unk_ov002_0211a91c.cpp:205 |
-| `Unk_ov002_0212e598::unk_0004` | `RaceTrack::trackInfo` | field |  | src/unk_020986dc.cpp:214 (+6) |
+| `Unk_ov002_0212e598::unk_0004` | `RaceTrack::trackInfo` | field |  | src/unk_020986dc.cpp:167 (+6) |
 | `Unk_ov002_0212e598::unk_0058` | `RaceTrack::state` | field |  | src/unk_01fffa74.cpp:48 (+6) |
 | `Unk_ov002_0212e598::unk_58` | `RaceTrack::state` | field |  | src/unk_020b1454.cpp:28 (+6) |
 | `Unk_ov002_0212e598::unk_005C` | `RaceTrack::pieceCount` | field |  | src/unk_02095904.cpp:72 (+1) |
 | `Unk_ov002_0212e598::unk_0060` | `RaceTrack::pieces` | field |  | src/unk_01fffa74.cpp:50 (+3) |
-| `Unk_ov002_0212e598::unk_025C` | `RaceTrack::grid` | field |  | src/unk_ov002_021134b8.cpp:518 |
-| `Unk_ov002_0212e598::unk_219C` | `RaceTrack::startPiece` | field |  | src/unk_ov002_021134b8.cpp:519 |
-| `Unk_ov002_0212e598::unk_21A0` | `RaceTrack::currentPiece` | field |  | src/unk_ov002_021134b8.cpp:520 |
+| `Unk_ov002_0212e598::unk_025C` | `RaceTrack::grid` | field |  | src/unk_ov002_021134b8.cpp:520 |
+| `Unk_ov002_0212e598::unk_219C` | `RaceTrack::startPiece` | field |  | src/unk_ov002_021134b8.cpp:521 |
+| `Unk_ov002_0212e598::unk_21A0` | `RaceTrack::currentPiece` | field |  | src/unk_ov002_021134b8.cpp:522 |
 | `Unk_ov002_0212e598::unk_23A0` | `RaceTrack::nearPieces` | field |  | src/unk_01fffa74.cpp:51 (+1) |
 | `Unk_ov002_0212e598::unk_23B4` | `RaceTrack::maxDupIndex` | field |  | src/unk_02095904.cpp:74 (+1) |
-| `Unk_ov002_0212e598::unk_2434` | `RaceTrack::maxDetailPieces` | field |  | src/unk_ov002_021134b8.cpp:524 |
-| `Unk_ov002_0212e598::unk_2438` | `RaceTrack::detailOrigin` | field |  | src/unk_ov002_021134b8.cpp:525 |
-| `Unk_ov002_0212e598::unk_2444` | `RaceTrack::detailPieces` | field |  | src/unk_ov002_021134b8.cpp:526 |
-| `Unk_ov002_0212e598::unk_2468` | `RaceTrack::detailDistances` | field |  | src/unk_ov002_021134b8.cpp:527 |
-| `Unk_ov002_0212e598::unk_248D` | `RaceTrack::detailFollowsCamera` | field |  | src/unk_020986dc.cpp:216 (+1) |
+| `Unk_ov002_0212e598::unk_2434` | `RaceTrack::maxDetailPieces` | field |  | src/unk_ov002_021134b8.cpp:526 |
+| `Unk_ov002_0212e598::unk_2438` | `RaceTrack::detailOrigin` | field |  | src/unk_ov002_021134b8.cpp:527 |
+| `Unk_ov002_0212e598::unk_2444` | `RaceTrack::detailPieces` | field |  | src/unk_ov002_021134b8.cpp:528 |
+| `Unk_ov002_0212e598::unk_2468` | `RaceTrack::detailDistances` | field |  | src/unk_ov002_021134b8.cpp:529 |
+| `Unk_ov002_0212e598::unk_248D` | `RaceTrack::detailFollowsCamera` | field |  | src/unk_020986dc.cpp:169 (+1) |
 | `Unk_ov002_0212e598::unk_2490` | `RaceTrack::loadError` | field |  | src/unk_01fffa74.cpp:53 (+1) |
-| `Unk_ov002_0212e598::unk_2494` | `RaceTrack::nextDetailPiece` | field |  | src/unk_ov002_021134b8.cpp:535 |
+| `Unk_ov002_0212e598::unk_2494` | `RaceTrack::nextDetailPiece` | field |  | src/unk_ov002_021134b8.cpp:537 |
 | `Unk_ov002_0212e598::unk_2498` | `RaceTrack::checkpointCount` | field |  | src/unk_020052cc.cpp:61 (+2) |
 | `Unk_ov002_0212e598::unk_249C` | `RaceTrack::lastCheckpointPiece` | field |  | src/unk_01fffa74.cpp:55 (+1) |
-| `Unk_ov002_0212e598::unk_24A0` | `RaceTrack::pauseAllowed` | field |  | src/unk_ov002_021134b8.cpp:538 |
+| `Unk_ov002_0212e598::unk_24A0` | `RaceTrack::pauseAllowed` | field |  | src/unk_ov002_021134b8.cpp:540 |
 | `Unk_ov002_0212e598::unk_24A4` | `RaceTrack::replayMode` | field |  | src/unk_01fffa74.cpp:57 (+9) |
 | `Unk_ov002_0212e598::unk_24A9` | `RaceTrack::multilap` | field |  | src/unk_020c2230.cpp:31 (+2) |
 | `Unk_ov002_0212e598::unk_24AC` | `RaceTrack::lapCount` | field |  | src/unk_020052cc.cpp:67 (+7) |
-| `Unk_ov002_0212e598::unk_24B0` | `RaceTrack::respawnCount` | field |  | src/unk_ov002_021134b8.cpp:546 |
+| `Unk_ov002_0212e598::unk_24B0` | `RaceTrack::respawnCount` | field |  | src/unk_ov002_021134b8.cpp:548 |
 | `Unk_ov002_0212e598::unk_24B4` | `RaceTrack::followedPlayer` | field |  | src/unk_01fffa74.cpp:60 (+1) |
 | `Unk_ov002_0212e598::unk_24B8` | `RaceTrack::respawnKey` | field |  | src/unk_01fffa74.cpp:61 (+1) |
 | `Unk_ov002_0212e598::unk_24BC` | `RaceTrack::restartKey` | field |  | src/unk_01fffa74.cpp:62 (+1) |
@@ -5404,85 +5390,84 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0212e598_04` | `TrackInfoView` | type |  | src/unk_ov002_02123a88.cpp:36 |
 | `Unk_ov002_0212e598_04::unk_00` | `TrackInfoView::lapCount` | field |  | src/unk_ov002_02123a88.cpp:37 |
 | `Unk_ov002_0212e598_04::unk_01` | `TrackInfoView::isPlatform` | field |  | src/unk_ov002_02123a88.cpp:38 |
-| `Unk_ov002_0212e598_04a0` | `GraphicsManagerView` | type |  | src/unk_ov002_021134b8.cpp:205 |
-| `Unk_ov002_0212e598_3618` | `NetworkGameView` | type |  | src/unk_ov002_021134b8.cpp:196 |
-| `Unk_ov002_0212e598_3618::unk_0B7` | `NetworkGameView::inNetworkGame` | field |  | src/unk_ov002_021134b8.cpp:198 |
-| `Unk_ov002_0212e598_3618::unk_0D8` | `NetworkGameView::trackData` | field |  | src/unk_ov002_021134b8.cpp:200 |
-| `Unk_ov002_0212e598_3618::unk_8D8` | `NetworkGameView::trackDataSize` | field |  | src/unk_ov002_021134b8.cpp:201 |
-| `Unk_ov002_0212e598_3634` | `StateMachineView` | type |  | src/unk_ov002_021134b8.cpp:189 |
-| `Unk_ov002_0212e598_3634::unk_1C` | `StateMachineView::current` | field |  | src/unk_ov002_021134b8.cpp:191 |
-| `Unk_ov002_0212e598_3634_1C` | `TrackEditorView` | type |  | src/unk_ov002_021134b8.cpp:183 |
-| `Unk_ov002_0212e598_3634_1C::unk_E5` | `TrackEditorView::testDriving` | field |  | src/unk_ov002_021134b8.cpp:185 |
+| `Unk_ov002_0212e598_04a0` | `GraphicsManagerView` | type |  | src/unk_ov002_021134b8.cpp:207 |
+| `Unk_ov002_0212e598_3618` | `NetworkGameView` | type |  | src/unk_ov002_021134b8.cpp:198 |
+| `Unk_ov002_0212e598_3618::unk_0B7` | `NetworkGameView::inNetworkGame` | field |  | src/unk_ov002_021134b8.cpp:200 |
+| `Unk_ov002_0212e598_3618::unk_0D8` | `NetworkGameView::trackData` | field |  | src/unk_ov002_021134b8.cpp:202 |
+| `Unk_ov002_0212e598_3618::unk_8D8` | `NetworkGameView::trackDataSize` | field |  | src/unk_ov002_021134b8.cpp:203 |
+| `Unk_ov002_0212e598_3634` | `StateMachineView` | type |  | src/unk_ov002_021134b8.cpp:191 |
+| `Unk_ov002_0212e598_3634::unk_1C` | `StateMachineView::current` | field |  | src/unk_ov002_021134b8.cpp:193 |
+| `Unk_ov002_0212e598_3634_1C` | `TrackEditorView` | type |  | src/unk_ov002_021134b8.cpp:185 |
+| `Unk_ov002_0212e598_3634_1C::unk_E5` | `TrackEditorView::testDriving` | field |  | src/unk_ov002_021134b8.cpp:187 |
 | `Unk_ov002_0212e598_58` | `RaceStateView` | type |  | src/unk_020b0cb0.cpp:21 (+11) |
 | `Unk_ov002_0212e598_58::unk_1C` | `RaceStateView::lapsLeft` | field |  | src/unk_020b1454.cpp:23 (+5) |
-| `Unk_ov002_0212e598_58::unk_40` | `RaceStateView::checkpointsPassed` | field |  | src/unk_ov002_021134b8.cpp:137 |
+| `Unk_ov002_0212e598_58::unk_40` | `RaceStateView::checkpointsPassed` | field |  | src/unk_ov002_021134b8.cpp:139 |
 | `Unk_ov002_0212e598_58::vf4` | `RaceStateView::update` | method |  | src/unk_020b0cb0.cpp:26 (+3) |
-| `Unk_ov002_0212e598_94` | `Visual3dView` | type |  | src/unk_ov002_021134b8.cpp:44 |
-| `Unk_ov002_0212e598_94::unk_08` | `Visual3dView::drawOrder` | field |  | src/unk_ov002_021134b8.cpp:46 |
-| `Unk_ov002_0212e598_94::unk_86_0` | `Visual3dView::useAnimFrame` | field |  | src/unk_ov002_021134b8.cpp:48 |
-| `Unk_ov002_0212e598_94::unk_86_1` | `Visual3dView::shadowVolume` | field |  | src/unk_ov002_021134b8.cpp:49 |
-| `Unk_ov002_0212e598_94::unk_86_2` | `Visual3dView::useAmbient` | field |  | src/unk_ov002_021134b8.cpp:50 |
-| `Unk_ov002_0212e598_94::unk_86_3` | `Visual3dView::useDiffuse` | field |  | src/unk_ov002_021134b8.cpp:51 |
-| `Unk_ov002_0212e598_94::unk_86_4` | `Visual3dView::useAlpha` | field |  | src/unk_ov002_021134b8.cpp:52 |
-| `Unk_ov002_0212e598_94::unk_86_5` | `Visual3dView::cull` | field |  | src/unk_ov002_021134b8.cpp:53 |
-| `Unk_ov002_0212e598_Bac` | `CameraManagerView` | type |  | src/unk_ov002_021134b8.cpp:157 |
-| `Unk_ov002_0212e598_Bac::unk_28` | `CameraManagerView::fovKick` | field |  | src/unk_ov002_021134b8.cpp:159 |
-| `Unk_ov002_0212e598_Bac::unk_2C` | `CameraManagerView::fovKickRising` | field |  | src/unk_ov002_021134b8.cpp:160 |
-| `Unk_ov002_0212e598_Bb8` | `TrackSceneView` | type |  | src/unk_ov002_021134b8.cpp:164 |
-| `Unk_ov002_0212e598_Bb8::unk_E8` | `TrackSceneView::startPosition` | field |  | src/unk_ov002_021134b8.cpp:166 |
+| `Unk_ov002_0212e598_94` | `Visual3dView` | type |  | src/unk_ov002_021134b8.cpp:46 |
+| `Unk_ov002_0212e598_94::unk_08` | `Visual3dView::drawOrder` | field |  | src/unk_ov002_021134b8.cpp:48 |
+| `Unk_ov002_0212e598_94::unk_86_0` | `Visual3dView::useAnimFrame` | field |  | src/unk_ov002_021134b8.cpp:50 |
+| `Unk_ov002_0212e598_94::unk_86_1` | `Visual3dView::shadowVolume` | field |  | src/unk_ov002_021134b8.cpp:51 |
+| `Unk_ov002_0212e598_94::unk_86_2` | `Visual3dView::useAmbient` | field |  | src/unk_ov002_021134b8.cpp:52 |
+| `Unk_ov002_0212e598_94::unk_86_3` | `Visual3dView::useDiffuse` | field |  | src/unk_ov002_021134b8.cpp:53 |
+| `Unk_ov002_0212e598_94::unk_86_4` | `Visual3dView::useAlpha` | field |  | src/unk_ov002_021134b8.cpp:54 |
+| `Unk_ov002_0212e598_94::unk_86_5` | `Visual3dView::cull` | field |  | src/unk_ov002_021134b8.cpp:55 |
+| `Unk_ov002_0212e598_Bac` | `CameraManagerView` | type |  | src/unk_ov002_021134b8.cpp:159 |
+| `Unk_ov002_0212e598_Bac::unk_28` | `CameraManagerView::fovKick` | field |  | src/unk_ov002_021134b8.cpp:161 |
+| `Unk_ov002_0212e598_Bac::unk_2C` | `CameraManagerView::fovKickRising` | field |  | src/unk_ov002_021134b8.cpp:162 |
+| `Unk_ov002_0212e598_Bb8` | `TrackSceneView` | type |  | src/unk_ov002_021134b8.cpp:166 |
+| `Unk_ov002_0212e598_Bb8::unk_E8` | `TrackSceneView::startPosition` | field |  | src/unk_ov002_021134b8.cpp:168 |
 | `Unk_ov002_0212e598_ca6cc` | `RaceTrackView` | type |  | src/unk_020ca6cc.cpp:27 |
 | `Unk_ov002_0212e598_cd1b0` | `RaceTrackView` | type |  | src/unk_020cd1b0.cpp:32 |
 | `Unk_ov002_0212e598_Elem` | `TrackPiece` | type |  | src/unk_020052cc.cpp:44 |
-| `Unk_ov002_0212e598_Elem::getUnk28` | `TrackPiece::getPosition` | method |  | src/unk_020986dc.cpp:178 |
-| `Unk_ov002_0212e598_Elem::gridX` | `TrackPiece::gridPos` | field |  | src/unk_020986dc.cpp:173 |
-| `Unk_ov002_0212e598_Elem::gridY` | `TrackPiece::gridPos` | field |  | src/unk_020986dc.cpp:173 |
+| `Unk_ov002_0212e598_Elem::getUnk28` | `TrackPiece::getPosition` | method |  | src/unk_020986dc.cpp:131 |
+| `Unk_ov002_0212e598_Elem::gridX` | `TrackPiece::gridPos` | field |  | src/unk_020986dc.cpp:126 |
+| `Unk_ov002_0212e598_Elem::gridY` | `TrackPiece::gridPos` | field |  | src/unk_020986dc.cpp:126 |
 | `Unk_ov002_0212e598_Elem::unk_00` | `TrackPiece::id` | field |  | src/unk_020052cc.cpp:45 (+6) |
-| `Unk_ov002_0212e598_Elem::unk_04` | `TrackPiece::shapeId` | field |  | src/unk_020986dc.cpp:168 (+2) |
-| `Unk_ov002_0212e598_Elem::unk_24` | `TrackPiece::dupIndex` | field |  | src/unk_ov002_021134b8.cpp:61 |
-| `Unk_ov002_0212e598_Elem::unk_25` | `TrackPiece::checkpointNumber` | field |  | src/unk_ov002_021134b8.cpp:62 |
+| `Unk_ov002_0212e598_Elem::unk_04` | `TrackPiece::shapeId` | field |  | src/unk_020986dc.cpp:121 (+2) |
+| `Unk_ov002_0212e598_Elem::unk_24` | `TrackPiece::dupIndex` | field |  | src/unk_ov002_021134b8.cpp:63 |
+| `Unk_ov002_0212e598_Elem::unk_25` | `TrackPiece::checkpointNumber` | field |  | src/unk_ov002_021134b8.cpp:64 |
 | `Unk_ov002_0212e598_Elem::unk_28` | `TrackPiece::position` | field |  | src/unk_020052cc.cpp:47 (+3) |
-| `Unk_ov002_0212e598_Elem::unk_34` | `TrackPiece::gridPos` | field | `gridX` | src/unk_020986dc.cpp:173 (+2) |
-| `Unk_ov002_0212e598_Elem::unk_38` | `TrackPiece::gridPos` | field | `gridY` | src/unk_020986dc.cpp:173 |
-| `Unk_ov002_0212e598_Elem::unk_40` | `TrackPiece::centreOffset` | field |  | src/unk_020986dc.cpp:174 |
-| `Unk_ov002_0212e598_Elem::unk_4C` | `TrackPiece::centre` | field |  | src/unk_020986dc.cpp:175 (+1) |
-| `Unk_ov002_0212e598_Elem::unk_58` | `TrackPiece::size` | field |  | src/unk_ov002_021134b8.cpp:68 |
-| `Unk_ov002_0212e598_Elem::unk_5C` | `TrackPiece::cull` | field |  | src/unk_ov002_021134b8.cpp:69 |
-| `Unk_ov002_0212e598_Elem::unk_94` | `TrackPiece::model` | field |  | src/unk_ov002_021134b8.cpp:71 |
+| `Unk_ov002_0212e598_Elem::unk_34` | `TrackPiece::gridPos` | field | `gridX` | src/unk_020986dc.cpp:126 (+2) |
+| `Unk_ov002_0212e598_Elem::unk_38` | `TrackPiece::gridPos` | field | `gridY` | src/unk_020986dc.cpp:126 |
+| `Unk_ov002_0212e598_Elem::unk_40` | `TrackPiece::centreOffset` | field |  | src/unk_020986dc.cpp:127 |
+| `Unk_ov002_0212e598_Elem::unk_4C` | `TrackPiece::centre` | field |  | src/unk_020986dc.cpp:128 (+1) |
+| `Unk_ov002_0212e598_Elem::unk_58` | `TrackPiece::size` | field |  | src/unk_ov002_021134b8.cpp:70 |
+| `Unk_ov002_0212e598_Elem::unk_5C` | `TrackPiece::cull` | field |  | src/unk_ov002_021134b8.cpp:71 |
+| `Unk_ov002_0212e598_Elem::unk_94` | `TrackPiece::model` | field |  | src/unk_ov002_021134b8.cpp:73 |
 | `Unk_ov002_0212e598_Elem::unk_9C` | `TrackPiece::rotation` | field |  | src/unk_020052cc.cpp:49 (+4) |
 | `Unk_ov002_0212e598_Elem::unk_9c` | `TrackPiece::rotation` | field |  | src/unk_ov002_0212437c.cpp:55 |
 | `Unk_ov002_0212e598_Elem::unk_9D` | `TrackPiece::collisionEnabled` | field |  | src/unk_020052cc.cpp:50 (+3) |
 | `Unk_ov002_0212e598_Elem::unk_9d` | `TrackPiece::collisionEnabled` | field |  | src/unk_ov002_0212437c.cpp:56 |
 | `Unk_ov002_0212e598_Elem::unk_9E` | `TrackPiece::raised` | field |  | src/unk_020052cc.cpp:51 (+2) |
 | `Unk_ov002_0212e598_Elem::unk_9e` | `TrackPiece::raised` | field |  | src/unk_ov002_0212437c.cpp:57 |
-| `Unk_ov002_0212e598_Elem::unk_9F` | `TrackPiece::fixed` | field |  | src/unk_020986dc.cpp:185 (+2) |
+| `Unk_ov002_0212e598_Elem::unk_9F` | `TrackPiece::fixed` | field |  | src/unk_020986dc.cpp:138 (+2) |
 | `Unk_ov002_0212e598_Elem::unk_a0` | `TrackPiece::hasLowModel` | field |  | src/unk_ov002_0212437c.cpp:59 |
 | `Unk_ov002_0212e598_Elem::unk_a2` | `TrackPiece::fullEnvCost` | field |  | src/unk_ov002_0212437c.cpp:61 |
-| `Unk_ov002_0212e598_Elem::unk_B0` | `TrackPiece::pillars` | field |  | src/unk_ov002_021134b8.cpp:76 |
+| `Unk_ov002_0212e598_Elem::unk_B0` | `TrackPiece::pillars` | field |  | src/unk_ov002_021134b8.cpp:78 |
 | `Unk_ov002_0212e598_Elem::unk_b0` | `TrackPiece::pillars` | field |  | src/unk_ov002_0212437c.cpp:64 |
-| `Unk_ov002_0212e598_Entry` | `TrackPieceInfoView` | type |  | src/unk_ov002_021134b8.cpp:95 |
-| `Unk_ov002_0212e598_Entry::unk_00` | `TrackPieceInfoView::id` | field |  | src/unk_ov002_021134b8.cpp:96 |
-| `Unk_ov002_0212e598_Entry::unk_08` | `TrackPieceInfoView::cost` | field |  | src/unk_ov002_021134b8.cpp:98 |
-| `Unk_ov002_0212e598_Entry::unk_09` | `TrackPieceInfoView::envCost` | field |  | src/unk_ov002_021134b8.cpp:99 |
-| `Unk_ov002_0212e598_Entry::unk_3C` | `TrackPieceInfoView::triggerOffsetZ` | field |  | src/unk_ov002_021134b8.cpp:101 |
-| `Unk_ov002_0212e598_Entry::unk_40` | `TrackPieceInfoView::triggerOffsetY` | field |  | src/unk_ov002_021134b8.cpp:102 |
-| `Unk_ov002_0212e598_Entry::unk_44` | `TrackPieceInfoView::triggerScaleX` | field |  | src/unk_ov002_021134b8.cpp:103 |
-| `Unk_ov002_0212e598_Entry::unk_48` | `TrackPieceInfoView::triggerScaleY` | field |  | src/unk_ov002_021134b8.cpp:104 |
-| `Unk_ov002_0212e598_Hud` | `RaceHudView` | type |  | src/unk_ov002_021134b8.cpp:239 |
-| `Unk_ov002_0212e598_Hud::unk_264` | `RaceHudView::retriesPanel` | field |  | src/unk_ov002_021134b8.cpp:241 |
-| `Unk_ov002_0212e598_Info` | `TrackPieceShapeView` | type |  | src/unk_ov002_021134b8.cpp:109 |
-| `Unk_ov002_0212e598_Info::unk_08` | `TrackPieceShapeView::sx` | field |  | src/unk_ov002_021134b8.cpp:111 |
-| `Unk_ov002_0212e598_Info::unk_09` | `TrackPieceShapeView::sy` | field |  | src/unk_ov002_021134b8.cpp:112 |
-| `Unk_ov002_0212e598_Info::unk_0A` | `TrackPieceShapeView::sz` | field |  | src/unk_ov002_021134b8.cpp:113 |
-| `Unk_ov002_0212e598_Item` | `CameraControllerView` | type |  | src/unk_ov002_021134b8.cpp:143 |
-| `Unk_ov002_0212e598_Node` | `Visual3dMatrixView` | type |  | src/unk_ov002_021134b8.cpp:37 |
-| `Unk_ov002_0212e598_Node::unk_20` | `Visual3dMatrixView::matrix` | field |  | src/unk_ov002_021134b8.cpp:39 |
-| `Unk_ov002_0212e598_Player` | `PlayerView` | type |  | src/unk_ov002_021134b8.cpp:170 |
-| `Unk_ov002_0212e598_Player::unk_50` | `PlayerView::index` | field |  | src/unk_ov002_0210bdfc.cpp:75 (+1) |
-| `Unk_ov002_0212e598_Player::unk_94` | `PlayerView::velocity` | field |  | src/unk_ov002_021134b8.cpp:172 |
-| `Unk_ov002_0212e598_Players` | `PlayerManagerView` | type |  | src/unk_ov002_021134b8.cpp:176 |
-| `Unk_ov002_0212e598_Players::unk_00` | `PlayerManagerView::players` | field |  | src/unk_ov002_021134b8.cpp:177 |
-| `Unk_ov002_0212e598_Players::unk_34` | `PlayerManagerView::localPlayerIndex` | field |  | src/unk_ov002_021134b8.cpp:179 |
-| `Unk_ov002_0212e598_Vec` | `RaceTrackVec` | type |  | src/unk_ov002_021134b8.cpp:698 |
+| `Unk_ov002_0212e598_Entry` | `TrackPieceInfoView` | type |  | src/unk_ov002_021134b8.cpp:97 |
+| `Unk_ov002_0212e598_Entry::unk_00` | `TrackPieceInfoView::id` | field |  | src/unk_ov002_021134b8.cpp:98 |
+| `Unk_ov002_0212e598_Entry::unk_08` | `TrackPieceInfoView::cost` | field |  | src/unk_ov002_021134b8.cpp:100 |
+| `Unk_ov002_0212e598_Entry::unk_09` | `TrackPieceInfoView::envCost` | field |  | src/unk_ov002_021134b8.cpp:101 |
+| `Unk_ov002_0212e598_Entry::unk_3C` | `TrackPieceInfoView::triggerOffsetZ` | field |  | src/unk_ov002_021134b8.cpp:103 |
+| `Unk_ov002_0212e598_Entry::unk_40` | `TrackPieceInfoView::triggerOffsetY` | field |  | src/unk_ov002_021134b8.cpp:104 |
+| `Unk_ov002_0212e598_Entry::unk_44` | `TrackPieceInfoView::triggerScaleX` | field |  | src/unk_ov002_021134b8.cpp:105 |
+| `Unk_ov002_0212e598_Entry::unk_48` | `TrackPieceInfoView::triggerScaleY` | field |  | src/unk_ov002_021134b8.cpp:106 |
+| `Unk_ov002_0212e598_Hud` | `RaceHudView` | type |  | src/unk_ov002_021134b8.cpp:241 |
+| `Unk_ov002_0212e598_Hud::unk_264` | `RaceHudView::retriesPanel` | field |  | src/unk_ov002_021134b8.cpp:243 |
+| `Unk_ov002_0212e598_Info` | `TrackPieceShapeView` | type |  | src/unk_ov002_021134b8.cpp:111 |
+| `Unk_ov002_0212e598_Info::unk_08` | `TrackPieceShapeView::sx` | field |  | src/unk_ov002_021134b8.cpp:113 |
+| `Unk_ov002_0212e598_Info::unk_09` | `TrackPieceShapeView::sy` | field |  | src/unk_ov002_021134b8.cpp:114 |
+| `Unk_ov002_0212e598_Info::unk_0A` | `TrackPieceShapeView::sz` | field |  | src/unk_ov002_021134b8.cpp:115 |
+| `Unk_ov002_0212e598_Item` | `CameraControllerView` | type |  | src/unk_ov002_021134b8.cpp:145 |
+| `Unk_ov002_0212e598_Node` | `Visual3dMatrixView` | type |  | src/unk_ov002_021134b8.cpp:39 |
+| `Unk_ov002_0212e598_Node::unk_20` | `Visual3dMatrixView::matrix` | field |  | src/unk_ov002_021134b8.cpp:41 |
+| `Unk_ov002_0212e598_Player` | `PlayerView` | type |  | src/unk_ov002_021134b8.cpp:172 |
+| `Unk_ov002_0212e598_Player::unk_50` | `PlayerView::index` | field |  | src/unk_ov002_0210bdfc.cpp:77 (+1) |
+| `Unk_ov002_0212e598_Player::unk_94` | `PlayerView::velocity` | field |  | src/unk_ov002_021134b8.cpp:174 |
+| `Unk_ov002_0212e598_Players` | `PlayerManagerView` | type |  | src/unk_ov002_021134b8.cpp:178 |
+| `Unk_ov002_0212e598_Players::unk_00` | `PlayerManagerView::players` | field |  | src/unk_ov002_021134b8.cpp:179 |
+| `Unk_ov002_0212e598_Players::unk_34` | `PlayerManagerView::localPlayerIndex` | field |  | src/unk_ov002_021134b8.cpp:181 |
 | `Unk_ov002_0212e670` | `ParticleManager` | type |  | src/unk_ov002_021231bc.cpp:40 |
 | `Unk_ov002_0212e670::unk_04` | `ParticleManager::entries` | field |  | src/unk_ov002_021231bc.cpp:41 |
 | `Unk_ov002_0212e670_Elem` | `ParticleEntry` | type |  | src/unk_ov002_021231bc.cpp:28 |
@@ -5494,7 +5479,7 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0212e674::unk_214` | `EditorGrid::undoPool` | field |  | src/unk_ov002_0212437c.cpp:205 |
 | `Unk_ov002_0212e674::unk_220` | `EditorGrid::unusedIds` | field |  | src/unk_ov002_0212437c.cpp:206 |
 | `Unk_ov002_0212e674::unk_22c` | `EditorGrid::unloadTimer` | field |  | src/unk_ov002_0212437c.cpp:207 |
-| `Unk_ov002_0212e674::unk_2170` | `EditorGrid::pieceCount` | field |  | src/unk_020986dc.cpp:258 (+3) |
+| `Unk_ov002_0212e674::unk_2170` | `EditorGrid::pieceCount` | field |  | src/unk_020986dc.cpp:211 (+3) |
 | `Unk_ov002_0212e674::unk_2174` | `EditorGrid::cost` | field |  | src/unk_ov002_0212437c.cpp:213 |
 | `Unk_ov002_0212e674::unk_2178` | `EditorGrid::envCost` | field |  | src/unk_ov002_0212437c.cpp:216 |
 | `Unk_ov002_0212e674::unk_217c` | `EditorGrid::undoGroup` | field |  | src/unk_ov002_0212437c.cpp:217 |
@@ -5503,13 +5488,13 @@ Counts: 5999 rows, 5993 old names; field 3122, method 1151, type 786, function 6
 | `Unk_ov002_0212e674_Undo` | `EditorUndoEntry` | type |  | src/unk_ov002_0212437c.cpp:188 |
 | `Unk_ov002_0212e678` | `TrackPieceCatalog` | type |  | src/unk_ov002_021267d4.cpp:431 |
 | `Unk_ov002_0212e678::Unk_ov002_0212e678` | `TrackPieceCatalog::TrackPieceCatalog` | method |  | src/unk_ov002_021267d4.cpp:453 |
-| `Unk_ov002_0212e678_Entry` | `TrackPieceInfoView` | type |  | src/unk_ov002_02106a20.cpp:33 |
-| `Unk_ov002_0212e678_Entry::unk_0C` | `TrackPieceInfoView::groundOffset` | field |  | src/unk_ov002_02106a20.cpp:35 |
-| `Unk_ov002_0212e678_Entry::unk_18` | `TrackPieceInfoView::raisedOffset` | field |  | src/unk_ov002_02106a20.cpp:36 |
-| `Unk_ov002_0212e678_Entry::unk_24` | `TrackPieceInfoView::direction` | field |  | src/unk_ov002_02106a20.cpp:37 |
-| `Unk_ov002_0212e678_Entry::unk_30` | `TrackPieceInfoView::comboParts` | field |  | src/unk_ov002_02106a20.cpp:38 |
-| `Unk_ov002_0212e678_Entry::unk_34` | `TrackPieceInfoView::name1` | field |  | src/unk_ov002_02106a20.cpp:39 |
-| `Unk_ov002_0212e678_Entry::unk_38` | `TrackPieceInfoView::name2` | field |  | src/unk_ov002_02106a20.cpp:40 |
+| `Unk_ov002_0212e678_Entry` | `TrackPieceInfoView` | type |  | src/unk_ov002_02106a20.cpp:35 |
+| `Unk_ov002_0212e678_Entry::unk_0C` | `TrackPieceInfoView::groundOffset` | field |  | src/unk_ov002_02106a20.cpp:37 |
+| `Unk_ov002_0212e678_Entry::unk_18` | `TrackPieceInfoView::raisedOffset` | field |  | src/unk_ov002_02106a20.cpp:38 |
+| `Unk_ov002_0212e678_Entry::unk_24` | `TrackPieceInfoView::direction` | field |  | src/unk_ov002_02106a20.cpp:39 |
+| `Unk_ov002_0212e678_Entry::unk_30` | `TrackPieceInfoView::comboParts` | field |  | src/unk_ov002_02106a20.cpp:40 |
+| `Unk_ov002_0212e678_Entry::unk_34` | `TrackPieceInfoView::name1` | field |  | src/unk_ov002_02106a20.cpp:41 |
+| `Unk_ov002_0212e678_Entry::unk_38` | `TrackPieceInfoView::name2` | field |  | src/unk_ov002_02106a20.cpp:42 |
 | `Unk_ov002_0212e678_Piece` | `TrackPieceInfo` | type |  | src/unk_ov002_021267d4.cpp:384 |
 | `Unk_ov002_0212e678_Piece::unk_08` | `TrackPieceInfo::cost` | field |  | src/unk_ov002_02101cd0.cpp:113 (+2) |
 | `Unk_ov002_0212e678_Piece::unk_09` | `TrackPieceInfo::envCost` | field |  | src/unk_ov002_02101cd0.cpp:114 (+2) |

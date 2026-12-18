@@ -18,6 +18,7 @@ typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 #include "unk_0205e334.h"
 #include "unk_020df9c0.h"
 #include "unk_020f5728.h"
+#include "unk_020567e0_impl.h"
 
 // The vector's size, resize and element, and the counted pointer's assignment, as non-template functions read in
 // Thumb: the ROM has these four as Thumb copies (0x0206ea4c, 0x0206e9c0, 0x0206e9b8, 0x0206e96c) while the vector's
@@ -61,7 +62,7 @@ static inline void addShapeMaterial(CollisionShape* self, const Unk_02069814_Id&
 // does not give (the vertex type's user copy constructor makes the copy a call argument's temporary).
 extern "C" BOOL intersectSegmentTriangle(const CollisionSegment* seg, CollisionVertex e1, CollisionVertex e2,
                               CollisionVertex d, CollisionHit* hit);
-static inline CollisionVertex Unk_0206daa8_sub(const CollisionVec& p, const CollisionVertex& a) {
+static inline CollisionVertex Unk_0206daa8_sub(const FxVec3& p, const CollisionVertex& a) {
     CollisionVertex r;
     r.x = p.x - a.x;
     r.z = p.z - a.z;

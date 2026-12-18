@@ -27,6 +27,8 @@
 #include "unk_020a6154.h"
 #include "unk_020a6a88.h"
 #include "unk_020ffc58.h"
+#include "unk_020567e0.h"
+#include "unk_020567e0_impl.h"
 
 #include <nitro/code32.h>
 
@@ -693,16 +695,6 @@ static inline s32 Unk_ov002_0212e598_recValue(s32 environment) {
     return *(environment + (s32*)((u8*)saveTables->tables[saveTables->profile * 3].table + 0x14));
 }
 
-// REVISIT: a vector with a copying constructor (as src/unk_020986dc.cpp's TrackEditorVec).
-// EVIDENCE: the vector type of RaceTrack's functions (copied from a VecFx32). Was Unk_ov002_0212e598_Vec.
-struct RaceTrackVec : VecFx32 {
-    RaceTrackVec(const VecFx32& other) {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-    }
-};
-
 // REVISIT: only for the ROM's code in raceTrackFillGrid, the grid cell [y][x][z] written as byte arithmetic: through
 // the inline the compiler neither hoists the grid's z part out of the x loop nor reassociates the pillars' y (direct
 // indexing does both); with p->grid[y][x][z] in it the grid's +0x25c goes into the row pointer, the ROM adds it at
@@ -1073,14 +1065,8 @@ void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir) {
     fx32 qy = pos->y;
     fx32 qz = pos->z;
     // REVISIT: the direction copied through a constructor after pos's components (gives the ROM's interleaving).
-    RaceTrackVec heading(*dir);
-    if (heading.x == 0 && heading.y == 0 && heading.z == 0) {
-        heading.x = 0;
-        heading.y = 0;
-        heading.z = 0x1000;
-    } else {
-        VEC_Normalize(&heading, &heading);
-    }
+    FxVec3 heading(*(const FxVec3*)dir);
+    heading.normalize();
     qx += (fx32)(((fx64)heading.x * 0x6000LL + 0x800) >> 12);
     qy += (fx32)(((fx64)heading.y * 0x6000LL + 0x800) >> 12);
     qz += (fx32)(((fx64)heading.z * 0x6000LL + 0x800) >> 12);

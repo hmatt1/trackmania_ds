@@ -6,37 +6,13 @@
 #include <nitro/fx/fx_cp.h>
 
 #include "unk_020065f0.h"
+#include "unk_020567e0.h"
 
 #include <nitro/code32.h>
 
 extern "C" {
 extern fx32 frameTime;
 }
-
-// EVIDENCE: the vector type of the particle simulation update. Was Unk_ov002_021236e0_Vec.
-struct ParticleVec {
-    fx32 x;
-    fx32 y;
-    fx32 z;
-
-    ParticleVec() {}
-    ParticleVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
-
-    ParticleVec operator*(fx32 s) const {
-        return ParticleVec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
-    }
-
-    ParticleVec operator-(const ParticleVec& o) const {
-        return ParticleVec(x - o.x, y - o.y, z - o.z);
-    }
-
-    ParticleVec& operator+=(const ParticleVec& o) {
-        x += o.x;
-        y += o.y;
-        z += o.z;
-        return *this;
-    }
-};
 
 // EVIDENCE: a view of Particle (src/unk_02077390.h; polyid at 0x21). Was Unk_ov002_021236e0_Vis.
 struct ParticleView {
@@ -54,9 +30,9 @@ struct ParticleView {
 
 // EVIDENCE: one particle's physics (pos, vel, acc, angVel, age), physics[i] with particles[i]. Was Unk_ov002_021236e0_Phys.
 struct ParticlePhysics {
-    ParticleVec pos;
-    ParticleVec vel;
-    ParticleVec acc;
+    FxVec3 pos;
+    FxVec3 vel;
+    FxVec3 acc;
     s16 angVel;
     u8 unk_26[2];
     u8 flags;
@@ -86,7 +62,7 @@ extern "C" void particleSimUpdate(ParticleSystemView* sim, const VecFx32* camPos
     fx32 cy = camPos->y;
     fx32 cz = camPos->z;
 
-    ParticleVec origin;
+    FxVec3 origin;
     origin.x = (sim->cameraDivX != 0) ? FX_Div(cx, sim->cameraDivX) : 0;
     origin.y = (sim->cameraDivY != 0) ? FX_Div(cy, sim->cameraDivY) : 0;
     origin.z = (sim->cameraDivZ != 0) ? FX_Div(cz, sim->cameraDivZ) : 0;
@@ -108,7 +84,7 @@ extern "C" void particleSimUpdate(ParticleSystemView* sim, const VecFx32* camPos
         phys.acc.y = 0;
         phys.acc.z = 0;
 
-        ParticleVec rel = phys.pos - origin;
+        FxVec3 rel = phys.pos - origin;
         vis.active = (vis.alpha > 1 && rel.x <= 0x7800 && rel.x >= -0x77ff && rel.y <= 0x7800 && rel.y >= -0x77ff &&
                       rel.z <= 0x7800 && rel.z >= -0x77ff);
         if (vis.active != 0) {

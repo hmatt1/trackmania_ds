@@ -29,9 +29,6 @@ extern "C" void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const Ve
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
 
-inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
-    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
-}
 
 // ---- the unit ----
 
@@ -179,13 +176,13 @@ void CarMountedCamera::loadConfig() {
             BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(raceSetupGetEnvironmentShortName(list));
             if (found) {
                 if (kind == 3) {
-                    *(LuaVec3*)&camPos = camera.get("BumperCamPos").getVec3();
-                    *(LuaVec3*)&camTarget = camera.get("BumperCamTarget").getVec3();
+                    *(FxVec3*)&camPos = camera.get("BumperCamPos").getVec3();
+                    *(FxVec3*)&camTarget = camera.get("BumperCamTarget").getVec3();
                     fov = camera.getNumber("BumperCamFOV");
                     upDamp = camera.getNumber("BumperCamUpDamp");
                 } else {
-                    *(LuaVec3*)&camPos = camera.get("BonnetCamPos").getVec3();
-                    *(LuaVec3*)&camTarget = camera.get("BonnetCamTarget").getVec3();
+                    *(FxVec3*)&camPos = camera.get("BonnetCamPos").getVec3();
+                    *(FxVec3*)&camTarget = camera.get("BonnetCamTarget").getVec3();
                     fov = camera.getNumber("BonnetCamFOV");
                     upDamp = 0;
                 }
