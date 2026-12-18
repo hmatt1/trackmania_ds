@@ -8,7 +8,7 @@
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
-#include "unk_02042600.h"
+#include "save_tables.h"
 
 struct Progression;
 extern "C" BOOL isCheatOn(Progression* self, int cheat);

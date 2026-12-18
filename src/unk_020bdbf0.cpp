@@ -17,7 +17,7 @@
 #include "unk_020bb914.h"
 #include "unk_020f35d0.h"
 #include "unk_020f35ec.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "state_machine.h"
 #include "race_setup.h"
 #include "player_manager.h"

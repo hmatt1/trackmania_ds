@@ -10,7 +10,7 @@
 #include <nitro/types.h>
 
 #include "polled_task.h"
-#include "unk_020f5720.h"
+#include "file_system.h"
 
 struct PolledTaskSlots {
     PolledTask** entries;  // See src/unk_020f5720.h (FileLoadRequestSlots). Was unk_00.

@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "unk_020de370.h"
+#include "xml.h"
 
 // Stand-in (nothing calls it; the link drops it). The object's code is one function and copies; the copies come in
 // the order the ROM has them when a function before XmlElement::getAttribute adds a pair and then assigns a vector of pairs.

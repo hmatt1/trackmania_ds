@@ -5,7 +5,7 @@
 // rawFilePool. The object's functions come in the reverse of their order here.
 #include <nitro.h>
 
-#include "unk_02076fec.h"
+#include "raw_file.h"
 
 // EVIDENCE: the pool "dsRawFile": dsRawFile's new/delete use it. Was data_020fc090.
 ObjectPool rawFilePool(8, "dsRawFile");

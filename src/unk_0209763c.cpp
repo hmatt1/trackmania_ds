@@ -10,7 +10,7 @@
 
 #include "game_state.h"
 #include "state_machine.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_0208a960.h"

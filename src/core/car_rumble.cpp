@@ -5,7 +5,7 @@
 // here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "rumble_pak.h"
 
 // Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020a759c_Rec (a view) here.

@@ -21,7 +21,7 @@
 
 #include "unk_020bb914.h"
 #include "state_machine.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "race_setup.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

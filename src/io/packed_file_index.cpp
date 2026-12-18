@@ -7,7 +7,7 @@
 #include <string.h>
 #include <vector>
 
-#include "unk_020f5720.h"
+#include "file_system.h"
 
 PackedFileIndex::PackedFileIndex(int entryCount, int wordCount, int namesSize)
     : entries(entryCount), entryWords(wordCount), names(namesSize) {}

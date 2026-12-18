@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-#include "unk_020de370.h"
+#include "xml.h"
 
 // MSL Extras (extras_string.h).
 extern "C" int strnicmp(const char*, const char*, size_t);

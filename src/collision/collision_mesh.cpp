@@ -15,8 +15,8 @@
 #include <vector>
 
 #include "unk_02046e5c.h"
-#include "unk_020dd150.h"
-#include "unk_020f5720.h"
+#include "file_stream.h"
+#include "file_system.h"
 #include "unk_020f5728.h"
 
 // The 12th table (its other functions are in the object at 0x0205e334).

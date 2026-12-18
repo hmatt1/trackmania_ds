@@ -30,7 +30,7 @@ unsigned short mainTextMap[64][32];
 #include "unk_02046e5c.h"
 #include "application.h"
 #include "unk_0208a344.h"
-#include "unk_020f5720.h"
+#include "file_system.h"
 #include "unk_020f5724.h"
 #include "unk_020f5728.h"
 

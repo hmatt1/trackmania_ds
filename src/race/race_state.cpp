@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <nitro.h>
 
-#include "unk_02042600.h"
+#include "save_tables.h"
 
 #include <nitro/code32.h>
 

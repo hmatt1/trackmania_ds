@@ -5,7 +5,7 @@
 
 #include <nitro/types.h>
 
-#include "unk_020dd150.h"
+#include "file_stream.h"
 
 // EVIDENCE: a FileStream over a buffer (read/write memcpy at a position, bounded by the size); FileSystem::open makes
 //   one for the file createMemoryFile keeps. Was Unk_0208a190.

@@ -22,7 +22,7 @@
 
 #include "ref_counted.h"
 #include "application.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "unk_020578d4.h"
 #include "trigger.h"
 #include "trigger_plane.h"

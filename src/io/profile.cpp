@@ -8,7 +8,7 @@
 #include <nitro/types.h>
 #include <string.h>
 
-#include "unk_02042600.h"
+#include "save_tables.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

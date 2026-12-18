@@ -9,7 +9,7 @@
 #include <nitro/types.h>
 #include <string.h>
 
-#include "unk_02042600.h"
+#include "save_tables.h"
 
 // Plain functions, as the first save table's (src/unk_020af860.cpp); the record object (src/unk_020d0da0.cpp) calls
 // them by these names.

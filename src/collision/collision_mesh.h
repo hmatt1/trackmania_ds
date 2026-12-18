@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "unk_020dd150.h"
+#include "file_stream.h"
 #include "collision_grid.h"
 
 typedef NameId<Unk_020f35fc> Unk_02069814_Id;

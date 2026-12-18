@@ -13,8 +13,8 @@
 #include <string.h>
 
 #include "unk_02046e5c.h"
-#include "unk_020dd150.h"
-#include "unk_020f5720.h"
+#include "file_stream.h"
+#include "file_system.h"
 #include "unk_020ffbe0.h"
 
 extern "C" const char* textTableGetLanguageCode(TextTable* self);

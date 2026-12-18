@@ -9,7 +9,7 @@
 
 #include "unk_0208a960.h"
 #include "unk_02047bfc.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "race_setup.h"
 #include "unk_02046e5c.h"
 #include "input.h"

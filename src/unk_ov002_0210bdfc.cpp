@@ -27,7 +27,7 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 #include "unk_02077390.h"
 #include "race_setup.h"
 #include "unk_0203ff90.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 

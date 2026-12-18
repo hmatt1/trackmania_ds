@@ -14,7 +14,7 @@
 #include "application.h"
 #include "unk_0203ff90.h"
 #include "unk_020416bc.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "unk_02046e5c.h"
 #include "unk_020f35ec.h"
 

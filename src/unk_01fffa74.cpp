@@ -9,7 +9,7 @@
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
 
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "state_machine.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffc44.h"

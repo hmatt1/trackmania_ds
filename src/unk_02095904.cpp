@@ -19,10 +19,10 @@
 #include "application.h"
 #include "game_state.h"
 #include "unk_020416bc.h"
-#include "unk_020dd150.h"
+#include "file_stream.h"
 #include "unk_020f35d0.h"
 #include "unk_020f35ec.h"
-#include "unk_020f5720.h"
+#include "file_system.h"
 #include "unk_020ffc44.h"
 #include "unk_020935ac.h"
 

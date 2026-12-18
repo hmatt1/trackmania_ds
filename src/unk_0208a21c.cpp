@@ -12,8 +12,8 @@
 
 #include "unk_020ffbe0.h"
 #include "unk_0208a344.h"
-#include "unk_020dd150.h"
-#include "unk_020f5720.h"
+#include "file_stream.h"
+#include "file_system.h"
 #include "owner_info.h"
 
 

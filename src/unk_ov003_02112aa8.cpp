@@ -10,7 +10,7 @@
 #include <nitro/types.h>
 
 #include "game_state.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "race_setup.h"
 #include "unk_0203ff90.h"
 #include "unk_020416bc.h"

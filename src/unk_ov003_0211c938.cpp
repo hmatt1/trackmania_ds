@@ -17,7 +17,7 @@
 
 #include "unk_0208a960.h"
 #include "state_machine.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "unk_020ffbe0.h"
 #include "unk_02046e5c.h"
 #include "unk_020f35d0.h"

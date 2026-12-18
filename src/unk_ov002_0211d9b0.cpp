@@ -15,7 +15,7 @@
 
 #include "name_table.h"
 #include "application.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "camera_controller.h"
 // FxVec3 (the game's vector) is read here in ARM: SpringCamera's velocity and lookAt are made zero by its constructor
 // FxVec3(x, y, z), whose copy (0x0211e114) is ARM (src/unk_020a58ac.h, after this, has the class Thumb otherwise).

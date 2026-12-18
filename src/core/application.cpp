@@ -15,12 +15,12 @@
 #include "ref_counted.h"
 #include "name_table.h"
 #include "unk_020416bc.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "state_machine.h"
 #include "input.h"
 #include "unk_020f35d0.h"
 #include "unk_020f35ec.h"
-#include "unk_020f5720.h"
+#include "file_system.h"
 #include "unk_020f5728.h"
 #include "unk_020ffadc.h"
 #include "unk_020ffbe0.h"
@@ -64,7 +64,7 @@ extern u32 OVERLAY_3_ID[];
 
 struct ObjectPool;
 
-#include "unk_020dd150.h"
+#include "file_stream.h"
 
 // A view of BuildName (src/unk_02088700.cpp): its base's byte unk_04.
 struct BuildName {

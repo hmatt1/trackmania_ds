@@ -1104,11 +1104,11 @@ src/unk_02041998.o:
     .text       start:0x02041998 end:0x02041c40
     .data       start:0x020dd2c4 end:0x020dd2e0
 
-src/unk_02041c40.o:
+src/io/save_tables_save_check.o:
     complete
     .text       start:0x02041c40 end:0x02041e40
 
-src/unk_02041e40.o:
+src/io/save_tables_load.o:
     complete
     .text       start:0x02041e40 end:0x02042750
     .data       start:0x020dd2e0 end:0x020dd310
@@ -1226,24 +1226,24 @@ src/unk_0205ae14.o:
     .data       start:0x020de4f0 end:0x020de574
     .bss        start:0x020f5728 end:0x020f572c
 
-src/unk_0205be40.o:
+src/io/xml_element_attributes.o:
     complete
     .text       start:0x0205be40 end:0x0205c348
     .data       start:0x020de574 end:0x020de600
 
-src/unk_0205c348.o:
+src/io/xml_reader.o:
     complete
     .text       start:0x0205c348 end:0x0205cb28
     .rodata     start:0x020db3bc end:0x020db3e4
     .data       start:0x020de600 end:0x020de6b8
     .bss        start:0x020f572c end:0x020f5730
 
-src/unk_0205cb28.o:
+src/io/xml_node.o:
     complete
     .text       start:0x0205cb28 end:0x0205cc9c
     .data       start:0x020de6b8 end:0x020de6c8
 
-src/unk_0205cc9c.o:
+src/io/game_card_backup.o:
     complete
     .text       start:0x0205cc9c end:0x0205d1ac
     .data       start:0x020de6c8 end:0x020de760
@@ -1364,13 +1364,13 @@ src/race/track_object_handlers.o:
     .data       start:0x020e03b8 end:0x020e04bc
     .bss        start:0x020fbf90 end:0x020fbf94
 
-src/unk_02075508.o:
+src/io/file_system.o:
     complete
     .text       start:0x02075508 end:0x02076d24
     .data       start:0x020e04bc end:0x020e05b8
     .bss        start:0x020fbf94 end:0x020fc04c
 
-src/unk_02076d24.o:
+src/io/packed_file.o:
     complete
     .text       start:0x02076d24 end:0x02076fec
     .init       start:0x020d3ba4 end:0x020d3bec
@@ -1378,7 +1378,7 @@ src/unk_02076d24.o:
     .data       start:0x020e05b8 end:0x020e05ec
     .bss        start:0x020fc04c end:0x020fc084
 
-src/unk_02076fec.o:
+src/io/raw_file.o:
     complete
     .text       start:0x02076fec end:0x020771d0
     .init       start:0x020d3bec end:0x020d3c34
@@ -1591,7 +1591,7 @@ src/core/build_name.o:
     .data       start:0x020e0f20 end:0x020e0f80
     .bss        start:0x020ff964 end:0x020ff968
 
-src/unk_02088894.o:
+src/io/packed_file_index.o:
     complete
     .text       start:0x02088894 end:0x02088b78
 
@@ -1894,7 +1894,7 @@ src/unk_020aca90.o:
     .data       start:0x020e2bb4 end:0x020e2dfc
     .bss        start:0x020ffcac end:0x020ffd00
 
-src/unk_020af860.o:
+src/io/profile.o:
     complete
     .text       start:0x020af860 end:0x020b00e8
     .data       start:0x020e2dfc end:0x020e2e1c
@@ -1948,7 +1948,7 @@ src/race/hot_seat_race.o:
     .text       start:0x020b2570 end:0x020b5208
     .data       start:0x020e2f78 end:0x020e3004
 
-src/unk_020b5208.o:
+src/io/saved_track_slots.o:
     complete
     .text       start:0x020b5208 end:0x020b536c
     .data       start:0x020e3004 end:0x020e3024
@@ -1977,7 +1977,7 @@ src/unk_020b8b00.o:
     .data       start:0x020e3124 end:0x020e324c
     .bss        start:0x020ffd24 end:0x020ffd2c
 
-src/unk_020bc444.o:
+src/io/progression.o:
     complete
     .text       start:0x020bc444 end:0x020bd5f8
     .rodata     start:0x020db574 end:0x020db5ac
@@ -2025,7 +2025,7 @@ src/unk_020c5718.o:
     .text       start:0x020c5718 end:0x020c59f8
     .data       start:0x020e4018 end:0x020e40e4
 
-src/unk_020c59f8.o:
+src/io/shop_locks.o:
     complete
     .text       start:0x020c59f8 end:0x020c5d20
     .data       start:0x020e40e4 end:0x020e4104
@@ -2074,7 +2074,7 @@ src/unk_020caeec.o:
     .data       start:0x020e46b4 end:0x020e47ac
     .bss        start:0x020ffd98 end:0x020ffda0
 
-src/unk_020cb8b8.o:
+src/io/profile_progress.o:
     complete
     .text       start:0x020cb8b8 end:0x020cc8d8
     .data       start:0x020e47ac end:0x020e47cc
@@ -2137,7 +2137,7 @@ src/unk_020d0ac0.o:
     .text       start:0x020d0ac0 end:0x020d0da0
     .data       start:0x020e50b0 end:0x020e5180
 
-src/unk_020d0da0.o:
+src/io/saved_tracks.o:
     complete
     .text       start:0x020d0da0 end:0x020d1bdc
     .bss        start:0x020ffdc8 end:0x020ffdcc

@@ -7,7 +7,7 @@
 #include <nitro/types.h>
 #include <string.h>
 
-#include "unk_02042600.h"
+#include "save_tables.h"
 
 // EVIDENCE: save: writes every dirty table through a SaveWriter (then its 32-bit check value) and clears dirty; the save
 //   screen calls it for its "Saving" jobs (src/unk_0209763c.cpp). Nothing while a cheat is on. Was func_02041d50.

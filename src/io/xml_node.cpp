@@ -5,7 +5,7 @@
 // object's functions come in the reverse of their order here.
 #include <nitro.h>
 
-#include "unk_020de370.h"
+#include "xml.h"
 
 XmlNode::XmlNode() : firstChild(0), next(0), parent(0), lastChild(0) {}
 

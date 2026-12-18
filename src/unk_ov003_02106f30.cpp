@@ -17,7 +17,7 @@
 
 #include "unk_0208a960.h"
 #include "unk_020416bc.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "unk_020f35ec.h"
 #include "unk_020ffc44.h"
 

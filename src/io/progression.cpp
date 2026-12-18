@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "lua_ref.h"
 #include "script_loader.h"
 

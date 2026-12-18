@@ -21,7 +21,7 @@
 
 #include "input.h"
 #include "unk_020f35ec.h"
-#include "unk_020f5720.h"
+#include "file_system.h"
 #include "polled_task_list.h"
 #include "unk_020fc1b4.h"
 #include "unk_020ffadc.h"

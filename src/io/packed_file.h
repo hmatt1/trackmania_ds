@@ -5,7 +5,7 @@
 
 #include <nitro/types.h>
 
-#include "unk_020dd150.h"
+#include "file_stream.h"
 #include "unk_020578d4.h"
 
 extern "C" ObjectPool packedFilePool;

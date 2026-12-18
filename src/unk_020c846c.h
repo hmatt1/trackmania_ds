@@ -16,7 +16,7 @@
 #include <iterator>
 
 #include "unk_020bb914.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 
 // The object at editorUi (overlay 2); the screens set saveSlot and loadSlot to the entry chosen
 // (src/unk_020b1070.cpp has the rest of what is known of it).

@@ -7,7 +7,7 @@
 #include <string.h>
 
 #include "unk_020ffadc.h"
-#include "unk_0208a190.h"
+#include "memory_file.h"
 
 MemoryFile::MemoryFile(void* buf, u32 size, int own) : data((u8*)buf), dataSize(size), position(0), ownsData(own) {}
 

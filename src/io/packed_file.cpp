@@ -5,8 +5,8 @@
 // of its own on the zip; and its pool packedFilePool. The object's functions come in the reverse of their order here.
 #include <nitro.h>
 
-#include "unk_02076d24.h"
-#include "unk_020f5720.h"
+#include "packed_file.h"
+#include "file_system.h"
 #include "game_unzip.h"
 
 // EVIDENCE: the pool "dsPackedFile": dsPackedFile's new/delete use it. Was data_020fc058.

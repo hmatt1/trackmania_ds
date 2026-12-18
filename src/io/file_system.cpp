@@ -11,10 +11,10 @@
 #include <string.h>
 #include <vector>
 
-#include "unk_020f5720.h"
-#include "unk_020dd150.h"
-#include "unk_02076d24.h"
-#include "unk_02076fec.h"
+#include "file_system.h"
+#include "file_stream.h"
+#include "packed_file.h"
+#include "raw_file.h"
 
 extern "C" {
 typedef void* unzFile;
@@ -37,7 +37,7 @@ inline void* operator new(size_t size, ObjectPool& pool) {
     return poolAlloc(&pool, size, size);
 }
 
-#include "unk_0208a190.h"
+#include "memory_file.h"
 
 static u8 openingZip;  // EVIDENCE: set to 1 around unzOpen("vfs.zip") in openZip. Was data_020fbf94.
 // EVIDENCE: the one FileSystem, made by create (which points fileSystem at it). Was data_020fbf98.

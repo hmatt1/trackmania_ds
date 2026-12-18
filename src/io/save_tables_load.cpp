@@ -9,7 +9,7 @@
 #include <nitro/types.h>
 #include <string.h>
 
-#include "unk_02042600.h"
+#include "save_tables.h"
 
 // The save tables, made by Application::start (src/unk_0203df5c.cpp).
 // EVIDENCE: saveTables: the one SaveTables. Was data_020f361c.

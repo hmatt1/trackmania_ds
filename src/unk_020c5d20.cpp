@@ -13,7 +13,7 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_0208a960.h"
-#include "unk_02042600.h"
+#include "save_tables.h"
 #include "state_machine.h"
 #include "race_setup.h"
 
