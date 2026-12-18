@@ -23,7 +23,7 @@
 #include "sound_system.h"
 #include "graphics_manager.h"
 #include "application.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_race_hud.h"
 
 #include <nitro/code32.h>
 

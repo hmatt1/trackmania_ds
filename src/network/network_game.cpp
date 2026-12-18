@@ -22,7 +22,7 @@
 #include "unk_020935ac.h"
 #include "menus/text_table.h"
 #include "race_setup.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_race_hud.h"
 #include "camera_controller.h"
 
 #include <nitro/code32.h>

@@ -19,7 +19,7 @@
 #include "menus/string_helpers.h"
 #include "menus/text_table.h"
 #include "player_manager.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_race_hud.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

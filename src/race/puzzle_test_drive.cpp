@@ -13,12 +13,12 @@
 #include "input.h"
 #include "brightness_fade.h"
 #include "player_manager.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_race_hud.h"
 
 #include <nitro/code32.h>
 
 // Included in ARM mode: the ROM's copies of the base's inline vf3 and vf7 are this file's (ARM).
-#include "unk_ov002_0212426c.h"
+#include "overlay2/ov002_editor_test_drive.h"
 
 // ---- what the unit uses from elsewhere ----
 

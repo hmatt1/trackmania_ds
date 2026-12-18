@@ -70,16 +70,16 @@ dtcm/pad_input_dtcm.o:
 dtcm/player_car_list_dtcm.o:
     .bss        start:0x027e0ba8 end:0x027e0bac
 
-dtcm/unk_ov002_0211d9b0_dtcm.o:
+dtcm/ov002_car_audio_dtcm.o:
     .bss        start:0x027e0bac end:0x027e0bb0
 
-dtcm/unk_ov002_0211e7ac_dtcm.o:
+dtcm/ov002_track_object_handlers_data_dtcm.o:
     .bss        start:0x027e0bb0 end:0x027e0bb4
 
-dtcm/unk_ov002_0211fa40_dtcm.o:
+dtcm/ov002_player_manager_dtcm.o:
     .bss        start:0x027e0bb4 end:0x027e0bb8
 
-dtcm/unk_ov002_02120bf4_dtcm.o:
+dtcm/ov002_track_scene_manager_data_dtcm.o:
     .bss        start:0x027e0bb8 end:0x027e0bbc
 
 dtcm/unk_ov003_0210435c_dtcm.o:

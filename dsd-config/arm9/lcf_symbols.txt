@@ -114,10 +114,10 @@ replace pad_input_dtcm.o(.bss) -> pad_input.o(.dtcm.bss) in .dtcm
 replace player_car_list_dtcm.o(.bss) -> player_car_list.o(.dtcm.bss) in .dtcm
 replace world_sounds_dtcm.o(.bss) -> world_sounds.o(.dtcm.bss) in .dtcm
 replace pad_touch_input_dtcm.o(.bss) -> pad_touch_input.o(.dtcm.bss) in .dtcm
-replace unk_ov002_0211d9b0_dtcm.o(.bss) -> unk_ov002_0211d9b0.o(.dtcm.bss) in .dtcm
-replace unk_ov002_0211e7ac_dtcm.o(.bss) -> unk_ov002_0211e7ac.o(.dtcm.bss) in .dtcm
-replace unk_ov002_0211fa40_dtcm.o(.bss) -> unk_ov002_0211fa40.o(.dtcm.bss) in .dtcm
-replace unk_ov002_02120bf4_dtcm.o(.bss) -> unk_ov002_02120bf4.o(.dtcm.bss) in .dtcm
+replace ov002_car_audio_dtcm.o(.bss) -> ov002_car_audio.o(.dtcm.bss) in .dtcm
+replace ov002_track_object_handlers_data_dtcm.o(.bss) -> ov002_track_object_handlers_data.o(.dtcm.bss) in .dtcm
+replace ov002_player_manager_dtcm.o(.bss) -> ov002_player_manager.o(.dtcm.bss) in .dtcm
+replace ov002_track_scene_manager_data_dtcm.o(.bss) -> ov002_track_scene_manager_data.o(.dtcm.bss) in .dtcm
 replace unk_ov003_0210435c_dtcm.o(.bss) -> unk_ov003_0210435c.o(.dtcm.bss) in .dtcm
 replace unk_ov003_02115570_dtcm.o(.bss) -> unk_ov003_02115570.o(.dtcm.bss) in .dtcm
 replace unk_ov003_0211bc88_dtcm.o(.bss) -> unk_ov003_0211bc88.o(.dtcm.bss) in .dtcm

@@ -10,7 +10,7 @@
 #include "application.h"
 #include "menus/ui_nodes.h"
 #include "hud/retries_panel.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_race_hud.h"
 
 #include <stdio.h>
 

@@ -7,13 +7,13 @@
 // are placeholders except where the code shows what a thing is.
 #include <nitro.h>
 
-#include "unk_ov002_02110e00.h"
+#include "overlay2/ov002_player.h"
 #include "car_physics.h"
 #include "random_generators.h"
 #include "menus/ui_nodes.h"
 #include "car_recording.h"
 #include "audio_manager.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_race_hud.h"
 #include "race_state.h"
 
 #include <nitro/code32.h>

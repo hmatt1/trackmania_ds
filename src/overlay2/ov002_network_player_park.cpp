@@ -9,7 +9,7 @@
 // is.
 #include <nitro.h>
 
-#include "unk_ov002_02110e00.h"
+#include "overlay2/ov002_player.h"
 #include "network_game.h"
 #include "network_link.h"
 

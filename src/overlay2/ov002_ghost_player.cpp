@@ -8,7 +8,7 @@
 #include <nitro.h>
 #include <stdio.h>
 
-#include "unk_ov002_02110e00.h"
+#include "overlay2/ov002_player.h"
 #include "menus/ui_nodes.h"
 #include "car_recording.h"
 #include "race_setup.h"

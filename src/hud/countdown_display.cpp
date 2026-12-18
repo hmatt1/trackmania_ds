@@ -10,7 +10,7 @@
 
 #include "menus/ui_nodes.h"
 #include "graphics_manager.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_race_hud.h"
 
 extern "C" {
 // EVIDENCE: "HUD/cell/HUD_Small", CountdownDisplay::create's cell. Was data_020e4c68.

@@ -6,8 +6,8 @@
 // docs/2026-12-10_object_ov002_021108dc_notes.md. Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
 
-#include "unk_ov002_02110e00.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_player.h"
+#include "overlay2/ov002_race_hud.h"
 
 #include <nitro/code32.h>
 

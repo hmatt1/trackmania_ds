@@ -11,7 +11,7 @@
 #include "state_machine.h"
 #include "input.h"
 #include "player_manager.h"
-#include "unk_ov002_0212e5c0.h"
+#include "overlay2/ov002_race_hud.h"
 
 #include <nitro/code32.h>
 
