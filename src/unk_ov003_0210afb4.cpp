@@ -16,7 +16,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "application.h"
 #include "graphics_manager.h"
 #include "visual2d_map.h"
@@ -256,3 +256,4 @@ void ScrollingTextScreen::makeTextTree() {
         }
     }
 }
+

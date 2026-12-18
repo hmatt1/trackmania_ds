@@ -16,7 +16,7 @@
 #include "graphics_manager.h"
 #include "file_stream.h"
 #include "file_system.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 
 extern "C" BOOL NNS_G2dGetUnpackedPaletteData(void* file, PaletteDataView** data);
 extern "C" BOOL NNS_G2dGetUnpackedPaletteCompressInfo(void* file, void** info);
@@ -128,3 +128,4 @@ void MapPalette::freeFileData() {
 void MapPalette::onLoaded() {}
 void MapPalette::onLastUser() {}
 void MapPalette::onFirstUser() {}
+

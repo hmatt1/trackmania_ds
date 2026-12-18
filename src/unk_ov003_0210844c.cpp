@@ -15,7 +15,7 @@
 #include <string.h>
 
 #include "network_game.h"
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "network_link.h"
 #include "save_tables.h"
 #include "state_machine.h"
@@ -381,3 +381,4 @@ inline const char* SendTrackScreen::topScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

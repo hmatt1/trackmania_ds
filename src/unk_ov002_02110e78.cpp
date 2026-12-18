@@ -9,7 +9,7 @@
 #include <stdio.h>
 
 #include "unk_ov002_02110e00.h"
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "car_recording.h"
 #include "race_setup.h"
 
@@ -228,3 +228,4 @@ void GhostPlayer::reset() {
 void GhostPlayer::start() {
     waiting = 0;
 }
+

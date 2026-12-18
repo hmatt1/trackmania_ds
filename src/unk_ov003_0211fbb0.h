@@ -13,7 +13,7 @@
 #include <nitro/types.h>
 
 #include "game_state.h"
-#include "unk_020d1c4c.h"
+#include "menus/front_end_menu_item.h"
 
 // constructor 0x02112a20 (its argument is the index, as GameState's), destructors 0x02112880 (D2) and 0x02112998
 // (D1). Its own object is src/unk_ov003_02111904.cpp (docs/2026-12-10_object_ov003_02111904_notes.md); the twin of
@@ -293,3 +293,4 @@ struct ShopListScreen : FrontEndMenuScreen {
 };
 
 #endif
+

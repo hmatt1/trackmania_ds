@@ -14,7 +14,7 @@
 #include "race_state.h"
 #include "state_machine.h"
 #include "ref_counted.h"
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "car_recording.h"
 #include "input.h"
 #include "race_setup.h"
@@ -593,3 +593,4 @@ s32 HotSeatRace::getWinner() {
     }
     return -1;
 }
+

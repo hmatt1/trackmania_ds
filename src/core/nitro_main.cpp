@@ -25,7 +25,7 @@
 #include "polled_task_list.h"
 #include "video_player.h"
 #include "wifi_backend.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "brightness_fade.h"
 
 extern "C" void func_020052c8(void);
@@ -402,3 +402,4 @@ void NitroMain(void) {
         soundSystemObject->update();
     }
 }
+

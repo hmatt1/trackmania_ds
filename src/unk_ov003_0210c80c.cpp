@@ -17,10 +17,10 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "save_tables.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
@@ -426,3 +426,4 @@ inline u32 PuzzleStatisticsScreen::vf16() { return 0x8c; }
 inline u32 PerformanceStatisticsScreen::vf15() { return 0x8b; }
 inline u32 PerformanceStatisticsScreen::vf16() { return 0x89; }
 #include <nitro/codereset.h>
+

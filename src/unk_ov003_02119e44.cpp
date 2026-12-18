@@ -14,7 +14,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "name_table.h"
 #include "save_tables.h"
 #include "state_machine.h"
@@ -151,3 +151,4 @@ const char* ShopInsufficientFundsScreen::bottomScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

@@ -13,7 +13,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "save_tables.h"
 
 #include <nitro/code32.h>
@@ -149,3 +149,4 @@ void ShopTracksRallyScreen::onLButton() {
     saveScreenStart(0x84, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
+

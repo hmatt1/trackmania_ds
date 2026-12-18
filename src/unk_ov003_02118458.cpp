@@ -17,7 +17,7 @@
 #include <string>
 #include <map>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "ref_counted.h"
 #include "visual3d.h"
 #include "application.h"
@@ -25,7 +25,7 @@
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
-#include "unk_020d0734.h"
+#include "menus/shop_block_list_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
@@ -157,3 +157,4 @@ void ShopBlocksRallyScreen::onLButton() {
     saveScreenStart(0x7e, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
+

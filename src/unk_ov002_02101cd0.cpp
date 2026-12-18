@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <vector>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "visual2d_map.h"
 #include "save_tables.h"
 #include "race_setup.h"
@@ -1879,3 +1879,4 @@ extern "C" void editorUiShowMoveButtons(EditorUi* self, u8 moveButtonsShown) {
     self->moveDownButton.ptr->setVisible(moveButtonsShown);
     self->moveButtonsShown = moveButtonsShown;
 }
+

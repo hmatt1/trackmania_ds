@@ -13,9 +13,9 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
-#include "unk_020ffbe0.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
+#include "menus/text_table.h"
 
 #include "unk_ov003_0210c434.h"
 
@@ -62,3 +62,4 @@ void DataShareConfirmScreen::setTrack(s32 entryIndex, s32 b, const char* name) {
     unk_EC = b;
     copyString(trackName, name);
 }
+

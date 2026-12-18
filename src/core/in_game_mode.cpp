@@ -15,7 +15,7 @@
 #include "state_machine.h"
 #include "graphics_manager.h"
 #include "audio_manager.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "brightness_fade.h"
 #include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"
@@ -485,4 +485,5 @@ void InGameMode::leave() {
     application->setLayers(TRUE, 0, 0);
     graphicsManager_->setMainOnBottom(0);
 }
+
 

@@ -14,8 +14,8 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "save_tables.h"
 #include "state_machine.h"
 
@@ -163,3 +163,4 @@ void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 entryIn
     item.hasExtraText = 1;
     items->push_back(item);
 }
+

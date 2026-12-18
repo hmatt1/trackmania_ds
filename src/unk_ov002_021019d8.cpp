@@ -10,7 +10,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_020bb914.h"
+#include "menus/menu_screen.h"
 #include "race_setup.h"
 #include "race_state.h"
 
@@ -124,3 +124,4 @@ const char* QuickRaceDoneScreen::bottomScreenBackground() {
 const char* QuickRaceDoneScreen::bottomScreenPalette() {
     return frontEndBackgrounds != 0 ? "Frontend/Screen/GenericSixButtonBottomBG" : "hud/screen/hud_palette8bit";
 }
+

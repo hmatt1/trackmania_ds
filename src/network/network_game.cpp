@@ -18,9 +18,9 @@
 #include "network_link.h"
 #include "save_tables.h"
 #include "state_machine.h"
-#include "unk_0208a344.h"
+#include "menus/string_helpers.h"
 #include "unk_020935ac.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "race_setup.h"
 #include "unk_ov002_0212e5c0.h"
 #include "camera_controller.h"
@@ -660,3 +660,4 @@ BOOL NetworkGame::getPointsWinner(s32* out) {
     }
     return FALSE;
 }
+

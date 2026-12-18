@@ -13,7 +13,7 @@
 #include "visual_particle.h"
 #include "application.h"
 #include "graphics_manager.h"
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "owner_info.h"
 
 #include <nitro/code32.h>
@@ -205,3 +205,4 @@ BOOL PlayerNameText::hasCustomDraw() {
 BOOL PlayerNameText::isHidden() {
     return alpha == 0;
 }
+

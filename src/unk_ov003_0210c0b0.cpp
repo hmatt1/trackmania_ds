@@ -13,7 +13,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "state_machine.h"
 
 #include "unk_ov003_0210c434.h"
@@ -96,3 +96,4 @@ void ShareHostScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu
 int ShareHostScreen::vf27() {
     return fromSendTrack ? 0x46 : 0x49;
 }
+

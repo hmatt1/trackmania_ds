@@ -8,7 +8,7 @@
 #include <nitro/code32.h>
 
 #include "state_machine.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "brightness_fade.h"
 #include "unk_020935ac.h"
 
@@ -37,3 +37,4 @@ void BootState::update(int frames) {
 }
 
 #include <nitro/codereset.h>
+

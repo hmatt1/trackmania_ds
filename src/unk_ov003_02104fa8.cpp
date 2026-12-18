@@ -11,10 +11,10 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "state_machine.h"
 #include "network_link.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
@@ -84,3 +84,4 @@ inline const char* MultiCardPlayMenuScreen::topScreenBackground() {
 }
 
 // No codereset: the implicit destructor is made at the end of the file, in the mode there.
+

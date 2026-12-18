@@ -1624,18 +1624,18 @@ src/graphics/palette_material.o:
     .text       start:0x0208a1b4 end:0x0208a21c
     .data       start:0x020e1044 end:0x020e105c
 
-src/unk_0208a21c.o:
+src/menus/text_table.o:
     complete
     .text       start:0x0208a21c end:0x0208a960
     .data       start:0x020e105c end:0x020e10d8
     .bss        start:0x020ffbe0 end:0x020ffbe4
 
-src/unk_0208a960.o:
+src/menus/font.o:
     complete
     .text       start:0x0208a960 end:0x0208b8a4
     .data       start:0x020e10d8 end:0x020e1174
 
-src/unk_0208b8a4.o:
+src/menus/menu_node.o:
     complete
     .text       start:0x0208b8a4 end:0x0208e9e0
     .init       start:0x020d3fd4 end:0x020d400c
@@ -1643,22 +1643,22 @@ src/unk_0208b8a4.o:
     .data       start:0x020e1174 end:0x020e11c4
     .bss        start:0x020ffbe4 end:0x020ffc08
 
-src/unk_0208e9e0.o:
+src/menus/choice_node.o:
     complete
     .text       start:0x0208e9e0 end:0x0208fbfc
     .data       start:0x020e11c4 end:0x020e1218
 
-src/unk_0208fbfc.o:
+src/menus/text_node.o:
     complete
     .text       start:0x0208fbfc end:0x0208fe88
     .data       start:0x020e1218 end:0x020e1238
 
-src/unk_0208fe88.o:
+src/menus/menu.o:
     complete
     .text       start:0x0208fe88 end:0x02090c14
     .data       start:0x020e1238 end:0x020e1284
 
-src/unk_02090c14.o:
+src/menus/ui_factory.o:
     complete
     .text       start:0x02090c14 end:0x020912f8
     .data       start:0x020e1284 end:0x020e1300
@@ -1723,12 +1723,12 @@ src/network/network_link.o:
     .text       start:0x02095370 end:0x020957d0
     .bss        start:0x020ffc5c end:0x020ffc60
 
-src/unk_020957d0.o:
+src/menus/load_save_state.o:
     complete
     .text       start:0x020957d0 end:0x020958a4
     .data       start:0x020e1624 end:0x020e1648
 
-src/unk_020958a4.o:
+src/menus/menu_ptr_template_copies.o:
     complete
     .text       start:0x020958a4 end:0x02095904
 
@@ -1737,11 +1737,11 @@ src/network/network_file_transfer.o:
     .text       start:0x02095904 end:0x02097604
     .data       start:0x020e1648 end:0x020e1a90
 
-src/unk_02097604.o:
+src/menus/save_screen_show_result.o:
     complete
     .text       start:0x02097604 end:0x0209763c
 
-src/unk_0209763c.o:
+src/menus/save_screen.o:
     complete
     .text       start:0x0209763c end:0x02097eb0
     .data       start:0x020e1a90 end:0x020e1afc
@@ -1886,7 +1886,7 @@ src/race/pull_back_camera.o:
     .text       start:0x020ac838 end:0x020aca90
     .data       start:0x020e2b7c end:0x020e2bb4
 
-src/unk_020aca90.o:
+src/menus/ui_sprite_table.o:
     complete
     .text       start:0x020aca90 end:0x020af860
     .init       start:0x020d40f4 end:0x020d4194
@@ -1899,7 +1899,7 @@ src/io/profile.o:
     .text       start:0x020af860 end:0x020b00e8
     .data       start:0x020e2dfc end:0x020e2e1c
 
-src/unk_020b00e8.o:
+src/menus/on_screen_keyboard.o:
     complete
     .text       start:0x020b00e8 end:0x020b0cb0
     .rodata     start:0x020db480 end:0x020db504
@@ -1918,19 +1918,19 @@ src/race/puzzle_test_drive.o:
     .text       start:0x020b1070 end:0x020b1454
     .data       start:0x020e2ec0 end:0x020e2f00
 
-src/unk_020b1454.o:
+src/hud/speedometer.o:
     complete
     .text       start:0x020b1454 end:0x020b179c
     .rodata     start:0x020db504 end:0x020db52c
     .data       start:0x020e2f00 end:0x020e2f34
 
-src/unk_020b179c.o:
+src/hud/lap_counter.o:
     complete
     .text       start:0x020b179c end:0x020b1e1c
     .rodata     start:0x020db52c end:0x020db554
     .data       start:0x020e2f34 end:0x020e2f60
 
-src/unk_020b1e1c.o:
+src/hud/hud_messages.o:
     complete
     .text       start:0x020b1e1c end:0x020b223c
     .init       start:0x020d41d4 end:0x020d41e8
@@ -1938,7 +1938,7 @@ src/unk_020b1e1c.o:
     .data       start:0x020e2f60 end:0x020e2f64
     .bss        start:0x020ffd1c end:0x020ffd24
 
-src/unk_020b223c.o:
+src/hud/target_panel.o:
     complete
     .text       start:0x020b223c end:0x020b2570
     .data       start:0x020e2f64 end:0x020e2f78
@@ -1953,12 +1953,12 @@ src/io/saved_track_slots.o:
     .text       start:0x020b5208 end:0x020b536c
     .data       start:0x020e3004 end:0x020e3024
 
-src/unk_020b536c.o:
+src/hud/hot_seat_panel.o:
     complete
     .text       start:0x020b536c end:0x020b7f00
     .data       start:0x020e3024 end:0x020e30c0
 
-src/unk_020b7f00.o:
+src/hud/retries_panel.o:
     complete
     .text       start:0x020b7f00 end:0x020b870c
     .data       start:0x020e30c0 end:0x020e30e8
@@ -1968,7 +1968,7 @@ src/race/platform_race.o:
     .text       start:0x020b870c end:0x020b8b00
     .data       start:0x020e30e8 end:0x020e3124
 
-src/unk_020b8b00.o:
+src/menus/menu_screen.o:
     complete
     .text       start:0x020b8b00 end:0x020bc444
     .rodata     start:0x020db554 end:0x020db574
@@ -1984,12 +1984,12 @@ src/io/progression.o:
     .data       start:0x020e324c end:0x020e33f0
     .bss        start:0x020ffd2c end:0x020ffd30
 
-src/unk_020bd5f8.o:
+src/menus/yes_no_query_screen.o:
     complete
     .text       start:0x020bd5f8 end:0x020bdbf0
     .data       start:0x020e33f0 end:0x020e3500
 
-src/unk_020bdbf0.o:
+src/menus/race_result_screens.o:
     complete
     .text       start:0x020bdbf0 end:0x020c2054
     .rodata     start:0x020db5ac end:0x020db5bc
@@ -1998,29 +1998,29 @@ src/unk_020bdbf0.o:
     .data       start:0x020e3500 end:0x020e3b78
     .bss        start:0x020ffd30 end:0x020ffd50
 
-src/unk_020c2054.o:
+src/menus/clear_all_query_screen.o:
     complete
     .text       start:0x020c2054 end:0x020c2230
     .data       start:0x020e3b78 end:0x020e3c48
 
-src/unk_020c2230.o:
+src/menus/track_settings_screen.o:
     complete
     .text       start:0x020c2230 end:0x020c4640
     .rodata     start:0x020db5bc end:0x020db5d8
     .data       start:0x020e3c48 end:0x020e3e18
 
-src/unk_020c45f8.o:
+src/menus/track_check_screen.o:
     complete
     .text       start:0x020c4640 end:0x020c4f64
     .rodata     start:0x020db5d8 end:0x020db5ec
     .data       start:0x020e3e18 end:0x020e3f18
 
-src/unk_020c4f64.o:
+src/menus/ghost_select_screen.o:
     complete
     .text       start:0x020c4f64 end:0x020c5718
     .data       start:0x020e3f18 end:0x020e4018
 
-src/unk_020c5718.o:
+src/menus/quit_save_query_screen.o:
     complete
     .text       start:0x020c5718 end:0x020c59f8
     .data       start:0x020e4018 end:0x020e40e4
@@ -2030,17 +2030,17 @@ src/io/shop_locks.o:
     .text       start:0x020c59f8 end:0x020c5d20
     .data       start:0x020e40e4 end:0x020e4104
 
-src/unk_020c5d20.o:
+src/menus/load_challenge_screen.o:
     complete
     .text       start:0x020c5d20 end:0x020c6010
     .data       start:0x020e4104 end:0x020e4218
 
-src/unk_020c6010.o:
+src/hud/network_panel.o:
     complete
     .text       start:0x020c6010 end:0x020c70c0
     .data       start:0x020e4218 end:0x020e42b0
 
-src/unk_020c70c0.o:
+src/menus/saved_track_screen.o:
     complete
     .text       start:0x020c70c0 end:0x020ca350
     .init       start:0x020d425c end:0x020d42dc
@@ -2048,12 +2048,12 @@ src/unk_020c70c0.o:
     .data       start:0x020e42b0 end:0x020e443c
     .bss        start:0x020ffd50 end:0x020ffd88
 
-src/unk_020ca350.o:
+src/menus/save_ghost_screen.o:
     complete
     .text       start:0x020ca350 end:0x020ca6cc
     .data       start:0x020e443c end:0x020e44d8
 
-src/unk_020ca6cc.o:
+src/menus/save_track_screen.o:
     complete
     .text       start:0x020ca6cc end:0x020cac14
     .init       start:0x020d42dc end:0x020d4304
@@ -2061,12 +2061,12 @@ src/unk_020ca6cc.o:
     .data       start:0x020e44d8 end:0x020e45e4
     .bss        start:0x020ffd88 end:0x020ffd98
 
-src/unk_020cac14.o:
+src/menus/load_track_screen.o:
     complete
     .text       start:0x020cac14 end:0x020caeec
     .data       start:0x020e45e4 end:0x020e46b4
 
-src/unk_020caeec.o:
+src/menus/file_name_entry_screen.o:
     complete
     .text       start:0x020caeec end:0x020cb8b8
     .init       start:0x020d4304 end:0x020d431c
@@ -2079,17 +2079,17 @@ src/io/profile_progress.o:
     .text       start:0x020cb8b8 end:0x020cc8d8
     .data       start:0x020e47ac end:0x020e47cc
 
-src/unk_020cc8d8.o:
+src/menus/insufficient_space_screen.o:
     complete
     .text       start:0x020cc8d8 end:0x020ccd10
     .data       start:0x020e47cc end:0x020e48f0
 
-src/unk_020ccd10.o:
+src/menus/name_already_used_screen.o:
     complete
     .text       start:0x020ccd10 end:0x020cd1b0
     .data       start:0x020e48f0 end:0x020e4a2c
 
-src/unk_020cd1b0.o:
+src/menus/overwrite_query_screen.o:
     complete
     .text       start:0x020cd1b0 end:0x020cdb94
     .init       start:0x020d431c end:0x020d4374
@@ -2097,42 +2097,42 @@ src/unk_020cd1b0.o:
     .data       start:0x020e4a2c end:0x020e4c68
     .bss        start:0x020ffda0 end:0x020ffdc8
 
-src/unk_020cdb94.o:
+src/hud/countdown_display.o:
     complete
     .text       start:0x020cdb94 end:0x020cde64
     .data       start:0x020e4c68 end:0x020e4c9c
 
-src/unk_020cde64.o:
+src/menus/save_ghost_query_screen.o:
     complete
     .text       start:0x020cde64 end:0x020cdfec
     .data       start:0x020e4c9c end:0x020e4cf4
 
-src/unk_020cdfec.o:
+src/hud/split_time_display.o:
     complete
     .text       start:0x020cdfec end:0x020ce8c4
     .data       start:0x020e4cf4 end:0x020e4d30
 
-src/unk_020ce8c4.o:
+src/menus/editor_message_screen.o:
     complete
     .text       start:0x020ce8c4 end:0x020ced8c
     .data       start:0x020e4d30 end:0x020e4dc0
 
-src/unk_020ced8c.o:
+src/menus/load_confirm_screen.o:
     complete
     .text       start:0x020ced8c end:0x020cf094
     .data       start:0x020e4dc0 end:0x020e4e98
 
-src/unk_020cf094.o:
+src/hud/player_name_backing.o:
     complete
     .text       start:0x020cf094 end:0x020cf7e8
     .data       start:0x020e4e98 end:0x020e4ef4
 
-src/unk_020cf7e8.o:
+src/menus/shop_block_list_screen.o:
     complete
     .text       start:0x020cf7e8 end:0x020d0ac0
     .data       start:0x020e4ef4 end:0x020e50b0
 
-src/unk_020d0ac0.o:
+src/menus/quit_query_screen.o:
     complete
     .text       start:0x020d0ac0 end:0x020d0da0
     .data       start:0x020e50b0 end:0x020e5180
@@ -2142,7 +2142,7 @@ src/io/saved_tracks.o:
     .text       start:0x020d0da0 end:0x020d1bdc
     .bss        start:0x020ffdc8 end:0x020ffdcc
 
-src/unk_020d1bdc.o:
+src/menus/front_end_menu_item_vector_copies.o:
     complete
     .text       start:0x020d1bdc end:0x020d1ff8
     .data       start:0x020e5180 end:0x020e52cc
@@ -2152,7 +2152,7 @@ src/editor/editor_grid_overlay.o:
     .text       start:0x020d1ff8 end:0x020d2f14
     .data       start:0x020e52cc end:0x020e5354
 
-src/unk_020d2f14.o:
+src/menus/share_name_entry_screen.o:
     complete
     .text       start:0x020d2f14 end:0x020d37b0
     .init       start:0x020d4374 end:0x020d438c

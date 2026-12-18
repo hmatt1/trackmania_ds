@@ -15,10 +15,10 @@
 #include <nitro/fx/fx.h>
 #include <string.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "state_machine.h"
 #include "save_tables.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "graphics_manager.h"
 #include "audio_manager.h"
 
@@ -433,3 +433,4 @@ BOOL NameEntryScreen::checkName() {
     tables->profile = cur;
     return TRUE;
 }
+

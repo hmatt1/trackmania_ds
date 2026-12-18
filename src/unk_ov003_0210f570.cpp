@@ -12,10 +12,10 @@
 #include <nitro/fx/fx.h>
 
 #include "application.h"
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "state_machine.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
@@ -516,3 +516,4 @@ void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItem
         nodes->node.ptr->addChild(toNodePtr(text.ptr));
     }
 }
+

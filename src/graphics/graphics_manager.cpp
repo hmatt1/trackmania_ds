@@ -29,7 +29,7 @@ unsigned short mainTextMap[64][32];
 
 #include "graphics_manager.h"
 #include "application.h"
-#include "unk_0208a344.h"
+#include "menus/string_helpers.h"
 #include "file_system.h"
 #include "layer_list.h"
 #include "debug_draw.h"
@@ -2700,4 +2700,5 @@ u32 GraphicsManager::getDisplayMode() { return displayMode; }
 // 0x02046db4 (std::operator+(const string&, const char*)) and 0x02046e28 (string::replace) are not this unit's:
 // instantiating them here brings do_replace/reserve and their strings into this pool, which the ROM's (0x020dd894)
 // does not have. They are src/unk_02043858.cpp's last copies.
+
 

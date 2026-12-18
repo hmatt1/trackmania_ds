@@ -9,8 +9,8 @@
 #include <string>
 #include <string.h>
 
-#include "unk_0208a960.h"
-#include "unk_020ffbe0.h"
+#include "menus/ui_nodes.h"
+#include "menus/text_table.h"
 #include "application.h"
 #include "network_game.h"
 #include "network_link.h"
@@ -908,6 +908,7 @@ void NetworkLobbyScreen::hideAll() {
         playerNameTexts[i]->setVisible(0);
     }
 }
+
 
 
 

@@ -10,7 +10,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_020bb914.h"
+#include "menus/menu_screen.h"
 #include "race_setup.h"
 #include "network_game.h"
 #include "network_link.h"
@@ -618,3 +618,4 @@ const char* PauseScreen::topScreenBackground() {
 const char* PauseScreen::topScreenPalette() {
     return raceSetup->mode == 6 ? "Editor/Screen/help_all" : 0;
 }
+

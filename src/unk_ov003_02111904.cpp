@@ -15,8 +15,8 @@
 #include <nitro/fx/fx.h>
 
 #include "application.h"
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "state_machine.h"
 #include "network_link.h"
 #include "graphics_manager.h"
@@ -396,3 +396,4 @@ void frontEndCyclePalette(FrontEndScreen* self) {
         self->paletteTimer = 0;
     }
 }
+

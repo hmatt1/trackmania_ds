@@ -19,7 +19,7 @@
 #include <string>
 #include <vector>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "ref_counted.h"
 #include "name_table.h"
 #include "visual3d.h"
@@ -367,3 +367,4 @@ void ShopSkinListScreen::onSelectionChanged(int itemIndex) {
     skin = itemIndex + 6;
     Unk_ov003_0211e1b0_ask(this, carNames[car], requestedLod, skin);
 }
+

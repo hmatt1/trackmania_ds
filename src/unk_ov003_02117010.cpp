@@ -14,7 +14,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "save_tables.h"
 #include "state_machine.h"
 
@@ -228,3 +228,4 @@ inline const char* HotSeatPlayersScreen::topScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

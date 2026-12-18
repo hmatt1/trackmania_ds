@@ -15,8 +15,8 @@
 #include <nitro.h>
 #include <vector>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "ref_counted.h"
 #include "name_table.h"
 #include "visual3d.h"
@@ -405,3 +405,4 @@ void VehicleSelectScreen::updateCarView() {
     Unk_ov003_0210f504_setDir(&light1Dir, s.z, -0x2ccc, s.x);
     Unk_ov003_0210f504_setLight(graphicsManager_, 1, &light1Dir, 0x59a, 0x59a, 0x59a, 0x59a);
 }
+

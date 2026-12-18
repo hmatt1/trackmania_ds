@@ -14,7 +14,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "save_tables.h"
 
 #include <nitro/code32.h>
@@ -163,3 +163,4 @@ inline const char* DisplayOptionsScreen::topScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

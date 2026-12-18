@@ -22,10 +22,10 @@
 #include <nitro/fx/fx.h>
 #include <stdio.h>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "save_tables.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "race_setup.h"
 #include "file_stream.h"
 #include "file_system.h"
@@ -868,3 +868,4 @@ inline const char* PuzzleChallengeSelectScreen::topScreenBackground() { return "
 inline u32 PlatformChallengeSelectScreen::backScreen() { return 0x5f; }
 inline const char* PlatformChallengeSelectScreen::topScreenBackground() { return "FrontEnd/Screen/PlatformTopBG"; }
 #include <nitro/codereset.h>
+

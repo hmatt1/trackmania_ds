@@ -13,7 +13,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "save_tables.h"
 #include "state_machine.h"
 
@@ -211,3 +211,4 @@ extern "C" void deleteDataScreenSetTarget(s32 what, u8 profile) {
     screen->targetProfile = profile;
     screen->askedOnce = 0;
 }
+

@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "ref_counted.h"
 #include "name_table.h"
 #include "visual3d.h"
@@ -163,3 +163,4 @@ void ShopSkinsRallyScreen::onLButton() {
     saveScreenStart(0x81, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
+

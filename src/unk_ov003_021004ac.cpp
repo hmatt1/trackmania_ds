@@ -11,7 +11,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "graphics_manager.h"
 
 #include <nitro/code32.h>
@@ -101,3 +101,4 @@ BOOL MainMenuScreen::onItemChosen(int itemIndex) {
     }
     return TRUE;
 }
+

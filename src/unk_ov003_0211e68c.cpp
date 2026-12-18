@@ -16,11 +16,11 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "save_tables.h"
 #include "state_machine.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "owner_info.h"
 
 #include <nitro/code32.h>
@@ -196,3 +196,4 @@ void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, U
     }
     saveTables_->profile = cur;
 }
+

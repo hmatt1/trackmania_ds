@@ -16,11 +16,11 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "save_tables.h"
 #include "state_machine.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
@@ -180,3 +180,4 @@ void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> it
 void ProfileSlotMenuScreen::setSlot(u8 profile) {
     ((ProfileSlotMenuScreen*)stateMachine->getState(0x91))->slot = profile;
 }
+

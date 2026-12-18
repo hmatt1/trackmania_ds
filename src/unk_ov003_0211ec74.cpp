@@ -16,11 +16,11 @@
 #include <string.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "application.h"
 #include "save_tables.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "race_setup.h"
 
 #include <nitro/code32.h>
@@ -348,3 +348,4 @@ bool frontEndCompareSavedTracksByDate(FrontEndMenuItem a, FrontEndMenuItem b) {
     }
     return 1;
 }
+

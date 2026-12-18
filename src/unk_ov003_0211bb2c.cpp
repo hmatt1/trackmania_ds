@@ -12,7 +12,7 @@
 
 #include "game_state.h"
 #include "state_machine.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "unk_020935ac.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
@@ -107,3 +107,4 @@ void FrontEndEntryState::enter(int prevState) {
 void FrontEndEntryState::update(int frames) {}
 
 void FrontEndEntryState::leave(int nextState) {}
+

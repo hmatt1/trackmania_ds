@@ -18,7 +18,7 @@
 #include "graphics_manager.h"
 #include "sound_system.h"
 #include "audio_manager.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "heap_control.h"
 
 #include <nitro/code32.h>
@@ -167,3 +167,4 @@ void FrontEndMode::leave() {
     }
     application->setLayers(TRUE, 0, 0);
 }
+

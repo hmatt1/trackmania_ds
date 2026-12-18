@@ -13,10 +13,10 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "application.h"
 #include "save_tables.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
@@ -281,3 +281,4 @@ s32 LanguageSelectScreen::currentLanguageIndex() {
     return 0;
 }
 #pragma dont_inline reset
+

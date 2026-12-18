@@ -23,7 +23,7 @@
 #include "file_system.h"
 #include "debug_draw.h"
 #include "wifi_backend.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "race_setup.h"
 
 #include <nitro/code32.h>
@@ -417,3 +417,4 @@ void Application::readRegion() {
     }
     delete file;
 }
+

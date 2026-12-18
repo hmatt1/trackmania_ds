@@ -15,7 +15,7 @@
 #include <nitro/fx/fx.h>
 #include <stdio.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "network_link.h"
 #include "save_tables.h"
 #include "wireless_layer.h"
@@ -506,3 +506,4 @@ inline const char* ReceiveTrackScreen::topScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

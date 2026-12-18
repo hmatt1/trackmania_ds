@@ -15,7 +15,7 @@
 #include "graphics_manager.h"
 #include "file_stream.h"
 #include "file_system.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 
 extern "C" const char* textTableGetLanguageCode(TextTable* self);
 
@@ -184,3 +184,4 @@ void MapScreen::freeFileData() {
 void MapScreen::onLoaded() {}
 void MapScreen::onLastUser() {}
 void MapScreen::onFirstUser() {}
+

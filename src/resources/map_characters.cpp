@@ -15,7 +15,7 @@
 #include "graphics_manager.h"
 #include "file_stream.h"
 #include "file_system.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 
 extern "C" BOOL NNS_G2dGetUnpackedBGCharacterData(void* file, CharacterDataView** data);
 extern "C" BOOL NNS_G2dGetUnpackedCharacterPosInfo(void* file, void** info);
@@ -186,3 +186,4 @@ void MapCharacters::freeSlot(int engine, int slot) {
 void MapCharacters::onLoaded() {}
 void MapCharacters::onLastUser() {}
 void MapCharacters::onFirstUser() {}
+

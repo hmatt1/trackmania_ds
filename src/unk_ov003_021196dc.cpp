@@ -15,10 +15,10 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
-#include "unk_0208a344.h"
+#include "menus/ui_nodes.h"
+#include "menus/string_helpers.h"
 #include "name_table.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "save_tables.h"
 #include "state_machine.h"
 
@@ -217,3 +217,4 @@ const char* ShopPurchaseConfirmScreen::bottomScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

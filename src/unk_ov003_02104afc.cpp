@@ -15,7 +15,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "state_machine.h"
 
 #include <nitro/code32.h>
@@ -112,3 +112,4 @@ inline const char* MultiplayerMenuScreen::topScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

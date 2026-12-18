@@ -10,7 +10,7 @@
 #include "unk_ov002_02110e00.h"
 #include "car_physics.h"
 #include "random_generators.h"
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "car_recording.h"
 #include "audio_manager.h"
 #include "unk_ov002_0212e5c0.h"
@@ -349,3 +349,4 @@ void localPlayerPassCheckpoint(LocalPlayer* self, int pieceIndex, u32 checkpoint
                                                  raceHud->raceTime);
     }
 }
+

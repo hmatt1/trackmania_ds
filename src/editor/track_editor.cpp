@@ -24,12 +24,12 @@
 #include "save_tables.h"
 #include "state_machine.h"
 #include "graphics_manager.h"
-#include "unk_0208a344.h"
+#include "menus/string_helpers.h"
 #include "audio_manager.h"
 #include "unk_020935ac.h"
 #include "debug_draw.h"
 #include "input.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "brightness_fade.h"
 #include "game_state.h"
 #include "visual_particle.h"
@@ -2614,3 +2614,4 @@ BOOL TrackEditor::canRestart() {
     return testDrive->canRestart();
 }
 #include <nitro/codereset.h>
+

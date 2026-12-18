@@ -13,7 +13,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "save_tables.h"
 #include "rumble_pak.h"
 
@@ -191,3 +191,4 @@ inline const char* ControlOptionsScreen::topScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

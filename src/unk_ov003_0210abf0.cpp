@@ -12,12 +12,12 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "name_table.h"
 #include "lua_ref.h"
 #include "lua_script.h"
 #include "script_loader.h"
-#include "unk_020ffbe0.h"
+#include "menus/text_table.h"
 #include "brightness_fade.h"
 #include "state_machine.h"
 #include "visual2d_map.h"
@@ -121,3 +121,4 @@ void CreditsScreen::onScrolledToEnd() {
     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
     fadingOut = 1;
 }
+

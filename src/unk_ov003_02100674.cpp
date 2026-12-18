@@ -10,7 +10,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
@@ -61,3 +61,4 @@ void ShopMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     layout_->itemStep = FX32_CONST(26);
     layout_->wraps = 1;
 }
+

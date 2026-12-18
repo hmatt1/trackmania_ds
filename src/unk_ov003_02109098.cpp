@@ -15,7 +15,7 @@
 #include <string.h>
 
 #include "network_game.h"
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "network_link.h"
 #include "wireless_layer.h"
 
@@ -133,3 +133,4 @@ inline const char* HostSettingsWaitScreen::topScreenBackground() {
 }
 
 #include <nitro/codereset.h>
+

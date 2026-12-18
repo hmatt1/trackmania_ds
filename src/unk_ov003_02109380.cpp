@@ -13,7 +13,7 @@
 #include <nitro/fx/fx.h>
 
 #include "network_game.h"
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "network_link.h"
 
 #include <nitro/code32.h>
@@ -100,3 +100,4 @@ void NetworkWarningScreen::updateScreen(int frames) {
         goTo(0x34, 2, 0, 0, 1);
     }
 }
+

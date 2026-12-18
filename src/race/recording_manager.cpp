@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "ref_counted.h"
-#include "unk_0208a960.h"
+#include "menus/ui_nodes.h"
 #include "car_recording.h"
 #include "player_manager.h"
 
@@ -125,3 +125,4 @@ void RecordingManager::stepRecording() {
 u8* RecordingManager::getSharedBuffer(CarRecording* recording) {
     return sharedBuffer;
 }
+
