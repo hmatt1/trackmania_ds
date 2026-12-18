@@ -209,12 +209,13 @@ struct WirelessLayer : WirelessLayerBase {
     u32 childMpSize;  // EVIDENCE: WMParentParam.childMaxSize (and the child size). Was unk_24.
     u32 maxChildrenForSize;  // EVIDENCE: setCustomCommSize's max, or maxChildrenBySize[size]; startParent/startChild copy it to maxChildren. Was unk_28.
     // NOTE: a state code (0, 1 prepareSession, 3, 9, 0xb, 0xd) the child and Download Play child steps set; what each means is
-    //   not clear.
+    //   not clear. The R4 sessions (local wireless, no Download Play child) only show 1 from prepareSession and 0 from
+    //   startChildSession (20261217-181050 f38340, -181630 f23821); 3/9/0xb/0xd come from steps that never ran.
     // REVISIT: volatile, and the (void)unk_2C; reads before some stores, only for the ROM's dead loads before
     // those stores; what the original had is not known.
     volatile s32 unk_2C;
     WirelessPeer peers[16];  // EVIDENCE: child: the parents found by the scan; parent: the children's names by player. Was unk_30.
-    u32 namesChanged;  // EVIDENCE: set when playerNames changes (a child's name kept, the parent's own); update clears it each frame; nothing else reads it. Was unk_DB0.
+    u32 namesChanged;  // EVIDENCE: set when playerNames changes (a child's name kept, the parent's own); update clears it each frame; nothing else reads it (session 20261217-181048: onParentStartMP f52908, acceptChild f53259, cleared the next frame). Was unk_DB0.
     u16 wmChannel;  // EVIDENCE: the channel WM_MeasureChannel found least busy (WMParentParam.channel, MB_StartParentFromIdle). Was unk_DB4.
     u16 scanChannel;  // EVIDENCE: the channel being measured or scanned next (WM_MeasureChannel, scanParam.channel). Was unk_DB6.
     u16 bestBusyRatio;  // EVIDENCE: the lowest ccaBusyRatio WM_MeasureChannel gave so far. Was unk_DB8.
@@ -222,21 +223,21 @@ struct WirelessLayer : WirelessLayerBase {
     u16 ownAid;  // EVIDENCE: the child's aid from WM_STATECODE_CONNECTED (system message 0 sends it). Was unk_DBC.
     u16 wmTgid;  // EVIDENCE: RTC time (h << 12 | m << 6 | s) as WMParentParam.tgid. Was unk_DBE.
     WirelessSessionFlags sessionFlags;  // EVIDENCE: the session's state bits (see WirelessSessionFlags). Was unk_DC0.
-    u32 unk_DC4;  // NOTE: the constructor sets it to rejoinParent, several steps clear it; nothing reads it.
+    u32 unk_DC4;  // NOTE: the constructor sets it to rejoinParent, several steps clear it; nothing reads it; never changed in the R4 sessions.
     WirelessJoinFlags joinFlags;  // EVIDENCE: the joining bits (see WirelessJoinFlags). Was unk_DC8.
-    s32 connectRetries;  // EVIDENCE: the child's connection tries left (0x14 or 10); a lost connection retries while --connectRetries != 0. Was unk_DCC.
+    s32 connectRetries;  // EVIDENCE: the child's connection tries left (0x14 or 10); a lost connection retries while --connectRetries != 0 (0x14 when connecting: sessions 20261217-181512 f5827, -181813 f97788). Was unk_DCC.
     u32 waitFrames;  // EVIDENCE: a frame counter: the parent counts frames waiting for the booted children (gives up after 0x2d0), the child counts down a delay before startConnect connects. Was unk_DD0.
     s32 selectedParent;  // EVIDENCE: selectParent's index (0xfffffff none); updateChild connects once it is set. Was unk_DD4.
     u16 bootedMask;  // EVIDENCE: the Download Play children booted (dlSent when booting); the parent waits for them to rejoin. Was unk_DD8.
     u32 disconnectedMask;  // EVIDENCE: a bit per player WM_STATECODE_DISCONNECTED took out; takeDisconnectedMask. Was unk_DDC.
     s32 linkLevel;  // EVIDENCE: WM_GetLinkLevel() each frame, -1 when idle. Was unk_DE0.
-    s32 sessionMode;  // EVIDENCE: 1 parent (startParent), 2 child (startChild), 3 a Download Play child rejoining its parent. Was unk_DE4.
-    s32 linkState;  // EVIDENCE: getState's value: 0 starting, 1 connected, 2 ending, 3 idle. Was unk_DE8.
-    s32 unk_DEC;  // NOTE: only cleared (constructor); nothing reads it.
-    s32 unk_DF0;  // NOTE: only cleared (constructor); nothing reads it.
+    s32 sessionMode;  // EVIDENCE: 1 parent (startParent), 2 child (startChild), 3 a Download Play child rejoining its parent (1 in session 20261217-181048 f52892, 2 in -181050 f38340; 3 never). Was unk_DE4.
+    s32 linkState;  // EVIDENCE: getState's value: 0 starting, 1 connected, 2 ending, 3 idle (session 20261217-181048: 0 f52892, 1, 2 end() f66152, 3 parentEndCallback). Was unk_DE8.
+    s32 unk_DEC;  // NOTE: only cleared (constructor); nothing reads it; never changed in the R4 sessions.
+    s32 unk_DF0;  // NOTE: only cleared (constructor); nothing reads it; never changed in the R4 sessions.
     u32 currentGgid;  // EVIDENCE: setGgid/getGgid; WMParentParam.ggid, MB_Init and scans match it. Was unk_DF4.
     u32 sharedMask;  // EVIDENCE: a bit per aid whose WM_GetSharedDataAddress gave data this frame. Was unk_DF8.
-    u32 unk_DFC;  // NOTE: only cleared; nothing reads it.
+    u32 unk_DFC;  // NOTE: only cleared; nothing reads it; never changed in the R4 sessions.
     BOOL isMbChild;  // EVIDENCE: MB_IsMultiBootChild() at construction; isMultiBootChild returns it. Was unk_E00.
     BOOL rejoinParent;  // EVIDENCE: starts as isMbChild, cleared when WM ends; startChild rejoins the Download Play parent while set. Was unk_E04.
     OSAlarm rejoinAlarm;  // EVIDENCE: OS_SetAlarm(.., rejoinTimeoutAlarm) in rejoinDownloadParent, cancelled once connected. Was unk_E08.
@@ -284,6 +285,8 @@ struct WirelessLayer : WirelessLayerBase {
     // vtable's copies, which come out in the order the class body declares them (not slot order): vf2 .. getGgid,
     // D1, vf44..vf49, D0, as at 0x0206472c..0x02064a88. An overrider's slot comes from the interface, so the
     // declaration order does not change the vtable.
+    // NOTE: vf2..vf4, vf31, vf33 return constants (TRUE, FALSE, TRUE, 16, 12) and nothing in src calls them; none ran in
+    //   the R4 network sessions (20261217-180351..182354; first execution in a session's range).
     virtual BOOL vf2();
     virtual BOOL vf3();
     virtual BOOL vf4();
@@ -293,7 +296,7 @@ struct WirelessLayer : WirelessLayerBase {
     virtual BOOL isChild();
     virtual s32 getPendingSendCount();
     virtual u32 vf31();
-    virtual u32 vf32();
+    virtual u32 getMaxPeers();
     virtual u32 vf33();
     virtual BOOL shouldRejoinParent();
     virtual u8 getLocalPlayer();
@@ -353,87 +356,97 @@ struct WirelessLayer : WirelessLayerBase {
     virtual int getOtherPlayerCount();
     virtual u32 takeDisconnectedMask();
     virtual void updateGameInfo(u32 status);
+    // NOTE: vf44: an empty hook nothing calls (no call in src; never ran in the R4 sessions 20261217-180351..182354).
     virtual void vf44() {}
-    virtual void vf45() {}
-    virtual void vf46() {}
-    virtual void vf47() {}
-    virtual void vf48() {}
+    // EVIDENCE: empty hooks (no derived class) update/endParent/updateChild/endChild call at one point of the session:
+    //   updateParentMpStarted each frame of the parent's step 0xf (set by onParentStartMP when MP started; before
+    //   linkState 1; sessions 20261217-181048 f52908, -181510 f74891, -181814 f28378, once each, as vf49 lets step 0xf
+    //   end at once), onParentEnding first thing in endParent (-180351 f49984, -181048 f66152, -181510 f88595, -181814
+    //   f28911), updateChildMpStarted each frame of the child's step 0xc (set by onChildStartMP) until the player tables
+    //   arrive (-181050 f38544..38546 3 calls, -181512 f5840..5843 4, -181813 f97816..97818 3; also updateRejoin step
+    //   0xe), onChildEnding in endChild (-180352 f35281, -181512 f19198, -181813 f97834). Were vf45, vf46, vf47, vf48.
+    virtual void updateParentMpStarted() {}
+    virtual void onParentEnding() {}
+    virtual void updateChildMpStarted() {}
+    virtual void onChildEnding() {}
+    // NOTE: returns TRUE; the parent's step 0xf and the child's step 0xc go on to linkState 1 (connected) only when it
+    //   does (sessions 20261217-181048 f52908, -181050 f38544..38546). A gate a derived layer could hold; none does.
     virtual BOOL vf49() { return TRUE; }
 
-    // EVIDENCE: MB_FakeStartScanParent's callback: found parents into peers, then MB_FakeEntryToParent. Was func_02064a88.
+    // EVIDENCE: MB_FakeStartScanParent's callback: found parents into peers, then MB_FakeEntryToParent. Never ran in R4 (no Download Play child). Was func_02064a88.
     void onFakeScan(u32 state, void* arg);
-    // EVIDENCE: MB_FakeSetCStateCallback's callback (MB_COMM_CSTATE_* codes). Was func_02064b6c.
+    // EVIDENCE: MB_FakeSetCStateCallback's callback (MB_COMM_CSTATE_* codes). Never ran in R4 (no Download Play child). Was func_02064b6c.
     void onFakeChildState(u32 state, void* arg);
-    // EVIDENCE: MB_CommSetParentStateCallback's callback: MB_COMM_PSTATE_CONNECTED, REQUESTED (accept), WAIT_TO_SEND (download), SEND_COMPLETE, BOOT_STARTABLE, END, ERROR. Was func_02064c38.
+    // EVIDENCE: MB_CommSetParentStateCallback's callback: MB_COMM_PSTATE_CONNECTED, REQUESTED (accept), WAIT_TO_SEND (download), SEND_COMPLETE, BOOT_STARTABLE, END, ERROR. Session 20261217-181947 (host Single-Card Play) from f99750 while "Waiting for players". Was func_02064c38.
     void onDownloadParentState(u16 aid, u32 state, void* arg);
     inline u32 slotOf(u8 aid);
-    // EVIDENCE: MB_CommResponseRequest(.., MB_COMM_RESPONSE_REQUEST_BOOT) to every sent child (MB_DisconnectChild on failure). Was func_02065094.
+    // EVIDENCE: MB_CommResponseRequest(.., MB_COMM_RESPONSE_REQUEST_BOOT) to every sent child (MB_DisconnectChild on failure). Never ran in R4 (no child downloaded the program). Was func_02065094.
     void bootDownloadChildren();
-    // EVIDENCE: MB_GetSegmentLength, MB_ReadSegment and MB_RegisterFile for the registry's ROM file. Was func_02065164.
+    // EVIDENCE: MB_GetSegmentLength, MB_ReadSegment and MB_RegisterFile for the registry's ROM file. Session 20261217-181947 f99750 ("download.srl"). Was func_02065164.
     BOOL registerDownloadFile(MBGameRegistry* reg);
-    // EVIDENCE: MB_Init with the owner's name, MB_SetParentCommParam, MB_CommSetParentStateCallback. Was func_02065204.
+    // EVIDENCE: MB_Init with the owner's name, MB_SetParentCommParam, MB_CommSetParentStateCallback. Session 20261217-181947 f99748. Was func_02065204.
     BOOL initDownloadParent();
-    // EVIDENCE: empties the four buffer pools and the received queue. Was func_020652d8.
+    // EVIDENCE: empties the four buffer pools and the received queue. Once per session start (20261217-181048 f52892 host, -181050 f38340 child). Was func_020652d8.
     void resetBuffers();
-    // EVIDENCE: WM_StepDataSharing, then WM_GetSharedDataAddress of each aid into sharedData. Was func_020653f0.
+    // EVIDENCE: WM_StepDataSharing, then WM_GetSharedDataAddress of each aid into sharedData. Never ran in R4 (sharingSize 0 in every session). Was func_020653f0.
     void stepDataSharing();
-    // EVIDENCE: mode 3's per-frame state: WM_StartConnectEx to the Download Play parent, retries, then MP. Was func_02065680.
+    // EVIDENCE: mode 3's per-frame state: WM_StartConnectEx to the Download Play parent, retries, then MP. Never ran in R4 (no Download Play child). Was func_02065680.
     void updateRejoin();
-    // EVIDENCE: MB_ReadMultiBootParentBssDesc (the parent that sent this program), tgid + 1, a timeout alarm, then WM_Initialize as child (mode 3). Was func_02065848.
+    // EVIDENCE: MB_ReadMultiBootParentBssDesc (the parent that sent this program), tgid + 1, a timeout alarm, then WM_Initialize as child (mode 3). Never ran in R4 (no Download Play child). Was func_02065848.
     void rejoinDownloadParent();
-    // EVIDENCE: adds or refreshes a scanned parent in peers (bssid, user game info, 0xb4-frame timeout). Was func_02065cc0.
+    // EVIDENCE: adds or refreshes a scanned parent in peers (bssid, user game info, 0xb4-frame timeout). Sessions 20261217-181050 f38366.., -181813 f97333.. (the host found while scanning). Was func_02065cc0.
     void onParentFound(WMBssDesc* desc);
-    // EVIDENCE: on a child's connection: finds its MAC or a free player number, keeps its name; FALSE refuses it. Was func_02065da8.
+    // EVIDENCE: on a child's connection: finds its MAC or a free player number, keeps its name; FALSE refuses it. Session 20261217-181048 f53258 (the other console joined); -182354 twice (two consoles, f114206..). Was func_02065da8.
     BOOL acceptChild(WMStartParentCallback* cb);
-    // EVIDENCE: startChild's body: sizes, prepareSession, mode 2 (rejoinDownloadParent when shouldRejoinParent). Was func_020660a0.
+    // EVIDENCE: startChild's body: sizes, prepareSession, mode 2 (rejoinDownloadParent when shouldRejoinParent). Sessions 20261217-181050 f38340, -181512 f5623, -181630 f23821, -181813 f96305. Was func_020660a0.
     BOOL startChildSession(u32 flags, int size, const char* name, const void* data, u32 dataSize);
-    // EVIDENCE: WM_StartConnectEx to the selected parent with this console's name as SSID. Was func_0206617c.
+    // EVIDENCE: WM_StartConnectEx to the selected parent with this console's name as SSID. Session 20261217-181050 f38517..38518 (after selectParent at f38515). Was func_0206617c.
     void startConnect();
-    // EVIDENCE: the Download Play child's state: MB_FakeInit, MB_FakeStartScanParent, MB_FakeReadParentBssDesc, MB_FakeEntryToParent, MB_FakeEnd. Was func_02066230.
+    // EVIDENCE: the Download Play child's state: MB_FakeInit, MB_FakeStartScanParent, MB_FakeReadParentBssDesc, MB_FakeEntryToParent, MB_FakeEnd. Never ran in R4 (no Download Play child). Was func_02066230.
     void updateDownloadChild();
-    // EVIDENCE: the child's shutdown by childPhase: WM_EndDataSharing/WM_EndMP, WM_Disconnect, WM_EndScan or WM_End, else WM_Reset. Was func_020663f0.
+    // EVIDENCE: the child's shutdown by childPhase: WM_EndDataSharing/WM_EndMP, WM_Disconnect, WM_EndScan or WM_End, else WM_Reset. Sessions 20261217-181512 f19198 (the host quit: "Communication error"), -181813 f97834 (the share done). Was func_020663f0.
     void endChild();
-    // EVIDENCE: WM_Initialize's callback (child): the port callbacks, then WM_StartScan over the allowed channels. Was func_02066570.
+    // EVIDENCE: WM_Initialize's callback (child): the port callbacks, then WM_StartScan over the allowed channels. Sessions 20261217-181050 f38345, -181630 f23830. Was func_02066570.
     void onChildInitialize(WMCallback* cb);
-    // EVIDENCE: WM_StartScan's callback: parents of our GGID to scanFn, then the next channel. Was func_020666cc.
+    // EVIDENCE: WM_StartScan's callback: parents of our GGID to scanFn, then the next channel. Every scanned channel while looking for games (session 20261217-181050 f38348..38515; scanChannel 0..7 written 448 times). Was func_020666cc.
     void onStartScan(WMStartScanCallback* cb);
-    // EVIDENCE: WM_StartConnectEx's callback: on WM_STATECODE_CONNECTED WM_StartMPEx; on disconnection end. Was func_020667c4.
+    // EVIDENCE: WM_StartConnectEx's callback: on WM_STATECODE_CONNECTED WM_StartMPEx; on disconnection end. Sessions 20261217-181050 f38518, -181512 f5830 (ownAid 1 at f5840). Was func_020667c4.
     void onStartConnect(WMStartConnectCallback* cb);
-    // EVIDENCE: WM_StartMPEx's callback (child): WM_StartDataSharing, system message 0 with its aid. Was func_02066900.
+    // EVIDENCE: WM_StartMPEx's callback (child): WM_StartDataSharing, system message 0 with its aid. Sessions 20261217-181050 f38544, -181512 f5840, -181813 f97816. Was func_02066900.
     void onChildStartMP(WMStartMPCallback* cb);
-    // EVIDENCE: mode 2's per-frame state: WM_Initialize, WM_EndScan when a parent is selected, connect, retries. Was func_02066b64.
+    // EVIDENCE: mode 2's per-frame state: WM_Initialize, WM_EndScan when a parent is selected, connect, retries. Every frame on the joining console (session 20261217-181050 f37192..51482, 14,107 calls). Was func_02066b64.
     void updateChild();
-    // EVIDENCE: the parent's state while MP runs: waits for the rebooted Download Play children before isReadyToStart, steps data sharing. Was func_02066da8.
+    // EVIDENCE: the parent's state while MP runs: waits for the rebooted Download Play children before isReadyToStart, steps data sharing. Every frame on the host while connected (session 20261217-181048 f52909..66152, 13,065 calls). Was func_02066da8.
     void updateParentConnected();
-    // EVIDENCE: the Download Play parent's state over dlStep (MB_StartParentFromIdle, registerDownloadFile, boot, MB_EndToIdle, then the WM parent). Was func_02066e98.
+    // EVIDENCE: the Download Play parent's state over dlStep (MB_StartParentFromIdle, registerDownloadFile, boot, MB_EndToIdle, then the WM parent). Session 20261217-181947 f99749.. (Download Play host). Was func_02066e98.
     void updateDownloadParent();
-    // EVIDENCE: WM_SetParentParameter (parentParam: GGID, tgid, channel, sizes, maxEntry), or initDownloadParent in Download Play. Was func_02067138.
+    // EVIDENCE: WM_SetParentParameter (parentParam: GGID, tgid, channel, sizes, maxEntry), or initDownloadParent in Download Play. Sessions 20261217-181048 f52907 (WM parent), -181947 f99748 (Download Play: initDownloadParent). Was func_02067138.
     void setParentParameter();
-    // EVIDENCE: mode 1's start: tgid from RTC_GetTime, clears the tables, WM_Initialize(.., parentInitializeCallback, dmaNo). Was func_02067224.
+    // EVIDENCE: mode 1's start: tgid from RTC_GetTime, clears the tables, WM_Initialize(.., parentInitializeCallback, dmaNo). Sessions 20261217-181048 f52897 (tgid 0x2120), -181510 f74880 (0x22c7). Was func_02067224.
     void initializeParent();
-    // EVIDENCE: the parent's shutdown by parentPhase: WM_EndDataSharing/WM_EndMP, WM_EndParent, WM_End, else WM_Reset. Was func_02067334.
+    // EVIDENCE: the parent's shutdown by parentPhase: WM_EndDataSharing/WM_EndMP, WM_EndParent, WM_End, else WM_Reset. Sessions 20261217-181048 f66152 (communication error), -181510 f88595 (host Quit), -181814 f28911 (share done). Was func_02067334.
     void endParent();
-    // EVIDENCE: WM_Initialize's callback (parent): WM_SetPortCallback for ports 4, 0xe, 0xf, WM_GetAllowedChannel, WM_MeasureChannel. Was func_02067448.
+    // EVIDENCE: WM_Initialize's callback (parent): WM_SetPortCallback for ports 4, 0xe, 0xf, WM_GetAllowedChannel, WM_MeasureChannel. Sessions 20261217-181048 f52898, -181947 f99739. Was func_02067448.
     void onParentInitialize(WMCallback* cb);
-    // EVIDENCE: keeps the least busy channel (ccaBusyRatio), measures the next allowed one. Was func_02067550.
+    // EVIDENCE: keeps the least busy channel (ccaBusyRatio), measures the next allowed one. Sessions 20261217-181048 f52901..52906: wmChannel 1, 7, 13 as the measures came in. Was func_02067550.
     void onMeasureChannel(WMMeasureChannelCallback* cb);
-    // EVIDENCE: WM_StartParent's callback: WM_STATECODE_PARENT_START (WM_StartMPEx), CONNECTED (acceptFn), DISCONNECTED. Was func_0206765c.
+    // EVIDENCE: WM_StartParent's callback: WM_STATECODE_PARENT_START (WM_StartMPEx), CONNECTED (acceptFn), DISCONNECTED. Sessions 20261217-181048 f52908 (start); -181814 f28910 and -182354 f117222 (a child left: disconnectedMask 2, 4). Was func_0206765c.
     void onStartParent(WMStartParentCallback* cb);
-    // EVIDENCE: WM_StartMPEx's callback (parent): connected, WM_StartDataSharing. Was func_0206788c.
+    // EVIDENCE: WM_StartMPEx's callback (parent): connected, WM_StartDataSharing. Sessions 20261217-181048 f52908, -181510 f74891, -181814 f28378. Was func_0206788c.
     void onParentStartMP(WMStartMPCallback* cb);
     // EVIDENCE: the per-frame state machine (by mode: parent, child, Download Play child), then WM_GetLinkLevel();
     //   NitroMain's loop and the sleep callback call it. Was func_02067a7c.
     void update();
-    // EVIDENCE: what startParent and startChild share: clears the state and flags, puts the name and user data in localGameInfo (flags & 1: Download Play), resetBuffers. Was func_02067bd0.
+    // EVIDENCE: what startParent and startChild share: clears the state and flags, puts the name and user data in localGameInfo (flags & 1: Download Play), resetBuffers. Sessions 20261217-181048 f52892 (host), -181050 f38340 (child). Was func_02067bd0.
     void prepareSession(u32 flags, const char* name, const void* data, u32 dataSize);
     BOOL setDmaNo(u32 dma);  // EVIDENCE: keeps the DMA channel (0..3) WM_Initialize is given; NitroMain passes 0. Was func_02067da4.
-    // EVIDENCE: port 0xf's receive callback: messages 0 (a child's MP started), 1 (player mask), 2/3 (player tables). Was func_02068134.
+    // EVIDENCE: port 0xf's receive callback: messages 0 (a child's MP started), 1 (player mask), 2/3 (player tables). Sessions 20261217-181048 f52898.., -181050 f38345.. (system messages of each join). Was func_02068134.
     void onSystemMessage(WMPortRecvCallback* cb);
-    // EVIDENCE: ports 4 and 0xe's receive callback: copies the data into receivePool and queues it. Was func_02068274.
+    // EVIDENCE: ports 4 and 0xe's receive callback: copies the data into receivePool and queues it. Every message received (session 20261217-180351 from f29164 in the race). Was func_02068274.
     void onDataReceived(WMPortRecvCallback* cb);
-    // EVIDENCE: WM_SetMPDataToPortEx on port 0xf from systemSendPool. Was func_02068660.
+    // EVIDENCE: WM_SetMPDataToPortEx on port 0xf from systemSendPool. On each join: three messages from the host (session 20261217-181048 f53260: 1 mask, 2/3 tables), one from the child (message 0 with its aid, -181050 f38544). Was func_02068660.
     BOOL sendSystemMessage(const void* data, u16 size, u16 dest);
-    // EVIDENCE: WM_SetMPDataToPortEx's callback for send: frees the buffer (port 0xe or 4 pool), pendingSends - 1. Was func_02068944.
+    // EVIDENCE: WM_SetMPDataToPortEx's callback for send: frees the buffer (port 0xe or 4 pool), pendingSends - 1. Each confirmed send (session 20261217-180351 from f25433). Was func_02068944.
     void onPortSend(WMPortSendCallback* cb);
 };
 
@@ -1123,7 +1136,7 @@ void WirelessLayer::update() {
             updateDownloadParent();
             break;
         case 0xf:
-            vf45();
+            updateParentMpStarted();
             if (sessionFlags.endRequested) {
                 sessionFlags.endRequested = 0;
                 endParent();
@@ -1421,7 +1434,7 @@ void WirelessLayer::onParentInitialize(WMCallback* cb) {
 }
 
 void WirelessLayer::endParent() {
-    vf46();
+    onParentEnding();
     step = 2;
     switch (parentPhase) {
     case 0:
@@ -1764,7 +1777,7 @@ void WirelessLayer::updateChild() {
         }
         break;
     case 0xc:
-        vf47();
+        updateChildMpStarted();
         if (sessionFlags.endRequested) {
             sessionFlags.endRequested = 0;
             endChild();
@@ -2046,7 +2059,7 @@ void WirelessLayer::onChildInitialize(WMCallback* cb) {
 void WirelessLayer::endChild() {
     step = 2;
     childEnding = 1;
-    vf48();
+    onChildEnding();
     BOOL reset = FALSE;
     switch (childPhase) {
     case 0:
@@ -2628,7 +2641,7 @@ void WirelessLayer::updateRejoin() {
     case 0xe:
         OS_CancelAlarm(&rejoinAlarm);
         rejoinTimedOut = 0;
-        vf47();
+        updateChildMpStarted();
         step = 0xc;
         break;
     case 0xc:
@@ -3229,7 +3242,7 @@ inline BOOL WirelessLayer::shouldRejoinParent() {
 }
 
 inline u32 WirelessLayer::vf33() { return 0xc; }
-inline u32 WirelessLayer::vf32() { return 0x10; }
+inline u32 WirelessLayer::getMaxPeers() { return 0x10; }
 inline u32 WirelessLayer::vf31() { return 0x10; }
 inline s32 WirelessLayer::getPendingSendCount() { return pendingSends; }
 

@@ -285,7 +285,9 @@ void FrontEndScreen::goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, 
 // The link icon (kind 3, 7, 11 or 15 by the network layer's backend and unk_2E) and the wait icon (sprite entry 0xa1).
 // EVIDENCE: makeLinkIcon: makes the wireless link icon's sprite node (linkIcon) at linkIconPos in one of the two menus
 //   (FrontEndScreen::update sets its cell to base + networkLink->getLinkLevel()), called by load/enter right after
-//   makeMenus. Was makeBackButton (F5), func_ov003_02111ccc.
+//   makeMenus. Sessions: on every network screen (NetworkLobbyScreen, NetworkGameSetupScreen, SendTrackScreen,
+//   ReceiveTrackScreen) it wrote linkIcon, linkIconCell (6, entry 7's cell) and, with hasWaitIcon, waitIcon
+//   (20261217-181048 f52892, -180351 f25453, -181629 f93071, -181630 f23821). Was makeBackButton (F5), func_ov003_02111ccc.
 void makeLinkIcon(FrontEndScreen* self) {
     UiFactory* uiFactory_ = uiFactory;
     NetworkLink* n = networkLink;

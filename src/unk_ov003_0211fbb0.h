@@ -41,7 +41,8 @@ struct FrontEndScreen : GameState {
     u8 linkIconCell;  // EVIDENCE: its sprite entry's selectedCell, the base update adds getLinkLevel to. Was unk_2C.
     u8 linkIconInItemMenu;  // EVIDENCE: makeLinkIcon adds it to the item menu (else the title menu). Was unk_2D.
     // NOTE: picks the icon's sprite entry 7/15 against 3/11 (11/15 when networkLink's useWifi is set); 1 from the
-    //   constructor, nothing in src sets another value.
+    //   constructor, nothing in src sets another value. Every network screen in the R4 sessions made entry 7
+    //   (linkIconCell 6, e.g. 20261217-181630 f23821, -181814 f28360); never changed there.
     u8 unk_2E;
     // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp).
     u8 linkIconAlways;  // EVIDENCE: makeLinkIcon makes it even when networkLink->isConnected() is false. Was unk_2F.
@@ -51,6 +52,12 @@ struct FrontEndScreen : GameState {
     //   waitIconVisible says. The network screens (NetworkLobbyScreen, SendTrackScreen, ...) set hasWaitIcon and show it
     //   once they start the wireless session (startParent / startChild) and hide it when it ends (SendTrackScreen's
     //   "NetShareComplete"). Were unk_31, unk_32, unk_34, unk_4C.
+    //   Sessions: hasWaitIcon set by NetworkLobbyScreen/ReceiveTrackScreen::makeMenus (20261217-181512 f5622, -181630 f23820)
+    //   and SendTrackScreen::enter (-181814 f28360); waitIconVisible set by startHost/startJoin (-181048 f52892, -181512
+    //   f5623), ReceiveTrackScreen::startSearch (-181630 f23821) and SendTrackScreen::offerTrack (-181814 f28360), cleared
+    //   by SendTrackScreen::updateScreen when the share completed (-181814 f28911); waitIconTimer written by
+    //   FrontEndScreen::update every frame, 0..0xd (-181630 f23821..24764, 1,005 writes); waitIcon made by makeLinkIcon
+    //   (-181630 f23821) and freed by FrontEndScreen::leave (-181813 f97851).
     u8 hasWaitIcon;
     u8 waitIconVisible;  // EVIDENCE: see hasWaitIcon. Was unk_32.
     s32 waitIconTimer;  // EVIDENCE: see hasWaitIcon. Was unk_34.

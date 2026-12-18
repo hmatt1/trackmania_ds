@@ -80,20 +80,21 @@ struct NetworkPanel {
 
     NetworkPanel();
     ~NetworkPanel();
-    void create(s32 count, u8 points, s32 limit);  // EVIDENCE: NetworkRace::enter; makes the texts. Was func_020c6694.
+    void create(s32 count, u8 points, s32 limit);  // EVIDENCE: NetworkRace::enter; makes the texts. Once per race (session 20261217-180351 f29146..44108, 4 races). Was func_020c6694.
     void destroy();             // EVIDENCE: lets go of everything (the destructor). Was func_020c6468.
-    void resetBestTimes();      // EVIDENCE: bestTimes = 0 (NetworkRace::restart). Was func_020c6438.
-    void update();              // EVIDENCE: raceHudUpdate; bestTimes into bestTimers. Was func_020c63b4.
+    void resetBestTimes();      // EVIDENCE: bestTimes = 0 (NetworkRace::restart). Points games only (sessions 20261217-181048 f55348, -181510 f76963..85280). Was func_020c6438.
+    void update();              // EVIDENCE: raceHudUpdate; bestTimes into bestTimers. From raceHudUpdate (0x0211ba84): 19,047 calls in session 20261217-180351, where NetworkRace::update ran 15,214 times, so it runs on more frames than the race state's own. Was func_020c63b4.
     s32 getBestTime(int player);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
-    void setBestTime(int player, s32 time);  // EVIDENCE: NetworkRace::update, a player's better finish time. Was func_020c639c.
-    void setTimeLeft(s32 limitValue_);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Was func_020c6374.
-    void setScore(s32 score_);       // EVIDENCE: the local player's points (networkGame->points[...]). Was func_020c62fc.
-    void show();                // EVIDENCE: raceHudShowBottom. Was func_020c6260.
+    void setBestTime(int player, s32 time);  // EVIDENCE: NetworkRace::update, a player's better finish time (session 20261217-181510 f78444 the other player's 00:21:17, f84828 the host's). Was func_020c639c.
+    void setTimeLeft(s32 limitValue_);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Every frame of a Time Attack race only (sessions 20261217-180351, -182354; never in the Rounds sessions -181048, -181510). Was func_020c6374.
+    void setScore(s32 score_);       // EVIDENCE: the local player's points (networkGame->points[...]). Once per points race from NetworkRace::enter (sessions 20261217-181048 f55350, -181510 f76965..85282). Was func_020c62fc.
+    void show();                // EVIDENCE: raceHudShowBottom. At each race start (session 20261217-180351 f29145..44107). Was func_020c6260.
     void hide();                // EVIDENCE: raceHudHideBottom. Was func_020c6168.
-    void showRetired();         // EVIDENCE: shows retiredText (NetworkRace::retire). Was func_020c6140.
-    void setFinished(u8 finished_);     // EVIDENCE: shows completeText and waitText; NetworkRace passes 1 at the finish. Was func_020c60c8.
+    void showRetired();         // EVIDENCE: shows retiredText (NetworkRace::retire). Session 20261217-180352 f17312 (Retire on the pause screen, "Retired - wait for others"), -181510 f79286 (the end countdown ran out). Was func_020c6140.
+    void setFinished(u8 finished_);     // EVIDENCE: shows completeText and waitText; NetworkRace passes 1 at the finish (session 20261217-181512 f9036 00:21:17, -181510 f84828). Was func_020c60c8.
     void setEndCountdown(fx32 time);  // EVIDENCE: the two digits of NetworkRace's 15-second countdown (endCountdown) after a
-                                   //   player's finish. Was func_020c6010.
+                                   //   player's finish. Rounds only: session 20261217-181510 f78444..84831 (938 calls, from
+                                   //   the other player's finish, 0xefd7 down), -181512 f9036... Was func_020c6010.
 
     void setLimit(s32 limitValue_) {
         limitValue = limitValue_;

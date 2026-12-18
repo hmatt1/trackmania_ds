@@ -113,7 +113,9 @@ struct PauseScreen : MenuScreen {
     // EVIDENCE: network race: makeItems sets it when this player pauses the game (no pause on yet: networkGame->pause())
     //   and clears it when another player's pause is on; then only the pauser gets the B button and can resume, the
     //   others wait for anyPaused to clear (ready, updateScreen). enter clears it (session 20261217-143041 f11243, not a
-    //   network race). Was unk_BC.
+    //   network race). Network sessions: the host's START (20261217-180351 f30732) ran networkGame->pause() from makeItems
+    //   (0x02100ac4) on the host only, the other console's pause screen showed Resume greyed; the client's START
+    //   (-180352 f16508) the other way round, the host's Resume greyed. Was unk_BC.
     u8 ownsPause;
     u8 networkLost;      // the network game was left. EVIDENCE: set when networkLink->isConnected() fails;
                          //   updateScreen then leaves for screen 60. Was unk_BD.

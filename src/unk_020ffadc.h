@@ -13,7 +13,8 @@
 
 // EVIDENCE: the object of the global wifiBackend: NetworkLink sends, receives, ends and asks the player mask and the
 //   link level through it while useWifi is set, instead of wirelessLayer (src/unk_02095370.cpp). Medium: every one
-//   of its functions is empty in this build. Was Unk_020ffadc.
+//   of its functions is empty in this build. None of them ran in the R4 local-wireless sessions
+//   (20261217-180351..182354: useWifi stayed 0, the lobby clears it), so the name rests on the code only. Was Unk_020ffadc.
 struct WifiBackend : Thread {
     u8 unk_1CC8[0x2b53 - 0x1cc8];
     u8 unk_2B53;

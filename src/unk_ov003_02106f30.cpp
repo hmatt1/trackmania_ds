@@ -110,8 +110,8 @@ struct ReceiveTrackScreen : FrontEndScreen {
     s32 pieceSender;  // EVIDENCE: the sender of the pieces (a new sender clears piecesReceived). Was unk_EC.
     u32 piecesReceived;  // EVIDENCE: a bit per piece received (0xff: all eight). Was unk_F0.
     u32 trackSize;  // EVIDENCE: the track's size (the message's; storeTrack). Was unk_F4.
-    s32 unk_F8;
-    s32 unk_FC;
+    s32 unk_F8;  // NOTE: only cleared (Unk_ov003_02106f30_wait); nothing reads it; session 20261217-181813 f97818 cleared it.
+    s32 unk_FC;  // NOTE: only cleared at enter; nothing reads it.
     s32 connectTimer;  // EVIDENCE: frames left to connect (waitForHost: 180). Was unk_100.
     s32 completeCount;  // EVIDENCE: how many times all pieces were in. Was unk_104.
     u8 connectionLost;  // EVIDENCE: the connection was lost. Was unk_108.
@@ -355,7 +355,8 @@ void ReceiveTrackScreen::updateScreen(int frames) {
 
 // Back to the list of games: connects again (vf8's ggid is the wireless layer's), or with no room says so (3).
 // EVIDENCE: without a free saved-track slot goes to state 3 ("NetShareClientNoSpace"); else starts looking for
-//   games (wirelessLayer->startChild with the player's name) and empties the list. Was func_021072f8.
+//   games (wirelessLayer->startChild with the player's name) and empties the list. Sessions 20261217-181630 f23821,
+//   -181813 f96305 (the Receive button). Was func_021072f8.
 void ReceiveTrackScreen::startSearch() {
     if (!savedTracks->hasFreeSlot()) {
         screenState = 3;
@@ -379,7 +380,7 @@ void ReceiveTrackScreen::startSearch() {
 }
 
 // The game was chosen: hides the list and waits for the host (180 frames).
-// EVIDENCE: see the line above (state 1, 180 frames). Was func_02107268.
+// EVIDENCE: see the line above (state 1, 180 frames). Session 20261217-181813 f97788 (connectTimer 0xb4 counting down). Was func_02107268.
 void ReceiveTrackScreen::waitForHost() {
     chooseGameText->setVisible(0);
     waitChooseText->setVisible(0);
@@ -399,7 +400,7 @@ void ReceiveTrackScreen::waitForHost() {
 }
 
 // Lists the games the wireless layer finds (at most four), each as "<game> - <player>".
-// EVIDENCE: see the line above (getParentName / getParentUserData, "%s - %s"). Was func_02107044.
+// EVIDENCE: see the line above (getParentName / getParentUserData, "%s - %s"). Every frame while choosing (session 20261217-181813 f96305..97787, 1,472 calls; "MELONDS - STADIUM1" listed). Was func_02107044.
 void ReceiveTrackScreen::listGames() {
     WirelessLayerBase* w = wirelessLayer;
     s32 sel = Unk_ov003_02106f30_id(getItemMenu().ptr);
@@ -411,7 +412,7 @@ void ReceiveTrackScreen::listGames() {
         gameTexts[i]->setText("");
         gameIndices[i] = -1;
     }
-    for (u32 j = 0; j < w->vf32(); j++) {
+    for (u32 j = 0; j < w->getMaxPeers(); j++) {
         char name[0x40];
         if (n == 4) {
             break;
@@ -446,7 +447,8 @@ void ReceiveTrackScreen::listGames() {
 // Takes the track's pieces (message 0x14) from the network layer; when all eight are in, answers (message 0x15).
 // TRUE the first time all are in. A lost connection leaves for the network error screen (0x3c).
 // EVIDENCE: copies each message 0x14's 0x100-byte piece into the track buffer; once all eight are in, answers
-//   0x15; TRUE after the first answer; a lost link goes to 0x3c. Was func_02106f3c.
+//   0x15; TRUE after the first answer; a lost link goes to 0x3c. Session 20261217-181813: piecesReceived 1, 3, .. 0xff
+//   f97820..97833, trackSize 0x5a, pieceSender 0xff; then storeTrack f97850 and SaveTables::save f97888. Was func_02106f3c.
 BOOL ReceiveTrackScreen::receiveTrackPieces() {
     u32 size;
     u32 from;

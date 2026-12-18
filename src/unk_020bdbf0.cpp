@@ -308,7 +308,9 @@ struct HotSeatResultScreen : RaceResultScreen {
 
 // EVIDENCE: a network race's next step: the host gets "NextRaceButton" (or the end, 152) and "MainMenuButton",
 //   the other players "NetClientResult"; the winner's text; index 0x32 (NetworkRaceResultScreen goes here).
-//   Was Unk_020bef3c.
+//   Sessions: onItemChosen only on the host (20261217-180351 f34201..43900 Next Race, f49945 Main Menu; the other
+//   console showed "Please wait for the host." and followed the host's flags, setupPlayerCars from updateScreen
+//   at -180352 f19497). Was Unk_020bef3c.
 struct NetworkNextRaceScreen : RaceResultScreen {
     Unk_Ptr<TextNode> clientText;  // EVIDENCE: the "NetClientResult" text. Was unk_1C4.
 
@@ -322,7 +324,8 @@ struct NetworkNextRaceScreen : RaceResultScreen {
 };
 
 // EVIDENCE: a network race's results: the players' names, times and points ("PointsResult", 0/4/6/10 by place)
-//   on "singlemulticardendofracebottombg"; index 0x31. Was Unk_020be9b8.
+//   on "singlemulticardendofracebottombg"; index 0x31. Sessions 20261217-180351 f34193 (after each Time Attack
+//   race), -181510 f79288 (Rounds: networkGame->points[1] = 10, "MELONDS wins!"). Was Unk_020be9b8.
 struct NetworkRaceResultScreen : RaceResultScreen {
     Unk_Ptr<TextNode> pointsTexts[4];  // EVIDENCE: "PointsResult" per place. Was unk_1C4.
     Unk_Ptr<TextNode> nameTexts[4];    // EVIDENCE: the players' names per place. Was unk_1D4.
@@ -330,7 +333,8 @@ struct NetworkRaceResultScreen : RaceResultScreen {
 
     NetworkRaceResultScreen();
     // EVIDENCE: in a points game (settings.mode == 0) goes to NetworkNextRaceScreen (50) when a player has
-    //   limit * 10 points, else waits for the next race; in the other games always to 50. Was func_020be184.
+    //   limit * 10 points, else waits for the next race; in the other games always to 50. Session 20261217-181510
+    //   f82109: the win (10 of 10 points) led to clearPoints on both consoles. Was func_020be184.
     void checkMatchWon();
     virtual void update(int frames);
     virtual void onConfirmNoItem();

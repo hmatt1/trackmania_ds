@@ -68,6 +68,7 @@ struct ParentUserData {
 //   "NetShareActive"/"NetShareComplete". Was Unk_ov003_02109074.
 struct SendTrackScreen : FrontEndScreen {
     // EVIDENCE: updateScreen's switch: 0 no track, 3 waiting for a client, 4 connecting, 5 sending, 6 done. Was unk_58.
+    //   Session 20261217-181814: 3 (offerTrack f28360), 4 (f28886, the A), 5, 6 (f28911, "Data share complete!").
     s32 screenState;
     s32 chosenKey;  // EVIDENCE: the key (1000, 1001), -1: none, as ReceiveTrackScreen's. Was unk_5C.
     u8 done;  // EVIDENCE: leaving: updateScreen waits for the trees to stop moving. Was unk_60.
@@ -79,8 +80,8 @@ struct SendTrackScreen : FrontEndScreen {
     s32 senderId;  // EVIDENCE: the sender's number in the pieces (high byte of the message's index). Was unk_78.
     s32 connectTimer;  // EVIDENCE: frames left to connect (180). Was unk_7C.
     u32 answeredPlayers;  // EVIDENCE: a bit per player that answered a piece (message 0x15 from it, sendTrackPieces); 1 (this one) at enter and when sending starts. Was unk_80.
-    s32 unk_84;  // NOTE: -1 at enter; copied to senderId when sending starts (nothing else sets it)
-    u16 unk_88;
+    s32 unk_84;  // NOTE: -1 at enter; copied to senderId when sending starts (nothing else sets it); -1 through the whole send in session 20261217-181814 (f28360..28911)
+    u16 unk_88;  // NOTE: only cleared at enter (session 20261217-181814 f28360); nothing reads it.
 
     SendTrackScreen();
     virtual ~SendTrackScreen();
@@ -307,7 +308,8 @@ void SendTrackScreen::offerTrack() {
 
 // Sends the next piece of the track (each twice; message 0x14) and takes the answers (message 0x15). TRUE when the
 // network layer says all have answered. A save error leaves for the error screen.
-// EVIDENCE: as above (savedTracks->readTrack, message 0x14 with the piece number, answers 0x15). Was func_02108464.
+// EVIDENCE: as above (savedTracks->readTrack, message 0x14 with the piece number, answers 0x15). Session
+//   20261217-181814 f28888..28910 (23 calls, nextPiece 0..; answeredPlayers 1 -> 3 at f28904). Was func_02108464.
 BOOL SendTrackScreen::sendTrackPieces() {
     u16 size = 0;
     u16 got;

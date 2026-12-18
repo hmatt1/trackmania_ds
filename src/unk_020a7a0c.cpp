@@ -87,17 +87,17 @@ void playerManagerResetAll(PlayerManager* self);
 struct NetworkRace : RaceState {
     s32 pointsLimit;  // EVIDENCE: settings.limit * 10 (0 in championship, mode 2); NetworkPanel::create's limit in a points game. Was unk_48.
     s32 timeLeft;  // EVIDENCE: the time left (fx32 seconds): settings.limit minutes, counted down while timerRunning, shown by NetworkPanel::setTimeLeft; at 0 the race ends. Was unk_4C.
-    s32 endCountdown;  // EVIDENCE: in rounds mode set to ~15 s when a player's best time improves, counted down and shown by NetworkPanel::setEndCountdown; at its end an unfinished local player retires. Was unk_50.
+    s32 endCountdown;  // EVIDENCE: in rounds mode set to ~15 s when a player's best time improves, counted down and shown by NetworkPanel::setEndCountdown; at its end an unfinished local player retires (session 20261217-181510: 0xefd7 at f78444 when the other player finished, down to the retire at f79286). Was unk_50.
     s32 savedCameraKind;  // EVIDENCE: cameraManagerGetMainKind at the finish; restart switches back to it. Was unk_54.
-    u8 unk_58;
-    u8 networkRestartAllowed;  // EVIDENCE: canRestart returns it (as HotSeatRace's turnRestartAllowed; NetworkRace's own byte, not RaceState::restartAllowed at 0x23): set on enter, cleared when the time runs out, the local player retires or finishes a points game. Was unk_59, then restartAllowed.
+    u8 unk_58;  // NOTE: only cleared (constructor, enter, endRace); nothing reads it; never changed in the R4 sessions 20261217-180351..182354 (their write history keeps value changes only).
+    u8 networkRestartAllowed;  // EVIDENCE: canRestart returns it (as HotSeatRace's turnRestartAllowed; NetworkRace's own byte, not RaceState::restartAllowed at 0x23): set on enter, cleared when the time runs out, the local player retires or finishes a points game (sessions 20261217-180352 f17312 retire, -181510 f79286 end countdown, -181512 f9036 finish). Was unk_59, then restartAllowed.
     u8 waitingForPlayers;  // EVIDENCE: set on entering; the countdown starts once networkGame->isSynced(). Was unk_5A.
-    u8 inFinishView;  // EVIDENCE: set at the finish with the finish camera (4, switching disabled) and the menu open; restart then switches back to savedCameraKind, closes the menu and clears it. Was unk_5B.
+    u8 inFinishView;  // EVIDENCE: set at the finish with the finish camera (4, switching disabled) and the menu open; restart then switches back to savedCameraKind, closes the menu and clears it (sessions 20261217-181512 f9036, -181510 f84828). Was unk_5B.
     u8 pointsMode;  // EVIDENCE: modes 0 (rounds) and 2 (championship): NetworkPanel::create's points flag, setScore from networkGame->points; no time limit. Was unk_5C.
     u8 timerRunning;  // EVIDENCE: set by onStart (the countdown's end); timeLeft only counts down while it is set. Was unk_5D.
     u8 connectionLost;  // EVIDENCE: set when networkLink->isConnected() fails: the car audio fades, then networkLink->end() and state 60. Was unk_5E.
-    u8 localPlayerDone;  // EVIDENCE: set when the local player is done (retire; the finish in a points game); update then ends the race once networkGame's allDone; restart does nothing while it is set. Was unk_5F.
-    u8 finishHandled;  // EVIDENCE: set when update handled the local player's finish (finish time, HUD, camera) so it runs once; restart clears it. Was unk_60.
+    u8 localPlayerDone;  // EVIDENCE: set when the local player is done (retire; the finish in a points game); update then ends the race once networkGame's allDone; restart does nothing while it is set (sessions 20261217-180352 f17312 Retire, -181510 f79286, -181512 f9036). Was unk_5F.
+    u8 finishHandled;  // EVIDENCE: set when update handled the local player's finish (finish time, HUD, camera) so it runs once; restart clears it (sessions 20261217-181512 f9036, -181510 f84828). Was unk_60.
     u8 roundsMode;  // EVIDENCE: mode 0 ("NetRoundMode") only: the end countdown runs after a best time. Was unk_61.
 
     NetworkRace();
@@ -109,7 +109,10 @@ struct NetworkRace : RaceState {
     virtual void onStart();
 
     // EVIDENCE: hides the HUD, NetworkPanel::showRetired, finish time 0x7fffffff, no more pausing; PauseScreen
-    //   (its item 2), raceTime reaching maxRaceTime and the end countdown call it. Was func_020a7a5c.
+    //   (its item 2), raceTime reaching maxRaceTime and the end countdown call it. Sessions: 20261217-180352 f17312 from
+    //   PauseScreen::changeTrack (0x020fff34, item 2 "Retire" then Yes); in -181510 at f79286 the end countdown's
+    //   call is inlined in update (showRetired from 0x020a8110). raceTime reaching maxRaceTime was not seen. Was
+    //   func_020a7a5c.
     void retire();
     // EVIDENCE: ends the race: the finish camera (showFinishCamera), the local player's vf6, clears localPlayerDone,
     //   inFinishView, timerRunning and the countdown, next state 49 (0x31, NetworkRaceResultScreen), hides the HUD;

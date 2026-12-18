@@ -18,7 +18,8 @@ struct NetworkLink {
     // EVIDENCE: set: the second backend (wifiBackend), a Wi-Fi one: the network error screen then
     //   shows "NetErrorOkWifi" (else "NetErrorOk"), the link icon is the Wi-Fi one (11/15, makeLinkIcon) and
     //   NetworkBarrier waits 0x78 frames instead of 0x3c. NOTE: the decompiled code only ever stores 0 (the lobby,
-    //   ReceiveTrackScreen, src/unk_ov003_02104fa8.cpp). Was unk_00.
+    //   ReceiveTrackScreen, src/unk_ov003_02104fa8.cpp); never changed in the R4 sessions (20261217-180351..182354; their write history keeps value changes only), every
+    //   call went to wirelessLayer. Was unk_00.
     u8 useWifi;
     u32 unk_04;
     u32 unk_08;
@@ -28,7 +29,8 @@ struct NetworkLink {
     NetworkLink();
     // EVIDENCE: wirelessLayer->getLinkLevel() (WM_GetLinkLevel), or the second backend's value + 9. Was func_02095370.
     int getLinkLevel();
-    // EVIDENCE: wirelessLayer->isParent(), or the local player is 0. Was func_02095580.
+    // EVIDENCE: wirelessLayer->isParent(), or the local player is 0. From setupRace on, NetworkGame asks it each frame
+    //   (sendStates, checkPlayersLeft, NetworkBarrier: session 20261217-180351 64,659 calls). Was func_02095580.
     BOOL isHost();
     // EVIDENCE: wirelessLayer->getPlayerMask() (the players that joined), or the second backend's mask. Was
     //   func_02095428.
@@ -37,7 +39,9 @@ struct NetworkLink {
     //   level stayed 0 for over 45 calls; NetworkRace and the screens drop out of the game when it is FALSE. Was
     //   func_02095484.
     BOOL isConnected();
-    // EVIDENCE: wirelessLayer->end(); called on leaving the network game. Was func_020953c0.
+    // EVIDENCE: wirelessLayer->end(); called on leaving the network game (FrontEndMode::enter: sessions 20261217-180351
+    //   f49983 after Main Menu, -180352 f35280; NetworkRace::update on the communication error: -181048 f66152; -181512
+    //   f19215 when the host quit). Was func_020953c0.
     void end(int a);
     // EVIDENCE: wirelessLayer->send(buf, size, a) (WM_SetMPDataToPortEx). Was func_020955d8.
     void send(void* buf, u32 size, int usePort4);
@@ -51,8 +55,8 @@ extern "C" NetworkLink* networkLink;
 
 // EVIDENCE: sends a message (its own type) and waits until every player has answered it: the host waits for every
 //   player in networkLink->getPlayerMask() to send it, then sends it back; the others send it every 0x3c (0x78)
-//   frames until the host's comes. NetworkRace waits on number 6 before its countdown (startSync/isSynced). Was
-//   Unk_020418d0.
+//   frames until the host's comes. NetworkRace waits on number 6 before its countdown (startSync/isSynced). Once per
+//   race in the R4 sessions (onMessage: 20261217-180351 f29164..44109, 4 races). Was Unk_020418d0.
 struct NetworkBarrier : virtual RefCounted {
     u32 answeredMask;  // EVIDENCE: a bit per player whose message came (host). Was unk_04.
     s32 type;  // EVIDENCE: the message type it sends and answers to (its index in NetworkBarriers). Was unk_08.

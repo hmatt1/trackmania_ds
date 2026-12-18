@@ -38,7 +38,7 @@ void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> i
     char msg[255];
     char name[100] = "PlayerNameHere";
     TextTable* textTable_ = textTable;
-    formatString(msg, sizeof(msg), textTableGetText(textTable_, textTableFindId(textTable_, "NetConfirmTransferMsg")), unk_F0, name);
+    formatString(msg, sizeof(msg), textTableGetText(textTable_, textTableFindId(textTable_, "NetConfirmTransferMsg")), trackName, name);
     itemMenu_.ptr->addNode(makeText(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
 }
 
@@ -54,10 +54,11 @@ BOOL DataShareConfirmScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-// EVIDENCE: the track to send (unk_E8, unk_EC, name), given by the share host menu (src/unk_ov003_0210c0b0.cpp).
-//   Was func_ov003_0210c270.
+// EVIDENCE: the track to send (unk_E8, unk_EC, trackName), given by the share host menu (src/unk_ov003_0210c0b0.cpp).
+//   Ran in session 20261217-181814 f28358 when Send was chosen, though the screen itself (0x49) never showed in R4:
+//   SendTrackScreen::enter followed at f28359. Was func_ov003_0210c270.
 void DataShareConfirmScreen::setTrack(s32 entryIndex, s32 b, const char* name) {
     unk_E8 = entryIndex;
     unk_EC = b;
-    copyString(unk_F0, name);
+    copyString(trackName, name);
 }
