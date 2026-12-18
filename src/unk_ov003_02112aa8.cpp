@@ -49,7 +49,8 @@ s32 menuStateGetMainMenuItem(MenuState* self);
 //   TimeOfDay), called raceSetupSetRace and switchMode, and the front end was torn down and overlay 2 loaded next.
 struct StartRaceState : GameState {
     StartRaceState();
-    // REVISIT: inline for the copies' place and mode (ARM, at the start of the object).
+    // NOTE: inline for the copies' place and mode (ARM, at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~StartRaceState() {}
     virtual void enter(int prevState);
     virtual void update(int frames) {}

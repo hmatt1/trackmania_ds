@@ -73,8 +73,7 @@ void messageScreenSetLine1ByName(const char* name);
 void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
-// the three counts at the place given.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
 void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
@@ -89,7 +88,8 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     s32 enteredFrom;  // EVIDENCE: the screen it was entered from (enter keeps its argument but for 8, 0x90, 0x91). Was unk_3E8.
 
     ProfileSelectScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ProfileSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

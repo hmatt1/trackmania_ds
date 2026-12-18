@@ -60,7 +60,8 @@ struct Unk_0209d574 : GameMode {
     Unk_0209d574();
     virtual void enter();
     virtual void leave();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~Unk_0209d574() {}
 };
 

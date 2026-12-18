@@ -44,8 +44,7 @@ Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
-// real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
 
 TrackPiece* editorGridFindStart(EditorGrid* p);
@@ -100,7 +99,8 @@ struct TrackSettingsScreen : MenuScreen {
     void updateMedalTexts();
     void showMedalRows();
 
-    // REVISIT: inline for the order of its copies (D1, vf23, D0 at the start of the object); their bodies are read
+    // NOTE: inline for the order of its copies (D1, vf23, D0 at the start of the object;
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions"); their bodies are read
     // at the end of the class, in ARM.
     virtual ~TrackSettingsScreen() {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }

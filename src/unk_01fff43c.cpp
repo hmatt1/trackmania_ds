@@ -40,9 +40,10 @@ struct CameraTargetView {
     FxVec3 position;  // EVIDENCE: the matrix's row 3 (offset 0x24 of a MtxFx43). Was unk_24.
 };
 
-// The player, overlay 2's class with the vtable 0x0212d370 (derived from PlayerView).
-// REVISIT: only the fields this function uses; 0x00 is the vtable. Fields named as LocalPlayer's
+// The player, overlay 2's class with the vtable 0x0212d370 (derived from PlayerView): LocalPlayer (EVIDENCE below).
+// NOTE: only the fields this function uses; 0x00 is the vtable. Fields named as LocalPlayer's
 // (src/unk_ov002_02111758.cpp) and Player's (src/unk_ov002_02110e00.h).
+// REVISIT: a view, as LocalPlayer is defined in src/unk_ov002_02111758.cpp and has no header.
 // EVIDENCE: a view of LocalPlayer: 0x0212d370 is _ZTV11LocalPlayer (0x0212d368) + 8, and this function is its update. Was Unk_ov002_0212d370.
 struct LocalPlayerView {
     u8 unk_00[0x4c];

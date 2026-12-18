@@ -41,8 +41,7 @@ extern RaceTrackView* raceTrack;
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
-// real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void yesNoQuerySetTitle(const char* text);
 void yesNoQueryShowTitle(int showTitle);
@@ -89,7 +88,8 @@ struct OverwriteQueryScreen : MenuScreen {
     Unk_Ptr<TextNode> dateText;  // EVIDENCE: the entry's "CustomDataLastUpdate" date. Was unk_D0.
 
     OverwriteQueryScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~OverwriteQueryScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

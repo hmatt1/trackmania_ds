@@ -8,9 +8,9 @@ UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 MenuNode* makeButton(UiFactory* self, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
 }
 
-// REVISIT: 0x0208f868 makes the counted pointer to the node from a text node's (Unk_ptrFrom in src/unk_0208a960.h); it
-// is defined here under the plain name the other units call (src/unk_020c4f64.cpp, src/unk_020c6010.cpp, ...). Its
-// real form is not known.
+// NOTE: 0x0208f868 makes the counted pointer to the node from a text node's; it is defined here under the plain name
+// the other units call (src/unk_020c4f64.cpp, src/unk_020c6010.cpp, ...). Its real form: see the REVISIT at
+// Unk_ptrFrom in src/unk_0208a960.h.
 // EVIDENCE: returns Unk_Ptr<MenuNode>(text); the screens pass a text node's pointer through it to addNode.
 //   Was func_0208f868.
 extern "C" Unk_Ptr<MenuNode> toNodePtr(TextNode* text) {

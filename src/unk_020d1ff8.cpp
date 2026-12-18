@@ -10,8 +10,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: local views of the owner (TrackEditor) and of its pieces (TrackPiece), read through casts; the real
-// classes are defined inside src/unk_020986dc.cpp and are not in a header yet. Only what this file reads.
+// REVISIT: local views of the owner (TrackEditor, defined in src/unk_020986dc.cpp) and of its pieces (TrackPiece,
+// defined in src/unk_ov002_02106a20.cpp; src/unk_020986dc.cpp has its own copy), read through casts; neither class
+// is in a header yet. Only what this file reads.
 
 // EVIDENCE: a view of TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece). Was Unk_020d1ff8_Piece.
 struct TrackPieceView {

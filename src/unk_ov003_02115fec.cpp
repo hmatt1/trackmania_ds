@@ -47,7 +47,7 @@ void menuStateSetTrack(MenuState* self, s32 track);
 void menuStateSetDifficulty(MenuState* self, int difficulty);
 void menuStateSetEnvironment(MenuState* self, s32 environment);
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
@@ -72,7 +72,8 @@ struct NetworkGameSetupScreen : FrontEndScreen {
     u32 playerMask;  // EVIDENCE: networkLink->getPlayerMask() when enter ran. Was unk_94.
 
     NetworkGameSetupScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~NetworkGameSetupScreen() {}
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);

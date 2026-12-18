@@ -31,7 +31,8 @@ struct QuitQueryScreen : MenuScreen {
     s32 answer;  // EVIDENCE: the item chosen (onItemChosen), 2 for B (onBack); TrackEditor reads it. Was unk_B4.
 
     QuitQueryScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~QuitQueryScreen() {}
     virtual void enter(int prevState);
     virtual void update(int frames);

@@ -48,7 +48,7 @@ MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-// REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void copyString(char* dst, const char* src);
 
@@ -85,8 +85,7 @@ void messageScreenShowText(u8 showText);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
-// the three counts at the place given.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
 void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 
 // this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
@@ -138,7 +137,8 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     Unk_Ptr<TextNode> unk_254;
 
     ChallengeSelectScreen(u32 index_);
-    // REVISIT: inline for its ARM copies (D1, D0 near the start of the object).
+    // NOTE: inline for its ARM copies (D1, D0 near the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ChallengeSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

@@ -31,7 +31,8 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 //   Unk_020c2218.
 struct ClearAllQueryScreen : MenuScreen {
     ClearAllQueryScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ClearAllQueryScreen() {}
     virtual void update(int frames);
     virtual BOOL onItemChosen(u32 itemIndex);

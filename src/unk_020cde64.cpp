@@ -34,7 +34,8 @@ struct SaveGhostQueryScreen : GameState {
     s32 entry;  // EVIDENCE: the entry SaveGhostScreen chose (setEntry), -1 for none. Was unk_14.
 
     SaveGhostQueryScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~SaveGhostQueryScreen() {}
     virtual void enter(int prevState);
     virtual void update(int frames);

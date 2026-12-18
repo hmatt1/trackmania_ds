@@ -27,8 +27,7 @@ extern UiSpriteTable* uiSpriteTable;
 
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
-// real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
 MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
 void updateRace(RaceTrack* p);
@@ -53,7 +52,8 @@ struct GhostSelectScreen : MenuScreen {
     u32 chosenGhost;  // EVIDENCE: the item chosen, selected again next time (makeMenus). Was unk_B4.
 
     GhostSelectScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~GhostSelectScreen() {}
     virtual void enter(int prevState);
     virtual void update(int frames);

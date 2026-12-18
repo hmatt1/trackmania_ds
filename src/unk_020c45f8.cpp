@@ -71,8 +71,8 @@ struct TrackCheckScreen : MenuScreen {
     Unk_Ptr<TextNode> messages[3];  // EVIDENCE: the "Validate..." texts makeMenus adds. Was unk_B8.
 
     TrackCheckScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
-    // Inline, in this order: their copies are the start of the object (D1, vf15, vf23, D0).
+    // NOTE: inline, in this order: their copies are the start of the object (D1, vf15, vf23, D0);
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~TrackCheckScreen() {}
     virtual void enter(int prevState);
     virtual void onConfirmNoItem();

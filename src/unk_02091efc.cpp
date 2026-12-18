@@ -272,8 +272,9 @@ struct InGameMode : GameMode {
     InGameMode();
     virtual void enter();
     virtual void leave();
-    // REVISIT: inline only for the order of its copies (D1, D0, at the start of the object as in the ROM); defined
-    // out of line it gives D0 before D1.
+    // NOTE: inline only for the order of its copies (D1, D0, at the start of the object as in the ROM); defined
+    // out of line it gives D0 before D1. docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline
+    // functions".
     virtual ~InGameMode() {}
 };
 

@@ -27,7 +27,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -50,7 +50,8 @@ struct DeleteDataScreen : FrontEndMenuScreen {
     u8 targetProfile;  // EVIDENCE: the profile target 1 clears (deleteDataScreenSetTarget's second argument). Was unk_F4.
 
     DeleteDataScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~DeleteDataScreen() {}
     virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

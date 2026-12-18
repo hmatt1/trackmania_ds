@@ -320,8 +320,10 @@ typedef ResourceHandle<PvsTable> Unk_020738a0_PvsH;
 typedef ResourceHandle<AnimTable> Unk_020738a0_AnmH;
 
 // A vector with a copy constructor of its own (its copy is 0x02056f54, Thumb, in an earlier object).
-// REVISIT: guessed type. Entry's copy (0x02073238) calls 0x02056f54 for center; a plain VecFx32 is copied inline.
-// It may be the vector class of the math range 0x020567e0..0x02057850 (not decompiled).
+// NOTE: ModelSlot's copy (0x02073238, allocator<ModelSlot>::construct) calls 0x02056f54 for center; a plain VecFx32
+// is copied inline. 0x02056f54 is FxVec3's copy constructor (FxVec3::FxVec3(const FxVec3&), symbols.txt), from
+// the math unit src/unk_020567e0.cpp, so this is that class.
+// REVISIT: only the part of FxVec3 this file uses, defined again here; the class has no header of its own yet.
 struct FxVec3 : VecFx32 {
     FxVec3() {}
     FxVec3(const FxVec3& other) {

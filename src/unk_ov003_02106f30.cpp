@@ -46,12 +46,12 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
                             fx32 width);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-// REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void keyboardFilterText(char* text);
 void saveScreenStart(int a, int b, int c, int d);
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 

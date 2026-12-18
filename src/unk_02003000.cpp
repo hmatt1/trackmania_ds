@@ -195,7 +195,9 @@ extern SoundSystem* soundSystemObject;
 extern WorldSounds* worldSoundsObject;
 
 // The singletons NitroMain makes on first use (the frame loop does it again for three of them).
-// REVISIT: names and places are ours; the originals were probably the classes' own getInstance functions.
+// NOTE: RumblePak's is written as its class's own getInstance (RumblePak::getInstance, declared in the view above).
+// REVISIT: PadTouchInput's, CardBackup's and PolledTaskList's are free functions with our names; the originals were
+// probably their classes' own getInstance functions too.
 static inline PadTouchInput* Unk_027e0504_get() {
     if (padTouchInput == 0) {
         padTouchInput = new PadTouchInput();

@@ -59,8 +59,8 @@ struct QuickRaceDoneScreen : MenuScreen {
                              //   EVIDENCE: the four background slots test it. Was unk_1B4.
 
     QuickRaceDoneScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp;
-    // the class stands in a code32.h block for their ARM code, as in src/unk_020bdbf0.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object;
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions"); the class stands in a code32.h block for their ARM code, as in src/unk_020bdbf0.cpp.
     virtual ~QuickRaceDoneScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

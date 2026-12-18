@@ -110,7 +110,8 @@ struct FrontEndMode : GameMode {
     FrontEndMode();
     virtual void enter();
     virtual void leave();
-    // REVISIT: inline only for the order of its copies (as InGameMode's in src/unk_02091efc.cpp).
+    // NOTE: inline only for the order of its copies (D1, D0, as InGameMode's in src/unk_02091efc.cpp;
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions").
     virtual ~FrontEndMode() {}
 };
 

@@ -356,7 +356,8 @@ s32 carAudioScaleRpm(fx32 rpm, s32 maxRpm) {
 CarAudio::CarAudio()
     : volume(127), targetVolume(127), fadeStep(0), rpmFromSpeed(0), unk_0D(0), playerCar(0), minDistance(5), maxDistance(100), unk_314(-1) {}
 
-// REVISIT: callers declare this as extern "C" func_ov002_02119420 (src/unk_0203d16c.cpp).
+// NOTE: once declared by its callers as extern "C" func_ov002_02119420; src/unk_0203d16c.cpp's CarAudio now declares
+// it as this destructor.
 CarAudio::~CarAudio() {
     carAudioUnload(this);
 }

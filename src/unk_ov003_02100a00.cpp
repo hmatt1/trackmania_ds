@@ -47,7 +47,8 @@ void nameEntryScreenSetName(char* name);
 //   (0x88), "ProfileSwitchButton" (0x90); the main menu's "ProfileButton" leads to it. Was Unk_ov003_02100c24.
 struct ProfileMenuScreen : FrontEndMenuScreen {
     ProfileMenuScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ProfileMenuScreen() {}
     virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

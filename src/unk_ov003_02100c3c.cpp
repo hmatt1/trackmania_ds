@@ -54,8 +54,7 @@ void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
-// the three counts at the place given.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
 void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
@@ -75,7 +74,8 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
     u8 unk_E8;
 
     EnvironmentSelectScreen(u32 index_) : FrontEndMenuScreen(index_), unk_E8(0) {}
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~EnvironmentSelectScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
@@ -115,7 +115,7 @@ void EnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
     layout_->wraps = 1;
 }
 
-// REVISIT: the menu state read through an inline function in func_021010f8: its local then takes r4 and `this` r5,
+// REVISIT: the menu state read through an inline function in addEnvironmentItem: its local then takes r4 and `this` r5,
 // as in the ROM (read from the global, the two are swapped); what the original had is not known.
 static inline MenuState* Unk_ov003_02100c3c_state() { return menuState; }
 

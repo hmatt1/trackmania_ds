@@ -53,8 +53,7 @@ void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
-// the three counts at the place given.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
 void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
@@ -75,7 +74,8 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
     u8 insaneOffered;  // EVIDENCE: makeItems adds "DifficultyInsaneButton" while it is set; RaceDifficultySelectScreen's constructor sets it. Was unk_E8.
 
     DifficultySelectScreen(u32 index_) : FrontEndMenuScreen(index_), insaneOffered(0) {}
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~DifficultySelectScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }

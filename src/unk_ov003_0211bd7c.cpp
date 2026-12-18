@@ -37,7 +37,8 @@ void menuStateSetTimeOfDay(MenuState* self, s32 timeOfDay);
 //   (EditorEnvironmentSelectScreen). Was Unk_ov003_0211bf5c.
 struct TimeOfDayMenuScreen : FrontEndMenuScreen {
     TimeOfDayMenuScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~TimeOfDayMenuScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     // REVISIT: vf11 declared before vf10 for the order of their copies and strings (vf11's first in the ROM).

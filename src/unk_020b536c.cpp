@@ -38,7 +38,7 @@ extern "C" {
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
-// REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void hudTimerResetCells(HudTimer* self);
 void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);

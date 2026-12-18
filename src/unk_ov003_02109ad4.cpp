@@ -30,16 +30,17 @@ extern UiSpriteTable* uiSpriteTable;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetRumble(Profile* self, u8 rumble);
 void profileSetRightHanded(Profile* self, u8 rightHanded);
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 
-// REVISIT: see src/unk_020c2230.cpp.
+// The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp); NOTE: its real form, see the
+// REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----

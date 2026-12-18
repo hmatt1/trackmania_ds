@@ -176,7 +176,9 @@ struct Unk_020ba574_Ptr {
 
 // REVISIT: 0x0208f868 makes a counted pointer from a pointer to a derived class (the choice node's constructor
 // adds its text nodes so); not a constructor, as it does not return the object. Its real form is not known.
-// The linked copy is toNodePtr in src/unk_0208e9e0.cpp (C linkage, the name the other units call).
+// The linked copy is toNodePtr in src/unk_0208e9e0.cpp (C linkage, the name the other units call); the units that
+// declare toNodePtr point here, as do the ARM twins choiceNodePtr (src/unk_020c2230.cpp) and 0x020cb6e4
+// (src/unk_020caeec.cpp).
 template <class T, class U>
 Unk_Ptr<T> Unk_ptrFrom(U* p) {
     return Unk_Ptr<T>(p);

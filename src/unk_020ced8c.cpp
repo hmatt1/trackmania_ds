@@ -31,7 +31,8 @@ struct LoadConfirmScreen : MenuScreen {
     s32 choice;  // EVIDENCE: the item chosen: 0 yes, 1 no; 2 on enter and back. Was unk_B4.
 
     LoadConfirmScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~LoadConfirmScreen() {}
     virtual void enter(int prevState);
     virtual void update(int frames);

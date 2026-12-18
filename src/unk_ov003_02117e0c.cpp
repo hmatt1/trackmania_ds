@@ -35,7 +35,8 @@ void deleteDataScreenSetTarget(s32 a, u8 b);
 //   items "DeleteCustomButton" and "DeleteAllButton" (both to 0xd, DeleteDataScreen). Was Unk_ov003_02117fb8.
 struct DeleteDataMenuScreen : FrontEndMenuScreen {
     DeleteDataMenuScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~DeleteDataMenuScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }

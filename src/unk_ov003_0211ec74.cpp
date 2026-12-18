@@ -36,7 +36,7 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 

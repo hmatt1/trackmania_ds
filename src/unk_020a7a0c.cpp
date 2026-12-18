@@ -120,7 +120,8 @@ struct NetworkRace : RaceState {
     void endRace();
 };
 
-// REVISIT: RaceHud (src/unk_ov002_0212e5c0.h) has bytes where the HUD and the counter are; these give them.
+// NOTE: they are RaceHud::networkPanel (0x4ec) and RaceHud::raceClock (0x128, a HudTimer), src/unk_ov002_0211a91c.cpp.
+// REVISIT: RaceHud (src/unk_ov002_0212e5c0.h) has bytes where those two are; these give them.
 static inline NetworkPanel* Hud(RaceHud* self) {
     return (NetworkPanel*)((u8*)self + 0x4ec);
 }

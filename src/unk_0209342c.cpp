@@ -52,7 +52,8 @@ struct ModeSwitchState : GameState {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void leave(int nextState_);
-    // REVISIT: inline only for the order of its copies (D1, D0 at the start of the object, as in the ROM).
+    // NOTE: inline only for the order of its copies (D1, D0 at the start of the object, as in the ROM):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ModeSwitchState() {}
 };
 

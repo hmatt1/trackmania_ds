@@ -42,8 +42,7 @@ void deleteDataScreenSetTarget(s32 a, u8 b);
 // the name entry's (src/unk_ov003_0211c938.cpp)
 u8 nameEntryScreenWasCancelled();
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
-// the three counts at the place given.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
 void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
@@ -59,7 +58,8 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     u8 slot;  // EVIDENCE: the profile shown: setSlot from the profile select's choice; play makes it current, backup copies it, erase deletes it. Was unk_E8.
 
     ProfileSlotMenuScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ProfileSlotMenuScreen() {}
     virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

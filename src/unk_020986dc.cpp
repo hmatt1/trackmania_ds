@@ -343,7 +343,9 @@ struct PuzzleTestDrive : EditorTestDriveView {
 };
 
 // What StateMachine::getState returns for states 0x6b and 0x6c; only what this file reads.
-// REVISIT: read through a cast; which class it is is not known.
+// NOTE: the class is answered: QuitSaveQueryScreen (src/unk_020c5718.cpp) for 0x6b, QuitQueryScreen
+// (src/unk_020d0ac0.cpp) for 0x6c, both MenuScreens with answer at 0xb4.
+// REVISIT: read through a cast because neither class is in a header (one shared header could replace this view).
 // EVIDENCE: a view of QuitSaveQueryScreen / QuitQueryScreen (states 0x6b, 0x6c; answer at 0xb4). Was Unk_0209d25c_Dlg.
 struct QuitQueryView : GameState {
     u8 unk_10[0xb4 - 0x10];

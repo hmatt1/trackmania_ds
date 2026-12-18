@@ -31,7 +31,8 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 //   menu's "ShopButton" leads to it. Was Unk_ov003_0210080c.
 struct ShopMenuScreen : FrontEndMenuScreen {
     ShopMenuScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ShopMenuScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ShopTopScreenBG"; }

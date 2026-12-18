@@ -38,7 +38,8 @@ void menuStateSetTrack(MenuState* self, s32 track);
 //   (0x38); the main menu's "EditorButton" leads to it. Was Unk_ov003_021009e8.
 struct EditorMenuScreen : FrontEndMenuScreen {
     EditorMenuScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~EditorMenuScreen() {}
     virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

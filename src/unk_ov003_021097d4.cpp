@@ -30,7 +30,8 @@ struct OptionsMenuScreen : FrontEndMenuScreen {
     s32 languageBefore;  // EVIDENCE: textTable->language kept when leaving for the language select (7); coming back with another one starts the save screen (-1: none). Was unk_E8.
 
     OptionsMenuScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~OptionsMenuScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

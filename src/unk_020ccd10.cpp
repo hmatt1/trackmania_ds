@@ -33,7 +33,8 @@ MenuNode* makeBButton(UiSpriteTable* self, int kind);
 //   Was Unk_020cd184.
 struct NameAlreadyUsedScreen : MenuScreen {
     NameAlreadyUsedScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~NameAlreadyUsedScreen() {}
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) {}
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }

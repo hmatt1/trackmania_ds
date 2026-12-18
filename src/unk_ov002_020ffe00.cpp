@@ -121,7 +121,8 @@ struct PauseScreen : MenuScreen {
                          //   updateScreen then leaves for screen 60. Was unk_BD.
 
     PauseScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~PauseScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

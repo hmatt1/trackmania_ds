@@ -164,13 +164,13 @@ template struct NameId<MapNames>;
 // ======== 0x02046db4, 0x02046e28 ========
 // std::operator+(const string&, const char*) (0x02046db4) and string::replace(pos, n, const string&) (0x02046e28)
 // are this object's last template copies; code elsewhere calls them (overlay 2's trackPieceSetPosition and
-// trackLoaderAddPieceFiles, and func_020589f0). Nothing here calls them, so what asked for them in the original is not
+// trackLoaderAddPieceFiles, and PvsData::load, 0x020589f0). Nothing here calls them, so what asked for them in the original is not
 // known. A stand-in: the compiler makes the copies a function needs after those already asked for, one round per
 // level of copies, and the ROM has these after the vectors' last copies (erase_at_end, 0x02046d8c), operator+ a
 // round before replace. Two chains of unused template functions ask for them at those depths (4 and 5; one less
 // for either gives another order). The link drops the chains and func_strings_standin: nothing calls them.
 // REVISIT: stand-in. Find what in the original asked for operator+ and replace (a function the link removed, or
-// one in a header); the callers elsewhere (func_020589f0, overlay 2's 0x021096e8, 0x02128f0c) may show it. Replace
+// one in a header); the callers elsewhere (PvsData::load, overlay 2's trackPieceSetPosition, trackLoaderAddPieceFiles) may show it. Replace
 // the two chains with it when found.
 #pragma dont_inline on
 template <int N, class T>

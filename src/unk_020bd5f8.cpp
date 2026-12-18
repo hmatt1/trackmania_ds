@@ -44,7 +44,8 @@ struct YesNoQueryScreen : MenuScreen {
     u8 editorBackground;  // EVIDENCE: the top screen is the editor's ("Editor/Screen/PauseTopBG", "Editor/Screen/help_all") while set. Was unk_2C4.
 
     YesNoQueryScreen();
-    // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
+    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~YesNoQueryScreen() {}
     virtual void enter(int prevState);
     virtual BOOL onItemChosen(u32 itemIndex);

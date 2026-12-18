@@ -37,7 +37,8 @@ struct ShopBlockListScreen : ShopListScreen {
     fx32 unk_134;  // NOTE: cleared by enter (src/unk_020cf7e8.cpp), nothing reads it (session 20261217-143041 f13311)
 
     ShopBlockListScreen(u32 index_);
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ShopBlockListScreen() {}
     virtual void enter(int prevState);
     virtual void update(int frames);

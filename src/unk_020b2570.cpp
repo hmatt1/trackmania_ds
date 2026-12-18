@@ -101,8 +101,8 @@ void playerManagerStartAll(PlayerManager* self);
 
 extern fx32 frameTime;
 
-// REVISIT: the race object's counter (unk_128) and hot seat panel (unk_298) by offset; src/unk_ov002_0212e5c0.h
-// keeps that part as bytes.
+// REVISIT: RaceHud::raceClock (unk_128) and RaceHud::hotSeatPanel (0x298; both in src/unk_ov002_0211a91c.cpp) by
+// offset, as src/unk_ov002_0212e5c0.h keeps that part as bytes.
 // EVIDENCE: raceClockOf: the RaceHud's race clock (unk_128, a HudTimer; the header's note). Was Unk_020b39f4_counter.
 static inline HudTimer* raceClockOf(RaceHud* race) {
     return (HudTimer*)race->unk_128;

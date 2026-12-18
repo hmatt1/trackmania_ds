@@ -19,8 +19,10 @@ const char* countdownCellName = "HUD/cell/HUD_Small";
 const char* countdownPaletteName = "HUD/cell/HUD_UI_palette";
 }
 
-// REVISIT: what raceHud has at 0x128 (its unk_128): the code takes its address once and reads 0x28 and
-// 0x4c from it, as from a member struct. Only these two fields are known.
+// NOTE: what raceHud has at 0x128 (its unk_128) is its race clock, a HudTimer (RaceHud::raceClock in
+// src/unk_ov002_0211a91c.cpp; the class in src/unk_ov002_0210e5cc.cpp): 0x28 is its time (Timer::seconds),
+// 0x4c its dashes flag. The code takes its address once and reads these two fields.
+// REVISIT: a view only because the whole HudTimer is not in a header (src/unk_020b1454.h keeps it as bytes).
 struct Unk_0212e5c0_128 {
     u8 unk_00[0x28];
     s32 unk_28;

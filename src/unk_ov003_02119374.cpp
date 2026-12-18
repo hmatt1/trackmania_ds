@@ -47,7 +47,8 @@ void menuStateSetEnvironment(MenuState* self, s32 environment);
 //   "EnvironmentRallyButton" lead to (0x84/0x7e/0x81, 0x85/0x7f/0x82, 0x86/0x80/0x83).
 struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
     ShopEnvironmentSelectScreen(u32 index_) : FrontEndMenuScreen(index_) {}
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ShopEnvironmentSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

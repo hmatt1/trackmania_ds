@@ -42,7 +42,8 @@ struct ShopSkinListScreen : ShopListScreen {
     fx32 targetHeight;  // EVIDENCE: the height cameraHeight eases to (at least 0x800). Was unk_130.
 
     ShopSkinListScreen(u32 index_);
-    // REVISIT: inline for its ARM copies (D1, D0 at the start of the object).
+    // NOTE: inline for its ARM copies (D1, D0 at the start of the object):
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ShopSkinListScreen() {}
     virtual void enter(int prevState);
     virtual void update(int frames);

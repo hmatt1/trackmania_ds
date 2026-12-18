@@ -47,7 +47,7 @@ s32 menuStateGetRaceMode(MenuState* self);
 s32 getChallengeCount(s32 a, s32 mode);
 void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
 
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
@@ -67,7 +67,8 @@ struct MultiplayerChallengeSelectScreen : FrontEndScreen {
     Unk_Ptr<ChoiceNode> unk_64[5];
 
     MultiplayerChallengeSelectScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~MultiplayerChallengeSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

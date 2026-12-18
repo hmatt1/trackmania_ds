@@ -56,7 +56,8 @@ void messageScreenSetNext(int next, int flag);
 //   becomes raceSetup->trackNumber. Was Unk_020c5ff8.
 struct LoadChallengeScreen : FrontEndSavedTrackScreen {
     LoadChallengeScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~LoadChallengeScreen() {}
     virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

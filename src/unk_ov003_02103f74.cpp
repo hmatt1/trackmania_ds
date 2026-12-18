@@ -53,7 +53,8 @@ void messageScreenShowTitle(int showTitle);
 //   "SoloButton" leads to it. Was Unk_ov003_02104344.
 struct SoloMenuScreen : FrontEndMenuScreen {
     SoloMenuScreen();
-    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
+    // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~SoloMenuScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GameModeTopBG"; }
