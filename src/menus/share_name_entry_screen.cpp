@@ -69,7 +69,7 @@ Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 static Unk_Vec2 shareNameEntryTextPos(0x80000, 0x92000);
 
 #include <nitro/code32.h>
-#include "unk_ov003_0211fbb0.h"
+#include "overlay3/front_end_menu_item.h"
 
 // EVIDENCE: the name entry of a received track (state 0x4a, "NetShareEntryTitle", "FrontEnd/Screen/NameEntryTopBG"):
 //   ReceiveTrackScreen sets the track's name (setEnteredName) and comes here when a saved track already has it;

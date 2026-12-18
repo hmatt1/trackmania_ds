@@ -18,7 +18,7 @@
 #include "race_setup.h"
 
 #include <nitro/code32.h>
-#include "unk_ov003_0211fbb0.h"
+#include "overlay3/front_end_menu_item.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

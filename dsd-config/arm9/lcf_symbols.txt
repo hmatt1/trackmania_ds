@@ -118,6 +118,6 @@ replace ov002_car_audio_dtcm.o(.bss) -> ov002_car_audio.o(.dtcm.bss) in .dtcm
 replace ov002_track_object_handlers_data_dtcm.o(.bss) -> ov002_track_object_handlers_data.o(.dtcm.bss) in .dtcm
 replace ov002_player_manager_dtcm.o(.bss) -> ov002_player_manager.o(.dtcm.bss) in .dtcm
 replace ov002_track_scene_manager_data_dtcm.o(.bss) -> ov002_track_scene_manager_data.o(.dtcm.bss) in .dtcm
-replace unk_ov003_0210435c_dtcm.o(.bss) -> unk_ov003_0210435c.o(.dtcm.bss) in .dtcm
-replace unk_ov003_02115570_dtcm.o(.bss) -> unk_ov003_02115570.o(.dtcm.bss) in .dtcm
-replace unk_ov003_0211bc88_dtcm.o(.bss) -> unk_ov003_0211bc88.o(.dtcm.bss) in .dtcm
+replace language_select_dtcm.o(.bss) -> language_select.o(.dtcm.bss) in .dtcm
+replace background_crossfader_dtcm.o(.bss) -> background_crossfader.o(.dtcm.bss) in .dtcm
+replace menu_state_dtcm.o(.bss) -> menu_state.o(.dtcm.bss) in .dtcm

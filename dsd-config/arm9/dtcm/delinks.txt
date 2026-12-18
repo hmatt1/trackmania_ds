@@ -82,11 +82,11 @@ dtcm/ov002_player_manager_dtcm.o:
 dtcm/ov002_track_scene_manager_data_dtcm.o:
     .bss        start:0x027e0bb8 end:0x027e0bbc
 
-dtcm/unk_ov003_0210435c_dtcm.o:
+dtcm/language_select_dtcm.o:
     .bss        start:0x027e0bbc end:0x027e0bfc
 
-dtcm/unk_ov003_02115570_dtcm.o:
+dtcm/background_crossfader_dtcm.o:
     .bss        start:0x027e0bfc end:0x027e0c00
 
-dtcm/unk_ov003_0211bc88_dtcm.o:
+dtcm/menu_state_dtcm.o:
     .bss        start:0x027e0c00 end:0x027e0c20
