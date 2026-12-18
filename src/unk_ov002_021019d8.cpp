@@ -11,8 +11,8 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_020bb914.h"
-#include "unk_020ffc58.h"
-#include "unk_02006588.h"
+#include "race_setup.h"
+#include "race_state.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

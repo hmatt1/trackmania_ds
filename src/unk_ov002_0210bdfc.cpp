@@ -25,7 +25,7 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 #include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_02077390.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "unk_0203ff90.h"
 #include "unk_02042600.h"
 #include "unk_020567e0.h"

@@ -8,13 +8,13 @@
 #include <nitro.h>
 
 #include "unk_ov002_02110e00.h"
-#include "unk_020a58ac.h"
+#include "car_physics.h"
 #include "random_generators.h"
 #include "unk_0208a960.h"
-#include "unk_0209f3d8.h"
+#include "car_recording.h"
 #include "unk_020f35d0.h"
 #include "unk_ov002_0212e5c0.h"
-#include "unk_02006588.h"
+#include "race_state.h"
 
 #include <nitro/code32.h>
 

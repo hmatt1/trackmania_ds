@@ -11,8 +11,8 @@
 
 #include "ref_counted.h"
 #include "unk_0208a960.h"
-#include "unk_0209f3d8.h"
-#include "unk_027e0bb4.h"
+#include "car_recording.h"
+#include "player_manager.h"
 
 #include <nitro/code32.h>
 

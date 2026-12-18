@@ -4,7 +4,7 @@
 // drawGridLines) with immediate G3 commands. See docs/2026-12-09_object_020d1ff8_notes.md.
 #include <nitro.h>
 
-#include "unk_020d1ff8.h"
+#include "editor_grid_overlay.h"
 
 #include <nitro/code32.h>
 

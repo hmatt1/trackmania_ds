@@ -67,7 +67,7 @@ dtcm/unk_02088b78_dtcm.o:
 dtcm/pad_input_dtcm.o:
     .bss        start:0x027e0ba4 end:0x027e0ba8
 
-dtcm/unk_020aa35c_dtcm.o:
+dtcm/player_car_list_dtcm.o:
     .bss        start:0x027e0ba8 end:0x027e0bac
 
 dtcm/unk_ov002_0211d9b0_dtcm.o:

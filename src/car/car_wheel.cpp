@@ -9,7 +9,7 @@
 #include <nitro.h>
 
 #define UNK_020069B8_NO_FUNC_02044DB4
-#include "unk_020a58ac.h"
+#include "car_physics.h"
 
 #include <nitro/code32.h>
 

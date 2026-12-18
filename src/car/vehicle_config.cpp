@@ -59,7 +59,7 @@ struct CarPhysics {
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
 
-#include "unk_020ffca8_car.h"
+#include "car_params.h"
 
 // REVISIT: only the destructor of these two vectors is in the file; the element type is not known.
 struct Unk_020ffca8_2AC {

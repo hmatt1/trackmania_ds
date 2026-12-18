@@ -20,7 +20,7 @@
 #include "unk_020559dc.h"
 #include "unk_0205e334.h"
 #include "input.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 
 #include <nitro/code32.h>
 #include "unk_020567e0.h"

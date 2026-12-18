@@ -11,12 +11,12 @@
 // are placeholders except where the code shows what a thing is.
 #include <nitro.h>
 
-#include "unk_02097eb0.h"
+#include "camera_controller.h"
 #include "unk_020069b8.h"
 #include "unk_02053a78.h"
 #include "unk_02060598.h"
 #include "unk_02060a0c.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 
 #include <nitro/code32.h>
 

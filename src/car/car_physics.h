@@ -79,7 +79,7 @@ struct RowMtx43 {
 //   in that order; updateSurface scales each by the SurfaceParams field of the same name; the byte is only cleared
 //   by the constructor. They were the separate type CarSurfaceParams (Unk_020a58ac_00, now merged; the old names are
 //   on SurfaceParams); the ROM is the same with one type.
-#include "unk_020ffca8_car.h"
+#include "car_params.h"
 
 // One of the car's four wheels (0x48 bytes; constructor 0x020a037c, reset 0x020a0350, the destructor 0x020a0378 is
 // empty; its per-frame methods are ITCM code, src/unk_020a0350.cpp).

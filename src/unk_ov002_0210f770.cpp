@@ -17,8 +17,8 @@
 
 #include "unk_020578d4.h"
 #include "unk_020f5728.h"
-#include "unk_020ffc58.h"
-#include "unk_027e0bb4.h"
+#include "race_setup.h"
+#include "player_manager.h"
 
 #include <nitro/code32.h>
 

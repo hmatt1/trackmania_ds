@@ -23,7 +23,7 @@
 #include "unk_0205e334.h"
 #include "unk_02060a0c.h"
 #include "unk_02077390.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
 

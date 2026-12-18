@@ -10,9 +10,9 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_020bb914.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "unk_02042600.h"
-#include "unk_027e0bb4.h"
+#include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"
 
 #include <nitro/code32.h>

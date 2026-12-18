@@ -11,7 +11,7 @@
 
 #include "game_state.h"
 #include "unk_02042600.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "unk_0203ff90.h"
 #include "unk_020416bc.h"
 #include "unk_020935ac.h"

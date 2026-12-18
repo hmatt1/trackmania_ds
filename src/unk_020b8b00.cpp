@@ -19,7 +19,7 @@
 #include "game_state.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffc44.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "state_machine.h"
 #include "unk_020935ac.h"
 #include "unk_020ffbe0.h"

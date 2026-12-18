@@ -8,7 +8,7 @@
 #include <nitro/types.h>
 
 #include "game_state.h"
-#include "unk_02006588.h"
+#include "race_state.h"
 #include "state_machine.h"
 #include "unk_02042600.h"
 #include "unk_0203ff90.h"
@@ -17,7 +17,7 @@
 #include "unk_020935ac.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffc44.h"
-#include "unk_027e0bb4.h"
+#include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"
 #include "unk_ov002_02110e00.h"
 

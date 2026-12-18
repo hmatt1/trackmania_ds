@@ -10,7 +10,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_02006588.h"
+#include "race_state.h"
 
 // EVIDENCE: TrackEditor's (src/unk_020986dc.cpp) test drive of the track being built: it starts the car at the
 //   placed piece or the track's start (editorTestDriveSetStart), START either opens the pause screen (0x50) or goes

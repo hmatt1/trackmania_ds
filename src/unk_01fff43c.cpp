@@ -8,13 +8,13 @@
 #include <nitro.h>
 
 #define UNK_020069B8_NO_FUNC_02044DB4
-#include "unk_020a58ac.h"
+#include "car_physics.h"
 #include "random_generators.h"
 // PlayerManager (src/unk_027e0bb4.h) in place of a view; PlayerManager was Unk_01fff43c_Players (a view) here. Only
 // its localPlayerIndex (0x34) is read. The player itself stays LocalPlayerView below: the header's PlayerView has no
 // room for the fields this function uses.
-#include "unk_027e0bb4.h"
-#include "unk_02097eb0.h"
+#include "player_manager.h"
+#include "camera_controller.h"
 #include "application.h"
 
 #include <nitro/code32.h>

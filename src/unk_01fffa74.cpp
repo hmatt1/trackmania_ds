@@ -13,8 +13,8 @@
 #include "state_machine.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffc44.h"
-#include "unk_020ffc58.h"
-#include "unk_02097eb0.h"
+#include "race_setup.h"
+#include "camera_controller.h"
 #include "input.h"
 
 #include <nitro/code32.h>

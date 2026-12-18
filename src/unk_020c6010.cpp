@@ -18,7 +18,7 @@
 #include "unk_0208a960.h"
 #include "unk_0208a344.h"
 #include "unk_020ffbe0.h"
-#include "unk_027e0bb4.h"
+#include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

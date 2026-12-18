@@ -11,7 +11,7 @@
 #include <nitro/fx/fx.h>
 
 #include "unk_020bb914.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "unk_0203ff90.h"
 #include "unk_020416bc.h"
 #include "state_machine.h"

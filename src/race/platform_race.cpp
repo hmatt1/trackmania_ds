@@ -8,11 +8,11 @@
 #include <nitro/types.h>
 
 #include "game_state.h"
-#include "unk_02006588.h"
+#include "race_state.h"
 #include "state_machine.h"
 #include "input.h"
 #include "unk_020ffc44.h"
-#include "unk_027e0bb4.h"
+#include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"
 
 #include <nitro/code32.h>

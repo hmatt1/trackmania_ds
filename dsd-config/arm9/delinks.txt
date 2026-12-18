@@ -52,7 +52,7 @@ src/core/startup_stub.o:
     complete
     .text       start:0x020052c8 end:0x020052cc
 
-src/unk_020052cc.o:
+src/race/race_state.o:
     complete
     .text       start:0x020052cc end:0x02006600
     .rodata     start:0x020d8490 end:0x020d84b0
@@ -1162,7 +1162,7 @@ src/core/pad_touch_input.o:
     .text       start:0x02053314 end:0x0205383c
     .data       start:0x020dd8e8 end:0x020dd980
 
-src/unk_0205383c.o:
+src/race/camera.o:
     complete
     .text       start:0x0205383c end:0x02053a68
     .data       start:0x020dd980 end:0x020dd9a8
@@ -1358,7 +1358,7 @@ src/unk_02071d9c.o:
     .data       start:0x020e02d0 end:0x020e03b8
     .bss        start:0x020fbf58 end:0x020fbf90
 
-src/unk_02074d0c.o:
+src/race/track_object_handlers.o:
     complete
     .text       start:0x02074d0c end:0x02075508
     .data       start:0x020e03b8 end:0x020e04bc
@@ -1704,11 +1704,11 @@ src/core/mode_switch_state.o:
     .data       start:0x020e146c end:0x020e1490
     .bss        start:0x020ffc54 end:0x020ffc58
 
-src/unk_020935ac.o:
+src/race/track_info.o:
     complete
     .text       start:0x020935ac end:0x02093890
 
-src/unk_02093890.o:
+src/race/race_setup.o:
     complete
     .text       start:0x02093890 end:0x02095320
     .data       start:0x020e1490 end:0x020e1624
@@ -1746,12 +1746,12 @@ src/unk_0209763c.o:
     .text       start:0x0209763c end:0x02097eb0
     .data       start:0x020e1a90 end:0x020e1afc
 
-src/unk_02097eb0.o:
+src/race/camera_controller.o:
     complete
     .text       start:0x02097eb0 end:0x02098040
     .data       start:0x020e1afc end:0x020e1b34
 
-src/unk_02098040.o:
+src/race/spring_camera.o:
     complete
     .text       start:0x02098040 end:0x02098398
     .data       start:0x020e1b34 end:0x020e1b6c
@@ -1761,7 +1761,7 @@ src/unk_02098398.o:
     .text       start:0x02098398 end:0x020986dc
     .data       start:0x020e1b6c end:0x020e1b90
 
-src/unk_020986dc.o:
+src/editor/track_editor.o:
     complete
     .text       start:0x020986dc end:0x0209d39c
     .rodata     start:0x020db3fc end:0x020db45c
@@ -1772,13 +1772,13 @@ src/core/game_mode_2.o:
     .text       start:0x0209d39c end:0x0209d598
     .data       start:0x020e1c24 end:0x020e1c40
 
-src/unk_0209d598.o:
+src/race/recording_manager.o:
     complete
     .text       start:0x0209d598 end:0x0209e1e4
     .data       start:0x020e1c40 end:0x020e1c74
     .bss        start:0x020ffc60 end:0x020ffc64
 
-src/unk_0209e1e4.o:
+src/race/car_recording.o:
     complete
     .text       start:0x0209e1e4 end:0x0209f470
     .data       start:0x020e1c74 end:0x020e1c84
@@ -1799,11 +1799,11 @@ src/unk_0209f8cc.o:
     .text       start:0x0209f8cc end:0x020a0350
     .data       start:0x020e1dd0 end:0x020e1e68
 
-src/unk_020a0350.o:
+src/car/car_wheel.o:
     complete
     .text       start:0x020a0350 end:0x020a0444
 
-src/unk_020a58ac.o:
+src/car/car_physics.o:
     complete
     .text       start:0x020a0444 end:0x020a6050
     .data       start:0x020e1e68 end:0x020e1f48
@@ -1856,13 +1856,13 @@ src/unk_020a7a0c.o:
     .text       start:0x020a7a0c end:0x020a863c
     .data       start:0x020e2084 end:0x020e20c0
 
-src/unk_020a863c.o:
+src/car/vehicle_config.o:
     complete
     .text       start:0x020a863c end:0x020aa35c
     .data       start:0x020e20c0 end:0x020e2990
     .bss        start:0x020ffca8 end:0x020ffcac
 
-src/unk_020aa35c.o:
+src/car/player_car_list.o:
     complete
     .text       start:0x020aa35c end:0x020aac48
     .data       start:0x020e2990 end:0x020e29c0
@@ -1871,17 +1871,17 @@ src/unk_020aac48.o:
     complete
     .text       start:0x020aac48 end:0x020aacb0
 
-src/unk_020aacb0.o:
+src/race/chase1_camera.o:
     complete
     .text       start:0x020aacb0 end:0x020abbc8
     .data       start:0x020e29c0 end:0x020e2aac
 
-src/unk_020abbc8.o:
+src/race/chase2_camera.o:
     complete
     .text       start:0x020abbc8 end:0x020ac838
     .data       start:0x020e2aac end:0x020e2b7c
 
-src/unk_020ac838.o:
+src/race/pull_back_camera.o:
     complete
     .text       start:0x020ac838 end:0x020aca90
     .data       start:0x020e2b7c end:0x020e2bb4
@@ -1908,12 +1908,12 @@ src/unk_020b00e8.o:
     .data       start:0x020e2e1c end:0x020e2e84
     .bss        start:0x020ffd00 end:0x020ffd1c
 
-src/unk_020b0cb0.o:
+src/race/quick_race.o:
     complete
     .text       start:0x020b0cb0 end:0x020b1070
     .data       start:0x020e2e84 end:0x020e2ec0
 
-src/unk_020b1070.o:
+src/race/puzzle_test_drive.o:
     complete
     .text       start:0x020b1070 end:0x020b1454
     .data       start:0x020e2ec0 end:0x020e2f00
@@ -1943,7 +1943,7 @@ src/unk_020b223c.o:
     .text       start:0x020b223c end:0x020b2570
     .data       start:0x020e2f64 end:0x020e2f78
 
-src/unk_020b2570.o:
+src/race/hot_seat_race.o:
     complete
     .text       start:0x020b2570 end:0x020b5208
     .data       start:0x020e2f78 end:0x020e3004
@@ -1963,7 +1963,7 @@ src/unk_020b7f00.o:
     .text       start:0x020b7f00 end:0x020b870c
     .data       start:0x020e30c0 end:0x020e30e8
 
-src/unk_020b870c.o:
+src/race/platform_race.o:
     complete
     .text       start:0x020b870c end:0x020b8b00
     .data       start:0x020e30e8 end:0x020e3124
@@ -2147,7 +2147,7 @@ src/unk_020d1bdc.o:
     .text       start:0x020d1bdc end:0x020d1ff8
     .data       start:0x020e5180 end:0x020e52cc
 
-src/unk_020d1ff8.o:
+src/editor/editor_grid_overlay.o:
     complete
     .text       start:0x020d1ff8 end:0x020d2f14
     .data       start:0x020e52cc end:0x020e5354

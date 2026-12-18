@@ -13,7 +13,7 @@
 #include "unk_0203ff90.h"
 #include "unk_020416bc.h"
 #include "unk_020f35d0.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "unk_020935ac.h"
 
 // ---- what the unit uses from elsewhere ----

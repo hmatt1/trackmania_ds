@@ -11,7 +11,7 @@
 
 #include <vector>
 
-#include "unk_027e0bb4.h"
+#include "player_manager.h"
 
 #include <nitro/code32.h>
 

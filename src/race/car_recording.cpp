@@ -9,11 +9,11 @@
 
 #include <vector>
 
-#include "unk_0209f3d8.h"
+#include "car_recording.h"
 #include "unk_020dd150.h"
 #include "unk_020f5720.h"
-#include "unk_027e0bb4.h"
-#include "unk_020a58ac.h"
+#include "player_manager.h"
+#include "car_physics.h"
 
 #include <nitro/code32.h>
 

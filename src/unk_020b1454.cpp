@@ -11,10 +11,10 @@
 #include "unk_0208a960.h"
 #include "unk_02046e5c.h"
 #include "unk_02070894.h"
-#include "unk_027e0bb4.h"
+#include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"
 #include "unk_020b1454.h"
-#include "unk_02006588.h"
+#include "race_state.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

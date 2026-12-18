@@ -18,7 +18,7 @@
 #include <vector>
 #include <stdio.h>
 
-#include "unk_02006588.h"
+#include "race_state.h"
 #include "application.h"
 #include "unk_020578d4.h"
 #include "unk_02042600.h"
@@ -33,13 +33,13 @@
 #include "unk_020ffc44.h"
 #include "game_state.h"
 #include "unk_02077390.h"
-#include "unk_020ffc58.h"
-#include "unk_020d1ff8.h"
-#include "unk_027e0bb4.h"
+#include "race_setup.h"
+#include "editor_grid_overlay.h"
+#include "player_manager.h"
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
 #include "unk_020559dc.h"
-#include "unk_02097eb0.h"
+#include "camera_controller.h"
 #include "heap_control.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

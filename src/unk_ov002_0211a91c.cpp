@@ -21,12 +21,12 @@
 #include "unk_02077390.h"
 #include "unk_0208a344.h"
 #include "unk_0208a960.h"
-#include "unk_0209f3d8.h"
+#include "car_recording.h"
 #include "unk_020b7f00.h"
 #include "unk_020ffbe0.h"
-#include "unk_020ffc58.h"
-#include "unk_027e0bb4.h"
-#include "unk_02006588.h"
+#include "race_setup.h"
+#include "player_manager.h"
+#include "race_state.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

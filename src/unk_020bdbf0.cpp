@@ -11,7 +11,7 @@
 
 #include "ref_counted.h"
 #include "unk_0203ff90.h"
-#include "unk_0209f3d8.h"
+#include "car_recording.h"
 #include "unk_0208a344.h"
 #include "unk_020ffbe0.h"
 #include "unk_020bb914.h"
@@ -19,12 +19,12 @@
 #include "unk_020f35ec.h"
 #include "unk_02042600.h"
 #include "state_machine.h"
-#include "unk_020ffc58.h"
-#include "unk_027e0bb4.h"
+#include "race_setup.h"
+#include "player_manager.h"
 #include "unk_ov002_0212e5c0.h"
 #include "unk_020b7f00.h"
-#include "unk_02006588.h"
-#include "unk_02097eb0.h"
+#include "race_state.h"
+#include "camera_controller.h"
 
 #include <algorithm>
 #include <vector>

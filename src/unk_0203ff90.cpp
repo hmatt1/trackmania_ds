@@ -21,9 +21,9 @@
 #include "unk_0208a344.h"
 #include "unk_020935ac.h"
 #include "unk_020ffbe0.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "unk_ov002_0212e5c0.h"
-#include "unk_02097eb0.h"
+#include "camera_controller.h"
 
 #include <nitro/code32.h>
 
@@ -42,7 +42,7 @@ void MTX_Identity43_(MtxFx43* pDst);
 
 // CameraTarget (src/unk_02097eb0.h) in place of a view; CameraTarget was Unk_ov002_021108fc (a view) here.
 
-#include "unk_027e0bb4.h"
+#include "player_manager.h"
 
 // REVISIT: src/unk_020b1454.h has the class; only its member is declared here. Tried (V3, 2026-12-17): including
 // that header adds two 2-byte 0xffff .data items and a vblank_count$N to the object (from its includes), which

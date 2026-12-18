@@ -6,7 +6,7 @@
 #include <nitro/types.h>
 
 #include <vector>
-#include "unk_0209f3d8.h"
+#include "car_recording.h"
 
 // A view of overlay 2's PlayerCar (src/unk_ov002_0210bdfc.cpp), the player's car.
 // EVIDENCE: a view of overlay 2's PlayerCar (wheelStep, braking, reversing). Was Unk_027e0bb4_4C.

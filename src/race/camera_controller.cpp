@@ -7,7 +7,7 @@
 #include <nitro/fx/fx_const.h>
 #include <nitro/mi/memory.h>
 
-#include "unk_02097eb0.h"
+#include "camera_controller.h"
 
 extern fx32 frameTime;
 

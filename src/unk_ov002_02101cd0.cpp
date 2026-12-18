@@ -10,7 +10,7 @@
 #include "unk_0208a960.h"
 #include "unk_02047bfc.h"
 #include "unk_02042600.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 #include "unk_02046e5c.h"
 #include "input.h"
 #include "unk_02060a0c.h"

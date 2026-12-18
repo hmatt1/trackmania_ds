@@ -7,7 +7,7 @@
 #include <vector>
 
 #include <nitro/code32.h>
-#include "unk_02006588.h"
+#include "race_state.h"
 #include "state_machine.h"
 #include "unk_020ffc44.h"
 #include "application.h"

@@ -20,7 +20,7 @@
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
 
-#include "unk_020ffca8_car.h"
+#include "car_params.h"
 
 extern "C" {
 extern fx32 frameTime;  // the frame time

@@ -13,9 +13,9 @@
 
 // The object has no data of src/unk_020069b8.h's add.
 #define UNK_020069B8_NO_FUNC_02044DB4
-#include "unk_020a58ac.h"
+#include "car_physics.h"
 #include "input.h"
-#include "unk_020ffca8_car.h"
+#include "car_params.h"
 
 // The collision world's interface (src/unk_0205e334.h); only its slot 10 is called here.
 struct CollisionWorldBase {

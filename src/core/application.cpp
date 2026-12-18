@@ -24,7 +24,7 @@
 #include "unk_020f5728.h"
 #include "unk_020ffadc.h"
 #include "unk_020ffbe0.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 
 #include <nitro/code32.h>
 

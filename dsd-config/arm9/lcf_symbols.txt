@@ -102,7 +102,7 @@ replace unk_02088b78_dtcm.o(.bss) -> unk_02088b78.o(.dtcm.bss) in .dtcm
 replace unk_0208a1b4_itcm.o(.text) -> unk_0208a1b4.o(.itcm) in .itcm
 replace unk_0209f470_itcm.o(.text) -> unk_0209f470.o(.itcm) in .itcm
 replace unk_0209f724_itcm.o(.text) -> unk_0209f724.o(.itcm) in .itcm
-replace unk_020a0350_itcm.o(.text) -> unk_020a0350.o(.itcm) in .itcm
+replace car_wheel_itcm.o(.text) -> car_wheel.o(.itcm) in .itcm
 replace unk_01fff43c.o(.text) -> unk_01fff43c.o(.itcm) in .itcm
 replace unk_01fffa74.o(.text) -> unk_01fffa74.o(.itcm) in .itcm
 replace sbc_tm_dtcm.o(.data) -> sbc_tm.o(.dtcm) in .dtcm
@@ -111,7 +111,7 @@ replace unk_02081fd0_itcm.o(.text) -> unk_02081fd0.o(.itcm) in .itcm
 replace unk_02081fd0_dtcm.o(.data) -> unk_02081fd0.o(.dtcm) in .dtcm
 replace unk_02081fd0_dtcm.o(.bss) -> unk_02081fd0.o(.dtcm.bss) in .dtcm
 replace pad_input_dtcm.o(.bss) -> pad_input.o(.dtcm.bss) in .dtcm
-replace unk_020aa35c_dtcm.o(.bss) -> unk_020aa35c.o(.dtcm.bss) in .dtcm
+replace player_car_list_dtcm.o(.bss) -> player_car_list.o(.dtcm.bss) in .dtcm
 replace unk_02063748_dtcm.o(.bss) -> unk_02063748.o(.dtcm.bss) in .dtcm
 replace pad_touch_input_dtcm.o(.bss) -> pad_touch_input.o(.dtcm.bss) in .dtcm
 replace unk_ov002_0211d9b0_dtcm.o(.bss) -> unk_ov002_0211d9b0.o(.dtcm.bss) in .dtcm

@@ -35,7 +35,7 @@ static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
 // (A macro: an inline function returning the reference changes the code.)
 #define POS(mtx) (*(const FxVec3*)(mtx).m[3])
 
-#include "unk_020ffca8_car.h"
+#include "car_params.h"
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
 struct VehicleConfig {

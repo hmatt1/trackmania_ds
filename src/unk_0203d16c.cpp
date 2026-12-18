@@ -9,7 +9,7 @@
 #include "unk_020069b8.h"
 #include "application.h"
 #include "unk_020f35d0.h"
-#include "unk_027e0bb4.h"
+#include "player_manager.h"
 
 typedef NameId<SoundNames> SoundName;
 

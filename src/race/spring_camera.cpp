@@ -10,7 +10,7 @@
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_const.h>
 
-#include "unk_02097eb0.h"
+#include "camera_controller.h"
 
 extern fx32 frameTime;
 extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);

@@ -17,7 +17,7 @@
 #include "application.h"
 #include "unk_020578d4.h"
 #include "unk_02046e5c.h"
-#include "unk_020ffc58.h"
+#include "race_setup.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

@@ -7,7 +7,7 @@
 // result to the base's matrix. The functions come in the reverse of their order here, after the destructor's copies.
 #include <nitro.h>
 
-#include "unk_02097eb0.h"
+#include "camera_controller.h"
 #include "application.h"
 
 extern fx32 frameTime;

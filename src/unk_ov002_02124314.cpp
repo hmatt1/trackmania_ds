@@ -4,7 +4,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_02097eb0.h"
+#include "camera_controller.h"
 
 #include <nitro/code32.h>
 
