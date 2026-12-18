@@ -83,9 +83,9 @@ replace nitro_main_dtcm.o(.bss) -> nitro_main.o(.dtcm.bss) in .dtcm
 replace unk_02046e5c_dtcm.o(.bss) -> unk_02046e5c.o(.dtcm.bss) in .dtcm
 replace unk_02046e5c_itcm.o(.text) -> unk_02046e5c.o(.itcm) in .itcm
 replace unk_02046e5c_itcm.o(.bss) -> unk_02046e5c.o(.itcm.bss) in .itcm
-replace unk_020567e0_itcm.o(.text) -> unk_020567e0.o(.itcm) in .itcm
+replace matrix_math_itcm.o(.text) -> matrix_math.o(.itcm) in .itcm
 replace unk_020578f0_itcm.o(.text) -> unk_020578f0.o(.itcm) in .itcm
-replace unk_02069814_itcm.o(.text) -> unk_02069814.o(.itcm) in .itcm
+replace collision_mesh_itcm.o(.text) -> collision_mesh.o(.itcm) in .itcm
 replace unk_02060e30_dtcm.o(.bss) -> unk_02060e30.o(.dtcm.bss) in .dtcm
 replace unk_02071d9c_dtcm.o(.bss) -> unk_02071d9c.o(.dtcm.bss) in .dtcm
 replace unk_02071d9c_itcm.o(.text) -> unk_02071d9c.o(.itcm) in .itcm
@@ -93,9 +93,9 @@ replace unk_02071d9c_itcm.o(.bss) -> unk_02071d9c.o(.itcm.bss) in .itcm
 replace unk_02078244_dtcm.o(.bss) -> unk_02078244.o(.dtcm.bss) in .dtcm
 replace unk_02063748_dtcm.o(.data) -> unk_02063748.o(.dtcm) in .dtcm
 replace unk_02078434_itcm.o(.text) -> unk_02078434.o(.itcm) in .itcm
-replace unk_0206daa8_itcm.o(.text) -> unk_0206daa8.o(.itcm) in .itcm
+replace trimesh_primitive_itcm.o(.text) -> trimesh_primitive.o(.itcm) in .itcm
 replace unk_020774f0_itcm.o(.text) -> unk_020774f0.o(.itcm) in .itcm
-replace unk_0207ea1c_itcm.o(.text) -> unk_0207ea1c.o(.itcm) in .itcm
+replace collision_grid_itcm.o(.text) -> collision_grid.o(.itcm) in .itcm
 replace sbc_tm_itcm.o(.text) -> sbc_tm.o(.itcm) in .itcm
 replace unk_02088b78_itcm.o(.text) -> unk_02088b78.o(.itcm) in .itcm
 replace unk_02088b78_dtcm.o(.bss) -> unk_02088b78.o(.dtcm.bss) in .dtcm

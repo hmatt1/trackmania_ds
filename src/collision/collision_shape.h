@@ -11,7 +11,7 @@
 
 #include "ref_counted.h"
 #include "unk_020069b8.h"
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 
 struct CollisionShape;
 

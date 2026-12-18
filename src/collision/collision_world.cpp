@@ -13,9 +13,9 @@
 
 #include "unk_02046e5c.h"
 // The 12th table, CollisionMeshTable, is declared in src/unk_0205e334.h: its s_instance is this object's 0x020f57b8.
-#include "unk_0205e334.h"
+#include "collision_world.h"
 #include "unk_020f5728.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3_impl.h"
 
 // The pair tests the constructor sets (src/unk_02079064.cpp, src/unk_0207c090.cpp).
 extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);

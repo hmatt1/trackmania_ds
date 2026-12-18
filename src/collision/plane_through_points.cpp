@@ -5,7 +5,7 @@
 // volumes' six planes with it.
 #include <nitro.h>
 
-#include "unk_0206fe2c.h"
+#include "pvs_plane.h"
 
 static inline fx32 Unk_abs(fx32 a) { return a < 0 ? -a : a; }
 

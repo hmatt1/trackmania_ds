@@ -20,12 +20,12 @@
 #include "unk_02046e5c.h"
 #include "unk_02053a78.h"
 #include "unk_020559dc.h"
-#include "unk_0205e334.h"
+#include "collision_world.h"
 #include "unk_02060a0c.h"
 #include "unk_02077390.h"
 #include "race_setup.h"
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 extern "C" {
 extern ObjectPool visualShaderPool;

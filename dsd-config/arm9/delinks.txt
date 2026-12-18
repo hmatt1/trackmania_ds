@@ -1196,7 +1196,7 @@ src/unk_020562b4.o:
     .text       start:0x020562b4 end:0x020567e0
     .data       start:0x020ddfdc end:0x020de1e8
 
-src/unk_020567e0.o:
+src/collision/matrix_math.o:
     complete
     .text       start:0x020567e0 end:0x02057850
 
@@ -1253,12 +1253,12 @@ src/core/random_generators.o:
     complete
     .text       start:0x0205d1ac end:0x0205d438
 
-src/unk_0205d438.o:
+src/collision/collision_shape.o:
     complete
     .text       start:0x0205d438 end:0x0205e334
     .data       start:0x020de760 end:0x020deacc
 
-src/unk_0205e334.o:
+src/collision/collision_world.o:
     complete
     .text       start:0x0205e334 end:0x02060598
     .init       start:0x020d3860 end:0x020d3880
@@ -1297,13 +1297,13 @@ src/unk_02068b48.o:
     .text       start:0x02068b48 end:0x02069814
     .rodata     start:0x020db3e4 end:0x020db3f0
 
-src/unk_02069814.o:
+src/collision/collision_mesh.o:
     complete
     .text       start:0x02069814 end:0x0206daa8
     .data       start:0x020df910 end:0x020dfbdc
     .bss        start:0x020fbde8 end:0x020fbdec
 
-src/unk_0206daa8.o:
+src/collision/trimesh_primitive.o:
     complete
     .text       start:0x0206daa8 end:0x0206fe2c
     .init       start:0x020d38bc end:0x020d3a9c
@@ -1311,7 +1311,7 @@ src/unk_0206daa8.o:
     .data       start:0x020dfbdc end:0x020dfd5c
     .bss        start:0x020fbdec end:0x020fbee8
 
-src/unk_0206fe2c.o:
+src/collision/plane_through_points.o:
     complete
     .text       start:0x0206fe2c end:0x02070014
 
@@ -1428,7 +1428,7 @@ src/unk_02078434.o:
     .data       start:0x020e0774 end:0x020e07c0
     .bss        start:0x020fc150 end:0x020fc18c
 
-src/unk_02079064.o:
+src/collision/collision_tests.o:
     complete
     .text       start:0x02079064 end:0x02079684
     .init       start:0x020d3d68 end:0x020d3d98
@@ -1477,7 +1477,7 @@ src/core/owner_info.o:
     .text       start:0x0207a998 end:0x0207acdc
     .data       start:0x020e0c8c end:0x020e0cf4
 
-src/unk_0207acdc.o:
+src/collision/collision_geometry.o:
     complete
     .text       start:0x0207acdc end:0x0207bdbc
     .data       start:0x020e0cf4 end:0x020e0d54
@@ -1488,7 +1488,7 @@ src/unk_0207bdbc.o:
     .data       start:0x020e0d54 end:0x020e0d68
     .bss        start:0x020fc1b0 end:0x020fc1b4
 
-src/unk_0207c090.o:
+src/collision/sphere_obb_test.o:
     complete
     .text       start:0x0207c090 end:0x0207cce0
 
@@ -1503,7 +1503,7 @@ lib/dlmalloc/libdlmalloc/malloc.o:
     .text       start:0x0207d01c end:0x0207ea1c
     .bss        start:0x020fc1c4 end:0x020fc3a8
 
-src/unk_0207ea1c.o:
+src/collision/collision_grid.o:
     complete
     .text       start:0x0207ea1c end:0x0207eacc
 
@@ -1808,26 +1808,26 @@ src/car/car_physics.o:
     .text       start:0x020a0444 end:0x020a6050
     .data       start:0x020e1e68 end:0x020e1f48
 
-src/unk_020a6050.o:
+src/collision/trigger.o:
     complete
     .text       start:0x020a6050 end:0x020a6218
     .data       start:0x020e1f48 end:0x020e1f80
 
-src/unk_020a6218.o:
+src/collision/trigger_box.o:
     complete
     .text       start:0x020a6218 end:0x020a65c8
     .data       start:0x020e1f80 end:0x020e1f8c
 
-src/unk_020a65c8.o:
+src/collision/trigger_plane.o:
     complete
     .text       start:0x020a65c8 end:0x020a6acc
     .data       start:0x020e1f8c end:0x020e1f98
 
-src/unk_020a6acc.o:
+src/collision/camera_trigger_part.o:
     complete
     .text       start:0x020a6acc end:0x020a6b5c
 
-src/unk_020a6b5c.o:
+src/collision/camera_trigger_handler.o:
     complete
     .text       start:0x020a6b5c end:0x020a7228
     .init       start:0x020d4054 end:0x020d40f4
@@ -1835,7 +1835,7 @@ src/unk_020a6b5c.o:
     .data       start:0x020e1f98 end:0x020e2040
     .bss        start:0x020ffc64 end:0x020ffca4
 
-src/unk_020a7228.o:
+src/collision/challenge_finish_box_part.o:
     complete
     .text       start:0x020a7228 end:0x020a7318
     .data       start:0x020e2040 end:0x020e2064
@@ -1867,7 +1867,7 @@ src/car/player_car_list.o:
     .text       start:0x020aa35c end:0x020aac48
     .data       start:0x020e2990 end:0x020e29c0
 
-src/unk_020aac48.o:
+src/collision/checkpoint_trigger_part.o:
     complete
     .text       start:0x020aac48 end:0x020aacb0
 

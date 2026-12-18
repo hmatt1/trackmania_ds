@@ -58,8 +58,8 @@ struct TriggerView {
 // The vector type of TriggerList's functions (copied member by member): FxVec3 (src/unk_020567e0.h), whose user
 // copy constructor gives the ROM's word-by-word copies. Earlier TriggerListVec, and before that
 // Unk_ov002_0212e518_Vec, now FxVec3.
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 #define POS(mtx) (*(const FxVec3*)(mtx)->m[3])
 
 // A player (src/unk_ov002_02110e00.h); only its movement is read here.

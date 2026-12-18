@@ -22,7 +22,7 @@
 #include "unk_ov002_0212e5c0.h"
 
 #include <nitro/code32.h>
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 
 // ---- what the unit uses from elsewhere ----
 

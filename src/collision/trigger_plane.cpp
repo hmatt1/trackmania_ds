@@ -10,7 +10,7 @@
 // an offset) say nothing about what a thing is for.
 #include <nitro.h>
 
-#include "unk_020a6a88.h"
+#include "trigger_plane.h"
 #include "unk_020f5728.h"
 
 extern "C" BOOL mtxInvert43(MtxFx43* m);

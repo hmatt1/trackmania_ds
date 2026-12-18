@@ -6,7 +6,7 @@
 #include <nitro/fx/fx_cp.h>
 
 #include "ref_counted.h"
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 
 #include <nitro/code32.h>
 

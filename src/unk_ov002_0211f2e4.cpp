@@ -26,8 +26,8 @@ extern "C" const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 extern "C" void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 
 // FxVec3 (src/unk_020567e0.h).
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 
 // ---- the unit ----

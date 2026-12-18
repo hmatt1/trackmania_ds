@@ -323,7 +323,7 @@ typedef ResourceHandle<AnimTable> Unk_020738a0_AnmH;
 // NOTE: ModelSlot's copy (0x02073238, allocator<ModelSlot>::construct) calls 0x02056f54 for center; a plain VecFx32
 // is copied inline. 0x02056f54 is FxVec3's copy constructor (FxVec3::FxVec3(const FxVec3&), symbols.txt), from
 // the math unit src/unk_020567e0.cpp, so this is that class.
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 
 // One model of the context (0x80 bytes).
 // EVIDENCE: one model of a Visual3dContext (its own, or each model its PvsData lists): name, render object, the

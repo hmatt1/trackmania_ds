@@ -16,8 +16,8 @@
 #include "random_generators.h"
 
 #include <nitro/code32.h>
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 // ---- what the unit uses from elsewhere ----
 

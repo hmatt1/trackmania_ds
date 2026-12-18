@@ -5753,7 +5753,7 @@ _ZN20ShareNameEntryScreenC1Ev kind:function(thumb,size=0x6c) addr:0x020d3744
 __sinit_020d37b0 kind:function(arm,size=0x2c) addr:0x020d37b0
 __sinit_unk_02046e5c.cpp kind:function(thumb,size=0x38) addr:0x020d37dc
 __sinit_unk_020559dc.cpp kind:function(thumb,size=0x4c) addr:0x020d3814
-__sinit_unk_0205e334.cpp kind:function(thumb,size=0x20) addr:0x020d3860
+__sinit_collision_world.cpp kind:function(thumb,size=0x20) addr:0x020d3860
 __sinit_unk_02060e30.cpp kind:function(thumb,size=0x10) addr:0x020d3880
 __sinit_unk_0206472c.cpp kind:function(thumb,size=0x2c) addr:0x020d3890
 __sinit_020d38bc kind:function(arm,size=0x1e0) addr:0x020d38bc
@@ -5766,7 +5766,7 @@ __sinit_game_allocator.cpp kind:function(thumb,size=0x34) addr:0x020d3c34
 __sinit_unk_02077390.cpp kind:function(thumb,size=0x48) addr:0x020d3c68
 __sinit_020d3cb0 kind:function(arm,size=0x70) addr:0x020d3cb0
 __sinit_unk_02078434.cpp kind:function(thumb,size=0x48) addr:0x020d3d20
-__sinit_unk_02079064.cpp kind:function(thumb,size=0x30) addr:0x020d3d68
+__sinit_collision_tests.cpp kind:function(thumb,size=0x30) addr:0x020d3d68
 __sinit_unk_0207eacc.cpp kind:function(arm,size=0x70) addr:0x020d3d98
 __sinit_unk_020fc3f0.cpp kind:function(thumb,size=0x4c) addr:0x020d3e08
 __sinit_020d3e54 kind:function(arm,size=0xa4) addr:0x020d3e54
@@ -5776,7 +5776,7 @@ __sinit_020d3f44 kind:function(arm,size=0x70) addr:0x020d3f44
 __sinit_unk_0208a048.cpp kind:function(thumb,size=0x20) addr:0x020d3fb4
 __sinit_unk_0208b8a4.cpp kind:function(thumb,size=0x38) addr:0x020d3fd4
 __sinit_020d400c kind:function(thumb,size=0x48) addr:0x020d400c
-__sinit_unk_020a6b5c.cpp kind:function(arm,size=0xa0) addr:0x020d4054
+__sinit_camera_trigger_handler.cpp kind:function(arm,size=0xa0) addr:0x020d4054
 __sinit_unk_020aca90.cpp kind:function(thumb,size=0xa0) addr:0x020d40f4
 __sinit_020d4194 kind:function(thumb,size=0x40) addr:0x020d4194
 __sinit_020d41d4 kind:function(thumb,size=0x14) addr:0x020d41d4
@@ -5864,7 +5864,7 @@ trackCheckTextY kind:data(any) addr:0x020db5d8
 .p__sinit_020d37b0 kind:data(word) addr:0x020db5ec
 .p__sinit_020d37dc kind:data(word) addr:0x020db5f0
 .p__sinit_020d3814 kind:data(word) addr:0x020db5f4
-.p__sinit_unk_0205e334.cpp kind:data(word) addr:0x020db5f8
+.p__sinit_collision_world.cpp kind:data(word) addr:0x020db5f8
 .p__sinit_020d3880 kind:data(word) addr:0x020db5fc
 .p__sinit_020d3890 kind:data(word) addr:0x020db600
 .p__sinit_020d38bc kind:data(word) addr:0x020db604
@@ -5887,7 +5887,7 @@ trackCheckTextY kind:data(any) addr:0x020db5d8
 .p__sinit_020d3fb4 kind:data(word) addr:0x020db648
 .p__sinit_020d3fd4 kind:data(word) addr:0x020db64c
 .p__sinit_020d400c kind:data(word) addr:0x020db650
-.p__sinit_unk_020a6b5c.cpp kind:data(word) addr:0x020db654
+.p__sinit_camera_trigger_handler.cpp kind:data(word) addr:0x020db654
 .p__sinit_020d40f4 kind:data(word) addr:0x020db658
 .p__sinit_020d4194 kind:data(word) addr:0x020db65c
 .p__sinit_020d41d4 kind:data(word) addr:0x020db660

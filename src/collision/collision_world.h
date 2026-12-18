@@ -22,7 +22,7 @@ typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 // EVIDENCE: what CollisionMeshResourceTable::get hands out (TrimeshPrimitive::mesh).
 typedef CollisionMeshResourceTable::Handle CollisionMeshHandle;
 
-#include "unk_0205d438.h"
+#include "collision_shape.h"
 #include "unk_020578d4.h"
 
 typedef CollisionSegment Unk_020deacc_SegIn;

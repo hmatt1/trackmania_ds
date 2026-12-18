@@ -8,8 +8,8 @@
 #include <stdlib.h>
 #include <vector>
 
-#include "unk_0205d438.h"
-#include "unk_020567e0_impl.h"
+#include "collision_shape.h"
+#include "fx_vec3_impl.h"
 
 // Three fx32s read by index (sphereBoxInside's penetration depths).
 // REVISIT: not the game's vector (FxVec3, src/unk_020567e0.h): FxVec3 read through a pointer ((&v.x)[i] or vecElem)

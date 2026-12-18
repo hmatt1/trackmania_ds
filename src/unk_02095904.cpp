@@ -15,7 +15,7 @@
 
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
-#include "unk_0205e334.h"
+#include "collision_world.h"
 #include "application.h"
 #include "game_state.h"
 #include "unk_020416bc.h"

@@ -17,9 +17,9 @@
 #include "unk_020069b8.h"
 #include "unk_02053a78.h"
 #include "unk_020578d4.h"
-#include "unk_020a6154.h"
-#include "unk_020a6a88.h"
-#include "unk_020a6b1c.h"
+#include "trigger.h"
+#include "trigger_plane.h"
+#include "camera_trigger_part.h"
 
 #include <nitro/code32.h>
 

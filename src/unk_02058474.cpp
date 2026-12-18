@@ -18,7 +18,7 @@
 #include "unk_020dd150.h"
 #include "unk_020de370.h"
 #include "unk_020f5720.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3_impl.h"
 
 extern "C" XmlReader* xmlReader;
 extern "C" GraphicsManager* graphicsManagerObject;

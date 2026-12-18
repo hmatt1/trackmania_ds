@@ -8,7 +8,7 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 
 // The surface under a wheel (CarWheel::surface, -1 for none) and the index of VehicleConfig::surfaceParams.
 // An enum: the ROM's copies of std::map<std::string, ...>'s templates in src/unk_020a863c.cpp are that file's own

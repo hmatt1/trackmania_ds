@@ -28,8 +28,8 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 #include "race_setup.h"
 #include "unk_0203ff90.h"
 #include "unk_02042600.h"
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

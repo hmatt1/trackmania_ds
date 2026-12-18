@@ -15,8 +15,8 @@ extern fx32 frameTime;
 #include <nitro/code32.h>
 
 // FxVec3 (src/unk_020567e0.h).
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 // A matrix as four rows (src/unk_020a58ac.h's RowMtx43).
 // EVIDENCE: the same four FxVec3 rows as RowMtx43 (src/unk_020567e0.cpp). Was Unk_020e2b7c_Mtx.

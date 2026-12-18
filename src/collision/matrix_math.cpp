@@ -7,8 +7,8 @@
 
 #include <nitro.h>
 
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 // REVISIT: explicit fx64 locals in this order match the CSE-hoisted load order in mtxBasisFromDirection.
 static inline void crossProduct(const FxVec3& a, const FxVec3& b, FxVec3& dst) {

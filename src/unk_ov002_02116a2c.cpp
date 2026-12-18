@@ -127,8 +127,8 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 #include <nitro/code32.h>
 
 // FxVec3 (src/unk_020567e0.h).
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 #define POS(mtx) (*(const VecFx32*)(mtx).m[3])
 

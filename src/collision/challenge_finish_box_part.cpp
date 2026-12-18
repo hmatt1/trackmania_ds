@@ -8,7 +8,7 @@
 #include <nitro/types.h>
 
 #include "unk_020069b8.h"
-#include "unk_020a6154.h"
+#include "trigger.h"
 
 // Only what this file uses; the class is overlay 2's.
 struct TriggerMarker {

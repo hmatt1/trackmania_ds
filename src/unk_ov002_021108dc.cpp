@@ -14,8 +14,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // FxVec3 (src/unk_020567e0.h).
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 // A vector times k, field by field into a default-constructed result.
 // REVISIT: not FxVec3::operator*(fx32) (built by the constructor, which src/unk_02098040.cpp, src/unk_020aacb0.cpp,

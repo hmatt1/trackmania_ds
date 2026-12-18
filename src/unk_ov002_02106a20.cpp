@@ -18,13 +18,13 @@
 #include "unk_02046e5c.h"
 #include "unk_0204c114_impl.h"
 #include "unk_020559dc.h"
-#include "unk_0205e334.h"
+#include "collision_world.h"
 #include "input.h"
 #include "race_setup.h"
 
 #include <nitro/code32.h>
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 // ---- what the unit uses from elsewhere ----
 

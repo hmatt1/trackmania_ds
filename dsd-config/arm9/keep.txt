@@ -2,8 +2,8 @@
 # -nodead) would remove them; tools/bootstrap/lcf_keep.py puts these names in the linker script's FORCE_ACTIVE list.
 # One name per line.
 
-# (Empty since 0x0205e334 links: the shapes' destructors of src/unk_0205d438.cpp, listed here before, are kept by the
-# derived classes' VTTs in src/unk_0205e334.cpp and the box's VTT at 0x020e0cf4.)
+# (Empty since 0x0205e334 links: the shapes' destructors of src/collision/collision_shape.cpp, listed here before, are kept by the
+# derived classes' VTTs in src/collision/collision_world.cpp and the box's VTT at 0x020e0cf4.)
 
 # 0x020b273c (src/race/hot_seat_race.cpp): the best ghost of a player other than the current one; nothing in the ROM calls it.
 _ZN11HotSeatRace14bestOtherGhostEv

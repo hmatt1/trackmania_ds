@@ -14,7 +14,7 @@
 
 struct XmlAttribute;
 
-#include "unk_0206fe2c.h"
+#include "pvs_plane.h"
 
 // A matrix copied with MI_CpuCopyFast (load makes it the identity).
 // EVIDENCE: the view volume's matrix (rows Lateral, Up, Dir, Translate from <viewVolume>). Was Unk_020598f8_Mtx.

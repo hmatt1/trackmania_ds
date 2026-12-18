@@ -15,7 +15,7 @@
 #include "application.h"
 #include "unk_02046e5c.h"
 #include "unk_020559dc.h"
-#include "unk_020a6154.h"
+#include "trigger.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

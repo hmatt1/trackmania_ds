@@ -19,8 +19,8 @@ extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* targe
 
 // FxVec3 (src/unk_020567e0.h). Its user copy constructor is what gives update the ROM's code: the copy of the speed is
 // read first and kept as three 64-bit values on the stack.
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 
 // EVIDENCE: the camera of kind 11: update looks from position (the base's) at lookAt, which follows the car's

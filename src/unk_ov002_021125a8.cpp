@@ -17,8 +17,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // FxVec3 (src/unk_020567e0.h).
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 #include "car_params.h"
 

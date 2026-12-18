@@ -2,7 +2,7 @@
 //
 // CameraTriggerPart (src/unk_020a6b1c.h). gaTrigger's file calls each of these once and none is inlined there, so they
 // are another file's. The functions come in the reverse of their order here. The names' evidence is in the header.
-#include "unk_020a6b1c.h"
+#include "camera_trigger_part.h"
 
 #include <nitro/code32.h>
 

@@ -7,7 +7,7 @@
 // original's source or map would decide.
 // This file is in that range, is Thumb too, serves the same caller and uses the same fx64c arithmetic. It could be an
 // object of its own with nothing but this function.
-#include "unk_0207ea1c.h"
+#include "collision_grid.h"
 
 extern "C" void initCollisionGrid(CollisionGrid* self, const u32* dims, const VecFx32* min, const VecFx32* size) {
     self->cellCount[0] = dims[0];

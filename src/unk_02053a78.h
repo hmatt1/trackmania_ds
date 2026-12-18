@@ -6,7 +6,7 @@
 
 #include <nitro/types.h>
 
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 
 struct lua_State;
 

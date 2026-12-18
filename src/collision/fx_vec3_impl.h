@@ -3,7 +3,7 @@
 #ifndef UNK_020567E0_IMPL_H
 #define UNK_020567E0_IMPL_H
 
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 
 inline FxVec3& FxVec3::operator=(const FxVec3& o) {
     x = o.x;

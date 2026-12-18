@@ -21,7 +21,7 @@
 // FxVec3(x, y, z), whose copy (0x0211e114) is ARM (src/unk_020a58ac.h, after this, has the class Thumb otherwise).
 // This file had its own class for SpringCamera's vectors, SpringCameraVec.
 #include <nitro/code32.h>
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 #include <nitro/codereset.h>
 #include "car_physics.h"
 #include "input.h"

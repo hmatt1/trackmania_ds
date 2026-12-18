@@ -245,8 +245,8 @@ PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
 }
 
 // FxVec3 (src/unk_020567e0.h).
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 
 // EVIDENCE: fills player's row and column of distances with the squared distances between the players' cars. Was

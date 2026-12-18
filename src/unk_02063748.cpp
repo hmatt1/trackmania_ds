@@ -30,7 +30,7 @@ struct WorldSoundsHolder {
 };
 
 #include "unk_020ded30.h"
-#include "unk_020567e0.h"
+#include "fx_vec3.h"
 
 // The sound object (soundSystem is the same object through its interface).
 extern SoundSystem* soundSystemObject;

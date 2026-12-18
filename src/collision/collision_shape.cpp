@@ -12,7 +12,7 @@
 // REVISIT: the ROM's object has no data of NameTableStorage::add (its two -1 temporaries): the original's
 // headers did not give this file that inline function. Hidden here so that the data comes out in the ROM's order.
 #define UNK_020069B8_NO_FUNC_02044DB4
-#include "unk_0205d438.h"
+#include "collision_shape.h"
 
 // ---- the sphere (vtable 0x020de8f8) ----
 

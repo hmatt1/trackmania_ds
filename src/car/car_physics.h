@@ -24,8 +24,8 @@
 
 #include "unk_020069b8.h"
 #include "random_generators.h"
-#include "unk_0205d438.h"
-#include "unk_020567e0.h"
+#include "collision_shape.h"
+#include "fx_vec3.h"
 
 // normalize, cross and operator= are called, not inlined, in update: the compiler does not inline a call made
 // inside a function it inlines (RowMtx43::fixRow there; docs/2026-12-09_object_020a0330_notes.md).
@@ -33,7 +33,7 @@
 // FxVec3's operator=, normalize and cross (src/unk_020567e0_impl.h) are ARM code in the ROM (copies after update;
 // the normalize the link keeps is src/unk_020567e0.cpp's, Thumb).
 #include <nitro/code32.h>
-#include "unk_020567e0_impl.h"
+#include "fx_vec3_impl.h"
 #include <nitro/codereset.h>
 
 // A vector scaled (0x020a5ca4, which 0x020a0350..0x020a5320 call).

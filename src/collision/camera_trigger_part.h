@@ -7,7 +7,7 @@
 #include <nitro.h>
 
 #include "unk_020069b8.h"
-#include "unk_020a6154.h"
+#include "trigger.h"
 
 // EVIDENCE: what a camera trigger holds: CameraTriggerHandler (the handler of "CameraTrigger", "CarCamTrigger" and
 //   "CameraFovTrigger", src/unk_ov002_0211e7ac.cpp:409-411) fills it from the trigger's Lua table: "CameraName"

@@ -4,9 +4,9 @@
 // (segment-box intersection via Liang-Barsky slab clipping).
 #include <nitro.h>
 
-#include "unk_0205d438.h"
+#include "collision_shape.h"
 #include "unk_020578d4.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3_impl.h"
 
 extern "C" ObjectPool box3dPrimitivePool;
 

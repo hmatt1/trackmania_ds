@@ -8,10 +8,10 @@
 
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
-#include "unk_0205e334.h"
-#include "unk_020df9c0.h"
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "collision_world.h"
+#include "collision_mesh.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 extern "C" std::vector<u32> candidateTriangles;
 

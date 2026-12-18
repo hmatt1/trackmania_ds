@@ -20,8 +20,8 @@ void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const Ve
 // ---- the unit ----
 
 // FxVec3 (src/unk_020567e0.h).
-#include "unk_020567e0.h"
-#include "unk_020567e0_impl.h"
+#include "fx_vec3.h"
+#include "fx_vec3_impl.h"
 
 typedef FxVec3 V;
 
