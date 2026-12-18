@@ -15,7 +15,7 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 | libsyscall | The game's own (Nintendo issued one per game; the SDK's generic `libsyscall.a` has 12 of its 2048 bytes): `src/vendor/libsyscall/svc_tm.s`, assembled by `windows/build_vendor_libs.py` (`arm-none-eabi-as`) into `libsyscall.a`, unit `lib/NitroSDK/libsyscall/svc_tm.o`, `0x02000000`..`0x02000800`, linked before crt0. The 18 Thumb stubs (`swi N; bx lr`) are instructions; the rest, per-game random filler and the secure area's marker `ff de ff e7 ff de ff e7`, is transcribed from the ROM |
 | SDK headers | `src/vendor/NitroSDK/include` is a copy of the recreated 4.1.30003 headers (`NitroSDK_41_recreated\NitroSDK_4_1_30003\include`, with `specfiles`). `src/vendor/NitroSDK/HEADERS_PROVENANCE.tsv` says per file whether it is proven, taken from the change log or a guess |
 | CodeWarrior libraries | DS 1.2 SP3 (`src/vendor/mw_D`) |
-| MSL headers | `src/vendor/ARM_EABI_Support_DS1.2/msl` (MSL C and C++ of CodeWarrior for DS 1.2, `vector` revision 1.61.2.7 of 2004-04-05), the game code's include path (`manifest.toml`). With the DS 2.0 headers (`src/vendor/CW for NINTENDO DS V2.0`) 5 of the 38 functions of `src/unk_02006600.cpp` differ |
+| MSL headers | `src/vendor/ARM_EABI_Support_DS1.2/msl` (MSL C and C++ of CodeWarrior for DS 1.2, `vector` revision 1.61.2.7 of 2004-04-05), the game code's include path (`manifest.toml`). With the DS 2.0 headers (`src/vendor/CW for NINTENDO DS V2.0`) 5 of the 38 functions of `src/core/early_template_copies.cpp` differ |
 | NitroSystem | 2007-03-14a for fnd, g2d, gfd, snd (`src/vendor/nns_E`); 2007-03-14a `g3d` rebuilt from source (`src/vendor/nns_g3d`, built into `src/vendor/nns_E/libnnsg3d.thumb.a` by `windows/build_vendor_libs.py`; `TM_CHANGES.diff` lists the game's changes, each marked `TM`). Built with `mwccarm` 1.2 SP3 `-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`, matching all 68 `g3d` functions in the ROM byte-for-byte |
 | Lua | `src/vendor/lua` (`liblua.a`; `TM_CHANGES.diff` lists the game's changes, each marked `TM`). All of Lua in the ROM, code and data, is built from this source and linked from `liblua.a`, so `ninja check` tests every byte of it (`windows/source_units.py` writes the units). `lua_Number` is an `int` holding fx32. The game's changes: a fixed-point math library (`lmathlib.c`; `math.pi` is 3.0); its own number conversion (`src/tm_number.c`, names ours); `print` writes nothing; no `loadfile`, `dofile`, `require`, `luaL_loadfile` or `lua_dofile`; no parser or lexer (`luaY_parser`, in `ldo.c`, raises "parser not loaded"; `luaX_init` does nothing; `lparser.c` is left out); `luaD_throw` does not call `exit`; `hashnum` hashes a number key as a `float`. Findings: `docs/2026-11-22_lua_game_changes.md` |
 | zlib 1.2.2, minizip | `src/vendor/zlib` (`libz.a`, `libminizip.a`; `minizip/unzip.c` is the game's changed version). The game inflates only: the ROM has `adler32`, `inffast`, `inflate`, `inftrees`, `zutil` and `unzip`, all linked from their archives, so `ninja check` tests every byte of them (`windows/source_units.py`). Notes: `docs/2026-11-23_zlib.md` |
@@ -114,7 +114,7 @@ python windows/progress_treemap.py  docs/progress.svg from build/report.json: on
 `windows/objdiff_json.py` writes `objdiff.json` from `dsd objdiff` (objdiff rebuilds a unit with
 `ninja <base_path>`). The ITCM/DTCM placeholder units ("Multi-module ITCM / DTCM linking" under "How the link
 matches the ROM") are never built: each gets as `base_path` the linked object its `replace` lines in
-`lcf_symbols.txt` name (`itcm/unk_02046e5c_itcm` → `build/src/unk_02046e5c.o`, `itcm/gecom_itcm` →
+`lcf_symbols.txt` name (`itcm/unk_02046e5c_itcm` → `build/src/graphics/graphics_manager.o`, `itcm/gecom_itcm` →
 `gecom.o`, ...), and is `complete`. objdiff pairs the functions by name, so the report counts the ITCM code of
 those objects (all 16 placeholders at 100%). Bytes the linker script reserves after an object's section
 (`NAME = . after unk_020d2f14.o(.data)` in `lcf_symbols.txt`: the overlay digests 0x020e5444..0x020e54c0) are
@@ -129,35 +129,35 @@ section cut at the first such name (unk_020d2f14's `.data` is judged on its 240 
 **Matching game code** (`src/`; `windows/match.py`, the loop the units in `src/` were matched with)
 
 ```
-python windows/match.py compile src/unk_020052cc.cpp           the game's flags (from build.ninja) into build/match
+python windows/match.py compile src/core/state_machine.cpp           the game's flags (from build.ninja) into build/match
 python windows/match.py compare build/match/unk_020052cc.o 020052cc 02006600
                                                                 each ROM function there and the object's with its bytes
 python windows/match.py diff build/match/unk_020052cc.o vf10 02005ab0
                                                                 side by side, the ROM's | the object's
-python windows/match.py variants src/unk_020052cc.cpp tries.py  try source changes without editing the file
+python windows/match.py variants src/core/state_machine.cpp tries.py  try source changes without editing the file
                                                                 (also header edits, every order of a block of
                                                                 declarations with PERMUTE, --best N)
 python windows/cw_try.py docs/tests/lookat_target_reload.cpp test
                                                                 a test file with the game's flags: the code of its
                                                                 functions (what a source shape compiles to)
-python windows/multivariant.py src/unk_ov002_02116a2c.cpp spec.py
+python windows/multivariant.py src/overlay2/ov002_track_scene_manager.cpp spec.py
                                                                 every combination of a draft's transforms, hundreds
                                                                 of renamed copies per compile of the unit, each scored
                                                                 against the ROM (sweeps of use sites and forms)
-python windows/probe.py src/unk_ov002_02116a2c.cpp spec.py      delete a draft's statements one at a time (or apply
+python windows/probe.py src/overlay2/ov002_track_scene_manager.cpp spec.py      delete a draft's statements one at a time (or apply
                                                                 rewrites) and print the registers / stack offsets
                                                                 regexes capture: which statement decides
-python windows/add_unit.py src/unk_02070014.cpp 02070014 02070678 [.data lo hi] [.bss lo hi]
+python windows/add_unit.py src/lua/lua_ref.cpp 02070014 02070678 [.data lo hi] [.bss lo hi]
                                                                 dry run: the unit for delinks.txt and the names it
                                                                 gives symbols.txt (each ROM function takes the name of
                                                                 the object's function with its bytes); --write to do it
-python windows/place_names.py build/src/unk_02046e5c.o 02046e5c 02053314 [-w]
+python windows/place_names.py build/src/graphics/graphics_manager.o 02046e5c 02053314 [-w]
                                                                 name by place instead, simulating the link (for units
                                                                 with many copies that have the same bytes)
-python windows/extern_names.py build/src/unk_02046e5c.o [--write]
+python windows/extern_names.py build/src/graphics/graphics_manager.o [--write]
                                                                 the names the object uses for other files' functions
                                                                 and data, put on dsd's placeholders ("Undefined" links)
-python windows/data_refs.py unk_02046e5c.o 020dd440 020dd8e8 ... [--write]
+python windows/data_refs.py build/src/graphics/graphics_manager.o 020dd440 020dd8e8 ... [--write]
                                                                 after a link: what other code refers to in the unit's
                                                                 data ranges; references into an item become add:
 python windows/rename.py Unk_02053a78 LuaRef                   dry run: every line of src/ and dsd-config a rename
@@ -201,7 +201,7 @@ address, so a tool works on one of them at a time ("Overlay units" below).
 
 ```
 python windows/match.py --ov 2 compare build/match/unk_ov002_021019d8.o 021019d8 02101cd0
-python windows/add_unit.py --ov 2 src/unk_ov002_021019d8.cpp 021019d8 02101cd0 .data 0212c870 0212c9c0
+python windows/add_unit.py --ov 2 src/overlay2/ov002_quick_race_done_screen.cpp 021019d8 02101cd0 .data 0212c870 0212c9c0
                                                                 the unit goes at the end of
                                                                 dsd-config/arm9/overlays/ov002/delinks.txt (or before the
                                                                 overlay's first unit after it)
@@ -396,7 +396,7 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
   game's linker did; a keep list in the linker script (`FORCE_ACTIVE`, written by
   `tools/bootstrap/lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has. Game code
   (`src/`) is kept by what refers to it; `dsd-config/arm9/keep.txt` adds the functions of game units nothing in the
-  ROM refers to (empty now: `src/unk_0205d438.cpp`'s destructors were listed until `src/unk_0205e334.cpp`, whose
+  ROM refers to (empty now: `src/collision/collision_geometry.cpp`'s destructors were listed until `src/collision/fx_vec3.cpp`, whose
   VTTs refer to them, linked).
 - **No C++ exception tables: the link runs with `-Cpp_exceptions off`** (`manifest.toml`'s linker flags, since
   2026-11-24). The ROM has none (its `.exceptix` is empty, and none of the 25 action tables of the linked library
@@ -450,7 +450,7 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
   with gap objects (`_dsd_gap@ov002_<n>.o`) for the rest. Nothing in `tools/configure.py` or the link needed changing;
   the matching tools needed `--ov N` (above). Overlays 2 and 3 both load at `0x020ffe00`, so an address alone does
   not say which one it is: `relocs.txt` says it with `module:overlay(2)`, `symbols.txt` names carry `ov002_`, and the
-  tools read one overlay's files at a time. What the first unit (`src/unk_ov002_021019d8.cpp`,
+  tools read one overlay's files at a time. What the first unit (`src/overlay2/ov002_quick_race_done_screen.cpp`,
   `docs/2026-12-10_object_ov002_021019d8_notes.md`) showed:
   - the unit's files are named `src/unk_ov00N_<address>.cpp`: the linker script names objects by file name only,
     and the main module's units are `unk_<address>`;
@@ -566,7 +566,7 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   the PATH (`~/.cargo/bin`), and `configure.py` finds both through `windows/tools.toml`. It has nothing of the
   game's own to compare until game code is compiled from `src/`.
 - **The game's flags** (2026-11-30): `-O4,p -thumb -inline on,auto -str pool`, with the DS 1.2 MSL headers, as
-  `manifest.toml` has them. `src/unk_02006600.cpp` (`0x02006600` to `0x02006dfc`, `.data` `0x020db6f4` to
+  `manifest.toml` has them. `src/core/early_template_copies.cpp` (`0x02006600` to `0x02006dfc`, `.data` `0x020db6f4` to
   `0x020db760`, `.bss` `0x020e54cc`) is the
   first game unit built from source, `complete` in `delinks.txt`. What it showed:
   - `-inline auto` and one translation unit: written as two files with `-inline noauto` (and the helper classes'
@@ -584,13 +584,13 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - objdiff gives the unit 100% of its code and not its string pool (`@stringBase0` against dsd's
     `data_020db71c`; as for `lvm.o`). `ninja check` compares every byte.
 - **`0x020052c8` to `0x02006600` are two more objects** (2026-11-30), `complete` in `delinks.txt`:
-  - `src/unk_020052c8.cpp`: one empty function (`0x020052c8`, ARM) that `NitroMain` calls first. It is an object of
+  - `src/core/startup_stub.cpp`: one empty function (`0x020052c8`, ARM) that `NitroMain` calls first. It is an object of
     its own: the next object's functions all come after its vtable's inline copies, and nothing inline is called
     from `NitroMain`'s object;
-  - `src/unk_020052cc.cpp` (`.data` `0x020db6a0` to `0x020db6f4`, `.bss` `0x020e54c0` to `0x020e54cc`, the first of
+  - `src/core/state_machine.cpp` (`.data` `0x020db6a0` to `0x020db6f4`, `.bss` `0x020e54c0` to `0x020e54cc`, the first of
     each): `Unk_02006588`, a base class (the classes with vtables at `0x020e2088`, `0x020e2e88`, ... reuse its
     functions, and their constructors call its constructor), all ARM (`nitro/code32.h` after `<nitro.h>`). Its string `"cp%d"` (`0x020db6ec`) is not
-    in `unk_02006600.cpp`'s pool, so the two are different objects (one pool per object with `-str pool`).
+    in `src/core/early_template_copies.cpp`'s pool, so the two are different objects (one pool per object with `-str pool`).
   What it showed: `<nitro.h>` needs the SDK defines (now in `cflags`, without `SDK_CODE_ARM`: with it
   `codereset.h` switches to ARM). The game reads `FX_SinCosTable_` as `SDK_FX_DYNAMIC_TABLE` declares it (not
   `const`), so each sine is loaded before the next call. The vtables are named at their start (`_ZTV...`,
@@ -610,25 +610,25 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     `"config/tracks"` and of `"carParams"` in `"config/vehicles"`;
   - the MSL (`push_back`, `append_realloc`, ...) and NitroSDK names, from their headers;
   - `RAD_TO_IDX`/`RotY`: radians (`0x6488` is 2 pi in fx32) to NitroSDK's sine table, then `MTX_RotY43_`;
-  - `src/unk_02070014.cpp` (`0x02070014` to `0x02070678`, `Unk_02053a78`'s 21 functions, Thumb): each is named
+  - `src/lua/lua_ref.cpp` (`0x02070014` to `0x02070678`, `Unk_02053a78`'s 21 functions, Thumb): each is named
     by the Lua calls it makes (`get`/`getBool`/`getString`/`getNumber` by key or by index, `getType`, `has`,
     `count`, `inRange`, `isNil`, `topType`); `0x020704ec` reads elements 1 to 3 into three words and keeps a
     placeholder. `topType` is not inlined (its switch names every Lua type).
 - **`0x02042750` to `0x020437a0` are four objects** (2026-11-30), `complete` in `delinks.txt`:
-  - `src/unk_02042750.cpp` (`.data` `0x020dd310` to `0x020dd334`): `Unk_02042750`'s `vf2` and `vf6`. The class
-    (`src/unk_02042750.h`, shared with `unk_020052cc.cpp`) has its vtable here, so the object starts with copies of
+  - `src/core/game_state.cpp` (`.data` `0x020dd310` to `0x020dd334`): `Unk_02042750`'s `vf2` and `vf6`. The class
+    (`src/core/state_machine.h`, shared with `src/core/state_machine.cpp`) has its vtable here, so the object starts with copies of
     its inline destructor and `vf3` (the ROM's `0x02042760` is `vf3`'s copy, not a function of its own);
-  - `src/unk_0204279c.cpp` (`.data` `0x020dd334` to `0x020dd35c`): `Unk_02042858`, derived from it, and
+  - `src/core/game_state_derived.cpp` (`.data` `0x020dd334` to `0x020dd35c`): `Unk_02042858`, derived from it, and
     `data_020dd334` (`1`, read by `0x020bf2a0` and others);
-  - `src/unk_0204288c.cpp` (`0x0204288c` to `0x02042a10`, no data) and `src/unk_02042a10.cpp` (`0x02042a10` to
-    `0x020437a0`, `.data` `0x020dd35c` to `0x020dd388`): `Unk_02042aa4` (`src/unk_02042aa4.h`), a table of `0x99`
+  - `src/core/state_machine_table.cpp` (`0x0204288c` to `0x02042a10`, no data) and `src/core/state_machine_creator.cpp` (`0x02042a10` to
+    `0x020437a0`, `.data` `0x020dd35c` to `0x020dd388`): `Unk_02042aa4` (`src/core/state_machine.h`), a table of `0x99`
     objects derived from `Unk_02042750`, each at the index in its `unk_04`; the second file has its constructor,
     destructor and vtable and `0x02042b70`, which creates 109 of them with `new`; the
     108 constructors it calls elsewhere are named `_ZN<n>Unk_<address>C1Ev` in `symbols.txt` (an `Unk_ov003_`
-    prefix for overlay 3's). `unk_020052cc.cpp` calls its `func_020429e8` on `data_020f3634`. The classes'
+    prefix for overlay 3's). `src/core/state_machine.cpp` calls its `func_020429e8` on `data_020f3634`. The classes'
     bases are from their constructors' code: the constructor a constructor calls before it stores its vtable, or
     the vtables it stores when that one is inlined (all through `Unk_02042750`; 6 through `Unk_02006588`, now in
-    `src/unk_02006588.h`; 11 classes in between, named after their constructors: `0x02112a20` and
+    `src/resources/name_table.h`; 11 classes in between, named after their constructors: `0x02112a20` and
     `0x0211113c` in overlay 3 are under 66 and 41 of them, `0x020bb914` under 26). Each declares the virtual
     functions whose vtable slots differ from its base's vtable.
   What it showed about the compiler:
@@ -637,15 +637,15 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     because it is in another object;
   - an object's `.data` is sorted by size: its 4-byte globals, then its vtables, smallest first. So a 4-byte word
     between two vtables, as `data_020dd334` is, starts an object. Items of the same size are not in the order of
-    their definitions: the order depends on every name the file declares. When `unk_020052cc.cpp` started to
-    include `src/unk_02042aa4.h` (and with it `<vector>`), its three `.bss` words came out in another order, and
+    their definitions: the order depends on every name the file declares. When `src/core/state_machine.cpp` started to
+    include `src/core/state_machine.h` (and with it `<vector>`), its three `.bss` words came out in another order, and
     their definitions are now in the order that gives the ROM's;
   - the copies of a vtable's inline functions are placed D1, the inline virtual functions, D0;
   - a class whose virtual functions are all inline or pure gets its vtable only where its constructor or
     destructor is used, for example by `delete` through a pointer to it.
-- **`src/unk_02041c40.cpp` and `src/unk_02041e40.cpp`** (2026-11-30; `0x02041c40` to `0x02041e40`, no data, and
+- **`src/io/save_tables_save_check.cpp` and `src/io/save_tables_load.cpp`** (2026-11-30; `0x02041c40` to `0x02041e40`, no data, and
   `0x02041e40` to `0x02042750`, `.data` `0x020dd2e0` to `0x020dd310`), `complete`: `Unk_02042600`
-  (`src/unk_02042600.h`), which creates ten objects of classes derived from `Unk_02042710` and the one
+  (`src/io/save_tables.h`), which creates ten objects of classes derived from `Unk_02042710` and the one
   `Unk_02042720` (`data_020ffdc8`). Its functions write each object's data to the object behind `data_020f362c` (its
   vtable slots 2 to 4) through `Unk_02041e40`, and read it back through `Unk_0204228c`. Both shift every bit through
   a register with the polynomial `0x04c11db7` and put a 16-bit word at the start of every block. It starts where the
@@ -658,10 +658,10 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     around the constructor;
   - `0x02041d50` (in the first file) calls the writer's `0x02041f34` (in the second), which the compiler would
     inline if they were in one file (see "Inlining" below).
-- **`src/unk_02043858.cpp`** (2026-11-30; `0x02043858` to `0x02046db4` (`0x02046e5c` since "Accuracy"), `.data` `0x020dd390` to `0x020dd440`, an
-  empty `.bss`), `complete`: two class templates from `src/unk_020069b8.h`, explicitly instantiated for ten tag
+- **`src/resources/name_tables.cpp`** (2026-11-30; `0x02043858` to `0x02046db4` (`0x02046e5c` since "Accuracy"), `.data` `0x020dd390` to `0x020dd440`, an
+  empty `.bss`), `complete`: two class templates from `src/resources/name_table.h`, explicitly instantiated for ten tag
   types. `Unk_020069f8_T<T>` is a table of named, counted entries (a singleton; find, load, free, and a name made
-  lower case with `/` and `\` replaced); `Unk_020069b8_T<T>` holds an id into it. The classes `unk_02006600.cpp`
+  lower case with `/` and `\` replaced); `Unk_020069b8_T<T>` holds an id into it. The classes `src/core/early_template_copies.cpp`
   had (`Unk_020069f8`, `Unk_020069b8`, `Unk_02044310`, the table and its element) are now instances of these, from
   the same header, and that unit still matches. The constructor of every tag's table is byte for byte the same
   (`0x020067b0`, `0x02044860`, ...), which is what showed it is one template. The tags are named after their
@@ -678,26 +678,26 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     `free` and `load` are compiled, which come first in the object;
   - members nothing calls (some tags' constructor from a name, or `0x020444e4`) are dropped by the link;
   - the template's `s_instance` is a copy in every object that uses it (the first in link order is kept: the
-    object at `0x0203efe0` has nine, `unk_02006600.o` one). An object that has such copies needs a `.bss` range in
+    object at `0x0203efe0` has nine, `build/src/core/early_template_copies.o` one). An object that has such copies needs a `.bss` range in
     `delinks.txt` even when the link keeps none of them (here `start:0x020f3614 end:0x020f3614`);
   - copies with the same bytes (the eight table constructors, two `size()`s) can only be told apart by their
     place in the ROM: `add_unit.py` now prefers, among such copies, the first one in the object and never gives
     one name twice; the constructors' names are from the tag functions next to them.
-- **`src/unk_020437a0.cpp`** (2026-11-30; `0x020437a0` to `0x02043858`, `.data` `0x020dd388` to `0x020dd390`),
+- **`src/core/state_machine_globals.cpp`** (2026-11-30; `0x020437a0` to `0x02043858`, `.data` `0x020dd388` to `0x020dd390`),
   `complete`: four small functions (an fx32 added to or taken from a field, two getters that are in vtables of
   classes defined elsewhere, a setter of three DTCM globals) and two globals other objects read. It is an object of
-  its own: its 4-byte globals come after the previous unit's data, and `unk_02043858.o` sorts its 2-byte constants
+  its own: its 4-byte globals come after the previous unit's data, and `build/src/resources/name_tables.o` sorts its 2-byte constants
   first, so they cannot be at the start of that one. It includes `<nitro/fx/fx.h>`, not `<nitro.h>`: `gx.h`'s
   `static vblank_count` would be in its `.data`.
-- **`src/unk_0203df5c.cpp`** (2026-11-30; `0x0203df5c` to `0x0203ff90`, `.data` `0x020dd130` to `0x020dd228`,
+- **`src/graphics/layer.cpp`** (2026-11-30; `0x0203df5c` to `0x0203ff90`, `.data` `0x020dd130` to `0x020dd228`,
   `.bss` `0x020f35e0` to `0x020f3618`), `complete`, all ARM code: `Unk_020f35e0`, the singleton whose vtable slot 0
   starts the game (loads overlays 1 and 3, reserves room in the ten tag tables, creates the other singletons, reads
   the region from `raw:sku.bin`) and slot 1 runs the state table once per elapsed frame; its abstract base
   `Unk_020dd174`; the loading screen's sprites; and the copies of the tables' and `std::vector`'s templates the
-  object needs. `unk_0204288c.cpp` and `unk_02042a10.cpp` now call `0x0203e0a8` and `0x0203e0f4` as its members;
-  `unk_02043858.o`'s `.bss` range moved to `0x020f3618`. What it showed:
+  object needs. `src/core/state_machine_table.cpp` and `src/core/state_machine_creator.cpp` now call `0x0203e0a8` and `0x0203e0f4` as its members;
+  `build/src/resources/name_tables.o`'s `.bss` range moved to `0x020f3618`. What it showed:
   - `vf0` calls each table's `getInstance`, `getUnk04` and `reserve` through a static inline `reserve(n)` of the
-    table template (`src/unk_020069b8.h`): inlined into `vf0`, its own calls stay calls (why is not understood:
+    table template (`src/resources/name_table.h`): inlined into `vf0`, its own calls stay calls (why is not understood:
     `docs/2026-11-30_mwcc_compiler_behaviour.md`), and their copies come out after `vf0` in the ROM's order. `Unk_02006a40::reserve` is ARM code
     in the ROM, so the header defines it inside a `code32.h` block;
   - the compiler inlines a function that one call uses always, one that two or more calls use only while it is
@@ -718,7 +718,7 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     reverse of their definitions, but the last one last; a template's static members in the reverse of the order the
     file first refers to them. The tables' `s_instance` copies are in the ROM in the order of their tags, which
     `vf0` does not give: an unused inline function refers to them in that order first.
-- **`src/unk_0203ff90.cpp`, `src/unk_020416bc.cpp` and `src/unk_02041998.cpp`** (2026-11-30; `0x0203ff90` to
+- **`src/network/network_game.cpp`, `src/network/network_barrier.cpp` and `src/network/network_barriers.cpp`** (2026-11-30; `0x0203ff90` to
   `0x020416bc`, `0x020416bc` to `0x02041998`, `0x02041998` to `0x02041c40`; `.data` `0x020dd228` to `0x020dd29c`,
   to `0x020dd2c4`, to `0x020dd2e0`; the first also `.rodata` `0x020da114` to `0x020da12c`), `complete`, all ARM
   code: `Unk_020f3618` (`data_020f3618`, which `Unk_020f35e0::vf0` creates), the network game's state. It keeps the
@@ -726,9 +726,9 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   `data_020ffc5c`'s `func_02095580` is true the game sends all four as message 5, elsewhere its own player's as
   message 4; their names; a table of member
   functions by message type; and (`unk_A4`) a table `Unk_02041ab0` of `Unk_020418d0`, which sends a message and
-  waits until every player has answered it. Messages go through `data_020ffc5c` (`src/unk_020416bc.h`). A player
-  who left shows `"NetErrorLeft"`. `data_027e0bb4`, the players, is a `std::vector`. `src/unk_020065f0.h` now holds
-  the counted base and pointer that `unk_020052cc.cpp`, `unk_0203df5c.cpp` and the new files each had. What it
+  waits until every player has answered it. Messages go through `data_020ffc5c` (`src/network/network_barrier.h`). A player
+  who left shows `"NetErrorLeft"`. `data_027e0bb4`, the players, is a `std::vector`. `src/resources/pooled_string_pool.h` now holds
+  the counted base and pointer that `src/core/state_machine.cpp`, `src/graphics/layer.cpp` and the new files each had. What it
   showed (more in `docs/2026-11-30_mwcc_compiler_behaviour.md`):
   - three files: the waiting object's and the table's functions are one or two lines and never inlined, and each
     file has a mark in `.data` (the string pool `0x020dd278`, the vtable `0x020dd29c`, the table's `allocate` string
@@ -743,7 +743,7 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     guess;
   - the runtime's `__ptmf_null` (`0x020d9344`, an empty member function pointer) is now named in `symbols.txt`; the
     waiting object's vtable has a virtual base, so its references are `add:0xc` and `add:0x20`.
-- **`src/unk_02046e5c.cpp` and `src/unk_02046e5c.h`** (2026-12-01; `.text` `0x02046e5c` to `0x02053314`, 466
+- **`src/graphics/graphics_manager.cpp` and `src/graphics/graphics_manager.h`** (2026-12-01; `.text` `0x02046e5c` to `0x02053314`, 466
   functions, Thumb except `vf6`/`vf7`; `.init` `0x020d37dc`; `.rodata` `0x020da12c` to `0x020da154`; `.ctor`
   `0x020db5f0`; `.data` `0x020dd440` to `0x020dd8e8`; `.bss` `0x020f56c0` to `0x020f56e8`; DTCM `.bss`
   `0x027e049c` to `0x027e0504`, the first 8 bytes since 2026-12-10), `complete`: `Unk_020dd464`, the 0xb80-byte graphics and text manager NitroMain
@@ -751,9 +751,9 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   with VRAM/BG modes, glyphs, palettes, lights and fog; ten resource tables (`Unk_0204c114_T`, one class per table,
   `getInstance` in `Unk_02050174_T`), which load models and animations from `"graphics/"` files through counted
   objects; about 210 MSL template copies. Matched by six parallel workers by address range, then merged. Shared
-  headers gained the counted pointer's `T*` constructor and copy assignment (`src/unk_020065f0.h`) and four id
-  members (`src/unk_020069b8.h`). `0x02046db4`/`0x02046e28` (`std::operator+`, `string::replace`, copies other files
-  call) stayed a gap: in `unk_02043858.o` they came out before its last template copies, not after (now placed,
+  headers gained the counted pointer's `T*` constructor and copy assignment (`src/resources/pooled_string_pool.h`) and four id
+  members (`src/resources/name_table.h`). `0x02046db4`/`0x02046e28` (`std::operator+`, `string::replace`, copies other files
+  call) stayed a gap: in `build/src/resources/name_tables.o` they came out before its last template copies, not after (now placed,
   see "Accuracy"). What it showed
   (details in `docs/2026-11-30_mwcc_compiler_behaviour.md`):
   - inlining a body is all or nothing for its calls: one call that stays a call (here `getInstance`) keeps every
@@ -770,29 +770,29 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - linking: `windows/extern_names.py` names the outside things the object refers to; identical copies are named
     by their place (the object's order equals the ROM's), and data other files reach (X's vtable, an `allocate`
     string, a table's `s_instance`) is named as the object names it.
-- **`src/unk_02095370.cpp`** (2026-12-01; `0x02095370` to `0x020957d0`, no data), `complete`, ARM: the message layer
-  `Unk_020ffc5c` (`data_020ffc5c`) that `unk_0203ff90.cpp` sends and receives through, now declared in full in
-  `src/unk_020416bc.h`. It has two backends: while `unk_00` is 0 every call goes through the vtable of the object
+- **`src/network/network_link.cpp`** (2026-12-01; `0x02095370` to `0x020957d0`, no data), `complete`, ARM: the message layer
+  `Unk_020ffc5c` (`data_020ffc5c`) that `src/network/network_game.cpp` sends and receives through, now declared in full in
+  `src/network/network_barrier.h`. It has two backends: while `unk_00` is 0 every call goes through the vtable of the object
   behind `data_020f35ec`; while it is set, through small functions on `data_020ffadc` (`0x0208a048`..), with a bit and
   a frame counter per player kept here. The receive function's first out-parameter is the sender's player number
-  (`unk_0203ff90.cpp` had the two names swapped), and it writes the length as a halfword into a word. What it showed:
+  (`src/network/network_game.cpp` had the two names swapped), and it writes the length as a halfword into a word. What it showed:
   the backend calls take the send call's fourth argument along (it stays in `r3`), and `func_02095484` inlines
   `func_02095370`.
 - **Shared headers** (2026-12-01): the objects several files use are declared once, in a header named after the
-  object (`src/unk_020e54c0.h`, `unk_020f35d0.h`, `unk_020f35ec.h`, `unk_020f5720.h`, `unk_020f5728.h`,
-  `unk_020ffadc.h`, `unk_020ffbe0.h`, `unk_020ffc58.h`, `unk_027e0bb4.h`, `unk_ov002_0212e5c0.h`,
-  `unk_02070894.h`) or after the unit that defines it (`unk_0203df5c.h`: `Unk_020f35e0`; `unk_0203ff90.h`:
+  object (`src/graphics/graphics_manager.h`, `src/sound/audio_manager.h`, `src/network/wireless_layer.h`, `src/io/file_system.h`, `src/graphics/debug_draw.h`,
+  `src/network/wifi_backend.h`, `src/menus/text_table.h`, `src/graphics/brightness_fade.h`, `src/overlay2/ov002_player_manager.h`, `src/overlay2/ov002_race_hud.h`,
+  `src/graphics/visual2d_sprite.h`) or after the unit that defines it (`src/graphics/layer_list.h`: `Unk_020f35e0`; `src/network/network_game.h`:
   `Unk_020f3618`), in place of each file's own partial copy. Merging the copies showed:
   - `Unk_020dd464_87C` (the graphics manager's objects) is `Unk_02070894`, the objects `Unk_020f35e0` shows; the
     overlay's `Unk_02120074_Obj` is the player class `Unk_027e0bb4_Elem`; `data_020f361c` is the save tables
-    `Unk_02042600` (`unk_020052cc.cpp` read it as a union of 16-byte records); `data_020e54c4` is the graphics
-    manager (`Unk_020dd5c8*`; `unk_020052cc.cpp` had a `u32`); `func_02057a08`'s argument is an `Unk_02057d90`;
+    `Unk_02042600` (`src/core/state_machine.cpp` read it as a union of 16-byte records); `data_020e54c4` is the graphics
+    manager (`Unk_020dd5c8*`; `src/core/state_machine.cpp` had a `u32`); `func_02057a08`'s argument is an `Unk_02057d90`;
   - `func_0203e19c`'s last argument is a `u8`: the graphics manager's `vf50` takes it as one, and the ROM passes it
     on without masking;
   - a header read before a unit's `nitro/code32.h` makes its inline functions (and the template copies its classes
-    need) Thumb: `unk_0203df5c.h` puts its classes in a `code32.h` block, and `unk_0203df5c.cpp` includes
-    `unk_02046e5c.h` where `Unk_02070894` was defined, after its `code32.h`;
-  - `Unk_020f3614` (`unk_0203df5c.cpp`, singleton `0x0203fcac`) is an 11th resource table:
+    need) Thumb: `src/graphics/layer_list.h` puts its classes in a `code32.h` block, and `src/graphics/layer.cpp` includes
+    `src/graphics/graphics_manager.h` where `Unk_02070894` was defined, after its `code32.h`;
+  - `Unk_020f3614` (`src/graphics/layer.cpp`, singleton `0x0203fcac`) is an 11th resource table:
     `Unk_0204c114_T<Unk_020f3614>` (tag `Unk_020f3608`; merged later, see "Accuracy" below);
   - `ninja` did not rebuild a unit when only a header it includes changed. On Windows it does now:
     `tools/configure.py` compiles with `-MD -gccdep`, mwccarm writes the headers each unit reads to
@@ -816,13 +816,13 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     source unit is 100% in the report;
   - `Unk_020f3614` is the resource table `Unk_0204c114_T<Unk_020f3614>` (tag `Unk_020f3608`): its entries are
     `Unk_0204d0f4_T`, its singleton `Unk_02050174_T` (`0x0203fcac`, ARM here). The template's constructor,
-    `s_instance` and `getInstance` moved to `unk_02046e5c.h`; nine names in `symbols.txt` changed with it;
-  - `0x02046db4`/`0x02046e28` (`std::operator+`, `string::replace`) are `unk_02043858.o`'s last copies. Nothing in
+    `s_instance` and `getInstance` moved to `src/graphics/graphics_manager.h`; nine names in `symbols.txt` changed with it;
+  - `0x02046db4`/`0x02046e28` (`std::operator+`, `string::replace`) are `build/src/resources/name_tables.o`'s last copies. Nothing in
     the unit calls them, so the source asks for them with a stand-in: copies come out a round at a time (those a
     copy needs after those already asked for), and two chains of unused template functions, 4 and 5 deep, ask for
     `operator+` and then `replace` after the vectors' last copies. Fewer levels give another order;
-  - five functions and globals declared in two files each are declared once (`unk_020ffc44.h`,
-    `unk_02046e5c.h`, and two new headers, `unk_0208a344.h` and `unk_020935ac.h`); `func_0208a344` returns its
+  - five functions and globals declared in two files each are declared once (`src/graphics/brightness_fade.h`,
+    `src/graphics/graphics_manager.h`, and two new headers, `src/core/vec2.h` and `src/race/race_state_machine.h`); `func_0208a344` returns its
     buffer;
   - `unk_02046e5c`'s ITCM code, `0x01ff842c` to `0x01ff9748`, is built from source: `vf10`, `0x01ff8484` (the camera
     setup), the frame code `0x01ff897c` (`Unk_020dd464::func_01ff897c`, which `NitroMain` calls each frame), the HBlank
@@ -849,9 +849,9 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     2 `Unk_02070894`, 3 BG-backed objects, 4). `windows/match.py` reads ITCM functions too (`itcm.bin`,
     `itcm/symbols.txt`);
   - `__arraydtor$<n>` (`0x020532b8`) is named by the compiler with a counter that changes when the file does:
-    after editing `unk_02046e5c.cpp`, take the number from `build/src/unk_02046e5c.o`.
-- **Inlining** (2026-11-30): the game's code has no `#pragma` except the ones in `src/unk_0203df5c.cpp` and
-  `src/unk_0203ff90.cpp` above. The
+    after editing `src/graphics/graphics_manager.cpp`, take the number from `build/src/graphics/graphics_manager.o`.
+- **Inlining** (2026-11-30): the game's code has no `#pragma` except the ones in `src/graphics/layer.cpp` and
+  `src/network/network_game.cpp` above. The
   size rule found there was checked against the two cases below
   (`docs/2026-11-30_mwcc_compiler_behaviour.md`):
   - `0x02041f34` has one caller in its two files, and a function called once is always inlined, so that split is
@@ -870,14 +870,14 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - other builds: of the 21 `mwccarm` builds held, 1.2 SP4 gives what SP3 gives, every other one far fewer of the
     235 functions;
   - `-inline on` (no `auto`, the compiler's default) for the game's code: the standard library's templates are then
-    not inlined (`grow_by` into `append_realloc`, `0x02043668`, and copies in `unk_02006600.o` and
-    `unk_02043858.o`), and neither is the Lua wrapper's constructor, which the ROM has inlined into its callers
-    (`unk_02070014.o`): those need `auto`. No header has an inlining pragma;
+    not inlined (`grow_by` into `append_realloc`, `0x02043668`, and copies in `build/src/core/early_template_copies.o` and
+    `build/src/resources/name_tables.o`), and neither is the Lua wrapper's constructor, which the ROM has inlined into its callers
+    (`build/src/lua/lua_ref.o`): those need `auto`. No header has an inlining pragma;
   - so `0x02042b70` and `func_020429fc` are in different files: the file with `0x02042b70` needs `auto` for its
     vector templates. Both cuts the data allows give every function (`0x02042a10`, used, or `0x02042aa4`, with the
     destructor and vtable in the first file);
   - for `0x02041d50` both a file of its own (cut at `0x02041e40`, used, or `0x02041f34`) and `-inline on` for the
-    whole of `unk_02041c40.cpp`'s old range give every function. The cut is used, so that all the game's code builds
+    whole of `src/io/save_tables_save_check.cpp`'s old range give every function. The cut is used, so that all the game's code builds
     with one set of flags.
 
 **Open, not blocking:**
