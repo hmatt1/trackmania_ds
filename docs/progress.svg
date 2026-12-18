@@ -366,7 +366,7 @@
 <rect x="169.7" y="186.1" width="3.8" height="3.3" class="named"><title>_ZN15GraphicsManager14setBitmapColorEmmi (src/unk_02046e5c, 28 B)</title></rect>
 <rect x="173.4" y="168.1" width="3.6" height="3.5" class="named"><title>_ZN15GraphicsManager11clearBitmapEi (src/unk_02046e5c, 28 B)</title></rect>
 <rect x="177.0" y="168.1" width="3.6" height="3.5" class="named"><title>_ZN19GraphicsManagerBaseD1Ev (src/unk_02046e5c, 28 B)</title></rect>
-<rect x="180.6" y="168.1" width="3.6" height="3.5" class="named"><title>__arraydtor$15184 (src/unk_02046e5c, 28 B)</title></rect>
+<rect x="180.6" y="168.1" width="3.6" height="3.5" class="named"><title>__arraydtor$15156 (src/unk_02046e5c, 28 B)</title></rect>
 <rect x="184.2" y="168.1" width="3.3" height="3.5" class="named"><title>_ZN6RefPtrI8ResourceI13GraphicsNamesEEC1ERKS3_ (src/unk_02046e5c, 26 B)</title></rect>
 <rect x="187.5" y="168.1" width="3.3" height="3.5" class="named"><title>_ZN17Visual3dChainView7getNextEv (src/unk_02046e5c, 26 B)</title></rect>
 <rect x="190.9" y="168.1" width="3.3" height="3.5" class="named"><title>_ZNSt10__list_impI17ResourceListEntrySaIS0_EE10push_frontERKS0_ (src/unk_02046e5c, 26 B)</title></rect>
