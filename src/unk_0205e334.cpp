@@ -12,14 +12,7 @@
 #include <string.h>
 
 #include "unk_02046e5c.h"
-// The 12th table (src/unk_02046e5c.h): its s_instance is this object's 0x020f57b8. See src/unk_02069814.cpp.
-UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
-// EVIDENCE: ResourceTable<CollisionMeshTable>. Was Unk_020f57b8_Table.
-typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
-// REVISIT: stand-in (no code, no data). Template copies come out in the order their classes are instantiated, and
-// the ROM has the table's vector code (0x0205f55c..) before the shapes' vector's; naming the class here, before
-// unk_0205e334.h, does that. What instantiated it first in the original is not known (a header?).
-enum { Unk_0205e334_tablesize = sizeof(CollisionMeshResourceTable) };
+// The 12th table, CollisionMeshTable, is declared in src/unk_0205e334.h: its s_instance is this object's 0x020f57b8.
 #include "unk_0205e334.h"
 #include "unk_020f5728.h"
 #include "unk_020567e0_impl.h"

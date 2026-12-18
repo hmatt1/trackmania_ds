@@ -8,8 +8,6 @@
 
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
-UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
-typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 #include "unk_0205e334.h"
 #include "unk_020df9c0.h"
 #include "unk_020567e0.h"

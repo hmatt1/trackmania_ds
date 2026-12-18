@@ -26,8 +26,9 @@ struct LuaChunkView {
 };
 
 // The objects in unk_18: only their virtual destructor is known.
-// NOTE: deleted by LuaScript::close; the only code that adds them (overlay 2, 0x0211e7ec/0x0211e830) is not yet
-//   understood, so the type and the list keep their placeholders.
+// NOTE: deleted by LuaScript::close; no kept code adds them (overlay 2's calls 0x0211e7ec/0x0211e830 to this list
+//   type's copies are TrackObjectSetup's own std::list<MovableObjectList*>: every pointer list shares
+//   __list_deleter<const void*>), so the type and the list keep their placeholders.
 struct Unk_02060598_Item {
     virtual ~Unk_02060598_Item();
 };
@@ -50,6 +51,9 @@ struct LuaScript : RefCounted {
     LuaRef getGlobal(const char* name);   // lua_gettable(L, LUA_GLOBALSINDEX)
     BOOL run(LuaChunkView* chunk);
     void close();
+    // Adds an object to unk_18 / takes it off (src/unk_02053a68.cpp: the link drops both).
+    void addItem(Unk_02060598_Item* item);
+    void removeItem(Unk_02060598_Item* item);
 };
 
 #endif

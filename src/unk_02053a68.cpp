@@ -18,16 +18,25 @@ extern "C" {
 
 static int onLuaPanic(lua_State* L);
 
-// Stand-in (nothing calls it; the link drops it). The object's copies of std::list's erase(iterator) (0x02053c88)
-// and insert (0x02053cb4) are called only by overlay 2 (0x0211e7ec, 0x0211e830; its own copies give way to these,
-// which come first in the link). Nothing here calls them, so the function that asked for them in the original is
-// not in the ROM: its link removed it, as it removes the unused functions of every object. This one asks for them;
-// anywhere in the file it gives the copies the ROM's order.
-// REVISIT: stand-in. The original function that used unk_18's erase and push_back was removed by the link; overlay
-// 2's callers (0x0211e7ec, 0x0211e830) may show what it did. Replace this with it when found.
-void func_list_standin(LuaScript* o, Unk_02060598_Item* p) {
-    o->unk_18.erase(o->unk_18.begin());
-    o->unk_18.push_back(p);
+// NOTE: nothing calls these two (the link drops them). The object's copies of std::list's erase(iterator) (0x02053c88)
+//   and insert (0x02053cb4), the pointer lists' shared __list_deleter<const void*> code, are called only by overlay
+//   2's TrackObjectSetup::removeElement/addElement (0x0211e7b0, 0x0211e80c: a find-and-erase and a push_back on its
+//   std::list<MovableObjectList*>; its own copies give way to these, which come first in the link). Nothing kept here
+//   calls them, so what asked for them in the original was removed by the link. LuaScript's list (deleted in close)
+//   must have been filled by something: these are its add and remove written as TrackObjectSetup's, and give the
+//   copies the ROM's order (as did the stand-in they replace, an erase of begin() and a push_back, 2026-12-17). Their
+//   names and bodies are a reconstruction: the ROM keeps only the copies.
+void LuaScript::removeItem(Unk_02060598_Item* item) {
+    for (std::list<Unk_02060598_Item*>::iterator it = unk_18.begin(); it != unk_18.end(); ++it) {
+        if (*it == item) {
+            unk_18.erase(it);
+            return;
+        }
+    }
+}
+
+void LuaScript::addItem(Unk_02060598_Item* item) {
+    unk_18.push_back(item);
 }
 
 LuaScript::LuaScript() : L(0), ownsState(1), unk_10(0), unk_14(0) {

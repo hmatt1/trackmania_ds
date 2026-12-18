@@ -14,7 +14,6 @@
 
 #include "unk_02046e5c.h"
 // The 12th table (src/unk_02046e5c.h), which src/unk_0205e334.h needs, as src/unk_02079064.cpp has it.
-UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 #include "unk_0205e334.h"
 #include "unk_020065f0.h"
 #include "unk_020069b8.h"

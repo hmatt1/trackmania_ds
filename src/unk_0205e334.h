@@ -8,6 +8,20 @@
 #include <nitro.h>
 #include <vector>
 
+// The 12th table (its loader is src/unk_02069814.cpp's; its s_instance is src/unk_0205e334.cpp's 0x020f57b8).
+// src/unk_02046e5c.h (no include guard) has to be read first: every file that reads this header includes it.
+// NOTE: declared here, before the shapes' header, and instantiated by the handle's typedef: src/unk_0205e334.o has the
+//   table's vector code (0x0205f55c..) before the shapes' (ShapeMaterial's) vector code, which needs
+//   ResourceTable<CollisionMeshTable> instantiated before src/unk_0205d438.h's classes (template copies come in the
+//   order their classes are instantiated). Each file that read this header declared the table itself right before
+//   it, and src/unk_0205e334.cpp had a sizeof stand-in for the order; one declaration here gives every one of
+//   them the same object (src/unk_0206daa8.cpp reads src/unk_0205d438.h itself first, as TrimeshPrimitive's file).
+UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
+// EVIDENCE: ResourceTable<CollisionMeshTable>. Was Unk_020f57b8_Table.
+typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
+// EVIDENCE: what CollisionMeshResourceTable::get hands out (TrimeshPrimitive::mesh).
+typedef CollisionMeshResourceTable::Handle CollisionMeshHandle;
+
 #include "unk_0205d438.h"
 #include "unk_020578d4.h"
 
@@ -46,7 +60,7 @@ extern "C" ObjectPool trimeshPrimitivePool;
 //   track pieces make one per piece (createTrimesh). Was Unk_0206e6c4.
 struct TrimeshPrimitive : TrimeshShape {
     NameId<GraphicsNames> name;  // EVIDENCE: the collision mesh's name (createTrimesh's k). Was unk_50.
-    ResourceHandle<CollisionMeshTable> mesh;  // EVIDENCE: the CollisionMesh got by name. Was unk_54.
+    CollisionMeshHandle mesh;  // EVIDENCE: the CollisionMesh got by name. Was unk_54.
     TrimeshQueuedHit queuedHits[12];  // EVIDENCE: one per queued segment (intersectQueuedSegments). Was unk_58.
 
     TrimeshPrimitive(NameId<GraphicsNames> name_, u32 mask_);

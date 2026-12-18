@@ -15,7 +15,6 @@
 
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
-UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 #include "unk_0205e334.h"
 #include "unk_0203df5c.h"
 #include "unk_02042750.h"

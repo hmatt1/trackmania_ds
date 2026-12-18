@@ -12,9 +12,10 @@
 
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_02046e5c.h"
-// The 12th table (its other functions are in the objects at 0x0205e334 and 0x02069814).
-UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
-typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
+// The 12th table, CollisionMeshTable (src/unk_0205e334.h; its other functions are in the objects at 0x0205e334 and
+// 0x02069814). TrimeshPrimitive's base (src/unk_0205d438.h) before the collision world's header: read after it, the copies of NameId's
+// release come in another order.
+#include "unk_0205d438.h"
 #include "unk_0205e334.h"
 #include "unk_020df9c0.h"
 #include "unk_020f5728.h"
