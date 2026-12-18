@@ -19,6 +19,7 @@
 #include "unk_020ded30.h"
 #include "unk_020f35d0.h"
 #include "unk_020ffbe0.h"
+#include "unk_020771d0.h"
 
 #include <nitro/code32.h>
 
@@ -29,27 +30,9 @@
 struct RaceSetup;
 extern "C" RaceSetup* raceSetup;
 
-// The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
-// It is Profile (src/unk_02042600.h: Profile is SaveTables::tables[profile * 3]); the fields are read through a cast
-// (as in src/unk_02091efc.cpp).
-// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02093194_Rec.
-struct ProfileView {
-    u8 unk_00[0x23];
-    u8 menuMusic;  // See src/unk_02042600.h (Profile). Was unk_23.
-    u8 menuSounds;  // See src/unk_02042600.h (Profile). Was unk_24.
-    u8 unk_25[2];
-    u8 ambient;  // See src/unk_02042600.h (Profile). Was unk_27.
-    s32 soundMode;  // See src/unk_02042600.h (Profile). Was unk_28.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_02093194_Rec (a view) here.
 
-// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
-struct HeapControlView {
-    virtual void onModeEnter(int mode);
-    virtual void onModeLeave();
-    virtual void vf2();
-    virtual void trimHeap();
-};
-extern "C" HeapControlView* heapControl;
+// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
 // src/unk_02006600.cpp has its functions.
 struct VehicleAndTrackNames {
@@ -93,15 +76,8 @@ void raceSetupReset(RaceSetup* self);
 //   data_020e1450.
 u8 frontEndModeNotifiesHeap = 1;
 
-// The interface of GameModes's objects (src/unk_02091efc.cpp).
-struct GameMode {
-    u32 index;  // See src/unk_02091efc.cpp. Was unk_04.
-
-    GameMode(u32 index_) : index(index_) {}
-    virtual void enter() = 0;
-    virtual void leave() = 0;
-    virtual ~GameMode() {}
-};
+// The interface of GameModes's objects.
+#include "unk_02091d48.h"
 
 // EVIDENCE: mode 0 of GameModes: enter loads overlay 3 (application->switchToOverlay3, where the front end's screens
 //   are), the front end's texts (textTableLoad 1), menu sounds and states (stateMachine->loadAll(1)) and creates
@@ -120,7 +96,7 @@ FrontEndMode::FrontEndMode() : GameMode(0) {}
 void FrontEndMode::enter() {
     GraphicsManagerBase* graphicsManager_;
     SaveTables* tables;
-    ProfileView* rec;
+    Profile* rec;
     application->switchToOverlay3();
     application->unk_44 = 0;
     graphicsManager_ = graphicsManager;
@@ -144,7 +120,7 @@ void FrontEndMode::enter() {
     audioManagerLoadMenuSounds(audioManager);
     tables = saveTables;
     if (tables->unk_01) {
-        rec = (ProfileView*)tables->tables[tables->profile * 3].table;
+        rec = (Profile*)tables->tables[tables->profile * 3].table;
         audioManagerSetSoundsOn(audioManager, rec->menuSounds, 0);
         audioManagerSetMusicOn(audioManager, rec->menuMusic, 0, 1);
         audioManagerSetAmbientOn(audioManager, rec->ambient);

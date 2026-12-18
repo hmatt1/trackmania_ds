@@ -762,6 +762,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
 // EVIDENCE: the graphics manager: loads and releases models, animations, 2D maps and sprites through the resource
 //   tables (loadModel.., releaseAll..), keeps the screens' palettes and character areas, prints text (printMain)
 //   and draws the frame (drawFrame, each frame from NitroMain). Was Unk_020dd464.
+//   Its partial views, replaced by it (V3): Was Unk_ov002_0212e598_04a0.
 struct GraphicsManager : GraphicsManagerBase {
     u32 currentCamera;  // EVIDENCE: the Camera of the layer drawFrame is drawing (setupCamera's; the particles' and PVS code read its matrix). Was unk_008.
     u8 manualSort;  // EVIDENCE: G3_SwapBuffers(manualSort ? GX_SORTMODE_MANUAL : AUTO) in drawFrame; setManualSort. Was unk_00C.

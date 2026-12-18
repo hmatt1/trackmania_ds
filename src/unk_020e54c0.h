@@ -24,6 +24,7 @@ struct InputHolder {
 // EVIDENCE: the interface of the game's buttons and touch panel: its one implementation, PadTouchInput, answers each
 //   slot from PAD_Read's keys and TP_* samples (src/unk_02053314.cpp); menus, the race and the camera ask it through
 //   inputDevice. Was Unk_020e54c0.
+//   Its partial views, replaced by it (V3): Was Unk_01fffa74_Keys.
 struct Input : InputHolder<Input> {
     // EVIDENCE: PadTouchInput: (keys & arg) != 0, this frame's PAD_Read. Was vf2.
     virtual BOOL isHeld(int mask) = 0;

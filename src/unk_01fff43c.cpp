@@ -10,17 +10,14 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_020a58ac.h"
 #include "unk_0205d1ac.h"
+// PlayerManager (src/unk_027e0bb4.h) in place of a view; PlayerManager was Unk_01fff43c_Players (a view) here. Only
+// its localPlayerIndex (0x34) is read. The player itself stays LocalPlayerView below: the header's PlayerView has no
+// room for the fields this function uses.
+#include "unk_027e0bb4.h"
+#include "unk_02097eb0.h"
+#include "unk_0203df5c.h"
 
 #include <nitro/code32.h>
-
-// The players (src/unk_027e0bb4.h); only localPlayerIndex (0x34) is read here.
-// REVISIT: a view of PlayerManager (its header is not included: its PlayerView has no room for the fields
-// this function uses).
-// EVIDENCE: a view of PlayerManager (playerManager; localPlayerIndex at 0x34). Was Unk_01fff43c_Players.
-struct PlayerManagerView {
-    u8 unk_00[0x34];
-    s32 localPlayerIndex;  // See src/unk_027e0bb4.h. Was unk_34.
-};
 
 // Overlay 2's PlayerCar at the player's car (src/unk_ov002_0210bdfc.cpp; src/unk_027e0bb4.h's PlayerCarBrakingView).
 // EVIDENCE: a view of overlay 2's PlayerCar (Player::car; forwardSpeed, rpm, gear as PlayerCar's). Was Unk_01fff43c_4C.
@@ -33,12 +30,7 @@ struct PlayerCarSpeedView {
     s32 gear;  // EVIDENCE: the Gearbox's gear, copied here every frame. Was unk_288.
 };
 
-// What overlay 2's getPlayerCarMatrix returns (the car's MtxFx43); only its translation row is read.
-// EVIDENCE: a view of CameraTarget (src/unk_02097eb0.h): getPlayerCarMatrix's result, position at 0x24. Was Unk_01fff43c_Target.
-struct CameraTargetView {
-    u8 unk_00[0x24];
-    FxVec3 position;  // EVIDENCE: the matrix's row 3 (offset 0x24 of a MtxFx43). Was unk_24.
-};
+// CameraTarget (src/unk_02097eb0.h) in place of a view; CameraTarget was Unk_01fff43c_Target (a view) here.
 
 // The player, overlay 2's class with the vtable 0x0212d370 (derived from PlayerView): LocalPlayer (EVIDENCE below).
 // NOTE: only the fields this function uses; 0x00 is the vtable. Fields named as LocalPlayer's
@@ -91,17 +83,12 @@ struct CarMountedCameraView {
 };
 struct CameraManager;
 
-// A view of Application (src/unk_0203df5c.h). Was Unk_020f35e0_View.
-struct ApplicationView {
-    u8 unk_00[0x20];
-    SmallRandom random;  // EVIDENCE: see src/unk_0203df5c.h. Was unk_20.
-};
+// Application (src/unk_0203df5c.h) in place of a view; Application was Unk_020f35e0_View (a view) here.
 
 extern "C" {
 extern CarAudio* carAudio;
-extern PlayerManagerView* playerManager;
 extern CarRumble* carRumble;
-extern ApplicationView* application;
+extern Application* application;
 extern fx32 frameTime;  // the frame time
 extern CameraManager* cameraManager;
 
@@ -111,7 +98,7 @@ void carRumbleOnSkid(CarRumble* self, s32 strength);
 void _ZN11LocalPlayer13applyControlsEv(LocalPlayerView* p);
 void _ZN6Player8placeCarEPK7MtxFx43(LocalPlayerView* p, RowMtx43* m);
 void _ZN6Player6updateEi(LocalPlayerView* p, s32 frames);
-CameraTargetView* getPlayerCarMatrix(LocalPlayerView* self);
+CameraTarget* getPlayerCarMatrix(LocalPlayerView* self);
 void playerCarSetBrakeLights(PlayerCarSpeedView* car, BOOL on);
 void playerCarSetReverseLights(PlayerCarSpeedView* car, BOOL on);
 void carAudioUpdateSkids(CarAudio* self, BOOL sliding, BOOL onTarmac, BOOL offTarmac);
@@ -160,7 +147,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 frames) {
     self->justPlaced = 0;
     PlayerCarSpeedView* car = self->car;
     CarAudio* audio = carAudioGetInstance();
-    PlayerManagerView* players = playerManager;
+    PlayerManager* players = playerManager;
     _ZN11LocalPlayer13applyControlsEv(self);
     _ZN6Player8placeCarEPK7MtxFx43(self, &self->physics->matrix);
     Gearbox* gearbox = self->physics->gearbox;
@@ -188,7 +175,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 frames) {
             self->maxSpeed = self->speed;
         }
         if (self->physics->atBounds && self->physics->speedMagnitude > 0x2000 && self->collisionSoundDelay <= 0) {
-            if (Unk_01fff43c_distance(Unk_01fff43c_pos(self), getPlayerCarMatrix(self)->position) > 50) {
+            if (Unk_01fff43c_distance(Unk_01fff43c_pos(self), V3(getPlayerCarMatrix(self)->position)) > 50) {
                 carRumbleOnImpact(Unk_020a79ac_getInstance(), 0x14000);
                 carAudioPlayBoundsHit(audio);
                 self->collisionSoundDelay = 0x800;

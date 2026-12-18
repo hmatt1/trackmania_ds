@@ -28,6 +28,7 @@ UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 #include "unk_020935ac.h"
 
 #include "unk_0204c114_impl.h"
+#include "unk_020771d0.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -59,13 +60,7 @@ struct GameModes {
     void leaveMode(int mode);
 };
 
-// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
-struct HeapControlView {
-    virtual void onModeEnter(int mode);
-    virtual void onModeLeave();
-    virtual void vf2();
-    virtual void trimHeap();
-};
+// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
 struct RaceTrack {
     u8 unk_0000[0x5c];
@@ -113,7 +108,6 @@ struct TrackFileName : std::string {};
 extern "C" {
 extern RaceSetup* raceSetup;
 extern GameModes* gameModes;
-extern HeapControlView* heapControl;
 extern RaceTrack* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern TrackLoader* trackLoader;

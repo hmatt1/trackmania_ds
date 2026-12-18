@@ -26,6 +26,7 @@ struct BootState : GameState {
 //   the current one and the one chosen next, and switches between them: updateCurrent (0x02042954) runs once per
 //   elapsed frame from the main loop (Application::runFrames), calls current->leave(next), next->enter(previous), then
 //   current->update(frames). Was Unk_02042aa4.
+//   Its partial views, replaced by it (V3): Was Unk_ov002_0212e598_3634.
 struct StateMachine {
     StateMachine();
     virtual ~StateMachine();

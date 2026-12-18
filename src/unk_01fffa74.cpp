@@ -14,11 +14,15 @@
 #include "unk_020f35d0.h"
 #include "unk_020ffc44.h"
 #include "unk_020ffc58.h"
+#include "unk_02097eb0.h"
+#include "unk_020e54c0.h"
 
 #include <nitro/code32.h>
 
 // The object at the race object's unk_58 (src/unk_02006588.h's RaceState); only what is used here.
 // EVIDENCE: a view of RaceState (raceTrack->state; canRestart, checkpointsPassed). Was Unk_01fffa74_58.
+// NOTE: kept as a view: with RaceState itself the call to its inline canRestart puts a copy of it
+//   (_ZN9RaceState10canRestartEv) in this object; the link drops it (ROM the same), but the object differs (V3).
 struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
@@ -91,22 +95,9 @@ struct PlayerManagerView {
     s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp (PlayerManager). Was unk_34.
 };
 
-// The buttons (src/unk_020e54c0.h's Input); isPressed (vf4) says whether a button was pressed.
-// EVIDENCE: a view of Input (inputDevice; isHeld/isPressed slots). Was Unk_01fffa74_Keys.
-struct InputView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual BOOL isHeld(int arg);
-    virtual void ignoreUntilReleased(int arg);
-    virtual BOOL isPressed(int arg);
-};
+// Input (src/unk_020e54c0.h) in place of a view; Input was Unk_01fffa74_Keys (a view) here.
 
-// What overlay 2's 0x021108fc returns; only its position is used.
-// EVIDENCE: a view of CameraTarget (src/unk_02097eb0.h): getPlayerCarMatrix's result, position at 0x24. Was Unk_01fffa74_Target.
-struct CameraTargetView {
-    u8 unk_00[0x24];
-    VecFx32 position;  // EVIDENCE: the matrix's row 3 (offset 0x24 of a MtxFx43), raceTrackUpdate's car position. Was unk_24.
-};
+// CameraTarget (src/unk_02097eb0.h) in place of a view; CameraTarget was Unk_01fffa74_Target (a view) here.
 
 struct RetriesPanel {
     u8 unk_00[0x30];
@@ -137,7 +128,7 @@ struct PlayerCarList {
 struct PadInput;
 
 extern "C" {
-extern InputView* inputDevice;
+extern Input* inputDevice;
 extern PlayerManagerView* playerManager;
 extern void* cameraManager;
 extern RaceHudView* raceHud;
@@ -158,10 +149,10 @@ void trackPieceSetCollision(void* self, int collisionEnabled);
 void raceTrackRestart(RaceTrack* self, BOOL toStart);
 void carAudioPlayHorn(CarAudio* self);
 void playerManagerUpdateAll(PlayerManagerView* self, int frames);
-CameraTargetView* getPlayerCarMatrix(PlayerView* self);
+CameraTarget* getPlayerCarMatrix(PlayerView* self);
 void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
 void triggerListUpdate(void* self);
-void cameraManagerUpdate(void* self, CameraTargetView* target, VecFx32* vel, s32 flag);
+void cameraManagerUpdate(void* self, CameraTarget* target, VecFx32* vel, s32 flag);
 void trackSceneUpdate(void* p);
 void particleManagerUpdate(void* p);
 void raceHudUpdate(RaceHudView* self, int frames);
@@ -211,7 +202,7 @@ extern "C" void updateRace(RaceTrack* self, int frames) {
         return;
     }
     s32 idx = self->followedPlayer;
-    InputView* keys = inputDevice;
+    Input* keys = inputDevice;
     PlayerManagerView* players = playerManager;
     if (idx < 0) {
         idx = players->localPlayerIndex;

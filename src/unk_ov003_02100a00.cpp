@@ -21,13 +21,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The object in the save tables' entry 3 * profile: Profile (src/unk_02042600.h); only its name (0x2d, what
-// nameEntryScreenSetName takes) is used here.
-// EVIDENCE: a view of Profile (name at 0x2d). Was Unk_ov003_02100bfc_Profile.
-struct ProfileView {
-    u8 unk_00[0x2d];
-    char name[1];  // See src/unk_02042600.h (Profile). Was unk_2D.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_ov003_02100bfc_Profile (a view) here.
 
 struct UiSpriteTable;
 extern "C" {
@@ -66,7 +60,7 @@ void ProfileMenuScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
     if (nextState == 8) {
         SaveTables* saveTables_ = saveTables;
-        nameEntryScreenSetName(((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->name);
+        nameEntryScreenSetName(((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->name);
     }
 }
 

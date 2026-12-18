@@ -23,6 +23,7 @@
 #include "unk_020ffbe0.h"
 #include "unk_020ffc58.h"
 #include "unk_ov002_0212e5c0.h"
+#include "unk_02097eb0.h"
 
 #include <nitro/code32.h>
 
@@ -39,18 +40,13 @@ extern "C" {
 void MTX_Identity43_(MtxFx43* pDst);
 }
 
-// A player's transform: two direction vectors and the position.
-// EVIDENCE: a view of CameraTarget (src/unk_02097eb0.h): what getPlayerCarMatrix (0x021108fc) returns. Was Unk_ov002_021108fc.
-struct CameraTargetView {
-    u8 unk_00[0xc];
-    VecFx32 row1;  // EVIDENCE: the matrix's row 1 (offset 0xC of a MtxFx43; RowMtx43::row1). Was unk_0C.
-    VecFx32 row2;  // EVIDENCE: the matrix's row 2 (offset 0x18; RowMtx43::row2). Was unk_18.
-    VecFx32 position;  // EVIDENCE: the matrix's row 3 (offset 0x24), the car's position. Was unk_24.
-};
+// CameraTarget (src/unk_02097eb0.h) in place of a view; CameraTarget was Unk_ov002_021108fc (a view) here.
 
 #include "unk_027e0bb4.h"
 
-// REVISIT: src/unk_020b1454.h has the class; only its member is declared here (that header's includes are big).
+// REVISIT: src/unk_020b1454.h has the class; only its member is declared here. Tried (V3, 2026-12-17): including
+// that header adds two 2-byte 0xffff .data items and a vblank_count$N to the object (from its includes), which
+// reshuffles the file's data and the ROM no longer matches.
 struct HudMessages {
     void showMessage(const char* text, u8 flag, s32 frames);
 };
@@ -58,7 +54,7 @@ struct HudMessages {
 extern "C" {
 
 void networkPlayerReceiveState(PlayerView* self, void* pos);
-CameraTargetView* getPlayerCarMatrix(PlayerView* self);
+CameraTarget* getPlayerCarMatrix(PlayerView* self);
 void networkPlayerUpdate(PlayerView* self, u32 unused);
 void networkPlayerPark(PlayerView* self);
 void raceSetupSetPlayerCar(RaceSetup* self, u32 playerIndex, s32 environment, u32 carModel);
@@ -296,8 +292,8 @@ void NetworkGame::sendStates(u32 frames) {
     } else {
         PlayerStateMessage msg;
         PlayerView* local = playerManagerGetLocalPlayer(players);
-        const VecFx32& forward = getPlayerCarMatrix(local)->row2;
-        const VecFx32& up = getPlayerCarMatrix(local)->row1;
+        const VecFx32& forward = getPlayerCarMatrix(local)->forward;
+        const VecFx32& up = getPlayerCarMatrix(local)->up;
         msg.state.directions.unk_00 = (up.x & 0xffff) | ((up.y & 0xffff) << 16);
         msg.state.directions.unk_04 = (up.z & 0xffff) | ((forward.x & 0xffff) << 16);
         msg.state.directions.unk_08 = (forward.y & 0xffff) | ((forward.z & 0xffff) << 16);
@@ -365,8 +361,8 @@ void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* player) {
     if (!first && !clear) {
         return;
     }
-    forward = &getPlayerCarMatrix(player)->row2;
-    up = &getPlayerCarMatrix(player)->row1;
+    forward = &getPlayerCarMatrix(player)->forward;
+    up = &getPlayerCarMatrix(player)->up;
     playerStates[playerIndex].directions.unk_00 = (up->x & 0xffff) | ((up->y & 0xffff) << 16);
     playerStates[playerIndex].directions.unk_04 = (up->z & 0xffff) | ((forward->x & 0xffff) << 16);
     playerStates[playerIndex].directions.unk_08 = (forward->y & 0xffff) | ((forward->z & 0xffff) << 16);

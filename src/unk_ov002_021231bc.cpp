@@ -10,11 +10,9 @@
 #include "unk_020065f0.h"
 #include "unk_0203df5c.h"
 #include "unk_020578d4.h"
+#include "unk_02077390.h"
 
-// EVIDENCE: a view of a ParticleSystem (see src/unk_ov002_021236e0.cpp). Was Unk_ov002_021236e0_Sim.
-struct ParticleSystemView : virtual RefCounted {
-    u8 unk_04[0x28];
-};
+// ParticleSystem (src/unk_02077390.h) in place of a view; ParticleSystem was Unk_ov002_021236e0_Sim (a view) here.
 
 // EVIDENCE: ParticleEntry::visual: the layer element drawing a particle system, moved to the camera. Was Unk_ov002_021231bc_Visual.
 struct ParticleVisual : Visual {
@@ -26,7 +24,7 @@ struct ParticleVisual : Visual {
 //   steps the one and moves the other; the destructor removes the element from the layer). Was
 //   Unk_ov002_0212e670_Elem.
 struct ParticleEntry {
-    RefPtr<ParticleSystemView> sim;  // EVIDENCE: passed to particleSimUpdate each frame. Was unk_00.
+    RefPtr<ParticleSystem> sim;  // EVIDENCE: passed to particleSimUpdate each frame. Was unk_00.
     RefPtr<ParticleVisual> visual;  // EVIDENCE: the layer element, moved to the camera; removeVisual'd at the end. Was unk_04.
 };
 
@@ -47,7 +45,7 @@ struct ParticleManager {
 // EVIDENCE: the ParticleManager, created by the race's load (src/unk_02091efc.cpp). Was data_ov002_0212e670.
 ParticleManager* particleManager;
 
-extern "C" void particleSimUpdate(ParticleSystemView* sim, const VecFx32* camPos);
+extern "C" void particleSimUpdate(ParticleSystem* sim, const VecFx32* camPos);
 
 ParticleManager::ParticleManager() {
     entries.reserve(2);

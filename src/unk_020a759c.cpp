@@ -8,12 +8,7 @@
 #include "unk_02042600.h"
 #include "unk_02091cd0.h"
 
-// The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
-// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_020a759c_Rec.
-struct ProfileView {
-    u8 unk_00[0xf];
-    u8 rumble;  // See src/unk_02042600.h (Profile). Was unk_0F.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020a759c_Rec (a view) here.
 
 // EVIDENCE: the car's rumbles: the car physics asks for one on the rumble surface (carRumbleOnRumbleStrip), when
 //   braking (carRumbleOnBrake), when skidding fast (carRumbleOnSkid) and on hitting the bounds (carRumbleOnImpact);
@@ -181,7 +176,7 @@ void carRumbleDisable(CarRumble* self) {
 //   func_020a759c.
 void carRumbleApplyOption(CarRumble* self) {
     SaveTables* saveTables_ = saveTables;
-    if (((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->rumble != 0) {
+    if (((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->rumble != 0) {
         self->disabled = 0;
     }
 }

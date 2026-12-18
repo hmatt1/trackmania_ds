@@ -10,23 +10,12 @@
 #include "unk_02042750.h"
 #include "unk_02042aa4.h"
 #include "unk_0203df5c.h"
+#include "unk_0207a998.h"
 #include "unk_020935ac.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
-
-// The console's owner settings (src/unk_0207a998.cpp).
-struct OwnerInfoBase {
-    virtual ~OwnerInfoBase();
-    virtual u32 getLanguage() = 0;
-    virtual void setLanguage(u32 language) = 0;
-    virtual u16* getNickname() = 0;
-    virtual u8* getNicknameChars() = 0;
-    virtual void getDate(u32* year, u32* month, u32* day) = 0;
-    virtual void getTime(u32* hour, u32* minute, u32* second) = 0;
-};
-extern OwnerInfoBase* ownerInfo;
 
 // src/unk_0209342c.cpp has the class (and the fields' EVIDENCE).
 struct ModeSwitchState : GameState {

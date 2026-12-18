@@ -10,27 +10,8 @@
 // reverse of their order here, then the copies of the inline functions its vtables need.
 #include <nitro.h>
 
-struct OwnerInfoBase;
-extern OwnerInfoBase* ownerInfo;
-
-// REVISIT: a class template only as src/unk_0205cc9c.cpp's base is one (for the order of its destructor copies).
-// EVIDENCE: its constructor points ownerInfo at the object, its destructor clears it. Was Unk_020e0cec_T.
-template <class T>
-struct OwnerInfoHolder {
-    OwnerInfoHolder() { ownerInfo = (T*)this; }
-    virtual ~OwnerInfoHolder() { ownerInfo = 0; }
-};
-
-// EVIDENCE: OwnerInfo's interface (all slots pure); ownerInfo points at the object through it. Was Unk_020f3630.
-struct OwnerInfoBase : OwnerInfoHolder<OwnerInfoBase> {
-    virtual u32 getLanguage() = 0;  // EVIDENCE: see OwnerInfo. Was vf2.
-    virtual void setLanguage(u32 language) = 0;  // EVIDENCE: see OwnerInfo. Was vf3.
-    virtual u16* getNickname() = 0;  // EVIDENCE: see OwnerInfo. Was vf4.
-    virtual u8* getNicknameChars() = 0;  // EVIDENCE: see OwnerInfo. Was vf5.
-    virtual void getDate(u32* year, u32* month, u32* day) = 0;  // EVIDENCE: see OwnerInfo. Was vf6.
-    virtual void getTime(u32* hour, u32* minute, u32* second) = 0;  // EVIDENCE: see OwnerInfo. Was vf7.
-    virtual void toUpperCase(u8* str) = 0;  // EVIDENCE: see OwnerInfo. Was vf8.
-};
+// OwnerInfoHolder and OwnerInfoBase (the interface).
+#include "unk_0207a998.h"
 
 // EVIDENCE: the console's owner settings: the constructor reads OS_GetOwnerInfo's language and nickname; the
 //   date and time come from RTC_GetDate/RTC_GetTime. Was Unk_020e0c94.

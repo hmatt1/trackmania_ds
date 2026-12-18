@@ -60,6 +60,7 @@ struct PuzzleProgressionEntry {
 //   "config/SkinShop"; the shop list (src/unk_ov003_02117fd0.cpp vf28) shows each as an item (name, "%dc" price,
 //   0x98 "already owned" when owned) and the purchase screen (src/unk_ov003_021196dc.cpp) takes the price from the
 //   coppers and clears its ShopLocks flag. Were Unk_020ffd2c_Block, Unk_020ffd2c_Track, Unk_020ffd2c_Skin.
+//   Its partial views, replaced by it (V3): Was Unk_020bce94_Rec.
 struct BlockShopEntry {
     s16 price;  // EVIDENCE: price: the shop's price ("%dc"), taken from the coppers on purchase. Was unk_00.
     u8 unk_02;   // NOTE: the entry's value 3; not read here.
@@ -341,6 +342,9 @@ struct SavedTracks {
 //   [profile * 3]): the profile's name (the profile select's item text, "ProfileNameButton"), whether the slot is in
 //   use ("ProfileSelectNewSlot" when not), its language, the control, display and sound options' choices, the hot
 //   seat players' names and the car skin per environment (VehicleSelectScreen). Was Unk_020b00a4.
+//   Its partial views, replaced by it (V3): Was Unk_02092458_Rec, Unk_02093194_Rec, Unk_020942c0_Rec, Unk_020957d4_Rec,
+//   Unk_02098704_Rec, Unk_020a759c_Rec, Unk_020bdbf0_Names, Unk_ov003_02100bfc_Profile, Unk_ov003_02106e70_Profile,
+//   Unk_ov003_0211c938_Profile, Unk_ov002_0210bddc_SaveEntry.
 struct Profile : SaveTable {
     Profile();
     virtual ~Profile();
@@ -370,7 +374,9 @@ struct Profile : SaveTable {
     s32 cameras[3];
     u8 unk_20;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[0].
     u8 unk_21;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[1].
-    // EVIDENCE: DisplayOptionsScreen's "OpponentNamesOn" (choice 0) when 1 (profileSetShowOpponentNames). Was unk_20[2].
+    // EVIDENCE: DisplayOptionsScreen's "OpponentNamesOn" (choice 0) when 1 (profileSetShowOpponentNames); in a network
+    //   race PlayerCar makes the other players' name texts only while it is set (src/unk_ov002_0210bdfc.cpp). Was
+    //   unk_20[2].
     u8 showOpponentNames;
     // EVIDENCE: FrontEndMode::enter and the state 3 entered from 0x55 turn the music on or off by it
     //   (audioManagerSetMusicOn). Was unk_20[3] (unk_23 in the partial views).
@@ -407,7 +413,8 @@ struct Profile : SaveTable {
     s32 carSkins[3];
     // EVIDENCE: the next race's time of day (RaceSetup::timeOfDay): raceSetupSetRace and the hot seat setup take it
     //   and move it on, 0..2. Was unk_A4.
-    s32 nextTimeOfDay;
+    //   u32: both wrap it with an unsigned compare (> 2), src/unk_02093890.cpp's needs the type.
+    u32 nextTimeOfDay;
 };
 // The third save table (src/unk_020cb8b8.cpp). The 15-entry tables are indexed a * 3 + b (a < 5, b < 3), the 90-entry
 // ones b * 15 + a * 5 + c; "mode" arguments go through one mapping to 0..4 (src/unk_020cb8b8.cpp).
@@ -532,6 +539,7 @@ struct SaveTableEntry {
 //   saves (save), loads (load) and erases (erase) them on the object behind cardBackup; the save screen
 //   (src/unk_0209763c.cpp, "savescreen") calls load for job 0, save for 1 and 2 ("Saving"), erase for 3
 //   ("Deleting"), canReadStorage for 4. Was Unk_02042600 (global data_020f361c, now saveTables).
+//   Its partial views, replaced by it (V3): Was Unk_ov002_0210bddc_Save.
 struct SaveTables {
     u8 unk_00;
     u8 unk_01;

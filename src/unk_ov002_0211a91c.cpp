@@ -26,6 +26,7 @@
 #include "unk_020ffbe0.h"
 #include "unk_020ffc58.h"
 #include "unk_027e0bb4.h"
+#include "unk_02006588.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -194,17 +195,14 @@ struct HudBacking : ParticleSystem {
     void setSingleDigitLaps(BOOL single);
 };
 
+// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+
 // Overlay 2's race object (raceTrack); only what this file uses.
-// EVIDENCE: a view of RaceState (lapsLeft at 0x1c). Was Unk_ov002_0212e598_58.
-struct RaceStateView {
-    u8 unk_00[0x1c];
-    s32 lapsLeft;  // See src/unk_02006588.h (RaceState). Was unk_1C.
-};
 
 struct RaceTrack {
     u32 detailRangeSq;  // See src/unk_ov002_021134b8.cpp. Was unk_00.
     TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
-    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
     u8 unk_5C[0x24ac - 0x5c];
     s32 lapCount;  // the laps; see src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };

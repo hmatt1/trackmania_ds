@@ -7,36 +7,23 @@
 #include <nitro.h>
 #include <vector>
 
-// The interface, as far as this file calls it.
-// EVIDENCE: what GameModes holds: one per mode, by number (0 FrontEndMode, 1 InGameMode, 2 Unk_0209d574);
-//   ModeSwitchState enters one and leaves another. Was Unk_02091eb0_Elem.
-// EVIDENCE (slots): enter is what enterMode calls (each mode loads its overlay, singletons and sounds there), leave
-//   what leaveMode calls (each deletes them). Were vf0, vf1.
-struct GameMode {
-    virtual void enter() = 0;
-    virtual void leave() = 0;
-};
+// The interface of the modes (GameMode).
+#include "unk_02091d48.h"
 
 // See src/unk_02092e38.cpp.
 struct FrontEndMode : GameMode {
-    u32 index;  // See src/unk_02091efc.cpp. Was unk_04. (8 bytes in all)
-
     FrontEndMode();
     virtual void enter();
     virtual void leave();
 };
 
 struct InGameMode : GameMode {
-    u32 index;  // See src/unk_02091efc.cpp. Was unk_04. (8 bytes in all)
-
     InGameMode();
     virtual void enter();
     virtual void leave();
 };
 
 struct Unk_0209d574 : GameMode {
-    u32 index;  // See src/unk_02091efc.cpp. Was unk_04. (8 bytes in all)
-
     Unk_0209d574();
     virtual void enter();
     virtual void leave();

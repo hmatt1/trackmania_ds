@@ -24,6 +24,9 @@
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
+// The lists 0x81..0x83 (overlay 3's 0x02118bf0, 0x02118df8, 0x02119000): their base's updateSkinView (shows the
+// skin asked for and turns the camera) is the one function of it this unit calls.
+#include "unk_ov003_0211e1b0.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -46,14 +49,6 @@ struct BackgroundFader {
 // The lists 0x7e..0x80 (src/unk_020cf7e8.cpp): only the function this unit calls (rebuilds the list).
 struct ShopBlockListScreen {
     void updateBlockModel();
-};
-
-// The lists 0x81..0x83 (overlay 3's 0x02118bf0, 0x02118df8, 0x02119000): their base's function this unit calls
-// (shows the skin asked for and turns the camera, src/unk_ov003_0211d3f4.cpp).
-// REVISIT: only that function; the class is src/unk_ov003_0211e1b0.h, not included here (it would bring <string> and
-// <vector> into this unit).
-struct ShopSkinListScreen {
-    void updateSkinView();
 };
 
 extern "C" {

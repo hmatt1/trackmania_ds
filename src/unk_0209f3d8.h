@@ -22,6 +22,7 @@
 //   setCheckpointTime(checkpoint, lap, time) / getCheckpointTime(checkpoint, lap): word lap * checkpointCount +
 //   checkpoint of checkpointTimes (the finish line counts in the lap before); localPlayerPassCheckpoint stores the race
 //   clock there. (Each method's old name is on its declaration below.)
+//   Its partial views, replaced by it (V3): Was Unk_027e0bb4_D4.
 struct CarRecording : RefCounted {
     u32 frame;  // EVIDENCE: frames done, stepFrame counts it. Was unk_08.
     u32 unk_0C;  // NOTE: cleared with frame (constructor, rewind, begin: unk_0C = 0; frame = unk_0C); nothing reads it

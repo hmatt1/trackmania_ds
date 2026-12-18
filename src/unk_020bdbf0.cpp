@@ -23,25 +23,20 @@
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"
 #include "unk_020b7f00.h"
+#include "unk_02006588.h"
+#include "unk_02097eb0.h"
 
 #include <algorithm>
 #include <vector>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// EVIDENCE: a view of RaceState (raceTrack->state; slot 4 is GameState::update). Was Unk_ov002_0212e598_58.
-struct RaceStateView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void update(int arg);  // See src/unk_02042750.h (GameState::update). Was vf4.
-};
+// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 struct RaceTrack {
     u8 unk_0000[4];
     TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
-    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
     s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };
@@ -72,25 +67,9 @@ struct TrackEditorView {
     u8 endTestDrive;  // See src/unk_020986dc.cpp. Was unk_E6.
 };
 
-// What a save record's object (saveTables's) keeps at 0x38: names of 11 characters.
-// EVIDENCE: a view of Profile (hotSeatNames at 0x38). Was Unk_020bdbf0_Names.
-struct ProfileView {
-    u8 unk_00[0x38];
-    char hotSeatNames[1][11];  // See src/unk_02042600.h (Profile). Was unk_38.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020bdbf0_Names (a view) here.
 
-// What cameraManager points to (overlay 2's); 0x0211dc34 gives one of its parts.
-// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; its slot reset 6, the rest left as slot
-//   numbers). Was Unk_027e0bac_Part.
-struct CameraControllerView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void reset();
-};
+// CameraController (src/unk_02097eb0.h) in place of a view; CameraController was Unk_027e0bac_Part (a view) here.
 
 struct CameraManager {
     u8 unk_00[0x28];
@@ -105,7 +84,7 @@ extern CameraManager* cameraManager;
 
 u32 isPlatformModeOpen(Progression* self);
 void playerManagerStartAll(PlayerManager* self);
-CameraControllerView* cameraManagerGetCamera(CameraManager* self, int kind);
+CameraController* cameraManagerGetCamera(CameraManager* self, int kind);
 
 void updateRace(RaceTrack* self, int frames);
 
@@ -1273,7 +1252,7 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
         if (winner == -1) {
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
         } else {
-            ProfileView* n = (ProfileView*)saveTables->tables[saveTables->profile * 3].table;
+            Profile* n = (Profile*)saveTables->tables[saveTables->profile * 3].table;
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->hotSeatNames[winner]);
         }
         BOOL big = getTextWidth(getFont(uiFactory, 2).ptr, buf) > 0xf2000;

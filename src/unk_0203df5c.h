@@ -90,6 +90,7 @@ struct ApplicationBase {
 //   start once (loads overlays 1 and 3, reserves the tag tables, creates the game's singletons, reads the region from
 //   "raw:sku.bin", sets the first state) and its runFrames once a frame with the frames elapsed (runs stateMachine's
 //   current state that often). Was Unk_020f35e0.
+//   Its partial views, replaced by it (V3): Was Unk_020f35e0_View.
 struct Application : ApplicationBase {
     // EVIDENCE: getLayer(0); setLayers sets it (by default a new Layer with the shared Camera). Was unk_04.
     RefPtr<Layer> layer0;

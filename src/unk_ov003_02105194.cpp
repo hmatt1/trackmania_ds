@@ -32,12 +32,7 @@ struct SoundEffectNames {
     SoundEffectNames();
 };
 
-// A Profile (src/unk_02042600.h; saveTables's entries 3 * profile), only its name (as src/unk_ov003_02100a00.cpp has it).
-// EVIDENCE: a view of Profile (name at 0x2d). Was Unk_ov003_02106e70_Profile.
-struct ProfileView {
-    u8 unk_00[0x2d];
-    char name[11];  // See src/unk_02042600.h (Profile). Was unk_2D.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_ov003_02106e70_Profile (a view) here.
 
 struct UiSpriteTable;
 extern "C" {
@@ -115,7 +110,7 @@ static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
 // The player's name.
 static inline char* Unk_ov003_02105194_name() {
     SaveTables* saveTables_ = saveTables;
-    return ((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->name;
+    return ((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->name;
 }
 
 MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), shownOpponent(-1), opponentCount(0) {}

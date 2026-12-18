@@ -11,20 +11,13 @@
 #include "unk_0203df5c.h"
 #include "unk_02046e5c.h"
 #include "unk_020f35d0.h"
+#include "unk_020771d0.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// HeapControl's interface (heapControl), as src/unk_02091efc.cpp declares it.
-// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
-struct HeapControlView {
-    virtual void onModeEnter(int mode);
-    virtual void onModeLeave();
-    virtual void vf2();
-    virtual void trimHeap();
-};
-extern "C" HeapControlView* heapControl;
+// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
 extern "C" {
 void audioManagerUnloadSounds(AudioManager* self);
@@ -41,17 +34,8 @@ void audioManagerLoadEditorSounds(AudioManager* self);
 //   (1). Was data_020e1c24.
 u8 gameMode2NotifiesHeap = 1;
 
-// The interface of GameModes's objects, as src/unk_02091efc.cpp declares it (its vtable and destructor copies
-// are that object's, the first in link order).
-// REVISIT: a shared header for the interface and its three classes would replace the partial declarations.
-struct GameMode {
-    u32 index;  // See src/unk_02091efc.cpp. Was unk_04.
-
-    GameMode(u32 index_) : index(index_) {}
-    virtual void enter() = 0;
-    virtual void leave() = 0;
-    virtual ~GameMode() {}
-};
+// The interface of GameModes's objects.
+#include "unk_02091d48.h"
 
 // NOTE: mode 2 of GameModes; enter loads the editor's sounds (audioManagerLoadEditorSounds) and sets the graphics
 //   manager up, loading no overlay; but no switchMode / saveScreenStart call found passes mode 2 (the track editor,

@@ -27,6 +27,7 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 #include "unk_02077390.h"
 #include "unk_020ffc58.h"
 #include "unk_0203ff90.h"
+#include "unk_02042600.h"
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
 
@@ -89,31 +90,14 @@ struct PlayerManager {
 struct RaceTrack;
 struct TrackScene;
 
-// EVIDENCE: a view of Profile (saveTables' entry 3 * profile). Was Unk_ov002_0210bddc_SaveEntry.
-struct ProfileView {
-    u8 unk_00[0x22];
-    u8 unk_22;
-};
-
-// EVIDENCE: a view of SaveTables (saveTables; the current profile at 0x02, the tables at 0x04). Was Unk_ov002_0210bddc_Save.
-struct SaveTablesView {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    struct {
-        ProfileView* unk_00;
-        u32 unk_04;
-        u32 unk_08;
-        u32 unk_0C;
-    } unk_04[10];
-};
+// saveTables and the current Profile (src/unk_02042600.h) in place of views: SaveTables was Unk_ov002_0210bddc_Save
+// (a view) here, Profile was Unk_ov002_0210bddc_SaveEntry (a view).
 
 extern "C" {
 extern VehicleConfig* vehicleConfig;
 extern PlayerManager* playerManager;
 extern TrackScene* trackScene;
 extern RaceTrack* raceTrack;
-extern SaveTablesView* saveTables;
 extern ObjectPool visualShaderPool;
 
 const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
@@ -642,9 +626,9 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
     }
 
     NetworkGame* net = networkGame;
-    SaveTablesView* save = saveTables;
-    ProfileView* entry = save->unk_04[save->unk_02 * 3].unk_00;
-    if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player_) &&
+    SaveTables* save = saveTables;
+    Profile* entry = (Profile*)save->tables[save->profile * 3].table;
+    if (net->inNetworkGame && entry->showOpponentNames && net->getLocalPlayer() != playerId(player_) &&
         (net->racePlayerMask & (1 << playerId(player_)))) {
         nameText = new PlayerNameText((const u8*)net->getPlayerName(((PlayerView*)player_)->index), 0x3e - ((PlayerView*)player_)->index);
         nameTextVisual = new VisualParticle();

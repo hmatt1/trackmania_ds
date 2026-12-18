@@ -45,6 +45,8 @@ struct NetworkPlayer : PlayerView {
 };
 
 // EVIDENCE: a view of RaceState (slot 12 onStart). Was Unk_ov002_0212e598_58.
+// NOTE: kept as a view: with RaceState itself the call to its inline onStart puts a copy of it
+//   (_ZN9RaceState7onStartEv) in this object; the link drops it (ROM the same), but the object differs (V3).
 struct RaceStateView {
     virtual void vf0();
     virtual void vf1();

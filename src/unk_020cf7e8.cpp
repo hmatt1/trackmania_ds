@@ -50,21 +50,13 @@ struct BackgroundFader {
     u8 unk_34[0x38 - 0x34];
 };
 
-// What getBlockShopEntry returns (four numbers in thousandths of a unit).
-// EVIDENCE: a view of BlockShopEntry (src/unk_02042600.h; what getBlockShopEntry returns, its four numbers at 0x0c). Was Unk_020bce94_Rec.
-struct BlockShopEntryView {
-    u8 unk_00[0x0C];
-    s32 modelScale;  // See src/unk_02042600.h. Was unk_0C.
-    s32 offsetZ;  // See src/unk_02042600.h. Was unk_10.
-    s32 offsetY;  // See src/unk_02042600.h. Was unk_14.
-    s32 offsetX;  // See src/unk_02042600.h. Was unk_18.
-};
+// BlockShopEntry (src/unk_02042600.h) in place of a view; BlockShopEntry was Unk_020bce94_Rec (a view) here.
 
 extern "C" {
 extern BackgroundFader* backgroundFader;
 
 const char* getEnvironmentShortNameOf(s32 environment);
-BlockShopEntryView* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex);
+BlockShopEntry* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex);
 void audioManagerUpdate(AudioManager* p);
 void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 
@@ -284,7 +276,7 @@ void ShopBlockListScreen::loadBlockModel(int id) {
     }
     graphicsManager_->releaseAllModels();
     const char* name = getEnvironmentShortNameOf(environment);
-    BlockShopEntryView* blockShopEntry = getBlockShopEntry(progression, environment, selected);
+    BlockShopEntry* blockShopEntry = getBlockShopEntry(progression, environment, selected);
     modelScale = (int)((double)(blockShopEntry->modelScale << 12) + 0.5) / 1000;
     offsetZ = (int)((double)(blockShopEntry->offsetZ << 12) + 0.5) / 1000;
     offsetX = (int)((double)(blockShopEntry->offsetX << 12) + 0.5) / 1000;

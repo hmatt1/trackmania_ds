@@ -26,19 +26,12 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// EVIDENCE: a view of RaceState (raceTrack->state; slot 4 is GameState::update). Was Unk_ov002_0212e598_58.
-struct RaceStateView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void update(int arg);  // See src/unk_02042750.h (GameState::update). Was vf4.
-};
+// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 // Overlay 2's object at raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
     s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
 };

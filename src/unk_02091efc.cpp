@@ -20,6 +20,7 @@
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"
 #include "unk_ov002_02110e00.h"
+#include "unk_020771d0.h"
 
 #include <nitro/code32.h>
 
@@ -45,28 +46,9 @@ struct RaceSetup {
 
 extern "C" RaceSetup* raceSetup;
 
-// The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
-// It is Profile (src/unk_02042600.h: Profile is SaveTables::tables[profile * 3]); the fields are read through a cast.
-// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02092458_Rec.
-struct ProfileView {
-    u8 unk_00[0xf];
-    u8 rumble;  // See src/unk_02042600.h (Profile). Was unk_0F.
-    u8 mainOnTop;  // See src/unk_02042600.h (Profile). Was unk_10.
-    u8 unk_11[0x14];
-    u8 raceMusic;  // See src/unk_02042600.h (Profile). Was unk_25.
-    u8 raceSounds;  // See src/unk_02042600.h (Profile). Was unk_26.
-    u8 ambient;  // See src/unk_02042600.h (Profile). Was unk_27.
-    s32 soundMode;  // See src/unk_02042600.h (Profile). Was unk_28.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_02092458_Rec (a view) here.
 
-// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
-struct HeapControlView {
-    virtual void onModeEnter(int mode);
-    virtual void onModeLeave();
-    virtual void vf2();
-    virtual void trimHeap();
-};
-extern "C" HeapControlView* heapControl;
+// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
 // The collision world's interface (src/unk_0205e334.h); only its slot 15 is called here.
 struct CollisionWorldBase {
@@ -190,6 +172,7 @@ struct GhostPlayerView : Player {
 
 // EVIDENCE: a view of Gearbox (src/unk_020a58ac.h): the local player's CarPhysics::gearbox (the word at 0x308 of the
 //   object at the player's 0xb4). Was Unk_02092458_308.
+// NOTE: kept as a view: src/unk_020a58ac.h (with gearCount added) puts a vblank_count$N in this object (V3).
 struct GearboxView {
     u8 unk_00[0x10];
     u8 automatic;  // See src/unk_020a58ac.h (Gearbox). Was unk_10.
@@ -249,19 +232,9 @@ static inline void clearPieces(TrackPieceCatalog* self) {
 //   data_020e13c0.
 u8 inGameModeNotifiesHeap = 1;
 
-// The interface of GameModes's objects (src/unk_02091d48.cpp declares only its first two functions; its vtable
-// 0x020e13dc and destructor copies are this object's, the first in link order).
-// REVISIT: a shared header for the interface and its three classes would replace the two partial declarations.
-struct GameMode {
-    // EVIDENCE: the mode's number in GameModes::modes, which picks it by that number (FrontEndMode 0, this one 1,
-    //   0x0209d574's 2; each constructor passes its own). Nothing reads it. Was unk_04.
-    u32 index;
-
-    GameMode(u32 index_) : index(index_) {}
-    virtual void enter() = 0;
-    virtual void leave() = 0;
-    virtual ~GameMode() {}
-};
+// The interface of GameModes's objects (its vtable 0x020e13dc and destructor copies are this object's, the first in
+// link order).
+#include "unk_02091d48.h"
 
 // EVIDENCE: mode 1 of GameModes: enter loads overlay 2 (application->switchToOverlay2), the race texts
 //   (textTableLoad 2), the track (trackSceneLoad, raceTrackLoad), raceSetup's players, the HUD and the race sounds,
@@ -282,7 +255,7 @@ InGameMode::InGameMode() : GameMode(1) {}
 
 void InGameMode::enter() {
     s32 last;
-    ProfileView* rec;
+    Profile* rec;
     GraphicsManagerBase* gfx;
     u32 i;
     RaceSetup* list;
@@ -291,7 +264,7 @@ void InGameMode::enter() {
     application->newRandomSeeds();
     application->switchToOverlay2();
     tables = saveTables;
-    rec = (ProfileView*)tables->tables[tables->profile * 3].table;
+    rec = (Profile*)tables->tables[tables->profile * 3].table;
     gfx = graphicsManager;
     list = raceSetup;
     gfx->setDisplayMode(1);

@@ -21,21 +21,12 @@
 #include "unk_02042600.h"
 #include "unk_02042aa4.h"
 #include "unk_020ffbe0.h"
+#include "unk_0207a998.h"
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// The console's owner settings (src/unk_0207a998.cpp).
-struct OwnerInfoBase {
-    virtual void vf0();
-    virtual void vf1();
-    virtual u32 getLanguage() = 0;
-    virtual void setLanguage(u32 language) = 0;
-    virtual u16* getNickname() = 0;
-    virtual u8* getNicknameChars() = 0;
-};
 
 // The profile menu (src/unk_ov003_0211e1fc.cpp): only the function this unit calls (gives it the profile).
 // REVISIT: a one-member stand-in of the class.
@@ -46,7 +37,6 @@ struct ProfileSlotMenuScreen {
 struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern OwnerInfoBase* ownerInfo;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,

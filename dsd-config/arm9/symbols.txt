@@ -3805,7 +3805,7 @@ heapFreeBytes kind:function(thumb,size=0x2c) addr:0x02077294
 _ZN11HeapControl8trimHeapEv kind:function(thumb,size=0xc) addr:0x020772c0
 _ZN11HeapControl3vf2Ev kind:function(thumb,size=0x2) addr:0x020772cc
 _ZN11HeapControl11onModeLeaveEv kind:function(thumb,size=0x2) addr:0x020772d0
-_ZN11HeapControl11onModeEnterEv kind:function(thumb,size=0x2) addr:0x020772d4
+_ZN11HeapControl11onModeEnterEi kind:function(thumb,size=0x2) addr:0x020772d4
 initMainHeap kind:function(thumb,size=0x6c) addr:0x020772d8
 _ZN15HeapControlBaseD1Ev kind:function(thumb,size=0xc) addr:0x02077344
 _ZN15HeapControlBaseD0Ev kind:function(thumb,size=0x14) addr:0x02077350
@@ -5836,7 +5836,7 @@ tab_funcs kind:data(any) addr:0x020da02c
 luaT_typenames kind:data(any) addr:0x020da074
 luaT_eventname$260 kind:data(any) addr:0x020da098
 mathlib kind:data(any) addr:0x020da0d4
-@4763 kind:data(any) addr:0x020da114
+@5024 kind:data(any) addr:0x020da114
 s_shifts kind:data(any) addr:0x020da120
 @18130 kind:data(any) addr:0x020da12c
 @18134 kind:data(any) addr:0x020da138
@@ -5858,7 +5858,7 @@ speedDigitWidths kind:data(any) addr:0x020db504
 lapDigitWidths kind:data(any) addr:0x020db52c
 menuCycleColors kind:data(any) addr:0x020db554
 @7329 kind:data(any) addr:0x020db574
-@16114 kind:data(any) addr:0x020db5ac
+@16158 kind:data(any) addr:0x020db5ac
 trackSettingsRowY kind:data(any) addr:0x020db5bc
 trackCheckTextY kind:data(any) addr:0x020db5d8
 .p__sinit_020d37b0 kind:data(word) addr:0x020db5ec
@@ -6061,9 +6061,9 @@ _ZZNSt9allocatorI13ResourceEntryI11ScriptTableEE8allocateEmPKvEs kind:data(byte[
 _ZZNSt9allocatorI14NameTableEntryE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd1b0 multidef
 _ZZNSt9allocatorItE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd1cc multidef
 @stringBase0 kind:data(byte[61]) addr:0x020dd1e8
-@4465 kind:data(any) addr:0x020dd228
-@4461 kind:data(any) addr:0x020dd230
-@4463 kind:data(any) addr:0x020dd238
+@4726 kind:data(any) addr:0x020dd228
+@4722 kind:data(any) addr:0x020dd230
+@4724 kind:data(any) addr:0x020dd238
 _ZZNSt9allocatorIMKN10Metrowerks8store_asIiEEFvvEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd240 multidef
 _ZZNSt9allocatorI17NetworkPlayerNameE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd25c multidef
 @stringBase0 kind:data(byte[33]) addr:0x020dd278
@@ -6926,7 +6926,7 @@ moreCoreBlock kind:bss addr:0x020fc0c4
 mainArenaSize kind:bss addr:0x020fc0c8
 heapControlObject kind:bss addr:0x020fc0cc
 moreCoreBlockSize kind:bss addr:0x020fc0d0
-@8339 kind:bss addr:0x020fc0d4
+@8341 kind:bss addr:0x020fc0d4
 @13513 kind:bss addr:0x020fc0e0
 particlePool kind:bss addr:0x020fc0ec
 @14626 kind:bss addr:0x020fc118

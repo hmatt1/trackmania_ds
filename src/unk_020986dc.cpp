@@ -38,6 +38,9 @@
 #include "unk_027e0bb4.h"
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
+#include "unk_020559dc.h"
+#include "unk_02097eb0.h"
+#include "unk_020771d0.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -72,13 +75,7 @@ inline FxVec3 Unk_0209d25c_diff(FxVec3 a, FxVec3 b) {
     return a;
 }
 
-// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
-struct HeapControlView {
-    virtual void onModeEnter(int mode);
-    virtual void onModeLeave();
-    virtual void vf2();
-    virtual void trimHeap();
-};
+// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
 struct CollisionWorldBase {
     virtual ~CollisionWorldBase();
@@ -215,20 +212,7 @@ struct EditorGrid {
     ~EditorGrid();
 };
 
-// One of cameraManager's items (overlay 2's 0x0211dc34 gives them).
-// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; its slots reset 6 and getMatrix 8, the rest
-//   left as slot numbers). Was Unk_027e0bac_Item.
-struct CameraControllerView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void reset();
-    virtual void vf7();
-    virtual void* getMatrix();
-};
+// CameraController (src/unk_02097eb0.h) in place of a view; CameraController was Unk_027e0bac_Item (a view) here.
 
 struct CameraManager;
 struct TrackScene;
@@ -253,17 +237,7 @@ struct RoadPainter {
     }
 };
 
-// The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
-// It is Profile (src/unk_02042600.h: Profile is SaveTables::tables[profile * 3]); the name is read through a cast.
-// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02098704_Rec.
-struct ProfileView {
-    u8 unk_00[0xc];
-    u8 rightHanded;  // See src/unk_02042600.h (Profile). Was unk_0C.
-    u8 unk_0D[7];
-    s32 cameras[3];  // See src/unk_02042600.h (Profile). Was unk_14.
-    u8 unk_20[0xd];
-    char name[12];  // See src/unk_02042600.h (Profile). Was unk_2D.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_02098704_Rec (a view) here.
 
 // REVISIT: the 12-byte name is copied as a struct (a byte loop in the ROM); what the original had is not known.
 // EVIDENCE: the 12-byte name copied into a record's authorName from the profile's name. Was Unk_02098704_Name.
@@ -308,11 +282,7 @@ struct QuitQueryView : GameState {
 // gridOverlay's object is EditorGridOverlay (unk_020d1ff8.h).
 
 
-// What TrackPieceView::model points to.
-// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_0209d25c_94.
-struct Visual3dView : virtual RefCounted {
-    u8 unk_04[4];
-};
+// Visual3d (src/unk_020559dc.h) in place of a view; Visual3d was Unk_0209d25c_94 (a view) here.
 
 // An element of overlay 2's 0x0212e598 list (TrackPiece in src/unk_020052cc.cpp); only what this file
 // uses. Its counted getter is this file's ARM code.
@@ -322,12 +292,12 @@ struct TrackPieceView {
     u8 unk_00[0x28];
     FxVec3 position;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x60];
-    Visual3dView* model;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_94.
+    Visual3d* model;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_94.
 
     // REVISIT: an inline getter as TrackPiece's.
     const FxVec3& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
 
-    RefPtr<Visual3dView> getModel();
+    RefPtr<Visual3d> getModel();
 };
 
 struct RaceHud;
@@ -342,7 +312,6 @@ struct SaveTrackScreen {
 };
 
 extern "C" {
-extern HeapControlView* heapControl;
 extern RaceHud* raceHud;
 extern u8 showPieceMarkers;
 void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
@@ -355,7 +324,7 @@ void raceHudSetGhostChoice(RaceHud* p);
 void editorUiBuild(EditorUi* ui);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 TrackPieceView* raceTrackGetStart(RaceTrack* self);
-void trackSceneSetStartModel(TrackScene* self, Visual3dView* startModel);
+void trackSceneSetStartModel(TrackScene* self, Visual3d* startModel);
 extern SoundEffectNames* soundEffectNames;
 extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
@@ -421,7 +390,7 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 }
 
 static inline const char* func_02098704_name() {
-    return ((ProfileView*)saveTables->tables[saveTables->profile * 3].table)->name;
+    return ((Profile*)saveTables->tables[saveTables->profile * 3].table)->name;
 }
 
 // fx32 to a whole number, rounding to the nearest.
@@ -517,7 +486,7 @@ void editorUiShow(EditorUi* ui, int reload);
 void editorGridUpdate(EditorGrid* grid);
 void trackSceneUpdate(TrackScene* p);
 BOOL editorUiUpdate(EditorUi* ui, int dt);
-CameraControllerView* cameraManagerGetCamera(CameraManager* self, int index);
+CameraController* cameraManagerGetCamera(CameraManager* self, int index);
 void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
 void carAudioFadeIn(CarAudio* self, int frames);
 void MIi_CpuCopyFast(const void* src, void* dst, u32 size);
@@ -695,7 +664,7 @@ TrackEditor::~TrackEditor() {
 #include <nitro/code32.h>
 // EVIDENCE: returns the counted pointer at 0x94, TrackPiece::model (the visual of the piece's model). Was
 //   func_0209d150.
-RefPtr<Visual3dView> TrackPieceView::getModel() {
+RefPtr<Visual3d> TrackPieceView::getModel() {
     return model;
 }
 #include <nitro/codereset.h>
@@ -717,7 +686,7 @@ const u32 Unk_0209d25c_keys[2][12] = {
 // The current profile record's cameras[environment].
 // REVISIT: an inline (the ROM loads environment before the record); the name is a placeholder.
 static inline s32 Unk_0209d25c_recValue(s32 environment) {
-    return *(environment + ((ProfileView*)saveTables->tables[saveTables->profile * 3].table)->cameras);
+    return *(environment + ((Profile*)saveTables->tables[saveTables->profile * 3].table)->cameras);
 }
 
 // Keeps the camera target inside the grid.
@@ -972,7 +941,7 @@ void TrackEditor::enter(int prevState) {
         return;
     }
     graphicsManager->setMainOnBottom(1);
-    controlScheme = ((ProfileView*)saveTables->tables[saveTables->profile * 3].table)->rightHanded == 0;
+    controlScheme = ((Profile*)saveTables->tables[saveTables->profile * 3].table)->rightHanded == 0;
     isPuzzle = setup->mode == 7;
     editorGridGetInstance();
     testDrive = 0;
@@ -2379,7 +2348,7 @@ void TrackEditor::saveTrack(s32 slot, BOOL showSaveScreen) {
     for (int i = 0; i < 1; i++) {
         dst = (AuthorName*)rec->authorName;
     }
-    *dst = *(AuthorName*)((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->name;
+    *dst = *(AuthorName*)((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->name;
     void* packedSize = trackLoaderPack(trackLoader, rec, editorGrid, buf, 0x250);
     ((ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table)->setTrackSaved();
     modified = 0;

@@ -29,31 +29,24 @@
 #include "unk_020ffc58.h"
 #include "unk_020567e0.h"
 #include "unk_020567e0_impl.h"
+#include "unk_020559dc.h"
+#include "unk_02097eb0.h"
+#include "unk_0203ff90.h"
+#include "unk_02042aa4.h"
+#include "unk_02046e5c.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // What a piece's model points to: its place (a matrix, the position in its last row).
-// EVIDENCE: a view of Visual3d (matrix at 0x20); this file's Visual3dView is another subset. Was Unk_ov002_0212e598_Node.
+// EVIDENCE: a view of Visual3d (matrix at 0x20); this file's Visual3d is another subset. Was Unk_ov002_0212e598_Node.
 struct Visual3dMatrixView {
     u8 unk_00[0x20];
     MtxFx43 matrix;  // See src/unk_020559dc.h (Visual3d). Was unk_20.
 };
 
-// What TrackPieceView::getModel gives (src/unk_020986dc.cpp's Visual3dView, a Visual3d); only what is used here.
-// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_ov002_0212e598_94.
-struct Visual3dView : virtual RefCounted {
-    u8 unk_04[4];
-    u8 drawOrder;  // See src/unk_020578d4.h (Visual). Was unk_08.
-    u8 unk_09[0x86 - 0x09];
-    u8 useAnimFrame : 1;  // See src/unk_020559dc.h (Visual3d). Was unk_86_0.
-    u8 shadowVolume : 1;  // See src/unk_020559dc.h. Was unk_86_1.
-    u8 useAmbient : 1;  // See src/unk_020559dc.h. Was unk_86_2.
-    u8 useDiffuse : 1;  // See src/unk_020559dc.h. Was unk_86_3.
-    u8 useAlpha : 1;  // See src/unk_020559dc.h. Was unk_86_4.
-    u8 cull : 1;  // See src/unk_020559dc.h. Was unk_86_5.
-};
+// Visual3d (src/unk_020559dc.h) in place of a view; Visual3d was Unk_ov002_0212e598_94 (a view) here.
 
 // A piece of the track (0xc0 bytes; overlay 2's 0x0210a098 makes it); only what is used here.
 struct TrackPiece {
@@ -85,7 +78,7 @@ struct TrackPiece {
 // REVISIT: the pieces are read through a cast to it.
 // (TrackPieceView, src/unk_020986dc.cpp; was Unk_0209d25c_e598Elem.)
 struct TrackPieceView {
-    RefPtr<Visual3dView> getModel();
+    RefPtr<Visual3d> getModel();
 };
 
 static inline TrackPieceView* Unk_ov002_0212e598_elem(TrackPiece* piece) {
@@ -122,6 +115,8 @@ struct TrackPieceCatalog {
 
 // The object at state (src/unk_02006588.h's RaceState); only what is used here, with RaceState's slot names.
 // EVIDENCE: a view of RaceState (raceTrack->state; restart..canRestart, checkpointsPassed). Was Unk_ov002_0212e598_58.
+// NOTE: kept as a view: with RaceState itself the call to its inline canRestart puts a copy of it
+//   (_ZN9RaceState10canRestartEv) in this object; the link drops it (ROM the same), but the object differs (V3).
 struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
@@ -139,21 +134,7 @@ struct RaceStateView {
     u32 checkpointsPassed;  // See src/unk_02006588.h (RaceState). Was unk_40.
 };
 
-// One of cameraManager's items (overlay 2's 0x0211dc34 gives them).
-// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; its slots reset 6, getMatrix 8 and
-//   getWeight 9, the rest left as slot numbers). Was Unk_ov002_0212e598_Item.
-struct CameraControllerView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void reset();
-    virtual void vf7();
-    virtual MtxFx43* getMatrix();
-    virtual fx32 getWeight();
-};
+// CameraController (src/unk_02097eb0.h) in place of a view; CameraController was Unk_ov002_0212e598_Item (a view) here.
 
 // EVIDENCE: a view of CameraManager (cameraManager; fovKick, fovKickRising). Was Unk_ov002_0212e598_Bac.
 struct CameraManagerView {
@@ -187,39 +168,11 @@ struct TrackEditorView {
     u8 testDriving;  // TrackEditor's (the state in modes 6/7). See src/unk_020986dc.cpp. Was unk_E5.
 };
 
-// EVIDENCE: a view of StateMachine (stateMachine; current at 0x1c). Was Unk_ov002_0212e598_3634.
-struct StateMachineView {
-    u8 unk_00[0x1c];
-    TrackEditorView* current;  // See src/unk_02042aa4.h (StateMachine). Was unk_1C.
-};
+// StateMachine (src/unk_02042aa4.h) in place of a view; StateMachine was Unk_ov002_0212e598_3634 (a view) here.
 
-// The received track (networkGame); only what is used here.
-// EVIDENCE: a view of NetworkGame (networkGame; inNetworkGame, trackData, trackDataSize). Was Unk_ov002_0212e598_3618.
-struct NetworkGameView {
-    u8 unk_000[0xb7];
-    u8 inNetworkGame;  // See src/unk_0203ff90.h (NetworkGame). Was unk_0B7.
-    u8 unk_0B8[0xd8 - 0xb8];
-    u8 trackData[0x8d8 - 0xd8];  // See src/unk_0203ff90.h (NetworkGame). Was unk_0D8.
-    s32 trackDataSize;  // See src/unk_0203ff90.h (NetworkGame). Was unk_8D8.
-};
+// NetworkGame (src/unk_0203ff90.h) in place of a view; NetworkGame was Unk_ov002_0212e598_3618 (a view) here.
 
-// EVIDENCE: a view of GraphicsManager (graphicsManager; slot 13 getPolygonCount). Was Unk_ov002_0212e598_04a0.
-struct GraphicsManagerView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual s32 getPolygonCount();  // GraphicsManager::getPolygonCount
-};
+// GraphicsManager (src/unk_02046e5c.h) in place of a view; GraphicsManager was Unk_ov002_0212e598_04a0 (a view) here.
 
 struct RecordingManager {
     u8 unk_00[0x10];
@@ -288,10 +241,9 @@ extern CameraManagerView* cameraManager;
 extern TrackSceneView* trackScene;
 extern PlayerManagerView* playerManager;
 extern PlayerCarList* playerCarList;
-extern GraphicsManagerView* graphicsManagerObject;
+extern GraphicsManager* graphicsManagerObject;
 extern RecordingManager* recordingManager;
-extern StateMachineView* stateMachine;
-extern NetworkGameView* networkGame;
+extern NetworkGame* networkGame;
 
 const char* raceSetupGetDifficultyName(RaceSetup* self);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
@@ -320,10 +272,10 @@ void trackPieceSetCollision(TrackPiece* self, int collisionEnabled);
 u8* rotateShapeGrid(u8 turn, TrackPieceShapeView* info);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
-void trackSceneSetStartModel(TrackSceneView* self, Visual3dView* startModel);
+void trackSceneSetStartModel(TrackSceneView* self, Visual3d* startModel);
 void trackSceneUpdate(TrackSceneView* p);
 void playerManagerResetAll(PlayerManagerView* self);
-CameraControllerView* cameraManagerGetCamera(CameraManagerView* self, s32 kind);
+CameraController* cameraManagerGetCamera(CameraManagerView* self, s32 kind);
 s32 cameraManagerGetChosenKind(CameraManagerView* self);
 void cameraManagerSetChosenKind(CameraManagerView* self, s32 kind);
 void cameraManagerSwitchTo(CameraManagerView* self, s32 kind, s32 reset);
@@ -767,7 +719,7 @@ BOOL raceTrackLoad(RaceTrack* self) {
     } else {
         u16 size = 0;
         void* data;
-        NetworkGameView* networkGame_ = networkGame;
+        NetworkGame* networkGame_ = networkGame;
         if (networkGame_->inNetworkGame != 0) {
             size = networkGame_->trackDataSize;
             data = networkGame_->trackData;
@@ -1040,7 +992,7 @@ void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir) {
     RaceSetup* setup = raceSetup;
     if (setup->mode == 6 || setup->mode == 7) {
         CameraManagerView* bac = cameraManager;
-        CameraControllerView* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
+        CameraController* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
         if (self->detailFollowsCamera != 0) {
             if (it->getWeight() < 0xf33) {
                 MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
@@ -1051,7 +1003,7 @@ void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir) {
             }
         } else {
             self->detailFollowsCamera = 0;
-            if (stateMachine->current->testDriving != 0) {
+            if (((TrackEditorView*)stateMachine->current)->testDriving != 0) {
                 raceTrackUpdateDetail(self, pos, FALSE);
             } else {
                 raceTrackUpdateDetail(self, (VecFx32*)&it->getMatrix()->_30, FALSE);

@@ -14,24 +14,12 @@
 #include "unk_0203df5c.h"
 #include "unk_02046e5c.h"
 #include "unk_0208a960.h"
+#include "unk_0207a998.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: the system settings object (src/unk_0207a998.cpp has the class); only the slot used here is declared.
-struct OwnerInfoBase {
-    virtual void vf0();
-    virtual void vf1();
-    virtual u32 getLanguage() = 0;
-    virtual void setLanguage(u32 language) = 0;
-    virtual u16* getNickname() = 0;
-    virtual u8* getNicknameChars() = 0;
-    virtual void getDate(u32* year, u32* month, u32* day) = 0;
-    virtual void getTime(u32* hour, u32* minute, u32* second) = 0;
-    virtual void toUpperCase(u8* str) = 0;  // upper-cases s in place
-};
-extern OwnerInfoBase* ownerInfo;
 
 // ---- the unit ----
 

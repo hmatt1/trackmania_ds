@@ -16,6 +16,7 @@
 //   0x01fffa74 and 0x021134b8 pass getPlayerCarMatrix(player) to cameraManagerUpdate); Chase1Camera/Chase2Camera
 //   follow forward as the forward row and up as the up row, all cameras put themselves at position,
 //   CarMountedCamera puts its "BumperCamPos" through the whole matrix. Was Unk_020e1afc_Target.
+//   Its partial views, replaced by it (V3): Was Unk_01fffa74_Target, Unk_ov002_021108fc, Unk_01fff43c_Target.
 struct CameraTarget {
     VecFx32 unk_00;  // NOTE: the x row; Chase1Camera/Chase2Camera fall back to it (or its negation) when their forward
                      // row turns more than 90 degrees from the car's.
@@ -29,6 +30,7 @@ struct CameraTarget {
 //   active ones by getWeight and writes the result and the blended FOV to the scene's camera
 //   (application->getLayer(0)->camera, the camera Camera). Subclasses read "Chase1FOV", "Chase2FOV",
 //   "BumperCamFOV" from "config/cameras" into fov. Was Unk_020e1afc.
+//   Its partial views, replaced by it (V3): Was Unk_027e0bac_Item, Unk_027e0bac_Part, Unk_ov002_0212e598_Item.
 struct CameraController {
     s32 kind;  // EVIDENCE: the constructor's argument; the manager stores the camera at this index and switches by it. Was unk_04.
     u8 active;  // EVIDENCE: what isActive returns; setActive sets it, update clears it when weight fades to 0. Was unk_08.

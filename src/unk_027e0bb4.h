@@ -6,6 +6,7 @@
 #include <nitro/types.h>
 
 #include <vector>
+#include "unk_0209f3d8.h"
 
 // A view of overlay 2's PlayerCar (src/unk_ov002_0210bdfc.cpp), the player's car.
 // EVIDENCE: a view of overlay 2's PlayerCar (wheelStep, braking, reversing). Was Unk_027e0bb4_4C.
@@ -17,14 +18,7 @@ struct PlayerCarBrakingView {
     u8 reversing;  // See src/unk_ov002_0210bdfc.cpp. Was unk_295.
 };
 
-// A view of CarRecording (src/unk_0209f3d8.h), a ghost's recording.
-// EVIDENCE: a view of CarRecording (atEnd, finishTime). Was Unk_027e0bb4_D4.
-struct CarRecordingView {
-    u8 unk_00[0x16];
-    u8 atEnd;  // See src/unk_0209f3d8.h (CarRecording). Was unk_16.
-    u8 unk_17[0xb0 - 0x17];
-    s32 finishTime;  // See src/unk_0209f3d8.h (CarRecording); the race result screens (src/unk_020bdbf0.cpp) compare it. Was unk_B0.
-};
+// CarRecording (src/unk_0209f3d8.h) in place of a view; CarRecording was Unk_027e0bb4_D4 (a view) here.
 
 // A player: a view of src/unk_ov002_02110e00.h's Player, with Player's slot names (load 2, unload 3, setActive 4, start 5, reset 8,
 // update 9, setFinishTime 10; EVIDENCE there). Were vf2, vf3, vf4, vf5, vf8, vf9, vf10 here.
@@ -59,12 +53,13 @@ struct PlayerView {
     u8 unk_B8[0x1c];
     // See src/unk_ov002_02110e78.cpp (GhostPlayer::recording; read only through playerManagerGetGhost's players).
     //   Was unk_D4.
-    CarRecordingView* recording;
+    CarRecording* recording;
     u8 unk_D8[0xe];
     u8 started;  // See src/unk_ov002_02111758.cpp (LocalPlayer::started); RecordingManager records only once it is set. Was unk_E6.
 };
 
 // 0x244 bytes; its constructor and destructor are overlay 2's (src/unk_02091efc.cpp creates it). Was Unk_027e0bb4.
+//   Its partial views, replaced by it (V3): Was Unk_01fff43c_Players.
 struct PlayerManager {
     std::vector<PlayerView*> players;  // EVIDENCE: all players (src/unk_ov002_0211fa40.cpp). Was unk_00.
     u8 unk_0C[0x1c];

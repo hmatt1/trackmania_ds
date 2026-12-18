@@ -14,14 +14,8 @@
 #include "unk_0208a344.h"
 #include "unk_020dd150.h"
 #include "unk_020f5720.h"
+#include "unk_0207a998.h"
 
-// The console's owner settings (src/unk_0207a998.cpp).
-struct OwnerInfoBase {
-    virtual void vf0();
-    virtual void vf1();
-    virtual u32 getLanguage() = 0;  // the language
-};
-extern OwnerInfoBase* ownerInfo;
 
 // EVIDENCE: textTable: the one TextTable (src/unk_020ffbe0.h). Was data_020ffbe0.
 TextTable* textTable;

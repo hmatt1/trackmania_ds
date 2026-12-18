@@ -12,6 +12,7 @@
 
 #include "unk_020bb914.h"
 #include "unk_020ffc58.h"
+#include "unk_02006588.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -21,18 +22,12 @@ struct CarAudio {
     CarAudio();
 };
 
+// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+
 // Overlay 2's race object raceTrack: only the object at 0x58, as src/unk_020bdbf0.cpp has it.
-// EVIDENCE: a view of RaceState (raceTrack->state; slot 4 is GameState::update). Was Unk_ov002_0212e598_58.
-struct RaceStateView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void update(int arg);  // See src/unk_02042750.h (GameState::update). Was vf4.
-};
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
 };
 
 extern "C" {

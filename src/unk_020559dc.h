@@ -17,6 +17,7 @@ extern "C" ObjectPool visual3dPool;
 //   for Visual2dSprite. Was elVisual3d.
 // The game's sbc_tm.c (src/vendor/nns_g3d/src) reads matrix, scaleX..Z (as one VecFx32 scale) and swapCulling
 //   through its own view, TMVisual3d, with the same names.
+//   Its partial views, replaced by it (V3): Was Unk_ov002_0212e598_94.
 struct Visual3d : Visual {
     RefPtr<Visual> next;  // EVIDENCE: getNext returns it; drawFrame draws the chain from a type-1 element on, stopping when one is culled (src/unk_02046e5c.cpp). Was unk_14.
     // EVIDENCE: its VisualShader (lamp alphas +4, "matt" paint model +0x1c, palette variant +0x20, palette VRAM +0x24,

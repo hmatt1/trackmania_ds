@@ -120,7 +120,7 @@ void StartRaceState::enter(int prevState) {
         case 5: {
             Profile* rec = (Profile*)tables->tables[tables->profile * 3].table;
             s32 k = rec->nextTimeOfDay++;
-            if ((u32)rec->nextTimeOfDay > 2) {
+            if (rec->nextTimeOfDay > 2) {
                 rec->nextTimeOfDay = 0;
             }
             raceSetupSetRace(setup, menuStateGetRaceMode(state), menuStateGetListTrack(state, 0), diff, env, k);

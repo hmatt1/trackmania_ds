@@ -23,17 +23,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The record of the current profile (SaveTables::tables[profile * 3].table); only what this file reads.
-// It is Profile (src/unk_02042600.h, was Unk_020b00a4: SaveTables::tables[profile * 3]); read through a cast.
-// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_020942c0_Rec.
-struct ProfileView {
-    u8 unk_00[0xa4];
-    u32 nextTimeOfDay;  // See src/unk_02042600.h (Profile). Was unk_A4.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020942c0_Rec (a view) here.
 
 extern "C" {
 int isLocked(Progression* self, int mode, s32 difficulty, u8 challenge, s32 environment);
-s32 profileGetCarSkin(ProfileView* self, s32 environment);
+s32 profileGetCarSkin(Profile* self, s32 environment);
 }
 
 // ---- RaceSetup ----
@@ -101,9 +95,9 @@ void raceSetupReset(RaceSetup* self);
 void raceSetupAddPlayer(RaceSetup* self, s32 kind, s32 environment, s32 carModel, s32 ghostIndex);
 }
 
-static inline ProfileView* rec() {
+static inline Profile* rec() {
     SaveTables* saveTables_ = saveTables;
-    return (ProfileView*)saveTables_->tables[saveTables_->profile * 3].table;
+    return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
 // EVIDENCE: see the class. Was Unk_020ffc58::Unk_020ffc58.
@@ -206,7 +200,7 @@ extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32
     s32 picked[3];
     char buf[200];
     SaveTables* tables;
-    ProfileView* rp;
+    Profile* rp;
 
     raceSetupReset(self);
     self->mode = mode;
@@ -226,8 +220,8 @@ extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32
             time = 0;
             raceSetupReadTrackInfo(self, buf, &environment, &timeOfDay, &lap, &time);
             tables = saveTables;
-            timeOfDay = ((ProfileView*)tables->tables[tables->profile * 3].table)->nextTimeOfDay;
-            rp = (ProfileView*)tables->tables[tables->profile * 3].table;
+            timeOfDay = ((Profile*)tables->tables[tables->profile * 3].table)->nextTimeOfDay;
+            rp = (Profile*)tables->tables[tables->profile * 3].table;
             rp->nextTimeOfDay++;
             if (rp->nextTimeOfDay > 2) {
                 rp->nextTimeOfDay = 0;

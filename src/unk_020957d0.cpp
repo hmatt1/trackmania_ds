@@ -18,12 +18,7 @@
 extern "C" void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 extern "C" void saveScreenStart(int a, int b, int c, int d);
 
-// What the save tables' entry 3 * profile points to (src/unk_02091efc.cpp reads the same record).
-// EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_020957d4_Rec.
-struct ProfileView {
-    u8 unk_00[0x23];
-    u8 menuMusic;  // See src/unk_02042600.h (Profile). Was unk_23.
-};
+// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020957d4_Rec (a view) here.
 
 // ---- the unit ----
 
@@ -51,7 +46,7 @@ void LoadSaveState::enter(int prevState) {
     } else if (prevState == 0x55) {
         SaveTables* tables = saveTables;
         if (tables->unk_01 != 0) {
-            ProfileView* rec = (ProfileView*)tables->tables[tables->profile * 3].table;
+            Profile* rec = (Profile*)tables->tables[tables->profile * 3].table;
             audioManagerSetMusicOn(audioManager, rec->menuMusic, 0xc00, 1);
         }
         if (textTable->language != textTable->loadedLanguage) {

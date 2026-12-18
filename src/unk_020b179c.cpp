@@ -14,18 +14,15 @@
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"
 #include "unk_020b1454.h"
+#include "unk_02006588.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// EVIDENCE: a view of RaceState (lapsLeft at 0x1c). Was Unk_ov002_0212e598_58.
-struct RaceStateView {
-    u8 unk_00[0x1c];
-    s32 lapsLeft;  // See src/unk_02006588.h (RaceState). Was unk_1C.
-};
+// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 struct RaceTrack {
     u8 unk_00[0x58];
-    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
 };
 
 extern "C" {
