@@ -62,10 +62,15 @@ struct Unk_020af860 {
     ~Unk_020af860();
 };
 
+// NOTE: the name stays Unk_020af860: symbols.txt mangles its destructor as _ZN12Unk_020af860D1Ev at
+// 0x020af82c (and its constructor, defined in src/io/profile.cpp, likewise at 0x020af860), and MWCC
+// will not define a constructor/destructor through a typedef alias.
+typedef Unk_020af860 SpriteEntry;
+
 // EVIDENCE: fills the 162 UI sprite entries ("FE/Cell/Wireless", "FE/Cell/AB", "FE/Cell/LR", "HUD/Cell/Coppers", ...)
 //   and hands them to loadFonts with "config/ui" and "fonts/cell/font". Was Unk_020ffcac.
 struct UiSpriteTable {
-    Unk_020af860 entries[162];  // EVIDENCE: the 162 entries. Was unk_00.
+    SpriteEntry entries[162];  // EVIDENCE: the 162 entries. Was unk_00.
 
     UiSpriteTable();
     void fillUiSprites();
@@ -118,7 +123,7 @@ Unk_020af860::~Unk_020af860() {}
 
 #include <nitro/code32.h>
 
-static inline void set(Unk_020af860& entry, const SpriteNameId& h, u16 w, u16 ht, u8 idleCell, u8 selectedCell, u8 pressedCell, u8 d, u8 animated, s8 depth) {
+static inline void set(SpriteEntry& entry, const SpriteNameId& h, u16 w, u16 ht, u8 idleCell, u8 selectedCell, u8 pressedCell, u8 d, u8 animated, s8 depth) {
     entry.cellsName = h;
     entry.width = w;
     entry.height = ht;
