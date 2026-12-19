@@ -414,7 +414,7 @@ static inline s32 func_02098820_round(fx32 v) {
 // A whole number as fx32 through a double.
 // REVISIT: the ROM converts the constants at run time (_dfix), which a double local gives; what the original wrote
 // is not known.
-static inline fx32 Unk_toFx(int a) {
+static inline fx32 intToFx32(int a) {
     double d = a << 12;
     return (fx32)(d + 0.5);
 }
@@ -434,7 +434,7 @@ static inline int radiansToSinIdx(fx32 rad) {
 }
 
 // numer / denom, 0 when denom is 0.
-static inline fx32 Unk_ratio(fx32 numer, fx32 denom) {
+static inline fx32 ratioFx32(fx32 numer, fx32 denom) {
     if (denom == 0) {
         return 0;
     }
@@ -442,7 +442,7 @@ static inline fx32 Unk_ratio(fx32 numer, fx32 denom) {
 }
 
 // Where between c and p the value k is (0 to 0x1000 inside).
-static inline fx32 Unk_cross(fx32 p, fx32 c, fx32 k) {
+static inline fx32 positionRatio(fx32 p, fx32 c, fx32 k) {
     fx32 d = p - c;
     fx32 n = k - c;
     if (d == 0) {
@@ -451,7 +451,7 @@ static inline fx32 Unk_cross(fx32 p, fx32 c, fx32 k) {
     return FX_Div(n, d);
 }
 
-static inline fx32 Unk_lerp(fx32 a, fx32 b, fx32 t) {
+static inline fx32 lerpFx32(fx32 a, fx32 b, fx32 t) {
     return a + (fx32)(((fx64)(b - a) * t + 0x800) >> 12);
 }
 
@@ -528,7 +528,7 @@ static inline fx32 trackPieceMaxHeight(TrackPiece* self) {
     void* table = trackPieceCatalog;
     TrackPieceShapeView* info = getShape(table, self->shapeId);
     TrackPieceInfoView* piece = getPiece(table, self->id);
-    fx32 height = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
+    fx32 height = (fx32)(((fx64)intToFx32(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, self->id)) {
         height = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
@@ -725,9 +725,9 @@ inline TrackPiece* TrackEditor::pickPiece() {
         s32 gz;
         touchToGrid(height, &gx, &gz);
         VecFx32 point;
-        point.x = Unk_toFx(gx);
+        point.x = intToFx32(gx);
         point.y = height;
-        point.z = Unk_toFx(gz);
+        point.z = intToFx32(gz);
         piece = editorGridPieceAt(editorGrid, &point);
         height -= 0x8000;
         if (height < 0) {
@@ -1249,8 +1249,8 @@ void TrackEditor::handleInput(u32 frames) {
                 }
                 if (lastTouchX != 0x7fffffff) {
                     fx32 k = (fx32)(((fx64)dt * FX32_ONE + 0x800) >> 12);
-                    cameraYaw = cameraYaw + (fx32)(((fx64)k * Unk_toFx(lastTouchX - x) + 0x800) >> 12);
-                    cameraPitch = cameraPitch - (fx32)(((fx64)k * Unk_toFx(y - lastTouchY) + 0x800) >> 12);
+                    cameraYaw = cameraYaw + (fx32)(((fx64)k * intToFx32(lastTouchX - x) + 0x800) >> 12);
+                    cameraPitch = cameraPitch - (fx32)(((fx64)k * intToFx32(y - lastTouchY) + 0x800) >> 12);
                     if (cameraPitch > 0x800) {
                         cameraPitch = 0x800;
                     }
@@ -1312,9 +1312,9 @@ void TrackEditor::handleInput(u32 frames) {
                     fx32 px = pp.x;
                     fx32 pz = pp.z;
                     touchToGrid(pp.y, &gx, &gz);
-                    grabOffset.x = px - Unk_toFx(gx);
+                    grabOffset.x = px - intToFx32(gx);
                     grabOffset.y = 0;
-                    grabOffset.z = pz - Unk_toFx(gz);
+                    grabOffset.z = pz - intToFx32(gz);
                 } else {
                     cursor = selectedPiece->getPosition();
                     grabOffset.x = 0;
@@ -1333,11 +1333,11 @@ void TrackEditor::handleInput(u32 frames) {
                 fx32 py = pp.y;
                 fx32 pz = pp.z;
                 touchToGrid(py, &gx, &gz);
-                s32 nx = (grabOffset.x + Unk_toFx(gx)) >> 12;
+                s32 nx = (grabOffset.x + intToFx32(gx)) >> 12;
                 gx = nx;
-                s32 nz = (grabOffset.z + Unk_toFx(gz)) >> 12;
+                s32 nz = (grabOffset.z + intToFx32(gz)) >> 12;
                 gz = nz;
-                if (px != Unk_toFx(nx) || pz != Unk_toFx(nz)) {
+                if (px != intToFx32(nx) || pz != intToFx32(nz)) {
                     editorUiShowPieceMoveButtons(ui, 0);
                     if (ui->helpId != 26) {
                         editorUiShowHelp(ui, 26, 0);
@@ -1368,7 +1368,7 @@ void TrackEditor::handleInput(u32 frames) {
         grabOffset.y = 0;
         grabOffset.z = 0;
     }
-    if (cursor.x == Unk_toFx(gx) && cursor.z == Unk_toFx(gz) &&
+    if (cursor.x == intToFx32(gx) && cursor.z == intToFx32(gz) &&
         (editMode != 0 || editorGridIsOccupied(grid.p, &cursor)) && (editMode != 2 || wasTouching)) {
         goto done;
     }
@@ -1377,8 +1377,8 @@ void TrackEditor::handleInput(u32 frames) {
         old.x = cursor.x;
         old.y = cursor.y;
         old.z = cursor.z;
-        cursor.x = Unk_toFx(gx);
-        cursor.z = Unk_toFx(gz);
+        cursor.x = intToFx32(gx);
+        cursor.z = intToFx32(gz);
         if (editMode == 0) {
             if (editorGridIsFull(grid.p)) {
                 goto done;
@@ -1417,11 +1417,11 @@ void TrackEditor::handleInput(u32 frames) {
             const FxVec3& pp = newPiece->getPosition();
             fx32 px = pp.x;
             fx32 pz = pp.z;
-            nx = (grabOffset.x + Unk_toFx(gx)) >> 12;
+            nx = (grabOffset.x + intToFx32(gx)) >> 12;
             gx = nx;
-            nz = (grabOffset.z + Unk_toFx(gz)) >> 12;
+            nz = (grabOffset.z + intToFx32(gz)) >> 12;
             gz = nz;
-            if (px != Unk_toFx(nx) || pz != Unk_toFx(nz)) {
+            if (px != intToFx32(nx) || pz != intToFx32(nz)) {
                 FxVec3 grabPos = cursor - grabOffset;
                 trackPieceSetPosition(newPiece, &grabPos);
             }
@@ -2109,7 +2109,7 @@ void TrackEditor::updateZoomLimit(MtxFx43* cameraMatrix) {
     // place changes nothing the function does; it is what makes mwcc load p.y with p.x and p.z at the top, keep
     // the denominator in r6 and spill cameraTarget.y, as the ROM does. `p.y - cameraTarget.y` as the argument: 16 more rows.
     p.y -= cameraTarget.y;
-    r = Unk_ratio(Unk_toFx(168) - cameraTarget.y, p.y);
+    r = ratioFx32(intToFx32(168) - cameraTarget.y, p.y);
     if (r > 0 && r < 0x1000) {
         t = r;
         // The difference is bound to a reference in all four lerps: with its address taken, the stores into it
@@ -2121,28 +2121,28 @@ void TrackEditor::updateZoomLimit(MtxFx43* cameraMatrix) {
         p = cameraTarget + d * t;
     }
 
-    r = Unk_ratio(Unk_toFx(-128) - cameraTarget.x, p.x - cameraTarget.x);
+    r = ratioFx32(intToFx32(-128) - cameraTarget.x, p.x - cameraTarget.x);
     if (r > 0 && r < 0x1000) {
         t = r;
         const FxVec3& d = vecDiffZYX(p, cameraTarget);
         p = cameraTarget + d * t;
     }
 
-    r = Unk_ratio(Unk_toFx(704) - cameraTarget.x, p.x - cameraTarget.x);
+    r = ratioFx32(intToFx32(704) - cameraTarget.x, p.x - cameraTarget.x);
     if (r > 0 && r < 0x1000) {
         t = r;
         const FxVec3& d = vecDiffZYX(p, cameraTarget);
         p = cameraTarget + d * t;
     }
 
-    r = Unk_ratio(Unk_toFx(-128) - cameraTarget.z, p.z - cameraTarget.z);
+    r = ratioFx32(intToFx32(-128) - cameraTarget.z, p.z - cameraTarget.z);
     if (r > 0 && r < 0x1000) {
         t = r;
         const FxVec3& d = vecDiffZYX(p, cameraTarget);
         p = cameraTarget + d * t;
     }
 
-    r = Unk_ratio(Unk_toFx(704) - cameraTarget.z, p.z - cameraTarget.z);
+    r = ratioFx32(intToFx32(704) - cameraTarget.z, p.z - cameraTarget.z);
     if (r > 0 && r < 0x1000) {
         t = r;
     }
@@ -2498,7 +2498,7 @@ void TrackEditor::takePiece(u32 id, BOOL keep) {
     void* table = trackPieceCatalog;
     TrackPieceInfoView* piece = getPiece(table, id);
     TrackPieceShapeView* info = getShape(table, piece->shapeId);
-    fx32 height = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
+    fx32 height = (fx32)(((fx64)intToFx32(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, id)) {
         height = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
