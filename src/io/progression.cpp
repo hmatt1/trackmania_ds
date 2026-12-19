@@ -40,18 +40,18 @@ static const char* difficultyNames[] = {"practice", "easy", "medium", "hard", "e
 // EVIDENCE: progression: the one Progression (made by src/unk_0203df5c.cpp). Was data_020ffd2c.
 Progression* progression;
 
-static inline ShopLocks* Unk_020bc444_flags() {
+static inline ShopLocks* getShopLocks() {
     SaveTables* saveTables_ = saveTables;
     return (ShopLocks*)saveTables_->tables[saveTables_->profile * 3 + 1].table;
 }
 
-static inline ProfileProgress* Unk_020bc444_progress() {
+static inline ProfileProgress* getProfileProgress() {
     SaveTables* saveTables_ = saveTables;
     return (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
 }
 
 // The index of a difficulty's name (its first four characters), 7 if none.
-static inline int Unk_020bc444_difficulty(const char* name) {
+static inline int difficultyIndex(const char* name) {
     for (int i = 0; i < 7; i++) {
         if (strncmp(name, difficultyNames[i], 4) == 0) {
             return i;
@@ -62,7 +62,7 @@ static inline int Unk_020bc444_difficulty(const char* name) {
 
 // REVISIT: an unused function (the link drops it) standing in for whatever used the last three strings of the
 // unit's pool ("%s/%s/%d", "pla/%s/%d", "puz/%s/%d"; nothing in the ROM refers to them).
-static void Unk_020bc444_unused(char* buf, const char* envName, const char* diffName, int track) {
+static void formatStandin(char* buf, const char* envName, const char* diffName, int track) {
     sprintf(buf, "%s/%s/%d", envName, diffName, track);
     sprintf(buf, "pla/%s/%d", diffName, track);
     sprintf(buf, "puz/%s/%d", diffName, track);
@@ -206,7 +206,7 @@ u16 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, 
     }
 }
 
-static inline BOOL Unk_020bc444_platform(Progression* self, s32 difficulty, s32 challenge) {
+static inline BOOL isPlatformLocked(Progression* self, s32 difficulty, s32 challenge) {
     if (difficulty == 6) {
         return TRUE;
     }
@@ -214,7 +214,7 @@ static inline BOOL Unk_020bc444_platform(Progression* self, s32 difficulty, s32 
         return FALSE;
     }
     PlatformProgressionEntry* platform = self->platforms[(u32)(challenge + difficulty * 3)];
-    ProfileProgress* progress = Unk_020bc444_progress();
+    ProfileProgress* progress = getProfileProgress();
     if (platform->medals[0] <= progress->getMedalCount(0, 8) && platform->medals[1] <= progress->getMedalCount(1, 8) &&
         platform->medals[2] <= progress->getMedalCount(2, 8)) {
         return FALSE;
@@ -222,7 +222,7 @@ static inline BOOL Unk_020bc444_platform(Progression* self, s32 difficulty, s32 
     return TRUE;
 }
 
-static inline BOOL Unk_020bc444_puzzle(Progression* self, s32 difficulty, s32 challenge) {
+static inline BOOL isPuzzleLocked(Progression* self, s32 difficulty, s32 challenge) {
     if (difficulty == 6) {
         return TRUE;
     }
@@ -230,7 +230,7 @@ static inline BOOL Unk_020bc444_puzzle(Progression* self, s32 difficulty, s32 ch
         return FALSE;
     }
     PuzzleProgressionEntry* puzzle = self->puzzles[(u32)(challenge + difficulty * 3)];
-    ProfileProgress* progress = Unk_020bc444_progress();
+    ProfileProgress* progress = getProfileProgress();
     if (puzzle->requiredMedals[0] <= progress->getMedalCount(0, 7) && puzzle->requiredMedals[1] <= progress->getMedalCount(1, 7) &&
         puzzle->requiredMedals[2] <= progress->getMedalCount(2, 7)) {
         return FALSE;
@@ -244,11 +244,11 @@ static inline BOOL Unk_020bc444_puzzle(Progression* self, s32 difficulty, s32 ch
 BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment) {
     switch (mode) {
     case 8:
-        return Unk_020bc444_platform(self, difficulty, challenge);
+        return isPlatformLocked(self, difficulty, challenge);
     case 1:
         return isRaceLocked(self, difficulty, challenge, environment);
     case 7:
-        return Unk_020bc444_puzzle(self, difficulty, challenge);
+        return isPuzzleLocked(self, difficulty, challenge);
     case 6:
         return TRUE;
     default:
@@ -256,7 +256,7 @@ BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 en
     }
 }
 
-static inline BOOL Unk_020bc444_races(Progression* self, s32 difficulty, s32 environment) {
+static inline BOOL isRacesLocked(Progression* self, s32 difficulty, s32 environment) {
     if (difficulty == 6) {
         return savedTracks->savedCount() == 0;
     }
@@ -283,14 +283,14 @@ BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty) {
             return FALSE;
         }
         for (int i = 0; i < 3; i++) {
-            if (!Unk_020bc444_platform(self, difficulty, i)) {
+            if (!isPlatformLocked(self, difficulty, i)) {
                 return FALSE;
             }
         }
         return TRUE;
     case 1:
-        if (Unk_020bc444_races(self, difficulty, 0) && Unk_020bc444_races(self, difficulty, 1)) {
-            return Unk_020bc444_races(self, difficulty, 2);
+        if (isRacesLocked(self, difficulty, 0) && isRacesLocked(self, difficulty, 1)) {
+            return isRacesLocked(self, difficulty, 2);
         }
         return FALSE;
     case 7:
@@ -301,7 +301,7 @@ BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty) {
             return FALSE;
         }
         for (int i = 0; i < 3; i++) {
-            if (!Unk_020bc444_puzzle(self, difficulty, i)) {
+            if (!isPuzzleLocked(self, difficulty, i)) {
                 return FALSE;
             }
         }
@@ -336,10 +336,10 @@ BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environm
         return FALSE;
     }
     if (challenge == 4 && difficulty != 5) {
-        return Unk_020bc444_flags()->getTrackLock(difficulty + environment * 5);
+        return getShopLocks()->getTrackLock(difficulty + environment * 5);
     }
     RaceProgressionEntry* race = self->races[challenge + (difficulty * 15 + environment * 5)];
-    ProfileProgress* progress = Unk_020bc444_progress();
+    ProfileProgress* progress = getProfileProgress();
     if (race->requiredMedals[0] <= progress->getMedalCount(0, 1) && race->requiredMedals[1] <= progress->getMedalCount(1, 1) &&
         race->requiredMedals[2] <= progress->getMedalCount(2, 1)) {
         return FALSE;
@@ -352,7 +352,7 @@ BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environm
 // EVIDENCE: getBlockShopEntry: the entry (environment, blockIndex) with owned refreshed from ShopLocks. Was func_020bce94.
 BlockShopEntry* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex) {
     BlockShopEntry** block = &self->blocks[environment][blockIndex];
-    (*block)->owned = Unk_020bc444_flags()->getBlockLock(environment, blockIndex) == 0 ? 1 : 0;
+    (*block)->owned = getShopLocks()->getBlockLock(environment, blockIndex) == 0 ? 1 : 0;
     return *block;
 }
 
@@ -364,7 +364,7 @@ u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId) {
     }
     for (u32 i = 0; i < self->blockCounts[environment]; i++) {
         if (pieceId == self->blocks[environment][i]->pieceId) {
-            return Unk_020bc444_flags()->getBlockLock(environment, i);
+            return getShopLocks()->getBlockLock(environment, i);
         }
     }
     return 0;
@@ -376,7 +376,7 @@ BOOL isPlatformModeOpen(Progression* self) {
     if (self->unk_00 != 0) {
         return TRUE;
     }
-    return Unk_020bc444_progress()->hasRacedEveryEnvironment();
+    return getProfileProgress()->hasRacedEveryEnvironment();
 }
 
 // EVIDENCE: isPuzzleModeOpen: the same for "PuzzleButton" (0x5e). Was func_020bcdd4.
@@ -384,20 +384,20 @@ u8 isPuzzleModeOpen(Progression* self) {
     if (self->unk_00 != 0) {
         return 1;
     }
-    return Unk_020bc444_progress()->trackSaved;
+    return getProfileProgress()->trackSaved;
 }
 
 // EVIDENCE: getTrackShopEntry: TrackShop entry trackIndex with owned refreshed from ShopLocks. Was func_020bcd98.
 TrackShopEntry* getTrackShopEntry(Progression* self, s32 trackIndex) {
     TrackShopEntry** track = &self->tracks[trackIndex];
-    (*track)->owned = Unk_020bc444_flags()->getTrackLock(trackIndex) == 0 ? 1 : 0;
+    (*track)->owned = getShopLocks()->getTrackLock(trackIndex) == 0 ? 1 : 0;
     return *track;
 }
 
 // EVIDENCE: getSkinShopEntry: SkinShop entry skinIndex with owned refreshed from ShopLocks. Was func_020bcd48.
 SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex) {
     BOOL open = TRUE;
-    if (self->skins[skinIndex]->notInShop == 0 && Unk_020bc444_flags()->getSkinLock(skinIndex) == 0) {
+    if (self->skins[skinIndex]->notInShop == 0 && getShopLocks()->getSkinLock(skinIndex) == 0) {
         open = FALSE;
     }
     self->skins[skinIndex]->owned = open == 0 ? 1 : 0;
@@ -414,7 +414,7 @@ u8 isSkinLocked(Progression* self, s32 car, s32 skin) {
     if (self->skins[i]->notInShop != 0) {
         return 0;
     }
-    return Unk_020bc444_flags()->getSkinLock(i);
+    return getShopLocks()->getSkinLock(i);
 }
 
 // EVIDENCE: loadPlatformProgression .. loadSkinShop: each reads the script "config/<Name>" and its global table <Name>
@@ -428,7 +428,7 @@ void loadPlatformProgression(Progression* self) {  // Was func_020bcb94.
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef row = table.get(key);
         PlatformProgressionEntry* entry = new PlatformProgressionEntry;
-        entry->difficulty = Unk_020bc444_difficulty(row.getString(0));
+        entry->difficulty = difficultyIndex(row.getString(0));
         entry->index = row.getNumber(1) >> 12;
         entry->index--;
         entry->medals[0] = row.getNumber(2) >> 12;
@@ -450,7 +450,7 @@ void loadRaceProgression(Progression* self) {  // Was func_020bca40.
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef row = table.get(key);
         RaceProgressionEntry* entry = new RaceProgressionEntry;
-        entry->difficulty = Unk_020bc444_difficulty(row.getString(0));
+        entry->difficulty = difficultyIndex(row.getString(0));
         entry->unk_02 = row.getNumber(1) >> 12;
         entry->index = row.getNumber(2) >> 12;
         entry->index--;
@@ -470,7 +470,7 @@ void loadPuzzleProgression(Progression* self) {  // Was func_020bc8d4.
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
         LuaRef row = table.get(key);
         PuzzleProgressionEntry* entry = new PuzzleProgressionEntry;
-        entry->difficulty = Unk_020bc444_difficulty(row.getString(0));
+        entry->difficulty = difficultyIndex(row.getString(0));
         entry->index = row.getNumber(1) >> 12;
         entry->index--;
         entry->requiredMedals[0] = row.getNumber(2) >> 12;
