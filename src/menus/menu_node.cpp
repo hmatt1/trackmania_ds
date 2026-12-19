@@ -416,14 +416,14 @@ void func_0208e4bc_standin(std::vector<MenuNodeLink>* v, u32 n) {
 // same release breaks 0x0208d81c, so it is a type of its own; what the original had is not known (see
 // MenuNodeSelectedPtr, src/unk_0208a960.h, for the same release in a destructor).
 template <class T>
-struct Unk_0208c898_T {
+struct NavCountedPtr {
     T* ptr;
-    Unk_0208c898_T(T* ptr_) : ptr(ptr_) {
+    NavCountedPtr(T* ptr_) : ptr(ptr_) {
         if (ptr != 0) {
             ptr->refCount++;
         }
     }
-    ~Unk_0208c898_T() {
+    ~NavCountedPtr() {
         if (ptr != 0) {
             RefCounted& p = *ptr;
             p.refCount--;
@@ -432,7 +432,7 @@ struct Unk_0208c898_T {
             }
         }
     }
-    Unk_0208c898_T& operator=(T* p) {
+    NavCountedPtr& operator=(T* p) {
         if (ptr != p) {
             if (ptr != 0) {
                 PtrRelease(ptr, (RefCounted**)&ptr);
@@ -457,7 +457,7 @@ void MenuNode::navigateByDirection(u32 key) {
         return;
     }
     std::vector<MenuNodeLink>& sib = parent->children;
-    Unk_0208c898_T<MenuNode> best(this);
+    NavCountedPtr<MenuNode> best(this);
     if (key == 0x40) {
         UNK_NAV2(pos.y, <, navUp, pos.y, 0xc0000, navDown)
     } else if (key == 0x80) {
@@ -483,7 +483,7 @@ void MenuNode::navigateAlongAxes(u32 key) {
         return;
     }
     std::vector<MenuNodeLink>& sib = parent->children;
-    Unk_0208c898_T<MenuNode> best(this);
+    NavCountedPtr<MenuNode> best(this);
     if ((navAxes & 2) != 0 && key == 0x40) {
         UNK_NAV(pos.y, 0, <, >, >)
     } else if ((navAxes & 2) != 0 && key == 0x80) {
