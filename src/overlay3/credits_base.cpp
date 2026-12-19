@@ -74,7 +74,7 @@ void ScrollingTextScreen::enter(int prevState) {
         graphicsManager_->setDisplayMode(4);
     }
     FrontEndScreen::enter(prevState);
-    Unk_H cells(spriteCells());
+    SpriteNameId cells(spriteCells());
     graphicsManager_->clearBitmap(1);
     {
         UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x1c);
@@ -175,7 +175,7 @@ void ScrollingTextScreen::updateScreen(int frames) {
         if (key == 1001) {
             UiSpriteEntry* entry = getSpriteEntry(uiFactory, 0x19);
             RefPtr<Visual2dSprite> sprite =
-                new (spritePool) Visual2dSprite(entry->cellsName, Unk_H(spriteCells()), 1, 0, entry->pressedCell);
+                new (spritePool) Visual2dSprite(entry->cellsName, SpriteNameId(spriteCells()), 1, 0, entry->pressedCell);
             sprite->screen = 1;
             sprite->visible = 1;
             graphicsManager->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
@@ -202,7 +202,7 @@ void ScrollingTextScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     }
     UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x19);
     // REVISIT: the height declared before the node and the node's pointer named: the ROM keeps the height in a stack
-    // slot below the node's and stores both through one register (an Unk_Size assignment kept a pointer to unk_30).
+    // slot below the node's and stores both through one register (an FxSize2 assignment kept a pointer to unk_30).
     fx32 h;
     Ptr<MenuNode> n(makeBButton(uiSpriteTable_, 0));
     h = (fx32)(0.5 + spriteEntry->height * FX32_ONE);

@@ -52,12 +52,12 @@ extern "C" {
 
 // EVIDENCE: reads the five fonts (fontNames) of a script ("config/ui") into the factory, with the palette and the UI
 //   sprite table. Was func_020910bc.
-void loadFonts(UiFactory* self, const ScriptName& path, const Unk_H& paletteName, UiSpriteEntry* entries,
+void loadFonts(UiFactory* self, const ScriptName& path, const SpriteNameId& paletteName, UiSpriteEntry* entries,
                    u32 count) {
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(path);
     for (u32 i = 0; i < 5; i++) {
         LuaRef font = obj->getGlobal(fontNames[i]);
-        Unk_H res(font.getString(resourceKey));
+        SpriteNameId res(font.getString(resourceKey));
         fx32 height = font.getNumber(heightKey);
         fx32 space = font.getNumber(spaceWidthKey);
         bool upper = font.getBool(upperCaseOnlyKey);
@@ -111,7 +111,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
 }
 
 // EVIDENCE: a node of one sprite (resource, cell). Was func_02090f14.
-MenuNode* makeSpriteNode(UiFactory* self, const Unk_H& res, int cell, const FxVec2& pos) {
+MenuNode* makeSpriteNode(UiFactory* self, const SpriteNameId& res, int cell, const FxVec2& pos) {
     NodeSprite sprite;
     sprite.offset = FxVec2(0, 0);
     sprite.depth = 0;

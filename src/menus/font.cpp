@@ -8,7 +8,7 @@
 // in a register and its frame is smaller than the ROM's.
 #define Unk_fx(w) ((s32)(0.5 + (double)((w) << 12)))
 
-Font::Font(const Unk_H& cellsName_, const Unk_H& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths_,
+Font::Font(const SpriteNameId& cellsName_, const SpriteNameId& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths_,
                            const u8* cells_)
     : cellsName(cellsName_), paletteName(paletteName_), lineHeight(lineHeight_) {
     for (u32 i = 0; i < 0x100; i++) {
@@ -47,7 +47,7 @@ Font::Font(const Unk_H& cellsName_, const Unk_H& paletteName_, u32 lineHeight_, 
 // REVISIT: stand-ins for functions the link dropped. The ROM has the font's D0 and D1 between the layout and the
 // constructor (0x0208af88, 0x0208afb8), so something compiled between them needed them first, D0 before D1. These
 // two do that; nothing calls them.
-void func_0208afb8_standin(const Unk_H& a) {
+void func_0208afb8_standin(const SpriteNameId& a) {
     Font t(a, a, 0, 0, false, 0, 0);
 }
 
@@ -60,7 +60,7 @@ void func_0208af88_standin(Font* font) {
 // 1 centre, 2 right/bottom. size gets the text's width and height.
 // EVIDENCE: lays a string out with a Font into NodeSprites (word wrap at the width, alignment) and returns its size.
 //   Was func_0208a9fc.
-extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::vector<NodeSprite>& glyphs,
+extern "C" void layoutText(FxSize2* size, Font* font, const char* text, std::vector<NodeSprite>& glyphs,
                               fx32 x0, fx32 y0, int halign, int valign, fx32 width) {
     BOOL place;
     u32 len = stringLength(text);

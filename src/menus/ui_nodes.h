@@ -1,7 +1,7 @@
 // The texts' classes: the text objects from 0x0208a960 (A and B are drafts in docs/drafts; the text node and the
 // tree are linked) and the font set (src/unk_02090c14.cpp).
-#ifndef UNK_0208A960_H
-#define UNK_0208A960_H
+#ifndef UI_NODES_H
+#define UI_NODES_H
 #include <nitro.h>
 #include <string.h>
 #include <algorithm>
@@ -22,7 +22,7 @@ extern "C" {
 u32 stringLength(const char* str);
 }
 
-typedef NameId<SpriteNames> Unk_H;
+typedef NameId<SpriteNames> SpriteNameId;
 
 // A font (vtable 0x020e10d8): two resources, the width of each character (plus one) and the cell of each character
 // (0xff: none).
@@ -30,15 +30,15 @@ typedef NameId<SpriteNames> Unk_H;
 //   a line height, "spaceWidth" and "upperCaseOnly"; getTextWidth/layoutText measure and lay out text with it. Was
 //   Unk_0208afe0.
 struct Font : RefCounted {
-    Unk_H cellsName;  // EVIDENCE: the font's "resource": the cells each character's sprite shows. Was unk_08.
-    Unk_H paletteName;  // EVIDENCE: the palette given to each character's sprite ("fonts/cell/font"). Was unk_0C.
+    SpriteNameId cellsName;  // EVIDENCE: the font's "resource": the cells each character's sprite shows. Was unk_08.
+    SpriteNameId paletteName;  // EVIDENCE: the palette given to each character's sprite ("fonts/cell/font"). Was unk_0C.
     fx32 lineHeight;  // EVIDENCE: the font's "height". Was unk_10.
     u8 widths[0x100];  // EVIDENCE: each character's width plus one (the "glyphs" table; [' '] the "spaceWidth"). Was unk_14.
     u8 cells[0x100];  // EVIDENCE: each character's cell (0xff: none). Was unk_114.
 
     // upper: a bool (the constructor reads a byte, 0x0208b03a); src/unk_02090c14.cpp passes getBool's bool on as it
     // is.
-    Font(const Unk_H& cellsName_, const Unk_H& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths_, const u8* cells_);
+    Font(const SpriteNameId& cellsName_, const SpriteNameId& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths_, const u8* cells_);
     virtual ~Font() {}
     void copy(int to, int from) {
         cells[to] = cells[from];
@@ -50,11 +50,11 @@ struct Font : RefCounted {
 #include "vec2.h"
 
 // A size (copied as a whole).
-struct Unk_Size {
+struct FxSize2 {
     fx32 x;
     fx32 y;
-    Unk_Size() {}
-    Unk_Size(fx32 x_, fx32 y_) : x(x_), y(y_) {}
+    FxSize2() {}
+    FxSize2(fx32 x_, fx32 y_) : x(x_), y(y_) {}
 };
 
 // One character of a text (24 bytes).
@@ -62,7 +62,7 @@ struct Unk_Size {
 //   the cells of the node's states. Was Unk_0208b3b8.
 struct NodeSprite {
     FxVec2 offset;  // EVIDENCE: its position in the node (layoutText's character position). Was unk_00.
-    Unk_H cellsName;  // EVIDENCE: the cells resource the sprite is made with. Was unk_08.
+    SpriteNameId cellsName;  // EVIDENCE: the cells resource the sprite is made with. Was unk_08.
     RefPtr<Visual2dSprite> sprite;  // EVIDENCE: the Visual2dSprite made for it (createNodeSpriteVisual). Was unk_0C.
     s8 depth;  // EVIDENCE: taken from the node's depth for the sprite's (addToLayer). Was unk_10.
     u8 idleCell;  // EVIDENCE: the cell of state 0 (showIdleCells). Was unk_11.
@@ -191,7 +191,7 @@ Ptr<T> PtrFrom(U* p) {
 // EVIDENCE: an entry of the UI sprite table UiSpriteTable fills (162 of them: "FE/Cell/Wireless", "FE/Cell/AB", ...)
 //   and loadFonts keeps; makeEntryNode makes a node from one. Was Unk_02091090_Entry.
 struct UiSpriteEntry {
-    Unk_H cellsName;  // EVIDENCE: the cells resource ("FE/Cell/LR", ...). Was unk_00.
+    SpriteNameId cellsName;  // EVIDENCE: the cells resource ("FE/Cell/LR", ...). Was unk_00.
     u16 width;  // EVIDENCE: in pixels: makeEntryNode's node size. Was unk_04.
     u16 height;  // EVIDENCE: as width. Was unk_06.
     u8 idleCell;  // EVIDENCE: NodeSprite::idleCell. Was unk_08.
@@ -209,7 +209,7 @@ struct UiSpriteEntry {
 //   the UI sprite table and the MENU_SELECT/MENU_BACK/MENU_MOVE sounds, and makeText/makeButton/makeEntryNode build
 //   MenuNodes from them. Was Unk_020ffc08.
 struct UiFactory {
-    Unk_H paletteName;  // EVIDENCE: "fonts/cell/font", the palette of every node sprite (createNodeSpriteVisual). Was unk_00.
+    SpriteNameId paletteName;  // EVIDENCE: "fonts/cell/font", the palette of every node sprite (createNodeSpriteVisual). Was unk_00.
     Ptr<Font> fonts[5];  // EVIDENCE: the five fonts of "config/ui" (getFont). Was unk_04.
     UiSpriteEntry* spriteEntries;  // EVIDENCE: the UI sprite table (getSpriteEntry). Was unk_18.
     u32 spriteEntryCount;  // EVIDENCE: 162. Was unk_1C.
@@ -243,7 +243,7 @@ struct MenuNode : RefCounted {
     FxVec2 pos;  // EVIDENCE: the position relative to the parent. Was unk_20.
     fx32 absX;  // EVIDENCE: parent's absX + pos.x (updatePositions); the touch box's left. Was unk_28.
     fx32 absY;  // EVIDENCE: as absX. Was unk_2C.
-    Unk_Size size;  // EVIDENCE: the touch box (update). Was unk_30.
+    FxSize2 size;  // EVIDENCE: the touch box (update). Was unk_30.
     u32 keys;  // EVIDENCE: the key bits that activate it (update tests isPressed on each). Was unk_38.
     u32 pressedKey;  // EVIDENCE: the key that activated it (update waits for its release). Was unk_3C.
     u32 visitMask;  // EVIDENCE: visit calls the visitor for nodes with a bit of the mask; the choice arrows set 0x10000000/0x20000000 (Menu::slideOut). Was unk_40.
@@ -421,7 +421,7 @@ struct Menu : RefCounted {
 #endif
 
 extern "C" s32 getTextWidth(Font* self, const char* text);
-extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::vector<NodeSprite>& glyphs,
+extern "C" void layoutText(FxSize2* size, Font* font, const char* text, std::vector<NodeSprite>& glyphs,
                               fx32 x0, fx32 y0, int halign, int valign, fx32 width);
 
 // A text node (vtable 0x020e1220).

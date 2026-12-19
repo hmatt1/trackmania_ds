@@ -36,7 +36,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-void loadFonts(UiFactory* self, const ScriptName& path, const Unk_H& paletteName, UiSpriteEntry* entries,
+void loadFonts(UiFactory* self, const ScriptName& path, const SpriteNameId& paletteName, UiSpriteEntry* entries,
                    u32 count);
 }
 
@@ -47,7 +47,7 @@ void loadFonts(UiFactory* self, const ScriptName& path, const Unk_H& paletteName
 // NOTE: the same 16-byte entry as UiSpriteEntry (src/unk_0208a960.h), declared here for its
 //   constructor/destructor symbols (0x020af860); fields named as UiSpriteEntry's.
 struct Unk_020af860 {
-    Unk_H cellsName;
+    SpriteNameId cellsName;
     u16 width;
     u16 height;
     u8 idleCell;
@@ -118,7 +118,7 @@ Unk_020af860::~Unk_020af860() {}
 
 #include <nitro/code32.h>
 
-static inline void set(Unk_020af860& entry, const Unk_H& h, u16 w, u16 ht, u8 idleCell, u8 selectedCell, u8 pressedCell, u8 d, u8 animated, s8 depth) {
+static inline void set(Unk_020af860& entry, const SpriteNameId& h, u16 w, u16 ht, u8 idleCell, u8 selectedCell, u8 pressedCell, u8 d, u8 animated, s8 depth) {
     entry.cellsName = h;
     entry.width = w;
     entry.height = ht;
@@ -133,8 +133,8 @@ static inline void set(Unk_020af860& entry, const Unk_H& h, u16 w, u16 ht, u8 id
 // EVIDENCE: sets each entry's cells resource, size and cells, then loadFonts(uiFactory, "config/ui",
 //   "fonts/cell/font", entries, 162). Was func_020ace10.
 void UiSpriteTable::fillUiSprites() {
-    set(entries[0], Unk_H(""), 0, 0, 0, 0, 0, 0, 0, 0);
-    Unk_H wireless("FE/Cell/Wireless");
+    set(entries[0], SpriteNameId(""), 0, 0, 0, 0, 0, 0, 0, 0);
+    SpriteNameId wireless("FE/Cell/Wireless");
     set(entries[1], wireless, 16, 16, 0, 0, 0, 0, 0, 0);
     set(entries[2], wireless, 16, 16, 1, 1, 1, 1, 0, 0);
     set(entries[3], wireless, 16, 16, 2, 2, 2, 2, 0, 0);
@@ -153,52 +153,52 @@ void UiSpriteTable::fillUiSprites() {
     set(entries[16], wireless, 16, 16, 15, 15, 15, 15, 0, 0);
     set(entries[17], wireless, 16, 16, 16, 16, 16, 16, 0, 0);
     set(entries[18], wireless, 16, 16, 17, 17, 17, 17, 0, 0);
-    Unk_H arrowsCursor("FE/Cell/arrows_cursor");
+    SpriteNameId arrowsCursor("FE/Cell/arrows_cursor");
     set(entries[130], arrowsCursor, 24, 16, 255, 0, 0, 255, 0, 0);
     set(entries[131], arrowsCursor, 24, 16, 255, 5, 5, 255, 0, 0);
     set(entries[21], arrowsCursor, 18, 8, 1, 1, 1, 1, 0, 0);
     set(entries[22], arrowsCursor, 18, 8, 2, 2, 2, 2, 0, 0);
     set(entries[19], arrowsCursor, 18, 8, 4, 4, 4, 4, 0, 0);
     set(entries[20], arrowsCursor, 18, 8, 3, 3, 3, 3, 0, 0);
-    Unk_H editorA("Editor/Cell/A");
+    SpriteNameId editorA("Editor/Cell/A");
     set(entries[24], editorA, 48, 30, 0, 0, 1, 2, 0, 0);
-    Unk_H feAB("FE/Cell/AB");
+    SpriteNameId feAB("FE/Cell/AB");
     set(entries[23], feAB, 48, 30, 1, 1, 3, 5, 0, 0);
     set(entries[25], feAB, 48, 30, 0, 0, 2, 4, 0, 0);
-    Unk_H bottomBar("FE/Cell/BottomBarSprite");
+    SpriteNameId bottomBar("FE/Cell/BottomBarSprite");
     set(entries[28], bottomBar, 255, 31, 0, 0, 0, 0, 0, 0);
-    Unk_H topBar("FE/Cell/TopBarSprite");
+    SpriteNameId topBar("FE/Cell/TopBarSprite");
     set(entries[29], topBar, 255, 31, 0, 0, 0, 0, 0, 0);
-    Unk_H feCoppers("FE/Cell/Coppers");
+    SpriteNameId feCoppers("FE/Cell/Coppers");
     set(entries[133], feCoppers, 19, 19, 0, 0, 0, 0, 0, 0);
     set(entries[134], feCoppers, 19, 19, 1, 1, 1, 1, 0, 0);
     set(entries[135], feCoppers, 19, 19, 2, 2, 2, 2, 0, 0);
     set(entries[136], feCoppers, 28, 19, 4, 4, 4, 4, 0, 0);
     set(entries[137], feCoppers, 37, 19, 3, 3, 3, 3, 0, 0);
     set(entries[138], feCoppers, 19, 19, 6, 6, 6, 6, 0, 0);
-    Unk_H shopSprites("FE/Cell/ShopSprites");
+    SpriteNameId shopSprites("FE/Cell/ShopSprites");
     set(entries[97], shopSprites, 38, 28, 2, 2, 2, 2, 0, 0);
     set(entries[98], shopSprites, 26, 23, 1, 1, 1, 1, 0, 0);
     set(entries[99], shopSprites, 41, 25, 0, 0, 0, 0, 0, 0);
-    Unk_H feLR("FE/Cell/LR");
+    SpriteNameId feLR("FE/Cell/LR");
     set(entries[26], feLR, 46, 28, 0, 0, 2, 0, 0, 0);
     set(entries[27], feLR, 46, 28, 1, 1, 3, 1, 0, 0);
-    Unk_H shopButtons("FE/Cell/ShopButtons");
+    SpriteNameId shopButtons("FE/Cell/ShopButtons");
     set(entries[30], shopButtons, 73, 19, 0, 0, 2, 4, 0, 0);
     set(entries[31], shopButtons, 73, 19, 1, 1, 3, 5, 0, 0);
     set(entries[32], shopButtons, 73, 19, 4, 4, 4, 4, 0, 0);
     set(entries[33], shopButtons, 73, 19, 5, 5, 5, 5, 0, 0);
-    Unk_H upDownButtons("FE/Cell/UpDownMenuButtons");
+    SpriteNameId upDownButtons("FE/Cell/UpDownMenuButtons");
     set(entries[34], upDownButtons, 256, 24, 0, 0, 2, 4, 0, 0);
     set(entries[35], upDownButtons, 256, 24, 1, 1, 3, 5, 0, 0);
     set(entries[36], upDownButtons, 256, 24, 4, 4, 4, 4, 0, 0);
     set(entries[37], upDownButtons, 256, 24, 5, 5, 5, 5, 0, 0);
-    Unk_H upDownButtons1Bit("FE/Cell/UpDownMenuButtons_1bit");
+    SpriteNameId upDownButtons1Bit("FE/Cell/UpDownMenuButtons_1bit");
     set(entries[38], upDownButtons1Bit, 15, 8, 0, 0, 4, 2, 0, 0);
     set(entries[39], upDownButtons1Bit, 15, 8, 1, 1, 5, 3, 0, 0);
     set(entries[40], upDownButtons1Bit, 15, 8, 2, 2, 2, 2, 0, 0);
     set(entries[41], upDownButtons1Bit, 15, 8, 3, 3, 3, 3, 0, 0);
-    Unk_H menuIcons("FE/Cell/MenuIcons");
+    SpriteNameId menuIcons("FE/Cell/MenuIcons");
     set(entries[42], menuIcons, 24, 24, 0, 0, 0, 0, 0, 0);
     set(entries[43], menuIcons, 24, 24, 1, 1, 1, 1, 0, 0);
     set(entries[44], menuIcons, 24, 24, 2, 2, 2, 2, 0, 0);
@@ -254,7 +254,7 @@ void UiSpriteTable::fillUiSprites() {
     set(entries[94], menuIcons, 24, 24, 52, 52, 52, 52, 0, 0);
     set(entries[95], menuIcons, 24, 24, 53, 53, 53, 53, 0, 0);
     set(entries[96], menuIcons, 24, 24, 54, 54, 54, 54, 0, 0);
-    Unk_H dataFilters1Bit("FE/Cell/DataFilters_1Bit");
+    SpriteNameId dataFilters1Bit("FE/Cell/DataFilters_1Bit");
     set(entries[149], dataFilters1Bit, 29, 29, 0, 1, 0, 0, 0, 0);
     set(entries[150], dataFilters1Bit, 29, 29, 2, 3, 2, 2, 0, 0);
     set(entries[151], dataFilters1Bit, 29, 29, 4, 5, 4, 4, 0, 0);
@@ -266,15 +266,15 @@ void UiSpriteTable::fillUiSprites() {
     set(entries[157], dataFilters1Bit, 29, 29, 13, 14, 13, 13, 0, 0);
     set(entries[158], dataFilters1Bit, 29, 29, 10, 11, 10, 10, 0, 0);
     set(entries[159], dataFilters1Bit, 1, 29, 12, 12, 12, 12, 0, 0);
-    set(entries[161], Unk_H("fe/cell/wificonnectionframes"), 16, 16, 0, 0, 0, 0, 0, 0);
-    Unk_H languageHighlight("FE/Cell/LanguageSelectHighlight");
+    set(entries[161], SpriteNameId("fe/cell/wificonnectionframes"), 16, 16, 0, 0, 0, 0, 0, 0);
+    SpriteNameId languageHighlight("FE/Cell/LanguageSelectHighlight");
     set(entries[132], languageHighlight, 58, 44, 255, 0, 0, 255, 0, 0);
-    Unk_H nameEntryBg("FE/Cell/NameEntryBGSprites");
+    SpriteNameId nameEntryBg("FE/Cell/NameEntryBGSprites");
     set(entries[126], nameEntryBg, 16, 16, 5, 5, 5, 5, 0, 0);
     set(entries[129], nameEntryBg, 35, 16, 3, 3, 7, 7, 0, 0);
     set(entries[127], nameEntryBg, 40, 16, 0, 0, 4, 4, 0, 0);
     set(entries[128], nameEntryBg, 102, 16, 2, 2, 6, 6, 0, 0);
-    Unk_H editorSprites("Editor/Cell/EditorSprites");
+    SpriteNameId editorSprites("Editor/Cell/EditorSprites");
     set(entries[100], editorSprites, 21, 32, 255, 255, 14, 20, 0, 0);
     set(entries[108], editorSprites, 22, 23, 255, 255, 9, 18, 0, 0);
     set(entries[109], editorSprites, 22, 23, 255, 255, 10, 19, 0, 0);
@@ -297,29 +297,29 @@ void UiSpriteTable::fillUiSprites() {
     set(entries[122], editorSprites, 20, 31, 22, 22, 24, 22, 0, 0);
     set(entries[123], editorSprites, 29, 27, 25, 25, 27, 25, 0, 0);
     set(entries[124], editorSprites, 29, 27, 26, 26, 28, 26, 0, 0);
-    Unk_H editorLeftRight("Editor/Cell/EditorLeftRightButtons");
+    SpriteNameId editorLeftRight("Editor/Cell/EditorLeftRightButtons");
     set(entries[118], editorLeftRight, 32, 32, 2, 2, 4, 0, 0, 0);
     set(entries[119], editorLeftRight, 32, 32, 3, 3, 5, 1, 0, 0);
-    Unk_H contextSprites("Editor/Cell/ContextSensitiveSprites");
+    SpriteNameId contextSprites("Editor/Cell/ContextSensitiveSprites");
     set(entries[125], contextSprites, 32, 32, 0, 0, 0, 0, 0, 0);
-    Unk_H memoryUsage("Editor/Cell/MemoryUsage");
+    SpriteNameId memoryUsage("Editor/Cell/MemoryUsage");
     set(entries[117], memoryUsage, 128, 8, 0, 0, 0, 0, 0, 0);
-    Unk_H hudAB("HUD/Cell/AB");
+    SpriteNameId hudAB("HUD/Cell/AB");
     set(entries[140], hudAB, 48, 30, 0, 0, 1, 0, 0, 0);
     set(entries[141], hudAB, 48, 30, 2, 2, 3, 2, 0, 0);
-    Unk_H hudCoppers("HUD/Cell/Coppers");
+    SpriteNameId hudCoppers("HUD/Cell/Coppers");
     set(entries[142], hudCoppers, 19, 19, 0, 0, 0, 0, 0, 0);
     set(entries[143], hudCoppers, 19, 19, 1, 1, 1, 1, 0, 0);
     set(entries[144], hudCoppers, 19, 19, 2, 2, 2, 2, 0, 0);
     set(entries[145], hudCoppers, 48, 19, 3, 3, 3, 3, 0, 0);
     set(entries[139], hudCoppers, 24, 24, 4, 4, 4, 4, 0, 0);
     set(entries[146], hudCoppers, 19, 19, 6, 6, 6, 6, 0, 0);
-    Unk_H pauseDividers("HUD/Cell/PauseDividers");
+    SpriteNameId pauseDividers("HUD/Cell/PauseDividers");
     set(entries[147], pauseDividers, 128, 8, 0, 0, 0, 0, 0, 0);
     set(entries[148], pauseDividers, 128, 8, 1, 1, 1, 1, 0, 0);
-    Unk_H playerIcon("FE/Cell/PlayerIcon");
+    SpriteNameId playerIcon("FE/Cell/PlayerIcon");
     set(entries[160], playerIcon, 21, 23, 0, 0, 0, 0, 0, 0);
-    loadFonts(uiFactory, ScriptName("config/ui"), Unk_H("fonts/cell/font"), (UiSpriteEntry*)entries, 162);
+    loadFonts(uiFactory, ScriptName("config/ui"), SpriteNameId("fonts/cell/font"), (UiSpriteEntry*)entries, 162);
 
 }
 
