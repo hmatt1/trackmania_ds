@@ -391,7 +391,7 @@ static inline BOOL isGhost(PlayerManager* self, s32 who) {
     return who == (s32)self->players[lastRecordingGhost];
 }
 
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -765,8 +765,8 @@ void playerCarUpdate(PlayerCar* car) {
             fx32 roll = car->bodyRoll;
             MtxFx43 rot;
             const VecFx32* axis = (const VecFx32*)car->matrix.m[2];
-            fx16 s = FX_SinIdx(Unk_radToIdx(roll));
-            fx16 c = FX_CosIdx(Unk_radToIdx(roll));
+            fx16 s = FX_SinIdx(radiansToSinIdx(roll));
+            fx16 c = FX_CosIdx(radiansToSinIdx(roll));
             MTX_RotAxis43(&rot, axis, s, c);
             MTX_Concat33((const MtxFx33*)&car->body->matrix, (const MtxFx33*)&rot, (MtxFx33*)&car->body->matrix);
         }
@@ -944,7 +944,7 @@ void playerCarPlaceWheels(PlayerCar* car) {
     }
     fx32 wheelAngle = car->wheelAngle;
     MtxFx43 rot;
-    MTX_RotX43(&rot, FX_SinIdx(Unk_radToIdx(wheelAngle)), FX_CosIdx(Unk_radToIdx(wheelAngle)));
+    MTX_RotX43(&rot, FX_SinIdx(radiansToSinIdx(wheelAngle)), FX_CosIdx(radiansToSinIdx(wheelAngle)));
     MtxFx43 wheelMatrix;
     MI_CpuCopyFast(&rot, &wheelMatrix, sizeof(MtxFx43));
     MTX_Concat43(&wheelMatrix, &car->matrix, &wheelMatrix);

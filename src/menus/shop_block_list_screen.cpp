@@ -84,7 +84,7 @@ const char* shopBlockBottomBackground = "FrontEnd/Screen/GenericSixButtonBottomB
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp (a bool, so
 // that the sine's and the cosine's copies each test the sign).
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -317,7 +317,7 @@ void ShopBlockListScreen::updateBlockModel() {
     }
     MtxFx43 rotation;
     fx32 a = angle;
-    MTX_RotY43(&rotation, FX_SinIdx(Unk_radToIdx(a)), FX_CosIdx(Unk_radToIdx(a)));
+    MTX_RotY43(&rotation, FX_SinIdx(radiansToSinIdx(a)), FX_CosIdx(radiansToSinIdx(a)));
     fx32 z = offsetZ;
     fx32 x = offsetX;
     VecFx32 offset;
@@ -329,7 +329,7 @@ void ShopBlockListScreen::updateBlockModel() {
     if (model_ != 0) {
         fx32 b = angle;
         MtxFx43* pm = &model_->matrix;
-        MTX_RotY43(pm, FX_SinIdx(Unk_radToIdx(b)), FX_CosIdx(Unk_radToIdx(b)));
+        MTX_RotY43(pm, FX_SinIdx(radiansToSinIdx(b)), FX_CosIdx(radiansToSinIdx(b)));
         model->matrix._30 += offset.x;
         model->matrix._32 += offset.z;
         model->matrix._31 += offsetY;

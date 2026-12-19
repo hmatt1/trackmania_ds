@@ -421,7 +421,7 @@ static inline fx32 Unk_toFx(int a) {
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp (with a bool
 // the sine's and the cosine's copies each test the sign, as the ROM does).
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -2069,10 +2069,10 @@ void TrackEditor::updateCamera(int withZoomLimit) {
     offset.z = dist;
     MtxFx43 ry;
     fx32 yaw = cameraYaw;
-    MTX_RotY43(&ry, FX_SinIdx(Unk_radToIdx(yaw)), FX_CosIdx(Unk_radToIdx(yaw)));
+    MTX_RotY43(&ry, FX_SinIdx(radiansToSinIdx(yaw)), FX_CosIdx(radiansToSinIdx(yaw)));
     MtxFx43 rx;
     fx32 pitch = cameraPitch;
-    MTX_RotX43(&rx, FX_SinIdx(Unk_radToIdx(pitch)), FX_CosIdx(Unk_radToIdx(pitch)));
+    MTX_RotX43(&rx, FX_SinIdx(radiansToSinIdx(pitch)), FX_CosIdx(radiansToSinIdx(pitch)));
     MTX_MultVec33(&offset, (MtxFx33*)&rx, &offset);
     MTX_MultVec33(&offset, (MtxFx33*)&ry, &offset);
     VecFx32 eye;

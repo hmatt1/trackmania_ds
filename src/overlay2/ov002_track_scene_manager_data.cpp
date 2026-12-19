@@ -252,7 +252,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self);
 extern "C" void trackSceneUpdateSky(TrackScene* self, const VecFx32* pos);
 extern "C" void trackSceneSetLights(TrackScene* self);
 
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -265,7 +265,7 @@ static inline int Unk_radToIdx(fx32 rad) {
 }
 
 static inline void rotY43(fx32 rad, MtxFx43* m) {
-    MTX_RotY43(m, FX_SinIdx(Unk_radToIdx(rad)), FX_CosIdx(Unk_radToIdx(rad)));
+    MTX_RotY43(m, FX_SinIdx(radiansToSinIdx(rad)), FX_CosIdx(radiansToSinIdx(rad)));
 }
 
 // REVISIT: the visual's matrix through an inline accessor; `&v->matrix` written at the call swaps the matrix
