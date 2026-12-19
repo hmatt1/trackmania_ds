@@ -166,7 +166,7 @@ static inline CarAudio* carAudioGetInstance() {
 }
 
 // The five pieces of nearPieces (0x23a0) let go.
-static inline void Unk_01fffa74_clear(RaceTrack* self) {
+static inline void clearNearPieces(RaceTrack* self) {
     for (u8 i = 0; i < 5; i++) {
         if (self->nearPieces[i] != 0) {
             trackPieceSetCollision(self->nearPieces[i], 0);
@@ -177,7 +177,7 @@ static inline void Unk_01fffa74_clear(RaceTrack* self) {
 
 // REVISIT: only for the ROM's registers (the player read straight from the vector takes r9, the ROM has it in r8);
 // what the original called is not known (overlay 2's 0x02120068 is the out-of-line getter).
-static inline PlayerView* Unk_01fffa74_player(PlayerManagerView* players, s32 playerIndex) {
+static inline PlayerView* getPlayer(PlayerManagerView* players, s32 playerIndex) {
     return players->unk_00[playerIndex];
 }
 
@@ -208,7 +208,7 @@ extern "C" void updateRace(RaceTrack* self, int frames) {
         idx = players->localPlayerIndex;
     }
     // REVISIT: the HUD read after the player and stateMachine only for the ROM's registers.
-    PlayerView* pl = Unk_01fffa74_player(players, idx);
+    PlayerView* pl = getPlayer(players, idx);
     StateMachine* st = stateMachine;
     RaceHudView* hud = raceHud;
     if (cameraManagerGetMainKind(cameraManager)) {
@@ -234,13 +234,13 @@ extern "C" void updateRace(RaceTrack* self, int frames) {
                     }
                 }
                 hud->retriesPanel.setRetries(self->respawnCount);
-                Unk_01fffa74_clear(self);
+                clearNearPieces(self);
                 raceTrackRestart(self, toStart);
             }
             if (keys->isPressed(self->restartKey)) {
                 self->respawnCount = 0;
                 hud->retriesPanel.setRetries(self->respawnCount);
-                Unk_01fffa74_clear(self);
+                clearNearPieces(self);
                 raceTrackRestart(self, TRUE);
                 s32 mode = raceSetup->mode;
                 if (mode == 8 || mode == 7 || mode == 1 || mode == 3) {
