@@ -253,8 +253,6 @@ void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
 
 // ---- the unit ----
 
-typedef NameId<SpriteNames> Unk_0212e5c0_H;
-
 // EVIDENCE: the race's HUD: load creates the "HUD/Screen/..." backgrounds ("SoloHUDBottomScreen",
 //   "HotSeatHUDBottomScreen", "MultiHUDBottomScreen", "BlankTextStrip"), the "HUD/Backing" quads and the HUD's
 //   parts (laps, race clock, split times, "Retries" texts, hot seat and network panels); updateRace's caller
@@ -408,8 +406,8 @@ RaceHud::~RaceHud() {}
 //   calls it after RaceHud::load. Was func_ov002_0211d454.
 void raceHudLoadPalette(RaceHud* self) {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
-    graphicsManager_->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 1);
-    graphicsManager_->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 0);
+    graphicsManager_->setSpritePalette(SpriteNameId(raceHudSpritePaletteName), 1);
+    graphicsManager_->setSpritePalette(SpriteNameId(raceHudSpritePaletteName), 0);
 }
 
 // EVIDENCE: resets the race clock (to 3.0 counting down with the start countdown shown when `withCountdown`, else 0),
@@ -736,14 +734,14 @@ void RaceHud::load() {
     gfx->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"), 0);
     gfx->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip2"), 0);
     gfx->loadMap(Visual2dMap::H("HUD/Screen/pausebottomscreen"), 0);
-    gfx->loadSprite(Unk_0212e5c0_H("fonts/cell/font48"));
-    gfx->loadSprite(Unk_0212e5c0_H("fonts/cell/font32"));
-    gfx->loadSprite(Unk_0212e5c0_H("fonts/cell/font20"));
-    gfx->loadSprite(Unk_0212e5c0_H("hud/cell/pausedividers"));
-    gfx->loadSprite(Unk_0212e5c0_H("hud/cell/timericon"));
-    gfx->loadSprite(Unk_0212e5c0_H("hud/cell/coppers"));
-    gfx->loadSprite(Unk_0212e5c0_H("hud/cell/ab"));
-    gfx->loadSprite(Unk_0212e5c0_H("fe/cell/arrows_cursor"));
+    gfx->loadSprite(SpriteNameId("fonts/cell/font48"));
+    gfx->loadSprite(SpriteNameId("fonts/cell/font32"));
+    gfx->loadSprite(SpriteNameId("fonts/cell/font20"));
+    gfx->loadSprite(SpriteNameId("hud/cell/pausedividers"));
+    gfx->loadSprite(SpriteNameId("hud/cell/timericon"));
+    gfx->loadSprite(SpriteNameId("hud/cell/coppers"));
+    gfx->loadSprite(SpriteNameId("hud/cell/ab"));
+    gfx->loadSprite(SpriteNameId("fe/cell/arrows_cursor"));
     bottomScrolls = 0;
     switch (mode) {
     case 1:
