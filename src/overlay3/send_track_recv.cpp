@@ -139,7 +139,7 @@ static s32 gameListCount;
 
 // The id of the node the pad is on (-1: none), the node released at once.
 // REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
-static inline s32 Unk_ov003_02106f30_id(Menu* tree) {
+static inline s32 getSelectedNodeId(Menu* tree) {
     MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
@@ -239,7 +239,7 @@ const char* ReceiveTrackScreen::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* self);
+static void resetToWaitingState(ReceiveTrackScreen* self);
 
 void ReceiveTrackScreen::updateScreen(int frames) {
     WirelessLayerBase* w = wirelessLayer;
@@ -285,7 +285,7 @@ void ReceiveTrackScreen::updateScreen(int frames) {
         } else {
             listGames();
             if (chosenKey == 1000) {
-                chosenKey = Unk_ov003_02106f30_id(getItemMenu().ptr);
+                chosenKey = getSelectedNodeId(getItemMenu().ptr);
             }
             if (key == 1001) {
                 w->end();
@@ -294,7 +294,7 @@ void ReceiveTrackScreen::updateScreen(int frames) {
                 return;
             }
             if (chosenKey >= 0 && chosenKey < 4) {
-                s32 i = Unk_ov003_02106f30_id(getItemMenu().ptr);
+                s32 i = getSelectedNodeId(getItemMenu().ptr);
                 if (w->getParentName(gameIndices[i], gameName, 0x40)) {
                     ParentUserData info;
                     u8 data[0x40];
@@ -313,7 +313,7 @@ void ReceiveTrackScreen::updateScreen(int frames) {
         break;
     case 1:
         if (st == 1) {
-            Unk_ov003_02106f30_wait(this);
+            resetToWaitingState(this);
         }
         connectTimer--;
         if (connectTimer == 0 || lost) {
@@ -403,7 +403,7 @@ void ReceiveTrackScreen::waitForHost() {
 // EVIDENCE: see the line above (getParentName / getParentUserData, "%s - %s"). Every frame while choosing (session 20261217-181813 f96305..97787, 1,472 calls; "MELONDS - STADIUM1" listed). Was func_02107044.
 void ReceiveTrackScreen::listGames() {
     WirelessLayerBase* w = wirelessLayer;
-    s32 sel = Unk_ov003_02106f30_id(getItemMenu().ptr);
+    s32 sel = getSelectedNodeId(getItemMenu().ptr);
     u8 found = FALSE;
     int n = 0;
     for (int i = 0; i < 4; i++) {
@@ -485,7 +485,7 @@ BOOL ReceiveTrackScreen::receiveTrackPieces() {
 }
 
 // REVISIT: defined last so that its string is pooled first (it is inlined into vf7).
-static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* self) {
+static void resetToWaitingState(ReceiveTrackScreen* self) {
     self->waitText->setTextByName("NetShareClientWait");
     self->waitText->setVisible(1);
     self->chooseGameText->setVisible(0);
