@@ -126,12 +126,12 @@ static inline CarRumble* getCarRumbleInstance() {
 
 #define V3(f) (*(FxVec3*)&(f))
 
-static inline fx32 Unk_01fff43c_distance(const FxVec3& a, const FxVec3& b) {
+static inline fx32 distanceBetween(const FxVec3& a, const FxVec3& b) {
     FxVec3 d = a - b;
     return VEC_Mag(&d);
 }
 
-static inline const FxVec3& Unk_01fff43c_pos(const LocalPlayerView* self) {
+static inline const FxVec3& getLocalPlayerPosition(const LocalPlayerView* self) {
     return self->position;
 }
 
@@ -175,7 +175,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 frames) {
             self->maxSpeed = self->speed;
         }
         if (self->physics->atBounds && self->physics->speedMagnitude > 0x2000 && self->collisionSoundDelay <= 0) {
-            if (Unk_01fff43c_distance(Unk_01fff43c_pos(self), V3(getPlayerCarMatrix(self)->position)) > 50) {
+            if (distanceBetween(getLocalPlayerPosition(self), V3(getPlayerCarMatrix(self)->position)) > 50) {
                 carRumbleOnImpact(getCarRumbleInstance(), 0x14000);
                 carAudioPlayBoundsHit(audio);
                 self->collisionSoundDelay = 0x800;
