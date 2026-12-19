@@ -29,7 +29,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-typedef NameId<SoundNames> Unk_ov002_02119484_Name;
+typedef NameId<SoundNames> SoundNameId;
 
 // The world sounds (src/unk_02063748.cpp); only the slots called here.
 struct WorldSoundsBase {
@@ -39,7 +39,7 @@ struct WorldSoundsBase {
     virtual void setListenerFromCamera(const MtxFx43* cameraMatrix);
     virtual void playAtXyz();
     virtual void playAtMatrix();
-    virtual u32 playAt(const Unk_ov002_02119484_Name& name, const VecFx32* pos, s32 minDistance, s32 maxDistance, u8 loop);
+    virtual u32 playAt(const SoundNameId& name, const VecFx32* pos, s32 minDistance, s32 maxDistance, u8 loop);
     virtual void playWaveAt();
     virtual u32 stop(u32 handle, int fade);
     virtual void stopAll(int fade);
@@ -55,12 +55,12 @@ struct WorldSoundsBase {
 // The sound names (src/unk_0203d16c.cpp's SoundEffectNames, 0x68 bytes, made on first use).
 struct SoundEffectNames {
     u8 unk_00[0x10];
-    Unk_ov002_02119484_Name collisionMetal1;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_1"). Was unk_10.
-    Unk_ov002_02119484_Name collisionMetal2;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_2"). Was unk_14.
-    Unk_ov002_02119484_Name collisionMetal3;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_3"). Was unk_18.
-    Unk_ov002_02119484_Name collisionWood1;  // See src/unk_0203ddb0.cpp ("COLLISION_WOOD_1"). Was unk_1C.
+    SoundNameId collisionMetal1;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_1"). Was unk_10.
+    SoundNameId collisionMetal2;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_2"). Was unk_14.
+    SoundNameId collisionMetal3;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_3"). Was unk_18.
+    SoundNameId collisionWood1;  // See src/unk_0203ddb0.cpp ("COLLISION_WOOD_1"). Was unk_1C.
     u8 unk_20[0x60 - 0x20];
-    Unk_ov002_02119484_Name horn;  // See src/unk_0203ddb0.cpp ("HORN"). Was unk_60.
+    SoundNameId horn;  // See src/unk_0203ddb0.cpp ("HORN"). Was unk_60.
     u8 unk_64[4];
 
     SoundEffectNames();
@@ -138,7 +138,7 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 // EVIDENCE: carAudioPlay plays name at a position (the world sounds' playAt) with one handle per 127 of vol; stop
 //   silences and releases them. Was Unk_ov002_02119484_Voice.
 struct CarAudioVoice {
-    Unk_ov002_02119484_Name name;
+    SoundNameId name;
     u32 h[2];
     u8 loop : 1;
     s32 vol;
