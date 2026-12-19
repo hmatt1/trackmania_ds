@@ -198,7 +198,7 @@ extern WorldSounds* worldSoundsObject;
 // NOTE: RumblePak's is written as its class's own getInstance (RumblePak::getInstance, declared in the view above).
 // REVISIT: PadTouchInput's, CardBackup's and PolledTaskList's are free functions with our names; the originals were
 // probably their classes' own getInstance functions too.
-static inline PadTouchInput* Unk_027e0504_get() {
+static inline PadTouchInput* getPadTouchInputInstance() {
     if (padTouchInput == 0) {
         padTouchInput = new PadTouchInput();
     }
@@ -331,7 +331,7 @@ void NitroMain(void) {
         graphicsManagerObject = new GraphicsManager();
     }
     graphicsManagerObject->initialize();
-    Unk_027e0504_get()->initTouchPanel();
+    getPadTouchInputInstance()->initTouchPanel();
     createWirelessLayer();
     getWirelessLayer()->setDmaNo(0);
     if (!wirelessLayer->isMultiBootChild()) {
@@ -387,7 +387,7 @@ void NitroMain(void) {
         }
         u32 frames = pendingFrames;
         pendingFrames = 0;
-        Unk_027e0504_get()->update();
+        getPadTouchInputInstance()->update();
         Application::getInstance()->runFrames(frames);
         if (Application::getInstance()->vf3() && pendingFrames == 0) {
             OS_WaitVBlankIntr();
