@@ -515,7 +515,7 @@ static inline CarAudio* carAudioGetInstance() {
 
 // REVISIT: an inline taking the piece gives the ROM's order (the piece read before the table); its name is a
 // placeholder for overlay 2's 0x02126e44.
-static inline BOOL Unk_0210a098_isE44(TrackPiece* self) {
+static inline BOOL trackPieceHasCombo(TrackPiece* self) {
     u32 id = 0;
     for (int i = 0; i < 1; i++) {
         id = self->id;
@@ -524,7 +524,7 @@ static inline BOOL Unk_0210a098_isE44(TrackPiece* self) {
 }
 
 // How high a piece can go (fx32).
-static inline fx32 Unk_0210a098_maxHeight(TrackPiece* self) {
+static inline fx32 trackPieceMaxHeight(TrackPiece* self) {
     void* table = trackPieceCatalog;
     TrackPieceShapeView* info = getShape(table, self->shapeId);
     TrackPieceInfoView* piece = getPiece(table, self->id);
@@ -1826,9 +1826,9 @@ void TrackEditor::rotatePiece(int dir) {
     snd->playSound(soundEffectNamesGetInstance()->unk_40);
 }
 
-// Unk_0210a098_isE44 with the table the caller already holds (0x02099d98).
+// trackPieceHasCombo with the table the caller already holds (0x02099d98).
 // REVISIT: the same stand-in: the one-trip loop makes the piece's id before the table is loaded.
-static inline BOOL Unk_0210a098_isE44In(void* table, TrackPiece* piece) {
+static inline BOOL trackPieceHasComboIn(void* table, TrackPiece* piece) {
     u32 id = 0;
     for (int i = 0; i < 1; i++) {
         id = piece->id;
@@ -1858,8 +1858,8 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
         }
         TrackPieceInfoView* pieceInfo = getPiece(table.p, id);
         if (up) {
-            fx32 lim = Unk_0210a098_maxHeight(selectedPiece);
-            if (editorGridIsFull(editorGrid) && Unk_0210a098_isE44In(table.p, selectedPiece)) {
+            fx32 lim = trackPieceMaxHeight(selectedPiece);
+            if (editorGridIsFull(editorGrid) && trackPieceHasComboIn(table.p, selectedPiece)) {
                 lim = 0;
             }
             if (cursor.y < lim) {
@@ -1935,12 +1935,12 @@ BOOL TrackEditor::moveUp() {
     fx32 lim = 0x98000;
     TrackPiece* newPiece_ = newPiece;
     if (newPiece_ != 0 && newPiece_->id != -1) {
-        lim = Unk_0210a098_maxHeight(newPiece_);
+        lim = trackPieceMaxHeight(newPiece_);
     }
     newPiece_ = selectedPiece;
     if (newPiece_ != 0) {
-        lim = Unk_0210a098_maxHeight(newPiece_);
-        if (editorGridIsFull(editorGrid) && Unk_0210a098_isE44(selectedPiece)) {
+        lim = trackPieceMaxHeight(newPiece_);
+        if (editorGridIsFull(editorGrid) && trackPieceHasCombo(selectedPiece)) {
             lim = 0;
         }
     }
