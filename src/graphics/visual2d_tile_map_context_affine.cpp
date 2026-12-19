@@ -321,7 +321,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* self) {
 // Sets a tile of the screen as placed, if it is inside.
 // REVISIT: an inline function for addSpriteToAffineMap's cell loop: with xx and yy as locals of the loop its inner `for`
 // tests w / 8 twice (8 bytes more than the ROM).
-static inline void Unk_setTile(Visual2dTileMapContextAffine* self, int xx, int yy, u8 tile) {
+static inline void setPlacedTile(Visual2dTileMapContextAffine* self, int xx, int yy, u8 tile) {
     if (xx >= 0 && xx < 32 && yy >= 0 && yy < 32) {
         self->placed[xx + yy * 32] = tile;
     }
@@ -330,7 +330,7 @@ static inline void Unk_setTile(Visual2dTileMapContextAffine* self, int xx, int y
 // Whether a 4-bit character (32 bytes at off) is all 0.
 // REVISIT: the copy of the parameter after `empty` gives the characters r4 and the flag r6, as in the ROM (without
 // it they swap); the index assigned twice keeps `c + off` from being hoisted out of the loop.
-static inline bool Unk_isEmpty(const u8* c_, u32 off) {
+static inline bool isCharacterEmpty(const u8* c_, u32 off) {
     bool empty = true;
     const u8* c = c_;
     for (int j = 0; j < 32 && empty; j++) {
@@ -353,7 +353,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteCont
     sprite->getCellChars(&chr, &size);
     u8 used[0x40];
     for (u32 i = 0; i < size; i += 32) {
-        if (Unk_isEmpty(chr, i)) {
+        if (isCharacterEmpty(chr, i)) {
             used[i / 32] = 0;
         } else {
             used[i / 32] = 1;
@@ -416,7 +416,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteCont
                     tile = slot;
                     slot++;
                 }
-                Unk_setTile(self, (ox >> 3) + (tx + rx), (oy >> 3) + (ty + ry), tile);
+                setPlacedTile(self, (ox >> 3) + (tx + rx), (oy >> 3) + (ty + ry), tile);
                 charNo++;
             }
         }
