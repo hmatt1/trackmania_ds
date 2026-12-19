@@ -122,12 +122,12 @@ static const char* s_debug_strings[] = {
 // mwcc names the copies of string::reserve and string::do_replace in their long form
 // (_ZNSt12basic_stringIcSt11char_traitsIcESaIcEE...), and the ROM's insert_node_at calls those (0x02059ca8,
 // 0x02055164), not the short-named _ZNSs copies (0x020273a0, 0x02027744). The debug page's code may have had it.
-static void Unk_020a863c_string_names() { std::string u; }
+static void makeStringStandin() { std::string u; }
 
 // REVISIT: a stand-in nothing calls (the link leaves it out). The ROM's std::map<std::string, ...> lookups inline
 // string::pointer_size (const), which needs a function using it compiled before them; the debug page's code may
 // have been that.
-static int Unk_020a863c_standin(const std::string& s) {
+static int stringSizeStandin(const std::string& s) {
     return s.end() - s.begin();
 }
 
