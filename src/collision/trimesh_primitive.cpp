@@ -63,7 +63,7 @@ static inline void addShapeMaterial(CollisionShape* self, const CameraNameId& id
 // does not give (the vertex type's user copy constructor makes the copy a call argument's temporary).
 extern "C" BOOL intersectSegmentTriangle(const CollisionSegment* seg, CollisionVertex e1, CollisionVertex e2,
                               CollisionVertex d, CollisionHit* hit);
-static inline CollisionVertex Unk_0206daa8_sub(const FxVec3& p, const CollisionVertex& a) {
+static inline CollisionVertex subVertexFromPoint(const FxVec3& p, const CollisionVertex& a) {
     CollisionVertex r;
     r.x = p.x - a.x;
     r.z = p.z - a.z;
@@ -76,12 +76,12 @@ static inline CollisionVertex Unk_0206daa8_sub(const FxVec3& p, const CollisionV
 // REVISIT: the initializer through an inline function is a guess: the ROM sets it in the static initializer (0x64000),
 // which a constant does not give (it goes to .data), and drawDebug loads it once before its loop, which a class object
 // (whose address the initializer takes) does not give.
-static inline fx32 Unk_0206daa8_lim() { return FX32_CONST(100); }
-static fx32 debugDrawRange = Unk_0206daa8_lim();
+static inline fx32 getDebugDrawRangeLimit() { return FX32_CONST(100); }
+static fx32 debugDrawRange = getDebugDrawRangeLimit();
 
 // EVIDENCE: the indices of the triangles a query gives (queryTrianglesAlongSegment, collisionMeshQueryBox,
 //   queryTrianglesInSphere) that intersectSegment, intersectQueuedSegments and collideSphereTrimesh then test. Was
-//   data_020fbe2c (the list type Unk_0206daa8_Vec).
+//   data_020fbe2c (the list type TriangleIndexList).
 // REVISIT: thin subclass so its ARM destructor (0x0206fdc8) does not collide with earlier Thumb objects'
 // multidef std::vector<u32>::~vector() (in the original, those earlier objects likely held pointers/s32).
 struct TriangleIndexList : std::vector<u32> {};
@@ -99,7 +99,7 @@ ObjectPool plane3dPrimitivePool(2, "dsPlane3dPrimitive");
 ObjectPool trimeshPrimitivePool(4, "dsTrimeshPrimitive");
 // REVISIT: dead-stripped 24-byte stand-in for an unreferenced header/VTT item in mwcc's data-sort batch so the
 // five .bss destructor-chain blocks land in the ROM's heapsort order.
-static u8 Unk_0206daa8_bss_batch_pad[24];
+static u8 bssBatchPad[24];
 TriangleIndexList candidateTriangles;
 
 static inline DebugDraw* getDebugDraw() {
@@ -362,7 +362,7 @@ BOOL TrimeshPrimitive::intersectQueuedSegments(std::vector<QueuedSegment>* segs,
             for (u32 j = 0; j < n; j++) {
                 QueuedSegment& segment = (*segs)[j];
                 TrimeshQueuedHit& queued = queuedHits[j];
-                CollisionVertex d = Unk_0206daa8_sub(segment.segment.start, verts[tri->v0]);
+                CollisionVertex d = subVertexFromPoint(segment.segment.start, verts[tri->v0]);
                 if (intersectSegmentTriangle(&segment.segment, e1, e2, d, (CollisionHit*)queued.hitOut)) {
                     if (queued.hitOut != 0 && ((s32)queued.triangle < 0 || hit.distance < queued.hit.distance)) {
                         queued.triangle = k;
