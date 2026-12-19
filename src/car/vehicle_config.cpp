@@ -62,7 +62,7 @@ struct CarPhysics {
 #include "car_params.h"
 
 // REVISIT: only the destructor of these two vectors is in the file; the element type is not known.
-struct Unk_020ffca8_2AC {
+struct VehicleConfigEntry {
     u32 unk_00;
 };
 
@@ -81,9 +81,9 @@ struct VehicleConfig {
     u8 overrideElasticity;   // EVIDENCE: set in a network race (networkGame->inNetworkGame). Was unk_2A0.
     s32 elasticityOverride;  // EVIDENCE: every car's CollisionElasticity then (205). Was unk_2A4.
     u8 unk_2A8;  // NOTE: while set, updateCars updates no car; nothing in this unit sets it.
-    std::vector<Unk_020ffca8_2AC> unk_2AC;
+    std::vector<VehicleConfigEntry> unk_2AC;
     std::vector<VehicleNameId> unk_2B8;
-    std::vector<Unk_020ffca8_2AC> unk_2C4;
+    std::vector<VehicleConfigEntry> unk_2C4;
     u8 unk_2D0[0x2ec - 0x2d0];
 
     VehicleConfig();
