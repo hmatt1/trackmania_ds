@@ -39,13 +39,13 @@ Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // ---- the unit ----
 
-// EVIDENCE: the width of each digit 0..9 (Unk_020b1de4_width) LapCounter places its digit sprites by. Was
+// EVIDENCE: the width of each digit 0..9 (lapDigitWidth) LapCounter places its digit sprites by. Was
 //   data_020db52c.
 static const s32 lapDigitWidths[10] = {10, 8, 11, 11, 12, 11, 11, 9, 10, 10};
 
 // ---- LapCounter ----
 
-static inline fx32 Unk_020b1de4_width(int digit) {
+static inline fx32 lapDigitWidth(int digit) {
     return (fx32)((lapDigitWidths[digit] << 12) + 0.5);
 }
 
@@ -76,21 +76,21 @@ void LapCounter::create(int mode) {
         layer->addVisual(digits[i].ptr);
     }
     fx32 x = 0x21000;
-    x -= Unk_020b1de4_width(0);
+    x -= lapDigitWidth(0);
     digits[4]->setCell(0);
     digits[4]->setPos(x, 0xb3000);
     digits[4]->visible = 0;
-    x -= Unk_020b1de4_width(0);
+    x -= lapDigitWidth(0);
     digits[3]->setCell(0);
     digits[3]->setPos(x, 0xb3000);
     x -= 0x6000;
     separatorX = x;
     digits[2]->setCell(0xe);
     digits[2]->setPos(x, 0xb3000);
-    x -= Unk_020b1de4_width(0);
+    x -= lapDigitWidth(0);
     digits[1]->setCell(0);
     digits[1]->setPos(x, 0xb3000);
-    x -= Unk_020b1de4_width(0);
+    x -= lapDigitWidth(0);
     digits[0]->setCell(0);
     digits[0]->setPos(x, 0xb3000);
     digits[0]->visible = 0;
@@ -145,15 +145,15 @@ void LapCounter::update() {
             fx32 x = separatorX;
             if (shownLap >= 10) {
                 s32 digit = shownLap % 10;
-                x -= Unk_020b1de4_width(digit);
+                x -= lapDigitWidth(digit);
                 digits[1]->setCell(digit);
                 digits[1]->setPos(x, 0xb3000);
                 digit = shownLap / 10;
-                x -= Unk_020b1de4_width(digit);
+                x -= lapDigitWidth(digit);
                 digits[0]->setCell(digit);
                 digits[0]->setPos(x, 0xb3000);
             } else {
-                x -= Unk_020b1de4_width(shownLap);
+                x -= lapDigitWidth(shownLap);
                 digits[1]->setCell(shownLap % 10);
                 digits[1]->setPos(x, 0xb3000);
             }
@@ -167,15 +167,15 @@ void LapCounter::setLapCount(u32 lapCount_) {
         fx32 x = lapCount_ > 9 ? 0x32000 : 0x21000;
         if (lapCount_ >= 10) {
             u32 digit = lapCount_ % 10;
-            x -= Unk_020b1de4_width(digit);
+            x -= lapDigitWidth(digit);
             digits[4]->setCell(digit);
             digits[4]->setPos(x, 0xb3000);
             digit = lapCount_ / 10;
-            x -= Unk_020b1de4_width(digit);
+            x -= lapDigitWidth(digit);
             digits[3]->setCell(digit);
             digits[3]->setPos(x, 0xb3000);
         } else {
-            x -= Unk_020b1de4_width(lapCount_);
+            x -= lapDigitWidth(lapCount_);
             digits[4]->setPos(x, 0xb3000);
             digits[4]->visible = 0;
             digits[3]->setCell(lapCount_);
@@ -188,15 +188,15 @@ void LapCounter::setLapCount(u32 lapCount_) {
         if (lap != -1) {
             if (lap >= 10) {
                 s32 digit = lap % 10;
-                x -= Unk_020b1de4_width(digit);
+                x -= lapDigitWidth(digit);
                 digits[1]->setCell(digit);
                 digits[1]->setPos(x, 0xb3000);
                 digit = lap / 10;
-                x -= Unk_020b1de4_width(digit);
+                x -= lapDigitWidth(digit);
                 digits[0]->setCell(digit);
                 digits[0]->setPos(x, 0xb3000);
             } else {
-                x -= Unk_020b1de4_width(lap);
+                x -= lapDigitWidth(lap);
                 digits[1]->setCell(lap % 10);
                 digits[1]->setPos(x, 0xb3000);
             }
