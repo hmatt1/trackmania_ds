@@ -109,7 +109,7 @@ struct TrackSettingsScreen : MenuScreen {
 #include <nitro/codereset.h>
 
 // REVISIT: the settings' mode and what follows from it, as vf5 and vf26 both write them.
-static inline void Unk_020c4580_setMode(u8* p) {
+static inline void applyLapCount(u8* p) {
     u8 laps = *p;
     RaceTrack* raceTrack_ = raceTrack;
     raceTrack_->lapCount = laps;
@@ -119,8 +119,8 @@ static inline void Unk_020c4580_setMode(u8* p) {
 // The three values' texts; both are inlined into updateMedalTexts. They are defined at the end of the file, the counts'
 // last: the string pool has "--" and "%d" before "--:--:--", and it is filled in the order the functions are
 // compiled, the file's last first.
-static void Unk_020c4580_count(u8 count, char* buf);
-static void Unk_020c4580_time(fx32 time, char* buf);
+static void formatCount(u8 count, char* buf);
+static void formatTime(fx32 time, char* buf);
 
 TrackSettingsScreen::TrackSettingsScreen() : MenuScreen(0x6d), confirmed(0) {}
 
@@ -145,7 +145,7 @@ void TrackSettingsScreen::leave(int nextState) {
         } else {
             trackInfo->lapCount = 1;
         }
-        Unk_020c4580_setMode(&trackInfo->lapCount);
+        applyLapCount(&trackInfo->lapCount);
     }
     MenuScreen::leave(nextState);
 }
@@ -283,7 +283,7 @@ void TrackSettingsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     multilapStart = (start != 0 && trackPieceIsMultilap(start)) ? 1 : 0;
     if (multilapStart == 0) {
         info->lapCount = 1;
-        Unk_020c4580_setMode(&info->lapCount);
+        applyLapCount(&info->lapCount);
     }
     unk_F4 = 0;
     medalTimes[0] = info->goldTime;
@@ -525,22 +525,22 @@ void TrackSettingsScreen::updateMedalTexts() {
     char buf[12];
     switch (isPlatform) {
     case 0:
-        Unk_020c4580_time(medalTimes[0], buf);
+        formatTime(medalTimes[0], buf);
         goldText->setText(buf);
-        Unk_020c4580_time(medalTimes[1], buf);
+        formatTime(medalTimes[1], buf);
         silverText->setText(buf);
-        Unk_020c4580_time(medalTimes[2], buf);
+        formatTime(medalTimes[2], buf);
         bronzeText->setText(buf);
         goldTimeArrows->setChoice(1);
         silverTimeArrows->setChoice(1);
         bronzeTimeArrows->setChoice(1);
         break;
     case 1:
-        Unk_020c4580_count(medalRetries[0], buf);
+        formatCount(medalRetries[0], buf);
         goldText->setText(buf);
-        Unk_020c4580_count(medalRetries[1], buf);
+        formatCount(medalRetries[1], buf);
         silverText->setText(buf);
-        Unk_020c4580_count(medalRetries[2], buf);
+        formatCount(medalRetries[2], buf);
         bronzeText->setText(buf);
         goldRetriesArrows->setChoice(1);
         silverRetriesArrows->setChoice(1);
@@ -550,7 +550,7 @@ void TrackSettingsScreen::updateMedalTexts() {
 }
 
 // minutes:seconds:hundredths, as 0x020c4fac (src/unk_020c4f64.cpp) without the sign.
-static void Unk_020c4580_time(fx32 time, char* buf) {
+static void formatTime(fx32 time, char* buf) {
     if (time < 0) {
         time = 0;
     } else if (time >= 0x176ffd7) {
@@ -567,7 +567,7 @@ static void Unk_020c4580_time(fx32 time, char* buf) {
     }
 }
 
-static void Unk_020c4580_count(u8 count, char* buf) {
+static void formatCount(u8 count, char* buf) {
     if (count == 0xff) {
         snprintf(buf, 4, "--");
     } else {
