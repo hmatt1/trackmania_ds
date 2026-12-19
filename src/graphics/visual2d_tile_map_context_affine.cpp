@@ -14,7 +14,7 @@
 #include <vector>
 #include <new>
 
-#define Visual2dTileMapContextAffine Unk_02089b20_View
+#define Visual2dTileMapContextAffine Visual2dTileMapContextAffineView
 #include "graphics_manager.h"
 #undef Visual2dTileMapContextAffine
 #include "resource_table_impl.h"
@@ -103,7 +103,7 @@ static u8 charConvertIndex;
 static u8 charConvertBuffers[0x100];
 
 // Whether the screen table entry holds a loaded screen.
-static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& handle) {
+static inline bool isScreenLoaded(const ResourceHandle<MapScreenTable>& handle) {
     bool ok = false;
     if (handle.p.ptr != 0 && handle.p.ptr->loaded != 0) {
         ok = true;
@@ -150,7 +150,7 @@ Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* screenName, voi
             palette = 0;
         }
     }
-    if (forSprites || Unk_02089b20_loaded(screenHandle)) {
+    if (forSprites || isScreenLoaded(screenHandle)) {
         attachAffineMapToBg(this, bg);
     }
 }
