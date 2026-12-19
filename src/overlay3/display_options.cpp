@@ -70,7 +70,7 @@ struct DisplayOptionsScreen : FrontEndScreen {
 static const fx32 s_ys[4] = {FX32_CONST(16), FX32_CONST(53), FX32_CONST(90), FX32_CONST(125)};
 
 // The player's profile.
-static inline Profile* Unk_ov003_0210a0f0_profile() {
+static inline Profile* getCurrentProfile() {
     SaveTables* saveTables_ = saveTables;
     return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
@@ -81,7 +81,7 @@ DisplayOptionsScreen::~DisplayOptionsScreen() {}
 
 void DisplayOptionsScreen::enter(int prevState) {
     FrontEndScreen::enter(prevState);
-    Profile* profile = Unk_ov003_0210a0f0_profile();
+    Profile* profile = getCurrentProfile();
     stadiumCameraChoice->setChoice(profile->cameras[0]);
     desertCameraChoice->setChoice(profile->cameras[1]);
     rallyCameraChoice->setChoice(profile->cameras[2]);
@@ -90,7 +90,7 @@ void DisplayOptionsScreen::enter(int prevState) {
 
 void DisplayOptionsScreen::leave(int nextState) {
     if (saveChoices != 0) {
-        Profile* profile = Unk_ov003_0210a0f0_profile();
+        Profile* profile = getCurrentProfile();
         profileSetCamera(profile, 0, stadiumCameraChoice->choice);
         profileSetCamera(profile, 1, desertCameraChoice->choice);
         profileSetCamera(profile, 2, rallyCameraChoice->choice);
