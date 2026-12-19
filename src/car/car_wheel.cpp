@@ -95,7 +95,7 @@ static fx32 maxWheelSpin = 0x333;
 // REVISIT: the three copies (lo first) only give the ROM's loads and registers; getVisualPosition has the same code
 // inline, which is why this is a helper and not a call to getVisualCompression (that is defined after it). What the
 // original wrote is not known.
-static inline s32 Unk_020a58ac_244_clamp(s32 v_, s32 lo_, s32 hi_) {
+static inline s32 clampS32(s32 v_, s32 lo_, s32 hi_) {
     s32 lo = lo_;
     s32 v = v_;
     s32 hi = hi_;
@@ -127,7 +127,7 @@ void CarWheel::clampCompression() {
 //   Was func_01fff384.
 FxVec3 CarWheel::getVisualPosition(const RowMtx43& carMatrix) {
     FxVec3 pos(visualPos);
-    pos.y += Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
+    pos.y += clampS32(compression, visualTravelMin, visualTravelMax);
     MTX_MultVec43(&pos, (const MtxFx43*)&carMatrix, &pos);
     FxVec3 r(pos);
     return r;
@@ -137,7 +137,7 @@ FxVec3 CarWheel::getVisualPosition(const RowMtx43& carMatrix) {
 // EVIDENCE: compression clamped to CarParams::wheelTravelVisualMin/Max; updateWheels gives it to the car model.
 //   Was func_01fff35c.
 s32 CarWheel::getVisualCompression() {
-    return Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
+    return clampS32(compression, visualTravelMin, visualTravelMax);
 }
 
 // 0x01fff308: physicsPos through carMatrix.
