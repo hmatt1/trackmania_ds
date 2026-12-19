@@ -11,7 +11,7 @@
 #include <vector>
 #include <new>
 
-#define Visual2dTileMapContext Unk_02080778_View
+#define Visual2dTileMapContext Visual2dTileMapContextView
 #include "graphics_manager.h"
 #undef Visual2dTileMapContext
 #include "resource_table_impl.h"
