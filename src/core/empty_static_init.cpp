@@ -8,8 +8,8 @@
 #include <nitro/types.h>
 #include <nitro/code32.h>
 
-struct Unk_020d3f40 {
-    Unk_020d3f40() {}
+struct EmptyInitStandin {
+    EmptyInitStandin() {}
 };
 
-static Unk_020d3f40 data_020d3f40_standin;
+static EmptyInitStandin data_020d3f40_standin;
