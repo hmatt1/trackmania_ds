@@ -82,7 +82,7 @@ extern UiSpriteTable* uiSpriteTable;
 }
 
 // 0x0203e19c reads networkLink through a function: a local loaded straight from the global gets another register.
-static inline NetworkLink* Unk_020ffc5c_get() {
+static inline NetworkLink* getNetworkLink() {
     return networkLink;
 }
 
@@ -324,7 +324,7 @@ void Application::showLoadingScreen(BOOL show, int mode, u8 flag) {
         loadingSprite->animated = 0;
         loadingSprite->cell = 0;
         Visual2dSprite* linkSprite = 0;
-        NetworkLink* link = Unk_020ffc5c_get();
+        NetworkLink* link = getNetworkLink();
         if (networkGame->inNetworkGame != 0 && link->getLinkLevel() != 0) {
             linkSprite = new (spritePool) Visual2dSprite();
             linkSprite->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
