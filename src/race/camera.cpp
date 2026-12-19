@@ -11,7 +11,7 @@
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_02046e5c.cpp but with a
 // bool: with BOOL the sine's and the cosine's copies share the sign test (the ROM makes it twice).
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -31,6 +31,6 @@ Camera::Camera() : aspect(0x1555), nearClip(0x19a), farClip(0x190000) {
 void Camera::setFov(s32 fov_) {
     fov = fov_;
     fx32 half = (fx32)(((fx64)(fov / 360) * 0x6488 + 0x800) >> 12) / 2;
-    fovSin = FX_SinIdx(Unk_radToIdx(half));
-    fovCos = FX_CosIdx(Unk_radToIdx(half));
+    fovSin = FX_SinIdx(radiansToSinIdx(half));
+    fovCos = FX_CosIdx(radiansToSinIdx(half));
 }

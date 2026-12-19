@@ -29,7 +29,7 @@ typedef FxVec3 V;
 #define ROW(v) (*(const V*)&(v))
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp.
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -172,7 +172,7 @@ void Chase1Camera::update(const CameraTarget* target, const VecFx32* vel, int fl
         MtxFx43 rot;
         fx32 ang = reverseSwing;
         const VecFx32* axis = &upDir;
-        MTX_RotAxis43(&rot, axis, FX_SinIdx(Unk_radToIdx(ang)), FX_CosIdx(Unk_radToIdx(ang)));
+        MTX_RotAxis43(&rot, axis, FX_SinIdx(radiansToSinIdx(ang)), FX_CosIdx(radiansToSinIdx(ang)));
         V behind = forwardDir * -(currentDistance + upsideDownDistance);
         MTX_MultVec33(&behind, (MtxFx33*)&rot, &behind);
         V off = behind;
