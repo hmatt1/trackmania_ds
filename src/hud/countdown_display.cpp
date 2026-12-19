@@ -23,7 +23,7 @@ const char* countdownPaletteName = "HUD/cell/HUD_UI_palette";
 // src/unk_ov002_0211a91c.cpp; the class in src/unk_ov002_0210e5cc.cpp): 0x28 is its time (Timer::seconds),
 // 0x4c its dashes flag. The code takes its address once and reads these two fields.
 // REVISIT: a view only because the whole HudTimer is not in a header (src/unk_020b1454.h keeps it as bytes).
-struct Unk_0212e5c0_128 {
+struct HudTimerView {
     u8 unk_00[0x28];
     s32 unk_28;
     u8 unk_2C[0x20];
@@ -105,7 +105,7 @@ void CountdownDisplay::update(s32 frames) {
             func_set(0);
         }
     }
-    Unk_0212e5c0_128* q = (Unk_0212e5c0_128*)raceHud->unk_128;
+    HudTimerView* q = (HudTimerView*)raceHud->unk_128;
     if (q->unk_4C == 0) {
         return;
     }
