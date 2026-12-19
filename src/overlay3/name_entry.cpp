@@ -122,11 +122,11 @@ struct NameEntryScreen : FrontEndScreen {
 // The text's place.
 static FxVec2 s_pos(FX32_CONST(128), FX32_CONST(146));
 
-static inline NameEntryScreen* Unk_ov003_0211c938_screen() {
+static inline NameEntryScreen* getNameEntryScreen() {
     return (NameEntryScreen*)stateMachine->getState(8);
 }
 
-static inline SoundEffectNames* Unk_ov003_0211c938_getInstance() {
+static inline SoundEffectNames* getSoundEffectNamesInstance() {
     if (soundEffectNames == 0) {
         soundEffectNames = new SoundEffectNames();
     }
@@ -134,7 +134,7 @@ static inline SoundEffectNames* Unk_ov003_0211c938_getInstance() {
 }
 
 // The current profile's name.
-static inline char* Unk_ov003_0211c938_name(SaveTables* self) {
+static inline char* getCurrentProfileName(SaveTables* self) {
     return ((Profile*)self->tables[self->profile * 3].table)->name;
 }
 
@@ -322,15 +322,15 @@ extern "C" {
 //   was cancelled (ProfileSlotMenuScreen/ProfileSelectScreen test it on return from 8). Were func_ov003_0211cbfc,
 //   func_ov003_0211cbe4, func_ov003_0211cbc8.
 void nameEntryScreenSetName(const char* name) {
-    copyString((char*)Unk_ov003_0211c938_screen()->nameBuf, name);
+    copyString((char*)getNameEntryScreen()->nameBuf, name);
 }
 
 char* nameEntryScreenGetName() {
-    return (char*)Unk_ov003_0211c938_screen()->nameBuf;
+    return (char*)getNameEntryScreen()->nameBuf;
 }
 
 u8 nameEntryScreenWasCancelled() {
-    return Unk_ov003_0211c938_screen()->cancelled;
+    return getNameEntryScreen()->cancelled;
 }
 }
 
@@ -359,7 +359,7 @@ BOOL NameEntryScreen::checkName() {
     if (cheat != 0) {
         setCheat(progression_, cheat);
         AudioManager* audio = audioManager;
-        audio->playSound(Unk_ov003_0211c938_getInstance()->unk_30);
+        audio->playSound(getSoundEffectNamesInstance()->unk_30);
         switch (cheat) {
         case 1:
             messageScreenSetLine1ByName("CheatUnlockMsgTracks");
@@ -415,7 +415,7 @@ BOOL NameEntryScreen::checkName() {
     u8 cur = tables->profile;
     for (u8 i = 0; i < 3; i++) {
         tables->profile = i;
-        if (i != cur && compareStrings((char*)nameBuf, Unk_ov003_0211c938_name(tables)) == 0) {
+        if (i != cur && compareStrings((char*)nameBuf, getCurrentProfileName(tables)) == 0) {
             messageScreenSetTitleByName("NameEntryDuplicateErrorTitle");
             messageScreenSetLine1ByName("NameEntryDuplicateErrorMsg1");
             messageScreenSetLine2ByName("NameEntryDuplicateErrorMsg2");
