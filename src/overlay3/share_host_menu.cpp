@@ -58,11 +58,11 @@ struct ShareHostScreen : FrontEndSavedTrackScreen {
 static FxVec2 data_ov003_02126e28(FX32_CONST(88), FX32_CONST(163));
 static FxVec2 data_ov003_02126e20(FX32_CONST(115), FX32_CONST(163));
 // REVISIT: unused statics (dropped by the link) steer the size sort's heapsort to the ROM's .bss order.
-static int Unk_ov003_0210c0b0_unused0[2];
+static int linkerPadding0[2];
 static FxVec2 data_ov003_02126e18(FX32_CONST(138), FX32_CONST(163));
 static FxVec2 data_ov003_02126e30(FX32_CONST(128), FX32_CONST(163));
 static FxVec2 data_ov003_02126e10(FX32_CONST(152), FX32_CONST(163));
-static int Unk_ov003_0210c0b0_unused1[4];
+static int linkerPadding1[4];
 
 ShareHostScreen::ShareHostScreen() : FrontEndSavedTrackScreen(0x48), fromSendTrack(0) {
     validatedOnly = 0;
