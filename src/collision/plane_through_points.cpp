@@ -7,9 +7,9 @@
 
 #include "pvs_plane.h"
 
-static inline fx32 Unk_abs(fx32 a) { return a < 0 ? -a : a; }
+static inline fx32 absFx32(fx32 a) { return a < 0 ? -a : a; }
 
-static inline fx32 Unk_max(fx32 a, fx32 b) { return a > b ? a : b; }
+static inline fx32 maxFx32(fx32 a, fx32 b) { return a > b ? a : b; }
 
 extern "C" PvsPlane* planeFromPoints(PvsPlane* out, const VecFx32* a, const VecFx32* b,
                                              const VecFx32* c) {
@@ -21,8 +21,8 @@ extern "C" PvsPlane* planeFromPoints(PvsPlane* out, const VecFx32* a, const VecF
     fx32 vy = c->y - a->y;
     fx32 vx = c->x - a->x;
     // (c - a) is scaled down to below one first, so that the products stay small.
-    fx32 m = Unk_max(Unk_abs(vx), Unk_abs(vy));
-    m = Unk_max(m, Unk_abs(vz));
+    fx32 m = maxFx32(absFx32(vx), absFx32(vy));
+    m = maxFx32(m, absFx32(vz));
     if (m > FX32_ONE) {
         fx64c inv = FX_InvFx64c(m);
         vx = FX_Mul32x64cInline(vx, inv);
