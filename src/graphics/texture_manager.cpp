@@ -67,7 +67,7 @@ extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
 extern GraphicsManager* graphicsManagerObject;
 }
 
-static inline NNSG3dResDict* Unk_plttDict(NNSG3dResTex* tex) {
+static inline NNSG3dResDict* getPaletteDict(NNSG3dResTex* tex) {
     return (NNSG3dResDict*)((u8*)tex + tex->plttOfsDict);
 }
 
@@ -157,7 +157,7 @@ Texture* TextureManager::createTexture(Model* model, void* texData, int idx) {
     if (n < 0x10) {
         texture->paletteNameChars[n] = 'l';
     }
-    u16* pd = (u16*)NNS_G3dGetResDataByName(Unk_plttDict(tex), (const NNSG3dResName*)texture->paletteName);
+    u16* pd = (u16*)NNS_G3dGetResDataByName(getPaletteDict(tex), (const NNSG3dResName*)texture->paletteName);
     if (pd != 0) {
         texture->plttOffset = pd[0];
         texture->plttFlag = pd[1];
@@ -296,7 +296,7 @@ void TextureManager::registerModel(Model* model, std::vector<RefPtr<Texture> >* 
 
 u32 TextureManager::getPaletteSize(void* texData, const char* name, int fmt) {
     NNSG3dResTex* tex = (NNSG3dResTex*)texData;
-    u16* entry = (u16*)NNS_G3dGetResDataByName(Unk_plttDict(tex), (const NNSG3dResName*)name);
+    u16* entry = (u16*)NNS_G3dGetResDataByName(getPaletteDict(tex), (const NNSG3dResName*)name);
     if (entry == 0) {
         return 0;
     }
@@ -316,8 +316,8 @@ u32 TextureManager::getPaletteSize(void* texData, const char* name, int fmt) {
         return 8;
     }
     u16 size = NNS_G3dPlttGetRequiredSize(tex);
-    int idx = NNS_G3dGetResDictIdxByName(Unk_plttDict(tex), (const NNSG3dResName*)name);
-    NNSG3dResDict* dict = Unk_plttDict(tex);
+    int idx = NNS_G3dGetResDictIdxByName(getPaletteDict(tex), (const NNSG3dResName*)name);
+    NNSG3dResDict* dict = getPaletteDict(tex);
     // REVISIT: incremented after the dictionary is computed only for the ROM's registers (with `+ 1` on the call
     // the dictionary takes the dead tex's register).
     idx++;
