@@ -16,6 +16,9 @@
 #include "application.h"
 #include <nitro/codereset.h>
 
+// V4: shared header for main module base screen classes
+#include "menu_screen.h"
+
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // The classes 0x02042b70 creates (src/unk_0204279c.cpp has BootState). Each one's base is what its
@@ -29,23 +32,11 @@
 #define VF5 virtual void leave(int arg)
 #define VF6 virtual void unload(u32 flags)
 
-// constructor 0x020bb914; vtable 0x020e3124
-struct MenuScreen : GameState {
-    virtual void load(u32 flags);
-    virtual void enter(int prevState);
-    virtual void update(int frames);
-    virtual void leave(int nextState);
-    virtual void unload(u32 flags);
-};
-
-// constructor 0x0210e594; vtable 0x02124984
-struct CarViewerScreen : GameState {
-    virtual void enter(int prevState);
-    virtual void update(int frames);
-    virtual void leave(int nextState);
-};
-
+// Overlay 3 base screen classes declared locally (matching vtable layout: only virtual functions
+// that differ from the immediate base's vtable are declared; no data members).
 // constructor 0x02112a20; vtable 0x02124b74
+// EVIDENCE: FrontEndScreen: the base of overlay 3's front-end screens (78 classes).
+//   Was Unk_ov003_02112a20.
 struct FrontEndScreen : GameState {
     virtual void load(u32 flags);
     virtual void enter(int prevState);
@@ -53,54 +44,79 @@ struct FrontEndScreen : GameState {
     virtual void leave(int nextState);
     virtual void unload(u32 flags);
 };
-
-// constructor 0x020c846c; vtable 0x020e42b0
-struct SavedTrackScreen : MenuScreen {
-    virtual void enter(int prevState);
-    virtual void leave(int nextState);
-};
-
-// constructor 0x0210c048; vtable 0x02124100
-struct ScrollingTextScreen : FrontEndScreen {
-    virtual void enter(int prevState);
-    virtual void leave(int nextState);
-};
-
 // constructor 0x0211113c; vtable 0x02124ac0
+// EVIDENCE: FrontEndMenuScreen: the front-end screens with a menu of items (50 classes).
+//   Was Unk_ov003_0211113c.
 struct FrontEndMenuScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
 };
-
-// constructor 0x02103314; vtable 0x0212270c
-struct ChallengeSelectScreen : FrontEndMenuScreen {
-    virtual void enter(int prevState);
-    virtual void leave(int nextState);
-};
-
-// constructor 0x02118444; vtable 0x02125508
-struct ShopListScreen : FrontEndMenuScreen {
-    virtual void leave(int nextState);
-};
-
 // constructor 0x0211fbb0; vtable 0x02126c74
+// EVIDENCE: FrontEndSavedTrackScreen: the list of the saved tracks, twin of SavedTrackScreen.
+//   Was Unk_ov003_0211fbb0.
 struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
 };
+// constructor 0x02118444; vtable 0x02125508
+// EVIDENCE: ShopListScreen: the base of the shop's lists (0x7e..0x86).
+//   Was Unk_ov003_02118444.
+struct ShopListScreen : FrontEndMenuScreen {
+    virtual void leave(int nextState);
+};
+
+// The following intermediate base classes are declared here (their full definitions are in overlay3/ source files).
+// These declare only virtual functions that differ from their immediate base's vtable; no data members.
 
 // constructor 0x020d0734; vtable 0x020e4efc
+// EVIDENCE: ShopBlockListScreen: the shop's block lists (0x7e..0x80), on ShopListScreen: addShopItem adds
+//   blocks of the current environment (progression's records), price "%dc", leads to 0x79/0x7a/0x98.
+//   Was Unk_ov003_020d0734.
 struct ShopBlockListScreen : ShopListScreen {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void leave(int nextState);
 };
-
 // constructor 0x0211e1b0; vtable 0x021268ac
+// EVIDENCE: ShopSkinListScreen: the shop's skin lists (0x81..0x83), on ShopListScreen: shows the model of
+//   item i's skin of the car and turns the camera around it. Was Unk_ov003_0211e1b0.
 struct ShopSkinListScreen : ShopListScreen {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void leave(int nextState);
+};
+// constructor 0x0210e594; vtable 0x02124984
+// EVIDENCE: CarViewerScreen: the screen base that shows a car's model on the top screen, base of
+//   VehicleSelectScreen. Was Unk_ov003_0210e594.
+struct CarViewerScreen : GameState {
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
+};
+// constructor 0x0210c048; vtable 0x02124100
+// EVIDENCE: ScrollingTextScreen: a front-end screen whose texts scroll up (credits derive from it).
+//   Was Unk_ov003_0210c048.
+struct ScrollingTextScreen : FrontEndScreen {
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+};
+// constructor 0x02103314; vtable 0x0212270c
+// EVIDENCE: ChallengeSelectScreen: the base of challenge select screens. Was Unk_ov003_02103314.
+struct ChallengeSelectScreen : FrontEndMenuScreen {
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+};
+
+// Leaf classes (created by 0x02042b70) with their full size:
+ // constructor 0x02111a98 (from profile_menu.cpp)
+// EVIDENCE: ProfileMenuScreen: the profile management screen. Was Unk_ov003_02111a98.
+struct ProfileMenuScreen : FrontEndMenuScreen {
+    ProfileMenuScreen(); VF5; u8 unk_10[0xe8 - 0x10];
+};
+// constructor 0x02116b54 (from statistics_menu.cpp)
+// EVIDENCE: StatisticsMenuScreen: the statistics screen. Was Unk_ov003_02116b54.
+struct StatisticsMenuScreen : FrontEndMenuScreen {
+    StatisticsMenuScreen(); u8 unk_10[0xe8 - 0x10];
 };
 
 struct ModeSwitchState : GameState { ModeSwitchState(); VF3; VF4; VF5; u8 unk_10[0x24 - 0x10]; };
@@ -181,8 +197,6 @@ struct ShopBlocksRallyScreen : ShopBlockListScreen { ShopBlocksRallyScreen(); u8
 struct ShopSkinsStadiumScreen : ShopSkinListScreen { ShopSkinsStadiumScreen(); u8 unk_10[0x134 - 0x10]; };
 struct ShopSkinsDesertScreen : ShopSkinListScreen { ShopSkinsDesertScreen(); u8 unk_10[0x134 - 0x10]; };
 struct ShopSkinsRallyScreen : ShopSkinListScreen { ShopSkinsRallyScreen(); u8 unk_10[0x134 - 0x10]; };
-struct ProfileMenuScreen : FrontEndMenuScreen { ProfileMenuScreen(); VF5; u8 unk_10[0xe8 - 0x10]; };
-struct StatisticsMenuScreen : FrontEndMenuScreen { StatisticsMenuScreen(); u8 unk_10[0xe8 - 0x10]; };
 struct RaceStatisticsScreen : FrontEndScreen { RaceStatisticsScreen(); VF3; VF5; u8 unk_10[0x5c - 0x10]; };
 struct PuzzleStatisticsScreen : FrontEndScreen { PuzzleStatisticsScreen(); VF3; VF5; u8 unk_10[0x5c - 0x10]; };
 struct PlatformStatisticsScreen : FrontEndScreen { PlatformStatisticsScreen(); VF3; VF5; u8 unk_10[0x5c - 0x10]; };
