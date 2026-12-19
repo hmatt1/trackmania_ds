@@ -13,8 +13,8 @@
 // file defined; nothing refers to them and the link drops them.
 // EVIDENCE: (-1, 0): navigateByDirection's direction for pad left (key 0x20). Was data_020ffbf8.
 static FxVec2 navLeft(-0xfff, 0);
-static int Unk_0208b8a4_unused0;
-static int Unk_0208b8a4_unused1;
+static int unusedBss0;
+static int unusedBss1;
 // EVIDENCE: (1, 0): navigateByDirection's direction for pad right (key 0x10). Was data_020ffbf0.
 static FxVec2 navRight(0x1000, 0);
 // EVIDENCE: (0, -1): navigateByDirection's direction for pad up (key 0x40). Was data_020ffc00.
@@ -29,7 +29,7 @@ extern s32 menuNodeCount;
 extern "C" void createNodeSpriteVisual(NodeSprite* self);
 
 // A sprite's position.
-static inline void Unk_setPos(Visual2dSprite* self, s32 x, s32 y) {
+static inline void setSpritePosition(Visual2dSprite* self, s32 x, s32 y) {
     self->x = x;
     self->y = y;
 }
@@ -230,7 +230,7 @@ void MenuNode::addToLayer(RefPtr<Layer> layer_, s32 screen_, u8 spansScreens_) {
         }
         RefPtr<Visual2dSprite> sprite = g->sprite;
         sprite->depth = depth_ - g->depth;
-        Unk_setPos(sprite, x + g->offset.x, y + g->offset.y);
+        setSpritePosition(sprite, x + g->offset.x, y + g->offset.y);
         sprite->screen = screen_;
         layer_->addVisual(sprite);
         if (sprite->cell != 0xff) {
@@ -692,21 +692,21 @@ void MenuNode::updatePositions() {
         if (spansScreens != 0) {
             if (y >= 0xc0000 && sprite->screen == 0) {
                 sprite->screen = 1;
-                Unk_setPos(sprite, x, y - 0xc0000);
+                setSpritePosition(sprite, x, y - 0xc0000);
                 delete sprite->context;
                 sprite->context = 0;
             } else if (y < 0xc0000 && sprite->screen == 1) {
                 sprite->screen = 0;
-                Unk_setPos(sprite, x, y);
+                setSpritePosition(sprite, x, y);
                 delete sprite->context;
                 sprite->context = 0;
             } else if (y >= 0xc0000) {
-                Unk_setPos(sprite, x, y - 0xc0000);
+                setSpritePosition(sprite, x, y - 0xc0000);
             } else {
-                Unk_setPos(sprite, x, y);
+                setSpritePosition(sprite, x, y);
             }
         } else {
-            Unk_setPos(sprite, x, y);
+            setSpritePosition(sprite, x, y);
         }
     }
     for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
