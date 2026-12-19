@@ -281,7 +281,7 @@ void MenuScreen::freeBackgrounds() {
 
 // REVISIT: the save's track read first (a one-pass loop makes it a load the compiler places before the other side of
 // the comparison; docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
-static inline s32 Unk_020ffc58_getUnk20() {
+static inline s32 getRaceEnvironment() {
     for (int i = 0; i < 1; i++) {
         return raceSetup->environment;
     }
@@ -318,7 +318,7 @@ void MenuScreen::update(int frames) {
         BOOL b = TRUE;
         BOOL a = TRUE;
         s32 mode;
-        if (Unk_020ffc58_getUnk20() == raceTrack->unk_08 && nextScreen != 89) {
+        if (getRaceEnvironment() == raceTrack->unk_08 && nextScreen != 89) {
             a = FALSE;
         }
         if (!a && nextScreen != 39) {
