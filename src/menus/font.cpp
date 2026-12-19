@@ -6,7 +6,7 @@
 
 // A character's width in fx32. REVISIT: a macro, not an inline function: as a function the layout keeps the font
 // in a register and its frame is smaller than the ROM's.
-#define Unk_fx(w) ((s32)(0.5 + (double)((w) << 12)))
+#define INT_TO_FX(w) ((s32)(0.5 + (double)((w) << 12)))
 
 Font::Font(const SpriteNameId& cellsName_, const SpriteNameId& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths_,
                            const u8* cells_)
@@ -82,7 +82,7 @@ extern "C" void layoutText(FxSize2* size, Font* font, const char* text, std::vec
                 newline = TRUE;
                 place = FALSE;
             } else if (code == ' ') {
-                x += Unk_fx(font->widths[' ']);
+                x += INT_TO_FX(font->widths[' ']);
                 place = FALSE;
             } else {
                 code = '1';
@@ -108,7 +108,7 @@ extern "C" void layoutText(FxSize2* size, Font* font, const char* text, std::vec
                 glyph.sprite->setPaletteName(font->paletteName);
                 glyph.sprite->setCell(glyph.idleCell);
             }
-            x += Unk_fx(font->widths[code]);
+            x += INT_TO_FX(font->widths[code]);
         }
         fx32 wordWidth = 0;
         int breakGlyph = count;
@@ -121,14 +121,14 @@ extern "C" void layoutText(FxSize2* size, Font* font, const char* text, std::vec
                     break;
                 }
                 if (font->cells[ch] == 0xff) {
-                    wordWidth += Unk_fx(font->widths['1']);
+                    wordWidth += INT_TO_FX(font->widths['1']);
                 } else {
-                    wordWidth += Unk_fx(font->widths[ch]);
+                    wordWidth += INT_TO_FX(font->widths[ch]);
                 }
             }
             if (j < lineStart) {
                 j = i;
-                wordWidth = Unk_fx(font->widths[code]);
+                wordWidth = INT_TO_FX(font->widths[code]);
                 breakGlyph = count;
             } else {
                 breakGlyph = count - (i - j) + 1;
@@ -139,7 +139,7 @@ extern "C" void layoutText(FxSize2* size, Font* font, const char* text, std::vec
             if ((u8)text[j] == ' ') {
                 do {
                     j++;
-                    wordWidth += Unk_fx(font->widths[' ']);
+                    wordWidth += INT_TO_FX(font->widths[' ']);
                 } while ((u8)text[j] == ' ');
             }
         }
@@ -167,7 +167,7 @@ extern "C" void layoutText(FxSize2* size, Font* font, const char* text, std::vec
                 NodeSprite& glyph = glyphs[breakGlyph];
                 glyph.offset.x = x;
                 glyph.offset.y = y;
-                x += Unk_fx(font->widths[(u8)text[j]]);
+                x += INT_TO_FX(font->widths[(u8)text[j]]);
                 breakGlyph++;
             }
         }
@@ -213,12 +213,12 @@ extern "C" s32 getTextWidth(Font* self, const char* text) {
         u8 ch = *text++;
         if (self->cells[ch] == 0xff) {
             if (ch == ' ') {
-                w += Unk_fx(self->widths[' ']);
+                w += INT_TO_FX(self->widths[' ']);
             } else if (ch != '\n') {
-                w += Unk_fx(self->widths['1']);
+                w += INT_TO_FX(self->widths['1']);
             }
         } else {
-            w += Unk_fx(self->widths[ch]);
+            w += INT_TO_FX(self->widths[ch]);
         }
     }
     return w;
