@@ -26,17 +26,17 @@ static inline DebugDraw* getDebugDraw() {
     return debugDraw;
 }
 
-static inline fx32 Unk_abs(fx32 a) { return a < 0 ? -a : a; }
+static inline fx32 absFx32(fx32 a) { return a < 0 ? -a : a; }
 
-static inline fx32 Unk_max(fx32 a, fx32 b) { return a > b ? a : b; }
+static inline fx32 maxFx32(fx32 a, fx32 b) { return a > b ? a : b; }
 
 // A colour's red, green and blue as a GXRgb.
-static inline GXRgb Unk_rgb(const DebugColor& c) {
+static inline GXRgb debugColorToRgb(const DebugColor& c) {
     return (GXRgb)GX_RGB(c.r * 31 >> FX32_SHIFT, c.g * 31 >> FX32_SHIFT, c.b * 31 >> FX32_SHIFT);
 }
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp.
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -94,10 +94,10 @@ void drawDebugLines(void) {
         dz = line->to.z - line->from.z;
         dy = line->to.y - line->from.y;
         dx = line->to.x - line->from.x;
-        fx32 m = Unk_max(Unk_abs(dx), Unk_abs(dy));
-        m = Unk_max(m, Unk_abs(dz));
+        fx32 m = maxFx32(absFx32(dx), absFx32(dy));
+        m = maxFx32(m, absFx32(dz));
         if (m != 0) {
-            GXRgb rgb = Unk_rgb(line->color);
+            GXRgb rgb = debugColorToRgb(line->color);
             G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
             G3_PushMtx();
             G3_Translate(line->from.x, line->from.y, line->from.z);
@@ -115,7 +115,7 @@ void drawDebugLines(void) {
 }
 
 // A vector into three scalars, z first.
-static inline void Unk_set(fx32& x, fx32& y, fx32& z, const FxVec3& v) {
+static inline void setFxVec3Components(fx32& x, fx32& y, fx32& z, const FxVec3& v) {
     z = v.z;
     y = v.y;
     x = v.x;
@@ -138,11 +138,11 @@ void drawDebugEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32
         return;
     }
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
-    fx32 s = Unk_max(VEC_Mag(axisA), VEC_Mag(axisB));
+    fx32 s = maxFx32(VEC_Mag(axisA), VEC_Mag(axisB));
     if (s == 0) {
         return;
     }
-    GXRgb rgb = Unk_rgb(*col);
+    GXRgb rgb = debugColorToRgb(*col);
     G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
     G3_PushMtx();
     G3_Translate(center->x, center->y, center->z);
@@ -153,10 +153,10 @@ void drawDebugEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32
     step = FX_Div(0x6488, 15);
     for (i = 0, t = 0; i < 15; i++) {
         fx32 t1 = t + step;
-        Unk_set(a0x, a0y, a0z, ua * FX_CosIdx(Unk_radToIdx(t)));
-        Unk_set(p0x, p0y, p0z, ub * FX_SinIdx(Unk_radToIdx(t)) + FxVec3(a0x, a0y, a0z));
-        Unk_set(a1x, a1y, a1z, ua * FX_CosIdx(Unk_radToIdx(t1)));
-        FxVec3 p1 = ub * FX_SinIdx(Unk_radToIdx(t1)) + FxVec3(a1x, a1y, a1z);
+        setFxVec3Components(a0x, a0y, a0z, ua * FX_CosIdx(radiansToSinIdx(t)));
+        setFxVec3Components(p0x, p0y, p0z, ub * FX_SinIdx(radiansToSinIdx(t)) + FxVec3(a0x, a0y, a0z));
+        setFxVec3Components(a1x, a1y, a1z, ua * FX_CosIdx(radiansToSinIdx(t1)));
+        FxVec3 p1 = ub * FX_SinIdx(radiansToSinIdx(t1)) + FxVec3(a1x, a1y, a1z);
         G3_Vtx((fx16)p0x, (fx16)p0y, (fx16)p0z);
         G3_Vtx((fx16)p0x, (fx16)p0y, (fx16)p0z);
         G3_Vtx((fx16)p1.x, (fx16)p1.y, (fx16)p1.z);
@@ -185,7 +185,7 @@ void drawDebugBoxes(void) {
     if (i < n) {
     for (; i < n; i++) {
         DebugBox& box = boxes[i];
-        GXRgb rgb = Unk_rgb(box.color);
+        GXRgb rgb = debugColorToRgb(box.color);
         G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
         G3_PushMtx();
         G3_MultMtx43(&box.matrix.mtx);
@@ -223,15 +223,15 @@ void drawDebugTriangles(void) {
     for (u32 i = 0; i < n; i++) {
         DebugTriangle& triangle = triangles[i];
         G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 62, (u8)(triangle.color.a * 31 >> FX32_SHIFT), 0);
-        GXRgb rgb = Unk_rgb(triangle.color);
+        GXRgb rgb = debugColorToRgb(triangle.color);
         G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
         G3_PushMtx();
         G3_Translate(triangle.a.x, triangle.a.y, triangle.a.z);
         FxVec3 a(triangle.b.x - triangle.a.x, triangle.b.y - triangle.a.y, triangle.b.z - triangle.a.z);
         FxVec3 b(triangle.c.x - triangle.a.x, triangle.c.y - triangle.a.y, triangle.c.z - triangle.a.z);
         FxVec3 c(triangle.c.x - triangle.b.x, triangle.c.y - triangle.b.y, triangle.c.z - triangle.b.z);
-        fx32 s = Unk_max(VEC_Mag(&a), VEC_Mag(&b));
-        s = Unk_max(s, VEC_Mag(&c));
+        fx32 s = maxFx32(VEC_Mag(&a), VEC_Mag(&b));
+        s = maxFx32(s, VEC_Mag(&c));
         s = FX_Div(s, 0x7fd7);
         if (s < FX32_ONE) {
             G3_Scale(FX32_ONE, FX32_ONE, FX32_ONE);
