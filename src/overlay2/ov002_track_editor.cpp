@@ -784,7 +784,7 @@ static inline CameraManagerView* Unk_ov002_0212e598_bac() {
     return cameraManager;
 }
 
-struct Unk_ov002_0212e598_PlayerBox {
+struct PlayerPtrBox {
     PlayerView* p;
 };
 
@@ -801,7 +801,7 @@ void raceTrackResetToStart(RaceTrack* self) {
     self->respawnCount = 0;
     raceHud->retriesPanel.setRetries(self->respawnCount);
     CameraManagerView* bac = Unk_ov002_0212e598_bac();
-    Unk_ov002_0212e598_PlayerBox pl;
+    PlayerPtrBox pl;
     pl.p = players->players[Unk_ov002_0212e598_player(self)];
     cameraManagerSwitchTo(bac, cameraManagerGetChosenKind(bac), 1);
     cameraManagerUpdate(bac, getPlayerCarMatrix(pl.p), &pl.p->velocity, 0);
