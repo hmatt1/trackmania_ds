@@ -103,6 +103,7 @@ Ptr<MenuNode> toNodePtr(MenuNode* text);
 // ---- the unit ----
 
 // Gives a vector's memory back. REVISIT: a guess at a helper; its copies are with the vector's (0x020bba1c, 0x020bba3c).
+// NOTE: the name stays Unk_freeVector: symbols.txt mangles its instantiations (_Z14Unk_freeVectorI...Ev) at fixed addresses.
 template <class T>
 void Unk_freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);

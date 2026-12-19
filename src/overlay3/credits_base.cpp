@@ -57,6 +57,7 @@ void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
 
 // Gives a vector's memory back. REVISIT: as src/unk_020b8b00.cpp's helper (a guess there too); defined here again,
 // as a template its copy for the texts' vector is this object's (0x0210c084).
+// NOTE: the name stays Unk_freeVector: symbols.txt mangles its instantiations (_Z14Unk_freeVectorI...Ev) at fixed addresses.
 template <class T>
 void Unk_freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);
