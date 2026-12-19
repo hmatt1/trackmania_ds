@@ -323,13 +323,13 @@ struct Fx32Vec3 {
     fx32 x, y, z;
 };
 
-static inline void Unk_0205e334_scale(fx32* r, fx32 w, fx32 x, fx32 y, fx32 z) {
+static inline void writeScaledRow(fx32* r, fx32 w, fx32 x, fx32 y, fx32 z) {
     r[0] = FX_MUL(x, w);
     r[1] = FX_MUL(y, w);
     r[2] = FX_MUL(z, w);
 }
 
-static inline void Unk_0205e334_row(fx32* r, fx32 x, fx32 y, fx32 z) {
+static inline void writeRow(fx32* r, fx32 x, fx32 y, fx32 z) {
     r[0] = x;
     r[1] = y;
     r[2] = z;
@@ -373,7 +373,7 @@ void CollisionWorld::drawDebug(u32 center, u32 withGrid) {
             }
             {
                 fx32 w = shapeCenter[1].y * 2;
-                Unk_0205e334_row(&matrix._10, FX_MUL(shapeCenter[3].x, w), FX_MUL(shapeCenter[3].y, w), FX_MUL(shapeCenter[3].z, w));
+                writeRow(&matrix._10, FX_MUL(shapeCenter[3].x, w), FX_MUL(shapeCenter[3].y, w), FX_MUL(shapeCenter[3].z, w));
             }
             z2 = -shapeCenter[4].z;
             y2 = -shapeCenter[4].y;
