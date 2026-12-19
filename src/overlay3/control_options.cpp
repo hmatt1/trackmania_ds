@@ -72,14 +72,14 @@ struct ControlOptionsScreen : FrontEndScreen {
 static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(90)};
 
 // The player's profile.
-static inline Profile* Unk_ov003_02109ad4_profile() {
+static inline Profile* getCurrentProfile() {
     SaveTables* saveTables_ = saveTables;
     return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
 // The id of the node the pad is on (-1: none), the node released at once.
 // REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
-static inline s32 Unk_ov003_02109ad4_id(Menu* tree) {
+static inline s32 getSelectedNodeId(Menu* tree) {
     MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
@@ -94,7 +94,7 @@ ControlOptionsScreen::~ControlOptionsScreen() {}
 
 void ControlOptionsScreen::enter(int prevState) {
     FrontEndScreen::enter(prevState);
-    Profile* profile = Unk_ov003_02109ad4_profile();
+    Profile* profile = getCurrentProfile();
     handChoice->setChoice(profile->rightHanded == 0);
     if (getRumblePak()->isInserted()) {
         rumbleChoice->setChoice(profile->rumble == 0);
@@ -107,7 +107,7 @@ void ControlOptionsScreen::enter(int prevState) {
 
 void ControlOptionsScreen::leave(int nextState) {
     if (confirmed != 0) {
-        Profile* profile = Unk_ov003_02109ad4_profile();
+        Profile* profile = getCurrentProfile();
         profileSetRightHanded(profile, handChoice->choice == 0);
         if (getRumblePak()->isInserted()) {
             profileSetRumble(profile, rumbleChoice->choice == 0);
@@ -130,7 +130,7 @@ void ControlOptionsScreen::updateScreen(int frames) {
         goTo(6, 0, 0, 0, 1);
         break;
     case -1: {
-        s32 id = Unk_ov003_02109ad4_id(getItemMenu().ptr);
+        s32 id = getSelectedNodeId(getItemMenu().ptr);
         if (padNode != id) {
             padNode = id;
         }
