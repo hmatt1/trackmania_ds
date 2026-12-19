@@ -143,7 +143,7 @@ void CarRecording::stepFrame() {
 
 // REVISIT: an inline function, not a macro: with a macro the second test of d2.x reuses the first one's register,
 // and the ROM loads it again.
-static inline s32 Unk_abs(s32 x) {
+static inline s32 absS32(s32 x) {
     return x < 0 ? -x : x;
 }
 
@@ -231,7 +231,7 @@ void CarRecording::writeFrame() {
         packedMatrix.m[2][2] += forwardDelta.z;
     }
     if (moved) {
-        if (Unk_abs(moveDelta.x) < 0x7fff && Unk_abs(moveDelta.y) == 0 && Unk_abs(moveDelta.z) < 0x7fff) {
+        if (absS32(moveDelta.x) < 0x7fff && absS32(moveDelta.y) == 0 && absS32(moveDelta.z) < 0x7fff) {
             flags |= 8;
             buffer[position] = moveDelta.x;
             buffer[position + 1] = moveDelta.x >> 8;
@@ -240,7 +240,7 @@ void CarRecording::writeFrame() {
             position += 4;
             packedMatrix.m[3][0] += moveDelta.x;
             packedMatrix.m[3][2] += moveDelta.z;
-        } else if (Unk_abs(moveDelta.x) < 0x7fff && Unk_abs(moveDelta.y) < 0x7fff && Unk_abs(moveDelta.z) < 0x7fff) {
+        } else if (absS32(moveDelta.x) < 0x7fff && absS32(moveDelta.y) < 0x7fff && absS32(moveDelta.z) < 0x7fff) {
             flags |= 0x10;
             buffer[position] = moveDelta.x;
             buffer[position + 1] = moveDelta.x >> 8;
@@ -294,7 +294,7 @@ void CarRecording::writeFrame() {
 
 // NitroSDK's VEC_CrossProduct as an inline function (the SDK's is a call; the game's vector class's cross loads in
 // another order).
-static inline void Unk_0209e1e4_cross(const VecFx32* a, const VecFx32* b, VecFx32* axb) {
+static inline void crossProduct(const VecFx32* a, const VecFx32* b, VecFx32* axb) {
     fx32 x, y, z;
     x = (fx32)(((fx64)a->y * b->z - (fx64)a->z * b->y + (1 << (FX64_SHIFT - 1))) >> FX32_SHIFT);
     y = (fx32)(((fx64)a->z * b->x - (fx64)a->x * b->z + (1 << (FX64_SHIFT - 1))) >> FX32_SHIFT);
@@ -420,7 +420,7 @@ void CarRecording::readFrame() {
     MI_CpuCopyFast(&packedMatrix, &matrix, sizeof(MtxFx43));
     ROW(matrix, 1).normalize();
     ROW(matrix, 2).normalize();
-    Unk_0209e1e4_cross((VecFx32*)matrix.m[1], (VecFx32*)matrix.m[2], (VecFx32*)matrix.m[0]);
+    crossProduct((VecFx32*)matrix.m[1], (VecFx32*)matrix.m[2], (VecFx32*)matrix.m[0]);
     ROW(matrix, 0).normalize();
 }
 
