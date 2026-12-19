@@ -112,7 +112,7 @@ void BoxShape::setMatrix(MtxFx43* matrix_) {
 // ---- the plane (vtable 0x020de8b8) ----
 
 // The side of the plane a dot product is on.
-static inline fx32 Unk_0205d9e8_sign(fx32 v) {
+static inline fx32 signFx32(fx32 v) {
     fx32 r;
     if (v < 0) {
         r = -0xfff;
@@ -134,8 +134,8 @@ BOOL PlaneShape::intersectSegment(const CollisionSegment* seg, CollisionHit* hit
     fx32 d0 = (fx32)(((fx64)normal.x * seg->start.x + (fx64)normal.y * seg->start.y +
                       (fx64)normal.z * seg->start.z) >> 12);
     fx32 d1 = (fx32)(((fx64)normal.x * e.x + (fx64)normal.y * e.y + (fx64)normal.z * e.z) >> 12);
-    fx32 s0 = Unk_0205d9e8_sign(d0);
-    fx32 s1 = Unk_0205d9e8_sign(d1);
+    fx32 s0 = signFx32(d0);
+    fx32 s1 = signFx32(d1);
     if (s0 != s1) {
         fx32 t;
         if (d1 - d0 == 0) {
