@@ -162,7 +162,7 @@ void SendTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     itemMenu_.ptr->addNode(toNodePtr(statusText.ptr));
 }
 
-static void Unk_ov003_0210844c_done(SendTrackScreen* self);
+static void onShareComplete(SendTrackScreen* self);
 
 void SendTrackScreen::updateScreen(int frames) {
     WirelessLayerBase* w = wirelessLayer;
@@ -262,7 +262,7 @@ void SendTrackScreen::updateScreen(int frames) {
                 return;
             }
             if (sendTrackPieces()) {
-                Unk_ov003_0210844c_done(this);
+                onShareComplete(this);
                 return;
             }
             if (lost) {
@@ -359,7 +359,7 @@ BOOL SendTrackScreen::sendTrackPieces() {
 
 // The track is sent: shows "NetShareComplete" and the back button.
 // REVISIT: vf7's block, defined last so that its string is pooled first (as the ROM has it); inlined into vf7.
-static void Unk_ov003_0210844c_done(SendTrackScreen* self) {
+static void onShareComplete(SendTrackScreen* self) {
     self->linkIconVisible = 0;
     self->waitIconVisible = 0;
     wirelessLayer->end();
