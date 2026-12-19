@@ -99,12 +99,12 @@ static inline int radiansToSinIdx(fx32 rad) {
 // REVISIT: stand-ins for what vf3 does through inline functions (their locals come after vf3's own on the stack):
 // the clear colour, a light (its direction normalized, (0, 0, 1) when zero, as src/unk_020567e0.cpp's vector does)
 // and the camera's matrix.
-static inline void Unk_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
+static inline void applyClearColor(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
     FxColor color(r, gg, b, a);
     g->setClearColor(&color);
 }
 
-static inline void Unk_setDir(VecFx32* dir, fx32 x, fx32 y, fx32 z) {
+static inline void normalizeDirection(VecFx32* dir, fx32 x, fx32 y, fx32 z) {
     dir->x = x;
     dir->y = y;
     dir->z = z;
@@ -117,12 +117,12 @@ static inline void Unk_setDir(VecFx32* dir, fx32 x, fx32 y, fx32 z) {
     }
 }
 
-static inline void Unk_setLight(GraphicsManagerBase* self, int lightID, const VecFx32* dir) {
+static inline void applyLight(GraphicsManagerBase* self, int lightID, const VecFx32* dir) {
     FxColor color;
     self->setLight(lightID, dir, &color);
 }
 
-static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
+static inline void setCameraLookAt(Camera* cam, const VecFx32* eye) {
     VecFx32 at;
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
@@ -134,7 +134,7 @@ static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
 // loadBlockModel, it puts its strings before loadBlockModel's in the pool, as in the ROM (the compiler takes the
 // literals in the reverse of the functions' order). Not inline: an inline function's literals are not in the pool.
 // The copy the compiler also makes of it is not called, and the link drops it.
-static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name);
+static void loadTrackPieceLayout(ShopBlockListScreen* self, const char* name);
 
 ShopBlockListScreen::ShopBlockListScreen(u32 index_) : ShopListScreen(index_) {}
 
@@ -197,7 +197,7 @@ void ShopBlockListScreen::enter(int prevState) {
     savedDisplayMode = graphicsManager_->getDisplayMode();
     graphicsManager_->setDisplayMode(1);
     graphicsManager_->setWaitForVBlank(1);
-    Unk_setClear(graphicsManager_, 0x1000, 0x1000, 0x1000, 0);
+    applyClearColor(graphicsManager_, 0x1000, 0x1000, 0x1000, 0);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
     showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(shopBlockTopBackground), 3);
     FxColor ambient(0x47b, 0x47b, 0x47b, 0x1000);
@@ -205,8 +205,8 @@ void ShopBlockListScreen::enter(int prevState) {
     FxColor specular;
     graphicsManager_->setMaterialColors(1, 12, ambient, diffuse, specular);
     VecFx32 dir;
-    Unk_setDir(&dir, 0, -0x17ff, -0xfff);
-    Unk_setLight(graphicsManager_, 2, &dir);
+    normalizeDirection(&dir, 0, -0x17ff, -0xfff);
+    applyLight(graphicsManager_, 2, &dir);
     layer = application->getLayer(0);
     model = 0;
     loadPending = 0;
@@ -225,9 +225,9 @@ void ShopBlockListScreen::enter(int prevState) {
     eye.z = 0;
     Camera* cam = application->getLayer(0)->camera;
     cam->setFov(fov);
-    Unk_lookAt(cam, &eye);
+    setCameraLookAt(cam, &eye);
     const char* name = getEnvironmentShortNameOf(environment);
-    Unk_020cf7e8_layout(this, name);
+    loadTrackPieceLayout(this, name);
     char batch[128];
     snprintf(batch, 128, "Tracks/%s/textureBatch", name);
     graphicsManager_->loadModel(NameId<GraphicsNames>(batch), FALSE);
@@ -298,7 +298,7 @@ void ShopBlockListScreen::loadBlockModel(int id) {
     }
 }
 
-static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name) {
+static void loadTrackPieceLayout(ShopBlockListScreen* self, const char* name) {
     if (self->blockModelNames.size() == 0) {
         char path[200];
         snprintf(path, 200, "screens/%s/TrackPieceLayout", name);
