@@ -32,22 +32,22 @@ extern "C" void func_020d1bdc_use(const char* s);
 // another object's.
 
 template <class T>
-struct Unk_020d1bdc_S {
+struct BasicStringReserve {
     static void reserve();
 };
 
 template <class T>
-void Unk_020d1bdc_S<T>::reserve() {
+void BasicStringReserve<T>::reserve() {
     func_020d1bdc_use("basic_string::reserve length_error");
 }
 
-struct Unk_020d1bdc_O {
+struct StandinElement {
     u32 unk_00;
-    ~Unk_020d1bdc_O() { Unk_020d1bdc_S<char>::reserve(); }
+    ~StandinElement() { BasicStringReserve<char>::reserve(); }
 };
 
-void func_020d1bdc_standin(std::vector<FrontEndMenuItem>* v, const FrontEndMenuItem* item, std::vector<Unk_020d1bdc_O>* w,
-                           const Unk_020d1bdc_O* o) {
+void func_020d1bdc_standin(std::vector<FrontEndMenuItem>* v, const FrontEndMenuItem* item, std::vector<StandinElement>* w,
+                           const StandinElement* o) {
     func_020d1bdc_use("screens/%s/TrackPieceLayout");
     func_020d1bdc_use("TopFolder");
     func_020d1bdc_use("Tracks/%s/%s");
