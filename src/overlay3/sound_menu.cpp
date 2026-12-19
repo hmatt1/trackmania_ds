@@ -63,7 +63,7 @@ struct SoundOptionsScreen : FrontEndScreen {
 static const fx32 s_ys[5] = {FX32_CONST(10), FX32_CONST(39), FX32_CONST(68), FX32_CONST(97), FX32_CONST(126)};
 
 // The player's profile.
-static inline Profile* Unk_ov003_0210a828_profile() {
+static inline Profile* getCurrentProfile() {
     SaveTables* saveTables_ = saveTables;
     return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
@@ -74,12 +74,12 @@ SoundOptionsScreen::~SoundOptionsScreen() {}
 
 void SoundOptionsScreen::enter(int prevState) {
     FrontEndScreen::enter(prevState);
-    soundModeChoice->setChoice(Unk_ov003_0210a828_profile()->soundMode);
+    soundModeChoice->setChoice(getCurrentProfile()->soundMode);
 }
 
 void SoundOptionsScreen::leave(int nextState) {
     if (confirmed != 0) {
-        Profile* profile = Unk_ov003_0210a828_profile();
+        Profile* profile = getCurrentProfile();
         profileSetSoundMode(profile, soundModeChoice->choice);
         int mode = 1;
         switch (profile->soundMode) {
