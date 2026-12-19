@@ -174,33 +174,33 @@ template struct NameId<MapNames>;
 // the two chains with it when found.
 #pragma dont_inline on
 template <int N, class T>
-struct Unk_plus_T {
+struct StringPlusChainT {
     static void f(std::string& a, const std::string& b);
 };
 template <int N, class T>
-void Unk_plus_T<N, T>::f(std::string& a, const std::string& b) { Unk_plus_T<N - 1, T>::f(a, b); }
+void StringPlusChainT<N, T>::f(std::string& a, const std::string& b) { StringPlusChainT<N - 1, T>::f(a, b); }
 template <class T>
-struct Unk_plus_T<0, T> {
+struct StringPlusChainT<0, T> {
     static void f(std::string& a, const std::string& b);
 };
 template <class T>
-void Unk_plus_T<0, T>::f(std::string& a, const std::string& b) { b + ""; }
+void StringPlusChainT<0, T>::f(std::string& a, const std::string& b) { b + ""; }
 
 template <int N, class T>
-struct Unk_replace_T {
+struct StringReplaceChainT {
     static void f(std::string& a, const std::string& b);
 };
 template <int N, class T>
-void Unk_replace_T<N, T>::f(std::string& a, const std::string& b) { Unk_replace_T<N - 1, T>::f(a, b); }
+void StringReplaceChainT<N, T>::f(std::string& a, const std::string& b) { StringReplaceChainT<N - 1, T>::f(a, b); }
 template <class T>
-struct Unk_replace_T<0, T> {
+struct StringReplaceChainT<0, T> {
     static void f(std::string& a, const std::string& b);
 };
 template <class T>
-void Unk_replace_T<0, T>::f(std::string& a, const std::string& b) { a.replace(0, 0, b); }
+void StringReplaceChainT<0, T>::f(std::string& a, const std::string& b) { a.replace(0, 0, b); }
 
 void func_strings_standin(std::string& a, const std::string& b) {
-    Unk_plus_T<4, int>::f(a, b);
-    Unk_replace_T<5, int>::f(a, b);
+    StringPlusChainT<4, int>::f(a, b);
+    StringReplaceChainT<5, int>::f(a, b);
 }
 #pragma dont_inline reset
