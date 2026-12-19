@@ -111,7 +111,7 @@ struct ChallengeFinishBoxPart {
 
 // The plane trigger's part (4 bytes). REVISIT: main's functions for it (src/unk_020a7318.cpp) are empty and have C
 // names; what the part is, is not known.
-struct Unk_ov002_0211f014_F4 {
+struct PlaneTriggerPart {
     u32 unk_00;
 };
 
@@ -120,14 +120,14 @@ extern TriggerList* triggerList;
 extern TrackObjectHandlers* trackObjectHandlers;
 
 void poolRelease(ObjectPool* pool);
-void func_020a7318(Unk_ov002_0211f014_F4* p, const MtxFx43* m);
-void func_020a731c(Unk_ov002_0211f014_F4* p, const VecFx32* v);
-void func_020a7320(Unk_ov002_0211f014_F4* p, const MtxFx43* m);
-void func_020a7324(Unk_ov002_0211f014_F4* p);
-void func_020a7328(Unk_ov002_0211f014_F4* p, int i);
-void func_020a732c(Unk_ov002_0211f014_F4* p, int i);
-void func_020a7330(Unk_ov002_0211f014_F4* p, int i);
-void func_020a7334(Unk_ov002_0211f014_F4* p, Trigger* base, const char* name, const MtxFx43* m);
+void func_020a7318(PlaneTriggerPart* p, const MtxFx43* m);
+void func_020a731c(PlaneTriggerPart* p, const VecFx32* v);
+void func_020a7320(PlaneTriggerPart* p, const MtxFx43* m);
+void func_020a7324(PlaneTriggerPart* p);
+void func_020a7328(PlaneTriggerPart* p, int i);
+void func_020a732c(PlaneTriggerPart* p, int i);
+void func_020a7330(PlaneTriggerPart* p, int i);
+void func_020a7334(PlaneTriggerPart* p, Trigger* base, const char* name, const MtxFx43* m);
 // REVISIT: members of the marker's base, TriggerMarker.
 void triggerMarkerSetMatrix(ChallengeFinishBoxPart* self, const MtxFx43* matrix);
 void triggerMarkerSetPosition(ChallengeFinishBoxPart* self, const VecFx32* pos);
@@ -159,7 +159,7 @@ static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {
 template <int N>
 struct ChallengeFinishLineTrigger_T : Trigger {
     TriggerPlane plane;  // EVIDENCE: the plane testPoint checks the players' points against (crossedInside), as CheckpointTrigger's. Was unk_80.
-    Unk_ov002_0211f014_F4 part;  // EVIDENCE: the part testPoint reports enter/stay/leave to (main's empty func_020a7330/2c/28). Was unk_F4.
+    PlaneTriggerPart part;  // EVIDENCE: the part testPoint reports enter/stay/leave to (main's empty func_020a7330/2c/28). Was unk_F4.
 
     ChallengeFinishLineTrigger_T(const char* name_, const MtxFx43* plane_) : Trigger(name_, plane_), plane(plane_) {
         func_020a7334(&part, this, name_, plane_);
@@ -312,6 +312,8 @@ struct Unk_020a6b5c_Pool {
 template <class T>
 ObjectPool Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
 
+typedef Unk_020a6b5c_Pool<gaTrigger> GaTriggerPool;
+
 // The trigger's "CullIndex", when its table has one.
 // REVISIT: a function template stands for the four separate "CullIndex" strings (the strings of an inline function
 // with external linkage are data items of their own, one pair per instance); what the original had is not known.
@@ -444,7 +446,7 @@ TrackObjectSetup::~TrackObjectSetup() {
     handlers->remove("FixedCamera");
     delete trackObjectHandlers;
     trackObjectHandlers = 0;
-    poolRelease(&Unk_020a6b5c_Pool<gaTrigger>::s_pool);
+    poolRelease(&GaTriggerPool::s_pool);
 }
 
 // EVIDENCE: push_back to the list; TriggerList's constructor passes itself. Was func_ov002_0211e80c.
