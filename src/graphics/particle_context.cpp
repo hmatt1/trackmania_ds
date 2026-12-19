@@ -25,7 +25,7 @@ ParticleContext::ParticleContext(const NameId<GraphicsNames>& modelName_)
     particleContextFindTexture(this);
 }
 
-static inline s32 Unk_texSize(s32 n) {
+static inline s32 textureSizeToIndex(s32 n) {
     s32 r;
     switch (n) {
     case 8:
@@ -146,7 +146,7 @@ ParticleContext::~ParticleContext() {
 #include <nitro/code32.h>
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi).
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     BOOL neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -294,8 +294,8 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* cameraMatrix, std::vecto
                         G3_Color(particle->color);
                         PVec A, B;
                         if (particle->angle != 0) {
-                            fx32 sn = FX_SinIdx(Unk_radToIdx(particle->angle));
-                            fx32 cs = FX_CosIdx(Unk_radToIdx(particle->angle));
+                            fx32 sn = FX_SinIdx(radiansToSinIdx(particle->angle));
+                            fx32 cs = FX_CosIdx(radiansToSinIdx(particle->angle));
                             PVec U = u * particle->size;
                             PVec R = right * particle->size;
                             A = R * cs - U * sn;
