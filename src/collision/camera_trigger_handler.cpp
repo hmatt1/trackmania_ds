@@ -60,6 +60,10 @@ struct Unk_020a6b5c_Pool {
 template <class T>
 ObjectPool Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
 
+struct gaTrigger;
+typedef Unk_020a6b5c_Flag<gaTrigger> DebugDrawnFlag;
+typedef Unk_020a6b5c_Pool<gaTrigger> GaTriggerPool;
+
 struct gaTrigger : Trigger {
     TriggerPlane plane;  // EVIDENCE: the plane testPoint checks the players' points against (crossedInside), reset from the trigger's matrix, as CheckpointTrigger's. Was unk_80.
     CameraTriggerPart part;  // EVIDENCE: the CameraTriggerPart testPoint reports enter/stay/leave to (getPart; CameraTriggerHandler::create sets its mode, camera name and FOV lerp). Was unk_F4.
@@ -111,14 +115,14 @@ struct gaTrigger : Trigger {
     }
     virtual void update() { part.update(); }
     virtual void drawDebug(const MtxFx43* matrix_) { plane.drawDebug(matrix_); }
-    virtual u8 isDebugDrawn() { return Unk_020a6b5c_Flag<gaTrigger>::s_unk; }
-    virtual void setDebugDrawn(u8 drawn) { Unk_020a6b5c_Flag<gaTrigger>::s_unk = drawn; }
+    virtual u8 isDebugDrawn() { return DebugDrawnFlag::s_unk; }
+    virtual void setDebugDrawn(u8 drawn) { DebugDrawnFlag::s_unk = drawn; }
 
     static void* operator new(size_t size) {
-        return poolAlloc(&Unk_020a6b5c_Pool<gaTrigger>::s_pool, size, size);
+        return poolAlloc(&GaTriggerPool::s_pool, size, size);
     }
     static void operator delete(void* p, size_t size) {
-        poolFree(&Unk_020a6b5c_Pool<gaTrigger>::s_pool, p, size, size);
+        poolFree(&GaTriggerPool::s_pool, p, size, size);
     }
 };
 
