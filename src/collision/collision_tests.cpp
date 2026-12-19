@@ -89,7 +89,7 @@ extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, std::v
 }
 
 // REVISIT: inline bool helper keeps closest.x/y from being CSE-spilled across the 64-bit multiplies in collideSphereTrimesh.
-static inline bool Unk_020791c0_inSphere(const CollisionSphere* sphere, const VecFx32* point) {
+static inline bool pointInSphere(const CollisionSphere* sphere, const VecFx32* point) {
     fx64 Y = point->y - sphere->center.y;
     fx64 X = point->x - sphere->center.x;
     fx64 Z = point->z - sphere->center.z;
@@ -131,7 +131,7 @@ extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* tri
         tri[1] = verts[triangle->v1];
         tri[2] = verts[triangle->v2];
         closestPointOnTriangle(&closest, tri, &sphereGeom->center);
-        if (Unk_020791c0_inSphere(sphereGeom, &closest)) {
+        if (pointInSphere(sphereGeom, &closest)) {
             if (hits != 0) {
                 hit.depth = 0;
                 hit.point.x = closest.x;
