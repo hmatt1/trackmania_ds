@@ -10,14 +10,14 @@
 #include <nitro/code32.h>
 
 // What 0x020a7c20 passes; only what this file reads.
-struct Unk_02095320 {
+struct LinkReadyParams {
     u8 unk_00;
     u8 unk_01[7];
     u32 unk_08;
     u32 unk_0C;
 };
 
-extern "C" BOOL func_02095320(Unk_02095320* p) {
+extern "C" BOOL func_02095320(LinkReadyParams* p) {
     if (p->unk_00) {
         return ((wifiBackend->unk_2B58 ^ 0xffff) & (p->unk_0C & p->unk_08)) == 0;
     }
