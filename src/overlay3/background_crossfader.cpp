@@ -92,7 +92,7 @@ BackgroundFader::~BackgroundFader() {
 // REVISIT: match only: the layer is held in a one-field struct. As a plain u32 the compiler gives o and n r5 and
 // layer and the new element r4 (the ROM has them the other way round); every other shape tried (see
 // docs/2026-11-30_mwcc_compiler_behaviour.md, 2026-12-16) left them so or merged n into layer's register.
-struct Unk_027e0bfc_Layer {
+struct LayerBox {
     u32 v;
 };
 
@@ -116,7 +116,7 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visu
         bg->fadeLeft = 0;
         bg->fadeStep = 0;
     }
-    Unk_027e0bfc_Layer n;
+    LayerBox n;
     n.v = bg->bgLayerB;
     if (bg->shown.ptr != 0) {
         if ((int)bg->shown->bgLayer < 4) {
