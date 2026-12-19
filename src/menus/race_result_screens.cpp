@@ -123,7 +123,7 @@ struct NetworkPanel {
     s32 getBestTime(int player);
 };
 
-static inline NetworkPanel* Unk_020bdbf0_hud(RaceHud* hud) {
+static inline NetworkPanel* getNetworkPanel(RaceHud* hud) {
     return (NetworkPanel*)((u8*)hud + 0x4ec);
 }
 
@@ -329,7 +329,7 @@ struct NetworkRaceResultScreen : RaceResultScreen {
 
 // Whether a later entry of the table `mode` (of the progression tables, src/unk_020bc444.cpp) than challenge is still open
 // for `kind` (5 and 6 have none); challenge is left at it.
-static inline BOOL Unk_020bdbf0_nextIn(Progression* progression_, s32 mode, s32 kind, u32& challenge) {
+static inline BOOL findNextUnlocked(Progression* progression_, s32 mode, s32 kind, u32& challenge) {
     if (kind != 5 && kind != 6) {
         for (challenge++; challenge < 3; challenge++) {
             if (!isLocked(progression_, mode, kind, challenge, 0)) {
@@ -341,7 +341,7 @@ static inline BOOL Unk_020bdbf0_nextIn(Progression* progression_, s32 mode, s32 
     return FALSE;
 }
 
-static inline BOOL Unk_020bdbf0_nextRace(Progression* progression_, RaceSetup* setup, s32 kind, u32& challenge) {
+static inline BOOL findNextUnlockedRace(Progression* progression_, RaceSetup* setup, s32 kind, u32& challenge) {
     if (kind != 6) {
         for (challenge++; challenge < 5; challenge++) {
             if (!isLocked(progression_, 1, kind, challenge, setup->environment)) {
@@ -353,13 +353,13 @@ static inline BOOL Unk_020bdbf0_nextRace(Progression* progression_, RaceSetup* s
     return FALSE;
 }
 
-static inline const char* Unk_020bdbf0_text(const char* name) {
+static inline const char* getTextByName(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 // The next player of a hot seat game (networkGame's tracks, trackIndex).
-static inline void Unk_020bdbf0_nextPlayer(NetworkGame* self) {
+static inline void advanceHotSeatPlayer(NetworkGame* self) {
     s32 n = self->trackIndex + 1;
     if (n >= 5) {
         n = 0;
@@ -372,7 +372,7 @@ static inline void Unk_020bdbf0_nextPlayer(NetworkGame* self) {
     self->setupPlayerCars();
 }
 
-static inline void Unk_020bdbf0_wait(MenuScreen* self, NetworkGame* game) {
+static inline void showWaitScreen(MenuScreen* self, NetworkGame* game) {
     if (game->downloadPlay != 0) {
         audioManager->fullUnload = 1;
         self->goTo(61, 2, 1, 0, 1);
@@ -386,7 +386,7 @@ static inline void Unk_020bdbf0_wait(MenuScreen* self, NetworkGame* game) {
     }
 }
 
-static inline void Unk_020bdbf0_end(MenuScreen* self) {
+static inline void finishNetworkGame(MenuScreen* self) {
     if (!networkLink->isConnected()) {
         audioManager->fullUnload = 1;
         NetworkGame* networkGame_ = networkGame;
@@ -444,7 +444,7 @@ void RaceResultScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     BOOL single = raceSetup->mode == 6;
     Ptr<Menu> to = single ? itemMenu_ : titleMenu_;
     if (!single) {
-        s32 w = getTextWidth(getFont(uiFactory, 3).ptr, Unk_020bdbf0_text("RaceResultsTitle"));
+        s32 w = getTextWidth(getFont(uiFactory, 3).ptr, getTextByName("RaceResultsTitle"));
         to.ptr->addNode(makeTextByName(uiFactory, "RaceResultsTitle", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2,
                                             0, 0xfc000));
     }
@@ -726,7 +726,7 @@ s32 RaceResultScreen::getNetworkMedal(s32 player) {
     std::vector<NetworkRaceRank> ranks(n);
     for (s32 i = 0; i < n; i++) {
         ranks[i].player = i;
-        ranks[i].time = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
+        ranks[i].time = getNetworkPanel(raceHud)->getBestTime(i);
         if (ranks[i].time == 0) {
             ranks[i].time = 0x7fffffff;
         }
@@ -824,8 +824,8 @@ void RaceResultScreen::addUnlockText(Ptr<Menu> menu, s32 before, s32 after) {
         break;
     }
     char buf[100];
-    formatString(buf, sizeof(buf), Unk_020bdbf0_text("UnlockChallenges"), Unk_020bdbf0_text(levelName),
-                  Unk_020bdbf0_text(kindName));
+    formatString(buf, sizeof(buf), getTextByName("UnlockChallenges"), getTextByName(levelName),
+                  getTextByName(kindName));
     menu.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
 }
 
@@ -937,7 +937,7 @@ void RaceResultScreen::addWinnerText(Ptr<Menu> menu, BOOL draw, const char* name
         menu.ptr->addNode(makeTextByName(uiFactory_, "HotSeatDraw", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     } else {
         char buf[100];
-        formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), name);
+        formatString(buf, sizeof(buf), getTextByName("HotSeatWinner"), name);
         menu.ptr->addNode(makeText(uiFactory_, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     }
 }
@@ -951,7 +951,7 @@ void RaceModeResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) 
     RaceSetup* raceSetup_ = raceSetup;
     s32 kind = raceSetup_->difficulty;
     u32 i = raceSetup_->trackNumber;
-    s32 next = Unk_020bdbf0_nextRace(progression, raceSetup_, kind, i) ? 87 : 152;
+    s32 next = findNextUnlockedRace(progression, raceSetup_, kind, i) ? 87 : 152;
     s32 change = kind == 6 ? 104 : 100;
     s32 retry = kind == 6 ? 87 : 88;
     items->push_back(MenuItem("RetryButton", retry, 2, 0));
@@ -991,7 +991,7 @@ void RaceModeResultScreen::leave(int nextState) {
         RaceSetup* raceSetup_ = raceSetup;
         kind = raceSetup_->difficulty;
         i = raceSetup_->trackNumber;
-        if (Unk_020bdbf0_nextRace(progression, raceSetup_, kind, i)) {
+        if (findNextUnlockedRace(progression, raceSetup_, kind, i)) {
             raceSetupSetRace(raceSetup_, 1, i, kind, raceSetup_->environment, 3);
             recordingManager->stopRecording(0, 0);
         }
@@ -1036,7 +1036,7 @@ void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     RaceSetup* raceSetup_ = raceSetup;
     s32 kind = raceSetup_->difficulty;
     u32 i = raceSetup_->trackNumber;
-    s32 next = Unk_020bdbf0_nextIn(progression, 7, kind, i) ? 86 : 152;
+    s32 next = findNextUnlocked(progression, 7, kind, i) ? 86 : 152;
     items->push_back(MenuItem("NextPuzzleButton", next, 2, 1));
     items->push_back(MenuItem("ModifyPuzzleButton", 86, 2, 0));
     items->push_back(MenuItem("ChangeTrackButton", 101, 2, 1));
@@ -1060,7 +1060,7 @@ void PuzzleResultScreen::leave(int nextState) {
         RaceSetup* raceSetup_ = raceSetup;
         s32 kind = raceSetup_->difficulty;
         u32 i = raceSetup_->trackNumber;
-        if (Unk_020bdbf0_nextIn(progression, 7, kind, i)) {
+        if (findNextUnlocked(progression, 7, kind, i)) {
             raceSetupSetRace(raceSetup_, 7, i, kind, 3, 3);
         }
         recordingManager->stopRecording(0, 0);
@@ -1123,7 +1123,7 @@ void PlatformResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) 
     RaceSetup* raceSetup_ = raceSetup;
     s32 kind = raceSetup_->difficulty;
     u32 i = raceSetup_->trackNumber;
-    s32 next = Unk_020bdbf0_nextIn(progression, 8, kind, i) ? 90 : 152;
+    s32 next = findNextUnlocked(progression, 8, kind, i) ? 90 : 152;
     s32 change = kind == 6 ? 104 : 102;
     items->push_back(MenuItem("RetryButton", 90, 2, 0));
     items->push_back(MenuItem("NextPlatformButton", next, 2, 1));
@@ -1153,7 +1153,7 @@ void PlatformResultScreen::leave(int nextState) {
         RaceSetup* raceSetup_ = raceSetup;
         s32 kind = raceSetup_->difficulty;
         u32 i = raceSetup_->trackNumber;
-        if (Unk_020bdbf0_nextIn(progression, 8, kind, i)) {
+        if (findNextUnlocked(progression, 8, kind, i)) {
             raceSetupSetRace(raceSetup_, 8, i, kind, 3, 3);
         }
         RecordingManager* recordingManager_ = recordingManager;
@@ -1250,10 +1250,10 @@ void HotSeatResultScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
         s32 winner = ((HotSeatRace*)state)->getWinner();
         char buf[256];
         if (winner == -1) {
-            formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
+            formatString(buf, sizeof(buf), getTextByName("HotSeatDraw"));
         } else {
             Profile* n = (Profile*)saveTables->tables[saveTables->profile * 3].table;
-            formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->hotSeatNames[winner]);
+            formatString(buf, sizeof(buf), getTextByName("HotSeatWinner"), n->hotSeatNames[winner]);
         }
         BOOL big = getTextWidth(getFont(uiFactory, 2).ptr, buf) > 0xf2000;
         Ptr<TextNode> text(makeText(uiFactory, buf, 0xf7000, 0x40000, big ? 2 : 1, 2, 0, 0xfc000));
@@ -1317,11 +1317,11 @@ void NetworkNextRaceScreen::makeItems(MenuItems* items, MenuItemLayout* layout_)
 }
 
 // The number of players (src/unk_027e0bb4.h); as an int, the loop's compare is signed.
-static inline int Unk_020bdbf0_players(PlayerManager* self) {
+static inline int playerCount(PlayerManager* self) {
     return self->players.size();
 }
 
-static inline BOOL Unk_020bdbf0_isIdle(NetworkGame* self) {
+static inline BOOL isGameIdle(NetworkGame* self) {
     BOOL idle = TRUE;
     u8 mode = self->settings.mode;
     if (mode != 0 && mode != 2) {
@@ -1343,7 +1343,7 @@ void NetworkNextRaceScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_)
         bButton->setVisible(0);
     }
     NetworkGame* networkGame_ = networkGame;
-    if (Unk_020bdbf0_isIdle(networkGame_)) {
+    if (isGameIdle(networkGame_)) {
         s32 out = -2;
         if (networkGame_->getPointsWinner(&out)) {
             addWinnerText(titleMenu_, out < 0, out >= 0 ? networkGame_->getPlayerName(out)->unk_00 : "");
@@ -1368,8 +1368,8 @@ void NetworkNextRaceScreen::updateScreen(int frames) {
     if (!networkLink->isHost()) {
         NetworkGame* networkGame_ = networkGame;
         if (networkGame_->playerStates[0].flags & 0x80000000) {
-            Unk_020bdbf0_nextPlayer(networkGame_);
-            Unk_020bdbf0_wait(this, networkGame_);
+            advanceHotSeatPlayer(networkGame_);
+            showWaitScreen(this, networkGame_);
         } else if (networkGame_->playerStates[0].flags & 0x40000000) {
             if (wirelessLayer->isMultiBootChild()) {
                 goTo(63, 2, 1, 2, 1);
@@ -1378,7 +1378,7 @@ void NetworkNextRaceScreen::updateScreen(int frames) {
             }
         }
     }
-    Unk_020bdbf0_end(this);
+    finishNetworkGame(this);
 }
 
 BOOL NetworkNextRaceScreen::onItemChosen(u32 itemIndex) {
@@ -1387,7 +1387,7 @@ BOOL NetworkNextRaceScreen::onItemChosen(u32 itemIndex) {
         networkGame_->chooseMainMenu();
     } else {
         networkGame_->chooseNextRace();
-        Unk_020bdbf0_nextPlayer(networkGame);
+        advanceHotSeatPlayer(networkGame);
     }
     return TRUE;
 }
@@ -1417,7 +1417,7 @@ void NetworkRaceResultScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu
         step = 0x16000;
     }
     NetworkGame* game = networkGame;
-    BOOL idle = Unk_020bdbf0_isIdle(game);
+    BOOL idle = isGameIdle(game);
     if (idle) {
         pos.x -= 0x46000;
         for (s32 i = 0; i < n; i++) {
@@ -1431,7 +1431,7 @@ void NetworkRaceResultScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu
         ranks[i].byTime = !idle;
         ranks[i].points = game->points[i];
         ranks[i].player = i;
-        ranks[i].time = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
+        ranks[i].time = getNetworkPanel(raceHud)->getBestTime(i);
         if (ranks[i].time == 0) {
             ranks[i].time = 0x7fffffff;
         }
@@ -1439,7 +1439,7 @@ void NetworkRaceResultScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu
     std::sort(ranks.begin(), ranks.end());
     for (s32 k = 0; k < n; k++) {
         s32 player = ranks[k].player;
-        s32 time = Unk_020bdbf0_hud(raceHud)->getBestTime(player);
+        s32 time = getNetworkPanel(raceHud)->getBestTime(player);
         times[k].createSprites(pos, 1, 0, 0, 0, 1);
         times[k].setTime(time);
         if (time == 0 || time >= game->maxRaceTime()) {
@@ -1460,7 +1460,7 @@ void NetworkRaceResultScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu
             }
             nameTexts[k] = makeText(factory, buf, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
             s32 points = game->points[player];
-            formatString(buf, sizeof(buf), Unk_020bdbf0_text("PointsResult"), points);
+            formatString(buf, sizeof(buf), getTextByName("PointsResult"), points);
             pointsTexts[k] = makeText(factory, buf, 0xf2000, ys.y, 0, 2, 0, 0xfc000);
             itemMenu_.ptr->addNode(toNodePtr(pointsTexts[k].ptr));
         } else {
@@ -1519,7 +1519,7 @@ void NetworkRaceResultScreen::updateScreen(int frames) {
             checkMatchWon();
         }
     }
-    Unk_020bdbf0_end(this);
+    finishNetworkGame(this);
 }
 
 void NetworkRaceResultScreen::onConfirmNoItem() {
@@ -1533,7 +1533,7 @@ void NetworkRaceResultScreen::checkMatchWon() {
     if (settings->mode == 0) {
         s32 need = settings->limit * 10;
         BOOL found = FALSE;
-        for (int i = 0; i < Unk_020bdbf0_players(playerManager); i++) {
+        for (int i = 0; i < playerCount(playerManager); i++) {
             if (networkGame_->points[i] >= need) {
                 found = TRUE;
             }
@@ -1542,7 +1542,7 @@ void NetworkRaceResultScreen::checkMatchWon() {
             networkGame_->clearPoints();
             goTo(50, 0, 0, 0, 1);
         } else {
-            Unk_020bdbf0_wait(this, networkGame_);
+            showWaitScreen(this, networkGame_);
         }
     } else {
         goTo(50, 0, 0, 0, 1);
