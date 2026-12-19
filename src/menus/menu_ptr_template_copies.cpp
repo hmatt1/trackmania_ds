@@ -22,7 +22,7 @@
 #include "menus/ui_nodes.h"
 
 // REVISIT: everything below only steers the compiler to emit the three copies in the ROM's order; the class and the
-// function are not known. The link drops all but the copies: Unk_020958a4_S's functions and
+// function are not known. The link drops all but the copies: PtrCopiesStandin's functions and
 // func_020958a4_swap (nothing calls them), Ptr<MenuNode>'s destructor and RefCounted's D0/D1 (earlier
 // copies of the same names).
 
@@ -34,16 +34,16 @@ void func_020958a4_swap(std::string& a, std::string& b) {
 
 // A class with both counted pointers: the copies of the members' destructor and constructor come right after its
 // constructor (the destructor's for the cleanup), its array's after the destructor.
-struct Unk_020958a4_S {
+struct PtrCopiesStandin {
     Ptr<Menu> unk_00;
     Ptr<MenuNode> unk_04[2];
-    Unk_020958a4_S();
-    ~Unk_020958a4_S();
+    PtrCopiesStandin();
+    ~PtrCopiesStandin();
 };
 
-Unk_020958a4_S::Unk_020958a4_S() {
+PtrCopiesStandin::PtrCopiesStandin() {
 }
 
-Unk_020958a4_S::~Unk_020958a4_S() {
+PtrCopiesStandin::~PtrCopiesStandin() {
 }
 
