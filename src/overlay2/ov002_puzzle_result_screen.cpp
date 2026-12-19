@@ -107,12 +107,12 @@ s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 
 // ---- the list ----
 
-typedef TriggerView* Unk_ov002_0212e518_P;
+typedef TriggerView* TriggerPtr;
 
 // EVIDENCE: the trigger list's arrays (the triggers, each one's previous and next index), as FileLoadRequestSlots.
 //   Was Unk_ov002_0212e518_Arr.
 struct TriggerListSlots {
-    Unk_ov002_0212e518_P* entries;  // EVIDENCE: the triggers (func_reset makes capacity of them; get returns &entries[index]), as FileLoadRequestSlots. Was unk_00.
+    TriggerPtr* entries;  // EVIDENCE: the triggers (func_reset makes capacity of them; get returns &entries[index]), as FileLoadRequestSlots. Was unk_00.
     s16* prev;  // EVIDENCE: each entry's previous entry, -1 free (erase relinks through it), as FileLoadRequestSlots. Was unk_04.
     s16* next;  // EVIDENCE: each entry's next entry, -1 free (the iterators step through it), as FileLoadRequestSlots. Was unk_08.
 };
@@ -156,7 +156,7 @@ T* TriggerListIterT<T>::get() {
     return &slots->entries[index];
 }
 
-typedef TriggerListIterT<Unk_ov002_0212e518_P> TriggerListIter;
+typedef TriggerListIterT<TriggerPtr> TriggerListIter;
 
 // A list of up to capacity triggers: count of them, from head to tail, and a free entry freeSlot.
 // EVIDENCE: as above: TriggerList's storage (127 slots, linked by index; triggerListAdd pushes into it). Was
@@ -186,7 +186,7 @@ struct TriggerSlotList {
         delete[] slots.entries;
         delete[] slots.prev;
         delete[] slots.next;
-        slots.entries = new Unk_ov002_0212e518_P[capacity_];
+        slots.entries = new TriggerPtr[capacity_];
         slots.prev = new s16[capacity_];
         slots.next = new s16[capacity_];
         for (u32 i = 0; i < capacity_; i++) {
@@ -204,14 +204,14 @@ struct TriggerSlotList {
     // REVISIT: defined out of the class, before triggerListAdd (its copy follows that function in the ROM).
     s16 func_findFree(int skip);
 
-    bool push_back(const Unk_ov002_0212e518_P& entry) {
+    bool push_back(const TriggerPtr& entry) {
         if (count == capacity) {
             return false;
         }
         // REVISIT: a statement that makes no code (an assertion?): with it the calls in push_back stay calls (findFree,
         // placement new), as in the ROM.
         ((void)0);
-        Unk_ov002_0212e518_P* n = new (&slots.entries[freeSlot]) Unk_ov002_0212e518_P(entry);
+        TriggerPtr* n = new (&slots.entries[freeSlot]) TriggerPtr(entry);
         *n = entry;
         if (count != 0) {
             slots.prev[freeSlot] = tail;
@@ -226,7 +226,7 @@ struct TriggerSlotList {
         return true;
     }
     TriggerListIter erase(s16 slot) {
-        slots.entries[slot].~Unk_ov002_0212e518_P();
+        slots.entries[slot].~TriggerPtr();
         if (freeSlot == -1) {
             freeSlot = slot;
             slots.next[tail] = freeSlot;
@@ -259,7 +259,7 @@ struct TriggerSlotList {
     }
     void pop_front() {
         if (count != 0) {
-            slots.entries[head].~Unk_ov002_0212e518_P();
+            slots.entries[head].~TriggerPtr();
             if (freeSlot == -1) {
                 freeSlot = head;
             }
@@ -401,7 +401,7 @@ extern "C" void triggerListAdd(TriggerList* self, TriggerView* trigger) {
 
 template TriggerListIter TriggerListIter::next(int);
 
-template Unk_ov002_0212e518_P* TriggerListIter::get();
+template TriggerPtr* TriggerListIter::get();
 
 // EVIDENCE: the first trigger whose name equals name; RaceState::onFinishLine looks up "cp%d" with it.
 //   Was func_ov002_0211015c.
@@ -532,9 +532,9 @@ inline void Unk_ov002_0212e518_sort(TriggerSlotList* list) {
     for (u32 i = 0; i < list->count - 1; i++) {
         s16 idx = list->head;
         for (s16 j = list->count - 1 - i; j > 0; j--) {
-            Unk_ov002_0212e518_P* entry = &list->slots.entries[idx];
+            TriggerPtr* entry = &list->slots.entries[idx];
             if (list->slots.entries[list->slots.next[idx]] < *entry) {
-                Unk_ov002_0212e518_P t;
+                TriggerPtr t;
                 memcpy(&t, entry, sizeof(t));
                 memcpy(&list->slots.entries[idx], &list->slots.entries[list->slots.next[idx]], sizeof(t));
                 memcpy(&list->slots.entries[list->slots.next[idx]], &t, sizeof(t));
