@@ -19,7 +19,7 @@ extern "C" Ptr<MenuNode> toNodePtr(TextNode* text) {
 
 // REVISIT: the line height read through an inline getter: its value then takes the last slot before the font (sp+64)
 // as in the ROM; read directly it is slotted with the declared locals.
-static inline fx32 Unk_0208f1e8_height(const Ptr<Font>& font) { return font->lineHeight; }
+static inline fx32 fontLineHeight(const Ptr<Font>& font) { return font->lineHeight; }
 
 ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool compact, fx32 unused)
     : MenuNode(x, y, width, 0x20000, id_), choice(0), leftPressed(0), arrowHeld(0), wasSelected(0), disabledPalette(1) {
@@ -32,7 +32,7 @@ ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool comp
     unk_51 = 1;
     moveSound = factory->moveSound;
     Ptr<Font> font = getFont(factory, 0);
-    fx32 lineHeight = Unk_0208f1e8_height(font);
+    fx32 lineHeight = fontLineHeight(font);
     s32 textX;
     FxVec2 leftPos;
     FxVec2 rightPos;
