@@ -62,7 +62,7 @@ void Unk_freeVector(std::vector<T>& v) {
 }
 
 // The text of a name.
-static inline const char* Unk_textOf(const char* name) {
+static inline const char* getTextByName(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
@@ -81,7 +81,7 @@ static FxVec2 frontEndItemSprite2Pos(FX32_CONST(231), (fx32)(-3 * 4096.0 + 0.5))
 static int Unk_ov003_0210f570_unused;
 
 FrontEndMenuItem::FrontEndMenuItem(const char* name, u32 target_, u32 fade_, u32 sprite2_, u8 changesMode_, s32 entryIndex_)
-    : text((u32)Unk_textOf(name)), target((FrontEndMenuItemTarget)target_), fade(fade_), changesMode(changesMode_), entryIndex(entryIndex_), unk_14(0),
+    : text((u32)getTextByName(name)), target((FrontEndMenuItemTarget)target_), fade(fade_), changesMode(changesMode_), entryIndex(entryIndex_), unk_14(0),
       sprite2(sprite2_), hasExtraText(0), extraTextPos(0, 0), sprite(0), spritePos(0, 0) {}
 
 FrontEndMenuItem::FrontEndMenuItem(char* name, u32 target_, u32 fade_, u32 sprite2_, u8 changesMode_, s32 entryIndex_)

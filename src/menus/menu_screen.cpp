@@ -118,13 +118,13 @@ static const u16 menuCycleColors[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 
 static FxVec2 menuRowSpritePos(-0x1bfff, 0x1000);
 
 // The text of a name.
-static inline const char* Unk_textOf(const char* name) {
+static inline const char* getTextByName(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 MenuItem::MenuItem(const char* name, s32 target_, s32 fade_, u8 changesMode_)
-    : text(Unk_textOf(name)), target((MenuItemTarget)target_), fade(fade_), changesMode(changesMode_),
+    : text(getTextByName(name)), target((MenuItemTarget)target_), fade(fade_), changesMode(changesMode_),
       entryIndex(-1), entryFlags(0), hasExtraText(0), extraTextPos(0, 0), sprite(0), spritePos(0, 0), sprite2(0), sprite2Pos(0, 0) {}
 
 MenuItem::MenuItem(char* text_, s32 target_, s32 fade_, u8 changesMode_)
