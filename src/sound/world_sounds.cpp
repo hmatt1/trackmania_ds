@@ -71,7 +71,7 @@ struct WorldSound {
     ~WorldSound();
 };
 
-typedef SlotPool<WorldSound, 64> Unk_02063748_Pool;
+typedef SlotPool<WorldSound, 64> WorldSoundPool;
 
 // An id as the handle the functions take.
 // REVISIT: updateVolumes passes its ids to stop through this, by value, only because the ROM copies the id to a
@@ -108,7 +108,7 @@ struct WorldSoundsBase : WorldSoundsHolder<WorldSoundsBase> {
 
 struct WorldSounds : WorldSoundsBase {
     s32 playingCount;  // EVIDENCE: up when a sound starts, down when one stops; at most 8 start (startAudible). Was unk_04.
-    Unk_02063748_Pool sounds;  // EVIDENCE: the pool of 64 placed sounds. Was unk_08.
+    WorldSoundPool sounds;  // EVIDENCE: the pool of 64 placed sounds. Was unk_08.
     u32 nextSerial;  // EVIDENCE: the serial of the next sound's id (alloc). Was unk_D08.
     MtxFx43 listener;  // EVIDENCE: setListener copies it; setListenerFromCamera inverts a camera matrix into it. Was unk_D0C.
 
