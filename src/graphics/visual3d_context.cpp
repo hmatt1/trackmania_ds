@@ -209,13 +209,13 @@ void modelAcquireTextures(Model* self);
 void modelReleaseTextures(Model* self);
 }
 
-static inline const NNSG3dResName* Unk_nodeName(const NNSG3dResMdl* mdl, int idx) {
+static inline const NNSG3dResName* getNodeName(const NNSG3dResMdl* mdl, int idx) {
     const NNSG3dResDict* dict = (const NNSG3dResDict*)((u8*)mdl + 0x40);
     NNSG3dResDictEntryHeader* hdr = (NNSG3dResDictEntryHeader*)((u8*)dict + dict->ofsEntry);
     return (const NNSG3dResName*)((u8*)hdr + hdr->ofsName + idx * sizeof(NNSG3dResName));
 }
 
-static inline const NNSG3dResName* Unk_matName(const NNSG3dResMdl* mdl, u32 idx) {
+static inline const NNSG3dResName* getMaterialName(const NNSG3dResMdl* mdl, u32 idx) {
     const NNSG3dResMat* mat = (const NNSG3dResMat*)((u8*)mdl + mdl->ofsMat);
     NNSG3dResDictEntryHeader* hdr = (NNSG3dResDictEntryHeader*)((u8*)&mat->dict + mat->dict.ofsEntry);
     return (const NNSG3dResName*)((u8*)hdr + hdr->ofsName + idx * sizeof(NNSG3dResName));
@@ -301,12 +301,12 @@ struct Visual3dAnimSet : virtual RefCounted {
 // after the next call, as vector<T*>::at's own cast does. What the original wrote here is not known (a container
 // class template of its own with a static at?).
 template <class V>
-struct Unk_AtT {
+struct ArrayAt {
     static u32& at(V& v, u32 i);
     static typename V::reference ref(V& v, u32 i) { return typename V::reference(at(v, i)); }
 };
 template <class V>
-u32& Unk_AtT<V>::at(V& v, u32 i) {
+u32& ArrayAt<V>::at(V& v, u32 i) {
     if (i >= v.size())
         std::__msl_error("vector::at index out of range");
     return (u32&)v[i];
@@ -446,7 +446,7 @@ Visual3dContext* drawingContext;
 
 int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, VecFx32* center, fx32 radius, BOOL noCull);
 
-static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
+static inline void setGeScale(fx32 x, fx32 y, fx32 z) {
     u32 a[3];
     a[0] = x;
     a[1] = y;
@@ -457,7 +457,7 @@ static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
 #include <nitro/code32.h>
 
 // An animation object made in a buffer of its size and added to a model's render object.
-static inline NNSG3dAnmObj* Unk_newAnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRenderObj* ro) {
+static inline NNSG3dAnmObj* createAnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRenderObj* ro) {
     NNSG3dAnmObj* anmObj = (NNSG3dAnmObj*)operator new[](NNS_G3dAnmObjCalcSizeRequired(anm, mdl));
     if (anmObj == 0) {
         return 0;
@@ -536,7 +536,7 @@ void Visual3dContext::loadModelSlot(u32 slotIndex) {
             for (u32 j = 0; j < n; j++) {
                 void* anm = NNS_G3dGetAnmByIdx(model->texAnimData, j);
                 NNSG3dResMdl* mdl = model->model;
-                NNSG3dAnmObj* anmObj = Unk_newAnmObj(anm, mdl, ro);
+                NNSG3dAnmObj* anmObj = createAnmObj(anm, mdl, ro);
                 if (anmObj != 0) {
                     slot.animObjs.push_back(anmObj);
                 }
@@ -550,7 +550,7 @@ void Visual3dContext::loadModelSlot(u32 slotIndex) {
             for (u32 j = 0; j < matAnimCount; j++) {
                 void* anm = NNS_G3dGetAnmByIdx(model->matAnimData, j);
                 NNSG3dResMdl* mdl = model->model;
-                NNSG3dAnmObj* anmObj = Unk_newAnmObj(anm, mdl, ro);
+                NNSG3dAnmObj* anmObj = createAnmObj(anm, mdl, ro);
                 if (anmObj != 0) {
                     slot.animObjs.push_back(anmObj);
                 }
@@ -561,7 +561,7 @@ void Visual3dContext::loadModelSlot(u32 slotIndex) {
             NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)materialCallback, 0, 4, 2);
             materialHandlers.resize(slot.resMdl->info.numMat);
             for (k = 0; k < slot.resMdl->info.numMat; k++) {
-                const char* name = (const char*)Unk_matName(slot.resMdl, k);
+                const char* name = (const char*)getMaterialName(slot.resMdl, k);
                 if (stricmp(name, "blight") == 0) {
                     materialHandlers[k] = new LampMaterial(0, 0x1f);
                 } else if (stricmp(name, "rlight") == 0) {
@@ -634,7 +634,7 @@ void Visual3dContext::unloadModelSlot(u32 slotIndex) {
 static int nodeCallback(NNSG3dRS* rs) {
     int id = (rs->flag & 0x10) ? rs->currentNodeDesc : -1;
     NNSG3dResMdl* mdl = rs->pRenderObj->resMdl;
-    if (jointHandler->vf0(Unk_nodeName(mdl, id), id, &rs->pJntAnmResult->rot)) {
+    if (jointHandler->vf0(getNodeName(mdl, id), id, &rs->pJntAnmResult->rot)) {
         rs->cbVecFunc[6] = 0;
         rs->cbVecTiming[6] = 0;
     }
@@ -692,7 +692,7 @@ static u32 savedDiffAmb[16];
 static u32 savedPolyAttr[16];
 
 // A model's first material and first shape, drawn with the model's position scale (NNS_G3dDraw1Mat1Shp, cut down).
-static inline void Unk_draw1Mat1Shp(const NNSG3dResMdl* mdl) {
+static inline void drawOneMatOneShape(const NNSG3dResMdl* mdl) {
     if (mdl->info.posScale != FX32_ONE) {
         NNS_G3dGeScale(mdl->info.posScale, mdl->info.posScale, mdl->info.posScale);
     }
@@ -762,7 +762,7 @@ void Visual3dContext::addAnimations() {
     }
     u32 n = animSet->anims.size();
     for (u32 i = animObjs.size(); i < n;) {
-        Visual3dAnim* anim = Unk_AtT<std::vector<Visual3dAnim*> >::ref(animSet->anims, i);
+        Visual3dAnim* anim = ArrayAt<std::vector<Visual3dAnim*> >::ref(animSet->anims, i);
         Unk_020738a0_AnmH handle = ResourceTable<AnimTable>::Single::getInstance()->get(anim->name, 0);
         if (!(handle.p.ptr != 0 && model != 0 && handle.isLoaded())) {
             animObjs.push_back(0);
@@ -772,7 +772,7 @@ void Visual3dContext::addAnimations() {
         NNSG3dRenderObj* ro = &slots[0].renderObj;
         void* anm = ((void**)handle.p.ptr)[5];
         NNSG3dResMdl* mdl = model->model;
-        NNSG3dAnmObj* anmObj = Unk_newAnmObj(anm, mdl, ro);
+        NNSG3dAnmObj* anmObj = createAnmObj(anm, mdl, ro);
         animHandles.push_back(handle);
         animObjs.push_back(anmObj);
         animNodeMasks.push_back(-1);
@@ -811,7 +811,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
             NNSG3dAnmObj* anmObj;
             if (i < drawingContext_->animObjs.size() && (anmObj = drawingContext_->animObjs[i]) != 0) {
                 u32 j;
-                Visual3dAnim* an = Unk_AtT<std::vector<Visual3dAnim*> >::ref(drawingContext_->animSet->anims, i);
+                Visual3dAnim* an = ArrayAt<std::vector<Visual3dAnim*> >::ref(drawingContext_->animSet->anims, i);
                 fx32 ratio = an->ratio;
                 if (!an->enabled) {
                     ratio = 0;
@@ -1004,9 +1004,9 @@ int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, Vec
     NNSG3dResMdl* mdl = context->slots[0].resMdl;
     NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(mdl), 0);
     md->polyAttr = (md->polyAttr & 0xc0e0ff00) | 0x000e0070;
-    Unk_draw1Mat1Shp(mdl);
+    drawOneMatOneShape(mdl);
     md->polyAttr = (md->polyAttr & 0xc0ffff30) | 0x020000c0;
-    Unk_draw1Mat1Shp(mdl);
+    drawOneMatOneShape(mdl);
     return 0;
 }
 
