@@ -118,14 +118,14 @@ void EditorGridOverlay::draw(VecFx32* right, VecFx32* up) {
 
 // REVISIT: the name is a placeholder. Reading the global through an inline function is what puts the pointer in r4
 // in drawSelectionBox; a plain local takes r8.
-inline void* Unk_020d1ff8_grid() {
+inline void* getEditorGrid() {
     return editorGrid;
 }
 
 void EditorGridOverlay::drawSelectionBox() {
     TrackEditorView* view = (TrackEditorView*)editor;
     s32 mode = view->editMode;
-    void* grid = Unk_020d1ff8_grid();
+    void* grid = getEditorGrid();
     TrackPieceView* selected = view->selectedPiece;
     TrackPieceView* hovered = view->hoverPiece;
     TrackPieceView* placing = view->newPiece;
@@ -311,23 +311,23 @@ void EditorGridOverlay::drawGrid() {
 
 // REVISIT: the name is a placeholder. The conversion goes through an inline function returning int, which keeps
 // the ROM's lsl/asr #16 then lsl/lsr #16.
-inline int Unk_020d1ff8_fx16(int i) {
+inline int intToFx16(int i) {
     return (fx16)(i * FX32_ONE + 0.5);
 }
 
 void EditorGridOverlay::drawGridLines() {
     G3_Begin(GX_BEGIN_QUADS);
     for (s16 i = -6; i < 5; i += 2) {
-        G3_Vtx(Unk_020d1ff8_fx16(i), 0x2000, -0x5fff);
-        G3_Vtx(Unk_020d1ff8_fx16(i), 0x2000, 0x5000);
-        G3_Vtx(Unk_020d1ff8_fx16(i + 1), 0x2000, 0x5000);
-        G3_Vtx(Unk_020d1ff8_fx16(i + 1), 0x2000, -0x5fff);
+        G3_Vtx(intToFx16(i), 0x2000, -0x5fff);
+        G3_Vtx(intToFx16(i), 0x2000, 0x5000);
+        G3_Vtx(intToFx16(i + 1), 0x2000, 0x5000);
+        G3_Vtx(intToFx16(i + 1), 0x2000, -0x5fff);
     }
     for (s16 i = -6; i < 5; i += 2) {
-        G3_Vtx(-0x5fff, 0x2000, Unk_020d1ff8_fx16(i));
-        G3_Vtx(-0x5fff, 0x2000, Unk_020d1ff8_fx16(i + 1));
-        G3_Vtx(0x5000, 0x2000, Unk_020d1ff8_fx16(i + 1));
-        G3_Vtx(0x5000, 0x2000, Unk_020d1ff8_fx16(i));
+        G3_Vtx(-0x5fff, 0x2000, intToFx16(i));
+        G3_Vtx(-0x5fff, 0x2000, intToFx16(i + 1));
+        G3_Vtx(0x5000, 0x2000, intToFx16(i + 1));
+        G3_Vtx(0x5000, 0x2000, intToFx16(i));
     }
     G3_End();
 }
