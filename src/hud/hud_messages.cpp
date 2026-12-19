@@ -45,7 +45,7 @@ Ptr<MenuNode> toNodePtr(MenuNode* text);
 static FxVec2 hudMessageTextOffset(0x2000, 0x2000);
 
 // REVISIT: the race object's parts are reached through these casts (src/unk_ov002_0212e5c0.h keeps them as bytes).
-static inline Ptr<Menu>& Unk_020b1454_layer(RaceHud* race, int off) {
+static inline Ptr<Menu>& menuPtrAtOffset(RaceHud* race, int off) {
     return *(Ptr<Menu>*)((u8*)race + off);
 }
 
@@ -61,11 +61,11 @@ HudMessages::~HudMessages() {
 
 // EVIDENCE: RaceHud's bottomTree (0x6f8) and topTree (0x6f4). Were func_020b21ac, func_020b218c.
 extern "C" Ptr<Menu> raceHudGetBottomTree(RaceHud* race) {
-    return Unk_020b1454_layer(race, 0x6f8);
+    return menuPtrAtOffset(race, 0x6f8);
 }
 
 extern "C" Ptr<Menu> raceHudGetTopTree(RaceHud* race) {
-    return Unk_020b1454_layer(race, 0x6f4);
+    return menuPtrAtOffset(race, 0x6f4);
 }
 
 #include <nitro/codereset.h>
