@@ -375,7 +375,7 @@ void MenuScreen::goTo(u32 nextScreen_, s32 fade, s32 fadeOutSound, s32 how, s32 
 }
 
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack.
-static inline s32 Unk_selectedOf(Menu* self) {
+static inline s32 getSelectedNodeId(Menu* self) {
     MenuNodeSelectedPtr<MenuNode> selectedNode = self->getSelectedNode();
     return selectedNode.ptr != 0 ? (s32)selectedNode.ptr->id : -1;
 }
@@ -384,7 +384,7 @@ void MenuScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     Ptr<Menu> menu = getItemMenu();
     u32 old = selected;
-    s32 sel = Unk_selectedOf(menu.get());
+    s32 sel = getSelectedNodeId(menu.get());
     if (sel >= 0 && sel < menuItems.size()) {
         selected = sel;
     }
