@@ -79,13 +79,13 @@ struct StatisticsPageScreen : FrontEndScreen {
 static FxVec2 statisticsTitlePos(FX32_CONST(128), FX32_CONST(25));
 
 // The third save table (as in src/unk_ov003_02100c3c.cpp).
-static inline ProfileProgress* Unk_ov003_0210c80c_rec() {
+static inline ProfileProgress* getProfileProgress() {
     SaveTables* saveTables_ = saveTables;
     return (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
 }
 
 // A text by its name.
-static inline const char* Unk_ov003_0210c80c_text(const char* name) {
+static inline const char* getTextByName(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
@@ -93,12 +93,12 @@ static inline const char* Unk_ov003_0210c80c_text(const char* name) {
 // The names of the favourite environment and mode.
 // REVISIT: static functions defined at the end of the file (the compiler inlines them, and pools their strings
 // before the functions that use them, as in the ROM); their real form is not known.
-static void Unk_ov003_0210c80c_envName(char* buf);
-static void Unk_ov003_0210c80c_modeName(char* buf);
+static void getFavouriteEnvName(char* buf);
+static void getFavouriteModeName(char* buf);
 
 // The id of the node the pad is on (-1: none), the node released at once.
 // REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
-static inline s32 Unk_ov003_0210c80c_id(Menu* tree) {
+static inline s32 getSelectedNodeId(Menu* tree) {
     MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
@@ -106,7 +106,7 @@ static inline s32 Unk_ov003_0210c80c_id(Menu* tree) {
 // A time (fx32 seconds, 0..5999.99) as "h:mm:ss".
 // REVISIT: an inline helper (the same code in addPlayCounts's two branches and addPerformance); its real form, and
 // how the original wrote the limit 0x0176ffd7, are not known.
-static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 time) {
+static inline void formatTimeString(char* buf, char* tbuf, fx32 time) {
     if (time < 0) {
         time = 0;
     } else if (time >= FX32_CONST(5999.99)) {
@@ -152,7 +152,7 @@ void StatisticsPageScreen::updateScreen(int frames) {
             break;
         }
     } else {
-        s32 id = Unk_ov003_0210c80c_id(getItemMenu().ptr);
+        s32 id = getSelectedNodeId(getItemMenu().ptr);
         if (unk_58 != id) {
             unk_58 = id;
         }
@@ -205,14 +205,14 @@ void StatisticsPageScreen::addPlayCounts(Ptr<Menu> titleMenu_, int mode) {
     char buf[30];
     char tbuf[15];
     UiFactory* uiFactory_ = uiFactory;
-    ProfileProgress* rec = Unk_ov003_0210c80c_rec();
+    ProfileProgress* rec = getProfileProgress();
     fx32 y = FX32_CONST(60);
     if (mode == 1) {
-        Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[mode]);
+        formatTimeString(buf, tbuf, rec->playTime[mode]);
         titleMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsRaceTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
         titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
     } else {
-        Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[mode]);
+        formatTimeString(buf, tbuf, rec->playTime[mode]);
         titleMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsPlayTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
         titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
         formatString(buf, 30, "%u", rec->resetCount[mode]);
@@ -233,7 +233,7 @@ void StatisticsPageScreen::addPlayCounts(Ptr<Menu> titleMenu_, int mode) {
 // The mode (for the save table's functions) of an index 0..4: the reverse of the save table's mapping of a mode to
 // 0..4 (src/unk_020cb8b8.cpp's modeIndex), which maps 1 and 3 to 0; so 0 is tested twice.
 // REVISIT: written as the reverse of that mapping; its real form is not known.
-static inline int Unk_ov003_0210c80c_kind(int mode) {
+static inline int getChallengeKind(int mode) {
     if (mode == 0) {
         return 1;
     } else if (mode == 0) {
@@ -253,12 +253,12 @@ static inline int Unk_ov003_0210c80c_kind(int mode) {
 // The favourite challenge's name ("--": none).
 // REVISIT: an inline helper, for its locals' stack places (after the caller's temporaries); its real form is not
 // known.
-static inline void Unk_ov003_0210c80c_challenge(char* buf, int mode) {
+static inline void formatFavouriteChallenge(char* buf, int mode) {
     u32 environment;
     u32 difficulty;
     u8 challenge;
-    if (Unk_ov003_0210c80c_rec()->getFavouriteChallenge(mode, &environment, &difficulty, &challenge)) {
-        getChallengeName(buf, 30, Unk_ov003_0210c80c_kind(mode), difficulty, challenge, environment);
+    if (getProfileProgress()->getFavouriteChallenge(mode, &environment, &difficulty, &challenge)) {
+        getChallengeName(buf, 30, getChallengeKind(mode), difficulty, challenge, environment);
     } else {
         func_0208a380(buf, "--");
     }
@@ -269,19 +269,19 @@ static inline void Unk_ov003_0210c80c_challenge(char* buf, int mode) {
 void StatisticsPageScreen::addRecords(Ptr<Menu> itemMenu_, int mode) {
     char buf[30];
     UiFactory* uiFactory_ = uiFactory;
-    ProfileProgress* rec = Unk_ov003_0210c80c_rec();
+    ProfileProgress* rec = getProfileProgress();
     fx32 y = FX32_CONST(50);
     itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsCoppers", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
     formatString(buf, 30, "%uc", rec->getCoppers(mode));
     itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
     if (mode == 0) {
-        Unk_ov003_0210c80c_envName(buf);
+        getFavouriteEnvName(buf);
         y += FX32_CONST(35);
         itemMenu_.ptr->addNode(
             makeTextByName(uiFactory_, "StatisticsFavouriteEnvironment", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
         itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), y + FX32_CONST(15), 0, 1, 0, FX32_CONST(252)));
     }
-    Unk_ov003_0210c80c_challenge(buf, mode);
+    formatFavouriteChallenge(buf, mode);
     itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsFavouriteChallenge", FX32_CONST(128), y + FX32_CONST(35), 0, 1,
                                        0, FX32_CONST(252)));
     itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), y + FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
@@ -302,7 +302,7 @@ void StatisticsPageScreen::addRecords(Ptr<Menu> itemMenu_, int mode) {
 // REVISIT: an enumeration: in addPerformance the ROM computes the index 4 times 4 at run time (once for two reads);
 // an enum-typed local gives that, an int (or a literal, a const, a mapping function) is folded. The enumerators'
 // names are not known.
-enum Unk_ov003_0210c80c_Index { Unk_ov003_0210c80c_Index_0, Unk_ov003_0210c80c_Index_4 = 4 };
+enum StatisticsPageIndex { StatisticsPageIndex_0, StatisticsPageIndex_4 = 4 };
 
 // EVIDENCE: addPerformance: the performance page (0x8c, "StatisticsPerformanceTitle"): "StatisticsPlayTime",
 //   "StatisticsNumRaces", "StatisticsRacesWon", "StatisticsRacesLost", "StatisticsCoppers", "StatisticsFavouriteMode". Was
@@ -311,9 +311,9 @@ void StatisticsPageScreen::addPerformance(Ptr<Menu> titleMenu_, Ptr<Menu> itemMe
     char buf[30];
     char tbuf[15];
     UiFactory* uiFactory_ = uiFactory;
-    ProfileProgress* rec = Unk_ov003_0210c80c_rec();
-    Unk_ov003_0210c80c_Index i = Unk_ov003_0210c80c_Index_4;
-    Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[i]);
+    ProfileProgress* rec = getProfileProgress();
+    StatisticsPageIndex i = StatisticsPageIndex_4;
+    formatTimeString(buf, tbuf, rec->playTime[i]);
     titleMenu_.ptr->addNode(
         makeTextByName(uiFactory_, "StatisticsPlayTime", FX32_CONST(128), FX32_CONST(60), 0, 1, 0, FX32_CONST(252)));
     titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
@@ -333,7 +333,7 @@ void StatisticsPageScreen::addPerformance(Ptr<Menu> titleMenu_, Ptr<Menu> itemMe
     itemMenu_.ptr->addNode(
         makeTextByName(uiFactory_, "StatisticsCoppers", FX32_CONST(128), FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
     itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
-    Unk_ov003_0210c80c_modeName(buf);
+    getFavouriteModeName(buf);
     itemMenu_.ptr->addNode(
         makeTextByName(uiFactory_, "StatisticsFavouriteMode", FX32_CONST(128), FX32_CONST(85), 0, 1, 0, FX32_CONST(252)));
     itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(100), 0, 1, 0, FX32_CONST(252)));
@@ -381,16 +381,16 @@ PlatformStatisticsScreen::PlatformStatisticsScreen() : StatisticsPageScreen(0x8a
 PuzzleStatisticsScreen::PuzzleStatisticsScreen() : StatisticsPageScreen(0x8b) {}
 PerformanceStatisticsScreen::PerformanceStatisticsScreen() : StatisticsPageScreen(0x8c) {}
 
-static void Unk_ov003_0210c80c_modeName(char* buf) {
-    switch (Unk_ov003_0210c80c_rec()->getFavouriteNetworkMode()) {
+static void getFavouriteModeName(char* buf) {
+    switch (getProfileProgress()->getFavouriteNetworkMode()) {
     case 0:
-        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("NetRoundMode"));
+        formatString(buf, 30, "%s", getTextByName("NetRoundMode"));
         break;
     case 1:
-        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("HotseatGameModeTimeAttack"));
+        formatString(buf, 30, "%s", getTextByName("HotseatGameModeTimeAttack"));
         break;
     case 2:
-        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("NetChampMode"));
+        formatString(buf, 30, "%s", getTextByName("NetChampMode"));
         break;
     case 0xffff:  // none (getFavouriteNetworkMode)
     default:
@@ -399,16 +399,16 @@ static void Unk_ov003_0210c80c_modeName(char* buf) {
     }
 }
 
-static void Unk_ov003_0210c80c_envName(char* buf) {
-    switch (Unk_ov003_0210c80c_rec()->getFavouriteEnvironment()) {
+static void getFavouriteEnvName(char* buf) {
+    switch (getProfileProgress()->getFavouriteEnvironment()) {
     case 0:
-        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackStadiumPrefix"));
+        formatString(buf, 30, "%s", getTextByName("TrackStadiumPrefix"));
         break;
     case 1:
-        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackDesertPrefix"));
+        formatString(buf, 30, "%s", getTextByName("TrackDesertPrefix"));
         break;
     case 2:
-        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackRallyPrefix"));
+        formatString(buf, 30, "%s", getTextByName("TrackRallyPrefix"));
         break;
     case 3:
         func_0208a380(buf, "--");
