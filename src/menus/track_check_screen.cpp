@@ -34,17 +34,17 @@ struct RaceTrackView {
     u8 unk_0005[0x2498 - 5];
     u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
 };
-struct Unk_020c45f8_Piece;
+struct TrackPieceView;
 
 extern "C" {
 extern EditorUi* editorUi;
 extern RaceTrackView* raceTrack;
 void editorUiBlinkMeter(EditorUi* self, int frames);
 void editorUiShowHelp(EditorUi* self, int help, int force);
-Unk_020c45f8_Piece* raceTrackGetStart(RaceTrackView* self);
+TrackPieceView* raceTrackGetStart(RaceTrackView* self);
 u32 raceTrackCountStarts(RaceTrackView* self);
 s32 raceTrackCountFinishes(RaceTrackView* self);
-BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* self);
+BOOL trackPieceIsMultilap(TrackPieceView* self);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Ptr<MenuNode> toNodePtr(TextNode* text);
@@ -88,7 +88,7 @@ TrackCheckScreen::TrackCheckScreen() : MenuScreen(0x6e), result(0) {}
 void TrackCheckScreen::enter(int prevState) {
     result = 1;
     RaceTrackView* raceTrack_ = raceTrack;
-    Unk_020c45f8_Piece* piece = raceTrackGetStart(raceTrack_);
+    TrackPieceView* piece = raceTrackGetStart(raceTrack_);
     if (piece == 0) {
         result = 2;
     } else if (raceTrackCountStarts(raceTrack_) > 1) {
