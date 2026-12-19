@@ -541,7 +541,7 @@ void WorldSounds::setVolume(u32 handle, int volume) {
     s32 slot = id.slot;
     if (slot < 64) {
         WorldSound& sound = sounds.nodes[slot];
-        sound.volume = Unk_MIN(Unk_MAX(volume, 0), 127);
+        sound.volume = SOUND_MIN(SOUND_MAX(volume, 0), 127);
     }
 }
 

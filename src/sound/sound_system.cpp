@@ -241,7 +241,7 @@ void SoundSystem::setSoundMode(int type) {
 int SoundSystem::getSoundMode() { return soundMode; }
 
 void SoundSystem::setSfxVolume(int volume) {
-    sfxVolume = Unk_MIN(Unk_MAX(volume, 0), 0x7f);
+    sfxVolume = SOUND_MIN(SOUND_MAX(volume, 0), 0x7f);
     for (u32 i = soundPlaySlots.nextOf(1); i != 1; i = soundPlaySlots.nodes[i].next) {
         applyVolume(&soundPlaySlots.nodes[i]);
     }
@@ -250,7 +250,7 @@ void SoundSystem::setSfxVolume(int volume) {
 int SoundSystem::getSfxVolume() { return sfxVolume; }
 
 void SoundSystem::setMusicVolume(int volume) {
-    musicVolume = Unk_MIN(Unk_MAX(volume, 0), 0x7f);
+    musicVolume = SOUND_MIN(SOUND_MAX(volume, 0), 0x7f);
     for (u32 i = soundPlaySlots.nextOf(1); i != 1; i = soundPlaySlots.nodes[i].next) {
         applyVolume(&soundPlaySlots.nodes[i]);
     }
@@ -650,7 +650,7 @@ void SoundSystem::setPan(u32 handle, int pan) {
         SoundId id;
         *(u32*)&id = handle;
         SoundPlaySlot& slot = soundPlaySlots.nodes[id.slot];
-        slot.pan = Unk_MIN(Unk_MAX(pan, -0x80), 0x7f);
+        slot.pan = SOUND_MIN(SOUND_MAX(pan, -0x80), 0x7f);
         s8 oldPan = slot.pan;
         switch (id.type) {
         case 1:
@@ -686,7 +686,7 @@ void SoundSystem::setVolume(u32 handle, int volume) {
         SoundId id;
         *(u32*)&id = handle;
         SoundPlaySlot* slot = &soundPlaySlots.nodes[id.slot];
-        slot->volume = Unk_MIN(Unk_MAX(volume, 0), 0x7f);
+        slot->volume = SOUND_MIN(SOUND_MAX(volume, 0), 0x7f);
         applyVolume(slot);
     }
 }

@@ -10,8 +10,8 @@
 
 #include "name_table.h"
 
-#define Unk_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define Unk_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define SOUND_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define SOUND_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 
 // ---- NitroSystem sound (nnsys/snd), the parts used here ----
