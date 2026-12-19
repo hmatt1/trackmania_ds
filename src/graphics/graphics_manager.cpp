@@ -1097,7 +1097,7 @@ void GraphicsManager::drawFrame() {
 // REVISIT: these two helpers are shaped to reproduce the ROM's code (the radians step separate, so the sine's and
 // the cosine's copies each test the sign). The original probably had a game or SDK macro for degrees to an index.
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi).
-static inline int Unk_radToIdx(fx32 rad) {
+static inline int radiansToSinIdx(fx32 rad) {
     BOOL neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -1110,9 +1110,9 @@ static inline int Unk_radToIdx(fx32 rad) {
 }
 
 // An angle in fx32 degrees (0x47: pi / 180).
-static inline int Unk_degToIdx(fx32 deg) {
+static inline int degreesToSinIdx(fx32 deg) {
     fx32 rad = (fx32)(((fx64)deg * 0x47 + 0x800) >> 12);
-    return Unk_radToIdx(rad);
+    return radiansToSinIdx(rad);
 }
 
 // EVIDENCE: setupCamera's static s_mirror: identity with the x column negated, used while mirrored. Was Unk_01ffff28.
@@ -1158,12 +1158,12 @@ void GraphicsManager::setupCamera(Camera* camera, Layer* layer) {
     w[0].x = FX32_ONE;
     w[0].y = 0;
     w[0].z = 0;
-    MTX_RotY43(&rotation, FX_SinIdx(Unk_degToIdx(halfAngle)), FX_CosIdx(Unk_degToIdx(halfAngle)));
+    MTX_RotY43(&rotation, FX_SinIdx(degreesToSinIdx(halfAngle)), FX_CosIdx(degreesToSinIdx(halfAngle)));
     MTX_MultVec43(&w[0], &rotation, &w[0]);
     w[1].x = -0xfff;
     w[1].y = 0;
     w[1].z = 0;
-    MTX_RotY43(&rotation, FX_SinIdx(Unk_degToIdx(-halfAngle)), FX_CosIdx(Unk_degToIdx(-halfAngle)));
+    MTX_RotY43(&rotation, FX_SinIdx(degreesToSinIdx(-halfAngle)), FX_CosIdx(degreesToSinIdx(-halfAngle)));
     MTX_MultVec43(&w[1], &rotation, &w[1]);
     MI_CpuCopyFast(&camera->matrix, &rotation, sizeof(MtxFx43));
     rotation._30 = 0;
