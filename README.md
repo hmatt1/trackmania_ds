@@ -543,7 +543,11 @@ as matched because their unit is `complete`. `ninja check` compares every byte e
 What is left is understanding the code:
 
 1. **Names.** On 2026-12-17 about 1% of the game's own code bytes (main, overlays 2 and 3) still have placeholder
-   function names (from 97%), with about 460 `unk_<offset>` fields, 31 `Unk_` types and 20 `data_` globals left;
+   function names (from 97%), with about 460 `unk_<offset>` fields, 31 `Unk_` types and 20 `data_` globals left.
+   (2026-12-19: the `Unk_` placeholder types from that count are renamed except five definitions —
+   `Unk_Vec2`, `Unk_020af860`, `Unk_020a6b5c_Flag`/`_Pool`, `Unk_027e0bb8_E04` — whose names `symbols.txt`
+   mangles into fixed-address symbols, so they keep the canonical name with a meaningful typedef alias at
+   the use sites. `Unk_`-prefixed helper functions and data names remain in a few units.)
    most of those are only written, never read, or stand-ins (each with a `// NOTE:`). The rule of "Names in
    `src/`" below holds: a name says what something is only where the code or a recording shows it. Each name given
    carries an `// EVIDENCE:` comment at its definition with what shows it (strings, Lua keys, SDK calls, callers,
