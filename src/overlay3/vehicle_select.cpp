@@ -113,10 +113,10 @@ struct VehicleSelectScreen : CarViewerScreen {
 // else the original file defined. Nothing refers to the ints; the link drops them.
 // EVIDENCE: VehicleSelectScreen's carNameText. Was data_ov003_02126e50.
 static FxVec2 vehicleSelectCarNameTextPos(FX32_CONST(128), FX32_CONST(20));
-static int Unk_ov003_0210e5d0_unused1;
+static int linkerPadding1;
 // EVIDENCE: VehicleSelectScreen's skinText. Was data_ov003_02126e48.
 static FxVec2 vehicleSelectSkinTextPos(FX32_CONST(128), FX32_CONST(184));
-static int Unk_ov003_0210e5d0_unused0;
+static int linkerPadding0;
 // EVIDENCE: VehicleSelectScreen's left arrow button (0x3f0). Was data_ov003_02126e58.
 static FxVec2 vehicleSelectLeftArrowPos(FX32_CONST(10), FX32_CONST(90));
 // EVIDENCE: VehicleSelectScreen's right arrow button (0x3f1). Was data_ov003_02126e40.
