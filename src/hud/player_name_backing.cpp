@@ -79,7 +79,7 @@ void PlayerNameBacking::update(u32 frame) {}
 
 // REVISIT: FX_MUL through an inline function: written as nested FX_MUL macros the second multiply comes out with
 // its operands the other way round (smull lo, hi, w, t; the ROM has t, w and a new register for the low word).
-inline fx32 Unk_020cf6a8_mul(fx32 a, fx32 b) {
+inline fx32 mulFx32(fx32 a, fx32 b) {
     return FX_MUL(a, b);
 }
 
@@ -92,13 +92,13 @@ void PlayerNameBacking::draw(VecFx32* right, VecFx32* up) {
     G3_Color(0x7fff);
     fx32 scale_ = scale;
     fx32 w = FX_MUL((fx32)(length / 2 * FX32_ONE + 0.5), FX_MUL(scale_, 0x1800));
-    fx32 rx = Unk_020cf6a8_mul(Unk_020cf6a8_mul(right->x, 0x400), w);
-    fx32 ry = Unk_020cf6a8_mul(Unk_020cf6a8_mul(right->y, 0x400), w);
-    fx32 rz = Unk_020cf6a8_mul(Unk_020cf6a8_mul(right->z, 0x400), w);
+    fx32 rx = mulFx32(mulFx32(right->x, 0x400), w);
+    fx32 ry = mulFx32(mulFx32(right->y, 0x400), w);
+    fx32 rz = mulFx32(mulFx32(right->z, 0x400), w);
     fx32 h = FX_MUL(scale_, 0x119a);
-    fx32 ux = Unk_020cf6a8_mul(Unk_020cf6a8_mul(up->x, 0x400), h);
-    fx32 uy = Unk_020cf6a8_mul(Unk_020cf6a8_mul(up->y, 0x400), h);
-    fx32 uz = Unk_020cf6a8_mul(Unk_020cf6a8_mul(up->z, 0x400), h);
+    fx32 ux = mulFx32(mulFx32(up->x, 0x400), h);
+    fx32 uy = mulFx32(mulFx32(up->y, 0x400), h);
+    fx32 uz = mulFx32(mulFx32(up->z, 0x400), h);
     G3_TexCoord(64 * FX32_ONE, 0);
     fx32 ax = (ux >> 1) - (rx >> 2);
     fx32 ay = (uy >> 1) - (ry >> 2);
