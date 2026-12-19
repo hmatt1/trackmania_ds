@@ -102,7 +102,7 @@ void TriggerPlane::setFromMatrix(const MtxFx43* matrix) {
     mtxInvert43(&inverse);
 }
 
-static inline DebugDraw* Unk_020a65c8_get() {
+static inline DebugDraw* getDebugDraw() {
     if (debugDraw == 0) {
         debugDraw = new DebugDraw();
     }
@@ -127,8 +127,8 @@ void TriggerPlane::drawDebug(const MtxFx43* matrix) {
     MTX_MultVec43(&c[1], matrix, &c[1]);
     MTX_MultVec43(&c[2], matrix, &c[2]);
     MTX_MultVec43(&c[3], matrix, &c[3]);
-    Unk_020a65c8_get()->addTriangle(&c[0], &c[1], &c[2]);
-    Unk_020a65c8_get()->addTriangle(&c[0], &c[2], &c[3]);
+    getDebugDraw()->addTriangle(&c[0], &c[1], &c[2]);
+    getDebugDraw()->addTriangle(&c[0], &c[2], &c[3]);
     fx32 r = (fx32)(((fx64)VEC_Mag((const VecFx32*)matrix->m[0]) * FX32_HALF + 0x800) >> FX32_SHIFT);
-    Unk_020a65c8_get()->addSphere((const VecFx32*)matrix->m[3], r);
+    getDebugDraw()->addSphere((const VecFx32*)matrix->m[3], r);
 }
