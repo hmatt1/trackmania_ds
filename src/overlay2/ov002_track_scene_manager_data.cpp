@@ -146,6 +146,10 @@ struct Visual3dView : virtual RefCounted {
 // __vec_deleter<unsigned long> (msl_thread.o). An enum gives the copies their own names and the same code.
 enum Unk_027e0bb8_E04 { UNK_027E0BB8_E04_MAX = 0x7fffffff };
 
+// NOTE: the enum's name stays Unk_027e0bb8_E04: ov002's symbols.txt mangles this vector's
+// __vec_deleter copies under it (16Unk_027e0bb8_E04) at fixed addresses.
+typedef Unk_027e0bb8_E04 SurfaceIndex;
+
 // REVISIT: the name only. The ROM's array constructor/destructor pointers for backdrop are main's
 // _ZN11Visual3dRefD1Ev (0x02005a3c, src/unk_020052cc.cpp) and a Thumb default constructor at 0x0210e4f4, so the four
 // visuals' counted pointer is a class with the name unk_020052cc.cpp gives it; its body is RefPtr's.
@@ -190,7 +194,7 @@ struct Visual3dRef {
 //   InGameMode::enter makes it and calls trackSceneLoad. Was Unk_027e0bb8.
 struct TrackScene {
     RefPtr<Visual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
-    std::vector<Unk_027e0bb8_E04> unk_04;  // NOTE: 12 entries set to 0..11 by trackSceneLoad (as surfaces); nothing reads it
+    std::vector<SurfaceIndex> unk_04;  // NOTE: 12 entries set to 0..11 by trackSceneLoad (as surfaces); nothing reads it
     std::vector<u32> surfaces;  // EVIDENCE: 12 surface numbers (0..11, trackSceneLoad); trackSceneGetSurface reads them. Was unk_10.
     FxColor fogColor;  // EVIDENCE: the fog colour (trackSceneSetLights: graphicsManager setFog); config/tracks entry's numbers 0..2. Was unk_1C.
     FxColor material0Ambient;  // EVIDENCE: setMaterialColors(0, ...)'s ambient (GraphicsManager::materialAmbient[0]); numbers 3..5. Was unk_2C.
@@ -337,7 +341,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     self->surfaces.resize(12);
     for (u32 i = 0; i < 12; i++) {
         self->surfaces[i] = i;
-        self->unk_04[i] = (Unk_027e0bb8_E04)i;
+        self->unk_04[i] = (SurfaceIndex)i;
     }
 
     snprintf(buf, sizeof(buf), "misc/%s/%s", raceSetupGetGroundName(cfg), raceSetupGetGroundName(cfg));
@@ -413,7 +417,7 @@ extern "C" void func_ov002_02122338(TrackScene*) {
 
 // EVIDENCE: removes what trackSceneLoad added (sky, particles, ground plane, backdrop). Was func_ov002_021220d8.
 extern "C" void trackSceneUnload(TrackScene* self) {
-    std::vector<Unk_027e0bb8_E04> empty0;
+    std::vector<SurfaceIndex> empty0;
     self->unk_04.swap(empty0);
     std::vector<u32> empty1;
     self->surfaces.swap(empty1);
