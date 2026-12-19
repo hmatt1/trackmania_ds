@@ -315,9 +315,8 @@ u32& ArrayAt<V>::at(V& v, u32 i) {
 // EVIDENCE: the pool of Visual3dContext, named "dsVisual3dContext". Was data_020fbf64.
 ObjectPool visual3dContextPool(0x145, "dsVisual3dContext");
 
-typedef ResourceHandle<ModelTable> Unk_020738a0_MdlH;
-typedef ResourceHandle<PvsTable> Unk_020738a0_PvsH;
-typedef ResourceHandle<AnimTable> Unk_020738a0_AnmH;
+typedef ResourceHandle<PvsTable> PvsHandle;
+typedef ResourceHandle<AnimTable> AnimHandle;
 
 // FxVec3 (src/unk_020567e0.h): its copy constructor's copy is 0x02056f54, Thumb, in an earlier object.
 // NOTE: ModelSlot's copy (0x02073238, allocator<ModelSlot>::construct) calls 0x02056f54 for center; a plain VecFx32
@@ -333,7 +332,7 @@ struct ModelSlot {
     NameId<GraphicsNames> name;  // EVIDENCE: the ModelTable name (addModelSlot). Was unk_00.
     NNSG3dRenderObj renderObj;  // EVIDENCE: NNS_G3dRenderObjInit'ed with the model (loadModelSlot). Was unk_04.
     NNSG3dResMdl* resMdl;  // EVIDENCE: the model's NNSG3dResMdl (Model::model). Was unk_58.
-    Unk_020738a0_MdlH model;  // EVIDENCE: the ModelTable handle. Was unk_5C.
+    ModelHandle model;  // EVIDENCE: the ModelTable handle. Was unk_5C.
     std::vector<NNSG3dAnmObj*> animObjs;  // EVIDENCE: the model's own .nsbta/.nsbma animation objects, stepped a frame each draw. Was unk_60.
     u8 loaded;  // EVIDENCE: set by loadModelSlot, cleared by unloadModelSlot; only loaded slots are drawn. Was unk_6C.
     u8 failed;  // EVIDENCE: the model could not be loaded; drawVisual3dContext does not try again. Was unk_6D.
@@ -346,17 +345,17 @@ struct ModelSlot {
 // EVIDENCE: the class's pool is named "dsVisual3dContext" (visual3dContextPool, below); the prefix dropped as for
 //   Visual2dSprite. Was dsVisual3dContext.
 struct Visual3dContext : VisualContext {
-    Unk_020738a0_PvsH pvsHandle;  // EVIDENCE: the PvsTable handle of the id when it has a .pvs (the constructor). Was unk_04.
+    PvsHandle pvsHandle;  // EVIDENCE: the PvsTable handle of the id when it has a .pvs (the constructor). Was unk_04.
     NameId<GraphicsNames> modelId;  // EVIDENCE: the id it was made for; the frame code remakes it when the Visual3d's differs. Was unk_08.
     Visual3d* visual;  // EVIDENCE: the Visual3d it draws (the constructor's p). Was unk_0C.
     Visual3dAnimSet* animSet;  // EVIDENCE: the Visual3d's animation set the animation objects were made for. Was unk_10.
     JointHandler* activeJointHandler;  // EVIDENCE: animSet's jointHandler when nodeCallback was set (addAnimations). Was unk_14.
     std::vector<NNSG3dAnmObj*> animObjs;  // EVIDENCE: one NNSG3dAnmObj per animation of animSet (0 when not loaded). Was unk_18.
     std::vector<s32> animNodeMasks;  // EVIDENCE: the node mask each animation object was last set to. Was unk_24.
-    std::vector<Unk_020738a0_AnmH> animHandles;  // EVIDENCE: the AnimTable handles of those animations. Was unk_30.
+    std::vector<AnimHandle> animHandles;  // EVIDENCE: the AnimTable handles of those animations. Was unk_30.
     std::vector<ModelSlot> slots;  // EVIDENCE: its models: the id's, or each model the PvsData lists. Was unk_3C.
-    Unk_020738a0_MdlH textureBatch;  // EVIDENCE: the PvsData's TextureBatch model (ModelTable handle). Was unk_48.
-    Unk_020738a0_MdlH paintModelHandle;  // EVIDENCE: the "matt" material's palette model given by the Visual3d's shader (+0x1c). Was unk_4C.
+    ModelHandle textureBatch;  // EVIDENCE: the PvsData's TextureBatch model (ModelTable handle). Was unk_48.
+    ModelHandle paintModelHandle;  // EVIDENCE: the "matt" material's palette model given by the Visual3d's shader (+0x1c). Was unk_4C.
     Model* paintModel;  // EVIDENCE: the model whose palette variants the "matt" material uses (that one, else the slot's). Was unk_50.
     s32 lastFrame;  // EVIDENCE: the frame drawVisual3dContext last stepped the animations for. Was unk_54.
     u32 paletteVram;  // EVIDENCE: the palette VRAM the texture manager gave for the "matt" palette (allocPaletteVram); given back in the destructor. Was unk_58.
@@ -471,7 +470,7 @@ extern "C" int shapeCallback(NNSG3dRS_* rs);
 Visual3dContext::Visual3dContext(NameId<GraphicsNames> id, Visual3d* visual_)
     : modelId(id), visual(visual_), animSet(0), activeJointHandler(0), paintModel(0), lastFrame(-1), paletteVram(0), paletteBuffer(0), paletteSize(0),
       paletteVariant(0xffff), nodeCount(0), hasMaterialHandlers(0), unk_75(0), usesPvs(0) {
-    Unk_020738a0_PvsH handle = ResourceTable<PvsTable>::Single::getInstance()->get(id, 0);
+    PvsHandle handle = ResourceTable<PvsTable>::Single::getInstance()->get(id, 0);
     if (handle.isLoaded()) {
         pvsHandle = handle;
         usesPvs = 1;
@@ -511,7 +510,7 @@ void Visual3dContext::addModelSlot(const NameId<GraphicsNames>& id) {
 
 void Visual3dContext::loadModelSlot(u32 slotIndex) {
     ModelSlot& slot = slots[slotIndex];
-    Unk_020738a0_MdlH handle = ResourceTable<ModelTable>::Single::getInstance()->get(slot.name, 1);
+    ModelHandle handle = ResourceTable<ModelTable>::Single::getInstance()->get(slot.name, 1);
     Model* model = (Model*)handle.p.ptr;
     if (model != 0 && handle.p.ptr != 0 && handle.p.ptr->loaded != 0) {
         NNSG3dRenderObj* ro = &slot.renderObj;
@@ -763,7 +762,7 @@ void Visual3dContext::addAnimations() {
     u32 n = animSet->anims.size();
     for (u32 i = animObjs.size(); i < n;) {
         Visual3dAnim* anim = ArrayAt<std::vector<Visual3dAnim*> >::ref(animSet->anims, i);
-        Unk_020738a0_AnmH handle = ResourceTable<AnimTable>::Single::getInstance()->get(anim->name, 0);
+        AnimHandle handle = ResourceTable<AnimTable>::Single::getInstance()->get(anim->name, 0);
         if (!(handle.p.ptr != 0 && model != 0 && handle.isLoaded())) {
             animObjs.push_back(0);
             i++;
