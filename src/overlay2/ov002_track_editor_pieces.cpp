@@ -472,7 +472,7 @@ extern "C" void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos) {
 // REVISIT: a single-field wrapper for a matrix pointer (match only; also used by trackPieceUpdateMarkers). Here each
 // rotation's matrix pointer goes through one so that it takes r6 and the inline's neg/cos r7, as in the ROM (a plain
 // MtxFx43* local swaps them in the first rotation).
-struct Unk_0210a098_MtxBox {
+struct MatrixPtrBox {
     MtxFx43* p;
 };
 
@@ -481,7 +481,7 @@ struct Unk_0210a098_MtxBox {
 extern "C" void trackPieceRotate(TrackPiece* piece, int dir) {
     piece->rotation = (dir != 0 ? --piece->rotation : ++piece->rotation) & 3;
     fx32 angle = s_unk_0212b654[piece->rotation];
-    Unk_0210a098_MtxBox mb;
+    MatrixPtrBox mb;
     mb.p = &piece->model.ptr->matrix;
     Unk_0210a098_rotY(mb.p, angle);
     if (piece->lowModel.ptr != 0) {
@@ -489,13 +489,13 @@ extern "C" void trackPieceRotate(TrackPiece* piece, int dir) {
     }
     if (piece->arrow.ptr != 0) {
         fx32 angle = s_unk_0212b654[piece->rotation];
-        Unk_0210a098_MtxBox mb;
+        MatrixPtrBox mb;
         mb.p = &piece->arrow.ptr->matrix;
         Unk_0210a098_rotY(mb.p, angle);
     }
     if (piece->arch.ptr != 0) {
         fx32 angle = s_unk_0212b654[piece->rotation];
-        Unk_0210a098_MtxBox mb;
+        MatrixPtrBox mb;
         mb.p = &piece->arch.ptr->matrix;
         Unk_0210a098_rotY(mb.p, angle);
     }
@@ -907,9 +907,9 @@ static inline BOOL Unk_0210a098_isStart(TrackPiece* self) {
 }
 
 // REVISIT: single-field scalarized wrappers put cfg above parameter e and let AC's rotY matrix pointer take r6,
-// forcing cfg into r7 (matching ROM r4=entry, r5=e, r6=temp, r7=cfg). Unk_0210a098_MtxBox is defined above
+// forcing cfg into r7 (matching ROM r4=entry, r5=e, r6=temp, r7=cfg). MatrixPtrBox is defined above
 // trackPieceRotate.
-struct Unk_0210a098_CfgBox {
+struct ConfigPtrBox {
     RaceSetup* p;
 };
 
@@ -926,8 +926,8 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
         return;
     }
     if (showPieceMarkers) {
-        // REVISIT: cfg wrapped in Unk_0210a098_CfgBox and declared before entry so mwcc colours entry=r4, e=r5, cfg=r7.
-        Unk_0210a098_CfgBox cfg;
+        // REVISIT: cfg wrapped in ConfigPtrBox and declared before entry so mwcc colours entry=r4, e=r5, cfg=r7.
+        ConfigPtrBox cfg;
         TrackPieceInfoView* entry;
         MtxFx43 mtx;
         entry = trackPieceCatalog->getPiece(self->id);
@@ -1008,9 +1008,9 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
             application->getLayer(1)->addVisual(self->arch.ptr);
         }
 
-        // REVISIT: local angle + Unk_0210a098_MtxBox match ROM's r6=m, r7=cfg, r8=neg/cos, r9=rad, sl=neg2.
+        // REVISIT: local angle + MatrixPtrBox match ROM's r6=m, r7=cfg, r8=neg/cos, r9=rad, sl=neg2.
         fx32 angle = s_unk_0212b654[self->rotation];
-        Unk_0210a098_MtxBox mb;
+        MatrixPtrBox mb;
         mb.p = &self->arch.ptr->matrix;
         Unk_0210a098_rotY(mb.p, angle);
         *(FxVec3*)&self->arch.ptr->matrix._30 = self->position;
