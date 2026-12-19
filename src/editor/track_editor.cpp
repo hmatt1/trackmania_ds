@@ -68,7 +68,7 @@ inline FxVec3 operator*(const FxVec3& a, fx64c t) {
 // REVISIT: a stand-in. The ROM makes each lerp's z difference first, then x, each right after its load of cameraTarget,
 // before the first product; only copies passed by value and changed in place, z first, give that order (operator-
 // and `-=` give x first or leave the differences to the products).
-inline FxVec3 Unk_0209d25c_diff(FxVec3 a, FxVec3 b) {
+inline FxVec3 vecDiffZYX(FxVec3 a, FxVec3 b) {
     a.z -= b.z;
     a.y -= b.y;
     a.x -= b.x;
@@ -683,15 +683,18 @@ const u32 Unk_0209d25c_keys[2][12] = {
     {2, 0x400, 0x800, 1, 8, 0, 0, 4, 0, 0, 0x100, 0x200},
 };
 
+// Internal alias for readability
+static const u32 (*const editorKeyMap)[12] = Unk_0209d25c_keys;
+
 // The current profile record's cameras[environment].
 // REVISIT: an inline (the ROM loads environment before the record); the name is a placeholder.
-static inline s32 Unk_0209d25c_recValue(s32 environment) {
+static inline s32 getProfileCameraValue(s32 environment) {
     return *(environment + ((Profile*)saveTables->tables[saveTables->profile * 3].table)->cameras);
 }
 
 // Keeps the camera target inside the grid.
 // REVISIT: an inline; the name is a placeholder.
-static inline void Unk_0209d25c_clamp(FxVec3* pos) {
+static inline void clampCameraTarget(FxVec3* pos) {
     if (pos->x < 0) {
         pos->x = 0;
     } else if (pos->x > 0x27f000) {
@@ -706,7 +709,7 @@ static inline void Unk_0209d25c_clamp(FxVec3* pos) {
 
 // Places overlay 2's 0x021149b8 at the camera.
 // REVISIT: an inline; the name is a placeholder.
-static inline void Unk_0209d25c_toCamera(int reset) {
+static inline void updateTrackDetailAtCamera(int reset) {
     MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&cameraMatrix->_30, reset);
 }
@@ -975,7 +978,7 @@ void TrackEditor::enter(int prevState) {
     for (int i = 0; i < 1; i++) {
         idx = setup->environment;
     }
-    s32 savedCamera_ = Unk_0209d25c_recValue(idx);
+    s32 savedCamera_ = getProfileCameraValue(idx);
     testDriveCamera = 2;
     if (savedCamera_ == 0) {
         testDriveCamera = 1;
@@ -1029,7 +1032,7 @@ void TrackEditor::enter(int prevState) {
         trackLoaderLoadTrack(trackLoader, rec, name, &list);
         editorGridAddPieces(editorGrid, &list, 1);
         editorTestDriveSetPieces(testDrive);
-        Unk_0209d25c_toCamera(1);
+        updateTrackDetailAtCamera(1);
         TrackPieceView* start = raceTrackGetStart(raceTrack);
         if (start != 0) {
             trackSceneSetStartModel(trackScene, start->getModel().ptr);
@@ -1056,13 +1059,13 @@ void TrackEditor::enter(int prevState) {
         trackLoaderLoadTrack(trackLoader, rec, name, &list);
         editorGridAddPieces(editorGrid, &list, 0);
         editorTestDriveSetPieces(testDrive);
-        Unk_0209d25c_toCamera(1);
+        updateTrackDetailAtCamera(1);
         makeDefaultName();
     } else {
         loadTrack(setup->trackNumber);
     }
     updateCamera(1);
-    Unk_0209d25c_toCamera(0);
+    updateTrackDetailAtCamera(0);
 }
 
 void TrackEditor::leave(int nextState_) {
@@ -1555,7 +1558,7 @@ done:
             cameraTarget += FxVec3((fx32)(((fx64)forward.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.z * speed + 0x800) >> 12));
-            Unk_0209d25c_clamp(&cameraTarget);
+            clampCameraTarget(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][1])) {
         switch (shoulderKeyMode) {
@@ -1570,7 +1573,7 @@ done:
             cameraTarget -= FxVec3((fx32)(((fx64)forward.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.z * speed + 0x800) >> 12));
-            Unk_0209d25c_clamp(&cameraTarget);
+            clampCameraTarget(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][2])) {
         if (shoulderKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
@@ -1583,7 +1586,7 @@ done:
             cameraTarget += FxVec3((fx32)(((fx64)side.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)side.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)side.z * speed + 0x800) >> 12));
-            Unk_0209d25c_clamp(&cameraTarget);
+            clampCameraTarget(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][3])) {
         if (shoulderKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
@@ -1596,7 +1599,7 @@ done:
             cameraTarget -= FxVec3((fx32)(((fx64)side.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)side.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)side.z * speed + 0x800) >> 12));
-            Unk_0209d25c_clamp(&cameraTarget);
+            clampCameraTarget(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][5])) {
         if (!in->isHeld(Unk_0209d25c_keys[controlScheme][11])) {
@@ -2114,28 +2117,28 @@ void TrackEditor::updateZoomLimit(MtxFx43* cameraMatrix) {
         // fourth one's difference reads when the sign word of t is made a shared value (the ROM's `asrs r3, r2`
         // before `asrs r1, r0` there). The fourth lerp's own x and y products are dead at once. As a plain local
         // both lerps have the fourth's order.
-        const FxVec3& d = Unk_0209d25c_diff(p, cameraTarget);
+        const FxVec3& d = vecDiffZYX(p, cameraTarget);
         p = cameraTarget + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(-128) - cameraTarget.x, p.x - cameraTarget.x);
     if (r > 0 && r < 0x1000) {
         t = r;
-        const FxVec3& d = Unk_0209d25c_diff(p, cameraTarget);
+        const FxVec3& d = vecDiffZYX(p, cameraTarget);
         p = cameraTarget + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(704) - cameraTarget.x, p.x - cameraTarget.x);
     if (r > 0 && r < 0x1000) {
         t = r;
-        const FxVec3& d = Unk_0209d25c_diff(p, cameraTarget);
+        const FxVec3& d = vecDiffZYX(p, cameraTarget);
         p = cameraTarget + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(-128) - cameraTarget.z, p.z - cameraTarget.z);
     if (r > 0 && r < 0x1000) {
         t = r;
-        const FxVec3& d = Unk_0209d25c_diff(p, cameraTarget);
+        const FxVec3& d = vecDiffZYX(p, cameraTarget);
         p = cameraTarget + d * t;
     }
 
@@ -2269,7 +2272,7 @@ void TrackEditor::toggleTestDrive() {
     for (int i = 0; i < 1; i++) {
         idx = raceSetup->environment;
     }
-    s32 cameraChoice = Unk_0209d25c_recValue(idx);
+    s32 cameraChoice = getProfileCameraValue(idx);
     testDriveCamera = 2;
     if (cameraChoice == 0) {
         testDriveCamera = 1;
