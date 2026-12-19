@@ -12,19 +12,19 @@
 PackedFileIndex::PackedFileIndex(int entryCount, int wordCount, int namesSize)
     : entries(entryCount), entryWords(wordCount), names(namesSize) {}
 
-static inline char* Unk_02088b08_name(char* names, const PackedFileEntry* entry) {
+static inline char* entryName(char* names, const PackedFileEntry* entry) {
     return names + (entry->nameOffset | ((entry->wordIndex & 0x8000) << 1));
 }
 
 // The entry called `name` below dir, or 0.
-static inline PackedFileEntry* Unk_02088b08_find(PackedFileIndex* self, PackedFileEntry* dir, const char* name) {
+static inline PackedFileEntry* findEntry(PackedFileIndex* self, PackedFileEntry* dir, const char* name) {
     u16 i = dir->firstChild;
     if (i != 0xffff) {
         PackedFileEntry* entries = self->entries.data;
         char* names = self->names.data;
         do {
             PackedFileEntry* entry = &entries[i];
-            if (strcmp(Unk_02088b08_name(names, entry), name) == 0) {
+            if (strcmp(entryName(names, entry), name) == 0) {
                 return entry;
             }
             i = entry->nextSibling;
@@ -49,7 +49,7 @@ u32* PackedFileIndex::find(const char* name) {
     PackedFileEntry* entry = &root;
     char* part = buf;
     for (k = 0; k <= n; k++) {
-        entry = Unk_02088b08_find(this, entry, part);
+        entry = findEntry(this, entry, part);
         if (entry == 0) {
             return 0;
         }
@@ -78,7 +78,7 @@ void PackedFileIndex::listDir(u32 dirName, void* out) {
     PackedFileEntry* entry = &root;
     char* cursor = buf;
     for (k = 0; k <= n; k++) {
-        entry = Unk_02088b08_find(this, entry, cursor);
+        entry = findEntry(this, entry, cursor);
         if (entry == 0) {
             return;
         }
@@ -87,11 +87,11 @@ void PackedFileIndex::listDir(u32 dirName, void* out) {
     // REVISIT: as the ROM has it: with no entry below `entry`, this lists the entries after it at its level.
     if (entry->firstChild != 0xffff) {
         entry = &entries.data[entry->firstChild];
-        vec->push_back((u32)Unk_02088b08_name(names.data, entry));
+        vec->push_back((u32)entryName(names.data, entry));
     }
     while (entry != 0 && entry->nextSibling != 0xffff) {
         entry = &entries.data[entry->nextSibling];
-        vec->push_back((u32)Unk_02088b08_name(names.data, entry));
+        vec->push_back((u32)entryName(names.data, entry));
     }
 }
 
