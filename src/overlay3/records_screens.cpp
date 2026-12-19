@@ -182,7 +182,7 @@ static FxVec2 challengeMedalPos(FX32_CONST(180), FX32_CONST(110));
 // EVIDENCE: ChallengeSelectScreen: the best rank icon's place in race mode 8. Was data_ov003_02126de8.
 static FxVec2 challengeMode8MedalPos(FX32_CONST(210), FX32_CONST(110));
 
-static inline const char* Unk_ov003_021013f8_text(const char* name) {
+static inline const char* getTextByName(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
@@ -529,7 +529,7 @@ void ChallengeSelectScreen::onLButton() {
 
 void ChallengeSelectScreen::showPurchaseRequiredMessage(u32 text, int menuItemIndex) {
     char msg[100];
-    formatString(msg, sizeof(msg), "%s %s", text, Unk_ov003_021013f8_text("LockedGenericMessage"));
+    formatString(msg, sizeof(msg), "%s %s", text, getTextByName("LockedGenericMessage"));
     messageScreenSetTitleByName(titleTextName());
     messageScreenSetTextByName(difficultyTextName());
     messageScreenSetLine1(msg);
@@ -583,13 +583,13 @@ void ChallengeSelectScreen::showLockedMessage() {
         locked = "LockedPlatformMessage";
         break;
     }
-    formatString(title, sizeof(title), "%s %s", Unk_ov003_021013f8_text(level), Unk_ov003_021013f8_text(locked));
+    formatString(title, sizeof(title), "%s %s", getTextByName(level), getTextByName(locked));
     if (gold != 0 && silver != 0) {
-        formatString(need, sizeof(need), Unk_ov003_021013f8_text("LockedRequirementBronzeSilverGold"), bronze, silver, gold);
+        formatString(need, sizeof(need), getTextByName("LockedRequirementBronzeSilverGold"), bronze, silver, gold);
     } else if (silver != 0) {
-        formatString(need, sizeof(need), Unk_ov003_021013f8_text("LockedRequirementBronzeSilver"), bronze, silver);
+        formatString(need, sizeof(need), getTextByName("LockedRequirementBronzeSilver"), bronze, silver);
     } else {
-        formatString(need, sizeof(need), Unk_ov003_021013f8_text("LockedRequirementBronze"), bronze);
+        formatString(need, sizeof(need), getTextByName("LockedRequirementBronze"), bronze);
     }
     switch (index) {
     case 100:
@@ -602,8 +602,8 @@ void ChallengeSelectScreen::showLockedMessage() {
         medals = "LockedRequirementPlatformMedals";
         break;
     }
-    formatString(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_021013f8_text(medals),
-                  Unk_ov003_021013f8_text("LockedRequirementDifficulty"));
+    formatString(msg, sizeof(msg), "%s %s %s", need, getTextByName(medals),
+                  getTextByName("LockedRequirementDifficulty"));
     messageScreenSetTitleByName(titleTextName());
     messageScreenSetTextByName(difficultyTextName());
     messageScreenSetLine1(title);
@@ -699,7 +699,7 @@ extern "C" void getChallengeName(char* buf, int size, s32 mode, s32 diff, int ch
     } else if (mode == 8) {
         prefix = "TrackPlatformPrefix";
     }
-    formatString(buf, size, "%s%c%d", Unk_ov003_021013f8_text(prefix), (char)diff + 'A', challenge + 1);
+    formatString(buf, size, "%s%c%d", getTextByName(prefix), (char)diff + 'A', challenge + 1);
 }
 
 // EVIDENCE: fills each challenge's ChallengeTimes: the gold/silver/bronze ghosts' times (readGhostTime) and the best
