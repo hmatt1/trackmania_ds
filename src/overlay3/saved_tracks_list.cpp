@@ -82,7 +82,7 @@ static FxVec2 frontEndSavedTrackDateTextPos(FX32_CONST(247), FX32_CONST(175));
 static int Unk_ov003_0211ec74_unused5[2];
 
 // A text by its name (textTable's).
-inline const char* Unk_ov003_0211fbb0_text(TextTable* self, const char* name) {
+inline const char* getTextByName(TextTable* self, const char* name) {
     return textTableGetText(self, textTableFindId(self, name));
 }
 
@@ -213,10 +213,10 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 menuItemIndex) {
             month = info.day;
         }
         formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
-                      Unk_ov003_0211fbb0_text(textTable_, "LoadChallengeLastUpdate"), day, month, info.year, info.hour,
+                      getTextByName(textTable_, "LoadChallengeLastUpdate"), day, month, info.year, info.hour,
                       info.minute);
         u32 n = savedTracks->getPieceCount(menuItem->entryIndex);
-        formatString(blocks, 0x100, "%s %u", Unk_ov003_0211fbb0_text(textTable_, "LoadChallengeBlocks"), n);
+        formatString(blocks, 0x100, "%s %u", getTextByName(textTable_, "LoadChallengeBlocks"), n);
         platform = info.isPlatform;
     }
     const char* envName;
@@ -238,8 +238,8 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 menuItemIndex) {
     } else {
         modeName = "PlatformMode";
     }
-    const char* mode = Unk_ov003_0211fbb0_text(textTable_, modeName);
-    formatString(envText, 0x100, "%s >> %s", Unk_ov003_0211fbb0_text(textTable_, envName), mode);
+    const char* mode = getTextByName(textTable_, modeName);
+    formatString(envText, 0x100, "%s >> %s", getTextByName(textTable_, envName), mode);
     nameText->setText((const char*)menuItem->text);
     dateText->setText(date);
     environmentText->setText(envText);

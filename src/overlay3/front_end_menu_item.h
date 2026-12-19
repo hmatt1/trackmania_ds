@@ -216,7 +216,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
 // A saved track's name (12 bytes, copied with a byte loop). REVISIT: its real type is not known (as
 // src/unk_020c846c.h's SavedTrackName).
 // EVIDENCE: FrontEndSavedTrackName: a saved track's name (TrackInfo::trackName) kept for its item. Was
-//   Unk_ov003_0211fbb0_Name.
+//   FrontEndSavedTrackName.
 struct FrontEndSavedTrackName {
     char unk_00[12];
 };
@@ -228,7 +228,7 @@ struct FrontEndSavedTrackName {
 // one's details.
 // EVIDENCE: FrontEndSavedTrackScreen: the list of the saved tracks (name, environment and mode, date, blocks of the
 //   chosen one), twin of SavedTrackScreen. showItemDetails (was vf28) fills the four detail texts for item i
-//   (called from onSelectionChanged). Was Unk_ov003_0211fbb0.
+//   (called from onSelectionChanged). Was FrontEndSavedTrackScreen.
 struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     // EVIDENCE: makeItems lists only the saved tracks whose TrackInfo::isValidated is true while it is set;
     //   LoadChallengeScreen sets it (entered from SoloMenuScreen 0x5c, or with no main menu item yet) and then also looks for such a

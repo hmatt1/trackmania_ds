@@ -53,7 +53,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
 };
 // constructor 0x0211fbb0; vtable 0x02126c74
 // EVIDENCE: FrontEndSavedTrackScreen: the list of the saved tracks, twin of SavedTrackScreen.
-//   Was Unk_ov003_0211fbb0.
+//   Was FrontEndSavedTrackScreen.
 struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
