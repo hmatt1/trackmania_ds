@@ -9,7 +9,7 @@ extern SoundPlaySlotPool soundPlaySlots;
 
 // ---- the names ----
 
-typedef NameId<SoundNames> Unk_02060e30_Name;
+typedef NameId<SoundNames> SoundNameId;
 
 // A number in the archive.
 // EVIDENCE: the index readNames gives each symbol of NNS_SndArcGet*Symbol (the archive's number of the name).
@@ -30,17 +30,17 @@ struct SeqArcSeqInfo {
 // A name and its number in the archive (8 bytes).
 // EVIDENCE: the entries of seqArcs/seqs/streams/waveArcs (readNames). Was Unk_02060e30_E8.
 struct SoundNameEntry {
-    Unk_02060e30_Name unk_00;
+    SoundNameId unk_00;
     SoundNumber unk_04;
-    SoundNameEntry(const Unk_02060e30_Name& name, SoundNumber no) : unk_00(name), unk_04(no) {}
+    SoundNameEntry(const SoundNameId& name, SoundNumber no) : unk_00(name), unk_04(no) {}
 };
 
 // A sequence archive's sequence by name (12 bytes).
 // EVIDENCE: the entries of seqArcSeqs (loadSeqArc). Was Unk_02060e30_E12.
 struct SeqArcSeqEntry {
-    Unk_02060e30_Name unk_00;
+    SoundNameId unk_00;
     SeqArcSeqInfo unk_04;
-    SeqArcSeqEntry(const Unk_02060e30_Name& name, SeqArcSeqInfo seq) : unk_00(name), unk_04(seq) {}
+    SeqArcSeqEntry(const SoundNameId& name, SeqArcSeqInfo seq) : unk_00(name), unk_04(seq) {}
 };
 
 
@@ -54,13 +54,13 @@ struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
     virtual BOOL loadArchive(const char* path, u32 heapSize) = 0;  // EVIDENCE: NNS_SndArcInitWithResult on the path (AudioManager passes "audio/sound_data.sdat") into a new heap. Was vf2.
     virtual BOOL loadArchiveFromMemory(void* data, u32 size) = 0;  // EVIDENCE: NNS_SndArcInitOnMemory on the data. Was vf3.
     virtual void unloadArchive() = 0;  // EVIDENCE: clears the name tables, NNS_SndHeapDestroy. Was vf4.
-    virtual void load(const Unk_02060e30_Name& name) = 0;  // EVIDENCE: loads the sequence archive (NNS_SndArcLoadSeqArc) or sequence (NNS_SndArcLoadSeq) of that name; AudioManager loads the "SEQARC_*" sets with it. Was vf5.
+    virtual void load(const SoundNameId& name) = 0;  // EVIDENCE: loads the sequence archive (NNS_SndArcLoadSeqArc) or sequence (NNS_SndArcLoadSeq) of that name; AudioManager loads the "SEQARC_*" sets with it. Was vf5.
     virtual void unloadLast() = 0;  // EVIDENCE: NNS_SndHeapLoadState back one level, dropping that level's names. Was vf6.
     virtual void unloadAll() = 0;  // EVIDENCE: unloadLast until the heap level is 0. Was vf7.
-    virtual u32 play(const Unk_02060e30_Name& name) = 0;  // EVIDENCE: NNS_SndArcPlayerStartSeqArc of the named sequence-archive sequence; the menus play "MENU_SELECT" etc. with it. Was vf8.
-    virtual u32 playStream(const Unk_02060e30_Name& name, u8 streamIsMusic_, int fade) = 0;  // EVIDENCE: NNS_SndArcStrmStart of the named stream. Was vf9.
-    virtual u32 playSequence(const Unk_02060e30_Name& name, int fade) = 0;  // EVIDENCE: NNS_SndArcPlayerStartSeq of the named sequence; AudioManager plays "SEQARC_*Music" with it. Was vf10.
-    virtual u32 playWave(const Unk_02060e30_Name& name, u32 index) = 0;  // EVIDENCE: NNS_SndWaveOutStart of a wave of the named wave archive. Was vf11.
+    virtual u32 play(const SoundNameId& name) = 0;  // EVIDENCE: NNS_SndArcPlayerStartSeqArc of the named sequence-archive sequence; the menus play "MENU_SELECT" etc. with it. Was vf8.
+    virtual u32 playStream(const SoundNameId& name, u8 streamIsMusic_, int fade) = 0;  // EVIDENCE: NNS_SndArcStrmStart of the named stream. Was vf9.
+    virtual u32 playSequence(const SoundNameId& name, int fade) = 0;  // EVIDENCE: NNS_SndArcPlayerStartSeq of the named sequence; AudioManager plays "SEQARC_*Music" with it. Was vf10.
+    virtual u32 playWave(const SoundNameId& name, u32 index) = 0;  // EVIDENCE: NNS_SndWaveOutStart of a wave of the named wave archive. Was vf11.
     virtual u32 stop(u32 handle, int fade) = 0;  // EVIDENCE: NNS_SndPlayerStopSeq/NNS_SndArcStrmStop/NNS_SndWaveOutStop of a handle; returns noHandle. Was vf12.
     virtual void stopAll(int fade) = 0;  // EVIDENCE: stops every play. Was vf13.
     virtual void pauseAll() = 0;  // EVIDENCE: NNS_SndPlayerPause(TRUE) of every play, the stream stopped at its position. Was vf14.
@@ -83,7 +83,7 @@ struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
 // The index of the entry with the name, or the vector's size.
 // EVIDENCE: see the line above; load, play, playStream, ... look names up with it. Was Unk_02060e30_find.
 template <class T>
-static inline u32 findSoundName(std::vector<T>& names, const Unk_02060e30_Name& name) {
+static inline u32 findSoundName(std::vector<T>& names, const SoundNameId& name) {
     for (u32 i = 0; i < names.size(); i++) {
         if (names[i].unk_00 == name) {
             return i;
@@ -129,13 +129,13 @@ struct SoundSystem : SoundSystemBase {
     virtual BOOL loadArchive(const char* path, u32 heapSize);
     virtual BOOL loadArchiveFromMemory(void* data, u32 size);
     virtual void unloadArchive();
-    virtual void load(const Unk_02060e30_Name& name);
+    virtual void load(const SoundNameId& name);
     virtual void unloadLast();
     virtual void unloadAll();
-    virtual u32 play(const Unk_02060e30_Name& name);
-    virtual u32 playStream(const Unk_02060e30_Name& name, u8 streamIsMusic_, int fade);
-    virtual u32 playSequence(const Unk_02060e30_Name& name, int fade);
-    virtual u32 playWave(const Unk_02060e30_Name& name, u32 index);
+    virtual u32 play(const SoundNameId& name);
+    virtual u32 playStream(const SoundNameId& name, u8 streamIsMusic_, int fade);
+    virtual u32 playSequence(const SoundNameId& name, int fade);
+    virtual u32 playWave(const SoundNameId& name, u32 index);
     virtual u32 stop(u32 handle, int fade);
     virtual void stopAll(int fade);
     virtual void pauseAll();

@@ -188,7 +188,7 @@ void SaveScreen::update(int frames_) {
         menu = new Menu(layer, 1);
         menu->addNode(makeTextByName(fonts, text, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
         if (result == 3) {
-            Unk_Ptr<MenuNode> n = new MenuNode(0, 0, 0x100000, 0xc0000, 0);
+            Ptr<MenuNode> n = new MenuNode(0, 0, 0x100000, 0xc0000, 0);
             menu->addNode(n);
             step = 5;
         } else {

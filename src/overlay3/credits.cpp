@@ -44,27 +44,27 @@ struct CreditsScreen : ScrollingTextScreen {
     virtual const char* spriteCells() { return "FE/Cell/FrontEnd"; }
     virtual const char* vf22() { return "CreditsTitle"; }
     virtual void update(int frames);
-    virtual void makeTexts(std::vector<Unk_0208e034_Link>* texts);
+    virtual void makeTexts(std::vector<MenuNodeLink>* texts);
     virtual void onScrolledToEnd();
 };
 
 #include <nitro/codereset.h>
 
-// REVISIT: a counted pointer to a text node, as Unk_Ptr<MenuNode> but released as Unk_020ba574_Ptr is (the count
+// REVISIT: a counted pointer to a text node, as Ptr<MenuNode> but released as MenuNodeSelectedPtr is (the count
 // decremented through the slot read again, tested through the value read before), as vf15's ROM has it; vf15 passes
-// it to push_back as the Unk_Ptr it is laid out as. With Unk_Ptr the release uses one register. What the original had
+// it to push_back as the Ptr it is laid out as. With Ptr the release uses one register. What the original had
 // is not known.
 // EVIDENCE: a counted pointer to a text node (MenuNode*, addRef / release). Was Unk_ov003_0210abf0_Text.
 struct TextNodeRef {
     MenuNode* ptr;
     TextNodeRef(MenuNode* ptr_) : ptr(ptr_) {
         if (ptr != 0) {
-            Unk_addRef(ptr);
+            PtrAddRef(ptr);
         }
     }
     ~TextNodeRef() {
         if (ptr != 0) {
-            Unk_release(ptr, (RefCounted**)&ptr);
+            PtrRelease(ptr, (RefCounted**)&ptr);
         }
     }
     MenuNode* operator->() const { return ptr; }
@@ -89,7 +89,7 @@ void CreditsScreen::update(int frames) {
     }
 }
 
-void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
+void CreditsScreen::makeTexts(std::vector<MenuNodeLink>* texts) {
     UiFactory* uiFactory_ = uiFactory;
     TextTable* textTable_ = textTable;
     texts->reserve(320);
@@ -111,7 +111,7 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
         // REVISIT: the ROM reads the byte unsigned here (ldrb), signed in the test above.
         if (*(const u8*)str != 0) {
             TextNodeRef text = makeText(uiFactory_, str, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
-            texts->push_back(*(const Unk_0208e034_Link*)&text);
+            texts->push_back(*(const MenuNodeLink*)&text);
             y += text->size.y + FX32_ONE;
         }
     }

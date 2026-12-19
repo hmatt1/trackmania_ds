@@ -214,7 +214,7 @@ void Chase2Camera::loadConfig() {
     if (cameras.type == 4) {
         for (LuaRef key = cameras.first(); key.type != 0; key = cameras.next(key)) {
             LuaRef camera = cameras.get(key);
-            BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(raceSetupGetEnvironmentShortName(list));
+            BOOL found = VehicleNameId(key.toString()) == VehicleNameId(raceSetupGetEnvironmentShortName(list));
             if (found) {
                 height = camera.getNumber("Chase2Height");
                 distance = camera.getNumber("Chase2Distance");

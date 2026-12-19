@@ -44,20 +44,22 @@ bool compareSavedTracksByDate(MenuItem a, MenuItem b);
 bool compareSavedTracksByName(MenuItem a, MenuItem b);
 }
 
-typedef bool (*Unk_020c846c_Cmp)(MenuItem a, MenuItem b);
-typedef std::vector<MenuItem> Unk_020c846c_Vec;
+// Was MenuItemCompareFn.
+typedef bool (*MenuItemCompareFn)(MenuItem a, MenuItem b);
+// Was MenuItemVec.
+typedef std::vector<MenuItem> MenuItemVec;
 
 // REVISIT: std::sort's copies are made in the base's object (0x020c84fc, 0x020c9018); the derived classes' files only
 // call them. Declaring the two specialisations keeps them from making copies of their own.
 #ifndef UNK_020C846C_OWN
 namespace std {
 template <>
-void sort<Unk_020c846c_Vec::iterator, Unk_020c846c_Cmp>(Unk_020c846c_Vec::iterator first,
-                                                       Unk_020c846c_Vec::iterator last, Unk_020c846c_Cmp cmp);
+void sort<MenuItemVec::iterator, MenuItemCompareFn>(MenuItemVec::iterator first,
+                                                    MenuItemVec::iterator last, MenuItemCompareFn cmp);
 template <>
-void sort<Unk_020c846c_Vec::reverse_iterator, Unk_020c846c_Cmp>(Unk_020c846c_Vec::reverse_iterator first,
-                                                               Unk_020c846c_Vec::reverse_iterator last,
-                                                               Unk_020c846c_Cmp cmp);
+void sort<MenuItemVec::reverse_iterator, MenuItemCompareFn>(MenuItemVec::reverse_iterator first,
+                                                               MenuItemVec::reverse_iterator last,
+                                                               MenuItemCompareFn cmp);
 }  // namespace std
 #endif
 
@@ -77,11 +79,11 @@ struct SavedTrackScreen : MenuScreen {
     s32 itemState;  // EVIDENCE: the state the entries go to (0x77 by default; LoadTrackScreen 0x56). Was unk_CC.
     s32 unk_D0;  // NOTE: enter keeps its argument here (unless one of its own targets or 0x51/0x55/0x97); nothing reads it.
     u8 cancelled;  // EVIDENCE: onBack sets it, enter clears it; SaveTrackScreen::wasCancelled reads it. Was unk_D4.
-    Unk_Ptr<TextNode> blocksText;  // EVIDENCE: showItemDetails: "%s (%u %s)" with "CustomDataBlocks". Was unk_D8.
-    Unk_Ptr<TextNode> environmentText;  // EVIDENCE: showItemDetails: "%s >> %s", environment and race/platform mode. Was unk_DC.
-    Unk_Ptr<TextNode> dateText;  // EVIDENCE: showItemDetails: "CustomDataLastUpdate" and the saved date. Was unk_E0.
-    Unk_Ptr<MenuNode> sortButton;  // EVIDENCE: the button 0x1f4 (sprites 0x9c..0x9e by sortOrder). Was unk_E4.
-    Unk_Ptr<MenuNode> filterButton;  // EVIDENCE: the button 0x1f6 (sprites 0x95..0x98 by envFilter). Was unk_E8.
+    Ptr<TextNode> blocksText;  // EVIDENCE: showItemDetails: "%s (%u %s)" with "CustomDataBlocks". Was unk_D8.
+    Ptr<TextNode> environmentText;  // EVIDENCE: showItemDetails: "%s >> %s", environment and race/platform mode. Was unk_DC.
+    Ptr<TextNode> dateText;  // EVIDENCE: showItemDetails: "CustomDataLastUpdate" and the saved date. Was unk_E0.
+    Ptr<MenuNode> sortButton;  // EVIDENCE: the button 0x1f4 (sprites 0x9c..0x9e by sortOrder). Was unk_E4.
+    Ptr<MenuNode> filterButton;  // EVIDENCE: the button 0x1f6 (sprites 0x95..0x98 by envFilter). Was unk_E8.
     u8 filterEnabled;  // EVIDENCE: the button 0x1f6 changes envFilter only while set (1 from the constructor). Was unk_EC.
     u32 unk_F0;
     RefPtr<Layer> savedLayer0;  // EVIDENCE: application->getLayer(0) kept by saveLayers, given back by restoreLayers. Was unk_F4.
@@ -103,7 +105,7 @@ struct SavedTrackScreen : MenuScreen {
     virtual void onItemsMade();
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void showItemDetails(u32 menuItemIndex);
     // EVIDENCE: blankSlotEntry: the entry the blank slot item stands for (onItemChosen's chosenEntry; SaveTrackScreen:
     //   savedCount(), the next free one). Was vf29.

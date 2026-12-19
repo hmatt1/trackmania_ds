@@ -61,8 +61,8 @@ MenuNode* makeBButton(UiSpriteTable* self, int kind);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
 void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
 char keyboardGetChar(OnScreenKeyboard* self, s32 key);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 int findCheat(Progression* self, const char* code);
 void setCheat(Progression* self, int cheat);
@@ -86,7 +86,7 @@ void messageScreenSetTextAlone(u8 textAlone);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/unk_020caeec.cpp.
-Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
+Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 // ---- the unit ----
 
@@ -94,7 +94,7 @@ Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 //   checks the cheat names ("CheatUnlockMsgTracks", "CheatUnlockMsgBlocks", ...) and stores the name in the
 //   profile; the twin of the editor's name entry (src/unk_020caeec.cpp). Was Unk_ov003_0211d388.
 struct NameEntryScreen : FrontEndScreen {
-    Unk_Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
+    Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
     s32 returnState;  // EVIDENCE: the screen goTo leads to once the name is accepted (enter's arg). Was unk_5C.
     s32 savedDisplayMode;  // EVIDENCE: graphicsManager->getDisplayMode() at enter, given back to setDisplayMode in leave (-1 after). Was unk_60.
     u8 nameBuf[11];   // EVIDENCE: the name typed ('_' for the free places; nameEntryScreenSetName/GetName). Was unk_64.
@@ -105,14 +105,14 @@ struct NameEntryScreen : FrontEndScreen {
     //   (nameEntryScreenWasCancelled). Was unk_84.
     u8 cancelled;
     u8 storeName;  // EVIDENCE: leave stores nameBuf in the current profile if set. Was unk_85.
-    Unk_Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_88.
+    Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_88.
 
     NameEntryScreen();
     virtual ~NameEntryScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -167,7 +167,7 @@ void NameEntryScreen::enter(int prevState) {
     }
 }
 
-void NameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NameEntryScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     OnScreenKeyboard* keys;
     TextNode* text;
     UiFactory* uiFactory_ = uiFactory;
@@ -183,7 +183,7 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu
         single = TRUE;
     }
     if (!single) {
-        Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "NameEntryTitle"));
+        Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "NameEntryTitle"));
         titleMenu_.ptr->addNode(toNodePtr(title.ptr));
     }
     keys = makeKeyboard(uiSpriteTable, 0);

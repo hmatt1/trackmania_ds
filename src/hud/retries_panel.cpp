@@ -21,11 +21,11 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 // The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
-Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* race);
-Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
+Ptr<Menu> raceHudGetTopTree(RaceHud* race);
+Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
 }
 
 // ---- the unit (src/unk_020b7f00.h) ----
@@ -42,7 +42,7 @@ void RetriesPanel::create(int mode) {
     // REVISIT: the condition as a select into a bool: the ROM computes it (0/1 in r0) before the ternary's
     // temporaries' flags are cleared; `mode == 1` written in the ternary or in a plain bool is tested after them.
     bool second = mode == 1 ? true : false;
-    Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
+    Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
     retriesLabel = makeTextByName(fonts, "Retries", 0x80000, 0x4b000, 0, 1, 0, 0xfc000);
     layer->addNode(toNodePtr(retriesLabel.ptr));
     retriesText = makeText(fonts, "", 0x80000, 0x63000, 2, 1, 0, 0xfc000);

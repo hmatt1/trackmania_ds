@@ -33,8 +33,8 @@ s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 Unk_Vec2 hudTimerGetSize(int small);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -45,8 +45,8 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 static Unk_Vec2 hudMessageTextOffset(0x2000, 0x2000);
 
 // REVISIT: the race object's parts are reached through these casts (src/unk_ov002_0212e5c0.h keeps them as bytes).
-static inline Unk_Ptr<Menu>& Unk_020b1454_layer(RaceHud* race, int off) {
-    return *(Unk_Ptr<Menu>*)((u8*)race + off);
+static inline Ptr<Menu>& Unk_020b1454_layer(RaceHud* race, int off) {
+    return *(Ptr<Menu>*)((u8*)race + off);
 }
 
 // ---- HudMessages ----
@@ -60,11 +60,11 @@ HudMessages::~HudMessages() {
 #include <nitro/code32.h>
 
 // EVIDENCE: RaceHud's bottomTree (0x6f8) and topTree (0x6f4). Were func_020b21ac, func_020b218c.
-extern "C" Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* race) {
+extern "C" Ptr<Menu> raceHudGetBottomTree(RaceHud* race) {
     return Unk_020b1454_layer(race, 0x6f8);
 }
 
-extern "C" Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* race) {
+extern "C" Ptr<Menu> raceHudGetTopTree(RaceHud* race) {
     return Unk_020b1454_layer(race, 0x6f4);
 }
 
@@ -74,7 +74,7 @@ void HudMessages::create(int mode) {
     UiFactory* fonts = uiFactory;
     RefPtr<Layer> unused = application->getLayer(0);
     bool second = mode == 1;
-    Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
+    Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
     mainText = makeTextByName(fonts, "", 0x80000, 0x70000, 0, 1, 0, 0xfc000);
     mainText->setPaletteOffset(7);
     layer->addNode(toNodePtr(mainText.ptr));

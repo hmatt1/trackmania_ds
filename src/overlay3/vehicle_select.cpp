@@ -61,8 +61,8 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // backgroundFader's functions (overlay 3, ARM)
 void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
@@ -75,7 +75,7 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Name
 //   "FrontEnd/screen/VehicleSelectTopBG", "FrontEnd/screen/VehicleSelectBackGround", the car's name ("CarName%s")
 //   and colour ("%d/%d"), isSkinLocked. Was Unk_ov003_0210f504.
 struct VehicleSelectScreen : CarViewerScreen {
-    std::vector<Unk_020069b8> carNames;  // EVIDENCE: the environments' car names (raceSetupGetEnvironmentName; requestCar). Was unk_40.
+    std::vector<VehicleNameId> carNames;  // EVIDENCE: the environments' car names (raceSetupGetEnvironmentName; requestCar). Was unk_40.
     s32 car;  // EVIDENCE: the car chosen (keys 1004/1005 step it; profileGetCarSkin's car). Was unk_4C.
     s32 shownCar;  // EVIDENCE: the car whose name is shown (onCarLoaded). Was unk_50.
     s32 skin;  // EVIDENCE: its colour (0..15; profileSetCarSkin, isSkinLocked skips locked ones). Was unk_54.
@@ -85,11 +85,11 @@ struct VehicleSelectScreen : CarViewerScreen {
     fx32 targetHeight;  // EVIDENCE: see cameraHeight (at least 0x800). Was unk_64.
     s32 unk_68;  // NOTE: unk_68, unk_6C: cleared by enter, nothing reads them (session 20261217-143041 f13851: enter's 0s only)
     s32 unk_6C;
-    Unk_Ptr<Menu> buttonMenu;  // EVIDENCE: the buttons' tree (A, B, L, R, the arrows, the texts). Was unk_70.
-    Unk_Ptr<Menu> titleMenu;  // EVIDENCE: the title's and the colours' tree. Was unk_74.
-    Unk_Ptr<TextNode> carNameText;  // EVIDENCE: the car's name ("CarName%s"). Was unk_78.
-    Unk_Ptr<TextNode> skinText;  // EVIDENCE: its colour ("%d/%d" of 16). Was unk_7C.
-    Unk_Ptr<TextNode> skinTexts[3];  // EVIDENCE: each car's colour. Was unk_80.
+    Ptr<Menu> buttonMenu;  // EVIDENCE: the buttons' tree (A, B, L, R, the arrows, the texts). Was unk_70.
+    Ptr<Menu> titleMenu;  // EVIDENCE: the title's and the colours' tree. Was unk_74.
+    Ptr<TextNode> carNameText;  // EVIDENCE: the car's name ("CarName%s"). Was unk_78.
+    Ptr<TextNode> skinText;  // EVIDENCE: its colour ("%d/%d" of 16). Was unk_7C.
+    Ptr<TextNode> skinTexts[3];  // EVIDENCE: each car's colour. Was unk_80.
     s32 savedSkins[3];  // EVIDENCE: each car's colour when the screen opened (put back on B). Was unk_8C.
     u8 leaving;  // EVIDENCE: set with nextScreen; updateScreen stops reading keys. Was unk_98.
     u8 waitForFade;  // EVIDENCE: set by enter, cleared when no fade runs; the car and colour keys wait for it. Was unk_99.
@@ -190,9 +190,9 @@ void VehicleSelectScreen::enter(int prevState) {
     targetHeight = 0;
     unk_68 = 0;
     unk_6C = 0;
-    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
-    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
-    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
+    carNames.push_back(VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 0)));
+    carNames.push_back(VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 1)));
+    carNames.push_back(VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 2)));
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
     CarViewerScreen::enter(prevState);
@@ -206,17 +206,17 @@ void VehicleSelectScreen::enter(int prevState) {
     RefPtr<Layer> layer_ = application->getLayer(0);
     buttonMenu = new Menu(layer_, 0);
     titleMenu = new Menu(layer_, 1);
-    Unk_Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");
+    Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");
     title->setPos(0xf7000, 0x34000);
     titleMenu->addNode(toNodePtr(title.ptr));
     buttonMenu->addNode(makeAButton(uiSpriteTable_, 0x17));
     buttonMenu->addNode(makeBButton(uiSpriteTable_, 0x19));
     buttonMenu->addNode(makeLButton(uiSpriteTable_, 0x1a));
     buttonMenu->addNode(makeRButton(uiSpriteTable_, 0x1b));
-    Unk_Ptr<MenuNode> left = makeButton(uiFactory, 0x15, 0x3f0, 0x20, vehicleSelectLeftArrowPos);
+    Ptr<MenuNode> left = makeButton(uiFactory, 0x15, 0x3f0, 0x20, vehicleSelectLeftArrowPos);
     left->unk_50 = 0;
     buttonMenu->addNode(left);
-    Unk_Ptr<MenuNode> right = makeButton(uiFactory, 0x16, 0x3f1, 0x10, vehicleSelectRightArrowPos);
+    Ptr<MenuNode> right = makeButton(uiFactory, 0x16, 0x3f1, 0x10, vehicleSelectRightArrowPos);
     right->unk_50 = 0;
     buttonMenu->addNode(right);
     carNameText = makeTextByName(uiFactory, "", vehicleSelectCarNameTextPos.x, vehicleSelectCarNameTextPos.y, 1, 1, 2, 0xa0000);
@@ -247,7 +247,7 @@ void VehicleSelectScreen::leave(int nextState) {
         for (int i = 0; i < 3; i++) {
             skinTexts[i] = 0;
         }
-        std::vector<Unk_020069b8> none;
+        std::vector<VehicleNameId> none;
         none.swap(carNames);
         removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
         removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);

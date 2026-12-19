@@ -22,7 +22,7 @@ struct CarViewerScreen : GameState {
     RefPtr<Visual3d> model;  // EVIDENCE: the car's Visual3d (loadCarModel makes it, adds it to layer). Was unk_14.
     RefPtr<Layer> layer;  // EVIDENCE: application->getLayer(0), which the model is added to / removed from. Was unk_18.
     std::string modelPath;  // EVIDENCE: loadCarModel's "cars/%s/%d/lod%d" path. Was unk_1C.
-    Unk_020069b8 requestedCar;  // EVIDENCE: requestCar's name; loadCarModel loads it. Was unk_28.
+    VehicleNameId requestedCar;  // EVIDENCE: requestCar's name; loadCarModel loads it. Was unk_28.
     s32 requestedLod;  // EVIDENCE: requestCar's a, the path's "lod%d". Was unk_2C.
     s32 unk_30;  // NOTE: 2 from enter; nothing here reads it.
     s32 requestedSkin;  // EVIDENCE: requestCar's b, the path's skin folder ("cars/%s/%d/..."). Was unk_34.
@@ -47,8 +47,8 @@ struct CarViewerScreen : GameState {
     // EVIDENCE: sets fadingOut (onFadedOut follows), fades to white (brightnessFadeToWhite) and, when fade, the music
     //   out; VehicleSelectScreen calls it when leaving. Was func_0210de8c.
     void fadeOut(BOOL fade);
-    void requestCar(const Unk_020069b8& name, s32 requestedLod_, s32 requestedSkin_);
-    void loadCarModel(Unk_020069b8& name, s32 lod, s32 skin);
+    void requestCar(const VehicleNameId& name, s32 requestedLod_, s32 requestedSkin_);
+    void loadCarModel(VehicleNameId& name, s32 lod, s32 skin);
 };
 
 #endif

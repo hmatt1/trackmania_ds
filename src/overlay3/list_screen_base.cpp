@@ -31,14 +31,14 @@ MenuNode* makeDownButton(UiSpriteTable* self, int kind);
 MenuNode* makeUpButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // FrontEndScreen's palette cycle (src/unk_ov003_02111904.cpp).
 void frontEndCyclePalette(FrontEndScreen* self);
@@ -118,13 +118,13 @@ void FrontEndMenuScreen::leave(int nextState) {
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack, as in
 // src/unk_020b8b00.cpp.
 static inline s32 Unk_selectedOf(Menu* self) {
-    Unk_020ba574_Ptr<MenuNode> selectedNode = self->getSelectedNode();
+    MenuNodeSelectedPtr<MenuNode> selectedNode = self->getSelectedNode();
     return selectedNode.ptr != 0 ? (s32)selectedNode.ptr->id : -1;
 }
 
 void FrontEndMenuScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> menu = getItemMenu();
+    Ptr<Menu> menu = getItemMenu();
     s32 old = selected;
     s32 sel = Unk_selectedOf(menu.get());
     if (sel >= 0 && sel < menuItems.size()) {
@@ -303,7 +303,7 @@ void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* self) {
     }
 }
 
-void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void FrontEndMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     layout.title = -1;
     layout.backScreen = prevScreen;
     layout.hasBack = 0;
@@ -328,7 +328,7 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     UiSpriteTable* sprites = uiSpriteTable;
     factory = uiFactory;
     if (layout.title != -1) {
-        Unk_Ptr<MenuNode> title;
+        Ptr<MenuNode> title;
         title = makeFittedText(sprites, textTableGetText(texts, layout.title));
         titleMenu_.ptr->addNode(title);
     }
@@ -338,7 +338,7 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     } else {
         s32 maxH = 0;
         for (i = 0; i < menuItems.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(factory, (const char*)menuItems[i].text, layout.itemTextX, layout.itemTextY,
+            Ptr<TextNode> n = makeText(factory, (const char*)menuItems[i].text, layout.itemTextX, layout.itemTextY,
                                                     itemFont, layout.itemHAlign, 1, 0xd0000);
             if (n.ptr->size.y > maxH) {
                 maxH = n.ptr->size.y;
@@ -352,7 +352,7 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     if (useWidestText) {
         widestText = 0;
         for (i = 0; i < menuItems.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(factory, (const char*)menuItems[i].text, layout.itemTextX, layout.itemTextY,
+            Ptr<TextNode> n = makeText(factory, (const char*)menuItems[i].text, layout.itemTextX, layout.itemTextY,
                                                     itemFont, 0, 1, 0xd0000);
             if (n.ptr->size.x > widestText) {
                 widestText = n.ptr->size.x;
@@ -379,8 +379,8 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
         downArrow.ptr->setVisible(0);
     }
     // REVISIT: the ROM passes copies (the fields' real type may differ from the parameters'), as in the twin.
-    itemMenu_.ptr->setUpNode(Unk_Ptr<MenuNode>(upArrow));
-    itemMenu_.ptr->setDownNode(Unk_Ptr<MenuNode>(downArrow));
+    itemMenu_.ptr->setUpNode(Ptr<MenuNode>(upArrow));
+    itemMenu_.ptr->setDownNode(Ptr<MenuNode>(downArrow));
     aButton = makeAButton(sprites, 0x17);
     aButton.ptr->moveDelay = 0;
     itemMenu_.ptr->addNode(aButton);
@@ -422,7 +422,7 @@ void FrontEndMenuScreen::chooseItem(int menuItemIndex) {
 // EVIDENCE: the twin of MenuScreen::clearItems (takes the item rows out of the menu, empties both vectors).
 //   Was func_ov003_0210fb18.
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* self) {
-    Unk_Ptr<Menu> itemMenu = self->getItemMenu();
+    Ptr<Menu> itemMenu = self->getItemMenu();
     for (u32 i = 0; i < self->itemRows.size(); i++) {
         itemMenu->removeNode(self->itemRows[i].node);
     }
@@ -431,7 +431,7 @@ void frontEndMenuScreenClearItems(FrontEndMenuScreen* self) {
     self->selected = 0;
 }
 
-void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void FrontEndMenuScreen::makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     u32 n = layout.shownCount;
     if (menuItems.size() <= n) {
         n = menuItems.size();
@@ -507,7 +507,7 @@ void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItem
             makeEntryNode(uiFactory_, menuItem->sprite2, Unk_Vec2(frontEndItemSprite2Pos.x - nodeX, frontEndItemSprite2Pos.y)));
     }
     if (menuItem->hasExtraText) {
-        // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr, as in the twin.
+        // REVISIT: released as RefPtr does (no reload), not as Ptr, as in the twin.
         RefPtr<TextNode> text = makeText(uiFactory, (const char*)menuItem->extraText, menuItem->extraTextPos.x - nodeX,
                                                        half + menuItem->extraTextPos.y, 1, 0, 1, 0x100000);
         if (menuItem->target == 152 || menuItem->target == 149) {

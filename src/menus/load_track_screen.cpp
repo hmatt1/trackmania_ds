@@ -31,7 +31,7 @@ struct LoadTrackScreen : SavedTrackScreen {
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 #include <nitro/codereset.h>
@@ -55,7 +55,7 @@ BOOL LoadTrackScreen::onItemChosen(u32 itemIndex) {
     return 1;
 }
 
-void LoadTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void LoadTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     SavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataLoadTrackTitle"));
 }
@@ -72,7 +72,7 @@ void LoadTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
         addEntry(items, 0, i);
     }
     // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
-    Unk_020c846c_Vec& itemList = *(Unk_020c846c_Vec*)items;
+    MenuItemVec& itemList = *(MenuItemVec*)items;
     if (sortOrder == 0) {
         std::sort(itemList.begin(), itemList.end(), compareSavedTracksByName);
     } else if (sortOrder == 1) {

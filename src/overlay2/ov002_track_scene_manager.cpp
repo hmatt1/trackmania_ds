@@ -77,7 +77,7 @@ struct PlayerCarView {
 // EVIDENCE: a view of Player (vehicleName, car, index, speed, active). Was Unk_ov002_02119484_Player.
 struct PlayerView {
     void* vtable;
-    Unk_020069b8 vehicleName;  // EVIDENCE: Player::vehicleName; carAudioLoad passes it to carAudioLoadParams. Was unk_04.
+    VehicleNameId vehicleName;  // EVIDENCE: Player::vehicleName; carAudioLoad passes it to carAudioLoadParams. Was unk_04.
     u8 unk_08[0x4c - 0x08];
     PlayerCarView* car;  // EVIDENCE: Player::car (its rpm and gear at 0x284/0x288: PlayerCar::rpm, gear). Was unk_4C.
     u32 index;  // EVIDENCE: Player::index. Was unk_50.
@@ -104,7 +104,7 @@ struct CarAudioVehicleView {
 };
 
 struct VehicleConfig {
-    const CarAudioVehicleView* getCarParams(const Unk_020069b8& name);
+    const CarAudioVehicleView* getCarParams(const VehicleNameId& name);
 };
 
 extern "C" {
@@ -288,7 +288,7 @@ void carAudioReset(Self* self);
 void carAudioUpdate(Self* self, const MtxFx43* mtx);
 void carAudioUnload(Self* self);
 void carAudioLoad(Self* self);
-void carAudioLoadParams(Self* self, EngineSound* engine, Unk_020069b8* name);
+void carAudioLoadParams(Self* self, EngineSound* engine, VehicleNameId* name);
 s32 carAudioScaleRpm(fx32 rpm, s32 maxRpm);
 }
 
@@ -336,7 +336,7 @@ CarAudio::~CarAudio() {
 
 // EVIDENCE: reads the vehicle's entry of "config/caraudio"'s "AudioParams" (MaxRPM, ReverseGear, Gears or one
 //   Idle/RevLow/RevMed set) and CarParams' gear speeds and times. Was func_ov002_02118e4c.
-void carAudioLoadParams(Self* self, EngineSound* engine, Unk_020069b8* name) {
+void carAudioLoadParams(Self* self, EngineSound* engine, VehicleNameId* name) {
     engine->v[0].name.assign("CAR_IDLE");
     engine->v[1].name.assign("CAR_LOW");
     engine->v[2].name.assign("CAR_MED");
@@ -358,7 +358,7 @@ void carAudioLoadParams(Self* self, EngineSound* engine, Unk_020069b8* name) {
     LuaRef params = obj->getGlobal("AudioParams");
     for (LuaRef key = params.first(); key.type != 0; key = params.next(key)) {
         LuaRef val = params.get(key);
-        BOOL other = Unk_020069b8(key.toString()) != *name;
+        BOOL other = VehicleNameId(key.toString()) != *name;
         if (other) {
             continue;
         }
@@ -452,7 +452,7 @@ void carAudioLoad(Self* self) {
     PlayerView* own;
     int j;
     struct {
-        Unk_020069b8* p;
+        VehicleNameId* p;
     } name;
     names = soundEffectNamesGetInstance();
     PlayerManagerView* players = playerManager;

@@ -45,7 +45,7 @@ struct ProfileMenuScreen : FrontEndMenuScreen {
     // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~ProfileMenuScreen() {}
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
@@ -78,7 +78,7 @@ void ProfileMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayo
     layout_->wraps = 1;
 }
 
-void ProfileMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ProfileMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileMenuTitle"));
 }

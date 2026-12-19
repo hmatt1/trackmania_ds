@@ -42,7 +42,7 @@ void func_0208a380(char* dst, const char* src);
 
 void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
 // REVISIT: as in src/unk_ov003_02100c3c.cpp.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -59,17 +59,17 @@ struct StatisticsPageScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GenericBlankTopBG_B"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottomBG_B"; }
     virtual u32 vf15() { return 0x98; }
     virtual u32 vf16() { return 0x98; }
 
     // The pages' contents by the screen's index (0x8d, "StatisticsRecentPlayersTitle", has none).
-    void addRecentPlayers(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    void addPerformance(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    void addRecords(Unk_Ptr<Menu> itemMenu_, int mode);
-    void addPlayCounts(Unk_Ptr<Menu> titleMenu_, int mode);
+    void addRecentPlayers(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    void addPerformance(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    void addRecords(Ptr<Menu> itemMenu_, int mode);
+    void addPlayCounts(Ptr<Menu> titleMenu_, int mode);
 };
 
 #include <nitro/codereset.h>
@@ -99,7 +99,7 @@ static void Unk_ov003_0210c80c_modeName(char* buf);
 // The id of the node the pad is on (-1: none), the node released at once.
 // REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
 static inline s32 Unk_ov003_0210c80c_id(Menu* tree) {
-    Unk_020ba574_Ptr<MenuNode> n = tree->getSelectedNode();
+    MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
 
@@ -159,7 +159,7 @@ void StatisticsPageScreen::updateScreen(int frames) {
     }
 }
 
-void StatisticsPageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void StatisticsPageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     switch (index) {
     case 0x89:
         titleMenu_.ptr->addNode(makeTextByName(uiFactory, "StatisticsRaceRecordsTitle", statisticsTitlePos.x,
@@ -201,7 +201,7 @@ void StatisticsPageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
 
 // EVIDENCE: addPlayCounts: the top screen's counts of a mode: "StatisticsPlayTime" ("StatisticsRaceTime" for puzzle),
 //   "StatisticsResetCount", "StatisticsNumChallenges", "StatisticsFinishCount". Was func_0210d250.
-void StatisticsPageScreen::addPlayCounts(Unk_Ptr<Menu> titleMenu_, int mode) {
+void StatisticsPageScreen::addPlayCounts(Ptr<Menu> titleMenu_, int mode) {
     char buf[30];
     char tbuf[15];
     UiFactory* uiFactory_ = uiFactory;
@@ -266,7 +266,7 @@ static inline void Unk_ov003_0210c80c_challenge(char* buf, int mode) {
 
 // EVIDENCE: addRecords: the bottom screen's records of a mode: "StatisticsCoppers", "StatisticsFavouriteEnvironment"
 //   (races), "StatisticsFavouriteChallenge" and the medal counts. Was func_0210ce54.
-void StatisticsPageScreen::addRecords(Unk_Ptr<Menu> itemMenu_, int mode) {
+void StatisticsPageScreen::addRecords(Ptr<Menu> itemMenu_, int mode) {
     char buf[30];
     UiFactory* uiFactory_ = uiFactory;
     ProfileProgress* rec = Unk_ov003_0210c80c_rec();
@@ -307,7 +307,7 @@ enum Unk_ov003_0210c80c_Index { Unk_ov003_0210c80c_Index_0, Unk_ov003_0210c80c_I
 // EVIDENCE: addPerformance: the performance page (0x8c, "StatisticsPerformanceTitle"): "StatisticsPlayTime",
 //   "StatisticsNumRaces", "StatisticsRacesWon", "StatisticsRacesLost", "StatisticsCoppers", "StatisticsFavouriteMode". Was
 //   func_0210c8b8.
-void StatisticsPageScreen::addPerformance(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void StatisticsPageScreen::addPerformance(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     char buf[30];
     char tbuf[15];
     UiFactory* uiFactory_ = uiFactory;
@@ -341,7 +341,7 @@ void StatisticsPageScreen::addPerformance(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu
 
 // EVIDENCE: addRecentPlayers: makeMenus calls it for 0x8d after the title "StatisticsRecentPlayersTitle"; empty. Was
 //   func_0210c8b4.
-void StatisticsPageScreen::addRecentPlayers(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
+void StatisticsPageScreen::addRecentPlayers(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {}
 
 // EVIDENCE: RaceStatisticsScreen: screen 0x89, StatisticsPageScreen with "StatisticsRaceRecordsTitle" (the
 //   statistics menu's "StatisticsRaceButton"). Was Unk_ov003_0210c894.

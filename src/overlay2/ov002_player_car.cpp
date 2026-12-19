@@ -58,7 +58,7 @@ struct PlayerNameBacking : ParticleSystem {
 
 struct CarParams;
 struct VehicleConfig {
-    const CarParams* getCarParams(const Unk_020069b8& name);
+    const CarParams* getCarParams(const VehicleNameId& name);
 };
 
 // The vehicle's numbers (src/unk_020ffca8_car.h); only what this unit reads.
@@ -481,7 +481,7 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
       lastMoveZ(0),
       frontSmokeSpeed(0x26000),
       rearSmokeSideSpeed(0x14000) {
-    const Unk_020069b8& carName = *(const Unk_020069b8*)name;
+    const VehicleNameId& carName = *(const VehicleNameId*)name;
     s32 surface;
     PlayerManager* players = playerManager;
     GraphicsManagerBase* graphics = gfx();
@@ -499,7 +499,7 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
             lod = 3;
         }
         char path[128];
-        snprintf(path, sizeof(path), "Cars/%s/%d/lod%d", ((Unk_020069b8&)carName).c_str(), variant, lod);
+        snprintf(path, sizeof(path), "Cars/%s/%d/lod%d", ((VehicleNameId&)carName).c_str(), variant, lod);
         lodModels[i].assign(path);
         graphics->loadModel(lodModels[i], FALSE);
         if (i == 0) {
@@ -521,7 +521,7 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
         body->drawOrder = 21;
     }
     char buf[128];
-    snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", ((Unk_020069b8&)carName).c_str(), variant);
+    snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", ((VehicleNameId&)carName).c_str(), variant);
     matOf(body)->paintModelName.assign(buf);
     layer->addVisual(body);
 
@@ -546,7 +546,7 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
         } else {
             wheel = "rwheel";
         }
-        snprintf(path, sizeof(path), "Cars/%s/%s", ((Unk_020069b8&)carName).c_str(), wheel);
+        snprintf(path, sizeof(path), "Cars/%s/%s", ((VehicleNameId&)carName).c_str(), wheel);
         wheels[i] = new (visual3dPool) Visual3d();
         setModel(wheels[i], NameId<GraphicsNames>(path));
         wheels[i]->cull = 0;
@@ -560,20 +560,20 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
         MTX_Identity43(&wheelMatrices[i]);
         wheelContact[i] = 1;
         wheelSurface[i] = surface;
-        if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0))) {
+        if (carName == VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 0))) {
             hubs[i] = new (visual3dPool) Visual3d();
             switch (i) {
             case 0:
-                sprintf(path, "Cars/%s/%d/fl", ((Unk_020069b8&)carName).c_str(), variant);
+                sprintf(path, "Cars/%s/%d/fl", ((VehicleNameId&)carName).c_str(), variant);
                 break;
             case 1:
-                sprintf(path, "Cars/%s/%d/fr", ((Unk_020069b8&)carName).c_str(), variant);
+                sprintf(path, "Cars/%s/%d/fr", ((VehicleNameId&)carName).c_str(), variant);
                 break;
             case 2:
-                sprintf(path, "Cars/%s/%d/rl", ((Unk_020069b8&)carName).c_str(), variant);
+                sprintf(path, "Cars/%s/%d/rl", ((VehicleNameId&)carName).c_str(), variant);
                 break;
             case 3:
-                sprintf(path, "Cars/%s/%d/rr", ((Unk_020069b8&)carName).c_str(), variant);
+                sprintf(path, "Cars/%s/%d/rr", ((VehicleNameId&)carName).c_str(), variant);
                 break;
             }
             setModel(hubs[i], NameId<GraphicsNames>(path));
@@ -587,19 +587,19 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
         }
     }
 
-    if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1))) {
+    if (carName == VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 1))) {
         brakeLightMin = 10;
         brakeLightMax = 23;
         matOf(body)->lampAlpha0 = brakeLightMin;
         matOf(body)->lampAlpha2 = 19;
         frontSmokeSpeed = 0x2c000;
         rearSmokeSideSpeed = 0xc000;
-    } else if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0))) {
+    } else if (carName == VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 0))) {
         frontSmokeSpeed = 0x24000;
         rearSmokeSideSpeed = 0xa000;
     }
 
-    snprintf(buf, sizeof(buf), "Cars/%s/shadow", ((Unk_020069b8&)carName).c_str());
+    snprintf(buf, sizeof(buf), "Cars/%s/shadow", ((VehicleNameId&)carName).c_str());
     NameId<GraphicsNames> shadowKey(buf);
     shadow = new (visual3dPool) Visual3d();
     setModel(shadow, shadowKey);

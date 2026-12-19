@@ -15,7 +15,7 @@
 //   Was Unk_020a6b1c.
 struct CameraTriggerPart {
     Trigger* trigger;  // EVIDENCE: the gaTrigger it is part of (the constructor's base). Was unk_00.
-    NameId<Unk_020f35fc> cameraName;  // EVIDENCE: "CameraName" (setCameraName). Was unk_04.
+    NameId<CameraNames> cameraName;  // EVIDENCE: "CameraName" (setCameraName). Was unk_04.
     s32 mode;  // EVIDENCE: 0 for "CameraName", 1..7 for "CamMode", 8 for "NewFOV". Was unk_08.
     fx32 newFov;  // EVIDENCE: "NewFOV" (65.0 by default). Was unk_0C.
     fx32 lerpDuration;  // EVIDENCE: "LERPDuration" (1.0 by default). Was unk_10.
@@ -38,7 +38,7 @@ struct CameraTriggerPart {
     // EVIDENCE: mode 8 and the two numbers; CameraTriggerHandler passes "NewFOV" and "LERPDuration". Was func_020a6af0.
     void setFovLerp(fx32 newFov_, fx32 lerpDuration_);
     // EVIDENCE: mode 0 and the name; CameraTriggerHandler passes "CameraName". Was func_020a6b04.
-    void setCameraName(const NameId<Unk_020f35fc>& id);
+    void setCameraName(const NameId<CameraNames>& id);
 };
 
 #endif

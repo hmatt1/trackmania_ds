@@ -30,7 +30,7 @@ struct OnScreenKeyboard : MenuNode {
 };
 
 extern "C" {
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,

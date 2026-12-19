@@ -54,7 +54,7 @@ void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
 // NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -77,7 +77,7 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
     // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
     // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~DifficultySelectScreen() {}
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
@@ -176,7 +176,7 @@ BOOL DifficultySelectScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-void DifficultySelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void DifficultySelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     MenuState* menuState_ = menuState;
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;

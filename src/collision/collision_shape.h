@@ -49,7 +49,7 @@ struct CollisionHit {
 //   CollisionMeshMaterial (name, MaterialProperties) into one. Was Unk_020de838_E.
 // REVISIT: the counted pointer's type is a guess: only its virtual base is seen (its release reads the base's offset).
 struct ShapeMaterial {
-    NameId<Unk_020f35fc> name;  // EVIDENCE: the material's name (CollisionMeshMaterial::name). Was unk_00.
+    NameId<CameraNames> name;  // EVIDENCE: the material's name (CollisionMeshMaterial::name). Was unk_00.
     RefPtr<CollisionShape> properties;  // EVIDENCE: the material's MaterialProperties. Was unk_04.
 };
 

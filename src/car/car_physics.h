@@ -354,7 +354,7 @@ struct CarPhysics {
     //   through setCarActive. Was unk_315.
     u8 active;
     // EVIDENCE: the vehicle's name the constructor gets ("desert", "rally", ...; getCarParams). Was unk_318.
-    Unk_020069b8 vehicleName;
+    VehicleNameId vehicleName;
     // EVIDENCE: the drive passed to Gearbox::update (throttle, -brake, 1 on a boost or a standing start;
     //   updateSteeringAndThrottle). Was unk_31C.
     s32 drive;
@@ -456,7 +456,7 @@ struct CarPhysics {
     u8 isDesert;  // EVIDENCE: the name is "desert" (constructor). Was unk_3FA.
     u8 isRally;  // EVIDENCE: the name is "rally" (constructor). Was unk_3FB.
 
-    CarPhysics(const Unk_020069b8& id);
+    CarPhysics(const VehicleNameId& id);
     ~CarPhysics();
     void update();
     void reset();
@@ -472,8 +472,8 @@ struct CarPhysics {
     void updateContacts();
     void collideCorner(int corner, const FxVec3& cornerPos);
     void updateWheels();
-    void loadCarParams(const Unk_020069b8& id);
-    void init(const Unk_020069b8& id);
+    void loadCarParams(const VehicleNameId& id);
+    void init(const VehicleNameId& id);
     void setMatrix(const MtxFx43* matrix_, BOOL withWheels);
     void createWheels();
     void updateSteeringAndThrottle();

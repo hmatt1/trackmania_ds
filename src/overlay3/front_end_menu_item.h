@@ -4,7 +4,7 @@
 // ARM copies in the main program's objects that use them first (0x020c5d80..0x020c5da0 in src/unk_020c5d20.cpp,
 // 0x020cf98c, 0x020cf990 in the object at 0x020cf7e8). The derived classes' files declare what they override.
 // The slots' signatures are only known where code calls or defines them; the others are placeholders (void, no
-// arguments). Include it inside a code32 block (the inline functions are ARM code), after "unk_0208a960.h" (Unk_Ptr;
+// arguments). Include it inside a code32 block (the inline functions are ARM code), after "unk_0208a960.h" (Ptr;
 // that header has no include guard and includes <nitro.h>, which would end the code32 block).
 // The names left as placeholders (vfN, unk_XX) are those the code does not show yet.
 #ifndef FRONT_END_MENU_ITEM_H
@@ -63,10 +63,10 @@ struct FrontEndScreen : GameState {
     s32 waitIconTimer;  // EVIDENCE: see hasWaitIcon. Was unk_34.
     s32 topCycleTimer;  // EVIDENCE: cycleTopBackground's frame counter (changes the top background at 1000). Was unk_38.
     s32 topBackgroundIndex;  // EVIDENCE: cycleTopBackground's top background (0..2, topBackgroundNames). Was unk_3C.
-    Unk_Ptr<Menu> titleMenu;  // EVIDENCE: getTitleMenu returns it (makeMenus' first). Was unk_40.
-    Unk_Ptr<Menu> itemMenu;  // EVIDENCE: getItemMenu returns it (makeMenus' second). Was unk_44.
-    Unk_Ptr<MenuNode> linkIcon;  // EVIDENCE: see linkIconPos. Was unk_48.
-    Unk_Ptr<MenuNode> waitIcon;  // EVIDENCE: see hasWaitIcon. Was unk_4C.
+    Ptr<Menu> titleMenu;  // EVIDENCE: getTitleMenu returns it (makeMenus' first). Was unk_40.
+    Ptr<Menu> itemMenu;  // EVIDENCE: getItemMenu returns it (makeMenus' second). Was unk_44.
+    Ptr<MenuNode> linkIcon;  // EVIDENCE: see linkIconPos. Was unk_48.
+    Ptr<MenuNode> waitIcon;  // EVIDENCE: see hasWaitIcon. Was unk_4C.
     s32 paletteTimer;  // EVIDENCE: frontEndCyclePalette steps every fourth frame, as MenuScreen's. Was unk_50.
     s32 paletteStep;  // EVIDENCE: frontEndCyclePalette's colour (0..15). Was unk_54.
 
@@ -82,9 +82,9 @@ struct FrontEndScreen : GameState {
     virtual void updateScreen(int frames) {}
     // Inline (empty): its copy is overlay 3's 0x02104a90, in the language select's object (0x0210435c), which calls
     // it first; the callers do not inline it.
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {}
     // Inline (empty): 0x020c5d9c. Frees what makeMenus made in the two menus (leave, unload; the twin's freeMenus).
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {}
     // The top and bottom backgrounds' names (none here): inline, their copies are overlay 3's 0x02101954 and
     // 0x021093b0, in the objects 0x021013f8 and 0x02109380 that need them first.
     virtual const char* topScreenBackground() { return NULL; }
@@ -103,11 +103,11 @@ struct FrontEndScreen : GameState {
     //   the key updateScreen acts on. Were func_020d0714 and func_020d06f4.
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.
 #ifdef UNK_OV003_0211FBB0_GETTERS
-    Unk_Ptr<Menu> getTitleMenu() { return titleMenu; }
-    Unk_Ptr<Menu> getItemMenu() { return itemMenu; }
+    Ptr<Menu> getTitleMenu() { return titleMenu; }
+    Ptr<Menu> getItemMenu() { return itemMenu; }
 #else
-    Unk_Ptr<Menu> getTitleMenu();
-    Unk_Ptr<Menu> getItemMenu();
+    Ptr<Menu> getTitleMenu();
+    Ptr<Menu> getItemMenu();
 #endif
 };
 
@@ -148,9 +148,9 @@ struct MenuNode;
 struct TextNode;
 // EVIDENCE: FrontEndMenuItemNodes: as MenuItemNodes. Was Unk_ov003_0211113c_70.
 struct FrontEndMenuItemNodes {
-    Unk_Ptr<MenuNode> node;  // EVIDENCE: the row's node (its id is the item's index), as MenuItemNodes::node. Was unk_00.
-    Unk_Ptr<TextNode> text;  // EVIDENCE: the item's text, the node's child. Was unk_04.
-    Unk_Ptr<MenuNode> unk_08;  // NOTE: the row's sprite 0x82 (addItemSprites).
+    Ptr<MenuNode> node;  // EVIDENCE: the row's node (its id is the item's index), as MenuItemNodes::node. Was unk_00.
+    Ptr<TextNode> text;  // EVIDENCE: the item's text, the node's child. Was unk_04.
+    Ptr<MenuNode> unk_08;  // NOTE: the row's sprite 0x82 (addItemSprites).
 };
 
 // constructor 0x0211113c, destructor 0x02110f34. The second half of the main module's MenuScreen (src/unk_020bb914.h:
@@ -175,10 +175,10 @@ struct FrontEndMenuScreen : FrontEndScreen {
     std::vector<FrontEndMenuItemNodes> itemRows;  // EVIDENCE: the rows of the items shown, as MenuScreen's. Was unk_70.
     FrontEndMenuItemLayout layout;  // EVIDENCE: makeItems' second argument, as MenuScreen::layout. Was unk_7C.
     s32 itemFont;  // EVIDENCE: the items' font (getFont/makeText; makeMenus: 1); goTo compares it with 3. Was unk_BC.
-    Unk_Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (sprite 0x17). Was unk_C0.
-    Unk_Ptr<MenuNode> bButton;  // EVIDENCE: makeBButton (sprite 0x19). Was unk_C4.
-    Unk_Ptr<MenuNode> upArrow;  // EVIDENCE: makeUpButton (0x22/0x24). Was unk_C8.
-    Unk_Ptr<MenuNode> downArrow;  // EVIDENCE: makeDownButton (0x23/0x25). Was unk_CC.
+    Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (sprite 0x17). Was unk_C0.
+    Ptr<MenuNode> bButton;  // EVIDENCE: makeBButton (sprite 0x19). Was unk_C4.
+    Ptr<MenuNode> upArrow;  // EVIDENCE: makeUpButton (0x22/0x24). Was unk_C8.
+    Ptr<MenuNode> downArrow;  // EVIDENCE: makeDownButton (0x23/0x25). Was unk_CC.
     s32 widestText;  // EVIDENCE: the widest item text's width (makeMenus, when useWidestText). Was unk_D0.
     s32 unk_D4;  // NOTE: unk_D4..unk_E4: set by the constructor and enter (0, 0, 1, 0, 0); nothing in src reads them (session 20261217-143041: only enter's writes, 15 menu screens)
     s32 unk_D8;
@@ -191,7 +191,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, u8 slideMenusOut);
     virtual void chooseItem(int menuItemIndex);  // 0x0210fbc8: makes item menuItemIndex the current one (selected)
     virtual void onConfirmNoItem() {}  // 0x020c5d80
@@ -210,7 +210,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) = 0;
     // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onOtherResult calls it again after sorting).
-    virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 // A saved track's name (12 bytes, copied with a byte loop). REVISIT: its real type is not known (as
@@ -237,18 +237,18 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     s32 sortOrder;  // EVIDENCE: the order: 0 by name, 1 by name backwards, 2 by date (as SavedTrackScreen::sortOrder). Was unk_EC.
     s32 envFilter;  // EVIDENCE: the environments left out (bits 2..4; key 0x1f6), as SavedTrackScreen::envFilter. Was unk_F0.
     FrontEndSavedTrackName entryNames[60];  // EVIDENCE: the tracks' names the items show (addEntry copies them). Was unk_F4.
-    Unk_Ptr<TextNode> nameText;  // EVIDENCE: the chosen track's name (showItemDetails). Was unk_3C4.
-    Unk_Ptr<TextNode> environmentText;  // EVIDENCE: its environment and mode ("%s >> %s"). Was unk_3C8.
-    Unk_Ptr<TextNode> dateText;  // EVIDENCE: its date ("LoadChallengeLastUpdate"). Was unk_3CC.
-    Unk_Ptr<TextNode> blocksText;  // EVIDENCE: its blocks ("LoadChallengeBlocks"). Was unk_3D0.
-    Unk_Ptr<MenuNode> sortButton;  // EVIDENCE: the order's button (key 0x1f4, sprites 0x9c..0x9e). Was unk_3D4.
-    Unk_Ptr<MenuNode> filterButton;  // EVIDENCE: the environment filter's button (key 0x1f6, sprites 0x95..0x98). Was unk_3D8.
+    Ptr<TextNode> nameText;  // EVIDENCE: the chosen track's name (showItemDetails). Was unk_3C4.
+    Ptr<TextNode> environmentText;  // EVIDENCE: its environment and mode ("%s >> %s"). Was unk_3C8.
+    Ptr<TextNode> dateText;  // EVIDENCE: its date ("LoadChallengeLastUpdate"). Was unk_3CC.
+    Ptr<TextNode> blocksText;  // EVIDENCE: its blocks ("LoadChallengeBlocks"). Was unk_3D0.
+    Ptr<MenuNode> sortButton;  // EVIDENCE: the order's button (key 0x1f4, sprites 0x9c..0x9e). Was unk_3D4.
+    Ptr<MenuNode> filterButton;  // EVIDENCE: the environment filter's button (key 0x1f6, sprites 0x95..0x98). Was unk_3D8.
 
     FrontEndSavedTrackScreen(u32 index_);
     virtual ~FrontEndSavedTrackScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void onOtherResult(s32 result);
     virtual void onSelectionChanged(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
@@ -274,7 +274,7 @@ struct ShopListScreen : FrontEndMenuScreen {
     ShopListScreen(u32 index_);
     ~ShopListScreen() {}
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     // Inline: their ARM copies are 0x02117ff0 and 0x02117ffc, in the class's own object (src/unk_ov003_02117fd0.cpp,
     // which defines UNK_OV003_02118444_INLINES).
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.

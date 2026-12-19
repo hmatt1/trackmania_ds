@@ -37,7 +37,7 @@ struct SaveGhostScreen : SavedTrackScreen {
     virtual ~SaveGhostScreen() {}
     virtual void enter(int prevState);
     virtual BOOL onItemChosen(u32 itemIndex);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual s32 blankSlotEntry();
 };
 
@@ -80,7 +80,7 @@ BOOL SaveGhostScreen::onItemChosen(u32 itemIndex) {
     return 1;
 }
 
-void SaveGhostScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void SaveGhostScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     SavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataSaveGhostTitle"));
 }

@@ -42,7 +42,7 @@ struct EditorMenuScreen : FrontEndMenuScreen {
     // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~EditorMenuScreen() {}
     virtual void enter(int prevState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EditorTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
@@ -71,7 +71,7 @@ void EditorMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayou
     menuStateSetTrack(menuState, -1);
 }
 
-void EditorMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void EditorMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "EditorMenuTitle"));
 }

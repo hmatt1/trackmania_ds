@@ -49,8 +49,8 @@ MenuNode* makeBButton(UiSpriteTable* self, int kind);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
 void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
 char keyboardGetChar(OnScreenKeyboard* self, s32 key);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 }
 
@@ -67,7 +67,7 @@ static Unk_Vec2 fileNameEntryTextPos(0x80000, 0x92000);
 //   OnScreenKeyboard types up to 10 characters; the save screen (src/unk_020ca6cc.cpp) sets the old name with setName
 //   and hands getName to editorUiSetTrackName. Was Unk_020cb834.
 struct FileNameEntryScreen : MenuScreen {
-    Unk_Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_B4.
+    Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_B4.
     s32 unk_B8;
     s32 unk_BC;
     u8 nameBuf[11];  // EVIDENCE: the name typed ('_' for the free places; setName/getName). Was unk_C0.
@@ -76,7 +76,7 @@ struct FileNameEntryScreen : MenuScreen {
     s32 maxChars;       // EVIDENCE: the most characters (10); the keyboard is locked at it. Was unk_DC.
     u8 cancelled;  // EVIDENCE: set when the entry is left with key 1001 (the old name put back), clear on accept. Was unk_E0.
     u8 allowOldName;  // EVIDENCE: while set, the old name is accepted though a saved track has it (onItemChosen). Was unk_E1.
-    Unk_Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_E4.
+    Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_E4.
 
     FileNameEntryScreen();
     virtual ~FileNameEntryScreen();
@@ -89,7 +89,7 @@ struct FileNameEntryScreen : MenuScreen {
     virtual const char* bottomScreenBackground() { return "Editor/screen/NameEntryBottomBG"; }
     virtual const char* bottomScreenPalette() { return "Editor/screen/Help_All"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 
     static u8 wasNameCancelled();
     static char* getName();
@@ -99,7 +99,7 @@ struct FileNameEntryScreen : MenuScreen {
 
 #include <nitro/codereset.h>
 
-Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
+Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 inline FileNameEntryScreen* func_020cb834_get() {
     return (FileNameEntryScreen*)stateMachine->getState(0x74);
@@ -124,15 +124,15 @@ void FileNameEntryScreen::enter(int prevState) {
 
 #include <nitro/code32.h>
 // REVISIT: 0x020cb6e4, the counted pointer to a node from the keyboard's: the ARM copy of what 0x0208f868 is in
-// Thumb (Unk_ptrFrom in src/unk_0208a960.h). Its real form and owner are not known; src/unk_020d2f14.cpp calls it.
-// EVIDENCE: Unk_Ptr<MenuNode>(keyboard) for the OnScreenKeyboard, as toNodePtr; the name entry screens add it with it.
+// Thumb (PtrFrom in src/unk_0208a960.h). Its real form and owner are not known; src/unk_020d2f14.cpp calls it.
+// EVIDENCE: Ptr<MenuNode>(keyboard) for the OnScreenKeyboard, as toNodePtr; the name entry screens add it with it.
 //   Was func_020cb6e4.
-Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard) {
-    return Unk_Ptr<MenuNode>(keyboard);
+Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard) {
+    return Ptr<MenuNode>(keyboard);
 }
 #include <nitro/codereset.h>
 
-void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void FileNameEntryScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     OnScreenKeyboard* keys;
     TextNode* text;
     UiFactory* uiFactory_ = uiFactory;

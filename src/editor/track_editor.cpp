@@ -2339,7 +2339,7 @@ void TrackEditor::saveTrack(s32 slot, BOOL showSaveScreen) {
     RaceSetup* list = raceSetup;
     TrackInfo* rec = &raceTrack->trackInfo;
     rec->stampDate();
-    rec->environment = (Unk_02093828_04)list->environment;
+    rec->environment = (TrackEnvironment)list->environment;
     rec->timeOfDay = list->timeOfDay;
     // REVISIT: the ROM reads the profile table, then makes the destination, then indexes the table; the loop is the
     // stand-in that orders it (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").

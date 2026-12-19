@@ -29,8 +29,9 @@ struct LuaChunkView {
 // NOTE: deleted by LuaScript::close; no kept code adds them (overlay 2's calls 0x0211e7ec/0x0211e830 to this list
 //   type's copies are TrackObjectSetup's own std::list<MovableObjectList*>: every pointer list shares
 //   __list_deleter<const void*>), so the type and the list keep their placeholders.
-struct Unk_02060598_Item {
-    virtual ~Unk_02060598_Item();
+// Was Unk_02060598_Item.
+struct LuaScriptItem {
+    virtual ~LuaScriptItem();
 };
 
 // EVIDENCE: one Lua state per loaded script. The constructor (0x02053bd0) calls lua_open, luaopen_base,
@@ -43,7 +44,7 @@ struct LuaScript : RefCounted {
     u8 ownsState;   // EVIDENCE: set to 1 by the constructor; close calls lua_close(L) only if it is set. Was unk_0C.
     u32 unk_10;
     u8 unk_14;
-    std::list<Unk_02060598_Item*> unk_18;
+    std::list<LuaScriptItem*> unk_18;
 
     LuaScript();
     virtual ~LuaScript();
@@ -52,8 +53,8 @@ struct LuaScript : RefCounted {
     BOOL run(LuaChunkView* chunk);
     void close();
     // Adds an object to unk_18 / takes it off (src/unk_02053a68.cpp: the link drops both).
-    void addItem(Unk_02060598_Item* item);
-    void removeItem(Unk_02060598_Item* item);
+    void addItem(LuaScriptItem* item);
+    void removeItem(LuaScriptItem* item);
 };
 
 #endif

@@ -45,7 +45,7 @@ struct ShareHostScreen : FrontEndSavedTrackScreen {
     virtual ~ShareHostScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/NetworkTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
     virtual int vf27();
@@ -88,7 +88,7 @@ void ShareHostScreen::leave(int nextState) {
     FrontEndSavedTrackScreen::leave(nextState);
 }
 
-void ShareHostScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShareHostScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndSavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareHostTitle"));
 }

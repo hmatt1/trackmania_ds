@@ -77,7 +77,7 @@ struct ShopInsufficientFundsScreen : FrontEndScreen {
     ~ShopInsufficientFundsScreen();
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground();
 };
 
@@ -100,7 +100,7 @@ void ShopInsufficientFundsScreen::enter(int prevState) {
 
 void ShopInsufficientFundsScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> bottom = getItemMenu();
+    Ptr<Menu> bottom = getItemMenu();
     s32 key = bottom->update();
     if ((u32)(key - 1000) <= 1001 - 1000) {
         goTo(prevScreen, 0, 0, 0, 1);
@@ -123,7 +123,7 @@ void ShopInsufficientFundsScreen::updateScreen(int frames) {
     }
 }
 
-void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShopInsufficientFundsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndScreen::makeMenus(titleMenu_, itemMenu_);
     const char* title;
     switch (menuStateGetEnvironment(menuState)) {

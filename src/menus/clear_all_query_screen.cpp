@@ -39,7 +39,7 @@ struct ClearAllQueryScreen : MenuScreen {
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* topScreenCells();
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 // REVISIT: the string comes from an inline function, as in src/unk_020c5718.cpp (named for this file, so that the
@@ -55,7 +55,7 @@ void ClearAllQueryScreen::update(int frames) {
     MenuScreen::update(frames);
 }
 
-void ClearAllQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ClearAllQueryScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     itemMenu_.ptr->addNode(makeTextByName(uiFactory, "QueryClearAll", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }

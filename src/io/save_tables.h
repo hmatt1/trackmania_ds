@@ -219,7 +219,8 @@ struct SaveTable {
 // (0x020c06c4, src/unk_020bdbf0.cpp) it drops only the copies of bytes 0..3, which an enum at 4 gives and s32 does
 // not (docs/2026-12-07_object_020bdbf0_notes.md, 0x020c06c4).
 // REVISIT: no enumerator's name is known, so the values stay numbers and assignments from numbers cast.
-enum Unk_02093828_04 { Unk_02093828_04_0 };
+// Was Unk_02093828_04.
+enum TrackEnvironment { TrackEnvironment_None = 0 };
 
 // Its functions are at 0x020935fc..0x02093890 (draft: docs/drafts/unk_020935ac.cpp.txt).
 // EVIDENCE: a track's header: trackLoaderLoadTrack (ov002 0x0212a9d8) fills it from the track script's "Track"
@@ -246,7 +247,7 @@ struct TrackInfo {
     u8 isPlatform;
     u8 authorRetries;  // EVIDENCE: the retries of the editor's platform test drive (setAuthorRetries); 0xff none. Was unk_02.
     u8 pieceCount;  // EVIDENCE: trackLoaderPack counts the grid's pieces into it and writes that many. Was unk_03.
-    Unk_02093828_04 environment;  // EVIDENCE: the "Environment" key; copied to RaceSetup::environment by 0x0204037c and 0x020404ac. Was unk_04.
+    TrackEnvironment environment;  // EVIDENCE: the "Environment" key; copied to RaceSetup::environment by 0x0204037c and 0x020404ac. Was unk_04.
     s32 timeOfDay;  // EVIDENCE: the "TimeOfDay" key; copied to RaceSetup::timeOfDay. Was unk_08.
     // EVIDENCE: TrackSettingsScreen's "DifficultyType" choice (DifficultyPractice..DifficultyExtreme) sets and shows
     //   it; setup gives 2. Was unk_0C.

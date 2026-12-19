@@ -137,12 +137,13 @@ inline void NameTableStorage::reserve(u32 count_) {
 template <class T>
 struct NameTable {
     // Per tag (each tag's getInstance copy in src/unk_0203df5c.cpp calls its own copies of their constructors).
-    // NOTE: Unk_02006a70 is set as NormalizeOptions is (0, 1, 0x5c) but nothing reads it; kept as a placeholder.
-    struct Unk_02006a70 {
+    // NOTE: NormalizeOptionsPlaceholder has the same defaults as NormalizeOptions (0, 1, 0x5c) but nothing reads it; kept as a placeholder.
+    // Was Unk_02006a70.
+    struct NormalizeOptionsPlaceholder {
         u8 unk_00;
         u8 unk_01;
         u8 unk_02;
-        Unk_02006a70() {
+        NormalizeOptionsPlaceholder() {
             unk_00 = 0;
             unk_01 = 1;
             unk_02 = 0x5c;
@@ -162,7 +163,7 @@ struct NameTable {
         }
     };
 
-    Unk_02006a70 unk_00;
+    NormalizeOptionsPlaceholder unk_00;
     NameTableStorage storage;  // EVIDENCE: its entries (NameTableStorage). Was unk_04.
     NormalizeOptions options;  // EVIDENCE: normalize's settings. Was unk_3C.
 
@@ -192,7 +193,7 @@ template <class T>
 NameTable<T>* NameTable<T>::s_instance;
 
 // EVIDENCE: a counted id of a name in NameTable<T>: made from a string (normalize, then find or add), compared by
-//   id; c_str gives the name back. Was Unk_020069b8_T.
+//   id; c_str gives the name back. Was Unk_020069b8_T (now VehicleNameId for GeneralNames).
 template <class T>
 struct NameId {
     typedef NameTable<T> M;
@@ -248,9 +249,9 @@ struct XmlNames;
 // EVIDENCE: the names of Layers: Layer's constructor takes one ("savescreen", src/unk_0209763c.cpp; "" for the two
 //   GraphicsManager layers, src/unk_0203df5c.cpp). Was Unk_020f35f8.
 struct LayerNames;
-// NOTE: Unk_020f35fc names cameras ("follow", "bonnet", ..., src/unk_020a6b5c.cpp) and others (src/unk_020df9c0.h,
-//   src/unk_0205d438.h). Kept: more than one kind.
-struct Unk_020f35fc;
+// EVIDENCE: names cameras ("follow", "bonnet", ..., src/unk_020a6b5c.cpp) and collision triggers
+// (src/unk_020df9c0.h, src/unk_0205d438.h). Was Unk_020f35fc.
+struct CameraNames;
 // EVIDENCE: the names of the 2D map tables MapPaletteTable, MapScreenTable and MapCharTable, whose loaders read
 //   "graphics/2dmaps/<region>/<name>" .nclr, .nsc and .ncgr (src/unk_02070d3c.cpp, unk_0207139c.cpp,
 //   unk_0207185c.cpp). Was Unk_020f3600.
@@ -269,8 +270,8 @@ struct SoundNames;
 //   (src/unk_02079684.cpp, unk_02079b60.cpp, unk_02079e90.cpp, unk_0207a1a4.cpp). Was Unk_020f3610.
 struct SpriteNames;
 
-typedef NameTable<GeneralNames> Unk_020069f8;
-typedef NameId<GeneralNames> Unk_020069b8;
+typedef NameTable<GeneralNames> GeneralNameTable;
+typedef NameId<GeneralNames> VehicleNameId;
 // EVIDENCE: a script's name (NameId<ScriptNames>): the key of ScriptTable, e.g. "config/vehicles"
 //   (src/unk_020a863c.cpp). Was Unk_02044310.
 typedef NameId<ScriptNames> ScriptName;

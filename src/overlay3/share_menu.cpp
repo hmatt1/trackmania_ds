@@ -27,8 +27,8 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // menuState's functions (overlay 3, ARM)
 s32 menuStateGetMainMenuItem(MenuState* self);
@@ -49,7 +49,7 @@ struct ShareMenuScreen : FrontEndMenuScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
@@ -100,10 +100,10 @@ BOOL ShareMenuScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-void ShareMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShareMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     // REVISIT: as in src/unk_ov003_02104afc.cpp (the title kept in a counted pointer, passed through toNodePtr).
-    Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "ButtonShare"));
+    Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "ButtonShare"));
     titleMenu_.ptr->addNode(toNodePtr(title.ptr));
 }
 

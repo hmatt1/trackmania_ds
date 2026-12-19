@@ -28,8 +28,8 @@ extern UiSpriteTable* uiSpriteTable;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetSoundMode(Profile* self, s32 soundMode);
 
 // NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
@@ -37,8 +37,8 @@ void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp); NOTE: its real form, see the
-// REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
+// REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -46,15 +46,15 @@ Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 //   title "AudioMenuTitle", "SoundModePrefix" ("SoundModeStereo"/"Surround"/"Headphones"). Was Unk_ov003_0210abd0.
 struct SoundOptionsScreen : FrontEndScreen {
     u8 confirmed;  // EVIDENCE: set on 1000 (cleared on 1001); leave then writes the choice to the profile (profileSetSoundMode). Was unk_58.
-    Unk_Ptr<ChoiceNode> soundModeChoice;  // EVIDENCE: the choice node "SoundModePrefix": "SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones" (profile soundMode). Was unk_5C.
+    Ptr<ChoiceNode> soundModeChoice;  // EVIDENCE: the choice node "SoundModePrefix": "SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones" (profile soundMode). Was unk_5C.
 
     SoundOptionsScreen();
     virtual ~SoundOptionsScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
@@ -111,8 +111,8 @@ void SoundOptionsScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void SoundOptionsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "AudioMenuTitle");
+void SoundOptionsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
+    Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "AudioMenuTitle");
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     soundModeChoice = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 4, 2, 0, FX32_CONST(128));
     soundModeChoice->setLabelByName("SoundModePrefix");
@@ -124,7 +124,7 @@ void SoundOptionsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
-void SoundOptionsScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void SoundOptionsScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     soundModeChoice = (ChoiceNode*)0;
 }
 

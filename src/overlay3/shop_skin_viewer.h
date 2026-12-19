@@ -27,8 +27,8 @@ struct ShopSkinListScreen : ShopListScreen {
     RefPtr<Visual3d> model;  // EVIDENCE: the skin's Visual3d (loadSkinModel makes it, adds it to layer). Was unk_F4.
     RefPtr<Layer> layer;  // EVIDENCE: application->getLayer(0), which the model is added to / removed from. Was unk_F8.
     std::string modelPath;  // EVIDENCE: loadSkinModel's "cars/%s/%d/lod%dshop" path. Was unk_FC.
-    std::vector<Unk_020069b8> carNames;  // EVIDENCE: enter pushes raceSetupGetEnvironmentName(raceSetup, 0..2); onSelectionChanged passes carNames[car]. Was unk_108.
-    Unk_020069b8 requestedCar;  // EVIDENCE: the name the request stores; updateSkinView loads it (loadSkinModel's name). Was unk_114.
+    std::vector<VehicleNameId> carNames;  // EVIDENCE: enter pushes raceSetupGetEnvironmentName(raceSetup, 0..2); onSelectionChanged passes carNames[car]. Was unk_108.
+    VehicleNameId requestedCar;  // EVIDENCE: the name the request stores; updateSkinView loads it (loadSkinModel's name). Was unk_114.
     s32 requestedLod;  // EVIDENCE: the lod the request stores (loadSkinModel's lod; 0 from enter). Was unk_118.
     // EVIDENCE: the car of the skin model updateSkinView last loaded (set to car after loadSkinModel); 2 from enter;
     //   nothing here reads it. Workbench session 20261217-143041 f12557 enter 2, f12627 updateSkinView 0 (Stadium
@@ -48,7 +48,7 @@ struct ShopSkinListScreen : ShopListScreen {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     // Inline (no backgrounds' names): their copies are overlay 3's 0x021189f8 and 0x02118a00, in the object of the
     // derived lists (0x021189d4), which the link keeps; this unit's copies are dropped.
     virtual const char* topScreenBackground() { return 0; }
@@ -56,7 +56,7 @@ struct ShopSkinListScreen : ShopListScreen {
     virtual void onSelectionChanged(int itemIndex);
 
     void updateSkinView();
-    void loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin_);
+    void loadSkinModel(VehicleNameId& name, s32 lod, s32 skin_);
 };
 
 #endif

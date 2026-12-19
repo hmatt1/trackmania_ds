@@ -65,7 +65,7 @@ static inline ProfileProgress* Unk_ov003_02117fd0_coins() {
 
 ShopListScreen::ShopListScreen(u32 index_) : FrontEndMenuScreen(index_) {}
 
-void ShopListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShopListScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     itemMenu_.ptr->addNode(makeLButton(uiSpriteTable_, 0));

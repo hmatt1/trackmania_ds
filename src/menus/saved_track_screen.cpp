@@ -28,8 +28,8 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 u32 layerGetVisualCount(Layer* self);
 RefPtr<Visual>* layerGetVisuals(Layer* self);
@@ -145,7 +145,7 @@ BOOL SavedTrackScreen::onItemChosen(u32 itemIndex) {
     return 1;
 }
 
-void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void SavedTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* uiFactory_ = uiFactory;
     sortButton = makeSilentButton(uiFactory_, 0x9c, 0x1f4, 0, savedTrackSortButtonPos);
@@ -343,9 +343,9 @@ void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
         addEntry(items, 0, i);
     }
     // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
-    Unk_020c846c_Vec& itemList = *(Unk_020c846c_Vec*)items;
-    Unk_020c846c_Vec::iterator first = itemList.begin();
-    Unk_020c846c_Vec::reverse_iterator last = itemList.rend();
+    MenuItemVec& itemList = *(MenuItemVec*)items;
+    MenuItemVec::iterator first = itemList.begin();
+    MenuItemVec::reverse_iterator last = itemList.rend();
     if (hasBlankSlot != 0) {
         first = itemList.begin() + 1;
         last = itemList.rend() - 1;

@@ -41,8 +41,8 @@ MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void frontEndCyclePalette(FrontEndScreen* self);
 void menuStateSetRaceMode(MenuState* self, s32 raceMode);
@@ -88,16 +88,16 @@ struct NetworkLobbyScreen : FrontEndScreen {
     s32 step;  // EVIDENCE: updateScreen's switch: 2 hosting, 3 choosing a game, 4 connecting, 5 waiting for the start, 6..8 starting. Was unk_58.
     s32 lobbyMode;  // EVIDENCE: set by the menus before 0x35: 1 join ("JoinGameTitle", startJoin), 2 create (startHost), 3 single card play (startHost with Download Play). Was unk_5C.
     u8 hostName[0x40];  // EVIDENCE: the chosen parent's name (getParentName), shown in hostNameText. Was unk_60.
-    Unk_Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17); shown when the host can start or a game is selected. Was unk_A0.
-    Unk_Ptr<MenuNode> bButton;  // EVIDENCE: makeBButton (0x19). Was unk_A4.
-    Unk_Ptr<MenuNode> gameButtons[4];  // EVIDENCE: the found games' rows (ids 0..3, updateGameList). Was unk_A8.
-    Unk_Ptr<MenuNode> unk_B8[4];  // NOTE: only reset by freeMenus; nothing makes or reads them; never changed in the R4 lobby sessions (20261217-180351..182354).
-    Unk_Ptr<TextNode> gameNameTexts[4];  // EVIDENCE: each row's parent name (updateGameList). Was unk_C8.
-    Unk_Ptr<TextNode> playerNameTexts[4];  // EVIDENCE: the host's list of players (the profile name first, updatePlayerNames). Was unk_D8.
-    Unk_Ptr<TextNode> waitText;  // EVIDENCE: "NetWaitPlayers", then "NetWaitConnect" / "NetWaitStart". Was unk_E8.
-    Unk_Ptr<TextNode> chooseGameText;  // EVIDENCE: "NetChooseGame", shown while games are found. Was unk_EC.
-    Unk_Ptr<TextNode> waitChooseText;  // EVIDENCE: "NetWaitChoose", shown while no game is found. Was unk_F0.
-    Unk_Ptr<TextNode> hostNameText;  // EVIDENCE: shows hostName while connecting/waiting. Was unk_F4.
+    Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17); shown when the host can start or a game is selected. Was unk_A0.
+    Ptr<MenuNode> bButton;  // EVIDENCE: makeBButton (0x19). Was unk_A4.
+    Ptr<MenuNode> gameButtons[4];  // EVIDENCE: the found games' rows (ids 0..3, updateGameList). Was unk_A8.
+    Ptr<MenuNode> unk_B8[4];  // NOTE: only reset by freeMenus; nothing makes or reads them; never changed in the R4 lobby sessions (20261217-180351..182354).
+    Ptr<TextNode> gameNameTexts[4];  // EVIDENCE: each row's parent name (updateGameList). Was unk_C8.
+    Ptr<TextNode> playerNameTexts[4];  // EVIDENCE: the host's list of players (the profile name first, updatePlayerNames). Was unk_D8.
+    Ptr<TextNode> waitText;  // EVIDENCE: "NetWaitPlayers", then "NetWaitConnect" / "NetWaitStart". Was unk_E8.
+    Ptr<TextNode> chooseGameText;  // EVIDENCE: "NetChooseGame", shown while games are found. Was unk_EC.
+    Ptr<TextNode> waitChooseText;  // EVIDENCE: "NetWaitChoose", shown while no game is found. Was unk_F0.
+    Ptr<TextNode> hostNameText;  // EVIDENCE: shows hostName while connecting/waiting. Was unk_F4.
     u32 playerInfoMask;  // EVIDENCE: a bit per player whose message 3 (name, car) arrived; the host starts when it covers getPlayerMask. Was unk_F8.
     s32 choice;  // EVIDENCE: the bottom menu's result (1000 A, 1001 B, a row's id), -1 when taken. Was unk_FC.
     s32 unk_100;  // NOTE: only cleared (constructor, enter); nothing reads it; no other change in the R4 lobby sessions.
@@ -115,8 +115,8 @@ struct NetworkLobbyScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -154,7 +154,7 @@ NetworkLobbyScreen::NetworkLobbyScreen()
 
 static inline UiFactory* Unk_020ffc08_get() { return uiFactory; }
 
-void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NetworkLobbyScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory& factory = *Unk_020ffc08_get();
     linkIconAlways = 1;
     linkIconVisible = 1;
@@ -209,7 +209,7 @@ void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     itemMenu_->addNode(bButton);
 }
 
-void NetworkLobbyScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NetworkLobbyScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     aButton = (MenuNode*)0;
     bButton = (MenuNode*)0;
     waitText = (TextNode*)0;
@@ -274,7 +274,7 @@ void NetworkLobbyScreen::leave(int nextState) {
 }
 
 static inline s32 get_cur_id(Menu* tree) {
-    Unk_020ba574_Ptr<MenuNode> n = tree->getSelectedNode();
+    MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
 

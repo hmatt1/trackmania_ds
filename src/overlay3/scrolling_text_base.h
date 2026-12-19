@@ -32,23 +32,23 @@ struct ScrollingTextScreen : FrontEndScreen {
     fx32 scrollY;
     // EVIDENCE: the graphics manager's getDisplayMode before enter set mode 4; leave puts it back (-1: none). Was unk_60.
     s32 prevDisplayMode;
-    Unk_Ptr<MenuNode> upArrow;  // EVIDENCE: makeMenus' button node 1008 (onArrowUp), if showsArrows. Was unk_64.
-    Unk_Ptr<MenuNode> downArrow;  // EVIDENCE: the button node 1009 (onArrowDown). Was unk_68.
+    Ptr<MenuNode> upArrow;  // EVIDENCE: makeMenus' button node 1008 (onArrowUp), if showsArrows. Was unk_64.
+    Ptr<MenuNode> downArrow;  // EVIDENCE: the button node 1009 (onArrowDown). Was unk_68.
     RefPtr<Visual2dMap> overlayMap;  // EVIDENCE: the Visual2dMap of overlayBackground() on BG layer 2. Was unk_6C.
     RefPtr<Visual2dMap> topMap;  // EVIDENCE: the Visual2dMap of topBackground() on BG layer 3. Was unk_70.
     RefPtr<Visual2dMap> bottomMap;  // EVIDENCE: the Visual2dMap of bottomBackground() on BG layer 7. Was unk_74.
     // EVIDENCE: the texts makeTexts makes; updateScreen adds those scrolled into view to textTree. Was unk_78.
-    std::vector<Unk_0208e034_Link> textNodes;
-    Unk_Ptr<Menu> textTree;  // EVIDENCE: the tree of the texts in view (makeTextTree; scrollTo). Was unk_84.
+    std::vector<MenuNodeLink> textNodes;
+    Ptr<Menu> textTree;  // EVIDENCE: the tree of the texts in view (makeTextTree; scrollTo). Was unk_84.
 
     ScrollingTextScreen(u32 index_);
     ~ScrollingTextScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void makeTexts(std::vector<Unk_0208e034_Link>* texts) = 0;  // makes the texts
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void makeTexts(std::vector<MenuNodeLink>* texts) = 0;  // makes the texts
     virtual BOOL showsArrows() { return FALSE; }                         // the arrows are shown
     virtual s32 backScreen() = 0;                                       // the state to go back to (node 1001, vf7)
     virtual const char* overlayBackground() = 0;                               // the backgrounds' names

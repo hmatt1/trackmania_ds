@@ -52,7 +52,7 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
     virtual ~ShopEnvironmentSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
@@ -78,7 +78,7 @@ void ShopEnvironmentSelectScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShopEnvironmentSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
 }

@@ -148,7 +148,7 @@ extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const ch
             u32 piece = (u32)new TrackPiece(id, &pos, rot);
             out->push_back(piece);
         } else if (strncmp(typeStr, "Environment", 10) == 0) {
-            rec->environment = (Unk_02093828_04)(entry.getNumber(1) >> 12);
+            rec->environment = (TrackEnvironment)(entry.getNumber(1) >> 12);
         } else if (strncmp(typeStr, "TimeOfDay", 8) == 0) {
             rec->timeOfDay = entry.getNumber(1) >> 12;
         } else if (strncmp(typeStr, "AuthorTime", 8) == 0) {
@@ -317,7 +317,7 @@ extern "C" void trackLoaderUnpackInfo(TrackLoader* self, TrackInfo* rec, const u
     rec->lapCount = (u8)self->readBits(buf, 8);
     rec->isPlatform = (u8)self->readBits(buf, 1);
     rec->authorRetries = (u8)self->readBits(buf, 8);
-    rec->environment = (Unk_02093828_04)self->readBits(buf, 2);
+    rec->environment = (TrackEnvironment)self->readBits(buf, 2);
     rec->timeOfDay = (s32)self->readBits(buf, 2);
     rec->difficulty = (s32)self->readBits(buf, 4);
     rec->year = self->readBits(buf, 7);

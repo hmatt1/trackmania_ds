@@ -44,8 +44,8 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
 void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_);
 char keyboardGetChar(OnScreenKeyboard* self, s32 key);
@@ -60,7 +60,7 @@ void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 }
 // 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.
-Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
+Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 // ---- the unit ----
 
@@ -75,7 +75,7 @@ static Unk_Vec2 shareNameEntryTextPos(0x80000, 0x92000);
 //   ReceiveTrackScreen sets the track's name (setEnteredName) and comes here when a saved track already has it;
 //   enter is refused while a saved track has the name typed ("NameEntryDuplicateErrorTitle"). Was Unk_020d3744.
 struct ShareNameEntryScreen : FrontEndScreen {
-    Unk_Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
+    Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
     s32 returnState;  // EVIDENCE: the state the screen came from (enter's arg), gone back to when the name is accepted. Was unk_5C.
     s32 unk_60;
     u8 nameBuf[11];  // EVIDENCE: the name typed ('_' for the free places; setEnteredName/getEnteredName). Was unk_64.
@@ -84,14 +84,14 @@ struct ShareNameEntryScreen : FrontEndScreen {
     s32 maxChars;  // EVIDENCE: the most characters (10); the keyboard is locked at it. Was unk_80.
     u8 rejected;  // EVIDENCE: set when checkName refuses a duplicate name, cleared when one is accepted. Was unk_84.
     u8 unk_85;
-    Unk_Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_88.
+    Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_88.
 
     ShareNameEntryScreen();
     virtual ~ShareNameEntryScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -129,7 +129,7 @@ void ShareNameEntryScreen::enter(int prevState) {
     }
 }
 
-void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShareNameEntryScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory* uiFactory_ = uiFactory;
     copyString((char*)oldName, (char*)nameBuf);
     u32 len = stringLength((char*)nameBuf);
@@ -143,7 +143,7 @@ void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
         one = TRUE;
     }
     if (!one) {
-        Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "NetShareEntryTitle");
+        Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "NetShareEntryTitle");
         titleMenu_.ptr->addNode(toNodePtr(title.get()));
     }
     keyboard = makeKeyboard(uiSpriteTable, 0);

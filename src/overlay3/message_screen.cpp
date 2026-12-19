@@ -33,8 +33,8 @@ MenuNode* makeFittedText(UiSpriteTable* self, const char* text_);
 MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
@@ -62,7 +62,7 @@ struct MessageScreen : FrontEndScreen {
     virtual ~MessageScreen() {}
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankButtonBG"; }
 };
 
@@ -98,7 +98,7 @@ void MessageScreen::leave(int nextState) {
 
 void MessageScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> bottom = getItemMenu();
+    Ptr<Menu> bottom = getItemMenu();
     s32 key = bottom->update();
     if ((u32)(key - 1000) <= 1) {
         s32 next = exitScreen;
@@ -110,11 +110,11 @@ void MessageScreen::updateScreen(int frames) {
     }
 }
 
-void MessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void MessageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     UiFactory* fonts = uiFactory;
     if (showTitle) {
-        Unk_Ptr<MenuNode> title = makeFittedText(uiSpriteTable_, titleText);
+        Ptr<MenuNode> title = makeFittedText(uiSpriteTable_, titleText);
         if (textAlone && showText) {
             titleMenu_.ptr->addNode(makeText(uiFactory, text, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
         } else if (showText) {

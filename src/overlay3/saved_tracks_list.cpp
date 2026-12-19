@@ -36,8 +36,8 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 
 // Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
@@ -108,7 +108,7 @@ void FrontEndSavedTrackScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void FrontEndSavedTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* uiFactory_ = uiFactory;
     sortButton = makeSilentButton(uiFactory_, 0x9c, 0x1f4, 0, frontEndSavedTrackSortButtonPos);

@@ -33,8 +33,8 @@ s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 Unk_Vec2 hudTimerGetSize(int small);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -51,7 +51,7 @@ void TargetPanel::create(int mode) {
     UiFactory* fonts = uiFactory;
     RefPtr<Layer> unused = application->getLayer(0);
     bool second = mode == 1;
-    Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
+    Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
     Unk_Vec2 size = hudTimerGetSize(1);
     fx32 x = 0x80000 - size.x / 2;
     targetLabel = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);

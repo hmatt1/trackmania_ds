@@ -179,7 +179,7 @@ void ShopBlockListScreen::update(int frames) {
     updateBlockModel();
 }
 
-void ShopBlockListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShopBlockListScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     ShopListScreen::makeMenus(titleMenu_, itemMenu_);
     layout.backFade = 2;
 }

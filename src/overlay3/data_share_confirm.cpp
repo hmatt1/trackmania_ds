@@ -32,7 +32,7 @@ DataShareConfirmScreen::DataShareConfirmScreen() : FrontEndMenuScreen(0x49) {}
 
 DataShareConfirmScreen::~DataShareConfirmScreen() {}
 
-void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void DataShareConfirmScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* fonts = uiFactory;
     char msg[255];

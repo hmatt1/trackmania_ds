@@ -90,10 +90,10 @@ struct HudMessages {
     u8 created;         // EVIDENCE: set at the end of create. Was unk_01.
     s32 framesLeft;     // EVIDENCE: showMessage's frames; update clears the texts when it reaches 0. Was unk_04.
     u8 unk_08;          // NOTE: showMessage's flag; nothing here reads it.
-    Unk_Ptr<TextNode> mainText;  // EVIDENCE: the text showMessage sets. Was unk_0C.
+    Ptr<TextNode> mainText;  // EVIDENCE: the text showMessage sets. Was unk_0C.
     // NOTE: two more texts in font 3, the second 2 pixels right and down at depth 1 (a shadow?); only cleared here.
-    Unk_Ptr<TextNode> unk_10;
-    Unk_Ptr<TextNode> unk_14;
+    Ptr<TextNode> unk_10;
+    Ptr<TextNode> unk_14;
 
     HudMessages();
     ~HudMessages();
@@ -112,9 +112,9 @@ struct HudMessages {
 struct TargetPanel {
     u8 shown;           // EVIDENCE: set by setShown. Was unk_00.
     u8 created;         // EVIDENCE: set at the end of create. Was unk_01.
-    Unk_Ptr<TextNode> targetLabel;  // EVIDENCE: "TargetText". Was unk_04.
+    Ptr<TextNode> targetLabel;  // EVIDENCE: "TargetText". Was unk_04.
     HudTimer targetTime;            // EVIDENCE: under targetLabel; the medal / ghost time to beat. Was unk_08.
-    Unk_Ptr<TextNode> bestLabel;    // EVIDENCE: "BestText". Was unk_5C.
+    Ptr<TextNode> bestLabel;    // EVIDENCE: "BestText". Was unk_5C.
     HudTimer bestTime;              // EVIDENCE: under bestLabel; the saved record (getRaceBestTime ...). Was unk_60.
 
     TargetPanel();
@@ -130,8 +130,8 @@ struct TargetPanel {
 // EVIDENCE: they return RaceHud's topTree (0x6f4) and bottomTree (0x6f8); the parts' create(mode) adds their texts
 //   to the bottom one for mode 1. Were func_020b218c, func_020b21ac.
 extern "C" {
-Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* race);
-Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
+Ptr<Menu> raceHudGetTopTree(RaceHud* race);
+Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
 }
 
 #endif

@@ -89,7 +89,7 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
     ~ShopPurchaseConfirmScreen();
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
@@ -136,7 +136,7 @@ void ShopPurchaseConfirmScreen::updateScreen(int frames) {
     FrontEndMenuScreen::updateScreen(frames);
 }
 
-void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShopPurchaseConfirmScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     const char* title;
     u16 price;

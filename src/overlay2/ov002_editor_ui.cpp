@@ -160,7 +160,7 @@ const char* raceSetupGetDifficultyName(RaceSetup* self);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId);
 // REVISIT: Menu::findNode returns RefPtr<MenuNode> (whose release() caches ptr before refCount--),
-// whereas src/unk_0208a960.h declares it returning Unk_Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
+// whereas src/unk_0208a960.h declares it returning Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
 RefPtr<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
 BOOL editorGridIsFull(EditorGrid* g);
@@ -245,8 +245,8 @@ static inline fx32 Unk_ov002_02101cd0_FX(int v) {
 struct EditorUi {
     TrackEditor* editor;  // EVIDENCE: TrackEditor::enter sets it to `this`; the buttons call its methods. Was unk_000.
     RefPtr<Layer> layer;  // EVIDENCE: the Layer the menus and backgrounds go on. Was unk_004.
-    Unk_Ptr<Menu> touchMenu;  // EVIDENCE: Menu(layer, 0) holding every button; update() gives the button id. Was unk_008.
-    Unk_Ptr<Menu> topMenu;    // EVIDENCE: Menu(layer, 1) holding the help texts and icons. Was unk_00C.
+    Ptr<Menu> touchMenu;  // EVIDENCE: Menu(layer, 0) holding every button; update() gives the button id. Was unk_008.
+    Ptr<Menu> topMenu;    // EVIDENCE: Menu(layer, 1) holding the help texts and icons. Was unk_00C.
     RefPtr<Visual2dMap> bottomBg;  // EVIDENCE: "editor/screen/EditorBottomBG". Was unk_010.
     s32 deleteButtonId;  // EVIDENCE: button id 8 (mode 2, "HelpDeleteTitle"), editorUiShowMode. Was unk_014.
     s32 drawButtonId;    // EVIDENCE: button id 7 (mode 0, "HelpFreedrawTitle"), editorUiShowMode. Was unk_018.
@@ -254,7 +254,7 @@ struct EditorUi {
     s32 undoButtonId;    // EVIDENCE: button id 11 calls editorGridUndo; editorUiEnableUndo. Was unk_020.
     s32 redoButtonId;    // EVIDENCE: button id 12 calls editorGridRedo; editorUiEnableRedo. Was unk_024.
     s32 upButtonId;      // EVIDENCE: button id 6 opens the folder's parent; disabled in the top folder. Was unk_028.
-    Unk_Ptr<MenuNode> zoomSlider;  // EVIDENCE: button id 14, dragged in y; sets TrackEditor::zoom (40..150), then the camera. Was unk_02C.
+    Ptr<MenuNode> zoomSlider;  // EVIDENCE: button id 14, dragged in y; sets TrackEditor::zoom (40..150), then the camera. Was unk_02C.
     u8 sliderHeld;       // EVIDENCE: set on id 14, cleared when the touch ends. Was unk_030.
     u8 unk_031[3];
     s32 sliderGrab;      // EVIDENCE: the slider's y minus the touch's y when grabbed. Was unk_034.
@@ -263,32 +263,32 @@ struct EditorUi {
     u8 pieceMoveButtonsShown;  // EVIDENCE: editorUiShowPieceMoveButtons. Was unk_03D, then cameraButtonsShown.
     u8 unk_03E[2];
     RefPtr<Visual2dMap> topBg;  // EVIDENCE: "editor/screen/ContextSensitiveTopBG". Was unk_040.
-    Unk_Ptr<MenuNode> helpIcons[7];      // EVIDENCE: editorUiSetHelpIcon(idx >= 0). Was unk_044.
+    Ptr<MenuNode> helpIcons[7];      // EVIDENCE: editorUiSetHelpIcon(idx >= 0). Was unk_044.
     TextNode* helpTitle;                 // EVIDENCE: editorUiShowHelp sets "Help...Title". Was unk_060.
-    Unk_Ptr<MenuNode> helpTitleIcon;     // EVIDENCE: editorUiSetHelpIcon(-1). Was unk_064.
+    Ptr<MenuNode> helpTitleIcon;     // EVIDENCE: editorUiSetHelpIcon(-1). Was unk_064.
     TextNode* helpLines[3];              // EVIDENCE: "Help...1".."Help...3". Was unk_068.
     s32 helpId;          // EVIDENCE: the help shown (editorUiShowHelp's argument). Was unk_074.
     s32 helpTimer;       // EVIDENCE: 600 frames, then the camera help (21) again. Was unk_078.
     s32 toolbarTimer;    // EVIDENCE: 600 frames, then editorUiShowToolbar(0). Was unk_07C.
-    Unk_Ptr<MenuNode> meter;  // EVIDENCE: its cell is meterLevel, blinking to 0 when editorGridIsFull. Was unk_080.
+    Ptr<MenuNode> meter;  // EVIDENCE: its cell is meterLevel, blinking to 0 when editorGridIsFull. Was unk_080.
     s32 meterBlinkTimer;      // EVIDENCE: editorUiBlinkMeter (30 frames off, 30 on). Was unk_084.
-    Unk_Ptr<MenuNode> lockIcons[5];  // EVIDENCE: shown over a piece button when isBlockLocked. Was unk_088.
+    Ptr<MenuNode> lockIcons[5];  // EVIDENCE: shown over a piece button when isBlockLocked. Was unk_088.
     TextNode* pieceCountText;  // EVIDENCE: "%d" of EditorGrid::pieceCount (editorUiUpdateMeter). Was unk_09C.
-    Unk_Ptr<MenuNode> pieceMoveButtons[4];  // EVIDENCE: ids 27/28 lift (TrackEditor::liftSelectedPiece), 29/30 turn
+    Ptr<MenuNode> pieceMoveButtons[4];  // EVIDENCE: ids 27/28 lift (TrackEditor::liftSelectedPiece), 29/30 turn
                                             //   (rotatePiece) the selected piece. Was unk_0A0, then cameraButtons.
-    Unk_Ptr<MenuNode> pieceButtons[5];   // EVIDENCE: "Editor/cell/StadiumBlocks".. cells, ids 0..4. Was unk_0B0.
-    Unk_Ptr<MenuNode> folderButtons[5];  // EVIDENCE: "Editor/cell/StadiumFolders".. cells. Was unk_0C4.
-    Unk_Ptr<MenuNode> pieceCursor;       // EVIDENCE: moved to the chosen piece button's x. Was unk_0D8.
-    Unk_Ptr<MenuNode> scrollRightButton; // EVIDENCE: id 32, scroll++. Was unk_0DC.
-    Unk_Ptr<MenuNode> scrollLeftButton;  // EVIDENCE: id 31, scroll--. Was unk_0E0.
+    Ptr<MenuNode> pieceButtons[5];   // EVIDENCE: "Editor/cell/StadiumBlocks".. cells, ids 0..4. Was unk_0B0.
+    Ptr<MenuNode> folderButtons[5];  // EVIDENCE: "Editor/cell/StadiumFolders".. cells. Was unk_0C4.
+    Ptr<MenuNode> pieceCursor;       // EVIDENCE: moved to the chosen piece button's x. Was unk_0D8.
+    Ptr<MenuNode> scrollRightButton; // EVIDENCE: id 32, scroll++. Was unk_0DC.
+    Ptr<MenuNode> scrollLeftButton;  // EVIDENCE: id 31, scroll--. Was unk_0E0.
     s32 toolbarCount;                    // EVIDENCE: the number of toolbarButtons. Was unk_0E4.
-    Unk_Ptr<MenuNode> toolbarButtons[6]; // EVIDENCE: slid in/out by editorUiShowToolbar (ids 20, 16, 17, 13, 5, 35). Was unk_0E8.
-    Unk_Ptr<MenuNode> toolbarTab;        // EVIDENCE: id 35 toggles the toolbar. Was unk_100.
+    Ptr<MenuNode> toolbarButtons[6]; // EVIDENCE: slid in/out by editorUiShowToolbar (ids 20, 16, 17, 13, 5, 35). Was unk_0E8.
+    Ptr<MenuNode> toolbarTab;        // EVIDENCE: id 35 toggles the toolbar. Was unk_100.
     u8 toolbarMoving;    // EVIDENCE: set by editorUiShowToolbar until the buttons stop moving. Was unk_104.
     u8 toolbarShown;     // EVIDENCE: editorUiShowToolbar's argument. Was unk_105.
     u8 unk_106[2];
-    Unk_Ptr<MenuNode> moveUpButton;  // EVIDENCE: button id 33, which calls TrackEditor::moveUp (at piece move button 27's place). Was unk_108.
-    Unk_Ptr<MenuNode> moveDownButton;  // EVIDENCE: button id 34, which calls TrackEditor::moveDown (at button 28's place). Was unk_10C.
+    Ptr<MenuNode> moveUpButton;  // EVIDENCE: button id 33, which calls TrackEditor::moveUp (at piece move button 27's place). Was unk_108.
+    Ptr<MenuNode> moveDownButton;  // EVIDENCE: button id 34, which calls TrackEditor::moveDown (at button 28's place). Was unk_10C.
     u8 moveButtonsShown;  // EVIDENCE: moveUpButton/moveDownButton shown (editorUiShowMoveButtons sets both and it; hidden with it cleared). Was unk_110.
     u8 unk_111[3];
     s32 meterLevel;      // EVIDENCE: max of the piece count (of 126) and the two costs, 0..10. Was unk_114.
@@ -808,11 +808,11 @@ static inline void Unk_ov002_02101cd0_size(MenuNode* self, fx32 w, fx32 h) {
 
 // REVISIT: the buttons' two sound names read through inline getters into references in the loops' bodies: mwcc
 // hoists them out of the loops and spills them after the other locals, as in the ROM.
-static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd1(UiFactory* self) {
+static inline const SoundNameId& Unk_ov002_02101cd0_snd1(UiFactory* self) {
     return self->selectSound;
 }
 
-static inline const Unk_02060e30_Name& Unk_ov002_02101cd0_snd2(UiFactory* self) {
+static inline const SoundNameId& Unk_ov002_02101cd0_snd2(UiFactory* self) {
     return self->moveSound;
 }
 
@@ -849,12 +849,12 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     ui->topBg.ptr->visible = 1;
     ui->layer.ptr->addVisual(ui->topBg.ptr);
     ui->helpTitle = makeText(factory, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
-    ui->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(ui->helpTitle));
+    ui->topMenu.ptr->addNode(Ptr<MenuNode>(ui->helpTitle));
     ui->helpTitleIcon = makeEntryNode(factory, 125, Unk_Vec2(0, 0));
     ui->topMenu.ptr->addNode(ui->helpTitleIcon);
     for (int i = 0; i < 3; i++) {
         ui->helpLines[i] = makeText(factory, "", FX32_CONST(100), FX32_CONST(30), 0, 0, 0, FX32_CONST(252));
-        ui->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(ui->helpLines[i]));
+        ui->topMenu.ptr->addNode(Ptr<MenuNode>(ui->helpLines[i]));
     }
     for (int i = 0; i < 7; i++) {
         ui->helpIcons[i] = makeEntryNode(factory, 125, Unk_Vec2(0, 0));
@@ -864,7 +864,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     ui->meter = makeEntryNode(factory, 117, Unk_Vec2(FX32_CONST(115), FX32_CONST(173)));
     ui->topMenu.ptr->addNode(ui->meter);
     ui->pieceCountText = makeText(factory, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
-    ui->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(ui->pieceCountText));
+    ui->topMenu.ptr->addNode(Ptr<MenuNode>(ui->pieceCountText));
     gfx->setSpritePalette(NameId<SpriteNames>(editorPaletteNames[Unk_ov002_02101cd0_env()]), 0);
     ui->touchMenu = new Menu(_ZN11Application8getLayerEl(application, 0), 0);
     ui->pieceMoveButtons[0] = makeSilentButton(factory, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
@@ -891,8 +891,8 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     graphicsManager->loadSprite(NameId<SpriteNames>(blocks));
     graphicsManager->loadSprite(NameId<SpriteNames>(folders));
     for (int i = 0; i < 5; i++) {
-        const Unk_02060e30_Name& selectSound = Unk_ov002_02101cd0_snd1(factory);
-        const Unk_02060e30_Name& moveSound = Unk_ov002_02101cd0_snd2(factory);
+        const SoundNameId& selectSound = Unk_ov002_02101cd0_snd1(factory);
+        const SoundNameId& moveSound = Unk_ov002_02101cd0_snd2(factory);
         ui->pieceButtons[i] = makeSpriteNode(factory, NameId<SpriteNames>(blocks), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[i]), FX32_CONST(160)));
         ui->pieceButtons[i].ptr->id = i;
@@ -937,7 +937,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
         ui->lockIcons[i].ptr->depth = -2;
         ui->touchMenu.ptr->addNode(ui->lockIcons[i]);
     }
-    Unk_Ptr<MenuNode> n = makeSilentButton(factory, 100, 6, 0, Unk_Vec2(FX32_CONST(1), FX32_CONST(160)));
+    Ptr<MenuNode> n = makeSilentButton(factory, 100, 6, 0, Unk_Vec2(FX32_CONST(1), FX32_CONST(160)));
     ui->upButtonId = n.ptr->id;
     ui->touchMenu.ptr->addNode(n);
     n = makeSilentButton(factory, 108, 11, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(137)));
@@ -1005,8 +1005,8 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     x += 48;
     ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(factory, 107, 35, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
     for (int i = 0; i < ui->toolbarCount; i++) {
-        const Unk_02060e30_Name& selectSound = Unk_ov002_02101cd0_snd1(factory);
-        const Unk_02060e30_Name& moveSound = Unk_ov002_02101cd0_snd2(factory);
+        const SoundNameId& selectSound = Unk_ov002_02101cd0_snd1(factory);
+        const SoundNameId& moveSound = Unk_ov002_02101cd0_snd2(factory);
         ui->toolbarButtons[i].ptr->selectSound = selectSound;
         ui->toolbarButtons[i].ptr->moveSound = moveSound;
         ui->touchMenu.ptr->addNode(ui->toolbarButtons[i]);
@@ -1026,7 +1026,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
                 ui->stockTexts[i] = makeText(factory, buf, Unk_ov002_02101cd0_FX(pieceButtonX[i] + 4), FX32_CONST(174), 1, 0,
                                               0, FX32_CONST(252));
                 ui->stockTexts[i]->depth = -2;
-                ui->touchMenu.ptr->addNode(Unk_Ptr<MenuNode>(ui->stockTexts[i]));
+                ui->touchMenu.ptr->addNode(Ptr<MenuNode>(ui->stockTexts[i]));
             }
         }
     }

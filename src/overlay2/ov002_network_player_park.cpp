@@ -23,7 +23,7 @@
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getWheels is called here.
 struct VehicleConfig {
-    void getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear, fx32* frontRadius, fx32* rearRadius);
+    void getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear, fx32* frontRadius, fx32* rearRadius);
 };
 
 extern "C" {

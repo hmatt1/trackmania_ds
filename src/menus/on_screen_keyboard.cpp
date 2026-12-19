@@ -16,10 +16,10 @@
 
 struct SoundEffectNames {
     u8 unk_00[0x28];
-    Unk_02060e30_Name menuBack;  // See src/unk_0203ddb0.cpp ("MENU_BACK"). Was unk_28.
-    Unk_02060e30_Name menuError;  // See src/unk_0203ddb0.cpp ("MENU_ERROR"). Was unk_2C.
+    SoundNameId menuBack;  // See src/unk_0203ddb0.cpp ("MENU_BACK"). Was unk_28.
+    SoundNameId menuError;  // See src/unk_0203ddb0.cpp ("MENU_ERROR"). Was unk_2C.
     u8 unk_30[4];
-    Unk_02060e30_Name menuKeypress;  // See src/unk_0203ddb0.cpp ("MENU_KEYPRESS"). Was unk_34.
+    SoundNameId menuKeypress;  // See src/unk_0203ddb0.cpp ("MENU_KEYPRESS"). Was unk_34.
     u8 unk_38[0x30];
 
     SoundEffectNames();
@@ -39,8 +39,8 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(TextNode* text);
 }
 
 // ---- the unit ----
@@ -67,10 +67,10 @@ struct KeyboardKey : MenuNode {
 //   third layout of accented letters; makeKeyboard makes it (callers: the name entry screens src/unk_020caeec.cpp,
 //   src/unk_020d2f14.cpp, src/unk_ov003_0211c938.cpp). Was Unk_020aca90.
 struct OnScreenKeyboard : MenuNode {
-    Unk_Ptr<TextNode> keyTexts[41];  // EVIDENCE: each key's character text (set from layout). Was unk_94.
-    Unk_Ptr<TextNode> accentKeyText;  // EVIDENCE: the text on key 0x101: "A 1" on the accented layout, else an accented one. Was unk_138.
-    Unk_Ptr<MenuNode> spaceKey;  // EVIDENCE: the button of id 0x100 (the name screens type a space for it); keyboardSetLocked gives it the error sound. Was unk_13C.
-    Unk_Ptr<MenuNode> pressMarker;  // EVIDENCE: the entry node KeyboardKey::activate moves onto the key pressed and shows. Was unk_140.
+    Ptr<TextNode> keyTexts[41];  // EVIDENCE: each key's character text (set from layout). Was unk_94.
+    Ptr<TextNode> accentKeyText;  // EVIDENCE: the text on key 0x101: "A 1" on the accented layout, else an accented one. Was unk_138.
+    Ptr<MenuNode> spaceKey;  // EVIDENCE: the button of id 0x100 (the name screens type a space for it); keyboardSetLocked gives it the error sound. Was unk_13C.
+    Ptr<MenuNode> pressMarker;  // EVIDENCE: the entry node KeyboardKey::activate moves onto the key pressed and shows. Was unk_140.
     const u8* layout;  // EVIDENCE: the 41 characters of the keys (by language, or the accented ones). Was unk_144.
     u8 built;  // EVIDENCE: set at the end of buildKeys; setLanguage sets the keys' texts only then. Was unk_148.
     s32 markerFrames;  // EVIDENCE: frames left before update hides pressMarker (10 from activate). Was unk_14C.
@@ -225,16 +225,16 @@ extern "C" void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_) {
 
 #include <nitro/code32.h>
 // REVISIT: the counted pointer to the node from a key's (ARM); its real form is not known (see toNodePtr).
-// EVIDENCE: Unk_Ptr<MenuNode>(key) for a KeyboardKey, as toNodePtr for a text node; makeKeys adds each key with it.
+// EVIDENCE: Ptr<MenuNode>(key) for a KeyboardKey, as toNodePtr for a text node; makeKeys adds each key with it.
 //   Was func_020b06d8.
-Unk_Ptr<MenuNode> keyNodePtr(KeyboardKey* key) { return Unk_Ptr<MenuNode>(key); }
+Ptr<MenuNode> keyNodePtr(KeyboardKey* key) { return Ptr<MenuNode>(key); }
 #include <nitro/codereset.h>
 
 // EVIDENCE: makes the pressMarker, the 41 KeyboardKeys in four rows with their texts, and the back (0x102), space
 //   (0x100) and accent (0x101) buttons; the constructor calls it. Was func_020b020c.
 void OnScreenKeyboard::buildKeys(s32 language) {
     // REVISIT: declared first and set after the sound object only because that gives the ROM's stack slots.
-    Unk_02060e30_Name* keypressName;
+    SoundNameId* keypressName;
     UiFactory* uiFactory_ = uiFactory;
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
     keypressName = &sfx->menuKeypress;
@@ -248,7 +248,7 @@ void OnScreenKeyboard::buildKeys(s32 language) {
         str[1] = 0;
         str[0] = layout[i];
         keyTexts[i] = makeText(uiFactory_, str, 0x8000, 0x9000, 0, 1, 1, 0xfc000);
-        Unk_Ptr<KeyboardKey> key(new KeyboardKey(pos_.x, pos_.y, i));
+        Ptr<KeyboardKey> key(new KeyboardKey(pos_.x, pos_.y, i));
         key->addChild(toNodePtr(keyTexts[i].ptr));
         addChild(keyNodePtr(key.ptr));
         pos_.x += 0x13000;
@@ -263,7 +263,7 @@ void OnScreenKeyboard::buildKeys(s32 language) {
             pos_.y += 0x14000;
         }
     }
-    Unk_Ptr<MenuNode> n(makeButton(uiFactory_, 127, 0x102, 0, deleteKeyPos));
+    Ptr<MenuNode> n(makeButton(uiFactory_, 127, 0x102, 0, deleteKeyPos));
     n->selectSound = sfx->menuBack;
     addChild(n);
     spaceKey = makeButton(uiFactory_, 128, 0x100, 0, spaceKeyPos);

@@ -53,7 +53,7 @@ static inline void Unk_setPos(Visual2dSprite* self, s32 x, s32 y) {
                 g->sprite.ptr->visible = visible != 0 && g->field != 0xff;                                           \
             }                                                                                                        \
         }                                                                                                            \
-        for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {           \
+        for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {           \
             (*it)->name();                                                                                           \
         }                                                                                                            \
     }
@@ -63,7 +63,7 @@ static inline void Unk_setPos(Visual2dSprite* self, s32 x, s32 y) {
 #define UNK_NAV(f, init, NEAR, BEST, WRAP)                                                                             \
     {                                                                                                                  \
         fx32 v = init;                                                                                                 \
-        std::vector<Unk_0208e034_Link>::iterator it;                                                                   \
+        std::vector<MenuNodeLink>::iterator it;                                                                   \
         for (it = sib.begin(); it != sib.end(); it++) {                                                                \
             MenuNode* c = it->ptr;                                                                                     \
             if (c != this && c->isSelectable() && c->f NEAR f && c->f BEST v) {                                        \
@@ -93,7 +93,7 @@ fx32 directionalDistance(Unk_Vec2 from, Unk_Vec2 to, const Unk_Vec2& dir);
 #define UNK_NAV2(f, NEAR, dir, WX, WY, wdir)                                                                           \
     {                                                                                                                  \
         fx32 bd = 0x7fffffff;                                                                                          \
-        std::vector<Unk_0208e034_Link>::iterator it;                                                                   \
+        std::vector<MenuNodeLink>::iterator it;                                                                   \
         for (it = sib.begin(); it != sib.end(); it++) {                                                                \
             MenuNode* c = it->ptr;                                                                                     \
             if (c != this && c->isSelectable() && c->f NEAR f) {                                                       \
@@ -167,7 +167,7 @@ MenuNode::MenuNode(fx32 x, fx32 y, u32 width, u32 height, u32 id_)
 }
 
 MenuNode::~MenuNode() {
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         (*it)->parent = 0;
     }
     menuNodeCount--;
@@ -175,7 +175,7 @@ MenuNode::~MenuNode() {
 
 // EVIDENCE: pushes the child into children, sets its parent and position, and puts it on the node's layer. Was
 //   func_0208dda4.
-void MenuNode::addChild(Unk_Ptr<MenuNode> child) {
+void MenuNode::addChild(Ptr<MenuNode> child) {
     children.push_back(child);
     child->parent = this;
     child->absX = absX + child->pos.x;
@@ -187,8 +187,8 @@ void MenuNode::addChild(Unk_Ptr<MenuNode> child) {
 }
 
 // EVIDENCE: erases the child from children and clears its parent. Was func_0208dd30.
-void MenuNode::removeChild(Unk_Ptr<MenuNode> child) {
-    std::vector<Unk_0208e034_Link>::iterator it = std::find(children.begin(), children.end(), child);
+void MenuNode::removeChild(Ptr<MenuNode> child) {
+    std::vector<MenuNodeLink>::iterator it = std::find(children.begin(), children.end(), child);
     if (it != children.end()) {
         children.erase(it);
     }
@@ -199,7 +199,7 @@ void MenuNode::removeChild(Unk_Ptr<MenuNode> child) {
 // Lets go of all the children.
 // EVIDENCE: takes every child off the layer and clears children. Was func_0208dc98.
 void MenuNode::removeAllChildren() {
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         if (layer != 0) {
             (*it)->removeFromLayer(layer);
         }
@@ -237,7 +237,7 @@ void MenuNode::addToLayer(RefPtr<Layer> layer_, s32 screen_, u8 spansScreens_) {
             sprite->visible = visible;
         }
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         (*it)->addToLayer(layer_, screen_, spansScreens_);
     }
     switch (state) {
@@ -267,7 +267,7 @@ void MenuNode::removeFromLayer(RefPtr<Layer> layer_) {
             g->sprite = 0;
         }
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         (*it)->removeFromLayer(layer_);
     }
     state = 0;
@@ -304,7 +304,7 @@ s32 MenuNode::update() {
         }
     }
     s32 result = -1;
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         s32 childResult = (*it)->update();
         if (childResult != -1) {
             result = childResult;
@@ -404,7 +404,7 @@ void MenuNode::navigate(u32 key) {
 // the ROM calls: what reserve() leaves out of line. This unused function stands in for whatever called reserve() in
 // the original; the link drops it (as func_020b9448_standin's in src/unk_020b8b00.cpp). Its place in the file is
 // not checked yet: match.py compare does not check the order of functions.
-void func_0208e4bc_standin(std::vector<Unk_0208e034_Link>* v, u32 n) {
+void func_0208e4bc_standin(std::vector<MenuNodeLink>* v, u32 n) {
     v->reserve(n);
 }
 
@@ -414,7 +414,7 @@ void func_0208e4bc_standin(std::vector<Unk_0208e034_Link>* v, u32 n) {
 // functions the ROM holds the pointer in r0 for the compares and loads it again into r2 for the decrement, and
 // RefPtr's own assignment gives the two registers the other way round. In RefPtr's assignment the
 // same release breaks 0x0208d81c, so it is a type of its own; what the original had is not known (see
-// Unk_020ba574_Ptr, src/unk_0208a960.h, for the same release in a destructor).
+// MenuNodeSelectedPtr, src/unk_0208a960.h, for the same release in a destructor).
 template <class T>
 struct Unk_0208c898_T {
     T* ptr;
@@ -435,7 +435,7 @@ struct Unk_0208c898_T {
     Unk_0208c898_T& operator=(T* p) {
         if (ptr != p) {
             if (ptr != 0) {
-                Unk_release(ptr, (RefCounted**)&ptr);
+                PtrRelease(ptr, (RefCounted**)&ptr);
             }
             ptr = p;
             if (ptr != 0) {
@@ -456,7 +456,7 @@ void MenuNode::navigateByDirection(u32 key) {
     if (parent == 0) {
         return;
     }
-    std::vector<Unk_0208e034_Link>& sib = parent->children;
+    std::vector<MenuNodeLink>& sib = parent->children;
     Unk_0208c898_T<MenuNode> best(this);
     if (key == 0x40) {
         UNK_NAV2(pos.y, <, navUp, pos.y, 0xc0000, navDown)
@@ -482,7 +482,7 @@ void MenuNode::navigateAlongAxes(u32 key) {
     if (parent == 0) {
         return;
     }
-    std::vector<Unk_0208e034_Link>& sib = parent->children;
+    std::vector<MenuNodeLink>& sib = parent->children;
     Unk_0208c898_T<MenuNode> best(this);
     if ((navAxes & 2) != 0 && key == 0x40) {
         UNK_NAV(pos.y, 0, <, >, >)
@@ -539,7 +539,7 @@ void MenuNode::finishMoves() {
     if (isMoving() || delayLeft != 0) {
         setPos(targetX, targetY);
     }
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
+    for (std::vector<MenuNodeLink>::const_iterator it = children.begin(); it != children.end(); ++it) {
         (*it)->finishMoves();
     }
 }
@@ -549,7 +549,7 @@ bool MenuNode::isAnyMoving() const {
     if (isMoving()) {
         return true;
     }
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
+    for (std::vector<MenuNodeLink>::const_iterator it = children.begin(); it != children.end(); ++it) {
         if ((*it)->isAnyMoving()) {
             return true;
         }
@@ -569,7 +569,7 @@ void MenuNode::setVisible(u8 visible_) {
             sprite->visible = visible_;
         }
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         (*it)->setVisible(visible_);
     }
 }
@@ -590,7 +590,7 @@ bool MenuNode::selectById(u32 id_) {
         setState(1);
         return true;
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); ++it) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); ++it) {
         if ((*it)->selectById(id_)) {
             return true;
         }
@@ -599,12 +599,12 @@ bool MenuNode::selectById(u32 id_) {
 }
 
 // EVIDENCE: sets state 1 on the given node if it is below (true when found). Was func_0208c2a8.
-bool MenuNode::selectDescendant(Unk_Ptr<MenuNode> target) {
+bool MenuNode::selectDescendant(Ptr<MenuNode> target) {
     if (this == target.ptr) {
         setState(1);
         return true;
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         if ((*it)->selectDescendant(target)) {
             return true;
         }
@@ -613,12 +613,12 @@ bool MenuNode::selectDescendant(Unk_Ptr<MenuNode> target) {
 }
 
 // EVIDENCE: returns the node of state 1 below, or none. Was func_0208c1d4.
-Unk_Ptr<MenuNode> MenuNode::getSelected() {
+Ptr<MenuNode> MenuNode::getSelected() {
     if (state == 1) {
         return this;
     }
-    Unk_Ptr<MenuNode> found;
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    Ptr<MenuNode> found;
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         found = (*it)->getSelected();
         if (found.ptr != 0) {
             break;
@@ -628,12 +628,12 @@ Unk_Ptr<MenuNode> MenuNode::getSelected() {
 }
 
 // EVIDENCE: returns the node of the id below, or none. Was func_0208c0fc.
-Unk_Ptr<MenuNode> MenuNode::findById(u32 id_) {
+Ptr<MenuNode> MenuNode::findById(u32 id_) {
     if (this->id == id_) {
         return this;
     }
-    Unk_Ptr<MenuNode> found;
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    Ptr<MenuNode> found;
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         found = (*it)->findById(id_);
         if (found.ptr != 0) {
             break;
@@ -645,7 +645,7 @@ Unk_Ptr<MenuNode> MenuNode::findById(u32 id_) {
 // EVIDENCE: sets inputEnabled down the tree. Was func_0208c008.
 void MenuNode::setInputEnabled(u8 inputEnabled_) {
     inputEnabled = inputEnabled_;
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
+    for (std::vector<MenuNodeLink>::const_iterator it = children.begin(); it != children.end(); ++it) {
         (*it)->setInputEnabled(inputEnabled_);
     }
 }
@@ -655,7 +655,7 @@ bool MenuNode::visit(u32 mask, NodeVisitor* visitor) {
     if ((visitMask & mask) != 0 && !visitor->visit(this)) {
         return false;
     }
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
+    for (std::vector<MenuNodeLink>::const_iterator it = children.begin(); it != children.end(); ++it) {
         if (!(*it)->visit(mask, visitor)) {
             return false;
         }
@@ -709,7 +709,7 @@ void MenuNode::updatePositions() {
             Unk_setPos(sprite, x, y);
         }
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
+    for (std::vector<MenuNodeLink>::iterator it = children.begin(); it != children.end(); it++) {
         (*it)->updatePositions();
     }
 }
@@ -737,7 +737,7 @@ void MenuNode::setState(int state_) {
         return;
     }
     if (state_ == 1 || (state_ == 3 && unk_51 != 0)) {
-        for (std::vector<Unk_0208e034_Link>::iterator it = parent_->children.begin(); it != parent_->children.end(); it++) {
+        for (std::vector<MenuNodeLink>::iterator it = parent_->children.begin(); it != parent_->children.end(); it++) {
             MenuNode* child = it->ptr;
             if (child != this && child->state == 1) {
                 child->setState(0);

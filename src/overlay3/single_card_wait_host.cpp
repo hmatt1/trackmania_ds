@@ -53,8 +53,8 @@ struct HostSettingsWaitScreen : FrontEndScreen {
     HostSettingsWaitScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -66,7 +66,7 @@ static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(86)};
 
 HostSettingsWaitScreen::HostSettingsWaitScreen() : FrontEndScreen(0x3b) {}
 
-void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void HostSettingsWaitScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory* uiFactory_ = uiFactory;
     hasWaitIcon = 1;
     waitIconVisible = 1;
@@ -87,7 +87,7 @@ void HostSettingsWaitScreen::updateScreen(int frames) {
     receiveSettings();
 }
 
-void HostSettingsWaitScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
+void HostSettingsWaitScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {}
 
 // Takes the host's settings (message 2) from the wireless layer, at most one a frame.
 // EVIDENCE: see the line above (message 2 into networkGame->settings, the tracks into the menu state, then 0x5b).

@@ -29,7 +29,7 @@ struct FixedCameraHandler : TrackObjectHandler {
 
 extern "C" {
 extern void* cameraManager;
-void cameraManagerAddFixedCamera(void* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
+void cameraManagerAddFixedCamera(void* self, const NameId<CameraNames>& name, const VecFx32* pos, fx32 fov);
 }
 
 BOOL FixedCameraHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY,
@@ -38,6 +38,6 @@ BOOL FixedCameraHandler::create(const char* name, const VecFx32* pos, const VecF
     if (table->has("FOV")) {
         fov = table->getNumber("FOV");
     }
-    cameraManagerAddFixedCamera(cameraManager, NameId<Unk_020f35fc>(name), pos, fov);
+    cameraManagerAddFixedCamera(cameraManager, NameId<CameraNames>(name), pos, fov);
     return FALSE;
 }

@@ -236,7 +236,7 @@ void SavedTracks::parseInfo(const u8* buf, TrackInfo* out) {
     out->lapCount = readBits(buf, 8);
     out->isPlatform = readBits(buf, 1);
     out->authorRetries = readBits(buf, 8);
-    out->environment = (Unk_02093828_04)readBits(buf, 2);
+    out->environment = (TrackEnvironment)readBits(buf, 2);
     out->timeOfDay = readBits(buf, 2);
     out->difficulty = readBits(buf, 4);
     out->year = readBits(buf, 7);

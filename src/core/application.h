@@ -68,7 +68,8 @@ struct Layer : virtual RefCounted {
 
 // NOTE: what Application::getArchive gives when hrzArchiveSource's first word is set; NitroMain mounts it as the
 //   archive "HRZ" (the file system's mountArchive, NNS_FndMountArchive). Nothing in the source sets it.
-struct Unk_020f35e4 {
+// Was Unk_020f35e4.
+struct HrzArchiveSource {
     s32 unk_00;
 };
 
@@ -79,7 +80,7 @@ struct Unk_020f35e4 {
 struct ApplicationBase {
     virtual void start() = 0;  // EVIDENCE: see Application::start. Was vf0.
     virtual void runFrames(u32 frames) = 0;  // EVIDENCE: see Application::runFrames. Was vf1.
-    virtual Unk_020f35e4* getArchive() { return 0; }  // EVIDENCE: see Application::getArchive. Was vf2.
+    virtual HrzArchiveSource* getArchive() { return 0; }  // EVIDENCE: see Application::getArchive. Was vf2.
     virtual u8 vf3() = 0;
     virtual ~ApplicationBase() {}
 };
@@ -121,7 +122,7 @@ struct Application : ApplicationBase {
     Application();
     virtual void start();
     virtual void runFrames(u32 frames);
-    virtual Unk_020f35e4* getArchive();
+    virtual HrzArchiveSource* getArchive();
     virtual u8 vf3();
     virtual ~Application();
 

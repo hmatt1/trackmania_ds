@@ -46,12 +46,12 @@ struct GraphicsManager {
     BOOL initialize();
 };
 
-struct Unk_020f35e4;
+struct HrzArchiveSource;
 // See src/unk_0203df5c.h.
 struct Application {
     virtual void start();
     virtual void runFrames(u32 frames);
-    virtual Unk_020f35e4* getArchive();
+    virtual HrzArchiveSource* getArchive();
     virtual u8 vf3();
     virtual ~Application();
     u8 unk_04[0x48 - 4];

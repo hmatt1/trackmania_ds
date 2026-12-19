@@ -1,5 +1,5 @@
 // GameMode: the interface of GameModes's objects (src/unk_02091d48.cpp holds one per mode: 0 FrontEndMode,
-// src/unk_02092e38.cpp; 1 InGameMode, src/unk_02091efc.cpp; 2 Unk_0209d574, src/unk_0209d39c.cpp). Its vtable
+// src/unk_02092e38.cpp; 1 InGameMode, src/unk_02091efc.cpp; 2 EditorMode, src/core/game_mode_2.cpp). Its vtable
 // 0x020e13dc and destructor copies are src/unk_02091efc.cpp's object's, the first in link order. No
 // instruction-mode pragmas: include it inside a code32 block (the destructor's copies are ARM code).
 #ifndef UNK_02091D48_H
@@ -7,13 +7,13 @@
 
 #include <nitro/types.h>
 
-// EVIDENCE: what GameModes holds: one per mode, by number (0 FrontEndMode, 1 InGameMode, 2 Unk_0209d574);
+// EVIDENCE: what GameModes holds: one per mode, by number (0 FrontEndMode, 1 InGameMode, 2 EditorMode);
 //   ModeSwitchState enters one and leaves another. Was Unk_02091eb0_Elem.
 // EVIDENCE (slots): enter is what enterMode calls (each mode loads its overlay, singletons and sounds there), leave
 //   what leaveMode calls (each deletes them). Were vf0, vf1.
 struct GameMode {
     // EVIDENCE: the mode's number in GameModes::modes, which picks it by that number (FrontEndMode 0, InGameMode 1,
-    //   0x0209d574's 2; each constructor passes its own). Nothing reads it. Was unk_04.
+    //   EditorMode's 2; each constructor passes its own). Nothing reads it. Was unk_04.
     u32 index;
 
     GameMode(u32 index_) : index(index_) {}

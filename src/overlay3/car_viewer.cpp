@@ -118,7 +118,7 @@ void CarViewerScreen::leave(int nextState) {
 }
 
 // EVIDENCE: loads the car "cars/<name>/<b>/lod<a>" into a Visual3d on the layer. Was func_0210dfc0.
-void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 lod, s32 skin) {
+void CarViewerScreen::loadCarModel(VehicleNameId& name, s32 lod, s32 skin) {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
     if (model != 0) {
         layer->removeVisual(model);
@@ -145,7 +145,7 @@ void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 lod, s32 skin) {
 
 // EVIDENCE: asks for a car: loaded at once the first time, else after a fade out (update loads it). Was
 //   func_0210df58.
-void CarViewerScreen::requestCar(const Unk_020069b8& name, s32 requestedLod_, s32 requestedSkin_) {
+void CarViewerScreen::requestCar(const VehicleNameId& name, s32 requestedLod_, s32 requestedSkin_) {
     requestedCar = name;
     requestedLod = requestedLod_;
     requestedSkin = requestedSkin_;

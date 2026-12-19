@@ -30,7 +30,7 @@ struct ModeSwitchState : GameState {
 
 // EVIDENCE: see src/unk_02042600.h. Was Unk_02093828::Unk_02093828.
 TrackInfo::TrackInfo()
-    : lapCount(1), isPlatform(0), authorRetries(0xff), pieceCount(0), environment((Unk_02093828_04)0), timeOfDay(1), difficulty(0), authorTime(0), year(0),
+    : lapCount(1), isPlatform(0), authorRetries(0xff), pieceCount(0), environment((TrackEnvironment)0), timeOfDay(1), difficulty(0), authorTime(0), year(0),
       month(0), day(0), hour(0), minute(0), second(0), goldTime(0), silverTime(0), bronzeTime(0), goldRetries(0xff),
       silverRetries(0xff), bronzeRetries(0xff) {
     trackName[0] = 0;
@@ -40,7 +40,7 @@ TrackInfo::TrackInfo()
 void TrackInfo::setup(u8 lapCount_, u8 pieceCount_, s32 environment_, s32 timeOfDay_, s32 difficulty_) {
     lapCount = lapCount_;
     pieceCount = pieceCount_;
-    environment = (Unk_02093828_04)environment_;
+    environment = (TrackEnvironment)environment_;
     timeOfDay = timeOfDay_;
     difficulty = difficulty_;
 }

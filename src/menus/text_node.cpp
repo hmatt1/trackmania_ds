@@ -1,6 +1,6 @@
 #include "menus/ui_nodes.h"
 
-TextNode::TextNode(const char* text, fx32 x, fx32 y, const Unk_Ptr<Font>& font_, s32 halign_,
+TextNode::TextNode(const char* text, fx32 x, fx32 y, const Ptr<Font>& font_, s32 halign_,
                            s32 valign_, fx32 width)
     : MenuNode(x, y, 0, 0, -1), font(font_), halign(halign_), valign(valign_), wrapWidth(width) {
     unk_50 = 0;

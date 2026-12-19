@@ -8,7 +8,7 @@
 // vf4 moves the times by 0x19a (a tenth of a second) or the counts by one as the arrows are pressed, and vf5 writes
 // them back to overlay 2's settings (raceTrack's trackInfo). The copies of its inline functions come first
 // (D1, vf23, D0), then its functions in the reverse of their order here.
-// The object's last function, after C1, is Unk_Ptr<ChoiceNode>'s destructor (0x020c45f8, ARM; overlay 3 uses it).
+// The object's last function, after C1, is Ptr<ChoiceNode>'s destructor (0x020c45f8, ARM; overlay 3 uses it).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -40,12 +40,12 @@ extern EditorUi* editorUi;
 extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(TextNode* text);
 
 TrackPiece* editorGridFindStart(EditorGrid* p);
 BOOL trackPieceIsMultilap(TrackPiece* elem);
@@ -66,21 +66,21 @@ static const fx32 trackSettingsRowY[7] = {0x12000, 0x2e000, 0x4b000, 0x6a000, 0x
 struct TrackSettingsScreen : MenuScreen {
     u8 confirmed;  // EVIDENCE: set by onConfirmNoItem (going back to the editor), cleared by onBack; leave writes the settings back to trackInfo only when set. Was unk_B4.
 
-    Unk_Ptr<ChoiceNode> typeChoice;  // EVIDENCE: "ChallengeType" ("RaceMode"/"PlatformMode"; leave: isPlatform). Was unk_B8.
-    Unk_Ptr<ChoiceNode> difficultyChoice;  // EVIDENCE: "DifficultyType" (Practice..Extreme; TrackInfo::difficulty). Was unk_BC.
-    Unk_Ptr<ChoiceNode> lapsChoice;  // EVIDENCE: "NumberOfLaps" (2..12; leave: lapCount = choice + 2). Was unk_C0.
-    Unk_Ptr<ChoiceNode> goldTimeArrows;  // EVIDENCE: the arrows (row 3, id 6) that move medalTimes[0] by 0x19a in update; shown for race (isPlatform 0). Was unk_C4.
-    Unk_Ptr<ChoiceNode> silverTimeArrows;  // EVIDENCE: as goldTimeArrows for medalTimes[1] (row 4, id 7). Was unk_C8.
-    Unk_Ptr<ChoiceNode> bronzeTimeArrows;  // EVIDENCE: as goldTimeArrows for medalTimes[2] (row 5, id 8). Was unk_CC.
-    Unk_Ptr<ChoiceNode> goldRetriesArrows;  // EVIDENCE: the arrows (row 3, id 3) that move medalRetries[0] by 1; shown for platform (isPlatform 1). Was unk_D0.
-    Unk_Ptr<ChoiceNode> silverRetriesArrows;  // EVIDENCE: as goldRetriesArrows for medalRetries[1] (row 4, id 4). Was unk_D4.
-    Unk_Ptr<ChoiceNode> bronzeRetriesArrows;  // EVIDENCE: as goldRetriesArrows for medalRetries[2] (row 5, id 5). Was unk_D8.
-    Unk_Ptr<MenuNode> goldIcon;  // EVIDENCE: sprite 0x87 (the gold icon) on row 3. Was unk_DC.
-    Unk_Ptr<MenuNode> silverIcon;  // EVIDENCE: sprite 0x86 on row 4. Was unk_E0.
-    Unk_Ptr<MenuNode> bronzeIcon;  // EVIDENCE: sprite 0x85 on row 5. Was unk_E4.
-    Unk_Ptr<TextNode> goldText;  // EVIDENCE: updateMedalTexts writes medalTimes[0] or medalRetries[0] into it. Was unk_E8.
-    Unk_Ptr<TextNode> silverText;  // EVIDENCE: as goldText for [1]. Was unk_EC.
-    Unk_Ptr<TextNode> bronzeText;  // EVIDENCE: as goldText for [2]. Was unk_F0.
+    Ptr<ChoiceNode> typeChoice;  // EVIDENCE: "ChallengeType" ("RaceMode"/"PlatformMode"; leave: isPlatform). Was unk_B8.
+    Ptr<ChoiceNode> difficultyChoice;  // EVIDENCE: "DifficultyType" (Practice..Extreme; TrackInfo::difficulty). Was unk_BC.
+    Ptr<ChoiceNode> lapsChoice;  // EVIDENCE: "NumberOfLaps" (2..12; leave: lapCount = choice + 2). Was unk_C0.
+    Ptr<ChoiceNode> goldTimeArrows;  // EVIDENCE: the arrows (row 3, id 6) that move medalTimes[0] by 0x19a in update; shown for race (isPlatform 0). Was unk_C4.
+    Ptr<ChoiceNode> silverTimeArrows;  // EVIDENCE: as goldTimeArrows for medalTimes[1] (row 4, id 7). Was unk_C8.
+    Ptr<ChoiceNode> bronzeTimeArrows;  // EVIDENCE: as goldTimeArrows for medalTimes[2] (row 5, id 8). Was unk_CC.
+    Ptr<ChoiceNode> goldRetriesArrows;  // EVIDENCE: the arrows (row 3, id 3) that move medalRetries[0] by 1; shown for platform (isPlatform 1). Was unk_D0.
+    Ptr<ChoiceNode> silverRetriesArrows;  // EVIDENCE: as goldRetriesArrows for medalRetries[1] (row 4, id 4). Was unk_D4.
+    Ptr<ChoiceNode> bronzeRetriesArrows;  // EVIDENCE: as goldRetriesArrows for medalRetries[2] (row 5, id 5). Was unk_D8.
+    Ptr<MenuNode> goldIcon;  // EVIDENCE: sprite 0x87 (the gold icon) on row 3. Was unk_DC.
+    Ptr<MenuNode> silverIcon;  // EVIDENCE: sprite 0x86 on row 4. Was unk_E0.
+    Ptr<MenuNode> bronzeIcon;  // EVIDENCE: sprite 0x85 on row 5. Was unk_E4.
+    Ptr<TextNode> goldText;  // EVIDENCE: updateMedalTexts writes medalTimes[0] or medalRetries[0] into it. Was unk_E8.
+    Ptr<TextNode> silverText;  // EVIDENCE: as goldText for [1]. Was unk_EC.
+    Ptr<TextNode> bronzeText;  // EVIDENCE: as goldText for [2]. Was unk_F0.
     s32 unk_F4;
     s32 isPlatform;  // EVIDENCE: the challenge type (TrackInfo::isPlatform): 0 times, 1 counts. Was unk_F8.
     fx32 medalTimes[3];  // EVIDENCE: the gold/silver/bronze times (TrackInfo::goldTime..bronzeTime). Was unk_FC.
@@ -93,8 +93,8 @@ struct TrackSettingsScreen : MenuScreen {
     virtual BOOL onBack();
     virtual void onConfirmNoItem();
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 
     void updateMedalTexts();
     void showMedalRows();
@@ -165,10 +165,10 @@ void TrackSettingsScreen::update(int frames) {
     MenuScreen::update(frames);
     s32 id;
     // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
-    // second read of the pointer and tests the count through the first (Unk_020ba574_Ptr, src/unk_0208a960.h).
+    // second read of the pointer and tests the count through the first (MenuNodeSelectedPtr, src/unk_0208a960.h).
     {
-        Unk_Ptr<Menu> menu = getItemMenu();
-        Unk_020ba574_Ptr<MenuNode> n = menu.ptr->getSelectedNode();
+        Ptr<Menu> menu = getItemMenu();
+        MenuNodeSelectedPtr<MenuNode> n = menu.ptr->getSelectedNode();
         id = n.ptr != 0 ? n->id : -1;
     }
     TrackInfo* info = &raceTrack->trackInfo;
@@ -271,12 +271,12 @@ void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
 // REVISIT: the counted pointer to the node from a choice node's (ARM, as 0x020b06d8 in src/unk_020b00e8.cpp); its
 // real form is not known (see toNodePtr).
 #include <nitro/code32.h>
-// EVIDENCE: Unk_Ptr<MenuNode>(choice) for a ChoiceNode, as toNodePtr; the setup screens add their choices with it.
+// EVIDENCE: Ptr<MenuNode>(choice) for a ChoiceNode, as toNodePtr; the setup screens add their choices with it.
 //   Was func_020c4198.
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice) { return Unk_Ptr<MenuNode>(choice); }
+Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice) { return Ptr<MenuNode>(choice); }
 #include <nitro/codereset.h>
 
-void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void TrackSettingsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     TrackInfo* info = &raceTrack->trackInfo;
     TrackPiece* start = editorGridFindStart(editorGrid);
@@ -446,7 +446,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     itemMenu_.ptr->addNode(silverIcon);
     itemMenu_.ptr->addNode(bronzeIcon);
 
-    Unk_Ptr<Font> font = getFont(factory, 0);
+    Ptr<Font> font = getFont(factory, 0);
     fx32 lineHeight = font->lineHeight;
     goldText = makeText(factory, "", 0x80000, trackSettingsRowY[3] + lineHeight, 0, 1, 0, 0xfc000);
     silverText = makeText(factory, "", 0x80000, trackSettingsRowY[4] + lineHeight, 0, 1, 0, 0xfc000);
@@ -458,7 +458,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     showMedalRows();
 }
 
-void TrackSettingsScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void TrackSettingsScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     typeChoice = 0;
     difficultyChoice = 0;
     lapsChoice = 0;

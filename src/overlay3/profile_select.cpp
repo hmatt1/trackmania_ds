@@ -64,7 +64,7 @@ void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
 
 // NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -83,13 +83,13 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     virtual ~ProfileSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
     virtual BOOL onBack();
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 
-    void addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> itemMenu_);
+    void addProfileItem(u8 profile, FrontEndMenuItems* items, Ptr<Menu> itemMenu_);
 };
 
 #include <nitro/codereset.h>
@@ -142,7 +142,7 @@ void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLa
     layout_->wraps = 1;
 }
 
-void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ProfileSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileSelectMenuTitle"));
     for (int i = 0; i < itemRows.size(); i++) {
@@ -174,7 +174,7 @@ BOOL ProfileSelectScreen::onBack() {
 
 // EVIDENCE: addProfileItem: one profile's item: "ProfileSelectNewSlot"/"ProfileSelectBlankSlot" when not inUse, else its
 //   name (to 0x91), medal counts and coppers. Was func_0211e6ec.
-void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> itemMenu_) {
+void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, Ptr<Menu> itemMenu_) {
     SaveTables* saveTables_ = saveTables;
     UiFactory* uiFactory_ = uiFactory;
     u8 cur = saveTables_->profile;

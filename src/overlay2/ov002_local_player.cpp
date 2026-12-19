@@ -42,14 +42,14 @@ struct SoundEffectNames {
 
 // The vehicles' settings (src/unk_020a863c.cpp); createCar makes a car's physics.
 struct VehicleConfig {
-    CarPhysics* createCar(const Unk_020069b8& id);
+    CarPhysics* createCar(const VehicleNameId& id);
 };
 
 // The recordings (src/unk_0209d598.cpp); unk_10 is the one being written.
 struct RecordingManager {
     u8 unk_00[0x10];
-    Unk_Ptr<CarRecording> currentRecording;
-    Unk_Ptr<CarRecording> lastRecording;
+    Ptr<CarRecording> currentRecording;
+    Ptr<CarRecording> lastRecording;
 };
 
 // RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.

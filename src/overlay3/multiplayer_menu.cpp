@@ -38,8 +38,8 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
@@ -53,7 +53,7 @@ void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
 struct MultiplayerMenuScreen : FrontEndMenuScreen {
     MultiplayerMenuScreen();
     virtual void enter(int prevState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int itemIndex);
@@ -66,10 +66,10 @@ void MultiplayerMenuScreen::enter(int prevState) {
     FrontEndMenuScreen::enter(prevState);
 }
 
-void MultiplayerMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void MultiplayerMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     // REVISIT: the title is kept in a counted pointer and passed through toNodePtr, unlike the other menus.
-    Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "MultiplayerTitle"));
+    Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "MultiplayerTitle"));
     titleMenu_.ptr->addNode(toNodePtr(title.ptr));
 }
 

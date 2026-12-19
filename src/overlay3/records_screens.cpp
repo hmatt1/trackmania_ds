@@ -48,8 +48,8 @@ MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void copyString(char* dst, const char* src);
 
 // the progression tables' (src/unk_020bc444.cpp)
@@ -86,7 +86,7 @@ void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
 // NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 
 // this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
 // src/unk_ov003_0210c80c.cpp, call them)
@@ -126,15 +126,15 @@ struct ChallengeTimes {
 struct ChallengeSelectScreen : FrontEndMenuScreen {
     char challengeNames[5][30];  // EVIDENCE: makeItems fills them with getChallengeName and names the items by them. Was unk_E8.
     ChallengeTimes challengeTimes[5];  // EVIDENCE: readChallengeTimes fills one per challenge; onSelectionChanged shows the item's. Was unk_180.
-    Unk_Ptr<MenuNode> bronzeIcon;  // EVIDENCE: makeMedalNodes' sprite 0x85, beside bronzeText (bronzeTime/bronzeRetries). Was unk_234.
-    Unk_Ptr<MenuNode> silverIcon;  // EVIDENCE: sprite 0x86, beside silverText. Was unk_238.
-    Unk_Ptr<MenuNode> goldIcon;  // EVIDENCE: sprite 0x87 (the gold icon, 135), beside goldText. Was unk_23C.
-    Unk_Ptr<MenuNode> bestIcon;  // EVIDENCE: sprite 0xa0, the player's, beside bestText. Was unk_240.
-    Unk_Ptr<TextNode> bronzeText;  // EVIDENCE: onSelectionChanged writes bronzeRetries (mode 8) or bronzeTime into it. Was unk_244.
-    Unk_Ptr<TextNode> silverText;  // EVIDENCE: silverRetries or silverTime. Was unk_248.
-    Unk_Ptr<TextNode> goldText;  // EVIDENCE: goldRetries or goldTime. Was unk_24C.
-    Unk_Ptr<TextNode> bestText;  // EVIDENCE: bestRetries or bestTime. Was unk_250.
-    Unk_Ptr<TextNode> unk_254;
+    Ptr<MenuNode> bronzeIcon;  // EVIDENCE: makeMedalNodes' sprite 0x85, beside bronzeText (bronzeTime/bronzeRetries). Was unk_234.
+    Ptr<MenuNode> silverIcon;  // EVIDENCE: sprite 0x86, beside silverText. Was unk_238.
+    Ptr<MenuNode> goldIcon;  // EVIDENCE: sprite 0x87 (the gold icon, 135), beside goldText. Was unk_23C.
+    Ptr<MenuNode> bestIcon;  // EVIDENCE: sprite 0xa0, the player's, beside bestText. Was unk_240.
+    Ptr<TextNode> bronzeText;  // EVIDENCE: onSelectionChanged writes bronzeRetries (mode 8) or bronzeTime into it. Was unk_244.
+    Ptr<TextNode> silverText;  // EVIDENCE: silverRetries or silverTime. Was unk_248.
+    Ptr<TextNode> goldText;  // EVIDENCE: goldRetries or goldTime. Was unk_24C.
+    Ptr<TextNode> bestText;  // EVIDENCE: bestRetries or bestTime. Was unk_250.
+    Ptr<TextNode> unk_254;
 
     ChallengeSelectScreen(u32 index_);
     // NOTE: inline for its ARM copies (D1, D0 near the start of the object):
@@ -142,7 +142,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual ~ChallengeSelectScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual void onLButton();
@@ -157,7 +157,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void showPurchaseRequiredMessage(u32 text, int menuItemIndex);
     virtual void showLockedMessage();
 
-    void makeMedalNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    void makeMedalNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     void formatTime(fx32 time, char* buf);
     s32 readGhostTime(s32 env, s32 diff, int challenge, s32 kind);
     void readChallengeTimes();
@@ -287,7 +287,7 @@ BOOL ChallengeSelectScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ChallengeSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiSpriteTable* spriteTable = uiSpriteTable;
     itemMenu_.ptr->addNode(makeLButton(spriteTable, 0));
@@ -295,7 +295,7 @@ void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> it
     MenuState* menuState_ = menuState;
     // the table read into a local before each call, as the ROM loads it (passed as is it was loaded after the call)
     UiSpriteTable* spriteTable2 = uiSpriteTable;
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(spriteTable2, titleTextName());
+    Ptr<MenuNode> title = makeFittedTextByName(spriteTable2, titleTextName());
     title->setPos(FX32_CONST(247), FX32_CONST(56));
     titleMenu_.ptr->addNode(toNodePtr(title.ptr));
     UiSpriteTable* spriteTable3 = uiSpriteTable;
@@ -784,7 +784,7 @@ void ChallengeSelectScreen::formatTime(fx32 time, char* buf) {
 
 // EVIDENCE: makes the four medal sprites (entries 0x87, 0x86, 0x85, 0xa0) and their time texts in titleMenu_. Was
 //   func_02101a04.
-void ChallengeSelectScreen::makeMedalNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ChallengeSelectScreen::makeMedalNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     // REVISIT: a struct of one only for the stack slot (after the assignments' temporaries, as in the ROM); as a
     // plain local the pointer took the slot before them. What the original had is not known.
     struct { UiFactory* p; } m;

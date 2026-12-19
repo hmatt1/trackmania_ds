@@ -40,7 +40,7 @@ struct TimeOfDayMenuScreen : FrontEndMenuScreen {
     // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
     // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~TimeOfDayMenuScreen() {}
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     // REVISIT: vf11 declared before vf10 for the order of their copies and strings (vf11's first in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SunsetTopBG"; }
@@ -83,7 +83,7 @@ BOOL TimeOfDayMenuScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-void TimeOfDayMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void TimeOfDayMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "DaytimeMenuTitle"));
 }

@@ -30,8 +30,8 @@ extern UiSpriteTable* uiSpriteTable;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
 void profileSetCamera(Profile* self, u32 environment, s32 cameraChoice);
 
@@ -40,8 +40,8 @@ void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp); NOTE: its real form, see the
-// REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
+// REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -50,18 +50,18 @@ Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 //   "CameraTypeChase1"..), "OpponentNamesOn"/"Off". Was Unk_ov003_0210a800.
 struct DisplayOptionsScreen : FrontEndScreen {
     u8 saveChoices;  // EVIDENCE: set when leaving with node 1000; leave then writes the choices to the profile. Was unk_58.
-    Unk_Ptr<ChoiceNode> stadiumCameraChoice;  // EVIDENCE: "StadiumCamera"; profileSetCamera(0). Was unk_5C.
-    Unk_Ptr<ChoiceNode> desertCameraChoice;  // EVIDENCE: "DesertCamera"; profileSetCamera(1). Was unk_60.
-    Unk_Ptr<ChoiceNode> rallyCameraChoice;  // EVIDENCE: "RallyCamera"; profileSetCamera(2). Was unk_64.
-    Unk_Ptr<ChoiceNode> opponentNamesChoice;  // EVIDENCE: "OpponentNamesPrefix"; profileSetShowOpponentNames. Was unk_68.
+    Ptr<ChoiceNode> stadiumCameraChoice;  // EVIDENCE: "StadiumCamera"; profileSetCamera(0). Was unk_5C.
+    Ptr<ChoiceNode> desertCameraChoice;  // EVIDENCE: "DesertCamera"; profileSetCamera(1). Was unk_60.
+    Ptr<ChoiceNode> rallyCameraChoice;  // EVIDENCE: "RallyCamera"; profileSetCamera(2). Was unk_64.
+    Ptr<ChoiceNode> opponentNamesChoice;  // EVIDENCE: "OpponentNamesPrefix"; profileSetShowOpponentNames. Was unk_68.
 
     DisplayOptionsScreen();
     virtual ~DisplayOptionsScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
@@ -115,8 +115,8 @@ void DisplayOptionsScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void DisplayOptionsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "DisplayOptionsMenuTitle");
+void DisplayOptionsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
+    Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "DisplayOptionsMenuTitle");
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     stadiumCameraChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 3, 0, FX32_CONST(128));
     stadiumCameraChoice->setLabelByName("StadiumCamera");
@@ -145,7 +145,7 @@ void DisplayOptionsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
-void DisplayOptionsScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void DisplayOptionsScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     stadiumCameraChoice = (ChoiceNode*)0;
     desertCameraChoice = (ChoiceNode*)0;
     rallyCameraChoice = (ChoiceNode*)0;

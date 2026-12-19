@@ -471,9 +471,11 @@ struct SpritePaletteView : Resource<SpriteNames> {
 typedef ResourceHandle<ModelTable> ModelHandle;
 
 // A row of 16 words (0x608, 0x688: [2][16]).
-typedef s32 Unk_020dd464_608[16];
+// Was Unk_020dd464_608.
+typedef s32 BgPaletteSlots[16];
 // Palette numbers by colour, main and sub screen (0x78c[2][4], textColorPalettes).
-typedef s32 Unk_020dd464_78C[4];
+// Was Unk_020dd464_78C.
+typedef s32 TextColorPaletteSlots[4];
 
 // makeVisual3dContext's argument (the draw list's elements of type 1) and what it makes for it (0x78 bytes from the pool
 // visual3dContextPool; the constructor is ARM code at 0x020738a0). A view: the class is in src/unk_02071d9c.cpp.
@@ -783,8 +785,8 @@ struct GraphicsManager : GraphicsManagerBase {
     CharArea* mainCharAreas[4];  // EVIDENCE: the character area of main BG0..3 (getCharArea(0, bg)). Was unk_5DC.
     CharArea* subCharAreas[4];  // EVIDENCE: the same for the sub BGs (getCharArea(1, bg)). Was unk_5EC.
     u8 unk_5FC[0xc];
-    Unk_020dd464_608 bgPalettePlaced[2];  // EVIDENCE: setupTextLayer: [screen][7] = 1 once the font's palette 7 got a BG palette slot, the rest 0. Was unk_608.
-    Unk_020dd464_608 bgSlotPalette[2];  // EVIDENCE: setupTextLayer: [screen][slot] = 7 for the BG palette slot paletteSlotsAcquire gave the font's palette 7, -1 for the others. Was unk_688.
+    BgPaletteSlots bgPalettePlaced[2];  // EVIDENCE: setupTextLayer: [screen][7] = 1 once the font's palette 7 got a BG palette slot, the rest 0. Was unk_608.
+    BgPaletteSlots bgSlotPalette[2];  // EVIDENCE: setupTextLayer: [screen][slot] = 7 for the BG palette slot paletteSlotsAcquire gave the font's palette 7, -1 for the others. Was unk_688.
     u16 unk_708[2];  // NOTE: only the constructor writes it (0).
     u8 unk_70C;  // NOTE: only the constructor writes it (0).
     u8 unk_70D;  // NOTE: only the constructor writes it (0).
@@ -818,7 +820,7 @@ struct GraphicsManager : GraphicsManagerBase {
     u8 lineBufferUnderflow;  // EVIDENCE: G3X_IsLineBufferUnderflow after drawing (hasLineBufferUnderflow). Was unk_785.
     u8 unk_786[0x2];
     u32 framesSinceUnderflow;  // EVIDENCE: 0 on a line buffer underflow, else counted up to 60 (hadRecentUnderflow). Was unk_788.
-    Unk_020dd464_78C textColorPalettes[2];  // EVIDENCE: the BG palette of each text colour per screen (loadTextColors; printMain's color). Was unk_78C.
+    TextColorPaletteSlots textColorPalettes[2];  // EVIDENCE: the BG palette of each text colour per screen (loadTextColors; printMain's color). Was unk_78C.
     s32 mainTextColorCount;  // EVIDENCE: printMain's color modulo it (4). Was unk_7AC.
     s32 subTextColorCount;  // EVIDENCE: printSub's color modulo it (4). Was unk_7B0.
     u8 captureEnabled;  // EVIDENCE: drawFrame calls GX_SetCapture when set. Was unk_7B4.

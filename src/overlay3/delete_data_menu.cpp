@@ -38,7 +38,7 @@ struct DeleteDataMenuScreen : FrontEndMenuScreen {
     // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
     // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~DeleteDataMenuScreen() {}
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
@@ -62,7 +62,7 @@ void DeleteDataMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemL
     layout_->wraps = 1;
 }
 
-void DeleteDataMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void DeleteDataMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "DataMenuTitle"));
 }

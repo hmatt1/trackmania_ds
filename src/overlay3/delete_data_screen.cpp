@@ -27,8 +27,8 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
@@ -54,7 +54,7 @@ struct DeleteDataScreen : FrontEndMenuScreen {
     // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~DeleteDataScreen() {}
     virtual void enter(int prevState);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottom_1bit"; }
     virtual BOOL onItemChosen(int itemIndex);
@@ -105,9 +105,9 @@ void DeleteDataScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayou
     layout_->wraps = 1;
 }
 
-void DeleteDataScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void DeleteDataScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "DataMenuTitle");
+    Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "DataMenuTitle");
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     const char* msg;
     if (askedOnce == 0) {

@@ -26,8 +26,8 @@ static int onLuaPanic(lua_State* L);
 //   must have been filled by something: these are its add and remove written as TrackObjectSetup's, and give the
 //   copies the ROM's order (as did the stand-in they replace, an erase of begin() and a push_back, 2026-12-17). Their
 //   names and bodies are a reconstruction: the ROM keeps only the copies.
-void LuaScript::removeItem(Unk_02060598_Item* item) {
-    for (std::list<Unk_02060598_Item*>::iterator it = unk_18.begin(); it != unk_18.end(); ++it) {
+void LuaScript::removeItem(LuaScriptItem* item) {
+    for (std::list<LuaScriptItem*>::iterator it = unk_18.begin(); it != unk_18.end(); ++it) {
         if (*it == item) {
             unk_18.erase(it);
             return;
@@ -35,7 +35,7 @@ void LuaScript::removeItem(Unk_02060598_Item* item) {
     }
 }
 
-void LuaScript::addItem(Unk_02060598_Item* item) {
+void LuaScript::addItem(LuaScriptItem* item) {
     unk_18.push_back(item);
 }
 
@@ -61,7 +61,7 @@ void LuaScript::close() {
         lua_close(L);
     }
     L = 0;
-    for (std::list<Unk_02060598_Item*>::iterator it = unk_18.begin(); it != unk_18.end(); ++it) {
+    for (std::list<LuaScriptItem*>::iterator it = unk_18.begin(); it != unk_18.end(); ++it) {
         delete *it;
     }
     unk_18.clear();

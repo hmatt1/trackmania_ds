@@ -65,7 +65,7 @@ struct QuickRaceDoneScreen : MenuScreen {
     virtual const char* bottomScreenBackground();
     virtual const char* bottomScreenPalette();
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 #include <nitro/codereset.h>
@@ -85,7 +85,7 @@ void QuickRaceDoneScreen::updateScreen(int frames) {
     MenuScreen::updateScreen(frames);
 }
 
-void QuickRaceDoneScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void QuickRaceDoneScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* uiFactory_ = uiFactory;
     itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "QuickRaceDoneTitle", 0x80000, 0x1e000, 1, 1, 1, 0xdc000));

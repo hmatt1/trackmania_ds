@@ -66,7 +66,7 @@ struct LanguageSelectScreen : FrontEndScreen {
     virtual ~LanguageSelectScreen();
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     // REVISIT: a slot of this class's own (FrontEndScreen has 15); what it is is not known.
@@ -101,7 +101,7 @@ static Unk_Vec2 usLanguageButtonPos[3] = {
 // REVISIT: an inline helper (vf7's only call), for the node's stack place (after vf7's temporaries); its real form
 // is not known.
 static inline s32 Unk_ov003_0210435c_id(Menu* tree) {
-    Unk_020ba574_Ptr<MenuNode> n = tree->getSelectedNode();
+    MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
 
@@ -129,7 +129,7 @@ void LanguageSelectScreen::enter(int prevState) {
     FrontEndScreen::enter(prevState);
 }
 
-void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void LanguageSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndScreen::makeMenus(titleMenu_, itemMenu_);
     itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     if (enteredFrom != 1) {
@@ -155,7 +155,7 @@ void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
 
 void LanguageSelectScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> itemMenu_ = getItemMenu();
+    Ptr<Menu> itemMenu_ = getItemMenu();
     if (padDisabledFrames != 0 && --padDisabledFrames == 0) {
         itemMenu_->setPadEnabled(1);
     }

@@ -29,8 +29,8 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -65,7 +65,7 @@ struct EditorMessageScreen : MenuScreen {
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 
     static void setLine1ByName(const char* name);
     static void setLine1Shown(u8 hasLine1_);
@@ -116,7 +116,7 @@ void EditorMessageScreen::update(int frames) {
 
 void EditorMessageScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> itemMenu_ = getItemMenu();
+    Ptr<Menu> itemMenu_ = getItemMenu();
     s32 menuResult = itemMenu_->update();
     if (menuResult == 1000) {
         s32 next = nextScreen;
@@ -131,11 +131,11 @@ void EditorMessageScreen::updateScreen(int frames) {
     }
 }
 
-void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void EditorMessageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     UiFactory* uiFactory_ = uiFactory;
     if (hasTitle) {
-        Unk_Ptr<MenuNode> titleNode = makeFittedTextByName(uiSpriteTable_, title);
+        Ptr<MenuNode> titleNode = makeFittedTextByName(uiSpriteTable_, title);
         if (hasSubtitle) {
             titleNode->setPos(0xf7000, 0x38000);
             titleMenu_.ptr->addNode(makeSubtitleByName(uiSpriteTable, subtitle));

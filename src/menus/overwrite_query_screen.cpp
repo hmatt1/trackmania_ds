@@ -41,8 +41,8 @@ extern RaceTrackView* raceTrack;
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void yesNoQuerySetTitle(const char* text);
 void yesNoQueryShowTitle(int showTitle);
 void yesNoQuerySetMessage(const char* text);
@@ -83,9 +83,9 @@ struct OverwriteQueryScreen : MenuScreen {
     s32 entryKind;  // EVIDENCE: setEntry's kind (SavedTrackScreen::chosenKind): 0 a saved track (blocks, date, environment), 1 the environment text only, else none. Was unk_BC.
     s32 entry;  // EVIDENCE: setEntry's saved track (savedTracks->getInfo). Was unk_C0.
     u8 hasEntry;  // EVIDENCE: set by setEntry, cleared by leave; makeMenus shows the entry's texts while set. Was unk_C4.
-    Unk_Ptr<TextNode> blocksText;  // EVIDENCE: the entry's "%s (%u %s)" with "CustomDataBlocks". Was unk_C8.
-    Unk_Ptr<TextNode> environmentText;  // EVIDENCE: the entry's "%s >> %s" (environment, "RaceMode"). Was unk_CC.
-    Unk_Ptr<TextNode> dateText;  // EVIDENCE: the entry's "CustomDataLastUpdate" date. Was unk_D0.
+    Ptr<TextNode> blocksText;  // EVIDENCE: the entry's "%s (%u %s)" with "CustomDataBlocks". Was unk_C8.
+    Ptr<TextNode> environmentText;  // EVIDENCE: the entry's "%s >> %s" (environment, "RaceMode"). Was unk_CC.
+    Ptr<TextNode> dateText;  // EVIDENCE: the entry's "CustomDataLastUpdate" date. Was unk_D0.
 
     OverwriteQueryScreen();
     // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
@@ -99,11 +99,11 @@ struct OverwriteQueryScreen : MenuScreen {
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 
     // EVIDENCE: makeBlockTexts: the editor's track with its piece count ("CustomDataBlocks") and the free slots
     //   ("CustomDataAvailableBlocks"), as SaveTrackScreen::makeBlockTexts. Was func_020cd380.
-    void makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    void makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     // EVIDENCE: setEntry: the instance's entryKind and entry, hasEntry set (SaveTrackScreen::onItemChosen). Was
     //   func_020cd4c8.
     static void setEntry(s32 entryKind_, s32 entry_);
@@ -164,13 +164,13 @@ BOOL OverwriteQueryScreen::onItemChosen(u32 itemIndex) {
     return TRUE;
 }
 
-void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void OverwriteQueryScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     s32 day;
     s32 month;
     UiFactory* uiFactory_;
     const char* mode;
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataOverwriteTitle");
+    Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataOverwriteTitle");
     title->setPos(0xf7000, 0x28000);
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     makeBlockTexts(titleMenu_, itemMenu_);
@@ -247,7 +247,7 @@ void OverwriteQueryScreen::setEntry(s32 entryKind_, s32 entry_) {
     screen->hasEntry = 1;
 }
 
-void OverwriteQueryScreen::makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void OverwriteQueryScreen::makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];

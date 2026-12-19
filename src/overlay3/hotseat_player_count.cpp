@@ -33,10 +33,10 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
@@ -52,7 +52,7 @@ void nameEntryScreenSetName(char* name);
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
+Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -60,8 +60,8 @@ Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 //   "HotseatPlayersSelectMenuTitle", "HotseatPlayersPrefix" (2..8 players) and the players' name buttons; back to
 //   0x39 (HotSeatSetupScreen). Was Unk_ov003_02117748.
 struct HotSeatPlayersScreen : FrontEndScreen {
-    Unk_Ptr<ChoiceNode> playerCountChoice;  // how many players (0: two). EVIDENCE. Was unk_58.
-    Unk_Ptr<MenuNode> nameButtons[8];  // the players' name buttons. EVIDENCE. Was unk_5C.
+    Ptr<ChoiceNode> playerCountChoice;  // how many players (0: two). EVIDENCE. Was unk_58.
+    Ptr<MenuNode> nameButtons[8];  // the players' name buttons. EVIDENCE. Was unk_5C.
     u8 confirmed;  // confirmed (key 1000). EVIDENCE. Was unk_7C.
     s32 editedPlayer;  // the player whose name is being entered. EVIDENCE. Was unk_80.
     s32 lastPlayerCountChoice;  // playerCountChoice's choice to show again. EVIDENCE. Was unk_84.
@@ -71,8 +71,8 @@ struct HotSeatPlayersScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
@@ -170,9 +170,9 @@ void HotSeatPlayersScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void HotSeatPlayersScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory* fonts = uiFactory;
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "HotseatPlayersSelectMenuTitle");
+    Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "HotseatPlayersSelectMenuTitle");
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     playerCountChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0x10, 7, 0, FX32_CONST(128));
     playerCountChoice->setLabelByName("HotseatPlayersPrefix");
@@ -198,7 +198,7 @@ void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
             len--;
             *end = 0;
         }
-        Unk_Ptr<TextNode> text = makeText(fonts, name, 0, FX32_CONST(16), 0, 1, 0, FX32_CONST(252));
+        Ptr<TextNode> text = makeText(fonts, name, 0, FX32_CONST(16), 0, 1, 0, FX32_CONST(252));
         nameButtons[i] = new MenuNode((i & 1) ? FX32_CONST(192) : FX32_CONST(64), FX32_CONST(26) * (i >> 1) + FX32_CONST(48),
                                      FX32_CONST(128), FX32_CONST(16), i + 0x40);
         nameButtons[i]->addChild(toNodePtr(text.get()));
@@ -210,7 +210,7 @@ void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }
 
-void HotSeatPlayersScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void HotSeatPlayersScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     for (int i = 0; i < 8; i++) {
         nameButtons[i] = (MenuNode*)0;
     }

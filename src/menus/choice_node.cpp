@@ -3,23 +3,23 @@
 // In the next object (from 0x02090c14): 0x020910a4 gives font i of uiFactory, 0x02091090 entry i of a table of
 // 16-byte entries (unk_04: a width), 0x02090de8 makes a node of a kind at a position with an id and keys.
 extern "C" {
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 MenuNode* makeButton(UiFactory* self, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
 }
 
 // NOTE: 0x0208f868 makes the counted pointer to the node from a text node's; it is defined here under the plain name
 // the other units call (src/unk_020c4f64.cpp, src/unk_020c6010.cpp, ...). Its real form: see the REVISIT at
-// Unk_ptrFrom in src/unk_0208a960.h.
-// EVIDENCE: returns Unk_Ptr<MenuNode>(text); the screens pass a text node's pointer through it to addNode.
+// PtrFrom in src/unk_0208a960.h.
+// EVIDENCE: returns Ptr<MenuNode>(text); the screens pass a text node's pointer through it to addNode.
 //   Was func_0208f868.
-extern "C" Unk_Ptr<MenuNode> toNodePtr(TextNode* text) {
-    return Unk_Ptr<MenuNode>(text);
+extern "C" Ptr<MenuNode> toNodePtr(TextNode* text) {
+    return Ptr<MenuNode>(text);
 }
 
 // REVISIT: the line height read through an inline getter: its value then takes the last slot before the font (sp+64)
 // as in the ROM; read directly it is slotted with the declared locals.
-static inline fx32 Unk_0208f1e8_height(const Unk_Ptr<Font>& font) { return font->lineHeight; }
+static inline fx32 Unk_0208f1e8_height(const Ptr<Font>& font) { return font->lineHeight; }
 
 ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool compact, fx32 unused)
     : MenuNode(x, y, width, 0x20000, id_), choice(0), leftPressed(0), arrowHeld(0), wasSelected(0), disabledPalette(1) {
@@ -31,7 +31,7 @@ ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool comp
     unk_50 = 1;
     unk_51 = 1;
     moveSound = factory->moveSound;
-    Unk_Ptr<Font> font = getFont(factory, 0);
+    Ptr<Font> font = getFont(factory, 0);
     fx32 lineHeight = Unk_0208f1e8_height(font);
     s32 textX;
     Unk_Vec2 leftPos;
@@ -72,14 +72,14 @@ ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool comp
     leftArrow->unk_51 = 0;
     leftArrow->visitMask = 0x10000000;
     leftArrow->selectSound = factory->moveSound;
-    leftArrow->moveSound = Unk_02060e30_Name();
+    leftArrow->moveSound = SoundNameId();
     addChild(leftArrow);
     rightArrow = makeButton(factory, rightKind, 1009, 0, rightPos);
     rightArrow->unk_50 = 0;
     rightArrow->unk_51 = 0;
     rightArrow->visitMask = 0x20000000;
     rightArrow->selectSound = factory->moveSound;
-    rightArrow->moveSound = Unk_02060e30_Name();
+    rightArrow->moveSound = SoundNameId();
     addChild(rightArrow);
 }
 
@@ -128,7 +128,7 @@ s32 ChoiceNode::update() {
         return result;
     }
     s32 touched = result;
-    Unk_Ptr<MenuNode> selected = getSelected();
+    Ptr<MenuNode> selected = getSelected();
     bool active = true;
     bool onAny = true;
     bool onThis = true;
@@ -174,7 +174,7 @@ s32 ChoiceNode::update() {
     } else {
         if (arrowHeld != 0) {
             active = true;
-            selectDescendant(Unk_Ptr<MenuNode>(this));
+            selectDescendant(Ptr<MenuNode>(this));
             arrowHeld = 0;
         }
         leftPressed = 0;

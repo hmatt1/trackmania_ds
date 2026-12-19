@@ -10,13 +10,13 @@
 #include "file_stream.h"
 #include "collision_grid.h"
 
-typedef NameId<Unk_020f35fc> Unk_02069814_Id;
+typedef NameId<CameraNames> CameraNameId;
 
 // EVIDENCE: one "type(name)=value" of a material's string (parseMaterialValues): the name's id and the value. Was
 //   Unk_02069814_Entry (and its vectors Unk_02069814_Floats/_Bools/_Strings).
 template <class V>
 struct MaterialProperty {
-    Unk_02069814_Id name;  // EVIDENCE: the "(name)" part. Was unk_00.
+    CameraNameId name;  // EVIDENCE: the "(name)" part. Was unk_00.
     V value;  // EVIDENCE: the value after '=', as fx32, bool ("true") or string. Was unk_04.
 };
 
@@ -35,9 +35,9 @@ struct MaterialProperties : virtual RefCounted {
 
     // EVIDENCE: the index of the entry named k in v, -1 if none (parseMaterialValues). Were func_0206a640,
     //   func_0206a5a8, func_0206a510.
-    int findFloat(const Unk_02069814_Id& name, const MaterialFloats& properties);
-    int findBool(const Unk_02069814_Id& name, const MaterialBools& properties);
-    int findString(const Unk_02069814_Id& name, const MaterialStrings& properties);
+    int findFloat(const CameraNameId& name, const MaterialFloats& properties);
+    int findBool(const CameraNameId& name, const MaterialBools& properties);
+    int findString(const CameraNameId& name, const MaterialStrings& properties);
 };
 
 // EVIDENCE: a triangle of the .hzc (6 bytes): three indices into CollisionMesh::vertices. Was Unk_02069814_Tri.
@@ -76,7 +76,7 @@ struct GridCellLink {
 
 // EVIDENCE: a material of the .hzc (loadMaterials): its name and its values. Was Unk_02069814_Mat.
 struct CollisionMeshMaterial {
-    Unk_02069814_Id name;  // EVIDENCE: the name string read before the values. Was unk_00.
+    CameraNameId name;  // EVIDENCE: the name string read before the values. Was unk_00.
     RefPtr<MaterialProperties> properties;  // EVIDENCE: the parsed values. Was unk_04.
 };
 

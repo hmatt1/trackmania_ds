@@ -27,8 +27,8 @@
 //   ("config/tracks"); the constructor runs both. One instance, vehicleAndTrackNames (src/unk_02092e38.cpp).
 //   Was Unk_02006914.
 struct VehicleAndTrackNames {
-    std::vector<Unk_020069b8> vehicles;
-    std::vector<Unk_020069b8> tracks;
+    std::vector<VehicleNameId> vehicles;
+    std::vector<VehicleNameId> tracks;
 
     VehicleAndTrackNames();
     ~VehicleAndTrackNames();
@@ -51,7 +51,7 @@ void VehicleAndTrackNames::loadVehicles() {
     LuaRef table = obj.ptr->getGlobal("carParams");
     LuaRef key = table.first();
     while (key.type != 0) {
-        vehicles.push_back(Unk_020069b8(key.toString()));
+        vehicles.push_back(VehicleNameId(key.toString()));
         key = table.next(key);
     }
 }
@@ -61,7 +61,7 @@ void VehicleAndTrackNames::loadTracks() {
     LuaRef table = obj.ptr->getGlobal("tracks");
     LuaRef key = table.first();
     while (key.type != 0) {
-        tracks.push_back(Unk_020069b8(key.toString()));
+        tracks.push_back(VehicleNameId(key.toString()));
         key = table.next(key);
     }
 }

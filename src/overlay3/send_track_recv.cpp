@@ -46,8 +46,8 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
                             fx32 width);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void keyboardFilterText(char* text);
 void saveScreenStart(int a, int b, int c, int d);
 
@@ -99,13 +99,13 @@ struct ReceiveTrackScreen : FrontEndScreen {
     // EVIDENCE: the chosen game's player name (getParentUserData), the name the track is saved under. Was unk_A1.
     PlayerName hostPlayerName;
     u8 unk_AC[0xb4 - 0xac];                // REVISIT: not used here
-    Unk_Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17). Was unk_B4.
-    Unk_Ptr<TextNode> waitText;  // EVIDENCE: the waiting text ("NetShareClientWait" once a game is chosen). Was unk_B8.
-    Unk_Ptr<TextNode> statusText;  // EVIDENCE: "NetShareClientWait" / "NetShareClientNoSpace". Was unk_BC.
-    Unk_Ptr<MenuNode> gameButtons[4];  // EVIDENCE: the games' buttons (listGames). Was unk_C0.
-    Unk_Ptr<TextNode> gameTexts[4];  // EVIDENCE: and their texts ("%s - %s"). Was unk_D0.
-    Unk_Ptr<TextNode> chooseGameText;  // EVIDENCE: "NetChooseGameData". Was unk_E0.
-    Unk_Ptr<TextNode> waitChooseText;  // EVIDENCE: "NetWaitChoose". Was unk_E4.
+    Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17). Was unk_B4.
+    Ptr<TextNode> waitText;  // EVIDENCE: the waiting text ("NetShareClientWait" once a game is chosen). Was unk_B8.
+    Ptr<TextNode> statusText;  // EVIDENCE: "NetShareClientWait" / "NetShareClientNoSpace". Was unk_BC.
+    Ptr<MenuNode> gameButtons[4];  // EVIDENCE: the games' buttons (listGames). Was unk_C0.
+    Ptr<TextNode> gameTexts[4];  // EVIDENCE: and their texts ("%s - %s"). Was unk_D0.
+    Ptr<TextNode> chooseGameText;  // EVIDENCE: "NetChooseGameData". Was unk_E0.
+    Ptr<TextNode> waitChooseText;  // EVIDENCE: "NetWaitChoose". Was unk_E4.
     u8* trackData;  // EVIDENCE: the track (0x800 bytes; receiveTrackPieces copies the pieces in, storeTrack). Was unk_E8.
     s32 pieceSender;  // EVIDENCE: the sender of the pieces (a new sender clears piecesReceived). Was unk_EC.
     u32 piecesReceived;  // EVIDENCE: a bit per piece received (0xff: all eight). Was unk_F0.
@@ -123,7 +123,7 @@ struct ReceiveTrackScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -140,7 +140,7 @@ static s32 gameListCount;
 // The id of the node the pad is on (-1: none), the node released at once.
 // REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
 static inline s32 Unk_ov003_02106f30_id(Menu* tree) {
-    Unk_020ba574_Ptr<MenuNode> n = tree->getSelectedNode();
+    MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
 
@@ -193,7 +193,7 @@ void ReceiveTrackScreen::leave(int nextState) {
     }
 }
 
-void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ReceiveTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory* uiFactory_ = uiFactory;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareClientTitle"));
     aButton = makeAButton(uiSpriteTable, 0x17);

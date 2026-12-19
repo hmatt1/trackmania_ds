@@ -40,7 +40,7 @@ static inline void func_tables_0203df5c() {
     NameTable<ScriptNames>::getInstance();
     NameTable<AnimNames>::getInstance();
     NameTable<MapNames>::getInstance();
-    NameTable<Unk_020f35fc>::getInstance();
+    NameTable<CameraNames>::getInstance();
     NameTable<LayerNames>::getInstance();
     NameTable<XmlNames>::getInstance();
     NameTable<GraphicsNames>::getInstance();
@@ -91,7 +91,7 @@ static inline NetworkLink* Unk_020ffc5c_get() {
 extern "C" {
 // EVIDENCE: what Application::getArchive returns when its first word is set; NitroMain mounts that as "HRZ". Medium:
 //   nothing sets it. Was data_020f35e4.
-Unk_020f35e4 hrzArchiveSource;
+HrzArchiveSource hrzArchiveSource;
 // EVIDENCE: the wireless layer (WirelessLayer, src/unk_0206472c.cpp, WM and MB calls), kept by WirelessLayerHolder.
 //   Was data_020f35ec.
 WirelessLayerBase* wirelessLayer;
@@ -122,7 +122,7 @@ void Application::start() {
     NameTable<SpriteNames>::reserve(0x40);
     NameTable<MapNames>::reserve(0x20);
     NameTable<GeneralNames>::reserve(0xc0);
-    NameTable<Unk_020f35fc>::reserve(0x200);
+    NameTable<CameraNames>::reserve(0x200);
     NameTable<ScriptNames>::reserve(0x20);
     NameTable<LayerNames>::reserve(0x20);
     NameTable<XmlNames>::reserve(0x20);
@@ -237,7 +237,7 @@ void Application::runFrames(u32 frames) {
 
 // EVIDENCE: NitroMain mounts what it gives (when not 0) through the file system's mountArchive (NNS_FndMountArchive "HRZ").
 //   Was vf2.
-Unk_020f35e4* Application::getArchive() {
+HrzArchiveSource* Application::getArchive() {
     return hrzArchiveSource.unk_00 != 0 ? &hrzArchiveSource : 0;
 }
 

@@ -130,13 +130,13 @@ struct gaTrigger : Trigger {
 //   known yet.
 struct CameraTriggerHandler : TrackObjectHandler {
     s32 triggerKind;  // EVIDENCE: the constructor's argument: 0 "CameraTrigger", 1 "CarCamTrigger", 2 "CameraFovTrigger". Was unk_08.
-    NameId<Unk_020f35fc> followName;  // EVIDENCE: "follow" (CamMode 1). Was unk_0C.
-    NameId<Unk_020f35fc> bonnetName;  // EVIDENCE: "bonnet" (CamMode 2). Was unk_10.
-    NameId<Unk_020f35fc> bumperName;  // EVIDENCE: "bumper" (CamMode 3). Was unk_14.
-    NameId<Unk_020f35fc> leftName;  // EVIDENCE: "left" (CamMode 4, also the default). Was unk_18.
-    NameId<Unk_020f35fc> rightName;  // EVIDENCE: "right" (CamMode 5). Was unk_1C.
-    NameId<Unk_020f35fc> backName;  // EVIDENCE: "back" (CamMode 6). Was unk_20.
-    NameId<Unk_020f35fc> frontName;  // EVIDENCE: "front" (CamMode 7). Was unk_24.
+    NameId<CameraNames> followName;  // EVIDENCE: "follow" (CamMode 1). Was unk_0C.
+    NameId<CameraNames> bonnetName;  // EVIDENCE: "bonnet" (CamMode 2). Was unk_10.
+    NameId<CameraNames> bumperName;  // EVIDENCE: "bumper" (CamMode 3). Was unk_14.
+    NameId<CameraNames> leftName;  // EVIDENCE: "left" (CamMode 4, also the default). Was unk_18.
+    NameId<CameraNames> rightName;  // EVIDENCE: "right" (CamMode 5). Was unk_1C.
+    NameId<CameraNames> backName;  // EVIDENCE: "back" (CamMode 6). Was unk_20.
+    NameId<CameraNames> frontName;  // EVIDENCE: "front" (CamMode 7). Was unk_24.
 
     CameraTriggerHandler(s32 kind);
     virtual ~CameraTriggerHandler() {}
@@ -168,7 +168,7 @@ BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const Ve
     switch (triggerKind) {
     case 0:
         if (table->has("CameraName")) {
-            NameId<Unk_020f35fc> id(table->getString("CameraName"));
+            NameId<CameraNames> id(table->getString("CameraName"));
             part->setMode(0);
             part->setCameraName(id);
         } else {
@@ -179,7 +179,7 @@ BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const Ve
     case 1: {
         s32 kind = 4;
         if (table->has("CamMode")) {
-            NameId<Unk_020f35fc> id(table->getString("CamMode"));
+            NameId<CameraNames> id(table->getString("CamMode"));
             if (id == followName) {
                 kind = 1;
             } else if (id == bonnetName) {

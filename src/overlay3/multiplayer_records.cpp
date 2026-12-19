@@ -44,8 +44,8 @@ MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -70,29 +70,29 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
     std::vector<OpponentRecord> opponents;  // EVIDENCE: the records showOpponent shows. Was unk_58.
     s32 shownOpponent;  // EVIDENCE: the one shown (showOpponent's i; the arrows step it). Was unk_64.
     s32 opponentCount;  // EVIDENCE: how many (the arrows wrap at it). Was unk_68.
-    Unk_Ptr<TextNode> playerNameText;  // EVIDENCE: the player's name (the profile's name). Was unk_6C.
-    Unk_Ptr<TextNode> opponentNameText;  // EVIDENCE: the opponent's (the record's name). Was unk_70.
-    Unk_Ptr<TextNode> champsWonText;  // EVIDENCE: championships won by the player (champsWon). Was unk_74.
-    Unk_Ptr<TextNode> champsLostText;  // EVIDENCE: lost by the player (champsLost). Was unk_78.
-    Unk_Ptr<TextNode> oppChampsWonText;  // EVIDENCE: won by the opponent (champsLost). Was unk_7C.
-    Unk_Ptr<TextNode> oppChampsLostText;  // EVIDENCE: lost by the opponent (champsWon). Was unk_80.
-    Unk_Ptr<TextNode> racesWonText;  // EVIDENCE: races won by the player (racesWon). Was unk_84.
-    Unk_Ptr<TextNode> racesLostText;  // EVIDENCE: lost by the player (racesLost). Was unk_88.
-    Unk_Ptr<TextNode> oppRacesWonText;  // EVIDENCE: won by the opponent (racesLost). Was unk_8C.
-    Unk_Ptr<TextNode> oppRacesLostText;  // EVIDENCE: lost by the opponent (racesWon). Was unk_90.
-    Unk_Ptr<TextNode> racesPlayedText;  // EVIDENCE: races played. Was unk_94.
-    Unk_Ptr<TextNode> champsPlayedText;  // EVIDENCE: championships played. Was unk_98.
-    Unk_Ptr<MenuNode> leftArrow;  // EVIDENCE: the arrow of key 1008 (left, 0x20). Was unk_9C.
-    Unk_Ptr<MenuNode> rightArrow;  // EVIDENCE: the arrow of key 1009 (right, 0x10). Was unk_A0.
-    Unk_Ptr<TextNode> titlePlayerName;  // EVIDENCE: the player's name in the title menu. Was unk_A4.
-    Unk_Ptr<TextNode> titleOpponentName;  // EVIDENCE: the opponent's in the title menu. Was unk_A8.
-    Unk_Ptr<TextNode> unk_AC;  // REVISIT: not used here; its type is a guess
+    Ptr<TextNode> playerNameText;  // EVIDENCE: the player's name (the profile's name). Was unk_6C.
+    Ptr<TextNode> opponentNameText;  // EVIDENCE: the opponent's (the record's name). Was unk_70.
+    Ptr<TextNode> champsWonText;  // EVIDENCE: championships won by the player (champsWon). Was unk_74.
+    Ptr<TextNode> champsLostText;  // EVIDENCE: lost by the player (champsLost). Was unk_78.
+    Ptr<TextNode> oppChampsWonText;  // EVIDENCE: won by the opponent (champsLost). Was unk_7C.
+    Ptr<TextNode> oppChampsLostText;  // EVIDENCE: lost by the opponent (champsWon). Was unk_80.
+    Ptr<TextNode> racesWonText;  // EVIDENCE: races won by the player (racesWon). Was unk_84.
+    Ptr<TextNode> racesLostText;  // EVIDENCE: lost by the player (racesLost). Was unk_88.
+    Ptr<TextNode> oppRacesWonText;  // EVIDENCE: won by the opponent (racesLost). Was unk_8C.
+    Ptr<TextNode> oppRacesLostText;  // EVIDENCE: lost by the opponent (racesWon). Was unk_90.
+    Ptr<TextNode> racesPlayedText;  // EVIDENCE: races played. Was unk_94.
+    Ptr<TextNode> champsPlayedText;  // EVIDENCE: championships played. Was unk_98.
+    Ptr<MenuNode> leftArrow;  // EVIDENCE: the arrow of key 1008 (left, 0x20). Was unk_9C.
+    Ptr<MenuNode> rightArrow;  // EVIDENCE: the arrow of key 1009 (right, 0x10). Was unk_A0.
+    Ptr<TextNode> titlePlayerName;  // EVIDENCE: the player's name in the title menu. Was unk_A4.
+    Ptr<TextNode> titleOpponentName;  // EVIDENCE: the opponent's in the title menu. Was unk_A8.
+    Ptr<TextNode> unk_AC;  // REVISIT: not used here; its type is a guess
 
     MultiplayerRecordsScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -115,7 +115,7 @@ static inline char* Unk_ov003_02105194_name() {
 
 MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), shownOpponent(-1), opponentCount(0) {}
 
-void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void MultiplayerRecordsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory* factory = uiFactory;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonMultiRecords"));
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
@@ -136,7 +136,7 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu>
             rightArrow->moveDelay = 4;
             itemMenu_.ptr->addNode(rightArrow);
         }
-        Unk_Ptr<TextNode> text =
+        Ptr<TextNode> text =
             makeTextByName(factory, "Championship", FX32_CONST(128), FX32_CONST(34), 1, 1, 0, FX32_CONST(252));
         itemMenu_.ptr->addNode(toNodePtr(text.ptr));
         text = makeTextByName(factory, "WonChampionships", FX32_CONST(4), FX32_CONST(49), 1, 0, 0, FX32_CONST(252));
@@ -186,7 +186,7 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu>
         showOpponent(0);
     } else {
         // (direct-initialised: copy-initialised, its release reads the pointer again from the slot)
-        Unk_Ptr<TextNode> text(
+        Ptr<TextNode> text(
             makeTextByName(factory, "NoMPRec", FX32_CONST(128), FX32_CONST(72), 1, 1, 0, FX32_CONST(252)));
         itemMenu_.ptr->addNode(toNodePtr(text.ptr));
     }
@@ -224,7 +224,7 @@ void MultiplayerRecordsScreen::updateScreen(int frames) {
     }
 }
 
-void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void MultiplayerRecordsScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     leftArrow = (MenuNode*)0;
     rightArrow = (MenuNode*)0;
     champsWonText = (TextNode*)0;

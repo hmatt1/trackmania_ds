@@ -43,7 +43,7 @@ inline RefPtr<CollisionShape>& setShapeMaterialProperties(RefPtr<CollisionShape>
 // each other's registers (r7/r8).
 // REVISIT: the parameter as MaterialProperties* and the cast in the body follow the entry's guessed counted-pointer type
 // (src/unk_0205d438.h): with the entry's pointer as RefPtr<MaterialProperties> the cast would go.
-static inline void addShapeMaterial(CollisionShape* self, const Unk_02069814_Id& id, MaterialProperties* properties) {
+static inline void addShapeMaterial(CollisionShape* self, const CameraNameId& id, MaterialProperties* properties) {
     u32 n = shapeMaterialsSize(self->materials);
     shapeMaterialsResize(self->materials, n + 1);
     ShapeMaterial& e = shapeMaterialsAt(self->materials, n);

@@ -75,17 +75,18 @@ struct NodeSprite {
 // REVISIT: names the glyph vector before the node's members do: its out-of-class members are then instantiated, and
 // emitted, before the children vector's, as in the ROM (0x0208e2ec..0x0208e3c8 before 0x0208e404..). What in the
 // original header did that is not known.
-enum { Unk_0208b3b8_vecSize = sizeof(std::vector<NodeSprite>) };
+// Was Unk_0208b3b8_vecSize.
+enum { NodeSpriteVecSize = sizeof(std::vector<NodeSprite>) };
 
 // REVISIT: a counted pointer to the nodes whose count changes go through two compact inline functions: the walks
 // inlined into themselves (0x0208bdb0) call them out of line one level down (0x0208c000, 0x0208bfe0) and the pointer's
 // own constructor and destructor (0x0208bfc8, 0x0208bfa4) a level further. Its real name and home are not known.
 template <class T>
-inline void Unk_addRef(T* object) {
+inline void PtrAddRef(T* object) {
     object->refCount++;
 }
 template <class T>
-inline void Unk_release(T* object) {
+inline void PtrRelease(T* object) {
     object->refCount--;
     if (object->refCount == 0) {
         // Through the base: deleting the derived class would make each unit emit its inline destructors (the
@@ -94,44 +95,44 @@ inline void Unk_release(T* object) {
     }
 }
 template <class T>
-struct Unk_Ptr {
+struct Ptr {
     T* ptr;
-    Unk_Ptr() : ptr(0) {}
-    Unk_Ptr(T* ptr_) : ptr(ptr_) {
+    Ptr() : ptr(0) {}
+    Ptr(T* ptr_) : ptr(ptr_) {
         if (ptr != 0) {
-            Unk_addRef(ptr);
+            PtrAddRef(ptr);
         }
     }
-    Unk_Ptr(const Unk_Ptr& other) : ptr(other.ptr) {
+    Ptr(const Ptr& other) : ptr(other.ptr) {
         if (ptr != 0) {
-            Unk_addRef(ptr);
+            PtrAddRef(ptr);
         }
     }
-    ~Unk_Ptr() {
+    ~Ptr() {
         if (ptr != 0) {
-            Unk_release(ptr);
+            PtrRelease(ptr);
         }
     }
-    Unk_Ptr& operator=(const Unk_Ptr& o) {
+    Ptr& operator=(const Ptr& o) {
         if (ptr != o.ptr) {
             if (ptr != 0) {
-                Unk_release(ptr);
+                PtrRelease(ptr);
             }
             ptr = o.ptr;
             if (ptr != 0) {
-                Unk_addRef(ptr);
+                PtrAddRef(ptr);
             }
         }
         return *this;
     }
-    Unk_Ptr& operator=(T* p) {
+    Ptr& operator=(T* p) {
         if (ptr != p) {
             if (ptr != 0) {
-                Unk_release(ptr);
+                PtrRelease(ptr);
             }
             ptr = p;
             if (ptr != 0) {
-                Unk_addRef(ptr);
+                PtrAddRef(ptr);
             }
         }
         return *this;
@@ -140,35 +141,36 @@ struct Unk_Ptr {
     // A named local read only through `.ptr` is released with the pointer re-read from its slot; one read at least once
     // through an inline member (operator->, get) keeps it in a register (docs/2026-11-30_mwcc_compiler_behaviour.md).
     T* get() const { return ptr; }
-    bool operator==(const Unk_Ptr& o) const { return ptr == o.ptr; }
+    bool operator==(const Ptr& o) const { return ptr == o.ptr; }
 };
 
 // REVISIT: what Menu::getSelectedNode returns (the node the pad is on): a counted pointer whose destructor
 // decrements the count through the pointer's slot read again as a base pointer, and tests it (and deletes the object)
 // through the value passed in. Both callers (the base screen's vf25 0x020b9ca4, the editor's settings' update
 // 0x020c41f6) read the node's id and release it at once, and there the ROM tests and counts through the first read
-// of the pointer and decrements through a second. Unk_Ptr's own release reads the pointer once there; no way of
-// writing it with the pointer's own type gives the ROM's two reads, the cast does. As Unk_Ptr's destructor the same
+// of the pointer and decrements through a second. Ptr's own release reads the pointer once there; no way of
+// writing it with the pointer's own type gives the ROM's two reads, the cast does. As Ptr's destructor the same
 // release loses the ROM's code where a temporary is released after a call (0x020b8c88), so it is a type of its own.
 // What the original had (a base class holding a RefCounted*, a helper taking the slot) is not known.
 template <class T>
-inline void Unk_release(T* object, RefCounted** slot) {
+inline void PtrRelease(T* object, RefCounted** slot) {
     (*slot)->refCount--;
     if (object->refCount == 0) {
         delete static_cast<RefCounted*>(object);
     }
 }
+// Was Unk_020ba574_Ptr.
 template <class T>
-struct Unk_020ba574_Ptr {
+struct MenuNodeSelectedPtr {
     T* ptr;
-    Unk_020ba574_Ptr(const Unk_Ptr<T>& other) : ptr(other.ptr) {
+    MenuNodeSelectedPtr(const Ptr<T>& other) : ptr(other.ptr) {
         if (ptr != 0) {
-            Unk_addRef(ptr);
+            PtrAddRef(ptr);
         }
     }
-    ~Unk_020ba574_Ptr() {
+    ~MenuNodeSelectedPtr() {
         if (ptr != 0) {
-            Unk_release(ptr, (RefCounted**)&ptr);
+            PtrRelease(ptr, (RefCounted**)&ptr);
         }
     }
     T* operator->() const { return ptr; }
@@ -180,8 +182,8 @@ struct Unk_020ba574_Ptr {
 // declare toNodePtr point here, as do the ARM twins choiceNodePtr (src/unk_020c2230.cpp) and 0x020cb6e4
 // (src/unk_020caeec.cpp).
 template <class T, class U>
-Unk_Ptr<T> Unk_ptrFrom(U* p) {
-    return Unk_Ptr<T>(p);
+Ptr<T> PtrFrom(U* p) {
+    return Ptr<T>(p);
 }
 
 // One entry of the table the font set keeps (16 bytes): a sprite resource, its size in pixels, four cells and a
@@ -208,7 +210,7 @@ struct UiSpriteEntry {
 //   MenuNodes from them. Was Unk_020ffc08.
 struct UiFactory {
     Unk_H paletteName;  // EVIDENCE: "fonts/cell/font", the palette of every node sprite (createNodeSpriteVisual). Was unk_00.
-    Unk_Ptr<Font> fonts[5];  // EVIDENCE: the five fonts of "config/ui" (getFont). Was unk_04.
+    Ptr<Font> fonts[5];  // EVIDENCE: the five fonts of "config/ui" (getFont). Was unk_04.
     UiSpriteEntry* spriteEntries;  // EVIDENCE: the UI sprite table (getSpriteEntry). Was unk_18.
     u32 spriteEntryCount;  // EVIDENCE: 162. Was unk_1C.
     u8 soundsOn;  // EVIDENCE: the nodes play their sounds only while set (src/unk_0203d16c.cpp sets it with the sound switch). Was unk_20.
@@ -223,7 +225,7 @@ extern UiFactory* uiFactory;
 // The children vector's element: a counted pointer (0x0208dda4 counts the child it adds); the walks inlined into
 // themselves call its operator-> one level down (0x0208bf94, after the iterator's operator* 0x0208bf98).
 struct MenuNode;
-typedef Unk_Ptr<MenuNode> Unk_0208e034_Link;
+typedef Ptr<MenuNode> MenuNodeLink;
 
 // The four directions of the pad: down, right, left, up (y grows down the screen).
 
@@ -266,10 +268,10 @@ struct MenuNode : RefCounted {
     fx32 targetY;  // EVIDENCE: as targetX. Was unk_64.
     s32 moveDelay;  // EVIDENCE: frames moveTo waits before moving. Was unk_68.
     s32 delayLeft;  // EVIDENCE: frames left of it. Was unk_6C.
-    Unk_02060e30_Name selectSound;  // EVIDENCE: played by activate (UiFactory::selectSound, "MENU_SELECT"). Was unk_70.
-    Unk_02060e30_Name moveSound;  // EVIDENCE: played when navigate lands on the node (UiFactory::moveSound, "MENU_MOVE"). Was unk_74.
+    SoundNameId selectSound;  // EVIDENCE: played by activate (UiFactory::selectSound, "MENU_SELECT"). Was unk_70.
+    SoundNameId moveSound;  // EVIDENCE: played when navigate lands on the node (UiFactory::moveSound, "MENU_MOVE"). Was unk_74.
     s32 selectSoundCount;  // EVIDENCE: how many times activate plays selectSound. Was unk_78.
-    std::vector<Unk_0208e034_Link> children;  // EVIDENCE: addChild/removeChild. Was unk_7C.
+    std::vector<MenuNodeLink> children;  // EVIDENCE: addChild/removeChild. Was unk_7C.
     std::vector<NodeSprite> sprites;  // EVIDENCE: addSprite; drawn by addToLayer. Was unk_88.
 
     MenuNode(fx32 x, fx32 y, u32 width, u32 height, u32 id_);
@@ -292,9 +294,9 @@ struct MenuNode : RefCounted {
     void showDisabledCells();
     bool visit(u32 mask, struct NodeVisitor* visitor);
     void setInputEnabled(u8 inputEnabled_);
-    Unk_Ptr<MenuNode> findById(u32 id_);
-    Unk_Ptr<MenuNode> getSelected();
-    bool selectDescendant(Unk_Ptr<MenuNode> target);
+    Ptr<MenuNode> findById(u32 id_);
+    Ptr<MenuNode> getSelected();
+    bool selectDescendant(Ptr<MenuNode> target);
     bool selectById(u32 id_);
     // paletteOffset_: a byte. 0x0208c494 stores it twice with no truncation of its own, so the callers truncate (a u8 parameter).
     // REVISIT: the HUD's callers pass `x ? 4 : 0` with no truncation, which a u8 parameter gives only for
@@ -318,8 +320,8 @@ struct MenuNode : RefCounted {
     void addToLayer(RefPtr<Layer> layer_, s32 screen_, u8 spansScreens_);
     void addSprite(const NodeSprite& sprite);
     void removeAllChildren();
-    void removeChild(Unk_Ptr<MenuNode> child);
-    void addChild(Unk_Ptr<MenuNode> child);
+    void removeChild(Ptr<MenuNode> child);
+    void addChild(Ptr<MenuNode> child);
 };
 
 // A visitor of the tree's nodes (0x0208bdb0): false from visit stops the walk.
@@ -327,7 +329,7 @@ struct MenuNode : RefCounted {
 struct NodeVisitor {
     virtual ~NodeVisitor() {}
     // EVIDENCE: what MenuNode::visit calls on each node with a bit of the mask; false stops the walk. Was vf2.
-    virtual bool visit(Unk_Ptr<MenuNode> node) = 0;
+    virtual bool visit(Ptr<MenuNode> node) = 0;
 };
 
 // The two visitors leave their destructors implicit: declared `virtual ~X() {}` the copies at the end of
@@ -340,7 +342,7 @@ struct MoveByVisitor : NodeVisitor {
     fx32 dy;  // EVIDENCE: as dx. Was unk_08.
     int time;  // EVIDENCE: the constructor's time, moveTo's frames. Was unk_0C.
     MoveByVisitor(fx32 x, fx32 y, int time_) : dx(x), dy(y), time(time_) {}
-    virtual bool visit(Unk_Ptr<MenuNode> node) {  // NodeVisitor::visit. Was vf2.
+    virtual bool visit(Ptr<MenuNode> node) {  // NodeVisitor::visit. Was vf2.
         node->moveTo(node->pos.x + dx, node->pos.y + dy, this->time);
         return true;
     }
@@ -355,7 +357,7 @@ struct MoveBackVisitor : NodeVisitor {
     fx32 dy;  // EVIDENCE: as dx. Was unk_08.
     int time;  // EVIDENCE: the constructor's time, moveTo's frames back. Was unk_0C.
     MoveBackVisitor(fx32 x, fx32 y, int time_) : dx(x), dy(y), time(time_) {}
-    virtual bool visit(Unk_Ptr<MenuNode> node) {  // NodeVisitor::visit. Was vf2.
+    virtual bool visit(Ptr<MenuNode> node) {  // NodeVisitor::visit. Was vf2.
         fx32 y = node->pos.y;
         fx32 x = node->pos.x;
         node->setPos(x + dx, y + dy);
@@ -369,29 +371,29 @@ struct MoveBackVisitor : NodeVisitor {
 //   the activated node's id (1000 confirm, 1001 back, ... from the uiSpriteTable buttons), and the screens'
 //   updateScreen takes it (onOtherResult the ones it does not handle itself). Was Unk_02090a08.
 struct Menu : RefCounted {
-    Unk_Ptr<MenuNode> root;  // EVIDENCE: the root MenuNode (made by the constructors). Was unk_08.
+    Ptr<MenuNode> root;  // EVIDENCE: the root MenuNode (made by the constructors). Was unk_08.
     RefPtr<Layer> layer;  // EVIDENCE: attachToLayer's layer. Was unk_0C.
     s32 mode;  // EVIDENCE: attachToLayer's: 0 main, 1 sub, else spanning (putNodeOnLayer). Was unk_10.
-    Unk_Ptr<MenuNode> selected;  // EVIDENCE: the node the pad is on (getSelected). Was unk_14.
+    Ptr<MenuNode> selected;  // EVIDENCE: the node the pad is on (getSelected). Was unk_14.
     u8 padEnabled;  // EVIDENCE: update handles the pad only while set (setPadEnabled). Was unk_18.
     u8 unk_19;
     u32 repeatKey;  // EVIDENCE: the direction key held. Was unk_1C.
     s32 repeatTimer;  // EVIDENCE: frames to the next repeat (20, then 10). Was unk_20.
     s32 lastResult;  // EVIDENCE: the id update returned last (held: repeated). Was unk_24.
-    Unk_Ptr<MenuNode> leftNode;  // EVIDENCE: the node shown pressed while left (0x20) is held. Was unk_28.
-    Unk_Ptr<MenuNode> rightNode;  // EVIDENCE: right (0x10). Was unk_2C.
-    Unk_Ptr<MenuNode> upNode;  // EVIDENCE: up (0x40; setUpNode, id -4). Was unk_30.
-    Unk_Ptr<MenuNode> downNode;  // EVIDENCE: down (0x80; setDownNode, id -5). Was unk_34.
+    Ptr<MenuNode> leftNode;  // EVIDENCE: the node shown pressed while left (0x20) is held. Was unk_28.
+    Ptr<MenuNode> rightNode;  // EVIDENCE: right (0x10). Was unk_2C.
+    Ptr<MenuNode> upNode;  // EVIDENCE: up (0x40; setUpNode, id -4). Was unk_30.
+    Ptr<MenuNode> downNode;  // EVIDENCE: down (0x80; setDownNode, id -5). Was unk_34.
 
     Menu(RefPtr<Layer> layer_, s32 mode_);
     Menu();
     virtual ~Menu();
-    void putNodeOnLayer(Unk_Ptr<MenuNode> node);
-    void setDownNode(const Unk_Ptr<MenuNode>& node);
-    void setUpNode(const Unk_Ptr<MenuNode>& node);
+    void putNodeOnLayer(Ptr<MenuNode> node);
+    void setDownNode(const Ptr<MenuNode>& node);
+    void setUpNode(const Ptr<MenuNode>& node);
     void setPadEnabled(u8 padEnabled_);
-    Unk_Ptr<MenuNode> findNode(u32 id);
-    void selectNode(Unk_Ptr<MenuNode> node);
+    Ptr<MenuNode> findNode(u32 id);
+    void selectNode(Ptr<MenuNode> node);
     bool selectNodeById(u32 id);
     void moveOut();
     void slideOut(int time);
@@ -401,17 +403,17 @@ struct Menu : RefCounted {
     void detachFromLayer();
     void attachToLayer(RefPtr<Layer> layer_, s32 mode_);
     void removeAllNodes();
-    void removeNode(Unk_Ptr<MenuNode> node);
-    void addNode(Unk_Ptr<MenuNode> node);
+    void removeNode(Ptr<MenuNode> node);
+    void addNode(Ptr<MenuNode> node);
     void scrollTo(fx32 x, fx32 y);
     // EVIDENCE: getSelectedNode returns selected, the node the pad is on (the base screen reads its id). Was
     //   func_020ba574.
 #ifdef UNK_020BB914_OWN
     // REVISIT: an ARM copy in the base screen's object (0x020ba574); in-class there only, under code32.
 #include <nitro/code32.h>
-    Unk_020ba574_Ptr<MenuNode> getSelectedNode() { return selected; }
+    MenuNodeSelectedPtr<MenuNode> getSelectedNode() { return selected; }
 #else
-    Unk_020ba574_Ptr<MenuNode> getSelectedNode();
+    MenuNodeSelectedPtr<MenuNode> getSelectedNode();
 #endif
 };
 #ifdef UNK_020BB914_OWN
@@ -426,12 +428,12 @@ extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::ve
 // EVIDENCE: a MenuNode of laid-out text: layoutText with its font, alignments and wrap width; setText/setTextByName
 //   relay it out. Was Unk_0208fd8c.
 struct TextNode : MenuNode {
-    Unk_Ptr<Font> font;  // EVIDENCE: layoutText's font. Was unk_94.
+    Ptr<Font> font;  // EVIDENCE: layoutText's font. Was unk_94.
     s32 halign;  // EVIDENCE: layoutText's horizontal alignment. Was unk_98.
     s32 valign;  // EVIDENCE: its vertical alignment. Was unk_9C.
     fx32 wrapWidth;  // EVIDENCE: its wrap width. Was unk_A0.
 
-    TextNode(const char* text, fx32 x, fx32 y, const Unk_Ptr<Font>& font_, s32 halign_, s32 valign_,
+    TextNode(const char* text, fx32 x, fx32 y, const Ptr<Font>& font_, s32 halign_, s32 valign_,
                  fx32 width);
     virtual ~TextNode() {}
     void setText(const char* text);
@@ -452,10 +454,10 @@ struct ChoiceEntry {
 struct ChoiceNode : MenuNode {
     std::vector<ChoiceEntry> choices;  // EVIDENCE: addChoice/addChoiceByName. Was unk_94.
     u32 choice;  // EVIDENCE: the index shown (setChoice; left/right wrap). Was unk_A0.
-    Unk_Ptr<TextNode> label;  // EVIDENCE: the first text node (setLabelByName). Was unk_A4.
-    Unk_Ptr<TextNode> valueText;  // EVIDENCE: the text node show() writes the choice to. Was unk_A8.
-    Unk_Ptr<MenuNode> leftArrow;  // EVIDENCE: the button of id 1008 (UI sprite 19). Was unk_AC.
-    Unk_Ptr<MenuNode> rightArrow;  // EVIDENCE: the button of id 1009 (UI sprite 20). Was unk_B0.
+    Ptr<TextNode> label;  // EVIDENCE: the first text node (setLabelByName). Was unk_A4.
+    Ptr<TextNode> valueText;  // EVIDENCE: the text node show() writes the choice to. Was unk_A8.
+    Ptr<MenuNode> leftArrow;  // EVIDENCE: the button of id 1008 (UI sprite 19). Was unk_AC.
+    Ptr<MenuNode> rightArrow;  // EVIDENCE: the button of id 1009 (UI sprite 20). Was unk_B0.
     u8 leftPressed;  // EVIDENCE: update sets it when the left arrow (1008) stepped the choice, clears it otherwise. Was unk_B4.
     u8 arrowHeld;  // EVIDENCE: an arrow is held: update steps the choice only on the press, not again until release. Was unk_B5.
     u8 wasSelected;  // EVIDENCE: update keeps state == 1 (selected) from before MenuNode::update. Was unk_B6.

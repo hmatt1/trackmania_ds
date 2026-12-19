@@ -325,7 +325,7 @@ BOOL SoundSystem::loadArchiveFromMemory(void* data, u32 size) {
 // REVISIT: what the original wrote is not known (a function like std::make_pair, whose MSL version takes both
 // arguments by value?); 0x02061fc0 is the same for the 12-byte entry.
 // EVIDENCE: a SoundNameEntry of name and number (readNames). Was Unk_02060e30_makeE8.
-SoundNameEntry makeSoundNameEntry(const Unk_02060e30_Name& name, SoundNumber no) {
+SoundNameEntry makeSoundNameEntry(const SoundNameId& name, SoundNumber no) {
     return SoundNameEntry(name, no);
 }
 
@@ -334,7 +334,7 @@ void SoundSystem::readNames(SoundSystem* self, std::vector<SoundNameEntry>* v, u
     v->clear();
     int n = count();
     for (int i = 0; i < n; i++) {
-        Unk_02060e30_Name name(symbol(i));
+        SoundNameId name(symbol(i));
         // REVISIT: the number is passed as a struct copied from the counter itself (the ROM keeps i in memory and
         // copies it with ldmia); what the original's type and expression were is not known.
         v->push_back(makeSoundNameEntry(name, *(SoundNumber*)&i));
@@ -358,7 +358,7 @@ void SoundSystem::unloadArchive() {
 }
 
 // EVIDENCE: a SeqArcSeqEntry of name and sequence (loadSeqArc). Was Unk_02060e30_makeE12.
-SeqArcSeqEntry makeSeqArcSeqEntry(const Unk_02060e30_Name& name, SeqArcSeqInfo seq) {
+SeqArcSeqEntry makeSeqArcSeqEntry(const SoundNameId& name, SeqArcSeqInfo seq) {
     return SeqArcSeqEntry(name, seq);
 }
 
@@ -381,7 +381,7 @@ void SoundSystem::loadSeqArc(u32 seqArcNo) {
                     seq.unk_00 = seqArcNo;
                     seq.unk_02 = i;
                     seq.unk_04 = heapLevel;
-                    Unk_02060e30_Name name(sym);
+                    SoundNameId name(sym);
                     seqArcSeqs.push_back(makeSeqArcSeqEntry(name, seq));
                 }
                 if (seqEntry->unk_00 != 0xffffffff) {
@@ -398,7 +398,7 @@ void SoundSystem::loadSeqArc(u32 seqArcNo) {
     }
 }
 
-void SoundSystem::load(const Unk_02060e30_Name& name) {
+void SoundSystem::load(const SoundNameId& name) {
     u32 i = findSoundName(seqArcs, name);
     if (i != seqArcs.size()) {
         NNS_SndHeapGetFreeSize(heap);
@@ -444,7 +444,7 @@ void SoundSystem::unloadAll() {
     }
 }
 
-u32 SoundSystem::playWave(const Unk_02060e30_Name& name, u32 index) {
+u32 SoundSystem::playWave(const SoundNameId& name, u32 index) {
     u32 i = findSoundName(waveArcs, name);
     if (i == waveArcs.size()) {
         return noHandle();
@@ -474,7 +474,7 @@ u32 SoundSystem::playWave(const Unk_02060e30_Name& name, u32 index) {
     return *(u32*)&slot->unk_00;
 }
 
-u32 SoundSystem::play(const Unk_02060e30_Name& name) {
+u32 SoundSystem::play(const SoundNameId& name) {
     u32 i = findSoundName(seqArcSeqs, name);
     if (i == seqArcSeqs.size()) {
         return noHandle();
@@ -493,7 +493,7 @@ u32 SoundSystem::play(const Unk_02060e30_Name& name) {
         return *(u32*)&slot->unk_00;
 }
 
-u32 SoundSystem::playStream(const Unk_02060e30_Name& name, u8 streamIsMusic_, int fade) {
+u32 SoundSystem::playStream(const SoundNameId& name, u8 streamIsMusic_, int fade) {
     u32 i = findSoundName(streams, name);
     if (i == streams.size()) {
         return noHandle();
@@ -514,7 +514,7 @@ u32 SoundSystem::playStream(const Unk_02060e30_Name& name, u8 streamIsMusic_, in
     return *(u32*)&slot->unk_00;
 }
 
-u32 SoundSystem::playSequence(const Unk_02060e30_Name& name, int fade) {
+u32 SoundSystem::playSequence(const SoundNameId& name, int fade) {
     u32 i = findSoundName(seqs, name);
     if (i == seqs.size()) {
         return noHandle();

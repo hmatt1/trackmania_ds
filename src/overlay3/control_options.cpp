@@ -30,8 +30,8 @@ extern UiSpriteTable* uiSpriteTable;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetRumble(Profile* self, u8 rumble);
 void profileSetRightHanded(Profile* self, u8 rightHanded);
 
@@ -40,8 +40,8 @@ void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp); NOTE: its real form, see the
-// REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
+// REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -53,8 +53,8 @@ struct ControlOptionsScreen : FrontEndScreen {
     u8 confirmed;  // EVIDENCE: set on 1000 (cleared on 1001); leave then writes the choices to the profile (profileSetRightHanded, profileSetRumble). Was unk_59.
     s32 padNode;  // EVIDENCE: the id of the node the pad is on (updateScreen keeps it). Was unk_5C.
     u32 lastRumbleChoice;  // EVIDENCE: rumbleChoice's choice last frame (from the profile at enter); going from 1 (off) to 0 (on) starts a test rumble. Was unk_60.
-    Unk_Ptr<ChoiceNode> handChoice;  // EVIDENCE: the choice node "ControlHandedPrefix": "ControlRight"/"ControlLeft" (profile rightHanded). Was unk_64.
-    Unk_Ptr<ChoiceNode> rumbleChoice;  // EVIDENCE: the choice node "RumblePrefix": "RumbleOn"/"RumbleOff" or "RumbleNotFound" (profile rumble). Was unk_68.
+    Ptr<ChoiceNode> handChoice;  // EVIDENCE: the choice node "ControlHandedPrefix": "ControlRight"/"ControlLeft" (profile rightHanded). Was unk_64.
+    Ptr<ChoiceNode> rumbleChoice;  // EVIDENCE: the choice node "RumblePrefix": "RumbleOn"/"RumbleOff" or "RumbleNotFound" (profile rumble). Was unk_68.
     s32 unk_6C[2];
 
     ControlOptionsScreen();
@@ -62,8 +62,8 @@ struct ControlOptionsScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
@@ -80,7 +80,7 @@ static inline Profile* Unk_ov003_02109ad4_profile() {
 // The id of the node the pad is on (-1: none), the node released at once.
 // REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
 static inline s32 Unk_ov003_02109ad4_id(Menu* tree) {
-    Unk_020ba574_Ptr<MenuNode> n = tree->getSelectedNode();
+    MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
 
@@ -153,8 +153,8 @@ void ControlOptionsScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void ControlOptionsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "ControlOptionsMenuTitle");
+void ControlOptionsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
+    Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "ControlOptionsMenuTitle");
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     handChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
     handChoice->setLabelByName("ControlHandedPrefix");
@@ -175,7 +175,7 @@ void ControlOptionsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }
 
-void ControlOptionsScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ControlOptionsScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     handChoice = (ChoiceNode*)0;
     rumbleChoice = (ChoiceNode*)0;
 }

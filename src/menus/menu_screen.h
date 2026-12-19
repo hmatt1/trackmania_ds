@@ -29,7 +29,7 @@ struct MenuItemText {
 // int, a pointer or fx32 there do not (docs/2026-12-07_object_020c70c0_notes.md, "The item's member types").
 // REVISIT: no enumerator's name is known, so the values stay numbers and the constructor casts.
 // EVIDENCE: MenuItemTarget: the state an item leads to (goTo's first argument). Was Unk_020bb9d0_04.
-enum MenuItemTarget { Unk_020bb9d0_04_0 };
+enum MenuItemTarget { MenuItemTarget_None = 0 };
 
 // EVIDENCE: MenuItem: an item of MenuScreen's list (the derived screens' makeItems push_back it with a text name
 //   such as "YesButtonText", "CustomDataDeleteButton", and the state it leads to; updateScreen goes there on
@@ -72,10 +72,10 @@ struct MenuNode;
 struct TextNode;
 // EVIDENCE: MenuItemNodes: the nodes made for one shown item (unk_70's element). Was Unk_020bb914_70.
 struct MenuItemNodes {
-    Unk_Ptr<MenuNode> node;  // EVIDENCE: the row's node (makeItemNode; its id is the item's index). Was unk_00.
-    Unk_Ptr<TextNode> text;  // EVIDENCE: the item's text, the node's child (makeItemNode). Was unk_04.
+    Ptr<MenuNode> node;  // EVIDENCE: the row's node (makeItemNode; its id is the item's index). Was unk_00.
+    Ptr<TextNode> text;  // EVIDENCE: the item's text, the node's child (makeItemNode). Was unk_04.
     // NOTE: sprite entry 148 (addItemSprites); updateScreen and makeItemNodes hide it on the last row shown.
-    Unk_Ptr<MenuNode> unk_08;
+    Ptr<MenuNode> unk_08;
 };
 
 // What vf15 fills in (the base keeps it at 0x2C; vf26 sets the defaults before calling vf15).
@@ -141,7 +141,7 @@ struct MenuScreen : GameState {
     u8 unk_1B;
 #ifndef UNK_020BB914_OWN
     // The fields from here are named in the full layout (src/unk_020b8b00.cpp, UNK_020BB914_OWN_FIELDS).
-    // NOTE: u32 in this view, Unk_Ptr<MenuNode> in the full layout (as in FrontEndMenuScreen, overlay 3\'s separate
+    // NOTE: u32 in this view, Ptr<MenuNode> in the full layout (as in FrontEndMenuScreen, overlay 3\'s separate
     //   class with the same roles, src/unk_ov003_0211fbb0.h, whose selected is an s32 where this one is a u32).
     u32 upArrow;  // See src/unk_020b8b00.cpp. Was unk_1C.
     u32 downArrow;  // See src/unk_020b8b00.cpp. Was unk_20.
@@ -186,7 +186,7 @@ struct MenuScreen : GameState {
     virtual void onOtherResult(s32 result) {}
 #endif
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) = 0;
-    virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void chooseItem(u32 menuItemIndex);
 #ifndef UNK_020BB914_OWN
     virtual void onItemsMade();
@@ -206,7 +206,7 @@ struct MenuScreen : GameState {
     virtual const char* bottomScreenCells() { return "FE/Cell/FrontEnd"; }
 #endif
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 
     // SavedTrackScreen::onOtherResult calls the two (src/unk_020c70c0.cpp) before and after making the items again.
     // EVIDENCE: updateScrollArrows: sets the up/down arrows' sprites (38/40, 39/41) by whether there are items above
@@ -221,18 +221,18 @@ struct MenuScreen : GameState {
     // EVIDENCE: getTitleMenu returns the other menu (0x80, makeMenus' first, which gets the title text: e.g.
     //   EditorMessageScreen's title, the A/B buttons going to the second). Was func_020ba594.
 #ifndef UNK_020BB914_OWN
-    Unk_Ptr<Menu> getTitleMenu();
-    Unk_Ptr<Menu> getItemMenu();
+    Ptr<Menu> getTitleMenu();
+    Ptr<Menu> getItemMenu();
 #else
     // REVISIT: inline (ARM copies after their first callers).
-    Unk_Ptr<Menu> getTitleMenu() { return titleMenu; }
-    Unk_Ptr<Menu> getItemMenu() { return itemMenu; }
+    Ptr<Menu> getTitleMenu() { return titleMenu; }
+    Ptr<Menu> getItemMenu() { return itemMenu; }
 #endif
     // unload calls it with the two counted pointers (0x80, 0x84) as load calls vf26.
 #ifndef UNK_020BB914_OWN
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 #else
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {}
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {}
     // REVISIT: the in-class functions' bodies are read at the end of the class, in the mode in effect there: ARM,
     // for the copies at 0x020b8b00. The members' templates were instantiated above, in the file's mode.
 #include <nitro/code32.h>

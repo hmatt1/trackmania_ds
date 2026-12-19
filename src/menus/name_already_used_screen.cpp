@@ -42,7 +42,7 @@ struct NameAlreadyUsedScreen : MenuScreen {
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 NameAlreadyUsedScreen::NameAlreadyUsedScreen() : MenuScreen(0x75) {
@@ -64,7 +64,7 @@ void NameAlreadyUsedScreen::updateScreen(int frames) {
     MenuScreen::updateScreen(frames);
 }
 
-void NameAlreadyUsedScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NameAlreadyUsedScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* uiFactory_ = uiFactory;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "FileNameEntryTitle"));

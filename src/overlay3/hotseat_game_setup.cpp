@@ -51,7 +51,7 @@ void menuStateSetEnvironment(MenuState* self, s32 environment);
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
+Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -60,12 +60,12 @@ Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 //   ("HotseatDifficultyPrefix"..), order; writes them to the network game (networkGame->settings); back to 0x41
 //   (NetworkWarningScreen). Was Unk_ov003_02116fe4.
 struct NetworkGameSetupScreen : FrontEndScreen {
-    Unk_Ptr<ChoiceNode> modeChoice;  // the game mode (0 rounds, 1 time attack, 2 championship). EVIDENCE. Was unk_58.
-    Unk_Ptr<ChoiceNode> timeLimitChoice;  // the time limit. EVIDENCE. Was unk_5C.
-    Unk_Ptr<ChoiceNode> pointsChoice;  // the points. EVIDENCE. Was unk_60.
-    Unk_Ptr<ChoiceNode> environmentChoice;  // the environment. EVIDENCE. Was unk_64.
-    Unk_Ptr<ChoiceNode> difficultyChoice;  // the difficulty. EVIDENCE. Was unk_68.
-    Unk_Ptr<ChoiceNode> orderChoice;  // the order of the tracks (0 sorted, 1 random, 2 select). EVIDENCE. Was unk_6C.
+    Ptr<ChoiceNode> modeChoice;  // the game mode (0 rounds, 1 time attack, 2 championship). EVIDENCE. Was unk_58.
+    Ptr<ChoiceNode> timeLimitChoice;  // the time limit. EVIDENCE. Was unk_5C.
+    Ptr<ChoiceNode> pointsChoice;  // the points. EVIDENCE. Was unk_60.
+    Ptr<ChoiceNode> environmentChoice;  // the environment. EVIDENCE. Was unk_64.
+    Ptr<ChoiceNode> difficultyChoice;  // the difficulty. EVIDENCE. Was unk_68.
+    Ptr<ChoiceNode> orderChoice;  // the order of the tracks (0 sorted, 1 random, 2 select). EVIDENCE. Was unk_6C.
     s32 choiceDifficulties[7];  // the difficulty of each of difficultyChoice's choices. EVIDENCE. Was unk_70.
     s32 choiceDifficultyCount;  // how many choiceDifficulties holds. EVIDENCE. Was unk_8C.
     s32 lastOrderChoice;  // orderChoice's last choice. EVIDENCE. Was unk_90.
@@ -77,12 +77,12 @@ struct NetworkGameSetupScreen : FrontEndScreen {
     virtual ~NetworkGameSetupScreen() {}
     virtual void enter(int prevState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
     virtual const char* bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
 
-    void makeDifficultyChoice(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    void makeDifficultyChoice(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     void applySettings();
 };
 
@@ -104,7 +104,7 @@ void NetworkGameSetupScreen::enter(int prevState) {
     playerMask = networkLink->getPlayerMask();
 }
 
-void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NetworkGameSetupScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     u8 net = networkGame->downloadPlay;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SetupGameTitle"));
 
@@ -208,7 +208,7 @@ void NetworkGameSetupScreen::updateScreen(int frames) {
     frontEndCyclePalette(this);
 }
 
-void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NetworkGameSetupScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     modeChoice = (ChoiceNode*)0;
     timeLimitChoice = (ChoiceNode*)0;
     pointsChoice = (ChoiceNode*)0;
@@ -287,7 +287,7 @@ void NetworkGameSetupScreen::applySettings() {
 
 // EVIDENCE: makes difficultyChoice ("HotseatDifficultyPrefix"): the difficulties the progression does not lock,
 //   the custom one when a saved track is validated. Was func_021162f4.
-void NetworkGameSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NetworkGameSetupScreen::makeDifficultyChoice(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     Progression* progression_ = progression;
     choiceDifficultyCount = 0;
     u8 net = networkGame->downloadPlay;

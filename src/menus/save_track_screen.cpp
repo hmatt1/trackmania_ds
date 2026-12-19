@@ -36,8 +36,8 @@ extern RaceTrackView* raceTrack;
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 BOOL yesNoQueryAnsweredYes();
 void editorUiSetTrackName(EditorUiView* self, char* name);
 }
@@ -81,10 +81,10 @@ struct SaveTrackScreen : SavedTrackScreen {
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual s32 blankSlotEntry();
 
-    void makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    void makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     static u8 wasCancelled();
 };
 
@@ -161,9 +161,9 @@ BOOL SaveTrackScreen::onItemChosen(u32 itemIndex) {
     return 0;
 }
 
-void SaveTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void SaveTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     SavedTrackScreen::makeMenus(titleMenu_, itemMenu_);
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataSaveTrackTitle");
+    Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataSaveTrackTitle");
     title->setPos(0xf7000, 0x28000);
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     makeBlockTexts(titleMenu_, itemMenu_);
@@ -171,7 +171,7 @@ void SaveTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu
 
 // EVIDENCE: the two texts: the track's name with its piece count ("%s (%d %s)", "CustomDataBlocks") and the free slots
 //   ("CustomDataAvailableBlocks", SavedTracks::freeSlotCount). Was func_020ca7e8.
-void SaveTrackScreen::makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void SaveTrackScreen::makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];

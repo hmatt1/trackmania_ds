@@ -23,13 +23,14 @@ struct InGameMode : GameMode {
     virtual void leave();
 };
 
-struct Unk_0209d574 : GameMode {
-    Unk_0209d574();
+// EditorMode is defined in game_mode_2.cpp (was Unk_0209d574).
+struct EditorMode : GameMode {
+    EditorMode();
     virtual void enter();
     virtual void leave();
 };
 
-// EVIDENCE: the list of the game's modes (FrontEndMode, InGameMode, Unk_0209d574): ModeSwitchState leaves and
+// EVIDENCE: the list of the game's modes (FrontEndMode, InGameMode, EditorMode): ModeSwitchState leaves and
 //   enters them by number. Was Unk_02091eb0.
 struct GameModes {
     // EVIDENCE: the three modes by number (createModes pushes 0, 1, 2; enterMode/leaveMode index it). Was unk_04.
@@ -46,12 +47,12 @@ GameModes::GameModes() { createModes(); }
 
 GameModes::~GameModes() {}
 
-// EVIDENCE: news the three modes in order (FrontEndMode 0, InGameMode 1, mode 2); the constructor calls it. Was
+// EVIDENCE: news the three modes in order (FrontEndMode 0, InGameMode 1, EditorMode 2); the constructor calls it. Was
 //   func_02091d80.
 void GameModes::createModes() {
     modes.push_back(new FrontEndMode());
     modes.push_back(new InGameMode());
-    modes.push_back(new Unk_0209d574());
+    modes.push_back(new EditorMode());
 }
 
 // EVIDENCE: calls mode mode's enter (GameMode slot 0; 3: none); ModeSwitchState::update calls it for toMode. Was func_02091d64.

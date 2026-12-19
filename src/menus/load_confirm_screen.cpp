@@ -40,7 +40,7 @@ struct LoadConfirmScreen : MenuScreen {
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* topScreenCells();
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 
     // EVIDENCE: getChoice: the instance's choice (0x020986dc: 0, 1, 2). Was func_020cede0.
     static s32 getChoice();
@@ -64,7 +64,7 @@ void LoadConfirmScreen::update(int frames) {
     MenuScreen::update(frames);
 }
 
-void LoadConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void LoadConfirmScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     itemMenu_.ptr->addNode(makeTextByName(uiFactory, "CustomDataLoadConfirm", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }

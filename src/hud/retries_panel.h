@@ -20,12 +20,12 @@ struct RetriesPanel {
     s32 best;                // EVIDENCE: setBest's value, shown in bestText ("--" for 0xff). Was unk_0C.
     s32 bestBlinkFrames;     // EVIDENCE: blinkBest; update blinks bestLabel/bestText every 10 frames. Was unk_10.
     s32 retriesBlinkFrames;  // EVIDENCE: blinkRetries; update blinks retriesText. Was unk_14.
-    Unk_Ptr<TextNode> retriesLabel;  // EVIDENCE: "Retries". Was unk_18.
-    Unk_Ptr<TextNode> retriesText;   // EVIDENCE: the count under it. Was unk_1C.
-    Unk_Ptr<TextNode> targetText;    // EVIDENCE: the number under targetLabel. Was unk_20.
-    Unk_Ptr<TextNode> targetLabel;   // EVIDENCE: "TargetText". Was unk_24.
-    Unk_Ptr<TextNode> bestText;      // EVIDENCE: the number under bestLabel. Was unk_28.
-    Unk_Ptr<TextNode> bestLabel;     // EVIDENCE: "BestTriesText". Was unk_2C.
+    Ptr<TextNode> retriesLabel;  // EVIDENCE: "Retries". Was unk_18.
+    Ptr<TextNode> retriesText;   // EVIDENCE: the count under it. Was unk_1C.
+    Ptr<TextNode> targetText;    // EVIDENCE: the number under targetLabel. Was unk_20.
+    Ptr<TextNode> targetLabel;   // EVIDENCE: "TargetText". Was unk_24.
+    Ptr<TextNode> bestText;      // EVIDENCE: the number under bestLabel. Was unk_28.
+    Ptr<TextNode> bestLabel;     // EVIDENCE: "BestTriesText". Was unk_2C.
 
     RetriesPanel();
     ~RetriesPanel();

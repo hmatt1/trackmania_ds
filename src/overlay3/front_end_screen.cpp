@@ -60,11 +60,11 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void makeLinkIcon(FrontEndScreen* self);
 void frontEndCyclePalette(FrontEndScreen* self);
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -344,14 +344,14 @@ void FrontEndScreen::cycleTopBackground() {
 // EVIDENCE: drawMedalCounts: the callers (challenge, difficulty, environment, statistics and profile screens) pass
 //   the profile record's getMedalCount(2..0, mode) (its medal counts, unk_5C), each drawn as "%d" after one of the
 //   sprites 0x85..0x87. Was func_ov003_02111978.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos) {
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos) {
     char buf[4];
     UiFactory* uiFactory_ = uiFactory;
     fx32 px = pos->x;
     fx32 py = pos->y;
     menu.ptr->addNode(makeEntryNode(uiFactory_, 0x85, Unk_Vec2(px, py)));
     formatString(buf, 4, "%d", bronze);
-    Unk_Ptr<TextNode> text = makeText(uiFactory_, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    Ptr<TextNode> text = makeText(uiFactory_, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     text.ptr->setPos(px - text.ptr->size.x - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(text.ptr));
     menu.ptr->addNode(makeEntryNode(uiFactory_, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));

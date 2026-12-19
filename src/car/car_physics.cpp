@@ -70,7 +70,7 @@ static inline int func_020a25a8_radToIdx(fx32 rad) {
 // The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
 struct VehicleConfig {
     BOOL getSurfaceParams(int surface, SurfaceParams* out);
-    const CarParams* getCarParams(const Unk_020069b8& name);
+    const CarParams* getCarParams(const VehicleNameId& name);
 };
 extern VehicleConfig* vehicleConfig;
 
@@ -144,7 +144,7 @@ static const char* s_surfaceNames[] = {
 // reverse of their order here, so the source has them highest address first; whether a call is inlined depends on it.
 // The template copies those functions need come after the constructor, at the end of the object.
 
-CarPhysics::CarPhysics(const Unk_020069b8& id)
+CarPhysics::CarPhysics(const VehicleNameId& id)
     : frontRadius(0), rearRadius(0), gravity(0), steerEffectSpeedFraction1(0), steerEffectSpeedFraction2(0),
       steerWhenFast(0), steerSpeedMultiplier(FX32_ONE), wheelSteerScale(0), suspensionForceLinearY(0),
       suspensionForceLinearXZ(0), suspensionFrictionLinear(0), suspensionForceRoll(0), suspensionForcePitch(0),
@@ -169,9 +169,9 @@ CarPhysics::CarPhysics(const Unk_020069b8& id)
         wheelHits[i].reserve(4);
         bodyHits[i].reserve(4);
     }
-    if (id == Unk_020069b8("desert")) {
+    if (id == VehicleNameId("desert")) {
         isDesert = 1;
-    } else if (id == Unk_020069b8("rally")) {
+    } else if (id == VehicleNameId("rally")) {
         isRally = 1;
     }
     init(id);
@@ -883,7 +883,7 @@ void CarPhysics::setMatrix(const MtxFx43* matrix_, BOOL withWheels) {
 // 0x020a2e18, OK: the constructor's last step.
 // EVIDENCE: the constructor's last step: loadCarParams, createWheels, then invFrontRadius and invRearRadius.
 //   Was init.
-void CarPhysics::init(const Unk_020069b8& id) {
+void CarPhysics::init(const VehicleNameId& id) {
     loadCarParams(id);
     createWheels();
     invFrontRadius = FX_Inv(frontRadius);
@@ -1012,7 +1012,7 @@ void CarPhysics::updateWheels() {
 // object made or given them; the left wheels' and corners' x negated for the right side.
 // EVIDENCE: reads VehicleConfig::getCarParams(id) and copies its fields into the object (each field's comment names its
 //   key), makes or refills the Gearbox from it, and sets gravity by the vehicle. Was func_020a2238.
-void CarPhysics::loadCarParams(const Unk_020069b8& id) {
+void CarPhysics::loadCarParams(const VehicleNameId& id) {
     if (isDesert) {
         gravity = -0x257ff;
     } else if (isRally) {

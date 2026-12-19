@@ -45,7 +45,7 @@ struct NetworkWarningScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 // the text's height
@@ -53,7 +53,7 @@ static const fx32 s_ys[1] = {FX32_CONST(82)};
 
 NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), continueScreen(0x41), playerMask(0) {}
 
-void NetworkWarningScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NetworkWarningScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable_, "NetworkWarningTitle"));
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable_, 0x19));

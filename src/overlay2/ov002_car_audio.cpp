@@ -125,9 +125,9 @@ struct LocalPlayerView {
 //   TrackEditor (src/unk_020986dc.cpp, "puz/%s/%d") to kind 5). Made and deleted by 0x02091efc and 0x02095904 around the race. Was Unk_027e0bac.
 struct CameraManager {
     std::vector<CameraController*> cameras;  // EVIDENCE: 12 slots, each camera at its kind; cameraManagerGetCamera returns one. Was unk_00.
-    std::map<NameId<Unk_020f35fc>, FixedCameraEntry> fixedCameras;  // EVIDENCE: cameraManagerAddFixedCamera's map (name -> pos, fov). Was unk_0C.
+    std::map<NameId<CameraNames>, FixedCameraEntry> fixedCameras;  // EVIDENCE: cameraManagerAddFixedCamera's map (name -> pos, fov). Was unk_0C.
     // NOTE: a map from a name to a list of points (CollisionVertex); nothing in this unit fills or reads it.
-    std::map<NameId<Unk_020f35fc>, std::vector<CollisionVertex> > unk_18;
+    std::map<NameId<CameraNames>, std::vector<CollisionVertex> > unk_18;
     s32 mainKind;  // EVIDENCE: the kind of the active camera with the greatest weight, set each update. Was unk_24.
     fx32 fovKick;  // EVIDENCE: added to the FOV; rises by 0xA66 a frame while fovKickRising, then falls by 0x10A. Was unk_28.
     u8 fovKickRising;  // EVIDENCE: set by the car (0x020a58ac, on a surface change) to start fovKick; cleared above 9.0. Was unk_2C.
@@ -158,7 +158,7 @@ s32 cameraManagerGetChosenKind(CameraManager* self);
 void cameraManagerSetChosenKind(CameraManager* self, s32 kind);
 void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov);
 void cameraManagerHandleSwitchButton(CameraManager* self);
-void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
+void cameraManagerAddFixedCamera(CameraManager* self, const NameId<CameraNames>& name, const VecFx32* pos, fx32 fov);
 s32 cameraManagerGetMainKind(CameraManager* self);
 CameraController* cameraManagerGetCamera(CameraManager* self, int kind);
 void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
@@ -330,7 +330,7 @@ s32 cameraManagerGetMainKind(CameraManager* self) {
 }
 
 // EVIDENCE: stores pos and fov under name in fixedCameras; called by the "FixedCamera" handler. Was func_ov002_0211dc10.
-void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov) {
+void cameraManagerAddFixedCamera(CameraManager* self, const NameId<CameraNames>& name, const VecFx32* pos, fx32 fov) {
     fx32 x = pos->x;
     fx32 y = pos->y;
     fx32 z = pos->z;

@@ -184,7 +184,7 @@ void ScrollingTextScreen::updateScreen(int frames) {
     }
 }
 
-void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ScrollingTextScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory* uiFactory_ = uiFactory;
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     makeTextTree();
@@ -204,7 +204,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     // REVISIT: the height declared before the node and the node's pointer named: the ROM keeps the height in a stack
     // slot below the node's and stores both through one register (an Unk_Size assignment kept a pointer to unk_30).
     fx32 h;
-    Unk_Ptr<MenuNode> n(makeBButton(uiSpriteTable_, 0));
+    Ptr<MenuNode> n(makeBButton(uiSpriteTable_, 0));
     h = (fx32)(0.5 + spriteEntry->height * FX32_ONE);
     MenuNode* node = n.ptr;
     node->size.x = (fx32)(0.5 + spriteEntry->width * FX32_ONE);
@@ -222,7 +222,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     layer->addVisual(bottomMap);
 }
 
-void ScrollingTextScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ScrollingTextScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     RefPtr<Layer> layer = application->getLayer(0);
     if (overlayMap.ptr != 0) {
         layer->removeVisual(overlayMap);

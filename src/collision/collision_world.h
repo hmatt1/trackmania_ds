@@ -25,8 +25,10 @@ typedef CollisionMeshResourceTable::Handle CollisionMeshHandle;
 #include "collision_shape.h"
 #include "visual.h"
 
-typedef CollisionSegment Unk_020deacc_SegIn;
-typedef CollisionHit Unk_020deacc_Hit;
+// Was Unk_020deacc_SegIn.
+typedef CollisionSegment QueuedSegmentIn;
+// Was Unk_020deacc_Hit.
+typedef CollisionHit QueuedHit;
 
 // EVIDENCE: an entry of shapePairTests, indexed by the two shapes' types: test tests the pair, with the two shapes
 //   swapped when swap is set. CollisionWorld's constructor fills three of the sixteen (sphere against sphere, box and

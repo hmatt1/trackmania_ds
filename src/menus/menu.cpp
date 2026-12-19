@@ -32,7 +32,7 @@ Menu::~Menu() { detachFromLayer(); }
 void Menu::scrollTo(fx32 x, fx32 y) { root->setPos(-x, -y); }
 
 // EVIDENCE: adds a node under the root, onto the layer, selecting it if selectable and none is. Was func_0209073c.
-void Menu::addNode(Unk_Ptr<MenuNode> node) {
+void Menu::addNode(Ptr<MenuNode> node) {
     root->addChild(node);
     if (layer.ptr != 0) {
         putNodeOnLayer(node);
@@ -46,7 +46,7 @@ void Menu::addNode(Unk_Ptr<MenuNode> node) {
 }
 
 // EVIDENCE: removes a node from the root and the layer, and from selected and the key nodes. Was func_020905a8.
-void Menu::removeNode(Unk_Ptr<MenuNode> node) {
+void Menu::removeNode(Ptr<MenuNode> node) {
     root->removeChild(node);
     if (layer.ptr != 0) {
         node->removeFromLayer(layer);
@@ -151,7 +151,7 @@ s32 Menu::update() {
             repeatTimer = 20;
             lastResult = result;
         } else if (--repeatTimer == 0) {
-            Unk_Ptr<MenuNode> node = findNode(result);
+            Ptr<MenuNode> node = findNode(result);
             node->activate();
             repeatTimer = 10;
         } else {
@@ -206,10 +206,10 @@ void Menu::moveOut() {
 bool Menu::selectNodeById(u32 id) { return root->selectById(id); }
 
 // EVIDENCE: the root's selectDescendant. Was func_0209006c.
-void Menu::selectNode(Unk_Ptr<MenuNode> node) { root->selectDescendant(node); }
+void Menu::selectNode(Ptr<MenuNode> node) { root->selectDescendant(node); }
 
 // EVIDENCE: the root's findById. Was func_02090060.
-Unk_Ptr<MenuNode> Menu::findNode(u32 id) { return root->findById(id); }
+Ptr<MenuNode> Menu::findNode(u32 id) { return root->findById(id); }
 
 // EVIDENCE: sets padEnabled and the root's setInputEnabled. Was func_02090054.
 void Menu::setPadEnabled(u8 padEnabled_) {
@@ -218,17 +218,17 @@ void Menu::setPadEnabled(u8 padEnabled_) {
 }
 
 // EVIDENCE: sets upNode (id -4, no sound). Was func_0208fff8.
-void Menu::setUpNode(const Unk_Ptr<MenuNode>& node) {
+void Menu::setUpNode(const Ptr<MenuNode>& node) {
     upNode = node;
     node->id = -4;
-    node->selectSound = Unk_02060e30_Name();
+    node->selectSound = SoundNameId();
 }
 
 // EVIDENCE: sets downNode (id -5, no sound). Was func_0208ff9c.
-void Menu::setDownNode(const Unk_Ptr<MenuNode>& node) {
+void Menu::setDownNode(const Ptr<MenuNode>& node) {
     downNode = node;
     node->id = -5;
-    node->selectSound = Unk_02060e30_Name();
+    node->selectSound = SoundNameId();
 }
 
 // REVISIT: a stand-in nothing calls (the link drops it). It only asks for the two visitors' D1 copies here, so they come
@@ -241,7 +241,7 @@ void func_visitors_standin() {
 }
 
 // EVIDENCE: addToLayer on the tree's layer by mode (0 main, 1 sub, else spanning). Was func_0208fe88.
-void Menu::putNodeOnLayer(Unk_Ptr<MenuNode> node) {
+void Menu::putNodeOnLayer(Ptr<MenuNode> node) {
     if (mode == 0) {
         node->addToLayer(layer, 0, 0);
     } else if (mode == 1) {

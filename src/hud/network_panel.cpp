@@ -27,13 +27,13 @@ extern "C" {
 extern UiFactory* uiFactory;
 extern NetworkGame* networkGame;
 
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void raceHudShowCountdownBacking(RaceHud* self, int showCountdown);
 }
 
@@ -58,15 +58,15 @@ struct HudTimer {
 //   finish times; the result screens read getBestTime), and the strings above are its texts; RaceHud::networkPanel.
 //   Was Unk_020c6ffc.
 struct NetworkPanel {
-    Unk_Ptr<Menu> topTree;      // EVIDENCE: a Menu on layer 0 (the top screen); the "NetRace*" texts. Was unk_00.
-    Unk_Ptr<Menu> bottomTree;   // EVIDENCE: a Menu on layer 1; the names and the limit. Was unk_04.
+    Ptr<Menu> topTree;      // EVIDENCE: a Menu on layer 0 (the top screen); the "NetRace*" texts. Was unk_00.
+    Ptr<Menu> bottomTree;   // EVIDENCE: a Menu on layer 1; the names and the limit. Was unk_04.
     HudTimer bestTimers[4];     // EVIDENCE: each player's best time (update sets bestTimes into them). Was unk_08.
     HudTimer limitTimer;        // EVIDENCE: the time left under "TimeRemainingText" (setLimit). Was unk_158.
-    Unk_Ptr<TextNode> nameTexts[4];   // EVIDENCE: the players' names. Was unk_1AC.
-    Unk_Ptr<TextNode> limitText;      // EVIDENCE: "PointsLimitText" or "TimeRemainingText". Was unk_1BC.
-    Unk_Ptr<TextNode> retiredText;    // EVIDENCE: "NetRetired". Was unk_1C0.
-    Unk_Ptr<TextNode> waitText;       // EVIDENCE: "NetRaceWait" / "NetRaceWaitRetry". Was unk_1C4.
-    Unk_Ptr<TextNode> completeText;   // EVIDENCE: "NetRaceComplete". Was unk_1C8.
+    Ptr<TextNode> nameTexts[4];   // EVIDENCE: the players' names. Was unk_1AC.
+    Ptr<TextNode> limitText;      // EVIDENCE: "PointsLimitText" or "TimeRemainingText". Was unk_1BC.
+    Ptr<TextNode> retiredText;    // EVIDENCE: "NetRetired". Was unk_1C0.
+    Ptr<TextNode> waitText;       // EVIDENCE: "NetRaceWait" / "NetRaceWaitRetry". Was unk_1C4.
+    Ptr<TextNode> completeText;   // EVIDENCE: "NetRaceComplete". Was unk_1C8.
     RefPtr<Visual2dSprite> countdownDigits[2];  // EVIDENCE: the tens and units setEndCountdown sets. Was unk_1CC.
     s32 playerCount;            // EVIDENCE: create's count; every loop's bound. Was unk_1D4.
     s32 bestTimes[4];           // EVIDENCE: getBestTime / setBestTime. Was unk_1D8.
@@ -124,7 +124,7 @@ static inline const char* Unk_020c6010_text(const char* name) {
 // REVISIT: the font set read through an inline getter: its value then takes the last spill slot (sp+44), as in the
 // ROM's create (0x020c6694); read directly it is slotted with the declared locals.
 static inline UiFactory* Unk_020c6010_fonts() { return uiFactory; }
-static inline s32 Unk_020c6010_width(const Unk_Ptr<Font>& font, const char* text) {
+static inline s32 Unk_020c6010_width(const Ptr<Font>& font, const char* text) {
     return getTextWidth(font.ptr, text);
 }
 

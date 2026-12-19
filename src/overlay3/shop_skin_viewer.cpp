@@ -190,7 +190,7 @@ void ShopSkinListScreen::update(int frames) {
     updateSkinView();
 }
 
-void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void ShopSkinListScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     ShopListScreen::makeMenus(titleMenu_, itemMenu_);
     layout.backFade = 2;
 }
@@ -228,9 +228,9 @@ void ShopSkinListScreen::enter(int prevState) {
     cameraAngle = 0;
     cameraHeight = 0;
     targetHeight = 0;
-    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
-    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
-    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
+    carNames.push_back(VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 0)));
+    carNames.push_back(VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 1)));
+    carNames.push_back(VehicleNameId(raceSetupGetEnvironmentName(raceSetup, 2)));
     onSelectionChanged(selected);
 }
 
@@ -242,7 +242,7 @@ void ShopSkinListScreen::leave(int nextState) {
     default: {
         std::string none;
         modelPath.swap(none);
-        std::vector<Unk_020069b8> names;
+        std::vector<VehicleNameId> names;
         carNames.swap(names);
         if (layer != 0) {
             layer->removeVisual(model);
@@ -271,7 +271,7 @@ void ShopSkinListScreen::leave(int nextState) {
 
 // EVIDENCE: loads "cars/<name>/<skin>/lod<lod>shop" into a Visual3d on the layer (keeping lod 1's and the wheel's
 //   textures). Was func_0211d940.
-void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin_) {
+void ShopSkinListScreen::loadSkinModel(VehicleNameId& name, s32 lod, s32 skin_) {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
     if (model != 0) {
         layer->removeVisual(model);
@@ -350,7 +350,7 @@ void ShopSkinListScreen::updateSkinView() {
 }
 
 // Asks for the skin of item i of the car (car) (as the car viewer's requestCar).
-static inline void Unk_ov003_0211e1b0_ask(ShopSkinListScreen* self, const Unk_020069b8& name, s32 lod, s32 skin) {
+static inline void Unk_ov003_0211e1b0_ask(ShopSkinListScreen* self, const VehicleNameId& name, s32 lod, s32 skin) {
     self->requestedCar = name;
     self->requestedLod = lod;
     self->skin = skin;

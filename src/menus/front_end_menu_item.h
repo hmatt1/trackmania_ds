@@ -17,7 +17,7 @@
 // src/unk_ov003_0211ec74.cpp) keeps only word 0 of its temporary in a register, which a non-integer member at 0x04
 // gives. REVISIT: no enumerator's name is known.
 // EVIDENCE: FrontEndMenuItemTarget: the state an item leads to. Was Unk_020d1c4c_04.
-enum FrontEndMenuItemTarget { Unk_020d1c4c_04_0 };
+enum FrontEndMenuItemTarget { FrontEndMenuItemTarget_None = 0 };
 
 // The copy is member by member (three words, a byte, three words, a byte, ten bytes in a loop, five words), so a
 // member has a user copy constructor: as in the main module's twin MenuItem, the positions are the game's vector

@@ -56,7 +56,7 @@ struct SoloMenuScreen : FrontEndMenuScreen {
     // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
     // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~SoloMenuScreen() {}
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GameModeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int menuItemIndex);
@@ -69,7 +69,7 @@ struct SoloMenuScreen : FrontEndMenuScreen {
 
 SoloMenuScreen::SoloMenuScreen() : FrontEndMenuScreen(0x5c) {}
 
-void SoloMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void SoloMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SoloMenuTitle"));
 }

@@ -82,9 +82,9 @@ struct HudMessages {
     u8 created;
     s32 framesLeft;
     u8 unk_08;
-    Unk_Ptr<TextNode> mainText;
-    Unk_Ptr<TextNode> unk_10;
-    Unk_Ptr<TextNode> unk_14;
+    Ptr<TextNode> mainText;
+    Ptr<TextNode> unk_10;
+    Ptr<TextNode> unk_14;
 
     HudMessages();
     ~HudMessages();
@@ -97,9 +97,9 @@ struct HudMessages {
 struct TargetPanel {
     u8 shown;
     u8 created;
-    Unk_Ptr<TextNode> targetLabel;
+    Ptr<TextNode> targetLabel;
     HudTimer targetTime;
-    Unk_Ptr<TextNode> bestLabel;
+    Ptr<TextNode> bestLabel;
     HudTimer bestTime;
 
     TargetPanel();
@@ -217,17 +217,17 @@ extern RaceTrack* raceTrack;
 extern Progression* progression;
 extern UiFactory* uiFactory;
 
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 u32 stringLength(const char* str);
 void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
 void getPlatformMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
-Unk_Ptr<Menu> raceHudGetTopTree(struct RaceHud* race);
+Ptr<Menu> raceHudGetTopTree(struct RaceHud* race);
 Unk_Vec2 hudTimerGetSize(int small);
 void hudTimerStop(HudTimer* self);
 void hudTimerStart(HudTimer* self);
@@ -277,8 +277,8 @@ struct RaceHud {
     HudTimer raceClock;       // EVIDENCE: the race time (its time is read as the race clock by the race states,
                               //   the players' finish times and the result screens). Was unk_128.
     u8 clockShown;            // EVIDENCE: raceHudShowClock sets it, raceHudShowRetries clears it. Was unk_17C.
-    Unk_Ptr<TextNode> trackNameText;  // EVIDENCE: getTrackNameAndAuthor's track name. Was unk_180.
-    Unk_Ptr<TextNode> authorText;     // EVIDENCE: its author ("Firebrand" when none). Was unk_184.
+    Ptr<TextNode> trackNameText;  // EVIDENCE: getTrackNameAndAuthor's track name. Was unk_180.
+    Ptr<TextNode> authorText;     // EVIDENCE: its author ("Firebrand" when none). Was unk_184.
     u8 showTrackName;         // EVIDENCE: load makes the two texts only when set. Was unk_188.
     RefPtr<Visual2dMap> topStrip;  // EVIDENCE: "HUD/Screen/BlankTextStrip" (or 2, or
                                             //   "Editor/Screen/PauseTopBG"); raceHudSetMenuOpen shows it. Was unk_18C.
@@ -300,9 +300,9 @@ struct RaceHud {
     NetworkPanel networkPanel;  // EVIDENCE: the network race's texts (src/unk_020c6010.cpp). Was unk_4EC.
     u8 topShown;              // EVIDENCE: raceHudShowTop sets it, raceHudHideTop clears it. Was unk_6F0.
     u8 bottomShown;           // EVIDENCE: raceHudShowBottom sets it (bottomBackground follows). Was unk_6F1.
-    Unk_Ptr<Menu> topTree;     // EVIDENCE: the tree of layer 0, shown with topShown. Was unk_6F4.
-    Unk_Ptr<Menu> bottomTree;  // EVIDENCE: the tree of layer 1, shown with bottomShown. Was unk_6F8.
-    Unk_Ptr<MenuNode> netIcon;     // EVIDENCE: the network icon (kind 15 or 7) in mode 2. Was unk_6FC.
+    Ptr<Menu> topTree;     // EVIDENCE: the tree of layer 0, shown with topShown. Was unk_6F4.
+    Ptr<Menu> bottomTree;  // EVIDENCE: the tree of layer 1, shown with bottomShown. Was unk_6F8.
+    Ptr<MenuNode> netIcon;     // EVIDENCE: the network icon (kind 15 or 7) in mode 2. Was unk_6FC.
     s32 netIconFrame;         // EVIDENCE: the icon's first frame; raceHudUpdateNetIcon adds the link's. Was unk_700.
     // NOTE: letterboxOn turns on raceHudUpdateLetterbox, which moves viewHeight by 1.0 a frame towards
     //   viewHeightTarget and narrows layer 0's viewport to that many rows, centred; nothing in the ROM sets them
@@ -1032,7 +1032,7 @@ void raceHudShowTop(RaceHud* self) {
 void raceHudHideTop(RaceHud* race) {
     race->topShown = 0;
     race->topTree->setNodesVisible(race->topShown);
-    Unk_Ptr<MenuNode> n = raceHudGetTopTree(race)->findNode(31337);
+    Ptr<MenuNode> n = raceHudGetTopTree(race)->findNode(31337);
     if (n.ptr) {
         n->setVisible(1);
     }

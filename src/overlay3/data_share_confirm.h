@@ -24,7 +24,7 @@ struct DataShareConfirmScreen : FrontEndMenuScreen {
 
     DataShareConfirmScreen();
     virtual ~DataShareConfirmScreen();
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DataShareTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankTopBG"; }
     virtual BOOL onItemChosen(int itemIndex);

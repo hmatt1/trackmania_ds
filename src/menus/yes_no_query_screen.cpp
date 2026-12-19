@@ -54,7 +54,7 @@ struct YesNoQueryScreen : MenuScreen {
     virtual const char* topScreenPalette();
     virtual const char* bottomScreenBackground();
     virtual const char* bottomScreenPalette();
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 // EVIDENCE: getYesNoQueryScreen: stateMachine->getState(0x51). Was Unk_020bdba4_get.
@@ -96,7 +96,7 @@ void YesNoQueryScreen::enter(int prevState) {
     getItemMenu().ptr->selectNodeById(selected);
 }
 
-void YesNoQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void YesNoQueryScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* uiFactory_ = uiFactory;
     if (showTitle != 0) {

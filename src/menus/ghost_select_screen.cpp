@@ -27,8 +27,8 @@ extern UiSpriteTable* uiSpriteTable;
 
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(TextNode* text);
 MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
 void updateRace(RaceTrack* p);
 
@@ -59,7 +59,7 @@ struct GhostSelectScreen : MenuScreen {
     virtual void update(int frames);
     virtual void leave(int nextState);
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void addGhostItem(const char* name, s32 sprite, fx32 time, MenuItems* items);
 
     void formatGhostTime(fx32 time, char* buf);
@@ -118,9 +118,9 @@ void GhostSelectScreen::update(int frames) {
     MenuScreen::update(frames);
 }
 
-void GhostSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void GhostSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    Unk_Ptr<TextNode> title = makeTextByName(uiFactory, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
+    Ptr<TextNode> title = makeTextByName(uiFactory, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     char text[30];
     char text2[11];

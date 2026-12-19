@@ -40,7 +40,7 @@ struct PlayerCar {
 //   GhostPlayer's vf14 calls setActive(0); no caller of vf13/vf14 in src/, and the workbench's 10 recorded sessions
 //   never read slots 13/14 of the three vtables (build/vtables.json).
 struct Player {
-    Unk_020069b8 vehicleName;  // EVIDENCE: getCarParams/getWheels/createCar are passed it; setVehicle sets it. Was unk_04.
+    VehicleNameId vehicleName;  // EVIDENCE: getCarParams/getWheels/createCar are passed it; setVehicle sets it. Was unk_04.
     // EVIDENCE: setVehicle's second argument, the race entry's carModel (src/unk_02091efc.cpp); load passes it to
     //   playerCarList->createCar, PlayerCar's skin variant ("Cars/<name>/<variant>/lod<n>"). Was unk_08.
     s32 carModel;
@@ -104,7 +104,7 @@ struct Player {
     void func_ov002_02110d34(const char* name);
     // EVIDENCE: sets vehicleName and carModel; src/unk_02091efc.cpp passes the race entry's vehicle name
     //   (raceSetupGetEnvironmentName). Was func_ov002_02110d44.
-    void setVehicle(const Unk_020069b8& name, s32 carModel_);
+    void setVehicle(const VehicleNameId& name, s32 carModel_);
 };
 
 #endif

@@ -23,14 +23,14 @@
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getWheels is called here.
 struct VehicleConfig {
-    void getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear, fx32* frontRadius, fx32* rearRadius);
+    void getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear, fx32* frontRadius, fx32* rearRadius);
 };
 
 // The recordings (src/unk_0209d598.cpp); only what this file uses.
 struct RecordingManager {
     u8 unk_00[0x14];
-    Unk_Ptr<CarRecording> lastRecording;  // the last race's
-    Unk_Ptr<CarRecording> newRecording();
+    Ptr<CarRecording> lastRecording;  // the last race's
+    Ptr<CarRecording> newRecording();
 };
 
 // The car's wheels (src/unk_020a58ac.h has the class as PlayerCarView).
@@ -88,7 +88,7 @@ struct GhostPlayer : Player {
     FxVec3 frontWheelPos;  // EVIDENCE: getWheels' front wheel place (CarParams), the first two wheels' x/z. Was unk_B8, then frontWheels.
     FxVec3 rearWheelPos;  // EVIDENCE: getWheels' rear wheel place, the last two wheels'. Was unk_C4, then rearWheels.
     s32 ghostIndex;  // EVIDENCE: the last %s of the ghost's path is raceSetupGetMedalName(ghostIndex); -1: the last race's recording (recordingManager->lastRecording); src/unk_02091efc.cpp sets it from the race entry. Was unk_D0.
-    Unk_Ptr<CarRecording> recording;  // EVIDENCE: the CarRecording load reads and update steps. Was unk_D4.
+    Ptr<CarRecording> recording;  // EVIDENCE: the CarRecording load reads and update steps. Was unk_D4.
     s32 unk_D8;
 
     GhostPlayer(s32 index_);

@@ -39,7 +39,7 @@ static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
 struct VehicleConfig {
-    const CarParams* getCarParams(const Unk_020069b8& name);
+    const CarParams* getCarParams(const VehicleNameId& name);
 };
 
 // The cars (src/unk_020aa35c.cpp).
@@ -102,7 +102,7 @@ Player::~Player() {
     unload();
 }
 
-void Player::setVehicle(const Unk_020069b8& name, s32 carModel_) {
+void Player::setVehicle(const VehicleNameId& name, s32 carModel_) {
     vehicleName = name;
     carModel = carModel_;
 }

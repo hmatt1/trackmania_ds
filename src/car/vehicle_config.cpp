@@ -49,7 +49,7 @@ struct CarPhysics {
     u8 active;  // See src/unk_020a58ac.h. Was unk_315.
     u8 unk_316[0x3fc - 0x316];
 
-    CarPhysics(const Unk_020069b8& id);
+    CarPhysics(const VehicleNameId& id);
     ~CarPhysics();
     void update();
 };
@@ -72,9 +72,9 @@ struct Unk_020ffca8_2AC {
 //   loadParams) and makes the per-vehicle objects (createCar). Singleton vehicleConfig, created by
 //   src/unk_02091efc.cpp. Was Unk_020ffca8.
 struct VehicleConfig {
-    std::map<Unk_020069b8, int> carIndices;  // EVIDENCE: name -> index in carParams (loadParams). Was unk_04.
+    std::map<VehicleNameId, int> carIndices;  // EVIDENCE: name -> index in carParams (loadParams). Was unk_04.
     std::vector<CarParams> carParams;        // EVIDENCE: one per "carParams" entry kept. Was unk_10.
-    std::vector<Unk_020069b8> carNames;      // EVIDENCE: the "carParams" keys kept, in order. Was unk_1C.
+    std::vector<VehicleNameId> carNames;      // EVIDENCE: the "carParams" keys kept, in order. Was unk_1C.
     CarParams defaultCarParams;              // EVIDENCE: getCarParams' answer for an unknown name. Was unk_28.
     std::vector<CarPhysics*> cars;         // EVIDENCE: createCar's objects; updateCars walks it. Was unk_174.
     SurfaceParams surfaceParams[12];         // EVIDENCE: "surfaceParams" by SurfaceType. Was unk_180.
@@ -82,16 +82,16 @@ struct VehicleConfig {
     s32 elasticityOverride;  // EVIDENCE: every car's CollisionElasticity then (205). Was unk_2A4.
     u8 unk_2A8;  // NOTE: while set, updateCars updates no car; nothing in this unit sets it.
     std::vector<Unk_020ffca8_2AC> unk_2AC;
-    std::vector<Unk_020069b8> unk_2B8;
+    std::vector<VehicleNameId> unk_2B8;
     std::vector<Unk_020ffca8_2AC> unk_2C4;
     u8 unk_2D0[0x2ec - 0x2d0];
 
     VehicleConfig();
     virtual ~VehicleConfig();
     void loadParams();
-    const CarParams* getCarParams(const Unk_020069b8& name);
-    CarPhysics* createCar(const Unk_020069b8& id);
-    void getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear, fx32* frontRadius,
+    const CarParams* getCarParams(const VehicleNameId& name);
+    CarPhysics* createCar(const VehicleNameId& id);
+    void getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear, fx32* frontRadius,
                    fx32* rearRadius);
     void updateCars();
     BOOL getSurfaceParams(int surface, SurfaceParams* out);
@@ -164,9 +164,9 @@ void VehicleConfig::loadParams() {
     for (LuaRef key = carTable.first(); key.type != 0; key = carTable.next(key)) {
         LuaRef car = carTable.get(key);
         BOOL found = FALSE;
-        Unk_020069b8 name(key.toString());
+        VehicleNameId name(key.toString());
         for (u32 i = 0; i < list->players.size(); i++) {
-            if (name == Unk_020069b8(raceSetupGetEnvironmentName(list, list->players.at(i).environment))) {
+            if (name == VehicleNameId(raceSetupGetEnvironmentName(list, list->players.at(i).environment))) {
                 found = TRUE;
                 break;
             }
@@ -292,8 +292,8 @@ void VehicleConfig::loadParams() {
 
 // EVIDENCE: returns the CarParams loaded for a vehicle name (defaultCarParams if none); callers 0x020a2238 copy
 //   it into the car, car audio (ov002 0x02116a2c) its gears. Was func_020a87f4.
-const CarParams* VehicleConfig::getCarParams(const Unk_020069b8& name) {
-    std::map<Unk_020069b8, int>::iterator it = carIndices.find(name);
+const CarParams* VehicleConfig::getCarParams(const VehicleNameId& name) {
+    std::map<VehicleNameId, int>::iterator it = carIndices.find(name);
     if (it != carIndices.end()) {
         return &carParams[it->second];
     }
@@ -304,14 +304,14 @@ const CarParams* VehicleConfig::getCarParams(const Unk_020069b8& name) {
 //   driving player (src/unk_ov002_02111758.cpp). Was func_020a876c.
 //   Workbench sessions 20261123-000950, 20261210-141258/141300: called once per race load, from LocalPlayer::load
 //   (f2610, f5112), and calls CarPhysics's constructor.
-CarPhysics* VehicleConfig::createCar(const Unk_020069b8& id) {
+CarPhysics* VehicleConfig::createCar(const VehicleNameId& id) {
     cars.push_back(new CarPhysics(id));
     return cars.back();
 }
 
 // EVIDENCE: copies out the vehicle's FrontWheel, RearWheel, FrontRadius, RearRadius (left alone for an unknown
 //   name); callers: overlay 2's ghost and network players. Was func_020a8700.
-void VehicleConfig::getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear,
+void VehicleConfig::getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear,
                               fx32* frontRadius, fx32* rearRadius) {
     const CarParams* carParams_ = getCarParams(name);
     if (carParams_ != &defaultCarParams) {

@@ -9,7 +9,7 @@
 //
 // The file is named after 0x020c45f8, where the unit was thought to start: that function, the 0x48 bytes before D1,
 // is the last one of the object before this (the editor's settings, src/unk_020c2230.cpp):
-// Unk_Ptr<ChoiceNode>'s destructor, emitted after that class's constructor.
+// Ptr<ChoiceNode>'s destructor, emitted after that class's constructor.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -47,7 +47,7 @@ s32 raceTrackCountFinishes(RaceTrackView* self);
 BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* self);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
+Ptr<MenuNode> toNodePtr(TextNode* text);
 }
 
 // The heights of the texts vf26 shows.
@@ -68,7 +68,7 @@ extern "C" const fx32 trackCheckTextY[5] = {0x36000, 0x56000, 0x76000, 0x99000, 
 //   onConfirmNoItem (f13013) back to the editor.
 struct TrackCheckScreen : MenuScreen {
     s32 result;  // EVIDENCE: what enter found (1: nothing missing; 2..6 pick "Validate1StartPiece".. in makeMenus). Was unk_B4.
-    Unk_Ptr<TextNode> messages[3];  // EVIDENCE: the "Validate..." texts makeMenus adds. Was unk_B8.
+    Ptr<TextNode> messages[3];  // EVIDENCE: the "Validate..." texts makeMenus adds. Was unk_B8.
 
     TrackCheckScreen();
     // NOTE: inline, in this order: their copies are the start of the object (D1, vf15, vf23, D0);
@@ -79,8 +79,8 @@ struct TrackCheckScreen : MenuScreen {
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
+    virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 TrackCheckScreen::TrackCheckScreen() : MenuScreen(0x6e), result(0) {}
@@ -135,7 +135,7 @@ void TrackCheckScreen::onConfirmNoItem() {
     goTo(0x56, 2, 0, 0, 1);
 }
 
-void TrackCheckScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void TrackCheckScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     // REVISIT: the font set's pointer is a field of a local struct (a one-element array does the same): as a plain
     // local, used in five blocks, it takes a register below the parameters' (r5), and the ROM has it above (r8).
     // What the original held it in is not known.
@@ -172,7 +172,7 @@ void TrackCheckScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMen
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
 }
 
-void TrackCheckScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void TrackCheckScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     for (int i = 0; i < 3; i++) {
         messages[i] = (TextNode*)0;
     }

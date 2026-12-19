@@ -31,16 +31,16 @@ struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
 
 // REVISIT: the full layout, only for this object (src/unk_020bb914.h keeps byte arrays for the derived files).
 #define UNK_020BB914_OWN_FIELDS                                                                                      \
-    Unk_Ptr<MenuNode> upArrow;    /* EVIDENCE: makeUpButton (sprites 38/40). Was unk_1C. */                          \
-    Unk_Ptr<MenuNode> downArrow;  /* EVIDENCE: makeDownButton (sprites 39/41). Was unk_20. */                        \
-    Unk_Ptr<MenuNode> aButton;    /* EVIDENCE: makeAButton (makeABButtons); the race result screens hide it. Was unk_24. */\
-    Unk_Ptr<MenuNode> bButton;    /* EVIDENCE: makeBButton (makeABButtons). Was unk_28. */                           \
+    Ptr<MenuNode> upArrow;    /* EVIDENCE: makeUpButton (sprites 38/40). Was unk_1C. */                          \
+    Ptr<MenuNode> downArrow;  /* EVIDENCE: makeDownButton (sprites 39/41). Was unk_20. */                        \
+    Ptr<MenuNode> aButton;    /* EVIDENCE: makeAButton (makeABButtons); the race result screens hide it. Was unk_24. */\
+    Ptr<MenuNode> bButton;    /* EVIDENCE: makeBButton (makeABButtons). Was unk_28. */                           \
     MenuItemLayout layout;        /* EVIDENCE: makeItems' second argument (makeMenus). Was unk_2C. */                \
     std::vector<MenuItem> menuItems;     /* EVIDENCE: makeItems' first argument. Was unk_64. */                      \
     std::vector<MenuItemNodes> itemRows; /* EVIDENCE: makeItemNode's rows, one per item shown. Was unk_70. */        \
     u8 fadeInAllPlanes;           /* EVIDENCE: enter fades in planes 63/63 (else 1/2). Was unk_7C. */                \
-    Unk_Ptr<Menu> titleMenu;      /* EVIDENCE: getTitleMenu returns it. Was unk_80. */                               \
-    Unk_Ptr<Menu> itemMenu;       /* EVIDENCE: getItemMenu returns it. Was unk_84. */                                \
+    Ptr<Menu> titleMenu;      /* EVIDENCE: getTitleMenu returns it. Was unk_80. */                               \
+    Ptr<Menu> itemMenu;       /* EVIDENCE: getItemMenu returns it. Was unk_84. */                                \
     RefPtr<Visual2dMap> bottomBackground; /* EVIDENCE: makeBackgrounds: bottomScreenBackground. Was unk_88. */       \
     RefPtr<Visual2dMap> topBackground;    /* EVIDENCE: makeBackgrounds: topScreenBackground. Was unk_8C. */          \
     u32 itemFont;                 /* EVIDENCE: the font makeText/getFont use for the items. Was unk_90. */           \
@@ -55,7 +55,7 @@ struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
                                                                                                                      \
     void freeBackgrounds();                                                                                          \
     void makeBackgrounds(int side);                                                                                  \
-    void makeABButtons(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);                                            \
+    void makeABButtons(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);                                            \
     MenuItemNodes makeItemNode(u32 menuItemIndex, const Unk_Vec2* pos);                                              \
     void addItemSprites(MenuItemNodes* r, u32 i);
 
@@ -90,14 +90,14 @@ MenuNode* makeDownButton(UiSpriteTable* self, int kind);
 MenuNode* makeUpButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 void cyclePalette(MenuScreen* self);
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -376,13 +376,13 @@ void MenuScreen::goTo(u32 nextScreen_, s32 fade, s32 fadeOutSound, s32 how, s32 
 
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack.
 static inline s32 Unk_selectedOf(Menu* self) {
-    Unk_020ba574_Ptr<MenuNode> selectedNode = self->getSelectedNode();
+    MenuNodeSelectedPtr<MenuNode> selectedNode = self->getSelectedNode();
     return selectedNode.ptr != 0 ? (s32)selectedNode.ptr->id : -1;
 }
 
 void MenuScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> menu = getItemMenu();
+    Ptr<Menu> menu = getItemMenu();
     u32 old = selected;
     s32 sel = Unk_selectedOf(menu.get());
     if (sel >= 0 && sel < menuItems.size()) {
@@ -520,7 +520,7 @@ void MenuScreen::updateScrollArrows() {
     }
 }
 
-void MenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void MenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     layout.title = -1;
     layout.backScreen = 152;
     layout.hasBack = 0;
@@ -551,7 +551,7 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
         itemFont = 1;
         s32 maxH = 0;
         for (u32 i = 0; i < menuItems.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(factory, menuItems[i].text, layout.itemTextX, layout.itemTextY, itemFont,
+            Ptr<TextNode> n = makeText(factory, menuItems[i].text, layout.itemTextX, layout.itemTextY, itemFont,
                                                     layout.itemHAlign, 1, 0xd0000);
             if (n.ptr->size.y > maxH) {
                 maxH = n.ptr->size.y;
@@ -586,14 +586,14 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
         downArrow.ptr->setVisible(0);
     }
     // REVISIT: the ROM passes copies (the fields' real type may differ from the parameters').
-    itemMenu_.ptr->setUpNode(Unk_Ptr<MenuNode>(upArrow));
-    itemMenu_.ptr->setDownNode(Unk_Ptr<MenuNode>(downArrow));
+    itemMenu_.ptr->setUpNode(Ptr<MenuNode>(upArrow));
+    itemMenu_.ptr->setDownNode(Ptr<MenuNode>(downArrow));
     selected = 0;
 }
 
 // EVIDENCE: makes the A button (aButton, makeAButton: sprite 140, or 23/24 in modes 6/7) and, when the screen has a
 //   back target (layout.hasBack, backScreen not 152), the B button (bButton, makeBButton), adding them to itemMenu_. Was func_020b952c.
-void MenuScreen::makeABButtons(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void MenuScreen::makeABButtons(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     RaceSetup* raceSetup_ = raceSetup;
     switch (raceSetup_->mode) {
@@ -635,7 +635,7 @@ void func_020b9448_standin(MenuItems* items, const MenuItem* item) {
 
 
 void MenuScreen::clearItems() {
-    Unk_Ptr<Menu> itemMenu_ = getItemMenu();
+    Ptr<Menu> itemMenu_ = getItemMenu();
     for (u32 i = 0; i < itemRows.size(); i++) {
         itemMenu_->removeNode(itemRows[i].node);
         itemRows[i].node = 0;
@@ -647,7 +647,7 @@ void MenuScreen::clearItems() {
     selected = 0;
 }
 
-void MenuScreen::makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void MenuScreen::makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     u32 n;
     fx32 y = layout.firstY;
     s32 k = 0;
@@ -726,7 +726,7 @@ void MenuScreen::addItemSprites(MenuItemNodes* nodes, u32 menuItemIndex) {
             makeEntryNode(uiFactory_, menuItem->sprite2, Unk_Vec2(menuItem->sprite2Pos.x - nodes->node.ptr->getPos().x, menuItem->sprite2Pos.y)));
     }
     if (menuItem->hasExtraText) {
-        // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr.
+        // REVISIT: released as RefPtr does (no reload), not as Ptr.
         RefPtr<TextNode> text =
             makeText(uiFactory, menuItem->extraText, menuItem->extraTextPos.x - nodeX, half + menuItem->extraTextPos.y, 1, 0, 1, 0x100000);
         if (menuItem->target == 152 || menuItem->target == 149) {

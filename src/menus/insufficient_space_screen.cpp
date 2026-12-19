@@ -42,7 +42,7 @@ struct InsufficientSpaceScreen : MenuScreen {
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
 InsufficientSpaceScreen::InsufficientSpaceScreen() : MenuScreen(0x76) {}
@@ -63,7 +63,7 @@ void InsufficientSpaceScreen::updateScreen(int frames) {
     MenuScreen::updateScreen(frames);
 }
 
-void InsufficientSpaceScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void InsufficientSpaceScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* uiFactory_ = uiFactory;
     itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "CustomDataInsufficentSpace", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));

@@ -81,7 +81,7 @@ void loadFonts(UiFactory* self, const ScriptName& path, const Unk_H& paletteName
 }
 
 // EVIDENCE: returns font fontIndex. Was func_020910a4.
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex) {
+Ptr<Font> getFont(UiFactory* self, int fontIndex) {
     return self->fonts[fontIndex];
 }
 
@@ -167,8 +167,8 @@ MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2
 // EVIDENCE: makeEntryNode with an id and keys, no sounds, not selectable. Was func_02090d94.
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos) {
     MenuNode* n = makeEntryNode(self, kind, pos);
-    n->selectSound = Unk_02060e30_Name();
-    n->moveSound = Unk_02060e30_Name();
+    n->selectSound = SoundNameId();
+    n->moveSound = SoundNameId();
     n->keys = keys;
     n->id = id;
     n->unk_50 = 0;

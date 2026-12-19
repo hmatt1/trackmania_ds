@@ -37,9 +37,9 @@ struct HudTimer {
 extern "C" {
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+Ptr<Font> getFont(UiFactory* self, int fontIndex);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void hudTimerResetCells(HudTimer* self);
 void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
 }
@@ -66,15 +66,15 @@ struct HotSeatPanel {
     // NOTE: 1 from the constructor, 0 from destroy; update does nothing while clear. Nothing sets it again (create does
     //   not): sessions 20261217-142025 f11473 and -143328 show only the constructor's 1 and destroy's 0.
     u8 unk_000;
-    Unk_Ptr<Menu> topTree;      // EVIDENCE: a Menu on layer 0; the "HotSeat*" texts. Was unk_004.
-    Unk_Ptr<Menu> bottomTree;   // EVIDENCE: a Menu on layer 1; the names. Was unk_008.
+    Ptr<Menu> topTree;      // EVIDENCE: a Menu on layer 0; the "HotSeat*" texts. Was unk_004.
+    Ptr<Menu> bottomTree;   // EVIDENCE: a Menu on layer 1; the names. Was unk_008.
     HudTimer bestTimers[4];     // EVIDENCE: each row's best time (showRanking, setBestTime). Was unk_00C.
-    Unk_Ptr<TextNode> nameTexts[4];  // EVIDENCE: each row's player name from the profile (showRanking). Was unk_15C.
-    Unk_Ptr<TextNode> playerText;    // EVIDENCE: the "HotSeatPlayer" line in font 3. Was unk_16C.
-    Unk_Ptr<TextNode> playerTextSmall;  // EVIDENCE: the same in font 2, shown when font 3 is too wide. Was unk_170.
-    Unk_Ptr<TextNode> startText;     // EVIDENCE: "HotSeatStart". Was unk_174.
-    Unk_Ptr<TextNode> timeText;      // EVIDENCE: "HotSeatTime". Was unk_178.
-    Unk_Ptr<TextNode> noTriesText;   // EVIDENCE: "HotSeatNoTries". Was unk_17C.
+    Ptr<TextNode> nameTexts[4];  // EVIDENCE: each row's player name from the profile (showRanking). Was unk_15C.
+    Ptr<TextNode> playerText;    // EVIDENCE: the "HotSeatPlayer" line in font 3. Was unk_16C.
+    Ptr<TextNode> playerTextSmall;  // EVIDENCE: the same in font 2, shown when font 3 is too wide. Was unk_170.
+    Ptr<TextNode> startText;     // EVIDENCE: "HotSeatStart". Was unk_174.
+    Ptr<TextNode> timeText;      // EVIDENCE: "HotSeatTime". Was unk_178.
+    Ptr<TextNode> noTriesText;   // EVIDENCE: "HotSeatNoTries". Was unk_17C.
     RefPtr<Visual2dSprite> barSprites[4];     // EVIDENCE: each row's bar of 8-pixel cells (updateBar). Was unk_180.
     RefPtr<Visual2dSprite> barEndSprites[4];  // EVIDENCE: the bar's last partial cell, placed after it. Was unk_190.
     RefPtr<Visual2dSprite> upArrow;    // EVIDENCE: frame 3 at the top; shown when rows are above. Was unk_1A0.

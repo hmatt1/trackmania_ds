@@ -75,8 +75,8 @@ void carRumbleStop(CarRumble* self);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, PtrFrom); its real form is not known.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void yesNoQuerySetEditorBackground(u8 editorBackground);
 void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite);
@@ -132,7 +132,7 @@ struct PauseScreen : MenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 
     // EVIDENCE: the item functions: changeTrack leaves for the track list of the mode (100..104; in mode 2 it is
     //   "RetireMsg": back to the race and NetworkRace's retire); restartRace runs raceTrackRestart and shows
@@ -284,7 +284,7 @@ void PauseScreen::updateScreen(int frames) {
     backPressed = 0;
 }
 
-void PauseScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void PauseScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     RefPtr<MenuNode> message = makeFittedTextByName(uiSpriteTable, "PauseMsg");
     titleMenu_.ptr->addNode(toNodePtr(message.ptr));

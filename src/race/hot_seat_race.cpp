@@ -30,10 +30,10 @@
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    std::vector<Unk_Ptr<CarRecording> > recordings;
+    std::vector<Ptr<CarRecording> > recordings;
     u8* sharedBuffer;
-    Unk_Ptr<CarRecording> currentRecording;
-    Unk_Ptr<CarRecording> lastRecording;
+    Ptr<CarRecording> currentRecording;
+    Ptr<CarRecording> lastRecording;
 
     void startRecordingIn(int buffer, int size);
     void stopRecording(BOOL keep, BOOL b);
@@ -119,7 +119,7 @@ static inline HotSeatPanel* hotSeatPanelOf(RaceHud* race) {
 //   recording (setGhost). Was Unk_020b39f4_Player / Unk_020b39f4_ghost.
 struct GhostPlayerView {
     u8 unk_00[0xd4];
-    Unk_Ptr<CarRecording> recording;
+    Ptr<CarRecording> recording;
 
     void setGhost(CarRecording* recording_) { recording = recording_; }
 };
@@ -135,7 +135,7 @@ static inline GhostPlayerView* ghostViewOf(PlayerView* player) {
 //   best ghost and time, the time used, the tries; handed to the panel's setBestTime/setTimeUsed/setTries. Was
 //   Unk_020b39f4_Rec.
 struct HotSeatPlayerRecord {
-    Unk_Ptr<CarRecording> bestGhost;  // EVIDENCE: the recording of the best time (recordingManager's on a new best). Was unk_00.
+    Ptr<CarRecording> bestGhost;  // EVIDENCE: the recording of the best time (recordingManager's on a new best). Was unk_00.
     s32 bestTime;                     // EVIDENCE: the best time (0x7fffffff: none); setBestTime, getWinner. Was unk_04.
     s32 timeUsed;                     // EVIDENCE: grows by the frame time while driving; setTimeUsed, compared with timeLimit. Was unk_08.
     s32 lastTime;                     // EVIDENCE: the last finish time. Was unk_0C.

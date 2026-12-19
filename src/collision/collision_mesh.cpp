@@ -446,7 +446,7 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
 
 #pragma auto_inline off
 // REVISIT: the pragma stands for whatever kept these small functions out of line in the original.
-int MaterialProperties::findFloat(const Unk_02069814_Id& name, const MaterialFloats& properties) {
+int MaterialProperties::findFloat(const CameraNameId& name, const MaterialFloats& properties) {
     u32 n = properties.size();
     for (u32 i = 0; i < n; i++) {
         if (properties[i].name == name) {
@@ -463,7 +463,7 @@ static u32 propertyCount(const MaterialFloats& properties) { return properties.s
 static void resizeProperties(MaterialFloats& properties, u32 count) { properties.resize(count); }  // Was Unk_resize.
 static MaterialProperty<fx32>* propertyAt(MaterialFloats& properties, u32 i) { return &properties[i]; }  // Was Unk_at.
 
-int MaterialProperties::findBool(const Unk_02069814_Id& name, const MaterialBools& properties) {
+int MaterialProperties::findBool(const CameraNameId& name, const MaterialBools& properties) {
     u32 n = properties.size();
     for (u32 i = 0; i < n; i++) {
         if (properties[i].name == name) {
@@ -477,7 +477,7 @@ static u32 propertyCount(const MaterialBools& properties) { return properties.si
 static void resizeProperties(MaterialBools& properties, u32 count) { properties.resize(count); }
 static MaterialProperty<u8>* propertyAt(MaterialBools& properties, u32 i) { return &properties[i]; }
 
-int MaterialProperties::findString(const Unk_02069814_Id& name, const MaterialStrings& properties) {
+int MaterialProperties::findString(const CameraNameId& name, const MaterialStrings& properties) {
     u32 n = properties.size();
     for (u32 i = 0; i < n; i++) {
         if (properties[i].name == name) {
@@ -519,7 +519,7 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const ch
             cursor++;
         }
         if (type.compare("float") == 0) {
-            Unk_02069814_Id k(name_.c_str());
+            CameraNameId k(name_.c_str());
             fx32 number = (fx32)(atof(value.c_str()) * 4096.0 + 0.5);
             int i = properties->findFloat(k, properties->floats);
             if (i < 0) {
@@ -529,7 +529,7 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const ch
             }
             propertyAt(properties->floats, i)->value = number;
         } else if (type.compare("bool") == 0) {
-            Unk_02069814_Id k(name_.c_str());
+            CameraNameId k(name_.c_str());
             bool flag = value.compare("true") == 0;
             int i = properties->findBool(k, properties->bools);
             if (i < 0) {
@@ -539,7 +539,7 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const ch
             }
             propertyAt(properties->bools, i)->value = flag;
         } else if (type.compare("string") == 0) {
-            Unk_02069814_Id k(name_.c_str());
+            CameraNameId k(name_.c_str());
             const char* text = value.c_str();
             int i = properties->findString(k, properties->strings);
             if (i < 0) {

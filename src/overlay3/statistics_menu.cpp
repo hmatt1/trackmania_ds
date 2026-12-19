@@ -36,7 +36,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 //   Unk_ov003_0210c7f4.
 struct StatisticsMenuScreen : FrontEndMenuScreen {
     StatisticsMenuScreen();
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
@@ -44,7 +44,7 @@ struct StatisticsMenuScreen : FrontEndMenuScreen {
 
 StatisticsMenuScreen::StatisticsMenuScreen() : FrontEndMenuScreen(0x88) {}
 
-void StatisticsMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void StatisticsMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "StatisticsMenuTitle"));
 }

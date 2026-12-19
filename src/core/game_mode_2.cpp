@@ -30,7 +30,7 @@ void audioManagerLoadEditorSounds(AudioManager* self);
 // ---- the unit ----
 
 // HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set (as inGameModeNotifiesHeap in src/unk_02091efc.cpp).
-// EVIDENCE: GameMode 2's (Unk_0209d574) enter/leave call heapControl->onModeEnter(3)/onModeLeave only while it is set
+// EVIDENCE: GameMode 2's (Unk_0209d574, now EditorMode) enter/leave call heapControl->onModeEnter(3)/onModeLeave only while it is set
 //   (1). Was data_020e1c24.
 u8 gameMode2NotifiesHeap = 1;
 
@@ -40,18 +40,19 @@ u8 gameMode2NotifiesHeap = 1;
 // NOTE: mode 2 of GameModes; enter loads the editor's sounds (audioManagerLoadEditorSounds) and sets the graphics
 //   manager up, loading no overlay; but no switchMode / saveScreenStart call found passes mode 2 (the track editor,
 //   state 0x56, is entered with mode 1), so what it is for is not shown. Placeholder kept.
-struct Unk_0209d574 : GameMode {
-    Unk_0209d574();
+// Was Unk_0209d574.
+struct EditorMode : GameMode {
+    EditorMode();
     virtual void enter();
     virtual void leave();
     // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
     // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
-    virtual ~Unk_0209d574() {}
+    virtual ~EditorMode() {}
 };
 
-Unk_0209d574::Unk_0209d574() : GameMode(2) {}
+EditorMode::EditorMode() : GameMode(2) {}
 
-void Unk_0209d574::enter() {
+void EditorMode::enter() {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
     graphicsManager_->setDisplayMode(1);
     graphicsManager_->setMainOnBottom(1);
@@ -66,7 +67,7 @@ void Unk_0209d574::enter() {
     audioManagerLoadEditorSounds(audioManager);
 }
 
-void Unk_0209d574::leave() {
+void EditorMode::leave() {
     audioManagerUnloadSounds(audioManager);
     if (gameMode2NotifiesHeap) {
         heapControl->onModeLeave();

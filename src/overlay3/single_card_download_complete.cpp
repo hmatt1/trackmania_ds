@@ -35,14 +35,14 @@ struct DownloadCompleteScreen : FrontEndScreen {
     DownloadCompleteScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
 
 DownloadCompleteScreen::DownloadCompleteScreen() : FrontEndScreen(0x3f) {}
 
-void DownloadCompleteScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void DownloadCompleteScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ButtonSingleCardPlay"));
     itemMenu_.ptr->addNode(makeTextByName(uiFactory, "NetDownloadComplete", FX32_CONST(128), FX32_CONST(76), 1, 1, 0,
                                        FX32_CONST(252)));

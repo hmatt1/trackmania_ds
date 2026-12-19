@@ -36,8 +36,8 @@ MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at Unk_ptrFrom in src/unk_0208a960.h.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+Ptr<MenuNode> toNodePtr(MenuNode* text);
 void saveScreenShowResult(s32 error, int b, int c, int d);
 }
 
@@ -72,10 +72,10 @@ struct SendTrackScreen : FrontEndScreen {
     s32 screenState;
     s32 chosenKey;  // EVIDENCE: the key (1000, 1001), -1: none, as ReceiveTrackScreen's. Was unk_5C.
     u8 done;  // EVIDENCE: leaving: updateScreen waits for the trees to stop moving. Was unk_60.
-    Unk_Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17). Was unk_64.
-    Unk_Ptr<MenuNode> bButton;  // EVIDENCE: makeBButton (0x19). Was unk_68.
-    Unk_Ptr<TextNode> statusText;  // EVIDENCE: "NetShareHostNone" / "NetShareActive" / "NetShareComplete". Was unk_6C.
-    Unk_Ptr<TextNode> waitClientsText;  // EVIDENCE: "NetShareWaitClients". Was unk_70.
+    Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17). Was unk_64.
+    Ptr<MenuNode> bButton;  // EVIDENCE: makeBButton (0x19). Was unk_68.
+    Ptr<TextNode> statusText;  // EVIDENCE: "NetShareHostNone" / "NetShareActive" / "NetShareComplete". Was unk_6C.
+    Ptr<TextNode> waitClientsText;  // EVIDENCE: "NetShareWaitClients". Was unk_70.
     s32 nextPiece;  // EVIDENCE: sendTrackPieces' next piece (twice each, 0..15; piece = nextPiece >> 1). Was unk_74.
     s32 senderId;  // EVIDENCE: the sender's number in the pieces (high byte of the message's index). Was unk_78.
     s32 connectTimer;  // EVIDENCE: frames left to connect (180). Was unk_7C.
@@ -88,7 +88,7 @@ struct SendTrackScreen : FrontEndScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
@@ -145,7 +145,7 @@ void SendTrackScreen::leave(int nextState) {
     bButton = (MenuNode*)0;
 }
 
-void SendTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void SendTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory* uiFactory_ = uiFactory;
     linkIconAlways = 1;
     linkIconVisible = 1;

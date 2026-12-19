@@ -43,14 +43,14 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 struct NetworkErrorScreen : FrontEndScreen {
     NetworkErrorScreen();
     virtual void updateScreen(int frames);
-    virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
+    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 };
 
 NetworkErrorScreen::NetworkErrorScreen() : FrontEndScreen(0x3c) {}
 
-void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
+void NetworkErrorScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable_, "NetworkErrorTitle"));
     if (wirelessLayer->isMultiBootChild()) {

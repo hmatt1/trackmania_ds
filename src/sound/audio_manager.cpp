@@ -500,7 +500,7 @@ extern "C" void audioManagerLoadRaceSounds(AudioManagerImpl* self, s32 env, s32 
     drv->setMusicVolume(127);
 
     char buf[0x100];
-    snprintf(buf, 0x100, "SEQARC_CAR_%s", ((Unk_020069b8*)playerManagerGetLocalPlayer(playerManager)->unk_04)->c_str());
+    snprintf(buf, 0x100, "SEQARC_CAR_%s", ((VehicleNameId*)playerManagerGetLocalPlayer(playerManager)->unk_04)->c_str());
     {
         SoundName carBank(buf);
         drv->load(&carBank);
