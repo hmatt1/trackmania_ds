@@ -69,7 +69,7 @@ struct MessageScreen : FrontEndScreen {
 #include <nitro/codereset.h>
 
 // the second text's place when it is a text of its own
-static Unk_Vec2 s_pos(FX32_CONST(128), FX32_CONST(146));
+static FxVec2 s_pos(FX32_CONST(128), FX32_CONST(146));
 
 static inline MessageScreen* Unk_ov003_0211b4c4_screen() {
     return (MessageScreen*)stateMachine->getState(0x96);

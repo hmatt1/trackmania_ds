@@ -88,7 +88,7 @@ CameraController* cameraManagerGetCamera(CameraManager* self, int kind);
 
 void updateRace(RaceTrack* self, int frames);
 
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 u32 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment, u32 medal, u32 players);
 void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, s32 mode, s32 difficulty, s32 challenge);
 void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge);
@@ -156,23 +156,23 @@ struct HudTimer {
     void setDashes(int dashes_);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // ---- the unit ----
 
 // Places on the result screens, built by the file's __sinit (0x020d4200) in this order.
 // EVIDENCE: where RaceResultScreen::addMedalIcon puts the medal's sprite (x plus the row's). Was data_020ffd48.
-static Unk_Vec2 resultMedalIconPos(0xbe000, 0x43000);
+static FxVec2 resultMedalIconPos(0xbe000, 0x43000);
 // EVIDENCE: where RaceResultScreen puts the time's sprite 139 (modes 1, 3, 7; x plus the row's). Was data_020ffd40.
-static Unk_Vec2 resultTimeIconPos(0x4b000, 0x45000);
+static FxVec2 resultTimeIconPos(0x4b000, 0x45000);
 // EVIDENCE: where RaceResultScreen::addTrackTargets starts the gold/silver/bronze icons (133..135). Was data_020ffd30.
-static Unk_Vec2 resultTargetsIconPos(0x9b000, 0x1d000);
+static FxVec2 resultTargetsIconPos(0x9b000, 0x1d000);
 // REVISIT: unused; only here so mwcc's size sort gives the ROM's .bss order (30, 38, 40, 48). Any 12- or 16-byte item
 // here does it (a stand-in for something the original file had).
 static u8 s_pad_020bdbf0[12];
 // EVIDENCE: where RaceResultScreen::addTrackTargets starts the target times or retries. Was data_020ffd38.
-static Unk_Vec2 resultTargetsTextPos(0xb4000, 0x1a000);
+static FxVec2 resultTargetsTextPos(0xb4000, 0x1a000);
 
 #include <nitro/code32.h>
 
@@ -495,8 +495,8 @@ void RaceResultScreen::addResult(Ptr<Menu> menu) {
     case 1:
     case 3:
     case 7: {
-        Unk_Vec2 pos(resultTimeIconPos.x + x, resultTimeIconPos.y);
-        Unk_Vec2 at(x + 0x64000, 0x40000);
+        FxVec2 pos(resultTimeIconPos.x + x, resultTimeIconPos.y);
+        FxVec2 at(x + 0x64000, 0x40000);
         menu.ptr->addNode(makeEntryNode(factory, 139, pos));
         timeOrGoldTimer.createSprites(at, mode == 7 ? 1 : 0, 17, 0, 0, 1);
         timeOrGoldTimer.setTime(raceTime);
@@ -516,8 +516,8 @@ void RaceResultScreen::addResult(Ptr<Menu> menu) {
 }
 
 void RaceResultScreen::addTrackTargets(Ptr<Menu> menu) {
-    Unk_Vec2 text = resultTargetsTextPos;
-    Unk_Vec2 icon = resultTargetsIconPos;
+    FxVec2 text = resultTargetsTextPos;
+    FxVec2 icon = resultTargetsIconPos;
     TrackInfo* trackInfo = &raceTrack->trackInfo;
     UiFactory* uiFactory_ = uiFactory;
     if (trackInfo->isPlatform == 1) {
@@ -572,7 +572,7 @@ void RaceResultScreen::addMedalIcon(Ptr<Menu> menu, u32 medal, fx32* cursorX) {
     } else if (medal == 4) {
         kind = 146;
     }
-    Unk_Vec2 pos(resultMedalIconPos.x + *cursorX, resultMedalIconPos.y);
+    FxVec2 pos(resultMedalIconPos.x + *cursorX, resultMedalIconPos.y);
     menu.ptr->addNode(makeEntryNode(uiFactory, kind, pos));
 }
 
@@ -1402,10 +1402,10 @@ void NetworkRaceResultScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu
     RaceResultScreen::makeMenus(titleMenu_, itemMenu_);
     UiFactory* factory = uiFactory;
     s32 n = playerManager->players.size();
-    Unk_Vec2 pos(0xaa000, 0x3e000);
+    FxVec2 pos(0xaa000, 0x3e000);
     // REVISIT: the name and points rows' y positions (x = name, y = points) as one
-    // Unk_Vec2; two fx32 locals give the wrong stack slots.
-    Unk_Vec2 ys(0x3c000, 0x3c000);
+    // FxVec2; two fx32 locals give the wrong stack slots.
+    FxVec2 ys(0x3c000, 0x3c000);
     fx32 step = 0x14000;
     if (n == 2) {
         pos.y += 0xe000;

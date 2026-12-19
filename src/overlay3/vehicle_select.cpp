@@ -56,7 +56,7 @@ MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -112,15 +112,15 @@ struct VehicleSelectScreen : CarViewerScreen {
 // e48, e50, e58) came with the two unused ints between them and the pointer after them, which stand in for whatever
 // else the original file defined. Nothing refers to the ints; the link drops them.
 // EVIDENCE: VehicleSelectScreen's carNameText. Was data_ov003_02126e50.
-static Unk_Vec2 vehicleSelectCarNameTextPos(FX32_CONST(128), FX32_CONST(20));
+static FxVec2 vehicleSelectCarNameTextPos(FX32_CONST(128), FX32_CONST(20));
 static int Unk_ov003_0210e5d0_unused1;
 // EVIDENCE: VehicleSelectScreen's skinText. Was data_ov003_02126e48.
-static Unk_Vec2 vehicleSelectSkinTextPos(FX32_CONST(128), FX32_CONST(184));
+static FxVec2 vehicleSelectSkinTextPos(FX32_CONST(128), FX32_CONST(184));
 static int Unk_ov003_0210e5d0_unused0;
 // EVIDENCE: VehicleSelectScreen's left arrow button (0x3f0). Was data_ov003_02126e58.
-static Unk_Vec2 vehicleSelectLeftArrowPos(FX32_CONST(10), FX32_CONST(90));
+static FxVec2 vehicleSelectLeftArrowPos(FX32_CONST(10), FX32_CONST(90));
 // EVIDENCE: VehicleSelectScreen's right arrow button (0x3f1). Was data_ov003_02126e40.
-static Unk_Vec2 vehicleSelectRightArrowPos(FX32_CONST(240), FX32_CONST(90));
+static FxVec2 vehicleSelectRightArrowPos(FX32_CONST(240), FX32_CONST(90));
 // EVIDENCE: "FE/Cell/FrontEnd": VehicleSelectScreen's sprite palette on both screens. Was data_ov003_021249f8.
 const char* vehicleSelectCellName = "FE/Cell/FrontEnd";
 

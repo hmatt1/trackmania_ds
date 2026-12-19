@@ -152,7 +152,7 @@ struct SplitTimeDisplay {
     void removeSprites();
     void reset();
     void setShown(u8 v);
-    static void getSize(Unk_Vec2* pos);
+    static void getSize(FxVec2* pos);
     void setAhead();
     void setBehind();
     void setTime(fx32 timeValue_);
@@ -228,7 +228,7 @@ u32 stringLength(const char* str);
 void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
 void getPlatformMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
 Ptr<Menu> raceHudGetTopTree(struct RaceHud* race);
-Unk_Vec2 hudTimerGetSize(int small);
+FxVec2 hudTimerGetSize(int small);
 void hudTimerStop(HudTimer* self);
 void hudTimerStart(HudTimer* self);
 void hudTimerSetCountDown(HudTimer* self);
@@ -245,8 +245,8 @@ void _ZN11HudMessages6updateEv(HudMessages* p, int a);
 void _ZN12RetriesPanel6updateEv(RetriesPanel* p, int a);
 void _ZN12HotSeatPanel6updateEv(HotSeatPanel* p, int a);
 void _ZN12NetworkPanel6updateEv(NetworkPanel* p, int a);
-void _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(SplitTimeDisplay* p, const Unk_Vec2& pos, int a, int b, u8 c, s32 d,
-                                                      int e);
+void _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihih(SplitTimeDisplay* p, const Unk_Vec2& pos, int a, int b, u8 c, int d,
+                                                     u8 e);
 }
 
 void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
@@ -355,11 +355,11 @@ const char* raceHudBottomPaletteName = "HUD/screen/HUD_palette";
 }
 
 // EVIDENCE: where RaceHud puts the network icon (mode 2). Was data_ov002_0212e5cc.
-static Unk_Vec2 raceHudNetIconPos(0, 0);
+static FxVec2 raceHudNetIconPos(0, 0);
 // EVIDENCE: RaceHud::load's place of the track name in modes 1, 3, 6, 7, 8. Was data_ov002_0212e5d4.
-static Unk_Vec2 raceHudSoloTrackNamePos(FX32_CONST(128), FX32_CONST(35));
+static FxVec2 raceHudSoloTrackNamePos(FX32_CONST(128), FX32_CONST(35));
 // EVIDENCE: RaceHud::load's default place of the track name (raceHudCreateTrackName). Was data_ov002_0212e5c4.
-static Unk_Vec2 raceHudTrackNamePos(FX32_CONST(60), FX32_CONST(36));
+static FxVec2 raceHudTrackNamePos(FX32_CONST(60), FX32_CONST(36));
 
 // Defined after the statics above: the order of the .bss items follows (0x0212e5c0 first).
 extern "C" RaceHud* raceHud;
@@ -642,11 +642,11 @@ void raceHudShowRetries(RaceHud* self) {
 // The two counters' places (splitTime above splitDiff, centred). REVISIT: this and the next helper are inline
 // functions for load's stack slots: their locals and temporaries come after load's own (the ROM's order).
 static inline void Unk_0212e5c0_placeTimes(RaceHud* self) {
-    Unk_Vec2 size;
+    FxVec2 size;
     SplitTimeDisplay::getSize(&size);
     fx32 x = FX32_CONST(128) - size.x / 2;
-    _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(&self->splitTime, Unk_Vec2(x, FX32_CONST(12)), 0, 18, 0, 0, 1);
-    _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(&self->splitDiff, Unk_Vec2(x, FX32_CONST(31)), 0, 18, 0, 0, 1);
+    _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihih(&self->splitTime, Unk_Vec2(x, FX32_CONST(12)), 0, 18, 0, 0, 1);
+    _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihih(&self->splitDiff, Unk_Vec2(x, FX32_CONST(31)), 0, 18, 0, 0, 1);
     self->splitTime.setShown(0);
     self->splitDiff.setShown(0);
 }
@@ -664,7 +664,7 @@ static inline void Unk_0212e5c0_netIcon(RaceHud* self, UiFactory* factory) {
 
 void RaceHud::load() {
     UiFactory* factory;
-    Unk_Vec2 namePos;
+    FxVec2 namePos;
     RefPtr<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
@@ -675,7 +675,7 @@ void RaceHud::load() {
     Unk_0212e5c0_placeTimes(this);
     raceHudCreateBacking(this);
     setLaps();
-    Unk_Vec2 pos(FX32_CONST(142), FX32_CONST(44));
+    FxVec2 pos(FX32_CONST(142), FX32_CONST(44));
     namePos = raceHudTrackNamePos;
     s32 mode = raceSetup->mode;
     switch (mode) {
@@ -684,8 +684,8 @@ void RaceHud::load() {
     case 6:
     case 7:
     case 8: {
-        Unk_Vec2 timerSize = hudTimerGetSize(0);
-        pos = Unk_Vec2(FX32_CONST(128) - timerSize.x / 2, FX32_CONST(95));
+        FxVec2 timerSize = hudTimerGetSize(0);
+        pos = FxVec2(FX32_CONST(128) - timerSize.x / 2, FX32_CONST(95));
         namePos = raceHudSoloTrackNamePos;
         break;
     }

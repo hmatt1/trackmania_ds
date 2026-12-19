@@ -37,7 +37,7 @@ struct FrontEndScreen : GameState {
     // its cell to linkIconCell + networkLink->getLinkLevel() each frame: the wireless signal strength.
     // makeLinkIcon was makeBackButton (B27) until F5; the node it makes has no key, only the link level's cells.
     // REVISIT: set by the network warning's enter (src/unk_ov003_02109380.cpp) before the base's.
-    Unk_Vec2 linkIconPos;  // EVIDENCE: where makeLinkIcon puts it (constructor: defaultLinkIconPos, (120, 172)). Was unk_24.
+    FxVec2 linkIconPos;  // EVIDENCE: where makeLinkIcon puts it (constructor: defaultLinkIconPos, (120, 172)). Was unk_24.
     u8 linkIconCell;  // EVIDENCE: its sprite entry's selectedCell, the base update adds getLinkLevel to. Was unk_2C.
     u8 linkIconInItemMenu;  // EVIDENCE: makeLinkIcon adds it to the item menu (else the title menu). Was unk_2D.
     // NOTE: picks the icon's sprite entry 7/15 against 3/11 (11/15 when networkLink's useWifi is set); 1 from the
@@ -139,7 +139,7 @@ struct FrontEndMenuItemLayout {
     s32 itemHAlign;  // EVIDENCE: makeText's halign when makeMenus measures the item texts (2 by makeMenus). Was unk_2C.
     fx32 itemTextX;  // EVIDENCE: makeText's x there. Was unk_30.
     fx32 itemTextY;  // EVIDENCE: makeText's y there. Was unk_34.
-    Unk_Vec2 rowSpritePos;  // EVIDENCE: where addItemSprites puts each row's sprite 0x82 (makeMenus: frontEndRowSpritePos). Was unk_38.
+    FxVec2 rowSpritePos;  // EVIDENCE: where addItemSprites puts each row's sprite 0x82 (makeMenus: frontEndRowSpritePos). Was unk_38.
 };
 
 // A 12-byte element of the base's second vector (itemRows; one per item shown, 0x0210f76c makes it): three nodes of the

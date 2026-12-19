@@ -48,8 +48,8 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
     items->push_back(FrontEndMenuItem("ButtonCreateGame", 0x35, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonJoinGame", 0x35, 0, 0, 0, 0));
     for (int i = 0; i < items->size(); i++) {
-        // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 spritePos).
-        Unk_Vec2* spritePos = &(*items)[i].spritePos;
+        // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the FxVec2 spritePos).
+        FxVec2* spritePos = &(*items)[i].spritePos;
         spritePos->x = 0x5000;
         spritePos->y = 0x2000;
         (*items)[i].sprite = 1;

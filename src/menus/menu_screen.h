@@ -48,12 +48,12 @@ struct MenuItem {
     // The ROM copies an item member by member with a generated copy constructor (0x020ca1d8 out of line; inlined in
     // the base's push_back copies 0x020b94b8 and 0x020bbedc) and passes items by value as the address of a temporary:
     // some member has a user copy constructor. The positions are the game's vector class, which has one.
-    // REVISIT: any one of the three as Unk_Vec2 gives the ROM's code; that all three are is not shown by the code.
-    Unk_Vec2 extraTextPos;  // EVIDENCE: where addItemSprites puts extraText. Was unk_28.
+    // REVISIT: any one of the three as FxVec2 gives the ROM's code; that all three are is not shown by the code.
+    FxVec2 extraTextPos;  // EVIDENCE: where addItemSprites puts extraText. Was unk_28.
     s32 sprite;       // EVIDENCE: a sprite entry addItemSprites adds (0: none). Was unk_30.
-    Unk_Vec2 spritePos;  // EVIDENCE: and its place. Was unk_34.
+    FxVec2 spritePos;  // EVIDENCE: and its place. Was unk_34.
     s32 sprite2;       // EVIDENCE: a second sprite entry (0: none). Was unk_3C.
-    Unk_Vec2 sprite2Pos;  // EVIDENCE: and its place. Was unk_40.
+    FxVec2 sprite2Pos;  // EVIDENCE: and its place. Was unk_40.
 
     MenuItem(const char* name, s32 target_, s32 fade_, u8 changesMode_);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.

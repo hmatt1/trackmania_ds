@@ -45,7 +45,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern BackgroundFader* backgroundFader;
 
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 
@@ -82,21 +82,21 @@ void ScrollingTextScreen::enter(int prevState) {
         sprite->screen = 1;
         sprite->visible = 1;
         // REVISIT: vf60's second parameter is a u32 in src/unk_02046e5c.h; here it is a position.
-        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
     }
     {
         UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x1d);
         RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 1, spriteEntry->idleCell);
         sprite->screen = 1;
         sprite->visible = 1;
-        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&Unk_Vec2(0, 0), -1);
+        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, 0), -1);
     }
     {
         UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x19);
         RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 0, spriteEntry->idleCell);
         sprite->screen = 1;
         sprite->visible = 1;
-        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
     }
     graphicsManager_->setSpritePalette(cells, 0);
     graphicsManager_->setSpritePalette(cells, 1);
@@ -178,7 +178,7 @@ void ScrollingTextScreen::updateScreen(int frames) {
                 new (spritePool) Visual2dSprite(entry->cellsName, Unk_H(spriteCells()), 1, 0, entry->pressedCell);
             sprite->screen = 1;
             sprite->visible = 1;
-            graphicsManager->drawSpriteToBitmap(sprite, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+            graphicsManager->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
             goTo(backScreen(), 2, 0, 0, 1);
         }
     }
@@ -189,12 +189,12 @@ void ScrollingTextScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     makeTextTree();
     if (showsArrows()) {
-        upArrow = makeButton(uiFactory_, 0x15, 1008, 0x20, Unk_Vec2(0, FX32_CONST(72)));
+        upArrow = makeButton(uiFactory_, 0x15, 1008, 0x20, FxVec2(0, FX32_CONST(72)));
         upArrow->unk_50 = 0;
         upArrow->visitMask = 0x10000000;
         upArrow->selectSound = uiFactory_->moveSound;
         itemMenu_.ptr->addNode(upArrow);
-        downArrow = makeButton(uiFactory_, 0x16, 1009, 0x10, Unk_Vec2(FX32_CONST(240), FX32_CONST(72)));
+        downArrow = makeButton(uiFactory_, 0x16, 1009, 0x10, FxVec2(FX32_CONST(240), FX32_CONST(72)));
         downArrow->unk_50 = 0;
         downArrow->visitMask = 0x20000000;
         downArrow->selectSound = uiFactory_->moveSound;

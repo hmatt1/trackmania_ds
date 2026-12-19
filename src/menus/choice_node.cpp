@@ -5,7 +5,7 @@
 extern "C" {
 Ptr<Font> getFont(UiFactory* self, int fontIndex);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-MenuNode* makeButton(UiFactory* self, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, int kind, u32 id, u32 keys, const FxVec2& pos);
 }
 
 // NOTE: 0x0208f868 makes the counted pointer to the node from a text node's; it is defined here under the plain name
@@ -34,8 +34,8 @@ ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool comp
     Ptr<Font> font = getFont(factory, 0);
     fx32 lineHeight = Unk_0208f1e8_height(font);
     s32 textX;
-    Unk_Vec2 leftPos;
-    Unk_Vec2 rightPos;
+    FxVec2 leftPos;
+    FxVec2 rightPos;
     if (compact) {
         size.y = 0xf000;
         arrow = (fx32)(0.5 + (double)(getSpriteEntry(factory, 20)->width << 12));

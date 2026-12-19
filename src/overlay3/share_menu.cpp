@@ -73,8 +73,8 @@ void ShareMenuScreen::leave(int nextState) {
 void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     items->push_back(FrontEndMenuItem("ButtonSend", 0x46, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonReceive", 0x47, 0, 0, 0, 0));
-    // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 spritePos).
-    Unk_Vec2* spritePos = &(*items)[0].spritePos;
+    // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the FxVec2 spritePos).
+    FxVec2* spritePos = &(*items)[0].spritePos;
     spritePos->x = 0x5000;
     spritePos->y = 0x2000;
     (*items)[0].sprite = 1;

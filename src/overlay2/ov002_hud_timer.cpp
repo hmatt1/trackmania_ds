@@ -81,7 +81,7 @@ struct HudTimer {
     void removeSprites();
     // dashes_ and resetTime_ are read as bytes from the stack (ldrb); unused is not read. The callers (src/unk_020b1454.h,
     // src/unk_020b536c.cpp, src/unk_020bdbf0.cpp, src/unk_020c6010.cpp) still declare them int.
-    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 extern "C" {
@@ -93,7 +93,7 @@ void hudTimerClearBlinkAndHold(HudTimer* self);
 void hudTimerBlink(HudTimer* self, int blinkFrames);
 void hudTimerResetCells(HudTimer* self);
 void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
-Unk_Vec2 hudTimerGetSize(int small);
+FxVec2 hudTimerGetSize(int small);
 void hudTimerReset(HudTimer* self);
 }
 
@@ -127,7 +127,7 @@ HudTimer::~HudTimer() {
 
 // EVIDENCE: makes the eight digit sprites (font "Fonts/Cell/Font40" or "Font28") at pos in layer 0.
 //   Was func_0210ed60.
-void HudTimer::createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont) {
+void HudTimer::createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont) {
     int flag;
     if (screen) {
         flag = 1;
@@ -264,11 +264,11 @@ void HudTimer::setShown(u8 show) {
 
 // EVIDENCE: the counter's width and height: (70, 12) small, else (106, 18); TargetPanel and the race HUD centre it
 //   with x = 128 - size.x / 2. Was func_ov002_0210eb0c.
-Unk_Vec2 hudTimerGetSize(int small) {
+FxVec2 hudTimerGetSize(int small) {
     if (small) {
-        return Unk_Vec2(0x46000, 0xc000);
+        return FxVec2(0x46000, 0xc000);
     }
-    return Unk_Vec2(0x6a000, 0x12000);
+    return FxVec2(0x6a000, 0x12000);
 }
 
 #include <nitro/code32.h>

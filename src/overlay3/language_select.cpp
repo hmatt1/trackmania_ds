@@ -45,7 +45,7 @@ extern BackgroundFader* backgroundFader;
 
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 void profileSetLanguage(Profile* self, s32 language);
 
 // backgroundFader's (overlay 3, ARM)
@@ -84,16 +84,16 @@ struct LanguageSelectScreen : FrontEndScreen {
 // REVISIT: arrays, for their order (the others' are constructed first, but placed after the US region's).
 #include <nitro/dtcm_begin.h>
 // EVIDENCE: LanguageSelectScreen's five language buttons for region 0. Was data_027e0bd4.
-static Unk_Vec2 languageButtonPos[5] = {
-    Unk_Vec2(FX32_CONST(16), FX32_CONST(30)),   Unk_Vec2(FX32_CONST(100), FX32_CONST(30)),
-    Unk_Vec2(FX32_CONST(58), FX32_CONST(91)),  Unk_Vec2(FX32_CONST(184), FX32_CONST(30)),
-    Unk_Vec2(FX32_CONST(142), FX32_CONST(91)),
+static FxVec2 languageButtonPos[5] = {
+    FxVec2(FX32_CONST(16), FX32_CONST(30)),   FxVec2(FX32_CONST(100), FX32_CONST(30)),
+    FxVec2(FX32_CONST(58), FX32_CONST(91)),  FxVec2(FX32_CONST(184), FX32_CONST(30)),
+    FxVec2(FX32_CONST(142), FX32_CONST(91)),
 };
 // EVIDENCE: LanguageSelectScreen's three language buttons for region 1 (English, French, Spanish). Was data_027e0bbc.
-static Unk_Vec2 usLanguageButtonPos[3] = {
-    Unk_Vec2(FX32_CONST(16), FX32_CONST(40)),
-    Unk_Vec2(FX32_CONST(100), FX32_CONST(78)),
-    Unk_Vec2(FX32_CONST(184), FX32_CONST(40)),
+static FxVec2 usLanguageButtonPos[3] = {
+    FxVec2(FX32_CONST(16), FX32_CONST(40)),
+    FxVec2(FX32_CONST(100), FX32_CONST(78)),
+    FxVec2(FX32_CONST(184), FX32_CONST(40)),
 };
 #include <nitro/dtcm_end.h>
 

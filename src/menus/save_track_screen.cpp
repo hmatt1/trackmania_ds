@@ -60,9 +60,9 @@ struct OverwriteQueryScreen {
 
 // The places of makeBlockTexts's two texts, built by the file's __sinit (0x020d42dc).
 // EVIDENCE: SaveTrackScreen::makeBlockTexts's "CustomDataBlocks" text. Was data_020ffd88.
-static Unk_Vec2 saveTrackBlockCountTextPos(0xf7000, 0x41000);
+static FxVec2 saveTrackBlockCountTextPos(0xf7000, 0x41000);
 // EVIDENCE: SaveTrackScreen::makeBlockTexts's "CustomDataAvailableBlocks" text. Was data_020ffd90.
-static Unk_Vec2 saveTrackAvailableTextPos(0xf7000, 0x50000);
+static FxVec2 saveTrackAvailableTextPos(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 

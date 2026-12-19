@@ -57,13 +57,13 @@ struct SplitTimeDisplay {
 
     SplitTimeDisplay();
     ~SplitTimeDisplay();
-    void createSprites(const Unk_Vec2& pos, BOOL screen, int unused, u8 e, s32 resetTime_);  // EVIDENCE: makes the nine sprites at
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);  // EVIDENCE: makes the nine sprites at
                                                                                //   pos (RaceHud::load). Was func_020ce538.
     void removeSprites();       // EVIDENCE: takes them out of currentLayer (RaceHud::unload). Was func_020ce434.
     void setLayer(const RefPtr<Layer>& layer);  // EVIDENCE: moves the sprites to layer. Was func_020ce38c.
     void reset();               // EVIDENCE: the first frames back, timeValue = resetTime (raceHudReset). Was func_020ce338.
     void setShown(u8 shown_);        // EVIDENCE: shows or hides the sprites. Was func_020ce2fc.
-    static void getSize(Unk_Vec2* pos);  // EVIDENCE: (80, 11); RaceHud::load centres the two with its x. Was func_020ce2e8.
+    static void getSize(FxVec2* pos);  // EVIDENCE: (80, 11); RaceHud::load centres the two with its x. Was func_020ce2e8.
     void setAhead();            // EVIDENCE: frames 0.., 10, 12; raceHudShowSplit* use it when the time is not
                                 //   behind the ghost's (difference <= 0). Was func_020ce2ac.
                                 //   Workbench session 20261217-124502 (StadiumA1 against the bronze target ghost):
@@ -97,7 +97,7 @@ SplitTimeDisplay::~SplitTimeDisplay() {
     }
 }
 
-void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL screen, int unused, u8 e, s32 resetTime_) {
+void SplitTimeDisplay::createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont) {
     int flag = screen ? 1 : 0;
     RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
@@ -127,7 +127,7 @@ void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL screen, int unuse
     currentLayer = layer;
     shown = 1;
     unk_41 = 0;
-    unk_50 = e;
+    unk_50 = dashes_;
     resetTime = resetTime_;
 }
 
@@ -211,7 +211,7 @@ void SplitTimeDisplay::setShown(u8 shown_) {
     shown = shown_;
 }
 
-void SplitTimeDisplay::getSize(Unk_Vec2* pos) {
+void SplitTimeDisplay::getSize(FxVec2* pos) {
     pos->x = 0x50000;
     pos->y = 0xb000;
 }

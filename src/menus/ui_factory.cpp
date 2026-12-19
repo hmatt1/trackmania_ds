@@ -111,9 +111,9 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
 }
 
 // EVIDENCE: a node of one sprite (resource, cell). Was func_02090f14.
-MenuNode* makeSpriteNode(UiFactory* self, const Unk_H& res, int cell, const Unk_Vec2& pos) {
+MenuNode* makeSpriteNode(UiFactory* self, const Unk_H& res, int cell, const FxVec2& pos) {
     NodeSprite sprite;
-    sprite.offset = Unk_Vec2(0, 0);
+    sprite.offset = FxVec2(0, 0);
     sprite.depth = 0;
     sprite.idleCell = cell;
     sprite.selectedCell = cell;
@@ -130,7 +130,7 @@ MenuNode* makeSpriteNode(UiFactory* self, const Unk_H& res, int cell, const Unk_
 
 // EVIDENCE: a node of a UI sprite table entry (its size, cells, the select/move sounds), not selectable. Was
 //   func_02090e0c.
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos) {
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos) {
     UiSpriteEntry* spriteEntry = getSpriteEntry(self, kind);
     MenuNode* n = new MenuNode(pos.x, pos.y, (fx32)(0.5 + (double)(spriteEntry->width << FX32_SHIFT)),
                                        (fx32)(0.5 + (double)(spriteEntry->height << FX32_SHIFT)), -1);
@@ -140,7 +140,7 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos) {
     n->unk_51 = 0;
     if (kind != 0) {
         NodeSprite sprite;
-        sprite.offset = Unk_Vec2(0, 0);
+        sprite.offset = FxVec2(0, 0);
         sprite.depth = spriteEntry->depth;
         sprite.idleCell = spriteEntry->idleCell;
         sprite.selectedCell = spriteEntry->selectedCell;
@@ -155,7 +155,7 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos) {
 
 // EVIDENCE: makeEntryNode with an id and keys, selectable: the uiSpriteTable buttons (1000 with key A, 1001 with B,
 //   ...). Was func_02090de8.
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos) {
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos) {
     MenuNode* n = makeEntryNode(self, kind, pos);
     n->keys = keys;
     n->id = id;
@@ -165,7 +165,7 @@ MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2
 }
 
 // EVIDENCE: makeEntryNode with an id and keys, no sounds, not selectable. Was func_02090d94.
-MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos) {
+MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos) {
     MenuNode* n = makeEntryNode(self, kind, pos);
     n->selectSound = SoundNameId();
     n->moveSound = SoundNameId();

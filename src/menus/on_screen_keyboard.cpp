@@ -35,8 +35,8 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 
 extern "C" {
 u8* toUpperLatin1(char* str);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
@@ -101,14 +101,14 @@ static const u8* keyLayoutsByLanguage[] = {qwertyKeyLayout, qwertyKeyLayout, aze
 // REVISIT: this order of definition gives the ROM's order of the .bss items and of their initialisation.
 // EVIDENCE: where buildKeys puts the button of id 0x102 (the name screens take a character off for it; menuBack
 //   sound). Was data_020ffd14.
-static Unk_Vec2 deleteKeyPos(0xcc000, 0x1e000);
+static FxVec2 deleteKeyPos(0xcc000, 0x1e000);
 // EVIDENCE: set by keyboardSetLocked; KeyboardKey::activate plays the error sound instead while set. Was
 //   data_020ffd00.
 static u8 keyboardLocked;
 // EVIDENCE: where buildKeys puts the button of id 0x101 (the accent key, accentKeyText on it). Was data_020ffd0c.
-static Unk_Vec2 accentKeyPos(0x1a000, 0x72000);
+static FxVec2 accentKeyPos(0x1a000, 0x72000);
 // EVIDENCE: where buildKeys puts the button of id 0x100 (spaceKey). Was data_020ffd04.
-static Unk_Vec2 spaceKeyPos(0x48000, 0x72000);
+static FxVec2 spaceKeyPos(0x48000, 0x72000);
 
 OnScreenKeyboard::OnScreenKeyboard() : MenuNode(0, 0, 0, 0, 0), pressMarker(0) {
     layout = qwertyKeyLayout;
@@ -239,7 +239,7 @@ void OnScreenKeyboard::buildKeys(s32 language) {
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
     keypressName = &sfx->menuKeypress;
     setLanguage(language);
-    Unk_Vec2 pos_(0xc000, 0x1e000);
+    FxVec2 pos_(0xc000, 0x1e000);
     pressMarker = makeEntryNode(uiFactory_, 126, pos_);
     pressMarker->setVisible(0);
     addChild(pressMarker);

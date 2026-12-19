@@ -30,7 +30,7 @@ extern "C" {
 extern RaceTrack* raceTrack;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* self);
-Unk_Vec2 hudTimerGetSize(int small);
+FxVec2 hudTimerGetSize(int small);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
@@ -42,7 +42,7 @@ Ptr<MenuNode> toNodePtr(MenuNode* text);
 // The third text's offset; built by the file's __sinit (0x020d41d4).
 // EVIDENCE: (2, 2): HudMessages::create puts its third text (depth 1) this far from the second's place. Was
 //   data_020ffd1c.
-static Unk_Vec2 hudMessageTextOffset(0x2000, 0x2000);
+static FxVec2 hudMessageTextOffset(0x2000, 0x2000);
 
 // REVISIT: the race object's parts are reached through these casts (src/unk_ov002_0212e5c0.h keeps them as bytes).
 static inline Ptr<Menu>& Unk_020b1454_layer(RaceHud* race, int off) {

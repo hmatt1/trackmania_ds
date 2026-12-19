@@ -56,7 +56,7 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Name
 void audioManagerPlayMusic(AudioManager* p, s32 track, fx32 fadeSeconds);
 void audioManagerUpdate(AudioManager* p);
 
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -64,7 +64,7 @@ Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void makeLinkIcon(FrontEndScreen* self);
 void frontEndCyclePalette(FrontEndScreen* self);
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----
@@ -85,10 +85,10 @@ const char* topBackgroundNames[3] = {"FrontEnd/Screen/ConceptTopBG", "Frontend/S
                                       "Frontend/Screen/MainMenuTop3BG"};
 
 // REVISIT: built by the file's __sinit and read by nothing in the ROM.
-static Unk_Vec2 data_ov003_02126e70(FX32_CONST(256), 0);
+static FxVec2 data_ov003_02126e70(FX32_CONST(256), 0);
 // The link icon's place (the constructor's linkIconPos).
 // EVIDENCE: FrontEndScreen's constructor sets linkIconPos to it. Was data_ov003_02126e78.
-static Unk_Vec2 defaultLinkIconPos(FX32_CONST(120), FX32_CONST(172));
+static FxVec2 defaultLinkIconPos(FX32_CONST(120), FX32_CONST(172));
 
 FrontEndScreen::FrontEndScreen(u32 index_)
     : GameState(index_, 1), prevScreen(0x98), leaving(0), nextHow(0), nextScreen(0x98), cyclesTopBackground(0), menusAtLoad(0),
@@ -313,7 +313,7 @@ void makeLinkIcon(FrontEndScreen* self) {
         self->linkIconCell = getSpriteEntry(uiFactory_, kind)->selectedCell;
     }
     if (self->hasWaitIcon) {
-        self->waitIcon = makeEntryNode(uiFactory_, 0xa1, Unk_Vec2(FX32_CONST(116), FX32_CONST(163)));
+        self->waitIcon = makeEntryNode(uiFactory_, 0xa1, FxVec2(FX32_CONST(116), FX32_CONST(163)));
         self->itemMenu.ptr->addNode(self->waitIcon);
         self->waitIcon.ptr->setVisible(self->waitIconVisible);
     }
@@ -344,22 +344,22 @@ void FrontEndScreen::cycleTopBackground() {
 // EVIDENCE: drawMedalCounts: the callers (challenge, difficulty, environment, statistics and profile screens) pass
 //   the profile record's getMedalCount(2..0, mode) (its medal counts, unk_5C), each drawn as "%d" after one of the
 //   sprites 0x85..0x87. Was func_ov003_02111978.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos) {
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos) {
     char buf[4];
     UiFactory* uiFactory_ = uiFactory;
     fx32 px = pos->x;
     fx32 py = pos->y;
-    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x85, Unk_Vec2(px, py)));
+    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x85, FxVec2(px, py)));
     formatString(buf, 4, "%d", bronze);
     Ptr<TextNode> text = makeText(uiFactory_, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     text.ptr->setPos(px - text.ptr->size.x - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(text.ptr));
-    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
+    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x86, FxVec2(px + FX32_CONST(43), py)));
     formatString(buf, 4, "%d", silver);
     text = makeText(uiFactory_, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     text.ptr->setPos((fx32)(px + FX32_CONST(43) - text.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(text.ptr));
-    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
+    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x87, FxVec2(px + FX32_CONST(86), py)));
     formatString(buf, 4, "%d", gold);
     text = makeText(uiFactory_, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     text.ptr->setPos((fx32)(px + FX32_CONST(86) - text.ptr->size.x) - FX32_CONST(2), py - 0x4fff);

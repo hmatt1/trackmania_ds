@@ -66,7 +66,7 @@ Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 // The place of the name being entered (vf8), built by the file's __sinit (0x020d4374).
 // EVIDENCE: ShareNameEntryScreen's nameNode (the name typed). Was data_020ffdcc.
-static Unk_Vec2 shareNameEntryTextPos(0x80000, 0x92000);
+static FxVec2 shareNameEntryTextPos(0x80000, 0x92000);
 
 #include <nitro/code32.h>
 #include "overlay3/front_end_menu_item.h"

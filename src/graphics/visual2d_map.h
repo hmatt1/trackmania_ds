@@ -11,18 +11,9 @@
 #include "ref_counted.h"
 #include "name_table.h"
 #include "visual.h"
+#include "core/vec2.h"
 
 extern "C" ObjectPool mapPool;
-
-// Two fx32 (the accessors copy them a word at a time).
-// EVIDENCE: two fx32, x and y: Visual2dMap's window corners, affine centre and sprite positions (FxVec3's two-component kind). Was Unk_02047bfc_V.
-struct FxVec2 {
-    fx32 x;  // EVIDENCE: the first of the pair: the window's x (G2S_SetWnd0Position), the affine centre's x (G2S_SetBG2Affine), a sprite's x (addSpriteToAffineMap). Was unk_00.
-    fx32 y;  // EVIDENCE: the second: the matching y. Was unk_04.
-
-    FxVec2() {}
-    FxVec2(fx32 x_, fx32 y_) : x(x_), y(y_) {}
-};
 
 // EVIDENCE: the class of the pool mapPool, which src/unk_02070a04.cpp makes with the name "elVisual2dMap" (pool
 //   names are the pooled class's name, as "elVisual2dSprite" for Visual2dSprite); a layer element of type 3 drawn

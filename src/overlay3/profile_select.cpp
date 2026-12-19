@@ -64,7 +64,7 @@ void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
 
 // NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----
@@ -188,7 +188,7 @@ void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, P
         items->push_back(FrontEndMenuItem(rec->name, 0x91, 0, 0, 0, 0));
         ProfileProgress* progress = (ProfileProgress*)UNK_OV003_0211E68C_REC(saveTables, 2);
         drawMedalCounts(this, itemMenu_, progress->getMedalCount(2, 9), progress->getMedalCount(1, 9), progress->getMedalCount(0, 9),
-                            &Unk_Vec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));
+                            &FxVec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));
         char coins[12];
         formatString(coins, 10, "[%uc]", ((ProfileProgress*)UNK_OV003_0211E68C_REC(saveTables_, 2))->getCoppers(3));
         itemMenu_.ptr->addNode(makeText(uiFactory_, coins, FX32_CONST(3), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 7), 1, 0, 0,

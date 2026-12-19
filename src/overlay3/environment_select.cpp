@@ -55,7 +55,7 @@ void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
 // NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----
@@ -95,7 +95,7 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
 
 // The place of the medal mark (set by __sinit_ov003_02121900).
 // EVIDENCE: EnvironmentSelectScreen: an item's medal mark place (spritePos). Was data_ov003_02126de0.
-static Unk_Vec2 environmentMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
+static FxVec2 environmentMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 
 static inline const char* Unk_ov003_02100c3c_text(const char* name) {
     TextTable* textTable_ = textTable;
@@ -172,7 +172,7 @@ void EnvironmentSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu
         SaveTables* saveTables_ = saveTables;
         ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
         drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, 1), rec->getMedalCount(1, 1), rec->getMedalCount(0, 1),
-                            &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
+                            &FxVec2(FX32_CONST(82), FX32_CONST(187)));
     }
 }
 

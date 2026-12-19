@@ -31,7 +31,7 @@ struct HudTimer {
     void setTime(s32 seconds);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 extern "C" {
@@ -160,12 +160,12 @@ void HotSeatPanel::create(s32 count) {
     bottomTree = new Menu(layer, 1);
     playerCount = count;
     fx32 step;
-    Unk_Vec2 pos;
+    FxVec2 pos;
     pos.x = 0x60000;
     pos.y = 0x64000;
-    Unk_Vec2 textPos;
+    FxVec2 textPos;
     textPos.y = 0x62000;
-    Unk_Vec2 spritePos;
+    FxVec2 spritePos;
     spritePos.y = 0x5a000;
     step = 0x14000;
     rowCount = playerCount >= 4 ? 4 : playerCount;
@@ -483,7 +483,7 @@ void HotSeatPanel::updateBar(int playerIndex) {
     // REVISIT: y and q declared first, C style: a long-lived local declared at the top takes a higher callee-saved
     // register than one declared where it is assigned (row r7, q r8, y r9 as in the ROM).
     fx32 y;
-    Unk_Vec2* q;
+    FxVec2* q;
     s32 w;
     if (triesLimit != 0) {
         fx32 limit = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
@@ -517,8 +517,8 @@ void HotSeatPanel::updateBar(int playerIndex) {
     Visual2dSprite* bar = barSprites[row].ptr;
     Visual2dSprite* barEnd = barEndSprites[row].ptr;
     // REVISIT: the position read and written through pointers to the two words (the ROM's add #44 / ldr [rX, #4]).
-    Unk_Vec2* p = (Unk_Vec2*)&bar->x;
-    q = (Unk_Vec2*)&barEnd->x;
+    FxVec2* p = (FxVec2*)&bar->x;
+    q = (FxVec2*)&barEnd->x;
     y = p->y;
     q->x = p->x + (fx32)((hi << 15) + 0.5);
     q->y = y;

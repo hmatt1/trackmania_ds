@@ -42,7 +42,7 @@ void func_0208a380(char* dst, const char* src);
 
 void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
 // REVISIT: as in src/unk_ov003_02100c3c.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----
@@ -76,7 +76,7 @@ struct StatisticsPageScreen : FrontEndScreen {
 
 // The place of the titles (set by __sinit_ov003_02121a54).
 // EVIDENCE: the place of each statistics page's title ("StatisticsRaceRecordsTitle" ...). Was data_ov003_02126e38.
-static Unk_Vec2 statisticsTitlePos(FX32_CONST(128), FX32_CONST(25));
+static FxVec2 statisticsTitlePos(FX32_CONST(128), FX32_CONST(25));
 
 // The third save table (as in src/unk_ov003_02100c3c.cpp).
 static inline ProfileProgress* Unk_ov003_0210c80c_rec() {
@@ -295,7 +295,7 @@ void StatisticsPageScreen::addRecords(Ptr<Menu> itemMenu_, int mode) {
         k = 8;
     }
     drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, k), rec->getMedalCount(1, k), rec->getMedalCount(0, k),
-                        &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
+                        &FxVec2(FX32_CONST(82), FX32_CONST(187)));
 }
 
 // The index 0..4 of the save table's counts.

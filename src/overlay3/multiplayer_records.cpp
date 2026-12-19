@@ -43,7 +43,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 // NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
@@ -123,13 +123,13 @@ void MultiplayerRecordsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMen
     shownOpponent = -1;
     if (opponentCount > 0) {
         if (opponentCount > 1) {
-            leftArrow = makeButton(factory, 0x13, 1008, 0x20, Unk_Vec2(FX32_CONST(4), FX32_CONST(81)));
+            leftArrow = makeButton(factory, 0x13, 1008, 0x20, FxVec2(FX32_CONST(4), FX32_CONST(81)));
             leftArrow->unk_50 = 0;
             leftArrow->selectSound = factory->moveSound;
             leftArrow->visitMask = 0x10000000;
             leftArrow->moveDelay = 4;
             itemMenu_.ptr->addNode(leftArrow);
-            rightArrow = makeButton(factory, 0x14, 1009, 0x10, Unk_Vec2(FX32_CONST(216), FX32_CONST(81)));
+            rightArrow = makeButton(factory, 0x14, 1009, 0x10, FxVec2(FX32_CONST(216), FX32_CONST(81)));
             rightArrow->unk_50 = 0;
             rightArrow->selectSound = factory->moveSound;
             rightArrow->visitMask = 0x20000000;

@@ -78,9 +78,9 @@ void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     items->push_back(FrontEndMenuItem("ButtonMultiCardPlay", 0x36, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonSingleCardPlay", 0x35, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonShare", 0x38, 0, 0, 0, 0));
-    // REVISIT: both stored through one pointer to spritePos (an Unk_Vec2, src/unk_020d1c4c.h); perhaps set by an inline
+    // REVISIT: both stored through one pointer to spritePos (an FxVec2, src/unk_020d1c4c.h); perhaps set by an inline
     // function.
-    Unk_Vec2* spritePos = &(*items)[2].spritePos;
+    FxVec2* spritePos = &(*items)[2].spritePos;
     spritePos->x = 0x5000;
     spritePos->y = 0x2000;
     (*items)[2].sprite = 1;

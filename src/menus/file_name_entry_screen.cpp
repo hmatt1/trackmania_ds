@@ -58,7 +58,7 @@ int compareStrings(const char* a, const char* b);
 
 // The place of the name being entered (vf26), built by the file's __sinit (0x020d4304).
 // EVIDENCE: FileNameEntryScreen's name text (the name typed). Was data_020ffd98.
-static Unk_Vec2 fileNameEntryTextPos(0x80000, 0x92000);
+static FxVec2 fileNameEntryTextPos(0x80000, 0x92000);
 
 #include <nitro/code32.h>
 

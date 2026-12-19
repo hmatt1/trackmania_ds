@@ -61,7 +61,7 @@ struct Unk_Size {
 // EVIDENCE: one sprite of a MenuNode (its sprites vector): a character of a laid-out text or a button's picture, with
 //   the cells of the node's states. Was Unk_0208b3b8.
 struct NodeSprite {
-    Unk_Vec2 offset;  // EVIDENCE: its position in the node (layoutText's character position). Was unk_00.
+    FxVec2 offset;  // EVIDENCE: its position in the node (layoutText's character position). Was unk_00.
     Unk_H cellsName;  // EVIDENCE: the cells resource the sprite is made with. Was unk_08.
     RefPtr<Visual2dSprite> sprite;  // EVIDENCE: the Visual2dSprite made for it (createNodeSpriteVisual). Was unk_0C.
     s8 depth;  // EVIDENCE: taken from the node's depth for the sprite's (addToLayer). Was unk_10.
@@ -240,7 +240,7 @@ struct MenuNode : RefCounted {
     u32 navMode;  // EVIDENCE: navigate's mode: 0 by direction (0x0208ce90), 1 along navAxes (0x0208c898). Was unk_14.
     u32 navAxes;  // EVIDENCE: bit 0: left/right move, bit 1: up/down (0x0208c898). Was unk_18.
     MenuNode* parent;  // EVIDENCE: addChild sets it. Was unk_1C.
-    Unk_Vec2 pos;  // EVIDENCE: the position relative to the parent. Was unk_20.
+    FxVec2 pos;  // EVIDENCE: the position relative to the parent. Was unk_20.
     fx32 absX;  // EVIDENCE: parent's absX + pos.x (updatePositions); the touch box's left. Was unk_28.
     fx32 absY;  // EVIDENCE: as absX. Was unk_2C.
     Unk_Size size;  // EVIDENCE: the touch box (update). Was unk_30.
@@ -315,7 +315,7 @@ struct MenuNode : RefCounted {
     bool isSelectable() const { return visible != 0 && unk_50 != 0 && unk_51 != 0 && inputEnabled != 0; }
     void navigateAlongAxes(u32 key);
     void navigateByDirection(u32 key);
-    Unk_Vec2 getPos() const { return Unk_Vec2(pos.x, pos.y); }
+    FxVec2 getPos() const { return FxVec2(pos.x, pos.y); }
     void removeFromLayer(RefPtr<Layer> layer_);
     void addToLayer(RefPtr<Layer> layer_, s32 screen_, u8 spansScreens_);
     void addSprite(const NodeSprite& sprite);

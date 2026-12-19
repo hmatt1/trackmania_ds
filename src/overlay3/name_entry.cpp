@@ -120,7 +120,7 @@ struct NameEntryScreen : FrontEndScreen {
 };
 
 // The text's place.
-static Unk_Vec2 s_pos(FX32_CONST(128), FX32_CONST(146));
+static FxVec2 s_pos(FX32_CONST(128), FX32_CONST(146));
 
 static inline NameEntryScreen* Unk_ov003_0211c938_screen() {
     return (NameEntryScreen*)stateMachine->getState(8);

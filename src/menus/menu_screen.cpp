@@ -56,7 +56,7 @@ struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
     void freeBackgrounds();                                                                                          \
     void makeBackgrounds(int side);                                                                                  \
     void makeABButtons(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);                                            \
-    MenuItemNodes makeItemNode(u32 menuItemIndex, const Unk_Vec2* pos);                                              \
+    MenuItemNodes makeItemNode(u32 menuItemIndex, const FxVec2* pos);                                              \
     void addItemSprites(MenuItemNodes* r, u32 i);
 
 #include "menus/menu_screen.h"
@@ -94,7 +94,7 @@ Ptr<Font> getFont(UiFactory* self, int fontIndex);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 void cyclePalette(MenuScreen* self);
 Ptr<MenuNode> toNodePtr(MenuNode* text);
@@ -115,7 +115,7 @@ static const u16 menuCycleColors[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 
 
 // The place of a row's kind 130 node (addItemSprites); built by the file's __sinit (0x020d41e8).
 // EVIDENCE: where MenuScreen::addItemSprites puts each row's sprite 130 (0x82). Was data_020ffd24.
-static Unk_Vec2 menuRowSpritePos(-0x1bfff, 0x1000);
+static FxVec2 menuRowSpritePos(-0x1bfff, 0x1000);
 
 // The text of a name.
 static inline const char* Unk_textOf(const char* name) {
@@ -466,7 +466,7 @@ void MenuScreen::updateScreen(int frames) {
                 itemRows[j - 1].unk_08.ptr->setVisible(1);
             }
             MenuItemNodes rowNodes = makeItemNode(itemRows[layout.shownCount - 2].node.ptr->id + 1,
-                                              &Unk_Vec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
+                                              &FxVec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
             rowNodes.unk_08.ptr->setVisible(0);
             getItemMenu().ptr->addNode(rowNodes.node);
             itemRows[layout.shownCount - 1] = rowNodes;
@@ -483,7 +483,7 @@ void MenuScreen::updateScreen(int frames) {
                 itemRows[j + 1].unk_08.ptr->setVisible(1);
             }
             itemRows[itemRows.size() - 1].unk_08.ptr->setVisible(0);
-            MenuItemNodes rowNodes = makeItemNode(itemRows[1].node.ptr->id - 1, &Unk_Vec2(layout.itemRightX, layout.firstY));
+            MenuItemNodes rowNodes = makeItemNode(itemRows[1].node.ptr->id - 1, &FxVec2(layout.itemRightX, layout.firstY));
             getItemMenu().ptr->addNode(rowNodes.node);
             itemRows[0] = rowNodes;
             moved = TRUE;
@@ -661,7 +661,7 @@ void MenuScreen::makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
         step = layout.itemStep;
     }
     for (u32 i = 0; i < n; i++) {
-        Unk_Vec2 pos;
+        FxVec2 pos;
         pos.x = layout.itemRightX;
         pos.y = y;
         MenuItemNodes nodes = makeItemNode(i, &pos);
@@ -678,7 +678,7 @@ void MenuScreen::makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
 
 // EVIDENCE: makeItemNode: makes item menuItemIndex's node, text and sprites at pos (makeItemNodes and the scrolling in
 //   updateScreen). Was func_020b8f50.
-MenuItemNodes MenuScreen::makeItemNode(u32 menuItemIndex, const Unk_Vec2* pos) {
+MenuItemNodes MenuScreen::makeItemNode(u32 menuItemIndex, const FxVec2* pos) {
     MenuItemNodes nodes;
     MenuItem* menuItem = &menuItems[menuItemIndex];
     UiFactory* uiFactory_ = uiFactory;
@@ -714,16 +714,16 @@ void MenuScreen::addItemSprites(MenuItemNodes* nodes, u32 menuItemIndex) {
     s32 w = nodes->node.ptr->size.x;
     nodes->unk_08 = makeEntryNode(
         uiFactory, 148,
-        Unk_Vec2((0x100000 - layout.itemRightX) + (w - (fx32)((getSpriteEntry(uiFactory, 148)->width << 12) + 0.5)), y));
+        FxVec2((0x100000 - layout.itemRightX) + (w - (fx32)((getSpriteEntry(uiFactory, 148)->width << 12) + 0.5)), y));
     nodes->node.ptr->addChild(nodes->unk_08);
     nodes->node.ptr->addChild(makeEntryNode(uiFactory_, 130, menuRowSpritePos));
     if (menuItem->sprite != 0) {
         nodes->node.ptr->addChild(
-            makeEntryNode(uiFactory_, menuItem->sprite, Unk_Vec2(menuItem->spritePos.x - nodes->node.ptr->getPos().x, menuItem->spritePos.y)));
+            makeEntryNode(uiFactory_, menuItem->sprite, FxVec2(menuItem->spritePos.x - nodes->node.ptr->getPos().x, menuItem->spritePos.y)));
     }
     if (menuItem->sprite2 != 0) {
         nodes->node.ptr->addChild(
-            makeEntryNode(uiFactory_, menuItem->sprite2, Unk_Vec2(menuItem->sprite2Pos.x - nodes->node.ptr->getPos().x, menuItem->sprite2Pos.y)));
+            makeEntryNode(uiFactory_, menuItem->sprite2, FxVec2(menuItem->sprite2Pos.x - nodes->node.ptr->getPos().x, menuItem->sprite2Pos.y)));
     }
     if (menuItem->hasExtraText) {
         // REVISIT: released as RefPtr does (no reload), not as Ptr.

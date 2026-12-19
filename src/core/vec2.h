@@ -21,4 +21,7 @@ struct Unk_Vec2 {
     }
 };
 
+// Typedef for readability - mangles as Unk_Vec2 for ROM matching.
+typedef Unk_Vec2 FxVec2;
+
 #endif

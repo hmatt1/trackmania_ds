@@ -12,16 +12,16 @@
 // before and after them (docs/2026-11-30_mwcc_compiler_behaviour.md). They stand in for whatever else the original
 // file defined; nothing refers to them and the link drops them.
 // EVIDENCE: (-1, 0): navigateByDirection's direction for pad left (key 0x20). Was data_020ffbf8.
-static Unk_Vec2 navLeft(-0xfff, 0);
+static FxVec2 navLeft(-0xfff, 0);
 static int Unk_0208b8a4_unused0;
 static int Unk_0208b8a4_unused1;
 // EVIDENCE: (1, 0): navigateByDirection's direction for pad right (key 0x10). Was data_020ffbf0.
-static Unk_Vec2 navRight(0x1000, 0);
+static FxVec2 navRight(0x1000, 0);
 // EVIDENCE: (0, -1): navigateByDirection's direction for pad up (key 0x40). Was data_020ffc00.
-static Unk_Vec2 navUp(0, -0xfff);
+static FxVec2 navUp(0, -0xfff);
 // EVIDENCE: (0, 1): the direction navigateByDirection measures in for pad down (key 0x80; y grows down). Was
 //   data_020ffbe8.
-static Unk_Vec2 navDown(0, 0x1000);
+static FxVec2 navDown(0, 0x1000);
 
 extern s32 menuNodeCount;
 
@@ -86,7 +86,7 @@ static inline void Unk_setPos(Visual2dSprite* self, s32 x, s32 y) {
         }                                                                                                              \
     }
 
-fx32 directionalDistance(Unk_Vec2 from, Unk_Vec2 to, const Unk_Vec2& dir);
+fx32 directionalDistance(FxVec2 from, FxVec2 to, const FxVec2& dir);
 
 // One direction of 0x0208ce90: the sibling on that side nearest by directionalDistance, else, if the node wraps, the one
 // nearest to (WX, WY) by WDIR.
@@ -109,7 +109,7 @@ fx32 directionalDistance(Unk_Vec2 from, Unk_Vec2 to, const Unk_Vec2& dir);
             for (it = sib.begin(); it != sib.end(); it++) {                                                            \
                 MenuNode* c = it->ptr;                                                                                 \
                 if (c != this && c->isSelectable()) {                                                                  \
-                    fx32 d = directionalDistance(Unk_Vec2(WX, WY), c->getPos(), wdir);                                       \
+                    fx32 d = directionalDistance(FxVec2(WX, WY), c->getPos(), wdir);                                       \
                     if (d < bd) {                                                                                      \
                         best = c;                                                                                      \
                         bd = d;                                                                                        \
@@ -134,7 +134,7 @@ extern s32 menuNodeCount;
 // REVISIT: the asserts make no code; they keep the function from being inlined into 0x0208ce90's eight calls, as the
 // ROM has it (see the README's "Inlining": a function called more than once is inlined only while compact). What made it
 // a call in the original is not known.
-fx32 directionalDistance(Unk_Vec2 from, Unk_Vec2 to, const Unk_Vec2& dir) {
+fx32 directionalDistance(FxVec2 from, FxVec2 to, const FxVec2& dir) {
     SDK_ASSERT(&from.x != 0);
     SDK_ASSERT(&to.x != 0);
     SDK_ASSERT(&dir != 0);

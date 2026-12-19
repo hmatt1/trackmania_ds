@@ -60,16 +60,16 @@ void yesNoQuerySetFadesWhite(int yesFadesWhite, int noFadesWhite);
 static u8 s_pad_020cd1b0_0[12];
 static u8 s_pad_020cd1b0_1[12];
 // EVIDENCE: OverwriteQueryScreen's blocksText. Was data_020ffda0.
-static Unk_Vec2 overwriteQueryBlocksTextPos(0xf7000, 0x91000);
+static FxVec2 overwriteQueryBlocksTextPos(0xf7000, 0x91000);
 // EVIDENCE: OverwriteQueryScreen's environmentText. Was data_020ffdb0.
-static Unk_Vec2 overwriteQueryEnvironmentTextPos(0xf7000, 0xa0000);
+static FxVec2 overwriteQueryEnvironmentTextPos(0xf7000, 0xa0000);
 // EVIDENCE: OverwriteQueryScreen's dateText. Was data_020ffda8.
-static Unk_Vec2 overwriteQueryDateTextPos(0xf7000, 0xaf000);
+static FxVec2 overwriteQueryDateTextPos(0xf7000, 0xaf000);
 // EVIDENCE: OverwriteQueryScreen::makeBlockTexts's "CustomDataBlocks" text. Was data_020ffdc0.
-static Unk_Vec2 overwriteQueryBlockCountTextPos(0xf7000, 0x41000);
+static FxVec2 overwriteQueryBlockCountTextPos(0xf7000, 0x41000);
 static u8 s_pad_020cd1b0_2[16];
 // EVIDENCE: OverwriteQueryScreen::makeBlockTexts's "CustomDataAvailableBlocks" text. Was data_020ffdb8.
-static Unk_Vec2 overwriteQueryAvailableTextPos(0xf7000, 0x50000);
+static FxVec2 overwriteQueryAvailableTextPos(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 

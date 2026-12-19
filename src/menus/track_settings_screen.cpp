@@ -39,7 +39,7 @@ extern EditorGrid* editorGrid;
 extern EditorUi* editorUi;
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -439,9 +439,9 @@ void TrackSettingsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 
     UiFactory* factory = uiFactory;
-    goldIcon = makeEntryNode(factory, 0x87, Unk_Vec2(0x55000, trackSettingsRowY[3] + 0x11000));
-    silverIcon = makeEntryNode(factory, 0x86, Unk_Vec2(0x55000, trackSettingsRowY[4] + 0x11000));
-    bronzeIcon = makeEntryNode(factory, 0x85, Unk_Vec2(0x55000, trackSettingsRowY[5] + 0x11000));
+    goldIcon = makeEntryNode(factory, 0x87, FxVec2(0x55000, trackSettingsRowY[3] + 0x11000));
+    silverIcon = makeEntryNode(factory, 0x86, FxVec2(0x55000, trackSettingsRowY[4] + 0x11000));
+    bronzeIcon = makeEntryNode(factory, 0x85, FxVec2(0x55000, trackSettingsRowY[5] + 0x11000));
     itemMenu_.ptr->addNode(goldIcon);
     itemMenu_.ptr->addNode(silverIcon);
     itemMenu_.ptr->addNode(bronzeIcon);

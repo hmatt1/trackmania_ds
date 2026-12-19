@@ -24,8 +24,8 @@
 extern "C" {
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
+MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 // NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
@@ -49,20 +49,20 @@ inline const char* func_020c846c_text(const char* name) {
 // with a simulator of the sort (no one or two items do it); stand-ins for something the original file had.
 static u8 s_pad_020c70c0_0[24];
 // EVIDENCE: SavedTrackScreen::makeMenus's sortButton (0x1f4, the order). Was data_020ffd78.
-static Unk_Vec2 savedTrackSortButtonPos(0x58000, 0xa3000);
-static Unk_Vec2 data_020ffd70(0x73000, 0xa3000);
+static FxVec2 savedTrackSortButtonPos(0x58000, 0xa3000);
+static FxVec2 data_020ffd70(0x73000, 0xa3000);
 // EVIDENCE: SavedTrackScreen::makeMenus's filterButton (0x1f6, the environment filter). Was data_020ffd68.
-static Unk_Vec2 savedTrackFilterButtonPos(0x8a000, 0xa3000);
+static FxVec2 savedTrackFilterButtonPos(0x8a000, 0xa3000);
 static u8 s_pad_020c70c0_1[16];
 // EVIDENCE: where SavedTrackScreen::makeMenus puts the entry node 0x9f between its two buttons. Was data_020ffd50.
-static Unk_Vec2 savedTrackSprite9fPos(0x80000, 0xa3000);
+static FxVec2 savedTrackSprite9fPos(0x80000, 0xa3000);
 // EVIDENCE: SavedTrackScreen::makeMenus's blocksText. Was data_020ffd80.
-static Unk_Vec2 savedTrackBlocksTextPos(0xf7000, 0x91000);
+static FxVec2 savedTrackBlocksTextPos(0xf7000, 0x91000);
 // EVIDENCE: SavedTrackScreen::makeMenus's environmentText. Was data_020ffd60.
-static Unk_Vec2 savedTrackEnvironmentTextPos(0xf7000, 0xa0000);
+static FxVec2 savedTrackEnvironmentTextPos(0xf7000, 0xa0000);
 static u8 s_pad_020c70c0_2[16];
 // EVIDENCE: SavedTrackScreen::makeMenus's dateText. Was data_020ffd58.
-static Unk_Vec2 savedTrackDateTextPos(0xf7000, 0xaf000);
+static FxVec2 savedTrackDateTextPos(0xf7000, 0xaf000);
 
 SavedTrackScreen::SavedTrackScreen(u32 index_)
     : MenuScreen(index_), hasBlankSlot(0), sortOrder(0), envFilter(0), chosenEntry(-1), chosenKind(2), blankSlotState(0x74), itemState(0x77),

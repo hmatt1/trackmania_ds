@@ -35,7 +35,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 void loadFonts(UiFactory* self, const ScriptName& path, const Unk_H& paletteName, UiSpriteEntry* entries,
                    u32 count);
 }
@@ -88,25 +88,25 @@ UiSpriteTable* uiSpriteTable;
 //   corners, L (0, 0) and R (209, 0) at the top ones, up (0, 4), down (0, 134); fittedTextPos (247, 70) for
 //   makeFittedText. Were data_020ffce0, data_020ffcd0, data_020ffcf8, data_020ffcb8, data_020ffce8, data_020ffcc0,
 //   data_020ffcf0.
-static Unk_Vec2 aButtonPos(FX32_CONST(208), FX32_CONST(162));
-static Unk_Vec2 bButtonPos(0, FX32_CONST(162));
-static Unk_Vec2 data_020ffcd8(FX32_CONST(240), 0);
-static Unk_Vec2 data_020ffcb0(0, 0);
+static FxVec2 aButtonPos(FX32_CONST(208), FX32_CONST(162));
+static FxVec2 bButtonPos(0, FX32_CONST(162));
+static FxVec2 data_020ffcd8(FX32_CONST(240), 0);
+static FxVec2 data_020ffcb0(0, 0);
 static int Unk_020aca90_unused0;
 static int Unk_020aca90_unused1[2];
 static int Unk_020aca90_unused2[2];
-static Unk_Vec2 lButtonPos(0, 0);
+static FxVec2 lButtonPos(0, 0);
 static int Unk_020aca90_unused3[8];
 static int Unk_020aca90_unused4[2];
 static int Unk_020aca90_unused5[2];
 static int Unk_020aca90_unused6;
-static Unk_Vec2 rButtonPos(FX32_CONST(209), 0);
+static FxVec2 rButtonPos(FX32_CONST(209), 0);
 static int Unk_020aca90_unused7[2];
-static Unk_Vec2 upButtonPos(0, FX32_CONST(4));
-static Unk_Vec2 downButtonPos(0, FX32_CONST(134));
-static Unk_Vec2 fittedTextPos(FX32_CONST(247), FX32_CONST(70));
+static FxVec2 upButtonPos(0, FX32_CONST(4));
+static FxVec2 downButtonPos(0, FX32_CONST(134));
+static FxVec2 fittedTextPos(FX32_CONST(247), FX32_CONST(70));
 // EVIDENCE: where makeSubtitle/makeSubtitleByName put their text. Was data_020ffcc8.
-static Unk_Vec2 subtitlePos(FX32_CONST(247), FX32_CONST(78));
+static FxVec2 subtitlePos(FX32_CONST(247), FX32_CONST(78));
 
 UiSpriteTable::UiSpriteTable() {
     fillUiSprites();

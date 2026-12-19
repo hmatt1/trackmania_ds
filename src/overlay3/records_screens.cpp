@@ -47,7 +47,7 @@ MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 // NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void copyString(char* dst, const char* src);
@@ -86,7 +86,7 @@ void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
 // NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 
 // this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
 // src/unk_ov003_0210c80c.cpp, call them)
@@ -171,16 +171,16 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
 // The places of the medals' column: mode 8's, the others' (set by __sinit_ov003_02121918), and of an item's medal
 // mark.
 // EVIDENCE: ChallengeSelectScreen: an item's medal mark place (spritePos). Was data_ov003_02126df8.
-static Unk_Vec2 challengeMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
+static FxVec2 challengeMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 // REVISIT: two unused statics (dropped by the link) only to steer the size sort of the data items: they give the
 // ROM's .bss order de8, df0, df8 (see "The .bss order is the size sort's heapsort" in
 // docs/2026-11-30_mwcc_compiler_behaviour.md). What the original had there is not known.
 static int data_ov003_021013f8_unused0[4];
 static int data_ov003_021013f8_unused1[4];
 // EVIDENCE: ChallengeSelectScreen: the best rank icon's place in the other modes. Was data_ov003_02126df0.
-static Unk_Vec2 challengeMedalPos(FX32_CONST(180), FX32_CONST(110));
+static FxVec2 challengeMedalPos(FX32_CONST(180), FX32_CONST(110));
 // EVIDENCE: ChallengeSelectScreen: the best rank icon's place in race mode 8. Was data_ov003_02126de8.
-static Unk_Vec2 challengeMode8MedalPos(FX32_CONST(210), FX32_CONST(110));
+static FxVec2 challengeMode8MedalPos(FX32_CONST(210), FX32_CONST(110));
 
 static inline const char* Unk_ov003_021013f8_text(const char* name) {
     TextTable* textTable_ = textTable;
@@ -304,7 +304,7 @@ void ChallengeSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_)
     ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
     drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, menuStateGetRaceMode(menuState_)),
                         rec->getMedalCount(1, menuStateGetRaceMode(menuState_)), rec->getMedalCount(0, menuStateGetRaceMode(menuState_)),
-                        &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
+                        &FxVec2(FX32_CONST(82), FX32_CONST(187)));
     readChallengeTimes();
     makeMedalNodes(titleMenu_, itemMenu_);
 }
@@ -798,19 +798,19 @@ void ChallengeSelectScreen::makeMedalNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemM
         x = challengeMedalPos.x;
         y = challengeMedalPos.y;
     }
-    goldIcon = makeEntryNode(m.p, 0x87, Unk_Vec2(x, y));
+    goldIcon = makeEntryNode(m.p, 0x87, FxVec2(x, y));
     titleMenu_.ptr->addNode(goldIcon);
     goldText = makeText(m.p, "", x + FX32_CONST(24), y - 0x4fff, 0, 0, 0, FX32_CONST(252));
     titleMenu_.ptr->addNode(toNodePtr(goldText.ptr));
-    silverIcon = makeEntryNode(m.p, 0x86, Unk_Vec2(x, y + FX32_CONST(25)));
+    silverIcon = makeEntryNode(m.p, 0x86, FxVec2(x, y + FX32_CONST(25)));
     titleMenu_.ptr->addNode(silverIcon);
     silverText = makeText(m.p, "", x + FX32_CONST(24), y + 0x14001, 0, 0, 0, FX32_CONST(252));
     titleMenu_.ptr->addNode(toNodePtr(silverText.ptr));
-    bronzeIcon = makeEntryNode(m.p, 0x85, Unk_Vec2(x, y + FX32_CONST(50)));
+    bronzeIcon = makeEntryNode(m.p, 0x85, FxVec2(x, y + FX32_CONST(50)));
     titleMenu_.ptr->addNode(bronzeIcon);
     bronzeText = makeText(m.p, "", x + FX32_CONST(24), y + 0x2d001, 0, 0, 0, FX32_CONST(252));
     titleMenu_.ptr->addNode(toNodePtr(bronzeText.ptr));
-    bestIcon = makeEntryNode(m.p, 0xa0, Unk_Vec2(x, y + FX32_CONST(56)));
+    bestIcon = makeEntryNode(m.p, 0xa0, FxVec2(x, y + FX32_CONST(56)));
     titleMenu_.ptr->addNode(bestIcon);
     bestText = makeText(m.p, "", x + FX32_CONST(24), y + 0x46001, 0, 0, 0, FX32_CONST(252));
     titleMenu_.ptr->addNode(toNodePtr(bestText.ptr));

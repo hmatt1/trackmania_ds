@@ -48,7 +48,7 @@ struct HudTimer {
     void setDashes(int dashes_);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // ---- the unit ----
@@ -149,12 +149,12 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
     bottomTree = new Menu(layer, 1);
     shown = 1;
     playerCount = count;
-    Unk_Vec2 pos;
+    FxVec2 pos;
     pos.x = 0xaa000;
     pos.y = 0x64000;
     // REVISIT: the names' position as a struct: its y is then slotted after the scalar locals and temporaries
     // (sp+40), as in the ROM; as a plain fx32 it takes the slot after step.
-    Unk_Vec2 namePos;
+    FxVec2 namePos;
     namePos.x = 0x1a000;
     namePos.y = 0x60000;
     step = 0x14000;
@@ -188,7 +188,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
     } else {
         limitText = makeTextByName(fonts, "TimeRemainingText", 0xaa000, 0x44000, 0, 2, 0, 0xfc000);
         bottomTree->addNode(toNodePtr(limitText.ptr));
-        limitTimer.createSprites(Unk_Vec2(0xae000, 0x46000), 1, 0, 0, 0, 1);
+        limitTimer.createSprites(FxVec2(0xae000, 0x46000), 1, 0, 0, 0, 1);
         setLimit(limitValue);
     }
     s32 w;

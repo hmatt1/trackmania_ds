@@ -35,7 +35,7 @@ Ptr<Font> getFont(UiFactory* self, int fontIndex);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 // NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
@@ -49,7 +49,7 @@ void frontEndCyclePalette(FrontEndScreen* self);
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);
 void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* self);
 void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* self);
-FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u32 menuItemIndex, const Unk_Vec2* pos);
+FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u32 menuItemIndex, const FxVec2* pos);
 void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItemNodes* nodes, u32 menuItemIndex);
 }
 
@@ -71,10 +71,10 @@ static inline const char* Unk_textOf(const char* name) {
 // copies it into layout.rowSpritePos). REVISIT: the values round as (fx32)(x * 4096.0 + 0.5), not as FX32_CONST.
 // EVIDENCE: FrontEndMenuScreen's default layout.rowSpritePos (makeMenus), where each row's sprite 0x82 goes. Was
 //   data_ov003_02126e68.
-static Unk_Vec2 frontEndRowSpritePos((fx32)(-28 * 4096.0 + 0.5), FX32_CONST(1));
+static FxVec2 frontEndRowSpritePos((fx32)(-28 * 4096.0 + 0.5), FX32_CONST(1));
 // EVIDENCE: where FrontEndMenuScreen's addItemSprites puts an item's sprite2 (x less the row's x). Was
 //   data_ov003_02126e60.
-static Unk_Vec2 frontEndItemSprite2Pos(FX32_CONST(231), (fx32)(-3 * 4096.0 + 0.5));
+static FxVec2 frontEndItemSprite2Pos(FX32_CONST(231), (fx32)(-3 * 4096.0 + 0.5));
 // REVISIT: unused (the link drops it); it only steers the size sort's heapsort to the ROM's .bss order, 0x02126e60
 // before 0x02126e68, which the __sinit builds the other way round (docs/2026-11-30_mwcc_compiler_behaviour.md, "The
 // .bss order is the size sort's heapsort"). Any one item here does it.
@@ -220,7 +220,7 @@ void FrontEndMenuScreen::updateScreen(int frames) {
             }
             FrontEndMenuItemNodes rowNodes =
                 frontEndMenuScreenMakeItemNode(this, itemRows[layout.shownCount - 2].node.ptr->id + 1,
-                                    &Unk_Vec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
+                                    &FxVec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
             getItemMenu().ptr->addNode(rowNodes.node);
             itemRows[layout.shownCount - 1] = rowNodes;
             moved = TRUE;
@@ -238,7 +238,7 @@ void FrontEndMenuScreen::updateScreen(int frames) {
                 itemRows[j + 1] = itemRows[j];
             }
             FrontEndMenuItemNodes rowNodes = frontEndMenuScreenMakeItemNode(this, itemRows[1].node.ptr->id - 1,
-                                                          &Unk_Vec2(layout.itemRightX, layout.firstY));
+                                                          &FxVec2(layout.itemRightX, layout.firstY));
             getItemMenu().ptr->addNode(rowNodes.node);
             itemRows[0] = rowNodes;
             moved = TRUE;
@@ -452,7 +452,7 @@ void FrontEndMenuScreen::makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_
     }
     u32 end = start + n;
     for (u32 i = start; i < end; i++) {
-        Unk_Vec2 pos;
+        FxVec2 pos;
         pos.x = layout.itemRightX;
         pos.y = y;
         FrontEndMenuItemNodes nodes = frontEndMenuScreenMakeItemNode(this, i, &pos);
@@ -466,7 +466,7 @@ void FrontEndMenuScreen::makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_
 }
 
 // EVIDENCE: the twin of MenuScreen::makeItemNode (item menuItemIndex's row node and text at pos). Was func_ov003_0210f76c.
-FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u32 menuItemIndex, const Unk_Vec2* pos) {
+FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u32 menuItemIndex, const FxVec2* pos) {
     FrontEndMenuItemNodes nodes;
     FrontEndMenuItem* menuItem = &self->menuItems[menuItemIndex];
     UiFactory* uiFactory_ = uiFactory;
@@ -500,11 +500,11 @@ void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItem
     nodes->unk_08 = makeEntryNode(uiFactory_, 0x82, self->layout.rowSpritePos);
     nodes->node.ptr->addChild(nodes->unk_08);
     if (menuItem->sprite != 0) {
-        nodes->node.ptr->addChild(makeEntryNode(uiFactory_, menuItem->sprite, Unk_Vec2(menuItem->spritePos.x - nodeX, menuItem->spritePos.y)));
+        nodes->node.ptr->addChild(makeEntryNode(uiFactory_, menuItem->sprite, FxVec2(menuItem->spritePos.x - nodeX, menuItem->spritePos.y)));
     }
     if (menuItem->sprite2 != 0) {
         nodes->node.ptr->addChild(
-            makeEntryNode(uiFactory_, menuItem->sprite2, Unk_Vec2(frontEndItemSprite2Pos.x - nodeX, frontEndItemSprite2Pos.y)));
+            makeEntryNode(uiFactory_, menuItem->sprite2, FxVec2(frontEndItemSprite2Pos.x - nodeX, frontEndItemSprite2Pos.y)));
     }
     if (menuItem->hasExtraText) {
         // REVISIT: released as RefPtr does (no reload), not as Ptr, as in the twin.

@@ -43,7 +43,7 @@ void deleteDataScreenSetTarget(s32 a, u8 b);
 u8 nameEntryScreenWasCancelled();
 
 // NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----
@@ -75,7 +75,7 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
 
 // The place of the medal counts (set by __sinit_ov003_02121b5c).
 // EVIDENCE: ProfileSlotMenuScreen's drawMedalCounts place. Was data_ov003_02126e98.
-static Unk_Vec2 profileMedalCountsPos(FX32_CONST(140), FX32_CONST(70));
+static FxVec2 profileMedalCountsPos(FX32_CONST(140), FX32_CONST(70));
 
 // The save tables' object i of the current profile.
 #define UNK_OV003_0211E1FC_REC(q, i) ((q)->tables[(q)->profile * 3 + (i)].table)
@@ -171,7 +171,7 @@ void ProfileSlotMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_)
     titleMenu_.ptr->addNode(makeText(uiFactory, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
     ProfileProgress* rec = (ProfileProgress*)UNK_OV003_0211E1FC_REC(saveTables, 2);
     drawMedalCounts(this, titleMenu_, rec->getMedalCount(2, 9), rec->getMedalCount(1, 9), rec->getMedalCount(0, 9),
-                        &Unk_Vec2(profileMedalCountsPos));
+                        &FxVec2(profileMedalCountsPos));
     saveTables_->profile = cur;
 }
 

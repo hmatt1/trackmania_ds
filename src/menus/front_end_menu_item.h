@@ -21,7 +21,7 @@ enum FrontEndMenuItemTarget { FrontEndMenuItemTarget_None = 0 };
 
 // The copy is member by member (three words, a byte, three words, a byte, ten bytes in a loop, five words), so a
 // member has a user copy constructor: as in the main module's twin MenuItem, the positions are the game's vector
-// class, which has one. REVISIT: that both positions are Unk_Vec2 is not shown by the code (one is enough). The other
+// class, which has one. REVISIT: that both positions are FxVec2 is not shown by the code (one is enough). The other
 // members' types are from the copy's widths and the constructor's stores only.
 // EVIDENCE: FrontEndMenuItem: an item of FrontEndMenuScreen's list, overlay 3's twin of MenuItem (the menus'
 //   makeItems push_back it: "QuickRaceButton" leading to 0x5b, ...). Was Unk_020d1c4c.
@@ -39,9 +39,9 @@ struct FrontEndMenuItem {
     u32 sprite2;  // EVIDENCE: a sprite entry addItemSprites adds at frontEndItemSprite2Pos (0: none). Was unk_18.
     u8 hasExtraText;  // EVIDENCE: addItemSprites adds extraText when set, as MenuItem's. Was unk_1C.
     u8 extraText[10];  // EVIDENCE: that text. Was unk_1D.
-    Unk_Vec2 extraTextPos;  // EVIDENCE: where addItemSprites puts extraText. Was unk_28.
+    FxVec2 extraTextPos;  // EVIDENCE: where addItemSprites puts extraText. Was unk_28.
     u32 sprite;       // EVIDENCE: a sprite entry addItemSprites adds (0: none). Was unk_30.
-    Unk_Vec2 spritePos;  // EVIDENCE: and its place. Was unk_34.
+    FxVec2 spritePos;  // EVIDENCE: and its place. Was unk_34.
 
     // 0x021111e0 (overlay 3, Thumb): unk_14, hasExtraText and extraTextPos..spritePos are set to 0.
     FrontEndMenuItem(const char* name, u32 target_, u32 fade_, u32 sprite2_, u8 changesMode_, s32 entryIndex_);

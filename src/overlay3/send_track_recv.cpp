@@ -44,8 +44,8 @@ MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 // NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void keyboardFilterText(char* text);
@@ -220,15 +220,15 @@ void ReceiveTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     waitText = makeTextByName(uiFactory_, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
     itemMenu_.ptr->addNode(toNodePtr(waitText.ptr));
     for (int i = 0; i < 4; i++) {
-        Unk_Vec2 pos(FX32_CONST(72), FX32_CONST(34) + i * FX32_CONST(28));
+        FxVec2 pos(FX32_CONST(72), FX32_CONST(34) + i * FX32_CONST(28));
         gameButtons[i] = makeButton(uiFactory, 0, i, 0, pos);
         MenuNode* button = gameButtons[i].ptr;
         button->size.x = FX32_CONST(232);
         button->size.y = FX32_CONST(16);
         gameTexts[i] = makeTextByName(uiFactory_, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
         gameButtons[i]->addChild(toNodePtr(gameTexts[i].ptr));
-        gameButtons[i]->addChild(makeEntryNode(uiFactory_, 0x82, Unk_Vec2(-0x33fff, FX32_CONST(4))));
-        gameButtons[i]->addChild(makeEntryNode(uiFactory_, 0x83, Unk_Vec2(FX32_CONST(140), FX32_CONST(4))));
+        gameButtons[i]->addChild(makeEntryNode(uiFactory_, 0x82, FxVec2(-0x33fff, FX32_CONST(4))));
+        gameButtons[i]->addChild(makeEntryNode(uiFactory_, 0x83, FxVec2(FX32_CONST(140), FX32_CONST(4))));
         gameButtons[i]->setVisible(0);
         gameButtons[i]->inputEnabled = 0;
         itemMenu_.ptr->addNode(gameButtons[i]);
