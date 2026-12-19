@@ -2335,7 +2335,7 @@ found:
     return TRUE;
 }
 
-static inline u16 Unk_clamp11(u16 n) {
+static inline u16 clampMax11(u16 n) {  // Was Unk_clamp11.
     if (n > 11) {
         n = 11;
     }
@@ -2379,9 +2379,9 @@ found:
     playerOfAid[aid] = i;
     u16* name = (u16*)(cb->ssid + 2);
     u16 len = ((u16*)cb->ssid)[0];
-    convertName(name, Unk_clamp11(len), peers[i].name);
+    convertName(name, clampMax11(len), peers[i].name);
     peers[i].present = 1;
-    convertName(name, Unk_clamp11(len), playerNames.names[i]);
+    convertName(name, clampMax11(len), playerNames.names[i]);
     playerNames.mask |= 1 << i;
     namesChanged = 1;
     return TRUE;
@@ -2809,7 +2809,7 @@ s32 WirelessLayer::getLinkLevel() {
 
 // REVISIT: the pool reset reads the list's count again at each use (the ROM reloads it after every store), while
 // the destructor's identical loop does not; a volatile read here only. What the original wrote is unknown.
-static inline u32 Unk_count(MessageQueue& queue) {
+static inline u32 queueCount(MessageQueue& queue) {  // Was Unk_count.
     return *(volatile u32*)&queue.count;
 }
 
@@ -2823,8 +2823,8 @@ void WirelessLayer::resetBuffers() {
     port14SendPool.usedMask = 0;
     receivePool.usedCount = 0;
     receivePool.usedMask = 0;
-        while (Unk_count(receivedQueue) != 0) {
-        if (Unk_count(receivedQueue) != 0) {
+        while (queueCount(receivedQueue) != 0) {
+        if (queueCount(receivedQueue) != 0) {
             if (receivedQueue.freeSlot == -1) {
                 receivedQueue.freeSlot = receivedQueue.head;
             }
@@ -2832,17 +2832,17 @@ void WirelessLayer::resetBuffers() {
             if (n == -1) {
                 n = receivedQueue.freeSlot;
             }
-            if (Unk_count(receivedQueue) == 1) {
+            if (queueCount(receivedQueue) == 1) {
                 receivedQueue.tail = n;
             }
             receivedQueue.slots.next[receivedQueue.head] = -1;
             receivedQueue.slots.prev[receivedQueue.head] = -1;
             receivedQueue.slots.prev[n] = -1;
-            if (Unk_count(receivedQueue) != 1) {
+            if (queueCount(receivedQueue) != 1) {
                 receivedQueue.slots.next[receivedQueue.tail] = receivedQueue.freeSlot;
             }
             receivedQueue.head = n;
-            receivedQueue.count = Unk_count(receivedQueue) - 1;
+            receivedQueue.count = queueCount(receivedQueue) - 1;
         }
     }
     pendingSends = 0;
@@ -3311,7 +3311,7 @@ inline BOOL WirelessLayer::vf2() { return TRUE; }
 
 // REVISIT: stand-in. Nothing refers to the state names (no table of them is in the ROM), but the string pool
 // has them first; arrays the link removes give the pool's bytes. Probably the SDK demo's debug name tables.
-const char* Unk_0206472c_pstate[] = {
+const char* parentStateNames[] = {  // Was Unk_0206472c_pstate.
     "MB_COMM_PSTATE_NONE",
     "MB_COMM_PSTATE_INIT_COMPLETE",
     "MB_COMM_PSTATE_CONNECTED",
@@ -3329,7 +3329,7 @@ const char* Unk_0206472c_pstate[] = {
     "MB_COMM_PSTATE_WAIT_TO_SEND",
 };
 
-const char* Unk_0206472c_cstate[] = {
+const char* childStateNames[] = {  // Was Unk_0206472c_cstate.
     "MB_COMM_CSTATE_NONE",
     "MB_COMM_CSTATE_INIT_COMPLETE",
     "MB_COMM_CSTATE_CONNECT",
