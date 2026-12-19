@@ -100,7 +100,7 @@ void carRumbleOnRumbleStrip(CarRumble* self, s32 strength);
 }
 #include "audio_manager.h"
 
-static inline CarRumble* Unk_020a79ac_getInstance() {
+static inline CarRumble* getCarRumbleInstance() {
     if (carRumble == 0) {
         carRumble = new CarRumble();
     }
@@ -1503,7 +1503,7 @@ void CarPhysics::collideCorner(int corner, const FxVec3& cornerPos) {
     collisionNormalY += n.y;
     collisionNormalZ += n.z;
     collisionCount++;
-    carRumbleOnImpact(Unk_020a79ac_getInstance(), speedFraction);
+    carRumbleOnImpact(getCarRumbleInstance(), speedFraction);
     bodyHits[corner].clear();
     collided = 1;
     collisionMagnitude += VEC_Mag(&J);
@@ -1555,7 +1555,7 @@ void CarPhysics::updateSurface() {
             bestCount = count;
         }
     }
-    CarRumble* rumble = Unk_020a79ac_getInstance();
+    CarRumble* rumble = getCarRumbleInstance();
     if (onRumble) {
         carRumbleOnRumbleStrip(rumble, forwardSpeed);
     } else if (gearbox->brake > 0) {

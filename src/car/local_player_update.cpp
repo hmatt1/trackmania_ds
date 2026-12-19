@@ -117,7 +117,7 @@ static inline CarAudio* carAudioGetInstance() {
     return carAudio;
 }
 
-static inline CarRumble* Unk_020a79ac_getInstance() {
+static inline CarRumble* getCarRumbleInstance() {
     if (carRumble == 0) {
         carRumble = new CarRumble();
     }
@@ -169,14 +169,14 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 frames) {
         BOOL fast = sideSpeed > 0x1666 || sideSpeed < -0x1665;
         carAudioUpdateSkids(audio, fast && self->physics->onGround, onTarmac, offTarmac);
         if (fast && self->physics->onGround) {
-            carRumbleOnSkid(Unk_020a79ac_getInstance(), sideSpeed);
+            carRumbleOnSkid(getCarRumbleInstance(), sideSpeed);
         }
         if (self->speed > self->maxSpeed) {
             self->maxSpeed = self->speed;
         }
         if (self->physics->atBounds && self->physics->speedMagnitude > 0x2000 && self->collisionSoundDelay <= 0) {
             if (Unk_01fff43c_distance(Unk_01fff43c_pos(self), V3(getPlayerCarMatrix(self)->position)) > 50) {
-                carRumbleOnImpact(Unk_020a79ac_getInstance(), 0x14000);
+                carRumbleOnImpact(getCarRumbleInstance(), 0x14000);
                 carAudioPlayBoundsHit(audio);
                 self->collisionSoundDelay = 0x800;
             }
