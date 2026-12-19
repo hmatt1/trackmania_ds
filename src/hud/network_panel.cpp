@@ -116,15 +116,15 @@ void NetworkPanel::updatePoints() {
 
 
 // The font for a text: `font` if the text fits in it, else `smaller`.
-static inline const char* Unk_020c6010_text(const char* name) {
+static inline const char* getTextByName(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 // REVISIT: the font set read through an inline getter: its value then takes the last spill slot (sp+44), as in the
 // ROM's create (0x020c6694); read directly it is slotted with the declared locals.
-static inline UiFactory* Unk_020c6010_fonts() { return uiFactory; }
-static inline s32 Unk_020c6010_width(const Ptr<Font>& font, const char* text) {
+static inline UiFactory* getUiFactory() { return uiFactory; }
+static inline s32 textWidth(const Ptr<Font>& font, const char* text) {
     return getTextWidth(font.ptr, text);
 }
 
@@ -143,7 +143,7 @@ NetworkPanel::~NetworkPanel() {
 void NetworkPanel::create(s32 count, u8 points, s32 limit) {
     fx32 step;
     UiFactory* fonts;
-    fonts = Unk_020c6010_fonts();
+    fonts = getUiFactory();
     RefPtr<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
@@ -192,12 +192,12 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
         setLimit(limitValue);
     }
     s32 w;
-    w = Unk_020c6010_width(getFont(uiFactory, 3), Unk_020c6010_text("NetRaceComplete"));
+    w = textWidth(getFont(uiFactory, 3), getTextByName("NetRaceComplete"));
     completeText = makeTextByName(fonts, "NetRaceComplete", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2, 0, 0xfc000);
     topTree->addNode(toNodePtr(completeText.ptr));
     completeText->setVisible(0);
     const char* wait = points ? "NetRaceWait" : "NetRaceWaitRetry";
-    w = Unk_020c6010_width(getFont(uiFactory, 1), Unk_020c6010_text(wait));
+    w = textWidth(getFont(uiFactory, 1), getTextByName(wait));
     waitText = makeTextByName(fonts, wait, 0xf7000, 0x4e000, w < 0xf8000 ? 1 : 0, 2, 0, 0xfc000);
     topTree->addNode(toNodePtr(waitText.ptr));
     waitText->setVisible(0);
