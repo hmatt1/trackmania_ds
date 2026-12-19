@@ -49,12 +49,12 @@ struct TrackObjectHandlers {
 // REVISIT: stand-in. What in the original used the vector (a function the link removed?) is not known. Its element
 // is a type of its own so that its copies (vector::at and the rest) are no other object's: a vector<u32>'s at
 // would be linked here in place of src/unk_02091d48.cpp's.
-struct Unk_02074d0c_Standin {
+struct StandinElement {
     u32 unk_00;
 };
 
 void func_02074d0c_standin() {
-    std::vector<Unk_02074d0c_Standin> v;
+    std::vector<StandinElement> v;
     v.at(0);
     v.reserve(1);
 }
