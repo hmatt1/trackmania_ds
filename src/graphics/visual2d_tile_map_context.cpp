@@ -39,7 +39,7 @@ void initTileMap(Visual2dTileMapContext* self, int bg);
 }
 
 // A BG offset register's value.
-static inline u32 Unk_bgOfs(int hofs, int vofs) { return (hofs & 0x1ff) | (vofs & 0x1ff) << 16; }
+static inline u32 packBgOffset(int hofs, int vofs) { return (hofs & 0x1ff) | (vofs & 0x1ff) << 16; }
 
 // EVIDENCE: the pool of Visual2dTileMapContext, named "dsVisual2dTileMapContext". Was data_020fc3b4.
 ObjectPool mapContextPool(4, "dsVisual2dTileMapContext");
@@ -636,7 +636,7 @@ void updateTileMap(Visual2dTileMapContext* self) {
                 int oy = y >> 12 & 7;
                 self->tileX = x >> 15;
                 self->tileY = pt.y >> 15;
-                self->bgOffset = Unk_bgOfs(ox, oy);
+                self->bgOffset = packBgOffset(ox, oy);
             }
             graphicsManagerObject->queueTileMapCopy((u32)self);
             self->screenDirty = 1;
@@ -657,7 +657,7 @@ void flushTileMap(Visual2dTileMapContext* self) {
     GraphicsManager* gm = graphicsManagerObject;
     if (map->fullScreen) {
         MapPoint* scroll = (MapPoint*)&map->scrollX;
-        *self->offsetReg = Unk_bgOfs(scroll->x >> 12, scroll->y >> 12);
+        *self->offsetReg = packBgOffset(scroll->x >> 12, scroll->y >> 12);
     } else {
         *self->offsetReg = self->bgOffset;
     }
