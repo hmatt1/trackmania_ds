@@ -58,7 +58,7 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
 // ---- the unit ----
 
 // The save tables' third record of the current profile (the coins).
-static inline ProfileProgress* Unk_ov003_02117fd0_coins() {
+static inline ProfileProgress* getCoinsProfileProgress() {
     SaveTables* saveTables_ = saveTables;
     return (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
 }
@@ -86,7 +86,7 @@ void ShopListScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     uiSpriteTable_ = uiSpriteTable;
     titleMenu_.ptr->addNode(makeSubtitleByName(uiSpriteTable_, listTitle()));
     char coins[12];
-    formatString(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->getCoppers(3));
+    formatString(coins, 10, "%uc", getCoinsProfileProgress()->getCoppers(3));
     itemMenu_.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
 }
 
@@ -119,7 +119,7 @@ void ShopListScreen::leave(int nextState) {
 }
 
 void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 entryIndex) {
-    ProfileProgress* coins = Unk_ov003_02117fd0_coins();
+    ProfileProgress* coins = getCoinsProfileProgress();
     Progression* progression_ = progression;
     u32 env = 0;
     u32 price = 0;
