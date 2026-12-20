@@ -8,7 +8,7 @@
 // before it (src/unk_020d0da0.cpp) has no strings and no vector, and the next one's vtables come after this pool
 // (an object's pool follows its vtables).
 //
-// REVISIT: everything but the element type and the vector is a stand-in. func_020d1bdc_standin is not the original
+// REVISIT: everything but the element type and the vector is a stand-in. FrontEndMenuItem_push_back_standin is not the original
 // code (nothing calls it and the link drops it): it names the pool's strings in the ROM's order and calls push_back
 // twice (one call would be inlined). The original functions used std::string and a std::map or std::set
 // ("basic_string: out_of_range", "tree::insert length error") and are not recoverable from the ROM.
@@ -23,7 +23,8 @@
 // ---- the stand-in (REVISIT, see the top) ----
 
 // Not defined anywhere: the stand-in is dropped by the link before the name is needed.
-extern "C" void func_020d1bdc_use(const char* s);
+// Was func_020d1bdc_use: extern "C" declaration used to place std::__vec_deleter<FrontEndMenuItem>::push_back's string-pool strings.
+extern "C" void push_back_use(const char* s);
 
 // REVISIT: "basic_string::reserve length_error" is the pool's last string, after "vector length error", so the
 // function that names it has to be compiled after std::__vector_common<true>::throw_length_error, late in the
@@ -38,7 +39,7 @@ struct BasicStringReserve {
 
 template <class T>
 void BasicStringReserve<T>::reserve() {
-    func_020d1bdc_use("basic_string::reserve length_error");
+    push_back_use("basic_string::reserve length_error");
 }
 
 struct StandinElement {
@@ -46,18 +47,20 @@ struct StandinElement {
     ~StandinElement() { BasicStringReserve<char>::reserve(); }
 };
 
-void func_020d1bdc_standin(std::vector<FrontEndMenuItem>* v, const FrontEndMenuItem* item, std::vector<StandinElement>* w,
+// Was func_020d1bdc_standin: std::__vec_deleter<FrontEndMenuItem>::push_back stand-in — names the pool's
+// strings in the ROM's order and calls push_back twice.
+void FrontEndMenuItem_push_back_standin(std::vector<FrontEndMenuItem>* v, const FrontEndMenuItem* item, std::vector<StandinElement>* w,
                            const StandinElement* o) {
-    func_020d1bdc_use("screens/%s/TrackPieceLayout");
-    func_020d1bdc_use("TopFolder");
-    func_020d1bdc_use("Tracks/%s/%s");
-    func_020d1bdc_use("Tracks/%s/%s_Low");
-    func_020d1bdc_use("FrontEnd/Screen/GenericSixButtonBottomBG_1Bit");
-    func_020d1bdc_use("Tracks/%s/textureBatch");
-    func_020d1bdc_use("FrontEnd/Screen/BlankTopBG_1Bit");
-    func_020d1bdc_use("basic_string: out_of_range");
-    func_020d1bdc_use("basic_string: length_error");
-    func_020d1bdc_use("tree::insert length error");
+    push_back_use("screens/%s/TrackPieceLayout");
+    push_back_use("TopFolder");
+    push_back_use("Tracks/%s/%s");
+    push_back_use("Tracks/%s/%s_Low");
+    push_back_use("FrontEnd/Screen/GenericSixButtonBottomBG_1Bit");
+    push_back_use("Tracks/%s/textureBatch");
+    push_back_use("FrontEnd/Screen/BlankTopBG_1Bit");
+    push_back_use("basic_string: out_of_range");
+    push_back_use("basic_string: length_error");
+    push_back_use("tree::insert length error");
     v->push_back(*item);
     v->push_back(*item);
     w->push_back(*o);

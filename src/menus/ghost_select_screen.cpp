@@ -131,7 +131,8 @@ void GhostSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
 
 // REVISIT: a stand-in for whatever zeroed the bronze time between reading the arguments and the call (the ROM stores
 // the 0 there); inlined, it gives that order. The real form is not known.
-inline void func_020c5174_inline(SaveTables* tables, RaceSetup* setup, s32* out) {
+// Was func_020c5174_inline: GhostSelectScreen::makeItems' inline step — zeros bronze and reads the best time.
+inline void makeItems_inline(SaveTables* tables, RaceSetup* setup, s32* out) {
     SaveTable* table = tables->tables[tables->profile * 3 + 2].table;
     s32 environment = setup->environment;
     s32 difficulty = setup->difficulty;
@@ -144,7 +145,7 @@ void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     s32 gold;
     s32 silver;
     s32 bronze;
-    func_020c5174_inline(saveTables, raceSetup, &bronze);
+    makeItems_inline(saveTables, raceSetup, &bronze);
     getGhostFinishTimes(&bronze, &silver, &gold);
     addGhostItem("GhostAll", 145, 0, items);
     addGhostItem("GhostGold", 144, gold, items);

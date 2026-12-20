@@ -282,7 +282,7 @@ void TextureManager::registerModel(Model* model, std::vector<RefPtr<Texture> >* 
     // REVISIT: models is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
     // is probably a pointer).
     models.push_back(*(u32*)&model);
-    if (graphicsManagerObject->func_020485b0()) {
+    if (graphicsManagerObject->isNotCanvasMode()) {
         NNSG3dResTex* tex = (NNSG3dResTex*)model->getTextureData();
         if (tex != 0) {
             textures_->reserve(tex->dict.numEntry);

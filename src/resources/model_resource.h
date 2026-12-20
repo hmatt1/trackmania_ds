@@ -161,7 +161,8 @@ struct Model : FileResource<GraphicsNames> {
     void setupModel();
     // REVISIT: the loader's last step once load has loaded it, as an inline only so that 0x02054d08 keeps the object
     // in one register for both statements; written in the loader it reloads it. What the original had is not known.
-    void func_02054d08_a() {
+    // Was func_02054d08_a: ModelTable::create's final step — marks the model loaded and calls onLoaded.
+    void create_a() {
         loaded = 1;
         onLoaded();
     }

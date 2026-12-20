@@ -75,12 +75,14 @@ struct EditorMessageScreen : MenuScreen {
 #include <nitro/codereset.h>
 
 // A text by its name (textTable's), as src/unk_02090c14.cpp's makeTextByName reads it.
-inline const char* func_020ced38_text(const char* name) {
+// Was func_020ced38_text: EditorMessageScreen::EditorMessageScreen's text-by-name helper (textTableGetText).
+inline const char* EditorMessageScreen_text(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
-inline EditorMessageScreen* func_020ced38_get() {
+// Was func_020ced38_get: EditorMessageScreen::EditorMessageScreen's accessor — the state-0x97 screen cast to EditorMessageScreen.
+inline EditorMessageScreen* EditorMessageScreen_get() {
     return (EditorMessageScreen*)stateMachine->getState(0x97);
 }
 
@@ -154,19 +156,19 @@ void EditorMessageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
 
 // EVIDENCE: sets the state A goes to and the fade (src/unk_ov002_02101cd0.cpp: 113, 86). Was func_020ce974.
 void EditorMessageScreen::setNextScreen(s32 nextScreen_, u8 fadeToNext_) {
-    EditorMessageScreen* screen = func_020ced38_get();
+    EditorMessageScreen* screen = EditorMessageScreen_get();
     screen->nextScreen = nextScreen_;
     screen->fadeToNext = fadeToNext_;
 }
 
 // EVIDENCE: shows or hides line1. Was func_020ce958.
 void EditorMessageScreen::setLine1Shown(u8 hasLine1_) {
-    func_020ced38_get()->hasLine1 = hasLine1_;
+    EditorMessageScreen_get()->hasLine1 = hasLine1_;
 }
 
 // EVIDENCE: copies the text of a text name ("CustomDataNoTracksMsg") into line1. Was func_020ce91c.
 void EditorMessageScreen::setLine1ByName(const char* name) {
-    EditorMessageScreen* screen = func_020ced38_get();
-    copyString(screen->line1, func_020ced38_text(name));
+    EditorMessageScreen* screen = EditorMessageScreen_get();
+    copyString(screen->line1, EditorMessageScreen_text(name));
 }
 

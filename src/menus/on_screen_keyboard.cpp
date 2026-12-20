@@ -305,5 +305,6 @@ void KeyboardKey::activate() {
 // REVISIT: an unused function (the link drops it) only because it gives the ROM's order of the two strings ("A 1"
 // first); the functions are compiled in the reverse of their order here and the strings pooled as they are met, so
 // something compiled before the keyboard's build function used "A 1". What it was is not known.
-static const char* func_020b00e8_unused() { return "A 1"; }
+// Was func_020b00e8_unused: KeyboardKey::~KeyboardKey neighborhood stand-in — returns the string "A 1".
+static const char* KeyboardKey_unused() { return "A 1"; }
 

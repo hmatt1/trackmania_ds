@@ -200,10 +200,10 @@ struct ResourceEntry {
     ResourceEntry() : users(0) {}
 
     // 0x0204d0f4, 0x0204d37c
-    // EVIDENCE: the object exists and is loaded (the table's exists checks, func_0204d050_a). Was func_0204d0f4.
+    // EVIDENCE: the object exists and is loaded (the table's exists checks, animExists_a). Was func_0204d0f4.
     BOOL isObjectLoaded() { return object.ptr != 0 && object.ptr->loaded != 0; }
     // 0x0204d108, 0x0204d390
-    // EVIDENCE: finishLoading on the object when isLoading; the table's exists checks (func_0204d050_a) call it
+    // EVIDENCE: finishLoading on the object when isLoading; the table's exists checks (animExists_a) call it
     //   before isObjectLoaded. Was func_0204d108.
     void finishLoadingIfPending() {
         if (object.ptr != 0 && object.ptr->isLoading()) {
@@ -322,7 +322,8 @@ struct ResourceTable {
     // The same on this table (src/unk_02060598.cpp): inlined, its calls stay calls.
     // REVISIT: a member twin of release only because 0x02060598 uses the table it already has (no second
     // getInstance) while what it calls stays out of line; the original may have had release call this.
-    void func_0204d050_c(const Key& name) {
+    // Was func_0204d050_c: releases the entry of a name (member form of release, which was func_0204d050_b).
+    void release_c(const Key& name) {
         if (name.hasName()) {
             u32 i = name.tableIndex();
             if (i < entries.size()) {
@@ -366,7 +367,9 @@ struct ResourceTable {
     Elem* entryOf(const Key& name) { return &entries.at(name.id + 1); }
 
     Handle get(const Key& k, bool flag);  // EVIDENCE: the name's entry (made if new) as a handle. Was func_0204c114.
-    static BOOL func_0204d050_a(const Key& name) {
+// Was func_0204d050_a: the animExists/modelExists helper — ensures the name's entry exists and is loaded,
+// then returns whether the object is loaded.
+    static BOOL animExists_a(const Key& name) {
         ResourceTable* table = Single::getInstance();
         if (!table->hasNamedEntry(name)) {
             table->makeEntry(name);
@@ -977,7 +980,8 @@ struct GraphicsManager : GraphicsManagerBase {
     void onVBlank();
     // NOTE: TRUE unless displayMode is 6 (the canvas mode); the model loader and the texture manager free the
     //   textures' CPU copies only when TRUE.
-    BOOL func_020485b0();
+    // Was func_020485b0.
+    BOOL isNotCanvasMode();
     // EVIDENCE: copies the visible 33x25 tiles of canvasChars / canvasScreen into sub BG3 (0x06210000, 0x0620b000)
     //   and sets its offset from canvasX/Y. Was func_02048714.
     void flushCanvas();

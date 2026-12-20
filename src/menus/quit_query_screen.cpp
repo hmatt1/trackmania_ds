@@ -45,7 +45,8 @@ struct QuitQueryScreen : MenuScreen {
 
 // REVISIT: the string comes from an inline function, as in src/unk_020c5718.cpp (named for this file, so that the
 // two string copies do not share a name).
-inline const char* func_020d0b08_name() {
+// Was func_020d0b08_name: QuitQueryScreen::topScreenCells' text — "Editor/cell/EditorTop".
+inline const char* topScreenCells_name() {
     return "Editor/cell/EditorTop";
 }
 
@@ -88,6 +89,6 @@ BOOL QuitQueryScreen::onBack() {
 }
 
 const char* QuitQueryScreen::topScreenCells() {
-    return func_020d0b08_name();
+    return topScreenCells_name();
 }
 

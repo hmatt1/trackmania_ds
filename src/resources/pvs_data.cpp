@@ -40,11 +40,13 @@ BOOL FileResource<Tag>::isLoading() { return loading; }
 // uses vector::at gives.
 // REVISIT: stand-in. What in the original used vector::at is not known (a function the link removed, or a header
 // template of the tables' ids?).
+// Was func_02058474_at: vector::at helper (stand-in for the original that used vector::at).
 template <class T>
-void func_02058474_at(std::vector<T>& v) {
+void onFirstUser_at(std::vector<T>& v) {
     v.at(0);
 }
-void func_02058474_standin(std::vector<NameId<GraphicsNames> >& v) { func_02058474_at(v); }
+// Was func_02058474_standin: calls onFirstUser_at with a NameId<GraphicsNames> vector.
+void onFirstUser_standin(std::vector<NameId<GraphicsNames> >& v) { onFirstUser_at(v); }
 
 PvsData::PvsData() : unk_68(0), hasTextureBatch(0) {}
 

@@ -47,12 +47,14 @@ Font::Font(const SpriteNameId& cellsName_, const SpriteNameId& paletteName_, u32
 // REVISIT: stand-ins for functions the link dropped. The ROM has the font's D0 and D1 between the layout and the
 // constructor (0x0208af88, 0x0208afb8), so something compiled between them needed them first, D0 before D1. These
 // two do that; nothing calls them.
-void func_0208afb8_standin(const SpriteNameId& a) {
+// Was func_0208afb8_standin: Font::~Font D1 stand-in — constructs a temporary Font.
+void Font_D1_standin(const SpriteNameId& a) {
     Font t(a, a, 0, 0, false, 0, 0);
 }
 
 // REVISIT: see above.
-void func_0208af88_standin(Font* font) {
+// Was func_0208af88_standin: Font::~Font D0 stand-in — deletes a Font.
+void Font_D0_standin(Font* font) {
     delete font;
 }
 
@@ -228,11 +230,13 @@ extern "C" s32 getTextWidth(Font* self, const char* text) {
 // template copies' string, pooled last): a newline, then MSL's basic_string messages, in the ROM's order. The original
 // functions used std::string and are not in the ROM; nothing calls this and the link drops it. Not defined
 // anywhere: the name is never needed.
-extern "C" void func_0208a960_use(const char* s);
-void func_0208a960_standin() {
-    func_0208a960_use("\n");
-    func_0208a960_use("basic_string: out_of_range");
-    func_0208a960_use("basic_string: length_error");
-    func_0208a960_use("basic_string::reserve length_error");
+// Was func_0208a960_use: extern "C" declaration used to place getTextWidth's string-pool strings (getTextWidth was func_0208a960).
+extern "C" void getTextWidth_use(const char* s);
+// Was func_0208a960_standin: getTextWidth stand-in — references the string-pool strings via getTextWidth_use.
+void getTextWidth_standin() {
+    getTextWidth_use("\n");
+    getTextWidth_use("basic_string: out_of_range");
+    getTextWidth_use("basic_string: length_error");
+    getTextWidth_use("basic_string::reserve length_error");
 }
 

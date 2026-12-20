@@ -630,7 +630,8 @@ void MenuScreen::makeABButtons(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
 // REVISIT: nothing in this object's code in the ROM calls push_back, so this unused function stands in for whatever
 // made the copy here (it places the copy and its helpers, 0x020b9448..0x020b9528, between the neighbours). The link
 // drops it, as the ROM's link would have dropped an unused function of the original, so it is not in the ROM.
-void func_020b9448_standin(MenuItems* items, const MenuItem* item) {
+// Was func_020b9448_standin: std::__vec_deleter<MenuItem>::push_back stand-in — items->push_back(*item).
+void MenuItem_push_back_standin(MenuItems* items, const MenuItem* item) {
     items->push_back(*item);
 }
 

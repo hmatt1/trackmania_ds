@@ -2198,7 +2198,7 @@ _ZN15GraphicsManager17clearLinePalettesEv kind:function(thumb,size=0xb8) addr:0x
 _ZN15GraphicsManager14setLinePaletteEmiRK6NameIdI8MapNamesEh kind:function(thumb,size=0x376) addr:0x0204820c
 _ZN13ResourceTableI15MapPaletteTableE10removeUserERK6NameIdI8MapNamesE kind:function(thumb,size=0x28) addr:0x02048584
 _ZNK8ResourceI8MapNamesE7getNameEv kind:function(thumb,size=0x4) addr:0x020485ac
-_ZN15GraphicsManager13func_020485b0Ev kind:function(thumb,size=0x14) addr:0x020485b0
+_ZN15GraphicsManager14isNotCanvasModeEv kind:function(thumb,size=0x14) addr:0x020485b0
 _ZN15GraphicsManager14getBitmapPixelEPK7VecFx32i kind:function(thumb,size=0x2c) addr:0x020485c4
 _ZN15GraphicsManager14setBitmapColorEmmi kind:function(thumb,size=0x1c) addr:0x020485f0
 _ZN15GraphicsManager14setBitmapPixelEPK7VecFx32mi kind:function(thumb,size=0x2c) addr:0x0204860c
@@ -3580,7 +3580,7 @@ _ZN14Visual2dSpriteC1ERK6NameIdI11SpriteNamesES4_ihi kind:function(thumb,size=0x
 _ZN14Visual2dSpriteC1Ev kind:function(thumb,size=0x128) addr:0x02070894
 _ZTv0_n12_N14Visual2dSpriteD0Ev kind:function(thumb,size=0x24) addr:0x020709bc
 _ZTv0_n12_N14Visual2dSpriteD1Ev kind:function(thumb,size=0x24) addr:0x020709e0
-_ZN11Visual2dMap12setBgPaletteEhh kind:function(thumb,size=0x1a) addr:0x02070a04
+_ZN11Visual2dMap13func_02070a04Ehh kind:function(thumb,size=0x1a) addr:0x02070a04
 _ZN11Visual2dMap9getWindowEP6FxVec2S1_ kind:function(thumb,size=0x12) addr:0x02070a20
 _ZN11Visual2dMap9getAffineEPlS0_P6FxVec2S2_ kind:function(thumb,size=0x20) addr:0x02070a34
 _ZN11Visual2dMapD0Ev kind:function(thumb,size=0x54) addr:0x02070a54
@@ -6512,7 +6512,7 @@ _ZZN23NetworkRaceResultScreen19bottomScreenPaletteEvEs kind:data(byte[27]) addr:
 _ZZN18PuzzleResultScreen14topScreenCellsEvEs kind:data(any) addr:0x020e39a0
 @stringBase0 kind:data(byte[447]) addr:0x020e39b8
 _ZTV19ClearAllQueryScreen kind:data(any) addr:0x020e3b78
-_ZZ18func_020c2218_namevEs kind:data(byte[22]) addr:0x020e3bf0
+_ZZ24ClearAllQueryScreen_namevEs kind:data(byte[22]) addr:0x020e3bf0
 @stringBase0 kind:data(byte[61]) addr:0x020e3c08
 _ZTV19TrackSettingsScreen kind:data(any) addr:0x020e3c48
 _ZZN19TrackSettingsScreen14topScreenCellsEvEs kind:data(byte[22]) addr:0x020e3cc0
@@ -6583,7 +6583,7 @@ splitTimeCellNames kind:data(byte[50]) addr:0x020e4cfc
 _ZTV19EditorMessageScreen kind:data(any) addr:0x020e4d30
 _ZZN19EditorMessageScreen14topScreenCellsEvEs kind:data(byte[22]) addr:0x020e4da8
 _ZTV17LoadConfirmScreen kind:data(any) addr:0x020e4dc0
-_ZZ18func_020cf070_namevEs kind:data(byte[22]) addr:0x020e4e38
+_ZZ22LoadConfirmScreen_namevEs kind:data(byte[22]) addr:0x020e4e38
 @stringBase0 kind:data(byte[69]) addr:0x020e4e50
 _ZTT17PlayerNameBacking kind:data(any) addr:0x020e4e98
 _ZTV17PlayerNameBacking kind:data(any) addr:0x020e4ea8
@@ -6595,7 +6595,7 @@ _ZZNSt9allocatorINSt14__tree_deleterISt4pairIKiSsENSt18__map_do_transformIiSsSt4
 _ZZN14ShopListScreen9listTitleEvEs kind:data(byte[14]) addr:0x020e4f94
 @stringBase0 kind:data(byte[267]) addr:0x020e4fa4
 _ZTV15QuitQueryScreen kind:data(any) addr:0x020e50b0
-_ZZ18func_020d0b08_namevEs kind:data(byte[22]) addr:0x020e5128
+_ZZ19topScreenCells_namevEs kind:data(byte[22]) addr:0x020e5128
 @stringBase0 kind:data(byte[61]) addr:0x020e5140
 _ZZNSt9allocatorI16FrontEndMenuItemE8allocateEmPKvEs kind:data(byte[26]) addr:0x020e5180 multidef
 @stringBase0 kind:data(any) addr:0x020e519c

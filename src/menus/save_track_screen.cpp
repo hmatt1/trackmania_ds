@@ -91,7 +91,8 @@ struct SaveTrackScreen : SavedTrackScreen {
 #include <nitro/codereset.h>
 
 // A text by its name (textTable's).
-inline const char* func_020cabfc_text(const char* name) {
+// Was func_020cabfc_text: SaveTrackScreen::SaveTrackScreen's text-by-name helper (textTableGetText).
+inline const char* SaveTrackScreen_text(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
@@ -175,9 +176,9 @@ void SaveTrackScreen::makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) 
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
-    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cabfc_text("CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, SaveTrackScreen_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
-    formatString(avail, 0x100, "%s %d", func_020cabfc_text("CustomDataAvailableBlocks"), count);
+    formatString(avail, 0x100, "%s %d", SaveTrackScreen_text("CustomDataAvailableBlocks"), count);
     titleMenu_.ptr->addNode(makeText(uiFactory, blocks, saveTrackBlockCountTextPos.x, saveTrackBlockCountTextPos.y, 0, 2, 0, 0xfc000));
     titleMenu_.ptr->addNode(makeText(uiFactory, avail, saveTrackAvailableTextPos.x, saveTrackAvailableTextPos.y, 0, 2, 0, 0xfc000));
 }

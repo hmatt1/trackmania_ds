@@ -28,7 +28,7 @@ LuaScriptPtr ScriptLoader::load(const ScriptName& path) {
         // the two types should be one.
         ret->run((LuaChunkView*)handle.p.ptr);
     }
-    table->func_0204d050_c(path);
+    table->release_c(path);
     ret->collectGarbage();
     return ret;
 }

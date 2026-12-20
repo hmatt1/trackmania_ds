@@ -217,7 +217,7 @@ RefPtr<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>&
     BOOL ok = model->load(const_cast<NameId<GraphicsNames>&>(name).c_str());
     model->loading = 0;
     if (ok) {
-        model->func_02054d08_a();
+        model->create_a();
     }
     return model.ptr;
 }
@@ -242,7 +242,7 @@ BOOL Model::load(const char* name_) {
         setupModel();
         if (isTextureBatch) {
             getTextureManager()->registerModel(this, &textures);
-            if (graphicsManagerObject->func_020485b0()) {
+            if (graphicsManagerObject->isNotCanvasMode()) {
                 getTextureManager()->waitForLoads();
                 delete[] (u8*)modelSet;
                 delete[] (u8*)textureData;

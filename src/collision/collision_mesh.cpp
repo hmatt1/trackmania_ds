@@ -745,7 +745,8 @@ void CollisionMesh::onFirstUser() {}
 #include <nitro/itcm_begin.h>
 
 // REVISIT: inline wrapper puts resize's inner int2type temporary after push_back's (0x73 vs 0x72), as in the ROM.
-static inline void func_01ff99c0_resize(std::vector<u32>* v, u32 m) { v->resize(m); }
+// Was func_01ff99c0_resize: resizes the query's output vector once before filling it (queryTrianglesInSphere does the same).
+static inline void collisionMeshQueryBox_resize(std::vector<u32>* v, u32 m) { v->resize(m); }
 
 extern "C" void collisionMeshQueryBox(CollisionMesh* self, const VecFx32* lo_, const VecFx32* hi_, std::vector<u32>* out) {
     if (self->cells != 0) {
@@ -881,7 +882,7 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* self, const VecFx32* lo_, c
     u32 n = self->triangles.size();
     u32 m = base;
     m += n;
-    func_01ff99c0_resize(out, m);
+    collisionMeshQueryBox_resize(out, m);
     for (u32 i = 0; i < n; i++) {
         out->begin()[base + i] = i;
     }

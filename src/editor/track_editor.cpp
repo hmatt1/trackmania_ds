@@ -389,13 +389,15 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
     return soundEffectNames;
 }
 
-static inline const char* func_02098704_name() {
+// Was func_02098704_name: TrackEditor::makeDefaultName's name source — returns the current profile's name.
+static inline const char* makeDefaultName_name() {
     return ((Profile*)saveTables->tables[saveTables->profile * 3].table)->name;
 }
 
 // fx32 to a whole number, rounding to the nearest.
+// Was func_02098820_round: TrackEditor::fitsGrid's rounding helper — rounds an fx32 to the nearest whole number.
 // REVISIT: the shape (a sign, then a switch on it) is only what gives the ROM's code; the original is not known.
-static inline s32 func_02098820_round(fx32 v) {
+static inline s32 fitsGrid_round(fx32 v) {
     fx32 sign = v < 0 ? -0xfff : (v > 0 ? 0x1000 : 0);
     switch (sign) {
     case 0:
@@ -1711,8 +1713,8 @@ void TrackEditor::touchToGrid(fx32 height, s32* outX, s32* outZ) {
     fx64c t = FX_DivFx64c(nearPos.y - height, nearPos.y - farPos.y);
     FxVec3 hit = (farPos - nearPos) * t;
     hit += nearPos;
-    s32 x = func_02098820_round(hit.x);
-    s32 z = func_02098820_round(hit.z);
+    s32 x = fitsGrid_round(hit.x);
+    s32 z = fitsGrid_round(hit.z);
     x += x >= 0 ? 16 : -16;
     z += z >= 0 ? 16 : -16;
     *outX = x / 32 * 32;
@@ -2524,8 +2526,8 @@ void TrackEditor::takePiece(u32 id, BOOL keep) {
 //   grid. Was func_02098820.
 BOOL TrackEditor::fitsGrid(s32 x, s32 y) {
     if (newPiece != 0) {
-        x -= func_02098820_round(FX_Div(grabOffset.x, FX32_CONST(32)));
-        y -= func_02098820_round(FX_Div(grabOffset.z, FX32_CONST(32)));
+        x -= fitsGrid_round(FX_Div(grabOffset.x, FX32_CONST(32)));
+        y -= fitsGrid_round(FX_Div(grabOffset.z, FX32_CONST(32)));
     }
     if (x < 0 || x >= 20 || y < 0 || y >= 20) {
         return FALSE;
@@ -2566,7 +2568,7 @@ void TrackEditor::makeDefaultName() {
     RaceSetup* list = raceSetup;
     RaceTrack* raceTrack_ = raceTrack;
     if ((u8)raceTrack_->trackInfo.authorName[0] == 0) {
-        copyString(raceTrack_->trackInfo.authorName, func_02098704_name());
+        copyString(raceTrack_->trackInfo.authorName, makeDefaultName_name());
     }
     const char* env;
     if (list->environment == 0) {

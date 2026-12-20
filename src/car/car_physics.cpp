@@ -42,7 +42,8 @@ struct CollisionWorldHolder {
 #define V3(f) (*(FxVec3*)&(f))
 
 // numer / denom, 0 when denom is 0 (both read before the test).
-static inline fx32 func_020a0350_div(fx32 numer, fx32 denom) {
+// Was func_020a0350_div: CarWheel::reset's division helper — numer/denom, returning 0 when denom is 0.
+static inline fx32 reset_div(fx32 numer, fx32 denom) {
     return denom == 0 ? 0 : FX_Div(numer, denom);
 }
 
@@ -55,7 +56,8 @@ extern "C" s32 framesPerSecond;
 fx32 maxWheelStep = 0x333;
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi); src/unk_02046e5c.cpp has the same helper.
-static inline int func_020a25a8_radToIdx(fx32 rad) {
+// Was func_020a25a8_radToIdx: CarPhysics::updateWheels' angle-to-index helper — converts fx32 radians to an FX_SinIdx/FX_CosIdx index.
+static inline int updateWheels_radToIdx(fx32 rad) {
     BOOL neg = rad < 0 ? TRUE : FALSE;
     if (neg) {
         rad = -rad;
@@ -114,7 +116,7 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
     return soundEffectNames;
 }
 
-// Called, not inlined, by func_020a5024_project (0x020a5024, 0x020a17c0).
+// Called, not inlined, by applyDriveForce_project (0x020a5024, 0x020a17c0).
 FxVec3 subVec(const FxVec3& a, const FxVec3& b);
 FxVec3 scaleVec(const FxVec3& v, fx32 s);
 
@@ -122,7 +124,8 @@ FxVec3 scaleVec(const FxVec3& v, fx32 s);
 // Inlined into its callers (0x020a5024, 0x020a17c0), the calls inside it are not: the copy constructor, dot,
 // 0x020a21d0 and 0x020a2190 stay calls. The compiler does not inline a call inside a function it inlines, which is
 // also why update calls normalize, cross and operator= (RowMtx43::fixRow).
-static inline FxVec3 func_020a5024_project(const FxVec3& v, const FxVec3& n) {
+// Was func_020a5024_project: CarPhysics::applyDriveForce's projection helper — v minus its part along n.
+static inline FxVec3 applyDriveForce_project(const FxVec3& v, const FxVec3& n) {
     if (n.x == 0 && n.y == 0 && n.z == 0) {
         return v;
     }
@@ -130,7 +133,8 @@ static inline FxVec3 func_020a5024_project(const FxVec3& v, const FxVec3& n) {
 }
 
 // v scaled by k (0x020a49a0, and 0x020a17c0 for n * 15).
-static inline FxVec3 func_020a49a0_scale(const FxVec3& v, fx32 k) {
+// Was func_020a49a0_scale: CarPhysics::applyFrictionAndGravity's scale helper — v * k.
+static inline FxVec3 applyFrictionAndGravity_scale(const FxVec3& v, fx32 k) {
     return FxVec3(FX_Mul(v.x, k), FX_Mul(v.y, k), FX_Mul(v.z, k));
 }
 
@@ -334,7 +338,7 @@ void CarPhysics::applyDriveForce() {
     }
     n.normalize();
     if (count != 0) {
-        FxVec3 t = func_020a5024_project(matrix.row2, n);
+        FxVec3 t = applyDriveForce_project(matrix.row2, n);
         fx32 k = FX_Mul(FX_Mul(torqueScale, gearbox->driveForce), 0x44);
         FxVec3 f(FX_Mul(t.x, k), FX_Mul(t.y, k), FX_Mul(t.z, k));
         velocityX += f.x;
@@ -354,7 +358,7 @@ void CarPhysics::applyDriveForce() {
             powerSlide = 0;
         }
     }
-    speedFraction = func_020a0350_div(forwardSpeed, topSpeed);
+    speedFraction = reset_div(forwardSpeed, topSpeed);
 }
 
 // 0x020a4f4c, OK (called from 0x020a49a0): the forward friction's cap. range (the range of speedMagnitude) computed before
@@ -426,7 +430,7 @@ void CarPhysics::applyFrictionAndGravity() {
         velocityY += b.y;
         velocityZ += b.z;
         fx32 k = FX_Mul(surfaceParams.normalDrivingFriction, 0x44);
-        FxVec3 c = func_020a49a0_scale(*(const FxVec3*)&velocityX, k);
+        FxVec3 c = applyFrictionAndGravity_scale(*(const FxVec3*)&velocityX, k);
         velocityX -= c.x;
         velocityY -= c.y;
         velocityZ -= c.z;
@@ -503,7 +507,7 @@ void CarPhysics::steerAndMove() {
             if (throttle == 0) {
                 speedFraction_ = FX_Mul(speedFraction_, steerSpeedMultiplier);
             }
-            fx32 t = func_020a0350_div(speedFraction_ - steerEffectSpeedFraction1,
+            fx32 t = reset_div(speedFraction_ - steerEffectSpeedFraction1,
                                        steerEffectSpeedFraction2 - steerEffectSpeedFraction1);
             if (t < 0) {
                 t = 0;
@@ -516,7 +520,7 @@ void CarPhysics::steerAndMove() {
                 FX_Mul(surfaceParams.steerWhenFast - surfaceParams.steerWhenSlow, FX32_ONE - t);
         }
         fx32 a = FX_Mul(FX_Mul(FX_Mul(steering, k), forwardSpeed), 0x44);
-        FxVec3 w = func_020a49a0_scale(matrix.row1, a);
+        FxVec3 w = applyFrictionAndGravity_scale(matrix.row1, a);
         angularVelocityX -= w.x;
         angularVelocityY -= w.y;
         angularVelocityZ -= w.z;
@@ -543,7 +547,7 @@ void CarPhysics::steerAndMove() {
         axis.normalize();
         fx32 mag = VEC_Mag(&V3(angularVelocityX));
         fx32 ang = FX_Mul(-mag, 0x44);
-        MTX_RotAxis43(&rot, &axis, FX_SinIdx(func_020a25a8_radToIdx(ang)), FX_CosIdx(func_020a25a8_radToIdx(ang)));
+        MTX_RotAxis43(&rot, &axis, FX_SinIdx(updateWheels_radToIdx(ang)), FX_CosIdx(updateWheels_radToIdx(ang)));
         MTX_Concat33((const MtxFx33*)&matrix, (const MtxFx33*)&rot, (MtxFx33*)&matrix);
     }
     matrix.row3.x += FX_Mul(velocity.x, 0x44);
@@ -612,9 +616,10 @@ void CarPhysics::steerAndMove() {
 // lastUprightTime, unk_284, timeSincePlaced and the drift sum settleMoveX follow. OK. What made it match: f and r copied then scaled field
 // by field, ang as an if, g declared before s (its stack slot comes first), s copied with the copy constructor, row 1
 // bound to a reference after the second MTX_MultVec33, T += g before the dot, the drift as a Vec of the differences
-// added field by field, and the torque added by func_020a35c0_addCross (T += f.cross(r) rotates fp, sl and r9; binding
+// added field by field, and the torque added by applySuspension_addCross (T += f.cross(r) rotates fp, sl and r9; binding
 // the cross to a const reference first leaves the last field's add scheduled late). d += a x b, field by field.
-static inline void func_020a35c0_addCross(FxVec3& d, const FxVec3& a, const FxVec3& b) {
+// Was func_020a35c0_addCross: CarPhysics::applySuspension's cross helper — d += a cross b (adds a torque).
+static inline void applySuspension_addCross(FxVec3& d, const FxVec3& a, const FxVec3& b) {
     d.x += FX32_CAST(((s64)a.y * b.z - (s64)a.z * b.y + 0x800LL) >> FX32_SHIFT);
     d.y += FX32_CAST(((s64)a.z * b.x - (s64)a.x * b.z + 0x800LL) >> FX32_SHIFT);
     d.z += FX32_CAST(((s64)a.x * b.y - (s64)a.y * b.x + 0x800LL) >> FX32_SHIFT);
@@ -642,7 +647,7 @@ void CarPhysics::applySuspension() {
             arm.x = FX_Mul(arm.x, suspensionForceRoll);
             arm.z = FX_Mul(arm.z, suspensionForcePitch);
             MTX_MultVec33(&arm, (const MtxFx33*)&matrix, &arm);
-            func_020a35c0_addCross(T, force, arm);
+            applySuspension_addCross(T, force, arm);
         }
     }
     fx32 ang = angularFrictionYAir;
@@ -904,12 +909,12 @@ void CarPhysics::updateWheels() {
     wheelSteerAngle = FX_Mul(steering, wheelSteerScale);
     MtxFx43 steer;
     fx32 steerAngle = wheelSteerAngle;
-    MTX_RotY43(&steer, FX_SinIdx(func_020a25a8_radToIdx(steerAngle)), FX_CosIdx(func_020a25a8_radToIdx(steerAngle)));
+    MTX_RotY43(&steer, FX_SinIdx(updateWheels_radToIdx(steerAngle)), FX_CosIdx(updateWheels_radToIdx(steerAngle)));
     MtxFx43 tilt;
     if (isDesert) {
         fx32 bodyRoll_ = bodyRoll;
         const VecFx32* axis = &matrix.row2;
-        MTX_RotAxis43(&tilt, axis, FX_SinIdx(func_020a25a8_radToIdx(bodyRoll_)), FX_CosIdx(func_020a25a8_radToIdx(bodyRoll_)));
+        MTX_RotAxis43(&tilt, axis, FX_SinIdx(updateWheels_radToIdx(bodyRoll_)), FX_CosIdx(updateWheels_radToIdx(bodyRoll_)));
     }
     u8 contact;
     fx32 cs;
@@ -940,8 +945,8 @@ void CarPhysics::updateWheels() {
             hubMatrix.row3 = visualPos;
             MtxFx43 roll;
             fx32 wheelAngle = wheels[i]->rotation;
-            cs = FX_CosIdx(func_020a25a8_radToIdx(wheelAngle));
-            MTX_RotX43(&roll, FX_SinIdx(func_020a25a8_radToIdx(wheelAngle)), cs);
+            cs = FX_CosIdx(updateWheels_radToIdx(wheelAngle));
+            MTX_RotX43(&roll, FX_SinIdx(updateWheels_radToIdx(wheelAngle)), cs);
             if (isDesert) {
                 fx32 bodyRoll_ = bodyRoll;
                 if (bodyRoll_ > 0 && (i == 0 || i == 2)) {
@@ -995,7 +1000,7 @@ void CarPhysics::updateWheels() {
     if (playerCar == 0) {
         return;
     }
-    fx32 turn = func_020a0350_div(FX_Mul(speed, 0x44), wheels[0]->radius);
+    fx32 turn = reset_div(FX_Mul(speed, 0x44), wheels[0]->radius);
     fx32 v;
     if (turn < -maxWheelStep) {
         v = -maxWheelStep;
@@ -1228,7 +1233,7 @@ void CarPhysics::updateContacts() {
     collisionNormalX /= collisionCount;
     collisionNormalY /= collisionCount;
     collisionNormalZ /= collisionCount;
-    V3(velocityX) = func_020a5024_project(V3(velocityX), V3(collisionNormalX));
+    V3(velocityX) = applyDriveForce_project(V3(velocityX), V3(collisionNormalX));
     if (restingUpsideDown) {
         return;
     }
@@ -1245,7 +1250,7 @@ void CarPhysics::updateContacts() {
     FxVec3 n(V3(collisionImpulseX));
     n.normalize();
     if (isDesert && framesOnGround < 16 && n.y > 0xe3d && n.y < 0xfae) {
-        FxVec3 c = func_020a49a0_scale(n, 0xf000);
+        FxVec3 c = applyFrictionAndGravity_scale(n, 0xf000);
         velocityX += c.x;
         velocityY += c.y;
         velocityZ += c.z;
@@ -1360,7 +1365,8 @@ void CarPhysics::castCornerSegment(int corner, const FxVec3& roofPoint, const Fx
     CollisionWorldHolder<CollisionWorldBase>::s_instance->queueSegment(&seg, &bodyHits[corner]);
 }
 
-static inline void func_020a0a74_mulo(FxVec3& out, const FxVec3& v, const RowMtx43& m) {
+// Was func_020a0a74_mulo: CarPhysics::collideCorner's multiply-by-matrix helper — out = v * m.
+static inline void collideCorner_mulo(FxVec3& out, const FxVec3& v, const RowMtx43& m) {
     FxVec3 t = v;
     MTX_MultVec43(&t, (const MtxFx43*)&m, &t);
     out = t;
@@ -1397,9 +1403,9 @@ void CarPhysics::collideCorner(int corner, const FxVec3& cornerPos) {
     }
     const CollisionHit& h = bodyHits[corner][0];
     FxVec3 a;
-    func_020a0a74_mulo(a, cornerPos, matrix);
+    collideCorner_mulo(a, cornerPos, matrix);
     FxVec3 b;
-    func_020a0a74_mulo(b, cornerPos, prevMatrix);
+    collideCorner_mulo(b, cornerPos, prevMatrix);
     FxVec3 d;
     FxVec3* pd = &d;
     pd->x = a.x - b.x;
@@ -1438,7 +1444,7 @@ void CarPhysics::collideCorner(int corner, const FxVec3& cornerPos) {
     fx32 imp = FX_Mul(-(collisionElasticity + FX32_ONE), vn);
     fx32 cc = FX_Div(c.dot(c), 0x1ffe);
     fx32 im = FX_Inv(0xa000);
-    fx32 j = func_020a0350_div(imp, im + cc);
+    fx32 j = reset_div(imp, im + cc);
     enum Factor { FACTOR_MAX = 0x7fffffff };
     Factor jz = (Factor)n.z;
     Factor jx = (Factor)n.x;

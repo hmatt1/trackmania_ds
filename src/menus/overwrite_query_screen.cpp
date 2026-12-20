@@ -118,7 +118,8 @@ struct OverwriteQueryScreen : MenuScreen {
 #include <nitro/codereset.h>
 
 // A text by its name (textTable's), as src/unk_02090c14.cpp's makeTextByName reads it.
-inline const char* func_020cdb4c_text(const char* name) {
+// Was func_020cdb4c_text: OverwriteQueryScreen::OverwriteQueryScreen's text-by-name helper (textTableGetText).
+inline const char* OverwriteQueryScreen_text(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
@@ -251,9 +252,9 @@ void OverwriteQueryScreen::makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMe
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
-    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, OverwriteQueryScreen_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
-    formatString(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
+    formatString(avail, 0x100, "%s %d", OverwriteQueryScreen_text("CustomDataAvailableBlocks"), count);
     titleMenu_.ptr->addNode(makeText(uiFactory, blocks, overwriteQueryBlockCountTextPos.x, overwriteQueryBlockCountTextPos.y, 0, 2, 0, 0xfc000));
     titleMenu_.ptr->addNode(makeText(uiFactory, avail, overwriteQueryAvailableTextPos.x, overwriteQueryAvailableTextPos.y, 0, 2, 0, 0xfc000));
 }

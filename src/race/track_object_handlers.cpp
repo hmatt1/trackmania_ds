@@ -53,7 +53,8 @@ struct StandinElement {
     u32 unk_00;
 };
 
-void func_02074d0c_standin() {
+// Was func_02074d0c_standin: vector::at + reserve stand-in for TrackObjectHandlers::remove's vector code.
+void remove_standin() {
     std::vector<StandinElement> v;
     v.at(0);
     v.reserve(1);

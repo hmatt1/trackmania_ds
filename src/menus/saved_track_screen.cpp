@@ -36,7 +36,8 @@ RefPtr<Visual>* layerGetVisuals(Layer* self);
 }
 
 // A text by its name (textTable's).
-inline const char* func_020c846c_text(const char* name) {
+// Was func_020c846c_text: SavedTrackScreen::SavedTrackScreen's text-by-name helper (textTableGetText).
+inline const char* SavedTrackScreen_text(const char* name) {
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }

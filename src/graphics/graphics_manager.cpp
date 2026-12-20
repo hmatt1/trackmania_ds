@@ -617,12 +617,12 @@ BOOL GraphicsManager::screenToWorldLine(u32 camera, int px, int py, VecFx32* pNe
 
 // ======== 0x0204d2a4 .. 0x0204bf70: the resource-loading virtuals ========
 // Inlining: a function inlined into another does not get the calls in its own body inlined (addUser in
-// addUser, hasNamedEntry/makeEntry in get, func_0204d050_a/release/_c in animExists/modelExists); that is what
+// addUser, hasNamedEntry/makeEntry in get, animExists_a/release/_c in animExists/modelExists); that is what
 // makes the copies of the small functions (size, capacity, the pointer's members, ...) and keeps strcpy a call.
 
 
 BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& name) {
-    if (ResourceTable<ModelTable>::func_0204d050_a(name)) {
+    if (ResourceTable<ModelTable>::animExists_a(name)) {
         return TRUE;
     }
     ResourceTable<ModelTable>::release(name);
@@ -643,7 +643,7 @@ BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& name) {
 }
 
 BOOL GraphicsManager::animExists(const NameId<AnimNames>& name) {
-    if (ResourceTable<AnimTable>::func_0204d050_a(name)) {
+    if (ResourceTable<AnimTable>::animExists_a(name)) {
         return TRUE;
     }
     ResourceTable<AnimTable>::release(name);
@@ -2369,7 +2369,8 @@ int GraphicsManager::getBitmapPixel(const VecFx32* pos, int bitmapBgIndex) {
     return 0;
 }
 
-BOOL GraphicsManager::func_020485b0() {
+// Was func_020485b0.
+BOOL GraphicsManager::isNotCanvasMode() {
     if (displayMode != 6) {
         return TRUE;
     }

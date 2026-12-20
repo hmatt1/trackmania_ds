@@ -8,7 +8,7 @@
 // Its first function in the ROM is visualParticleGetSystem (0x02077374), which returns a copy of system and which ITCM's
 // drawVisualParticles calls. Before it (0x02077364..0x02077374) are the link's copies of ParticleSystem's four inline
 // virtual functions (draw, setupOwnMatrix, hasCustomDraw, isHidden), which the particle systems' vtables point to:
-// see func_02077364_standin.
+// see draw_standin.
 #include <nitro.h>
 
 #include "visual_particle.h"
@@ -36,7 +36,8 @@ RefPtr<ParticleSystem> visualParticleGetSystem(VisualParticle* self) {
 // Nothing refers to it, so the link drops it and keeps the copies (the first in link order). What the function was
 // (an earlier drawing or update of the element, or something else in this file) is not known; that it was in this
 // object and not in one of its own before it is only the simpler reading.
-void func_02077364_standin(VisualParticle* e) {
+// Was func_02077364_standin: ParticleSystem::draw stand-in — calls isHidden/hasCustomDraw/setupOwnMatrix/draw.
+void draw_standin(VisualParticle* e) {
     ParticleSystem* s = e->system.ptr;
     if (!s->isHidden() && s->hasCustomDraw()) {
         if (!s->setupOwnMatrix()) {

@@ -48,7 +48,8 @@ struct LoadConfirmScreen : MenuScreen {
 
 // REVISIT: the string comes from an inline function, as in src/unk_020c5718.cpp (named for this file, so that the
 // string copies do not share a name).
-inline const char* func_020cf070_name() {
+// Was func_020cf070_name: LoadConfirmScreen::LoadConfirmScreen's top-screen-cells text — "Editor/cell/EditorTop".
+inline const char* LoadConfirmScreen_name() {
     return "Editor/cell/EditorTop";
 }
 
@@ -95,6 +96,6 @@ s32 LoadConfirmScreen::getChoice() {
 }
 
 const char* LoadConfirmScreen::topScreenCells() {
-    return func_020cf070_name();
+    return LoadConfirmScreen_name();
 }
 

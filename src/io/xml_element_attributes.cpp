@@ -16,7 +16,8 @@
 // REVISIT: stand-in. What the original had here is not known (functions the link removed: setting pairs, copying
 // a node?). Without the push_back the copies are missing; without the assignment the pair's copy constructor and
 // std::string's three accessors come in another order.
-void func_0205be40_standin(XmlElement* e, const XmlElement* o, const XmlAttribute& a) {
+// Was func_0205be40_standin: push_back + assign stand-in for XmlElement::getAttribute's pair/vector copies.
+void getAttribute_standin(XmlElement* e, const XmlElement* o, const XmlAttribute& a) {
     e->attributes.push_back(a);
     e->attributes = o->attributes;
 }

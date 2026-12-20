@@ -573,7 +573,7 @@ static inline s32 maxDetailCount() {  // Was Unk_ov002_0212e598_maxDetail.
     return n;
 }
 
-// fx32 to a whole number, rounding to the nearest (as src/unk_020986dc.cpp's func_02098820_round).
+// fx32 to a whole number, rounding to the nearest (as src/unk_020986dc.cpp's fitsGrid_round).
 static inline s32 roundFx32(fx32 v) {  // Was Unk_ov002_0212e598_round.
     fx32 sign = v < 0 ? -0xfff : (v > 0 ? 0x1000 : 0);
     switch (sign) {

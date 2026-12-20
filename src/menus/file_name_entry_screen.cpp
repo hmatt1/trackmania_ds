@@ -101,7 +101,8 @@ struct FileNameEntryScreen : MenuScreen {
 
 Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
-inline FileNameEntryScreen* func_020cb834_get() {
+// Was func_020cb834_get: FileNameEntryScreen::FileNameEntryScreen's accessor — the state-0x74 screen cast to FileNameEntryScreen.
+inline FileNameEntryScreen* FileNameEntryScreen_get() {
     return (FileNameEntryScreen*)stateMachine->getState(0x74);
 }
 
@@ -307,23 +308,23 @@ BOOL FileNameEntryScreen::onItemChosen(u32 itemIndex) {
 
 // EVIDENCE: copies a name into nameBuf of the state 0x74 object; the save screen passes the track's. Was func_020caf6c.
 void FileNameEntryScreen::setName(const char* name) {
-    copyString((char*)func_020cb834_get()->nameBuf, name);
+    copyString((char*)FileNameEntryScreen_get()->nameBuf, name);
 }
 
 // EVIDENCE: sets allowOldName of the state 0x74 object; SaveTrackScreen sets it (with that entry's name as the old
 //   one) when the query 0x51 answers 1 for a saved entry. Was func_020caf54.
 void FileNameEntryScreen::setAllowOldName(u8 allowOldName_) {
-    func_020cb834_get()->allowOldName = allowOldName_;
+    FileNameEntryScreen_get()->allowOldName = allowOldName_;
 }
 
 // EVIDENCE: nameBuf of the state 0x74 object, the name typed; the save screen gives it to editorUiSetTrackName. Was
 //   func_020caf3c.
 char* FileNameEntryScreen::getName() {
-    return (char*)func_020cb834_get()->nameBuf;
+    return (char*)FileNameEntryScreen_get()->nameBuf;
 }
 
 // EVIDENCE: cancelled of the state 0x74 object; SaveTrackScreen saves only when it is clear. Was func_020caf20.
 u8 FileNameEntryScreen::wasNameCancelled() {
-    return func_020cb834_get()->cancelled;
+    return FileNameEntryScreen_get()->cancelled;
 }
 

@@ -402,9 +402,10 @@ void MenuNode::navigate(u32 key) {
 
 // REVISIT: 0x0208e4bc and 0x0208e8a4 are the children vector's reallocate_copy and its allocate, which nothing in
 // the ROM calls: what reserve() leaves out of line. This unused function stands in for whatever called reserve() in
-// the original; the link drops it (as func_020b9448_standin's in src/unk_020b8b00.cpp). Its place in the file is
+// the original; the link drops it (as MenuItem_push_back_standin's in src/unk_020b8b00.cpp). Its place in the file is
 // not checked yet: match.py compare does not check the order of functions.
-void func_0208e4bc_standin(std::vector<MenuNodeLink>* v, u32 n) {
+// Was func_0208e4bc_standin: std::__vec_deleter<Ptr<MenuNode>>::reallocate_copy stand-in — calls v->reserve(n).
+void reallocate_copy_standin(std::vector<MenuNodeLink>* v, u32 n) {
     v->reserve(n);
 }
 

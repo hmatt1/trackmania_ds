@@ -56,11 +56,12 @@ struct XmlEntity {
 
 // REVISIT: the end test is an inline function only so that the loop reads the character again (the ROM does; with
 // `*str != 0` in the loop the compiler keeps it in a register). The original may have had a helper or macro here.
-static inline bool func_0205c964_a(const char* s) { return *s != 0; }
+// Was func_0205c964_a: the `*s != 0` end-test helper used by XmlReader::unescape's loop.
+static inline bool unescape_a(const char* s) { return *s != 0; }
 
 void XmlReader::unescape(char* str) {
     char* dst = str;
-    while (func_0205c964_a(str)) {
+    while (unescape_a(str)) {
         if (*str == '&') {
             XmlEntity entities[] = {{"&lt;", '<'}, {"&gt;", '>'}, {"&amp;", '&'}, {"&quot;", '"'}, {0, 0}};
             int i;
@@ -85,7 +86,8 @@ void XmlReader::unescape(char* str) {
 // reader's (tab, ' %s="%s"', '/>' and '>' each with a newline; "<", "</" and ">" shared).
 // REVISIT: stand-in. The original wrote the tree out (to a file or the debug output); its code is gone, only its
 // strings are left. What it called is not known: printf here is a guess that only puts the strings in order.
-void func_0205c348_standin(XmlElement* e, int depth) {
+// Was func_0205c348_standin: recursive XML-tree printer stand-in (XmlCursor::readQuoted's write side).
+void readQuoted_standin(XmlElement* e, int depth) {
     int i;
     for (i = 0; i < depth; i++) {
         std::printf("\t");
@@ -101,7 +103,7 @@ void func_0205c348_standin(XmlElement* e, int depth) {
     }
     std::printf(">\n");
     for (XmlNode* firstChild = e->firstChild; firstChild != 0; firstChild = firstChild->next) {
-        func_0205c348_standin((XmlElement*)firstChild, depth + 1);
+        readQuoted_standin((XmlElement*)firstChild, depth + 1);
     }
     for (i = 0; i < depth; i++) {
         std::printf("\t");

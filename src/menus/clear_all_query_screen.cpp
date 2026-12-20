@@ -44,7 +44,8 @@ struct ClearAllQueryScreen : MenuScreen {
 
 // REVISIT: the string comes from an inline function, as in src/unk_020c5718.cpp (named for this file, so that the
 // string copies do not share a name).
-inline const char* func_020c2218_name() {
+// Was func_020c2218_name: ClearAllQueryScreen::ClearAllQueryScreen's top-screen-cells text — "Editor/cell/EditorTop".
+inline const char* ClearAllQueryScreen_name() {
     return "Editor/cell/EditorTop";
 }
 
@@ -84,6 +85,6 @@ BOOL ClearAllQueryScreen::onBack() {
 #include <nitro/code32.h>
 
 const char* ClearAllQueryScreen::topScreenCells() {
-    return func_020c2218_name();
+    return ClearAllQueryScreen_name();
 }
 
