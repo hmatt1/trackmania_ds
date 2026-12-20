@@ -70,9 +70,9 @@ struct NNSSndSeqParam {
     u16 bankNo;
 };
 // A sequence archive's table entry (12 bytes): the sequence's offset, then its parameters.
-// EVIDENCE: see the line above (loadSeqArc reads bankNo of each). Was Unk_02060e30_SeqArcSeq.
+// EVIDENCE: the sequence's offset in the archive; checked against 0xffffffff (unused entry) at sound_system.cpp:387. Was Unk_02060e30_SeqArcSeq.
 struct SeqArcFileSeq {
-    u32 unk_00;
+    u32 offset;  // Was unk_00. EVIDENCE: the sequence's offset in the archive; 0xffffffff marks an unused entry (sound_system.cpp:387).
     u16 bankNo;
     u8 unk_06[6];
 };

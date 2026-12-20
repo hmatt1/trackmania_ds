@@ -204,7 +204,7 @@ void setTileMapColor(Visual2dTileMapContext* self, int colorIndex, u16 color) {
     if (self->changedPalette == 0) {
         self->changedPalette = new u16[0x100];
         if (self->palette != 0) {
-            memcpy(self->changedPalette, self->palette->paletteData->unk_0C, 0x200);
+            memcpy(self->changedPalette, self->palette->paletteData->pRawData, 0x200);
         } else {
             memset(self->changedPalette, 0, 0x200);
         }
@@ -664,7 +664,7 @@ void flushTileMap(Visual2dTileMapContext* self) {
     if (self->paletteDirty) {
         u16* pal = self->changedPalette;
         if (pal == 0) {
-            pal = self->palette->paletteData->unk_0C;
+            pal = self->palette->paletteData->pRawData;
         }
         PaletteSlots* palettes = gm->getBgPalette(self->subScreen);
         DC_FlushRange(pal, 0x200);

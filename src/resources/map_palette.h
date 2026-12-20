@@ -11,7 +11,7 @@
 // EVIDENCE: a view of NitroSystem's NNSG2dPaletteData (pRawData at 0x0c). Was Unk_0204701c_Data.
 struct PaletteDataView {
     u8 unk_00[0xc];
-    u16* unk_0C;
+    u16* pRawData;  // Was unk_0C. EVIDENCE: NitroSystem's NNSG2dPaletteData's colours at 0x0c; copied by graphics manager and tile map contexts (graphics_manager.cpp:1710,2415,2422,2615-2616; palette_slots.cpp:62; map_palette.cpp:47).
 };
 
 // fileData the file, paletteData its palette data, compressInfo its compress info (both point into it), usedPalettes

@@ -1707,7 +1707,7 @@ void GraphicsManager::loadFont() {
     fontPalette->loadFromMemory(fontNclr);
     fontScreenData = (u32)fontScreen->screenData.entries;
     fontCharData = font->characterData->unk_14;
-    fontPaletteData = (u32)fontPalette->paletteData->unk_0C;
+    fontPaletteData = (u32)fontPalette->paletteData->pRawData;
     MI_CpuClearFast(mainTextMap, sizeof(mainTextMap));
     MI_CpuClearFast(subTextMap, sizeof(subTextMap));
 }
@@ -2412,14 +2412,14 @@ void GraphicsManager::setLinePalette(u32 line, int paletteIndex, const NameId<Ma
         if (same && palette != 0 && palette->paletteData != 0) {
             state = OS_DisableInterrupts();
             found->paletteHandle = handle;
-            found->src = palette->paletteData->unk_0C;
+            found->src = palette->paletteData->pRawData;
             found->dst = pal + paletteIndex * 16;
             found->size = palette->usedPalettes << 5;
             fail = FALSE;
             OS_RestoreInterrupts(state);
         } else if (palette != 0 && palette->paletteData != 0) {
             found->paletteHandle = handle;
-            found->src = palette->paletteData->unk_0C;
+            found->src = palette->paletteData->pRawData;
             found->dst = pal + paletteIndex * 16;
             found->size = palette->usedPalettes << 5;
             fail = FALSE;
@@ -2612,8 +2612,8 @@ void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which)
     ResourceTable<SpritePaletteTable>::Handle handle = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
     SpritePaletteView* palette = static_cast<SpritePaletteView*>(handle.p.ptr);
     if (handle.p.ptr != 0) {
-        if (handle.p.ptr != 0 && palette->paletteData != 0 && palette->paletteData->unk_0C != 0) {
-            MIi_CpuCopy16(palette->paletteData->unk_0C, objPalette.paletteMemory, 0x200);
+        if (handle.p.ptr != 0 && palette->paletteData != 0 && palette->paletteData->pRawData != 0) {
+            MIi_CpuCopy16(palette->paletteData->pRawData, objPalette.paletteMemory, 0x200);
         }
         if (which) {
             subObjPaletteState = 2;
@@ -2648,7 +2648,7 @@ void GraphicsManager::setMapColor(Visual2dMap* map, u32 colorIndex, u16 color) {
 BOOL GraphicsManager::copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count) {
     ResourceTable<SpritePaletteTable>::Handle handle = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
     if (handle.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<SpritePaletteView*>(handle.p.ptr)->paletteData->unk_0C + start, dst, count * 2);
+        MIi_CpuCopy16(static_cast<SpritePaletteView*>(handle.p.ptr)->paletteData->pRawData + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;
@@ -2657,7 +2657,7 @@ BOOL GraphicsManager::copySpritePalette(const NameId<SpriteNames>& id, void* dst
 BOOL GraphicsManager::copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count) {
     ResourceTable<MapPaletteTable>::Handle handle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
     if (handle.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<MapPalette*>(handle.p.ptr)->paletteData->unk_0C + start, dst, count * 2);
+        MIi_CpuCopy16(static_cast<MapPalette*>(handle.p.ptr)->paletteData->pRawData + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;

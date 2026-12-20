@@ -30,17 +30,17 @@ struct SeqArcSeqInfo {
 // A name and its number in the archive (8 bytes).
 // EVIDENCE: the entries of seqArcs/seqs/streams/waveArcs (readNames). Was Unk_02060e30_E8.
 struct SoundNameEntry {
-    SoundNameId unk_00;
-    SoundNumber unk_04;
-    SoundNameEntry(const SoundNameId& name, SoundNumber no) : unk_00(name), unk_04(no) {}
+    SoundNameId sndName;  // Was unk_00. EVIDENCE: the SoundNameId looked up by findSoundName (sound_system.h:88: names[i].sndName == name).
+    SoundNumber soundNo;  // Was unk_04. EVIDENCE: the SoundNumber (archive number) paired with the name.
+    SoundNameEntry(const SoundNameId& name, SoundNumber no) : sndName(name), soundNo(no) {}
 };
 
 // A sequence archive's sequence by name (12 bytes).
 // EVIDENCE: the entries of seqArcSeqs (loadSeqArc). Was Unk_02060e30_E12.
 struct SeqArcSeqEntry {
-    SoundNameId unk_00;
+    SoundNameId sndName;  // Was unk_00. EVIDENCE: the SoundNameId looked up to find this seqArcSeq entry.
     SeqArcSeqInfo heapLevel;
-    SeqArcSeqEntry(const SoundNameId& name, SeqArcSeqInfo seq) : unk_00(name), heapLevel(seq) {}
+    SeqArcSeqEntry(const SoundNameId& name, SeqArcSeqInfo seq) : sndName(name), heapLevel(seq) {}
 };
 
 
@@ -85,7 +85,7 @@ struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
 template <class T>
 static inline u32 findSoundName(std::vector<T>& names, const SoundNameId& name) {
     for (u32 i = 0; i < names.size(); i++) {
-        if (names[i].unk_00 == name) {
+        if (names[i].sndName == name) {
             return i;
         }
     }

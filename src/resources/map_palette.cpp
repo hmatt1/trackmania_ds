@@ -44,7 +44,7 @@ MapPalette::~MapPalette() {
 inline BOOL MapPalette::func_init() {
     usedPalettes = 16;
     int i = 0xff;
-    const u16* colors = paletteData->unk_0C;
+    const u16* colors = paletteData->pRawData;
     while (usedPalettes != 0) {
         int n = 0;
         for (int j = 0; j < 15; j++) {
