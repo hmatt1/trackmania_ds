@@ -88,7 +88,7 @@ struct TriggerBox {
 
     TriggerBox(const MtxFx43* matrix_);
     virtual void drawDebug(const MtxFx43* unused);
-    void func_020a6278(const MtxFx43* matrix_);
+    void setMatrix(const MtxFx43* matrix_);
     void scaleBy(fx32 scale);
     void moveBy(const VecFx32* delta);
     BOOL isInside(const VecFx32* point, int unused, u8* out);
@@ -274,7 +274,7 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        box.func_020a6278(&savedMatrix);
+        box.setMatrix(&savedMatrix);
         part.reset(&savedMatrix);
         insideMask = 0;
     }

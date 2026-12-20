@@ -314,7 +314,7 @@ u32 stringLength(const char* str) { return strlen(str); }
 void copyString(char* dst, const char* src) { strcpy(dst, src); }
 
 // NOTE: strcpy too (as copyString).
-void func_0208a380(char* dst, const char* src) { strcpy(dst, src); }
+void strCopy(char* dst, const char* src) { strcpy(dst, src); }
 
 // EVIDENCE: compareStrings: strcmp (0 for the same pointer). Was func_0208a368.
 int compareStrings(const char* a, const char* b) {

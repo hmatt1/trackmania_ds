@@ -239,7 +239,7 @@ u32 affineCountSub;
 u32 objCharShift[2];
 #include <nitro/dtcm_end.h>
 
-static void func_01ffe5a4(void* arg);
+static void dmaCallback(void* arg);
 
 // REVISIT: an inline only so that the frame count's stack slot comes after the declared locals' (a value an inline
 // returns is slotted after them), as in the ROM's 0x020824a4; what the original called here is not known.
@@ -897,7 +897,7 @@ void Visual2dSpriteContextFast::stampCell(const fx32* position, u16* screen_, u8
                     tile = (u8*)((u32)src + j * (w / 8) * 32);
                     tile += col * 32;
                     DC_FlushRange(tile, 32);
-                    MI_DmaCopy16Async(3, tile, chars_ + m * 32, 32, func_01ffe5a4, 0);
+                    MI_DmaCopy16Async(3, tile, chars_ + m * 32, 32, dmaCallback, 0);
                     screen_[m] = pal << 12;
                 }
             }
@@ -966,7 +966,7 @@ void beginOamFrame(void) {
     affineCountSub = 0;
 }
 
-static void func_01ffe5a4(void* arg) {}
+static void dmaCallback(void* arg) {}
 
 // EVIDENCE: hides the unused OAM entries, loads both OAM buffers (GX_LoadOAM, GXS_LoadOAM) and runs the queued VRAM
 //   copies. Was func_01ffe380.
@@ -1009,7 +1009,7 @@ void flushOam(int waitForVBlank) {
     for (u32 i = 0; i < n; i++) {
         VramTransfer& vramTransfer = vramTransfers[i];
         DC_FlushRange(vramTransfer.src, vramTransfer.size);
-        MI_DmaCopy16Async(3, vramTransfer.src, vramTransfer.dst, vramTransfer.size, func_01ffe5a4, 0);
+        MI_DmaCopy16Async(3, vramTransfer.src, vramTransfer.dst, vramTransfer.size, dmaCallback, 0);
     }
     line = GX_GetVCount();
     vramTransfers.clear();

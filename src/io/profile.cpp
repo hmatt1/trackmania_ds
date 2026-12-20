@@ -36,7 +36,7 @@ extern "C" {
 void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
 u32 profileGetCarSkins(Profile* self);
 s32 profileGetCarSkin(Profile* self, u32 environment);
-void func_020af8b4(Profile* self, u8 v);
+void profileSetUnk90(Profile* self, u8 v);
 void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
 void profileSetName(Profile* self, const char* name);
 void profileSetInUse(Profile* self, u8 inUse);
@@ -288,7 +288,7 @@ void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name) {
 }
 
 // NOTE: sets unk_90 (DeleteDataScreen, after resetting a profile); what unk_90 is is not known.
-void func_020af8b4(Profile* self, u8 v) {
+void profileSetUnk90(Profile* self, u8 v) {
     if (self->unk_90 != v) {
         self->dirty = 1;
         self->unk_90 = v;

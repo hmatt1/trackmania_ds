@@ -406,7 +406,7 @@ struct Profile : SaveTable {
     // EVIDENCE: the hot seat players' names: HotSeatPlayersScreen's eight name buttons, "HotSeatPlayer",
     //   "HotSeatWinner"; HotSeatSetupScreen sets the first to name and the others to "HotseatDefault". Was unk_38.
     char hotSeatNames[8][11];
-    u8 unk_90;  // NOTE: 1 bit, 1 by default; DeleteDataScreen sets it (func_020af8b4) after a reset; no reader found
+    u8 unk_90;  // NOTE: 1 bit, 1 by default; DeleteDataScreen sets it (profileSetUnk90) after a reset; no reader found
     s32 unk_94;  // NOTE: 7 bits, 0 by default; no reader found
     // EVIDENCE: VehicleSelectScreen shows and sets each environment's car's skin ("%d/%d" of 16, skipping the ones
     //   isSkinLocked refuses; profileGetCarSkin, profileSetCarSkin); raceSetupSetRace gives it to the local player

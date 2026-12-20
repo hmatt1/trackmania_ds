@@ -28,7 +28,7 @@ struct TriggerBox {
     TriggerBox(const MtxFx43* matrix_);
     // REVISIT: the parameters are read from overlay 2's box trigger, which passes a matrix to both; neither uses it.
     virtual void drawDebug(const MtxFx43* unused);
-    void func_020a6278(const MtxFx43* matrix_);
+    void setMatrix(const MtxFx43* matrix_);
     void scaleBy(fx32 scale);
     void moveBy(const VecFx32* delta);
     BOOL isInside(const VecFx32* point, int unused, u8* out);
@@ -82,7 +82,7 @@ void TriggerBox::scaleBy(fx32 scale) {
     mtxInvert43(&inverse);
 }
 
-void TriggerBox::func_020a6278(const MtxFx43* matrix_) {}
+void TriggerBox::setMatrix(const MtxFx43* matrix_) {}
 
 void TriggerBox::drawDebug(const MtxFx43* unused) {
     MtxFx43 m;

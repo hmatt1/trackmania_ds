@@ -47,7 +47,7 @@ void func_0208a05c(WifiBackend* self);
 void func_0208a060(WifiBackend* self);
 // EVIDENCE: NetworkLink::end with a == 0 (every caller's) where wirelessLayer->end() is used. Was func_0208a064.
 void wifiBackendEnd(WifiBackend* self);
-void func_0208a06c(WifiBackend* self);
+void wifiBackendInit(WifiBackend* self);
 }
 
 #endif

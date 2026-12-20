@@ -32,7 +32,7 @@ Ptr<MenuNode> toNodePtr(MenuNode* text);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
-void func_020af8b4(Profile* self, u8 v);
+void profileSetUnk90(Profile* self, u8 v);
 void profileSetName(Profile* self, const char* name);
 }
 
@@ -74,7 +74,7 @@ static inline void clearProfileSave(u8 profile) {  // Was Unk_ov003_02117794_cle
     saveTables_->tables[saveTables_->profile * 3 + 2].table->reset();
     char name[11] = {0};
     profileSetName((Profile*)saveTables_->tables[saveTables_->profile * 3].table, name);
-    func_020af8b4((Profile*)saveTables_->tables[saveTables_->profile * 3].table, 1);
+    profileSetUnk90((Profile*)saveTables_->tables[saveTables_->profile * 3].table, 1);
     saveTables_->profile = cur;
 }
 

@@ -38,7 +38,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
-void func_0208a380(char* dst, const char* src);
+void strCopy(char* dst, const char* src);
 
 void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
 // REVISIT: as in src/unk_ov003_02100c3c.cpp.
@@ -260,7 +260,7 @@ static inline void formatFavouriteChallenge(char* buf, int mode) {
     if (getProfileProgress()->getFavouriteChallenge(mode, &environment, &difficulty, &challenge)) {
         getChallengeName(buf, 30, getChallengeKind(mode), difficulty, challenge, environment);
     } else {
-        func_0208a380(buf, "--");
+        strCopy(buf, "--");
     }
 }
 
@@ -394,7 +394,7 @@ static void getFavouriteModeName(char* buf) {
         break;
     case 0xffff:  // none (getFavouriteNetworkMode)
     default:
-        func_0208a380(buf, "--");
+        strCopy(buf, "--");
         break;
     }
 }
@@ -411,7 +411,7 @@ static void getFavouriteEnvName(char* buf) {
         formatString(buf, 30, "%s", getTextByName("TrackRallyPrefix"));
         break;
     case 3:
-        func_0208a380(buf, "--");
+        strCopy(buf, "--");
         break;
     }
 }

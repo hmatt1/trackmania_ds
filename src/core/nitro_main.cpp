@@ -344,7 +344,7 @@ void NitroMain(void) {
     if (wifiBackend == 0) {
         wifiBackend = new WifiBackend();
     }
-    func_0208a06c(wifiBackend);
+    wifiBackendInit(wifiBackend);
     vblankGraphicsManager = graphicsManagerObject;
     if (textTable == 0) {
         textTable = new TextTable();

@@ -62,7 +62,7 @@ extern void* cameraManager;
 extern fx32 frameTime;
 
 void updateRace(RaceTrack* self, int frames);
-BOOL func_02095320(NetworkLink* p);
+BOOL isLinkLost(NetworkLink* p);
 void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* self);
 void raceHudOnFinish(RaceHud* self);
@@ -280,7 +280,7 @@ void NetworkRace::update(int frames) {
         switchMode(0, 60, 1);
         return;
     }
-    if (!networkLink->isConnected() || func_02095320(networkLink)) {
+    if (!networkLink->isConnected() || isLinkLost(networkLink)) {
         connectionLost = 1;
         if (carAudio == 0) {
             carAudio = new CarAudio();
