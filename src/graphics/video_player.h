@@ -41,7 +41,7 @@ struct VideoPlayerBase : VideoPlayerHolder<VideoPlayerBase> {
 //   records through it. Was Unk_020fc1b4.
 struct VideoPlayer : VideoPlayerBase {
     u32 unk_04;
-    u32 unk_08;  // 0 or 1: the frames are shown (GX_SetGraphicsMode) and the LCDs swapped back on stop
+    u32 showFrames;  // Was unk_08. 0 or 1: the frames are shown (GX_SetGraphicsMode) and the LCDs swapped back on stop
     u32 unk_0C;
     u32 shownVram;  // EVIDENCE: which of VRAM A/B shows: swapFrame calls GX_SetGraphicsMode with GX_DISPMODE_VRAM_B for 0, _A for 1, then flips it. Was unk_10.
     u8 frameShown;  // EVIDENCE: swapFrame swaps the VRAM only while it is 0, then sets it (the constructor sets 1). Was unk_14.

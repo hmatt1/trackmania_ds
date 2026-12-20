@@ -125,13 +125,13 @@ static inline CarAudio* carAudioGetInstance() {
 struct LocalPlayer : Player {
     CarPhysics* physics;  // EVIDENCE: load: vehicleConfig->createCar(vehicleName); stepped by update. Was unk_B4.
     s32 unk_B8;
-    s32 unk_BC;  // 0: the controls are read from padInput
+    s32 controlsFrozen;  // Was unk_BC. 0: the controls are read from padInput
     PlayerInput input;  // EVIDENCE: copied from padInput->controls by applyControls. Was unk_C0.
     // EVIDENCE: update (ITCM, src/unk_01fff43c.cpp) sets it to 0x800 when it plays a bounds-hit or collision sound,
     //   plays none while it is > 0, and counts it down by frameTime. Was unk_CC.
     s32 collisionSoundDelay;
-    s32 unk_D0;  // raceHud->raceTime at the last vf14
-    s32 unk_D4;  // the shortest time between two vf14s
+    s32 lastVf14RaceTime;  // Was unk_D0. raceHud->raceTime at the last vf14.
+    s32 minVf14Interval;  // Was unk_D4. the shortest time between two vf14s.
     s32 maxSpeed;  // EVIDENCE: update keeps the highest speed (Player::speed) in it. Was unk_D8.
     s32 unk_DC;
     s32 unk_E0;
@@ -179,15 +179,15 @@ extern "C" void localPlayerPassCheckpoint(LocalPlayer* self, int pieceIndex, u32
 LocalPlayer::LocalPlayer(s32 index_) : Player(index_) {
     physics = 0;
     unk_B8 = 0;
-    unk_BC = 0;
+    controlsFrozen = 0;
     input.throttle = 0;
     input.brake = 0;
     input.steer = 0;
     input.gear = 0;
     input.unk_08 = 0;
     collisionSoundDelay = 0;
-    unk_D0 = 0;
-    unk_D4 = 0;
+    lastVf14RaceTime = 0;
+    minVf14Interval = 0;
     maxSpeed = 0;
     unk_DC = 0;
     unk_E0 = 0;
@@ -248,8 +248,8 @@ void LocalPlayer::placeAtStart() {
 
 void LocalPlayer::reset() {
     collisionSoundDelay = 0;
-    unk_D0 = 0;
-    unk_D4 = 0;
+    lastVf14RaceTime = 0;
+    minVf14Interval = 0;
     loopCamera = 0;
     loopCameraTime = 0;
     savedCameraKind = 0;
@@ -286,7 +286,7 @@ void LocalPlayer::applyControls() {
     in.steer = 0;
     in.unk_0C = 0;
     PadInput* src = padInput;
-    if (unk_BC == 0) {
+    if (controlsFrozen == 0) {
         const PlayerInput& controls = src->controls;
         input.throttle = controls.throttle;
         input.brake = controls.brake;
@@ -313,11 +313,11 @@ void LocalPlayer::applyControls() {
 
 void LocalPlayer::vf14() {
     s32 now = raceHud->raceTime;
-    s32 last = unk_D0;
-    unk_D0 = now;
+    s32 last = lastVf14RaceTime;
+    lastVf14RaceTime = now;
     s32 interval = now - last;
-    if (interval < unk_D4 || unk_D4 == 0) {
-        unk_D4 = interval;
+    if (interval < minVf14Interval || minVf14Interval == 0) {
+        minVf14Interval = interval;
     }
 }
 

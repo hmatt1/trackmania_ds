@@ -17,7 +17,7 @@ u32 data_020fc1bc[2];
 }
 
 VideoPlayer::VideoPlayer() {
-    unk_08 = 0;
+    showFrames = 0;
     unk_0C = 0;
     unk_18 = 0;
     unk_30 = 0;
@@ -68,7 +68,7 @@ void VideoPlayer::stop() {
     delete[] buffer;
     buffer = 0;
     FS_CloseFile(&file);
-    if (unk_08 == 1) {
+    if (showFrames == 1) {
         GX_SetDispSelect(GX_DISP_SELECT_MAIN_SUB);
     }
     state = -1;
@@ -100,7 +100,7 @@ void VideoPlayer::swapFrame() {
     if (isPlaying()) {
         if (frameShown == 0) {
             frameShown = 1;
-            if (unk_08 <= 1) {
+            if (showFrames <= 1) {
                 if (shownVram == 0) {
                     GX_SetGraphicsMode(GX_DISPMODE_VRAM_B, GX_BGMODE_0, GX_BG0_AS_2D);
                 } else {
