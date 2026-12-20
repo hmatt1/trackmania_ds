@@ -24,13 +24,12 @@ extern char saveTextBuffer[11];
 // ---- the unit ----
 
 // The element of the array of 162 that UiSpriteTable's constructor makes (0x020af838; src/unk_020aa68c.cpp's range).
-// NOTE: the name stays Unk_020af860: symbols.txt gives this constructor (and the destructor in
-// src/menus/ui_sprite_table.cpp) the mangled names _ZN12Unk_020af860C1Ev/D1Ev at fixed addresses, and
-// MWCC will not define a constructor through a typedef alias, so the alias trick used elsewhere cannot
-// rename it while symbols.txt keeps the Unk_ name.
-struct Unk_020af860 {
+// SpriteEntry: a cell resource, a size and the cells of four states (fields match UiSpriteEntry in src/menus/ui_nodes.h).
+// Was Unk_020af860: symbols.txt kept the constructor/destructor mangled names _ZN12Unk_020af860C1Ev/D1Ev at fixed
+// addresses, and MWCC will not define a constructor through a typedef alias, so the alias trick cannot rename it.
+struct SpriteEntry {
     s32 unk_00;
-    Unk_020af860();
+    SpriteEntry();
 };
 
 extern "C" {
@@ -319,6 +318,6 @@ u32 Profile::vf5() {
     return 22;
 }
 
-Unk_020af860::Unk_020af860() {
+SpriteEntry::SpriteEntry() {
     unk_00 = -1;
 }

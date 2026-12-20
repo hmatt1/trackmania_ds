@@ -43,7 +43,7 @@ struct HudTimer {
     void update(s32 frames);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // The HUD's parts (src/unk_020b1454.h, with the counter above).
@@ -220,7 +220,7 @@ extern UiFactory* uiFactory;
 Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
+MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 // NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
@@ -245,7 +245,7 @@ void _ZN11HudMessages6updateEv(HudMessages* p, int a);
 void _ZN12RetriesPanel6updateEv(RetriesPanel* p, int a);
 void _ZN12HotSeatPanel6updateEv(HotSeatPanel* p, int a);
 void _ZN12NetworkPanel6updateEv(NetworkPanel* p, int a);
-void _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihih(SplitTimeDisplay* p, const Unk_Vec2& pos, int a, int b, u8 c, int d,
+void _ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihih(SplitTimeDisplay* p, const FxVec2& pos, int a, int b, u8 c, int d,
                                                      u8 e);
 }
 
@@ -643,8 +643,8 @@ static inline void createSplitTimes(RaceHud* self) {  // Was Unk_0212e5c0_placeT
     FxVec2 size;
     SplitTimeDisplay::getSize(&size);
     fx32 x = FX32_CONST(128) - size.x / 2;
-    _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihih(&self->splitTime, Unk_Vec2(x, FX32_CONST(12)), 0, 18, 0, 0, 1);
-    _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihih(&self->splitDiff, Unk_Vec2(x, FX32_CONST(31)), 0, 18, 0, 0, 1);
+    _ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihih(&self->splitTime, FxVec2(x, FX32_CONST(12)), 0, 18, 0, 0, 1);
+    _ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihih(&self->splitDiff, FxVec2(x, FX32_CONST(31)), 0, 18, 0, 0, 1);
     self->splitTime.setShown(0);
     self->splitDiff.setShown(0);
 }

@@ -304,15 +304,18 @@ typedef ChallengeFinishBoxTrigger_T<0> ChallengeFinishBoxTrigger;
 
 // Main's gaTrigger pool (data_020ffc70, src/unk_020a6b5c.cpp). The destructor clears it, so this unit's __sinit
 // makes it too (under main's guard, data_020ffca0); the link keeps main's copy of it.
+// Was Unk_020a6b5c_Pool: symbols.txt kept the mangled names _ZN17Unk_020a6b5c_PoolI9gaTriggerE6s_poolE and its
+// guard variable at fixed addresses; MWCC won't define a static member through a typedef alias, so the template
+// carries the name and GaTriggerPool<gaTrigger> is used at call sites.
 template <class T>
-struct Unk_020a6b5c_Pool {
+struct GaTriggerPool {
     static ObjectPool s_pool;
 };
 
 template <class T>
-ObjectPool Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
+ObjectPool GaTriggerPool<T>::s_pool(0x38, "gaTrigger");
 
-typedef Unk_020a6b5c_Pool<gaTrigger> GaTriggerPool;
+// No typedef: GaTriggerPool is the template name; GaTriggerPool<gaTrigger> is used at call sites.
 
 // The trigger's "CullIndex", when its table has one.
 // REVISIT: a function template stands for the four separate "CullIndex" strings (the strings of an inline function
@@ -446,7 +449,7 @@ TrackObjectSetup::~TrackObjectSetup() {
     handlers->remove("FixedCamera");
     delete trackObjectHandlers;
     trackObjectHandlers = 0;
-    poolRelease(&GaTriggerPool::s_pool);
+    poolRelease(&GaTriggerPool<gaTrigger>::s_pool);
 }
 
 // EVIDENCE: push_back to the list; TriggerList's constructor passes itself. Was func_ov002_0211e80c.

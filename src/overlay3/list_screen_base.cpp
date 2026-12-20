@@ -56,9 +56,9 @@ void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItem
 // ---- the unit ----
 
 // Gives a vector's memory back. REVISIT: a guess at a helper, as in src/unk_020b8b00.cpp.
-// NOTE: the name stays Unk_freeVector: symbols.txt mangles its instantiations (_Z14Unk_freeVectorI...Ev) at fixed addresses.
+// NOTE: the name stays freeVector: symbols.txt mangles its instantiations (_Z14Unk_freeVectorI...Ev) at fixed addresses.
 template <class T>
-void Unk_freeVector(std::vector<T>& v) {
+void freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);
 }
 
@@ -107,9 +107,9 @@ void FrontEndMenuScreen::enter(int prevState) {
 void FrontEndMenuScreen::leave(int nextState) {
     FrontEndScreen::leave(nextState);
     menuItems.clear();
-    Unk_freeVector(menuItems);
+    freeVector(menuItems);
     itemRows.clear();
-    Unk_freeVector(itemRows);
+    freeVector(itemRows);
     aButton = (MenuNode*)0;
     bButton = (MenuNode*)0;
     upArrow = (MenuNode*)0;

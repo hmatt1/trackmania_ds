@@ -144,11 +144,12 @@ struct Visual3dView : virtual RefCounted {
 // REVISIT: the element type of unk_04 is not known. It is a 4-byte type other than long/unsigned long: the ROM has
 // the overlay's own __vec_deleter copies for it (0x02122d74..0x021231bc), while unk_10's calls go to main's
 // __vec_deleter<unsigned long> (msl_thread.o). An enum gives the copies their own names and the same code.
-enum Unk_027e0bb8_E04 { UNK_027E0BB8_E04_MAX = 0x7fffffff };
+// Was Unk_027e0bb8_E04: ov002's symbols.txt kept the mangled names _ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EE*
+// at fixed addresses; MWCC won't define template specializations through a typedef alias, so the enum carries the name
+// SurfaceIndex directly.
+enum SurfaceIndex { UNK_027E0BB8_E04_MAX = 0x7fffffff };
 
-// NOTE: the enum's name stays Unk_027e0bb8_E04: ov002's symbols.txt mangles this vector's
-// __vec_deleter copies under it (16Unk_027e0bb8_E04) at fixed addresses.
-typedef Unk_027e0bb8_E04 SurfaceIndex;
+// No typedef: SurfaceIndex is the enum name directly.
 
 // REVISIT: the name only. The ROM's array constructor/destructor pointers for backdrop are main's
 // _ZN11Visual3dRefD1Ev (0x02005a3c, src/unk_020052cc.cpp) and a Thumb default constructor at 0x0210e4f4, so the four

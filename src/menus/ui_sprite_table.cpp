@@ -46,7 +46,9 @@ void loadFonts(UiFactory* self, const ScriptName& path, const SpriteNameId& pale
 // which the next object has (0x020af860, src/unk_020af860.cpp).
 // NOTE: the same 16-byte entry as UiSpriteEntry (src/unk_0208a960.h), declared here for its
 //   constructor/destructor symbols (0x020af860); fields named as UiSpriteEntry's.
-struct Unk_020af860 {
+// Was Unk_020af860: symbols.txt kept the constructor/destructor mangled names _ZN12Unk_020af860C1Ev/D1Ev at
+// fixed addresses, and MWCC will not define a constructor/destructor through a typedef alias.
+struct SpriteEntry {
     SpriteNameId cellsName;
     u16 width;
     u16 height;
@@ -58,14 +60,9 @@ struct Unk_020af860 {
     s8 depth;
     u8 unk_0E[2];
 
-    Unk_020af860();
-    ~Unk_020af860();
+    SpriteEntry();
+    ~SpriteEntry();
 };
-
-// NOTE: the name stays Unk_020af860: symbols.txt mangles its destructor as _ZN12Unk_020af860D1Ev at
-// 0x020af82c (and its constructor, defined in src/io/profile.cpp, likewise at 0x020af860), and MWCC
-// will not define a constructor/destructor through a typedef alias.
-typedef Unk_020af860 SpriteEntry;
 
 // EVIDENCE: fills the 162 UI sprite entries ("FE/Cell/Wireless", "FE/Cell/AB", "FE/Cell/LR", "HUD/Cell/Coppers", ...)
 //   and hands them to loadFonts with "config/ui" and "fonts/cell/font". Was Unk_020ffcac.
@@ -119,7 +116,7 @@ UiSpriteTable::UiSpriteTable() {
 
 // REVISIT: defined here, out of line, for its place before the constructor; it may be the inline copy of an
 // UiSpriteEntry's destructor.
-Unk_020af860::~Unk_020af860() {}
+SpriteEntry::~SpriteEntry() {}
 
 #include <nitro/code32.h>
 

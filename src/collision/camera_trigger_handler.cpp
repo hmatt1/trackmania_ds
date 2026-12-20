@@ -44,25 +44,27 @@ extern "C" void triggerListAdd(TriggerList* self, Trigger* trigger);
 // last, where the __sinit's strings go (an inline function's string would be a data item of its own).
 // REVISIT: the byte isDebugDrawn/setDebugDrawn read and write (data_020ffc9c) comes after the pool in .bss, which a plain static member
 // (sorted with the file's other data, smallest first) does not give; as a class template's static it does.
+// Was Unk_020a6b5c_Flag: symbols.txt kept the mangled name _ZN17Unk_020a6b5c_FlagI9gaTriggerE5s_unkE at fixed
+// address 0x020ffc9c; MWCC won't define a static member through a typedef alias, so the template carries the name
+// and DebugDrawnFlag<gaTrigger> is used at call sites.
 template <class T>
-struct Unk_020a6b5c_Flag {
+struct DebugDrawnFlag {
     static u8 s_unk;
 };
 
 template <class T>
-u8 Unk_020a6b5c_Flag<T>::s_unk;
+u8 DebugDrawnFlag<T>::s_unk;
 
 template <class T>
-struct Unk_020a6b5c_Pool {
+struct GaTriggerPool {
     static ObjectPool s_pool;
 };
 
 template <class T>
-ObjectPool Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
+ObjectPool GaTriggerPool<T>::s_pool(0x38, "gaTrigger");
 
 struct gaTrigger;
-typedef Unk_020a6b5c_Flag<gaTrigger> DebugDrawnFlag;
-typedef Unk_020a6b5c_Pool<gaTrigger> GaTriggerPool;
+// No typedef: GaTriggerPool is the template name; GaTriggerPool<gaTrigger> is used at call sites.
 
 struct gaTrigger : Trigger {
     TriggerPlane plane;  // EVIDENCE: the plane testPoint checks the players' points against (crossedInside), reset from the trigger's matrix, as CheckpointTrigger's. Was unk_80.
@@ -115,14 +117,14 @@ struct gaTrigger : Trigger {
     }
     virtual void update() { part.update(); }
     virtual void drawDebug(const MtxFx43* matrix_) { plane.drawDebug(matrix_); }
-    virtual u8 isDebugDrawn() { return DebugDrawnFlag::s_unk; }
-    virtual void setDebugDrawn(u8 drawn) { DebugDrawnFlag::s_unk = drawn; }
+    virtual u8 isDebugDrawn() { return DebugDrawnFlag<gaTrigger>::s_unk; }
+    virtual void setDebugDrawn(u8 drawn) { DebugDrawnFlag<gaTrigger>::s_unk = drawn; }
 
     static void* operator new(size_t size) {
-        return poolAlloc(&GaTriggerPool::s_pool, size, size);
+        return poolAlloc(&GaTriggerPool<gaTrigger>::s_pool, size, size);
     }
     static void operator delete(void* p, size_t size) {
-        poolFree(&GaTriggerPool::s_pool, p, size, size);
+        poolFree(&GaTriggerPool<gaTrigger>::s_pool, p, size, size);
     }
 };
 

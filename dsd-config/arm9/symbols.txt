@@ -4311,7 +4311,7 @@ _ZNSt13__vec_deleterI10NodeSpriteSaIS0_EE13sub_push_backERKS0_ kind:function(thu
 _ZNSaI10NodeSpriteE9constructEPS_RKS_ kind:function(thumb,size=0x4a) addr:0x0208dbe4
 _ZN6RefPtrI14Visual2dSpriteEC1ERKS1_ kind:function(thumb,size=0x1a) addr:0x0208dc30
 _ZN6NameIdI11SpriteNamesEC1ERKS1_ kind:function(thumb,size=0x2a) addr:0x0208dc4c
-_ZN8Unk_Vec2C1ERKS_ kind:function(thumb,size=0xa) addr:0x0208dc78
+_ZN6FxVec2C1ERKS_ kind:function(thumb,size=0xa) addr:0x0208dc78
 _ZNSt13__vec_deleterI10NodeSpriteSaIS0_EE3endEv kind:function(thumb,size=0xc) addr:0x0208dc84
 _ZNSt13__vec_deleterI10NodeSpriteSaIS0_EE5allocEv kind:function(thumb,size=0x4) addr:0x0208dc90
 _ZNSt13__vec_deleterI10NodeSpriteSaIS0_EE3capEv kind:function(thumb,size=0x4) addr:0x0208dc94
@@ -4325,7 +4325,7 @@ _ZN8MenuNodeC1Ellmmm kind:function(thumb,size=0xd4) addr:0x0208e034
 _ZNSt6vectorI7Unk_PtrI8MenuNodeESaIS2_EED1Ev kind:function(thumb,size=0xc) addr:0x0208e108
 _ZNSt17__vec_constructorI7Unk_PtrI8MenuNodeESaIS2_ELb0EED2Ev kind:function(thumb,size=0xc) addr:0x0208e114
 _ZN8MenuNodeC2Ellmmm kind:function(thumb,size=0xd4) addr:0x0208e120
-_Z19directionalDistance8Unk_Vec2S_RKS_ kind:function(thumb,size=0xf8) addr:0x0208e1f4
+_Z19directionalDistance6FxVec2S_RKS_ kind:function(thumb,size=0xf8) addr:0x0208e1f4
 _ZNSt13__vec_deleterI10NodeSpriteSaIS0_EED2Ev kind:function(thumb,size=0x36) addr:0x0208e2ec
 _ZNSt13__vec_deleterI10NodeSpriteSaIS0_EE13sub_push_backERKS0_N10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x22) addr:0x0208e324
 _ZNSt13__vec_deleterI10NodeSpriteSaIS0_EE15reallocate_copyEm kind:function(thumb,size=0x7e) addr:0x0208e348
@@ -4939,9 +4939,9 @@ makeLButton kind:function(thumb,size=0x38) addr:0x020acd60
 makeBButton kind:function(thumb,size=0x44) addr:0x020acd98
 makeAButton kind:function(thumb,size=0x34) addr:0x020acddc
 _ZN13UiSpriteTable13fillUiSpritesEv kind:function(arm,size=0x2a1c) addr:0x020ace10
-_ZN12Unk_020af860D1Ev kind:function(thumb,size=0xc) addr:0x020af82c
+_ZN11SpriteEntryD1Ev kind:function(thumb,size=0xc) addr:0x020af82c
 _ZN13UiSpriteTableC1Ev kind:function(thumb,size=0x28) addr:0x020af838
-_ZN12Unk_020af860C1Ev kind:function(arm,size=0xc) addr:0x020af860
+_ZN11SpriteEntryC1Ev kind:function(arm,size=0xc) addr:0x020af860
 _ZN7Profile3vf5Ev kind:function(arm,size=0x8) addr:0x020af86c
 profileSetCarSkin kind:function(arm,size=0x1c) addr:0x020af874
 profileGetCarSkins kind:function(arm,size=0x18) addr:0x020af890
@@ -5143,7 +5143,7 @@ _ZN10MenuScreen9freeMenusE7Unk_PtrI4MenuES2_ kind:function(arm,size=0x4) addr:0x
 _ZN10MenuScreen10chooseItemEm kind:function(thumb,size=0x76) addr:0x020b8b6c
 cyclePalette kind:function(thumb,size=0xa4) addr:0x020b8be4
 _ZN10MenuScreen14addItemSpritesEP13MenuItemNodesm kind:function(thumb,size=0x2c8) addr:0x020b8c88
-_ZN10MenuScreen12makeItemNodeEmPK8Unk_Vec2 kind:function(thumb,size=0x1c8) addr:0x020b8f50
+_ZN10MenuScreen12makeItemNodeEmPK6FxVec2 kind:function(thumb,size=0x1c8) addr:0x020b8f50
 _ZN10MenuScreen13makeItemNodesE7Unk_PtrI4MenuES2_ kind:function(thumb,size=0x1ac) addr:0x020b9118
 _ZN10MenuScreen10clearItemsEv kind:function(thumb,size=0x164) addr:0x020b92c4
 _ZN10MenuScreen11getItemMenuEv kind:function(arm,size=0x20) addr:0x020b9428
@@ -5176,8 +5176,8 @@ _ZNSt17__vec_constructorI13MenuItemNodesSaIS0_ELb0EED2Ev kind:function(thumb,siz
 _ZN10MenuScreenC2Em kind:function(thumb,size=0x8c) addr:0x020bb914
 _ZN8MenuItemC1EPcllh kind:function(thumb,size=0x30) addr:0x020bb9a0
 _ZN8MenuItemC1EPKcllh kind:function(thumb,size=0x4c) addr:0x020bb9d0
-_Z14Unk_freeVectorI8MenuItemEvRSt6vectorIT_SaIS2_EE kind:function(thumb,size=0x20) addr:0x020bba1c
-_Z14Unk_freeVectorI13MenuItemNodesEvRSt6vectorIT_SaIS2_EE kind:function(thumb,size=0x2c) addr:0x020bba3c
+_Z10freeVectorI8MenuItemEvRSt6vectorIT_SaIS2_EE kind:function(thumb,size=0x20) addr:0x020bba1c
+_Z10freeVectorI13MenuItemNodesEvRSt6vectorIT_SaIS2_EE kind:function(thumb,size=0x2c) addr:0x020bba3c
 _ZNSt13__vec_deleterI8MenuItemSaIS0_EED2Ev kind:function(thumb,size=0x24) addr:0x020bba68
 _ZNSt13__vec_deleterI8MenuItemSaIS0_EE13sub_push_backERKS0_N10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x22) addr:0x020bba8c
 _ZNSt13__vec_deleterI13MenuItemNodesSaIS0_EED2Ev kind:function(thumb,size=0x8e) addr:0x020bbab0
@@ -5611,12 +5611,12 @@ _ZN16SplitTimeDisplay6redrawEv kind:function(arm,size=0x25c) addr:0x020cdfec
 _ZN16SplitTimeDisplay7setTimeEl kind:function(arm,size=0x28) addr:0x020ce248
 _ZN16SplitTimeDisplay9setBehindEv kind:function(arm,size=0x3c) addr:0x020ce270
 _ZN16SplitTimeDisplay8setAheadEv kind:function(arm,size=0x3c) addr:0x020ce2ac
-_ZN16SplitTimeDisplay7getSizeEP8Unk_Vec2 kind:function(thumb,size=0x14) addr:0x020ce2e8
+_ZN16SplitTimeDisplay7getSizeEP6FxVec2 kind:function(thumb,size=0x14) addr:0x020ce2e8
 _ZN16SplitTimeDisplay8setShownEh kind:function(thumb,size=0x3a) addr:0x020ce2fc
 _ZN16SplitTimeDisplay5resetEv kind:function(thumb,size=0x54) addr:0x020ce338
 _ZN16SplitTimeDisplay8setLayerERK6RefPtrI5LayerE kind:function(thumb,size=0xa8) addr:0x020ce38c
 _ZN16SplitTimeDisplay13removeSpritesEv kind:function(thumb,size=0x102) addr:0x020ce434
-_ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl kind:function(thumb,size=0x200) addr:0x020ce538
+_ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihl kind:function(thumb,size=0x200) addr:0x020ce538
 _ZN16SplitTimeDisplayD1Ev kind:function(thumb,size=0xac) addr:0x020ce738
 _ZN16SplitTimeDisplayC1Ev kind:function(thumb,size=0xe0) addr:0x020ce7e4
 _ZN19EditorMessageScreenD1Ev kind:function(arm,size=0x20) addr:0x020ce8c4
@@ -6982,9 +6982,9 @@ raceSetup kind:bss addr:0x020ffc58
 networkLink kind:bss addr:0x020ffc5c
 recordingManager kind:bss addr:0x020ffc60
 @13940 kind:bss addr:0x020ffc64
-_ZN17Unk_020a6b5c_PoolI9gaTriggerE6s_poolE kind:bss addr:0x020ffc70
-_ZN17Unk_020a6b5c_FlagI9gaTriggerE5s_unkE kind:bss(size=0x1) addr:0x020ffc9c
-_ZGVN17Unk_020a6b5c_PoolI9gaTriggerE6s_poolE kind:bss addr:0x020ffca0
+_ZN13GaTriggerPoolI9gaTriggerE6s_poolE kind:bss addr:0x020ffc70
+_ZN14DebugDrawnFlagI9gaTriggerE5s_unkE kind:bss(size=0x1) addr:0x020ffc9c
+_ZGVN13GaTriggerPoolI9gaTriggerE6s_poolE kind:bss addr:0x020ffca0
 carRumble kind:bss addr:0x020ffca4
 vehicleConfig kind:bss addr:0x020ffca8
 uiSpriteTable kind:bss addr:0x020ffcac

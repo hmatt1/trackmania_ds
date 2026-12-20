@@ -159,7 +159,7 @@ _ZN8HudTimer8setShownEh kind:function(thumb,size=0x2a) addr:0x0210eb34
 hudTimerReset kind:function(thumb,size=0x52) addr:0x0210eb60
 _ZN8HudTimer11moveToLayerERK6RefPtrI5LayerE kind:function(thumb,size=0xa8) addr:0x0210ebb4
 _ZN8HudTimer13removeSpritesEv kind:function(thumb,size=0x102) addr:0x0210ec5c
-_ZN8HudTimer13createSpritesERK8Unk_Vec2iihih kind:function(thumb,size=0x240) addr:0x0210ed60
+_ZN8HudTimer13createSpritesERK6FxVec2iihih kind:function(thumb,size=0x240) addr:0x0210ed60
 _ZN8HudTimerD1Ev kind:function(thumb,size=0xac) addr:0x0210efa0
 _ZN8HudTimerC1Ev kind:function(thumb,size=0x9c) addr:0x0210f04c
 triggerMarkerSetMatrix kind:function(arm,size=0x1c) addr:0x0210f0e8
@@ -497,12 +497,12 @@ trackSceneLoad kind:function(thumb,size=0x65c) addr:0x021224f4
 trackSceneGetSurface kind:function(thumb,size=0x32) addr:0x02122b50
 _ZN10TrackSceneD1Ev kind:function(thumb,size=0xd0) addr:0x02122b84
 _ZN10TrackSceneC1Ev kind:function(thumb,size=0x120) addr:0x02122c54
-_ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EED2Ev kind:function(arm,size=0x44) addr:0x02122d74
-_ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EE6appendEmN10Metrowerks8int2typeILi1EEE kind:function(arm,size=0x8c) addr:0x02122db8
-_ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EE14append_reallocEm kind:function(arm,size=0x1f8) addr:0x02122e44
-_ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EE7grow_byEm kind:function(arm,size=0xd8) addr:0x0212303c
-_ZNSt20__vec_deleter_helperI16Unk_027e0bb8_E04RSaIS0_EED1Ev kind:function(arm,size=0x48) addr:0x02123114
-_ZNSt13__vec_deleterI16Unk_027e0bb8_E04RSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE kind:function(arm,size=0x60) addr:0x0212315c
+_ZNSt13__vec_deleterI12SurfaceIndexSaIS0_EED2Ev kind:function(arm,size=0x44) addr:0x02122d74
+_ZNSt13__vec_deleterI12SurfaceIndexSaIS0_EE6appendEmN10Metrowerks8int2typeILi1EEE kind:function(arm,size=0x8c) addr:0x02122db8
+_ZNSt13__vec_deleterI12SurfaceIndexSaIS0_EE14append_reallocEm kind:function(arm,size=0x1f8) addr:0x02122e44
+_ZNSt13__vec_deleterI12SurfaceIndexSaIS0_EE7grow_byEm kind:function(arm,size=0xd8) addr:0x0212303c
+_ZNSt20__vec_deleter_helperI12SurfaceIndexRSaIS0_EED1Ev kind:function(arm,size=0x48) addr:0x02123114
+_ZNSt13__vec_deleterI12SurfaceIndexRSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE kind:function(arm,size=0x60) addr:0x0212315c
 particleManagerUpdate kind:function(thumb,size=0x7c) addr:0x021231bc
 _ZN15ParticleManagerD0Ev kind:function(thumb,size=0x114) addr:0x02123238
 _ZN15ParticleManagerD1Ev kind:function(thumb,size=0x110) addr:0x0212334c
@@ -890,7 +890,7 @@ _ZZ26Unk_ov002_0211e7ac_setCullI27ChallengeFinishBoxTrigger_TILi0EEEvPT_P6LuaRef
 _ZTV16CarMountedCamera kind:data(any) addr:0x0212da6c
 @stringBase0 kind:data(byte[123]) addr:0x0212daa4
 _ZZSt4sortISt15__wrap_iteratorISt6vectorIP10PlayerViewSaIS3_EEPS3_EPFbS3_S3_EEvT_SK_T0_E7shuffle_0 kind:data(any) addr:0x0212db20
-_ZZNSt9allocatorI16Unk_027e0bb8_E04E8allocateEmPKvEs kind:data(byte[26]) addr:0x0212db24
+_ZZNSt9allocatorI12SurfaceIndexE8allocateEmPKvEs kind:data(byte[26]) addr:0x0212db24
 @stringBase0 kind:data(byte[330]) addr:0x0212db40
 _ZTV15ParticleManager kind:data(any) addr:0x0212dc8c
 _ZZNSt9allocatorI13ParticleEntryE8allocateEmPKvEs kind:data(byte[26]) addr:0x0212dc9c

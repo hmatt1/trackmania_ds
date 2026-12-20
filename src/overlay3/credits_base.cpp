@@ -10,7 +10,7 @@
 // for vf17's state on node 1001; vf9 takes everything down again.
 // The object starts with the ARM copies of the inline destructor (D1), vf25 and D0 (those of vf16, vf23 and vf24 are
 // the credits' object's, linked first), then its Thumb functions in the reverse of their order here, then the copy of
-// Unk_freeVector (0x0210c084, before the share host menu's object).
+// freeVector (0x0210c084, before the share host menu's object).
 // See docs/2026-12-10_object_ov003_0210afb4_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro/types.h>
@@ -57,9 +57,9 @@ void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
 
 // Gives a vector's memory back. REVISIT: as src/unk_020b8b00.cpp's helper (a guess there too); defined here again,
 // as a template its copy for the texts' vector is this object's (0x0210c084).
-// NOTE: the name stays Unk_freeVector: symbols.txt mangles its instantiations (_Z14Unk_freeVectorI...Ev) at fixed addresses.
+// NOTE: the name stays freeVector: symbols.txt mangles its instantiations (_Z14Unk_freeVectorI...Ev) at fixed addresses.
 template <class T>
-void Unk_freeVector(std::vector<T>& v) {
+void freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);
 }
 
@@ -240,7 +240,7 @@ void ScrollingTextScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     textTree = (Menu*)0;
     upArrow = (MenuNode*)0;
     downArrow = (MenuNode*)0;
-    Unk_freeVector(textNodes);
+    freeVector(textNodes);
 }
 
 void ScrollingTextScreen::makeTextTree() {
