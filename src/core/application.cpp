@@ -238,7 +238,7 @@ void Application::runFrames(u32 frames) {
 // EVIDENCE: NitroMain mounts what it gives (when not 0) through the file system's mountArchive (NNS_FndMountArchive "HRZ").
 //   Was vf2.
 HrzArchiveSource* Application::getArchive() {
-    return hrzArchiveSource.unk_00 != 0 ? &hrzArchiveSource : 0;
+    return hrzArchiveSource.isActive != 0 ? &hrzArchiveSource : 0;
 }
 
 // EVIDENCE: releases layer0 and layer1 (layerGetVisualCount) and clears them; the modes' leave calls it. Was func_0203e970.

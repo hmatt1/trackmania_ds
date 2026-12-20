@@ -22,9 +22,9 @@ struct SoundNumber {
 // EVIDENCE: what loadSeqArc stores per NNS_SndArcGetSeqArcIdxSymbol name and play passes to
 //   NNS_SndArcPlayerStartSeqArc. Was Unk_02060e30_Seq.
 struct SeqArcSeqInfo {
-    s16 unk_00;
-    s16 unk_02;
-    s32 unk_04;
+    s16 seqArcNo;  // Was unk_00.
+    s16 seqNo;  // Was unk_02.
+    s32 heapLevel;  // Was unk_04.
 };
 
 // A name and its number in the archive (8 bytes).
@@ -39,8 +39,8 @@ struct SoundNameEntry {
 // EVIDENCE: the entries of seqArcSeqs (loadSeqArc). Was Unk_02060e30_E12.
 struct SeqArcSeqEntry {
     SoundNameId unk_00;
-    SeqArcSeqInfo unk_04;
-    SeqArcSeqEntry(const SoundNameId& name, SeqArcSeqInfo seq) : unk_00(name), unk_04(seq) {}
+    SeqArcSeqInfo heapLevel;
+    SeqArcSeqEntry(const SoundNameId& name, SeqArcSeqInfo seq) : unk_00(name), heapLevel(seq) {}
 };
 
 

@@ -70,7 +70,7 @@ struct Layer : virtual RefCounted {
 //   archive "HRZ" (the file system's mountArchive, NNS_FndMountArchive). Nothing in the source sets it.
 // Was Unk_020f35e4.
 struct HrzArchiveSource {
-    s32 unk_00;
+    s32 isActive;  // Was unk_00.
 };
 
 // The abstract base of Application (0x020dd174 is its vtable). It is defined before FileStream: the order of
