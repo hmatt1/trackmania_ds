@@ -845,7 +845,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     editorSetMapScreen(ui->topBg.ptr, bg);
     editorSetMapChars(ui->topBg.ptr, bg);
     setMapPalette(ui->topBg.ptr, Visual2dMap::H("editor/screen/help_all"));
-    ui->topBg.ptr->func_02070a04(0, 1);
+    ui->topBg.ptr->setBgPalette(0, 1);
     ui->topBg.ptr->visible = 1;
     ui->layer.ptr->addVisual(ui->topBg.ptr);
     ui->helpTitle = makeText(factory, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
@@ -930,7 +930,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     editorSetMapChars(ui->bottomBg.ptr, bg);
     setMapPalette(ui->bottomBg.ptr, bg);
     ui->bottomBg.ptr->visible = 1;
-    ui->bottomBg.ptr->func_02070a04(0, 1);
+    ui->bottomBg.ptr->setBgPalette(0, 1);
     ui->layer.ptr->addVisual(ui->bottomBg.ptr);
     for (int i = 0; i < 5; i++) {
         ui->lockIcons[i] = makeEntryNode(factory, 115, FxVec2(fixedFromInt(pieceButtonX[i] + 4), FX32_CONST(162)));

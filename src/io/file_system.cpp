@@ -248,9 +248,9 @@ void FileSystem::openZip(const char* zip, const char* dat, const char* bin) {
                 binFile.read(zipIndex->getEntryWords(), wordCount * zipIndex->wordByteSize());
                 binFile.read(zipIndex->getNames(), namesSize);
                 binFile.close();
-                zipIndex->func_0208889c(entryCount);
-                zipIndex->func_02088898(wordCount);
-                zipIndex->func_02088894(namesSize);
+                zipIndex->setEntryCount(entryCount);
+                zipIndex->setEntryWordCount(wordCount);
+                zipIndex->setNameCount(namesSize);
             }
         }
     }

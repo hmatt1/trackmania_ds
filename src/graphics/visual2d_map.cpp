@@ -41,7 +41,8 @@ void Visual2dMap::getWindow(FxVec2* outMin, FxVec2* outMax) {
     *outMax = windowMax;
 }
 
-void Visual2dMap::func_02070a04(u8 a, u8 b) {
+// Was func_02070a04.
+void Visual2dMap::setBgPalette(u8 a, u8 b) {
     unk_6C = a;
     unk_6D_0 = b;
 }

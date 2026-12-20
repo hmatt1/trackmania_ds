@@ -85,9 +85,9 @@ struct PackedFileIndex {
     PackedFileEntry root;  // EVIDENCE: the root entry (read first from vfs.bin); find and listDir start from it. Was unk_24.
 
     PackedFileIndex(int entryCount, int wordCount, int namesSize);
-    void func_02088894(int size);
-    void func_02088898(int size);
-    void func_0208889c(int size);
+    void setNameCount(int size);
+    void setEntryWordCount(int size);
+    void setEntryCount(int size);
     s32 wordByteSize();
     s32 entryByteSize();
     void* getNames();

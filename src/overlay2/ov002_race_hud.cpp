@@ -727,7 +727,7 @@ void RaceHud::load() {
         topStrip->bgLayer = 2;
         setMapPalette(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
     }
-    topStrip->func_02070a04(0, 1);
+    topStrip->setBgPalette(0, 1);
     topStrip->visible = 0;
     layer->addVisual(topStrip);
     GraphicsManagerBase* gfx = graphicsManager;
@@ -752,7 +752,7 @@ void RaceHud::load() {
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/SoloHUDBottomScreen"));
         bottomBackground->bgLayer = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(raceHudBottomPaletteName));
-        bottomBackground->func_02070a04(0, 1);
+        bottomBackground->setBgPalette(0, 1);
         layer->addVisual(bottomBackground);
         break;
     case 4:
@@ -760,14 +760,14 @@ void RaceHud::load() {
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/HotSeatHUDBottomScreen"));
         bottomBackground->bgLayer = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(raceHudBottomPaletteName));
-        bottomBackground->func_02070a04(0, 1);
+        bottomBackground->setBgPalette(0, 1);
         layer->addVisual(bottomBackground);
         break;
     case 2:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/MultiHUDBottomScreen"));
         bottomBackground->bgLayer = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(raceHudBottomPaletteName));
-        bottomBackground->func_02070a04(0, 1);
+        bottomBackground->setBgPalette(0, 1);
         layer->addVisual(bottomBackground);
         gfx->loadMap(Visual2dMap::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
         break;

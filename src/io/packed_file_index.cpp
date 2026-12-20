@@ -120,14 +120,14 @@ s32 PackedFileIndex::wordByteSize() {
     return sizeof(u32);
 }
 
-void PackedFileIndex::func_0208889c(int size) {
+void PackedFileIndex::setEntryCount(int size) {
     entries.size = size;
 }
 
-void PackedFileIndex::func_02088898(int size) {
+void PackedFileIndex::setEntryWordCount(int size) {
     entryWords.size = size;
 }
 
-void PackedFileIndex::func_02088894(int size) {
+void PackedFileIndex::setNameCount(int size) {
     names.size = size;
 }

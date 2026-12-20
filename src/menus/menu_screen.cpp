@@ -248,7 +248,7 @@ void MenuScreen::makeBackgrounds(int side) {
         } else {
             bottomBackground.ptr->bgLayer = 2;
         }
-        bottomBackground.ptr->func_02070a04(0, 1);
+        bottomBackground.ptr->setBgPalette(0, 1);
         bottomBackground.ptr->visible = 1;
         screenLayer.ptr->addVisual(bottomBackground.ptr);
     }
@@ -261,7 +261,7 @@ void MenuScreen::makeBackgrounds(int side) {
         } else {
             topBackground.ptr->bgLayer = 6;
         }
-        topBackground.ptr->func_02070a04(0, 1);
+        topBackground.ptr->setBgPalette(0, 1);
         topBackground.ptr->visible = 1;
         screenLayer.ptr->addVisual(topBackground.ptr);
     }

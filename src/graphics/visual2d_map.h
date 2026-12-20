@@ -39,9 +39,9 @@ struct Visual2dMap : Visual {
     FxVec2 affineOffset;  // EVIDENCE: getAffine's d: G2S_SetBG2Affine's x1, y1 (the BG offset). Was unk_5C.
     s32 affineCos;  // EVIDENCE: getAffine's a: the affine matrix's _00 and _11 (with affineSin a rotation/scale). Was unk_64.
     s32 affineSin;  // EVIDENCE: getAffine's b: the matrix's _01 (and -_10). Was unk_68.
-    u8 unk_6C;  // NOTE: a BG palette number: 0xff (the constructors') makes showTileMap take BG palette slots for the map's palette; func_02070a04 sets it.
+    u8 unk_6C;  // NOTE: a BG palette number: 0xff (the constructors') makes showTileMap take BG palette slots for the map's palette; setBgPalette sets it.
     // bit fields are allocated from bit 0 up
-    u8 unk_6D_0 : 1;  // NOTE: func_02070a04's b; with unk_6C != 0xff showTileMap marks the palette for loading when set.
+    u8 unk_6D_0 : 1;  // NOTE: setBgPalette's b; with unk_6C != 0xff showTileMap marks the palette for loading when set.
     u8 fullScreen : 1;  // EVIDENCE: the tile map context places the whole 32x32 screen (placedSize 0x400, both rectangles the full map), queues a flush every frame and takes the BG offset from scrollX/Y. Was unk_6D_1.
     u8 hasScreen : 1;  // EVIDENCE: set with screenName (the named constructor, editorSetMapScreen); the context loads the screen only when set, the frame code makes no context without it. Was unk_6D_2.
     u8 hasChars : 1;  // EVIDENCE: set with charsName; the context loads the characters only when set. Was unk_6D_3.
@@ -53,7 +53,8 @@ struct Visual2dMap : Visual {
     Visual2dMap();
     Visual2dMap(const H& h);
     virtual ~Visual2dMap();
-    void func_02070a04(u8 a, u8 b);
+    // Was func_02070a04.
+    void setBgPalette(u8 a, u8 b);
     // EVIDENCE: returns windowMin and windowMax; the affine tile map context passes them (>> 12) to
     //   G2S_SetWnd0Position (src/unk_02088bc4.cpp). Was func_02070a20.
     void getWindow(FxVec2* outMin, FxVec2* outMax);
