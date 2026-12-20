@@ -9,9 +9,9 @@
 // EVIDENCE: an OSThread with its own stack: OS_CreateThread with the entry threadEntry (which calls run()), then
 //   OS_WakeupThreadDirect; FileSystem's loader thread and the network object derive from it. Was Unk_0207a984.
 struct Thread {
-    u8 unk_04[0x1c00];  // the stack
+    u8 stack[0x1c00];  // the thread's stack (0x1c00 bytes, the stackSize passed to OS_CreateThread). Was unk_04.
     u32 priority;       // EVIDENCE: the constructor's argument, OS_CreateThread's priority (its address the stack top). Was unk_1C04.
-    u8 unk_1C08[0xc0];  // the OSThread
+    u8 osThread[0xc0];  // the OSThread, cast and passed to OS_CreateThread and OS_WakeupThreadDirect. Was unk_1C08.
 
     Thread(u32 prio);
     virtual ~Thread();

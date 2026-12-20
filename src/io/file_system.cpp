@@ -124,7 +124,7 @@ FileStream* FileSystem::open(const char* path, int mode) {
     } else if (!packed) {
         stream = new (rawFilePool) dsRawFile(buf);
     } else if (zipOpen) {
-        stream = new (packedFilePool) dsPackedFile(buf, OS_GetCurrentThread() == (OSThread*)unk_1C08);
+        stream = new (packedFilePool) dsPackedFile(buf, OS_GetCurrentThread() == (OSThread*)osThread);
     }
     return stream;
 }
@@ -364,7 +364,7 @@ void FileSystem::cancelLoad(s32 id) {
 u8 FileSystem::isLoading() { return loading; }
 
 void FileSystem::waitForWork() {
-    if (OS_GetCurrentThread() == (OSThread*)unk_1C08) {
+    if (OS_GetCurrentThread() == (OSThread*)osThread) {
         OSMessage msg;
         OS_ReceiveMessage(&loaderQueue, &msg, OS_MESSAGE_BLOCK);
     }

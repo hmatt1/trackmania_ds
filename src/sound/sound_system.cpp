@@ -409,7 +409,7 @@ void SoundSystem::load(const SoundNameId& name) {
     i = findSoundName(seqs, name);
     if (i != seqs.size()) {
         NNS_SndHeapGetFreeSize(heap);
-        u32 seqNo = seqs[i].heapLevel.seqArcNo;
+        u32 seqNo = seqs[i].unk_04.unk_00;
         if (archiveInMemory == 0) {
             heapLevel = NNS_SndHeapSaveState(heap);
             const NNSSndSeqParam* seqParam = NNS_SndArcGetSeqParam(seqNo);
@@ -453,7 +453,7 @@ u32 SoundSystem::playWave(const SoundNameId& name, u32 index) {
     if (slot == 0) {
         return noHandle();
     }
-    SNDWaveArc* arc = (SNDWaveArc*)NNS_SndArcGetFileAddress(NNS_SndArcGetWaveArcInfo(waveArcs[i].heapLevel.seqArcNo)->fileId);
+    SNDWaveArc* arc = (SNDWaveArc*)NNS_SndArcGetFileAddress(NNS_SndArcGetWaveArcInfo(waveArcs[i].unk_04.unk_00)->fileId);
     if (arc == 0) {
         return noHandle();
     }
@@ -502,9 +502,9 @@ u32 SoundSystem::playStream(const SoundNameId& name, u8 streamIsMusic_, int fade
     if (slot == 0) {
         return noHandle();
     }
-    NNS_SndArcStrmStart(&slot->unk_04.strm, streams[i].heapLevel.seqArcNo, 0);
-    streamChannels = NNS_SndArcGetStrmPlayerInfo(NNS_SndArcGetStrmInfo(streams[i].heapLevel.seqArcNo)->playerNo)->numChannels;
-    streamNo = streams[i].heapLevel.seqArcNo;
+    NNS_SndArcStrmStart(&slot->unk_04.strm, streams[i].unk_04.unk_00, 0);
+    streamChannels = NNS_SndArcGetStrmPlayerInfo(NNS_SndArcGetStrmInfo(streams[i].unk_04.unk_00)->playerNo)->numChannels;
+    streamNo = streams[i].unk_04.unk_00;
     streamIsMusic = streamIsMusic_;
     setVolume(*(u32*)&slot->unk_00, 0x7f);
     if (fade > 0) {
@@ -519,7 +519,7 @@ u32 SoundSystem::playSequence(const SoundNameId& name, int fade) {
     if (i == seqs.size()) {
         return noHandle();
     }
-    u32 seqNo = seqs[i].heapLevel.seqArcNo;
+    u32 seqNo = seqs[i].unk_04.unk_00;
     if (NNS_SndArcGetFileAddress(NNS_SndArcGetSeqInfo(seqNo)->fileId) == 0) {
         return noHandle();
     }

@@ -20,15 +20,15 @@
 // order the pointers are defined, and the ROM has them the other way round.
 // EVIDENCE: splitTimeCellNames: the split time's cell and palette names ("HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"). Was Unk_020e4cfc.
 struct SplitTimeCellNames {
-    char unk_00[26];
-    char unk_1A[24];
+    char cellName[26];  // EVIDENCE: the split time's cell/sprite name ("HUD/Cell/SplitTimeSprites"). Was unk_00.
+    char paletteName[24];  // EVIDENCE: the split time's palette name ("HUD/Cell/HUD_UI_palette"). Was unk_1A.
 };
 extern "C" {
 extern SplitTimeCellNames splitTimeCellNames;
 // EVIDENCE: points to splitTimeCellNames' "HUD/Cell/HUD_UI_palette"; SplitTimeDisplay's palette. Was data_020e4cf4.
-const char* splitTimePaletteName = splitTimeCellNames.unk_1A;
+const char* splitTimePaletteName = splitTimeCellNames.paletteName;
 // EVIDENCE: points to splitTimeCellNames' "HUD/Cell/SplitTimeSprites"; SplitTimeDisplay's cell. Was data_020e4cf8.
-const char* splitTimeCellName = splitTimeCellNames.unk_00;
+const char* splitTimeCellName = splitTimeCellNames.cellName;
 // EVIDENCE: the two names splitTimeCellName and splitTimePaletteName point into. Was data_020e4cfc.
 SplitTimeCellNames splitTimeCellNames = {"HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"};
 }

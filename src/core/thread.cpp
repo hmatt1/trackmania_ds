@@ -11,10 +11,10 @@ Thread::~Thread() {}
 static void threadEntry(void* thread);
 
 void Thread::createThread() {
-    OS_CreateThread((OSThread*)unk_1C08, threadEntry, this, (u32*)&priority, sizeof(unk_04), priority);
+    OS_CreateThread((OSThread*)osThread, threadEntry, this, (u32*)&priority, sizeof(stack), priority);
 }
 
-void Thread::wakeThread() { OS_WakeupThreadDirect((OSThread*)unk_1C08); }
+void Thread::wakeThread() { OS_WakeupThreadDirect((OSThread*)osThread); }
 
 // EVIDENCE: the OSThread's entry function (createThread passes it with this): calls run(). Was func_0207a904.
 static void threadEntry(void* thread) {
