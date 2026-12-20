@@ -98,7 +98,7 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
 void roadPainterSetFamily(RoadPainter* self, u8 family);
 }
 
-static inline void Unk_0209d25c_58_reset(RoadPainter* self) {  // Was Unk_0209d25c_58_reset.
+static inline void roadPainterResetState(RoadPainter* self) {  // Was Unk_0209d25c_58_reset.
     self->noPreviousPos = 1;
     self->changed = 0;
     self->unk_28 = 0;
@@ -114,7 +114,7 @@ RoadPainter::RoadPainter() : noPreviousPos(1), changed(0), unk_24(0), unk_28(0) 
     }
     allowedFamilies[2][0] = 45;
     allowedFamilies[2][1] = 34;
-    Unk_0209d25c_58_reset(this);
+    roadPainterResetState(this);
 }
 
 // EVIDENCE: the piece family to paint with (family): the chosen piece if it is one of the environment's allowed
@@ -312,7 +312,7 @@ BOOL roadPainterIsSamePiece(RoadPainter* self, TrackPiece* a, TrackPiece* b) {
 // EVIDENCE: forgets the previous position and the changed flag (noPreviousPos = 1, changed = 0); TrackEditor calls it on
 //   release, restart and when leaving draw mode. Was func_ov002_0210a774.
 void roadPainterReset(RoadPainter* self) {
-    Unk_0209d25c_58_reset(self);
+    roadPainterResetState(self);
 }
 
 // REVISIT: the ROM calls it from roadPainterPaint; with -inline auto it would be inlined there.
