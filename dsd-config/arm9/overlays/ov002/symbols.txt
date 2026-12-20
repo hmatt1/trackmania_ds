@@ -882,10 +882,10 @@ _ZTV25ChallengeFinishBoxHandler kind:data(any) addr:0x0212d92c
 _ZTV26ChallengeFinishLineHandler kind:data(any) addr:0x0212d940
 _ZTV28ChallengeFinishLineTrigger_TILi0EE kind:data(any) addr:0x0212d954
 _ZTV27ChallengeFinishBoxTrigger_TILi0EE kind:data(any) addr:0x0212d98c
-_ZZ26Unk_ov002_0211e7ac_setCullI28ChallengeFinishLineTrigger_TILi0EEEvPT_P6LuaRefEs_0 kind:data(byte[10]) addr:0x0212d9c4
-_ZZ26Unk_ov002_0211e7ac_setCullI28ChallengeFinishLineTrigger_TILi0EEEvPT_P6LuaRefEs kind:data(byte[10]) addr:0x0212d9d0
-_ZZ26Unk_ov002_0211e7ac_setCullI27ChallengeFinishBoxTrigger_TILi0EEEvPT_P6LuaRefEs_0 kind:data(byte[10]) addr:0x0212d9dc
-_ZZ26Unk_ov002_0211e7ac_setCullI27ChallengeFinishBoxTrigger_TILi0EEEvPT_P6LuaRefEs kind:data(byte[10]) addr:0x0212d9e8
+_ZZ14setCullTriggerI28ChallengeFinishLineTrigger_TILi0EEEvPT_P6LuaRefEs_0 kind:data(byte[10]) addr:0x0212d9c4
+_ZZ14setCullTriggerI28ChallengeFinishLineTrigger_TILi0EEEvPT_P6LuaRefEs kind:data(byte[10]) addr:0x0212d9d0
+_ZZ14setCullTriggerI27ChallengeFinishBoxTrigger_TILi0EEEvPT_P6LuaRefEs_0 kind:data(byte[10]) addr:0x0212d9dc
+_ZZ14setCullTriggerI27ChallengeFinishBoxTrigger_TILi0EEEvPT_P6LuaRefEs kind:data(byte[10]) addr:0x0212d9e8
 @stringBase0 kind:data(byte[118]) addr:0x0212d9f4
 _ZTV16CarMountedCamera kind:data(any) addr:0x0212da6c
 @stringBase0 kind:data(byte[123]) addr:0x0212daa4

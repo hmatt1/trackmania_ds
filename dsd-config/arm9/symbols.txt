@@ -3680,7 +3680,7 @@ _ZN9ModelSlotC1ERKS_ kind:function(arm,size=0xe4) addr:0x02073f4c
 _ZNSt17__vec_constructorIP12NNSG3dAnmObjSaIS1_ELb1EEC2ERKS3_ kind:function(arm,size=0xb8) addr:0x02074030
 _ZNSt13__vec_deleterI9ModelSlotSaIS0_EE15reallocate_copyEm kind:function(arm,size=0xd0) addr:0x020740e8
 _ZNSt13__vec_deleterI9ModelSlotSaIS0_EE21move_construct_to_endEPS0_S3_N10Metrowerks8int2typeILi0EEE kind:function(arm,size=0x64) addr:0x020741b8
-_ZN7Unk_AtTISt6vectorIP12Visual3dAnimSaIS2_EEE2atERS4_m kind:function(arm,size=0x44) addr:0x0207421c
+_ZN7ArrayAtISt6vectorIP12Visual3dAnimSaIS2_EEE2atERS4_m kind:function(arm,size=0x44) addr:0x0207421c
 _ZNSt13__vec_deleterI9ModelSlotSaIS0_EED1Ev kind:function(arm,size=0x58) addr:0x02074260
 _ZNSt13__vec_deleterI14ResourceHandleI9AnimTableESaIS2_EE14append_reallocEmRKS2_ kind:function(arm,size=0x1e0) addr:0x020742b8
 _ZNSt20__vec_deleter_helperI14ResourceHandleI9AnimTableERSaIS2_EE23move_construct_to_beginEPS2_S6_N10Metrowerks8int2typeILi0EEE kind:function(arm,size=0x80) addr:0x02074498
@@ -4205,7 +4205,7 @@ func_0208a06c kind:function(thumb,size=0x2) addr:0x0208a06c
 _ZN11WifiBackendD0Ev kind:function(thumb,size=0x1c) addr:0x0208a070
 _ZN11WifiBackendD1Ev kind:function(thumb,size=0x14) addr:0x0208a08c
 _ZN11WifiBackendC1Ev kind:function(thumb,size=0x20) addr:0x0208a0a0
-_ZN12Unk_020ffae0C1Ev kind:function(thumb,size=0x6) addr:0x0208a0c0
+_ZN20WifiPlaceholderEntryC1Ev kind:function(thumb,size=0x6) addr:0x0208a0c0
 _ZN10MemoryFile6isOpenEv kind:function(thumb,size=0x4) addr:0x0208a0c8
 _ZN10MemoryFile7getSizeEv kind:function(thumb,size=0x4) addr:0x0208a0cc
 _ZN10MemoryFile5writeEPKvm kind:function(thumb,size=0x2e) addr:0x0208a0d0
@@ -4855,7 +4855,7 @@ _ZNSt13__vec_deleterI9CarParamsSaIS0_EE13sub_push_backERKS0_N10Metrowerks8int2ty
 _ZN9CarParamsC1ERKS_ kind:function(thumb,size=0x264) addr:0x020a96e4
 _ZNSt13__vec_deleterI9CarParamsSaIS0_EE15reallocate_copyEm kind:function(thumb,size=0x84) addr:0x020a9948
 _ZNSt13__vec_deleterI9CarParamsSaIS0_EE21move_construct_to_endEPS0_S3_N10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x44) addr:0x020a99cc
-_ZNSt13__vec_deleterI16Unk_020ffca8_2ACSaIS0_EED2Ev kind:function(thumb,size=0x24) addr:0x020a9a10
+_ZNSt13__vec_deleterI18VehicleConfigEntrySaIS0_EED2Ev kind:function(thumb,size=0x24) addr:0x020a9a10
 _ZNSt14__tree_deleterISt4pairIK6NameIdI12GeneralNamesEmESt20__base_value_compareIS3_mSt4lessIS3_EESaIS5_EED2Ev kind:function(thumb,size=0x12) addr:0x020a9a34
 _ZNSt14__tree_deleterISt4pairIKSs11SurfaceTypeESt20__base_value_compareISsS3_St4lessISsEESaIS4_EED2Ev kind:function(thumb,size=0x12) addr:0x020a9a48
 _ZNSt13__vec_deleterI9CarParamsSaIS0_EED1Ev kind:function(thumb,size=0x24) addr:0x020a9a5c
@@ -5847,7 +5847,7 @@ fontNcgrData kind:data(any) addr:0x020da37c
 @13490 kind:data(any) addr:0x020db3bc
 @14725 kind:data(any) addr:0x020db3e4
 @15151 kind:data(any) addr:0x020db3f0
-Unk_0209d25c_keys kind:data(any) addr:0x020db3fc
+editorKeys kind:data(any) addr:0x020db3fc
 @14666 kind:data(any) addr:0x020db45c
 @14672 kind:data(any) addr:0x020db468
 @14670 kind:data(any) addr:0x020db474
