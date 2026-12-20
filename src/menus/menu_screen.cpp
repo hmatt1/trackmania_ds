@@ -133,7 +133,7 @@ MenuItem::MenuItem(char* text_, s32 target_, s32 fade_, u8 changesMode_)
       sprite(0), spritePos(0, 0), sprite2(0), sprite2Pos(0, 0) {}
 
 MenuScreen::MenuScreen(u32 index_)
-    : GameState(index_, 2), selected(0), prevScreen(0x98), setCellPalettes(0), screensSwapped(0), saveOnLeave(0), unk_1B(0), fadeInAllPlanes(0),
+    : GameState(index_, 2), selected(0), prevScreen(0x98), setCellPalettes(0), screensSwapped(0), saveOnLeave(0), useAltAButtonSprite(0), fadeInAllPlanes(0),
       leaving(0), menusAtLoad(0), nextScreen(0x98), nextHow(0), unk_A4(0) {}
 
 MenuScreen::~MenuScreen() {}
@@ -600,7 +600,7 @@ void MenuScreen::makeABButtons(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     switch (raceSetup_->mode) {
     case 6:
     case 7:
-        if (unk_1B) {
+        if (useAltAButtonSprite) {
             aButton = makeAButton(uiSpriteTable_, 24);
         } else {
             aButton = makeAButton(uiSpriteTable_, 23);

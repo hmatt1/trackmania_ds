@@ -137,8 +137,8 @@ struct MenuScreen : GameState {
     // EVIDENCE: update starts the save screen (saveScreenStart) instead of switchMode; set by the race result screens
     //   (src/unk_020bdbf0.cpp) for a new record. Was unk_1A.
     u8 saveOnLeave;
-    // NOTE: makeABButtons' A button sprite in modes 6/7: 24 when set, else 23 (EditorTestResultScreen sets it).
-    u8 unk_1B;
+    // EVIDENCE: makeABButtons picks the A button sprite in modes 6/7: 24 when set, else 23 (EditorTestResultScreen sets it). Was unk_1B.
+    u8 useAltAButtonSprite;
 #ifndef UNK_020BB914_OWN
     // The fields from here are named in the full layout (src/unk_020b8b00.cpp, UNK_020BB914_OWN_FIELDS).
     // NOTE: u32 in this view, Ptr<MenuNode> in the full layout (as in FrontEndMenuScreen, overlay 3\'s separate

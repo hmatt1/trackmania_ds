@@ -186,7 +186,7 @@ void Application::start() {
 void Application::runFrames(u32 frames) {
     *(vu16*)0x05000000 = 0x7fff;
     u32 n = frames;
-    if (unk_44 != 0) {
+    if (multiUpdate != 0) {
         if (frames < 2) {
             n = 2;
         }

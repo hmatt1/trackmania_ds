@@ -98,7 +98,7 @@ void FrontEndMode::enter() {
     SaveTables* tables;
     Profile* rec;
     application->switchToOverlay3();
-    application->unk_44 = 0;
+    application->multiUpdate = 0;
     graphicsManager_ = graphicsManager;
     graphicsManager_->setDisplayMode(4);
     graphicsManager_->setAutoClearMainText(0);

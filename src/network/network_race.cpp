@@ -206,7 +206,7 @@ void NetworkRace::enter(int prevState) {
             Hud(raceHud)->setScore(networkGame_->points[localPlayer->index]);
         }
     }
-    application->unk_44 = 1;
+    application->multiUpdate = 1;
 }
 
 void NetworkRace::restart(BOOL toStart) {

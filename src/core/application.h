@@ -116,8 +116,8 @@ struct Application : ApplicationBase {
     u32 loadedOverlays;
     s32 region;  // EVIDENCE: readRegion: 0 for "eu", 1 for "us" in "raw:sku.bin" (0 otherwise); 1 by default. Was unk_40.
     // NOTE: vf3 gives it. Set by NetworkRace::enter, cleared by FrontEndMode::enter. While set runFrames runs 2 or 3
-    //   updates a call (else 1 to 3) and NitroMain waits a further VBlank when no frame has passed.
-    u8 unk_44;
+    //   updates a call (else 1 to 3) and NitroMain waits a further VBlank when no frame has passed. Was unk_44.
+    u8 multiUpdate;
 
     Application();
     virtual void start();
@@ -145,11 +145,11 @@ extern "C" Application* application;
 
 #include <nitro/code32.h>
 inline Application::Application()
-    : twister(0), slowFrames(0), updateCount(0), loadingScreenShown(0), randomSeed(0), twisterSeed(0), region(0), unk_44(0) {
+    : twister(0), slowFrames(0), updateCount(0), loadingScreenShown(0), randomSeed(0), twisterSeed(0), region(0), multiUpdate(0) {
     region = 1;
     newRandomSeeds();
 }
-inline u8 Application::vf3() { return unk_44; }
+inline u8 Application::vf3() { return multiUpdate; }
 // EVIDENCE: gives layer0 for 0, else layer1; the 3D code takes its camera from getLayer(0) (camera->matrix) and adds
 //   elements to it. Was func_0203dc64.
 inline RefPtr<Layer> Application::getLayer(s32 idx) {

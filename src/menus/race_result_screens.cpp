@@ -1104,7 +1104,7 @@ void PuzzleResultScreen::leave(int nextState) {
 // ---- EditorTestResultScreen ----
 
 EditorTestResultScreen::EditorTestResultScreen() : RaceResultScreen(0x2d) {
-    unk_1B = 1;
+    useAltAButtonSprite = 1;
 }
 void EditorTestResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     raceTrackReleaseNearPieces(raceTrack);
