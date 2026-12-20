@@ -77,13 +77,13 @@ static FxVec2 shareNameEntryTextPos(0x80000, 0x92000);
 struct ShareNameEntryScreen : FrontEndScreen {
     Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
     s32 returnState;  // EVIDENCE: the state the screen came from (enter's arg), gone back to when the name is accepted. Was unk_5C.
-    s32 unk_60;
+    s32 savedDisplayMode;  // EVIDENCE: graphicsManager_->getDisplayMode() at enter, given back to setDisplayMode in leave (-1 after). Was unk_60.
     u8 nameBuf[11];  // EVIDENCE: the name typed ('_' for the free places; setEnteredName/getEnteredName). Was unk_64.
     u8 oldName[11];  // EVIDENCE: nameBuf copied when the menus are made. Was unk_6F.
     s32 typed;  // EVIDENCE: the characters typed (the key 0x102 takes one off). Was unk_7C.
     s32 maxChars;  // EVIDENCE: the most characters (10); the keyboard is locked at it. Was unk_80.
     u8 rejected;  // EVIDENCE: set when checkName refuses a duplicate name, cleared when one is accepted. Was unk_84.
-    u8 unk_85;
+    u8 storeName;  // EVIDENCE: set to 1 when the typed name is accepted, cleared to 0 on a duplicate name. Was unk_85.
     Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_88.
 
     ShareNameEntryScreen();
@@ -105,7 +105,7 @@ struct ShareNameEntryScreen : FrontEndScreen {
 #include <nitro/codereset.h>
 
 ShareNameEntryScreen::ShareNameEntryScreen()
-    : FrontEndScreen(0x4a), returnState(152), unk_60(-1), typed(0), maxChars(10), rejected(0), unk_85(0),
+    : FrontEndScreen(0x4a), returnState(152), savedDisplayMode(-1), typed(0), maxChars(10), rejected(0), storeName(0),
       keyboard((OnScreenKeyboard*)0) {
     for (u32 i = 0; i < 11; i++) {
         nameBuf[i] = oldName[i] = 0;
@@ -118,7 +118,7 @@ ShareNameEntryScreen::~ShareNameEntryScreen() {
 
 void ShareNameEntryScreen::enter(int prevState) {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
-    unk_60 = graphicsManager_->getDisplayMode();
+    savedDisplayMode = graphicsManager_->getDisplayMode();
     graphicsManager_->setDisplayMode(4);
     s32 old = prevScreen;
     FrontEndScreen::enter(prevState);
@@ -167,7 +167,7 @@ void ShareNameEntryScreen::updateScreen(int frames) {
         if (checkName()) {
             goTo(returnState, 2, 0, 0, 1);
             rejected = 0;
-            unk_85 = 1;
+            storeName = 1;
         }
         return;
     case -1:
@@ -252,8 +252,8 @@ void ShareNameEntryScreen::leave(int nextState) {
             }
         }
     }
-    graphicsManager->setDisplayMode(unk_60);
-    unk_60 = -1;
+    graphicsManager->setDisplayMode(savedDisplayMode);
+    savedDisplayMode = -1;
 }
 
 // EVIDENCE: copies a name into nameBuf of the state 0x4a object; ReceiveTrackScreen passes the received track's.
@@ -312,7 +312,7 @@ BOOL ShareNameEntryScreen::checkName() {
         messageScreenShowLine1(1);
         messageScreenShowLine2(1);
         rejected = 1;
-        unk_85 = 0;
+        storeName = 0;
         stateMachine->setNextState(150);
         return FALSE;
     }

@@ -31,7 +31,7 @@ struct EditorGrid {
 // EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_cd1b0.
 struct RaceTrackView {
     u8 unk_00[0x18];
-    char unk_18[1];
+    char name[1];  // Was unk_18. the track's name
 };
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
@@ -252,7 +252,7 @@ void OverwriteQueryScreen::makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMe
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
-    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, OverwriteQueryScreen_text("CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->name, n, OverwriteQueryScreen_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
     formatString(avail, 0x100, "%s %d", OverwriteQueryScreen_text("CustomDataAvailableBlocks"), count);
     titleMenu_.ptr->addNode(makeText(uiFactory, blocks, overwriteQueryBlockCountTextPos.x, overwriteQueryBlockCountTextPos.y, 0, 2, 0, 0xfc000));

@@ -16,9 +16,9 @@ struct PlayerView;
 // EVIDENCE: sendStates/storePlayerState pack the player's car matrix rows (x, y, z of two vectors, the low 16 bits
 //   each, two to a word) into it; networkPlayerReceiveState unpacks them. Was Unk_020f3618_14_0C.
 struct PackedDirections {
-    u32 unk_00;
-    u32 unk_04;
-    u32 unk_08;
+    u32 row1XY;  // EVIDENCE: packs the up vector's x and y (car matrix row 1) as two 16-bit parts. Was unk_00.
+    u32 row1ZRow2X;  // EVIDENCE: packs up.z (row 1 z) and forward.x (row 2 x) as two 16-bit parts. Was unk_04.
+    u32 row2YZ;  // EVIDENCE: packs the forward vector's y and z (car matrix row 2). Was unk_08.
 };
 
 // A player's state as sent in messages 4 and 5.

@@ -11,7 +11,7 @@
 
 // What 0x020a7c20 passes; only what this file reads.
 struct LinkReadyParams {
-    u8 unk_00;
+    u8 objectSet;  // Was unk_00. whether the link object is set
     u8 unk_01[7];
     u32 unk_08;
     u32 unk_0C;
@@ -19,7 +19,7 @@ struct LinkReadyParams {
 
 // Was func_02095320.
 extern "C" BOOL isLinkLost(LinkReadyParams* p) {
-    if (p->unk_00) {
+    if (p->objectSet) {
         return ((wifiBackend->unk_2B58 ^ 0xffff) & (p->unk_0C & p->unk_08)) == 0;
     }
     return FALSE;

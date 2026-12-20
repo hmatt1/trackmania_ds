@@ -140,9 +140,9 @@ void NetworkGame::reset() {
         playerStates[i].posX = identity._30;
         playerStates[i].posY = identity._31;
         playerStates[i].posZ = identity._32;
-        playerStates[i].directions.unk_00 = 0x10000000;
-        playerStates[i].directions.unk_04 = 0;
-        playerStates[i].directions.unk_08 = 0x10000000;
+        playerStates[i].directions.row1XY = 0x10000000;
+        playerStates[i].directions.row1ZRow2X = 0;
+        playerStates[i].directions.row2YZ = 0x10000000;
         playerStates[i].flags = 0;
     }
     for (u32 i = 0; i < 0x16; i++) {
@@ -294,9 +294,9 @@ void NetworkGame::sendStates(u32 frames) {
         PlayerView* local = playerManagerGetLocalPlayer(players);
         const VecFx32& forward = getPlayerCarMatrix(local)->forward;
         const VecFx32& up = getPlayerCarMatrix(local)->up;
-        msg.state.directions.unk_00 = (up.x & 0xffff) | ((up.y & 0xffff) << 16);
-        msg.state.directions.unk_04 = (up.z & 0xffff) | ((forward.x & 0xffff) << 16);
-        msg.state.directions.unk_08 = (forward.y & 0xffff) | ((forward.z & 0xffff) << 16);
+        msg.state.directions.row1XY = (up.x & 0xffff) | ((up.y & 0xffff) << 16);
+        msg.state.directions.row1ZRow2X = (up.z & 0xffff) | ((forward.x & 0xffff) << 16);
+        msg.state.directions.row2YZ = (forward.y & 0xffff) | ((forward.z & 0xffff) << 16);
         const VecFx32& pos = getPlayerCarMatrix(local)->position;
         msg.state.posX = pos.x;
         msg.state.posY = pos.y;
@@ -363,9 +363,9 @@ void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* player) {
     }
     forward = &getPlayerCarMatrix(player)->forward;
     up = &getPlayerCarMatrix(player)->up;
-    playerStates[playerIndex].directions.unk_00 = (up->x & 0xffff) | ((up->y & 0xffff) << 16);
-    playerStates[playerIndex].directions.unk_04 = (up->z & 0xffff) | ((forward->x & 0xffff) << 16);
-    playerStates[playerIndex].directions.unk_08 = (forward->y & 0xffff) | ((forward->z & 0xffff) << 16);
+    playerStates[playerIndex].directions.row1XY = (up->x & 0xffff) | ((up->y & 0xffff) << 16);
+    playerStates[playerIndex].directions.row1ZRow2X = (up->z & 0xffff) | ((forward->x & 0xffff) << 16);
+    playerStates[playerIndex].directions.row2YZ = (forward->y & 0xffff) | ((forward->z & 0xffff) << 16);
     const VecFx32& pos = getPlayerCarMatrix(player)->position;
     playerStates[playerIndex].posX = pos.x;
     playerStates[playerIndex].posY = pos.y;

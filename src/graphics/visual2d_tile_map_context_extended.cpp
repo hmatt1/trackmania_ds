@@ -23,7 +23,7 @@ struct NNSG2dPaletteData {
 // EVIDENCE: a view of SpritePalette (paletteData at 0x14, as src/unk_02081fd0.cpp's). Was Unk_020918c4_Pal.
 struct SpritePaletteView {
     u8 unk_00[0x14];
-    NNSG2dPaletteData* unk_14;
+    NNSG2dPaletteData* nnsPaletteData;  // EVIDENCE: the sprite's palette data (read as sprite->palette->nnsPaletteData, used for pRawData/szByte). Was unk_14.
 };
 // REVISIT: a view of the sprite context Visual2dSpriteContextFast (src/unk_02081fd0.cpp), the parts
 // read here; getCell and getCellChars are its member functions there.
@@ -228,7 +228,7 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, SpriteContextFast*
         }
     }
     if (sprite->palette != 0) {
-        NNSG2dPaletteData* paletteData = sprite->palette->unk_14;
+        NNSG2dPaletteData* paletteData = sprite->palette->nnsPaletteData;
         void* raw = paletteData->pRawData;
         DC_FlushRange(raw, paletteData->szByte);
         MI_DmaCopy16(3, raw, self->palette, 0x200);

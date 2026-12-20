@@ -464,11 +464,11 @@ void MenuScreen::updateScreen(int frames) {
                 s32 w = toNodePtr(itemRows[j].text.ptr).ptr->size.x;
                 itemRows[j].node.ptr->moveTo(layout.itemRightX - w, layout.firstY + (j - 1) * step, 4);
                 itemRows[j - 1] = itemRows[j];
-                itemRows[j - 1].unk_08.ptr->setVisible(1);
+                itemRows[j - 1].entry148Sprite.ptr->setVisible(1);
             }
             MenuItemNodes rowNodes = makeItemNode(itemRows[layout.shownCount - 2].node.ptr->id + 1,
                                               &FxVec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
-            rowNodes.unk_08.ptr->setVisible(0);
+            rowNodes.entry148Sprite.ptr->setVisible(0);
             getItemMenu().ptr->addNode(rowNodes.node);
             itemRows[layout.shownCount - 1] = rowNodes;
             moved = TRUE;
@@ -481,9 +481,9 @@ void MenuScreen::updateScreen(int frames) {
                 s32 w = toNodePtr(itemRows[j].text.ptr).ptr->size.x;
                 itemRows[j].node.ptr->moveTo(layout.itemRightX - w, layout.firstY + (j + 1) * step, 4);
                 itemRows[j + 1] = itemRows[j];
-                itemRows[j + 1].unk_08.ptr->setVisible(1);
+                itemRows[j + 1].entry148Sprite.ptr->setVisible(1);
             }
-            itemRows[itemRows.size() - 1].unk_08.ptr->setVisible(0);
+            itemRows[itemRows.size() - 1].entry148Sprite.ptr->setVisible(0);
             MenuItemNodes rowNodes = makeItemNode(itemRows[1].node.ptr->id - 1, &FxVec2(layout.itemRightX, layout.firstY));
             getItemMenu().ptr->addNode(rowNodes.node);
             itemRows[0] = rowNodes;
@@ -642,7 +642,7 @@ void MenuScreen::clearItems() {
         itemMenu_->removeNode(itemRows[i].node);
         itemRows[i].node = 0;
         itemRows[i].text = 0;
-        itemRows[i].unk_08 = 0;
+        itemRows[i].entry148Sprite = 0;
     }
     itemRows.clear();
     menuItems.clear();
@@ -671,7 +671,7 @@ void MenuScreen::makeItemNodes(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
         itemMenu_.ptr->addNode(nodes.node);
         itemRows.push_back(nodes);
         if (i == n - 1) {
-            nodes.unk_08.ptr->setVisible(0);
+            nodes.entry148Sprite.ptr->setVisible(0);
         }
         y += step;
         k += 4;
@@ -714,10 +714,10 @@ void MenuScreen::addItemSprites(MenuItemNodes* nodes, u32 menuItemIndex) {
     nodeX = nodes->node.ptr->pos.x;
     y = layout.itemStep - (layout.itemStep - getFont(uiFactory, itemFont).ptr->lineHeight) / 2 - 0x1000;
     s32 w = nodes->node.ptr->size.x;
-    nodes->unk_08 = makeEntryNode(
+    nodes->entry148Sprite = makeEntryNode(
         uiFactory, 148,
         FxVec2((0x100000 - layout.itemRightX) + (w - (fx32)((getSpriteEntry(uiFactory, 148)->width << 12) + 0.5)), y));
-    nodes->node.ptr->addChild(nodes->unk_08);
+    nodes->node.ptr->addChild(nodes->entry148Sprite);
     nodes->node.ptr->addChild(makeEntryNode(uiFactory_, 130, menuRowSpritePos));
     if (menuItem->sprite != 0) {
         nodes->node.ptr->addChild(

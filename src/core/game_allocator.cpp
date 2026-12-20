@@ -82,7 +82,7 @@ void HeapControl::trimHeap() {
 // EVIDENCE: dlmalloc's struct mallinfo (what dlmallinfo returns). Was Unk_0207d01c_Info.
 struct MallInfo {
     u32 unk_00[7];
-    u32 unk_1C;
+    u32 uordblks;  // Was unk_1C. dlmalloc's uordblks (in-use bytes)
     u64 unk_20;
 };
 
@@ -92,7 +92,7 @@ extern "C" MallInfo dlmallinfo(void);
 //   returns it. Was func_02077294.
 extern "C" int heapFreeBytes(void) {
     MallInfo info = dlmallinfo();
-    return moreCoreBlockSize - info.unk_1C;
+    return moreCoreBlockSize - info.uordblks;
 }
 
 extern "C" void func_02077290(int unused) {}

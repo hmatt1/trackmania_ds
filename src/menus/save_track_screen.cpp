@@ -26,7 +26,7 @@ struct EditorGridView {
 // EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_ca6cc.
 struct RaceTrackView {
     u8 unk_00[0x18];
-    char unk_18[1];
+    char name[1];  // Was unk_18. the track's name
 };
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
@@ -148,7 +148,7 @@ void SaveTrackScreen::leave(int nextState) {
 BOOL SaveTrackScreen::onItemChosen(u32 itemIndex) {
     SavedTrackScreen::onItemChosen(itemIndex);
     if (hasBlankSlot != 0 && itemIndex == 0) {
-        FileNameEntryScreen::setName(raceTrack->unk_18);
+        FileNameEntryScreen::setName(raceTrack->name);
         return 1;
     }
     u8 none = FALSE;
@@ -176,7 +176,7 @@ void SaveTrackScreen::makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) 
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
-    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, SaveTrackScreen_text("CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->name, n, SaveTrackScreen_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
     formatString(avail, 0x100, "%s %d", SaveTrackScreen_text("CustomDataAvailableBlocks"), count);
     titleMenu_.ptr->addNode(makeText(uiFactory, blocks, saveTrackBlockCountTextPos.x, saveTrackBlockCountTextPos.y, 0, 2, 0, 0xfc000));

@@ -25,9 +25,9 @@ const char* countdownPaletteName = "HUD/cell/HUD_UI_palette";
 // REVISIT: a view only because the whole HudTimer is not in a header (src/unk_020b1454.h keeps it as bytes).
 struct HudTimerView {
     u8 unk_00[0x28];
-    s32 unk_28;
+    s32 seconds;  // Was unk_28. the race clock's time (Timer::seconds)
     u8 unk_2C[0x20];
-    u8 unk_4C;
+    u8 dashesFlag;  // Was unk_4C. the race clock's dashes flag
 };
 
 // EVIDENCE: the start countdown: update shows frame 12, 11, 10 while the race clock (raceHud->raceClock, counting
@@ -106,11 +106,11 @@ void CountdownDisplay::update(s32 frames) {
         }
     }
     HudTimerView* q = (HudTimerView*)raceHud->unk_128;
-    if (q->unk_4C == 0) {
+    if (q->dashesFlag == 0) {
         return;
     }
     func_set(1);
-    s32 v = q->unk_28;
+    s32 v = q->seconds;
     if (v > 0x2000) {
         step = 3;
         sprite->setCell(12);

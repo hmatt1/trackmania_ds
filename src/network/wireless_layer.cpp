@@ -3182,22 +3182,22 @@ static void fakeScanCallback(u16 state, void* arg) {
 
 // EVIDENCE: what MB_FakeStartScanParent's callback (onFakeScan) gets: the peer index, the game info (name at 0x222) and the WMBssDesc. Was Unk_02064a88_Arg.
 struct FakeScanArg {
-    u16 unk_00;
+    u16 peerIndex;  // Was unk_00. the peer index
     u16 unk_02;
-    u8* unk_04;
-    WMBssDesc* unk_08;
+    u8* gameInfo;  // Was unk_04. the game info (name at 0x222)
+    WMBssDesc* bssDesc;  // Was unk_08. the WMBssDesc
 };
 
 void WirelessLayer::onFakeScan(u32 state, void* arg) {
     FakeScanArg* scanArg = (FakeScanArg*)arg;
     switch (state) {
     case 0: {
-        WMBssDesc* desc = scanArg->unk_08;
-        u8* info = scanArg->unk_04;
-        peers[scanArg->unk_00].present = 1;
-        peers[scanArg->unk_00].timeout = 0x7fffffff;
-        MI_CpuCopy8(desc, &peers[scanArg->unk_00].bssDesc, sizeof(WMBssDesc));
-        char* dst = peers[scanArg->unk_00].name;
+        WMBssDesc* desc = scanArg->bssDesc;
+        u8* info = scanArg->gameInfo;
+        peers[scanArg->peerIndex].present = 1;
+        peers[scanArg->peerIndex].timeout = 0x7fffffff;
+        MI_CpuCopy8(desc, &peers[scanArg->peerIndex].bssDesc, sizeof(WMBssDesc));
+        char* dst = peers[scanArg->peerIndex].name;
         u8 len = info[0x221];
         if (len > 11) {
             len = 11;
@@ -3207,7 +3207,7 @@ void WirelessLayer::onFakeScan(u32 state, void* arg) {
         break;
     }
     case 1:
-        peers[scanArg->unk_00].present = 0;
+        peers[scanArg->peerIndex].present = 0;
         sessionFlags.peersChanged = 1;
         break;
     case 2:

@@ -74,8 +74,8 @@ struct TextNode;
 struct MenuItemNodes {
     Ptr<MenuNode> node;  // EVIDENCE: the row's node (makeItemNode; its id is the item's index). Was unk_00.
     Ptr<TextNode> text;  // EVIDENCE: the item's text, the node's child (makeItemNode). Was unk_04.
-    // NOTE: sprite entry 148 (addItemSprites); updateScreen and makeItemNodes hide it on the last row shown.
-    Ptr<MenuNode> unk_08;
+    // EVIDENCE: sprite entry 148 (addItemSprites); updateScreen and makeItemNodes hide it on the last row shown. Was unk_08.
+    Ptr<MenuNode> entry148Sprite;
 };
 
 // What vf15 fills in (the base keeps it at 0x2C; vf26 sets the defaults before calling vf15).

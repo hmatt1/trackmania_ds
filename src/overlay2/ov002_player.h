@@ -47,7 +47,7 @@ struct Player {
     char unk_0C[0x40];  // NOTE: a text; func_ov002_02110d34 copies one in (src/unk_02091efc.cpp passes "")
     PlayerCar* car;  // EVIDENCE: load makes it with PlayerCarList::createCar (func_020aa4fc) and puts it at the start. Was unk_4C.
     s32 index;  // EVIDENCE: the constructor's argument, the players vector's size when it is added; the manager sorts by it. Was unk_50.
-    s32 unk_54;  // NOTE: compared with the race's lap count (raceTrack->lapCount) by vf13
+    s32 lapCount;  // Was unk_54. compared with the race's lap count (raceTrack->lapCount) by vf13
     // NOTE: only ever 0 (constructor, reset; session 20261217-143328 f15680: the constructor's 0 for all four players);
     //   NetworkGame::storePlayerState sends its low 3 bits as state flags bits 24..26, which no receiver reads. The
     //   network sessions add nothing: no change to it while the NetworkPlayer of session 20261217-180351 lived
