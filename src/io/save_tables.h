@@ -543,9 +543,7 @@ struct SaveTableEntry {
 //   Its partial views, replaced by it (V3): Was Unk_ov002_0210bddc_Save.
 struct SaveTables {
     u8 unk_00;
-    u8 unk_01;
-    // EVIDENCE: profile: the current profile; every user takes the profile's tables at profile * 3 + 0/1/2, and
-    //   copyProfile copies one profile's three onto another's (the backup, src/unk_ov003_0211e1fc.cpp). Was unk_02.
+    u8 hasProfile;  // Was unk_01. EVIDENCE: set to 1 when the profile screen is entered (profile_select.cpp:106); read to decide whether to load profile-specific settings (menu sounds/music/language/ambient) in front_end_mode.cpp:122, load_save_state.cpp:48, language_select.cpp:246/260.
     u8 profile;
     SaveTableEntry tables[10];  // EVIDENCE: tables. Was unk_04.
 

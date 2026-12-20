@@ -14,7 +14,7 @@ ObjectPool visual3dPool(0x136, "elVisual3d");
 
 Visual3d::Visual3d()
     : scaleX(FX32_ONE), scaleY(FX32_ONE), scaleZ(FX32_ONE), animFrame(0), ambientR(0), ambientG(0), ambientB(0),
-      unk_70(FX32_ONE), diffuseR(FX32_ONE), diffuseG(FX32_ONE), diffuseB(FX32_ONE), unk_80(FX32_ONE), unk_84(0),
+      ambientAlpha(FX32_ONE), diffuseR(FX32_ONE), diffuseG(FX32_ONE), diffuseB(FX32_ONE), diffuseAlpha(FX32_ONE), unk_84(0),
       alpha(0x1f), useAnimFrame(0), shadowVolume(0), useAmbient(0), useDiffuse(0), useAlpha(0), cull(1),
       swapCulling(0) {
     visualType = 1;

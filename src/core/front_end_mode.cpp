@@ -119,7 +119,7 @@ void FrontEndMode::enter() {
     stateMachine->loadAll(1);
     audioManagerLoadMenuSounds(audioManager);
     tables = saveTables;
-    if (tables->unk_01) {
+    if (tables->hasProfile) {
         rec = (Profile*)tables->tables[tables->profile * 3].table;
         audioManagerSetSoundsOn(audioManager, rec->menuSounds, 0);
         audioManagerSetMusicOn(audioManager, rec->menuMusic, 0, 1);

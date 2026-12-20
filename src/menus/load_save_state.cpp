@@ -45,7 +45,7 @@ void LoadSaveState::enter(int prevState) {
         saveScreenStart(3, 0, 1, 3);
     } else if (prevState == 0x55) {
         SaveTables* tables = saveTables;
-        if (tables->unk_01 != 0) {
+        if (tables->hasProfile != 0) {
             Profile* rec = (Profile*)tables->tables[tables->profile * 3].table;
             audioManagerSetMusicOn(audioManager, rec->menuMusic, 0xc00, 1);
         }

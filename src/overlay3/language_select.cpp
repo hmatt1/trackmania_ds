@@ -243,7 +243,7 @@ BOOL LanguageSelectScreen::applyLanguage(int language_) {
     }
     textTableSetLanguage(textTable, lang);
     SaveTables* saveTables_ = saveTables;
-    if (saveTables_->unk_01 != 0) {
+    if (saveTables_->hasProfile != 0) {
         profileSetLanguage((Profile*)saveTables_->tables[saveTables_->profile * 3].table, lang);
     }
     return TRUE;
@@ -257,7 +257,7 @@ BOOL LanguageSelectScreen::applyLanguage(int language_) {
 s32 LanguageSelectScreen::currentLanguageIndex() {
     s32 lang = -1;
     SaveTables* saveTables_ = saveTables;
-    if (saveTables_->unk_01 != 0) {
+    if (saveTables_->hasProfile != 0) {
         lang = ((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->language;
     }
     if (lang < 0) {

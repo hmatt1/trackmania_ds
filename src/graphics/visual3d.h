@@ -35,13 +35,13 @@ struct Visual3d : Visual {
     s32 ambientR;
     s32 ambientG;  // EVIDENCE: see ambientR. Was unk_68.
     s32 ambientB;  // EVIDENCE: see ambientR. Was unk_6C.
-    fx32 unk_70;  // NOTE: FX32_ONE from the constructor; nothing in src reads it (an alpha after ambientR..B?)
+    fx32 ambientAlpha;  // NOTE: FX32_ONE from the constructor; nothing in src reads it (an alpha after ambientR..B?). Was unk_70.
     // EVIDENCE: diffuseR..B: drawVisual3dContext puts GX_RGB(r/132, g/132, b/132) into the materials' diffAmb bits
     //   0..14 (GX_PACK_DIFFAMB_PARAM's diffuse) when useDiffuse. Was unk_74.
     fx32 diffuseR;
     fx32 diffuseG;  // EVIDENCE: see diffuseR. Was unk_78.
     fx32 diffuseB;  // EVIDENCE: see diffuseR. Was unk_7C.
-    fx32 unk_80;  // NOTE: FX32_ONE from the constructor; nothing in src reads it (an alpha after diffuseR..B?)
+    fx32 diffuseAlpha;  // NOTE: FX32_ONE from the constructor; nothing in src reads it (an alpha after diffuseR..B?). Was unk_80.
     u8 unk_84 : 8;  // bit fields are allocated from bit 0 up. NOTE: 0 from the constructor; nothing in src reads it
     u8 alpha : 8;  // EVIDENCE: put into the materials' polyAttr alpha (bits 16..20) when useAlpha (drawVisual3dContext); 0x1f by default. Was unk_85.
     u8 useAnimFrame : 1;  // EVIDENCE: the model's own animations are set to animFrame instead of stepping (drawVisual3dContext). Was unk_86_0.

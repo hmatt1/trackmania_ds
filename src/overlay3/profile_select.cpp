@@ -103,7 +103,7 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
 ProfileSelectScreen::ProfileSelectScreen() : FrontEndMenuScreen(0x90), enteredFrom(0x98) {}
 
 void ProfileSelectScreen::enter(int prevState) {
-    saveTables->unk_01 = 1;
+    saveTables->hasProfile = 1;
     if (prevState == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
         TextTable* textTable_ = textTable;
         profileSetInUse((Profile*)UNK_OV003_0211E68C_REC(saveTables, 0), 1);

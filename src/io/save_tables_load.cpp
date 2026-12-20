@@ -29,7 +29,7 @@ extern "C" {
 char saveTextBuffer[11];
 }
 
-SaveTables::SaveTables() : unk_01(0), profile(0) {
+SaveTables::SaveTables() : hasProfile(0), profile(0) {
     for (int i = 0; i < 3; i++) {
         tables[i * 3].table = new Profile;
         tables[i * 3].objectSize = sizeof(Profile);

@@ -17,7 +17,7 @@
 // EVIDENCE: ParticleEntry::visual: the layer element drawing a particle system, moved to the camera. Was Unk_ov002_021231bc_Visual.
 struct ParticleVisual : Visual {
     u8 unk_14[8];
-    VecFx32 unk_1C;
+    VecFx32 camPos;  // EVIDENCE: camera position the particle is drawn at (set from camPos in the draw loop). Was unk_1C.
 };
 
 // EVIDENCE: ParticleManager's list element: a simulation and the layer element drawing it (particleManagerUpdate
@@ -69,7 +69,7 @@ extern "C" void particleManagerUpdate(ParticleManager* self) {
     for (std::vector<ParticleEntry>::iterator it = self->entries.begin(); it != self->entries.end(); ++it) {
         if (it->sim.ptr != 0) {
             particleSimUpdate(it->sim.ptr, camPos);
-            it->visual->unk_1C = *camPos;
+            it->visual->camPos = *camPos;
         }
     }
 }
