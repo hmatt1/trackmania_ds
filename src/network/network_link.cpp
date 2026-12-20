@@ -21,8 +21,8 @@ NetworkLink* networkLink;
 
 NetworkLink::NetworkLink() {
     useWifi = 0;
-    unk_04 = 0;
-    unk_08 = 0;
+    answeredMask = 0;
+    expectedMask = 0;
     wifiPlayerMask = 0;
     zeroLinkLevelCalls = 0;
     for (int i = 0; i < 4; i++) {
@@ -44,7 +44,7 @@ void* NetworkLink::receive(u32* from, u32* size) {
         }
         for (int i = 0; i < 4; i++) {
             u32 bit = 1 << i;
-            if (!(bit & unk_04) && (bit & unk_08)) {
+            if (!(bit & answeredMask) && (bit & expectedMask)) {
                 if (wifiPlayerTimers[i] != 0) {
                     wifiPlayerTimers[i]--;
                 }

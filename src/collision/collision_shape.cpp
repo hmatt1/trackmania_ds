@@ -172,25 +172,25 @@ BOOL TrimeshShape::containsPoint(const VecFx32* point) { return FALSE; }
 
 void TrimeshShape::setMatrix(MtxFx43* matrix_) {
     MI_CpuCopyFast(matrix_, &matrix, sizeof(MtxFx43));
-    if (unk_40) {
-        unk_40->setMatrix(matrix_);
+    if (childShape) {
+        childShape->setMatrix(matrix_);
     }
 }
 
 void TrimeshShape::transform(u32 matrix_, u32 keep) {
-    if (unk_40) {
-        unk_40->transform(matrix_, keep);
+    if (childShape) {
+        childShape->transform(matrix_, keep);
     }
 }
 
 void TrimeshShape::vf4(u32 a, u32 b) {
-    if (unk_40) {
-        unk_40->vf4(a, b);
+    if (childShape) {
+        childShape->vf4(a, b);
     }
 }
 
 void TrimeshShape::rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ) {
-    if (unk_40) {
-        unk_40->rebuildGrid(cellsX, cellsY, cellsZ);
+    if (childShape) {
+        childShape->rebuildGrid(cellsX, cellsY, cellsZ);
     }
 }

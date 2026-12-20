@@ -63,7 +63,7 @@ struct CollisionShape : virtual RefCounted {
     u32 unk_0C;
     MtxFx43 matrix;  // EVIDENCE: setMatrix copies its argument here. Was unk_10.
     // NOTE: the slots 2..5 are passed on to this shape when it is set; nothing seen in the ROM's code sets it.
-    RefPtr<CollisionShape> unk_40;
+    RefPtr<CollisionShape> childShape;  // EVIDENCE: setMatrix/transform/vf4/rebuildGrid cascade to it (the child shape). Was unk_40.
     // EVIDENCE: a hit's surface is the index of the last one (sphere, box) or the triangle's. Was unk_44.
     std::vector<ShapeMaterial> materials;
 
@@ -78,26 +78,26 @@ struct CollisionShape : virtual RefCounted {
     // EVIDENCE: copies the matrix into `matrix`; the sphere and box take their centre (and axes) from it. Was vf2.
     virtual void setMatrix(MtxFx43* matrix_) {
         MI_CpuCopyFast(matrix_, &matrix, sizeof(MtxFx43));
-        if (unk_40) {
-            unk_40->setMatrix(matrix_);
+        if (childShape) {
+            childShape->setMatrix(matrix_);
         }
     }
     // EVIDENCE: TrimeshPrimitive's override transforms its mesh's vertices (CollisionMesh::transform). Was vf3.
     virtual void transform(u32 matrix_, u32 keep) {
-        if (unk_40) {
-            unk_40->transform(matrix_, keep);
+        if (childShape) {
+            childShape->transform(matrix_, keep);
         }
     }
     virtual void vf4(u32 a, u32 b) {
-        if (unk_40) {
-            unk_40->vf4(a, b);
+        if (childShape) {
+            childShape->vf4(a, b);
         }
     }
     // NOTE: TrimeshPrimitive's override calls CollisionMesh's empty vf4 slot function (0x0206b10c, returns FALSE).
     // EVIDENCE: TrimeshPrimitive's override rebuilds its mesh's grid with the three cell counts. Was vf5.
     virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ) {
-        if (unk_40) {
-            unk_40->rebuildGrid(cellsX, cellsY, cellsZ);
+        if (childShape) {
+            childShape->rebuildGrid(cellsX, cellsY, cellsZ);
         }
     }
     virtual ~CollisionShape() {}
