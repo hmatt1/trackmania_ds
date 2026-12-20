@@ -966,6 +966,7 @@ void beginOamFrame(void) {
     affineCountSub = 0;
 }
 
+// Was func_01ffe5a4.
 static void dmaCallback(void* arg) {}
 
 // EVIDENCE: hides the unused OAM entries, loads both OAM buffers (GX_LoadOAM, GXS_LoadOAM) and runs the queued VRAM

@@ -17,6 +17,7 @@ struct LinkReadyParams {
     u32 unk_0C;
 };
 
+// Was func_02095320.
 extern "C" BOOL isLinkLost(LinkReadyParams* p) {
     if (p->unk_00) {
         return ((wifiBackend->unk_2B58 ^ 0xffff) & (p->unk_0C & p->unk_08)) == 0;

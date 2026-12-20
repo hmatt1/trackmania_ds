@@ -68,6 +68,7 @@ WifiBackend::WifiBackend() : Thread(16) { unk_2B53 = 0; }
 
 WifiBackend::~WifiBackend() {}
 
+// Was func_0208a06c.
 extern "C" void wifiBackendInit(WifiBackend* self) {}
 
 int WifiBackend::run() { return 0; }

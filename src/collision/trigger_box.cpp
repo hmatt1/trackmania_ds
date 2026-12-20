@@ -82,6 +82,7 @@ void TriggerBox::scaleBy(fx32 scale) {
     mtxInvert43(&inverse);
 }
 
+// Was func_020a6278.
 void TriggerBox::setMatrix(const MtxFx43* matrix_) {}
 
 void TriggerBox::drawDebug(const MtxFx43* unused) {
