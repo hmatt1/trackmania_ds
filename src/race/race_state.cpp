@@ -198,7 +198,7 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
     return soundEffectNames;
 }
 
-static inline CarRumble* Unk_020a79ac_getInstance() {
+static inline CarRumble* carRumbleGetInstance() {  // Was Unk_020a79ac_getInstance.
     if (carRumble == 0) {
         carRumble = new CarRumble();
     }
@@ -324,7 +324,7 @@ void RaceState::restart(BOOL toStart) {
         playerManagerStartAll(playerManager_);
     }
     if (track->replayMode == 0) {
-        carRumbleApplyOption(Unk_020a79ac_getInstance());
+        carRumbleApplyOption(carRumbleGetInstance());
     }
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
 }

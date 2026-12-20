@@ -572,7 +572,7 @@ struct TrackEditor : RaceState {
     u8 savedCamera[0xdc - 0xac];  // EVIDENCE: the camera matrix kept by toggleTestDrive and put back after the drive. Was unk_AC.
     u8 gridShown;  // EVIDENCE: toggleGrid / key [7] flip it into gridOverlay->showGrid. Was unk_DC.
     u8 unk_DD;  // NOTE: cleared by the constructor and enter; nothing reads it
-    s32 shoulderKeyMode;  // EVIDENCE: handleInput: 3 (newPiece or selectedPiece) or 4 (none) while key [10] (L in control scheme 0, R in scheme 1, Unk_0209d25c_keys) is held, else 0; then [0]/[1] call moveDown/moveUp, 3 also lets [2]/[3] rotatePiece, 0 moves the camera; Workbench session 20261217-142304 f10718-f10999: 4 on L+up/down, 3 on L+left/right with a piece. Was unk_E0, then lKeyMode.
+    s32 shoulderKeyMode;  // EVIDENCE: handleInput: 3 (newPiece or selectedPiece) or 4 (none) while key [10] (L in control scheme 0, R in scheme 1, editorKeys) is held, else 0; then [0]/[1] call moveDown/moveUp, 3 also lets [2]/[3] rotatePiece, 0 moves the camera; Workbench session 20261217-142304 f10718-f10999: 4 on L+up/down, 3 on L+left/right with a piece. Was unk_E0, then lKeyMode.
     u8 isPuzzle;  // EVIDENCE: raceSetup->mode == 7 (enter); loads "puz/%s/%d", forbids covering fixed pieces. Was unk_E4.
     u8 testDriving;  // EVIDENCE: toggled by toggleTestDrive; update runs testDrive while set; PauseScreen reads it. Was unk_E5.
     u8 endTestDrive;  // EVIDENCE: set by PauseScreen's and PuzzleResultScreen's "back to the editor"; update ends the drive. Was unk_E6.
@@ -591,7 +591,7 @@ struct TrackEditor : RaceState {
     VecFx32 selectedFromPos;  // EVIDENCE: selectedPiece's place when chosen; trackPiecePlace puts it back if commitMove fails. Was unk_110.
     u8 selectedFromRot;  // EVIDENCE: selectedPiece's rotation when chosen (see selectedFromPos). Was unk_11C.
     u8 unk_11D;  // NOTE: cleared by the constructor and enter; nothing reads it
-    u8 controlScheme;  // EVIDENCE: the profile's control setting, as EditorUi::controlScheme; picks the row of Unk_0209d25c_keys. Was unk_11E.
+    u8 controlScheme;  // EVIDENCE: the profile's control setting, as EditorUi::controlScheme; picks the row of editorKeys. Was unk_11E.
     u8 wasTouching;  // EVIDENCE: inputDevice->isTouching() of the last frame (handleInput). Was unk_11F.
     s32 moveSoundTimer;  // EVIDENCE: frames since the move sound; the sound plays again at 5 or more. Was unk_120.
     u8 modified;  // EVIDENCE: set by every change to the grid, cleared by saveTrack/loadTrack; quit and load ask to save while set. Was unk_124.
@@ -677,14 +677,14 @@ RefPtr<Visual3d> TrackPieceView::getModel() {
 //   (shoulderKeyMode), [11] R / L; [5] toggleTestDrive and [6] lookAtPiece are 0 in both rows (never pressed); [8],
 //   [9] unused. Scheme 1 is the mirrored (left-handed) layout.
 // Not static: overlay 2 reads it too (0x02105af8, 0x02105fc4, 0x02106364 load 0x020db424, its [0][10]).
-extern const u32 Unk_0209d25c_keys[2][12];
-const u32 Unk_0209d25c_keys[2][12] = {
+extern const u32 editorKeys[2][12];  // Was Unk_0209d25c_keys.
+const u32 editorKeys[2][12] = {  // Was Unk_0209d25c_keys.
     {0x80, 0x40, 0x20, 0x10, 8, 0, 0, 4, 0, 0, 0x200, 0x100},
     {2, 0x400, 0x800, 1, 8, 0, 0, 4, 0, 0, 0x100, 0x200},
 };
 
 // Internal alias for readability
-static const u32 (*const editorKeyMap)[12] = Unk_0209d25c_keys;
+static const u32 (*const editorKeyMap)[12] = editorKeys;
 
 // The current profile record's cameras[environment].
 // REVISIT: an inline (the ROM loads environment before the record); the name is a placeholder.
@@ -1238,7 +1238,7 @@ void TrackEditor::handleInput(u32 frames) {
     {
         y = 0;
         in->getTouchPoint(0, &x, &y);
-        if (in->isHeld(Unk_0209d25c_keys[controlScheme][10])) {
+        if (in->isHeld(editorKeys[controlScheme][10])) {
             s32 mode = editMode;
             if (mode == 2 || mode == 4 || (mode == 1 && newPiece == 0 && !placingTestStart) || (mode == 3 && !dragging) ||
                 mode == 0) {
@@ -1533,7 +1533,7 @@ done:
     speed = (fx32)(((fx64)FX_Div(zoom - 0x28000, 0x6e000) * 0xd2000 + 0x800) >> 12) + 0x41000;
     speed = (fx32)(((fx64)speed * dt + 0x800) >> 12);
     shoulderKeyMode = 0;
-    if (in->isHeld(Unk_0209d25c_keys[controlScheme][10])) {
+    if (in->isHeld(editorKeys[controlScheme][10])) {
         if (newPiece != 0 || selectedPiece != 0) {
             shoulderKeyMode = 3;
         } else {
@@ -1545,7 +1545,7 @@ done:
     } else {
         editorUiShowMoveButtons(ui, 0);
     }
-    if (in->isPressed(Unk_0209d25c_keys[controlScheme][0])) {
+    if (in->isPressed(editorKeys[controlScheme][0])) {
         switch (shoulderKeyMode) {
         case 3:
         case 4:
@@ -1553,14 +1553,14 @@ done:
             moved = FALSE;
             break;
         }
-    } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][0])) {
+    } else if (in->isHeld(editorKeys[controlScheme][0])) {
         if (shoulderKeyMode == 0) {
             cameraTarget += FxVec3((fx32)(((fx64)forward.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.z * speed + 0x800) >> 12));
             clampCameraTarget(&cameraTarget);
         }
-    } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][1])) {
+    } else if (in->isPressed(editorKeys[controlScheme][1])) {
         switch (shoulderKeyMode) {
         case 3:
         case 4:
@@ -1568,18 +1568,18 @@ done:
             moved = FALSE;
             break;
         }
-    } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][1])) {
+    } else if (in->isHeld(editorKeys[controlScheme][1])) {
         if (shoulderKeyMode == 0) {
             cameraTarget -= FxVec3((fx32)(((fx64)forward.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.z * speed + 0x800) >> 12));
             clampCameraTarget(&cameraTarget);
         }
-    } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][2])) {
+    } else if (in->isPressed(editorKeys[controlScheme][2])) {
         if (shoulderKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
             rotatePiece(0);
         }
-    } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][2])) {
+    } else if (in->isHeld(editorKeys[controlScheme][2])) {
         if (shoulderKeyMode == 0) {
             FxVec3 side((fx32)((0x800 - (fx64)forward.z * FX32_ONE) >> 12), 0,
                                   (fx32)(((fx64)forward.x * FX32_ONE + 0x800) >> 12));
@@ -1588,11 +1588,11 @@ done:
                                        (fx32)(((fx64)side.z * speed + 0x800) >> 12));
             clampCameraTarget(&cameraTarget);
         }
-    } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][3])) {
+    } else if (in->isPressed(editorKeys[controlScheme][3])) {
         if (shoulderKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
             rotatePiece(1);
         }
-    } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][3])) {
+    } else if (in->isHeld(editorKeys[controlScheme][3])) {
         if (shoulderKeyMode == 0) {
             FxVec3 side((fx32)((0x800 - (fx64)forward.z * FX32_ONE) >> 12), 0,
                                   (fx32)(((fx64)forward.x * FX32_ONE + 0x800) >> 12));
@@ -1601,13 +1601,13 @@ done:
                                        (fx32)(((fx64)side.z * speed + 0x800) >> 12));
             clampCameraTarget(&cameraTarget);
         }
-    } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][5])) {
-        if (!in->isHeld(Unk_0209d25c_keys[controlScheme][11])) {
+    } else if (in->isPressed(editorKeys[controlScheme][5])) {
+        if (!in->isHeld(editorKeys[controlScheme][11])) {
             toggleTestDrive();
             return;
         }
-    } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][4])) {
-        if (in->isHeld(Unk_0209d25c_keys[controlScheme][11])) {
+    } else if (in->isPressed(editorKeys[controlScheme][4])) {
+        if (in->isHeld(editorKeys[controlScheme][11])) {
             return;
         }
         if (!isPuzzle) {
@@ -1626,10 +1626,10 @@ done:
         editorUiHide(editorUi);
         stateMachine->setNextState(80);
         return;
-    } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][6])) {
+    } else if (in->isPressed(editorKeys[controlScheme][6])) {
         lookAtPiece();
         updateCamera(1);
-    } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][7])) {
+    } else if (in->isPressed(editorKeys[controlScheme][7])) {
         gridShown = !gridShown;
         gridOverlay->showGrid = gridShown;
     } else {

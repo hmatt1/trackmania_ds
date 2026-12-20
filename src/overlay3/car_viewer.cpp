@@ -41,12 +41,12 @@ struct ShopBlockListScreen {
 // ---- the unit ----
 
 // As in src/unk_020cf7e8.cpp (the locals of inline functions go after the caller's on the stack).
-static inline void Unk_ov003_0210e594_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
+static inline void setClearColor(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {  // Was Unk_ov003_0210e594_setClear.
     FxColor color(r, gg, b, a);
     g->setClearColor(&color);
 }
 
-static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* self, int lightID, const VecFx32* dir) {
+static inline void setLightDirection(GraphicsManagerBase* self, int lightID, const VecFx32* dir) {  // Was Unk_ov003_0210e594_setLight.
     FxColor color;
     self->setLight(lightID, dir, &color);
 }
@@ -63,7 +63,7 @@ void CarViewerScreen::enter(int prevState) {
     graphicsManager_->setMainOnBottom(1);
     graphicsManager_->setDisplayMode(1);
     graphicsManager_->setWaitForVBlank(1);
-    Unk_ov003_0210e594_setClear(graphicsManager_, 0x1000, 0x1000, 0x1000, 0x1000);
+    setClearColor(graphicsManager_, 0x1000, 0x1000, 0x1000, 0x1000);
     FxColor ambient(0x148, 0x148, 0x148, 0x1000);
     FxColor diffuse(0x852, 0x852, 0x852, 0x1000);
     FxColor specular;
@@ -87,7 +87,7 @@ void CarViewerScreen::enter(int prevState) {
     } else {
         VEC_Normalize(&dir, &dir);
     }
-    Unk_ov003_0210e594_setLight(graphicsManager_, 0, &dir);
+    setLightDirection(graphicsManager_, 0, &dir);
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0x7b);
     skipModelRelease = 1;
 }

@@ -55,10 +55,10 @@ const char* raceSetupGetMedalName(RaceSetup* self, s32 medal);
 void playerCarSetVisible(PlayerCar* car, int visible);
 }
 
-static inline const MtxFx43* Unk_0209f3d8_getMtx(CarRecording* self) { return &self->matrix; }
-static inline fx32 Unk_0209f3d8_getRx(CarRecording* self) { return self->wheelAngle; }
-static inline fx32 Unk_0209f3d8_getRy(CarRecording* self) { return self->steering; }
-static inline u32 Unk_0209f3d8_getW(CarRecording* self) { return self->wheelCompression; }
+static inline const MtxFx43* getMatrix(CarRecording* self) { return &self->matrix; }  // Was Unk_0209f3d8_getMtx.
+static inline fx32 getWheelAngle(CarRecording* self) { return self->wheelAngle; }  // Was Unk_0209f3d8_getRx.
+static inline fx32 getSteering(CarRecording* self) { return self->steering; }  // Was Unk_0209f3d8_getRy.
+static inline u32 getWheelCompression(CarRecording* self) { return self->wheelCompression; }  // Was Unk_0209f3d8_getW.
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as src/unk_020a58ac.cpp has it.
 static inline int radToIdx(fx32 rad) {
@@ -138,7 +138,7 @@ void GhostPlayer::update(int frames) {
     }
     if (recording.ptr) {
         recording.ptr->stepFrame();
-        const MtxFx43* recorded = Unk_0209f3d8_getMtx(recording.ptr);
+        const MtxFx43* recorded = getMatrix(recording.ptr);
         placeCar(recorded);
         CAR(car)->bodyRoll = recording.ptr->bodyRoll;
         if (CAR(car)->shownLod == 0) {
@@ -153,12 +153,12 @@ void GhostPlayer::update(int frames) {
             MtxFx43 c1;
             MtxFx43 b2;
             MtxFx43 b3;
-            fx32 rx = Unk_0209f3d8_getRx(recording.ptr);
+            fx32 rx = getWheelAngle(recording.ptr);
             MTX_RotX43(&tilt, FX_SinIdx(radToIdx(rx)), FX_CosIdx(radToIdx(rx)));
             MI_CpuCopyFast(recorded, &t, sizeof(MtxFx43));
-            fx32 ry = FX_Mul(Unk_0209f3d8_getRy(recording.ptr), FX32_HALF);
+            fx32 ry = FX_Mul(getSteering(recording.ptr), FX32_HALF);
             MTX_RotY43(&steer, FX_SinIdx(radToIdx(ry)), FX_CosIdx(radToIdx(ry)));
-            u32 w = Unk_0209f3d8_getW(recording.ptr);
+            u32 w = getWheelCompression(recording.ptr);
 
             TRANS(t) = frontWheelPos;
             t.m[3][1] += (w & 0xff) * 2;

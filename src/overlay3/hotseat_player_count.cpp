@@ -81,7 +81,7 @@ struct HotSeatPlayersScreen : FrontEndScreen {
 static const fx32 s_ys[1] = {FX32_CONST(16)};
 
 // The player's profile.
-static inline Profile* Unk_ov003_02117010_profile() {
+static inline Profile* hotseatProfile() {  // Was Unk_ov003_02117010_profile.
     SaveTables* saveTables_ = saveTables;
     return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
@@ -89,7 +89,7 @@ static inline Profile* Unk_ov003_02117010_profile() {
 // A player's name in the profile.
 // REVISIT: the u32 index is what keeps vf8's loop from strength-reducing the address (the ROM multiplies by 11 in
 // each pass); an accessor of the profile's class is a guess.
-static inline char* Unk_ov003_02117010_name(Profile* self, u32 playerIndex) {
+static inline char* hotseatPlayerName(Profile* self, u32 playerIndex) {  // Was Unk_ov003_02117010_name.
     return self->hotSeatNames[playerIndex];
 }
 
@@ -99,7 +99,7 @@ HotSeatPlayersScreen::~HotSeatPlayersScreen() {}
 
 void HotSeatPlayersScreen::enter(int prevState) {
     if (prevState == 8) {
-        Profile* profile = Unk_ov003_02117010_profile();
+        Profile* profile = hotseatProfile();
         stateMachine->getState(8);
         profileSetHotSeatName(profile, editedPlayer, nameEntryScreenGetName());
     }
@@ -156,11 +156,11 @@ void HotSeatPlayersScreen::updateScreen(int frames) {
         break;
     }
     if (key >= 0x40 && key < 0x48) {
-        Profile* profile = Unk_ov003_02117010_profile();
+        Profile* profile = hotseatProfile();
         stateMachine->getState(8);
         lastPlayerCountChoice = playerCountChoice->choice;
         editedPlayer = key - 0x40;
-        nameEntryScreenSetName(Unk_ov003_02117010_name(profile, editedPlayer));
+        nameEntryScreenSetName(hotseatPlayerName(profile, editedPlayer));
         goTo(8, 2, 0, 0, 1);
     }
     for (int i = 0; i < 8; i++) {
@@ -184,10 +184,10 @@ void HotSeatPlayersScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) 
     playerCountChoice->addChoiceByName("HotseatPlayers_7");
     playerCountChoice->addChoiceByName("HotseatPlayers_8");
     itemMenu_.ptr->addNode(choiceNodePtr(playerCountChoice.ptr));
-    Profile* profile = Unk_ov003_02117010_profile();
+    Profile* profile = hotseatProfile();
     for (int i = 0; i < 8; i++) {
         char name[64];
-        copyString(name, Unk_ov003_02117010_name(profile, i));
+        copyString(name, hotseatPlayerName(profile, i));
         u32 len = stringLength(name);
         char* end = name + len;
         while (getTextWidth(getFont(uiFactory, 0).ptr, name) > FX32_CONST(124)) {

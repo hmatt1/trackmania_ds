@@ -318,7 +318,7 @@ typedef Unk_020a6b5c_Pool<gaTrigger> GaTriggerPool;
 // REVISIT: a function template stands for the four separate "CullIndex" strings (the strings of an inline function
 // with external linkage are data items of their own, one pair per instance); what the original had is not known.
 template <class T>
-inline void Unk_ov002_0211e7ac_setCull(T* trigger, LuaRef* table) {
+inline void setCullTrigger(T* trigger, LuaRef* table) { // Was Unk_ov002_0211e7ac_setCull.
     if (table->has("CullIndex")) {
         int i = table->getNumber("CullIndex");
         if (i >= 0) {
@@ -394,7 +394,7 @@ BOOL ChallengeFinishBoxHandler::create(const char* name, const VecFx32* pos, con
     matrix.m[1][1] = axisY->y;
     matrix.m[1][2] = axisY->z;
     ChallengeFinishBoxTrigger* trigger = new ChallengeFinishBoxTrigger(name, &matrix);
-    Unk_ov002_0211e7ac_setCull(trigger, table);
+    setCullTrigger(trigger, table);
     triggerListAdd(triggerList, trigger);
     return FALSE;
 }
@@ -415,7 +415,7 @@ BOOL ChallengeFinishLineHandler::create(const char* name, const VecFx32* pos, co
     matrix.m[1][1] = axisY->y;
     matrix.m[1][2] = axisY->z;
     ChallengeFinishLineTrigger* trigger = new ChallengeFinishLineTrigger(name, &matrix);
-    Unk_ov002_0211e7ac_setCull(trigger, table);
+    setCullTrigger(trigger, table);
     triggerListAdd(triggerList, trigger);
     return FALSE;
 }

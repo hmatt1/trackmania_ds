@@ -54,7 +54,7 @@ void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* matrix);
 void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* pos);
 }
 
-static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
+static inline void normalizeVec(VecFx32* v) { // Was Unk_ov002_0210f624_normalize.
     if (v->x == 0 && v->y == 0 && v->z == 0) {
         v->x = 0;
         v->y = 0;
@@ -90,9 +90,9 @@ u8 TriggerMarker::updateVisible() {
 void TriggerMarker::place(const MtxFx43* matrix) {
     MI_CpuCopyFast(matrix, &model->matrix, sizeof(MtxFx43));
     VecFx32* rows = (VecFx32*)&model->matrix;
-    Unk_ov002_0210f624_normalize(&rows[0]);
-    Unk_ov002_0210f624_normalize(&rows[1]);
-    Unk_ov002_0210f624_normalize(&rows[2]);
+    normalizeVec(&rows[0]);
+    normalizeVec(&rows[1]);
+    normalizeVec(&rows[2]);
 }
 #pragma auto_inline reset
 

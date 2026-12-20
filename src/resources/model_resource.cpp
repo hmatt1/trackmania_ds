@@ -145,7 +145,7 @@ static inline NNSG3dResMatData* NNSi_G3dGetMatDataByIdx(const NNSG3dResMat* mat,
     return (NNSG3dResMatData*)((u8*)mat + *data);
 }
 
-static inline NNSG3dResDataBlockHeader* Unk_firstBlock(const NNSG3dResFileHeader* h) {
+static inline NNSG3dResDataBlockHeader* firstBlock(const NNSG3dResFileHeader* h) {  // Was Unk_firstBlock.
     return (NNSG3dResDataBlockHeader*)((u8*)h + *(u32*)((u8*)h + h->headerSize));
 }
 
@@ -363,7 +363,7 @@ extern "C" void modelAcquireTextures(Resource<GraphicsNames>* self) {
     }
 }
 
-static inline GXRgb Unk_toRgb(const FxColor& c) {
+static inline GXRgb toRgb(const FxColor& c) {  // Was Unk_toRgb.
     return GX_RGB(c.r / 132, c.g / 132, c.b / 132);
 }
 
@@ -386,9 +386,9 @@ void Model::setupMaterials() {
             NNS_G3dMdlSetMdlPolygonID(model, i, 2);
         }
         if (isCar) {
-            NNS_G3dMdlSetMdlAmb(model, i, Unk_toRgb(amb));
-            NNS_G3dMdlSetMdlSpec(model, i, Unk_toRgb(spec));
-            NNS_G3dMdlSetMdlDiff(model, i, Unk_toRgb(diff));
+            NNS_G3dMdlSetMdlAmb(model, i, toRgb(amb));
+            NNS_G3dMdlSetMdlSpec(model, i, toRgb(spec));
+            NNS_G3dMdlSetMdlDiff(model, i, toRgb(diff));
             NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i)->specEmi |= 0x8000;
             if (stricmp(name_, "lights") == 0 || stricmp(name_, "light") == 0) {
                 NNS_G3dMdlSetMdlAlpha(model, i, 4);
@@ -412,9 +412,9 @@ void Model::setupMaterials() {
                 } else if (stricmp(name_, "dunes") == 0) {
                     spec2 = FxColor(spec2.r >> 1, spec2.g >> 1, spec2.b >> 1, 0x1000);
                 }
-                NNS_G3dMdlSetMdlAmb(model, i, Unk_toRgb(amb2));
-                NNS_G3dMdlSetMdlSpec(model, i, Unk_toRgb(spec2));
-                NNS_G3dMdlSetMdlDiff(model, i, Unk_toRgb(diff2));
+                NNS_G3dMdlSetMdlAmb(model, i, toRgb(amb2));
+                NNS_G3dMdlSetMdlSpec(model, i, toRgb(spec2));
+                NNS_G3dMdlSetMdlDiff(model, i, toRgb(diff2));
                 NNS_G3dMdlSetMdlLightEnableFlag(model, i, 0xc);
             }
         }
@@ -524,7 +524,7 @@ u8 Model::getAnimationCount(const NNSG3dResFileHeader* file) {
     if (file == 0) {
         return 0;
     }
-    return ((NNSG3dResMdlSet*)Unk_firstBlock(file))->dict.numEntry;
+    return ((NNSG3dResMdlSet*)firstBlock(file))->dict.numEntry;
 }
 
 void* Model::getTextureData() { return textureData; }

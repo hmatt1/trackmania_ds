@@ -106,7 +106,7 @@ static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX3
 
 // A player's name in the profile.
 // REVISIT: the u32 index keeps vf3's loop from strength-reducing the address (as src/unk_ov003_02117010.cpp).
-static inline char* Unk_ov003_0211a4b4_name(Profile* self, u32 playerIndex) {
+static inline char* hotseatPlayerName(Profile* self, u32 playerIndex) {  // Was Unk_ov003_0211a4b4_name.
     return self->hotSeatNames[playerIndex];
 }
 
@@ -130,7 +130,7 @@ void HotSeatSetupScreen::enter(int prevState) {
         profileSetHotSeatName(profile, 0, profile->name);
         for (i = 1; i < 8; i++) {
             char name[12];
-            if (*(u8*)Unk_ov003_0211a4b4_name(profile, i) == 0) {
+            if (*(u8*)hotseatPlayerName(profile, i) == 0) {
                 TextTable* textTable_ = textTable;
                 formatString(name, sizeof(name), textTableGetText(textTable_, textTableFindId(textTable_, "HotseatDefault")), i + 1);
                 profileSetHotSeatName(profile, i, name);

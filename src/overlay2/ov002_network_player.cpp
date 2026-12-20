@@ -89,7 +89,7 @@ void gearboxSetGear(Gearbox* self, s32 gear);
 void gearboxSetGears(Gearbox* self, const CarParams* car);
 }
 
-static inline fx32 Unk_020a58ac_308_div(fx32 numer, fx32 denom) {
+static inline fx32 fixedDiv(fx32 numer, fx32 denom) {  // Was Unk_020a58ac_308_div.
     if (denom == 0) {
         return 0;
     }
@@ -121,17 +121,17 @@ void Gearbox::setParams(const CarParams* car) {
     gearboxSetGears(this, car);
 }
 
-static inline void Unk_020a58ac_308_setGear(GearboxGear* gear, int gearIndex, fx32 speed, fx32 time, fx32 prev,
+static inline void setupGear(GearboxGear* gear, int gearIndex, fx32 speed, fx32 time, fx32 prev,  // Was Unk_020a58ac_308_setGear.
                                             fx32 rpm) {
-    gear->ratio = Unk_020a58ac_308_div(speed, rpm >> 10);
+    gear->ratio = fixedDiv(speed, rpm >> 10);
     gear->startRpm = 0;
     if (prev > 0) {
-        gear->startRpm = Unk_020a58ac_308_div(prev, gear->ratio) << 10;
+        gear->startRpm = fixedDiv(prev, gear->ratio) << 10;
     }
-    fx32 rpmFraction = Unk_020a58ac_308_div(rpm - gear->startRpm, rpm);
+    fx32 rpmFraction = fixedDiv(rpm - gear->startRpm, rpm);
     gear->torque = FX_Mul(speed, gear->ratio);
     gear->torque = FX_Mul(gear->torque, rpmFraction);
-    gear->torque = Unk_020a58ac_308_div(gear->torque, time);
+    gear->torque = fixedDiv(gear->torque, time);
     if (gearIndex > 0) {
         gear->downshiftRpm = gear->startRpm - FX32_CONST(500);
     }
@@ -144,12 +144,12 @@ void gearboxSetGears(Gearbox* self, const CarParams* car) {
     fx32 prev = 0;
     int i;
     for (i = 0; i < car->numGears - 1; i++) {
-        Unk_020a58ac_308_setGear(&self->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, self->rpmAutoUpshift);
+        setupGear(&self->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, self->rpmAutoUpshift);
         prev = car->gearSpeed[i];
     }
     i = car->numGears - 1;
-    Unk_020a58ac_308_setGear(&self->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, self->rpmMax);
-    Unk_020a58ac_308_setGear(&self->reverseGear, 0, car->reverseSpeed, car->reverseTime, 0, self->rpmMax);
+    setupGear(&self->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, self->rpmMax);
+    setupGear(&self->reverseGear, 0, car->reverseSpeed, car->reverseTime, 0, self->rpmMax);
 }
 
 // EVIDENCE: back to first gear with speed, rpm, throttle, brake and the timers cleared; CarPhysics::reset calls it.
@@ -224,7 +224,7 @@ void Gearbox::update(fx32 speed_, fx32 drive, fx32 upY) {
         } else if (cur == -1) {
             ratio = reverseGear.ratio;
         }
-        rpm = Unk_020a58ac_308_div(speed_, ratio) << 10;
+        rpm = fixedDiv(speed_, ratio) << 10;
         if (rpm < rpmMin) {
             rpm = rpmMin;
         }
@@ -236,7 +236,7 @@ void Gearbox::update(fx32 speed_, fx32 drive, fx32 upY) {
             thr = 0;
         }
         driveForce = FX_Mul(tq, thr);
-        driveForce = Unk_020a58ac_308_div(driveForce, ratio);
+        driveForce = fixedDiv(driveForce, ratio);
     } else {
         driveForce = 0;
     }
@@ -283,17 +283,17 @@ fx32 gearboxGetTorque(Gearbox* self, fx32 rpm) {
     fx32 start = gear->startRpm;
     fx32 torque = gear->torque;
     if (rpm < start) {
-        return FX_Mul(torque, Unk_020a58ac_308_div(rpm, start));
+        return FX_Mul(torque, fixedDiv(rpm, start));
     }
     if (rpm < self->rpmAutoUpshift) {
         return torque;
     }
     if (rpm < self->rpmMax) {
-        return torque + FX_Mul(-torque, Unk_020a58ac_308_div(rpm - self->rpmAutoUpshift, self->rpmMax - self->rpmAutoUpshift));
+        return torque + FX_Mul(-torque, fixedDiv(rpm - self->rpmAutoUpshift, self->rpmMax - self->rpmAutoUpshift));
     }
     if (rpm < self->rpmFullEngineBraking) {
         return FX_Mul(self->torqueEngineBraking,
-                      Unk_020a58ac_308_div(rpm - self->rpmMax, self->rpmFullEngineBraking - self->rpmMax));
+                      fixedDiv(rpm - self->rpmMax, self->rpmFullEngineBraking - self->rpmMax));
     }
     return self->torqueEngineBraking;
 }

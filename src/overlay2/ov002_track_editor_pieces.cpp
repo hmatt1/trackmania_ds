@@ -87,7 +87,7 @@ TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
 TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
 }
 
-static inline fx16 Unk_0210a098_cosRad(fx32 rad) {
+static inline fx16 radiansToCos(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -99,7 +99,7 @@ static inline fx16 Unk_0210a098_cosRad(fx32 rad) {
     return FX_CosIdx(r * 0xffff / 0x6488);
 }
 
-static inline fx16 Unk_0210a098_sinRad(fx32 rad) {
+static inline fx16 radiansToSin(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
         rad = -rad;
@@ -111,19 +111,19 @@ static inline fx16 Unk_0210a098_sinRad(fx32 rad) {
     return FX_SinIdx(r * 0xffff / 0x6488);
 }
 
-static inline void Unk_0210a098_rotAxisX(MtxFx43* m, fx32 rad) {
+static inline void rotateX(MtxFx43* m, fx32 rad) {
     VecFx32 axis;
     axis.y = 0;
     axis.x = -4095;
     axis.z = 0;
-    fx16 s = Unk_0210a098_sinRad(rad);
-    fx16 c = Unk_0210a098_cosRad(rad);
+    fx16 s = radiansToSin(rad);
+    fx16 c = radiansToCos(rad);
     MTX_RotAxis43(m, &axis, s, c);
 }
 
-static inline void Unk_0210a098_rotY(MtxFx43* m, fx32 rad) {
-    fx16 c = Unk_0210a098_cosRad(rad);
-    fx16 s = Unk_0210a098_sinRad(rad);
+static inline void rotateY(MtxFx43* m, fx32 rad) {
+    fx16 c = radiansToCos(rad);
+    fx16 s = radiansToSin(rad);
     MTX_RotY43(m, s, c);
 }
 
@@ -483,7 +483,7 @@ extern "C" void trackPieceRotate(TrackPiece* piece, int dir) {
     fx32 angle = s_unk_0212b654[piece->rotation];
     MatrixPtrBox mb;
     mb.p = &piece->model.ptr->matrix;
-    Unk_0210a098_rotY(mb.p, angle);
+    rotateY(mb.p, angle);
     if (piece->lowModel.ptr != 0) {
         MI_CpuCopyFast(&piece->model.ptr->matrix, &piece->lowModel.ptr->matrix, sizeof(MtxFx43));
     }
@@ -491,13 +491,13 @@ extern "C" void trackPieceRotate(TrackPiece* piece, int dir) {
         fx32 angle = s_unk_0212b654[piece->rotation];
         MatrixPtrBox mb;
         mb.p = &piece->arrow.ptr->matrix;
-        Unk_0210a098_rotY(mb.p, angle);
+        rotateY(mb.p, angle);
     }
     if (piece->arch.ptr != 0) {
         fx32 angle = s_unk_0212b654[piece->rotation];
         MatrixPtrBox mb;
         mb.p = &piece->arch.ptr->matrix;
-        Unk_0210a098_rotY(mb.p, angle);
+        rotateY(mb.p, angle);
     }
     for (int i = 0; i < 4; i++) {
         if (piece->pillars[i] != 0) {
@@ -517,7 +517,7 @@ extern "C" void trackPiecePlace(TrackPiece* piece, u8 rot, VecFx32* pos) {
     piece->gridPos.y = FX_Div(piece->position.y, FX32_CONST(8)) >> 12;
     piece->gridPos.z = FX_Div(piece->position.z, FX32_CONST(32)) >> 12;
     MtxFx43 mtx;
-    Unk_0210a098_rotY(&mtx, s_unk_0212b654[piece->rotation]);
+    rotateY(&mtx, s_unk_0212b654[piece->rotation]);
     mtx._30 = pos->x;
     mtx._31 = pos->y;
     mtx._32 = pos->z;
@@ -621,7 +621,7 @@ extern "C" void trackPieceReloadModel(TrackPiece* piece) {
 
 // REVISIT: graphicsManager read through an inline (match only): written out, `gfx` is given earlier and r4..r7 rotate
 // (the ROM has gfx r4, layer r5, list/new visual r6, flag r7).
-static inline GraphicsManagerBase* Unk_0210a098_gfx() {
+static inline GraphicsManagerBase* getGraphicsManager() {
     return graphicsManager;
 }
 
@@ -638,7 +638,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* piece, const NameId<GraphicsName
         piece->lowModel = 0;
     }
     s32 env = raceSetup->environment;
-    GraphicsManagerBase* gfx = Unk_0210a098_gfx();
+    GraphicsManagerBase* gfx = getGraphicsManager();
     piece->cull = 1;
     for (int i = 0; i < 6; i++) {
         if (piece->id == s_unk_0212b674[env][i]) {
@@ -651,7 +651,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* piece, const NameId<GraphicsName
     piece->model.ptr->drawOrder = s_unk_0212b650[0];
     piece->model.ptr->visible = 0;
     piece->model.ptr->cull = flag;
-    Unk_0210a098_rotY(&piece->model.ptr->matrix, s_unk_0212b654[piece->rotation]);
+    rotateY(&piece->model.ptr->matrix, s_unk_0212b654[piece->rotation]);
     trackPieceUpdateTransform(piece);
     layer->addVisual(piece->model.ptr);
     gfx->loadModel(key, FALSE);
@@ -878,7 +878,7 @@ extern "C" void trackPieceCreatePillars(TrackPiece* self) {
     }
 }
 
-static inline BOOL Unk_0210a098_isFinish(TrackPiece* self) {
+static inline BOOL isFinishPiece(TrackPiece* self) {
     if (self == 0) {
         return FALSE;
     }
@@ -892,7 +892,7 @@ static inline BOOL Unk_0210a098_isFinish(TrackPiece* self) {
     return FALSE;
 }
 
-static inline BOOL Unk_0210a098_isStart(TrackPiece* self) {
+static inline BOOL isStartPiece(TrackPiece* self) {
     if (self == 0) {
         return FALSE;
     }
@@ -913,16 +913,16 @@ struct ConfigPtrBox {
     RaceSetup* p;
 };
 
-static inline void Unk_0210a098_rotAxis(MtxFx43* m, const FxVec3& axis, fx32 rad) {
-    fx16 s = Unk_0210a098_sinRad(rad);
-    fx16 c = Unk_0210a098_cosRad(rad);
+static inline void rotateAxis(MtxFx43* m, const FxVec3& axis, fx32 rad) {
+    fx16 s = radiansToSin(rad);
+    fx16 c = radiansToCos(rad);
     MTX_RotAxis43(m, (const VecFx32*)&axis, s, c);
 }
 
 // EVIDENCE: for start/finish/multilap/checkpoint pieces makes and places the "Arrow*" and "Arch*" models by the
 //   catalog's marker vectors; hides them for others. Was func_ov002_02106d48.
 extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
-    if (!trackPieceIsCheckpoint(self) && !Unk_0210a098_isFinish(self) && !Unk_0210a098_isStart(self) && !trackPieceIsMultilap(self)) {
+    if (!trackPieceIsCheckpoint(self) && !isFinishPiece(self) && !isStartPiece(self) && !trackPieceIsMultilap(self)) {
         return;
     }
     if (showPieceMarkers) {
@@ -937,9 +937,9 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
             std::string name("Tracks/");
             name += raceSetupGetEnvironmentShortName(cfg.p);
             const char* suffix;
-            if (Unk_0210a098_isStart(self)) {
+            if (isStartPiece(self)) {
                 suffix = "/ArrowStart";
-            } else if (Unk_0210a098_isFinish(self)) {
+            } else if (isFinishPiece(self)) {
                 suffix = "/ArrowFinish";
             } else if (trackPieceIsMultilap(self)) {
                 suffix = "/ArrowMultilap";
@@ -956,7 +956,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
             application->getLayer(1)->addVisual(self->arrow.ptr);
         }
 
-        Unk_0210a098_rotY(&mtx, s_unk_0212b664[self->rotation]);
+        rotateY(&mtx, s_unk_0212b664[self->rotation]);
         VecFx32 dir;
         VecFx32 off;
         dir.x = entry->direction.x;
@@ -979,7 +979,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
 
         if (self->id == 129 && cfg.p->environment == 0) {
             MTX_Identity43(&self->arrow.ptr->matrix);
-            Unk_0210a098_rotAxis(&self->arrow.ptr->matrix, FxVec3(-4095, 0, 0), 0x1922);
+            rotateAxis(&self->arrow.ptr->matrix, FxVec3(-4095, 0, 0), 0x1922);
             *(FxVec3*)&self->arrow.ptr->matrix._30 = self->position;
             self->arrow.ptr->matrix._32 += FX32_CONST(8);
         }
@@ -989,9 +989,9 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
             std::string name("Tracks/");
             name += raceSetupGetEnvironmentShortName(cfg.p);
             const char* suffix;
-            if (Unk_0210a098_isStart(self)) {
+            if (isStartPiece(self)) {
                 suffix = "/ArchStart";
-            } else if (Unk_0210a098_isFinish(self)) {
+            } else if (isFinishPiece(self)) {
                 suffix = "/ArchFinish";
             } else if (trackPieceIsMultilap(self)) {
                 suffix = "/ArchMultilap";
@@ -1012,7 +1012,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
         fx32 angle = s_unk_0212b654[self->rotation];
         MatrixPtrBox mb;
         mb.p = &self->arch.ptr->matrix;
-        Unk_0210a098_rotY(mb.p, angle);
+        rotateY(mb.p, angle);
         *(FxVec3*)&self->arch.ptr->matrix._30 = self->position;
         if (self->raised) {
             off.x = entry->raisedOffset.x;
@@ -1028,7 +1028,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
 
         if (self->id == 129 && cfg.p->environment == 0) {
             MTX_Identity43(&self->arch.ptr->matrix);
-            Unk_0210a098_rotAxis(&self->arch.ptr->matrix, FxVec3(-4095, 0, 0), 0x1922);
+            rotateAxis(&self->arch.ptr->matrix, FxVec3(-4095, 0, 0), 0x1922);
             *(FxVec3*)&self->arch.ptr->matrix._30 = self->position;
             self->arch.ptr->matrix._32 += FX32_CONST(8);
         }

@@ -100,7 +100,7 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
     void func_push_standin(const OpponentRecord& record);
 };
 
-static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
+static inline SoundEffectNames* soundEffectNamesGetInstance() {  // Was Unk_ov003_02105194_getInstance.
     if (soundEffectNames == 0) {
         soundEffectNames = new SoundEffectNames();
     }
@@ -108,7 +108,7 @@ static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
 }
 
 // The player's name.
-static inline char* Unk_ov003_02105194_name() {
+static inline char* profileName() {  // Was Unk_ov003_02105194_name.
     SaveTables* saveTables_ = saveTables;
     return ((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->name;
 }
@@ -203,7 +203,7 @@ void MultiplayerRecordsScreen::updateScreen(int frames) {
                 shownOpponent = opponentCount - 1;
             }
             AudioManager* audioManager_ = audioManager;
-            audioManager_->playSound(Unk_ov003_02105194_getInstance()->unk_20);
+            audioManager_->playSound(soundEffectNamesGetInstance()->unk_20);
             showOpponent(shownOpponent);
         }
         break;
@@ -214,7 +214,7 @@ void MultiplayerRecordsScreen::updateScreen(int frames) {
                 shownOpponent = 0;
             }
             AudioManager* audioManager_ = audioManager;
-            audioManager_->playSound(Unk_ov003_02105194_getInstance()->unk_20);
+            audioManager_->playSound(soundEffectNamesGetInstance()->unk_20);
             showOpponent(shownOpponent);
         }
         break;
@@ -249,7 +249,7 @@ void MultiplayerRecordsScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMen
 // EVIDENCE: shows record shownOpponent_ of opponents: the counts against that opponent and the two names (the arrows step shownOpponent_). Was
 //   func_0210597c.
 void MultiplayerRecordsScreen::showOpponent(s32 shownOpponent_) {
-    char* name = Unk_ov003_02105194_name();
+    char* name = profileName();
     char buf[20];
     shownOpponent = shownOpponent_;
     s32 lost = opponents[shownOpponent].champsLost;

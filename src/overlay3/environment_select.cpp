@@ -97,7 +97,7 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
 // EVIDENCE: EnvironmentSelectScreen: an item's medal mark place (spritePos). Was data_ov003_02126de0.
 static FxVec2 environmentMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 
-static inline const char* Unk_ov003_02100c3c_text(const char* name) {
+static inline const char* environmentText(const char* name) {  // Was Unk_ov003_02100c3c_text.
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
@@ -117,11 +117,11 @@ void EnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
 
 // REVISIT: the menu state read through an inline function in addEnvironmentItem: its local then takes r4 and `this` r5,
 // as in the ROM (read from the global, the two are swapped); what the original had is not known.
-static inline MenuState* Unk_ov003_02100c3c_state() { return menuState; }
+static inline MenuState* getMenuState() { return menuState; }  // Was Unk_ov003_02100c3c_state.
 
 void EnvironmentSelectScreen::addEnvironmentItem(FrontEndMenuItems* items, int env, const char* name) {
     u32 next = itemScreen();
-    MenuState* state = Unk_ov003_02100c3c_state();
+    MenuState* state = getMenuState();
     Progression* progression_ = progression;
     if (index == 0x60 && isEnvironmentLocked(progression_, 1, menuStateGetDifficulty(state), env)) {
         items->push_back(FrontEndMenuItem(name, 0x95, unk_E8 ? 2 : 0, 0, 0, 0));
@@ -234,16 +234,16 @@ void EnvironmentSelectScreen::showLockedMessage(u32 text, int env) {
         locked = "LockedRallyMessage";
         break;
     }
-    formatString(title, sizeof(title), "%s %s", Unk_ov003_02100c3c_text(level), Unk_ov003_02100c3c_text(locked));
+    formatString(title, sizeof(title), "%s %s", environmentText(level), environmentText(locked));
     if (gold != 0 && silver != 0) {
-        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilverGold"), bronze, silver, gold);
+        formatString(need, sizeof(need), environmentText("LockedRequirementBronzeSilverGold"), bronze, silver, gold);
     } else if (silver != 0) {
-        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilver"), bronze, silver);
+        formatString(need, sizeof(need), environmentText("LockedRequirementBronzeSilver"), bronze, silver);
     } else {
-        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronze"), bronze);
+        formatString(need, sizeof(need), environmentText("LockedRequirementBronze"), bronze);
     }
-    formatString(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_02100c3c_text("LockedRequirementRaceMedals"),
-                  Unk_ov003_02100c3c_text("LockedRequirementEnvironment"));
+    formatString(msg, sizeof(msg), "%s %s %s", need, environmentText("LockedRequirementRaceMedals"),
+                  environmentText("LockedRequirementEnvironment"));
     messageScreenSetTitleByName("RaceEnviromentSelectMenuTitle");
     messageScreenSetLine1(title);
     messageScreenSetLine2(msg);

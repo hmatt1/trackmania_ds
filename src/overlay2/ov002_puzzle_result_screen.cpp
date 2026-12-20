@@ -522,7 +522,7 @@ void TriggerList::startGroup() {
 }
 
 // Sorts the triggers by address.
-inline void Unk_ov002_0212e518_sort(TriggerSlotList* list) {
+inline void sortTriggers(TriggerSlotList* list) { // Was Unk_ov002_0212e518_sort.
     if (list->count == 0) {
         return;
     }
@@ -544,9 +544,9 @@ inline void Unk_ov002_0212e518_sort(TriggerSlotList* list) {
     }
 }
 
-// EVIDENCE: sorts the triggers by address (Unk_ov002_0212e518_sort). Was vf1.
+// EVIDENCE: sorts the triggers by address (sortTriggers). Was vf1.
 void TriggerList::sort() {
-    Unk_ov002_0212e518_sort(&triggers);
+    sortTriggers(&triggers);
 }
 
 // Moves the triggers added since startGroup by transform (and sorts them all when asked).
@@ -563,7 +563,7 @@ void TriggerList::moveGroup(const MtxFx43* transform, BOOL sort_) {
         }
     }
     if (sort_) {
-        Unk_ov002_0212e518_sort(&triggers);
+        sortTriggers(&triggers);
     }
 }
 

@@ -191,7 +191,7 @@ static inline CarAudio* carAudioGetInstance() {
     return carAudio;
 }
 
-static inline void Unk_ov002_02119484_destroy() {
+static inline void destroyCarAudio() {  // Was Unk_ov002_02119484_destroy.
     carAudioUnload(carAudioGetInstance());
     CarAudio* carAudio_ = carAudio;
     delete carAudio_;
@@ -514,7 +514,7 @@ extern "C" void audioManagerLoadRaceSounds(AudioManagerImpl* self, s32 env, s32 
 // EVIDENCE: destroys CarAudio, stops the music and every sound (world sounds too), unloads all. Was func_0203d350.
 extern "C" void audioManagerUnloadSounds(AudioManagerImpl* self) {
     if (self->fullUnload == 0) {
-        Unk_ov002_02119484_destroy();
+        destroyCarAudio();
         return;
     }
 
@@ -522,7 +522,7 @@ extern "C" void audioManagerUnloadSounds(AudioManagerImpl* self) {
     WorldSoundsBase* drv2 = worldSounds;
     drv->resumeAll();
     if (self->loadedSounds == 4) {
-        Unk_ov002_02119484_destroy();
+        destroyCarAudio();
     }
     if (drv->isValid(self->musicHandle)) {
         self->musicHandle = drv->stop(self->musicHandle, 0);

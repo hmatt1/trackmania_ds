@@ -65,7 +65,7 @@ struct DeleteDataScreen : FrontEndMenuScreen {
 #include <nitro/codereset.h>
 
 // Clears the save tables' three objects of profile profile (the profile's name with them).
-static inline void Unk_ov003_02117794_clear(u8 profile) {
+static inline void clearProfileSave(u8 profile) {  // Was Unk_ov003_02117794_clear.
     SaveTables* saveTables_ = saveTables;
     u8 cur = saveTables_->profile;
     saveTables_->profile = profile;
@@ -150,7 +150,7 @@ BOOL DeleteDataScreen::onItemChosen(int itemIndex) {
     } else {
         switch (target) {
         case 1:
-            Unk_ov003_02117794_clear(targetProfile);
+            clearProfileSave(targetProfile);
             askedOnce = 0;
             target = 0;
             targetProfile = 0xff;
@@ -159,7 +159,7 @@ BOOL DeleteDataScreen::onItemChosen(int itemIndex) {
             return FALSE;
         case 2:
             for (u8 k = 0; k < 3; k++) {
-                Unk_ov003_02117794_clear(k);
+                clearProfileSave(k);
             }
             askedOnce = 0;
             target = 0;
@@ -179,7 +179,7 @@ BOOL DeleteDataScreen::onItemChosen(int itemIndex) {
             return FALSE;
         case 4:
             for (u8 k = 0; k < 3; k++) {
-                Unk_ov003_02117794_clear(k);
+                clearProfileSave(k);
             }
             for (int k = savedTracks->savedCount() - 1; k >= 0; k--) {
                 savedTracks->deleteTrack(k);

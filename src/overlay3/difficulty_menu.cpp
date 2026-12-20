@@ -59,7 +59,7 @@ void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silve
 
 // ---- the unit ----
 
-static const char* Unk_ov003_021037c0_title(MenuState* self);
+static const char* difficultyTitle(MenuState* self);
 
 
 // REVISIT: named after its vtable (its constructor is inline in the three derived classes' constructors).
@@ -96,7 +96,7 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
 // EVIDENCE: DifficultySelectScreen: an item's medal mark place (spritePos). Was data_ov003_02126e00.
 static FxVec2 difficultyMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 
-static inline const char* Unk_ov003_021037c0_text(const char* name) {
+static inline const char* lockedRequirementText(const char* name) {  // Was Unk_ov003_021037c0_text.
     TextTable* textTable_ = textTable;
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
@@ -180,7 +180,7 @@ void DifficultySelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     MenuState* menuState_ = menuState;
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
-    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable_, Unk_ov003_021037c0_title(menuState_)));
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable_, difficultyTitle(menuState_)));
     SaveTables* saveTables_ = saveTables;
     ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
     drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, menuStateGetRaceMode(menuState_)),
@@ -227,13 +227,13 @@ void DifficultySelectScreen::showLockedMessage(u32 text, int level) {
         locked = "LockedPlatformMessage";
         break;
     }
-    formatString(title, sizeof(title), "%s %s", text, Unk_ov003_021037c0_text(locked));
+    formatString(title, sizeof(title), "%s %s", text, lockedRequirementText(locked));
     if (gold != 0 && silver != 0) {
-        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilverGold"), bronze, silver, gold);
+        formatString(need, sizeof(need), lockedRequirementText("LockedRequirementBronzeSilverGold"), bronze, silver, gold);
     } else if (silver != 0) {
-        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilver"), bronze, silver);
+        formatString(need, sizeof(need), lockedRequirementText("LockedRequirementBronzeSilver"), bronze, silver);
     } else {
-        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronze"), bronze);
+        formatString(need, sizeof(need), lockedRequirementText("LockedRequirementBronze"), bronze);
     }
     const char* medals;
     switch (index) {
@@ -247,9 +247,9 @@ void DifficultySelectScreen::showLockedMessage(u32 text, int level) {
         medals = "LockedRequirementPlatformMedals";
         break;
     }
-    formatString(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_021037c0_text(medals),
-                  Unk_ov003_021037c0_text("LockedRequirementDifficulty"));
-    messageScreenSetTitleByName(Unk_ov003_021037c0_title(menuState));
+    formatString(msg, sizeof(msg), "%s %s %s", need, lockedRequirementText(medals),
+                  lockedRequirementText("LockedRequirementDifficulty"));
+    messageScreenSetTitleByName(difficultyTitle(menuState));
     messageScreenSetLine1(title);
     messageScreenSetLine2(msg);
     messageScreenShowTitle(1);
@@ -294,7 +294,7 @@ PlatformDifficultySelectScreen::PlatformDifficultySelectScreen() : DifficultySel
 // The title by the menu state's mode (1 race, 7 puzzle, else platform). Both callers inline it.
 // REVISIT: a static function defined last, for the place of its strings in the pool (right after the inline
 // functions', before vf29's); its unused copy is dropped by the link. What the original had is not known.
-static const char* Unk_ov003_021037c0_title(MenuState* self) {
+static const char* difficultyTitle(MenuState* self) {  // Was Unk_ov003_021037c0_title.
     if (menuStateGetRaceMode(self) == 1) {
         return "RaceModeTitle";
     } else if (menuStateGetRaceMode(self) == 7) {

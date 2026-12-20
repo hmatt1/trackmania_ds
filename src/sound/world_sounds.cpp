@@ -76,7 +76,7 @@ typedef SlotPool<WorldSound, 64> WorldSoundPool;
 // An id as the handle the functions take.
 // REVISIT: updateVolumes passes its ids to stop through this, by value, only because the ROM copies the id to a
 // stack temporary for each call; the original may have stored handles, not ids.
-static inline u32 Unk_02063748_handle(WorldSoundId id) {
+static inline u32 soundIdToHandle(WorldSoundId id) {  // Was Unk_02063748_handle.
     return *(u32*)&id;
 }
 
@@ -243,7 +243,7 @@ void WorldSounds::updateVolumes() {
         WorldSound* sound = &sounds.nodes[i];
         id = sound->id;
         if (!sound->loop && !sound->unk_2C_1 && !snd->isPlaying(sound->handle)) {
-            this->stop(Unk_02063748_handle(id), 0);
+            this->stop(soundIdToHandle(id), 0);
             playingCount--;
         } else {
             pos.x = sound->position.x;
@@ -282,7 +282,7 @@ void WorldSounds::updateVolumes() {
                 update_ = TRUE;
             }
             if (stop_) {
-                this->stop(Unk_02063748_handle(id), 0);
+                this->stop(soundIdToHandle(id), 0);
             } else if (restart) {
                 sound->handle = snd->stop(sound->handle, 0);
                 sound->heardVolume = 0;

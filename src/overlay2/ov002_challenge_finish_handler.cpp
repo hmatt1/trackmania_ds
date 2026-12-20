@@ -98,7 +98,7 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
 void roadPainterSetFamily(RoadPainter* self, u8 family);
 }
 
-static inline void Unk_0209d25c_58_reset(RoadPainter* self) {
+static inline void Unk_0209d25c_58_reset(RoadPainter* self) {  // Was Unk_0209d25c_58_reset.
     self->noPreviousPos = 1;
     self->changed = 0;
     self->unk_28 = 0;
@@ -135,7 +135,7 @@ void roadPainterSetFamily(RoadPainter* self, u8 family) {
 
 // Puts piece where existing is (or nothing is): existing stays when it is the same piece the same way round.
 // REVISIT: an inline function because the ROM has its code twice (after both branches that set piece).
-static inline void Unk_0209d25c_58_put(RoadPainter* self, EditorGrid* grid, TrackPiece* existing,
+static inline void roadPainterPut(RoadPainter* self, EditorGrid* grid, TrackPiece* existing,  // Was Unk_0209d25c_58_put.
                                        TrackPiece* piece) {
     if (existing != 0) {
         if (!roadPainterIsSamePiece(self, existing, piece)) {
@@ -199,7 +199,7 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
     piece = roadPainterMakeJoiningPiece(self, pos, 0);
     TrackPiece* pieceHere = editorGridPieceAt(grid, pos);
     if (piece != 0) {
-        Unk_0209d25c_58_put(self, grid, pieceHere, piece);
+        roadPainterPut(self, grid, pieceHere, piece);
     } else {
         if (self->family != 0) {
             piece = new TrackPiece(self->family, pos, 0);
@@ -209,11 +209,11 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
         if (dir == 4 || dir == 1) {
             trackPieceRotate(piece, 0);
         }
-        Unk_0209d25c_58_put(self, grid, pieceHere, piece);
+        roadPainterPut(self, grid, pieceHere, piece);
     }
 }
 
-static inline u8 Unk_0209d25c_58_kind(RoadPainter* self, TrackPiece* piece) {
+static inline u8 roadPainterKind(RoadPainter* self, TrackPiece* piece) {  // Was Unk_0209d25c_58_kind.
     u8 base = self->family;
     if (base != 0) {
         return piece->id - base;
@@ -235,25 +235,25 @@ TrackPiece* roadPainterMakeJoiningPiece(RoadPainter* self, VecFx32* pos, int dir
     neighbourPos.z -= 0x20000;
     neighbour = editorGridPieceAt(grid, &neighbourPos);
     if (neighbour != 0) {
-        dirs |= roadPieceJoins[neighbour->rotation][Unk_0209d25c_58_kind(self, neighbour)] & 4;
+        dirs |= roadPieceJoins[neighbour->rotation][roadPainterKind(self, neighbour)] & 4;
     }
     neighbourPos = *pos;
     neighbourPos.x += 0x20000;
     neighbour = editorGridPieceAt(grid, &neighbourPos);
     if (neighbour != 0) {
-        dirs |= roadPieceJoins[neighbour->rotation][Unk_0209d25c_58_kind(self, neighbour)] & 8;
+        dirs |= roadPieceJoins[neighbour->rotation][roadPainterKind(self, neighbour)] & 8;
     }
     neighbourPos = *pos;
     neighbourPos.z += 0x20000;
     neighbour = editorGridPieceAt(grid, &neighbourPos);
     if (neighbour != 0) {
-        dirs |= roadPieceJoins[neighbour->rotation][Unk_0209d25c_58_kind(self, neighbour)] & 1;
+        dirs |= roadPieceJoins[neighbour->rotation][roadPainterKind(self, neighbour)] & 1;
     }
     neighbourPos = *pos;
     neighbourPos.x -= 0x20000;
     neighbour = editorGridPieceAt(grid, &neighbourPos);
     if (neighbour != 0) {
-        dirs |= roadPieceJoins[neighbour->rotation][Unk_0209d25c_58_kind(self, neighbour)] & 2;
+        dirs |= roadPieceJoins[neighbour->rotation][roadPainterKind(self, neighbour)] & 2;
     }
     if (dirs != 0) {
         for (u8 rotation = 0; rotation < 4; rotation++) {

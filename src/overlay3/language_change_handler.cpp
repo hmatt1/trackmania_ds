@@ -54,7 +54,7 @@ struct FrontEndEntryState : GameState {
 };
 
 // Takes both of the cross-fader's backgrounds off.
-static inline void Unk_ov003_0211bb2c_clear() {
+static inline void clearBackgrounds() {  // Was Unk_ov003_0211bb2c_clear.
     BackgroundFader* backgroundFader_ = backgroundFader;
     removeBackgrounds(backgroundFader_, &backgroundFader_->unk_04[0]);
     removeBackgrounds(backgroundFader_, &backgroundFader_->unk_04[1]);
@@ -87,7 +87,7 @@ void FrontEndEntryState::enter(int prevState) {
         stateMachine->setNextState(0x90);
     } else if (prevState == 0x23) {
         if (saveOnReturn) {
-            Unk_ov003_0211bb2c_clear();
+            clearBackgrounds();
             saveScreenStart(5, 1, 1, 3);
             return;
         }
@@ -99,7 +99,7 @@ void FrontEndEntryState::enter(int prevState) {
             switchMode(0, 1, 1);
             return;
         }
-        Unk_ov003_0211bb2c_clear();
+        clearBackgrounds();
         saveScreenStart(5, 1, 1, 3);
     }
 }

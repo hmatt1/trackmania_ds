@@ -71,7 +71,7 @@ struct MessageScreen : FrontEndScreen {
 // the second text's place when it is a text of its own
 static FxVec2 s_pos(FX32_CONST(128), FX32_CONST(146));
 
-static inline MessageScreen* Unk_ov003_0211b4c4_screen() {
+static inline MessageScreen* getMessageScreen() {  // Was Unk_ov003_0211b4c4_screen.
     return (MessageScreen*)stateMachine->getState(0x96);
 }
 
@@ -144,51 +144,51 @@ void MessageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
 //   b534 (SetLine2), b518 (SetTextAlone).
 extern "C" {
 void messageScreenSetNext(s32 next, u8 flag) {
-    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = getMessageScreen();
     screen->exitScreen = next;
     screen->unk_45C = flag;
 }
 
-void messageScreenShowTitle(u8 showTitle) { Unk_ov003_0211b4c4_screen()->showTitle = showTitle; }
+void messageScreenShowTitle(u8 showTitle) { getMessageScreen()->showTitle = showTitle; }
 
 void messageScreenSetTitleByName(const char* name) {
-    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = getMessageScreen();
     TextTable* textTable_ = textTable;
     copyString(screen->titleText, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
-void messageScreenSetTitle(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->titleText, text); }
+void messageScreenSetTitle(const char* text) { copyString(getMessageScreen()->titleText, text); }
 
-void messageScreenShowText(u8 showText) { Unk_ov003_0211b4c4_screen()->showText = showText; }
+void messageScreenShowText(u8 showText) { getMessageScreen()->showText = showText; }
 
 void messageScreenSetTextByName(const char* name) {
-    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = getMessageScreen();
     TextTable* textTable_ = textTable;
     copyString(screen->text, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
-void messageScreenSetText(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->text, text); }
+void messageScreenSetText(const char* text) { copyString(getMessageScreen()->text, text); }
 
-void messageScreenShowLine1(u8 showLine1) { Unk_ov003_0211b4c4_screen()->showLine1 = showLine1; }
+void messageScreenShowLine1(u8 showLine1) { getMessageScreen()->showLine1 = showLine1; }
 
 void messageScreenSetLine1ByName(const char* name) {
-    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = getMessageScreen();
     TextTable* textTable_ = textTable;
     copyString(screen->line1, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
-void messageScreenSetLine1(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->line1, text); }
+void messageScreenSetLine1(const char* text) { copyString(getMessageScreen()->line1, text); }
 
-void messageScreenShowLine2(u8 showLine2) { Unk_ov003_0211b4c4_screen()->showLine2 = showLine2; }
+void messageScreenShowLine2(u8 showLine2) { getMessageScreen()->showLine2 = showLine2; }
 
 void messageScreenSetLine2ByName(const char* name) {
-    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = getMessageScreen();
     TextTable* textTable_ = textTable;
     copyString(screen->line2, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
-void messageScreenSetLine2(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->line2, text); }
+void messageScreenSetLine2(const char* text) { copyString(getMessageScreen()->line2, text); }
 
-void messageScreenSetTextAlone(u8 textAlone) { Unk_ov003_0211b4c4_screen()->textAlone = textAlone; }
+void messageScreenSetTextAlone(u8 textAlone) { getMessageScreen()->textAlone = textAlone; }
 }
 

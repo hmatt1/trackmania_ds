@@ -79,7 +79,7 @@ static FxVec2 frontEndItemSprite2Pos(FX32_CONST(231), (fx32)(-3 * 4096.0 + 0.5))
 // REVISIT: unused (the link drops it); it only steers the size sort's heapsort to the ROM's .bss order, 0x02126e60
 // before 0x02126e68, which the __sinit builds the other way round (docs/2026-11-30_mwcc_compiler_behaviour.md, "The
 // .bss order is the size sort's heapsort"). Any one item here does it.
-static int Unk_ov003_0210f570_unused;
+static int unusedBss0;  // Was Unk_ov003_0210f570_unused.
 
 FrontEndMenuItem::FrontEndMenuItem(const char* name, u32 target_, u32 fade_, u32 sprite2_, u8 changesMode_, s32 entryIndex_)
     : text((u32)getTextByName(name)), target((FrontEndMenuItemTarget)target_), fade(fade_), changesMode(changesMode_), entryIndex(entryIndex_), unk_14(0),

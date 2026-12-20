@@ -340,8 +340,8 @@ struct RaceHud {
 // REVISIT: two pointers nothing uses (the compiler drops them, their strings stay in the pool): they put
 // "HUD/Screen/Background" and "HUD/screen/HUD_palette" at the pool's start. The three used pointers are declared in
 // the reverse of their .data order (0x0212d5fc, 0x0212d5f8, 0x0212d5f4), which alone gives the other pool order.
-static const char* Unk_0212e5c0_background = "HUD/Screen/Background";
-static const char* Unk_0212e5c0_palette = "HUD/screen/HUD_palette";
+static const char* hudBackground = "HUD/Screen/Background";  // Was Unk_0212e5c0_background.
+static const char* hudPalette = "HUD/screen/HUD_palette";  // Was Unk_0212e5c0_palette.
 
 extern "C" {
 // EVIDENCE: "HUD/cell/HUD_UI_palette": RaceHud sets it as both screens' sprite palette. Was data_ov002_0212d5fc.
@@ -639,7 +639,7 @@ void raceHudShowRetries(RaceHud* self) {
 
 // The two counters' places (splitTime above splitDiff, centred). REVISIT: this and the next helper are inline
 // functions for load's stack slots: their locals and temporaries come after load's own (the ROM's order).
-static inline void Unk_0212e5c0_placeTimes(RaceHud* self) {
+static inline void createSplitTimes(RaceHud* self) {  // Was Unk_0212e5c0_placeTimes.
     FxVec2 size;
     SplitTimeDisplay::getSize(&size);
     fx32 x = FX32_CONST(128) - size.x / 2;
@@ -650,7 +650,7 @@ static inline void Unk_0212e5c0_placeTimes(RaceHud* self) {
 }
 
 // The network icon (mode 2).
-static inline void Unk_0212e5c0_netIcon(RaceHud* self, UiFactory* factory) {
+static inline void createNetIcon(RaceHud* self, UiFactory* factory) {  // Was Unk_0212e5c0_netIcon.
     NetworkLink* net = networkLink;
     if (net->isConnected()) {
         u32 kind = net->useWifi ? 15 : 7;
@@ -670,7 +670,7 @@ void RaceHud::load() {
     countdown.create(0);
     lapCounter.create(0);
     speedometer.create(0);
-    Unk_0212e5c0_placeTimes(this);
+    createSplitTimes(this);
     raceHudCreateBacking(this);
     setLaps();
     FxVec2 pos(FX32_CONST(142), FX32_CONST(44));
@@ -689,7 +689,7 @@ void RaceHud::load() {
     }
     case 2:
         factory = uiFactory;
-        Unk_0212e5c0_netIcon(this, factory);
+        createNetIcon(this, factory);
         break;
     case 4:
     case 5:
@@ -1218,7 +1218,7 @@ void raceHudSetupTargets(RaceHud* self) {
 
 // REVISIT: a helper for the three players' times: `ghostIndex < unk_28` with a constant ghostIndex keeps the ROM's unsigned compare
 // (`cmp; bls`) where `unk_28 > 0` becomes `beq`.
-static inline void Unk_0212e5c0_best(PlayerManager* pl, u32 ghostIndex, s32* out) {
+static inline void ghostFinishTime(PlayerManager* pl, u32 ghostIndex, s32* out) {  // Was Unk_0212e5c0_best.
     if (ghostIndex < pl->ghostCount && playerManagerGetGhost(pl, ghostIndex)->recording) {
         *out = playerManagerGetGhost(pl, ghostIndex)->recording->finishTime;
     }
@@ -1228,9 +1228,9 @@ static inline void Unk_0212e5c0_best(PlayerManager* pl, u32 ghostIndex, s32* out
 //   RaceResultScreen::getRaceMedal). Was func_ov002_0211ad24.
 void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold) {
     PlayerManager* pl = playerManager;
-    Unk_0212e5c0_best(pl, 0, bronze);
-    Unk_0212e5c0_best(pl, 1, silver);
-    Unk_0212e5c0_best(pl, 2, gold);
+    ghostFinishTime(pl, 0, bronze);
+    ghostFinishTime(pl, 1, silver);
+    ghostFinishTime(pl, 2, gold);
 }
 
 // EVIDENCE: given the three medal times (bronze, silver, gold) and a best time, the first one best does not

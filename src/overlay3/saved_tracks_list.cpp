@@ -58,28 +58,28 @@ bool frontEndCompareSavedTracksByName(FrontEndMenuItem a, FrontEndMenuItem b);
 // The places of the nodes (built by the file's __sinit in this order; 0x02126ed0 and 0x02126ea0 are not used).
 // REVISIT: the unused statics (dropped by the link) only steer the size sort's heapsort to the ROM's .bss order
 // (docs/2026-11-30_mwcc_compiler_behaviour.md, "The .bss order is the size sort's heapsort"); the fewest found are six.
-static int Unk_ov003_0211ec74_unused0[2];
+static int unusedBss0[2];  // Was Unk_ov003_0211ec74_unused0.
 // EVIDENCE: FrontEndSavedTrackScreen::makeMenus's sortButton (0x1f4). Was data_ov003_02126ed8.
 static FxVec2 frontEndSavedTrackSortButtonPos(FX32_CONST(88), FX32_CONST(163));
 static FxVec2 data_ov003_02126ed0(FX32_CONST(115), FX32_CONST(163));
-static int Unk_ov003_0211ec74_unused1[4];
+static int unusedBss1[4];  // Was Unk_ov003_0211ec74_unused1.
 // EVIDENCE: FrontEndSavedTrackScreen::makeMenus's filterButton (0x1f6). Was data_ov003_02126ea8.
 static FxVec2 frontEndSavedTrackFilterButtonPos(FX32_CONST(138), FX32_CONST(163));
 // EVIDENCE: FrontEndSavedTrackScreen::makeMenus's entry node 0x9f. Was data_ov003_02126ec0.
 static FxVec2 frontEndSavedTrackSprite9fPos(FX32_CONST(128), FX32_CONST(163));
 static FxVec2 data_ov003_02126ea0(FX32_CONST(152), FX32_CONST(163));
-static int Unk_ov003_0211ec74_unused2[2];
+static int unusedBss2[2];  // Was Unk_ov003_0211ec74_unused2.
 // EVIDENCE: FrontEndSavedTrackScreen::makeMenus's nameText. Was data_ov003_02126ee0.
 static FxVec2 frontEndSavedTrackNameTextPos(FX32_CONST(247), FX32_CONST(130));
-static int Unk_ov003_0211ec74_unused3[6];
+static int unusedBss3[6];  // Was Unk_ov003_0211ec74_unused3.
 // EVIDENCE: FrontEndSavedTrackScreen::makeMenus's blocksText. Was data_ov003_02126ec8.
 static FxVec2 frontEndSavedTrackBlocksTextPos(FX32_CONST(247), FX32_CONST(145));
-static int Unk_ov003_0211ec74_unused4[6];
+static int unusedBss4[6];  // Was Unk_ov003_0211ec74_unused4.
 // EVIDENCE: FrontEndSavedTrackScreen::makeMenus's environmentText. Was data_ov003_02126eb8.
 static FxVec2 frontEndSavedTrackEnvironmentTextPos(FX32_CONST(247), FX32_CONST(160));
 // EVIDENCE: FrontEndSavedTrackScreen::makeMenus's dateText. Was data_ov003_02126eb0.
 static FxVec2 frontEndSavedTrackDateTextPos(FX32_CONST(247), FX32_CONST(175));
-static int Unk_ov003_0211ec74_unused5[2];
+static int unusedBss5[2];  // Was Unk_ov003_0211ec74_unused5.
 
 // A text by its name (textTable's).
 inline const char* getTextByName(TextTable* self, const char* name) {

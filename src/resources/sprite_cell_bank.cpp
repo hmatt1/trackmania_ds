@@ -36,7 +36,7 @@ struct SpriteCellBank : FileResource<SpriteNames> {
 
 // REVISIT: the ROM materializes this test as 0/1 before it reads the size, as an inline BOOL function gives; probably
 // a NitroSystem inline for the cell bank's VRAM transfer data (name not checked), written here from the code.
-static inline BOOL Unk_cellBankHasVram(void* bank) { return ((u32**)bank)[3] != 0; }
+static inline BOOL cellBankHasVram(void* bank) { return ((u32**)bank)[3] != 0; }  // Was Unk_cellBankHasVram.
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>
@@ -76,7 +76,7 @@ BOOL SpriteCellBank::load(const char* name_) {
         file->read(fileData, size);
         delete file;
         NNS_G2dGetUnpackedCellBank(fileData, &cellBank);
-        transferTiles = (Unk_cellBankHasVram(cellBank) ? *((u32**)cellBank)[3] : 0) >> 5;
+        transferTiles = (cellBankHasVram(cellBank) ? *((u32**)cellBank)[3] : 0) >> 5;
     } else {
         delete file;
         return FALSE;

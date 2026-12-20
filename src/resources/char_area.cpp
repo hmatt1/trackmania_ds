@@ -103,7 +103,7 @@ void charAreaRelease(CharArea* self, u16 slot, BOOL later) {
     }
 }
 
-static inline void Unk_02077d68_free(CharArea* self, u16 slot) {
+static inline void freeCharAreaSlot(CharArea* self, u16 slot) {  // Was Unk_02077d68_free.
     self->owners.at(slot)->freeSlot(self->engine, slot);
     self->owners.at(slot) = 0;
     self->nextFree[slot] = self->firstFree;
@@ -149,7 +149,7 @@ void charAreaClear(CharArea* self) {
 void charAreaFreeSlot(CharArea* self, u16 slot) {
     if (slot != 0 && slot != 0xffff && self->counts != 0 && self->counts[slot] != 0) {
         self->counts[slot] = 0;
-        Unk_02077d68_free(self, slot);
+        freeCharAreaSlot(self, slot);
     }
 }
 #pragma auto_inline reset

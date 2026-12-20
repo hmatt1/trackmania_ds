@@ -81,7 +81,7 @@ static FxVec2 profileMedalCountsPos(FX32_CONST(140), FX32_CONST(70));
 #define UNK_OV003_0211E1FC_REC(q, i) ((q)->tables[(q)->profile * 3 + (i)].table)
 
 // The first profile not in use (its Profile's inUse clear), or -1.
-static inline s32 Unk_ov003_0211e1fc_free(SaveTables* self) {
+static inline s32 findFreeProfile(SaveTables* self) {  // Was Unk_ov003_0211e1fc_free.
     // REVISIT: found declared first and set after cur, for the ROM's registers and order.
     s32 found;
     u8 i;
@@ -111,7 +111,7 @@ void ProfileSlotMenuScreen::enter(int prevState) {
 }
 
 void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
-    s32 free = Unk_ov003_0211e1fc_free(saveTables);
+    s32 free = findFreeProfile(saveTables);
     items->push_back(FrontEndMenuItem("ProfilePlayButton", 5, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileBackupButton", free != -1 ? 0x90 : 0x98, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileEraseButton", 0xd, 0, 0, 0, 0));
@@ -141,7 +141,7 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int itemIndex) {
         return FALSE;
     }
     case 1: {
-        s32 free = Unk_ov003_0211e1fc_free(saveTables_);
+        s32 free = findFreeProfile(saveTables_);
         if (free != -1) {
             saveTables_->copyProfile((u8)free, slot);
             saveScreenStart(0x90, 1, 1, 3);

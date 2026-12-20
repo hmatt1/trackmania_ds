@@ -152,10 +152,10 @@ inline const char* NetworkLobbyScreen::topScreenBackground() { return "Frontend/
 NetworkLobbyScreen::NetworkLobbyScreen()
     : FrontEndScreen(0x35), lobbyMode(1), unk_100(0), timeout(0), isDownloadPlay(0) {}
 
-static inline UiFactory* Unk_020ffc08_get() { return uiFactory; }
+static inline UiFactory* getUiFactory() { return uiFactory; }  // Was Unk_020ffc08_get.
 
 void NetworkLobbyScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
-    UiFactory& factory = *Unk_020ffc08_get();
+    UiFactory& factory = *getUiFactory();
     linkIconAlways = 1;
     linkIconVisible = 1;
     hasWaitIcon = 1;
