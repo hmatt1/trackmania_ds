@@ -83,8 +83,8 @@ struct RoadPainter {
     u8 changed;  // EVIDENCE: roadPainterPaint sets it when it adds a piece; TrackEditor then marks the track modified on release. Was unk_01.
     u8 family;  // EVIDENCE: roadPainterSetFamily: the chosen family's first piece id (0: the default family); the pieces laid are family + kind. Was unk_02.
     u8 allowedFamilies[3][10];  // EVIDENCE: per environment, the piece ids roadPainterSetFamily accepts (rally: 45, 34). Was unk_03.
-    EditorUndoEntry* prevUndo;  // Was unk_24. previous undo entry tracked by roadPainterPaint.
-    TrackPiece* prevPiece;  // Was unk_28. previous track piece joined by roadPainterPaint.
+    EditorUndoEntry* prevUndo;  // Was unk_24. the undo entry for prevPiece; roadPainterPaint rotates prevPiece and copies its rotation into prevUndo->rot, then clears both. REVISIT: no writer found for either field; nothing sets them non-null in src/.
+    TrackPiece* prevPiece;  // Was unk_28. the piece waiting for a rotation fix; roadPainterPaint rotates it when the next step is along z, then clears it. REVISIT: no writer found; nothing sets it non-null in src/.
 
     RoadPainter();
 };

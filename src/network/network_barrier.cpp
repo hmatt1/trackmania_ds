@@ -6,10 +6,10 @@
 
 #include <nitro/code32.h>
 
-// What it sends: built as type 0x17, then given the waiting object's own value.
+// What it sends: one word, its type — the BarrierMessage default (0x17) is overwritten with NetworkBarrier::type before every send.
 // EVIDENCE: the message a NetworkBarrier sends: one word, its type. Was Unk_020418d0_Msg.
 struct BarrierMessage {
-    s32 type;  // Was unk_00. the barrier message type (0x17).
+    s32 type;  // Was unk_00. the barrier message type (index into NetworkBarriers' table). 0x17 is the BarrierMessage default constructor value, always overwritten with NetworkBarrier::type before send; the value actually sent is the barrier's own type (e.g. 6).
     BarrierMessage() : type(0x17) {}
 };
 

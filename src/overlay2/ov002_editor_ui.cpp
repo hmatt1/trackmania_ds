@@ -712,7 +712,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
         if (raceSetup->mode != 7) {
             locked = isBlockLocked(prog, setup->environment, piece);
         }
-        if (!(busy || locked) || prog->platformPuzzleOpen != 0) {
+        if (!(busy || locked) || prog->unlockAll != 0) {
             ui->selectedPiece = piece;
             ui->pieceCursor.ptr->setPos((fx32)((double)(pieceButtonX[id] << 12) + 0.5), FX32_CONST(160));
             ui->pieceCursor.ptr->setVisible(1);

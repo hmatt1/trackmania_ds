@@ -54,7 +54,7 @@ BOOL DataShareConfirmScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-// EVIDENCE: the track to send (unk_E8, unk_EC, trackName), given by the share host menu (src/unk_ov003_0210c0b0.cpp).
+// EVIDENCE: the track to send (recordIndex, entryFlags, trackName), given by the share host menu (src/unk_ov003_0210c0b0.cpp).
 //   Ran in session 20261217-181814 f28358 when Send was chosen, though the screen itself (0x49) never showed in R4:
 //   SendTrackScreen::enter followed at f28359. Was func_ov003_0210c270.
 void DataShareConfirmScreen::setTrack(s32 entryIndex, s32 b, const char* name) {

@@ -79,7 +79,7 @@ void loadSkinShop(Progression* self);
 }
 
 Progression::Progression() {
-    platformPuzzleOpen = 0;
+    unlockAll = 0;
     cheats = 0;
     memset(platforms, 0, sizeof(platforms));
     memset(races, 0, sizeof(races));
@@ -373,7 +373,7 @@ u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId) {
 // EVIDENCE: isPlatformModeOpen: the solo menu's "PlatformButton" leads to the platform menu (0x5f) when it is TRUE, else
 //   to 0x95 (src/unk_ov003_02103f74.cpp). Was func_020bce00.
 BOOL isPlatformModeOpen(Progression* self) {
-    if (self->platformPuzzleOpen != 0) {
+    if (self->unlockAll != 0) {
         return TRUE;
     }
     return getProfileProgress()->hasRacedEveryEnvironment();
@@ -381,7 +381,7 @@ BOOL isPlatformModeOpen(Progression* self) {
 
 // EVIDENCE: isPuzzleModeOpen: the same for "PuzzleButton" (0x5e). Was func_020bcdd4.
 u8 isPuzzleModeOpen(Progression* self) {
-    if (self->platformPuzzleOpen != 0) {
+    if (self->unlockAll != 0) {
         return 1;
     }
     return getProfileProgress()->trackSaved;

@@ -1,7 +1,7 @@
 // wifiBackend: the object behind the network layer's second backend (see src/unk_02095370.cpp), a thread
 // (0x2c78 bytes, priority 16) that NitroMain makes. Its functions (src/unk_0208a048.cpp: 0x0208a048..0x0208a06c,
-// each a few bytes) do nothing; the network layer also reads two of its bytes.
-// NOTE: its functions are empty in this build, so no SDK call names them; NitroMain reads unk_2B53 when the lid
+// each a few bytes) do nothing; the network layer also reads three of its fields.
+// NOTE: its functions are empty in this build, so no SDK call names them; NitroMain reads linkUp when the lid
 //   closes (screens off instead of sleep) and calls 0x0208a060 every frame. 0x0208a054 (send with a != 0) and
 //   0x0208a05c (end with a != 0) stay placeholders: every caller of NetworkLink::send / end passes 0.
 #ifndef UNK_020FFADC_H
@@ -17,11 +17,11 @@
 //   (20261217-180351..182354: useWifi stayed 0, the lobby clears it), so the name rests on the code only. Was Unk_020ffadc.
 struct WifiBackend : Thread {
     u8 unk_1CC8[0x2b53 - 0x1cc8];
-    u8 linkUp;  // Was unk_2B53. wifi link is up: gate of NetworkLink::isConnected; NitroMain checks it on lid close (screens off instead of sleep).
+    u8 linkUp;  // Was unk_2B53. Wi-Fi session active: gate of NetworkLink::isConnected (also needs linkError == 0); NitroMain checks it on lid close (screens off instead of sleep even if the link has an error).
     u8 unk_2B54;
-    u8 linkError;  // Was unk_2B55. link error flag: 0 means the link is OK (NetworkLink::isConnected); non-zero means down.
+    u8 linkError;  // Was unk_2B55. nonzero means link down (NetworkLink::isConnected); no writer found in src/, so "error" is speculative — could also be "disconnecting" or "busy".
     u8 unk_2B56[2];
-    u32 linkStatus;  // Was unk_2B58. 0x02095320 tests bits of it, inverted in the low 16 (link status bitmask).
+    u32 linkStatus;  // Was unk_2B58. bitmask tested by isLinkLost: set bits mean a player is lost/disconnected (inverted in the low 16). isLinkLost returns TRUE when every bit of (expectedMask & wifiPlayerMask) is set in linkStatus's low 16 — so set = bad, clear = good.
     u8 unk_2B5C[0x2c78 - 0x2b5c];
 
     WifiBackend();

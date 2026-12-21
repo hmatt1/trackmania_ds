@@ -82,7 +82,7 @@ Player::Player(s32 index_) {
     carModel = 0;
     car = 0;
     index = index_;
-    lapCount = 0;
+    lapsCompleted = 0;
     unk_58 = 0;
     distance = 0;
     velocity.x = 0;
@@ -158,7 +158,7 @@ void Player::placeAtStart() {
 }
 
 void Player::reset() {
-    lapCount = 0;
+    lapsCompleted = 0;
     unk_58 = 0;
     finishTime = 0;
     velocity.x = 0;
@@ -197,7 +197,7 @@ void Player::vf13() {
         return;
     }
     RaceHud* hud = raceHud;
-    if (lapCount == raceTrack->lapCount) {
+    if (lapsCompleted == raceTrack->lapCount) {
         finishTime = hud->raceTime;
         finishTime &= ~0x1f;
     }

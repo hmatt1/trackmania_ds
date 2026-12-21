@@ -19,7 +19,7 @@
 //   Unk_ov003_0210c434.
 struct DataShareConfirmScreen : FrontEndMenuScreen {
     s32 recordIndex;  // EVIDENCE: the record number of the track (its item's entryIndex); setTrack's first param, passed from ShareHostScreen's it->entryIndex. Was unk_E8.
-    s32 entryFlags;  // EVIDENCE: its item's entryFlags; setTrack's second param, passed from ShareHostScreen's it->unk_14. Was unk_EC. NOTE: 5 for the saved STADIUM1 in session 20261217-181814 f28358; nothing reads it.
+    s32 entryFlags;  // EVIDENCE: ShareHostScreen's item's unk_14: kind (bits 0..1) | 1<<environment (bits 2..4), as MenuItem::entryFlags; setTrack's second param, passed from ShareHostScreen's it->unk_14. Was unk_EC. NOTE: 5 for the saved STADIUM1 in session 20261217-181814 f28358; nothing reads it.
     char trackName[0x100];  // EVIDENCE: setTrack copies the name in, makeMenus formats it into "NetConfirmTransferMsg"; session 20261217-181814 f28358: "STADIUM1" (the shared track). Was unk_F0.
 
     DataShareConfirmScreen();

@@ -28,7 +28,7 @@ struct TriggerBox {
     TriggerBox(const MtxFx43* matrix_);
     // REVISIT: the parameters are read from overlay 2's box trigger, which passes a matrix to both; neither uses it.
     virtual void drawDebug(const MtxFx43* unused);
-    void setMatrix(const MtxFx43* matrix_);
+    void setMatrix(const MtxFx43* matrix_);  // NOTE: empty stub in the ROM (does nothing); reset() calls it as if it restores the saved matrix, but moveBy/scaleBy changes persist.
     void scaleBy(fx32 scale);
     void moveBy(const VecFx32* delta);
     BOOL isInside(const VecFx32* point, int unused, u8* out);
@@ -83,6 +83,8 @@ void TriggerBox::scaleBy(fx32 scale) {
 }
 
 // Was func_020a6278.
+// NOTE: empty stub in the ROM — does nothing; ChallengeFinishBoxTrigger::reset() calls it as if it restores the saved matrix,
+// but moveBy/scaleBy changes to matrix/inverse persist, so the box does not go back.
 void TriggerBox::setMatrix(const MtxFx43* matrix_) {}
 
 void TriggerBox::drawDebug(const MtxFx43* unused) {

@@ -35,7 +35,7 @@ struct PlayerCar {
 //   keeps them in its vectors and calls load (slot 2) on all of them, reset (slot 8) and update (slot 9) on all of
 //   them every frame; src/unk_02091efc.cpp gives each one a vehicle (setVehicle) before the race. Was
 //   Unk_ov002_02110e00.
-// NOTE: slots 6, 7, 13 and 14 are kept as vfN: vf13 copies the race clock to finishTime once unk_54 equals the race's
+// NOTE: slots 6, 7, 13 and 14 are kept as vfN: vf13 copies the race clock to finishTime once lapsCompleted equals the race's
 //   lap count (raceTrack->lapCount), LocalPlayer's vf14 keeps the shortest time between two of its calls (unk_D4),
 //   GhostPlayer's vf14 calls setActive(0); no caller of vf13/vf14 in src/, and the workbench's 10 recorded sessions
 //   never read slots 13/14 of the three vtables (build/vtables.json).
@@ -47,7 +47,7 @@ struct Player {
     char unk_0C[0x40];  // NOTE: a text; func_ov002_02110d34 copies one in (src/unk_02091efc.cpp passes "")
     PlayerCar* car;  // EVIDENCE: load makes it with PlayerCarList::createCar (func_020aa4fc) and puts it at the start. Was unk_4C.
     s32 index;  // EVIDENCE: the constructor's argument, the players vector's size when it is added; the manager sorts by it. Was unk_50.
-    s32 lapCount;  // Was unk_54. compared with the race's lap count (raceTrack->lapCount) by vf13
+    s32 lapsCompleted;  // Was unk_54. laps completed by this player; compared with raceTrack->lapCount by vf13
     // NOTE: only ever 0 (constructor, reset; session 20261217-143328 f15680: the constructor's 0 for all four players);
     //   NetworkGame::storePlayerState sends its low 3 bits as state flags bits 24..26, which no receiver reads. The
     //   network sessions add nothing: no change to it while the NetworkPlayer of session 20261217-180351 lived
