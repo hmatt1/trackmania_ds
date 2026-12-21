@@ -14,15 +14,15 @@
 // EVIDENCE: OS_GetLockID + CARD_LockBackup in the constructor, CARD_UnlockBackup + OS_ReleaseLockID in the
 //   destructor. Was Unk_0205cc9c_Lock.
 struct BackupLock {
-    s32 unk_00;
-    BackupLock() : unk_00(OS_LOCK_ID_ERROR) {
-        unk_00 = OS_GetLockID();
-        CARD_LockBackup((u16)unk_00);
+    s32 lockId;  // Was unk_00. lock ID from OS_GetLockID, used with CARD_LockBackup/UnlockBackup.
+    BackupLock() : lockId(OS_LOCK_ID_ERROR) {
+        lockId = OS_GetLockID();
+        CARD_LockBackup((u16)lockId);
     }
     ~BackupLock() {
-        if (unk_00 != OS_LOCK_ID_ERROR) {
-            CARD_UnlockBackup((u16)unk_00);
-            OS_ReleaseLockID((u16)unk_00);
+        if (lockId != OS_LOCK_ID_ERROR) {
+            CARD_UnlockBackup((u16)lockId);
+            OS_ReleaseLockID((u16)lockId);
         }
     }
 };
@@ -172,7 +172,7 @@ void CardBackup::identify(u32 type) {
         break;
     }
     BackupLock lock;
-    if (lock.unk_00 != OS_LOCK_ID_ERROR) {
+    if (lock.lockId != OS_LOCK_ID_ERROR) {
         CARD_IdentifyBackup(backupType);
     }
 }
