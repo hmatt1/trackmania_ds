@@ -84,7 +84,7 @@ struct RoadPainter {
     u8 family;  // EVIDENCE: roadPainterSetFamily: the chosen family's first piece id (0: the default family); the pieces laid are family + kind. Was unk_02.
     u8 allowedFamilies[3][10];  // EVIDENCE: per environment, the piece ids roadPainterSetFamily accepts (rally: 45, 34). Was unk_03.
     EditorUndoEntry* prevUndo;  // Was unk_24. previous undo entry tracked by roadPainterPaint.
-    TrackPiece* prevPiece;
+    TrackPiece* prevPiece;  // Was unk_28. previous track piece joined by roadPainterPaint.
 
     RoadPainter();
 };

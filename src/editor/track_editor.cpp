@@ -228,7 +228,7 @@ struct RoadPainter {
     u8 family;  // See src/unk_ov002_0210a6e8.cpp. Was unk_02.
     u8 unk_03[0x21];
     u32 prevUndo;  // Was unk_24. previous undo entry tracked by roadPainterPaint.
-    u32 prevPiece;
+    u32 prevPiece;  // Was unk_28. previous track piece joined by roadPainterPaint.
 
     RoadPainter();
     ~RoadPainter() {
