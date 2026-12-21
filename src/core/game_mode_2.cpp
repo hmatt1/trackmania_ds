@@ -1,6 +1,6 @@
 // 0x0209d39c..0x0209d598 (.text), 0x020e1c24..0x020e1c40 (.data): one translation unit, all ARM code.
 //
-// Unk_0209d574, the third of the objects behind GameModes's interface (src/unk_02091d48.cpp; its number 2).
+// EditorMode, the third of the objects behind GameModes's interface (src/unk_02091d48.cpp; its number 2).
 // Its enter sets up the graphics manager (two modes, three colours through slot 48) and the fade; its leave stops the
 // fade and goes on through application. The functions come in the reverse of their order here, after the class's
 // destructor copies.
