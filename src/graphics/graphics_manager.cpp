@@ -894,7 +894,7 @@ void GraphicsManager::drawFrame() {
     LayerList* layers = layerList;
     for (std::vector<Layer*>::iterator it = layers->layers.begin(); it != layers->layers.end(); it++) {
         Layer* layer = *it;
-        if (!layer->unk_2C) {
+        if (!layer->visible) {
             continue;
         }
         currentCamera = (u32)layer->camera.ptr;

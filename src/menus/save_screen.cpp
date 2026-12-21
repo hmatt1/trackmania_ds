@@ -62,10 +62,10 @@ void SaveScreen::enter(int prevState) {
     SaveTables* tables = saveTables;
     RefPtr<Layer> layer0 = application->getLayer(0);
     RefPtr<Layer> layer1 = application->getLayer(1);
-    savedLayerFlag = layer0->unk_2C;
-    layer0->unk_2C = 0;
+    savedLayerFlag = layer0->visible;
+    layer0->visible = 0;
     if (layer1) {
-        layer1->unk_2C = 0;
+        layer1->visible = 0;
     }
     layer = new Layer(NameId<LayerNames>("savescreen"), 0, 0x80);
     if (job == 1 && !tables->needsSavingMessage()) {
@@ -223,9 +223,9 @@ void SaveScreen::leave(int nextState_) {
     graphicsManager->setMainOnBottom(savedMainOnBottom);
     RefPtr<Layer> layer0 = application->getLayer(0);
     RefPtr<Layer> layer1 = application->getLayer(1);
-    layer0->unk_2C = savedLayerFlag;
+    layer0->visible = savedLayerFlag;
     if (layer1) {
-        layer1->unk_2C = savedLayerFlag;
+        layer1->visible = savedLayerFlag;
     }
 }
 

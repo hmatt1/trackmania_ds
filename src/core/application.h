@@ -48,14 +48,14 @@ struct Camera : virtual RefCounted {
 struct Layer : virtual RefCounted {
     // EVIDENCE: the things drawn (addVisual adds). Was unk_04.
     std::vector<RefPtr<Visual> > elements;
-    s32 unk_10;
+    s32 layerNo;  // EVIDENCE: the layer's number (0 for layer0, 1 for layer1); the constructor's second argument. Was unk_10.
     s32 viewportX1;  // EVIDENCE: prmViewPort's bits 0-7 (0 by default). Was unk_14.
     s32 viewportY1;  // EVIDENCE: prmViewPort's bits 8-15 (0). Was unk_18.
     s32 viewportX2;  // EVIDENCE: prmViewPort's bits 16-23 (255). Was unk_1C.
     s32 viewportY2;  // EVIDENCE: prmViewPort's bits 24-31 (191). Was unk_20.
-    s32 unk_24;
+    s32 sortToggle;  // EVIDENCE: sortVisualsStep alternates even/odd element pairs by bit 0, flipping each call. Was unk_24.
     RefPtr<Camera> camera;  // EVIDENCE: given to GraphicsManager::setupCamera for the projection and view. Was unk_28.
-    u8 unk_2C;
+    u8 visible;  // EVIDENCE: gates drawing (GraphicsManager skips layers where it is clear); the save screen saves and restores it. Was unk_2C.
     Layer(const NameId<LayerNames>& name, int a, u32 capacity);
     virtual ~Layer();
     void sortVisuals();

@@ -103,9 +103,9 @@ void SavedTrackScreen::leave(int nextState) {
 
 void SavedTrackScreen::saveLayers() {
     savedLayer0 = application->getLayer(0);
-    savedLayer0.ptr->unk_2C = 0;
+    savedLayer0.ptr->visible = 0;
     savedLayer1 = application->getLayer(1);
-    savedLayer1.ptr->unk_2C = 0;
+    savedLayer1.ptr->visible = 0;
     application->setLayers(0, 0, 0);
     s32 n = layerGetVisualCount(savedLayer0.ptr);
     for (s32 i = 0; i < n; i++) {
@@ -123,9 +123,9 @@ void SavedTrackScreen::saveLayers() {
 void SavedTrackScreen::restoreLayers() {
     application->releaseLayers();
     application->setLayers(0, savedLayer0.ptr, savedLayer1.ptr);
-    savedLayer0.ptr->unk_2C = 1;
+    savedLayer0.ptr->visible = 1;
     savedLayer0 = (Layer*)0;
-    savedLayer1.ptr->unk_2C = 1;
+    savedLayer1.ptr->visible = 1;
     savedLayer1 = (Layer*)0;
 }
 #pragma auto_inline reset

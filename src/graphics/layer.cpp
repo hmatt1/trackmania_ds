@@ -23,7 +23,7 @@ static inline LayerList* getLayerList() {
 }
 
 Layer::Layer(const NameId<LayerNames>&, int a, u32 capacity)
-    : unk_10(a), viewportX1(0), viewportY1(0), viewportX2(255), viewportY2(191), unk_24(0), unk_2C(1) {
+    : layerNo(a), viewportX1(0), viewportY1(0), viewportX2(255), viewportY2(191), sortToggle(0), visible(1) {
     getLayerList()->add(this);
     elements.reserve(capacity);
 }
@@ -89,7 +89,7 @@ void Layer::sortVisuals() {
 
 // ======== ITCM (0x01ff9950 .. 0x01ff99c0) ========
 // One round of an odd-even sort of the elements by drawOrder (overlay 2 calls it, 0x02114ecc): the even pairs when
-// bit 0 of unk_24 is clear, the odd ones (from the middle) when it is set; the bit flips each call.
+// bit 0 of sortToggle is clear, the odd ones (from the middle) when it is set; the bit flips each call.
 #include <nitro/itcm_begin.h>
 
 // EVIDENCE: one odd-even round of sortVisuals's sort (see above). Was func_01ff9950.
@@ -100,7 +100,7 @@ void Layer::sortVisualsStep() {
     }
     u32 i = 0;
     int end = n - 1;
-    if (unk_24 & 1) {
+    if (sortToggle & 1) {
         i = n >> 1;
         if (i != 0) {
             i--;
@@ -122,7 +122,7 @@ void Layer::sortVisualsStep() {
             elements[j].ptr = visual;
         }
     }
-    unk_24 ^= 1;
+    sortToggle ^= 1;
 }
 
 #include <nitro/itcm_end.h>
