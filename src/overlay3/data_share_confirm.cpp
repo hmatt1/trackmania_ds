@@ -58,8 +58,8 @@ BOOL DataShareConfirmScreen::onItemChosen(int itemIndex) {
 //   Ran in session 20261217-181814 f28358 when Send was chosen, though the screen itself (0x49) never showed in R4:
 //   SendTrackScreen::enter followed at f28359. Was func_ov003_0210c270.
 void DataShareConfirmScreen::setTrack(s32 entryIndex, s32 b, const char* name) {
-    unk_E8 = entryIndex;
-    unk_EC = b;
+    recordIndex = entryIndex;
+    entryFlags = b;
     copyString(trackName, name);
 }
 
