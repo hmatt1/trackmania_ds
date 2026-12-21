@@ -17,7 +17,7 @@
 // EVIDENCE: a view of TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece). Was Unk_020d1ff8_Piece.
 struct TrackPieceView {
     s32 unk_00;
-    u32 unk_04;
+    u32 shapeId;  // Was unk_04. piece shape ID passed to getShape().
     u8 unk_08[0x20];
     VecFx32 position;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x68];
@@ -59,7 +59,7 @@ struct TrackPieceCatalog {
 // 64-bit multiply's narrowing as a call. One fx64 temporary reused for the three scales, with the two zeros after
 // the store for the first row and before it for the other two, is what gives the ROM's order of the zero stores.
 #define UNK_020D1FF8_MTX(m, p)                                                                         \
-    TrackPieceShapeView* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->unk_04); \
+    TrackPieceShapeView* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->shapeId); \
     int w = info->sx;                                                            \
     int d = info->sz;                                                            \
     if ((p)->rotation == 1 || (p)->rotation == 3) {                                      \
