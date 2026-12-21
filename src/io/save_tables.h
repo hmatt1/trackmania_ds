@@ -95,7 +95,7 @@ struct SkinShopEntry {
 //   scripts by its constructor (0x020bc444's unit); the menus ask it what is locked (isLocked, "Locked*Message").
 //   Was Unk_020ffd2c.
 struct Progression {
-    u8 unk_00;  // NOTE: non-zero opens the platform and puzzle modes (isPlatformModeOpen); nothing here sets it.
+    u8 platformPuzzleOpen;  // Was unk_00. non-zero opens the platform and puzzle modes (isPlatformModeOpen); nothing here sets it.
     // EVIDENCE: cheats: bit n set by setCheat for the name-entry code n (findCheat; "CheatUnlockMsgTracks" 1, "Blocks"
     //   2, "Skins" 3, "Coppers" 4); bit 1 unlocks progression, 2 blocks, 3 skins, 4 gives 99999 coppers; any bit set
     //   turns saving off (SaveTables::save, isDirty). Was unk_04. Session 20261217-130435: 0x1e after the four codes
