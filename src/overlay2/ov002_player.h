@@ -36,7 +36,7 @@ struct PlayerCar {
 //   them every frame; src/unk_02091efc.cpp gives each one a vehicle (setVehicle) before the race. Was
 //   Unk_ov002_02110e00.
 // NOTE: slots 6, 7, 13 and 14 are kept as vfN: vf13 copies the race clock to finishTime once lapsCompleted equals the race's
-//   lap count (raceTrack->lapCount), LocalPlayer's vf14 keeps the shortest time between two of its calls (unk_D4),
+//   lap count (raceTrack->lapCount), LocalPlayer's vf14 keeps the shortest time between two of its calls (minVf14Interval),
 //   GhostPlayer's vf14 calls setActive(0); no caller of vf13/vf14 in src/, and the workbench's 10 recorded sessions
 //   never read slots 13/14 of the three vtables (build/vtables.json).
 struct Player {

@@ -21,7 +21,7 @@ struct NetworkLink {
     //   ReceiveTrackScreen, src/unk_ov003_02104fa8.cpp); never changed in the R4 sessions (20261217-180351..182354; their write history keeps value changes only), every
     //   call went to wirelessLayer. Was unk_00.
     u8 useWifi;
-    u32 answeredMask;  // Was unk_04. EVIDENCE: bitmask of players whose message came; read with unk_08 at network_link.cpp:47: !(bit & answeredMask) && (bit & expectedMask).
+    u32 answeredMask;  // Was unk_04. EVIDENCE: bitmask of players whose message came; read with expectedMask at network_link.cpp:47: !(bit & answeredMask) && (bit & expectedMask).
     u32 expectedMask;  // Was unk_08. EVIDENCE: bitmask of players expected to answer; read with answeredMask at network_link.cpp:47.
     u32 wifiPlayerMask;  // EVIDENCE: a bit per player (Wi-Fi backend): getPlayerMask's value; a player's bit is cleared when its timer runs out (receive). Was unk_0C.
     s32 wifiPlayerTimers[4];  // EVIDENCE: frames left per player (Wi-Fi backend): 0x438 when its message comes, counted down by receive. Was unk_10.

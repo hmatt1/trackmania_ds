@@ -16,8 +16,8 @@ struct Thread {
     Thread(u32 prio);
     virtual ~Thread();
     virtual int run() = 0;  // the network object's (src/unk_0208a048.cpp) returns 0
-    void createThread();  // EVIDENCE: OS_CreateThread(unk_1C08, threadEntry, this, ...). Was func_0207a928.
-    void wakeThread();  // EVIDENCE: OS_WakeupThreadDirect(unk_1C08). Was func_0207a918.
+    void createThread();  // EVIDENCE: OS_CreateThread(osThread, threadEntry, this, ...). Was func_0207a928.
+    void wakeThread();  // EVIDENCE: OS_WakeupThreadDirect(osThread). Was func_0207a918.
 };
 
 #endif

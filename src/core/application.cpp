@@ -182,7 +182,7 @@ void Application::start() {
 }
 
 // EVIDENCE: NitroMain calls it every loop with the VBlanks since the last call (pendingFrames); it runs
-//   stateMachine->updateCurrent that many times (1 to 3; see slowFrames, unk_44), reading the input between. Was vf1.
+//   stateMachine->updateCurrent that many times (1 to 3; see slowFrames, multiUpdate), reading the input between. Was vf1.
 void Application::runFrames(u32 frames) {
     *(vu16*)0x05000000 = 0x7fff;
     u32 n = frames;

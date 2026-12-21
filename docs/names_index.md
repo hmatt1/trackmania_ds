@@ -14,7 +14,7 @@ The notes in docs/*_notes.md were written before the renames and still use the o
 - Several rows for one old name: see Ambiguities (merged fields and split types are expected there).
 - `where`: the definition whose comment gives the old name (the first, if several do).
 
-Counts: 6084 rows, 6077 old names; field 3128, method 1153, type 787, function 712, global 304.
+Counts: 6086 rows, 6079 old names; field 3130, method 1153, type 787, function 712, global 304.
 
 | old | new | kind | via | where |
 |---|---|---|---|---|
@@ -977,7 +977,7 @@ Counts: 6084 rows, 6077 old names; field 3128, method 1153, type 787, function 7
 | `func_02094c14` | `raceSetupReset` | function |  | src/race/race_setup.cpp:135 |
 | `func_02094c5c` | `raceSetupSetPlayerCar` | function |  | src/race/race_setup.cpp:129 |
 | `func_02094c78` | `raceSetupAddPlayer` | function |  | src/race/race_setup.cpp:122 |
-| `func_02095320` | `isLinkLost` | function |  | src/network/network_link_ready.cpp:21 |
+| `func_02095320` | `isLinkLost` | function |  | src/network/network_link_ready.cpp:22 |
 | `func_02095370` | `NetworkLink::getLinkLevel` | method |  | src/network/network_link.h:31 |
 | `func_020953c0` | `NetworkLink::end` | method |  | src/network/network_link.h:45 |
 | `func_02095428` | `NetworkLink::getPlayerMask` | method |  | src/network/network_link.h:37 |
@@ -1068,7 +1068,7 @@ Counts: 6084 rows, 6077 old names; field 3128, method 1153, type 787, function 7
 | `func_020a60a0` | `Trigger::setCullIndex` | method |  | src/collision/trigger.h:63 |
 | `func_020a60ec` | `Trigger::setMarkerVisible` | method |  | src/collision/trigger.h:66 |
 | `func_020a6104` | `Trigger::setCameraTrigger` | method |  | src/collision/trigger.h:69 |
-| `func_020a6278` | `TriggerBox::setMatrix` | method |  | src/collision/trigger_box.cpp:86 |
+| `func_020a6278` | `TriggerBox::setMatrix` | method |  | src/collision/trigger_box.cpp:88 |
 | `func_020a674c` | `TriggerPlane::setFromMatrix` | method |  | src/collision/trigger_plane.h:24 |
 | `func_020a68b4` | `TriggerPlane::setCenter` | method |  | src/collision/trigger_plane.h:26 |
 | `func_020a68d4` | `TriggerPlane::crossedInside` | method |  | src/collision/trigger_plane.h:31 |
@@ -1774,7 +1774,9 @@ Counts: 6084 rows, 6077 old names; field 3128, method 1153, type 787, function 7
 | `HudStop` | `hideHud` | function |  | src/network/network_race.cpp:134 |
 | `HudTimerView::unk_28` | `HudTimerView::seconds` | field |  | src/hud/countdown_display.cpp:28 |
 | `HudTimerView::unk_4C` | `HudTimerView::dashesFlag` | field |  | src/hud/countdown_display.cpp:30 |
-| `LinkReadyParams::unk_00` | `LinkReadyParams::objectSet` | field |  | src/network/network_link_ready.cpp:14 |
+| `LinkReadyParams::unk_00` | `LinkReadyParams::useWifi` | field |  | src/network/network_link_ready.cpp:15 |
+| `LinkReadyParams::unk_08` | `LinkReadyParams::expectedMask` | field |  | src/network/network_link_ready.cpp:17 |
+| `LinkReadyParams::unk_0C` | `LinkReadyParams::wifiPlayerMask` | field |  | src/network/network_link_ready.cpp:18 |
 | `makeBackButton` | `makeLinkIcon` | function |  | src/overlay3/front_end_screen.cpp:291 |
 | `PaletteSlot::unk_00` | `PaletteSlot::key` | field |  | src/resources/palette_slots.h:14 |
 | `PaletteSlot::unk_04` | `PaletteSlot::paletteIndex` | field |  | src/resources/palette_slots.h:15 |
@@ -4404,7 +4406,7 @@ Counts: 6084 rows, 6077 old names; field 3128, method 1153, type 787, function 7
 | `Unk_020fc1b0::unk_10` | `PolledTaskList::slots` | field |  | src/resources/polled_task_list.h:30 |
 | `Unk_020fc1b0_Arr` | `PolledTaskSlots` | type |  | src/resources/polled_task_list.h:24 |
 | `Unk_020fc1b4` | `VideoPlayer` | type |  | src/graphics/video_player.h:42 |
-| `Unk_020fc1b4::unk_08` | `VideoPlayer::showFrames` | field |  | src/graphics/video_player.h:44 |
+| `Unk_020fc1b4::unk_08` | `VideoPlayer::displayMode` | field |  | src/graphics/video_player.h:44 |
 | `Unk_020fc1b4::unk_10` | `VideoPlayer::shownVram` | field |  | src/graphics/video_player.h:46 |
 | `Unk_020fc1b4::unk_14` | `VideoPlayer::frameShown` | field |  | src/graphics/video_player.h:47 |
 | `Unk_020fc1b4::unk_38` | `VideoPlayer::buffer` | field |  | src/graphics/video_player.h:54 |
@@ -4498,7 +4500,7 @@ Counts: 6084 rows, 6077 old names; field 3128, method 1153, type 787, function 7
 | `Unk_020ffcac` | `UiSpriteTable` | type |  | src/menus/ui_sprite_table.cpp:69 |
 | `Unk_020ffcac::unk_00` | `UiSpriteTable::entries` | field |  | src/menus/ui_sprite_table.cpp:70 |
 | `Unk_020ffd2c` | `Progression` | type |  | src/io/save_tables.h:97 |
-| `Unk_020ffd2c::unk_00` | `Progression::platformPuzzleOpen` | field |  | src/io/save_tables.h:98 |
+| `Unk_020ffd2c::unk_00` | `Progression::unlockAll` | field |  | src/io/save_tables.h:98 |
 | `Unk_020ffd2c::unk_04` | `Progression::cheats` | field |  | src/io/save_tables.h:103 |
 | `Unk_020ffd2c::unk_08` | `Progression::platforms` | field |  | src/io/save_tables.h:104 |
 | `Unk_020ffd2c::unk_44` | `Progression::races` | field |  | src/io/save_tables.h:105 |
@@ -4970,7 +4972,7 @@ Counts: 6084 rows, 6077 old names; field 3128, method 1153, type 787, function 7
 | `Unk_ov002_02110e00::unk_08` | `Player::carModel` | field |  | src/overlay2/ov002_player.h:46 |
 | `Unk_ov002_02110e00::unk_4C` | `Player::car` | field |  | src/overlay2/ov002_player.h:48 |
 | `Unk_ov002_02110e00::unk_50` | `Player::index` | field |  | src/overlay2/ov002_player.h:49 |
-| `Unk_ov002_02110e00::unk_54` | `Player::lapCount` | field |  | src/overlay2/ov002_player.h:50 |
+| `Unk_ov002_02110e00::unk_54` | `Player::lapsCompleted` | field |  | src/overlay2/ov002_player.h:50 |
 | `Unk_ov002_02110e00::unk_5C` | `Player::distance` | field |  | src/overlay2/ov002_player.h:56 |
 | `Unk_ov002_02110e00::unk_64` | `Player::matrix` | field |  | src/overlay2/ov002_player.h:57 |
 | `Unk_ov002_02110e00::unk_94` | `Player::velocity` | field |  | src/overlay2/ov002_player.h:58 |
