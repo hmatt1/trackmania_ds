@@ -64,7 +64,7 @@ WifiPlaceholderEntry data_020ffae0[64];
 //   wirelessLayer). Medium: its functions are empty in this build. Was data_020ffadc.
 WifiBackend* wifiBackend;
 
-WifiBackend::WifiBackend() : Thread(16) { unk_2B53 = 0; }
+WifiBackend::WifiBackend() : Thread(16) { linkUp = 0; }
 
 WifiBackend::~WifiBackend() {}
 

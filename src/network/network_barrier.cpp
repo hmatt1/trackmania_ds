@@ -9,8 +9,8 @@
 // What it sends: built as type 0x17, then given the waiting object's own value.
 // EVIDENCE: the message a NetworkBarrier sends: one word, its type. Was Unk_020418d0_Msg.
 struct BarrierMessage {
-    s32 unk_00;
-    BarrierMessage() : unk_00(0x17) {}
+    s32 type;  // Was unk_00. the barrier message type (0x17).
+    BarrierMessage() : type(0x17) {}
 };
 
 NetworkBarrier::NetworkBarrier(s32 type_) : type(type_), resendFrames(0) {
@@ -19,17 +19,17 @@ NetworkBarrier::NetworkBarrier(s32 type_) : type(type_), resendFrames(0) {
 
 void NetworkBarrier::reset() {
     passed = 0;
-    unk_0D = 0;
+    allAnswered = 0;
     answeredMask = 0;
     resendFrames = 0;
 }
 
 void NetworkBarrier::start() {
     passed = 0;
-    unk_0D = 0;
+    allAnswered = 0;
     if (!networkLink->isHost()) {
         BarrierMessage msg;
-        msg.unk_00 = type;
+        msg.type = type;
         networkLink->send(&msg, sizeof(msg), 0);
     } else {
         answeredMask |= 1;
@@ -42,17 +42,17 @@ void NetworkBarrier::start() {
 }
 
 u8 NetworkBarrier::update() {
-    if (unk_0D != 0) {
-        unk_0D = 0;
+    if (allAnswered != 0) {
+        allAnswered = 0;
         passed = 1;
         return 0;
     }
     if (passed == 0 && networkLink->isHost()) {
         u32 mask = networkLink->getPlayerMask();
         if (mask == (mask & answeredMask)) {
-            unk_0D = 1;
+            allAnswered = 1;
             BarrierMessage msg;
-            msg.unk_00 = type;
+            msg.type = type;
             networkLink->send(&msg, sizeof(msg), 0);
         }
     }
@@ -63,7 +63,7 @@ u8 NetworkBarrier::update() {
             resendFrames = 0x3c;
         }
         BarrierMessage msg;
-        msg.unk_00 = type;
+        msg.type = type;
         networkLink->send(&msg, sizeof(msg), 0);
     }
     return passed;

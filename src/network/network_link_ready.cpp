@@ -20,7 +20,7 @@ struct LinkReadyParams {
 // Was func_02095320.
 extern "C" BOOL isLinkLost(LinkReadyParams* p) {
     if (p->objectSet) {
-        return ((wifiBackend->unk_2B58 ^ 0xffff) & (p->unk_0C & p->unk_08)) == 0;
+        return ((wifiBackend->linkStatus ^ 0xffff) & (p->unk_0C & p->unk_08)) == 0;
     }
     return FALSE;
 }

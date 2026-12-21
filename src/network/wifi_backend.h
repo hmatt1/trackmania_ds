@@ -17,11 +17,11 @@
 //   (20261217-180351..182354: useWifi stayed 0, the lobby clears it), so the name rests on the code only. Was Unk_020ffadc.
 struct WifiBackend : Thread {
     u8 unk_1CC8[0x2b53 - 0x1cc8];
-    u8 unk_2B53;
+    u8 linkUp;  // Was unk_2B53. wifi link is up: gate of NetworkLink::isConnected; NitroMain checks it on lid close (screens off instead of sleep).
     u8 unk_2B54;
-    u8 unk_2B55;
+    u8 linkError;  // Was unk_2B55. link error flag: 0 means the link is OK (NetworkLink::isConnected); non-zero means down.
     u8 unk_2B56[2];
-    u32 unk_2B58;  // 0x02095320 tests bits of it, inverted in the low 16
+    u32 linkStatus;  // Was unk_2B58. 0x02095320 tests bits of it, inverted in the low 16 (link status bitmask).
     u8 unk_2B5C[0x2c78 - 0x2b5c];
 
     WifiBackend();

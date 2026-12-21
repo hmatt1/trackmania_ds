@@ -94,10 +94,10 @@ BOOL NetworkLink::isConnected() {
     if (useWifi != 0) {
         WifiBackend* wifiBackend_ = wifiBackend;
         BOOL connected = FALSE;
-        if (wifiBackend_->unk_2B53 == 0) {
+        if (wifiBackend_->linkUp == 0) {
             return connected;
         }
-        if (wifiBackend_->unk_2B55 == 0) {
+        if (wifiBackend_->linkError == 0) {
             connected = TRUE;
         }
         return connected;

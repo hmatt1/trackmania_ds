@@ -61,7 +61,7 @@ struct NetworkBarrier : virtual RefCounted {
     u32 answeredMask;  // EVIDENCE: a bit per player whose message came (host). Was unk_04.
     s32 type;  // EVIDENCE: the message type it sends and answers to (its index in NetworkBarriers). Was unk_08.
     u8 passed;  // EVIDENCE: what update returns: set when the host's message came, or the frame after the host sent it. Was unk_0C.
-    u8 unk_0D;
+    u8 allAnswered;  // EVIDENCE: the host sets it in update() once every player in the player mask has answered (answeredMask covers the mask); the next update clears it and sets passed = 1. Was unk_0D.
     s32 resendFrames;  // EVIDENCE: frames until a non-host sends again (0x3c, 0x78 on the second backend). Was unk_10.
 
     NetworkBarrier(s32 type_);
