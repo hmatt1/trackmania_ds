@@ -83,8 +83,8 @@ struct RoadPainter {
     u8 changed;  // EVIDENCE: roadPainterPaint sets it when it adds a piece; TrackEditor then marks the track modified on release. Was unk_01.
     u8 family;  // EVIDENCE: roadPainterSetFamily: the chosen family's first piece id (0: the default family); the pieces laid are family + kind. Was unk_02.
     u8 allowedFamilies[3][10];  // EVIDENCE: per environment, the piece ids roadPainterSetFamily accepts (rally: 45, 34). Was unk_03.
-    EditorUndoEntry* unk_24;
-    TrackPiece* unk_28;
+    EditorUndoEntry* prevUndo;  // Was unk_24. previous undo entry tracked by roadPainterPaint.
+    TrackPiece* prevPiece;
 
     RoadPainter();
 };
@@ -101,11 +101,11 @@ void roadPainterSetFamily(RoadPainter* self, u8 family);
 static inline void roadPainterResetState(RoadPainter* self) {  // Was Unk_0209d25c_58_reset.
     self->noPreviousPos = 1;
     self->changed = 0;
-    self->unk_28 = 0;
-    self->unk_24 = 0;
+    self->prevPiece = 0;
+    self->prevUndo = 0;
 }
 
-RoadPainter::RoadPainter() : noPreviousPos(1), changed(0), unk_24(0), unk_28(0) {
+RoadPainter::RoadPainter() : noPreviousPos(1), changed(0), prevUndo(0), prevPiece(0) {
     family = 0;
     for (int i = 0; i < 10; i++) {
         allowedFamilies[0][i] = 0;
@@ -171,13 +171,13 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
         }
     }
     self->noPreviousPos = 0;
-    if (self->unk_28 != 0) {
+    if (self->prevPiece != 0) {
         if (dir == 1 || dir == 4) {
-            trackPieceRotate(self->unk_28, 0);
-            self->unk_24->rot = self->unk_28->rotation;
+            trackPieceRotate(self->prevPiece, 0);
+            self->prevUndo->rot = self->prevPiece->rotation;
         }
-        self->unk_28 = 0;
-        self->unk_24 = 0;
+        self->prevPiece = 0;
+        self->prevUndo = 0;
     }
     TrackPiece* piece = roadPainterMakeJoiningPiece(self, old, dir);
     if (piece != 0) {
