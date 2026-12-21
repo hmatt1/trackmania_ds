@@ -22,7 +22,7 @@ struct TrackPieceView {
     VecFx32 position;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x68];
     const VecFx32& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
-    u8 unk_9C;
+    u8 rotation;  // Was unk_9C. piece rotation (0..3 quarter turns).
 };
 
 // EVIDENCE: a view of TrackEditor (editMode, newPiece, selectedPiece, hoverPiece). Was Unk_020d1ff8_Owner.
@@ -62,7 +62,7 @@ struct TrackPieceCatalog {
     TrackPieceShapeView* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->unk_04); \
     int w = info->sx;                                                            \
     int d = info->sz;                                                            \
-    if ((p)->unk_9C == 1 || (p)->unk_9C == 3) {                                      \
+    if ((p)->rotation == 1 || (p)->rotation == 3) {                                      \
         w = info->sz;                                                            \
         d = info->sx;                                                            \
     }                                                                                \
