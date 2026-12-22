@@ -27,8 +27,7 @@ struct ObjectPool {
     ObjectPool(u32 chunkBlocks_, const char* name_) : chunkBlocks(chunkBlocks_), name(name_), usedBlocks(0), heapBlocks(0), blockSize(0) {}
 };
 
-extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
-extern "C" void poolFree(ObjectPool* pool, void* block, u32 size, u32 blockSize);
+#include "object_pool.h"
 
 // The elements' base (vtable 0x020de1f4; the counted virtual base at +0x14).
 // EVIDENCE: the common base of the classes whose pools are named "elVisual3d", "elVisual2dSprite", "elVisual2dMap"

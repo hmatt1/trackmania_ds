@@ -96,13 +96,5 @@ struct TargetPanel {
     void create(int mode);      // Was func_020b22a8.
 };
 
-// The race object's two layers (unk_6F4, unk_6F8).
-// EVIDENCE: they return RaceHud's topTree (0x6f4) and bottomTree (0x6f8); the parts' create(mode) adds their texts
-//   to the bottom one for mode 1. Were func_020b218c, func_020b21ac.
-extern "C" {
-Ptr<Menu> raceHudGetTopTree(RaceHud* race);
-Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
-}
-
 #endif
 

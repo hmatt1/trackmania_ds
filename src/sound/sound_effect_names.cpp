@@ -8,7 +8,6 @@
 
 #include <nitro/code32.h>
 
-extern "C" SoundEffectNames* soundEffectNames;
 // EVIDENCE: SoundEffectNames' singleton, made on first use. Was data_020f35dc.
 SoundEffectNames* soundEffectNames;
 

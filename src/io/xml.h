@@ -85,4 +85,9 @@ struct XmlReader {
     BOOL readElement(XmlCursor* cursor, XmlElement* element);  // EVIDENCE: one element: "<name", pairs, "/>" or '>' children "</name>". Was func_0205c5a4.
 };
 
+// the XmlReader PvsData::load makes for each .pvs file
+extern "C" {
+extern XmlReader* xmlReader;
+}
+
 #endif

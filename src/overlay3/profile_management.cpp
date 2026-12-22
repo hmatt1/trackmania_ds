@@ -21,6 +21,7 @@
 #include "save_tables.h"
 #include "state_machine.h"
 #include "menus/text_table.h"
+#include "io/profile.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -31,11 +32,6 @@
 #include "menus/save_screen.h"
 #include "delete_data_screen.h"
 #include "name_entry.h"
-extern "C" {
-// the profile record's (the save tables' first object of a profile, src/io/profile.cpp)
-void profileSetInUse(Profile* self, u8 inUse);
-void profileSetLanguage(Profile* self, s32 language);
-}
 
 // ---- the unit ----
 

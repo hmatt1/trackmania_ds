@@ -27,19 +27,7 @@
 // ---- the unit ----
 
 #include "ov002_hud_timer.h"
-
-extern "C" {
-void hudTimerStop(HudTimer* self);
-void hudTimerStart(HudTimer* self);
-void hudTimerSetCountDown(HudTimer* self);
-void hudTimerSetCountUp(HudTimer* self);
-void hudTimerClearBlinkAndHold(HudTimer* self);
-void hudTimerBlink(HudTimer* self, int blinkFrames);
-void hudTimerResetCells(HudTimer* self);
-void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
-FxVec2 hudTimerGetSize(int small);
-void hudTimerReset(HudTimer* self);
-}
+#include "ov002_hud_timer_decls.h"
 
 // EVIDENCE: "Fonts/Cell/Font28": HudTimer's small digit font (createSprites with smallFont set). Was data_ov002_0212d214.
 static const char* hudTimerFont28 = "Fonts/Cell/Font28";

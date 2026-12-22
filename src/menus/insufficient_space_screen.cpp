@@ -10,6 +10,8 @@
 #include <nitro/fx/fx.h>
 
 #include "menus/menu_screen.h"
+#include "ov002_race_track.h"
+#include "update_race.h"
 
 #include <nitro/code32.h>
 
@@ -19,11 +21,6 @@ struct RaceTrack;
 struct UiSpriteTable;
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
-extern "C" {
-extern RaceTrack* raceTrack;
-
-void updateRace(RaceTrack* self, int frames);
-}
 
 // ---- the unit ----
 

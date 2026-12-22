@@ -162,8 +162,7 @@ void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 // Singletons made on first use.
 #include "texture_manager.h"
 #include "polled_task_list.h"
-extern "C" PolledTaskList* polledTaskList;
-extern "C" GraphicsManager* graphicsManagerObject;
+#include "graphics_manager_decls.h"
 
 static inline PolledTaskList* getPolledTaskList() {
     if (polledTaskList == 0) {

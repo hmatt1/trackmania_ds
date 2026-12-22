@@ -92,7 +92,6 @@ extern "C" TriangleIndexList candidateTriangles;
 extern "C" ObjectPool spherePrimitivePool;
 extern "C" ObjectPool box3dPrimitivePool;
 extern "C" ObjectPool plane3dPrimitivePool;
-extern "C" ObjectPool trimeshPrimitivePool;
 ObjectPool spherePrimitivePool(8, "dsSpherePrimitive");
 ObjectPool box3dPrimitivePool(8, "dsBox3dPrimitive");
 ObjectPool plane3dPrimitivePool(2, "dsPlane3dPrimitive");

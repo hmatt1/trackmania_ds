@@ -16,6 +16,7 @@
 #include "menus/ui_nodes.h"
 #include "save_tables.h"
 #include "state_machine.h"
+#include "io/profile.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -27,10 +28,6 @@ struct UiSpriteTable;
 #include "menus/choice_node.h"
 #include "menus/ui_factory.h"
 #include "menus/save_screen.h"
-extern "C" {
-void profileSetUnk90(Profile* self, u8 v);
-void profileSetName(Profile* self, const char* name);
-}
 
 // ---- the unit ----
 

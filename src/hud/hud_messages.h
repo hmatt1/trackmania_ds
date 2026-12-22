@@ -9,6 +9,8 @@
 #include "menus/ui_ptr.h"
 
 struct TextNode;
+struct Menu;
+struct RaceHud;
 
 // Three texts (race + 0x3c); showMessage shows a text for framesLeft frames.
 // EVIDENCE: showMessage(text, flag, frames) sets the first text and clears the others; update counts the frames down
@@ -32,5 +34,13 @@ struct HudMessages {
     void destroy();             // empty. Was func_020b1f00.
     void create(int mode);      // Was func_020b1f04.
 };
+
+// The race object's two layers (unk_6F4, unk_6F8); defined in src/hud/hud_messages.cpp.
+// EVIDENCE: they return RaceHud's topTree (0x6f4) and bottomTree (0x6f8); the parts' create(mode) adds their texts
+//   to the bottom one for mode 1. Were func_020b218c, func_020b21ac.
+extern "C" {
+Ptr<Menu> raceHudGetTopTree(RaceHud* race);
+Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
+}
 
 #endif

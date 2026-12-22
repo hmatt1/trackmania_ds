@@ -11,6 +11,11 @@
 #include "ov002_race_track.h"
 #include "vehicle_config.h"
 #include "player_car_list.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_trigger_list.h"
+#include "ov002_player_car.h"
+#include "ov002_player_decls.h"
+#include "startup_globals.h"
 
 #include <nitro/code32.h>
 
@@ -46,18 +51,6 @@ static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
 struct TriggerList;
 
 #include "menus/string_helpers.h"
-extern "C" {
-extern PlayerCarList* playerCarList;
-extern TrackScene* trackScene;
-extern VehicleConfig* vehicleConfig;
-extern RaceTrack* raceTrack;
-extern TriggerList* triggerList;
-extern s32 refreshRate;
-extern fx32 frameTime;
-
-void playerCarSetVisible(PlayerCar* car, int visible);
-void triggerListResetPoint(TriggerList* self, s32 playerIndex, VecFx32* pos);
-}
 
 // ---- the unit ----
 

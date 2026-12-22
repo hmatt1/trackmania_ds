@@ -29,6 +29,7 @@
 #include "race_setup.h"
 #include "file_stream.h"
 #include "file_system.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -43,18 +44,6 @@ struct MenuState;
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
 #include "challenge_select.h"
-extern "C" {
-// the progression tables' (src/io/progression.cpp)
-void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
-BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment);
-void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, s32 mode, s32 difficulty, s32 challenge);
-void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge);
-
-// the names of the environments, difficulties and ghosts (src/race/race_setup.cpp)
-const char* getEnvironmentShortNameOf(s32 environment);
-const char* raceSetupGetDifficultyNameOf(RaceSetup* self, s32 difficulty);
-const char* raceSetupGetMedalName(RaceSetup* self, s32 medal);
-}
 
 // ---- the unit ----
 

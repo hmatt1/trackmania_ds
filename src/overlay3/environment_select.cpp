@@ -23,6 +23,7 @@
 #include "menus/string_helpers.h"
 #include "save_tables.h"
 #include "menus/text_table.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -34,11 +35,6 @@ struct MenuState;
 #include "menu_state.h"
 #include "message_screen.h"
 #include "menus/ui_sprite_table.h"
-extern "C" {
-// the progression tables' (src/io/progression.cpp)
-void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
-BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 difficulty, s32 environment);
-}
 
 // ---- the unit ----
 

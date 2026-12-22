@@ -19,7 +19,7 @@
 // ---- what the unit uses from elsewhere ----
 
 #include "menus/save_screen_show_result.h"
-extern "C" void audioManagerUnloadSounds(AudioManager* self);
+#include "audio_manager_decls.h"
 
 // ---- the unit ----
 

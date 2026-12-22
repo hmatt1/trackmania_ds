@@ -16,6 +16,9 @@
 #include "camera_controller.h"
 #include "application.h"
 #include "car_rumble.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_player_car.h"
+#include "startup_globals.h"
 
 #include <nitro/code32.h>
 
@@ -40,20 +43,11 @@ struct CameraManager;
 // Application (src/core/application.h) in place of a view; Application was Unk_020f35e0_View (a view) here.
 
 extern "C" {
-extern CarAudio* carAudio;
-extern CarRumble* carRumble;
-extern Application* application;
-extern fx32 frameTime;  // the frame time
 extern CameraManager* cameraManager;
 
-void carRumbleOnImpact(CarRumble* self, s32 strength);
-void carRumbleOnSkid(CarRumble* self, s32 strength);
+// REVISIT: kept local (not src/overlay2/ov002_player_decls.h): the car's matrix as a CameraTarget
+//   (src/race/camera_controller.h), the owner's MtxFx43*.
 CameraTarget* getPlayerCarMatrix(Player* self);
-void playerCarSetBrakeLights(PlayerCar* car, BOOL on);
-void playerCarSetReverseLights(PlayerCar* car, BOOL on);
-void carAudioUpdateSkids(CarAudio* self, BOOL sliding, BOOL onTarmac, BOOL offTarmac);
-void carAudioPlayBoundsHit(CarAudio* self);
-void carAudioPlayCollision(CarAudio* self, s32 collisionVoiceIndex, VecFx32* offset, fx32 speed, fx32 dot);
 CarMountedCameraView* cameraManagerGetCamera(CameraManager* self, int kind);
 s32 cameraManagerGetMainKind(CameraManager* self);
 void cameraManagerSetSwitchEnabled(CameraManager* self, int allow);

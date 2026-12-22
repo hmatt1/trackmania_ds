@@ -22,6 +22,12 @@
 #include "overlay2/ov002_player.h"
 #include "ov002_race_track.h"
 #include "ov002_hud_timer.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_player_manager_decls.h"
+#include "ov002_hud_timer_decls.h"
+#include "update_race.h"
+#include "startup_globals.h"
 
 #include <nitro/code32.h>
 
@@ -44,26 +50,7 @@ struct NetworkPanel {
 #include "ov002_car_audio.h"
 
 extern "C" {
-extern RaceTrack* raceTrack;
-extern CarAudio* carAudio;
-extern void* cameraManager;
-extern fx32 frameTime;
-
-void updateRace(RaceTrack* self, int frames);
 BOOL isLinkLost(NetworkLink* p);
-void raceHudHideTop(RaceHud* race);
-void raceHudHideBottom(RaceHud* self);
-void raceHudOnFinish(RaceHud* self);
-void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
-void raceHudRestart(RaceHud* self, u8 withCountdown);
-void hudTimerStop(HudTimer* self);
-void hudTimerClearBlinkAndHold(HudTimer* self);
-void cameraManagerSetSwitchEnabled(void* self, int allow);
-s32 cameraManagerGetMainKind(void* self);
-void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
-void carAudioFadeOut(CarAudio* self, int frames);
-void playerManagerStartAll(PlayerManager* self);
-void playerManagerResetAll(PlayerManager* self);
 }
 
 // ---- the unit ----
@@ -129,7 +116,7 @@ static inline void hideHud() {
 // EVIDENCE: turns camera switching off (cameraManagerSetSwitchEnabled 0) and switches to kind 4, PullBackCamera, the race-end
 //   camera (as inFinishView's finish). Was SoundStop.
 static inline void showFinishCamera() {
-    void* cameraManager_ = cameraManager;
+    CameraManager* cameraManager_ = cameraManager;
     cameraManagerSetSwitchEnabled(cameraManager_, 0);
     cameraManagerSwitchTo(cameraManager_, 4, 0);
 }
@@ -227,7 +214,7 @@ void NetworkRace::restart(BOOL toStart) {
         Counter(race)->setShown(1);
         finishHandled = 0;
         if (inFinishView) {
-            void* cameraManager_ = cameraManager;
+            CameraManager* cameraManager_ = cameraManager;
             cameraManagerSetSwitchEnabled(cameraManager_, 1);
             cameraManagerSwitchTo(cameraManager_, savedCameraKind, 1);
             raceHudSetMenuOpen(race, 0, 0, 1);
@@ -298,7 +285,7 @@ void NetworkRace::update(int frames) {
         Hud(race)->setTimeLeft(timeLeft);
     }
     if (finished) {
-        void* camera = cameraManager;
+        CameraManager* camera = cameraManager;
         if (!finishHandled) {
             local->vf6();
             local->setFinishTime(race->raceTime & ~31);

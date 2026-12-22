@@ -8,6 +8,7 @@
 #include <nitro.h>
 #include <string>
 #include <vector>
+#include "startup_globals.h"
 
 #include <nitro/code32.h>
 
@@ -19,10 +20,6 @@
 
 #include "car_params.h"
 
-extern "C" {
-extern fx32 frameTime;  // the frame time
-}
-
 // ---- the unit ----
 
 #include "ov002_gearbox.h"
@@ -30,11 +27,6 @@ extern fx32 frameTime;  // the frame time
 extern "C" {
 // NOTE: .bss, never set in the decompiled code; Gearbox::update counts unk_5C down by frameTime only while it is set.
 u8 data_ov002_0212e594;
-
-s32 gearboxGetBrake(Gearbox* self, s32 drive);
-fx32 gearboxGetTorque(Gearbox* self, fx32 rpm);
-void gearboxSetGear(Gearbox* self, s32 gear);
-void gearboxSetGears(Gearbox* self, const CarParams* car);
 }
 
 static inline fx32 fixedDiv(fx32 numer, fx32 denom) {  // Was Unk_020a58ac_308_div.

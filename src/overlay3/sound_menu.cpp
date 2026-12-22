@@ -14,6 +14,7 @@
 
 #include "menus/ui_nodes.h"
 #include "save_tables.h"
+#include "io/profile.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -24,9 +25,6 @@
 struct UiSpriteTable;
 #include "menus/ui_sprite_table.h"
 #include "menus/choice_node.h"
-extern "C" {
-void profileSetSoundMode(Profile* self, s32 soundMode);
-}
 
 // The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp); NOTE: its real form, see the
 // REVISIT at PtrFrom in src/menus/ui_nodes.h.

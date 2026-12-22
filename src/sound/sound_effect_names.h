@@ -43,4 +43,8 @@ struct SoundEffectNames {
     SoundEffectNames();
 };
 
+extern "C" {
+extern SoundEffectNames* soundEffectNames;
+}
+
 #endif

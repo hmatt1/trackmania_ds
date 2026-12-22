@@ -21,10 +21,7 @@ struct EditorUi;
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-extern EditorUi* editorUi;
-void editorUiBlinkMeter(EditorUi* self, int frames);
-}
+#include "ov002_editor_ui_decls.h"
 
 // ---- the unit ----
 

@@ -22,6 +22,8 @@
 #include "save_tables.h"
 #include "menus/text_table.h"
 #include "menus/string_helpers.h"
+#include "io/profile.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -33,12 +35,6 @@ struct MenuState;
 #include "menu_state.h"
 #include "menus/ui_sprite_table.h"
 #include "menus/choice_node.h"
-extern "C" {
-void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
-
-// the progression tables' (src/io/progression.cpp)
-BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
-}
 // The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 

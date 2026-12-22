@@ -8,6 +8,8 @@
 #include "ov002_track_piece_catalog.h"
 // TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece; this file had a view of it).
 #include "ov002_track_piece.h"
+#include "ov002_editor_grid_decls.h"
+#include "ov002_track_piece_catalog_decls.h"
 
 #include <nitro/code32.h>
 
@@ -33,13 +35,6 @@ struct TrackPieceShapeView {
     u8 sy;  // See TrackPieceShape. Was unk_09.
     u8 sz;  // See TrackPieceShape. Was unk_0A.
 };
-
-extern "C" {
-extern void* editorGrid;
-extern void* trackPieceCatalog;
-BOOL editorGridFits(void* grid, TrackPiece* p);
-TrackPiece* editorGridFindOverlap(void* grid, TrackPiece* p);
-}
 
 // ---- the unit ----
 
@@ -106,14 +101,14 @@ void EditorGridOverlay::draw(VecFx32* right, VecFx32* up) {
 
 // REVISIT: the name is a placeholder. Reading the global through an inline function is what puts the pointer in r4
 // in drawSelectionBox; a plain local takes r8.
-inline void* getEditorGrid() {
+inline EditorGrid* getEditorGrid() {
     return editorGrid;
 }
 
 void EditorGridOverlay::drawSelectionBox() {
     TrackEditorView* view = (TrackEditorView*)editor;
     s32 mode = view->editMode;
-    void* grid = getEditorGrid();
+    EditorGrid* grid = getEditorGrid();
     TrackPiece* selected = view->selectedPiece;
     TrackPiece* hovered = view->hoverPiece;
     TrackPiece* placing = view->newPiece;

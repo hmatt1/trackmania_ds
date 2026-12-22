@@ -69,4 +69,9 @@ struct PolledTaskList {
     }
 };
 
+// the one PolledTaskList (made on first use)
+extern "C" {
+extern PolledTaskList* polledTaskList;
+}
+
 #endif

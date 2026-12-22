@@ -41,7 +41,7 @@ loadingAnimFrames kind:bss addr:0x027e0494
 loadingAnimDest kind:bss addr:0x027e0498
 data_027e049c kind:bss(size=0x1) addr:0x027e049c
 graphicsManagerObject kind:bss addr:0x027e04a0
-@15148 kind:bss addr:0x027e04a4
+@15222 kind:bss addr:0x027e04a4
 linePaletteTransfers kind:bss addr:0x027e04b0
 padTouchInput kind:bss addr:0x027e0504
 soundSystemObject kind:bss addr:0x027e0508

@@ -50,7 +50,6 @@ struct RaceSetup {
     RaceSetup();
 };
 
-// EVIDENCE: the one RaceSetup (src/race/race_setup.cpp). Was data_020ffc58.
-extern "C" RaceSetup* raceSetup;
+#include "race_setup_decls.h"
 
 #endif

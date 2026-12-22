@@ -9,6 +9,11 @@
 #include "ov002_track_piece_catalog.h"
 #include "race_setup.h"
 #include "ov002_editor_grid.h"
+#include "ov002_race_track.h"
+#include "ov002_editor_grid_decls.h"
+#include "ov002_editor_ui_decls.h"
+#include "ov002_track_piece_catalog_decls.h"
+#include "ov002_track_piece_decls.h"
 
 #include <nitro/code32.h>
 
@@ -136,25 +141,6 @@ struct GraphicsManagerView {
 
 extern "C" {
 extern GraphicsManagerView* graphicsManager;
-extern RaceSetup* raceSetup;
-extern u8* progression;
-extern void* editorUi;
-extern u8 showPieceMarkers;
-extern void* raceTrack;
-extern TrackPieceCatalog* trackPieceCatalog;
-
-void editorUiOnPieceRemoved(void* mgr, TrackPiece* piece);
-void editorUiOnPiecePlaced(void* mgr, TrackPiece* piece);
-void editorUiUpdateMeter(void* mgr);
-void editorUiEnableRedo(void* mgr, s32 enable);
-void editorUiEnableUndo(void* mgr, s32 enable);
-BOOL trackPieceIsMultilap(TrackPiece* piece);
-BOOL trackPieceIsStart(TrackPiece* piece);
-void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
-void trackPieceUpdateMarkers(TrackPiece* piece);
-void trackPieceUpdatePillars(TrackPiece* piece, VecFx32* pos, s32 flag);
-void raceTrackOnFinishLine(void* self, s32 unused);
-const u8* rotateShapeGrid(u8 rot, TrackPieceShape* shape);
 }
 
 // ---- rodata ----
@@ -187,58 +173,28 @@ EditorGrid* editorGrid;
 // ---- forward declarations ----
 
 extern "C" {
-void finishLinePartInit();
-void finishLinePartOnEnter();
-void finishLinePartOnStay();
-void finishLinePartOnLeave();
-void finishLinePartUpdate();
-void finishLinePartReset();
-void finishLinePartSetPosition();
-void finishLinePartSetMatrix();
-void editorGridUpdate(EditorGrid* self);
 void editorGridAddPieces(EditorGrid* self, std::vector<TrackPiece*>* list, BOOL locked);
-EditorUndoEntry* editorGridAddPiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
-BOOL editorGridRemovePieceAt(EditorGrid* self, VecFx32* pos, BOOL recordUndo, u16 groupId);
-BOOL editorGridRemovePiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
-u16 editorGridNewUndoGroup(EditorGrid* self);
-void editorGridClear(EditorGrid* self, BOOL forceAll);
-TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
-TrackPiece* editorGridFindStart(EditorGrid* self);
-BOOL editorGridIsOccupied(EditorGrid* self, VecFx32* pos);
-s32 editorGridCostLevel(EditorGrid* self);
-s32 editorGridEnvCostLevel(EditorGrid* self);
-BOOL editorGridFits(EditorGrid* self, TrackPiece* piece);
-TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece);
-BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece);
-BOOL editorGridIsFull(EditorGrid* self);
-void editorGridPushUndo(EditorGrid* self, EditorUndoEntry* entry);
-void editorGridUndo(EditorGrid* self);
-void editorGridRedo(EditorGrid* self);
-void editorGridUpdateMarkers(EditorGrid* self, u8 flag);
-BOOL editorGridHasSameNeighbour(EditorGrid* self, TrackPiece* piece);
-BOOL editorGridToCell(EditorGrid* self, VecFx32* pos, s32* outX, s32* outY, s32* outZ);
-TrackPiece* editorGridFindUndoPiece(EditorGrid* self, EditorUndoEntry* entry);
 }
 
 // ---- trailing stubs (emitted at 0x0212679c..0x021267d4) ----
 
 // EVIDENCE: FinishLineTrigger's slots call them (its constructor, testPoint's stay/leave cases, update, reset,
 //   setPosition, setMatrix); all empty. (Each one's old name is on it.)
-extern "C" void finishLinePartInit() {}  // Was func_ov002_021267d0.
+extern "C" void finishLinePartInit(FinishLineTriggerPart* p, Trigger* base, const char* name, const MtxFx43* m) {}  // Was func_ov002_021267d0.
 
 // EVIDENCE: the finish line trigger's testPoint (was vf6) calls it when a point comes inside its plane square (the slot that is
 //   CameraTriggerPart::onEnter in gaTrigger; src/overlay2/ov002_race_track.cpp's FinishLineTrigger); it reports the finish
 //   line to raceTrackOnFinishLine. Was func_ov002_021267b4.
-extern "C" void finishLinePartOnEnter() {
+extern "C" void finishLinePartOnEnter(FinishLineTriggerPart* p, int i) {
     raceTrackOnFinishLine(raceTrack, 1);
 }
 
-extern "C" void finishLinePartOnStay() {}  // Was func_ov002_021267b0.
-extern "C" void finishLinePartOnLeave() {}  // Was func_ov002_021267ac.
-extern "C" void finishLinePartUpdate() {}  // Was func_ov002_021267a8.
-extern "C" void finishLinePartReset() {}  // Was func_ov002_021267a4.
-extern "C" void finishLinePartSetPosition() {}  // Was func_ov002_021267a0.
-extern "C" void finishLinePartSetMatrix() {}  // Was func_ov002_0212679c.
+extern "C" void finishLinePartOnStay(FinishLineTriggerPart* p, int i) {}  // Was func_ov002_021267b0.
+extern "C" void finishLinePartOnLeave(FinishLineTriggerPart* p, int i) {}  // Was func_ov002_021267ac.
+extern "C" void finishLinePartUpdate(FinishLineTriggerPart* p) {}  // Was func_ov002_021267a8.
+extern "C" void finishLinePartReset(FinishLineTriggerPart* p, const MtxFx43* m) {}  // Was func_ov002_021267a4.
+extern "C" void finishLinePartSetPosition(FinishLineTriggerPart* p, const VecFx32* v) {}  // Was func_ov002_021267a0.
+extern "C" void finishLinePartSetMatrix(FinishLineTriggerPart* p, const MtxFx43* m) {}  // Was func_ov002_0212679c.
 
 // ---- EditorGrid implementation (in reverse ROM order) ----
 
@@ -843,7 +799,7 @@ extern "C" BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece) {
 //   func_ov002_02124d00.
 extern "C" BOOL editorGridIsFull(EditorGrid* self) {
     BOOL full = (self->pieceCount >= 126);
-    if (raceSetup->mode != 7 && *progression == 0) {
+    if (raceSetup->mode != 7 && progression->unlockAll == 0) {
         if (!full) {
             full = (self->cost >= 260);
         }

@@ -59,6 +59,11 @@ struct TrackLoader {
 
 #include "ov002_track_scene.h"
 #include "ov002_camera_manager.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_track_piece_catalog_decls.h"
+#include "ov002_track_loader.h"
+#include "audio_manager_decls.h"
 
 // REVISIT: a stand-in. The list trackLoaderListFiles fills is a vector of another type than unk_2C's: its
 // destructor and erase_at_end are copies of their own (0x02097220, 0x020974d8). What its element or allocator is is
@@ -67,21 +72,8 @@ struct TrackLoader {
 struct TrackFileName : std::string {};
 
 extern "C" {
-extern RaceSetup* raceSetup;
 extern GameModes* gameModes;
-extern RaceTrack* raceTrack;
-extern TrackPieceCatalog* trackPieceCatalog;
-extern TrackLoader* trackLoader;
-extern CameraManager* cameraManager;
-extern TrackScene* trackScene;
 
-void audioManagerUnloadSounds(AudioManager* self);
-const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
-const char* raceSetupGetTimeOfDayName(RaceSetup* self);
-const char* raceSetupGetDifficultyName(RaceSetup* self);
-void trackSceneSetLights(TrackScene* p);
-void raceTrackLoad(RaceTrack* self);
 void trackLoaderListFiles(TrackLoader* self, s32 trackNumber, const char* env, const char* mode,
                          std::vector<TrackFileName>* files, u8 count, void* pieces, void* unused);
 }

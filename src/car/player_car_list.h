@@ -35,4 +35,8 @@ struct PlayerCarList {
     void updateLods();
 };
 
+extern "C" {
+extern PlayerCarList* playerCarList;
+}
+
 #endif

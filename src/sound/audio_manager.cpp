@@ -129,6 +129,7 @@ struct SoundSystemBase {
 };
 
 #include "menus/ui_factory.h"
+#include "ov002_car_audio_decls.h"
 extern "C" {
 // EVIDENCE: the heap size the constructor gives soundSystem->loadArchive with soundArchivePath. Was data_020dcf80.
 s32 soundHeapSize = 0x67c28;
@@ -144,12 +145,6 @@ AudioManager* audioManager;
 WorldSoundsBase* worldSounds;
 
 extern SoundBankNames* soundBankNames;
-extern SoundEffectNames* soundEffectNames;
-extern CarAudio* carAudio;
-
-void carAudioUpdate(CarAudio* self, MtxFx43* mtx);
-void carAudioUnload(CarAudio* self);
-void carAudioLoad(CarAudio* self);
 
 void audioManagerPlayMusic(AudioManagerImpl* self, s32 track, fx32 fadeSeconds);
 void audioManagerFadeOut(AudioManagerImpl* self, VolumeFade* fade, fx32 seconds);

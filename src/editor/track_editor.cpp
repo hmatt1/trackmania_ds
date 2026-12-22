@@ -251,34 +251,29 @@ struct SaveTrackScreen {
 
 #include "menus/save_screen_show_result.h"
 #include "menus/save_screen.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_editor_grid_decls.h"
+#include "ov002_editor_ui_decls.h"
+#include "ov002_trigger_list.h"
+#include "ov002_track_loader.h"
+#include "ov002_track_piece_decls.h"
+#include "matrix_math.h"
+#include "ov002_road_painter.h"
+#include "graphics_manager_decls.h"
+#include "audio_manager_decls.h"
 extern "C" {
+// REVISIT: kept local (not src/overlay2/ov002_race_hud_decls.h): this file calls raceHudSetGhostChoice without its
+//   ghostChoice argument (the ROM's call leaves r1 as it is), which the owner's declaration does not allow.
 extern RaceHud* raceHud;
-extern u8 showPieceMarkers;
-void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
-const char* raceSetupGetDifficultyName(RaceSetup* self);
-void cameraManagerSetSwitchEnabled(CameraManager* self, int allow);
-void carAudioFadeOut(CarAudio* self, int frames);
 void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* self);
 void raceHudSetGhostChoice(RaceHud* p);
-void editorUiBuild(EditorUi* ui);
-void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
-TrackPieceView* raceTrackGetStart(RaceTrack* self);
 void trackSceneSetStartModel(TrackScene* self, Visual3d* startModel);
-extern SoundEffectNames* soundEffectNames;
-extern RaceTrack* raceTrack;
-extern CameraManager* cameraManager;
-extern TrackScene* trackScene;
-extern CarAudio* carAudio;
-extern GraphicsManager* graphicsManagerObject;
-extern EditorUi* editorUi;
-extern void* triggerList;
-extern EditorGrid* editorGrid;
+// REVISIT: kept local (not src/overlay2/ov002_track_piece_catalog_decls.h): as TrackPieceCatalog* (the owner's type)
+//   moveUp/moveDown's locals take other stack slots.
 extern void* trackPieceCatalog;
-extern void* trackLoader;
-
-void editorGridClear(void* p, int a);
-void audioManagerFadeOutAll(AudioManager* p, fx32 seconds);
 }
 static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
     return (TrackPieceInfoView*)((TrackPieceCatalog*)table)->getPiece((s32)id);
@@ -293,21 +288,10 @@ static inline u32 getShapeId(void* table, s32 index) {
     return (u32)((TrackPieceCatalog*)table)->getShapeId(index);
 }
 extern "C" {
-void editorUiShowPieceMoveButtons(EditorUi* self, int pieceMoveButtonsShown);
-void editorUiShowMode(EditorUi* self, s32 mode);
-void editorUiHide(EditorUi* self);
-void editorUiHideBottom(EditorUi* self);
-void editorUiShowHelp(EditorUi* self, int help, int force);
-void roadPainterSetFamily(void* self, u8 family);
-void roadPainterReset(void* self);
-void triggerListClear(void* self);
-void raceTrackSetPieces(RaceTrack* self, void* list, BOOL fill);
-void raceTrackMakeFinishLines(RaceTrack* self);
-void raceTrackMakeCheckpoints(RaceTrack* self);
-void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset);
 void editorTestDriveSetPieces(EditorTestDriveView* self);
-void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
 void* trackLoaderPack(void* p, TrackInfo* rec, void* a, void* buf, u32 size);
+// REVISIT: kept local: the owner (src/overlay2/ov002_editor_grid.cpp) takes a std::vector<TrackPiece*>*; this file's
+//   lists are std::vector<u32> (another instantiation of the vector's copies).
 void editorGridAddPieces(void* p, std::vector<u32>* v, int b);
 }
 
@@ -387,39 +371,7 @@ static inline fx32 lerpFx32(fx32 a, fx32 b, fx32 t) {
 }
 
 extern "C" {
-BOOL editorGridFits(void* grid, TrackPiece* p);
-BOOL editorGridOverlapsFixed(void* grid, TrackPiece* p);
-s32 editorGridNewUndoGroup(void* grid);
-TrackPiece* editorGridFindOverlap(void* grid, TrackPiece* p);
-void editorUiOnPieceRemoved(EditorUi* ui, TrackPiece* piece);
-BOOL editorGridRemovePiece(void* grid, TrackPiece* p, int a, s32 k);
-void editorGridAddPiece(void* grid, TrackPiece* p, int a, s32 k);
-void trackPiecePlace(TrackPiece* piece, u8 rot, VecFx32* pos);
-TrackPiece* editorGridPieceAt(void* grid, VecFx32* pos);
-BOOL editorGridIsFull(void* grid);
-void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos);
-BOOL editorUiIsOnPanel(EditorUi* ui, s32 x, s32 y, BOOL a);
-void editorUiShowToolbar(EditorUi* ui, int show);
-void editorUiShowMoveButtons(EditorUi* ui, int moveButtonsShown);
-BOOL editorGridIsOccupied(void* grid, VecFx32* pos);
-void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
-void editorGridRemovePieceAt(void* grid, VecFx32* pos, int a, int b);
-void func_ov002_0212a4fc(void* p, void* grid, TrackInfo* rec);
-void editorUiOnPiecePlaced(EditorUi* ui, TrackPiece* piece);
-void trackPieceRotate(TrackPiece* piece, int dir);
 void editorTestDriveSetStart(EditorTestDriveView* self, int hasStart, VecFx32* pos, u8 rot);
-void editorGridUpdateMarkers(EditorGrid* grid, int a);
-void editorUiHideTop(EditorUi* ui);
-void cameraManagerSwitchTo(CameraManager* self, int index, BOOL reset);
-void raceTrackReleaseNearPieces(RaceTrack* self);
-void carAudioReset(CarAudio* self);
-void editorUiShow(EditorUi* ui, int reload);
-void editorGridUpdate(EditorGrid* grid);
-void trackSceneUpdate(TrackScene* p);
-BOOL editorUiUpdate(EditorUi* ui, int dt);
-CameraController* cameraManagerGetCamera(CameraManager* self, int index);
-void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
-void carAudioFadeIn(CarAudio* self, int frames);
 void MIi_CpuCopyFast(const void* src, void* dst, u32 size);
 }
 
@@ -469,8 +421,6 @@ static inline fx32 trackPieceMaxHeight(TrackPiece* self) {
     return height;
 }
 
-extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
-extern "C" void editorUiSetSliderLimit(EditorUi* self, fx32 sliderLimit);
 
 // ---- the unit ----
 
@@ -966,7 +916,7 @@ void TrackEditor::enter(int prevState) {
         editorGridAddPieces(editorGrid, &list, 1);
         editorTestDriveSetPieces(testDrive);
         updateTrackDetailAtCamera(1);
-        TrackPieceView* start = raceTrackGetStart(raceTrack);
+        TrackPieceView* start = (TrackPieceView*)raceTrackGetStart(raceTrack);
         if (start != 0) {
             trackSceneSetStartModel(trackScene, start->getModel().ptr);
             cursor = start->getPosition();
@@ -1151,7 +1101,7 @@ void TrackEditor::handleInput(u32 frames) {
     fx32 speed;
     // REVISIT: the grid as a struct's field: it is then slotted after the scalars of the inner blocks (sp+36), as in
     // the ROM; as a plain pointer it takes the first slot.
-    struct { void* p; } grid;
+    struct { EditorGrid* p; } grid;
     Input* in;
     s32 x;
     s32 y;
@@ -1549,7 +1499,7 @@ done:
             heapControl->trimHeap();
             triggerListClear(triggerList);
             RaceTrack* track = raceTrack;
-            raceTrackSetPieces(track, editorGrid, 0);
+            raceTrackSetPieces(track, editorGrid->pieces, 0);
             raceTrackMakeFinishLines(track);
             raceTrackMakeCheckpoints(track);
             stateMachine->setNextState(110);
@@ -1591,10 +1541,10 @@ done:
 //   covers a fixed piece; removes the non-fixed pieces it overlaps in one undo group, then editorUiOnPiecePlaced.
 //   Was func_0209a6ec.
 BOOL TrackEditor::placeNewPiece(TrackPiece* piece) {
-    s32 k;
+    u16 k;
     BOOL ok;
     AudioManager* snd = audioManager;
-    void* grid = editorGrid;
+    EditorGrid* grid = editorGrid;
     EditorUi* ui = editorUi;
     if (editorGridIsFull(grid)) {
         return FALSE;
@@ -1665,7 +1615,7 @@ void TrackEditor::rotatePiece(int dir) {
     FxVec3 pos;
     pos = piece->getPosition();
     FxVec3 off(grabOffset);
-    void* grid = editorGrid;
+    EditorGrid* grid = editorGrid;
     void* table = trackPieceCatalog;
     BOOL square = TRUE;
     BOOL wide = FALSE;
@@ -1952,7 +1902,7 @@ BOOL TrackEditor::moveDown() {
 // EVIDENCE: moves selectedPiece in the grid to where it now is (a copy added, the old one removed, one undo group);
 //   FALSE when it does not fit or (puzzle) covers a fixed piece. Was func_02099864.
 BOOL TrackEditor::commitMove() {
-    void* grid = editorGrid;
+    EditorGrid* grid = editorGrid;
     EditorUi* ui = editorUi;
     if (!editorGridFits(grid, selectedPiece)) {
         return FALSE;
@@ -1960,7 +1910,7 @@ BOOL TrackEditor::commitMove() {
     if (isPuzzle && editorGridOverlapsFixed(grid, selectedPiece)) {
         return FALSE;
     }
-    s32 k = editorGridNewUndoGroup(grid);
+    u16 k = editorGridNewUndoGroup(grid);
     BOOL ok = TRUE;
     if (editorGridFindOverlap(grid, selectedPiece)) {
         for (TrackPiece* overlap = editorGridFindOverlap(grid, selectedPiece); overlap != 0; overlap = editorGridFindOverlap(grid, selectedPiece)) {
@@ -2304,7 +2254,7 @@ void TrackEditor::loadTrack(s32 slot) {
     SavedTracks* save = savedTracks;
     u16 size;
     s32 error;
-    void* data = save->readTrack(slot, &size, &error);
+    u8* data = save->readTrack(slot, &size, &error);
     if (error) {
         editorUiHide(editorUi);
         audioManagerFadeOutAll(audioManager, 0);
@@ -2404,7 +2354,7 @@ void TrackEditor::checkTrack() {
     heapControl->trimHeap();
     triggerListClear(triggerList);
     RaceTrack* raceTrack_ = raceTrack;
-    raceTrackSetPieces(raceTrack_, editorGrid, 0);
+    raceTrackSetPieces(raceTrack_, editorGrid->pieces, 0);
     raceTrackMakeFinishLines(raceTrack_);
     raceTrackMakeCheckpoints(raceTrack_);
     stateMachine->setNextState(110);

@@ -59,4 +59,12 @@ struct Gearbox {
     void reset();
 };
 
+// Its C functions (src/overlay2/ov002_gearbox.cpp).
+extern "C" {
+void gearboxSetGears(Gearbox* self, const CarParams* car);
+void gearboxSetGear(Gearbox* self, s32 gear);
+fx32 gearboxGetTorque(Gearbox* self, fx32 rpm);
+s32 gearboxGetBrake(Gearbox* self, s32 drive);
+}
+
 #endif

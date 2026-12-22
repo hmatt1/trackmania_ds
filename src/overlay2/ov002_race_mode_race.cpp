@@ -22,6 +22,9 @@
 #include "overlay2/ov002_race_hud.h"
 #include "ov002_race_track.h"
 #include "recording_manager.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_player_manager_decls.h"
+#include "update_race.h"
 
 #include <nitro/code32.h>
 #include "fx_vec3.h"
@@ -29,20 +32,6 @@
 // ---- what the unit uses from elsewhere ----
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
-
-extern "C" {
-extern RecordingManager* recordingManager;
-extern RaceTrack* raceTrack;
-extern void* cameraManager;
-
-void updateRace(RaceTrack* self, int frames);
-void raceHudHideBottom(RaceHud* self);
-void raceHudShowBottom(RaceHud* self);
-void raceTrackResetWithHud(RaceTrack* self);
-void playerManagerStartAll(PlayerManager* self);
-void cameraManagerSetSwitchEnabled(void* self, int allow);
-void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
-}
 
 // ---- the unit ----
 
@@ -149,7 +138,7 @@ void RaceModeRace::update(int frames) {
             local->vf6();
             local->setFinishTime(race->raceTime);
             finishHandled = 1;
-            void* camera = cameraManager;
+            CameraManager* camera = cameraManager;
             cameraManagerSetSwitchEnabled(camera, 0);
             cameraManagerSwitchTo(camera, 4, 0);
         }

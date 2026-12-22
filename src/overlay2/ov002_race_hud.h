@@ -34,6 +34,6 @@ struct RaceHud {
     RaceHud();
 };
 
-extern "C" RaceHud* raceHud;
+#include "ov002_race_hud_decls.h"
 
 #endif

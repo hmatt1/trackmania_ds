@@ -24,6 +24,12 @@
 #include "overlay2/ov002_race_hud.h"
 #include "ov002_race_track.h"
 #include "car_rumble.h"
+#include "ov002_editor_grid.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_editor_grid_decls.h"
+#include "update_race.h"
 
 #include <nitro/code32.h>
 
@@ -55,31 +61,7 @@ struct EditorGrid;
 struct TrackScene;
 
 extern "C" {
-extern RaceTrack* raceTrack;
-extern CarAudio* carAudio;
-extern EditorGrid* editorGrid;
-extern CarRumble* carRumble;
-extern void* cameraManager;
-extern TrackScene* trackScene;
-
-void updateRace(RaceTrack* self, int frames);
-void carRumbleStop(CarRumble* self);
 void trackPieceReloadModel(TrackPieceView* piece);
-TrackPieceView* raceTrackGetStart(RaceTrack* self);
-void raceTrackSetPieces(RaceTrack* self, EditorGrid* grid, BOOL fill);
-BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos);
-void carAudioFadeOut(CarAudio* self, int frames);
-void raceHudSetGhostChoice(RaceHud* self, int ghostChoice);
-void raceHudHideBottom(RaceHud* self);
-void raceHudShowBottom(RaceHud* self);
-void raceHudHideTop(RaceHud* race);
-void raceHudShowTop(RaceHud* self);
-void raceHudReset(RaceHud* self);
-void raceHudUpdateTrackName(RaceHud* self);
-void raceHudShowRetries(RaceHud* self);
-void raceHudShowClock(RaceHud* self);
-void cameraManagerSetSwitchEnabled(void* self, int allow);
-void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 void trackSceneSetStartModel(TrackScene* self, Visual3dView* startModel);
 }
 
@@ -141,7 +123,7 @@ void EditorTestDrive::restart(BOOL toStart) {
         setRespawnPoint(&startPos, startDir, 0);
         playerManagerGetLocalPlayer(playerManager)->reset();
         countdownRunning = 0;
-        TrackPieceView* start = raceTrackGetStart(raceTrack);
+        TrackPieceView* start = (TrackPieceView*)raceTrackGetStart(raceTrack);
         if (start != 0) {
             Visual3dView* model = start->getModel();
             if (model != 0) {
@@ -165,8 +147,8 @@ void EditorTestDrive::restart(BOOL toStart) {
 //   grid's pieces to raceTrack, sets the laps (the track's for a full run, else 1), the HUD (retries or clock) and
 //   restarts the race. Was vf13.
 void EditorTestDrive::startTestDrive() {
-    raceTrackSetPieces(raceTrack, editorGrid, 1);
-    TrackPieceView* start = raceTrackGetStart(raceTrack);
+    raceTrackSetPieces(raceTrack, editorGrid->pieces, 1);
+    TrackPieceView* start = (TrackPieceView*)raceTrackGetStart(raceTrack);
     if (start != 0) {
         trackPieceReloadModel(start);
         trackSceneSetStartModel(trackScene, start->getModel().ptr);
@@ -218,7 +200,7 @@ void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, 
 //   R2's sessions (20261217-134849, -135014, -135433): 21 calls, all from TrackEditor::syncRaceTrack (called by
 //   editorUiUpdateMeter, f6527..12816), none at a test drive's start or end; what the flag 0 selects is still not shown.
 void editorTestDriveSetPieces(EditorTestDrive* self) {
-    raceTrackSetPieces(raceTrack, editorGrid, 0);
+    raceTrackSetPieces(raceTrack, editorGrid->pieces, 0);
 }
 
 void EditorTestDrive::update(int frames) {
@@ -253,7 +235,7 @@ void EditorTestDrive::update(int frames) {
             localPlayer->vf6();
             localPlayer->setFinishTime(race->raceTime);
             endHandled = 1;
-            void* cameraManager_ = cameraManager;
+            CameraManager* cameraManager_ = cameraManager;
             cameraManagerSetSwitchEnabled(cameraManager_, 0);
             cameraManagerSwitchTo(cameraManager_, 4, 0);
         }

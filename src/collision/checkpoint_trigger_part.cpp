@@ -7,15 +7,13 @@
 // onEnter hands the index to overlay 2's raceTrack. The functions come in the reverse of their order
 // here.
 #include <nitro.h>
+#include "ov002_race_track.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct Trigger;
 // REVISIT: overlay 2's object (src/race/race_state.cpp declares more of it); only the name is needed here.
 struct RaceTrack;
-extern "C" RaceTrack* raceTrack;
-// REVISIT: overlay 2's function, declared as src/race/race_state.cpp has it.
-extern "C" void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
 
 // ---- the unit ----
 

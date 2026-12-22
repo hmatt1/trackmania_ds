@@ -10,8 +10,8 @@
 #include "menus/ui_nodes.h"
 #include "lua_ref.h"
 #include "script_loader.h"
+#include "object_pool.h"
 
-extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
 inline void* operator new(size_t size, ObjectPool& pool) {
     return poolAlloc(&pool, size, size);
 }
@@ -49,7 +49,6 @@ const char* resourceKey = "resource";
 UiFactory::UiFactory() : spriteEntries(0), spriteEntryCount(0), soundsOn(1) {}
 
 extern "C" {
-
 // EVIDENCE: reads the five fonts (fontNames) of a script ("config/ui") into the factory, with the palette and the UI
 //   sprite table. Was func_020910bc.
 void loadFonts(UiFactory* self, const ScriptName& path, const SpriteNameId& paletteName, UiSpriteEntry* entries,
@@ -181,7 +180,6 @@ static inline void setOtherCell(Visual2dSprite* self, u16 cell) {
 }
 
 extern "C" {
-
 // Makes the character's sprite.
 // EVIDENCE: makes a NodeSprite's Visual2dSprite (cells, the factory's palette, its idle cell; the animation when
 //   animated). Was func_02090cd4.
@@ -199,7 +197,6 @@ void createNodeSpriteVisual(NodeSprite* self) {
 }  // extern "C"
 
 extern "C" {
-
 // Takes the entry's cells and depth; the sprite keeps showing the cell of the same state.
 // EVIDENCE: takes a UI sprite table entry's cells, keeping the state shown. Was func_02090c38.
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry) {

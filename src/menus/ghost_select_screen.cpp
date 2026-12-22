@@ -14,6 +14,7 @@
 #include "save_tables.h"
 #include "player_manager.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_race_track.h"
 
 #include <nitro/code32.h>
 
@@ -24,21 +25,10 @@ struct UiSpriteTable;
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-extern RaceTrack* raceTrack;
 
-void updateRace(RaceTrack* p);
-
-void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
-void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSize);
-void raceHudSetGhostChoice(RaceHud* self, u32 ghostChoice);
-void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
-void raceHudShowTop(RaceHud* self);
-void raceHudShowBottom(RaceHud* self);
-void raceHudHideTop(RaceHud* race);
-void raceHudHideBottom(RaceHud* self);
-void raceTrackResetWithHud(RaceTrack* self);
-}
+// REVISIT: kept local (not src/race/update_race.h): this file calls updateRace without its frames argument (the ROM's
+//   call leaves r1 as it is).
+extern "C" void updateRace(RaceTrack* p);
 
 // ---- the unit ----
 

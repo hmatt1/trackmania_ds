@@ -12,10 +12,10 @@
 #include "audio_manager.h"
 #include "menus/text_table.h"
 #include "race_state_machine.h"
+#include "audio_manager_decls.h"
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 #include "menus/save_screen.h"
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020957d4_Rec (a view) here.

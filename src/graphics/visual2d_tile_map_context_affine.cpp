@@ -18,8 +18,7 @@
 #include "visual2d_sprite_context_fast.h"
 #include "visual2d_map.h"
 #include "char_area.h"
-
-extern "C" GraphicsManager* graphicsManagerObject;
+#include "graphics_manager_decls.h"
 
 #include <nitro/code32.h>
 

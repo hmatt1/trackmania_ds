@@ -13,6 +13,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 #include "menus/string_helpers.h"
+#include "io/profile.h"
 extern "C" {
 // The buffer vf3's texts are read into. Not this file's: the link order puts it in src/io/save_tables_load.cpp's .bss
 // (picked there, see that file), between saveTables and cardBackup.
@@ -29,22 +30,6 @@ struct SpriteEntry {
     s32 unk_00;
     SpriteEntry();
 };
-
-extern "C" {
-void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
-u32 profileGetCarSkins(Profile* self);
-s32 profileGetCarSkin(Profile* self, u32 environment);
-void profileSetUnk90(Profile* self, u8 v);
-void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
-void profileSetName(Profile* self, const char* name);
-void profileSetInUse(Profile* self, u8 inUse);
-void profileSetSoundMode(Profile* self, s32 soundMode);
-void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
-void profileSetCamera(Profile* self, u32 environment, s32 cameraChoice);
-void profileSetRumble(Profile* self, u8 rumble);
-void profileSetRightHanded(Profile* self, u8 rightHanded);
-void profileSetLanguage(Profile* self, s32 language);
-}
 
 #include <nitro/code32.h>
 

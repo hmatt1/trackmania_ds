@@ -36,13 +36,9 @@ struct UiSpriteTable;
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
-void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
-s32 profileGetCarSkin(Profile* self, u32 environment);
-u8 isSkinLocked(Progression* self, s32 car, s32 skin);
-}
+#include "matrix_math.h"
+#include "io/profile.h"
+#include "progression.h"
 
 // ---- the unit ----
 

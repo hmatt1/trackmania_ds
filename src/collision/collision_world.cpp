@@ -27,7 +27,6 @@ extern "C" void trimeshCreateGrid(TrimeshPrimitive* self, u32 cellsX, u32 cellsY
 extern "C" ObjectPool spherePrimitivePool;
 extern "C" ObjectPool box3dPrimitivePool;
 extern "C" ObjectPool plane3dPrimitivePool;
-extern "C" ObjectPool trimeshPrimitivePool;
 extern "C" std::vector<u32> candidateTriangles;
 
 

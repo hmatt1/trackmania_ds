@@ -25,6 +25,7 @@
 #include "nns_g3d_glb.h"
 #include "application.h"
 #include "texture_manager.h"
+#include "model_resource.h"
 
 extern "C" int stricmp(const char* a, const char* b);
 
@@ -205,8 +206,6 @@ u32 NNS_G3dAnmObjCalcSizeRequired(const void* pAnm, const NNSG3dResMdl* pMdl);
 void NNS_G3dAnmObjInit(NNSG3dAnmObj* pAnmObj, void* pResAnm, const NNSG3dResMdl* pResMdl, const void* pResTex);
 void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 void NNS_G3dGeBufferOP_N(u32 op, const u32* args, u32 num);
-void modelAcquireTextures(Model* self);
-void modelReleaseTextures(Model* self);
 }
 
 static inline const NNSG3dResName* getNodeName(const NNSG3dResMdl* mdl, int idx) {
@@ -323,6 +322,8 @@ typedef ResourceHandle<AnimTable> AnimHandle;
 // is copied inline. 0x02056f54 is FxVec3's copy constructor (FxVec3::FxVec3(const FxVec3&), symbols.txt), from
 // the math unit src/collision/matrix_math.cpp, so this is that class.
 #include "fx_vec3.h"
+#include "matrix_math.h"
+#include "graphics_manager_decls.h"
 
 // One model of the context (0x80 bytes).
 // EVIDENCE: one model of a Visual3dContext (its own, or each model its PvsData lists): name, render object, the
@@ -663,7 +664,6 @@ RefPtr<Visual3dAnimSet> visual3dGetAnimSet(Visual3d* self);
 //   against the camera (returns 1 without drawing), then sets NNS_G3dGlb's base matrix and scale from the visual and
 //   runs ro's SBC. Was func_01ffd518.
 int drawRenderObj(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL noCull);
-void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dGlbFlushP_TM(void);
@@ -672,7 +672,6 @@ extern MtxFx43 cameraInModelSpace;
 extern MtxFx43 data_027e0b74;
 extern VisualShader* drawingShader;
 }
-extern "C" GraphicsManager* graphicsManagerObject;
 
 // An animation resource's header (frames at +4, the loop flag in +8's bit 0).
 // EVIDENCE: an animation resource's header (numFrame, the loop flag). Was Unk_020738a0_AnmRes.

@@ -18,6 +18,10 @@
 #include "save_tables.h"
 #include "camera_controller.h"
 #include "race_setup.h"
+#include "ov002_camera_manager_decls.h"
+#include "matrix_math.h"
+#include "startup_globals.h"
+#include "io/profile.h"
 // FxVec3 (the game's vector) is read here in ARM: SpringCamera's velocity and lookAt are made zero by its constructor
 // FxVec3(x, y, z), whose copy (0x0211e114) is ARM (src/car/car_physics.h, after this, has the class Thumb otherwise).
 // This file had its own class for SpringCamera's vectors, SpringCameraVec.
@@ -97,27 +101,6 @@ struct StaticCamera : CameraController {
 
 // LocalPlayer (physics at 0xb4). Was Unk_027e0bac_Player, then LocalPlayerView (a view).
 #include "ov002_local_player.h"
-
-extern "C" {
-extern fx32 frameTime;
-extern RaceSetup* raceSetup;
-
-void mtxInterpolate43(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
-void profileSetCamera(void* self, u32 environment, s32 cameraChoice);
-
-void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
-s32 cameraManagerGetCycleKind(CameraManager* self);
-void cameraManagerSetChosenKind(CameraManager* self, s32 kind);
-void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov);
-void cameraManagerHandleSwitchButton(CameraManager* self);
-void cameraManagerAddFixedCamera(CameraManager* self, const NameId<CameraNames>& name, const VecFx32* pos, fx32 fov);
-s32 cameraManagerGetMainKind(CameraManager* self);
-CameraController* cameraManagerGetCamera(CameraManager* self, int kind);
-void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
-void cameraManagerSwitchTo(CameraManager* self, s32 kind, BOOL reset);
-void cameraManagerActivate(CameraManager* self, s32 kind, BOOL instant, fx32 speed);
-void cameraManagerUpdate(CameraManager* self, const CameraTarget* target, const VecFx32* vel, int flag);
-}
 
 #include <nitro/dtcm_begin.h>
 // EVIDENCE: the CameraManager singleton (new/delete in 0x02091efc and 0x02095904; every camera call passes it).
@@ -340,7 +323,7 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
 
     RaceSetup* list = raceSetup;
     SaveTables* tables = saveTables;
-    void* slot = tables->tables[tables->profile * 3].table;
+    Profile* slot = (Profile*)tables->tables[tables->profile * 3].table;
     s32 cam = cameraSwitchCycle[self->cycleIndex];
     if (cam == 1) {
         profileSetCamera(slot, list->environment, 0);

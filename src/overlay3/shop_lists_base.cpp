@@ -18,6 +18,7 @@
 #include "menus/string_helpers.h"
 #include "save_tables.h"
 #include "state_machine.h"
+#include "progression.h"
 
 #define UNK_OV003_02118444_INLINES
 #include <nitro/code32.h>
@@ -31,12 +32,6 @@ struct MenuState;
 #include "menu_state.h"
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
-extern "C" {
-// progression's records by number: a track, a block of an environment, a skin
-TrackShopEntry* getTrackShopEntry(Progression* self, s32 trackIndex);
-BlockShopEntry* getBlockShopEntry(Progression* self, s32 env, s32 i);
-SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex);
-}
 
 // Screen 0x79 (the object 0x02119694, ARM).
 // REVISIT: only the function this unit calls (it stores a and b at 0xe8, 0xec and copies the name to 0xf0).

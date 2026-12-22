@@ -23,6 +23,8 @@
 #include "audio_manager.h"
 #include "sound_effect_names.h"
 #include "menus/on_screen_keyboard.h"
+#include "io/profile.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -40,14 +42,6 @@ struct UiSpriteTable;
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
 #include "menus/string_helpers.h"
-extern "C" {
-extern SoundEffectNames* soundEffectNames;
-
-int findCheat(Progression* self, const char* code);
-void setCheat(Progression* self, int cheat);
-void profileSetName(Profile* self, const char* name);
-void profileSetInUse(Profile* self, u8 inUse);
-}
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/menus/file_name_entry_screen.cpp.
 Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);

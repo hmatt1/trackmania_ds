@@ -20,6 +20,7 @@
 #include "script_loader.h"
 #include "file_system.h"
 #include "ov002_track_piece_catalog.h"
+#include "ov002_track_piece_decls.h"
 
 struct TrackPieceInfo {
     u8 unk_00[0x30];
@@ -99,8 +100,6 @@ struct TrackLoader {
 extern "C" {
 // EVIDENCE: the one TrackLoader (src/core/in_game_mode.cpp makes it). Was data_ov002_0212e778.
 TrackLoader* trackLoader;
-
-void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
 
 void trackLoaderAddPieceFiles(TrackLoader* self, const std::string* dir, s32 pieceId, s32 y,
                          std::vector<TrackFileName>* files);

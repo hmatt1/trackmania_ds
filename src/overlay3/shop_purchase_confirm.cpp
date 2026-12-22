@@ -23,6 +23,7 @@
 #include "save_tables.h"
 #include "state_machine.h"
 #include "background_crossfader.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -44,12 +45,6 @@ struct ShopBlockListScreen {
 #include "menu_state.h"
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
-extern "C" {
-// progression's records by number: a track, a block of an environment, a skin
-TrackShopEntry* getTrackShopEntry(Progression* self, s32 trackIndex);
-BlockShopEntry* getBlockShopEntry(Progression* self, s32 env, s32 i);
-SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex);
-}
 
 // ---- the unit ----
 

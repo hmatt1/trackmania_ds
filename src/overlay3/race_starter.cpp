@@ -20,10 +20,6 @@
 
 struct MenuState;
 #include "menu_state.h"
-extern "C" {
-void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
-void raceSetupShuffleTracks(RaceSetup* self);
-}
 
 // ---- the unit ----
 

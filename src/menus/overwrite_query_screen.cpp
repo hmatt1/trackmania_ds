@@ -33,8 +33,8 @@ struct RaceTrackView {
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
 #include "menus/yes_no_query_screen.h"
+#include "ov002_editor_grid_decls.h"
 extern "C" {
-extern EditorGrid* editorGrid;
 extern RaceTrackView* raceTrack;
 }
 

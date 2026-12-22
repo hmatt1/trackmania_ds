@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <vector>
 #include "ov002_race_track.h"
+#include "ov002_player_manager_decls.h"
 
 #include <nitro/code32.h>
 
@@ -85,21 +86,8 @@ struct PlayerManager {
 };
 
 extern "C" {
-extern PlayerManager* playerManager;
-extern RaceTrack* raceTrack;
-
 MtxFx43* getPlayerCarMatrix(PlayerView* self);
 
-void playerManagerUpdateDistances(PlayerManager* self, PlayerView* player);
-PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag);
-PlayerView* playerManagerAddNetworkPlayer(PlayerManager* self);
-PlayerView* playerManagerAddLocalPlayer(PlayerManager* self);
-PlayerView* playerManagerGetGhost(PlayerManager* self, u32 ghostIndex);
-PlayerView* playerManagerGetLocalPlayer(PlayerManager* self);
-void playerManagerUpdateAll(PlayerManager* self, int frames);
-void playerManagerResetAll(PlayerManager* self);
-void playerManagerStartAll(PlayerManager* self);
-void playerManagerLoadAll(PlayerManager* self);
 bool playerIndexLess(PlayerView* a, PlayerView* b);
 }
 

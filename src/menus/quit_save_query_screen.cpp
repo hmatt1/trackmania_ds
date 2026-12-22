@@ -8,6 +8,7 @@
 #include <nitro/fx/fx.h>
 
 #include "menus/menu_screen.h"
+#include "ov002_editor_ui_decls.h"
 
 #include <nitro/code32.h>
 
@@ -15,10 +16,6 @@
 
 struct EditorUi;
 #include "menus/ui_factory.h"
-extern "C" {
-extern EditorUi* editorUi;
-void editorUiBlinkMeter(EditorUi* self, int frames);
-}
 
 // ---- the unit ----
 

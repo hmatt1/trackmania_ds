@@ -17,6 +17,7 @@
 #include "menus/menu_screen.h"
 #include "state_machine.h"
 #include "ov002_editor_ui.h"
+#include "ov002_editor_ui_decls.h"
 
 #include <nitro/code32.h>
 
@@ -35,10 +36,7 @@ struct TrackPieceView;
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
 extern "C" {
-extern EditorUi* editorUi;
 extern RaceTrackView* raceTrack;
-void editorUiBlinkMeter(EditorUi* self, int frames);
-void editorUiShowHelp(EditorUi* self, int help, int force);
 TrackPieceView* raceTrackGetStart(RaceTrackView* self);
 u32 raceTrackCountStarts(RaceTrackView* self);
 s32 raceTrackCountFinishes(RaceTrackView* self);

@@ -9,9 +9,7 @@
 #include "particle_context.h"
 #include "resource_table_impl.h"
 #include "nns_g3d_glb.h"
-
-extern "C" void modelAcquireTextures(Resource<GraphicsNames>* self);
-extern "C" void modelReleaseTextures(Resource<GraphicsNames>* self);
+#include "model_resource.h"
 
 extern u8 data_027e049c;  // the mirror flag (the frame code's)
 

@@ -17,6 +17,7 @@
 #include "lua_script.h"
 #include "script_loader.h"
 #include "ov002_track_piece_catalog.h"
+#include "ov002_track_piece_catalog_decls.h"
 
 
 static const u8 s_grid_0[1] = { 6 };

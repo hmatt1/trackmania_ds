@@ -7,12 +7,9 @@
 
 #include "ref_counted.h"
 #include "fx_vec3.h"
+#include "startup_globals.h"
 
 #include <nitro/code32.h>
-
-extern "C" {
-extern fx32 frameTime;
-}
 
 // EVIDENCE: a view of Particle (src/graphics/visual_particle.h; polyid at 0x21). Was Unk_ov002_021236e0_Vis.
 struct ParticleView {

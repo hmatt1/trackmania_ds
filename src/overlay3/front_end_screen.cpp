@@ -25,6 +25,7 @@
 #include "audio_manager.h"
 #include "brightness_fade.h"
 #include "background_crossfader.h"
+#include "audio_manager_decls.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -35,10 +36,6 @@
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
 extern "C" {
-// the music (src/sound/audio_manager.cpp): plays a track, fading over the time given.
-void audioManagerPlayMusic(AudioManager* p, s32 track, fx32 fadeSeconds);
-void audioManagerUpdate(AudioManager* p);
-
 void makeLinkIcon(FrontEndScreen* self);
 }
 

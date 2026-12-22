@@ -169,4 +169,10 @@ struct Model : FileResource<GraphicsNames> {
     }
 };
 
+// Its textures' users (src/resources/model_resource.cpp): the first binds them, the last releases them.
+extern "C" {
+void modelReleaseTextures(Resource<GraphicsNames>* self);
+void modelAcquireTextures(Resource<GraphicsNames>* self);
+}
+
 #endif

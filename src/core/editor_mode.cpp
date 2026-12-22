@@ -12,18 +12,13 @@
 #include "graphics_manager.h"
 #include "audio_manager.h"
 #include "heap_control.h"
+#include "audio_manager_decls.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
-
-extern "C" {
-void audioManagerUnloadSounds(AudioManager* self);
-void func_0203d934(AudioManager* self);
-void audioManagerLoadEditorSounds(AudioManager* self);
-}
 
 // ---- the unit ----
 

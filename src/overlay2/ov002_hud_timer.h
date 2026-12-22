@@ -59,4 +59,6 @@ struct HudTimer {
     void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
+#include "ov002_hud_timer_decls.h"
+
 #endif

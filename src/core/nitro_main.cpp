@@ -63,6 +63,8 @@ struct UiFactory {
     UiFactory();
 };
 #include "menus/ui_factory.h"
+#include "rumble_pak.h"
+#include "graphics_manager_decls.h"
 
 struct SoundSystem {
     virtual ~SoundSystem();
@@ -186,11 +188,8 @@ WirelessLayer* getWirelessLayer();
 // Other objects' singletons and globals (all in .bss gaps but rumblePakInstance, polledTaskList). buildNameObject,
 // graphicsManagerObject, soundSystemObject and worldSoundsObject: see their definitions.
 extern BuildName* buildNameObject;
-extern "C" GraphicsManager* graphicsManagerObject;
 extern PadTouchInput* padTouchInput;
 extern CardBackup* cardBackupObject;
-extern "C" RumblePak* rumblePakInstance;
-extern "C" PolledTaskList* polledTaskList;
 extern SoundSystem* soundSystemObject;
 extern WorldSounds* worldSoundsObject;
 

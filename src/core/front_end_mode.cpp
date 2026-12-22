@@ -21,6 +21,8 @@
 #include "menus/text_table.h"
 #include "heap_control.h"
 #include "background_crossfader.h"
+#include "race_setup_decls.h"
+#include "audio_manager_decls.h"
 
 #include <nitro/code32.h>
 
@@ -29,7 +31,6 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct RaceSetup;
-extern "C" RaceSetup* raceSetup;
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_02093194_Rec (a view) here.
 
@@ -52,14 +53,6 @@ struct MenuState {
 #include "menu_state.h"
 extern "C" {
 extern VehicleAndTrackNames* vehicleAndTrackNames;
-
-void audioManagerSetSoundsOn(AudioManager* self, u8 enable, fx32 fadeSeconds);
-void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
-void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
-void audioManagerUnloadSounds(AudioManager* self);
-void audioManagerLoadMenuSounds(AudioManager* self);
-void func_0203d938(AudioManager* self);
-void raceSetupReset(RaceSetup* self);
 }
 
 // ---- the unit ----

@@ -19,6 +19,12 @@
 #include "recording_manager.h"
 #include "sound_effect_names.h"
 #include "vehicle_config.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_player_car.h"
+#include "ov002_player_decls.h"
+#include "ov002_gearbox.h"
+#include "pad_input.h"
 
 #include <nitro/code32.h>
 
@@ -49,24 +55,6 @@ struct PadInput {
     u8 unk_00[4];
     PlayerInput controls;  // See src/core/pad_input.cpp (PadInput's throttle, brake, steer, gear, unk_0C). Was unk_04.
 };
-
-extern "C" {
-extern SoundEffectNames* soundEffectNames;
-extern VehicleConfig* vehicleConfig;
-extern RecordingManager* recordingManager;
-extern RaceTrack* raceTrack;
-extern CarAudio* carAudio;
-extern PadInput* padInput;
-extern void* cameraManager;
-
-MtxFx43* getPlayerCarMatrix(Player* self);
-void func_ov002_0210c26c(PlayerCar* car, int unused);
-void playerCarResetParticles(PlayerCar* car);
-void carAudioSetRpmFromSpeed(CarAudio* self, int rpmFromSpeed);
-void gearboxSetGear(Gearbox* self, s32 gear);
-void cameraManagerSetSwitchEnabled(void* self, int allow);
-void cameraManagerSwitchTo(void* self, s32 kind, BOOL reset);
-}
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {
     if (soundEffectNames == 0) {
@@ -150,7 +138,7 @@ void LocalPlayer::placeAtStart() {
         }
     }
     if (loopCamera) {
-        void* cameraManager_ = cameraManager;
+        CameraManager* cameraManager_ = cameraManager;
         cameraManagerSetSwitchEnabled(cameraManager_, 1);
         cameraManagerSwitchTo(cameraManager_, savedCameraKind, 0);
         loopCamera = 0;

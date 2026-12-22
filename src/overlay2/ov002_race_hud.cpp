@@ -176,22 +176,12 @@ struct HudBacking : ParticleSystem {
 
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
+#include "ov002_race_hud_decls.h"
+#include "ov002_hud_timer_decls.h"
+#include "ov002_spray_emitter.h"
+#include "progression.h"
 extern "C" {
-extern RaceTrack* raceTrack;
 extern Progression* progression;
-
-void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
-void getPlatformMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
-Ptr<Menu> raceHudGetTopTree(struct RaceHud* race);
-FxVec2 hudTimerGetSize(int small);
-void hudTimerStop(HudTimer* self);
-void hudTimerStart(HudTimer* self);
-void hudTimerSetCountDown(HudTimer* self);
-void hudTimerSetCountUp(HudTimer* self);
-void hudTimerBlink(HudTimer* self, int blinkFrames);
-void hudTimerReset(HudTimer* self);
-void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
-
 }
 
 void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
@@ -305,40 +295,8 @@ static FxVec2 raceHudSoloTrackNamePos(FX32_CONST(128), FX32_CONST(35));
 static FxVec2 raceHudTrackNamePos(FX32_CONST(60), FX32_CONST(36));
 
 // Defined after the statics above: the order of the .bss items follows (0x0212e5c0 first).
-extern "C" RaceHud* raceHud;
 // EVIDENCE: the one RaceHud (src/core/in_game_mode.cpp news and deletes it with the race). Was data_ov002_0212e5c0.
 RaceHud* raceHud;
-
-extern "C" {
-void raceHudShowCountdownBacking(RaceHud* self, u8 showCountdown);
-void getTrackName(char* buf, u32 size);
-void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSize);
-void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
-void getNextTargetTime(s32 bronze, s32 silver, s32 gold, s32 best, s32* out, s32* idx);
-void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
-void raceHudSetupTargets(RaceHud* self);
-void raceHudSetGhostChoice(RaceHud* self, s32 ghostChoice);
-void raceHudHideBottom(RaceHud* self);
-void raceHudShowBottom(RaceHud* self);
-void raceHudHideTop(RaceHud* race);
-void raceHudShowTop(RaceHud* self);
-void raceHudUpdateLetterbox(RaceHud* self);
-void raceHudUpdateNetIcon(RaceHud* self);
-void raceHudReset(RaceHud* self);
-void raceHudUpdate(RaceHud* self, int frames);
-void raceHudCreateBacking(RaceHud* self);
-void raceHudUpdateTrackName(RaceHud* self);
-void raceHudCreateTrackName(RaceHud* self, fx32 x, fx32 y);
-void raceHudShowRetries(RaceHud* self);
-void raceHudShowClock(RaceHud* self);
-void raceHudUpdateBest(RaceHud* self);
-void raceHudOnFinish(RaceHud* self);
-void raceHudShowSplitHotSeat(RaceHud* self, u32 sel);
-void raceHudShowSplitGhost(RaceHud* self, u32 sel);
-void raceHudOnCheckpoint(RaceHud* self, u32 checkpointNumber);
-void raceHudRestart(RaceHud* self, u8 withCountdown);
-void raceHudLoadPalette(RaceHud* self);
-}
 
 RaceHud::RaceHud()
     : lapsShown(0), countdownShown(1), splitFrames(0), splitShown(0), clockShown(1), showTrackName(1), bottomScrollX(0), bottomScrollY(0), topStripHideFrames(0),
@@ -1072,7 +1030,7 @@ void raceHudSetupTargets(RaceHud* self) {
     if (mode == 8) {
         self->retriesPanel.reset();
         self->retriesPanel.setBest(rec->getPlatformBestRetries(mode, diff, track));
-        s32 gold, silver, bronze;
+        u32 gold, silver, bronze;
         getPlatformMedalTargets(progression_, &gold, &silver, &bronze, mode, diff, track);
         self->retriesPanel.setTarget(gold);
         return;

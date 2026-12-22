@@ -20,15 +20,13 @@
 #include "trigger.h"
 #include "trigger_plane.h"
 #include "camera_trigger_part.h"
+#include "ov002_trigger_list.h"
 
 #include <nitro/code32.h>
 
 struct TriggerList;
-extern "C" TriggerList* triggerList;
 
 #include "track_object_handler.h"
-
-extern "C" void triggerListAdd(TriggerList* self, Trigger* trigger);
 
 // REVISIT: a class template's static member stands for the guarded pool (its __sinit tests data_020ffca0); what
 // the original's template was is not known. Its name is written in the initializer: the ROM's pool has "gaTrigger"

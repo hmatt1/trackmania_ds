@@ -32,9 +32,6 @@ struct UiSpriteTable;
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-extern SoundEffectNames* soundEffectNames;
-}
 
 // ---- the unit ----
 

@@ -12,8 +12,7 @@
 #include "graphics_manager.h"
 #include "resource_table_impl.h"
 #include "visual2d_tile_map_context.h"
-
-extern "C" GraphicsManager* graphicsManagerObject;
+#include "graphics_manager_decls.h"
 
 #include <nitro/code32.h>
 

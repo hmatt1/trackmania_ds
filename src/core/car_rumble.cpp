@@ -17,17 +17,6 @@ extern "C" {
 CarRumble* carRumble;
 }
 
-extern "C" {
-void carRumbleApplyOption(CarRumble* self);
-void carRumbleDisable(CarRumble* self);
-void carRumbleOnImpact(CarRumble* self, s32 strength);
-void carRumbleStop(CarRumble* self);
-void carRumbleShake(CarRumble* self, s32 strength, u8 rumbleStrip, u8 braking, u8 skidding);
-void carRumbleOnSkid(CarRumble* self, s32 strength);
-void carRumbleOnBrake(CarRumble* self, s32 strength);
-void carRumbleOnRumbleStrip(CarRumble* self, s32 strength);
-}
-
 #include <nitro/code32.h>
 
 CarRumble::CarRumble() {

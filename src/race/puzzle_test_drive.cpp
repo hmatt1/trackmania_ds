@@ -19,6 +19,11 @@
 #include "ov002_editor_grid.h"
 #include "ov002_car_audio.h"
 #include "ov002_editor_ui.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_editor_grid_decls.h"
+#include "ov002_editor_ui_decls.h"
+#include "update_race.h"
 
 #include <nitro/code32.h>
 
@@ -26,22 +31,6 @@
 #include "overlay2/ov002_editor_test_drive.h"
 
 // ---- what the unit uses from elsewhere ----
-
-extern "C" {
-extern RecordingManager* recordingManager;
-extern RaceTrack* raceTrack;
-extern CarAudio* carAudio;
-extern EditorGrid* editorGrid;
-extern EditorUi* editorUi;
-extern void* cameraManager;
-
-void updateRace(RaceTrack* self, int frames);
-void raceHudHideBottom(RaceHud* self);
-void raceHudHideTop(RaceHud* race);
-void cameraManagerSetSwitchEnabled(void* self, int allow);
-void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
-void carAudioFadeOut(CarAudio* self, int frames);
-}
 
 static inline CarAudio* carAudioGetInstance() {
     if (carAudio == 0) {
@@ -135,7 +124,7 @@ void PuzzleTestDrive::update(int frames) {
             localPlayer->vf6();
             localPlayer->setFinishTime(race->raceTime);
             finishHandled = 1;
-            void* cameraManager_ = cameraManager;
+            CameraManager* cameraManager_ = cameraManager;
             cameraManagerSetSwitchEnabled(cameraManager_, 0);
             cameraManagerSwitchTo(cameraManager_, 4, 0);
             carAudioFadeOut(carAudioGetInstance(), 0x1e);

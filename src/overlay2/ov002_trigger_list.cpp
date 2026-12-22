@@ -22,6 +22,10 @@
 // A trigger (main's Trigger). Was Unk_ov002_0212e518_T (a view). Before code32.h: its inline destructor is in a
 // code32.h/codereset.h block, which would leave the rest of this file Thumb.
 #include "trigger.h"
+#include "ov002_race_track.h"
+#include "ov002_trigger_list.h"
+#include "ov002_track_object_setup.h"
+#include "object_pool.h"
 
 #include <nitro/code32.h>
 
@@ -69,12 +73,7 @@ struct TrackObjectSetup {
 };
 
 extern "C" {
-extern TrackObjectSetup* trackObjectSetup;
-extern RaceTrack* raceTrack;
-
-void poolRelease(ObjectPool* pool);
 MtxFx43* getPlayerCarMatrix(PlayerVelocityView* self);
-s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 }
 
 // ---- the list ----
@@ -321,13 +320,6 @@ struct TriggerList : MovableObjectList {
 extern "C" {
 // EVIDENCE: the one TriggerList (made and deleted in src/core/in_game_mode.cpp). Was data_ov002_0212e518.
 TriggerList* triggerList;
-
-void triggerListClear(TriggerList* self);
-void triggerListReset(TriggerList* self);
-void triggerListUpdate(TriggerList* self);
-void triggerListResetPoint(TriggerList* self, s32 playerIndex, VecFx32* pos);
-Trigger* triggerListFind(TriggerList* self, const char* name);
-void triggerListAdd(TriggerList* self, Trigger* trigger);
 }
 
 TriggerList::TriggerList() : testCameraTriggers(0), unk_48(0), unk_4C(0), showDebug(0) {

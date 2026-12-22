@@ -13,6 +13,8 @@
 
 #include "player_manager.h"
 #include "player_car_list.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_player_car.h"
 
 #include <nitro/code32.h>
 
@@ -24,14 +26,6 @@ struct PlayerCar {
     virtual ~PlayerCar();
     u8 unk_04[0x2e4 - 4];
 };
-
-extern "C" {
-extern void* cameraManager;
-
-s32 cameraManagerGetMainKind(void* self);
-void playerCarSetLod(PlayerCar* car, int lod, int force);
-void playerCarUpdate(PlayerCar* car);
-}
 
 // ---- the unit ----
 
@@ -70,7 +64,7 @@ PlayerCar* PlayerCarList::createCar(int player, int name, int variant) {
 }
 
 void PlayerCarList::update() {
-    void* cameras;
+    CameraManager* cameras;
     PlayerManager* players;
     BOOL carMounted;
     u32 localIndex;
@@ -105,7 +99,7 @@ void PlayerCarList::update() {
 }
 
 void PlayerCarList::updateLods() {
-    void* cameras;
+    CameraManager* cameras;
     PlayerManager* players;
     BOOL carMounted;
     u32 localIndex;

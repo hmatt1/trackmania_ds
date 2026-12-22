@@ -28,15 +28,9 @@ struct UiSpriteTable;
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-extern RaceTrack* raceTrack;
-extern EditorGrid* editorGrid;
-extern EditorUi* editorUi;
-
-TrackPiece* editorGridFindStart(EditorGrid* p);
-BOOL trackPieceIsMultilap(TrackPiece* elem);
-void editorUiBlinkMeter(EditorUi* self, int frames);  // as src/menus/track_check_screen.cpp calls it
-}
+#include "ov002_editor_grid_decls.h"
+#include "ov002_editor_ui_decls.h"
+#include "ov002_track_piece_decls.h"
 
 // ---- the unit ----
 

@@ -8,8 +8,8 @@
 #include <nitro/mi/memory.h>
 
 #include "camera_controller.h"
+#include "startup_globals.h"
 
-extern fx32 frameTime;
 
 #include <nitro/code32.h>
 

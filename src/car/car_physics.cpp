@@ -20,6 +20,8 @@
 #include "vehicle_config.h"
 #include "car_rumble.h"
 #include "ov002_camera_manager.h"
+#include "ov002_camera_manager_decls.h"
+#include "startup_globals.h"
 
 // The collision world's interface (src/collision/collision_world.h); only its slot 10 is called here.
 struct CollisionWorldBase {
@@ -51,7 +53,6 @@ static inline fx32 reset_div(fx32 numer, fx32 denom) {
     return denom == 0 ? 0 : FX_Div(numer, denom);
 }
 
-extern "C" s32 framesPerSecond;
 
 // .data 0x020e1e68 (0x333): the cap of the wheels' turn that 0x020a25a8 gives overlay 2's object.
 // EVIDENCE: the same cap (+-0x333) on the turn CarPhysics gives playerCar->wheelStep (speed * 0x44 / the front wheel's
@@ -75,15 +76,6 @@ static inline int updateWheels_radToIdx(fx32 rad) {
 
 extern VehicleConfig* vehicleConfig;
 
-extern "C" {
-extern CarRumble* carRumble;
-extern SoundEffectNames* soundEffectNames;
-extern CameraManager* cameraManager;
-void carRumbleOnImpact(CarRumble* self, s32 strength);
-void carRumbleStop(CarRumble* self);
-void carRumbleOnBrake(CarRumble* self, s32 strength);
-void carRumbleOnRumbleStrip(CarRumble* self, s32 strength);
-}
 #include "audio_manager.h"
 
 static inline CarRumble* getCarRumbleInstance() {
@@ -468,7 +460,6 @@ void CarPhysics::applyFrictionAndGravity() {
     velocityZ += FX_Mul(g.z, 0x44);
 }
 
-extern "C" fx32 frameTime;  // the frame time
 
 // 0x020a3fe4, OK (step 5 of update): steering and the move. On the ground, the steering spins the body about
 // row 1 (by the speed forwardSpeed and a factor going from the slow to the fast steering of the surface numbers as the

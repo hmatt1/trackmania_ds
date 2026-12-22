@@ -19,6 +19,7 @@
 #include "save_tables.h"
 #include "application.h"
 #include "race_setup.h"
+#include "io/profile.h"
 
 #include <nitro/code32.h>
 
@@ -26,17 +27,15 @@
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020942c0_Rec (a view) here.
 
-extern "C" {
-int isLocked(Progression* self, int mode, s32 difficulty, u8 challenge, s32 environment);
-s32 profileGetCarSkin(Profile* self, s32 environment);
-}
+// REVISIT: kept local (not src/io/progression.h): as the owner's s32 challenge, the call loses the ROM's zero-extension
+//   of the u8 (raceSetupHasShuffledTrackLeft 4 bytes shorter).
+extern "C" int isLocked(Progression* self, int mode, s32 difficulty, u8 challenge, s32 environment);
 
 // ---- RaceSetup ----
 
 // RaceSetupPlayer and RaceSetup are src/race/race_setup.h's.
 
 // EVIDENCE: the one RaceSetup. Was data_020ffc58.
-extern "C" RaceSetup* raceSetup;
 RaceSetup* raceSetup;
 
 // REVISIT: a stand-in nothing uses (the link leaves it out): it puts the tables' strings in the string pool in the
@@ -53,12 +52,6 @@ static const char* s_tbl_020e14b4[3] = {"stadium", "desert", "rally"};
 static const char* s_tbl_020e14a8[3] = {"sta", "des", "ral"};
 static const char* s_tbl_020e14c0[5] = {"none", "bronze", "silver", "gold", "author"};
 static const char* s_tbl_020e14d4[7] = {"practice", "easy", "medium", "hard", "extreme", "bonus", "custom"};
-
-extern "C" {
-void raceSetupShuffleTracks(RaceSetup* self);
-void raceSetupReset(RaceSetup* self);
-void raceSetupAddPlayer(RaceSetup* self, s32 kind, s32 environment, s32 carModel, s32 ghostIndex);
-}
 
 static inline Profile* rec() {
     SaveTables* saveTables_ = saveTables;
@@ -148,8 +141,6 @@ extern "C" const char* raceSetupGetMedalName(RaceSetup* self, s32 medal) {
 extern "C" const char* getEnvironmentShortNameOf(s32 environment) {
     return s_tbl_020e14a8[environment];
 }
-
-extern "C" void raceSetupReadTrackInfo(RaceSetup* self, const char* path, s32* env, s32* tod, s32* lap, s32* time);
 
 // EVIDENCE: sets the race up for a mode: trackNumber, difficulty, environment, timeOfDay (3: read from
 //   the track's "Track" table), then the local player and, by mode, three ghosts. Callers: the solo menus

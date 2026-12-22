@@ -20,6 +20,14 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "sound_effect_names.h"
 #include "car_rumble.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_player_manager_decls.h"
+#include "ov002_hud_timer_decls.h"
+#include "ov002_track_piece_catalog_decls.h"
+#include "ov002_track_piece_decls.h"
+#include "audio_manager_decls.h"
 
 #include <nitro/code32.h>
 
@@ -111,14 +119,7 @@ struct TrackScene {
 struct GraphicsManagerBase;
 
 extern "C" {
-extern RaceTrack* raceTrack;
-extern void* trackPieceCatalog;
 extern void* triggerList;
-extern CarAudio* carAudio;
-extern void* cameraManager;
-extern TrackScene* trackScene;
-extern SoundEffectNames* soundEffectNames;
-extern CarRumble* carRumble;
 
 // The object's .bss has these at 0x020e54c0, 0x020e54c4, 0x020e54c8. The compiler's order for them depends on
 // every name the file declares (not only on this order); with the headers included above, this order gives it.
@@ -138,32 +139,9 @@ static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
     return (TrackPieceInfoView*)((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
 extern "C" {
-s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* elem);
-void trackSceneSetStartPoint(TrackScene* p, VecFx32* startPos, VecFx32* startDir);
-void hudTimerStart(void* self);
-void hudTimerSetCountUp(void* self);
-void hudTimerReset(void* self);
-void playerManagerStartAll(PlayerManager* self);
-void playerManagerResetAll(PlayerManager* self);
 void localPlayerPassCheckpoint(PlayerView* self, int pieceIndex, int checkpointNumber);
-TrackPiece* raceTrackGetStart(RaceTrack* self);
-void raceTrackMakeFinishLines(RaceTrack* self);
-void raceTrackMakeCheckpoints(RaceTrack* self);
-BOOL trackPieceIsMultilap(TrackPiece* elem);
-void raceHudOnFinish(RaceHud* self);
 TriggerView* triggerListFind(void* self, const char* str);
-void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
-void raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, int unused, int cell);
-void raceHudRestart(RaceHud* self, u8 withCountdown);
-void cameraManagerSetSwitchEnabled(void* self, int allow);
-int cameraManagerGetCycleKind(void* self);
-void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 void triggerListClear(void* self);
-void raceHudShowTop(RaceHud* self);
-void raceHudShowBottom(RaceHud* self);
-void carAudioFadeIn(CarAudio* self, int frames);
-void audioManagerFadeIn(AudioManager* p, void* a, int b);
-void carRumbleApplyOption(CarRumble* self);
 }
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {
@@ -266,7 +244,7 @@ void RaceState::restart(BOOL toStart) {
     }
     if (raceSetup_->mode != 6 && raceSetup_->mode != 7) {
         cameraManagerSetSwitchEnabled(cameraManager, 1);
-        void* camera = cameraManager;
+        CameraManager* camera = cameraManager;
         cameraManagerSwitchTo(camera, cameraManagerGetCycleKind(camera), 1);
     }
     TrackPiece* elem = 0;
@@ -433,7 +411,7 @@ void RaceState::onCheckpoint(int pieceIndex, int checkpointNumber) {
 void RaceState::updateCountdown() {
     RaceHud* raceHud_ = raceHud;
     if (!raceHud_->clockRunning) {
-        hudTimerStart(raceHud_->unk_128);
+        hudTimerStart((HudTimer*)raceHud_->unk_128);
     }
     s32 raceTime = raceHud_->raceTime;
     Visual3dRef ref(trackScene->startModel);
@@ -477,9 +455,9 @@ void RaceState::updateCountdown() {
             ref.ptr->shader->lampAlpha2 = 13;
         }
         countdownRunning = 0;
-        hudTimerSetCountUp(raceHud_->unk_128);
-        hudTimerReset(raceHud_->unk_128);
-        hudTimerStart(raceHud_->unk_128);
+        hudTimerSetCountUp((HudTimer*)raceHud_->unk_128);
+        hudTimerReset((HudTimer*)raceHud_->unk_128);
+        hudTimerStart((HudTimer*)raceHud_->unk_128);
         playerManagerStartAll(playerManager);
         SaveTables* saveTables_ = saveTables;
         ((ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table)->countChallenge(raceSetup->mode);

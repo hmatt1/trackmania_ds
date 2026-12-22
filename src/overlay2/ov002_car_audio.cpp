@@ -28,6 +28,7 @@
 #include "script_loader.h"
 #include "sound_effect_names.h"
 #include "vehicle_config.h"
+#include "ov002_car_audio_decls.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -93,8 +94,6 @@ struct CarAudioVehicleView {
 
 extern "C" {
 extern WorldSoundsBase* worldSounds;
-extern SoundEffectNames* soundEffectNames;
-extern VehicleConfig* vehicleConfig;
 extern PlayerManagerView* playerManager;
 
 PlayerView* playerManagerGetLocalPlayer(PlayerManagerView* self);
@@ -151,22 +150,10 @@ typedef CarAudioVoice Voice;
 
 extern "C" {
 void carAudioUpdateDoppler(Self* self, Car* car);
-void carAudioStopAll(Self* self);
-void carAudioFadeOut(Self* self, int frames);
-void carAudioFadeIn(Self* self, int frames);
-void carAudioPlayHorn(Self* self);
-void carAudioPlayBoundsHit(Self* self);
-void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* offset, fx32 speed, fx32 dot);
 void carAudioPlay(Self* self, const VecFx32* pos, Voice* voice, u8 loop);
 void carAudioUpdateCar(Self* self, u32 carIndex);
 void carAudioUpdateEngine(Self* self, PlayerView* player, EngineSound* engine);
 void carAudioUpdateRpm(Self* self, PlayerView* player, BOOL own, Car* car);
-void carAudioUpdateSkids(Self* self, BOOL sliding, BOOL onTarmac, BOOL offTarmac);
-void carAudioSetRpmFromSpeed(Self* self, u8 rpmFromSpeed);
-void carAudioReset(Self* self);
-void carAudioUpdate(Self* self, const MtxFx43* mtx);
-void carAudioUnload(Self* self);
-void carAudioLoad(Self* self);
 void carAudioLoadParams(Self* self, EngineSound* engine, VehicleNameId* name);
 s32 carAudioScaleRpm(fx32 rpm, s32 maxRpm);
 }

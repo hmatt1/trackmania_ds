@@ -17,4 +17,9 @@ struct LayerList {
     void add(Layer* layer);     // EVIDENCE: push_back (Layer's constructor). Was func_020583c8.
 };
 
+// the one LayerList (made on first use by the layers' constructor)
+extern "C" {
+extern LayerList* layerList;
+}
+
 #endif

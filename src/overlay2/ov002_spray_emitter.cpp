@@ -13,11 +13,13 @@
 #include "ref_counted.h"
 #include "name_table.h"
 #include "visual.h"
+#include "ov002_spray_emitter.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
 
+// REVISIT: kept local (not src/graphics/visual_particle.h): this file has its own partial VisualParticle and Particle.
 extern "C" ObjectPool particlePool;
 
 // A particle (0x22 bytes), matching src/graphics/visual_particle.h's Particle with its default constructor.
@@ -76,11 +78,6 @@ struct SprayEmitter : ParticleSystem {
     SprayEmitter();
     virtual void update(u32 frame) {}
 };
-
-extern "C" {
-void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
-void sprayEmitterReset(SprayEmitter* self);
-}
 
 // REVISIT: dead-stripped in the ROM (SprayEmitter is never constructed), kept here so the TU emits the
 // std::vector<Particle> template copies (0x0210af88..0x0210b578) and "particles/spray" in the string pool

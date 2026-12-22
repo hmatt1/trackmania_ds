@@ -49,13 +49,10 @@ void MTX_Identity43_(MtxFx43* pDst);
 #include "hud_messages.h"
 
 extern "C" {
-
 void networkPlayerReceiveState(PlayerView* self, void* pos);
 CameraTarget* getPlayerCarMatrix(PlayerView* self);
 void networkPlayerUpdate(PlayerView* self, u32 unused);
 void networkPlayerPark(PlayerView* self);
-void raceSetupSetPlayerCar(RaceSetup* self, u32 playerIndex, s32 environment, u32 carModel);
-void raceSetupAddPlayer(RaceSetup* self, int kind, u32 environment, u32 carModel, int ghostIndex);
 }
 
 // Message 4: one player's state.

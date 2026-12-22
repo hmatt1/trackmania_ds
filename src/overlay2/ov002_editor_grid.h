@@ -36,4 +36,6 @@ struct EditorGrid {
     ~EditorGrid();
 };
 
+#include "ov002_editor_grid_decls.h"
+
 #endif

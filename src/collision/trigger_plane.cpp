@@ -12,8 +12,7 @@
 
 #include "trigger_plane.h"
 #include "debug_draw.h"
-
-extern "C" BOOL mtxInvert43(MtxFx43* m);
+#include "matrix_math.h"
 
 #include <nitro/code32.h>
 

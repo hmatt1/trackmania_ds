@@ -29,6 +29,15 @@
 #include "race_setup.h"
 #include "player_car_list.h"
 #include "ov002_camera_manager.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_trigger_list.h"
+#include "ov002_track_piece_catalog_decls.h"
+#include "ov002_track_loader.h"
+#include "ov002_track_object_setup.h"
+#include "ov002_particle_manager.h"
+#include "pad_input.h"
+#include "audio_manager_decls.h"
 
 #include <nitro/code32.h>
 
@@ -36,7 +45,6 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" RaceSetup* raceSetup;
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_02092458_Rec (a view) here.
 
@@ -119,44 +127,7 @@ struct GhostPlayerView : Player {
 #include "ov002_gearbox.h"
 
 extern "C" {
-extern RaceTrack* raceTrack;
-extern TriggerList* triggerList;
-extern ParticleManager* particleManager;
-extern TrackPieceCatalog* trackPieceCatalog;
-extern TrackLoader* trackLoader;
-extern VehicleConfig* vehicleConfig;
-extern RecordingManager* recordingManager;
-extern CarRumble* carRumble;
-extern PadInput* padInput;
-extern PlayerCarList* playerCarList;
-extern CameraManager* cameraManager;
-extern TrackObjectSetup* trackObjectSetup;
-extern TrackScene* trackScene;
-
-void audioManagerSetSoundsOn(AudioManager* self, u8 enable, fx32 fadeSeconds);
-void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
-void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
-void audioManagerUnloadSounds(AudioManager* self);
-void audioManagerLoadRaceSounds(AudioManager* self, s32 env, s32 horn, s32 soundMode);
-void func_0203d930(AudioManager* self);
-void raceSetupNextShuffledTrack(RaceSetup* self);
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
-void raceSetupReset(RaceSetup* self);
-void padInputSetKeys(PadInput* self, int keyScheme, int swapHands);
-void padInputReset(PadInput* self);
-void carRumbleDisable(CarRumble* self);
-void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer);
-void raceTrackResetToStart(RaceTrack* self);
-void raceTrackLoad(RaceTrack* self);
-void raceHudLoadPalette(RaceHud* self);
-void func_ov002_0211e7ac(TrackObjectSetup* self);
-GhostPlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag);
-GhostPlayerView* playerManagerAddNetworkPlayer(PlayerManager* self);
-GhostPlayerView* playerManagerAddLocalPlayer(PlayerManager* self);
 void playerManagerLoadAll(PlayerManager* self);
-void trackSceneUnload(TrackScene* p);
-void trackSceneLoad(TrackScene* p);
-void func_ov002_02122338(TrackScene* p);
 }
 static inline void clearPieces(TrackPieceCatalog* self) {
     self->clearPieces();
@@ -278,21 +249,21 @@ void InGameMode::enter() {
         RaceSetupPlayer& playerSetup = list->players.at(i);
         switch (playerSetup.kind) {
         case 0: {
-            GhostPlayerView* player = playerManagerAddLocalPlayer(players);
+            GhostPlayerView* player = (GhostPlayerView*)playerManagerAddLocalPlayer(players);
             player->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, playerSetup.environment)), playerSetup.carModel);
             player->func_ov002_02110d34("");
             last = playerSetup.carModel;
             break;
         }
         case 1: {
-            GhostPlayerView* player = playerManagerAddGhost(players, playerSetup.ghostIndex == -1 ? TRUE : FALSE);
+            GhostPlayerView* player = (GhostPlayerView*)playerManagerAddGhost(players, playerSetup.ghostIndex == -1 ? TRUE : FALSE);
             player->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, playerSetup.environment)), playerSetup.carModel);
             player->func_ov002_02110d34("");
             player->ghostIndex = playerSetup.ghostIndex;
             break;
         }
         case 2: {
-            GhostPlayerView* player = playerManagerAddNetworkPlayer(players);
+            GhostPlayerView* player = (GhostPlayerView*)playerManagerAddNetworkPlayer(players);
             player->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, playerSetup.environment)), playerSetup.carModel);
             player->func_ov002_02110d34("");
             break;

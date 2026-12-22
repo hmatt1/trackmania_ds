@@ -10,13 +10,13 @@
 #include <nitro.h>
 #include <nitro/mb.h>
 #include <string.h>
+#include "game_allocator.h"
 
 #include <nitro/code32.h>
 #include <new>
 #include <nitro/codereset.h>
 
 #include "menus/string_helpers.h"
-extern "C" OSHeapHandle mainHeap;
 
 #include "wireless_layer.h"
 

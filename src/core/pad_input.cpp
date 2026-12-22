@@ -3,12 +3,13 @@
 // PadInput (padInput, made and deleted in src/core/in_game_mode.cpp): seven words it fills from a table of two
 // modes (padInputSetKeys) and three bytes it sets from them each frame through inputDevice's isHeld (padInputUpdate,
 // called from ITCM). The eight empty functions before it are called only from overlay 2; their parameters are not
-// known. The functions come in the reverse of their order here. Names still in placeholder form (an address, a vtable
+// known (src/core/pad_input.h gives the caller's). The functions come in the reverse of their order here. Names still in placeholder form (an address, a vtable
 // slot or an offset) say nothing about what a thing is for.
 // DTCM .bss 0x027e0ba4: padInput itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
 #include <nitro/types.h>
 
 #include "input.h"
+#include "pad_input.h"
 
 // EVIDENCE: the race's pad input: once a frame (padInputUpdate, from the frame code) it turns the keys held into a
 //   throttle, brake and steer value, which LocalPlayer::applyControls copies (its PlayerInput) into the car's
@@ -46,20 +47,6 @@ struct PadInput {
 // EVIDENCE: the one PadInput. Was data_027e0ba4.
 PadInput* padInput;
 #include <nitro/dtcm_end.h>
-
-extern "C" {
-void func_020a7318(void);
-void func_020a731c(void);
-void func_020a7320(void);
-void func_020a7324(void);
-void func_020a7328(void);
-void func_020a732c(void);
-void func_020a7330(void);
-void func_020a7334(void);
-void padInputSetKeys(PadInput* self, int keyScheme, int swapHands);
-void padInputUpdate(PadInput* self);
-void padInputReset(PadInput* self);
-}
 
 #include <nitro/code32.h>
 
@@ -134,11 +121,11 @@ void padInputSetKeys(PadInput* self, int keyScheme, int swapHands) {
     }
 }
 
-void func_020a7334(void) {}
-void func_020a7330(void) {}
-void func_020a732c(void) {}
-void func_020a7328(void) {}
-void func_020a7324(void) {}
-void func_020a7320(void) {}
-void func_020a731c(void) {}
-void func_020a7318(void) {}
+void func_020a7334(PlaneTriggerPart* p, Trigger* base, const char* name, const MtxFx43* m) {}
+void func_020a7330(PlaneTriggerPart* p, int i) {}
+void func_020a732c(PlaneTriggerPart* p, int i) {}
+void func_020a7328(PlaneTriggerPart* p, int i) {}
+void func_020a7324(PlaneTriggerPart* p) {}
+void func_020a7320(PlaneTriggerPart* p, const MtxFx43* m) {}
+void func_020a731c(PlaneTriggerPart* p, const VecFx32* v) {}
+void func_020a7318(PlaneTriggerPart* p, const MtxFx43* m) {}

@@ -25,10 +25,7 @@
 
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-void hudTimerResetCells(HudTimer* self);
-void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
-}
+#include "ov002_hud_timer_decls.h"
 
 // ---- the unit ----
 

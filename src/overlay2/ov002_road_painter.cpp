@@ -10,6 +10,10 @@
 #include <nitro.h>
 
 #include "ov002_track_piece.h"
+#include "ov002_editor_grid_decls.h"
+#include "race_setup_decls.h"
+#include "ov002_track_piece_decls.h"
+#include "ov002_road_painter.h"
 
 #include <nitro/code32.h>
 
@@ -29,19 +33,6 @@ struct RaceSetup {
     u8 unk_00[0x20];
     s32 environment;  // environment See src/race/race_setup.cpp. Was unk_20.
 };
-
-extern "C" {
-extern EditorGrid* editorGrid;
-extern RaceSetup* raceSetup;
-
-u16 editorGridNewUndoGroup(EditorGrid* self);
-TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece);
-BOOL editorGridRemovePiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
-EditorUndoEntry* editorGridAddPiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo,
-                                              u16 groupId);
-TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
-void trackPieceRotate(TrackPiece* piece, int dir);
-}
 
 // ---- the unit ----
 
@@ -86,11 +77,8 @@ struct RoadPainter {
 
 extern "C" {
 void roadPainterClearOverlaps(RoadPainter* self, TrackPiece* piece);
-void roadPainterReset(RoadPainter* self);
 BOOL roadPainterIsSamePiece(RoadPainter* self, TrackPiece* a, TrackPiece* b);
 TrackPiece* roadPainterMakeJoiningPiece(RoadPainter* self, VecFx32* pos, int dir);
-void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
-void roadPainterSetFamily(RoadPainter* self, u8 family);
 }
 
 static inline void roadPainterResetState(RoadPainter* self) {  // Was Unk_0209d25c_58_reset.

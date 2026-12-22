@@ -26,11 +26,6 @@
 
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-extern NetworkGame* networkGame;
-
-void raceHudShowCountdownBacking(RaceHud* self, int showCountdown);
-}
 
 // ---- the unit ----
 

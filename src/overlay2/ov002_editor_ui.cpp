@@ -25,6 +25,11 @@
 // ---- declarations of external functions / data ----
 
 #include "ov002_track_piece.h"
+#include "ov002_editor_grid_decls.h"
+#include "ov002_editor_ui_decls.h"
+#include "ov002_track_piece_catalog_decls.h"
+#include "graphics_manager_decls.h"
+#include "progression.h"
 
 struct TrackEditor {
     u8 unk_000[0xa8];
@@ -128,37 +133,10 @@ struct TrackPieceInfo {
 #include "menus/ui_factory.h"
 extern "C" {
 struct EditorUi;
-extern EditorUi* editorUi;
 
-extern RaceTrack* raceTrack;
-extern EditorGrid* editorGrid;
-extern TrackPieceCatalog* trackPieceCatalog;
-extern SoundEffectNames* soundEffectNames;
-extern GraphicsManager* graphicsManagerObject;
-
-const char* raceSetupGetDifficultyName(RaceSetup* self);
-const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId);
 // REVISIT: Menu::findNode returns RefPtr<MenuNode> (whose release() caches ptr before refCount--),
 // whereas src/menus/ui_nodes.h declares it returning Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
 RefPtr<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
-
-BOOL editorGridIsFull(EditorGrid* g);
-void editorUiLoadLayout(EditorUi* self);
-void editorGridUndo(EditorGrid* g);
-void editorGridRedo(EditorGrid* g);
-s32 editorGridEnvCostLevel(EditorGrid* g);
-s32 editorGridCostLevel(EditorGrid* g);
-
-void editorUiHideBottom(EditorUi* self);
-void editorUiDestroy(EditorUi* self);
-void editorUiShowMode(EditorUi* self, s32 mode);
-EditorFolder* editorUiReadFolder(EditorUi* self, LuaScript* doc, const char* name);
-void editorUiShowFolder(EditorUi* self, EditorFolder* folder, u8 show);
-void editorUiOpenFolder(EditorUi* self, const NameId<GeneralNames>& name);
-void editorUiShowHelp(EditorUi* self, int help, int force);
-void editorUiShowToolbar(EditorUi* self, u8 show);
-void editorUiSetHelpIcon(EditorUi* self, s32 idx, u16 cell, const FxVec2* pos);
 }
 
 // The x of the five piece buttons.

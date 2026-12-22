@@ -16,6 +16,13 @@
 
 #include "ref_counted.h"
 #include "name_table.h"
+#include "ov002_race_track.h"
+#include "ov002_track_scene_decls.h"
+#include "vehicle_config_decls.h"
+#include "ov002_player_manager_decls.h"
+#include "ov002_player_car.h"
+#include "ov002_spray_emitter.h"
+#include "ov002_fine_smoke_emitter.h"
 // REVISIT: the models' handles' default constructor as an ARM explicit specialization: its copy (0x0210e4d0, for the
 // array lodModels) is ARM, among the Thumb copies of the other arrays' constructors.
 #include <nitro/code32.h>
@@ -91,16 +98,7 @@ struct TrackScene;
 // (a view) here, Profile was Unk_ov002_0210bddc_SaveEntry (a view).
 
 extern "C" {
-extern VehicleConfig* vehicleConfig;
-extern PlayerManager* playerManager;
-extern TrackScene* trackScene;
-extern RaceTrack* raceTrack;
 extern ObjectPool visualShaderPool;
-
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
-s32 raceTrackGetFollowedPlayer(RaceTrack* self);
-s32 trackSceneGetSurface(TrackScene* self, u32 idx);
-void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
 }
 
 // ---- the classes of the members ----
@@ -118,13 +116,6 @@ struct FineSmokeEmitter : virtual RefCounted {
     virtual ~FineSmokeEmitter();
 };
 typedef char FineSmokeEmitterSizeCheck[sizeof(FineSmokeEmitter) == 0x6c ? 1 : -1];
-
-extern "C" {
-void sprayEmitterReset(SprayEmitter* self);
-void fineSmokeEmitterReset(FineSmokeEmitter* self);
-void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on);
-VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
-}
 
 // REVISIT: counted pointers written as non-template classes: their copies (the constructors 0x0210e4dc..0x0210e4f4,
 // the destructors 0x0210cc18, 0x0210cc44) are Thumb while the template copy 0x0210e4d0 is ARM (every template copy
@@ -370,16 +361,6 @@ extern "C" {
 // EVIDENCE: while unk_2CB is set playerCarUpdate gives the fine smoke the car's row 2 times this as velocity. Medium.
 //   Was data_ov002_0212d138.
 fx32 smokeDriftSpeed = 0x400;
-
-void playerCarSetSkin(PlayerCar* car, s32 variant);
-void playerCarPlaceWheels(PlayerCar* car);
-void func_ov002_0210c26c(PlayerCar* car, int unused);
-void playerCarSetVisible(PlayerCar* car, int visible);
-void playerCarResetParticles(PlayerCar* car);
-void playerCarSetLod(PlayerCar* car, u32 lod, int force);
-void playerCarUpdate(PlayerCar* car);
-void playerCarSetReverseLights(PlayerCar* car, BOOL on);
-void playerCarSetBrakeLights(PlayerCar* car, BOOL on);
 }
 
 // Whether the player is the ghost (playerManager's lastRecordingGhost, -1 when none).

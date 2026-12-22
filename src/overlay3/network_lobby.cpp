@@ -17,6 +17,7 @@
 #include "save_tables.h"
 #include "graphics_manager.h"
 #include "wireless_layer.h"
+#include "io/profile.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -33,9 +34,6 @@ struct MenuState;
 #include "menus/choice_node.h"
 #include "menus/on_screen_keyboard.h"
 extern "C" {
-void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
-u32 profileGetCarSkins(Profile* self);
-
 // ---- stand-in for string pool order (matches ROM at 0x02124c4c) ----
 // The compiler's size-based sort with unstable heapsort doesn't produce the ROM's
 // string order. This array (never read, dropped by the link) references the

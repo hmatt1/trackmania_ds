@@ -49,4 +49,6 @@ struct VehicleConfig {
     BOOL getSurfaceParams(int surface, SurfaceParams* out);
 };
 
+#include "vehicle_config_decls.h"
+
 #endif

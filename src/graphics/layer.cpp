@@ -13,8 +13,6 @@
 #include "visual_context.h"
 #include "layer_list.h"
 
-extern "C" LayerList* layerList;
-
 static inline LayerList* getLayerList() {
     if (layerList == 0) {
         layerList = new LayerList();

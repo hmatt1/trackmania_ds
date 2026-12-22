@@ -12,6 +12,7 @@
 #include <nitro/fx/fx_const.h>
 #include <nitro/fx/fx_cp.h>
 #include "timer.h"
+#include "startup_globals.h"
 
 extern s32 loadingAnimSize;
 extern s32 loadingAnimFrames;
@@ -42,7 +43,6 @@ extern "C" {
 VideoPlayerBase* videoPlayer;
 }
 
-extern s32 refreshRate;
 // EVIDENCE: the frame time: 1 / refreshRate, set by the file's __sinit (0x020d37b0); the timers and the physics add
 //   or take it (or a multiple) once a frame (timeLeft, delays, speed * frameTime). Was data_020f3638.
 // REVISIT: defined before the two .data globals only because that keeps them in the ROM's order (the size sort:

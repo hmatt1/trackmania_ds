@@ -25,11 +25,6 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" {
-extern RaceSetup* raceSetup;
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
-}
-
 // src/car/car_physics.h's object (0x3fc bytes); only what this file uses (that header's FxVec3 differs from
 // this file's).
 struct CarPhysics {

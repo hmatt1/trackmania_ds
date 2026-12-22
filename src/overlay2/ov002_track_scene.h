@@ -101,4 +101,6 @@ struct TrackScene {
     ~TrackScene();
 };
 
+#include "ov002_track_scene_decls.h"
+
 #endif

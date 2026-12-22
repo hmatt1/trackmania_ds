@@ -7,15 +7,11 @@
 #include "lua_script.h"
 #include "script_loader.h"
 #include "race_setup.h"
+#include "matrix_math.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-extern "C" {
-const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
-}
 
 // ---- the unit ----
 

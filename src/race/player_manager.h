@@ -78,11 +78,6 @@ struct PlayerManager {
     ~PlayerManager();
 };
 
-extern "C" {
-extern PlayerManager* playerManager;
-
-PlayerView* playerManagerGetLocalPlayer(PlayerManager* self);
-PlayerView* playerManagerGetGhost(PlayerManager* self, u32 ghostIndex);
-}
+#include "ov002_player_manager_decls.h"
 
 #endif

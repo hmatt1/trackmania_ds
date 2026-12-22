@@ -22,6 +22,7 @@
 #include "visual3d.h"
 #include "application.h"
 #include "save_tables.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -33,9 +34,6 @@
 struct MenuState;
 #include "menu_state.h"
 #include "menus/save_screen.h"
-extern "C" {
-SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex);
-}
 
 // ---- the unit ----
 

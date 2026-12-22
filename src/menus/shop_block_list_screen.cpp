@@ -31,6 +31,10 @@
 #include "audio_manager.h"
 #include "brightness_fade.h"
 #include "background_crossfader.h"
+#include "race_setup_decls.h"
+#include "matrix_math.h"
+#include "audio_manager_decls.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "overlay3/front_end_screen.h"
@@ -38,13 +42,6 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // BlockShopEntry (src/io/save_tables.h) in place of a view; BlockShopEntry was Unk_020bce94_Rec (a view) here.
-
-extern "C" {
-const char* getEnvironmentShortNameOf(s32 environment);
-BlockShopEntry* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex);
-void audioManagerUpdate(AudioManager* p);
-void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
-}
 
 
 // ---- the unit ----

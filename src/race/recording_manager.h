@@ -35,4 +35,9 @@ struct RecordingManager {
     u8* getSharedBuffer(CarRecording* recording);
 };
 
+// EVIDENCE: the one RecordingManager (src/core/in_game_mode.cpp news it before the race). Was data_020ffc60.
+extern "C" {
+extern RecordingManager* recordingManager;
+}
+
 #endif

@@ -14,6 +14,7 @@
 #include "race_setup.h"
 #include "recording_manager.h"
 #include "vehicle_config.h"
+#include "ov002_player_car.h"
 
 #include <nitro/code32.h>
 
@@ -34,16 +35,6 @@ struct PlayerCarView {
     void setWheel(int wheelIndex, const MtxFx43* wheelMatrix, u8 contact, s32 surface, s32 compression);
     void setHubMatrix(int wheelIndex, const MtxFx43* hubMatrix);
 };
-
-extern "C" {
-extern VehicleConfig* vehicleConfig;
-extern RecordingManager* recordingManager;
-
-const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-const char* raceSetupGetDifficultyName(RaceSetup* self);
-const char* raceSetupGetMedalName(RaceSetup* self, s32 medal);
-void playerCarSetVisible(PlayerCar* car, int visible);
-}
 
 static inline const MtxFx43* getMatrix(CarRecording* self) { return &self->matrix; }  // Was Unk_0209f3d8_getMtx.
 static inline fx32 getWheelAngle(CarRecording* self) { return self->wheelAngle; }  // Was Unk_0209f3d8_getRx.

@@ -67,4 +67,38 @@ struct RaceTrack {
     ~RaceTrack();
 };
 
+extern "C" {
+// EVIDENCE: the one RaceTrack (src/core/in_game_mode.cpp makes it and loads the track with raceTrackLoad). Was
+//   data_ov002_0212e598.
+extern RaceTrack* raceTrack;
+
+s32 raceTrackFindNeighboursOfKind(RaceTrack* self, TrackPiece* piece, u8* out);
+void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* piece);
+void raceTrackMakeCheckpoints(RaceTrack* self);
+void raceTrackMakeFinishLines(RaceTrack* self);
+s32 raceTrackCountFinishes(RaceTrack* self);
+s32 raceTrackCountStarts(RaceTrack* self);
+TrackPiece* raceTrackGetStart(RaceTrack* self);
+void raceTrackFillGrid(RaceTrack* self);
+void raceTrackSetPieces(RaceTrack* self, TrackPiece** list, BOOL fill);
+void raceTrackRestart(RaceTrack* self, BOOL toStart);
+void raceTrackSetDetailLevels(RaceTrack* self);
+void raceTrackAddFarPiece(RaceTrack* self, TrackPiece* piece, u32 distance);
+void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset);
+TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
+s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* piece);
+void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* unused, s32* cell);
+BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos);
+BOOL raceTrackIsPieceNear(RaceTrack* self, s32* cell, TrackPiece* piece);
+void raceTrackOnFinishLine(RaceTrack* self, s32 unused);
+void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
+void raceTrackResetWithHud(RaceTrack* self);
+void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer);
+s32 raceTrackGetFollowedPlayer(RaceTrack* self);
+void raceTrackReleaseNearPieces(RaceTrack* self);
+void raceTrackResetToStart(RaceTrack* self);
+BOOL raceTrackLoad(RaceTrack* self);
+}
+
 #endif

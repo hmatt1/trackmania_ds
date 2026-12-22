@@ -7,6 +7,7 @@
 
 #include "name_table.h"
 #include "lua_ref.h"
+#include "ov002_camera_manager_decls.h"
 
 #include <nitro/code32.h>
 
@@ -20,11 +21,6 @@ struct FixedCameraHandler : TrackObjectHandler {
     virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
                      LuaRef* table);
 };
-
-extern "C" {
-extern void* cameraManager;
-void cameraManagerAddFixedCamera(void* self, const NameId<CameraNames>& name, const VecFx32* pos, fx32 fov);
-}
 
 BOOL FixedCameraHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY,
                              const VecFx32* axisZ, LuaRef* table) {

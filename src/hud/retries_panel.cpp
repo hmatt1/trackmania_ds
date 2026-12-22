@@ -18,11 +18,7 @@
 
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-// The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
-Ptr<Menu> raceHudGetTopTree(RaceHud* race);
-Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
-}
+#include "hud_messages.h"
 
 // ---- the unit (src/hud/retries_panel.h) ----
 

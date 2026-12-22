@@ -20,6 +20,7 @@
 #include "network_game.h"
 #include "network_link.h"
 #include "save_tables.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -30,10 +31,6 @@ struct UiSpriteTable;
 struct MenuState;
 #include "menu_state.h"
 #include "menus/ui_sprite_table.h"
-extern "C" {
-// the progression tables' (src/io/progression.cpp)
-BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
-}
 // The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 

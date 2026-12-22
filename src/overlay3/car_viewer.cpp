@@ -23,14 +23,9 @@
 #include "brightness_fade.h"
 #include "game_state.h"
 #include "car_viewer.h"
+#include "audio_manager_decls.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-extern "C" {
-void audioManagerUpdate(AudioManager* p);
-// REVISIT: the sound fades of src/sound/audio_manager.cpp (its AudioManagerImpl; fade is &p->musicFade there).
-void audioManagerFadeOut(AudioManager* p, void* fade, fx32 seconds);
-}
 
 // REVISIT: as in src/menus/shop_block_list_screen.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.

@@ -91,4 +91,6 @@ struct EditorUi {
     ~EditorUi();
 };
 
+#include "ov002_editor_ui_decls.h"
+
 #endif

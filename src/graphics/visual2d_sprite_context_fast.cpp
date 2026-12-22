@@ -11,18 +11,14 @@
 
 #include "ref_counted.h"
 #include "name_table.h"
+#include "graphics_manager_decls.h"
+#include "palette_slots.h"
 
 #include <nitro/code32.h>
 
 #include "graphics_manager.h"
 #include "resource_table_impl.h"
 #include "visual_context.h"
-
-extern "C" {
-extern GraphicsManager* graphicsManagerObject;
-extern u32 subObjPaletteState;
-extern u32 mainObjPaletteState;
-}
 
 // The tables' objects, as far as this file reads them (their classes are in src/resources/sprite_anim_bank.cpp,
 // src/resources/sprite_cell_bank.cpp, src/resources/sprite_characters.cpp and src/resources/sprite_palette.cpp).

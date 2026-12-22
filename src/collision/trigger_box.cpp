@@ -9,8 +9,7 @@
 #include <nitro.h>
 
 #include "debug_draw.h"
-
-extern "C" BOOL mtxInvert43(MtxFx43* m);
+#include "matrix_math.h"
 
 // EVIDENCE: the box of ChallengeFinishBoxTrigger (src/overlay2/ov002_track_object_setup.cpp, at 0x80): its testPoint asks isInside,
 //   its drawDebug draws the box (debugDraw->addBox). Was Unk_020a64d8.

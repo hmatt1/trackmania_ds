@@ -14,6 +14,7 @@
 #include "menus/ui_nodes.h"
 #include "menus/string_helpers.h"
 #include "save_tables.h"
+#include "progression.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -27,10 +28,6 @@ struct MenuState;
 #include "menus/ui_sprite_table.h"
 extern "C" {
 extern SavedTracks* savedTracks;
-
-// the progression tables' (src/io/progression.cpp): the platform and puzzle modes are open
-BOOL isPlatformModeOpen(Progression* self);
-u8 isPuzzleModeOpen(Progression* self);
 }
 
 // ---- the unit ----

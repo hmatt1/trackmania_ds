@@ -22,6 +22,12 @@
 #include "input.h"
 #include "race_setup.h"
 #include "ov002_track_piece_catalog.h"
+#include "ov002_race_track.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_editor_grid_decls.h"
+#include "ov002_track_piece_catalog_decls.h"
+#include "ov002_track_piece_decls.h"
+#include "matrix_math.h"
 
 #include <nitro/code32.h>
 #include "fx_vec3.h"
@@ -66,16 +72,7 @@ struct TrackPieceView {
 #define setModel _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE
 
 extern "C" {
-extern TrackPieceCatalog* trackPieceCatalog;
-extern EditorGrid* editorGrid;
-extern RaceTrack* raceTrack;
-extern TrackScene* trackScene;
-
-const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 int stricmp(const char* a, const char* b);
-void mtxBasisFromDirection(MtxFx43* m, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
-TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
-TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
 }
 
 static inline fx16 radiansToCos(fx32 rad) {
@@ -123,7 +120,6 @@ static inline void rotateY(MtxFx43* m, fx32 rad) {
 // EVIDENCE: trackPieceUpdateMarkers makes and places the "Arrow*"/"Arch*" models only while it is set;
 //   editorGridUpdateMarkers sets it (TrackEditor: 1 in the editor, 0 for the test drive), raceTrackLoad clears it for
 //   a race. Was data_ov002_0212e244.
-extern "C" u8 showPieceMarkers;
 u8 showPieceMarkers;
 
 static const u8 s_unk_0212b64c[4] = { 1, 2, 4, 8 };
@@ -244,19 +240,6 @@ static u8 s_pad_15[23];
 // ---- the class ----
 
 #include "ov002_track_piece.h"
-
-extern "C" {
-BOOL trackPieceIsCheckpoint(TrackPiece* self);
-BOOL trackPieceIsMultilap(TrackPiece* self);
-void trackPieceUpdateMarkers(TrackPiece* self);
-void trackPieceCreatePillars(TrackPiece* self);
-void trackPieceUpdatePillars(TrackPiece* self, VecFx32* oldPos, BOOL force);
-void trackPieceUpdateTransform(TrackPiece* piece);
-void trackPieceLoadModel(TrackPiece* piece, const NameId<GraphicsNames>& key);
-void trackPieceSetCollision(TrackPiece* self, int collisionEnabled);
-void trackPieceUpdateCentre(TrackPiece* self);
-void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos);
-}
 
 // ---- functions in reverse ROM order ----
 

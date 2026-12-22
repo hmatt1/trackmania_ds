@@ -15,8 +15,7 @@
 #include <string>
 #include "name_table.h"
 
-struct ObjectPool;
-extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
+#include "object_pool.h"
 
 inline void* operator new(size_t size, ObjectPool& pool) {
     return poolAlloc(&pool, size, size);
@@ -990,5 +989,7 @@ struct GraphicsManager : GraphicsManagerBase {
     //   Was func_0204d8e4.
     BOOL initialize();
 };
+
+#include "graphics_manager_decls.h"
 
 #endif

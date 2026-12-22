@@ -22,6 +22,14 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "vehicle_config.h"
 #include "player_car_list.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_trigger_list.h"
+#include "ov002_track_piece_decls.h"
+#include "ov002_particle_manager.h"
+#include "pad_input.h"
+#include "audio_manager_decls.h"
 
 #include <nitro/code32.h>
 
@@ -99,32 +107,11 @@ struct PadInput;
 
 #include "menus/save_screen_show_result.h"
 extern "C" {
-extern Input* inputDevice;
 extern PlayerManagerView* playerManager;
-extern void* cameraManager;
 extern RaceHudView* raceHud;
-extern CarAudio* carAudio;
-extern PadInput* padInput;
-extern RecordingManager* recordingManager;
-extern VehicleConfig* vehicleConfig;
-extern void* triggerList;
-extern void* trackScene;
-extern void* particleManager;
-extern PlayerCarList* playerCarList;
 
-void audioManagerUpdate(AudioManager* p);
-void padInputUpdate(PadInput* self);
-s32 cameraManagerGetMainKind(void* self);
-void trackPieceSetCollision(void* self, int collisionEnabled);
-void raceTrackRestart(RaceTrack* self, BOOL toStart);
-void carAudioPlayHorn(CarAudio* self);
 void playerManagerUpdateAll(PlayerManagerView* self, int frames);
 CameraTarget* getPlayerCarMatrix(PlayerView* self);
-void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
-void triggerListUpdate(void* self);
-void cameraManagerUpdate(void* self, CameraTarget* target, VecFx32* vel, s32 flag);
-void trackSceneUpdate(void* p);
-void particleManagerUpdate(void* p);
 void raceHudUpdate(RaceHudView* self, int frames);
 }
 
@@ -235,7 +222,7 @@ extern "C" void updateRace(RaceTrack* self, int frames) {
     raceTrackUpdate(self, &getPlayerCarMatrix(pl)->position, &pl->velocity);
     triggerListUpdate(triggerList);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
-    void* items = cameraManager;
+    CameraManager* items = cameraManager;
     cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->velocity, pl->isInAir());
     trackSceneUpdate(trackScene);
     particleManagerUpdate(particleManager);

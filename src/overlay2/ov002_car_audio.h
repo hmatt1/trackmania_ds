@@ -118,4 +118,6 @@ struct CarAudio {
     ~CarAudio();
 };
 
+#include "ov002_car_audio_decls.h"
+
 #endif

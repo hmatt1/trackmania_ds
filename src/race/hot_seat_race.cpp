@@ -26,6 +26,12 @@
 #include <algorithm>
 #include <vector>
 #include "ov002_hud_timer.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_player_manager_decls.h"
+#include "ov002_hud_timer_decls.h"
+#include "update_race.h"
+#include "startup_globals.h"
 
 #include <nitro/code32.h>
 
@@ -52,29 +58,8 @@ struct HotSeatPanel {
 #include "ov002_track_scene.h"
 
 extern "C" {
-extern RecordingManager* recordingManager;
-extern RaceTrack* raceTrack;
-extern TrackScene* trackScene;
-extern void* cameraManager;
-
-void updateRace(RaceTrack* self, int frames);
 void playerCarSetSkin(PlayerCarBrakingView* car, s32 variant);
-void hudTimerStop(HudTimer* self);
-void hudTimerSetCountDown(HudTimer* self);
-void hudTimerBlink(HudTimer* self, int blinkFrames);
-void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
-void hudTimerReset(HudTimer* self);
-void raceTrackUpdateDetail(RaceTrack* self, void* pos, BOOL reset);
-void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
-void raceHudHideBottom(RaceHud* self);
-void raceHudHideTop(RaceHud* race);
-void cameraManagerSetSwitchEnabled(void* self, int allow);
-void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
-void playerManagerResetAll(PlayerManager* self);
-void playerManagerStartAll(PlayerManager* self);
 }
-
-extern fx32 frameTime;
 
 // REVISIT: RaceHud::raceClock (unk_128) and RaceHud::hotSeatPanel (0x298; both in src/overlay2/ov002_race_hud.cpp) by
 // offset, as src/overlay2/ov002_race_hud.h keeps that part as bytes.
@@ -307,7 +292,7 @@ void HotSeatRace::restart(BOOL toStart) {
         }
         hotSeatPanelOf(race)->setTries(currentPlayer, records[currentPlayer].tries);
     }
-    raceTrackUpdateDetail(raceTrack, trackScene->startMatrix.m[3], 1);
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)trackScene->startMatrix.m[3], 1);
     } else {
         playerManagerStartAll(playerManager);
     }
@@ -339,7 +324,7 @@ void HotSeatRace::update(int frames) {
     }
     hotSeatPanelOf(race)->setTimeUsed(currentPlayer, records[currentPlayer].timeUsed);
     if (finished) {
-        void* camera = cameraManager;
+        CameraManager* camera = cameraManager;
         if (!turnOver) {
             s32 raceTime = race->raceTime;
             me->vf6();
@@ -374,7 +359,7 @@ void HotSeatRace::update(int frames) {
         records[currentPlayer].timeUsed = timeLimit;
         turnRestartAllowed = 0;
         recordingManager->stopRecording(FALSE, FALSE);
-        void* camera = cameraManager;
+        CameraManager* camera = cameraManager;
         cameraManagerSetSwitchEnabled(camera, 0);
         cameraManagerSwitchTo(camera, 4, 0);
         waitingForKey = 1;
@@ -434,7 +419,7 @@ void HotSeatRace::endTurn() {
         hudTimerBlink(raceClockOf(race), 1000);
         hotSeatPanelOf(race)->showNoTries(currentPlayer);
         hotSeatPanelOf(race)->setTries(currentPlayer, records[currentPlayer].tries);
-        void* cameraManager_ = cameraManager;
+        CameraManager* cameraManager_ = cameraManager;
         cameraManagerSetSwitchEnabled(cameraManager_, 0);
         cameraManagerSwitchTo(cameraManager_, 4, 0);
         waitingForKey = 1;

@@ -14,6 +14,7 @@
 #include "save_tables.h"
 #include "lua_ref.h"
 #include "script_loader.h"
+#include "progression.h"
 
 // ---- the unit ----
 
@@ -69,7 +70,6 @@ static void formatStandin(char* buf, const char* envName, const char* diffName, 
 }
 
 extern "C" {
-BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environment);
 void loadPlatformProgression(Progression* self);
 void loadRaceProgression(Progression* self);
 void loadPuzzleProgression(Progression* self);
@@ -98,7 +98,6 @@ Progression::Progression() {
 }
 
 extern "C" {
-
 // EVIDENCE: getRequiredMedals: the gold, silver, bronze medals needed for a level (mode 8 platform, 1 race, 7 puzzle);
 //   the difficulty menu prints them in "LockedRequirementBronzeSilverGold" (src/overlay3/difficulty_menu.cpp vf29).
 //   Was func_020bd4dc.

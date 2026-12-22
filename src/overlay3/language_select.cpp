@@ -18,6 +18,7 @@
 #include "save_tables.h"
 #include "menus/text_table.h"
 #include "background_crossfader.h"
+#include "io/profile.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -28,9 +29,6 @@ struct UiSpriteTable;
 struct UiFactory;
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
-extern "C" {
-void profileSetLanguage(Profile* self, s32 language);
-}
 
 // ---- the unit ----
 

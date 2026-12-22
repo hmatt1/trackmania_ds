@@ -14,6 +14,9 @@
 #include "graphics_manager.h"
 #include "visual.h"
 #include "random_generators.h"
+#include "ov002_track_scene_decls.h"
+#include "ov002_spray_emitter.h"
+#include "ov002_fine_smoke_emitter.h"
 
 #include <nitro/code32.h>
 #include "fx_vec3.h"
@@ -21,11 +24,10 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" ObjectPool particlePool;
-
 #include "ov002_track_scene.h"
 
-extern "C" TrackScene* trackScene;
+// REVISIT: kept local (not src/graphics/visual_particle.h): this file has its own partial VisualParticle and Particle.
+extern "C" ObjectPool particlePool;
 
 // A particle (0x22 bytes), matching src/graphics/visual_particle.h's Particle with its default constructor.
 struct Particle {
@@ -75,8 +77,6 @@ struct VisualParticle : Visual {
     static void operator delete(void* p, size_t size) { poolFree(&particlePool, p, size, size); }
 };
 
-extern "C" void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
-
 // ---- the unit ----
 
 // EVIDENCE: "particles/finesmoke": FineSmokeEmitter loads its model and sets its particles' texture by it. Was
@@ -111,10 +111,7 @@ struct FineSmokeEmitter : ParticleSystem {
 };
 
 extern "C" {
-VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
 void fineSmokeEmitterSpawn(FineSmokeEmitter* self);
-void fineSmokeEmitterReset(FineSmokeEmitter* self);
-void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on);
 }
 
 static inline GXRgb makeColor(fx32 r, fx32 g, fx32 b) {

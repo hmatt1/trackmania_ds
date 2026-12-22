@@ -19,9 +19,8 @@
 #include "xml.h"
 #include "file_system.h"
 #include "fx_vec3_impl.h"
+#include "graphics_manager_decls.h"
 
-extern "C" XmlReader* xmlReader;
-extern "C" GraphicsManager* graphicsManagerObject;
 
 // The tables' objects' destructor (declared in src/graphics/graphics_manager.h) and the base's slots, as in src/resources/animation.cpp
 // (vf0 is src/resources/model_resource.cpp's explicit specialization for this tag).

@@ -59,4 +59,6 @@ struct TrackPiece {
     ~TrackPiece();
 };
 
+#include "ov002_track_piece_decls.h"
+
 #endif

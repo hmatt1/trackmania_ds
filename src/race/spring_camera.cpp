@@ -11,9 +11,9 @@
 #include <nitro/fx/fx_const.h>
 
 #include "camera_controller.h"
+#include "matrix_math.h"
+#include "startup_globals.h"
 
-extern fx32 frameTime;
-extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 
 #include <nitro/code32.h>
 

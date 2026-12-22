@@ -18,6 +18,7 @@
 #include "race_state_machine.h"
 #include "audio_manager.h"
 #include "menus/text_table.h"
+#include "audio_manager_decls.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -50,9 +51,6 @@ struct UiSpriteTable;
 #include "menus/ui_sprite_table.h"
 #include "menus/save_screen.h"
 #include "delete_data_screen.h"
-extern "C" {
-void audioManagerPlayMusic(AudioManager* self, s32 track, fx32 fadeSeconds);
-}
 
 // ---- the unit ----
 

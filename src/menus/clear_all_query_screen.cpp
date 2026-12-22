@@ -15,10 +15,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 #include "menus/ui_factory.h"
-extern "C" {
-extern EditorUi* editorUi;
-void editorUiBlinkMeter(EditorUi* self, int frames);
-}
+#include "ov002_editor_ui_decls.h"
 
 // ---- the unit ----
 

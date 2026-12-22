@@ -17,6 +17,7 @@
 #include "menus/ui_nodes.h"
 #include "save_tables.h"
 #include "state_machine.h"
+#include "io/profile.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -31,9 +32,6 @@ struct MenuState;
 #include "menus/choice_node.h"
 #include "menus/ui_factory.h"
 #include "name_entry.h"
-extern "C" {
-void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
-}
 // The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 

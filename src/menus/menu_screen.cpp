@@ -70,15 +70,9 @@ struct MenuItemNodes;  // the second vector's element (src/menus/menu_screen.h)
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
 #include "menus/save_screen.h"
+#include "ov002_car_audio_decls.h"
+#include "audio_manager_decls.h"
 extern "C" {
-extern RaceTrack* raceTrack;
-extern CarAudio* carAudio;
-extern Application* application;
-
-void carAudioFadeOut(CarAudio* self, s32 id);
-void audioManagerFadeOutAll(AudioManager* p, s32 id);
-void audioManagerUpdate(AudioManager* p);
-
 struct UiSpriteTable;
 void cyclePalette(MenuScreen* self);
 }

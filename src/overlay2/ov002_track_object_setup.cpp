@@ -20,6 +20,10 @@
 #include "visual.h"
 #include "trigger.h"
 #include "trigger_plane.h"
+#include "ov002_trigger_list.h"
+#include "ov002_track_object_setup.h"
+#include "pad_input.h"
+#include "object_pool.h"
 
 #include <nitro/code32.h>
 
@@ -106,22 +110,11 @@ struct PlaneTriggerPart {
 };
 
 extern "C" {
-extern TriggerList* triggerList;
 extern TrackObjectHandlers* trackObjectHandlers;
 
-void poolRelease(ObjectPool* pool);
-void func_020a7318(PlaneTriggerPart* p, const MtxFx43* m);
-void func_020a731c(PlaneTriggerPart* p, const VecFx32* v);
-void func_020a7320(PlaneTriggerPart* p, const MtxFx43* m);
-void func_020a7324(PlaneTriggerPart* p);
-void func_020a7328(PlaneTriggerPart* p, int i);
-void func_020a732c(PlaneTriggerPart* p, int i);
-void func_020a7330(PlaneTriggerPart* p, int i);
-void func_020a7334(PlaneTriggerPart* p, Trigger* base, const char* name, const MtxFx43* m);
 // REVISIT: members of the marker's base, TriggerMarker.
 void triggerMarkerSetMatrix(ChallengeFinishBoxPart* self, const MtxFx43* matrix);
 void triggerMarkerSetPosition(ChallengeFinishBoxPart* self, const VecFx32* pos);
-void triggerListAdd(TriggerList* self, Trigger* trigger);
 }
 
 static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {
@@ -367,9 +360,6 @@ struct TrackObjectSetup {
 // EVIDENCE: the one TrackObjectSetup (InGameMode::enter news it, leave deletes it). Was data_027e0bb0.
 TrackObjectSetup* trackObjectSetup;
 #include <nitro/dtcm_end.h>
-
-// REVISIT: main calls it by address (src/core/in_game_mode.cpp); it does nothing.
-extern "C" void func_ov002_0211e7ac(TrackObjectSetup* self);
 
 BOOL ChallengeFinishBoxHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
                                 LuaRef* table) {

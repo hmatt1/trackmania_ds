@@ -38,6 +38,12 @@
 #include "recording_manager.h"
 #include "ov002_track_piece_catalog.h"
 #include "player_car_list.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_editor_grid_decls.h"
+#include "ov002_trigger_list.h"
+#include "ov002_track_loader.h"
+#include "ov002_track_piece_decls.h"
+#include "graphics_manager_decls.h"
 
 #include <nitro/code32.h>
 
@@ -213,48 +219,13 @@ struct FinishLineTriggerPart {
 struct RaceTrack;
 
 extern "C" {
-extern RaceTrack* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
-extern TriggerList* triggerList;
-extern CarAudio* carAudio;
 extern RaceHudView* raceHud;
-extern void* trackLoader;
-extern u8 showPieceMarkers;
 extern CameraManagerView* cameraManager;
 extern TrackSceneView* trackScene;
 extern PlayerManagerView* playerManager;
-extern PlayerCarList* playerCarList;
-extern GraphicsManager* graphicsManagerObject;
-extern RecordingManager* recordingManager;
-extern NetworkGame* networkGame;
 
-const char* raceSetupGetDifficultyName(RaceSetup* self);
-const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-
-void finishLinePartInit(FinishLineTriggerPart* p, Trigger* base, const char* name, const MtxFx43* m);
-void finishLinePartOnEnter(FinishLineTriggerPart* p, int i);
-void finishLinePartOnStay(FinishLineTriggerPart* p, int i);
-void finishLinePartOnLeave(FinishLineTriggerPart* p, int i);
-void finishLinePartUpdate(FinishLineTriggerPart* p);
-void finishLinePartReset(FinishLineTriggerPart* p, const MtxFx43* m);
-void finishLinePartSetPosition(FinishLineTriggerPart* p, const VecFx32* v);
-void finishLinePartSetMatrix(FinishLineTriggerPart* p, const MtxFx43* m);
-
-void triggerListAdd(TriggerList* self, Trigger* trigger);
-void triggerListReset(TriggerList* self);
-BOOL trackPieceIsCheckpoint(TrackPiece* self);
-BOOL trackPieceIsMultilap(TrackPiece* self);
-BOOL trackPieceIsFinish(TrackPiece* self);
-BOOL trackPieceIsStart(TrackPiece* self);
-void trackPieceGetGridPos(TrackPiece* self, s32* x, s32* y, s32* z);
-void trackPieceUpdatePillars(TrackPiece* self, VecFx32* oldPos, BOOL force);
-void trackPieceSetLowModelTranslucent(TrackPiece* self, int useAlpha);
-void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 lowOrderOffset);
-void trackPieceSetDupCollision(TrackPiece* self, int dupIndex);
-void trackPieceSetCollision(TrackPiece* self, int collisionEnabled);
 u8* rotateShapeGrid(u8 turn, TrackPieceShapeView* info);
-void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
-void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
 void trackSceneSetStartModel(TrackSceneView* self, Visual3d* startModel);
 void trackSceneUpdate(TrackSceneView* p);
 void playerManagerResetAll(PlayerManagerView* self);
@@ -264,7 +235,6 @@ void cameraManagerSetChosenKind(CameraManagerView* self, s32 kind);
 void cameraManagerSwitchTo(CameraManagerView* self, s32 kind, s32 reset);
 void cameraManagerUpdate(CameraManagerView* self, void* target, VecFx32* vel, s32 flag);
 MtxFx43* getPlayerCarMatrix(PlayerView* self);
-void carAudioReset(CarAudio* self);
 void raceHudReset(RaceHudView* self);
 void raceHudOnCheckpoint(RaceHudView* self, u8 checkpointNumber);
 void raceHudRestart(RaceHudView* self, BOOL withCountdown);
@@ -452,36 +422,6 @@ RaceTrack* raceTrack;
 // (docs/2026-11-30_mwcc_compiler_behaviour.md, "The .bss order is the size sort's heapsort").
 static u32 unusedBss0[4];  // Was Unk_ov002_0212e598_unused.
 
-extern "C" {
-s32 raceTrackFindNeighboursOfKind(RaceTrack* self, TrackPiece* piece, u8* out);
-void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* piece);
-void raceTrackMakeCheckpoints(RaceTrack* self);
-void raceTrackMakeFinishLines(RaceTrack* self);
-s32 raceTrackCountFinishes(RaceTrack* self);
-s32 raceTrackCountStarts(RaceTrack* self);
-TrackPiece* raceTrackGetStart(RaceTrack* self);
-void raceTrackFillGrid(RaceTrack* self);
-void raceTrackSetPieces(RaceTrack* self, TrackPiece** list, BOOL fill);
-void raceTrackRestart(RaceTrack* self, BOOL toStart);
-void raceTrackSetDetailLevels(RaceTrack* self);
-void raceTrackAddFarPiece(RaceTrack* self, TrackPiece* piece, u32 distance);
-void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset);
-TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
-s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* piece);
-void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
-TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* unused, s32* cell);
-BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos);
-BOOL raceTrackIsPieceNear(RaceTrack* self, s32* cell, TrackPiece* piece);
-void raceTrackOnFinishLine(RaceTrack* self, s32 unused);
-void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
-void raceTrackResetWithHud(RaceTrack* self);
-void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer);
-s32 raceTrackGetFollowedPlayer(RaceTrack* self);
-void raceTrackReleaseNearPieces(RaceTrack* self);
-void raceTrackResetToStart(RaceTrack* self);
-BOOL raceTrackLoad(RaceTrack* self);
-}
-
 // ---- inline helpers ----
 
 // The race state through this file's view of it (see RaceStateView).
@@ -651,7 +591,7 @@ BOOL raceTrackLoad(RaceTrack* self) {
         trackLoaderLoadTrack(trackLoader, &self->trackInfo, name, &list);
     } else {
         u16 size = 0;
-        void* data;
+        u8* data;
         NetworkGame* networkGame_ = networkGame;
         if (networkGame_->inNetworkGame != 0) {
             size = networkGame_->trackDataSize;

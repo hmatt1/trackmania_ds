@@ -12,6 +12,10 @@ struct RumblePakHolder;
 
 extern "C" RumblePakHolder* rumblePak;
 
+// The Rumble Pak object (src/core/rumble_pak.cpp's RumblePak) NitroMain makes (src/core/nitro_main.cpp).
+struct RumblePak;
+extern "C" RumblePak* rumblePakInstance;
+
 struct RumblePakHolder {
     virtual ~RumblePakHolder();
 };

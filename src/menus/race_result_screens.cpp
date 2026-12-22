@@ -54,36 +54,13 @@ struct TrackEditorView {
 
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_car_audio_decls.h"
+#include "ov002_player_manager_decls.h"
+#include "update_race.h"
+#include "progression.h"
 extern "C" {
-extern RaceTrack* raceTrack;
-extern CameraManager* cameraManager;
-
-u32 isPlatformModeOpen(Progression* self);
-void playerManagerStartAll(PlayerManager* self);
-CameraController* cameraManagerGetCamera(CameraManager* self, int kind);
-
-void updateRace(RaceTrack* self, int frames);
-
-u32 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment, u32 medal, u32 players);
-void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, s32 mode, s32 difficulty, s32 challenge);
-void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge);
-
-extern RecordingManager* recordingManager;
 extern u8 recordingEnabled;
-extern CarAudio* carAudio;
-extern CarRumble* carRumble;
-
-void carRumbleDisable(CarRumble* self);
-void carAudioReset(CarAudio* self);
-void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
-
-BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment);
-BOOL raceSetupHasShuffledTrackLeft(RaceSetup* self);
-void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
-void raceTrackReleaseNearPieces(RaceTrack* self);
-void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer);
-void raceTrackResetWithHud(RaceTrack* self);
-void raceTrackRestart(RaceTrack* self, int toStart);
 }
 
 // The HUD (src/hud/network_panel.cpp); only what this file calls.

@@ -23,12 +23,9 @@
 
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
+#include "ov002_hud_timer_decls.h"
 extern "C" {
-extern RaceTrack* raceTrack;
 extern FxVec2 hudMessageTextOffset;
-
-s32 raceTrackGetFollowedPlayer(RaceTrack* self);
-FxVec2 hudTimerGetSize(int small);
 }
 
 // ---- the unit ----

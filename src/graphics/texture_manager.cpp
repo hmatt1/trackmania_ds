@@ -9,6 +9,7 @@
 #include "graphics_manager.h"
 #include "visual.h"
 #include "texture_manager.h"
+#include "graphics_manager_decls.h"
 
 // NitroSystem's texture data (only what is read here).
 struct NNSG3dResDictEntryHeader {
@@ -63,8 +64,6 @@ extern u32 (*NNS_GfdDefaultFuncAllocTexVram)(u32 size, BOOL is4x4, u32 opt);
 extern int (*NNS_GfdDefaultFuncFreeTexVram)(u32 key);
 extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, BOOL is4pltt, u32 opt);
 extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
-
-extern GraphicsManager* graphicsManagerObject;
 }
 
 static inline NNSG3dResDict* getPaletteDict(NNSG3dResTex* tex) {

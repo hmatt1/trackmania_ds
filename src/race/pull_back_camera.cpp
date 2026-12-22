@@ -9,8 +9,7 @@
 
 #include "camera_controller.h"
 #include "application.h"
-
-extern fx32 frameTime;
+#include "startup_globals.h"
 
 #include <nitro/code32.h>
 

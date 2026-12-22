@@ -11,8 +11,7 @@
 #include "pvs_data.h"
 #include "fx_vec3.h"
 #include "nns_g3d_glb.h"
-
-extern "C" GraphicsManager* graphicsManagerObject;
+#include "graphics_manager_decls.h"
 
 void drawDebugLines(void);
 void drawDebugEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32* axisB, const DebugColor* col);

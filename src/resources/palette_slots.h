@@ -46,4 +46,11 @@ void paletteSlotsClose(PaletteSlots* self);
 void paletteSlotsInit(PaletteSlots* self, void* pltt);
 }
 
+// The two screens' OBJ palettes' state (src/resources/palette_slots.cpp; DTCM): 0 free, 1 loaded by a sprite context, 2 set
+// by setSpritePalette.
+extern "C" {
+extern u32 mainObjPaletteState;
+extern u32 subObjPaletteState;
+}
+
 #endif

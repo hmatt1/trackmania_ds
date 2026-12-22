@@ -33,6 +33,15 @@ unsigned short mainTextMap[64][32];
 #include "file_system.h"
 #include "layer_list.h"
 #include "debug_draw.h"
+#include "game_allocator.h"
+#include "obj_vram_allocator.h"
+#include "particle_context.h"
+#include "visual_particle.h"
+#include "visual3d.h"
+#include "visual2d_map.h"
+#include "model_resource.h"
+#include "palette_slots.h"
+#include "object_pool.h"
 
 #include <nitro.h>
 #include <stdarg.h>
@@ -59,15 +68,10 @@ struct VideoPlayer;
 
 extern "C" {
 // pools (poolAlloc takes a block, poolFree gives one back)
-extern ObjectPool mapPool;
-extern ObjectPool visual3dPool;
 extern ObjectPool visualShaderPool;
-extern ObjectPool particlePool;
-extern ObjectPool particleContextPool;
 extern ObjectPool visual3dContextPool;
 extern ObjectPool texturePool;
 extern ObjectPool extendedMapContextPool;
-void poolFree(ObjectPool* pool, void* block, u32 size, u32 blockSize);
 
 extern u8 shininessTable[128];
 extern u16 subTextMap[64][32];
@@ -75,8 +79,6 @@ extern u16 mainTextMap[64][32];
 extern u32 fontNclr;
 extern u32 fontNcgr;
 extern u32 objCharShift[2];
-extern u32 subObjPaletteState;
-extern u32 mainObjPaletteState;
 extern s32 loadingPaletteLevel;
 
 void beginOamFrame(void);
@@ -84,7 +86,6 @@ void flushOam(int waitForVBlank);
 void hblankHandler(void);
 int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, u32 camera, BOOL noCull);
 void drawVisualParticles(u32 frame, MtxFx43* cameraMatrix, std::vector<u32>* particles);
-void loadQueuedTextures(TextureManager* self);
 void bitmapBgFlush(Visual2dTileMapContextExtended* self);
 void flushTileMap(u32 self);
 void drawAffineMap(u32 self);
@@ -92,7 +93,6 @@ void hideAffineMap(Visual2dTileMapContextAffine* self);
 void queueAffineMap(Visual2dTileMapContextAffine* self);
 void updateTileMap(Visual2dTileMapContext* self);
 void drawDebugShapes(void);
-int heapFreeBytes(void);
 void setTileMapColor(Visual2dTileMapContext* self, u8 colorIndex, u16 color);
 
 int bitmapBgGetPixel(Visual2dTileMapContextExtended* self, int x, int y);
@@ -103,16 +103,11 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Visual2dSpriteCont
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* sprite, u32 pos, u8 id);
 void getFirstVramTransfer(s32* src, s32* dst, s32* size);
 
-void func_02077290(int unused);
-void objVramRelease(ObjVramAllocator* self);
-void objVramInit(ObjVramAllocator* self, void* vram, u32 size, int engine);
 u32 NNS_GfdGetLnkTexVramManagerWorkSize(u32 numMemBlk);
 void NNS_GfdInitLnkTexVramManager(u32 szByte, u32 szByteFor4x4, void* pManagementWork, u32 szByteManagementWork,
                                   BOOL bUseAsDefault);
 void NNS_GfdInitLnkPlttVramManager(u32 szByte, void* pManagementWork, u32 szByteManagementWork, BOOL bUseAsDefault);
 
-void modelReleaseTextures(Resource<GraphicsNames>* self);
-void modelAcquireTextures(Resource<GraphicsNames>* self);
 void modelFreeTextureData(Resource<GraphicsNames>* self);
 }
 
@@ -221,7 +216,6 @@ struct Visual3dChainView : Visual {
 };
 struct Layer;  // src/core/application.h
 extern "C" Visual3dChainView** layerGetVisuals(Layer* self);
-extern "C" LayerList* layerList;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
 // their destructor (0x020532b8, element 0x020532d4) with the chain object at 0x027e04a4. Before them (the size

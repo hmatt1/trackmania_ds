@@ -16,25 +16,13 @@
 #include "overlay2/ov002_race_hud.h"
 #include "ov002_race_track.h"
 #include "recording_manager.h"
+#include "ov002_camera_manager_decls.h"
+#include "ov002_player_manager_decls.h"
+#include "update_race.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
-
-extern "C" {
-extern RecordingManager* recordingManager;
-extern RaceTrack* raceTrack;
-extern void* cameraManager;
-
-void updateRace(RaceTrack* self, int frames);
-void raceHudSetGhostChoice(RaceHud* self, u32 ghostChoice);
-void raceHudHideBottom(RaceHud* self);
-void raceHudShowBottom(RaceHud* self);
-void raceTrackResetWithHud(RaceTrack* self);
-void playerManagerStartAll(PlayerManager* self);
-void cameraManagerSetSwitchEnabled(void* self, int allow);
-void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
-}
 
 // ---- the unit ----
 
@@ -122,7 +110,7 @@ void PlatformRace::update(int frames) {
             local->vf6();
             local->setFinishTime(race->raceTime);
             finishHandled = 1;
-            void* cameraManager_ = cameraManager;
+            CameraManager* cameraManager_ = cameraManager;
             cameraManagerSetSwitchEnabled(cameraManager_, 0);
             cameraManagerSwitchTo(cameraManager_, 4, 0);
         }

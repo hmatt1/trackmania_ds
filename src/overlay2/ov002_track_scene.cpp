@@ -28,14 +28,12 @@
 #include "fx_vec3_impl.h"
 #include "ov002_race_track.h"
 #include "ov002_track_piece_catalog.h"
+#include "ov002_track_piece_catalog_decls.h"
+#include "matrix_math.h"
+#include "ov002_spray_emitter.h"
 
 extern "C" {
 extern ObjectPool visualShaderPool;
-extern const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-extern const char* raceSetupGetTimeOfDayName(RaceSetup* self);
-extern const char* raceSetupGetGroundName(RaceSetup* self);
-extern void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
-extern void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
 }
 
 static inline void setParticleSys(VisualParticle* self, ParticleSystem* system) {
@@ -52,9 +50,7 @@ struct GroundParticles : ParticleSystem {
     virtual void update(u32 frame);
 };
 
-extern "C" TrackPieceCatalog* trackPieceCatalog;
 
-extern "C" RaceTrack* raceTrack;
 
 // 0x4c-byte object allocated from visualShaderPool (inlined ctor in trackSceneSetStartModel).
 // EVIDENCE: its operator new / delete take 0x4c-byte blocks from visualShaderPool, the ObjectPool named
@@ -135,6 +131,7 @@ struct Visual3dView : virtual RefCounted {
 };
 
 #include "ov002_track_scene.h"
+#include "ov002_track_scene_decls.h"
 
 // Unused surface names in .data (0x0212db40..0x0212db98).
 // REVISIT: a stand-in that puts the names in the string pool; the link drops the array. With trackScene defined
@@ -160,12 +157,6 @@ TrackScene* trackScene;
 #include <nitro/dtcm_end.h>
 
 
-extern "C" void trackSceneLoadConfig(TrackScene* self);
-extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self);
-extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self);
-extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self);
-extern "C" void trackSceneUpdateSky(TrackScene* self, const VecFx32* pos);
-extern "C" void trackSceneSetLights(TrackScene* self);
 
 static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;

@@ -26,6 +26,9 @@
 #include "overlay2/ov002_race_hud.h"
 #include "car_rumble.h"
 #include "hot_seat_race.h"
+#include "ov002_race_track.h"
+#include "ov002_car_audio_decls.h"
+#include "audio_manager_decls.h"
 
 #include <nitro/code32.h>
 
@@ -57,26 +60,7 @@ struct UiSpriteTable;
 #include "menus/choice_node.h"
 #include "menus/yes_no_query_screen.h"
 extern "C" {
-extern RaceTrack* raceTrack;
-extern CarAudio* carAudio;
-extern CarRumble* carRumble;
 extern SoundSystemBase* soundSystem;
-
-BOOL raceSetupHasShuffledTrackLeft(RaceSetup* self);
-void carRumbleStop(CarRumble* self);
-void audioManagerFadeOutAll(AudioManager* p, s32 id);
-
-void raceTrackReleaseNearPieces(RaceTrack* self);
-void raceTrackResetWithHud(RaceTrack* self);
-void raceTrackRestart(RaceTrack* self, int toStart);
-void raceHudShowTop(RaceHud* self);
-void raceHudShowBottom(RaceHud* self);
-void raceHudHideTop(RaceHud* race);
-void raceHudHideBottom(RaceHud* self);
-void raceHudUpdateNetIcon(RaceHud* self);
-void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
-void carAudioFadeOut(CarAudio* self, int frames);
-void carAudioFadeIn(CarAudio* self, int frames);
 }
 
 // ---- the unit ----

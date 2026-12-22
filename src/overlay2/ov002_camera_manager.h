@@ -58,4 +58,6 @@ struct CameraManager {
     ~CameraManager();
 };
 
+#include "ov002_camera_manager_decls.h"
+
 #endif

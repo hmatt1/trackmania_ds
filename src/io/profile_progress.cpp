@@ -9,9 +9,9 @@
 #include <nitro/types.h>
 
 #include "save_tables.h"
+#include "progression.h"
 
 struct Progression;
-extern "C" BOOL isCheatOn(Progression* self, int cheat);
 
 // The mapping of a mode to 0..4 every function taking a mode starts with.
 static inline int modeIndex(int mode) {
