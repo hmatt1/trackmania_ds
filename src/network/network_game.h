@@ -116,7 +116,7 @@ struct NetworkGame {
     //   NetworkRace retires the player when raceHud->raceTime reaches it. Was func_02040064.
     s32 maxRaceTime();
     void sendSettings();  // EVIDENCE: networkLink->send(&settings) (message 2); NetworkGameSetupScreen calls it. Was func_0204006c.
-    // EVIDENCE: NetworkRaceResultScreen::onConfirmNoItem: sets the flag the host's state carries as 0x20000000,
+    // EVIDENCE: NetworkRaceResultScreen::onConfirmNoTarget: sets the flag the host's state carries as 0x20000000,
     //   on which the others' result screens go on (checkMatchWon). Host only: sessions 20261217-180351 f34196..49353
     //   (4 results), -181510 f82109, f84931. Was func_0204009c.
     void confirmResults();

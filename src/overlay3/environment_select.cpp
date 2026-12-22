@@ -68,7 +68,7 @@ void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silve
 //   Unk_ov003_021221d8.
 // EVIDENCE: slots (were vf27..vf29, the derived classes' with them): itemScreen vf27 (the screen every
 //   environment item leads to: 100, 0x65, 0x66, 0x69), backScreen vf28 (makeItems' back screen: 0x5d, 0x5e, 0x5f,
-//   0x67), showLockedMessage vf29 (chooseItem/onConfirmNoItem on a locked item, 0x95: "Locked<Env>Message" and
+//   0x67), showLockedMessage vf29 (chooseItem/onConfirmNoTarget on a locked item, 0x95: "Locked<Env>Message" and
 //   the medals needed into MessageScreen). addEnvironmentItem was func_021010f8 (adds one environment's item).
 struct EnvironmentSelectScreen : FrontEndMenuScreen {
     u8 unk_E8;
@@ -81,7 +81,7 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int menuItemIndex);
-    virtual void onConfirmNoItem();
+    virtual void onConfirmNoTarget();
     virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     virtual u32 itemScreen() = 0;
@@ -184,7 +184,7 @@ void EnvironmentSelectScreen::chooseItem(int menuItemIndex) {
     }
 }
 
-void EnvironmentSelectScreen::onConfirmNoItem() {
+void EnvironmentSelectScreen::onConfirmNoTarget() {
     FrontEndMenuItem* it = &menuItems[selected];
     if (it->target == 0x95) {
         showLockedMessage(it->text, selected);

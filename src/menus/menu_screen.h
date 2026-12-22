@@ -106,11 +106,11 @@ struct MenuItemLayout {
 // EVIDENCE: MenuScreen: the main program's screen of a menu of items (26 GameStates derive from it: race results,
 //   pause, editor and save screens). update (0x020b8b00 object) runs updateScreen until goTo starts leaving, then waits
 //   for the fades and switches to the next screen (stateMachine->setNextState / 0x020935ac); updateScreen reads the
-//   menu's result: 1000 confirm (onItemChosen, then goTo the item's screen; onConfirmNoItem on an empty list or an
+//   menu's result: 1000 confirm (onItemChosen, then goTo the item's screen; onConfirmNoTarget on an empty list or an
 //   item whose target is 152, i.e. no screen to go to), 1001 back (onBack, then goTo the back
 //   screen), 1006/1007 up/down, an item's node (chooseItem), any other result (onOtherResult).
 //   Slots (was vf7..vf27, overrides renamed with them): goTo vf7, onSelectionChanged vf8, onItemChosen vf9, onBack vf10,
-//   onConfirmNoItem vf11, onOtherResult vf14, makeItems vf15, makeItemNodes vf16, chooseItem vf17, onItemsMade vf18,
+//   onConfirmNoTarget vf11 (then onConfirmNoItem), onOtherResult vf14, makeItems vf15, makeItemNodes vf16, chooseItem vf17, onItemsMade vf18,
 //   topScreenBackground/topScreenPalette vf19/vf20 and bottomScreenBackground/bottomScreenPalette vf21/vf22
 //   (makeBackgrounds loads the first as the BG, the second as its palette, 0x020baafc; "Editor/Screen/PauseTopBG",
 //   "hud/screen/pausebottomscreen", "hud/screen/hud_palette8bit"), topScreenCells/bottomScreenCells vf23/vf24 (the
@@ -123,7 +123,7 @@ struct MenuItemLayout {
 //   only SavedTrackScreen overrides it, for its sort and filter buttons' ids 0x1f4/0x1f6. Sessions 20261217-122327 and
 //   -124749 (pause and result screens): the base ran from updateScreen (0x020b9e18) 151 and 379 times, i.e. on
 //   nearly every frame of the screens, not only when a button was pressed. onItemsMade ran
-//   from makeMenus (twice). onConfirmNoItem, topScreenCells and bottomScreenCells never ran in the sessions
+//   from makeMenus (twice). onConfirmNoTarget, topScreenCells and bottomScreenCells never ran in the sessions
 //   (nor in recording R1's 20261217-121701..125958, front end tour, races, pause and result screens, editor).
 // NOTE: vf12, vf13: nothing in the base or the derived classes calls or overrides them.
 struct MenuScreen : GameState {
@@ -170,7 +170,7 @@ struct MenuScreen : GameState {
     virtual void onSelectionChanged(u32 itemIndex);
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
-    virtual void onConfirmNoItem();
+    virtual void onConfirmNoTarget();
     virtual void vf12();
     virtual void vf13();
     virtual void onOtherResult(s32 result);  // result: what the tree's update returned (not an item)
@@ -181,7 +181,7 @@ struct MenuScreen : GameState {
     virtual void onSelectionChanged(u32 itemIndex) {}
     virtual BOOL onItemChosen(u32 itemIndex) { return 1; }
     virtual BOOL onBack() { return 1; }
-    virtual void onConfirmNoItem() {}
+    virtual void onConfirmNoTarget() {}
     virtual void vf12() {}
     virtual void vf13() {}
     virtual void onOtherResult(s32 result) {}

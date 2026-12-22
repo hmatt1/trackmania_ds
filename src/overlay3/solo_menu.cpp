@@ -60,7 +60,7 @@ struct SoloMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GameModeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int menuItemIndex);
-    virtual void onConfirmNoItem();
+    virtual void onConfirmNoTarget();
     virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 };
@@ -125,7 +125,7 @@ void SoloMenuScreen::chooseItem(int menuItemIndex) {
     }
 }
 
-void SoloMenuScreen::onConfirmNoItem() {
+void SoloMenuScreen::onConfirmNoTarget() {
     if (menuItems[selected].target == 0x95) {
         if (selected == 1) {
             messageScreenSetTitleByName("PlatformButton");

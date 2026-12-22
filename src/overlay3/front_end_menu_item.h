@@ -157,10 +157,10 @@ struct FrontEndMenuItemNodes {
 // the fields from 0x58 here are its selected, menuItems.., unk_2C, unk_90, upArrow..bButton).
 // EVIDENCE: FrontEndMenuScreen: the front-end screens with a menu of items (50 classes); updateScreen (0x0210f570
 //   object) reads the menu's result as MenuScreen::updateScreen does: 1000 confirm (onItemChosen, then goTo the
-//   item's screen; onConfirmNoItem on an empty list or an item whose target is 152 or 149 (0x95), i.e. no screen to
+//   item's screen; onConfirmNoTarget on an empty list or an item whose target is 152 or 149 (0x95), i.e. no screen to
 //   go to), 1001 back (onBack, then goTo the back screen), 1006/1007
 //   up/down, an item's node (chooseItem), any other result (onOtherResult); onSelectionChanged when the selection moves.
-//   Slots (was vf15..vf26): chooseItem vf15, onConfirmNoItem vf16, onOtherResult vf21 (was onButton), onSelectionChanged vf22,
+//   Slots (was vf15..vf26): chooseItem vf15, onConfirmNoTarget vf16 (then onConfirmNoItem), onOtherResult vf21 (was onButton), onSelectionChanged vf22,
 //   onItemChosen vf23, onBack vf24, makeItems vf25, makeItemNodes vf26. Was Unk_ov003_0211113c.
 // EVIDENCE: onLButton/onRButton (were vf17/vf18, overrides renamed with them): updateScreen calls them on the menu
 //   results 1004/1005, the ids of UiSpriteTable's L and R buttons (makeButton keys PAD_BUTTON_L/PAD_BUTTON_R); the
@@ -195,7 +195,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, u8 slideMenusOut);
     virtual void chooseItem(int menuItemIndex);  // 0x0210fbc8: makes item menuItemIndex the current one (selected)
-    virtual void onConfirmNoItem() {}  // 0x020c5d80
+    virtual void onConfirmNoTarget() {}  // 0x020c5d80
     virtual void onLButton() {}  // 0x020c5d84. EVIDENCE: menu result 1004 (the L button). Was vf17.
     virtual void onRButton() {}  // 0x020c5d88. EVIDENCE: menu result 1005 (the R button). Was vf18.
     virtual void vf19() {}  // 0x020c5d8c
@@ -253,7 +253,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual void onOtherResult(s32 result);
     virtual void onSelectionChanged(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
-    virtual int vf27() = 0;
+    virtual int itemScreen() = 0;  // Was vf27.
     virtual void showItemDetails(u32 menuItemIndex);
 
     // EVIDENCE: addEntry: pushes saved track i as an item, as SavedTrackScreen::addEntry. Was func_0211ee2c.

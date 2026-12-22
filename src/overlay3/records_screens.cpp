@@ -144,7 +144,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void leave(int nextState);
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void chooseItem(int menuItemIndex);
-    virtual void onConfirmNoItem();
+    virtual void onConfirmNoTarget();
     virtual void onLButton();
     virtual void onRButton();
     virtual void onSelectionChanged(int itemIndex);
@@ -474,7 +474,7 @@ void ChallengeSelectScreen::chooseItem(int menuItemIndex) {
     }
 }
 
-void ChallengeSelectScreen::onConfirmNoItem() {
+void ChallengeSelectScreen::onConfirmNoTarget() {
     FrontEndMenuItem* it = &menuItems[selected];
     if (it->target == 0x95) {
         if (selected == 4) {

@@ -393,7 +393,7 @@ void MenuScreen::updateScreen(int frames) {
     switch (result) {
     case 1000:
         if (menuItems.size() == 0) {
-            onConfirmNoItem();
+            onConfirmNoTarget();
         } else {
             MenuItem* item = &menuItems[selected];
             if (item->target != 152) {
@@ -418,7 +418,7 @@ void MenuScreen::updateScreen(int frames) {
                 goTo(item->target, item->fade, 0, how, 1);
                 return;
             } else {
-                onConfirmNoItem();
+                onConfirmNoTarget();
             }
         }
         break;

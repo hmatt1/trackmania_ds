@@ -3,7 +3,7 @@
 //
 // The share host menu ("NetShareHostTitle" as its title): ShareHostScreen (index 0x48), derived from
 // FrontEndSavedTrackScreen (src/overlay3/front_end_menu_item.h), the list of tracks to send. Entered from screen 0x46 it remembers so
-// (fromSendTrack), and its vf27 then gives 0x46, else 0x49. Leaving for 0x49 or 0x46 it hands the current item's record
+// (fromSendTrack), and its itemScreen then gives 0x46, else 0x49. Leaving for 0x49 or 0x46 it hands the current item's record
 // number, its unk_14 and its text to screen 0x49 (the data share confirmation, src/overlay3/data_share_confirm.cpp) and keeps
 // the record number in trackToSendRecord. Its vf3 always sets 0x38 (the share menu) as the screen to go back to.
 // The object starts with the copies of the inline functions (vf10, vf11), then its Thumb functions in the reverse of
@@ -39,7 +39,7 @@ extern s32 trackToSendRecord;
 //   tracks (FrontEndSavedTrackScreen) to send; hands the chosen one to 0x49 (DataShareConfirmScreen) and keeps it
 //   for SendTrackScreen. Was Unk_ov003_0210c230.
 struct ShareHostScreen : FrontEndSavedTrackScreen {
-    // EVIDENCE: enter's argument is 0x46 (SendTrackScreen); vf27 (the items' target screen) then gives 0x46, else
+    // EVIDENCE: enter's argument is 0x46 (SendTrackScreen); itemScreen (the items' target screen) then gives 0x46, else
     //   0x49 (the back screen is always 0x38). Was unk_3DC.
     u8 fromSendTrack;
 
@@ -50,7 +50,7 @@ struct ShareHostScreen : FrontEndSavedTrackScreen {
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/NetworkTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
-    virtual int vf27();
+    virtual int itemScreen();
 };
 
 #include <nitro/codereset.h>
@@ -95,7 +95,7 @@ void ShareHostScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareHostTitle"));
 }
 
-int ShareHostScreen::vf27() {
+int ShareHostScreen::itemScreen() {
     return fromSendTrack ? 0x46 : 0x49;
 }
 

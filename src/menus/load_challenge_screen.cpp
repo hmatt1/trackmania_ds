@@ -64,7 +64,7 @@ struct LoadChallengeScreen : FrontEndSavedTrackScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SaveLoadChallengeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
-    virtual int vf27();
+    virtual int itemScreen();
 };
 
 #include <nitro/codereset.h>
@@ -139,7 +139,7 @@ BOOL LoadChallengeScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-int LoadChallengeScreen::vf27() {
+int LoadChallengeScreen::itemScreen() {
     return 0x5b;
 }
 

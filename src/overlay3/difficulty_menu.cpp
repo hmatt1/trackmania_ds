@@ -69,7 +69,7 @@ static const char* difficultyTitle(MenuState* self);
 //   back to 0x5c (SoloMenuScreen). Was Unk_ov003_02122c64.
 // EVIDENCE: slots (were vf27..vf29, the derived classes' with them): itemScreen vf27 (where every difficulty
 //   item leads: 0x60, 0x65, 0x66), backScreen vf28 (makeItems' back screen, 0x5c), showLockedMessage vf29
-//   (chooseItem/onConfirmNoItem on a locked item, 0x95: the medals needed into MessageScreen).
+//   (chooseItem/onConfirmNoTarget on a locked item, 0x95: the medals needed into MessageScreen).
 struct DifficultySelectScreen : FrontEndMenuScreen {
     u8 insaneOffered;  // EVIDENCE: makeItems adds "DifficultyInsaneButton" while it is set; RaceDifficultySelectScreen's constructor sets it. Was unk_E8.
 
@@ -80,7 +80,7 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int menuItemIndex);
-    virtual void onConfirmNoItem();
+    virtual void onConfirmNoTarget();
     virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     virtual u32 itemScreen() = 0;
@@ -196,7 +196,7 @@ void DifficultySelectScreen::chooseItem(int menuItemIndex) {
     }
 }
 
-void DifficultySelectScreen::onConfirmNoItem() {
+void DifficultySelectScreen::onConfirmNoTarget() {
     FrontEndMenuItem* it = &menuItems[selected];
     if (it->target == 0x95) {
         showLockedMessage(it->text, selected);

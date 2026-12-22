@@ -1,17 +1,17 @@
 // Overlay 3, 0x0210c80c..0x0210de84 (.text), 0x02121a54..0x02121a6c (.init), 0x02121c28..0x02121c2c (.ctor),
 // 0x02124598..0x02124984 (.data), 0x02126e38..0x02126e40 (.bss): one translation unit, Thumb code but the copies of
-// the inline functions of the base class and the derived classes' vf15/vf16 (ARM).
+// the inline functions of the base class and the derived classes' prevPageScreen/nextPageScreen (ARM).
 //
 // The statistics pages: StatisticsPageScreen, derived from FrontEndScreen (src/overlay3/front_end_menu_item.h), and four
 // classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp): RaceStatisticsScreen (index 0x89, the race
 // records), PlatformStatisticsScreen (0x8a, platform), PuzzleStatisticsScreen (0x8b, puzzle) and PerformanceStatisticsScreen (0x8c,
-// performance), the pages the statistics menu (src/overlay3/statistics_menu.cpp) leads to. They differ only in vf15 and
-// vf16, the pages the left (node 1004) and right (1005) arrows lead to (0x98: none, no arrow). vf8 draws the title and
+// performance), the pages the statistics menu (src/overlay3/statistics_menu.cpp) leads to. They differ only in prevPageScreen and
+// nextPageScreen, the pages the left (node 1004) and right (1005) arrows lead to (0x98: none, no arrow). vf8 draws the title and
 // the third save table's (ProfileProgress) counts for the page's mode on the top screen (addPlayCounts, addPerformance)
 // and the bottom one (addRecords, addPerformance), then the back button (1001, to the menu 0x88) and the arrows.
-// The object starts with the copies of the base's inline functions (vf10, vf11, vf15, vf16), then the derived
+// The object starts with the copies of the base's inline functions (vf10, vf11, prevPageScreen, nextPageScreen), then the derived
 // classes' constructors and the base's Thumb functions in the reverse of their order here, then the derived classes'
-// destructors' and vf15/vf16 copies.
+// destructors' and prevPageScreen/nextPageScreen copies.
 // See docs/2026-12-10_object_ov003_0210c80c_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro/types.h>
@@ -62,8 +62,9 @@ struct StatisticsPageScreen : FrontEndScreen {
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GenericBlankTopBG_B"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottomBG_B"; }
-    virtual u32 vf15() { return 0x98; }
-    virtual u32 vf16() { return 0x98; }
+    // EVIDENCE: the screens L (1004) / R (1005) go to (0x98: none); the four pages cycle 0x89..0x8c. Were vf15, vf16.
+    virtual u32 prevPageScreen() { return 0x98; }
+    virtual u32 nextPageScreen() { return 0x98; }
 
     // The pages' contents by the screen's index (0x8d, "StatisticsRecentPlayersTitle", has none).
     void addRecentPlayers(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
@@ -141,13 +142,13 @@ void StatisticsPageScreen::updateScreen(int frames) {
             goTo(0x88, 0, 0, 0, 1);
             break;
         case 1004:
-            if (vf15() != 0x98) {
-                goTo(vf15(), 0, 0, 0, 1);
+            if (prevPageScreen() != 0x98) {
+                goTo(prevPageScreen(), 0, 0, 0, 1);
             }
             break;
         case 1005:
-            if (vf16() != 0x98) {
-                goTo(vf16(), 0, 0, 0, 1);
+            if (nextPageScreen() != 0x98) {
+                goTo(nextPageScreen(), 0, 0, 0, 1);
             }
             break;
         }
@@ -191,10 +192,10 @@ void StatisticsPageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) 
         break;
     }
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
-    if (vf15() != 0x98) {
+    if (prevPageScreen() != 0x98) {
         itemMenu_.ptr->addNode(makeLButton(uiSpriteTable, 0x1a));
     }
-    if (vf16() != 0x98) {
+    if (nextPageScreen() != 0x98) {
         itemMenu_.ptr->addNode(makeRButton(uiSpriteTable, 0x1b));
     }
 }
@@ -347,24 +348,24 @@ void StatisticsPageScreen::addRecentPlayers(Ptr<Menu> titleMenu_, Ptr<Menu> item
 //   statistics menu's "StatisticsRaceButton"). Was Unk_ov003_0210c894.
 struct RaceStatisticsScreen : StatisticsPageScreen {
     RaceStatisticsScreen();
-    virtual u32 vf15();
-    virtual u32 vf16();
+    virtual u32 prevPageScreen();
+    virtual u32 nextPageScreen();
 };
 
 // EVIDENCE: PlatformStatisticsScreen: screen 0x8a, StatisticsPageScreen with "StatisticsPlatformRecordsTitle". Was
 //   Unk_ov003_0210c874.
 struct PlatformStatisticsScreen : StatisticsPageScreen {
     PlatformStatisticsScreen();
-    virtual u32 vf15();
-    virtual u32 vf16();
+    virtual u32 prevPageScreen();
+    virtual u32 nextPageScreen();
 };
 
 // EVIDENCE: PuzzleStatisticsScreen: screen 0x8b, StatisticsPageScreen with "StatisticsPuzzleRecordsTitle". Was
 //   Unk_ov003_0210c854.
 struct PuzzleStatisticsScreen : StatisticsPageScreen {
     PuzzleStatisticsScreen();
-    virtual u32 vf15();
-    virtual u32 vf16();
+    virtual u32 prevPageScreen();
+    virtual u32 nextPageScreen();
 };
 
 // EVIDENCE: PerformanceStatisticsScreen: screen 0x8c, StatisticsPageScreen with "StatisticsPerformanceTitle"
@@ -372,8 +373,8 @@ struct PuzzleStatisticsScreen : StatisticsPageScreen {
 //   "StatisticsMultiplayerButton"). Was Unk_ov003_0210c834.
 struct PerformanceStatisticsScreen : StatisticsPageScreen {
     PerformanceStatisticsScreen();
-    virtual u32 vf15();
-    virtual u32 vf16();
+    virtual u32 prevPageScreen();
+    virtual u32 nextPageScreen();
 };
 
 RaceStatisticsScreen::RaceStatisticsScreen() : StatisticsPageScreen(0x89) {}
@@ -417,13 +418,13 @@ static void getFavouriteEnvName(char* buf) {
 }
 
 #include <nitro/code32.h>
-inline u32 RaceStatisticsScreen::vf15() { return 0x8c; }
-inline u32 RaceStatisticsScreen::vf16() { return 0x8a; }
-inline u32 PlatformStatisticsScreen::vf15() { return 0x89; }
-inline u32 PlatformStatisticsScreen::vf16() { return 0x8b; }
-inline u32 PuzzleStatisticsScreen::vf15() { return 0x8a; }
-inline u32 PuzzleStatisticsScreen::vf16() { return 0x8c; }
-inline u32 PerformanceStatisticsScreen::vf15() { return 0x8b; }
-inline u32 PerformanceStatisticsScreen::vf16() { return 0x89; }
+inline u32 RaceStatisticsScreen::prevPageScreen() { return 0x8c; }
+inline u32 RaceStatisticsScreen::nextPageScreen() { return 0x8a; }
+inline u32 PlatformStatisticsScreen::prevPageScreen() { return 0x89; }
+inline u32 PlatformStatisticsScreen::nextPageScreen() { return 0x8b; }
+inline u32 PuzzleStatisticsScreen::prevPageScreen() { return 0x8a; }
+inline u32 PuzzleStatisticsScreen::nextPageScreen() { return 0x8c; }
+inline u32 PerformanceStatisticsScreen::prevPageScreen() { return 0x8b; }
+inline u32 PerformanceStatisticsScreen::nextPageScreen() { return 0x89; }
 #include <nitro/codereset.h>
 

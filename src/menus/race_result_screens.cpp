@@ -266,11 +266,11 @@ struct QuickRaceResultScreen : RaceResultScreen {
 //   items, confirming goes back to 0x56. EditorTestDrive is the free editor's test drive (a puzzle's,
 //   PuzzleTestDrive, goes to PuzzleResultScreen 0x2c). Was Unk_020bf804, then PuzzleTestResultScreen.
 //   R2's sessions, the free editor's full test runs: finish f12152 / f5184 (EditorTestDrive::onFinishLine), this
-//   screen's makeItems/bottomScreenBackground f12253 / f5285, A (onConfirmNoItem) f12485 / f5517, back to the editor
+//   screen's makeItems/bottomScreenBackground f12253 / f5285, A (onConfirmNoTarget) f12485 / f5517, back to the editor
 //   (20261217-135014 / 20261217-135433).
 struct EditorTestResultScreen : RaceResultScreen {
     EditorTestResultScreen();
-    virtual void onConfirmNoItem();
+    virtual void onConfirmNoTarget();
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* bottomScreenBackground() { return 0; }
     virtual const char* bottomScreenPalette() { return 0; }
@@ -316,7 +316,7 @@ struct NetworkRaceResultScreen : RaceResultScreen {
     //   f82109: the win (10 of 10 points) led to clearPoints on both consoles. Was func_020be184.
     void checkMatchWon();
     virtual void update(int frames);
-    virtual void onConfirmNoItem();
+    virtual void onConfirmNoTarget();
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* bottomScreenBackground() { return "hud/screen/singlemulticardendofracebottombg"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
@@ -1111,7 +1111,7 @@ void EditorTestResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout_
     layout_->hasBack = 0;
 }
 
-void EditorTestResultScreen::onConfirmNoItem() {
+void EditorTestResultScreen::onConfirmNoTarget() {
     goTo(0x56, 2, 0, 0, 1);
 }
 
@@ -1522,7 +1522,7 @@ void NetworkRaceResultScreen::updateScreen(int frames) {
     finishNetworkGame(this);
 }
 
-void NetworkRaceResultScreen::onConfirmNoItem() {
+void NetworkRaceResultScreen::onConfirmNoTarget() {
     networkGame->confirmResults();
     checkMatchWon();
 }

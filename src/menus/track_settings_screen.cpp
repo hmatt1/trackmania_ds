@@ -64,7 +64,7 @@ static const fx32 trackSettingsRowY[7] = {0x12000, 0x2e000, 0x4b000, 0x6a000, 0x
 //   "NumberOfLaps" and the medal times or counts, written back to raceTrack's TrackInfo (vf5). TrackEditor re-shows
 //   editorUi when it returns. Was Unk_020c4580.
 struct TrackSettingsScreen : MenuScreen {
-    u8 confirmed;  // EVIDENCE: set by onConfirmNoItem (going back to the editor), cleared by onBack; leave writes the settings back to trackInfo only when set. Was unk_B4.
+    u8 confirmed;  // EVIDENCE: set by onConfirmNoTarget (going back to the editor), cleared by onBack; leave writes the settings back to trackInfo only when set. Was unk_B4.
 
     Ptr<ChoiceNode> typeChoice;  // EVIDENCE: "ChallengeType" ("RaceMode"/"PlatformMode"; leave: isPlatform). Was unk_B8.
     Ptr<ChoiceNode> difficultyChoice;  // EVIDENCE: "DifficultyType" (Practice..Extreme; TrackInfo::difficulty). Was unk_BC.
@@ -91,7 +91,7 @@ struct TrackSettingsScreen : MenuScreen {
     virtual void update(int frames);
     virtual void leave(int nextState);
     virtual BOOL onBack();
-    virtual void onConfirmNoItem();
+    virtual void onConfirmNoTarget();
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
     virtual void freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
@@ -150,7 +150,7 @@ void TrackSettingsScreen::leave(int nextState) {
     MenuScreen::leave(nextState);
 }
 
-void TrackSettingsScreen::onConfirmNoItem() {
+void TrackSettingsScreen::onConfirmNoTarget() {
     confirmed = 1;
     goTo(0x56, 2, 0, 0, 1);
 }

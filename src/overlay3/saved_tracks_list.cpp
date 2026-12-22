@@ -269,7 +269,7 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
         TrackInfo info;
         savedTracks_->getInfo(slotIndex, &info);
         memcpy(entryNames[slotIndex].unk_00, info.trackName, 12);
-        FrontEndMenuItem item(nameOf(slotIndex), vf27(), 2, 0, 0, 0);
+        FrontEndMenuItem item(nameOf(slotIndex), itemScreen(), 2, 0, 0, 0);
         item.entryIndex = slotIndex;
         item.unk_14 = flags;
         items->push_back(item);
