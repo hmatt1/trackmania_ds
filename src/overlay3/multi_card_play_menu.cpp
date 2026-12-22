@@ -21,12 +21,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Only its lobbyMode is used here (as in src/overlay3/multiplayer_menu.cpp).
-// EVIDENCE: a view of NetworkLobbyScreen (index 0x35; lobbyMode at 0x5c, src/overlay3/network_lobby.cpp). Was Unk_ov003_02105170_35.
-struct NetworkLobbyScreenView {
-    u8 unk_00[0x5c];
-    s32 lobbyMode;
-};
+// The lobby (screen 0x35): NetworkLobbyScreen (src/overlay3/network_lobby.h; only its lobbyMode is used here; was
+// NetworkLobbyScreenView, a view, here).
+#include "network_lobby.h"
 
 // ---- the unit ----
 
@@ -65,7 +62,7 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
 }
 
 BOOL MultiCardPlayMenuScreen::onItemChosen(int itemIndex) {
-    NetworkLobbyScreenView* lobby = (NetworkLobbyScreenView*)stateMachine->getState(0x35);
+    NetworkLobbyScreen* lobby = (NetworkLobbyScreen*)stateMachine->getState(0x35);
     if (itemIndex == 1) {
         lobby->lobbyMode = 1;
     } else if (itemIndex == 0) {

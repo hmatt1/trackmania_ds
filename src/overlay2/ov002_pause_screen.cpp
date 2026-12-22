@@ -29,6 +29,7 @@
 #include "ov002_race_track.h"
 #include "ov002_car_audio_decls.h"
 #include "audio_manager_decls.h"
+#include "track_editor.h"
 
 #include <nitro/code32.h>
 
@@ -45,14 +46,7 @@ struct NetworkRace {
     void retire();
 };
 
-// The object of index 0x56 (one of the classes 0x02042b70 creates); only the two bytes used here are known.
-// REVISIT: src/menus/race_result_screens.cpp has the same class as TrackEditorView (endTestDrive only); not joined in a header.
-// EVIDENCE: a view of TrackEditor (index 0x56; testDriving, endTestDrive). Was Unk_ov002_0210199c_56.
-struct TrackEditorView {
-    u8 unk_00[0xe5];
-    u8 testDriving;  // See src/editor/track_editor.cpp. Was unk_E5.
-    u8 endTestDrive;  // See src/editor/track_editor.cpp. Was unk_E6.
-};
+// The object of index 0x56: TrackEditor (src/editor/track_editor.h; was TrackEditorView, Unk_ov002_0210199c_56, here).
 
 struct UiSpriteTable;
 
@@ -170,7 +164,7 @@ void PauseScreen::enter(int prevState) {
         }
         carRumbleStop(carRumble);
         if (raceSetup->mode == 7) {
-            editorItems = ((TrackEditorView*)stateMachine->getState(0x56))->testDriving;
+            editorItems = ((TrackEditor*)stateMachine->getState(0x56))->testDriving;
             setCellPalettes = 1;
         }
         ownsPause = 0;
@@ -392,7 +386,7 @@ void PauseScreen::runItem(u32 item) {
         } else if (item == 1) {
             restartRace();
         } else if (item == 2) {
-            ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
+            ((TrackEditor*)stateMachine->getState(0x56))->endTestDrive = 1;
             goTo(0x56, 2, 0, 0, 1);
         }
         break;
@@ -402,7 +396,7 @@ void PauseScreen::runItem(u32 item) {
         } else if (editorItems && item == 1) {
             restartRace();
         } else if (editorItems && item == 2) {
-            ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
+            ((TrackEditor*)stateMachine->getState(0x56))->endTestDrive = 1;
             goTo(0x56, 2, 0, 0, 1);
         }
         break;

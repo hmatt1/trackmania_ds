@@ -208,14 +208,10 @@ static inline DebugDraw* getDebugDraw() {
 
 #include "visual_context.h"
 
-// What deleteContexts and the ITCM frame code walk (layerList, made by func_02058424): next is the next one.
-// EVIDENCE: a view of Visual3d: next at 0x14 (Visual3d::next) is the chain the frame code walks; named apart from the other Visual3dView subsets (rename.py keeps one per name). Was Unk_02057a08_Elem.
-struct Visual3dChainView : Visual {
-    RefPtr<Visual3dChainView> next;  // See src/graphics/visual3d.h (Visual3d). Was unk_14.
-    RefPtr<Visual3dChainView> getNext();  // EVIDENCE: returns next (was unk_14), the next element drawFrame draws. Was func_0204d558.
-};
+// What deleteContexts and the ITCM frame code walk (layerList, made by func_02058424): the layers' elements (Visual), a
+// type 1 element's chain through Visual3d::next (getNext). Was Visual3dChainView (a view of Visual3d, Unk_02057a08_Elem).
 struct Layer;  // src/core/application.h
-extern "C" Visual3dChainView** layerGetVisuals(Layer* self);
+extern "C" RefPtr<Visual>* layerGetVisuals(Layer* self);
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
 // their destructor (0x020532b8, element 0x020532d4) with the chain object at 0x027e04a4. Before them (the size
@@ -597,7 +593,7 @@ void GraphicsManager::drawPerfBars() {
     G3_PopMtx(1);
 }
 
-RefPtr<Visual3dChainView> Visual3dChainView::getNext() { return next; }
+RefPtr<Visual> Visual3d::getNext() { return next; }
 
 #include <nitro/code32.h>
 
@@ -901,10 +897,10 @@ void GraphicsManager::drawFrame() {
         }
         NNS_G3dGlb.prmViewPort =
             layer->viewportX1 | (layer->viewportY1 << 8) | (layer->viewportX2 << 16) | (layer->viewportY2 << 24);
-        Visual3dChainView** arr = layerGetVisuals(layer);
+        RefPtr<Visual>* arr = layerGetVisuals(layer);
         u32 n = layerGetVisualCount(layer);
         for (u32 i = 0; i < n; i++) {
-            Visual3dChainView* element = arr[i];
+            Visual* element = arr[i];
             if (element == 0 || element->visualType != 3 || element->visible) {
                 continue;
             }
@@ -937,7 +933,7 @@ void GraphicsManager::drawFrame() {
             map->wasVisible = element->visible;
         }
         for (u32 i = 0; i < n; i++) {
-            Visual3dChainView* element = arr[i];
+            Visual* element = arr[i];
             if (element == 0) {
                 continue;
             }
@@ -946,7 +942,7 @@ void GraphicsManager::drawFrame() {
                 if (type == 1 && displayMode != 7) {
                     int done = 0;
                     BOOL first = ((Visual3d*)element)->cull;
-                    Visual3dChainView* chain = element;
+                    Visual3d* chain = (Visual3d*)element;
                     while (chain != 0 && done == 0) {
                         Visual3d* visual3d = (Visual3d*)chain;
                         Visual3dContext* obj = (Visual3dContext*)visual3d->context;
@@ -962,10 +958,10 @@ void GraphicsManager::drawFrame() {
                             done = drawVisual3dContext(obj, frameCount, currentCamera, !first);
                         }
                         first = FALSE;
-                        chain = chain->getNext();
+                        chain = (Visual3d*)(Visual*)chain->getNext();
                     }
                 } else if (type == 4 && displayMode != 7) {
-                    if (((VisualParticleView*)element)->drawImmediately) {
+                    if (((VisualParticle*)element)->drawImmediately) {
                         immediateParticle[0] = (u32)element;
                         drawVisualParticles(frameCount, &((Camera*)currentCamera)->matrix, &immediateParticle);
                     } else {
@@ -1191,10 +1187,10 @@ void GraphicsManager::deleteContexts() {
     LayerList* layerList_ = layerList;
     for (std::vector<Layer*>::iterator it = layerList_->layers.begin(); it != layerList_->layers.end(); it++) {
         Layer* layer = *it;
-        Visual3dChainView** arr = layerGetVisuals(layer);
+        RefPtr<Visual>* arr = layerGetVisuals(layer);
         u32 n = layerGetVisualCount(layer);
         for (u32 i = 0; i < n; i++) {
-            Visual3dChainView* visual = arr[i];
+            Visual* visual = arr[i];
             if (visual != 0) {
                 delete visual->context;
                 visual->context = 0;
@@ -2331,7 +2327,7 @@ void GraphicsManager::flushCanvas() {
     }
 }
 
-void GraphicsManager::addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprite* sprite, u32 pos, u8 id) {
+void GraphicsManager::addSpriteToAffineLayer(Visual2dMap* map, Visual2dSprite* sprite, u32 pos, u8 id) {
     addSpriteToAffineMap(map->getContext(), sprite->getContext(), pos, id);
 }
 

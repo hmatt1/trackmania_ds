@@ -90,18 +90,9 @@ struct TriggerBox {
     void func_020a64d4();
 };
 
-// The box trigger's marker (src/collision/challenge_finish_box_part.cpp; its base is overlay 2's TriggerMarker).
-struct ChallengeFinishBoxPart {
-    u8 unk_04[0xc];
-
-    ChallengeFinishBoxPart(Trigger* boxTrigger_, const char* triggerName, const MtxFx43* placeMatrix);
-    virtual ~ChallengeFinishBoxPart();
-    void update();
-    void reset(const MtxFx43* matrix);
-    void onLeave(int playerIndex);
-    void onStay(int playerIndex);
-    void onEnter(int playerIndex);
-};
+// The box trigger's marker: ChallengeFinishBoxPart (src/collision/challenge_finish_box_part.h; its base is overlay 2's
+// TriggerMarker, whose triggerMarkerSetMatrix/SetPosition it is given to).
+#include "challenge_finish_box_part.h"
 
 // The plane trigger's part (4 bytes). REVISIT: main's functions for it (src/core/pad_input.cpp) are empty and have C
 // names; what the part is, is not known.
@@ -111,10 +102,6 @@ struct PlaneTriggerPart {
 
 extern "C" {
 extern TrackObjectHandlers* trackObjectHandlers;
-
-// REVISIT: members of the marker's base, TriggerMarker.
-void triggerMarkerSetMatrix(ChallengeFinishBoxPart* self, const MtxFx43* matrix);
-void triggerMarkerSetPosition(ChallengeFinishBoxPart* self, const VecFx32* pos);
 }
 
 static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {

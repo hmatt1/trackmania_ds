@@ -50,28 +50,8 @@
 
 // HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
-// The collision world's interface (src/collision/collision_world.h); only its slot 15 is called here.
-struct CollisionWorldBase {
-    virtual ~CollisionWorldBase();
-    virtual void createSphere();
-    virtual void createBox();
-    virtual void createPlane();
-    virtual void createTrimesh();
-    virtual void createTrimeshWithGrid();
-    virtual void collideShapes();
-    virtual void castSegment();
-    virtual void setQueryMasks();
-    virtual void queueSegment();
-    virtual void castQueuedSegments();
-    virtual void collideShape();
-    virtual void addShape();
-    virtual void removeShape();
-    virtual void removeAllShapes();
-};
-template <class T>
-struct CollisionWorldHolder {
-    static T* s_instance;
-};
+// CollisionWorldBase and CollisionWorldHolder: src/collision/collision_world.h (this file had its own copies).
+#include "collision_world.h"
 
 struct TriggerList {
     virtual void vf0();

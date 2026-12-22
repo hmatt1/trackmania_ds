@@ -51,8 +51,12 @@ struct TrackPiece {
     TrackPiece* pillars[4];  // EVIDENCE: the pieces stacked under a raised piece (its combo parts, by height bits); RaceTrack's and the editor's views call it "stands on pillars". Was unk_B0.
 
     const FxVec3& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
+    u8 getDupIndex() const { return dupIndex; }  // EVIDENCE: returns dupIndex (src/overlay2/ov002_track_loader.cpp). Was getUnk24.
     const FxVec3& getCentreOffset() const { return centreOffset; }  // src/editor/track_editor.cpp's
     const VecFx32& getCentre() const { return centre; }  // src/editor/track_editor.cpp's
+    // EVIDENCE: returns the counted pointer model (src/editor/track_editor.cpp's ARM function 0x0209d150, in the main
+    //   module). Was TrackPieceView::getModel (the users' views of TrackPiece).
+    RefPtr<Visual3d> getModel();
 
     TrackPiece(u32 id_, VecFx32* pos, int rot);
     TrackPiece(const TrackPiece& other);

@@ -444,6 +444,9 @@ static inline void func_tables() {
 // EVIDENCE: the part of SpritePalette (src/resources/sprite_palette.cpp) this unit reads: paletteData
 //   (copySpritePalette, setSpritePalette). A view under its own name: that file includes this header.
 //   Was Unk_0207a1c8.
+// REVISIT: kept view: this unit reads paletteData's colours as u16 (PaletteDataView, src/resources/map_palette.h),
+//   SpritePalette (src/resources/sprite_palette.h) has it as NNSG2dPaletteData (two partial copies, u8* and void*
+//   colours); one NNSG2dPaletteData header first.
 struct SpritePaletteView : Resource<SpriteNames> {
     u8 unk_09[0xb];
     PaletteDataView* paletteData;  // See src/resources/sprite_palette.cpp. Was unk_14.
@@ -475,28 +478,13 @@ struct Visual2dMap;
 struct Visual2dTileMapContext;
 // The draw list's elements of type 3 (src/graphics/visual2d_map.h).
 #include "visual2d_map.h"
-// Elements of type 4.
-// EVIDENCE: the part of VisualParticle (src/graphics/visual_particle.h: the elements of type 4, pool "elVisualParticle") the
-//   frame code reads: drawImmediately at +0x34. Was Unk_02057a08_E4.
-struct VisualParticleView {
-    u8 unk_00[0x34];
-    u8 drawImmediately;
-};
+// Elements of type 4: VisualParticle (src/graphics/visual_particle.h; the frame code reads drawImmediately; was
+// VisualParticleView, Unk_02057a08_E4, here).
 
-// addSpriteToAffineLayer's first argument: +0x0c made on first use, from +0x38. Its context's class:
-// src/graphics/visual2d_tile_map_context_affine.h (with getContext).
+// addSpriteToAffineLayer's first argument: a Visual2dMap (its affine context made on first use, from screenName:
+// Visual2dMap::getContext, src/graphics/visual2d_tile_map_context_affine.h; was Visual2dMapView, Unk_020486a8_A, here).
 struct Visual2dTileMapContextAffine;
 extern "C" ObjectPool affineMapContextPool;
-// EVIDENCE: a view of Visual2dMap (src/graphics/visual2d_map.h): the frame code makes a type 3 element's affine context the
-//   same way, from &screenName (+0x38) into context. Was Unk_020486a8_A.
-struct Visual2dMapView {
-    u8 unk_00[0xc];
-    Visual2dTileMapContextAffine* context;  // See src/graphics/visual.h (Visual::context). Was unk_0C.
-    u8 unk_10[0x28];
-    u8 screenName[1];  // See src/graphics/visual2d_map.h (Visual2dMap::screenName). Was unk_38.
-
-    Visual2dTileMapContextAffine* getContext();  // src/graphics/visual2d_tile_map_context_affine.h
-};
 
 // The vector code comes in the order the file first needs the vectors' classes: std::vector<u32>'s reallocate_copy
 // (0x0204e844), then MapPaletteTable's table (0x0204e8cc.., needed by LinePaletteTransfer below), then the manager's other
@@ -675,7 +663,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void clearCanvas() = 0;
     // EVIDENCE: addSpriteToAffineMap(a's Visual2dTileMapContextAffine, made on first use, b's sprite context, pos, id):
     //   only for an affine map layer (the free function is the one that copies the sprite). Was vf59, then addSpriteToMap.
-    virtual void addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprite* sprite, u32 pos, u8 id) = 0;
+    virtual void addSpriteToAffineLayer(Visual2dMap* map, Visual2dSprite* sprite, u32 pos, u8 id) = 0;
     // EVIDENCE: bitmapBgDrawSprite on the sprite's screen's bitmap BG (bitmapBgs): draws the sprite's cell into the
     //   bitmap at the position pos with palette pal (ScrollingTextScreen's frame). Was vf60. pos is a point:
     //   ScrollingTextScreen passes the address of an FxVec2 temporary, bitmapBgDrawSprite reads its x and y.
@@ -902,7 +890,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void clearCanvasTile(const VecFx32* pos);
     virtual void setCanvasScroll(const VecFx32* scroll, const VecFx32* offset);
     virtual void clearCanvas();
-    virtual void addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprite* sprite, u32 pos, u8 id);
+    virtual void addSpriteToAffineLayer(Visual2dMap* map, Visual2dSprite* sprite, u32 pos, u8 id);
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, const FxVec2* pos, u32 pal);
     virtual void clearBitmap(int bitmapBgIndex);
     virtual void setBitmapPixel(const VecFx32* pos, u32 color, int bitmapBgIndex);

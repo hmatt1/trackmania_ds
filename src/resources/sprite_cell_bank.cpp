@@ -13,29 +13,15 @@
 #include "file_stream.h"
 #include "file_system.h"
 #include "menus/text_table.h"
+#include "sprite_cell_bank.h"
 
 extern "C" {
-void NNS_G2dGetUnpackedCellBank(void* data, void** bank);
+void NNS_G2dGetUnpackedCellBank(void* data, NNSG2dCellDataBank** bank);
 }
-
-// EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.ncer" (NNS_G2dGetUnpackedCellBank). Was Unk_020e0a98.
-struct SpriteCellBank : FileResource<SpriteNames> {
-    u32 transferTiles;  // EVIDENCE: the bank's VRAM transfer data's szByteMax >> 5 (32-byte tiles; 0 without one): the sprite context's allocVram reserves that many (objVramAlloc). Was unk_14.
-    void* cellBank;  // EVIDENCE: NNS_G2dGetUnpackedCellBank(fileData, &cellBank) sets it; freeFileData clears it. Was unk_18.
-    u8* fileData;  // EVIDENCE: the .ncer file load reads; freeFileData delete[]s it. Was unk_1C.
-
-    SpriteCellBank() : cellBank(0), fileData(0) {}
-    virtual ~SpriteCellBank();
-    virtual void onFirstUser();
-    virtual void onLastUser();
-    virtual void onLoaded();
-    virtual BOOL load(const char* name_);
-    virtual void freeFileData();
-};
 
 // REVISIT: the ROM materializes this test as 0/1 before it reads the size, as an inline BOOL function gives; probably
 // a NitroSystem inline for the cell bank's VRAM transfer data (name not checked), written here from the code.
-static inline BOOL cellBankHasVram(void* bank) { return ((u32**)bank)[3] != 0; }  // Was Unk_cellBankHasVram.
+static inline BOOL cellBankHasVram(NNSG2dCellDataBank* bank) { return ((u32**)bank)[3] != 0; }  // Was Unk_cellBankHasVram.
 
 // The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>

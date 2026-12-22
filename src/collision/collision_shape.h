@@ -14,6 +14,15 @@
 #include "fx_vec3.h"
 
 struct CollisionShape;
+struct ObjectPool;
+
+// The pools of the sphere, box and plane shapes (src/collision/trimesh_primitive.cpp defines them, with
+// trimeshPrimitivePool, which src/collision/collision_world.h declares).
+extern "C" {
+extern ObjectPool spherePrimitivePool;
+extern ObjectPool box3dPrimitivePool;
+extern ObjectPool plane3dPrimitivePool;
+}
 
 // The points and directions of segments and hits are the game's vector, FxVec3 (src/collision/fx_vec3.h; this header had
 // its own copy, CollisionVec).

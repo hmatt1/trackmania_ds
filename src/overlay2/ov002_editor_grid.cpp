@@ -14,134 +14,25 @@
 #include "ov002_editor_ui_decls.h"
 #include "ov002_track_piece_catalog_decls.h"
 #include "ov002_track_piece_decls.h"
+#include "graphics_manager.h"
 
 #include <nitro/code32.h>
 
 // ---- external types & declarations ----
 
-template <typename T>
-class CollisionWorldHolder {
-public:
-    static T* s_instance;
-};
+// CollisionWorldBase and CollisionWorldHolder: src/collision/collision_world.h (this file had its own copies).
+#include "collision_world.h"
 
-class CollisionWorldBase : public CollisionWorldHolder<CollisionWorldBase> {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void createSphere();
-    virtual void createBox();
-    virtual void createPlane();
-    virtual void createTrimesh();
-    virtual void createTrimeshWithGrid();
-    virtual void collideShapes();
-    virtual void castSegment();
-    virtual void setQueryMasks();
-    virtual void queueSegment();
-    virtual void castQueuedSegments();
-    virtual void collideShape();
-    virtual void addShape();
-    virtual void removeShape();
-    virtual void removeAllShapes();
-    virtual void releaseMeshes();
-};
+// TrackPiece: src/overlay2/ov002_track_piece.h (this file had its own partial copy, with GridPos, Unk_0210a098_GridPos,
+// for gridPos and getPos for getPosition).
+#include "ov002_track_piece.h"
 
-// EVIDENCE: TrackPiece::gridPos's type (grid x, y, z). Was Unk_0210a098_GridPos.
-struct GridPos {
-    s32 x;
-    s32 y;
-    s32 z;
-};
+// TrackPieceShape and TrackPieceInfo: src/overlay2/ov002_track_piece_shape.h, ov002_track_piece_info.h (this file had
+// its own partial copies).
+#include "ov002_track_piece_shape.h"
+#include "ov002_track_piece_info.h"
 
-struct TrackPiece {
-    s32 id;       // piece id See src/overlay2/ov002_track_piece.cpp. Was unk_00.
-    s32 shapeId;       // shape id See src/overlay2/ov002_track_piece.cpp. Was unk_04.
-    u8 unk_08[0x20];
-    VecFx32 position;   // world pos See src/overlay2/ov002_track_piece.cpp. Was unk_28.
-    GridPos gridPos; // grid x, y, z See src/overlay2/ov002_track_piece.cpp. Was unk_34.
-    u8 unk_40[0x5c];
-    u8 rotation;        // rotation (0..3) See src/overlay2/ov002_track_piece.cpp. Was unk_9c.
-    u8 collisionEnabled;  // See src/overlay2/ov002_track_piece.cpp. Was unk_9d.
-    u8 raised;  // See src/overlay2/ov002_track_piece.cpp. Was unk_9e.
-    u8 fixed;         // See src/overlay2/ov002_track_piece.cpp. Was unk_9F.
-    u8 hasLowModel;  // See src/overlay2/ov002_track_piece.cpp. Was unk_a0.
-    u8 unk_a1;
-    u8 fullEnvCost;  // See src/overlay2/ov002_track_piece.cpp. Was unk_a2.
-    u8 unk_a3;
-    u8 unk_a4[0x0c];
-    s32 pillars;       // has pillar / supports See src/overlay2/ov002_track_piece.cpp. Was unk_b0.
-    u8 unk_b4[0x0c];
-
-    const VecFx32& getPos() const { return position; }
-
-    TrackPiece(u32 id_, VecFx32* pos, int rot); // int: symbols.txt / src/editor/track_editor.cpp mangle it `i`
-    ~TrackPiece();
-};
-
-struct TrackPieceShape {
-    s32 id;
-    u8 sx;
-    u8 sy;
-    u8 sz;
-    u8 unk_0b;
-    virtual const u8* getGrid() const = 0;
-};
-
-struct TrackPieceInfo {
-    s32 id;
-    s32 shapeId;
-    u8 cost;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_08.
-    u8 envCost;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_09.
-};
-
-// EVIDENCE: a view of GraphicsManager (graphicsManager). Was Unk_020e54c4.
-struct GraphicsManagerView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual void vf29();
-    virtual void vf30();
-    virtual void vf31();
-    virtual void vf32();
-    virtual void vf33();
-    virtual void vf34();
-    virtual void vf35();
-    virtual void vf36();
-    virtual void vf37();
-    virtual void vf38();
-    virtual void vf39();
-    virtual void releaseAllModels();  // GraphicsManager::releaseAllModels
-};
-
-extern "C" {
-extern GraphicsManagerView* graphicsManager;
-}
+// graphicsManager: GraphicsManager (src/graphics/graphics_manager.h; was GraphicsManagerView, Unk_020e54c4, here).
 
 // ---- rodata ----
 
@@ -337,7 +228,7 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
         sz = shape->sx;
     }
 
-    if (piece->pillars != 0) {
+    if (piece->pillars[0] != 0) {
         BOOL isEnv2 = (raceSetup->environment == 2);
         s32 pid = piece->id;
         for (s32 y = 0; y < gy; y++) {
@@ -385,7 +276,7 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
         undo = self->undoPool.back();
         self->undoPool.pop_back();
         undo->action = 0;
-        const VecFx32& ppos = piece->getPos();
+        const VecFx32& ppos = piece->getPosition();
         undo->pos.x = ppos.x;
         undo->pos.y = ppos.y;
         undo->pos.z = ppos.z;
@@ -396,7 +287,7 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
         clearRedo(self);
     }
 
-    if (piece->pillars != 0) {
+    if (piece->pillars[0] != 0) {
         s32 add2 = 0;
         s32 add1 = 0;
         TrackPieceCatalog* cat = trackPieceCatalog;
@@ -487,7 +378,7 @@ extern "C" BOOL editorGridRemovePiece(
         self->undoPool.pop_back();
         TrackPiece* slotPiece = self->pieces[slot];
         undo->action = 1;
-        const VecFx32& ppos = slotPiece->getPos();
+        const VecFx32& ppos = slotPiece->getPosition();
         undo->pos.x = ppos.x;
         undo->pos.y = ppos.y;
         undo->pos.z = ppos.z;
@@ -505,19 +396,19 @@ extern "C" BOOL editorGridRemovePiece(
     TrackPieceInfo* pinfo;
     u8 fullCost = slotPiece->fullEnvCost;
     if (slotPiece->id == 57 && raceSetup->environment == 2) {
-        const VecFx32& ppos = slotPiece->getPos();
+        const VecFx32& ppos = slotPiece->getPosition();
         VecFx32 abovePos;
         abovePos.x = ppos.x;
         abovePos.y = ppos.y;
         abovePos.z = ppos.z;
         abovePos.y += 16 * FX32_ONE;
         above = editorGridPieceAt(self, &abovePos);
-        if (above != NULL && above->pillars != 0) {
+        if (above != NULL && above->pillars[0] != 0) {
             restorePillar = TRUE;
         }
     }
 
-    if (self->pieces[slot]->pillars != 0) {
+    if (self->pieces[slot]->pillars[0] != 0) {
         s32 sub2 = 0;
         s32 sub1 = 0;
         TrackPieceCatalog* cat = trackPieceCatalog;
@@ -729,7 +620,7 @@ extern "C" TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece
 
     s32 idx;
     s32 origY = gy;
-    s32 yCount = (piece->pillars != 0) ? gy : 0;
+    s32 yCount = (piece->pillars[0] != 0) ? gy : 0;
     while (yCount >= 0) {
         idx = 0;
         for (s32 y = 0; y < shape->sy; y++) {
@@ -772,7 +663,7 @@ extern "C" BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece) {
         sz = shape->sx;
     }
 
-    s32 yCount = (piece->pillars != 0) ? gy : 0;
+    s32 yCount = (piece->pillars[0] != 0) ? gy : 0;
     while (yCount >= 0) {
         idx = 0;
         for (s32 y = 0; y < shape->sy; y++) {
@@ -914,7 +805,7 @@ extern "C" void editorGridUpdateMarkers(EditorGrid* self, u8 flag) {
 //   a piece costs its full envCost. Was func_ov002_0212464c.
 extern "C" BOOL editorGridHasSameNeighbour(EditorGrid* self, TrackPiece* piece) {
     s32 y;
-    const GridPos& gp = piece->gridPos;
+    const VecFx32& gp = piece->gridPos;
     u8 pid = (u8)piece->id;
     for (y = gp.y; y < gp.y + 1; y++) {
         for (s32 x = 0; x < 20; x++) {

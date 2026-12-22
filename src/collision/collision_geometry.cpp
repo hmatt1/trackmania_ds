@@ -8,8 +8,6 @@
 #include "visual.h"
 #include "fx_vec3_impl.h"
 
-extern "C" ObjectPool box3dPrimitivePool;
-
 // EVIDENCE: BoxShape's centre, half sizes and axes as intersectSegmentBox reads them (Box3dPrimitive passes its
 //   center). Was Unk_0207b86c_Box.
 struct OrientedBox {

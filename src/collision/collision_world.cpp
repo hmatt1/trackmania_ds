@@ -23,10 +23,8 @@ extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* box, Col
 extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* trimesh, CollisionHit* hits, u8 swap);
 extern "C" void trimeshCreateGrid(TrimeshPrimitive* self, u32 cellsX, u32 cellsY, u32 cellsZ);
 
-// The shapes' pools (their files define them).
-extern "C" ObjectPool spherePrimitivePool;
-extern "C" ObjectPool box3dPrimitivePool;
-extern "C" ObjectPool plane3dPrimitivePool;
+// The shapes' pools: src/collision/collision_shape.h, collision_world.h (src/collision/trimesh_primitive.cpp defines them).
+
 extern "C" std::vector<u32> candidateTriangles;
 
 

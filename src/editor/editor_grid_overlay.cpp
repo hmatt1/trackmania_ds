@@ -8,33 +8,17 @@
 #include "ov002_track_piece_catalog.h"
 // TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece; this file had a view of it).
 #include "ov002_track_piece.h"
+#include "ov002_track_piece_shape.h"
 #include "ov002_editor_grid_decls.h"
 #include "ov002_track_piece_catalog_decls.h"
+#include "track_editor.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: a local view of the owner (TrackEditor, defined in src/editor/track_editor.cpp, no header), read through a
-// cast. Only what this file reads.
-
-// EVIDENCE: a view of TrackEditor (editMode, newPiece, selectedPiece, hoverPiece). Was Unk_020d1ff8_Owner.
-struct TrackEditorView {
-    u8 unk_00[0xa8];
-    s32 editMode;  // See src/editor/track_editor.cpp. Was unk_A8.
-    u8 unk_AC[0x104 - 0xac];
-    TrackPiece* newPiece;  // See src/editor/track_editor.cpp. Was unk_104.
-    TrackPiece* selectedPiece;  // See src/editor/track_editor.cpp. Was unk_108.
-    TrackPiece* hoverPiece;  // See src/editor/track_editor.cpp. Was unk_10C.
-};
-
-// EVIDENCE: a view of TrackPieceShape (sx, sy, sz). Was Unk_02126f2c_Info.
-struct TrackPieceShapeView {
-    u8 unk_00[8];
-    u8 sx;  // See src/editor/track_editor.cpp (TrackPieceShape). Was unk_08.
-    u8 sy;  // See TrackPieceShape. Was unk_09.
-    u8 sz;  // See TrackPieceShape. Was unk_0A.
-};
+// The owner, TrackEditor (src/editor/track_editor.h; was TrackEditorView, Unk_020d1ff8_Owner, here), and
+// TrackPieceShape (src/overlay2/ov002_track_piece_shape.h; was TrackPieceShapeView, Unk_02126f2c_Info).
 
 // ---- the unit ----
 
@@ -42,7 +26,7 @@ struct TrackPieceShapeView {
 // 64-bit multiply's narrowing as a call. One fx64 temporary reused for the three scales, with the two zeros after
 // the store for the first row and before it for the other two, is what gives the ROM's order of the zero stores.
 #define UNK_020D1FF8_MTX(m, p)                                                                         \
-    TrackPieceShapeView* info = (TrackPieceShapeView*)((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->shapeId); \
+    TrackPieceShape* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->shapeId); \
     int w = info->sx;                                                            \
     int d = info->sz;                                                            \
     if ((p)->rotation == 1 || (p)->rotation == 3) {                                      \
@@ -106,7 +90,7 @@ inline EditorGrid* getEditorGrid() {
 }
 
 void EditorGridOverlay::drawSelectionBox() {
-    TrackEditorView* view = (TrackEditorView*)editor;
+    TrackEditor* view = editor;
     s32 mode = view->editMode;
     EditorGrid* grid = getEditorGrid();
     TrackPiece* selected = view->selectedPiece;

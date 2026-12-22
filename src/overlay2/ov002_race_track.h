@@ -77,7 +77,8 @@ void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* piece);
 void raceTrackMakeCheckpoints(RaceTrack* self);
 void raceTrackMakeFinishLines(RaceTrack* self);
 s32 raceTrackCountFinishes(RaceTrack* self);
-s32 raceTrackCountStarts(RaceTrack* self);
+// u32: its caller (src/menus/track_check_screen.cpp) compares it unsigned (> 1).
+u32 raceTrackCountStarts(RaceTrack* self);
 TrackPiece* raceTrackGetStart(RaceTrack* self);
 void raceTrackFillGrid(RaceTrack* self);
 void raceTrackSetPieces(RaceTrack* self, TrackPiece** list, BOOL fill);

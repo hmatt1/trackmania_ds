@@ -38,6 +38,8 @@ struct ParticlePhysics {
 };
 
 // EVIDENCE: a view of a ParticleSystem (particles, their count, physics). Was Unk_ov002_021236e0_Sim.
+// REVISIT: kept view: physics (0x14) and cameraDivX..Z belong to a derived system src/ has no class for
+//   (src/graphics/visual_particle.h's ParticleSystem has only particles); ParticleView goes with it.
 struct ParticleSystemView : virtual RefCounted {
     ParticleView* particles;  // EVIDENCE: ParticleSystem::particles' data (src/graphics/visual_particle.h; Vis is its Particle): the loop places and fades them. Was unk_04.
     u32 particleCount;  // EVIDENCE: that vector's size, the loop's count. Was unk_08.

@@ -13,25 +13,11 @@
 #include "file_stream.h"
 #include "file_system.h"
 #include "menus/text_table.h"
+#include "sprite_characters.h"
 
 extern "C" {
-void NNS_G2dGetUnpackedBGCharacterData(void* data, void** chr);
+void NNS_G2dGetUnpackedBGCharacterData(void* data, NNSG2dCharacterData** chr);
 }
-
-// EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.ncgr" (NNS_G2dGetUnpackedBGCharacterData).
-//   Was Unk_020e0b44.
-struct SpriteCharacters : FileResource<SpriteNames> {
-    void* characterData;  // EVIDENCE: NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData) sets it; freeFileData clears it. Was unk_14.
-    u8* fileData;  // EVIDENCE: the .ncgr file load reads; freeFileData delete[]s it. Was unk_18.
-
-    SpriteCharacters() : characterData(0), fileData(0) {}
-    virtual ~SpriteCharacters();
-    virtual void onFirstUser();
-    virtual void onLastUser();
-    virtual void onLoaded();
-    virtual BOOL load(const char* name_);
-    virtual void freeFileData();
-};
 
 // The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>

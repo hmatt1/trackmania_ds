@@ -81,82 +81,22 @@ inline FxVec3 vecDiffZYX(FxVec3 a, FxVec3 b) {
 
 // HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
-struct CollisionWorldBase {
-    virtual ~CollisionWorldBase();
-    virtual void createSphere();
-    virtual void createBox();
-    virtual void createPlane();
-    virtual void createTrimesh();
-    virtual void createTrimeshWithGrid();
-    virtual void collideShapes();
-    virtual void castSegment();
-    virtual void setQueryMasks();
-    virtual void queueSegment();
-    virtual void castQueuedSegments();
-    virtual void collideShape();
-    virtual void addShape();
-    virtual void removeShape();
-    virtual void removeAllShapes();
-    virtual void releaseMeshes();
-};
-template <class T>
-struct CollisionWorldHolder {
-    static T* s_instance;
-};
+// CollisionWorldBase and CollisionWorldHolder: src/collision/collision_world.h (this file had its own copies).
+#include "collision_world.h"
 
 // A piece on the grid (0xc0 bytes; overlay 2's 0x0210a098 makes it, 0x02109b38 is its destructor).
 #include "ov002_track_piece.h"
 
-// What overlay 2's 0x02126ee4 gives for an id.
-// EVIDENCE: a view of TrackPieceInfo (overlay 2's 0x02126ee4; shapeId, name1, name2). Was Unk_02126ee4_Entry.
-struct TrackPieceInfoView {
-    u8 unk_00[4];
-    u32 shapeId;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_04.
-    u8 unk_08[0x2c];
-    s32 name1;  // the 1st model name (0: none). See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_34.
-    s32 name2;  // the 2nd model name, for a raised piece. See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_38.
-};
+// What overlay 2's 0x02126ee4 and 0x02126f2c give for an id: TrackPieceInfo and TrackPieceShape
+// (src/overlay2/ov002_track_piece_info.h, ov002_track_piece_shape.h; were TrackPieceInfoView, Unk_02126ee4_Entry, and
+// TrackPieceShapeView, Unk_02126f2c_Info, here).
+#include "ov002_track_piece_info.h"
+#include "ov002_track_piece_shape.h"
 
-// What overlay 2's 0x02126f2c gives for an id.
-// EVIDENCE: a view of TrackPieceShape (overlay 2's 0x02126f2c; sx, sy, sz). Was Unk_02126f2c_Info.
-struct TrackPieceShapeView {
-    u8 unk_00[8];
-    u8 sx;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceShape). Was unk_08.
-    u8 sy;  // See TrackPieceShape. Was unk_09.
-    u8 sz;  // See TrackPieceShape. Was unk_0A.
-};
-
-// EVIDENCE: a view of MenuNode (visible at 0x4f). Was Unk_ov002_0212e240_8_8.
-struct MenuNodeView {
-    u8 unk_00[0x4f];
-    u8 visible;  // See src/menus/ui_nodes.h (MenuNode). Was unk_4F.
-};
-
-// EVIDENCE: a view of Menu (root at 0x08). Was Unk_ov002_0212e240_8.
-struct MenuView {
-    u8 unk_00[8];
-    MenuNodeView* root;  // See src/menus/ui_nodes.h (Menu). Was unk_08.
-};
-
-struct EditorUi {
-    void* editor;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_000.
-    u8 unk_004[4];
-    MenuView* touchMenu;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_008.
-    u8 unk_00C[0x74 - 0xc];
-    s32 helpId;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_074.
-    u8 unk_078[0x12c - 0x78];
-    s32 selectedPiece;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_12C.
-    u8 unk_130[0x148 - 0x130];
-    u8 clearAllConfirmed;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_148.
-    u8 trackValid;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_149.
-    u8 unk_14A[2];
-    s32 saveSlot;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_14C.
-    s32 loadSlot;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_150.
-
-    EditorUi();
-
-    ~EditorUi();
-};
+// EditorUi (src/overlay2/ov002_editor_ui.h; this file had its own partial copy) and its touchMenu, a Menu
+// (src/menus/ui_nodes.h; were MenuView, Unk_ov002_0212e240_8, and MenuNodeView, Unk_ov002_0212e240_8_8, here).
+#include "menus/ui_nodes.h"
+#include "ov002_editor_ui.h"
 
 // CameraController (src/race/camera_controller.h) in place of a view; CameraController was Unk_027e0bac_Item (a view) here.
 
@@ -189,27 +129,13 @@ struct AuthorName {
     char unk_00[12];
 };
 
-// What testDrive points to (another of the classes 0x02042b70 creates); only what this file reads.
-// Its fields start in RaceState's tail padding (0x46).
-// EVIDENCE: a view of EditorTestDrive (src/overlay2/ov002_editor_test_drive.h: backToEditor, fullRun, startTestDrive). Was Unk_0209d25c_54.
-struct EditorTestDriveView : RaceState {
-    u8 backToEditor;  // See src/overlay2/ov002_editor_test_drive.h. Was unk_46, then restarted.
-    u8 unk_47[0x12];
-    u8 fullRun;    // See src/overlay2/ov002_editor_test_drive.h. Was unk_59.
-
-    virtual void startTestDrive();
-};
-
 // The two kinds of testDrive (0x5c bytes each): EditorTestDrive (constructor 0x0212426c) and PuzzleTestDrive
 // (0x020b1410). EditorTestDrive's canRestart (0x020986fc) is this file's code in the ROM, the rest of it overlay
-// 2's (src/overlay2/ov002_editor_test_drive.h; the destructor declared here keeps its vtable out of this object).
-struct EditorTestDrive : EditorTestDriveView {
-    EditorTestDrive();
-    virtual ~EditorTestDrive();
-    virtual BOOL canRestart();
-};
+// 2's (src/overlay2/ov002_editor_test_drive.h; was EditorTestDriveView, Unk_0209d25c_54, here).
+#include "overlay2/ov002_editor_test_drive.h"
 
-struct PuzzleTestDrive : EditorTestDriveView {
+// PuzzleTestDrive (src/race/puzzle_test_drive.cpp); only its constructor is used here.
+struct PuzzleTestDrive : EditorTestDrive {
     PuzzleTestDrive();
 };
 
@@ -222,21 +148,8 @@ struct PuzzleTestDrive : EditorTestDriveView {
 
 // Visual3d (src/graphics/visual3d.h) in place of a view; Visual3d was Unk_0209d25c_94 (a view) here.
 
-// An element of overlay 2's 0x0212e598 list (TrackPiece in src/race/race_state.cpp); only what this file
-// uses. Its counted getter is this file's ARM code.
-// EVIDENCE: a partial view of TrackPiece (raceTrackGetStart returns the start piece; model at 0x94), as
-//   src/overlay2/ov002_track_loader.cpp's TrackPieceView. Was Unk_0209d25c_e598Elem.
-struct TrackPieceView {
-    u8 unk_00[0x28];
-    FxVec3 position;  // See src/overlay2/ov002_track_piece.cpp (TrackPiece). Was unk_28.
-    u8 unk_34[0x60];
-    Visual3d* model;  // See src/overlay2/ov002_track_piece.cpp (TrackPiece). Was unk_94.
-
-    // REVISIT: an inline getter as TrackPiece's.
-    const FxVec3& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
-
-    RefPtr<Visual3d> getModel();
-};
+// TrackPiece (src/overlay2/ov002_track_piece.h) in place of a view: its counted getter getModel is this file's ARM code
+// (was TrackPieceView, Unk_0209d25c_e598Elem).
 
 struct RaceHud;
 
@@ -275,11 +188,11 @@ void trackSceneSetStartModel(TrackScene* self, Visual3d* startModel);
 //   moveUp/moveDown's locals take other stack slots.
 extern void* trackPieceCatalog;
 }
-static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
-    return (TrackPieceInfoView*)((TrackPieceCatalog*)table)->getPiece((s32)id);
+static inline TrackPieceInfo* getPiece(void* table, u32 id) {
+    return ((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
-static inline TrackPieceShapeView* getShape(void* table, u32 id) {
-    return (TrackPieceShapeView*)((TrackPieceCatalog*)table)->getShape((s32)id);
+static inline TrackPieceShape* getShape(void* table, u32 id) {
+    return ((TrackPieceCatalog*)table)->getShape((s32)id);
 }
 static inline BOOL hasCombo(void* table, u32 id) {
     return ((TrackPieceCatalog*)table)->hasCombo((s32)id);
@@ -288,7 +201,6 @@ static inline u32 getShapeId(void* table, s32 index) {
     return (u32)((TrackPieceCatalog*)table)->getShapeId(index);
 }
 extern "C" {
-void editorTestDriveSetPieces(EditorTestDriveView* self);
 void* trackLoaderPack(void* p, TrackInfo* rec, void* a, void* buf, u32 size);
 // REVISIT: kept local: the owner (src/overlay2/ov002_editor_grid.cpp) takes a std::vector<TrackPiece*>*; this file's
 //   lists are std::vector<u32> (another instantiation of the vector's copies).
@@ -371,7 +283,6 @@ static inline fx32 lerpFx32(fx32 a, fx32 b, fx32 t) {
 }
 
 extern "C" {
-void editorTestDriveSetStart(EditorTestDriveView* self, int hasStart, VecFx32* pos, u8 rot);
 void MIi_CpuCopyFast(const void* src, void* dst, u32 size);
 }
 
@@ -409,8 +320,8 @@ static inline BOOL trackPieceHasCombo(TrackPiece* self) {
 // How high a piece can go (fx32).
 static inline fx32 trackPieceMaxHeight(TrackPiece* self) {
     void* table = trackPieceCatalog;
-    TrackPieceShapeView* info = getShape(table, self->shapeId);
-    TrackPieceInfoView* piece = getPiece(table, self->id);
+    TrackPieceShape* info = getShape(table, self->shapeId);
+    TrackPieceInfo* piece = getPiece(table, self->id);
     fx32 height = (fx32)(((fx64)intToFx32(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, self->id)) {
         height = (fx32)((double)((16 - info->sy) << 15) + 0.5);
@@ -424,114 +335,17 @@ static inline fx32 trackPieceMaxHeight(TrackPiece* self) {
 
 // ---- the unit ----
 
-// EVIDENCE: the track editor (state 0x56), for the free editor and the puzzles both. Batch 8 named it PuzzleMode
-//   from "puz/%s/%d"; the code shows more: enter loads a puzzle ("puz/%s/%d", when raceSetup->mode is 7: isPuzzle,
-//   pieces marked fixed), the empty template "tracks/prebuild%d" (trackNumber < 0) or a saved track (loadTrack,
-//   SavedTracks::readTrack), creates EditorUi/EditorGrid and sets editorUi->editor = this; EditorUi's button ids drive
-//   its methods (7 draw, 8 delete, 9 select, 10 grid, 11/12 undo/redo, 16 save, 17 load, 18/19 test, 27..34 the piece
-//   buttons); it saves (saveTrack, SavedTracks::storeTrack) and goes to the save/load screens 0x71/0x70. The test
-//   drive runs in testDrive (overlay 2's EditorTestDrive, or PuzzleTestDrive in a puzzle). Was Unk_0209d25c, then
-//   PuzzleMode.
-struct TrackEditor : RaceState {
-    s32 unk_48;  // NOTE: 0 from the constructor; nothing in the ROM's editor code reads it
-    fx32 unk_4C;  // NOTE: 0x1000 from the constructor; nothing reads it
-    s32 unk_50;  // NOTE: 0 from the constructor; nothing reads it
-    EditorTestDriveView* testDrive;  // EVIDENCE: EditorTestDrive / PuzzleTestDrive made in enter; update runs it while testDriving. Was unk_54.
-    RoadPainter* roadPainter;  // EVIDENCE: the RoadPainter the draw mode (0) paints with (roadPainterPaint). Was unk_58.
-    fx32 zoom;  // EVIDENCE: the camera's distance (updateCamera); setZoom from the EditorUi zoom slider. Was unk_5C.
-    fx32 cursorHeight;  // EVIDENCE: cursor.y + 0xc000 (0xc000 at the start), +-0x8000 per level with cursor.y in moveUp/moveDown/liftSelectedPiece; Workbench session 20261217-142304 f10723-f11027: L+up/down 0x14000, 0x1c000, 0x24000; read by nothing here. Was unk_60.
-    s32 cameraYaw;  // EVIDENCE: updateCamera's MTX_RotY43 angle; dragging with key [10] held changes it. Was unk_64.
-    s32 cameraPitch;  // EVIDENCE: updateCamera's MTX_RotX43 angle (kept in -0x7ff..0x800). Was unk_68.
-    s32 testDriveCamera;  // EVIDENCE: the camera toggleTestDrive fades to (cameraManagerFadeTo), from the profile's choice for the environment. Was unk_6C.
-    FxVec3 cameraTarget;  // EVIDENCE: the look-at target of updateCamera (mtxLookAt). Was unk_70.
-    FxVec3 unk_7C;  // NOTE: cameraTarget's start copied in the constructor; nothing reads it
-    s32 lastTouchX;  // EVIDENCE: the last touch point (0x7fffffff when released); touchToGrid's screen x. Was unk_88.
-    s32 lastTouchY;  // EVIDENCE: see lastTouchX. Was unk_8C.
-    FxVec3 forward;  // EVIDENCE: (0, 0, 1) turned by cameraYaw (updateCamera); the d-pad moves cameraTarget along it. Was unk_90.
-    FxVec3 cursor;  // EVIDENCE: the grid place being edited (touchToGrid, the box of EditorGridOverlay, a new piece's place). Was unk_9C.
-    s32 editMode;  // EVIDENCE: setEditMode: 0 draw (road painter), 1 place, 2 delete, 3 select; 4 before the first. Was unk_A8.
-    u8 savedCamera[0xdc - 0xac];  // EVIDENCE: the camera matrix kept by toggleTestDrive and put back after the drive. Was unk_AC.
-    u8 gridShown;  // EVIDENCE: toggleGrid / key [7] flip it into gridOverlay->showGrid. Was unk_DC.
-    u8 unk_DD;  // NOTE: cleared by the constructor and enter; nothing reads it
-    s32 shoulderKeyMode;  // EVIDENCE: handleInput: 3 (newPiece or selectedPiece) or 4 (none) while key [10] (L in control scheme 0, R in scheme 1, editorKeys) is held, else 0; then [0]/[1] call moveDown/moveUp, 3 also lets [2]/[3] rotatePiece, 0 moves the camera; Workbench session 20261217-142304 f10718-f10999: 4 on L+up/down, 3 on L+left/right with a piece. Was unk_E0, then lKeyMode.
-    u8 isPuzzle;  // EVIDENCE: raceSetup->mode == 7 (enter); loads "puz/%s/%d", forbids covering fixed pieces. Was unk_E4.
-    u8 testDriving;  // EVIDENCE: toggled by toggleTestDrive; update runs testDrive while set; PauseScreen reads it. Was unk_E5.
-    u8 endTestDrive;  // EVIDENCE: set by PauseScreen's and PuzzleResultScreen's "back to the editor"; update ends the drive. Was unk_E6.
-    u8 placingTestStart;  // EVIDENCE: pickTestStart (button 18) sets it; the piece then placed is the test drive's start (toggleTestDrive). Was unk_E7.
-    u8 dragging;  // EVIDENCE: set while the selected piece follows the stylus in mode 3, cleared on release. Was unk_E8.
-    FxVec3 grabOffset;  // EVIDENCE: the held piece's offset from cursor (trackPieceSetPosition(cursor - grabOffset)). Was unk_EC.
-    u8 quitAfterSave;  // EVIDENCE: the quit query's "save" (state 0x6b answer 0): after the save screen 0x71, go to state 5. Was unk_F8.
-    u8 loadAfterSave;  // EVIDENCE: the load query's "save" (state 0x6f answer 0): after the save screen, go to the load screen 0x70. Was unk_F9.
-    u8 fading;  // EVIDENCE: fadeToState sets it; update waits for the fade, then switches to nextState. Was unk_FA.
-    u8 hideTop;  // EVIDENCE: fadeToState's a: fade the top screen and editorUiHideTop. Was unk_FB.
-    u8 hideBottom;  // EVIDENCE: fadeToState's b: fade the bottom screen and editorUiHideBottom. Was unk_FC.
-    s32 nextState;  // EVIDENCE: the state fadeToState switches to once faded (stateMachine->setNextState). Was unk_100.
-    TrackPiece* newPiece;  // EVIDENCE: the piece being placed (takePiece makes it, placeNewPiece adds it to the grid). Was unk_104.
-    TrackPiece* selectedPiece;  // EVIDENCE: the piece chosen in select mode (moved, rotated, lifted; commitMove). Was unk_108.
-    TrackPiece* hoverPiece;  // EVIDENCE: the piece under the stylus in select mode (pickPiece) until released. Was unk_10C.
-    VecFx32 selectedFromPos;  // EVIDENCE: selectedPiece's place when chosen; trackPiecePlace puts it back if commitMove fails. Was unk_110.
-    u8 selectedFromRot;  // EVIDENCE: selectedPiece's rotation when chosen (see selectedFromPos). Was unk_11C.
-    u8 unk_11D;  // NOTE: cleared by the constructor and enter; nothing reads it
-    u8 controlScheme;  // EVIDENCE: the profile's control setting, as EditorUi::controlScheme; picks the row of editorKeys. Was unk_11E.
-    u8 wasTouching;  // EVIDENCE: inputDevice->isTouching() of the last frame (handleInput). Was unk_11F.
-    s32 moveSoundTimer;  // EVIDENCE: frames since the move sound; the sound plays again at 5 or more. Was unk_120.
-    u8 modified;  // EVIDENCE: set by every change to the grid, cleared by saveTrack/loadTrack; quit and load ask to save while set. Was unk_124.
-    RefPtr<EditorGridOverlay> gridOverlay;  // EVIDENCE: the EditorGridOverlay made in enter (box, grid lines). Was unk_128.
-    RefPtr<Visual> overlayParticle;  // EVIDENCE: the VisualParticle that draws gridOverlay (its system). Was unk_12C.
+// TrackEditor: src/editor/track_editor.h.
+#include "track_editor.h"
 
-    TrackEditor();
-    virtual ~TrackEditor();
-    virtual void enter(int prevState);
-    virtual void update(int frames);
-    virtual void leave(int nextState_);
-    virtual void unload(u32 flags);
-    virtual void restart(BOOL toStart);
-    virtual void onFinishLine(int unused);
-    virtual void onCheckpoint(int pieceIndex, int checkpointNumber);
-    virtual BOOL canRestart();
-
-    void handleInput(u32 frames);
-    TrackPiece* pickPiece();
-    void lookAtPiece();
-    BOOL placeNewPiece(TrackPiece* piece);
-    void touchToGrid(fx32 height, s32* outX, s32* outZ);
-    void rotatePiece(int dir);
-    BOOL liftSelectedPiece(int up);
-    BOOL moveUp();
-    BOOL moveDown();
-    BOOL commitMove();
-    void updateCamera(int withZoomLimit);
-    void updateZoomLimit(MtxFx43* cameraMatrix);
-    void onUndo();
-    void onRedo();
-    void toggleGrid();
-    void centerCamera();
-    void pickTestStart();
-    void toggleTestDrive();
-    void syncRaceTrack();
-    void quit();
-    // NOTE: no parameter: its one caller (src/overlay2/ov002_editor_ui.cpp) sets up no argument (r1 is whatever it
-    //   holds) and the body reads none; it was declared with an int unused until 2026-12-21.
-    void openLoadScreen();
-    void fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_);
-    void saveTrack(s32 slot, BOOL showSaveScreen);
-    void loadTrack(s32 slot);
-    void setZoom(fx32 zoom_, int withZoomLimit);
-    void setEditMode(int mode);
-    void checkTrack();
-    void takePiece(u32 id, BOOL keep);
-    BOOL fitsGrid(s32 x, s32 y);
-    void makeDefaultName();
-
-    // REVISIT: fadeToState's body, which enter has inline (enter comes before it in the source); a placeholder name.
-    void next(s32 nextState_, BOOL hideTop_, BOOL hideBottom_) {
-        hideTop = hideTop_;
-        hideBottom = hideBottom_;
-        brightnessFadeToWhite(brightnessFade, hideBottom_ ? 0x3f : 0, hideTop_ ? 0x3f : 0, 246);
-        fading = 1;
-        nextState = nextState_;
-    }
-};
+// REVISIT: fadeToState's body, which enter has inline (enter comes before it in the source); a placeholder name.
+inline void TrackEditor::next(s32 nextState_, BOOL hideTop_, BOOL hideBottom_) {
+    hideTop = hideTop_;
+    hideBottom = hideBottom_;
+    brightnessFadeToWhite(brightnessFade, hideBottom_ ? 0x3f : 0, hideTop_ ? 0x3f : 0, 246);
+    fading = 1;
+    nextState = nextState_;
+}
 
 TrackEditor::TrackEditor()
     : RaceState(0x56), unk_48(0), unk_4C(0x1000), unk_50(0), testDrive(0), roadPainter(0), zoom(0x5f000), cursorHeight(0xc000),
@@ -547,7 +361,7 @@ TrackEditor::~TrackEditor() {
 #include <nitro/code32.h>
 // EVIDENCE: returns the counted pointer at 0x94, TrackPiece::model (the visual of the piece's model). Was
 //   func_0209d150.
-RefPtr<Visual3d> TrackPieceView::getModel() {
+RefPtr<Visual3d> TrackPiece::getModel() {
     return model;
 }
 #include <nitro/codereset.h>
@@ -916,7 +730,7 @@ void TrackEditor::enter(int prevState) {
         editorGridAddPieces(editorGrid, &list, 1);
         editorTestDriveSetPieces(testDrive);
         updateTrackDetailAtCamera(1);
-        TrackPieceView* start = (TrackPieceView*)raceTrackGetStart(raceTrack);
+        TrackPiece* start = raceTrackGetStart(raceTrack);
         if (start != 0) {
             trackSceneSetStartModel(trackScene, start->getModel().ptr);
             cursor = start->getPosition();
@@ -1080,7 +894,7 @@ void TrackEditor::update(int frames) {
     }
     debugDraw->addBox(&groundBox);
     EditorUi* ui = editorUi;
-    if (ui->touchMenu != 0 && ui->touchMenu->root->visible) {
+    if (ui->touchMenu.ptr != 0 && ui->touchMenu.ptr->root.ptr->visible) {
         gridOverlay->showBox = 1;
         EditorGridOverlay* gridOverlay_ = gridOverlay;
         gridOverlay_->boxPos.x = cursor.x;
@@ -1620,7 +1434,7 @@ void TrackEditor::rotatePiece(int dir) {
     BOOL square = TRUE;
     BOOL wide = FALSE;
     if (piece->id != -1) {
-        TrackPieceShapeView* info = getShape(table, getPiece(table, piece->id)->shapeId);
+        TrackPieceShape* info = getShape(table, getPiece(table, piece->id)->shapeId);
         square = info->sx == info->sz;
         wide = info->sz > info->sx;
     }
@@ -1739,7 +1553,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
         for (int i = 0; i < 1; i++) {
             id = piece->id;
         }
-        TrackPieceInfoView* pieceInfo = getPiece(table.p, id);
+        TrackPieceInfo* pieceInfo = getPiece(table.p, id);
         if (up) {
             fx32 lim = trackPieceMaxHeight(selectedPiece);
             if (editorGridIsFull(editorGrid) && trackPieceHasComboIn(table.p, selectedPiece)) {
@@ -2379,8 +2193,8 @@ void TrackEditor::takePiece(u32 id, BOOL keep) {
         return;
     }
     void* table = trackPieceCatalog;
-    TrackPieceInfoView* piece = getPiece(table, id);
-    TrackPieceShapeView* info = getShape(table, piece->shapeId);
+    TrackPieceInfo* piece = getPiece(table, id);
+    TrackPieceShape* info = getShape(table, piece->shapeId);
     fx32 height = (fx32)(((fx64)intToFx32(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, id)) {
         height = (fx32)((double)((16 - info->sy) << 15) + 0.5);
@@ -2433,7 +2247,7 @@ BOOL TrackEditor::fitsGrid(s32 x, s32 y) {
         id = selectedPiece->shapeId;
         rot = selectedPiece->rotation;
     }
-    TrackPieceShapeView* info = getShape(trackPieceCatalog, id);
+    TrackPieceShape* info = getShape(trackPieceCatalog, id);
     rot &= 1;
     s32 w = rot ? info->sz : info->sx;
     s32 h = rot ? info->sx : info->sz;

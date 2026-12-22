@@ -30,76 +30,26 @@
 #include "ov002_particle_manager.h"
 #include "pad_input.h"
 #include "audio_manager_decls.h"
+#include "race_state.h"
+#include "ov002_track_piece.h"
+#include "overlay2/ov002_race_hud.h"
+#include "player_manager.h"
 
 #include <nitro/code32.h>
 
-// The object at the race object's unk_58 (src/race/race_state.h's RaceState); only what is used here.
-// EVIDENCE: a view of RaceState (raceTrack->state; canRestart, checkpointsPassed). Was Unk_01fffa74_58.
-// NOTE: kept as a view: with RaceState itself the call to its inline canRestart puts a copy of it
-//   (_ZN9RaceState10canRestartEv) in this object; the link drops it (ROM the same), but the object differs (V3).
-struct RaceStateView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual BOOL canRestart();  // See src/race/race_state.h (RaceState). Was vf11.
-    u8 unk_04[0x40 - 0x04];
-    u32 checkpointsPassed;  // See src/race/race_state.h (RaceState). Was unk_40.
-};
+// RaceState (the race object's state, src/race/race_state.h; was RaceStateView, Unk_01fffa74_58, here), TrackPiece
+// (its pieces, src/overlay2/ov002_track_piece.h; was TrackPieceView, Unk_01fffa74_60) and RaceHud
+// (src/overlay2/ov002_race_hud.h; was RaceHudView, Unk_01fffa74_Hud) in place of views.
+// NOTE: the call to RaceState's inline canRestart puts a weak copy of it (_ZN9RaceState10canRestartEv) in this object;
+//   the link keeps src/race/race_state.cpp's (the ROM is the same).
 
-// One of the race object's unk_60 entries; only unk_00 is read.
-// EVIDENCE: a view of TrackPiece (RaceTrack::pieces' elements). Was Unk_01fffa74_60.
-struct TrackPieceView {
-    u32 unk_00;
-};
-
-// A player (src/race/player_manager.h's PlayerView); only what is used here.
-// EVIDENCE: a view of Player (playerManager's players; velocity at 0x94; its slot isInAir 11, the rest left as slot
-//   numbers). Was Unk_01fffa74_Player.
-struct PlayerView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual s32 isInAir();
-    u8 unk_04[0x94 - 0x04];
-    VecFx32 velocity;  // See src/overlay2/ov002_player.h (Player::velocity). Was unk_94.
-};
-
-// The players (src/race/player_manager.h's PlayerManager).
-// EVIDENCE: a view of PlayerManager (playerManager). Was Unk_01fffa74_Players.
-struct PlayerManagerView {
-    PlayerView** unk_00;  // a std::vector's start
-    u8 unk_04[0x34 - 0x04];
-    s32 localPlayerIndex;  // See src/overlay2/ov002_player_manager.cpp (PlayerManager). Was unk_34.
-};
+// The players: PlayerManager and PlayerView (src/race/player_manager.h; this file had its own PlayerView,
+// Unk_01fffa74_Player, and PlayerManagerView, Unk_01fffa74_Players).
 
 // Input (src/core/input.h) in place of a view; Input was Unk_01fffa74_Keys (a view) here.
 
 // CameraTarget (src/race/camera_controller.h) in place of a view; CameraTarget was Unk_01fffa74_Target (a view) here.
 
-#include "hud/retries_panel.h"
-
-// The HUD (src/overlay2/ov002_race_hud.h's RaceHud); retriesPanel is an RetriesPanel.
-// EVIDENCE: a view of RaceHud (raceHud; retriesPanel at 0x264). Was Unk_01fffa74_Hud.
-struct RaceHudView {
-    u8 unk_000[0x264];
-    RetriesPanel retriesPanel;  // See src/overlay2/ov002_race_hud.cpp. Was unk_264.
-};
 
 #include "ov002_car_audio.h"
 
@@ -107,17 +57,9 @@ struct PadInput;
 
 #include "menus/save_screen_show_result.h"
 extern "C" {
-extern PlayerManagerView* playerManager;
-extern RaceHudView* raceHud;
-
-void playerManagerUpdateAll(PlayerManagerView* self, int frames);
+// REVISIT: kept local (not src/overlay2/ov002_player_decls.h): the players are PlayerView here, and the matrix a
+//   CameraTarget.
 CameraTarget* getPlayerCarMatrix(PlayerView* self);
-void raceHudUpdate(RaceHudView* self, int frames);
-}
-
-// The race state through this file's view of it (see RaceStateView).
-static inline RaceStateView* raceStateView(RaceTrack* self) {
-    return (RaceStateView*)self->state;
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -139,8 +81,8 @@ static inline void clearNearPieces(RaceTrack* self) {
 
 // REVISIT: only for the ROM's registers (the player read straight from the vector takes r9, the ROM has it in r8);
 // what the original called is not known (overlay 2's 0x02120068 is the out-of-line getter).
-static inline PlayerView* getPlayer(PlayerManagerView* players, s32 playerIndex) {
-    return players->unk_00[playerIndex];
+static inline PlayerView* getPlayer(PlayerManager* players, s32 playerIndex) {
+    return players->players[playerIndex];
 }
 
 #include <nitro/itcm_begin.h>
@@ -165,30 +107,30 @@ extern "C" void updateRace(RaceTrack* self, int frames) {
     }
     s32 idx = self->followedPlayer;
     Input* keys = inputDevice;
-    PlayerManagerView* players = playerManager;
+    PlayerManager* players = playerManager;
     if (idx < 0) {
         idx = players->localPlayerIndex;
     }
     // REVISIT: the HUD read after the player and stateMachine only for the ROM's registers.
     PlayerView* pl = getPlayer(players, idx);
     StateMachine* st = stateMachine;
-    RaceHudView* hud = raceHud;
+    RaceHud* hud = raceHud;
     if (cameraManagerGetMainKind(cameraManager)) {
         u32 stateIndex = st->current->index;
         if (stateIndex != 0x2b && stateIndex != 0x2f && stateIndex != 0x2e && stateIndex != 0x2c && stateIndex != 0x58 && self->replayMode != 2 && self->state != 0 &&
-            raceStateView(self)->canRestart()) {
+            self->state->canRestart()) {
             if (keys->isPressed(self->respawnKey)) {
-                if (raceStateView(self)->checkpointsPassed != 0) {
+                if (self->state->checkpointsPassed != 0) {
                     self->respawnCount++;
                 } else {
                     self->respawnCount = 0;
                 }
                 BOOL toStart = FALSE;
-                if (raceSetup->environment == 0 && raceStateView(self)->checkpointsPassed == 1) {
+                if (raceSetup->environment == 0 && self->state->checkpointsPassed == 1) {
                     // REVISIT: the entry read twice (the compiler loads it once): with a u8 local the two
                     // compares become one range check. What the original wrote is not known.
-                    if ((u8)((TrackPieceView*)self->pieces[self->lastCheckpointPiece])->unk_00 == 0x81 ||
-                        (u8)((TrackPieceView*)self->pieces[self->lastCheckpointPiece])->unk_00 == 0x80) {
+                    if ((u8)self->pieces[self->lastCheckpointPiece]->id == 0x81 ||
+                        (u8)self->pieces[self->lastCheckpointPiece]->id == 0x80) {
                         toStart = TRUE;
                     }
                     if (toStart) {

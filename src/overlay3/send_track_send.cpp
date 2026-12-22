@@ -35,16 +35,9 @@ struct UiSpriteTable;
 
 // ---- the unit ----
 
-// A piece of the track (message 0x14): the track's size, the piece's number (low byte) and the sender's (high byte).
-// REVISIT: as TrackDataPieceView in src/overlay3/send_track_recv.cpp.
-// EVIDENCE: a view of TrackDataPiece (message 20, src/network/saved_track_transfer.cpp). Was Unk_ov003_02109074_Msg.
-struct TrackDataPieceView {
-    s32 type;  // See src/network/saved_track_transfer.cpp (TrackDataPiece; 20). Was unk_00.
-    u16 dataSize;  // See TrackDataPiece: the track's size. Was unk_04.
-    u16 index;  // See TrackDataPiece; here the piece in the low byte, the sender in the high byte. Was unk_06.
-    u8 unk_08;
-    u8 data[0x100];  // See TrackDataPiece. Was unk_09.
-};
+// A piece of the track (message 0x14): TrackDataPiece (src/network/saved_track_transfer.h; here its index has the
+// piece in the low byte, the sender in the high byte; was TrackDataPieceView, Unk_ov003_02109074_Msg, here).
+#include "saved_track_transfer.h"
 
 // What the game offers (the wireless layer's startParent): the shared track's name and a flag.
 // REVISIT: the receiving side reads it as 14 bytes (ParentUserData).
@@ -308,7 +301,7 @@ BOOL SendTrackScreen::sendTrackPieces() {
     u16 got;
     s32 error;
     u32 from;
-    TrackDataPieceView msg;
+    TrackDataPiece msg;
     u8* data = savedTracks->readTrack(trackToSendRecord, &size, &error);
     if (error != 0) {
         networkLink->end(0);

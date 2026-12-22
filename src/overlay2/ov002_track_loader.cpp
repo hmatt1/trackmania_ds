@@ -22,12 +22,8 @@
 #include "ov002_track_piece_catalog.h"
 #include "ov002_track_piece_decls.h"
 
-struct TrackPieceInfo {
-    u8 unk_00[0x30];
-    u8 comboParts[4];  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo): up to 4 combo part piece IDs (0xff = none). Was unk_30, then subPieceIds.
-    char* name1;
-    char* name2;
-};
+// TrackPieceInfo: src/overlay2/ov002_track_piece_info.h (this file had its own partial copy).
+#include "ov002_track_piece_info.h"
 
 extern TrackPieceCatalog* trackPieceCatalog;
 
@@ -38,18 +34,8 @@ static const fx32 pieceYOffsetByEnvironment[3] = { 0xcd, 0, 0 };
 
 #include "ov002_track_piece.h"
 
-// EVIDENCE: a view of TrackPiece (src/overlay2/ov002_track_piece.cpp): id at 0, the collision model's name at 0x20 and
-//   dupIndex at 0x24 are TrackPiece's; trackLoaderListFiles reads the race's pieces through it. Was
-//   Unk_ov002_0212a500_Piece.
-// REVISIT: a second view beside TrackPiece above only because the ROM's code reads these members as declared here.
-struct TrackPieceView {
-    s32 id;  // See TrackPiece::id. Was unk_00.
-    u8 unk_04[0x1c];
-    NameId<GraphicsNames> dupCollisionName;  // See TrackPiece::dupCollisionName ("%s%d_dup", the collision model's name). Was unk_20.
-    u8 dupIndex;  // See TrackPiece::dupIndex. Was unk_24.
-
-    u8 getDupIndex() const { return dupIndex; }  // EVIDENCE: returns dupIndex. Was getUnk24.
-};
+// trackLoaderListFiles reads the race's pieces as TrackPiece (it had a view of it, TrackPieceView,
+// Unk_ov002_0212a500_Piece, with getDupIndex, now TrackPiece's).
 
 // EVIDENCE: an element of the file list trackLoaderListFiles / trackLoaderAddPieceFiles fill: a track file's path
 //   under "graphics/" ("Tracks/<env>/<piece>.nsbmd", "_low.nsbmd", "%s.hzc", "_dup.hzc"); NetworkFileTransfer::enter
@@ -158,7 +144,7 @@ extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const ch
 //   "Tracks/<env>/") and of the given pieces (".hzc", "%s%s%d_dup.hzc"); NetworkFileTransfer sends them. Was
 //   func_ov002_0212a500.
 extern "C" void trackLoaderListFiles(TrackLoader* self, s32 trackNumber, const char* env, const char* mode,
-                                    std::vector<TrackFileName>* files, u8 count, TrackPieceView** pieces,
+                                    std::vector<TrackFileName>* files, u8 count, TrackPiece** pieces,
                                     void* unused) {
     (void)unused;
     std::string dir("Tracks/");

@@ -45,4 +45,10 @@ struct EditorTestDrive : RaceState {
                     //   finish ends it. Clear: a drive from a placed piece. Was unk_59.
 };
 
+// REVISIT: main calls these two by address (src/editor/track_editor.cpp); C linkage kept.
+extern "C" {
+void editorTestDriveSetPieces(EditorTestDrive* self);
+void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, u8 rot);
+}
+
 #endif

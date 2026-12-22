@@ -8,8 +8,8 @@
 #include "visual_context.h"
 
 // The loaded resources and NitroSystem G2D data, by pointer only (their parts are in src/graphics/visual2d_sprite_context_fast.cpp).
-struct SpriteCellBankView;
-struct SpriteCharactersView;
+struct SpriteCellBank;
+struct SpriteCharacters;
 struct NNSG2dCellAnimation;
 struct NNSG2dCellData;
 struct NNSG2dCellDataWithBR;
@@ -25,8 +25,8 @@ struct Visual2dSpriteContextFast : VisualContext {
     ResourceHandle<SpriteCharTable> charsHandle;  // "char"  // EVIDENCE: ResourceTable<SpriteCharTable>::get of charsName. Was unk_0C.
     ResourceHandle<SpritePaletteTable> paletteHandle;  // "palette"  // EVIDENCE: ResourceTable<SpritePaletteTable>::get of paletteName. Was unk_10.
     Obj* animation;  // EVIDENCE: the loaded animation bank (loadAnimation). Was unk_14.
-    SpriteCellBankView* cells;  // EVIDENCE: the loaded cell bank (loadCells; NNS_G2dGetCellDataByIdx's bank). Was unk_18.
-    SpriteCharactersView* chars;  // EVIDENCE: the loaded characters (loadChars; the DMA source). Was unk_1C.
+    SpriteCellBank* cells;  // EVIDENCE: the loaded cell bank (loadCells; NNS_G2dGetCellDataByIdx's bank). Was unk_18.
+    SpriteCharacters* chars;  // EVIDENCE: the loaded characters (loadChars; the DMA source). Was unk_1C.
     Obj* palette;  // EVIDENCE: the loaded palette (loadPalette; copied to the OBJ palette). Was unk_20.
     ObjVramAllocator* objVram;  // EVIDENCE: graphicsManager's getObjVram(screen) (allocVram); objVramAlloc / objVramFree on it. Was unk_24.
     PaletteSlots* objPalette;  // EVIDENCE: getObjPalette(screen); loadPalette takes all its slots and copies the palette into it. Was unk_28.

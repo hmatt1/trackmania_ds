@@ -10,6 +10,7 @@
 #include <vector>
 #include "ov002_race_track.h"
 #include "ov002_player_manager_decls.h"
+#include "race_state.h"
 
 #include <nitro/code32.h>
 
@@ -46,24 +47,9 @@ struct NetworkPlayer : PlayerView {
     NetworkPlayer(s32 index_);
 };
 
-// EVIDENCE: a view of RaceState (slot 12 onStart). Was Unk_ov002_0212e598_58.
-// NOTE: kept as a view: with RaceState itself the call to its inline onStart puts a copy of it
-//   (_ZN9RaceState7onStartEv) in this object; the link drops it (ROM the same), but the object differs (V3).
-struct RaceStateView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void onStart();
-};
+// RaceState (raceTrack->state, src/race/race_state.h; was RaceStateView, Unk_ov002_0212e598_58, here). NOTE: the call
+//   to its inline onStart puts a weak copy of it (_ZN9RaceState7onStartEv) in this object; the link keeps
+//   src/race/race_state.cpp's.
 
 // EVIDENCE: makes the race's players (playerManagerAddLocalPlayer news a LocalPlayer, AddNetworkPlayer a
 //   NetworkPlayer, AddGhost a GhostPlayer), keeps them, and loads, starts, resets and updates all of them
@@ -151,7 +137,7 @@ void playerManagerStartAll(PlayerManager* self) {
         (*it)->start();
     }
     if (raceTrack->state != 0) {
-        ((RaceStateView*)raceTrack->state)->onStart();  // RaceTrack::state is a RaceState; see RaceStateView
+        raceTrack->state->onStart();
     }
 }
 

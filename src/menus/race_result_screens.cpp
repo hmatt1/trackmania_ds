@@ -41,12 +41,8 @@
 #include "ov002_camera_manager.h"
 #include "hot_seat_race.h"
 
-// The object of index 0x56 (one of the classes 0x02042b70 creates); only the byte set here is known.
-// EVIDENCE: a view of TrackEditor (index 0x56; endTestDrive at 0xe6). Was Unk_020bdbf0_56.
-struct TrackEditorView {
-    u8 unk_00[0xe6];
-    u8 endTestDrive;  // See src/editor/track_editor.cpp. Was unk_E6.
-};
+// The object of index 0x56: TrackEditor (src/editor/track_editor.h; was TrackEditorView, Unk_020bdbf0_56, here).
+#include "track_editor.h"
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020bdbf0_Names (a view) here.
 
@@ -988,7 +984,7 @@ void PuzzleResultScreen::leave(int nextState) {
     }
     switch (selected) {
     case 0: {
-        ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
+        ((TrackEditor*)stateMachine->getState(0x56))->endTestDrive = 1;
         RaceSetup* raceSetup_ = raceSetup;
         s32 kind = raceSetup_->difficulty;
         u32 i = raceSetup_->trackNumber;

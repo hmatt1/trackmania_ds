@@ -8,6 +8,8 @@
 struct Visual3dAnimSet : virtual RefCounted {};
 
 // EVIDENCE: a view of Visual3d (visual3dGetAnimSet reads Visual3d::animSet at 0x5c). Was Unk_0203cfe0_Holder.
+// REVISIT: kept view: Visual3d::animSet is a RefPtr<Visual> (src/graphics/visual3d.h) while it holds a Visual3dAnimSet
+//   (a counted object, not a Visual); with Visual3d the getter would need a cast of the counted pointer.
 struct Visual3dView {
     u8 unk_00[0x5c];
     RefPtr<Visual3dAnimSet> animSet;  // See src/graphics/visual3d.h (Visual3d). Was unk_5C.

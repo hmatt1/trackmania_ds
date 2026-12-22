@@ -81,19 +81,8 @@ static const u8 s_grid_44[168] = { 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 
 
 #include <nitro/code32.h>
 
-// EVIDENCE: a piece's footprint on the grid: id, size in cells (sx, sy, sz) and the occupancy grid; TrackPiece
-//   offsets its model by sx/sz (trackPieceUpdateTransform). Was Unk_ov002_0212e678_Shape.
-struct TrackPieceShape {
-    s32 id;
-    u8 sx;
-    u8 sy;
-    u8 sz;
-    u8 unk_0b;
-
-    TrackPieceShape(s32 id_, u8 sx_, u8 sy_, u8 sz_)
-        : id(id_), sx(sx_), sy(sy_), sz(sz_), unk_0b(0) {}
-    virtual const u8* getGrid() const = 0;
-};
+// TrackPieceShape (here, inside the code32.h block, as the class was).
+#include "ov002_track_piece_shape.h"
 
 // EVIDENCE: TrackPieceShape<N> is the shape whose id is N (its constructor passes N; TrackPieceCatalog::getShape
 //   returns it for a piece's shapeId), with its size and grid s_grid_<N>. Were Unk_ov002_0212e678_Shape0..57.
@@ -381,51 +370,8 @@ extern "C" u8* rotateShapeGrid(int rot, TrackPieceShape* shape) {
 
 #include <nitro/codereset.h>
 
-// EVIDENCE: one piece of the environment's "screens/%s/TrackPieceLayout" (id, shape id, model names name1/name2)
-//   with its "PieceData*" marker vectors and combo parts (comboParts). Was Unk_ov002_0212e678_Piece.
-struct TrackPieceInfo {
-    u8 id;
-    s32 shapeId;
-    u8 cost;  // EVIDENCE: the layout entry's 3rd number (1 by default); editorGridAddPiece/RemovePiece add/take it to/from EditorGrid::cost. Was unk_08.
-    u8 envCost;  // EVIDENCE: the 4th number (1 by default); the first piece of an id adds it to EditorGrid::envCost (repeats 1). Was unk_09.
-    fx32 groundOffsetX;  // EVIDENCE: PieceDataStart/Checkpoint/Finish entry's numbers 1..3: the offset (turned with the piece) from the piece's position of its arrow and arch (trackPieceUpdateMarkers) and of the respawn point (RaceState::onCheckpoint) when not raised. Was unk_0c.
-    fx32 groundOffsetY;  // EVIDENCE: as groundOffsetX (y). Was unk_10.
-    fx32 groundOffsetZ;  // EVIDENCE: as groundOffsetX (z). Was unk_14.
-    fx32 raisedOffsetX;  // EVIDENCE: numbers 4..6: the same offset for a raised piece. Was unk_18.
-    fx32 raisedOffsetY;  // EVIDENCE: as raisedOffsetX (y). Was unk_1c.
-    fx32 raisedOffsetZ;  // EVIDENCE: as raisedOffsetX (z). Was unk_20.
-    fx32 directionX;  // EVIDENCE: numbers 7..9 ((0, 0, -1) by default): the arrow's direction and RaceState's respawnDirection, turned with the piece. Was unk_24.
-    fx32 directionY;  // EVIDENCE: as directionX (y). Was unk_28.
-    fx32 directionZ;  // EVIDENCE: as directionX (z). Was unk_2c.
-    u8 comboParts[4];  // EVIDENCE: "PieceDataCombo" sets base + 0..3 (0xff none: hasCombo tests [0]); TrackPiece makes a piece of each id as its pillars. Was unk_30.
-    char* name1;
-    char* name2;
-    fx32 triggerOffsetZ;  // EVIDENCE: number 10: raceTrackMakeCheckpoints/MakeFinishLine move the trigger's matrix by (0, 0, it) turned with the piece. Was unk_3c.
-    fx32 triggerOffsetY;  // EVIDENCE: number 11: added to the trigger matrix's y. Was unk_40.
-    fx32 triggerScaleX;  // EVIDENCE: number 12 (2.0 by default): scales the trigger matrix's row 0. Was unk_44.
-    fx32 triggerScaleY;  // EVIDENCE: number 13 (1.5 by default): scales the trigger matrix's row 1. Was unk_48.
-
-    TrackPieceInfo(u8 id_, s32 shapeId_, u8 cost_, u8 envCost_, char* name1_, char* name2_)
-        : id(id_), shapeId(shapeId_), cost(cost_), envCost(envCost_),
-          groundOffsetX(0), groundOffsetY(0), groundOffsetZ(0),
-          raisedOffsetX(0), raisedOffsetY(0), raisedOffsetZ(0),
-          directionX(0), directionY(0), directionZ(-0xFFF),
-          name1(name1_), name2(name2_),
-          triggerOffsetZ(0), triggerOffsetY(0), triggerScaleX(0x20000), triggerScaleY(0x18000) {
-        memset(comboParts, 0xFF, sizeof(comboParts));
-    }
-
-    ~TrackPieceInfo() {
-        if (name1 != NULL) {
-            delete[] name1;
-        }
-        if (name2 != NULL) {
-            delete[] name2;
-        }
-        name1 = NULL;
-        name2 = NULL;
-    }
-};
+// TrackPieceInfo (here, after the code32.h block, as the class was).
+#include "ov002_track_piece_info.h"
 
 // EVIDENCE: the one TrackPieceCatalog. Was data_ov002_0212e678.
 TrackPieceCatalog* trackPieceCatalog;

@@ -57,6 +57,9 @@ struct Visual3d : Visual {
 
     Visual3d();
     virtual ~Visual3d();
+    // EVIDENCE: returns next, the next element drawFrame draws (src/graphics/graphics_manager.cpp). Was func_0204d558,
+    //   then Visual3dChainView::getNext (a view).
+    RefPtr<Visual> getNext();
 
     static void operator delete(void* p, size_t size) { poolFree(&visual3dPool, p, size, size); }
 };

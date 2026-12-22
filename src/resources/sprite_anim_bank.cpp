@@ -14,24 +14,11 @@
 #include "file_stream.h"
 #include "file_system.h"
 #include "menus/text_table.h"
+#include "sprite_anim_bank.h"
 
 extern "C" {
-void NNS_G2dGetUnpackedAnimBank(void* data, void** bank);
+void NNS_G2dGetUnpackedAnimBank(void* data, NNSG2dAnimBankData** bank);
 }
-
-// EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.nanr" (NNS_G2dGetUnpackedAnimBank). Was Unk_020e0878.
-struct SpriteAnimBank : FileResource<SpriteNames> {
-    void* animBank;  // EVIDENCE: NNS_G2dGetUnpackedAnimBank(fileData, &animBank) sets it; freeFileData clears it. Was unk_14.
-    u8* fileData;  // EVIDENCE: the .nanr file load reads; freeFileData delete[]s it. Was unk_18.
-
-    SpriteAnimBank() : animBank(0), fileData(0) {}
-    virtual ~SpriteAnimBank();
-    virtual void onFirstUser();
-    virtual void onLastUser();
-    virtual void onLoaded();
-    virtual BOOL load(const char* name_);
-    virtual void freeFileData();
-};
 
 // The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>

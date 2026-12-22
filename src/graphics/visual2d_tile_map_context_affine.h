@@ -52,10 +52,10 @@ struct Visual2dTileMapContextAffine : VisualContext {
 
 // EVIDENCE: makes (once) the element's Visual2dTileMapContextAffine (forSprites: 1), as
 //   Visual2dSprite::getContext. Was getUnk0C.
-inline Visual2dTileMapContextAffine* Visual2dMapView::getContext() {
-    Visual2dTileMapContextAffine* context_ = context;
+inline Visual2dTileMapContextAffine* Visual2dMap::getContext() {
+    Visual2dTileMapContextAffine* context_ = static_cast<Visual2dTileMapContextAffine*>(context);
     if (context_ == 0) {
-        context_ = new (affineMapContextPool) Visual2dTileMapContextAffine(screenName, this, 1);
+        context_ = new (affineMapContextPool) Visual2dTileMapContextAffine(&screenName, this, 1);
         context = context_;
     }
     return context_;

@@ -23,20 +23,14 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-// Overlay 2's: a name at 0x18.
-// EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_cd1b0.
-struct RaceTrackView {
-    u8 unk_00[0x18];
-    char name[1];  // Was unk_18. the track's name
-};
+// Overlay 2's raceTrack: RaceTrack (src/overlay2/ov002_race_track.h; its trackInfo's trackName; was RaceTrackView,
+// Unk_ov002_0212e598_cd1b0, here).
+#include "ov002_race_track.h"
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
 #include "menus/yes_no_query_screen.h"
 #include "ov002_editor_grid_decls.h"
-extern "C" {
-extern RaceTrackView* raceTrack;
-}
 
 // ---- the unit ----
 
@@ -238,7 +232,7 @@ void OverwriteQueryScreen::makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMe
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
-    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->name, n, OverwriteQueryScreen_text("CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->trackInfo.trackName, n, OverwriteQueryScreen_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
     formatString(avail, 0x100, "%s %d", OverwriteQueryScreen_text("CustomDataAvailableBlocks"), count);
     titleMenu_.ptr->addNode(makeText(uiFactory, blocks, overwriteQueryBlockCountTextPos.x, overwriteQueryBlockCountTextPos.y, 0, 2, 0, 0xfc000));

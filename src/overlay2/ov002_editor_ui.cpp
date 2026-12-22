@@ -31,34 +31,8 @@
 #include "graphics_manager_decls.h"
 #include "progression.h"
 
-struct TrackEditor {
-    u8 unk_000[0xa8];
-    s32 editMode;  // See src/editor/track_editor.cpp. Was unk_A8.
-    u8 unk_0AC[0xe7 - 0xac];
-    u8 placingTestStart;  // See src/editor/track_editor.cpp. Was unk_E7.
-    u8 unk_0E8[0x104 - 0xe8];
-    s32 newPiece;  // See src/editor/track_editor.cpp. Was unk_104.
-    s32 selectedPiece;  // See src/editor/track_editor.cpp. Was unk_108.
-
-    void rotatePiece(int dir);
-    BOOL liftSelectedPiece(int up);
-    BOOL moveUp();
-    BOOL moveDown();
-    void onUndo();
-    void onRedo();
-    void toggleGrid();
-    void centerCamera();
-    void pickTestStart();
-    void toggleTestDrive();
-    void syncRaceTrack();
-    void quit();
-    void openLoadScreen();
-    void fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_);
-    void setZoom(fx32 zoom_, int withZoomLimit);
-    void setEditMode(int mode);
-    void checkTrack();
-    void takePiece(u32 id, BOOL keep);
-};
+// TrackEditor (src/editor/track_editor.h; this file had its own partial copy).
+#include "track_editor.h"
 
 extern const u32 editorKeys[2][12];  // Was Unk_0209d25c_keys.
 
@@ -95,39 +69,8 @@ struct EditorFolder {
 };
 #include <nitro/codereset.h>
 
-// The track piece catalog (src/overlay2/ov002_track_piece_catalog.cpp).
-struct TrackPieceInfo {
-    u8 id;
-    s32 shapeId;
-    u8 cost;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_08.
-    u8 envCost;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_09.
-    fx32 groundOffsetX;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_0c.
-    fx32 groundOffsetY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_10.
-    fx32 groundOffsetZ;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_14.
-    fx32 raisedOffsetX;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_18.
-    fx32 raisedOffsetY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_1c.
-    fx32 raisedOffsetZ;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_20.
-    fx32 directionX;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_24.
-    fx32 directionY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_28.
-    fx32 directionZ;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_2c.
-    u8 comboParts[4];  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_30.
-    char* name1;
-    char* name2;
-    fx32 triggerOffsetZ;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_3c.
-    fx32 triggerOffsetY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_40.
-    fx32 triggerScaleX;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_44.
-    fx32 triggerScaleY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_48.
-
-    TrackPieceInfo(u8 id_, s32 shapeId_, u8 cost_, u8 envCost_, char* name1_, char* name2_)
-        : id(id_), shapeId(shapeId_), cost(cost_), envCost(envCost_),
-          groundOffsetX(0), groundOffsetY(0), groundOffsetZ(0),
-          raisedOffsetX(0), raisedOffsetY(0), raisedOffsetZ(0),
-          directionX(0), directionY(0), directionZ(-0xFFF),
-          name1(name1_), name2(name2_),
-          triggerOffsetZ(0), triggerOffsetY(0), triggerScaleX(0x20000), triggerScaleY(0x18000) {
-        memset(comboParts, 0xFF, sizeof(comboParts));
-    }
-};
+// The track piece catalog's TrackPieceInfo: src/overlay2/ov002_track_piece_info.h (this file had its own copy).
+#include "ov002_track_piece_info.h"
 
 #include "menus/string_helpers.h"
 #include "menus/ui_factory.h"

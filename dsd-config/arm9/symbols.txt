@@ -2204,7 +2204,7 @@ _ZN15GraphicsManager14setBitmapColorEmmi kind:function(thumb,size=0x1c) addr:0x0
 _ZN15GraphicsManager14setBitmapPixelEPK7VecFx32mi kind:function(thumb,size=0x2c) addr:0x0204860c
 _ZN15GraphicsManager11clearBitmapEi kind:function(thumb,size=0x1c) addr:0x02048638
 _ZN15GraphicsManager18drawSpriteToBitmapEP14Visual2dSpritePK6FxVec2m kind:function(thumb,size=0x54) addr:0x02048654
-_ZN15GraphicsManager22addSpriteToAffineLayerEP15Visual2dMapViewP14Visual2dSpritemh kind:function(thumb,size=0x6c) addr:0x020486a8
+_ZN15GraphicsManager22addSpriteToAffineLayerEP11Visual2dMapP14Visual2dSpritemh kind:function(thumb,size=0x6c) addr:0x020486a8
 _ZN15GraphicsManager11flushCanvasEv kind:function(thumb,size=0x200) addr:0x02048714
 _ZN15GraphicsManager11clearCanvasEv kind:function(thumb,size=0x60) addr:0x02048914
 _ZN15GraphicsManager15setCanvasScrollEPK7VecFx32S2_ kind:function(thumb,size=0x78) addr:0x02048974
@@ -2348,7 +2348,7 @@ _ZN13ResourceTableI10ModelTableE13hasNamedEntryERK6NameIdI13GraphicsNamesE kind:
 _ZNK6NameIdI13GraphicsNamesE7isValidEv kind:function(thumb,size=0xe) addr:0x0204d4cc
 _ZN15GraphicsManager17screenToWorldLineEmiiP7VecFx32S1_ kind:function(arm,size=0x40) addr:0x0204d4dc
 _ZN15GraphicsManager13worldToScreenEmPK7VecFx32PiS3_ kind:function(arm,size=0x3c) addr:0x0204d51c
-_ZN17Visual3dChainView7getNextEv kind:function(thumb,size=0x1a) addr:0x0204d558
+_ZN8Visual3d7getNextEv kind:function(thumb,size=0x1a) addr:0x0204d558
 _ZN15GraphicsManager12drawPerfBarsEv kind:function(thumb,size=0x290) addr:0x0204d574
 _Z13drawDebugRecttiiii kind:function(thumb,size=0xac) addr:0x0204d804
 _ZN15GraphicsManager15setMainOnBottomEh kind:function(thumb,size=0x34) addr:0x0204d8b0
@@ -4622,7 +4622,7 @@ _ZN11TrackEditor6unloadEm kind:function(thumb,size=0x164) addr:0x0209c30c
 _ZN11TrackEditor5leaveEi kind:function(thumb,size=0x2) addr:0x0209c470
 _ZN11TrackEditor5enterEi kind:function(thumb,size=0xcdc) addr:0x0209c474
 .L_0209d134 kind:label(thumb) addr:0x0209d134
-_ZN14TrackPieceView8getModelEv kind:function(arm,size=0x30) addr:0x0209d150
+_ZN10TrackPiece8getModelEv kind:function(arm,size=0x30) addr:0x0209d150
 _ZN11TrackEditorD0Ev kind:function(thumb,size=0x70) addr:0x0209d180
 _ZN11TrackEditorD1Ev kind:function(thumb,size=0x6c) addr:0x0209d1f0
 _ZN11TrackEditorC1Ev kind:function(thumb,size=0x114) addr:0x0209d25c
@@ -5858,7 +5858,7 @@ speedDigitWidths kind:data(any) addr:0x020db504
 lapDigitWidths kind:data(any) addr:0x020db52c
 menuCycleColors kind:data(any) addr:0x020db554
 @7393 kind:data(any) addr:0x020db574
-@17234 kind:data(any) addr:0x020db5ac
+@17267 kind:data(any) addr:0x020db5ac
 trackSettingsRowY kind:data(any) addr:0x020db5bc
 trackCheckTextY kind:data(any) addr:0x020db5d8
 .p__sinit_020d37b0 kind:data(word) addr:0x020db5ec
@@ -6348,7 +6348,7 @@ _ZTV22Visual2dTileMapContext kind:data(any) addr:0x020e0dd0
 @stringBase0 kind:data(byte[15]) addr:0x020e0e2c
 cmd$9688 kind:data(any) addr:0x020e0e3c
 mtx$9693 kind:data(any) addr:0x020e0e44
-@15596 kind:data(any) addr:0x020e0e84
+@15655 kind:data(any) addr:0x020e0e84
 _ZTV25Visual2dSpriteContextFast kind:data(any) addr:0x020e0e88
 _ZZNSt9allocatorI12VramTransferE8allocateEmPKvEs kind:data(byte[26]) addr:0x020e0e98
 @stringBase0 kind:data(byte[107]) addr:0x020e0eb4
@@ -6949,7 +6949,7 @@ mapContextPool kind:bss addr:0x020fc3b4
 stringPool kind:bss addr:0x020fc3e0
 @3928 kind:bss addr:0x020fc3e4
 pooledStringPool kind:bss addr:0x020fc3f0
-@14527 kind:bss addr:0x020fc41c
+@14596 kind:bss addr:0x020fc41c
 spriteContextPool kind:bss(size=0x2c) addr:0x020fc428
 oamBufferSub kind:bss addr:0x020fc460
 oamBufferMain kind:bss addr:0x020fc860

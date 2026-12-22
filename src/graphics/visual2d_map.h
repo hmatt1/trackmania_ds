@@ -15,6 +15,8 @@
 
 extern "C" ObjectPool mapPool;
 
+struct Visual2dTileMapContextAffine;
+
 // EVIDENCE: the class of the pool mapPool, which src/graphics/visual2d_map.cpp makes with the name "elVisual2dMap" (pool
 //   names are the pooled class's name, as "elVisual2dSprite" for Visual2dSprite); a layer element of type 3 drawn
 //   as a 2D BG map by its tile map context. Was Unk_02047bfc.
@@ -63,6 +65,8 @@ struct Visual2dMap : Visual {
     // EVIDENCE: returns affineCos, affineSin, affineCenter and affineOffset; the affine tile map context builds
     //   G2S_SetBG2Affine's matrix and arguments from them (src/graphics/visual2d_tile_map_context_affine.cpp). Was func_02070a34.
     void getAffine(s32* outCos, s32* outSin, FxVec2* outCenter, FxVec2* outOffset);
+    // The affine context (context, made once from screenName); defined in src/graphics/visual2d_tile_map_context_affine.h.
+    inline Visual2dTileMapContextAffine* getContext();
 
     static void operator delete(void* p, size_t size) { poolFree(&mapPool, p, size, size); }
 };

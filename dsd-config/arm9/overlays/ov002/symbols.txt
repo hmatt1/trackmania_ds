@@ -992,8 +992,8 @@ _ZGVN21CheckpointTriggerPoolILi0EE6s_poolE kind:bss addr:0x0212e58c
 _ZGVN21FinishLineTriggerPoolILi0EE6s_poolE kind:bss addr:0x0212e590
 data_ov002_0212e594 kind:bss(size=0x1) addr:0x0212e594
 raceTrack kind:bss addr:0x0212e598
-@17084 kind:bss addr:0x0212e59c
-@17085 kind:bss addr:0x0212e5a8
+@17371 kind:bss addr:0x0212e59c
+@17372 kind:bss addr:0x0212e5a8
 _ZN19FinishLineTrigger_TILi0EE5s_unkE kind:bss(size=0x1) addr:0x0212e5b4
 _ZN19CheckpointTrigger_TILi0EE5s_unkE kind:bss(size=0x1) addr:0x0212e5b8
 carAudio kind:bss addr:0x0212e5bc
@@ -1001,11 +1001,11 @@ raceHud kind:bss addr:0x0212e5c0
 raceHudTrackNamePos kind:bss addr:0x0212e5c4
 raceHudNetIconPos kind:bss addr:0x0212e5cc
 raceHudSoloTrackNamePos kind:bss addr:0x0212e5d4
-@14867 kind:bss addr:0x0212e5dc
-@14954 kind:bss addr:0x0212e5e8
+@14872 kind:bss addr:0x0212e5dc
+@14959 kind:bss addr:0x0212e5e8
 _ZN27ChallengeFinishBoxTrigger_TILi0EE6s_poolE kind:bss addr:0x0212e5f4
 _ZN27ChallengeFinishBoxTrigger_TILi0EE5s_unkE kind:bss(size=0x1) addr:0x0212e620
-@15041 kind:bss addr:0x0212e624
+@15046 kind:bss addr:0x0212e624
 _ZN28ChallengeFinishLineTrigger_TILi0EE6s_poolE kind:bss addr:0x0212e630
 _ZN28ChallengeFinishLineTrigger_TILi0EE5s_unkE kind:bss(size=0x1) addr:0x0212e65c
 _ZGVN27ChallengeFinishBoxTrigger_TILi0EE6s_poolE kind:bss addr:0x0212e660

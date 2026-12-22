@@ -1,6 +1,6 @@
 // The track loader's global and C functions other units call (trackLoader*, src/overlay2/ov002_track_loader.cpp, which
 // has TrackLoader). Light: the classes are only named here.
-// REVISIT: trackLoaderPack (returns u16) and trackLoaderListFiles (TrackFileName, the owner's TrackPieceView) are not here:
+// REVISIT: trackLoaderPack (returns u16) and trackLoaderListFiles (TrackFileName, the owner's) are not here:
 //   their callers (src/editor/track_editor.cpp, src/network/network_file_transfer.cpp) keep their own declarations.
 #ifndef OV002_TRACK_LOADER_H
 #define OV002_TRACK_LOADER_H

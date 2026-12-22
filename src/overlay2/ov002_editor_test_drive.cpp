@@ -43,25 +43,24 @@
 // Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/race/puzzle_test_drive.cpp has it.
 #include "ov002_car_audio.h"
 
-// What TrackPieceView::model points to (src/editor/track_editor.cpp); only what this file writes.
-// REVISIT: shader is a VisualShader (src/overlay2/ov002_track_scene.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.
+// What TrackPiece::model points to (src/overlay2/ov002_track_piece.h); only what this file writes.
+// REVISIT: kept view: Visual3d::shader is a RefPtr<Visual> (src/graphics/visual3d.h) while it holds a VisualShader
+//   (src/overlay2/ov002_track_scene.cpp; bytes 4..6 its lampAlpha0..2, written here as bytes), which has no shared
+//   header yet (five partial copies); trackSceneSetStartModel's owner takes its own Visual3dView too.
 // EVIDENCE: a partial view of Visual3d (src/graphics/visual3d.h). Was Unk_0209d25c_94.
 struct Visual3dView : virtual RefCounted {
     u8 unk_04[0x14];
     u8* shader;  // See src/graphics/visual3d.h (Visual3d). Was unk_18.
 };
 
-// An element of overlay 2's 0x0212e598 list; its counted getter is main's (src/editor/track_editor.cpp).
-// (TrackPieceView; was Unk_0209d25c_e598Elem.)
-struct TrackPieceView {
-    RefPtr<Visual3dView> getModel();
-};
+// TrackPiece (src/overlay2/ov002_track_piece.h) in place of a view: its counted getter getModel is main's
+// (src/editor/track_editor.cpp). Was TrackPieceView, Unk_0209d25c_e598Elem.
+#include "ov002_track_piece.h"
 
 struct EditorGrid;
 struct TrackScene;
 
 extern "C" {
-void trackPieceReloadModel(TrackPieceView* piece);
 void trackSceneSetStartModel(TrackScene* self, Visual3dView* startModel);
 }
 
@@ -74,11 +73,6 @@ static inline CarAudio* carAudioGetInstance() {
 
 // ---- the unit ----
 
-// REVISIT: main calls these two by address (src/editor/track_editor.cpp) with its view of the class; C linkage kept.
-extern "C" {
-void editorTestDriveSetPieces(EditorTestDrive* self);
-void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, u8 rot);
-}
 
 EditorTestDrive::EditorTestDrive() : RaceState(0x98) {
     backToEditor = 0;
@@ -123,9 +117,10 @@ void EditorTestDrive::restart(BOOL toStart) {
         setRespawnPoint(&startPos, startDir, 0);
         playerManagerGetLocalPlayer(playerManager)->reset();
         countdownRunning = 0;
-        TrackPieceView* start = (TrackPieceView*)raceTrackGetStart(raceTrack);
+        TrackPiece* start = raceTrackGetStart(raceTrack);
         if (start != 0) {
-            Visual3dView* model = start->getModel();
+            Visual3d* m = start->getModel();
+            Visual3dView* model = (Visual3dView*)m;
             if (model != 0) {
                 model->shader[4] = 13;
                 model->shader[5] = 0;
@@ -148,10 +143,10 @@ void EditorTestDrive::restart(BOOL toStart) {
 //   restarts the race. Was vf13.
 void EditorTestDrive::startTestDrive() {
     raceTrackSetPieces(raceTrack, editorGrid->pieces, 1);
-    TrackPieceView* start = (TrackPieceView*)raceTrackGetStart(raceTrack);
+    TrackPiece* start = raceTrackGetStart(raceTrack);
     if (start != 0) {
         trackPieceReloadModel(start);
-        trackSceneSetStartModel(trackScene, start->getModel().ptr);
+        trackSceneSetStartModel(trackScene, (Visual3dView*)start->getModel().ptr);
     }
     graphicsManager->setSpritePalette(NameId<SpriteNames>("HUD/cell/HUD_UI_palette"), 0);
     RaceTrack* raceTrack_ = raceTrack;

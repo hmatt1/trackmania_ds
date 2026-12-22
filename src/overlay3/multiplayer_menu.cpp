@@ -24,12 +24,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Only its lobbyMode is used here.
-// EVIDENCE: a view of NetworkLobbyScreen (index 0x35; lobbyMode at 0x5c, src/overlay3/network_lobby.cpp). Was Unk_ov003_02104b44_35.
-struct NetworkLobbyScreenView {
-    u8 unk_00[0x5c];
-    s32 lobbyMode;
-};
+// The lobby (screen 0x35): NetworkLobbyScreen (src/overlay3/network_lobby.h; only its lobbyMode is used here; was
+// NetworkLobbyScreenView, a view, here).
+#include "network_lobby.h"
 
 struct UiSpriteTable;
 struct MenuState;
@@ -87,7 +84,7 @@ void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
 
 BOOL MultiplayerMenuScreen::onItemChosen(int itemIndex) {
     if (itemIndex == 2) {
-        ((NetworkLobbyScreenView*)stateMachine->getState(0x35))->lobbyMode = 3;
+        ((NetworkLobbyScreen*)stateMachine->getState(0x35))->lobbyMode = 3;
     }
     menuStateSetMainMenuItem(menuState, 3);
     return TRUE;

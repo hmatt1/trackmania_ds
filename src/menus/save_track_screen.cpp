@@ -16,28 +16,15 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-// Overlay 2's: a count at 0x2170 (taken as a u16).
-// EVIDENCE: a view of EditorGrid (editorGrid; pieceCount at 0x2170). Was Unk_ov002_0212e674_ca6cc.
-struct EditorGridView {
-    u8 unk_0000[0x2170];
-    u32 pieceCount;  // See src/overlay2/ov002_editor_grid.cpp. Was unk_2170.
-};
-// Overlay 2's: a name at 0x18.
-// EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_ca6cc.
-struct RaceTrackView {
-    u8 unk_00[0x18];
-    char name[1];  // Was unk_18. the track's name
-};
+// Overlay 2's editorGrid (its pieceCount, taken as a u16) and raceTrack (its trackInfo's trackName): EditorGrid
+// (src/overlay2/ov002_editor_grid.h) and RaceTrack (src/overlay2/ov002_race_track.h); were EditorGridView,
+// Unk_ov002_0212e674_ca6cc, and RaceTrackView, Unk_ov002_0212e598_ca6cc, here.
+#include "ov002_editor_grid.h"
+#include "ov002_race_track.h"
 #include "menus/ui_sprite_table.h"
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
 #include "menus/yes_no_query_screen.h"
-extern "C" {
-extern EditorGridView* editorGrid;
-extern RaceTrackView* raceTrack;
-
-void editorUiSetTrackName(EditorUiView* self, char* name);
-}
 
 // The name entry screen (src/menus/file_name_entry_screen.cpp) and the overwrite screen (src/menus/overwrite_query_screen.cpp): only their static
 // functions.
@@ -97,7 +84,7 @@ inline const char* SaveTrackScreen_text(const char* name) {
 SaveTrackScreen::SaveTrackScreen() : SavedTrackScreen(0x71) {}
 
 void SaveTrackScreen::enter(int prevState) {
-    EditorUiView* editorUi_ = editorUi;
+    EditorUi* editorUi_ = editorUi;
     SavedTracks* savedTracks_ = savedTracks;
     editorUi_->saveSlot = -1;
     if (prevState == 0x74) {
@@ -145,7 +132,7 @@ void SaveTrackScreen::leave(int nextState) {
 BOOL SaveTrackScreen::onItemChosen(u32 itemIndex) {
     SavedTrackScreen::onItemChosen(itemIndex);
     if (hasBlankSlot != 0 && itemIndex == 0) {
-        FileNameEntryScreen::setName(raceTrack->name);
+        FileNameEntryScreen::setName(raceTrack->trackInfo.trackName);
         return 1;
     }
     u8 none = FALSE;
@@ -173,7 +160,7 @@ void SaveTrackScreen::makeBlockTexts(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) 
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
-    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->name, n, SaveTrackScreen_text("CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->trackInfo.trackName, n, SaveTrackScreen_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
     formatString(avail, 0x100, "%s %d", SaveTrackScreen_text("CustomDataAvailableBlocks"), count);
     titleMenu_.ptr->addNode(makeText(uiFactory, blocks, saveTrackBlockCountTextPos.x, saveTrackBlockCountTextPos.y, 0, 2, 0, 0xfc000));

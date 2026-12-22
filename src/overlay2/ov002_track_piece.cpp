@@ -28,6 +28,8 @@
 #include "ov002_track_piece_catalog_decls.h"
 #include "ov002_track_piece_decls.h"
 #include "matrix_math.h"
+#include "ov002_track_piece_info.h"
+#include "ov002_track_piece_shape.h"
 
 #include <nitro/code32.h>
 #include "fx_vec3.h"
@@ -37,35 +39,14 @@
 
 struct TrackPiece;
 
-// EVIDENCE: a view of TrackPieceInfo (offsets, comboParts, name1, name2). Was Unk_ov002_0212e678_Entry.
-struct TrackPieceInfoView {
-    u8 unk_00[0x0c];
-    VecFx32 groundOffset;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
-    VecFx32 raisedOffset;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
-    VecFx32 direction;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo directionX..Z). Was unk_24.
-    u8 comboParts[4];  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_30.
-    const char* name1;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_34.
-    const char* name2;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_38.
-};
-
-struct TrackPieceShape {
-    void* vtbl;
-    s32 id;
-    u8 sx;
-    u8 sy;
-    u8 sz;
-    u8 unk_0B;
-};
+// TrackPieceInfo and TrackPieceShape: src/overlay2/ov002_track_piece_info.h, ov002_track_piece_shape.h (this file had
+// a view of TrackPieceInfo, Unk_ov002_0212e678_Entry, and a copy of TrackPieceShape).
 
 struct EditorGrid;
 struct RaceTrack;
 
 #include "ov002_track_scene.h"
 
-// A view of TrackPiece with main's getModel (src/editor/track_editor.cpp). Was Unk_0209d25c_e598Elem.
-struct TrackPieceView {
-    RefPtr<Visual3d> getModel();
-};
 
 // ShopBlockListScreen::setModelName, by its mangled name (src/menus/set_model_name.h says why).
 #include "menus/set_model_name.h"
@@ -345,7 +326,7 @@ extern "C" void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos) {
         trackPieceUpdateTransform(piece);
         return;
     }
-    TrackPieceInfoView* entry = (TrackPieceInfoView*)trackPieceCatalog->getPiece(piece->id);
+    TrackPieceInfo* entry = trackPieceCatalog->getPiece(piece->id);
     if (piece->position.y <= FX32_CONST(1) || entry->name2 == 0) {
         if (entry->name1 != 0) {
             piece->modelPath += std::string(entry->name1);
@@ -467,9 +448,9 @@ extern "C" void trackPiecePlace(TrackPiece* piece, u8 rot, VecFx32* pos) {
     }
     for (int i = 0; i < 4; i++) {
         if (piece->pillars[i] != 0) {
-            fx32 y = ((TrackPieceView*)piece->pillars[i])->getModel()->matrix._31;
+            fx32 y = piece->pillars[i]->getModel()->matrix._31;
             mtx._31 = y;
-            MI_CpuCopyFast(&mtx, &((TrackPieceView*)piece->pillars[i])->getModel()->matrix, sizeof(MtxFx43));
+            MI_CpuCopyFast(&mtx, &piece->pillars[i]->getModel()->matrix, sizeof(MtxFx43));
         }
     }
 }
@@ -754,7 +735,7 @@ extern "C" void trackPieceUpdatePillars(TrackPiece* self, VecFx32* oldPos, BOOL 
 // EVIDENCE: creates pillars: for each set bit of the height (1, 2, 4, 8 cells) a TrackPiece of the catalog's combo
 //   part, stacked from the ground (rally piece 45 stops at a piece 57 below). Was func_ov002_02107978.
 extern "C" void trackPieceCreatePillars(TrackPiece* self) {
-    TrackPieceInfoView* entry = (TrackPieceInfoView*)trackPieceCatalog->getPiece(self->id);
+    TrackPieceInfo* entry = trackPieceCatalog->getPiece(self->id);
     s32 base = 0;
     u8 gridY = self->gridPos.y;
     if (gridY > 15 || gridY == 0) {
@@ -863,9 +844,9 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
     if (showPieceMarkers) {
         // REVISIT: cfg wrapped in ConfigPtrBox and declared before entry so mwcc colours entry=r4, e=r5, cfg=r7.
         ConfigPtrBox cfg;
-        TrackPieceInfoView* entry;
+        TrackPieceInfo* entry;
         MtxFx43 mtx;
-        entry = (TrackPieceInfoView*)trackPieceCatalog->getPiece(self->id);
+        entry = trackPieceCatalog->getPiece(self->id);
         cfg.p = raceSetup;
 
         if (self->arrow.ptr == 0) {
@@ -894,20 +875,20 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
         rotateY(&mtx, s_unk_0212b664[self->rotation]);
         VecFx32 dir;
         VecFx32 off;
-        dir.x = entry->direction.x;
-        dir.y = entry->direction.y;
-        dir.z = entry->direction.z;
+        dir.x = entry->directionX;
+        dir.y = entry->directionY;
+        dir.z = entry->directionZ;
         MTX_MultVec33(&dir, (MtxFx33*)&mtx, &dir);
         mtxBasisFromDirection(&self->arrow.ptr->matrix, (VecFx32*)&self->position, &dir, (VecFx32*)&FxVec3(0, FX32_CONST(1), 0));
 
         if (self->raised) {
-            off.x = entry->raisedOffset.x;
-            off.y = entry->raisedOffset.y;
-            off.z = entry->raisedOffset.z;
+            off.x = entry->raisedOffsetX;
+            off.y = entry->raisedOffsetY;
+            off.z = entry->raisedOffsetZ;
         } else {
-            off.x = entry->groundOffset.x;
-            off.y = entry->groundOffset.y;
-            off.z = entry->groundOffset.z;
+            off.x = entry->groundOffsetX;
+            off.y = entry->groundOffsetY;
+            off.z = entry->groundOffsetZ;
         }
         MTX_MultVec33(&off, (MtxFx33*)&self->model.ptr->matrix, &off);
         *(FxVec3*)&self->arrow.ptr->matrix._30 += *(const FxVec3*)&off;
@@ -950,13 +931,13 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
         rotateY(mb.p, angle);
         *(FxVec3*)&self->arch.ptr->matrix._30 = self->position;
         if (self->raised) {
-            off.x = entry->raisedOffset.x;
-            off.y = entry->raisedOffset.y;
-            off.z = entry->raisedOffset.z;
+            off.x = entry->raisedOffsetX;
+            off.y = entry->raisedOffsetY;
+            off.z = entry->raisedOffsetZ;
         } else {
-            off.x = entry->groundOffset.x;
-            off.y = entry->groundOffset.y;
-            off.z = entry->groundOffset.z;
+            off.x = entry->groundOffsetX;
+            off.y = entry->groundOffsetY;
+            off.z = entry->groundOffsetZ;
         }
         MTX_MultVec33(&off, (MtxFx33*)&self->model.ptr->matrix, &off);
         *(FxVec3*)&self->arch.ptr->matrix._30 += *(const FxVec3*)&off;

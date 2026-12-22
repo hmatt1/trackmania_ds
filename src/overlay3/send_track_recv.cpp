@@ -44,23 +44,10 @@ struct UiSpriteTable;
 
 // ---- the unit ----
 
-// A piece of the track (message 0x14): its size in all, and its number (low byte) and the sender's (high byte).
-// REVISIT: only the fields read here.
-// EVIDENCE: a view of TrackDataPiece (message 20, src/network/saved_track_transfer.cpp). Was Unk_ov003_021083cc_Msg.
-struct TrackDataPieceView {
-    s32 type;  // See src/network/saved_track_transfer.cpp (TrackDataPiece; 20). Was unk_00.
-    u16 dataSize;  // See TrackDataPiece: the track's size. Was unk_04.
-    u16 index;  // See TrackDataPiece; here the piece in the low byte, the sender in the high byte. Was unk_06.
-    u8 unk_08;
-    u8 data[0x100];  // See TrackDataPiece. Was unk_09.
-};
-
-// The answer when all eight pieces are in (message 0x15).
-// EVIDENCE: a view of TrackDataAck (message 21, src/network/saved_track_transfer.cpp). Was Unk_ov003_021083cc_Ack.
-struct TrackDataAckView {
-    s32 type;  // See src/network/saved_track_transfer.cpp (TrackDataAck; 21). Was unk_00.
-    u16 pieces;  // See TrackDataAck. Was unk_04.
-};
+// A piece of the track (message 0x14; its index has the piece in the low byte, the sender in the high byte) and the
+// answer when all eight pieces are in (0x15): TrackDataPiece and TrackDataAck (src/network/saved_track_transfer.h;
+// were TrackDataPiece, Unk_ov003_021083cc_Msg, and TrackDataAckView, Unk_ov003_021083cc_Ack, here).
+#include "saved_track_transfer.h"
 
 // The shared track's name (the first 11 bytes of the host's ParentUserData).
 // EVIDENCE: the sender copies TrackInfo::trackName into its ParentUserData (send_track_send.cpp offerTrack); here
@@ -445,8 +432,8 @@ void ReceiveTrackScreen::listGames() {
 BOOL ReceiveTrackScreen::receiveTrackPieces() {
     u32 size;
     u32 from;
-    TrackDataPieceView* msg;
-    while ((msg = (TrackDataPieceView*)networkLink->receive(&from, &size)) != 0) {
+    TrackDataPiece* msg;
+    while ((msg = (TrackDataPiece*)networkLink->receive(&from, &size)) != 0) {
         if (msg->type == 0x14) {
             s32 sender = msg->index >> 8;
             u32 piece = msg->index & 0xff;
@@ -461,7 +448,7 @@ BOOL ReceiveTrackScreen::receiveTrackPieces() {
         networkLink->release();
     }
     if (piecesReceived == 0xff) {
-        TrackDataAckView ack;
+        TrackDataAck ack;
         ack.type = 0x15;
         ack.pieces = 0xff;
         networkLink->send(&ack, 8, 0);

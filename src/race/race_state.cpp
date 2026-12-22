@@ -46,6 +46,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // EVIDENCE: a view of TrackPieceInfo (overlay 2's 0x02126ee4 gives it; offsets as TrackPieceInfo's). Was Unk_02126ee4_Entry.
+// REVISIT: kept view: the offsets and the direction are copied here as VecFx32 (struct copies); TrackPieceInfo
+//   (src/overlay2/ov002_track_piece_info.h) has them as fx32 x/y/z, which would need casts.
 struct TrackPieceInfoView {
     u8 unk_00[0xc];
     VecFx32 groundOffset;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
@@ -117,6 +119,7 @@ struct TrackScene {
 #include "ov002_car_audio.h"
 
 struct GraphicsManagerBase;
+struct VehicleAndTrackNames;
 
 extern "C" {
 extern void* triggerList;
@@ -125,8 +128,8 @@ extern void* triggerList;
 // every name the file declares (not only on this order); with the headers included above, this order gives it.
 // REVISIT: why these three come out in this order is not understood (with <algorithm> included first they had to
 // be reversed). If a header change moves them in .bss, reorder these three definitions first.
-// EVIDENCE: holds the VehicleAndTrackNames src/core/front_end_mode.cpp news (and deletes); a word here. Was data_020e54c8.
-u32 vehicleAndTrackNames;
+// EVIDENCE: holds the VehicleAndTrackNames src/core/front_end_mode.cpp news (and deletes); was a u32 here. Was data_020e54c8.
+VehicleAndTrackNames* vehicleAndTrackNames;
 // EVIDENCE: set to the GraphicsManager by its root's constructor (src/graphics/graphics_manager.cpp); every caller of the
 //   manager's slots reads it. Was data_020e54c4.
 GraphicsManagerBase* graphicsManager;

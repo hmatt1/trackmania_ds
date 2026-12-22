@@ -64,6 +64,9 @@ struct PlayerCarView {
 
 // A player (src/race/player_manager.h).
 // EVIDENCE: a view of Player (vehicleName, car, index, speed, active). Was Unk_ov002_02119484_Player.
+// REVISIT: kept view (with PlayerCarView and PlayerManagerView): src/race/player_manager.h's PlayerView, itself a view
+//   of Player, has no vehicleName (its header does not read name_table.h) and index is s32 there; the players' views
+//   should all become Player (src/overlay2/ov002_player.h) and its derived classes together.
 struct PlayerView {
     void* vtable;
     VehicleNameId vehicleName;  // EVIDENCE: Player::vehicleName; carAudioLoad passes it to carAudioLoadParams. Was unk_04.

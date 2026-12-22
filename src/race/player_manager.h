@@ -36,6 +36,7 @@ struct PlayerView {
     virtual void reset();
     virtual void update();
     virtual void setFinishTime(s32 finishTime_);
+    virtual s32 isInAir();  // See src/overlay2/ov002_player.h (Player::isInAir, slot 11).
     u8 unk_04[4];
     s32 carModel;  // See src/overlay2/ov002_player.h. Was unk_08.
     u8 unk_0C[0x40];
@@ -43,7 +44,8 @@ struct PlayerView {
     s32 index;  // See src/overlay2/ov002_player.h. Was unk_50.
     u8 unk_54[4];
     u32 unk_58;  // NOTE: see src/overlay2/ov002_player.h (Player::unk_58: always 0, sent as state bits 24..26)
-    u8 unk_5C[0x44];
+    u8 unk_5C[0x94 - 0x5c];
+    VecFx32 velocity;  // See src/overlay2/ov002_player.h (Player::velocity). Was unk_94.
     s32 speed;  // fx32; src/hud/speedometer.cpp shows it times 3.6. See src/overlay2/ov002_player.h. Was unk_A0.
     u8 unk_A4[4];
     s32 finishTime;  // See src/overlay2/ov002_player.h. Was unk_A8.

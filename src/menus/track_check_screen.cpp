@@ -18,30 +18,17 @@
 #include "state_machine.h"
 #include "ov002_editor_ui.h"
 #include "ov002_editor_ui_decls.h"
+#include "ov002_race_track.h"
+#include "ov002_track_piece_decls.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The overlay-2 track object (src/race/race_state.cpp has more of it); only what this file reads.
-// EVIDENCE: a partial view of RaceTrack (src/overlay2/ov002_race_track.cpp). Was Unk_020c45f8_Track.
-struct RaceTrackView {
-    u8 unk_0000[4];
-    u8 trackInfoLapCount;  // trackInfo.lapCount. See src/overlay2/ov002_race_track.cpp. Was unk_0004.
-    u8 unk_0005[0x2498 - 5];
-    u8 checkpointCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_2498.
-};
-struct TrackPieceView;
+// The overlay-2 track object: RaceTrack (src/overlay2/ov002_race_track.h; was RaceTrackView, Unk_020c45f8_Track, here).
 
 #include "menus/ui_factory.h"
 #include "menus/choice_node.h"
-extern "C" {
-extern RaceTrackView* raceTrack;
-TrackPieceView* raceTrackGetStart(RaceTrackView* self);
-u32 raceTrackCountStarts(RaceTrackView* self);
-s32 raceTrackCountFinishes(RaceTrackView* self);
-BOOL trackPieceIsMultilap(TrackPieceView* self);
-}
 
 // The heights of the texts vf26 shows.
 // EVIDENCE: the y of each text TrackCheckScreen's vf26 shows ("Validate1StartPiece", ..., index i). Was data_020db5d8.
@@ -80,8 +67,8 @@ TrackCheckScreen::TrackCheckScreen() : MenuScreen(0x6e), result(0) {}
 
 void TrackCheckScreen::enter(int prevState) {
     result = 1;
-    RaceTrackView* raceTrack_ = raceTrack;
-    TrackPieceView* piece = raceTrackGetStart(raceTrack_);
+    RaceTrack* raceTrack_ = raceTrack;
+    TrackPiece* piece = raceTrackGetStart(raceTrack_);
     if (piece == 0) {
         result = 2;
     } else if (raceTrackCountStarts(raceTrack_) > 1) {
@@ -96,7 +83,7 @@ void TrackCheckScreen::enter(int prevState) {
                 result = 6;
             }
             if (result == 1) {
-                u8& trackInfoLapCount = raceTrack_->trackInfoLapCount;
+                u8& trackInfoLapCount = raceTrack_->trackInfo.lapCount;
                 if (trackInfoLapCount <= 1) {
                     trackInfoLapCount = 2;
                 }
@@ -106,7 +93,7 @@ void TrackCheckScreen::enter(int prevState) {
                 result = 4;
             }
             if (result == 1) {
-                raceTrack_->trackInfoLapCount = 1;
+                raceTrack_->trackInfo.lapCount = 1;
             }
         }
     }

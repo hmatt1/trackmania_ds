@@ -89,9 +89,6 @@ extern "C" TriangleIndexList candidateTriangles;
 
 // EVIDENCE: the shapes' pools, by the names they are made with ("dsSpherePrimitive" ..). Were data_020fbe38,
 //   data_020fbe64, data_020fbe90, data_020fbebc.
-extern "C" ObjectPool spherePrimitivePool;
-extern "C" ObjectPool box3dPrimitivePool;
-extern "C" ObjectPool plane3dPrimitivePool;
 ObjectPool spherePrimitivePool(8, "dsSpherePrimitive");
 ObjectPool box3dPrimitivePool(8, "dsBox3dPrimitive");
 ObjectPool plane3dPrimitivePool(2, "dsPlane3dPrimitive");
