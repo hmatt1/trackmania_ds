@@ -27,6 +27,7 @@
 #include "race_setup.h"
 #include "player_manager.h"
 #include "race_state.h"
+#include "ov002_race_track.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -196,16 +197,6 @@ struct HudBacking : ParticleSystem {
 };
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
-
-// Overlay 2's race object (raceTrack); only what this file uses.
-
-struct RaceTrack {
-    u32 detailRangeSq;  // See src/overlay2/ov002_race_track.cpp. Was unk_00.
-    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
-    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_58.
-    u8 unk_5C[0x24ac - 0x5c];
-    s32 lapCount;  // the laps; see src/overlay2/ov002_race_track.cpp. Was unk_24AC.
-};
 
 // The hot seat race (src/race/hot_seat_race.cpp); only the member called here.
 struct HotSeatRace {

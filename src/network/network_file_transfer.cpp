@@ -28,29 +28,18 @@
 
 #include "resource_table_impl.h"
 #include "heap_control.h"
+#include "ov002_race_track.h"
+#include "ov002_track_piece_catalog.h"
+#include "race_setup.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// raceSetup's list (src/race/race_setup.cpp); only what this file reads.
-struct RaceSetupPlayer {
-    s32 kind;  // See src/race/race_setup.cpp. Was unk_00.
-    s32 environment;  // See src/race/race_setup.cpp. Was unk_04.
-    s32 carModel;  // See src/race/race_setup.cpp. Was unk_08.
-    s32 ghostIndex;  // See src/race/race_setup.cpp. Was unk_0C.
-};
-
-struct RaceSetup {
-    u8 unk_00[4];
-    std::vector<RaceSetupPlayer> players;  // See src/race/race_setup.cpp. Was unk_04.
-    u8 unk_10[0x10];
-    s32 environment;  // See src/race/race_setup.cpp. Was unk_20.
-    u8 unk_24[8];
-    s32 trackNumber;  // See src/race/race_setup.cpp. Was unk_2C.
-
-    // REVISIT: an inline getter stand-in. Written as players.at(i) in the call, at() comes after raceSetupGetEnvironmentName; the
-    // ROM calls at() first, as an inline function's call comes out.
-    RaceSetupPlayer& func_at(u32 i) { return players.at(i); }
-};
+// REVISIT: an inline getter stand-in (a member of this file's view of RaceSetup until 2026-12-21). Written as
+// players.at(i) in the call, at() comes after raceSetupGetEnvironmentName; the ROM calls at() first, as an inline
+// function's call comes out.
+static inline RaceSetupPlayer& raceSetupPlayerAt(RaceSetup* setup, u32 i) {  // Was RaceSetup::func_at.
+    return setup->players.at(i);
+}
 
 // The list of three objects (src/core/game_modes.cpp).
 struct GameModes {
@@ -60,24 +49,6 @@ struct GameModes {
 };
 
 // HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
-
-struct RaceTrack {
-    u8 unk_0000[0x5c];
-    u32 pieceCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_005C.
-    u8 pieces[0x23b4 - 0x60];  // See src/overlay2/ov002_race_track.cpp (the pieces and the grid, as bytes). Was unk_0060.
-    u8 maxDupIndex[127];  // See src/overlay2/ov002_race_track.cpp. Was unk_23B4.
-    u8 unk_2433[0x24c4 - 0x2433];
-    RaceTrack();
-    ~RaceTrack();
-};
-
-struct TrackPieceCatalog {
-    u8 unk_00[0x18];
-    TrackPieceCatalog();
-    ~TrackPieceCatalog();
-    void loadLayout(const char* envName);
-    void clearPieces();
-};
 
 struct TrackLoader {
     u8 unk_000[0x2b4];
@@ -261,9 +232,9 @@ void NetworkFileTransfer::enter(int prevState) {
         trackPieceCatalog = 0;
         for (i = 0; i < setup->players.size(); i++) {
             char buf[0x100];
-            sprintf(buf, "graphics/cars/%s/%d/lod1.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
+            sprintf(buf, "graphics/cars/%s/%d/lod1.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), raceSetupPlayerAt(setup, i).carModel);
             fileList.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/%d/lod3.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
+            sprintf(buf, "graphics/cars/%s/%d/lod3.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), raceSetupPlayerAt(setup, i).carModel);
             fileList.push_back(std::string(buf));
             sprintf(buf, "graphics/cars/%s/lwheel.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment));
             fileList.push_back(std::string(buf));
@@ -272,13 +243,13 @@ void NetworkFileTransfer::enter(int prevState) {
             sprintf(buf, "graphics/cars/%s/shadow.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment));
             fileList.push_back(std::string(buf));
             if (setup->environment == 0) {
-                sprintf(buf, "graphics/cars/%s/%d/fl.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
+                sprintf(buf, "graphics/cars/%s/%d/fl.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), raceSetupPlayerAt(setup, i).carModel);
                 fileList.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/fr.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
+                sprintf(buf, "graphics/cars/%s/%d/fr.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), raceSetupPlayerAt(setup, i).carModel);
                 fileList.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/rl.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
+                sprintf(buf, "graphics/cars/%s/%d/rl.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), raceSetupPlayerAt(setup, i).carModel);
                 fileList.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/rr.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
+                sprintf(buf, "graphics/cars/%s/%d/rr.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), raceSetupPlayerAt(setup, i).carModel);
                 fileList.push_back(std::string(buf));
             }
         }

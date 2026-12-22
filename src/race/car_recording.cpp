@@ -14,26 +14,18 @@
 #include "file_system.h"
 #include "player_manager.h"
 #include "car_physics.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
 
-// REVISIT: src/race/recording_manager.cpp has the class; only what this file uses is declared.
+// RecordingManager is src/race/recording_manager.h's.
 struct CarRecording;
-struct RecordingManager {
-    u8* getSharedBuffer(CarRecording* recording);
-};
 extern RecordingManager* recordingManager;
 extern u32 recordingBufferSize;
 
-// REVISIT: src/race/race_state.cpp has more of the class; there is no header for it.
-struct RaceTrack {
-    u8 unk_0000[0x2498];
-    u8 checkpointCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_2498.
-    u8 unk_2499[0x24ac - 0x2499];
-    u32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
-};
 extern RaceTrack* raceTrack;
 
 // REVISIT: a view of the player's car (overlay 2's PlayerCar, src/car/car_physics.h's PlayerCarView).

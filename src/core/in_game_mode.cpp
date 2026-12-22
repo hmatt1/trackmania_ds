@@ -21,28 +21,19 @@
 #include "overlay2/ov002_race_hud.h"
 #include "overlay2/ov002_player.h"
 #include "heap_control.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
+#include "ov002_track_piece_catalog.h"
+#include "vehicle_config.h"
+#include "car_rumble.h"
+#include "race_setup.h"
+#include "player_car_list.h"
 
 #include <nitro/code32.h>
 
 #include "clear_name_storage.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// raceSetup's list (src/race/race_setup.h): 16-byte entries of a type (0..2), a name's number and two values.
-struct RaceSetupPlayer {
-    s32 kind;  // See src/race/race_setup.cpp. Was unk_00.
-    s32 environment;  // See src/race/race_setup.cpp. Was unk_04.
-    s32 carModel;  // See src/race/race_setup.cpp. Was unk_08.
-    s32 ghostIndex;  // See src/race/race_setup.cpp. Was unk_0C.
-};
-
-struct RaceSetup {
-    u8 unk_00[4];
-    std::vector<RaceSetupPlayer> players;  // See src/race/race_setup.cpp. Was unk_04.
-    s32 mode;  // See src/race/race_setup.cpp. Was unk_10.
-    u8 unk_14[0xc];
-    s32 environment;  // See src/race/race_setup.cpp. Was unk_20.
-};
 
 extern "C" RaceSetup* raceSetup;
 
@@ -73,12 +64,6 @@ struct CollisionWorldHolder {
     static T* s_instance;
 };
 
-struct RaceTrack {
-    u8 unk_0000[0x24c4];
-    RaceTrack();
-    ~RaceTrack();
-};
-
 struct TriggerList {
     virtual void vf0();
     virtual void vf1();
@@ -96,13 +81,6 @@ struct ParticleManager {
     ParticleManager();
 };
 
-struct TrackPieceCatalog {
-    u8 unk_00[0x18];
-    TrackPieceCatalog();
-    ~TrackPieceCatalog();
-    void clearPieces();
-};
-
 struct TrackLoader {
     u8 unk_000[0x2b4];
     u32 bitCount;  // See src/overlay2/ov002_track_loader.cpp. Was unk_2B4.
@@ -112,37 +90,11 @@ struct TrackLoader {
     ~TrackLoader() {}
 };
 
-struct VehicleConfig {
-    virtual ~VehicleConfig();
-    u8 unk_004[0x2e8];
-    VehicleConfig();
-};
-
-// src/race/recording_manager.cpp.
-struct RecordingManager {
-    u8 unk_00[0x18];
-    RecordingManager();
-    ~RecordingManager();
-    void allocBuffer();
-};
-
-struct CarRumble {
-    virtual ~CarRumble();
-    u8 unk_04[0x44];
-    CarRumble();
-};
-
 struct PadInput {
     virtual ~PadInput();
     u8 unk_04[0x30];
     s32 gearCount;  // See src/core/pad_input.cpp. Was unk_34.
     PadInput();
-};
-
-struct PlayerCarList {
-    u8 unk_00[0x10];
-    PlayerCarList();
-    ~PlayerCarList();
 };
 
 struct CameraManager {

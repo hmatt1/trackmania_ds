@@ -26,6 +26,8 @@
 #include "name_table.h"
 #include "lua_ref.h"
 #include "script_loader.h"
+#include "sound_effect_names.h"
+#include "vehicle_config.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -50,20 +52,6 @@ struct WorldSoundsBase {
     virtual void setPitch(u32 handle, int pitch);
     virtual BOOL isValid(u32 handle);
     virtual u32 noHandle();
-};
-
-// The sound names (src/sound/audio_manager.cpp's SoundEffectNames, 0x68 bytes, made on first use).
-struct SoundEffectNames {
-    u8 unk_00[0x10];
-    SoundNameId collisionMetal1;  // See src/sound/sound_effect_names.cpp ("COLLISION_METAL_1"). Was unk_10.
-    SoundNameId collisionMetal2;  // See src/sound/sound_effect_names.cpp ("COLLISION_METAL_2"). Was unk_14.
-    SoundNameId collisionMetal3;  // See src/sound/sound_effect_names.cpp ("COLLISION_METAL_3"). Was unk_18.
-    SoundNameId collisionWood1;  // See src/sound/sound_effect_names.cpp ("COLLISION_WOOD_1"). Was unk_1C.
-    u8 unk_20[0x60 - 0x20];
-    SoundNameId horn;  // See src/sound/sound_effect_names.cpp ("HORN"). Was unk_60.
-    u8 unk_64[4];
-
-    SoundEffectNames();
 };
 
 // EVIDENCE: a view of PlayerCar (rpm, gear). Was Unk_ov002_02119484_CarData.
@@ -101,10 +89,6 @@ struct CarAudioVehicleView {
     u8 unk_00[0xc4];
     fx32 gearSpeed[6];
     fx32 gearTime[6];
-};
-
-struct VehicleConfig {
-    const CarAudioVehicleView* getCarParams(const VehicleNameId& name);
 };
 
 extern "C" {
@@ -349,7 +333,7 @@ void carAudioLoadParams(Self* self, EngineSound* engine, VehicleNameId* name) {
             engine->g[gearIndex].r[i].releaseRpm = 10000;
         }
     }
-    const CarAudioVehicleView* car = vehicleConfig->getCarParams(*name);
+    const CarAudioVehicleView* car = (const CarAudioVehicleView*)vehicleConfig->getCarParams(*name);
     for (int i = 0; i < 6; i++) {
         self->gearSpeed[i] = car->gearSpeed[i];
         self->gearTime[i] = car->gearTime[i];

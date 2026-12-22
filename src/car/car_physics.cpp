@@ -16,6 +16,9 @@
 #include "car_physics.h"
 #include "input.h"
 #include "car_params.h"
+#include "sound_effect_names.h"
+#include "vehicle_config.h"
+#include "car_rumble.h"
 
 // The collision world's interface (src/collision/collision_world.h); only its slot 10 is called here.
 struct CollisionWorldBase {
@@ -69,24 +72,8 @@ static inline int updateWheels_radToIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-// The vehicles' settings (src/car/vehicle_config.cpp); only getCarParams is called here.
-struct VehicleConfig {
-    BOOL getSurfaceParams(int surface, SurfaceParams* out);
-    const CarParams* getCarParams(const VehicleNameId& name);
-};
 extern VehicleConfig* vehicleConfig;
 
-// The Rumble Pak's requests (src/core/car_rumble.cpp), made on first use.
-struct CarRumble {
-    u8 unk_00[0x48];
-    CarRumble();
-};
-// 0x68 bytes, made on first use (src/race/race_state.cpp has the same stand-in).
-struct SoundEffectNames {
-    u8 unk_00[0x50];
-    u8 unk_50[0x68 - 0x50];
-    SoundEffectNames();
-};
 struct CameraManager {
     u8 unk_00[0x2c];
     u8 fovKickRising;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_2C.
@@ -1584,7 +1571,7 @@ void CarPhysics::updateSurface() {
     if (onBoost) {
         if (torqueScale != speedBoostTorque) {
             AudioManager* audio = audioManager;
-            audio->playSound(soundEffectNamesGetInstance()->unk_50);
+            audio->playSound(&soundEffectNamesGetInstance()->speedBoost);
             cameraManager->fovKickRising = 1;
         }
         torqueScale = speedBoostTorque;

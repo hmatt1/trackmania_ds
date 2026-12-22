@@ -20,20 +20,9 @@
 #include "input.h"
 #include "video_player.h"
 #include "brightness_fade.h"
+#include "background_crossfader.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// REVISIT: the cross-fader backgroundFader (overlay 3, draft docs/drafts/unk_ov003_02115570.cpp.txt), only what this
-// unit uses: its two parts' backgrounds (0x18 bytes each, fadeLeft the fade left).
-struct BackgroundFaderScreen {
-    u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
-    u8 unk_0C[0x18 - 0x0C];
-};
-struct BackgroundFader {
-    virtual ~BackgroundFader();
-    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04.
-};
 
 // src/core/startup_globals.cpp: a timer (fx32 seconds) and its direction.
 struct Timer {

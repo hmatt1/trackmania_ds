@@ -18,19 +18,13 @@
 #include "menus/ui_nodes.h"
 #include "save_tables.h"
 #include "audio_manager.h"
+#include "sound_effect_names.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// REVISIT: soundEffectNames's object (0x68 bytes, src/sound/sound_effect_names.cpp), only the part this unit passes on.
-struct SoundEffectNames {
-    u8 unk_00[0x20];
-    u8 unk_20[0x48];
-    SoundEffectNames();
-};
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_ov003_02106e70_Profile (a view) here.
 
@@ -203,7 +197,7 @@ void MultiplayerRecordsScreen::updateScreen(int frames) {
                 shownOpponent = opponentCount - 1;
             }
             AudioManager* audioManager_ = audioManager;
-            audioManager_->playSound(soundEffectNamesGetInstance()->unk_20);
+            audioManager_->playSound(&soundEffectNamesGetInstance()->menuMove);
             showOpponent(shownOpponent);
         }
         break;
@@ -214,7 +208,7 @@ void MultiplayerRecordsScreen::updateScreen(int frames) {
                 shownOpponent = 0;
             }
             AudioManager* audioManager_ = audioManager;
-            audioManager_->playSound(soundEffectNamesGetInstance()->unk_20);
+            audioManager_->playSound(&soundEffectNamesGetInstance()->menuMove);
             showOpponent(shownOpponent);
         }
         break;

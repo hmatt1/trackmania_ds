@@ -12,25 +12,14 @@
 #include "input.h"
 #include "player_manager.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
-
-// Overlay 2's object at raceTrack; only what this file reads.
-struct RaceTrack {
-    u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
-    u8 unk_005C[0x24a4 - 0x5c];
-    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
-};
-
-// src/race/recording_manager.cpp.
-struct RecordingManager {
-    void startRecordingIn(int buffer, int size);
-};
 
 extern "C" {
 extern RecordingManager* recordingManager;

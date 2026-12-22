@@ -60,13 +60,9 @@ struct MenuItemNodes;  // the second vector's element (src/menus/menu_screen.h)
     void addItemSprites(MenuItemNodes* r, u32 i);
 
 #include "menus/menu_screen.h"
+#include "ov002_race_track.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-struct RaceTrack {
-    u8 unk_00[8];
-    s32 unk_08;
-};
 
 struct CarAudio {
     u8 unk_00[0x318];
@@ -319,7 +315,7 @@ void MenuScreen::update(int frames) {
         BOOL b = TRUE;
         BOOL a = TRUE;
         s32 mode;
-        if (getRaceEnvironment() == raceTrack->unk_08 && nextScreen != 89) {
+        if (getRaceEnvironment() == raceTrack->trackInfo.environment && nextScreen != 89) {
             a = FALSE;
         }
         if (!a && nextScreen != 39) {

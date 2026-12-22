@@ -14,18 +14,9 @@
 #include "state_machine.h"
 #include "menus/text_table.h"
 #include "race_state_machine.h"
+#include "background_crossfader.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// REVISIT: the cross-fader backgroundFader (overlay 3, draft docs/drafts/unk_ov003_02115570.cpp.txt), only what this
-// unit uses: its two parts' backgrounds (0x18 bytes each).
-struct BackgroundFaderScreen {
-    u8 unk_00[0x18];
-};
-struct BackgroundFader {
-    virtual ~BackgroundFader();
-    BackgroundFaderScreen unk_04[2];
-};
 
 extern "C" {
 extern BackgroundFader* backgroundFader;
@@ -56,8 +47,8 @@ struct FrontEndEntryState : GameState {
 // Takes both of the cross-fader's backgrounds off.
 static inline void clearBackgrounds() {  // Was Unk_ov003_0211bb2c_clear.
     BackgroundFader* backgroundFader_ = backgroundFader;
-    removeBackgrounds(backgroundFader_, &backgroundFader_->unk_04[0]);
-    removeBackgrounds(backgroundFader_, &backgroundFader_->unk_04[1]);
+    removeBackgrounds(backgroundFader_, &backgroundFader_->screens[0]);
+    removeBackgrounds(backgroundFader_, &backgroundFader_->screens[1]);
 }
 
 FrontEndEntryState::FrontEndEntryState() : GameState(1, 1), saveOnReturn(0) {}

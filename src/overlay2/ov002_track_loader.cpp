@@ -19,16 +19,13 @@
 #include "lua_script.h"
 #include "script_loader.h"
 #include "file_system.h"
+#include "ov002_track_piece_catalog.h"
 
 struct TrackPieceInfo {
     u8 unk_00[0x30];
     u8 comboParts[4];  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo): up to 4 combo part piece IDs (0xff = none). Was unk_30, then subPieceIds.
     char* name1;
     char* name2;
-};
-
-struct TrackPieceCatalog {
-    TrackPieceInfo* getPiece(s32 pieceId);
 };
 
 extern TrackPieceCatalog* trackPieceCatalog;

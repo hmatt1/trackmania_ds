@@ -20,6 +20,8 @@
 #include "race_setup.h"
 #include "player_manager.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
 
 #include <algorithm>
 #include <vector>
@@ -27,17 +29,6 @@
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
-
-// src/race/recording_manager.cpp.
-struct RecordingManager {
-    std::vector<Ptr<CarRecording> > recordings;
-    u8* sharedBuffer;
-    Ptr<CarRecording> currentRecording;
-    Ptr<CarRecording> lastRecording;
-
-    void startRecordingIn(int buffer, int size);
-    void stopRecording(BOOL keep, BOOL b);
-};
 
 // A counter of overlay 2's (as in src/hud/hot_seat_panel.cpp).
 struct HudTimer {
@@ -63,12 +54,6 @@ struct HotSeatPanel {
     void showRanking(int sel);
     void resetPlayers();
     void create(s32 count);
-};
-
-// Overlay 2's object at raceTrack; only what this file uses.
-struct RaceTrack {
-    u8 unk_0000[0x24a0];
-    u8 pauseAllowed;
 };
 
 struct TrackScene {

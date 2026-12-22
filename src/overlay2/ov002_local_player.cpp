@@ -15,6 +15,10 @@
 #include "audio_manager.h"
 #include "overlay2/ov002_race_hud.h"
 #include "race_state.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
+#include "sound_effect_names.h"
+#include "vehicle_config.h"
 
 #include <nitro/code32.h>
 
@@ -33,34 +37,7 @@ void clearSpeedTrap(CarPhysics* self);
 void setCarActive(CarPhysics* self, u8 active);
 void setControls(CarPhysics* self, const CarControls* controls);
 
-// The sound effect names (src/sound/sound_effect_names.cpp), made on first use; only the size and unk_48 matter here.
-struct SoundEffectNames {
-    u8 unk_00[0x48];
-    u8 unk_48[0x68 - 0x48];
-    SoundEffectNames();
-};
-
-// The vehicles' settings (src/car/vehicle_config.cpp); createCar makes a car's physics.
-struct VehicleConfig {
-    CarPhysics* createCar(const VehicleNameId& id);
-};
-
-// The recordings (src/race/recording_manager.cpp); unk_10 is the one being written.
-struct RecordingManager {
-    u8 unk_00[0x10];
-    Ptr<CarRecording> currentRecording;
-    Ptr<CarRecording> lastRecording;
-};
-
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
-
-// The race object raceTrack; only what this file reads.
-struct RaceTrack {
-    u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_58.
-    u8 unk_005C[0x24ac - 0x5c];
-    s32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
-};
 
 // Overlay 2's object carAudio (0x318 bytes, made on first use).
 struct CarAudio {
@@ -342,7 +319,7 @@ void localPlayerPassCheckpoint(LocalPlayer* self, int pieceIndex, u32 checkpoint
         clearSpeedTrap(self->physics);
     }
     AudioManager* snd = audioManager;
-    snd->playSound(soundEffectNamesGetInstance()->unk_48);
+    snd->playSound(&soundEffectNamesGetInstance()->checkpoint);
     if (recordingManager->currentRecording.ptr) {
         RaceTrack* race = raceTrack;
         recordingManager->currentRecording.ptr->setCheckpointTime(checkpointNumber, race->lapCount - race->state->lapsLeft,

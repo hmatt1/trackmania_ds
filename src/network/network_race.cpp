@@ -20,6 +20,7 @@
 #include "player_manager.h"
 #include "overlay2/ov002_race_hud.h"
 #include "overlay2/ov002_player.h"
+#include "ov002_race_track.h"
 
 #include <nitro/code32.h>
 
@@ -43,11 +44,6 @@ struct NetworkPanel {
     void showRetired();
     void setFinished(u8 finished_);
     void setEndCountdown(fx32 time);
-};
-
-struct RaceTrack {
-    u8 unk_0000[0x24a0];
-    u8 pauseAllowed;
 };
 
 struct CarAudio {

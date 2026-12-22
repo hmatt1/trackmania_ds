@@ -14,6 +14,12 @@
 #include <nitro.h>
 
 #include "save_tables.h"
+#include "ov002_race_track.h"
+#include "ov002_track_piece_catalog.h"
+// The object has no -1 temporaries (src/resources/name_table.h, read through sound_effect_names.h).
+#define UNK_020069B8_NO_FUNC_02044DB4
+#include "sound_effect_names.h"
+#include "car_rumble.h"
 
 #include <nitro/code32.h>
 
@@ -52,20 +58,6 @@ struct TrackPiece {
 };
 
 struct RaceState;
-
-struct RaceTrack {
-    u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
-    u8 unk_005C[4];
-    TrackPiece* pieces[(0x2498 - 0x60) / 4];  // See src/overlay2/ov002_race_track.cpp. Was unk_0060.
-    u8 checkpointCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_2498.
-    u8 unk_2499[7];
-    u8 pauseAllowed;
-    u8 unk_24A1[3];
-    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
-    u8 unk_24A8[4];
-    s32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
-};
 
 // EVIDENCE: a view of a Trigger (what triggerListFind returns). Was Unk_ov002_0211015c_Obj.
 struct TriggerView {
@@ -114,17 +106,6 @@ struct TrackScene {
     Visual3dRef startModel;  // See src/overlay2/ov002_track_scene.cpp. Was unk_9C.
 };
 
-struct SoundEffectNames {
-    u8 unk_00[4];
-    u8 unk_04[0x64];
-    SoundEffectNames();
-};
-
-struct CarRumble {
-    u8 unk_00[0x48];
-    CarRumble();
-};
-
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
@@ -156,11 +137,8 @@ GraphicsManagerBase* graphicsManager;
 Input* inputDevice;
 }
 
-struct TrackPieceCatalog {
-    TrackPieceInfoView* getPiece(s32 pieceId);
-};
 static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
-    return ((TrackPieceCatalog*)table)->getPiece((s32)id);
+    return (TrackPieceInfoView*)((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
 extern "C" {
 s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* elem);
@@ -510,7 +488,7 @@ void RaceState::updateCountdown() {
         ((ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table)->countChallenge(raceSetup->mode);
         if (countdownStep != 3) {
             AudioManager* audioManager_ = audioManager;
-            audioManager_->playSound(soundEffectNamesGetInstance()->unk_04);
+            audioManager_->playSound(&soundEffectNamesGetInstance()->countdown2);
             countdownStep = 3;
         }
     }

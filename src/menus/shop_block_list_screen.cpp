@@ -30,25 +30,12 @@
 #include "race_state_machine.h"
 #include "audio_manager.h"
 #include "brightness_fade.h"
+#include "background_crossfader.h"
 
 #include <nitro/code32.h>
 #include "overlay3/front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// REVISIT: only what is used here (src/core/front_end_mode.cpp creates it): two parts the overlay's functions take (the
-// top and the bottom screen's backgrounds?), whose fadeLeft the screen waits for.
-struct BackgroundFaderScreen {
-    u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
-    u8 unk_0C[0x18 - 0x0C];
-};
-
-struct BackgroundFader {
-    u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
-    u8 unk_34[0x38 - 0x34];
-};
 
 // BlockShopEntry (src/io/save_tables.h) in place of a view; BlockShopEntry was Unk_020bce94_Rec (a view) here.
 

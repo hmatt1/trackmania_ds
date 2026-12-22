@@ -11,19 +11,10 @@
 // thing is.
 #include "menus/ui_nodes.h"
 #include "sound_system.h"
+#include "sound_effect_names.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct SoundEffectNames {
-    u8 unk_00[0x28];
-    SoundNameId menuBack;  // See src/sound/sound_effect_names.cpp ("MENU_BACK"). Was unk_28.
-    SoundNameId menuError;  // See src/sound/sound_effect_names.cpp ("MENU_ERROR"). Was unk_2C.
-    u8 unk_30[4];
-    SoundNameId menuKeypress;  // See src/sound/sound_effect_names.cpp ("MENU_KEYPRESS"). Was unk_34.
-    u8 unk_38[0x30];
-
-    SoundEffectNames();
-};
 extern SoundEffectNames* soundEffectNames;
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {

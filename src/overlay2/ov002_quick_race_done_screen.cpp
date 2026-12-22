@@ -13,6 +13,7 @@
 #include "menus/menu_screen.h"
 #include "race_setup.h"
 #include "race_state.h"
+#include "ov002_race_track.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -23,12 +24,6 @@ struct CarAudio {
 };
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
-
-// Overlay 2's race object raceTrack: only the object at 0x58, as src/menus/race_result_screens.cpp has it.
-struct RaceTrack {
-    u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
-};
 
 extern "C" {
 extern CarAudio* carAudio;

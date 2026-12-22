@@ -15,6 +15,10 @@
 #include "input.h"
 #include "script_loader.h"
 #include "audio_manager.h"
+#include "ov002_race_track.h"
+#include "ov002_track_piece_catalog.h"
+#include "sound_effect_names.h"
+#include "ov002_editor_grid.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -57,29 +61,11 @@ extern const u32 editorKeys[2][12];  // Was Unk_0209d25c_keys.
 
 void setMapPalette(Visual2dMap* self, const NameId<MapNames>& paletteName);
 
-struct RaceTrack {
-    u8 unk_00[4];
-    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
-};
-
 // The message box (src/menus/editor_message_screen.cpp).
 struct EditorMessageScreen {
     static void setLine1ByName(const char* name);
     static void setLine1Shown(u8 hasLine1_);
     static void setNextScreen(s32 nextScreen_, u8 fadeToNext_);
-};
-
-// The sound effect names (src/sound/sound_effect_names.cpp), made on first use; only the size and the two played here matter.
-struct SoundEffectNames {
-    u8 unk_00[0x24];
-    u8 unk_24[8];
-    u8 unk_2C[0x68 - 0x2c];
-    SoundEffectNames();
-};
-
-struct EditorGrid {
-    u8 unk_0000[0x2170];
-    s32 pieceCount;  // See src/overlay2/ov002_editor_grid.cpp. Was unk_2170.
 };
 
 // EVIDENCE: a folder of the pieces bar, read by editorUiReadFolder from the "TopFolder" table of
@@ -138,10 +124,6 @@ struct TrackPieceInfo {
           triggerOffsetZ(0), triggerOffsetY(0), triggerScaleX(0x20000), triggerScaleY(0x18000) {
         memset(comboParts, 0xFF, sizeof(comboParts));
     }
-};
-
-struct TrackPieceCatalog {
-    void addPiece(TrackPieceInfo* piece);
 };
 
 extern "C" {
@@ -357,14 +339,14 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 //   Unk_ov002_02101cd0_playSound24.
 static inline void playMenuSelectSound() {
     AudioManager* snd = audioManager;
-    snd->playSound(soundEffectNamesGetInstance()->unk_24);
+    snd->playSound(&soundEffectNamesGetInstance()->menuSelect);
 }
 
 // EVIDENCE: plays SoundEffectNames at 0x2c, "MENU_ERROR" (src/sound/sound_effect_names.cpp's menuError): the refusals (save with a
 //   cheat on, a locked block or full grid, no parent folder). Was Unk_ov002_02101cd0_playSound2C.
 static inline void playMenuErrorSound() {
     AudioManager* snd = audioManager;
-    snd->playSound(soundEffectNamesGetInstance()->unk_2C);
+    snd->playSound(&soundEffectNamesGetInstance()->menuError);
 }
 
 EditorUi::EditorUi()

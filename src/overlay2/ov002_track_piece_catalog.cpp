@@ -16,6 +16,7 @@
 #include "lua_ref.h"
 #include "lua_script.h"
 #include "script_loader.h"
+#include "ov002_track_piece_catalog.h"
 
 
 static const u8 s_grid_0[1] = { 6 };
@@ -423,27 +424,6 @@ struct TrackPieceInfo {
         name1 = NULL;
         name2 = NULL;
     }
-};
-
-// EVIDENCE: the catalog of the track pieces: the 58 shapes and a map id -> TrackPieceInfo read from
-//   "screens/<env>/TrackPieceLayout" ("TopFolder", "PillarList") and "screens/<env>/PieceData". Was
-//   Unk_ov002_0212e678.
-struct TrackPieceCatalog {
-    std::vector<TrackPieceShape*> shapes;
-    std::map<s32, TrackPieceInfo*> pieces;
-
-    TrackPieceCatalog();
-    ~TrackPieceCatalog();
-    void clearPieces();
-    TrackPieceShape* getShape(s32 shapeId);
-    s32 getShapeId(s32 pieceId);
-    TrackPieceInfo* getPiece(s32 pieceId);
-    void addPiece(TrackPieceInfo* piece);
-    bool hasCombo(s32 pieceId);
-    void loadPieceData(const char* envName);
-    void readMarkerData(s32 unusedKind, LuaRef* entry);
-    void loadLayout(const char* envName);
-    void loadFolder(LuaScript* script, const char* tableName);
 };
 
 // EVIDENCE: the one TrackPieceCatalog. Was data_ov002_0212e678.

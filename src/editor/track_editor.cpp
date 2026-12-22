@@ -41,6 +41,10 @@
 #include "visual3d.h"
 #include "camera_controller.h"
 #include "heap_control.h"
+#include "ov002_race_track.h"
+#include "ov002_track_piece_catalog.h"
+#include "sound_effect_names.h"
+#include "ov002_editor_grid.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -100,18 +104,6 @@ struct CollisionWorldHolder {
     static T* s_instance;
 };
 
-// The sound names' table (src/sound/sound_effect_names.cpp).
-struct SoundEffectNames {
-    u8 unk_00[0x1c];
-    u8 unk_1C[8];
-    u8 unk_24[8];
-    u8 unk_2C[0xc];
-    u8 unk_38[4];
-    u8 unk_3C[4];
-    u8 unk_40[0x68 - 0x40];
-    SoundEffectNames();
-};
-
 // A piece on the grid (0xc0 bytes; overlay 2's 0x0210a098 makes it, 0x02109b38 is its destructor).
 struct TrackPiece {
     s32 id;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
@@ -159,17 +151,6 @@ struct TrackPieceShapeView {
     u8 sz;  // See TrackPieceShape. Was unk_0A.
 };
 
-struct RaceTrack {
-    u8 unk_0000[4];
-    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
-    u8 unk_0004_end[0x248d - 0x04 - sizeof(TrackInfo)];
-    u8 detailFollowsCamera;  // See src/overlay2/ov002_race_track.cpp. Was unk_248D.
-    u8 unk_248E[0x24a4 - 0x248e];
-    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
-    u8 unk_24A8[8];
-    s32 respawnCount;
-};
-
 // EVIDENCE: a view of MenuNode (visible at 0x4f). Was Unk_ov002_0212e240_8_8.
 struct MenuNodeView {
     u8 unk_00[0x4f];
@@ -200,16 +181,6 @@ struct EditorUi {
     EditorUi();
 
     ~EditorUi();
-};
-
-// The grid of pieces (overlay 2's 0x02126548 is its destructor).
-struct EditorGrid {
-    u8 unk_0000[0x2170];
-    s32 pieceCount;  // See src/overlay2/ov002_editor_grid.cpp. Was unk_2170.
-    u8 unk_2174[0x2180 - 0x2174];
-
-    EditorGrid();
-    ~EditorGrid();
 };
 
 // CameraController (src/race/camera_controller.h) in place of a view; CameraController was Unk_027e0bac_Item (a view) here.
@@ -345,17 +316,11 @@ void saveScreenShowResult(s32 error, BOOL now, s32 next, s32 how);
 void saveScreenStart(s32 next, s32 job, BOOL now, s32 how);
 
 }
-struct TrackPieceCatalog {
-    TrackPieceInfoView* getPiece(s32 pieceId);
-    TrackPieceShapeView* getShape(s32 shapeId);
-    bool hasCombo(s32 pieceId);
-    s32 getShapeId(s32 pieceId);
-};
 static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
-    return ((TrackPieceCatalog*)table)->getPiece((s32)id);
+    return (TrackPieceInfoView*)((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
 static inline TrackPieceShapeView* getShape(void* table, u32 id) {
-    return ((TrackPieceCatalog*)table)->getShape((s32)id);
+    return (TrackPieceShapeView*)((TrackPieceCatalog*)table)->getShape((s32)id);
 }
 static inline BOOL hasCombo(void* table, u32 id) {
     return ((TrackPieceCatalog*)table)->hasCombo((s32)id);
@@ -1346,7 +1311,7 @@ void TrackEditor::handleInput(u32 frames) {
                     }
                     trackPieceSetPosition(selectedPiece, &cursor);
                     if (moveSoundTimer >= 5) {
-                        snd->playSound(soundEffectNamesGetInstance()->unk_24);
+                        snd->playSound(&soundEffectNamesGetInstance()->menuSelect);
                         moveSoundTimer = 0;
                     }
                 } else if (py != cursor.y) {
@@ -1398,7 +1363,7 @@ void TrackEditor::handleInput(u32 frames) {
                 }
             }
             roadPainterPaint(roadPainter, &cursor, &old);
-            snd->playSound(soundEffectNamesGetInstance()->unk_24);
+            snd->playSound(&soundEffectNamesGetInstance()->menuSelect);
             goto done;
         }
     }
@@ -1429,7 +1394,7 @@ void TrackEditor::handleInput(u32 frames) {
             }
         }
         if (moveSoundTimer >= 5) {
-            snd->playSound(soundEffectNamesGetInstance()->unk_24);
+            snd->playSound(&soundEffectNamesGetInstance()->menuSelect);
             moveSoundTimer = 0;
         }
         goto done;
@@ -1451,8 +1416,8 @@ void TrackEditor::handleInput(u32 frames) {
     modified = 1;
     raceTrack->trackInfo.setAuthorTime(0);
     raceTrack->trackInfo.setAuthorRetries(0xff);
-    snd->playSound(soundEffectNamesGetInstance()->unk_3C);
-    snd->playSound(soundEffectNamesGetInstance()->unk_24);
+    snd->playSound(&soundEffectNamesGetInstance()->editorDelete);
+    snd->playSound(&soundEffectNamesGetInstance()->menuSelect);
     goto done;
 
 released:
@@ -1519,7 +1484,7 @@ released:
             trackPiecePlace(selectedPiece, selectedFromRot, &selectedFromPos);
             cursor = selectedPiece->getPosition();
             AudioManager* audioManager_ = audioManager;
-            audioManager_->playSound(soundEffectNamesGetInstance()->unk_2C);
+            audioManager_->playSound(&soundEffectNamesGetInstance()->menuError);
         }
         lookAtPiece();
         updateCamera(1);
@@ -1690,7 +1655,7 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* piece) {
     }
     if (ok) {
         editorGridAddPiece(grid, piece, 1, k);
-        snd->playSound(soundEffectNamesGetInstance()->unk_38);
+        snd->playSound(&soundEffectNamesGetInstance()->editorStamp);
         editorUiOnPiecePlaced(ui, piece);
         editorUiShowPieceMoveButtons(ui, 1);
         setEditMode(3);
@@ -1799,7 +1764,7 @@ void TrackEditor::rotatePiece(int dir) {
     }
     if (!editorGridFits(grid, piece)) {
         AudioManager* snd = audioManager;
-        snd->playSound(soundEffectNamesGetInstance()->unk_1C);
+        snd->playSound(&soundEffectNamesGetInstance()->collisionWood1);
         trackPieceRotate(piece, dir == 0);
         if (square) {
             return;
@@ -1817,7 +1782,7 @@ void TrackEditor::rotatePiece(int dir) {
             cursor = selectedPiece->position;
             grabOffset = off;
             AudioManager* snd = audioManager;
-            snd->playSound(soundEffectNamesGetInstance()->unk_2C);
+            snd->playSound(&soundEffectNamesGetInstance()->menuError);
             return;
         }
         modified = 1;
@@ -1825,7 +1790,7 @@ void TrackEditor::rotatePiece(int dir) {
         raceTrack->trackInfo.setAuthorRetries(0xff);
     }
     AudioManager* snd = audioManager;
-    snd->playSound(soundEffectNamesGetInstance()->unk_40);
+    snd->playSound(&soundEffectNamesGetInstance()->editorRotate);
 }
 
 // trackPieceHasCombo with the table the caller already holds (0x02099d98).
@@ -1911,18 +1876,18 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
                 moved = FALSE;
                 trackPieceSetPosition(selectedPiece, &cursor);
                 AudioManager* snd = audioManager;
-                snd->playSound(soundEffectNamesGetInstance()->unk_2C);
+                snd->playSound(&soundEffectNamesGetInstance()->menuError);
             } else {
                 updateCamera(1);
                 AudioManager* snd = audioManager;
-                snd->playSound(soundEffectNamesGetInstance()->unk_24);
+                snd->playSound(&soundEffectNamesGetInstance()->menuSelect);
                 modified = 1;
                 raceTrack->trackInfo.setAuthorTime(0);
                 raceTrack->trackInfo.setAuthorRetries(0xff);
             }
         } else {
             AudioManager* snd = audioManager;
-            snd->playSound(soundEffectNamesGetInstance()->unk_2C);
+            snd->playSound(&soundEffectNamesGetInstance()->menuError);
         }
     }
     return moved;
@@ -1953,10 +1918,10 @@ BOOL TrackEditor::moveUp() {
         cursorHeight += 0x8000;
         cameraTarget.y += 0x8000;
         AudioManager* snd = audioManager;
-        snd->playSound(soundEffectNamesGetInstance()->unk_24);
+        snd->playSound(&soundEffectNamesGetInstance()->menuSelect);
     } else {
         AudioManager* snd = audioManager;
-        snd->playSound(soundEffectNamesGetInstance()->unk_2C);
+        snd->playSound(&soundEffectNamesGetInstance()->menuError);
     }
     if (moved) {
         updateCamera(1);
@@ -2007,10 +1972,10 @@ BOOL TrackEditor::moveDown() {
         cameraTarget.y -= 0x8000;
         cursor.y -= 0x8000;
         AudioManager* snd = audioManager;
-        snd->playSound(soundEffectNamesGetInstance()->unk_24);
+        snd->playSound(&soundEffectNamesGetInstance()->menuSelect);
     } else {
         AudioManager* snd = audioManager;
-        snd->playSound(soundEffectNamesGetInstance()->unk_2C);
+        snd->playSound(&soundEffectNamesGetInstance()->menuError);
     }
     if (moved) {
         updateCamera(1);
@@ -2165,7 +2130,7 @@ void TrackEditor::onUndo() {
     raceTrack->trackInfo.setAuthorTime(0);
     raceTrack->trackInfo.setAuthorRetries(0xff);
     AudioManager* snd = audioManager;
-    snd->playSound(soundEffectNamesGetInstance()->unk_38);
+    snd->playSound(&soundEffectNamesGetInstance()->editorStamp);
 }
 
 // EVIDENCE: what follows editorGridRedo (EditorUi button 12), the same as onUndo. Was func_020993c0.
@@ -2181,7 +2146,7 @@ void TrackEditor::onRedo() {
     raceTrack->trackInfo.setAuthorTime(0);
     raceTrack->trackInfo.setAuthorRetries(0xff);
     AudioManager* snd = audioManager;
-    snd->playSound(soundEffectNamesGetInstance()->unk_38);
+    snd->playSound(&soundEffectNamesGetInstance()->editorStamp);
 }
 
 // EVIDENCE: EditorUi button 10: flips gridShown into gridOverlay->showGrid. Was func_02099398.

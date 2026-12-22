@@ -20,6 +20,7 @@
 #include "audio_manager.h"
 #include "menus/text_table.h"
 #include "heap_control.h"
+#include "background_crossfader.h"
 
 #include <nitro/code32.h>
 
@@ -39,12 +40,6 @@ struct VehicleAndTrackNames {
     u8 unk_00[0x18];
     VehicleAndTrackNames();
     ~VehicleAndTrackNames();
-};
-
-struct BackgroundFader {
-    virtual ~BackgroundFader();
-    u8 unk_04[0x34];
-    BackgroundFader();
 };
 
 struct MenuState {

@@ -5,6 +5,7 @@
 #include <nitro.h>
 
 #include "editor_grid_overlay.h"
+#include "ov002_track_piece_catalog.h"
 
 #include <nitro/code32.h>
 
@@ -49,9 +50,6 @@ extern void* trackPieceCatalog;
 BOOL editorGridFits(void* grid, TrackPieceView* p);
 TrackPieceView* editorGridFindOverlap(void* grid, TrackPieceView* p);
 }
-struct TrackPieceCatalog {
-    TrackPieceShapeView* getShape(s32 shapeId);
-};
 
 // ---- the unit ----
 
@@ -59,7 +57,7 @@ struct TrackPieceCatalog {
 // 64-bit multiply's narrowing as a call. One fx64 temporary reused for the three scales, with the two zeros after
 // the store for the first row and before it for the other two, is what gives the ROM's order of the zero stores.
 #define UNK_020D1FF8_MTX(m, p)                                                                         \
-    TrackPieceShapeView* info = ((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->shapeId); \
+    TrackPieceShapeView* info = (TrackPieceShapeView*)((TrackPieceCatalog*)trackPieceCatalog)->getShape((p)->shapeId); \
     int w = info->sx;                                                            \
     int d = info->sz;                                                            \
     if ((p)->rotation == 1 || (p)->rotation == 3) {                                      \

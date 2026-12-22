@@ -14,20 +14,12 @@
 #include "brightness_fade.h"
 #include "player_manager.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
-
-struct RaceTrack {
-    u8 unk_0000[0x24a4];
-    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
-};
-
-// src/race/recording_manager.cpp.
-struct RecordingManager {
-    void startRecordingIn(int buffer, int size);
-};
 
 extern "C" {
 extern RecordingManager* recordingManager;

@@ -21,6 +21,7 @@
 #include "menus/text_table.h"
 #include "graphics_manager.h"
 #include "audio_manager.h"
+#include "sound_effect_names.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -39,13 +40,6 @@ struct OnScreenKeyboard : MenuNode {
 };
 
 #include <nitro/codereset.h>
-
-// REVISIT: soundEffectNames's object (0x68 bytes, src/sound/sound_effect_names.cpp), only the part this unit passes on.
-struct SoundEffectNames {
-    u8 unk_00[0x30];
-    u8 unk_30[0x38];
-    SoundEffectNames();
-};
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_ov003_0211c938_Profile (a view) here.
 
@@ -359,7 +353,7 @@ BOOL NameEntryScreen::checkName() {
     if (cheat != 0) {
         setCheat(progression_, cheat);
         AudioManager* audio = audioManager;
-        audio->playSound(getSoundEffectNamesInstance()->unk_30);
+        audio->playSound(&getSoundEffectNamesInstance()->menuSlide);
         switch (cheat) {
         case 1:
             messageScreenSetLine1ByName("CheatUnlockMsgTracks");

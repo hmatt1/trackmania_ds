@@ -24,6 +24,7 @@
 #include "graphics_manager.h"
 #include "application.h"
 #include "overlay2/ov002_race_hud.h"
+#include "car_rumble.h"
 
 #include <nitro/code32.h>
 
@@ -37,12 +38,6 @@ struct CarAudio {
 
 // Overlay 2's race object raceTrack; nothing of it is read here.
 struct RaceTrack;
-
-// carRumble (0x48 bytes, constructor 0x020a79ac), as src/menus/race_result_screens.cpp has it.
-struct CarRumble {
-    u8 unk_00[0x48];
-    CarRumble();
-};
 
 // Two of the classes 0x02042b70 creates (src/core/state_machine_states.cpp): only the functions this file calls.
 struct NetworkRace {

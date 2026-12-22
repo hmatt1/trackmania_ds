@@ -7,24 +7,9 @@
 
 #include "save_tables.h"
 #include "rumble_pak.h"
+#include "car_rumble.h"
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020a759c_Rec (a view) here.
-
-// EVIDENCE: the car's rumbles: the car physics asks for one on the rumble surface (carRumbleOnRumbleStrip), when
-//   braking (carRumbleOnBrake), when skidding fast (carRumbleOnSkid) and on hitting the bounds (carRumbleOnImpact);
-//   off unless the profile's rumble option is set (carRumbleApplyOption, carRumbleDisable). Was Unk_020a79ac.
-struct CarRumble {
-    RumblePulses pulses;  // EVIDENCE: the pulses carRumbleShake sets and hands to startRumble. Was unk_04.
-    // EVIDENCE: carRumbleShake starts a new rumble only while it is 0, then sets it by the kind (strip, brake, skid);
-    //   carRumbleOnImpact sets 2; shake and stop count it down. Was unk_40.
-    s32 holdFrames;
-    u8 disabled;  // EVIDENCE: set by carRumbleDisable, cleared by carRumbleApplyOption when the profile has rumble on; every request is ignored while set. Was unk_44.
-    u8 unk_45;  // NOTE: set by carRumbleShake when it starts a rumble, cleared by carRumbleStop; nothing reads it
-    u8 unk_46;  // NOTE: set by carRumbleOnImpact, cleared by carRumbleShake; nothing reads it
-
-    CarRumble();
-    virtual ~CarRumble();
-};
 
 // Made on first use by unk_020052cc.cpp and unk_01fff43c.cpp.
 extern "C" {

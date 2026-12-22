@@ -26,6 +26,8 @@
 #include "race_setup.h"
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
+#include "ov002_race_track.h"
+#include "ov002_track_piece_catalog.h"
 
 extern "C" {
 extern ObjectPool visualShaderPool;
@@ -50,16 +52,8 @@ struct GroundParticles : ParticleSystem {
     virtual void update(u32 frame);
 };
 
-struct TrackPieceCatalog {
-    void loadLayout(const char* envName);
-    void loadPieceData(const char* envName);
-};
 extern "C" TrackPieceCatalog* trackPieceCatalog;
 
-struct RaceTrack {
-    u8 unk_00[0x24a4];
-    u32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
-};
 extern "C" RaceTrack* raceTrack;
 
 // 0x4c-byte object allocated from visualShaderPool (inlined ctor in trackSceneSetStartModel).

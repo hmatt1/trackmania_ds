@@ -25,6 +25,9 @@
 #include "hud/retries_panel.h"
 #include "race_state.h"
 #include "camera_controller.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
+#include "car_rumble.h"
 
 #include <algorithm>
 #include <vector>
@@ -33,31 +36,9 @@
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
-struct RaceTrack {
-    u8 unk_0000[4];
-    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
-    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
-    u8 unk_005C[0x24a4 - 0x5c];
-    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
-};
-
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
-};
-
-struct CarRumble {
-    u8 unk_00[0x48];
-    CarRumble();
-};
-
-// src/race/recording_manager.cpp.
-struct RecordingManager {
-    u8 unk_00[0x14];
-    Ptr<CarRecording> lastRecording;
-
-    void stopRecording(BOOL keep, BOOL b);
-    void startRecording();
 };
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the byte set here is known.

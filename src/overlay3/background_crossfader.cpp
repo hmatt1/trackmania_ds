@@ -16,6 +16,7 @@
 #include "application.h"
 #include "graphics_manager.h"
 #include "visual2d_map.h"
+#include "background_crossfader.h"
 
 #include <nitro/code32.h>
 
@@ -25,28 +26,6 @@
 void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
 
 // ---- the unit ----
-
-// A screen's backgrounds.
-// EVIDENCE: one screen's part of the BackgroundFader: the background shown, the one fading in, the fade left and its
-//   step, and its two BG layers. Was Unk_027e0bfc_Bg.
-struct BackgroundFaderScreen {
-    RefPtr<Visual2dMap> shown;  // shown  // EVIDENCE: the background shown. Was unk_00.
-    RefPtr<Visual2dMap> incoming;  // fading in  // EVIDENCE: the one fading in. Was unk_04.
-    fx32 fadeLeft;                          // the fade left (100 at the start)  // EVIDENCE: 100 at the start of a fade, down to 0. Was unk_08.
-    fx32 fadeStep;                          // its step a frame  // EVIDENCE: 100 / frames. Was unk_0C.
-    u32 bgLayerA;                           // the BG layers the two use  // EVIDENCE: 2 main, 6 sub (the constructor). Was unk_10.
-    u32 bgLayerB;  // EVIDENCE: 3 main, 7 sub. Was unk_14.
-};
-
-// EVIDENCE: cross-fades the overlay 3 menus' backgrounds: per screen a background shown and one fading in, blended
-//   through the graphics manager's setBlendAlpha each frame (updateBackgroundFades). Was Unk_027e0bfc.
-struct BackgroundFader {
-    BackgroundFaderScreen screens[2];  // EVIDENCE: [0] main, [1] sub (setBlendAlpha's last argument). Was unk_04.
-    u32 displayMode;  // EVIDENCE: graphicsManager->getDisplayMode() when showBackground last set a background; the same one is kept only in the same mode. Was unk_34.
-
-    BackgroundFader();
-    virtual ~BackgroundFader();
-};
 
 extern "C" {
 void updateBackgroundFades(BackgroundFader* self);

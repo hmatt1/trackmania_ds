@@ -8,6 +8,9 @@
 
 #include "overlay2/ov002_player.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_race_track.h"
+#include "vehicle_config.h"
+#include "player_car_list.h"
 
 #include <nitro/code32.h>
 
@@ -37,27 +40,10 @@ static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
 
 #include "car_params.h"
 
-// The vehicles' settings (src/car/vehicle_config.cpp); only getCarParams is called here.
-struct VehicleConfig {
-    const CarParams* getCarParams(const VehicleNameId& name);
-};
-
-// The cars (src/car/player_car_list.cpp).
-struct PlayerCarList {
-    // REVISIT: its parameters are ints in src/car/player_car_list.cpp; they are the player, its name and carModel.
-    PlayerCar* createCar(int player, int name, int variant);
-};
-
 // trackScene (an overlay 2 object in DTCM); only the matrix is read here.
 struct TrackScene {
     u8 unk_00[0xc4];
     MtxFx43 startMatrix;  // See src/overlay2/ov002_track_scene.cpp. Was unk_C4.
-};
-
-// The race object raceTrack; only unk_24AC is read here.
-struct RaceTrack {
-    u8 unk_0000[0x24ac];
-    s32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
 };
 
 struct TriggerList;

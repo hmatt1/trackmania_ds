@@ -21,21 +21,9 @@
 #include "lua_script.h"
 #include "script_loader.h"
 #include "network_game.h"
+#include "race_setup.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// src/race/race_setup.cpp's list (only what this file reads).
-struct RaceSetupPlayer {
-    s32 kind;  // See src/race/race_setup.cpp. Was unk_00.
-    s32 environment;  // See src/race/race_setup.cpp. Was unk_04.
-    s32 carModel;  // See src/race/race_setup.cpp. Was unk_08.
-    s32 ghostIndex;  // See src/race/race_setup.cpp. Was unk_0C.
-};
-
-struct RaceSetup {
-    u8 unk_00[4];
-    std::vector<RaceSetupPlayer> players;  // See src/race/race_setup.cpp. Was unk_04.
-};
 
 extern "C" {
 extern RaceSetup* raceSetup;
@@ -60,42 +48,9 @@ struct CarPhysics {
 #include "fx_vec3_impl.h"
 
 #include "car_params.h"
-
-// REVISIT: only the destructor of these two vectors is in the file; the element type is not known.
-struct VehicleConfigEntry {
-    u32 unk_00;
-};
+#include "vehicle_config.h"
 
 // SurfaceType (the indices of surfaceParams the surface names map to) is in src/car/car_params.h.
-
-// EVIDENCE: holds what the script "config/vehicles" gives (its "carParams" and "surfaceParams" tables, read by
-//   loadParams) and makes the per-vehicle objects (createCar). Singleton vehicleConfig, created by
-//   src/core/in_game_mode.cpp. Was Unk_020ffca8.
-struct VehicleConfig {
-    std::map<VehicleNameId, int> carIndices;  // EVIDENCE: name -> index in carParams (loadParams). Was unk_04.
-    std::vector<CarParams> carParams;        // EVIDENCE: one per "carParams" entry kept. Was unk_10.
-    std::vector<VehicleNameId> carNames;      // EVIDENCE: the "carParams" keys kept, in order. Was unk_1C.
-    CarParams defaultCarParams;              // EVIDENCE: getCarParams' answer for an unknown name. Was unk_28.
-    std::vector<CarPhysics*> cars;         // EVIDENCE: createCar's objects; updateCars walks it. Was unk_174.
-    SurfaceParams surfaceParams[12];         // EVIDENCE: "surfaceParams" by SurfaceType. Was unk_180.
-    u8 overrideElasticity;   // EVIDENCE: set in a network race (networkGame->inNetworkGame). Was unk_2A0.
-    s32 elasticityOverride;  // EVIDENCE: every car's CollisionElasticity then (205). Was unk_2A4.
-    u8 unk_2A8;  // NOTE: while set, updateCars updates no car; nothing in this unit sets it.
-    std::vector<VehicleConfigEntry> unk_2AC;
-    std::vector<VehicleNameId> unk_2B8;
-    std::vector<VehicleConfigEntry> unk_2C4;
-    u8 unk_2D0[0x2ec - 0x2d0];
-
-    VehicleConfig();
-    virtual ~VehicleConfig();
-    void loadParams();
-    const CarParams* getCarParams(const VehicleNameId& name);
-    CarPhysics* createCar(const VehicleNameId& id);
-    void getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear, fx32* frontRadius,
-                   fx32* rearRadius);
-    void updateCars();
-    BOOL getSurfaceParams(int surface, SurfaceParams* out);
-};
 
 // EVIDENCE: the one VehicleConfig (src/core/in_game_mode.cpp news it once and deletes it); every caller of
 //   getCarParams/getWheels/createCar/updateCars goes through it. Was data_020ffca8.

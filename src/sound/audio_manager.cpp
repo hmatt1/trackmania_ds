@@ -10,6 +10,7 @@
 #include "application.h"
 #include "audio_manager.h"
 #include "player_manager.h"
+#include "sound_effect_names.h"
 
 typedef NameId<SoundNames> SoundName;
 
@@ -69,17 +70,6 @@ struct SoundBankNames {
     SoundName ambientRally;  // See src/sound/sound_bank_names.cpp ("SEQARC_AMB_RALLY"). Was unk_50.
 
     SoundBankNames();
-};
-
-struct SoundEffectNames {
-    u8 unk_00[0x20];
-    SoundName menuMove;  // See src/sound/sound_effect_names.cpp ("MENU_MOVE"). Was unk_20.
-    SoundName menuSelect;  // See src/sound/sound_effect_names.cpp ("MENU_SELECT"). Was unk_24.
-    SoundName menuBack;  // See src/sound/sound_effect_names.cpp ("MENU_BACK"). Was unk_28.
-    u8 unk_2C[0x38];
-    SoundName ambient;  // See src/sound/sound_effect_names.cpp ("AMBIENT"). Was unk_64.
-
-    SoundEffectNames();
 };
 
 struct CarAudio {

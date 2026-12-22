@@ -22,6 +22,7 @@
 #include "visual2d_map.h"
 #include "input.h"
 #include "brightness_fade.h"
+#include "background_crossfader.h"
 
 #include <nitro/code32.h>
 #include "scrolling_text_base.h"
@@ -30,16 +31,6 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-
-// REVISIT: only what is used here (src/core/front_end_mode.cpp creates it; as src/menus/shop_block_list_screen.cpp has it).
-struct BackgroundFaderScreen {
-    u8 unk_00[0x18];
-};
-
-struct BackgroundFader {
-    u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
-};
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;

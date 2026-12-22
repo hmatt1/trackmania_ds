@@ -14,6 +14,9 @@
 #include "brightness_fade.h"
 #include "player_manager.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
+#include "ov002_editor_grid.h"
 
 #include <nitro/code32.h>
 
@@ -22,27 +25,12 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// Overlay 2's object at raceTrack; only what this file reads.
-struct RaceTrack {
-    u8 unk_0000[0x24a4];
-    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
-};
-
-// src/race/recording_manager.cpp.
-struct RecordingManager {
-    void startRecordingIn(int buffer, int size);
-};
-
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
 };
 
-// Overlay 2's grid of pieces (0x02126548 is its destructor) and the object at editorUi (0x02106604).
-struct EditorGrid {
-    ~EditorGrid();
-};
-
+// The object at editorUi (0x02106604).
 struct EditorUi {
     ~EditorUi();
 };

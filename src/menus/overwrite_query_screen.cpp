@@ -18,15 +18,11 @@
 #include "state_machine.h"
 #include "save_tables.h"
 #include "application.h"
+#include "ov002_editor_grid.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-// Overlay 2's: a count at 0x2170 (taken as a u16).
-struct EditorGrid {
-    u8 unk_0000[0x2170];
-    u32 pieceCount;  // See src/overlay2/ov002_editor_grid.cpp. Was unk_2170.
-};
 // Overlay 2's: a name at 0x18.
 // EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_cd1b0.
 struct RaceTrackView {

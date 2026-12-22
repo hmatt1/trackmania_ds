@@ -12,6 +12,7 @@
 #include "overlay2/ov002_player.h"
 #include "network_game.h"
 #include "network_link.h"
+#include "vehicle_config.h"
 
 #include <nitro/code32.h>
 
@@ -20,11 +21,6 @@
 // FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
-
-// The vehicles' settings (src/car/vehicle_config.cpp); only getWheels is called here.
-struct VehicleConfig {
-    void getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear, fx32* frontRadius, fx32* rearRadius);
-};
 
 extern "C" {
 extern VehicleConfig* vehicleConfig;

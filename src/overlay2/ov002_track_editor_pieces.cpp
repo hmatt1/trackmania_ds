@@ -21,6 +21,7 @@
 #include "collision_world.h"
 #include "input.h"
 #include "race_setup.h"
+#include "ov002_track_piece_catalog.h"
 
 #include <nitro/code32.h>
 #include "fx_vec3.h"
@@ -48,13 +49,6 @@ struct TrackPieceShape {
     u8 sy;
     u8 sz;
     u8 unk_0B;
-};
-
-struct TrackPieceCatalog {
-    TrackPieceInfoView* getPiece(s32 pieceId);
-    u32 getShapeId(s32 pieceId);
-    TrackPieceShape* getShape(s32 shapeId);
-    bool hasCombo(s32 pieceId);
 };
 
 struct EditorGrid;
@@ -412,7 +406,7 @@ extern "C" void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos) {
         trackPieceUpdateTransform(piece);
         return;
     }
-    TrackPieceInfoView* entry = trackPieceCatalog->getPiece(piece->id);
+    TrackPieceInfoView* entry = (TrackPieceInfoView*)trackPieceCatalog->getPiece(piece->id);
     if (piece->position.y <= FX32_CONST(1) || entry->name2 == 0) {
         if (entry->name1 != 0) {
             piece->modelPath += std::string(entry->name1);
@@ -821,7 +815,7 @@ extern "C" void trackPieceUpdatePillars(TrackPiece* self, VecFx32* oldPos, BOOL 
 // EVIDENCE: creates pillars: for each set bit of the height (1, 2, 4, 8 cells) a TrackPiece of the catalog's combo
 //   part, stacked from the ground (rally piece 45 stops at a piece 57 below). Was func_ov002_02107978.
 extern "C" void trackPieceCreatePillars(TrackPiece* self) {
-    TrackPieceInfoView* entry = trackPieceCatalog->getPiece(self->id);
+    TrackPieceInfoView* entry = (TrackPieceInfoView*)trackPieceCatalog->getPiece(self->id);
     s32 base = 0;
     u8 gridY = self->gridPos.y;
     if (gridY > 15 || gridY == 0) {
@@ -932,7 +926,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* self) {
         ConfigPtrBox cfg;
         TrackPieceInfoView* entry;
         MtxFx43 mtx;
-        entry = trackPieceCatalog->getPiece(self->id);
+        entry = (TrackPieceInfoView*)trackPieceCatalog->getPiece(self->id);
         cfg.p = raceSetup;
 
         if (self->arrow.ptr == 0) {

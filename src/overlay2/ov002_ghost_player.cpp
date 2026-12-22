@@ -12,6 +12,8 @@
 #include "menus/ui_nodes.h"
 #include "car_recording.h"
 #include "race_setup.h"
+#include "recording_manager.h"
+#include "vehicle_config.h"
 
 #include <nitro/code32.h>
 
@@ -20,18 +22,6 @@
 // FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
-
-// The vehicles' settings (src/car/vehicle_config.cpp); only getWheels is called here.
-struct VehicleConfig {
-    void getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear, fx32* frontRadius, fx32* rearRadius);
-};
-
-// The recordings (src/race/recording_manager.cpp); only what this file uses.
-struct RecordingManager {
-    u8 unk_00[0x14];
-    Ptr<CarRecording> lastRecording;  // the last race's
-    Ptr<CarRecording> newRecording();
-};
 
 // The car's wheels (src/car/car_physics.h has the class as PlayerCarView).
 // REVISIT: the player's car is PlayerCar (a view) in the base class's header; cast to this here.

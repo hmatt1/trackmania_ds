@@ -16,6 +16,12 @@
 #include "race_setup.h"
 #include "camera_controller.h"
 #include "input.h"
+#include "ov002_race_track.h"
+#include "recording_manager.h"
+// The object has no -1 temporaries (src/resources/name_table.h, read through vehicle_config.h).
+#define UNK_020069B8_NO_FUNC_02044DB4
+#include "vehicle_config.h"
+#include "player_car_list.h"
 
 #include <nitro/code32.h>
 
@@ -44,27 +50,6 @@ struct RaceStateView {
 // EVIDENCE: a view of TrackPiece (RaceTrack::pieces' elements). Was Unk_01fffa74_60.
 struct TrackPieceView {
     u32 unk_00;
-};
-
-// The race object (raceTrack, overlay 2); only the fields used here.
-struct RaceTrack {
-    u8 unk_0000[0x58];
-    RaceStateView* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
-    u8 unk_005C[4];
-    TrackPieceView* pieces[(0x23a0 - 0x60) / 4];  // See src/overlay2/ov002_race_track.cpp. Was unk_0060.
-    void* nearPieces[5];  // See src/overlay2/ov002_race_track.cpp. Was unk_23A0.
-    u8 unk_23B4[0x2490 - 0x23b4];
-    s32 loadError;  // See src/overlay2/ov002_race_track.cpp. Was unk_2490.
-    u8 unk_2494[0x249c - 0x2494];
-    s32 lastCheckpointPiece;  // See src/overlay2/ov002_race_track.cpp. Was unk_249C.
-    u8 unk_24A0[4];
-    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
-    u8 unk_24A8[0x24b0 - 0x24a8];
-    s32 respawnCount;
-    s32 followedPlayer;  // See src/overlay2/ov002_race_track.cpp. Was unk_24B4.
-    s32 respawnKey;  // the buttons of the three actions (X, Y, R; session 20261217-122327); see src/overlay2/ov002_race_track.cpp. Was unk_24B8.
-    s32 restartKey;  // See src/overlay2/ov002_race_track.cpp. Was unk_24BC.
-    s32 hornKey;  // See src/overlay2/ov002_race_track.cpp. Was unk_24C0.
 };
 
 // A player (src/race/player_manager.h's PlayerView); only what is used here.
@@ -116,15 +101,6 @@ struct CarAudio {
     CarAudio();
 };
 
-struct RecordingManager {
-    void stepRecording();
-};
-struct VehicleConfig {
-    void updateCars();
-};
-struct PlayerCarList {
-    void update();
-};
 struct PadInput;
 
 extern "C" {
@@ -156,6 +132,11 @@ void cameraManagerUpdate(void* self, CameraTarget* target, VecFx32* vel, s32 fla
 void trackSceneUpdate(void* p);
 void particleManagerUpdate(void* p);
 void raceHudUpdate(RaceHudView* self, int frames);
+}
+
+// The race state through this file's view of it (see RaceStateView).
+static inline RaceStateView* raceStateView(RaceTrack* self) {
+    return (RaceStateView*)self->state;
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -214,19 +195,19 @@ extern "C" void updateRace(RaceTrack* self, int frames) {
     if (cameraManagerGetMainKind(cameraManager)) {
         u32 stateIndex = st->current->index;
         if (stateIndex != 0x2b && stateIndex != 0x2f && stateIndex != 0x2e && stateIndex != 0x2c && stateIndex != 0x58 && self->replayMode != 2 && self->state != 0 &&
-            self->state->canRestart()) {
+            raceStateView(self)->canRestart()) {
             if (keys->isPressed(self->respawnKey)) {
-                if (self->state->checkpointsPassed != 0) {
+                if (raceStateView(self)->checkpointsPassed != 0) {
                     self->respawnCount++;
                 } else {
                     self->respawnCount = 0;
                 }
                 BOOL toStart = FALSE;
-                if (raceSetup->environment == 0 && self->state->checkpointsPassed == 1) {
+                if (raceSetup->environment == 0 && raceStateView(self)->checkpointsPassed == 1) {
                     // REVISIT: the entry read twice (the compiler loads it once): with a u8 local the two
                     // compares become one range check. What the original wrote is not known.
-                    if ((u8)self->pieces[self->lastCheckpointPiece]->unk_00 == 0x81 ||
-                        (u8)self->pieces[self->lastCheckpointPiece]->unk_00 == 0x80) {
+                    if ((u8)((TrackPieceView*)self->pieces[self->lastCheckpointPiece])->unk_00 == 0x81 ||
+                        (u8)((TrackPieceView*)self->pieces[self->lastCheckpointPiece])->unk_00 == 0x80) {
                         toStart = TRUE;
                     }
                     if (toStart) {

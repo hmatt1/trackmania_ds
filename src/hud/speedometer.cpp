@@ -15,15 +15,11 @@
 #include "overlay2/ov002_race_hud.h"
 #include "hud/hud_parts.h"
 #include "race_state.h"
+#include "ov002_race_track.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
-
-struct RaceTrack {
-    u8 unk_00[0x58];
-    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_58.
-};
 
 extern "C" {
 extern RaceTrack* raceTrack;

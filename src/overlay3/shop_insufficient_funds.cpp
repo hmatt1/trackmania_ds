@@ -19,6 +19,7 @@
 #include "name_table.h"
 #include "save_tables.h"
 #include "state_machine.h"
+#include "background_crossfader.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -30,19 +31,6 @@
 
 struct UiSpriteTable;
 struct MenuState;
-
-// REVISIT: as src/menus/shop_block_list_screen.cpp has it.
-struct BackgroundFaderScreen {
-    u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
-    u8 unk_0C[0x18 - 0x0C];
-};
-
-struct BackgroundFader {
-    u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
-    u8 unk_34[0x38 - 0x34];
-};
 
 // The lists 0x7e..0x80 (src/menus/shop_block_list_screen.cpp): only the function this unit calls (updates the block's
 // 3D model: loads it after a fade, turns it).

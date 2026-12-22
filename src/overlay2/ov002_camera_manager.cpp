@@ -17,6 +17,7 @@
 #include "application.h"
 #include "save_tables.h"
 #include "camera_controller.h"
+#include "race_setup.h"
 // FxVec3 (the game's vector) is read here in ARM: SpringCamera's velocity and lookAt are made zero by its constructor
 // FxVec3(x, y, z), whose copy (0x0211e114) is ARM (src/car/car_physics.h, after this, has the class Thumb otherwise).
 // This file had its own class for SpringCamera's vectors, SpringCameraVec.
@@ -107,11 +108,7 @@ struct FixedCameraEntry {
     }
 };
 
-// RaceSetup (src/race/race_setup.h, src/race/race_setup.cpp), only what this file reads. Was Unk_027e0bac_020ffc58.
-struct RaceSetup {
-    u8 unk_00[0x20];
-    u32 environment;  // See src/race/race_setup.cpp. Was unk_20.
-};
+// RaceSetup (src/race/race_setup.h) in place of a view; RaceSetup was Unk_027e0bac_020ffc58 (a view) here.
 
 // EVIDENCE: a view of LocalPlayer (physics at 0xb4). Was Unk_027e0bac_Player.
 struct LocalPlayerView {

@@ -22,6 +22,8 @@
 #include "input.h"
 #include "player_manager.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_race_track.h"
+#include "car_rumble.h"
 
 #include <nitro/code32.h>
 
@@ -29,33 +31,13 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Overlay 2's race object raceTrack; only what this file reads.
-// REVISIT: trackInfo's type (TrackInfo's first two bytes) is not known; the code reaches its two bytes through its address.
-// EVIDENCE: a view of TrackInfo (lapCount, isPlatform). Was Unk_ov002_0212e598_04.
-struct TrackInfoView {
-    u8 lapCount;  // See src/io/save_tables.h (TrackInfo). Was unk_00.
-    u8 isPlatform;  // See src/io/save_tables.h (TrackInfo). Was unk_01.
-};
-
-struct RaceTrack {
-    u8 unk_0000[4];
-    TrackInfoView trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
-    u8 unk_0006[0x24a9 - 0x6];
-    u8 multilap;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A9.
-    u8 unk_24AA[2];
-    s32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
-};
+// RaceTrack (src/overlay2/ov002_race_track.h) in place of a view, with its trackInfo a TrackInfo.
+// TrackInfo (src/io/save_tables.h) in place of a view; TrackInfo was Unk_ov002_0212e598_04 (a view, TrackInfoView) here.
 
 // Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/race/puzzle_test_drive.cpp has it.
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
-};
-
-// carRumble (0x48 bytes, constructor 0x020a79ac), as src/overlay2/ov002_pause_screen.cpp has it.
-struct CarRumble {
-    u8 unk_00[0x48];
-    CarRumble();
 };
 
 // What TrackPieceView::model points to (src/editor/track_editor.cpp); only what this file writes.
@@ -200,7 +182,7 @@ void EditorTestDrive::startTestDrive() {
     graphicsManager->setSpritePalette(NameId<SpriteNames>("HUD/cell/HUD_UI_palette"), 0);
     RaceTrack* raceTrack_ = raceTrack;
     RaceHud* race = raceHud;
-    TrackInfoView* trackInfo = &raceTrack_->trackInfo;
+    TrackInfo* trackInfo = &raceTrack_->trackInfo;
     if (fullRun) {
         u8 lapCount = trackInfo->lapCount;
         raceTrack_->lapCount = lapCount;

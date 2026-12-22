@@ -16,6 +16,7 @@
 #include "player_manager.h"
 #include "camera_controller.h"
 #include "application.h"
+#include "car_rumble.h"
 
 #include <nitro/code32.h>
 
@@ -67,12 +68,6 @@ struct LocalPlayerView {
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
-};
-
-// The Rumble Pak's requests (src/core/car_rumble.cpp), made on first use.
-struct CarRumble {
-    u8 unk_00[0x48];
-    CarRumble();
 };
 
 // One of cameraManager's items (overlay 2's 0x0211dc34 gives them); only loopMode is written here.

@@ -17,24 +17,12 @@
 #include "application.h"
 #include "save_tables.h"
 #include "menus/text_table.h"
+#include "background_crossfader.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// REVISIT: only what is used here (src/core/front_end_mode.cpp creates it), as in src/menus/shop_block_list_screen.cpp.
-struct BackgroundFaderScreen {
-    u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
-    u8 unk_0C[0x18 - 0x0C];
-};
-
-struct BackgroundFader {
-    u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
-    u8 unk_34[0x38 - 0x34];
-};
 
 struct UiSpriteTable;
 struct UiFactory;
