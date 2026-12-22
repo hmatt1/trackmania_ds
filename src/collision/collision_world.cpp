@@ -18,9 +18,9 @@
 #include "fx_vec3_impl.h"
 
 // The pair tests the constructor sets (src/collision/collision_tests.cpp, src/collision/sphere_obb_test.cpp).
-extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);
-extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* box, CollisionHit* hit, u8 swap);
-extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* trimesh, CollisionHit* hit, u8 swap);
+extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, CollisionHit* hits, u8 swap);
+extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* box, CollisionHit* hits, u8 swap);
+extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* trimesh, CollisionHit* hits, u8 swap);
 extern "C" void trimeshCreateGrid(TrimeshPrimitive* self, u32 cellsX, u32 cellsY, u32 cellsZ);
 
 // The shapes' pools (their files define them).
@@ -106,11 +106,11 @@ CollisionShape* CollisionWorld::createTrimeshWithGrid(const NameId<GraphicsNames
 
 // REVISIT: the shapes' type (CollisionShape::type) is declared volatile only for this function: read volatile, the
 // two types are loaded at their statements, before the table's address, as in the ROM, and that register pressure
-// gives the ROM's allocation (b moved to r5, hit to r2 at entry). With plain reads the loads are sunk into the
-// index and hit stays in r3 (27 rows); about 570 other shapes (two-dimensional and flat indexings, row pointers,
+// gives the ROM's allocation (b moved to r5, hits to r2 at entry). With plain reads the loads are sunk into the
+// index and hits stays in r3 (27 rows); about 570 other shapes (two-dimensional and flat indexings, row pointers,
 // dummy assignments, pragmas) gave 6 to 33 rows.
 // Reading only this function's two loads through `*(volatile u32*)&` gives the same code.
-static inline BOOL testShapePair(CollisionShape* a, CollisionShape* b, CollisionHit* hit) {
+static inline BOOL testShapePair(CollisionShape* a, CollisionShape* b, CollisionHit* hits) {
     u32 ta = a->type;
     u32 tb = b->type;
     ShapePairTest* shapePairTest = &shapePairTests[ta][tb];
@@ -118,15 +118,15 @@ static inline BOOL testShapePair(CollisionShape* a, CollisionShape* b, Collision
         bool n = shapePairTest->swap == 0;
         CollisionShape* p = n ? a : b;
         CollisionShape* q = n ? b : a;
-        if (shapePairTest->test(p, q, hit, shapePairTest->swap)) {
+        if (shapePairTest->test(p, q, hits, shapePairTest->swap)) {
             return TRUE;
         }
     }
     return FALSE;
 }
 
-BOOL CollisionWorld::collideShapes(CollisionShape* a, CollisionShape* b, CollisionHit* hit) {
-    return testShapePair(a, b, hit);
+BOOL CollisionWorld::collideShapes(CollisionShape* a, CollisionShape* b, CollisionHit* hits) {
+    return testShapePair(a, b, hits);
 }
 
 BOOL CollisionWorld::castSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits, u32 mask, u32 exclude) {
@@ -250,7 +250,7 @@ BOOL CollisionWorld::castQueuedSegments() {
     return ret;
 }
 
-BOOL CollisionWorld::collideShape(CollisionShape* shape, CollisionHit* hit, u32 mask, u32 exclude) {
+BOOL CollisionWorld::collideShape(CollisionShape* shape, CollisionHit* hits, u32 mask, u32 exclude) {
     u32 n = shapes.size();
     if (n != 0) {
     RefPtr<CollisionShape>* slot = &shapes[0];
@@ -265,8 +265,8 @@ BOOL CollisionWorld::collideShape(CollisionShape* shape, CollisionHit* hit, u32 
                 bool inOrder = shapePairTest.swap == 0;
                 CollisionShape* x = inOrder ? shape : other;
                 CollisionShape* y = inOrder ? other : shape;
-                if (shapePairTest.test(x, y, hit, shapePairTest.swap)) {
-                    if (hit != 0) {
+                if (shapePairTest.test(x, y, hits, shapePairTest.swap)) {
+                    if (hits != 0) {
                         ret = TRUE;
                     } else {
                         return TRUE;

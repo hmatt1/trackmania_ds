@@ -63,7 +63,7 @@ static inline V operator-(const V& a, const V& b) {
 
 CarRecording::CarRecording()
     : frame(0), unk_0C(0), mode(0), running(0), unk_15(0), atEnd(0), fromFile(0), unk_18(0), steering(0), bodyRoll(0),
-      wheelAngle(0), wheelCompression(0), bufferNotOwned(0), buffer(0), position(0), dataSize(0), checkpointCount(0), lapCount(0), finishTime(0),
+      wheelAngle(0), packedWheelCompressions(0), bufferNotOwned(0), buffer(0), position(0), dataSize(0), checkpointCount(0), lapCount(0), finishTime(0),
       bufferSize(recordingBufferSize), recordDetail(1) {}
 
 CarRecording::~CarRecording() {
@@ -87,7 +87,7 @@ void CarRecording::rewind() {
     steering = 0;
     bodyRoll = 0;
     wheelAngle = 0;
-    wheelCompression = 0;
+    packedWheelCompressions = 0;
 }
 
 void CarRecording::resume() {
@@ -199,8 +199,8 @@ void CarRecording::writeFrame() {
             }
             w |= compression << (i * 8);
         }
-        if (w != wheelCompression) {
-            wheelCompression = w;
+        if (w != packedWheelCompressions) {
+            packedWheelCompressions = w;
             flags |= 0x80;
         }
     }
@@ -283,10 +283,10 @@ void CarRecording::writeFrame() {
         bodyRoll = curBodyRoll;
     }
     if (flags & 0x80) {
-        buffer[position] = wheelCompression;
-        buffer[position + 1] = wheelCompression >> 8;
-        buffer[position + 2] = wheelCompression >> 16;
-        buffer[position + 3] = wheelCompression >> 24;
+        buffer[position] = packedWheelCompressions;
+        buffer[position + 1] = packedWheelCompressions >> 8;
+        buffer[position + 2] = packedWheelCompressions >> 16;
+        buffer[position + 3] = packedWheelCompressions >> 24;
         position += 4;
     }
     *head = flags;
@@ -414,7 +414,7 @@ void CarRecording::readFrame() {
     }
     if (flags & 0x80) {
         const u8* data = buffer + position;
-        wheelCompression = data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24);
+        packedWheelCompressions = data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24);
         position += 4;
     }
     MI_CpuCopyFast(&packedMatrix, &matrix, sizeof(MtxFx43));

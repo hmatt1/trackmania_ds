@@ -135,7 +135,7 @@ struct SplitTimeDisplay {
     RefPtr<Visual> unk_24;
     RefPtr<Layer> currentLayer;
     fx32 timeValue;
-    u8 unk_30;
+    u8 countingDown;
     s32 digitFrame;
     s32 separatorFrame;
     s32 signFrame;
@@ -144,7 +144,7 @@ struct SplitTimeDisplay {
     s32 unk_44;
     s32 unk_48;
     s32 palette;
-    u8 unk_50;
+    u8 countDownOnReset;
     s32 resetTime;
 
     SplitTimeDisplay();

@@ -165,7 +165,7 @@ CarPhysics::CarPhysics(const VehicleNameId& id)
       powerSlide(0), throttle(0), brake(0), steerInput(0), unk_2F4(0), wheelSteerAngle(0), frameCount(0),
       speedFraction(0), playerCar(0), gearbox(0), collided(0), halfFirstGearSpeed(0), unk_314(1), active(1), vehicleName(id),
       drive(0), speedTrapDrive(0), unk_324(-0x1fff), torqueScale(FX32_ONE), collisionMagnitude(0), onSpeedBoost(0), onSpeedTrap(0),
-      onLoopDeLoop(0), onSurface10(0), atBounds(0), bodyRoll(0), bodyRollMultiplier(0x10), bodyRollMax(0x5666),
+      onLoopDeLoop(0), onHalfLoop(0), atBounds(0), bodyRoll(0), bodyRollMultiplier(0x10), bodyRollMax(0x5666),
       centreOfGravityInZ(0x3666), speedBoostTorque(0x3800), speedTrapTorque(0x800), steerBrakeFriction(0),
       steerBrakeFrictionLow(0), steerBrakeFrictionHigh(0), rampedSteering(0), upsideDown(0), upsideDownFloorY(0), loopRayQueued(0),
       restingUpsideDown(0), isDesert(0), isRally(0) {
@@ -240,7 +240,7 @@ void CarPhysics::reset() {
     onSpeedBoost = 0;
     onSpeedTrap = 0;
     onLoopDeLoop = 0;
-    onSurface10 = 0;
+    onHalfLoop = 0;
     atBounds = 0;
     restingUpsideDown = 0;
     driftEnergy = 0;
@@ -250,7 +250,7 @@ void CarPhysics::reset() {
     upsideDown = 0;
     upsideDownFloorY = 0;
     loopRayQueued = 0;
-    surface10Frames = 0;
+    halfLoopFrames = 0;
     airControlStarted = 0;
     airTurnStep = 0;
     framesOnGround = 0;
@@ -472,7 +472,7 @@ void CarPhysics::applyFrictionAndGravity() {
         t = 0;
     }
     fx32 r = FX_Div(t, 0x14000);
-    if (!onLoopDeLoop && !onSurface10) {
+    if (!onLoopDeLoop && !onHalfLoop) {
         r = 0;
     }
     FxVec3 g(gx, gy - grav, gz);
@@ -490,7 +490,7 @@ extern "C" fx32 frameTime;  // the frame time
 // row 1 (by the speed forwardSpeed and a factor going from the slow to the fast steering of the surface numbers as the
 // speed goes from steerEffectSpeedFraction1 to steerEffectSpeedFraction2); a drift (driftEnergy) builds while steering
 // hard and pushes along row 2. The spin angularVelocityX turns the matrix and the speed plus the push collisionPushX moves it
-// (unless both are small); upside down the car rests on the ground found above (upsideDownFloorY, 0x020a17c0), and the position
+// (unless both are small); upside down the car rests on the ground found under its roof (upsideDownFloorY, 0x020a17c0), and the position
 // is kept inside the track's bounds (atBounds). What made it match: axis and rot declared first (the stack has them
 // below the operator* result), the angle's magnitude in a local, and the absolute values as MATH_ABS each time (the ROM
 // takes |steering| twice).
@@ -711,7 +711,7 @@ void CarPhysics::applySuspension() {
     if (isDesert) {
         cap = 0x30000;
     }
-    if ((onLoopDeLoop || onSurface10) && speed > cap) {
+    if ((onLoopDeLoop || onHalfLoop) && speed > cap) {
         V3(velocityX).normalize();
         velocityX = FX_Mul(velocityX, cap);
         velocityY = FX_Mul(velocityY, cap);
@@ -1014,7 +1014,8 @@ void CarPhysics::updateWheels() {
 }
 
 // 0x020a2238, OK (the constructor's step, 0x020a2e18): the vehicle's numbers (CarParams) copied in; overlay 2's
-// object made or given them; the left wheels' and corners' x negated for the right side.
+// object made or given them; the left corners (chassisLeftFront/Rear) are the right extents
+// (chassisExtentRightFront/Rear) with x negated; no wheel position is mirrored here.
 // EVIDENCE: reads VehicleConfig::getCarParams(id) and copies its fields into the object (each field's comment names its
 //   key), makes or refills the Gearbox from it, and sets gravity by the vehicle. Was func_020a2238.
 void CarPhysics::loadCarParams(const VehicleNameId& id) {
@@ -1169,7 +1170,7 @@ void CarPhysics::updateContacts() {
         seg.length = 0x2000;
         CollisionWorldHolder<CollisionWorldBase>::s_instance->queueSegment(&seg, &bodyHits[4]);
     }
-    if (onLoopDeLoop || onSurface10) {
+    if (onLoopDeLoop || onHalfLoop) {
         loopRayQueued = 1;
         CollisionSegment seg;
         seg.start.x = matrix.row3.x;
@@ -1336,7 +1337,7 @@ void CarPhysics::castCornerSegment(int corner, const FxVec3& roofPoint, const Fx
     if (onLoopDeLoop) {
         return;
     }
-    if (surface10Frames > 6) {
+    if (halfLoopFrames > 6) {
         return;
     }
     CollisionSegment seg;
@@ -1395,7 +1396,7 @@ void CarPhysics::collideCorner(int corner, const FxVec3& cornerPos) {
     if (onLoopDeLoop) {
         return;
     }
-    if (surface10Frames > 6) {
+    if (halfLoopFrames > 6) {
         return;
     }
     if (bodyHits[corner].size() == 0) {
@@ -1517,8 +1518,8 @@ void CarPhysics::collideCorner(int corner, const FxVec3& cornerPos) {
 #undef n
 
 // 0x020a074c, OK (step 1 of update): the surface most wheels are on (wheels[i]->unk_44; -1 none) scales the vehicle's
-// surface numbers (carSurfaceParams into surfaceParams); surfaces 4, 7, 8, 9 and 10 under any wheel set flags (rumble,
-// onSpeedBoost, onSpeedTrap, onLoopDeLoop, onSurface10).
+// surface numbers (carSurfaceParams into surfaceParams); surfaces 4, 7, 8, 9 and 10 (HalfLoop) under any wheel set flags (rumble,
+// onSpeedBoost, onSpeedTrap, onLoopDeLoop, onHalfLoop).
 // EVIDENCE: the SurfaceType most wheels are on picks the surface's SurfaceParams (VehicleConfig::getSurfaceParams) that
 //   scale carSurfaceParams into surfaceParams; Rumble, SpeedBoost, SpeedTrap and loop surfaces under any wheel set the
 //   rumble and the flags. Was func_020a074c.
@@ -1535,7 +1536,7 @@ void CarPhysics::updateSurface() {
     u8 onBoost = 0;
     u8 onTrap = 0;
     u8 onLoop = 0;
-    u8 onKind10 = 0;
+    u8 onHalfLoopWheel = 0;
     u32 bestCount = 0;
     for (s32 surfaceId = -1; surfaceId < 12; surfaceId++) {
         u32 count = 0;
@@ -1552,8 +1553,8 @@ void CarPhysics::updateSurface() {
                 onTrap = 1;
             } else if (surface == SURFACE_LOOP_DE_LOOP) {
                 onLoop = 1;
-            } else if (surface == 10) {
-                onKind10 = 1;
+            } else if (surface == SURFACE_HALF_LOOP) {
+                onHalfLoopWheel = 1;
             }
         }
         if (count > bestCount) {
@@ -1599,11 +1600,11 @@ void CarPhysics::updateSurface() {
         onSpeedTrap = 0;
     }
     onLoopDeLoop = onLoop;
-    onSurface10 = onKind10;
-    if (onSurface10) {
-        surface10Frames++;
+    onHalfLoop = onHalfLoopWheel;
+    if (onHalfLoop) {
+        halfLoopFrames++;
     } else {
-        surface10Frames = 0;
+        halfLoopFrames = 0;
     }
     if (onSpeedBoost) {
         return;

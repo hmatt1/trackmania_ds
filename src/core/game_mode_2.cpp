@@ -37,9 +37,13 @@ u8 gameMode2NotifiesHeap = 1;
 // The interface of GameModes's objects.
 #include "game_modes.h"
 
-// NOTE: mode 2 of GameModes; enter loads the editor's sounds (audioManagerLoadEditorSounds) and sets the graphics
-//   manager up, loading no overlay; but no switchMode / saveScreenStart call found passes mode 2 (the track editor,
-//   state 0x56, is entered with mode 1), so what it is for is not shown. Placeholder kept.
+// NOTE: mode 2 of GameModes. The ONLY thing behind "Editor" is that enter calls audioManagerLoadEditorSounds (its only
+//   caller), which loads "SEQARC_MENU_BASIC", "SEQARC_MENU" and "SEQARC_EDITOR"; enter also sets the graphics manager
+//   up and loads no overlay. UNPROVEN that it is the track editor's mode, and likely not: the track editor (state
+//   0x56) is entered with mode 1 (switchMode(1, 0x56, 1), src/editor/track_editor.cpp), and no switchMode /
+//   saveScreenStart call passes a literal 2 as the mode (the variable ones, MenuScreen's mode and SaveScreen's
+//   nextMode, were not traced). So "EditorMode" means "the mode that loads the editor's sound banks"; whether
+//   anything enters it is not shown. Name kept (a type rename touches dsd-config's mangled symbols).
 // Was Unk_0209d574.
 struct EditorMode : GameMode {
     EditorMode();

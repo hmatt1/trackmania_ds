@@ -217,7 +217,7 @@ RefPtr<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>&
     BOOL ok = model->load(const_cast<NameId<GraphicsNames>&>(name).c_str());
     model->loading = 0;
     if (ok) {
-        model->create_a();
+        model->markLoaded();
     }
     return model.ptr;
 }
@@ -542,6 +542,8 @@ u32 Model::getCustomPaletteSize() {
     return 0;
 }
 
+// NOTE: empty stub in the ROM (returns FALSE); named from its callers (visual3d_context.cpp uploads paletteBuffer when
+//   it returns TRUE).
 BOOL Model::fillPaletteVariant(u8 a, u32 b, u16* c, u16 n) { return FALSE; }
 
 // REVISIT: load is its only caller and the compiler would inline it there; the ROM calls it. The pragma stands for

@@ -106,7 +106,8 @@ struct MenuItemLayout {
 // EVIDENCE: MenuScreen: the main program's screen of a menu of items (26 GameStates derive from it: race results,
 //   pause, editor and save screens). update (0x020b8b00 object) runs updateScreen until goTo starts leaving, then waits
 //   for the fades and switches to the next screen (stateMachine->setNextState / 0x020935ac); updateScreen reads the
-//   menu's result: 1000 confirm (onItemChosen, then goTo the item's screen), 1001 back (onBack, then goTo the back
+//   menu's result: 1000 confirm (onItemChosen, then goTo the item's screen; onConfirmNoItem on an empty list or an
+//   item whose target is 152, i.e. no screen to go to), 1001 back (onBack, then goTo the back
 //   screen), 1006/1007 up/down, an item's node (chooseItem), any other result (onOtherResult).
 //   Slots (was vf7..vf27, overrides renamed with them): goTo vf7, onSelectionChanged vf8, onItemChosen vf9, onBack vf10,
 //   onConfirmNoItem vf11, onOtherResult vf14, makeItems vf15, makeItemNodes vf16, chooseItem vf17, onItemsMade vf18,

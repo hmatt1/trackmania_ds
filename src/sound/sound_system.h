@@ -15,7 +15,9 @@ typedef NameId<SoundNames> SoundNameId;
 // EVIDENCE: the index readNames gives each symbol of NNS_SndArcGet*Symbol (the archive's number of the name).
 //   Was Unk_02060e30_No.
 struct SoundNumber {
-    u32 unk_00;
+    // EVIDENCE: readNames' index i (the archive's number of the name); passed as the seqArc/seq/strm/waveArc number to
+    //   loadSeqArc, NNS_SndArcStrmStart, NNS_SndArcGetWaveArcInfo. Was unk_00.
+    u32 no;
 };
 
 // A sequence of a sequence archive: the archive's and the sequence's numbers, and the heap level it was loaded at.
@@ -39,8 +41,10 @@ struct SoundNameEntry {
 // EVIDENCE: the entries of seqArcSeqs (loadSeqArc). Was Unk_02060e30_E12.
 struct SeqArcSeqEntry {
     SoundNameId sndName;  // Was unk_00. EVIDENCE: the SoundNameId looked up to find this seqArcSeq entry.
-    SeqArcSeqInfo heapLevel;
-    SeqArcSeqEntry(const SoundNameId& name, SeqArcSeqInfo seq) : sndName(name), heapLevel(seq) {}
+    // EVIDENCE: the whole SeqArcSeqInfo (seqArcNo, seqNo, heapLevel) loadSeqArc stores; play passes its seqArcNo/seqNo to
+    //   NNS_SndArcPlayerStartSeqArc, unloadLast compares its heapLevel. Was heapLevel.
+    SeqArcSeqInfo info;
+    SeqArcSeqEntry(const SoundNameId& name, SeqArcSeqInfo seq) : sndName(name), info(seq) {}
 };
 
 
@@ -173,9 +177,9 @@ struct SoundSystem : SoundSystemBase {
     void freeSlot(u32 nodeIndex) {
         if (nodeIndex != 0xfe && nodeIndex < 0x20) {
             SoundPlaySlot& slot = soundPlaySlots.nodes[nodeIndex];
-            NNS_SndHandleReleaseSeq(&slot.unk_04.seq);
-            slot.unk_00.slot = 0xfe;
-            slot.unk_00.serial = 0;
+            NNS_SndHandleReleaseSeq(&slot.handle.seq);
+            slot.id.slot = 0xfe;
+            slot.id.serial = 0;
             slot.stopPending = 0;
             soundPlaySlots.moveToList(0, nodeIndex);
         }
@@ -189,7 +193,7 @@ struct SoundSystem : SoundSystemBase {
             // REVISIT: the entry's address as a byte offset only so the offset is computed before the pool's
             // address, as in the ROM (nodes[nodeIndex] loads the pool first); the original may have had a pool accessor.
             SoundPlaySlot& n = *(SoundPlaySlot*)((u8*)soundPlaySlots.nodes + i * sizeof(SoundPlaySlot));
-            if (n.unk_00.serial == id.serial) {
+            if (n.id.serial == id.serial) {
                 freeSlot(i);
             }
         }

@@ -694,7 +694,9 @@ extern "C" void trackPieceSetDupCollision(TrackPiece* self, int dupIndex) {
 }
 
 // EVIDENCE: sets detailLevel: the models' draw order (s_unk_0212b650[detailLevel]) and their unk_10 flags (model or
-//   lowModel by level); RaceTrack sets 0 for the near pieces and 1.. by distance (raceTrackSetDetailLevels). Was
+//   lowModel by level: 0 model only, 1/2 low model only (1 keeps the model when there is no low model), 3 neither);
+//   RaceTrack sets 0 for the near pieces, 1 for those outside detailRangeSq, 2/3 on its farCullPieces
+//   (raceTrackSetDetailLevels: 3 hides the farthest). Was
 //   trackPieceSetDetailLevel.
 extern "C" void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 lowOrderOffset) {
     u8 drawOrder = s_unk_0212b650[detailLevel];
@@ -727,7 +729,7 @@ extern "C" void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 l
 
 // EVIDENCE: turns off the low model's useAmbient/useDiffuse and sets useAlpha to useAlpha with alpha 30 (useAlpha) or 31: the
 //   model's materials are drawn with polygon alpha 30 (just translucent) when a; the race's detail pass gives 1 to the
-//   (up to 3) farthest pieces of detailPieces and 0 to the others. Why those pieces are drawn translucent is not
+//   (up to 3) farthest pieces of farCullPieces left after the hidden ones and 0 to the others. Why those pieces are drawn translucent is not
 //   known. Was func_ov002_02108330.
 extern "C" void trackPieceSetLowModelTranslucent(TrackPiece* self, bool useAlpha) {
     Visual3d* lowModel = self->lowModel.ptr;

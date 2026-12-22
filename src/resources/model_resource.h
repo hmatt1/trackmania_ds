@@ -132,7 +132,8 @@ struct Model : FileResource<GraphicsNames> {
 
     // EVIDENCE: the paint context (src/graphics/visual3d_context.cpp) calls it to fill its paletteBuffer with a colour variant and
     //   uploads the buffer when it returns TRUE; this class's returns FALSE. Was func_02053ea0.
-    // NOTE: empty here (returns FALSE); whether another class overrides it is not known (not virtual in the ROM).
+    // NOTE: empty stub in the ROM (returns FALSE); named from its callers (visual3d_context.cpp's paletteBuffer
+    //   upload). Whether another class overrides it is not known (not virtual in the ROM).
     BOOL fillPaletteVariant(u8 a, u32 b, u16* c, u16 n);
     // EVIDENCE: getPaletteSize of the palette "custom_pl" in the model's texture data (0 without one); the paint
     //   context halves it as its palette's colour count. Was func_02053ea4.
@@ -161,8 +162,8 @@ struct Model : FileResource<GraphicsNames> {
     void setupModel();
     // REVISIT: the loader's last step once load has loaded it, as an inline only so that 0x02054d08 keeps the object
     // in one register for both statements; written in the loader it reloads it. What the original had is not known.
-    // Was func_02054d08_a: ModelTable::create's final step — marks the model loaded and calls onLoaded.
-    void create_a() {
+    // EVIDENCE: ModelTable::create's final step: loaded = 1, then onLoaded. Was func_02054d08_a, then create_a.
+    void markLoaded() {
         loaded = 1;
         onLoaded();
     }

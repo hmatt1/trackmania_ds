@@ -39,12 +39,15 @@ struct RaceState : GameState {
     void setRespawnPoint(const VecFx32* src, int rot, TrackPiece* elem);
     // EVIDENCE: the start countdown: by the race clock (raceHud->raceTime) above 2.0, above 1.0, above 0
     //   and at 0 it sets byte 4, 4, 5, then 6 of trackScene->startModel's shader to 13 (the others 0) with a sound
-    //   each step, and at 0 starts the players (0x021201e0) and the race counter. update calls it while
-    //   countdownRunning. Was func_020056b0.
+    //   each step, and at 0 starts the players (0x021201e0) and the race counter. The derived states' update
+    //   calls it while countdownRunning (RaceState::update does not). Was func_020056b0.
     void updateCountdown();
 
-    s32 unk_10;
-    u8 countdownRunning;  // EVIDENCE: update runs updateCountdown while it is set; the countdown clears it at 0. Was unk_14.
+    // EVIDENCE: 100 from the constructor; the derived races set it to 100 again (QuickRace/PlatformRace/RaceModeRace::
+    //   enter, PuzzleTestDrive/EditorTestDrive::startTestDrive) and, once finished, count it down by the frames each
+    //   update; at <= 0 they go to their next state. Was unk_10.
+    s32 finishDelayFrames;
+    u8 countdownRunning;  // EVIDENCE: the derived states' update (QuickRace, PlatformRace, RaceModeRace, PuzzleTestDrive, EditorTestDrive, HotSeatRace, NetworkRace) calls updateCountdown while it is set (RaceState::update does not); the countdown clears it at 0. Was unk_14.
     s32 countdownStep;  // EVIDENCE: the countdown's last light (-1 none, 0..3), so each sound plays once. Was unk_18.
     // EVIDENCE: restart sets it to the race's lap count (RaceTrack::lapCount); onFinishLine counts it down, 0 ends the race. Was
     //   unk_1C. Session 20261217-133725 (StadiumB1, 3 laps; the driver's watch of RaceState+0x1c): 3, then 2 at f12373,

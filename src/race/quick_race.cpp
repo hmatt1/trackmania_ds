@@ -2,7 +2,7 @@
 //
 // QuickRace, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x59), on RaceState
 // (src/race/race_state.cpp). enter takes states 47, 35 and 88; update watches raceTrack's replayMode (1 or 2) and
-// counts unk_10 down from 100 before going to state 47. The functions come in the reverse of their order here.
+// counts finishDelayFrames down from 100 before going to state 47. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
@@ -66,7 +66,7 @@ QuickRace::QuickRace() : RaceState(0x59) {
 }
 
 void QuickRace::enter(int prevState) {
-    unk_10 = 100;
+    finishDelayFrames = 100;
     restartAllowed = 1;
     finishHandled = 0;
     if (prevState == 47) {
@@ -129,8 +129,8 @@ void QuickRace::update(int frames) {
             cameraManagerSwitchTo(cameraManager_, 4, 0);
         }
         restartAllowed = 0;
-        unk_10 -= frames;
-        if (unk_10 <= 0 && stateMachine->current == this) {
+        finishDelayFrames -= frames;
+        if (finishDelayFrames <= 0 && stateMachine->current == this) {
             restartAllowed = 1;
             raceHudHideBottom(raceHud);
             stateMachine->setNextState(47);

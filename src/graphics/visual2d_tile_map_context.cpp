@@ -406,6 +406,9 @@ BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
 
 // EVIDENCE: moves a rectangle past an edge to the map's other side (mode 1); TRUE when it is off a non-wrapping
 //   map (mode 0), which flushTileMap then clears. Was func_0207f8c4.
+// NOTE: the return is NOT "wrapped" (unlike wrapPosition): TRUE means the rect is past an edge of a non-wrapping axis
+//   (off the map) and the caller releases its tiles; FALSE (wrapped or inside) means place them. REVISIT: rename
+//   (e.g. wrapRectOrOffMap); the name is a dsd-config symbol.
 BOOL wrapRect(Visual2dTileMapContext* self, MapRect* rect) {
     Visual2dMap* map = self->map;
     s32 dx = rect->right - rect->left;

@@ -111,7 +111,7 @@ struct BlendSettings {
 // EVIDENCE: queuePaletteCopy's slot: colours for palette RAM copied at the next VBlank (onVBlank). Was Unk_020dd464_A34.
 struct PaletteCopy {
     u16* dst;  // EVIDENCE: the palette RAM address queuePaletteCopy was given (0x05000200 / 0x05000600 + start). Was unk_00.
-    u8 unk_04[0x20];  // the colours, copied in by queuePaletteCopy
+    u8 colors[0x20];  // EVIDENCE: the colours (count * 2 bytes) queuePaletteCopy memcpys in, later MIi_CpuCopy16'd to dst. Was unk_04.
     u32 size;  // EVIDENCE: count * 2 bytes; 0 when the slot is free (onVBlank clears it after the copy). Was unk_24.
 };
 
@@ -200,10 +200,10 @@ struct ResourceEntry {
     ResourceEntry() : users(0) {}
 
     // 0x0204d0f4, 0x0204d37c
-    // EVIDENCE: the object exists and is loaded (the table's exists checks, animExists_a). Was func_0204d0f4.
+    // EVIDENCE: the object exists and is loaded (the table's exists checks, isEntryLoaded). Was func_0204d0f4.
     BOOL isObjectLoaded() { return object.ptr != 0 && object.ptr->loaded != 0; }
     // 0x0204d108, 0x0204d390
-    // EVIDENCE: finishLoading on the object when isLoading; the table's exists checks (animExists_a) call it
+    // EVIDENCE: finishLoading on the object when isLoading; the table's exists checks (isEntryLoaded) call it
     //   before isObjectLoaded. Was func_0204d108.
     void finishLoadingIfPending() {
         if (object.ptr != 0 && object.ptr->isLoading()) {
@@ -299,7 +299,9 @@ struct ResourceTable {
     }
     // The same through dropUnusedObject (src/core/front_end_mode.cpp).
     // REVISIT: a twin of releaseAll; whether the original had one function with the other's body is not known.
-    static void func_releaseAll_b() {
+    // EVIDENCE: dropUnusedObject on every loaded entry, last first (drops objects with no users, keeps the names).
+    //   Was func_releaseAll_b.
+    static void dropAllUnused() {
         ResourceTable* table = Single::getInstance();
         std::list<ResourceListEntry>::iterator it = --table->loadedList.end();
         while (it != table->loadedList.end()) {
@@ -322,8 +324,9 @@ struct ResourceTable {
     // The same on this table (src/lua/script_loader.cpp): inlined, its calls stay calls.
     // REVISIT: a member twin of release only because 0x02060598 uses the table it already has (no second
     // getInstance) while what it calls stays out of line; the original may have had release call this.
-    // Was func_0204d050_c: releases the entry of a name (member form of release, which was func_0204d050_b).
-    void release_c(const Key& name) {
+    // EVIDENCE: ResourceEntry::release on the name's entry of this table (member form of release, which was
+    //   func_0204d050_b). Was func_0204d050_c, then release_c.
+    void releaseEntry(const Key& name) {
         if (name.hasName()) {
             u32 i = name.tableIndex();
             if (i < entries.size()) {
@@ -367,9 +370,9 @@ struct ResourceTable {
     Elem* entryOf(const Key& name) { return &entries.at(name.id + 1); }
 
     Handle get(const Key& k, bool flag);  // EVIDENCE: the name's entry (made if new) as a handle. Was func_0204c114.
-// Was func_0204d050_a: the animExists/modelExists helper — ensures the name's entry exists and is loaded,
-// then returns whether the object is loaded.
-    static BOOL animExists_a(const Key& name) {
+    // EVIDENCE: the animExists/modelExists helper: makes the name's entry if missing, finishes a pending load
+    //   (finishLoadingIfPending), then returns isObjectLoaded. Was func_0204d050_a, then animExists_a.
+    static BOOL isEntryLoaded(const Key& name) {
         ResourceTable* table = Single::getInstance();
         if (!table->hasNamedEntry(name)) {
             table->makeEntry(name);
@@ -847,7 +850,7 @@ struct GraphicsManager : GraphicsManagerBase {
     s32 subTextScrollX;  // EVIDENCE: the sub BG1 offset (setSubTextScroll's a). Was unk_8DC.
     s32 subTextScrollY;  // EVIDENCE: the sub BG1 offset (setSubTextScroll's b). Was unk_8E0.
     u8 wideTextMap[2];  // EVIDENCE: the screen's text BG1 is 512 wide: flushTextMaps loads 4 KB, not 2 (setDisplayMode). Was unk_8E4.
-    u8 extendedBg[2];  // EVIDENCE: BG2/BG3 are 256x16-palette affine BGs with extended palettes (setDisplayMode, isExtendedBg). Was unk_8E6.
+    u8 extendedBg[2];  // EVIDENCE: per screen (0 main, 1 sub): BG2/BG3 are 256x16-palette affine BGs with extended palettes (setDisplayMode, isExtendedBg). Was unk_8E6.
     u8* canvasChars;  // EVIDENCE: display mode 6's 0x20000-byte character buffer of sub BG3 (stampSpriteOnCanvas, flushCanvas). Was unk_8E8.
     u16* canvasScreen;  // EVIDENCE: its 64x64 screen (0x1000 entries). Was unk_8EC.
     s32 canvasX;  // EVIDENCE: the canvas position flushCanvas shows (setCanvasScroll). Was unk_8F0.
@@ -970,8 +973,9 @@ struct GraphicsManager : GraphicsManagerBase {
     // EVIDENCE: NitroMain's per-frame draw: 3D state, each layer's camera, viewport and elements by type, the sorted
     //   sprites, the swap (G3_SwapBuffers), the blends, capture and the queued 2D copies. Was func_01ff897c.
     void drawFrame();
-    // EVIDENCE: returns extendedBg[i]; Visual2dTileMapContext uses extended palettes for BG2/3 when set. Was func_02047d24.
-    u8 isExtendedBg(int bg);
+    // EVIDENCE: returns extendedBg[screen] (0 main, 1 sub: Visual2dTileMapContext passes 0 for BG0-3, 1 for BG4-7) and
+    //   uses extended palettes for that screen's BG2/3 when set. Was func_02047d24. Param was bg.
+    u8 isExtendedBg(int screen);
     // EVIDENCE: scrollTextPos += scrollTextSpeed; prints the next character of scrollText every 8 pixels (in the
     //   right half at 0x200..0x2ff, the left from 0x300) and sets the BG1 scroll. Was func_02047d30.
     void updateScrollingText();

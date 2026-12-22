@@ -39,7 +39,9 @@ extern s32 trackToSendRecord;
 //   tracks (FrontEndSavedTrackScreen) to send; hands the chosen one to 0x49 (DataShareConfirmScreen) and keeps it
 //   for SendTrackScreen. Was Unk_ov003_0210c230.
 struct ShareHostScreen : FrontEndSavedTrackScreen {
-    u8 fromSendTrack;  // EVIDENCE: enter's argument is 0x46 (SendTrackScreen); backScreen then gives 0x46, else 0x49. Was unk_3DC.
+    // EVIDENCE: enter's argument is 0x46 (SendTrackScreen); vf27 (the items' target screen) then gives 0x46, else
+    //   0x49 (the back screen is always 0x38). Was unk_3DC.
+    u8 fromSendTrack;
 
     ShareHostScreen();
     virtual ~ShareHostScreen();

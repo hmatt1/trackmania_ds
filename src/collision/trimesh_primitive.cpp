@@ -198,15 +198,15 @@ BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHi
     return FALSE;
 }
 
-void TrimeshPrimitive::transformMeshFromOriginal(u32 matrix_, u32 keep) {
+void TrimeshPrimitive::transformMeshFromOriginal(u32 matrix_, u32 inverseMatrix) {
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded) {
-        trimeshMesh(this)->transformFromOriginal((const MtxFx43*)matrix_, (const MtxFx43*)keep);
+        trimeshMesh(this)->transformFromOriginal((const MtxFx43*)matrix_, (const MtxFx43*)inverseMatrix);
     }
 }
 
-void TrimeshPrimitive::transform(u32 matrix_, u32 keep) {
+void TrimeshPrimitive::transform(u32 matrix_, u32 inverseMatrix) {
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded) {
-        trimeshMesh(this)->transform((const MtxFx43*)matrix_, (const MtxFx43*)keep);
+        trimeshMesh(this)->transform((const MtxFx43*)matrix_, (const MtxFx43*)inverseMatrix);
     }
 }
 

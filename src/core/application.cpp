@@ -241,7 +241,9 @@ HrzArchiveSource* Application::getArchive() {
     return hrzArchiveSource.isActive != 0 ? &hrzArchiveSource : 0;
 }
 
-// EVIDENCE: releases layer0 and layer1 (layerGetVisualCount) and clears them; the modes' leave calls it. Was func_0203e970.
+// EVIDENCE: clears layer0 and layer1; the modes' leave calls it. Was func_0203e970.
+// NOTE: it frees nothing: for each non-null layer it only calls layerGetVisualCount (elements.size()) and discards the
+//   result (likely what is left of a check that the layer is empty).
 void Application::releaseLayers() {
     if (layer0 != 0) {
         layerGetVisualCount(layer0);
@@ -253,13 +255,14 @@ void Application::releaseLayers() {
     layer1 = 0;
 }
 
-// EVIDENCE: replaces layer0/layer1 (releasing the old ones when releaseOld) with layer0_ and layer1_, or with two new Layers sharing a new
-//   Camera when layer0_ is 0. Was func_0203e490.
-void Application::setLayers(BOOL releaseOld, Layer* layer0_, Layer* layer1_) {
-    if (layer0 != 0 && releaseOld) {
+// EVIDENCE: replaces layer0/layer1 with layer0_ and layer1_, or with two new Layers sharing a new Camera when layer0_
+//   is 0. Was func_0203e490. The old layers are always cleared, never freed; checkEmpty (was releaseOld) only gates a
+//   layerGetVisualCount call on each old layer whose result is discarded (likely what is left of an emptiness check).
+void Application::setLayers(BOOL checkEmpty, Layer* layer0_, Layer* layer1_) {
+    if (layer0 != 0 && checkEmpty) {
         layerGetVisualCount(layer0);
     }
-    if (layer1 != 0 && releaseOld) {
+    if (layer1 != 0 && checkEmpty) {
         layerGetVisualCount(layer1);
     }
     layer0 = 0;

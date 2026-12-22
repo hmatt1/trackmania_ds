@@ -402,14 +402,14 @@ void SoundSystem::load(const SoundNameId& name) {
     u32 i = findSoundName(seqArcs, name);
     if (i != seqArcs.size()) {
         NNS_SndHeapGetFreeSize(heap);
-        loadSeqArc(seqArcs[i].soundNo.unk_00);
+        loadSeqArc(seqArcs[i].soundNo.no);
         NNS_SndHeapGetFreeSize(heap);
         return;
     }
     i = findSoundName(seqs, name);
     if (i != seqs.size()) {
         NNS_SndHeapGetFreeSize(heap);
-        u32 seqNo = seqs[i].soundNo.unk_00;
+        u32 seqNo = seqs[i].soundNo.no;
         if (archiveInMemory == 0) {
             heapLevel = NNS_SndHeapSaveState(heap);
             const NNSSndSeqParam* seqParam = NNS_SndArcGetSeqParam(seqNo);
@@ -425,7 +425,7 @@ void SoundSystem::unloadLast() {
     if (archiveInMemory == 0 && heapLevel != 0) {
         std::vector<SeqArcSeqEntry>::iterator p = seqArcSeqs.begin();
         while (p != seqArcSeqs.end()) {
-            if (heapLevel == p->heapLevel.heapLevel) {
+            if (heapLevel == p->info.heapLevel) {
                 p = seqArcSeqs.erase(p);
             } else {
                 p++;
@@ -453,7 +453,7 @@ u32 SoundSystem::playWave(const SoundNameId& name, u32 index) {
     if (slot == 0) {
         return noHandle();
     }
-    SNDWaveArc* arc = (SNDWaveArc*)NNS_SndArcGetFileAddress(NNS_SndArcGetWaveArcInfo(waveArcs[i].soundNo.unk_00)->fileId);
+    SNDWaveArc* arc = (SNDWaveArc*)NNS_SndArcGetFileAddress(NNS_SndArcGetWaveArcInfo(waveArcs[i].soundNo.no)->fileId);
     if (arc == 0) {
         return noHandle();
     }
@@ -464,14 +464,14 @@ u32 SoundSystem::playWave(const SoundNameId& name, u32 index) {
     if (w == 0) {
         return noHandle();
     }
-    slot->unk_04.wave = NNS_SndWaveOutAllocChannel(8);
-    if (slot->unk_04.wave == 0) {
+    slot->handle.wave = NNS_SndWaveOutAllocChannel(8);
+    if (slot->handle.wave == 0) {
         return noHandle();
     }
-    NNS_SndWaveOutStart(slot->unk_04.wave, w->param.format, w->samples, w->param.loopflag, w->param.loopstart,
+    NNS_SndWaveOutStart(slot->handle.wave, w->param.format, w->samples, w->param.loopflag, w->param.loopstart,
                         w->param.looplen, w->param.rate, 0x7f, 0x8000, 0x40);
     slot->startFrame = frame;
-    return *(u32*)&slot->unk_00;
+    return *(u32*)&slot->id;
 }
 
 u32 SoundSystem::play(const SoundNameId& name) {
@@ -484,13 +484,13 @@ u32 SoundSystem::play(const SoundNameId& name) {
         return noHandle();
     }
     SeqArcSeqEntry& seqArcSeq = seqArcSeqs[i];
-    if (!NNS_SndArcPlayerStartSeqArc(&slot->unk_04.seq, seqArcSeq.heapLevel.seqArcNo, seqArcSeq.heapLevel.seqNo)) {
-        freeIfLive(*(u32*)&slot->unk_00);
+    if (!NNS_SndArcPlayerStartSeqArc(&slot->handle.seq, seqArcSeq.info.seqArcNo, seqArcSeq.info.seqNo)) {
+        freeIfLive(*(u32*)&slot->id);
         return noHandle();
     }
-        setVolume(*(u32*)&slot->unk_00, 0x7f);
+        setVolume(*(u32*)&slot->id, 0x7f);
         slot->startFrame = frame;
-        return *(u32*)&slot->unk_00;
+        return *(u32*)&slot->id;
 }
 
 u32 SoundSystem::playStream(const SoundNameId& name, u8 streamIsMusic_, int fade) {
@@ -502,16 +502,16 @@ u32 SoundSystem::playStream(const SoundNameId& name, u8 streamIsMusic_, int fade
     if (slot == 0) {
         return noHandle();
     }
-    NNS_SndArcStrmStart(&slot->unk_04.strm, streams[i].soundNo.unk_00, 0);
-    streamChannels = NNS_SndArcGetStrmPlayerInfo(NNS_SndArcGetStrmInfo(streams[i].soundNo.unk_00)->playerNo)->numChannels;
-    streamNo = streams[i].soundNo.unk_00;
+    NNS_SndArcStrmStart(&slot->handle.strm, streams[i].soundNo.no, 0);
+    streamChannels = NNS_SndArcGetStrmPlayerInfo(NNS_SndArcGetStrmInfo(streams[i].soundNo.no)->playerNo)->numChannels;
+    streamNo = streams[i].soundNo.no;
     streamIsMusic = streamIsMusic_;
-    setVolume(*(u32*)&slot->unk_00, 0x7f);
+    setVolume(*(u32*)&slot->id, 0x7f);
     if (fade > 0) {
-        NNS_SndArcStrmMoveVolume(&slot->unk_04.strm, 0x7f, secondsToFrames(fade));
+        NNS_SndArcStrmMoveVolume(&slot->handle.strm, 0x7f, secondsToFrames(fade));
     }
     slot->startFrame = frame;
-    return *(u32*)&slot->unk_00;
+    return *(u32*)&slot->id;
 }
 
 u32 SoundSystem::playSequence(const SoundNameId& name, int fade) {
@@ -519,7 +519,7 @@ u32 SoundSystem::playSequence(const SoundNameId& name, int fade) {
     if (i == seqs.size()) {
         return noHandle();
     }
-    u32 seqNo = seqs[i].soundNo.unk_00;
+    u32 seqNo = seqs[i].soundNo.no;
     if (NNS_SndArcGetFileAddress(NNS_SndArcGetSeqInfo(seqNo)->fileId) == 0) {
         return noHandle();
     }
@@ -527,17 +527,17 @@ u32 SoundSystem::playSequence(const SoundNameId& name, int fade) {
     if (slot == 0) {
         return noHandle();
     }
-    if (!NNS_SndArcPlayerStartSeq(&slot->unk_04.seq, seqNo)) {
-        freeIfLive(*(u32*)&slot->unk_00);
+    if (!NNS_SndArcPlayerStartSeq(&slot->handle.seq, seqNo)) {
+        freeIfLive(*(u32*)&slot->id);
         return noHandle();
     }
-        setVolume(*(u32*)&slot->unk_00, 0x7f);
+        setVolume(*(u32*)&slot->id, 0x7f);
         if (fade > 0) {
-            NNS_SndPlayerMoveVolume(&slot->unk_04.seq, 0x7f, secondsToFrames(fade));
+            NNS_SndPlayerMoveVolume(&slot->handle.seq, 0x7f, secondsToFrames(fade));
         }
-        NNS_SndPlayerSetPlayerPriority(&slot->unk_04.seq, 0x7f);
+        NNS_SndPlayerSetPlayerPriority(&slot->handle.seq, 0x7f);
         slot->startFrame = frame;
-        return *(u32*)&slot->unk_00;
+        return *(u32*)&slot->id;
 }
 
 // The locals declared at the top in this order and the frames written out (not secondsToFrames) give the ROM's
@@ -559,10 +559,10 @@ u32 SoundSystem::stop(u32 handle, int fade) {
     i = id.slot;
     slot = &soundPlaySlots.nodes[id.slot];
     if (id.type == 3) {
-        NNS_SndArcStrmStop(&slot->unk_04.strm, frames);
+        NNS_SndArcStrmStop(&slot->handle.strm, frames);
     } else if (id.type == 5) {
-        NNS_SndWaveOutStop(slot->unk_04.wave);
-        NNS_SndWaveOutFreeChannel(slot->unk_04.wave);
+        NNS_SndWaveOutStop(slot->handle.wave);
+        NNS_SndWaveOutFreeChannel(slot->handle.wave);
     } else {
         if (frame - slot->startFrame < 8) {
             slot->stopPending = 1;
@@ -570,7 +570,7 @@ u32 SoundSystem::stop(u32 handle, int fade) {
         }
         slot->stopPending = 0;
         slot->startFrame = 0;
-        seqHandle = &slot->unk_04.seq;
+        seqHandle = &slot->handle.seq;
         SNDPlayerInfo info;
         NNS_SndPlayerReadDriverPlayerInfo(seqHandle, &info);
         if (info.activeFlag) {
@@ -589,7 +589,7 @@ u32 SoundSystem::stop(u32 handle, int fade) {
     if (fade == 0) {
         freeSlot(i);
     }
-    slot->unk_00.slot = 0xfe;
+    slot->id.slot = 0xfe;
     return noHandle();
 }
 
@@ -598,13 +598,13 @@ void SoundSystem::stopAll(int fade) {
     for (u32 i = soundPlaySlots.nextOf(1); i != 1; i = soundPlaySlots.nextOf(1)) {
         u32 j = soundPlaySlots.nextOf(1);
         SoundPlaySlot& slot = soundPlaySlots.nodes[j];
-        if (slot.unk_00.type == 3) {
-            NNS_SndArcStrmStop(&slot.unk_04.strm, frames);
-        } else if (slot.unk_00.type == 5) {
-            NNS_SndWaveOutStop(slot.unk_04.wave);
-            NNS_SndWaveOutFreeChannel(slot.unk_04.wave);
+        if (slot.id.type == 3) {
+            NNS_SndArcStrmStop(&slot.handle.strm, frames);
+        } else if (slot.id.type == 5) {
+            NNS_SndWaveOutStop(slot.handle.wave);
+            NNS_SndWaveOutFreeChannel(slot.handle.wave);
         } else {
-            NNS_SndPlayerStopSeq(&slot.unk_04.seq, frames);
+            NNS_SndPlayerStopSeq(&slot.handle.seq, frames);
         }
         freeSlot(soundPlaySlots.nextOf(1));
     }
@@ -615,11 +615,11 @@ void SoundSystem::pauseAll() {
         SoundPlaySlot& slot = soundPlaySlots.nodes[i];
         if (!slot.paused) {
             slot.paused = 1;
-            if (slot.unk_00.type == 3) {
-                streamPos = NNS_SndArcStrmGetCurrentPlayingPos(&slot.unk_04.strm);
-                NNS_SndArcStrmStop(&slot.unk_04.strm, 0);
-            } else if (slot.unk_00.type != 5) {
-                NNS_SndPlayerPause(&slot.unk_04.seq, TRUE);
+            if (slot.id.type == 3) {
+                streamPos = NNS_SndArcStrmGetCurrentPlayingPos(&slot.handle.strm);
+                NNS_SndArcStrmStop(&slot.handle.strm, 0);
+            } else if (slot.id.type != 5) {
+                NNS_SndPlayerPause(&slot.handle.seq, TRUE);
             }
         }
         i = soundPlaySlots.nodes[i].next;
@@ -633,10 +633,10 @@ void SoundSystem::resumeAll() {
             SoundPlaySlot& slot = soundPlaySlots.nodes[i];
             if (slot.paused) {
                 slot.paused = 0;
-                if (slot.unk_00.type == 3) {
-                    NNS_SndArcStrmStart(&slot.unk_04.strm, streamNo, streamPos);
-                } else if (slot.unk_00.type != 5) {
-                    NNS_SndPlayerPause(&slot.unk_04.seq, FALSE);
+                if (slot.id.type == 3) {
+                    NNS_SndArcStrmStart(&slot.handle.strm, streamNo, streamPos);
+                } else if (slot.id.type != 5) {
+                    NNS_SndPlayerPause(&slot.handle.seq, FALSE);
                 }
             }
             i = soundPlaySlots.nodes[i].next;
@@ -656,24 +656,24 @@ void SoundSystem::setPan(u32 handle, int pan) {
         case 1:
         case 2:
             if (oldPan != slot.appliedPan) {
-                NNS_SndPlayerSetTrackPan(&slot.unk_04.seq, 0xffff, oldPan);
+                NNS_SndPlayerSetTrackPan(&slot.handle.seq, 0xffff, oldPan);
                 slot.appliedPan = oldPan;
             }
             break;
         case 3:
             if (oldPan != slot.appliedPan) {
                 if (streamChannels == 1) {
-                    NNS_SndArcStrmSetChannelPan(&slot.unk_04.strm, 0, (oldPan + 0x80) >> 1);
+                    NNS_SndArcStrmSetChannelPan(&slot.handle.strm, 0, (oldPan + 0x80) >> 1);
                 } else {
-                    NNS_SndArcStrmSetChannelPan(&slot.unk_04.strm, 0, oldPan < 0 ? 0 : oldPan);
-                    NNS_SndArcStrmSetChannelPan(&slot.unk_04.strm, 1, oldPan < 0 ? oldPan + 0x7f : 0x7f);
+                    NNS_SndArcStrmSetChannelPan(&slot.handle.strm, 0, oldPan < 0 ? 0 : oldPan);
+                    NNS_SndArcStrmSetChannelPan(&slot.handle.strm, 1, oldPan < 0 ? oldPan + 0x7f : 0x7f);
                 }
                 slot.appliedPan = oldPan;
             }
             break;
         case 5:
             if (oldPan != slot.appliedPan) {
-                NNS_SndWaveOutSetPan(slot.unk_04.wave, (oldPan + 0x80) >> 1);
+                NNS_SndWaveOutSetPan(slot.handle.wave, (oldPan + 0x80) >> 1);
                 slot.appliedPan = oldPan;
             }
             break;
@@ -696,12 +696,12 @@ void SoundSystem::setPitch(u32 handle, int pitch) {
         SoundId id;
         *(u32*)&id = handle;
         SoundPlaySlot& slot = soundPlaySlots.nodes[id.slot];
-        if (slot.unk_00.type == 2) {
-            NNS_SndPlayerSetTrackPitch(&slot.unk_04.seq, 0xffff, pitch << 6);
-        } else if (slot.unk_00.type == 1) {
-            NNS_SndPlayerSetTrackPitch(&slot.unk_04.seq, 0xffff, pitch);
-        } else if (slot.unk_00.type == 5) {
-            NNS_SndWaveOutSetSpeed(slot.unk_04.wave, pitch + 0x8000);
+        if (slot.id.type == 2) {
+            NNS_SndPlayerSetTrackPitch(&slot.handle.seq, 0xffff, pitch << 6);
+        } else if (slot.id.type == 1) {
+            NNS_SndPlayerSetTrackPitch(&slot.handle.seq, 0xffff, pitch);
+        } else if (slot.id.type == 5) {
+            NNS_SndWaveOutSetSpeed(slot.handle.wave, pitch + 0x8000);
         }
     }
 }
@@ -711,23 +711,23 @@ void SoundSystem::setTempo(u32 handle, int tempo) {
         SoundId id;
         *(u32*)&id = handle;
         SoundPlaySlot& slot = soundPlaySlots.nodes[id.slot];
-        if (slot.unk_00.type == 2) {
+        if (slot.id.type == 2) {
             if (tempo < 1) {
                 tempo = 1;
             } else if (tempo > 500) {
                 tempo = 500;
             }
-            NNS_SndPlayerSetTempoRatio(&slot.unk_04.seq, (tempo * 0xa3d8) >> 14);
+            NNS_SndPlayerSetTempoRatio(&slot.handle.seq, (tempo * 0xa3d8) >> 14);
         }
     }
 }
 
 void SoundSystem::applyVolume(SoundPlaySlot* slot) {
-    switch (slot->unk_00.type) {
+    switch (slot->id.type) {
     case 1: {
         s8 volume = (slot->volume * sfxVolume + 0x40) >> 7;
         if (volume != slot->appliedVolume) {
-            NNS_SndPlayerSetTrackVolume(&slot->unk_04.seq, 0xffff, volume);
+            NNS_SndPlayerSetTrackVolume(&slot->handle.seq, 0xffff, volume);
             slot->appliedVolume = volume;
         }
         break;
@@ -735,7 +735,7 @@ void SoundSystem::applyVolume(SoundPlaySlot* slot) {
     case 2: {
         s8 volume = (slot->volume * musicVolume + 0x40) >> 7;
         if (volume != slot->appliedVolume) {
-            NNS_SndPlayerSetTrackVolume(&slot->unk_04.seq, 0xffff, volume);
+            NNS_SndPlayerSetTrackVolume(&slot->handle.seq, 0xffff, volume);
             slot->appliedVolume = volume;
         }
         break;
@@ -743,8 +743,8 @@ void SoundSystem::applyVolume(SoundPlaySlot* slot) {
     case 3: {
         s8 volume = (slot->volume * (streamIsMusic ? musicVolume : sfxVolume) + 0x40) >> 7;
         if (volume != slot->appliedVolume) {
-            NNS_SndArcStrmSetChannelVolume(&slot->unk_04.strm, 0, volume);
-            NNS_SndArcStrmSetChannelVolume(&slot->unk_04.strm, 1, volume);
+            NNS_SndArcStrmSetChannelVolume(&slot->handle.strm, 0, volume);
+            NNS_SndArcStrmSetChannelVolume(&slot->handle.strm, 1, volume);
             slot->appliedVolume = volume;
         }
         break;
@@ -752,7 +752,7 @@ void SoundSystem::applyVolume(SoundPlaySlot* slot) {
     case 5: {
         s8 volume = (slot->volume * sfxVolume + 0x40) >> 7;
         if (volume != slot->appliedVolume) {
-            NNS_SndWaveOutSetVolume(slot->unk_04.wave, volume);
+            NNS_SndWaveOutSetVolume(slot->handle.wave, volume);
             slot->appliedVolume = volume;
         }
         break;
@@ -767,19 +767,19 @@ BOOL SoundSystem::isPlaying(u32 handle) {
     SoundId id;
     *(u32*)&id = handle;
     SoundPlaySlot& slot = soundPlaySlots.nodes[id.slot];
-    if (slot.unk_00.type == 3) {
-        if (NNS_SndStrmHandleIsValid(&slot.unk_04.strm)) {
+    if (slot.id.type == 3) {
+        if (NNS_SndStrmHandleIsValid(&slot.handle.strm)) {
             return TRUE;
         }
         return FALSE;
     }
-    if (slot.unk_00.type == 5) {
-        if (NNS_SndWaveOutIsPlaying(slot.unk_04.wave)) {
+    if (slot.id.type == 5) {
+        if (NNS_SndWaveOutIsPlaying(slot.handle.wave)) {
             return TRUE;
         }
         return FALSE;
     }
-    if (NNS_SndHandleIsValid(&slot.unk_04.seq)) {
+    if (NNS_SndHandleIsValid(&slot.handle.seq)) {
         return TRUE;
     }
     return FALSE;
@@ -804,7 +804,7 @@ BOOL SoundSystem::isValid(u32 handle) {
     if (i >= 0x20) {
         return FALSE;
     }
-    if (soundPlaySlots.nodes[i].unk_00 == id) {
+    if (soundPlaySlots.nodes[i].id == id) {
         return TRUE;
     }
     return FALSE;
@@ -819,13 +819,13 @@ SoundPlaySlot* SoundSystem::allocSlot(int type) {
     u32 i = soundPlaySlots.nextOf(0);
     soundPlaySlots.moveToList(1, i);
     SoundPlaySlot* slot = &soundPlaySlots.nodes[i];
-    slot->unk_00.type = type;
-    slot->unk_00.slot = i;
-    slot->unk_00.serial = nextSerial;
+    slot->id.type = type;
+    slot->id.slot = i;
+    slot->id.serial = nextSerial;
     if (type == 3) {
-        NNS_SndStrmHandleInit(&slot->unk_04.strm);
+        NNS_SndStrmHandleInit(&slot->handle.strm);
     } else if (type == 1 || type == 2) {
-        NNS_SndHandleInit(&slot->unk_04.seq);
+        NNS_SndHandleInit(&slot->handle.seq);
     }
     slot->volume = 0x7f;
     slot->pan = 0;
@@ -850,18 +850,18 @@ void SoundSystem::update() {
             SoundPlaySlot& slot = soundPlaySlots.nodes[i];
             next = soundPlaySlots.nodes[i].next;
             if (slot.stopPending && frame - slot.startFrame >= 8) {
-                stop(*(u32*)&slot.unk_00, 0);
+                stop(*(u32*)&slot.id, 0);
             } else if (!slot.paused) {
-                if (slot.unk_00.type == 3) {
-                    if (!NNS_SndStrmHandleIsValid(&slot.unk_04.strm)) {
+                if (slot.id.type == 3) {
+                    if (!NNS_SndStrmHandleIsValid(&slot.handle.strm)) {
                         freeSlot(i);
                     }
-                } else if (slot.unk_00.type == 5) {
-                    if (!NNS_SndWaveOutIsPlaying(slot.unk_04.wave)) {
-                        NNS_SndWaveOutFreeChannel(slot.unk_04.wave);
+                } else if (slot.id.type == 5) {
+                    if (!NNS_SndWaveOutIsPlaying(slot.handle.wave)) {
+                        NNS_SndWaveOutFreeChannel(slot.handle.wave);
                         freeSlot(i);
                     }
-                } else if (!NNS_SndHandleIsValid(&slot.unk_04.seq)) {
+                } else if (!NNS_SndHandleIsValid(&slot.handle.seq)) {
                     freeSlot(i);
                 }
             }

@@ -2,7 +2,7 @@
 // copies of the class's inline destructor and vf25 (ARM).
 //
 // ScrollingTextScreen (src/overlay3/scrolling_text_base.h), the base of the credits (src/overlay3/credits.cpp): a screen of
-// texts that scroll up. enter sets the graphics manager's mode 4 (the old one kept in prevDisplayMode, put back by leave) and puts
+// texts that scroll up. enter sets the graphics manager's mode 4 (the old one kept in savedDisplayMode, put back by leave) and puts
 // three sprites of the cells vf21 names on the screens; vf8 makes the texts (ScrollingTextScreen::makeTextTree, through vf15), the
 // up and down arrows (nodes 1008 and 1009, when vf16 says so), a third node and the backgrounds vf18..vf20 name;
 // vf7 scrolls the texts (faster up or down with the keys 0x40/0x80), puts those that come into view into the tree
@@ -63,15 +63,15 @@ void freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);
 }
 
-ScrollingTextScreen::ScrollingTextScreen(u32 index_) : FrontEndScreen(index_), unk_58(0), scrollY(0), prevDisplayMode(-1) {}
+ScrollingTextScreen::ScrollingTextScreen(u32 index_) : FrontEndScreen(index_), unk_58(0), scrollY(0), savedDisplayMode(-1) {}
 
 void ScrollingTextScreen::enter(int prevState) {
     BackgroundFader* backgroundFader_ = backgroundFader;
     removeBackgrounds(backgroundFader_, &backgroundFader_->screens[0]);
     removeBackgrounds(backgroundFader_, &backgroundFader_->screens[1]);
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
-    prevDisplayMode = graphicsManager_->getDisplayMode();
-    if (prevDisplayMode != 4) {
+    savedDisplayMode = graphicsManager_->getDisplayMode();
+    if (savedDisplayMode != 4) {
         graphicsManager_->setDisplayMode(4);
     }
     FrontEndScreen::enter(prevState);
@@ -111,8 +111,8 @@ void ScrollingTextScreen::leave(int nextState) {
     graphicsManager_->clearSpritePalette(1);
     graphicsManager_->clearBitmap(1);
     FrontEndScreen::leave(nextState);
-    if (prevDisplayMode != 4) {
-        graphicsManager_->setDisplayMode(prevDisplayMode);
+    if (savedDisplayMode != 4) {
+        graphicsManager_->setDisplayMode(savedDisplayMode);
     }
 }
 

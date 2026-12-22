@@ -8,14 +8,15 @@
 #include <nitro/types.h>
 
 // NitroSystem's NNSG2dCharacterData, the parts used: its height and width in characters, its pixel format (3: 16
-// colours, 4: 256) and its characters (unk_14, pRawData).
+// colours, 4: 256) and its characters (pRawData).
 // EVIDENCE: a view of NitroSystem's NNSG2dCharacterData (height, width, format, pRawData). Was Unk_02071cc4_18.
+//   Field names are NNSG2dCharacterData's (g2d_Character_data.h), at the same offsets.
 struct CharacterDataView {
-    u16 unk_00;
-    u16 unk_02;
-    u32 unk_04;
+    u16 H;  // EVIDENCE: NNSG2dCharacterData::H at 0; load multiplies it by W for the character count. Was unk_00.
+    u16 W;  // EVIDENCE: NNSG2dCharacterData::W at 2. Was unk_02.
+    u32 pixelFmt;  // EVIDENCE: NNSG2dCharacterData::pixelFmt at 4; 3 (PLTT16) -> 0x20 bytes, 4 (PLTT256) -> 0x40. Was unk_04.
     u8 unk_08[0xc];
-    u8* unk_14;
+    u8* pRawData;  // EVIDENCE: NNSG2dCharacterData::pRawData at 0x14; load DC_FlushRange's it. Was unk_14.
 };
 
 // fileData the file, characterData its characters, posInfo their position info; charSlots[screen] the slot of each

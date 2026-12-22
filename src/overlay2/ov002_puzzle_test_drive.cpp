@@ -3,7 +3,7 @@
 // EditorTestDrive (src/overlay2/ov002_editor_test_drive.h), one of the classes 0x02042b70 creates (index 0x98): the track
 // editor's testDrive outside puzzles (src/editor/track_editor.cpp; src/race/puzzle_test_drive.cpp derives PuzzleTestDrive from it).
 // startTestDrive opens it (the "HUD/cell/HUD_UI_palette" palette, the race reset); vf4 runs it: a key ends the test drive
-// (state 0x50) or restarts it, and at the race's end it waits unk_10 frames before state 0x2d. vf8 drops the car
+// (state 0x50) or restarts it, and at the race's end it waits finishDelayFrames frames before state 0x2d. vf8 drops the car
 // onto the track below the place editorTestDriveSetStart set. The functions come in the reverse of their order here,
 // after the destructor's and constructor's copies. See docs/2026-12-10_object_ov002_02123a88_notes.md. Names are
 // placeholders except where the code shows what a thing is.
@@ -218,7 +218,7 @@ void EditorTestDrive::startTestDrive() {
     raceHudReset(race);
     raceHudShowTop(race);
     raceHudShowBottom(race);
-    unk_10 = 100;
+    finishDelayFrames = 100;
     backToEditor = 0;
     endHandled = 0;
     restartAllowed = 1;
@@ -284,8 +284,8 @@ void EditorTestDrive::update(int frames) {
             cameraManagerSwitchTo(cameraManager_, 4, 0);
         }
         restartAllowed = 0;
-        unk_10 -= frames;
-        if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
+        finishDelayFrames -= frames;
+        if (finishDelayFrames <= 0 && stateMachine->current->index == 0x56) {
             if (carRumble == 0) {
                 carRumble = new CarRumble();
             }

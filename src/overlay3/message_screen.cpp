@@ -5,9 +5,9 @@
 // The message screen: MessageScreen (index 0x96), derived from FrontEndScreen (src/overlay3/front_end_menu_item.h).
 // Other screens fill it in before going to it through the C functions at the end of this file (each gets the screen
 // from stateMachine): a title (showTitle/titleText), a second text on the top screen (showText/text, shown under the
-// title, or as a text of its own where textAlone is set), two lines on the bottom screen (showLine1/line1,
-// showLine2/line2), each a string or a text's name, and the screen keys 1000 and 1001 lead to (exitScreen, 0x98: back to
-// unk_10) with its vf13 argument (unk_45C). vf5 clears them all when it is left.
+// title, or as a centered text of its own lower down where textCentered is set), two lines on the bottom screen
+// (showLine1/line1, showLine2/line2), each a string or a text's name, and the screen keys 1000 and 1001 lead to
+// (exitScreen, 0x98: back to unk_10) with a fade to white or none (fadeToWhite). vf5 clears them all when it is left.
 // The object starts with the copies of the inline functions (D1, vf11, D0), then its Thumb functions in the reverse
 // of their order here.
 // See docs/2026-12-10_object_ov003_0211b4c4_notes.md. Names are placeholders except where the code shows what a thing
@@ -53,10 +53,13 @@ struct MessageScreen : FrontEndScreen {
     char line1[0x100];      // EVIDENCE: the first bottom line (y 40). Was unk_25B.
     u8 showLine2;           // EVIDENCE: makeMenus shows line2 if set. Was unk_35B.
     char line2[0x100];      // EVIDENCE: the second bottom line (y 100). Was unk_35C.
-    // NOTE: goTo's second argument (2 if set, else 0: picks FrontEndScreen::goTo's fade); messageScreenSetNext's flag.
-    u8 unk_45C;
+    // EVIDENCE: goTo's fade argument is 2 if set (FrontEndScreen::goTo: brightnessFadeToWhite), else 0 (no fade);
+    //   messageScreenSetNext's flag. Was unk_45C.
+    u8 fadeToWhite;
     s32 exitScreen;  // EVIDENCE: the screen keys 1000 and 1001 go to (0x98: prevScreen). Was unk_460.
-    u8 textAlone;    // EVIDENCE: text is drawn on its own at s_pos (not under the title). Was unk_464.
+    // EVIDENCE: text is drawn as a text of its own centered at s_pos (x 128, halign 1, y 146) instead of as the
+    //   subtitle under the title. Was unk_464, then textAlone.
+    u8 textCentered;
 
     MessageScreen();
     virtual ~MessageScreen() {}
@@ -80,9 +83,9 @@ MessageScreen::MessageScreen() : FrontEndScreen(0x96) {
     showText = 0;
     showLine1 = 0;
     showLine2 = 0;
-    unk_45C = 0;
+    fadeToWhite = 0;
     exitScreen = 0x98;
-    textAlone = 0;
+    textCentered = 0;
 }
 
 void MessageScreen::leave(int nextState) {
@@ -91,9 +94,9 @@ void MessageScreen::leave(int nextState) {
     showText = 0;
     showLine1 = 0;
     showLine2 = 0;
-    unk_45C = 0;
+    fadeToWhite = 0;
     exitScreen = 0x98;
-    textAlone = 0;
+    textCentered = 0;
 }
 
 void MessageScreen::updateScreen(int frames) {
@@ -105,7 +108,7 @@ void MessageScreen::updateScreen(int frames) {
         if (next == 0x98) {
             next = prevScreen;
         }
-        goTo(next, unk_45C ? 2 : 0, 0, 0, 1);
+        goTo(next, fadeToWhite ? 2 : 0, 0, 0, 1);
         return;
     }
 }
@@ -115,7 +118,7 @@ void MessageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiFactory* fonts = uiFactory;
     if (showTitle) {
         Ptr<MenuNode> title = makeFittedText(uiSpriteTable_, titleText);
-        if (textAlone && showText) {
+        if (textCentered && showText) {
             titleMenu_.ptr->addNode(makeText(uiFactory, text, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
         } else if (showText) {
             title->setPos(FX32_CONST(247), FX32_CONST(56));
@@ -137,7 +140,7 @@ void MessageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
 // them so (each with the types it uses).
 // EVIDENCE: the fourteen setters of the message screen (getState(0x96)), each writing the field it is named after
 //   (Show*: the flag, Set*: the string, Set*ByName: the text of that name from textTable; SetNext: exitScreen and
-//   unk_45C; SetTextAlone: textAlone). The callers fill them in before setNextState(0x96) (NameEntryScreen's
+//   fadeToWhite; SetTextAlone: textCentered). The callers fill them in before setNextState(0x96) (NameEntryScreen's
 //   "NameEntryDuplicateErrorTitle"/"...Msg1"/"...Msg2" go to title/line1/line2). Were func_ov003_0211b714 (SetNext),
 //   b6fc (ShowTitle), b6c4 (SetTitleByName), b6a8 (SetTitle), b68c (ShowText), b650 (SetTextByName), b62c
 //   (SetText), b610 (ShowLine1), b5d4 (SetLine1ByName), b5b0 (SetLine1), b594 (ShowLine2), b558 (SetLine2ByName),
@@ -146,7 +149,7 @@ extern "C" {
 void messageScreenSetNext(s32 next, u8 flag) {
     MessageScreen* screen = getMessageScreen();
     screen->exitScreen = next;
-    screen->unk_45C = flag;
+    screen->fadeToWhite = flag;
 }
 
 void messageScreenShowTitle(u8 showTitle) { getMessageScreen()->showTitle = showTitle; }
@@ -189,6 +192,6 @@ void messageScreenSetLine2ByName(const char* name) {
 
 void messageScreenSetLine2(const char* text) { copyString(getMessageScreen()->line2, text); }
 
-void messageScreenSetTextAlone(u8 textAlone) { getMessageScreen()->textAlone = textAlone; }
+void messageScreenSetTextAlone(u8 textCentered) { getMessageScreen()->textCentered = textCentered; }
 }
 

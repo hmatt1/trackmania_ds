@@ -2,9 +2,9 @@
 // translation unit, Thumb code but the copy of the base's vf11 (ARM).
 //
 // The network warning screen: NetworkWarningScreen (index 0x41), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered for (continueScreen)
+// (src/overlay3/front_end_menu_item.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered from (returnScreen)
 // and the players the network layer has (playerMask); vf7 leaves for the network error screen (0x3c) when they change,
-// goes on to continueScreen on 1001 and back to 0x34 (leaving the network game) on 1000.
+// goes back to returnScreen on 1001 (B) and leaves the network game for 0x34 on 1000 (A).
 // The object starts with the implicit destructor's copies (D1, D0) and the base's vf11 copy (ARM; its vf10 copy is
 // dropped by the link, the one at 0x02101954 comes first), then its functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02109380_notes.md. Names are placeholders except where the code shows what a thing
@@ -35,10 +35,12 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 
 // ---- the unit ----
 
-// EVIDENCE: NetworkWarningScreen: screen 0x41: "NetworkWarningTitle", "NetWarning"; confirm goes on to the screen
-//   it was entered for, back leaves the network game (0x34). Was Unk_ov003_0210963c.
+// EVIDENCE: NetworkWarningScreen: screen 0x41: "NetworkWarningTitle", "NetWarning"; back (1001, B) returns to the
+//   screen it was entered from, confirm (1000, A) leaves the network game (0x34). Was Unk_ov003_0210963c.
 struct NetworkWarningScreen : FrontEndScreen {
-    s32 continueScreen;  // EVIDENCE: enter's argument, the screen goTo goes on to on 1001. Was unk_58.
+    // EVIDENCE: enter's prevState, the screen goTo returns to on 1001 (the B button, makeBButton). Was unk_58, then
+    //   continueScreen.
+    s32 returnScreen;
     u32 playerMask;  // EVIDENCE: networkLink->getPlayerMask() at enter; updateScreen leaves for the network error screen when it changes. Was unk_5C.
 
     NetworkWarningScreen();
@@ -51,7 +53,7 @@ struct NetworkWarningScreen : FrontEndScreen {
 // the text's height
 static const fx32 s_ys[1] = {FX32_CONST(82)};
 
-NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), continueScreen(0x41), playerMask(0) {}
+NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), returnScreen(0x41), playerMask(0) {}
 
 void NetworkWarningScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
@@ -72,7 +74,7 @@ void NetworkWarningScreen::enter(int prevState) {
     }
     FrontEndScreen::enter(prevState);
     playerMask = networkLink->getPlayerMask();
-    continueScreen = prevState;
+    returnScreen = prevState;
 }
 
 void NetworkWarningScreen::leave(int nextState) {
@@ -88,7 +90,7 @@ void NetworkWarningScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     if (key == 1001) {
-        goTo(continueScreen, 2, 0, 0, 1);
+        goTo(returnScreen, 2, 0, 0, 1);
         return;
     }
     if (key == 1000) {

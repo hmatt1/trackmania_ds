@@ -3,9 +3,9 @@
 //
 // The send track screen's receiving side: ReceiveTrackScreen (index 0x47), derived from FrontEndScreen
 // (src/overlay3/front_end_menu_item.h). Its vf8 lists up to four games the wireless layer (wirelessLayer) finds (gameButtons, the
-// texts gameTexts "<name> - <player>"); choosing one connects to it (state 1, "NetShareClientWait" until the host
+// texts gameTexts "<host player> - <track>"); choosing one connects to it (state 1, "NetShareClientWait" until the host
 // answers or 180 frames pass), then the track comes in 0x100-byte pieces (receiveTrackPieces, message 0x14; message 0x15
-// answers when all eight are in) and goes to the name entry (0x4a) or, if a record of that name is there, is saved
+// answers when all eight are in) and goes to the name entry (0x4a) or, if no saved track has that name yet, is saved
 // (vf7, saveWhenFaded). Without room for another track it only shows "NetShareClientNoSpace".
 // The object starts with the copy of vf10 (ARM), then its Thumb functions in the reverse of their order here.
 // (0x02106eec, before it, is the object before's: a template copy only 0x02105194..0x02106eec calls.)
@@ -75,15 +75,18 @@ struct TrackDataAckView {
     u16 pieces;  // See TrackDataAck. Was unk_04.
 };
 
-// A player's name (as Profile::name).
-// EVIDENCE: a player's name (11 characters, as Profile::name), copied as one. Was Unk_ov003_021083cc_Name.
-struct PlayerName {
+// The shared track's name (the first 11 bytes of the host's ParentUserData).
+// EVIDENCE: the sender copies TrackInfo::trackName into its ParentUserData (send_track_send.cpp offerTrack); here
+//   copied as one and checked against the saved tracks' names (isNameFree). Was Unk_ov003_021083cc_Name, then
+//   PlayerName.
+struct SharedTrackName {
     char unk_00[11];
 };
 
 // REVISIT: what the wireless layer's getParentUserData gives for a game; only its first 14 bytes are copied (as one), the
-// player's name first.
-// EVIDENCE: what getParentUserData gives for a game (the host player's name first). Was Unk_ov003_021083cc_Info.
+// shared track's name first.
+// EVIDENCE: what getParentUserData gives for a game (the track's name first: the sender's offerTrack copies
+//   TrackInfo::trackName there). Was Unk_ov003_021083cc_Info.
 struct ParentUserData {
     char unk_00[14];
 };
@@ -95,9 +98,12 @@ struct ReceiveTrackScreen : FrontEndScreen {
     s32 screenState;  // EVIDENCE: updateScreen's switch: 0 choosing a game, 1 connecting, 2 receiving, 3 no room. Was unk_58.
     s32 chosenKey;  // EVIDENCE: the key (1000, 1001) or the game chosen (-1: none). Was unk_5C.
     u8 done;  // EVIDENCE: set when leaving; updateScreen then waits for the trees to stop moving. Was unk_60.
-    char gameName[0x40];  // EVIDENCE: the chosen game's name (wirelessLayer->getParentName). Was unk_61.
-    // EVIDENCE: the chosen game's player name (getParentUserData), the name the track is saved under. Was unk_A1.
-    PlayerName hostPlayerName;
+    // EVIDENCE: the chosen host player's name (wirelessLayer->getParentName; the sender's startParent passes its
+    //   Profile::name). Was unk_61, then gameName.
+    char hostName[0x40];
+    // EVIDENCE: the shared track's name (getParentUserData; the sender puts TrackInfo::trackName there), the name the
+    //   track is saved under. Was unk_A1, then hostPlayerName.
+    SharedTrackName receivedTrackName;
     u8 unk_AC[0xb4 - 0xac];                // REVISIT: not used here
     Ptr<MenuNode> aButton;  // EVIDENCE: makeAButton (0x17). Was unk_B4.
     Ptr<TextNode> waitText;  // EVIDENCE: the waiting text ("NetShareClientWait" once a game is chosen). Was unk_B8.
@@ -115,7 +121,7 @@ struct ReceiveTrackScreen : FrontEndScreen {
     s32 connectTimer;  // EVIDENCE: frames left to connect (waitForHost: 180). Was unk_100.
     s32 completeCount;  // EVIDENCE: how many times all pieces were in. Was unk_104.
     u8 connectionLost;  // EVIDENCE: the connection was lost. Was unk_108.
-    u8 saveWhenFaded;  // EVIDENCE: a record of the name is there: storeTrack when the fade ends. Was unk_109.
+    u8 saveWhenFaded;  // EVIDENCE: set when no saved track has the received name (isNameFree): storeTrack when the fade ends. Was unk_109.
     u32 gameIndices[4];  // EVIDENCE: the wireless layer's index of each game listed (getParentName, selectParent). Was unk_10C.
 
     ReceiveTrackScreen();
@@ -295,13 +301,13 @@ void ReceiveTrackScreen::updateScreen(int frames) {
             }
             if (chosenKey >= 0 && chosenKey < 4) {
                 s32 i = getSelectedNodeId(getItemMenu().ptr);
-                if (w->getParentName(gameIndices[i], gameName, 0x40)) {
+                if (w->getParentName(gameIndices[i], hostName, 0x40)) {
                     ParentUserData info;
                     u8 data[0x40];
-                    keyboardFilterText(gameName);
+                    keyboardFilterText(hostName);
                     w->getParentUserData(gameIndices[i], data, 0x40);
                     memcpy(&info, data, sizeof(info));
-                    memcpy(&hostPlayerName, &info, sizeof(hostPlayerName));
+                    memcpy(&receivedTrackName, &info, sizeof(receivedTrackName));
                     if (w->selectParent(gameIndices[i])) {
                         done = 1;
                     }
@@ -340,12 +346,12 @@ void ReceiveTrackScreen::updateScreen(int frames) {
             if (receiveTrackPieces()) {
                 linkIconVisible = 0;
                 wirelessLayer->end();
-                if (ShareNameEntryScreen::isNameFree(hostPlayerName.unk_00)) {
+                if (ShareNameEntryScreen::isNameFree(receivedTrackName.unk_00)) {
                     saveWhenFaded = 1;
                     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
                     return;
                 }
-                ShareNameEntryScreen::setEnteredName(hostPlayerName.unk_00);
+                ShareNameEntryScreen::setEnteredName(receivedTrackName.unk_00);
                 goTo(0x4a, 2, 0, 0, 1);
             }
         }
@@ -399,7 +405,7 @@ void ReceiveTrackScreen::waitForHost() {
     screenState = 1;
 }
 
-// Lists the games the wireless layer finds (at most four), each as "<game> - <player>".
+// Lists the games the wireless layer finds (at most four), each as "<host player> - <track>".
 // EVIDENCE: see the line above (getParentName / getParentUserData, "%s - %s"). Every frame while choosing (session 20261217-181813 f96305..97787, 1,472 calls; "MELONDS - STADIUM1" listed). Was func_02107044.
 void ReceiveTrackScreen::listGames() {
     WirelessLayerBase* w = wirelessLayer;
@@ -421,7 +427,7 @@ void ReceiveTrackScreen::listGames() {
             ParentUserData info;
             char text[0x40];
             u8 data[0x40];
-            keyboardFilterText(gameName);
+            keyboardFilterText(hostName);
             w->getParentUserData(j, data, 0x40);
             info = *(ParentUserData*)data;
             snprintf(text, 0x40, "%s - %s", name, info.unk_00);

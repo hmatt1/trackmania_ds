@@ -103,7 +103,7 @@ struct FineSmokeParticle {
 //   sets it), each growing and fading as it drifts; PlayerCar makes one per wheel (fineSmokes). Was
 //   Unk_ov002_0210ba58.
 struct FineSmokeEmitter : ParticleSystem {
-    FineSmokeParticle unk_14[4];
+    FineSmokeParticle smokeParticles[4];  // EVIDENCE: the emitter's 4 particles: fineSmokeEmitterSpawn fills the next, fineSmokeEmitterUpdate moves and ages them, the constructor clears their age; each pairs with particles[i] (the drawn one). Was unk_14.
     SmallRandom random;  // EVIDENCE: the random generator (nextInRange) for the particles' places near the wheel and their colour tints. Was unk_54.
     s32 nextParticle;  // EVIDENCE: the particle fineSmokeEmitterSpawn shows next (0..3, then the next one). Was unk_58.
     s32 spawnCounter;  // EVIDENCE: counts fineSmokeEmitterSpawn's calls; a particle is shown at the 10th, then 0. Was unk_5C.
@@ -146,7 +146,7 @@ FineSmokeEmitter::FineSmokeEmitter() : nextParticle(0), spawnCounter(0), liveMas
     particles.resize(4);
     for (u32 i = 0; i < 4; i++) {
         Particle& particle = particles[i];
-        unk_14[i].age = 0;
+        smokeParticles[i].age = 0;
         particle.visible = 0;
         particle.u0 = particle.v0 = 0;
         particle.u1 = particle.v1 = FX32_ONE;
@@ -178,7 +178,7 @@ void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on) {
     vel.y = FX_Mul(vel.y, 0x66);
     vel.z = FX_Mul(vel.z, 0x66);
     for (u32 i = 0; i < 4; i++) {
-        FineSmokeParticle& item = self->unk_14[i];
+        FineSmokeParticle& item = self->smokeParticles[i];
         Particle& particle = self->particles[i];
         if (!particle.visible) {
             continue;
@@ -218,7 +218,7 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
         return;
     }
     s32 idx = self->nextParticle;
-    FineSmokeParticle& item = self->unk_14[idx];
+    FineSmokeParticle& item = self->smokeParticles[idx];
     Particle& particle = self->particles[idx];
     item.pos = FxVec3(self->random.nextInRange(fineSmokeSpawnMin.x, fineSmokeSpawnMax.x),
                    self->random.nextInRange(fineSmokeSpawnMin.y, fineSmokeSpawnMax.y),

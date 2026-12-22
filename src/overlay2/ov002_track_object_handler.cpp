@@ -5,7 +5,7 @@
 // RaceState (src/race/race_state.cpp): race mode's race (see the class; batch 30 replaced the earlier reading "the
 // track editor's test drive", which the NOTE below already doubted), the twin of main's QuickRace
 // (src/race/quick_race.cpp). vf3 takes states 43 and 35 (and 88); vf4 watches raceTrack's replayMode (1 or 2):
-// B leaves through a fade (fadingOut) to state 43, the end of the race waits unk_10 frames and does the same. The
+// B leaves through a fade (fadingOut) to state 43, the end of the race waits finishDelayFrames frames and does the same. The
 // functions come in the reverse of their order here. Names are placeholders except where the code shows what a thing
 // is.
 // NOTE (naming batch 15): no code here or in TrackEditor (state 0x56, src/editor/track_editor.cpp) ties this state to the
@@ -83,7 +83,7 @@ RaceModeRace::RaceModeRace() : RaceState(0x57) {
 }
 
 void RaceModeRace::enter(int prevState) {
-    unk_10 = 100;
+    finishDelayFrames = 100;
     restartAllowed = 1;
     finishHandled = 0;
     fadingOut = 0;
@@ -165,8 +165,8 @@ void RaceModeRace::update(int frames) {
             cameraManagerSwitchTo(camera, 4, 0);
         }
         restartAllowed = 0;
-        unk_10 -= frames;
-        if (unk_10 <= 0 && stateMachine->current == this) {
+        finishDelayFrames -= frames;
+        if (finishDelayFrames <= 0 && stateMachine->current == this) {
             restartAllowed = 1;
             fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 63, 63, 246);

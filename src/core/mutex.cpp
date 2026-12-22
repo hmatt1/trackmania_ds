@@ -13,15 +13,15 @@ Mutex::~Mutex() {}
 void Mutex::lock() {
     if (initialized == 0) {
         if (initialized == 0) {
-            OS_InitMutex((OSMutex*)unk_00);
+            OS_InitMutex((OSMutex*)osMutex);
             initialized = 1;
         }
     }
-    OS_LockMutex((OSMutex*)unk_00);
+    OS_LockMutex((OSMutex*)osMutex);
 }
 
 void Mutex::unlock() {
     if (initialized != 0) {
-        OS_UnlockMutex((OSMutex*)unk_00);
+        OS_UnlockMutex((OSMutex*)osMutex);
     }
 }

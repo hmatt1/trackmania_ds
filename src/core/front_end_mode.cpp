@@ -154,7 +154,7 @@ void FrontEndMode::leave() {
     textTableUnload(textTable);
     audioManagerUnloadSounds(audioManager);
     application->releaseLayers();
-    ResourceTable<ScriptTable>::func_releaseAll_b();
+    ResourceTable<ScriptTable>::dropAllUnused();
     graphicsManager->releaseAllModels();
     graphicsManager->releaseAllAnims();
     graphicsManager->releaseAll2d();

@@ -183,12 +183,14 @@ struct SoundId {
 struct SoundPlaySlot {
     u32 next;
     u32 prev;
-    SoundId unk_00;
+    SoundId id;  // EVIDENCE: the SoundId the play functions return (*(u32*)&slot->id); allocSlot sets it, isValid compares it. Was unk_00.
+    // EVIDENCE: the NNS handle of the play, by id.type: seq (NNS_SndHandle*), strm (NNS_SndArcStrmStart), wave
+    //   (NNS_SndWaveOut*). Was unk_04.
     union {
         NNSSndHandle seq;
         NNSSndStrmHandle strm;
         NNSSndWaveOutHandle wave;
-    } unk_04;
+    } handle;
     s8 appliedVolume;  // EVIDENCE: the volume last given to NNS (volume scaled by the sfx/music volume). Was unk_08.
     s8 volume;  // EVIDENCE: setVolume's volume (0..0x7f). Was unk_09.
     s8 appliedPan;  // EVIDENCE: the pan last given to NNS. Was unk_0A.
@@ -220,7 +222,9 @@ struct SoundSystemHolder {
 //   Was Unk_027e050c_T. Members: unlinkSlot (was func_02062f64) takes slot i out of its list; linkSlot
 //   (func_02062fb8) puts an unlinked slot after the head `list`; moveToList (func_02062b9c) both; nextOf
 //   (func_02062bc0) / prevOf (func_02064664) the neighbours; isListEmpty (func_02062bc8) the head is its own next;
-//   isFull (func_02062b80) the free list is empty; sortList (func_02064440) the merge sort below.
+//   isFull (func_02062b80) returns TRUE when the free list is NOT empty (a free slot exists; allocSlot and
+//   WorldSounds give up when it is FALSE), so the name is backwards (REVISIT: rename to hasFreeSlot, which
+//   changes dsd-config symbols); sortList (func_02064440) the merge sort below.
 template <class T, int N>
 struct SlotPool {
     T nodes[N];

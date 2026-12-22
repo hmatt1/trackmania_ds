@@ -34,7 +34,9 @@ typedef CollisionHit QueuedHit;
 //   swapped when swap is set. CollisionWorld's constructor fills three of the sixteen (sphere against sphere, box and
 //   trimesh: collideSphereSphere, collideSphereBox, collideSphereTrimesh). Was Unk_020f5734.
 struct ShapePairTest {
-    BOOL (*test)(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);  // EVIDENCE: see above. Was unk_00.
+    // NOTE: hits is declared CollisionHit* but the tests (collideSphereSphere/Box/Trimesh) take it as a
+    //   std::vector<CollisionHit>* and push their hits onto it (0: test only); the type is kept for the codegen.
+    BOOL (*test)(CollisionShape* a, CollisionShape* b, CollisionHit* hits, u8 swap);  // EVIDENCE: see above. Was unk_00.
     u8 swap;  // EVIDENCE: the shapes are passed b, a when set (collideShapes). Was unk_04.
     ShapePairTest() {}
 };
@@ -68,7 +70,7 @@ struct TrimeshPrimitive : TrimeshShape {
     TrimeshPrimitive(NameId<GraphicsNames> name_, u32 mask_);
     virtual ~TrimeshPrimitive();
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
-    virtual void transform(u32 matrix_, u32 keep);
+    virtual void transform(u32 matrix_, u32 inverseMatrix);
     virtual void vf4(u32 a, u32 b);
     virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ);
     virtual void drawDebug(u32 center, u32 withGrid);
@@ -76,7 +78,7 @@ struct TrimeshPrimitive : TrimeshShape {
     //   to its list (castQueuedSegments calls it for type 2). Was vf9 (ITCM 0x01ff9d5c).
     virtual BOOL intersectQueuedSegments(std::vector<QueuedSegment>* segs, VecFx32* lo, VecFx32* hi);
     // EVIDENCE: CollisionMesh::transformFromOriginal on the loaded mesh. Was func_0206dd68.
-    void transformMeshFromOriginal(u32 matrix_, u32 keep);
+    void transformMeshFromOriginal(u32 matrix_, u32 inverseMatrix);
     static void operator delete(void* p, size_t size) { poolFree(&trimeshPrimitivePool, p, size, size); }
 };
 
@@ -107,12 +109,14 @@ public:
     virtual CollisionShape* createPlane(const VecFx32* normal, fx32 offset, u32 mask, s32 surface) = 0;
     virtual CollisionShape* createTrimesh(const NameId<GraphicsNames>& name, u32 mask) = 0;
     virtual CollisionShape* createTrimeshWithGrid(const NameId<GraphicsNames>& name, u32 cellsX, u32 cellsY, u32 cellsZ, u32 mask) = 0;
-    virtual BOOL collideShapes(CollisionShape* a, CollisionShape* b, CollisionHit* hit) = 0;
+    // NOTE: collideShapes/collideShape pass hits to the pair tests, which treat it as a std::vector<CollisionHit>*
+    //   (see ShapePairTest::test); the declared type is kept.
+    virtual BOOL collideShapes(CollisionShape* a, CollisionShape* b, CollisionHit* hits) = 0;
     virtual BOOL castSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits, u32 mask, u32 exclude) = 0;
     virtual void setQueryMasks(u32 mask, u32 exclude) = 0;
     virtual void queueSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits) = 0;
     virtual BOOL castQueuedSegments() = 0;
-    virtual BOOL collideShape(CollisionShape* shape, CollisionHit* hit, u32 mask, u32 exclude) = 0;
+    virtual BOOL collideShape(CollisionShape* shape, CollisionHit* hits, u32 mask, u32 exclude) = 0;
     virtual void addShape(CollisionShape* shape) = 0;
     virtual void removeShape(CollisionShape* shape) = 0;
     virtual void removeAllShapes() = 0;
@@ -154,12 +158,12 @@ public:
     virtual CollisionShape* createPlane(const VecFx32* normal, fx32 offset, u32 mask, s32 surface);
     virtual CollisionShape* createTrimesh(const NameId<GraphicsNames>& name, u32 mask);
     virtual CollisionShape* createTrimeshWithGrid(const NameId<GraphicsNames>& name, u32 cellsX, u32 cellsY, u32 cellsZ, u32 mask);
-    virtual BOOL collideShapes(CollisionShape* a, CollisionShape* b, CollisionHit* hit);
+    virtual BOOL collideShapes(CollisionShape* a, CollisionShape* b, CollisionHit* hits);
     virtual BOOL castSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits, u32 mask, u32 exclude);
     virtual void setQueryMasks(u32 mask, u32 exclude);
     virtual void queueSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits);
     virtual BOOL castQueuedSegments();
-    virtual BOOL collideShape(CollisionShape* shape, CollisionHit* hit, u32 mask, u32 exclude);
+    virtual BOOL collideShape(CollisionShape* shape, CollisionHit* hits, u32 mask, u32 exclude);
     virtual void addShape(CollisionShape* shape);
     virtual void removeShape(CollisionShape* shape);
     virtual void removeAllShapes();

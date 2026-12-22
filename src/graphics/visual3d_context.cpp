@@ -628,7 +628,7 @@ void Visual3dContext::unloadModelSlot(u32 slotIndex) {
     materialHandlers.clear();
 }
 
-// EVIDENCE: the NNSG3dSbcCallBackFunc addAnimations sets (timing 6): passes each node's name, index and joint
+// EVIDENCE: the NNSG3dSbcCallBackFunc addAnimations sets (cbCmd 6 NNS_G3D_SBC_NODEDESC, timing 2): passes each node's name, index and joint
 //   rotation to jointHandler. Was func_0207230c.
 static int nodeCallback(NNSG3dRS* rs) {
     int id = (rs->flag & 0x10) ? rs->currentNodeDesc : -1;
@@ -710,7 +710,7 @@ static inline void drawOneMatOneShape(const NNSG3dResMdl* mdl) {
 }
 
 // The material callback (0x0207261c sets it): the material's light object, if it has one.
-// EVIDENCE: set by loadModelSlot (NNS_G3dRenderObjSetCallBack, timing 4): applyMaterial of the material's handler,
+// EVIDENCE: set by loadModelSlot (NNS_G3dRenderObjSetCallBack, cbCmd 4 NNS_G3D_SBC_MAT, timing 2): applyMaterial of the material's handler,
 //   shapeCallback for its shapes. Was func_01ffb49c.
 extern "C" int materialCallback(NNSG3dRS* rs) {
     int id = (rs->flag & 8) ? rs->currentMat : -1;
@@ -986,10 +986,10 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
     return ret;
 }
 
-// The "matt" model: drawn twice, as the shadow volume's back faces and then its front faces.
-// EVIDENCE: the model's first material and shape drawn twice as shadow polygons (polygon mode 3): back faces with
-//   polygon ID 0 (the mask), then with ID 2 (the shadow), the DS's shadow volume sequence; drawVisual3dContext calls
-//   it for a Visual3d with shadowVolume.
+// The context's first model (slots[0]) drawn twice as a shadow volume.
+// EVIDENCE: the model's first material and shape drawn twice as shadow polygons (polygon mode 3, alpha 14): first
+//   back faces only (GX_CULL_FRONT) with polygon ID 0 (the mask), then both faces (GX_CULL_NONE) with ID 2 (the
+//   shadow), the DS's shadow volume sequence; drawVisual3dContext calls it for a Visual3d with shadowVolume.
 //   Was func_01ffa7c0.
 int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, VecFx32* center, fx32 radius, BOOL noCull) {
     if (context->slots[0].resMdl == 0) {

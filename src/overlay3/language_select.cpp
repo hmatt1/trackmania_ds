@@ -100,7 +100,7 @@ static FxVec2 usLanguageButtonPos[3] = {
 // The selected node's id (-1: none), the node released at once (as in src/menus/track_settings_screen.cpp).
 // REVISIT: an inline helper (vf7's only call), for the node's stack place (after vf7's temporaries); its real form
 // is not known.
-static inline s32 getSelectedId(Menu* tree) {  // Was Unk_ov003_0210435c_id.
+static inline s32 getSelectedNodeId(Menu* tree) {  // Was Unk_ov003_0210435c_id, then getSelectedId.
     MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
 }
@@ -160,7 +160,7 @@ void LanguageSelectScreen::updateScreen(int frames) {
         itemMenu_->setPadEnabled(1);
     }
     s32 old = language;
-    s32 id = getSelectedId(itemMenu_.ptr);
+    s32 id = getSelectedNodeId(itemMenu_.ptr);
     if (id >= 0 && id < 5) {
         language = id;
     }

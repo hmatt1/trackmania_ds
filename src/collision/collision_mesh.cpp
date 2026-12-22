@@ -358,18 +358,18 @@ BOOL CollisionMesh::load(const char* name_) {
 }
 #pragma c99 reset
 
-void CollisionMesh::transform(const MtxFx43* matrix, const MtxFx43* keep) {
+void CollisionMesh::transform(const MtxFx43* matrix, const MtxFx43* inverseMatrix) {
     u32 n = vertices.size();
     for (u32 i = 0; i < n; i++) {
         MTX_MultVec43(&vertices[i], matrix, &vertices[i]);
     }
     func_0206b108();
     recomputeNormals();
-    MI_CpuCopyFast(keep, &queryTransform, sizeof(MtxFx43));
+    MI_CpuCopyFast(inverseMatrix, &queryTransform, sizeof(MtxFx43));
     hasQueryTransform = 1;
 }
 
-void CollisionMesh::transformFromOriginal(const MtxFx43* matrix, const MtxFx43* keep) {
+void CollisionMesh::transformFromOriginal(const MtxFx43* matrix, const MtxFx43* inverseMatrix) {
     u32 n = vertices.size();
     if (originalVertices.size() != 0) {
         vertices.clear();
@@ -382,7 +382,7 @@ void CollisionMesh::transformFromOriginal(const MtxFx43* matrix, const MtxFx43* 
             originalVertices.push_back(vertices[i]);
         }
     }
-    transform(matrix, keep);
+    transform(matrix, inverseMatrix);
 }
 
 void CollisionMesh::recomputeNormals() {

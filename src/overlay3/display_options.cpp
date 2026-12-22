@@ -5,7 +5,7 @@
 // (src/overlay3/front_end_menu_item.h). Four choice nodes: the camera of each environment (stadiumCameraChoice, desertCameraChoice,
 // rallyCameraChoice; "CameraTypeChase1"/"CameraTypeBumper"/"CameraTypeChase2") and the opponents' names (opponentNamesChoice,
 // "OpponentNamesOn"/"OpponentNamesOff"). vf3 shows the player's profile (cameras[0..2], showOpponentNames); vf7 goes back to
-// the options (6) on 1000 (keeping the choices: saveChoices) or 1001; vf5 then writes them to the profile
+// the options (6) on 1000 (keeping the choices: confirmed) or 1001; vf5 then writes them to the profile
 // (profileSetCamera, profileSetShowOpponentNames).
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
@@ -49,7 +49,7 @@ Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 //   "FrontEnd/Screen/DisplayTopBG", title "DisplayOptionsMenuTitle", a camera per environment ("StadiumCamera",
 //   "CameraTypeChase1"..), "OpponentNamesOn"/"Off". Was Unk_ov003_0210a800.
 struct DisplayOptionsScreen : FrontEndScreen {
-    u8 saveChoices;  // EVIDENCE: set when leaving with node 1000; leave then writes the choices to the profile. Was unk_58.
+    u8 confirmed;  // EVIDENCE: set on 1000 (cleared on 1001); leave then writes the choices to the profile, as ControlOptionsScreen's. Was unk_58, then saveChoices.
     Ptr<ChoiceNode> stadiumCameraChoice;  // EVIDENCE: "StadiumCamera"; profileSetCamera(0). Was unk_5C.
     Ptr<ChoiceNode> desertCameraChoice;  // EVIDENCE: "DesertCamera"; profileSetCamera(1). Was unk_60.
     Ptr<ChoiceNode> rallyCameraChoice;  // EVIDENCE: "RallyCamera"; profileSetCamera(2). Was unk_64.
@@ -75,7 +75,7 @@ static inline Profile* getCurrentProfile() {
     return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
-DisplayOptionsScreen::DisplayOptionsScreen() : FrontEndScreen(11), saveChoices(0) {}
+DisplayOptionsScreen::DisplayOptionsScreen() : FrontEndScreen(11), confirmed(0) {}
 
 DisplayOptionsScreen::~DisplayOptionsScreen() {}
 
@@ -89,7 +89,7 @@ void DisplayOptionsScreen::enter(int prevState) {
 }
 
 void DisplayOptionsScreen::leave(int nextState) {
-    if (saveChoices != 0) {
+    if (confirmed != 0) {
         Profile* profile = getCurrentProfile();
         profileSetCamera(profile, 0, stadiumCameraChoice->choice);
         profileSetCamera(profile, 1, desertCameraChoice->choice);
@@ -104,11 +104,11 @@ void DisplayOptionsScreen::updateScreen(int frames) {
     s32 key = getItemMenu().ptr->update();
     switch (key) {
     case 1000:
-        saveChoices = 1;
+        confirmed = 1;
         goTo(6, 0, 0, 0, 1);
         break;
     case 1001:
-        saveChoices = 0;
+        confirmed = 0;
         goTo(6, 0, 0, 0, 1);
         break;
     }

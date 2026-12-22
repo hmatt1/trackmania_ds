@@ -26,7 +26,9 @@ struct HeapControl : HeapControlBase {
     HeapControl();
     // EVIDENCE: the modes pass their number (InGameMode 2, FrontEndMode 1, GameMode 2's object 3); this build's
     //   function ignores it.
+    // NOTE: empty stub in the ROM; named from its callers (the GameModes' enter).
     virtual void onModeEnter(int mode);
+    // NOTE: empty stub in the ROM; named from its callers (the GameModes' leave).
     virtual void onModeLeave();
     virtual void vf2();
     virtual void trimHeap();

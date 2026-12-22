@@ -15,7 +15,9 @@
 // "SURFACE_Tarmac", .., "SURFACE_Wood", "SURFACE_SpeedBoost", "SURFACE_SpeedTrap", "SURFACE_LoopDeLoop",
 // "SURFACE_Count") is the same list from -1: what updateSurface does on 4, 7, 8 and 9 matches Rumble (the Rumble
 // Pak), SpeedBoost (torqueScale = speedBoostTorque), SpeedTrap (speedTrapTorque) and LoopDeLoop (gravity toward the
-// track). 10 (onSurface10) behaves like 9 but has no name in the table (it is where "SURFACE_Count" falls).
+// track). 10 (onHalfLoop) behaves like 9 but has no name in this table (it is where "SURFACE_Count" falls); overlay 2's
+// unused names table (src/overlay2/ov002_track_scene_manager_data.cpp, s_surfaceNames) has the same list from 0 and
+// names 10 "HalfLoop" and 11 "Stone".
 #ifndef UNK_020A58AC_H
 #define UNK_020A58AC_H
 
@@ -398,9 +400,10 @@ struct CarPhysics {
     // EVIDENCE: a wheel on surface 9, SURFACE_LoopDeLoop (updateSurface; gravity leans to the track). Was unk_36A.
     //   Session 20261217-131449 (StadiumB3's loop): LocalPlayer::update turns the loop camera on by it at f12382.
     u8 onLoopDeLoop;
-    // EVIDENCE: a wheel on surface 10 (updateSurface; loop-like: gravity toward the track, the speed cap and the loop ray as onLoopDeLoop, but not the loop camera; no
-    //   name in the SURFACE_ table; surface10Frames counts its frames). No session reached it. Was unk_36B.
-    u8 onSurface10;
+    // EVIDENCE: a wheel on surface 10, SURFACE_HALF_LOOP ("HalfLoop" at index 10 of overlay 2's s_surfaceNames,
+    //   src/overlay2/ov002_track_scene_manager_data.cpp) (updateSurface; loop-like: gravity toward the track, the speed cap and the loop ray as onLoopDeLoop, but not the loop camera; no
+    //   name in the SURFACE_ table; halfLoopFrames counts its frames). No session reached it. Was unk_36B, then onSurface10.
+    u8 onHalfLoop;
     u8 atBounds;  // EVIDENCE: set when steerAndMove clamps the position to the track's bounds. Was unk_36C.
     u8 unk_36D[0x370 - 0x36d];
     // EVIDENCE: loadCarParams copies CarParams::chassisExtentRightFront. Was unk_370.
@@ -441,12 +444,13 @@ struct CarPhysics {
     s32 powerSlideIncrement;  // EVIDENCE: loadCarParams copies CarParams::powerSlideIncrement. Was unk_3E4.
     s32 powerSlideDecrement;  // EVIDENCE: loadCarParams copies CarParams::powerSlideDecrement. Was unk_3E8.
     u8 upsideDown;  // EVIDENCE: matrix row 1 points down (updateContacts). Was unk_3EC.
-    // EVIDENCE: upside down, the height of the ground above (bodyHits[4]'s first hit + 1, updateContacts); steerAndMove
-    //   keeps the car from sinking below it. Was unk_3F0.
+    // EVIDENCE: upside down, the height of the ground BELOW the car (under its roof: the ray along row 1, which then
+    //   points down) plus 1.0 (bodyHits[4]'s first hit, updateContacts); steerAndMove keeps the car from sinking below
+    //   it. Was unk_3F0.
     s32 upsideDownFloorY;
-    // EVIDENCE: frames with onSurface10 set (updateSurface counts, else 0); past 6 the corners are not cast nor
-    //   collided. Was unk_3F4.
-    s32 surface10Frames;
+    // EVIDENCE: frames with onHalfLoop set (updateSurface counts, else 0); past 6 the corners are not cast nor
+    //   collided. Was unk_3F4, then surface10Frames.
+    s32 halfLoopFrames;
     // EVIDENCE: set while the loop ray (bodyHits[5]) is queued (updateContacts), cleared once its hit is used.
     //   Was unk_3F8.
     u8 loopRayQueued;

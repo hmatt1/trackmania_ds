@@ -3,8 +3,8 @@
 //
 // RaceTrack (raceTrack, 0x24c4 bytes): the race. It holds the track's pieces (unk_60, unk_5C of
 // them, TrackPiece), a 20 x 20 x 20 grid of their indices (unk_25C, [y][x][z], 0xff for none), the start piece
-// (startPiece), the pieces near the camera (nearPieces) and the nine closest pieces it shows in detail (detailPieces, their
-// distances in detailDistances). raceTrackLoad loads the track, raceTrackFillGrid fills the grid, raceTrackMakeCheckpoints
+// (startPiece), the pieces near the camera (nearPieces) and the nine farthest pieces outside the detail range, of which
+// the farthest are hidden (farCullPieces, their squared distances in farCullDistSq). raceTrackLoad loads the track, raceTrackFillGrid fills the grid, raceTrackMakeCheckpoints
 // and raceTrackMakeFinishLines make its checkpoints ("cp%d") and finish lines ("finish") as triggers.
 //
 // The two trigger classes (FinishLineTrigger, the finish, and CheckpointTrigger, a checkpoint) are gaTrigger's
@@ -464,7 +464,7 @@ typedef FinishLineTrigger_T<0> FinishLineTrigger;
 //   state (RaceState::onCheckpoint/onFinishLine); updateRace calls raceTrackUpdate every frame and raceTrackRestart on
 //   the restart keys. Was Unk_ov002_0212e598.
 struct RaceTrack {
-    fx32 detailRangeSq;  // EVIDENCE: raceTrackUpdateDetail: a piece shows in detail within this squared distance; 0x2000 at a reset, stepped by 0x1000 in 0x1000..0x9000 with maxDetailPieces. Was unk_0000.
+    fx32 detailRangeSq;  // EVIDENCE: raceTrackUpdateDetail: a piece within this squared distance gets detail level 0 (full model), outside it level 1 and a place in farCullPieces; 0x2000 at a reset; over the polygon budget it shrinks by 0x1000 (min 0x1000) once farCullCount is at its maximum, under it it grows by 0x1000 (max 0x9000, then farCullCount drops). Was unk_0000.
     TrackInfo trackInfo;  // EVIDENCE: the track's header: trackLoaderLoadTrack/Unpack or SavedTracks::getInfo fill it in raceTrackLoad; lapCount comes from it. Was unk_0004.
     RaceStateView* state;  // EVIDENCE: the game's RaceState: raceTrackOnFinishLine/OnCheckpoint call its onFinishLine/onCheckpoint, raceTrackRestart its canRestart and restart. Was unk_0058.
     u32 pieceCount;  // EVIDENCE: the number of pieces raceTrackLoad takes from the track's list. Was unk_005C.
@@ -475,10 +475,10 @@ struct RaceTrack {
     u8 unk_21A4[0x23a0 - 0x21a4];
     TrackPiece* nearPieces[5];  // EVIDENCE: raceTrackSetCurrentPiece: the current piece and those within a cell of it (switched on with 0x02108b6c). Was unk_23A0.
     u8 maxDupIndex[127];  // EVIDENCE: per piece, the highest "%s%d_dup" collision variant raceTrackFillGrid gave it; trackLoaderListFiles lists the "_dup" files by it (src/network/network_file_transfer.cpp). Was unk_23B4.
-    s32 maxDetailPieces;  // EVIDENCE: how many pieces show in detail at most (4 or 7 by the track, then moved with detailRangeSq; raceTrackSetDetailLevels). Was unk_2434.
+    s32 farCullCount;  // EVIDENCE: raceTrackSetDetailLevels hides (detail level 3: neither model visible) the farthest farCullCount + 1 of farCullPieces (none when 0); raceTrackUpdateDetail raises it over the polygon budget (up to 4 or 7 by the track, maxFarCullCount) and lowers it under budget once detailRangeSq is at 0x9000. Was unk_2434, then maxDetailPieces.
     VecFx32 detailOrigin;  // EVIDENCE: where raceTrackUpdateDetail last measured from; it measures again past 0x8000 from it. Was unk_2438.
-    TrackPiece* detailPieces[9];  // EVIDENCE: raceTrackUpdateDetail/0x021147f8: the nearest pieces, shown at the finer levels (0x02108330/0x02108380). Was unk_2444.
-    u32 detailDistances[9];  // EVIDENCE: detailPieces' distances; 0x021147f8 replaces the farthest. Was unk_2468.
+    TrackPiece* farCullPieces[9];  // EVIDENCE: raceTrackUpdateDetail adds only pieces outside detailRangeSq; raceTrackAddDetailPiece (0x021147f8) keeps the nine FARTHEST (a new piece replaces a nearer one); raceTrackSetDetailLevels gives them level 2 (low model), hides the farthest farCullCount + 1 (level 3) and makes the next three low models translucent (0x02108330). Was unk_2444, then detailPieces.
+    u32 farCullDistSq[9];  // EVIDENCE: farCullPieces' squared distances ((distSq + 0x800) >> 12 from raceTrackUpdateDetail), 0 for an empty slot. Was unk_2468, then detailDistances.
     u8 unk_248C;
     // EVIDENCE: while set raceTrackUpdate (modes 6/7) updates the detailed pieces around the camera, not the car,
     //   until the chosen camera's getWeight reaches 0xf33, then from the car once and clears it; the track's start and
@@ -563,8 +563,8 @@ static inline CarAudio* carAudioGetInstance() {
     return carAudio;
 }
 
-// How many pieces show in detail at most: 4 in one mode, else 7.
-static inline s32 maxDetailCount() {  // Was Unk_ov002_0212e598_maxDetail.
+// The highest farCullCount: 4 on one track (environment 1, difficulty 0, track 3), else 7.
+static inline s32 maxFarCullCount() {  // Was Unk_ov002_0212e598_maxDetail, then maxDetailCount.
     RaceSetup* raceSetup_ = raceSetup;
     s32 n = 7;
     if (raceSetup_->environment == 1 && raceSetup_->difficulty == 0 && raceSetup_->trackNumber == 3) {
@@ -670,9 +670,9 @@ RaceTrack::RaceTrack()
     if (raceSetup_->environment == 1 && raceSetup_->difficulty == 0 && raceSetup_->trackNumber == 3) {
         n = 4;
     }
-    maxDetailPieces = n;
-    memset(detailPieces, 0, sizeof(detailPieces));
-    memset(detailDistances, 0, sizeof(detailDistances));
+    farCullCount = n;
+    memset(farCullPieces, 0, sizeof(farCullPieces));
+    memset(farCullDistSq, 0, sizeof(farCullDistSq));
     for (s32 i = 0; i < 5; i++) {
         nearPieces[i] = 0;
     }
@@ -823,7 +823,7 @@ void raceTrackResetToStart(RaceTrack* self) {
     }
     trackSceneSetStartModel(trackScene, trackPieceView(self->startPiece)->getModel().ptr);
     raceTrackSetCurrentPiece(self, indexOfPiece(self, self->startPiece), 0, 0);
-    self->maxDetailPieces = maxDetailCount();
+    self->farCullCount = maxFarCullCount();
     self->detailRangeSq = 0x2000;
     if (self->detailFollowsCamera == 0) {
         raceTrackUpdateDetail(self, &self->startPiece->position, TRUE);
@@ -1085,8 +1085,10 @@ TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos) {
     return idx != 0xff ? self->pieces[idx] : 0;
 }
 
-// Looks at the next eight pieces (all with reset) from pos: those near enough show in detail.
-// EVIDENCE: picks the pieces shown in detail around pos (detailPieces) and adapts the distance to the frame time.
+// Looks at the next eight pieces (all with reset) from pos: those near enough show in detail, the others go to
+// farCullPieces.
+// EVIDENCE: sets each piece's detail level by detailRangeSq, collects the far ones (farCullPieces) and adapts
+//   detailRangeSq/farCullCount to the polygon count.
 //   Was func_ov002_021149b8.
 void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
     u32 last = self->nextDetailPiece + 7;
@@ -1097,12 +1099,12 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
         self->nextDetailPiece = 0;
         last = self->pieceCount - 1;
         for (s32 i = 0; i < 9; i++) {
-            if (self->detailPieces[i] != 0) {
-                trackPieceSetLowModelTranslucent(self->detailPieces[i], 0);
+            if (self->farCullPieces[i] != 0) {
+                trackPieceSetLowModelTranslucent(self->farCullPieces[i], 0);
             }
         }
-        memset(self->detailPieces, 0, sizeof(self->detailPieces));
-        memset(self->detailDistances, 0, sizeof(self->detailDistances));
+        memset(self->farCullPieces, 0, sizeof(self->farCullPieces));
+        memset(self->farCullDistSq, 0, sizeof(self->farCullDistSq));
     }
     RaceSetup* setup = raceSetup;
     fx32 cx = FX_Div(pos->x, 0x20000);
@@ -1129,7 +1131,7 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
         fx32 lim = 0x4000;
         if (editor) {
             lim = 0x7000;
-        } else if (self->maxDetailPieces == 7) {
+        } else if (self->farCullCount == 7) {
             lim = 0x3000;
         }
         BOOL far = TRUE;
@@ -1174,9 +1176,9 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
         if (setup->environment == 1 && setup->difficulty == 0 && setup->trackNumber == 3) {
             n = 4;
         }
-        self->maxDetailPieces++;
-        if (self->maxDetailPieces >= n) {
-            self->maxDetailPieces = n;
+        self->farCullCount++;
+        if (self->farCullCount >= n) {
+            self->farCullCount = n;
             self->detailRangeSq -= 0x1000;
             if (self->detailRangeSq < 0x1000) {
                 self->detailRangeSq = 0x1000;
@@ -1186,9 +1188,9 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
         self->detailRangeSq += 0x1000;
         if (self->detailRangeSq > 0x9000) {
             self->detailRangeSq = 0x9000;
-            self->maxDetailPieces--;
-            if (self->maxDetailPieces < 0) {
-                self->maxDetailPieces = 0;
+            self->farCullCount--;
+            if (self->farCullCount < 0) {
+                self->farCullCount = 0;
             }
         }
     }
@@ -1207,8 +1209,9 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
     }
 }
 
-// piece (at distance distance) shows in detail, in place of the farthest one if all nine are taken.
-// EVIDENCE: see the line above (detailPieces/detailDistances). Was func_ov002_021147f8.
+// Adds the far piece (at squared distance distance) to farCullPieces; if all nine are taken it replaces a nearer one
+// (the last slot nearer than it), so the nine farthest are kept.
+// EVIDENCE: see the line above (farCullPieces/farCullDistSq). Was func_ov002_021147f8.
 void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* piece, u32 distance) {
     BOOL flag = trackPieceView(piece)->getModel()->cull;
     if (!flag) {
@@ -1216,23 +1219,23 @@ void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* piece, u32 distance) {
         return;
     }
     for (s32 i = 0; i < 9; i++) {
-        if (self->detailPieces[i] == piece) {
+        if (self->farCullPieces[i] == piece) {
             trackPieceSetLowModelTranslucent(piece, 0);
-            self->detailPieces[i] = 0;
-            self->detailDistances[i] = 0;
+            self->farCullPieces[i] = 0;
+            self->farCullDistSq[i] = 0;
             break;
         }
     }
     BOOL found = FALSE;
     s32 j = -1;
     for (s32 i = 0; i < 9; i++) {
-        if (self->detailDistances[i] == 0) {
-            self->detailPieces[i] = piece;
-            self->detailDistances[i] = distance;
+        if (self->farCullDistSq[i] == 0) {
+            self->farCullPieces[i] = piece;
+            self->farCullDistSq[i] = distance;
             found = TRUE;
             break;
         }
-        if (self->detailDistances[i] < distance) {
+        if (self->farCullDistSq[i] < distance) {
             j = i;
         }
     }
@@ -1242,25 +1245,26 @@ void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* piece, u32 distance) {
     if (found) {
         return;
     }
-    trackPieceSetLowModelTranslucent(self->detailPieces[j], 0);
-    self->detailPieces[j] = piece;
-    self->detailDistances[j] = distance;
+    trackPieceSetLowModelTranslucent(self->farCullPieces[j], 0);
+    self->farCullPieces[j] = piece;
+    self->farCullDistSq[j] = distance;
 }
 
-// The detailed pieces, nearest first: the first maxDetailPieces + 1 at the finest level, two more at the next.
+// The far pieces, FARTHEST first: all at level 2 (low model), then (when farCullCount != 0) the farthest
+// farCullCount + 1 at level 3 (hidden), then the next three farthest with a translucent low model.
 // REVISIT: one count n for both loops, declared at the top (C style): with a count of its own declared in the
 // second loop that loop's count, constants and the array's address come out in other registers (15 rows).
-// EVIDENCE: see the line above (trackPieceSetDetailLevel with levels 2, 3, ... on detailPieces). Was
+// EVIDENCE: see the line above (trackPieceSetDetailLevel with levels 2, 3 on farCullPieces). Was
 //   func_ov002_02114624.
 void raceTrackSetDetailLevels(RaceTrack* self) {
     s32 n;
     for (s32 i = 0; i < 9; i++) {
-        if (self->detailPieces[i] != 0) {
-            trackPieceSetDetailLevel(self->detailPieces[i], 2, 0);
+        if (self->farCullPieces[i] != 0) {
+            trackPieceSetDetailLevel(self->farCullPieces[i], 2, 0);
         }
     }
     u8 used[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-    if (self->maxDetailPieces != 0) {
+    if (self->farCullCount != 0) {
         n = 0;
         BOOL more;
         do {
@@ -1268,15 +1272,15 @@ void raceTrackSetDetailLevels(RaceTrack* self) {
             u32 bestVal = 0;
             s32 best = -1;
             for (s32 i = 0; i < 9; i++) {
-                if (self->detailPieces[i] != 0 && !used[i] && self->detailDistances[i] > bestVal) {
-                    bestVal = self->detailDistances[i];
+                if (self->farCullPieces[i] != 0 && !used[i] && self->farCullDistSq[i] > bestVal) {
+                    bestVal = self->farCullDistSq[i];
                     best = i;
                 }
             }
             if (best != -1) {
                 used[best] = 1;
-                trackPieceSetDetailLevel(self->detailPieces[best], 3, 0);
-                if (++n <= self->maxDetailPieces) {
+                trackPieceSetDetailLevel(self->farCullPieces[best], 3, 0);
+                if (++n <= self->farCullCount) {
                     more = TRUE;
                 }
             }
@@ -1289,14 +1293,14 @@ void raceTrackSetDetailLevels(RaceTrack* self) {
         u32 bestVal = 0;
         s32 best = -1;
         for (s32 i = 0; i < 9; i++) {
-            if (self->detailPieces[i] != 0 && !used[i] && self->detailDistances[i] > bestVal) {
-                bestVal = self->detailDistances[i];
+            if (self->farCullPieces[i] != 0 && !used[i] && self->farCullDistSq[i] > bestVal) {
+                bestVal = self->farCullDistSq[i];
                 best = i;
             }
         }
         if (best != -1) {
             used[best] = 1;
-            trackPieceSetLowModelTranslucent(self->detailPieces[best], 1);
+            trackPieceSetLowModelTranslucent(self->farCullPieces[best], 1);
             if (++n <= 2) {
                 more = TRUE;
             }
@@ -1349,8 +1353,8 @@ void raceTrackSetPieces(RaceTrack* self, TrackPiece** list, BOOL fill) {
         self->nearPieces[i] = 0;
     }
     for (i = 0; i < 9; i++) {
-        self->detailPieces[i] = 0;
-        self->detailDistances[i] = 0;
+        self->farCullPieces[i] = 0;
+        self->farCullDistSq[i] = 0;
     }
     BOOL mode2 = FALSE;
     if (raceSetup->environment == 2) {

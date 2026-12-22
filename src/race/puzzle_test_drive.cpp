@@ -1,7 +1,7 @@
 // 0x020b1070..0x020b1454 (.text), 0x020e2ec0..0x020e2f00 (.data): one translation unit, ARM.
 //
 // PuzzleTestDrive, on overlay 2's EditorTestDrive (src/overlay2/ov002_editor_test_drive.h): one of the two kinds of the track
-// editor's testDrive (0x0209c474 creates it). update counts unk_10 down like QuickRace's (src/race/quick_race.cpp) and
+// editor's testDrive (0x0209c474 creates it). update counts finishDelayFrames down like QuickRace's (src/race/quick_race.cpp) and
 // fades the screens out (fadingOut) before going to state 0x2c; leave deletes two of overlay 2's singletons. The
 // first two functions are the base's empty inline enter and vf7. Names are placeholders except where the code shows what a
 // thing is.
@@ -105,7 +105,7 @@ void PuzzleTestDrive::restart(BOOL toStart) {
 // EVIDENCE: see EditorTestDrive::startTestDrive (src/overlay2/ov002_puzzle_test_drive.cpp); also clears this class's flags. Was
 //   vf13.
 void PuzzleTestDrive::startTestDrive() {
-    unk_10 = 100;
+    finishDelayFrames = 100;
     backToEditor = 0;
     finishHandled = 0;
     fadingOut = 0;
@@ -161,8 +161,8 @@ void PuzzleTestDrive::update(int frames) {
             carAudioFadeOut(carAudioGetInstance(), 0x1e);
         }
         restartAllowed = 0;
-        unk_10 -= frames;
-        if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
+        finishDelayFrames -= frames;
+        if (finishDelayFrames <= 0 && stateMachine->current->index == 0x56) {
             fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             finished = 0;

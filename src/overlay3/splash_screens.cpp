@@ -95,7 +95,7 @@ struct SplashScreen : GameState {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void leave(int nextState);
-    void nextPage(BOOL last);
+    void nextPage(BOOL afterFadeOut);
     void showPage(const Rec* rec, BOOL fade);
 };
 
@@ -180,14 +180,16 @@ void SplashScreen::leave(int nextState) {
 }
 
 // EVIDENCE: goes to the next page (current++, showPage, fade in); after the last, state 1. Was func_0211c0a4.
-void SplashScreen::nextPage(BOOL last) {
+//   afterFadeOut: TRUE only from phase 2 once the fade to white is over (then the page is shown without a background
+//   fade, and past the last page goes to state 1 instead of starting that fade). Was last.
+void SplashScreen::nextPage(BOOL afterFadeOut) {
     shownTime.seconds = 0;
     if (videoPlaying) {
         videoPlayer->stop();
     }
     u32 size = pages.size();  // REVISIT: read before the increment, as in the ROM
     if (++current >= size) {
-        if (!last) {
+        if (!afterFadeOut) {
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             phase = 2;
             return;
@@ -197,7 +199,7 @@ void SplashScreen::nextPage(BOOL last) {
         stateMachine->setNextState(1);
         return;
     }
-    showPage(&pages[current], last == FALSE);
+    showPage(&pages[current], afterFadeOut == FALSE);
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
     phase = 0;
 }

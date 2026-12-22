@@ -43,7 +43,7 @@ struct SplitTimeDisplay {
     RefPtr<Visual> unk_24;
     RefPtr<Layer> currentLayer;  // the layer the sprites are in. EVIDENCE: set by createSprites / setLayer. Was unk_28.
     fx32 timeValue;      // the time shown. EVIDENCE: setTime; redraw draws it. Was unk_2C.
-    u8 unk_30;
+    u8 countingDown;  // EVIDENCE: with timeValue the layout of HudTimer's Timer (seconds, countingDown); reset sets it 1 when countDownOnReset, else 0 (as Timer::countDown/countUp). Not read in this unit. Was unk_30.
     s32 digitFrame;      // the digits' first frame. EVIDENCE: redraw adds the digit to it. Was unk_34.
     s32 separatorFrame;  // the separators' frame. EVIDENCE: sprites [3] and [6] (redraw). Was unk_38.
     s32 signFrame;       // the sign's frame (37: hidden). EVIDENCE: sprite [0] (redraw). Was unk_3C.
@@ -52,13 +52,14 @@ struct SplitTimeDisplay {
     s32 unk_44;  // when not 0, setting the time or the frames does not redraw
     s32 unk_48;
     s32 palette;         // EVIDENCE: redraw gives it to every sprite's paletteOffset. Was unk_4C.
-    u8 unk_50;
+    u8 countDownOnReset;  // EVIDENCE: createSprites' countDown_; reset sets countingDown from it (HudTimer::dashes' place, but nothing here draws dashes). Was unk_50.
     s32 resetTime;       // EVIDENCE: the time reset puts back (createSprites' last argument). Was unk_54.
 
     SplitTimeDisplay();
     ~SplitTimeDisplay();
-    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);  // EVIDENCE: makes the nine sprites at
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 countDown_, int resetTime_, u8 unused2);  // EVIDENCE: makes the nine sprites at
                                                                                //   pos (RaceHud::load). Was func_020ce538.
+                                                                               //   unused and unused2 (HudTimer's smallFont) are not read.
     void removeSprites();       // EVIDENCE: takes them out of currentLayer (RaceHud::unload). Was func_020ce434.
     void setLayer(const RefPtr<Layer>& layer);  // EVIDENCE: moves the sprites to layer. Was func_020ce38c.
     void reset();               // EVIDENCE: the first frames back, timeValue = resetTime (raceHudReset). Was func_020ce338.
@@ -80,8 +81,8 @@ struct SplitTimeDisplay {
 };
 
 SplitTimeDisplay::SplitTimeDisplay()
-    : unk_24((Visual*)0), timeValue(0), unk_30(0), digitFrame(26), separatorFrame(36), signFrame(37), shown(0), unk_41(0), unk_44(0),
-      unk_48(0), palette(0), unk_50(0), resetTime(0) {
+    : unk_24((Visual*)0), timeValue(0), countingDown(0), digitFrame(26), separatorFrame(36), signFrame(37), shown(0), unk_41(0), unk_44(0),
+      unk_48(0), palette(0), countDownOnReset(0), resetTime(0) {
     {
         H h(splitTimeCellName);
         graphicsManager->loadSprite(h);
@@ -97,7 +98,7 @@ SplitTimeDisplay::~SplitTimeDisplay() {
     }
 }
 
-void SplitTimeDisplay::createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont) {
+void SplitTimeDisplay::createSprites(const FxVec2& pos, int screen, int unused, u8 countDown_, int resetTime_, u8 unused2) {
     int flag = screen ? 1 : 0;
     RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
@@ -127,7 +128,7 @@ void SplitTimeDisplay::createSprites(const FxVec2& pos, int screen, int unused, 
     currentLayer = layer;
     shown = 1;
     unk_41 = 0;
-    unk_50 = dashes_;
+    countDownOnReset = countDown_;
     resetTime = resetTime_;
 }
 
@@ -184,12 +185,12 @@ void SplitTimeDisplay::reset() {
     unk_41 = 0;
     unk_44 = 0;
     unk_48 = 0;
-    if (unk_50) {
+    if (countDownOnReset) {
         timeValue = resetTime;
-        unk_30 = 1;
+        countingDown = 1;
     } else {
         timeValue = 0;
-        unk_30 = 0;
+        countingDown = 0;
         timeValue = resetTime;
     }
     if (sprites[0].ptr != 0) {

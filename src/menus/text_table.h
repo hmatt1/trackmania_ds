@@ -51,7 +51,7 @@ void textTableLoad(TextTable* self, int part);
 // has control flow in it (even control flow the optimiser removes later); a plain `keyboard->func_vf6(textTable->language)`
 // loads `keyboard` first. The ROM's keyboard calls (0x020cb3ec+0xee, 0x020d33bc+0x104) load the language first. What the
 // original wrote is not known (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
-// EVIDENCE: returns textTable->language. Was textTableLanguageArg.
+// EVIDENCE: returns textTable->language (named so when written; it had no other name).
 static inline s32 textTableLanguageArg() {
     for (int i = 0; i < 1; i++) {
         return textTable->language;

@@ -157,7 +157,8 @@ struct FrontEndMenuItemNodes {
 // the fields from 0x58 here are its selected, menuItems.., unk_2C, unk_90, upArrow..bButton).
 // EVIDENCE: FrontEndMenuScreen: the front-end screens with a menu of items (50 classes); updateScreen (0x0210f570
 //   object) reads the menu's result as MenuScreen::updateScreen does: 1000 confirm (onItemChosen, then goTo the
-//   item's screen; onConfirmNoItem on an empty list), 1001 back (onBack, then goTo the back screen), 1006/1007
+//   item's screen; onConfirmNoItem on an empty list or an item whose target is 152 or 149 (0x95), i.e. no screen to
+//   go to), 1001 back (onBack, then goTo the back screen), 1006/1007
 //   up/down, an item's node (chooseItem), any other result (onOtherResult); onSelectionChanged when the selection moves.
 //   Slots (was vf15..vf26): chooseItem vf15, onConfirmNoItem vf16, onOtherResult vf21 (was onButton), onSelectionChanged vf22,
 //   onItemChosen vf23, onBack vf24, makeItems vf25, makeItemNodes vf26. Was Unk_ov003_0211113c.
@@ -216,7 +217,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
 // A saved track's name (12 bytes, copied with a byte loop). REVISIT: its real type is not known (as
 // src/menus/saved_track_screen.h's SavedTrackName).
 // EVIDENCE: FrontEndSavedTrackName: a saved track's name (TrackInfo::trackName) kept for its item. Was
-//   FrontEndSavedTrackName.
+//   Unk_ov003_0211fbb0_Name.
 struct FrontEndSavedTrackName {
     char unk_00[12];
 };
@@ -228,7 +229,7 @@ struct FrontEndSavedTrackName {
 // one's details.
 // EVIDENCE: FrontEndSavedTrackScreen: the list of the saved tracks (name, environment and mode, date, blocks of the
 //   chosen one), twin of SavedTrackScreen. showItemDetails (was vf28) fills the four detail texts for item i
-//   (called from onSelectionChanged). Was FrontEndSavedTrackScreen.
+//   (called from onSelectionChanged). Was Unk_ov003_0211fbb0.
 struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     // EVIDENCE: makeItems lists only the saved tracks whose TrackInfo::isValidated is true while it is set;
     //   LoadChallengeScreen sets it (entered from SoloMenuScreen 0x5c, or with no main menu item yet) and then also looks for such a

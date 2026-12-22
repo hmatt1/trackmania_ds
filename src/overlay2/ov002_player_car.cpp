@@ -83,7 +83,7 @@ struct PlayerManager {
     u8 unk_0C[0x34 - 0x0c];
     s32 localPlayerIndex;  // See src/overlay2/ov002_player_manager.cpp. Was unk_34.
     u8 unk_38[4];
-    fx64 distances[8][8];  // See src/overlay2/ov002_player_manager.cpp. Was unk_3C.
+    fx64 distancesSq[8][8];  // See src/overlay2/ov002_player_manager.cpp. Was unk_3C, then distances.
     s32 lastRecordingGhost;  // See src/overlay2/ov002_player_manager.cpp. Was unk_23C.
 };
 
@@ -744,14 +744,14 @@ void playerCarUpdate(PlayerCar* car) {
     s32 distance;  // REVISIT: declared before idx for the registers
     s32 idx = ((PlayerView*)car->player)->index;
     if (local != idx) {
-        distance = (s32)players->distances[local][idx];
+        distance = (s32)players->distancesSq[local][idx];
         if (distance < 0x5000) {
             shadow = 0;
         }
-        if (idx == 3 && (s32)players->distances[2][3] < 0x200) {
+        if (idx == 3 && (s32)players->distancesSq[2][3] < 0x200) {
             distance = 0;
         }
-        if (idx == 2 && (s32)players->distances[1][2] < 0x200) {
+        if (idx == 2 && (s32)players->distancesSq[1][2] < 0x200) {
             distance = 0;
         }
         car->body->visible = car->visible && distance > 0x19a;

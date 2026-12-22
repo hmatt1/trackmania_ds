@@ -62,10 +62,12 @@ extern "C" void initMainHeap(void) {
 // EVIDENCE: empty; each GameMode's enter calls it with its mode number + 1 (FrontEndMode 1, InGameMode 2,
 //   EditorMode 3; src/core/front_end_mode.cpp, src/core/in_game_mode.cpp, src/core/game_mode_2.cpp) when that unit's flag is
 //   set. Named by its callers (medium). Was vf0.
+// NOTE: empty stub in the ROM; named from its callers (the GameModes' enter, around a mode).
 void HeapControl::onModeEnter(int mode) {}
 
 // EVIDENCE: empty; each GameMode's leave calls it last, after trimHeap (same units, same flags). Named by its
 //   callers (medium). Was vf1.
+// NOTE: empty stub in the ROM; named from its callers (the GameModes' leave).
 void HeapControl::onModeLeave() {}
 
 // NOTE: empty and never called through any view found.

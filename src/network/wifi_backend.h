@@ -32,6 +32,9 @@ struct WifiBackend : Thread {
 extern "C" {
 extern WifiBackend* wifiBackend;
 
+// NOTE: every function below is an empty stub in the ROM (returns 0 / does nothing,
+//   src/network/wifi_backend_stub.cpp); the named ones are named from their callers (NetworkLink's wifi branch).
+
 // EVIDENCE: NetworkLink::getLinkLevel returns it + 9 where wirelessLayer->getLinkLevel() is used. Was func_0208a048.
 int wifiBackendGetLinkLevel(WifiBackend* self);
 // EVIDENCE: NetworkLink::receive's message (size, sender aid) where wirelessLayer->receive is used. Was

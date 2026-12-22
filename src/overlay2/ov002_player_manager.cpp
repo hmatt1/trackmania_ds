@@ -3,7 +3,7 @@
 //
 // PlayerManager (playerManager, 0x244 bytes): the players manager. Holds four player pointer vectors (all players,
 // two auxiliary/sorted lists, ghosts), the local player's index (localPlayerIndex), a ghost's index (lastRecordingGhost), and an
-// 8x8 symmetric fx64 squared-distance table between players (distances).
+// 8x8 symmetric fx64 squared-distance table between players (distancesSq).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
 #include <algorithm>
@@ -80,7 +80,7 @@ struct PlayerManager {
     u32 unk_30;
     s32 localPlayerIndex;  // EVIDENCE: playerManagerAddLocalPlayer sets it to the LocalPlayer's index; playerManagerGetLocalPlayer returns players[it]. Was unk_34.
     u32 unk_38;
-    fx64 distances[8][8];  // EVIDENCE: playerManagerUpdateDistances: the squared distances between players i and j's cars. Was unk_3C.
+    fx64 distancesSq[8][8];  // EVIDENCE: playerManagerUpdateDistances: the squared distances between players i and j's cars. Was unk_3C, then distances.
     // EVIDENCE: the players index of the ghost added with flag set, -1 for none: InGameMode sets flag for a race entry with ghostIndex -1, the ghost that replays the last race's recording (recordingManager->lastRecording, src/overlay2/ov002_ghost_player.cpp); main's car list (src/car/player_car_list.cpp) gives its car lod 0 as the local player's. Workbench session 20261217-143328 f15672: the constructor's -1 (hot seat: no such ghost). Was unk_23C.
     s32 lastRecordingGhost;
     u32 unk_240;
@@ -131,7 +131,7 @@ PlayerManager::PlayerManager()
     : unk_30(0), localPlayerIndex(0), unk_38(0), lastRecordingGhost(-1), unk_240(0) {
     for (u32 i = 0; i < 8; i++) {
         for (u32 j = 0; j < 8; j++) {
-            distances[i][j] = 0;
+            distancesSq[i][j] = 0;
         }
     }
     ghosts.reserve(8);
@@ -172,12 +172,12 @@ void playerManagerStartAll(PlayerManager* self) {
     }
 }
 
-// EVIDENCE: clears the distances, sorts the players by index and calls reset on every player; the race's restart
+// EVIDENCE: clears distancesSq, sorts the players by index and calls reset on every player; the race's restart
 //   and raceTrackResetToStart call it. Was func_ov002_021200f8.
 void playerManagerResetAll(PlayerManager* self) {
     for (u32 i = 0; i < 8; i++) {
         for (u32 j = 0; j < 8; j++) {
-            self->distances[i][j] = 0;
+            self->distancesSq[i][j] = 0;
         }
     }
     std::sort(self->players.begin(), self->players.end(), playerIndexLess);
@@ -249,7 +249,7 @@ PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
 #include "fx_vec3_impl.h"
 
 
-// EVIDENCE: fills player's row and column of distances with the squared distances between the players' cars. Was
+// EVIDENCE: fills player's row and column of distancesSq with the squared distances between the players' cars. Was
 //   func_ov002_0211fa40.
 void playerManagerUpdateDistances(PlayerManager* self, PlayerView* player) {
     const VecFx32& pos = *(const VecFx32*)getPlayerCarMatrix(player)->m[3];
@@ -266,11 +266,11 @@ void playerManagerUpdateDistances(PlayerManager* self, PlayerView* player) {
             sum += ((fx64)diff.x * diff.x + 0x800LL) >> FX32_SHIFT;
             sum += ((fx64)diff.y * diff.y + 0x800LL) >> FX32_SHIFT;
             sum += ((fx64)diff.z * diff.z + 0x800LL) >> FX32_SHIFT;
-            self->distances[idx][i] = sum;
+            self->distancesSq[idx][i] = sum;
         } else if ((u32)i == player->index) {
-            self->distances[idx][i] = 0;
+            self->distancesSq[idx][i] = 0;
         } else {
-            self->distances[idx][i] = self->distances[i][idx];
+            self->distancesSq[idx][i] = self->distancesSq[i][idx];
         }
     }
 }

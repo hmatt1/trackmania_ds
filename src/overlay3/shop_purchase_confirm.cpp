@@ -3,11 +3,12 @@
 // The shop's purchase confirmation: ShopPurchaseConfirmScreen (index 0x79), derived from FrontEndMenuScreen
 // (src/overlay3/front_end_menu_item.h). The shop's lists (src/overlay3/shop_lists_base.cpp, vf5) give it the thing to buy
 // (setItem: its number itemNumber, its kind itemKind (0 a track, 1 a block of the current environment, 2 a skin)
-// and its name unk_F0). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
+// and its name itemName). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
 // the price; vf25 makes "YesButtonText" and "NoButtonText", both back to the list (unk_10); vf23 on yes buys: clears
 // the thing's flag in the profile's flags (setTrackLock/88/48) and takes the price from its coins (spendCoppers).
-// vf3, entered from one of the six lists 0x7e..0x83 (fromShopList), changes the bottom background to
-// "FrontEnd/Screen/BlankConfirmScreen_1Bit"; vf7 then makes that list rebuild itself.
+// vf3, entered from one of the six lists with a 3D view, 0x7e..0x83 (the blocks' and skins'; not the tracks' 0x84..0x86)
+// (from3dShopList), changes the bottom background to "FrontEnd/Screen/BlankConfirmScreen_1Bit"; vf7 then keeps that
+// list's 3D view running (updateBlockModel / updateSkinView).
 // The object is ARM throughout: its functions in the reverse of their order here, the destructor's copies (D0, D1)
 // before the constructor.
 // See docs/2026-12-10_object_ov003_021196dc_notes.md. Names are placeholders except where the code shows what a thing
@@ -46,7 +47,8 @@ struct BackgroundFader {
     u8 unk_34[0x38 - 0x34];
 };
 
-// The lists 0x7e..0x80 (src/menus/shop_block_list_screen.cpp): only the function this unit calls (rebuilds the list).
+// The lists 0x7e..0x80 (src/menus/shop_block_list_screen.cpp): only the function this unit calls (updates the block's
+// 3D model: loads it after a fade, turns it).
 struct ShopBlockListScreen {
     void updateBlockModel();
 };
@@ -82,8 +84,11 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Name
 struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
     s32 itemNumber;  // EVIDENCE: setItem's a: the track / block / skin number whose shop entry gives the price (getTrackShopEntry, ...) and is unlocked when bought. Was unk_E8.
     u32 itemKind;  // EVIDENCE: setItem's b: its low 3 bits pick the shop table (0 track, 1 block, 2 skin). Was unk_EC.
-    char unk_F0[256];  // its name
-    u8 fromShopList;  // EVIDENCE: enter's argument is one of the shop lists 0x7e..0x83; the confirm background then goes on the shown list. Was unk_1F0.
+    char itemName[256];  // EVIDENCE: setItem's name (copyString), shown in "ShopConfirmPurchase" with the price. Was unk_F0.
+    // EVIDENCE: enter's argument is one of the shop lists with a 3D view, 0x7e..0x83 (blocks, skins; not the track
+    //   lists 0x84..0x86); the confirm background then goes on the shown list and updateScreen keeps the list's model
+    //   / skin view running. Was unk_1F0, then fromShopList.
+    u8 from3dShopList;
 
     ShopPurchaseConfirmScreen();
     ~ShopPurchaseConfirmScreen();
@@ -105,19 +110,19 @@ ShopPurchaseConfirmScreen::~ShopPurchaseConfirmScreen() {}
 
 void ShopPurchaseConfirmScreen::enter(int prevState) {
     if ((u32)(prevState - 0x7e) <= 0x83 - 0x7e) {
-        fromShopList = TRUE;
+        from3dShopList = TRUE;
     } else {
-        fromShopList = FALSE;
+        from3dShopList = FALSE;
     }
     FrontEndMenuScreen::enter(prevState);
-    if (fromShopList) {
+    if (from3dShopList) {
         showBackground(backgroundFader, &backgroundFader->screens[1],
                             NameId<MapNames>("FrontEnd/Screen/BlankConfirmScreen_1Bit"), 6);
     }
 }
 
 void ShopPurchaseConfirmScreen::updateScreen(int frames) {
-    if (fromShopList) {
+    if (from3dShopList) {
         s32 back = prevScreen;
         if (back == 0x81) {
             ((ShopSkinListScreen*)stateMachine->getState(0x81))->updateSkinView();
@@ -167,7 +172,7 @@ void ShopPurchaseConfirmScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMe
     }
     TextTable* textTable_ = textTable;
     char buf[100];
-    formatString(buf, 100, textTableGetText(textTable_, textTableFindId(textTable_, "ShopConfirmPurchase")), unk_F0, price);
+    formatString(buf, 100, textTableGetText(textTable_, textTableFindId(textTable_, "ShopConfirmPurchase")), itemName, price);
     itemMenu_.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
 }
 
@@ -209,11 +214,11 @@ BOOL ShopPurchaseConfirmScreen::onItemChosen(int itemIndex) {
 void ShopPurchaseConfirmScreen::setItem(s32 itemNumber_, s32 itemKind_, const char* name) {
     itemNumber = itemNumber_;
     itemKind = itemKind_;
-    copyString(unk_F0, name);
+    copyString(itemName, name);
 }
 
 const char* ShopPurchaseConfirmScreen::bottomScreenBackground() {
-    return fromShopList ? NULL : "FrontEnd/Screen/GenericBlankBottom_1bit";
+    return from3dShopList ? NULL : "FrontEnd/Screen/GenericBlankBottom_1bit";
 }
 
 #include <nitro/codereset.h>

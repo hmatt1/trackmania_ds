@@ -55,7 +55,7 @@ struct SpriteEntry {
     u8 idleCell;
     u8 selectedCell;
     u8 pressedCell;
-    u8 unk_0B;
+    u8 disabledCell;  // EVIDENCE: the same byte as UiSpriteEntry::disabledCell (src/menus/ui_nodes.h). Was unk_0B.
     u8 animated;
     s8 depth;
     u8 unk_0E[2];
@@ -127,7 +127,7 @@ static inline void set(SpriteEntry& entry, const SpriteNameId& h, u16 w, u16 ht,
     entry.idleCell = idleCell;
     entry.selectedCell = selectedCell;
     entry.pressedCell = pressedCell;
-    entry.unk_0B = d;
+    entry.disabledCell = d;
     entry.animated = animated;
     entry.depth = depth;
 }

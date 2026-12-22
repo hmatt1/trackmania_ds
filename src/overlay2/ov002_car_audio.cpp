@@ -130,7 +130,7 @@ struct CameraManager {
     std::map<NameId<CameraNames>, std::vector<CollisionVertex> > unk_18;
     s32 mainKind;  // EVIDENCE: the kind of the active camera with the greatest weight, set each update. Was unk_24.
     fx32 fovKick;  // EVIDENCE: added to the FOV; rises by 0xA66 a frame while fovKickRising, then falls by 0x10A. Was unk_28.
-    u8 fovKickRising;  // EVIDENCE: set by the car (0x020a58ac, on a surface change) to start fovKick; cleared above 9.0. Was unk_2C.
+    u8 fovKickRising;  // EVIDENCE: set by the car only when a wheel gets onto SURFACE_SPEED_BOOST (CarPhysics::updateSurface, with the boost sound, while torqueScale is not yet speedBoostTorque) to start fovKick; cleared above 9.0 and by raceTrackRestart. Was unk_2C.
     s32 unk_30;
     fx32 fovLerpFrom;  // EVIDENCE: fovOverride runs from this to fovLerpTo over fovLerpDuration. Was unk_34.
     fx32 fovOverride;  // EVIDENCE: the FOV used instead of the blended one when not negative (starts at -4095). Was unk_38.
@@ -139,7 +139,7 @@ struct CameraManager {
     fx32 fovLerpTime;  // EVIDENCE: the lerp's clock, advanced by the frame's time; negative when idle. Was unk_44.
     u8 switchEnabled;  // EVIDENCE: cameraManagerHandleSwitchButton does nothing while clear. Was unk_48.
     u32 cycleIndex;  // EVIDENCE: index into cameraSwitchCycle, advanced by the camera button. Was unk_4C.
-    s32 chosenKind;  // EVIDENCE: the kind cameraManagerSetChosenKind is given. Was unk_50.
+    s32 initialKind;  // EVIDENCE: the kind cameraManagerSetChosenKind is given (1 from the constructor); never read in the ROM (cameraManagerGetChosenKind returns cameraSwitchCycle[cycleIndex] instead). Was unk_50, then chosenKind.
     s32 activeKind;  // EVIDENCE: the kind cameraManagerActivate last switched to. Was unk_54.
 
     CameraManager();
@@ -194,7 +194,7 @@ CameraManager::CameraManager()
       fovLerpTime(-4095),
       switchEnabled(0),
       cycleIndex(0),
-      chosenKind(1),
+      initialKind(1),
       activeKind(0) {
     cameras.resize(12);
     std::fill(cameras.begin(), cameras.end(), (CameraController*)0);
@@ -433,10 +433,10 @@ void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov) {
     application->getLayer(0)->camera->setFov(fov);
 }
 
-// EVIDENCE: sets chosenKind and cycleIndex to that kind's place in cameraSwitchCycle (0x021134b8 passes 1, 3 or 2
+// EVIDENCE: sets initialKind and cycleIndex to that kind's place in cameraSwitchCycle (0x021134b8 passes 1, 3 or 2
 //   from a saved value 0, 1, 2: the values cameraManagerHandleSwitchButton saves). Was func_ov002_0211d9c8.
 void cameraManagerSetChosenKind(CameraManager* self, s32 kind) {
-    self->chosenKind = kind;
+    self->initialKind = kind;
     for (u32 i = 0; i < 3; i++) {
         if (kind == cameraSwitchCycle[i]) {
             self->cycleIndex = i;
@@ -445,7 +445,7 @@ void cameraManagerSetChosenKind(CameraManager* self, s32 kind) {
     }
 }
 
-// EVIDENCE: returns cameraSwitchCycle[cycleIndex], the camera button's current kind; 0x020052cc and 0x021134b8
+// EVIDENCE: returns cameraSwitchCycle[cycleIndex], the camera button's current kind (not initialKind); 0x020052cc and 0x021134b8
 //   switch to it with cameraManagerSwitchTo. Was func_ov002_0211d9b8.
 s32 cameraManagerGetChosenKind(CameraManager* self) {
     return cameraSwitchCycle[self->cycleIndex];

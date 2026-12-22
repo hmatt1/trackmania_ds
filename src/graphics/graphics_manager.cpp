@@ -617,12 +617,12 @@ BOOL GraphicsManager::screenToWorldLine(u32 camera, int px, int py, VecFx32* pNe
 
 // ======== 0x0204d2a4 .. 0x0204bf70: the resource-loading virtuals ========
 // Inlining: a function inlined into another does not get the calls in its own body inlined (addUser in
-// addUser, hasNamedEntry/makeEntry in get, animExists_a/release/_c in animExists/modelExists); that is what
+// addUser, hasNamedEntry/makeEntry in get, isEntryLoaded/release/releaseEntry in animExists/modelExists); that is what
 // makes the copies of the small functions (size, capacity, the pointer's members, ...) and keeps strcpy a call.
 
 
 BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& name) {
-    if (ResourceTable<ModelTable>::animExists_a(name)) {
+    if (ResourceTable<ModelTable>::isEntryLoaded(name)) {
         return TRUE;
     }
     ResourceTable<ModelTable>::release(name);
@@ -643,7 +643,7 @@ BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& name) {
 }
 
 BOOL GraphicsManager::animExists(const NameId<AnimNames>& name) {
-    if (ResourceTable<AnimTable>::animExists_a(name)) {
+    if (ResourceTable<AnimTable>::isEntryLoaded(name)) {
         return TRUE;
     }
     ResourceTable<AnimTable>::release(name);
@@ -1706,7 +1706,7 @@ void GraphicsManager::loadFont() {
     font->loadFromMemory((void*)fontNcgr);
     fontPalette->loadFromMemory(fontNclr);
     fontScreenData = (u32)fontScreen->screenData.entries;
-    fontCharData = font->characterData->unk_14;
+    fontCharData = font->characterData->pRawData;
     fontPaletteData = (u32)fontPalette->paletteData->pRawData;
     MI_CpuClearFast(mainTextMap, sizeof(mainTextMap));
     MI_CpuClearFast(subTextMap, sizeof(subTextMap));
@@ -1893,7 +1893,7 @@ void GraphicsManager::setTextColor(u32 color, int sel) {
     } else {
         charArea = mainCharAreas[1];
     }
-    u8* buf = font->characterData->unk_14;
+    u8* buf = font->characterData->pRawData;
     u8* dst = charArea->vram;
     u8 lo = color & 15;
     u8 hi = lo << 4;
@@ -2479,7 +2479,7 @@ void GraphicsManager::queuePaletteCopy(BOOL sub, int start, int count, const voi
     if (paletteCopiesPending) {
         for (u32 i = 0; i < 8; i++) {
             if (paletteCopies[i].dst == dst) {
-                memcpy(paletteCopies[i].unk_04, src, count * 2);
+                memcpy(paletteCopies[i].colors, src, count * 2);
                 paletteCopies[i].size = count * 2;
                 found = TRUE;
                 break;
@@ -2489,7 +2489,7 @@ void GraphicsManager::queuePaletteCopy(BOOL sub, int start, int count, const voi
     if (!found) {
         for (u32 i = 0; i < 8; i++) {
             if (paletteCopies[i].size == 0) {
-                memcpy(paletteCopies[i].unk_04, src, count * 2);
+                memcpy(paletteCopies[i].colors, src, count * 2);
                 paletteCopies[i].dst = dst;
                 paletteCopies[i].size = count * 2;
                 break;
@@ -2513,7 +2513,7 @@ void GraphicsManager::onVBlank() {
     if (paletteCopiesPending) {
         for (u32 i = 0; i < 8; i++) {
             if (paletteCopies[i].size != 0) {
-                MIi_CpuCopy16(paletteCopies[i].unk_04, paletteCopies[i].dst, paletteCopies[i].size);
+                MIi_CpuCopy16(paletteCopies[i].colors, paletteCopies[i].dst, paletteCopies[i].size);
                 paletteCopies[i].size = 0;
             }
         }
@@ -2605,7 +2605,7 @@ void GraphicsManager::updateScrollingText() {
     flushTextMaps();
 }
 
-u8 GraphicsManager::isExtendedBg(int bg) { return extendedBg[bg]; }
+u8 GraphicsManager::isExtendedBg(int screen) { return extendedBg[screen]; }
 
 void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which) {
     PaletteSlots& objPalette = objPalettes[which];

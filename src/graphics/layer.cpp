@@ -3,7 +3,7 @@
 //
 // The layers' functions (Layer, src/core/application.h): the constructor (the layer enters layerList's list
 // and reserves room for b elements), the destructor, adding and removing an element, the elements' array and
-// count, and sorting them by their unk_08 (all at once, or one odd-even round a call in ITCM). The object's functions come in the reverse of their order here, then the
+// count, and sorting them by their unk_08 (all at once, or one half-array bubble pass a call in ITCM). The object's functions come in the reverse of their order here, then the
 // copies of the element vector's code and the virtual base thunks.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
@@ -88,11 +88,12 @@ void Layer::sortVisuals() {
 }
 
 // ======== ITCM (0x01ff9950 .. 0x01ff99c0) ========
-// One round of an odd-even sort of the elements by drawOrder (overlay 2 calls it, 0x02114ecc): the even pairs when
-// bit 0 of sortToggle is clear, the odd ones (from the middle) when it is set; the bit flips each call.
+// One bubble pass over half of the elements by drawOrder (overlay 2 calls it, 0x02114ecc): every adjacent pair of
+// the first half (0 .. n/2, one past the middle when n/2 > 1) when bit 0 of sortToggle is clear, of the second half
+// (from n/2 - 1 to the end) when it is set; the halves overlap by a pair, and the bit flips each call.
 #include <nitro/itcm_begin.h>
 
-// EVIDENCE: one odd-even round of sortVisuals's sort (see above). Was func_01ff9950.
+// EVIDENCE: one half-array bubble pass of sortVisuals's sort (see above). Was func_01ff9950.
 void Layer::sortVisualsStep() {
     u32 n = elements.size();
     if (n == 0) {

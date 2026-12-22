@@ -64,7 +64,9 @@ struct MultiplayerChallengeSelectScreen : FrontEndScreen {
     u8 confirmed;  // EVIDENCE: set on key 1000 (cleared on 1001); leave then writes the chosen challenges. Was unk_59.
     s32 challengeCount;  // EVIDENCE: how many challenges the choice nodes list; the choice equal to it is none (leave skips it). Was unk_5C.
     u32 playerMask;  // EVIDENCE: networkLink->getPlayerMask() at enter in a network game (else 0); updateScreen leaves when it changes. Was unk_60.
-    Ptr<ChoiceNode> unk_64[5];
+    // EVIDENCE: the five "MultiplayerChallengeItemTitle" choice nodes (addTrackChoices fills them with the tracks;
+    //   leave reads each choice through trackIndexOfChoice into the menu state). Was unk_64.
+    Ptr<ChoiceNode> trackChoices[5];
 
     MultiplayerChallengeSelectScreen();
     // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of
@@ -108,8 +110,8 @@ void MultiplayerChallengeSelectScreen::leave(int nextState) {
             if (isNetworkGame != 0) {
                 settings->tracks[i] = -1;
             }
-            if (challengeCount != unk_64[i]->choice) {
-                s32 trackIndex = trackIndexOfChoice(unk_64[i]->choice);
+            if (challengeCount != trackChoices[i]->choice) {
+                s32 trackIndex = trackIndexOfChoice(trackChoices[i]->choice);
                 menuStateSetListTrack(menuState_, n, trackIndex);
                 if (isNetworkGame != 0) {
                     settings->tracks[n] = trackIndex;
@@ -185,7 +187,7 @@ void MultiplayerChallengeSelectScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu>
 
 void MultiplayerChallengeSelectScreen::freeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     for (int i = 0; i < 5; i++) {
-        unk_64[i] = (ChoiceNode*)0;
+        trackChoices[i] = (ChoiceNode*)0;
     }
 }
 
@@ -195,18 +197,18 @@ static const fx32 s_ys[5] = {FX32_CONST(8), FX32_CONST(38), FX32_CONST(68), FX32
 //   later ones also "MultiplayerChallengeNone"). Was func_020fff60.
 void MultiplayerChallengeSelectScreen::makeTrackChoices(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     for (int i = 0; i < 5; i++) {
-        unk_64[i] = new ChoiceNode(0x80000, s_ys[i], 0xf0000, i, 7, 0, 0x80000);
-        unk_64[i]->setLabelByName("MultiplayerChallengeItemTitle");
-        addTrackChoices(unk_64[i]);
+        trackChoices[i] = new ChoiceNode(0x80000, s_ys[i], 0xf0000, i, 7, 0, 0x80000);
+        trackChoices[i]->setLabelByName("MultiplayerChallengeItemTitle");
+        addTrackChoices(trackChoices[i]);
         if (i != 0) {
-            unk_64[i]->addChoiceByName("MultiplayerChallengeNone");
+            trackChoices[i]->addChoiceByName("MultiplayerChallengeNone");
         }
         if (i < challengeCount) {
-            unk_64[i]->setChoice(i);
+            trackChoices[i]->setChoice(i);
         } else {
-            unk_64[i]->setChoice(challengeCount);
+            trackChoices[i]->setChoice(challengeCount);
         }
-        itemMenu_.ptr->addNode(choiceNodePtr(unk_64[i].ptr));
+        itemMenu_.ptr->addNode(choiceNodePtr(trackChoices[i].ptr));
     }
 }
 

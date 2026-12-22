@@ -4,9 +4,10 @@
 // (src/overlay3/front_end_menu_item.h). The shop's lists (src/overlay3/shop_lists_base.cpp) lead to it for a thing dearer than the
 // coins. vf8 shows the environment's title, the list's text (the list is screen unk_10) and "ShopInsufficentFunds",
 // and two buttons (makeAButton 0x17, makeBButton 0x19); vf7 goes back to the list on either (keys 1000, 1001).
-// As the purchase confirmation (src/overlay3/shop_purchase_confirm.cpp), vf3 sets fromShopList when entered from one of the lists
-// 0x7e..0x83 and changes the bottom background ("FrontEnd/Screen/GenericBlankButtonBG_1bit"), vf11 is then NULL, and
-// vf7 makes that list rebuild itself.
+// As the purchase confirmation (src/overlay3/shop_purchase_confirm.cpp), vf3 sets from3dShopList when entered from one of the lists
+// with a 3D view, 0x7e..0x83 (blocks, skins; not the track lists 0x84..0x86), and changes the bottom background
+// ("FrontEnd/Screen/GenericBlankButtonBG_1bit"), vf11 is then NULL, and vf7 keeps that list's 3D view running
+// (updateBlockModel / updateSkinView).
 // The object is ARM throughout: its functions in the reverse of their order here, the destructor's copies (D0, D1)
 // before the constructor.
 // See docs/2026-12-10_object_ov003_02119e44_notes.md. Names are placeholders except where the code shows what a thing
@@ -43,7 +44,8 @@ struct BackgroundFader {
     u8 unk_34[0x38 - 0x34];
 };
 
-// The lists 0x7e..0x80 (src/menus/shop_block_list_screen.cpp): only the function this unit calls (rebuilds the list).
+// The lists 0x7e..0x80 (src/menus/shop_block_list_screen.cpp): only the function this unit calls (updates the block's
+// 3D model: loads it after a fade, turns it).
 struct ShopBlockListScreen {
     void updateBlockModel();
 };
@@ -71,7 +73,9 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Name
 // EVIDENCE: ShopInsufficientFundsScreen: screen 0x7a: "ShopInsufficentFunds" (sic); ShopListScreen leads to it for
 //   a thing dearer than the coins. Was Unk_ov003_0211a490.
 struct ShopInsufficientFundsScreen : FrontEndScreen {
-    u8 fromShopList;  // EVIDENCE: enter's argument is one of the shop lists 0x7e..0x83, as ShopPurchaseConfirmScreen's. Was unk_58.
+    // EVIDENCE: enter's argument is one of the shop lists with a 3D view, 0x7e..0x83 (not the track lists
+    //   0x84..0x86), as ShopPurchaseConfirmScreen's. Was unk_58, then fromShopList.
+    u8 from3dShopList;
 
     ShopInsufficientFundsScreen();
     ~ShopInsufficientFundsScreen();
@@ -87,12 +91,12 @@ ShopInsufficientFundsScreen::~ShopInsufficientFundsScreen() {}
 
 void ShopInsufficientFundsScreen::enter(int prevState) {
     if ((u32)(prevState - 0x7e) <= 0x83 - 0x7e) {
-        fromShopList = TRUE;
+        from3dShopList = TRUE;
     } else {
-        fromShopList = FALSE;
+        from3dShopList = FALSE;
     }
     FrontEndScreen::enter(prevState);
-    if (fromShopList) {
+    if (from3dShopList) {
         showBackground(backgroundFader, &backgroundFader->screens[1],
                             NameId<MapNames>("FrontEnd/Screen/GenericBlankButtonBG_1bit"), 6);
     }
@@ -105,7 +109,7 @@ void ShopInsufficientFundsScreen::updateScreen(int frames) {
     if ((u32)(key - 1000) <= 1001 - 1000) {
         goTo(prevScreen, 0, 0, 0, 1);
     }
-    if (fromShopList) {
+    if (from3dShopList) {
         s32 back = prevScreen;
         if (back == 0x81) {
             ((ShopSkinListScreen*)stateMachine->getState(0x81))->updateSkinView();
@@ -147,7 +151,7 @@ void ShopInsufficientFundsScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> item
 }
 
 const char* ShopInsufficientFundsScreen::bottomScreenBackground() {
-    return fromShopList ? NULL : "FrontEnd/Screen/GenericBlankButtonBG";
+    return from3dShopList ? NULL : "FrontEnd/Screen/GenericBlankButtonBG";
 }
 
 #include <nitro/codereset.h>

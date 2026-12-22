@@ -83,9 +83,9 @@ struct CollisionShape : virtual RefCounted {
         }
     }
     // EVIDENCE: TrimeshPrimitive's override transforms its mesh's vertices (CollisionMesh::transform). Was vf3.
-    virtual void transform(u32 matrix_, u32 keep) {
+    virtual void transform(u32 matrix_, u32 inverseMatrix) {
         if (childShape) {
-            childShape->transform(matrix_, keep);
+            childShape->transform(matrix_, inverseMatrix);
         }
     }
     virtual void vf4(u32 a, u32 b) {
@@ -192,7 +192,7 @@ struct TrimeshShape : CollisionShape {
     virtual ~TrimeshShape() {}
     virtual BOOL containsPoint(const VecFx32* point);
     virtual void setMatrix(MtxFx43* matrix_);
-    virtual void transform(u32 matrix_, u32 keep);
+    virtual void transform(u32 matrix_, u32 inverseMatrix);
     virtual void vf4(u32 a, u32 b);
     virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ);
     // EVIDENCE: the collision world's drawDebug calls it for type 2; TrimeshPrimitive's adds the triangles near point a

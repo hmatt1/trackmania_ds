@@ -54,9 +54,10 @@ struct TrackDataPieceView {
     u8 data[0x100];  // See TrackDataPiece. Was unk_09.
 };
 
-// What the game offers (the wireless layer's startParent): the player's name and a flag.
+// What the game offers (the wireless layer's startParent): the shared track's name and a flag.
 // REVISIT: the receiving side reads it as 14 bytes (ParentUserData).
-// EVIDENCE: the data startParent offers (the player's name and a flag), what getParentUserData gives the children. Was Unk_ov003_02109074_Info.
+// EVIDENCE: the data startParent offers (offerTrack copies TrackInfo::trackName into unk_00 and sets unk_0B to 1; the
+//   player's name goes as startParent's name instead), what getParentUserData gives the children. Was Unk_ov003_02109074_Info.
 struct ParentUserData {
     char unk_00[11];
     u8 unk_0B;

@@ -145,9 +145,9 @@ struct CollisionMesh : FileResource<GraphicsNames> {
     // EVIDENCE: normals again from the (transformed) vertices. Was func_0206a928.
     void recomputeNormals();
     // EVIDENCE: keeps (first call) or restores originalVertices, then transform. Was func_0206abc0.
-    void transformFromOriginal(const MtxFx43* matrix, const MtxFx43* keep);
-    // EVIDENCE: every vertex times m, normals again, keep as queryTransform. Was func_0206ad28.
-    void transform(const MtxFx43* matrix, const MtxFx43* keep);
+    void transformFromOriginal(const MtxFx43* matrix, const MtxFx43* inverseMatrix);
+    // EVIDENCE: every vertex times m, normals again, inverseMatrix kept as queryTransform (the only caller passes the track piece's inverseMatrix: segments and boxes are taken into the mesh's frame through it; param was keep). Was func_0206ad28.
+    void transform(const MtxFx43* matrix, const MtxFx43* inverseMatrix);
     // EVIDENCE: normals again, the cells and links freed, createGrid. Was func_0206b07c.
     void rebuildGrid(u32 x, u32 y, u32 z);
     void func_0206b108();

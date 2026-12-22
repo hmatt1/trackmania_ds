@@ -22,7 +22,7 @@
 
 struct TrackPieceInfo {
     u8 unk_00[0x30];
-    u8 subPieceIds[4];  // EVIDENCE: up to 4 linked piece IDs (0xff = none), used to look up sub-pieces. Was unk_30.
+    u8 comboParts[4];  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo): up to 4 combo part piece IDs (0xff = none). Was unk_30, then subPieceIds.
     char* name1;
     char* name2;
 };
@@ -197,9 +197,9 @@ extern "C" void trackLoaderListFiles(TrackLoader* self, s32 trackNumber, const c
         // ldr r1, [r9, r7, lsl #2] before ldr r0, [pc, #488], matching the ROM.
         s32 pieceId = *(volatile s32*)&pieces[i]->id;
         TrackPieceInfo* piece = trackPieceCatalog->getPiece(pieceId);
-        if (piece->subPieceIds[0] != 0xff) {
+        if (piece->comboParts[0] != 0xff) {
             for (int j = 0; j < 4; j++) {
-                TrackPieceInfo* sub = trackPieceCatalog->getPiece(piece->subPieceIds[j]);
+                TrackPieceInfo* sub = trackPieceCatalog->getPiece(piece->comboParts[j]);
                 snprintf(buf, 256, "%s%s%d_dup.hzc", dir.c_str(), sub->name1, pieces[i]->getDupIndex());
                 TrackFileName dup(buf);
                 if (std::find(files->begin(), files->end(), dup) == files->end()) {
@@ -364,9 +364,9 @@ extern "C" void trackLoaderAddPieceFiles(TrackLoader* self, const std::string* d
         }
     }
 
-    if (piece->subPieceIds[0] != 0xff) {
+    if (piece->comboParts[0] != 0xff) {
         for (int i = 0; i < 4; i++) {
-            trackLoaderAddPieceFiles(self, dir, piece->subPieceIds[i], 0, files);
+            trackLoaderAddPieceFiles(self, dir, piece->comboParts[i], 0, files);
         }
     }
 }

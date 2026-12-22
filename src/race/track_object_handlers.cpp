@@ -22,6 +22,8 @@ struct TrackObjectHandler {
     // EVIDENCE: slot 2: every override takes an object's name, position, three axes and Lua table and makes what
     //   the table describes (a trigger handed to triggerList, a fixed camera, a world sound). The declaration
     //   here has no parameters (the overlay's copies of this class declare them). Was vf2.
+    // NOTE: the overlay's copies return BOOL: 0 (FALSE) on success, nonzero on failure (CameraTriggerHandler::create
+    //   returns TRUE only when it made no trigger); the return type here is kept.
     virtual void create() = 0;
 };
 

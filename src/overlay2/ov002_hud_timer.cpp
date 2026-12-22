@@ -4,7 +4,8 @@
 // HudTimer: the HUD's time counter (84 bytes; src/hud/hud_parts.h, src/hud/hot_seat_panel.cpp, src/hud/network_panel.cpp
 // and the hot seat race hold them). digits are its eight digit sprites (minutes, ':', seconds, ':', hundredths; font
 // "Fonts/Cell/Font40" or "Fonts/Cell/Font28", palette "HUD/cell/HUD_UI_palette"), put in currentLayer by
-// createSprites. time is the time (counting down when its unk_04 is set); dashes set shows dashes instead.
+// createSprites. time is the time (counting down when its countingDown is set); dashes set shows dashes instead (and
+// marks the start countdown, see dashes).
 // update runs it a frame: the time, the highlight (cellResetFrames frames of digitCell/separatorCell other than 15/25) and the
 // blinking (blinkFrames frames, every 10th toggles the sprites). The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -67,7 +68,12 @@ struct HudTimer {
     s32 redrawHoldFrames;
     s32 blinkFrames;  // EVIDENCE: hudTimerBlink sets it; update toggles the sprites every 10th frame. Was unk_44.
     s32 palette;  // EVIDENCE: updateDigits gives it to every sprite's paletteOffset. Was unk_48.
-    u8 dashes;   // EVIDENCE: updateDigits shows cell 12 (a dash) in every digit while set. Was unk_4C.
+    // EVIDENCE: updateDigits shows cell 12 (a dash) in every digit while set. It also selects the countdown mode:
+    //   hudTimerReset counts down from resetTime while set (else up), hudTimerSetCountDown sets it with
+    //   Timer::countingDown (the start countdown; src/hud/countdown_display.cpp shows the 3-2-1 only while it is set)
+    //   and hudTimerSetCountUp clears it; setDashes sets it alone for a missing record. Kept as dashes (no single name
+    //   covers both uses). Was unk_4C.
+    u8 dashes;
     s32 resetTime;  // EVIDENCE: the time hudTimerReset puts back (createSprites' resetTime_). Was unk_50.
 
     HudTimer();

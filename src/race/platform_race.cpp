@@ -2,7 +2,7 @@
 //
 // PlatformRace, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x5a), on RaceState
 // (src/race/race_state.cpp). Close to QuickRace (src/race/quick_race.cpp): enter takes states 46 and 35, update watches
-// raceTrack's replayMode and counts unk_10 down from 100, then starts a fade (brightnessFade) and goes to
+// raceTrack's replayMode and counts finishDelayFrames down from 100, then starts a fade (brightnessFade) and goes to
 // state 46 when the fade is over. vf8 counts its calls in restartCount except the first after state 35. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -69,7 +69,7 @@ PlatformRace::PlatformRace() : RaceState(0x5a) {
 }
 
 void PlatformRace::enter(int prevState) {
-    unk_10 = 100;
+    finishDelayFrames = 100;
     restartAllowed = 1;
     finishHandled = 0;
     fadingOut = 0;
@@ -135,8 +135,8 @@ void PlatformRace::update(int frames) {
             cameraManagerSwitchTo(cameraManager_, 4, 0);
         }
         restartAllowed = 0;
-        unk_10 -= frames;
-        if (unk_10 <= 0 && stateMachine->current == this) {
+        finishDelayFrames -= frames;
+        if (finishDelayFrames <= 0 && stateMachine->current == this) {
             restartAllowed = 1;
             fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);

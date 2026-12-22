@@ -8,7 +8,7 @@
 // EVIDENCE: an OSMutex (OS_InitMutex on the first lock, OS_LockMutex, OS_UnlockMutex) and nothing else; FileSystem's
 //   queue lock (FileSystemLock locks it for a scope). Was Unk_0207a8fc.
 struct Mutex {
-    u32 unk_00[6];  // an OSMutex
+    u32 osMutex[6];  // EVIDENCE: an OSMutex (lock/unlock pass it to OS_InitMutex/OS_LockMutex/OS_UnlockMutex). Was unk_00.
     u8 initialized;  // EVIDENCE: set once OS_InitMutex ran (lock); unlock does nothing while clear. Was unk_18.
 
     Mutex();

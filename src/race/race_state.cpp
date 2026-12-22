@@ -223,7 +223,7 @@ static inline int RAD_TO_IDX(fx32 rad) {
 // ---- RaceState ----
 
 RaceState::RaceState(u32 index_) : GameState(index_, 2) {
-    unk_10 = 100;
+    finishDelayFrames = 100;
     countdownRunning = 1;
     countdownStep = -1;
     lapsLeft = 2;

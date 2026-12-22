@@ -82,7 +82,7 @@ void messageScreenSetLine1(const char* text);
 void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
 void messageScreenSetLine2(const char* text);
-void messageScreenSetTextAlone(u8 textAlone);
+void messageScreenSetTextAlone(u8 textCentered);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/menus/file_name_entry_screen.cpp.

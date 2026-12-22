@@ -68,11 +68,13 @@ WifiBackend::WifiBackend() : Thread(16) { linkUp = 0; }
 
 WifiBackend::~WifiBackend() {}
 
-// Was func_0208a06c.
+// NOTE: empty stub in the ROM; named from its caller (NitroMain calls it once at startup). Was func_0208a06c.
 extern "C" void wifiBackendInit(WifiBackend* self) {}
 
 int WifiBackend::run() { return 0; }
 
+// NOTE: all empty stubs in the ROM (do nothing / return 0); the named ones are named from their callers
+//   (NetworkLink's useWifi branch, see src/network/wifi_backend.h).
 extern "C" {
 void wifiBackendEnd(WifiBackend* self) {}
 void func_0208a060(WifiBackend* self) {}

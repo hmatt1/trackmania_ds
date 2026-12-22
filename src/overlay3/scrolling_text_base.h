@@ -30,8 +30,9 @@ struct ScrollingTextScreen : FrontEndScreen {
     // EVIDENCE: how far the texts have scrolled: updateScreen moves it (faster with up/down), passes it to
     //   textTree->scrollTo and puts it back to 0 after the last text. Was unk_5C.
     fx32 scrollY;
-    // EVIDENCE: the graphics manager's getDisplayMode before enter set mode 4; leave puts it back (-1: none). Was unk_60.
-    s32 prevDisplayMode;
+    // EVIDENCE: the graphics manager's getDisplayMode before enter set mode 4; leave puts it back (-1: none). Was unk_60, then
+    //   prevDisplayMode.
+    s32 savedDisplayMode;
     Ptr<MenuNode> upArrow;  // EVIDENCE: makeMenus' button node 1008 (onArrowUp), if showsArrows. Was unk_64.
     Ptr<MenuNode> downArrow;  // EVIDENCE: the button node 1009 (onArrowDown). Was unk_68.
     RefPtr<Visual2dMap> overlayMap;  // EVIDENCE: the Visual2dMap of overlayBackground() on BG layer 2. Was unk_6C.

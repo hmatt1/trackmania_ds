@@ -27,7 +27,9 @@ struct HudTimerView {
     u8 unk_00[0x28];
     s32 seconds;  // Was unk_28. the race clock's time (Timer::seconds)
     u8 unk_2C[0x20];
-    u8 dashesFlag;  // Was unk_4C. the race clock's dashes flag
+    // HudTimer::dashes: set by hudTimerSetCountDown during the start countdown (and by setDashes for a missing record);
+    //   update shows the 3-2-1 only while it is set. Was unk_4C.
+    u8 dashesFlag;
 };
 
 // EVIDENCE: the start countdown: update shows frame 12, 11, 10 while the race clock (raceHud->raceClock, counting

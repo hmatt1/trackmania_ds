@@ -79,7 +79,9 @@ struct BgControl {
     u16 mosaic : 1;
     u16 colorMode : 1;
     u16 screenBase : 5;
-    u16 extPltt : 1;
+    // EVIDENCE: bit 13, the area-over flag on BG2/BG3 (it selects the extended palette slot only on BG0/BG1); the
+    //   only contexts made are BG2 and BG6 (sub BG2, GraphicsManager). Nothing reads it. Was extPltt.
+    u16 areaOver : 1;
     u16 screenSize : 2;
 };
 

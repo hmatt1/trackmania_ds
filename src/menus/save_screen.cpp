@@ -38,7 +38,9 @@ struct SaveScreen : GameState {
     s32 result;  // the job's result (0 OK, 1 save failed, 2 load failed, 3 corrupt). EVIDENCE. Was unk_28.
     RefPtr<Menu> menu;  // EVIDENCE: the Menu with the job's or error's text. Was unk_2C.
     RefPtr<Layer> layer;  // EVIDENCE: the "savescreen" layer. Was unk_30.
-    u8 savedLayerFlag;  // EVIDENCE: layer 0's unk_2C, cleared by enter and given back by leave. Was unk_34.
+    // EVIDENCE: layer 0's visible at enter (which then hides layers 0 and 1); leave gives it back to both. Was unk_34,
+    //   then savedLayerFlag.
+    u8 savedLayerVisible;
     u8 savedMainOnBottom;  // EVIDENCE: graphicsManager->isMainOnBottom() at enter, set again by leave. Was unk_35.
 
     SaveScreen();
@@ -49,7 +51,7 @@ struct SaveScreen : GameState {
 };
 
 SaveScreen::SaveScreen()
-    : GameState(0x55, -1), nextState(0x98), job(0), nextMode(3), step(1), frames(0), result(0), savedLayerFlag(0),
+    : GameState(0x55, -1), nextState(0x98), job(0), nextMode(3), step(1), frames(0), result(0), savedLayerVisible(0),
       savedMainOnBottom(0) {
 }
 
@@ -62,7 +64,7 @@ void SaveScreen::enter(int prevState) {
     SaveTables* tables = saveTables;
     RefPtr<Layer> layer0 = application->getLayer(0);
     RefPtr<Layer> layer1 = application->getLayer(1);
-    savedLayerFlag = layer0->visible;
+    savedLayerVisible = layer0->visible;
     layer0->visible = 0;
     if (layer1) {
         layer1->visible = 0;
@@ -223,9 +225,9 @@ void SaveScreen::leave(int nextState_) {
     graphicsManager->setMainOnBottom(savedMainOnBottom);
     RefPtr<Layer> layer0 = application->getLayer(0);
     RefPtr<Layer> layer1 = application->getLayer(1);
-    layer0->visible = savedLayerFlag;
+    layer0->visible = savedLayerVisible;
     if (layer1) {
-        layer1->visible = savedLayerFlag;
+        layer1->visible = savedLayerVisible;
     }
 }
 

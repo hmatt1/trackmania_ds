@@ -53,7 +53,7 @@ struct Layer : virtual RefCounted {
     s32 viewportY1;  // EVIDENCE: prmViewPort's bits 8-15 (0). Was unk_18.
     s32 viewportX2;  // EVIDENCE: prmViewPort's bits 16-23 (255). Was unk_1C.
     s32 viewportY2;  // EVIDENCE: prmViewPort's bits 24-31 (191). Was unk_20.
-    s32 sortToggle;  // EVIDENCE: sortVisualsStep alternates even/odd element pairs by bit 0, flipping each call. Was unk_24.
+    s32 sortToggle;  // EVIDENCE: sortVisualsStep's bit 0 picks the half it bubble-passes (clear: first half, set: second half); it flips each call. Was unk_24.
     RefPtr<Camera> camera;  // EVIDENCE: given to GraphicsManager::setupCamera for the projection and view. Was unk_28.
     u8 visible;  // EVIDENCE: gates drawing (GraphicsManager skips layers where it is clear); the save screen saves and restores it. Was unk_2C.
     Layer(const NameId<LayerNames>& name, int a, u32 capacity);
@@ -135,7 +135,7 @@ struct Application : ApplicationBase {
     void seedRandom();
     void newRandomSeeds();
     void showLoadingScreen(BOOL show, int mode, u8 flag);
-    void setLayers(BOOL releaseOld, Layer* layer0_, Layer* layer1_);
+    void setLayers(BOOL checkEmpty, Layer* layer0_, Layer* layer1_);
     void releaseLayers();
 
     RefPtr<Layer> getLayer(s32 idx);

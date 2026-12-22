@@ -70,7 +70,7 @@ BOOL MapCharacters::load(const char* name_) {
         delete file;
         return FALSE;
     }
-    u32 n = characterData->unk_02 * characterData->unk_00;
+    u32 n = characterData->W * characterData->H;
     u32 bytes = n * 2;
     if (bytes & 3) {
         n++;
@@ -82,7 +82,7 @@ BOOL MapCharacters::load(const char* name_) {
     charSlots[1] = new u16[n];
     charCount = n;
     int bpc;
-    switch (characterData->unk_04) {
+    switch (characterData->pixelFmt) {
     case 3:
         bpc = 0x20;
         break;
@@ -100,7 +100,7 @@ BOOL MapCharacters::load(const char* name_) {
     if (characterData != 0) {
         unk_11 = 1;
         NNS_G2dGetUnpackedCharacterPosInfo(fileData, &posInfo);
-        DC_FlushRange(characterData->unk_14, characterData->unk_02 * characterData->unk_00 * charBytes);
+        DC_FlushRange(characterData->pRawData, characterData->W * characterData->H * charBytes);
         return TRUE;
     }
     return FALSE;
@@ -123,7 +123,7 @@ BOOL MapCharacters::loadFromMemory(void* data) {
     charSlots[1][0] = 0;
     charCount = 0x400;
     int bpc;
-    switch (characterData->unk_04) {
+    switch (characterData->pixelFmt) {
     case 3:
         bpc = 0x20;
         break;
