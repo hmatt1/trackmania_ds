@@ -3,7 +3,7 @@
 // of the inline functions (ARM).
 //
 // The language select screen: LanguageSelectScreen (index 7), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). language is the language chosen, as the screen's index (0 English, 1 French, 2 German,
+// (src/overlay3/front_end_screen.h). language is the language chosen, as the screen's index (0 English, 1 French, 2 German,
 // 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
 // (Profile::language) or else the texts' (currentLanguageIndex). vf8 adds the buttons (makeButton, kind 0x84) at the
 // places in DTCM (the US region's three, the others' five), vf7 follows the selected one, shows its language's top
@@ -19,7 +19,7 @@
 #include "menus/text_table.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

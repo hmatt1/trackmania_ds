@@ -1,7 +1,7 @@
 // 0x020cf7e8..0x020d0ac0 (.text), 0x020e4ef4..0x020e50b0 (.data): one translation unit, ARM code then Thumb code.
 //
 // ShopBlockListScreen, the screen with "ShopMenuTitle" (vf27, an inline function of its base): derived from overlay 3's
-// ShopListScreen (src/overlay3/front_end_menu_item.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
+// ShopListScreen (src/overlay3/front_end_screen.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
 // (src/core/state_machine_states.cpp). It shows a model of the item at index blockId of record environment (vf22): its file is
 // "Tracks/<getEnvironmentShortNameOf(environment)>/<blockModelNames[blockId]>", where blockModelNames maps numbers to names read from the script
 // "screens/<...>/TrackPieceLayout" (the "TopFolder" table and the tables it names, readLayoutFolder). updateBlockModel
@@ -32,7 +32,7 @@
 #include "brightness_fade.h"
 
 #include <nitro/code32.h>
-#include "overlay3/front_end_menu_item.h"
+#include "overlay3/front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

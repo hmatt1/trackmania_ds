@@ -1,7 +1,7 @@
 // Overlay 2, 0x0210f0e8..0x0210f770 (.text), 0x0212d254..0x0212d264 (.data): one translation unit, all ARM code.
 //
 // TriggerMarker (vtable 0x0212d254): the base of the box trigger's marker (src/collision/challenge_finish_box_part.cpp derives
-// ChallengeFinishBoxPart from it; src/overlay2/ov002_track_object_handlers_data.cpp holds one). Its constructor makes a model (model, a Visual3d with
+// ChallengeFinishBoxPart from it; src/overlay2/ov002_track_object_setup.cpp holds one). Its constructor makes a model (model, a Visual3d with
 // the id it is given), places it with a matrix (place: the rows normalized) and puts it in the first layer; the
 // destructor takes it out. updateVisible shows it as the trigger's (trigger) flag bit 2 says. The functions come in
 // the reverse of their order here.

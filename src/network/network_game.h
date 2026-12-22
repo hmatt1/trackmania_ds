@@ -42,7 +42,7 @@ struct NetworkPlayerName {
 };
 
 // EVIDENCE: the network game's settings, which the host sends to the other players as message 2 (sendSettings;
-//   HostSettingsWaitScreen (src/overlay3/single_card_wait_host.cpp) copies a received one here). NetworkGameSetupScreen (screen 0x37) fills
+//   HostSettingsWaitScreen (src/overlay3/host_settings_wait.cpp) copies a received one here). NetworkGameSetupScreen (screen 0x37) fills
 //   it from its "HotseatGameModePrefix", "HotseatTimeLimitPrefix"/"NetPoints", "HotseatEnvironmentPrefix",
 //   difficulty and "HotseatOrderPrefix" choices; setupRace and NetworkRace::enter read it. Was Unk_020f3618_8DC.
 struct NetworkGameSettings {

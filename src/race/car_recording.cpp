@@ -30,9 +30,9 @@ extern u32 recordingBufferSize;
 // REVISIT: src/race/race_state.cpp has more of the class; there is no header for it.
 struct RaceTrack {
     u8 unk_0000[0x2498];
-    u8 checkpointCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_2498.
+    u8 checkpointCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_2498.
     u8 unk_2499[0x24ac - 0x2499];
-    u32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
+    u32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
 };
 extern RaceTrack* raceTrack;
 

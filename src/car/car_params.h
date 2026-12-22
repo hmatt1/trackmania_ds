@@ -35,7 +35,7 @@ enum SurfaceType {
     SURFACE_SPEED_BOOST,
     SURFACE_SPEED_TRAP,
     SURFACE_LOOP_DE_LOOP,
-    // EVIDENCE: overlay 2's unused names table (src/overlay2/ov002_track_scene_manager_data.cpp, s_surfaceNames: "Tarmac"
+    // EVIDENCE: overlay 2's unused names table (src/overlay2/ov002_track_scene.cpp, s_surfaceNames: "Tarmac"
     //   .. "LoopDeLoop" as 0..9 above, then "HalfLoop", "Stone"); CarPhysics::updateSurface treats 10 as a loop
     //   (onHalfLoop); VehicleConfig has 12 surfaceParams. No code tests 11.
     SURFACE_HALF_LOOP,

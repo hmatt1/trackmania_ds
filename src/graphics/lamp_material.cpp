@@ -38,11 +38,11 @@ struct ResShpView {
 };
 
 // What drawingShader points to (src/graphics/visual3d_context.cpp sets it while a model is drawn): a byte per light kind at +4.
-// EVIDENCE: a partial view of overlay 2's VisualShader (src/overlay2/ov002_track_scene_manager_data.cpp): the Visual3d's shader the 3D
+// EVIDENCE: a partial view of overlay 2's VisualShader (src/overlay2/ov002_track_scene.cpp): the Visual3d's shader the 3D
 //   context sets while it draws the model (drawVisual3dContext, src/graphics/visual3d_context.cpp). Was Unk_027e0b40.
 struct VisualShader {
     u8 unk_00[4];
-    s8 lampAlpha[3];  // See src/overlay2/ov002_track_scene_manager_data.cpp (VisualShader lampAlpha0..2). Was unk_04.
+    s8 lampAlpha[3];  // See src/overlay2/ov002_track_scene.cpp (VisualShader lampAlpha0..2). Was unk_04.
 };
 
 extern "C" {

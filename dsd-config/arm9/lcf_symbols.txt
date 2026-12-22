@@ -114,10 +114,10 @@ replace pad_input_dtcm.o(.bss) -> pad_input.o(.dtcm.bss) in .dtcm
 replace player_car_list_dtcm.o(.bss) -> player_car_list.o(.dtcm.bss) in .dtcm
 replace world_sounds_dtcm.o(.bss) -> world_sounds.o(.dtcm.bss) in .dtcm
 replace pad_touch_input_dtcm.o(.bss) -> pad_touch_input.o(.dtcm.bss) in .dtcm
-replace ov002_car_audio_dtcm.o(.bss) -> ov002_car_audio.o(.dtcm.bss) in .dtcm
-replace ov002_track_object_handlers_data_dtcm.o(.bss) -> ov002_track_object_handlers_data.o(.dtcm.bss) in .dtcm
+replace ov002_camera_manager_dtcm.o(.bss) -> ov002_camera_manager.o(.dtcm.bss) in .dtcm
+replace ov002_track_object_setup_dtcm.o(.bss) -> ov002_track_object_setup.o(.dtcm.bss) in .dtcm
 replace ov002_player_manager_dtcm.o(.bss) -> ov002_player_manager.o(.dtcm.bss) in .dtcm
-replace ov002_track_scene_manager_data_dtcm.o(.bss) -> ov002_track_scene_manager_data.o(.dtcm.bss) in .dtcm
+replace ov002_track_scene_dtcm.o(.bss) -> ov002_track_scene.o(.dtcm.bss) in .dtcm
 replace language_select_dtcm.o(.bss) -> language_select.o(.dtcm.bss) in .dtcm
 replace background_crossfader_dtcm.o(.bss) -> background_crossfader.o(.dtcm.bss) in .dtcm
 replace menu_state_dtcm.o(.bss) -> menu_state.o(.dtcm.bss) in .dtcm

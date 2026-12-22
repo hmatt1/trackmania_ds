@@ -19,7 +19,7 @@
 
 // A vector times k, field by field into a default-constructed result.
 // REVISIT: not FxVec3::operator*(fx32) (built by the constructor, which src/race/spring_camera.cpp, src/race/chase1_camera.cpp,
-// src/race/chase2_camera.cpp, src/race/pull_back_camera.cpp and src/overlay2/ov002_sound_source_handler.cpp need): that one changes update's code. A
+// src/race/chase2_camera.cpp, src/race/pull_back_camera.cpp and src/overlay2/ov002_car_mounted_camera.cpp need): that one changes update's code. A
 // free operator*(FxVec3, fx32) beside the member is ambiguous, so it has a name here; what the original wrote
 // (a scale written out, another member) is not known.
 static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
@@ -51,13 +51,13 @@ struct PlayerCarList {
 // trackScene (an overlay 2 object in DTCM); only the matrix is read here.
 struct TrackScene {
     u8 unk_00[0xc4];
-    MtxFx43 startMatrix;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_C4.
+    MtxFx43 startMatrix;  // See src/overlay2/ov002_track_scene.cpp. Was unk_C4.
 };
 
 // The race object raceTrack; only unk_24AC is read here.
 struct RaceTrack {
     u8 unk_0000[0x24ac];
-    s32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
+    s32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
 };
 
 struct TriggerList;

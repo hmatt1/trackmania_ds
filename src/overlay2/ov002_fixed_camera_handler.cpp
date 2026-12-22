@@ -1,102 +1,45 @@
-// Overlay 2, 0x021236e0..0x021239c8 (.text): one translation unit, all ARM code.
+// Overlay 2, 0x021239c8..0x02123a88 (.text), 0x0212dcb8..0x0212dcd0 (.data): one translation unit, all ARM code.
 //
-// Particle simulation update (called from ParticleManager::particleManagerUpdate).
+// FixedCameraHandler ("FixedCamera" handler): reads optional "FOV" property (default 65.0) and registers a fixed
+// camera with cameraManager (cameraManagerAddFixedCamera).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
-#include <nitro/fx/fx_cp.h>
 
-#include "ref_counted.h"
-#include "fx_vec3.h"
+#include "name_table.h"
+#include "lua_ref.h"
 
 #include <nitro/code32.h>
 
+struct TrackObjectHandler {
+    u8 unk_04;
+    TrackObjectHandler() : unk_04(1) {}
+    virtual ~TrackObjectHandler() {}
+    // NOTE: returns 0 (FALSE) on success and nonzero on failure: every override returns FALSE after making its
+    //   object; CameraTriggerHandler::create returns TRUE only when it made no trigger (src/collision/camera_trigger_handler.cpp).
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table) = 0;
+};
+
+// EVIDENCE: overlay 2 registers it as the handler of the track's "FixedCamera" objects (src/overlay2/ov002_track_object_setup.cpp:408);
+//   create reads "FOV" (65.0 by default) and adds the object's name and position to cameraManager's fixed cameras.
+//   Was Unk_ov002_021239c8.
+struct FixedCameraHandler : TrackObjectHandler {
+    virtual ~FixedCameraHandler() {}
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
+};
+
 extern "C" {
-extern fx32 frameTime;
+extern void* cameraManager;
+void cameraManagerAddFixedCamera(void* self, const NameId<CameraNames>& name, const VecFx32* pos, fx32 fov);
 }
 
-// EVIDENCE: a view of Particle (src/graphics/visual_particle.h; polyid at 0x21). Was Unk_ov002_021236e0_Vis.
-struct ParticleView {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk_06[10];
-    s16 angle;
-    u8 unk_12[2];
-    u8 active;
-    u8 unk_15[11];
-    u8 alpha;
-    u8 polyid;  // See src/graphics/visual_particle.h (Particle). Was unk_21.
-};
-
-// EVIDENCE: one particle's physics (pos, vel, acc, angVel, age), physics[i] with particles[i]. Was Unk_ov002_021236e0_Phys.
-struct ParticlePhysics {
-    FxVec3 pos;
-    FxVec3 vel;
-    FxVec3 acc;
-    s16 angVel;
-    u8 unk_26[2];
-    u8 flags;
-    u8 unk_29[3];
-    s32 age;
-};
-
-// EVIDENCE: a view of a ParticleSystem (particles, their count, physics). Was Unk_ov002_021236e0_Sim.
-struct ParticleSystemView : virtual RefCounted {
-    ParticleView* particles;  // EVIDENCE: ParticleSystem::particles' data (src/graphics/visual_particle.h; Vis is its Particle): the loop places and fades them. Was unk_04.
-    u32 particleCount;  // EVIDENCE: that vector's size, the loop's count. Was unk_08.
-    u32 unk_0C;
-    u32 unk_10;
-    ParticlePhysics* physics;  // EVIDENCE: a second vector's data, one per particle (physics[i] with particles[i]): position, velocity, acceleration, spin, age. Was unk_14.
-    u32 unk_18;
-    u32 unk_1C;
-    fx32 cameraDivX;  // EVIDENCE: particleSimUpdate divides the camera's x by it (0: 0) for the origin the particles are placed from. Was unk_20.
-    fx32 cameraDivY;  // EVIDENCE: as cameraDivX for y. Was unk_24.
-    fx32 cameraDivZ;  // EVIDENCE: as cameraDivX for z. Was unk_28.
-};
-
-// EVIDENCE: one step of the particles' physics (gravity, velocity, position, spin) and their place relative
-//   to the camera (its position divided by cameraDivX/Y/Z), shown within 7.5 of it; the ones that have fallen fade.
-//   Was func_ov002_021236e0.
-extern "C" void particleSimUpdate(ParticleSystemView* sim, const VecFx32* camPos) {
-    fx32 cx = camPos->x;
-    fx32 cy = camPos->y;
-    fx32 cz = camPos->z;
-
-    FxVec3 origin;
-    origin.x = (sim->cameraDivX != 0) ? FX_Div(cx, sim->cameraDivX) : 0;
-    origin.y = (sim->cameraDivY != 0) ? FX_Div(cy, sim->cameraDivY) : 0;
-    origin.z = (sim->cameraDivZ != 0) ? FX_Div(cz, sim->cameraDivZ) : 0;
-
-    for (u32 i = 0; i < sim->particleCount; i++) {
-        ParticlePhysics& phys = sim->physics[i];
-        ParticleView& vis = sim->particles[i];
-        fx32 prevY = phys.pos.y;
-        if (vis.active != 0 && (phys.flags & 1)) {
-            phys.acc.y += -4095;
-            phys.vel += phys.acc * frameTime;
-            phys.pos += phys.vel * frameTime;
-            if (prevY > phys.pos.y) {
-                phys.flags |= 2;
-            }
-            vis.angle += phys.angVel;
-        }
-        phys.acc.x = 0;
-        phys.acc.y = 0;
-        phys.acc.z = 0;
-
-        FxVec3 rel = phys.pos - origin;
-        vis.active = (vis.alpha > 1 && rel.x <= 0x7800 && rel.x >= -0x77ff && rel.y <= 0x7800 && rel.y >= -0x77ff &&
-                      rel.z <= 0x7800 && rel.z >= -0x77ff);
-        if (vis.active != 0) {
-            vis.x = (s16)rel.x;
-            vis.y = (s16)rel.y;
-            vis.z = (s16)rel.z;
-            if ((phys.flags & 2) && vis.alpha >= 2) {
-                if (phys.age % 4 == 0) {
-                    vis.alpha--;
-                }
-            }
-            phys.age++;
-        }
+BOOL FixedCameraHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY,
+                             const VecFx32* axisZ, LuaRef* table) {
+    fx32 fov = FX32_CONST(65.0);
+    if (table->has("FOV")) {
+        fov = table->getNumber("FOV");
     }
+    cameraManagerAddFixedCamera(cameraManager, NameId<CameraNames>(name), pos, fov);
+    return FALSE;
 }

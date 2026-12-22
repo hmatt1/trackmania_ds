@@ -1,7 +1,7 @@
 // Overlay 3, 0x02119e44..0x0211a4b4 (.text), 0x02125f50..0x02126040 (.data): one translation unit, all ARM code.
 //
 // The shop's "not enough coins" screen: ShopInsufficientFundsScreen (index 0x7a), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). The shop's lists (src/overlay3/shop_lists_base.cpp) lead to it for a thing dearer than the
+// (src/overlay3/front_end_screen.h). The shop's lists (src/overlay3/shop_lists_base.cpp) lead to it for a thing dearer than the
 // coins. vf8 shows the environment's title, the list's text (the list is screen unk_10) and "ShopInsufficentFunds",
 // and two buttons (makeAButton 0x17, makeBButton 0x19); vf7 goes back to the list on either (keys 1000, 1001).
 // As the purchase confirmation (src/overlay3/shop_purchase_confirm.cpp), vf3 sets from3dShopList when entered from one of the lists
@@ -21,7 +21,7 @@
 #include "state_machine.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 // The lists 0x81..0x83 (overlay 3's 0x02118bf0, 0x02118df8, 0x02119000): their base's updateSkinView (shows the
 // skin asked for and turns the camera) is the one function of it this unit calls.
 #include "shop_skin_viewer.h"

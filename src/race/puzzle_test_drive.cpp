@@ -25,7 +25,7 @@
 // Overlay 2's object at raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x24a4];
-    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
 };
 
 // src/race/recording_manager.cpp.
@@ -102,7 +102,7 @@ void PuzzleTestDrive::restart(BOOL toStart) {
     RaceState::restart(toStart);
 }
 
-// EVIDENCE: see EditorTestDrive::startTestDrive (src/overlay2/ov002_puzzle_test_drive.cpp); also clears this class's flags. Was
+// EVIDENCE: see EditorTestDrive::startTestDrive (src/overlay2/ov002_editor_test_drive.cpp); also clears this class's flags. Was
 //   vf13.
 void PuzzleTestDrive::startTestDrive() {
     finishDelayFrames = 100;

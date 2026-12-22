@@ -57,9 +57,9 @@ struct RecordingManager {
 // The race object raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
+    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_58.
     u8 unk_005C[0x24ac - 0x5c];
-    s32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
+    s32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
 };
 
 // Overlay 2's object carAudio (0x318 bytes, made on first use).

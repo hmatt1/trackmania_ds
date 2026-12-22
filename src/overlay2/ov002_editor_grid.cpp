@@ -82,8 +82,8 @@ struct TrackPieceShape {
 struct TrackPieceInfo {
     s32 id;
     s32 shapeId;
-    u8 cost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_08.
-    u8 envCost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_09.
+    u8 cost;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_08.
+    u8 envCost;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_09.
 };
 
 struct TrackPieceCatalog {
@@ -265,7 +265,7 @@ TrackPiece* editorGridFindUndoPiece(EditorGrid* self, EditorUndoEntry* entry);
 extern "C" void finishLinePartInit() {}  // Was func_ov002_021267d0.
 
 // EVIDENCE: the finish line trigger's testPoint (was vf6) calls it when a point comes inside its plane square (the slot that is
-//   CameraTriggerPart::onEnter in gaTrigger; src/overlay2/ov002_track_editor.cpp's FinishLineTrigger); it reports the finish
+//   CameraTriggerPart::onEnter in gaTrigger; src/overlay2/ov002_race_track.cpp's FinishLineTrigger); it reports the finish
 //   line to raceTrackOnFinishLine. Was func_ov002_021267b4.
 extern "C" void finishLinePartOnEnter() {
     raceTrackOnFinishLine(raceTrack, 1);

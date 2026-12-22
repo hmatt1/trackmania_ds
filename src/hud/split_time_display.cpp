@@ -52,12 +52,12 @@ struct SplitTimeDisplay {
     s32 unk_44;  // when not 0, setting the time or the frames does not redraw
     s32 unk_48;
     s32 palette;         // EVIDENCE: redraw gives it to every sprite's paletteOffset. Was unk_4C.
-    u8 countDownOnReset;  // EVIDENCE: createSprites' countDown_; reset sets countingDown from it (HudTimer::dashes' place, but nothing here draws dashes). Was unk_50.
+    u8 countDownOnReset;  // EVIDENCE: createSprites' countDown; reset sets countingDown from it (HudTimer::dashes' place, but nothing here draws dashes). Was unk_50.
     s32 resetTime;       // EVIDENCE: the time reset puts back (createSprites' last argument). Was unk_54.
 
     SplitTimeDisplay();
     ~SplitTimeDisplay();
-    void createSprites(const FxVec2& pos, int screen, int unused, u8 countDown_, int resetTime_, u8 unused2);  // EVIDENCE: makes the nine sprites at
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 countDown, int resetTime_, u8 unused2);  // EVIDENCE: makes the nine sprites at
                                                                                //   pos (RaceHud::load). Was func_020ce538.
                                                                                //   unused and unused2 (HudTimer's smallFont) are not read.
     void removeSprites();       // EVIDENCE: takes them out of currentLayer (RaceHud::unload). Was func_020ce434.
@@ -98,7 +98,7 @@ SplitTimeDisplay::~SplitTimeDisplay() {
     }
 }
 
-void SplitTimeDisplay::createSprites(const FxVec2& pos, int screen, int unused, u8 countDown_, int resetTime_, u8 unused2) {
+void SplitTimeDisplay::createSprites(const FxVec2& pos, int screen, int unused, u8 countDown, int resetTime_, u8 unused2) {
     int flag = screen ? 1 : 0;
     RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
@@ -128,7 +128,7 @@ void SplitTimeDisplay::createSprites(const FxVec2& pos, int screen, int unused, 
     currentLayer = layer;
     shown = 1;
     unk_41 = 0;
-    countDownOnReset = countDown_;
+    countDownOnReset = countDown;
     resetTime = resetTime_;
 }
 

@@ -39,7 +39,7 @@ src/overlay3/environment_select.o:
     .data       start:0x021221d8 end:0x02122688
     .bss        start:0x02126de0 end:0x02126de8
 
-src/overlay3/records_screens.o:
+src/overlay3/challenge_select.o:
     complete
     .text       start:0x021013f8 end:0x021037c0
     .init       start:0x02121918 end:0x02121958
@@ -77,7 +77,7 @@ src/overlay3/network_error.o:
     .text       start:0x02104d2c end:0x02104fa8
     .data       start:0x021234c0 end:0x02123588
 
-src/overlay3/single_card_play.o:
+src/overlay3/multi_card_play_menu.o:
     complete
     .text       start:0x02104fa8 end:0x02105194
     .data       start:0x02123588 end:0x02123690
@@ -99,7 +99,7 @@ src/overlay3/send_track_send.o:
     .data       start:0x021238a0 end:0x02123984
     .bss        start:0x02126e0c end:0x02126e10
 
-src/overlay3/single_card_wait_host.o:
+src/overlay3/host_settings_wait.o:
     complete
     .text       start:0x02109098 end:0x02109380
     .rodata     start:0x02121800 end:0x02121808
@@ -144,7 +144,7 @@ src/overlay3/credits.o:
     .text       start:0x0210abf0 end:0x0210afb4
     .data       start:0x02123fd8 end:0x02124100
 
-src/overlay3/credits_base.o:
+src/overlay3/scrolling_text_base.o:
     complete
     .text       start:0x0210afb4 end:0x0210c0b0
     .data       start:0x02124100 end:0x02124170
@@ -229,7 +229,7 @@ src/overlay3/background_crossfader.o:
     .text       start:0x02115570 end:0x02115fec
     .data       start:0x02124dd8 end:0x02124de8
 
-src/overlay3/hotseat_game_setup.o:
+src/overlay3/network_game_setup.o:
     complete
     .text       start:0x02115fec end:0x02117010
     .rodata     start:0x021218bc end:0x021218d0
@@ -286,7 +286,7 @@ src/overlay3/shop_insufficient_funds.o:
     .text       start:0x02119e44 end:0x0211a4b4
     .data       start:0x02125f50 end:0x02126040
 
-src/overlay3/hotseat_game_setup_2.o:
+src/overlay3/hotseat_game_setup.o:
     complete
     .text       start:0x0211a4b4 end:0x0211b4c4
     .rodata     start:0x021218d4 end:0x021218e8

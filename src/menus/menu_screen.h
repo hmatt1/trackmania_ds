@@ -143,7 +143,7 @@ struct MenuScreen : GameState {
 #ifndef UNK_020BB914_OWN
     // The fields from here are named in the full layout (src/menus/menu_screen.cpp, UNK_020BB914_OWN_FIELDS).
     // NOTE: u32 in this view, Ptr<MenuNode> in the full layout (as in FrontEndMenuScreen, overlay 3\'s separate
-    //   class with the same roles, src/overlay3/front_end_menu_item.h, whose selected is an s32 where this one is a u32).
+    //   class with the same roles, src/overlay3/front_end_screen.h, whose selected is an s32 where this one is a u32).
     u32 upArrow;  // See src/menus/menu_screen.cpp. Was unk_1C.
     u32 downArrow;  // See src/menus/menu_screen.cpp. Was unk_20.
     MenuNode* aButton;  // See src/menus/menu_screen.cpp; the race result screens hide it (0x0208c4d8). Was unk_24.

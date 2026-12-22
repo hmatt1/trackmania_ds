@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The display options menu: DisplayOptionsScreen (index 11), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). Four choice nodes: the camera of each environment (stadiumCameraChoice, desertCameraChoice,
+// (src/overlay3/front_end_screen.h). Four choice nodes: the camera of each environment (stadiumCameraChoice, desertCameraChoice,
 // rallyCameraChoice; "CameraTypeChase1"/"CameraTypeBumper"/"CameraTypeChase2") and the opponents' names (opponentNamesChoice,
 // "OpponentNamesOn"/"OpponentNamesOff"). vf3 shows the player's profile (cameras[0..2], showOpponentNames); vf7 goes back to
 // the options (6) on 1000 (keeping the choices: confirmed) or 1001; vf5 then writes them to the profile
@@ -18,7 +18,7 @@
 #include "save_tables.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

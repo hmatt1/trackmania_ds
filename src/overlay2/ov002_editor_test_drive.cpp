@@ -39,11 +39,11 @@ struct TrackInfoView {
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfoView trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
+    TrackInfoView trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
     u8 unk_0006[0x24a9 - 0x6];
-    u8 multilap;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A9.
+    u8 multilap;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A9.
     u8 unk_24AA[2];
-    s32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
+    s32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
 };
 
 // Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/race/puzzle_test_drive.cpp has it.
@@ -59,7 +59,7 @@ struct CarRumble {
 };
 
 // What TrackPieceView::model points to (src/editor/track_editor.cpp); only what this file writes.
-// REVISIT: shader is a VisualShader (src/overlay2/ov002_track_scene_manager_data.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.
+// REVISIT: shader is a VisualShader (src/overlay2/ov002_track_scene.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.
 // EVIDENCE: a partial view of Visual3d (src/graphics/visual3d.h). Was Unk_0209d25c_94.
 struct Visual3dView : virtual RefCounted {
     u8 unk_04[0x14];

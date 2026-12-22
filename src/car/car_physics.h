@@ -16,7 +16,7 @@
 // "SURFACE_Count") is the same list from -1: what updateSurface does on 4, 7, 8 and 9 matches Rumble (the Rumble
 // Pak), SpeedBoost (torqueScale = speedBoostTorque), SpeedTrap (speedTrapTorque) and LoopDeLoop (gravity toward the
 // track). 10 (onHalfLoop) behaves like 9 but has no name in this table (it is where "SURFACE_Count" falls); overlay 2's
-// unused names table (src/overlay2/ov002_track_scene_manager_data.cpp, s_surfaceNames) has the same list from 0 and
+// unused names table (src/overlay2/ov002_track_scene.cpp, s_surfaceNames) has the same list from 0 and
 // names 10 "HalfLoop" and 11 "Stone".
 #ifndef UNK_020A58AC_H
 #define UNK_020A58AC_H
@@ -151,7 +151,7 @@ struct PlayerCarView {
 };
 
 // Overlay 2's object at gearbox (its destructor 0x02112ef8): the fields main uses. The class and the evidence for
-// its names are in src/overlay2/ov002_network_player.cpp. Was Unk_020a58ac_308.
+// its names are in src/overlay2/ov002_gearbox.cpp. Was Unk_020a58ac_308.
 struct Gearbox {
     u8 unk_00[0x10];
     u8 automatic;  // set: overlay 2's player does not call gearboxSetGear
@@ -401,7 +401,7 @@ struct CarPhysics {
     //   Session 20261217-131449 (StadiumB3's loop): LocalPlayer::update turns the loop camera on by it at f12382.
     u8 onLoopDeLoop;
     // EVIDENCE: a wheel on surface 10, SURFACE_HALF_LOOP ("HalfLoop" at index 10 of overlay 2's s_surfaceNames,
-    //   src/overlay2/ov002_track_scene_manager_data.cpp) (updateSurface; loop-like: gravity toward the track, the speed cap and the loop ray as onLoopDeLoop, but not the loop camera; no
+    //   src/overlay2/ov002_track_scene.cpp) (updateSurface; loop-like: gravity toward the track, the speed cap and the loop ray as onLoopDeLoop, but not the loop camera; no
     //   name in the SURFACE_ table; halfLoopFrames counts its frames). No session reached it. Was unk_36B, then onSurface10.
     u8 onHalfLoop;
     u8 atBounds;  // EVIDENCE: set when steerAndMove clamps the position to the track's bounds. Was unk_36C.

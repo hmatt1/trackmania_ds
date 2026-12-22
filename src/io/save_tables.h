@@ -371,7 +371,7 @@ struct Profile : SaveTable {
     u8 mainOnTop;
     // EVIDENCE: DisplayOptionsScreen's "StadiumCamera", "DesertCamera", "RallyCamera" (0 "CameraTypeChase1", 1
     //   "CameraTypeBumper", 2 "CameraTypeChase2"), by environment; the race's camera switch stores its choice here
-    //   (profileSetCamera, src/overlay2/ov002_car_audio.cpp). Was unk_14.
+    //   (profileSetCamera, src/overlay2/ov002_camera_manager.cpp). Was unk_14.
     s32 cameras[3];
     u8 unk_20;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[0].
     u8 unk_21;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[1].

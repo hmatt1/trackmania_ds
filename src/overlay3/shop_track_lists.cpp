@@ -2,7 +2,7 @@
 // copies of the inline vf27 (ARM).
 //
 // The shop's track lists: three classes derived from the shop lists' base ShopListScreen
-// (src/overlay3/front_end_menu_item.h), one per environment, which 0x02042b70 creates (src/core/state_machine_states.cpp):
+// (src/overlay3/front_end_screen.h), one per environment, which 0x02042b70 creates (src/core/state_machine_states.cpp):
 // ShopTracksStadiumScreen (index 0x84, environment 0), ShopTracksDesertScreen (0x85, 1) and ShopTracksRallyScreen (0x86, 2).
 // vf25 adds the environment's tracks (progression's tracks whose environment is the list's, the base's vf28 of kind
 // 0) and goes back to the shop's environment menu (0x7d); vf27 is the title "ShopTracksButton". onLButton makes the next
@@ -17,7 +17,7 @@
 #include "save_tables.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

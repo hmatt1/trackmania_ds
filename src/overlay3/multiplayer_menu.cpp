@@ -2,7 +2,7 @@
 // copies of vf10 and vf11 (ARM).
 //
 // MultiplayerMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x34), derived from
-// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the multiplayer menu. Its vf25 makes four items ("ButtonHotseat"
+// FrontEndMenuScreen (src/overlay3/front_end_screen.h): the multiplayer menu. Its vf25 makes four items ("ButtonHotseat"
 // leading to 0x39, "ButtonMultiCardPlay" 0x36, "ButtonSingleCardPlay" 0x35, "ButtonShare" 0x38; the third with its
 // unk_30..unk_38 set), four shown, the first at y 7, step 26, back to screen 5 (the main menu); its vf23 writes 3 to
 // the menu state, and for the third item 3 to screen 0x35's lobbyMode; its vf8 adds the title "MultiplayerTitle". Like
@@ -19,7 +19,7 @@
 #include "state_machine.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

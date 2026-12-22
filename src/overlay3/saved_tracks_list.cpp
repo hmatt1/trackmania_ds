@@ -2,7 +2,7 @@
 // 0x02121c48..0x02121c4c (.ctor), 0x02126ea0..0x02126f00 (.bss; the last 0x18 bytes are the section's alignment):
 // one translation unit, Thumb code.
 //
-// FrontEndSavedTrackScreen (src/overlay3/front_end_menu_item.h), the list of the saved tracks that the load challenge screen
+// FrontEndSavedTrackScreen (src/overlay3/front_end_screen.h), the list of the saved tracks that the load challenge screen
 // (src/menus/load_challenge_screen.cpp) and the share host menu (src/overlay3/share_host_menu.cpp) derive from: the twin of the main
 // module's SavedTrackScreen (src/menus/saved_track_screen.cpp). vf25 adds an item per record of savedTracks (addEntry; with
 // validatedOnly only those whose isValidated is true; not the environments envFilter leaves out) and sorts them by name, by
@@ -24,7 +24,7 @@
 #include "race_setup.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
@@ -128,7 +128,7 @@ void FrontEndSavedTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMen
 }
 
 // The menu results FrontEndMenuScreen::updateScreen does not handle: the sort (0x1f4) and filter (0x1f6) buttons; the
-// rest (-1 among them) do nothing. Was onButton (see src/overlay3/front_end_menu_item.h).
+// rest (-1 among them) do nothing. Was onButton (see src/overlay3/front_end_screen.h).
 void FrontEndSavedTrackScreen::onOtherResult(s32 result) {
     switch (result) {
     case 0x1f4:

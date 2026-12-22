@@ -79,7 +79,7 @@ struct CarRumble {
 // EVIDENCE: a view of CarMountedCamera: cameraManagerGetCamera(.., 3) gives kind 3 (src/race/camera_controller.h), its loopMode in CarMountedCamera's own fields (0x68..0x88). Was Unk_01fff43c_Item.
 struct CarMountedCameraView {
     u8 unk_00[0x84];
-    u8 loopMode;  // See src/overlay2/ov002_sound_source_handler.cpp. Was unk_84.
+    u8 loopMode;  // See src/overlay2/ov002_car_mounted_camera.cpp. Was unk_84.
 };
 struct CameraManager;
 

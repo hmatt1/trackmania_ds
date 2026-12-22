@@ -18,7 +18,7 @@ struct NetworkLink {
     // EVIDENCE: set: the second backend (wifiBackend), a Wi-Fi one: the network error screen then
     //   shows "NetErrorOkWifi" (else "NetErrorOk"), the link icon is the Wi-Fi one (11/15, makeLinkIcon) and
     //   NetworkBarrier waits 0x78 frames instead of 0x3c. NOTE: the decompiled code only ever stores 0 (the lobby,
-    //   ReceiveTrackScreen, src/overlay3/single_card_play.cpp); never changed in the R4 sessions (20261217-180351..182354; their write history keeps value changes only), every
+    //   ReceiveTrackScreen, src/overlay3/multi_card_play_menu.cpp); never changed in the R4 sessions (20261217-180351..182354; their write history keeps value changes only), every
     //   call went to wirelessLayer. Was unk_00.
     u8 useWifi;
     u32 answeredMask;  // Was unk_04. EVIDENCE: bitmask of players whose message came; read with expectedMask at network_link.cpp:47: !(bit & answeredMask) && (bit & expectedMask).

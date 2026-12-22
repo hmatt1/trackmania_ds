@@ -34,9 +34,9 @@
 // EVIDENCE: a view of TrackPieceInfo (overlay 2's 0x02126ee4 gives it; offsets as TrackPieceInfo's). Was Unk_02126ee4_Entry.
 struct TrackPieceInfoView {
     u8 unk_00[0xc];
-    VecFx32 groundOffset;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
-    VecFx32 raisedOffset;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
-    VecFx32 direction;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo directionX..Z). Was unk_24.
+    VecFx32 groundOffset;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
+    VecFx32 raisedOffset;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
+    VecFx32 direction;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo directionX..Z). Was unk_24.
 };
 
 // EVIDENCE: overlay 2's TrackPiece (src/overlay2/ov002_track_editor_pieces.cpp), as far as this file reads it: raceTrack's pieces,
@@ -55,33 +55,33 @@ struct RaceState;
 
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
+    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
     u8 unk_005C[4];
-    TrackPiece* pieces[(0x2498 - 0x60) / 4];  // See src/overlay2/ov002_track_editor.cpp. Was unk_0060.
-    u8 checkpointCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_2498.
+    TrackPiece* pieces[(0x2498 - 0x60) / 4];  // See src/overlay2/ov002_race_track.cpp. Was unk_0060.
+    u8 checkpointCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_2498.
     u8 unk_2499[7];
     u8 pauseAllowed;
     u8 unk_24A1[3];
-    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
     u8 unk_24A8[4];
-    s32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
+    s32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
 };
 
 // EVIDENCE: a view of a Trigger (what triggerListFind returns). Was Unk_ov002_0211015c_Obj.
 struct TriggerView {
     u8 unk_00[0xf8];
-    // EVIDENCE: a "cp%d" CheckpointTrigger's part.armed (part at 0xf4, src/overlay2/ov002_track_editor.cpp; armed at its 4):
+    // EVIDENCE: a "cp%d" CheckpointTrigger's part.armed (part at 0xf4, src/overlay2/ov002_race_track.cpp; armed at its 4):
     //   onEnter clears it when the checkpoint is passed; onFinishLine counts no lap while one is still set and sets
     //   them all again after a lap. Was unk_F8.
     u8 checkpointArmed;
 };
 
-// See src/overlay2/ov002_track_scene_manager_data.cpp. Was Unk_027e0bb8_9C_18.
+// See src/overlay2/ov002_track_scene.cpp. Was Unk_027e0bb8_9C_18.
 struct VisualShader {
     u8 unk_00[4];
-    u8 lampAlpha0;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_04.
-    u8 lampAlpha1;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_05.
-    u8 lampAlpha2;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_06.
+    u8 lampAlpha0;  // See src/overlay2/ov002_track_scene.cpp. Was unk_04.
+    u8 lampAlpha1;  // See src/overlay2/ov002_track_scene.cpp. Was unk_05.
+    u8 lampAlpha2;  // See src/overlay2/ov002_track_scene.cpp. Was unk_06.
 };
 
 // EVIDENCE: a partial view of Visual3d (src/graphics/visual3d.h). Was Unk_027e0bb8_9C.
@@ -111,7 +111,7 @@ struct Visual3dRef {
 
 struct TrackScene {
     u8 unk_00[0x9c];
-    Visual3dRef startModel;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_9C.
+    Visual3dRef startModel;  // See src/overlay2/ov002_track_scene.cpp. Was unk_9C.
 };
 
 struct SoundEffectNames {

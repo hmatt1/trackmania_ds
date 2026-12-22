@@ -2,7 +2,7 @@
 // copies of the inline functions (ARM).
 //
 // ProfileMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x87), derived from
-// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the profile menu. Its vf25 makes four items ("ProfileNameButton"
+// FrontEndMenuScreen (src/overlay3/front_end_screen.h): the profile menu. Its vf25 makes four items ("ProfileNameButton"
 // leading to 8, "ProfileVehicleButton" 0x8f, "ProfileStatisticsButton" 0x88, "ProfileSwitchButton" 0x90), five shown,
 // the first at y 7, step 26, back to screen 5 (the main menu); its vf8 adds the title "ProfileMenuTitle"; its vf24
 // refuses to leave while the save tables' isDirty is true (a message, screen 0x55); its leave, leaving for the
@@ -17,7 +17,7 @@
 #include "save_tables.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

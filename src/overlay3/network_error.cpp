@@ -2,7 +2,7 @@
 // copies of vf10 and vf11 (ARM).
 //
 // The network error screen: NetworkErrorScreen (index 0x3c), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). Its vf8 shows "NetworkErrorTitle" and, while the wireless layer's isMultiBootChild is set,
+// (src/overlay3/front_end_screen.h). Its vf8 shows "NetworkErrorTitle" and, while the wireless layer's isMultiBootChild is set,
 // "NetError"; otherwise "NetErrorOkWifi" (the network layer on its second backend) or "NetErrorOk" and the OK button
 // (makeAButton(.., 0x17)), on which vf7 clears three of the network game's flags and goes back to the multiplayer
 // menu (0x34). Like the multiplayer menu (src/overlay3/multiplayer_menu.cpp) it declares no destructor: the implicit one's
@@ -19,7 +19,7 @@
 #include "wireless_layer.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

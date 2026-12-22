@@ -85,7 +85,7 @@ struct TriggerList {
     virtual void vf2();
     virtual ~TriggerList();
     u8 unk_04[0x40];
-    u8 testCameraTriggers;  // See src/overlay2/ov002_puzzle_result_screen.cpp. Was unk_44.
+    u8 testCameraTriggers;  // See src/overlay2/ov002_trigger_list.cpp. Was unk_44.
     u8 unk_45[0x13];
     TriggerList();
 };
@@ -105,8 +105,8 @@ struct TrackPieceCatalog {
 
 struct TrackLoader {
     u8 unk_000[0x2b4];
-    u32 bitCount;  // See src/overlay2/ov002_replay_ghost.cpp. Was unk_2B4.
-    u32 bitPos;  // See src/overlay2/ov002_replay_ghost.cpp. Was unk_2B8.
+    u32 bitCount;  // See src/overlay2/ov002_track_loader.cpp. Was unk_2B4.
+    u32 bitPos;  // See src/overlay2/ov002_track_loader.cpp. Was unk_2B8.
     TrackLoader() : bitCount(0), bitPos(0) {}
     // REVISIT: declared only so that delete tests the pointer first, as the ROM does (with none, it does not).
     ~TrackLoader() {}

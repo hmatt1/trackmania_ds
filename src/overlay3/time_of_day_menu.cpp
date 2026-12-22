@@ -2,7 +2,7 @@
 // copies of the inline functions (ARM).
 //
 // The time of day menu ("DaytimeMenuTitle"): TimeOfDayMenuScreen (index 0x69), derived from FrontEndMenuScreen
-// (src/overlay3/front_end_menu_item.h). Its vf25 makes three items ("DaytimeSunriseButton", "DaytimeDaytimButton",
+// (src/overlay3/front_end_screen.h). Its vf25 makes three items ("DaytimeSunriseButton", "DaytimeDaytimButton",
 // "DaytimeSunsetButton"), each leading to 0x5b, three shown, back to 99 (the last of the environment menus); its vf23
 // stores the chosen time (0..2) in the menu state (menuStateSetTimeOfDay).
 // The object starts with the copies of the inline functions (D1, vf11, vf10, D0), then its Thumb functions in the
@@ -14,7 +14,7 @@
 #include "menus/ui_nodes.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

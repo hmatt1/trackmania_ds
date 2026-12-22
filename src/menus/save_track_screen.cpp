@@ -20,7 +20,7 @@ struct UiSpriteTable;
 // EVIDENCE: a view of EditorGrid (editorGrid; pieceCount at 0x2170). Was Unk_ov002_0212e674_ca6cc.
 struct EditorGridView {
     u8 unk_0000[0x2170];
-    u32 pieceCount;  // See src/overlay2/ov002_collision_world_base.cpp. Was unk_2170.
+    u32 pieceCount;  // See src/overlay2/ov002_editor_grid.cpp. Was unk_2170.
 };
 // Overlay 2's: a name at 0x18.
 // EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_ca6cc.

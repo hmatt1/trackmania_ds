@@ -27,7 +27,7 @@ struct LuaRef {
     const char* toString();                     // lua_tostring
     // EVIDENCE: getNumber(0), (1), (2), the table's elements 1, 2 and 3, into the game's vector (FxVec3; this header had
     //   its own three-int class, LuaVec3, which builds the same); its only callers (overlay 2, 0x0211f48c..0x0211f564,
-    //   src/overlay2/ov002_sound_source_handler.cpp) store it as the camera vectors "BumperCamPos"/"BumperCamTarget"/"BonnetCamPos"/
+    //   src/overlay2/ov002_car_mounted_camera.cpp) store it as the camera vectors "BumperCamPos"/"BumperCamTarget"/"BonnetCamPos"/
     //   "BonnetCamTarget" of "config/cameras". Was func_020704ec.
     FxVec3 getVec3();
     int count();

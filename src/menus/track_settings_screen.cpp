@@ -26,11 +26,11 @@ struct UiSpriteTable;
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
     u8 unk_0058[0x24a9 - 0x58];
-    bool multilap;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A9.
+    bool multilap;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A9.
     u8 unk_24AA[2];
-    u32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
+    u32 lapCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_24AC.
 };
 
 extern "C" {

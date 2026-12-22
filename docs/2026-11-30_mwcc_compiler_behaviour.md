@@ -82,7 +82,7 @@ one change that flips the result was found. Then the change was carried back int
   Also tested, no way round it:
   - A C function whose body is one `asm {}` block is deferred like any C function, but the compiler wraps the block
     in its own prologue and epilogue (registers saved from what the block uses, no `r11` frame).
-    Used as a stand-in (2026-12-14, `src/overlay2/ov002_track_editor.cpp`): the ROM function without its `stmfd`/`sub sp`
+    Used as a stand-in (2026-12-14, `src/overlay2/ov002_race_track.cpp`): the ROM function without its `stmfd`/`sub sp`
     and `add sp`/`ldmfd` (one exit at the end), and the compiler's wrapper is byte-identical. The wrapper's
     `sub sp` is only the alignment pad (#4 there) unless the block names a local: with `u32 frame[22];` declared
     and one store written `str r9, [sp, #frame+40]` (the local's offset is 0), the frame became the ROM's #92.

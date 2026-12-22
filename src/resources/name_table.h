@@ -236,7 +236,7 @@ struct NameId {
 // The tag types (each names one NameTable; a tag is named by what its names name).
 // EVIDENCE: the tag for names of several unrelated kinds, as opposed to the tables of one kind below: vehicle /
 //   environment names (VehicleConfig's carNames, CarPhysics "desert"/"rally", setVehicle in src/core/in_game_mode.cpp),
-//   track names (src/resources/early_template_copies.cpp, src/overlay2/ov002_track_scene_manager_data.cpp) and editor folders ("TopFolder",
+//   track names (src/resources/early_template_copies.cpp, src/overlay2/ov002_track_scene.cpp) and editor folders ("TopFolder",
 //   src/overlay2/ov002_editor_ui.cpp). Was Unk_020e54cc.
 struct GeneralNames;
 // EVIDENCE: the names of ModelTable, PvsTable and CollisionMeshTable, whose loaders read "graphics/<name>.nsbmd",
@@ -262,7 +262,7 @@ struct AnimNames;
 // EVIDENCE: the names of ScriptTable, whose loader reads "scripts/%s.lua" or "scenes/%s.dcs" (src/resources/script_file.cpp).
 //   Was Unk_020f3608.
 struct ScriptNames;
-// EVIDENCE: sound sample names: the "Sample" key of a sound source (src/overlay2/ov002_car_rumble.cpp), the SoundName
+// EVIDENCE: sound sample names: the "Sample" key of a sound source (src/overlay2/ov002_sound_source_handler.cpp), the SoundName
 //   typedefs of the sound units (src/sound/sound_effect_names.cpp, unk_0203d010.cpp, unk_0203d16c.cpp). Was Unk_020f360c.
 struct SoundNames;
 // EVIDENCE: the names of the 2D sprite tables (SpriteAnimTable, SpriteCellTable, SpriteCharTable,

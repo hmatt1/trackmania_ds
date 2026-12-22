@@ -3,7 +3,7 @@
 // source (docs/2026-12-10_overlays_survey.md).
 //
 // MultiplayerChallengeSelectScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x45), derived from
-// FrontEndScreen (src/overlay3/front_end_menu_item.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
+// FrontEndScreen (src/overlay3/front_end_screen.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
 // Its vf8 makes five choice nodes (ChoiceNode, "MultiplayerChallengeItemTitle"), each listing the challenges: with
 // the menu state's mode 6 (menuStateGetDifficulty) the names of the records of savedTracks whose isValidated is true,
 // else getChallengeCount's count of names made by getChallengeName; nodes 1..4 also have
@@ -22,7 +22,7 @@
 #include "save_tables.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

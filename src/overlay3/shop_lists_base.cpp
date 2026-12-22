@@ -1,7 +1,7 @@
 // Overlay 3, 0x02117fd0..0x02118458 (.text), 0x02125508..0x02125634 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The shop's lists' base class ShopListScreen (src/overlay3/front_end_menu_item.h), derived from FrontEndMenuScreen: the
+// The shop's lists' base class ShopListScreen (src/overlay3/front_end_screen.h), derived from FrontEndMenuScreen: the
 // main module's ShopBlockListScreen (src/menus/shop_block_list_screen.cpp) and overlay 3's three lists after this object derive from it. Its
 // vf28 adds one thing to buy (kind 0 a track, 1 a block of the current environment, 2 a skin; progression's
 // records) as an item with its price ("%dc") leading to 0x79 (buy), 0x7a (too dear) or 0x98 (already owned); its vf25
@@ -21,7 +21,7 @@
 
 #define UNK_OV003_02118444_INLINES
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

@@ -3,11 +3,11 @@
 // translation unit, all ARM code.
 //
 // TriggerList (triggerList, made and deleted in src/core/in_game_mode.cpp): the list of the track's
-// triggers (src/overlay2/ov002_track_object_handlers_data.cpp and main's src/collision/camera_trigger_handler.cpp hand them over with triggerListAdd), up to
+// triggers (src/overlay2/ov002_track_object_setup.cpp and main's src/collision/camera_trigger_handler.cpp hand them over with triggerListAdd), up to
 // 127 in a list linked by index, as the file system's lists (src/io/file_system.h). Each frame (triggerListUpdate)
 // it tells each trigger where the local player's car is heading (testPoint) and where the player of playerManagerGetLocalPlayer is (update); it moves the triggers
 // by a matrix (moveGroup), sorts them by address (sort), finds one by name (triggerListFind) and drops the ones marked
-// for it (triggerListReset). It is one of the elements of trackObjectSetup (src/overlay2/ov002_track_object_handlers_data.cpp).
+// for it (triggerListReset). It is one of the elements of trackObjectSetup (src/overlay2/ov002_track_object_setup.cpp).
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 #include <nitro.h>
@@ -78,7 +78,7 @@ struct CollisionVertex {
     fx32 z;
 };
 
-// What trackObjectSetup holds (src/overlay2/ov002_track_object_handlers_data.cpp): its three functions are pure.
+// What trackObjectSetup holds (src/overlay2/ov002_track_object_setup.cpp): its three functions are pure.
 // EVIDENCE: an interface of lists of placed objects that move together: startGroup marks the objects added from
 //   then on, moveGroup moves those by a matrix, sort orders them (TriggerList, its one implementation, does that
 //   for its triggers). TrackObjectSetup's list holds them. Was Unk_027e0bb0_Elem.
@@ -296,9 +296,9 @@ struct TriggerSlotList {
 // ---- the pools ----
 
 // REVISIT: two pools of triggers named "gaTrigger" (15 and 10 blocks) that the destructor empties; the race object
-// (0x021134b8.., __sinit 0x0212c3d8) makes them too, under the same guards. As in src/overlay2/ov002_track_object_handlers_data.cpp they are
+// (0x021134b8.., __sinit 0x0212c3d8) makes them too, under the same guards. As in src/overlay2/ov002_track_object_setup.cpp they are
 // class templates' static members (defined in the reverse of the order the __sinit makes them); the race object's
-// unit has to use the same names. CheckpointTriggerPool and FinishLineTriggerPool: src/overlay2/ov002_track_editor.cpp's
+// unit has to use the same names. CheckpointTriggerPool and FinishLineTriggerPool: src/overlay2/ov002_race_track.cpp's
 // CheckpointTrigger and FinishLineTrigger allocate from them (Were Unk_ov002_0212e528_T, Unk_ov002_0212e560_T).
 template <int N>
 struct FinishLineTriggerPool {
@@ -484,7 +484,7 @@ extern "C" void triggerListUpdate(TriggerList* self) {
 }
 
 // EVIDENCE: resets every trigger (reset), then deletes the ones marked (unk_7E_1); the race restart
-//   (src/overlay2/ov002_track_editor.cpp) calls it. Was func_ov002_0210fc08.
+//   (src/overlay2/ov002_race_track.cpp) calls it. Was func_ov002_0210fc08.
 extern "C" void triggerListReset(TriggerList* self) {
     for (TriggerListIter it = self->triggers.begin(); it.index != self->triggers.end().index; it.next(0)) {
         (*it.get())->reset();

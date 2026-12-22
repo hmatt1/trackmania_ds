@@ -22,7 +22,7 @@
 
 struct RaceTrack {
     u8 unk_00[0x58];
-    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
+    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_58.
 };
 
 extern "C" {

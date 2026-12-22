@@ -1,7 +1,7 @@
 // Overlay 3, 0x021196dc..0x02119e44 (.text), 0x02125e04..0x02125f50 (.data): one translation unit, all ARM code.
 //
 // The shop's purchase confirmation: ShopPurchaseConfirmScreen (index 0x79), derived from FrontEndMenuScreen
-// (src/overlay3/front_end_menu_item.h). The shop's lists (src/overlay3/shop_lists_base.cpp, vf5) give it the thing to buy
+// (src/overlay3/front_end_screen.h). The shop's lists (src/overlay3/shop_lists_base.cpp, vf5) give it the thing to buy
 // (setItem: its number itemNumber, its kind itemKind (0 a track, 1 a block of the current environment, 2 a skin)
 // and its name itemName). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
 // the price; vf25 makes "YesButtonText" and "NoButtonText", both back to the list (unk_10); vf23 on yes buys: clears
@@ -24,7 +24,7 @@
 #include "state_machine.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 // The lists 0x81..0x83 (overlay 3's 0x02118bf0, 0x02118df8, 0x02119000): their base's updateSkinView (shows the
 // skin asked for and turns the camera) is the one function of it this unit calls.
 #include "shop_skin_viewer.h"

@@ -7,7 +7,7 @@
 // car's matrix (matrix) and the wheels' matrices the physics hand it (PlayerCarView::setWheel/setHubMatrix,
 // main's name for this class). The object starts at 0x0210bdfc: 0x0210bddc and 0x0210bdec are virtual base thunks of
 // the object before (its vtable slots 0x0212d0cc/0x0212d0d0). It ends with the destructor of the car's material
-// VisualShader (ARM, the class's key function; src/overlay2/ov002_track_scene_manager_data.cpp makes one too) and its thunks.
+// VisualShader (ARM, the class's key function; src/overlay2/ov002_track_scene.cpp makes one too) and its thunks.
 // The ARM functions come in the reverse of their order here, then the Thumb counted pointers' destructors, the
 // destructor, the constructor with the copies of the arrays' constructors, then VisualShader's destructors.
 // Names are placeholders except where the code shows what a thing is.
@@ -35,7 +35,7 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 
 // ShopBlockListScreen::setModelName (src/menus/shop_block_list_screen.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the car passes its own handles without a copy, which the by-value declaration cannot give; declared
-// by its mangled name with the key by reference, as src/overlay2/ov002_shop_block_list.cpp does.
+// by its mangled name with the key by reference, as src/overlay2/ov002_trigger_marker.cpp does.
 extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
     Visual3d* v, const NameId<GraphicsNames>& key);
 #define setModel _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE
@@ -121,7 +121,7 @@ void sprayEmitterReset(SprayEmitter* self);
 void fineSmokeEmitterReset(FineSmokeEmitter* self);
 void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on);
 VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
-// REVISIT: the emitter's constructor (src/overlay2/ov002_challenge_finish_line_trigger.cpp) by its symbol name, called on raw memory as the
+// REVISIT: the emitter's constructor (src/overlay2/ov002_fine_smoke_emitter.cpp) by its symbol name, called on raw memory as the
 // ROM does; the class here is only a view of it.
 FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
 }
@@ -187,21 +187,21 @@ struct RefPtr<EditorGridOverlay> {
     ~RefPtr();
 };
 
-// The car's material (src/overlay2/ov002_track_scene_manager_data.cpp makes one too); its destructor is this unit's.
-// EVIDENCE: see src/overlay2/ov002_track_scene_manager_data.cpp (blocks of the "elVisualShader" pool). Was Unk_027e0bb8_9C_18.
+// The car's material (src/overlay2/ov002_track_scene.cpp makes one too); its destructor is this unit's.
+// EVIDENCE: see src/overlay2/ov002_track_scene.cpp (blocks of the "elVisualShader" pool). Was Unk_027e0bb8_9C_18.
 struct VisualShader : virtual RefCounted {
-    s8 lampAlpha0;  // See src/overlay2/ov002_track_scene_manager_data.cpp ("blight": the brake lights here). Was unk_04.
-    s8 lampAlpha1;  // See src/overlay2/ov002_track_scene_manager_data.cpp ("rlight": the reverse lights here). Was unk_05.
-    s8 lampAlpha2;  // See src/overlay2/ov002_track_scene_manager_data.cpp ("hlight": 19 here). Was unk_06.
+    s8 lampAlpha0;  // See src/overlay2/ov002_track_scene.cpp ("blight": the brake lights here). Was unk_04.
+    s8 lampAlpha1;  // See src/overlay2/ov002_track_scene.cpp ("rlight": the reverse lights here). Was unk_05.
+    s8 lampAlpha2;  // See src/overlay2/ov002_track_scene.cpp ("hlight": 19 here). Was unk_06.
     s8 unk_07;
     u8 unk_08;
     fx32 unk_0C;
     fx32 unk_10;
     fx32 unk_14;
     fx32 unk_18;
-    NameId<GraphicsNames> paintModelName;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_1C.
-    u8 paletteVariant;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_20.
-    u32 paletteVram;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_24.
+    NameId<GraphicsNames> paintModelName;  // See src/overlay2/ov002_track_scene.cpp. Was unk_1C.
+    u8 paletteVariant;  // See src/overlay2/ov002_track_scene.cpp. Was unk_20.
+    u32 paletteVram;  // See src/overlay2/ov002_track_scene.cpp. Was unk_24.
     s8 unk_28;
     s8 unk_29;
     s8 unk_2A;
@@ -409,7 +409,7 @@ static inline int radiansToSinIdx(fx32 rad) {
 VisualShader::~VisualShader() {}
 #include <nitro/codereset.h>
 
-// As src/overlay2/ov002_track_scene_manager_data.cpp's setParticleSys.
+// As src/overlay2/ov002_track_scene.cpp's setParticleSys.
 static inline void setSys(VisualParticle* self, ParticleSystem* system) {
     self->system = system;
 }

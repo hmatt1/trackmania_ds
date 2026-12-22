@@ -31,9 +31,9 @@
 // Overlay 2's object at raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
+    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
 };
 
 // src/race/recording_manager.cpp.
@@ -59,7 +59,7 @@ void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 
 // Two of the game's vectors (FxVec3) the __sinit (0x0212c22c) makes, which no code here uses (this file had a class of
 // three s32s for them; FxVec3 builds the same). Their values are of the kind of FineSmokeEmitter's spawn box
-// (src/overlay2/ov002_challenge_finish_line_trigger.cpp: fineSmokeSpawnMin/Max, -0x199..0x19a).
+// (src/overlay2/ov002_fine_smoke_emitter.cpp: fineSmokeSpawnMin/Max, -0x199..0x19a).
 // REVISIT: what they are is not known.
 static FxVec3 data_ov002_0212e4f4(-0x265, 0, -0x199);
 static FxVec3 data_ov002_0212e4e8(0x266, 0x19a, 0x19a);

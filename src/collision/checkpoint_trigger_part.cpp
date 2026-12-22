@@ -20,7 +20,7 @@ extern "C" void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
 // ---- the unit ----
 
 // EVIDENCE: the part of overlay 2's checkpoint triggers (CheckpointTrigger, made by raceTrackMakeCheckpoints with
-//   the names "cp%d", src/overlay2/ov002_track_editor.cpp): when a car point enters the trigger it reports the checkpoint
+//   the names "cp%d", src/overlay2/ov002_race_track.cpp): when a car point enters the trigger it reports the checkpoint
 //   piece to raceTrackOnCheckpoint (0x02115b54). Was Unk_020aac9c.
 struct CheckpointTriggerPart {
     s32 pieceIndex;  // EVIDENCE: raceTrackMakeCheckpoints stores the checkpoint piece's index (-1 until then); onEnter passes it to raceTrackOnCheckpoint. Was unk_00.

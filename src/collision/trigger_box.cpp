@@ -12,7 +12,7 @@
 
 extern "C" BOOL mtxInvert43(MtxFx43* m);
 
-// EVIDENCE: the box of ChallengeFinishBoxTrigger (src/overlay2/ov002_track_object_handlers_data.cpp, at 0x80): its testPoint asks isInside,
+// EVIDENCE: the box of ChallengeFinishBoxTrigger (src/overlay2/ov002_track_object_setup.cpp, at 0x80): its testPoint asks isInside,
 //   its drawDebug draws the box (debugDraw->addBox). Was Unk_020a64d8.
 // EVIDENCE: methods: isInside (the point taken through inverse lies within +-0.5 on each axis; was func_020a63fc),
 //   moveBy (adds v to the position; setPosition; was func_020a63a8), scaleBy (scales the three rows; vf4; was

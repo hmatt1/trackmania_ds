@@ -2,7 +2,7 @@
 // 0x02121c34..0x02121c38 (.ctor), 0x02124b64..0x02124c28 (.data), 0x02126e70..0x02126e80 (.bss): one translation
 // unit, Thumb code but the copy of the inline vf7 (ARM).
 //
-// FrontEndScreen, the base of overlay 3's screens (src/overlay3/front_end_menu_item.h), the twin of the first half of the
+// FrontEndScreen, the base of overlay 3's screens (src/overlay3/front_end_screen.h), the twin of the first half of the
 // main module's MenuScreen (src/menus/menu_screen.cpp): the two menus (titleMenu, itemMenu) made in enter (or in load
 // when they are kept, menusAtLoad) and filled by vf8, the link icon (makeLinkIcon), the top and bottom backgrounds through
 // the cross-fader (backgroundFader), the fades and the choice of the next screen (vf13, then vf4 once the fades are
@@ -26,7 +26,7 @@
 #include "brightness_fade.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

@@ -4,7 +4,7 @@
 // particles, "particles/spray"). The car never constructs one, so the linker dead-stripped its constructor and other
 // methods, leaving only visualParticleSetTexture (VisualParticle's texture setter, called by other units),
 // sprayEmitterReset (the 12-particle reset), the std::vector<Particle> template copies (0x0210af88..0x0210b578,
-// called by src/overlay2/ov002_challenge_finish_line_trigger.cpp), and the string pool ("Memory allocation failure", "particles/spray",
+// called by src/overlay2/ov002_fine_smoke_emitter.cpp), and the string pool ("Memory allocation failure", "particles/spray",
 // "vector length error").
 // The functions come in the reverse of their order here.
 #include <nitro.h>

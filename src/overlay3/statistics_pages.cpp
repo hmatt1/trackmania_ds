@@ -2,7 +2,7 @@
 // 0x02124598..0x02124984 (.data), 0x02126e38..0x02126e40 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions of the base class and the derived classes' prevPageScreen/nextPageScreen (ARM).
 //
-// The statistics pages: StatisticsPageScreen, derived from FrontEndScreen (src/overlay3/front_end_menu_item.h), and four
+// The statistics pages: StatisticsPageScreen, derived from FrontEndScreen (src/overlay3/front_end_screen.h), and four
 // classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp): RaceStatisticsScreen (index 0x89, the race
 // records), PlatformStatisticsScreen (0x8a, platform), PuzzleStatisticsScreen (0x8b, puzzle) and PerformanceStatisticsScreen (0x8c,
 // performance), the pages the statistics menu (src/overlay3/statistics_menu.cpp) leads to. They differ only in prevPageScreen and
@@ -23,7 +23,7 @@
 #include "menus/text_table.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

@@ -2198,7 +2198,7 @@ _ZN15GraphicsManager17clearLinePalettesEv kind:function(thumb,size=0xb8) addr:0x
 _ZN15GraphicsManager14setLinePaletteEmiRK6NameIdI8MapNamesEh kind:function(thumb,size=0x376) addr:0x0204820c
 _ZN13ResourceTableI15MapPaletteTableE10removeUserERK6NameIdI8MapNamesE kind:function(thumb,size=0x28) addr:0x02048584
 _ZNK8ResourceI8MapNamesE7getNameEv kind:function(thumb,size=0x4) addr:0x020485ac
-_ZN15GraphicsManager14isNotCanvasModeEv kind:function(thumb,size=0x14) addr:0x020485b0
+_ZN15GraphicsManager15isNotCanvasModeEv kind:function(thumb,size=0x14) addr:0x020485b0
 _ZN15GraphicsManager14getBitmapPixelEPK7VecFx32i kind:function(thumb,size=0x2c) addr:0x020485c4
 _ZN15GraphicsManager14setBitmapColorEmmi kind:function(thumb,size=0x1c) addr:0x020485f0
 _ZN15GraphicsManager14setBitmapPixelEPK7VecFx32mi kind:function(thumb,size=0x2c) addr:0x0204860c
@@ -2576,7 +2576,7 @@ _ZNSt13__vec_deleterI13ResourceEntryI8PvsTableERSaIS2_EE12erase_at_endEmN10Metro
 _ZNSt13__vec_deleterI14ResourceHandleI10ModelTableERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x28) addr:0x020531f8
 _ZNSt13__vec_deleterI13ResourceEntryI10ModelTableERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x02053220
 _ZNSt13__vec_deleterI13ResourceEntryI15MapPaletteTableERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x0205326c
-__arraydtor$15156 kind:function(thumb,size=0x1c) addr:0x020532b8
+__arraydtor$15168 kind:function(thumb,size=0x1c) addr:0x020532b8
 _ZN19LinePaletteTransferD1Ev kind:function(thumb,size=0x38) addr:0x020532d4
 _ZN19LinePaletteTransferC1Ev kind:function(thumb,size=0x6) addr:0x0205330c
 _ZN13PadTouchInput18getTouchPointCountEv kind:function(thumb,size=0x4) addr:0x02053314 // alternatives: NNSi_SndSeqArcGetSeqCount
@@ -4509,7 +4509,7 @@ _ZNSt13__vec_deleterI15RaceSetupPlayerSaIS0_EE7grow_byEm kind:function(arm,size=
 _ZNSt13__vec_deleterI15RaceSetupPlayerSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE kind:function(arm,size=0x50) addr:0x02095228
 _ZNSt20__vec_deleter_helperI15RaceSetupPlayerRSaIS0_EED1Ev kind:function(arm,size=0x48) addr:0x02095278
 _ZNSt13__vec_deleterI15RaceSetupPlayerRSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE kind:function(arm,size=0x60) addr:0x020952c0
-func_02095320 kind:function(arm,size=0x50) addr:0x02095320
+isLinkLost kind:function(arm,size=0x50) addr:0x02095320
 _ZN11NetworkLink12getLinkLevelEv kind:function(arm,size=0x50) addr:0x02095370
 _ZN11NetworkLink3endEi kind:function(arm,size=0x68) addr:0x020953c0
 _ZN11NetworkLink13getPlayerMaskEv kind:function(arm,size=0x5c) addr:0x02095428
@@ -4745,7 +4745,7 @@ _ZN7Trigger9setMatrixEPK7MtxFx43 kind:function(arm,size=0x1c) addr:0x020a611c
 _ZN7Trigger11setPositionEPK7VecFx32 kind:function(arm,size=0x1c) addr:0x020a6138
 _ZN7TriggerC2EPKcPK7MtxFx43 kind:function(arm,size=0xc4) addr:0x020a6154
 _ZN10TriggerBox9drawDebugEPK7MtxFx43 kind:function(arm,size=0x60) addr:0x020a6218
-_ZN10TriggerBox13func_020a6278EPK7MtxFx43 kind:function(arm,size=0x4) addr:0x020a6278
+_ZN10TriggerBox9setMatrixEPK7MtxFx43 kind:function(arm,size=0x4) addr:0x020a6278
 _ZN10TriggerBox7scaleByEl kind:function(arm,size=0x12c) addr:0x020a627c
 _ZN10TriggerBox6moveByEPK7VecFx32 kind:function(arm,size=0x54) addr:0x020a63a8
 _ZN10TriggerBox8isInsideEPK7VecFx32iPh kind:function(arm,size=0xd8) addr:0x020a63fc
@@ -4946,7 +4946,7 @@ _ZN7Profile3vf5Ev kind:function(arm,size=0x8) addr:0x020af86c
 profileSetCarSkin kind:function(arm,size=0x1c) addr:0x020af874
 profileGetCarSkins kind:function(arm,size=0x18) addr:0x020af890
 profileGetCarSkin kind:function(arm,size=0xc) addr:0x020af8a8
-func_020af8b4 kind:function(arm,size=0x18) addr:0x020af8b4
+profileSetUnk90 kind:function(arm,size=0x18) addr:0x020af8b4
 profileSetHotSeatName kind:function(arm,size=0x7c) addr:0x020af8cc
 profileSetName kind:function(arm,size=0x5c) addr:0x020af948
 profileSetInUse kind:function(arm,size=0x18) addr:0x020af9a4
@@ -5616,7 +5616,7 @@ _ZN16SplitTimeDisplay8setShownEh kind:function(thumb,size=0x3a) addr:0x020ce2fc
 _ZN16SplitTimeDisplay5resetEv kind:function(thumb,size=0x54) addr:0x020ce338
 _ZN16SplitTimeDisplay8setLayerERK6RefPtrI5LayerE kind:function(thumb,size=0xa8) addr:0x020ce38c
 _ZN16SplitTimeDisplay13removeSpritesEv kind:function(thumb,size=0x102) addr:0x020ce434
-_ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihl kind:function(thumb,size=0x200) addr:0x020ce538
+_ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihih kind:function(thumb,size=0x200) addr:0x020ce538
 _ZN16SplitTimeDisplayD1Ev kind:function(thumb,size=0xac) addr:0x020ce738
 _ZN16SplitTimeDisplayC1Ev kind:function(thumb,size=0xe0) addr:0x020ce7e4
 _ZN19EditorMessageScreenD1Ev kind:function(arm,size=0x20) addr:0x020ce8c4
@@ -5838,19 +5838,19 @@ luaT_eventname$260 kind:data(any) addr:0x020da098
 mathlib kind:data(any) addr:0x020da0d4
 @5024 kind:data(any) addr:0x020da114
 s_shifts kind:data(any) addr:0x020da120
-@18130 kind:data(any) addr:0x020da12c
-@18134 kind:data(any) addr:0x020da138
-@18136 kind:data(any) addr:0x020da144
+@18142 kind:data(any) addr:0x020da12c
+@18146 kind:data(any) addr:0x020da138
+@18148 kind:data(any) addr:0x020da144
 _ZN16LoadedGlyphCountIiE1nE kind:data(any) addr:0x020da150 multidef
 fontNclrData kind:data(any) addr:0x020da154
 fontNcgrData kind:data(any) addr:0x020da37c
 @13490 kind:data(any) addr:0x020db3bc
-@14725 kind:data(any) addr:0x020db3e4
-@15151 kind:data(any) addr:0x020db3f0
+@14737 kind:data(any) addr:0x020db3e4
+@15163 kind:data(any) addr:0x020db3f0
 editorKeys kind:data(any) addr:0x020db3fc
-@14666 kind:data(any) addr:0x020db45c
-@14672 kind:data(any) addr:0x020db468
-@14670 kind:data(any) addr:0x020db474
+@14678 kind:data(any) addr:0x020db45c
+@14684 kind:data(any) addr:0x020db468
+@14682 kind:data(any) addr:0x020db474
 qwertyKeyLayout kind:data(byte[42]) addr:0x020db480
 azertyKeyLayout kind:data(byte[42]) addr:0x020db4ac
 accentKeyLayout kind:data(byte[42]) addr:0x020db4d8
@@ -6082,15 +6082,15 @@ refreshRate kind:data(any) addr:0x020dd38c
 @4789 kind:data(byte[2]) addr:0x020dd394
 _ZZNSt9allocatorIcE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd398 multidef
 @stringBase0 kind:data(any) addr:0x020dd3b4
-@16987 kind:data(any) addr:0x020dd440
-@16782 kind:data(any) addr:0x020dd444
-@17897 kind:data(any) addr:0x020dd448
-@17251 kind:data(any) addr:0x020dd44c
-@17456 kind:data(any) addr:0x020dd450
-@18102 kind:data(any) addr:0x020dd454
-@17633 kind:data(any) addr:0x020dd458
-@16518 kind:data(any) addr:0x020dd45c
-@16282 kind:data(any) addr:0x020dd460
+@16999 kind:data(any) addr:0x020dd440
+@16794 kind:data(any) addr:0x020dd444
+@17909 kind:data(any) addr:0x020dd448
+@17263 kind:data(any) addr:0x020dd44c
+@17468 kind:data(any) addr:0x020dd450
+@18114 kind:data(any) addr:0x020dd454
+@17645 kind:data(any) addr:0x020dd458
+@16530 kind:data(any) addr:0x020dd45c
+@16294 kind:data(any) addr:0x020dd460
 _ZTV15GraphicsManager kind:data(any) addr:0x020dd464
 _ZTV13VisualContext kind:data(any) addr:0x020dd5b8
 _ZTV19GraphicsManagerBase kind:data(any) addr:0x020dd5c8
@@ -6125,8 +6125,8 @@ _ZTV8ResourceI13GraphicsNamesE__10RefCounted_at_20 kind:data(any) addr:0x020ddb3
 _ZTT12FileResourceI13GraphicsNamesE kind:data(any) addr:0x020ddb70
 _ZTV8ResourceI13GraphicsNamesE kind:data(any) addr:0x020ddb80
 _ZTV10PolledTask kind:data(any) addr:0x020ddbbc
-@17252 kind:data(byte[1]) addr:0x020ddbcc
-@17266 kind:data(byte[1]) addr:0x020ddbd0
+@17264 kind:data(byte[1]) addr:0x020ddbcc
+@17278 kind:data(byte[1]) addr:0x020ddbd0
 _ZZNSt9allocatorI6RefPtrI7TextureEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020ddbd4 multidef
 @stringBase0 kind:data(any) addr:0x020ddbf0
 _ZTT8Visual3d kind:data(any) addr:0x020ddd6c
@@ -6211,7 +6211,7 @@ _ZZNSt9allocatorI13QueuedSegmentE8allocateEmPKvEs kind:data(byte[26]) addr:0x020
 _ZZNSt9allocatorI6RefPtrI14CollisionShapeEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dec8c multidef
 _ZZNSt9allocatorI13ResourceEntryI18CollisionMeshTableEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020deca8 multidef
 @stringBase0 kind:data(byte[50]) addr:0x020decc4
-@8019 kind:data(any) addr:0x020decf8
+@8031 kind:data(any) addr:0x020decf8
 @stringBase0 kind:data(byte[50]) addr:0x020decfc
 _ZTV11SoundSystem kind:data(any) addr:0x020ded30
 _ZTV15SoundSystemBase kind:data(any) addr:0x020dedb0
@@ -6243,7 +6243,7 @@ _ZZNSt9allocatorI21CollisionMeshMaterialE8allocateEmPKvEs kind:data(byte[26]) ad
 _ZZNSt9allocatorI12GridCellLinkE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dfacc
 _ZZNSt9allocatorI15CollisionVertexE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dfae8
 @stringBase0 kind:data(byte[214]) addr:0x020dfb04
-@15421 kind:data(any) addr:0x020dfbdc
+@15433 kind:data(any) addr:0x020dfbdc
 _ZTT16TrimeshPrimitive kind:data(any) addr:0x020dfbe0
 _ZTV14CollisionShape__10RefCounted_at_664 kind:data(any) addr:0x020dfbf8
 _ZTV12TrimeshShape__10RefCounted_at_664 kind:data(any) addr:0x020dfc38
@@ -6277,8 +6277,8 @@ _ZTV8ResourceI8MapNamesE__10RefCounted_at_4144 kind:data(any) addr:0x020e01ac
 _ZTV12FileResourceI8MapNamesE__10RefCounted_at_4144 kind:data(any) addr:0x020e01e8
 _ZTV13MapCharacters kind:data(any) addr:0x020e0240
 @stringBase0 kind:data(byte[49]) addr:0x020e029c
-@16226 kind:data(any) addr:0x020e02d0
-@16190 kind:data(any) addr:0x020e02d4
+@16238 kind:data(any) addr:0x020e02d0
+@16202 kind:data(any) addr:0x020e02d4
 _ZTV15Visual3dContext kind:data(any) addr:0x020e02d8
 _ZTV15MaterialHandler kind:data(any) addr:0x020e02e8
 _ZZNSt9allocatorI14ResourceHandleI9AnimTableEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020e0300
@@ -6348,7 +6348,7 @@ _ZTV22Visual2dTileMapContext kind:data(any) addr:0x020e0dd0
 @stringBase0 kind:data(byte[15]) addr:0x020e0e2c
 cmd$9688 kind:data(any) addr:0x020e0e3c
 mtx$9693 kind:data(any) addr:0x020e0e44
-@15589 kind:data(any) addr:0x020e0e84
+@15601 kind:data(any) addr:0x020e0e84
 _ZTV25Visual2dSpriteContextFast kind:data(any) addr:0x020e0e88
 _ZZNSt9allocatorI12VramTransferE8allocateEmPKvEs kind:data(byte[26]) addr:0x020e0e98
 @stringBase0 kind:data(byte[107]) addr:0x020e0eb4
@@ -6894,11 +6894,11 @@ systemSendPool kind:bss(size=0x100c) addr:0x020f95c0
 receivePool kind:bss addr:0x020fa5e0
 gridInsertTriangle kind:bss addr:0x020fbde8
 debugDrawRange kind:bss addr:0x020fbdec
-@15080 kind:bss addr:0x020fbdf0
-@15078 kind:bss addr:0x020fbdfc
-@15076 kind:bss addr:0x020fbe08
-@15079 kind:bss addr:0x020fbe14
-@15077 kind:bss addr:0x020fbe20
+@15092 kind:bss addr:0x020fbdf0
+@15090 kind:bss addr:0x020fbdfc
+@15088 kind:bss addr:0x020fbe08
+@15091 kind:bss addr:0x020fbe14
+@15089 kind:bss addr:0x020fbe20
 candidateTriangles kind:bss addr:0x020fbe2c
 spherePrimitivePool kind:bss addr:0x020fbe38
 box3dPrimitivePool kind:bss addr:0x020fbe64
@@ -6906,9 +6906,9 @@ plane3dPrimitivePool kind:bss addr:0x020fbe90
 trimeshPrimitivePool kind:bss addr:0x020fbebc
 @13474 kind:bss addr:0x020fbee8
 spritePool kind:bss addr:0x020fbef4
-@13469 kind:bss addr:0x020fbf20
+@13481 kind:bss addr:0x020fbf20
 mapPool kind:bss addr:0x020fbf2c
-@14714 kind:bss addr:0x020fbf58
+@14726 kind:bss addr:0x020fbf58
 visual3dContextPool kind:bss addr:0x020fbf64
 trackObjectHandlers kind:bss addr:0x020fbf90
 openingZip kind:bss(size=0x1) addr:0x020fbf94
@@ -6929,10 +6929,10 @@ moreCoreBlockSize kind:bss addr:0x020fc0d0
 @8341 kind:bss addr:0x020fc0d4
 @13513 kind:bss addr:0x020fc0e0
 particlePool kind:bss addr:0x020fc0ec
-@14626 kind:bss addr:0x020fc118
+@14638 kind:bss addr:0x020fc118
 particleContextPool kind:bss addr:0x020fc124
 textureManager kind:bss addr:0x020fc150
-@14531 kind:bss addr:0x020fc154
+@14543 kind:bss addr:0x020fc154
 texturePool kind:bss addr:0x020fc160
 cubeAxisX kind:bss addr:0x020fc18c
 cubeAxisY kind:bss addr:0x020fc198
@@ -6944,12 +6944,12 @@ data_020fc1bc kind:bss addr:0x020fc1bc
 dl_intr kind:bss addr:0x020fc1c4
 mparams kind:bss addr:0x020fc1c8
 _gm_ kind:bss addr:0x020fc1e0
-@14549 kind:bss addr:0x020fc3a8
+@14561 kind:bss addr:0x020fc3a8
 mapContextPool kind:bss addr:0x020fc3b4
 stringPool kind:bss addr:0x020fc3e0
 @3927 kind:bss addr:0x020fc3e4
 pooledStringPool kind:bss addr:0x020fc3f0
-@14520 kind:bss addr:0x020fc41c
+@14532 kind:bss addr:0x020fc41c
 spriteContextPool kind:bss(size=0x2c) addr:0x020fc428
 oamBufferSub kind:bss addr:0x020fc460
 oamBufferMain kind:bss addr:0x020fc860
@@ -6959,7 +6959,7 @@ buildNameObject kind:bss addr:0x020ff964
 @12200 kind:bss addr:0x020ff968
 visualShaderPool kind:bss addr:0x020ff974
 charConvertIndex kind:bss(size=0x1) addr:0x020ff9a0
-@14512 kind:bss addr:0x020ff9a4
+@14524 kind:bss addr:0x020ff9a4
 affineMapContextPool kind:bss addr:0x020ff9b0
 charConvertBuffers kind:bss addr:0x020ff9dc
 wifiBackend kind:bss addr:0x020ffadc

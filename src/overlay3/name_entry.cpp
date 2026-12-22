@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211c938..0x0211d3f4 (.text), 0x02121b44..0x02121b5c (.init), 0x02121c40..0x02121c44 (.ctor),
 // 0x021266bc..0x021268a4 (.data), 0x02126e90..0x02126e98 (.bss): one translation unit, Thumb.
 //
-// The name entry: NameEntryScreen (index 8), derived from FrontEndScreen (src/overlay3/front_end_menu_item.h), the
+// The name entry: NameEntryScreen (index 8), derived from FrontEndScreen (src/overlay3/front_end_screen.h), the
 // overlay's twin of the editor's src/menus/file_name_entry_screen.cpp. nameBuf is the name (at most maxChars characters, typed typed)
 // with a keyboard node (keyboard) of uiSpriteTable's; vf8 keeps the name as it was (oldName) and makes the text node
 // (nameNode) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's toggleAccents, 1000
@@ -23,7 +23,7 @@
 #include "audio_manager.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

@@ -1,8 +1,8 @@
 // Overlay 3's class ScrollingTextScreen (vtable 0x02124100, 26 slots): a screen of texts that scroll up (the credits,
-// src/overlay3/credits.cpp, derive from it). Its own functions are src/overlay3/credits_base.cpp; its inline
+// src/overlay3/credits.cpp, derive from it). Its own functions are src/overlay3/scrolling_text_base.cpp; its inline
 // destructor's and vf25's ARM copies are there, vf16's, vf23's and vf24's in the credits' object, which needs them
 // first. Include it inside a code32 block (the inline functions are ARM code), after "unk_0208a960.h",
-// as src/overlay3/front_end_menu_item.h.
+// as src/overlay3/front_end_screen.h.
 // Names are placeholders except where the code shows what a thing is.
 #ifndef SCROLLING_TEXT_BASE_H
 #define SCROLLING_TEXT_BASE_H
@@ -10,12 +10,12 @@
 #include <nitro/types.h>
 #include <vector>
 
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 struct Visual2dMap;
 
 // constructor 0x0210c048 (its argument is the index, as GameState's).
-// The fields' types are what the class's functions (src/overlay3/credits_base.cpp) and its inline destructor's copy show.
+// The fields' types are what the class's functions (src/overlay3/scrolling_text_base.cpp) and its inline destructor's copy show.
 // EVIDENCE: ScrollingTextScreen: a front-end screen whose texts (makeTexts) scroll up, faster with up/down, with
 //   optional arrows (showsArrows; onArrowUp/onArrowDown on nodes 1008/1009), onScrolledToEnd after the last text, and
 //   back to backScreen on node 1001; the credits derive from it ("CreditsTopBG", "CreditsBottomBG",

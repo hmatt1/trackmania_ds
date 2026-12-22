@@ -10,7 +10,7 @@
 #include "trigger.h"
 
 // EVIDENCE: what a camera trigger holds: CameraTriggerHandler (the handler of "CameraTrigger", "CarCamTrigger" and
-//   "CameraFovTrigger", src/overlay2/ov002_track_object_handlers_data.cpp:409-411) fills it from the trigger's Lua table: "CameraName"
+//   "CameraFovTrigger", src/overlay2/ov002_track_object_setup.cpp:409-411) fills it from the trigger's Lua table: "CameraName"
 //   (setCameraName), "CamMode" (setMode), "NewFOV" and "LERPDuration" (setFovLerp). Only gaTrigger has one.
 //   Was Unk_020a6b1c.
 struct CameraTriggerPart {

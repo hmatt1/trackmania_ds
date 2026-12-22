@@ -49,22 +49,22 @@ struct TrackPieceView {
 // The race object (raceTrack, overlay 2); only the fields used here.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceStateView* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
+    RaceStateView* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
     u8 unk_005C[4];
-    TrackPieceView* pieces[(0x23a0 - 0x60) / 4];  // See src/overlay2/ov002_track_editor.cpp. Was unk_0060.
-    void* nearPieces[5];  // See src/overlay2/ov002_track_editor.cpp. Was unk_23A0.
+    TrackPieceView* pieces[(0x23a0 - 0x60) / 4];  // See src/overlay2/ov002_race_track.cpp. Was unk_0060.
+    void* nearPieces[5];  // See src/overlay2/ov002_race_track.cpp. Was unk_23A0.
     u8 unk_23B4[0x2490 - 0x23b4];
-    s32 loadError;  // See src/overlay2/ov002_track_editor.cpp. Was unk_2490.
+    s32 loadError;  // See src/overlay2/ov002_race_track.cpp. Was unk_2490.
     u8 unk_2494[0x249c - 0x2494];
-    s32 lastCheckpointPiece;  // See src/overlay2/ov002_track_editor.cpp. Was unk_249C.
+    s32 lastCheckpointPiece;  // See src/overlay2/ov002_race_track.cpp. Was unk_249C.
     u8 unk_24A0[4];
-    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
     u8 unk_24A8[0x24b0 - 0x24a8];
     s32 respawnCount;
-    s32 followedPlayer;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24B4.
-    s32 respawnKey;  // the buttons of the three actions (X, Y, R; session 20261217-122327); see src/overlay2/ov002_track_editor.cpp. Was unk_24B8.
-    s32 restartKey;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24BC.
-    s32 hornKey;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24C0.
+    s32 followedPlayer;  // See src/overlay2/ov002_race_track.cpp. Was unk_24B4.
+    s32 respawnKey;  // the buttons of the three actions (X, Y, R; session 20261217-122327); see src/overlay2/ov002_race_track.cpp. Was unk_24B8.
+    s32 restartKey;  // See src/overlay2/ov002_race_track.cpp. Was unk_24BC.
+    s32 hornKey;  // See src/overlay2/ov002_race_track.cpp. Was unk_24C0.
 };
 
 // A player (src/race/player_manager.h's PlayerView); only what is used here.

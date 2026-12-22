@@ -140,11 +140,11 @@ python windows/match.py variants src/core/state_machine.cpp tries.py  try source
 python windows/cw_try.py docs/tests/lookat_target_reload.cpp test
                                                                 a test file with the game's flags: the code of its
                                                                 functions (what a source shape compiles to)
-python windows/multivariant.py src/overlay2/ov002_track_scene_manager.cpp spec.py
+python windows/multivariant.py src/overlay2/ov002_car_audio.cpp spec.py
                                                                 every combination of a draft's transforms, hundreds
                                                                 of renamed copies per compile of the unit, each scored
                                                                 against the ROM (sweeps of use sites and forms)
-python windows/probe.py src/overlay2/ov002_track_scene_manager.cpp spec.py      delete a draft's statements one at a time (or apply
+python windows/probe.py src/overlay2/ov002_car_audio.cpp spec.py      delete a draft's statements one at a time (or apply
                                                                 rewrites) and print the registers / stack offsets
                                                                 regexes capture: which statement decides
 python windows/add_unit.py src/lua/lua_ref.cpp 02070014 02070678 [.data lo hi] [.bss lo hi]

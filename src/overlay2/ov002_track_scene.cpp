@@ -58,7 +58,7 @@ extern "C" TrackPieceCatalog* trackPieceCatalog;
 
 struct RaceTrack {
     u8 unk_00[0x24a4];
-    u32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    u32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
 };
 extern "C" RaceTrack* raceTrack;
 

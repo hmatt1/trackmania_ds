@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211e68c..0x0211ec74 (.text), 0x02126b0c..0x02126c74 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The profile select: ProfileSelectScreen (index 0x90), derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h),
+// The profile select: ProfileSelectScreen (index 0x90), derived from FrontEndMenuScreen (src/overlay3/front_end_screen.h),
 // which 0x02042b70 creates (src/core/state_machine_states.cpp). Its vf25 makes an item per profile (addProfileItem): a profile in
 // use leads to the profile menu (0x91) with its name, its medal counts and its coins on the bottom screen; a free one
 // leads to the name entry (8) with "ProfileSelectNewSlot" / "ProfileSelectBlankSlot". vf8 adds the title and places
@@ -24,7 +24,7 @@
 #include "owner_info.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

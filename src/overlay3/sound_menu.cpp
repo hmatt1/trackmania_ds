@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210a828..0x0210abf0 (.text), 0x02121824..0x02121838 (.rodata), 0x02123ef8..0x02123fd8 (.data): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/overlay3/front_end_menu_item.h). One
+// The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/overlay3/front_end_screen.h). One
 // choice node (soundModeChoice): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). enter shows the
 // player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: confirmed) or 1001; leave then
 // writes it to the profile (profileSetSoundMode) and gives the sound object (soundSystem) its output mode (setSoundMode).
@@ -16,7 +16,7 @@
 #include "save_tables.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

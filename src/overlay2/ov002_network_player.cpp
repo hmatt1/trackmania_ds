@@ -1,16 +1,17 @@
-// Overlay 2, 0x021125a8..0x021134b8 (.text), 0x0212d3f0..0x0212d420 (.data), 0x0212e594..0x0212e598 (.bss):
+// Overlay 2, 0x02111d04..0x021125a8 (.text), 0x0212b738..0x0212b754 (.rodata), 0x0212d3ac..0x0212d3f0 (.data):
 // one translation unit, all ARM code.
 //
-// Gearbox (0x78 bytes), the gearbox the main module's car physics (src/car/car_physics.cpp) makes per car from
-// its "config/vehicles" numbers (src/car/car_params.h): the gears (a std::vector of GearboxGear, from
-// "Gears"[1..]) and the reverse gear, the engine's rpm and torque, and the automatic shifting.
-// Names are placeholders except where the code shows what a thing is.
-//
-// REVISIT: the class is defined here in full; src/car/car_physics.h has a partial view of it (the fields main uses), with
-// the same name. Once the header gets the full layout this file should include it.
+// NetworkPlayer (0x3b4 bytes), the player another console drives in a network race, derived from
+// Player: networkPlayerReceiveState unpacks received states into a ring of 16, networkPlayerUpdate moves the
+// player once a frame, update turns the car's wheels by wheelStep, reset resets the ring, load reads the wheels'
+// places, vf13 does nothing, networkPlayerPark puts the car at a fixed place (-2000, -40, -2000), out of the way.
+// See docs/2026-12-10_object_ov002_02111d04_notes.md. Names are placeholders except where the code shows what a thing
+// is.
 #include <nitro.h>
-#include <string>
-#include <vector>
+
+#include "overlay2/ov002_player.h"
+#include "network_game.h"
+#include "network_link.h"
 
 #include <nitro/code32.h>
 
@@ -20,316 +21,310 @@
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 
-#include "car_params.h"
+// The vehicles' settings (src/car/vehicle_config.cpp); only getWheels is called here.
+struct VehicleConfig {
+    void getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear, fx32* frontRadius, fx32* rearRadius);
+};
 
 extern "C" {
-extern fx32 frameTime;  // the frame time
+extern VehicleConfig* vehicleConfig;
+
+MtxFx43* getPlayerCarMatrix(Player* self);
+void playerCarSetBrakeLights(PlayerCar* car, BOOL on);
+void playerCarSetReverseLights(PlayerCar* car, BOOL on);
 }
 
 // ---- the unit ----
 
-// One gear (16 bytes).
-// EVIDENCE: gearboxSetGears makes one per entry of CarParams' "Gears" table (gearSpeed, gearTime) and one for the
-//   reverse gear (reverseSpeed, reverseTime). Was Unk_020a58ac_308_Gear.
-struct GearboxGear {
-    fx32 ratio;         // EVIDENCE: gearSpeed / (the shift rpm >> 10); speed / ratio is the rpm (update). Was unk_00.
-    fx32 torque;        // EVIDENCE: the torque gearboxGetTorque gives between startRpm and rpmAutoUpshift. Was unk_04.
-    fx32 startRpm;      // EVIDENCE: the previous gear's top speed in this one; the torque ramps up below it.
-                        //   Was unk_08.
-    fx32 downshiftRpm;  // EVIDENCE: startRpm - 500; update shifts down below it. Was unk_0C.
+// A state received: the position, two direction vectors and the flags (PackedPlayerState unpacked).
+// EVIDENCE: networkPlayerReceiveState fills one from the network game's messages 4 and 5 (PackedPlayerState,
+//   src/network/network_game.cpp); networkPlayerUpdate places the car from it. Was Unk_ov002_02112538_State.
+struct NetworkPlayerState {
+    fx32 posX;  // EVIDENCE: the state's position (PackedPlayerState::posX); networkPlayerUpdate puts it in the car matrix's position row. Was unk_00.
+    fx32 posY;  // EVIDENCE: as posX. Was unk_04.
+    fx32 posZ;  // EVIDENCE: as posX. Was unk_08.
+    fx32 row1X;  // EVIDENCE: the car matrix's row 1 (m[1][0..2]), unpacked from the state's directions; networkPlayerUpdate builds row 0 as row1 x row2. Was unk_0C.
+    fx32 row1Y;  // EVIDENCE: as row1X (m[1][1]). Was unk_10.
+    fx32 row1Z;  // EVIDENCE: as row1X (m[1][2]). Was unk_14.
+    fx32 row2X;  // EVIDENCE: the car matrix's row 2 (m[2][0..2]), unpacked from the state's directions. Was unk_18.
+    fx32 row2Y;  // EVIDENCE: as row2X (m[2][1]). Was unk_1C.
+    fx32 row2Z;  // EVIDENCE: as row2X (m[2][2]). Was unk_20.
+    u32 flags;  // EVIDENCE: the message's flag word (bits 0..7 a counter, 8..14 the wheels' step, 23, 27, 28). Was unk_24.
+    u8 received;  // EVIDENCE: set by networkPlayerReceiveState, cleared once networkPlayerUpdate used it; reset clears it. Was unk_28.
+    u8 newRows;   // EVIDENCE: set with the rows by networkPlayerReceiveState; networkPlayerUpdate builds the matrix from them only then. Was unk_29.
 
-    GearboxGear() : ratio(0), torque(0), startRpm(0), downshiftRpm(0) {}
+    NetworkPlayerState() : received(0), newRows(0) {}
 };
 
-// EVIDENCE: the car's engine and gears: made by CarPhysics::loadCarParams from the vehicle's CarParams (rpm, engine
-//   braking, "Gears" keys), it turns the drive and the speed into the rpm, the gear (automatic shifting) and the
-//   force that pushes the car (driveForce, CarPhysics::applyDriveForce). Was Unk_020a58ac_308.
-struct Gearbox {
-    fx32 torqueEngineBraking;   // EVIDENCE: CarParams::torqueEngineBraking (constructor, setParams). Was unk_00.
-    fx32 rpmMin;                // EVIDENCE: CarParams::rpmMin; the rpm never goes below it (update). Was unk_04.
-    fx32 rpmMax;                // EVIDENCE: CarParams::rpmMax. Was unk_08.
-    fx32 rpmFullEngineBraking;  // EVIDENCE: CarParams::rpmFullEngineBraking. Was unk_0C.
-    u8 automatic;  // EVIDENCE: set: update shifts by itself (else overlay 2's player calls gearboxSetGear). Was unk_10.
-    fx32 rpmAutoUpshift;  // EVIDENCE: CarParams::rpmAutoUpshift; update shifts up above it. Was unk_14.
-    std::vector<GearboxGear> gears;  // EVIDENCE: the forward gears ("Gears"[1..], gearboxSetGears). Was unk_18.
-    GearboxGear reverseGear;         // EVIDENCE: the reverse gear ("Gears"[0], gearboxSetGears). Was unk_24.
-    s32 gear;  // EVIDENCE: the gear: -1 reverse, 0 neutral, 1.. forward (gearboxSetGear clamps it so). Was unk_34.
-    fx32 speed;  // EVIDENCE: update's first argument, CarPhysics::forwardSpeed. Was unk_38.
-    fx32 unk_3C;
-    fx32 driveForce;  // EVIDENCE: the torque at this rpm times the throttle over the ratio (update). Was unk_40.
-    fx32 rpm;         // EVIDENCE: speed / the gear's ratio, at least rpmMin (update). Was unk_44.
-    fx32 throttle;    // EVIDENCE: the drive's positive part for this gear's direction (update). Was unk_48.
-    fx32 brake;       // EVIDENCE: gearboxGetBrake; CarPhysics::getForwardFriction scales brakeFriction by it.
-                      //   Was unk_4C.
-    s32 reverseHoldTime;  // EVIDENCE: time braking while slow; past 205 update switches reverse/first. Was unk_50.
-    s32 shiftDelay;  // EVIDENCE: gearUpShiftDelay after an upshift; the throttle is 0 while it runs. Was unk_54.
-    fx32 rearRadius;  // EVIDENCE: CarParams::rearRadius (constructor, setParams). Was unk_58.
-    s32 unk_5C;
-    std::string unk_60;
-    fx32 engineBrakeFriction;  // EVIDENCE: fallingRpmFriction while there is no throttle in gear (update); added to the
-                               //   car's forward friction (getForwardFriction). Was unk_6C.
-    fx32 fallingRpmFriction;   // EVIDENCE: CarParams::fallingRpmFriction. Was unk_70.
-    fx32 gearUpShiftDelay;     // EVIDENCE: CarParams::gearUpShiftDelay. Was unk_74.
+// EVIDENCE: the player another console drives: the players manager's 0x0211fd7c news it; the network game state
+//   (NetworkGame, src/network/network_game.cpp) passes it the states received in messages 4 and 5
+//   (networkPlayerReceiveState) and moves it once a frame (networkPlayerUpdate). Was Unk_ov002_02112538.
+struct NetworkPlayer : Player {
+    FxVec3 frontWheelPos;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4, then frontWheels.
+    FxVec3 rearWheelPos;   // EVIDENCE: getWheels' rear wheel place (load). Was unk_C0, then rearWheels.
+    s32 wheelAngle;  // EVIDENCE: update adds wheelStep, wraps at 0x6488 (2 pi) and gives it to the car's wheelAngle. Was unk_CC.
+    s32 wheelStep;   // EVIDENCE: from the received flags' bits 8..14; update adds it to wheelAngle. Was unk_D0.
+    s32 slot;  // EVIDENCE: the ring's slot for this frame (networkPlayerUpdate steps it, wraps at 16). Was unk_D4.
+    s32 lastCounter;  // EVIDENCE: the last counter (flags bits 0..7) received, compared by networkPlayerReceiveState. Was unk_D8.
+    s32 waitFrames;  // EVIDENCE: frames to wait before moving (networkPlayerReceiveState counts it down). Was unk_DC.
+    s32 emptyWaitFrames;  // EVIDENCE: networkPlayerUpdate sets waitFrames to it when no state is queued; reset: 11 on the second backend, else 2; receiveState takes the counter afresh while waitFrames equals it. Was unk_E0.
+    u8 waiting;   // EVIDENCE: set while waitFrames is not 0; networkPlayerUpdate does not step the ring then. Was unk_E4.
+    NetworkPlayerState states[16];  // EVIDENCE: the ring of received states. Was unk_E8.
+    FxVec3 smoothing;  // EVIDENCE: how far the shown position is from the car's, eased by 0x8cd/0x1000 towards the states. Was unk_3A8.
 
-    Gearbox(const CarParams* car);
-    ~Gearbox();
-    void setParams(const CarParams* car);
-    s32 getTopSpeed();
-    void update(fx32 speed_, fx32 drive, fx32 upY);
-    void reset();
+    NetworkPlayer(s32 index_);
+    virtual ~NetworkPlayer();
+    virtual void load();
+    virtual void reset();
+    virtual void update(int frames);
+    virtual void vf13();
 };
 
+// REVISIT: members (main calls them by these names, src/network/network_game.cpp, with its view of the player).
+// EVIDENCE: networkPlayerReceiveState: NetworkGame's message 4 and 5 handlers pass it a player's received state,
+//   which it unpacks into the ring. For each state message that came, so most frames but not all (session
+//   20261217-180351 from onPlayerState 0x02040758, 19,667 calls in 20,275 frames; -180352 from onAllStates 0x02040834,
+//   19,847; -182354 with two remote players 3,480 in 2,344 frames, while networkPlayerUpdate ran 4,690). Was
+//   func_ov002_02111d54.
+// EVIDENCE: networkPlayerUpdate: the network game calls it for each remote player every frame; it places the car from
+//   the ring's state (or eases it towards the next one) and steps the ring. receiveMessages (0x02041084) calls it each
+//   frame (session 20261217-180351 20,274 calls in 20,275 race frames). Was func_ov002_02111f44.
+// EVIDENCE: networkPlayerPark: puts the car at the fixed place (-2000 + 4 * index, -40, -2000); the network game
+//   calls it for a player whose bit is set in its racePlayerMask but not in lastPlayerMask. Session 20261217-182354 (three
+//   players, the third quits mid race): receiveMessages (0x020410b0) calls it every frame from f117227 with r0 = player
+//   2's NetworkPlayer (1,064 calls to f118289; the other console from f48301, 1,169). Was func_ov002_02111d04.
 extern "C" {
-// NOTE: .bss, never set in the decompiled code; Gearbox::update counts unk_5C down by frameTime only while it is set.
-u8 data_ov002_0212e594;
-
-s32 gearboxGetBrake(Gearbox* self, s32 drive);
-fx32 gearboxGetTorque(Gearbox* self, fx32 rpm);
-void gearboxSetGear(Gearbox* self, s32 gear);
-void gearboxSetGears(Gearbox* self, const CarParams* car);
+void networkPlayerPark(NetworkPlayer* self);
+void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* packed);
+void networkPlayerUpdate(NetworkPlayer* self, u32 unused);
 }
 
-static inline fx32 fixedDiv(fx32 numer, fx32 denom) {  // Was Unk_020a58ac_308_div.
-    if (denom == 0) {
-        return 0;
-    }
-    return FX_Div(numer, denom);
+// Sign-extends the 16-bit value in v.
+#define UNK_OV002_02112538_SEXT16(v)     if ((v) & 0x8000) {                      (v) |= 0xffff0000;               }
+
+// The functions are defined in the reverse of the ROM's order (mwcc emits them last first): the class's members,
+// then networkPlayerUpdate, networkPlayerReceiveState, vf13 and networkPlayerPark.
+
+NetworkPlayer::NetworkPlayer(s32 index_)
+    : Player(index_), wheelAngle(0), wheelStep(0), slot(0), lastCounter(0), waitFrames(2), emptyWaitFrames(2), waiting(1) {
+    smoothing.x = 0;
+    smoothing.y = 0;
+    smoothing.z = 0;
 }
 
-Gearbox::Gearbox(const CarParams* car)
-    : torqueEngineBraking(car->torqueEngineBraking), rpmMin(car->rpmMin), rpmMax(car->rpmMax),
-      rpmFullEngineBraking(car->rpmFullEngineBraking), automatic(1), rpmAutoUpshift(car->rpmAutoUpshift), gear(1),
-      speed(0), unk_3C(0), driveForce(0), rpm(0), throttle(0), brake(0), reverseHoldTime(0), shiftDelay(0),
-      rearRadius(car->rearRadius), unk_5C(0), engineBrakeFriction(0), fallingRpmFriction(car->fallingRpmFriction),
-      gearUpShiftDelay(car->gearUpShiftDelay) {
-    setParams(car);
+NetworkPlayer::~NetworkPlayer() {}
+
+void NetworkPlayer::load() {
+    Player::load();
+    s32 frontRadius = 0;
+    s32 rearRadius = 0;
+    vehicleConfig->getWheels(vehicleName, &frontWheelPos, &rearWheelPos, &frontRadius, &rearRadius);
 }
 
-Gearbox::~Gearbox() {}
-
-// EVIDENCE: copies the CarParams numbers in again and rebuilds the gears; CarPhysics::loadCarParams calls it when the
-//   gearbox exists already. Was func_02112eac.
-void Gearbox::setParams(const CarParams* car) {
-    torqueEngineBraking = car->torqueEngineBraking;
-    rpmMin = car->rpmMin;
-    rpmMax = car->rpmMax;
-    rpmFullEngineBraking = car->rpmFullEngineBraking;
-    rpmAutoUpshift = car->rpmAutoUpshift;
-    rearRadius = car->rearRadius;
-    fallingRpmFriction = car->fallingRpmFriction;
-    gearUpShiftDelay = car->gearUpShiftDelay;
-    gearboxSetGears(this, car);
-}
-
-static inline void setupGear(GearboxGear* gear, int gearIndex, fx32 speed, fx32 time, fx32 prev,  // Was Unk_020a58ac_308_setGear.
-                                            fx32 rpm) {
-    gear->ratio = fixedDiv(speed, rpm >> 10);
-    gear->startRpm = 0;
-    if (prev > 0) {
-        gear->startRpm = fixedDiv(prev, gear->ratio) << 10;
-    }
-    fx32 rpmFraction = fixedDiv(rpm - gear->startRpm, rpm);
-    gear->torque = FX_Mul(speed, gear->ratio);
-    gear->torque = FX_Mul(gear->torque, rpmFraction);
-    gear->torque = fixedDiv(gear->torque, time);
-    if (gearIndex > 0) {
-        gear->downshiftRpm = gear->startRpm - FX32_CONST(500);
+void NetworkPlayer::reset() {
+    Player::reset();
+    lastCounter = 0;
+    waiting = 1;
+    emptyWaitFrames = networkLink->useWifi ? 11 : 2;
+    waitFrames = 0;
+    slot = 0;
+    wheelAngle = 0;
+    wheelStep = 0;
+    smoothing.x = 0;
+    smoothing.y = 0;
+    smoothing.z = 0;
+    for (s32 i = 0; i < 16; i++) {
+        states[i].received = 0;
     }
 }
 
-// EVIDENCE: fills gears from CarParams' numGears, gearSpeed and gearTime and reverseGear from reverseSpeed and
-//   reverseTime. Was func_ov002_02112b40.
-void gearboxSetGears(Gearbox* self, const CarParams* car) {
-    self->gears.resize(car->numGears);
-    fx32 prev = 0;
-    int i;
-    for (i = 0; i < car->numGears - 1; i++) {
-        setupGear(&self->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, self->rpmAutoUpshift);
-        prev = car->gearSpeed[i];
+void NetworkPlayer::update(int frames) {
+    Player::update(frames);
+    PlayerCar* car_ = this->car;
+    if (car_->shownLod != 0) {
+        return;
     }
-    i = car->numGears - 1;
-    setupGear(&self->gears[i], i, car->gearSpeed[i], car->gearTime[i], prev, self->rpmMax);
-    setupGear(&self->reverseGear, 0, car->reverseSpeed, car->reverseTime, 0, self->rpmMax);
+    getPlayerCarMatrix(this);
+    wheelAngle += wheelStep;
+    while (wheelAngle > 0x6488) {
+        wheelAngle -= 0x6488;
+    }
+    car_->wheelAngle = wheelAngle;
 }
 
-// EVIDENCE: back to first gear with speed, rpm, throttle, brake and the timers cleared; CarPhysics::reset calls it.
-//   Was func_02112b08.
-void Gearbox::reset() {
-    gear = 1;
-    speed = 0;
-    unk_3C = 0;
-    driveForce = 0;
-    rpm = 0;
-    throttle = 0;
-    brake = 0;
-    reverseHoldTime = 0;
-    shiftDelay = 0;
-    unk_5C = 0;
-    engineBrakeFriction = 0;
-}
-
-// EVIDENCE: once a frame from CarPhysics::updateSteeringAndThrottle with the forward speed, the drive and the up row's
-//   y: sets throttle and brake, switches between reverse and first when braking slowly, computes rpm and driveForce
-//   from the gear, and shifts up above rpmAutoUpshift and down below the gear's downshiftRpm. Was func_021127e0.
-void Gearbox::update(fx32 speed_, fx32 drive, fx32 upY) {
-    speed = speed_;
-    fx32 throttle_;
-    if (automatic) {
-        if (drive >= 0 && gear > 0) {
-            throttle_ = drive;
-        } else if (drive <= 0 && gear < 0) {
-            throttle_ = -drive;
-        } else {
-            throttle_ = 0;
+void networkPlayerUpdate(NetworkPlayer* self, u32 unused) {
+    s32 i;
+    for (i = 15; i >= 0; i--) {
+        if (self->states[(self->slot + i) % 16].received) {
+            break;
         }
+    }
+    if (i < 1) {
+        self->waitFrames = self->emptyWaitFrames;
+    }
+    if (self->waitFrames) {
+        self->waiting = 1;
     } else {
-        throttle_ = drive < 0 ? 0 : drive;
+        self->waiting = 0;
     }
-    throttle = throttle_;
-    if (shiftDelay > 0) {
-        throttle = 0;
-        shiftDelay -= frameTime;
-        if (shiftDelay < 0) {
-            shiftDelay = 0;
-        }
-    }
-    brake = gearboxGetBrake(this, drive);
-    s32 prevGear = gear;
-    if (automatic) {
-        if (upY < 0) {
-            upY = -upY;
-        }
-        fx32 lim = FX_Mul(FX32_ONE - upY, FX32_CONST(10)) + 205;
-        fx32 sp = speed;
-        if (sp < 0) {
-            sp = -sp;
-        }
-        if (sp < lim && brake > 0) {
-            reverseHoldTime += frameTime;
-            if (reverseHoldTime > 205) {
-                if (prevGear == -1) {
-                    gearboxSetGear(this, 1);
-                } else {
-                    gearboxSetGear(this, -1);
-                }
-                reverseHoldTime = 0;
-            }
-        }
-    }
-    s32 cur = gear;
-    fx32 ratio = 0;
-    if (cur != 0) {
-        if (cur > 0) {
-            ratio = gears[cur - 1].ratio;
-        } else if (cur == -1) {
-            ratio = reverseGear.ratio;
-        }
-        rpm = fixedDiv(speed_, ratio) << 10;
-        if (rpm < rpmMin) {
-            rpm = rpmMin;
-        }
-        fx32 thr = throttle;
-        fx32 tq = gearboxGetTorque(this, rpm);
-        if (tq < 0) {
-            thr = FX32_ONE;
-        } else if (thr < 0) {
-            thr = 0;
-        }
-        driveForce = FX_Mul(tq, thr);
-        driveForce = fixedDiv(driveForce, ratio);
-    } else {
-        driveForce = 0;
-    }
-    engineBrakeFriction = 0;
-    if (throttle == 0 && ratio != 0) {
-        engineBrakeFriction = fallingRpmFriction;
-    }
-    if (automatic && gear > 0) {
-        if (rpm > rpmAutoUpshift && gear < (s32)gears.size()) {
-            gear++;
-            shiftDelay = gearUpShiftDelay;
-        } else if (rpm < gears[gear - 1].downshiftRpm && gear > 1) {
-            gear--;
-        }
-    }
-    if (data_ov002_0212e594 && unk_5C != 0) {
-        unk_5C -= frameTime;
-        if (unk_5C < 0) {
-            unk_5C = 0;
-        }
-    }
-}
-
-// EVIDENCE: sets gear, clamped to -1..the number of gears; overlay 2's player calls it with the controls' gear when not
-//   automatic. Was func_ov002_021127c0.
-void gearboxSetGear(Gearbox* self, s32 gear) {
-    s32 n = self->gears.size();
-    if (gear > n) {
-        gear = n;
-    }
-    if (gear < -1) {
-        gear = -1;
-    }
-    self->gear = gear;
-}
-
-// EVIDENCE: the engine's torque at rpm in this gear: rising to the gear's torque up to startRpm, flat to
-//   rpmAutoUpshift, falling to 0 at rpmMax, then torqueEngineBraking by rpmFullEngineBraking. Was func_ov002_02112690.
-fx32 gearboxGetTorque(Gearbox* self, fx32 rpm) {
-    if (self->gear == 0) {
-        return 0;
-    }
-    GearboxGear* gear = self->gear >= 0 ? &self->gears[self->gear - 1] : &self->reverseGear;
-    fx32 start = gear->startRpm;
-    fx32 torque = gear->torque;
-    if (rpm < start) {
-        return FX_Mul(torque, fixedDiv(rpm, start));
-    }
-    if (rpm < self->rpmAutoUpshift) {
-        return torque;
-    }
-    if (rpm < self->rpmMax) {
-        return torque + FX_Mul(-torque, fixedDiv(rpm - self->rpmAutoUpshift, self->rpmMax - self->rpmAutoUpshift));
-    }
-    if (rpm < self->rpmFullEngineBraking) {
-        return FX_Mul(self->torqueEngineBraking,
-                      fixedDiv(rpm - self->rpmMax, self->rpmFullEngineBraking - self->rpmMax));
-    }
-    return self->torqueEngineBraking;
-}
-
-// EVIDENCE: rpmMax times the top gear's ratio, the speed at the top of the last gear; CarPhysics::topSpeed.
-//   Was func_0211265c.
-s32 Gearbox::getTopSpeed() {
-    return FX_Mul(rpmMax >> 10, gears[gears.size() - 1].ratio);
-}
-
-// EVIDENCE: the part of the drive that opposes the motion (or the gear's direction): the brake that
-//   CarPhysics::getForwardFriction scales brakeFriction by. Was func_ov002_021125a8.
-s32 gearboxGetBrake(Gearbox* self, s32 drive) {
-    if (self->automatic) {
-        if (self->gear > 0) {
-            if (self->speed >= 0 && drive < 0) {
-                return -drive;
-            }
-            if (self->speed <= 0 && drive > 0) {
-                return drive;
-            }
-            if (self->speed <= 0 && drive < 0) {
-                return -drive;
-            }
+    NetworkPlayerState* state = &self->states[self->slot];
+    if (state->received) {
+        MtxFx43 matrix;
+        if (!state->newRows) {
+            MI_CpuCopyFast(getPlayerCarMatrix(self), &matrix, sizeof(MtxFx43));
         } else {
-            if (self->speed >= 0 && drive > 0) {
-                return drive;
-            }
-            if (self->speed >= 0 && drive < 0) {
-                return -drive;
-            }
-            if (self->speed <= 0 && drive > 0) {
-                return drive;
+            matrix.m[1][0] = state->row1X;
+            matrix.m[1][1] = state->row1Y;
+            matrix.m[1][2] = state->row1Z;
+            matrix.m[2][0] = state->row2X;
+            matrix.m[2][1] = state->row2Y;
+            matrix.m[2][2] = state->row2Z;
+            matrix.m[0][0] = (matrix.m[1][1] * matrix.m[2][2] - matrix.m[1][2] * matrix.m[2][1] + 0x800) >> FX32_SHIFT;
+            matrix.m[0][1] = (matrix.m[1][2] * matrix.m[2][0] - matrix.m[1][0] * matrix.m[2][2] + 0x800) >> FX32_SHIFT;
+            matrix.m[0][2] = (matrix.m[1][0] * matrix.m[2][1] - matrix.m[1][1] * matrix.m[2][0] + 0x800) >> FX32_SHIFT;
+        }
+        matrix.m[3][0] = state->posX;
+        matrix.m[3][1] = state->posY;
+        matrix.m[3][2] = state->posZ;
+        PlayerCar* car = self->car;
+        const VecFx32& carPos = *(const VecFx32*)car->matrix.m[3];
+        fx32 cx = carPos.x;
+        fx32 cy = carPos.y;
+        fx32 cz = carPos.z;
+        FxVec3 drift;
+        drift.x = matrix.m[3][0] - cx;
+        drift.y = matrix.m[3][1] - cy;
+        drift.z = matrix.m[3][2] - cz;
+        if (VEC_Mag(&drift) > 0x8000) {
+            cx = matrix.m[3][0];
+            cy = matrix.m[3][1];
+            cz = matrix.m[3][2];
+            drift.x = 0;
+            drift.y = 0;
+            drift.z = 0;
+            self->smoothing = FxVec3(0, 0, 0);
+        }
+        fx32 ox = self->smoothing.x;
+        fx32 oy = self->smoothing.y;
+        fx32 oz = self->smoothing.z;
+        fx32 px = cx + (ox + (((drift.x - ox) * 0x8cd) >> FX32_SHIFT));
+        fx32 py = cy + (oy + (((drift.y - oy) * 0x8cd) >> FX32_SHIFT));
+        fx32 pz = cz + (oz + (((drift.z - oz) * 0x8cd) >> FX32_SHIFT));
+        matrix.m[3][0] = px;
+        matrix.m[3][1] = py;
+        matrix.m[3][2] = pz;
+        self->smoothing.x = px - cx;
+        self->smoothing.y = py - cy;
+        self->smoothing.z = pz - cz;
+        self->placeCar(&matrix);
+        if (state->newRows) {
+            playerCarSetBrakeLights(car, ((state->flags >> 27) & 1) != 0);
+            playerCarSetReverseLights(car, ((state->flags >> 28) & 1) != 0);
+            self->wheelStep = ((state->flags >> 8) & 0x7f) << 4;
+            if (self->wheelStep & 0x400) {
+                self->wheelStep |= 0xfffff800;
             }
         }
-        return 0;
+        state->received = 0;
+        state->newRows = 0;
+    } else if (!self->waiting) {
+        fx32 k[7] = {FX32_CONST(1.0 / 1), FX32_CONST(1.0 / 2), FX32_CONST(1.0 / 3), FX32_CONST(1.0 / 4),
+                     FX32_CONST(1.0 / 5), FX32_CONST(1.0 / 6), FX32_CONST(1.0 / 7)};
+        BOOL done = FALSE;
+        for (s32 j = 1; j < 7 && !done; j++) {
+            NetworkPlayerState* laterState = &self->states[(self->slot + j) % 16];
+            if (laterState->received) {
+                PlayerCar* car = self->car;
+                MtxFx43 matrix;
+                MI_CpuCopyFast(getPlayerCarMatrix(self), &matrix, sizeof(MtxFx43));
+                fx32 fraction = k[j - ((laterState->flags & 0x800000) != 0)];
+                fx32 y = matrix.m[3][1] + ((fraction * (laterState->posY - matrix.m[3][1])) >> FX32_SHIFT);
+                fx32 z = matrix.m[3][2] + ((fraction * (laterState->posZ - matrix.m[3][2])) >> FX32_SHIFT);
+                fx32 x = matrix.m[3][0] + ((fraction * (laterState->posX - matrix.m[3][0])) >> FX32_SHIFT);
+                matrix.m[3][0] = x;
+                matrix.m[3][1] = y;
+                matrix.m[3][2] = z;
+                const VecFx32& carPos = *(const VecFx32*)car->matrix.m[3];
+                fx32 cx = carPos.x;
+                fx32 cy = carPos.y;
+                fx32 cz = carPos.z;
+                fx32 ox = self->smoothing.x;
+                fx32 oy = self->smoothing.y;
+                fx32 oz = self->smoothing.z;
+                ox += (((x - cx) - ox) * 0x8cd) >> FX32_SHIFT;
+                oy += (((y - cy) - oy) * 0x8cd) >> FX32_SHIFT;
+                oz += (((z - cz) - oz) * 0x8cd) >> FX32_SHIFT;
+                // The offset is read back from the matrix: VEC_Set's arguments are all computed before its stores,
+                // which gives the ROM's order (y's line finished before x's); separate stores do not.
+                VEC_Set((VecFx32*)matrix.m[3], cx + ox, cy + oy, cz + oz);
+                VEC_Set(&self->smoothing, matrix.m[3][0] - cx, matrix.m[3][1] - cy, matrix.m[3][2] - cz);
+                self->placeCar(&matrix);
+                done = TRUE;
+            }
+        }
     }
-    return drive > 0 ? 0 : -drive;
+    if (!self->waiting) {
+        self->lastCounter++;
+        self->slot++;
+        if (self->slot >= 16) {
+            self->slot = 0;
+        }
+    }
+}
+
+void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* packed) {
+    u32 seq = packed->flags & 0xff;
+    if (self->waitFrames == self->emptyWaitFrames) {
+        self->lastCounter = seq - 1;
+    }
+    s32 steps;
+    if ((self->lastCounter & 0x80) && !(seq & 0x80)) {
+        steps = (seq | 0x100) - (self->lastCounter & 0xff);
+    } else {
+        steps = seq - (self->lastCounter & 0xff);
+    }
+    if (steps < 0) {
+        return;
+    }
+    if (self->waitFrames != 0) {
+        self->waitFrames -= steps;
+    }
+    if (self->waitFrames < 0) {
+        self->waitFrames = 0;
+    }
+    NetworkPlayerState* state = &self->states[(self->slot + steps) % 16];
+    state->posX = packed->posX;
+    state->posY = packed->posY;
+    state->posZ = packed->posZ;
+    state->row1X = packed->directions.row1XY & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row1X);
+    state->row1Y = (packed->directions.row1XY >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row1Y);
+    state->row1Z = packed->directions.row1ZRow2X & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row1Z);
+    state->row2X = (packed->directions.row1ZRow2X >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row2X);
+    state->row2Y = packed->directions.row2YZ & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row2Y);
+    state->row2Z = (packed->directions.row2YZ >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row2Z);
+    state->received = 1;
+    state->newRows = 1;
+    state->flags = packed->flags;
+    u32 flags = packed->flags;
+    u16 finishTimeLow = packed->finishTimeLow;
+    u32 finishTime = finishTimeLow | ((flags & 0x20000) >> 1);
+    self->done = (flags & 0x10000) != 0;
+    self->setFinishTime(finishTime << 5);
+}
+
+void NetworkPlayer::vf13() {}
+
+void networkPlayerPark(NetworkPlayer* self) {
+    MtxFx43 matrix;
+    MTX_Identity43(&matrix);
+    matrix.m[3][0] = -0x7cffff + self->index * 0x4000;
+    matrix.m[3][1] = -0x27fff;
+    matrix.m[3][2] = -0x7cffff;
+    self->placeCar(&matrix);
 }

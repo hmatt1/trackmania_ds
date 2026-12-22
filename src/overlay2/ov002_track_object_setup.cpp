@@ -63,7 +63,7 @@ struct CameraTriggerHandler : TrackObjectHandler {
 
 // Overlay 2's "SoundSource" handler (12 bytes; 0x0211e660..0x0211e7ac is its object).
 struct SoundSourceHandler : TrackObjectHandler {
-    u32 noSample;  // See src/overlay2/ov002_car_rumble.cpp. Was unk_08.
+    u32 noSample;  // See src/overlay2/ov002_sound_source_handler.cpp. Was unk_08.
 
     SoundSourceHandler();
     virtual ~SoundSourceHandler();
@@ -350,7 +350,7 @@ struct ChallengeFinishBoxHandler : TrackObjectHandler {
                      LuaRef* table);
 };
 
-// What the list holds (MovableObjectList, src/overlay2/ov002_puzzle_result_screen.cpp; was Unk_027e0bb0_Elem). The callers of
+// What the list holds (MovableObjectList, src/overlay2/ov002_trigger_list.cpp; was Unk_027e0bb0_Elem). The callers of
 // addElement/removeElement (0x021103fc, 0x021105a8, 0x0211086c) are TriggerList's destructors and constructor.
 struct MovableObjectList;
 

@@ -830,7 +830,7 @@ s_ys kind:data(any) addr:0x021218d0
 s_ys kind:data(any) addr:0x021218d4
 skinViewCameras kind:data(any) addr:0x021218e8
 __sinit_environment_select kind:function(thumb,size=0x18) addr:0x02121900
-__sinit_records_screens kind:function(thumb,size=0x40) addr:0x02121918
+__sinit_challenge_select kind:function(thumb,size=0x40) addr:0x02121918
 __sinit_difficulty_menu kind:function(thumb,size=0x18) addr:0x02121958
 __sinit_language_select kind:function(thumb,size=0x8c) addr:0x02121970
 __sinit_share_host_menu kind:function(thumb,size=0x58) addr:0x021219fc
@@ -844,7 +844,7 @@ __sinit_name_entry kind:function(thumb,size=0x18) addr:0x02121b44
 __sinit_profile_management kind:function(thumb,size=0x18) addr:0x02121b5c
 __sinit_saved_tracks_list kind:function(thumb,size=0xa0) addr:0x02121b74
 .p__sinit_environment_select kind:data(word) addr:0x02121c14
-.p__sinit_records_screens kind:data(word) addr:0x02121c18
+.p__sinit_challenge_select kind:data(word) addr:0x02121c18
 .p__sinit_difficulty_menu kind:data(word) addr:0x02121c1c
 .p__sinit_language_select kind:data(word) addr:0x02121c20
 .p__sinit_share_host_menu kind:data(word) addr:0x02121c24

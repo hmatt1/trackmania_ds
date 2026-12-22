@@ -2,7 +2,7 @@
 // copies of the class's inline functions (ARM).
 //
 // The solo menu ("SoloMenuTitle"): SoloMenuScreen (index 0x5c), derived from FrontEndMenuScreen
-// (src/overlay3/front_end_menu_item.h). Its vf25 makes five items: "RaceButton" (to 0x5d), "PlatformButton" (0x5f) and
+// (src/overlay3/front_end_screen.h). Its vf25 makes five items: "RaceButton" (to 0x5d), "PlatformButton" (0x5f) and
 // "PuzzleButton" (0x5e), each locked (0x95) until the progression tables open it, "QuickRaceButton" (0x5b) and
 // "CustomRaceButton" (0x68 while a saved custom track is in use, else 0x98). Choosing a locked one (vf15/vf16) shows
 // a message box; vf23 stores the game mode in the menu state (1 race, 8 platform, 7 puzzle, 3 quick race; custom race:
@@ -16,7 +16,7 @@
 #include "save_tables.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

@@ -33,7 +33,7 @@
 #include "race_setup.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include "shop_skin_viewer.h"
 #include <nitro/codereset.h>
 

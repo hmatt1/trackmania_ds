@@ -2,7 +2,7 @@
 // the copies of vf10 and vf11 (ARM).
 //
 // The single card play's "download complete" screen: DownloadCompleteScreen (index 0x3f), derived from
-// FrontEndScreen (src/overlay3/front_end_menu_item.h). Title "ButtonSingleCardPlay", text "NetDownloadComplete"; vf7 only
+// FrontEndScreen (src/overlay3/front_end_screen.h). Title "ButtonSingleCardPlay", text "NetDownloadComplete"; vf7 only
 // runs the two trees.
 // The object starts with the implicit destructor's copies (D1, D0) and those of vf10 and vf11 (ARM), then its other
 // functions in the reverse of their order here.
@@ -13,7 +13,7 @@
 #include "menus/ui_nodes.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

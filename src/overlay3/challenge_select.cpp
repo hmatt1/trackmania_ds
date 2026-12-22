@@ -3,7 +3,7 @@
 // the inline functions of the base class and the derived classes' vf10/vf27/vf28 (ARM).
 //
 // The records screens: ChallengeSelectScreen, an abstract class derived from FrontEndMenuScreen
-// (src/overlay3/front_end_menu_item.h), and three classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp):
+// (src/overlay3/front_end_screen.h), and three classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp):
 // RaceChallengeSelectScreen (index 100, race: the top background by the environment), PuzzleChallengeSelectScreen (0x65, puzzle)
 // and PlatformChallengeSelectScreen (0x66, platform). Its vf25 makes an item per challenge of the menu state's mode,
 // difficulty and environment (5, 3 for puzzle and platform, the saved tracks for difficulty 6), named
@@ -31,7 +31,7 @@
 #include "file_system.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

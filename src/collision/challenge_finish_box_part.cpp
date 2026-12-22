@@ -20,7 +20,7 @@ struct TriggerMarker {
     void updateVisible();
 };
 
-// EVIDENCE: the part (at 0xf0) of ChallengeFinishBoxTrigger (src/overlay2/ov002_track_object_handlers_data.cpp), as CheckpointTriggerPart
+// EVIDENCE: the part (at 0xf0) of ChallengeFinishBoxTrigger (src/overlay2/ov002_track_object_setup.cpp), as CheckpointTriggerPart
 //   is CheckpointTrigger's: a TriggerMarker with the model "Misc/Marker/Marker"; the trigger's testPoint calls
 //   onEnter/onStay/onLeave (empty), its reset calls reset (place the marker again, setMarkerVisible(1)), its update
 //   update (TriggerMarker::updateVisible). Was Unk_020a72a4; its functions were func_020a7258, func_020a7254,

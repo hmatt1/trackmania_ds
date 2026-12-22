@@ -89,7 +89,7 @@ struct SoundEffectNames {
 };
 struct CameraManager {
     u8 unk_00[0x2c];
-    u8 fovKickRising;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_2C.
+    u8 fovKickRising;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_2C.
 };
 extern "C" {
 extern CarRumble* carRumble;

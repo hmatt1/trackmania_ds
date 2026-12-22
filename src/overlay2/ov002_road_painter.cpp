@@ -13,7 +13,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// A track piece (src/overlay2/ov002_collision_world_base.cpp has more of it).
+// A track piece (src/overlay2/ov002_editor_grid.cpp has more of it).
 struct TrackPiece {
     s32 id;  // piece id See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
     u8 unk_04[0x9c - 0x04];
@@ -27,7 +27,7 @@ struct TrackPiece {
     ~TrackPiece();
 };
 
-// The grid's undo record (src/overlay2/ov002_collision_world_base.cpp).
+// The grid's undo record (src/overlay2/ov002_editor_grid.cpp).
 struct EditorUndoEntry {
     s32 action;
     VecFx32 pos;

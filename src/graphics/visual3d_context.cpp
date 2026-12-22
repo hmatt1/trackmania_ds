@@ -222,13 +222,13 @@ static inline const NNSG3dResName* getMaterialName(const NNSG3dResMdl* mdl, u32 
 }
 
 // What Visual3d::shader points to when the model has lights or a "matt" material: a view of overlay 2's VisualShader
-// (src/overlay2/ov002_track_scene_manager_data.cpp; the DTCM pointer drawingShader is the one being drawn).
-// EVIDENCE: see src/overlay2/ov002_track_scene_manager_data.cpp (VisualShader); this is its partial view. Was Unk_020738a0_Src.
+// (src/overlay2/ov002_track_scene.cpp; the DTCM pointer drawingShader is the one being drawn).
+// EVIDENCE: see src/overlay2/ov002_track_scene.cpp (VisualShader); this is its partial view. Was Unk_020738a0_Src.
 struct VisualShader {
     u8 unk_00[0x1c];
-    NameId<GraphicsNames> paintModelName;  // See src/overlay2/ov002_track_scene_manager_data.cpp (VisualShader). Was unk_1C.
-    u8 paletteVariant;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_20.
-    u32 paletteVram;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_24.
+    NameId<GraphicsNames> paintModelName;  // See src/overlay2/ov002_track_scene.cpp (VisualShader). Was unk_1C.
+    u8 paletteVariant;  // See src/overlay2/ov002_track_scene.cpp. Was unk_20.
+    u32 paletteVram;  // See src/overlay2/ov002_track_scene.cpp. Was unk_24.
 };
 
 extern "C" int materialCallback(NNSG3dRS_* rs);

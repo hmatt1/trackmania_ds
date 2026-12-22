@@ -59,7 +59,7 @@ void setMapPalette(Visual2dMap* self, const NameId<MapNames>& paletteName);
 
 struct RaceTrack {
     u8 unk_00[4];
-    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
 };
 
 // The message box (src/menus/editor_message_screen.cpp).
@@ -79,7 +79,7 @@ struct SoundEffectNames {
 
 struct EditorGrid {
     u8 unk_0000[0x2170];
-    s32 pieceCount;  // See src/overlay2/ov002_collision_world_base.cpp. Was unk_2170.
+    s32 pieceCount;  // See src/overlay2/ov002_editor_grid.cpp. Was unk_2170.
 };
 
 // EVIDENCE: a folder of the pieces bar, read by editorUiReadFolder from the "TopFolder" table of
@@ -106,28 +106,28 @@ struct EditorFolder {
 };
 #include <nitro/codereset.h>
 
-// The track piece catalog (src/overlay2/ov002_puzzle_test_result_screen.cpp).
+// The track piece catalog (src/overlay2/ov002_track_piece_catalog.cpp).
 struct TrackPieceInfo {
     u8 id;
     s32 shapeId;
-    u8 cost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_08.
-    u8 envCost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_09.
-    fx32 groundOffsetX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_0c.
-    fx32 groundOffsetY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_10.
-    fx32 groundOffsetZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_14.
-    fx32 raisedOffsetX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_18.
-    fx32 raisedOffsetY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_1c.
-    fx32 raisedOffsetZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_20.
-    fx32 directionX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_24.
-    fx32 directionY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_28.
-    fx32 directionZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_2c.
-    u8 comboParts[4];  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_30.
+    u8 cost;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_08.
+    u8 envCost;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_09.
+    fx32 groundOffsetX;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_0c.
+    fx32 groundOffsetY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_10.
+    fx32 groundOffsetZ;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_14.
+    fx32 raisedOffsetX;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_18.
+    fx32 raisedOffsetY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_1c.
+    fx32 raisedOffsetZ;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_20.
+    fx32 directionX;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_24.
+    fx32 directionY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_28.
+    fx32 directionZ;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_2c.
+    u8 comboParts[4];  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_30.
     char* name1;
     char* name2;
-    fx32 triggerOffsetZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_3c.
-    fx32 triggerOffsetY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_40.
-    fx32 triggerScaleX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_44.
-    fx32 triggerScaleY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_48.
+    fx32 triggerOffsetZ;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_3c.
+    fx32 triggerOffsetY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_40.
+    fx32 triggerScaleX;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_44.
+    fx32 triggerScaleY;  // See src/overlay2/ov002_track_piece_catalog.cpp. Was unk_48.
 
     TrackPieceInfo(u8 id_, s32 shapeId_, u8 cost_, u8 envCost_, char* name1_, char* name2_)
         : id(id_), shapeId(shapeId_), cost(cost_), envCost(envCost_),

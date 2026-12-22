@@ -1,7 +1,7 @@
 // Overlay 3, 0x02104fa8..0x02105194 (.text), 0x02123588..0x02123690 (.data): one translation unit, all ARM code.
 //
 // The single card play menu ("MultiCardTitle"): MultiCardPlayMenuScreen (index 0x36), derived from FrontEndMenuScreen
-// (src/overlay3/front_end_menu_item.h). Its vf25 makes two items, "ButtonCreateGame" and "ButtonJoinGame" (both to screen
+// (src/overlay3/front_end_screen.h). Its vf25 makes two items, "ButtonCreateGame" and "ButtonJoinGame" (both to screen
 // 0x35, each with its unk_30..unk_38 set as the multiplayer menu's third item), back to the multiplayer menu (0x34);
 // vf23 tells screen 0x35 which (lobbyMode: 2 create, 1 join) and clears the network layer's unk_00. Like the
 // multiplayer menu (src/overlay3/multiplayer_menu.cpp) it declares no destructor: the implicit one's copies (D1, D0) come
@@ -17,7 +17,7 @@
 #include "menus/text_table.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

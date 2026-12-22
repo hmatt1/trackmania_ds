@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210f570..0x02111904 (.text), 0x02121abc..0x02121aec (.init), 0x02121c30..0x02121c34 (.ctor),
 // 0x02124ac0..0x02124b64 (.data), 0x02126e60..0x02126e70 (.bss): one translation unit, Thumb code.
 //
-// FrontEndMenuScreen, the base of overlay 3's list screens (src/overlay3/front_end_menu_item.h), the twin of the second half of
+// FrontEndMenuScreen, the base of overlay 3's list screens (src/overlay3/front_end_screen.h), the twin of the second half of
 // the main module's MenuScreen (src/menus/menu_screen.cpp; its fields are 0x40 further on there): vf8 fills the items
 // (vf25 of the derived class) and makes their nodes (vf26, frontEndMenuScreenMakeItemNode, frontEndMenuScreenAddItemSprites), the arrows and
 // two sprites; vf7 follows the pad, scrolls the nodes when the current item leaves the ones shown and calls vf13 for
@@ -18,7 +18,7 @@
 #include "menus/text_table.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

@@ -1,6 +1,6 @@
 // EditorTestDrive: one of overlay 2's classes on RaceState (index 0x98; constructors 0x0212426c C1 and
 // 0x021242c0 C2, destructors 0x02124204 D2, 0x02124224 D0, 0x0212424c D1, vtable 0x0212dcd0; its code is
-// src/overlay2/ov002_puzzle_test_drive.cpp). The track editor (TrackEditor, 0x020986dc) creates it or, in a puzzle, the derived
+// src/overlay2/ov002_editor_test_drive.cpp). The track editor (TrackEditor, 0x020986dc) creates it or, in a puzzle, the derived
 // PuzzleTestDrive (src/race/puzzle_test_drive.cpp) as its testDrive. Its fields start in
 // RaceState's tail padding (0x46). enter and vf7 are empty inlines whose copies the ROM has at 0x020b1070 and
 // 0x020b1074; canRestart (returns restartAllowed) is 0x020986fc. No instruction-mode pragmas: the including file chooses.

@@ -22,7 +22,7 @@
 
 struct TrackPieceInfo {
     u8 unk_00[0x30];
-    u8 comboParts[4];  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo): up to 4 combo part piece IDs (0xff = none). Was unk_30, then subPieceIds.
+    u8 comboParts[4];  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo): up to 4 combo part piece IDs (0xff = none). Was unk_30, then subPieceIds.
     char* name1;
     char* name2;
 };

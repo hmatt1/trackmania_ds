@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The single card play's waiting screen: HostSettingsWaitScreen (index 0x3b), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). It shows "MultiCardTitle", the host's name and "NetWaitFor" until the wireless layer
+// (src/overlay3/front_end_screen.h). It shows "MultiCardTitle", the host's name and "NetWaitFor" until the wireless layer
 // (wirelessLayer) brings the host's settings (message 2): they go to networkGame's settings, the challenge mode and
 // the chosen challenges to the menu state (menuState), and it goes on to 0x5b. When the network layer loses the
 // connection it goes to the network error screen (0x3c).
@@ -20,7 +20,7 @@
 #include "wireless_layer.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

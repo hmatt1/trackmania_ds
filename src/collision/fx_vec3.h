@@ -23,7 +23,7 @@
 // converting constructor, the unit reads it as an FxVec3 through a cast (this class has no conversion).
 // What the units' trials showed about the operators (2026-12-17):
 // - operator*(fx32) built by the constructor (arguments evaluated z, y, x) is the form src/race/spring_camera.cpp,
-//   src/race/chase1_camera.cpp, src/race/chase2_camera.cpp, src/race/pull_back_camera.cpp and src/overlay2/ov002_sound_source_handler.cpp need, so it is
+//   src/race/chase1_camera.cpp, src/race/chase2_camera.cpp, src/race/pull_back_camera.cpp and src/overlay2/ov002_car_mounted_camera.cpp need, so it is
 //   the member here; src/overlay2/ov002_player.cpp's update needs a scale written field by field instead (see there)
 //   and src/car/car_physics.h a scalar-first template that stays a call. src/graphics/debug_draw_render.cpp scales a VecFx32 with the
 //   free operator* below.

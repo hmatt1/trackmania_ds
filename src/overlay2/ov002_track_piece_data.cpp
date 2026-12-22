@@ -1,8 +1,8 @@
 // Overlay 2, 0x0212c6f8..0x0212c718 (.init, Thumb), 0x0212c734..0x0212c738 (.ctor), 0x0212e668..0x0212e670 (.bss): a
 // translation unit with no code of its own, only two statics whose constructors the __sinit runs: 0x1922 and 0x4b66,
 // a quarter and three quarters of a turn in fx32 radians (FX32 pi/2 and 3pi/2, as in src/overlay2/ov002_track_editor_pieces.cpp's
-// rotation tables), kept in 16 bits. Nothing reads them. It links between src/overlay2/ov002_track_object_handlers_data.cpp and
-// src/overlay2/ov002_particle_visual.cpp (.init, .ctor and .bss order); with no `code32` the file is Thumb, like its __sinit.
+// rotation tables), kept in 16 bits. Nothing reads them. It links between src/overlay2/ov002_track_object_setup.cpp and
+// src/overlay2/ov002_particle_manager.cpp (.init, .ctor and .bss order); with no `code32` the file is Thumb, like its __sinit.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro/types.h>
 

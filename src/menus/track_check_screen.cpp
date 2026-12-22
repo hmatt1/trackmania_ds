@@ -27,12 +27,12 @@ struct EditorUi {
 };
 
 // The overlay-2 track object (src/race/race_state.cpp has more of it); only what this file reads.
-// EVIDENCE: a partial view of RaceTrack (src/overlay2/ov002_track_editor.cpp). Was Unk_020c45f8_Track.
+// EVIDENCE: a partial view of RaceTrack (src/overlay2/ov002_race_track.cpp). Was Unk_020c45f8_Track.
 struct RaceTrackView {
     u8 unk_0000[4];
-    u8 trackInfoLapCount;  // trackInfo.lapCount. See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
+    u8 trackInfoLapCount;  // trackInfo.lapCount. See src/overlay2/ov002_race_track.cpp. Was unk_0004.
     u8 unk_0005[0x2498 - 5];
-    u8 checkpointCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_2498.
+    u8 checkpointCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_2498.
 };
 struct TrackPieceView;
 

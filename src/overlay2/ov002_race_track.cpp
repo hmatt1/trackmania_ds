@@ -9,7 +9,7 @@
 //
 // The two trigger classes (FinishLineTrigger, the finish, and CheckpointTrigger, a checkpoint) are gaTrigger's
 // (src/collision/camera_trigger_handler.cpp) twins with another part at 0xf4; their slots are the template-like copies at the end of the
-// object (0x0211655c..0x02116a2c). Their pools are shared with the trigger list (src/overlay2/ov002_puzzle_result_screen.cpp).
+// object (0x0211655c..0x02116a2c). Their pools are shared with the trigger list (src/overlay2/ov002_trigger_list.cpp).
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 //
@@ -88,22 +88,22 @@ static inline TrackPieceView* trackPieceView(TrackPiece* piece) {  // Was Unk_ov
 // What overlay 2's 0x02126ee4 gives for a kind.
 // EVIDENCE: a view of TrackPieceInfo (id, cost, envCost, trigger offsets). Was Unk_ov002_0212e598_Entry.
 struct TrackPieceInfoView {
-    u8 id;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_00.
+    u8 id;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_00.
     u8 unk_01[7];
-    u8 cost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_08.
-    u8 envCost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_09.
+    u8 cost;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_08.
+    u8 envCost;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_09.
     u8 unk_0A[0x3c - 0x0a];
-    fx32 triggerOffsetZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_3C.
-    fx32 triggerOffsetY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_40.
-    fx32 triggerScaleX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_44.
-    fx32 triggerScaleY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_48.
+    fx32 triggerOffsetZ;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_3C.
+    fx32 triggerOffsetY;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_40.
+    fx32 triggerScaleX;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_44.
+    fx32 triggerScaleY;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_48.
 };
 
 // What overlay 2's 0x02126f2c gives for an id: the piece's size (sx x sy x sz cells).
 // EVIDENCE: a view of TrackPieceShape (sx, sy, sz). Was Unk_ov002_0212e598_Info.
 struct TrackPieceShapeView {
     u8 unk_00[8];
-    u8 sx;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceShape). Was unk_08.
+    u8 sx;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceShape). Was unk_08.
     u8 sy;  // Was unk_09.
     u8 sz;  // Was unk_0A.
 };
@@ -139,14 +139,14 @@ struct RaceStateView {
 // EVIDENCE: a view of CameraManager (cameraManager; fovKick, fovKickRising). Was Unk_ov002_0212e598_Bac.
 struct CameraManagerView {
     u8 unk_00[0x28];
-    s32 fovKick;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_28.
-    u8 fovKickRising;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_2C.
+    s32 fovKick;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_28.
+    u8 fovKickRising;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_2C.
 };
 
 // EVIDENCE: a view of TrackScene (trackScene; startPosition at 0xe8). Was Unk_ov002_0212e598_Bb8.
 struct TrackSceneView {
     u8 unk_00[0xe8];
-    VecFx32 startPosition;  // startMatrix's position row. See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_E8.
+    VecFx32 startPosition;  // startMatrix's position row. See src/overlay2/ov002_track_scene.cpp. Was unk_E8.
 };
 
 // EVIDENCE: a view of Player (velocity at 0x94). Was Unk_ov002_0212e598_Player.
@@ -218,7 +218,7 @@ struct CheckpointTriggerPart {
     void onEnter(int playerIndex);
 };
 
-// The part of a finish line; its functions are overlay 2's 0x0212679c..0x021267d0 (src/overlay2/ov002_collision_world_base.cpp,
+// The part of a finish line; its functions are overlay 2's 0x0212679c..0x021267d0 (src/overlay2/ov002_editor_grid.cpp,
 // C linkage there).
 // EVIDENCE: FinishLineTrigger's part (at 0xf4), as CheckpointTriggerPart is CheckpointTrigger's: its slots call
 //   finishLinePartSetMatrix/SetPosition/Reset/Update/OnEnter/OnStay/OnLeave, its constructor finishLinePartInit.
@@ -289,7 +289,7 @@ void raceHudRestart(RaceHudView* self, BOOL withCountdown);
 
 // ---- the triggers ----
 
-// REVISIT: as in src/overlay2/ov002_puzzle_result_screen.cpp (the same names, which the link needs): the two pools of triggers,
+// REVISIT: as in src/overlay2/ov002_trigger_list.cpp (the same names, which the link needs): the two pools of triggers,
 // class templates' static members. Defined in the reverse of that file's order: this object's __sinit makes the
 // 10-block pool first.
 // EVIDENCE: CheckpointTrigger's operator new/delete use the 15-block pool, FinishLineTrigger's the 10-block one.
@@ -311,7 +311,7 @@ template <int N>
 ObjectPool FinishLineTriggerPool<N>::s_pool(10, "gaTrigger");
 
 // REVISIT: the two trigger classes are written as class templates (with a dummy parameter), as the plane and box
-// triggers of src/overlay2/ov002_track_object_handlers_data.cpp: their functions come after all of this file's own with std::string's
+// triggers of src/overlay2/ov002_track_object_setup.cpp: their functions come after all of this file's own with std::string's
 // destructor inlined in each D0, which is how class templates' members come out. The byte isDebugDrawn/setDebugDrawn read and write is
 // each one's static member.
 
@@ -878,7 +878,7 @@ void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex) {
     raceHudOnCheckpoint(raceHud, checkpointNumber);
 }
 
-// The finish line was crossed (src/overlay2/ov002_collision_world_base.cpp).
+// The finish line was crossed (src/overlay2/ov002_editor_grid.cpp).
 // EVIDENCE: the finish line's part (finishLinePartOnEnter) calls it; it calls the race state's onFinishLine. Was
 //   func_ov002_02115b14. Its argument (always 1) is passed on; no onFinishLine reads it.
 void raceTrackOnFinishLine(RaceTrack* self, s32 unused) {

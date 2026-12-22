@@ -52,7 +52,7 @@ const char* LuaRef::toString() {
 }
 
 // EVIDENCE: elements 1..3 of the table as numbers; overlay 2 reads "BumperCamPos"/"BonnetCamTarget"/... of
-//   "config/cameras" with it (src/overlay2/ov002_sound_source_handler.cpp). Was func_020704ec.
+//   "config/cameras" with it (src/overlay2/ov002_car_mounted_camera.cpp). Was func_020704ec.
 FxVec3 LuaRef::getVec3() {
     return FxVec3(getNumber(0), getNumber(1), getNumber(2));
 }

@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copy of the base's vf11 (ARM).
 //
 // The network warning screen: NetworkWarningScreen (index 0x41), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered from (returnScreen)
+// (src/overlay3/front_end_screen.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered from (returnScreen)
 // and the players the network layer has (playerMask); vf7 leaves for the network error screen (0x3c) when they change,
 // goes back to returnScreen on 1001 (B) and leaves the network game for 0x34 on 1000 (A).
 // The object starts with the implicit destructor's copies (D1, D0) and the base's vf11 copy (ARM; its vf10 copy is
@@ -17,7 +17,7 @@
 #include "network_link.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

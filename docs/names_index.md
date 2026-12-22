@@ -236,50 +236,50 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `data_027e0b44` | `cameraInModelSpace` | global |  | src/graphics/lamp_material.cpp:66 |
 | `data_027e0ba4` | `padInput` | global |  | src/core/pad_input.cpp:47 |
 | `data_027e0ba8` | `playerCarList` | global |  | src/car/player_car_list.cpp:73 |
-| `data_027e0bac` | `cameraManager` | global |  | src/overlay2/ov002_car_audio.cpp:173 |
-| `data_027e0bb0` | `trackObjectSetup` | global |  | src/overlay2/ov002_track_object_handlers_data.cpp:380 |
+| `data_027e0bac` | `cameraManager` | global |  | src/overlay2/ov002_camera_manager.cpp:173 |
+| `data_027e0bb0` | `trackObjectSetup` | global |  | src/overlay2/ov002_track_object_setup.cpp:380 |
 | `data_027e0bb4` | `playerManager` | global |  | src/overlay2/ov002_player_manager.cpp:122 |
-| `data_027e0bb8` | `trackScene` | global |  | src/overlay2/ov002_track_scene_manager_data.cpp:245 |
+| `data_027e0bb8` | `trackScene` | global |  | src/overlay2/ov002_track_scene.cpp:245 |
 | `data_027e0bbc` | `usLanguageButtonPos` | global |  | src/overlay3/language_select.cpp:93 |
 | `data_027e0bd4` | `languageButtonPos` | global |  | src/overlay3/language_select.cpp:87 |
 | `data_027e0bfc` | `backgroundFader` | global |  | src/overlay3/background_crossfader.cpp:71 |
 | `data_027e0c00` | `menuState` | global |  | src/overlay3/menu_state.cpp:56 |
 | `data_ov002_0212b618` | `pieceButtonX` | global |  | src/overlay2/ov002_editor_ui.cpp:193 |
 | `data_ov002_0212b62c` | `helpIconCells` | global |  | src/overlay2/ov002_editor_ui.cpp:197 |
-| `data_ov002_0212b688` | `roadPieceJoins` | global |  | src/overlay2/ov002_challenge_finish_handler.cpp:63 |
-| `data_ov002_0212b698` | `defaultRoadPieceIds` | global |  | src/overlay2/ov002_challenge_finish_handler.cpp:72 |
-| `data_ov002_0212b6a8` | `defaultRoadPieceKinds` | global |  | src/overlay2/ov002_challenge_finish_handler.cpp:76 |
-| `data_ov002_0212b72c` | `triggerLookAhead` | global |  | src/overlay2/ov002_puzzle_result_screen.cpp:324 |
-| `data_ov002_0212b75c` | `maxOtherCarSounds` | global |  | src/overlay2/ov002_track_scene_manager.cpp:315 |
-| `data_ov002_0212b760` | `cameraSwitchCycle` | global |  | src/overlay2/ov002_car_audio.cpp:178 |
-| `data_ov002_0212b784` | `envCostLimits` | global |  | src/overlay2/ov002_collision_world_base.cpp:176 |
-| `data_ov002_0212b790` | `pillarCostByHeight` | global |  | src/overlay2/ov002_collision_world_base.cpp:179 |
-| `data_ov002_0212bd60` | `pieceYOffsetByEnvironment` | global |  | src/overlay2/ov002_replay_ghost.cpp:39 |
+| `data_ov002_0212b688` | `roadPieceJoins` | global |  | src/overlay2/ov002_road_painter.cpp:63 |
+| `data_ov002_0212b698` | `defaultRoadPieceIds` | global |  | src/overlay2/ov002_road_painter.cpp:72 |
+| `data_ov002_0212b6a8` | `defaultRoadPieceKinds` | global |  | src/overlay2/ov002_road_painter.cpp:76 |
+| `data_ov002_0212b72c` | `triggerLookAhead` | global |  | src/overlay2/ov002_trigger_list.cpp:324 |
+| `data_ov002_0212b75c` | `maxOtherCarSounds` | global |  | src/overlay2/ov002_car_audio.cpp:315 |
+| `data_ov002_0212b760` | `cameraSwitchCycle` | global |  | src/overlay2/ov002_camera_manager.cpp:178 |
+| `data_ov002_0212b784` | `envCostLimits` | global |  | src/overlay2/ov002_editor_grid.cpp:176 |
+| `data_ov002_0212b790` | `pillarCostByHeight` | global |  | src/overlay2/ov002_editor_grid.cpp:179 |
+| `data_ov002_0212bd60` | `pieceYOffsetByEnvironment` | global |  | src/overlay2/ov002_track_loader.cpp:39 |
 | `data_ov002_0212c9c0` | `editorFolderCellNames` | global |  | src/overlay2/ov002_editor_ui.cpp:207 |
 | `data_ov002_0212c9cc` | `editorPaletteNames` | global |  | src/overlay2/ov002_editor_ui.cpp:214 |
 | `data_ov002_0212c9d8` | `editorBlockCellNames` | global |  | src/overlay2/ov002_editor_ui.cpp:200 |
-| `data_ov002_0212d084` | `fineSmokeName` | global |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:89 |
+| `data_ov002_0212d084` | `fineSmokeName` | global |  | src/overlay2/ov002_fine_smoke_emitter.cpp:89 |
 | `data_ov002_0212d138` | `smokeDriftSpeed` | global |  | src/overlay2/ov002_player_car.cpp:372 |
 | `data_ov002_0212d210` | `hudTimerFont40` | global |  | src/overlay2/ov002_hud_timer.cpp:109 |
 | `data_ov002_0212d214` | `hudTimerFont28` | global |  | src/overlay2/ov002_hud_timer.cpp:107 |
-| `data_ov002_0212d4bc` | `maxCarSounds` | global |  | src/overlay2/ov002_track_scene_manager.cpp:313 |
+| `data_ov002_0212d4bc` | `maxCarSounds` | global |  | src/overlay2/ov002_car_audio.cpp:313 |
 | `data_ov002_0212d5f4` | `raceHudBottomPaletteName` | global |  | src/overlay2/ov002_race_hud.cpp:352 |
 | `data_ov002_0212d5f8` | `raceHudBackingName` | global |  | src/overlay2/ov002_race_hud.cpp:350 |
 | `data_ov002_0212d5fc` | `raceHudSpritePaletteName` | global |  | src/overlay2/ov002_race_hud.cpp:348 |
 | `data_ov002_0212e244` | `showPieceMarkers` | global |  | src/overlay2/ov002_track_editor_pieces.cpp:135 |
-| `data_ov002_0212e500` | `fineSmokeSpawnMax` | global |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:93 |
-| `data_ov002_0212e50c` | `fineSmokeSpawnMin` | global |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:91 |
-| `data_ov002_0212e518` | `triggerList` | global |  | src/overlay2/ov002_puzzle_result_screen.cpp:351 |
-| `data_ov002_0212e598` | `raceTrack` | global |  | src/overlay2/ov002_track_editor.cpp:520 |
-| `data_ov002_0212e5bc` | `carAudio` | global |  | src/overlay2/ov002_track_scene_manager.cpp:296 |
+| `data_ov002_0212e500` | `fineSmokeSpawnMax` | global |  | src/overlay2/ov002_fine_smoke_emitter.cpp:93 |
+| `data_ov002_0212e50c` | `fineSmokeSpawnMin` | global |  | src/overlay2/ov002_fine_smoke_emitter.cpp:91 |
+| `data_ov002_0212e518` | `triggerList` | global |  | src/overlay2/ov002_trigger_list.cpp:351 |
+| `data_ov002_0212e598` | `raceTrack` | global |  | src/overlay2/ov002_race_track.cpp:520 |
+| `data_ov002_0212e5bc` | `carAudio` | global |  | src/overlay2/ov002_car_audio.cpp:296 |
 | `data_ov002_0212e5c0` | `raceHud` | global |  | src/overlay2/ov002_race_hud.cpp:365 |
 | `data_ov002_0212e5c4` | `raceHudTrackNamePos` | global |  | src/overlay2/ov002_race_hud.cpp:360 |
 | `data_ov002_0212e5cc` | `raceHudNetIconPos` | global |  | src/overlay2/ov002_race_hud.cpp:356 |
 | `data_ov002_0212e5d4` | `raceHudSoloTrackNamePos` | global |  | src/overlay2/ov002_race_hud.cpp:358 |
-| `data_ov002_0212e670` | `particleManager` | global |  | src/overlay2/ov002_particle_visual.cpp:46 |
-| `data_ov002_0212e678` | `trackPieceCatalog` | global |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:450 |
-| `data_ov002_0212e67c` | `rotatedShapeGrid` | global |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:332 |
-| `data_ov002_0212e778` | `trackLoader` | global |  | src/overlay2/ov002_replay_ghost.cpp:111 |
+| `data_ov002_0212e670` | `particleManager` | global |  | src/overlay2/ov002_particle_manager.cpp:46 |
+| `data_ov002_0212e678` | `trackPieceCatalog` | global |  | src/overlay2/ov002_track_piece_catalog.cpp:450 |
+| `data_ov002_0212e67c` | `rotatedShapeGrid` | global |  | src/overlay2/ov002_track_piece_catalog.cpp:332 |
+| `data_ov002_0212e778` | `trackLoader` | global |  | src/overlay2/ov002_track_loader.cpp:111 |
 | `data_ov003_0212189c` | `frontEndCycleColors` | global |  | src/overlay3/front_end_screen.cpp:75 |
 | `data_ov003_021218e8` | `skinViewCameras` | global |  | src/overlay3/shop_skin_viewer.cpp:93 |
 | `data_ov003_021249f8` | `vehicleSelectCellName` | global |  | src/overlay3/vehicle_select.cpp:125 |
@@ -288,9 +288,9 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `data_ov003_021268a4` | `shopSkinBottomBackground` | global |  | src/overlay3/shop_skin_viewer.cpp:82 |
 | `data_ov003_021268a8` | `shopSkinTopBackground` | global |  | src/overlay3/shop_skin_viewer.cpp:79 |
 | `data_ov003_02126de0` | `environmentMedalMarkPos` | global |  | src/overlay3/environment_select.cpp:98 |
-| `data_ov003_02126de8` | `challengeMode8MedalPos` | global |  | src/overlay3/records_screens.cpp:183 |
-| `data_ov003_02126df0` | `challengeMedalPos` | global |  | src/overlay3/records_screens.cpp:181 |
-| `data_ov003_02126df8` | `challengeMedalMarkPos` | global |  | src/overlay3/records_screens.cpp:174 |
+| `data_ov003_02126de8` | `challengeMode8MedalPos` | global |  | src/overlay3/challenge_select.cpp:183 |
+| `data_ov003_02126df0` | `challengeMedalPos` | global |  | src/overlay3/challenge_select.cpp:181 |
+| `data_ov003_02126df8` | `challengeMedalMarkPos` | global |  | src/overlay3/challenge_select.cpp:174 |
 | `data_ov003_02126e00` | `difficultyMedalMarkPos` | global |  | src/overlay3/difficulty_menu.cpp:97 |
 | `data_ov003_02126e08` | `gameListCount` | global |  | src/overlay3/send_track_recv.cpp:144 |
 | `data_ov003_02126e0c` | `trackToSendRecord` | global |  | src/overlay3/send_track_send.cpp:103 |
@@ -1342,8 +1342,8 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_020cfb40` | `ShopBlockListScreen::updateBlockModel` | method |  | src/menus/shop_block_list_screen.cpp:312 |
 | `func_020cfce8` | `ShopBlockListScreen::loadBlockModel` | method |  | src/menus/shop_block_list_screen.cpp:272 |
 | `func_020cff7c` | `ShopBlockListScreen::setModelName` | method |  | src/menus/shop_block_list_screen.h:58 |
-| `func_020d06f4` | `FrontEndScreen::getItemMenu` | method |  | src/overlay3/front_end_menu_item.h:106 |
-| `func_020d0714` | `FrontEndScreen::getTitleMenu` | method |  | src/overlay3/front_end_menu_item.h:106 |
+| `func_020d06f4` | `FrontEndScreen::getItemMenu` | method |  | src/overlay3/front_end_screen.h:106 |
+| `func_020d0714` | `FrontEndScreen::getTitleMenu` | method |  | src/overlay3/front_end_screen.h:106 |
 | `func_020d0da0` | `SavedTracks::readU32` | method |  | src/io/saved_tracks.cpp:259 |
 | `func_020d0ec8` | `SavedTracks::parseInfo` | method |  | src/io/saved_tracks.cpp:228 |
 | `func_020d1434` | `SavedTracks::setPackedTrackName` | method |  | src/io/saved_tracks.cpp:219 |
@@ -1373,13 +1373,13 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_020ffe98` | `MultiplayerChallengeSelectScreen::addTrackChoices` | method |  | src/overlay3/multiplayer_challenge_select.cpp:217 |
 | `func_020fff60` | `MultiplayerChallengeSelectScreen::makeTrackChoices` | method |  | src/overlay3/multiplayer_challenge_select.cpp:198 |
 | `func_021002e0` | `MultiplayerChallengeSelectScreen::trackIndexOfChoice` | method |  | src/overlay3/multiplayer_challenge_select.cpp:132 |
-| `func_02101a04` | `ChallengeSelectScreen::makeMedalNodes` | method |  | src/overlay3/records_screens.cpp:787 |
-| `func_02101eb0` | `ChallengeSelectScreen::formatTime` | method |  | src/overlay3/records_screens.cpp:758 |
-| `func_02101f5c` | `ChallengeSelectScreen::readGhostTime` | method |  | src/overlay3/records_screens.cpp:735 |
-| `func_02102000` | `ChallengeSelectScreen::readChallengeTimes` | method |  | src/overlay3/records_screens.cpp:707 |
-| `func_021022a4` | `ChallengeSelectScreen::difficultyTextName` | method |  | src/overlay3/records_screens.cpp:644 |
-| `func_02102320` | `ChallengeSelectScreen::titleTextName` | method |  | src/overlay3/records_screens.cpp:621 |
-| `func_02102eb0` | `ChallengeSelectScreen::addChallengeItem` | method |  | src/overlay3/records_screens.cpp:246 |
+| `func_02101a04` | `ChallengeSelectScreen::makeMedalNodes` | method |  | src/overlay3/challenge_select.cpp:787 |
+| `func_02101eb0` | `ChallengeSelectScreen::formatTime` | method |  | src/overlay3/challenge_select.cpp:758 |
+| `func_02101f5c` | `ChallengeSelectScreen::readGhostTime` | method |  | src/overlay3/challenge_select.cpp:735 |
+| `func_02102000` | `ChallengeSelectScreen::readChallengeTimes` | method |  | src/overlay3/challenge_select.cpp:707 |
+| `func_021022a4` | `ChallengeSelectScreen::difficultyTextName` | method |  | src/overlay3/challenge_select.cpp:644 |
+| `func_02102320` | `ChallengeSelectScreen::titleTextName` | method |  | src/overlay3/challenge_select.cpp:621 |
+| `func_02102eb0` | `ChallengeSelectScreen::addChallengeItem` | method |  | src/overlay3/challenge_select.cpp:246 |
 | `func_02103c70` | `DifficultySelectScreen::addDifficultyItem` | method |  | src/overlay3/difficulty_menu.cpp:124 |
 | `func_02104364` | `LanguageSelectScreen::currentLanguageIndex` | method |  | src/overlay3/language_select.cpp:257 |
 | `func_021043cc` | `LanguageSelectScreen::applyLanguage` | method |  | src/overlay3/language_select.cpp:218 |
@@ -1390,7 +1390,7 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_021072f8` | `ReceiveTrackScreen::startSearch` | method |  | src/overlay3/send_track_recv.cpp:366 |
 | `func_02108464` | `SendTrackScreen::sendTrackPieces` | method |  | src/overlay3/send_track_send.cpp:314 |
 | `func_02108580` | `SendTrackScreen::offerTrack` | method |  | src/overlay3/send_track_send.cpp:287 |
-| `func_021090e0` | `HostSettingsWaitScreen::receiveSettings` | method |  | src/overlay3/single_card_wait_host.cpp:95 |
+| `func_021090e0` | `HostSettingsWaitScreen::receiveSettings` | method |  | src/overlay3/host_settings_wait.cpp:95 |
 | `func_0210bfb8` | `PlayerCarView::setWheel` | method |  | src/car/car_physics.h:148 |
 | `func_0210c00c` | `PlayerCarView::setHubMatrix` | method |  | src/car/car_physics.h:150 |
 | `func_0210c8b4` | `StatisticsPageScreen::addRecentPlayers` | method |  | src/overlay3/statistics_pages.cpp:345 |
@@ -1409,13 +1409,13 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_0210ebb4` | `HudTimer::moveToLayer` | method |  | src/overlay2/ov002_hud_timer.cpp:211 |
 | `func_0210ec5c` | `HudTimer::removeSprites` | method |  | src/overlay2/ov002_hud_timer.cpp:189 |
 | `func_0210ed60` | `HudTimer::createSprites` | method |  | src/overlay2/ov002_hud_timer.cpp:136 |
-| `func_0211265c` | `Gearbox::getTopSpeed` | method |  | src/overlay2/ov002_network_player.cpp:303 |
-| `func_021127e0` | `Gearbox::update` | method |  | src/overlay2/ov002_network_player.cpp:174 |
-| `func_02112b08` | `Gearbox::reset` | method |  | src/overlay2/ov002_network_player.cpp:157 |
-| `func_02112eac` | `Gearbox::setParams` | method |  | src/overlay2/ov002_network_player.cpp:112 |
-| `func_021162f4` | `NetworkGameSetupScreen::makeDifficultyChoice` | method |  | src/overlay3/hotseat_game_setup.cpp:290 |
-| `func_02116574` | `NetworkGameSetupScreen::applySettings` | method |  | src/overlay3/hotseat_game_setup.cpp:222 |
-| `func_0211a4d4` | `HotSeatSetupScreen::makeDifficultyChoice` | method |  | src/overlay3/hotseat_game_setup_2.cpp:380 |
+| `func_0211265c` | `Gearbox::getTopSpeed` | method |  | src/overlay2/ov002_gearbox.cpp:303 |
+| `func_021127e0` | `Gearbox::update` | method |  | src/overlay2/ov002_gearbox.cpp:174 |
+| `func_02112b08` | `Gearbox::reset` | method |  | src/overlay2/ov002_gearbox.cpp:157 |
+| `func_02112eac` | `Gearbox::setParams` | method |  | src/overlay2/ov002_gearbox.cpp:112 |
+| `func_021162f4` | `NetworkGameSetupScreen::makeDifficultyChoice` | method |  | src/overlay3/network_game_setup.cpp:290 |
+| `func_02116574` | `NetworkGameSetupScreen::applySettings` | method |  | src/overlay3/network_game_setup.cpp:222 |
+| `func_0211a4d4` | `HotSeatSetupScreen::makeDifficultyChoice` | method |  | src/overlay3/hotseat_game_setup.cpp:380 |
 | `func_0211bf74` | `SplashScreen::showPage` | method |  | src/overlay3/splash_screens.cpp:209 |
 | `func_0211c0a4` | `SplashScreen::nextPage` | method |  | src/overlay3/splash_screens.cpp:185 |
 | `func_0211c938` | `NameEntryScreen::checkName` | method |  | src/overlay3/name_entry.cpp:343 |
@@ -1423,7 +1423,7 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_0211d940` | `ShopSkinListScreen::loadSkinModel` | method |  | src/overlay3/shop_skin_viewer.cpp:274 |
 | `func_0211e25c` | `ProfileSlotMenuScreen::setSlot` | method |  | src/overlay3/profile_management.cpp:180 |
 | `func_0211e6ec` | `ProfileSelectScreen::addProfileItem` | method |  | src/overlay3/profile_select.cpp:177 |
-| `func_0211ee2c` | `FrontEndSavedTrackScreen::addEntry` | method |  | src/overlay3/front_end_menu_item.h:260 |
+| `func_0211ee2c` | `FrontEndSavedTrackScreen::addEntry` | method |  | src/overlay3/front_end_screen.h:260 |
 | `func_ov002_020ffe90` | `PauseScreen::changeTrack` | method |  | src/overlay2/ov002_pause_screen.cpp:146 |
 | `func_ov002_020fff9c` | `PauseScreen::restartRace` | method |  | src/overlay2/ov002_pause_screen.cpp:146 |
 | `func_ov002_02100268` | `PauseScreen::resumeRace` | method |  | src/overlay2/ov002_pause_screen.cpp:146 |
@@ -1475,18 +1475,18 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_ov002_021090bc` | `trackPiecePlace` | function |  | src/overlay2/ov002_track_editor_pieces.cpp:511 |
 | `func_ov002_02109394` | `trackPieceRotate` | function |  | src/overlay2/ov002_track_editor_pieces.cpp:481 |
 | `func_ov002_021096e8` | `trackPieceSetPosition` | function |  | src/overlay2/ov002_track_editor_pieces.cpp:390 |
-| `func_ov002_0210a6e8` | `roadPainterClearOverlaps` | function |  | src/overlay2/ov002_challenge_finish_handler.cpp:322 |
-| `func_ov002_0210a774` | `roadPainterReset` | function |  | src/overlay2/ov002_challenge_finish_handler.cpp:314 |
-| `func_ov002_0210a790` | `roadPainterIsSamePiece` | function |  | src/overlay2/ov002_challenge_finish_handler.cpp:281 |
-| `func_ov002_0210a86c` | `roadPainterMakeJoiningPiece` | function |  | src/overlay2/ov002_challenge_finish_handler.cpp:227 |
-| `func_ov002_0210ab34` | `roadPainterPaint` | function |  | src/overlay2/ov002_challenge_finish_handler.cpp:158 |
-| `func_ov002_0210ae80` | `roadPainterSetFamily` | function |  | src/overlay2/ov002_challenge_finish_handler.cpp:123 |
-| `func_ov002_0210af48` | `visualParticleSetTexture` | function |  | src/overlay2/ov002_track_object_handlers.cpp:106 |
-| `func_ov002_0210af58` | `sprayEmitterReset` | function |  | src/overlay2/ov002_track_object_handlers.cpp:97 |
-| `func_ov002_0210b58c` | `fineSmokeEmitterCreateVisual` | function |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:241 |
-| `func_ov002_0210b680` | `fineSmokeEmitterSpawn` | function |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:215 |
-| `func_ov002_0210b7b4` | `fineSmokeEmitterReset` | function |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:206 |
-| `func_ov002_0210b7e4` | `fineSmokeEmitterUpdate` | function |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:170 |
+| `func_ov002_0210a6e8` | `roadPainterClearOverlaps` | function |  | src/overlay2/ov002_road_painter.cpp:322 |
+| `func_ov002_0210a774` | `roadPainterReset` | function |  | src/overlay2/ov002_road_painter.cpp:314 |
+| `func_ov002_0210a790` | `roadPainterIsSamePiece` | function |  | src/overlay2/ov002_road_painter.cpp:281 |
+| `func_ov002_0210a86c` | `roadPainterMakeJoiningPiece` | function |  | src/overlay2/ov002_road_painter.cpp:227 |
+| `func_ov002_0210ab34` | `roadPainterPaint` | function |  | src/overlay2/ov002_road_painter.cpp:158 |
+| `func_ov002_0210ae80` | `roadPainterSetFamily` | function |  | src/overlay2/ov002_road_painter.cpp:123 |
+| `func_ov002_0210af48` | `visualParticleSetTexture` | function |  | src/overlay2/ov002_spray_emitter.cpp:106 |
+| `func_ov002_0210af58` | `sprayEmitterReset` | function |  | src/overlay2/ov002_spray_emitter.cpp:97 |
+| `func_ov002_0210b58c` | `fineSmokeEmitterCreateVisual` | function |  | src/overlay2/ov002_fine_smoke_emitter.cpp:241 |
+| `func_ov002_0210b680` | `fineSmokeEmitterSpawn` | function |  | src/overlay2/ov002_fine_smoke_emitter.cpp:215 |
+| `func_ov002_0210b7b4` | `fineSmokeEmitterReset` | function |  | src/overlay2/ov002_fine_smoke_emitter.cpp:206 |
+| `func_ov002_0210b7e4` | `fineSmokeEmitterUpdate` | function |  | src/overlay2/ov002_fine_smoke_emitter.cpp:170 |
 | `func_ov002_0210bdfc` | `playerCarSetSkin` | function |  | src/overlay2/ov002_player_car.cpp:997 |
 | `func_ov002_0210c040` | `playerCarPlaceWheels` | function |  | src/overlay2/ov002_player_car.cpp:941 |
 | `func_ov002_0210c270` | `playerCarSetVisible` | function |  | src/overlay2/ov002_player_car.cpp:932 |
@@ -1505,69 +1505,69 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_ov002_0210e974` | `hudTimerResetCellsFor` | function |  | src/overlay2/ov002_hud_timer.cpp:322 |
 | `func_ov002_0210eb0c` | `hudTimerGetSize` | function |  | src/overlay2/ov002_hud_timer.cpp:273 |
 | `func_ov002_0210eb60` | `hudTimerReset` | function |  | src/overlay2/ov002_hud_timer.cpp:239 |
-| `func_ov002_0210faa0` | `triggerListClear` | function |  | src/overlay2/ov002_puzzle_result_screen.cpp:508 |
-| `func_ov002_0210fc08` | `triggerListReset` | function |  | src/overlay2/ov002_puzzle_result_screen.cpp:488 |
-| `func_ov002_0210fdb4` | `triggerListUpdate` | function |  | src/overlay2/ov002_puzzle_result_screen.cpp:428 |
-| `func_ov002_021100e0` | `triggerListResetPoint` | function |  | src/overlay2/ov002_puzzle_result_screen.cpp:420 |
-| `func_ov002_0211015c` | `triggerListFind` | function |  | src/overlay2/ov002_puzzle_result_screen.cpp:408 |
-| `func_ov002_02110230` | `triggerListAdd` | function |  | src/overlay2/ov002_puzzle_result_screen.cpp:398 |
+| `func_ov002_0210faa0` | `triggerListClear` | function |  | src/overlay2/ov002_trigger_list.cpp:508 |
+| `func_ov002_0210fc08` | `triggerListReset` | function |  | src/overlay2/ov002_trigger_list.cpp:488 |
+| `func_ov002_0210fdb4` | `triggerListUpdate` | function |  | src/overlay2/ov002_trigger_list.cpp:428 |
+| `func_ov002_021100e0` | `triggerListResetPoint` | function |  | src/overlay2/ov002_trigger_list.cpp:420 |
+| `func_ov002_0211015c` | `triggerListFind` | function |  | src/overlay2/ov002_trigger_list.cpp:408 |
+| `func_ov002_02110230` | `triggerListAdd` | function |  | src/overlay2/ov002_trigger_list.cpp:398 |
 | `func_ov002_021108fc` | `getPlayerCarMatrix` | function |  | src/overlay2/ov002_player.cpp:213 |
 | `func_ov002_02110bd8` | `Player::placeCar` | method |  | src/overlay2/ov002_player.h:103 |
 | `func_ov002_02110d44` | `Player::setVehicle` | method |  | src/overlay2/ov002_player.h:107 |
 | `func_ov002_02111758` | `localPlayerPassCheckpoint` | function |  | src/overlay2/ov002_local_player.cpp:177 |
 | `func_ov002_021118b4` | `LocalPlayer::applyControls` | method |  | src/overlay2/ov002_local_player.cpp:282 |
-| `func_ov002_02111d04` | `networkPlayerPark` | function |  | src/overlay2/ov002_network_player_park.cpp:97 |
-| `func_ov002_02111d54` | `networkPlayerPark` | function |  | src/overlay2/ov002_network_player_park.cpp:97 |
-| `func_ov002_02111f44` | `networkPlayerPark` | function |  | src/overlay2/ov002_network_player_park.cpp:97 |
-| `func_ov002_021125a8` | `gearboxGetBrake` | function |  | src/overlay2/ov002_network_player.cpp:309 |
-| `func_ov002_02112690` | `gearboxGetTorque` | function |  | src/overlay2/ov002_network_player.cpp:278 |
-| `func_ov002_021127c0` | `gearboxSetGear` | function |  | src/overlay2/ov002_network_player.cpp:265 |
-| `func_ov002_02112b40` | `gearboxSetGears` | function |  | src/overlay2/ov002_network_player.cpp:142 |
-| `func_ov002_021134b8` | `raceTrackFindNeighboursOfKind` | function |  | src/overlay2/ov002_track_editor.cpp:1639 |
-| `func_ov002_02113654` | `raceTrackMakeFinishLine` | function |  | src/overlay2/ov002_track_editor.cpp:1602 |
-| `func_ov002_02113844` | `raceTrackMakeCheckpoints` | function |  | src/overlay2/ov002_track_editor.cpp:1531 |
-| `func_ov002_02113d18` | `raceTrackMakeFinishLines` | function |  | src/overlay2/ov002_track_editor.cpp:1514 |
-| `func_ov002_02113d88` | `raceTrackCountFinishes` | function |  | src/overlay2/ov002_track_editor.cpp:1501 |
-| `func_ov002_02113de8` | `raceTrackCountStarts` | function |  | src/overlay2/ov002_track_editor.cpp:1489 |
-| `func_ov002_02113e48` | `raceTrackGetStart` | function |  | src/overlay2/ov002_track_editor.cpp:1483 |
-| `func_ov002_02113ed8` | `raceTrackFillGrid` | function |  | src/overlay2/ov002_track_editor.cpp:1385 |
-| `func_ov002_02114368` | `raceTrackSetPieces` | function |  | src/overlay2/ov002_track_editor.cpp:1345 |
-| `func_ov002_021144d8` | `raceTrackRestart` | function |  | src/overlay2/ov002_track_editor.cpp:1317 |
-| `func_ov002_02114624` | `raceTrackSetDetailLevels` | function |  | src/overlay2/ov002_track_editor.cpp:1259 |
-| `func_ov002_021147f8` | `raceTrackAddFarPiece` | function |  | src/overlay2/ov002_track_editor.cpp:1215 |
-| `func_ov002_021149b8` | `raceTrackUpdateDetail` | function |  | src/overlay2/ov002_track_editor.cpp:1093 |
-| `func_ov002_02114f44` | `raceTrackGetPieceAt` | function |  | src/overlay2/ov002_track_editor.cpp:1080 |
-| `func_ov002_021150ac` | `raceTrackIndexOf` | function |  | src/overlay2/ov002_track_editor.cpp:1069 |
-| `func_ov002_021150e4` | `raceTrackUpdate` | function |  | src/overlay2/ov002_track_editor.cpp:991 |
-| `func_ov002_02115730` | `raceTrackSetCurrentPiece` | function |  | src/overlay2/ov002_track_editor.cpp:956 |
-| `func_ov002_0211584c` | `raceTrackSetCurrentPieceAt` | function |  | src/overlay2/ov002_track_editor.cpp:937 |
-| `func_ov002_021159f8` | `raceTrackIsPieceNear` | function |  | src/overlay2/ov002_track_editor.cpp:897 |
-| `func_ov002_02115b14` | `raceTrackOnFinishLine` | function |  | src/overlay2/ov002_track_editor.cpp:884 |
-| `func_ov002_02115b54` | `raceTrackOnCheckpoint` | function |  | src/overlay2/ov002_track_editor.cpp:869 |
-| `func_ov002_02115bac` | `raceTrackResetWithHud` | function |  | src/overlay2/ov002_track_editor.cpp:860 |
-| `func_ov002_02115bec` | `raceTrackSetFollowedPlayer` | function |  | src/overlay2/ov002_track_editor.cpp:848 |
-| `func_ov002_02115bf8` | `raceTrackGetFollowedPlayer` | function |  | src/overlay2/ov002_track_editor.cpp:842 |
-| `func_ov002_02115c18` | `raceTrackReleaseNearPieces` | function |  | src/overlay2/ov002_track_editor.cpp:836 |
-| `func_ov002_02115c74` | `raceTrackResetToStart` | function |  | src/overlay2/ov002_track_editor.cpp:794 |
-| `func_ov002_02116030` | `raceTrackLoad` | function |  | src/overlay2/ov002_track_editor.cpp:706 |
-| `func_ov002_02116a2c` | `carAudioUpdateDoppler` | function |  | src/overlay2/ov002_track_scene_manager.cpp:1067 |
-| `func_ov002_02116b74` | `carAudioStopAll` | function |  | src/overlay2/ov002_track_scene_manager.cpp:1048 |
-| `func_ov002_02116eb4` | `carAudioFadeOut` | function |  | src/overlay2/ov002_track_scene_manager.cpp:1038 |
-| `func_ov002_02116ee4` | `carAudioFadeIn` | function |  | src/overlay2/ov002_track_scene_manager.cpp:1027 |
-| `func_ov002_02116f0c` | `carAudioPlayHorn` | function |  | src/overlay2/ov002_track_scene_manager.cpp:1012 |
-| `func_ov002_02116f7c` | `carAudioPlayBoundsHit` | function |  | src/overlay2/ov002_track_scene_manager.cpp:991 |
-| `func_ov002_021171c4` | `carAudioPlay` | function |  | src/overlay2/ov002_track_scene_manager.cpp:924 |
-| `func_ov002_0211730c` | `carAudioUpdateCar` | function |  | src/overlay2/ov002_track_scene_manager.cpp:859 |
-| `func_ov002_02117790` | `carAudioUpdateEngine` | function |  | src/overlay2/ov002_track_scene_manager.cpp:783 |
-| `func_ov002_02117b60` | `carAudioUpdateRpm` | function |  | src/overlay2/ov002_track_scene_manager.cpp:741 |
-| `func_ov002_02117d08` | `carAudioUpdateSkids` | function |  | src/overlay2/ov002_track_scene_manager.cpp:687 |
-| `func_ov002_02118020` | `carAudioSetRpmFromSpeed` | function |  | src/overlay2/ov002_track_scene_manager.cpp:675 |
-| `func_ov002_02118028` | `carAudioReset` | function |  | src/overlay2/ov002_track_scene_manager.cpp:644 |
-| `func_ov002_02118114` | `carAudioUpdate` | function |  | src/overlay2/ov002_track_scene_manager.cpp:529 |
-| `func_ov002_021188bc` | `carAudioUnload` | function |  | src/overlay2/ov002_track_scene_manager.cpp:504 |
-| `func_ov002_02118b68` | `carAudioLoad` | function |  | src/overlay2/ov002_track_scene_manager.cpp:448 |
-| `func_ov002_02118e4c` | `carAudioLoadParams` | function |  | src/overlay2/ov002_track_scene_manager.cpp:339 |
-| `func_ov002_02119598` | `carAudioScaleRpm` | function |  | src/overlay2/ov002_track_scene_manager.cpp:321 |
+| `func_ov002_02111d04` | `networkPlayerPark` | function |  | src/overlay2/ov002_network_player.cpp:97 |
+| `func_ov002_02111d54` | `networkPlayerPark` | function |  | src/overlay2/ov002_network_player.cpp:97 |
+| `func_ov002_02111f44` | `networkPlayerPark` | function |  | src/overlay2/ov002_network_player.cpp:97 |
+| `func_ov002_021125a8` | `gearboxGetBrake` | function |  | src/overlay2/ov002_gearbox.cpp:309 |
+| `func_ov002_02112690` | `gearboxGetTorque` | function |  | src/overlay2/ov002_gearbox.cpp:278 |
+| `func_ov002_021127c0` | `gearboxSetGear` | function |  | src/overlay2/ov002_gearbox.cpp:265 |
+| `func_ov002_02112b40` | `gearboxSetGears` | function |  | src/overlay2/ov002_gearbox.cpp:142 |
+| `func_ov002_021134b8` | `raceTrackFindNeighboursOfKind` | function |  | src/overlay2/ov002_race_track.cpp:1639 |
+| `func_ov002_02113654` | `raceTrackMakeFinishLine` | function |  | src/overlay2/ov002_race_track.cpp:1602 |
+| `func_ov002_02113844` | `raceTrackMakeCheckpoints` | function |  | src/overlay2/ov002_race_track.cpp:1531 |
+| `func_ov002_02113d18` | `raceTrackMakeFinishLines` | function |  | src/overlay2/ov002_race_track.cpp:1514 |
+| `func_ov002_02113d88` | `raceTrackCountFinishes` | function |  | src/overlay2/ov002_race_track.cpp:1501 |
+| `func_ov002_02113de8` | `raceTrackCountStarts` | function |  | src/overlay2/ov002_race_track.cpp:1489 |
+| `func_ov002_02113e48` | `raceTrackGetStart` | function |  | src/overlay2/ov002_race_track.cpp:1483 |
+| `func_ov002_02113ed8` | `raceTrackFillGrid` | function |  | src/overlay2/ov002_race_track.cpp:1385 |
+| `func_ov002_02114368` | `raceTrackSetPieces` | function |  | src/overlay2/ov002_race_track.cpp:1345 |
+| `func_ov002_021144d8` | `raceTrackRestart` | function |  | src/overlay2/ov002_race_track.cpp:1317 |
+| `func_ov002_02114624` | `raceTrackSetDetailLevels` | function |  | src/overlay2/ov002_race_track.cpp:1259 |
+| `func_ov002_021147f8` | `raceTrackAddFarPiece` | function |  | src/overlay2/ov002_race_track.cpp:1215 |
+| `func_ov002_021149b8` | `raceTrackUpdateDetail` | function |  | src/overlay2/ov002_race_track.cpp:1093 |
+| `func_ov002_02114f44` | `raceTrackGetPieceAt` | function |  | src/overlay2/ov002_race_track.cpp:1080 |
+| `func_ov002_021150ac` | `raceTrackIndexOf` | function |  | src/overlay2/ov002_race_track.cpp:1069 |
+| `func_ov002_021150e4` | `raceTrackUpdate` | function |  | src/overlay2/ov002_race_track.cpp:991 |
+| `func_ov002_02115730` | `raceTrackSetCurrentPiece` | function |  | src/overlay2/ov002_race_track.cpp:956 |
+| `func_ov002_0211584c` | `raceTrackSetCurrentPieceAt` | function |  | src/overlay2/ov002_race_track.cpp:937 |
+| `func_ov002_021159f8` | `raceTrackIsPieceNear` | function |  | src/overlay2/ov002_race_track.cpp:897 |
+| `func_ov002_02115b14` | `raceTrackOnFinishLine` | function |  | src/overlay2/ov002_race_track.cpp:884 |
+| `func_ov002_02115b54` | `raceTrackOnCheckpoint` | function |  | src/overlay2/ov002_race_track.cpp:869 |
+| `func_ov002_02115bac` | `raceTrackResetWithHud` | function |  | src/overlay2/ov002_race_track.cpp:860 |
+| `func_ov002_02115bec` | `raceTrackSetFollowedPlayer` | function |  | src/overlay2/ov002_race_track.cpp:848 |
+| `func_ov002_02115bf8` | `raceTrackGetFollowedPlayer` | function |  | src/overlay2/ov002_race_track.cpp:842 |
+| `func_ov002_02115c18` | `raceTrackReleaseNearPieces` | function |  | src/overlay2/ov002_race_track.cpp:836 |
+| `func_ov002_02115c74` | `raceTrackResetToStart` | function |  | src/overlay2/ov002_race_track.cpp:794 |
+| `func_ov002_02116030` | `raceTrackLoad` | function |  | src/overlay2/ov002_race_track.cpp:706 |
+| `func_ov002_02116a2c` | `carAudioUpdateDoppler` | function |  | src/overlay2/ov002_car_audio.cpp:1067 |
+| `func_ov002_02116b74` | `carAudioStopAll` | function |  | src/overlay2/ov002_car_audio.cpp:1048 |
+| `func_ov002_02116eb4` | `carAudioFadeOut` | function |  | src/overlay2/ov002_car_audio.cpp:1038 |
+| `func_ov002_02116ee4` | `carAudioFadeIn` | function |  | src/overlay2/ov002_car_audio.cpp:1027 |
+| `func_ov002_02116f0c` | `carAudioPlayHorn` | function |  | src/overlay2/ov002_car_audio.cpp:1012 |
+| `func_ov002_02116f7c` | `carAudioPlayBoundsHit` | function |  | src/overlay2/ov002_car_audio.cpp:991 |
+| `func_ov002_021171c4` | `carAudioPlay` | function |  | src/overlay2/ov002_car_audio.cpp:924 |
+| `func_ov002_0211730c` | `carAudioUpdateCar` | function |  | src/overlay2/ov002_car_audio.cpp:859 |
+| `func_ov002_02117790` | `carAudioUpdateEngine` | function |  | src/overlay2/ov002_car_audio.cpp:783 |
+| `func_ov002_02117b60` | `carAudioUpdateRpm` | function |  | src/overlay2/ov002_car_audio.cpp:741 |
+| `func_ov002_02117d08` | `carAudioUpdateSkids` | function |  | src/overlay2/ov002_car_audio.cpp:687 |
+| `func_ov002_02118020` | `carAudioSetRpmFromSpeed` | function |  | src/overlay2/ov002_car_audio.cpp:675 |
+| `func_ov002_02118028` | `carAudioReset` | function |  | src/overlay2/ov002_car_audio.cpp:644 |
+| `func_ov002_02118114` | `carAudioUpdate` | function |  | src/overlay2/ov002_car_audio.cpp:529 |
+| `func_ov002_021188bc` | `carAudioUnload` | function |  | src/overlay2/ov002_car_audio.cpp:504 |
+| `func_ov002_02118b68` | `carAudioLoad` | function |  | src/overlay2/ov002_car_audio.cpp:448 |
+| `func_ov002_02118e4c` | `carAudioLoadParams` | function |  | src/overlay2/ov002_car_audio.cpp:339 |
+| `func_ov002_02119598` | `carAudioScaleRpm` | function |  | src/overlay2/ov002_car_audio.cpp:321 |
 | `func_ov002_0211a91c` | `raceHudShowCountdownBacking` | function |  | src/overlay2/ov002_race_hud.cpp:1358 |
 | `func_ov002_0211a92c` | `getTrackName` | function |  | src/overlay2/ov002_race_hud.cpp:1334 |
 | `func_ov002_0211a9fc` | `getTrackNameAndAuthor` | function |  | src/overlay2/ov002_race_hud.cpp:1305 |
@@ -1596,21 +1596,21 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_ov002_0211d328` | `raceHudOnCheckpoint` | function |  | src/overlay2/ov002_race_hud.cpp:442 |
 | `func_ov002_0211d3ac` | `raceHudRestart` | function |  | src/overlay2/ov002_race_hud.cpp:416 |
 | `func_ov002_0211d454` | `raceHudLoadPalette` | function |  | src/overlay2/ov002_race_hud.cpp:407 |
-| `func_ov002_0211d9b0` | `cameraManagerSetSwitchEnabled` | function |  | src/overlay2/ov002_car_audio.cpp:459 |
-| `func_ov002_0211d9b8` | `cameraManagerGetCycleKind` | function |  | src/overlay2/ov002_car_audio.cpp:450 |
-| `func_ov002_0211d9c8` | `cameraManagerSetChosenKind` | function |  | src/overlay2/ov002_car_audio.cpp:438 |
-| `func_ov002_0211d9f4` | `cameraManagerUpdateFov` | function |  | src/overlay2/ov002_car_audio.cpp:406 |
-| `func_ov002_0211dae0` | `cameraManagerHandleSwitchButton` | function |  | src/overlay2/ov002_car_audio.cpp:355 |
-| `func_ov002_0211dc10` | `cameraManagerAddFixedCamera` | function |  | src/overlay2/ov002_car_audio.cpp:333 |
-| `func_ov002_0211dc30` | `cameraManagerGetMainKind` | function |  | src/overlay2/ov002_car_audio.cpp:328 |
-| `func_ov002_0211dc34` | `cameraManagerGetCamera` | function |  | src/overlay2/ov002_car_audio.cpp:323 |
-| `func_ov002_0211dc3c` | `cameraManagerFadeTo` | function |  | src/overlay2/ov002_car_audio.cpp:318 |
-| `func_ov002_0211dc4c` | `cameraManagerSwitchTo` | function |  | src/overlay2/ov002_car_audio.cpp:310 |
-| `func_ov002_0211dc74` | `cameraManagerActivate` | function |  | src/overlay2/ov002_car_audio.cpp:287 |
-| `func_ov002_0211dcf8` | `cameraManagerUpdate` | function |  | src/overlay2/ov002_car_audio.cpp:230 |
-| `func_ov002_0211e7b0` | `TrackObjectSetup::removeElement` | method |  | src/overlay2/ov002_track_object_handlers_data.cpp:463 |
-| `func_ov002_0211e80c` | `TrackObjectSetup::addElement` | method |  | src/overlay2/ov002_track_object_handlers_data.cpp:458 |
-| `func_ov002_0211f334` | `CarMountedCamera::loadConfig` | method |  | src/overlay2/ov002_sound_source_handler.cpp:59 |
+| `func_ov002_0211d9b0` | `cameraManagerSetSwitchEnabled` | function |  | src/overlay2/ov002_camera_manager.cpp:459 |
+| `func_ov002_0211d9b8` | `cameraManagerGetCycleKind` | function |  | src/overlay2/ov002_camera_manager.cpp:450 |
+| `func_ov002_0211d9c8` | `cameraManagerSetChosenKind` | function |  | src/overlay2/ov002_camera_manager.cpp:438 |
+| `func_ov002_0211d9f4` | `cameraManagerUpdateFov` | function |  | src/overlay2/ov002_camera_manager.cpp:406 |
+| `func_ov002_0211dae0` | `cameraManagerHandleSwitchButton` | function |  | src/overlay2/ov002_camera_manager.cpp:355 |
+| `func_ov002_0211dc10` | `cameraManagerAddFixedCamera` | function |  | src/overlay2/ov002_camera_manager.cpp:333 |
+| `func_ov002_0211dc30` | `cameraManagerGetMainKind` | function |  | src/overlay2/ov002_camera_manager.cpp:328 |
+| `func_ov002_0211dc34` | `cameraManagerGetCamera` | function |  | src/overlay2/ov002_camera_manager.cpp:323 |
+| `func_ov002_0211dc3c` | `cameraManagerFadeTo` | function |  | src/overlay2/ov002_camera_manager.cpp:318 |
+| `func_ov002_0211dc4c` | `cameraManagerSwitchTo` | function |  | src/overlay2/ov002_camera_manager.cpp:310 |
+| `func_ov002_0211dc74` | `cameraManagerActivate` | function |  | src/overlay2/ov002_camera_manager.cpp:287 |
+| `func_ov002_0211dcf8` | `cameraManagerUpdate` | function |  | src/overlay2/ov002_camera_manager.cpp:230 |
+| `func_ov002_0211e7b0` | `TrackObjectSetup::removeElement` | method |  | src/overlay2/ov002_track_object_setup.cpp:463 |
+| `func_ov002_0211e80c` | `TrackObjectSetup::addElement` | method |  | src/overlay2/ov002_track_object_setup.cpp:458 |
+| `func_ov002_0211f334` | `CarMountedCamera::loadConfig` | method |  | src/overlay2/ov002_car_mounted_camera.cpp:59 |
 | `func_ov002_0211fa40` | `playerManagerUpdateDistances` | function |  | src/overlay2/ov002_player_manager.cpp:254 |
 | `func_ov002_0211fb90` | `playerManagerAddGhost` | function |  | src/overlay2/ov002_player_manager.cpp:235 |
 | `func_ov002_0211fd7c` | `playerManagerAddNetworkPlayer` | function |  | src/overlay2/ov002_player_manager.cpp:225 |
@@ -1622,74 +1622,74 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `func_ov002_021201e0` | `playerManagerStartAll` | function |  | src/overlay2/ov002_player_manager.cpp:166 |
 | `func_ov002_02120258` | `playerManagerLoadAll` | function |  | src/overlay2/ov002_player_manager.cpp:158 |
 | `func_ov002_021204c8` | `playerIndexLess` | function |  | src/overlay2/ov002_player_manager.cpp:126 |
-| `func_ov002_02120bf4` | `trackSceneSetStartPoint` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:623 |
-| `func_ov002_02120d64` | `trackSceneSetStartModel` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:603 |
-| `func_ov002_02120fa8` | `trackSceneLoadConfig` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:555 |
-| `func_ov002_0212145c` | `trackSceneCreateRallyBackdrop` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:531 |
-| `func_ov002_02121774` | `trackSceneCreateDesertBackdrop` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:507 |
-| `func_ov002_02121a80` | `trackSceneCreateStadiumBackdrop` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:483 |
-| `func_ov002_02121d94` | `trackSceneUpdateSky` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:471 |
-| `func_ov002_02121ee4` | `trackSceneUpdate` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:453 |
-| `func_ov002_021220d8` | `trackSceneUnload` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:420 |
-| `func_ov002_0212233c` | `trackSceneSetLights` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:398 |
-| `func_ov002_021224f4` | `trackSceneLoad` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:326 |
-| `func_ov002_02122b50` | `trackSceneGetSurface` | function |  | src/overlay2/ov002_track_scene_manager_data.cpp:302 |
-| `func_ov002_021231bc` | `particleManagerUpdate` | function |  | src/overlay2/ov002_particle_visual.cpp:67 |
-| `func_ov002_021236e0` | `particleSimUpdate` | function |  | src/overlay2/ov002_fixed_camera_handler.cpp:60 |
-| `func_ov002_02123d88` | `editorTestDriveSetPieces` | function |  | src/overlay2/ov002_puzzle_test_drive.cpp:246 |
-| `func_ov002_02123db0` | `editorTestDriveSetStart` | function | `puzzleTestDriveSetStart` | src/overlay2/ov002_puzzle_test_drive.cpp:231 |
-| `func_ov002_0212437c` | `editorGridFindUndoPiece` | function |  | src/overlay2/ov002_collision_world_base.cpp:1058 |
-| `func_ov002_02124540` | `editorGridToCell` | function |  | src/overlay2/ov002_collision_world_base.cpp:1041 |
-| `func_ov002_0212464c` | `editorGridHasSameNeighbour` | function |  | src/overlay2/ov002_collision_world_base.cpp:997 |
-| `func_ov002_021247a8` | `editorGridUpdateMarkers` | function |  | src/overlay2/ov002_collision_world_base.cpp:986 |
-| `func_ov002_021247e8` | `editorGridRedo` | function |  | src/overlay2/ov002_collision_world_base.cpp:950 |
-| `func_ov002_02124954` | `editorGridUndo` | function |  | src/overlay2/ov002_collision_world_base.cpp:913 |
-| `func_ov002_02124ba4` | `editorGridPushUndo` | function |  | src/overlay2/ov002_collision_world_base.cpp:901 |
-| `func_ov002_02124d00` | `editorGridIsFull` | function |  | src/overlay2/ov002_collision_world_base.cpp:882 |
-| `func_ov002_02124d94` | `editorGridOverlapsFixed` | function |  | src/overlay2/ov002_collision_world_base.cpp:844 |
-| `func_ov002_02124f30` | `editorGridFindOverlap` | function |  | src/overlay2/ov002_collision_world_base.cpp:800 |
-| `func_ov002_02125124` | `editorGridFits` | function |  | src/overlay2/ov002_collision_world_base.cpp:774 |
-| `func_ov002_02125208` | `editorGridEnvCostLevel` | function |  | src/overlay2/ov002_collision_world_base.cpp:759 |
-| `func_ov002_021252d8` | `editorGridCostLevel` | function |  | src/overlay2/ov002_collision_world_base.cpp:744 |
-| `func_ov002_02125360` | `editorGridIsOccupied` | function |  | src/overlay2/ov002_collision_world_base.cpp:734 |
-| `func_ov002_021253b8` | `editorGridFindStart` | function |  | src/overlay2/ov002_collision_world_base.cpp:722 |
-| `func_ov002_02125414` | `editorGridPieceAt` | function |  | src/overlay2/ov002_collision_world_base.cpp:708 |
-| `func_ov002_0212547c` | `editorGridClear` | function |  | src/overlay2/ov002_collision_world_base.cpp:669 |
-| `func_ov002_0212574c` | `editorGridNewUndoGroup` | function |  | src/overlay2/ov002_collision_world_base.cpp:659 |
-| `func_ov002_02125788` | `editorGridRemovePiece` | function |  | src/overlay2/ov002_collision_world_base.cpp:539 |
-| `func_ov002_02125c80` | `editorGridRemovePieceAt` | function |  | src/overlay2/ov002_collision_world_base.cpp:526 |
-| `func_ov002_02125cf8` | `editorGridAddPiece` | function |  | src/overlay2/ov002_collision_world_base.cpp:398 |
-| `func_ov002_0212632c` | `editorGridAddPieces` | function |  | src/overlay2/ov002_collision_world_base.cpp:367 |
-| `func_ov002_0212647c` | `editorGridUpdate` | function |  | src/overlay2/ov002_collision_world_base.cpp:342 |
-| `func_ov002_0212679c` | `finishLinePartSetMatrix` | function |  | src/overlay2/ov002_collision_world_base.cpp:279 |
-| `func_ov002_021267a0` | `finishLinePartSetPosition` | function |  | src/overlay2/ov002_collision_world_base.cpp:278 |
-| `func_ov002_021267a4` | `finishLinePartReset` | function |  | src/overlay2/ov002_collision_world_base.cpp:277 |
-| `func_ov002_021267a8` | `finishLinePartUpdate` | function |  | src/overlay2/ov002_collision_world_base.cpp:276 |
-| `func_ov002_021267ac` | `finishLinePartOnLeave` | function |  | src/overlay2/ov002_collision_world_base.cpp:275 |
-| `func_ov002_021267b0` | `finishLinePartOnStay` | function |  | src/overlay2/ov002_collision_world_base.cpp:274 |
-| `func_ov002_021267b4` | `finishLinePartOnEnter` | function |  | src/overlay2/ov002_collision_world_base.cpp:270 |
-| `func_ov002_021267d0` | `finishLinePartInit` | function |  | src/overlay2/ov002_collision_world_base.cpp:265 |
-| `func_ov002_021267d4` | `TrackPieceCatalog::loadFolder` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:669 |
-| `func_ov002_02126a44` | `TrackPieceCatalog::loadLayout` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:658 |
-| `func_ov002_02126ad4` | `TrackPieceCatalog::readMarkerData` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:622 |
-| `func_ov002_02126bc0` | `TrackPieceCatalog::loadPieceData` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:577 |
-| `func_ov002_02126e44` | `TrackPieceCatalog::hasCombo` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:568 |
-| `func_ov002_02126e84` | `TrackPieceCatalog::addPiece` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:559 |
-| `func_ov002_02126ee4` | `TrackPieceCatalog::getPiece` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:554 |
-| `func_ov002_02126efc` | `TrackPieceCatalog::getShapeId` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:546 |
-| `func_ov002_02126f2c` | `TrackPieceCatalog::getShape` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:535 |
-| `func_ov002_02126f50` | `TrackPieceCatalog::clearPieces` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:524 |
-| `func_ov002_021284e0` | `rotateShapeGrid` | function |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:336 |
-| `func_ov002_02128c58` | `trackLoaderReadU32` | function |  | src/overlay2/ov002_replay_ghost.cpp:383 |
-| `func_ov002_02128da8` | `trackLoaderWriteU32` | function |  | src/overlay2/ov002_replay_ghost.cpp:375 |
-| `func_ov002_02128f0c` | `trackLoaderAddPieceFiles` | function |  | src/overlay2/ov002_replay_ghost.cpp:343 |
-| `func_ov002_021291ec` | `trackLoaderUnpackInfo` | function |  | src/overlay2/ov002_replay_ghost.cpp:308 |
-| `func_ov002_021297f0` | `trackLoaderUnpack` | function |  | src/overlay2/ov002_replay_ghost.cpp:281 |
-| `func_ov002_02129c60` | `trackLoaderPack` | function |  | src/overlay2/ov002_replay_ghost.cpp:221 |
-| `func_ov002_0212a500` | `trackLoaderListFiles` | function |  | src/overlay2/ov002_replay_ghost.cpp:171 |
-| `func_ov002_0212a9d8` | `trackLoaderLoadTrack` | function |  | src/overlay2/ov002_replay_ghost.cpp:125 |
-| `func_ov003_021021c4` | `getChallengeName` | function |  | src/overlay3/records_screens.cpp:682 |
-| `func_ov003_02102278` | `getChallengeCount` | function |  | src/overlay3/records_screens.cpp:669 |
+| `func_ov002_02120bf4` | `trackSceneSetStartPoint` | function |  | src/overlay2/ov002_track_scene.cpp:623 |
+| `func_ov002_02120d64` | `trackSceneSetStartModel` | function |  | src/overlay2/ov002_track_scene.cpp:603 |
+| `func_ov002_02120fa8` | `trackSceneLoadConfig` | function |  | src/overlay2/ov002_track_scene.cpp:555 |
+| `func_ov002_0212145c` | `trackSceneCreateRallyBackdrop` | function |  | src/overlay2/ov002_track_scene.cpp:531 |
+| `func_ov002_02121774` | `trackSceneCreateDesertBackdrop` | function |  | src/overlay2/ov002_track_scene.cpp:507 |
+| `func_ov002_02121a80` | `trackSceneCreateStadiumBackdrop` | function |  | src/overlay2/ov002_track_scene.cpp:483 |
+| `func_ov002_02121d94` | `trackSceneUpdateSky` | function |  | src/overlay2/ov002_track_scene.cpp:471 |
+| `func_ov002_02121ee4` | `trackSceneUpdate` | function |  | src/overlay2/ov002_track_scene.cpp:453 |
+| `func_ov002_021220d8` | `trackSceneUnload` | function |  | src/overlay2/ov002_track_scene.cpp:420 |
+| `func_ov002_0212233c` | `trackSceneSetLights` | function |  | src/overlay2/ov002_track_scene.cpp:398 |
+| `func_ov002_021224f4` | `trackSceneLoad` | function |  | src/overlay2/ov002_track_scene.cpp:326 |
+| `func_ov002_02122b50` | `trackSceneGetSurface` | function |  | src/overlay2/ov002_track_scene.cpp:302 |
+| `func_ov002_021231bc` | `particleManagerUpdate` | function |  | src/overlay2/ov002_particle_manager.cpp:67 |
+| `func_ov002_021236e0` | `particleSimUpdate` | function |  | src/overlay2/ov002_particle_sim.cpp:60 |
+| `func_ov002_02123d88` | `editorTestDriveSetPieces` | function |  | src/overlay2/ov002_editor_test_drive.cpp:246 |
+| `func_ov002_02123db0` | `editorTestDriveSetStart` | function | `puzzleTestDriveSetStart` | src/overlay2/ov002_editor_test_drive.cpp:231 |
+| `func_ov002_0212437c` | `editorGridFindUndoPiece` | function |  | src/overlay2/ov002_editor_grid.cpp:1058 |
+| `func_ov002_02124540` | `editorGridToCell` | function |  | src/overlay2/ov002_editor_grid.cpp:1041 |
+| `func_ov002_0212464c` | `editorGridHasSameNeighbour` | function |  | src/overlay2/ov002_editor_grid.cpp:997 |
+| `func_ov002_021247a8` | `editorGridUpdateMarkers` | function |  | src/overlay2/ov002_editor_grid.cpp:986 |
+| `func_ov002_021247e8` | `editorGridRedo` | function |  | src/overlay2/ov002_editor_grid.cpp:950 |
+| `func_ov002_02124954` | `editorGridUndo` | function |  | src/overlay2/ov002_editor_grid.cpp:913 |
+| `func_ov002_02124ba4` | `editorGridPushUndo` | function |  | src/overlay2/ov002_editor_grid.cpp:901 |
+| `func_ov002_02124d00` | `editorGridIsFull` | function |  | src/overlay2/ov002_editor_grid.cpp:882 |
+| `func_ov002_02124d94` | `editorGridOverlapsFixed` | function |  | src/overlay2/ov002_editor_grid.cpp:844 |
+| `func_ov002_02124f30` | `editorGridFindOverlap` | function |  | src/overlay2/ov002_editor_grid.cpp:800 |
+| `func_ov002_02125124` | `editorGridFits` | function |  | src/overlay2/ov002_editor_grid.cpp:774 |
+| `func_ov002_02125208` | `editorGridEnvCostLevel` | function |  | src/overlay2/ov002_editor_grid.cpp:759 |
+| `func_ov002_021252d8` | `editorGridCostLevel` | function |  | src/overlay2/ov002_editor_grid.cpp:744 |
+| `func_ov002_02125360` | `editorGridIsOccupied` | function |  | src/overlay2/ov002_editor_grid.cpp:734 |
+| `func_ov002_021253b8` | `editorGridFindStart` | function |  | src/overlay2/ov002_editor_grid.cpp:722 |
+| `func_ov002_02125414` | `editorGridPieceAt` | function |  | src/overlay2/ov002_editor_grid.cpp:708 |
+| `func_ov002_0212547c` | `editorGridClear` | function |  | src/overlay2/ov002_editor_grid.cpp:669 |
+| `func_ov002_0212574c` | `editorGridNewUndoGroup` | function |  | src/overlay2/ov002_editor_grid.cpp:659 |
+| `func_ov002_02125788` | `editorGridRemovePiece` | function |  | src/overlay2/ov002_editor_grid.cpp:539 |
+| `func_ov002_02125c80` | `editorGridRemovePieceAt` | function |  | src/overlay2/ov002_editor_grid.cpp:526 |
+| `func_ov002_02125cf8` | `editorGridAddPiece` | function |  | src/overlay2/ov002_editor_grid.cpp:398 |
+| `func_ov002_0212632c` | `editorGridAddPieces` | function |  | src/overlay2/ov002_editor_grid.cpp:367 |
+| `func_ov002_0212647c` | `editorGridUpdate` | function |  | src/overlay2/ov002_editor_grid.cpp:342 |
+| `func_ov002_0212679c` | `finishLinePartSetMatrix` | function |  | src/overlay2/ov002_editor_grid.cpp:279 |
+| `func_ov002_021267a0` | `finishLinePartSetPosition` | function |  | src/overlay2/ov002_editor_grid.cpp:278 |
+| `func_ov002_021267a4` | `finishLinePartReset` | function |  | src/overlay2/ov002_editor_grid.cpp:277 |
+| `func_ov002_021267a8` | `finishLinePartUpdate` | function |  | src/overlay2/ov002_editor_grid.cpp:276 |
+| `func_ov002_021267ac` | `finishLinePartOnLeave` | function |  | src/overlay2/ov002_editor_grid.cpp:275 |
+| `func_ov002_021267b0` | `finishLinePartOnStay` | function |  | src/overlay2/ov002_editor_grid.cpp:274 |
+| `func_ov002_021267b4` | `finishLinePartOnEnter` | function |  | src/overlay2/ov002_editor_grid.cpp:270 |
+| `func_ov002_021267d0` | `finishLinePartInit` | function |  | src/overlay2/ov002_editor_grid.cpp:265 |
+| `func_ov002_021267d4` | `TrackPieceCatalog::loadFolder` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:669 |
+| `func_ov002_02126a44` | `TrackPieceCatalog::loadLayout` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:658 |
+| `func_ov002_02126ad4` | `TrackPieceCatalog::readMarkerData` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:622 |
+| `func_ov002_02126bc0` | `TrackPieceCatalog::loadPieceData` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:577 |
+| `func_ov002_02126e44` | `TrackPieceCatalog::hasCombo` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:568 |
+| `func_ov002_02126e84` | `TrackPieceCatalog::addPiece` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:559 |
+| `func_ov002_02126ee4` | `TrackPieceCatalog::getPiece` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:554 |
+| `func_ov002_02126efc` | `TrackPieceCatalog::getShapeId` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:546 |
+| `func_ov002_02126f2c` | `TrackPieceCatalog::getShape` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:535 |
+| `func_ov002_02126f50` | `TrackPieceCatalog::clearPieces` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:524 |
+| `func_ov002_021284e0` | `rotateShapeGrid` | function |  | src/overlay2/ov002_track_piece_catalog.cpp:336 |
+| `func_ov002_02128c58` | `trackLoaderReadU32` | function |  | src/overlay2/ov002_track_loader.cpp:383 |
+| `func_ov002_02128da8` | `trackLoaderWriteU32` | function |  | src/overlay2/ov002_track_loader.cpp:375 |
+| `func_ov002_02128f0c` | `trackLoaderAddPieceFiles` | function |  | src/overlay2/ov002_track_loader.cpp:343 |
+| `func_ov002_021291ec` | `trackLoaderUnpackInfo` | function |  | src/overlay2/ov002_track_loader.cpp:308 |
+| `func_ov002_021297f0` | `trackLoaderUnpack` | function |  | src/overlay2/ov002_track_loader.cpp:281 |
+| `func_ov002_02129c60` | `trackLoaderPack` | function |  | src/overlay2/ov002_track_loader.cpp:221 |
+| `func_ov002_0212a500` | `trackLoaderListFiles` | function |  | src/overlay2/ov002_track_loader.cpp:171 |
+| `func_ov002_0212a9d8` | `trackLoaderLoadTrack` | function |  | src/overlay2/ov002_track_loader.cpp:125 |
+| `func_ov003_021021c4` | `getChallengeName` | function |  | src/overlay3/challenge_select.cpp:682 |
+| `func_ov003_02102278` | `getChallengeCount` | function |  | src/overlay3/challenge_select.cpp:669 |
 | `func_ov003_0210b300` | `ScrollingTextScreen::makeTextTree` | method |  | src/overlay3/scrolling_text_base.h:27 |
 | `func_ov003_0210c270` | `DataShareConfirmScreen::setTrack` | method |  | src/overlay3/data_share_confirm.cpp:60 |
 | `func_ov003_0210f570` | `frontEndMenuScreenAddItemSprites` | function |  | src/overlay3/list_screen_base.cpp:496 |
@@ -1757,7 +1757,7 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `LinkReadyParams::unk_08` | `LinkReadyParams::expectedMask` | field |  | src/network/network_link_ready.cpp:17 |
 | `LinkReadyParams::unk_0C` | `LinkReadyParams::wifiPlayerMask` | field |  | src/network/network_link_ready.cpp:18 |
 | `makeBackButton` | `makeLinkIcon` | function |  | src/overlay3/front_end_screen.cpp:291 |
-| `maxDetailCount` | `maxFarCullCount` | function |  | src/overlay2/ov002_track_editor.cpp:567 |
+| `maxDetailCount` | `maxFarCullCount` | function |  | src/overlay2/ov002_race_track.cpp:567 |
 | `PaletteSlot::unk_00` | `PaletteSlot::key` | field |  | src/resources/palette_slots.h:14 |
 | `PaletteSlot::unk_04` | `PaletteSlot::paletteIndex` | field |  | src/resources/palette_slots.h:15 |
 | `PaletteSlot::unk_08` | `PaletteSlot::users` | field |  | src/resources/palette_slots.h:16 |
@@ -1768,7 +1768,7 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `PolledTaskSlots::unk_08` | `PolledTaskSlots::next` | field |  | src/resources/polled_task_list.h:18 |
 | `PuzzleMode` | `TrackEditor` | type |  | src/editor/track_editor.cpp:556 |
 | `PuzzleTestDrive` | `EditorTestDrive` (the name `PuzzleTestDrive` was this one's, then passed to `Unk_020b1410`: `PuzzleTestDrive` in src now names that one; see Old names that are also current names) | type |  | src/overlay2/ov002_editor_test_drive.h:20 |
-| `puzzleTestDriveSetStart` | `editorTestDriveSetStart` | function |  | src/overlay2/ov002_puzzle_test_drive.cpp:231 |
+| `puzzleTestDriveSetStart` | `editorTestDriveSetStart` | function |  | src/overlay2/ov002_editor_test_drive.cpp:231 |
 | `PuzzleTestResultScreen` | `EditorTestResultScreen` | type |  | src/menus/race_result_screens.cpp:271 |
 | `SoundStop` | `showFinishCamera` | function |  | src/network/network_race.cpp:143 |
 | `SpriteEntry::unk_0B` | `SpriteEntry::disabledCell` | field |  | src/menus/ui_sprite_table.cpp:58 |
@@ -1863,10 +1863,10 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_0203ddb0::unk_04` | `SoundEffectNames::countdown2` | field |  | src/sound/sound_effect_names.cpp:16 |
 | `Unk_0203ddb0::unk_08` | `SoundEffectNames::skidTarmac` | field |  | src/sound/sound_effect_names.cpp:17 |
 | `Unk_0203ddb0::unk_0C` | `SoundEffectNames::skidDirt` | field |  | src/sound/sound_effect_names.cpp:18 |
-| `Unk_0203ddb0::unk_10` | `SoundEffectNames::collisionMetal1` | field |  | src/overlay2/ov002_track_scene_manager.cpp:58 (+1) |
-| `Unk_0203ddb0::unk_14` | `SoundEffectNames::collisionMetal2` | field |  | src/overlay2/ov002_track_scene_manager.cpp:59 (+1) |
-| `Unk_0203ddb0::unk_18` | `SoundEffectNames::collisionMetal3` | field |  | src/overlay2/ov002_track_scene_manager.cpp:60 (+1) |
-| `Unk_0203ddb0::unk_1C` | `SoundEffectNames::collisionWood1` | field |  | src/overlay2/ov002_track_scene_manager.cpp:61 (+1) |
+| `Unk_0203ddb0::unk_10` | `SoundEffectNames::collisionMetal1` | field |  | src/overlay2/ov002_car_audio.cpp:58 (+1) |
+| `Unk_0203ddb0::unk_14` | `SoundEffectNames::collisionMetal2` | field |  | src/overlay2/ov002_car_audio.cpp:59 (+1) |
+| `Unk_0203ddb0::unk_18` | `SoundEffectNames::collisionMetal3` | field |  | src/overlay2/ov002_car_audio.cpp:60 (+1) |
+| `Unk_0203ddb0::unk_1C` | `SoundEffectNames::collisionWood1` | field |  | src/overlay2/ov002_car_audio.cpp:61 (+1) |
 | `Unk_0203ddb0::unk_20` | `SoundEffectNames::menuMove` | field |  | src/sound/audio_manager.cpp:76 (+1) |
 | `Unk_0203ddb0::unk_24` | `SoundEffectNames::menuSelect` | field |  | src/sound/audio_manager.cpp:77 (+1) |
 | `Unk_0203ddb0::unk_28` | `SoundEffectNames::menuBack` | field |  | src/menus/on_screen_keyboard.cpp:19 (+2) |
@@ -1883,7 +1883,7 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_0203ddb0::unk_54` | `SoundEffectNames::carIdle` | field |  | src/sound/sound_effect_names.cpp:36 |
 | `Unk_0203ddb0::unk_58` | `SoundEffectNames::carLow` | field |  | src/sound/sound_effect_names.cpp:37 |
 | `Unk_0203ddb0::unk_5C` | `SoundEffectNames::carMed` | field |  | src/sound/sound_effect_names.cpp:38 |
-| `Unk_0203ddb0::unk_60` | `SoundEffectNames::horn` | field |  | src/overlay2/ov002_track_scene_manager.cpp:63 (+1) |
+| `Unk_0203ddb0::unk_60` | `SoundEffectNames::horn` | field |  | src/overlay2/ov002_car_audio.cpp:63 (+1) |
 | `Unk_0203ddb0::unk_64` | `SoundEffectNames::ambient` | field |  | src/sound/audio_manager.cpp:80 (+1) |
 | `Unk_0203fb84_T` | `RefPtr` | type |  | src/core/ref_counted.h:20 |
 | `Unk_020418d0` | `NetworkBarrier` | type |  | src/network/network_link.h:60 |
@@ -2891,15 +2891,15 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_0209d25c_54::restarted` | `EditorTestDriveView::backToEditor` | field |  | src/editor/track_editor.cpp:252 |
 | `Unk_0209d25c_54::unk_46` | `EditorTestDriveView::backToEditor` | field | `restarted` | src/editor/track_editor.cpp:252 |
 | `Unk_0209d25c_54::unk_59` | `EditorTestDriveView::fullRun` | field |  | src/editor/track_editor.cpp:254 |
-| `Unk_0209d25c_58` | `RoadPainter` | type |  | src/overlay2/ov002_challenge_finish_handler.cpp:81 |
+| `Unk_0209d25c_58` | `RoadPainter` | type |  | src/overlay2/ov002_road_painter.cpp:81 |
 | `Unk_0209d25c_58::unk_00` | `RoadPainter::noPreviousPos` | field |  | src/editor/track_editor.cpp:226 (+1) |
 | `Unk_0209d25c_58::unk_01` | `RoadPainter::changed` | field |  | src/editor/track_editor.cpp:227 (+1) |
 | `Unk_0209d25c_58::unk_02` | `RoadPainter::family` | field |  | src/editor/track_editor.cpp:228 (+1) |
-| `Unk_0209d25c_58::unk_03` | `RoadPainter::allowedFamilies` | field |  | src/overlay2/ov002_challenge_finish_handler.cpp:85 |
+| `Unk_0209d25c_58::unk_03` | `RoadPainter::allowedFamilies` | field |  | src/overlay2/ov002_road_painter.cpp:85 |
 | `Unk_0209d25c_58::unk_24` | `RoadPainter::prevUndo` | field |  | src/editor/track_editor.cpp:230 (+1) |
 | `Unk_0209d25c_58::unk_28` | `RoadPainter::prevPiece` | field |  | src/editor/track_editor.cpp:231 (+1) |
-| `Unk_0209d25c_94` | `Visual3dView` | type |  | src/overlay2/ov002_puzzle_test_drive.cpp:64 |
-| `Unk_0209d25c_94::unk_18` | `Visual3dView::shader` | field |  | src/overlay2/ov002_puzzle_test_drive.cpp:66 |
+| `Unk_0209d25c_94` | `Visual3dView` | type |  | src/overlay2/ov002_editor_test_drive.cpp:64 |
+| `Unk_0209d25c_94::unk_18` | `Visual3dView::shader` | field |  | src/overlay2/ov002_editor_test_drive.cpp:66 |
 | `Unk_0209d25c_Dlg` | `QuitQueryView` | type |  | src/editor/track_editor.cpp:277 |
 | `Unk_0209d25c_Dlg::unk_B4` | `QuitQueryView::answer` | field |  | src/editor/track_editor.cpp:279 |
 | `Unk_0209d25c_e598Elem` | `TrackPieceView` | type |  | src/editor/track_editor.cpp:291 (+1) |
@@ -3114,31 +3114,31 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_020a58ac_304::unk_290` | `PlayerCarView::steering` | field |  | src/car/car_physics.h:142 |
 | `Unk_020a58ac_304::unk_2B8` | `PlayerCarView::bodyRoll` | field |  | src/car/car_physics.h:144 |
 | `Unk_020a58ac_308` | `Gearbox` | type |  | src/car/car_physics.h:155 (+1) |
-| `Unk_020a58ac_308::unk_00` | `Gearbox::torqueEngineBraking` | field |  | src/overlay2/ov002_network_player.cpp:48 |
-| `Unk_020a58ac_308::unk_04` | `Gearbox::rpmMin` | field |  | src/overlay2/ov002_network_player.cpp:49 |
-| `Unk_020a58ac_308::unk_08` | `Gearbox::rpmMax` | field |  | src/overlay2/ov002_network_player.cpp:50 |
-| `Unk_020a58ac_308::unk_0C` | `Gearbox::rpmFullEngineBraking` | field |  | src/overlay2/ov002_network_player.cpp:51 |
-| `Unk_020a58ac_308::unk_10` | `Gearbox::automatic` | field |  | src/overlay2/ov002_network_player.cpp:52 |
-| `Unk_020a58ac_308::unk_14` | `Gearbox::rpmAutoUpshift` | field |  | src/overlay2/ov002_network_player.cpp:53 |
-| `Unk_020a58ac_308::unk_18` | `Gearbox::gears` | field |  | src/overlay2/ov002_network_player.cpp:54 |
-| `Unk_020a58ac_308::unk_24` | `Gearbox::reverseGear` | field |  | src/overlay2/ov002_network_player.cpp:55 |
-| `Unk_020a58ac_308::unk_34` | `Gearbox::gear` | field |  | src/overlay2/ov002_network_player.cpp:56 |
-| `Unk_020a58ac_308::unk_38` | `Gearbox::speed` | field |  | src/overlay2/ov002_network_player.cpp:57 |
-| `Unk_020a58ac_308::unk_40` | `Gearbox::driveForce` | field |  | src/overlay2/ov002_network_player.cpp:59 |
-| `Unk_020a58ac_308::unk_44` | `Gearbox::rpm` | field |  | src/overlay2/ov002_network_player.cpp:60 |
-| `Unk_020a58ac_308::unk_48` | `Gearbox::throttle` | field |  | src/overlay2/ov002_network_player.cpp:61 |
-| `Unk_020a58ac_308::unk_4C` | `Gearbox::brake` | field |  | src/overlay2/ov002_network_player.cpp:62 |
-| `Unk_020a58ac_308::unk_50` | `Gearbox::reverseHoldTime` | field |  | src/overlay2/ov002_network_player.cpp:64 |
-| `Unk_020a58ac_308::unk_54` | `Gearbox::shiftDelay` | field |  | src/overlay2/ov002_network_player.cpp:65 |
-| `Unk_020a58ac_308::unk_58` | `Gearbox::rearRadius` | field |  | src/overlay2/ov002_network_player.cpp:66 |
-| `Unk_020a58ac_308::unk_6C` | `Gearbox::engineBrakeFriction` | field |  | src/overlay2/ov002_network_player.cpp:69 |
-| `Unk_020a58ac_308::unk_70` | `Gearbox::fallingRpmFriction` | field |  | src/overlay2/ov002_network_player.cpp:71 |
-| `Unk_020a58ac_308::unk_74` | `Gearbox::gearUpShiftDelay` | field |  | src/overlay2/ov002_network_player.cpp:72 |
-| `Unk_020a58ac_308_Gear` | `GearboxGear` | type |  | src/overlay2/ov002_network_player.cpp:34 |
-| `Unk_020a58ac_308_Gear::unk_00` | `GearboxGear::ratio` | field |  | src/overlay2/ov002_network_player.cpp:35 |
-| `Unk_020a58ac_308_Gear::unk_04` | `GearboxGear::torque` | field |  | src/overlay2/ov002_network_player.cpp:36 |
-| `Unk_020a58ac_308_Gear::unk_08` | `GearboxGear::startRpm` | field |  | src/overlay2/ov002_network_player.cpp:37 |
-| `Unk_020a58ac_308_Gear::unk_0C` | `GearboxGear::downshiftRpm` | field |  | src/overlay2/ov002_network_player.cpp:39 |
+| `Unk_020a58ac_308::unk_00` | `Gearbox::torqueEngineBraking` | field |  | src/overlay2/ov002_gearbox.cpp:48 |
+| `Unk_020a58ac_308::unk_04` | `Gearbox::rpmMin` | field |  | src/overlay2/ov002_gearbox.cpp:49 |
+| `Unk_020a58ac_308::unk_08` | `Gearbox::rpmMax` | field |  | src/overlay2/ov002_gearbox.cpp:50 |
+| `Unk_020a58ac_308::unk_0C` | `Gearbox::rpmFullEngineBraking` | field |  | src/overlay2/ov002_gearbox.cpp:51 |
+| `Unk_020a58ac_308::unk_10` | `Gearbox::automatic` | field |  | src/overlay2/ov002_gearbox.cpp:52 |
+| `Unk_020a58ac_308::unk_14` | `Gearbox::rpmAutoUpshift` | field |  | src/overlay2/ov002_gearbox.cpp:53 |
+| `Unk_020a58ac_308::unk_18` | `Gearbox::gears` | field |  | src/overlay2/ov002_gearbox.cpp:54 |
+| `Unk_020a58ac_308::unk_24` | `Gearbox::reverseGear` | field |  | src/overlay2/ov002_gearbox.cpp:55 |
+| `Unk_020a58ac_308::unk_34` | `Gearbox::gear` | field |  | src/overlay2/ov002_gearbox.cpp:56 |
+| `Unk_020a58ac_308::unk_38` | `Gearbox::speed` | field |  | src/overlay2/ov002_gearbox.cpp:57 |
+| `Unk_020a58ac_308::unk_40` | `Gearbox::driveForce` | field |  | src/overlay2/ov002_gearbox.cpp:59 |
+| `Unk_020a58ac_308::unk_44` | `Gearbox::rpm` | field |  | src/overlay2/ov002_gearbox.cpp:60 |
+| `Unk_020a58ac_308::unk_48` | `Gearbox::throttle` | field |  | src/overlay2/ov002_gearbox.cpp:61 |
+| `Unk_020a58ac_308::unk_4C` | `Gearbox::brake` | field |  | src/overlay2/ov002_gearbox.cpp:62 |
+| `Unk_020a58ac_308::unk_50` | `Gearbox::reverseHoldTime` | field |  | src/overlay2/ov002_gearbox.cpp:64 |
+| `Unk_020a58ac_308::unk_54` | `Gearbox::shiftDelay` | field |  | src/overlay2/ov002_gearbox.cpp:65 |
+| `Unk_020a58ac_308::unk_58` | `Gearbox::rearRadius` | field |  | src/overlay2/ov002_gearbox.cpp:66 |
+| `Unk_020a58ac_308::unk_6C` | `Gearbox::engineBrakeFriction` | field |  | src/overlay2/ov002_gearbox.cpp:69 |
+| `Unk_020a58ac_308::unk_70` | `Gearbox::fallingRpmFriction` | field |  | src/overlay2/ov002_gearbox.cpp:71 |
+| `Unk_020a58ac_308::unk_74` | `Gearbox::gearUpShiftDelay` | field |  | src/overlay2/ov002_gearbox.cpp:72 |
+| `Unk_020a58ac_308_Gear` | `GearboxGear` | type |  | src/overlay2/ov002_gearbox.cpp:34 |
+| `Unk_020a58ac_308_Gear::unk_00` | `GearboxGear::ratio` | field |  | src/overlay2/ov002_gearbox.cpp:35 |
+| `Unk_020a58ac_308_Gear::unk_04` | `GearboxGear::torque` | field |  | src/overlay2/ov002_gearbox.cpp:36 |
+| `Unk_020a58ac_308_Gear::unk_08` | `GearboxGear::startRpm` | field |  | src/overlay2/ov002_gearbox.cpp:37 |
+| `Unk_020a58ac_308_Gear::unk_0C` | `GearboxGear::downshiftRpm` | field |  | src/overlay2/ov002_gearbox.cpp:39 |
 | `Unk_020a58ac_Mtx` | `RowMtx43` | type |  | src/car/car_physics.h:52 |
 | `Unk_020a6154` | `Trigger` | type |  | src/collision/trigger.h:14 |
 | `Unk_020a6154::unk_04` | `Trigger::name` | field |  | src/collision/trigger.h:15 |
@@ -4109,7 +4109,7 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_020e54c0::vf12` | `Input::isTouchStarted` | method |  | src/core/input.h:51 |
 | `Unk_020e54c0::vf13` | `Input::isTouchEnded` | method |  | src/core/input.h:53 |
 | `Unk_020e54c0::vf14` | `Input::update` | method |  | src/core/input.h:56 |
-| `Unk_020e54c4` | `GraphicsManagerView` | type |  | src/overlay2/ov002_collision_world_base.cpp:105 |
+| `Unk_020e54c4` | `GraphicsManagerView` | type |  | src/overlay2/ov002_editor_grid.cpp:105 |
 | `Unk_020e54cc` | `GeneralNames` | type |  | src/resources/name_table.h:241 |
 | `Unk_020f35d0` | `AudioManager` | type |  | src/sound/audio_manager.h:12 |
 | `Unk_020f35d0::unk_14` | `AudioManager::sfxFade` | field |  | src/sound/audio_manager.h:14 |
@@ -4580,7 +4580,7 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_0210a098::unk_AC` | `TrackPiece::arch` | field |  | src/overlay2/ov002_track_editor_pieces.cpp:288 |
 | `Unk_0210a098::unk_B0` | `TrackPiece::pillars` | field |  | src/overlay2/ov002_track_editor_pieces.cpp:289 |
 | `Unk_0210a098::Unk_0210a098` | `TrackPiece::TrackPiece` | method |  | src/overlay2/ov002_track_editor_pieces.cpp:314 |
-| `Unk_0210a098_GridPos` | `GridPos` | type |  | src/overlay2/ov002_collision_world_base.cpp:42 |
+| `Unk_0210a098_GridPos` | `GridPos` | type |  | src/overlay2/ov002_editor_grid.cpp:42 |
 | `Unk_0210d6a4` | `PlayerCar` | type |  | src/overlay2/ov002_player_car.cpp:249 |
 | `Unk_0210d6a4::unk_08` | `PlayerCar::player` | field |  | src/overlay2/ov002_player_car.cpp:251 |
 | `Unk_0210d6a4::unk_0C` | `PlayerCar::body` | field |  | src/overlay2/ov002_player_car.cpp:252 |
@@ -4743,34 +4743,34 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_027e0ba8::unk_00` | `PlayerCarList::cars` | field |  | src/car/player_car_list.cpp:50 |
 | `Unk_027e0ba8_Elem` | `PlayerCarListEntry` | type |  | src/car/player_car_list.cpp:38 |
 | `Unk_027e0ba8_Elem::unk_00` | `PlayerCarListEntry::car` | field |  | src/car/player_car_list.cpp:39 |
-| `Unk_027e0bac` | `CameraManager` | type |  | src/overlay2/ov002_car_audio.cpp:126 |
-| `Unk_027e0bac::chosenKind` | `CameraManager::initialKind` | field |  | src/overlay2/ov002_car_audio.cpp:142 |
-| `Unk_027e0bac::unk_00` | `CameraManager::cameras` | field |  | src/overlay2/ov002_car_audio.cpp:127 |
-| `Unk_027e0bac::unk_0C` | `CameraManager::fixedCameras` | field |  | src/overlay2/ov002_car_audio.cpp:128 |
-| `Unk_027e0bac::unk_24` | `CameraManager::mainKind` | field |  | src/overlay2/ov002_car_audio.cpp:131 |
+| `Unk_027e0bac` | `CameraManager` | type |  | src/overlay2/ov002_camera_manager.cpp:126 |
+| `Unk_027e0bac::chosenKind` | `CameraManager::initialKind` | field |  | src/overlay2/ov002_camera_manager.cpp:142 |
+| `Unk_027e0bac::unk_00` | `CameraManager::cameras` | field |  | src/overlay2/ov002_camera_manager.cpp:127 |
+| `Unk_027e0bac::unk_0C` | `CameraManager::fixedCameras` | field |  | src/overlay2/ov002_camera_manager.cpp:128 |
+| `Unk_027e0bac::unk_24` | `CameraManager::mainKind` | field |  | src/overlay2/ov002_camera_manager.cpp:131 |
 | `Unk_027e0bac::unk_28` | `CameraManager::fovKick` | field |  | src/menus/race_result_screens.cpp:76 (+1) |
 | `Unk_027e0bac::unk_2C` | `CameraManager::fovKickRising` | field |  | src/car/car_physics.cpp:92 (+2) |
-| `Unk_027e0bac::unk_34` | `CameraManager::fovLerpFrom` | field |  | src/overlay2/ov002_car_audio.cpp:135 |
-| `Unk_027e0bac::unk_38` | `CameraManager::fovOverride` | field |  | src/overlay2/ov002_car_audio.cpp:136 |
-| `Unk_027e0bac::unk_3C` | `CameraManager::fovLerpTo` | field |  | src/overlay2/ov002_car_audio.cpp:137 |
-| `Unk_027e0bac::unk_40` | `CameraManager::fovLerpDuration` | field |  | src/overlay2/ov002_car_audio.cpp:138 |
-| `Unk_027e0bac::unk_44` | `CameraManager::fovLerpTime` | field |  | src/overlay2/ov002_car_audio.cpp:139 |
-| `Unk_027e0bac::unk_48` | `CameraManager::switchEnabled` | field |  | src/overlay2/ov002_car_audio.cpp:140 |
-| `Unk_027e0bac::unk_4C` | `CameraManager::cycleIndex` | field |  | src/overlay2/ov002_car_audio.cpp:141 |
-| `Unk_027e0bac::unk_50` | `CameraManager::initialKind` | field | `chosenKind` | src/overlay2/ov002_car_audio.cpp:142 |
-| `Unk_027e0bac::unk_54` | `CameraManager::activeKind` | field |  | src/overlay2/ov002_car_audio.cpp:143 |
-| `Unk_027e0bac_020ffc58` | `RaceSetup` | type |  | src/overlay2/ov002_car_audio.cpp:111 |
+| `Unk_027e0bac::unk_34` | `CameraManager::fovLerpFrom` | field |  | src/overlay2/ov002_camera_manager.cpp:135 |
+| `Unk_027e0bac::unk_38` | `CameraManager::fovOverride` | field |  | src/overlay2/ov002_camera_manager.cpp:136 |
+| `Unk_027e0bac::unk_3C` | `CameraManager::fovLerpTo` | field |  | src/overlay2/ov002_camera_manager.cpp:137 |
+| `Unk_027e0bac::unk_40` | `CameraManager::fovLerpDuration` | field |  | src/overlay2/ov002_camera_manager.cpp:138 |
+| `Unk_027e0bac::unk_44` | `CameraManager::fovLerpTime` | field |  | src/overlay2/ov002_camera_manager.cpp:139 |
+| `Unk_027e0bac::unk_48` | `CameraManager::switchEnabled` | field |  | src/overlay2/ov002_camera_manager.cpp:140 |
+| `Unk_027e0bac::unk_4C` | `CameraManager::cycleIndex` | field |  | src/overlay2/ov002_camera_manager.cpp:141 |
+| `Unk_027e0bac::unk_50` | `CameraManager::initialKind` | field | `chosenKind` | src/overlay2/ov002_camera_manager.cpp:142 |
+| `Unk_027e0bac::unk_54` | `CameraManager::activeKind` | field |  | src/overlay2/ov002_camera_manager.cpp:143 |
+| `Unk_027e0bac_020ffc58` | `RaceSetup` | type |  | src/overlay2/ov002_camera_manager.cpp:111 |
 | `Unk_027e0bac_020ffc58::unk_04` | `RaceSetup::players` | field |  | src/car/vehicle_config.cpp:37 (+2) |
 | `Unk_027e0bac_020ffc58::unk_10` | `RaceSetup::mode` | field |  | src/core/in_game_mode.cpp:42 (+1) |
 | `Unk_027e0bac_020ffc58::unk_20` | `RaceSetup::environment` | field |  | src/core/in_game_mode.cpp:44 (+4) |
 | `Unk_027e0bac_020ffc58::unk_2C` | `RaceSetup::trackNumber` | field |  | src/network/network_file_transfer.cpp:48 |
-| `Unk_027e0bac_FixedCam` | `FixedCameraEntry` | type |  | src/overlay2/ov002_car_audio.cpp:96 |
+| `Unk_027e0bac_FixedCam` | `FixedCameraEntry` | type |  | src/overlay2/ov002_camera_manager.cpp:96 |
 | `Unk_027e0bac_Item` | `CameraController` | type |  | src/race/camera_controller.h:34 |
 | `Unk_027e0bac_Part` | `CameraController` | type |  | src/race/camera_controller.h:34 |
-| `Unk_027e0bac_Player` | `LocalPlayerView` | type |  | src/overlay2/ov002_car_audio.cpp:117 |
-| `Unk_027e0bac_Player::unk_B4` | `LocalPlayerView::physics` | field |  | src/overlay2/ov002_car_audio.cpp:119 |
-| `Unk_027e0bb0` | `TrackObjectSetup` | type |  | src/overlay2/ov002_track_object_handlers_data.cpp:362 |
-| `Unk_027e0bb0_Elem` | `MovableObjectList` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:88 |
+| `Unk_027e0bac_Player` | `LocalPlayerView` | type |  | src/overlay2/ov002_camera_manager.cpp:117 |
+| `Unk_027e0bac_Player::unk_B4` | `LocalPlayerView::physics` | field |  | src/overlay2/ov002_camera_manager.cpp:119 |
+| `Unk_027e0bb0` | `TrackObjectSetup` | type |  | src/overlay2/ov002_track_object_setup.cpp:362 |
+| `Unk_027e0bb0_Elem` | `MovableObjectList` | type |  | src/overlay2/ov002_trigger_list.cpp:88 |
 | `Unk_027e0bb4` | `PlayerManager` | type |  | src/overlay2/ov002_player_manager.cpp:75 (+1) |
 | `Unk_027e0bb4::distances` | `PlayerManager::distancesSq` | field |  | src/overlay2/ov002_player_car.cpp:86 (+1) |
 | `Unk_027e0bb4::unk_00` | `PlayerManager::players` | field |  | src/overlay2/ov002_player_car.cpp:82 (+2) |
@@ -4829,35 +4829,35 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_027e0bb4_Elem::vf8` | `PlayerView::reset` | method |  | src/race/player_manager.h:26 |
 | `Unk_027e0bb4_Elem::vf9` | `PlayerView::update` | method |  | src/race/player_manager.h:26 |
 | `Unk_027e0bb4_Elem::vf10` | `PlayerView::setFinishTime` | method |  | src/race/player_manager.h:26 |
-| `Unk_027e0bb8` | `TrackScene` | type |  | src/overlay2/ov002_track_scene_manager_data.cpp:196 |
-| `Unk_027e0bb8::diffuseB` | `TrackScene::material0Diffuse` | field |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:30 |
-| `Unk_027e0bb8::diffuseG` | `TrackScene::material0Diffuse` | field |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:30 |
-| `Unk_027e0bb8::diffuseR` | `TrackScene::material0Diffuse` | field |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:30 |
-| `Unk_027e0bb8::unk_00` | `TrackScene::sky` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:197 |
-| `Unk_027e0bb8::unk_10` | `TrackScene::surfaces` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:199 |
-| `Unk_027e0bb8::unk_1C` | `TrackScene::fogColor` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:200 |
-| `Unk_027e0bb8::unk_2C` | `TrackScene::material0Ambient` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:201 |
-| `Unk_027e0bb8::unk_3C` | `TrackScene::material0Diffuse` | field | `diffuseR` | src/overlay2/ov002_challenge_finish_line_trigger.cpp:30 (+1) |
-| `Unk_027e0bb8::unk_40` | `TrackScene::material0Diffuse` | field | `diffuseG` | src/overlay2/ov002_challenge_finish_line_trigger.cpp:30 |
-| `Unk_027e0bb8::unk_44` | `TrackScene::material0Diffuse` | field | `diffuseB` | src/overlay2/ov002_challenge_finish_line_trigger.cpp:30 |
-| `Unk_027e0bb8::unk_4C` | `TrackScene::material0Specular` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:203 |
-| `Unk_027e0bb8::unk_5C` | `TrackScene::groundColor` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:204 |
-| `Unk_027e0bb8::unk_6C` | `TrackScene::material1Ambient` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:205 |
-| `Unk_027e0bb8::unk_7C` | `TrackScene::material1Diffuse` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:206 |
-| `Unk_027e0bb8::unk_8C` | `TrackScene::material1Specular` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:207 |
-| `Unk_027e0bb8::unk_9C` | `TrackScene::startModel` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:208 (+1) |
-| `Unk_027e0bb8::unk_A0` | `TrackScene::groundParticles` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:209 |
-| `Unk_027e0bb8::unk_B0` | `TrackScene::backdrop` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:211 |
-| `Unk_027e0bb8::unk_C0` | `TrackScene::groundCollision` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:212 |
+| `Unk_027e0bb8` | `TrackScene` | type |  | src/overlay2/ov002_track_scene.cpp:196 |
+| `Unk_027e0bb8::diffuseB` | `TrackScene::material0Diffuse` | field |  | src/overlay2/ov002_fine_smoke_emitter.cpp:30 |
+| `Unk_027e0bb8::diffuseG` | `TrackScene::material0Diffuse` | field |  | src/overlay2/ov002_fine_smoke_emitter.cpp:30 |
+| `Unk_027e0bb8::diffuseR` | `TrackScene::material0Diffuse` | field |  | src/overlay2/ov002_fine_smoke_emitter.cpp:30 |
+| `Unk_027e0bb8::unk_00` | `TrackScene::sky` | field |  | src/overlay2/ov002_track_scene.cpp:197 |
+| `Unk_027e0bb8::unk_10` | `TrackScene::surfaces` | field |  | src/overlay2/ov002_track_scene.cpp:199 |
+| `Unk_027e0bb8::unk_1C` | `TrackScene::fogColor` | field |  | src/overlay2/ov002_track_scene.cpp:200 |
+| `Unk_027e0bb8::unk_2C` | `TrackScene::material0Ambient` | field |  | src/overlay2/ov002_track_scene.cpp:201 |
+| `Unk_027e0bb8::unk_3C` | `TrackScene::material0Diffuse` | field | `diffuseR` | src/overlay2/ov002_fine_smoke_emitter.cpp:30 (+1) |
+| `Unk_027e0bb8::unk_40` | `TrackScene::material0Diffuse` | field | `diffuseG` | src/overlay2/ov002_fine_smoke_emitter.cpp:30 |
+| `Unk_027e0bb8::unk_44` | `TrackScene::material0Diffuse` | field | `diffuseB` | src/overlay2/ov002_fine_smoke_emitter.cpp:30 |
+| `Unk_027e0bb8::unk_4C` | `TrackScene::material0Specular` | field |  | src/overlay2/ov002_track_scene.cpp:203 |
+| `Unk_027e0bb8::unk_5C` | `TrackScene::groundColor` | field |  | src/overlay2/ov002_track_scene.cpp:204 |
+| `Unk_027e0bb8::unk_6C` | `TrackScene::material1Ambient` | field |  | src/overlay2/ov002_track_scene.cpp:205 |
+| `Unk_027e0bb8::unk_7C` | `TrackScene::material1Diffuse` | field |  | src/overlay2/ov002_track_scene.cpp:206 |
+| `Unk_027e0bb8::unk_8C` | `TrackScene::material1Specular` | field |  | src/overlay2/ov002_track_scene.cpp:207 |
+| `Unk_027e0bb8::unk_9C` | `TrackScene::startModel` | field |  | src/overlay2/ov002_track_scene.cpp:208 (+1) |
+| `Unk_027e0bb8::unk_A0` | `TrackScene::groundParticles` | field |  | src/overlay2/ov002_track_scene.cpp:209 |
+| `Unk_027e0bb8::unk_B0` | `TrackScene::backdrop` | field |  | src/overlay2/ov002_track_scene.cpp:211 |
+| `Unk_027e0bb8::unk_C0` | `TrackScene::groundCollision` | field |  | src/overlay2/ov002_track_scene.cpp:212 |
 | `Unk_027e0bb8::unk_C4` | `TrackScene::startMatrix` | field |  | src/overlay2/ov002_player.cpp:54 (+1) |
-| `Unk_027e0bb8::unk_F4` | `TrackScene::skyAngle` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:216 |
-| `Unk_027e0bb8::unk_F8` | `TrackScene::skySpinSpeed` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:217 |
+| `Unk_027e0bb8::unk_F4` | `TrackScene::skyAngle` | field |  | src/overlay2/ov002_track_scene.cpp:216 |
+| `Unk_027e0bb8::unk_F8` | `TrackScene::skySpinSpeed` | field |  | src/overlay2/ov002_track_scene.cpp:217 |
 | `Unk_027e0bb8::unk_FC` | `TrackScene::balloonVariant` | field |  | src/overlay2/ov002_track_editor_pieces.cpp:65 (+1) |
-| `Unk_027e0bb8::Unk_027e0bb8` | `TrackScene::TrackScene` | method |  | src/overlay2/ov002_track_scene_manager_data.cpp:280 |
-| `Unk_027e0bb8_9C` | `Visual3dView` | type |  | src/overlay2/ov002_track_scene_manager_data.cpp:135 (+1) |
-| `Unk_027e0bb8_9C::unk_0C` | `Visual3dView::context` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:137 |
-| `Unk_027e0bb8_9C::unk_18` | `Visual3dView::shader` | field |  | src/overlay2/ov002_track_scene_manager_data.cpp:139 (+1) |
-| `Unk_027e0bb8_9C_0C` | `VisualContext` | type |  | src/overlay2/ov002_track_scene_manager_data.cpp:130 |
+| `Unk_027e0bb8::Unk_027e0bb8` | `TrackScene::TrackScene` | method |  | src/overlay2/ov002_track_scene.cpp:280 |
+| `Unk_027e0bb8_9C` | `Visual3dView` | type |  | src/overlay2/ov002_track_scene.cpp:135 (+1) |
+| `Unk_027e0bb8_9C::unk_0C` | `Visual3dView::context` | field |  | src/overlay2/ov002_track_scene.cpp:137 |
+| `Unk_027e0bb8_9C::unk_18` | `Visual3dView::shader` | field |  | src/overlay2/ov002_track_scene.cpp:139 (+1) |
+| `Unk_027e0bb8_9C_0C` | `VisualContext` | type |  | src/overlay2/ov002_track_scene.cpp:130 |
 | `Unk_027e0bb8_9C_18` | `VisualShader` | type |  | src/overlay2/ov002_player_car.cpp:192 (+2) |
 | `Unk_027e0bb8_9C_18::unk_04` | `VisualShader::lampAlpha0` | field |  | src/overlay2/ov002_player_car.cpp:193 (+2) |
 | `Unk_027e0bb8_9C_18::unk_05` | `VisualShader::lampAlpha1` | field |  | src/overlay2/ov002_player_car.cpp:194 (+2) |
@@ -4932,17 +4932,17 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_02101cd0_size` | `setSize` | function |  | src/overlay2/ov002_editor_ui.cpp:804 |
 | `Unk_ov002_02101cd0_snd1` | `getSelectSound` | function |  | src/overlay2/ov002_editor_ui.cpp:811 |
 | `Unk_ov002_02101cd0_snd2` | `getMoveSound` | function |  | src/overlay2/ov002_editor_ui.cpp:815 |
-| `Unk_ov002_0210a6c4` | `RaceModeRace` | type |  | src/overlay2/ov002_track_object_handler.cpp:70 |
-| `Unk_ov002_0210a6c4::unk_46` | `RaceModeRace::finishHandled` | field |  | src/overlay2/ov002_track_object_handler.cpp:71 |
-| `Unk_ov002_0210a6c4::unk_47` | `RaceModeRace::fadingOut` | field |  | src/overlay2/ov002_track_object_handler.cpp:72 |
-| `Unk_ov002_0210af58` | `SprayEmitter` | type |  | src/overlay2/ov002_track_object_handlers.cpp:72 |
-| `Unk_ov002_0210ba58` | `FineSmokeEmitter` | type |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:105 |
-| `Unk_ov002_0210ba58::unk_14` | `FineSmokeEmitter::smokeParticles` | field |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:106 |
-| `Unk_ov002_0210ba58::unk_54` | `FineSmokeEmitter::random` | field |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:107 |
-| `Unk_ov002_0210ba58::unk_58` | `FineSmokeEmitter::nextParticle` | field |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:108 |
-| `Unk_ov002_0210ba58::unk_5C` | `FineSmokeEmitter::spawnCounter` | field |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:109 |
-| `Unk_ov002_0210ba58::unk_60` | `FineSmokeEmitter::liveMask` | field |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:110 |
-| `Unk_ov002_0210ba58_Item` | `FineSmokeParticle` | type |  | src/overlay2/ov002_challenge_finish_line_trigger.cpp:96 |
+| `Unk_ov002_0210a6c4` | `RaceModeRace` | type |  | src/overlay2/ov002_race_mode_race.cpp:70 |
+| `Unk_ov002_0210a6c4::unk_46` | `RaceModeRace::finishHandled` | field |  | src/overlay2/ov002_race_mode_race.cpp:71 |
+| `Unk_ov002_0210a6c4::unk_47` | `RaceModeRace::fadingOut` | field |  | src/overlay2/ov002_race_mode_race.cpp:72 |
+| `Unk_ov002_0210af58` | `SprayEmitter` | type |  | src/overlay2/ov002_spray_emitter.cpp:72 |
+| `Unk_ov002_0210ba58` | `FineSmokeEmitter` | type |  | src/overlay2/ov002_fine_smoke_emitter.cpp:105 |
+| `Unk_ov002_0210ba58::unk_14` | `FineSmokeEmitter::smokeParticles` | field |  | src/overlay2/ov002_fine_smoke_emitter.cpp:106 |
+| `Unk_ov002_0210ba58::unk_54` | `FineSmokeEmitter::random` | field |  | src/overlay2/ov002_fine_smoke_emitter.cpp:107 |
+| `Unk_ov002_0210ba58::unk_58` | `FineSmokeEmitter::nextParticle` | field |  | src/overlay2/ov002_fine_smoke_emitter.cpp:108 |
+| `Unk_ov002_0210ba58::unk_5C` | `FineSmokeEmitter::spawnCounter` | field |  | src/overlay2/ov002_fine_smoke_emitter.cpp:109 |
+| `Unk_ov002_0210ba58::unk_60` | `FineSmokeEmitter::liveMask` | field |  | src/overlay2/ov002_fine_smoke_emitter.cpp:110 |
+| `Unk_ov002_0210ba58_Item` | `FineSmokeParticle` | type |  | src/overlay2/ov002_fine_smoke_emitter.cpp:96 |
 | `Unk_ov002_0210bddc_P34` | `SprayEmitterRef` | type |  | src/overlay2/ov002_player_car.cpp:171 |
 | `Unk_ov002_0210bddc_P3C` | `FineSmokeEmitterRef` | type |  | src/overlay2/ov002_player_car.cpp:177 |
 | `Unk_ov002_0210bddc_Save` | `SaveTables` | type |  | src/io/save_tables.h:544 |
@@ -4963,10 +4963,10 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0210f04c::unk_48` | `HudTimer::palette` | field |  | src/overlay2/ov002_hud_timer.cpp:70 |
 | `Unk_ov002_0210f04c::unk_4C` | `HudTimer::dashes` | field |  | src/overlay2/ov002_hud_timer.cpp:76 |
 | `Unk_ov002_0210f04c::unk_50` | `HudTimer::resetTime` | field |  | src/overlay2/ov002_hud_timer.cpp:77 |
-| `Unk_ov002_0210f624` | `TriggerMarker` | type |  | src/overlay2/ov002_shop_block_list.cpp:40 |
-| `Unk_ov002_0210f624::unk_04` | `TriggerMarker::model` | field |  | src/overlay2/ov002_shop_block_list.cpp:41 |
-| `Unk_ov002_0210f624::unk_08` | `TriggerMarker::trigger` | field |  | src/overlay2/ov002_shop_block_list.cpp:42 |
-| `Unk_ov002_0210f624_normalize` | `normalizeVec` | function |  | src/overlay2/ov002_shop_block_list.cpp:57 |
+| `Unk_ov002_0210f624` | `TriggerMarker` | type |  | src/overlay2/ov002_trigger_marker.cpp:40 |
+| `Unk_ov002_0210f624::unk_04` | `TriggerMarker::model` | field |  | src/overlay2/ov002_trigger_marker.cpp:41 |
+| `Unk_ov002_0210f624::unk_08` | `TriggerMarker::trigger` | field |  | src/overlay2/ov002_trigger_marker.cpp:42 |
+| `Unk_ov002_0210f624_normalize` | `normalizeVec` | function |  | src/overlay2/ov002_trigger_marker.cpp:57 |
 | `Unk_ov002_0211015c_Obj` | `TriggerView` | type |  | src/race/race_state.cpp:71 |
 | `Unk_ov002_0211015c_Obj::unk_F8` | `TriggerView::checkpointArmed` | field |  | src/race/race_state.cpp:76 |
 | `Unk_ov002_021108fc` | `CameraTarget` | type |  | src/race/camera_controller.h:20 |
@@ -5028,107 +5028,107 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_02111c84_Input::unk_01` | `PlayerInput::brake` | field |  | src/overlay2/ov002_local_player.cpp:77 |
 | `Unk_ov002_02111c84_Input::unk_02` | `PlayerInput::steer` | field |  | src/overlay2/ov002_local_player.cpp:78 |
 | `Unk_ov002_02111c84_Input::unk_04` | `PlayerInput::gear` | field |  | src/overlay2/ov002_local_player.cpp:79 |
-| `Unk_ov002_02112538` | `NetworkPlayer` | type |  | src/overlay2/ov002_network_player_park.cpp:62 |
-| `Unk_ov002_02112538::frontWheels` | `NetworkPlayer::frontWheelPos` | field |  | src/overlay2/ov002_network_player_park.cpp:63 |
-| `Unk_ov002_02112538::rearWheels` | `NetworkPlayer::rearWheelPos` | field |  | src/overlay2/ov002_network_player_park.cpp:64 |
-| `Unk_ov002_02112538::unk_B4` | `NetworkPlayer::frontWheelPos` | field | `frontWheels` | src/overlay2/ov002_network_player_park.cpp:63 |
-| `Unk_ov002_02112538::unk_C0` | `NetworkPlayer::rearWheelPos` | field | `rearWheels` | src/overlay2/ov002_network_player_park.cpp:64 |
-| `Unk_ov002_02112538::unk_CC` | `NetworkPlayer::wheelAngle` | field |  | src/overlay2/ov002_network_player_park.cpp:65 |
-| `Unk_ov002_02112538::unk_D0` | `NetworkPlayer::wheelStep` | field |  | src/overlay2/ov002_network_player_park.cpp:66 |
-| `Unk_ov002_02112538::unk_D4` | `NetworkPlayer::slot` | field |  | src/overlay2/ov002_network_player_park.cpp:67 |
-| `Unk_ov002_02112538::unk_D8` | `NetworkPlayer::lastCounter` | field |  | src/overlay2/ov002_network_player_park.cpp:68 |
-| `Unk_ov002_02112538::unk_DC` | `NetworkPlayer::waitFrames` | field |  | src/overlay2/ov002_network_player_park.cpp:69 |
-| `Unk_ov002_02112538::unk_E0` | `NetworkPlayer::emptyWaitFrames` | field |  | src/overlay2/ov002_network_player_park.cpp:70 |
-| `Unk_ov002_02112538::unk_E4` | `NetworkPlayer::waiting` | field |  | src/overlay2/ov002_network_player_park.cpp:71 |
-| `Unk_ov002_02112538::unk_E8` | `NetworkPlayer::states` | field |  | src/overlay2/ov002_network_player_park.cpp:72 |
-| `Unk_ov002_02112538::unk_3A8` | `NetworkPlayer::smoothing` | field |  | src/overlay2/ov002_network_player_park.cpp:73 |
-| `Unk_ov002_02112538_State` | `NetworkPlayerState` | type |  | src/overlay2/ov002_network_player_park.cpp:42 |
-| `Unk_ov002_02112538_State::unk_00` | `NetworkPlayerState::posX` | field |  | src/overlay2/ov002_network_player_park.cpp:43 |
-| `Unk_ov002_02112538_State::unk_04` | `NetworkPlayerState::posY` | field |  | src/overlay2/ov002_network_player_park.cpp:44 |
-| `Unk_ov002_02112538_State::unk_08` | `NetworkPlayerState::posZ` | field |  | src/overlay2/ov002_network_player_park.cpp:45 |
-| `Unk_ov002_02112538_State::unk_0C` | `NetworkPlayerState::row1X` | field |  | src/overlay2/ov002_network_player_park.cpp:46 |
-| `Unk_ov002_02112538_State::unk_10` | `NetworkPlayerState::row1Y` | field |  | src/overlay2/ov002_network_player_park.cpp:47 |
-| `Unk_ov002_02112538_State::unk_14` | `NetworkPlayerState::row1Z` | field |  | src/overlay2/ov002_network_player_park.cpp:48 |
-| `Unk_ov002_02112538_State::unk_18` | `NetworkPlayerState::row2X` | field |  | src/overlay2/ov002_network_player_park.cpp:49 |
-| `Unk_ov002_02112538_State::unk_1C` | `NetworkPlayerState::row2Y` | field |  | src/overlay2/ov002_network_player_park.cpp:50 |
-| `Unk_ov002_02112538_State::unk_20` | `NetworkPlayerState::row2Z` | field |  | src/overlay2/ov002_network_player_park.cpp:51 |
-| `Unk_ov002_02112538_State::unk_24` | `NetworkPlayerState::flags` | field |  | src/overlay2/ov002_network_player_park.cpp:52 |
-| `Unk_ov002_02112538_State::unk_28` | `NetworkPlayerState::received` | field |  | src/overlay2/ov002_network_player_park.cpp:53 |
-| `Unk_ov002_02112538_State::unk_29` | `NetworkPlayerState::newRows` | field |  | src/overlay2/ov002_network_player_park.cpp:54 |
-| `Unk_ov002_02119484` | `CarAudio` | type |  | src/overlay2/ov002_track_scene_manager.cpp:241 |
-| `Unk_ov002_02119484::unk_00` | `CarAudio::volume` | field |  | src/overlay2/ov002_track_scene_manager.cpp:242 |
-| `Unk_ov002_02119484::unk_04` | `CarAudio::targetVolume` | field |  | src/overlay2/ov002_track_scene_manager.cpp:243 |
-| `Unk_ov002_02119484::unk_08` | `CarAudio::fadeStep` | field |  | src/overlay2/ov002_track_scene_manager.cpp:244 |
-| `Unk_ov002_02119484::unk_0C` | `CarAudio::rpmFromSpeed` | field |  | src/overlay2/ov002_track_scene_manager.cpp:245 |
-| `Unk_ov002_02119484::unk_10` | `CarAudio::listener` | field |  | src/overlay2/ov002_track_scene_manager.cpp:250 |
-| `Unk_ov002_02119484::unk_1C` | `CarAudio::cars` | field |  | src/overlay2/ov002_track_scene_manager.cpp:251 |
-| `Unk_ov002_02119484::unk_2C` | `CarAudio::engine` | field |  | src/overlay2/ov002_track_scene_manager.cpp:253 |
-| `Unk_ov002_02119484::unk_1FC` | `CarAudio::skids` | field |  | src/overlay2/ov002_track_scene_manager.cpp:254 |
-| `Unk_ov002_02119484::unk_23C` | `CarAudio::collisionVoices` | field |  | src/overlay2/ov002_track_scene_manager.cpp:257 |
-| `Unk_ov002_02119484::unk_2BC` | `CarAudio::hornVoice` | field |  | src/overlay2/ov002_track_scene_manager.cpp:258 |
-| `Unk_ov002_02119484::unk_2DC` | `CarAudio::gearSpeed` | field |  | src/overlay2/ov002_track_scene_manager.cpp:259 |
-| `Unk_ov002_02119484::unk_2F4` | `CarAudio::gearTime` | field |  | src/overlay2/ov002_track_scene_manager.cpp:260 |
-| `Unk_ov002_02119484::unk_30C` | `CarAudio::minDistance` | field |  | src/overlay2/ov002_track_scene_manager.cpp:261 |
-| `Unk_ov002_02119484::unk_310` | `CarAudio::maxDistance` | field |  | src/overlay2/ov002_track_scene_manager.cpp:262 |
-| `Unk_ov002_02119484_Car` | `CarSound` | type |  | src/overlay2/ov002_track_scene_manager.cpp:180 |
-| `Unk_ov002_02119484_Car::Sounds::unk_1C` | `CarSound::Sounds::sounds` | field |  | src/overlay2/ov002_track_scene_manager.cpp:199 |
-| `Unk_ov002_02119484_Car::Sounds::unk_40` | `CarSound::Sounds::smoothedSpeed` | field |  | src/overlay2/ov002_track_scene_manager.cpp:190 |
-| `Unk_ov002_02119484_Car::Sounds::unk_44` | `CarSound::Sounds::idling` | field |  | src/overlay2/ov002_track_scene_manager.cpp:191 |
-| `Unk_ov002_02119484_Car::Sounds::unk_48` | `CarSound::Sounds::revVolume` | field |  | src/overlay2/ov002_track_scene_manager.cpp:192 |
-| `Unk_ov002_02119484_Car::unk_00` | `CarSound::playerIndex` | field |  | src/overlay2/ov002_track_scene_manager.cpp:181 |
-| `Unk_ov002_02119484_Car::unk_04` | `CarSound::rpm` | field |  | src/overlay2/ov002_track_scene_manager.cpp:182 |
-| `Unk_ov002_02119484_Car::unk_08` | `CarSound::gear` | field |  | src/overlay2/ov002_track_scene_manager.cpp:183 |
-| `Unk_ov002_02119484_Car::unk_0C` | `CarSound::dopplerPitch` | field |  | src/overlay2/ov002_track_scene_manager.cpp:184 |
-| `Unk_ov002_02119484_Car::unk_10` | `CarSound::position` | field |  | src/overlay2/ov002_track_scene_manager.cpp:185 |
-| `Unk_ov002_02119484_CarData` | `PlayerCarView` | type |  | src/overlay2/ov002_track_scene_manager.cpp:70 |
+| `Unk_ov002_02112538` | `NetworkPlayer` | type |  | src/overlay2/ov002_network_player.cpp:62 |
+| `Unk_ov002_02112538::frontWheels` | `NetworkPlayer::frontWheelPos` | field |  | src/overlay2/ov002_network_player.cpp:63 |
+| `Unk_ov002_02112538::rearWheels` | `NetworkPlayer::rearWheelPos` | field |  | src/overlay2/ov002_network_player.cpp:64 |
+| `Unk_ov002_02112538::unk_B4` | `NetworkPlayer::frontWheelPos` | field | `frontWheels` | src/overlay2/ov002_network_player.cpp:63 |
+| `Unk_ov002_02112538::unk_C0` | `NetworkPlayer::rearWheelPos` | field | `rearWheels` | src/overlay2/ov002_network_player.cpp:64 |
+| `Unk_ov002_02112538::unk_CC` | `NetworkPlayer::wheelAngle` | field |  | src/overlay2/ov002_network_player.cpp:65 |
+| `Unk_ov002_02112538::unk_D0` | `NetworkPlayer::wheelStep` | field |  | src/overlay2/ov002_network_player.cpp:66 |
+| `Unk_ov002_02112538::unk_D4` | `NetworkPlayer::slot` | field |  | src/overlay2/ov002_network_player.cpp:67 |
+| `Unk_ov002_02112538::unk_D8` | `NetworkPlayer::lastCounter` | field |  | src/overlay2/ov002_network_player.cpp:68 |
+| `Unk_ov002_02112538::unk_DC` | `NetworkPlayer::waitFrames` | field |  | src/overlay2/ov002_network_player.cpp:69 |
+| `Unk_ov002_02112538::unk_E0` | `NetworkPlayer::emptyWaitFrames` | field |  | src/overlay2/ov002_network_player.cpp:70 |
+| `Unk_ov002_02112538::unk_E4` | `NetworkPlayer::waiting` | field |  | src/overlay2/ov002_network_player.cpp:71 |
+| `Unk_ov002_02112538::unk_E8` | `NetworkPlayer::states` | field |  | src/overlay2/ov002_network_player.cpp:72 |
+| `Unk_ov002_02112538::unk_3A8` | `NetworkPlayer::smoothing` | field |  | src/overlay2/ov002_network_player.cpp:73 |
+| `Unk_ov002_02112538_State` | `NetworkPlayerState` | type |  | src/overlay2/ov002_network_player.cpp:42 |
+| `Unk_ov002_02112538_State::unk_00` | `NetworkPlayerState::posX` | field |  | src/overlay2/ov002_network_player.cpp:43 |
+| `Unk_ov002_02112538_State::unk_04` | `NetworkPlayerState::posY` | field |  | src/overlay2/ov002_network_player.cpp:44 |
+| `Unk_ov002_02112538_State::unk_08` | `NetworkPlayerState::posZ` | field |  | src/overlay2/ov002_network_player.cpp:45 |
+| `Unk_ov002_02112538_State::unk_0C` | `NetworkPlayerState::row1X` | field |  | src/overlay2/ov002_network_player.cpp:46 |
+| `Unk_ov002_02112538_State::unk_10` | `NetworkPlayerState::row1Y` | field |  | src/overlay2/ov002_network_player.cpp:47 |
+| `Unk_ov002_02112538_State::unk_14` | `NetworkPlayerState::row1Z` | field |  | src/overlay2/ov002_network_player.cpp:48 |
+| `Unk_ov002_02112538_State::unk_18` | `NetworkPlayerState::row2X` | field |  | src/overlay2/ov002_network_player.cpp:49 |
+| `Unk_ov002_02112538_State::unk_1C` | `NetworkPlayerState::row2Y` | field |  | src/overlay2/ov002_network_player.cpp:50 |
+| `Unk_ov002_02112538_State::unk_20` | `NetworkPlayerState::row2Z` | field |  | src/overlay2/ov002_network_player.cpp:51 |
+| `Unk_ov002_02112538_State::unk_24` | `NetworkPlayerState::flags` | field |  | src/overlay2/ov002_network_player.cpp:52 |
+| `Unk_ov002_02112538_State::unk_28` | `NetworkPlayerState::received` | field |  | src/overlay2/ov002_network_player.cpp:53 |
+| `Unk_ov002_02112538_State::unk_29` | `NetworkPlayerState::newRows` | field |  | src/overlay2/ov002_network_player.cpp:54 |
+| `Unk_ov002_02119484` | `CarAudio` | type |  | src/overlay2/ov002_car_audio.cpp:241 |
+| `Unk_ov002_02119484::unk_00` | `CarAudio::volume` | field |  | src/overlay2/ov002_car_audio.cpp:242 |
+| `Unk_ov002_02119484::unk_04` | `CarAudio::targetVolume` | field |  | src/overlay2/ov002_car_audio.cpp:243 |
+| `Unk_ov002_02119484::unk_08` | `CarAudio::fadeStep` | field |  | src/overlay2/ov002_car_audio.cpp:244 |
+| `Unk_ov002_02119484::unk_0C` | `CarAudio::rpmFromSpeed` | field |  | src/overlay2/ov002_car_audio.cpp:245 |
+| `Unk_ov002_02119484::unk_10` | `CarAudio::listener` | field |  | src/overlay2/ov002_car_audio.cpp:250 |
+| `Unk_ov002_02119484::unk_1C` | `CarAudio::cars` | field |  | src/overlay2/ov002_car_audio.cpp:251 |
+| `Unk_ov002_02119484::unk_2C` | `CarAudio::engine` | field |  | src/overlay2/ov002_car_audio.cpp:253 |
+| `Unk_ov002_02119484::unk_1FC` | `CarAudio::skids` | field |  | src/overlay2/ov002_car_audio.cpp:254 |
+| `Unk_ov002_02119484::unk_23C` | `CarAudio::collisionVoices` | field |  | src/overlay2/ov002_car_audio.cpp:257 |
+| `Unk_ov002_02119484::unk_2BC` | `CarAudio::hornVoice` | field |  | src/overlay2/ov002_car_audio.cpp:258 |
+| `Unk_ov002_02119484::unk_2DC` | `CarAudio::gearSpeed` | field |  | src/overlay2/ov002_car_audio.cpp:259 |
+| `Unk_ov002_02119484::unk_2F4` | `CarAudio::gearTime` | field |  | src/overlay2/ov002_car_audio.cpp:260 |
+| `Unk_ov002_02119484::unk_30C` | `CarAudio::minDistance` | field |  | src/overlay2/ov002_car_audio.cpp:261 |
+| `Unk_ov002_02119484::unk_310` | `CarAudio::maxDistance` | field |  | src/overlay2/ov002_car_audio.cpp:262 |
+| `Unk_ov002_02119484_Car` | `CarSound` | type |  | src/overlay2/ov002_car_audio.cpp:180 |
+| `Unk_ov002_02119484_Car::Sounds::unk_1C` | `CarSound::Sounds::sounds` | field |  | src/overlay2/ov002_car_audio.cpp:199 |
+| `Unk_ov002_02119484_Car::Sounds::unk_40` | `CarSound::Sounds::smoothedSpeed` | field |  | src/overlay2/ov002_car_audio.cpp:190 |
+| `Unk_ov002_02119484_Car::Sounds::unk_44` | `CarSound::Sounds::idling` | field |  | src/overlay2/ov002_car_audio.cpp:191 |
+| `Unk_ov002_02119484_Car::Sounds::unk_48` | `CarSound::Sounds::revVolume` | field |  | src/overlay2/ov002_car_audio.cpp:192 |
+| `Unk_ov002_02119484_Car::unk_00` | `CarSound::playerIndex` | field |  | src/overlay2/ov002_car_audio.cpp:181 |
+| `Unk_ov002_02119484_Car::unk_04` | `CarSound::rpm` | field |  | src/overlay2/ov002_car_audio.cpp:182 |
+| `Unk_ov002_02119484_Car::unk_08` | `CarSound::gear` | field |  | src/overlay2/ov002_car_audio.cpp:183 |
+| `Unk_ov002_02119484_Car::unk_0C` | `CarSound::dopplerPitch` | field |  | src/overlay2/ov002_car_audio.cpp:184 |
+| `Unk_ov002_02119484_Car::unk_10` | `CarSound::position` | field |  | src/overlay2/ov002_car_audio.cpp:185 |
+| `Unk_ov002_02119484_CarData` | `PlayerCarView` | type |  | src/overlay2/ov002_car_audio.cpp:70 |
 | `Unk_ov002_02119484_CarData::unk_084` | `PlayerCarView::shownLod` | field |  | src/overlay2/ov002_ghost_player.cpp:40 |
-| `Unk_ov002_02119484_CarData::unk_284` | `PlayerCarView::rpm` | field |  | src/overlay2/ov002_track_scene_manager.cpp:72 |
-| `Unk_ov002_02119484_CarData::unk_288` | `PlayerCarView::gear` | field |  | src/overlay2/ov002_track_scene_manager.cpp:73 |
+| `Unk_ov002_02119484_CarData::unk_284` | `PlayerCarView::rpm` | field |  | src/overlay2/ov002_car_audio.cpp:72 |
+| `Unk_ov002_02119484_CarData::unk_288` | `PlayerCarView::gear` | field |  | src/overlay2/ov002_car_audio.cpp:73 |
 | `Unk_ov002_02119484_CarData::unk_2B4` | `PlayerCarView::wheelAngle` | field |  | src/overlay2/ov002_ghost_player.cpp:42 |
 | `Unk_ov002_02119484_CarData::unk_2B8` | `PlayerCarView::bodyRoll` | field |  | src/overlay2/ov002_ghost_player.cpp:43 |
 | `Unk_ov002_02119484_destroy` | `destroyCarAudio` | function |  | src/sound/audio_manager.cpp:194 |
-| `Unk_ov002_02119484_Engine` | `EngineSound` | type |  | src/overlay2/ov002_track_scene_manager.cpp:231 |
-| `Unk_ov002_02119484_Engine::unk_1C8` | `EngineSound::maxRpm` | field |  | src/overlay2/ov002_track_scene_manager.cpp:234 |
-| `Unk_ov002_02119484_Engine::unk_1CC` | `EngineSound::reverseGear` | field |  | src/overlay2/ov002_track_scene_manager.cpp:235 |
-| `Unk_ov002_02119484_Gear` | `EngineSoundGear` | type |  | src/overlay2/ov002_track_scene_manager.cpp:224 |
-| `Unk_ov002_02119484_Player` | `PlayerView` | type |  | src/overlay2/ov002_track_scene_manager.cpp:78 |
-| `Unk_ov002_02119484_Player::unk_04` | `PlayerView::vehicleName` | field |  | src/overlay2/ov002_track_scene_manager.cpp:80 |
-| `Unk_ov002_02119484_Player::unk_4C` | `PlayerView::car` | field |  | src/overlay2/ov002_track_scene_manager.cpp:82 |
-| `Unk_ov002_02119484_Player::unk_50` | `PlayerView::index` | field |  | src/overlay2/ov002_track_scene_manager.cpp:83 |
-| `Unk_ov002_02119484_Player::unk_A0` | `PlayerView::speed` | field |  | src/overlay2/ov002_track_scene_manager.cpp:85 |
-| `Unk_ov002_02119484_Player::unk_AC` | `PlayerView::active` | field |  | src/overlay2/ov002_track_scene_manager.cpp:87 |
-| `Unk_ov002_02119484_Players` | `PlayerManagerView` | type |  | src/overlay2/ov002_track_scene_manager.cpp:92 |
-| `Unk_ov002_02119484_Players::unk_00` | `PlayerManagerView::players` | field |  | src/overlay2/ov002_track_scene_manager.cpp:93 |
-| `Unk_ov002_02119484_Range` | `EngineSoundRange` | type |  | src/overlay2/ov002_track_scene_manager.cpp:205 |
-| `Unk_ov002_02119484_SkidNames` | `SkidSoundNames` | type |  | src/overlay2/ov002_track_scene_manager.cpp:300 |
-| `Unk_ov002_02119484_VehicleData` | `CarAudioVehicleView` | type |  | src/overlay2/ov002_track_scene_manager.cpp:100 |
-| `Unk_ov002_02119484_Voice` | `CarAudioVoice` | type |  | src/overlay2/ov002_track_scene_manager.cpp:140 |
-| `Unk_ov002_0211e76c` | `SoundSourceHandler` | type |  | src/overlay2/ov002_car_rumble.cpp:39 |
-| `Unk_ov002_0211e76c::unk_08` | `SoundSourceHandler::noSample` | field |  | src/overlay2/ov002_car_rumble.cpp:40 (+1) |
-| `Unk_ov002_0211e7ac_setCull` | `setCullTrigger` | function |  | src/overlay2/ov002_track_object_handlers_data.cpp:326 |
-| `Unk_ov002_0211eb14` | `ChallengeFinishLineHandler` | type |  | src/overlay2/ov002_track_object_handlers_data.cpp:338 |
-| `Unk_ov002_0211eb5c` | `ChallengeFinishBoxHandler` | type |  | src/overlay2/ov002_track_object_handlers_data.cpp:347 |
-| `Unk_ov002_0211edf4` | `ChallengeFinishBoxTrigger_T` | type |  | src/overlay2/ov002_track_object_handlers_data.cpp:236 |
-| `Unk_ov002_0211edf4::unk_80` | `ChallengeFinishBoxTrigger_T::box` | field |  | src/overlay2/ov002_track_object_handlers_data.cpp:238 |
-| `Unk_ov002_0211edf4::unk_F0` | `ChallengeFinishBoxTrigger_T::part` | field |  | src/overlay2/ov002_track_object_handlers_data.cpp:239 |
-| `Unk_ov002_0211f014` | `ChallengeFinishLineTrigger_T` | type |  | src/overlay2/ov002_track_object_handlers_data.cpp:161 |
-| `Unk_ov002_0211f014::unk_80` | `ChallengeFinishLineTrigger_T::plane` | field |  | src/overlay2/ov002_track_object_handlers_data.cpp:163 |
-| `Unk_ov002_0211f014::unk_F4` | `ChallengeFinishLineTrigger_T::part` | field |  | src/overlay2/ov002_track_object_handlers_data.cpp:164 |
-| `Unk_ov002_0211f8b4` | `CarMountedCamera` | type |  | src/overlay2/ov002_sound_source_handler.cpp:42 |
-| `Unk_ov002_0211f8b4::unk_84` | `CarMountedCamera::loopMode` | field |  | src/overlay2/ov002_sound_source_handler.cpp:51 |
-| `Unk_ov002_021231bc_Visual` | `ParticleVisual` | type |  | src/overlay2/ov002_particle_visual.cpp:18 |
-| `Unk_ov002_021231bc_Visual::unk_1C` | `ParticleVisual::camPos` | field |  | src/overlay2/ov002_particle_visual.cpp:20 |
-| `Unk_ov002_021236e0_Phys` | `ParticlePhysics` | type |  | src/overlay2/ov002_fixed_camera_handler.cpp:32 |
-| `Unk_ov002_021236e0_Sim` | `ParticleSystemView` | type |  | src/overlay2/ov002_fixed_camera_handler.cpp:44 |
-| `Unk_ov002_021236e0_Sim::unk_04` | `ParticleSystemView::particles` | field |  | src/overlay2/ov002_fixed_camera_handler.cpp:45 |
-| `Unk_ov002_021236e0_Sim::unk_08` | `ParticleSystemView::particleCount` | field |  | src/overlay2/ov002_fixed_camera_handler.cpp:46 |
-| `Unk_ov002_021236e0_Sim::unk_14` | `ParticleSystemView::physics` | field |  | src/overlay2/ov002_fixed_camera_handler.cpp:49 |
-| `Unk_ov002_021236e0_Sim::unk_20` | `ParticleSystemView::cameraDivX` | field |  | src/overlay2/ov002_fixed_camera_handler.cpp:52 |
-| `Unk_ov002_021236e0_Sim::unk_24` | `ParticleSystemView::cameraDivY` | field |  | src/overlay2/ov002_fixed_camera_handler.cpp:53 |
-| `Unk_ov002_021236e0_Sim::unk_28` | `ParticleSystemView::cameraDivZ` | field |  | src/overlay2/ov002_fixed_camera_handler.cpp:54 |
-| `Unk_ov002_021236e0_Vis` | `ParticleView` | type |  | src/overlay2/ov002_fixed_camera_handler.cpp:18 |
-| `Unk_ov002_021236e0_Vis::unk_21` | `ParticleView::polyid` | field |  | src/overlay2/ov002_fixed_camera_handler.cpp:28 |
-| `Unk_ov002_021239c8` | `FixedCameraHandler` | type |  | src/overlay2/ov002_static_camera.cpp:26 |
+| `Unk_ov002_02119484_Engine` | `EngineSound` | type |  | src/overlay2/ov002_car_audio.cpp:231 |
+| `Unk_ov002_02119484_Engine::unk_1C8` | `EngineSound::maxRpm` | field |  | src/overlay2/ov002_car_audio.cpp:234 |
+| `Unk_ov002_02119484_Engine::unk_1CC` | `EngineSound::reverseGear` | field |  | src/overlay2/ov002_car_audio.cpp:235 |
+| `Unk_ov002_02119484_Gear` | `EngineSoundGear` | type |  | src/overlay2/ov002_car_audio.cpp:224 |
+| `Unk_ov002_02119484_Player` | `PlayerView` | type |  | src/overlay2/ov002_car_audio.cpp:78 |
+| `Unk_ov002_02119484_Player::unk_04` | `PlayerView::vehicleName` | field |  | src/overlay2/ov002_car_audio.cpp:80 |
+| `Unk_ov002_02119484_Player::unk_4C` | `PlayerView::car` | field |  | src/overlay2/ov002_car_audio.cpp:82 |
+| `Unk_ov002_02119484_Player::unk_50` | `PlayerView::index` | field |  | src/overlay2/ov002_car_audio.cpp:83 |
+| `Unk_ov002_02119484_Player::unk_A0` | `PlayerView::speed` | field |  | src/overlay2/ov002_car_audio.cpp:85 |
+| `Unk_ov002_02119484_Player::unk_AC` | `PlayerView::active` | field |  | src/overlay2/ov002_car_audio.cpp:87 |
+| `Unk_ov002_02119484_Players` | `PlayerManagerView` | type |  | src/overlay2/ov002_car_audio.cpp:92 |
+| `Unk_ov002_02119484_Players::unk_00` | `PlayerManagerView::players` | field |  | src/overlay2/ov002_car_audio.cpp:93 |
+| `Unk_ov002_02119484_Range` | `EngineSoundRange` | type |  | src/overlay2/ov002_car_audio.cpp:205 |
+| `Unk_ov002_02119484_SkidNames` | `SkidSoundNames` | type |  | src/overlay2/ov002_car_audio.cpp:300 |
+| `Unk_ov002_02119484_VehicleData` | `CarAudioVehicleView` | type |  | src/overlay2/ov002_car_audio.cpp:100 |
+| `Unk_ov002_02119484_Voice` | `CarAudioVoice` | type |  | src/overlay2/ov002_car_audio.cpp:140 |
+| `Unk_ov002_0211e76c` | `SoundSourceHandler` | type |  | src/overlay2/ov002_sound_source_handler.cpp:39 |
+| `Unk_ov002_0211e76c::unk_08` | `SoundSourceHandler::noSample` | field |  | src/overlay2/ov002_sound_source_handler.cpp:40 (+1) |
+| `Unk_ov002_0211e7ac_setCull` | `setCullTrigger` | function |  | src/overlay2/ov002_track_object_setup.cpp:326 |
+| `Unk_ov002_0211eb14` | `ChallengeFinishLineHandler` | type |  | src/overlay2/ov002_track_object_setup.cpp:338 |
+| `Unk_ov002_0211eb5c` | `ChallengeFinishBoxHandler` | type |  | src/overlay2/ov002_track_object_setup.cpp:347 |
+| `Unk_ov002_0211edf4` | `ChallengeFinishBoxTrigger_T` | type |  | src/overlay2/ov002_track_object_setup.cpp:236 |
+| `Unk_ov002_0211edf4::unk_80` | `ChallengeFinishBoxTrigger_T::box` | field |  | src/overlay2/ov002_track_object_setup.cpp:238 |
+| `Unk_ov002_0211edf4::unk_F0` | `ChallengeFinishBoxTrigger_T::part` | field |  | src/overlay2/ov002_track_object_setup.cpp:239 |
+| `Unk_ov002_0211f014` | `ChallengeFinishLineTrigger_T` | type |  | src/overlay2/ov002_track_object_setup.cpp:161 |
+| `Unk_ov002_0211f014::unk_80` | `ChallengeFinishLineTrigger_T::plane` | field |  | src/overlay2/ov002_track_object_setup.cpp:163 |
+| `Unk_ov002_0211f014::unk_F4` | `ChallengeFinishLineTrigger_T::part` | field |  | src/overlay2/ov002_track_object_setup.cpp:164 |
+| `Unk_ov002_0211f8b4` | `CarMountedCamera` | type |  | src/overlay2/ov002_car_mounted_camera.cpp:42 |
+| `Unk_ov002_0211f8b4::unk_84` | `CarMountedCamera::loopMode` | field |  | src/overlay2/ov002_car_mounted_camera.cpp:51 |
+| `Unk_ov002_021231bc_Visual` | `ParticleVisual` | type |  | src/overlay2/ov002_particle_manager.cpp:18 |
+| `Unk_ov002_021231bc_Visual::unk_1C` | `ParticleVisual::camPos` | field |  | src/overlay2/ov002_particle_manager.cpp:20 |
+| `Unk_ov002_021236e0_Phys` | `ParticlePhysics` | type |  | src/overlay2/ov002_particle_sim.cpp:32 |
+| `Unk_ov002_021236e0_Sim` | `ParticleSystemView` | type |  | src/overlay2/ov002_particle_sim.cpp:44 |
+| `Unk_ov002_021236e0_Sim::unk_04` | `ParticleSystemView::particles` | field |  | src/overlay2/ov002_particle_sim.cpp:45 |
+| `Unk_ov002_021236e0_Sim::unk_08` | `ParticleSystemView::particleCount` | field |  | src/overlay2/ov002_particle_sim.cpp:46 |
+| `Unk_ov002_021236e0_Sim::unk_14` | `ParticleSystemView::physics` | field |  | src/overlay2/ov002_particle_sim.cpp:49 |
+| `Unk_ov002_021236e0_Sim::unk_20` | `ParticleSystemView::cameraDivX` | field |  | src/overlay2/ov002_particle_sim.cpp:52 |
+| `Unk_ov002_021236e0_Sim::unk_24` | `ParticleSystemView::cameraDivY` | field |  | src/overlay2/ov002_particle_sim.cpp:53 |
+| `Unk_ov002_021236e0_Sim::unk_28` | `ParticleSystemView::cameraDivZ` | field |  | src/overlay2/ov002_particle_sim.cpp:54 |
+| `Unk_ov002_021236e0_Vis` | `ParticleView` | type |  | src/overlay2/ov002_particle_sim.cpp:18 |
+| `Unk_ov002_021236e0_Vis::unk_21` | `ParticleView::polyid` | field |  | src/overlay2/ov002_particle_sim.cpp:28 |
+| `Unk_ov002_021239c8` | `FixedCameraHandler` | type |  | src/overlay2/ov002_fixed_camera_handler.cpp:26 |
 | `Unk_ov002_0212426c` | `EditorTestDrive` | type | `PuzzleTestDrive` | src/overlay2/ov002_editor_test_drive.h:20 |
 | `Unk_ov002_0212426c::restarted` | `EditorTestDrive::backToEditor` | field |  | src/overlay2/ov002_editor_test_drive.h:33 |
 | `Unk_ov002_0212426c::unk_46` | `EditorTestDrive::backToEditor` | field | `restarted` | src/overlay2/ov002_editor_test_drive.h:33 |
@@ -5137,14 +5137,14 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0212426c::unk_4C` | `EditorTestDrive::startPos` | field |  | src/overlay2/ov002_editor_test_drive.h:41 |
 | `Unk_ov002_0212426c::unk_58` | `EditorTestDrive::startDir` | field |  | src/overlay2/ov002_editor_test_drive.h:42 |
 | `Unk_ov002_0212426c::unk_59` | `EditorTestDrive::fullRun` | field |  | src/overlay2/ov002_editor_test_drive.h:43 |
-| `Unk_ov002_0212426c::vf13` | `EditorTestDrive::startTestDrive` | method |  | src/overlay2/ov002_puzzle_test_drive.cpp:193 |
-| `Unk_ov002_02124314` | `StaticCamera` | type |  | src/overlay2/ov002_static_camera_base.cpp:18 |
-| `Unk_ov002_021267d0` | `FinishLineTriggerPart` | type |  | src/overlay2/ov002_track_editor.cpp:226 |
-| `Unk_ov002_0212a500_Piece` | `TrackPieceView` | type |  | src/overlay2/ov002_replay_ghost.cpp:54 |
-| `Unk_ov002_0212a500_Piece::getUnk24` | `TrackPieceView::getDupIndex` | method |  | src/overlay2/ov002_replay_ghost.cpp:60 |
-| `Unk_ov002_0212a500_Piece::unk_00` | `TrackPieceView::id` | field |  | src/overlay2/ov002_replay_ghost.cpp:55 |
-| `Unk_ov002_0212a500_Piece::unk_20` | `TrackPieceView::dupCollisionName` | field |  | src/overlay2/ov002_replay_ghost.cpp:57 |
-| `Unk_ov002_0212a500_Piece::unk_24` | `TrackPieceView::dupIndex` | field |  | src/overlay2/ov002_replay_ghost.cpp:58 |
+| `Unk_ov002_0212426c::vf13` | `EditorTestDrive::startTestDrive` | method |  | src/overlay2/ov002_editor_test_drive.cpp:193 |
+| `Unk_ov002_02124314` | `StaticCamera` | type |  | src/overlay2/ov002_static_camera.cpp:18 |
+| `Unk_ov002_021267d0` | `FinishLineTriggerPart` | type |  | src/overlay2/ov002_race_track.cpp:226 |
+| `Unk_ov002_0212a500_Piece` | `TrackPieceView` | type |  | src/overlay2/ov002_track_loader.cpp:54 |
+| `Unk_ov002_0212a500_Piece::getUnk24` | `TrackPieceView::getDupIndex` | method |  | src/overlay2/ov002_track_loader.cpp:60 |
+| `Unk_ov002_0212a500_Piece::unk_00` | `TrackPieceView::id` | field |  | src/overlay2/ov002_track_loader.cpp:55 |
+| `Unk_ov002_0212a500_Piece::unk_20` | `TrackPieceView::dupCollisionName` | field |  | src/overlay2/ov002_track_loader.cpp:57 |
+| `Unk_ov002_0212a500_Piece::unk_24` | `TrackPieceView::dupIndex` | field |  | src/overlay2/ov002_track_loader.cpp:58 |
 | `Unk_ov002_0212d370` | `LocalPlayerView` | type |  | src/car/local_player_update.cpp:40 |
 | `Unk_ov002_0212d370::unk_4C` | `LocalPlayerView::car` | field |  | src/car/local_player_update.cpp:42 |
 | `Unk_ov002_0212d370::unk_50` | `LocalPlayerView::index` | field |  | src/car/local_player_update.cpp:43 |
@@ -5159,12 +5159,12 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0212d370::unk_EC` | `LocalPlayerView::loopCamera` | field |  | src/car/local_player_update.cpp:61 |
 | `Unk_ov002_0212d370::unk_F0` | `LocalPlayerView::loopCameraTime` | field |  | src/car/local_player_update.cpp:62 |
 | `Unk_ov002_0212d370::unk_F4` | `LocalPlayerView::savedCameraKind` | field |  | src/car/local_player_update.cpp:63 |
-| `Unk_ov002_0212d420` | `FinishLineTrigger_T` | type |  | src/overlay2/ov002_track_editor.cpp:392 |
-| `Unk_ov002_0212d420::unk_80` | `FinishLineTrigger_T::plane` | field |  | src/overlay2/ov002_track_editor.cpp:393 |
-| `Unk_ov002_0212d420::unk_F4` | `FinishLineTrigger_T::part` | field |  | src/overlay2/ov002_track_editor.cpp:394 |
-| `Unk_ov002_0212d458` | `CheckpointTrigger_T` | type |  | src/overlay2/ov002_track_editor.cpp:323 |
-| `Unk_ov002_0212d458::unk_80` | `CheckpointTrigger_T::plane` | field |  | src/overlay2/ov002_track_editor.cpp:324 |
-| `Unk_ov002_0212d458::unk_F4` | `CheckpointTrigger_T::part` | field |  | src/overlay2/ov002_track_editor.cpp:325 |
+| `Unk_ov002_0212d420` | `FinishLineTrigger_T` | type |  | src/overlay2/ov002_race_track.cpp:392 |
+| `Unk_ov002_0212d420::unk_80` | `FinishLineTrigger_T::plane` | field |  | src/overlay2/ov002_race_track.cpp:393 |
+| `Unk_ov002_0212d420::unk_F4` | `FinishLineTrigger_T::part` | field |  | src/overlay2/ov002_race_track.cpp:394 |
+| `Unk_ov002_0212d458` | `CheckpointTrigger_T` | type |  | src/overlay2/ov002_race_track.cpp:323 |
+| `Unk_ov002_0212d458::unk_80` | `CheckpointTrigger_T::plane` | field |  | src/overlay2/ov002_race_track.cpp:324 |
+| `Unk_ov002_0212d458::unk_F4` | `CheckpointTrigger_T::part` | field |  | src/overlay2/ov002_race_track.cpp:325 |
 | `Unk_ov002_0212e240` | `EditorUi` | type |  | src/overlay2/ov002_editor_ui.cpp:245 |
 | `Unk_ov002_0212e240::cameraButtons` | `EditorUi::pieceMoveButtons` | field |  | src/overlay2/ov002_editor_ui.cpp:277 |
 | `Unk_ov002_0212e240::cameraButtonsShown` | `EditorUi::pieceMoveButtonsShown` | field |  | src/overlay2/ov002_editor_ui.cpp:263 |
@@ -5225,80 +5225,80 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0212e240_8::unk_08` | `MenuView::root` | field |  | src/editor/track_editor.cpp:182 |
 | `Unk_ov002_0212e240_8_8` | `MenuNodeView` | type |  | src/editor/track_editor.cpp:174 |
 | `Unk_ov002_0212e240_8_8::unk_4F` | `MenuNodeView::visible` | field |  | src/editor/track_editor.cpp:176 |
-| `Unk_ov002_0212e518` | `TriggerList` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:329 |
-| `Unk_ov002_0212e518::unk_04` | `TriggerList::triggers` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:330 |
+| `Unk_ov002_0212e518` | `TriggerList` | type |  | src/overlay2/ov002_trigger_list.cpp:329 |
+| `Unk_ov002_0212e518::unk_04` | `TriggerList::triggers` | field |  | src/overlay2/ov002_trigger_list.cpp:330 |
 | `Unk_ov002_0212e518::unk_44` | `TriggerList::testCameraTriggers` | field |  | src/core/in_game_mode.cpp:88 (+1) |
-| `Unk_ov002_0212e518::unk_50` | `TriggerList::groupStart` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:339 |
-| `Unk_ov002_0212e518::unk_54` | `TriggerList::showDebug` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:340 |
-| `Unk_ov002_0212e518::vf0` | `TriggerList::startGroup` | method |  | src/overlay2/ov002_puzzle_result_screen.cpp:520 |
-| `Unk_ov002_0212e518::vf1` | `TriggerList::sort` | method |  | src/overlay2/ov002_puzzle_result_screen.cpp:548 |
-| `Unk_ov002_0212e518::vf2` | `TriggerList::moveGroup` | method |  | src/overlay2/ov002_puzzle_result_screen.cpp:554 |
-| `Unk_ov002_0212e518_Arr` | `TriggerListSlots` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:114 |
-| `Unk_ov002_0212e518_Arr::unk_00` | `TriggerListSlots::entries` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:115 |
-| `Unk_ov002_0212e518_Arr::unk_04` | `TriggerListSlots::prev` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:116 |
-| `Unk_ov002_0212e518_Arr::unk_08` | `TriggerListSlots::next` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:117 |
-| `Unk_ov002_0212e518_Iter` | `TriggerListIter` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:130 |
-| `Unk_ov002_0212e518_IterT` | `TriggerListIterT` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:130 |
-| `Unk_ov002_0212e518_IterT::unk_04` | `TriggerListIterT::index` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:132 |
-| `Unk_ov002_0212e518_IterT::unk_08` | `TriggerListIterT::slots` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:133 |
-| `Unk_ov002_0212e518_IterT::vf0` | `TriggerListIterT::next` | method |  | src/overlay2/ov002_puzzle_result_screen.cpp:130 |
-| `Unk_ov002_0212e518_IterT::vf1` | `TriggerListIterT::advance` | method |  | src/overlay2/ov002_puzzle_result_screen.cpp:130 |
-| `Unk_ov002_0212e518_IterT::vf2` | `TriggerListIterT::get` | method |  | src/overlay2/ov002_puzzle_result_screen.cpp:130 |
-| `Unk_ov002_0212e518_List` | `TriggerSlotList` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:164 |
-| `Unk_ov002_0212e518_List::unk_00` | `TriggerSlotList::capacity` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:165 |
-| `Unk_ov002_0212e518_List::unk_04` | `TriggerSlotList::count` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:166 |
-| `Unk_ov002_0212e518_List::unk_08` | `TriggerSlotList::head` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:167 |
-| `Unk_ov002_0212e518_List::unk_0A` | `TriggerSlotList::tail` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:168 |
-| `Unk_ov002_0212e518_List::unk_0C` | `TriggerSlotList::freeSlot` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:169 |
-| `Unk_ov002_0212e518_List::unk_10` | `TriggerSlotList::slots` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:170 |
-| `Unk_ov002_0212e518_Player` | `PlayerVelocityView` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:67 |
-| `Unk_ov002_0212e518_Player::unk_94` | `PlayerVelocityView::velocity` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:69 |
-| `Unk_ov002_0212e518_sort` | `sortTriggers` | function |  | src/overlay2/ov002_puzzle_result_screen.cpp:525 |
-| `Unk_ov002_0212e518_T` | `TriggerView` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:31 |
-| `Unk_ov002_0212e518_T::unk_04` | `TriggerView::name` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:32 |
-| `Unk_ov002_0212e518_T::unk_10` | `TriggerView::matrix` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:33 |
-| `Unk_ov002_0212e518_T::unk_40` | `TriggerView::savedMatrix` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:34 |
-| `Unk_ov002_0212e518_T::unk_7C` | `TriggerView::cullIndex` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:38 |
-| `Unk_ov002_0212e518_T::unk_7E_3` | `TriggerView::cameraTrigger` | field |  | src/overlay2/ov002_puzzle_result_screen.cpp:42 |
-| `Unk_ov002_0212e528_T` | `CheckpointTriggerPool` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:303 (+1) |
-| `Unk_ov002_0212e560_T` | `FinishLineTriggerPool` | type |  | src/overlay2/ov002_puzzle_result_screen.cpp:303 (+1) |
-| `Unk_ov002_0212e598` | `RaceTrack` | type |  | src/overlay2/ov002_track_editor.cpp:466 |
-| `Unk_ov002_0212e598::detailDistances` | `RaceTrack::farCullDistSq` | field |  | src/overlay2/ov002_track_editor.cpp:481 |
-| `Unk_ov002_0212e598::detailPieces` | `RaceTrack::farCullPieces` | field |  | src/overlay2/ov002_track_editor.cpp:480 |
-| `Unk_ov002_0212e598::maxDetailPieces` | `RaceTrack::farCullCount` | field |  | src/overlay2/ov002_track_editor.cpp:478 |
+| `Unk_ov002_0212e518::unk_50` | `TriggerList::groupStart` | field |  | src/overlay2/ov002_trigger_list.cpp:339 |
+| `Unk_ov002_0212e518::unk_54` | `TriggerList::showDebug` | field |  | src/overlay2/ov002_trigger_list.cpp:340 |
+| `Unk_ov002_0212e518::vf0` | `TriggerList::startGroup` | method |  | src/overlay2/ov002_trigger_list.cpp:520 |
+| `Unk_ov002_0212e518::vf1` | `TriggerList::sort` | method |  | src/overlay2/ov002_trigger_list.cpp:548 |
+| `Unk_ov002_0212e518::vf2` | `TriggerList::moveGroup` | method |  | src/overlay2/ov002_trigger_list.cpp:554 |
+| `Unk_ov002_0212e518_Arr` | `TriggerListSlots` | type |  | src/overlay2/ov002_trigger_list.cpp:114 |
+| `Unk_ov002_0212e518_Arr::unk_00` | `TriggerListSlots::entries` | field |  | src/overlay2/ov002_trigger_list.cpp:115 |
+| `Unk_ov002_0212e518_Arr::unk_04` | `TriggerListSlots::prev` | field |  | src/overlay2/ov002_trigger_list.cpp:116 |
+| `Unk_ov002_0212e518_Arr::unk_08` | `TriggerListSlots::next` | field |  | src/overlay2/ov002_trigger_list.cpp:117 |
+| `Unk_ov002_0212e518_Iter` | `TriggerListIter` | type |  | src/overlay2/ov002_trigger_list.cpp:130 |
+| `Unk_ov002_0212e518_IterT` | `TriggerListIterT` | type |  | src/overlay2/ov002_trigger_list.cpp:130 |
+| `Unk_ov002_0212e518_IterT::unk_04` | `TriggerListIterT::index` | field |  | src/overlay2/ov002_trigger_list.cpp:132 |
+| `Unk_ov002_0212e518_IterT::unk_08` | `TriggerListIterT::slots` | field |  | src/overlay2/ov002_trigger_list.cpp:133 |
+| `Unk_ov002_0212e518_IterT::vf0` | `TriggerListIterT::next` | method |  | src/overlay2/ov002_trigger_list.cpp:130 |
+| `Unk_ov002_0212e518_IterT::vf1` | `TriggerListIterT::advance` | method |  | src/overlay2/ov002_trigger_list.cpp:130 |
+| `Unk_ov002_0212e518_IterT::vf2` | `TriggerListIterT::get` | method |  | src/overlay2/ov002_trigger_list.cpp:130 |
+| `Unk_ov002_0212e518_List` | `TriggerSlotList` | type |  | src/overlay2/ov002_trigger_list.cpp:164 |
+| `Unk_ov002_0212e518_List::unk_00` | `TriggerSlotList::capacity` | field |  | src/overlay2/ov002_trigger_list.cpp:165 |
+| `Unk_ov002_0212e518_List::unk_04` | `TriggerSlotList::count` | field |  | src/overlay2/ov002_trigger_list.cpp:166 |
+| `Unk_ov002_0212e518_List::unk_08` | `TriggerSlotList::head` | field |  | src/overlay2/ov002_trigger_list.cpp:167 |
+| `Unk_ov002_0212e518_List::unk_0A` | `TriggerSlotList::tail` | field |  | src/overlay2/ov002_trigger_list.cpp:168 |
+| `Unk_ov002_0212e518_List::unk_0C` | `TriggerSlotList::freeSlot` | field |  | src/overlay2/ov002_trigger_list.cpp:169 |
+| `Unk_ov002_0212e518_List::unk_10` | `TriggerSlotList::slots` | field |  | src/overlay2/ov002_trigger_list.cpp:170 |
+| `Unk_ov002_0212e518_Player` | `PlayerVelocityView` | type |  | src/overlay2/ov002_trigger_list.cpp:67 |
+| `Unk_ov002_0212e518_Player::unk_94` | `PlayerVelocityView::velocity` | field |  | src/overlay2/ov002_trigger_list.cpp:69 |
+| `Unk_ov002_0212e518_sort` | `sortTriggers` | function |  | src/overlay2/ov002_trigger_list.cpp:525 |
+| `Unk_ov002_0212e518_T` | `TriggerView` | type |  | src/overlay2/ov002_trigger_list.cpp:31 |
+| `Unk_ov002_0212e518_T::unk_04` | `TriggerView::name` | field |  | src/overlay2/ov002_trigger_list.cpp:32 |
+| `Unk_ov002_0212e518_T::unk_10` | `TriggerView::matrix` | field |  | src/overlay2/ov002_trigger_list.cpp:33 |
+| `Unk_ov002_0212e518_T::unk_40` | `TriggerView::savedMatrix` | field |  | src/overlay2/ov002_trigger_list.cpp:34 |
+| `Unk_ov002_0212e518_T::unk_7C` | `TriggerView::cullIndex` | field |  | src/overlay2/ov002_trigger_list.cpp:38 |
+| `Unk_ov002_0212e518_T::unk_7E_3` | `TriggerView::cameraTrigger` | field |  | src/overlay2/ov002_trigger_list.cpp:42 |
+| `Unk_ov002_0212e528_T` | `CheckpointTriggerPool` | type |  | src/overlay2/ov002_race_track.cpp:297 (+1) |
+| `Unk_ov002_0212e560_T` | `FinishLineTriggerPool` | type |  | src/overlay2/ov002_race_track.cpp:297 (+1) |
+| `Unk_ov002_0212e598` | `RaceTrack` | type |  | src/overlay2/ov002_race_track.cpp:466 |
+| `Unk_ov002_0212e598::detailDistances` | `RaceTrack::farCullDistSq` | field |  | src/overlay2/ov002_race_track.cpp:481 |
+| `Unk_ov002_0212e598::detailPieces` | `RaceTrack::farCullPieces` | field |  | src/overlay2/ov002_race_track.cpp:480 |
+| `Unk_ov002_0212e598::maxDetailPieces` | `RaceTrack::farCullCount` | field |  | src/overlay2/ov002_race_track.cpp:478 |
 | `Unk_ov002_0212e598::unk_00` | `RaceTrack::detailRangeSq` | field |  | src/overlay2/ov002_race_hud.cpp:203 |
-| `Unk_ov002_0212e598::unk_0000` | `RaceTrack::detailRangeSq` | field |  | src/overlay2/ov002_track_editor.cpp:467 |
+| `Unk_ov002_0212e598::unk_0000` | `RaceTrack::detailRangeSq` | field |  | src/overlay2/ov002_race_track.cpp:467 |
 | `Unk_ov002_0212e598::unk_0004` | `RaceTrack::trackInfo` | field |  | src/editor/track_editor.cpp:164 (+6) |
 | `Unk_ov002_0212e598::unk_58` | `RaceTrack::state` | field |  | src/hud/hud_messages.cpp:26 (+6) |
 | `Unk_ov002_0212e598::unk_0058` | `RaceTrack::state` | field |  | src/menus/race_result_screens.cpp:39 (+6) |
 | `Unk_ov002_0212e598::unk_005C` | `RaceTrack::pieceCount` | field |  | src/network/network_file_transfer.cpp:66 (+1) |
 | `Unk_ov002_0212e598::unk_0060` | `RaceTrack::pieces` | field |  | src/network/network_file_transfer.cpp:67 (+3) |
-| `Unk_ov002_0212e598::unk_025C` | `RaceTrack::grid` | field |  | src/overlay2/ov002_track_editor.cpp:472 |
-| `Unk_ov002_0212e598::unk_219C` | `RaceTrack::startPiece` | field |  | src/overlay2/ov002_track_editor.cpp:473 |
-| `Unk_ov002_0212e598::unk_21A0` | `RaceTrack::currentPiece` | field |  | src/overlay2/ov002_track_editor.cpp:474 |
-| `Unk_ov002_0212e598::unk_23A0` | `RaceTrack::nearPieces` | field |  | src/overlay2/ov002_track_editor.cpp:476 (+1) |
+| `Unk_ov002_0212e598::unk_025C` | `RaceTrack::grid` | field |  | src/overlay2/ov002_race_track.cpp:472 |
+| `Unk_ov002_0212e598::unk_219C` | `RaceTrack::startPiece` | field |  | src/overlay2/ov002_race_track.cpp:473 |
+| `Unk_ov002_0212e598::unk_21A0` | `RaceTrack::currentPiece` | field |  | src/overlay2/ov002_race_track.cpp:474 |
+| `Unk_ov002_0212e598::unk_23A0` | `RaceTrack::nearPieces` | field |  | src/overlay2/ov002_race_track.cpp:476 (+1) |
 | `Unk_ov002_0212e598::unk_23B4` | `RaceTrack::maxDupIndex` | field |  | src/network/network_file_transfer.cpp:68 (+1) |
-| `Unk_ov002_0212e598::unk_2434` | `RaceTrack::farCullCount` | field | `maxDetailPieces` | src/overlay2/ov002_track_editor.cpp:478 |
-| `Unk_ov002_0212e598::unk_2438` | `RaceTrack::detailOrigin` | field |  | src/overlay2/ov002_track_editor.cpp:479 |
-| `Unk_ov002_0212e598::unk_2444` | `RaceTrack::farCullPieces` | field | `detailPieces` | src/overlay2/ov002_track_editor.cpp:480 |
-| `Unk_ov002_0212e598::unk_2468` | `RaceTrack::farCullDistSq` | field | `detailDistances` | src/overlay2/ov002_track_editor.cpp:481 |
+| `Unk_ov002_0212e598::unk_2434` | `RaceTrack::farCullCount` | field | `maxDetailPieces` | src/overlay2/ov002_race_track.cpp:478 |
+| `Unk_ov002_0212e598::unk_2438` | `RaceTrack::detailOrigin` | field |  | src/overlay2/ov002_race_track.cpp:479 |
+| `Unk_ov002_0212e598::unk_2444` | `RaceTrack::farCullPieces` | field | `detailPieces` | src/overlay2/ov002_race_track.cpp:480 |
+| `Unk_ov002_0212e598::unk_2468` | `RaceTrack::farCullDistSq` | field | `detailDistances` | src/overlay2/ov002_race_track.cpp:481 |
 | `Unk_ov002_0212e598::unk_248D` | `RaceTrack::detailFollowsCamera` | field |  | src/editor/track_editor.cpp:166 (+1) |
-| `Unk_ov002_0212e598::unk_2490` | `RaceTrack::loadError` | field |  | src/overlay2/ov002_track_editor.cpp:488 (+1) |
-| `Unk_ov002_0212e598::unk_2494` | `RaceTrack::nextDetailPiece` | field |  | src/overlay2/ov002_track_editor.cpp:489 |
-| `Unk_ov002_0212e598::unk_2498` | `RaceTrack::checkpointCount` | field |  | src/overlay2/ov002_track_editor.cpp:490 (+2) |
-| `Unk_ov002_0212e598::unk_249C` | `RaceTrack::lastCheckpointPiece` | field |  | src/overlay2/ov002_track_editor.cpp:491 (+1) |
-| `Unk_ov002_0212e598::unk_24A0` | `RaceTrack::pauseAllowed` | field |  | src/overlay2/ov002_track_editor.cpp:492 |
+| `Unk_ov002_0212e598::unk_2490` | `RaceTrack::loadError` | field |  | src/overlay2/ov002_race_track.cpp:488 (+1) |
+| `Unk_ov002_0212e598::unk_2494` | `RaceTrack::nextDetailPiece` | field |  | src/overlay2/ov002_race_track.cpp:489 |
+| `Unk_ov002_0212e598::unk_2498` | `RaceTrack::checkpointCount` | field |  | src/overlay2/ov002_race_track.cpp:490 (+2) |
+| `Unk_ov002_0212e598::unk_249C` | `RaceTrack::lastCheckpointPiece` | field |  | src/overlay2/ov002_race_track.cpp:491 (+1) |
+| `Unk_ov002_0212e598::unk_24A0` | `RaceTrack::pauseAllowed` | field |  | src/overlay2/ov002_race_track.cpp:492 |
 | `Unk_ov002_0212e598::unk_24A4` | `RaceTrack::replayMode` | field |  | src/editor/track_editor.cpp:168 (+9) |
 | `Unk_ov002_0212e598::unk_24A9` | `RaceTrack::multilap` | field |  | src/menus/track_settings_screen.cpp:31 (+2) |
 | `Unk_ov002_0212e598::unk_24AC` | `RaceTrack::lapCount` | field |  | src/menus/track_settings_screen.cpp:33 (+7) |
-| `Unk_ov002_0212e598::unk_24B0` | `RaceTrack::respawnCount` | field |  | src/overlay2/ov002_track_editor.cpp:500 |
-| `Unk_ov002_0212e598::unk_24B4` | `RaceTrack::followedPlayer` | field |  | src/overlay2/ov002_track_editor.cpp:501 (+1) |
-| `Unk_ov002_0212e598::unk_24B8` | `RaceTrack::respawnKey` | field |  | src/overlay2/ov002_track_editor.cpp:506 (+1) |
-| `Unk_ov002_0212e598::unk_24BC` | `RaceTrack::restartKey` | field |  | src/overlay2/ov002_track_editor.cpp:509 (+1) |
-| `Unk_ov002_0212e598::unk_24C0` | `RaceTrack::hornKey` | field |  | src/overlay2/ov002_track_editor.cpp:512 (+1) |
-| `Unk_ov002_0212e598_04` | `TrackInfoView` | type |  | src/overlay2/ov002_puzzle_test_drive.cpp:35 |
-| `Unk_ov002_0212e598_04::unk_00` | `TrackInfoView::lapCount` | field |  | src/overlay2/ov002_puzzle_test_drive.cpp:36 |
-| `Unk_ov002_0212e598_04::unk_01` | `TrackInfoView::isPlatform` | field |  | src/overlay2/ov002_puzzle_test_drive.cpp:37 |
+| `Unk_ov002_0212e598::unk_24B0` | `RaceTrack::respawnCount` | field |  | src/overlay2/ov002_race_track.cpp:500 |
+| `Unk_ov002_0212e598::unk_24B4` | `RaceTrack::followedPlayer` | field |  | src/overlay2/ov002_race_track.cpp:501 (+1) |
+| `Unk_ov002_0212e598::unk_24B8` | `RaceTrack::respawnKey` | field |  | src/overlay2/ov002_race_track.cpp:506 (+1) |
+| `Unk_ov002_0212e598::unk_24BC` | `RaceTrack::restartKey` | field |  | src/overlay2/ov002_race_track.cpp:509 (+1) |
+| `Unk_ov002_0212e598::unk_24C0` | `RaceTrack::hornKey` | field |  | src/overlay2/ov002_race_track.cpp:512 (+1) |
+| `Unk_ov002_0212e598_04` | `TrackInfoView` | type |  | src/overlay2/ov002_editor_test_drive.cpp:35 |
+| `Unk_ov002_0212e598_04::unk_00` | `TrackInfoView::lapCount` | field |  | src/overlay2/ov002_editor_test_drive.cpp:36 |
+| `Unk_ov002_0212e598_04::unk_01` | `TrackInfoView::isPlatform` | field |  | src/overlay2/ov002_editor_test_drive.cpp:37 |
 | `Unk_ov002_0212e598_04a0` | `GraphicsManager` | type |  | src/graphics/graphics_manager.h:774 |
 | `Unk_ov002_0212e598_04a0::unk_008` | `GraphicsManager::currentCamera` | field |  | src/graphics/graphics_manager.h:775 |
 | `Unk_ov002_0212e598_04a0::unk_00C` | `GraphicsManager::manualSort` | field |  | src/graphics/graphics_manager.h:776 |
@@ -5425,10 +5425,10 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0212e598_3634::unk_20` | `StateMachine::pending` | field |  | src/core/state_machine.h:53 |
 | `Unk_ov002_0212e598_3634::unk_24` | `StateMachine::frontEndLoadCount` | field |  | src/core/state_machine.h:57 |
 | `Unk_ov002_0212e598_3634::unk_28` | `StateMachine::raceLoadCount` | field |  | src/core/state_machine.h:60 |
-| `Unk_ov002_0212e598_3634_1C` | `TrackEditorView` | type |  | src/overlay2/ov002_track_editor.cpp:166 |
-| `Unk_ov002_0212e598_3634_1C::unk_E5` | `TrackEditorView::testDriving` | field |  | src/overlay2/ov002_track_editor.cpp:168 |
+| `Unk_ov002_0212e598_3634_1C` | `TrackEditorView` | type |  | src/overlay2/ov002_race_track.cpp:166 |
+| `Unk_ov002_0212e598_3634_1C::unk_E5` | `TrackEditorView::testDriving` | field |  | src/overlay2/ov002_race_track.cpp:168 |
 | `Unk_ov002_0212e598_58` | `RaceStateView` | type |  | src/overlay2/ov002_player_manager.cpp:50 (+1) |
-| `Unk_ov002_0212e598_58::unk_40` | `RaceStateView::checkpointsPassed` | field |  | src/overlay2/ov002_track_editor.cpp:134 |
+| `Unk_ov002_0212e598_58::unk_40` | `RaceStateView::checkpointsPassed` | field |  | src/overlay2/ov002_race_track.cpp:134 |
 | `Unk_ov002_0212e598_94` | `Visual3d` | type |  | src/graphics/visual3d.h:21 |
 | `Unk_ov002_0212e598_94::unk_14` | `Visual3d::next` | field |  | src/graphics/visual3d.h:22 |
 | `Unk_ov002_0212e598_94::unk_18` | `Visual3d::shader` | field |  | src/graphics/visual3d.h:25 |
@@ -5455,61 +5455,61 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0212e598_94::unk_86_4` | `Visual3d::useAlpha` | field |  | src/graphics/visual3d.h:51 |
 | `Unk_ov002_0212e598_94::unk_86_5` | `Visual3d::cull` | field |  | src/graphics/visual3d.h:55 |
 | `Unk_ov002_0212e598_94::unk_86_6` | `Visual3d::swapCulling` | field |  | src/graphics/visual3d.h:56 |
-| `Unk_ov002_0212e598_Bac` | `CameraManagerView` | type |  | src/overlay2/ov002_track_editor.cpp:140 |
-| `Unk_ov002_0212e598_bac` | `getCameraManager` | function |  | src/overlay2/ov002_track_editor.cpp:783 |
-| `Unk_ov002_0212e598_Bac::unk_28` | `CameraManagerView::fovKick` | field |  | src/overlay2/ov002_track_editor.cpp:142 |
-| `Unk_ov002_0212e598_Bac::unk_2C` | `CameraManagerView::fovKickRising` | field |  | src/overlay2/ov002_track_editor.cpp:143 |
-| `Unk_ov002_0212e598_Bb8` | `TrackSceneView` | type |  | src/overlay2/ov002_track_editor.cpp:147 |
-| `Unk_ov002_0212e598_Bb8::unk_E8` | `TrackSceneView::startPosition` | field |  | src/overlay2/ov002_track_editor.cpp:149 |
+| `Unk_ov002_0212e598_Bac` | `CameraManagerView` | type |  | src/overlay2/ov002_race_track.cpp:140 |
+| `Unk_ov002_0212e598_bac` | `getCameraManager` | function |  | src/overlay2/ov002_race_track.cpp:783 |
+| `Unk_ov002_0212e598_Bac::unk_28` | `CameraManagerView::fovKick` | field |  | src/overlay2/ov002_race_track.cpp:142 |
+| `Unk_ov002_0212e598_Bac::unk_2C` | `CameraManagerView::fovKickRising` | field |  | src/overlay2/ov002_race_track.cpp:143 |
+| `Unk_ov002_0212e598_Bb8` | `TrackSceneView` | type |  | src/overlay2/ov002_race_track.cpp:147 |
+| `Unk_ov002_0212e598_Bb8::unk_E8` | `TrackSceneView::startPosition` | field |  | src/overlay2/ov002_race_track.cpp:149 |
 | `Unk_ov002_0212e598_ca6cc` | `RaceTrackView` | type |  | src/menus/save_track_screen.cpp:27 |
 | `Unk_ov002_0212e598_ca6cc::unk_18` | `RaceTrackView::name` | field |  | src/menus/save_track_screen.cpp:29 |
 | `Unk_ov002_0212e598_cd1b0` | `RaceTrackView` | type |  | src/menus/overwrite_query_screen.cpp:32 |
 | `Unk_ov002_0212e598_cd1b0::unk_18` | `RaceTrackView::name` | field |  | src/menus/overwrite_query_screen.cpp:34 |
-| `Unk_ov002_0212e598_cell` | `cellAt` | function |  | src/overlay2/ov002_track_editor.cpp:654 |
-| `Unk_ov002_0212e598_clearNear` | `clearNearPieces` | function |  | src/overlay2/ov002_track_editor.cpp:636 |
+| `Unk_ov002_0212e598_cell` | `cellAt` | function |  | src/overlay2/ov002_race_track.cpp:654 |
+| `Unk_ov002_0212e598_clearNear` | `clearNearPieces` | function |  | src/overlay2/ov002_race_track.cpp:636 |
 | `Unk_ov002_0212e598_Elem` | `TrackPiece` | type |  | src/race/race_state.cpp:44 |
-| `Unk_ov002_0212e598_elem` | `trackPieceView` | function |  | src/overlay2/ov002_track_editor.cpp:84 |
+| `Unk_ov002_0212e598_elem` | `trackPieceView` | function |  | src/overlay2/ov002_race_track.cpp:84 |
 | `Unk_ov002_0212e598_Elem::getUnk28` | `TrackPiece::getPosition` | method |  | src/editor/track_editor.cpp:128 |
 | `Unk_ov002_0212e598_Elem::gridX` | `TrackPiece::gridPos` | field |  | src/editor/track_editor.cpp:123 |
 | `Unk_ov002_0212e598_Elem::gridY` | `TrackPiece::gridPos` | field |  | src/editor/track_editor.cpp:123 |
 | `Unk_ov002_0212e598_Elem::unk_00` | `TrackPiece::id` | field |  | src/editor/track_editor.cpp:117 (+6) |
 | `Unk_ov002_0212e598_Elem::unk_04` | `TrackPiece::shapeId` | field |  | src/editor/track_editor.cpp:118 (+2) |
-| `Unk_ov002_0212e598_Elem::unk_24` | `TrackPiece::dupIndex` | field |  | src/overlay2/ov002_track_editor.cpp:56 |
-| `Unk_ov002_0212e598_Elem::unk_25` | `TrackPiece::checkpointNumber` | field |  | src/overlay2/ov002_track_editor.cpp:57 |
+| `Unk_ov002_0212e598_Elem::unk_24` | `TrackPiece::dupIndex` | field |  | src/overlay2/ov002_race_track.cpp:56 |
+| `Unk_ov002_0212e598_Elem::unk_25` | `TrackPiece::checkpointNumber` | field |  | src/overlay2/ov002_race_track.cpp:57 |
 | `Unk_ov002_0212e598_Elem::unk_28` | `TrackPiece::position` | field |  | src/editor/track_editor.cpp:120 (+3) |
 | `Unk_ov002_0212e598_Elem::unk_34` | `TrackPiece::gridPos` | field | `gridX` | src/editor/track_editor.cpp:123 (+2) |
 | `Unk_ov002_0212e598_Elem::unk_38` | `TrackPiece::gridPos` | field | `gridY` | src/editor/track_editor.cpp:123 |
 | `Unk_ov002_0212e598_Elem::unk_40` | `TrackPiece::centreOffset` | field |  | src/editor/track_editor.cpp:124 |
 | `Unk_ov002_0212e598_Elem::unk_4C` | `TrackPiece::centre` | field |  | src/editor/track_editor.cpp:125 (+1) |
-| `Unk_ov002_0212e598_Elem::unk_58` | `TrackPiece::size` | field |  | src/overlay2/ov002_track_editor.cpp:63 |
-| `Unk_ov002_0212e598_Elem::unk_5C` | `TrackPiece::cull` | field |  | src/overlay2/ov002_track_editor.cpp:64 |
-| `Unk_ov002_0212e598_Elem::unk_94` | `TrackPiece::model` | field |  | src/overlay2/ov002_track_editor.cpp:66 |
+| `Unk_ov002_0212e598_Elem::unk_58` | `TrackPiece::size` | field |  | src/overlay2/ov002_race_track.cpp:63 |
+| `Unk_ov002_0212e598_Elem::unk_5C` | `TrackPiece::cull` | field |  | src/overlay2/ov002_race_track.cpp:64 |
+| `Unk_ov002_0212e598_Elem::unk_94` | `TrackPiece::model` | field |  | src/overlay2/ov002_race_track.cpp:66 |
 | `Unk_ov002_0212e598_Elem::unk_9C` | `TrackPiece::rotation` | field |  | src/editor/track_editor.cpp:132 (+4) |
-| `Unk_ov002_0212e598_Elem::unk_9c` | `TrackPiece::rotation` | field |  | src/overlay2/ov002_collision_world_base.cpp:55 |
+| `Unk_ov002_0212e598_Elem::unk_9c` | `TrackPiece::rotation` | field |  | src/overlay2/ov002_editor_grid.cpp:55 |
 | `Unk_ov002_0212e598_Elem::unk_9D` | `TrackPiece::collisionEnabled` | field |  | src/editor/track_editor.cpp:133 (+3) |
-| `Unk_ov002_0212e598_Elem::unk_9d` | `TrackPiece::collisionEnabled` | field |  | src/overlay2/ov002_collision_world_base.cpp:56 |
+| `Unk_ov002_0212e598_Elem::unk_9d` | `TrackPiece::collisionEnabled` | field |  | src/overlay2/ov002_editor_grid.cpp:56 |
 | `Unk_ov002_0212e598_Elem::unk_9E` | `TrackPiece::raised` | field |  | src/editor/track_editor.cpp:134 (+2) |
-| `Unk_ov002_0212e598_Elem::unk_9e` | `TrackPiece::raised` | field |  | src/overlay2/ov002_collision_world_base.cpp:57 |
+| `Unk_ov002_0212e598_Elem::unk_9e` | `TrackPiece::raised` | field |  | src/overlay2/ov002_editor_grid.cpp:57 |
 | `Unk_ov002_0212e598_Elem::unk_9F` | `TrackPiece::fixed` | field |  | src/editor/track_editor.cpp:135 (+2) |
-| `Unk_ov002_0212e598_Elem::unk_a0` | `TrackPiece::hasLowModel` | field |  | src/overlay2/ov002_collision_world_base.cpp:59 |
-| `Unk_ov002_0212e598_Elem::unk_a2` | `TrackPiece::fullEnvCost` | field |  | src/overlay2/ov002_collision_world_base.cpp:61 |
-| `Unk_ov002_0212e598_Elem::unk_b0` | `TrackPiece::pillars` | field |  | src/overlay2/ov002_collision_world_base.cpp:64 |
-| `Unk_ov002_0212e598_Elem::unk_B0` | `TrackPiece::pillars` | field |  | src/overlay2/ov002_track_editor.cpp:71 |
-| `Unk_ov002_0212e598_Entry` | `TrackPieceInfoView` | type |  | src/overlay2/ov002_track_editor.cpp:90 |
-| `Unk_ov002_0212e598_Entry::unk_00` | `TrackPieceInfoView::id` | field |  | src/overlay2/ov002_track_editor.cpp:91 |
-| `Unk_ov002_0212e598_Entry::unk_08` | `TrackPieceInfoView::cost` | field |  | src/overlay2/ov002_track_editor.cpp:93 |
-| `Unk_ov002_0212e598_Entry::unk_09` | `TrackPieceInfoView::envCost` | field |  | src/overlay2/ov002_track_editor.cpp:94 |
-| `Unk_ov002_0212e598_Entry::unk_3C` | `TrackPieceInfoView::triggerOffsetZ` | field |  | src/overlay2/ov002_track_editor.cpp:96 |
-| `Unk_ov002_0212e598_Entry::unk_40` | `TrackPieceInfoView::triggerOffsetY` | field |  | src/overlay2/ov002_track_editor.cpp:97 |
-| `Unk_ov002_0212e598_Entry::unk_44` | `TrackPieceInfoView::triggerScaleX` | field |  | src/overlay2/ov002_track_editor.cpp:98 |
-| `Unk_ov002_0212e598_Entry::unk_48` | `TrackPieceInfoView::triggerScaleY` | field |  | src/overlay2/ov002_track_editor.cpp:99 |
-| `Unk_ov002_0212e598_Hud` | `RaceHudView` | type |  | src/overlay2/ov002_track_editor.cpp:194 |
-| `Unk_ov002_0212e598_Hud::unk_264` | `RaceHudView::retriesPanel` | field |  | src/overlay2/ov002_track_editor.cpp:196 |
-| `Unk_ov002_0212e598_indexOf` | `indexOfPiece` | function |  | src/overlay2/ov002_track_editor.cpp:616 |
-| `Unk_ov002_0212e598_Info` | `TrackPieceShapeView` | type |  | src/overlay2/ov002_track_editor.cpp:104 |
-| `Unk_ov002_0212e598_Info::unk_08` | `TrackPieceShapeView::sx` | field |  | src/overlay2/ov002_track_editor.cpp:106 |
-| `Unk_ov002_0212e598_Info::unk_09` | `TrackPieceShapeView::sy` | field |  | src/overlay2/ov002_track_editor.cpp:107 |
-| `Unk_ov002_0212e598_Info::unk_0A` | `TrackPieceShapeView::sz` | field |  | src/overlay2/ov002_track_editor.cpp:108 |
+| `Unk_ov002_0212e598_Elem::unk_a0` | `TrackPiece::hasLowModel` | field |  | src/overlay2/ov002_editor_grid.cpp:59 |
+| `Unk_ov002_0212e598_Elem::unk_a2` | `TrackPiece::fullEnvCost` | field |  | src/overlay2/ov002_editor_grid.cpp:61 |
+| `Unk_ov002_0212e598_Elem::unk_b0` | `TrackPiece::pillars` | field |  | src/overlay2/ov002_editor_grid.cpp:64 |
+| `Unk_ov002_0212e598_Elem::unk_B0` | `TrackPiece::pillars` | field |  | src/overlay2/ov002_race_track.cpp:71 |
+| `Unk_ov002_0212e598_Entry` | `TrackPieceInfoView` | type |  | src/overlay2/ov002_race_track.cpp:90 |
+| `Unk_ov002_0212e598_Entry::unk_00` | `TrackPieceInfoView::id` | field |  | src/overlay2/ov002_race_track.cpp:91 |
+| `Unk_ov002_0212e598_Entry::unk_08` | `TrackPieceInfoView::cost` | field |  | src/overlay2/ov002_race_track.cpp:93 |
+| `Unk_ov002_0212e598_Entry::unk_09` | `TrackPieceInfoView::envCost` | field |  | src/overlay2/ov002_race_track.cpp:94 |
+| `Unk_ov002_0212e598_Entry::unk_3C` | `TrackPieceInfoView::triggerOffsetZ` | field |  | src/overlay2/ov002_race_track.cpp:96 |
+| `Unk_ov002_0212e598_Entry::unk_40` | `TrackPieceInfoView::triggerOffsetY` | field |  | src/overlay2/ov002_race_track.cpp:97 |
+| `Unk_ov002_0212e598_Entry::unk_44` | `TrackPieceInfoView::triggerScaleX` | field |  | src/overlay2/ov002_race_track.cpp:98 |
+| `Unk_ov002_0212e598_Entry::unk_48` | `TrackPieceInfoView::triggerScaleY` | field |  | src/overlay2/ov002_race_track.cpp:99 |
+| `Unk_ov002_0212e598_Hud` | `RaceHudView` | type |  | src/overlay2/ov002_race_track.cpp:194 |
+| `Unk_ov002_0212e598_Hud::unk_264` | `RaceHudView::retriesPanel` | field |  | src/overlay2/ov002_race_track.cpp:196 |
+| `Unk_ov002_0212e598_indexOf` | `indexOfPiece` | function |  | src/overlay2/ov002_race_track.cpp:616 |
+| `Unk_ov002_0212e598_Info` | `TrackPieceShapeView` | type |  | src/overlay2/ov002_race_track.cpp:104 |
+| `Unk_ov002_0212e598_Info::unk_08` | `TrackPieceShapeView::sx` | field |  | src/overlay2/ov002_race_track.cpp:106 |
+| `Unk_ov002_0212e598_Info::unk_09` | `TrackPieceShapeView::sy` | field |  | src/overlay2/ov002_race_track.cpp:107 |
+| `Unk_ov002_0212e598_Info::unk_0A` | `TrackPieceShapeView::sz` | field |  | src/overlay2/ov002_race_track.cpp:108 |
 | `Unk_ov002_0212e598_Item` | `CameraController` | type |  | src/race/camera_controller.h:34 |
 | `Unk_ov002_0212e598_Item::unk_04` | `CameraController::kind` | field |  | src/race/camera_controller.h:35 |
 | `Unk_ov002_0212e598_Item::unk_08` | `CameraController::active` | field |  | src/race/camera_controller.h:36 |
@@ -5529,42 +5529,42 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0212e598_Item::vf8` | `CameraController::getMatrix` | method |  | src/race/camera_controller.h:80 |
 | `Unk_ov002_0212e598_Item::vf9` | `CameraController::getWeight` | method |  | src/race/camera_controller.h:82 |
 | `Unk_ov002_0212e598_Item::vf10` | `CameraController::copyFrom` | method |  | src/race/camera_controller.h:84 |
-| `Unk_ov002_0212e598_maxDetail` | `maxFarCullCount` | function | `maxDetailCount` | src/overlay2/ov002_track_editor.cpp:567 |
-| `Unk_ov002_0212e598_mul` | `fixedMul` | function |  | src/overlay2/ov002_track_editor.cpp:598 |
-| `Unk_ov002_0212e598_Node` | `Visual3dMatrixView` | type |  | src/overlay2/ov002_track_editor.cpp:44 |
-| `Unk_ov002_0212e598_Node::unk_20` | `Visual3dMatrixView::matrix` | field |  | src/overlay2/ov002_track_editor.cpp:46 |
-| `Unk_ov002_0212e598_player` | `followedPlayerIndex` | function |  | src/overlay2/ov002_track_editor.cpp:628 |
-| `Unk_ov002_0212e598_Player` | `PlayerView` | type |  | src/overlay2/ov002_track_editor.cpp:153 |
+| `Unk_ov002_0212e598_maxDetail` | `maxFarCullCount` | function | `maxDetailCount` | src/overlay2/ov002_race_track.cpp:567 |
+| `Unk_ov002_0212e598_mul` | `fixedMul` | function |  | src/overlay2/ov002_race_track.cpp:598 |
+| `Unk_ov002_0212e598_Node` | `Visual3dMatrixView` | type |  | src/overlay2/ov002_race_track.cpp:44 |
+| `Unk_ov002_0212e598_Node::unk_20` | `Visual3dMatrixView::matrix` | field |  | src/overlay2/ov002_race_track.cpp:46 |
+| `Unk_ov002_0212e598_player` | `followedPlayerIndex` | function |  | src/overlay2/ov002_race_track.cpp:628 |
+| `Unk_ov002_0212e598_Player` | `PlayerView` | type |  | src/overlay2/ov002_race_track.cpp:153 |
 | `Unk_ov002_0212e598_Player::unk_50` | `PlayerView::index` | field |  | src/overlay2/ov002_player_car.cpp:78 (+1) |
-| `Unk_ov002_0212e598_Player::unk_94` | `PlayerView::velocity` | field |  | src/overlay2/ov002_track_editor.cpp:155 |
-| `Unk_ov002_0212e598_Players` | `PlayerManagerView` | type |  | src/overlay2/ov002_track_editor.cpp:159 |
-| `Unk_ov002_0212e598_Players::unk_00` | `PlayerManagerView::players` | field |  | src/overlay2/ov002_track_editor.cpp:160 |
-| `Unk_ov002_0212e598_Players::unk_34` | `PlayerManagerView::localPlayerIndex` | field |  | src/overlay2/ov002_track_editor.cpp:162 |
-| `Unk_ov002_0212e598_radToIdx` | `radiansToIndex` | function |  | src/overlay2/ov002_track_editor.cpp:593 |
-| `Unk_ov002_0212e598_recValue` | `profileCameraValue` | function |  | src/overlay2/ov002_track_editor.cpp:646 |
-| `Unk_ov002_0212e598_round` | `roundFx32` | function |  | src/overlay2/ov002_track_editor.cpp:577 |
-| `Unk_ov002_0212e598_start` | `findStartPiece` | function |  | src/overlay2/ov002_track_editor.cpp:602 |
-| `Unk_ov002_0212e598_unused` | `unusedBss0` | global |  | src/overlay2/ov002_track_editor.cpp:525 |
-| `Unk_ov002_0212e670` | `ParticleManager` | type |  | src/overlay2/ov002_particle_visual.cpp:38 |
-| `Unk_ov002_0212e670::unk_04` | `ParticleManager::entries` | field |  | src/overlay2/ov002_particle_visual.cpp:39 |
-| `Unk_ov002_0212e670_Elem` | `ParticleEntry` | type |  | src/overlay2/ov002_particle_visual.cpp:26 |
-| `Unk_ov002_0212e670_Elem::unk_00` | `ParticleEntry::sim` | field |  | src/overlay2/ov002_particle_visual.cpp:27 |
-| `Unk_ov002_0212e670_Elem::unk_04` | `ParticleEntry::visual` | field |  | src/overlay2/ov002_particle_visual.cpp:28 |
-| `Unk_ov002_0212e674` | `EditorGrid` | type |  | src/overlay2/ov002_collision_world_base.cpp:201 |
-| `Unk_ov002_0212e674::unk_1fc` | `EditorGrid::undoStack` | field |  | src/overlay2/ov002_collision_world_base.cpp:203 |
-| `Unk_ov002_0212e674::unk_208` | `EditorGrid::redoStack` | field |  | src/overlay2/ov002_collision_world_base.cpp:204 |
-| `Unk_ov002_0212e674::unk_214` | `EditorGrid::undoPool` | field |  | src/overlay2/ov002_collision_world_base.cpp:205 |
-| `Unk_ov002_0212e674::unk_220` | `EditorGrid::unusedIds` | field |  | src/overlay2/ov002_collision_world_base.cpp:206 |
-| `Unk_ov002_0212e674::unk_22c` | `EditorGrid::unloadTimer` | field |  | src/overlay2/ov002_collision_world_base.cpp:207 |
+| `Unk_ov002_0212e598_Player::unk_94` | `PlayerView::velocity` | field |  | src/overlay2/ov002_race_track.cpp:155 |
+| `Unk_ov002_0212e598_Players` | `PlayerManagerView` | type |  | src/overlay2/ov002_race_track.cpp:159 |
+| `Unk_ov002_0212e598_Players::unk_00` | `PlayerManagerView::players` | field |  | src/overlay2/ov002_race_track.cpp:160 |
+| `Unk_ov002_0212e598_Players::unk_34` | `PlayerManagerView::localPlayerIndex` | field |  | src/overlay2/ov002_race_track.cpp:162 |
+| `Unk_ov002_0212e598_radToIdx` | `radiansToIndex` | function |  | src/overlay2/ov002_race_track.cpp:593 |
+| `Unk_ov002_0212e598_recValue` | `profileCameraValue` | function |  | src/overlay2/ov002_race_track.cpp:646 |
+| `Unk_ov002_0212e598_round` | `roundFx32` | function |  | src/overlay2/ov002_race_track.cpp:577 |
+| `Unk_ov002_0212e598_start` | `findStartPiece` | function |  | src/overlay2/ov002_race_track.cpp:602 |
+| `Unk_ov002_0212e598_unused` | `unusedBss0` | global |  | src/overlay2/ov002_race_track.cpp:525 |
+| `Unk_ov002_0212e670` | `ParticleManager` | type |  | src/overlay2/ov002_particle_manager.cpp:38 |
+| `Unk_ov002_0212e670::unk_04` | `ParticleManager::entries` | field |  | src/overlay2/ov002_particle_manager.cpp:39 |
+| `Unk_ov002_0212e670_Elem` | `ParticleEntry` | type |  | src/overlay2/ov002_particle_manager.cpp:26 |
+| `Unk_ov002_0212e670_Elem::unk_00` | `ParticleEntry::sim` | field |  | src/overlay2/ov002_particle_manager.cpp:27 |
+| `Unk_ov002_0212e670_Elem::unk_04` | `ParticleEntry::visual` | field |  | src/overlay2/ov002_particle_manager.cpp:28 |
+| `Unk_ov002_0212e674` | `EditorGrid` | type |  | src/overlay2/ov002_editor_grid.cpp:201 |
+| `Unk_ov002_0212e674::unk_1fc` | `EditorGrid::undoStack` | field |  | src/overlay2/ov002_editor_grid.cpp:203 |
+| `Unk_ov002_0212e674::unk_208` | `EditorGrid::redoStack` | field |  | src/overlay2/ov002_editor_grid.cpp:204 |
+| `Unk_ov002_0212e674::unk_214` | `EditorGrid::undoPool` | field |  | src/overlay2/ov002_editor_grid.cpp:205 |
+| `Unk_ov002_0212e674::unk_220` | `EditorGrid::unusedIds` | field |  | src/overlay2/ov002_editor_grid.cpp:206 |
+| `Unk_ov002_0212e674::unk_22c` | `EditorGrid::unloadTimer` | field |  | src/overlay2/ov002_editor_grid.cpp:207 |
 | `Unk_ov002_0212e674::unk_2170` | `EditorGrid::pieceCount` | field |  | src/editor/track_editor.cpp:208 (+3) |
-| `Unk_ov002_0212e674::unk_2174` | `EditorGrid::cost` | field |  | src/overlay2/ov002_collision_world_base.cpp:213 |
-| `Unk_ov002_0212e674::unk_2178` | `EditorGrid::envCost` | field |  | src/overlay2/ov002_collision_world_base.cpp:216 |
-| `Unk_ov002_0212e674::unk_217c` | `EditorGrid::undoGroup` | field |  | src/overlay2/ov002_collision_world_base.cpp:217 |
+| `Unk_ov002_0212e674::unk_2174` | `EditorGrid::cost` | field |  | src/overlay2/ov002_editor_grid.cpp:213 |
+| `Unk_ov002_0212e674::unk_2178` | `EditorGrid::envCost` | field |  | src/overlay2/ov002_editor_grid.cpp:216 |
+| `Unk_ov002_0212e674::unk_217c` | `EditorGrid::undoGroup` | field |  | src/overlay2/ov002_editor_grid.cpp:217 |
 | `Unk_ov002_0212e674_ca6cc` | `EditorGridView` | type |  | src/menus/save_track_screen.cpp:21 |
 | `Unk_ov002_0212e674_ca6cc::unk_2170` | `EditorGridView::pieceCount` | field |  | src/menus/save_track_screen.cpp:23 |
-| `Unk_ov002_0212e674_Undo` | `EditorUndoEntry` | type |  | src/overlay2/ov002_collision_world_base.cpp:188 |
-| `Unk_ov002_0212e678` | `TrackPieceCatalog` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:431 |
-| `Unk_ov002_0212e678::Unk_ov002_0212e678` | `TrackPieceCatalog::TrackPieceCatalog` | method |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:453 |
+| `Unk_ov002_0212e674_Undo` | `EditorUndoEntry` | type |  | src/overlay2/ov002_editor_grid.cpp:188 |
+| `Unk_ov002_0212e678` | `TrackPieceCatalog` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:431 |
+| `Unk_ov002_0212e678::Unk_ov002_0212e678` | `TrackPieceCatalog::TrackPieceCatalog` | method |  | src/overlay2/ov002_track_piece_catalog.cpp:453 |
 | `Unk_ov002_0212e678_Entry` | `TrackPieceInfoView` | type |  | src/overlay2/ov002_track_editor_pieces.cpp:34 |
 | `Unk_ov002_0212e678_Entry::unk_0C` | `TrackPieceInfoView::groundOffset` | field |  | src/overlay2/ov002_track_editor_pieces.cpp:36 |
 | `Unk_ov002_0212e678_Entry::unk_18` | `TrackPieceInfoView::raisedOffset` | field |  | src/overlay2/ov002_track_editor_pieces.cpp:37 |
@@ -5572,10 +5572,10 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0212e678_Entry::unk_30` | `TrackPieceInfoView::comboParts` | field |  | src/overlay2/ov002_track_editor_pieces.cpp:39 |
 | `Unk_ov002_0212e678_Entry::unk_34` | `TrackPieceInfoView::name1` | field |  | src/overlay2/ov002_track_editor_pieces.cpp:40 |
 | `Unk_ov002_0212e678_Entry::unk_38` | `TrackPieceInfoView::name2` | field |  | src/overlay2/ov002_track_editor_pieces.cpp:41 |
-| `Unk_ov002_0212e678_Piece` | `TrackPieceInfo` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:384 |
-| `Unk_ov002_0212e678_Piece::subPieceIds` | `TrackPieceInfo::comboParts` | field |  | src/overlay2/ov002_replay_ghost.cpp:25 |
-| `Unk_ov002_0212e678_Piece::unk_08` | `TrackPieceInfo::cost` | field |  | src/overlay2/ov002_collision_world_base.cpp:85 (+2) |
-| `Unk_ov002_0212e678_Piece::unk_09` | `TrackPieceInfo::envCost` | field |  | src/overlay2/ov002_collision_world_base.cpp:86 (+2) |
+| `Unk_ov002_0212e678_Piece` | `TrackPieceInfo` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:384 |
+| `Unk_ov002_0212e678_Piece::subPieceIds` | `TrackPieceInfo::comboParts` | field |  | src/overlay2/ov002_track_loader.cpp:25 |
+| `Unk_ov002_0212e678_Piece::unk_08` | `TrackPieceInfo::cost` | field |  | src/overlay2/ov002_editor_grid.cpp:85 (+2) |
+| `Unk_ov002_0212e678_Piece::unk_09` | `TrackPieceInfo::envCost` | field |  | src/overlay2/ov002_editor_grid.cpp:86 (+2) |
 | `Unk_ov002_0212e678_Piece::unk_0c` | `TrackPieceInfo::groundOffsetX` | field |  | src/overlay2/ov002_editor_ui.cpp:115 (+1) |
 | `Unk_ov002_0212e678_Piece::unk_10` | `TrackPieceInfo::groundOffsetY` | field |  | src/overlay2/ov002_editor_ui.cpp:116 (+1) |
 | `Unk_ov002_0212e678_Piece::unk_14` | `TrackPieceInfo::groundOffsetZ` | field |  | src/overlay2/ov002_editor_ui.cpp:117 (+1) |
@@ -5590,66 +5590,66 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov002_0212e678_Piece::unk_40` | `TrackPieceInfo::triggerOffsetY` | field |  | src/overlay2/ov002_editor_ui.cpp:128 (+1) |
 | `Unk_ov002_0212e678_Piece::unk_44` | `TrackPieceInfo::triggerScaleX` | field |  | src/overlay2/ov002_editor_ui.cpp:129 (+1) |
 | `Unk_ov002_0212e678_Piece::unk_48` | `TrackPieceInfo::triggerScaleY` | field |  | src/overlay2/ov002_editor_ui.cpp:130 (+1) |
-| `Unk_ov002_0212e678_Shape` | `TrackPieceShape` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:84 |
-| `Unk_ov002_0212e678_Shape0` | `TrackPieceShape0` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape1` | `TrackPieceShape1` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape10` | `TrackPieceShape10` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape11` | `TrackPieceShape11` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape12` | `TrackPieceShape12` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape13` | `TrackPieceShape13` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape14` | `TrackPieceShape14` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape15` | `TrackPieceShape15` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape16` | `TrackPieceShape16` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape17` | `TrackPieceShape17` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape18` | `TrackPieceShape18` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape19` | `TrackPieceShape19` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape2` | `TrackPieceShape2` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape20` | `TrackPieceShape20` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape21` | `TrackPieceShape21` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape22` | `TrackPieceShape22` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape23` | `TrackPieceShape23` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape24` | `TrackPieceShape24` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape25` | `TrackPieceShape25` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape26` | `TrackPieceShape26` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape27` | `TrackPieceShape27` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape28` | `TrackPieceShape28` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape29` | `TrackPieceShape29` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape3` | `TrackPieceShape3` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape30` | `TrackPieceShape30` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape31` | `TrackPieceShape31` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape32` | `TrackPieceShape32` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape33` | `TrackPieceShape33` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape34` | `TrackPieceShape34` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape35` | `TrackPieceShape35` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape36` | `TrackPieceShape36` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape37` | `TrackPieceShape37` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape38` | `TrackPieceShape38` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape39` | `TrackPieceShape39` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape4` | `TrackPieceShape4` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape40` | `TrackPieceShape40` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape41` | `TrackPieceShape41` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape42` | `TrackPieceShape42` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape43` | `TrackPieceShape43` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape44` | `TrackPieceShape44` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape45` | `TrackPieceShape45` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape46` | `TrackPieceShape46` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape47` | `TrackPieceShape47` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape48` | `TrackPieceShape48` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape49` | `TrackPieceShape49` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape5` | `TrackPieceShape5` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape50` | `TrackPieceShape50` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape51` | `TrackPieceShape51` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape52` | `TrackPieceShape52` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape53` | `TrackPieceShape53` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape54` | `TrackPieceShape54` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape55` | `TrackPieceShape55` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape56` | `TrackPieceShape56` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape57` | `TrackPieceShape57` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape6` | `TrackPieceShape6` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape7` | `TrackPieceShape7` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape8` | `TrackPieceShape8` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e678_Shape9` | `TrackPieceShape9` | type |  | src/overlay2/ov002_puzzle_test_result_screen.cpp:98 |
-| `Unk_ov002_0212e778` | `TrackLoader` | type |  | src/overlay2/ov002_replay_ghost.cpp:83 |
+| `Unk_ov002_0212e678_Shape` | `TrackPieceShape` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:84 |
+| `Unk_ov002_0212e678_Shape0` | `TrackPieceShape0` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape1` | `TrackPieceShape1` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape10` | `TrackPieceShape10` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape11` | `TrackPieceShape11` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape12` | `TrackPieceShape12` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape13` | `TrackPieceShape13` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape14` | `TrackPieceShape14` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape15` | `TrackPieceShape15` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape16` | `TrackPieceShape16` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape17` | `TrackPieceShape17` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape18` | `TrackPieceShape18` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape19` | `TrackPieceShape19` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape2` | `TrackPieceShape2` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape20` | `TrackPieceShape20` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape21` | `TrackPieceShape21` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape22` | `TrackPieceShape22` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape23` | `TrackPieceShape23` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape24` | `TrackPieceShape24` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape25` | `TrackPieceShape25` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape26` | `TrackPieceShape26` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape27` | `TrackPieceShape27` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape28` | `TrackPieceShape28` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape29` | `TrackPieceShape29` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape3` | `TrackPieceShape3` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape30` | `TrackPieceShape30` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape31` | `TrackPieceShape31` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape32` | `TrackPieceShape32` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape33` | `TrackPieceShape33` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape34` | `TrackPieceShape34` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape35` | `TrackPieceShape35` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape36` | `TrackPieceShape36` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape37` | `TrackPieceShape37` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape38` | `TrackPieceShape38` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape39` | `TrackPieceShape39` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape4` | `TrackPieceShape4` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape40` | `TrackPieceShape40` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape41` | `TrackPieceShape41` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape42` | `TrackPieceShape42` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape43` | `TrackPieceShape43` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape44` | `TrackPieceShape44` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape45` | `TrackPieceShape45` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape46` | `TrackPieceShape46` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape47` | `TrackPieceShape47` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape48` | `TrackPieceShape48` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape49` | `TrackPieceShape49` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape5` | `TrackPieceShape5` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape50` | `TrackPieceShape50` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape51` | `TrackPieceShape51` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape52` | `TrackPieceShape52` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape53` | `TrackPieceShape53` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape54` | `TrackPieceShape54` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape55` | `TrackPieceShape55` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape56` | `TrackPieceShape56` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape57` | `TrackPieceShape57` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape6` | `TrackPieceShape6` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape7` | `TrackPieceShape7` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape8` | `TrackPieceShape8` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e678_Shape9` | `TrackPieceShape9` | type |  | src/overlay2/ov002_track_piece_catalog.cpp:98 |
+| `Unk_ov002_0212e778` | `TrackLoader` | type |  | src/overlay2/ov002_track_loader.cpp:83 |
 | `Unk_ov002_0212e778::unk_2B4` | `TrackLoader::bitCount` | field |  | src/core/in_game_mode.cpp:108 (+2) |
 | `Unk_ov002_0212e778::unk_2B8` | `TrackLoader::bitPos` | field |  | src/core/in_game_mode.cpp:109 (+2) |
 | `Unk_ov003_020d0734` | `ShopBlockListScreen` | type |  | src/core/state_machine_states.cpp:75 |
@@ -5670,29 +5670,29 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov003_02100cc4` | `PlatformEnvironmentSelectScreen` | type |  | src/overlay3/environment_select.cpp:275 |
 | `Unk_ov003_02100cec` | `PuzzleEnvironmentSelectScreen` | type |  | src/overlay3/environment_select.cpp:267 |
 | `Unk_ov003_02100d14` | `RaceEnvironmentSelectScreen` | type |  | src/overlay3/environment_select.cpp:259 |
-| `Unk_ov003_02101978` | `PlatformChallengeSelectScreen` | type |  | src/overlay3/records_screens.cpp:840 |
-| `Unk_ov003_02101990` | `PuzzleChallengeSelectScreen` | type |  | src/overlay3/records_screens.cpp:831 |
-| `Unk_ov003_021019ec` | `RaceChallengeSelectScreen` | type |  | src/overlay3/records_screens.cpp:823 |
+| `Unk_ov003_02101978` | `PlatformChallengeSelectScreen` | type |  | src/overlay3/challenge_select.cpp:840 |
+| `Unk_ov003_02101990` | `PuzzleChallengeSelectScreen` | type |  | src/overlay3/challenge_select.cpp:831 |
+| `Unk_ov003_021019ec` | `RaceChallengeSelectScreen` | type |  | src/overlay3/challenge_select.cpp:823 |
 | `Unk_ov003_02103314` | `ChallengeSelectScreen` | type |  | src/core/state_machine_states.cpp:105 (+1) |
-| `Unk_ov003_02103314::unk_E8` | `ChallengeSelectScreen::challengeNames` | field |  | src/overlay3/records_screens.cpp:127 |
-| `Unk_ov003_02103314::unk_180` | `ChallengeSelectScreen::challengeTimes` | field |  | src/overlay3/records_screens.cpp:128 |
-| `Unk_ov003_02103314::unk_234` | `ChallengeSelectScreen::bronzeIcon` | field |  | src/overlay3/records_screens.cpp:129 |
-| `Unk_ov003_02103314::unk_238` | `ChallengeSelectScreen::silverIcon` | field |  | src/overlay3/records_screens.cpp:130 |
-| `Unk_ov003_02103314::unk_23C` | `ChallengeSelectScreen::goldIcon` | field |  | src/overlay3/records_screens.cpp:131 |
-| `Unk_ov003_02103314::unk_240` | `ChallengeSelectScreen::bestIcon` | field |  | src/overlay3/records_screens.cpp:132 |
-| `Unk_ov003_02103314::unk_244` | `ChallengeSelectScreen::bronzeText` | field |  | src/overlay3/records_screens.cpp:133 |
-| `Unk_ov003_02103314::unk_248` | `ChallengeSelectScreen::silverText` | field |  | src/overlay3/records_screens.cpp:134 |
-| `Unk_ov003_02103314::unk_24C` | `ChallengeSelectScreen::goldText` | field |  | src/overlay3/records_screens.cpp:135 |
-| `Unk_ov003_02103314::unk_250` | `ChallengeSelectScreen::bestText` | field |  | src/overlay3/records_screens.cpp:136 |
-| `Unk_ov003_02103314_Rec` | `ChallengeTimes` | type |  | src/overlay3/records_screens.cpp:104 |
-| `Unk_ov003_02103314_Rec::unk_00` | `ChallengeTimes::goldTime` | field |  | src/overlay3/records_screens.cpp:105 |
-| `Unk_ov003_02103314_Rec::unk_04` | `ChallengeTimes::silverTime` | field |  | src/overlay3/records_screens.cpp:106 |
-| `Unk_ov003_02103314_Rec::unk_08` | `ChallengeTimes::bronzeTime` | field |  | src/overlay3/records_screens.cpp:107 |
-| `Unk_ov003_02103314_Rec::unk_0C` | `ChallengeTimes::bestTime` | field |  | src/overlay3/records_screens.cpp:108 |
-| `Unk_ov003_02103314_Rec::unk_14` | `ChallengeTimes::goldRetries` | field |  | src/overlay3/records_screens.cpp:110 |
-| `Unk_ov003_02103314_Rec::unk_18` | `ChallengeTimes::silverRetries` | field |  | src/overlay3/records_screens.cpp:111 |
-| `Unk_ov003_02103314_Rec::unk_1C` | `ChallengeTimes::bronzeRetries` | field |  | src/overlay3/records_screens.cpp:112 |
-| `Unk_ov003_02103314_Rec::unk_20` | `ChallengeTimes::bestRetries` | field |  | src/overlay3/records_screens.cpp:113 |
+| `Unk_ov003_02103314::unk_E8` | `ChallengeSelectScreen::challengeNames` | field |  | src/overlay3/challenge_select.cpp:127 |
+| `Unk_ov003_02103314::unk_180` | `ChallengeSelectScreen::challengeTimes` | field |  | src/overlay3/challenge_select.cpp:128 |
+| `Unk_ov003_02103314::unk_234` | `ChallengeSelectScreen::bronzeIcon` | field |  | src/overlay3/challenge_select.cpp:129 |
+| `Unk_ov003_02103314::unk_238` | `ChallengeSelectScreen::silverIcon` | field |  | src/overlay3/challenge_select.cpp:130 |
+| `Unk_ov003_02103314::unk_23C` | `ChallengeSelectScreen::goldIcon` | field |  | src/overlay3/challenge_select.cpp:131 |
+| `Unk_ov003_02103314::unk_240` | `ChallengeSelectScreen::bestIcon` | field |  | src/overlay3/challenge_select.cpp:132 |
+| `Unk_ov003_02103314::unk_244` | `ChallengeSelectScreen::bronzeText` | field |  | src/overlay3/challenge_select.cpp:133 |
+| `Unk_ov003_02103314::unk_248` | `ChallengeSelectScreen::silverText` | field |  | src/overlay3/challenge_select.cpp:134 |
+| `Unk_ov003_02103314::unk_24C` | `ChallengeSelectScreen::goldText` | field |  | src/overlay3/challenge_select.cpp:135 |
+| `Unk_ov003_02103314::unk_250` | `ChallengeSelectScreen::bestText` | field |  | src/overlay3/challenge_select.cpp:136 |
+| `Unk_ov003_02103314_Rec` | `ChallengeTimes` | type |  | src/overlay3/challenge_select.cpp:104 |
+| `Unk_ov003_02103314_Rec::unk_00` | `ChallengeTimes::goldTime` | field |  | src/overlay3/challenge_select.cpp:105 |
+| `Unk_ov003_02103314_Rec::unk_04` | `ChallengeTimes::silverTime` | field |  | src/overlay3/challenge_select.cpp:106 |
+| `Unk_ov003_02103314_Rec::unk_08` | `ChallengeTimes::bronzeTime` | field |  | src/overlay3/challenge_select.cpp:107 |
+| `Unk_ov003_02103314_Rec::unk_0C` | `ChallengeTimes::bestTime` | field |  | src/overlay3/challenge_select.cpp:108 |
+| `Unk_ov003_02103314_Rec::unk_14` | `ChallengeTimes::goldRetries` | field |  | src/overlay3/challenge_select.cpp:110 |
+| `Unk_ov003_02103314_Rec::unk_18` | `ChallengeTimes::silverRetries` | field |  | src/overlay3/challenge_select.cpp:111 |
+| `Unk_ov003_02103314_Rec::unk_1C` | `ChallengeTimes::bronzeRetries` | field |  | src/overlay3/challenge_select.cpp:112 |
+| `Unk_ov003_02103314_Rec::unk_20` | `ChallengeTimes::bestRetries` | field |  | src/overlay3/challenge_select.cpp:113 |
 | `Unk_ov003_021037c0_text` | `lockedRequirementText` | function |  | src/overlay3/difficulty_menu.cpp:99 |
 | `Unk_ov003_021037c0_title` | `difficultyTitle` | function |  | src/overlay3/difficulty_menu.cpp:297 |
 | `Unk_ov003_02103814` | `PlatformDifficultySelectScreen` | type |  | src/overlay3/difficulty_menu.cpp:281 |
@@ -5707,8 +5707,8 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov003_02104b44_35` | `NetworkLobbyScreenView` | type |  | src/overlay3/multiplayer_menu.cpp:29 |
 | `Unk_ov003_02104d14` | `MultiplayerMenuScreen` | type |  | src/overlay3/multiplayer_menu.cpp:53 |
 | `Unk_ov003_02104f90` | `NetworkErrorScreen` | type |  | src/overlay3/network_error.cpp:43 |
-| `Unk_ov003_02105170` | `MultiCardPlayMenuScreen` | type |  | src/overlay3/single_card_play.cpp:37 |
-| `Unk_ov003_02105170_35` | `NetworkLobbyScreenView` | type |  | src/overlay3/single_card_play.cpp:26 |
+| `Unk_ov003_02105170` | `MultiCardPlayMenuScreen` | type |  | src/overlay3/multi_card_play_menu.cpp:37 |
+| `Unk_ov003_02105170_35` | `NetworkLobbyScreenView` | type |  | src/overlay3/multi_card_play_menu.cpp:26 |
 | `Unk_ov003_02105194_getInstance` | `soundEffectNamesGetInstance` | function |  | src/overlay3/multiplayer_records.cpp:103 |
 | `Unk_ov003_02105194_name` | `profileName` | function |  | src/overlay3/multiplayer_records.cpp:111 |
 | `Unk_ov003_02106e70` | `MultiplayerRecordsScreen` | type |  | src/overlay3/multiplayer_records.cpp:69 |
@@ -5792,7 +5792,7 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov003_02109074_Msg::unk_04` | `TrackDataPieceView::dataSize` | field |  | src/overlay3/send_track_send.cpp:51 |
 | `Unk_ov003_02109074_Msg::unk_06` | `TrackDataPieceView::index` | field |  | src/overlay3/send_track_send.cpp:52 |
 | `Unk_ov003_02109074_Msg::unk_09` | `TrackDataPieceView::data` | field |  | src/overlay3/send_track_send.cpp:54 |
-| `Unk_ov003_02109368` | `HostSettingsWaitScreen` | type |  | src/overlay3/single_card_wait_host.cpp:52 |
+| `Unk_ov003_02109368` | `HostSettingsWaitScreen` | type |  | src/overlay3/host_settings_wait.cpp:52 |
 | `Unk_ov003_0210963c` | `NetworkWarningScreen` | type |  | src/overlay3/network_warning.cpp:40 |
 | `Unk_ov003_0210963c::continueScreen` | `NetworkWarningScreen::returnScreen` | field |  | src/overlay3/network_warning.cpp:43 |
 | `Unk_ov003_0210963c::unk_58` | `NetworkWarningScreen::returnScreen` | field | `continueScreen` | src/overlay3/network_warning.cpp:43 |
@@ -5883,63 +5883,63 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov003_0210f504::vf8` | `VehicleSelectScreen::onFadedOut` | method |  | src/overlay3/vehicle_select.cpp:104 |
 | `Unk_ov003_0210f570_unused` | `unusedBss0` | global |  | src/overlay3/list_screen_base.cpp:82 |
 | `Unk_ov003_0211113c` | `FrontEndMenuScreen` | type |  | src/core/state_machine_states.cpp:50 (+1) |
-| `Unk_ov003_0211113c::unk_58` | `FrontEndMenuScreen::useWidestText` | field |  | src/overlay3/front_end_menu_item.h:171 |
-| `Unk_ov003_0211113c::unk_5C` | `FrontEndMenuScreen::selected` | field |  | src/overlay3/front_end_menu_item.h:172 |
-| `Unk_ov003_0211113c::unk_60` | `FrontEndMenuScreen::startItem` | field |  | src/overlay3/front_end_menu_item.h:174 |
-| `Unk_ov003_0211113c::unk_64` | `FrontEndMenuScreen::menuItems` | field |  | src/overlay3/front_end_menu_item.h:175 |
-| `Unk_ov003_0211113c::unk_70` | `FrontEndMenuScreen::itemRows` | field |  | src/overlay3/front_end_menu_item.h:176 |
-| `Unk_ov003_0211113c::unk_7C` | `FrontEndMenuScreen::layout` | field |  | src/overlay3/front_end_menu_item.h:177 |
-| `Unk_ov003_0211113c::unk_BC` | `FrontEndMenuScreen::itemFont` | field |  | src/overlay3/front_end_menu_item.h:178 |
-| `Unk_ov003_0211113c::unk_C0` | `FrontEndMenuScreen::aButton` | field |  | src/overlay3/front_end_menu_item.h:179 |
-| `Unk_ov003_0211113c::unk_C4` | `FrontEndMenuScreen::bButton` | field |  | src/overlay3/front_end_menu_item.h:180 |
-| `Unk_ov003_0211113c::unk_C8` | `FrontEndMenuScreen::upArrow` | field |  | src/overlay3/front_end_menu_item.h:181 |
-| `Unk_ov003_0211113c::unk_CC` | `FrontEndMenuScreen::downArrow` | field |  | src/overlay3/front_end_menu_item.h:182 |
-| `Unk_ov003_0211113c::unk_D0` | `FrontEndMenuScreen::widestText` | field |  | src/overlay3/front_end_menu_item.h:183 |
-| `Unk_ov003_0211113c::vf17` | `FrontEndMenuScreen::onLButton` | method |  | src/overlay3/front_end_menu_item.h:199 |
-| `Unk_ov003_0211113c::vf18` | `FrontEndMenuScreen::onRButton` | method |  | src/overlay3/front_end_menu_item.h:200 |
-| `Unk_ov003_0211113c_25` | `FrontEndMenuItemLayout` | type |  | src/overlay3/front_end_menu_item.h:124 |
-| `Unk_ov003_0211113c_25::unk_00` | `FrontEndMenuItemLayout::title` | field |  | src/overlay3/front_end_menu_item.h:125 |
-| `Unk_ov003_0211113c_25::unk_04` | `FrontEndMenuItemLayout::backScreen` | field |  | src/overlay3/front_end_menu_item.h:126 |
-| `Unk_ov003_0211113c_25::unk_08` | `FrontEndMenuItemLayout::hasBack` | field |  | src/overlay3/front_end_menu_item.h:127 |
-| `Unk_ov003_0211113c_25::unk_0C` | `FrontEndMenuItemLayout::backFade` | field |  | src/overlay3/front_end_menu_item.h:128 |
-| `Unk_ov003_0211113c_25::unk_10` | `FrontEndMenuItemLayout::shownCount` | field |  | src/overlay3/front_end_menu_item.h:129 |
-| `Unk_ov003_0211113c_25::unk_14` | `FrontEndMenuItemLayout::wraps` | field |  | src/overlay3/front_end_menu_item.h:130 |
-| `Unk_ov003_0211113c_25::unk_18` | `FrontEndMenuItemLayout::firstY` | field |  | src/overlay3/front_end_menu_item.h:131 |
-| `Unk_ov003_0211113c_25::unk_1C` | `FrontEndMenuItemLayout::itemStep` | field |  | src/overlay3/front_end_menu_item.h:132 |
-| `Unk_ov003_0211113c_25::unk_20` | `FrontEndMenuItemLayout::itemRightX` | field |  | src/overlay3/front_end_menu_item.h:133 |
-| `Unk_ov003_0211113c_25::unk_25` | `FrontEndMenuItemLayout::fixedItemFont` | field |  | src/overlay3/front_end_menu_item.h:137 |
-| `Unk_ov003_0211113c_25::unk_2C` | `FrontEndMenuItemLayout::itemHAlign` | field |  | src/overlay3/front_end_menu_item.h:139 |
-| `Unk_ov003_0211113c_25::unk_30` | `FrontEndMenuItemLayout::itemTextX` | field |  | src/overlay3/front_end_menu_item.h:140 |
-| `Unk_ov003_0211113c_25::unk_34` | `FrontEndMenuItemLayout::itemTextY` | field |  | src/overlay3/front_end_menu_item.h:141 |
-| `Unk_ov003_0211113c_25::unk_38` | `FrontEndMenuItemLayout::rowSpritePos` | field |  | src/overlay3/front_end_menu_item.h:142 |
-| `Unk_ov003_0211113c_70` | `FrontEndMenuItemNodes` | type |  | src/overlay3/front_end_menu_item.h:150 |
-| `Unk_ov003_0211113c_70::unk_00` | `FrontEndMenuItemNodes::node` | field |  | src/overlay3/front_end_menu_item.h:151 |
-| `Unk_ov003_0211113c_70::unk_04` | `FrontEndMenuItemNodes::text` | field |  | src/overlay3/front_end_menu_item.h:152 |
-| `Unk_ov003_0211113c_Items` | `FrontEndMenuItems` | type |  | src/overlay3/front_end_menu_item.h:117 |
+| `Unk_ov003_0211113c::unk_58` | `FrontEndMenuScreen::useWidestText` | field |  | src/overlay3/front_end_screen.h:171 |
+| `Unk_ov003_0211113c::unk_5C` | `FrontEndMenuScreen::selected` | field |  | src/overlay3/front_end_screen.h:172 |
+| `Unk_ov003_0211113c::unk_60` | `FrontEndMenuScreen::startItem` | field |  | src/overlay3/front_end_screen.h:174 |
+| `Unk_ov003_0211113c::unk_64` | `FrontEndMenuScreen::menuItems` | field |  | src/overlay3/front_end_screen.h:175 |
+| `Unk_ov003_0211113c::unk_70` | `FrontEndMenuScreen::itemRows` | field |  | src/overlay3/front_end_screen.h:176 |
+| `Unk_ov003_0211113c::unk_7C` | `FrontEndMenuScreen::layout` | field |  | src/overlay3/front_end_screen.h:177 |
+| `Unk_ov003_0211113c::unk_BC` | `FrontEndMenuScreen::itemFont` | field |  | src/overlay3/front_end_screen.h:178 |
+| `Unk_ov003_0211113c::unk_C0` | `FrontEndMenuScreen::aButton` | field |  | src/overlay3/front_end_screen.h:179 |
+| `Unk_ov003_0211113c::unk_C4` | `FrontEndMenuScreen::bButton` | field |  | src/overlay3/front_end_screen.h:180 |
+| `Unk_ov003_0211113c::unk_C8` | `FrontEndMenuScreen::upArrow` | field |  | src/overlay3/front_end_screen.h:181 |
+| `Unk_ov003_0211113c::unk_CC` | `FrontEndMenuScreen::downArrow` | field |  | src/overlay3/front_end_screen.h:182 |
+| `Unk_ov003_0211113c::unk_D0` | `FrontEndMenuScreen::widestText` | field |  | src/overlay3/front_end_screen.h:183 |
+| `Unk_ov003_0211113c::vf17` | `FrontEndMenuScreen::onLButton` | method |  | src/overlay3/front_end_screen.h:199 |
+| `Unk_ov003_0211113c::vf18` | `FrontEndMenuScreen::onRButton` | method |  | src/overlay3/front_end_screen.h:200 |
+| `Unk_ov003_0211113c_25` | `FrontEndMenuItemLayout` | type |  | src/overlay3/front_end_screen.h:124 |
+| `Unk_ov003_0211113c_25::unk_00` | `FrontEndMenuItemLayout::title` | field |  | src/overlay3/front_end_screen.h:125 |
+| `Unk_ov003_0211113c_25::unk_04` | `FrontEndMenuItemLayout::backScreen` | field |  | src/overlay3/front_end_screen.h:126 |
+| `Unk_ov003_0211113c_25::unk_08` | `FrontEndMenuItemLayout::hasBack` | field |  | src/overlay3/front_end_screen.h:127 |
+| `Unk_ov003_0211113c_25::unk_0C` | `FrontEndMenuItemLayout::backFade` | field |  | src/overlay3/front_end_screen.h:128 |
+| `Unk_ov003_0211113c_25::unk_10` | `FrontEndMenuItemLayout::shownCount` | field |  | src/overlay3/front_end_screen.h:129 |
+| `Unk_ov003_0211113c_25::unk_14` | `FrontEndMenuItemLayout::wraps` | field |  | src/overlay3/front_end_screen.h:130 |
+| `Unk_ov003_0211113c_25::unk_18` | `FrontEndMenuItemLayout::firstY` | field |  | src/overlay3/front_end_screen.h:131 |
+| `Unk_ov003_0211113c_25::unk_1C` | `FrontEndMenuItemLayout::itemStep` | field |  | src/overlay3/front_end_screen.h:132 |
+| `Unk_ov003_0211113c_25::unk_20` | `FrontEndMenuItemLayout::itemRightX` | field |  | src/overlay3/front_end_screen.h:133 |
+| `Unk_ov003_0211113c_25::unk_25` | `FrontEndMenuItemLayout::fixedItemFont` | field |  | src/overlay3/front_end_screen.h:137 |
+| `Unk_ov003_0211113c_25::unk_2C` | `FrontEndMenuItemLayout::itemHAlign` | field |  | src/overlay3/front_end_screen.h:139 |
+| `Unk_ov003_0211113c_25::unk_30` | `FrontEndMenuItemLayout::itemTextX` | field |  | src/overlay3/front_end_screen.h:140 |
+| `Unk_ov003_0211113c_25::unk_34` | `FrontEndMenuItemLayout::itemTextY` | field |  | src/overlay3/front_end_screen.h:141 |
+| `Unk_ov003_0211113c_25::unk_38` | `FrontEndMenuItemLayout::rowSpritePos` | field |  | src/overlay3/front_end_screen.h:142 |
+| `Unk_ov003_0211113c_70` | `FrontEndMenuItemNodes` | type |  | src/overlay3/front_end_screen.h:150 |
+| `Unk_ov003_0211113c_70::unk_00` | `FrontEndMenuItemNodes::node` | field |  | src/overlay3/front_end_screen.h:151 |
+| `Unk_ov003_0211113c_70::unk_04` | `FrontEndMenuItemNodes::text` | field |  | src/overlay3/front_end_screen.h:152 |
+| `Unk_ov003_0211113c_Items` | `FrontEndMenuItems` | type |  | src/overlay3/front_end_screen.h:117 |
 | `Unk_ov003_02111a98` | `ProfileMenuScreen` | type |  | src/core/state_machine_states.cpp:113 |
 | `Unk_ov003_02112a20` | `FrontEndScreen` | type |  | src/core/state_machine_states.cpp:40 (+1) |
-| `Unk_ov003_02112a20::unk_10` | `FrontEndScreen::prevScreen` | field |  | src/overlay3/front_end_menu_item.h:30 |
-| `Unk_ov003_02112a20::unk_14` | `FrontEndScreen::leaving` | field |  | src/overlay3/front_end_menu_item.h:31 |
-| `Unk_ov003_02112a20::unk_18` | `FrontEndScreen::nextHow` | field |  | src/overlay3/front_end_menu_item.h:32 |
-| `Unk_ov003_02112a20::unk_1C` | `FrontEndScreen::nextScreen` | field |  | src/overlay3/front_end_menu_item.h:33 |
-| `Unk_ov003_02112a20::unk_20` | `FrontEndScreen::cyclesTopBackground` | field |  | src/overlay3/front_end_menu_item.h:34 |
-| `Unk_ov003_02112a20::unk_21` | `FrontEndScreen::menusAtLoad` | field |  | src/overlay3/front_end_menu_item.h:35 |
-| `Unk_ov003_02112a20::unk_24` | `FrontEndScreen::linkIconPos` | field |  | src/overlay3/front_end_menu_item.h:40 |
-| `Unk_ov003_02112a20::unk_2C` | `FrontEndScreen::linkIconCell` | field |  | src/overlay3/front_end_menu_item.h:41 |
-| `Unk_ov003_02112a20::unk_2D` | `FrontEndScreen::linkIconInItemMenu` | field |  | src/overlay3/front_end_menu_item.h:42 |
-| `Unk_ov003_02112a20::unk_2F` | `FrontEndScreen::linkIconAlways` | field |  | src/overlay3/front_end_menu_item.h:48 |
-| `Unk_ov003_02112a20::unk_30` | `FrontEndScreen::linkIconVisible` | field |  | src/overlay3/front_end_menu_item.h:49 |
-| `Unk_ov003_02112a20::unk_31` | `FrontEndScreen::hasWaitIcon` | field |  | src/overlay3/front_end_menu_item.h:61 |
-| `Unk_ov003_02112a20::unk_32` | `FrontEndScreen::waitIconVisible` | field |  | src/overlay3/front_end_menu_item.h:61 (+1) |
-| `Unk_ov003_02112a20::unk_34` | `FrontEndScreen::waitIconTimer` | field |  | src/overlay3/front_end_menu_item.h:61 (+1) |
-| `Unk_ov003_02112a20::unk_38` | `FrontEndScreen::topCycleTimer` | field |  | src/overlay3/front_end_menu_item.h:64 |
-| `Unk_ov003_02112a20::unk_3C` | `FrontEndScreen::topBackgroundIndex` | field |  | src/overlay3/front_end_menu_item.h:65 |
-| `Unk_ov003_02112a20::unk_40` | `FrontEndScreen::titleMenu` | field |  | src/overlay3/front_end_menu_item.h:66 |
-| `Unk_ov003_02112a20::unk_44` | `FrontEndScreen::itemMenu` | field |  | src/overlay3/front_end_menu_item.h:67 |
-| `Unk_ov003_02112a20::unk_48` | `FrontEndScreen::linkIcon` | field |  | src/overlay3/front_end_menu_item.h:68 |
-| `Unk_ov003_02112a20::unk_4C` | `FrontEndScreen::waitIcon` | field |  | src/overlay3/front_end_menu_item.h:69 |
-| `Unk_ov003_02112a20::unk_50` | `FrontEndScreen::paletteTimer` | field |  | src/overlay3/front_end_menu_item.h:70 |
-| `Unk_ov003_02112a20::unk_54` | `FrontEndScreen::paletteStep` | field |  | src/overlay3/front_end_menu_item.h:71 |
+| `Unk_ov003_02112a20::unk_10` | `FrontEndScreen::prevScreen` | field |  | src/overlay3/front_end_screen.h:30 |
+| `Unk_ov003_02112a20::unk_14` | `FrontEndScreen::leaving` | field |  | src/overlay3/front_end_screen.h:31 |
+| `Unk_ov003_02112a20::unk_18` | `FrontEndScreen::nextHow` | field |  | src/overlay3/front_end_screen.h:32 |
+| `Unk_ov003_02112a20::unk_1C` | `FrontEndScreen::nextScreen` | field |  | src/overlay3/front_end_screen.h:33 |
+| `Unk_ov003_02112a20::unk_20` | `FrontEndScreen::cyclesTopBackground` | field |  | src/overlay3/front_end_screen.h:34 |
+| `Unk_ov003_02112a20::unk_21` | `FrontEndScreen::menusAtLoad` | field |  | src/overlay3/front_end_screen.h:35 |
+| `Unk_ov003_02112a20::unk_24` | `FrontEndScreen::linkIconPos` | field |  | src/overlay3/front_end_screen.h:40 |
+| `Unk_ov003_02112a20::unk_2C` | `FrontEndScreen::linkIconCell` | field |  | src/overlay3/front_end_screen.h:41 |
+| `Unk_ov003_02112a20::unk_2D` | `FrontEndScreen::linkIconInItemMenu` | field |  | src/overlay3/front_end_screen.h:42 |
+| `Unk_ov003_02112a20::unk_2F` | `FrontEndScreen::linkIconAlways` | field |  | src/overlay3/front_end_screen.h:48 |
+| `Unk_ov003_02112a20::unk_30` | `FrontEndScreen::linkIconVisible` | field |  | src/overlay3/front_end_screen.h:49 |
+| `Unk_ov003_02112a20::unk_31` | `FrontEndScreen::hasWaitIcon` | field |  | src/overlay3/front_end_screen.h:61 |
+| `Unk_ov003_02112a20::unk_32` | `FrontEndScreen::waitIconVisible` | field |  | src/overlay3/front_end_screen.h:61 (+1) |
+| `Unk_ov003_02112a20::unk_34` | `FrontEndScreen::waitIconTimer` | field |  | src/overlay3/front_end_screen.h:61 (+1) |
+| `Unk_ov003_02112a20::unk_38` | `FrontEndScreen::topCycleTimer` | field |  | src/overlay3/front_end_screen.h:64 |
+| `Unk_ov003_02112a20::unk_3C` | `FrontEndScreen::topBackgroundIndex` | field |  | src/overlay3/front_end_screen.h:65 |
+| `Unk_ov003_02112a20::unk_40` | `FrontEndScreen::titleMenu` | field |  | src/overlay3/front_end_screen.h:66 |
+| `Unk_ov003_02112a20::unk_44` | `FrontEndScreen::itemMenu` | field |  | src/overlay3/front_end_screen.h:67 |
+| `Unk_ov003_02112a20::unk_48` | `FrontEndScreen::linkIcon` | field |  | src/overlay3/front_end_screen.h:68 |
+| `Unk_ov003_02112a20::unk_4C` | `FrontEndScreen::waitIcon` | field |  | src/overlay3/front_end_screen.h:69 |
+| `Unk_ov003_02112a20::unk_50` | `FrontEndScreen::paletteTimer` | field |  | src/overlay3/front_end_screen.h:70 |
+| `Unk_ov003_02112a20::unk_54` | `FrontEndScreen::paletteStep` | field |  | src/overlay3/front_end_screen.h:71 |
 | `Unk_ov003_02112d48` | `StartRaceState` | type |  | src/overlay3/race_starter.cpp:50 |
 | `Unk_ov003_02113604_Msg` | `LobbyMessage` | type |  | src/overlay3/network_lobby.cpp:698 |
 | `Unk_ov003_02113700_Msg` | `LobbyPlayerMessage` | type |  | src/overlay3/network_lobby.cpp:283 |
@@ -5965,17 +5965,17 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov003_021154b8::unk_178` | `NetworkLobbyScreen::canStart` | field |  | src/overlay3/network_lobby.cpp:111 |
 | `Unk_ov003_021154b8::unk_17C` | `NetworkLobbyScreen::rowParent` | field |  | src/overlay3/network_lobby.cpp:112 |
 | `Unk_ov003_02116b54` | `StatisticsMenuScreen` | type |  | src/core/state_machine_states.cpp:118 |
-| `Unk_ov003_02116fe4` | `NetworkGameSetupScreen` | type |  | src/overlay3/hotseat_game_setup.cpp:62 |
-| `Unk_ov003_02116fe4::unk_58` | `NetworkGameSetupScreen::modeChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:63 |
-| `Unk_ov003_02116fe4::unk_5C` | `NetworkGameSetupScreen::timeLimitChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:64 |
-| `Unk_ov003_02116fe4::unk_60` | `NetworkGameSetupScreen::pointsChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:65 |
-| `Unk_ov003_02116fe4::unk_64` | `NetworkGameSetupScreen::environmentChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:66 |
-| `Unk_ov003_02116fe4::unk_68` | `NetworkGameSetupScreen::difficultyChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:67 |
-| `Unk_ov003_02116fe4::unk_6C` | `NetworkGameSetupScreen::orderChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:68 |
-| `Unk_ov003_02116fe4::unk_70` | `NetworkGameSetupScreen::choiceDifficulties` | field |  | src/overlay3/hotseat_game_setup.cpp:69 |
-| `Unk_ov003_02116fe4::unk_8C` | `NetworkGameSetupScreen::choiceDifficultyCount` | field |  | src/overlay3/hotseat_game_setup.cpp:70 |
-| `Unk_ov003_02116fe4::unk_90` | `NetworkGameSetupScreen::lastOrderChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:71 |
-| `Unk_ov003_02116fe4::unk_94` | `NetworkGameSetupScreen::playerMask` | field |  | src/overlay3/hotseat_game_setup.cpp:72 |
+| `Unk_ov003_02116fe4` | `NetworkGameSetupScreen` | type |  | src/overlay3/network_game_setup.cpp:62 |
+| `Unk_ov003_02116fe4::unk_58` | `NetworkGameSetupScreen::modeChoice` | field |  | src/overlay3/network_game_setup.cpp:63 |
+| `Unk_ov003_02116fe4::unk_5C` | `NetworkGameSetupScreen::timeLimitChoice` | field |  | src/overlay3/network_game_setup.cpp:64 |
+| `Unk_ov003_02116fe4::unk_60` | `NetworkGameSetupScreen::pointsChoice` | field |  | src/overlay3/network_game_setup.cpp:65 |
+| `Unk_ov003_02116fe4::unk_64` | `NetworkGameSetupScreen::environmentChoice` | field |  | src/overlay3/network_game_setup.cpp:66 |
+| `Unk_ov003_02116fe4::unk_68` | `NetworkGameSetupScreen::difficultyChoice` | field |  | src/overlay3/network_game_setup.cpp:67 |
+| `Unk_ov003_02116fe4::unk_6C` | `NetworkGameSetupScreen::orderChoice` | field |  | src/overlay3/network_game_setup.cpp:68 |
+| `Unk_ov003_02116fe4::unk_70` | `NetworkGameSetupScreen::choiceDifficulties` | field |  | src/overlay3/network_game_setup.cpp:69 |
+| `Unk_ov003_02116fe4::unk_8C` | `NetworkGameSetupScreen::choiceDifficultyCount` | field |  | src/overlay3/network_game_setup.cpp:70 |
+| `Unk_ov003_02116fe4::unk_90` | `NetworkGameSetupScreen::lastOrderChoice` | field |  | src/overlay3/network_game_setup.cpp:71 |
+| `Unk_ov003_02116fe4::unk_94` | `NetworkGameSetupScreen::playerMask` | field |  | src/overlay3/network_game_setup.cpp:72 |
 | `Unk_ov003_02117010_name` | `hotseatPlayerName` | function |  | src/overlay3/hotseat_player_count.cpp:92 |
 | `Unk_ov003_02117010_profile` | `hotseatProfile` | function |  | src/overlay3/hotseat_player_count.cpp:84 |
 | `Unk_ov003_02117748` | `HotSeatPlayersScreen` | type |  | src/overlay3/hotseat_player_count.cpp:62 |
@@ -6013,17 +6013,17 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov003_0211a490` | `ShopInsufficientFundsScreen` | type |  | src/overlay3/shop_insufficient_funds.cpp:75 |
 | `Unk_ov003_0211a490::fromShopList` | `ShopInsufficientFundsScreen::from3dShopList` | field |  | src/overlay3/shop_insufficient_funds.cpp:78 |
 | `Unk_ov003_0211a490::unk_58` | `ShopInsufficientFundsScreen::from3dShopList` | field | `fromShopList` | src/overlay3/shop_insufficient_funds.cpp:78 |
-| `Unk_ov003_0211a4b4_name` | `hotseatPlayerName` | function |  | src/overlay3/hotseat_game_setup_2.cpp:109 |
-| `Unk_ov003_0211b498` | `HotSeatSetupScreen` | type |  | src/overlay3/hotseat_game_setup_2.cpp:76 |
-| `Unk_ov003_0211b498::unk_58` | `HotSeatSetupScreen::modeChoice` | field |  | src/overlay3/hotseat_game_setup_2.cpp:77 |
-| `Unk_ov003_0211b498::unk_5C` | `HotSeatSetupScreen::timeLimitChoice` | field |  | src/overlay3/hotseat_game_setup_2.cpp:78 |
-| `Unk_ov003_0211b498::unk_60` | `HotSeatSetupScreen::triesChoice` | field |  | src/overlay3/hotseat_game_setup_2.cpp:79 |
-| `Unk_ov003_0211b498::unk_64` | `HotSeatSetupScreen::environmentChoice` | field |  | src/overlay3/hotseat_game_setup_2.cpp:80 |
-| `Unk_ov003_0211b498::unk_68` | `HotSeatSetupScreen::difficultyChoice` | field |  | src/overlay3/hotseat_game_setup_2.cpp:81 |
-| `Unk_ov003_0211b498::unk_6C` | `HotSeatSetupScreen::orderChoice` | field |  | src/overlay3/hotseat_game_setup_2.cpp:82 |
-| `Unk_ov003_0211b498::unk_70` | `HotSeatSetupScreen::choiceDifficulties` | field |  | src/overlay3/hotseat_game_setup_2.cpp:83 |
-| `Unk_ov003_0211b498::unk_8C` | `HotSeatSetupScreen::choiceDifficultyCount` | field |  | src/overlay3/hotseat_game_setup_2.cpp:84 |
-| `Unk_ov003_0211b498::unk_90` | `HotSeatSetupScreen::lastOrderChoice` | field |  | src/overlay3/hotseat_game_setup_2.cpp:85 |
+| `Unk_ov003_0211a4b4_name` | `hotseatPlayerName` | function |  | src/overlay3/hotseat_game_setup.cpp:109 |
+| `Unk_ov003_0211b498` | `HotSeatSetupScreen` | type |  | src/overlay3/hotseat_game_setup.cpp:76 |
+| `Unk_ov003_0211b498::unk_58` | `HotSeatSetupScreen::modeChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:77 |
+| `Unk_ov003_0211b498::unk_5C` | `HotSeatSetupScreen::timeLimitChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:78 |
+| `Unk_ov003_0211b498::unk_60` | `HotSeatSetupScreen::triesChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:79 |
+| `Unk_ov003_0211b498::unk_64` | `HotSeatSetupScreen::environmentChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:80 |
+| `Unk_ov003_0211b498::unk_68` | `HotSeatSetupScreen::difficultyChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:81 |
+| `Unk_ov003_0211b498::unk_6C` | `HotSeatSetupScreen::orderChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:82 |
+| `Unk_ov003_0211b498::unk_70` | `HotSeatSetupScreen::choiceDifficulties` | field |  | src/overlay3/hotseat_game_setup.cpp:83 |
+| `Unk_ov003_0211b498::unk_8C` | `HotSeatSetupScreen::choiceDifficultyCount` | field |  | src/overlay3/hotseat_game_setup.cpp:84 |
+| `Unk_ov003_0211b498::unk_90` | `HotSeatSetupScreen::lastOrderChoice` | field |  | src/overlay3/hotseat_game_setup.cpp:85 |
 | `Unk_ov003_0211b4c4_screen` | `getMessageScreen` | function |  | src/overlay3/message_screen.cpp:77 |
 | `Unk_ov003_0211badc` | `MessageScreen` | type |  | src/overlay3/message_screen.cpp:47 |
 | `Unk_ov003_0211badc::textAlone` | `MessageScreen::textCentered` | field |  | src/overlay3/message_screen.cpp:62 |
@@ -6116,20 +6116,20 @@ Counts: 6123 rows, 6117 old names; field 3165, method 1164, type 790, function 7
 | `Unk_ov003_0211ec74_unused3` | `unusedBss3` | global |  | src/overlay3/saved_tracks_list.cpp:74 |
 | `Unk_ov003_0211ec74_unused4` | `unusedBss4` | global |  | src/overlay3/saved_tracks_list.cpp:77 |
 | `Unk_ov003_0211ec74_unused5` | `unusedBss5` | global |  | src/overlay3/saved_tracks_list.cpp:82 |
-| `Unk_ov003_0211fbb0` | `FrontEndSavedTrackScreen` | type |  | src/overlay3/front_end_menu_item.h:233 |
+| `Unk_ov003_0211fbb0` | `FrontEndSavedTrackScreen` | type |  | src/overlay3/front_end_screen.h:233 |
 | `Unk_ov003_0211fbb0::onButton` | `FrontEndSavedTrackScreen::onOtherResult` | method |  | src/overlay3/saved_tracks_list.cpp:132 |
-| `Unk_ov003_0211fbb0::unk_E8` | `FrontEndSavedTrackScreen::validatedOnly` | field |  | src/overlay3/front_end_menu_item.h:237 |
-| `Unk_ov003_0211fbb0::unk_EC` | `FrontEndSavedTrackScreen::sortOrder` | field |  | src/overlay3/front_end_menu_item.h:238 |
-| `Unk_ov003_0211fbb0::unk_F0` | `FrontEndSavedTrackScreen::envFilter` | field |  | src/overlay3/front_end_menu_item.h:239 |
-| `Unk_ov003_0211fbb0::unk_F4` | `FrontEndSavedTrackScreen::entryNames` | field |  | src/overlay3/front_end_menu_item.h:240 |
-| `Unk_ov003_0211fbb0::unk_3C4` | `FrontEndSavedTrackScreen::nameText` | field |  | src/overlay3/front_end_menu_item.h:241 |
-| `Unk_ov003_0211fbb0::unk_3C8` | `FrontEndSavedTrackScreen::environmentText` | field |  | src/overlay3/front_end_menu_item.h:242 |
-| `Unk_ov003_0211fbb0::unk_3CC` | `FrontEndSavedTrackScreen::dateText` | field |  | src/overlay3/front_end_menu_item.h:243 |
-| `Unk_ov003_0211fbb0::unk_3D0` | `FrontEndSavedTrackScreen::blocksText` | field |  | src/overlay3/front_end_menu_item.h:244 |
-| `Unk_ov003_0211fbb0::unk_3D4` | `FrontEndSavedTrackScreen::sortButton` | field |  | src/overlay3/front_end_menu_item.h:245 |
-| `Unk_ov003_0211fbb0::unk_3D8` | `FrontEndSavedTrackScreen::filterButton` | field |  | src/overlay3/front_end_menu_item.h:246 |
-| `Unk_ov003_0211fbb0::vf27` | `FrontEndSavedTrackScreen::itemScreen` | method |  | src/overlay3/front_end_menu_item.h:256 |
-| `Unk_ov003_0211fbb0_Name` | `FrontEndSavedTrackName` | type |  | src/overlay3/front_end_menu_item.h:221 |
+| `Unk_ov003_0211fbb0::unk_E8` | `FrontEndSavedTrackScreen::validatedOnly` | field |  | src/overlay3/front_end_screen.h:237 |
+| `Unk_ov003_0211fbb0::unk_EC` | `FrontEndSavedTrackScreen::sortOrder` | field |  | src/overlay3/front_end_screen.h:238 |
+| `Unk_ov003_0211fbb0::unk_F0` | `FrontEndSavedTrackScreen::envFilter` | field |  | src/overlay3/front_end_screen.h:239 |
+| `Unk_ov003_0211fbb0::unk_F4` | `FrontEndSavedTrackScreen::entryNames` | field |  | src/overlay3/front_end_screen.h:240 |
+| `Unk_ov003_0211fbb0::unk_3C4` | `FrontEndSavedTrackScreen::nameText` | field |  | src/overlay3/front_end_screen.h:241 |
+| `Unk_ov003_0211fbb0::unk_3C8` | `FrontEndSavedTrackScreen::environmentText` | field |  | src/overlay3/front_end_screen.h:242 |
+| `Unk_ov003_0211fbb0::unk_3CC` | `FrontEndSavedTrackScreen::dateText` | field |  | src/overlay3/front_end_screen.h:243 |
+| `Unk_ov003_0211fbb0::unk_3D0` | `FrontEndSavedTrackScreen::blocksText` | field |  | src/overlay3/front_end_screen.h:244 |
+| `Unk_ov003_0211fbb0::unk_3D4` | `FrontEndSavedTrackScreen::sortButton` | field |  | src/overlay3/front_end_screen.h:245 |
+| `Unk_ov003_0211fbb0::unk_3D8` | `FrontEndSavedTrackScreen::filterButton` | field |  | src/overlay3/front_end_screen.h:246 |
+| `Unk_ov003_0211fbb0::vf27` | `FrontEndSavedTrackScreen::itemScreen` | method |  | src/overlay3/front_end_screen.h:256 |
+| `Unk_ov003_0211fbb0_Name` | `FrontEndSavedTrackName` | type |  | src/overlay3/front_end_screen.h:221 |
 | `Unk_ov003_021221d8` | `EnvironmentSelectScreen` | type |  | src/overlay3/environment_select.cpp:73 |
 | `Unk_ov003_02122c64` | `DifficultySelectScreen` | type |  | src/overlay3/difficulty_menu.cpp:73 |
 | `Unk_ov003_02122c64::unk_E8` | `DifficultySelectScreen::insaneOffered` | field |  | src/overlay3/difficulty_menu.cpp:74 |
@@ -6203,14 +6203,14 @@ A `Was` the tool could not pair with a definition (read these by hand):
 - src/menus/saved_track_screen.cpp:40: could not read the old name: "Was func_020c846c_text: SavedTrackScreen::SavedTrackScreen's text-by-name helper (textTableGetText)."
 - src/menus/ui_nodes.h:79: no definition on `enum { NodeSpriteVecSize = sizeof(std::vector<NodeSprite>) };`: "Was Unk_0208b3b8_vecSize."
 - src/menus/ui_sprite_table.cpp:51: could not read the old name: "Was Unk_020af860: symbols.txt kept the constructor/destructor mangled names _ZN12Unk_020af860C1Ev/D1Ev at"
-- src/overlay2/ov002_challenge_finish_handler.cpp:101: Unk_0209d25c_58_reset is not a function (`static inline void roadPainterResetState(RoadPainter* self) `): "Was Unk_0209d25c_58_reset."
-- src/overlay2/ov002_challenge_finish_handler.cpp:138: Unk_0209d25c_58_put is not a function (`static inline void roadPainterPut(RoadPainter* self, EditorG`): "Was Unk_0209d25c_58_put."
-- src/overlay2/ov002_challenge_finish_handler.cpp:216: Unk_0209d25c_58_kind is not a function (`static inline u8 roadPainterKind(RoadPainter* self, TrackPie`): "Was Unk_0209d25c_58_kind."
 - src/overlay2/ov002_editor_ui.cpp:233: Unk_ov002_02101cd0_FX is not a function (`static inline fx32 fixedFromInt(int v) {`): "Was Unk_ov002_02101cd0_FX."
-- src/overlay2/ov002_network_player.cpp:92: Unk_020a58ac_308_div is not a function (`static inline fx32 fixedDiv(fx32 numer, fx32 denom) {`): "Was Unk_020a58ac_308_div."
-- src/overlay2/ov002_network_player.cpp:124: Unk_020a58ac_308_setGear is not a function (`static inline void setupGear(GearboxGear* gear, int gearInde`): "Was Unk_020a58ac_308_setGear."
-- src/overlay2/ov002_track_object_handlers_data.cpp:312: could not read the old name: "Was Unk_020a6b5c_Pool: symbols.txt kept the mangled names _ZN17Unk_020a6b5c_PoolI9gaTriggerE6s_poolE and its"
-- src/overlay2/ov002_track_scene_manager_data.cpp:150: could not read the old name: "Was Unk_027e0bb8_E04: ov002's symbols.txt kept the mangled names _ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EE*"
+- src/overlay2/ov002_gearbox.cpp:92: Unk_020a58ac_308_div is not a function (`static inline fx32 fixedDiv(fx32 numer, fx32 denom) {`): "Was Unk_020a58ac_308_div."
+- src/overlay2/ov002_gearbox.cpp:124: Unk_020a58ac_308_setGear is not a function (`static inline void setupGear(GearboxGear* gear, int gearInde`): "Was Unk_020a58ac_308_setGear."
+- src/overlay2/ov002_road_painter.cpp:101: Unk_0209d25c_58_reset is not a function (`static inline void roadPainterResetState(RoadPainter* self) `): "Was Unk_0209d25c_58_reset."
+- src/overlay2/ov002_road_painter.cpp:138: Unk_0209d25c_58_put is not a function (`static inline void roadPainterPut(RoadPainter* self, EditorG`): "Was Unk_0209d25c_58_put."
+- src/overlay2/ov002_road_painter.cpp:216: Unk_0209d25c_58_kind is not a function (`static inline u8 roadPainterKind(RoadPainter* self, TrackPie`): "Was Unk_0209d25c_58_kind."
+- src/overlay2/ov002_track_object_setup.cpp:312: could not read the old name: "Was Unk_020a6b5c_Pool: symbols.txt kept the mangled names _ZN17Unk_020a6b5c_PoolI9gaTriggerE6s_poolE and its"
+- src/overlay2/ov002_track_scene.cpp:150: could not read the old name: "Was Unk_027e0bb8_E04: ov002's symbols.txt kept the mangled names _ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EE*"
 - src/overlay3/message_screen.cpp:149: 14 old names; the functions after the comment that it names: not as many: "Were func_ov003_0211b714 (SetNext), func_ov003_0211b6fc (ShowTitle), func_ov003_0211b6c4 (SetTitleByName), func_ov003_02"
 - src/race/track_object_handlers.cpp:59: could not read the old name: "Was func_02074d0c_standin: vector::at + reserve stand-in for TrackObjectHandlers::remove's vector code."
 - src/resources/pvs_data.cpp:44: could not read the old name: "Was func_02058474_at: vector::at helper (stand-in for the original that used vector::at)."

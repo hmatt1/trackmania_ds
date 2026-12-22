@@ -36,7 +36,7 @@ struct Camera : virtual RefCounted {
     fx32 fovCos;     // EVIDENCE: the cosine of fov / 2, its fovyCos. Was unk_60.
     Camera();
     // EVIDENCE: sets fov and its half angle's sine and cosine; the camera managers pass their blended FOV
-    //   (src/overlay2/ov002_car_audio.cpp). Was func_0205383c.
+    //   (src/overlay2/ov002_camera_manager.cpp). Was func_0205383c.
     void setFov(s32 fov_);
 };
 

@@ -2,7 +2,7 @@
 // the implicit destructor's copies, those of vf10 and vf11 and the vector's template copy (ARM).
 //
 // The multiplayer records screen: MultiplayerRecordsScreen (index 0x4b), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). Top "FE/Screen/ReputationRecordsTopBG", bottom "FE/Screen/GenericBottomBG", title
+// (src/overlay3/front_end_screen.h). Top "FE/Screen/ReputationRecordsTopBG", bottom "FE/Screen/GenericBottomBG", title
 // "ButtonMultiRecords". For each opponent in opponents it shows the championships and the races won, lost and played,
 // the player's name against the opponent's ("Versus"); the arrows (keys 1008, 1009) go through the opponents, 1001
 // goes back (0x34). Nothing in the ROM fills opponents: vf8 sets the count to 0 and so always shows "NoMPRec" (the
@@ -20,7 +20,7 @@
 #include "audio_manager.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

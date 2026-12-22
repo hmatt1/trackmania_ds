@@ -239,7 +239,7 @@ static inline BOOL isPuzzleLocked(Progression* self, s32 difficulty, s32 challen
 }
 
 // EVIDENCE: isLocked: TRUE while the profile's medal counts are below the entry's requiredMedals (FALSE with the tracks
-//   cheat); menus lead a locked item to 0x95 / "Locked*Message" (src/overlay3/records_screens.cpp, _021037c0.cpp).
+//   cheat); menus lead a locked item to 0x95 / "Locked*Message" (src/overlay3/challenge_select.cpp, _021037c0.cpp).
 //   Was func_020bd234.
 BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment) {
     switch (mode) {

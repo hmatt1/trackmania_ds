@@ -27,7 +27,7 @@ struct CarAudio {
 // Overlay 2's race object raceTrack: only the object at 0x58, as src/menus/race_result_screens.cpp has it.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
+    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
 };
 
 extern "C" {

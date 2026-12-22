@@ -63,9 +63,9 @@ struct GameModes {
 
 struct RaceTrack {
     u8 unk_0000[0x5c];
-    u32 pieceCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_005C.
-    u8 pieces[0x23b4 - 0x60];  // See src/overlay2/ov002_track_editor.cpp (the pieces and the grid, as bytes). Was unk_0060.
-    u8 maxDupIndex[127];  // See src/overlay2/ov002_track_editor.cpp. Was unk_23B4.
+    u32 pieceCount;  // See src/overlay2/ov002_race_track.cpp. Was unk_005C.
+    u8 pieces[0x23b4 - 0x60];  // See src/overlay2/ov002_race_track.cpp (the pieces and the grid, as bytes). Was unk_0060.
+    u8 maxDupIndex[127];  // See src/overlay2/ov002_race_track.cpp. Was unk_23B4.
     u8 unk_2433[0x24c4 - 0x2433];
     RaceTrack();
     ~RaceTrack();
@@ -81,8 +81,8 @@ struct TrackPieceCatalog {
 
 struct TrackLoader {
     u8 unk_000[0x2b4];
-    u32 bitCount;  // See src/overlay2/ov002_replay_ghost.cpp. Was unk_2B4.
-    u32 bitPos;  // See src/overlay2/ov002_replay_ghost.cpp. Was unk_2B8.
+    u32 bitCount;  // See src/overlay2/ov002_track_loader.cpp. Was unk_2B4.
+    u32 bitPos;  // See src/overlay2/ov002_track_loader.cpp. Was unk_2B8.
     TrackLoader() : bitCount(0), bitPos(0) {}
 };
 
@@ -101,7 +101,7 @@ struct TrackScene {
 // REVISIT: a stand-in. The list trackLoaderListFiles fills is a vector of another type than unk_2C's: its
 // destructor and erase_at_end are copies of their own (0x02097220, 0x020974d8). What its element or allocator is is
 // not known; a class deriving from std::string gives the copies.
-// EVIDENCE: a track file's path (see src/overlay2/ov002_replay_ghost.cpp's TrackFileName). Was Unk_0212a500_Str.
+// EVIDENCE: a track file's path (see src/overlay2/ov002_track_loader.cpp's TrackFileName). Was Unk_0212a500_Str.
 struct TrackFileName : std::string {};
 
 extern "C" {

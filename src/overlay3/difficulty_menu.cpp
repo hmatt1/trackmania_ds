@@ -4,7 +4,7 @@
 //
 // The difficulty menu of a game mode (titles "RaceModeTitle", "PuzzleModeTitle", "PlatformModeTitle" by the menu
 // state's menuStateGetRaceMode): DifficultySelectScreen, an abstract class derived from FrontEndMenuScreen
-// (src/overlay3/front_end_menu_item.h), and three classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp):
+// (src/overlay3/front_end_screen.h), and three classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp):
 // RaceDifficultySelectScreen (index 0x5d, race, all six difficulties), PuzzleDifficultySelectScreen (0x5e, puzzle) and
 // PlatformDifficultySelectScreen (0x5f, platform). Its vf25 makes an item per difficulty ("DifficultyPracticeButton" ..
 // "DifficultyExtremeButton", and "DifficultyInsaneButton" while insaneOffered is set); a difficulty the progression tables
@@ -25,7 +25,7 @@
 #include "menus/text_table.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

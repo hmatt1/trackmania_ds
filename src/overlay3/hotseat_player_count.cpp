@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The hot seat's player count ("HotseatPlayersSelectMenuTitle"): HotSeatPlayersScreen (index 0x3a), derived from
-// FrontEndScreen (src/overlay3/front_end_menu_item.h). Its vf8 makes a choice node (playerCountChoice: 2..8 players) and eight name
+// FrontEndScreen (src/overlay3/front_end_screen.h). Its vf8 makes a choice node (playerCountChoice: 2..8 players) and eight name
 // buttons (nameButtons, ids 0x40..0x47, two columns) with the profile's eight player names, each cut until it fits;
 // vf7 shows as many buttons as players. A name button opens the name entry (8) on that name (editedPlayer); vf3, coming
 // back from it, writes the name entered to the profile. Key 1000 stores the count in the menu state (vf5) and goes
@@ -19,7 +19,7 @@
 #include "state_machine.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

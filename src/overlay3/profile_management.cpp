@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211e1fc..0x0211e68c (.text), 0x02121b5c..0x02121b74 (.init), 0x021269f8..0x02126b0c (.data),
 // 0x02126e98..0x02126ea0 (.bss): one translation unit, Thumb code but the copies of the inline functions (ARM).
 //
-// The profile menu: ProfileSlotMenuScreen (index 0x91), derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h), which
+// The profile menu: ProfileSlotMenuScreen (index 0x91), derived from FrontEndMenuScreen (src/overlay3/front_end_screen.h), which
 // 0x02042b70 creates (src/core/state_machine_states.cpp). The profile select (0x0211ec74's object) gives it the profile
 // (setSlot, slot). Its vf25 makes three items: "ProfilePlayButton" (screen 5), "ProfileBackupButton" (0x90,
 // or 0x98 when no profile is free) and "ProfileEraseButton" (0xd), back to 0x90; vf8 shows the profile's name, its
@@ -23,7 +23,7 @@
 #include "menus/text_table.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

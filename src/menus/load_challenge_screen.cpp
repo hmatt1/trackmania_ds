@@ -1,7 +1,7 @@
 // 0x020c5d20..0x020c6010 (.text), 0x020e4104..0x020e4218 (.data): one translation unit, ARM code then Thumb code.
 //
 // LoadChallengeScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp), derived from overlay 3's
-// FrontEndSavedTrackScreen (src/overlay3/front_end_menu_item.h) with the index 0x68. Its vf10 and vf11 return the names
+// FrontEndSavedTrackScreen (src/overlay3/front_end_screen.h) with the index 0x68. Its vf10 and vf11 return the names
 // "FrontEnd/Screen/SaveLoadChallengeTopBG" and "FrontEnd/Screen/ShopFourButtonBottomBG"; its vf8 adds a node made
 // from "LoadChallengeButton"; its vf23 reads record i of savedTracks (its items' unk_10) into menuState; its vf3
 // looks for a record whose isValidated is true and shows "LoadChallengeNoTracksTitle" and
@@ -18,7 +18,7 @@
 #include "race_setup.h"
 
 #include <nitro/code32.h>
-#include "overlay3/front_end_menu_item.h"
+#include "overlay3/front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

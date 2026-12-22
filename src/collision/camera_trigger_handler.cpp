@@ -131,7 +131,7 @@ struct gaTrigger : Trigger {
 };
 
 // EVIDENCE: overlay 2 registers three of them as the handlers of the track's "CameraTrigger" (kind 0),
-//   "CarCamTrigger" (1) and "CameraFovTrigger" (2) objects (src/overlay2/ov002_track_object_handlers_data.cpp:409-411); create makes a gaTrigger
+//   "CarCamTrigger" (1) and "CameraFovTrigger" (2) objects (src/overlay2/ov002_track_object_setup.cpp:409-411); create makes a gaTrigger
 //   and fills its CameraTriggerPart from "CameraName", "CamMode" or "NewFOV"/"LERPDuration". Was Unk_020a6f64.
 // NOTE: the "CamMode" numbers (follow 1, bonnet 2, bumper 3, left 4, right 5, back 6, front 7) are not
 //   CameraManager's kinds (CarMountedCamera's kinds 6..10 are the side/back/front places); what reads mode is not

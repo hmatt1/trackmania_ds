@@ -28,7 +28,7 @@ struct TrackObjectHandler {
 };
 
 // EVIDENCE: a map from the names of the track's objects to their handlers (add/remove); overlay 2 registers the seven
-//   handlers in it and removes them again (src/overlay2/ov002_track_object_handlers_data.cpp). Was Unk_020e03b8.
+//   handlers in it and removes them again (src/overlay2/ov002_track_object_setup.cpp). Was Unk_020e03b8.
 // NOTE: the lookup by name (who calls create) is not in a decompiled file yet.
 struct TrackObjectHandlers {
     std::map<std::string, TrackObjectHandler*> handlers;  // EVIDENCE: add stores the handler under its name, remove and the destructor delete them. Was unk_04.
@@ -62,7 +62,7 @@ void remove_standin() {
     v.reserve(1);
 }
 
-// EVIDENCE: the one TrackObjectHandlers, made on first use and deleted by overlay 2 (src/overlay2/ov002_track_object_handlers_data.cpp).
+// EVIDENCE: the one TrackObjectHandlers, made on first use and deleted by overlay 2 (src/overlay2/ov002_track_object_setup.cpp).
 //   Was data_020fbf90.
 TrackObjectHandlers* trackObjectHandlers;
 

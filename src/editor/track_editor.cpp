@@ -144,28 +144,28 @@ struct TrackPiece {
 // EVIDENCE: a view of TrackPieceInfo (overlay 2's 0x02126ee4; shapeId, name1, name2). Was Unk_02126ee4_Entry.
 struct TrackPieceInfoView {
     u8 unk_00[4];
-    u32 shapeId;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_04.
+    u32 shapeId;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_04.
     u8 unk_08[0x2c];
-    s32 name1;  // the 1st model name (0: none). See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_34.
-    s32 name2;  // the 2nd model name, for a raised piece. See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_38.
+    s32 name1;  // the 1st model name (0: none). See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_34.
+    s32 name2;  // the 2nd model name, for a raised piece. See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo). Was unk_38.
 };
 
 // What overlay 2's 0x02126f2c gives for an id.
 // EVIDENCE: a view of TrackPieceShape (overlay 2's 0x02126f2c; sx, sy, sz). Was Unk_02126f2c_Info.
 struct TrackPieceShapeView {
     u8 unk_00[8];
-    u8 sx;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceShape). Was unk_08.
+    u8 sx;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceShape). Was unk_08.
     u8 sy;  // See TrackPieceShape. Was unk_09.
     u8 sz;  // See TrackPieceShape. Was unk_0A.
 };
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
     u8 unk_0004_end[0x248d - 0x04 - sizeof(TrackInfo)];
-    u8 detailFollowsCamera;  // See src/overlay2/ov002_track_editor.cpp. Was unk_248D.
+    u8 detailFollowsCamera;  // See src/overlay2/ov002_race_track.cpp. Was unk_248D.
     u8 unk_248E[0x24a4 - 0x248e];
-    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
     u8 unk_24A8[8];
     s32 respawnCount;
 };
@@ -205,7 +205,7 @@ struct EditorUi {
 // The grid of pieces (overlay 2's 0x02126548 is its destructor).
 struct EditorGrid {
     u8 unk_0000[0x2170];
-    s32 pieceCount;  // See src/overlay2/ov002_collision_world_base.cpp. Was unk_2170.
+    s32 pieceCount;  // See src/overlay2/ov002_editor_grid.cpp. Was unk_2170.
     u8 unk_2174[0x2180 - 0x2174];
 
     EditorGrid();
@@ -221,11 +221,11 @@ struct CarAudio {
     CarAudio();
 };
 
-// roadPainter's object (overlay 2's RoadPainter, src/overlay2/ov002_challenge_finish_handler.cpp); only what this file uses.
+// roadPainter's object (overlay 2's RoadPainter, src/overlay2/ov002_road_painter.cpp); only what this file uses.
 struct RoadPainter {
-    u8 noPreviousPos;  // See src/overlay2/ov002_challenge_finish_handler.cpp. Was unk_00.
-    u8 changed;  // See src/overlay2/ov002_challenge_finish_handler.cpp. Was unk_01.
-    u8 family;  // See src/overlay2/ov002_challenge_finish_handler.cpp. Was unk_02.
+    u8 noPreviousPos;  // See src/overlay2/ov002_road_painter.cpp. Was unk_00.
+    u8 changed;  // See src/overlay2/ov002_road_painter.cpp. Was unk_01.
+    u8 family;  // See src/overlay2/ov002_road_painter.cpp. Was unk_02.
     u8 unk_03[0x21];
     u32 prevUndo;  // Was unk_24. the undo entry for prevPiece; roadPainterPaint rotates prevPiece and copies its rotation into prevUndo->rot, then clears both. REVISIT: no writer found for either field; nothing sets them non-null in src/.
     u32 prevPiece;  // Was unk_28. the piece waiting for a rotation fix; roadPainterPaint rotates it when the next step is along z, then clears it. REVISIT: no writer found; nothing sets it non-null in src/.
@@ -287,7 +287,7 @@ struct QuitQueryView : GameState {
 // An element of overlay 2's 0x0212e598 list (TrackPiece in src/race/race_state.cpp); only what this file
 // uses. Its counted getter is this file's ARM code.
 // EVIDENCE: a partial view of TrackPiece (raceTrackGetStart returns the start piece; model at 0x94), as
-//   src/overlay2/ov002_replay_ghost.cpp's TrackPieceView. Was Unk_0209d25c_e598Elem.
+//   src/overlay2/ov002_track_loader.cpp's TrackPieceView. Was Unk_0209d25c_e598Elem.
 struct TrackPieceView {
     u8 unk_00[0x28];
     FxVec3 position;  // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece). Was unk_28.

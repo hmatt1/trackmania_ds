@@ -21,7 +21,7 @@
 
 struct RaceTrack {
     u8 unk_0000[0x24a4];
-    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
 };
 
 // src/race/recording_manager.cpp.

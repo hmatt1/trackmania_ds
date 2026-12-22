@@ -20,7 +20,7 @@
 #include "menus/text_table.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // EVIDENCE: OptionsMenuScreen: screen 6, the options menu: top "FrontEnd/Screen/OptionsTopScreenBG", title
 //   "OptionsMenuTitle", items "OptionsLangSelectButton" (7), "OptionsControlOptionsButton" (10),

@@ -1,5 +1,5 @@
 // DataShareConfirmScreen: overlay 3's data share confirmation (0x1f0 bytes), one of the classes 0x02042b70 creates
-// (src/core/state_machine_states.cpp, its index 0x49), derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h). Its object is
+// (src/core/state_machine_states.cpp, its index 0x49), derived from FrontEndMenuScreen (src/overlay3/front_end_screen.h). Its object is
 // 0x0210c258..0x0210c44c (src/overlay3/data_share_confirm.cpp); the share host menu (src/overlay3/share_host_menu.cpp) calls
 // setTrack to give it the track to send. The class is read in ARM mode (its inline functions are ARM
 // copies).
@@ -12,7 +12,7 @@
 #include "menus/ui_nodes.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // EVIDENCE: DataShareConfirmScreen: screen 0x49: top "FrontEnd/Screen/DataShareTopBG", "NetConfirmTransferMsg" with
 //   the track's name, "YesButtonText"/"NoButtonText"; ShareHostScreen hands it the track to send. Was

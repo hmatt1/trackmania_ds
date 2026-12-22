@@ -2,7 +2,7 @@
 // copies of the inline functions (ARM).
 //
 // The share host menu ("NetShareHostTitle" as its title): ShareHostScreen (index 0x48), derived from
-// FrontEndSavedTrackScreen (src/overlay3/front_end_menu_item.h), the list of tracks to send. Entered from screen 0x46 it remembers so
+// FrontEndSavedTrackScreen (src/overlay3/front_end_screen.h), the list of tracks to send. Entered from screen 0x46 it remembers so
 // (fromSendTrack), and its itemScreen then gives 0x46, else 0x49. Leaving for 0x49 or 0x46 it hands the current item's record
 // number, its unk_14 and its text to screen 0x49 (the data share confirmation, src/overlay3/data_share_confirm.cpp) and keeps
 // the record number in trackToSendRecord. Its vf3 always sets 0x38 (the share menu) as the screen to go back to.
@@ -19,7 +19,7 @@
 #include "data_share_confirm.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

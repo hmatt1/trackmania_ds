@@ -35,10 +35,10 @@
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
-    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
+    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
 };
 
 struct CarAudio {
@@ -73,8 +73,8 @@ struct TrackEditorView {
 
 struct CameraManager {
     u8 unk_00[0x28];
-    s32 fovKick;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_28.
-    u8 fovKickRising;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_2C.
+    s32 fovKick;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_28.
+    u8 fovKickRising;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_2C.
 };
 
 extern "C" {

@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The send track screen's sending side: SendTrackScreen (index 0x46), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). vf3 makes the wireless layer (wirelessLayer) offer the track chosen in the share host
+// (src/overlay3/front_end_screen.h). vf3 makes the wireless layer (wirelessLayer) offer the track chosen in the share host
 // menu (trackToSendRecord, src/overlay3/share_host_menu.cpp) as a game (offerTrack); a client that connects (state
 // 4) is sent the track in 0x100-byte pieces (sendTrackPieces, message 0x14) until it answers (message 0x15), then
 // "NetShareComplete". The receiving side is src/overlay3/send_track_recv.cpp.
@@ -22,7 +22,7 @@
 #include "wireless_layer.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

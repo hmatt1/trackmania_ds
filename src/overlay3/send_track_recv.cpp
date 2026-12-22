@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copy of vf10 (ARM).
 //
 // The send track screen's receiving side: ReceiveTrackScreen (index 0x47), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). Its vf8 lists up to four games the wireless layer (wirelessLayer) finds (gameButtons, the
+// (src/overlay3/front_end_screen.h). Its vf8 lists up to four games the wireless layer (wirelessLayer) finds (gameButtons, the
 // texts gameTexts "<host player> - <track>"); choosing one connects to it (state 1, "NetShareClientWait" until the host
 // answers or 180 frames pass), then the track comes in 0x100-byte pieces (receiveTrackPieces, message 0x14; message 0x15
 // answers when all eight are in) and goes to the name entry (0x4a) or, if no saved track has that name yet, is saved
@@ -22,7 +22,7 @@
 #include "brightness_fade.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

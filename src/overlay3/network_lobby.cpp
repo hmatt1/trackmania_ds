@@ -3,7 +3,7 @@
 // vf10 and vf11 (ARM).
 //
 // The multiplayer lobby / Download Play screen: NetworkLobbyScreen (index 0x35), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h).
+// (src/overlay3/front_end_screen.h).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <string>
@@ -19,7 +19,7 @@
 #include "wireless_layer.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

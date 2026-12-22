@@ -31,7 +31,7 @@ src/overlay2/ov002_track_editor_pieces.o:
     .init       start:0x0212bd6c end:0x0212c22c
     .ctor       start:0x0212c718 end:0x0212c71c
 
-src/overlay2/ov002_track_object_handler.o:
+src/overlay2/ov002_race_mode_race.o:
     complete
     .text       start:0x0210a260 end:0x0210a6e8
     .data       start:0x0212d008 end:0x0212d044
@@ -39,17 +39,17 @@ src/overlay2/ov002_track_object_handler.o:
     .ctor       start:0x0212c71c end:0x0212c720
     .bss        start:0x0212e4e8 end:0x0212e500
 
-src/overlay2/ov002_challenge_finish_handler.o:
+src/overlay2/ov002_road_painter.o:
     complete
     .text       start:0x0210a6e8 end:0x0210af48
     .rodata     start:0x0212b688 end:0x0212b72c
 
-src/overlay2/ov002_track_object_handlers.o:
+src/overlay2/ov002_spray_emitter.o:
     complete
     .text       start:0x0210af48 end:0x0210b578
     .data       start:0x0212d044 end:0x0212d084
 
-src/overlay2/ov002_challenge_finish_line_trigger.o:
+src/overlay2/ov002_fine_smoke_emitter.o:
     complete
     .text       start:0x0210b578 end:0x0210bdfc
     .data       start:0x0212d084 end:0x0212d138
@@ -67,12 +67,12 @@ src/overlay2/ov002_hud_timer.o:
     .text       start:0x0210e5cc end:0x0210f0e8
     .data       start:0x0212d210 end:0x0212d254
 
-src/overlay2/ov002_shop_block_list.o:
+src/overlay2/ov002_trigger_marker.o:
     complete
     .text       start:0x0210f0e8 end:0x0210f770
     .data       start:0x0212d254 end:0x0212d264
 
-src/overlay2/ov002_puzzle_result_screen.o:
+src/overlay2/ov002_trigger_list.o:
     complete
     .text       start:0x0210f770 end:0x021108dc
     .rodata     start:0x0212b72c end:0x0212b738
@@ -96,19 +96,19 @@ src/overlay2/ov002_local_player.o:
     .text       start:0x02111758 end:0x02111d04
     .data       start:0x0212d368 end:0x0212d3ac
 
-src/overlay2/ov002_network_player_park.o:
+src/overlay2/ov002_network_player.o:
     complete
     .text       start:0x02111d04 end:0x021125a8
     .rodata     start:0x0212b738 end:0x0212b754
     .data       start:0x0212d3ac end:0x0212d3f0
 
-src/overlay2/ov002_network_player.o:
+src/overlay2/ov002_gearbox.o:
     complete
     .text       start:0x021125a8 end:0x021134b8
     .data       start:0x0212d3f0 end:0x0212d420
     .bss        start:0x0212e594 end:0x0212e598
 
-src/overlay2/ov002_track_editor.o:
+src/overlay2/ov002_race_track.o:
     complete
     .text       start:0x021134b8 end:0x02116a2c
     .init       start:0x0212c3d8 end:0x0212c4fc
@@ -116,7 +116,7 @@ src/overlay2/ov002_track_editor.o:
     .data       start:0x0212d420 end:0x0212d4bc
     .bss        start:0x0212e598 end:0x0212e5bc
 
-src/overlay2/ov002_track_scene_manager.o:
+src/overlay2/ov002_car_audio.o:
     complete
     .text       start:0x02116a2c end:0x0211a91c
     .rodata     start:0x0212b754 end:0x0212b760
@@ -131,18 +131,18 @@ src/overlay2/ov002_race_hud.o:
     .ctor       start:0x0212c72c end:0x0212c730
     .bss        start:0x0212e5c0 end:0x0212e5dc
 
-src/overlay2/ov002_car_audio.o:
+src/overlay2/ov002_camera_manager.o:
     complete
     .text       start:0x0211d9b0 end:0x0211e660
     .rodata     start:0x0212b760 end:0x0212b76c
     .data       start:0x0212d8b4 end:0x0212d900
 
-src/overlay2/ov002_car_rumble.o:
+src/overlay2/ov002_sound_source_handler.o:
     complete
     .text       start:0x0211e660 end:0x0211e7ac
     .data       start:0x0212d900 end:0x0212d92c
 
-src/overlay2/ov002_track_object_handlers_data.o:
+src/overlay2/ov002_track_object_setup.o:
     complete
     .text       start:0x0211e7ac end:0x0211f2e4
     .init       start:0x0212c550 end:0x0212c6f8
@@ -156,7 +156,7 @@ src/overlay2/ov002_track_piece_data.o:
     .ctor       start:0x0212c734 end:0x0212c738
     .bss        start:0x0212e668 end:0x0212e670
 
-src/overlay2/ov002_sound_source_handler.o:
+src/overlay2/ov002_car_mounted_camera.o:
     complete
     .text       start:0x0211f2e4 end:0x0211fa40
     .data       start:0x0212da6c end:0x0212db20
@@ -166,51 +166,51 @@ src/overlay2/ov002_player_manager.o:
     .text       start:0x0211fa40 end:0x02120bf4
     .data       start:0x0212db20 end:0x0212db24
 
-src/overlay2/ov002_track_scene_manager_data.o:
+src/overlay2/ov002_track_scene.o:
     complete
     .text       start:0x02120bf4 end:0x021231bc
     .rodata     start:0x0212b76c end:0x0212b784
     .data       start:0x0212db24 end:0x0212dc8c
 
-src/overlay2/ov002_particle_visual.o:
+src/overlay2/ov002_particle_manager.o:
     complete
     .text       start:0x021231bc end:0x021236e0
     .data       start:0x0212dc8c end:0x0212dcb8
     .bss        start:0x0212e670 end:0x0212e674
 
-src/overlay2/ov002_fixed_camera_handler.o:
+src/overlay2/ov002_particle_sim.o:
     complete
     .text       start:0x021236e0 end:0x021239c8
 
-src/overlay2/ov002_static_camera.o:
+src/overlay2/ov002_fixed_camera_handler.o:
     complete
     .text       start:0x021239c8 end:0x02123a88
     .data       start:0x0212dcb8 end:0x0212dcd0
 
-src/overlay2/ov002_puzzle_test_drive.o:
+src/overlay2/ov002_editor_test_drive.o:
     complete
     .text       start:0x02123a88 end:0x02124314
     .data       start:0x0212dcd0 end:0x0212dd28
 
-src/overlay2/ov002_static_camera_base.o:
+src/overlay2/ov002_static_camera.o:
     complete
     .text       start:0x02124314 end:0x0212437c
     .data       start:0x0212dd28 end:0x0212dd60
 
-src/overlay2/ov002_collision_world_base.o:
+src/overlay2/ov002_editor_grid.o:
     complete
     .text       start:0x0212437c end:0x021267d4
     .rodata     start:0x0212b784 end:0x0212b7d0
     .bss        start:0x0212e674 end:0x0212e678
 
-src/overlay2/ov002_puzzle_test_result_screen.o:
+src/overlay2/ov002_track_piece_catalog.o:
     complete
     .text       start:0x021267d4 end:0x02128c58
     .rodata     start:0x0212b7d0 end:0x0212bd60
     .data       start:0x0212dd60 end:0x0212e0fc
     .bss        start:0x0212e678 end:0x0212e778
 
-src/overlay2/ov002_replay_ghost.o:
+src/overlay2/ov002_track_loader.o:
     complete
     .text       start:0x02128c58 end:0x0212b618
     .rodata     start:0x0212bd60 end:0x0212bd6c

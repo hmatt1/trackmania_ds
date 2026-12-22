@@ -1,7 +1,7 @@
 // Overlay 3, 0x02117794..0x02117e0c (.text), 0x02125284..0x021253fc (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The delete data screen: DeleteDataScreen (index 0xd), derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h),
+// The delete data screen: DeleteDataScreen (index 0xd), derived from FrontEndMenuScreen (src/overlay3/front_end_screen.h),
 // which asks twice ("DataDelete...Msg1", then "...Msg2") before deleting what deleteDataScreenSetTarget told it: a profile
 // (1, 2: the profile targetProfile), the custom tracks (3) or all (4: the three profiles and the custom tracks). Its two
 // items are "DeleteDataNo" (back to the screen it came from, backScreen) and "DeleteDataYes" (0xd again for the second
@@ -18,7 +18,7 @@
 #include "state_machine.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

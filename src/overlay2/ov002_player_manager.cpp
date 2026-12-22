@@ -63,10 +63,10 @@ struct RaceStateView {
     virtual void onStart();
 };
 
-// The race track (src/overlay2/ov002_track_editor.cpp); only its race state.
+// The race track (src/overlay2/ov002_race_track.cpp); only its race state.
 struct RaceTrack {
     u8 unk_00[0x58];
-    RaceStateView* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
+    RaceStateView* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_58.
 };
 
 // EVIDENCE: makes the race's players (playerManagerAddLocalPlayer news a LocalPlayer, AddNetworkPlayer a

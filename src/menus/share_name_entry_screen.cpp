@@ -3,7 +3,7 @@
 // ALIGN(32), which dsd wants inside the last unit), __sinit 0x020d4374: one translation unit, Thumb code.
 //
 // ShareNameEntryScreen, the name entry screen: one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x4a),
-// derived from overlay 3's FrontEndScreen (src/overlay3/front_end_menu_item.h). It keeps the name typed (nameBuf, at most
+// derived from overlay 3's FrontEndScreen (src/overlay3/front_end_screen.h). It keeps the name typed (nameBuf, at most
 // maxChars characters, the cursor typed; the rest shows '_') and a copy of it from before (oldName); its vf8 adds the
 // title "NetShareEntryTitle", the keyboard (keyboard, from uiSpriteTable) and the name's text (nameNode); its vf7 handles
 // a key: 0x100 a space, 0x101 the keyboard's toggleAccents, 0x102 back, 1000 enter (checkName: the name is not empty, not
@@ -69,7 +69,7 @@ Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 static FxVec2 shareNameEntryTextPos(0x80000, 0x92000);
 
 #include <nitro/code32.h>
-#include "overlay3/front_end_menu_item.h"
+#include "overlay3/front_end_screen.h"
 
 // EVIDENCE: the name entry of a received track (state 0x4a, "NetShareEntryTitle", "FrontEnd/Screen/NameEntryTopBG"):
 //   ReceiveTrackScreen sets the track's name (setEnteredName) and comes here when a saved track already has it;

@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The control options menu: ControlOptionsScreen (index 10), derived from FrontEndScreen
-// (src/overlay3/front_end_menu_item.h). Two choice nodes: the hand (handChoice, "ControlRight"/"ControlLeft") and the rumble
+// (src/overlay3/front_end_screen.h). Two choice nodes: the hand (handChoice, "ControlRight"/"ControlLeft") and the rumble
 // (rumbleChoice, "RumbleOn"/"RumbleOff", or only "RumbleNotFound" without a Rumble Pak). vf3 shows the player's profile
 // (unk_0C, unk_0F); vf7 rumbles once when the rumble is turned on, and goes back to the options (6) on 1000 (keeping
 // the choices: confirmed) or 1001; vf5 then writes them to the profile (profileSetRightHanded, profileSetRumble).
@@ -18,7 +18,7 @@
 #include "rumble_pak.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

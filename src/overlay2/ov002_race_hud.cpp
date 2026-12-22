@@ -200,11 +200,11 @@ struct HudBacking : ParticleSystem {
 // Overlay 2's race object (raceTrack); only what this file uses.
 
 struct RaceTrack {
-    u32 detailRangeSq;  // See src/overlay2/ov002_track_editor.cpp. Was unk_00.
-    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
-    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
+    u32 detailRangeSq;  // See src/overlay2/ov002_race_track.cpp. Was unk_00.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_race_track.cpp. Was unk_0004.
+    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_58.
     u8 unk_5C[0x24ac - 0x5c];
-    s32 lapCount;  // the laps; see src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
+    s32 lapCount;  // the laps; see src/overlay2/ov002_race_track.cpp. Was unk_24AC.
 };
 
 // The hot seat race (src/race/hot_seat_race.cpp); only the member called here.
@@ -953,7 +953,7 @@ void raceHudUpdate(RaceHud* self, int frames) {
     }
 }
 
-// EVIDENCE: resets every part (their reset functions); raceTrack's restart (src/overlay2/ov002_track_editor.cpp) and
+// EVIDENCE: resets every part (their reset functions); raceTrack's restart (src/overlay2/ov002_race_track.cpp) and
 //   EditorTestDrive's start call it. Was func_ov002_0211b8d8.
 void raceHudReset(RaceHud* self) {
     self->lapCounter.reset();

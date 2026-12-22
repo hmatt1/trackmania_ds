@@ -2,7 +2,7 @@
 // 0x021263f8..0x02126464 (.data), 0x02126e88..0x02126e90 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions (D1, vf11, D0: ARM).
 //
-// The message screen: MessageScreen (index 0x96), derived from FrontEndScreen (src/overlay3/front_end_menu_item.h).
+// The message screen: MessageScreen (index 0x96), derived from FrontEndScreen (src/overlay3/front_end_screen.h).
 // Other screens fill it in before going to it through the C functions at the end of this file (each gets the screen
 // from stateMachine): a title (showTitle/titleText), a second text on the top screen (showText/text, shown under the
 // title, or as a centered text of its own lower down where textCentered is set), two lines on the bottom screen
@@ -21,7 +21,7 @@
 #include "menus/string_helpers.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

@@ -2,7 +2,7 @@
 // copies of the inline functions (ARM).
 //
 // The share menu ("ButtonShare" as its title): ShareMenuScreen (index 0x38), derived from FrontEndMenuScreen
-// (src/overlay3/front_end_menu_item.h); the multiplayer menu's fourth item leads to it. Its vf25 makes two items,
+// (src/overlay3/front_end_screen.h); the multiplayer menu's fourth item leads to it. Its vf25 makes two items,
 // "ButtonSend" (to screen 0x46) and "ButtonReceive" (0x47), each with its unk_30..unk_38 set as the multiplayer
 // menu's third item, three shown, back to the multiplayer menu (0x34) or, when the menu state's menuStateGetMainMenuItem
 // gives 2, to 0x67 (kept in unk_10). vf3, vf5 and vf7 only call the base's.
@@ -16,7 +16,7 @@
 #include "menus/ui_nodes.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

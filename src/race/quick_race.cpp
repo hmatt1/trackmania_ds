@@ -22,9 +22,9 @@
 // Overlay 2's object at raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
+    RaceState* state;  // See src/overlay2/ov002_race_track.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_race_track.cpp. Was unk_24A4.
 };
 
 // src/race/recording_manager.cpp.

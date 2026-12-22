@@ -9,7 +9,7 @@
 
 // EVIDENCE: the base of every track trigger: gaTrigger (camera triggers, pool "gaTrigger"), CheckpointTrigger
 //   ("cp%d"), FinishLineTrigger ("finish"), ChallengeFinishLine/BoxTrigger; all are handed to triggerList
-//   (src/overlay2/ov002_puzzle_result_screen.cpp), which tests the local player's car against each one every frame (testPoint) and
+//   (src/overlay2/ov002_trigger_list.cpp), which tests the local player's car against each one every frame (testPoint) and
 //   finds them by name. Was Unk_020a6154.
 struct Trigger {
     std::string name;  // EVIDENCE: the constructor's name ("cp%d", "finish", ...); triggerListFind compares it. Was unk_04.
@@ -18,7 +18,7 @@ struct Trigger {
     s32 playerMask;  // EVIDENCE: triggerListUpdate tests only the players whose bit is set (-1 from the constructor). Was unk_70.
     u16 unk_74;
     s32 insideMask;  // EVIDENCE: testPoint sets bit i when point i comes inside, clears it when it leaves. Was unk_78.
-    // EVIDENCE: the trigger table's "CullIndex" (setCullIndex, src/overlay2/ov002_track_object_handlers_data.cpp); 0xffff (none) from the
+    // EVIDENCE: the trigger table's "CullIndex" (setCullIndex, src/overlay2/ov002_track_object_setup.cpp); 0xffff (none) from the
     //   constructor. Nothing in the sessions' tracks set it. Was unk_7C.
     u16 cullIndex;
     u8 enabled : 1;  // EVIDENCE: testPoint does nothing (clears insideMask) unless set; reset sets it. Was unk_7E_0.
@@ -58,7 +58,7 @@ struct Trigger {
     virtual u8 isDebugDrawn() = 0;
     virtual void setDebugDrawn(u8 drawn) = 0;
 
-    // EVIDENCE: sets cullIndex; the challenge handlers pass the table's "CullIndex" (src/overlay2/ov002_track_object_handlers_data.cpp).
+    // EVIDENCE: sets cullIndex; the challenge handlers pass the table's "CullIndex" (src/overlay2/ov002_track_object_setup.cpp).
     //   Was func_020a60a0.
     void setCullIndex(u16 cullIndex_);
     // EVIDENCE: sets markerVisible; ChallengeFinishBoxPart calls it with 1 on construction and reset. Was

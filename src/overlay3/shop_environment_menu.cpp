@@ -2,7 +2,7 @@
 // copies of the inline functions of the base class and the derived classes' vf27..vf29 (ARM).
 //
 // The environment menu of the shop (title "RaceEnviromentSelectMenuTitle"): ShopEnvironmentSelectScreen, an abstract class
-// derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h), and three classes derived from it, which 0x02042b70
+// derived from FrontEndMenuScreen (src/overlay3/front_end_screen.h), and three classes derived from it, which 0x02042b70
 // creates (src/core/state_machine_states.cpp): ShopTracksEnvironmentScreen (index 0x7d), ShopBlocksEnvironmentScreen (0x7b) and ShopSkinsEnvironmentScreen
 // (0x7c). They differ only in vf27..vf29, the screens its three items ("EnvironmentStadiumButton",
 // "EnvironmentDesertButton", "EnvironmentRallyButton") lead to; back to 0x78 (the shop). vf5 stores the chosen
@@ -18,7 +18,7 @@
 #include "menus/ui_nodes.h"
 
 #include <nitro/code32.h>
-#include "front_end_menu_item.h"
+#include "front_end_screen.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
