@@ -31,14 +31,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct MenuState;
+#include "menu_state.h"
+#include "menus/save_screen.h"
 extern "C" {
-extern MenuState* menuState;
-
-void saveScreenStart(int a, int b, int c, int d);
 SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetEnvironment(MenuState* self, s32 environment);
 }
 
 // ---- the unit ----

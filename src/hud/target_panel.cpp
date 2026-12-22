@@ -21,16 +21,14 @@
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
 extern RaceTrack* raceTrack;
 extern FxVec2 hudMessageTextOffset;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 FxVec2 hudTimerGetSize(int small);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----

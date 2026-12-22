@@ -93,7 +93,6 @@ void queueAffineMap(Visual2dTileMapContextAffine* self);
 void updateTileMap(Visual2dTileMapContext* self);
 void drawDebugShapes(void);
 int heapFreeBytes(void);
-u8* toUpperLatin1(char* str);
 void setTileMapColor(Visual2dTileMapContext* self, u8 colorIndex, u16 color);
 
 int bitmapBgGetPixel(Visual2dTileMapContextExtended* self, int x, int y);

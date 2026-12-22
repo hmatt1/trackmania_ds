@@ -22,18 +22,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
+#include "menus/ui_sprite_table.h"
+#include "menus/choice_node.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetSoundMode(Profile* self, s32 soundMode);
-
-// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
-void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp); NOTE: its real form, see the

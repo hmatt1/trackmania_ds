@@ -31,4 +31,11 @@ struct OnScreenKeyboard : MenuNode {
     void func_vf6(s32 language) { setLanguage(language); }
 };
 
+// The keyboard's C functions (the name entry screens', the lobby's and the track receiving screen's).
+extern "C" {
+u8 keyboardGetChar(OnScreenKeyboard* self, s32 key);
+void keyboardFilterText(char* text);
+void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_);
+}
+
 #endif

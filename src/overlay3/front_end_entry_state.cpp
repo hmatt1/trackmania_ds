@@ -18,13 +18,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" {
-extern BackgroundFader* backgroundFader;
-
-// the cross-fader's: takes a part's backgrounds off the layer
-void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
-void saveScreenStart(int a, int b, int c, int d);
-}
+#include "menus/save_screen.h"
 
 // ---- the unit ----
 

@@ -29,23 +29,13 @@ struct RaceTrackView {
     u8 unk_00[0x18];
     char name[1];  // Was unk_18. the track's name
 };
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
+#include "menus/yes_no_query_screen.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
 extern EditorGrid* editorGrid;
 extern RaceTrackView* raceTrack;
-
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-void yesNoQuerySetTitle(const char* text);
-void yesNoQueryShowTitle(int showTitle);
-void yesNoQuerySetMessage(const char* text);
-void yesNoQueryShowMessage(int showMessage);
-void yesNoQuerySetTargets(s32 yesState, s32 noState);
-void yesNoQuerySetEditorBackground(int editorBackground);
-void yesNoQuerySetFadesWhite(int yesFadesWhite, int noFadesWhite);
 }
 
 // ---- the unit ----

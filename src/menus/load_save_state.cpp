@@ -16,7 +16,7 @@
 // ---- what the unit uses from elsewhere ----
 
 extern "C" void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
-extern "C" void saveScreenStart(int a, int b, int c, int d);
+#include "menus/save_screen.h"
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020957d4_Rec (a view) here.
 

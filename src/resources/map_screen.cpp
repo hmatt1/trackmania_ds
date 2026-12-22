@@ -17,8 +17,6 @@
 #include "file_system.h"
 #include "menus/text_table.h"
 
-extern "C" const char* textTableGetLanguageCode(TextTable* self);
-
 // A NitroSystem file's header and blocks, the parts used.
 // EVIDENCE: a view of a NitroSystem file's header (headerSize, dataBlocks). Was Unk_0207139c_File.
 struct NnsFileHeaderView {

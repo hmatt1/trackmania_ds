@@ -19,16 +19,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" {
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-void loadFonts(UiFactory* self, const ScriptName& path, const SpriteNameId& paletteName, UiSpriteEntry* entries,
-                   u32 count);
-}
+#include "menus/ui_factory.h"
 
 // ---- the unit ----
 

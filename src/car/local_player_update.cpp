@@ -46,7 +46,6 @@ extern Application* application;
 extern fx32 frameTime;  // the frame time
 extern CameraManager* cameraManager;
 
-s32 _Z15getWheelSurfaceP10CarPhysicsi(CarPhysics* p, int i);
 void carRumbleOnImpact(CarRumble* self, s32 strength);
 void carRumbleOnSkid(CarRumble* self, s32 strength);
 CameraTarget* getPlayerCarMatrix(Player* self);
@@ -112,8 +111,8 @@ void LocalPlayer::update(int frames) {
     car_->forwardSpeed = physics->forwardSpeed;
     car_->sideSpeed = physics->sideSpeed;
     if (players->localPlayerIndex == index) {
-        s32 surface2 = _Z15getWheelSurfaceP10CarPhysicsi(physics, 2);
-        s32 surface3 = _Z15getWheelSurfaceP10CarPhysicsi(physics, 3);
+        s32 surface2 = getWheelSurface(physics, 2);
+        s32 surface3 = getWheelSurface(physics, 3);
         BOOL onTarmac = surface2 == 0 || surface3 == 0;
         BOOL offTarmac = surface2 != 0 || surface3 != 0;
         s32 sideSpeed = physics->sideSpeed;

@@ -11,11 +11,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-BOOL yesNoQueryAnsweredYes();
-}
+#include "menus/ui_sprite_table.h"
+#include "menus/yes_no_query_screen.h"
 
 // The overwrite screen (src/menus/overwrite_query_screen.cpp) and SaveGhostQueryScreen (src/menus/save_ghost_query_screen.cpp): only their static functions.
 struct OverwriteQueryScreen {

@@ -33,17 +33,9 @@ struct NetworkLobbyScreenView {
 
 struct UiSpriteTable;
 struct MenuState;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
-}
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/choice_node.h"
 
 // ---- the unit ----
 

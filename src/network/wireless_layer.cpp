@@ -15,8 +15,7 @@
 #include <new>
 #include <nitro/codereset.h>
 
-extern "C" u32 stringLength(const char* str);
-extern "C" void toUpperLatin1(char* s);
+#include "menus/string_helpers.h"
 extern "C" OSHeapHandle mainHeap;
 
 #include "wireless_layer.h"

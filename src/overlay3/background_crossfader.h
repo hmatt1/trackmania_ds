@@ -33,4 +33,19 @@ struct BackgroundFader {
     virtual ~BackgroundFader();
 };
 
+struct MapNames;
+template <class T>
+struct NameId;
+
+// The one BackgroundFader and its functions (key: a Visual2dMap::H, the map's name; layer: the BG layer of the part
+// shown; frames: the fade's length).
+extern "C" {
+extern BackgroundFader* backgroundFader;
+
+void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
+void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);
+void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
+void updateBackgroundFades(BackgroundFader* self);
+}
+
 #endif

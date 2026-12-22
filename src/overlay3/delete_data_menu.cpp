@@ -19,15 +19,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-
-// REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd (its 0xf0,
-// 0xf4) and clears its 0xec.
-void deleteDataScreenSetTarget(s32 a, u8 b);
-}
+#include "menus/ui_sprite_table.h"
+#include "delete_data_screen.h"
 
 // ---- the unit ----
 

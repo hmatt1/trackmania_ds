@@ -31,30 +31,13 @@
 
 struct UiSpriteTable;
 struct MenuState;
+#include "menu_state.h"
+#include "message_screen.h"
+#include "menus/ui_sprite_table.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-
 // the progression tables' (src/io/progression.cpp)
 void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetDifficulty(MenuState* self, int difficulty);
-s32 menuStateGetRaceMode(MenuState* self);
-
-// the message box (overlay 3, Thumb)
-void messageScreenSetLine2(const char* text);
-void messageScreenShowLine2(int showLine2);
-void messageScreenSetLine1(const char* text);
-void messageScreenShowLine1(int showLine1);
-void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int showTitle);
-
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----

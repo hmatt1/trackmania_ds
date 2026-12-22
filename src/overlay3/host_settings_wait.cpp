@@ -27,22 +27,9 @@
 
 struct UiSpriteTable;
 struct MenuState;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-
-// menuState's functions (src/overlay3/menu_state.cpp)
-void menuStateSetMainMenuItem(MenuState* self, s32 mainMenuItem);
-void menuStateSetRaceMode(MenuState* self, s32 raceMode);
-void menuStateSetListTrack(MenuState* self, int trackIndex, s32 track);
-void menuStateSetTrackCount(MenuState* self, s32 trackCount);
-}
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
 
 // ---- the unit ----
 

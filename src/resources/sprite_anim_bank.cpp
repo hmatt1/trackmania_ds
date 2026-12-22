@@ -16,7 +16,6 @@
 #include "menus/text_table.h"
 
 extern "C" {
-const char* textTableGetLanguageCode(TextTable* self);
 void NNS_G2dGetUnpackedAnimBank(void* data, void** bank);
 }
 

@@ -55,6 +55,7 @@ struct ShopBlockListScreen : ShopListScreen {
     //   the track scene (sky, backdrops) give a Visual3d its model through it. Was func_020cff7c.
     // REVISIT: an inline ARM function (its copy 0x020cff7c follows its first user) setting the model's key; whose
     // it was in the original is not known. The key by value keeps the compiler from inlining it, as in the ROM.
+    // Overlay 2 calls the copy by its mangled name with the key by reference (src/menus/set_model_name.h).
     static void setModelName(Visual3d* visual, NameId<GraphicsNames> key) { visual->modelName = key; }
 };
 

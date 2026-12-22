@@ -23,32 +23,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
 struct UiSpriteTable;
-extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedText(UiSpriteTable* self, const char* text_);
-MenuNode* makeDownButton(UiSpriteTable* self, int kind);
-MenuNode* makeUpButton(UiSpriteTable* self, int kind);
-MenuNode* makeBButton(UiSpriteTable* self, int kind);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-
-// FrontEndScreen's palette cycle (src/overlay3/front_end_screen.cpp).
-void frontEndCyclePalette(FrontEndScreen* self);
 
 // REVISIT: non-virtual functions of FrontEndMenuScreen with C names (the saved tracks' list,
 // src/overlay3/saved_tracks_list.cpp, calls the first three); their real form is not known. As the twin's clearItems,
 // updateScrollArrows, makeItemNode and addItemSprites.
-void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);
-void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* self);
-void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* self);
 FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u32 menuItemIndex, const FxVec2* pos);
 void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItemNodes* nodes, u32 menuItemIndex);
 }

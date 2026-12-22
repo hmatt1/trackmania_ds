@@ -30,39 +30,14 @@
 
 struct UiSpriteTable;
 struct MenuState;
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/choice_node.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
 
 // the progression tables' (src/io/progression.cpp)
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* self, int trackIndex, s32 track);
-s32 menuStateGetListTrack(MenuState* self, int trackIndex);
-void menuStateSetTrackCount(MenuState* self, int trackCount);
-s32 menuStateGetTries(MenuState* self);
-void menuStateSetTries(MenuState* self, s32 tries);
-fx32 menuStateGetTimeLimit(MenuState* self);
-void menuStateSetTimeLimit(MenuState* self, fx32 timeLimit);
-s32 menuStateGetTrack(MenuState* self);
-void menuStateSetTrack(MenuState* self, s32 track);
-s32 menuStateGetDifficulty(MenuState* self);
-void menuStateSetDifficulty(MenuState* self, int difficulty);
-s32 menuStateGetEnvironment(MenuState* self);
-void menuStateSetEnvironment(MenuState* self, s32 environment);
-s32 menuStateGetRaceMode(MenuState* self);
-void menuStateSetRaceMode(MenuState* self, s32 raceMode);
-
-// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
-void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);

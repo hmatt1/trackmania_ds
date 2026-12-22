@@ -93,9 +93,6 @@ UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex) {
     return &self->spriteEntries[spriteIndex];
 }
 
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-
 // EVIDENCE: makeText of the string table's text of that name. Was func_02091010.
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width) {

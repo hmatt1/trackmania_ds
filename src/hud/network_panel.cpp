@@ -24,17 +24,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
-extern UiFactory* uiFactory;
 extern NetworkGame* networkGame;
 
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 void raceHudShowCountdownBacking(RaceHud* self, int showCountdown);
 }
 

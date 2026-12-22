@@ -14,7 +14,7 @@
 struct TriggerMarker {
     u8 unk_04[8];
 
-    TriggerMarker(Trigger* trigger_, int unused, int placeMatrix, NameId<GraphicsNames> id);
+    TriggerMarker(Trigger* trigger_, const char* triggerName, const MtxFx43* placeMatrix, NameId<GraphicsNames> id);
     virtual ~TriggerMarker();
     void place(const MtxFx43* matrix);
     void updateVisible();
@@ -28,7 +28,8 @@ struct TriggerMarker {
 struct ChallengeFinishBoxPart : TriggerMarker {
     Trigger* boxTrigger;  // EVIDENCE: the constructor's trigger (the box trigger, as the base's trigger), whose setMarkerVisible(1) the constructor and reset call. Was unk_0C.
 
-    ChallengeFinishBoxPart(Trigger* boxTrigger_, int unused, int placeMatrix);
+    // NOTE: the box trigger's name and matrix (overlay 2's ChallengeFinishBoxTrigger passes them); were int.
+    ChallengeFinishBoxPart(Trigger* boxTrigger_, const char* triggerName, const MtxFx43* placeMatrix);
     virtual ~ChallengeFinishBoxPart();
     void update();
     // REVISIT: the parameters are read from overlay 2's box trigger, which passes its matrix and the index of the
@@ -41,8 +42,8 @@ struct ChallengeFinishBoxPart : TriggerMarker {
 
 #include <nitro/code32.h>
 
-ChallengeFinishBoxPart::ChallengeFinishBoxPart(Trigger* boxTrigger_, int unused, int placeMatrix)
-    : TriggerMarker(boxTrigger_, unused, placeMatrix, NameId<GraphicsNames>("Misc/Marker/Marker")) {
+ChallengeFinishBoxPart::ChallengeFinishBoxPart(Trigger* boxTrigger_, const char* triggerName, const MtxFx43* placeMatrix)
+    : TriggerMarker(boxTrigger_, triggerName, placeMatrix, NameId<GraphicsNames>("Misc/Marker/Marker")) {
     boxTrigger = boxTrigger_;
     boxTrigger->setMarkerVisible(1);
 }

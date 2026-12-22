@@ -2576,7 +2576,7 @@ _ZNSt13__vec_deleterI13ResourceEntryI8PvsTableERSaIS2_EE12erase_at_endEmN10Metro
 _ZNSt13__vec_deleterI14ResourceHandleI10ModelTableERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x28) addr:0x020531f8
 _ZNSt13__vec_deleterI13ResourceEntryI10ModelTableERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x02053220
 _ZNSt13__vec_deleterI13ResourceEntryI15MapPaletteTableERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x0205326c
-__arraydtor$15142 kind:function(thumb,size=0x1c) addr:0x020532b8
+__arraydtor$15147 kind:function(thumb,size=0x1c) addr:0x020532b8
 _ZN19LinePaletteTransferD1Ev kind:function(thumb,size=0x38) addr:0x020532d4
 _ZN19LinePaletteTransferC1Ev kind:function(thumb,size=0x6) addr:0x0205330c
 _ZN13PadTouchInput18getTouchPointCountEv kind:function(thumb,size=0x4) addr:0x02053314 // alternatives: NNSi_SndSeqArcGetSeqCount
@@ -4593,7 +4593,7 @@ _ZN11TrackEditor7setZoomEli kind:function(thumb,size=0x5c) addr:0x02098c94
 _ZN11TrackEditor9loadTrackEl kind:function(thumb,size=0xe0) addr:0x02098cf0
 _ZN11TrackEditor9saveTrackEli kind:function(thumb,size=0xc8) addr:0x02098dd0
 _ZN11TrackEditor11fadeToStateElii kind:function(thumb,size=0x50) addr:0x02098e98
-_ZN11TrackEditor14openLoadScreenEi kind:function(thumb,size=0x84) addr:0x02098ee8
+_ZN11TrackEditor14openLoadScreenEv kind:function(thumb,size=0x84) addr:0x02098ee8
 _ZN11TrackEditor4quitEv kind:function(thumb,size=0x8c) addr:0x02098f6c
 _ZN11TrackEditor13syncRaceTrackEv kind:function(thumb,size=0x5c) addr:0x02098ff8
 _ZN11TrackEditor15toggleTestDriveEv kind:function(thumb,size=0x268) addr:0x02099054
@@ -4792,7 +4792,7 @@ _ZN22ChallengeFinishBoxPart6onStayEi kind:function(arm,size=0x4) addr:0x020a7254
 _ZN22ChallengeFinishBoxPart7onEnterEi kind:function(arm,size=0x4) addr:0x020a7258
 _ZN22ChallengeFinishBoxPartD0Ev kind:function(arm,size=0x28) addr:0x020a725c
 _ZN22ChallengeFinishBoxPartD1Ev kind:function(arm,size=0x20) addr:0x020a7284
-_ZN22ChallengeFinishBoxPartC1EP7Triggerii kind:function(arm,size=0x74) addr:0x020a72a4
+_ZN22ChallengeFinishBoxPartC1EP7TriggerPKcPK7MtxFx43 kind:function(arm,size=0x74) addr:0x020a72a4
 func_020a7318 kind:function(arm,size=0x4) addr:0x020a7318
 func_020a731c kind:function(arm,size=0x4) addr:0x020a731c
 func_020a7320 kind:function(arm,size=0x4) addr:0x020a7320
@@ -5836,11 +5836,11 @@ tab_funcs kind:data(any) addr:0x020da02c
 luaT_typenames kind:data(any) addr:0x020da074
 luaT_eventname$260 kind:data(any) addr:0x020da098
 mathlib kind:data(any) addr:0x020da0d4
-@5044 kind:data(any) addr:0x020da114
+@5050 kind:data(any) addr:0x020da114
 s_shifts kind:data(any) addr:0x020da120
-@18170 kind:data(any) addr:0x020da12c
-@18174 kind:data(any) addr:0x020da138
-@18176 kind:data(any) addr:0x020da144
+@18175 kind:data(any) addr:0x020da12c
+@18179 kind:data(any) addr:0x020da138
+@18181 kind:data(any) addr:0x020da144
 _ZN16LoadedGlyphCountIiE1nE kind:data(any) addr:0x020da150 multidef
 fontNclrData kind:data(any) addr:0x020da154
 fontNcgrData kind:data(any) addr:0x020da37c
@@ -5858,7 +5858,7 @@ speedDigitWidths kind:data(any) addr:0x020db504
 lapDigitWidths kind:data(any) addr:0x020db52c
 menuCycleColors kind:data(any) addr:0x020db554
 @7331 kind:data(any) addr:0x020db574
-@16957 kind:data(any) addr:0x020db5ac
+@16988 kind:data(any) addr:0x020db5ac
 trackSettingsRowY kind:data(any) addr:0x020db5bc
 trackCheckTextY kind:data(any) addr:0x020db5d8
 .p__sinit_020d37b0 kind:data(word) addr:0x020db5ec
@@ -6061,9 +6061,9 @@ _ZZNSt9allocatorI13ResourceEntryI11ScriptTableEE8allocateEmPKvEs kind:data(byte[
 _ZZNSt9allocatorI14NameTableEntryE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd1b0 multidef
 _ZZNSt9allocatorItE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd1cc multidef
 @stringBase0 kind:data(byte[61]) addr:0x020dd1e8
-@4746 kind:data(any) addr:0x020dd228
-@4742 kind:data(any) addr:0x020dd230
-@4744 kind:data(any) addr:0x020dd238
+@4752 kind:data(any) addr:0x020dd228
+@4748 kind:data(any) addr:0x020dd230
+@4750 kind:data(any) addr:0x020dd238
 _ZZNSt9allocatorIMKN10Metrowerks8store_asIiEEFvvEE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd240 multidef
 _ZZNSt9allocatorI17NetworkPlayerNameE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd25c multidef
 @stringBase0 kind:data(byte[33]) addr:0x020dd278
@@ -6082,15 +6082,15 @@ refreshRate kind:data(any) addr:0x020dd38c
 @4789 kind:data(byte[2]) addr:0x020dd394
 _ZZNSt9allocatorIcE8allocateEmPKvEs kind:data(byte[26]) addr:0x020dd398 multidef
 @stringBase0 kind:data(any) addr:0x020dd3b4
-@17027 kind:data(any) addr:0x020dd440
-@16822 kind:data(any) addr:0x020dd444
-@17937 kind:data(any) addr:0x020dd448
-@17291 kind:data(any) addr:0x020dd44c
-@17496 kind:data(any) addr:0x020dd450
-@18142 kind:data(any) addr:0x020dd454
-@17673 kind:data(any) addr:0x020dd458
-@16558 kind:data(any) addr:0x020dd45c
-@16322 kind:data(any) addr:0x020dd460
+@17032 kind:data(any) addr:0x020dd440
+@16827 kind:data(any) addr:0x020dd444
+@17942 kind:data(any) addr:0x020dd448
+@17296 kind:data(any) addr:0x020dd44c
+@17501 kind:data(any) addr:0x020dd450
+@18147 kind:data(any) addr:0x020dd454
+@17678 kind:data(any) addr:0x020dd458
+@16563 kind:data(any) addr:0x020dd45c
+@16327 kind:data(any) addr:0x020dd460
 _ZTV15GraphicsManager kind:data(any) addr:0x020dd464
 _ZTV13VisualContext kind:data(any) addr:0x020dd5b8
 _ZTV19GraphicsManagerBase kind:data(any) addr:0x020dd5c8

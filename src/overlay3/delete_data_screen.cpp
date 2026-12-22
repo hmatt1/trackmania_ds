@@ -23,15 +23,11 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
+#include "menus/ui_sprite_table.h"
+#include "menus/choice_node.h"
+#include "menus/ui_factory.h"
+#include "menus/save_screen.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-void saveScreenStart(int a, int b, int c, int d);
 void profileSetUnk90(Profile* self, u8 v);
 void profileSetName(Profile* self, const char* name);
 }

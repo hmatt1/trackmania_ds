@@ -22,28 +22,15 @@
 
 struct UiSpriteTable;
 struct MenuState;
+#include "menu_state.h"
+#include "message_screen.h"
+#include "menus/ui_sprite_table.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
 extern SavedTracks* savedTracks;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // the progression tables' (src/io/progression.cpp): the platform and puzzle modes are open
 BOOL isPlatformModeOpen(Progression* self);
 u8 isPuzzleModeOpen(Progression* self);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetDifficulty(MenuState* self, int difficulty);
-void menuStateSetRaceMode(MenuState* self, s32 raceMode);
-
-// the message box (overlay 3, Thumb)
-void messageScreenSetLine2ByName(const char* name);
-void messageScreenShowLine2(int showLine2);
-void messageScreenSetLine1ByName(const char* name);
-void messageScreenShowLine1(int showLine1);
-void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int showTitle);
 }
 
 // ---- the unit ----

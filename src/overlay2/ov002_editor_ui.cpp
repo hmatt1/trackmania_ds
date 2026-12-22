@@ -47,7 +47,7 @@ struct TrackEditor {
     void toggleTestDrive();
     void syncRaceTrack();
     void quit();
-    void openLoadScreen(int unused);
+    void openLoadScreen();
     void fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_);
     void setZoom(fx32 zoom_, int withZoomLimit);
     void setEditMode(int mode);
@@ -124,6 +124,8 @@ struct TrackPieceInfo {
     }
 };
 
+#include "menus/string_helpers.h"
+#include "menus/ui_factory.h"
 extern "C" {
 struct EditorUi;
 extern EditorUi* editorUi;
@@ -134,8 +136,6 @@ extern TrackPieceCatalog* trackPieceCatalog;
 extern SoundEffectNames* soundEffectNames;
 extern GraphicsManager* graphicsManagerObject;
 
-void copyString(char* dst, const char* src);
-void setNodeSpriteCell(NodeSprite* self, u8 cell);
 const char* raceSetupGetDifficultyName(RaceSetup* self);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId);
@@ -144,13 +144,7 @@ u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId);
 RefPtr<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
 BOOL editorGridIsFull(EditorGrid* g);
-RefPtr<Layer> _ZN11Application8getLayerEl(Application* self, s32 idx);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-MenuNode* makeSpriteNode(UiFactory* self, const NameId<SpriteNames>& res, int cell, const FxVec2& pos);
 void editorUiLoadLayout(EditorUi* self);
-void _ZN11TrackEditor14openLoadScreenEi(TrackEditor* self);
 void editorGridUndo(EditorGrid* g);
 void editorGridRedo(EditorGrid* g);
 s32 editorGridEnvCostLevel(EditorGrid* g);
@@ -515,9 +509,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
             ui->editor->fadeToState(151, 0, 1);
             break;
         }
-        // REVISIT: the ROM sets up no argument (r1 is whatever it holds) for this function, whose name says it takes an
-        // int; called through its symbol with none.
-        _ZN11TrackEditor14openLoadScreenEi(ui->editor);
+        ui->editor->openLoadScreen();
         break;
     case 7:
         editorUiShowToolbar(ui, 0);
@@ -739,11 +731,11 @@ static inline GraphicsManagerBase* getGraphicsManager() {  // Was Unk_ov002_0210
 //   after creating editorUi. Was func_ov002_02104000.
 extern "C" void editorUiBuild(EditorUi* ui) {
     UiFactory* factory = uiFactory;
-    ui->layer = _ZN11Application8getLayerEl(application, 0);
+    ui->layer = application->getLayer(0);
     GraphicsManagerBase* gfx = getGraphicsManager();
     BOOL puzzle = raceSetup->mode == 7 ? TRUE : FALSE;
     gfx->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
-    ui->topMenu = new Menu(_ZN11Application8getLayerEl(application, 0), 1);
+    ui->topMenu = new Menu(application->getLayer(0), 1);
     Visual2dMap::H bg("editor/screen/ContextSensitiveTopBG");
     if (ui->topBg.ptr != 0) {
         ui->topBg.ptr->visible = 0;
@@ -776,7 +768,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     ui->pieceCountText = makeText(factory, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
     ui->topMenu.ptr->addNode(Ptr<MenuNode>(ui->pieceCountText));
     gfx->setSpritePalette(NameId<SpriteNames>(editorPaletteNames[environment()]), 0);
-    ui->touchMenu = new Menu(_ZN11Application8getLayerEl(application, 0), 0);
+    ui->touchMenu = new Menu(application->getLayer(0), 0);
     ui->pieceMoveButtons[0] = makeSilentButton(factory, 121, 27, 0, FxVec2(FX32_CONST(206), 0));
     ui->pieceMoveButtons[1] = makeSilentButton(factory, 122, 28, 0, FxVec2(FX32_CONST(206), FX32_CONST(33)));
     ui->pieceMoveButtons[2] = makeSilentButton(factory, 124, 30, 0, FxVec2(FX32_CONST(202), FX32_CONST(72)));

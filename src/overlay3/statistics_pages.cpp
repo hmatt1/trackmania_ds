@@ -28,22 +28,9 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
-void strCopy(char* dst, const char* src);
-
-void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
-// REVISIT: as in src/overlay3/environment_select.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
-}
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "challenge_select.h"
 
 // ---- the unit ----
 

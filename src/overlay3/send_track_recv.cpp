@@ -36,24 +36,11 @@ struct ShareNameEntryScreen {
 };
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-void keyboardFilterText(char* text);
-void saveScreenStart(int a, int b, int c, int d);
-
-// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
-void frontEndCyclePalette(FrontEndScreen* self);
-}
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
+#include "menus/on_screen_keyboard.h"
+#include "menus/save_screen.h"
 
 // ---- the unit ----
 

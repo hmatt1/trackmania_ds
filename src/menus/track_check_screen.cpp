@@ -32,6 +32,8 @@ struct RaceTrackView {
 };
 struct TrackPieceView;
 
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
 extern EditorUi* editorUi;
 extern RaceTrackView* raceTrack;
@@ -41,9 +43,6 @@ TrackPieceView* raceTrackGetStart(RaceTrackView* self);
 u32 raceTrackCountStarts(RaceTrackView* self);
 s32 raceTrackCountFinishes(RaceTrackView* self);
 BOOL trackPieceIsMultilap(TrackPieceView* self);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-Ptr<MenuNode> toNodePtr(TextNode* text);
 }
 
 // The heights of the texts vf26 shows.

@@ -17,13 +17,11 @@
 
 struct RaceTrack;
 struct UiSpriteTable;
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
 extern "C" {
 extern RaceTrack* raceTrack;
-extern UiSpriteTable* uiSpriteTable;
 
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeBButton(UiSpriteTable* self, int kind);
 void updateRace(RaceTrack* self, int frames);
 }
 

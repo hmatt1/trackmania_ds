@@ -21,15 +21,12 @@
 
 struct RaceTrack;
 struct UiSpriteTable;
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
 extern RaceTrack* raceTrack;
-extern UiSpriteTable* uiSpriteTable;
 
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(TextNode* text);
-MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
 void updateRace(RaceTrack* p);
 
 void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);

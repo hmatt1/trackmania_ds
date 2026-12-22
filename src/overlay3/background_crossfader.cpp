@@ -28,14 +28,10 @@ void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
 // ---- the unit ----
 
 extern "C" {
-void updateBackgroundFades(BackgroundFader* self);
-void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames);
 void setMapChars(Visual2dMap* self, const Visual2dMap::H& charsName);
 // REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
 void setMapScreen(Visual2dMap* self, const Visual2dMap::H& screenName);
-void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer);
 #pragma auto_inline reset
 }
 

@@ -40,17 +40,10 @@
 // BlockShopEntry (src/io/save_tables.h) in place of a view; BlockShopEntry was Unk_020bce94_Rec (a view) here.
 
 extern "C" {
-extern BackgroundFader* backgroundFader;
-
 const char* getEnvironmentShortNameOf(s32 environment);
 BlockShopEntry* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex);
 void audioManagerUpdate(AudioManager* p);
 void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
-
-// backgroundFader's functions (overlay 3, ARM)
-void updateBackgroundFades(BackgroundFader* self);
-void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 

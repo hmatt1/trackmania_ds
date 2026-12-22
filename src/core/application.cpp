@@ -77,9 +77,7 @@ struct UiSpriteTable {
     UiSpriteTable();
 };
 
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-}
+#include "menus/ui_sprite_table.h"
 
 // 0x0203e19c reads networkLink through a function: a local loaded straight from the global gets another register.
 static inline NetworkLink* getNetworkLink() {

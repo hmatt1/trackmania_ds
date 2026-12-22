@@ -24,15 +24,9 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
     return soundEffectNames;
 }
 
-extern "C" {
-u8* toUpperLatin1(char* str);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(TextNode* text);
-}
+#include "menus/string_helpers.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 
 // ---- the unit ----
 

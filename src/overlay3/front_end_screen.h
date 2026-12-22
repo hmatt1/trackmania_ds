@@ -293,5 +293,19 @@ struct ShopListScreen : FrontEndMenuScreen {
     virtual void addShopItem(FrontEndMenuItems* items, u32 kind, s32 entryIndex);
 };
 
+struct Menu;
+struct FxVec2;
+
+// The C functions of FrontEndScreen (src/overlay3/front_end_screen.cpp) and FrontEndMenuScreen
+// (src/overlay3/front_end_menu_screen.cpp) the screens call.
+// REVISIT: C names; their real names (and whether they are members) are not known: see the REVISIT at each.
+extern "C" {
+void frontEndCyclePalette(FrontEndScreen* self);
+void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
+void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* self);
+void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* self);
+void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);
+}
+
 #endif
 

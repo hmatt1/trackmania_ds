@@ -25,8 +25,7 @@ static FxVec2 navDown(0, 0x1000);
 
 extern s32 menuNodeCount;
 
-// Makes the character's sprite (in the next object).
-extern "C" void createNodeSpriteVisual(NodeSprite* self);
+#include "menus/ui_factory.h"
 
 // A sprite's position.
 static inline void setSpritePosition(Visual2dSprite* self, s32 x, s32 y) {

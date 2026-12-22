@@ -20,11 +20,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct MenuState;
+#include "menu_state.h"
 extern "C" {
-extern MenuState* menuState;
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
 }
 
 // ---- the unit ----

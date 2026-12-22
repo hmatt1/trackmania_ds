@@ -128,6 +128,7 @@ struct SoundSystemBase {
     virtual s32 getMusicVolume();
 };
 
+#include "menus/ui_factory.h"
 extern "C" {
 // EVIDENCE: the heap size the constructor gives soundSystem->loadArchive with soundArchivePath. Was data_020dcf80.
 s32 soundHeapSize = 0x67c28;
@@ -144,7 +145,6 @@ WorldSoundsBase* worldSounds;
 
 extern SoundBankNames* soundBankNames;
 extern SoundEffectNames* soundEffectNames;
-extern UiFactory* uiFactory;
 extern CarAudio* carAudio;
 
 void carAudioUpdate(CarAudio* self, MtxFx43* mtx);

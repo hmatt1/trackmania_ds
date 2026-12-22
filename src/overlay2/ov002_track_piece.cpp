@@ -61,8 +61,8 @@ struct TrackPieceView {
     RefPtr<Visual3d> getModel();
 };
 
-extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
-    Visual3d* v, const NameId<GraphicsNames>& key);
+// ShopBlockListScreen::setModelName, by its mangled name (src/menus/set_model_name.h says why).
+#include "menus/set_model_name.h"
 #define setModel _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE
 
 extern "C" {

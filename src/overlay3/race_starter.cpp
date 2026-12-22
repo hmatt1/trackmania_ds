@@ -19,23 +19,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct MenuState;
+#include "menu_state.h"
 extern "C" {
-extern MenuState* menuState;
-
 void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
 void raceSetupShuffleTracks(RaceSetup* self);
-
-s32 menuStateGetTimeOfDay(MenuState* self);
-s32 menuStateGetPlayerCount(MenuState* self);
-s32 menuStateGetListTrack(MenuState* self, int trackIndex);
-s32 menuStateGetTrackCount(MenuState* self);
-s32 menuStateGetTries(MenuState* self);
-s32 menuStateGetTimeLimit(MenuState* self);
-s32 menuStateGetTrack(MenuState* self);
-s32 menuStateGetDifficulty(MenuState* self);
-s32 menuStateGetEnvironment(MenuState* self);
-s32 menuStateGetRaceMode(MenuState* self);
-s32 menuStateGetMainMenuItem(MenuState* self);
 }
 
 // ---- the unit ----

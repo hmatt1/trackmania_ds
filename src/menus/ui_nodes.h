@@ -18,10 +18,6 @@
 #include "menus/text_table.h"
 #include "menus/string_helpers.h"
 
-extern "C" {
-u32 stringLength(const char* str);
-}
-
 typedef NameId<SpriteNames> SpriteNameId;
 
 // A font (vtable 0x020e10d8): two resources, the width of each character (plus one) and the cell of each character
@@ -114,8 +110,8 @@ struct MenuNodeSelectedPtr {
 
 // REVISIT: 0x0208f868 makes a counted pointer from a pointer to a derived class (the choice node's constructor
 // adds its text nodes so); not a constructor, as it does not return the object. Its real form is not known.
-// The linked copy is toNodePtr in src/menus/choice_node.cpp (C linkage, the name the other units call); the units that
-// declare toNodePtr point here, as do the ARM twins choiceNodePtr (src/menus/track_settings_screen.cpp) and 0x020cb6e4
+// The linked copy is toNodePtr in src/menus/choice_node.cpp (C linkage, the name the other units call; declared in
+// src/menus/choice_node.h); the units that declared toNodePtr pointed here, as do the ARM twins choiceNodePtr (src/menus/track_settings_screen.cpp) and 0x020cb6e4
 // (src/menus/file_name_entry_screen.cpp).
 template <class T, class U>
 Ptr<T> PtrFrom(U* p) {
@@ -156,7 +152,8 @@ struct UiFactory {
 
     UiFactory();
 };
-extern UiFactory* uiFactory;
+// uiFactory and the functions that make the nodes.
+#include "menus/ui_factory.h"
 
 // The children vector's element: a counted pointer (0x0208dda4 counts the child it adds); the walks inlined into
 // themselves call its operator-> one level down (0x0208bf94, after the iterator's operator* 0x0208bf98).

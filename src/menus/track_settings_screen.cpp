@@ -25,19 +25,13 @@ struct EditorGrid;
 struct EditorUi;
 struct UiSpriteTable;
 
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
 extern RaceTrack* raceTrack;
 extern EditorGrid* editorGrid;
 extern EditorUi* editorUi;
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(TextNode* text);
 
 TrackPiece* editorGridFindStart(EditorGrid* p);
 BOOL trackPieceIsMultilap(TrackPiece* elem);

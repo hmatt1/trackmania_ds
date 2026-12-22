@@ -53,28 +53,18 @@ struct TrackEditorView {
 
 struct UiSpriteTable;
 
+#include "menus/ui_sprite_table.h"
+#include "menus/choice_node.h"
+#include "menus/yes_no_query_screen.h"
 extern "C" {
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
 extern CarRumble* carRumble;
-extern UiSpriteTable* uiSpriteTable;
 extern SoundSystemBase* soundSystem;
 
 BOOL raceSetupHasShuffledTrackLeft(RaceSetup* self);
 void carRumbleStop(CarRumble* self);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// REVISIT: as in src/menus/race_result_screens.cpp (src/menus/ui_nodes.h, PtrFrom); its real form is not known.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-
-void yesNoQuerySetEditorBackground(u8 editorBackground);
-void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite);
-u8 yesNoQueryAnsweredYes();
-void yesNoQuerySetMessage(const char* text);
-void yesNoQueryShowMessage(u8 showMessage);
-void yesNoQuerySetTitle(const char* text);
-void yesNoQueryShowTitle(u8 showTitle);
 
 void raceTrackReleaseNearPieces(RaceTrack* self);
 void raceTrackResetWithHud(RaceTrack* self);

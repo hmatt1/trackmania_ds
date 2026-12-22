@@ -27,30 +27,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-int compareStrings(const char* a, const char* b);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-// REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
-void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_);
-char keyboardGetChar(OnScreenKeyboard* self, s32 key);
-
-// the message box (overlay 3, Thumb)
-void messageScreenSetLine2ByName(const char* name);
-void messageScreenShowLine2(int showLine2);
-void messageScreenSetLine1ByName(const char* name);
-void messageScreenShowLine1(int showLine1);
-void messageScreenShowText(int showText);
-void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int showTitle);
-}
+#include "message_screen.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 // 0x020cb6e4 (ARM, src/menus/file_name_entry_screen.cpp) makes the keyboard's node.
 Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 

@@ -90,8 +90,7 @@ struct TriggerBox {
 struct ChallengeFinishBoxPart {
     u8 unk_04[0xc];
 
-    // REVISIT: main declares the last two parameters as int; the box trigger passes its name and matrix.
-    ChallengeFinishBoxPart(Trigger* boxTrigger_, int unused, int placeMatrix);
+    ChallengeFinishBoxPart(Trigger* boxTrigger_, const char* triggerName, const MtxFx43* placeMatrix);
     virtual ~ChallengeFinishBoxPart();
     void update();
     void reset(const MtxFx43* matrix);
@@ -228,7 +227,7 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
     ChallengeFinishBoxPart part;  // EVIDENCE: the ChallengeFinishBoxPart (a trigger marker) testPoint reports enter/stay/leave to. Was unk_F0.
 
     ChallengeFinishBoxTrigger_T(const char* name_, const MtxFx43* matrix_)
-        : Trigger(name_, matrix_), box(matrix_), part(this, (int)name_, (int)matrix_) {}
+        : Trigger(name_, matrix_), box(matrix_), part(this, name_, matrix_) {}
     virtual ~ChallengeFinishBoxTrigger_T() {}
     virtual void setPosition(const VecFx32* position) {
         Trigger::setPosition(position);

@@ -249,6 +249,8 @@ struct SaveTrackScreen {
     static u8 wasCancelled();
 };
 
+#include "menus/save_screen_show_result.h"
+#include "menus/save_screen.h"
 extern "C" {
 extern RaceHud* raceHud;
 extern u8 showPieceMarkers;
@@ -275,13 +277,8 @@ extern EditorGrid* editorGrid;
 extern void* trackPieceCatalog;
 extern void* trackLoader;
 
-int compareStrings(const char* a, const char* b);
-char* toUpperLatin1(char* str);
 void editorGridClear(void* p, int a);
 void audioManagerFadeOutAll(AudioManager* p, fx32 seconds);
-void saveScreenShowResult(s32 error, BOOL now, s32 next, s32 how);
-void saveScreenStart(s32 next, s32 job, BOOL now, s32 how);
-
 }
 static inline TrackPieceInfoView* getPiece(void* table, u32 id) {
     return (TrackPieceInfoView*)((TrackPieceCatalog*)table)->getPiece((s32)id);
@@ -563,7 +560,9 @@ struct TrackEditor : RaceState {
     void toggleTestDrive();
     void syncRaceTrack();
     void quit();
-    void openLoadScreen(int unused);
+    // NOTE: no parameter: its one caller (src/overlay2/ov002_editor_ui.cpp) sets up no argument (r1 is whatever it
+    //   holds) and the body reads none; it was declared with an int unused until 2026-12-21.
+    void openLoadScreen();
     void fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_);
     void saveTrack(s32 slot, BOOL showSaveScreen);
     void loadTrack(s32 slot);
@@ -2243,7 +2242,7 @@ void TrackEditor::quit() {
 
 // EVIDENCE: EditorUi button 17: to the load screen 0x70, or to the query 0x6f first when the track is modified. Was
 //   func_02098ee8.
-void TrackEditor::openLoadScreen(int unused) {
+void TrackEditor::openLoadScreen() {
     quitAfterSave = 0;
     if (modified == 0) {
         fadeToState(0x70, 1, 1);

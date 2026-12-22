@@ -21,16 +21,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
+#include "menus/string_helpers.h"
 extern "C" {
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
-UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-int compareStrings(const char* a, const char* b);
 u32 layerGetVisualCount(Layer* self);
 RefPtr<Visual>* layerGetVisuals(Layer* self);
 }

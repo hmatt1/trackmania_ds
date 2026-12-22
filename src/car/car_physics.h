@@ -465,4 +465,7 @@ struct CarPhysics {
     void applyDriveForce();
 };
 
+// src/car/car_wheel.cpp (0x020a0410): the SurfaceType under wheel wheelIndex (C++ linkage).
+s32 getWheelSurface(CarPhysics* self, int wheelIndex);
+
 #endif

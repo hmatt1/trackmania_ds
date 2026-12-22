@@ -49,10 +49,9 @@ struct MenuState {
     ~MenuState() {}
 };
 
+#include "menu_state.h"
 extern "C" {
 extern VehicleAndTrackNames* vehicleAndTrackNames;
-extern BackgroundFader* backgroundFader;
-extern MenuState* menuState;
 
 void audioManagerSetSoundsOn(AudioManager* self, u8 enable, fx32 fadeSeconds);
 void audioManagerSetAmbientOn(AudioManager* self, u8 enable);

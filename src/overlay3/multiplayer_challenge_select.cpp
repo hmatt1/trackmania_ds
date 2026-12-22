@@ -28,28 +28,9 @@
 
 struct UiSpriteTable;
 struct MenuState;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* self, int trackIndex, s32 track);
-void menuStateSetTrackCount(MenuState* self, int trackCount);
-s32 menuStateGetDifficulty(MenuState* self);
-s32 menuStateGetEnvironment(MenuState* self);
-s32 menuStateGetRaceMode(MenuState* self);
-
-// the records screen's (overlay 3, Thumb): how many challenges a mode has, and the name of one
-s32 getChallengeCount(s32 a, s32 mode);
-void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
-
-// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
-void frontEndCyclePalette(FrontEndScreen* self);
-}
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "challenge_select.h"
 // The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 

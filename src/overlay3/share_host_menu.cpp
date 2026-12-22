@@ -24,14 +24,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-
-// the record number of the track being sent (the send track screen's object, 0x0210844c, reads it)
-extern s32 trackToSendRecord;
-}
+#include "menus/ui_sprite_table.h"
+#include "send_track_send.h"
 
 // ---- the unit ----
 

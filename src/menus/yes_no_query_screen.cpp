@@ -16,12 +16,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-}
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
 
 // ---- the unit ----
 
@@ -62,16 +58,7 @@ static inline YesNoQueryScreen* getYesNoQueryScreen() {
     return (YesNoQueryScreen*)stateMachine->getState(0x51);
 }
 
-extern "C" {
-void yesNoQuerySetEditorBackground(u8 editorBackground);
-void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite);
-u8 yesNoQueryAnsweredYes();
-void yesNoQuerySetMessage(const char* text);
-void yesNoQueryShowMessage(u8 showMessage);
-void yesNoQuerySetTitle(const char* text);
-void yesNoQueryShowTitle(u8 showTitle);
-void yesNoQuerySetTargets(s32 yesState, s32 noState);
-}
+#include "menus/yes_no_query_screen.h"
 
 YesNoQueryScreen::YesNoQueryScreen() : MenuScreen(0x51) {
     showTitle = 0;

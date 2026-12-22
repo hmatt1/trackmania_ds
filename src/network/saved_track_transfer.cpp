@@ -18,7 +18,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" void saveScreenShowResult(s32 error, int b, int c, int d);
+#include "menus/save_screen_show_result.h"
 extern "C" void audioManagerUnloadSounds(AudioManager* self);
 
 // ---- the unit ----

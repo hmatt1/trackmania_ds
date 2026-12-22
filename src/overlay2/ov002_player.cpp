@@ -45,6 +45,7 @@ static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
 
 struct TriggerList;
 
+#include "menus/string_helpers.h"
 extern "C" {
 extern PlayerCarList* playerCarList;
 extern TrackScene* trackScene;
@@ -54,7 +55,6 @@ extern TriggerList* triggerList;
 extern s32 refreshRate;
 extern fx32 frameTime;
 
-void copyString(char* dst, const char* src);
 void playerCarSetVisible(PlayerCar* car, int visible);
 void triggerListResetPoint(TriggerList* self, s32 playerIndex, VecFx32* pos);
 }

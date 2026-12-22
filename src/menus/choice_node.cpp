@@ -2,18 +2,17 @@
 
 // In the next object (from 0x02090c14): 0x020910a4 gives font i of uiFactory, 0x02091090 entry i of a table of
 // 16-byte entries (unk_04: a width), 0x02090de8 makes a node of a kind at a position with an id and keys.
-extern "C" {
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-MenuNode* makeButton(UiFactory* self, int kind, u32 id, u32 keys, const FxVec2& pos);
-}
+#include "menus/ui_factory.h"
 
 // NOTE: 0x0208f868 makes the counted pointer to the node from a text node's; it is defined here under the plain name
 // the other units call (src/menus/ghost_select_screen.cpp, src/hud/network_panel.cpp, ...). Its real form: see the REVISIT at
 // PtrFrom in src/menus/ui_nodes.h.
 // EVIDENCE: returns Ptr<MenuNode>(text); the screens pass a text node's pointer through it to addNode.
 //   Was func_0208f868.
-extern "C" Ptr<MenuNode> toNodePtr(TextNode* text) {
+// NOTE: declared in src/menus/choice_node.h. The parameter is a MenuNode* (was TextNode*): about half the callers hold
+//   the text in a Ptr<MenuNode>; the code is the same either way.
+#include "menus/choice_node.h"
+extern "C" Ptr<MenuNode> toNodePtr(MenuNode* text) {
     return Ptr<MenuNode>(text);
 }
 

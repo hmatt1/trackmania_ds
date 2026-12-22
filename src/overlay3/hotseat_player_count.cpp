@@ -26,30 +26,13 @@
 
 struct UiSpriteTable;
 struct MenuState;
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/choice_node.h"
+#include "menus/ui_factory.h"
+#include "name_entry.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetPlayerCount(MenuState* self, s32 playerCount);
-s32 menuStateGetTrack(MenuState* self);
-
-// the name entry's (overlay 3, Thumb): the name entered, and the name to start from
-const char* nameEntryScreenGetName();
-void nameEntryScreenSetName(char* name);
-
-// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
-void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);

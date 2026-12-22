@@ -174,19 +174,12 @@ struct HudBacking : ParticleSystem {
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
 extern RaceTrack* raceTrack;
 extern Progression* progression;
-extern UiFactory* uiFactory;
 
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-u32 stringLength(const char* str);
 void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
 void getPlatformMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
 Ptr<Menu> raceHudGetTopTree(struct RaceHud* race);

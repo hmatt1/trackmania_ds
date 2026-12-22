@@ -27,23 +27,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
+#include "menus/ui_factory.h"
+#include "menus/save_screen.h"
+#include "delete_data_screen.h"
+#include "name_entry.h"
 extern "C" {
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-void saveScreenStart(int a, int b, int c, int d);
-
 // the profile record's (the save tables' first object of a profile, src/io/profile.cpp)
 void profileSetInUse(Profile* self, u8 inUse);
 void profileSetLanguage(Profile* self, s32 language);
-
-// REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd.
-void deleteDataScreenSetTarget(s32 a, u8 b);
-
-// the name entry's (src/overlay3/name_entry.cpp)
-u8 nameEntryScreenWasCancelled();
-
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----

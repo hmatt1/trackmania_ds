@@ -12,10 +12,8 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
+#include "menus/string_helpers.h"
 extern "C" {
-u32 stringLength(const char* str);
-int compareStrings(const char* a, const char* b);
-void copyString(char* dst, const char* src);
 // The buffer vf3's texts are read into. Not this file's: the link order puts it in src/io/save_tables_load.cpp's .bss
 // (picked there, see that file), between saveTables and cardBackup.
 extern char saveTextBuffer[11];

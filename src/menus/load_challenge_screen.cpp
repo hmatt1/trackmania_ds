@@ -24,30 +24,9 @@
 
 struct UiSpriteTable;
 struct MenuState;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetTimeOfDay(MenuState* self, s32 timeOfDay);
-void menuStateSetTrack(MenuState* self, s32 track);
-void menuStateSetDifficulty(MenuState* self, int difficulty);
-void menuStateSetEnvironment(MenuState* self, s32 environment);
-void menuStateSetRaceMode(MenuState* self, s32 raceMode);
-BOOL menuStateGetMainMenuItem(MenuState* self);
-void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
-
-// the message box (overlay 3, Thumb)
-void messageScreenShowLine2(int showLine2);
-void messageScreenSetLine1ByName(const char* name);
-void messageScreenShowLine1(int showLine1);
-void messageScreenShowText(int showText);
-void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int showTitle);
-void messageScreenSetNext(int next, int flag);
-}
+#include "menu_state.h"
+#include "message_screen.h"
+#include "menus/ui_sprite_table.h"
 
 // ---- the unit ----
 

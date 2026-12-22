@@ -21,10 +21,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" {
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-}
+#include "menus/ui_factory.h"
 
 // ---- the unit ----
 

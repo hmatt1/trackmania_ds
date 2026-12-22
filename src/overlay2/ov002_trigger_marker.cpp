@@ -19,12 +19,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// ShopBlockListScreen::setModelName (src/menus/shop_block_list_screen.h has it inline, the key by value; the ROM calls the main module's
-// copy). REVISIT: the constructor hands it its own id parameter without a copy (the address its caller passed), which
-// the by-value declaration cannot give; declared by its mangled name with the key by reference (as
-// src/overlay3/background_crossfader.cpp declares 0x0203dc64).
-extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
-    Visual3d* v, const NameId<GraphicsNames>& key);
+// ShopBlockListScreen::setModelName, by its mangled name: the constructor hands it its own id parameter without a
+// copy (src/menus/set_model_name.h).
+#include "menus/set_model_name.h"
 
 // ---- the unit ----
 
@@ -41,9 +38,9 @@ struct TriggerMarker {
     RefPtr<Visual3d> model;  // EVIDENCE: the Visual3d the constructor makes for the id and puts in the first layer; place and the setters move it, updateVisible shows it. Was unk_04.
     Trigger* trigger;  // EVIDENCE: the constructor's trigger; updateVisible shows the model as its markerVisible says. Was unk_08.
 
-    // REVISIT: c is the matrix place() puts the model at; int keeps the name the main module's
-    // src/collision/challenge_finish_box_part.cpp calls.
-    TriggerMarker(Trigger* trigger_, int unused, int placeMatrix, NameId<GraphicsNames> id);
+    // NOTE: triggerName is the box trigger's name (unused here); placeMatrix the matrix place() puts the model at.
+    //   Both were int (the symbol _ZN13TriggerMarkerC2EP7Triggerii6NameIdI13GraphicsNamesE).
+    TriggerMarker(Trigger* trigger_, const char* triggerName, const MtxFx43* placeMatrix, NameId<GraphicsNames> id);
     virtual ~TriggerMarker();
     void place(const MtxFx43* matrix);
     u8 updateVisible();
@@ -64,11 +61,11 @@ static inline void normalizeVec(VecFx32* v) { // Was Unk_ov002_0210f624_normaliz
     }
 }
 
-TriggerMarker::TriggerMarker(Trigger* trigger_, int unused, int placeMatrix, NameId<GraphicsNames> id) {
+TriggerMarker::TriggerMarker(Trigger* trigger_, const char* triggerName, const MtxFx43* placeMatrix, NameId<GraphicsNames> id) {
     trigger = trigger_;
     model = new (visual3dPool) Visual3d();
     _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(model, id);
-    place((const MtxFx43*)placeMatrix);
+    place(placeMatrix);
     application->getLayer(0)->addVisual(model);
 }
 

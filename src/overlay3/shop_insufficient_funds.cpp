@@ -38,23 +38,9 @@ struct ShopBlockListScreen {
     void updateBlockModel();
 };
 
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-extern BackgroundFader* backgroundFader;
-
-TextNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-
-// menuState's functions (overlay 3, ARM)
-s32 menuStateGetEnvironment(MenuState* self);
-
-// backgroundFader's functions (overlay 3, ARM)
-void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
-}
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
 
 // ---- the unit ----
 

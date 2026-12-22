@@ -33,11 +33,8 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// ShopBlockListScreen::setModelName (src/menus/shop_block_list_screen.h has it inline, the key by value; the ROM calls the main module's
-// copy). REVISIT: the car passes its own handles without a copy, which the by-value declaration cannot give; declared
-// by its mangled name with the key by reference, as src/overlay2/ov002_trigger_marker.cpp does.
-extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
-    Visual3d* v, const NameId<GraphicsNames>& key);
+// ShopBlockListScreen::setModelName, by its mangled name (src/menus/set_model_name.h says why).
+#include "menus/set_model_name.h"
 #define setModel _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE
 
 struct PlayerNameText : ParticleSystem {
@@ -114,16 +111,19 @@ static inline FxVec3& posOf(VisualParticle* self) {
 
 // The particle emitters of the previous object (0x0210a6e8..0x0210bdfc); only their counted base is known here.
 struct SprayEmitter : virtual RefCounted {};
-struct FineSmokeEmitter : virtual RefCounted {};
+// FineSmokeEmitter (src/overlay2/ov002_fine_smoke_emitter.cpp): 0x6c bytes, its virtual base RefCounted at 0x64.
+struct FineSmokeEmitter : virtual RefCounted {
+    u8 unk_04[0x64 - 4];
+    FineSmokeEmitter();
+    virtual ~FineSmokeEmitter();
+};
+typedef char FineSmokeEmitterSizeCheck[sizeof(FineSmokeEmitter) == 0x6c ? 1 : -1];
 
 extern "C" {
 void sprayEmitterReset(SprayEmitter* self);
 void fineSmokeEmitterReset(FineSmokeEmitter* self);
 void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on);
 VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
-// REVISIT: the emitter's constructor (src/overlay2/ov002_fine_smoke_emitter.cpp) by its symbol name, called on raw memory as the
-// ROM does; the class here is only a view of it.
-FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
 }
 
 // REVISIT: counted pointers written as non-template classes: their copies (the constructors 0x0210e4dc..0x0210e4f4,
@@ -616,11 +616,7 @@ PlayerCar::PlayerCar(int player_, int name, int variant)
     graphics->keepModel(shadowKey, 1);
 
     for (int i = 0; i < 4; i++) {
-        FineSmokeEmitter* smoke = (FineSmokeEmitter*)::operator new(0x6c);
-        if (smoke != 0) {
-            smoke = _ZN16FineSmokeEmitterC1Ev(smoke);
-        }
-        fineSmokes[i] = smoke;
+        fineSmokes[i] = new FineSmokeEmitter();
         fineSmokeVisuals[i] = fineSmokeEmitterCreateVisual(fineSmokes[i]);
         layer->addVisual(fineSmokeVisuals[i]);
     }

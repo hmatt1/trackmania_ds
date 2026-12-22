@@ -18,19 +18,12 @@
 
 struct UiSpriteTable;
 struct EditorUi;
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
 extern EditorUi* editorUi;
 void editorUiBlinkMeter(EditorUi* self, int frames);
-
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----

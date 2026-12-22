@@ -97,6 +97,7 @@ struct RaceHudView {
 
 struct PadInput;
 
+#include "menus/save_screen_show_result.h"
 extern "C" {
 extern Input* inputDevice;
 extern PlayerManagerView* playerManager;
@@ -111,7 +112,6 @@ extern void* trackScene;
 extern void* particleManager;
 extern PlayerCarList* playerCarList;
 
-void saveScreenShowResult(s32 error, int b, int c, int d);
 void audioManagerUpdate(AudioManager* p);
 void padInputUpdate(PadInput* self);
 s32 cameraManagerGetMainKind(void* self);

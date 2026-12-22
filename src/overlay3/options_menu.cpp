@@ -47,16 +47,11 @@ struct OptionsMenuScreen : FrontEndMenuScreen {
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
+#include "menus/ui_sprite_table.h"
+#include "menus/save_screen.h"
+#include "delete_data_screen.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
 void audioManagerPlayMusic(AudioManager* self, s32 track, fx32 fadeSeconds);
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-void saveScreenStart(int a, int b, int c, int d);
-
-// REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd (its 0xf0,
-// 0xf4) and clears its 0xec.
-void deleteDataScreenSetTarget(s32 a, u8 b);
 }
 
 // ---- the unit ----

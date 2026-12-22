@@ -41,16 +41,9 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-extern BackgroundFader* backgroundFader;
-
 const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 void audioManagerUpdate(AudioManager* p);
 void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
-
-// backgroundFader's functions (overlay 3, ARM)
-void updateBackgroundFades(BackgroundFader* self);
-void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // REVISIT: as in src/menus/shop_block_list_screen.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the

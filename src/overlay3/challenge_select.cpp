@@ -37,21 +37,13 @@
 
 struct UiSpriteTable;
 struct MenuState;
+#include "menu_state.h"
+#include "message_screen.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
+#include "challenge_select.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
-MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-void copyString(char* dst, const char* src);
-
 // the progression tables' (src/io/progression.cpp)
 void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment);
@@ -62,36 +54,6 @@ void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bro
 const char* getEnvironmentShortNameOf(s32 environment);
 const char* raceSetupGetDifficultyNameOf(RaceSetup* self, s32 difficulty);
 const char* raceSetupGetMedalName(RaceSetup* self, s32 medal);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetTrack(MenuState* self, s32 track);
-s32 menuStateGetDifficulty(MenuState* self);
-void menuStateSetDifficulty(MenuState* self, int difficulty);
-s32 menuStateGetEnvironment(MenuState* self);
-void menuStateSetEnvironment(MenuState* self, s32 environment);
-s32 menuStateGetRaceMode(MenuState* self);
-void menuStateSetRaceMode(MenuState* self, s32 raceMode);
-BOOL menuStateGetMainMenuItem(MenuState* self);
-void menuStateSetMainMenuItem(MenuState* self, int mainMenuItem);
-
-// the message box (overlay 3, Thumb)
-void messageScreenSetLine2(const char* text);
-void messageScreenSetLine2ByName(const char* name);
-void messageScreenShowLine2(int showLine2);
-void messageScreenSetLine1(const char* text);
-void messageScreenShowLine1(int showLine1);
-void messageScreenSetTextByName(const char* name);
-void messageScreenShowText(u8 showText);
-void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int showTitle);
-
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
-
-// this file's, with C names (the hot seat challenge screen, src/overlay3/multiplayer_challenge_select.cpp, and the statistics pages,
-// src/overlay3/statistics_pages.cpp, call them)
-s32 getChallengeCount(s32 mode, s32 diff);
-void getChallengeName(char* buf, int size, s32 mode, s32 diff, int challenge, s32 env);
 }
 
 // ---- the unit ----

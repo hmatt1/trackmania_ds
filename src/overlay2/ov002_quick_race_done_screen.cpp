@@ -22,13 +22,12 @@
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
+#include "menus/ui_factory.h"
 extern "C" {
 extern CarAudio* carAudio;
 extern RaceTrack* raceTrack;
 void raceSetupShuffleTracks(RaceSetup* self);
 void carAudioReset(CarAudio* self);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
 }
 
 // ---- the unit ----

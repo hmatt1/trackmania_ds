@@ -19,7 +19,6 @@
 
 extern "C" BOOL NNS_G2dGetUnpackedBGCharacterData(void* file, CharacterDataView** data);
 extern "C" BOOL NNS_G2dGetUnpackedCharacterPosInfo(void* file, void** info);
-extern "C" const char* textTableGetLanguageCode(TextTable* self);
 
 // The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>

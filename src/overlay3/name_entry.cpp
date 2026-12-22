@@ -35,40 +35,18 @@ struct UiSpriteTable;
 
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_ov003_0211c938_Profile (a view) here.
 
+#include "message_screen.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
+#include "menus/string_helpers.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
 extern SoundEffectNames* soundEffectNames;
 
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-MenuNode* makeBButton(UiSpriteTable* self, int kind);
-OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
-void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
-char keyboardGetChar(OnScreenKeyboard* self, s32 key);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-int compareStrings(const char* a, const char* b);
 int findCheat(Progression* self, const char* code);
 void setCheat(Progression* self, int cheat);
 void profileSetName(Profile* self, const char* name);
 void profileSetInUse(Profile* self, u8 inUse);
-
-// the message screen's setters (src/overlay3/message_screen.cpp)
-void messageScreenSetNext(s32 next, u8 flag);
-void messageScreenShowTitle(u8 showTitle);
-void messageScreenSetTitleByName(const char* name);
-void messageScreenSetTitle(const char* text);
-void messageScreenShowText(u8 showText);
-void messageScreenSetText(const char* text);
-void messageScreenShowLine1(u8 showLine1);
-void messageScreenSetLine1ByName(const char* name);
-void messageScreenSetLine1(const char* text);
-void messageScreenShowLine2(u8 showLine2);
-void messageScreenSetLine2ByName(const char* name);
-void messageScreenSetLine2(const char* text);
-void messageScreenSetTextCentered(u8 textCentered);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/menus/file_name_entry_screen.cpp.

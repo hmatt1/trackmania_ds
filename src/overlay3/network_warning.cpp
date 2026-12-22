@@ -23,15 +23,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-}
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
 
 // ---- the unit ----
 

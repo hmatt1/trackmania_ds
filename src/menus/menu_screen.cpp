@@ -66,6 +66,10 @@ struct MenuItemNodes;  // the second vector's element (src/menus/menu_screen.h)
 
 #include "ov002_car_audio.h"
 
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
+#include "menus/save_screen.h"
 extern "C" {
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
@@ -74,23 +78,9 @@ extern Application* application;
 void carAudioFadeOut(CarAudio* self, s32 id);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
 void audioManagerUpdate(AudioManager* p);
-void saveScreenStart(s32 a, s32 b, s32 c, s32 d);
 
 struct UiSpriteTable;
-extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedText(UiSpriteTable* self, const char* text_);
-MenuNode* makeDownButton(UiSpriteTable* self, int kind);
-MenuNode* makeUpButton(UiSpriteTable* self, int kind);
-MenuNode* makeBButton(UiSpriteTable* self, int kind);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 void cyclePalette(MenuScreen* self);
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----

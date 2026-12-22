@@ -41,27 +41,14 @@ struct ShopBlockListScreen {
     void updateBlockModel();
 };
 
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-extern BackgroundFader* backgroundFader;
-
-TextNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-
 // progression's records by number: a track, a block of an environment, a skin
 TrackShopEntry* getTrackShopEntry(Progression* self, s32 trackIndex);
 BlockShopEntry* getBlockShopEntry(Progression* self, s32 env, s32 i);
 SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex);
-
-// menuState's functions (overlay 3, ARM)
-s32 menuStateGetEnvironment(MenuState* self);
-
-// backgroundFader's functions (overlay 3, ARM)
-void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----

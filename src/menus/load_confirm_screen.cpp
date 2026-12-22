@@ -16,11 +16,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct EditorUi;
+#include "menus/ui_factory.h"
 extern "C" {
 extern EditorUi* editorUi;
 void editorUiBlinkMeter(EditorUi* self, int frames);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
 }
 
 // ---- the unit ----

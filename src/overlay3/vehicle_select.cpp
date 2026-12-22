@@ -33,31 +33,15 @@
 
 struct UiSpriteTable;
 
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern BackgroundFader* backgroundFader;
-
 void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
 s32 profileGetCarSkin(Profile* self, u32 environment);
 u8 isSkinLocked(Progression* self, s32 car, s32 skin);
-TextNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-
-// backgroundFader's functions (overlay 3, ARM)
-void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----

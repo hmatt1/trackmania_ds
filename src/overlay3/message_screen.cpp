@@ -26,18 +26,9 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedText(UiSpriteTable* self, const char* text_);
-MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
-MenuNode* makeAButton(UiSpriteTable* self, int kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-}
+#include "menus/ui_sprite_table.h"
+#include "menus/choice_node.h"
+#include "menus/ui_factory.h"
 
 // ---- the unit ----
 

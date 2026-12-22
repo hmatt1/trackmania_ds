@@ -29,17 +29,11 @@
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_ov003_02106e70_Profile (a view) here.
 
 struct UiSpriteTable;
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
 extern SoundEffectNames* soundEffectNames;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----

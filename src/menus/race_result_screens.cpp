@@ -52,9 +52,10 @@ struct TrackEditorView {
 
 // CameraController (src/race/camera_controller.h) in place of a view; CameraController was Unk_027e0bac_Part (a view) here.
 
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
 extern RaceTrack* raceTrack;
-extern UiFactory* uiFactory;
 extern CameraManager* cameraManager;
 
 u32 isPlatformModeOpen(Progression* self);
@@ -63,18 +64,10 @@ CameraController* cameraManagerGetCamera(CameraManager* self, int kind);
 
 void updateRace(RaceTrack* self, int frames);
 
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 u32 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment, u32 medal, u32 players);
 void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, s32 mode, s32 difficulty, s32 challenge);
 void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge);
 
-Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-// REVISIT: as in src/hud/network_panel.cpp (src/menus/ui_nodes.h, PtrFrom); its real form is not known.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
 extern RecordingManager* recordingManager;
 extern u8 recordingEnabled;
 extern CarAudio* carAudio;

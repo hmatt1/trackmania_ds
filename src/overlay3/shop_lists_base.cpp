@@ -28,25 +28,14 @@
 
 struct UiSpriteTable;
 struct MenuState;
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-
 // progression's records by number: a track, a block of an environment, a skin
 TrackShopEntry* getTrackShopEntry(Progression* self, s32 trackIndex);
 BlockShopEntry* getBlockShopEntry(Progression* self, s32 env, s32 i);
 SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex);
-
-// menuState's functions (overlay 3, ARM)
-s32 menuStateGetEnvironment(MenuState* self);
 }
 
 // Screen 0x79 (the object 0x02119694, ARM).

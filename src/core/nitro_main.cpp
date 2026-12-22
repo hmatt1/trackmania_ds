@@ -62,7 +62,7 @@ struct UiFactory {
     u8 unk_00[0x30];
     UiFactory();
 };
-extern UiFactory* uiFactory;
+#include "menus/ui_factory.h"
 
 struct SoundSystem {
     virtual ~SoundSystem();

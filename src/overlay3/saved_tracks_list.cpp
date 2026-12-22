@@ -29,24 +29,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
-UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-int compareStrings(const char* a, const char* b);
-
-// Non-virtual functions of FrontEndMenuScreen (src/overlay3/front_end_menu_screen.cpp, which declares them the same way). What
-// vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onOtherResult's clearItems, updateScrollArrows).
-// REVISIT: C names; their real names (and whether they are members) are not known.
-void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);
-void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* self);
-void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* self);
-
 // The two orders (0x0211ed3c: the names; 0x0211ec74: the saved dates, newest first). They take the items by value,
 // as SavedTrackScreen's. REVISIT: C names, as their real names are not known.
 // EVIDENCE: the two orders of makeItems: TrackInfo's year..second, newest first, and compareStrings of the names,

@@ -32,28 +32,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
 extern "C" {
-extern BackgroundFader* backgroundFader;
-
-// the cross-fader's (overlay 3, ARM)
-void updateBackgroundFades(BackgroundFader* self);
-void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);
-void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
-
 // the music (src/sound/audio_manager.cpp): plays a track, fading over the time given.
 void audioManagerPlayMusic(AudioManager* p, s32 track, fx32 fadeSeconds);
 void audioManagerUpdate(AudioManager* p);
 
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-
 void makeLinkIcon(FrontEndScreen* self);
-void frontEndCyclePalette(FrontEndScreen* self);
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----
@@ -329,7 +315,7 @@ void FrontEndScreen::cycleTopBackground() {
 // The three counts (bronze, silver, gold) after the sprites 0x85, 0x86 and 0x87 at pos.
 // REVISIT: a non-virtual function of FrontEndScreen (self is not read); its real form is not known. The casts
 // stand for whatever kept the second and third counts' x + 43 - width apart from the - 2 (written out, mwcc folds the
-// two constants; the ROM loads 0x2b000 and 0x2000 apart). The screens that declare it point here.
+// two constants; the ROM loads 0x2b000 and 0x2000 apart). src/overlay3/front_end_screen.h declares it.
 // EVIDENCE: drawMedalCounts: the callers (challenge, difficulty, environment, statistics and profile screens) pass
 //   the profile record's getMedalCount(2..0, mode) (its medal counts, unk_5C), each drawn as "%d" after one of the
 //   sprites 0x85..0x87. Was func_ov003_02111978.
@@ -357,8 +343,8 @@ void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silve
 
 // Every fourth call steps the cycle (paletteStep, 0..15) and writes three of its colours to the sub screen's OBJ palette
 // (as the main module's cyclePalette, which can also choose the main screen's).
-// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. The screens that
-// declare it point here.
+// REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
+// src/overlay3/front_end_screen.h declares it.
 // EVIDENCE: the overlay's copy of cyclePalette (src/menus/menu_screen.cpp) on the sub screen's OBJ palette; the front-end
 //   screens call it each frame. Was func_ov003_02111908.
 void frontEndCyclePalette(FrontEndScreen* self) {

@@ -21,15 +21,8 @@
 
 struct UiSpriteTable;
 struct MenuState;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-
-// menuState's functions (overlay 3, ARM)
-void menuStateSetTrack(MenuState* self, s32 track);
-}
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
 
 // ---- the unit ----
 

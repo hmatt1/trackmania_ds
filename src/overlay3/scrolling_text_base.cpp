@@ -32,17 +32,8 @@
 
 struct UiSpriteTable;
 
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern BackgroundFader* backgroundFader;
-
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-
-// backgroundFader's functions (overlay 3, ARM)
-void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
-}
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
 
 // ---- the unit ----
 

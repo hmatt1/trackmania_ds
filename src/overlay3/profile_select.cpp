@@ -35,36 +35,16 @@ struct ProfileSlotMenuScreen {
 };
 
 struct UiSpriteTable;
+#include "message_screen.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/save_screen.h"
+#include "menus/on_screen_keyboard.h"
+#include "name_entry.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-void saveScreenStart(int a, int b, int c, int d);
-void keyboardFilterText(char* text);
-
 // the profile record's (the save tables' first object of a profile, src/io/profile.cpp)
 void profileSetInUse(Profile* self, u8 inUse);
 void profileSetLanguage(Profile* self, s32 language);
-
-// the name entry's (src/overlay3/name_entry.cpp)
-u8 nameEntryScreenWasCancelled();
-void nameEntryScreenSetName(const char* name);
-
-// the message screen's setters (src/overlay3/message_screen.cpp)
-void messageScreenShowTitle(u8 showTitle);
-void messageScreenSetTitleByName(const char* name);
-void messageScreenShowText(u8 showText);
-void messageScreenShowLine1(u8 showLine1);
-void messageScreenSetLine1ByName(const char* name);
-void messageScreenShowLine2(u8 showLine2);
-void messageScreenSetLine2ByName(const char* name);
-
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
-void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
 // ---- the unit ----

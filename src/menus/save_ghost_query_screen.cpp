@@ -15,14 +15,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" {
-BOOL yesNoQueryAnsweredYes();
-void yesNoQuerySetTitle(const char* text);
-void yesNoQueryShowTitle(int showTitle);
-void yesNoQuerySetMessage(const char* text);
-void yesNoQueryShowMessage(int showMessage);
-void yesNoQuerySetEditorBackground(int editorBackground);
-}
+#include "menus/yes_no_query_screen.h"
 
 // ---- the unit ----
 

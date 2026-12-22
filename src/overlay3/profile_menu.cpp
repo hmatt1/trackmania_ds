@@ -24,15 +24,9 @@
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_ov003_02100bfc_Profile (a view) here.
 
 struct UiSpriteTable;
-extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-void saveScreenStart(int a, int b, int c, int d);
-
-// overlay 3 (Thumb)
-void nameEntryScreenSetName(char* name);
-}
+#include "menus/ui_sprite_table.h"
+#include "menus/save_screen.h"
+#include "name_entry.h"
 
 // ---- the unit ----
 

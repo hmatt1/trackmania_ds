@@ -27,26 +27,14 @@
 struct UiSpriteTable;
 struct MenuState;
 
+#include "menu_state.h"
+#include "menus/ui_sprite_table.h"
+#include "menus/ui_factory.h"
+#include "menus/choice_node.h"
+#include "menus/on_screen_keyboard.h"
 extern "C" {
-extern UiSpriteTable* uiSpriteTable;
-extern MenuState* menuState;
-
 void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
 u32 profileGetCarSkins(Profile* self);
-void keyboardFilterText(char* text);
-MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
-                            fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
-Ptr<MenuNode> toNodePtr(MenuNode* text);
-
-void frontEndCyclePalette(FrontEndScreen* self);
-void menuStateSetRaceMode(MenuState* self, s32 raceMode);
-
 
 // ---- stand-in for string pool order (matches ROM at 0x02124c4c) ----
 // The compiler's size-based sort with unstable heapsort doesn't produce the ROM's
