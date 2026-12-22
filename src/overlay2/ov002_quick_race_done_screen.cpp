@@ -39,8 +39,10 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 //   "NoButtonText" (to the main menu, 5); QuickRaceResultScreen's "NextRaceButton" leads here (82 = 0x52) when
 //   no track is left. Was Unk_ov002_02101cb0.
 struct QuickRaceDoneScreen : MenuScreen {
-    // REVISIT: 0xb4..0x1b4 is not touched by this file's code; src/menus/yes_no_query_screen.cpp's class has a 0x100-byte text
-    // there, which may be the same thing in another class.
+    // NOTE: an unused 0x100-byte block (likely left from a copied screen layout), kept as padding: this file's code never
+    //   touches 0xb4..0x1b4, and the class is 0x1b8 bytes (src/core/state_machine_states.cpp allocates that). It is not
+    //   YesNoQueryScreen's text (src/menus/yes_no_query_screen.cpp): that class has a flag at 0xb4 and its 0x100-byte
+    //   title at 0xb5, where this block starts at 0xb4 and frontEndBackgrounds follows at 0x1b4.
     u8 unk_B4[0x1b4 - 0xb4];
     u8 frontEndBackgrounds;  // the front end's backgrounds (vf19..vf22) instead of the pause screen's.
                              //   EVIDENCE: the four background slots test it. Was unk_1B4.

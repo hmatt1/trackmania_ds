@@ -389,7 +389,9 @@ struct ChoiceEntry {
 //   the one shown, a label and a value text, two arrows. Was Unk_0208f1e8.
 struct ChoiceNode : MenuNode {
     std::vector<ChoiceEntry> choices;  // EVIDENCE: addChoice/addChoiceByName. Was unk_94.
-    u32 choice;  // EVIDENCE: the index shown (setChoice; left/right wrap). Was unk_A0.
+    // EVIDENCE: the index shown (setChoice; left/right wrap). Was unk_A0. Signed: HotSeatPlayersScreen's
+    //   i < choice + 2 is a signed compare (bge) in the ROM; no other use changes with it.
+    s32 choice;
     Ptr<TextNode> label;  // EVIDENCE: the first text node (setLabelByName). Was unk_A4.
     Ptr<TextNode> valueText;  // EVIDENCE: the text node show() writes the choice to. Was unk_A8.
     Ptr<MenuNode> leftArrow;  // EVIDENCE: the button of id 1008 (UI sprite 19). Was unk_AC.

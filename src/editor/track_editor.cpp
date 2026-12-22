@@ -170,8 +170,9 @@ struct RoadPainter {
     u8 changed;  // See src/overlay2/ov002_road_painter.cpp. Was unk_01.
     u8 family;  // See src/overlay2/ov002_road_painter.cpp. Was unk_02.
     u8 unk_03[0x21];
-    u32 prevUndo;  // Was unk_24. the undo entry for prevPiece; roadPainterPaint rotates prevPiece and copies its rotation into prevUndo->rot, then clears both. REVISIT: no writer found for either field; nothing sets them non-null in src/.
-    u32 prevPiece;  // Was unk_28. the piece waiting for a rotation fix; roadPainterPaint rotates it when the next step is along z, then clears it. REVISIT: no writer found; nothing sets it non-null in src/.
+    // NOTE: no writer of either in the ROM (only zeros; see src/overlay2/ov002_road_painter.cpp).
+    u32 prevUndo;  // Was unk_24. See src/overlay2/ov002_road_painter.cpp (RoadPainter::prevUndo).
+    u32 prevPiece;  // Was unk_28. See src/overlay2/ov002_road_painter.cpp (RoadPainter::prevPiece).
 
     RoadPainter();
     ~RoadPainter() {
@@ -212,15 +213,9 @@ struct PuzzleTestDrive : EditorTestDriveView {
     PuzzleTestDrive();
 };
 
-// What StateMachine::getState returns for states 0x6b and 0x6c; only what this file reads.
-// NOTE: the class is answered: QuitSaveQueryScreen (src/menus/quit_save_query_screen.cpp) for 0x6b, QuitQueryScreen
-// (src/menus/quit_query_screen.cpp) for 0x6c, both MenuScreens with answer at 0xb4.
-// REVISIT: read through a cast because neither class is in a header (one shared header could replace this view).
-// EVIDENCE: a view of QuitSaveQueryScreen / QuitQueryScreen (states 0x6b, 0x6c; answer at 0xb4). Was Unk_0209d25c_Dlg.
-struct QuitQueryView : GameState {
-    u8 unk_10[0xb4 - 0x10];
-    s32 answer;  // EVIDENCE: QuitSaveQueryScreen / QuitQueryScreen's answer. Was unk_B4.
-};
+// What StateMachine::getState returns for states 0x6b and 0x6c: QuitSaveQueryScreen and QuitQueryScreen. Was
+// Unk_0209d25c_Dlg, then QuitQueryView (a view).
+#include "menus/quit_query_screens.h"
 
 // gridOverlay's object is EditorGridOverlay (unk_020d1ff8.h).
 
@@ -853,7 +848,7 @@ void TrackEditor::enter(int prevState) {
     }
     if (prevState == 0x6b) {
         EditorUi* ui = editorUi;
-        switch (((QuitQueryView*)stateMachine->getState(0x6b))->answer) {
+        switch (((QuitSaveQueryScreen*)stateMachine->getState(0x6b))->answer) {
         case 0:
             quitAfterSave = 1;
             next(0x71, 1, 1);
@@ -870,7 +865,7 @@ void TrackEditor::enter(int prevState) {
     }
     if (prevState == 0x6c) {
         EditorUi* ui = editorUi;
-        switch (((QuitQueryView*)stateMachine->getState(0x6c))->answer) {
+        switch (((QuitQueryScreen*)stateMachine->getState(0x6c))->answer) {
         case 1:
             next(5, 1, 1);
             return;

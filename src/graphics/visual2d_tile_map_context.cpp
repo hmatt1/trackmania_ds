@@ -4,16 +4,12 @@
 // Visual2dTileMapContext (src/graphics/visual2d_tile_map_context.h), the 2D map context of a layer element of type 3, and its pool mapContextPool
 // ("dsVisual2dTileMapContext"). The functions come in the reverse of their order here, then the copies of the tables'
 // release (0x02080c4c, 0x02080ca0).
-// REVISIT: src/graphics/graphics_manager.h has a view of Visual2dTileMapContext (what the graphics manager uses); this file renames it with a
-// #define while including the header.
 #include <nitro.h>
 #include <string.h>
 #include <vector>
 #include <new>
 
-#define Visual2dTileMapContext Visual2dTileMapContextView
 #include "graphics_manager.h"
-#undef Visual2dTileMapContext
 #include "resource_table_impl.h"
 #include "visual2d_tile_map_context.h"
 
@@ -28,7 +24,7 @@ void updateTileMap(Visual2dTileMapContext* self);
 void placeTiles(Visual2dTileMapContext* self, MapScreenData* scr, int sx, int sy, int dx, int dy, int w, int h);
 void releaseTiles(Visual2dTileMapContext* self, int x, int y, int w, int h);
 BOOL wrapRectOrOffMap(Visual2dTileMapContext* self, MapRect* rect);
-BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt);
+BOOL wrapPosition(Visual2dTileMapContext* self, FxVec2* pt);
 int getUpdateRects(Visual2dTileMapContext* self, MapRect* rects);
 int splitRect(Visual2dTileMapContext* self, MapRect* rects);
 BOOL clampPosition(Visual2dTileMapContext* self);
@@ -218,7 +214,7 @@ void setTileMapColor(Visual2dTileMapContext* self, int colorIndex, u16 color) {
 BOOL clampPosition(Visual2dTileMapContext* self) {
     int n = 0;
     Visual2dMap* map = self->map;
-    MapPoint* mapPos = (MapPoint*)&map->posX;
+    FxVec2* mapPos = &map->position;
     s32 x = mapPos->x;
     s32 y = mapPos->y;
     if (map->wrapX == 2) {
@@ -246,7 +242,7 @@ BOOL clampPosition(Visual2dTileMapContext* self) {
         }
     }
     if (n != 0) {
-        MapPoint* mapPos = (MapPoint*)&map->posX;
+        FxVec2* mapPos = &map->position;
         mapPos->x = x;
         mapPos->y = y;
         if (n == 2) {
@@ -338,9 +334,9 @@ int splitRect(Visual2dTileMapContext* self, MapRect* rects) {
 int getUpdateRects(Visual2dTileMapContext* self, MapRect* rects) {
     Visual2dMap* map = self->map;
     BOOL in = clampPosition(self);
-    // REVISIT: the element's position read through a pointer to it (unk_14/unk_18 are probably one struct)
-    MapPoint* q = (MapPoint*)&map->posX;
-    MapPoint pt(*q);
+    // NOTE: the element's position read through a pointer to it (Visual2dMap::position, one point).
+    FxVec2* q = &map->position;
+    FxVec2 pt(*q);
     MapRect* rect = &rects[1];
     if (in) {
         wrapPosition(self, &pt);
@@ -366,7 +362,7 @@ int getUpdateRects(Visual2dTileMapContext* self, MapRect* rects) {
 
 // EVIDENCE: for an axis in mode 1 wraps the position into the map (modulo its size); TRUE when it did.
 //   Was func_0207f99c.
-BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
+BOOL wrapPosition(Visual2dTileMapContext* self, FxVec2* pt) {
     Visual2dMap* map = self->map;
     s32 w = self->width;
     s32 height = self->height;
@@ -589,8 +585,8 @@ void updateTileMap(Visual2dTileMapContext* self) {
             showTileMap(self);
             dirty = TRUE;
         }
-        MapPoint* mapPos = (MapPoint*)&self->map->posX;
-        MapPoint pos(*mapPos);
+        FxVec2* mapPos = &self->map->position;
+        FxVec2 pos(*mapPos);
         BOOL moved;
         if (pos.x >> 12 != self->lastX >> 12) {
             moved = TRUE;
@@ -629,8 +625,8 @@ void updateTileMap(Visual2dTileMapContext* self) {
                                     ? 0
                                     : 1;
                 }
-                MapPoint* mapPos = (MapPoint*)&map->posX;
-                MapPoint pt(*mapPos);
+                FxVec2* mapPos = &map->position;
+                FxVec2 pt(*mapPos);
                 wrapPosition(self, &pt);
                 s32 x = pt.x;
                 s32 y = pt.y;
@@ -658,7 +654,7 @@ void flushTileMap(Visual2dTileMapContext* self) {
     Visual2dMap* map = self->map;
     GraphicsManager* gm = graphicsManagerObject;
     if (map->fullScreen) {
-        MapPoint* scroll = (MapPoint*)&map->scrollX;
+        FxVec2* scroll = (FxVec2*)&map->scrollX;
         *self->offsetReg = packBgOffset(scroll->x >> 12, scroll->y >> 12);
     } else {
         *self->offsetReg = self->bgOffset;
@@ -747,7 +743,7 @@ void flushTileMap(Visual2dTileMapContext* self) {
         DC_FlushRange(self->placed, 0x800);
         MI_DmaCopy16(3, self->placed, self->vramScreen, 0x800);
     }
-    MapPoint* pos = (MapPoint*)&map->posX;
+    FxVec2* pos = &map->position;
     self->lastX = pos->x;
     self->lastY = pos->y;
     int bg = map->bgLayer;

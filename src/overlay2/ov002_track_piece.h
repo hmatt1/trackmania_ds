@@ -17,7 +17,7 @@ struct TrimeshPrimitive;
 // EVIDENCE: a piece of a track on the grid: the script's "TrackPiece" entries (id, rotation, grid x/y/z) become
 //   these (trackLoaderLoadTrack); its model is "Tracks/<env>/<name>" from the TrackPieceCatalog, and checkpoint,
 //   start, finish and multilap pieces get an "Arrow*" and an "Arch*" model (trackPieceUpdateMarkers). RaceTrack and
-//   the editor's grid hold them. Was Unk_0210a098.
+//   the editor's grid hold them. Was Unk_020d1ff8_Piece (src/editor/editor_grid_overlay.cpp's view), Unk_0210a098.
 struct TrackPiece {
     s32 id;  // EVIDENCE: the piece id: the key of TrackPieceCatalog::getPiece, the "TrackPiece" entry's 1st number. Was unk_00.
     u32 shapeId;  // EVIDENCE: TrackPieceCatalog::getShapeId(id). Was unk_04.

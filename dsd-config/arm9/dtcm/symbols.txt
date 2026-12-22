@@ -41,7 +41,7 @@ loadingAnimFrames kind:bss addr:0x027e0494
 loadingAnimDest kind:bss addr:0x027e0498
 data_027e049c kind:bss(size=0x1) addr:0x027e049c
 graphicsManagerObject kind:bss addr:0x027e04a0
-@15169 kind:bss addr:0x027e04a4
+@15143 kind:bss addr:0x027e04a4
 linePaletteTransfers kind:bss addr:0x027e04b0
 padTouchInput kind:bss addr:0x027e0504
 soundSystemObject kind:bss addr:0x027e0508
@@ -57,7 +57,7 @@ affineCountSub kind:bss addr:0x027e08a8
 affineCountMain kind:bss addr:0x027e08ac
 objCharShift kind:bss addr:0x027e08b0
 vramTransfers kind:bss addr:0x027e08b8
-@14537 kind:bss addr:0x027e08c4
+@14532 kind:bss addr:0x027e08c4
 NNS_G3dFuncAnmVisNsBvaDefault kind:bss addr:0x027e08d0
 NNS_G3dFuncAnmMatNsBtpDefault kind:bss addr:0x027e08d4
 NNS_G3dGlb kind:bss addr:0x027e08d8

@@ -59,7 +59,6 @@ void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
 void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 void audioManagerUnloadSounds(AudioManager* self);
 void audioManagerLoadMenuSounds(AudioManager* self);
-// REVISIT: src/sound/audio_manager.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
 void func_0203d938(AudioManager* self);
 void raceSetupReset(RaceSetup* self);
 }

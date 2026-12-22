@@ -23,25 +23,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 
 // ---- the unit ----
 
-// EVIDENCE: the track editor's quit query (state 0x6b, "ExitConfirm" with "YesButtonText" / "NoButtonText"):
-//   TrackEditor::quit comes here when the track is modified; answer 0 saves then quits (0x71, then state 5),
-//   1 quits (state 5), 2 (B) goes back to the editor (src/editor/track_editor.cpp).
-//   Was Unk_020c59d4.
-struct QuitSaveQueryScreen : MenuScreen {
-    s32 answer;  // EVIDENCE: the item chosen (onItemChosen), 2 for B (onBack); TrackEditor reads it. Was unk_B4.
-
-    QuitSaveQueryScreen();
-    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
-    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
-    virtual ~QuitSaveQueryScreen() {}
-    virtual void enter(int prevState);
-    virtual void update(int frames);
-    virtual BOOL onItemChosen(u32 itemIndex);
-    virtual BOOL onBack();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
-    virtual const char* topScreenCells();
-    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
-};
+#include "menus/quit_query_screens.h"
 
 // REVISIT: the string comes from an inline function: the ROM has it in a pool of its own (aligned, after the vtable),
 // as an inline function's strings are, not in the file's pool. TrackCheckScreen's object (before 0x020c4f64) has the

@@ -84,10 +84,7 @@ struct PlayerManagerView {
 
 // CameraTarget (src/race/camera_controller.h) in place of a view; CameraTarget was Unk_01fffa74_Target (a view) here.
 
-struct RetriesPanel {
-    u8 unk_00[0x30];
-    void setRetries(s32 retries_);
-};
+#include "hud/retries_panel.h"
 
 // The HUD (src/overlay2/ov002_race_hud.h's RaceHud); retriesPanel is an RetriesPanel.
 // EVIDENCE: a view of RaceHud (raceHud; retriesPanel at 0x264). Was Unk_01fffa74_Hud.

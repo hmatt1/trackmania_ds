@@ -95,11 +95,8 @@ struct StaticCamera : CameraController {
 
 // RaceSetup (src/race/race_setup.h) in place of a view; RaceSetup was Unk_027e0bac_020ffc58 (a view) here.
 
-// EVIDENCE: a view of LocalPlayer (physics at 0xb4). Was Unk_027e0bac_Player.
-struct LocalPlayerView {
-    u8 unk_00[0xB4];
-    CarPhysics* physics;  // See src/overlay2/ov002_local_player.cpp (LocalPlayer). Was unk_B4.
-};
+// LocalPlayer (physics at 0xb4). Was Unk_027e0bac_Player, then LocalPlayerView (a view).
+#include "ov002_local_player.h"
 
 extern "C" {
 extern fx32 frameTime;
@@ -337,7 +334,7 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
     }
     if (cameraSwitchCycle[prev] == 0) {
         CameraController** cams = &self->cameras[0];
-        CarPhysics* car = ((LocalPlayerView*)playerManagerGetLocalPlayer(playerManager))->physics;
+        CarPhysics* car = ((LocalPlayer*)playerManagerGetLocalPlayer(playerManager))->physics;
         car->setMatrix(cams[0]->getMatrix(), FALSE);
     }
 

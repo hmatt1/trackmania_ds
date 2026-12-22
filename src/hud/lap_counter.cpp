@@ -127,7 +127,7 @@ void LapCounter::reset() {
     setLapCount(lapCount);
 }
 
-void LapCounter::update() {
+void LapCounter::update(s32 frames) {
     if (created) {
         s32 n = lapCount;
         s32 shownLap = n - raceTrack->state->lapsLeft + 1;

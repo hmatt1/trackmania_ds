@@ -323,9 +323,11 @@ extern "C" void audioManagerFadeOut(AudioManagerImpl* self, VolumeFade* fade, fx
     }
 }
 
-extern "C" void func_0203d938() {}
-extern "C" void func_0203d934() {}
-extern "C" void func_0203d930() {}
+// NOTE: three empty functions; the front end, the race and the editor (src/core/front_end_mode.cpp, in_game_mode.cpp,
+//   editor_mode.cpp) call one each with audioManager in r0.
+extern "C" void func_0203d938(AudioManagerImpl* self) {}
+extern "C" void func_0203d934(AudioManagerImpl* self) {}
+extern "C" void func_0203d930(AudioManagerImpl* self) {}
 
 // EVIDENCE: unloads all, loads "SEQARC_MENU_BASIC" and "SEQARC_MENU". Was func_0203d86c.
 extern "C" void audioManagerLoadMenuSounds(AudioManagerImpl* self) {

@@ -52,35 +52,11 @@ struct Visual2dTileMapContextExtended {
     u8 unk_04[0x2c];
 };
 
-// What Visual2dSprite::getContext makes. src/graphics/visual2d_sprite_context_fast.cpp has the whole class and defines UNK_02084368_FULL.
-// REVISIT: the two declarations of one class; it belongs in a header of its own.
-#ifndef UNK_02084368_FULL
-struct Visual2dSpriteContextFast {
-    Visual2dSpriteContextFast(void* cellsName, void* sprite_);
-    void* getCell();  // the cell (NNSG2dCellData) of the element's cell index
-    void getCellChars(u8** chr, u32* size);
-    void freeVram();
-    void stampCell(const fx32* position, u16* screen_, u8* chars_);
-    void drawSprite();  // ITCM
-    u8 unk_00[0x38];
-    s32 vramOffset;  // See src/graphics/visual2d_sprite_context_fast.cpp (-1: the ITCM frame code does not call freeVram for it). Was unk_38.
-    u8 unk_3C[0x14];
-};
-#else
+// What Visual2dSprite::getContext makes: src/graphics/visual2d_sprite_context_fast.h (the class and getContext).
 struct Visual2dSpriteContextFast;
-#endif
+struct FxVec2;
 extern "C" ObjectPool spriteContextPool;
 #include "visual2d_sprite.h"
-#ifndef UNK_02084368_FULL
-inline Visual2dSpriteContextFast* Visual2dSprite::getContext() {
-    Visual2dSpriteContextFast* context_ = (Visual2dSpriteContextFast*)context;  // the base's context holds what the graphics manager made
-    if (context_ == 0) {
-        context_ = new (spriteContextPool) Visual2dSpriteContextFast(&cellsName, this);
-        context = (VisualContext*)context_;
-    }
-    return context_;
-}
-#endif
 
 // Four fx32 (colours: 0x02049b78 turns one into a GXRgb dividing each by 0x84); the constructor makes each 1.0.
 // EVIDENCE: an RGBA colour in fx32 (1.0 = full): setClearColor, setLight, setFog and Model's material colours turn
@@ -495,13 +471,9 @@ struct Visual3dContext {
     Visual3dContext(NameId<GraphicsNames> id, Visual3d* visual_);
 };
 
-// setMapColor's argument and what it makes (0xe0 bytes from the pool mapContextPool; the constructor is ARM code at
-// 0x02080778).
+// setMapColor's argument and what it makes: src/graphics/visual2d_tile_map_context.h.
 struct Visual2dMap;
-struct Visual2dTileMapContext {
-    u8 unk_00[0xe0];
-    Visual2dTileMapContext(void* unused, Visual2dMap* map_);
-};
+struct Visual2dTileMapContext;
 // The draw list's elements of type 3 (src/graphics/visual2d_map.h).
 #include "visual2d_map.h"
 // Elements of type 4.
@@ -512,30 +484,19 @@ struct VisualParticleView {
     u8 drawImmediately;
 };
 
-// addSpriteToAffineLayer's first argument: +0x0c made on first use, from +0x38.
+// addSpriteToAffineLayer's first argument: +0x0c made on first use, from +0x38. Its context's class:
+// src/graphics/visual2d_tile_map_context_affine.h (with getContext).
+struct Visual2dTileMapContextAffine;
+extern "C" ObjectPool affineMapContextPool;
 // EVIDENCE: a view of Visual2dMap (src/graphics/visual2d_map.h): the frame code makes a type 3 element's affine context the
 //   same way, from &screenName (+0x38) into context. Was Unk_020486a8_A.
-struct Visual2dTileMapContextAffine {
-    Visual2dTileMapContextAffine(void* screenName, void* map_, int forSprites_);
-    u8 unk_00[0x80];
-};
-extern "C" ObjectPool affineMapContextPool;
 struct Visual2dMapView {
     u8 unk_00[0xc];
     Visual2dTileMapContextAffine* context;  // See src/graphics/visual.h (Visual::context). Was unk_0C.
     u8 unk_10[0x28];
     u8 screenName[1];  // See src/graphics/visual2d_map.h (Visual2dMap::screenName). Was unk_38.
 
-    // EVIDENCE: makes (once) the element's Visual2dTileMapContextAffine (forSprites: 1), as
-    //   Visual2dSprite::getContext. Was getUnk0C.
-    Visual2dTileMapContextAffine* getContext() {
-        Visual2dTileMapContextAffine* context_ = context;
-        if (context_ == 0) {
-            context_ = new (affineMapContextPool) Visual2dTileMapContextAffine(screenName, this, 1);
-            context = context_;
-        }
-        return context_;
-    }
+    Visual2dTileMapContextAffine* getContext();  // src/graphics/visual2d_tile_map_context_affine.h
 };
 
 // The vector code comes in the order the file first needs the vectors' classes: std::vector<u32>'s reallocate_copy
@@ -717,8 +678,9 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     //   only for an affine map layer (the free function is the one that copies the sprite). Was vf59, then addSpriteToMap.
     virtual void addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprite* sprite, u32 pos, u8 id) = 0;
     // EVIDENCE: bitmapBgDrawSprite on the sprite's screen's bitmap BG (bitmapBgs): draws the sprite's cell into the
-    //   bitmap at the position a with palette pal (ScrollingTextScreen's frame). Was vf60.
-    virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal) = 0;
+    //   bitmap at the position pos with palette pal (ScrollingTextScreen's frame). Was vf60. pos is a point:
+    //   ScrollingTextScreen passes the address of an FxVec2 temporary, bitmapBgDrawSprite reads its x and y.
+    virtual void drawSpriteToBitmap(Visual2dSprite* obj, const FxVec2* pos, u32 pal) = 0;
     // EVIDENCE: bitmapBgClear on bitmapBgs[bitmapBgIndex]: clears the bitmap and hides the BG. Was vf61.
     virtual void clearBitmap(int bitmapBgIndex) = 0;
     // EVIDENCE: bitmapBgSetPixel on bitmapBgs[bitmapBgIndex]: the pixel at pos set to a. Was vf62.
@@ -942,7 +904,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void setCanvasScroll(const VecFx32* scroll, const VecFx32* offset);
     virtual void clearCanvas();
     virtual void addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprite* sprite, u32 pos, u8 id);
-    virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal);
+    virtual void drawSpriteToBitmap(Visual2dSprite* obj, const FxVec2* pos, u32 pal);
     virtual void clearBitmap(int bitmapBgIndex);
     virtual void setBitmapPixel(const VecFx32* pos, u32 color, int bitmapBgIndex);
     virtual void setBitmapColor(u32 paletteIndex, u32 color, int bitmapBgIndex);

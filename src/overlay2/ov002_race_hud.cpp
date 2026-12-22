@@ -41,6 +41,7 @@ struct Speedometer {
 
     Speedometer();
     ~Speedometer();
+    void update(s32 frames);
     void setShown(u8 show);
     void reset();
     void destroy();
@@ -58,28 +59,14 @@ struct LapCounter {
     LapCounter();
     ~LapCounter();
     void setLapCount(u32 lapCount_);
+    void update(s32 frames);
     void reset();
     void setShown(u8 show);
     void destroy();
     void create(int mode);
 };
 
-struct HudMessages {
-    u8 shown;
-    u8 created;
-    s32 framesLeft;
-    u8 unk_08;
-    Ptr<TextNode> mainText;
-    Ptr<TextNode> unk_10;
-    Ptr<TextNode> unk_14;
-
-    HudMessages();
-    ~HudMessages();
-    void setShown(u8 show);
-    void reset();
-    void destroy();
-    void create(int mode);
-};
+#include "hud_messages.h"
 
 struct TargetPanel {
     u8 shown;
@@ -136,6 +123,7 @@ struct SplitTimeDisplay {
 
     SplitTimeDisplay();
     ~SplitTimeDisplay();
+    void createSprites(const FxVec2& pos, int screen, int unused, u8 countDown, int resetTime_, u8 unused2);
     void removeSprites();
     void reset();
     void setShown(u8 v);
@@ -151,6 +139,7 @@ struct HotSeatPanel {
 
     HotSeatPanel();
     ~HotSeatPanel();
+    void update(s32 frames);
     void hide();
     void show();
 };
@@ -161,6 +150,7 @@ struct NetworkPanel {
 
     NetworkPanel();
     ~NetworkPanel();
+    void update(s32 frames);
     void hide();
     void show();
 };
@@ -209,16 +199,6 @@ void hudTimerBlink(HudTimer* self, int blinkFrames);
 void hudTimerReset(HudTimer* self);
 void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
 
-// REVISIT: these members take an argument in the ROM (the callers pass it in r1) though dsd's names (and the units
-// that define them) have none: called by their symbol names with the argument.
-void _ZN11Speedometer6updateEv(Speedometer* p, int a);
-void _ZN10LapCounter6updateEv(LapCounter* p, int a);
-void _ZN11HudMessages6updateEv(HudMessages* p, int a);
-void _ZN12RetriesPanel6updateEv(RetriesPanel* p, int a);
-void _ZN12HotSeatPanel6updateEv(HotSeatPanel* p, int a);
-void _ZN12NetworkPanel6updateEv(NetworkPanel* p, int a);
-void _ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihih(SplitTimeDisplay* p, const FxVec2& pos, int a, int b, u8 c, int d,
-                                                     u8 e);
 }
 
 void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
@@ -440,11 +420,11 @@ void raceHudShowSplitGhost(RaceHud* self, u32 sel) {
     RaceTrack* race = raceTrack;
     u32 lap = race->lapCount - race->state->lapsLeft;
     u32 best = 0;
-    if (self->targetGhost < pl->ghostCount && playerManagerGetGhost(pl, self->targetGhost)->recording) {
+    if (self->targetGhost < pl->ghostCount && playerManagerGetGhost(pl, self->targetGhost)->recording.ptr) {
         if (sel == 255) {
             best = playerManagerGetGhost(pl, self->targetGhost)->recording->finishTime;
         } else {
-            best = ((CarRecording*)playerManagerGetGhost(pl, self->targetGhost)->recording)->getCheckpointTime(sel, lap);
+            best = playerManagerGetGhost(pl, self->targetGhost)->recording.ptr->getCheckpointTime(sel, lap);
         }
     }
     s32 cur = self->raceClock.time.seconds;
@@ -615,8 +595,8 @@ static inline void createSplitTimes(RaceHud* self) {  // Was Unk_0212e5c0_placeT
     FxVec2 size;
     SplitTimeDisplay::getSize(&size);
     fx32 x = FX32_CONST(128) - size.x / 2;
-    _ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihih(&self->splitTime, FxVec2(x, FX32_CONST(12)), 0, 18, 0, 0, 1);
-    _ZN16SplitTimeDisplay13createSpritesERK6FxVec2iihih(&self->splitDiff, FxVec2(x, FX32_CONST(31)), 0, 18, 0, 0, 1);
+    self->splitTime.createSprites(FxVec2(x, FX32_CONST(12)), 0, 18, 0, 0, 1);
+    self->splitDiff.createSprites(FxVec2(x, FX32_CONST(31)), 0, 18, 0, 0, 1);
     self->splitTime.setShown(0);
     self->splitDiff.setShown(0);
 }
@@ -882,16 +862,16 @@ void raceHudUpdate(RaceHud* self, int frames) {
         frames = 1;
     }
     if (self->topShown) {
-        _ZN11Speedometer6updateEv(&self->speedometer, frames);
-        _ZN10LapCounter6updateEv(&self->lapCounter, frames);
-        _ZN11HudMessages6updateEv(&self->messages, frames);
+        self->speedometer.update(frames);
+        self->lapCounter.update(frames);
+        self->messages.update(frames);
     }
     self->raceClock.update(frames);
     if (self->targetPanelShown) {
         self->targetPanel.update(frames);
     }
     if (self->retriesShown) {
-        _ZN12RetriesPanel6updateEv(&self->retriesPanel, frames);
+        self->retriesPanel.update(frames);
     }
     if (self->countdownShown) {
         self->countdown.update(frames);
@@ -905,8 +885,8 @@ void raceHudUpdate(RaceHud* self, int frames) {
             self->backing->showSplit = self->splitShown;
         }
     }
-    _ZN12HotSeatPanel6updateEv(&self->hotSeatPanel, frames);
-    _ZN12NetworkPanel6updateEv(&self->networkPanel, frames);
+    self->hotSeatPanel.update(frames);
+    self->networkPanel.update(frames);
     raceHudUpdateNetIcon(self);
     if (self->letterboxOn) {
         raceHudUpdateLetterbox(self);
@@ -1191,7 +1171,7 @@ void raceHudSetupTargets(RaceHud* self) {
 // REVISIT: a helper for the three players' times: `ghostIndex < unk_28` with a constant ghostIndex keeps the ROM's unsigned compare
 // (`cmp; bls`) where `unk_28 > 0` becomes `beq`.
 static inline void ghostFinishTime(PlayerManager* pl, u32 ghostIndex, s32* out) {  // Was Unk_0212e5c0_best.
-    if (ghostIndex < pl->ghostCount && playerManagerGetGhost(pl, ghostIndex)->recording) {
+    if (ghostIndex < pl->ghostCount && playerManagerGetGhost(pl, ghostIndex)->recording.ptr) {
         *out = playerManagerGetGhost(pl, ghostIndex)->recording->finishTime;
     }
 }

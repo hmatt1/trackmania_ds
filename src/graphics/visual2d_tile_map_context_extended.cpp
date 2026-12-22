@@ -6,6 +6,7 @@
 #include <nitro.h>
 
 #include "visual2d_tile_map_context_extended.h"
+#include "vec2.h"
 
 // NitroSystem G2D's cell and palette data (nnsys/g2d/fmt/g2d_Cell_data.h, g2d_Character_data.h), the parts used here.
 struct NNSG2dCellData {
@@ -44,7 +45,7 @@ extern s16 objHeights[16];
 void bitmapBgInit(Visual2dTileMapContextExtended* self, int bg);
 void bitmapBgFlush(Visual2dTileMapContextExtended* self);
 void bitmapBgClear(Visual2dTileMapContextExtended* self);
-void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, SpriteContextFast* sprite, const VecFx32* pos, int pal);
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, SpriteContextFast* sprite, const FxVec2* pos, int pal);
 void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u8 pixel);
 void bitmapBgSetColor(Visual2dTileMapContextExtended* self, u32 paletteIndex, u16 color);
 u8 bitmapBgGetPixel(Visual2dTileMapContextExtended* self, int x, int y);
@@ -174,7 +175,7 @@ void bitmapBgClear(Visual2dTileMapContextExtended* self) {
 // Draws the sprite's cell into the bitmap at pos (its pixels of colour 0 are left out), in palette pal for a 16-colour
 // cell (0..15), and takes the sprite's palette.
 // EVIDENCE: see the lines above (the cell's OAM entries' characters written into the bitmap). Was func_020913ac.
-void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, SpriteContextFast* sprite, const VecFx32* pos, int pal) {
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, SpriteContextFast* sprite, const FxVec2* pos, int pal) {
     u8* chr = 0;
     u32 size = 0;
     sprite->getCellChars(&chr, &size);

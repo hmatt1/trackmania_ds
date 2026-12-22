@@ -419,7 +419,7 @@ void RaceResultScreen::addResult(Ptr<Menu> menu) {
     UiFactory* factory = uiFactory;
     if (freshResult) {
         unlockedBefore = getUnlockedBits();
-        retries = ((RetriesPanel*)raceHud->unk_264)->getRetries();
+        retries = raceHud->retriesPanel.getRetries();
         raceTime = raceHud->raceTime;
     }
     s32 medal = getMedal();
@@ -624,14 +624,14 @@ s32 RaceResultScreen::getRaceMedal() {
     } else {
         TrackInfo trackInfo = raceTrack->trackInfo;
         author = trackInfo.authorTime;
-        if (pl->ghostCount > 2 && playerManagerGetGhost(pl, 2)->recording != 0) {
+        if (pl->ghostCount > 2 && playerManagerGetGhost(pl, 2)->recording.ptr != 0) {
             gold = playerManagerGetGhost(pl, 2)->recording->finishTime;
         }
-        if (pl->ghostCount > 1 && playerManagerGetGhost(pl, 1)->recording != 0) {
+        if (pl->ghostCount > 1 && playerManagerGetGhost(pl, 1)->recording.ptr != 0) {
             silver = playerManagerGetGhost(pl, 1)->recording->finishTime;
         }
         s32 k = 0;  // REVISIT: a constant 0 compares as `!= 0`; the ROM keeps `> 0` (bls)
-        if (pl->ghostCount > k && playerManagerGetGhost(pl, k)->recording != 0) {
+        if (pl->ghostCount > k && playerManagerGetGhost(pl, k)->recording.ptr != 0) {
             bronze = playerManagerGetGhost(pl, k)->recording->finishTime;
         }
     }
@@ -821,7 +821,7 @@ void RaceResultScreen::saveRecord() {
     ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
     s32 mode = raceSetup_->mode;
     if (mode == 8) {
-        s32 retries_ = ((RetriesPanel*)raceHud->unk_264)->getRetries();
+        s32 retries_ = raceHud->retriesPanel.getRetries();
         rec->countFinish(mode);
         rec->addPlayTime(mode, raceHud->raceTime);
         if (rec->recordPlatformRetries(mode, raceSetup_->difficulty, (u8)raceSetup_->trackNumber, retries_)) {
@@ -848,7 +848,7 @@ void RaceResultScreen::saveRecord() {
                     best = TRUE;
                 }
             } else {
-                u8 retries_ = ((RetriesPanel*)raceHud->unk_264)->getRetries();
+                u8 retries_ = raceHud->retriesPanel.getRetries();
                 if (trackInfo->authorRetries == 255 || trackInfo->authorRetries > retries_) {
                     trackInfo->setAuthorRetries(retries_);
                 }

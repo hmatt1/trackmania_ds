@@ -64,7 +64,6 @@ extern ObjectPool visual3dPool;
 extern ObjectPool visualShaderPool;
 extern ObjectPool particlePool;
 extern ObjectPool particleContextPool;
-extern ObjectPool mapContextPool;
 extern ObjectPool visual3dContextPool;
 extern ObjectPool texturePool;
 extern ObjectPool extendedMapContextPool;
@@ -101,7 +100,7 @@ int bitmapBgGetPixel(Visual2dTileMapContextExtended* self, int x, int y);
 void bitmapBgSetColor(Visual2dTileMapContextExtended* self, u32 paletteIndex, u32 color);
 void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u32 pixel);
 void bitmapBgClear(Visual2dTileMapContextExtended* self);
-void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Visual2dSpriteContextFast* sprite, u32 pos, u32 pal);
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Visual2dSpriteContextFast* sprite, const FxVec2* pos, u32 pal);
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* sprite, u32 pos, u8 id);
 void getFirstVramTransfer(s32* src, s32* dst, s32* size);
 
@@ -261,6 +260,12 @@ static inline void func_classes() {
     (void)sizeof(ResourceTable<SpriteCharTable>);
     (void)sizeof(ResourceTable<SpritePaletteTable>);
 }
+
+// The sprite context's class: included after func_classes (its ResourceHandle members, included earlier, put the
+// sprite tables' template copies ahead of the others).
+#include "visual2d_sprite_context_fast.h"
+#include "visual2d_tile_map_context.h"
+#include "visual2d_tile_map_context_affine.h"
 
 // ======== the tables' template members ========
 
@@ -2337,7 +2342,7 @@ void GraphicsManager::addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprit
     addSpriteToAffineMap(map->getContext(), sprite->getContext(), pos, id);
 }
 
-void GraphicsManager::drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal) {
+void GraphicsManager::drawSpriteToBitmap(Visual2dSprite* obj, const FxVec2* pos, u32 pal) {
     Visual2dSpriteContextFast* context = obj->getContext();
     if (bitmapBgs[obj->screen] != 0) {
         bitmapBgDrawSprite(bitmapBgs[obj->screen], context, pos, pal);

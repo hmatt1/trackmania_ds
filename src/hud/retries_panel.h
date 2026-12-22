@@ -5,7 +5,10 @@
 
 #include <nitro/types.h>
 
-#include "menus/ui_nodes.h"
+#include "menus/ui_ptr.h"
+
+// Only pointed to here (src/menus/ui_nodes.h): this header stays light for src/overlay2/ov002_race_hud.h.
+struct TextNode;
 
 // EVIDENCE: the "Retries" texts of the platform tracks (raceHudShowRetries shows it instead of the clock and
 //   TargetPanel): "Retries" over the respawn count (raceTrack's respawnCount, which updateRace counts up on each respawn
@@ -36,7 +39,7 @@ struct RetriesPanel {
     s32 getRetries();           // EVIDENCE: returns retries. Was func_020b7f80.
     void setRetries(s32 retries_);     // EVIDENCE: sets retries and its text; updateRace passes the respawn count. Was func_020b7f84.
     void setShown(u8 shown_);        // EVIDENCE: raceHudShowRetries / raceHudShowClock. Was func_020b7fb0.
-    void update();              // EVIDENCE: raceHudUpdate; the blinking. Was func_020b7ff8.
+    void update(s32 frames);    // NOTE: frames (raceHudUpdate's, r1) is not read. EVIDENCE: raceHudUpdate; the blinking. Was func_020b7ff8.
     void reset();               // EVIDENCE: raceHudReset; stops the blinking. Was func_020b809c.
     void destroy();             // EVIDENCE: RaceHud::unload; lets go of the texts. Was func_020b80a4.
     void create(int mode);      // EVIDENCE: RaceHud::load; makes the six texts. Was func_020b81cc.

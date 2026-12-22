@@ -113,15 +113,10 @@ struct GhostPlayerView : Player {
     s32 ghostIndex;  // See src/overlay2/ov002_ghost_player.cpp (GhostPlayer; set only for ghosts here). Was unk_D0.
 };
 
-// EVIDENCE: a view of Gearbox (src/car/car_physics.h): the local player's CarPhysics::gearbox (the word at 0x308 of the
-//   object at the player's 0xb4). Was Unk_02092458_308.
-// NOTE: kept as a view: src/car/car_physics.h (with gearCount added) puts a vblank_count$N in this object (V3).
-struct GearboxView {
-    u8 unk_00[0x10];
-    u8 automatic;  // See src/car/car_physics.h (Gearbox). Was unk_10.
-    u8 unk_11[0xb];
-    s32 gearCount;  // EVIDENCE: Gearbox::gears' size (MSL vector: data_ 0x18, size_ 0x1c, capacity_ 0x20), the car's forward gears. Was unk_1C.
-};
+// The local player's CarPhysics::gearbox (the word at 0x308 of the object at the player's 0xb4): Gearbox, from its own
+// header (src/car/car_physics.h would put a vblank_count$N in this object). Was Unk_02092458_308, then GearboxView,
+// whose gearCount (unk_1C) is gears' size (MSL vector: data_ 0x18, size_ 0x1c).
+#include "ov002_gearbox.h"
 
 extern "C" {
 extern RaceTrack* raceTrack;
@@ -143,7 +138,6 @@ void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
 void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 void audioManagerUnloadSounds(AudioManager* self);
 void audioManagerLoadRaceSounds(AudioManager* self, s32 env, s32 horn, s32 soundMode);
-// REVISIT: src/sound/audio_manager.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
 void func_0203d930(AudioManager* self);
 void raceSetupNextShuffledTrack(RaceSetup* self);
 const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
@@ -354,9 +348,9 @@ void InGameMode::enter() {
     }
     stateMachine->loadAll(2);
     PadInput* pad = padInput;
-    GearboxView* gearbox = ((GearboxView**)playerManagerGetLocalPlayer(playerManager)->physics)[0xc2];
+    Gearbox* gearbox = ((Gearbox**)playerManagerGetLocalPlayer(playerManager)->physics)[0xc2];
     padInputReset(pad);
-    pad->gearCount = gearbox->gearCount;
+    pad->gearCount = gearbox->gears.size();
     padInputSetKeys(pad, 0, 0);
     gearbox->automatic = 1;
     RaceHud* hud = raceHud;

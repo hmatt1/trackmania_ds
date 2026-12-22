@@ -106,7 +106,7 @@ struct gaTrigger : Trigger {
         part.reset(&savedMatrix);
         insideMask = 0;
     }
-    virtual void update() { part.update(); }
+    virtual void update(const VecFx32* localPlayerPos) { part.update(); }
     virtual void drawDebug(const MtxFx43* matrix_) { plane.drawDebug(matrix_); }
     virtual u8 isDebugDrawn() { return DebugDrawnFlag<gaTrigger>::s_unk; }
     virtual void setDebugDrawn(u8 drawn) { DebugDrawnFlag<gaTrigger>::s_unk = drawn; }

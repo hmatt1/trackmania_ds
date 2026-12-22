@@ -45,8 +45,10 @@ struct Trigger {
     // EVIDENCE: triggerListUpdate calls it every frame with the local player's index and car position; the derived
     //   classes test the point against their plane and call their part's onEnter/onStay/onLeave. Was vf6.
     virtual void testPoint(int playerIndex, const VecFx32* point) = 0;
-    // EVIDENCE: triggerListUpdate calls it every frame for every trigger, after testPoint. Was vf7.
-    virtual void update() = 0;
+    // EVIDENCE: triggerListUpdate calls it every frame for every trigger, after testPoint, with the position of the
+    //   local player's car (playerManagerGetLocalPlayer's matrix row 3) in r1. Was vf7.
+    // NOTE: no override in the ROM reads localPlayerPos (each passes the call on to its part).
+    virtual void update(const VecFx32* localPlayerPos) = 0;
     // EVIDENCE: puts back the saved matrix (savedMatrix) and the flags (enabled = 1); triggerListReset (race restart) calls
     //   it for every trigger. Was vf8.
     virtual void reset();

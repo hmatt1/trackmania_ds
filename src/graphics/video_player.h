@@ -24,7 +24,9 @@ struct VideoPlayerHolder {
 // EVIDENCE: VideoPlayer's interface (slots 2..8 pure); videoPlayer points at the object through it.
 //   Was Unk_020f363c.
 struct VideoPlayerBase : VideoPlayerHolder<VideoPlayerBase> {
-    virtual int open(const char* path) = 0;  // EVIDENCE: FS_OpenFile(path). Was vf2.
+    // EVIDENCE: FS_OpenFile(path). Was vf2. Two more parameters: SplashScreen::showPage (overlay 3, 0x0211bf74)
+    //   passes (path, 0, 0) in r1..r3; VideoPlayer::open (0x0207ce84) reads neither.
+    virtual int open(const char* path, int unused, int unused2) = 0;
     virtual void stop() = 0;  // EVIDENCE: stops the sound and alarm, frees the buffer, FS_CloseFile; state -1. Was vf3.
     virtual void play() = 0;  // EVIDENCE: state 2, which isPlaying tests (SplashScreen calls it after open). Was vf4.
     // EVIDENCE: from playing (state 2, play's) stops the sound timers and goes to state 1, the file kept open (stop
@@ -65,7 +67,7 @@ struct VideoPlayer : VideoPlayerBase {
 
     VideoPlayer();
     virtual ~VideoPlayer();
-    virtual int open(const char* path);
+    virtual int open(const char* path, int unused, int unused2);
     virtual void stop();
     virtual void play();
     virtual void pause();

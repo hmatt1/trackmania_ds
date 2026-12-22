@@ -164,8 +164,7 @@ void HotSeatPlayersScreen::updateScreen(int frames) {
         goTo(8, 2, 0, 0, 1);
     }
     for (int i = 0; i < 8; i++) {
-        // REVISIT: a signed compare in the ROM (bge); unk_A0 is u32 in the header.
-        nameButtons[i]->setVisible(i < (s32)playerCountChoice->choice + 2);
+        nameButtons[i]->setVisible(i < playerCountChoice->choice + 2);
     }
     frontEndCyclePalette(this);
 }

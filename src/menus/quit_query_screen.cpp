@@ -23,25 +23,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 
 // ---- the unit ----
 
-// EVIDENCE: the track editor's quit query (state 0x6c, "QueryClearAll" with "NoButtonText" / "YesButtonText"):
-//   TrackEditor::quit comes here when there is nothing to save; answer 1 (yes) quits (state 5), 0 and 2 (B) go back
-//   to the editor (src/editor/track_editor.cpp).
-//   Was Unk_020d0d7c.
-struct QuitQueryScreen : MenuScreen {
-    s32 answer;  // EVIDENCE: the item chosen (onItemChosen), 2 for B (onBack); TrackEditor reads it. Was unk_B4.
-
-    QuitQueryScreen();
-    // NOTE: inline for the order of its copies (D1, D0 at the start of the object):
-    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
-    virtual ~QuitQueryScreen() {}
-    virtual void enter(int prevState);
-    virtual void update(int frames);
-    virtual BOOL onItemChosen(u32 itemIndex);
-    virtual BOOL onBack();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
-    virtual const char* topScreenCells();
-    virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
-};
+#include "menus/quit_query_screens.h"
 
 // REVISIT: the string comes from an inline function, as in src/menus/quit_save_query_screen.cpp (named for this file, so that the
 // two string copies do not share a name).

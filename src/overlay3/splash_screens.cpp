@@ -25,16 +25,6 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: videoPlayer (src/graphics/video_player.h, the video player) as this unit calls its open: with two more arguments
-// (0, 0) than the header has. Only open goes through this view; play through the header's class (with the view's play
-// the two spilled pointers swap stack slots).
-// EVIDENCE: a view of VideoPlayer (videoPlayer; slot 2 open). Was Unk_ov003_0211bf74_Video.
-struct VideoPlayerView {
-    virtual void vf0();
-    virtual void vf1();
-    virtual int open(const char* path, int a, int b);
-};
-
 extern "C" {
 extern BackgroundFader* backgroundFader;
 
@@ -201,7 +191,7 @@ void SplashScreen::showPage(const Rec* rec, BOOL fade) {
     videoPlaying = rec->isVideo;
     if (rec->isVideo && rec->image != 0) {
         VideoPlayerBase* videoPlayer_ = videoPlayer;
-        ((VideoPlayerView*)videoPlayer_)->open(rec->image, 0, 0);
+        videoPlayer_->open(rec->image, 0, 0);
         videoPlayer_->play();
     } else if (rec->image != "") {
         if (fade) {

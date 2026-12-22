@@ -51,11 +51,6 @@ struct TrackPieceView {
     RefPtr<Visual3dView> getModel();
 };
 
-// The race's RetriesPanel at 0x264 (src/hud/retries_panel.h); only the function called here.
-struct RetriesPanel {
-    void setRetries(s32 retries_);
-};
-
 struct EditorGrid;
 struct TrackScene;
 
@@ -190,7 +185,7 @@ void EditorTestDrive::startTestDrive() {
     }
     if (trackInfo->isPlatform) {
         raceHudShowRetries(race);
-        ((RetriesPanel*)race->unk_264)->setRetries(0);
+        race->retriesPanel.setRetries(0);
     } else {
         raceHudShowClock(race);
     }

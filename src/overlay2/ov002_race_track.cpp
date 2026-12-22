@@ -173,10 +173,7 @@ struct TrackEditorView {
 
 // GraphicsManager (src/graphics/graphics_manager.h) in place of a view; GraphicsManager was Unk_ov002_0212e598_04a0 (a view) here.
 
-struct RetriesPanel {
-    u8 unk_00[0x30];
-    void setRetries(s32 retries_);
-};
+#include "hud/retries_panel.h"
 
 // The HUD (src/overlay2/ov002_race_hud.h's RaceHud); retriesPanel is an RetriesPanel.
 // EVIDENCE: a view of RaceHud (raceHud; retriesPanel at 0x264). Was Unk_ov002_0212e598_Hud.
@@ -351,7 +348,7 @@ struct CheckpointTrigger_T : Trigger {
         part.reset(&savedMatrix);
         insideMask = 0;
     }
-    virtual void update() { part.update(); }
+    virtual void update(const VecFx32* localPlayerPos) { part.update(); }
     virtual void drawDebug(const MtxFx43* matrix_) { plane.drawDebug(matrix_); }
     virtual u8 isDebugDrawn() { return s_unk; }
     virtual void setDebugDrawn(u8 drawn);
@@ -422,7 +419,7 @@ struct FinishLineTrigger_T : Trigger {
         finishLinePartReset(&part, &savedMatrix);
         insideMask = 0;
     }
-    virtual void update() { finishLinePartUpdate(&part); }
+    virtual void update(const VecFx32* localPlayerPos) { finishLinePartUpdate(&part); }
     virtual void drawDebug(const MtxFx43* matrix_) { plane.drawDebug(matrix_); }
     virtual u8 isDebugDrawn() { return s_unk; }
     virtual void setDebugDrawn(u8 drawn) { s_unk = drawn; }

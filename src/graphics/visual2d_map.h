@@ -21,8 +21,10 @@ extern "C" ObjectPool mapPool;
 struct Visual2dMap : Visual {
     typedef NameId<MapNames> H;
 
-    s32 posX;  // EVIDENCE: with posY the map's position (fx32) updateTileMap compares to the context's lastX and wraps into the BG offset. Was unk_14.
-    s32 posY;  // EVIDENCE: as posX (lastY). Was unk_18.
+    // EVIDENCE: the map's position (fx32) updateTileMap compares to the context's lastX/lastY and wraps into the BG
+    //   offset; every use in src/graphics/visual2d_tile_map_context.cpp reads or copies both words as one point (they were
+    //   read as a MapPoint, Unk_02080778_P, the same layout and copy as FxVec2). Was unk_14 / unk_18 (then posX / posY).
+    FxVec2 position;
     s32 unk_1C;
     s32 unk_20;
     s32 wrapX;  // EVIDENCE: x edge mode: 0 none (clears past the edge), 1 wrap (wrapPosition/wrapRectOrOffMap), 2 clamp; 2 by the constructors. Was unk_24.

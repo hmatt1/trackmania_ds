@@ -16,7 +16,11 @@ typedef struct unz_file_info_s {
     uLong size_variable;
 } unz_file_info;
 
-unzFile unzOpen(const char* path);
+// EVIDENCE: the game's call (FileSystem::openZip, 0x02075f38) sets r1 to 0 before calling unzOpen, so the game's
+// header declared a second parameter (minizip's unzOpen2 has one: its zlib_filefunc_def). The library's definition
+// (src/vendor/zlib/minizip/unzip.c, K&R) reads only path.
+// NOTE: filefunc is a placeholder name; only 0 is ever passed.
+unzFile unzOpen(const char* path, void* filefunc);
 unzFile unzOpenCopy(void);
 int unzClose(unzFile file);
 int unzCloseCopy(unzFile file);

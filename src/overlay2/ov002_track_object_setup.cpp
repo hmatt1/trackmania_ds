@@ -195,7 +195,7 @@ struct ChallengeFinishLineTrigger_T : Trigger {
         func_020a7320(&part, &savedMatrix);
         insideMask = 0;
     }
-    virtual void update() { func_020a7324(&part); }
+    virtual void update(const VecFx32* localPlayerPos) { func_020a7324(&part); }
     virtual void drawDebug(const MtxFx43* matrix_) { plane.drawDebug(matrix_); }
     virtual u8 isDebugDrawn() { return s_unk; }
     virtual void setDebugDrawn(u8 drawn) { s_unk = drawn; }
@@ -269,7 +269,7 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
         part.reset(&savedMatrix);
         insideMask = 0;
     }
-    virtual void update() { part.update(); }
+    virtual void update(const VecFx32* localPlayerPos) { part.update(); }
     virtual void drawDebug(const MtxFx43* matrix_) { box.drawDebug(matrix_); }
     virtual u8 isDebugDrawn() { return s_unk; }
     virtual void setDebugDrawn(u8 drawn) { s_unk = drawn; }

@@ -71,8 +71,15 @@ struct RoadPainter {
     u8 changed;  // EVIDENCE: roadPainterPaint sets it when it adds a piece; TrackEditor then marks the track modified on release. Was unk_01.
     u8 family;  // EVIDENCE: roadPainterSetFamily: the chosen family's first piece id (0: the default family); the pieces laid are family + kind. Was unk_02.
     u8 allowedFamilies[3][10];  // EVIDENCE: per environment, the piece ids roadPainterSetFamily accepts (rally: 45, 34). Was unk_03.
-    EditorUndoEntry* prevUndo;  // Was unk_24. the undo entry for prevPiece; roadPainterPaint rotates prevPiece and copies its rotation into prevUndo->rot, then clears both. REVISIT: no writer found for either field; nothing sets them non-null in src/.
-    TrackPiece* prevPiece;  // Was unk_28. the piece waiting for a rotation fix; roadPainterPaint rotates it when the next step is along z, then clears it. REVISIT: no writer found; nothing sets it non-null in src/.
+    // NOTE: prevUndo/prevPiece have no writer in the ROM: this unit is complete (delinks.txt) and its only stores to
+    //   them are zeros (the constructor, roadPainterResetState, roadPainterPaint's clear); roadPainterPaint drops
+    //   the EditorUndoEntry* editorGridAddPiece returns. Workbench session E (20261217-142304, the editor; pencil-road
+    //   drag f11187..11349, RoadPainter at 0x022A5E20) recorded no value-changing write to +0x24/+0x28
+    //   (.opencode/work/r3_field_writes.tsv). So roadPainterPaint's rotate-the-previous-piece branch looks dead in the
+    //   shipped game (a store half never added).
+    // REVISIT: that session did not specifically force a corner (x then z in one stroke).
+    EditorUndoEntry* prevUndo;  // Was unk_24. the undo entry for prevPiece; roadPainterPaint rotates prevPiece and copies its rotation into prevUndo->rot, then clears both.
+    TrackPiece* prevPiece;  // Was unk_28. the piece waiting for a rotation fix; roadPainterPaint rotates it when the next step is along z, then clears it.
 
     RoadPainter();
 };

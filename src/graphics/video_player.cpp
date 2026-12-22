@@ -43,7 +43,7 @@ VideoPlayer::VideoPlayer() {
 
 VideoPlayer::~VideoPlayer() {}
 
-int VideoPlayer::open(const char* path) {
+int VideoPlayer::open(const char* path, int unused, int unused2) {
     FS_InitFile(&file);
     FS_OpenFile(&file, path);
     return 0;

@@ -6,34 +6,24 @@
 
 #include "editor_grid_overlay.h"
 #include "ov002_track_piece_catalog.h"
+// TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece; this file had a view of it).
+#include "ov002_track_piece.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: local views of the owner (TrackEditor, defined in src/editor/track_editor.cpp, no header) and of its pieces
-// (TrackPiece, in src/overlay2/ov002_track_piece.h since 2026-12-21; this view not tried against it), read through casts.
-// Only what this file reads.
-
-// EVIDENCE: a view of TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece). Was Unk_020d1ff8_Piece.
-struct TrackPieceView {
-    s32 unk_00;
-    u32 shapeId;  // Was unk_04. piece shape ID passed to getShape().
-    u8 unk_08[0x20];
-    VecFx32 position;  // See src/overlay2/ov002_track_piece.cpp (TrackPiece). Was unk_28.
-    u8 unk_34[0x68];
-    const VecFx32& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
-    u8 rotation;  // Was unk_9C. piece rotation (0..3 quarter turns).
-};
+// REVISIT: a local view of the owner (TrackEditor, defined in src/editor/track_editor.cpp, no header), read through a
+// cast. Only what this file reads.
 
 // EVIDENCE: a view of TrackEditor (editMode, newPiece, selectedPiece, hoverPiece). Was Unk_020d1ff8_Owner.
 struct TrackEditorView {
     u8 unk_00[0xa8];
     s32 editMode;  // See src/editor/track_editor.cpp. Was unk_A8.
     u8 unk_AC[0x104 - 0xac];
-    TrackPieceView* newPiece;  // See src/editor/track_editor.cpp. Was unk_104.
-    TrackPieceView* selectedPiece;  // See src/editor/track_editor.cpp. Was unk_108.
-    TrackPieceView* hoverPiece;  // See src/editor/track_editor.cpp. Was unk_10C.
+    TrackPiece* newPiece;  // See src/editor/track_editor.cpp. Was unk_104.
+    TrackPiece* selectedPiece;  // See src/editor/track_editor.cpp. Was unk_108.
+    TrackPiece* hoverPiece;  // See src/editor/track_editor.cpp. Was unk_10C.
 };
 
 // EVIDENCE: a view of TrackPieceShape (sx, sy, sz). Was Unk_02126f2c_Info.
@@ -47,8 +37,8 @@ struct TrackPieceShapeView {
 extern "C" {
 extern void* editorGrid;
 extern void* trackPieceCatalog;
-BOOL editorGridFits(void* grid, TrackPieceView* p);
-TrackPieceView* editorGridFindOverlap(void* grid, TrackPieceView* p);
+BOOL editorGridFits(void* grid, TrackPiece* p);
+TrackPiece* editorGridFindOverlap(void* grid, TrackPiece* p);
 }
 
 // ---- the unit ----
@@ -124,9 +114,9 @@ void EditorGridOverlay::drawSelectionBox() {
     TrackEditorView* view = (TrackEditorView*)editor;
     s32 mode = view->editMode;
     void* grid = getEditorGrid();
-    TrackPieceView* selected = view->selectedPiece;
-    TrackPieceView* hovered = view->hoverPiece;
-    TrackPieceView* placing = view->newPiece;
+    TrackPiece* selected = view->selectedPiece;
+    TrackPiece* hovered = view->hoverPiece;
+    TrackPiece* placing = view->newPiece;
     MtxFx43 box;
     if (mode == 1 && placing == 0) {
         return;
@@ -202,7 +192,7 @@ void EditorGridOverlay::drawSelectionBox() {
 }
 
 void EditorGridOverlay::drawPieceBox(TrackPiece* piece) {
-    TrackPieceView* view = (TrackPieceView*)piece;
+    TrackPiece* view = piece;
     MtxFx43 matrix;
     UNK_020D1FF8_MTX(matrix, view)
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, alpha >> FX32_SHIFT, 0);

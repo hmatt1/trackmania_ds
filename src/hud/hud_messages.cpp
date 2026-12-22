@@ -89,7 +89,7 @@ void HudMessages::destroy() {
 void HudMessages::reset() {
 }
 
-void HudMessages::update() {
+void HudMessages::update(s32 frames) {
     if (framesLeft > 0) {
         framesLeft--;
         if (framesLeft == 0) {

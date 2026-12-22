@@ -30,7 +30,7 @@ struct Speedometer {
 
     Speedometer();
     ~Speedometer();
-    void update();              // EVIDENCE: see above. Was func_020b1454.
+    void update(s32 frames);    // EVIDENCE: see above. Was func_020b1454. NOTE: raceHudUpdate passes its frame count (r1); not read.
     void setShown(u8 show);     // Was func_020b1574.
     void reset();               // empty. Was func_020b1594.
     void destroy();             // EVIDENCE: takes the sprites out of the layer. Was func_020b1598.
@@ -65,35 +65,15 @@ struct LapCounter {
     //   the separator (redrawing the lap if one is shown). Was func_020b179c. Session 20261217-133725: only on
     //   reset/restart and the HUD's show, never per lap.
     void setLapCount(u32 lapCount_);
-    void update();              // Was func_020b19b8.
+    void update(s32 frames);    // Was func_020b19b8. NOTE: raceHudUpdate passes its frame count (r1); not read.
     void reset();               // EVIDENCE: lap = -1, redraws. Was func_020b1adc.
     void setShown(u8 show);     // Was func_020b1aec.
     void destroy();             // Was func_020b1b38.
     void create(int mode);      // Was func_020b1bcc.
 };
 
-// Three texts (race + 0x3c); showMessage shows a text for framesLeft frames.
-// EVIDENCE: showMessage(text, flag, frames) sets the first text and clears the others; update counts the frames down
-//   and clears all three at 0; src/network/network_game.cpp shows "NetErrorLeft" with it for 0xb4 frames. Was Unk_020b2228.
-struct HudMessages {
-    u8 shown;           // EVIDENCE: set by setShown. Was unk_00.
-    u8 created;         // EVIDENCE: set at the end of create. Was unk_01.
-    s32 framesLeft;     // EVIDENCE: showMessage's frames; update clears the texts when it reaches 0. Was unk_04.
-    u8 unk_08;          // NOTE: showMessage's flag; nothing here reads it.
-    Ptr<TextNode> mainText;  // EVIDENCE: the text showMessage sets. Was unk_0C.
-    // NOTE: two more texts in font 3, the second 2 pixels right and down at depth 1 (a shadow?); only cleared here.
-    Ptr<TextNode> unk_10;
-    Ptr<TextNode> unk_14;
-
-    HudMessages();
-    ~HudMessages();
-    void showMessage(const char* text, u8 flag, s32 frames);  // EVIDENCE: see the class. Was func_020b1e1c.
-    void setShown(u8 show);     // Was func_020b1e8c.
-    void update();              // Was func_020b1eb0.
-    void reset();               // empty. Was func_020b1efc.
-    void destroy();             // empty. Was func_020b1f00.
-    void create(int mode);      // Was func_020b1f04.
-};
+// HudMessages (race + 0x3c): src/hud/hud_messages.h.
+#include "hud_messages.h"
 
 // The texts "TargetText" and "BestText" and two counters (race + 0x1ac).
 // EVIDENCE: "TargetText" over the target time and "BestText" over the best time; raceHudSetupTargets sets the best

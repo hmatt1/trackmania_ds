@@ -7,6 +7,7 @@
 
 #include <vector>
 #include "car_recording.h"
+#include "ui_ptr.h"
 
 // A view of overlay 2's PlayerCar (src/overlay2/ov002_player_car.cpp), the player's car.
 // EVIDENCE: a view of overlay 2's PlayerCar (wheelStep, braking, reversing). Was Unk_027e0bb4_4C.
@@ -52,8 +53,9 @@ struct PlayerView {
     void* physics;  // See src/overlay2/ov002_local_player.cpp (LocalPlayer::physics, a CarPhysics; src/core/in_game_mode.cpp reads its gearbox). Was unk_B4.
     u8 unk_B8[0x1c];
     // See src/overlay2/ov002_ghost_player.cpp (GhostPlayer::recording; read only through playerManagerGetGhost's players).
-    //   Was unk_D4.
-    CarRecording* recording;
+    //   Was unk_D4. A counted pointer, as GhostPlayer's: HotSeatRace (src/race/hot_seat_race.cpp, was
+    //   Unk_020b39f4_Player's view) stores a best ghost into it with the count changes of Ptr::operator=.
+    Ptr<CarRecording> recording;
     u8 unk_D8[0xe];
     u8 started;  // See src/overlay2/ov002_local_player.cpp (LocalPlayer::started); RecordingManager records only once it is set. Was unk_E6.
 };

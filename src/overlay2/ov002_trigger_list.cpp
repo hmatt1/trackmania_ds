@@ -19,41 +19,13 @@
 #include "debug_draw.h"
 #include "race_setup.h"
 #include "player_manager.h"
+// A trigger (main's Trigger). Was Unk_ov002_0212e518_T (a view). Before code32.h: its inline destructor is in a
+// code32.h/codereset.h block, which would leave the rest of this file Thumb.
+#include "trigger.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// A trigger (main's Trigger, src/collision/trigger.h).
-// EVIDENCE: the list's partial view of Trigger (same fields and slots). Was Unk_ov002_0212e518_T.
-// REVISIT: a view of Trigger: update is called here with the camera player's position, which that header's update
-// does not take.
-struct TriggerView {
-    std::string name;  // See src/collision/trigger.h. Was unk_04.
-    MtxFx43 matrix;  // See src/collision/trigger.h. Was unk_10.
-    MtxFx43 savedMatrix;  // See src/collision/trigger.h. Was unk_40.
-    s32 playerMask;  // a bit per player
-    u16 unk_74;
-    s32 insideMask;
-    u16 cullIndex;  // See src/collision/trigger.h. Was unk_7C.
-    u8 enabled : 1;
-    u8 unk_7E_1 : 1;  // to be dropped (triggerListReset)
-    u8 markerVisible : 1;
-    u8 cameraTrigger : 1;  // See src/collision/trigger.h; triggerListUpdate skips it unless testCameraTriggers. Was unk_7E_3.
-    u8 unk_7E_4 : 1;
-
-    virtual ~TriggerView();
-    virtual void setPosition(const VecFx32* v);
-    virtual void setMatrix(const MtxFx43* m);
-    virtual void vf4(fx32 scale);
-    virtual void resetPoint(int playerIndex, const VecFx32* v);
-    virtual void testPoint(int playerIndex, const VecFx32* v);
-    virtual void update(const VecFx32* v);
-    virtual void reset();
-    virtual void drawDebug(const MtxFx43* m);
-    virtual u8 isDebugDrawn();
-    virtual void setDebugDrawn(u8 v);
-};
 
 // The vector type of TriggerList's functions (copied member by member): FxVec3 (src/collision/fx_vec3.h), whose user
 // copy constructor gives the ROM's word-by-word copies. Earlier TriggerListVec, and before that
@@ -107,7 +79,7 @@ s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 
 // ---- the list ----
 
-typedef TriggerView* TriggerPtr;
+typedef Trigger* TriggerPtr;
 
 // EVIDENCE: the trigger list's arrays (the triggers, each one's previous and next index), as FileLoadRequestSlots.
 //   Was Unk_ov002_0212e518_Arr.
@@ -354,8 +326,8 @@ void triggerListClear(TriggerList* self);
 void triggerListReset(TriggerList* self);
 void triggerListUpdate(TriggerList* self);
 void triggerListResetPoint(TriggerList* self, s32 playerIndex, VecFx32* pos);
-TriggerView* triggerListFind(TriggerList* self, const char* name);
-void triggerListAdd(TriggerList* self, TriggerView* trigger);
+Trigger* triggerListFind(TriggerList* self, const char* name);
+void triggerListAdd(TriggerList* self, Trigger* trigger);
 }
 
 TriggerList::TriggerList() : testCameraTriggers(0), unk_48(0), unk_4C(0), showDebug(0) {
@@ -395,7 +367,7 @@ s16 TriggerSlotList::func_findFree(int skip) {
 
 // EVIDENCE: appends the trigger to the list; CameraTriggerHandler::create, the challenge handlers and
 //   raceTrackMakeCheckpoints/MakeFinishLine call it with each trigger they make. Was func_ov002_02110230.
-extern "C" void triggerListAdd(TriggerList* self, TriggerView* trigger) {
+extern "C" void triggerListAdd(TriggerList* self, Trigger* trigger) {
     self->triggers.push_back(trigger);
 }
 
@@ -405,9 +377,9 @@ template TriggerPtr* TriggerListIter::get();
 
 // EVIDENCE: the first trigger whose name equals name; RaceState::onFinishLine looks up "cp%d" with it.
 //   Was func_ov002_0211015c.
-extern "C" TriggerView* triggerListFind(TriggerList* self, const char* name) {
+extern "C" Trigger* triggerListFind(TriggerList* self, const char* name) {
     for (TriggerListIter it = self->triggers.begin(); it.index != self->triggers.end().index; it.advance(0)) {
-        TriggerView* trigger = *it.get();
+        Trigger* trigger = *it.get();
         if (strcmp(trigger->name.c_str(), name) == 0) {
             return trigger;
         }
@@ -447,7 +419,7 @@ extern "C" void triggerListUpdate(TriggerList* self) {
     }
     s32 local = raceTrackGetFollowedPlayer(raceTrack);
     for (TriggerListIter it = self->triggers.begin(); it.index != self->triggers.end().index; it.next(0)) {
-        TriggerView* trigger = *it.get();
+        Trigger* trigger = *it.get();
         if (self->testCameraTriggers == 0 && trigger->cameraTrigger) {
             continue;
         }
@@ -491,7 +463,7 @@ extern "C" void triggerListReset(TriggerList* self) {
     }
     TriggerListIter it = self->triggers.begin();
     while (it.index != self->triggers.end().index) {
-        TriggerView* trigger = *it.get();
+        Trigger* trigger = *it.get();
         if (trigger->unk_7E_1) {
             it = self->triggers.erase(it.index);
             delete trigger;
@@ -508,7 +480,7 @@ template TriggerListIter::TriggerListIterT(s16 i, TriggerListSlots* a);
 extern "C" void triggerListClear(TriggerList* self) {
     TriggerListIter it = self->triggers.begin();
     while (it.index != self->triggers.end().index) {
-        TriggerView* trigger = *it.get();
+        Trigger* trigger = *it.get();
         it = self->triggers.erase(it.index);
         delete trigger;
     }

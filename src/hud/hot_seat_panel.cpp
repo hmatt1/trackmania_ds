@@ -97,7 +97,7 @@ struct HotSeatPanel {
     void setTimeUsed(int player, s32 time);   // EVIDENCE: sets timeUsed[i]. Was func_020b5b3c.
     void setBestTime(int playerIndex, s32 time);   // EVIDENCE: sets bestTimes[i] and the row's counter. Was func_020b5b48.
     void showRanking(int sel);    // EVIDENCE: sorts the players by bestTimes into the rows around sel. Was func_020b5b8c.
-    void update();                // EVIDENCE: raceHudUpdate; updateBar(selected). Was func_020b5fc4.
+    void update(s32 frames);      // NOTE: frames (raceHudUpdate's, r1) is not read. EVIDENCE: raceHudUpdate; updateBar(selected). Was func_020b5fc4.
     void resetPlayers();          // EVIDENCE: clears timeUsed, bestTimes and tries (a new round, state 0x30). Was func_020b5ffc.
     void destroy();               // EVIDENCE: lets go of everything (the destructor). Was func_020b6048.
     void create(s32 count);       // EVIDENCE: HotSeatRace::enter (0x23) with the players. Was func_020b6408.
@@ -288,7 +288,7 @@ void HotSeatPanel::resetPlayers() {
     }
 }
 
-void HotSeatPanel::update() {
+void HotSeatPanel::update(s32 frames) {
     if (playerCount != 0 && unk_000) {
         updateBar(selected);
     }

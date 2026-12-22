@@ -16,12 +16,9 @@
 #include "packed_file.h"
 #include "raw_file.h"
 
+#include "game_unzip.h"
+
 extern "C" {
-typedef void* unzFile;
-// REVISIT: the ROM passes a second argument (0) to unzOpen; the game's header must have declared one (minizip's
-// unzOpen2 has a second parameter). src/game_unzip.h declares one parameter.
-unzFile unzOpen(const char* path, void* filefunc);
-int unzClose(unzFile file);
 int strnicmp(const char* a, const char* b, size_t n);  // MSL extras (extras_string.h)
 }
 

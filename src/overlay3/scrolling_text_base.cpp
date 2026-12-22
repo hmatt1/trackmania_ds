@@ -73,22 +73,21 @@ void ScrollingTextScreen::enter(int prevState) {
         RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 1, spriteEntry->idleCell);
         sprite->screen = 1;
         sprite->visible = 1;
-        // REVISIT: drawSpriteToBitmap's second parameter is a u32 in src/graphics/graphics_manager.h; here it is a position.
-        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
+        graphicsManager_->drawSpriteToBitmap(sprite, &FxVec2(0, FX32_CONST(162)), -1);
     }
     {
         UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x1d);
         RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 1, spriteEntry->idleCell);
         sprite->screen = 1;
         sprite->visible = 1;
-        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, 0), -1);
+        graphicsManager_->drawSpriteToBitmap(sprite, &FxVec2(0, 0), -1);
     }
     {
         UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x19);
         RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 0, spriteEntry->idleCell);
         sprite->screen = 1;
         sprite->visible = 1;
-        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
+        graphicsManager_->drawSpriteToBitmap(sprite, &FxVec2(0, FX32_CONST(162)), -1);
     }
     graphicsManager_->setSpritePalette(cells, 0);
     graphicsManager_->setSpritePalette(cells, 1);
@@ -170,7 +169,7 @@ void ScrollingTextScreen::updateScreen(int frames) {
                 new (spritePool) Visual2dSprite(entry->cellsName, SpriteNameId(spriteCells()), 1, 0, entry->pressedCell);
             sprite->screen = 1;
             sprite->visible = 1;
-            graphicsManager->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
+            graphicsManager->drawSpriteToBitmap(sprite, &FxVec2(0, FX32_CONST(162)), -1);
             goTo(backScreen(), 2, 0, 0, 1);
         }
     }

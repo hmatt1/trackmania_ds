@@ -11,6 +11,7 @@
 
 #include "visual_context.h"
 #include "visual.h"
+#include "core/vec2.h"
 
 extern ObjectPool mapContextPool;
 
@@ -26,16 +27,6 @@ struct MapRect {
     s32 top;  // EVIDENCE: the y it starts at (bottom - top its height). Was unk_08.
     s32 right;  // EVIDENCE: left + 0x108000 for the view (getUpdateRects); the map's width for the map. Was unk_0C.
     s32 bottom;  // EVIDENCE: top + 0xc8000 for the view; the map's height for the map. Was unk_10.
-};
-
-// A point of the map (fx32).
-// EVIDENCE: the element's position (Visual2dMap posX, posY read as one) wrapPosition wraps. Was Unk_02080778_P.
-struct MapPoint {
-    s32 x;  // EVIDENCE: Visual2dMap::posX's copy (wrapped by the map's width). Was unk_00.
-    s32 y;  // EVIDENCE: posY's copy. Was unk_04.
-
-    MapPoint() {}
-    MapPoint(const MapPoint& other) : x(other.x), y(other.y) {}
 };
 
 // EVIDENCE: the class of the pool mapContextPool, named "dsVisual2dTileMapContext" (src/graphics/visual2d_tile_map_context.cpp); the

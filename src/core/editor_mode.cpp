@@ -21,8 +21,6 @@
 
 extern "C" {
 void audioManagerUnloadSounds(AudioManager* self);
-// REVISIT: src/sound/audio_manager.cpp defines these two with no parameter (func_0203d934 is empty); the ROM passes
-// audioManager.
 void func_0203d934(AudioManager* self);
 void audioManagerLoadEditorSounds(AudioManager* self);
 }

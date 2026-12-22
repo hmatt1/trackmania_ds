@@ -69,7 +69,7 @@ struct NetworkPanel {
     void create(s32 count, u8 points, s32 limit);  // EVIDENCE: NetworkRace::enter; makes the texts. Once per race (session 20261217-180351 f29146..44108, 4 races). Was func_020c6694.
     void destroy();             // EVIDENCE: lets go of everything (the destructor). Was func_020c6468.
     void resetBestTimes();      // EVIDENCE: bestTimes = 0 (NetworkRace::restart). Points games only (sessions 20261217-181048 f55348, -181510 f76963..85280). Was func_020c6438.
-    void update();              // EVIDENCE: raceHudUpdate; bestTimes into bestTimers. From raceHudUpdate (0x0211ba84): 19,047 calls in session 20261217-180351, where NetworkRace::update ran 15,214 times, so it runs on more frames than the race state's own. Was func_020c63b4.
+    void update(s32 frames);    // NOTE: frames (raceHudUpdate's, r1) is not read. EVIDENCE: raceHudUpdate; bestTimes into bestTimers. From raceHudUpdate (0x0211ba84): 19,047 calls in session 20261217-180351, where NetworkRace::update ran 15,214 times, so it runs on more frames than the race state's own. Was func_020c63b4.
     s32 getBestTime(int player);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
     void setBestTime(int player, s32 time);  // EVIDENCE: NetworkRace::update, a player's better finish time (session 20261217-181510 f78444 the other player's 00:21:17, f84828 the host's). Was func_020c639c.
     void setTimeLeft(s32 limitValue_);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Every frame of a Time Attack race only (sessions 20261217-180351, -182354; never in the Rounds sessions -181048, -181510). Was func_020c6374.
@@ -234,7 +234,7 @@ void NetworkPanel::resetBestTimes() {
     }
 }
 
-void NetworkPanel::update() {
+void NetworkPanel::update(s32 frames) {
     for (int i = 0; i < playerCount; i++) {
         bestTimers[i].setTime(bestTimes[i]);
         if (bestTimes[i] != 0 && bestTimes[i] < networkGame->maxRaceTime()) {

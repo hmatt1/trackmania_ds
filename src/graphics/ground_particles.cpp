@@ -11,31 +11,19 @@
 #include "visual_particle.h"
 #include "application.h"
 #include "graphics_manager.h"
+#include "ov002_track_scene.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
 
-// Four fx32, each FX32_ONE at first.
-// EVIDENCE: trackScene's groundColor (four fx32, 1.0 each by default) that GroundParticles gives every quad (G3_Color). Was Unk_0209f5b8_Col.
-struct GroundColor {
-    fx32 r;
-    fx32 g;
-    fx32 b;
-    fx32 a;
-    GroundColor() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
-};
-
-// EVIDENCE: a partial view of TrackScene (src/overlay2/ov002_track_scene.cpp). Was Unk_0209f470_027e0bb8.
-// REVISIT: a view of trackScene (the class is in src/overlay2/ov002_track_scene.h since 2026-12-21; not tried here). The
-// constructor loads the four words and then stores them, which only an inline function returning the value gives
+// trackScene's groundColor is an FxColor (src/graphics/graphics_manager.h; was GroundColor here,
+// Unk_0209f5b8_Col, the same four fx32 at 1.0).
+// REVISIT: read through an inline function returning the value (this file had a view of TrackScene with a getter,
+// getUnk5C, then getGroundColor): the constructor loads the four words and then stores them, which only that gives
 // (an assignment of the member, or of a reference to it, loads and stores word by word).
-struct TrackSceneView {
-    u8 unk_00[0x5c];
-    GroundColor groundColor;  // See src/overlay2/ov002_track_scene.cpp (TrackScene). Was unk_5C.
-    GroundColor getGroundColor() { return groundColor; }  // Was getUnk5C.
-};
-extern TrackSceneView* trackScene;
+static inline FxColor groundColorOf(TrackScene* scene) { return scene->groundColor; }
+extern TrackScene* trackScene;
 
 // ---- the unit ----
 
@@ -45,7 +33,7 @@ extern TrackSceneView* trackScene;
 //   Workbench sessions 20261123-000950, 20261210-141258/141300: made once by trackSceneLoad (f2563, f5065); its
 //   hasCustomDraw, update and draw ran from drawVisualParticles every drawn frame of the race and the editor.
 struct GroundParticles : ParticleSystem {
-    GroundColor color;  // EVIDENCE: trackScene's groundColor (the constructor); draw gives it to every quad (G3_Color). Was unk_14.
+    FxColor color;  // EVIDENCE: trackScene's groundColor (the constructor); draw gives it to every quad (G3_Color). Was unk_14.
 
     GroundParticles(const char* name);
     virtual ~GroundParticles();
@@ -56,7 +44,7 @@ struct GroundParticles : ParticleSystem {
 
 GroundParticles::GroundParticles(const char* name) {
     graphicsManager->loadModel(NameId<GraphicsNames>(name), 0);
-    color = trackScene->getGroundColor();
+    color = groundColorOf(trackScene);
 }
 
 GroundParticles::~GroundParticles() {}

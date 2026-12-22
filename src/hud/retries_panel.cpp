@@ -75,7 +75,7 @@ void RetriesPanel::reset() {
     retriesBlinkFrames = 0;
 }
 
-void RetriesPanel::update() {
+void RetriesPanel::update(s32 frames) {
     if (bestBlinkFrames != 0) {
         bestBlinkFrames--;
         if (bestBlinkFrames == 0) {

@@ -88,21 +88,6 @@ static inline HotSeatPanel* hotSeatPanelOf(RaceHud* race) {
     return (HotSeatPanel*)((u8*)race + 0x298);
 }
 
-// REVISIT: a player's ghost (unk_D4) is a counted pointer; src/race/player_manager.h has it as a plain pointer. This view
-// of a player has it as one.
-// EVIDENCE: GhostPlayerView / ghostViewOf: a view of a ghost player (playerManagerGetGhost) for its ghost
-//   recording (setGhost). Was Unk_020b39f4_Player / Unk_020b39f4_ghost.
-struct GhostPlayerView {
-    u8 unk_00[0xd4];
-    Ptr<CarRecording> recording;
-
-    void setGhost(CarRecording* recording_) { recording = recording_; }
-};
-
-static inline GhostPlayerView* ghostViewOf(PlayerView* player) {
-    return (GhostPlayerView*)player;
-}
-
 // ---- the unit ----
 
 #include "hot_seat_race.h"
@@ -250,7 +235,7 @@ void HotSeatRace::enter(int prevState) {
             s32 j = order[i].player;
             if (j != currentPlayer && records[j].bestGhost.ptr != 0 && k < 3) {
                 PlayerView* ghost = playerManagerGetGhost(playerManager, k);
-                ghostViewOf(ghost)->setGhost(records[j].bestGhost.ptr);
+                ghost->recording = records[j].bestGhost.ptr;
                 ghost->setActive(1);
                 playerCarSetSkin(ghost->car, playerManager->players[j % 4]->carModel);
                 k++;
@@ -303,11 +288,11 @@ void HotSeatRace::restart(BOOL toStart) {
         recordingManager->startRecordingIn((int)buf, ghostBufferSize);
         for (i = 0; i < 3; i++) {
             PlayerView* ghost = playerManagerGetGhost(playerManager, i);
-            if (ghost->active && ghost->recording != 0) {
-                CarRecording* recording = ghostViewOf(ghost)->recording.ptr;
+            if (ghost->active && ghost->recording.ptr != 0) {
+                CarRecording* recording = ghost->recording.ptr;
                 recording->rewind();
-                ghostViewOf(ghost)->recording.ptr->begin(1, 0, 0);
-                ghostViewOf(ghost)->recording.ptr->pause();
+                ghost->recording.ptr->begin(1, 0, 0);
+                ghost->recording.ptr->pause();
             }
         }
     }
@@ -341,8 +326,8 @@ void HotSeatRace::update(int frames) {
             turnRestartAllowed = 1;
             for (int i = 0; i < 3; i++) {
                 PlayerView* ghost = playerManagerGetGhost(playerManager, i);
-                if (ghost->active && ghost->recording != 0) {
-                    ghostViewOf(ghost)->recording.ptr->resume();
+                if (ghost->active && ghost->recording.ptr != 0) {
+                    ghost->recording.ptr->resume();
                 }
             }
         }

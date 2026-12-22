@@ -6,6 +6,8 @@
 
 #include <nitro/types.h>
 
+#include "hud/retries_panel.h"
+
 // 0x710 bytes; its constructor, load, unload and destructor are overlay 2's (src/core/in_game_mode.cpp creates it).
 // EVIDENCE: see src/overlay2/ov002_race_hud.cpp. Was Unk_0212e5c0.
 struct RaceHud {
@@ -20,9 +22,10 @@ struct RaceHud {
     u8 unk_154[0xd];
     u8 clockRunning;  // EVIDENCE: the race clock's running flag (HudTimer::running; hudTimerStart sets it). Was unk_161.
     u8 unk_162[0x264 - 0x162];
-    // An RetriesPanel (src/hud/retries_panel.h), 0x30 bytes. REVISIT: kept as bytes: including that header here (it
-    // needs src/menus/ui_nodes.h) changed the code of src/race/race_state.cpp, which includes this one in ARM mode.
-    u8 unk_264[0x6f0 - 0x264];
+    // EVIDENCE: the "Retries" texts (src/hud/retries_panel.h; src/overlay2/ov002_race_hud.cpp). Was unk_264. The
+    //   header is light (no src/menus/ui_nodes.h, which changed src/race/race_state.cpp's code).
+    RetriesPanel retriesPanel;
+    u8 unk_294[0x6f0 - 0x294];
     u8 topShown;     // read by overlay 2's pause screen (src/overlay2/ov002_pause_screen.cpp). See src/overlay2/ov002_race_hud.cpp.
                      //   Was unk_6F0.
     u8 bottomShown;  // See src/overlay2/ov002_race_hud.cpp. Was unk_6F1.

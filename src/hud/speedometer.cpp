@@ -100,7 +100,7 @@ void Speedometer::setShown(u8 show) {
     }
 }
 
-void Speedometer::update() {
+void Speedometer::update(s32 frames) {
     if (created && shown) {
         s32 i = raceTrackGetFollowedPlayer(raceTrack);
         s32 kmh = (fx32)(((fx64)playerManager->players[i]->speed * FX32_CONST(3.6) + 0x800) >> FX32_SHIFT) >> FX32_SHIFT;

@@ -14,7 +14,7 @@
 // only what the players'
 // base class uses.
 // EVIDENCE: Player::car, what PlayerCarList::createCar (func_020aa4fc) returns for the player in load. Was
-//   Unk_ov002_02110e00_Car.
+//   Unk_ov002_02110e00_Car, Unk_01fff43c_4C (src/car/local_player_update.cpp's view).
 // REVISIT: a view; the class has a vtable and many more members.
 struct PlayerCar {
     u8 unk_000[0x84];
@@ -23,7 +23,13 @@ struct PlayerCar {
     //   player does not turn its wheels" described that test).
     s32 shownLod;
     MtxFx43 matrix;  // EVIDENCE: PlayerCar::matrix, the car's transform (placeCar writes it). Was unk_088.
-    u8 unk_0B8[0x2b4 - 0xb8];
+    u8 unk_0B8[0x26c - 0xb8];
+    s32 forwardSpeed;  // EVIDENCE: PlayerCar::forwardSpeed: LocalPlayer::update copies CarPhysics::forwardSpeed here. Was unk_26C.
+    s32 sideSpeed;  // EVIDENCE: PlayerCar::sideSpeed: as forwardSpeed, CarPhysics::sideSpeed. Was unk_270.
+    u8 unk_274[0x284 - 0x274];
+    fx32 rpm;  // EVIDENCE: PlayerCar::rpm: LocalPlayer::update eases it toward the Gearbox's rpm. Was unk_284.
+    s32 gear;  // EVIDENCE: PlayerCar::gear: LocalPlayer::update copies the Gearbox's gear. Was unk_288.
+    u8 unk_28C[0x2b4 - 0x28c];
     s32 wheelAngle;  // EVIDENCE: PlayerCar::wheelAngle, the wheels' roll; the network player sets it. Was unk_2B4.
     u8 unk_2B8[0x2d0 - 0x2b8];
     // EVIDENCE: PlayerCar::lastMoveX..Z: how far the last transform moved it (placeCar, load, reset). Was unk_2D0.

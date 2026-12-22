@@ -44,12 +44,9 @@ void MTX_Identity43_(MtxFx43* pDst);
 
 #include "player_manager.h"
 
-// REVISIT: src/hud/hud_parts.h has the class; only its member is declared here. Tried (V3, 2026-12-17): including
-// that header adds two 2-byte 0xffff .data items and a vblank_count$N to the object (from its includes), which
-// reshuffles the file's data and the ROM no longer matches.
-struct HudMessages {
-    void showMessage(const char* text, u8 flag, s32 frames);
-};
+// HudMessages from its light header: src/hud/hud_parts.h's includes add two 2-byte 0xffff .data items and a
+// vblank_count$N to the object, which reshuffles the file's data (tried V3, 2026-12-17).
+#include "hud_messages.h"
 
 extern "C" {
 

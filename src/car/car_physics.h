@@ -150,32 +150,9 @@ struct PlayerCarView {
     void setHubMatrix(int wheelIndex, const MtxFx43* hubMatrix);
 };
 
-// Overlay 2's object at gearbox (its destructor 0x02112ef8): the fields main uses. The class and the evidence for
-// its names are in src/overlay2/ov002_gearbox.cpp. Was Unk_020a58ac_308.
-struct Gearbox {
-    u8 unk_00[0x10];
-    u8 automatic;  // set: overlay 2's player does not call gearboxSetGear
-    u8 unk_11[0x34 - 0x11];
-    s32 gear;
-    u8 unk_38[0x3c - 0x38];
-    fx32 unk_3C;  // the rear wheels' spin (updateWheels turns them by it when it is faster than the car)
-    fx32 driveForce;
-    s32 rpm;
-    u8 unk_48[0x4c - 0x48];
-    fx32 brake;
-    s32 reverseHoldTime;
-    s32 shiftDelay;
-    u8 unk_58[0x6c - 0x58];
-    fx32 engineBrakeFriction;
-    u8 unk_70[0x78 - 0x70];
-
-    Gearbox(const struct CarParams* car);
-    ~Gearbox();
-    void setParams(const struct CarParams* car);
-    s32 getTopSpeed();
-    void update(fx32 speed_, fx32 drive, fx32 upY);
-    void reset();
-};
+// Overlay 2's object at gearbox (its destructor 0x02112ef8): src/overlay2/ov002_gearbox.h (the main module had a view
+// of it here).
+#include "ov002_gearbox.h"
 
 // EVIDENCE: one car's physics. VehicleConfig::createCar makes one per vehicle name (overlay 2's driving player keeps
 //   it as "the car's physics"); loadCarParams copies the vehicle's CarParams ("config/vehicles": radii, suspension,

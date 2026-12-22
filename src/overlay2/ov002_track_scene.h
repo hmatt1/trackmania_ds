@@ -71,6 +71,7 @@ struct Visual3dRef {
 //   the sky "Sky/%s/sky_%s", the ground's particles "misc/%s/%s", the ground plane, the "Tracks/%s/textureBatch",
 //   the piece catalog of the environment and four backdrop models (StadiumSide/StadiumScreen, dunes, hills).
 //   InGameMode::enter makes it and calls trackSceneLoad. Was Unk_027e0bb8.
+//   (In src/graphics/ground_particles.cpp's view TrackScene was Unk_0209f470_027e0bb8.)
 struct TrackScene {
     RefPtr<Visual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
     std::vector<SurfaceIndex> unk_04;  // NOTE: 12 entries set to 0..11 by trackSceneLoad (as surfaces); nothing reads it
