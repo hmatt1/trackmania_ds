@@ -27,7 +27,7 @@ void flushTileMap(Visual2dTileMapContext* self);
 void updateTileMap(Visual2dTileMapContext* self);
 void placeTiles(Visual2dTileMapContext* self, MapScreenData* scr, int sx, int sy, int dx, int dy, int w, int h);
 void releaseTiles(Visual2dTileMapContext* self, int x, int y, int w, int h);
-BOOL wrapRect(Visual2dTileMapContext* self, MapRect* rect);
+BOOL wrapRectOrOffMap(Visual2dTileMapContext* self, MapRect* rect);
 BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt);
 int getUpdateRects(Visual2dTileMapContext* self, MapRect* rects);
 int splitRect(Visual2dTileMapContext* self, MapRect* rects);
@@ -409,7 +409,7 @@ BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
 // NOTE: the return is NOT "wrapped" (unlike wrapPosition): TRUE means the rect is past an edge of a non-wrapping axis
 //   (off the map) and the caller releases its tiles; FALSE (wrapped or inside) means place them. REVISIT: rename
 //   (e.g. wrapRectOrOffMap); the name is a dsd-config symbol.
-BOOL wrapRect(Visual2dTileMapContext* self, MapRect* rect) {
+BOOL wrapRectOrOffMap(Visual2dTileMapContext* self, MapRect* rect) {
     Visual2dMap* map = self->map;
     s32 dx = rect->right - rect->left;
     s32 dy = rect->bottom - rect->top;
@@ -708,7 +708,7 @@ void flushTileMap(Visual2dTileMapContext* self) {
         int dy = (self->rects[i].top >> 15) - self->tileY;
         int w = (self->rects[i].right - self->rects[i].left) >> 15;
         int h = (self->rects[i].bottom - self->rects[i].top) >> 15;
-        if (wrapRect(self, &rs[i]) || self->offMap) {
+        if (wrapRectOrOffMap(self, &rs[i]) || self->offMap) {
             releaseTiles(self, dx, dy, w, h);
         } else {
             placeTiles(self, sd, self->rects[i].left >> 15, self->rects[i].top >> 15, dx, dy, w, h);

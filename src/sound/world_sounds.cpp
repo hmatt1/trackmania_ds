@@ -137,7 +137,7 @@ struct WorldSounds : WorldSoundsBase {
     // A free slot moved to the playing list with a new id, or 0.
     WorldSound* alloc() {
         WorldSound* sound;
-        if (!sounds.isFull()) {
+        if (!sounds.hasFreeSlot()) {
             sound = 0;
         } else {
             u32 i = sounds.nextOf(0);
@@ -385,7 +385,7 @@ void WorldSounds::setListenerFromCamera(const MtxFx43* cameraMatrix) {
 }
 
 u32 WorldSounds::playAtXyz(const SoundNameId& name, fx32 x, fx32 y, fx32 z, s32 minDistance, s32 maxDistance, u8 loop) {
-    if (!sounds.isFull()) {
+    if (!sounds.hasFreeSlot()) {
         return soundSystem->noHandle();
     }
     // REVISIT: zz (and reading it back from v.z) only so z gets a stack slot of its own before v, after x's and
@@ -435,7 +435,7 @@ u32 WorldSounds::playAt(const SoundNameId& name, const VecFx32* pos, s32 minDist
 }
 
 u32 WorldSounds::playWaveAt(const SoundNameId& name, u32 index, const VecFx32* position, s32 min, s32 max) {
-    if (!sounds.isFull()) {
+    if (!sounds.hasFreeSlot()) {
         return soundSystem->noHandle();
     }
     VecFx32 relPos;

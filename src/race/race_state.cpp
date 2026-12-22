@@ -181,7 +181,7 @@ void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
 void raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, int unused, int cell);
 void raceHudRestart(RaceHud* self, u8 withCountdown);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
-int cameraManagerGetChosenKind(void* self);
+int cameraManagerGetCycleKind(void* self);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 void triggerListClear(void* self);
 void raceHudShowTop(RaceHud* self);
@@ -292,7 +292,7 @@ void RaceState::restart(BOOL toStart) {
     if (raceSetup_->mode != 6 && raceSetup_->mode != 7) {
         cameraManagerSetSwitchEnabled(cameraManager, 1);
         void* camera = cameraManager;
-        cameraManagerSwitchTo(camera, cameraManagerGetChosenKind(camera), 1);
+        cameraManagerSwitchTo(camera, cameraManagerGetCycleKind(camera), 1);
     }
     TrackPiece* elem = 0;
     finished = 0;

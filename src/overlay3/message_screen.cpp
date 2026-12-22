@@ -192,6 +192,6 @@ void messageScreenSetLine2ByName(const char* name) {
 
 void messageScreenSetLine2(const char* text) { copyString(getMessageScreen()->line2, text); }
 
-void messageScreenSetTextAlone(u8 textCentered) { getMessageScreen()->textCentered = textCentered; }
+void messageScreenSetTextCentered(u8 textCentered) { getMessageScreen()->textCentered = textCentered; }
 }
 

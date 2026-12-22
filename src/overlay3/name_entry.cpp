@@ -82,7 +82,7 @@ void messageScreenSetLine1(const char* text);
 void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
 void messageScreenSetLine2(const char* text);
-void messageScreenSetTextAlone(u8 textCentered);
+void messageScreenSetTextCentered(u8 textCentered);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/menus/file_name_entry_screen.cpp.
@@ -382,7 +382,7 @@ BOOL NameEntryScreen::checkName() {
             messageScreenShowLine1(1);
             messageScreenShowLine2(1);
             messageScreenSetNext(5, 1);
-            messageScreenSetTextAlone(1);
+            messageScreenSetTextCentered(1);
             stateMachine->setNextState(0x96);
             return FALSE;
         case 6:
@@ -394,7 +394,7 @@ BOOL NameEntryScreen::checkName() {
             messageScreenShowLine1(1);
             messageScreenShowLine2(1);
             messageScreenSetNext(5, 1);
-            messageScreenSetTextAlone(1);
+            messageScreenSetTextCentered(1);
             stateMachine->setNextState(0x96);
             return FALSE;
         }
@@ -406,7 +406,7 @@ BOOL NameEntryScreen::checkName() {
         messageScreenShowLine1(1);
         messageScreenShowLine2(1);
         messageScreenSetNext(5, 1);
-        messageScreenSetTextAlone(1);
+        messageScreenSetTextCentered(1);
         storeName = 0;
         stateMachine->setNextState(0x96);
         return FALSE;

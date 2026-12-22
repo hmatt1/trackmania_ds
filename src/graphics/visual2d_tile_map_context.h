@@ -19,10 +19,10 @@ struct CharArea;
 
 // A rectangle of the map (fx32), and which edges it wraps over (edges: 1 left, 2 right, 4 top, 8 bottom).
 // EVIDENCE: the rectangles getUpdateRects / splitRect make (the map, the view and its parts past the map's edges)
-//   and wrapRect moves to the map's other side by the edge flags. Was Unk_02080778_R.
+//   and wrapRectOrOffMap moves to the map's other side by the edge flags. Was Unk_02080778_R.
 struct MapRect {
-    u32 edges;  // EVIDENCE: the map edges it is past (splitRect: 1 left, 2 right, 4 top, 8 bottom; wrapRect tests them). Was unk_00.
-    s32 left;  // EVIDENCE: splitRect / wrapRect: the x the rectangle starts at (right - left its width). Was unk_04.
+    u32 edges;  // EVIDENCE: the map edges it is past (splitRect: 1 left, 2 right, 4 top, 8 bottom; wrapRectOrOffMap tests them). Was unk_00.
+    s32 left;  // EVIDENCE: splitRect / wrapRectOrOffMap: the x the rectangle starts at (right - left its width). Was unk_04.
     s32 top;  // EVIDENCE: the y it starts at (bottom - top its height). Was unk_08.
     s32 right;  // EVIDENCE: left + 0x108000 for the view (getUpdateRects); the map's width for the map. Was unk_0C.
     s32 bottom;  // EVIDENCE: top + 0xc8000 for the view; the map's height for the map. Was unk_10.

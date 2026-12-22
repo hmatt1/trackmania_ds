@@ -813,7 +813,7 @@ BOOL SoundSystem::isValid(u32 handle) {
 u32 SoundSystem::noHandle() { return *(u32*)&noHandleId; }
 
 SoundPlaySlot* SoundSystem::allocSlot(int type) {
-    if (!soundPlaySlots.isFull()) {
+    if (!soundPlaySlots.hasFreeSlot()) {
         return 0;
     }
     u32 i = soundPlaySlots.nextOf(0);

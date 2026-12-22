@@ -233,7 +233,7 @@ struct SlotPool {
     BOOL linkSlot(u32 list, u32 i);
     void sortList(u32 list, int (*cmp)(T* a, T* b));
     SlotPool();
-    BOOL isFull();
+    BOOL hasFreeSlot();
     BOOL moveToList(u32 list, u32 i);
     u32 nextOf(u32 i);
     u32 prevOf(u32 i);
@@ -256,7 +256,7 @@ SlotPool<T, N>::SlotPool() {
 }
 
 template <class T, int N>
-BOOL SlotPool<T, N>::isFull() {
+BOOL SlotPool<T, N>::hasFreeSlot() {
     if (isListEmpty(0) == 0) {
         return TRUE;
     }

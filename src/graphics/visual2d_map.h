@@ -25,7 +25,7 @@ struct Visual2dMap : Visual {
     s32 posY;  // EVIDENCE: as posX (lastY). Was unk_18.
     s32 unk_1C;
     s32 unk_20;
-    s32 wrapX;  // EVIDENCE: x edge mode: 0 none (clears past the edge), 1 wrap (wrapPosition/wrapRect), 2 clamp; 2 by the constructors. Was unk_24.
+    s32 wrapX;  // EVIDENCE: x edge mode: 0 none (clears past the edge), 1 wrap (wrapPosition/wrapRectOrOffMap), 2 clamp; 2 by the constructors. Was unk_24.
     s32 wrapY;  // EVIDENCE: as wrapX for y. Was unk_28.
     s32 scrollX;  // EVIDENCE: with scrollY the BG offset flushTileMap writes for a fullScreen map (fx32 >> 12). Was unk_2C.
     s32 scrollY;  // EVIDENCE: as scrollX. Was unk_30.

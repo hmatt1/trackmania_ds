@@ -276,7 +276,7 @@ void trackSceneSetStartModel(TrackSceneView* self, Visual3d* startModel);
 void trackSceneUpdate(TrackSceneView* p);
 void playerManagerResetAll(PlayerManagerView* self);
 CameraController* cameraManagerGetCamera(CameraManagerView* self, s32 kind);
-s32 cameraManagerGetChosenKind(CameraManagerView* self);
+s32 cameraManagerGetCycleKind(CameraManagerView* self);
 void cameraManagerSetChosenKind(CameraManagerView* self, s32 kind);
 void cameraManagerSwitchTo(CameraManagerView* self, s32 kind, s32 reset);
 void cameraManagerUpdate(CameraManagerView* self, void* target, VecFx32* vel, s32 flag);
@@ -477,7 +477,7 @@ struct RaceTrack {
     u8 maxDupIndex[127];  // EVIDENCE: per piece, the highest "%s%d_dup" collision variant raceTrackFillGrid gave it; trackLoaderListFiles lists the "_dup" files by it (src/network/network_file_transfer.cpp). Was unk_23B4.
     s32 farCullCount;  // EVIDENCE: raceTrackSetDetailLevels hides (detail level 3: neither model visible) the farthest farCullCount + 1 of farCullPieces (none when 0); raceTrackUpdateDetail raises it over the polygon budget (up to 4 or 7 by the track, maxFarCullCount) and lowers it under budget once detailRangeSq is at 0x9000. Was unk_2434, then maxDetailPieces.
     VecFx32 detailOrigin;  // EVIDENCE: where raceTrackUpdateDetail last measured from; it measures again past 0x8000 from it. Was unk_2438.
-    TrackPiece* farCullPieces[9];  // EVIDENCE: raceTrackUpdateDetail adds only pieces outside detailRangeSq; raceTrackAddDetailPiece (0x021147f8) keeps the nine FARTHEST (a new piece replaces a nearer one); raceTrackSetDetailLevels gives them level 2 (low model), hides the farthest farCullCount + 1 (level 3) and makes the next three low models translucent (0x02108330). Was unk_2444, then detailPieces.
+    TrackPiece* farCullPieces[9];  // EVIDENCE: raceTrackUpdateDetail adds only pieces outside detailRangeSq; raceTrackAddFarPiece (0x021147f8) keeps the nine FARTHEST (a new piece replaces a nearer one); raceTrackSetDetailLevels gives them level 2 (low model), hides the farthest farCullCount + 1 (level 3) and makes the next three low models translucent (0x02108330). Was unk_2444, then detailPieces.
     u32 farCullDistSq[9];  // EVIDENCE: farCullPieces' squared distances ((distSq + 0x800) >> 12 from raceTrackUpdateDetail), 0 for an empty slot. Was unk_2468, then detailDistances.
     u8 unk_248C;
     // EVIDENCE: while set raceTrackUpdate (modes 6/7) updates the detailed pieces around the camera, not the car,
@@ -536,7 +536,7 @@ void raceTrackFillGrid(RaceTrack* self);
 void raceTrackSetPieces(RaceTrack* self, TrackPiece** list, BOOL fill);
 void raceTrackRestart(RaceTrack* self, BOOL toStart);
 void raceTrackSetDetailLevels(RaceTrack* self);
-void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* piece, u32 distance);
+void raceTrackAddFarPiece(RaceTrack* self, TrackPiece* piece, u32 distance);
 void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset);
 TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
 s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* piece);
@@ -803,7 +803,7 @@ void raceTrackResetToStart(RaceTrack* self) {
     CameraManagerView* bac = getCameraManager();
     PlayerPtrBox pl;
     pl.p = players->players[followedPlayerIndex(self)];
-    cameraManagerSwitchTo(bac, cameraManagerGetChosenKind(bac), 1);
+    cameraManagerSwitchTo(bac, cameraManagerGetCycleKind(bac), 1);
     cameraManagerUpdate(bac, getPlayerCarMatrix(pl.p), &pl.p->velocity, 0);
     playerCarList->updateLods();
     trackSceneUpdate(trackScene);
@@ -992,7 +992,7 @@ void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir) {
     RaceSetup* setup = raceSetup;
     if (setup->mode == 6 || setup->mode == 7) {
         CameraManagerView* bac = cameraManager;
-        CameraController* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
+        CameraController* it = cameraManagerGetCamera(bac, cameraManagerGetCycleKind(bac));
         if (self->detailFollowsCamera != 0) {
             if (it->getWeight() < 0xf33) {
                 MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
@@ -1156,7 +1156,7 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
             trackPieceSetDetailLevel(piece, far, 0);
         }
         if (far) {
-            raceTrackAddDetailPiece(self, piece, (distSq + 0x800) >> 12);
+            raceTrackAddFarPiece(self, piece, (distSq + 0x800) >> 12);
         }
     }
     BOOL moved;
@@ -1212,7 +1212,7 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
 // Adds the far piece (at squared distance distance) to farCullPieces; if all nine are taken it replaces a nearer one
 // (the last slot nearer than it), so the nine farthest are kept.
 // EVIDENCE: see the line above (farCullPieces/farCullDistSq). Was func_ov002_021147f8.
-void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* piece, u32 distance) {
+void raceTrackAddFarPiece(RaceTrack* self, TrackPiece* piece, u32 distance) {
     BOOL flag = trackPieceView(piece)->getModel()->cull;
     if (!flag) {
         trackPieceView(piece)->getModel()->drawOrder = 0x22;

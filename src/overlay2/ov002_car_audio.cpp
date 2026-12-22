@@ -139,7 +139,7 @@ struct CameraManager {
     fx32 fovLerpTime;  // EVIDENCE: the lerp's clock, advanced by the frame's time; negative when idle. Was unk_44.
     u8 switchEnabled;  // EVIDENCE: cameraManagerHandleSwitchButton does nothing while clear. Was unk_48.
     u32 cycleIndex;  // EVIDENCE: index into cameraSwitchCycle, advanced by the camera button. Was unk_4C.
-    s32 initialKind;  // EVIDENCE: the kind cameraManagerSetChosenKind is given (1 from the constructor); never read in the ROM (cameraManagerGetChosenKind returns cameraSwitchCycle[cycleIndex] instead). Was unk_50, then chosenKind.
+    s32 initialKind;  // EVIDENCE: the kind cameraManagerSetChosenKind is given (1 from the constructor); never read in the ROM (cameraManagerGetCycleKind returns cameraSwitchCycle[cycleIndex] instead). Was unk_50, then chosenKind.
     s32 activeKind;  // EVIDENCE: the kind cameraManagerActivate last switched to. Was unk_54.
 
     CameraManager();
@@ -154,7 +154,7 @@ void mtxInterpolate43(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
 void profileSetCamera(void* self, u32 environment, s32 cameraChoice);
 
 void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
-s32 cameraManagerGetChosenKind(CameraManager* self);
+s32 cameraManagerGetCycleKind(CameraManager* self);
 void cameraManagerSetChosenKind(CameraManager* self, s32 kind);
 void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov);
 void cameraManagerHandleSwitchButton(CameraManager* self);
@@ -447,7 +447,7 @@ void cameraManagerSetChosenKind(CameraManager* self, s32 kind) {
 
 // EVIDENCE: returns cameraSwitchCycle[cycleIndex], the camera button's current kind (not initialKind); 0x020052cc and 0x021134b8
 //   switch to it with cameraManagerSwitchTo. Was func_ov002_0211d9b8.
-s32 cameraManagerGetChosenKind(CameraManager* self) {
+s32 cameraManagerGetCycleKind(CameraManager* self) {
     return cameraSwitchCycle[self->cycleIndex];
 }
 
