@@ -47,8 +47,8 @@ struct PadTouchInput : Input {
 // The PadTouchInput NitroMain makes (src/core/nitro_main.cpp, 0x0200338c).
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands between
 // unk_02046e5c's .dtcm.bss (not that object's: its 0x54-byte item sorts last) and unk_02060e30's pool, so any object
-// from this one to unk_02060e30.o could hold it; only NitroMain refers to it, and each choice links to the same
-// bytes. This object is the one right after unk_02046e5c.o, and NitroMain's other DTCM pointers stand with their
+// from this one to sound_system.o could hold it; only NitroMain refers to it, and each choice links to the same
+// bytes. This object is the one right after graphics_manager.o, and NitroMain's other DTCM pointers stand with their
 // classes' files too (docs/2026-12-10_dtcm_notes.md); only the original's source or map would decide.
 #include <nitro/dtcm_begin.h>
 // EVIDENCE: the PadTouchInput NitroMain makes (Unk_027e0504_get) and updates each frame. Was data_027e0504.

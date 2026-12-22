@@ -17,6 +17,8 @@
 #include "ov002_race_track.h"
 #include "recording_manager.h"
 #include "ov002_editor_grid.h"
+#include "ov002_car_audio.h"
+#include "ov002_editor_ui.h"
 
 #include <nitro/code32.h>
 
@@ -24,16 +26,6 @@
 #include "overlay2/ov002_editor_test_drive.h"
 
 // ---- what the unit uses from elsewhere ----
-
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
-
-// The object at editorUi (0x02106604).
-struct EditorUi {
-    ~EditorUi();
-};
 
 extern "C" {
 extern RecordingManager* recordingManager;

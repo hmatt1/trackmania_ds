@@ -35,16 +35,9 @@ extern TrackPieceCatalog* trackPieceCatalog;
 // EVIDENCE: TrackLoader adds it by rec->environment to each loaded piece's y. Was data_ov002_0212bd60.
 static const fx32 pieceYOffsetByEnvironment[3] = { 0xcd, 0, 0 };
 
-struct TrackPiece {
-    s32 id;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
-    u8 unk_04[0x98];
-    u8 rotation;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
-    u8 unk_9D[0xc0 - 0x9d];
+#include "ov002_track_piece.h"
 
-    TrackPiece(u32 id_, VecFx32* pos, int rot);
-};
-
-// EVIDENCE: a view of TrackPiece (src/overlay2/ov002_track_editor_pieces.cpp): id at 0, the collision model's name at 0x20 and
+// EVIDENCE: a view of TrackPiece (src/overlay2/ov002_track_piece.cpp): id at 0, the collision model's name at 0x20 and
 //   dupIndex at 0x24 are TrackPiece's; trackLoaderListFiles reads the race's pieces through it. Was
 //   Unk_ov002_0212a500_Piece.
 // REVISIT: a second view beside TrackPiece above only because the ROM's code reads these members as declared here.

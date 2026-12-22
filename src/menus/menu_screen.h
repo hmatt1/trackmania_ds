@@ -176,7 +176,7 @@ struct MenuScreen : GameState {
     virtual void onOtherResult(s32 result);  // result: what the tree's update returned (not an item)
 #else
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
-    // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
+    // copies of a vtable's inline functions; each of bottomScreenBackground..bottomScreenCells (vf21..vf24) has a string pool of its own, as in-class functions
     // do. Defined in the class body only for the base's object, so the derived classes' files make no copies.
     virtual void onSelectionChanged(u32 itemIndex) {}
     virtual BOOL onItemChosen(u32 itemIndex) { return 1; }

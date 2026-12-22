@@ -23,7 +23,7 @@ struct InGameMode : GameMode {
     virtual void leave();
 };
 
-// EditorMode is defined in game_mode_2.cpp (was Unk_0209d574); named only from the editor sound banks its enter loads,
+// EditorMode is defined in editor_mode.cpp (was Unk_0209d574); named only from the editor sound banks its enter loads,
 //   not shown to be the track editor's mode (see the NOTE there).
 struct EditorMode : GameMode {
     EditorMode();

@@ -18,8 +18,8 @@ extern "C" void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 // The file system (src/io/file_system.h), made by FileSystem::create (src/io/file_system.cpp).
 // REVISIT: owner picked, not shown: it lies between src/graphics/visual3d.cpp's .bss (not that object's: its 0xc and
 // 0x2c items would come after a 4-byte one in the size sort) and src/graphics/layer_list.cpp's layerList, so it is this
-// object's or one of the next five (unk_020562b4.o, unk_020567e0.o, unk_02057850.o, unk_020578f0.o, or
-// unk_02058368.o beside layerList). Of these, this one and src/resources/script_file.cpp use it (their load slots), and this
+// object's or one of the next five (script_file.o, matrix_math.o, visual.o, layer.o, or
+// layer_list.o beside layerList). Of these, this one and src/resources/script_file.cpp use it (their load slots), and this
 // one comes first; each choice links to the same bytes, so only the original's source or map would decide.
 extern "C" {
 FileSystem* fileSystem;
@@ -73,7 +73,7 @@ RefPtr<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& name, BO
 BOOL Animation::load(const char* name_) {
     char path[304];
     // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
-    // src/graphics/graphics_manager.cpp's vf31 and src/resources/model_resource.cpp; the original may have had the directory elsewhere.
+    // src/graphics/graphics_manager.cpp's modelExists and src/resources/model_resource.cpp; the original may have had the directory elsewhere.
     const char* const dir = "graphics/";
     strcpy(path, dir);
     strcat(path, name_);

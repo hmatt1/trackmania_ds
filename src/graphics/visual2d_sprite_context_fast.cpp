@@ -14,7 +14,7 @@
 
 #include <nitro/code32.h>
 
-// REVISIT: the light Visual2dSpriteContextFast of unk_02046e5c.h and this file's whole class are two declarations of one class;
+// REVISIT: the light Visual2dSpriteContextFast of src/graphics/graphics_manager.h and this file's whole class are two declarations of one class;
 // the guard hides the light one here. The class belongs in a header of its own.
 #define UNK_02084368_FULL
 #include "graphics_manager.h"

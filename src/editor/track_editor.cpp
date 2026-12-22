@@ -105,32 +105,7 @@ struct CollisionWorldHolder {
 };
 
 // A piece on the grid (0xc0 bytes; overlay 2's 0x0210a098 makes it, 0x02109b38 is its destructor).
-struct TrackPiece {
-    s32 id;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
-    u32 shapeId;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_04.
-    u8 unk_08[0x20];
-    FxVec3 position;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_28.
-    // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece::gridPos), read as y. Was unk_34, then gridX (x). Was unk_38, then
-    //   gridY (y).
-    VecFx32 gridPos;
-    FxVec3 centreOffset;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_40.
-    VecFx32 centre;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_4C.
-
-    // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them).
-    const FxVec3& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
-    const FxVec3& getCentreOffset() const { return centreOffset; }
-    const VecFx32& getCentre() const { return centre; }
-    u8 unk_58[0x44];
-    u8 rotation;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
-    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9D.
-    u8 raised;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9E.
-    u8 fixed;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9F.
-    u8 unk_A0[0xc0 - 0xa0];
-
-    TrackPiece(u32 id_, VecFx32* pos, int rot);
-    TrackPiece(const TrackPiece& other);
-    ~TrackPiece();
-};
+#include "ov002_track_piece.h"
 
 // What overlay 2's 0x02126ee4 gives for an id.
 // EVIDENCE: a view of TrackPieceInfo (overlay 2's 0x02126ee4; shapeId, name1, name2). Was Unk_02126ee4_Entry.
@@ -187,10 +162,7 @@ struct EditorUi {
 
 struct CameraManager;
 struct TrackScene;
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 // roadPainter's object (overlay 2's RoadPainter, src/overlay2/ov002_road_painter.cpp); only what this file uses.
 struct RoadPainter {
@@ -261,9 +233,9 @@ struct QuitQueryView : GameState {
 //   src/overlay2/ov002_track_loader.cpp's TrackPieceView. Was Unk_0209d25c_e598Elem.
 struct TrackPieceView {
     u8 unk_00[0x28];
-    FxVec3 position;  // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece). Was unk_28.
+    FxVec3 position;  // See src/overlay2/ov002_track_piece.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x60];
-    Visual3d* model;  // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece). Was unk_94.
+    Visual3d* model;  // See src/overlay2/ov002_track_piece.cpp (TrackPiece). Was unk_94.
 
     // REVISIT: an inline getter as TrackPiece's.
     const FxVec3& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
@@ -607,7 +579,7 @@ struct TrackEditor : RaceState {
     BOOL fitsGrid(s32 x, s32 y);
     void makeDefaultName();
 
-    // REVISIT: fadeToState's body, which vf3 has inline (vf3 comes before it in the source); a placeholder name.
+    // REVISIT: fadeToState's body, which enter has inline (enter comes before it in the source); a placeholder name.
     void next(s32 nextState_, BOOL hideTop_, BOOL hideBottom_) {
         hideTop = hideTop_;
         hideBottom = hideBottom_;

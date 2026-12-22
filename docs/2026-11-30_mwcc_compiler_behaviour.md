@@ -2178,7 +2178,7 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **Fourteen equal items took 19 unused statics.** The 14 `s_off_*` arrays (0x30 each, constructed by the `__sinit`
   in definition order, so that order is fixed) needed the ROM's scrambled `.bss` order. Exhaustive search up to three
   unused statics and random search up to eight found nothing; simulated annealing over places (between the items) and
-  sizes 1..128, up to 24 items, found 19 `static u8 s_pad_NN[n]` (src/overlay2/ov002_track_editor_pieces.cpp). The relative order of
+  sizes 1..128, up to 24 items, found 19 `static u8 s_pad_NN[n]` (src/overlay2/ov002_track_piece.cpp). The relative order of
   pads at the same place matters (don't sort a solution before applying it). The fit also showed a 4-byte `.data`
   item `@N` created by a function between the arrays and `s_str_order`.
 - **The simulator was wrong once:** with the pads it predicted the two 16-byte `.rodata` tables in the order the

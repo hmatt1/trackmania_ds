@@ -22,7 +22,7 @@ src/overlay2/ov002_editor_ui.o:
     .data       start:0x0212c9c0 end:0x0212ceb4
     .bss        start:0x0212e240 end:0x0212e244
 
-src/overlay2/ov002_track_editor_pieces.o:
+src/overlay2/ov002_track_piece.o:
     complete
     .text       start:0x02106a20 end:0x0210a260
     .rodata     start:0x0212b64c end:0x0212b688

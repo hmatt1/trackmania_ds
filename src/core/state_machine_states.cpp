@@ -350,7 +350,7 @@ StateMachine* stateMachine;
 // The save data's backup object (src/io/game_card_backup.cpp's CardBackup; its base BackupHolder keeps this pointing
 // at it). REVISIT: owner picked, not shown. Not src/io/save_tables_load.cpp's, though its save tables use it: it follows the
 // 11-byte saveTextBuffer, and in one object the size sort would put the 4-byte word first. So it is in an object
-// after the buffer's and up to this one (unk_02042750.o, unk_0204279c.o, unk_0204288c.o or this), none of which
+// after the buffer's and up to this one (game_state.o, boot_state.o, state_machine.o or this), none of which
 // refers to it (its users are the save tables, src/io/game_card_backup.cpp and SaveScreen); each choice links to the same
 // bytes, so only the original's source or map would decide. It stands here with the next interface pointers.
 struct CardBackupBase;
@@ -359,8 +359,8 @@ struct CardBackupBase;
 CardBackupBase* cardBackup;
 
 // The console's owner settings (src/core/owner_info.cpp's object; its base OwnerInfoHolder keeps this pointing at it).
-// REVISIT: owner picked, not shown: it is in cardBackup's object or a later one up to this one (unk_02042750.o,
-// unk_0204279c.o, unk_0204288c.o or this; not src/io/save_tables_load.cpp, whose 11-byte saveTextBuffer the size sort would
+// REVISIT: owner picked, not shown: it is in cardBackup's object or a later one up to this one (game_state.o,
+// boot_state.o, state_machine.o or this; not src/io/save_tables_load.cpp, whose 11-byte saveTextBuffer the size sort would
 // put after it). None of them refers to it (its users are src/core/owner_info.cpp, the text table, TrackInfo, the name
 // texts and ProfileSelectScreen), and each choice links to the same bytes: only the original's source or map would
 // decide.

@@ -32,8 +32,8 @@ extern "C" void func_020052c8(void);
 extern "C" void initMainHeap(void);
 extern "C" void createOwnerInfo(void);
 
-// REVISIT: stand-ins for four classes whose headers (unk_02046e5c.h, unk_0203df5c.h, unk_0208a960.h,
-// unk_020ded30.h) include MSL's <algorithm>: an object that does has its two nibble tables (multidef .rodata), and
+// REVISIT: stand-ins for four classes whose headers (src/graphics/graphics_manager.h, src/core/application.h, src/menus/ui_nodes.h,
+// src/sound/sound_system.h) include MSL's <algorithm>: an object that does has its two nibble tables (multidef .rodata), and
 // this object's copies, the first in link order, would be the ROM's, in the other order (leading, trailing; in
 // every variant tried). The ROM's 0x020d8490 has them as src/race/race_state.cpp gives them (trailing, leading), so
 // the original object had none: it did not include <vector> or <algorithm>. Only the size (operator new's

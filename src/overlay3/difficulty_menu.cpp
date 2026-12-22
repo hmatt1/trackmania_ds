@@ -293,7 +293,7 @@ PlatformDifficultySelectScreen::PlatformDifficultySelectScreen() : DifficultySel
 
 // The title by the menu state's mode (1 race, 7 puzzle, else platform). Both callers inline it.
 // REVISIT: a static function defined last, for the place of its strings in the pool (right after the inline
-// functions', before vf29's); its unused copy is dropped by the link. What the original had is not known.
+// functions', before showLockedMessage's); its unused copy is dropped by the link. What the original had is not known.
 static const char* difficultyTitle(MenuState* self) {  // Was Unk_ov003_021037c0_title.
     if (menuStateGetRaceMode(self) == 1) {
         return "RaceModeTitle";

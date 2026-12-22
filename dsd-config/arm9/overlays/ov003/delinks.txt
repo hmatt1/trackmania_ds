@@ -194,7 +194,7 @@ src/overlay3/vehicle_select.o:
     .data       start:0x021249f8 end:0x02124ac0
     .bss        start:0x02126e40 end:0x02126e60
 
-src/overlay3/list_screen_base.o:
+src/overlay3/front_end_menu_screen.o:
     complete
     .text       start:0x0210f570 end:0x02111904
     .init       start:0x02121abc end:0x02121aec
@@ -300,7 +300,7 @@ src/overlay3/message_screen.o:
     .data       start:0x021263f8 end:0x02126464
     .bss        start:0x02126e88 end:0x02126e90
 
-src/overlay3/language_change_handler.o:
+src/overlay3/front_end_entry_state.o:
     complete
     .text       start:0x0211bb2c end:0x0211bc88
     .data       start:0x02126464 end:0x02126488

@@ -222,9 +222,8 @@ struct SoundSystemHolder {
 //   Was Unk_027e050c_T. Members: unlinkSlot (was func_02062f64) takes slot i out of its list; linkSlot
 //   (func_02062fb8) puts an unlinked slot after the head `list`; moveToList (func_02062b9c) both; nextOf
 //   (func_02062bc0) / prevOf (func_02064664) the neighbours; isListEmpty (func_02062bc8) the head is its own next;
-//   isFull (func_02062b80) returns TRUE when the free list is NOT empty (a free slot exists; allocSlot and
-//   WorldSounds give up when it is FALSE), so the name is backwards (REVISIT: rename to hasFreeSlot, which
-//   changes dsd-config symbols); sortList (func_02064440) the merge sort below.
+//   hasFreeSlot (func_02062b80, once isFull, a backwards name) returns TRUE when the free list is NOT empty (a free
+//   slot exists; allocSlot and WorldSounds give up when it is FALSE); sortList (func_02064440) the merge sort below.
 template <class T, int N>
 struct SlotPool {
     T nodes[N];

@@ -21,15 +21,9 @@
 #include "video_player.h"
 #include "brightness_fade.h"
 #include "background_crossfader.h"
+#include "timer.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// src/core/startup_globals.cpp: a timer (fx32 seconds) and its direction.
-struct Timer {
-    fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
-    u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
-    void advanceFrames(u32 frames);
-};
 
 // REVISIT: videoPlayer (src/graphics/video_player.h, the video player) as this unit calls its open: with two more arguments
 // (0, 0) than the header has. Only open goes through this view; play through the header's class (with the view's play

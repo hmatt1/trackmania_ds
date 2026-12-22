@@ -11,6 +11,7 @@
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_const.h>
 #include <nitro/fx/fx_cp.h>
+#include "timer.h"
 
 extern s32 loadingAnimSize;
 extern s32 loadingAnimFrames;
@@ -28,14 +29,6 @@ struct WirelessLayer {
     u8 unk_000[0xde8];
     u32 linkState;
     u32 getState();
-};
-
-// EVIDENCE: a time in fx32 seconds counted up or down by frames (advanceFrames); HudTimer's race time, SplashScreen's
-//   shown time. Was Unk_020437a0.
-struct Timer {
-    fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
-    u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
-    void advanceFrames(u32 frames);
 };
 
 // The video player (src/graphics/video_player.h; its base VideoPlayerHolder keeps this pointing at the one object).

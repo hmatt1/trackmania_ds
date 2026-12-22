@@ -10,13 +10,10 @@
 #include <nitro/fx/fx.h>
 
 #include "menus/menu_screen.h"
+#include "ov002_editor_ui.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct EditorUi {
-    u8 unk_00[0x148];
-    u8 clearAllConfirmed;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_148.
-};
 extern "C" {
 extern EditorUi* editorUi;
 void editorUiBlinkMeter(EditorUi* self, int frames);

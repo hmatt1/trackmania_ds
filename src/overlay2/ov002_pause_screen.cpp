@@ -25,16 +25,14 @@
 #include "application.h"
 #include "overlay2/ov002_race_hud.h"
 #include "car_rumble.h"
+#include "hot_seat_race.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/menus/race_result_screens.cpp has it.
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 // Overlay 2's race object raceTrack; nothing of it is read here.
 struct RaceTrack;
@@ -42,9 +40,6 @@ struct RaceTrack;
 // Two of the classes 0x02042b70 creates (src/core/state_machine_states.cpp): only the functions this file calls.
 struct NetworkRace {
     void retire();
-};
-struct HotSeatRace {
-    void endTurn();
 };
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the two bytes used here are known.

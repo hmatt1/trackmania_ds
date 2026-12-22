@@ -72,11 +72,7 @@ struct SoundBankNames {
     SoundBankNames();
 };
 
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-    ~CarAudio();
-};
+#include "ov002_car_audio.h"
 
 struct UiFactory {
     u8 unk_00[0x20];

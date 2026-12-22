@@ -45,16 +45,16 @@ struct TrackPieceInfoView {
     VecFx32 direction;  // See src/overlay2/ov002_track_piece_catalog.cpp (TrackPieceInfo directionX..Z). Was unk_24.
 };
 
-// EVIDENCE: overlay 2's TrackPiece (src/overlay2/ov002_track_editor_pieces.cpp), as far as this file reads it: raceTrack's pieces,
+// EVIDENCE: overlay 2's TrackPiece (src/overlay2/ov002_track_piece.cpp), as far as this file reads it: raceTrack's pieces,
 //   trackPieceIsMultilap and raceTrackGetStart take and give it. Was Unk_ov002_0212e598_Elem.
 struct TrackPiece {
-    u32 id;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
+    u32 id;  // See src/overlay2/ov002_track_piece.cpp. Was unk_00.
     u8 unk_04[0x24];
-    VecFx32 position;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_28.
+    VecFx32 position;  // See src/overlay2/ov002_track_piece.cpp. Was unk_28.
     u8 unk_34[0x68];
-    u8 rotation;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
-    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9D.
-    u8 raised;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9E.
+    u8 rotation;  // See src/overlay2/ov002_track_piece.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/overlay2/ov002_track_piece.cpp. Was unk_9D.
+    u8 raised;  // See src/overlay2/ov002_track_piece.cpp. Was unk_9E.
 };
 
 struct RaceState;
@@ -106,10 +106,7 @@ struct TrackScene {
     Visual3dRef startModel;  // See src/overlay2/ov002_track_scene.cpp. Was unk_9C.
 };
 
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 struct GraphicsManagerBase;
 

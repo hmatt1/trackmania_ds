@@ -54,25 +54,25 @@ struct Visual3dMatrixView {
 
 // A piece of the track (0xc0 bytes; overlay 2's 0x0210a098 makes it); only what is used here.
 struct TrackPiece {
-    s32 id;  // its kind (0x39, 0x2d, 0x81 tested) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
-    u32 shapeId;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_04.
+    s32 id;  // its kind (0x39, 0x2d, 0x81 tested) See src/overlay2/ov002_track_piece.cpp. Was unk_00.
+    u32 shapeId;  // See src/overlay2/ov002_track_piece.cpp. Was unk_04.
     u8 unk_08[0x1c];
-    u8 dupIndex;   // its index in raceTrackFindNeighboursOfKind's array. See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_24.
-    u8 checkpointNumber;   // its checkpoint number See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_25.
+    u8 dupIndex;   // its index in raceTrackFindNeighboursOfKind's array. See src/overlay2/ov002_track_piece.cpp. Was unk_24.
+    u8 checkpointNumber;   // its checkpoint number See src/overlay2/ov002_track_piece.cpp. Was unk_25.
     u8 unk_26[2];
-    VecFx32 position;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_28.
-    VecFx32 gridPos;  // its place on the grid (whole numbers) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_34.
+    VecFx32 position;  // See src/overlay2/ov002_track_piece.cpp. Was unk_28.
+    VecFx32 gridPos;  // its place on the grid (whole numbers) See src/overlay2/ov002_track_piece.cpp. Was unk_34.
     u8 unk_40[0xc];
-    VecFx32 centre;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_4C.
-    fx32 size;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_58.
-    u8 cull;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_5C.
+    VecFx32 centre;  // See src/overlay2/ov002_track_piece.cpp. Was unk_4C.
+    fx32 size;  // See src/overlay2/ov002_track_piece.cpp. Was unk_58.
+    u8 cull;  // See src/overlay2/ov002_track_piece.cpp. Was unk_5C.
     u8 unk_5D[0x94 - 0x5d];
-    Visual3dMatrixView* model;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_94.
+    Visual3dMatrixView* model;  // See src/overlay2/ov002_track_piece.cpp. Was unk_94.
     u8 unk_98[4];
-    u8 rotation;   // its turn (0..3) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
-    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9D.
+    u8 rotation;   // its turn (0..3) See src/overlay2/ov002_track_piece.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/overlay2/ov002_track_piece.cpp. Was unk_9D.
     u8 unk_9E[0xb0 - 0x9e];
-    s32 pillars;  // set: it stands on pillars See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_B0.
+    s32 pillars;  // set: it stands on pillars See src/overlay2/ov002_track_piece.cpp. Was unk_B0.
     u8 unk_B4[0xc0 - 0xb4];
 
     ~TrackPiece();
@@ -185,10 +185,7 @@ struct RaceHudView {
     RetriesPanel retriesPanel;  // See src/overlay2/ov002_race_hud.cpp. Was unk_264.
 };
 
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 struct TriggerList;
 

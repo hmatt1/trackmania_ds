@@ -57,7 +57,7 @@ void LoadSaveState::enter(int prevState) {
     }
 }
 
-// REVISIT: vf4 is ARM code in the ROM (the rest is Thumb); why the original had it in a code32 block is not known.
+// REVISIT: update is ARM code in the ROM (the rest is Thumb); why the original had it in a code32 block is not known.
 #include <nitro/code32.h>
 void LoadSaveState::update(int frames) {
 }

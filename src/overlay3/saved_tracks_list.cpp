@@ -40,7 +40,7 @@ UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 
-// Non-virtual functions of FrontEndMenuScreen (src/overlay3/list_screen_base.cpp, which declares them the same way). What
+// Non-virtual functions of FrontEndMenuScreen (src/overlay3/front_end_menu_screen.cpp, which declares them the same way). What
 // vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onOtherResult's clearItems, updateScrollArrows).
 // REVISIT: C names; their real names (and whether they are members) are not known.
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);

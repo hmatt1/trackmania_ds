@@ -35,10 +35,7 @@
 // TrackInfo (src/io/save_tables.h) in place of a view; TrackInfo was Unk_ov002_0212e598_04 (a view, TrackInfoView) here.
 
 // Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/race/puzzle_test_drive.cpp has it.
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 // What TrackPieceView::model points to (src/editor/track_editor.cpp); only what this file writes.
 // REVISIT: shader is a VisualShader (src/overlay2/ov002_track_scene.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.

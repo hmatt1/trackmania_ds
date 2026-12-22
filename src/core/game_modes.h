@@ -1,5 +1,5 @@
 // GameMode: the interface of GameModes's objects (src/core/game_modes.cpp holds one per mode: 0 FrontEndMode,
-// src/core/front_end_mode.cpp; 1 InGameMode, src/core/in_game_mode.cpp; 2 EditorMode, src/core/game_mode_2.cpp). Its vtable
+// src/core/front_end_mode.cpp; 1 InGameMode, src/core/in_game_mode.cpp; 2 EditorMode, src/core/editor_mode.cpp). Its vtable
 // 0x020e13dc and destructor copies are src/core/in_game_mode.cpp's object's, the first in link order. No
 // instruction-mode pragmas: include it inside a code32 block (the destructor's copies are ARM code).
 #ifndef UNK_02091D48_H

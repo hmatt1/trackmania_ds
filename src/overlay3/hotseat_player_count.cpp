@@ -87,7 +87,7 @@ static inline Profile* hotseatProfile() {  // Was Unk_ov003_02117010_profile.
 }
 
 // A player's name in the profile.
-// REVISIT: the u32 index is what keeps vf8's loop from strength-reducing the address (the ROM multiplies by 11 in
+// REVISIT: the u32 index is what keeps makeMenus's loop from strength-reducing the address (the ROM multiplies by 11 in
 // each pass); an accessor of the profile's class is a guess.
 static inline char* hotseatPlayerName(Profile* self, u32 playerIndex) {  // Was Unk_ov003_02117010_name.
     return self->hotSeatNames[playerIndex];

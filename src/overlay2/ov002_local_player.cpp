@@ -40,10 +40,7 @@ void setControls(CarPhysics* self, const CarControls* controls);
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 // Overlay 2's object carAudio (0x318 bytes, made on first use).
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 // The controls (padInput's controls, copied to the player's input).
 // EVIDENCE: applyControls turns them into the CarControls setControls gives the car's physics: throttle and brake

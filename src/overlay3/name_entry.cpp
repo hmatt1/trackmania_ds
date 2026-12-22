@@ -22,6 +22,7 @@
 #include "graphics_manager.h"
 #include "audio_manager.h"
 #include "sound_effect_names.h"
+#include "menus/on_screen_keyboard.h"
 
 #include <nitro/code32.h>
 #include "front_end_screen.h"
@@ -29,15 +30,6 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-
-// The keyboard node (from makeKeyboard), as src/menus/file_name_entry_screen.cpp has it.
-struct OnScreenKeyboard : MenuNode {
-    virtual ~OnScreenKeyboard();
-    virtual void setLanguage(s32 language);
-    virtual void toggleAccents();
-    // REVISIT: a non-virtual wrapper, as in src/menus/file_name_entry_screen.cpp (the ROM's order of the loads).
-    void func_vf6(s32 lang) { setLanguage(lang); }
-};
 
 #include <nitro/codereset.h>
 

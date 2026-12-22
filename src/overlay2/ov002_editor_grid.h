@@ -7,7 +7,7 @@
 
 #include <vector>
 
-struct TrackPiece;  // src/overlay2/ov002_track_editor_pieces.cpp
+struct TrackPiece;  // src/overlay2/ov002_track_piece.cpp
 struct EditorUndoEntry;  // src/overlay2/ov002_editor_grid.cpp
 
 // EVIDENCE: the track editor's grid: the pieces placed (127 slots, slot 0 unused), a 20 x 20 x 20 grid of the slot in

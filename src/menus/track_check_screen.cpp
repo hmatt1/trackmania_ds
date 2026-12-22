@@ -16,15 +16,11 @@
 
 #include "menus/menu_screen.h"
 #include "state_machine.h"
+#include "ov002_editor_ui.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-struct EditorUi {
-    u8 unk_000[0x149];
-    u8 trackValid;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_149.
-};
 
 // The overlay-2 track object (src/race/race_state.cpp has more of it); only what this file reads.
 // EVIDENCE: a partial view of RaceTrack (src/overlay2/ov002_race_track.cpp). Was Unk_020c45f8_Track.

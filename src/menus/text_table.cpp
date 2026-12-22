@@ -366,7 +366,7 @@ int textTableDefaultLanguage(TextTable* self) {
 }
 
 // EVIDENCE: textTableHasConsoleLanguage: whether the region has texts in the console's language (FrontEndEntryState
-//   goes to LanguageSelectScreen (7) when not, else sets textTableDefaultLanguage's, src/overlay3/language_change_handler.cpp). Was func_0208a21c.
+//   goes to LanguageSelectScreen (7) when not, else sets textTableDefaultLanguage's, src/overlay3/front_end_entry_state.cpp). Was func_0208a21c.
 BOOL textTableHasConsoleLanguage(TextTable* self) {
     switch (self->region) {
     case 0:

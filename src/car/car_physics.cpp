@@ -19,6 +19,7 @@
 #include "sound_effect_names.h"
 #include "vehicle_config.h"
 #include "car_rumble.h"
+#include "ov002_camera_manager.h"
 
 // The collision world's interface (src/collision/collision_world.h); only its slot 10 is called here.
 struct CollisionWorldBase {
@@ -74,10 +75,6 @@ static inline int updateWheels_radToIdx(fx32 rad) {
 
 extern VehicleConfig* vehicleConfig;
 
-struct CameraManager {
-    u8 unk_00[0x2c];
-    u8 fovKickRising;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_2C.
-};
 extern "C" {
 extern CarRumble* carRumble;
 extern SoundEffectNames* soundEffectNames;

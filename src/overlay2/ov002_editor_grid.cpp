@@ -49,22 +49,22 @@ struct GridPos {
 };
 
 struct TrackPiece {
-    s32 id;       // piece id See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
-    s32 shapeId;       // shape id See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_04.
+    s32 id;       // piece id See src/overlay2/ov002_track_piece.cpp. Was unk_00.
+    s32 shapeId;       // shape id See src/overlay2/ov002_track_piece.cpp. Was unk_04.
     u8 unk_08[0x20];
-    VecFx32 position;   // world pos See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_28.
-    GridPos gridPos; // grid x, y, z See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_34.
+    VecFx32 position;   // world pos See src/overlay2/ov002_track_piece.cpp. Was unk_28.
+    GridPos gridPos; // grid x, y, z See src/overlay2/ov002_track_piece.cpp. Was unk_34.
     u8 unk_40[0x5c];
-    u8 rotation;        // rotation (0..3) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9c.
-    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9d.
-    u8 raised;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9e.
-    u8 fixed;         // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9F.
-    u8 hasLowModel;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_a0.
+    u8 rotation;        // rotation (0..3) See src/overlay2/ov002_track_piece.cpp. Was unk_9c.
+    u8 collisionEnabled;  // See src/overlay2/ov002_track_piece.cpp. Was unk_9d.
+    u8 raised;  // See src/overlay2/ov002_track_piece.cpp. Was unk_9e.
+    u8 fixed;         // See src/overlay2/ov002_track_piece.cpp. Was unk_9F.
+    u8 hasLowModel;  // See src/overlay2/ov002_track_piece.cpp. Was unk_a0.
     u8 unk_a1;
-    u8 fullEnvCost;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_a2.
+    u8 fullEnvCost;  // See src/overlay2/ov002_track_piece.cpp. Was unk_a2.
     u8 unk_a3;
     u8 unk_a4[0x0c];
-    s32 pillars;       // has pillar / supports See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_b0.
+    s32 pillars;       // has pillar / supports See src/overlay2/ov002_track_piece.cpp. Was unk_b0.
     u8 unk_b4[0x0c];
 
     const VecFx32& getPos() const { return position; }

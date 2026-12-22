@@ -7,7 +7,7 @@
 // characters it places in a character area (charArea), drawn in the sub engine's BG2 through window 0. Made with
 // forSprites set (GraphicsManager::addSpriteToAffineLayer), it starts empty and addSpriteToAffineMap copies a 2D sprite's characters into
 // it. The functions come in the reverse of their order here.
-// REVISIT: unk_02046e5c.h has a view of Visual2dTileMapContextAffine (what the graphics manager uses); this file renames it with a
+// REVISIT: src/graphics/graphics_manager.h has a view of Visual2dTileMapContextAffine (what the graphics manager uses); this file renames it with a
 // #define while including the header.
 #include <nitro.h>
 #include <string.h>

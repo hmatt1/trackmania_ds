@@ -28,24 +28,10 @@
 #include "player_manager.h"
 #include "race_state.h"
 #include "ov002_race_track.h"
+#include "ov002_hud_timer.h"
+#include "hot_seat_race.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// A counter of overlay 2's (84 bytes; as in src/hud/network_panel.cpp).
-struct HudTimer {
-    u8 unk_00[0x28];
-    s32 time;  // See src/overlay2/ov002_hud_timer.cpp. Was unk_28.
-    u8 unk_2C[0x54 - 0x2c];
-
-    HudTimer();
-    ~HudTimer();
-    void setTime(s32 seconds);
-    void setDashes(int dashes_);
-    void update(s32 frames);
-    void setShown(u8 show);
-    void removeSprites();
-    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
-};
 
 // The HUD's parts (src/hud/hud_parts.h, with the counter above).
 struct Speedometer {
@@ -197,11 +183,6 @@ struct HudBacking : ParticleSystem {
 };
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
-
-// The hot seat race (src/race/hot_seat_race.cpp); only the member called here.
-struct HotSeatRace {
-    CarRecording* bestOtherGhost();
-};
 
 extern "C" {
 extern RaceTrack* raceTrack;
@@ -439,7 +420,7 @@ void raceHudOnCheckpoint(RaceHud* self, u32 checkpointNumber) {
         raceHudShowSplitHotSeat(self, checkpointNumber);
     }
     if (raceSetup_->mode == 2) {
-        self->splitTime.setTime(self->raceClock.time);
+        self->splitTime.setTime(self->raceClock.time.seconds);
         self->splitTime.setShown(1);
         self->splitDiff.setShown(0);
         self->splitFrames = 120;
@@ -466,7 +447,7 @@ void raceHudShowSplitGhost(RaceHud* self, u32 sel) {
             best = ((CarRecording*)playerManagerGetGhost(pl, self->targetGhost)->recording)->getCheckpointTime(sel, lap);
         }
     }
-    s32 cur = self->raceClock.time;
+    s32 cur = self->raceClock.time.seconds;
     s32 diff = cur - best;
     if (diff > 0) {
         self->splitDiff.setBehind();
@@ -504,7 +485,7 @@ void raceHudShowSplitHotSeat(RaceHud* self, u32 sel) {
             }
         }
     }
-    s32 cur = self->raceClock.time;
+    s32 cur = self->raceClock.time.seconds;
     s32 diff = cur - best;
     if (diff > 0) {
         self->splitDiff.setBehind();
@@ -537,7 +518,7 @@ void raceHudOnFinish(RaceHud* self) {
         raceHudShowSplitHotSeat(self, 255);
     }
     if (raceSetup_->mode == 2) {
-        self->splitTime.setTime(self->raceClock.time);
+        self->splitTime.setTime(self->raceClock.time.seconds);
         self->splitTime.setShown(1);
         self->splitDiff.setShown(0);
         self->splitFrames = 120;
@@ -569,7 +550,7 @@ void raceHudUpdateBest(RaceHud* self) {
     if (mode == 6) {
         RaceTrack* race = raceTrack;
         if (race->trackInfo.isPlatform == 0) {
-            s32 time = self->raceClock.time;
+            s32 time = self->raceClock.time.seconds;
             s32 lim = raceSetup_->authorTime;
             if (time < lim || lim == 0) {
                 self->targetPanel.bestTime.setDashes(0);
@@ -593,7 +574,7 @@ void raceHudUpdateBest(RaceHud* self) {
         }
         return;
     }
-    s32 time = self->raceClock.time;
+    s32 time = self->raceClock.time.seconds;
     s32 best;
     if (mode == 3 || mode == 1) {
         best = rec->getRaceBestTime(raceSetup_->environment, raceSetup_->difficulty, (u8)raceSetup_->trackNumber);

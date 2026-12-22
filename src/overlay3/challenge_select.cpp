@@ -152,7 +152,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     virtual u32 backScreen() = 0;
     virtual u32 itemScreen() { return 0x5b; }
-    // REVISIT: declared after vf28 for the order of the ARM copies (vf28's first, as in the ROM).
+    // REVISIT: declared after itemScreen for the order of the ARM copies (itemScreen's first, as in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void showPurchaseRequiredMessage(u32 text, int menuItemIndex);
     virtual void showLockedMessage();
@@ -638,7 +638,7 @@ const char* ChallengeSelectScreen::titleTextName() {
 
 // The difficulty's name.
 // EVIDENCE: returns the text name "DifficultyPracticeButton".."DifficultyCustomButton". Was func_021022a4.
-// REVISIT: dont_inline keeps it a call in vf29 (the ROM calls it from its three callers); what the original had is
+// REVISIT: dont_inline keeps it a call in showPurchaseRequiredMessage (the ROM calls it from its three callers); what the original had is
 // not known.
 #pragma dont_inline on
 const char* ChallengeSelectScreen::difficultyTextName() {
@@ -830,7 +830,7 @@ struct RaceChallengeSelectScreen : ChallengeSelectScreen {
 //   "FrontEnd/Screen/PuzzleTopBG", back to 0x5e. Was Unk_ov003_02101990.
 struct PuzzleChallengeSelectScreen : ChallengeSelectScreen {
     PuzzleChallengeSelectScreen();
-    // REVISIT: vf27 declared first for the order of the ARM copies, as in the ROM.
+    // REVISIT: backScreen declared first for the order of the ARM copies, as in the ROM.
     virtual u32 backScreen();
     virtual const char* topScreenBackground();
 };
@@ -839,7 +839,7 @@ struct PuzzleChallengeSelectScreen : ChallengeSelectScreen {
 //   "FrontEnd/Screen/PlatformTopBG", back to 0x5f. Was Unk_ov003_02101978.
 struct PlatformChallengeSelectScreen : ChallengeSelectScreen {
     PlatformChallengeSelectScreen();
-    // REVISIT: vf27 declared first for the order of the ARM copies, as in the ROM.
+    // REVISIT: backScreen declared first for the order of the ARM copies, as in the ROM.
     virtual u32 backScreen();
     virtual const char* topScreenBackground();
 };

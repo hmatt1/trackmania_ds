@@ -105,7 +105,7 @@ struct HotSeatSetupScreen : FrontEndScreen {
 static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX32_CONST(97), FX32_CONST(126)};
 
 // A player's name in the profile.
-// REVISIT: the u32 index keeps vf3's loop from strength-reducing the address (as src/overlay3/hotseat_player_count.cpp).
+// REVISIT: the u32 index keeps enter's loop from strength-reducing the address (as src/overlay3/hotseat_player_count.cpp).
 static inline char* hotseatPlayerName(Profile* self, u32 playerIndex) {  // Was Unk_ov003_0211a4b4_name.
     return self->hotSeatNames[playerIndex];
 }

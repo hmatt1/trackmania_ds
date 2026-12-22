@@ -359,7 +359,7 @@ BOOL SendTrackScreen::sendTrackPieces() {
 }
 
 // The track is sent: shows "NetShareComplete" and the back button.
-// REVISIT: vf7's block, defined last so that its string is pooled first (as the ROM has it); inlined into vf7.
+// REVISIT: updateScreen's block, defined last so that its string is pooled first (as the ROM has it); inlined into updateScreen.
 static void onShareComplete(SendTrackScreen* self) {
     self->linkIconVisible = 0;
     self->waitIconVisible = 0;

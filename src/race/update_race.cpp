@@ -96,10 +96,7 @@ struct RaceHudView {
     RetriesPanel retriesPanel;  // See src/overlay2/ov002_race_hud.cpp. Was unk_264.
 };
 
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 struct PadInput;
 

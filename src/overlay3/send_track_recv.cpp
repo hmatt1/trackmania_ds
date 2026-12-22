@@ -490,7 +490,7 @@ BOOL ReceiveTrackScreen::receiveTrackPieces() {
     return FALSE;
 }
 
-// REVISIT: defined last so that its string is pooled first (it is inlined into vf7).
+// REVISIT: defined last so that its string is pooled first (it is inlined into updateScreen).
 static void resetToWaitingState(ReceiveTrackScreen* self) {
     self->waitText->setTextByName("NetShareClientWait");
     self->waitText->setVisible(1);

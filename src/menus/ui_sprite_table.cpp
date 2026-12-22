@@ -15,19 +15,9 @@
 
 #include "menus/ui_nodes.h"
 #include "menus/text_table.h"
+#include "menus/on_screen_keyboard.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// The on-screen keyboard (src/menus/on_screen_keyboard.cpp); only its size and the functions used here.
-struct OnScreenKeyboard : MenuNode {
-    u8 unk_94[0x150 - 0x94];
-
-    OnScreenKeyboard();
-    virtual ~OnScreenKeyboard();
-    virtual s32 update();
-    virtual void setLanguage(s32 language);
-    virtual void toggleAccents();
-};
 
 extern "C" {
 Ptr<Font> getFont(UiFactory* self, int fontIndex);

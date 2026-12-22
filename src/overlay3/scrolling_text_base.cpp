@@ -73,7 +73,7 @@ void ScrollingTextScreen::enter(int prevState) {
         RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 1, spriteEntry->idleCell);
         sprite->screen = 1;
         sprite->visible = 1;
-        // REVISIT: vf60's second parameter is a u32 in src/graphics/graphics_manager.h; here it is a position.
+        // REVISIT: drawSpriteToBitmap's second parameter is a u32 in src/graphics/graphics_manager.h; here it is a position.
         graphicsManager_->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
     }
     {

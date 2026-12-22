@@ -27,7 +27,7 @@
 
 // ---- the unit ----
 
-// REVISIT: fadingOut is set by vf25 and cleared when vf4 leaves.
+// REVISIT: fadingOut is set by onScrolledToEnd and cleared when update leaves.
 // EVIDENCE: CreditsScreen: screen 0x53, the options' "OptionsCreditsButton": top "FrontEnd/Screen/CreditsTopBG",
 //   bottom "FrontEnd/Screen/CreditsBottomBG", its texts from the script "config/credits" (table "credits"), on
 //   ScrollingTextScreen. Was Unk_ov003_0210af94.
@@ -51,7 +51,7 @@ struct CreditsScreen : ScrollingTextScreen {
 #include <nitro/codereset.h>
 
 // REVISIT: a counted pointer to a text node, as Ptr<MenuNode> but released as MenuNodeSelectedPtr is (the count
-// decremented through the slot read again, tested through the value read before), as vf15's ROM has it; vf15 passes
+// decremented through the slot read again, tested through the value read before), as makeTexts's ROM has it; makeTexts passes
 // it to push_back as the Ptr it is laid out as. With Ptr the release uses one register. What the original had
 // is not known.
 // EVIDENCE: a counted pointer to a text node (MenuNode*, addRef / release). Was Unk_ov003_0210abf0_Text.

@@ -28,18 +28,7 @@
 struct TriggerList;
 struct gaTrigger;
 
-// The track objects' handlers' base (src/race/track_object_handlers.cpp; vtable 0x020e03c8, slot 2 pure), as src/collision/camera_trigger_handler.cpp has it.
-struct TrackObjectHandler {
-    // REVISIT: a byte the derived classes' constructors set to 1 between the two vtable stores, as in
-    // src/collision/camera_trigger_handler.cpp.
-    u8 unk_04;
-    TrackObjectHandler() : unk_04(1) {}
-    virtual ~TrackObjectHandler() {}
-    // NOTE: returns 0 (FALSE) on success and nonzero on failure: every override returns FALSE after making its
-    //   object; CameraTriggerHandler::create returns TRUE only when it made no trigger (src/collision/camera_trigger_handler.cpp).
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
-                     LuaRef* table) = 0;
-};
+#include "track_object_handler.h"
 
 // The handlers by name (src/race/track_object_handlers.cpp, 0x18 bytes); only what this file calls.
 struct TrackObjectHandlers {
@@ -372,7 +361,7 @@ struct TrackObjectSetup {
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown: each pointer of 0x027e0ba4..0x027e0c04 standing with its class's file gives
 // their order; one object holding several of 0x027e0ba4..0x027e0bb8 (their creator src/core/in_game_mode.cpp, or overlay
-// 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part src/race/update_race.cpp, which uses all of them
+// 2's RaceTrack object, linked after car_wheel.o by its ITCM part src/race/update_race.cpp, which uses all of them
 // but this one) would give it only by the size sort's chance order. Each choice links to the same bytes; only the
 // original's source or map would decide.
 #include <nitro/dtcm_begin.h>

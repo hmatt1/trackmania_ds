@@ -9,23 +9,11 @@
 // thing is.
 #include <nitro.h>
 
+#include "ov002_track_piece.h"
+
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// A track piece (src/overlay2/ov002_editor_grid.cpp has more of it).
-struct TrackPiece {
-    s32 id;  // piece id See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
-    u8 unk_04[0x9c - 0x04];
-    u8 rotation;  // rotation (0..3) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
-    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9D.
-    u8 raised;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9E.
-    u8 fixed;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9F.
-    u8 unk_A0[0xc0 - 0xa0];
-
-    TrackPiece(u32 id_, VecFx32* pos, int rot);
-    ~TrackPiece();
-};
 
 // The grid's undo record (src/overlay2/ov002_editor_grid.cpp).
 struct EditorUndoEntry {

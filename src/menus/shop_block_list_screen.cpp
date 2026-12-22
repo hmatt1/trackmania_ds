@@ -83,7 +83,7 @@ static inline int radiansToSinIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-// REVISIT: stand-ins for what vf3 does through inline functions (their locals come after vf3's own on the stack):
+// REVISIT: stand-ins for what enter does through inline functions (their locals come after enter's own on the stack):
 // the clear colour, a light (its direction normalized, (0, 0, 1) when zero, as src/collision/matrix_math.cpp's vector does)
 // and the camera's matrix.
 static inline void applyClearColor(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
@@ -117,7 +117,7 @@ static inline void setCameraLookAt(Camera* cam, const VecFx32* eye) {
     mtxLookAt(&cam->matrix, eye, &at, &up);
 }
 
-// REVISIT: a stand-in. vf3 has this function's code in it (its locals after vf3's own on the stack); defined after
+// REVISIT: a stand-in. enter has this function's code in it (its locals after enter's own on the stack); defined after
 // loadBlockModel, it puts its strings before loadBlockModel's in the pool, as in the ROM (the compiler takes the
 // literals in the reverse of the functions' order). Not inline: an inline function's literals are not in the pool.
 // The copy the compiler also makes of it is not called, and the link drops it.

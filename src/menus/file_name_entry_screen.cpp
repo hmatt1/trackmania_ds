@@ -23,20 +23,11 @@
 #include "state_machine.h"
 #include "save_tables.h"
 #include "race_setup.h"
+#include "menus/on_screen_keyboard.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-
-// The keyboard node (from makeKeyboard): keyboardGetChar gives a key's character, keyboardSetLocked locks it (when the
-// name is full); vf6 is given the language.
-struct OnScreenKeyboard : MenuNode {
-    virtual ~OnScreenKeyboard();
-    virtual void setLanguage(s32 language);
-    virtual void toggleAccents();
-    // REVISIT: a non-virtual wrapper; with textTableLanguageArg() it gives the ROM's order of vf26's loads.
-    void func_vf6(s32 lang) { setLanguage(lang); }
-};
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;

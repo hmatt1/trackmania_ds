@@ -41,7 +41,7 @@ struct TimeOfDayMenuScreen : FrontEndMenuScreen {
     // the object): docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions".
     virtual ~TimeOfDayMenuScreen() {}
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
-    // REVISIT: vf11 declared before vf10 for the order of their copies and strings (vf11's first in the ROM).
+    // REVISIT: bottomScreenBackground declared before topScreenBackground for the order of their copies and strings (bottomScreenBackground's first in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SunsetTopBG"; }
     virtual BOOL onItemChosen(int itemIndex);

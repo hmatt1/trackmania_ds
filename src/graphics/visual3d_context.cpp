@@ -8,7 +8,7 @@
 // copies each part needs land in the ROM's section (docs/2026-11-30_mwcc_compiler_behaviour.md).
 // REVISIT: the file ends in ARM (no codereset.h after code32.h): with it, the vector copies come out Thumb and do
 // not match. The Thumb functions (0x02071d9c.., 0x02072608, 0x02072fb4, 0x02073338, 0x02073d20) still come out Thumb.
-// REVISIT: unk_02046e5c.h has a view of Visual3dContext (what the frame code uses); this file renames it with a
+// REVISIT: src/graphics/graphics_manager.h has a view of Visual3dContext (what the frame code uses); this file renames it with a
 // #define while including the header. The class needs the G3D structs defined here, so it is not in a shared
 // header yet.
 #include <nitro.h>

@@ -1,5 +1,5 @@
 // The collision mesh of the 12th table (src/collision/collision_mesh.cpp): CollisionMesh and its parts. The shape of type 2
-// (src/collision/trimesh_primitive.cpp) reads it. Include after src/graphics/graphics_manager.h (which has no include guard).
+// (src/collision/trimesh_primitive.cpp) reads it. Include after src/graphics/graphics_manager.h.
 #ifndef UNK_020DF9C0_H
 #define UNK_020DF9C0_H
 

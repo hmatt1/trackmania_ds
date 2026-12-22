@@ -177,7 +177,7 @@ u16 worldSoundVolumeByAngle[65] = {
 // The WorldSounds NitroMain makes (src/core/nitro_main.cpp, 0x020033a8) and calls each frame.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right after
 // unk_02060e30's .dtcm.bss (not that object's: its 0x380-byte pool sorts last), where this object's would, but any
-// object from this one to unk_02071d9c.o (whose three DTCM words are 4 bytes too) could hold it; only NitroMain
+// object from this one to visual3d_context.o (whose three DTCM words are 4 bytes too) could hold it; only NitroMain
 // refers to it, and each choice links to the same bytes. NitroMain's other DTCM pointers stand with their classes'
 // files too (docs/2026-12-10_dtcm_notes.md); only the original's source or map would decide.
 // EVIDENCE: NitroMain's pointer to the WorldSounds it creates (as the class; worldSounds is the same object as

@@ -86,7 +86,7 @@ static FxVec2 usLanguageButtonPos[3] = {
 #include <nitro/dtcm_end.h>
 
 // The selected node's id (-1: none), the node released at once (as in src/menus/track_settings_screen.cpp).
-// REVISIT: an inline helper (vf7's only call), for the node's stack place (after vf7's temporaries); its real form
+// REVISIT: an inline helper (updateScreen's only call), for the node's stack place (after updateScreen's temporaries); its real form
 // is not known.
 static inline s32 getSelectedNodeId(Menu* tree) {  // Was Unk_ov003_0210435c_id, then getSelectedId.
     MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
@@ -95,7 +95,7 @@ static inline s32 getSelectedNodeId(Menu* tree) {  // Was Unk_ov003_0210435c_id,
 
 // Shows the chosen language on the bottom screen's tree and its top background (unless a background is still
 // loading), and hides the bottom screen's buttons for six frames (vf7 shows them again).
-// REVISIT: inline (vf7 and vf8 end the same way); its name and real form are not known.
+// REVISIT: inline (updateScreen and makeMenus end the same way); its name and real form are not known.
 inline void LanguageSelectScreen::showLanguage() {
     getItemMenu()->selectNodeById(language);
     if (backgroundFader->screens[0].fadeLeft <= 0 && backgroundFader->screens[1].fadeLeft <= 0) {
@@ -238,7 +238,7 @@ BOOL LanguageSelectScreen::applyLanguage(int language_) {
 }
 
 // The screen's index of the current profile's language, or else the texts'.
-// REVISIT: kept out of vf3 (its only caller here) with dont_inline; the original perhaps had another caller.
+// REVISIT: kept out of enter (its only caller here) with dont_inline; the original perhaps had another caller.
 #pragma dont_inline on
 // EVIDENCE: the screen's index of the current profile's language (else the texts'); vf3 starts the selection on it.
 //   Was func_02104364.

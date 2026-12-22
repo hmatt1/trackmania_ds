@@ -19,20 +19,9 @@
 
 #include <algorithm>
 #include <vector>
+#include "ov002_hud_timer.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// A counter of overlay 2's (84 bytes; as in src/hud/network_panel.cpp).
-struct HudTimer {
-    u8 unk_00[0x54];
-
-    HudTimer();
-    ~HudTimer();
-    void setTime(s32 seconds);
-    void setShown(u8 show);
-    void removeSprites();
-    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
-};
 
 extern "C" {
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,

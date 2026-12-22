@@ -1,5 +1,7 @@
 // Classes of src/graphics/graphics_manager.cpp: the graphics manager GraphicsManager, its bases, the resource-table template and
 // the types their members hold.
+#ifndef GRAPHICS_MANAGER_H
+#define GRAPHICS_MANAGER_H
 
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -1026,3 +1028,5 @@ struct GraphicsManager : GraphicsManagerBase {
     //   Was func_0204d8e4.
     BOOL initialize();
 };
+
+#endif

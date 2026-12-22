@@ -27,7 +27,7 @@ struct GroundColor {
 };
 
 // EVIDENCE: a partial view of TrackScene (src/overlay2/ov002_track_scene.cpp). Was Unk_0209f470_027e0bb8.
-// REVISIT: a view of trackScene (src/core/in_game_mode.cpp and others declare parts of the class; no header). The
+// REVISIT: a view of trackScene (the class is in src/overlay2/ov002_track_scene.h since 2026-12-21; not tried here). The
 // constructor loads the four words and then stores them, which only an inline function returning the value gives
 // (an assignment of the member, or of a reference to it, loads and stores word by word).
 struct TrackSceneView {

@@ -12,17 +12,7 @@
 
 struct RaceHud;
 
-// A counter of overlay 2's (84 bytes; as in src/hud/network_panel.cpp).
-struct HudTimer {
-    u8 unk_00[0x54];
-
-    HudTimer();
-    ~HudTimer();
-    void update(s32 frames);
-    void setShown(u8 show);
-    void removeSprites();
-    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
-};
+#include "ov002_hud_timer.h"
 
 // The HUD parts' common methods (EVIDENCE for each class below): create(mode) is called by RaceHud::load, destroy
 // by RaceHud::unload, reset by raceHudReset, update by raceHudUpdate each frame, setShown by raceHudShowTop /

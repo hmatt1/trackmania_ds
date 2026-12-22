@@ -23,12 +23,7 @@
 
 extern "C" ObjectPool particlePool;
 
-struct TrackScene {
-    u8 unk_00[0x3c];
-    // See src/overlay2/ov002_track_scene.cpp (TrackScene::material0Diffuse), read as r, g, b. Was unk_3C, then diffuseR (r).
-    //   Was unk_40, then diffuseG (g). Was unk_44, then diffuseB (b).
-    FxColor material0Diffuse;
-};
+#include "ov002_track_scene.h"
 
 extern "C" TrackScene* trackScene;
 

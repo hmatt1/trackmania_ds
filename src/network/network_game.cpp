@@ -258,7 +258,7 @@ void NetworkGame::sendUpdate(u32 frames) {
 
 // 0x02040b5c calls this four times and the ROM keeps the calls, so it was bigger in the source than in the code, or
 // not open to inlining; see the notes on 0x0203e434 in unk_0203df5c.cpp.
-// REVISIT: as in unk_0203df5c.cpp, the pragma stands for what kept this from being inlined.
+// REVISIT: as in src/core/application.cpp, the pragma stands for what kept this from being inlined.
 #pragma auto_inline off
 // EVIDENCE: *dst = *src for a PackedPlayerState; sendStates copies the four states into message 5. Was func_02040ed4.
 static PackedPlayerState* copyPlayerState(PackedPlayerState* dst, const PackedPlayerState* src) {

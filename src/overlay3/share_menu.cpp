@@ -41,7 +41,7 @@ s32 menuStateGetMainMenuItem(MenuState* self);
 //   Unk_ov003_0210c63c.
 struct ShareMenuScreen : FrontEndMenuScreen {
     // REVISIT: a slot of this class's own (FrontEndMenuScreen has 27, so it is slot 27 wherever it is declared);
-    // what it is is not known. Declared first for the order of the copies (vf27, vf10, vf11).
+    // what it is is not known. Declared first for the order of the copies (vf27, topScreenBackground, bottomScreenBackground).
     virtual BOOL vf27() { return FALSE; }
 
     ShareMenuScreen();

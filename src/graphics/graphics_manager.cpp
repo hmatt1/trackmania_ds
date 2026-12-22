@@ -973,7 +973,7 @@ void GraphicsManager::drawFrame() {
                     } else {
                         // REVISIT: deferredParticles is a vector<u32> holding element pointers, and the pun gives the
                         // ROM's code (the element is stored, then passed by address). Its real element type is
-                        // probably a pointer; see the std::vector<u32> stand-in in unk_02046e5c.h.
+                        // probably a pointer; see the std::vector<u32> stand-in in src/graphics/graphics_manager.h.
                         deferredParticles.push_back(*(u32*)&element);
                     }
                 } else if (type == 2) {

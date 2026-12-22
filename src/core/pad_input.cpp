@@ -38,7 +38,7 @@ struct PadInput {
 // REVISIT: that this object defines it is read from the DTCM order, not shown: each singleton pointer of
 // 0x027e0ba4..0x027e0c04 standing where its class's file stands in the link gives their order (by the
 // constructors' modules and addresses); one object holding several of 0x027e0ba4..0x027e0bb8 (their creator
-// src/core/in_game_mode.cpp, or overlay 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part
+// src/core/in_game_mode.cpp, or overlay 2's RaceTrack object, linked after car_wheel.o by its ITCM part
 // src/race/update_race.cpp, which uses all of them but 0bb0) would give it only by the size sort's chance order of
 // equal-sized items. Each choice links to the same bytes; only the original's source or map would decide
 // (docs/2026-12-10_dtcm_notes.md).

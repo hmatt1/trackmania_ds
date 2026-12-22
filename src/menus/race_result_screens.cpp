@@ -36,10 +36,10 @@
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
+#include "ov002_hud_timer.h"
+#include "ov002_camera_manager.h"
+#include "hot_seat_race.h"
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the byte set here is known.
 // EVIDENCE: a view of TrackEditor (index 0x56; endTestDrive at 0xe6). Was Unk_020bdbf0_56.
@@ -51,12 +51,6 @@ struct TrackEditorView {
 // Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020bdbf0_Names (a view) here.
 
 // CameraController (src/race/camera_controller.h) in place of a view; CameraController was Unk_027e0bac_Part (a view) here.
-
-struct CameraManager {
-    u8 unk_00[0x28];
-    s32 fovKick;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_28.
-    u8 fovKickRising;  // See src/overlay2/ov002_camera_manager.cpp (CameraManager). Was unk_2C.
-};
 
 extern "C" {
 extern RaceTrack* raceTrack;
@@ -125,19 +119,6 @@ struct NetworkRaceRank {
         }
         return points > o.points;
     }
-};
-
-// A counter of overlay 2's (84 bytes; as in src/hud/network_panel.cpp).
-struct HudTimer {
-    u8 unk_00[0x54];
-
-    HudTimer();
-    ~HudTimer();
-    void setTime(s32 seconds);
-    void setDashes(int dashes_);
-    void setShown(u8 show);
-    void removeSprites();
-    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // ---- the unit ----
@@ -1215,11 +1196,6 @@ void QuickRaceResultScreen::leave(int nextState) {
     }
     RaceResultScreen::leave(nextState);
 }
-
-// REVISIT: a view of the hot seat race (class index 0x29, src/race/hot_seat_race.cpp): only the member this file calls.
-struct HotSeatRace {
-    s32 getWinner();  // the winner's index, -1 for a draw
-};
 
 // ---- HotSeatResultScreen ----
 

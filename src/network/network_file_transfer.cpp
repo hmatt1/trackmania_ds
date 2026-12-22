@@ -57,17 +57,8 @@ struct TrackLoader {
     TrackLoader() : bitCount(0), bitPos(0) {}
 };
 
-struct CameraManager {
-    u8 unk_00[0x58];
-    CameraManager();
-    ~CameraManager();
-};
-
-struct TrackScene {
-    u8 unk_00[0x104];
-    TrackScene();
-    ~TrackScene();
-};
+#include "ov002_track_scene.h"
+#include "ov002_camera_manager.h"
 
 // REVISIT: a stand-in. The list trackLoaderListFiles fills is a vector of another type than unk_2C's: its
 // destructor and erase_at_end are copies of their own (0x02097220, 0x020974d8). What its element or allocator is is
@@ -350,7 +341,7 @@ void NetworkFileTransfer::update(int frames) {
         networkLink->end(0);
         switchMode(0, 0x3c, 0);
     }
-    // REVISIT: the ROM reads graphicsManager before it calls vf30; written in one expression it reads it after.
+    // REVISIT: the ROM reads graphicsManager before it calls wirelessLayer->getLinkLevel; written in one expression it reads it after.
     GraphicsManagerBase* gfx = graphicsManager;
     gfx->setLoadingSpriteCell(1, wirelessLayer->getLinkLevel() + 10);
 }

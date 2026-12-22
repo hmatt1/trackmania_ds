@@ -64,10 +64,7 @@ struct MenuItemNodes;  // the second vector's element (src/menus/menu_screen.h)
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 extern "C" {
 extern RaceTrack* raceTrack;

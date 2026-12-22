@@ -810,7 +810,7 @@ s_grid_52 kind:data(any) addr:0x0212bc04
 s_grid_42 kind:data(any) addr:0x0212bc4c
 s_grid_44 kind:data(any) addr:0x0212bcb8
 pieceYOffsetByEnvironment kind:data(any) addr:0x0212bd60
-__sinit_ov002_track_editor_pieces kind:function(arm,size=0x4c0) addr:0x0212bd6c
+__sinit_ov002_track_piece kind:function(arm,size=0x4c0) addr:0x0212bd6c
 __sinit_ov002_race_mode_race kind:function(arm,size=0x4c) addr:0x0212c22c
 __sinit_ov002_fine_smoke_emitter kind:function(arm,size=0x3c) addr:0x0212c278
 __sinit_ov002_trigger_list kind:function(arm,size=0x124) addr:0x0212c2b4
@@ -818,7 +818,7 @@ __sinit_ov002_race_track kind:function(arm,size=0x124) addr:0x0212c3d8
 __sinit_ov002_race_hud kind:function(arm,size=0x54) addr:0x0212c4fc
 __sinit_ov002_track_object_setup kind:function(arm,size=0x1a8) addr:0x0212c550
 __sinit_ov002_track_piece_data kind:function(thumb,size=0x20) addr:0x0212c6f8
-.p__sinit_ov002_track_editor_pieces kind:data(word) addr:0x0212c718
+.p__sinit_ov002_track_piece kind:data(word) addr:0x0212c718
 .p__sinit_ov002_race_mode_race kind:data(word) addr:0x0212c71c
 .p__sinit_ov002_fine_smoke_emitter kind:data(word) addr:0x0212c720
 .p__sinit_ov002_trigger_list kind:data(word) addr:0x0212c724
@@ -992,8 +992,8 @@ _ZGVN21CheckpointTriggerPoolILi0EE6s_poolE kind:bss addr:0x0212e58c
 _ZGVN21FinishLineTriggerPoolILi0EE6s_poolE kind:bss addr:0x0212e590
 data_ov002_0212e594 kind:bss(size=0x1) addr:0x0212e594
 raceTrack kind:bss addr:0x0212e598
-@16965 kind:bss addr:0x0212e59c
-@16966 kind:bss addr:0x0212e5a8
+@16979 kind:bss addr:0x0212e59c
+@16980 kind:bss addr:0x0212e5a8
 _ZN19FinishLineTrigger_TILi0EE5s_unkE kind:bss(size=0x1) addr:0x0212e5b4
 _ZN19CheckpointTrigger_TILi0EE5s_unkE kind:bss(size=0x1) addr:0x0212e5b8
 carAudio kind:bss addr:0x0212e5bc

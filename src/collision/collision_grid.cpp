@@ -2,7 +2,7 @@
 // data. initCollisionGrid sets up the grid of the .hzc collision mesh (the object at 0x02069814, which calls it twice);
 // walkGridSegment (ITCM) gives the cells of a unit grid along a segment (that object's segment query calls it).
 // REVISIT: that walkGridSegment is this object's is a guess. Its place in ITCM says only that its object is one of
-// the game's from unk_02078434.o (whose ITCM code it follows) to unk_02080cf4.o, before sbc_tm.o (0x0208100c); it
+// the game's from texture_manager.o (whose ITCM code it follows) to pooled_string_pool.o, before sbc_tm.o (0x0208100c); it
 // has no data, and nothing but unk_02069814 calls it, so each choice links to the same bytes and only the
 // original's source or map would decide.
 // This file is in that range, is Thumb too, serves the same caller and uses the same fx64c arithmetic. It could be an

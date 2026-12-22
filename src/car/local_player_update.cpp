@@ -65,10 +65,7 @@ struct LocalPlayerView {
 };
 
 // Overlay 2's object carAudio (0x318 bytes, made on first use).
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 // One of cameraManager's items (overlay 2's 0x0211dc34 gives them); only loopMode is written here.
 // EVIDENCE: a view of CarMountedCamera: cameraManagerGetCamera(.., 3) gives kind 3 (src/race/camera_controller.h), its loopMode in CarMountedCamera's own fields (0x68..0x88). Was Unk_01fff43c_Item.

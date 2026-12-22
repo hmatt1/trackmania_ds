@@ -11,16 +11,16 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: local views of the owner (TrackEditor, defined in src/editor/track_editor.cpp) and of its pieces (TrackPiece,
-// defined in src/overlay2/ov002_track_editor_pieces.cpp; src/editor/track_editor.cpp has its own copy), read through casts; neither class
-// is in a header yet. Only what this file reads.
+// REVISIT: local views of the owner (TrackEditor, defined in src/editor/track_editor.cpp, no header) and of its pieces
+// (TrackPiece, in src/overlay2/ov002_track_piece.h since 2026-12-21; this view not tried against it), read through casts.
+// Only what this file reads.
 
 // EVIDENCE: a view of TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece). Was Unk_020d1ff8_Piece.
 struct TrackPieceView {
     s32 unk_00;
     u32 shapeId;  // Was unk_04. piece shape ID passed to getShape().
     u8 unk_08[0x20];
-    VecFx32 position;  // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece). Was unk_28.
+    VecFx32 position;  // See src/overlay2/ov002_track_piece.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x68];
     const VecFx32& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
     u8 rotation;  // Was unk_9C. piece rotation (0..3 quarter turns).

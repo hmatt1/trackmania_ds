@@ -82,7 +82,7 @@ enum { NodeSpriteVecSize = sizeof(std::vector<NodeSprite>) };
 
 // REVISIT: what Menu::getSelectedNode returns (the node the pad is on): a counted pointer whose destructor
 // decrements the count through the pointer's slot read again as a base pointer, and tests it (and deletes the object)
-// through the value passed in. Both callers (the base screen's vf25 0x020b9ca4, the editor's settings' update
+// through the value passed in. Both callers (the base screen's updateScreen 0x020b9ca4, the editor's settings' update
 // 0x020c41f6) read the node's id and release it at once, and there the ROM tests and counts through the first read
 // of the pointer and decrements through a second. Ptr's own release reads the pointer once there; no way of
 // writing it with the pointer's own type gives the ROM's two reads, the cast does. As Ptr's destructor the same

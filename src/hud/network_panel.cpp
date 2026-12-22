@@ -20,6 +20,7 @@
 #include "menus/text_table.h"
 #include "player_manager.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_hud_timer.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -36,20 +37,6 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void raceHudShowCountdownBacking(RaceHud* self, int showCountdown);
 }
-
-// A counter of overlay 2's (84 bytes; its functions are overlay 2's: 0x0210f04c constructs it, 0x0210efa0 destroys
-// it).
-struct HudTimer {
-    u8 unk_00[0x54];
-
-    HudTimer();
-    ~HudTimer();
-    void setTime(s32 seconds);
-    void setDashes(int dashes_);
-    void setShown(u8 show);
-    void removeSprites();
-    void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
-};
 
 // ---- the unit ----
 

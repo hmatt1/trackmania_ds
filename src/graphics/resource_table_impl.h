@@ -1,5 +1,5 @@
 // The resource tables' template members that are not defined in their classes (src/graphics/graphics_manager.h). Included by
-// every object that instantiates them, after src/graphics/graphics_manager.h (which has no include guard), where
+// every object that instantiates them, after src/graphics/graphics_manager.h, where
 // src/graphics/graphics_manager.cpp had them.
 #ifndef UNK_0204C114_IMPL_H
 #define UNK_0204C114_IMPL_H

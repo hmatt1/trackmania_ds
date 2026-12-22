@@ -28,6 +28,7 @@
 #include "car_rumble.h"
 #include "race_setup.h"
 #include "player_car_list.h"
+#include "ov002_camera_manager.h"
 
 #include <nitro/code32.h>
 
@@ -97,23 +98,13 @@ struct PadInput {
     PadInput();
 };
 
-struct CameraManager {
-    u8 unk_00[0x58];
-    CameraManager();
-    ~CameraManager();
-};
-
 struct TrackObjectSetup {
     u8 unk_00[0xc];
     TrackObjectSetup();
     ~TrackObjectSetup();
 };
 
-struct TrackScene {
-    u8 unk_00[0x104];
-    TrackScene();
-    ~TrackScene();
-};
+#include "ov002_track_scene.h"
 
 // A player: one of the classes derived from the players' base class (src/overlay2/ov002_player.h).
 // EVIDENCE: a view of GhostPlayer (a Player with ghostIndex at 0xd0). Was Unk_02092458_Obj.

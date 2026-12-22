@@ -4,7 +4,7 @@
 // Visual2dTileMapContext (src/graphics/visual2d_tile_map_context.h), the 2D map context of a layer element of type 3, and its pool mapContextPool
 // ("dsVisual2dTileMapContext"). The functions come in the reverse of their order here, then the copies of the tables'
 // release (0x02080c4c, 0x02080ca0).
-// REVISIT: unk_02046e5c.h has a view of Visual2dTileMapContext (what the graphics manager uses); this file renames it with a
+// REVISIT: src/graphics/graphics_manager.h has a view of Visual2dTileMapContext (what the graphics manager uses); this file renames it with a
 // #define while including the header.
 #include <nitro.h>
 #include <string.h>
@@ -407,8 +407,7 @@ BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
 // EVIDENCE: moves a rectangle past an edge to the map's other side (mode 1); TRUE when it is off a non-wrapping
 //   map (mode 0), which flushTileMap then clears. Was func_0207f8c4.
 // NOTE: the return is NOT "wrapped" (unlike wrapPosition): TRUE means the rect is past an edge of a non-wrapping axis
-//   (off the map) and the caller releases its tiles; FALSE (wrapped or inside) means place them. REVISIT: rename
-//   (e.g. wrapRectOrOffMap); the name is a dsd-config symbol.
+//   (off the map) and the caller releases its tiles; FALSE (wrapped or inside) means place them (hence the name).
 BOOL wrapRectOrOffMap(Visual2dTileMapContext* self, MapRect* rect) {
     Visual2dMap* map = self->map;
     s32 dx = rect->right - rect->left;

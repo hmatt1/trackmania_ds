@@ -41,10 +41,7 @@ static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
 #include "car_params.h"
 
 // trackScene (an overlay 2 object in DTCM); only the matrix is read here.
-struct TrackScene {
-    u8 unk_00[0xc4];
-    MtxFx43 startMatrix;  // See src/overlay2/ov002_track_scene.cpp. Was unk_C4.
-};
+#include "ov002_track_scene.h"
 
 struct TriggerList;
 

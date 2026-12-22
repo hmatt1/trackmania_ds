@@ -117,7 +117,7 @@ void SavedTrackScreen::saveLayers() {
     }
 }
 
-// REVISIT: called only from vf5, which the ROM does not inline it into (as with the sprite setters in
+// REVISIT: called only from leave, which the ROM does not inline it into (as with the sprite setters in
 // src/core/application.cpp: more source than code, or another caller the link dropped).
 #pragma auto_inline off
 void SavedTrackScreen::restoreLayers() {

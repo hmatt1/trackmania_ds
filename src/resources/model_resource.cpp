@@ -534,7 +534,7 @@ u32 Model::getCustomPaletteSize() {
         char name_[16];
         MI_CpuClearFast(name_, sizeof(name_));
         // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
-        // unk_02046e5c.cpp's vf31; what the original wrote is not known (a name defined elsewhere?).
+        // src/graphics/graphics_manager.cpp's modelExists; what the original wrote is not known (a name defined elsewhere?).
         const char* const prefix = "custom_pl";
         strcpy(name_, prefix);
         return getTextureManager()->getPaletteSize(textureData, name_, 0);
@@ -547,7 +547,7 @@ u32 Model::getCustomPaletteSize() {
 BOOL Model::fillPaletteVariant(u8 a, u32 b, u16* c, u16 n) { return FALSE; }
 
 // REVISIT: load is its only caller and the compiler would inline it there; the ROM calls it. The pragma stands for
-// whatever kept it out of line in the original (as in unk_0203df5c.cpp).
+// whatever kept it out of line in the original (as in src/core/application.cpp).
 #pragma auto_inline off
 void Model::setupModel() {
     NNSG3dResMdlSet* set = modelSet;

@@ -150,7 +150,7 @@ void Profile::load(SaveReader* reader) {
 }
 
 // Writes a text: its length in 4 bits, then 10 characters, spaces after the text.
-// REVISIT: the ROM calls it from vf4; without the pragma the compiler inlines it there.
+// REVISIT: the ROM calls it from save; without the pragma the compiler inlines it there.
 #pragma auto_inline off
 // EVIDENCE: writeSaveText: writes a text: its length in 4 bits, then 10 characters (spaces after the text). Was
 //   func_020afc2c.

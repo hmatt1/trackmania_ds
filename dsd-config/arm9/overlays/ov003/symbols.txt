@@ -836,7 +836,7 @@ __sinit_language_select kind:function(thumb,size=0x8c) addr:0x02121970
 __sinit_share_host_menu kind:function(thumb,size=0x58) addr:0x021219fc
 __sinit_statistics_pages kind:function(thumb,size=0x18) addr:0x02121a54
 __sinit_vehicle_select kind:function(thumb,size=0x50) addr:0x02121a6c
-__sinit_list_screen_base kind:function(thumb,size=0x30) addr:0x02121abc
+__sinit_front_end_menu_screen kind:function(thumb,size=0x30) addr:0x02121abc
 __sinit_front_end_screen kind:function(thumb,size=0x2c) addr:0x02121aec
 __sinit_network_lobby kind:function(thumb,size=0x14) addr:0x02121b18
 __sinit_message_screen kind:function(thumb,size=0x18) addr:0x02121b2c
@@ -850,7 +850,7 @@ __sinit_saved_tracks_list kind:function(thumb,size=0xa0) addr:0x02121b74
 .p__sinit_share_host_menu kind:data(word) addr:0x02121c24
 .p__sinit_statistics_pages kind:data(word) addr:0x02121c28
 .p__sinit_vehicle_select kind:data(word) addr:0x02121c2c
-.p__sinit_list_screen_base kind:data(word) addr:0x02121c30
+.p__sinit_front_end_menu_screen kind:data(word) addr:0x02121c30
 .p__sinit_front_end_screen kind:data(word) addr:0x02121c34
 .p__sinit_network_lobby kind:data(word) addr:0x02121c38
 .p__sinit_message_screen kind:data(word) addr:0x02121c3c

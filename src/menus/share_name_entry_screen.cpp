@@ -22,17 +22,9 @@
 #include "state_machine.h"
 #include "graphics_manager.h"
 #include "menus/text_table.h"
+#include "menus/on_screen_keyboard.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// REVISIT: the keyboard node uiSpriteTable's makeKeyboard makes; only the two virtual functions called here are known.
-struct OnScreenKeyboard : MenuNode {
-    virtual ~OnScreenKeyboard();
-    virtual void setLanguage(s32 language);
-    virtual void toggleAccents();
-    // REVISIT: a non-virtual wrapper; with textTableLanguageArg() it gives the ROM's order of vf8's loads.
-    void func_vf6(s32 language) { setLanguage(language); }
-};
 
 struct UiSpriteTable;
 extern "C" {

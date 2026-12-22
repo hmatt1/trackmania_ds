@@ -25,7 +25,7 @@ struct Visual2dMap;
 //   Was Unk_ov003_0210c048.
 // NOTE: vf22 (the credits return "CreditsTitle") is called by nothing.
 struct ScrollingTextScreen : FrontEndScreen {
-    // REVISIT: nothing here or in the credits sets it; while set, vf7 makes the texts again once the fade is done.
+    // REVISIT: nothing here or in the credits sets it; while set, updateScreen makes the texts again once the fade is done.
     u8 unk_58;
     // EVIDENCE: how far the texts have scrolled: updateScreen moves it (faster with up/down), passes it to
     //   textTree->scrollTo and puts it back to 0 after the last text. Was unk_5C.

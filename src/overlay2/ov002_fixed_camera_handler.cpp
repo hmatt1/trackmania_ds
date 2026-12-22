@@ -10,15 +10,7 @@
 
 #include <nitro/code32.h>
 
-struct TrackObjectHandler {
-    u8 unk_04;
-    TrackObjectHandler() : unk_04(1) {}
-    virtual ~TrackObjectHandler() {}
-    // NOTE: returns 0 (FALSE) on success and nonzero on failure: every override returns FALSE after making its
-    //   object; CameraTriggerHandler::create returns TRUE only when it made no trigger (src/collision/camera_trigger_handler.cpp).
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
-                     LuaRef* table) = 0;
-};
+#include "track_object_handler.h"
 
 // EVIDENCE: overlay 2 registers it as the handler of the track's "FixedCamera" objects (src/overlay2/ov002_track_object_setup.cpp:408);
 //   create reads "FOV" (65.0 by default) and adds the object's name and position to cameraManager's fixed cameras.

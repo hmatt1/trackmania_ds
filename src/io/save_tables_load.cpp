@@ -18,8 +18,8 @@ SaveTables* saveTables;
 // The buffer readSaveText (src/io/profile.cpp) reads a save text into through SaveReader (10 characters and the
 // terminator; the next object's .bss starts 4-aligned at 0x020f362c).
 // REVISIT: owner picked, not shown. With saveTables here and stateMachine in src/core/state_machine_states.cpp, the link order
-// allows this object or one of the three after it (unk_02042750.o, unk_0204279c.o, unk_0204288c.o, which have no
-// .bss in delinks.txt); not unk_02042a10.o, where the size sort would put its 4-byte words before an 11-byte item.
+// allows this object or one of the three after it (game_state.o, boot_state.o, state_machine.o, which have no
+// .bss in delinks.txt); not state_machine_states.o, where the size sort would put its 4-byte words before an 11-byte item.
 // Nothing in any of them refers to it (its one user, readSaveText, is in src/io/profile.cpp), and each choice
 // links to the same bytes; picked for SaveReader, this file's reader class. Only the original's source or map
 // would decide. The size sort puts it after saveTables here (4 bytes, then 11).

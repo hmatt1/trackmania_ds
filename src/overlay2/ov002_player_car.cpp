@@ -360,7 +360,7 @@ struct PlayerCar : RefCounted {
     virtual ~PlayerCar();
 };
 
-// REVISIT: the main module's and the players' name of the car class (unk_020a58ac.h).
+// REVISIT: the main module's and the players' name of the car class (src/car/car_physics.h).
 struct PlayerCarView : PlayerCar {
     void setWheel(int wheelIndex, const MtxFx43* wheelMatrix, u8 contact, s32 surface, s32 compression);
     void setHubMatrix(int wheelIndex, const MtxFx43* hubMatrix);

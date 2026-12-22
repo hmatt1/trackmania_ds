@@ -11,6 +11,7 @@
 #include "menus/ui_nodes.h"
 #include "graphics_manager.h"
 #include "overlay2/ov002_race_hud.h"
+#include "ov002_hud_timer.h"
 
 extern "C" {
 // EVIDENCE: "HUD/cell/HUD_Small", CountdownDisplay::create's cell. Was data_020e4c68.
@@ -22,16 +23,6 @@ const char* countdownPaletteName = "HUD/cell/HUD_UI_palette";
 // NOTE: what raceHud has at 0x128 (its unk_128) is its race clock, a HudTimer (RaceHud::raceClock in
 // src/overlay2/ov002_race_hud.cpp; the class in src/overlay2/ov002_hud_timer.cpp): 0x28 is its time (Timer::seconds),
 // 0x4c its dashes flag. The code takes its address once and reads these two fields.
-// REVISIT: a view only because the whole HudTimer is not in a header (src/hud/hud_parts.h keeps it as bytes).
-struct HudTimerView {
-    u8 unk_00[0x28];
-    s32 seconds;  // Was unk_28. the race clock's time (Timer::seconds)
-    u8 unk_2C[0x20];
-    // HudTimer::dashes: set by hudTimerSetCountDown during the start countdown (and by setDashes for a missing record);
-    //   update shows the 3-2-1 only while it is set. Was unk_4C.
-    u8 dashesFlag;
-};
-
 // EVIDENCE: the start countdown: update shows frame 12, 11, 10 while the race clock (raceHud->raceClock, counting
 //   down from 3.0 after raceHudRestart(.., 1)) is above 2.0, 1.0, 0, then frame 13 at 0 for 60 frames;
 //   RaceHud::countdown (raceHudRestart shows it when counting down). Was Unk_020cde4c.
@@ -107,12 +98,12 @@ void CountdownDisplay::update(s32 frames) {
             func_set(0);
         }
     }
-    HudTimerView* q = (HudTimerView*)raceHud->unk_128;
-    if (q->dashesFlag == 0) {
+    HudTimer* q = (HudTimer*)raceHud->unk_128;
+    if (q->dashes == 0) {
         return;
     }
     func_set(1);
-    s32 v = q->seconds;
+    s32 v = q->time.seconds;
     if (v > 0x2000) {
         step = 3;
         sprite->setCell(12);

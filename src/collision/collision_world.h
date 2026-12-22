@@ -9,7 +9,7 @@
 #include <vector>
 
 // The 12th table (its loader is src/collision/collision_mesh.cpp's; its s_instance is src/collision/collision_world.cpp's 0x020f57b8).
-// src/graphics/graphics_manager.h (no include guard) has to be read first: every file that reads this header includes it.
+// src/graphics/graphics_manager.h has to be read first: every file that reads this header includes it.
 // NOTE: declared here, before the shapes' header, and instantiated by the handle's typedef: src/unk_0205e334.o has the
 //   table's vector code (0x0205f55c..) before the shapes' (ShapeMaterial's) vector code, which needs
 //   ResourceTable<CollisionMeshTable> instantiated before src/collision/collision_shape.h's classes (template copies come in the

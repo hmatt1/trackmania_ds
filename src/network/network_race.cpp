@@ -21,16 +21,11 @@
 #include "overlay2/ov002_race_hud.h"
 #include "overlay2/ov002_player.h"
 #include "ov002_race_track.h"
+#include "ov002_hud_timer.h"
 
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
-
-// Overlay 2's object at raceHud + 0x128 (the race's own counter).
-struct HudTimer {
-    void setTime(s32 seconds);
-    void setShown(u8 show);
-};
 
 // The HUD (src/hud/network_panel.cpp); only the functions this file calls.
 struct NetworkPanel {
@@ -46,10 +41,7 @@ struct NetworkPanel {
     void setEndCountdown(fx32 time);
 };
 
-struct CarAudio {
-    u8 unk_000[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 extern "C" {
 extern RaceTrack* raceTrack;

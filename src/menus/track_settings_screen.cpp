@@ -100,7 +100,7 @@ struct TrackSettingsScreen : MenuScreen {
 };
 #include <nitro/codereset.h>
 
-// REVISIT: the settings' mode and what follows from it, as vf5 and vf26 both write them.
+// REVISIT: the settings' mode and what follows from it, as leave and makeMenus both write them.
 static inline void applyLapCount(u8* p) {
     u8 laps = *p;
     RaceTrack* raceTrack_ = raceTrack;

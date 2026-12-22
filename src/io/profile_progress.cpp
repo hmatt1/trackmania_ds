@@ -77,7 +77,7 @@ void ProfileProgress::reset() {
 
 // SaveReader's and SaveWriter's n bytes, 8 bits each: ARM code between vf2, vf3 and vf4 (the object at
 // 0x020d0da0 calls them too).
-// REVISIT: auto_inline off only so vf3 and vf4 call them, as the ROM does; how the original kept them out is not known.
+// REVISIT: auto_inline off only so load and save call them, as the ROM does; how the original kept them out is not known.
 #include <nitro/code32.h>
 #pragma auto_inline off
 void SaveReader::readBytes(u32 count, void* dst) {

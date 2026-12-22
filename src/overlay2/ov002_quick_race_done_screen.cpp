@@ -18,10 +18,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/menus/race_result_screens.cpp has it.
-struct CarAudio {
-    u8 unk_00[0x318];
-    CarAudio();
-};
+#include "ov002_car_audio.h"
 
 // RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
