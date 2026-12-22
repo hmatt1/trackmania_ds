@@ -1,4 +1,4 @@
-// 0x0207a4c0..0x0207a668: the OBJ VRAM allocators (ObjVramAllocator, src/unk_0207a648.h). objVramAlloc takes n
+// 0x0207a4c0..0x0207a668: the OBJ VRAM allocators (ObjVramAllocator, src/graphics/obj_vram_allocator.h). objVramAlloc takes n
 // 32-byte units (halved or quartered by objCharShift's mode for the engine) and returns the first one's index, or
 // 0xffff; objVramFree gives a block back. The object has no data. Its functions come in the reverse of their
 // order here.

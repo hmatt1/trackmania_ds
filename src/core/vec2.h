@@ -1,4 +1,4 @@
-// FxVec2, the game's 2D vector (fx32), on its own: src/unk_0208a960.h (the texts) and src/unk_020d1c4c.h (overlay 3's
+// FxVec2, the game's 2D vector (fx32), on its own: src/menus/ui_nodes.h (the texts) and src/menus/front_end_menu_item.h (overlay 3's
 // menu item) use it. No instruction-mode pragmas: the including file chooses.
 // Was Unk_Vec2.
 // Names are placeholders except where the code shows what a thing is.

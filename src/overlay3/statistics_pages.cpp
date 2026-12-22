@@ -2,10 +2,10 @@
 // 0x02124598..0x02124984 (.data), 0x02126e38..0x02126e40 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions of the base class and the derived classes' vf15/vf16 (ARM).
 //
-// The statistics pages: StatisticsPageScreen, derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), and four
-// classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp): RaceStatisticsScreen (index 0x89, the race
+// The statistics pages: StatisticsPageScreen, derived from FrontEndScreen (src/overlay3/front_end_menu_item.h), and four
+// classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp): RaceStatisticsScreen (index 0x89, the race
 // records), PlatformStatisticsScreen (0x8a, platform), PuzzleStatisticsScreen (0x8b, puzzle) and PerformanceStatisticsScreen (0x8c,
-// performance), the pages the statistics menu (src/unk_ov003_0210c654.cpp) leads to. They differ only in vf15 and
+// performance), the pages the statistics menu (src/overlay3/statistics_menu.cpp) leads to. They differ only in vf15 and
 // vf16, the pages the left (node 1004) and right (1005) arrows lead to (0x98: none, no arrow). vf8 draws the title and
 // the third save table's (ProfileProgress) counts for the page's mode on the top screen (addPlayCounts, addPerformance)
 // and the bottom one (addRecords, addPerformance), then the back button (1001, to the menu 0x88) and the arrows.
@@ -41,7 +41,7 @@ MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
 void strCopy(char* dst, const char* src);
 
 void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
-// REVISIT: as in src/unk_ov003_02100c3c.cpp.
+// REVISIT: as in src/overlay3/environment_select.cpp.
 void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 
@@ -78,7 +78,7 @@ struct StatisticsPageScreen : FrontEndScreen {
 // EVIDENCE: the place of each statistics page's title ("StatisticsRaceRecordsTitle" ...). Was data_ov003_02126e38.
 static FxVec2 statisticsTitlePos(FX32_CONST(128), FX32_CONST(25));
 
-// The third save table (as in src/unk_ov003_02100c3c.cpp).
+// The third save table (as in src/overlay3/environment_select.cpp).
 static inline ProfileProgress* getProfileProgress() {
     SaveTables* saveTables_ = saveTables;
     return (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
@@ -97,7 +97,7 @@ static void getFavouriteEnvName(char* buf);
 static void getFavouriteModeName(char* buf);
 
 // The id of the node the pad is on (-1: none), the node released at once.
-// REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
+// REVISIT: an inline helper, as in src/overlay3/language_select.cpp; its real form is not known.
 static inline s32 getSelectedNodeId(Menu* tree) {
     MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;
@@ -231,7 +231,7 @@ void StatisticsPageScreen::addPlayCounts(Ptr<Menu> titleMenu_, int mode) {
 }
 
 // The mode (for the save table's functions) of an index 0..4: the reverse of the save table's mapping of a mode to
-// 0..4 (src/unk_020cb8b8.cpp's modeIndex), which maps 1 and 3 to 0; so 0 is tested twice.
+// 0..4 (src/io/profile_progress.cpp's modeIndex), which maps 1 and 3 to 0; so 0 is tested twice.
 // REVISIT: written as the reverse of that mapping; its real form is not known.
 static inline int getChallengeKind(int mode) {
     if (mode == 0) {

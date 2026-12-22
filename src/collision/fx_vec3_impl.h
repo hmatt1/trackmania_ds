@@ -1,4 +1,4 @@
-// FxVec3's larger inline members (the class is src/unk_020567e0.h). Compiled in the mode in effect where this is
+// FxVec3's larger inline members (the class is src/collision/fx_vec3.h). Compiled in the mode in effect where this is
 // included: a unit includes it before nitro/code32.h for Thumb copies, after it for ARM ones.
 #ifndef UNK_020567E0_IMPL_H
 #define UNK_020567E0_IMPL_H

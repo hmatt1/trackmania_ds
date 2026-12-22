@@ -1,6 +1,6 @@
 // 0x020ac838..0x020aca90 (.text), 0x020e2b7c..0x020e2bb4 (.data, the vtable): one translation unit, ARM.
 //
-// PullBackCamera, the camera of kind 4 (src/unk_02097eb0.h; overlay 2's CameraManager makes it, with the constructor
+// PullBackCamera, the camera of kind 4 (src/race/camera_controller.h; overlay 2's CameraManager makes it, with the constructor
 // inlined, at ov002 0x0211e00a). setActive(TRUE) takes the matrix of the first layer's camera and, after a delay of
 // 0x19a (delay, counted down by the frame's time), moves it back along its z row by pullBack, which grows by
 // pullBackGrow each frame until it passes pullBackMax and then shrinks by pullBackShrink back to 0. update copies the
@@ -14,12 +14,12 @@ extern fx32 frameTime;
 
 #include <nitro/code32.h>
 
-// FxVec3 (src/unk_020567e0.h).
+// FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 
-// A matrix as four rows (src/unk_020a58ac.h's RowMtx43).
-// EVIDENCE: the same four FxVec3 rows as RowMtx43 (src/unk_020567e0.cpp). Was Unk_020e2b7c_Mtx.
+// A matrix as four rows (src/car/car_physics.h's RowMtx43).
+// EVIDENCE: the same four FxVec3 rows as RowMtx43 (src/collision/matrix_math.cpp). Was Unk_020e2b7c_Mtx.
 struct RowMtx43 {
     FxVec3 row0;
     FxVec3 row1;

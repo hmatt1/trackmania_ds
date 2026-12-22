@@ -1,7 +1,7 @@
 // 0x01fff43c..0x01fffa74 (ITCM): one function, func_01fff43c, the only part of its translation unit in the arm9
 // binary. All ARM code.
 //
-// It is slot 9 of overlay 2's vtable at 0x0212d370 (a player of playerManager, src/unk_027e0bb4.h: the vehicle at
+// It is slot 9 of overlay 2's vtable at 0x0212d370 (a player of playerManager, src/race/player_manager.h: the vehicle at
 // 0xb4 (physics), the player's index at 0x50 (index)) and ends with the call to the base class's slot 9 (0x02110954). The rest of
 // the class's code is overlay 2's (0x021118xx, not delinked), so this file has only the ITCM part.
 // Names are placeholders except where the code shows what a thing is.
@@ -10,7 +10,7 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "car_physics.h"
 #include "random_generators.h"
-// PlayerManager (src/unk_027e0bb4.h) in place of a view; PlayerManager was Unk_01fff43c_Players (a view) here. Only
+// PlayerManager (src/race/player_manager.h) in place of a view; PlayerManager was Unk_01fff43c_Players (a view) here. Only
 // its localPlayerIndex (0x34) is read. The player itself stays LocalPlayerView below: the header's PlayerView has no
 // room for the fields this function uses.
 #include "player_manager.h"
@@ -19,7 +19,7 @@
 
 #include <nitro/code32.h>
 
-// Overlay 2's PlayerCar at the player's car (src/unk_ov002_0210bdfc.cpp; src/unk_027e0bb4.h's PlayerCarBrakingView).
+// Overlay 2's PlayerCar at the player's car (src/overlay2/ov002_player_car.cpp; src/race/player_manager.h's PlayerCarBrakingView).
 // EVIDENCE: a view of overlay 2's PlayerCar (Player::car; forwardSpeed, rpm, gear as PlayerCar's). Was Unk_01fff43c_4C.
 struct PlayerCarSpeedView {
     u8 unk_000[0x26c];
@@ -30,37 +30,37 @@ struct PlayerCarSpeedView {
     s32 gear;  // EVIDENCE: the Gearbox's gear, copied here every frame. Was unk_288.
 };
 
-// CameraTarget (src/unk_02097eb0.h) in place of a view; CameraTarget was Unk_01fff43c_Target (a view) here.
+// CameraTarget (src/race/camera_controller.h) in place of a view; CameraTarget was Unk_01fff43c_Target (a view) here.
 
 // The player, overlay 2's class with the vtable 0x0212d370 (derived from PlayerView): LocalPlayer (EVIDENCE below).
 // NOTE: only the fields this function uses; 0x00 is the vtable. Fields named as LocalPlayer's
-// (src/unk_ov002_02111758.cpp) and Player's (src/unk_ov002_02110e00.h).
-// REVISIT: a view, as LocalPlayer is defined in src/unk_ov002_02111758.cpp and has no header.
+// (src/overlay2/ov002_local_player.cpp) and Player's (src/overlay2/ov002_player.h).
+// REVISIT: a view, as LocalPlayer is defined in src/overlay2/ov002_local_player.cpp and has no header.
 // EVIDENCE: a view of LocalPlayer: 0x0212d370 is _ZTV11LocalPlayer (0x0212d368) + 8, and this function is its update. Was Unk_ov002_0212d370.
 struct LocalPlayerView {
     u8 unk_00[0x4c];
-    PlayerCarSpeedView* car;  // See src/unk_ov002_02110e00.h. Was unk_4C.
-    s32 index;  // See src/unk_ov002_02110e00.h. Was unk_50.
+    PlayerCarSpeedView* car;  // See src/overlay2/ov002_player.h. Was unk_4C.
+    s32 index;  // See src/overlay2/ov002_player.h. Was unk_50.
     u8 unk_54[0x88 - 0x54];
     FxVec3 position;  // EVIDENCE: Player::matrix (0x64)'s translation row. Was unk_88.
     u8 unk_94[0xa0 - 0x94];
-    fx32 speed;  // See src/unk_ov002_02110e00.h. Was unk_A0.
+    fx32 speed;  // See src/overlay2/ov002_player.h. Was unk_A0.
     u8 unk_A4[0xb4 - 0xa4];
-    CarPhysics* physics;  // See src/unk_ov002_02111758.cpp. Was unk_B4.
+    CarPhysics* physics;  // See src/overlay2/ov002_local_player.cpp. Was unk_B4.
     u8 unk_B8[0xc0 - 0xb8];
-    // EVIDENCE: LocalPlayer::input.throttle (src/unk_ov002_02111758.cpp's PlayerInput at 0xc0). Was unk_C0.
+    // EVIDENCE: LocalPlayer::input.throttle (src/overlay2/ov002_local_player.cpp's PlayerInput at 0xc0). Was unk_C0.
     u8 inputThrottle;
     u8 inputBrake;  // EVIDENCE: LocalPlayer::input.brake. Was unk_C1.
     u8 unk_C2[0xcc - 0xc2];
-    fx32 collisionSoundDelay;  // See src/unk_ov002_02111758.cpp. Was unk_CC.
+    fx32 collisionSoundDelay;  // See src/overlay2/ov002_local_player.cpp. Was unk_CC.
     u8 unk_D0[0xd8 - 0xd0];
-    fx32 maxSpeed;  // See src/unk_ov002_02111758.cpp. Was unk_D8.
+    fx32 maxSpeed;  // See src/overlay2/ov002_local_player.cpp. Was unk_D8.
     u8 unk_DC[0xe5 - 0xdc];
-    u8 justPlaced;  // See src/unk_ov002_02111758.cpp (LocalPlayer). Was unk_E5.
+    u8 justPlaced;  // See src/overlay2/ov002_local_player.cpp (LocalPlayer). Was unk_E5.
     u8 unk_E6[0xec - 0xe6];
-    u8 loopCamera;  // See src/unk_ov002_02111758.cpp. Was unk_EC.
-    fx32 loopCameraTime;  // See src/unk_ov002_02111758.cpp. Was unk_F0.
-    s32 savedCameraKind;  // See src/unk_ov002_02111758.cpp. Was unk_F4.
+    u8 loopCamera;  // See src/overlay2/ov002_local_player.cpp. Was unk_EC.
+    fx32 loopCameraTime;  // See src/overlay2/ov002_local_player.cpp. Was unk_F0.
+    s32 savedCameraKind;  // See src/overlay2/ov002_local_player.cpp. Was unk_F4.
 };
 
 // Overlay 2's object carAudio (0x318 bytes, made on first use).
@@ -69,21 +69,21 @@ struct CarAudio {
     CarAudio();
 };
 
-// The Rumble Pak's requests (src/unk_020a759c.cpp), made on first use.
+// The Rumble Pak's requests (src/core/car_rumble.cpp), made on first use.
 struct CarRumble {
     u8 unk_00[0x48];
     CarRumble();
 };
 
 // One of cameraManager's items (overlay 2's 0x0211dc34 gives them); only loopMode is written here.
-// EVIDENCE: a view of CarMountedCamera: cameraManagerGetCamera(.., 3) gives kind 3 (src/unk_02097eb0.h), its loopMode in CarMountedCamera's own fields (0x68..0x88). Was Unk_01fff43c_Item.
+// EVIDENCE: a view of CarMountedCamera: cameraManagerGetCamera(.., 3) gives kind 3 (src/race/camera_controller.h), its loopMode in CarMountedCamera's own fields (0x68..0x88). Was Unk_01fff43c_Item.
 struct CarMountedCameraView {
     u8 unk_00[0x84];
-    u8 loopMode;  // See src/unk_ov002_0211f2e4.cpp. Was unk_84.
+    u8 loopMode;  // See src/overlay2/ov002_sound_source_handler.cpp. Was unk_84.
 };
 struct CameraManager;
 
-// Application (src/unk_0203df5c.h) in place of a view; Application was Unk_020f35e0_View (a view) here.
+// Application (src/core/application.h) in place of a view; Application was Unk_020f35e0_View (a view) here.
 
 extern "C" {
 extern CarAudio* carAudio;

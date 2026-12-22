@@ -1,5 +1,5 @@
 // dsRawFile: a file of the ROM file system itself (0x54 bytes, from the pool rawFilePool, which its file names
-// "dsRawFile" and makes room for 8 of). src/unk_02076fec.cpp has its functions.
+// "dsRawFile" and makes room for 8 of). src/io/raw_file.cpp has its functions.
 #ifndef UNK_02076FEC_H
 #define UNK_02076FEC_H
 

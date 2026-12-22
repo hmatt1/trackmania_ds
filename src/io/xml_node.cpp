@@ -1,6 +1,6 @@
 // 0x0205cb28..0x0205cc9c (.text), 0x020de6b8..0x020de6c8 (.data): one translation unit, Thumb.
 //
-// XmlNode, a node of a tree (src/unk_020de370.h): its constructor, its destructor (taking itself out of its
+// XmlNode, a node of a tree (src/io/xml.h): its constructor, its destructor (taking itself out of its
 // parent and deleting its children), inserting a child after another (or last) and taking a child out. The
 // object's functions come in the reverse of their order here.
 #include <nitro.h>

@@ -27,8 +27,8 @@ extern u32 subObjPaletteState;
 extern u32 mainObjPaletteState;
 }
 
-// The tables' objects, as far as this file reads them (their classes are in src/unk_02079684.cpp,
-// src/unk_02079b60.cpp, src/unk_02079e90.cpp and src/unk_0207a1a4.cpp).
+// The tables' objects, as far as this file reads them (their classes are in src/resources/sprite_anim_bank.cpp,
+// src/resources/sprite_cell_bank.cpp, src/resources/sprite_characters.cpp and src/resources/sprite_palette.cpp).
 struct NNSG2dCellData;
 struct NNSG2dCellDataWithBR;
 struct NNSG2dCellVramTransferData {
@@ -57,18 +57,18 @@ struct NNSG2dCharacterData {
 };
 extern "C" const NNSG2dCellData* NNS_G2dGetCellDataByIdx(const NNSG2dCellDataBank* pCellData, u16 idx);
 
-// REVISIT: local views of the cells and char objects (classes of src/unk_02079b60.cpp and src/unk_02079e90.cpp);
+// REVISIT: local views of the cells and char objects (classes of src/resources/sprite_cell_bank.cpp and src/resources/sprite_characters.cpp);
 // they should come from those files' headers.
-// EVIDENCE: a view of SpriteCellBank (src/unk_02079b60.cpp). Was Unk_02084368_Cells.
+// EVIDENCE: a view of SpriteCellBank (src/resources/sprite_cell_bank.cpp). Was Unk_02084368_Cells.
 struct SpriteCellBankView {
     u8 unk_00[0x14];
-    u32 transferTiles;  // See src/unk_02079b60.cpp (SpriteCellBank). Was unk_14.
-    NNSG2dCellDataBank* cellBank;  // See src/unk_02079b60.cpp (SpriteCellBank). Was unk_18.
+    u32 transferTiles;  // See src/resources/sprite_cell_bank.cpp (SpriteCellBank). Was unk_14.
+    NNSG2dCellDataBank* cellBank;  // See src/resources/sprite_cell_bank.cpp (SpriteCellBank). Was unk_18.
 };
-// EVIDENCE: a view of SpriteCharacters (src/unk_02079e90.cpp). Was Unk_02084368_Char.
+// EVIDENCE: a view of SpriteCharacters (src/resources/sprite_characters.cpp). Was Unk_02084368_Char.
 struct SpriteCharactersView {
     u8 unk_00[0x14];
-    NNSG2dCharacterData* characterData;  // See src/unk_02079e90.cpp (SpriteCharacters). Was unk_14.
+    NNSG2dCharacterData* characterData;  // See src/resources/sprite_characters.cpp (SpriteCharacters). Was unk_14.
 };
 struct NNSG2dPaletteData {
     u32 fmt;
@@ -76,10 +76,10 @@ struct NNSG2dPaletteData {
     u32 szByte;
     u8* pRawData;
 };
-// EVIDENCE: a view of SpritePalette (src/unk_0207a1a4.cpp). Was Unk_02084368_Pal.
+// EVIDENCE: a view of SpritePalette (src/resources/sprite_palette.cpp). Was Unk_02084368_Pal.
 struct SpritePaletteDataView {
     u8 unk_00[0x14];
-    NNSG2dPaletteData* paletteData;  // See src/unk_0207a1a4.cpp (SpritePalette). Was unk_14.
+    NNSG2dPaletteData* paletteData;  // See src/resources/sprite_palette.cpp (SpritePalette). Was unk_14.
 };
 // NitroSystem G2D's animations (nnsys/g2d/fmt/g2d_Anim_data.h, g2d_Animation.h, g2d_CellAnimation.h), the parts
 // used here.
@@ -112,10 +112,10 @@ void NNS_G2dSetCellAnimationCurrentFrame(NNSG2dCellAnimation* pCellAnim, u16 fra
 static inline BOOL NNS_G2dCellDataBankHasVramTransferData(const NNSG2dCellDataBank* pCellBank) {
     return (BOOL)(pCellBank->pVramTransferData != NULL);
 }
-// EVIDENCE: a view of SpriteAnimBank (src/unk_02079684.cpp). Was Unk_02084368_Anim.
+// EVIDENCE: a view of SpriteAnimBank (src/resources/sprite_anim_bank.cpp). Was Unk_02084368_Anim.
 struct SpriteAnimBankView {
     u8 unk_00[0x14];
-    NNSG2dAnimBankData* animBank;  // See src/unk_02079684.cpp (SpriteAnimBank). Was unk_14.
+    NNSG2dAnimBankData* animBank;  // See src/resources/sprite_anim_bank.cpp (SpriteAnimBank). Was unk_14.
 };
 
 // NitroSystem G2D's cell data (nnsys/g2d/fmt/g2d_Cell_data.h; that include path is not in the build), the parts
@@ -1285,7 +1285,7 @@ void Visual2dSpriteContextFast::drawCell() {
     }
 }
 
-// EVIDENCE: the frame's draw (the graphics manager calls it for each of its sprites, src/unk_02046e5c.cpp):
+// EVIDENCE: the frame's draw (the graphics manager calls it for each of its sprites, src/graphics/graphics_manager.cpp):
 //   drawAnimation if animated, else drawCell, or only counts the OAM entries again when nothing changed. Was
 //   func_01ffd97c.
 void Visual2dSpriteContextFast::drawSprite() {

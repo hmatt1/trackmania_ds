@@ -1,6 +1,6 @@
 // 0x0209e1e4..0x0209f470 (.text), 0x020e1c74..0x020e1c84 (.data, the vtable): one translation unit, all ARM code.
 //
-// CarRecording (src/unk_0209f3d8.h): a recording of the local player's car matrix. writeFrame writes a frame
+// CarRecording (src/race/car_recording.h): a recording of the local player's car matrix. writeFrame writes a frame
 // (a flag byte, then only what changed: rows 1 and 2 as 16-bit differences, the position as 16-bit differences or
 // whole, two values of the car and a word made of four of its values), readFrame reads one back.
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what
@@ -19,7 +19,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// REVISIT: src/unk_0209d598.cpp has the class; only what this file uses is declared.
+// REVISIT: src/race/recording_manager.cpp has the class; only what this file uses is declared.
 struct CarRecording;
 struct RecordingManager {
     u8* getSharedBuffer(CarRecording* recording);
@@ -27,24 +27,24 @@ struct RecordingManager {
 extern RecordingManager* recordingManager;
 extern u32 recordingBufferSize;
 
-// REVISIT: src/unk_020052cc.cpp has more of the class; there is no header for it.
+// REVISIT: src/race/race_state.cpp has more of the class; there is no header for it.
 struct RaceTrack {
     u8 unk_0000[0x2498];
-    u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
+    u8 checkpointCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_2498.
     u8 unk_2499[0x24ac - 0x2499];
-    u32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
+    u32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
 };
 extern RaceTrack* raceTrack;
 
-// REVISIT: a view of the player's car (overlay 2's PlayerCar, src/unk_020a58ac.h's PlayerCarView).
+// REVISIT: a view of the player's car (overlay 2's PlayerCar, src/car/car_physics.h's PlayerCarView).
 // EVIDENCE: a view of overlay 2's PlayerCar (wheelCompression, steering, bodyRoll). Was Unk_0209e1e4_Car.
 struct PlayerCarWheelsView {
     u8 unk_000[0x244];
-    s32 wheelCompression[4];  // See src/unk_ov002_0210bdfc.cpp. Was unk_244.
+    s32 wheelCompression[4];  // See src/overlay2/ov002_player_car.cpp. Was unk_244.
     u8 unk_254[0x290 - 0x254];
-    s32 steering;  // See src/unk_ov002_0210bdfc.cpp. Was unk_290.
+    s32 steering;  // See src/overlay2/ov002_player_car.cpp. Was unk_290.
     u8 unk_294[0x2b8 - 0x294];
-    s32 bodyRoll;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B8.
+    s32 bodyRoll;  // See src/overlay2/ov002_player_car.cpp. Was unk_2B8.
 };
 
 extern "C" RowMtx43* getPlayerCarMatrix(PlayerView* self);
@@ -55,7 +55,7 @@ static inline V operator-(const V& a, const V& b) {
     return V(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// REVISIT: the two matrices are MtxFx43 in the header (src/unk_020a58ac.h, which has the rows' class, is too big to
+// REVISIT: the two matrices are MtxFx43 in the header (src/car/car_physics.h, which has the rows' class, is too big to
 // include there); the rows are read as the game's vector where its functions are used.
 #define ROW(mtx, i) (*(V*)(mtx).m[i])
 

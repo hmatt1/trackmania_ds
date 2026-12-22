@@ -82,7 +82,7 @@ one change that flips the result was found. Then the change was carried back int
   Also tested, no way round it:
   - A C function whose body is one `asm {}` block is deferred like any C function, but the compiler wraps the block
     in its own prologue and epilogue (registers saved from what the block uses, no `r11` frame).
-    Used as a stand-in (2026-12-14, `src/unk_ov002_021134b8.cpp`): the ROM function without its `stmfd`/`sub sp`
+    Used as a stand-in (2026-12-14, `src/overlay2/ov002_track_editor.cpp`): the ROM function without its `stmfd`/`sub sp`
     and `add sp`/`ldmfd` (one exit at the end), and the compiler's wrapper is byte-identical. The wrapper's
     `sub sp` is only the alignment pad (#4 there) unless the block names a local: with `u32 frame[22];` declared
     and one store written `str r9, [sp, #frame+40]` (the local's offset is 0), the frame became the ROM's #92.
@@ -161,7 +161,7 @@ one change that flips the result was found. Then the change was carried back int
     `reserve` stay calls too.
   - With `s_instance->getUnk04()->reserve(n)` both are inlined.
   - Getting the same effect in small test files failed: plain templates inline everything there.
-- **`Unk_02006a40_Elem::addRef`** (defined inside a `code32.h` block in `src/unk_020069b8.h`) is never inlined, in
+- **`Unk_02006a40_Elem::addRef`** (defined inside a `code32.h` block in `src/resources/name_table.h`) is never inlined, in
   ARM or Thumb callers. Seen. Why is not known.
 - **`-inline auto` also leaves some explicitly inline functions alone.** Seen. In `move_construct_to_end`, the
   implicit copy constructor of a 16-byte element and placement `new` stay calls. With `noauto` they are inlined,
@@ -494,7 +494,7 @@ the order of their sections, so their order in the object is their order in the 
   - In `0x02046e5c` the nine zero temporaries of the tables' list inserts are created in the order the functions
     that first need them are compiled; the ROM's order needed an unused function that uses the tables in a fixed
     order first (`func_tables_standin`, a guess at an unknown cause).
-  - With virtual bases (`src/unk_0205d438.cpp`, 2026-12-02): each class whose vtable the file makes adds, in this
+  - With virtual bases (`src/collision/collision_shape.cpp`, 2026-12-02): each class whose vtable the file makes adds, in this
     order, its vtable, the construction vtables of its bases, then its VTT; the classes come in the reverse of
     their order of definition, and a base without virtual functions of its own after them. A simulator of the sort
     fitted all 24 orders of four such classes, and inverting it gave the class order the ROM needed (and showed
@@ -536,7 +536,7 @@ the order of their sections, so their order in the object is their order in the 
     class, it does not.
 
 - **When the creation order can't be read off, search the definition orders.** In the allocation object
-  (`src/unk_020771d0.cpp`, 2026-12-02) six 4-byte `.bss` globals came out in orders that are not one fixed
+  (`src/core/game_allocator.cpp`, 2026-12-02) six 4-byte `.bss` globals came out in orders that are not one fixed
   permutation of their definition order, even counting the unused `vblank_count$N` a `nitro.h` inline adds to the
   batch (the link drops it). With six items there are only 720 orders: compiling all of them (scratchpad
   `alloc_search.py`, about 30 s with 8 compiles at a time) found the one that gives the ROM's.
@@ -1005,7 +1005,7 @@ do not do this: they are removed first.
   narrow/wide branches, and reading `scr->unk_1C` via `*(u16* volatile*)` to prevent hoisting matched `func_0207f288`
   (275 → 0 rows).
 - **Linking gotchas with newly linked C++ TUs (`0x02069814`):**
-  - Explicit template instantiations in earlier TUs (`src/unk_02043858.cpp`) emit both `C1` and `C2`; if `symbols.txt`
+  - Explicit template instantiations in earlier TUs (`src/resources/name_tables.cpp`) emit both `C1` and `C2`; if `symbols.txt`
     named an uncalled constructor `C2` (`0x020446e4`), linking the first C++ caller of `C1` causes `mwld` to keep both
     and shifts `.text` (`+0x74`). Rename the `symbols.txt` entry to `C1`.
   - An unrenamed template symbol in a newly linked TU that an overlay calls (`func_0206c058` from `ov002`) can emit an
@@ -1054,7 +1054,7 @@ Two things put the argument first:
   (folded before the order is fixed).
 
 In both keyboard calls the ROM's order came only from the two together: a non-virtual inline wrapper on the keyboard
-(`func_vf6(s32 l) { vf6(l); }`) called with the loop getter `Unk_020ffbe0_getUnk00()` (src/unk_020ffbe0.h). Either one
+(`func_vf6(s32 l) { vf6(l); }`) called with the loop getter `Unk_020ffbe0_getUnk00()` (src/menus/text_table.h). Either one
 alone leaves 6 rows. Both are REVISIT stand-ins; the original probably had an inline getter of the language with a
 real test in it (for instance one that maps a missing language to a default) that the optimiser could fold here.
 
@@ -1079,7 +1079,7 @@ keeps the ROM's `add ip, j, off; ldrb [c, ip]` on every pass (0x02088bc4's first
 
 Worked out on the network race texts (`0x020c6010`'s `func_020c6694`), the choice node's constructor and touch
 handler (`0x0208f1e8`, `0x0208ebf4`) and the puzzle editor's `0x0209a834` and `vf4` (draft
-`src/unk_020986dc.cpp`). Thumb, `-O4,p`. Lowest address first, spilled values are slotted in groups:
+`src/editor/track_editor.cpp`). Thumb, `-O4,p`. Lowest address first, spilled values are slotted in groups:
 
 1. **Declared scalar locals**, in declaration order (function scope first, then inner blocks in source order).
 2. **Temporaries the parser makes**, in creation order: a `new` expression's flags, a by-value result of a call
@@ -1145,7 +1145,7 @@ Also found linking these:
   load where a temporary is released after a call (`f(a, b).ptr->x / 2`: the ROM tests, decrements and re-reads
   through one load, this shape loads the slot once more for the decrement). About 670 destructor shapes with a cast
   read gave either the two reads at a named local or the one read at such a temporary, never both. The release is
-  the destructor of a type of its own (`Unk_020ba574_Ptr`, `src/unk_0208a960.h`), returned by the one function two
+  the destructor of a type of its own (`Unk_020ba574_Ptr`, `src/menus/ui_nodes.h`), returned by the one function two
   of the ten sites call; what tells the ten sites from the rest in the original is not known.
 - **Reads of one slot are merged whatever the source calls them, unless one goes through a cast pointer.** `ptr`,
   `get()`, `operator->`, `T*& r = ptr`, a local copy, a helper's parameter: 5,400 destructor shapes built from these
@@ -1244,7 +1244,7 @@ Ruled out (no change in the small files or the drafts):
 
 ## Found in the long ARM run's small objects (`0x020a6050`..`0x020a759c`, 2026-12-07)
 
-- **A guarded `__sinit` is a class template's static member.** gaTrigger's pool (`src/unk_020a6b5c.cpp`,
+- **A guarded `__sinit` is a class template's static member.** gaTrigger's pool (`src/collision/camera_trigger_handler.cpp`,
   `0x020d4054`) is initialised under a guard word (`data_020ffca0`), and overlay 2's `__sinit` repeats the same guarded
   initialisation: a template static (`Unk_020a6b5c_Pool<T>::s_pool`) gives both the guard and the multidef pool. Its
   string goes in the unit's pool only when written in the initializer itself; from an inline function it becomes a
@@ -1358,7 +1358,7 @@ with `windows/regions.py` (rows differing per region, variants in parallel, hill
 One ARM function, 109 rows off in registers and scheduling with the same size; no register lever was needed.
 
 - **Look for a matched function that does the same computation and copy its statements before trying levers.** The
-  time text's function (`0x020c4fac`, src/unk_020c4f64.cpp) clamps and splits a time the same way; its statements
+  time text's function (`0x020c4fac`, src/menus/ghost_select_screen.cpp) clamps and splits a time the same way; its statements
   (`seconds = time >> 12; time -= seconds << 12; minutes = seconds / 60; seconds -= minutes * 60;` then the
   hundredths) took the draft from 109 rows to 33. The draft had a variable for each part (`whole`, `mins`, `secs`,
   the fraction inside the `FX_Mul`) and a local for each digit: a variable that is updated in place
@@ -1463,7 +1463,7 @@ the expression, its operands and its locals over three passes had left it at 5.
   local object of a derived class and a call right after `new` each gave the copy and no vtable or destructor. So
   copies of inline virtual functions with no vtable next to them (0x02077364) can be the trace of virtual calls in a
   function the link dropped, and every later object that calls them makes copies the link drops again (the ITCM
-  drawing's, ARM, in src/unk_020774f0.cpp). Compare the note above on `Unk_020f35e0::vf3` (a copy through a derived
+  drawing's, ARM, in src/graphics/particle_context.cpp). Compare the note above on `Unk_020f35e0::vf3` (a copy through a derived
   pointer, none through the base pointer): there the function is declared in the base and the inline definition is
   the derived class's.
 - **`FX_MUL(FX_MUL(a, k), w)` written with the macro multiplies as `smull lo, hi, w, t` into `t`'s register; through
@@ -1539,7 +1539,7 @@ the expression, its operands and its locals over three passes had left it at 5.
   then writes no vtable and no copies of the inline virtuals. A header holding the class must be included after
   `<nitro/code32.h>` for ARM inline functions, with `<nitro.h>` and the base's header included before
   `code32.h` (an SDK header resets the mode).
-- **The `.bss` order of ten 8-byte statics with constructors** (`Unk_Vec2`, src/unk_020aca90.cpp) did not follow
+- **The `.bss` order of ten 8-byte statics with constructors** (`Unk_Vec2`, src/menus/ui_sprite_table.cpp) did not follow
   their definition order or its reverse, and stayed the same when they were renamed, declared first in another
   order (`extern`), or each defined before the function using it. Adding one unused static before them (any size:
   `u8`, `u16` and `u32` gave the same order; an `Unk_Vec2` another) reordered them all. The initialiser keeps the
@@ -1573,12 +1573,12 @@ the expression, its operands and its locals over three passes had left it at 5.
 - **A class named by `sizeof` before another class's members name it instantiates first.** The node class has the
   children vector before the glyph vector; the ROM's template batch has the glyph vector's members first. An
   `enum { x = sizeof(std::vector<Glyph>) };` right after the glyph's struct puts them first. Tested
-  (src/unk_0208a960.h).
-- **`.bss` order of four 8-byte statics with constructors is a rotation of a ring.** In `src/unk_0208b8a4.cpp`
+  (src/menus/ui_nodes.h).
+- **`.bss` order of four 8-byte statics with constructors is a rotation of a ring.** In `src/menus/menu_node.cpp`
   (`data_020ffbe8`..`data_020ffc00`), adding unused `u8`/`u32` statics after them rotated the four by one per static
   (definition order with one, then rotated); two before gave another order; static or global made no difference.
   The ROM's order was not among them with the initialiser's definition order, so they were left to the ROM, as in
-  `src/unk_020aca90.cpp`.
+  `src/menus/ui_sprite_table.cpp`.
 
 ## Found with the sprite context's last stand-in (`0x02081ff4`, 2026-12-10)
 
@@ -1921,7 +1921,7 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   `.data` has them after the unit's own strings (`0x021249c2`).
 - **Two more temporaries put after the caller's own by inline helpers** (as in `0x0210ce54`): a clear colour passed
   to the graphics manager's vf9 and a light colour to its vf10, written in the function, took the slots below
-  `vf48`'s three colours; in inline functions (as `src/unk_020cf7e8.cpp`'s `Unk_setClear`, `Unk_setLight`) they
+  `vf48`'s three colours; in inline functions (as `src/menus/shop_block_list_screen.cpp`'s `Unk_setClear`, `Unk_setLight`) they
   took the ROM's (`0x0210e260`).
 
 ## Found with overlay 3's race starter (`0x02112aa8`, 2026-12-10)
@@ -1991,8 +1991,8 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   sorted by size with MSL's `qsort`, a heapsort that is not stable; the object's sections come out in the sorted
   order. Every item in the batch moves the equal-sized ones, which is why the order changed with any data object
   added and with the include order, and not with names, uses or `extern` declarations (they make no item). The
-  "rotating ring" of `src/unk_0208b8a4.cpp`, the "C, A, B, D" of the vehicle select and the ten vectors of
-  `src/unk_020aca90.cpp` are all this. A simulator of the sort predicted every compile tried (the vehicle select as committed, and
+  "rotating ring" of `src/menus/menu_node.cpp`, the "C, A, B, D" of the vehicle select and the ten vectors of
+  `src/menus/ui_sprite_table.cpp` are all this. A simulator of the sort predicted every compile tried (the vehicle select as committed, and
   eight variants of the other two files with unused statics of several sizes at several places), section for
   section.
 - **What is in the batch**, from those fits: the header items in include order (`<nitro.h>`'s `vblank_count$N`, 4;
@@ -2024,11 +2024,11 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   ```
 
   With only equal sizes it gives `n-2, ..., 1, 0, n-1` in creation order, the rule above.
-- **The text node's four vectors** (`src/unk_0208b8a4.cpp`): batch `vblank_count`, the two nibble tables, the two
+- **The text node's four vectors** (`src/menus/menu_node.cpp`): batch `vblank_count`, the two nibble tables, the two
   `<string>` items, bf8, bf0, c00, be8, `data_020ffbe4`, the node's vtable (0x20). Two unused 4-byte statics right
   after the first vector give the ROM's be8, bf0, bf8, c00; the search found that any two items there do it. Linked
   with the `.init` and `.ctor` (REVISIT on the two ints).
-- **The sprite table's ten vectors** (`src/unk_020aca90.cpp`): batch `vblank_count`, the nibble tables, the
+- **The sprite table's ten vectors** (`src/menus/ui_sprite_table.cpp`): batch `vblank_count`, the nibble tables, the
   `<string>` items, `data_020ffcac`, the ten vectors. Small searches found nothing (exhaustive up to four unused
   statics after the headers, up to six with five sizes, the three header orders, `data_020ffcac` moved); annealing
   over the number, sizes and places of unused statics found eight the fewest: an `int`, two `int[2]` after the
@@ -2178,7 +2178,7 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **Fourteen equal items took 19 unused statics.** The 14 `s_off_*` arrays (0x30 each, constructed by the `__sinit`
   in definition order, so that order is fixed) needed the ROM's scrambled `.bss` order. Exhaustive search up to three
   unused statics and random search up to eight found nothing; simulated annealing over places (between the items) and
-  sizes 1..128, up to 24 items, found 19 `static u8 s_pad_NN[n]` (src/unk_ov002_02106a20.cpp). The relative order of
+  sizes 1..128, up to 24 items, found 19 `static u8 s_pad_NN[n]` (src/overlay2/ov002_track_editor_pieces.cpp). The relative order of
   pads at the same place matters (don't sort a solution before applying it). The fit also showed a 4-byte `.data`
   item `@N` created by a function between the arrays and `s_str_order`.
 - **The simulator was wrong once:** with the pads it predicted the two 16-byte `.rodata` tables in the order the
@@ -2275,7 +2275,7 @@ section):
     and named or not makes no difference, while `py`/`pz` stay variables (a field store between blocks it).
   - **Optimisation pragmas apply at code generation.** A deferred function (any C function, compiled at the end of
     the file) uses the `#pragma opt_*` settings in force at the end of the file; pragmas around the function itself
-    do nothing, the same pragmas at the end of the file change it. Not in every unit: in `src/unk_02081fd0.cpp`
+    do nothing, the same pragmas at the end of the file change it. Not in every unit: in `src/graphics/visual2d_sprite_context_fast.cpp`
     (DTCM/ITCM sections, `#include <nitro/itcm_end.h>` at its end) pragmas at the end of the file did nothing and the
     same pragmas just before `func_02081ff4`'s draft applied. A sweep of every `opt_*`, `peephole`,
     `optimize_for_size`, `global_optimizer` and `optimization_level` setting at the place that acts matched neither

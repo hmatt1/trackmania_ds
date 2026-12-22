@@ -1,8 +1,8 @@
-// The collision shapes of src/unk_0205d438.cpp (0x0205d438..0x0205e334): CollisionShape with a matrix, a forwarding
+// The collision shapes of src/collision/collision_shape.cpp (0x0205d438..0x0205e334): CollisionShape with a matrix, a forwarding
 // pointer and a list of materials, and the shapes under it, each tested against a segment (intersectSegment) or a point
-// (containsPoint). The pooled shapes the collision world makes (src/unk_0205e334.cpp: SpherePrimitive,
-// Box3dPrimitive, Plane3dPrimitive; src/unk_0206daa8.cpp: TrimeshPrimitive) derive from SphereShape, BoxShape,
-// PlaneShape and TrimeshShape. Every one derives virtually from the counted base RefCounted (src/unk_020065f0.h).
+// (containsPoint). The pooled shapes the collision world makes (src/collision/collision_world.cpp: SpherePrimitive,
+// Box3dPrimitive, Plane3dPrimitive; src/collision/trimesh_primitive.cpp: TrimeshPrimitive) derive from SphereShape, BoxShape,
+// PlaneShape and TrimeshShape. Every one derives virtually from the counted base RefCounted (src/core/ref_counted.h).
 #ifndef UNK_0205D438_H
 #define UNK_0205D438_H
 
@@ -15,7 +15,7 @@
 
 struct CollisionShape;
 
-// The points and directions of segments and hits are the game's vector, FxVec3 (src/unk_020567e0.h; this header had
+// The points and directions of segments and hits are the game's vector, FxVec3 (src/collision/fx_vec3.h; this header had
 // its own copy, CollisionVec).
 // NOTE: the ROM copies segments and hits a word at a time (a plain VecFx32 is copied with ldmia/stmia), and the
 //   hit list's push_back is too big to inline at its two calls (0x0205ea80): FxVec3's copy constructor and
@@ -41,7 +41,7 @@ struct CollisionHit {
                   //   wheels[i]->surface from it. Was unk_20.
     RefPtr<CollisionShape> shape;  // EVIDENCE: the shape hit (each test stores `this`). Was unk_24.
 
-    // src/unk_0205e334.cpp makes them (its hit lists).
+    // src/collision/collision_world.cpp makes them (its hit lists).
     inline CollisionHit();
 };
 
@@ -53,8 +53,8 @@ struct ShapeMaterial {
     RefPtr<CollisionShape> properties;  // EVIDENCE: the material's MaterialProperties. Was unk_04.
 };
 
-// EVIDENCE: the base (vtable 0x020de838) of what the collision world (src/unk_0205e334.cpp) holds and tests in pairs by
-//   type; its derived pools are named "dsSpherePrimitive" .. "dsTrimeshPrimitive" (src/unk_0206daa8.cpp). A matrix
+// EVIDENCE: the base (vtable 0x020de838) of what the collision world (src/collision/collision_world.cpp) holds and tests in pairs by
+//   type; its derived pools are named "dsSpherePrimitive" .. "dsTrimeshPrimitive" (src/collision/trimesh_primitive.cpp). A matrix
 //   (setMatrix copies it in and passes it on to unk_40) and a list of materials. intersectSegment and containsPoint are
 //   pure. Was Unk_020de838.
 struct CollisionShape : virtual RefCounted {
@@ -67,7 +67,7 @@ struct CollisionShape : virtual RefCounted {
     // EVIDENCE: a hit's surface is the index of the last one (sphere, box) or the triangle's. Was unk_44.
     std::vector<ShapeMaterial> materials;
 
-    // The constructors are src/unk_0205e334.cpp's (inlined into its derived classes' base constructors there).
+    // The constructors are src/collision/collision_world.cpp's (inlined into its derived classes' base constructors there).
     CollisionShape(u32 type_, u32 mask_) : type(type_), mask(mask_), unk_0C(0) { MTX_Identity43(&matrix); }
 
     // EVIDENCE: the segment against the shape; the hit's distance, point, normal, surface and shape when hit is not 0
@@ -187,7 +187,7 @@ struct PlaneShape : NonMeshShape {
 // REVISIT: slots 2..5 have the same code as CollisionShape's but are functions of their own (0x0205d984..0x0205d9bc), so
 // the class overrides them; written out again here. A macro or a template the original shared would explain it.
 struct TrimeshShape : CollisionShape {
-    // src/unk_0206daa8.cpp's shape of type 2 (inlined there).
+    // src/collision/trimesh_primitive.cpp's shape of type 2 (inlined there).
     TrimeshShape(u32 type_, u32 mask_) : CollisionShape(type_, mask_) {}
     virtual ~TrimeshShape() {}
     virtual BOOL containsPoint(const VecFx32* point);

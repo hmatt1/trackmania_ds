@@ -34,60 +34,60 @@
 // EVIDENCE: a view of TrackPieceInfo (overlay 2's 0x02126ee4 gives it; offsets as TrackPieceInfo's). Was Unk_02126ee4_Entry.
 struct TrackPieceInfoView {
     u8 unk_00[0xc];
-    VecFx32 groundOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
-    VecFx32 raisedOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
-    VecFx32 direction;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo directionX..Z). Was unk_24.
+    VecFx32 groundOffset;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
+    VecFx32 raisedOffset;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
+    VecFx32 direction;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo directionX..Z). Was unk_24.
 };
 
-// EVIDENCE: overlay 2's TrackPiece (src/unk_ov002_02106a20.cpp), as far as this file reads it: raceTrack's pieces,
+// EVIDENCE: overlay 2's TrackPiece (src/overlay2/ov002_track_editor_pieces.cpp), as far as this file reads it: raceTrack's pieces,
 //   trackPieceIsMultilap and raceTrackGetStart take and give it. Was Unk_ov002_0212e598_Elem.
 struct TrackPiece {
-    u32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
+    u32 id;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
     u8 unk_04[0x24];
-    VecFx32 position;  // See src/unk_ov002_02106a20.cpp. Was unk_28.
+    VecFx32 position;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_28.
     u8 unk_34[0x68];
-    u8 rotation;  // See src/unk_ov002_02106a20.cpp. Was unk_9C.
-    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
-    u8 raised;  // See src/unk_ov002_02106a20.cpp. Was unk_9E.
+    u8 rotation;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9D.
+    u8 raised;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9E.
 };
 
 struct RaceState;
 
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
     u8 unk_005C[4];
-    TrackPiece* pieces[(0x2498 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
-    u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
+    TrackPiece* pieces[(0x2498 - 0x60) / 4];  // See src/overlay2/ov002_track_editor.cpp. Was unk_0060.
+    u8 checkpointCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_2498.
     u8 unk_2499[7];
     u8 pauseAllowed;
     u8 unk_24A1[3];
-    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
     u8 unk_24A8[4];
-    s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
+    s32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
 };
 
 // EVIDENCE: a view of a Trigger (what triggerListFind returns). Was Unk_ov002_0211015c_Obj.
 struct TriggerView {
     u8 unk_00[0xf8];
-    // EVIDENCE: a "cp%d" CheckpointTrigger's part.armed (part at 0xf4, src/unk_ov002_021134b8.cpp; armed at its 4):
+    // EVIDENCE: a "cp%d" CheckpointTrigger's part.armed (part at 0xf4, src/overlay2/ov002_track_editor.cpp; armed at its 4):
     //   onEnter clears it when the checkpoint is passed; onFinishLine counts no lap while one is still set and sets
     //   them all again after a lap. Was unk_F8.
     u8 checkpointArmed;
 };
 
-// See src/unk_ov002_02120bf4.cpp. Was Unk_027e0bb8_9C_18.
+// See src/overlay2/ov002_track_scene_manager_data.cpp. Was Unk_027e0bb8_9C_18.
 struct VisualShader {
     u8 unk_00[4];
-    u8 lampAlpha0;  // See src/unk_ov002_02120bf4.cpp. Was unk_04.
-    u8 lampAlpha1;  // See src/unk_ov002_02120bf4.cpp. Was unk_05.
-    u8 lampAlpha2;  // See src/unk_ov002_02120bf4.cpp. Was unk_06.
+    u8 lampAlpha0;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_04.
+    u8 lampAlpha1;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_05.
+    u8 lampAlpha2;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_06.
 };
 
-// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_027e0bb8_9C.
+// EVIDENCE: a partial view of Visual3d (src/graphics/visual3d.h). Was Unk_027e0bb8_9C.
 struct Visual3dView : virtual RefCounted {
     u8 unk_04[0x14];
-    VisualShader* shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
+    VisualShader* shader;  // See src/graphics/visual3d.h (Visual3d). Was unk_18.
 };
 
 // EVIDENCE: a counted pointer to a Visual3d (its copy adds a reference, its destructor 0x02005a3c releases one); PlayerCar's wheels/hubs and TrackScene's backdrop hold them. Was Unk_02005a3c.
@@ -111,7 +111,7 @@ struct Visual3dRef {
 
 struct TrackScene {
     u8 unk_00[0x9c];
-    Visual3dRef startModel;  // See src/unk_ov002_02120bf4.cpp. Was unk_9C.
+    Visual3dRef startModel;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_9C.
 };
 
 struct SoundEffectNames {
@@ -146,9 +146,9 @@ extern CarRumble* carRumble;
 // every name the file declares (not only on this order); with the headers included above, this order gives it.
 // REVISIT: why these three come out in this order is not understood (with <algorithm> included first they had to
 // be reversed). If a header change moves them in .bss, reorder these three definitions first.
-// EVIDENCE: holds the VehicleAndTrackNames src/unk_02092e38.cpp news (and deletes); a word here. Was data_020e54c8.
+// EVIDENCE: holds the VehicleAndTrackNames src/core/front_end_mode.cpp news (and deletes); a word here. Was data_020e54c8.
 u32 vehicleAndTrackNames;
-// EVIDENCE: set to the GraphicsManager by its root's constructor (src/unk_02046e5c.cpp); every caller of the
+// EVIDENCE: set to the GraphicsManager by its root's constructor (src/graphics/graphics_manager.cpp); every caller of the
 //   manager's slots reads it. Was data_020e54c4.
 GraphicsManagerBase* graphicsManager;
 // EVIDENCE: the one Input (InputHolder's constructor sets it to the PadTouchInput NitroMain makes); read for every

@@ -2,7 +2,7 @@
 //
 // NameTable<T> is a table (a singleton, created on first use) of entries with a name (PooledString) and a
 // count; NameId<T> holds an id into it (-1: none), counting the entry up while it does. Ten tag types use
-// them (src/unk_02043858.cpp has their functions). The tags were named after their table's s_instance; those
+// them (src/resources/name_tables.cpp has their functions). The tags were named after their table's s_instance; those
 // with a known kind of name are named after it (their EVIDENCE comments keep the address).
 // Names are placeholders except where the code shows what a thing is: id, refCount, addRef, release, lookup.
 #ifndef UNK_020069B8_H
@@ -14,9 +14,9 @@
 #include <vector>
 
 // A name kept in a pool (stringPool, 0x4000 bytes made on first use); offset is its offset there, 0 for none
-// (src/unk_02080cf4.cpp has the functions).
+// (src/resources/pooled_string_pool.cpp has the functions).
 // EVIDENCE: a string copied into a block of the shared pool stringPool (allocate/useBlock strcpy it there, free gives
-//   the block back); the unit right after its pool's (src/unk_020fc3f0.cpp) makes an ObjectPool named
+//   the block back); the unit right after its pool's (src/resources/pooled_string_pool_unused.cpp) makes an ObjectPool named
 //   "elPooledString", the el prefix dropped as for Visual3d. Was Unk_02080fc4.
 // EVIDENCE: stringPool: the 0x4000 bytes the strings' blocks are cut from. Was data_020fc3e0.
 extern char* stringPool;
@@ -90,7 +90,7 @@ struct NameTableStorage {
         freeIds.push_back(id);
     }
     // Its two -1 temporaries are data of every object that reads this header; a file whose object in the ROM has
-    // none defines UNK_020069B8_NO_FUNC_02044DB4 first (src/unk_0205d438.cpp).
+    // none defines UNK_020069B8_NO_FUNC_02044DB4 first (src/collision/collision_shape.cpp).
 #ifndef UNK_020069B8_NO_FUNC_02044DB4
     int add() {
         s16 slot = count++;
@@ -121,7 +121,7 @@ struct NameTableStorage {
 #endif
 };
 
-// ARM code in the ROM (0x0203f460, in src/unk_0203df5c.cpp's object).
+// ARM code in the ROM (0x0203f460, in src/core/application.cpp's object).
 #include <nitro/code32.h>
 inline void NameTableStorage::reserve(u32 count_) {
     slotOfId.reserve(count_);
@@ -133,10 +133,10 @@ inline void NameTableStorage::reserve(u32 count_) {
 
 // EVIDENCE: a table of names: find looks a name up (strcmp over the entries), add stores a new one, remove frees
 //   one when its count drops to 0, normalize makes a name lower case with '/' and '\\' made one character
-//   (src/unk_02043858.cpp). Was Unk_020069f8_T.
+//   (src/resources/name_tables.cpp). Was Unk_020069f8_T.
 template <class T>
 struct NameTable {
-    // Per tag (each tag's getInstance copy in src/unk_0203df5c.cpp calls its own copies of their constructors).
+    // Per tag (each tag's getInstance copy in src/core/application.cpp calls its own copies of their constructors).
     // NOTE: NormalizeOptionsPlaceholder has the same defaults as NormalizeOptions (0, 1, 0x5c) but nothing reads it; kept as a placeholder.
     // Was Unk_02006a70.
     struct NormalizeOptionsPlaceholder {
@@ -176,7 +176,7 @@ struct NameTable {
     }
     // EVIDENCE: returns storage. Was getUnk04.
     NameTableStorage* getStorage() { return &storage; }
-    // src/unk_0203df5c.cpp calls this; inlined there, its three calls stay calls (README, src/unk_0203df5c.cpp).
+    // src/core/application.cpp calls this; inlined there, its three calls stay calls (README, src/core/application.cpp).
     static void reserve(u32 count) { getInstance()->getStorage()->reserve(count); }
     static NameTableEntry* lookup(int id) { return getInstance()->getStorage()->getElem(id); }
 
@@ -221,7 +221,7 @@ struct NameId {
     // otherwise).
     bool operator==(const NameId& other) const { return id == other.id; }
     bool operator!=(const NameId& other) const { return id != other.id; }
-    // The vehicle settings' std::map keyed by these orders them by id (src/unk_020a863c.cpp).
+    // The vehicle settings' std::map keyed by these orders them by id (src/car/vehicle_config.cpp).
     bool operator<(const NameId& other) const { return id < other.id; }
     NameId& operator=(const NameId& other);
     NameId& assign(const char* str);  // EVIDENCE: the constructor's work on an existing id. Was func_020443bc.
@@ -235,45 +235,45 @@ struct NameId {
 
 // The tag types (each names one NameTable; a tag is named by what its names name).
 // EVIDENCE: the tag for names of several unrelated kinds, as opposed to the tables of one kind below: vehicle /
-//   environment names (VehicleConfig's carNames, CarPhysics "desert"/"rally", setVehicle in src/unk_02091efc.cpp),
-//   track names (src/unk_02006600.cpp, src/unk_ov002_02120bf4.cpp) and editor folders ("TopFolder",
-//   src/unk_ov002_02101cd0.cpp). Was Unk_020e54cc.
+//   environment names (VehicleConfig's carNames, CarPhysics "desert"/"rally", setVehicle in src/core/in_game_mode.cpp),
+//   track names (src/resources/early_template_copies.cpp, src/overlay2/ov002_track_scene_manager_data.cpp) and editor folders ("TopFolder",
+//   src/overlay2/ov002_editor_ui.cpp). Was Unk_020e54cc.
 struct GeneralNames;
 // EVIDENCE: the names of ModelTable, PvsTable and CollisionMeshTable, whose loaders read "graphics/<name>.nsbmd",
-//   "graphics/<name>.pvs" and "graphics/<name>.hzc" (src/unk_02054d08.cpp, unk_02058474.cpp, unk_02069814.cpp).
+//   "graphics/<name>.pvs" and "graphics/<name>.hzc" (src/resources/model_resource.cpp, unk_02058474.cpp, unk_02069814.cpp).
 //   Was Unk_020f35f0.
 struct GraphicsNames;
-// EVIDENCE: the XML reader's element and attribute names ("pvs", "sets", "count", "Set", "name", src/unk_02058474.cpp;
-//   "__EmbeddedData", "data", src/unk_0205c348.cpp). Was Unk_020f35f4.
+// EVIDENCE: the XML reader's element and attribute names ("pvs", "sets", "count", "Set", "name", src/resources/pvs_data.cpp;
+//   "__EmbeddedData", "data", src/io/xml_reader.cpp). Was Unk_020f35f4.
 struct XmlNames;
-// EVIDENCE: the names of Layers: Layer's constructor takes one ("savescreen", src/unk_0209763c.cpp; "" for the two
-//   GraphicsManager layers, src/unk_0203df5c.cpp). Was Unk_020f35f8.
+// EVIDENCE: the names of Layers: Layer's constructor takes one ("savescreen", src/menus/save_screen.cpp; "" for the two
+//   GraphicsManager layers, src/core/application.cpp). Was Unk_020f35f8.
 struct LayerNames;
-// EVIDENCE: names cameras ("follow", "bonnet", ..., src/unk_020a6b5c.cpp) and collision triggers
-// (src/unk_020df9c0.h, src/unk_0205d438.h). Was Unk_020f35fc.
+// EVIDENCE: names cameras ("follow", "bonnet", ..., src/collision/camera_trigger_handler.cpp) and collision triggers
+// (src/collision/collision_mesh.h, src/collision/collision_shape.h). Was Unk_020f35fc.
 struct CameraNames;
 // EVIDENCE: the names of the 2D map tables MapPaletteTable, MapScreenTable and MapCharTable, whose loaders read
-//   "graphics/2dmaps/<region>/<name>" .nclr, .nsc and .ncgr (src/unk_02070d3c.cpp, unk_0207139c.cpp,
+//   "graphics/2dmaps/<region>/<name>" .nclr, .nsc and .ncgr (src/resources/map_palette.cpp, unk_0207139c.cpp,
 //   unk_0207185c.cpp). Was Unk_020f3600.
 struct MapNames;
-// EVIDENCE: the names of AnimTable, whose loader reads "graphics/<name>.nsbca" (src/unk_02055e14.cpp).
+// EVIDENCE: the names of AnimTable, whose loader reads "graphics/<name>.nsbca" (src/resources/animation.cpp).
 //   Was Unk_020f3604.
 struct AnimNames;
-// EVIDENCE: the names of ScriptTable, whose loader reads "scripts/%s.lua" or "scenes/%s.dcs" (src/unk_020562b4.cpp).
+// EVIDENCE: the names of ScriptTable, whose loader reads "scripts/%s.lua" or "scenes/%s.dcs" (src/resources/script_file.cpp).
 //   Was Unk_020f3608.
 struct ScriptNames;
-// EVIDENCE: sound sample names: the "Sample" key of a sound source (src/unk_ov002_0211e660.cpp), the SoundName
-//   typedefs of the sound units (src/unk_0203ddb0.cpp, unk_0203d010.cpp, unk_0203d16c.cpp). Was Unk_020f360c.
+// EVIDENCE: sound sample names: the "Sample" key of a sound source (src/overlay2/ov002_car_rumble.cpp), the SoundName
+//   typedefs of the sound units (src/sound/sound_effect_names.cpp, unk_0203d010.cpp, unk_0203d16c.cpp). Was Unk_020f360c.
 struct SoundNames;
 // EVIDENCE: the names of the 2D sprite tables (SpriteAnimTable, SpriteCellTable, SpriteCharTable,
 //   SpritePaletteTable), whose loaders read "graphics/2dsprites/<language>/<name>" .nanr, .ncer, .ncgr, .nclr
-//   (src/unk_02079684.cpp, unk_02079b60.cpp, unk_02079e90.cpp, unk_0207a1a4.cpp). Was Unk_020f3610.
+//   (src/resources/sprite_anim_bank.cpp, unk_02079b60.cpp, unk_02079e90.cpp, unk_0207a1a4.cpp). Was Unk_020f3610.
 struct SpriteNames;
 
 typedef NameTable<GeneralNames> GeneralNameTable;
 typedef NameId<GeneralNames> VehicleNameId;
 // EVIDENCE: a script's name (NameId<ScriptNames>): the key of ScriptTable, e.g. "config/vehicles"
-//   (src/unk_020a863c.cpp). Was Unk_02044310.
+//   (src/car/vehicle_config.cpp). Was Unk_02044310.
 typedef NameId<ScriptNames> ScriptName;
 
 #endif

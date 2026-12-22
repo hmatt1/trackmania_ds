@@ -1,7 +1,7 @@
 // Overlay 3's screen classes FrontEndScreen (vtable 0x02124b74, 15 slots), FrontEndMenuScreen (0x02124ac0, 27
 // slots) and FrontEndSavedTrackScreen (0x02126c74, 29 slots), and the classes of the main program derived from them
-// (src/unk_020c5d20.cpp, ...). Their own functions are overlay 3's (Thumb); their small inline virtual functions are
-// ARM copies in the main program's objects that use them first (0x020c5d80..0x020c5da0 in src/unk_020c5d20.cpp,
+// (src/menus/load_challenge_screen.cpp, ...). Their own functions are overlay 3's (Thumb); their small inline virtual functions are
+// ARM copies in the main program's objects that use them first (0x020c5d80..0x020c5da0 in src/menus/load_challenge_screen.cpp,
 // 0x020cf98c, 0x020cf990 in the object at 0x020cf7e8). The derived classes' files declare what they override.
 // The slots' signatures are only known where code calls or defines them; the others are placeholders (void, no
 // arguments). Include it inside a code32 block (the inline functions are ARM code), after "unk_0208a960.h" (Ptr;
@@ -16,8 +16,8 @@
 #include "menus/front_end_menu_item.h"
 
 // constructor 0x02112a20 (its argument is the index, as GameState's), destructors 0x02112880 (D2) and 0x02112998
-// (D1). Its own object is src/unk_ov003_02111904.cpp (docs/2026-12-10_object_ov003_02111904_notes.md); the twin of
-// the first half of the main module's MenuScreen (src/unk_020bb914.h).
+// (D1). Its own object is src/overlay3/front_end_screen.cpp (docs/2026-12-10_object_ov003_02111904_notes.md); the twin of
+// the first half of the main module's MenuScreen (src/menus/menu_screen.h).
 // EVIDENCE: FrontEndScreen: the base of overlay 3's front-end screens (78 classes): enter starts the music
 //   (musicTrack), loads the top and bottom backgrounds (topScreenBackground/bottomScreenBackground, through the
 //   cross-fader; "FrontEnd/Screen/ShopTopScreenBG", "...GenericSixButtonBottomBG") and the "FE/Cell/FrontEnd" cells,
@@ -36,7 +36,7 @@ struct FrontEndScreen : GameState {
     // The link icon: makeLinkIcon makes it (when the network link is connected, or linkIconAlways) and update sets
     // its cell to linkIconCell + networkLink->getLinkLevel() each frame: the wireless signal strength.
     // makeLinkIcon was makeBackButton (B27) until F5; the node it makes has no key, only the link level's cells.
-    // REVISIT: set by the network warning's enter (src/unk_ov003_02109380.cpp) before the base's.
+    // REVISIT: set by the network warning's enter (src/overlay3/network_warning.cpp) before the base's.
     FxVec2 linkIconPos;  // EVIDENCE: where makeLinkIcon puts it (constructor: defaultLinkIconPos, (120, 172)). Was unk_24.
     u8 linkIconCell;  // EVIDENCE: its sprite entry's selectedCell, the base update adds getLinkLevel to. Was unk_2C.
     u8 linkIconInItemMenu;  // EVIDENCE: makeLinkIcon adds it to the item menu (else the title menu). Was unk_2D.
@@ -44,7 +44,7 @@ struct FrontEndScreen : GameState {
     //   constructor, nothing in src sets another value. Every network screen in the R4 sessions made entry 7
     //   (linkIconCell 6, e.g. 20261217-181630 f23821, -181814 f28360); never changed there.
     u8 unk_2E;
-    // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp).
+    // REVISIT: flags the screens set (src/overlay3/send_track_recv.cpp).
     u8 linkIconAlways;  // EVIDENCE: makeLinkIcon makes it even when networkLink->isConnected() is false. Was unk_2F.
     u8 linkIconVisible;  // EVIDENCE: update copies it to the icon's sprite's visible. Was unk_30.
     // EVIDENCE: hasWaitIcon..waitIcon: makeLinkIcon also makes sprite entry 0xa1 at (116, 163) in the item menu when
@@ -96,7 +96,7 @@ struct FrontEndScreen : GameState {
     virtual void goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, u8 slideMenusOut);
     virtual void cycleTopBackground();  // the top backgrounds' cycle (topBackgroundNames, through the cross-fader)
 
-    // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/unk_020cf7e8.cpp, which defines
+    // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/menus/shop_block_list_screen.cpp, which defines
     // UNK_OV003_0211FBB0_GETTERS.
     // EVIDENCE: as MenuScreen's two: getTitleMenu returns titleMenu, makeMenus' first (the titles, e.g.
     //   "NetShareEntryTitle"), getItemMenu itemMenu, its second (the buttons and the keyboard), whose update gives
@@ -112,7 +112,7 @@ struct FrontEndScreen : GameState {
 };
 
 // The items (FrontEndMenuScreen's menuItems) that makeItems fills; the derived classes' files call push_back on it, whose
-// copies the link takes from the main module (src/unk_020d1bdc.cpp).
+// copies the link takes from the main module (src/menus/front_end_menu_item_vector_copies.cpp).
 // EVIDENCE: FrontEndMenuItems: FrontEndMenuScreen's item vector, as MenuItems. Was Unk_ov003_0211113c_Items.
 typedef std::vector<FrontEndMenuItem> FrontEndMenuItems;
 
@@ -153,7 +153,7 @@ struct FrontEndMenuItemNodes {
     Ptr<MenuNode> unk_08;  // NOTE: the row's sprite 0x82 (addItemSprites).
 };
 
-// constructor 0x0211113c, destructor 0x02110f34. The second half of the main module's MenuScreen (src/unk_020bb914.h:
+// constructor 0x0211113c, destructor 0x02110f34. The second half of the main module's MenuScreen (src/menus/menu_screen.h:
 // the fields from 0x58 here are its selected, menuItems.., unk_2C, unk_90, upArrow..bButton).
 // EVIDENCE: FrontEndMenuScreen: the front-end screens with a menu of items (50 classes); updateScreen (0x0210f570
 //   object) reads the menu's result as MenuScreen::updateScreen does: 1000 confirm (onItemChosen, then goTo the
@@ -214,7 +214,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
 };
 
 // A saved track's name (12 bytes, copied with a byte loop). REVISIT: its real type is not known (as
-// src/unk_020c846c.h's SavedTrackName).
+// src/menus/saved_track_screen.h's SavedTrackName).
 // EVIDENCE: FrontEndSavedTrackName: a saved track's name (TrackInfo::trackName) kept for its item. Was
 //   FrontEndSavedTrackName.
 struct FrontEndSavedTrackName {
@@ -222,7 +222,7 @@ struct FrontEndSavedTrackName {
 };
 
 // The list of the saved tracks (savedTracks's records), the twin of the main module's SavedTrackScreen
-// (src/unk_020c846c.h); its own object is src/unk_ov003_0211ec74.cpp. Constructor 0x0211fbb0 (its argument is the
+// (src/menus/saved_track_screen.h); its own object is src/overlay3/saved_tracks_list.cpp. Constructor 0x0211fbb0 (its argument is the
 // index, as GameState's), destructor 0x0211f900. The items are sorted by name, by name backwards or by date
 // (sortOrder, onOtherResult's key 0x1f4) and filtered by environment (envFilter, key 0x1f6); showItemDetails shows the chosen
 // one's details.
@@ -262,7 +262,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
 };
 
 // constructor 0x02118444 (its argument is the index, as GameState's); its destructor is inline (the overlay's
-// copy is at 0x02117fd0). listTitle is inline: its first copy is 0x020cf980 in src/unk_020cf7e8.cpp.
+// copy is at 0x02117fd0). listTitle is inline: its first copy is 0x020cf980 in src/menus/shop_block_list_screen.cpp.
 // Its leave keeps the item chosen when leaving for 0x79 or 0x7a in the base's startItem (else 0).
 // EVIDENCE: ShopListScreen: the base of the shop's lists (0x7e..0x86): top "FrontEnd/Screen/ShopTopScreenBG", title
 //   "ShopMenuTitle", addShopItem adds a thing to buy (a track, a block or a skin, progression's records) with its price
@@ -275,7 +275,7 @@ struct ShopListScreen : FrontEndMenuScreen {
     ~ShopListScreen() {}
     virtual void leave(int nextState);
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
-    // Inline: their ARM copies are 0x02117ff0 and 0x02117ffc, in the class's own object (src/unk_ov003_02117fd0.cpp,
+    // Inline: their ARM copies are 0x02117ff0 and 0x02117ffc, in the class's own object (src/overlay3/shop_lists_base.cpp,
     // which defines UNK_OV003_02118444_INLINES).
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.
 #ifdef UNK_OV003_02118444_INLINES

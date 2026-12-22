@@ -1,5 +1,5 @@
-// wirelessLayer: the object behind the network layer's first backend (see src/unk_02095370.cpp), the wireless
-// layer of src/unk_0206472c.cpp. WirelessLayerHolder keeps wirelessLayer pointing at the object; WirelessLayerBase is the
+// wirelessLayer: the object behind the network layer's first backend (see src/network/network_link.cpp), the wireless
+// layer of src/network/wireless_layer.cpp. WirelessLayerHolder keeps wirelessLayer pointing at the object; WirelessLayerBase is the
 // interface (vtable 0x020df434, 44 slots), whose slots the game calls.
 #ifndef UNK_020F35EC_H
 #define UNK_020F35EC_H
@@ -20,7 +20,7 @@ struct WirelessLayerHolder {
 };
 
 // ---- the interface (vtable 0x020df434) ----
-// EVIDENCE: the interface behind wirelessLayer: its one implementation WirelessLayer (src/unk_0206472c.cpp) runs
+// EVIDENCE: the interface behind wirelessLayer: its one implementation WirelessLayer (src/network/wireless_layer.cpp) runs
 //   NitroSDK WM (WM_Initialize, WM_StartParent, WM_StartScan, WM_StartConnectEx, WM_StartMPEx,
 //   WM_SetMPDataToPortEx) and MB (MB_Init, MB_StartParentFromIdle, MB_Fake*) as parent and child; NetworkLink, the
 //   lobby and the share screens call it. Slot names: each one's body in WirelessLayer. Was Unk_020f35ec.

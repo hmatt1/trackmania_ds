@@ -1,8 +1,8 @@
-// textTable: the game's texts (0x438 bytes; src/unk_0208a21c.cpp). Application::start creates it and
+// textTable: the game's texts (0x438 bytes; src/menus/text_table.cpp). Application::start creates it and
 // loadTokens reads "strings/Main/tokens.dat" (the three parts' text counts and sizes, then the names of the
 // texts, in 256 lists by a hash of the name) and sets the region (0 "eu", 1 "us"). textTableLoad reads part 0's
 // texts and another part's for the language ("strings/Main/<part>/<language>.str"), textTableFindId gives the
-// number of a text by its name and textTableGetText the text of a number (src/unk_0203ff90.cpp reads "NetErrorLeft" so).
+// number of a text by its name and textTableGetText the text of a number (src/network/network_game.cpp reads "NetErrorLeft" so).
 #ifndef UNK_020FFBE0_H
 #define UNK_020FFBE0_H
 

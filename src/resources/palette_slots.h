@@ -1,6 +1,6 @@
 // PaletteSlots: the graphics manager's palette slots (0x06c: OBJ, 0x294: BG; [0] main, [1] sub). Sixteen slots of
 // 16 colours each in paletteMemory, shared by count: slots says which palette (a MapPalette and one of its 16) a
-// slot holds, nextFree links the free slots, firstFree is the first free one and takenCount how many are taken. src/unk_02078244.cpp has the functions (C names: the graphics manager declares them so).
+// slot holds, nextFree links the free slots, firstFree is the first free one and takenCount how many are taken. src/resources/palette_slots.cpp has the functions (C names: the graphics manager declares them so).
 // EVIDENCE: sixteen 16-colour palette slots in one palette memory, shared by count (the graphics manager's
 //   objPalettes / bgPalettes on HW_OBJ_PLTT, HW_BG_PLTT, ...). Was Unk_0207841c; PaletteSlot was Unk_0207841c_E.
 #ifndef UNK_0207841C_H

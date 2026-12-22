@@ -222,13 +222,13 @@ static inline const NNSG3dResName* getMaterialName(const NNSG3dResMdl* mdl, u32 
 }
 
 // What Visual3d::shader points to when the model has lights or a "matt" material: a view of overlay 2's VisualShader
-// (src/unk_ov002_02120bf4.cpp; the DTCM pointer drawingShader is the one being drawn).
-// EVIDENCE: see src/unk_ov002_02120bf4.cpp (VisualShader); this is its partial view. Was Unk_020738a0_Src.
+// (src/overlay2/ov002_track_scene_manager_data.cpp; the DTCM pointer drawingShader is the one being drawn).
+// EVIDENCE: see src/overlay2/ov002_track_scene_manager_data.cpp (VisualShader); this is its partial view. Was Unk_020738a0_Src.
 struct VisualShader {
     u8 unk_00[0x1c];
-    NameId<GraphicsNames> paintModelName;  // See src/unk_ov002_02120bf4.cpp (VisualShader). Was unk_1C.
-    u8 paletteVariant;  // See src/unk_ov002_02120bf4.cpp. Was unk_20.
-    u32 paletteVram;  // See src/unk_ov002_02120bf4.cpp. Was unk_24.
+    NameId<GraphicsNames> paintModelName;  // See src/overlay2/ov002_track_scene_manager_data.cpp (VisualShader). Was unk_1C.
+    u8 paletteVariant;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_20.
+    u32 paletteVram;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_24.
 };
 
 extern "C" int materialCallback(NNSG3dRS_* rs);
@@ -237,7 +237,7 @@ extern "C" int materialCallback(NNSG3dRS_* rs);
 // EVIDENCE: the object loadModelSlot makes per material by its name ("blight", "rlight", "hlight", "StartRed",
 //   "StartAmber", "StartGreen": LampMaterial; "matt": PaletteMaterial); materialCallback calls applyMaterial for
 //   the material and has shapeCallback call drawShape for its shapes. Was Unk_020e02e8.
-// NOTE: the pool "elVisualShader" sits in LampMaterial's file (src/unk_02088b78.cpp) but nothing takes blocks from it.
+// NOTE: the pool "elVisualShader" sits in LampMaterial's file (src/graphics/lamp_material.cpp) but nothing takes blocks from it.
 struct MaterialHandler {
     virtual ~MaterialHandler() {}
     // EVIDENCE: called with the render state when the material is set (materialCallback). Was vf2.
@@ -248,7 +248,7 @@ struct MaterialHandler {
 };
 // EVIDENCE: made for the lamp materials ("blight"/"rlight"/"hlight", "StartRed"/"StartAmber"/"StartGreen") with a
 //   kind 0..2 and a colour; applyMaterial sets the colour and an alpha from the lamp byte of the kind, drawShape draws
-//   only while that byte is set (src/unk_02088b78.cpp). Was Unk_02088ba8.
+//   only while that byte is set (src/graphics/lamp_material.cpp). Was Unk_02088ba8.
 struct LampMaterial : MaterialHandler {
     u8 unk_04[8];
     LampMaterial(int kind, u16 color);
@@ -256,9 +256,9 @@ struct LampMaterial : MaterialHandler {
     virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
 // EVIDENCE: made for the "matt" material with a VRAM palette address; applyMaterial sets the material's texture
-//   palette (prmTexPltt) to it (src/unk_0208a1b4.cpp). Was Unk_0208a1fc.
+//   palette (prmTexPltt) to it (src/graphics/palette_material.cpp). Was Unk_0208a1fc.
 struct PaletteMaterial : MaterialHandler {
-    u32 paletteVram;  // See src/unk_0208a1b4.cpp. Was unk_04.
+    u32 paletteVram;  // See src/graphics/palette_material.cpp. Was unk_04.
     PaletteMaterial(u32 paletteVram_);
     virtual void applyMaterial(NNSG3dRS_* rs);
     virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs);
@@ -318,10 +318,10 @@ ObjectPool visual3dContextPool(0x145, "dsVisual3dContext");
 typedef ResourceHandle<PvsTable> PvsHandle;
 typedef ResourceHandle<AnimTable> AnimHandle;
 
-// FxVec3 (src/unk_020567e0.h): its copy constructor's copy is 0x02056f54, Thumb, in an earlier object.
+// FxVec3 (src/collision/fx_vec3.h): its copy constructor's copy is 0x02056f54, Thumb, in an earlier object.
 // NOTE: ModelSlot's copy (0x02073238, allocator<ModelSlot>::construct) calls 0x02056f54 for center; a plain VecFx32
 // is copied inline. 0x02056f54 is FxVec3's copy constructor (FxVec3::FxVec3(const FxVec3&), symbols.txt), from
-// the math unit src/unk_020567e0.cpp, so this is that class.
+// the math unit src/collision/matrix_math.cpp, so this is that class.
 #include "fx_vec3.h"
 
 // One model of the context (0x80 bytes).

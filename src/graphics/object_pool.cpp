@@ -1,4 +1,4 @@
-// 0x0207a668..0x0207a8c4: the pools of blocks of one size (ObjectPool, src/unk_020578d4.h). poolAlloc takes
+// 0x0207a668..0x0207a8c4: the pools of blocks of one size (ObjectPool, src/graphics/visual.h). poolAlloc takes
 // a block: when no block is free it allocates chunkBlocks blocks at once, the first time only (later ones, and blocks of
 // another size, come from operator new and count in heapBlocks); poolFree gives one back (to the free list, or to
 // operator delete for those not from the pool's first chunk); poolRelease frees the chunks once no block is used.

@@ -1,7 +1,7 @@
 // The tables' objects of PvsTable (tag GraphicsNames): PvsData, loaded by its loader (0x020598f8) from
 // "graphics/<name>.pvs", an XML file of sets of model names, each with a volume (a matrix, six planes made from it)
-// and the models visible and streamed from inside it. src/unk_02058474.cpp has the functions.
-// Included by src/unk_02046e5c.h, after src/unk_02054d08.h.
+// and the models visible and streamed from inside it. src/resources/pvs_data.cpp has the functions.
+// Included by src/graphics/graphics_manager.h, after src/resources/model_resource.h.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #ifndef UNK_020598F8_H
 #define UNK_020598F8_H

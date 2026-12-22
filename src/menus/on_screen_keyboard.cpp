@@ -2,7 +2,7 @@
 // 0x020ffd00..0x020ffd1c (.bss), __sinit 0x020d4194: one translation unit, Thumb code except where marked.
 //
 // The on-screen keyboard (OnScreenKeyboard, vtable 0x020e2e54; uiSpriteTable's makeKeyboard gives it): a node of the
-// texts' tree (src/unk_0208a960.h) with 41 keys (KeyboardKey, vtable 0x020e2e34), each a node holding the text of
+// texts' tree (src/menus/ui_nodes.h) with 41 keys (KeyboardKey, vtable 0x020e2e34), each a node holding the text of
 // its character; the layout (layout) is one of three strings of 41 characters (by the language: keyLayoutsByLanguage), the
 // third the accented letters toggleAccents switches to. pressMarker is the node moved onto a key when it is pressed
 // (shown for 10 frames, markerFrames), spaceKey and the local nodes of ids 0x100..0x102 are the three other keys,
@@ -16,10 +16,10 @@
 
 struct SoundEffectNames {
     u8 unk_00[0x28];
-    SoundNameId menuBack;  // See src/unk_0203ddb0.cpp ("MENU_BACK"). Was unk_28.
-    SoundNameId menuError;  // See src/unk_0203ddb0.cpp ("MENU_ERROR"). Was unk_2C.
+    SoundNameId menuBack;  // See src/sound/sound_effect_names.cpp ("MENU_BACK"). Was unk_28.
+    SoundNameId menuError;  // See src/sound/sound_effect_names.cpp ("MENU_ERROR"). Was unk_2C.
     u8 unk_30[4];
-    SoundNameId menuKeypress;  // See src/unk_0203ddb0.cpp ("MENU_KEYPRESS"). Was unk_34.
+    SoundNameId menuKeypress;  // See src/sound/sound_effect_names.cpp ("MENU_KEYPRESS"). Was unk_34.
     u8 unk_38[0x30];
 
     SoundEffectNames();
@@ -39,7 +39,7 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(TextNode* text);
 }
 
@@ -64,8 +64,8 @@ struct KeyboardKey : MenuNode {
 #include <nitro/codereset.h>
 
 // EVIDENCE: 41 keys laid out from "0123456789QWERTYUIOP..." or "...AZERTYUIOP..." by language (keyLayoutsByLanguage), a
-//   third layout of accented letters; makeKeyboard makes it (callers: the name entry screens src/unk_020caeec.cpp,
-//   src/unk_020d2f14.cpp, src/unk_ov003_0211c938.cpp). Was Unk_020aca90.
+//   third layout of accented letters; makeKeyboard makes it (callers: the name entry screens src/menus/file_name_entry_screen.cpp,
+//   src/menus/share_name_entry_screen.cpp, src/overlay3/name_entry.cpp). Was Unk_020aca90.
 struct OnScreenKeyboard : MenuNode {
     Ptr<TextNode> keyTexts[41];  // EVIDENCE: each key's character text (set from layout). Was unk_94.
     Ptr<TextNode> accentKeyText;  // EVIDENCE: the text on key 0x101: "A 1" on the accented layout, else an accented one. Was unk_138.

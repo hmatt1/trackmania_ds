@@ -1,8 +1,8 @@
 // Overlay 3, 0x0210c654..0x0210c80c (.text), 0x0212444c..0x02124598 (.data): one translation unit, Thumb code but the
 // two background names (ARM).
 //
-// StatisticsMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x88), derived from
-// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the statistics (results) menu. Its vf25 makes four items
+// StatisticsMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x88), derived from
+// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the statistics (results) menu. Its vf25 makes four items
 // ("StatisticsRaceButton" leading to 0x89, "StatisticsPlatformButton" 0x8a, "StatisticsPuzzleButton" 0x8b,
 // "StatisticsMultiplayerButton" 0x8c), four shown, the first at y 7, step 26, back to screen 0x87 (the profile menu);
 // its vf8 adds the title "StatisticsMenuTitle". Unlike the main, shop, editor and profile menus, it declares no

@@ -1,6 +1,6 @@
 // 0x020a7318..0x020a759c (.text), 0x020e2064..0x020e2074 (.data): one translation unit, ARM.
 //
-// PadInput (padInput, made and deleted in src/unk_02091efc.cpp): seven words it fills from a table of two
+// PadInput (padInput, made and deleted in src/core/in_game_mode.cpp): seven words it fills from a table of two
 // modes (padInputSetKeys) and three bytes it sets from them each frame through inputDevice's isHeld (padInputUpdate,
 // called from ITCM). The eight empty functions before it are called only from overlay 2; their parameters are not
 // known. The functions come in the reverse of their order here. Names still in placeholder form (an address, a vtable
@@ -34,12 +34,12 @@ struct PadInput {
     virtual ~PadInput();
 };
 
-// The one PadInput (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// The one PadInput (src/core/in_game_mode.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: each singleton pointer of
 // 0x027e0ba4..0x027e0c04 standing where its class's file stands in the link gives their order (by the
 // constructors' modules and addresses); one object holding several of 0x027e0ba4..0x027e0bb8 (their creator
-// src/unk_02091efc.cpp, or overlay 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part
-// src/unk_01fffa74.cpp, which uses all of them but 0bb0) would give it only by the size sort's chance order of
+// src/core/in_game_mode.cpp, or overlay 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part
+// src/race/update_race.cpp, which uses all of them but 0bb0) would give it only by the size sort's chance order of
 // equal-sized items. Each choice links to the same bytes; only the original's source or map would decide
 // (docs/2026-12-10_dtcm_notes.md).
 #include <nitro/dtcm_begin.h>

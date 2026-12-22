@@ -6,9 +6,9 @@
 
 // EVIDENCE: the game's sound layer above SoundSystemBase: loads the "audio/sound_data.sdat" archive, the menus',
 //   editor's and race's "SEQARC_*" sets, plays the "SEQARC_*Music" tracks, fades the music and effect volumes and
-//   keeps the options' music/sounds switches (src/unk_0203d16c.cpp, its fields in AudioManagerImpl there).
+//   keeps the options' music/sounds switches (src/sound/audio_manager.cpp, its fields in AudioManagerImpl there).
 //   Was Unk_020f35d0.
-// The fields below are AudioManagerImpl's (src/unk_0203d16c.cpp), as bytes where only their address is passed.
+// The fields below are AudioManagerImpl's (src/sound/audio_manager.cpp), as bytes where only their address is passed.
 struct AudioManager {
     u8 unk_00[0x14];
     u8 sfxFade[0xc];  // EVIDENCE: AudioManagerImpl::sfxFade (a VolumeFade; RaceState::enter fades it in). Was unk_14.

@@ -1,7 +1,7 @@
-// clearNameStorageIfEmpty: empties a tag table that holds no entries (src/unk_02091efc.cpp and the next object, 0x02092e38,
+// clearNameStorageIfEmpty: empties a tag table that holds no entries (src/core/in_game_mode.cpp and the next object, 0x02092e38,
 // call it, ARM; the copy the link keeps is unk_02091efc.o's, right after its first caller). No instruction-mode pragmas: the
 // including file reads it after <nitro/code32.h>.
-// REVISIT: probably an inline member of NameTableStorage (src/unk_020069b8.h); kept out of that header so the units that
+// REVISIT: probably an inline member of NameTableStorage (src/resources/name_table.h); kept out of that header so the units that
 // read it do not change.
 #ifndef UNK_020923AC_H
 #define UNK_020923AC_H

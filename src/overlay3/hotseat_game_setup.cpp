@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of the inline functions (ARM).
 //
 // The hot seat's game setup ("SetupGameTitle"): NetworkGameSetupScreen (index 0x37), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (modeChoice: rounds, time attack,
+// (src/overlay3/front_end_menu_item.h). Its vf8 makes six choice nodes: the game mode (modeChoice: rounds, time attack,
 // championship), the time limit (timeLimitChoice, shown in time attack) or the points (pointsChoice, the other modes), the
 // environment (environmentChoice; Desert and Rally only off line, networkGame->downloadPlay clear), the difficulty (difficultyChoice, made by
 // makeDifficultyChoice: the difficulties the progression tables do not lock, and "custom" when a saved track exists) and the
@@ -36,7 +36,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 
-// the progression tables' (src/unk_020bc444.cpp)
+// the progression tables' (src/io/progression.cpp)
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
 // menuState's functions (overlay 3, ARM)
@@ -47,10 +47,10 @@ void menuStateSetTrack(MenuState* self, s32 track);
 void menuStateSetDifficulty(MenuState* self, int difficulty);
 void menuStateSetEnvironment(MenuState* self, s32 environment);
 
-// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
-// The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
+// The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----

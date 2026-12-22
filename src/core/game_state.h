@@ -1,5 +1,5 @@
-// GameState: the base of the classes 0x02042b70 creates (src/unk_02042a10.cpp) and of RaceState
-// (src/unk_020052cc.cpp); src/unk_02042750.cpp has its vtable. No instruction-mode pragmas: the including file
+// GameState: the base of the classes 0x02042b70 creates (src/core/state_machine_states.cpp) and of RaceState
+// (src/race/race_state.cpp); src/core/game_state.cpp has its vtable. No instruction-mode pragmas: the including file
 // chooses.
 #ifndef UNK_02042750_H
 #define UNK_02042750_H

@@ -1,7 +1,7 @@
 // Overlay 3, 0x02117794..0x02117e0c (.text), 0x02125284..0x021253fc (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The delete data screen: DeleteDataScreen (index 0xd), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
+// The delete data screen: DeleteDataScreen (index 0xd), derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h),
 // which asks twice ("DataDelete...Msg1", then "...Msg2") before deleting what deleteDataScreenSetTarget told it: a profile
 // (1, 2: the profile targetProfile), the custom tracks (3) or all (4: the three profiles and the custom tracks). Its two
 // items are "DeleteDataNo" (back to the screen it came from, backScreen) and "DeleteDataYes" (0xd again for the second
@@ -27,7 +27,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);

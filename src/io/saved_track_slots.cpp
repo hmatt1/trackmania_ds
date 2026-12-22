@@ -1,6 +1,6 @@
 // 0x020b5208..0x020b536c (.text), 0x020e3004..0x020e3024 (.data): one translation unit, Thumb except vf5.
 //
-// SavedTrackSlots, the fourth of the save tables' objects (src/unk_02042600.h; SaveTables's constructor makes it as
+// SavedTrackSlots, the fourth of the save tables' objects (src/io/save_tables.h; SaveTables's constructor makes it as
 // saveTables->tables[9]): 60 slots of a 10-bit number each. The n-th used slot is found by counting the non-zero
 // ones (savedTrackSlotsFind, which gives the first free slot when there are fewer); the setters mark the object changed
 // (unk_04). vf2 clears the slots, vf3 reads them, vf4 writes them, vf5 gives 410. The functions come in the reverse of
@@ -11,7 +11,7 @@
 
 #include "save_tables.h"
 
-// Plain functions, as the first save table's (src/unk_020af860.cpp); the record object (src/unk_020d0da0.cpp) calls
+// Plain functions, as the first save table's (src/io/profile.cpp); the record object (src/io/saved_tracks.cpp) calls
 // them by these names.
 extern "C" {
 // EVIDENCE: the a-th used slot, or the first free one when fewer are used; SavedTracks indexes infos and the save

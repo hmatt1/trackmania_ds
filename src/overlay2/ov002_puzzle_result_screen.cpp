@@ -2,12 +2,12 @@
 // 0x0212c2b4..0x0212c3d8 (.init, the __sinit), 0x0212c724..0x0212c728 (.ctor), 0x0212e518..0x0212e594 (.bss): one
 // translation unit, all ARM code.
 //
-// TriggerList (triggerList, made and deleted in src/unk_02091efc.cpp): the list of the track's
-// triggers (src/unk_ov002_0211e7ac.cpp and main's src/unk_020a6b5c.cpp hand them over with triggerListAdd), up to
-// 127 in a list linked by index, as the file system's lists (src/unk_020f5720.h). Each frame (triggerListUpdate)
+// TriggerList (triggerList, made and deleted in src/core/in_game_mode.cpp): the list of the track's
+// triggers (src/overlay2/ov002_track_object_handlers_data.cpp and main's src/collision/camera_trigger_handler.cpp hand them over with triggerListAdd), up to
+// 127 in a list linked by index, as the file system's lists (src/io/file_system.h). Each frame (triggerListUpdate)
 // it tells each trigger where the local player's car is heading (testPoint) and where the player of playerManagerGetLocalPlayer is (update); it moves the triggers
 // by a matrix (moveGroup), sorts them by address (sort), finds one by name (triggerListFind) and drops the ones marked
-// for it (triggerListReset). It is one of the elements of trackObjectSetup (src/unk_ov002_0211e7ac.cpp).
+// for it (triggerListReset). It is one of the elements of trackObjectSetup (src/overlay2/ov002_track_object_handlers_data.cpp).
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 #include <nitro.h>
@@ -24,22 +24,22 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// A trigger (main's Trigger, src/unk_020a6154.h).
+// A trigger (main's Trigger, src/collision/trigger.h).
 // EVIDENCE: the list's partial view of Trigger (same fields and slots). Was Unk_ov002_0212e518_T.
 // REVISIT: a view of Trigger: update is called here with the camera player's position, which that header's update
 // does not take.
 struct TriggerView {
-    std::string name;  // See src/unk_020a6154.h. Was unk_04.
-    MtxFx43 matrix;  // See src/unk_020a6154.h. Was unk_10.
-    MtxFx43 savedMatrix;  // See src/unk_020a6154.h. Was unk_40.
+    std::string name;  // See src/collision/trigger.h. Was unk_04.
+    MtxFx43 matrix;  // See src/collision/trigger.h. Was unk_10.
+    MtxFx43 savedMatrix;  // See src/collision/trigger.h. Was unk_40.
     s32 playerMask;  // a bit per player
     u16 unk_74;
     s32 insideMask;
-    u16 cullIndex;  // See src/unk_020a6154.h. Was unk_7C.
+    u16 cullIndex;  // See src/collision/trigger.h. Was unk_7C.
     u8 enabled : 1;
     u8 unk_7E_1 : 1;  // to be dropped (triggerListReset)
     u8 markerVisible : 1;
-    u8 cameraTrigger : 1;  // See src/unk_020a6154.h; triggerListUpdate skips it unless testCameraTriggers. Was unk_7E_3.
+    u8 cameraTrigger : 1;  // See src/collision/trigger.h; triggerListUpdate skips it unless testCameraTriggers. Was unk_7E_3.
     u8 unk_7E_4 : 1;
 
     virtual ~TriggerView();
@@ -55,18 +55,18 @@ struct TriggerView {
     virtual void setDebugDrawn(u8 v);
 };
 
-// The vector type of TriggerList's functions (copied member by member): FxVec3 (src/unk_020567e0.h), whose user
+// The vector type of TriggerList's functions (copied member by member): FxVec3 (src/collision/fx_vec3.h), whose user
 // copy constructor gives the ROM's word-by-word copies. Earlier TriggerListVec, and before that
 // Unk_ov002_0212e518_Vec, now FxVec3.
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 #define POS(mtx) (*(const FxVec3*)(mtx)->m[3])
 
-// A player (src/unk_ov002_02110e00.h); only its movement is read here.
+// A player (src/overlay2/ov002_player.h); only its movement is read here.
 // EVIDENCE: a view of Player (velocity at 0x94). Was Unk_ov002_0212e518_Player.
 struct PlayerVelocityView {
     u8 unk_00[0x94];
-    FxVec3 velocity;  // See src/unk_ov002_02110e00.h (Player::velocity). Was unk_94.
+    FxVec3 velocity;  // See src/overlay2/ov002_player.h (Player::velocity). Was unk_94.
 };
 
 // The race object (raceTrack).
@@ -78,7 +78,7 @@ struct CollisionVertex {
     fx32 z;
 };
 
-// What trackObjectSetup holds (src/unk_ov002_0211e7ac.cpp): its three functions are pure.
+// What trackObjectSetup holds (src/overlay2/ov002_track_object_handlers_data.cpp): its three functions are pure.
 // EVIDENCE: an interface of lists of placed objects that move together: startGroup marks the objects added from
 //   then on, moveGroup moves those by a matrix, sort orders them (TriggerList, its one implementation, does that
 //   for its triggers). TrackObjectSetup's list holds them. Was Unk_027e0bb0_Elem.
@@ -117,10 +117,10 @@ struct TriggerListSlots {
     s16* next;  // EVIDENCE: each entry's next entry, -1 free (the iterators step through it), as FileLoadRequestSlots. Was unk_08.
 };
 
-// The list's iterator (vtable 0x0212d280), as the file system's (src/unk_020f5720.h).
+// The list's iterator (vtable 0x0212d280), as the file system's (src/io/file_system.h).
 // EVIDENCE: as above: TriggerList's loops walk the triggers with it. Was Unk_ov002_0212e518_IterT (and the typedef
 //   Unk_ov002_0212e518_Iter, now TriggerListIter).
-// EVIDENCE (slots): as SlotListIter's (src/unk_020f5720.h): next steps once (the loops step with next(0) or
+// EVIDENCE (slots): as SlotListIter's (src/io/file_system.h): next steps once (the loops step with next(0) or
 //   advance(0)), advance n + 1 times (both return an iterator one entry past where they stepped to, which no loop
 //   uses), get returns the trigger. Were vf0, vf1, vf2.
 // REVISIT: a class template with its constructor, next and get defined out of the class and explicitly instantiated
@@ -296,9 +296,9 @@ struct TriggerSlotList {
 // ---- the pools ----
 
 // REVISIT: two pools of triggers named "gaTrigger" (15 and 10 blocks) that the destructor empties; the race object
-// (0x021134b8.., __sinit 0x0212c3d8) makes them too, under the same guards. As in src/unk_ov002_0211e7ac.cpp they are
+// (0x021134b8.., __sinit 0x0212c3d8) makes them too, under the same guards. As in src/overlay2/ov002_track_object_handlers_data.cpp they are
 // class templates' static members (defined in the reverse of the order the __sinit makes them); the race object's
-// unit has to use the same names. CheckpointTriggerPool and FinishLineTriggerPool: src/unk_ov002_021134b8.cpp's
+// unit has to use the same names. CheckpointTriggerPool and FinishLineTriggerPool: src/overlay2/ov002_track_editor.cpp's
 // CheckpointTrigger and FinishLineTrigger allocate from them (Were Unk_ov002_0212e528_T, Unk_ov002_0212e560_T).
 template <int N>
 struct FinishLineTriggerPool {
@@ -332,7 +332,7 @@ struct TriggerList : MovableObjectList {
     std::vector<u32> unk_2C;
     std::vector<CollisionVertex> unk_38;
     // EVIDENCE: triggerListUpdate tests the triggers marked cameraTrigger (CameraTriggerPart's) only while set; the
-    //   constructor and InGameMode::enter (src/unk_02091efc.cpp) clear it, nothing sets it. Was unk_44.
+    //   constructor and InGameMode::enter (src/core/in_game_mode.cpp) clear it, nothing sets it. Was unk_44.
     u8 testCameraTriggers;
     s32 unk_48;
     u8 unk_4C;
@@ -347,7 +347,7 @@ struct TriggerList : MovableObjectList {
 };
 
 extern "C" {
-// EVIDENCE: the one TriggerList (made and deleted in src/unk_02091efc.cpp). Was data_ov002_0212e518.
+// EVIDENCE: the one TriggerList (made and deleted in src/core/in_game_mode.cpp). Was data_ov002_0212e518.
 TriggerList* triggerList;
 
 void triggerListClear(TriggerList* self);
@@ -423,7 +423,7 @@ extern "C" void triggerListResetPoint(TriggerList* self, s32 playerIndex, VecFx3
     }
 }
 
-// EVIDENCE: called every frame by the race update (src/unk_01fffa74.cpp); tests the local player's car against
+// EVIDENCE: called every frame by the race update (src/race/update_race.cpp); tests the local player's car against
 //   every trigger (testPoint), then calls update and, in debug, drawDebug. Was func_ov002_0210fdb4.
 extern "C" void triggerListUpdate(TriggerList* self) {
     s32 mode = raceSetup->environment;
@@ -484,7 +484,7 @@ extern "C" void triggerListUpdate(TriggerList* self) {
 }
 
 // EVIDENCE: resets every trigger (reset), then deletes the ones marked (unk_7E_1); the race restart
-//   (src/unk_ov002_021134b8.cpp) calls it. Was func_ov002_0210fc08.
+//   (src/overlay2/ov002_track_editor.cpp) calls it. Was func_ov002_0210fc08.
 extern "C" void triggerListReset(TriggerList* self) {
     for (TriggerListIter it = self->triggers.begin(); it.index != self->triggers.end().index; it.next(0)) {
         (*it.get())->reset();

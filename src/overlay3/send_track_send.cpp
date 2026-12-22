@@ -2,10 +2,10 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The send track screen's sending side: SendTrackScreen (index 0x46), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). vf3 makes the wireless layer (wirelessLayer) offer the track chosen in the share host
-// menu (trackToSendRecord, src/unk_ov003_0210c0b0.cpp) as a game (offerTrack); a client that connects (state
+// (src/overlay3/front_end_menu_item.h). vf3 makes the wireless layer (wirelessLayer) offer the track chosen in the share host
+// menu (trackToSendRecord, src/overlay3/share_host_menu.cpp) as a game (offerTrack); a client that connects (state
 // 4) is sent the track in 0x100-byte pieces (sendTrackPieces, message 0x14) until it answers (message 0x15), then
-// "NetShareComplete". The receiving side is src/unk_ov003_02106f30.cpp.
+// "NetShareComplete". The receiving side is src/overlay3/send_track_recv.cpp.
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
 // See docs/2026-12-10_object_ov003_0210844c_notes.md. Names are placeholders except where the code shows what a thing
@@ -36,7 +36,7 @@ MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void saveScreenShowResult(s32 error, int b, int c, int d);
 }
@@ -44,10 +44,10 @@ void saveScreenShowResult(s32 error, int b, int c, int d);
 // ---- the unit ----
 
 // A piece of the track (message 0x14): the track's size, the piece's number (low byte) and the sender's (high byte).
-// REVISIT: as TrackDataPieceView in src/unk_ov003_02106f30.cpp.
-// EVIDENCE: a view of TrackDataPiece (message 20, src/unk_02098398.cpp). Was Unk_ov003_02109074_Msg.
+// REVISIT: as TrackDataPieceView in src/overlay3/send_track_recv.cpp.
+// EVIDENCE: a view of TrackDataPiece (message 20, src/network/saved_track_transfer.cpp). Was Unk_ov003_02109074_Msg.
 struct TrackDataPieceView {
-    s32 type;  // See src/unk_02098398.cpp (TrackDataPiece; 20). Was unk_00.
+    s32 type;  // See src/network/saved_track_transfer.cpp (TrackDataPiece; 20). Was unk_00.
     u16 dataSize;  // See TrackDataPiece: the track's size. Was unk_04.
     u16 index;  // See TrackDataPiece; here the piece in the low byte, the sender in the high byte. Was unk_06.
     u8 unk_08;

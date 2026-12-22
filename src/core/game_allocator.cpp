@@ -37,7 +37,7 @@ u32 moreCoreBlockSize;
 // EVIDENCE: the bytes MORECORE (func_02077218) has handed out of moreCoreBlock; each call adds its size. Was
 //   data_020fc0bc.
 u32 moreCoreUsed;
-OSHeapHandle mainHeap;  // EVIDENCE: the main arena's heap (initMainHeap); src/unk_0206472c.cpp allocates from it. Was data_020fc0c0.
+OSHeapHandle mainHeap;  // EVIDENCE: the main arena's heap (initMainHeap); src/network/wireless_layer.cpp allocates from it. Was data_020fc0c0.
 }
 
 inline HeapControl::HeapControl() {
@@ -60,7 +60,7 @@ extern "C" void initMainHeap(void) {
 }
 
 // EVIDENCE: empty; each GameMode's enter calls it with its mode number + 1 (FrontEndMode 1, InGameMode 2,
-//   EditorMode 3; src/unk_02092e38.cpp, src/unk_02091efc.cpp, src/core/game_mode_2.cpp) when that unit's flag is
+//   EditorMode 3; src/core/front_end_mode.cpp, src/core/in_game_mode.cpp, src/core/game_mode_2.cpp) when that unit's flag is
 //   set. Named by its callers (medium). Was vf0.
 void HeapControl::onModeEnter(int mode) {}
 
@@ -71,8 +71,8 @@ void HeapControl::onModeLeave() {}
 // NOTE: empty and never called through any view found.
 void HeapControl::vf2() {}
 
-// EVIDENCE: dlmalloc_trim(0); the modes' leave calls it after releasing their resources, src/unk_02095904.cpp and the
-//   track editor (src/unk_020986dc.cpp: checkTrack, test drive start) call it too. Was vf3.
+// EVIDENCE: dlmalloc_trim(0); the modes' leave calls it after releasing their resources, src/network/network_file_transfer.cpp and the
+//   track editor (src/editor/track_editor.cpp: checkTrack, test drive start) call it too. Was vf3.
 void HeapControl::trimHeap() {
     dlmalloc_trim(0);
 }

@@ -1,7 +1,7 @@
 // Overlay 3, 0x02115570..0x02115fec (.text, ARM), 0x02124dd8..0x02124de8 (.data: the vtable), DTCM .bss 0x027e0bfc
 // (backgroundFader).
 //
-// The backgrounds' cross-fader: BackgroundFader (backgroundFader, made by src/unk_02092e38.cpp), two parts (the main and
+// The backgrounds' cross-fader: BackgroundFader (backgroundFader, made by src/core/front_end_mode.cpp), two parts (the main and
 // the sub screen's backgrounds), each with the shown background (an Visual2dMap on layer 0), the one fading in, the
 // time left and the step. fadeToBackground fades a part to another background (showBackground sets one at
 // once), updateBackgroundFades runs the fades every frame (blending the two BG layers through the graphics manager's
@@ -21,7 +21,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// src/unk_020b8b00.cpp
+// src/menus/menu_screen.cpp
 void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
 
 // ---- the unit ----
@@ -60,14 +60,14 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visu
 #pragma auto_inline reset
 }
 
-// The one BackgroundFader (src/unk_02092e38.cpp makes and deletes it), in DTCM.
+// The one BackgroundFader (src/core/front_end_mode.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown: any object linked after overlay 3's language select (its 0x18- and 0x28-byte
-// arrays end at 0x027e0bfc) and up to menuState's could hold it, among them its creator src/unk_02092e38.cpp (if
+// arrays end at 0x027e0bfc) and up to menuState's could hold it, among them its creator src/core/front_end_mode.cpp (if
 // linked there) and the overlay 3 screens that use it (FrontEndScreen, SplashScreen, the shop lists, ...). Each
 // choice links to the same bytes; only the original's source or map would decide.
 #include <nitro/dtcm_begin.h>
-// EVIDENCE: the one BackgroundFader (src/unk_02092e38.cpp makes and deletes it). Was data_027e0bfc.
+// EVIDENCE: the one BackgroundFader (src/core/front_end_mode.cpp makes and deletes it). Was data_027e0bfc.
 BackgroundFader* backgroundFader;
 #include <nitro/dtcm_end.h>
 

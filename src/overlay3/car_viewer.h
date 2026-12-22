@@ -1,6 +1,6 @@
 // Overlay 3's class CarViewerScreen (vtable 0x02124984): a screen that shows a car's model on the top screen, the
-// base of the vehicle select (VehicleSelectScreen, src/unk_ov003_0210e5d0.cpp). Its own functions and the copies of
-// its inline onCarLoaded and onFadedOut (ARM) are src/unk_ov003_0210de84.cpp.
+// base of the vehicle select (VehicleSelectScreen, src/overlay3/vehicle_select.cpp). Its own functions and the copies of
+// its inline onCarLoaded and onFadedOut (ARM) are src/overlay3/car_viewer.cpp.
 // Names are placeholders except where the code shows what a thing is.
 #ifndef CAR_VIEWER_H
 #define CAR_VIEWER_H

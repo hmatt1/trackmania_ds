@@ -1,4 +1,4 @@
-// The two random number generators of src/unk_0205d1ac.cpp (0x0205d1ac..0x0205d438).
+// The two random number generators of src/core/random_generators.cpp (0x0205d1ac..0x0205d438).
 //
 // MersenneTwister is a Mersenne Twister (MT19937, the reference code's "faster" variant with a count of words left
 // and a pointer to the next one: the constants 0x6c078965, 0x9908b0df, 624 and 397, the default seed 5489).
@@ -10,7 +10,7 @@
 #include <nitro/types.h>
 
 // EVIDENCE: MT19937: the 624 words seeded with 1812433253 (0x6c078965), the twist with 0x9908b0df and 397, the
-//   tempering masks 0x9d2c5680 / 0xefc60000, the default seed 5489 (src/unk_0205d1ac.cpp). Was Unk_0205d3d4.
+//   tempering masks 0x9d2c5680 / 0xefc60000, the default seed 5489 (src/core/random_generators.cpp). Was Unk_0205d3d4.
 struct MersenneTwister {
     s32 wordsLeft;    // EVIDENCE: counted down by nextInRange; at 0 refill runs (reference "left"). Was unk_00.
     s32 seeded;       // EVIDENCE: set by setSeed; refill seeds with 5489 when clear (reference "initf"). Was unk_04.

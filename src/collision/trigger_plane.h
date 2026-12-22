@@ -1,5 +1,5 @@
-// TriggerPlane (src/unk_020a65c8.cpp, which describes it): a plane through a matrix's position and the sides of it
-// eight points were last on. gaTrigger (src/unk_020a6b5c.cpp) holds one at 0x80.
+// TriggerPlane (src/collision/trigger_plane.cpp, which describes it): a plane through a matrix's position and the sides of it
+// eight points were last on. gaTrigger (src/collision/camera_trigger_handler.cpp) holds one at 0x80.
 #ifndef UNK_020A6A88_H
 #define UNK_020A6A88_H
 

@@ -1,4 +1,4 @@
-// 0x0207a904..0x0207a998 (.data 0x020e0c78..0x020e0c8c, its vtable): Thread, a thread (src/unk_0207a984.h).
+// 0x0207a904..0x0207a998 (.data 0x020e0c78..0x020e0c8c, its vtable): Thread, a thread (src/core/thread.h).
 // Its functions come in the reverse of their order here.
 #include <nitro.h>
 

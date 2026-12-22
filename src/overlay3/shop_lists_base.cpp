@@ -1,8 +1,8 @@
 // Overlay 3, 0x02117fd0..0x02118458 (.text), 0x02125508..0x02125634 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The shop's lists' base class ShopListScreen (src/unk_ov003_0211fbb0.h), derived from FrontEndMenuScreen: the
-// main module's ShopBlockListScreen (src/unk_020cf7e8.cpp) and overlay 3's three lists after this object derive from it. Its
+// The shop's lists' base class ShopListScreen (src/overlay3/front_end_menu_item.h), derived from FrontEndMenuScreen: the
+// main module's ShopBlockListScreen (src/menus/shop_block_list_screen.cpp) and overlay 3's three lists after this object derive from it. Its
 // vf28 adds one thing to buy (kind 0 a track, 1 a block of the current environment, 2 a skin; progression's
 // records) as an item with its price ("%dc") leading to 0x79 (buy), 0x7a (too dear) or 0x98 (already owned); its vf25
 // sets the layout (four rows, back to 0x78); its vf8 shows the environment's title, vf27's text and the coins

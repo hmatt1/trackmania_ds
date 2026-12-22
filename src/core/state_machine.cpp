@@ -1,8 +1,8 @@
 // 0x0204288c..0x02042a10 (.text): one translation unit, Thumb with an ARM region.
 //
-// StateMachine's functions other than its constructor and destructor (src/unk_02042aa4.h; those, with 0x02042b70,
-// are in src/unk_02042a10.cpp). The object's functions come in the reverse of their order here.
-// (src/unk_02042aa4.h).
+// StateMachine's functions other than its constructor and destructor (src/core/state_machine.h; those, with 0x02042b70,
+// are in src/core/state_machine_states.cpp). The object's functions come in the reverse of their order here.
+// (src/core/state_machine.h).
 #include <nitro/types.h>
 #include <vector>
 

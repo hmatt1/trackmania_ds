@@ -1,4 +1,4 @@
-// The tree of parsed elements and the reader that makes it (src/unk_0205be40.cpp, src/unk_0205c348.cpp).
+// The tree of parsed elements and the reader that makes it (src/io/xml_element_attributes.cpp, src/io/xml_reader.cpp).
 //
 // XmlNode is a node of a tree; its constructor, destructors and its two list functions (insert 0x0205cb78, remove
 // 0x0205cb28) are another object's (0x0205cb28..). XmlElement (vtable 0x020de370) is such a node with a name and a

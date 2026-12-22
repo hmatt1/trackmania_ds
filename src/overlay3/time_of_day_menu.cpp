@@ -2,7 +2,7 @@
 // copies of the inline functions (ARM).
 //
 // The time of day menu ("DaytimeMenuTitle"): TimeOfDayMenuScreen (index 0x69), derived from FrontEndMenuScreen
-// (src/unk_ov003_0211fbb0.h). Its vf25 makes three items ("DaytimeSunriseButton", "DaytimeDaytimButton",
+// (src/overlay3/front_end_menu_item.h). Its vf25 makes three items ("DaytimeSunriseButton", "DaytimeDaytimButton",
 // "DaytimeSunsetButton"), each leading to 0x5b, three shown, back to 99 (the last of the environment menus); its vf23
 // stores the chosen time (0..2) in the menu state (menuStateSetTimeOfDay).
 // The object starts with the copies of the inline functions (D1, vf11, vf10, D0), then its Thumb functions in the
@@ -26,7 +26,7 @@ extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
-// menuState's functions (overlay 3, ARM, src/unk_ov003_0211bc88.cpp)
+// menuState's functions (overlay 3, ARM, src/overlay3/menu_state.cpp)
 void menuStateSetTimeOfDay(MenuState* self, s32 timeOfDay);
 }
 

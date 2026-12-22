@@ -1,5 +1,5 @@
 // The tables' objects of ModelTable (tag GraphicsNames): Model, made by its loader (0x02054d08) from a
-// name, and its bases. src/unk_02054d08.cpp has the functions. Included by src/unk_02046e5c.h, after
+// name, and its bases. src/resources/model_resource.cpp has the functions. Included by src/graphics/graphics_manager.h, after
 // Resource.
 #ifndef UNK_02054D08_H
 #define UNK_02054D08_H
@@ -15,9 +15,9 @@ struct NNSG3dResFileHeader;
 // What TextureManager's findTexture and createTexture give (a counted object): name and paletteName are compared
 // with the names of a model's texture and palette dictionaries, and give the materials' texture parameters
 // (texImageParam, extraParam: width and height, texVramKey) and palette base (plttVramKey, plttFlag bit 0).
-// Made by src/unk_02078434.cpp from the pool texturePool (0x44-byte blocks). Its destructor gives its VRAM back (TextureManager::freeTexture). The name: the pool is named
+// Made by src/graphics/texture_manager.cpp from the pool texturePool (0x44-byte blocks). Its destructor gives its VRAM back (TextureManager::freeTexture). The name: the pool is named
 // "dsTexture", its blocks are sizeof(Texture), and only this class's D0 frees to it (as Visual3d's pool).
-// EVIDENCE: the pool its blocks come from is named "dsTexture" (texturePool, src/unk_02078434.cpp); the prefix
+// EVIDENCE: the pool its blocks come from is named "dsTexture" (texturePool, src/graphics/texture_manager.cpp); the prefix
 //   dropped as for Visual2dSprite. Was dsTexture.
 struct Texture : RefCounted {
     u32 name[4];  // EVIDENCE: the texture's NNSG3dResName (createTexture copies it; findTexture and bindTextures compare it). Was unk_08.
@@ -130,7 +130,7 @@ struct Model : FileResource<GraphicsNames> {
     //   Was vf10.
     virtual void freeFileData();
 
-    // EVIDENCE: the paint context (src/unk_02071d9c.cpp) calls it to fill its paletteBuffer with a colour variant and
+    // EVIDENCE: the paint context (src/graphics/visual3d_context.cpp) calls it to fill its paletteBuffer with a colour variant and
     //   uploads the buffer when it returns TRUE; this class's returns FALSE. Was func_02053ea0.
     // NOTE: empty here (returns FALSE); whether another class overrides it is not known (not virtual in the ROM).
     BOOL fillPaletteVariant(u8 a, u32 b, u16* c, u16 n);

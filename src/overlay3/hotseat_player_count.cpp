@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The hot seat's player count ("HotseatPlayersSelectMenuTitle"): HotSeatPlayersScreen (index 0x3a), derived from
-// FrontEndScreen (src/unk_ov003_0211fbb0.h). Its vf8 makes a choice node (playerCountChoice: 2..8 players) and eight name
+// FrontEndScreen (src/overlay3/front_end_menu_item.h). Its vf8 makes a choice node (playerCountChoice: 2..8 players) and eight name
 // buttons (nameButtons, ids 0x40..0x47, two columns) with the profile's eight player names, each cut until it fits;
 // vf7 shows as many buttons as players. A name button opens the name entry (8) on that name (editedPlayer); vf3, coming
 // back from it, writes the name entered to the profile. Key 1000 stores the count in the menu state (vf5) and goes
@@ -33,7 +33,7 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
 Ptr<Font> getFont(UiFactory* self, int fontIndex);
@@ -48,10 +48,10 @@ s32 menuStateGetTrack(MenuState* self);
 const char* nameEntryScreenGetName();
 void nameEntryScreenSetName(char* name);
 
-// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
-// The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
+// The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----

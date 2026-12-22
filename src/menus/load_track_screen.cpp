@@ -1,5 +1,5 @@
 // 0x020cac14..0x020caeec (.text), 0x020e45e0..0x020e46b4 (.data): LoadTrackScreen, one of the classes 0x02042b70
-// creates (src/unk_02042a10.cpp, its index 0x70), derived from SavedTrackScreen (src/unk_020c846c.h). Its items are the
+// creates (src/core/state_machine_states.cpp, its index 0x70), derived from SavedTrackScreen (src/menus/saved_track_screen.h). Its items are the
 // saved entries; vf9 hands the one chosen to the object at editorUi, vf26 adds the title
 // "CustomDataLoadTrackTitle". The class's inline functions are ARM copies first (the class is defined between
 // nitro/code32.h and nitro/codereset.h), then its Thumb functions in the reverse of their order here.
@@ -71,7 +71,7 @@ void LoadTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     for (s32 i = 0; i < n; i++) {
         addEntry(items, 0, i);
     }
-    // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
+    // REVISIT: the items as the std::vector they are (src/menus/menu_screen.h declares them as a struct).
     MenuItemVec& itemList = *(MenuItemVec*)items;
     if (sortOrder == 0) {
         std::sort(itemList.begin(), itemList.end(), compareSavedTracksByName);

@@ -2,7 +2,7 @@
 // 0x021263f8..0x02126464 (.data), 0x02126e88..0x02126e90 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions (D1, vf11, D0: ARM).
 //
-// The message screen: MessageScreen (index 0x96), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h).
+// The message screen: MessageScreen (index 0x96), derived from FrontEndScreen (src/overlay3/front_end_menu_item.h).
 // Other screens fill it in before going to it through the C functions at the end of this file (each gets the screen
 // from stateMachine): a title (showTitle/titleText), a second text on the top screen (showText/text, shown under the
 // title, or as a text of its own where textAlone is set), two lines on the bottom screen (showLine1/line1,
@@ -33,7 +33,7 @@ MenuNode* makeFittedText(UiSpriteTable* self, const char* text_);
 MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);

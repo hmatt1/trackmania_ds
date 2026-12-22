@@ -1,7 +1,7 @@
 // 0x020b1070..0x020b1454 (.text), 0x020e2ec0..0x020e2f00 (.data): one translation unit, ARM.
 //
-// PuzzleTestDrive, on overlay 2's EditorTestDrive (src/unk_ov002_0212426c.h): one of the two kinds of the track
-// editor's testDrive (0x0209c474 creates it). update counts unk_10 down like QuickRace's (src/unk_020b0cb0.cpp) and
+// PuzzleTestDrive, on overlay 2's EditorTestDrive (src/overlay2/ov002_editor_test_drive.h): one of the two kinds of the track
+// editor's testDrive (0x0209c474 creates it). update counts unk_10 down like QuickRace's (src/race/quick_race.cpp) and
 // fades the screens out (fadingOut) before going to state 0x2c; leave deletes two of overlay 2's singletons. The
 // first two functions are the base's empty inline enter and vf7. Names are placeholders except where the code shows what a
 // thing is.
@@ -25,10 +25,10 @@
 // Overlay 2's object at raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x24a4];
-    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
 };
 
-// src/unk_0209d598.cpp.
+// src/race/recording_manager.cpp.
 struct RecordingManager {
     void startRecordingIn(int buffer, int size);
 };
@@ -102,7 +102,7 @@ void PuzzleTestDrive::restart(BOOL toStart) {
     RaceState::restart(toStart);
 }
 
-// EVIDENCE: see EditorTestDrive::startTestDrive (src/unk_ov002_02123a88.cpp); also clears this class's flags. Was
+// EVIDENCE: see EditorTestDrive::startTestDrive (src/overlay2/ov002_puzzle_test_drive.cpp); also clears this class's flags. Was
 //   vf13.
 void PuzzleTestDrive::startTestDrive() {
     unk_10 = 100;

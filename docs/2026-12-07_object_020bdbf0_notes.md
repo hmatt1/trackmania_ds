@@ -1,6 +1,6 @@
 # The race result screens (`0x020bdbf0`..`0x020c2054`)
 
-Mapped 2026-12-07. Linked 2026-12-07 as `src/unk_020bdbf0.cpp` (all 92 functions; the draft is removed).
+Mapped 2026-12-07. Linked 2026-12-07 as `src/menus/race_result_screens.cpp` (all 92 functions; the draft is removed).
 The vtables are `_ZTV12<class>` in `symbols.txt`, loaded with `add:0x8` in `relocs.txt`.
 
 ## Bounds
@@ -10,7 +10,7 @@ The survey's range `0x020bdbf0`..`0x020c2230` holds two objects:
 - **`0x020bdbf0`..`0x020c2054`, this one**: Thumb with some ARM copies, `.data` `0x020e3500`..`0x020e3b78`, `.rodata`
   `0x020db5ac`..`0x020db5bc` (a 16-byte table `{0, 4, 6, 10}`), no `.bss` of its own.
 - `0x020c2054`..`0x020c2230`: the clear-all query screen `Unk_020c2218` (index 0x6a), its own vtable (`0x020e3b78`) and
-  string pool. Linked separately (`src/unk_020c2054.cpp`).
+  string pool. Linked separately (`src/menus/clear_all_query_screen.cpp`).
 
 `.data`, in order: the nine vtables (`0x020e3500`..`0x020e3938`, 0x78 bytes each, 28 slots of `Unk_020bb914`), a 4-byte
 `-4` (`data_020e3938`), `"Memory allocation failure"` (`0x020e393c`, an `allocate` string, so the file has a
@@ -20,14 +20,14 @@ The survey's range `0x020bdbf0`..`0x020c2230` holds two objects:
 ## Classes
 
 All derive from one abstract base (named here `Unk_020e38c0` after its vtable; slot 15 is pure), which derives from
-`Unk_020bb914` (`src/unk_020bb914.h`). The base adds (its constructor is inlined into each derived constructor):
+`Unk_020bb914` (`src/menus/menu_screen.h`). The base adds (its constructor is inlined into each derived constructor):
 
 | offset | what |
 |---|---|
 | `0xB4` | `u8`, set to 1 by the constructor; vf5 toggles it from `0xB5` |
 | `0xB5` | `u8`, cleared by vf3 |
 | `0xB8` | `s32`, set to -1 |
-| `0xBC`, `0x110`, `0x164` | three of overlay 2's 0x54-byte counters (`Unk_ov002_0210f04c`, constructor 0x0210f04c, destructor 0x0210efa0; declared in `src/unk_020c6010.cpp`) |
+| `0xBC`, `0x110`, `0x164` | three of overlay 2's 0x54-byte counters (`Unk_ov002_0210f04c`, constructor 0x0210f04c, destructor 0x0210efa0; declared in `src/hud/network_panel.cpp`) |
 
 Derived classes, in address order (the constructor ends each class's functions; vtable start is the `_ZTV` address):
 
@@ -60,7 +60,7 @@ D1/D0 of the eight derived classes first (Thumb: bfee4's, bfb78's, bf780's, bf4a
 be9b8's), then the base's D1/D0 (ARM), then the ARM inline virtuals (bfb78 vf23, bf804 vf21/vf22, be9b8 vf21/vf22),
 then each class's functions ending with its constructor (be9b8, bef3c, bf250, bf4a0, bf780, bf804, bfb78, bfee4),
 then the base's functions, then the template copies. The ARM copies mean the class bodies are read in ARM mode
-(as for the keyboard's key class, `src/unk_020b00e8.cpp`); the derived D1/D0 being Thumb means their destructors are
+(as for the keyboard's key class, `src/menus/on_screen_keyboard.cpp`); the derived D1/D0 being Thumb means their destructors are
 generated (implicit) at a Thumb place.
 
 ## State per function
@@ -84,7 +84,7 @@ Solved:
   of the scalar members before the first aggregate member, so the REVISIT stand-in `Unk_020c06c4_Rec` wraps
   `unk_04` in a one-member struct, and a declared constructor keeps the copy member by member (without one it is a
   block copy). 2026-12-09: the stand-in is gone. `Unk_02093828::unk_04` is an enum (`Unk_02093828_04`,
-  src/unk_02042600.h), which starts the kept part of the copy at 4 as the one-member struct did, and the record
+  src/io/save_tables.h), which starts the kept part of the copy at 4 as the one-member struct did, and the record
   already has a declared constructor; the function copies the real record (`Unk_02093828 r =
   data_ov002_0212e598->unk_0004;`) and matches. `bronze` is declared before `pl` but set after it (register order), and the last count test goes
   through a local `k = 0` (a constant `> 0` becomes `!= 0`; the ROM has `bls`).
@@ -201,4 +201,4 @@ Solved:
 The base's helpers (`addResult`, `getMedal` and the four per-mode medal functions, `saveRecord`, `saveMedal`,
 `getUnlockedBits`, `addUnlockText`, `addCoppersText`, `addMedalIcon`, `addTrackTargets`, `addWinnerText`,
 `startReplay`) and fields (`freshResult`, `replayChosen`, `replayGhost`, `raceTime`, `retries`, `unlockedBefore`) are
-named with their evidence in the source. The counters (`Unk_ov002_0210f04c`) are `HudTimer` (`src/unk_ov002_0210e5cc.cpp`).
+named with their evidence in the source. The counters (`Unk_ov002_0210f04c`) are `HudTimer` (`src/overlay2/ov002_hud_timer.cpp`).

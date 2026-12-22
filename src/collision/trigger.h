@@ -1,6 +1,6 @@
-// Trigger (vtable 0x020e1f48, src/unk_020a6050.cpp): a base class with a name and two matrices, the one in use
+// Trigger (vtable 0x020e1f48, src/collision/trigger.cpp): a base class with a name and two matrices, the one in use
 // (matrix) and a copy to go back to (savedMatrix), and flag bits at 0x7e. Seven of its twelve slots are pure; the class at
-// vtable 0x020e1fac (src/unk_020a6b5c.cpp) implements them.
+// vtable 0x020e1fac (src/collision/camera_trigger_handler.cpp) implements them.
 #ifndef UNK_020A6154_H
 #define UNK_020A6154_H
 
@@ -9,7 +9,7 @@
 
 // EVIDENCE: the base of every track trigger: gaTrigger (camera triggers, pool "gaTrigger"), CheckpointTrigger
 //   ("cp%d"), FinishLineTrigger ("finish"), ChallengeFinishLine/BoxTrigger; all are handed to triggerList
-//   (src/unk_ov002_0210f770.cpp), which tests the local player's car against each one every frame (testPoint) and
+//   (src/overlay2/ov002_puzzle_result_screen.cpp), which tests the local player's car against each one every frame (testPoint) and
 //   finds them by name. Was Unk_020a6154.
 struct Trigger {
     std::string name;  // EVIDENCE: the constructor's name ("cp%d", "finish", ...); triggerListFind compares it. Was unk_04.
@@ -18,7 +18,7 @@ struct Trigger {
     s32 playerMask;  // EVIDENCE: triggerListUpdate tests only the players whose bit is set (-1 from the constructor). Was unk_70.
     u16 unk_74;
     s32 insideMask;  // EVIDENCE: testPoint sets bit i when point i comes inside, clears it when it leaves. Was unk_78.
-    // EVIDENCE: the trigger table's "CullIndex" (setCullIndex, src/unk_ov002_0211e7ac.cpp); 0xffff (none) from the
+    // EVIDENCE: the trigger table's "CullIndex" (setCullIndex, src/overlay2/ov002_track_object_handlers_data.cpp); 0xffff (none) from the
     //   constructor. Nothing in the sessions' tracks set it. Was unk_7C.
     u16 cullIndex;
     u8 enabled : 1;  // EVIDENCE: testPoint does nothing (clears insideMask) unless set; reset sets it. Was unk_7E_0.
@@ -58,18 +58,18 @@ struct Trigger {
     virtual u8 isDebugDrawn() = 0;
     virtual void setDebugDrawn(u8 drawn) = 0;
 
-    // EVIDENCE: sets cullIndex; the challenge handlers pass the table's "CullIndex" (src/unk_ov002_0211e7ac.cpp).
+    // EVIDENCE: sets cullIndex; the challenge handlers pass the table's "CullIndex" (src/overlay2/ov002_track_object_handlers_data.cpp).
     //   Was func_020a60a0.
     void setCullIndex(u16 cullIndex_);
     // EVIDENCE: sets markerVisible; ChallengeFinishBoxPart calls it with 1 on construction and reset. Was
     //   func_020a60ec.
     void setMarkerVisible(u8 markerVisible_);
-    // EVIDENCE: sets cameraTrigger; its only caller is CameraTriggerPart's constructor, with 1 (src/unk_020a6acc.cpp).
+    // EVIDENCE: sets cameraTrigger; its only caller is CameraTriggerPart's constructor, with 1 (src/collision/camera_trigger_part.cpp).
     //   Was func_020a6104.
     void setCameraTrigger(u8 cameraTrigger_);
 };
 
-// ARM code in the ROM (copies in src/unk_020a6050.cpp, inlined in src/unk_020a6b5c.cpp).
+// ARM code in the ROM (copies in src/collision/trigger.cpp, inlined in src/collision/camera_trigger_handler.cpp).
 #include <nitro/code32.h>
 inline Trigger::~Trigger() {}
 #include <nitro/codereset.h>

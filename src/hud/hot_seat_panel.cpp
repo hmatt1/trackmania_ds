@@ -22,7 +22,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// A counter of overlay 2's (84 bytes; as in src/unk_020c6010.cpp).
+// A counter of overlay 2's (84 bytes; as in src/hud/network_panel.cpp).
 struct HudTimer {
     u8 unk_00[0x54];
 
@@ -38,7 +38,7 @@ extern "C" {
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Ptr<Font> getFont(UiFactory* self, int fontIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void hudTimerResetCells(HudTimer* self);
 void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
@@ -56,7 +56,7 @@ struct HotSeatPanelEntry {
     bool operator<(const HotSeatPanelEntry& o) const { return time < o.time; }
 };
 
-// EVIDENCE: the hot seat race's panel: HotSeatRace (state 0x29, src/unk_020b2570.cpp) creates it with the players,
+// EVIDENCE: the hot seat race's panel: HotSeatRace (state 0x29, src/race/hot_seat_race.cpp) creates it with the players,
 //   gives it the time or tries each player has (setTimeLimit / setTriesLimit), their time used, tries and best
 //   times, and shows "HotSeatPlayer" with "HotSeatStart", "HotSeatTime" (time used up) or "HotSeatNoTries" (tries
 //   used up); RaceHud::hotSeatPanel. Was Unk_020b7068.

@@ -46,27 +46,27 @@ struct GridPos {
 };
 
 struct TrackPiece {
-    s32 id;       // piece id See src/unk_ov002_02106a20.cpp. Was unk_00.
-    s32 shapeId;       // shape id See src/unk_ov002_02106a20.cpp. Was unk_04.
+    s32 id;       // piece id See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
+    s32 shapeId;       // shape id See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_04.
     u8 unk_08[0x20];
-    VecFx32 position;   // world pos See src/unk_ov002_02106a20.cpp. Was unk_28.
-    GridPos gridPos; // grid x, y, z See src/unk_ov002_02106a20.cpp. Was unk_34.
+    VecFx32 position;   // world pos See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_28.
+    GridPos gridPos; // grid x, y, z See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_34.
     u8 unk_40[0x5c];
-    u8 rotation;        // rotation (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9c.
-    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9d.
-    u8 raised;  // See src/unk_ov002_02106a20.cpp. Was unk_9e.
-    u8 fixed;         // See src/unk_ov002_02106a20.cpp. Was unk_9F.
-    u8 hasLowModel;  // See src/unk_ov002_02106a20.cpp. Was unk_a0.
+    u8 rotation;        // rotation (0..3) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9c.
+    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9d.
+    u8 raised;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9e.
+    u8 fixed;         // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9F.
+    u8 hasLowModel;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_a0.
     u8 unk_a1;
-    u8 fullEnvCost;  // See src/unk_ov002_02106a20.cpp. Was unk_a2.
+    u8 fullEnvCost;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_a2.
     u8 unk_a3;
     u8 unk_a4[0x0c];
-    s32 pillars;       // has pillar / supports See src/unk_ov002_02106a20.cpp. Was unk_b0.
+    s32 pillars;       // has pillar / supports See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_b0.
     u8 unk_b4[0x0c];
 
     const VecFx32& getPos() const { return position; }
 
-    TrackPiece(u32 id_, VecFx32* pos, int rot); // int: symbols.txt / src/unk_020986dc.cpp mangle it `i`
+    TrackPiece(u32 id_, VecFx32* pos, int rot); // int: symbols.txt / src/editor/track_editor.cpp mangle it `i`
     ~TrackPiece();
 };
 
@@ -82,8 +82,8 @@ struct TrackPieceShape {
 struct TrackPieceInfo {
     s32 id;
     s32 shapeId;
-    u8 cost;  // See src/unk_ov002_021267d4.cpp. Was unk_08.
-    u8 envCost;  // See src/unk_ov002_021267d4.cpp. Was unk_09.
+    u8 cost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_08.
+    u8 envCost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_09.
 };
 
 struct TrackPieceCatalog {
@@ -96,9 +96,9 @@ struct TrackPieceCatalog {
 
 struct RaceSetup {
     u8 unk_00[0x10];
-    s32 mode; // mode (7 = puzzle?) See src/unk_02093890.cpp. Was unk_10.
+    s32 mode; // mode (7 = puzzle?) See src/race/race_setup.cpp. Was unk_10.
     u8 unk_14[0x0c];
-    s32 environment; // environment (0, 1, 2) See src/unk_02093890.cpp. Was unk_20.
+    s32 environment; // environment (0, 1, 2) See src/race/race_setup.cpp. Was unk_20.
 };
 
 // EVIDENCE: a view of GraphicsManager (graphicsManager). Was Unk_020e54c4.
@@ -196,7 +196,7 @@ struct EditorUndoEntry {
 
 // EVIDENCE: the track editor's grid: the pieces placed (127 slots, slot 0 unused), a 20 x 20 x 20 grid of the slot in
 //   each cell (32 x 8 x 32 units each, editorGridToCell), and the undo/redo stacks the undo and redo buttons
-//   (ids 11/12 in src/unk_ov002_02101cd0.cpp) replay. TrackEditor (the editor) creates it at editorGrid (data_ov002_0212e674) and
+//   (ids 11/12 in src/overlay2/ov002_editor_ui.cpp) replay. TrackEditor (the editor) creates it at editorGrid (data_ov002_0212e674) and
 //   the save screens read its pieceCount ("CustomDataBlocks"). Was Unk_ov002_0212e674.
 struct EditorGrid {
     TrackPiece* pieces[127];                  // 0x000..0x1fc
@@ -265,7 +265,7 @@ TrackPiece* editorGridFindUndoPiece(EditorGrid* self, EditorUndoEntry* entry);
 extern "C" void finishLinePartInit() {}  // Was func_ov002_021267d0.
 
 // EVIDENCE: the finish line trigger's testPoint (was vf6) calls it when a point comes inside its plane square (the slot that is
-//   CameraTriggerPart::onEnter in gaTrigger; src/unk_ov002_021134b8.cpp's FinishLineTrigger); it reports the finish
+//   CameraTriggerPart::onEnter in gaTrigger; src/overlay2/ov002_track_editor.cpp's FinishLineTrigger); it reports the finish
 //   line to raceTrackOnFinishLine. Was func_ov002_021267b4.
 extern "C" void finishLinePartOnEnter() {
     raceTrackOnFinishLine(raceTrack, 1);

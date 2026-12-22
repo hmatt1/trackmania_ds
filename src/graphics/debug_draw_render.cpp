@@ -1,6 +1,6 @@
 // 0x02068b48..0x02069814 (.text), 0x020db3e4..0x020db3f0 (.rodata): one translation unit, Thumb.
 //
-// Drawing debugDraw's four lists (src/unk_020f5728.h) with the geometry engine's immediate commands, once a frame
+// Drawing debugDraw's four lists (src/graphics/debug_draw.h) with the geometry engine's immediate commands, once a frame
 // (drawDebugShapes, from the graphics manager's frame code): the lines from the first point, the ellipses as 15 lines
 // around their centre, the boxes' matrices as a box of lines and the triangles filled. A line is a triangle whose
 // first two vertices are the same. The object's functions come in the reverse of their order here.
@@ -35,7 +35,7 @@ static inline GXRgb debugColorToRgb(const DebugColor& c) {
     return (GXRgb)GX_RGB(c.r * 31 >> FX32_SHIFT, c.g * 31 >> FX32_SHIFT, c.b * 31 >> FX32_SHIFT);
 }
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp.
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/race/camera.cpp.
 static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {

@@ -1,10 +1,10 @@
 // Overlay 3, 0x02119e44..0x0211a4b4 (.text), 0x02125f50..0x02126040 (.data): one translation unit, all ARM code.
 //
 // The shop's "not enough coins" screen: ShopInsufficientFundsScreen (index 0x7a), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). The shop's lists (src/unk_ov003_02117fd0.cpp) lead to it for a thing dearer than the
+// (src/overlay3/front_end_menu_item.h). The shop's lists (src/overlay3/shop_lists_base.cpp) lead to it for a thing dearer than the
 // coins. vf8 shows the environment's title, the list's text (the list is screen unk_10) and "ShopInsufficentFunds",
 // and two buttons (makeAButton 0x17, makeBButton 0x19); vf7 goes back to the list on either (keys 1000, 1001).
-// As the purchase confirmation (src/unk_ov003_021196dc.cpp), vf3 sets fromShopList when entered from one of the lists
+// As the purchase confirmation (src/overlay3/shop_purchase_confirm.cpp), vf3 sets fromShopList when entered from one of the lists
 // 0x7e..0x83 and changes the bottom background ("FrontEnd/Screen/GenericBlankButtonBG_1bit"), vf11 is then NULL, and
 // vf7 makes that list rebuild itself.
 // The object is ARM throughout: its functions in the reverse of their order here, the destructor's copies (D0, D1)
@@ -30,20 +30,20 @@
 struct UiSpriteTable;
 struct MenuState;
 
-// REVISIT: as src/unk_020cf7e8.cpp has it.
+// REVISIT: as src/menus/shop_block_list_screen.cpp has it.
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
+    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
     u8 unk_34[0x38 - 0x34];
 };
 
-// The lists 0x7e..0x80 (src/unk_020cf7e8.cpp): only the function this unit calls (rebuilds the list).
+// The lists 0x7e..0x80 (src/menus/shop_block_list_screen.cpp): only the function this unit calls (rebuilds the list).
 struct ShopBlockListScreen {
     void updateBlockModel();
 };

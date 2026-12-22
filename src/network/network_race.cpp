@@ -1,8 +1,8 @@
 // 0x020a7a0c..0x020a863c (.text), 0x020e2084..0x020e20c0 (.data): one translation unit, ARM.
 //
-// NetworkRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x27), on RaceState
-// (src/unk_020052cc.cpp): a race state with a time limit (timeLeft, counted down by frameTime a frame) and a
-// second countdown (endCountdown) shown by the HUD (raceHud's NetworkPanel at +0x4ec, src/unk_020c6010.cpp).
+// NetworkRace, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x27), on RaceState
+// (src/race/race_state.cpp): a race state with a time limit (timeLeft, counted down by frameTime a frame) and a
+// second countdown (endCountdown) shown by the HUD (raceHud's NetworkPanel at +0x4ec, src/hud/network_panel.cpp).
 // networkGame->settings.mode (0..2) chooses the mode in vf3. Overlay 2 calls retire. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -31,7 +31,7 @@ struct HudTimer {
     void setShown(u8 show);
 };
 
-// The HUD (src/unk_020c6010.cpp); only the functions this file calls.
+// The HUD (src/hud/network_panel.cpp); only the functions this file calls.
 struct NetworkPanel {
     void create(s32 count, u8 points, s32 limit);
     void resetBestTimes();
@@ -81,7 +81,7 @@ void playerManagerResetAll(PlayerManager* self);
 // ---- the unit ----
 
 // EVIDENCE: the network race (state 0x27): every frame update runs the network game state (networkGame,
-//   NetworkGame, "the network game's state", src/unk_0203ff90.h: receiveMessages before updateRace, sendUpdate after),
+//   NetworkGame, "the network game's state", src/network/network_game.h: receiveMessages before updateRace, sendUpdate after),
 //   leaves (state 80) when that state's anyPaused is set, and keeps the HUD's per-player best times from the players'
 //   finishTime; its mode and time limit come from networkGame->settings. Was Unk_020a85ec.
 struct NetworkRace : RaceState {
@@ -120,8 +120,8 @@ struct NetworkRace : RaceState {
     void endRace();
 };
 
-// NOTE: they are RaceHud::networkPanel (0x4ec) and RaceHud::raceClock (0x128, a HudTimer), src/unk_ov002_0211a91c.cpp.
-// REVISIT: RaceHud (src/unk_ov002_0212e5c0.h) has bytes where those two are; these give them.
+// NOTE: they are RaceHud::networkPanel (0x4ec) and RaceHud::raceClock (0x128, a HudTimer), src/overlay2/ov002_race_hud.cpp.
+// REVISIT: RaceHud (src/overlay2/ov002_race_hud.h) has bytes where those two are; these give them.
 static inline NetworkPanel* Hud(RaceHud* self) {
     return (NetworkPanel*)((u8*)self + 0x4ec);
 }
@@ -367,7 +367,7 @@ void NetworkRace::onStart() {
     timerRunning = 1;
 }
 
-// The players' base class's vf6 (src/unk_ov002_02110e00.h): its vtable and its derived classes' (overlay 2,
+// The players' base class's vf6 (src/overlay2/ov002_player.h): its vtable and its derived classes' (overlay 2,
 // 0x0212d2e8..0x0212d3cc) point here.
 void Player::vf6() {
 }

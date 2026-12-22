@@ -2,7 +2,7 @@
 // binary. All ARM code.
 //
 // updateRace is a function of overlay 2's race object (raceTrack; the main code's callers
-// src/unk_020a7a0c.cpp, src/unk_020b0cb0.cpp, src/unk_020b1070.cpp, src/unk_020b2570.cpp, src/unk_020b870c.cpp
+// src/network/network_race.cpp, src/race/quick_race.cpp, src/race/puzzle_test_drive.cpp, src/race/hot_seat_race.cpp, src/race/platform_race.cpp
 // declare it as `updateRace(RaceTrack* p, int arg)`): a frame of the race (pause, restart and the
 // third button, then the players, the camera, the HUD). It calls that object's 0x021144d8 and 0x021150e4; the rest
 // of the object's code is overlay 2's (not delinked), so this file has only the ITCM part.
@@ -19,7 +19,7 @@
 
 #include <nitro/code32.h>
 
-// The object at the race object's unk_58 (src/unk_02006588.h's RaceState); only what is used here.
+// The object at the race object's unk_58 (src/race/race_state.h's RaceState); only what is used here.
 // EVIDENCE: a view of RaceState (raceTrack->state; canRestart, checkpointsPassed). Was Unk_01fffa74_58.
 // NOTE: kept as a view: with RaceState itself the call to its inline canRestart puts a copy of it
 //   (_ZN9RaceState10canRestartEv) in this object; the link drops it (ROM the same), but the object differs (V3).
@@ -35,9 +35,9 @@ struct RaceStateView {
     virtual void vf8();
     virtual void vf9();
     virtual void vf10();
-    virtual BOOL canRestart();  // See src/unk_02006588.h (RaceState). Was vf11.
+    virtual BOOL canRestart();  // See src/race/race_state.h (RaceState). Was vf11.
     u8 unk_04[0x40 - 0x04];
-    u32 checkpointsPassed;  // See src/unk_02006588.h (RaceState). Was unk_40.
+    u32 checkpointsPassed;  // See src/race/race_state.h (RaceState). Was unk_40.
 };
 
 // One of the race object's unk_60 entries; only unk_00 is read.
@@ -49,25 +49,25 @@ struct TrackPieceView {
 // The race object (raceTrack, overlay 2); only the fields used here.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceStateView* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
     u8 unk_005C[4];
-    TrackPieceView* pieces[(0x23a0 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
-    void* nearPieces[5];  // See src/unk_ov002_021134b8.cpp. Was unk_23A0.
+    TrackPieceView* pieces[(0x23a0 - 0x60) / 4];  // See src/overlay2/ov002_track_editor.cpp. Was unk_0060.
+    void* nearPieces[5];  // See src/overlay2/ov002_track_editor.cpp. Was unk_23A0.
     u8 unk_23B4[0x2490 - 0x23b4];
-    s32 loadError;  // See src/unk_ov002_021134b8.cpp. Was unk_2490.
+    s32 loadError;  // See src/overlay2/ov002_track_editor.cpp. Was unk_2490.
     u8 unk_2494[0x249c - 0x2494];
-    s32 lastCheckpointPiece;  // See src/unk_ov002_021134b8.cpp. Was unk_249C.
+    s32 lastCheckpointPiece;  // See src/overlay2/ov002_track_editor.cpp. Was unk_249C.
     u8 unk_24A0[4];
-    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
     u8 unk_24A8[0x24b0 - 0x24a8];
     s32 respawnCount;
-    s32 followedPlayer;  // See src/unk_ov002_021134b8.cpp. Was unk_24B4.
-    s32 respawnKey;  // the buttons of the three actions (X, Y, R; session 20261217-122327); see src/unk_ov002_021134b8.cpp. Was unk_24B8.
-    s32 restartKey;  // See src/unk_ov002_021134b8.cpp. Was unk_24BC.
-    s32 hornKey;  // See src/unk_ov002_021134b8.cpp. Was unk_24C0.
+    s32 followedPlayer;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24B4.
+    s32 respawnKey;  // the buttons of the three actions (X, Y, R; session 20261217-122327); see src/overlay2/ov002_track_editor.cpp. Was unk_24B8.
+    s32 restartKey;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24BC.
+    s32 hornKey;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24C0.
 };
 
-// A player (src/unk_027e0bb4.h's PlayerView); only what is used here.
+// A player (src/race/player_manager.h's PlayerView); only what is used here.
 // EVIDENCE: a view of Player (playerManager's players; velocity at 0x94; its slot isInAir 11, the rest left as slot
 //   numbers). Was Unk_01fffa74_Player.
 struct PlayerView {
@@ -84,31 +84,31 @@ struct PlayerView {
     virtual void vf10();
     virtual s32 isInAir();
     u8 unk_04[0x94 - 0x04];
-    VecFx32 velocity;  // See src/unk_ov002_02110e00.h (Player::velocity). Was unk_94.
+    VecFx32 velocity;  // See src/overlay2/ov002_player.h (Player::velocity). Was unk_94.
 };
 
-// The players (src/unk_027e0bb4.h's PlayerManager).
+// The players (src/race/player_manager.h's PlayerManager).
 // EVIDENCE: a view of PlayerManager (playerManager). Was Unk_01fffa74_Players.
 struct PlayerManagerView {
     PlayerView** unk_00;  // a std::vector's start
     u8 unk_04[0x34 - 0x04];
-    s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp (PlayerManager). Was unk_34.
+    s32 localPlayerIndex;  // See src/overlay2/ov002_player_manager.cpp (PlayerManager). Was unk_34.
 };
 
-// Input (src/unk_020e54c0.h) in place of a view; Input was Unk_01fffa74_Keys (a view) here.
+// Input (src/core/input.h) in place of a view; Input was Unk_01fffa74_Keys (a view) here.
 
-// CameraTarget (src/unk_02097eb0.h) in place of a view; CameraTarget was Unk_01fffa74_Target (a view) here.
+// CameraTarget (src/race/camera_controller.h) in place of a view; CameraTarget was Unk_01fffa74_Target (a view) here.
 
 struct RetriesPanel {
     u8 unk_00[0x30];
     void setRetries(s32 retries_);
 };
 
-// The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an RetriesPanel.
+// The HUD (src/overlay2/ov002_race_hud.h's RaceHud); retriesPanel is an RetriesPanel.
 // EVIDENCE: a view of RaceHud (raceHud; retriesPanel at 0x264). Was Unk_01fffa74_Hud.
 struct RaceHudView {
     u8 unk_000[0x264];
-    RetriesPanel retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
+    RetriesPanel retriesPanel;  // See src/overlay2/ov002_race_hud.cpp. Was unk_264.
 };
 
 struct CarAudio {
@@ -185,9 +185,9 @@ static inline PlayerView* getPlayer(PlayerManagerView* players, s32 playerIndex)
 
 // 0x01fffa74: the race's frame. REVISIT: a member function of the race object, written on a pointer because only
 // the fields used are known.
-// EVIDENCE: the race states' update calls it once a frame (NetworkRace, HotSeatRace, src/unk_020b0cb0.cpp,
-//   src/unk_020b1070.cpp, src/unk_020b870c.cpp, overlay 2's 0x0210a260 and 0x02123a88 states; also
-//   src/unk_020bdbf0.cpp, src/unk_020c4f64.cpp, src/unk_020cc8d8.cpp); it handles the restart keys
+// EVIDENCE: the race states' update calls it once a frame (NetworkRace, HotSeatRace, src/race/quick_race.cpp,
+//   src/race/puzzle_test_drive.cpp, src/race/platform_race.cpp, overlay 2's 0x0210a260 and 0x02123a88 states; also
+//   src/menus/race_result_screens.cpp, src/menus/ghost_select_screen.cpp, src/menus/insufficient_space_screen.cpp); it handles the restart keys
 //   (canRestart, 0x021144d8), then updates the input, the recordings, the cars (updateCars), the players (0x02120084:
 //   every player's update), the camera (cameraManagerUpdate) and the HUD. Was func_01fffa74.
 //   Workbench session 20261217-122327 (StadiumA1, recording R1): X -> raceTrackRestart from 0x01fffcb0 (respawnKey,

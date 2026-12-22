@@ -1,8 +1,8 @@
 // 0x020ce8c4..0x020ced8c (.text), 0x020e4d30..0x020e4dc0 (.data): one translation unit, Thumb code except for the
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h).
 //
-// EditorMessageScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x97), derived from
-// MenuScreen (src/unk_020bb914.h). It keeps four names of 0x100 bytes, each behind a flag (title, subtitle,
+// EditorMessageScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x97), derived from
+// MenuScreen (src/menus/menu_screen.h). It keeps four names of 0x100 bytes, each behind a flag (title, subtitle,
 // line1, line2); its vf26 adds the first (a node of uiSpriteTable's, with the second under it when its flag is
 // set) to the first tree, and the third and fourth as texts to the second. The static functions set the third name
 // from a text (setLine1ByName), its flag (setLine1Shown), and nextScreen/fadeToNext, which vf25 passes to vf7. The copies of
@@ -29,7 +29,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
@@ -38,7 +38,7 @@ Ptr<MenuNode> toNodePtr(MenuNode* text);
 #include <nitro/code32.h>
 
 // EVIDENCE: the track editor's message screen (state 0x97, "Editor/cell/EditorTop", blinks editorUi's meter): the
-//   editor's save and load buttons (src/unk_ov002_02101cd0.cpp) set its line ("CustomDataSaveValidateMsg",
+//   editor's save and load buttons (src/overlay2/ov002_editor_ui.cpp) set its line ("CustomDataSaveValidateMsg",
 //   "CustomDataNoTracksMsg") and the screen to go to (113, 86), then go to 151 (0x97); A goes on, B back.
 //   Was Unk_020ced38.
 struct EditorMessageScreen : MenuScreen {
@@ -74,7 +74,7 @@ struct EditorMessageScreen : MenuScreen {
 
 #include <nitro/codereset.h>
 
-// A text by its name (textTable's), as src/unk_02090c14.cpp's makeTextByName reads it.
+// A text by its name (textTable's), as src/menus/ui_factory.cpp's makeTextByName reads it.
 // Was func_020ced38_text: EditorMessageScreen::EditorMessageScreen's text-by-name helper (textTableGetText).
 inline const char* EditorMessageScreen_text(const char* name) {
     TextTable* textTable_ = textTable;
@@ -154,7 +154,7 @@ void EditorMessageScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable_, 25));
 }
 
-// EVIDENCE: sets the state A goes to and the fade (src/unk_ov002_02101cd0.cpp: 113, 86). Was func_020ce974.
+// EVIDENCE: sets the state A goes to and the fade (src/overlay2/ov002_editor_ui.cpp: 113, 86). Was func_020ce974.
 void EditorMessageScreen::setNextScreen(s32 nextScreen_, u8 fadeToNext_) {
     EditorMessageScreen* screen = EditorMessageScreen_get();
     screen->nextScreen = nextScreen_;

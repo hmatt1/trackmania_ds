@@ -13,8 +13,8 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// A player (src/unk_ov002_02110e00.h's Player); only what this file uses, with Player's slot names.
-// (PlayerView, as src/unk_027e0bb4.h; was Unk_027e0bb4_Elem.)
+// A player (src/overlay2/ov002_player.h's Player); only what this file uses, with Player's slot names.
+// (PlayerView, as src/race/player_manager.h; was Unk_027e0bb4_Elem.)
 struct PlayerView {
     virtual ~PlayerView();
     virtual void load();
@@ -26,7 +26,7 @@ struct PlayerView {
     virtual void reset();
     virtual void update(int frames);
     u8 unk_04[0x4c];
-    u32 index;  // Player::index; see src/unk_ov002_02110e00.h. Was unk_50.
+    u32 index;  // Player::index; see src/overlay2/ov002_player.h. Was unk_50.
 };
 
 struct GhostPlayer : PlayerView {
@@ -63,15 +63,15 @@ struct RaceStateView {
     virtual void onStart();
 };
 
-// The race track (src/unk_ov002_021134b8.cpp); only its race state.
+// The race track (src/overlay2/ov002_track_editor.cpp); only its race state.
 struct RaceTrack {
     u8 unk_00[0x58];
-    RaceStateView* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceStateView* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
 };
 
 // EVIDENCE: makes the race's players (playerManagerAddLocalPlayer news a LocalPlayer, AddNetworkPlayer a
 //   NetworkPlayer, AddGhost a GhostPlayer), keeps them, and loads, starts, resets and updates all of them
-//   (Player::load/start/reset/update); src/unk_02091efc.cpp makes it and adds the race's entries. Was Unk_027e0bb4.
+//   (Player::load/start/reset/update); src/core/in_game_mode.cpp makes it and adds the race's entries. Was Unk_027e0bb4.
 struct PlayerManager {
     std::vector<PlayerView*> players;  // EVIDENCE: every player the Add functions make; the *All functions go through it. Was unk_00.
     std::vector<PlayerView*> unk_0C;
@@ -81,7 +81,7 @@ struct PlayerManager {
     s32 localPlayerIndex;  // EVIDENCE: playerManagerAddLocalPlayer sets it to the LocalPlayer's index; playerManagerGetLocalPlayer returns players[it]. Was unk_34.
     u32 unk_38;
     fx64 distances[8][8];  // EVIDENCE: playerManagerUpdateDistances: the squared distances between players i and j's cars. Was unk_3C.
-    // EVIDENCE: the players index of the ghost added with flag set, -1 for none: InGameMode sets flag for a race entry with ghostIndex -1, the ghost that replays the last race's recording (recordingManager->lastRecording, src/unk_ov002_02110e78.cpp); main's car list (src/unk_020aa35c.cpp) gives its car lod 0 as the local player's. Workbench session 20261217-143328 f15672: the constructor's -1 (hot seat: no such ghost). Was unk_23C.
+    // EVIDENCE: the players index of the ghost added with flag set, -1 for none: InGameMode sets flag for a race entry with ghostIndex -1, the ghost that replays the last race's recording (recordingManager->lastRecording, src/overlay2/ov002_ghost_player.cpp); main's car list (src/car/player_car_list.cpp) gives its car lod 0 as the local player's. Workbench session 20261217-143328 f15672: the constructor's -1 (hot seat: no such ghost). Was unk_23C.
     s32 lastRecordingGhost;
     u32 unk_240;
 
@@ -110,11 +110,11 @@ bool playerIndexLess(PlayerView* a, PlayerView* b);
 
 // ---- the unit ----
 
-// The one PlayerManager (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// The one PlayerManager (src/core/in_game_mode.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown: each pointer of 0x027e0ba4..0x027e0c04 standing with its class's file gives
-// their order; one object holding several of 0x027e0ba4..0x027e0bb8 (their creator src/unk_02091efc.cpp, or overlay
-// 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part src/unk_01fffa74.cpp, which uses all of them
+// their order; one object holding several of 0x027e0ba4..0x027e0bb8 (their creator src/core/in_game_mode.cpp, or overlay
+// 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part src/race/update_race.cpp, which uses all of them
 // but 0bb0) would give it only by the size sort's chance order. Each choice links to the same bytes; only the
 // original's source or map would decide.
 #include <nitro/dtcm_begin.h>
@@ -154,7 +154,7 @@ PlayerManager::~PlayerManager() {
     playerManager = 0;
 }
 
-// EVIDENCE: calls load on every player; src/unk_02091efc.cpp calls it after adding them. Was func_ov002_02120258.
+// EVIDENCE: calls load on every player; src/core/in_game_mode.cpp calls it after adding them. Was func_ov002_02120258.
 void playerManagerLoadAll(PlayerManager* self) {
     for (std::vector<PlayerView*>::iterator it = self->players.begin(); it != self->players.end(); ++it) {
         (*it)->load();
@@ -244,7 +244,7 @@ PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
     return player;
 }
 
-// FxVec3 (src/unk_020567e0.h).
+// FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 

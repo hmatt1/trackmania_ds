@@ -1,4 +1,4 @@
-// Draft of src/unk_020caeec.cpp (0x020caeec..0x020cb8b8, .data 0x020e46b4..0x020e47ac): FileNameEntryScreen. All 18
+// Draft of src/menus/file_name_entry_screen.cpp (0x020caeec..0x020cb8b8, .data 0x020e46b4..0x020e47ac): FileNameEntryScreen. All 18
 // functions match except vf26 (0x020cb3ec), 6 differing rows; see docs/2026-12-07_object_020caeec_notes.md.
 
 // 0x020caeec..0x020cb8b8 (.text), 0x020e46b4..0x020e47ac (.data), 0x020ffd98..0x020ffda0 (.bss), __sinit 0x020d4304:
@@ -6,8 +6,8 @@
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h) and a copy of the
 // counted pointers' conversion (0x020cb6e4, also ARM).
 //
-// FileNameEntryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x74), derived from
-// MenuScreen (src/unk_020bb914.h): the entry of a name (nameBuf, at most maxChars characters; typed the number typed)
+// FileNameEntryScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x74), derived from
+// MenuScreen (src/menus/menu_screen.h): the entry of a name (nameBuf, at most maxChars characters; typed the number typed)
 // with a keyboard node (keyboard) of uiSpriteTable's. vf26 keeps the name as it was (oldName) and makes the text node
 // (nameNode) that shows it, vf25 types the keyboard's keys into it (0x100 a space, 0x102 deletes, 1000 accepts it if
 // vf9 does, 1001 puts the old name back), vf9 refuses a name of spaces only or one a saved entry (savedTracks's)
@@ -49,7 +49,7 @@ MenuNode* makeBButton(UiSpriteTable* self, int kind);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
 void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
 char keyboardGetChar(OnScreenKeyboard* self, s32 key);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 }
@@ -64,7 +64,7 @@ static FxVec2 fileNameEntryTextPos(0x80000, 0x92000);
 
 
 // EVIDENCE: the name entry of a saved track (state 0x74, "FileNameEntryTitle", "Editor/screen/NameEntryBottomBG"): an
-//   OnScreenKeyboard types up to 10 characters; the save screen (src/unk_020ca6cc.cpp) sets the old name with setName
+//   OnScreenKeyboard types up to 10 characters; the save screen (src/menus/save_track_screen.cpp) sets the old name with setName
 //   and hands getName to editorUiSetTrackName. Was Unk_020cb834.
 struct FileNameEntryScreen : MenuScreen {
     Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_B4.
@@ -125,7 +125,7 @@ void FileNameEntryScreen::enter(int prevState) {
 
 #include <nitro/code32.h>
 // REVISIT: 0x020cb6e4, the counted pointer to a node from the keyboard's: the ARM copy of what 0x0208f868 is in
-// Thumb (PtrFrom in src/unk_0208a960.h). Its real form and owner are not known; src/unk_020d2f14.cpp calls it.
+// Thumb (PtrFrom in src/menus/ui_nodes.h). Its real form and owner are not known; src/menus/share_name_entry_screen.cpp calls it.
 // EVIDENCE: Ptr<MenuNode>(keyboard) for the OnScreenKeyboard, as toNodePtr; the name entry screens add it with it.
 //   Was func_020cb6e4.
 Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard) {

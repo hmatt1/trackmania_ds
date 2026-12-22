@@ -21,7 +21,7 @@
 #include <utility>
 #include <vector>
 
-// The object has no -1 temporaries (src/unk_020069b8.h).
+// The object has no -1 temporaries (src/resources/name_table.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "name_table.h"
 #include "lua_ref.h"
@@ -31,7 +31,7 @@
 
 typedef NameId<SoundNames> SoundNameId;
 
-// The world sounds (src/unk_02063748.cpp); only the slots called here.
+// The world sounds (src/sound/world_sounds.cpp); only the slots called here.
 struct WorldSoundsBase {
     virtual void vf0();
     virtual void vf1();
@@ -52,15 +52,15 @@ struct WorldSoundsBase {
     virtual u32 noHandle();
 };
 
-// The sound names (src/unk_0203d16c.cpp's SoundEffectNames, 0x68 bytes, made on first use).
+// The sound names (src/sound/audio_manager.cpp's SoundEffectNames, 0x68 bytes, made on first use).
 struct SoundEffectNames {
     u8 unk_00[0x10];
-    SoundNameId collisionMetal1;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_1"). Was unk_10.
-    SoundNameId collisionMetal2;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_2"). Was unk_14.
-    SoundNameId collisionMetal3;  // See src/unk_0203ddb0.cpp ("COLLISION_METAL_3"). Was unk_18.
-    SoundNameId collisionWood1;  // See src/unk_0203ddb0.cpp ("COLLISION_WOOD_1"). Was unk_1C.
+    SoundNameId collisionMetal1;  // See src/sound/sound_effect_names.cpp ("COLLISION_METAL_1"). Was unk_10.
+    SoundNameId collisionMetal2;  // See src/sound/sound_effect_names.cpp ("COLLISION_METAL_2"). Was unk_14.
+    SoundNameId collisionMetal3;  // See src/sound/sound_effect_names.cpp ("COLLISION_METAL_3"). Was unk_18.
+    SoundNameId collisionWood1;  // See src/sound/sound_effect_names.cpp ("COLLISION_WOOD_1"). Was unk_1C.
     u8 unk_20[0x60 - 0x20];
-    SoundNameId horn;  // See src/unk_0203ddb0.cpp ("HORN"). Was unk_60.
+    SoundNameId horn;  // See src/sound/sound_effect_names.cpp ("HORN"). Was unk_60.
     u8 unk_64[4];
 
     SoundEffectNames();
@@ -69,11 +69,11 @@ struct SoundEffectNames {
 // EVIDENCE: a view of PlayerCar (rpm, gear). Was Unk_ov002_02119484_CarData.
 struct PlayerCarView {
     u8 unk_000[0x284];
-    fx32 rpm;  // See src/unk_ov002_0210bdfc.cpp (PlayerCar). Was unk_284.
-    s32 gear;  // See src/unk_ov002_0210bdfc.cpp (PlayerCar). Was unk_288.
+    fx32 rpm;  // See src/overlay2/ov002_player_car.cpp (PlayerCar). Was unk_284.
+    s32 gear;  // See src/overlay2/ov002_player_car.cpp (PlayerCar). Was unk_288.
 };
 
-// A player (src/unk_027e0bb4.h).
+// A player (src/race/player_manager.h).
 // EVIDENCE: a view of Player (vehicleName, car, index, speed, active). Was Unk_ov002_02119484_Player.
 struct PlayerView {
     void* vtable;
@@ -84,17 +84,17 @@ struct PlayerView {
     u8 unk_54[0xa0 - 0x54];
     fx32 speed;  // EVIDENCE: Player::speed. Was unk_A0.
     u8 unk_A4[0xac - 0xa4];
-    u8 active;  // See src/unk_ov002_02110e00.h. Was unk_AC.
+    u8 active;  // See src/overlay2/ov002_player.h. Was unk_AC.
 };
 
-// The players (src/unk_ov002_0211fa40.cpp's PlayerManager); only its players vector.
+// The players (src/overlay2/ov002_player_manager.cpp's PlayerManager); only its players vector.
 // EVIDENCE: a view of PlayerManager (players). Was Unk_ov002_02119484_Players.
 struct PlayerManagerView {
-    std::vector<PlayerView*> players;  // See src/unk_ov002_0211fa40.cpp. Was unk_00.
+    std::vector<PlayerView*> players;  // See src/overlay2/ov002_player_manager.cpp. Was unk_00.
 };
 
-// The vehicles' settings (src/unk_020a863c.cpp); only gearSpeed and gearTime are read here.
-// EVIDENCE: what VehicleConfig::getCarParams returns (CarParams, src/unk_020ffca8_car.h) as this file reads it: only
+// The vehicles' settings (src/car/vehicle_config.cpp); only gearSpeed and gearTime are read here.
+// EVIDENCE: what VehicleConfig::getCarParams returns (CarParams, src/car/car_params.h) as this file reads it: only
 //   gearSpeed and gearTime at 0xc4. A view of its own (not CarParams) so the unit's code stays as it is. Was
 //   Unk_ov002_02119484_VehicleData.
 struct CarAudioVehicleView {
@@ -126,7 +126,7 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 
 #include <nitro/code32.h>
 
-// FxVec3 (src/unk_020567e0.h).
+// FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 
@@ -326,7 +326,7 @@ s32 carAudioScaleRpm(fx32 rpm, s32 maxRpm) {
 CarAudio::CarAudio()
     : volume(127), targetVolume(127), fadeStep(0), rpmFromSpeed(0), unk_0D(0), playerCar(0), minDistance(5), maxDistance(100), unk_314(-1) {}
 
-// NOTE: once declared by its callers as extern "C" func_ov002_02119420; src/unk_0203d16c.cpp's CarAudio now declares
+// NOTE: once declared by its callers as extern "C" func_ov002_02119420; src/sound/audio_manager.cpp's CarAudio now declares
 // it as this destructor.
 CarAudio::~CarAudio() {
     carAudioUnload(this);
@@ -443,7 +443,7 @@ void carAudioLoadParams(Self* self, EngineSound* engine, VehicleNameId* name) {
 }
 
 // EVIDENCE: sets up the cars' sounds for the race's players, the local player's engine (carAudioLoadParams with its
-//   vehicle) and the skid and other sound names; main's sound object (src/unk_0203d16c.cpp) calls it when the race's
+//   vehicle) and the skid and other sound names; main's sound object (src/sound/audio_manager.cpp) calls it when the race's
 //   sounds load. Was func_ov002_02118b68.
 void carAudioLoad(Self* self) {
     // REVISIT: declarations in this order and j outside its loop for the ROM's stack slots; the vehicle's name in a
@@ -1004,7 +1004,7 @@ void carAudioPlayBoundsHit(Self* self) {
     collisionVoice.pos.z = 0;
 }
 
-// EVIDENCE: plays hornVoice (the sound "HORN", src/unk_0203ddb0.cpp) at the player's car unless it is still
+// EVIDENCE: plays hornVoice (the sound "HORN", src/sound/sound_effect_names.cpp) at the player's car unless it is still
 //   playing; updateRace calls it when raceTrack's hornKey (0x100, PAD_BUTTON_R) is pressed. Was func_ov002_02116f0c.
 //   Workbench session 20261217-122327 (StadiumA1, R pressed from f7528): called once at f7528 from updateRace
 //   (site 0x01fffde4, r1 still 0x100: the key), then WorldSounds::isValid and carAudioPlay; L pressed at f7538..7542
@@ -1022,7 +1022,7 @@ void carAudioPlayHorn(Self* self) {
     carAudioPlay(self, &self->playerCar->position, &hornVoice, FALSE);
 }
 
-// EVIDENCE: the volume goes to 127 over frames frames (fadeStep); RaceState (src/unk_020052cc.cpp) calls it. Was
+// EVIDENCE: the volume goes to 127 over frames frames (fadeStep); RaceState (src/race/race_state.cpp) calls it. Was
 //   func_ov002_02116ee4.
 void carAudioFadeIn(Self* self, int frames) {
     self->targetVolume = 127;

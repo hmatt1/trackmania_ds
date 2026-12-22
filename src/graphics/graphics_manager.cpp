@@ -120,7 +120,7 @@ void modelFreeTextureData(Resource<GraphicsNames>* self);
 
 void setLoadingAnimDma(s32 loadingAnimFrames_, s32 loadingAnimDest_, s32 loadingAnimSize_);
 
-// The wireless layer (src/unk_0206472c.cpp): getWirelessLayer gets or makes it, and the frame code calls its
+// The wireless layer (src/network/wireless_layer.cpp): getWirelessLayer gets or makes it, and the frame code calls its
 // per-frame step. A view with that one member.
 struct WirelessLayer {
     void update();
@@ -205,7 +205,7 @@ static inline VideoPlayer* getVideoPlayer() {
     }
     return videoPlayerInstance;
 }
-// EVIDENCE: gets or makes debugDraw (as src/unk_0206daa8.cpp's getDebugDraw). Was getUnk_020f5728.
+// EVIDENCE: gets or makes debugDraw (as src/collision/trimesh_primitive.cpp's getDebugDraw). Was getUnk_020f5728.
 static inline DebugDraw* getDebugDraw() {
     if (debugDraw == 0) {
         debugDraw = new DebugDraw();
@@ -218,10 +218,10 @@ static inline DebugDraw* getDebugDraw() {
 // What deleteContexts and the ITCM frame code walk (layerList, made by func_02058424): next is the next one.
 // EVIDENCE: a view of Visual3d: next at 0x14 (Visual3d::next) is the chain the frame code walks; named apart from the other Visual3dView subsets (rename.py keeps one per name). Was Unk_02057a08_Elem.
 struct Visual3dChainView : Visual {
-    RefPtr<Visual3dChainView> next;  // See src/unk_020559dc.h (Visual3d). Was unk_14.
+    RefPtr<Visual3dChainView> next;  // See src/graphics/visual3d.h (Visual3d). Was unk_14.
     RefPtr<Visual3dChainView> getNext();  // EVIDENCE: returns next (was unk_14), the next element drawFrame draws. Was func_0204d558.
 };
-struct Layer;  // src/unk_0203df5c.h
+struct Layer;  // src/core/application.h
 extern "C" Visual3dChainView** layerGetVisuals(Layer* self);
 extern "C" LayerList* layerList;
 
@@ -2700,6 +2700,6 @@ u32 GraphicsManager::getDisplayMode() { return displayMode; }
 
 // 0x02046db4 (std::operator+(const string&, const char*)) and 0x02046e28 (string::replace) are not this unit's:
 // instantiating them here brings do_replace/reserve and their strings into this pool, which the ROM's (0x020dd894)
-// does not have. They are src/unk_02043858.cpp's last copies.
+// does not have. They are src/resources/name_tables.cpp's last copies.
 
 

@@ -1,8 +1,8 @@
 // Overlay 3, 0x02100a00..0x02100c3c (.text), 0x021220a0..0x021221d8 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// ProfileMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x87), derived from
-// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the profile menu. Its vf25 makes four items ("ProfileNameButton"
+// ProfileMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x87), derived from
+// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the profile menu. Its vf25 makes four items ("ProfileNameButton"
 // leading to 8, "ProfileVehicleButton" 0x8f, "ProfileStatisticsButton" 0x88, "ProfileSwitchButton" 0x90), five shown,
 // the first at y 7, step 26, back to screen 5 (the main menu); its vf8 adds the title "ProfileMenuTitle"; its vf24
 // refuses to leave while the save tables' isDirty is true (a message, screen 0x55); its leave, leaving for the
@@ -21,7 +21,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_ov003_02100bfc_Profile (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_ov003_02100bfc_Profile (a view) here.
 
 struct UiSpriteTable;
 extern "C" {

@@ -1,6 +1,6 @@
 // 0x0207789c..0x02078244 (.text), .data 0x020e0740..0x020e0774: one translation unit, Thumb.
 //
-// CharArea, the graphics manager's character areas (src/unk_02077d68.h): a character of an MapCharacters is
+// CharArea, the graphics manager's character areas (src/resources/char_area.h): a character of an MapCharacters is
 // copied into a free slot of the area the first time it is asked for and shared by count after that; a slot whose
 // count reaches 0 is given back to its characters object and freed. The functions come in the reverse of their
 // order here, then the copies of the vector of counted pointers.

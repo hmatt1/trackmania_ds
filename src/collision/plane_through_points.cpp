@@ -1,7 +1,7 @@
 // 0x0206fe2c..0x02070014 (.text): one translation unit, Thumb, one function and no data.
 //
 // The plane through three points: the normal of (c - a) x (b - a), normalized (straight up when the points are on
-// one line), and the distance that puts a on the plane. The .pvs object (src/unk_02058474.cpp) makes its view
+// one line), and the distance that puts a on the plane. The .pvs object (src/resources/pvs_data.cpp) makes its view
 // volumes' six planes with it.
 #include <nitro.h>
 

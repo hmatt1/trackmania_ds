@@ -7,7 +7,7 @@
 // the sequence archives' sequences), and a pool of 32 play slots in DTCM (two lists: free and playing). Each play
 // is a slot id (serial, slot, type) that the other functions take. The interface SoundSystemBase has all its slots
 // pure; SoundSystemHolder under it keeps soundSystem pointing at the one object, as BackupHolder does for the
-// backup object (src/unk_0205cc9c.cpp). The object's functions come in the reverse of their order here, then the
+// backup object (src/io/game_card_backup.cpp). The object's functions come in the reverse of their order here, then the
 // copies of the inline functions and templates they need.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
@@ -25,10 +25,10 @@ SoundPlaySlotPool soundPlaySlots;
 
 #include "sound_system.h"
 
-// The SoundSystem NitroMain makes (src/unk_02003000.cpp, 0x020033a0); src/unk_02063748.cpp reads it.
+// The SoundSystem NitroMain makes (src/core/nitro_main.cpp, 0x020033a0); src/sound/world_sounds.cpp reads it.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right before this
-// object's pool, so this object or any after padTouchInput's (src/unk_02053314.cpp) could hold it; of its users
-// NitroMain is before that range and src/unk_02063748.cpp after it, and each choice links to the same bytes.
+// object's pool, so this object or any after padTouchInput's (src/core/pad_touch_input.cpp) could hold it; of its users
+// NitroMain is before that range and src/sound/world_sounds.cpp after it, and each choice links to the same bytes.
 // NitroMain's other DTCM pointers stand with their classes' files too (docs/2026-12-10_dtcm_notes.md); only the
 // original's source or map would decide.
 // EVIDENCE: NitroMain's pointer to the SoundSystem it creates (as the class; soundSystem is the same object as

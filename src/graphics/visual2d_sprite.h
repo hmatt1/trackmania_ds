@@ -1,8 +1,8 @@
-// Visual2dSprite: the layer elements of type 2 (0x58 bytes, from the pool spritePool, which src/unk_02070678.cpp
+// Visual2dSprite: the layer elements of type 2 (0x58 bytes, from the pool spritePool, which src/graphics/visual2d_sprite.cpp
 // names "elVisual2dSprite" and makes room for 0x1d6 of): the objects the graphics manager draws
 // (GraphicsManager::loadingSprites, set by setLoadingSprites) and Application::showLoadingScreen shows. Counted (0x020ce538 keeps one in a
-// counted pointer). src/unk_02070678.cpp has its constructors and destructors; src/unk_0203df5c.cpp has
-// setPaletteName, setCharsName and setCellsName; src/unk_02046e5c.h has getContext, which needs the graphics manager's classes.
+// counted pointer). src/graphics/visual2d_sprite.cpp has its constructors and destructors; src/core/application.cpp has
+// setPaletteName, setCharsName and setCellsName; src/graphics/graphics_manager.h has getContext, which needs the graphics manager's classes.
 #ifndef UNK_02070894_H
 #define UNK_02070894_H
 
@@ -17,7 +17,7 @@ struct Visual2dSpriteContextFast;
 
 extern "C" ObjectPool spritePool;
 
-// EVIDENCE: the class of the pool spritePool, which src/unk_02070678.cpp makes with the name "elVisual2dSprite" (pool
+// EVIDENCE: the class of the pool spritePool, which src/graphics/visual2d_sprite.cpp makes with the name "elVisual2dSprite" (pool
 //   names are the pooled class's name: "elVisual3d", "dsVisual3dContext", ...); a layer element of type 2 (the
 //   constructors set unk_04 = 2) drawn as a 2D sprite by Visual2dSpriteContextFast (drawSprite: OAM entries from its
 //   cell or animation). Was Unk_02070894.
@@ -61,7 +61,7 @@ struct Visual2dSprite : Visual {
     void setCellsName(const H& cellsName_);
     // EVIDENCE: returns depth (the graphics manager sorts its sprites by it). Was getUnk4A.
     int getDepth() const { return depth; }
-    // REVISIT: inline setters, from the order of the stores in src/unk_020cdfec.cpp (the values are read before the
+    // REVISIT: inline setters, from the order of the stores in src/hud/split_time_display.cpp (the values are read before the
     // object is); their real form is not known.
     // EVIDENCE: sets x and y. Was setUnk2C.
     void setPos(s32 x_, s32 y_) {
@@ -73,7 +73,7 @@ struct Visual2dSprite : Visual {
         animated = 0;
         cell = cell_;
     }
-    // EVIDENCE: makes (once) the Visual2dSpriteContextFast that draws this sprite (src/unk_02046e5c.h). Was getUnk0C.
+    // EVIDENCE: makes (once) the Visual2dSpriteContextFast that draws this sprite (src/graphics/graphics_manager.h). Was getUnk0C.
     Visual2dSpriteContextFast* getContext();
 
     static void operator delete(void* p, size_t size) { poolFree(&spritePool, p, size, size); }

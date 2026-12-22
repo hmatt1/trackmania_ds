@@ -17,11 +17,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// FxVec3 (src/unk_020567e0.h).
+// FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 
-// The vehicles' settings (src/unk_020a863c.cpp); only getWheels is called here.
+// The vehicles' settings (src/car/vehicle_config.cpp); only getWheels is called here.
 struct VehicleConfig {
     void getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* rear, fx32* frontRadius, fx32* rearRadius);
 };
@@ -38,7 +38,7 @@ void playerCarSetReverseLights(PlayerCar* car, BOOL on);
 
 // A state received: the position, two direction vectors and the flags (PackedPlayerState unpacked).
 // EVIDENCE: networkPlayerReceiveState fills one from the network game's messages 4 and 5 (PackedPlayerState,
-//   src/unk_0203ff90.cpp); networkPlayerUpdate places the car from it. Was Unk_ov002_02112538_State.
+//   src/network/network_game.cpp); networkPlayerUpdate places the car from it. Was Unk_ov002_02112538_State.
 struct NetworkPlayerState {
     fx32 posX;  // EVIDENCE: the state's position (PackedPlayerState::posX); networkPlayerUpdate puts it in the car matrix's position row. Was unk_00.
     fx32 posY;  // EVIDENCE: as posX. Was unk_04.
@@ -57,7 +57,7 @@ struct NetworkPlayerState {
 };
 
 // EVIDENCE: the player another console drives: the players manager's 0x0211fd7c news it; the network game state
-//   (NetworkGame, src/unk_0203ff90.cpp) passes it the states received in messages 4 and 5
+//   (NetworkGame, src/network/network_game.cpp) passes it the states received in messages 4 and 5
 //   (networkPlayerReceiveState) and moves it once a frame (networkPlayerUpdate). Was Unk_ov002_02112538.
 struct NetworkPlayer : Player {
     FxVec3 frontWheelPos;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4, then frontWheels.
@@ -80,7 +80,7 @@ struct NetworkPlayer : Player {
     virtual void vf13();
 };
 
-// REVISIT: members (main calls them by these names, src/unk_0203ff90.cpp, with its view of the player).
+// REVISIT: members (main calls them by these names, src/network/network_game.cpp, with its view of the player).
 // EVIDENCE: networkPlayerReceiveState: NetworkGame's message 4 and 5 handlers pass it a player's received state,
 //   which it unpacks into the ring. For each state message that came, so most frames but not all (session
 //   20261217-180351 from onPlayerState 0x02040758, 19,667 calls in 20,275 frames; -180352 from onAllStates 0x02040834,

@@ -1,8 +1,8 @@
 // Overlay 3, 0x02117e0c..0x02117fd0 (.text), 0x021253fc..0x02125508 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// DeleteDataMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0xc), derived from
-// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the delete data menu. Its vf25 makes two items ("DeleteCustomButton"
+// DeleteDataMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0xc), derived from
+// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the delete data menu. Its vf25 makes two items ("DeleteCustomButton"
 // and "DeleteAllButton", both leading to 0xd, the delete data screen), the first at y 7, step 26, back to screen 6
 // (the options menu); its vf23 tells screen 0xd what to delete (3 or 4, deleteDataScreenSetTarget); its vf8 adds the title
 // "DataMenuTitle". The object starts with the copies of its inline functions (D1, vf10, vf11, D0), then its Thumb

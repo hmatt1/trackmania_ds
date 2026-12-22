@@ -1,7 +1,7 @@
 // 0x020a6218..0x020a65c8 (.text), 0x020e1f80..0x020e1f8c (.data): one translation unit, ARM.
 //
 // TriggerBox (vtable 0x020e1f80, one slot): a matrix (matrix), what mtxInvert43 makes of a copy of it (inverse;
-// src/unk_020567e0.cpp describes it as an inverse) and half the lengths of its first three rows (halfX..halfZ).
+// src/collision/matrix_math.cpp describes it as an inverse) and half the lengths of its first three rows (halfX..halfZ).
 // Its slot hands the matrix to debugDraw's addBox; isInside tells whether a point, taken through
 // inverse, lies within -0x800..0x800 on each axis. Overlay 2 calls the other functions. They come in the reverse of
 // their order here. Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a
@@ -12,7 +12,7 @@
 
 extern "C" BOOL mtxInvert43(MtxFx43* m);
 
-// EVIDENCE: the box of ChallengeFinishBoxTrigger (src/unk_ov002_0211e7ac.cpp, at 0x80): its testPoint asks isInside,
+// EVIDENCE: the box of ChallengeFinishBoxTrigger (src/overlay2/ov002_track_object_handlers_data.cpp, at 0x80): its testPoint asks isInside,
 //   its drawDebug draws the box (debugDraw->addBox). Was Unk_020a64d8.
 // EVIDENCE: methods: isInside (the point taken through inverse lies within +-0.5 on each axis; was func_020a63fc),
 //   moveBy (adds v to the position; setPosition; was func_020a63a8), scaleBy (scales the three rows; vf4; was

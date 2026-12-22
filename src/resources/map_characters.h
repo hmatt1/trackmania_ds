@@ -1,7 +1,7 @@
 // The tables' objects of MapCharTable (tag MapNames): MapCharacters, characters (tiles) loaded by name from
 // "graphics/2dmaps/<region>/<name>.ncgr" (or ".../common/<name>.ncgr"); the graphics manager's font is one, made
-// from the characters built into the program (func_0207197c). src/unk_0207185c.cpp has the functions. Included by
-// src/unk_02046e5c.h, after src/unk_0207179c.h.
+// from the characters built into the program (func_0207197c). src/resources/map_characters.cpp has the functions. Included by
+// src/graphics/graphics_manager.h, after src/resources/map_screen.h.
 #ifndef UNK_02071CC4_H
 #define UNK_02071CC4_H
 

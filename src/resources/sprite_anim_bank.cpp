@@ -3,8 +3,8 @@
 // SpriteAnimBank, the objects of the table SpriteAnimTable (tag SpriteNames): a 2D sprite animation bank loaded by name
 // from "graphics/2dsprites/<language>/<name>.nanr", or "graphics/2dsprites/common/<name>.nanr" when the first does
 // not exist (fileData the file, animBank its unpacked bank), and its loader SpriteAnimTable::create. Its base is
-// src/unk_02054d08.cpp's FileResource for this tag; this is the tag's first object, so it holds the bases'
-// copies (as src/unk_02055e14.cpp for its tag). The object's functions come in the reverse of their order here,
+// src/resources/model_resource.cpp's FileResource for this tag; this is the tag's first object, so it holds the bases'
+// copies (as src/resources/animation.cpp for its tag). The object's functions come in the reverse of their order here,
 // then the copies and the thunks.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
@@ -34,7 +34,7 @@ struct SpriteAnimBank : FileResource<SpriteNames> {
     virtual void freeFileData();
 };
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
@@ -52,7 +52,7 @@ SpriteAnimBank::~SpriteAnimBank() { freeFileData(); }
 BOOL SpriteAnimBank::load(const char* name_) {
     char path[304];
     // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
-    // src/unk_02055e14.cpp; the original may have had the directories elsewhere.
+    // src/resources/animation.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dsprites/";
     strcpy(path, dir);
     strcat(path, textTableGetLanguageCode(textTable));

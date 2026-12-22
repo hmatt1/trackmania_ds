@@ -1,4 +1,4 @@
-// fileSystem: the file system (src/unk_02075508.cpp, 0x02075508..0x02076d24). It opens files by path (open, giving
+// fileSystem: the file system (src/io/file_system.cpp, 0x02075508..0x02076d24). It opens files by path (open, giving
 // a FileStream: a dsRawFile with "raw:" or when no zip is used, else a dsPackedFile of the zip), tells whether one
 // exists and its size, and loads files in the background: queueLoad queues a load and gives its id, getLoadState
 // tells its state (1 waiting, 2 loading, 3 done, 4 failed), cancelLoad cancels it. A thread of its own
@@ -11,7 +11,7 @@
 #include "mutex.h"
 #include "thread.h"
 
-struct FileStream;  // src/unk_020dd150.h
+struct FileStream;  // src/io/file_stream.h
 
 // The file system's interface (vtable 0x020e0548: all pure). Slot names: each one's body in FileSystem.
 // EVIDENCE: the interface of the file system (its one implementation FileSystem, below); every file of the game is
@@ -30,7 +30,7 @@ struct FileSystemBase {
     virtual void* createMemoryFile(const char* path, u32 size) = 0;  // EVIDENCE: allocates size bytes and keeps them under path: open gives a MemoryFile of them; the track receive screen puts a received file there. Was vf10.
     virtual void freeMemoryFile(void* buf) = 0;  // EVIDENCE: deletes that buffer and forgets the file. Was vf11.
     // EVIDENCE: clears v and fills it with the packed index's listDir(a, v) (none without the zip index); v: a
-    //   std::vector<u32> (src/unk_02075508.cpp). Was vf12.
+    //   std::vector<u32> (src/io/file_system.cpp). Was vf12.
     virtual void listDir(u32 dirName, void* out) = 0;
     // REVISIT: declared (not virtual) because the ROM's destructor stores this class's vtable last, which the
     // implicit destructor does not do.
@@ -74,7 +74,7 @@ struct PackedFileArray {
     }
 };
 
-// What the zip's index file holds (0x2c bytes; its functions 0x02088894..0x02088b78, src/unk_02088894.cpp): the
+// What the zip's index file holds (0x2c bytes; its functions 0x02088894..0x02088b78, src/io/packed_file_index.cpp): the
 // tree's entries, a table of words, the names, and the root entry.
 // EVIDENCE: the index of the packed files (vfs.zip), read by FileSystem::openZip from vfs.dat (its three counts) and
 //   vfs.bin (the tables); find(name) gives a file's central directory offset. Was Unk_02088b08.
@@ -174,7 +174,7 @@ struct FileLoadRequestList {
     s16 freeSlot;  // EVIDENCE: the entry push_back fills next (findFree), also end(). Was unk_0C.
     FileLoadRequestSlots slots;  // EVIDENCE: the entries and their links (reset makes them). Was unk_10.
 
-    // REVISIT: through a local pointer, as the wireless layer's list (src/unk_0206472c.cpp): the ROM fills it
+    // REVISIT: through a local pointer, as the wireless layer's list (src/network/wireless_layer.cpp): the ROM fills it
     // through a pointer to it.
     FileLoadRequestList() {
         FileLoadRequestList* list = this;
@@ -314,7 +314,7 @@ struct FileLoadStatusList {
     s16 freeSlot;  // EVIDENCE: the entry push_back fills next (findFree), also end(). Was unk_0C.
     FileLoadStatusSlots slots;  // EVIDENCE: the entries and their links (reset makes them). Was unk_10.
 
-    // REVISIT: through a local pointer, as the wireless layer's list (src/unk_0206472c.cpp): the ROM fills it
+    // REVISIT: through a local pointer, as the wireless layer's list (src/network/wireless_layer.cpp): the ROM fills it
     // through a pointer to it.
     FileLoadStatusList() {
         FileLoadStatusList* list = this;
@@ -489,7 +489,7 @@ struct FileSystem : FileSystemBase, Thread {
     void openZip(const char* zip, const char* dat, const char* bin);  // EVIDENCE: reads the index ("%d, %d, %d" from dat, the tables from bin) into a PackedFileIndex, then unzOpen(zip). Was func_02075f38.
     u32* findPackedEntry(const char* name);  // EVIDENCE: the zip index's entry for the name: its central directory offset (dsPackedFile locates the file with it). Was func_02075f18.
     // EVIDENCE: zipIndex->getEntryWords() (0 without the zip); the zip reader takes an entry's index as its offset
-    //   from it (src/unk_02076d24.cpp). Was func_02075ef8.
+    //   from it (src/io/packed_file.cpp). Was func_02075ef8.
     u32* getPackedEntryWords();
     // NOTE: zipIndex->listDir(a, v) into a cleared vector; no caller known (slot 12 unread in the workbench sessions).
     virtual void listDir(u32 dirName, void* out);

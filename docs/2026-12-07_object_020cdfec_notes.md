@@ -1,6 +1,6 @@
 # 0x020cdfec: Unk_020ce7e4::func_020cdfec (matched 2026-12-09)
 
-The unit src/unk_020cdfec.cpp is linked as 0x020cdfec..0x020ce8c4 (.data 0x020e4cf4..0x020e4d30), every function
+The unit src/hud/split_time_display.cpp is linked as 0x020cdfec..0x020ce8c4 (.data 0x020e4cf4..0x020e4d30), every function
 from C. Its first function, 0x020cdfec (ARM, 0x25c bytes), was left out until 2026-12-09 (a draft with 109 differing
 rows out of 151, registers and scheduling); it is now the last function of the file.
 
@@ -14,7 +14,7 @@ frames (`unk_46`, clearing bit 6 of `unk_4E`): [0] unk_3C, [3] and [6] unk_38, t
 Two changes, neither a register lever:
 
 - **The split written as the time text's function writes it** (`Unk_020c56ec::func_020c4fac` in
-  src/unk_020c4f64.cpp, the same clamp and split, matched earlier): the clamped time's own variable loses its whole
+  src/menus/ghost_select_screen.cpp, the same clamp and split, matched earlier): the clamped time's own variable loses its whole
   part (`s32 seconds = time >> FX32_SHIFT; time -= seconds << FX32_SHIFT;`), the seconds lose the minutes
   (`seconds -= minutes * 60;`), the hundredths come last, and every digit is computed in its sprite's call
   (`unk_34 + seconds / 10`), with no local per digit. 109 rows to 33.

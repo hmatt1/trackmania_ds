@@ -1,6 +1,6 @@
 // 0x02097eb0..0x02098040 (.text), 0x020e1afc..0x020e1b30 (.data): one translation unit, ARM.
 //
-// The functions of CameraController (src/unk_02097eb0.h), a camera. They come in the reverse of their order here, after
+// The functions of CameraController (src/race/camera_controller.h), a camera. They come in the reverse of their order here, after
 // the inline destructor and alwaysUpdates, which the vtable brings in. The names and their evidence are in the header.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>

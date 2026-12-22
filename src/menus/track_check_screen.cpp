@@ -1,14 +1,14 @@
 // 0x020c4640..0x020c4f64 (.text), 0x020db5d8..0x020db5ec (.rodata), 0x020e3e18..0x020e3f18 (.data): one translation
 // unit, all ARM code.
 //
-// TrackCheckScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6e), derived from
-// MenuScreen (src/unk_020bb914.h): its enter checks the track (the overlay-2 object at 0x0212e598) and, when
+// TrackCheckScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x6e), derived from
+// MenuScreen (src/menus/menu_screen.h): its enter checks the track (the overlay-2 object at 0x0212e598) and, when
 // something is missing, its vf26 shows one of the texts "Validate1StartPiece", ...; otherwise it goes on to index
 // 0x56. The class's inline functions come first (D1, vf15, vf23, D0), then the others in the reverse of their order
 // here.
 //
 // The file is named after 0x020c45f8, where the unit was thought to start: that function, the 0x48 bytes before D1,
-// is the last one of the object before this (the editor's settings, src/unk_020c2230.cpp):
+// is the last one of the object before this (the editor's settings, src/menus/track_settings_screen.cpp):
 // Ptr<ChoiceNode>'s destructor, emitted after that class's constructor.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -23,16 +23,16 @@
 
 struct EditorUi {
     u8 unk_000[0x149];
-    u8 trackValid;  // See src/unk_ov002_02101cd0.cpp. Was unk_149.
+    u8 trackValid;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_149.
 };
 
-// The overlay-2 track object (src/unk_020052cc.cpp has more of it); only what this file reads.
-// EVIDENCE: a partial view of RaceTrack (src/unk_ov002_021134b8.cpp). Was Unk_020c45f8_Track.
+// The overlay-2 track object (src/race/race_state.cpp has more of it); only what this file reads.
+// EVIDENCE: a partial view of RaceTrack (src/overlay2/ov002_track_editor.cpp). Was Unk_020c45f8_Track.
 struct RaceTrackView {
     u8 unk_0000[4];
-    u8 trackInfoLapCount;  // trackInfo.lapCount. See src/unk_ov002_021134b8.cpp. Was unk_0004.
+    u8 trackInfoLapCount;  // trackInfo.lapCount. See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
     u8 unk_0005[0x2498 - 5];
-    u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
+    u8 checkpointCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_2498.
 };
 struct TrackPieceView;
 

@@ -1,7 +1,7 @@
 // 0x020b870c..0x020b8b00 (.text), 0x020e30e8..0x020e3124 (.data): one translation unit, ARM.
 //
-// PlatformRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on RaceState
-// (src/unk_020052cc.cpp). Close to QuickRace (src/unk_020b0cb0.cpp): enter takes states 46 and 35, update watches
+// PlatformRace, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x5a), on RaceState
+// (src/race/race_state.cpp). Close to QuickRace (src/race/quick_race.cpp): enter takes states 46 and 35, update watches
 // raceTrack's replayMode and counts unk_10 down from 100, then starts a fade (brightnessFade) and goes to
 // state 46 when the fade is over. vf8 counts its calls in restartCount except the first after state 35. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
@@ -21,10 +21,10 @@
 
 struct RaceTrack {
     u8 unk_0000[0x24a4];
-    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
 };
 
-// src/unk_0209d598.cpp.
+// src/race/recording_manager.cpp.
 struct RecordingManager {
     void startRecordingIn(int buffer, int size);
 };
@@ -47,7 +47,7 @@ void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 // ---- the unit ----
 
 // EVIDENCE: state 0x5a, the race of platform mode (race mode 8, "pla/" tracks): StartRaceState
-//   (src/unk_ov003_02112aa8.cpp) goes to it for mode 8 (and for a saved track made as a platform track), and its
+//   (src/overlay3/race_starter.cpp) goes to it for mode 8 (and for a saved track made as a platform track), and its
 //   end goes to 46 (0x2e, PlatformResultScreen). Was Unk_020b8ad0.
 struct PlatformRace : RaceState {
     s32 restartCount;  // EVIDENCE: restart adds one, except the first restart after entering from 35. Was unk_48.

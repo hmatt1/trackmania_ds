@@ -28,11 +28,11 @@
 
 extern "C" {
 void audioManagerUpdate(AudioManager* p);
-// REVISIT: the sound fades of src/unk_0203d16c.cpp (its AudioManagerImpl; fade is &p->musicFade there).
+// REVISIT: the sound fades of src/sound/audio_manager.cpp (its AudioManagerImpl; fade is &p->musicFade there).
 void audioManagerFadeOut(AudioManager* p, void* fade, fx32 seconds);
 }
 
-// REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
+// REVISIT: as in src/menus/shop_block_list_screen.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
 struct ShopBlockListScreen {
     static void setModelName(Visual3d* visual, NameId<GraphicsNames> key);
@@ -40,7 +40,7 @@ struct ShopBlockListScreen {
 
 // ---- the unit ----
 
-// As in src/unk_020cf7e8.cpp (the locals of inline functions go after the caller's on the stack).
+// As in src/menus/shop_block_list_screen.cpp (the locals of inline functions go after the caller's on the stack).
 static inline void setClearColor(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {  // Was Unk_ov003_0210e594_setClear.
     FxColor color(r, gg, b, a);
     g->setClearColor(&color);

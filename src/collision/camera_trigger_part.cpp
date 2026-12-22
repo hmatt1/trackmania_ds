@@ -1,6 +1,6 @@
 // 0x020a6acc..0x020a6b5c (.text): one translation unit, ARM, no data.
 //
-// CameraTriggerPart (src/unk_020a6b1c.h). gaTrigger's file calls each of these once and none is inlined there, so they
+// CameraTriggerPart (src/collision/camera_trigger_part.h). gaTrigger's file calls each of these once and none is inlined there, so they
 // are another file's. The functions come in the reverse of their order here. The names' evidence is in the header.
 #include "camera_trigger_part.h"
 

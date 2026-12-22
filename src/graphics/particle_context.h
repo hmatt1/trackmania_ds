@@ -11,7 +11,7 @@
 
 extern "C" ObjectPool particleContextPool;
 
-// EVIDENCE: the class's pool is named "dsParticleContext" (particleContextPool, src/unk_020774f0.cpp); the prefix
+// EVIDENCE: the class's pool is named "dsParticleContext" (particleContextPool, src/graphics/particle_context.cpp); the prefix
 //   dropped as for Visual2dSprite. Was dsParticleContext.
 struct ParticleContext : VisualContext {
     typedef ResourceTable<ModelTable> Table;

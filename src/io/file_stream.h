@@ -1,7 +1,7 @@
 // A file (0x020dd150 is its vtable, with no functions of its own but the destructor): what fileSystem's open
-// opens (src/unk_020f5720.h). Its constructor (inlined in the derived ones, src/unk_02076d24.cpp and
-// src/unk_02076fec.cpp) clears unk_04 and unk_08.
-// REVISIT: src/unk_0203df5c.cpp includes this after its first classes, where it defined the class: included with
+// opens (src/io/file_system.h). Its constructor (inlined in the derived ones, src/io/packed_file.cpp and
+// src/io/raw_file.cpp) clears unk_04 and unk_08.
+// REVISIT: src/core/application.cpp includes this after its first classes, where it defined the class: included with
 // the other headers, the class changes that object's code. Find which order of declarations the original had.
 #ifndef UNK_020DD150_H
 #define UNK_020DD150_H

@@ -1,5 +1,5 @@
 // MemoryFile: a file in memory (0x1c bytes); the data is deleted with it when ownsData is set. fileSystem's open
-// makes one for its file in memory. src/unk_0208a048.cpp has its functions.
+// makes one for its file in memory. src/network/wifi_backend_stub.cpp has its functions.
 #ifndef UNK_0208A190_H
 #define UNK_0208A190_H
 

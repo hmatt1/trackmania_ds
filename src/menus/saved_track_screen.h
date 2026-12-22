@@ -1,5 +1,5 @@
 // SavedTrackScreen: the base of the three screens after it (vtables 0x020e4444, 0x020e44e0, 0x020e45ec), derived from
-// MenuScreen (src/unk_020bb914.h). Its object is src/unk_020c70c0.cpp (0x020c70c0..0x020ca350, .data
+// MenuScreen (src/menus/menu_screen.h). Its object is src/menus/saved_track_screen.cpp (0x020c70c0..0x020ca350, .data
 // 0x020e42b0..0x020e443c): its inline functions are ARM copies at the start (0x020c70c0..0x020c7480), its own functions
 // Thumb, then the copies of std::sort for its items (0x020c84fc..0x020ca350). Its vtable has two slots more than the
 // base's: showItemDetails (shows an item's details in the three text nodes blocksText..dateText) and
@@ -19,7 +19,7 @@
 #include "save_tables.h"
 
 // The object at editorUi (overlay 2); the screens set saveSlot and loadSlot to the entry chosen
-// (src/unk_020b1070.cpp has the rest of what is known of it).
+// (src/race/puzzle_test_drive.cpp has the rest of what is known of it).
 // A saved entry's name. REVISIT: its real type is not known; a struct, as the ROM copies it with a byte loop.
 // EVIDENCE: SavedTrackName: a saved track's name (TrackInfo::trackName) kept for its item. Was Unk_020c846c_Name.
 struct SavedTrackName {
@@ -29,14 +29,14 @@ struct SavedTrackName {
 // EVIDENCE: a view of EditorUi (editorUi; saveSlot, loadSlot). Was Unk_020c846c_ov002.
 struct EditorUiView {
     u8 unk_00[0x14c];
-    s32 saveSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_14C.
-    s32 loadSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_150.
+    s32 saveSlot;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_14C.
+    s32 loadSlot;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_150.
 };
 extern "C" EditorUiView* editorUi;
 
 // The two orders the items are sorted by (0x020c7480: the saved dates, newest first; 0x020c7548: the names).
 // They take the items by value: the ROM's std::sort copies make a copy of both items for every call (the item is
-// passed as the address of a temporary: it has a generated, non-trivial copy constructor, see src/unk_020bb914.h). REVISIT: C names, as their real names are not known.
+// passed as the address of a temporary: it has a generated, non-trivial copy constructor, see src/menus/menu_screen.h). REVISIT: C names, as their real names are not known.
 extern "C" {
 // EVIDENCE: compareSavedTracksByDate / compareSavedTracksByName: the sort orders of makeItems (TrackInfo's year..second,
 //   newest first; compareStrings of the item texts). Were func_020c7480 / func_020c7548.

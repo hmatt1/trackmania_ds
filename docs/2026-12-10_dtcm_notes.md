@@ -20,7 +20,7 @@ Both blocks end with `. = ALIGN(32)` in the template (`SDK_AUTOLOAD_DTCM_DATA_EN
 
 ## The singleton pointers stand with their classes
 
-NitroMain (`src/unk_02003000.cpp`) creates four objects and keeps them in DTCM pointers; none of the pointers is
+NitroMain (`src/core/nitro_main.cpp`) creates four objects and keeps them in DTCM pointers; none of the pointers is
 NitroMain's (its `.dtcm.bss` is `0x027e0480..0x027e049c`). Each stands right where its class's own file stands in
 the link:
 
@@ -31,8 +31,8 @@ the link:
 | `0x027e0508` | `Unk_020ded30` (sound) | `unk_02060e30.o` (vtable `0x020ded30`) | its pool follows at `0x027e050c` |
 | `0x027e088c` | `Unk_020dee90` | `unk_02063748.o` (vtable `0x020dee90`), the object right after `unk_02060e30.o` | right after `unk_02060e30`'s pool |
 
-The tail (`0x027e0ba4..0x027e0c04`) shows the same rule across the overlays. `src/unk_02091efc.cpp` creates and
-deletes six pointers and `src/unk_02092e38.cpp` two, but each pointer's address follows its class's constructor:
+The tail (`0x027e0ba4..0x027e0c04`) shows the same rule across the overlays. `src/core/in_game_mode.cpp` creates and
+deletes six pointers and `src/core/front_end_mode.cpp` two, but each pointer's address follows its class's constructor:
 
 | Pointer | Constructor | Module |
 |---|---|---|
@@ -84,6 +84,6 @@ pointer in its class's file (`// REVISIT:` there: read from the order, not shown
   `data_027e08a4` would sort before them) but can be `unk_02071d9c.o`'s (its three DTCM words are 4 bytes too);
   `0x027e088c` can be any object from `unk_02063748.o` to `unk_02071d9c.o`; and in the tail, one object could hold
   all of `0x027e0ba4..0x027e0bb8`: their creator `unk_02091efc.o`, or overlay 2's RaceTrack object, which the ITCM
-  places after `unk_020a0350.o` (its ITCM part `src/unk_01fffa74.cpp`, `updateRace`, uses all of them but `0bb0`).
+  places after `unk_020a0350.o` (its ITCM part `src/race/update_race.cpp`, `updateRace`, uses all of them but `0bb0`).
   Either would give the pointers' order (by their constructors' modules and addresses) only by the size sort's
   chance order of equal-sized items, which is what the class-file reading explains.

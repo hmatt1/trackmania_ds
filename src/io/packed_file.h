@@ -1,5 +1,5 @@
 // dsPackedFile: a file of the zip in the ROM file system (0x20 bytes, from the pool packedFilePool, which its file
-// names "dsPackedFile" and makes room for 8 of). src/unk_02076d24.cpp has its functions.
+// names "dsPackedFile" and makes room for 8 of). src/io/packed_file.cpp has its functions.
 #ifndef UNK_02076D24_H
 #define UNK_02076D24_H
 

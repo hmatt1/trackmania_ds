@@ -1,7 +1,7 @@
 // Overlay 3's class ShopSkinListScreen (vtable 0x021268ac): the shop's skin lists (0x81..0x83, overlay 3's 0x02118bf0,
 // 0x02118df8, 0x02119000 derive from it), on the shop lists' base ShopListScreen. It shows the model of the skin
 // of item i of the car (car) on the top screen ("cars/<name>/<skin>/lod<lod>shop") and turns the camera around it.
-// Its own functions and the copies of its inline destructor (ARM) are src/unk_ov003_0211d3f4.cpp.
+// Its own functions and the copies of its inline destructor (ARM) are src/overlay3/shop_skin_viewer.cpp.
 // Include it inside a code32 block (the inline functions are ARM code), after "unk_ov003_0211fbb0.h".
 // Names are placeholders except where the code shows what a thing is.
 #ifndef SHOP_SKIN_VIEWER_H

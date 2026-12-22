@@ -1,6 +1,6 @@
 // Overlay 3, 0x0211bf74..0x0211c938 (.text), 0x021265a8..0x021266bc (.data): one translation unit, Thumb.
 //
-// SplashScreen, the splash screens (one of the classes 0x02042b70 creates, src/unk_02042a10.cpp), derived
+// SplashScreen, the splash screens (one of the classes 0x02042b70 creates, src/core/state_machine_states.cpp), derived
 // from GameState directly. Its constructor fills a vector of records (a picture or a video for each screen, the
 // time shown, whether a press skips it) by the region (application's getRegion); vf4 runs them, fading the
 // screens' brightness (brightnessFade) between them and the backgrounds through the cross-fader (backgroundFader), and
@@ -27,22 +27,22 @@
 // unit uses: its two parts' backgrounds (0x18 bytes each, fadeLeft the fade left).
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
+    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 struct BackgroundFader {
     virtual ~BackgroundFader();
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04.
 };
 
-// src/unk_020437a0.cpp: a timer (fx32 seconds) and its direction.
+// src/core/startup_globals.cpp: a timer (fx32 seconds) and its direction.
 struct Timer {
     fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
     u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
     void advanceFrames(u32 frames);
 };
 
-// REVISIT: videoPlayer (src/unk_020fc1b4.h, the video player) as this unit calls its open: with two more arguments
+// REVISIT: videoPlayer (src/graphics/video_player.h, the video player) as this unit calls its open: with two more arguments
 // (0, 0) than the header has. Only open goes through this view; play through the header's class (with the view's play
 // the two spilled pointers swap stack slots).
 // EVIDENCE: a view of VideoPlayer (videoPlayer; slot 2 open). Was Unk_ov003_0211bf74_Video.

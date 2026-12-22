@@ -1,8 +1,8 @@
 // Overlay 3, 0x021189d4..0x02119020 (.text), 0x021257e4..0x02125988 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The shop's skin lists: three classes derived from ShopSkinListScreen (src/unk_ov003_0211e1b0.h), one per car,
-// which 0x02042b70 creates (src/unk_02042a10.cpp): ShopSkinsStadiumScreen (index 0x81, car 0), ShopSkinsDesertScreen (0x82,
+// The shop's skin lists: three classes derived from ShopSkinListScreen (src/overlay3/shop_skin_viewer.h), one per car,
+// which 0x02042b70 creates (src/core/state_machine_states.cpp): ShopSkinsStadiumScreen (index 0x81, car 0), ShopSkinsDesertScreen (0x82,
 // car 1) and ShopSkinsRallyScreen (0x83, car 2). The constructor sets the car (car, was unk_E8); vf25 adds the car's skins
 // (progression's skins whose car is the list's, the base's vf28 of kind 2) and goes back to 0x7c; vf27 is the title
 // "ShopSkinsButton". onLButton makes the next car the menu state's and goes to its list; onRButton goes to a block list

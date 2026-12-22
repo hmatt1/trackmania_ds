@@ -1,11 +1,11 @@
 // 0x020a6b5c..0x020a7228 (.text), 0x020e1f98..0x020e2040 (.data), 0x020ffc64..0x020ffca4 (.bss), __sinit at
 // 0x020d4054: one translation unit, ARM.
 //
-// gaTrigger (vtable 0x020e1fac; the name is its pool's, "gaTrigger"): an Trigger (src/unk_020a6154.h) with an
+// gaTrigger (vtable 0x020e1fac; the name is its pool's, "gaTrigger"): an Trigger (src/collision/trigger.h) with an
 // TriggerPlane (the plane, at 0x80) and an CameraTriggerPart (at 0xf4), made in its pool (data_020ffc70, 0x38 blocks).
 // insideMask (the base's) holds a bit per point index that was inside the plane's square when it crossed it (testPoint).
 //
-// CameraTriggerHandler (vtable 0x020e1f98), derived from the kept objects of src/unk_02074d0c.cpp, made by overlay 2: the
+// CameraTriggerHandler (vtable 0x020e1f98), derived from the kept objects of src/race/track_object_handlers.cpp, made by overlay 2: the
 // ids of seven names (followName..frontName) and a kind (triggerKind). Its create makes a gaTrigger from a name, a position, three
 // rows and a Lua table: kind 0 reads "CameraName" (an id), kind 1 "CamMode" (which of the seven names, 4 when none or
 // "left"), kind 2 "NewFOV" and "LERPDuration" (numbers); it hands the trigger to overlay 2's triggerList and
@@ -26,9 +26,9 @@
 struct TriggerList;
 extern "C" TriggerList* triggerList;
 
-// The kept objects' base (src/unk_02074d0c.cpp; vtable 0x020e03c8, slot 2 pure).
+// The kept objects' base (src/race/track_object_handlers.cpp; vtable 0x020e03c8, slot 2 pure).
 struct TrackObjectHandler {
-    // REVISIT: a byte the derived class's constructor sets to 1 between the two vtable stores, so set here; src/unk_02074d0c.cpp's
+    // REVISIT: a byte the derived class's constructor sets to 1 between the two vtable stores, so set here; src/race/track_object_handlers.cpp's
     // declaration has no fields.
     u8 unk_04;
     TrackObjectHandler() : unk_04(1) {}
@@ -129,7 +129,7 @@ struct gaTrigger : Trigger {
 };
 
 // EVIDENCE: overlay 2 registers three of them as the handlers of the track's "CameraTrigger" (kind 0),
-//   "CarCamTrigger" (1) and "CameraFovTrigger" (2) objects (src/unk_ov002_0211e7ac.cpp:409-411); create makes a gaTrigger
+//   "CarCamTrigger" (1) and "CameraFovTrigger" (2) objects (src/overlay2/ov002_track_object_handlers_data.cpp:409-411); create makes a gaTrigger
 //   and fills its CameraTriggerPart from "CameraName", "CamMode" or "NewFOV"/"LERPDuration". Was Unk_020a6f64.
 // NOTE: the "CamMode" numbers (follow 1, bonnet 2, bumper 3, left 4, right 5, back 6, front 7) are not
 //   CameraManager's kinds (CarMountedCamera's kinds 6..10 are the side/back/front places); what reads mode is not

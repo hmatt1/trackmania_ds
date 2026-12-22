@@ -1,6 +1,6 @@
 // 0x0208a21c..0x0208a960 (.text), 0x020e105c..0x020e10d8 (.data), 0x020ffbe0..0x020ffbe4 (.bss): one translation unit, Thumb.
 //
-// The game's texts (src/unk_020ffbe0.h: reading "tokens.dat" and the parts' ".str" files, finding a text by name)
+// The game's texts (src/menus/text_table.h: reading "tokens.dat" and the parts' ".str" files, finding a text by name)
 // and some string functions (formatting, copying, an upper-casing that knows Latin-1's accented letters).
 // textTableHasConsoleLanguage says whether the console's language has texts in the region, textTableDefaultLanguage which language to use
 // (the first of "gb"/"us" otherwise). The functions come in the reverse of their order here.
@@ -17,7 +17,7 @@
 #include "owner_info.h"
 
 
-// EVIDENCE: textTable: the one TextTable (src/unk_020ffbe0.h). Was data_020ffbe0.
+// EVIDENCE: textTable: the one TextTable (src/menus/text_table.h). Was data_020ffbe0.
 TextTable* textTable;
 
 // EVIDENCE: "strings/Main": TextTable reads "%s/tokens.dat" and "%s/%s/%s.str" under it. Was data_020e105c.
@@ -90,7 +90,7 @@ void TextTable::loadTokens(int region_) {
 extern "C" {
 
 // EVIDENCE: textTableLoad: reads "strings/Main/Common/<language>.str" and the part's ("FrontEnd" 1 when the front end
-//   loads, "BackEnd" 2: src/unk_02092e38.cpp, src/unk_02091efc.cpp). Was func_0208a728.
+//   loads, "BackEnd" 2: src/core/front_end_mode.cpp, src/core/in_game_mode.cpp). Was func_0208a728.
 void textTableLoad(TextTable* self, int part) {
     char path[128];
     self->buffer = new char[part == 0 ? self->partSizes[0] : self->partSizes[0] + self->partSizes[part]];
@@ -366,7 +366,7 @@ int textTableDefaultLanguage(TextTable* self) {
 }
 
 // EVIDENCE: textTableHasConsoleLanguage: whether the region has texts in the console's language (FrontEndEntryState
-//   goes to LanguageSelectScreen (7) when not, else sets textTableDefaultLanguage's, src/unk_ov003_0211bb2c.cpp). Was func_0208a21c.
+//   goes to LanguageSelectScreen (7) when not, else sets textTableDefaultLanguage's, src/overlay3/language_change_handler.cpp). Was func_0208a21c.
 BOOL textTableHasConsoleLanguage(TextTable* self) {
     switch (self->region) {
     case 0:

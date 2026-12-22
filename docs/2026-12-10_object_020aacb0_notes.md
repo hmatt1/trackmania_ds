@@ -5,12 +5,12 @@
 does not match yet and stays the ROM's code, the same way as the "Chase2" camera after it
 (docs/2026-12-10_object_020abbc8_notes.md):
 
-- `src/unk_020aacb0.cpp`: `.text` 0x020aacb0..0x020aaf88 and all the `.data` (vf11, vf3, the settings, vf6);
+- `src/race/chase1_camera.cpp`: `.text` 0x020aacb0..0x020aaf88 and all the `.data` (vf11, vf3, the settings, vf6);
 - `src/unk_020aba9c.cpp`: `.text` 0x020aba9c..0x020abbc8 (D0, D1, the constructor);
 - the class in `src/unk_020aacb0.h`; vf7's draft (the whole object as one file) in
   `docs/drafts/unk_020aacb0_vf7.cpp.txt`.
 
-`Unk_020abae4` is the camera of kind 1 (derived from `Unk_020e1afc`, src/unk_02097eb0.h), made by overlay 2's
+`Unk_020abae4` is the camera of kind 1 (derived from `Unk_020e1afc`, src/race/camera_controller.h), made by overlay 2's
 `Unk_027e0bac`. Settings, from "config/cameras" as for Chase2: Chase1Height, Chase1Distance, Chase1FOV (`unk_2C`),
 Chase1DirectionDamp, Chase1DirectionDampInAir, Chase1UpDamp, Chase1RollDamp, Chase1DistanceMultiplier and
 Chase1LookAtOffset. vf7 (from the disassembly) is Chase2's with an up row: unk_80 follows the target's up row (halved

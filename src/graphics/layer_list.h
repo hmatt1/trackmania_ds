@@ -1,12 +1,12 @@
-// The list of layers (layerList, made on first use by the layers' constructor): src/unk_02058368.cpp has its
-// functions, src/unk_02046e5c.cpp's frame code walks layers.
+// The list of layers (layerList, made on first use by the layers' constructor): src/graphics/layer_list.cpp has its
+// functions, src/graphics/graphics_manager.cpp's frame code walks layers.
 #ifndef UNK_020F5724_H
 #define UNK_020F5724_H
 
 #include <nitro/types.h>
 #include <vector>
 
-struct Layer;  // src/unk_0203df5c.h
+struct Layer;  // src/core/application.h
 
 // EVIDENCE: every Layer adds itself in its constructor and removes itself in its destructor; the graphics manager's
 //   frame code draws the layers in this order. Was Unk_020f5724 (the global layerList was data_020f5724).

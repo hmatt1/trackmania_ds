@@ -1,5 +1,5 @@
 // The texts' classes: the text objects from 0x0208a960 (A and B are drafts in docs/drafts; the text node and the
-// tree are linked) and the font set (src/unk_02090c14.cpp).
+// tree are linked) and the font set (src/menus/ui_factory.cpp).
 #ifndef UI_NODES_H
 #define UI_NODES_H
 #include <nitro.h>
@@ -36,7 +36,7 @@ struct Font : RefCounted {
     u8 widths[0x100];  // EVIDENCE: each character's width plus one (the "glyphs" table; [' '] the "spaceWidth"). Was unk_14.
     u8 cells[0x100];  // EVIDENCE: each character's cell (0xff: none). Was unk_114.
 
-    // upper: a bool (the constructor reads a byte, 0x0208b03a); src/unk_02090c14.cpp passes getBool's bool on as it
+    // upper: a bool (the constructor reads a byte, 0x0208b03a); src/menus/ui_factory.cpp passes getBool's bool on as it
     // is.
     Font(const SpriteNameId& cellsName_, const SpriteNameId& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths_, const u8* cells_);
     virtual ~Font() {}
@@ -46,7 +46,7 @@ struct Font : RefCounted {
     }
 };
 
-// A 2D vector (fx32): src/unk_vec2.h.
+// A 2D vector (fx32): src/core/vec2.h.
 #include "vec2.h"
 
 // A size (copied as a whole).
@@ -178,16 +178,16 @@ struct MenuNodeSelectedPtr {
 
 // REVISIT: 0x0208f868 makes a counted pointer from a pointer to a derived class (the choice node's constructor
 // adds its text nodes so); not a constructor, as it does not return the object. Its real form is not known.
-// The linked copy is toNodePtr in src/unk_0208e9e0.cpp (C linkage, the name the other units call); the units that
-// declare toNodePtr point here, as do the ARM twins choiceNodePtr (src/unk_020c2230.cpp) and 0x020cb6e4
-// (src/unk_020caeec.cpp).
+// The linked copy is toNodePtr in src/menus/choice_node.cpp (C linkage, the name the other units call); the units that
+// declare toNodePtr point here, as do the ARM twins choiceNodePtr (src/menus/track_settings_screen.cpp) and 0x020cb6e4
+// (src/menus/file_name_entry_screen.cpp).
 template <class T, class U>
 Ptr<T> PtrFrom(U* p) {
     return Ptr<T>(p);
 }
 
 // One entry of the table the font set keeps (16 bytes): a sprite resource, its size in pixels, four cells and a
-// depth (src/unk_02090c14.cpp copies them into a character).
+// depth (src/menus/ui_factory.cpp copies them into a character).
 // EVIDENCE: an entry of the UI sprite table UiSpriteTable fills (162 of them: "FE/Cell/Wireless", "FE/Cell/AB", ...)
 //   and loadFonts keeps; makeEntryNode makes a node from one. Was Unk_02091090_Entry.
 struct UiSpriteEntry {
@@ -203,8 +203,8 @@ struct UiSpriteEntry {
     u8 unk_0E[2];
 };
 
-// The UI factory behind uiFactory (src/unk_02090c14.cpp; NitroMain creates it): a palette, five fonts read from a
-// script, the UI sprite table, and three sound names (src/unk_0203d16c.cpp sets them).
+// The UI factory behind uiFactory (src/menus/ui_factory.cpp; NitroMain creates it): a palette, five fonts read from a
+// script, the UI sprite table, and three sound names (src/sound/audio_manager.cpp sets them).
 // EVIDENCE: what the menus make their texts and buttons with: loadFonts reads its fonts from "config/ui", it keeps
 //   the UI sprite table and the MENU_SELECT/MENU_BACK/MENU_MOVE sounds, and makeText/makeButton/makeEntryNode build
 //   MenuNodes from them. Was Unk_020ffc08.
@@ -213,8 +213,8 @@ struct UiFactory {
     Ptr<Font> fonts[5];  // EVIDENCE: the five fonts of "config/ui" (getFont). Was unk_04.
     UiSpriteEntry* spriteEntries;  // EVIDENCE: the UI sprite table (getSpriteEntry). Was unk_18.
     u32 spriteEntryCount;  // EVIDENCE: 162. Was unk_1C.
-    u8 soundsOn;  // EVIDENCE: the nodes play their sounds only while set (src/unk_0203d16c.cpp sets it with the sound switch). Was unk_20.
-    NameId<SoundNames> selectSound;  // EVIDENCE: the "MENU_SELECT" name (src/unk_0203d16c.cpp copies SoundEffectNames::menuSelect). Was unk_24.
+    u8 soundsOn;  // EVIDENCE: the nodes play their sounds only while set (src/sound/audio_manager.cpp sets it with the sound switch). Was unk_20.
+    NameId<SoundNames> selectSound;  // EVIDENCE: the "MENU_SELECT" name (src/sound/audio_manager.cpp copies SoundEffectNames::menuSelect). Was unk_24.
     NameId<SoundNames> backSound;  // EVIDENCE: "MENU_BACK" (SoundEffectNames::menuBack); the B button's. Was unk_28.
     NameId<SoundNames> moveSound;  // EVIDENCE: "MENU_MOVE" (SoundEffectNames::menuMove). Was unk_2C.
 
@@ -463,7 +463,7 @@ struct ChoiceNode : MenuNode {
     u8 wasSelected;  // EVIDENCE: update keeps state == 1 (selected) from before MenuNode::update. Was unk_B6.
     u8 disabledPalette;  // EVIDENCE: the texts' palette offset while input is off (setDisabled, show). Was unk_B7.
 
-    // REVISIT: the editor (src/unk_020c2230.cpp) passes a seventh value (its x again) that the constructor does not
+    // REVISIT: the editor (src/menus/track_settings_screen.cpp) passes a seventh value (its x again) that the constructor does not
     // read.
     ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool compact, fx32 unused);
     virtual ~ChoiceNode();
@@ -483,7 +483,7 @@ struct ChoiceNode : MenuNode {
         valueText->setText(text);
         valueText->setPaletteOffset(inputEnabled != 0 ? 0 : disabledPalette);
     }
-    // REVISIT: the editor (src/unk_020c2230.cpp) passes it a 0 it does not read.
+    // REVISIT: the editor (src/menus/track_settings_screen.cpp) passes it a 0 it does not read.
     void hideArrows(int unused);
     // EVIDENCE: a set: input off (setInputEnabled(0), unk_50/unk_51 0) and the label and value texts in palette disabledPalette_
     //   (disabledPalette); a clear: input on, palette 0. The track settings screen calls it on the locked laps choice

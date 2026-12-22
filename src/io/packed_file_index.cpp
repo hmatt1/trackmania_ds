@@ -1,6 +1,6 @@
 // 0x02088894..0x02088b78 (.text), no data: one translation unit, Thumb.
 //
-// PackedFileIndex (src/unk_020f5720.h): the zip's index, a tree of entries (PackedFileEntry) under a root, with the
+// PackedFileIndex (src/io/file_system.h): the zip's index, a tree of entries (PackedFileEntry) under a root, with the
 // names in one block. A path's parts are separated by '\'. PackedFileIndex::find finds a path's entry and gives its word
 // in entryWords; listDir puts the names of the entries below a path into a vector.
 #include <nitro.h>

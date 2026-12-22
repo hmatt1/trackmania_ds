@@ -1,9 +1,9 @@
 // Overlay 2, 0x0211f2e4..0x0211fa40 (.text), 0x0212da6c..0x0212db20 (.data: the vtable, the string pool): one
 // translation unit, all ARM code.
 //
-// CarMountedCamera, the camera of kind 3 (src/unk_02097eb0.h; overlay 2's CameraManager makes one of each kind, this
+// CarMountedCamera, the camera of kind 3 (src/race/camera_controller.h; overlay 2's CameraManager makes one of each kind, this
 // one with the constructor's switch over kinds 0..10): a camera fixed to the car, at camPos looking at camTarget in
-// the car's frame. Kind 3 reads its place from the script "config/cameras", as src/unk_020abbc8.cpp does: the table
+// the car's frame. Kind 3 reads its place from the script "config/cameras", as src/race/chase2_camera.cpp does: the table
 // in "cameras" whose key is the name raceSetupGetEnvironmentShortName(raceSetup) gives holds "BumperCamPos", "BumperCamTarget",
 // "BumperCamFOV" and "BumperCamUpDamp" ("BonnetCam..." for the other branch, which kind 3 never takes); the fields are
 // named after their keys. update raises the up row by upDamp and, with loopMode set, moves the camera 0.15 along it.
@@ -25,7 +25,7 @@
 extern "C" const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 extern "C" void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 
-// FxVec3 (src/unk_020567e0.h).
+// FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 
@@ -43,7 +43,7 @@ struct CarMountedCamera : CameraController {
     VecFx32 camPos;  // EVIDENCE: "BumperCamPos"
     VecFx32 camTarget;  // EVIDENCE: "BumperCamTarget"
     fx32 upDamp;  // EVIDENCE: "BumperCamUpDamp"
-    // EVIDENCE: LocalPlayer's update (src/unk_01fff43c.cpp) sets it when its car gets on a loop-de-loop (CarPhysics::onLoopDeLoop)
+    // EVIDENCE: LocalPlayer's update (src/car/local_player_update.cpp) sets it when its car gets on a loop-de-loop (CarPhysics::onLoopDeLoop)
     //   and starts the loop camera (fade to kind 3, camera switching off), and clears it when fading back; with it
     //   set update skips upDamp and lifts the camera 0.15 along the car's up row. Was unk_84.
     //   Session 20261217-131449 (StadiumB3's loop): LocalPlayer::update writes it 0 -> 1 at f12382 (0x0222625c) and

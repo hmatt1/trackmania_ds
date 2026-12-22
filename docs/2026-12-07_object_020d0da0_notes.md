@@ -1,17 +1,17 @@
 # 0x020d0da0, 0x020d0ec8: Unk_02042720's record reader
 
-**Finished 2026-12-09.** src/unk_020d0da0.cpp is linked whole, 0x020d0da0..0x020d1bdc, every function from C; the
+**Finished 2026-12-09.** src/io/saved_tracks.cpp is linked whole, 0x020d0da0..0x020d1bdc, every function from C; the
 draft is removed. What matched 0x020d0ec8 is in "Finished (2026-12-09)" at the end; the sections before it are the
 history.
 
-Before that: the unit src/unk_020d0da0.cpp (Unk_02042720, all ARM) was linked as 0x020d1434..0x020d1bdc. Its first
+Before that: the unit src/io/saved_tracks.cpp (Unk_02042720, all ARM) was linked as 0x020d1434..0x020d1bdc. Its first
 two functions were still in the dsd gap: 0x020d0da0 (0x128 bytes, under its dsd name, called only by 0x020d0ec8) and
 0x020d0ec8
 (0x56c bytes, under its linked name `_ZN12Unk_0204272013func_020d0ec8EPKhP12Unk_02093828`, which the unit and
-src/unk_0203ff90.cpp call).
+src/network/network_game.cpp call).
 
 What they do: 0x020d0ec8 sets unk_1800 (the bit position) to 0 and reads a record (Unk_02093828) from a buffer's
-bits through the inline `Unk_02042720::readBits` (src/unk_02042600.h): unk_14[i] and unk_20[i] for 12 bytes (8 bits
+bits through the inline `Unk_02042720::readBits` (src/io/save_tables.h): unk_14[i] and unk_20[i] for 12 bytes (8 bits
 each, then [11] cleared), unk_00 8, unk_01 1, unk_02 8, unk_04 2, unk_08 2, unk_0C 4, unk_2C 7, unk_30 4, unk_34 5,
 unk_38 5, unk_3C 6, unk_40 6, then unk_10, unk_44, unk_48, unk_4C through 0x020d0da0 (four bytes, the first one
 highest), unk_50, unk_51, unk_52 8 each and unk_03 7.
@@ -34,7 +34,7 @@ loops; other declaration orders of the zero locals the ROM spills to sp and sp +
 
 ## Combined pass (2026-12-08)
 
-Still 5 rows (the two functions pasted into src/unk_020d0da0.cpp before `#pragma auto_inline reset` compile and
+Still 5 rows (the two functions pasted into src/io/saved_tracks.cpp before `#pragma auto_inline reset` compile and
 order correctly; only 0x020d0ec8's 1-bit read differs). Tried with `match.py variants`: the name loop as two loops
 (344), `u32& pos = unk_1800` in readBits (336), readBits as a friend inline taking the object (5), `i != n` (5), the
 1-bit read as a separate inline `readBit` in eight shapes (`v |=` from 0, no `v`, a shift local, `v = v | ..`,
@@ -47,7 +47,7 @@ the AND's); that looks like virtual-register numbering, i.e. the order the front
 
 ## Finished (2026-12-09)
 
-**readBits calls a second inline, readBit, for each bit** (src/unk_02042600.h):
+**readBits calls a second inline, readBit, for each bit** (src/io/save_tables.h):
 
     u32 readBit(const u8* buf) {
         u32 b = (buf[unk_1800 >> 3] & (1u << (unk_1800 & 7))) >> (unk_1800 & 7);
@@ -68,7 +68,7 @@ the position's, the OR into the AND's). The same with `int` for readBit's return
 (`u32 b = readBit(buf); v |= b << i;`) and with `unk_1800 = unk_1800 + 1`.
 
 How it was found, in order:
-- Step 0, the matched reader `Unk_0204228c::func_0204228c` (src/unk_02041e40.cpp) written out in readBits (`u32 s`,
+- Step 0, the matched reader `Unk_0204228c::func_0204228c` (src/io/save_tables_load.cpp) written out in readBits (`u32 s`,
   `u32 bit = buf[..] & (1 << s)`, `v |= (bit >> s) << i`): 5 rows, also with `1u`, and with `bit >>= s` in place.
   `s` alone 22 + 4 in 0x020d0da0, a `u8 bit` or `u32 p = unk_1800++` first: several hundred, other sizes.
 - Cut-down: 0x020d0ec8 compiled with each statement removed in turn, printing the 1-bit read's instructions.

@@ -1,4 +1,4 @@
-// NetworkGame (networkGame): the network game's state. src/unk_0203ff90.cpp has its functions and says what its
+// NetworkGame (networkGame): the network game's state. src/network/network_game.cpp has its functions and says what its
 // fields hold.
 #ifndef UNK_0203FF90_H
 #define UNK_0203FF90_H
@@ -42,7 +42,7 @@ struct NetworkPlayerName {
 };
 
 // EVIDENCE: the network game's settings, which the host sends to the other players as message 2 (sendSettings;
-//   HostSettingsWaitScreen (src/unk_ov003_02109098.cpp) copies a received one here). NetworkGameSetupScreen (screen 0x37) fills
+//   HostSettingsWaitScreen (src/overlay3/single_card_wait_host.cpp) copies a received one here). NetworkGameSetupScreen (screen 0x37) fills
 //   it from its "HotseatGameModePrefix", "HotseatTimeLimitPrefix"/"NetPoints", "HotseatEnvironmentPrefix",
 //   difficulty and "HotseatOrderPrefix" choices; setupRace and NetworkRace::enter read it. Was Unk_020f3618_8DC.
 struct NetworkGameSettings {
@@ -61,7 +61,7 @@ struct NetworkGame;
 //   received message and its sender. Was Unk_020f3618_Handler.
 typedef BOOL (NetworkGame::*NetworkMessageHandler)(void* msg, u32 from);
 
-// EVIDENCE: the network game's state (README "src/unk_0203ff90.cpp ..."): the players' names ("NetErrorLeft" shows
+// EVIDENCE: the network game's state (README "src/network/network_game.cpp ..."): the players' names ("NetErrorLeft" shows
 //   one), the four players' last states sent and received as messages 4 and 5 over networkLink, the host's settings
 //   (message 2), the chosen tracks and the points; NetworkRace (state 0x27) runs receiveMessages/sendUpdate around
 //   updateRace each frame; the lobby (NetworkLobbyScreen) sets inNetworkGame and downloadPlay. Made by
@@ -96,7 +96,7 @@ struct NetworkGame {
     u8 nextRaceChosen;  // EVIDENCE: set by chooseNextRace; sent as state flag 0x80000000, on which the others go on to the next track. Was unk_C6.
     u8 resultsConfirmed;  // EVIDENCE: set by confirmResults; the host's state carries it as flag 0x20000000; reset clears it. Was unk_C7.
     u8 unk_C8[0x10];  // NOTE: no use in src; never changed in the R4 sessions.
-    u8 trackData[0x8d8 - 0xd8];  // EVIDENCE: the host's saved track, sent to the others in 0x100-byte pieces (src/unk_02098398.cpp); setupPlayerCars parses it with savedTracks->parseInfo. Was unk_D8.
+    u8 trackData[0x8d8 - 0xd8];  // EVIDENCE: the host's saved track, sent to the others in 0x100-byte pieces (src/network/saved_track_transfer.cpp); setupPlayerCars parses it with savedTracks->parseInfo. Was unk_D8.
     s32 trackDataSize;  // EVIDENCE: the received track's size (SavedTrackTransfer sets it from dataSize); raceTrackLoad reads that many bytes of trackData. Session 20261217-182354: 0x5a by SavedTrackTransfer::enter on the host (f115766) and update on the other console (i1 f46842), the frame trackData got STADIUM1's 0x5a bytes. Was unk_8D8.
     NetworkGameSettings settings;  // EVIDENCE: see NetworkGameSettings. Was unk_8DC.
     u32 playerCars[4];  // EVIDENCE: a car per environment for each player, a byte each (shift 0, 8, 16 by environment), passed to raceSetupAddPlayer/raceSetupSetPlayerCar. Was unk_8F0.

@@ -1,7 +1,7 @@
 // 0x0207eacc..0x02080cf4 (.text), 0x020d3d98 (.init), 0x020db630 (.ctor), 0x020e0dd0..0x020e0e2c (.data),
 // 0x020fc3a8..0x020fc3e0 (.bss): one translation unit, ARM.
 //
-// Visual2dTileMapContext (src/unk_02080778.h), the 2D map context of a layer element of type 3, and its pool mapContextPool
+// Visual2dTileMapContext (src/graphics/visual2d_tile_map_context.h), the 2D map context of a layer element of type 3, and its pool mapContextPool
 // ("dsVisual2dTileMapContext"). The functions come in the reverse of their order here, then the copies of the tables'
 // release (0x02080c4c, 0x02080ca0).
 // REVISIT: unk_02046e5c.h has a view of Visual2dTileMapContext (what the graphics manager uses); this file renames it with a

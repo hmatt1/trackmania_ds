@@ -1,8 +1,8 @@
 // 0x0208a048..0x0208a1b4 (.text), 0x020d3fb4..0x020d3fd4 (.init), 0x020db648 (.ctor), 0x020e100c..0x020e1044
 // (.data), 0x020ffadc..0x020ffbe0 (.bss): one translation unit, Thumb.
 //
-// The network layer's second backend, wifiBackend (src/unk_020ffadc.h), whose functions all do nothing; the file
-// in memory MemoryFile (src/unk_0208a190.h); and data_020ffae0, 64 entries nothing else refers to.
+// The network layer's second backend, wifiBackend (src/network/wifi_backend.h), whose functions all do nothing; the file
+// in memory MemoryFile (src/io/memory_file.h); and data_020ffae0, 64 entries nothing else refers to.
 #include <nitro.h>
 #include <string.h>
 

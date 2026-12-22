@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The display options menu: DisplayOptionsScreen (index 11), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). Four choice nodes: the camera of each environment (stadiumCameraChoice, desertCameraChoice,
+// (src/overlay3/front_end_menu_item.h). Four choice nodes: the camera of each environment (stadiumCameraChoice, desertCameraChoice,
 // rallyCameraChoice; "CameraTypeChase1"/"CameraTypeBumper"/"CameraTypeChase2") and the opponents' names (opponentNamesChoice,
 // "OpponentNamesOn"/"OpponentNamesOff"). vf3 shows the player's profile (cameras[0..2], showOpponentNames); vf7 goes back to
 // the options (6) on 1000 (keeping the choices: saveChoices) or 1001; vf5 then writes them to the profile
@@ -30,17 +30,17 @@ extern UiSpriteTable* uiSpriteTable;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
 void profileSetCamera(Profile* self, u32 environment, s32 cameraChoice);
 
-// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 
-// The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp); NOTE: its real form, see the
-// REVISIT at PtrFrom in src/unk_0208a960.h.
+// The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp); NOTE: its real form, see the
+// REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----

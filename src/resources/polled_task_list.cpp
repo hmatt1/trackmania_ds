@@ -1,5 +1,5 @@
 // 0x0207bdbc..0x0207c090 (.text), 0x020e0d54..0x020e0d68 (.data, the iterator's vtable), 0x020fc1b0 (.bss): one
-// translation unit, Thumb. PolledTaskList (src/unk_020fc1b0.h). Its functions come in the reverse of their order here, then the copies
+// translation unit, Thumb. PolledTaskList (src/resources/polled_task_list.h). Its functions come in the reverse of their order here, then the copies
 // of the iterator's functions.
 #include <nitro.h>
 #include <new>

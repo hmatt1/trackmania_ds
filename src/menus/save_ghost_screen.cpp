@@ -1,6 +1,6 @@
 // 0x020ca350..0x020ca6cc (.text), 0x020e443c..0x020e44d8 (.data): SaveGhostScreen, one of the classes 0x02042b70
-// creates (src/unk_02042a10.cpp, its index 0x72), derived from SavedTrackScreen (src/unk_020c846c.h). Its vf26 adds the
-// title "CustomDataSaveGhostTitle"; vf9 and vf3 hand the entry chosen to SaveGhostQueryScreen (src/unk_020cde64.cpp) and go on
+// creates (src/core/state_machine_states.cpp, its index 0x72), derived from SavedTrackScreen (src/menus/saved_track_screen.h). Its vf26 adds the
+// title "CustomDataSaveGhostTitle"; vf9 and vf3 hand the entry chosen to SaveGhostQueryScreen (src/menus/save_ghost_query_screen.cpp) and go on
 // to the screens 0x77 and 0x73. All ARM code (the whole file is read in ARM mode): the copies of its inline
 // destructors first, then its functions in the reverse of their order here.
 #include <nitro/types.h>
@@ -17,7 +17,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 BOOL yesNoQueryAnsweredYes();
 }
 
-// The overwrite screen (src/unk_020cd1b0.cpp) and SaveGhostQueryScreen (src/unk_020cde64.cpp): only their static functions.
+// The overwrite screen (src/menus/overwrite_query_screen.cpp) and SaveGhostQueryScreen (src/menus/save_ghost_query_screen.cpp): only their static functions.
 struct OverwriteQueryScreen {
     static void setConfirmOverwrite(u8 confirmOverwrite_);
     static s32 getChoice();

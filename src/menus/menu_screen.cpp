@@ -2,7 +2,7 @@
 //
 // 0x020b8b00..0x020bc444 (.text), .rodata 0x020db554..0x020db574, .data 0x020e3124..0x020e324c, .bss
 // 0x020ffd24..0x020ffd2c, __sinit 0x020d41e8: the object of the
-// base screen class MenuScreen (src/unk_020bb914.h). Its small virtual functions are ARM copies at the start, then
+// base screen class MenuScreen (src/menus/menu_screen.h). Its small virtual functions are ARM copies at the start, then
 // its own functions (Thumb, with ARM getters) in the reverse of their order here, then the std::vector copies of its
 // two vectors (0x020bba1c..0x020bc444).
 // Names are placeholders except where the code shows what a thing is.
@@ -27,9 +27,9 @@
 
 struct MenuItem;
 
-struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
+struct MenuItemNodes;  // the second vector's element (src/menus/menu_screen.h)
 
-// REVISIT: the full layout, only for this object (src/unk_020bb914.h keeps byte arrays for the derived files).
+// REVISIT: the full layout, only for this object (src/menus/menu_screen.h keeps byte arrays for the derived files).
 #define UNK_020BB914_OWN_FIELDS                                                                                      \
     Ptr<MenuNode> upArrow;    /* EVIDENCE: makeUpButton (sprites 38/40). Was unk_1C. */                          \
     Ptr<MenuNode> downArrow;  /* EVIDENCE: makeDownButton (sprites 39/41). Was unk_20. */                        \

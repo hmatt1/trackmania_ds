@@ -4,8 +4,8 @@
 // The menu state MenuState (0x44 bytes, in DTCM: menuState, which the main module's 0x02092e38 creates): what
 // the front end's screens remember between them (the main menu's item, the race mode, the environment, the
 // difficulty, the track, the multiplayer setups' limits and players, the time of day, the chosen tracks), its
-// constructor and its getters and setters. The screens call the accessors (src/unk_020c5d20.cpp,
-// src/unk_ov003_020ffe00.cpp, ...) and StartRaceState (src/unk_ov003_02112aa8.cpp) starts the race they describe; the
+// constructor and its getters and setters. The screens call the accessors (src/menus/load_challenge_screen.cpp,
+// src/overlay3/multiplayer_challenge_select.cpp, ...) and StartRaceState (src/overlay3/race_starter.cpp) starts the race they describe; the
 // functions come in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211bc88_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -45,10 +45,10 @@ struct MenuState {
     MenuState();
 };
 
-// The one MenuState (the main module's src/unk_02092e38.cpp makes it), in DTCM.
+// The one MenuState (the main module's src/core/front_end_mode.cpp makes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
-// 2026-12-10_dtcm_notes.md), not shown: backgroundFader's object (src/unk_ov003_02115570.cpp; one object holding
-// both, such as their creator src/unk_02092e38.cpp, would give the ROM's order only by the size sort's chance) or
+// 2026-12-10_dtcm_notes.md), not shown: backgroundFader's object (src/overlay3/background_crossfader.cpp; one object holding
+// both, such as their creator src/core/front_end_mode.cpp, would give the ROM's order only by the size sort's chance) or
 // any later one could hold it, among them the overlay 3 screens that use it. Each choice links to the same bytes;
 // only the original's source or map would decide.
 // EVIDENCE: menuState: the one MenuState. Was data_027e0c00.

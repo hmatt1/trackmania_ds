@@ -1,8 +1,8 @@
 // Overlay 3, 0x0211e1fc..0x0211e68c (.text), 0x02121b5c..0x02121b74 (.init), 0x021269f8..0x02126b0c (.data),
 // 0x02126e98..0x02126ea0 (.bss): one translation unit, Thumb code but the copies of the inline functions (ARM).
 //
-// The profile menu: ProfileSlotMenuScreen (index 0x91), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h), which
-// 0x02042b70 creates (src/unk_02042a10.cpp). The profile select (0x0211ec74's object) gives it the profile
+// The profile menu: ProfileSlotMenuScreen (index 0x91), derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h), which
+// 0x02042b70 creates (src/core/state_machine_states.cpp). The profile select (0x0211ec74's object) gives it the profile
 // (setSlot, slot). Its vf25 makes three items: "ProfilePlayButton" (screen 5), "ProfileBackupButton" (0x90,
 // or 0x98 when no profile is free) and "ProfileEraseButton" (0xd), back to 0x90; vf8 shows the profile's name, its
 // coins ("[%uc]") and its medal counts (drawMedalCounts at profileMedalCountsPos); vf23 on play makes the profile
@@ -32,17 +32,17 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
 
-// the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
+// the profile record's (the save tables' first object of a profile, src/io/profile.cpp)
 void profileSetInUse(Profile* self, u8 inUse);
 void profileSetLanguage(Profile* self, s32 language);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd.
 void deleteDataScreenSetTarget(s32 a, u8 b);
 
-// the name entry's (src/unk_ov003_0211c938.cpp)
+// the name entry's (src/overlay3/name_entry.cpp)
 u8 nameEntryScreenWasCancelled();
 
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
 void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 

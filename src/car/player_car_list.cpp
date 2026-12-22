@@ -1,6 +1,6 @@
 // 0x020aa35c..0x020aac48 (.text), 0x020e2990..0x020e29c0 (.data): one translation unit, ARM.
 //
-// PlayerCarList (playerCarList, created and deleted by src/unk_02091efc.cpp): a std::vector of pairs, each an object
+// PlayerCarList (playerCarList, created and deleted by src/core/in_game_mode.cpp): a std::vector of pairs, each an object
 // of overlay 2's class PlayerCar (0x2e4 bytes, made with new by PlayerCarList::createCar) and a word. The constructor
 // reserves room for 8. PlayerCarList::updateLods and PlayerCarList::update call 0x0210c2f4 on the entries whose index is
 // playerManager's localPlayerIndex or lastRecordingGhost; PlayerCarList::update then calls 0x0210c45c on every entry. The functions come in the
@@ -61,12 +61,12 @@ struct PlayerCarList {
 };
 
 // EVIDENCE: the one PlayerCarList. Was data_027e0ba8.
-// The one PlayerCarList (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// The one PlayerCarList (src/core/in_game_mode.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: each singleton pointer of
 // 0x027e0ba4..0x027e0c04 standing where its class's file stands in the link gives their order (by the
 // constructors' modules and addresses); one object holding several of 0x027e0ba4..0x027e0bb8 (their creator
-// src/unk_02091efc.cpp, or overlay 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part
-// src/unk_01fffa74.cpp, which uses all of them but 0bb0) would give it only by the size sort's chance order of
+// src/core/in_game_mode.cpp, or overlay 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part
+// src/race/update_race.cpp, which uses all of them but 0bb0) would give it only by the size sort's chance order of
 // equal-sized items. Each choice links to the same bytes; only the original's source or map would decide
 // (docs/2026-12-10_dtcm_notes.md).
 #include <nitro/dtcm_begin.h>

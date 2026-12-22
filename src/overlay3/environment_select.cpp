@@ -3,8 +3,8 @@
 // the inline functions of the base class and the derived classes' vf27/vf28 (ARM).
 //
 // The environment menu (title "RaceEnviromentSelectMenuTitle"): EnvironmentSelectScreen, an abstract class derived from
-// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h), and four classes derived from it, which 0x02042b70 creates
-// (src/unk_02042a10.cpp): RaceEnvironmentSelectScreen (index 0x60), PuzzleEnvironmentSelectScreen (0x61), PlatformEnvironmentSelectScreen (0x62) and
+// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h), and four classes derived from it, which 0x02042b70 creates
+// (src/core/state_machine_states.cpp): RaceEnvironmentSelectScreen (index 0x60), PuzzleEnvironmentSelectScreen (0x61), PlatformEnvironmentSelectScreen (0x62) and
 // EditorEnvironmentSelectScreen (99). They differ only in vf27 (where an environment's item leads) and vf28 (the screen to go
 // back to). Its vf25 makes three items ("EnvironmentStadiumButton", "EnvironmentDesertButton",
 // "EnvironmentRallyButton", environments 0..2); an environment the progression tables (progression, isEnvironmentLocked)
@@ -37,7 +37,7 @@ extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
-// the progression tables' (src/unk_020bc444.cpp)
+// the progression tables' (src/io/progression.cpp)
 void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 difficulty, s32 environment);
 
@@ -54,7 +54,7 @@ void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
 void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 

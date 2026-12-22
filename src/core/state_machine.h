@@ -1,6 +1,6 @@
-// StateMachine (src/unk_0204288c.cpp, src/unk_02042a10.cpp) keeps 0x99 objects derived from GameState in a
-// table, each at its index; BootState (src/unk_0204279c.cpp) is the one at index 0.
-// src/unk_020052cc.cpp calls setNextState on stateMachine. No instruction-mode pragmas: the including file
+// StateMachine (src/core/state_machine.cpp, src/core/state_machine_states.cpp) keeps 0x99 objects derived from GameState in a
+// table, each at its index; BootState (src/core/boot_state.cpp) is the one at index 0.
+// src/race/race_state.cpp calls setNextState on stateMachine. No instruction-mode pragmas: the including file
 // chooses.
 #ifndef UNK_02042AA4_H
 #define UNK_02042AA4_H
@@ -44,7 +44,7 @@ struct StateMachine {
     GameState* getState(int index);
     // EVIDENCE: addState: stores the state and its mask at its index. Was func_020429fc.
     void addState(GameState* obj);
-    // EVIDENCE: createStates: news the 108 state classes and adds each (src/unk_02042a10.cpp). Was func_02042b70.
+    // EVIDENCE: createStates: news the 108 state classes and adds each (src/core/state_machine_states.cpp). Was func_02042b70.
     void createStates();
 
     std::vector<u32> stateMasks;     // per index: the state's mask. EVIDENCE: stateMasks. Was unk_04.

@@ -3,7 +3,7 @@
 // the inline functions of the base class and the derived classes' vf10/vf27/vf28 (ARM).
 //
 // The records screens: ChallengeSelectScreen, an abstract class derived from FrontEndMenuScreen
-// (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp):
+// (src/overlay3/front_end_menu_item.h), and three classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp):
 // RaceChallengeSelectScreen (index 100, race: the top background by the environment), PuzzleChallengeSelectScreen (0x65, puzzle)
 // and PlatformChallengeSelectScreen (0x66, platform). Its vf25 makes an item per challenge of the menu state's mode,
 // difficulty and environment (5, 3 for puzzle and platform, the saved tracks for difficulty 6), named
@@ -48,17 +48,17 @@ MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void copyString(char* dst, const char* src);
 
-// the progression tables' (src/unk_020bc444.cpp)
+// the progression tables' (src/io/progression.cpp)
 void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, s32 mode, s32 difficulty, s32 challenge);
 void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge);
 
-// the names of the environments, difficulties and ghosts (src/unk_02093890.cpp)
+// the names of the environments, difficulties and ghosts (src/race/race_setup.cpp)
 const char* getEnvironmentShortNameOf(s32 environment);
 const char* raceSetupGetDifficultyNameOf(RaceSetup* self, s32 difficulty);
 const char* raceSetupGetMedalName(RaceSetup* self, s32 medal);
@@ -85,11 +85,11 @@ void messageScreenShowText(u8 showText);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
 void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 
-// this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
-// src/unk_ov003_0210c80c.cpp, call them)
+// this file's, with C names (the hot seat challenge screen, src/overlay3/multiplayer_challenge_select.cpp, and the statistics pages,
+// src/overlay3/statistics_pages.cpp, call them)
 s32 getChallengeCount(s32 mode, s32 diff);
 void getChallengeName(char* buf, int size, s32 mode, s32 diff, int challenge, s32 env);
 }

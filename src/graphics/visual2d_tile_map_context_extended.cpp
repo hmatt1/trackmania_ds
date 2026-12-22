@@ -1,7 +1,7 @@
 // 0x020912f8..0x02091904 (.text), 0x020d400c (.init), 0x020db650 (.ctor), 0x020e1300..0x020e1334 (.data),
 // 0x020ffc0c..0x020ffc44 (.bss): one translation unit, Thumb.
 //
-// Visual2dTileMapContextExtended (src/unk_020918c4.h), the bitmap BG of each screen, and its pool extendedMapContextPool
+// Visual2dTileMapContextExtended (src/graphics/visual2d_tile_map_context_extended.h), the bitmap BG of each screen, and its pool extendedMapContextPool
 // ("dsVisual2dTileMapContextExtended"). The functions come in the reverse of their order here.
 #include <nitro.h>
 
@@ -20,18 +20,18 @@ struct NNSG2dPaletteData {
     void* pRawData;
 };
 
-// EVIDENCE: a view of SpritePalette (paletteData at 0x14, as src/unk_02081fd0.cpp's). Was Unk_020918c4_Pal.
+// EVIDENCE: a view of SpritePalette (paletteData at 0x14, as src/graphics/visual2d_sprite_context_fast.cpp's). Was Unk_020918c4_Pal.
 struct SpritePaletteView {
     u8 unk_00[0x14];
     NNSG2dPaletteData* nnsPaletteData;  // EVIDENCE: the sprite's palette data (read as sprite->palette->nnsPaletteData, used for pRawData/szByte). Was unk_14.
 };
-// REVISIT: a view of the sprite context Visual2dSpriteContextFast (src/unk_02081fd0.cpp), the parts
+// REVISIT: a view of the sprite context Visual2dSpriteContextFast (src/graphics/visual2d_sprite_context_fast.cpp), the parts
 // read here; getCell and getCellChars are its member functions there.
 struct Visual2dSpriteContextFast {
     NNSG2dCellData* getCell();
     void getCellChars(u8** chr, u32* size);
     u8 unk_00[0x20];
-    SpritePaletteView* palette;  // See src/unk_02081fd0.cpp. Was unk_20.
+    SpritePaletteView* palette;  // See src/graphics/visual2d_sprite_context_fast.cpp. Was unk_20.
 };
 typedef Visual2dSpriteContextFast SpriteContextFast;
 

@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210abf0..0x0210afb4 (.text), 0x02123fd8..0x02124100 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The credits: CreditsScreen (index 0x53), derived from ScrollingTextScreen (src/unk_ov003_0210c048.h), a screen
+// The credits: CreditsScreen (index 0x53), derived from ScrollingTextScreen (src/overlay3/scrolling_text_base.h), a screen
 // of texts that scroll up. vf15 makes the texts from the script "config/credits" (its table "credits": per line a
 // text, whether it is a text number, and the font); an empty line is a gap. vf25 (the end) fades the screens out
 // and vf4 then goes back to vf17's state (5).

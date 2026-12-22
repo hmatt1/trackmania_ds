@@ -1,6 +1,6 @@
 // 0x02053a68..0x02053d2c (.text), 0x020dd9a8..0x020dd9d4 (.data): one translation unit, Thumb.
 //
-// LuaScript's functions (src/unk_02060598.h): a lua_State with the base, table and math libraries, and a
+// LuaScript's functions (src/lua/lua_script.h): a lua_State with the base, table and math libraries, and a
 // list of objects deleted when it closes. The object's functions come in the reverse of their order here, then the
 // copies of std::list's functions; its .data is the vtable and the string "Memory allocation failure", a
 // function-local static of the list's allocator::allocate (its copy of the MSL code that reports a failed new).

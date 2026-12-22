@@ -1,9 +1,9 @@
-// Visual2dTileMapContext (src/unk_0207eacc.cpp): the 2D map context of a layer element of type 3 (0xe0 bytes from the pool
+// Visual2dTileMapContext (src/graphics/visual2d_tile_map_context.cpp): the 2D map context of a layer element of type 3 (0xe0 bytes from the pool
 // mapContextPool, named "dsVisual2dTileMapContext"). It holds the element's screen, characters and palette (the
 // tables MapScreenTable, MapCharTable, MapPaletteTable), keeps a copy of the BG screen (placed) whose characters it
 // places in a character area (charArea), and copies it to VRAM once a frame (flushTileMap, from the graphics
-// manager's end of frame). Needs src/unk_02046e5c.h's table templates, src/unk_0207179c.h, src/unk_02071cc4.h and
-// src/unk_020711d4.h.
+// manager's end of frame). Needs src/graphics/graphics_manager.h's table templates, src/resources/map_screen.h, src/resources/map_characters.h and
+// src/resources/map_palette.h.
 #ifndef UNK_02080778_H
 #define UNK_02080778_H
 
@@ -38,7 +38,7 @@ struct MapPoint {
     MapPoint(const MapPoint& other) : x(other.x), y(other.y) {}
 };
 
-// EVIDENCE: the class of the pool mapContextPool, named "dsVisual2dTileMapContext" (src/unk_0207eacc.cpp); the
+// EVIDENCE: the class of the pool mapContextPool, named "dsVisual2dTileMapContext" (src/graphics/visual2d_tile_map_context.cpp); the
 //   frame code makes it for a Visual2dMap that is not affine (as Visual2dTileMapContextAffine for one that is).
 //   Was Unk_02080778.
 struct Visual2dTileMapContext : VisualContext {

@@ -1,7 +1,7 @@
 // 0x020b0cb0..0x020b1070 (.text), 0x020e2e8c..0x020e2ec0 (.data): one translation unit, ARM.
 //
-// QuickRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x59), on RaceState
-// (src/unk_020052cc.cpp). enter takes states 47, 35 and 88; update watches raceTrack's replayMode (1 or 2) and
+// QuickRace, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x59), on RaceState
+// (src/race/race_state.cpp). enter takes states 47, 35 and 88; update watches raceTrack's replayMode (1 or 2) and
 // counts unk_10 down from 100 before going to state 47. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -17,17 +17,17 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+// RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 // Overlay 2's object at raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
 };
 
-// src/unk_0209d598.cpp.
+// src/race/recording_manager.cpp.
 struct RecordingManager {
     void startRecordingIn(int buffer, int size);
 };
@@ -48,7 +48,7 @@ void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 
 // ---- the unit ----
 
-// EVIDENCE: state 0x59, the race of the quick race: StartRaceState (src/unk_ov003_02112aa8.cpp) shuffles the
+// EVIDENCE: state 0x59, the race of the quick race: StartRaceState (src/overlay3/race_starter.cpp) shuffles the
 //   tracks for race mode 3 and does switchMode(1, 0x59, 1), QuickRaceDoneScreen's "YesButtonText" and the
 //   result screen's "RetryButton" lead to 0x59, and its end goes to 47 (0x2f, QuickRaceResultScreen).
 //   Was Unk_020b104c.

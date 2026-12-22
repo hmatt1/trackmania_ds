@@ -2,7 +2,7 @@
 // (.ctor), 0x020db3f0..0x020db3fc (.rodata), 0x020e06d0..0x020e0724 (.data), 0x020fc118..0x020fc150 (.bss): one
 // translation unit, Thumb, then ARM from the ITCM part on (the static initializer and the template copies are ARM).
 //
-// ParticleContext (src/unk_020774f0.h) and the particles' drawing (drawVisualParticles, which the ITCM frame code calls
+// ParticleContext (src/graphics/particle_context.h) and the particles' drawing (drawVisualParticles, which the ITCM frame code calls
 // with the VisualParticles to draw). The object's functions come in the reverse of their order here.
 #include <nitro.h>
 
@@ -179,7 +179,7 @@ extern "C" BOOL particleContextBindTexture(ParticleContext* self, BOOL trns) {
 }
 
 // The particle quads' vector.
-// REVISIT: not the game's vector (FxVec3, src/unk_020567e0.h): this class's + and - are members, and as free
+// REVISIT: not the game's vector (FxVec3, src/collision/fx_vec3.h): this class's + and - are members, and as free
 // functions (on it or on VecFx32, as FxVec3 has them) the quad corners' code below changes (2026-12-17); its
 // FX_MUL scale and the copies build the same as FxVec3's. Whether the original had such a class is not known.
 struct PVec : VecFx32 {
@@ -191,7 +191,7 @@ struct PVec : VecFx32 {
 };
 static inline PVec operator*(const VecFx32& a, fx32 s) { return PVec(FX_MUL(a.x, s), FX_MUL(a.y, s), FX_MUL(a.z, s)); }
 
-// EVIDENCE: the frame code (src/unk_02046e5c.cpp) calls it with the VisualParticles (layer elements of type 4) to
+// EVIDENCE: the frame code (src/graphics/graphics_manager.cpp) calls it with the VisualParticles (layer elements of type 4) to
 //   draw: for each, the system's particles as camera-facing quads, then its own draw. Was func_01ffb7c0.
 extern "C" void drawVisualParticles(u32 frame, MtxFx43* cameraMatrix, std::vector<u32>* particles) {
     VecFx32 scale = {FX32_ONE, FX32_ONE, FX32_ONE};

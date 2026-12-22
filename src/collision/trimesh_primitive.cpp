@@ -1,19 +1,19 @@
 // 0x0206daa8..0x0206fe2c (.text), 0x020d38bc..0x020d3a9c (.init), 0x020dfbdc..0x020dfd5c (.data), 0x020fbdec..0x020fbee8
 // (.bss): one translation unit, ARM (its header-defined inline copies Thumb).
 //
-// TrimeshPrimitive, the shape of type 2 (src/unk_0205d438.h's TrimeshShape over a collision mesh of the 12th table,
-// src/unk_020df9c0.h): made in its pool by src/unk_0205e334.cpp's createTrimesh/createTrimeshWithGrid, it tests a
+// TrimeshPrimitive, the shape of type 2 (src/collision/collision_shape.h's TrimeshShape over a collision mesh of the 12th table,
+// src/collision/collision_mesh.h): made in its pool by src/collision/collision_world.cpp's createTrimesh/createTrimeshWithGrid, it tests a
 // segment against the mesh's triangles near it (intersectSegment), passes the matrix calls on to the mesh and draws the
 // triangles near a point (drawDebug). Its intersectQueuedSegments is ITCM code (0x01ff9d5c, another part of this
 // object). The object also defines the four shapes' pools and the triangle list the queries fill (candidateTriangles).
-// Names are placeholders except where an EVIDENCE comment gives the reason for one (see also src/unk_0205e334.h).
+// Names are placeholders except where an EVIDENCE comment gives the reason for one (see also src/collision/collision_world.h).
 #include <nitro.h>
 #include <string.h>
 
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "graphics_manager.h"
-// The 12th table, CollisionMeshTable (src/unk_0205e334.h; its other functions are in the objects at 0x0205e334 and
-// 0x02069814). TrimeshPrimitive's base (src/unk_0205d438.h) before the collision world's header: read after it, the copies of NameId's
+// The 12th table, CollisionMeshTable (src/collision/collision_world.h; its other functions are in the objects at 0x0205e334 and
+// 0x02069814). TrimeshPrimitive's base (src/collision/collision_shape.h) before the collision world's header: read after it, the copies of NameId's
 // release come in another order.
 #include "collision_shape.h"
 #include "collision_world.h"
@@ -36,13 +36,13 @@ inline RefPtr<CollisionShape>& setShapeMaterialProperties(RefPtr<CollisionShape>
 
 // A material's entry added to a shape's list. Inlined into the constructor, its four calls stay calls (a body is
 // inlined all or nothing for its calls).
-// REVISIT: the helper is a guess: the original may have had it as a member of CollisionShape in src/unk_0205d438.h.
+// REVISIT: the helper is a guess: the original may have had it as a member of CollisionShape in src/collision/collision_shape.h.
 // ShapeMaterial's counted pointer is a material's value table (MaterialProperties), not a shape.
 // The table is passed as the material's counted pointer, converted by its operator T*() at the call: with the pointer
 // read into a local first (or the parameter a shape pointer), the material's address and the table's pointer take
 // each other's registers (r7/r8).
 // REVISIT: the parameter as MaterialProperties* and the cast in the body follow the entry's guessed counted-pointer type
-// (src/unk_0205d438.h): with the entry's pointer as RefPtr<MaterialProperties> the cast would go.
+// (src/collision/collision_shape.h): with the entry's pointer as RefPtr<MaterialProperties> the cast would go.
 static inline void addShapeMaterial(CollisionShape* self, const CameraNameId& id, MaterialProperties* properties) {
     u32 n = shapeMaterialsSize(self->materials);
     shapeMaterialsResize(self->materials, n + 1);

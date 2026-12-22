@@ -1,4 +1,4 @@
-// 0x020052c8..0x020052cc: an object of its own, linked before src/unk_020052cc.cpp (whose functions all come after
+// 0x020052c8..0x020052cc: an object of its own, linked before src/race/race_state.cpp (whose functions all come after
 // its vtable's inline copies). ARM code.
 #include <nitro/code32.h>
 

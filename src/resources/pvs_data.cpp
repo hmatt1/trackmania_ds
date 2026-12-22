@@ -23,8 +23,8 @@
 extern "C" XmlReader* xmlReader;
 extern "C" GraphicsManager* graphicsManagerObject;
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h) and the base's slots, as in src/unk_02055e14.cpp
-// (vf0 is src/unk_02054d08.cpp's explicit specialization for this tag).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h) and the base's slots, as in src/resources/animation.cpp
+// (vf0 is src/resources/model_resource.cpp's explicit specialization for this tag).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
@@ -65,7 +65,7 @@ RefPtr<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& n
 }
 
 // The volume's six faces: each through three corners, Translate plus or minus Dir, Up and Lateral, one of them halved.
-// The corners are the game's vector (FxVec3): its + and - on VecFx32 (src/unk_020567e0.h), built by the constructor
+// The corners are the game's vector (FxVec3): its + and - on VecFx32 (src/collision/fx_vec3.h), built by the constructor
 // (arguments evaluated z, y, x), give the order of operations here (this file had its own class, PvsVector).
 // REVISIT: the rows read through a cast in a macro: an inline accessor (or references to the rows) gives other code
 // (the rows' addresses kept in registers, other stack slots). What the original read the rows with is not known.

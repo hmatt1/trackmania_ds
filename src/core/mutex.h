@@ -1,4 +1,4 @@
-// Mutex: a mutex (src/unk_0207a8c4.cpp, 0x0207a8c4..0x0207a904). The OSMutex is set up on the first lock
+// Mutex: a mutex (src/core/mutex.cpp, 0x0207a8c4..0x0207a904). The OSMutex is set up on the first lock
 // (initialized tells whether it is); unlocking one that was never locked does nothing.
 #ifndef UNK_0207A8FC_H
 #define UNK_0207A8FC_H

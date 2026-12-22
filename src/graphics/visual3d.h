@@ -1,5 +1,5 @@
 // Visual3d: the layer elements of type 1 (0x90 bytes, from the pool visual3dPool, which its file names
-// "elVisual3d" and makes room for 0x136 of). src/unk_020559dc.cpp has its functions; the ITCM frame code draws it
+// "elVisual3d" and makes room for 0x136 of). src/graphics/visual3d.cpp has its functions; the ITCM frame code draws it
 // through context (a Visual3dContext it makes for modelName) and walks next.
 #ifndef UNK_020559DC_H
 #define UNK_020559DC_H
@@ -13,13 +13,13 @@
 
 extern "C" ObjectPool visual3dPool;
 
-// EVIDENCE: the class's pool is named "elVisual3d" (visual3dPool, src/unk_020559dc.cpp); the prefix dropped as
+// EVIDENCE: the class's pool is named "elVisual3d" (visual3dPool, src/graphics/visual3d.cpp); the prefix dropped as
 //   for Visual2dSprite. Was elVisual3d.
 // The game's sbc_tm.c (src/vendor/nns_g3d/src) reads matrix, scaleX..Z (as one VecFx32 scale) and swapCulling
 //   through its own view, TMVisual3d, with the same names.
 //   Its partial views, replaced by it (V3): Was Unk_ov002_0212e598_94.
 struct Visual3d : Visual {
-    RefPtr<Visual> next;  // EVIDENCE: getNext returns it; drawFrame draws the chain from a type-1 element on, stopping when one is culled (src/unk_02046e5c.cpp). Was unk_14.
+    RefPtr<Visual> next;  // EVIDENCE: getNext returns it; drawFrame draws the chain from a type-1 element on, stopping when one is culled (src/graphics/graphics_manager.cpp). Was unk_14.
     // EVIDENCE: its VisualShader (lamp alphas +4, "matt" paint model +0x1c, palette variant +0x20, palette VRAM +0x24,
     //   loadModelSlot / drawVisual3dContext); PlayerCar and trackSceneSetStartModel give it one. Was unk_18.
     RefPtr<Visual> shader;

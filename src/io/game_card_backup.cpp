@@ -1,7 +1,7 @@
 // 0x0205cc9c..0x0205d1ac (.text), 0x020de6c8..0x020de760 (.data), 0x020f5730 (.bss, cardBackupObject): one
 // translation unit, Thumb.
 //
-// The object behind cardBackup, which the save tables (src/unk_02042600.h) read and write through: the backup
+// The object behind cardBackup, which the save tables (src/io/save_tables.h) read and write through: the backup
 // memory of the card. CardBackup owns a device object made by identify for one of five backup types
 // (EEPROM 4/64/512 kbit, flash 2 Mbit, FRAM 256 kbit) and reads, writes and sizes the backup while holding the
 // card's backup lock. Its interface CardBackupBase has the five slots pure; BackupHolder under it keeps
@@ -130,13 +130,13 @@ struct CardBackup : CardBackupBase {
     virtual u32 read(u32 src, void* dst, u32 len);
     virtual BOOL write(u32 dst, const void* src, u32 len);
     virtual void setBusy(u8 busy_);
-    virtual u8 isBusy();  // src/unk_020437a0.cpp
+    virtual u8 isBusy();  // src/core/startup_globals.cpp
     // EVIDENCE: makes the device for type 0..4 and CARD_IdentifyBackup(EEPROM 4/64/512 kbit, FLASH 2 Mbit, FRAM
     //   256 kbit); NitroMain calls it with 2. Was func_0205cdd0.
     void identify(u32 type);
 };
 
-// Made on first use by NitroMain (src/unk_02003000.cpp).
+// Made on first use by NitroMain (src/core/nitro_main.cpp).
 // EVIDENCE: NitroMain's getCardBackup() makes the CardBackup here and calls identify(2) on it. Was data_020f5730.
 CardBackup* cardBackupObject;
 

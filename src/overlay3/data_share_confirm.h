@@ -1,6 +1,6 @@
 // DataShareConfirmScreen: overlay 3's data share confirmation (0x1f0 bytes), one of the classes 0x02042b70 creates
-// (src/unk_02042a10.cpp, its index 0x49), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h). Its object is
-// 0x0210c258..0x0210c44c (src/unk_ov003_0210c258.cpp); the share host menu (src/unk_ov003_0210c0b0.cpp) calls
+// (src/core/state_machine_states.cpp, its index 0x49), derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h). Its object is
+// 0x0210c258..0x0210c44c (src/overlay3/data_share_confirm.cpp); the share host menu (src/overlay3/share_host_menu.cpp) calls
 // setTrack to give it the track to send. The class is read in ARM mode (its inline functions are ARM
 // copies).
 // Names are placeholders except where the code shows what a thing is.

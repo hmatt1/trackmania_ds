@@ -4,7 +4,7 @@ Two objects. `windows/unit_bounds.py` cuts after every one of the 13 Thumb funct
 data decides: the string pool 0x020e519c..0x020e52cc lies before the class's VTT (0x020e52cc), and an object's pool
 comes after its vtables, so the pool is an earlier object's than the class's.
 
-## Object 0x020d1bdc..0x020d1ff8 (src/unk_020d1bdc.cpp, linked)
+## Object 0x020d1bdc..0x020d1ff8 (src/menus/front_end_menu_item_vector_copies.cpp, linked)
 
 `.text` 0x020d1bdc..0x020d1ff8 (Thumb), `.data` 0x020e5180..0x020e52cc.
 
@@ -42,7 +42,7 @@ What the data shows:
   0x18, a byte at 0x1c, ten bytes from 0x1d in a loop, words at 0x28 to 0x38. A plain struct is copied as a block
   and takes MSL's other vector code (`sub_push_back(..., int2type<1>)`, a 0x1c0-byte `append_realloc`), so the class
   has a copy constructor or a member with one. Two 0x10-byte sub-structs are wrong (the array would start at 0x20).
-  The size and the word at 0x10 fit `Unk_ov003_0211fbb0_Item` (src/unk_ov003_0211fbb0.h); overlay 3's callers were
+  The size and the word at 0x10 fit `Unk_ov003_0211fbb0_Item` (src/overlay3/front_end_menu_item.h); overlay 3's callers were
   not read, so the unit has a type of its own.
 - 0x020e5180 is the allocator's "Memory allocation failure" (`_ZZNSt9allocatorI12Unk_020d1c4cE8allocateEmPKvEs`,
   `multidef`), then the pool from 0x020e519c.
@@ -58,15 +58,15 @@ Stand-ins (`// REVISIT:` in the file):
 Not verified: which class the element is; what the dropped functions were (a screen of the track editor by its
 strings); that the original used `std::string::reserve` and a tree where the stand-in names the messages.
 
-## Object 0x020d1ff8..0x020d2f14: the particle system Unk_0209d25c_128 (linked 2026-12-09, src/unk_020d1ff8.cpp)
+## Object 0x020d1ff8..0x020d2f14: the particle system Unk_0209d25c_128 (linked 2026-12-09, src/editor/editor_grid_overlay.cpp)
 
 `.text` 0x020d1ff8..0x020d2f14 (ARM), `.data` 0x020e52cc..0x020e5354: the VTT (0x020e52cc, four words), the vtable
 (0x020e52dc: the virtual base's offset 0x30, two zero words, seven slots, the virtual base's part with the two
 thunks) and the construction vtable of `Unk_02077374_Sys` with its virtual base at 0x30 (0x020e5318). No strings.
 
-`Unk_0209d25c_128` derives from `Unk_02077374_Sys` (src/unk_02077390.h). `Unk_0209d25c` (src/unk_020986dc.cpp)
+`Unk_0209d25c_128` derives from `Unk_02077374_Sys` (src/graphics/visual_particle.h). `Unk_0209d25c` (src/editor/track_editor.cpp)
 creates it with itself as the argument, keeps it in `unk_128`, sets `unk_18` and writes `unk_1C`. The class is in
-src/unk_020d1ff8.h, which src/unk_020986dc.cpp now includes in place of its own opaque declaration.
+src/editor/editor_grid_overlay.h, which src/editor/track_editor.cpp now includes in place of its own opaque declaration.
 
 | Address | Function | State | Ghidra |
 |---|---|---|---|
@@ -106,7 +106,7 @@ What the code shows:
 Stand-ins (`// REVISIT:` in the file):
 
 - `Unk_020d1ff8_Owner` and `Unk_020d1ff8_Piece`: local views of `Unk_0209d25c` and `Unk_0210a098`, read through
-  casts; the real classes are inside src/unk_020986dc.cpp, not in a header. `Unk_02126f2c_Info` is declared again.
+  casts; the real classes are inside src/editor/track_editor.cpp, not in a header. `Unk_02126f2c_Info` is declared again.
 - `UNK_020D1FF8_MTX`: the matrix code as a macro expanded in both functions (as an inline function the 64-bit
   multiply's narrowing stays a call), with one `fx64` temporary reused for the three scales.
 - `Unk_020d1ff8_grid()`: an inline function returning `data_ov002_0212e674`, for the register in `func_020d290c`.

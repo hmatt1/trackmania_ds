@@ -4,7 +4,7 @@
 // BuildName (buildName, which NitroMain creates with new): it reads the file "raw:buildname.bin" into a
 // string of its own (getName gives it), or keeps "BUILDNAME INVALID" when the file cannot be opened. Its two bases:
 // the first sets buildName to the object and clears it in its destructor; the second has a byte unk_04
-// (src/unk_0203df5c.cpp clears it). The bases' vtables are 0x020e0f4c and 0x020e0f38.
+// (src/core/application.cpp clears it). The bases' vtables are 0x020e0f4c and 0x020e0f38.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 #include <string.h>
@@ -18,7 +18,7 @@ extern char* invalidBuildName;
 }
 
 struct BuildName;
-extern "C" BuildName* buildName;  // defined in src/unk_0203df5c.cpp
+extern "C" BuildName* buildName;  // defined in src/core/application.cpp
 
 // The first base. REVISIT: a class template only for the order of its destructor copies (after the derived class's, D0 before
 // D1, as the ROM has them); what its parameter was is not known.
@@ -45,7 +45,7 @@ struct BuildName : BuildNameBase {
     virtual char* getName();
 };
 
-// EVIDENCE: the one BuildName, made by NitroMain (src/unk_02003000.cpp, `new BuildName()`). Was data_020ff964.
+// EVIDENCE: the one BuildName, made by NitroMain (src/core/nitro_main.cpp, `new BuildName()`). Was data_020ff964.
 BuildName* buildNameObject;
 
 // EVIDENCE: "BUILDNAME INVALID": BuildName's constructor copies it when "raw:buildname.bin" cannot be opened. Was

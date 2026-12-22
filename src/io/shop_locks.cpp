@@ -1,6 +1,6 @@
 // 0x020c59f8..0x020c5d20 (.text), 0x020e40e4..0x020e4104 (.data): one translation unit, all ARM code.
 //
-// ShopLocks, one of the objects of the save tables (src/unk_02042600.h; SaveTables's constructor makes three):
+// ShopLocks, one of the objects of the save tables (src/io/save_tables.h; SaveTables's constructor makes three):
 // three tables of flags (3 x 64, 48 and 49 bytes). vf2 sets them all, vf3 reads them one bit each, vf4 writes them
 // so, vf5 gives 12; the setters mark the object changed (unk_04). The functions come in the reverse of their order
 // here, after the copies of the destructor the vtable needs.

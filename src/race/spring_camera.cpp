@@ -1,6 +1,6 @@
 // 0x02098040..0x02098398 (.text), 0x020e1b30..0x020e1b6c (.data): one translation unit, ARM.
 //
-// SpringCamera, a camera (src/unk_02097eb0.h) that follows a point on a spring: 450 per unit of distance, 20 of
+// SpringCamera, a camera (src/race/camera_controller.h) that follows a point on a spring: 450 per unit of distance, 20 of
 // damping, the speed in velocity and the place in lookAt. Its constructor is inline: CameraManager's constructor
 // (0x0211df14, overlay 2) has it, the only code but the destructors that stores the vtable. The functions come in the
 // reverse of their order here, after the destructors.
@@ -17,7 +17,7 @@ extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* targe
 
 #include <nitro/code32.h>
 
-// FxVec3 (src/unk_020567e0.h). Its user copy constructor is what gives update the ROM's code: the copy of the speed is
+// FxVec3 (src/collision/fx_vec3.h). Its user copy constructor is what gives update the ROM's code: the copy of the speed is
 // read first and kept as three 64-bit values on the stack.
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"

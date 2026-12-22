@@ -1,6 +1,6 @@
 // 0x020d0da0..0x020d1bdc (.text): one translation unit, all ARM code.
 //
-// SavedTracks (src/unk_02042600.h, savedTracks): 60 records (TrackInfo) and two save buffers. The slot table at
+// SavedTracks (src/io/save_tables.h, savedTracks): 60 records (TrackInfo) and two save buffers. The slot table at
 // saveTables->tables[9] (SavedTrackSlots) gives a record's index and a buffer's size. The functions come in the
 // reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -23,10 +23,10 @@ u32 savedTrackSlotsCount(SaveTable* self);
 
 // ---- the unit ----
 
-// EVIDENCE: savedTracks: the one SavedTracks (made by SaveTables' constructor, src/unk_02041e40.cpp). Was
+// EVIDENCE: savedTracks: the one SavedTracks (made by SaveTables' constructor, src/io/save_tables_load.cpp). Was
 //   data_020ffdc8.
-// The one SavedTracks, made on first use by src/unk_02041e40.cpp (.bss 0x020ffdc8..0x020ffdcc). Defined here, with
-// the class's own functions; the link order of .bss allows any unit from src/unk_020cdb94.cpp to src/unk_020d2f14.cpp.
+// The one SavedTracks, made on first use by src/io/save_tables_load.cpp (.bss 0x020ffdc8..0x020ffdcc). Defined here, with
+// the class's own functions; the link order of .bss allows any unit from src/hud/countdown_display.cpp to src/menus/share_name_entry_screen.cpp.
 SavedTracks* savedTracks;
 
 // REVISIT: the ROM inlines none of the unit's functions into another (only the inline readBits and readBit); auto_inline off is a

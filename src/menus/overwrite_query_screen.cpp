@@ -2,8 +2,8 @@
 // one translation unit, Thumb code except for the
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h).
 //
-// OverwriteQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x77), derived from
-// MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("CustomDataDeleteButton", "CustomDataOverwriteButton");
+// OverwriteQueryScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x77), derived from
+// MenuScreen (src/menus/menu_screen.h). Its vf15 adds two items ("CustomDataDeleteButton", "CustomDataOverwriteButton");
 // its vf26 adds the title "CustomDataOverwriteTitle", the texts OverwriteQueryScreen::makeBlockTexts makes ("CustomDataBlocks" with the count
 // overlay 2 keeps, "CustomDataAvailableBlocks" with freeSlotCount's count) and, once OverwriteQueryScreen::setEntry has set it up, the
 // texts of one saved entry (its "CustomDataBlocks", "CustomDataLastUpdate" with the date and time, and its
@@ -25,7 +25,7 @@ struct UiSpriteTable;
 // Overlay 2's: a count at 0x2170 (taken as a u16).
 struct EditorGrid {
     u8 unk_0000[0x2170];
-    u32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
+    u32 pieceCount;  // See src/overlay2/ov002_collision_world_base.cpp. Was unk_2170.
 };
 // Overlay 2's: a name at 0x18.
 // EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_cd1b0.
@@ -41,7 +41,7 @@ extern RaceTrackView* raceTrack;
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void yesNoQuerySetTitle(const char* text);
 void yesNoQueryShowTitle(int showTitle);
@@ -117,7 +117,7 @@ struct OverwriteQueryScreen : MenuScreen {
 
 #include <nitro/codereset.h>
 
-// A text by its name (textTable's), as src/unk_02090c14.cpp's makeTextByName reads it.
+// A text by its name (textTable's), as src/menus/ui_factory.cpp's makeTextByName reads it.
 // Was func_020cdb4c_text: OverwriteQueryScreen::OverwriteQueryScreen's text-by-name helper (textTableGetText).
 inline const char* OverwriteQueryScreen_text(const char* name) {
     TextTable* textTable_ = textTable;

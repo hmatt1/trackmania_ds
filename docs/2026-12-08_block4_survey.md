@@ -9,7 +9,7 @@ All of it looks like game code.
 
 - **No matcher names.** The auto matcher ran with every library the project has (NitroSDK, NitroSystem, MSL,
   the CodeWarrior runtime, Lua, zlib, dlmalloc) and named nothing here. The only names are the 48 constructors
-  `_ZN<n>Unk_<address>C1Ev` that `0x02042b70` (`src/unk_02042a10.cpp`) calls, given by hand.
+  `_ZN<n>Unk_<address>C1Ev` that `0x02042b70` (`src/core/state_machine_states.cpp`) calls, given by hand.
 - **No library strings.** The ARM9 binary has no `DWC`, `WCM`, `SOC_`, `WM_`, `NitroWiFi`, `SSL` or crypto
   strings, so there is no Wi-Fi library to find. (`MB_` occurs only in MSL/SDK data below `0x020e0000`.)
 - **Strings the code loads** are the game's: `"graphics/tracks/%s/..."`, `"scenes/%s/%s/%d.dcsc"`, `".hzc"`,
@@ -19,7 +19,7 @@ So nothing in block 4 is linked the vendor way; it is decompiled object by objec
 
 ## Shape
 
-- **State classes.** 48 of the classes `0x02042b70` creates (declared in `src/unk_02042aa4.h`, base
+- **State classes.** 48 of the classes `0x02042b70` creates (declared in `src/core/state_machine.h`, base
   `Unk_02042750`) have their constructor in this range. Each such object typically ends with its class's
   constructor, and its `.data` starts with the class's vtable. The constructor's address marks the end of
   the object's own functions (`windows/unit_bounds.py` puts a `====` line after most of them).
@@ -65,7 +65,7 @@ Thumb functions, "largest" the biggest function.
 | `0x020b1070`..`0x020b3a74` | `0x2a04` | 24/30 | `0x810` (`0x020b31e4`) | `0x020db504`..`0x020e2fac` | `Unk_020b39f4` C1 | `"HUD/cell/HUD_UI_palette"`, `"HUD/cell/HUD_Small"`, `"TargetText"` |
 | `0x020b3a74`..`0x020b536c` | `0x18f8` | 28/11 | `0x34c` | `0x020e2fb4`..`0x020e3020` | `Unk_020b5344` C1 | |
 | `0x020b536c`..`0x020b8b00` | `0x3794` | 30/17 | `0xacc` (`0x020b6408`) | `0x020e3024`..`0x020e30f0` | `Unk_020b8ad0` C1 | `"HotSeatPlayer"`, `"HUD/Cell/updownsprites"` |
-| `0x020b8b00`..`0x020bba1c` | `0x2f1c` | 19/32 | `0x928` (`Unk_020bb914::vf25`) | `0x020db554`..`0x020e3224` | `Unk_020bb9d0` C1 | the base `Unk_020bb914` (`src/unk_020bb914.h`) is here; `"hud/screen/pausebottomsc"`, `"FE/Cell/FrontEnd"` |
+| `0x020b8b00`..`0x020bba1c` | `0x2f1c` | 19/32 | `0x928` (`Unk_020bb914::vf25`) | `0x020db554`..`0x020e3224` | `Unk_020bb9d0` C1 | the base `Unk_020bb914` (`src/menus/menu_screen.h`) is here; `"hud/screen/pausebottomsc"`, `"FE/Cell/FrontEnd"` |
 | `0x020bba1c`..`0x020bd5f8` | `0x1bdc` | 0/47 | `0x270` | `0x020db574`..`0x020e33bc` | `Unk_020ffd2c` C1 | `"config/SkinShop"`, `"config/TrackShop"` |
 | `0x020bd5f8`..`0x020bdbf0` | `0x5f8` | 19/0 | `0x20c` | `0x020e33f8`..`0x020e34de` | `Unk_020bdba4` C1 | `"Editor/Screen/help_all"`, `"YesButtonText"`; vtable `0x020e33f8` |
 | `0x020bdbf0`..`0x020c2230` | `0x4640` | 8/87 | `0x5e4` | `0x020db5ac`..`0x020e3c23` | `Unk_020be9b8`, `Unk_020bef3c`, `Unk_020bf250`, `Unk_020bf4a0`, `Unk_020bf780`, `Unk_020bf804`, `Unk_020bfb78`, `Unk_020bfee4`, `Unk_020c2218` C1 | the race result screens (`"NetClientResult"`, `"HotSeatWinner"`, `"NextRaceButton"`, ...). Eight vtables of `0x78` bytes (`0x020e3508`..`0x020e38c8`, `Unk_020bb914`'s 28 slots) and their base's at `0x020e38c8`, then one string pool (`0x020e39c5`..) that the code of all of them loads: one translation unit, about 95 functions |
@@ -91,15 +91,15 @@ Functions still copied from the ROM (not in a complete unit), from `symbols.txt`
 | `0x020c70c0`..`0x020caeec` | pause screen and the Thumb run after it | 68 (21/47) | `0x3e12` | `0x020c9018` `0xaa0`, `0x020c84fc` `0xa10` | `Unk_020ca698`, `Unk_020cabfc`, `Unk_020caecc` |
 
 The vehicle settings are the most tractable: Thumb, one big function, the rest mostly `std::map`/`vector` template code
-and Lua reads like the track list's (`src/unk_02093890.cpp`).
+and Lua reads like the track list's (`src/race/race_setup.cpp`).
 
-Done 2026-12-09: `0x020a863c`..`0x020aa35c` is `src/unk_020a863c.cpp`, linked (`docs/2026-12-09_object_020a863c_notes.md`).
-`Unk_027e0ba8` (`0x020aa35c`..`0x020aac48`, 14 functions with its `std::vector` copies) is linked: `src/unk_020aa35c.cpp`, notes in `docs/2026-12-09_object_020aa35c_notes.md`. It is a `std::vector` of pairs, not a `std::map`.
-`0x020c4640`..`0x020c4f64` (the track check screen `Unk_020c4f0c`) is `src/unk_020c45f8.cpp`, linked (`docs/2026-12-09_object_020c45f8_notes.md`). `0x020c45f8`, the 0x48 bytes before it, is the last function of the editor's settings object, not this unit's first.
+Done 2026-12-09: `0x020a863c`..`0x020aa35c` is `src/car/vehicle_config.cpp`, linked (`docs/2026-12-09_object_020a863c_notes.md`).
+`Unk_027e0ba8` (`0x020aa35c`..`0x020aac48`, 14 functions with its `std::vector` copies) is linked: `src/car/player_car_list.cpp`, notes in `docs/2026-12-09_object_020aa35c_notes.md`. It is a `std::vector` of pairs, not a `std::map`.
+`0x020c4640`..`0x020c4f64` (the track check screen `Unk_020c4f0c`) is `src/menus/track_check_screen.cpp`, linked (`docs/2026-12-09_object_020c45f8_notes.md`). `0x020c45f8`, the 0x48 bytes before it, is the last function of the editor's settings object, not this unit's first.
 The editor's settings (`0x020c2230`..`0x020c4640`, 15 functions with that one) is a draft at 14 of 15: vf4 is 9 rows off (`docs/2026-12-09_object_020c2230_notes.md`).
-Outside block 4, from the drafts in `docs/drafts/`: `0x02088bc4`..`0x0208a048` (the affine 2D map context `Unk_02089b20`, 8 functions) is `src/unk_02088bc4.cpp`, linked 2026-12-09 (`docs/2026-12-07_object_02088bc4_notes.md`). `0x02081fd0`..`0x020850e0` (the 2D sprite context `Unk_02084368`, with ITCM and DTCM parts) is `src/unk_02081fd0.cpp`, linked 2026-12-09 with one of its 51 functions (`0x02081ff4`) as an `asm` stand-in, 5 rows off as C; `0x020824a4` matched from C the same day (`docs/2026-12-05_object_02081fd0_notes.md`, "Fifth run"). `0x020b2570`..`0x020b5208` (the hot seat race `Unk_020b39f4`, 38 functions) is `src/unk_020b2570.cpp`, linked 2026-12-09 with every function from C (`docs/2026-12-07_object_020b1070_notes.md`). `0x020c70c0`..`0x020ca350` (`Unk_020c846c`, the base of the save and load screens, 39 functions with its `std::sort` copies) is `src/unk_020c70c0.cpp`, linked 2026-12-09 with every function from C (`docs/2026-12-07_object_020c70c0_notes.md`). `0x020cdfec` (`Unk_020ce7e4::func_020cdfec`, the split time sprites' update, the one function left out of `src/unk_020cdfec.cpp`) matched 2026-12-09 and the unit now starts there, every function from C (`docs/2026-12-07_object_020cdfec_notes.md`). `0x020d0da0` and `0x020d0ec8` (`Unk_02042720`'s record reader, the two functions left out of `src/unk_020d0da0.cpp`) matched 2026-12-09 and the unit now starts at `0x020d0da0`, every function from C (`docs/2026-12-07_object_020d0da0_notes.md`). Drafts left: only the three the counted-pointer release pattern blocks (`unk_020c2230`, `unk_0208a960`, `unk_020b8b00`).
+Outside block 4, from the drafts in `docs/drafts/`: `0x02088bc4`..`0x0208a048` (the affine 2D map context `Unk_02089b20`, 8 functions) is `src/graphics/visual2d_tile_map_context_affine.cpp`, linked 2026-12-09 (`docs/2026-12-07_object_02088bc4_notes.md`). `0x02081fd0`..`0x020850e0` (the 2D sprite context `Unk_02084368`, with ITCM and DTCM parts) is `src/graphics/visual2d_sprite_context_fast.cpp`, linked 2026-12-09 with one of its 51 functions (`0x02081ff4`) as an `asm` stand-in, 5 rows off as C; `0x020824a4` matched from C the same day (`docs/2026-12-05_object_02081fd0_notes.md`, "Fifth run"). `0x020b2570`..`0x020b5208` (the hot seat race `Unk_020b39f4`, 38 functions) is `src/race/hot_seat_race.cpp`, linked 2026-12-09 with every function from C (`docs/2026-12-07_object_020b1070_notes.md`). `0x020c70c0`..`0x020ca350` (`Unk_020c846c`, the base of the save and load screens, 39 functions with its `std::sort` copies) is `src/menus/saved_track_screen.cpp`, linked 2026-12-09 with every function from C (`docs/2026-12-07_object_020c70c0_notes.md`). `0x020cdfec` (`Unk_020ce7e4::func_020cdfec`, the split time sprites' update, the one function left out of `src/hud/split_time_display.cpp`) matched 2026-12-09 and the unit now starts there, every function from C (`docs/2026-12-07_object_020cdfec_notes.md`). `0x020d0da0` and `0x020d0ec8` (`Unk_02042720`'s record reader, the two functions left out of `src/io/saved_tracks.cpp`) matched 2026-12-09 and the unit now starts at `0x020d0da0`, every function from C (`docs/2026-12-07_object_020d0da0_notes.md`). Drafts left: only the three the counted-pointer release pattern blocks (`unk_020c2230`, `unk_0208a960`, `unk_020b8b00`).
 
-`0x020cf094`..`0x020cf7e8` (after block 4's last screens: the particle system `Unk_020cf6a8`, a class derived from `Unk_02077374_Sys`, 10 functions) is `src/unk_020cf094.cpp`, linked 2026-12-09 with every function from C (`docs/2026-12-09_object_020cf094_notes.md`). It names two things in the object at `0x0209f470`: the vector's destructor `0x0209f6a0` and the construction vtable at `0x020e1e1c`.
+`0x020cf094`..`0x020cf7e8` (after block 4's last screens: the particle system `Unk_020cf6a8`, a class derived from `Unk_02077374_Sys`, 10 functions) is `src/hud/player_name_backing.cpp`, linked 2026-12-09 with every function from C (`docs/2026-12-09_object_020cf094_notes.md`). It names two things in the object at `0x0209f470`: the vector's destructor `0x0209f6a0` and the construction vtable at `0x020e1e1c`.
 
 ## The long ARM run `0x0209e1e4`..`0x020a759c` (map, 2026-12-07)
 
@@ -122,10 +122,10 @@ Cut at the `.data` marks (vtables, string pools) and the constructors; `.data` r
 
 Many functions here are called only from overlay 2 (`0x0211e9e8`..`0x0211f1ec`).
 
-Done 2026-12-07: `0x020a6050`..`0x020a759c` is linked as seven units: `src/unk_020a6050.cpp` (Unk_020a6154),
-`src/unk_020a6218.cpp` (Unk_020a64d8), `src/unk_020a65c8.cpp` (Unk_020a6a88), `src/unk_020a6acc.cpp` (Unk_020a6b1c),
-`src/unk_020a6b5c.cpp` (gaTrigger and Unk_020a6f64, with the `__sinit` at `0x020d4054`), `src/unk_020a7228.cpp`
-(Unk_020a72a4, derived from overlay 2's Unk_ov002_0210f624) and `src/unk_020a7318.cpp` (Unk_027e0ba4).
+Done 2026-12-07: `0x020a6050`..`0x020a759c` is linked as seven units: `src/collision/trigger.cpp` (Unk_020a6154),
+`src/collision/trigger_box.cpp` (Unk_020a64d8), `src/collision/trigger_plane.cpp` (Unk_020a6a88), `src/collision/camera_trigger_part.cpp` (Unk_020a6b1c),
+`src/collision/camera_trigger_handler.cpp` (gaTrigger and Unk_020a6f64, with the `__sinit` at `0x020d4054`), `src/collision/challenge_finish_box_part.cpp`
+(Unk_020a72a4, derived from overlay 2's Unk_ov002_0210f624) and `src/core/pad_input.cpp` (Unk_027e0ba4).
 
 Still open in the run:
 
@@ -142,26 +142,26 @@ Still open in the run:
   ITCM functions in their vtables), pool `"network/font"`.
 - `0x0209e1e4`..`0x0209f470`: the class with constructor `0x0209f3d8`.
 
-Done 2026-12-09: `0x020a5320`..`0x020a6050` is `src/unk_020a58ac.cpp` (Unk_020a58ac, layout in `src/unk_020a58ac.h`),
+Done 2026-12-09: `0x020a5320`..`0x020a6050` is `src/car/car_physics.cpp` (Unk_020a58ac, layout in `src/car/car_physics.h`),
 linked. The physics functions before it are mapped in `docs/2026-12-09_object_020a0330_notes.md`: probably one
 translation unit with it, `0x020a0350`..`0x020a6050` (`0x020a0330`/`0x020a0340` are the previous object's thunks).
 
-Done 2026-12-10: `0x0209e1e4`..`0x0209f470` is `src/unk_0209e1e4.cpp` (Unk_0209f3d8, a recording of the car's matrix; class in `src/unk_0209f3d8.h`), linked, 14 of 14 functions (`docs/2026-12-10_object_0209e1e4_notes.md`).
+Done 2026-12-10: `0x0209e1e4`..`0x0209f470` is `src/race/car_recording.cpp` (Unk_0209f3d8, a recording of the car's matrix; class in `src/race/car_recording.h`), linked, 14 of 14 functions (`docs/2026-12-10_object_0209e1e4_notes.md`).
 
-Done 2026-12-10: `0x0209f470`..`0x0209f724` with ITCM `0x01ffeb58`..`0x01ffeddc` is `src/unk_0209f470.cpp` (Unk_0209f5b8, a particle system drawing 5 by 5 quads, and the link's copies of `Unk_02077374_Sys`'s destructors and vtable), linked, 13 of 13 (`docs/2026-12-10_object_0209f470_notes.md`).
+Done 2026-12-10: `0x0209f470`..`0x0209f724` with ITCM `0x01ffeb58`..`0x01ffeddc` is `src/graphics/ground_particles.cpp` (Unk_0209f5b8, a particle system drawing 5 by 5 quads, and the link's copies of `Unk_02077374_Sys`'s destructors and vtable), linked, 13 of 13 (`docs/2026-12-10_object_0209f470_notes.md`).
 
-Done 2026-12-10: `0x0209f724`..`0x0209f8cc` with ITCM `0x01ffeddc`..`0x01fff258` is `src/unk_0209f724.cpp` (Unk_0209f7ec, a particle system drawing up to four quads under an orthographic projection), linked, 11 of 11 (`docs/2026-12-10_object_0209f724_notes.md`).
+Done 2026-12-10: `0x0209f724`..`0x0209f8cc` with ITCM `0x01ffeddc`..`0x01fff258` is `src/graphics/hud_backing.cpp` (Unk_0209f7ec, a particle system drawing up to four quads under an orthographic projection), linked, 11 of 11 (`docs/2026-12-10_object_0209f724_notes.md`).
 
-Done 2026-12-10: `0x0209f8cc`..`0x020a0350` is `src/unk_0209f8cc.cpp` (Unk_020a0210, the twin of Unk_020cf6a8 that draws its text one quad for each character), linked, 10 of 10 (`docs/2026-12-10_object_0209f8cc_notes.md`). The range `0x0209e1e4`..`0x020a0350` is all from source.
+Done 2026-12-10: `0x0209f8cc`..`0x020a0350` is `src/graphics/player_name_text.cpp` (Unk_020a0210, the twin of Unk_020cf6a8 that draws its text one quad for each character), linked, 10 of 10 (`docs/2026-12-10_object_0209f8cc_notes.md`). The range `0x0209e1e4`..`0x020a0350` is all from source.
 
-Done 2026-12-10: `0x020aac48`..`0x020aacb0`, the first object of the cameras (`0x020aac48`..`0x020af860`; five objects: this one, the cameras at `0x020aacb0`, `0x020abbc8` and `0x020ac838`, the sprite table `Unk_020ffcac` at `0x020aca90`), is `src/unk_020aac48.cpp` (Unk_020aac9c, a part of an overlay 2 class like gaTrigger's Unk_020a6b1c), linked, 8 of 8 (`docs/2026-12-10_object_020aac48_notes.md`).
+Done 2026-12-10: `0x020aac48`..`0x020aacb0`, the first object of the cameras (`0x020aac48`..`0x020af860`; five objects: this one, the cameras at `0x020aacb0`, `0x020abbc8` and `0x020ac838`, the sprite table `Unk_020ffcac` at `0x020aca90`), is `src/collision/checkpoint_trigger_part.cpp` (Unk_020aac9c, a part of an overlay 2 class like gaTrigger's Unk_020a6b1c), linked, 8 of 8 (`docs/2026-12-10_object_020aac48_notes.md`).
 
-Done 2026-12-10: `0x020aacb0`..`0x020abbc8` is `src/unk_020aacb0.cpp` and `src/unk_020aba9c.cpp` (Unk_020abae4, the camera of kind 1, "Chase1"; class in `src/unk_020aacb0.h`), linked without vf7 `0x020aaf88` (a draft, 186 instructions off: `docs/drafts/unk_020aacb0_vf7.cpp.txt`), 7 of 8 (`docs/2026-12-10_object_020aacb0_notes.md`).
+Done 2026-12-10: `0x020aacb0`..`0x020abbc8` is `src/race/chase1_camera.cpp` and `src/unk_020aba9c.cpp` (Unk_020abae4, the camera of kind 1, "Chase1"; class in `src/unk_020aacb0.h`), linked without vf7 `0x020aaf88` (a draft, 186 instructions off: `docs/drafts/unk_020aacb0_vf7.cpp.txt`), 7 of 8 (`docs/2026-12-10_object_020aacb0_notes.md`).
 
-Done 2026-12-10: `0x020abbc8`..`0x020ac838` is `src/unk_020abbc8.cpp` and `src/unk_020ac714.cpp` (Unk_020ac75c, the camera of kind 2, "Chase2"; class in `src/unk_020abbc8.h`), linked without vf7 `0x020abe68` (a draft, 80 instructions off: `docs/drafts/unk_020abbc8_vf7.cpp.txt`), 7 of 8 (`docs/2026-12-10_object_020abbc8_notes.md`).
+Done 2026-12-10: `0x020abbc8`..`0x020ac838` is `src/race/chase2_camera.cpp` and `src/unk_020ac714.cpp` (Unk_020ac75c, the camera of kind 2, "Chase2"; class in `src/unk_020abbc8.h`), linked without vf7 `0x020abe68` (a draft, 80 instructions off: `docs/drafts/unk_020abbc8_vf7.cpp.txt`), 7 of 8 (`docs/2026-12-10_object_020abbc8_notes.md`).
 
-Done 2026-12-10: `0x020ac838`..`0x020aca90` is `src/unk_020ac838.cpp` (Unk_020e2b7c, the camera of kind 4), linked, 6 of 6 (`docs/2026-12-10_object_020ac838_notes.md`).
+Done 2026-12-10: `0x020ac838`..`0x020aca90` is `src/race/pull_back_camera.cpp` (Unk_020e2b7c, the camera of kind 4), linked, 6 of 6 (`docs/2026-12-10_object_020ac838_notes.md`).
 
-Done 2026-12-10: `0x020aca90`..`0x020af860` is `src/unk_020aca90.cpp` (Unk_020ffcac, the interface's sprite table, and the functions making texts and buttons at fixed places), linked, 14 of 14, with `.data` and `data_020ffcac`; its static initialiser `0x020d40f4` and the `.bss` `0x020ffcb0`..`0x020ffd00` are still the ROM's (`docs/2026-12-10_object_020aca90_notes.md`). The cameras' range `0x020aac48`..`0x020af860` is all linked except the two chase cameras' vf7s (drafts).
+Done 2026-12-10: `0x020aca90`..`0x020af860` is `src/menus/ui_sprite_table.cpp` (Unk_020ffcac, the interface's sprite table, and the functions making texts and buttons at fixed places), linked, 14 of 14, with `.data` and `data_020ffcac`; its static initialiser `0x020d40f4` and the `.bss` `0x020ffcb0`..`0x020ffd00` are still the ROM's (`docs/2026-12-10_object_020aca90_notes.md`). The cameras' range `0x020aac48`..`0x020af860` is all linked except the two chase cameras' vf7s (drafts).
 
-Done 2026-12-10: `0x0208a960`..`0x0208e9e0` (A of the texts' tree) is two objects, `src/unk_0208a960.cpp` (the font Unk_0208afe0 and the text layout, `0x0208a960`..`0x0208b8a4`) and `src/unk_0208b8a4.cpp` (the tree node Unk_0208e034, `0x0208b8a4`..`0x0208e9e0`), linked, 111 of 111; the pad directions `0x020ffbe8`..`0x020ffc08` and their initialiser `0x020d3fd4` are still the ROM's (`docs/2026-12-07_object_0208a960_notes.md`).
+Done 2026-12-10: `0x0208a960`..`0x0208e9e0` (A of the texts' tree) is two objects, `src/menus/font.cpp` (the font Unk_0208afe0 and the text layout, `0x0208a960`..`0x0208b8a4`) and `src/menus/menu_node.cpp` (the tree node Unk_0208e034, `0x0208b8a4`..`0x0208e9e0`), linked, 111 of 111; the pad directions `0x020ffbe8`..`0x020ffc08` and their initialiser `0x020d3fd4` are still the ROM's (`docs/2026-12-07_object_0208a960_notes.md`).

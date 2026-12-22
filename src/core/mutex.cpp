@@ -1,4 +1,4 @@
-// 0x0207a8c4..0x0207a904: Mutex, a mutex (src/unk_0207a8fc.h). The object has no data. Its functions come in
+// 0x0207a8c4..0x0207a904: Mutex, a mutex (src/core/mutex.h). The object has no data. Its functions come in
 // the reverse of their order here.
 #include <nitro.h>
 

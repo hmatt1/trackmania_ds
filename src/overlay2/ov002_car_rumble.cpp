@@ -31,7 +31,7 @@ struct TrackObjectHandler {
                      LuaRef* table) = 0;
 };
 
-// EVIDENCE: overlay 2 registers it as the handler of the track's "SoundSource" objects (src/unk_ov002_0211e7ac.cpp);
+// EVIDENCE: overlay 2 registers it as the handler of the track's "SoundSource" objects (src/overlay2/ov002_track_object_handlers_data.cpp);
 //   create reads "Sample" and "MinDistance" and plays the sample in the world at the object's position. Was
 //   Unk_ov002_0211e76c.
 struct SoundSourceHandler : TrackObjectHandler {

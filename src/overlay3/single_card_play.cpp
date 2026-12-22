@@ -1,10 +1,10 @@
 // Overlay 3, 0x02104fa8..0x02105194 (.text), 0x02123588..0x02123690 (.data): one translation unit, all ARM code.
 //
 // The single card play menu ("MultiCardTitle"): MultiCardPlayMenuScreen (index 0x36), derived from FrontEndMenuScreen
-// (src/unk_ov003_0211fbb0.h). Its vf25 makes two items, "ButtonCreateGame" and "ButtonJoinGame" (both to screen
+// (src/overlay3/front_end_menu_item.h). Its vf25 makes two items, "ButtonCreateGame" and "ButtonJoinGame" (both to screen
 // 0x35, each with its unk_30..unk_38 set as the multiplayer menu's third item), back to the multiplayer menu (0x34);
 // vf23 tells screen 0x35 which (lobbyMode: 2 create, 1 join) and clears the network layer's unk_00. Like the
-// multiplayer menu (src/unk_ov003_02104afc.cpp) it declares no destructor: the implicit one's copies (D1, D0) come
+// multiplayer menu (src/overlay3/multiplayer_menu.cpp) it declares no destructor: the implicit one's copies (D1, D0) come
 // first, then the copies of vf10 and vf11, then its functions in the reverse of their order here (ARM code too).
 // See docs/2026-12-10_object_ov003_02104fa8_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -21,8 +21,8 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Only its lobbyMode is used here (as in src/unk_ov003_02104afc.cpp).
-// EVIDENCE: a view of NetworkLobbyScreen (index 0x35; lobbyMode at 0x5c, src/unk_ov003_02112d68.cpp). Was Unk_ov003_02105170_35.
+// Only its lobbyMode is used here (as in src/overlay3/multiplayer_menu.cpp).
+// EVIDENCE: a view of NetworkLobbyScreen (index 0x35; lobbyMode at 0x5c, src/overlay3/network_lobby.cpp). Was Unk_ov003_02105170_35.
 struct NetworkLobbyScreenView {
     u8 unk_00[0x5c];
     s32 lobbyMode;
@@ -48,7 +48,7 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
     items->push_back(FrontEndMenuItem("ButtonCreateGame", 0x35, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonJoinGame", 0x35, 0, 0, 0, 0));
     for (int i = 0; i < items->size(); i++) {
-        // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the FxVec2 spritePos).
+        // REVISIT: as in src/overlay3/multiplayer_menu.cpp (both stored through one pointer to the FxVec2 spritePos).
         FxVec2* spritePos = &(*items)[i].spritePos;
         spritePos->x = 0x5000;
         spritePos->y = 0x2000;

@@ -1,7 +1,7 @@
 // 0x0207cce0..0x0207d01c (.text), 0x020e0d68..0x020e0dd0 (.data), 0x020fc1b4..0x020fc1c4 (.bss): one translation
 // unit, Thumb.
 //
-// VideoPlayer (src/unk_020fc1b4.h): open opens the file, stop stops (sound, alarm, buffer, file), play/pause set the
+// VideoPlayer (src/graphics/video_player.h): open opens the file, stop stops (sound, alarm, buffer, file), play/pause set the
 // state, isPlaying/isPaused/isOpen test it; swapFrame (each frame, from the graphics manager) swaps the VRAM shown and drains the
 // sound replies. The object's functions come in the reverse of their order here, then the copies of the inline
 // functions its vtables need.

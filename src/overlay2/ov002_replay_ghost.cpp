@@ -39,15 +39,15 @@ extern TrackPieceCatalog* trackPieceCatalog;
 static const fx32 pieceYOffsetByEnvironment[3] = { 0xcd, 0, 0 };
 
 struct TrackPiece {
-    s32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
+    s32 id;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
     u8 unk_04[0x98];
-    u8 rotation;  // See src/unk_ov002_02106a20.cpp. Was unk_9C.
+    u8 rotation;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
     u8 unk_9D[0xc0 - 0x9d];
 
     TrackPiece(u32 id_, VecFx32* pos, int rot);
 };
 
-// EVIDENCE: a view of TrackPiece (src/unk_ov002_02106a20.cpp): id at 0, the collision model's name at 0x20 and
+// EVIDENCE: a view of TrackPiece (src/overlay2/ov002_track_editor_pieces.cpp): id at 0, the collision model's name at 0x20 and
 //   dupIndex at 0x24 are TrackPiece's; trackLoaderListFiles reads the race's pieces through it. Was
 //   Unk_ov002_0212a500_Piece.
 // REVISIT: a second view beside TrackPiece above only because the ROM's code reads these members as declared here.
@@ -107,7 +107,7 @@ struct TrackLoader {
 };
 
 extern "C" {
-// EVIDENCE: the one TrackLoader (src/unk_02091efc.cpp makes it). Was data_ov002_0212e778.
+// EVIDENCE: the one TrackLoader (src/core/in_game_mode.cpp makes it). Was data_ov002_0212e778.
 TrackLoader* trackLoader;
 
 void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
@@ -217,7 +217,7 @@ extern "C" void func_ov002_0212a4fc(TrackLoader* self, void* grid, TrackInfo* re
 }
 
 // EVIDENCE: writes the TrackInfo and the grid's pieces (8-bit id, 2-bit rotation, 6-bit x/y/z) into buf; returns
-//   its size in bytes (src/unk_020986dc.cpp gives it a 0x250-byte buffer). Was func_ov002_02129c60.
+//   its size in bytes (src/editor/track_editor.cpp gives it a 0x250-byte buffer). Was func_ov002_02129c60.
 extern "C" u16 trackLoaderPack(TrackLoader* self, TrackInfo* rec, TrackPiece** grid, u8* buf,
                                    u16 size) {
     self->bitCount = 0;

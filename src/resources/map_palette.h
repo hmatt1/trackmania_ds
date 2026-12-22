@@ -1,7 +1,7 @@
 // The tables' objects of MapPaletteTable (tag MapNames): MapPalette, a palette loaded by name from
 // "graphics/2dmaps/<region>/<name>.nclr" (or ".../common/<name>.nclr"), and the palette's data as NitroSystem's
-// unpacked palette gives it. src/unk_02070d3c.cpp has the functions. Included by src/unk_02046e5c.h, after
-// src/unk_02054d08.h (FileResource).
+// unpacked palette gives it. src/resources/map_palette.cpp has the functions. Included by src/graphics/graphics_manager.h, after
+// src/resources/model_resource.h (FileResource).
 #ifndef UNK_020711D4_H
 #define UNK_020711D4_H
 

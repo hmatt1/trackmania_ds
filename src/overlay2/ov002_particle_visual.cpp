@@ -12,7 +12,7 @@
 #include "visual.h"
 #include "visual_particle.h"
 
-// ParticleSystem (src/unk_02077390.h) in place of a view; ParticleSystem was Unk_ov002_021236e0_Sim (a view) here.
+// ParticleSystem (src/graphics/visual_particle.h) in place of a view; ParticleSystem was Unk_ov002_021236e0_Sim (a view) here.
 
 // EVIDENCE: ParticleEntry::visual: the layer element drawing a particle system, moved to the camera. Was Unk_ov002_021231bc_Visual.
 struct ParticleVisual : Visual {
@@ -28,7 +28,7 @@ struct ParticleEntry {
     RefPtr<ParticleVisual> visual;  // EVIDENCE: the layer element, moved to the camera; removeVisual'd at the end. Was unk_04.
 };
 
-// EVIDENCE: the race's (src/unk_02091efc.cpp news and deletes particleManager with the other race singletons) list
+// EVIDENCE: the race's (src/core/in_game_mode.cpp news and deletes particleManager with the other race singletons) list
 //   of pairs of a particle simulation (a ParticleSystem-shaped object: particles at 4, their physics at 0x14) and
 //   the layer element drawing it; particleManagerUpdate runs each one every frame. NOTE: nothing in the linked code
 //   adds a pair (0x02123238.., not decompiled, may). Was Unk_ov002_0212e670.
@@ -42,7 +42,7 @@ struct ParticleManager {
     virtual ~ParticleManager();
 };
 
-// EVIDENCE: the ParticleManager, created by the race's load (src/unk_02091efc.cpp). Was data_ov002_0212e670.
+// EVIDENCE: the ParticleManager, created by the race's load (src/core/in_game_mode.cpp). Was data_ov002_0212e670.
 ParticleManager* particleManager;
 
 extern "C" void particleSimUpdate(ParticleSystem* sim, const VecFx32* camPos);
@@ -62,7 +62,7 @@ ParticleManager::~ParticleManager() {
     entries.clear();
 }
 
-// EVIDENCE: the frame code (src/unk_01fffa74.cpp) calls it on particleManager: each simulation gets
+// EVIDENCE: the frame code (src/race/update_race.cpp) calls it on particleManager: each simulation gets
 //   particleSimUpdate with the camera's position and its element is moved there. Was func_ov002_021231bc.
 extern "C" void particleManagerUpdate(ParticleManager* self) {
     const VecFx32* camPos = (const VecFx32*)&application->getLayer(0)->camera->matrix.m[3];

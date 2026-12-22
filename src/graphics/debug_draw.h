@@ -1,7 +1,7 @@
 // debugDraw: an object (0x40 bytes) made on first use by Application and the graphics manager. It holds a
 // colour (four fx32, all FX32_ONE after clear) and four lists of entries, each stamped with the colour when it is
-// added: lines, ellipses, boxes and triangles. clear empties them. src/unk_0205ae14.cpp has the functions,
-// src/unk_02068b48.cpp draws them.
+// added: lines, ellipses, boxes and triangles. clear empties them. src/graphics/debug_draw.cpp has the functions,
+// src/graphics/debug_draw_render.cpp draws them.
 #ifndef UNK_020F5728_H
 #define UNK_020F5728_H
 
@@ -24,7 +24,7 @@ struct DebugColor {
     fx32 a;  // EVIDENCE: see above. Was unk_0C.
 
     DebugColor() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
-    // src/unk_0206daa8.cpp's colours.
+    // src/collision/trimesh_primitive.cpp's colours.
     DebugColor(fx32 r_, fx32 g_, fx32 b_, fx32 a_) : r(r_), g(g_), b(b_), a(a_) {}
     DebugColor(const DebugColor& other) : r(other.r), g(other.g), b(other.b), a(other.a) {}
 };
@@ -87,7 +87,7 @@ struct DebugTriangle {
     DebugPoint c;  // EVIDENCE: the third vertex. Was unk_28.
 };
 
-// EVIDENCE: the debug shapes drawn once a frame by drawDebugShapes (src/unk_02068b48.cpp): the collision world's
+// EVIDENCE: the debug shapes drawn once a frame by drawDebugShapes (src/graphics/debug_draw_render.cpp): the collision world's
 //   drawDebug adds its spheres and boxes, TrimeshPrimitive its triangles, CollisionMesh its grid lines. Was
 //   Unk_020f5728.
 struct DebugDraw {

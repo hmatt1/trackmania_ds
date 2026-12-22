@@ -1,4 +1,4 @@
-// RetriesPanel (src/unk_020b7f00.cpp): the "Retries", "TargetText" and "BestTriesText" texts and their numbers,
+// RetriesPanel (src/hud/retries_panel.cpp): the "Retries", "TargetText" and "BestTriesText" texts and their numbers,
 // raceHud's retriesPanel. No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_020B7F00_H
 #define UNK_020B7F00_H

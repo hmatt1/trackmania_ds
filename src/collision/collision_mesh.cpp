@@ -6,7 +6,7 @@
 // "type(name)=value, ..."), the triangles' normals (faceNormals, and as s16 in normals), and a uniform grid (cell
 // counts, origin, sizes) whose cells list their triangles (cellLinks). The object's functions come in the reverse of
 // their order here, then the copies.
-// Names (batch 24) carry their evidence in src/unk_020df9c0.h; the rest are placeholders.
+// Names (batch 24) carry their evidence in src/collision/collision_mesh.h; the rest are placeholders.
 #include <nitro.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,7 +28,7 @@ UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 // EVIDENCE: the triangle being added to the cells (buildGrid sets it for addTriangleToCell). Was data_020fbde8.
 static u32 gridInsertTriangle;
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h) and the base's slots, as in src/unk_02055e14.cpp.
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h) and the base's slots, as in src/resources/animation.cpp.
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 

@@ -1,4 +1,4 @@
-// CameraTriggerPart (src/unk_020a6acc.cpp): a part of gaTrigger (at 0xf4, src/unk_020a6b5c.cpp) that keeps the trigger's
+// CameraTriggerPart (src/collision/camera_trigger_part.cpp): a part of gaTrigger (at 0xf4, src/collision/camera_trigger_handler.cpp) that keeps the trigger's
 // base (trigger), a camera name (cameraName), a mode (mode: 0 with a name, 1..7, 8 with the two numbers in
 // newFov/lerpDuration). Its other functions are empty; gaTrigger's slots call them with what they were given.
 #ifndef UNK_020A6B1C_H
@@ -10,7 +10,7 @@
 #include "trigger.h"
 
 // EVIDENCE: what a camera trigger holds: CameraTriggerHandler (the handler of "CameraTrigger", "CarCamTrigger" and
-//   "CameraFovTrigger", src/unk_ov002_0211e7ac.cpp:409-411) fills it from the trigger's Lua table: "CameraName"
+//   "CameraFovTrigger", src/overlay2/ov002_track_object_handlers_data.cpp:409-411) fills it from the trigger's Lua table: "CameraName"
 //   (setCameraName), "CamMode" (setMode), "NewFOV" and "LERPDuration" (setFovLerp). Only gaTrigger has one.
 //   Was Unk_020a6b1c.
 struct CameraTriggerPart {

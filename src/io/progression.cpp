@@ -1,7 +1,7 @@
 // 0x020bc444..0x020bd5f8 (.text), 0x020db574..0x020db5ac (.rodata), 0x020e324c..0x020e33d0 (.data), 0x020ffd2c
 // (.bss): one translation unit, Thumb code.
 //
-// The progression and shop tables (Progression, src/unk_02042600.h; progression, made by src/unk_0203df5c.cpp):
+// The progression and shop tables (Progression, src/io/save_tables.h; progression, made by src/core/application.cpp):
 // the constructor reads six scripts ("config/PlatformProgression", "RaceProgression", "PuzzleProgression",
 // "BlockShop", "TrackShop", "SkinShop"), a record per entry; the other functions look records up and check them
 // against the save tables (saveTables). findCheat gives the index of a ten-character code (0 none).
@@ -18,7 +18,7 @@
 // ---- the unit ----
 
 // REVISIT: this order of definition gives the ROM's order of the two tables and of their strings in the pool.
-// EVIDENCE: cheatCodes: the ten-character names findCheat matches; the name entry (src/unk_ov003_0211c938.cpp) shows
+// EVIDENCE: cheatCodes: the ten-character names findCheat matches; the name entry (src/overlay3/name_entry.cpp) shows
 //   "CheatUnlockMsgTracks" / "Blocks" / "Skins" / "Coppers" for codes 1..4. Was data_020e3268.
 //   The codes by index (findCheat's result, the bit setCheat sets in Progression::cheats, what the code then does):
 //     1 "TR4KMAN14C"  tracks: bit 1 (2): isRaceLocked, isDifficultyLocked, isEnvironmentLocked and the platform and
@@ -37,7 +37,7 @@
 static const char* cheatCodes[] = {"nonenoneno", "TR4KMAN14C", "BL0CKR0K3R", "C4RM3K4N1C",
                                    "M1LL10N41R", "AK18319970", "AM26041999"};
 static const char* difficultyNames[] = {"practice", "easy", "medium", "hard", "extreme", "bonus", "custom"};
-// EVIDENCE: progression: the one Progression (made by src/unk_0203df5c.cpp). Was data_020ffd2c.
+// EVIDENCE: progression: the one Progression (made by src/core/application.cpp). Was data_020ffd2c.
 Progression* progression;
 
 static inline ShopLocks* getShopLocks() {
@@ -100,7 +100,7 @@ Progression::Progression() {
 extern "C" {
 
 // EVIDENCE: getRequiredMedals: the gold, silver, bronze medals needed for a level (mode 8 platform, 1 race, 7 puzzle);
-//   the difficulty menu prints them in "LockedRequirementBronzeSilverGold" (src/unk_ov003_021037c0.cpp vf29).
+//   the difficulty menu prints them in "LockedRequirementBronzeSilverGold" (src/overlay3/difficulty_menu.cpp vf29).
 //   Was func_020bd4dc.
 void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment) {
     if (difficulty == 6) {
@@ -138,7 +138,7 @@ void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s
 }
 
 // EVIDENCE: getPlatformMedalTargets: the result screen calls its outputs gold, silver, bronze and grades the run against
-//   them (src/unk_020bdbf0.cpp 0x020c0664). Was func_020bd480.
+//   them (src/menus/race_result_screens.cpp 0x020c0664). Was func_020bd480.
 void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge) {
     if (mode == 8) {
         if (difficulty != 6) {
@@ -239,7 +239,7 @@ static inline BOOL isPuzzleLocked(Progression* self, s32 difficulty, s32 challen
 }
 
 // EVIDENCE: isLocked: TRUE while the profile's medal counts are below the entry's requiredMedals (FALSE with the tracks
-//   cheat); menus lead a locked item to 0x95 / "Locked*Message" (src/unk_ov003_021013f8.cpp, _021037c0.cpp).
+//   cheat); menus lead a locked item to 0x95 / "Locked*Message" (src/overlay3/records_screens.cpp, _021037c0.cpp).
 //   Was func_020bd234.
 BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment) {
     switch (mode) {
@@ -271,7 +271,7 @@ static inline BOOL isRacesLocked(Progression* self, s32 difficulty, s32 environm
     return TRUE;
 }
 
-// EVIDENCE: isDifficultyLocked: every level of the mode's difficulty is locked; the difficulty menu (src/unk_ov003_021037c0.cpp)
+// EVIDENCE: isDifficultyLocked: every level of the mode's difficulty is locked; the difficulty menu (src/overlay3/difficulty_menu.cpp)
 //   leads such a difficulty to 0x95. Was func_020bcfc4.
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty) {
     switch (mode) {
@@ -311,7 +311,7 @@ BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty) {
 }
 
 // EVIDENCE: isEnvironmentLocked: all five races of the difficulty in the environment are locked; the environment menu
-//   (src/unk_ov003_02100c3c.cpp) leads it to 0x95. Was func_020bcf84.
+//   (src/overlay3/environment_select.cpp) leads it to 0x95. Was func_020bcf84.
 BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 difficulty, s32 environment) {
     if (self->cheats & 2) {
         return FALSE;
@@ -357,7 +357,7 @@ BlockShopEntry* getBlockShopEntry(Progression* self, s32 environment, s32 blockI
 }
 
 // EVIDENCE: isBlockLocked: the ShopLocks flag of the block with that pieceId; the editor's caller calls it locked
-//   (src/unk_ov002_02101cd0.cpp); 0 with the blocks cheat. Was func_020bce30.
+//   (src/overlay2/ov002_editor_ui.cpp); 0 with the blocks cheat. Was func_020bce30.
 u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId) {
     if (self->cheats & 4) {
         return 0;
@@ -371,7 +371,7 @@ u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId) {
 }
 
 // EVIDENCE: isPlatformModeOpen: the solo menu's "PlatformButton" leads to the platform menu (0x5f) when it is TRUE, else
-//   to 0x95 (src/unk_ov003_02103f74.cpp). Was func_020bce00.
+//   to 0x95 (src/overlay3/solo_menu.cpp). Was func_020bce00.
 BOOL isPlatformModeOpen(Progression* self) {
     if (self->unlockAll != 0) {
         return TRUE;
@@ -405,7 +405,7 @@ SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex) {
 }
 
 // EVIDENCE: isSkinLocked: the ShopLocks flag of skin + car * 16 (0 with the skins cheat or a notInShop skin); the colour
-//   choice skips colours it calls locked (src/unk_ov003_0210e5d0.cpp). Was func_020bcd00.
+//   choice skips colours it calls locked (src/overlay3/vehicle_select.cpp). Was func_020bcd00.
 u8 isSkinLocked(Progression* self, s32 car, s32 skin) {
     if (self->cheats & 8) {
         return 0;

@@ -1,6 +1,6 @@
-// Player: overlay 2's base class of the players (src/unk_027e0bb4.h's PlayerView is a view of it),
-// 0xb4 bytes, functions in src/unk_ov002_021108dc.cpp except vf6, which is the main module's (an empty function at
-// 0x020a7b40, src/unk_020a7a0c.cpp). Its derived classes are overlay 2's (GhostPlayer at 0x02110e78, LocalPlayer at
+// Player: overlay 2's base class of the players (src/race/player_manager.h's PlayerView is a view of it),
+// 0xb4 bytes, functions in src/overlay2/ov002_player.cpp except vf6, which is the main module's (an empty function at
+// 0x020a7b40, src/network/network_race.cpp). Its derived classes are overlay 2's (GhostPlayer at 0x02110e78, LocalPlayer at
 // 0x02111758, NetworkPlayer at 0x02111d04); they call the constructor 0x02110e00 and the destructor's D2 copy 0x02110d68.
 #ifndef UNK_OV002_02110E00_H
 #define UNK_OV002_02110E00_H
@@ -10,7 +10,7 @@
 
 #include "name_table.h"
 
-// The player's car (overlay 2's PlayerCar, src/unk_ov002_0210bdfc.cpp, 0x2e4 bytes, src/unk_020aa35c.cpp makes it);
+// The player's car (overlay 2's PlayerCar, src/overlay2/ov002_player_car.cpp, 0x2e4 bytes, src/car/player_car_list.cpp makes it);
 // only what the players'
 // base class uses.
 // EVIDENCE: Player::car, what PlayerCarList::createCar (func_020aa4fc) returns for the player in load. Was
@@ -18,7 +18,7 @@
 // REVISIT: a view; the class has a vtable and many more members.
 struct PlayerCar {
     u8 unk_000[0x84];
-    // EVIDENCE: PlayerCar::shownLod (src/unk_ov002_0210bdfc.cpp: the lod playerCarSetLod showed, 0x84 there too);
+    // EVIDENCE: PlayerCar::shownLod (src/overlay2/ov002_player_car.cpp: the lod playerCarSetLod showed, 0x84 there too);
     //   the network player and the ghost turn the wheels only at lod 0. Was unk_084 (its comment "set: the network
     //   player does not turn its wheels" described that test).
     s32 shownLod;
@@ -30,10 +30,10 @@ struct PlayerCar {
     VecFx32 lastMove;
 };
 
-// EVIDENCE: the base of the race's players: the players manager playerManager (src/unk_ov002_0211fa40.cpp) news
+// EVIDENCE: the base of the race's players: the players manager playerManager (src/overlay2/ov002_player_manager.cpp) news
 //   its three derived classes (0x0211feec the local player, 0x0211fd7c the network player, 0x0211fb90 the ghosts),
 //   keeps them in its vectors and calls load (slot 2) on all of them, reset (slot 8) and update (slot 9) on all of
-//   them every frame; src/unk_02091efc.cpp gives each one a vehicle (setVehicle) before the race. Was
+//   them every frame; src/core/in_game_mode.cpp gives each one a vehicle (setVehicle) before the race. Was
 //   Unk_ov002_02110e00.
 // NOTE: slots 6, 7, 13 and 14 are kept as vfN: vf13 copies the race clock to finishTime once lapsCompleted equals the race's
 //   lap count (raceTrack->lapCount), LocalPlayer's vf14 keeps the shortest time between two of its calls (minVf14Interval),
@@ -41,10 +41,10 @@ struct PlayerCar {
 //   never read slots 13/14 of the three vtables (build/vtables.json).
 struct Player {
     VehicleNameId vehicleName;  // EVIDENCE: getCarParams/getWheels/createCar are passed it; setVehicle sets it. Was unk_04.
-    // EVIDENCE: setVehicle's second argument, the race entry's carModel (src/unk_02091efc.cpp); load passes it to
+    // EVIDENCE: setVehicle's second argument, the race entry's carModel (src/core/in_game_mode.cpp); load passes it to
     //   playerCarList->createCar, PlayerCar's skin variant ("Cars/<name>/<variant>/lod<n>"). Was unk_08.
     s32 carModel;
-    char unk_0C[0x40];  // NOTE: a text; func_ov002_02110d34 copies one in (src/unk_02091efc.cpp passes "")
+    char unk_0C[0x40];  // NOTE: a text; func_ov002_02110d34 copies one in (src/core/in_game_mode.cpp passes "")
     PlayerCar* car;  // EVIDENCE: load makes it with PlayerCarList::createCar (func_020aa4fc) and puts it at the start. Was unk_4C.
     s32 index;  // EVIDENCE: the constructor's argument, the players vector's size when it is added; the manager sorts by it. Was unk_50.
     s32 lapsCompleted;  // Was unk_54. laps completed by this player; compared with raceTrack->lapCount by vf13
@@ -56,13 +56,13 @@ struct Player {
     s64 distance;  // EVIDENCE: update adds speed * the frame time (frameTime) every frame. Was unk_5C.
     MtxFx43 matrix;  // EVIDENCE: the car's matrix at the last update (the start matrix after load/reset). Was unk_64.
     VecFx32 velocity;  // EVIDENCE: update: (car position - last position) * the refresh rate refreshRate. Was unk_94.
-    fx32 speed;  // EVIDENCE: VEC_Mag(velocity); src/unk_020b1454.cpp shows it times 3.6 (km/h). Was unk_A0.
+    fx32 speed;  // EVIDENCE: VEC_Mag(velocity); src/hud/speedometer.cpp shows it times 3.6 (km/h). Was unk_A0.
     s32 unk_A4;
     u32 finishTime;  // EVIDENCE: setFinishTime stores it; the network race sets it from the race clock at the finish and compares it with the HUD's best times. Was unk_A8.
     // EVIDENCE: setActive stores it; update only follows the car while it is set; LocalPlayer::start needs it.
     //   Was unk_AC.
     u8 active;
-    // EVIDENCE: set when the network race ends for the player (NetworkRace finished / retire, src/unk_020a7a0c.cpp);
+    // EVIDENCE: set when the network race ends for the player (NetworkRace finished / retire, src/network/network_race.cpp);
     //   sent in the state (bit 16), NetworkGame::checkPlayersDone sets allDone when every player has it. Was unk_AD.
     u8 done;
     fx32 topGearSpeed;  // EVIDENCE: load: CarParams gearSpeed[numGears - 1]. Was unk_B0.
@@ -102,7 +102,7 @@ struct Player {
     // EVIDENCE: puts the car at m (copies m into the car's matrix, keeping how far it moved). Was func_ov002_02110bd8.
     void placeCar(const MtxFx43* matrix_);
     void func_ov002_02110d34(const char* name);
-    // EVIDENCE: sets vehicleName and carModel; src/unk_02091efc.cpp passes the race entry's vehicle name
+    // EVIDENCE: sets vehicleName and carModel; src/core/in_game_mode.cpp passes the race entry's vehicle name
     //   (raceSetupGetEnvironmentName). Was func_ov002_02110d44.
     void setVehicle(const VehicleNameId& name, s32 carModel_);
 };

@@ -1,7 +1,7 @@
 // 0x020c5718..0x020c59f8 (.text), 0x020e4018..0x020e40e4 (.data): one translation unit, all ARM code.
 //
-// QuitSaveQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6b), derived from
-// MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
+// QuitSaveQueryScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x6b), derived from
+// MenuScreen (src/menus/menu_screen.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
 // text "ExitConfirm" to the tree. The functions come in the reverse of their order here, after the destructor's
 // copies.
 #include <nitro/types.h>
@@ -25,7 +25,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 
 // EVIDENCE: the track editor's quit query (state 0x6b, "ExitConfirm" with "YesButtonText" / "NoButtonText"):
 //   TrackEditor::quit comes here when the track is modified; answer 0 saves then quits (0x71, then state 5),
-//   1 quits (state 5), 2 (B) goes back to the editor (src/unk_020986dc.cpp).
+//   1 quits (state 5), 2 (B) goes back to the editor (src/editor/track_editor.cpp).
 //   Was Unk_020c59d4.
 struct QuitSaveQueryScreen : MenuScreen {
     s32 answer;  // EVIDENCE: the item chosen (onItemChosen), 2 for B (onBack); TrackEditor reads it. Was unk_B4.

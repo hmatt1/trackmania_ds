@@ -6,7 +6,7 @@
 // interface WirelessLayerBase has the slots the game calls, and WirelessLayer is the class; s_instance (data_020f57c0)
 // is the same object for the WM callbacks.
 // Names are placeholders (an address, a vtable slot or an offset) except those with an EVIDENCE comment (here and in
-// src/unk_020f35ec.h).
+// src/network/wireless_layer.h).
 #include <nitro.h>
 #include <nitro/mb.h>
 #include <string.h>
@@ -36,18 +36,18 @@ struct ReceivedMessage {
 
 // EVIDENCE: the queue's arrays (messages, previous, next). Was Unk_0206472c_Arr.
 struct MessageQueueArrays {
-    ReceivedMessage* entries;  // See src/unk_020f5720.h (FileLoadRequestSlots). Was unk_00.
-    s16* prev;  // See src/unk_020f5720.h. Was unk_04.
-    s16* next;  // See src/unk_020f5720.h. Was unk_08.
+    ReceivedMessage* entries;  // See src/io/file_system.h (FileLoadRequestSlots). Was unk_00.
+    s16* prev;  // See src/io/file_system.h. Was unk_04.
+    s16* next;  // See src/io/file_system.h. Was unk_08.
 };
 
 // The list's iterator (vtable 0x020df420).
 // EVIDENCE: the iterator erase returns. Was Unk_020df420.
-// EVIDENCE (slots): as SlotListIter's (src/unk_020f5720.h): next steps once, advance n + 1 times (both return an
+// EVIDENCE (slots): as SlotListIter's (src/io/file_system.h): next steps once, advance n + 1 times (both return an
 //   iterator one entry past where they stepped to), get returns the entry. Were vf0, vf1, vf2.
 struct MessageQueueIter {
-    s16 index;  // See src/unk_020f5720.h (SlotListIter). Was unk_04.
-    MessageQueueArrays* slots;  // See src/unk_020f5720.h. Was unk_08.
+    s16 index;  // See src/io/file_system.h (SlotListIter). Was unk_04.
+    MessageQueueArrays* slots;  // See src/io/file_system.h. Was unk_08.
     MessageQueueIter(s16 index_, MessageQueueArrays* slots_);
     // REVISIT: declared (never defined) only so that get's copy comes out before next's and advance's, as in the ROM:
     // a vtable's copies come out in the order the class body first declares each name. The original probably had
@@ -70,12 +70,12 @@ struct MessageQueueIter {
 // EVIDENCE: receivedQueue's type (24 ReceivedMessage); onDataReceived pushes, receive/releaseReceived take the head.
 //   Was Unk_0206472c_List.
 struct MessageQueue {
-    u32 capacity;  // See src/unk_020f5720.h (FileLoadRequestList). Was unk_00.
-    u32 count;  // See src/unk_020f5720.h. Was unk_04.
-    s16 head;  // See src/unk_020f5720.h. Was unk_08.
-    s16 tail;  // See src/unk_020f5720.h. Was unk_0A.
-    s16 freeSlot;  // See src/unk_020f5720.h. Was unk_0C.
-    MessageQueueArrays slots;  // See src/unk_020f5720.h. Was unk_10.
+    u32 capacity;  // See src/io/file_system.h (FileLoadRequestList). Was unk_00.
+    u32 count;  // See src/io/file_system.h. Was unk_04.
+    s16 head;  // See src/io/file_system.h. Was unk_08.
+    s16 tail;  // See src/io/file_system.h. Was unk_0A.
+    s16 freeSlot;  // See src/io/file_system.h. Was unk_0C.
+    MessageQueueArrays slots;  // See src/io/file_system.h. Was unk_10.
 
     // REVISIT: through a local pointer only so that the class's constructor fills the list through a pointer to
     // it, as the ROM does (0x02067db4); with the members written directly it stores at this + a literal each.

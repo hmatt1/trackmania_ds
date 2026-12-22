@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210a828..0x0210abf0 (.text), 0x02121824..0x02121838 (.rodata), 0x02123ef8..0x02123fd8 (.data): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h). One
+// The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/overlay3/front_end_menu_item.h). One
 // choice node (soundModeChoice): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). enter shows the
 // player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: confirmed) or 1001; leave then
 // writes it to the profile (profileSetSoundMode) and gives the sound object (soundSystem) its output mode (setSoundMode).
@@ -28,16 +28,16 @@ extern UiSpriteTable* uiSpriteTable;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetSoundMode(Profile* self, s32 soundMode);
 
-// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 
-// The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp); NOTE: its real form, see the
-// REVISIT at PtrFrom in src/unk_0208a960.h.
+// The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp); NOTE: its real form, see the
+// REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----

@@ -4,7 +4,7 @@
 //
 // The race result screens: eight classes 0x02042b70 creates (indexes 0x2b..0x32), derived from one abstract base
 // (RaceResultScreen, named for its vtable; its constructor is inlined into theirs), itself derived from MenuScreen
-// (src/unk_020bb914.h). See docs/2026-12-07_object_020bdbf0_notes.md.
+// (src/menus/menu_screen.h). See docs/2026-12-07_object_020bdbf0_notes.md.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -31,14 +31,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+// RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
 };
 
 struct CarAudio {
@@ -51,7 +51,7 @@ struct CarRumble {
     CarRumble();
 };
 
-// src/unk_0209d598.cpp.
+// src/race/recording_manager.cpp.
 struct RecordingManager {
     u8 unk_00[0x14];
     Ptr<CarRecording> lastRecording;
@@ -64,17 +64,17 @@ struct RecordingManager {
 // EVIDENCE: a view of TrackEditor (index 0x56; endTestDrive at 0xe6). Was Unk_020bdbf0_56.
 struct TrackEditorView {
     u8 unk_00[0xe6];
-    u8 endTestDrive;  // See src/unk_020986dc.cpp. Was unk_E6.
+    u8 endTestDrive;  // See src/editor/track_editor.cpp. Was unk_E6.
 };
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020bdbf0_Names (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020bdbf0_Names (a view) here.
 
-// CameraController (src/unk_02097eb0.h) in place of a view; CameraController was Unk_027e0bac_Part (a view) here.
+// CameraController (src/race/camera_controller.h) in place of a view; CameraController was Unk_027e0bac_Part (a view) here.
 
 struct CameraManager {
     u8 unk_00[0x28];
-    s32 fovKick;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_28.
-    u8 fovKickRising;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_2C.
+    s32 fovKick;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_28.
+    u8 fovKickRising;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_2C.
 };
 
 extern "C" {
@@ -98,7 +98,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// REVISIT: as in src/unk_020c6010.cpp (src/unk_0208a960.h, PtrFrom); its real form is not known.
+// REVISIT: as in src/hud/network_panel.cpp (src/menus/ui_nodes.h, PtrFrom); its real form is not known.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 extern RecordingManager* recordingManager;
 extern u8 recordingEnabled;
@@ -118,7 +118,7 @@ void raceTrackResetWithHud(RaceTrack* self);
 void raceTrackRestart(RaceTrack* self, int toStart);
 }
 
-// The HUD (src/unk_020c6010.cpp); only what this file calls.
+// The HUD (src/hud/network_panel.cpp); only what this file calls.
 struct NetworkPanel {
     s32 getBestTime(int player);
 };
@@ -146,7 +146,7 @@ struct NetworkRaceRank {
     }
 };
 
-// A counter of overlay 2's (84 bytes; as in src/unk_020c6010.cpp).
+// A counter of overlay 2's (84 bytes; as in src/hud/network_panel.cpp).
 struct HudTimer {
     u8 unk_00[0x54];
 
@@ -327,7 +327,7 @@ struct NetworkRaceResultScreen : RaceResultScreen {
 
 #include <nitro/codereset.h>
 
-// Whether a later entry of the table `mode` (of the progression tables, src/unk_020bc444.cpp) than challenge is still open
+// Whether a later entry of the table `mode` (of the progression tables, src/io/progression.cpp) than challenge is still open
 // for `kind` (5 and 6 have none); challenge is left at it.
 static inline BOOL findNextUnlocked(Progression* progression_, s32 mode, s32 kind, u32& challenge) {
     if (kind != 5 && kind != 6) {
@@ -400,7 +400,7 @@ static inline void finishNetworkGame(MenuScreen* self) {
 // ---- the base ----
 
 // REVISIT: no auto-inlining here: the ROM calls the base's helpers even where they have one caller (0x020c0604,
-// 0x020c0914, 0x020c0b24, ...), as in src/unk_0205c348.cpp; the pragma stands for whatever the original had.
+// 0x020c0914, 0x020c0b24, ...), as in src/io/xml_reader.cpp; the pragma stands for whatever the original had.
 #pragma auto_inline off
 
 void RaceResultScreen::enter(int prevState) {
@@ -645,7 +645,7 @@ s32 RaceResultScreen::getMedal() {
 }
 
 // The record is copied member by member into the stack (it has a constructor) and only the copies of bytes 0..3
-// are dropped: the scalar members before the enum at 4 (src/unk_02042600.h).
+// are dropped: the scalar members before the enum at 4 (src/io/save_tables.h).
 s32 RaceResultScreen::getRaceMedal() {
     s32 author;
     s32 gold;
@@ -1235,7 +1235,7 @@ void QuickRaceResultScreen::leave(int nextState) {
     RaceResultScreen::leave(nextState);
 }
 
-// REVISIT: a view of the hot seat race (class index 0x29, src/unk_020b2570.cpp): only the member this file calls.
+// REVISIT: a view of the hot seat race (class index 0x29, src/race/hot_seat_race.cpp): only the member this file calls.
 struct HotSeatRace {
     s32 getWinner();  // the winner's index, -1 for a draw
 };
@@ -1316,7 +1316,7 @@ void NetworkNextRaceScreen::makeItems(MenuItems* items, MenuItemLayout* layout_)
     }
 }
 
-// The number of players (src/unk_027e0bb4.h); as an int, the loop's compare is signed.
+// The number of players (src/race/player_manager.h); as an int, the loop's compare is signed.
 static inline int playerCount(PlayerManager* self) {
     return self->players.size();
 }

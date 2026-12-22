@@ -1,7 +1,7 @@
 // 0x02076fec..0x020771d0 (.text), 0x020d3bec..0x020d3c34 (.init), 0x020db618 (.ctor), 0x020e05ec..0x020e061c
 // (.data), 0x020fc084..0x020fc0bc (.bss): one translation unit, Thumb.
 //
-// dsRawFile (src/unk_02076fec.h): a file of the ROM file system opened with FS_OpenFile; and its pool
+// dsRawFile (src/io/raw_file.h): a file of the ROM file system opened with FS_OpenFile; and its pool
 // rawFilePool. The object's functions come in the reverse of their order here.
 #include <nitro.h>
 
@@ -15,7 +15,7 @@ dsRawFile::dsRawFile(const char* path) : opened(0) {
     opened = FS_OpenFile(&fsFile, path) > 0;
 }
 
-// REVISIT: read volatile as in dsPackedFile's destructor (src/unk_02076d24.cpp): the statics' destructors read
+// REVISIT: read volatile as in dsPackedFile's destructor (src/io/packed_file.cpp): the statics' destructors read
 // the flag again where a plain read reuses the value just tested.
 dsRawFile::~dsRawFile() {
     if (*(volatile u8*)&opened) {

@@ -2,7 +2,7 @@
 // i = 0..2, and 9) and creates the one SavedTracks (savedTracks). Its functions write each object's data through
 // SaveWriter to the object behind cardBackup, and read it back through SaveReader. Both put the bits through
 // a shift register with the polynomial 0x04c11db7 (unk_04), and a 16-bit word (unk_10 / unk_14) at the start of
-// every unk_14 / unk_18 bytes. src/unk_02041c40.cpp and src/unk_02041e40.cpp have the functions.
+// every unk_14 / unk_18 bytes. src/io/save_tables_save_check.cpp and src/io/save_tables_load.cpp have the functions.
 // SaveTable's and SavedTracks's inline destructors are ARM code in the ROM: their classes are read in ARM mode.
 #ifndef UNK_02042600_H
 #define UNK_02042600_H
@@ -20,13 +20,13 @@ struct CardBackupBase {
     virtual void setBusy(u8 busy_);
 };
 
-// The tables of the game's progression and shops (src/unk_020bc444.cpp reads them from the scripts
+// The tables of the game's progression and shops (src/io/progression.cpp reads them from the scripts
 // "config/<name>"): the platform (platforms) and puzzle (puzzles) levels, 15 each (difficulty * 3 + level), the
 // races (races, 90: race + difficulty * 15 + environment * 5), the three lists of blocks (blocks, one per
 // environment, counts blockCounts), the tracks (tracks) and skins (skins) of the shops. The script entries are
 // positional (no keys), so the fields are named from what the code does with them.
 // Medal triples are gold, silver, bronze: getRequiredMedals' three outputs are printed by the locked message
-// "LockedRequirementBronzeSilverGold" as (third, second, first) (src/unk_ov003_021037c0.cpp vf29), and isLocked
+// "LockedRequirementBronzeSilverGold" as (third, second, first) (src/overlay3/difficulty_menu.cpp vf29), and isLocked
 // compares the first with the profile's count of kind 0, the second with kind 1, the third with kind 2.
 // EVIDENCE: PlatformProgressionEntry, RaceProgressionEntry, PuzzleProgressionEntry: one is made per entry of the
 //   script "config/PlatformProgression" / "config/RaceProgression" / "config/PuzzleProgression" (global tables of the
@@ -57,15 +57,15 @@ struct PuzzleProgressionEntry {
     s16 coppers;    // EVIDENCE: coppers: getCopperReward's value for it. Was unk_14.
 };
 // EVIDENCE: BlockShopEntry, TrackShopEntry, SkinShopEntry: one per entry of "config/BlockShop" / "config/TrackShop" /
-//   "config/SkinShop"; the shop list (src/unk_ov003_02117fd0.cpp vf28) shows each as an item (name, "%dc" price,
-//   0x98 "already owned" when owned) and the purchase screen (src/unk_ov003_021196dc.cpp) takes the price from the
+//   "config/SkinShop"; the shop list (src/overlay3/shop_lists_base.cpp vf28) shows each as an item (name, "%dc" price,
+//   0x98 "already owned" when owned) and the purchase screen (src/overlay3/shop_purchase_confirm.cpp) takes the price from the
 //   coppers and clears its ShopLocks flag. Were Unk_020ffd2c_Block, Unk_020ffd2c_Track, Unk_020ffd2c_Skin.
 //   Its partial views, replaced by it (V3): Was Unk_020bce94_Rec.
 struct BlockShopEntry {
     s16 price;  // EVIDENCE: price: the shop's price ("%dc"), taken from the coppers on purchase. Was unk_00.
     u8 unk_02;   // NOTE: the entry's value 3; not read here.
     u8 owned;   // EVIDENCE: owned: set from ShopLocks (flag 0) by getBlockShopEntry; 0x98 "owned" in the shop. Was unk_03.
-    u8 pieceId;   // EVIDENCE: pieceId: the editor asks isBlockLocked with its piece's id (src/unk_ov002_02101cd0.cpp). Was unk_04.
+    u8 pieceId;   // EVIDENCE: pieceId: the editor asks isBlockLocked with its piece's id (src/overlay2/ov002_editor_ui.cpp). Was unk_04.
     char* name;  // EVIDENCE: name: the shop item's name. Was unk_08.
     s32 modelScale;  // EVIDENCE: "config/BlockShop" value 5, in thousandths; ShopBlockListScreen::loadBlockModel scales the shop's piece model by it (its modelScale). Was unk_0C.
     s32 offsetZ;  // EVIDENCE: value 6, thousandths; loadBlockModel copies it to ShopBlockListScreen::offsetZ (model position offset). Was unk_10.
@@ -75,7 +75,7 @@ struct BlockShopEntry {
 struct TrackShopEntry {
     u8 unk_00;   // NOTE: the shop list puts it in the item's id ((unk_00 << 3) | kind); what it is is not shown.
     s16 price;  // EVIDENCE: price: as BlockShopEntry's. Was unk_02.
-    s32 environment;  // EVIDENCE: environment: the shop's per-environment track lists (src/unk_ov003_02119020.cpp) show the
+    s32 environment;  // EVIDENCE: environment: the shop's per-environment track lists (src/overlay3/shop_track_lists.cpp) show the
                  //   entries whose environment is 0..2. Was unk_04.
     s32 unk_08;
     u8 unk_0C;
@@ -85,7 +85,7 @@ struct TrackShopEntry {
 struct SkinShopEntry {
     u8 unk_00;   // NOTE: as TrackShopEntry's unk_00.
     s16 price;  // EVIDENCE: price: as BlockShopEntry's. Was unk_02.
-    s32 car;  // EVIDENCE: car: the shop's per-car skin lists (src/unk_ov003_021189d4.cpp) show the entries whose
+    s32 car;  // EVIDENCE: car: the shop's per-car skin lists (src/overlay3/shop_skin_lists.cpp) show the entries whose
                  //   car is 0..2. Was unk_04.
     u8 notInShop;   // EVIDENCE: notInShop: 1 leaves it out of the shop list, and isSkinLocked never calls it locked. Was unk_08.
     u8 owned;   // EVIDENCE: owned: set by getSkinShopEntry (not notInShop and ShopLocks' flag 0). Was unk_09.
@@ -99,7 +99,7 @@ struct Progression {
     // EVIDENCE: cheats: bit n set by setCheat for the name-entry code n (findCheat; "CheatUnlockMsgTracks" 1, "Blocks"
     //   2, "Skins" 3, "Coppers" 4); bit 1 unlocks progression, 2 blocks, 3 skins, 4 gives 99999 coppers; any bit set
     //   turns saving off (SaveTables::save, isDirty). Was unk_04. Session 20261217-130435: 0x1e after the four codes
-    //   (cheatCodes, src/unk_020bc444.cpp); in session 20261217-135014 (cheats on) the editor's save button refused.
+    //   (cheatCodes, src/io/progression.cpp); in session 20261217-135014 (cheats on) the editor's save button refused.
     u32 cheats;
     PlatformProgressionEntry* platforms[15];  // EVIDENCE: platforms. Was unk_08.
     RaceProgressionEntry* races[90];      // EVIDENCE: races. Was unk_44.
@@ -158,7 +158,7 @@ struct SaveWriter {
     void writeBits(u32 value, u32 bitCount);
     void writeByteBits(u8 value, u32 count);
     // EVIDENCE: writeByteBits(p[i], 8) for count bytes (the profile's playTime, the saved track's buffer). ARM:
-    //   src/unk_020cb8b8.cpp. Was func_020cc4f4.
+    //   src/io/profile_progress.cpp. Was func_020cc4f4.
     void writeBytes(const void* src, u32 count);
 };
 
@@ -187,7 +187,7 @@ struct SaveReader {
     void init(u32 size, u16 blockMarker_, u32 blockSize_, u32 cardOffset_, u32 bytesLeft_);
     void readBlockHeader();
     u32 readBits(u32 count);
-    // EVIDENCE: p[i] = readBits(8) for count bytes (as writeBytes). ARM: src/unk_020cb8b8.cpp. Was func_020cc728.
+    // EVIDENCE: p[i] = readBits(8) for count bytes (as writeBytes). ARM: src/io/profile_progress.cpp. Was func_020cc728.
     void readBytes(u32 count, void* dst);
 };
 
@@ -201,7 +201,7 @@ struct SaveReader {
 //   to put back the defaults (the constructors call it too; ShopLocks' sets every flag, ProfileProgress's zeroes the
 //   counts). Was Unk_02042710; reset/load/save were vf2/vf3/vf4.
 struct SaveTable {
-    // From the derived constructors (src/unk_020c59f8.cpp): dirty 0, unk_05 1.
+    // From the derived constructors (src/io/shop_locks.cpp): dirty 0, unk_05 1.
     SaveTable() : dirty(0), unk_05(1) {}
     virtual ~SaveTable() {}
     virtual void reset() = 0;
@@ -216,7 +216,7 @@ struct SaveTable {
 };
 
 // The type of the record's unk_04. It is an enumeration: where the ROM copies a record member by member into a local
-// (0x020c06c4, src/unk_020bdbf0.cpp) it drops only the copies of bytes 0..3, which an enum at 4 gives and s32 does
+// (0x020c06c4, src/menus/race_result_screens.cpp) it drops only the copies of bytes 0..3, which an enum at 4 gives and s32 does
 // not (docs/2026-12-07_object_020bdbf0_notes.md, 0x020c06c4).
 // REVISIT: no enumerator's name is known, so the values stay numbers and assignments from numbers cast.
 // Was Unk_02093828_04.
@@ -253,7 +253,7 @@ struct TrackInfo {
     //   it; setup gives 2. Was unk_0C.
     s32 difficulty;
     s32 authorTime;  // EVIDENCE: the "AuthorTime" key, through setAuthorTime. Was unk_10.
-    char trackName[12];  // EVIDENCE: shown as a custom track's name where campaign tracks show getTrackName (src/unk_ov002_0211a91c.cpp). Was unk_14.
+    char trackName[12];  // EVIDENCE: shown as a custom track's name where campaign tracks show getTrackName (src/overlay2/ov002_race_hud.cpp). Was unk_14.
     char authorName[12];  // EVIDENCE: the "AuthorName" key. Was unk_20.
     u32 year;  // EVIDENCE: stampDate (0x0209368c): ownerInfo's getDate (year, month, day). Was unk_2C.
     u32 month;  // EVIDENCE: see year. Was unk_30.
@@ -261,7 +261,7 @@ struct TrackInfo {
     u32 hour;  // EVIDENCE: stampDate: vf7 (hour, minute, second). Was unk_38.
     u32 minute;  // EVIDENCE: see hour. Was unk_3C.
     u32 second;  // EVIDENCE: see hour. Was unk_40.
-    s32 goldTime;  // EVIDENCE: authorTime + 0x2000 (setAuthorTime); read as gold beside silver and bronze (src/unk_020bdbf0.cpp), the HUD's target times (src/unk_ov002_0211a91c.cpp). Was unk_44.
+    s32 goldTime;  // EVIDENCE: authorTime + 0x2000 (setAuthorTime); read as gold beside silver and bronze (src/menus/race_result_screens.cpp), the HUD's target times (src/overlay2/ov002_race_hud.cpp). Was unk_44.
     s32 silverTime;  // EVIDENCE: goldTime + 0x3000; the silver time beside it. Was unk_48.
     s32 bronzeTime;  // EVIDENCE: silverTime + 0x5000; the bronze time beside it. Was unk_4C.
     u8 goldRetries;    // EVIDENCE: authorRetries + 1 (setAuthorRetries); getPlatformMedalTargets' gold, shown by the gold icon (135). Was unk_50.
@@ -269,7 +269,7 @@ struct TrackInfo {
     u8 bronzeRetries;  // EVIDENCE: silverRetries + 1; the bronze target. Was unk_52.
 };
 
-// The table of 60 records (TrackInfo) and two save buffers (src/unk_020d0da0.cpp, all ARM code). The records are
+// The table of 60 records (TrackInfo) and two save buffers (src/io/saved_tracks.cpp, all ARM code). The records are
 // read back from a buffer's bits (bitPos: the bit position); the buffers go through SaveWriter / SaveReader to
 // 0xd00 + slot * 0x1fc of the object behind cardBackup (0x8500 + slot * 0x1fc: the second copy).
 // EVIDENCE: the saved tracks: 60 TrackInfo records (infos) with their packed data in the save, slot by slot through
@@ -337,7 +337,7 @@ struct SavedTracks {
         u8 unk_08[(size) - 8];                      \
     }
 
-// The first save table (src/unk_020af860.cpp): vf5 gives 22; overlay code reads and sets the fields through the
+// The first save table (src/io/profile.cpp): vf5 gives 22; overlay code reads and sets the fields through the
 // plain functions there.
 // EVIDENCE: Profile: a player profile's own settings, the first of the three tables per profile (SaveTables::tables
 //   [profile * 3]): the profile's name (the profile select's item text, "ProfileNameButton"), whether the slot is in
@@ -359,24 +359,24 @@ struct Profile : SaveTable {
     //   texts' language from it (-1: none yet, the texts' one is stored). 3 bits; 7 is kept as -1. Was unk_08.
     s32 language;
     // EVIDENCE: ControlOptionsScreen's "ControlRight" (choice 0) when 1, "ControlLeft" when 0; the race's
-    //   controlScheme is rightHanded == 0 (src/unk_ov002_02101cd0.cpp). Was unk_0C.
+    //   controlScheme is rightHanded == 0 (src/overlay2/ov002_editor_ui.cpp). Was unk_0C.
     u8 rightHanded;
     u8 unk_0D;  // NOTE: 1 bit, 1 by default; no reader found
     u8 unk_0E;  // NOTE: 1 bit, 0 by default; no reader found
-    // EVIDENCE: ControlOptionsScreen's "RumbleOn" (choice 0) when 1; the Rumble Pak object (src/unk_020a759c.cpp)
+    // EVIDENCE: ControlOptionsScreen's "RumbleOn" (choice 0) when 1; the Rumble Pak object (src/core/car_rumble.cpp)
     //   rumbles only while it is set. Was unk_0F.
     u8 rumble;
-    // EVIDENCE: InGameMode::enter (src/unk_02091efc.cpp) puts the main (3D) screen at the bottom unless it is set
+    // EVIDENCE: InGameMode::enter (src/core/in_game_mode.cpp) puts the main (3D) screen at the bottom unless it is set
     //   (setMainOnBottom(mainOnTop == 0)); 1 bit, 1 by default; nothing sets it. Was unk_10.
     u8 mainOnTop;
     // EVIDENCE: DisplayOptionsScreen's "StadiumCamera", "DesertCamera", "RallyCamera" (0 "CameraTypeChase1", 1
     //   "CameraTypeBumper", 2 "CameraTypeChase2"), by environment; the race's camera switch stores its choice here
-    //   (profileSetCamera, src/unk_ov002_0211d9b0.cpp). Was unk_14.
+    //   (profileSetCamera, src/overlay2/ov002_car_audio.cpp). Was unk_14.
     s32 cameras[3];
     u8 unk_20;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[0].
     u8 unk_21;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[1].
     // EVIDENCE: DisplayOptionsScreen's "OpponentNamesOn" (choice 0) when 1 (profileSetShowOpponentNames); in a network
-    //   race PlayerCar makes the other players' name texts only while it is set (src/unk_ov002_0210bdfc.cpp). Was
+    //   race PlayerCar makes the other players' name texts only while it is set (src/overlay2/ov002_player_car.cpp). Was
     //   unk_20[2].
     u8 showOpponentNames;
     // EVIDENCE: FrontEndMode::enter and the state 3 entered from 0x55 turn the music on or off by it
@@ -384,7 +384,7 @@ struct Profile : SaveTable {
     u8 menuMusic;
     // EVIDENCE: FrontEndMode::enter turns the sounds on or off by it (audioManagerSetSoundsOn). Was unk_20[4].
     u8 menuSounds;
-    // EVIDENCE: InGameMode::enter (src/unk_02091efc.cpp) turns the music on or off by it (audioManagerSetMusicOn).
+    // EVIDENCE: InGameMode::enter (src/core/in_game_mode.cpp) turns the music on or off by it (audioManagerSetMusicOn).
     //   Was unk_20[5] (unk_25 in the partial views).
     u8 raceMusic;
     // EVIDENCE: InGameMode::enter turns the sounds on or off by it (audioManagerSetSoundsOn). Not saved. Was
@@ -414,11 +414,11 @@ struct Profile : SaveTable {
     s32 carSkins[3];
     // EVIDENCE: the next race's time of day (RaceSetup::timeOfDay): raceSetupSetRace and the hot seat setup take it
     //   and move it on, 0..2. Was unk_A4.
-    //   u32: both wrap it with an unsigned compare (> 2), src/unk_02093890.cpp's needs the type.
+    //   u32: both wrap it with an unsigned compare (> 2), src/race/race_setup.cpp's needs the type.
     u32 nextTimeOfDay;
 };
-// The third save table (src/unk_020cb8b8.cpp). The 15-entry tables are indexed a * 3 + b (a < 5, b < 3), the 90-entry
-// ones b * 15 + a * 5 + c; "mode" arguments go through one mapping to 0..4 (src/unk_020cb8b8.cpp).
+// The third save table (src/io/profile_progress.cpp). The 15-entry tables are indexed a * 3 + b (a < 5, b < 3), the 90-entry
+// ones b * 15 + a * 5 + c; "mode" arguments go through one mapping to 0..4 (src/io/profile_progress.cpp).
 // EVIDENCE: ProfileProgress: a profile's progress, the third of its three tables (SaveTables::tables[profile * 3 +
 //   2]): its coppers ("[%uc]" on the profile screens, spent by the shop), medal counts and medals per track, best
 //   times and retries, and the statistics pages' counts ("StatisticsPlayTime", "StatisticsRacesWon", ...);
@@ -457,7 +457,7 @@ struct ProfileProgress : SaveTable {
 
     // The statistics pages' counts (StatisticsPageScreen), by mode index (0 race, 1 puzzle, 2 platform, 4 network).
     s32 playTime[5];  // EVIDENCE: "StatisticsPlayTime" ("StatisticsRaceTime" for puzzle); addPlayTime adds raceHud's raceTime. Was unk_08.
-    u32 resetCount[3];  // EVIDENCE: "StatisticsResetCount"; countReset on the restart key (src/unk_01fffa74.cpp). Was unk_1C.
+    u32 resetCount[3];  // EVIDENCE: "StatisticsResetCount"; countReset on the restart key (src/race/update_race.cpp). Was unk_1C.
     u32 challengeCount[5];  // EVIDENCE: "StatisticsNumChallenges" ("StatisticsNumRaces" for network); countChallenge at the race's start. Was unk_28.
     u32 finishCount[3];  // EVIDENCE: "StatisticsFinishCount"; countFinish from RaceResultScreen::saveRecord. Was unk_3C.
     u32 raceCoppers;  // EVIDENCE: addCoppers' share of race modes 1 and 3; getCoppers(0) ("StatisticsCoppers"). Was unk_48.
@@ -483,16 +483,16 @@ struct ProfileProgress : SaveTable {
     u16 platformFinishes[15];  // EVIDENCE: each recordPlatformRetries counts one; the favourite platform challenge. Was unk_36C.
     u16 puzzleFinishes[15];  // EVIDENCE: each recordPuzzleTime counts one; the favourite puzzle challenge. Was unk_38A.
     u16 unk_3A8[90];  // NOTE: getFavouriteChallenge's kind 4 counts; nothing found adds to it
-    u8 trackSaved;  // EVIDENCE: set by setTrackSaved when the editor stores a track (src/unk_020986dc.cpp); isPuzzleModeOpen. Was unk_45C.
+    u8 trackSaved;  // EVIDENCE: set by setTrackSaved when the editor stores a track (src/editor/track_editor.cpp); isPuzzleModeOpen. Was unk_45C.
     u32 networkModeCounts[3];  // EVIDENCE: countNetworkMode per network race's mode; "StatisticsFavouriteMode" (getFavouriteNetworkMode). Was unk_460.
     u32 racesWon;  // EVIDENCE: "StatisticsRacesWon"; countRaceWon when the local player wins a network race. Was unk_46C.
     u32 racesLost;  // EVIDENCE: "StatisticsRacesLost"; countRaceLost otherwise. Was unk_470.
 };
 
-// Three tables of flags (3 x 64, 48 and 49 bytes), saved and loaded one bit each; src/unk_020c59f8.cpp.
+// Three tables of flags (3 x 64, 48 and 49 bytes), saved and loaded one bit each; src/io/shop_locks.cpp.
 // EVIDENCE: ShopLocks: one flag per BlockShop entry (per environment, 64 each), TrackShop entry (48) and SkinShop
 //   entry (49), matching Progression's tables; reset sets them all (locked), the purchase screen clears the bought
-//   thing's (src/unk_ov003_021196dc.cpp: "ShopConfirmPurchase", then setTrackLock/setBlockLock/setSkinLock(i, 0)),
+//   thing's (src/overlay3/shop_purchase_confirm.cpp: "ShopConfirmPurchase", then setTrackLock/setBlockLock/setSkinLock(i, 0)),
 //   and getTrackShopEntry & co. call an entry owned when its flag is 0. Was Unk_020c5cdc (its getters/setters were
 //   func_020c5aa0/88/7c/68/5c/48).
 struct ShopLocks : SaveTable {
@@ -512,7 +512,7 @@ struct ShopLocks : SaveTable {
     u8 trackLocks[48];     // EVIDENCE: trackLocks: getTrackLock/setTrackLock. Was unk_C6.
     u8 skinLocks[49];      // EVIDENCE: skinLocks: getSkinLock/setSkinLock. Was unk_F6.
 };
-// The fourth save table (src/unk_020b5208.cpp): 60 slots of 10 bits; saveTables->tables[9]. vf5 gives 410.
+// The fourth save table (src/io/saved_track_slots.cpp): 60 slots of 10 bits; saveTables->tables[9]. vf5 gives 410.
 // EVIDENCE: the slots of the 60 saved tracks: SavedTracks reads, stores and deletes a track through these slots (the
 //   n-th used one, savedTrackSlotsFind) and counts them (savedTrackSlotsCount: savedCount, freeSlotCount). Was
 //   Unk_020b5344.
@@ -538,7 +538,7 @@ struct SaveTableEntry {
 
 // EVIDENCE: SaveTables: holds the ten SaveTables (three per profile, entries 3i..3i + 2, and one shared, entry 9) and
 //   saves (save), loads (load) and erases (erase) them on the object behind cardBackup; the save screen
-//   (src/unk_0209763c.cpp, "savescreen") calls load for job 0, save for 1 and 2 ("Saving"), erase for 3
+//   (src/menus/save_screen.cpp, "savescreen") calls load for job 0, save for 1 and 2 ("Saving"), erase for 3
 //   ("Deleting"), canReadStorage for 4. Was Unk_02042600 (global data_020f361c, now saveTables).
 //   Its partial views, replaced by it (V3): Was Unk_ov002_0210bddc_Save.
 struct SaveTables {

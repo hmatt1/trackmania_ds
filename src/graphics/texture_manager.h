@@ -1,7 +1,7 @@
 // TextureManager, the texture manager (the singleton textureManager, made on first use): it places the models' textures
 // and palettes in texture and palette VRAM (NitroSystem's default VRAM functions), counts the bytes used (texVramUsed,
 // tex4x4VramUsed, plttVramUsed) and queues their loads, which the ITCM function loadQueuedTextures does
-// during the vertical blank. src/unk_02078434.cpp has its functions.
+// during the vertical blank. src/graphics/texture_manager.cpp has its functions.
 #ifndef UNK_020FC150_H
 #define UNK_020FC150_H
 
@@ -10,8 +10,8 @@
 
 #include "ref_counted.h"
 
-struct Model;  // src/unk_02054d08.h
-struct Texture;  // src/unk_02054d08.h
+struct Model;  // src/resources/model_resource.h
+struct Texture;  // src/resources/model_resource.h
 struct NNSG3dResName;
 
 // A queued load (0x18 bytes): the texture and the model whose file has its data (0: plttSrc/texSrc point at it),

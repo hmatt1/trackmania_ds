@@ -9,7 +9,7 @@
 #include <nitro/code32.h>
 
 // EVIDENCE: the camera of kind 5: its update and reset only call the base's, so its matrix stays what its users copy
-//   into getMatrix(): TrackEditor (src/unk_020986dc.cpp, "puz/%s/%d") copies a saved view into it and switches to kind 5.
+//   into getMatrix(): TrackEditor (src/editor/track_editor.cpp, "puz/%s/%d") copies a saved view into it and switches to kind 5.
 //   Was Unk_ov002_02124314.
 //   Workbench sessions 20261210-141258/141300: TrackEditor::enter switched to kind 5 with a reset (cameraManagerSwitchTo
 //   -> StaticCamera::reset, f5160) on entering the editor; its update never ran there (cameraManagerUpdate did not

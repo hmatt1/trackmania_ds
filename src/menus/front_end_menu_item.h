@@ -1,6 +1,6 @@
 // FrontEndMenuItem: the item of overlay 3's menu screens (0x3c bytes), what FrontEndMenuScreen::makeItems pushes into the
 // screen's item vector (unk_64). std::vector<FrontEndMenuItem>::push_back and its copies are in the main module
-// (src/unk_020d1bdc.cpp, 0x020d1bdc..; overlay 3 calls them from 67 places); its constructor is overlay 3's
+// (src/menus/front_end_menu_item_vector_copies.cpp, 0x020d1bdc..; overlay 3 calls them from 67 places); its constructor is overlay 3's
 // 0x021111e0. The type is named after the allocator's construct (0x020d1c4c), the copy.
 // No instruction-mode pragmas: the including file chooses.
 // Names are placeholders except where the code shows what a thing is.
@@ -13,8 +13,8 @@
 #include "vec2.h"
 
 // What an item leads to (the constructor's second value: the main menu's 0x5c, 0x67, ...). An enumeration, as the
-// main module's twin MenuItemTarget (src/unk_020bb914.h): overlay 3's std::swap of two items (0x02120548,
-// src/unk_ov003_0211ec74.cpp) keeps only word 0 of its temporary in a register, which a non-integer member at 0x04
+// main module's twin MenuItemTarget (src/menus/menu_screen.h): overlay 3's std::swap of two items (0x02120548,
+// src/overlay3/saved_tracks_list.cpp) keeps only word 0 of its temporary in a register, which a non-integer member at 0x04
 // gives. REVISIT: no enumerator's name is known.
 // EVIDENCE: FrontEndMenuItemTarget: the state an item leads to. Was Unk_020d1c4c_04.
 enum FrontEndMenuItemTarget { FrontEndMenuItemTarget_None = 0 };
@@ -30,8 +30,8 @@ struct FrontEndMenuItem {
     FrontEndMenuItemTarget target;  // EVIDENCE: the state goTo goes to on confirm (152, 149: none). Was unk_04.
     u32 fade;  // EVIDENCE: goTo's fade on confirm (2 to white, 1 to black), as MenuItem::fade. Was unk_08.
     u8 changesMode;  // EVIDENCE: goTo's how is 1 (switchMode) when set, as MenuItem::changesMode. Was unk_0C.
-    // EVIDENCE: the index of what the item stands for: a savedTracks record (src/unk_020c5d20.cpp, src/unk_ov003_0211ec74.cpp),
-    //   a shop entry (src/unk_ov003_02117fd0.cpp: item i), the constructor's e; as MenuItem::entryIndex. Was unk_10.
+    // EVIDENCE: the index of what the item stands for: a savedTracks record (src/menus/load_challenge_screen.cpp, src/overlay3/saved_tracks_list.cpp),
+    //   a shop entry (src/overlay3/shop_lists_base.cpp: item i), the constructor's e; as MenuItem::entryIndex. Was unk_10.
     s32 entryIndex;
     // NOTE: per screen: the saved-track lists' kind (bits 0..1) and 1 << environment (bits 2..4); the shop's id
     //   (setItem's second argument); cf7e8 reads it >> 3.

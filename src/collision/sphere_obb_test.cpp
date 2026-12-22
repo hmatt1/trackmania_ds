@@ -1,5 +1,5 @@
 // 0x0207c090..0x0207cce0 (.text): one translation unit, Thumb.
-// Sphere-vs-OBB collision test (shapePairTests[0][1].unk_00 in src/unk_0205e334.cpp).
+// Sphere-vs-OBB collision test (shapePairTests[0][1].unk_00 in src/collision/collision_world.cpp).
 // The object's functions come in the reverse of their order here.
 // The type and field names below (sphere, box, centre, radius, half size, axes, depth) are read from the
 // arithmetic only: a point is moved into a frame of three axes, its absolute coordinates are compared with
@@ -12,7 +12,7 @@
 #include "fx_vec3_impl.h"
 
 // Three fx32s read by index (sphereBoxInside's penetration depths).
-// REVISIT: not the game's vector (FxVec3, src/unk_020567e0.h): FxVec3 read through a pointer ((&v.x)[i] or vecElem)
+// REVISIT: not the game's vector (FxVec3, src/collision/fx_vec3.h): FxVec3 read through a pointer ((&v.x)[i] or vecElem)
 // instead of this int operator[] changes sphereBoxInside's code (2026-12-17). What the original had is not known.
 struct Vec3 {
     fx32 x;

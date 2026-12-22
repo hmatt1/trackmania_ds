@@ -1,11 +1,11 @@
 // 0x02090c14..0x020912f8 (.text), 0x020e1284..0x020e1300 (.data), 0x020ffc08 (.bss): one translation unit, Thumb.
 //
-// The font set behind uiFactory (UiFactory, src/unk_0208a960.h): its constructor (NitroMain calls it), the
+// The font set behind uiFactory (UiFactory, src/menus/ui_nodes.h): its constructor (NitroMain calls it), the
 // loader that reads five fonts from a script ("font20" to "font48": "resource", "height", "spaceWidth",
 // "upperCaseOnly" and the "glyphs" table, a character and its width each), and the functions that make the texts'
 // nodes from it; and three functions of a text's character (NodeSprite) that set its sprite from an entry.
 // The object has the functions in the reverse of this file's order.
-// The object has no -1 halfwords of src/unk_020069b8.h's add (see there).
+// The object has no -1 halfwords of src/resources/name_table.h's add (see there).
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "menus/ui_nodes.h"
 #include "lua_ref.h"

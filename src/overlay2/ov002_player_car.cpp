@@ -1,13 +1,13 @@
 // Overlay 2, 0x0210bdfc..0x0210e5cc (.text), 0x0212d138..0x0212d210 (.data): one translation unit, mixed ARM & Thumb.
 //
-// PlayerCar (0x2e4 bytes): a car's visuals in the race (src/unk_020aa35c.cpp makes one per player). It loads the
+// PlayerCar (0x2e4 bytes): a car's visuals in the race (src/car/player_car_list.cpp makes one per player). It loads the
 // body's lods ("Cars/<name>/<variant>/lod<n>"), the four wheels ("lwheel"/"rwheel"), the four hubs (fl, fr, rl, rr, on
 // one environment only), the shadow and, in a network race, the player's name over the car ("network/font",
 // "hud/backing"). It puts them on layer 0 of application and moves them each frame (playerCarUpdate) from the
 // car's matrix (matrix) and the wheels' matrices the physics hand it (PlayerCarView::setWheel/setHubMatrix,
 // main's name for this class). The object starts at 0x0210bdfc: 0x0210bddc and 0x0210bdec are virtual base thunks of
 // the object before (its vtable slots 0x0212d0cc/0x0212d0d0). It ends with the destructor of the car's material
-// VisualShader (ARM, the class's key function; src/unk_ov002_02120bf4.cpp makes one too) and its thunks.
+// VisualShader (ARM, the class's key function; src/overlay2/ov002_track_scene_manager_data.cpp makes one too) and its thunks.
 // The ARM functions come in the reverse of their order here, then the Thumb counted pointers' destructors, the
 // destructor, the constructor with the copies of the arrays' constructors, then VisualShader's destructors.
 // Names are placeholders except where the code shows what a thing is.
@@ -33,9 +33,9 @@ inline NameId<GraphicsNames>::NameId() : id(-1) {}
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// ShopBlockListScreen::setModelName (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
+// ShopBlockListScreen::setModelName (src/menus/shop_block_list_screen.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the car passes its own handles without a copy, which the by-value declaration cannot give; declared
-// by its mangled name with the key by reference, as src/unk_ov002_0210f0e8.cpp does.
+// by its mangled name with the key by reference, as src/overlay2/ov002_shop_block_list.cpp does.
 extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
     Visual3d* v, const NameId<GraphicsNames>& key);
 #define setModel _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE
@@ -61,7 +61,7 @@ struct VehicleConfig {
     const CarParams* getCarParams(const VehicleNameId& name);
 };
 
-// The vehicle's numbers (src/unk_020ffca8_car.h); only what this unit reads.
+// The vehicle's numbers (src/car/car_params.h); only what this unit reads.
 struct CarParams {
     fx32 frontRadius;
     fx32 rearRadius;
@@ -75,22 +75,22 @@ struct CarParams {
 
 struct PlayerView {
     u8 unk_00[0x50];
-    u32 index;  // See src/unk_027e0bb4.h (Player::index). Was unk_50.
+    u32 index;  // See src/race/player_manager.h (Player::index). Was unk_50.
 };
 
 struct PlayerManager {
-    std::vector<PlayerView*> players;  // See src/unk_ov002_0211fa40.cpp. Was unk_00.
+    std::vector<PlayerView*> players;  // See src/overlay2/ov002_player_manager.cpp. Was unk_00.
     u8 unk_0C[0x34 - 0x0c];
-    s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp. Was unk_34.
+    s32 localPlayerIndex;  // See src/overlay2/ov002_player_manager.cpp. Was unk_34.
     u8 unk_38[4];
-    fx64 distances[8][8];  // See src/unk_ov002_0211fa40.cpp. Was unk_3C.
-    s32 lastRecordingGhost;  // See src/unk_ov002_0211fa40.cpp. Was unk_23C.
+    fx64 distances[8][8];  // See src/overlay2/ov002_player_manager.cpp. Was unk_3C.
+    s32 lastRecordingGhost;  // See src/overlay2/ov002_player_manager.cpp. Was unk_23C.
 };
 
 struct RaceTrack;
 struct TrackScene;
 
-// saveTables and the current Profile (src/unk_02042600.h) in place of views: SaveTables was Unk_ov002_0210bddc_Save
+// saveTables and the current Profile (src/io/save_tables.h) in place of views: SaveTables was Unk_ov002_0210bddc_Save
 // (a view) here, Profile was Unk_ov002_0210bddc_SaveEntry (a view).
 
 extern "C" {
@@ -121,7 +121,7 @@ void sprayEmitterReset(SprayEmitter* self);
 void fineSmokeEmitterReset(FineSmokeEmitter* self);
 void fineSmokeEmitterUpdate(FineSmokeEmitter* self, FxVec3 vel, BOOL on);
 VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
-// REVISIT: the emitter's constructor (src/unk_ov002_0210b578.cpp) by its symbol name, called on raw memory as the
+// REVISIT: the emitter's constructor (src/overlay2/ov002_challenge_finish_line_trigger.cpp) by its symbol name, called on raw memory as the
 // ROM does; the class here is only a view of it.
 FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
 }
@@ -160,8 +160,8 @@ FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
     T* operator->() const { return ptr; }                                                                            \
     operator T*() const { return ptr; }
 
-// The four wheels' visuals (main's destructor _ZN11Visual3dRefD1Ev; the name is src/unk_020052cc.cpp's).
-// EVIDENCE: a counted pointer to a Visual3d, as src/unk_020052cc.cpp's. Was Unk_02005a3c.
+// The four wheels' visuals (main's destructor _ZN11Visual3dRefD1Ev; the name is src/race/race_state.cpp's).
+// EVIDENCE: a counted pointer to a Visual3d, as src/race/race_state.cpp's. Was Unk_02005a3c.
 struct Visual3dRef {
     UNK_OV002_0210BDDC_PTR(Visual3dRef, Visual3d)
     ~Visual3dRef();
@@ -187,21 +187,21 @@ struct RefPtr<EditorGridOverlay> {
     ~RefPtr();
 };
 
-// The car's material (src/unk_ov002_02120bf4.cpp makes one too); its destructor is this unit's.
-// EVIDENCE: see src/unk_ov002_02120bf4.cpp (blocks of the "elVisualShader" pool). Was Unk_027e0bb8_9C_18.
+// The car's material (src/overlay2/ov002_track_scene_manager_data.cpp makes one too); its destructor is this unit's.
+// EVIDENCE: see src/overlay2/ov002_track_scene_manager_data.cpp (blocks of the "elVisualShader" pool). Was Unk_027e0bb8_9C_18.
 struct VisualShader : virtual RefCounted {
-    s8 lampAlpha0;  // See src/unk_ov002_02120bf4.cpp ("blight": the brake lights here). Was unk_04.
-    s8 lampAlpha1;  // See src/unk_ov002_02120bf4.cpp ("rlight": the reverse lights here). Was unk_05.
-    s8 lampAlpha2;  // See src/unk_ov002_02120bf4.cpp ("hlight": 19 here). Was unk_06.
+    s8 lampAlpha0;  // See src/overlay2/ov002_track_scene_manager_data.cpp ("blight": the brake lights here). Was unk_04.
+    s8 lampAlpha1;  // See src/overlay2/ov002_track_scene_manager_data.cpp ("rlight": the reverse lights here). Was unk_05.
+    s8 lampAlpha2;  // See src/overlay2/ov002_track_scene_manager_data.cpp ("hlight": 19 here). Was unk_06.
     s8 unk_07;
     u8 unk_08;
     fx32 unk_0C;
     fx32 unk_10;
     fx32 unk_14;
     fx32 unk_18;
-    NameId<GraphicsNames> paintModelName;  // See src/unk_ov002_02120bf4.cpp. Was unk_1C.
-    u8 paletteVariant;  // See src/unk_ov002_02120bf4.cpp. Was unk_20.
-    u32 paletteVram;  // See src/unk_ov002_02120bf4.cpp. Was unk_24.
+    NameId<GraphicsNames> paintModelName;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_1C.
+    u8 paletteVariant;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_20.
+    u32 paletteVram;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_24.
     s8 unk_28;
     s8 unk_29;
     s8 unk_2A;
@@ -236,14 +236,14 @@ struct VisualShader : virtual RefCounted {
     static void operator delete(void* p, size_t size) { poolFree(&visualShaderPool, p, size, size); }
 };
 
-// REVISIT: Visual3d's shader holds the material (a RefPtr<Visual> in src/unk_020559dc.h).
+// REVISIT: Visual3d's shader holds the material (a RefPtr<Visual> in src/graphics/visual3d.h).
 static inline RefPtr<VisualShader>& matOf(Visual3d* self) {
     return *(RefPtr<VisualShader>*)&self->shader;
 }
 
 // ---- the car ----
 
-// EVIDENCE: the class of Player::car (src/unk_ov002_02110e00.h has the players' view of it under this name): what
+// EVIDENCE: the class of Player::car (src/overlay2/ov002_player.h has the players' view of it under this name): what
 //   playerCarList->createCar makes for each player; it shows the car (body lods "Cars/<name>/<variant>/lod<n>",
 //   wheels, hubs, shadow, spray and fine smoke, the network name tag). Was Unk_0210d6a4.
 struct PlayerCar : RefCounted {
@@ -409,7 +409,7 @@ static inline int radiansToSinIdx(fx32 rad) {
 VisualShader::~VisualShader() {}
 #include <nitro/codereset.h>
 
-// As src/unk_ov002_02120bf4.cpp's setParticleSys.
+// As src/overlay2/ov002_track_scene_manager_data.cpp's setParticleSys.
 static inline void setSys(VisualParticle* self, ParticleSystem* system) {
     self->system = system;
 }
@@ -697,7 +697,7 @@ PlayerCar::~PlayerCar() {
 #include <nitro/code32.h>
 
 // EVIDENCE: like playerCarSetReverseLights for the body material's unk_04 (kept between brakeLightMin and
-//   brakeLightMax) and braking. LocalPlayer's update (src/unk_01fff43c.cpp) passes (the brake key held
+//   brakeLightMax) and braking. LocalPlayer's update (src/car/local_player_update.cpp) passes (the brake key held
 //   (input.brake) and a forward gear) or (the throttle key held (input.throttle) and reverse): the car is braking;
 //   the network player passes the received braking flag. Was func_ov002_0210cbcc.
 void playerCarSetBrakeLights(PlayerCar* car, BOOL on) {
@@ -734,7 +734,7 @@ void playerCarSetReverseLights(PlayerCar* car, BOOL on) {
     }
 }
 
-// EVIDENCE: src/unk_020aa35c.cpp calls it for every car each frame: places the body, shadow, wheels, hubs, smoke
+// EVIDENCE: src/car/player_car_list.cpp calls it for every car each frame: places the body, shadow, wheels, hubs, smoke
 //   and name tag from matrix and the wheels' matrices. Was func_ov002_0210c45c.
 void playerCarUpdate(PlayerCar* car) {
     RaceTrack* race = raceTrack;
@@ -858,7 +858,7 @@ void playerCarUpdate(PlayerCar* car) {
 }
 
 // EVIDENCE: shows lodModels[lod] on the body (none for 4), the shadow up to lod 2, the smoke at lod 0 only;
-//   src/unk_020aa35c.cpp chooses it for each car. Was func_ov002_0210c2f4.
+//   src/car/player_car_list.cpp chooses it for each car. Was func_ov002_0210c2f4.
 void playerCarSetLod(PlayerCar* car, u32 lod, int force) {
     if (car->shownLod == lod && !force) {
         return;

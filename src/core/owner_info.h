@@ -1,5 +1,5 @@
 // ownerInfo: the console's owner settings (language, nickname, date and time). The interface OwnerInfoBase and its
-// holder; the object OwnerInfo and its functions are src/unk_0207a998.cpp's (EVIDENCE there). No instruction-mode
+// holder; the object OwnerInfo and its functions are src/core/owner_info.cpp's (EVIDENCE there). No instruction-mode
 // pragmas: the including file chooses.
 #ifndef UNK_0207A998_H
 #define UNK_0207A998_H
@@ -9,7 +9,7 @@
 struct OwnerInfoBase;
 extern OwnerInfoBase* ownerInfo;
 
-// REVISIT: a class template only as src/unk_0205cc9c.cpp's base is one (for the order of its destructor copies).
+// REVISIT: a class template only as src/io/game_card_backup.cpp's base is one (for the order of its destructor copies).
 // EVIDENCE: its constructor points ownerInfo at the object, its destructor clears it. Was Unk_020e0cec_T.
 template <class T>
 struct OwnerInfoHolder {

@@ -1,7 +1,7 @@
 // EditorTestDrive: one of overlay 2's classes on RaceState (index 0x98; constructors 0x0212426c C1 and
 // 0x021242c0 C2, destructors 0x02124204 D2, 0x02124224 D0, 0x0212424c D1, vtable 0x0212dcd0; its code is
-// src/unk_ov002_02123a88.cpp). The track editor (TrackEditor, 0x020986dc) creates it or, in a puzzle, the derived
-// PuzzleTestDrive (src/unk_020b1070.cpp) as its testDrive. Its fields start in
+// src/overlay2/ov002_puzzle_test_drive.cpp). The track editor (TrackEditor, 0x020986dc) creates it or, in a puzzle, the derived
+// PuzzleTestDrive (src/race/puzzle_test_drive.cpp) as its testDrive. Its fields start in
 // RaceState's tail padding (0x46). enter and vf7 are empty inlines whose copies the ROM has at 0x020b1070 and
 // 0x020b1074; canRestart (returns restartAllowed) is 0x020986fc. No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_OV002_0212426C_H
@@ -12,10 +12,10 @@
 
 #include "race_state.h"
 
-// EVIDENCE: TrackEditor's (src/unk_020986dc.cpp) test drive of the track being built: it starts the car at the
+// EVIDENCE: TrackEditor's (src/editor/track_editor.cpp) test drive of the track being built: it starts the car at the
 //   placed piece or the track's start (editorTestDriveSetStart), START either opens the pause screen (0x50) or goes
 //   back to the editor, and at the finish it goes to EditorTestResultScreen (0x2d). TrackEditor::enter makes this
-//   class when !isPuzzle (the free editor) and the derived PuzzleTestDrive (src/unk_020b1070.cpp) in a puzzle.
+//   class when !isPuzzle (the free editor) and the derived PuzzleTestDrive (src/race/puzzle_test_drive.cpp) in a puzzle.
 //   Was Unk_ov002_0212426c, then PuzzleTestDrive.
 struct EditorTestDrive : RaceState {
     EditorTestDrive();
@@ -31,7 +31,7 @@ struct EditorTestDrive : RaceState {
     virtual void startTestDrive();
 
     u8 backToEditor;  // set: the drive is over, back to the editor. EVIDENCE: written by update when START ends a
-                      //   drive from a piece, and by TrackEditor (src/unk_020986dc.cpp) back from 0x50/0x56 with
+                      //   drive from a piece, and by TrackEditor (src/editor/track_editor.cpp) back from 0x50/0x56 with
                       //   endTestDrive, from PuzzleResultScreen 0x2c and from EditorTestResultScreen 0x2d (cleared
                       //   when 0x2c ends a replay); TrackEditor's update stops testDriving when it is set. Was unk_46,
                       //   then restarted (a wrong name: nothing restarts).

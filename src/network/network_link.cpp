@@ -15,7 +15,7 @@
 #include <nitro/code32.h>
 
 extern "C" {
-// EVIDENCE: the one NetworkLink (see src/unk_020416bc.h). Was data_020ffc5c.
+// EVIDENCE: the one NetworkLink (see src/network/network_link.h). Was data_020ffc5c.
 NetworkLink* networkLink;
 }
 

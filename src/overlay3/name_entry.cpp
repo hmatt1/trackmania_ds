@@ -1,8 +1,8 @@
 // Overlay 3, 0x0211c938..0x0211d3f4 (.text), 0x02121b44..0x02121b5c (.init), 0x02121c40..0x02121c44 (.ctor),
 // 0x021266bc..0x021268a4 (.data), 0x02126e90..0x02126e98 (.bss): one translation unit, Thumb.
 //
-// The name entry: NameEntryScreen (index 8), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), the
-// overlay's twin of the editor's src/unk_020caeec.cpp. nameBuf is the name (at most maxChars characters, typed typed)
+// The name entry: NameEntryScreen (index 8), derived from FrontEndScreen (src/overlay3/front_end_menu_item.h), the
+// overlay's twin of the editor's src/menus/file_name_entry_screen.cpp. nameBuf is the name (at most maxChars characters, typed typed)
 // with a keyboard node (keyboard) of uiSpriteTable's; vf8 keeps the name as it was (oldName) and makes the text node
 // (nameNode) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's toggleAccents, 1000
 // accepts it if checkName does, 1001 puts the old name back); checkName refuses a name of spaces, unlocks
@@ -29,25 +29,25 @@
 
 struct UiSpriteTable;
 
-// The keyboard node (from makeKeyboard), as src/unk_020caeec.cpp has it.
+// The keyboard node (from makeKeyboard), as src/menus/file_name_entry_screen.cpp has it.
 struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
     virtual void setLanguage(s32 language);
     virtual void toggleAccents();
-    // REVISIT: a non-virtual wrapper, as in src/unk_020caeec.cpp (the ROM's order of the loads).
+    // REVISIT: a non-virtual wrapper, as in src/menus/file_name_entry_screen.cpp (the ROM's order of the loads).
     void func_vf6(s32 lang) { setLanguage(lang); }
 };
 
 #include <nitro/codereset.h>
 
-// REVISIT: soundEffectNames's object (0x68 bytes, src/unk_0203ddb0.cpp), only the part this unit passes on.
+// REVISIT: soundEffectNames's object (0x68 bytes, src/sound/sound_effect_names.cpp), only the part this unit passes on.
 struct SoundEffectNames {
     u8 unk_00[0x30];
     u8 unk_30[0x38];
     SoundEffectNames();
 };
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_ov003_0211c938_Profile (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_ov003_0211c938_Profile (a view) here.
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
@@ -61,7 +61,7 @@ MenuNode* makeBButton(UiSpriteTable* self, int kind);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
 void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
 char keyboardGetChar(OnScreenKeyboard* self, s32 key);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 int findCheat(Progression* self, const char* code);
@@ -69,7 +69,7 @@ void setCheat(Progression* self, int cheat);
 void profileSetName(Profile* self, const char* name);
 void profileSetInUse(Profile* self, u8 inUse);
 
-// the message screen's setters (src/unk_ov003_0211b4c4.cpp)
+// the message screen's setters (src/overlay3/message_screen.cpp)
 void messageScreenSetNext(s32 next, u8 flag);
 void messageScreenShowTitle(u8 showTitle);
 void messageScreenSetTitleByName(const char* name);
@@ -85,14 +85,14 @@ void messageScreenSetLine2(const char* text);
 void messageScreenSetTextAlone(u8 textAlone);
 }
 
-// REVISIT: the ARM copy of the counted pointers' conversion in src/unk_020caeec.cpp.
+// REVISIT: the ARM copy of the counted pointers' conversion in src/menus/file_name_entry_screen.cpp.
 Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 // ---- the unit ----
 
 // EVIDENCE: NameEntryScreen: screen 8, the profile menu's "ProfileNameButton": a keyboard node and the name typed,
 //   checks the cheat names ("CheatUnlockMsgTracks", "CheatUnlockMsgBlocks", ...) and stores the name in the
-//   profile; the twin of the editor's name entry (src/unk_020caeec.cpp). Was Unk_ov003_0211d388.
+//   profile; the twin of the editor's name entry (src/menus/file_name_entry_screen.cpp). Was Unk_ov003_0211d388.
 struct NameEntryScreen : FrontEndScreen {
     Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
     s32 returnState;  // EVIDENCE: the screen goTo leads to once the name is accepted (enter's arg). Was unk_5C.

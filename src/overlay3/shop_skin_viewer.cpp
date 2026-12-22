@@ -1,13 +1,13 @@
 // Overlay 3, 0x0211d3f4..0x0211e1fc (.text), 0x021218e8..0x02121900 (.rodata), 0x021268a4..0x021269f8 (.data): one
 // translation unit, Thumb code but the copies of the inline destructor (ARM).
 //
-// ShopSkinListScreen (src/unk_ov003_0211e1b0.h), the shop's skin lists' class, on the shop lists' base
-// ShopListScreen: the twin of the main module's ShopBlockListScreen (src/unk_020cf7e8.cpp) with a car's skin in place of
+// ShopSkinListScreen (src/overlay3/shop_skin_viewer.h), the shop's skin lists' class, on the shop lists' base
+// ShopListScreen: the twin of the main module's ShopBlockListScreen (src/menus/shop_block_list_screen.cpp) with a car's skin in place of
 // a block. vf3 sets the backgrounds, the lights and the camera and lists the three cars (raceSetup's names); vf22
 // asks for the skin of item i (i + 6) of the car (car), loaded at once the first time and else after a fade out
 // (updateSkinView loads it when the fade is over); loadSkinModel loads it ("cars/<name>/<skin>/lod<lod>shop") into an
 // Visual3d on the layer, with the textures of lod 1 and of the wheels; updateSkinView turns the camera around it every
-// frame (vf4) and lights it, as the vehicle select's updateCarView (src/unk_ov003_0210e5d0.cpp).
+// frame (vf4) and lights it, as the vehicle select's updateCarView (src/overlay3/vehicle_select.cpp).
 // The object starts with the copies of the inline destructor (D1, D0; the inline vf10/vf11 between them are dropped
 // by the link for the derived lists' copies), then its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211d3f4_notes.md. Names are placeholders except where the code shows what a thing
@@ -39,16 +39,16 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: only what is used here (src/unk_02092e38.cpp creates it; as src/unk_020cf7e8.cpp has it).
+// REVISIT: only what is used here (src/core/front_end_mode.cpp creates it; as src/menus/shop_block_list_screen.cpp has it).
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
+    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
     u8 unk_34[0x38 - 0x34];
 };
 
@@ -65,7 +65,7 @@ void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
 void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
-// REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
+// REVISIT: as in src/menus/shop_block_list_screen.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
 struct ShopBlockListScreen {
     static void setModelName(Visual3d* visual, NameId<GraphicsNames> key);
@@ -96,7 +96,7 @@ static const SkinViewCamera skinViewCameras[3] = {
     {0x2000, 0x6000},
 };
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_020cf7e8.cpp.
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/menus/shop_block_list_screen.cpp.
 static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
@@ -109,7 +109,7 @@ static inline int radiansToSinIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-// REVISIT: as src/unk_020cf7e8.cpp's helpers (their locals come after the caller's on the stack).
+// REVISIT: as src/menus/shop_block_list_screen.cpp's helpers (their locals come after the caller's on the stack).
 static inline void setClearColor(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
     FxColor color(r, gg, b, a);
     g->setClearColor(&color);

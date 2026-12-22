@@ -1,12 +1,12 @@
 // SavedTrackScreen (0x020c70c0..0x020ca350, .data 0x020e42b0..0x020e443c, .bss 0x020ffd50..0x020ffd88, __sinit
 // 0x020d425c), linked: the base of
-// the save and load screens (src/unk_020ca350.cpp, src/unk_020ca6cc.cpp, src/unk_020cac14.cpp); see
+// the save and load screens (src/menus/save_ghost_screen.cpp, src/menus/save_track_screen.cpp, src/menus/load_track_screen.cpp); see
 // docs/2026-12-07_object_020c70c0_notes.md.
 //
-// One translation unit: the class's inline functions are ARM copies first (src/unk_020c846c.h defines the class between
+// One translation unit: the class's inline functions are ARM copies first (src/menus/saved_track_screen.h defines the class between
 // nitro/code32.h and nitro/codereset.h: D1, vf10, vf19, vf20, vf29, D0), then its Thumb functions in the reverse of their
 // order here, then the copies of std::sort for its items (with plain and with reverse iterators). The two orders take
-// their items by value (the item's member types, src/unk_020bb914.h, are what the ROM's copies need).
+// their items by value (the item's member types, src/menus/menu_screen.h, are what the ROM's copies need).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <string.h>
@@ -28,7 +28,7 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 u32 layerGetVisualCount(Layer* self);
@@ -118,7 +118,7 @@ void SavedTrackScreen::saveLayers() {
 }
 
 // REVISIT: called only from vf5, which the ROM does not inline it into (as with the sprite setters in
-// src/unk_0203df5c.cpp: more source than code, or another caller the link dropped).
+// src/core/application.cpp: more source than code, or another caller the link dropped).
 #pragma auto_inline off
 void SavedTrackScreen::restoreLayers() {
     application->releaseLayers();
@@ -174,7 +174,7 @@ void SavedTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
 }
 
 // The menu results MenuScreen::updateScreen does not handle: the sort (0x1f4) and filter (0x1f6) buttons; the rest
-// (-1 among them) do nothing. Was onButton (see src/unk_020bb914.h).
+// (-1 among them) do nothing. Was onButton (see src/menus/menu_screen.h).
 void SavedTrackScreen::onOtherResult(s32 result) {
     switch (result) {
     case 0x1f4:
@@ -343,7 +343,7 @@ void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     for (s32 i = 0; i < n; i++) {
         addEntry(items, 0, i);
     }
-    // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
+    // REVISIT: the items as the std::vector they are (src/menus/menu_screen.h declares them as a struct).
     MenuItemVec& itemList = *(MenuItemVec*)items;
     MenuItemVec::iterator first = itemList.begin();
     MenuItemVec::reverse_iterator last = itemList.rend();

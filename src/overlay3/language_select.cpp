@@ -3,7 +3,7 @@
 // of the inline functions (ARM).
 //
 // The language select screen: LanguageSelectScreen (index 7), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). language is the language chosen, as the screen's index (0 English, 1 French, 2 German,
+// (src/overlay3/front_end_menu_item.h). language is the language chosen, as the screen's index (0 English, 1 French, 2 German,
 // 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
 // (Profile::language) or else the texts' (currentLanguageIndex). vf8 adds the buttons (makeButton, kind 0x84) at the
 // places in DTCM (the US region's three, the others' five), vf7 follows the selected one, shows its language's top
@@ -23,16 +23,16 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: only what is used here (src/unk_02092e38.cpp creates it), as in src/unk_020cf7e8.cpp.
+// REVISIT: only what is used here (src/core/front_end_mode.cpp creates it), as in src/menus/shop_block_list_screen.cpp.
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
+    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
     u8 unk_34[0x38 - 0x34];
 };
 
@@ -97,7 +97,7 @@ static FxVec2 usLanguageButtonPos[3] = {
 };
 #include <nitro/dtcm_end.h>
 
-// The selected node's id (-1: none), the node released at once (as in src/unk_020c2230.cpp).
+// The selected node's id (-1: none), the node released at once (as in src/menus/track_settings_screen.cpp).
 // REVISIT: an inline helper (vf7's only call), for the node's stack place (after vf7's temporaries); its real form
 // is not known.
 static inline s32 getSelectedId(Menu* tree) {  // Was Unk_ov003_0210435c_id.

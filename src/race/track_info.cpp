@@ -1,7 +1,7 @@
 // 0x020935ac..0x02093890 (.text): one translation unit, ARM code, no data.
 //
-// switchMode, which sets ModeSwitchState (src/unk_0209342c.cpp) up and switches to it, and the functions of
-// TrackInfo (src/unk_02042600.h). The functions come in the reverse of their order here.
+// switchMode, which sets ModeSwitchState (src/core/mode_switch_state.cpp) up and switches to it, and the functions of
+// TrackInfo (src/io/save_tables.h). The functions come in the reverse of their order here.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
 #include <string.h>
@@ -17,7 +17,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// src/unk_0209342c.cpp has the class (and the fields' EVIDENCE).
+// src/core/mode_switch_state.cpp has the class (and the fields' EVIDENCE).
 struct ModeSwitchState : GameState {
     s32 fromMode;
     s32 toMode;
@@ -28,7 +28,7 @@ struct ModeSwitchState : GameState {
 
 // ---- the unit ----
 
-// EVIDENCE: see src/unk_02042600.h. Was Unk_02093828::Unk_02093828.
+// EVIDENCE: see src/io/save_tables.h. Was Unk_02093828::Unk_02093828.
 TrackInfo::TrackInfo()
     : lapCount(1), isPlatform(0), authorRetries(0xff), pieceCount(0), environment((TrackEnvironment)0), timeOfDay(1), difficulty(0), authorTime(0), year(0),
       month(0), day(0), hour(0), minute(0), second(0), goldTime(0), silverTime(0), bronzeTime(0), goldRetries(0xff),

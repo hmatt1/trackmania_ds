@@ -2,7 +2,7 @@
 // 0x020e2bb4..0x020e2dfc (.data: the string pool), 0x020ffcac..0x020ffd00 (.bss): one translation unit, Thumb except
 // fillUiSprites.
 //
-// UiSpriteTable (uiSpriteTable; src/unk_0203df5c.cpp creates it): the table of the interface's sprites, 162 entries
+// UiSpriteTable (uiSpriteTable; src/core/application.cpp creates it): the table of the interface's sprites, 162 entries
 // (Unk_020af860: a cell resource, a size and the cells of four states) that fillUiSprites fills and hands to the font
 // set (uiFactory) with the script "config/ui" and the font sprite "fonts/cell/font". The functions before it make
 // texts and buttons at fixed places (the .bss positions): makeSubtitle/makeSubtitleByName a text (by its string or by its
@@ -18,7 +18,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The on-screen keyboard (src/unk_020b00e8.cpp); only its size and the functions used here.
+// The on-screen keyboard (src/menus/on_screen_keyboard.cpp); only its size and the functions used here.
 struct OnScreenKeyboard : MenuNode {
     u8 unk_94[0x150 - 0x94];
 
@@ -42,9 +42,9 @@ void loadFonts(UiFactory* self, const ScriptName& path, const SpriteNameId& pale
 
 // ---- the unit ----
 
-// REVISIT: a UiSpriteEntry (src/unk_0208a960.h), the type loadFonts takes; named so for its constructor,
-// which the next object has (0x020af860, src/unk_020af860.cpp).
-// NOTE: the same 16-byte entry as UiSpriteEntry (src/unk_0208a960.h), declared here for its
+// REVISIT: a UiSpriteEntry (src/menus/ui_nodes.h), the type loadFonts takes; named so for its constructor,
+// which the next object has (0x020af860, src/io/profile.cpp).
+// NOTE: the same 16-byte entry as UiSpriteEntry (src/menus/ui_nodes.h), declared here for its
 //   constructor/destructor symbols (0x020af860); fields named as UiSpriteEntry's.
 // Was Unk_020af860: symbols.txt kept the constructor/destructor mangled names _ZN12Unk_020af860C1Ev/D1Ev at
 // fixed addresses, and MWCC will not define a constructor/destructor through a typedef alias.
@@ -74,7 +74,7 @@ struct UiSpriteTable {
 };
 
 extern "C" {
-// EVIDENCE: the one UiSpriteTable (src/unk_0203df5c.cpp makes it). Was data_020ffcac.
+// EVIDENCE: the one UiSpriteTable (src/core/application.cpp makes it). Was data_020ffcac.
 UiSpriteTable* uiSpriteTable;
 }
 

@@ -66,7 +66,7 @@ struct ObjectPool;
 
 #include "file_stream.h"
 
-// A view of BuildName (src/unk_02088700.cpp): its base's byte unk_04.
+// A view of BuildName (src/core/build_name.cpp): its base's byte unk_04.
 struct BuildName {
     u8 unk_00[4];
     u8 unk_04;
@@ -92,12 +92,12 @@ extern "C" {
 // EVIDENCE: what Application::getArchive returns when its first word is set; NitroMain mounts that as "HRZ". Medium:
 //   nothing sets it. Was data_020f35e4.
 HrzArchiveSource hrzArchiveSource;
-// EVIDENCE: the wireless layer (WirelessLayer, src/unk_0206472c.cpp, WM and MB calls), kept by WirelessLayerHolder.
+// EVIDENCE: the wireless layer (WirelessLayer, src/network/wireless_layer.cpp, WM and MB calls), kept by WirelessLayerHolder.
 //   Was data_020f35ec.
 WirelessLayerBase* wirelessLayer;
 // EVIDENCE: the one Application (getInstance creates it). Was data_020f35e0.
 Application* application;
-// EVIDENCE: the BuildName (src/unk_02088700.cpp): its base BuildNameHolder points it at the object. Was data_020f35e8.
+// EVIDENCE: the BuildName (src/core/build_name.cpp): its base BuildNameHolder points it at the object. Was data_020f35e8.
 BuildName* buildName;
 }
 
@@ -304,7 +304,7 @@ void Visual2dSprite::setPaletteName(const H& paletteName_) {
 #pragma auto_inline reset
 
 // EVIDENCE: TRUE: gives the graphics manager (setLoadingSprites) the "FrontEnd/cell/loading" sprites (a second one with the link
-//   level in a network game); FALSE takes them away. Called before and after loading a race (src/unk_02091efc.cpp).
+//   level in a network game); FALSE takes them away. Called before and after loading a race (src/core/in_game_mode.cpp).
 //   Was func_0203e19c.
 void Application::showLoadingScreen(BOOL show, int mode, u8 flag) {
     if (show) {

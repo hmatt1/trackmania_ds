@@ -1,6 +1,6 @@
 // 0x02097604..0x0209763c (.text): one translation unit, Thumb.
 //
-// saveScreenShowResult sets the save screen (SaveScreen, src/unk_0209763c.cpp, the object at index 0x55) to its job 5
+// saveScreenShowResult sets the save screen (SaveScreen, src/menus/save_screen.cpp, the object at index 0x55) to its job 5
 // with a result, like saveScreenStart there, and switches to it when asked.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -10,7 +10,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// The save screen (src/unk_0209763c.cpp); only what this file sets.
+// The save screen (src/menus/save_screen.cpp); only what this file sets.
 struct SaveScreen : GameState {
     s32 nextState;  // the object to switch to when done
     s32 job;  // the job: 0..5

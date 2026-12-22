@@ -1,12 +1,12 @@
 // Overlay 2, 0x021125a8..0x021134b8 (.text), 0x0212d3f0..0x0212d420 (.data), 0x0212e594..0x0212e598 (.bss):
 // one translation unit, all ARM code.
 //
-// Gearbox (0x78 bytes), the gearbox the main module's car physics (src/unk_020a58ac.cpp) makes per car from
-// its "config/vehicles" numbers (src/unk_020ffca8_car.h): the gears (a std::vector of GearboxGear, from
+// Gearbox (0x78 bytes), the gearbox the main module's car physics (src/car/car_physics.cpp) makes per car from
+// its "config/vehicles" numbers (src/car/car_params.h): the gears (a std::vector of GearboxGear, from
 // "Gears"[1..]) and the reverse gear, the engine's rpm and torque, and the automatic shifting.
 // Names are placeholders except where the code shows what a thing is.
 //
-// REVISIT: the class is defined here in full; src/unk_020a58ac.h has a partial view of it (the fields main uses), with
+// REVISIT: the class is defined here in full; src/car/car_physics.h has a partial view of it (the fields main uses), with
 // the same name. Once the header gets the full layout this file should include it.
 #include <nitro.h>
 #include <string>
@@ -16,7 +16,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// FxVec3 (src/unk_020567e0.h).
+// FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 

@@ -19,7 +19,7 @@ void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const Ve
 
 // ---- the unit ----
 
-// FxVec3 (src/unk_020567e0.h).
+// FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 
@@ -28,7 +28,7 @@ typedef FxVec3 V;
 // A row of the target matrix as the game's vector.
 #define ROW(v) (*(const V*)&(v))
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp.
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/race/camera.cpp.
 static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {

@@ -1,6 +1,6 @@
-// The sound object's types (src/unk_02060e30.cpp) up to its pool of play slots: the NitroSystem sound functions it
+// The sound object's types (src/sound/sound_system.cpp) up to its pool of play slots: the NitroSystem sound functions it
 // calls, the play ids and slots, SoundSystemHolder, and the pool template SlotPool, which
-// src/unk_02063748.cpp uses too. The text stands where it stood in src/unk_02060e30.cpp (the order of the
+// src/sound/world_sounds.cpp uses too. The text stands where it stood in src/sound/sound_system.cpp (the order of the
 // templates decides the order of their copies there).
 #ifndef UNK_027E050C_H
 #define UNK_027E050C_H
@@ -315,14 +315,14 @@ BOOL SlotPool<T, N>::linkSlot(u32 list, u32 nodeIndex) {
     return TRUE;
 }
 
-// The slot before nodeIndex in its list (src/unk_02063748.cpp's pool).
+// The slot before nodeIndex in its list (src/sound/world_sounds.cpp's pool).
 template <class T, int N>
 u32 SlotPool<T, N>::prevOf(u32 nodeIndex) {
     return nodes[nodeIndex].prev;
 }
 
 // Sorts the list headed by slot `list` by cmp (a merge sort of the circular list, run lengths doubling until one
-// pass merges once; src/unk_02063748.cpp's pool).
+// pass merges once; src/sound/world_sounds.cpp's pool).
 template <class T, int N>
 void SlotPool<T, N>::sortList(u32 list, int (*cmp)(T* a, T* b)) {
     u32 insize;

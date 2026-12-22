@@ -1,6 +1,6 @@
 // CameraController, the base of the race's cameras: its matrix is the one mtxLookAt builds (see SpringCamera in
-// src/unk_02098040.cpp); fov starts at 55.0 and is moved by fovStep for fovSteps frames. Its functions are in
-// src/unk_02097eb0.cpp; its constructor is inline (0x020abae4 and others have it inlined), as is the destructor. kind
+// src/race/spring_camera.cpp); fov starts at 55.0 and is moved by fovStep for fovSteps frames. Its functions are in
+// src/race/camera_controller.cpp; its constructor is inline (0x020abae4 and others have it inlined), as is the destructor. kind
 // is what the constructor is given: overlay 2's CameraManager makes one of each (1 Chase1Camera, 2 Chase2Camera,
 // 3 CarMountedCamera, 4 PullBackCamera, 5 StaticCamera, 11 SpringCamera) and keeps it at that index.
 #ifndef UNK_02097EB0_H
@@ -82,7 +82,7 @@ struct CameraController {
     virtual fx32 getWeight();
     // EVIDENCE: copies matrix, position, unk_20..unk_28 and fov from another camera. Was vf10.
     virtual void copyFrom(const CameraController* other);
-    // Pure: the vtable's last slot holds 0 (0x020e1b30); SpringCamera (src/unk_02098040.cpp) returns 0 from it.
+    // Pure: the vtable's last slot holds 0 (0x020e1b30); SpringCamera (src/race/spring_camera.cpp) returns 0 from it.
     // NOTE: the chase cameras and CarMountedCamera return 1, PullBackCamera, SpringCamera and StaticCamera 0; no caller
     //   was found in src/.
     virtual int vf11() = 0;

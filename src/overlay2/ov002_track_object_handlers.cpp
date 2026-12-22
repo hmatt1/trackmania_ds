@@ -1,10 +1,10 @@
 // Overlay 2, 0x0210af48..0x0210b578 (.text), 0x0212d044..0x0212d084 (.data): one translation unit, all ARM code.
 //
-// SprayEmitter: the car's spray particle emitter (src/unk_ov002_0210bdfc.cpp's PlayerCar::sprays[2], 12
+// SprayEmitter: the car's spray particle emitter (src/overlay2/ov002_player_car.cpp's PlayerCar::sprays[2], 12
 // particles, "particles/spray"). The car never constructs one, so the linker dead-stripped its constructor and other
 // methods, leaving only visualParticleSetTexture (VisualParticle's texture setter, called by other units),
 // sprayEmitterReset (the 12-particle reset), the std::vector<Particle> template copies (0x0210af88..0x0210b578,
-// called by src/unk_ov002_0210b578.cpp), and the string pool ("Memory allocation failure", "particles/spray",
+// called by src/overlay2/ov002_challenge_finish_line_trigger.cpp), and the string pool ("Memory allocation failure", "particles/spray",
 // "vector length error").
 // The functions come in the reverse of their order here.
 #include <nitro.h>
@@ -20,7 +20,7 @@
 
 extern "C" ObjectPool particlePool;
 
-// A particle (0x22 bytes), matching src/unk_02077390.h's Particle with its default constructor.
+// A particle (0x22 bytes), matching src/graphics/visual_particle.h's Particle with its default constructor.
 struct Particle {
     s16 x, y, z;
     s16 u0, v0, u1, v1;

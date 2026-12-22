@@ -1,4 +1,4 @@
-// 0x020a0350..0x020a0444: CarWheel (the wheels, src/unk_020a58ac.h) and four small functions on
+// 0x020a0350..0x020a0444: CarWheel (the wheels, src/car/car_physics.h) and four small functions on
 // CarPhysics that overlay 2 and the ITCM code call. No .data.
 // 0x01fff258..0x01fff43c (.itcm): a word (0x333) and the wheels' five per-frame methods, at the end.
 // See docs/2026-12-09_object_020a0330_notes.md.
@@ -85,7 +85,7 @@ void CarWheel::reset() {
 // A word of data, then five functions; they come in the reverse of their order here.
 #include <nitro/itcm_begin.h>
 
-// 0x01fff258: the cap of the turn spin adds to rotation (src/unk_020a58ac.cpp has its own 0x333 for the same
+// 0x01fff258: the cap of the turn spin adds to rotation (src/car/car_physics.cpp has its own 0x333 for the same
 // cap, maxWheelStep).
 // EVIDENCE: CarWheel::spin caps the wheel's turn per frame (speed * 0x44 / radius) to +-this before adding it to
 //   rotation. Was data_01fff258.
@@ -141,7 +141,7 @@ s32 CarWheel::getVisualCompression() {
 }
 
 // 0x01fff308: physicsPos through carMatrix.
-// EVIDENCE: see src/unk_020a58ac.h. Was func_01fff308.
+// EVIDENCE: see src/car/car_physics.h. Was func_01fff308.
 // REVISIT: the copy into r is only for the ROM's code (the product made in a local and copied out; returning v
 // itself writes the result in place).
 FxVec3 CarWheel::getPhysicsPosition(const RowMtx43& carMatrix) {

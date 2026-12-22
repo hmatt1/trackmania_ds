@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210afb4..0x0210c0b0 (.text), 0x02124100..0x02124170 (.data): one translation unit, Thumb code but the
 // copies of the class's inline destructor and vf25 (ARM).
 //
-// ScrollingTextScreen (src/unk_ov003_0210c048.h), the base of the credits (src/unk_ov003_0210abf0.cpp): a screen of
+// ScrollingTextScreen (src/overlay3/scrolling_text_base.h), the base of the credits (src/overlay3/credits.cpp): a screen of
 // texts that scroll up. enter sets the graphics manager's mode 4 (the old one kept in prevDisplayMode, put back by leave) and puts
 // three sprites of the cells vf21 names on the screens; vf8 makes the texts (ScrollingTextScreen::makeTextTree, through vf15), the
 // up and down arrows (nodes 1008 and 1009, when vf16 says so), a third node and the backgrounds vf18..vf20 name;
@@ -31,14 +31,14 @@
 
 struct UiSpriteTable;
 
-// REVISIT: only what is used here (src/unk_02092e38.cpp creates it; as src/unk_020cf7e8.cpp has it).
+// REVISIT: only what is used here (src/core/front_end_mode.cpp creates it; as src/menus/shop_block_list_screen.cpp has it).
 struct BackgroundFaderScreen {
     u8 unk_00[0x18];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
 };
 
 extern "C" {
@@ -55,7 +55,7 @@ void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
 
 // ---- the unit ----
 
-// Gives a vector's memory back. REVISIT: as src/unk_020b8b00.cpp's helper (a guess there too); defined here again,
+// Gives a vector's memory back. REVISIT: as src/menus/menu_screen.cpp's helper (a guess there too); defined here again,
 // as a template its copy for the texts' vector is this object's (0x0210c084).
 // NOTE: the name stays freeVector: symbols.txt mangles its instantiations (_Z14Unk_freeVectorI...Ev) at fixed addresses.
 template <class T>
@@ -82,7 +82,7 @@ void ScrollingTextScreen::enter(int prevState) {
         RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 1, spriteEntry->idleCell);
         sprite->screen = 1;
         sprite->visible = 1;
-        // REVISIT: vf60's second parameter is a u32 in src/unk_02046e5c.h; here it is a position.
+        // REVISIT: vf60's second parameter is a u32 in src/graphics/graphics_manager.h; here it is a position.
         graphicsManager_->drawSpriteToBitmap(sprite, (u32)&FxVec2(0, FX32_CONST(162)), -1);
     }
     {

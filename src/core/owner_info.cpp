@@ -6,7 +6,7 @@
 // as the firmware has it (UTF-16), getNicknameChars (vf5) as 8-bit characters (Latin-1 and the four Windows-1252
 // extras; '_' for the rest), upper-cased by toUpperCase (vf8); getDate and getTime (vf6, vf7) give the RTC's date
 // and time. Its interface OwnerInfoBase has those slots pure; OwnerInfoHolder under it keeps
-// ownerInfo pointing at the one object, as src/unk_0205cc9c.cpp's base does. The object's functions come in the
+// ownerInfo pointing at the one object, as src/io/game_card_backup.cpp's base does. The object's functions come in the
 // reverse of their order here, then the copies of the inline functions its vtables need.
 #include <nitro.h>
 

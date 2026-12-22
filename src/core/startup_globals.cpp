@@ -22,7 +22,7 @@ struct CardBackup {
     u8 isBusy();
 };
 
-// The wireless layer's class (src/unk_0206472c.cpp): its vtable slot 17 is this object's function. A view with
+// The wireless layer's class (src/network/wireless_layer.cpp): its vtable slot 17 is this object's function. A view with
 // the one field it reads.
 struct WirelessLayer {
     u8 unk_000[0xde8];
@@ -38,10 +38,10 @@ struct Timer {
     void advanceFrames(u32 frames);
 };
 
-// The video player (src/unk_020fc1b4.h; its base VideoPlayerHolder keeps this pointing at the one object).
+// The video player (src/graphics/video_player.h; its base VideoPlayerHolder keeps this pointing at the one object).
 // REVISIT: owner picked, not shown: it lies after frameTime (this object's: the __sinit sets it) and before
-// src/unk_02046e5c.cpp's .bss, so it is this object's or src/unk_02043858.cpp's (whose .bss holds only template
-// s_instance copies the link drops). Neither refers to it (NitroMain, src/unk_0207cce0.cpp and SplashScreen do), and
+// src/graphics/graphics_manager.cpp's .bss, so it is this object's or src/resources/name_tables.cpp's (whose .bss holds only template
+// s_instance copies the link drops). Neither refers to it (NitroMain, src/graphics/video_player.cpp and SplashScreen do), and
 // both link to the same bytes: only the original's source or map would decide. Picked as the one with globals of its
 // own. Defined first so the size sort keeps all four of the file's words in the ROM's order.
 struct VideoPlayerBase;
@@ -63,7 +63,7 @@ s32 framesPerSecond = 0x3c;
 s32 refreshRate = 0x3bd38;
 
 // EVIDENCE: sets the source, destination and size of the loading animation's DMA that vblankHandler runs
-//   (src/unk_02003000.cpp); GraphicsManager::setLoadingSprites calls it with the loading sprites, (0, 0, 0) to stop.
+//   (src/core/nitro_main.cpp); GraphicsManager::setLoadingSprites calls it with the loading sprites, (0, 0, 0) to stop.
 //   Was func_0204383c.
 void setLoadingAnimDma(s32 loadingAnimFrames_, s32 loadingAnimDest_, s32 loadingAnimSize_) {
     loadingAnimDest = loadingAnimDest_;

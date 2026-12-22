@@ -1,7 +1,7 @@
 // 0x020578f0..0x02058368 (.text), 0x020de210..0x020de268 (.data), 0x01ff9950..0x01ff99c0 (.itcm): one translation unit,
 // Thumb.
 //
-// The layers' functions (Layer, src/unk_0203df5c.h): the constructor (the layer enters layerList's list
+// The layers' functions (Layer, src/core/application.h): the constructor (the layer enters layerList's list
 // and reserves room for b elements), the destructor, adding and removing an element, the elements' array and
 // count, and sorting them by their unk_08 (all at once, or one odd-even round a call in ITCM). The object's functions come in the reverse of their order here, then the
 // copies of the element vector's code and the virtual base thunks.

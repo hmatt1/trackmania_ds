@@ -1,7 +1,7 @@
 // 0x020bd5f8..0x020bdbf0 (.text), 0x020e33f0..0x020e3500 (.data): one translation unit, all ARM code.
 //
-// YesNoQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x51), derived from
-// MenuScreen (src/unk_020bb914.h): two texts and two items ("YesButtonText", "NoButtonText") that other code sets
+// YesNoQueryScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x51), derived from
+// MenuScreen (src/menus/menu_screen.h): two texts and two items ("YesButtonText", "NoButtonText") that other code sets
 // through the instance 0x02042aa4 holds (the plain functions here). The functions come in the reverse of their order
 // here, after the destructor's copies.
 #include <nitro/types.h>

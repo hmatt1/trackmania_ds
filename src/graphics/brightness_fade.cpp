@@ -1,7 +1,7 @@
 // 0x02091904..0x02091b64 (.text), 0x020ffc44..0x020ffc4c (.bss, brightnessFade, heapControl): one translation
 // unit, Thumb.
 //
-// BrightnessFade (src/unk_020ffc44.h), the screens' brightness fade. The functions come in the reverse of their order
+// BrightnessFade (src/graphics/brightness_fade.h), the screens' brightness fade. The functions come in the reverse of their order
 // here.
 #include <nitro.h>
 
@@ -11,9 +11,9 @@
 // EVIDENCE: the one BrightnessFade (NitroMain creates it). Was data_020ffc44.
 BrightnessFade* brightnessFade;
 
-// HeapControl's interface (earlier read as Rumble's; its only non-empty slot trims the heap): points to the static object src/unk_020771d0.cpp's __sinit builds (heapControlObject).
+// HeapControl's interface (earlier read as Rumble's; its only non-empty slot trims the heap): points to the static object src/core/game_allocator.cpp's __sinit builds (heapControlObject).
 // REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit (after
-// brightnessFade) or src/unk_02091b64.cpp (before its 0x020ffc4c; all its words are 4 bytes, so the size sort allows
+// brightnessFade) or src/core/rumble_pak.cpp (before its 0x020ffc4c; all its words are 4 bytes, so the size sort allows
 // it), and neither refers to it. Both link to the same bytes: only the original's source or map would decide.
 struct HeapControlView;
 extern "C" {
@@ -38,7 +38,7 @@ BrightnessFade::BrightnessFade() {
 extern "C" {
 
 // Moves the brightness of each screen by its step towards its target and sets it.
-// EVIDENCE: as above; the state machine calls it once a frame (src/unk_0204288c.cpp). Was func_02091a74.
+// EVIDENCE: as above; the state machine calls it once a frame (src/core/state_machine.cpp). Was func_02091a74.
 void brightnessFadeUpdate(BrightnessFade* self) {
     if (self->fading) {
         self->mainBrightness += self->mainStep;

@@ -1,6 +1,6 @@
 // 0x020b7f00..0x020b870c (.text), 0x020e30c0..0x020e30e8 (.data): one translation unit, Thumb.
 //
-// RetriesPanel (src/unk_020b7f00.h): raceHud's retriesPanel (overlay 2 calls these functions; the race result
+// RetriesPanel (src/hud/retries_panel.h): raceHud's retriesPanel (overlay 2 calls these functions; the race result
 // screens read retries through getRetries). create makes six texts: "Retries" and a number (retries, "%d"),
 // "TargetText" and a number (target, "--" for 0xff), "BestTriesText" and a number (best, "--" for 0xff), on the
 // layer race->topTree or, for 1, bottomTree. bestBlinkFrames and retriesBlinkFrames count down and blink the texts.
@@ -21,14 +21,14 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 // The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
 Ptr<Menu> raceHudGetTopTree(RaceHud* race);
 Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
 }
 
-// ---- the unit (src/unk_020b7f00.h) ----
+// ---- the unit (src/hud/retries_panel.h) ----
 
 RetriesPanel::RetriesPanel() : shown(1), created(0), retries(0), target(0), best(0), bestBlinkFrames(0), retriesBlinkFrames(0) {
 }

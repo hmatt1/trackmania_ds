@@ -1,4 +1,4 @@
-// LuaScript: a counted object holding a lua_State (src/unk_02053a68.cpp has its functions; ScriptLoader::load
+// LuaScript: a counted object holding a lua_State (src/lua/lua_script.cpp has its functions; ScriptLoader::load
 // (0x02060598) makes it, runs a script's chunk with run and keeps it in a LuaScriptPtr). ownsState: whether it closes
 // L; unk_18: objects it deletes when it closes.
 #ifndef UNK_02060598_H
@@ -15,7 +15,7 @@ struct lua_State;
 
 // EVIDENCE: what LuaScript::run (0x02053ab0) passes to luaL_loadbuffer: `data`/`size` the chunk and its size, `name`
 //   the chunk name (luaL_loadbuffer's 4th argument). It is a view of the script resource ScriptFile
-//   (src/unk_020562b4.cpp), whose load reads "scripts/%s.lua", "scripts/%s.luac", "scenes/%s.dcs" or
+//   (src/resources/script_file.cpp), whose load reads "scripts/%s.lua", "scripts/%s.luac", "scenes/%s.dcs" or
 //   "scenes/%s.dcsc" into data/size. Was Unk_02053ab0_Arg.
 struct LuaChunkView {
     u32 unk_00;
@@ -52,7 +52,7 @@ struct LuaScript : RefCounted {
     LuaRef getGlobal(const char* name);   // lua_gettable(L, LUA_GLOBALSINDEX)
     BOOL run(LuaChunkView* chunk);
     void close();
-    // Adds an object to unk_18 / takes it off (src/unk_02053a68.cpp: the link drops both).
+    // Adds an object to unk_18 / takes it off (src/lua/lua_script.cpp: the link drops both).
     void addItem(LuaScriptItem* item);
     void removeItem(LuaScriptItem* item);
 };

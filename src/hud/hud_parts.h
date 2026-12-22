@@ -1,5 +1,5 @@
-// The race object's HUD parts (raceHud + 0x2c, 0x04, 0x3c and 0x1ac): src/unk_020b1454.cpp,
-// src/unk_020b179c.cpp, src/unk_020b1e1c.cpp and src/unk_020b223c.cpp. No instruction-mode pragmas: the including
+// The race object's HUD parts (raceHud + 0x2c, 0x04, 0x3c and 0x1ac): src/hud/speedometer.cpp,
+// src/hud/lap_counter.cpp, src/hud/hud_messages.cpp and src/hud/target_panel.cpp. No instruction-mode pragmas: the including
 // file chooses.
 #ifndef UNK_020B1454_H
 #define UNK_020B1454_H
@@ -12,7 +12,7 @@
 
 struct RaceHud;
 
-// A counter of overlay 2's (84 bytes; as in src/unk_020c6010.cpp).
+// A counter of overlay 2's (84 bytes; as in src/hud/network_panel.cpp).
 struct HudTimer {
     u8 unk_00[0x54];
 
@@ -84,7 +84,7 @@ struct LapCounter {
 
 // Three texts (race + 0x3c); showMessage shows a text for framesLeft frames.
 // EVIDENCE: showMessage(text, flag, frames) sets the first text and clears the others; update counts the frames down
-//   and clears all three at 0; src/unk_0203ff90.cpp shows "NetErrorLeft" with it for 0xb4 frames. Was Unk_020b2228.
+//   and clears all three at 0; src/network/network_game.cpp shows "NetErrorLeft" with it for 0xb4 frames. Was Unk_020b2228.
 struct HudMessages {
     u8 shown;           // EVIDENCE: set by setShown. Was unk_00.
     u8 created;         // EVIDENCE: set at the end of create. Was unk_01.

@@ -1,7 +1,7 @@
 // Overlay 2, 0x02123a88..0x02124314 (.text), 0x0212dcd0..0x0212dd28 (.data): one translation unit, all ARM code.
 //
-// EditorTestDrive (src/unk_ov002_0212426c.h), one of the classes 0x02042b70 creates (index 0x98): the track
-// editor's testDrive outside puzzles (src/unk_020986dc.cpp; src/unk_020b1070.cpp derives PuzzleTestDrive from it).
+// EditorTestDrive (src/overlay2/ov002_editor_test_drive.h), one of the classes 0x02042b70 creates (index 0x98): the track
+// editor's testDrive outside puzzles (src/editor/track_editor.cpp; src/race/puzzle_test_drive.cpp derives PuzzleTestDrive from it).
 // startTestDrive opens it (the "HUD/cell/HUD_UI_palette" palette, the race reset); vf4 runs it: a key ends the test drive
 // (state 0x50) or restarts it, and at the race's end it waits unk_10 frames before state 0x2d. vf8 drops the car
 // onto the track below the place editorTestDriveSetStart set. The functions come in the reverse of their order here,
@@ -13,7 +13,7 @@
 #include <vector>
 
 #include "graphics_manager.h"
-// The 12th table (src/unk_02046e5c.h), which src/unk_0205e334.h needs, as src/unk_02079064.cpp has it.
+// The 12th table (src/graphics/graphics_manager.h), which src/collision/collision_world.h needs, as src/collision/collision_tests.cpp has it.
 #include "collision_world.h"
 #include "ref_counted.h"
 #include "name_table.h"
@@ -33,46 +33,46 @@
 // REVISIT: trackInfo's type (TrackInfo's first two bytes) is not known; the code reaches its two bytes through its address.
 // EVIDENCE: a view of TrackInfo (lapCount, isPlatform). Was Unk_ov002_0212e598_04.
 struct TrackInfoView {
-    u8 lapCount;  // See src/unk_02042600.h (TrackInfo). Was unk_00.
-    u8 isPlatform;  // See src/unk_02042600.h (TrackInfo). Was unk_01.
+    u8 lapCount;  // See src/io/save_tables.h (TrackInfo). Was unk_00.
+    u8 isPlatform;  // See src/io/save_tables.h (TrackInfo). Was unk_01.
 };
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfoView trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
+    TrackInfoView trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
     u8 unk_0006[0x24a9 - 0x6];
-    u8 multilap;  // See src/unk_ov002_021134b8.cpp. Was unk_24A9.
+    u8 multilap;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A9.
     u8 unk_24AA[2];
-    s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
+    s32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
 };
 
-// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/unk_020b1070.cpp has it.
+// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/race/puzzle_test_drive.cpp has it.
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
 };
 
-// carRumble (0x48 bytes, constructor 0x020a79ac), as src/unk_ov002_020ffe00.cpp has it.
+// carRumble (0x48 bytes, constructor 0x020a79ac), as src/overlay2/ov002_pause_screen.cpp has it.
 struct CarRumble {
     u8 unk_00[0x48];
     CarRumble();
 };
 
-// What TrackPieceView::model points to (src/unk_020986dc.cpp); only what this file writes.
-// REVISIT: shader is a VisualShader (src/unk_ov002_02120bf4.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.
-// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_0209d25c_94.
+// What TrackPieceView::model points to (src/editor/track_editor.cpp); only what this file writes.
+// REVISIT: shader is a VisualShader (src/overlay2/ov002_track_scene_manager_data.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.
+// EVIDENCE: a partial view of Visual3d (src/graphics/visual3d.h). Was Unk_0209d25c_94.
 struct Visual3dView : virtual RefCounted {
     u8 unk_04[0x14];
-    u8* shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
+    u8* shader;  // See src/graphics/visual3d.h (Visual3d). Was unk_18.
 };
 
-// An element of overlay 2's 0x0212e598 list; its counted getter is main's (src/unk_020986dc.cpp).
+// An element of overlay 2's 0x0212e598 list; its counted getter is main's (src/editor/track_editor.cpp).
 // (TrackPieceView; was Unk_0209d25c_e598Elem.)
 struct TrackPieceView {
     RefPtr<Visual3dView> getModel();
 };
 
-// The race's RetriesPanel at 0x264 (src/unk_020b7f00.h); only the function called here.
+// The race's RetriesPanel at 0x264 (src/hud/retries_panel.h); only the function called here.
 struct RetriesPanel {
     void setRetries(s32 retries_);
 };
@@ -118,7 +118,7 @@ static inline CarAudio* carAudioGetInstance() {
 
 // ---- the unit ----
 
-// REVISIT: main calls these two by address (src/unk_020986dc.cpp) with its view of the class; C linkage kept.
+// REVISIT: main calls these two by address (src/editor/track_editor.cpp) with its view of the class; C linkage kept.
 extern "C" {
 void editorTestDriveSetPieces(EditorTestDrive* self);
 void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, u8 rot);
@@ -187,7 +187,7 @@ void EditorTestDrive::restart(BOOL toStart) {
     raceHudUpdateTrackName(raceHud);
 }
 
-// EVIDENCE: TrackEditor (src/unk_020986dc.cpp) calls it on testDrive when it starts a test drive: hands the editor
+// EVIDENCE: TrackEditor (src/editor/track_editor.cpp) calls it on testDrive when it starts a test drive: hands the editor
 //   grid's pieces to raceTrack, sets the laps (the track's for a full run, else 1), the HUD (retries or clock) and
 //   restarts the race. Was vf13.
 void EditorTestDrive::startTestDrive() {
@@ -226,7 +226,7 @@ void EditorTestDrive::startTestDrive() {
     cameraManagerSetSwitchEnabled(cameraManager, 1);
 }
 
-// EVIDENCE: stores hasStart and, when set, startPos and startDir; TrackEditor (src/unk_020986dc.cpp) passes the
+// EVIDENCE: stores hasStart and, when set, startPos and startDir; TrackEditor (src/editor/track_editor.cpp) passes the
 //   placed piece's position or none. Was func_ov002_02123db0, then puzzleTestDriveSetStart.
 void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, u8 rot) {
     self->hasStart = hasStart;
@@ -240,7 +240,7 @@ void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, 
 
 // EVIDENCE: raceTrackSetPieces(raceTrack, editorGrid, 0): raceTrack takes the editor grid's pieces without
 //   raceTrackFillGrid (fill 0), the counterpart of startTestDrive's (..., 1); TrackEditor calls it after loading a
-//   track and in syncRaceTrack (src/unk_020986dc.cpp). self is not used. Was func_ov002_02123d88.
+//   track and in syncRaceTrack (src/editor/track_editor.cpp). self is not used. Was func_ov002_02123d88.
 //   R2's sessions (20261217-134849, -135014, -135433): 21 calls, all from TrackEditor::syncRaceTrack (called by
 //   editorUiUpdateMeter, f6527..12816), none at a test drive's start or end; what the flag 0 selects is still not shown.
 void editorTestDriveSetPieces(EditorTestDrive* self) {

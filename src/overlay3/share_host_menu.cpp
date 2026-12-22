@@ -2,9 +2,9 @@
 // copies of the inline functions (ARM).
 //
 // The share host menu ("NetShareHostTitle" as its title): ShareHostScreen (index 0x48), derived from
-// FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of tracks to send. Entered from screen 0x46 it remembers so
+// FrontEndSavedTrackScreen (src/overlay3/front_end_menu_item.h), the list of tracks to send. Entered from screen 0x46 it remembers so
 // (fromSendTrack), and its vf27 then gives 0x46, else 0x49. Leaving for 0x49 or 0x46 it hands the current item's record
-// number, its unk_14 and its text to screen 0x49 (the data share confirmation, src/unk_ov003_0210c258.cpp) and keeps
+// number, its unk_14 and its text to screen 0x49 (the data share confirmation, src/overlay3/data_share_confirm.cpp) and keeps
 // the record number in trackToSendRecord. Its vf3 always sets 0x38 (the share menu) as the screen to go back to.
 // The object starts with the copies of the inline functions (vf10, vf11), then its Thumb functions in the reverse of
 // their order here. (0x0210c084, before them, belongs to the object before: only 0x0210b60a calls it.)
@@ -53,7 +53,7 @@ struct ShareHostScreen : FrontEndSavedTrackScreen {
 
 #include <nitro/codereset.h>
 
-// Inherited from FrontEndSavedTrackScreen's original header (same 5 positions as src/unk_ov003_0211ec74.cpp, unused here);
+// Inherited from FrontEndSavedTrackScreen's original header (same 5 positions as src/overlay3/saved_tracks_list.cpp, unused here);
 // produces __sinit_ov003_021219fc (0x021219fc..0x02121a54) and .bss 0x02126e10..0x02126e38.
 static FxVec2 data_ov003_02126e28(FX32_CONST(88), FX32_CONST(163));
 static FxVec2 data_ov003_02126e20(FX32_CONST(115), FX32_CONST(163));

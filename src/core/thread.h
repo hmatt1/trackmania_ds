@@ -1,4 +1,4 @@
-// Thread: a thread (src/unk_0207a904.cpp, 0x0207a904..0x0207a998; vtable 0x020e0c80). Constructed with its
+// Thread: a thread (src/core/thread.cpp, 0x0207a904..0x0207a998; vtable 0x020e0c80). Constructed with its
 // priority; createThread creates the OSThread, which runs run() on the stack at unk_04 (0x1c00 bytes), and
 // wakeThread wakes it.
 #ifndef UNK_0207A984_H
@@ -15,7 +15,7 @@ struct Thread {
 
     Thread(u32 prio);
     virtual ~Thread();
-    virtual int run() = 0;  // the network object's (src/unk_0208a048.cpp) returns 0
+    virtual int run() = 0;  // the network object's (src/network/wifi_backend_stub.cpp) returns 0
     void createThread();  // EVIDENCE: OS_CreateThread(osThread, threadEntry, this, ...). Was func_0207a928.
     void wakeThread();  // EVIDENCE: OS_WakeupThreadDirect(osThread). Was func_0207a918.
 };

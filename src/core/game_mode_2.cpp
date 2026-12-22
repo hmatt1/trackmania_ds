@@ -1,6 +1,6 @@
 // 0x0209d39c..0x0209d598 (.text), 0x020e1c24..0x020e1c40 (.data): one translation unit, all ARM code.
 //
-// EditorMode, the third of the objects behind GameModes's interface (src/unk_02091d48.cpp; its number 2).
+// EditorMode, the third of the objects behind GameModes's interface (src/core/game_modes.cpp; its number 2).
 // Its enter sets up the graphics manager (two modes, three colours through slot 48) and the fade; its leave stops the
 // fade and goes on through application. The functions come in the reverse of their order here, after the class's
 // destructor copies.
@@ -17,11 +17,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
+// HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
 extern "C" {
 void audioManagerUnloadSounds(AudioManager* self);
-// REVISIT: src/unk_0203d16c.cpp defines these two with no parameter (func_0203d934 is empty); the ROM passes
+// REVISIT: src/sound/audio_manager.cpp defines these two with no parameter (func_0203d934 is empty); the ROM passes
 // audioManager.
 void func_0203d934(AudioManager* self);
 void audioManagerLoadEditorSounds(AudioManager* self);
@@ -29,7 +29,7 @@ void audioManagerLoadEditorSounds(AudioManager* self);
 
 // ---- the unit ----
 
-// HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set (as inGameModeNotifiesHeap in src/unk_02091efc.cpp).
+// HeapControl's onModeEnter/onModeLeave (heapControl, src/core/game_allocator.cpp; empty in this build) are called while this is set (as inGameModeNotifiesHeap in src/core/in_game_mode.cpp).
 // EVIDENCE: GameMode 2's (Unk_0209d574, now EditorMode) enter/leave call heapControl->onModeEnter(3)/onModeLeave only while it is set
 //   (1). Was data_020e1c24.
 u8 gameMode2NotifiesHeap = 1;

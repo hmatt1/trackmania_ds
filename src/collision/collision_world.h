@@ -1,5 +1,5 @@
-// The object of src/unk_0205e334.cpp (0x0205e334..0x02060598): CollisionWorld, the one object behind 0x020f57b4
-// (NitroMain makes it), which holds the collision shapes of src/unk_0205d438.h, tests segments and shapes against
+// The object of src/collision/collision_world.cpp (0x0205e334..0x02060598): CollisionWorld, the one object behind 0x020f57b4
+// (NitroMain makes it), which holds the collision shapes of src/collision/collision_shape.h, tests segments and shapes against
 // them through a table of pair tests by type (shapePairTests), makes the shapes in their pools and draws them through
 // debugDraw (drawDebug). Other code reaches it through that pointer (0x020f57b4) and the interface CollisionWorldBase.
 #ifndef UNK_0205E334_H
@@ -8,14 +8,14 @@
 #include <nitro.h>
 #include <vector>
 
-// The 12th table (its loader is src/unk_02069814.cpp's; its s_instance is src/unk_0205e334.cpp's 0x020f57b8).
-// src/unk_02046e5c.h (no include guard) has to be read first: every file that reads this header includes it.
+// The 12th table (its loader is src/collision/collision_mesh.cpp's; its s_instance is src/collision/collision_world.cpp's 0x020f57b8).
+// src/graphics/graphics_manager.h (no include guard) has to be read first: every file that reads this header includes it.
 // NOTE: declared here, before the shapes' header, and instantiated by the handle's typedef: src/unk_0205e334.o has the
 //   table's vector code (0x0205f55c..) before the shapes' (ShapeMaterial's) vector code, which needs
-//   ResourceTable<CollisionMeshTable> instantiated before src/unk_0205d438.h's classes (template copies come in the
+//   ResourceTable<CollisionMeshTable> instantiated before src/collision/collision_shape.h's classes (template copies come in the
 //   order their classes are instantiated). Each file that read this header declared the table itself right before
-//   it, and src/unk_0205e334.cpp had a sizeof stand-in for the order; one declaration here gives every one of
-//   them the same object (src/unk_0206daa8.cpp reads src/unk_0205d438.h itself first, as TrimeshPrimitive's file).
+//   it, and src/collision/collision_world.cpp had a sizeof stand-in for the order; one declaration here gives every one of
+//   them the same object (src/collision/trimesh_primitive.cpp reads src/collision/collision_shape.h itself first, as TrimeshPrimitive's file).
 UNK_0204C114_TABLE(CollisionMeshTable, GraphicsNames)
 // EVIDENCE: ResourceTable<CollisionMeshTable>. Was Unk_020f57b8_Table.
 typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
@@ -58,7 +58,7 @@ struct TrimeshQueuedHit {
 extern "C" ObjectPool trimeshPrimitivePool;
 
 // EVIDENCE: the shape of type 2 (0x2a0 bytes) from the pool named "dsTrimeshPrimitive" (trimeshPrimitivePool,
-//   src/unk_0206daa8.cpp): a triangle mesh, a collision mesh of the 12th table, and twelve queued hits. Overlay 2's
+//   src/collision/trimesh_primitive.cpp): a triangle mesh, a collision mesh of the 12th table, and twelve queued hits. Overlay 2's
 //   track pieces make one per piece (createTrimesh). Was Unk_0206e6c4.
 struct TrimeshPrimitive : TrimeshShape {
     NameId<GraphicsNames> name;  // EVIDENCE: the collision mesh's name (createTrimesh's k). Was unk_50.
@@ -85,7 +85,7 @@ struct TrimeshPrimitive : TrimeshShape {
 //   Unk_020dec44_T.
 // REVISIT: a guess that the pointer is the template's static member: as a plain global it is sorted with the file's
 // other data and comes before the pair-test table, as a class template static it comes after it, as in the ROM.
-// The backup object's base (src/unk_0205cc9c.cpp, cardBackup) may be the same.
+// The backup object's base (src/io/game_card_backup.cpp, cardBackup) may be the same.
 template <class T>
 struct CollisionWorldHolder {
     static T* s_instance;

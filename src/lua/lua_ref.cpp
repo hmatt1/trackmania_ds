@@ -1,7 +1,7 @@
 // 0x02070014..0x02070678 (.text): one translation unit, Thumb.
 //
 // LuaRef holds a Lua value in the registry (luaL_ref; luaL_unref when destroyed). Every function here is built
-// on the Lua API, and the names say which calls they make (src/unk_02053a78.h). The object has the functions in the
+// on the Lua API, and the names say which calls they make (src/lua/lua_ref.h). The object has the functions in the
 // reverse of their order here.
 #include <nitro/types.h>
 
@@ -52,7 +52,7 @@ const char* LuaRef::toString() {
 }
 
 // EVIDENCE: elements 1..3 of the table as numbers; overlay 2 reads "BumperCamPos"/"BonnetCamTarget"/... of
-//   "config/cameras" with it (src/unk_ov002_0211f2e4.cpp). Was func_020704ec.
+//   "config/cameras" with it (src/overlay2/ov002_sound_source_handler.cpp). Was func_020704ec.
 FxVec3 LuaRef::getVec3() {
     return FxVec3(getNumber(0), getNumber(1), getNumber(2));
 }

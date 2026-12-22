@@ -1,6 +1,6 @@
 // 0x0209763c..0x02097eb0 (.text), 0x020e1a90..0x020e1afc (.data): one translation unit, Thumb.
 //
-// SaveScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x55): the screen shown while
+// SaveScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x55): the screen shown while
 // the save tables are written, read or deleted ("savescreen", "Saving", "Deleting", "ErrorSaveFailed",
 // "ErrorLoadFailed", "SaveCorrupt"). saveScreenStart sets which job it does (job) and where it goes afterwards
 // (nextState, nextMode). The functions come in the reverse of their order here.

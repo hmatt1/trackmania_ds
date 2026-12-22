@@ -4,12 +4,12 @@
 "config/cameras", "cameras", the seven "Chase2..." keys). Linked as two files split around vf7 (0x020abe68), which
 does not match yet and stays the ROM's code:
 
-- `src/unk_020abbc8.cpp`: `.text` 0x020abbc8..0x020abe68 and all the `.data` (vf11, vf3, the settings, vf6);
+- `src/race/chase2_camera.cpp`: `.text` 0x020abbc8..0x020abe68 and all the `.data` (vf11, vf3, the settings, vf6);
 - `src/unk_020ac714.cpp`: `.text` 0x020ac714..0x020ac838 (D0, D1, the constructor);
 - the class in `src/unk_020abbc8.h`; vf7's draft (the whole object as one file) in
   `docs/drafts/unk_020abbc8_vf7.cpp.txt`.
 
-`Unk_020ac75c` is the camera of kind 2 (derived from `Unk_020e1afc`, src/unk_02097eb0.h), made by overlay 2's
+`Unk_020ac75c` is the camera of kind 2 (derived from `Unk_020e1afc`, src/race/camera_controller.h), made by overlay 2's
 `Unk_027e0bac`. Its constructor sets defaults and reads the script "config/cameras": in the table "cameras", the
 entry whose key equals `func_02094c00(data_020ffc58)` gives Chase2Height, Chase2Distance, Chase2FOV (the base's
 `unk_2C`), Chase2DirectionDamp, Chase2DirectionDampInAir, Chase2DistanceMultiplier and Chase2LookAtOffset; the fields
@@ -25,12 +25,12 @@ then `func_01ff9748(&unk_38, &eye, &at, &(0, 1, 0))`.
 |---|---|---|---|
 | 0x020abbc8 | `vf11` (returns 1) | match | Ghidra decompile; inline in the class, a vtable copy |
 | 0x020abbd0 | `vf3` (returns 1) | match | Ghidra decompile; inline in the class, a vtable copy |
-| 0x020abbd8 | `func_020abbd8` (reads the settings) | match | Ghidra decompile, modelled on src/unk_020a863c.cpp's func_020a8828 |
+| 0x020abbd8 | `func_020abbd8` (reads the settings) | match | Ghidra decompile, modelled on src/car/vehicle_config.cpp's func_020a8828 |
 | 0x020abe1c | `vf6` | match | Ghidra decompile |
 | 0x020abe68 | `vf7` | draft, 80 instructions off (4 bytes longer) | Ghidra decompile and disassembly |
 | 0x020ac714 | D0 | match | out-of-line destructor |
 | 0x020ac740 | D1 | match | out-of-line destructor |
-| 0x020ac75c | C1 | match | Ghidra decompile, with the base's constructor (now inline in src/unk_02097eb0.h) |
+| 0x020ac75c | C1 | match | Ghidra decompile, with the base's constructor (now inline in src/race/camera_controller.h) |
 
 7 of 8.
 
@@ -43,7 +43,7 @@ then `func_01ff9748(&unk_38, &eye, &at, &(0, 1, 0))`.
   before the strings the first file's code uses), so `vf6` is declared before the destructor in the class to make it
   the key function; the second file, which defines the destructor, then writes no vtable and no copies of vf11/vf3.
   The class's inline functions are ARM only if the header is included after `<nitro/code32.h>`, and
-  src/unk_02097eb0.h (and `<nitro.h>`) must be included before it, as some SDK header resets the mode.
+  src/race/camera_controller.h (and `<nitro.h>`) must be included before it, as some SDK header resets the mode.
 - vf7: see the draft's header for what is left and what moved it.
 
 ## Data and relocations

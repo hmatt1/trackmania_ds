@@ -1,7 +1,7 @@
 // 0x0208b8a4..0x0208e9e0 (.text), 0x020d3fd4..0x020d400c (.init), 0x020db64c..0x020db650 (.ctor),
 // 0x020e1174..0x020e11c4 (.data), 0x020ffbe4..0x020ffc08 (.bss): one translation unit, Thumb. The text tree node
 // (MenuNode), with the copies of its vectors and its string pool (0x020e11b0). The font and the layout before it
-// are src/unk_0208a960.cpp.
+// are src/menus/font.cpp.
 #include "menus/ui_nodes.h"
 
 // The four directions of the pad: navDown down, navRight right, navLeft left, navUp up (y
@@ -402,7 +402,7 @@ void MenuNode::navigate(u32 key) {
 
 // REVISIT: 0x0208e4bc and 0x0208e8a4 are the children vector's reallocate_copy and its allocate, which nothing in
 // the ROM calls: what reserve() leaves out of line. This unused function stands in for whatever called reserve() in
-// the original; the link drops it (as MenuItem_push_back_standin's in src/unk_020b8b00.cpp). Its place in the file is
+// the original; the link drops it (as MenuItem_push_back_standin's in src/menus/menu_screen.cpp). Its place in the file is
 // not checked yet: match.py compare does not check the order of functions.
 // Was func_0208e4bc_standin: std::__vec_deleter<Ptr<MenuNode>>::reallocate_copy stand-in — calls v->reserve(n).
 void reallocate_copy_standin(std::vector<MenuNodeLink>* v, u32 n) {
@@ -415,7 +415,7 @@ void reallocate_copy_standin(std::vector<MenuNodeLink>* v, u32 n) {
 // functions the ROM holds the pointer in r0 for the compares and loads it again into r2 for the decrement, and
 // RefPtr's own assignment gives the two registers the other way round. In RefPtr's assignment the
 // same release breaks 0x0208d81c, so it is a type of its own; what the original had is not known (see
-// MenuNodeSelectedPtr, src/unk_0208a960.h, for the same release in a destructor).
+// MenuNodeSelectedPtr, src/menus/ui_nodes.h, for the same release in a destructor).
 template <class T>
 struct NavCountedPtr {
     T* ptr;
@@ -521,7 +521,7 @@ void MenuNode::moveTo(fx32 x, fx32 y, int time) {
 }
 
 // Inlined at the top of 0x0208c6d4 and in 0x0208c7ec; a call in 0x0208c6d4's inlined copy of itself and from the
-// tree and a visitor, which are in another file (src/unk_0208fbfc.cpp).
+// tree and a visitor, which are in another file (src/menus/text_node.cpp).
 // EVIDENCE: puts the node at (x, y) less the parent's pos and stops its move. Was func_0208c7bc.
 void MenuNode::setPos(fx32 x, fx32 y) {
     MenuNode* parent_ = parent;

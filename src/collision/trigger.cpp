@@ -1,6 +1,6 @@
 // 0x020a6050..0x020a6218 (.text), 0x020e1f48..0x020e1f80 (.data): one translation unit, ARM.
 //
-// Trigger (src/unk_020a6154.h): its constructor, the three slots it implements and three setters of its fields
+// Trigger (src/collision/trigger.h): its constructor, the three slots it implements and three setters of its fields
 // that other files call. The functions come in the reverse of their order here, after the destructor's copies.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include "trigger.h"

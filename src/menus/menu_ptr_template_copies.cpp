@@ -1,8 +1,8 @@
 // 0x020958a4..0x02095904 (.text): one translation unit, Thumb. No data in the ROM.
 //
-// Three template copies, the first of their names in link order, so the rest of the game (src/unk_02095904.cpp,
+// Three template copies, the first of their names in link order, so the rest of the game (src/network/network_file_transfer.cpp,
 // overlays 2 and 3) calls these:
-//   0x020958a4  Ptr<Menu>::~Ptr(): overlay 3's credits (src/unk_ov003_0210abf0.cpp, Thumb D1
+//   0x020958a4  Ptr<Menu>::~Ptr(): overlay 3's credits (src/overlay3/credits.cpp, Thumb D1
 //               0x0210aee0, 0x0210af3c) call it for their base's texts' tree at 0x84 (ScrollingTextScreen::textTree,
 //               which 0x0210b300 sets to a new Menu); nothing else calls it, and the other units' copies of
 //               the name come later in link order;
@@ -10,10 +10,10 @@
 //               Ptr<MenuNode>'s destructor (0x0208bfa4) beside it in the literal pools (ov002 0x020ffe00+0x6be0,
 //               ov003 0x0210843c, 0x02115558, 0x02117790);
 //   0x020958d0  std::string::swap (MSL's basic_string::swap, out of line: `if (this != &str) r_.swap(str.r_)`, the
-//               12-byte rep swapped as a struct); src/unk_02095904.cpp's vf5 calls it.
+//               12-byte rep swapped as a struct); src/network/network_file_transfer.cpp's vf5 calls it.
 // What the object was is not known: its own functions are gone (nothing called them, so the link dropped them) and it
-// has no data in the ROM. A unit of its own: src/unk_020957d0.cpp and src/unk_02095904.cpp match without these, and
-// in src/unk_02095904.cpp a string swap's copy comes out after the class's constructor, not before its first
+// has no data in the ROM. A unit of its own: src/menus/load_save_state.cpp and src/network/network_file_transfer.cpp match without these, and
+// in src/network/network_file_transfer.cpp a string swap's copy comes out after the class's constructor, not before its first
 // function (and the link keeps the first copy of a name, so an earlier object had it).
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>

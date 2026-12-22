@@ -1,7 +1,7 @@
 // 0x02076d24..0x02076fec (.text), 0x020d3ba4..0x020d3bec (.init), 0x020db614 (.ctor), 0x020e05b8..0x020e05ec
 // (.data), 0x020fc04c..0x020fc084 (.bss): one translation unit, Thumb.
 //
-// dsPackedFile (src/unk_02076d24.h): a file of the zip the file system fileSystem opened, read through a handle
+// dsPackedFile (src/io/packed_file.h): a file of the zip the file system fileSystem opened, read through a handle
 // of its own on the zip; and its pool packedFilePool. The object's functions come in the reverse of their order here.
 #include <nitro.h>
 

@@ -1,6 +1,6 @@
 // The tables' objects of MapScreenTable (tag MapNames): MapScreen, a screen loaded by name from
 // "graphics/2dmaps/<region>/<name>.nsc" (or ".../common/<name>.nsc"), or made empty (func_020714c8: the graphics
-// manager's). src/unk_0207139c.cpp has the functions. Included by src/unk_02046e5c.h, after src/unk_020711d4.h.
+// manager's). src/resources/map_screen.cpp has the functions. Included by src/graphics/graphics_manager.h, after src/resources/map_palette.h.
 #ifndef UNK_0207179C_H
 #define UNK_0207179C_H
 

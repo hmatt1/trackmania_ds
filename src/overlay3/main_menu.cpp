@@ -1,8 +1,8 @@
 // Overlay 3, 0x021004ac..0x02100674 (.text), 0x02121d48..0x02121e6c (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// MainMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 5), derived from
-// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the main menu. Its vf25 makes six items ("SoloButton" leading to
+// MainMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 5), derived from
+// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the main menu. Its vf25 makes six items ("SoloButton" leading to
 // 0x5c, "EditorButton" 0x67, "NetworkButton" 0x34, "ShopButton" 0x78, "ProfileButton" 0x87, "OptionsButton" 6), all
 // six shown, the first at y 7, step 26; its vf23 writes the item chosen (1..6) to the menu state menuState. The
 // object starts with the copies of its inline functions (vf10, vf11) and of its base's vf22, then its Thumb functions

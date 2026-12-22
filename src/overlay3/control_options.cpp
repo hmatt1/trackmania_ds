@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The control options menu: ControlOptionsScreen (index 10), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). Two choice nodes: the hand (handChoice, "ControlRight"/"ControlLeft") and the rumble
+// (src/overlay3/front_end_menu_item.h). Two choice nodes: the hand (handChoice, "ControlRight"/"ControlLeft") and the rumble
 // (rumbleChoice, "RumbleOn"/"RumbleOff", or only "RumbleNotFound" without a Rumble Pak). vf3 shows the player's profile
 // (unk_0C, unk_0F); vf7 rumbles once when the rumble is turned on, and goes back to the options (6) on 1000 (keeping
 // the choices: confirmed) or 1001; vf5 then writes them to the profile (profileSetRightHanded, profileSetRumble).
@@ -30,17 +30,17 @@ extern UiSpriteTable* uiSpriteTable;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetRumble(Profile* self, u8 rumble);
 void profileSetRightHanded(Profile* self, u8 rightHanded);
 
-// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 
-// The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp); NOTE: its real form, see the
-// REVISIT at PtrFrom in src/unk_0208a960.h.
+// The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp); NOTE: its real form, see the
+// REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
@@ -78,7 +78,7 @@ static inline Profile* getCurrentProfile() {
 }
 
 // The id of the node the pad is on (-1: none), the node released at once.
-// REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
+// REVISIT: an inline helper, as in src/overlay3/language_select.cpp; its real form is not known.
 static inline s32 getSelectedNodeId(Menu* tree) {
     MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;

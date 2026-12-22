@@ -1,6 +1,6 @@
 // 0x0204279c..0x0204288c (.text), 0x020dd334..0x020dd35c (.data): one translation unit, ARM.
 //
-// BootState is the object at index 0 of StateMachine's table (src/unk_02042a10.cpp creates it first). The
+// BootState is the object at index 0 of StateMachine's table (src/core/state_machine_states.cpp creates it first). The
 // object's functions come in the reverse of their order here. Its .data is sorted by size: recordingEnabled (used
 // elsewhere), then the vtable.
 #include <nitro/types.h>

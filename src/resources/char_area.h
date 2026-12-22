@@ -2,7 +2,7 @@
 // bytes, each holding one character of an MapCharacters and shared by count. nextFree links the free slots (0xffff
 // ends the list, firstFree is the first), counts is each slot's count, owners the characters object each slot
 // holds, pendingReleases the releases asked for until the next charAreaFlushReleases, vram the VRAM, usedCount how
-// many slots are taken, engine the screen. src/unk_0207789c.cpp has the functions (C names: the graphics manager declares them so).
+// many slots are taken, engine the screen. src/resources/char_area.cpp has the functions (C names: the graphics manager declares them so).
 #ifndef UNK_02077D68_H
 #define UNK_02077D68_H
 

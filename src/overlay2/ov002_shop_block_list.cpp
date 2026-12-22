@@ -1,7 +1,7 @@
 // Overlay 2, 0x0210f0e8..0x0210f770 (.text), 0x0212d254..0x0212d264 (.data): one translation unit, all ARM code.
 //
-// TriggerMarker (vtable 0x0212d254): the base of the box trigger's marker (src/unk_020a7228.cpp derives
-// ChallengeFinishBoxPart from it; src/unk_ov002_0211e7ac.cpp holds one). Its constructor makes a model (model, a Visual3d with
+// TriggerMarker (vtable 0x0212d254): the base of the box trigger's marker (src/collision/challenge_finish_box_part.cpp derives
+// ChallengeFinishBoxPart from it; src/overlay2/ov002_track_object_handlers_data.cpp holds one). Its constructor makes a model (model, a Visual3d with
 // the id it is given), places it with a matrix (place: the rows normalized) and puts it in the first layer; the
 // destructor takes it out. updateVisible shows it as the trigger's (trigger) flag bit 2 says. The functions come in
 // the reverse of their order here.
@@ -9,7 +9,7 @@
 #include <nitro.h>
 #include <nitro/fx/fx_vec.h>
 
-// The object has no -1 temporaries of add (src/unk_020069b8.h).
+// The object has no -1 temporaries of add (src/resources/name_table.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
 
 #include "application.h"
@@ -19,10 +19,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// ShopBlockListScreen::setModelName (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
+// ShopBlockListScreen::setModelName (src/menus/shop_block_list_screen.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the constructor hands it its own id parameter without a copy (the address its caller passed), which
 // the by-value declaration cannot give; declared by its mangled name with the key by reference (as
-// src/unk_ov003_02115570.cpp declares 0x0203dc64).
+// src/overlay3/background_crossfader.cpp declares 0x0203dc64).
 extern "C" void _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(
     Visual3d* v, const NameId<GraphicsNames>& key);
 
@@ -42,7 +42,7 @@ struct TriggerMarker {
     Trigger* trigger;  // EVIDENCE: the constructor's trigger; updateVisible shows the model as its markerVisible says. Was unk_08.
 
     // REVISIT: c is the matrix place() puts the model at; int keeps the name the main module's
-    // src/unk_020a7228.cpp calls.
+    // src/collision/challenge_finish_box_part.cpp calls.
     TriggerMarker(Trigger* trigger_, int unused, int placeMatrix, NameId<GraphicsNames> id);
     virtual ~TriggerMarker();
     void place(const MtxFx43* matrix);
@@ -77,7 +77,7 @@ TriggerMarker::~TriggerMarker() {
     model = (Visual3d*)0;
 }
 
-// REVISIT: returning the flag gives the ROM's registers (the value in r0); src/unk_020a7228.cpp declares it void.
+// REVISIT: returning the flag gives the ROM's registers (the value in r0); src/collision/challenge_finish_box_part.cpp declares it void.
 u8 TriggerMarker::updateVisible() {
     u8 shown = trigger->markerVisible;
     model->visible = shown;
@@ -85,7 +85,7 @@ u8 TriggerMarker::updateVisible() {
 }
 
 // REVISIT: the constructor is its one caller here and the ROM keeps the call; the pragma stands for whatever kept it
-// from being inlined (as in src/unk_0203ff90.cpp).
+// from being inlined (as in src/network/network_game.cpp).
 #pragma auto_inline off
 void TriggerMarker::place(const MtxFx43* matrix) {
     MI_CpuCopyFast(matrix, &model->matrix, sizeof(MtxFx43));

@@ -1,6 +1,6 @@
 // Overlay 3, 0x0211bb2c..0x0211bc88 (.text), 0x02126464..0x02126488 (.data): one translation unit, Thumb.
 //
-// FrontEndEntryState, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from GameState
+// FrontEndEntryState, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp), derived from GameState
 // directly. Its vf3 runs when it is entered: from 2 it applies the language chosen (the texts' textTableSetLanguage), then,
 // while the language shown differs from the language read (textTable's language and loadedLanguage), it calls
 // switchMode(0, 1, 1), else it goes on to 0x90 (or back to 7 when textTableHasConsoleLanguage says no); from 7 the same test;

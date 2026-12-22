@@ -1,12 +1,12 @@
 // 0x0205d438..0x0205e334 (.text), 0x020de760..0x020deacc (.data): one translation unit, Thumb.
 //
-// The collision shapes of src/unk_0205d438.h: a sphere, a box and a plane, each tested against a segment
+// The collision shapes of src/collision/collision_shape.h: a sphere, a box and a plane, each tested against a segment
 // (intersectSegment) or a point (containsPoint), and the matrix taken by setMatrix. The object's functions come in
 // the reverse of their order here, after the copies its vtables need (the destructors and the base's slots 2..5).
 // Nothing in the ROM constructs these classes (the derived classes' constructors in the next objects use construction
 // vtables of their own), so dsd-config/arm9/keep.txt names their destructors for the link to keep.
 // The divider and the square-root unit are used directly (CP_SetDiv64_64, CP_SetSqrt64) in the sphere's test.
-// Names (batch 24) carry their evidence in src/unk_0205d438.h; the rest are placeholders.
+// Names (batch 24) carry their evidence in src/collision/collision_shape.h; the rest are placeholders.
 #include <nitro.h>
 
 // REVISIT: the ROM's object has no data of NameTableStorage::add (its two -1 temporaries): the original's

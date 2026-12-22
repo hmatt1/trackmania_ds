@@ -1,13 +1,13 @@
 // 0x02070d3c..0x0207139c (.text), 0x020dfe40..0x020e005c (.data): one translation unit, Thumb.
 //
-// MapPalette (src/unk_020711d4.h), the objects of the table MapPaletteTable (tag MapNames): a palette loaded by
+// MapPalette (src/resources/map_palette.h), the objects of the table MapPaletteTable (tag MapNames): a palette loaded by
 // name, and its loader MapPaletteTable::create. The graphics manager also makes one for the palette built into the
-// program (func_02070f2c). Its base is src/unk_02054d08.cpp's FileResource for this tag; this is the first object
+// program (func_02070f2c). Its base is src/resources/model_resource.cpp's FileResource for this tag; this is the first object
 // of that tag, so the bases' copies come from here. The object's functions come in the reverse of their order here,
 // then the copies (the bases' functions) and the thunks.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
-// The header's add makes two -1 temporaries this object does not have (see src/unk_020069b8.h).
-// REVISIT: what in the original kept them out of this object (src/unk_02055e14.cpp, the same shape, has none
+// The header's add makes two -1 temporaries this object does not have (see src/resources/name_table.h).
+// REVISIT: what in the original kept them out of this object (src/resources/animation.cpp, the same shape, has none
 // without the macro) is not known.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro.h>
@@ -22,7 +22,7 @@ extern "C" BOOL NNS_G2dGetUnpackedPaletteData(void* file, PaletteDataView** data
 extern "C" BOOL NNS_G2dGetUnpackedPaletteCompressInfo(void* file, void** info);
 extern "C" const char* textTableGetLanguageCode(TextTable* self);
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
@@ -71,7 +71,7 @@ inline BOOL MapPalette::func_init() {
 BOOL MapPalette::load(const char* name_) {
     char path[300];
     // REVISIT: through pointers only so that strcpy stays a call (with the literal it is expanded inline), as in
-    // src/unk_02055e14.cpp; the original may have had the directories elsewhere.
+    // src/resources/animation.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dmaps/";
     strcpy(path, dir);
     strcat(path, textTableGetLanguageCode(textTable));

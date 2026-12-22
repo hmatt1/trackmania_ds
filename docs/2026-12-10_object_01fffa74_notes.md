@@ -1,6 +1,6 @@
 # The race frame `0x01fffa74` (ITCM), 2026-12-10
 
-`src/unk_01fffa74.cpp`, ARM, one function: `func_01fffa74` (0x490 bytes, 0x01fffa74..0x01ffff04), the last code in
+`src/race/update_race.cpp`, ARM, one function: `func_01fffa74` (0x490 bytes, 0x01fffa74..0x01ffff04), the last code in
 the ITCM. Linked as an ITCM-only unit: `src/unk_01fffa74.o` is listed complete in
 `dsd-config/arm9/itcm/delinks.txt` and `replace unk_01fffa74.o(.text) -> unk_01fffa74.o(.itcm) in .itcm` in
 `lcf_symbols.txt` moves its `.itcm` section in (the same as `basic.o`).
@@ -8,8 +8,8 @@ the ITCM. Linked as an ITCM-only unit: `src/unk_01fffa74.o` is listed complete i
 ## Whose it is
 
 A function of overlay 2's race object (`data_ov002_0212e598`, at least 0x24c4 bytes). Its main-code callers
-(`src/unk_020a7a0c.cpp`, `src/unk_020b0cb0.cpp`, `src/unk_020b1070.cpp`, `src/unk_020b2570.cpp`,
-`src/unk_020b870c.cpp`) pass `data_ov002_0212e598` and their own argument; overlay 2 calls it at 0x0210a31c and
+(`src/network/network_race.cpp`, `src/race/quick_race.cpp`, `src/race/puzzle_test_drive.cpp`, `src/race/hot_seat_race.cpp`,
+`src/race/platform_race.cpp`) pass `data_ov002_0212e598` and their own argument; overlay 2 calls it at 0x0210a31c and
 0x02123aec. It calls that object's overlay 2 functions 0x021144d8 and 0x021150e4. Overlay 2 is not delinked, so
 the unit has only this ITCM part; its place in the ITCM (after `func_01fff43c`, the player's vtable slot 9, whose
 class's code is around 0x021118xx) is the overlay's object order.

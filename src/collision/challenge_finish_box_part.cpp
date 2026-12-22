@@ -2,7 +2,7 @@
 //
 // ChallengeFinishBoxPart: a class derived from overlay 2's TriggerMarker (constructor 0x0210f624, destructor 0x0210f244),
 // made from overlay 2. Its constructor hands the base the id of "Misc/Marker/Marker" and keeps the first argument,
-// an Trigger (src/unk_020a6154.h), at 0xc, whose flag it sets through setMarkerVisible. The
+// an Trigger (src/collision/trigger.h), at 0xc, whose flag it sets through setMarkerVisible. The
 // functions come in the reverse of their order here. Names still in placeholder form (an address, a vtable slot or an
 // offset) say nothing about what a thing is for.
 #include <nitro/types.h>
@@ -20,7 +20,7 @@ struct TriggerMarker {
     void updateVisible();
 };
 
-// EVIDENCE: the part (at 0xf0) of ChallengeFinishBoxTrigger (src/unk_ov002_0211e7ac.cpp), as CheckpointTriggerPart
+// EVIDENCE: the part (at 0xf0) of ChallengeFinishBoxTrigger (src/overlay2/ov002_track_object_handlers_data.cpp), as CheckpointTriggerPart
 //   is CheckpointTrigger's: a TriggerMarker with the model "Misc/Marker/Marker"; the trigger's testPoint calls
 //   onEnter/onStay/onLeave (empty), its reset calls reset (place the marker again, setMarkerVisible(1)), its update
 //   update (TriggerMarker::updateVisible). Was Unk_020a72a4; its functions were func_020a7258, func_020a7254,

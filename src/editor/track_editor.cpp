@@ -1,7 +1,7 @@
 // 0x020986dc..0x0209d39c (.text), 0x020db3fc..0x020db45c (.rodata), 0x020e1b90..0x020e1c24 (.data): one translation
 // unit, Thumb with three ARM functions (inside code32.h blocks).
 //
-// TrackEditor (the track editor, also the puzzles'), one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its
+// TrackEditor (the track editor, also the puzzles'), one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its
 // index 0x56), derived from RaceState. It loads "puz/%s/%d", "tracks/prebuild%d" or a saved track and works on a
 // 20 x 20 grid of pieces (overlay 2's objects); the strings "StadiumEnvironment", "DesertEnvironment" and
 // "RallyEnvironment" name the environments.
@@ -44,11 +44,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The unit's vectors are the game's vector, FxVec3 (src/unk_020567e0.h; this file had its own copy, TrackEditorVec):
+// The unit's vectors are the game's vector, FxVec3 (src/collision/fx_vec3.h; this file had its own copy, TrackEditorVec):
 // the class's members and the scale by an fx32 (FxVec3::operator*) build TrackEditor's code as they are.
-// REVISIT: a + b and a - b here take FxVec3 (as in src/unk_0209e1e4.cpp): the header's, on VecFx32, give other
+// REVISIT: a + b and a - b here take FxVec3 (as in src/race/car_recording.cpp): the header's, on VecFx32, give other
 // code in two of TrackEditor's functions (registers and stack slots, 2026-12-17), and the header cannot have both
-// (src/unk_02058474.cpp and src/unk_02068b48.cpp then change). Which one the original had is not known.
+// (src/resources/pvs_data.cpp and src/graphics/debug_draw_render.cpp then change). Which one the original had is not known.
 static inline FxVec3 operator+(const FxVec3& a, const FxVec3& b) {
     return FxVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
@@ -75,7 +75,7 @@ inline FxVec3 vecDiffZYX(FxVec3 a, FxVec3 b) {
     return a;
 }
 
-// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
+// HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
 struct CollisionWorldBase {
     virtual ~CollisionWorldBase();
@@ -100,7 +100,7 @@ struct CollisionWorldHolder {
     static T* s_instance;
 };
 
-// The sound names' table (src/unk_0203ddb0.cpp).
+// The sound names' table (src/sound/sound_effect_names.cpp).
 struct SoundEffectNames {
     u8 unk_00[0x1c];
     u8 unk_1C[8];
@@ -114,25 +114,25 @@ struct SoundEffectNames {
 
 // A piece on the grid (0xc0 bytes; overlay 2's 0x0210a098 makes it, 0x02109b38 is its destructor).
 struct TrackPiece {
-    s32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
-    u32 shapeId;  // See src/unk_ov002_02106a20.cpp. Was unk_04.
+    s32 id;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
+    u32 shapeId;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_04.
     u8 unk_08[0x20];
-    FxVec3 position;  // See src/unk_ov002_02106a20.cpp. Was unk_28.
-    // See src/unk_ov002_02106a20.cpp (TrackPiece::gridPos), read as y. Was unk_34, then gridX (x). Was unk_38, then
+    FxVec3 position;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_28.
+    // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece::gridPos), read as y. Was unk_34, then gridX (x). Was unk_38, then
     //   gridY (y).
     VecFx32 gridPos;
-    FxVec3 centreOffset;  // See src/unk_ov002_02106a20.cpp. Was unk_40.
-    VecFx32 centre;  // See src/unk_ov002_02106a20.cpp. Was unk_4C.
+    FxVec3 centreOffset;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_40.
+    VecFx32 centre;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_4C.
 
     // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them).
     const FxVec3& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
     const FxVec3& getCentreOffset() const { return centreOffset; }
     const VecFx32& getCentre() const { return centre; }
     u8 unk_58[0x44];
-    u8 rotation;  // See src/unk_ov002_02106a20.cpp. Was unk_9C.
-    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
-    u8 raised;  // See src/unk_ov002_02106a20.cpp. Was unk_9E.
-    u8 fixed;  // See src/unk_ov002_02106a20.cpp. Was unk_9F.
+    u8 rotation;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9D.
+    u8 raised;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9E.
+    u8 fixed;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9F.
     u8 unk_A0[0xc0 - 0xa0];
 
     TrackPiece(u32 id_, VecFx32* pos, int rot);
@@ -144,28 +144,28 @@ struct TrackPiece {
 // EVIDENCE: a view of TrackPieceInfo (overlay 2's 0x02126ee4; shapeId, name1, name2). Was Unk_02126ee4_Entry.
 struct TrackPieceInfoView {
     u8 unk_00[4];
-    u32 shapeId;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_04.
+    u32 shapeId;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_04.
     u8 unk_08[0x2c];
-    s32 name1;  // the 1st model name (0: none). See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_34.
-    s32 name2;  // the 2nd model name, for a raised piece. See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_38.
+    s32 name1;  // the 1st model name (0: none). See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_34.
+    s32 name2;  // the 2nd model name, for a raised piece. See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_38.
 };
 
 // What overlay 2's 0x02126f2c gives for an id.
 // EVIDENCE: a view of TrackPieceShape (overlay 2's 0x02126f2c; sx, sy, sz). Was Unk_02126f2c_Info.
 struct TrackPieceShapeView {
     u8 unk_00[8];
-    u8 sx;  // See src/unk_ov002_021267d4.cpp (TrackPieceShape). Was unk_08.
+    u8 sx;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceShape). Was unk_08.
     u8 sy;  // See TrackPieceShape. Was unk_09.
     u8 sz;  // See TrackPieceShape. Was unk_0A.
 };
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
     u8 unk_0004_end[0x248d - 0x04 - sizeof(TrackInfo)];
-    u8 detailFollowsCamera;  // See src/unk_ov002_021134b8.cpp. Was unk_248D.
+    u8 detailFollowsCamera;  // See src/overlay2/ov002_track_editor.cpp. Was unk_248D.
     u8 unk_248E[0x24a4 - 0x248e];
-    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
     u8 unk_24A8[8];
     s32 respawnCount;
 };
@@ -173,29 +173,29 @@ struct RaceTrack {
 // EVIDENCE: a view of MenuNode (visible at 0x4f). Was Unk_ov002_0212e240_8_8.
 struct MenuNodeView {
     u8 unk_00[0x4f];
-    u8 visible;  // See src/unk_0208a960.h (MenuNode). Was unk_4F.
+    u8 visible;  // See src/menus/ui_nodes.h (MenuNode). Was unk_4F.
 };
 
 // EVIDENCE: a view of Menu (root at 0x08). Was Unk_ov002_0212e240_8.
 struct MenuView {
     u8 unk_00[8];
-    MenuNodeView* root;  // See src/unk_0208a960.h (Menu). Was unk_08.
+    MenuNodeView* root;  // See src/menus/ui_nodes.h (Menu). Was unk_08.
 };
 
 struct EditorUi {
-    void* editor;  // See src/unk_ov002_02101cd0.cpp. Was unk_000.
+    void* editor;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_000.
     u8 unk_004[4];
-    MenuView* touchMenu;  // See src/unk_ov002_02101cd0.cpp. Was unk_008.
+    MenuView* touchMenu;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_008.
     u8 unk_00C[0x74 - 0xc];
-    s32 helpId;  // See src/unk_ov002_02101cd0.cpp. Was unk_074.
+    s32 helpId;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_074.
     u8 unk_078[0x12c - 0x78];
-    s32 selectedPiece;  // See src/unk_ov002_02101cd0.cpp. Was unk_12C.
+    s32 selectedPiece;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_12C.
     u8 unk_130[0x148 - 0x130];
-    u8 clearAllConfirmed;  // See src/unk_ov002_02101cd0.cpp. Was unk_148.
-    u8 trackValid;  // See src/unk_ov002_02101cd0.cpp. Was unk_149.
+    u8 clearAllConfirmed;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_148.
+    u8 trackValid;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_149.
     u8 unk_14A[2];
-    s32 saveSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_14C.
-    s32 loadSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_150.
+    s32 saveSlot;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_14C.
+    s32 loadSlot;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_150.
 
     EditorUi();
 
@@ -205,14 +205,14 @@ struct EditorUi {
 // The grid of pieces (overlay 2's 0x02126548 is its destructor).
 struct EditorGrid {
     u8 unk_0000[0x2170];
-    s32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
+    s32 pieceCount;  // See src/overlay2/ov002_collision_world_base.cpp. Was unk_2170.
     u8 unk_2174[0x2180 - 0x2174];
 
     EditorGrid();
     ~EditorGrid();
 };
 
-// CameraController (src/unk_02097eb0.h) in place of a view; CameraController was Unk_027e0bac_Item (a view) here.
+// CameraController (src/race/camera_controller.h) in place of a view; CameraController was Unk_027e0bac_Item (a view) here.
 
 struct CameraManager;
 struct TrackScene;
@@ -221,11 +221,11 @@ struct CarAudio {
     CarAudio();
 };
 
-// roadPainter's object (overlay 2's RoadPainter, src/unk_ov002_0210a6e8.cpp); only what this file uses.
+// roadPainter's object (overlay 2's RoadPainter, src/overlay2/ov002_challenge_finish_handler.cpp); only what this file uses.
 struct RoadPainter {
-    u8 noPreviousPos;  // See src/unk_ov002_0210a6e8.cpp. Was unk_00.
-    u8 changed;  // See src/unk_ov002_0210a6e8.cpp. Was unk_01.
-    u8 family;  // See src/unk_ov002_0210a6e8.cpp. Was unk_02.
+    u8 noPreviousPos;  // See src/overlay2/ov002_challenge_finish_handler.cpp. Was unk_00.
+    u8 changed;  // See src/overlay2/ov002_challenge_finish_handler.cpp. Was unk_01.
+    u8 family;  // See src/overlay2/ov002_challenge_finish_handler.cpp. Was unk_02.
     u8 unk_03[0x21];
     u32 prevUndo;  // Was unk_24. the undo entry for prevPiece; roadPainterPaint rotates prevPiece and copies its rotation into prevUndo->rot, then clears both. REVISIT: no writer found for either field; nothing sets them non-null in src/.
     u32 prevPiece;  // Was unk_28. the piece waiting for a rotation fix; roadPainterPaint rotates it when the next step is along z, then clears it. REVISIT: no writer found; nothing sets it non-null in src/.
@@ -237,7 +237,7 @@ struct RoadPainter {
     }
 };
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_02098704_Rec (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_02098704_Rec (a view) here.
 
 // REVISIT: the 12-byte name is copied as a struct (a byte loop in the ROM); what the original had is not known.
 // EVIDENCE: the 12-byte name copied into a record's authorName from the profile's name. Was Unk_02098704_Name.
@@ -247,18 +247,18 @@ struct AuthorName {
 
 // What testDrive points to (another of the classes 0x02042b70 creates); only what this file reads.
 // Its fields start in RaceState's tail padding (0x46).
-// EVIDENCE: a view of EditorTestDrive (src/unk_ov002_0212426c.h: backToEditor, fullRun, startTestDrive). Was Unk_0209d25c_54.
+// EVIDENCE: a view of EditorTestDrive (src/overlay2/ov002_editor_test_drive.h: backToEditor, fullRun, startTestDrive). Was Unk_0209d25c_54.
 struct EditorTestDriveView : RaceState {
-    u8 backToEditor;  // See src/unk_ov002_0212426c.h. Was unk_46, then restarted.
+    u8 backToEditor;  // See src/overlay2/ov002_editor_test_drive.h. Was unk_46, then restarted.
     u8 unk_47[0x12];
-    u8 fullRun;    // See src/unk_ov002_0212426c.h. Was unk_59.
+    u8 fullRun;    // See src/overlay2/ov002_editor_test_drive.h. Was unk_59.
 
     virtual void startTestDrive();
 };
 
 // The two kinds of testDrive (0x5c bytes each): EditorTestDrive (constructor 0x0212426c) and PuzzleTestDrive
 // (0x020b1410). EditorTestDrive's canRestart (0x020986fc) is this file's code in the ROM, the rest of it overlay
-// 2's (src/unk_ov002_0212426c.h; the destructor declared here keeps its vtable out of this object).
+// 2's (src/overlay2/ov002_editor_test_drive.h; the destructor declared here keeps its vtable out of this object).
 struct EditorTestDrive : EditorTestDriveView {
     EditorTestDrive();
     virtual ~EditorTestDrive();
@@ -270,8 +270,8 @@ struct PuzzleTestDrive : EditorTestDriveView {
 };
 
 // What StateMachine::getState returns for states 0x6b and 0x6c; only what this file reads.
-// NOTE: the class is answered: QuitSaveQueryScreen (src/unk_020c5718.cpp) for 0x6b, QuitQueryScreen
-// (src/unk_020d0ac0.cpp) for 0x6c, both MenuScreens with answer at 0xb4.
+// NOTE: the class is answered: QuitSaveQueryScreen (src/menus/quit_save_query_screen.cpp) for 0x6b, QuitQueryScreen
+// (src/menus/quit_query_screen.cpp) for 0x6c, both MenuScreens with answer at 0xb4.
 // REVISIT: read through a cast because neither class is in a header (one shared header could replace this view).
 // EVIDENCE: a view of QuitSaveQueryScreen / QuitQueryScreen (states 0x6b, 0x6c; answer at 0xb4). Was Unk_0209d25c_Dlg.
 struct QuitQueryView : GameState {
@@ -282,17 +282,17 @@ struct QuitQueryView : GameState {
 // gridOverlay's object is EditorGridOverlay (unk_020d1ff8.h).
 
 
-// Visual3d (src/unk_020559dc.h) in place of a view; Visual3d was Unk_0209d25c_94 (a view) here.
+// Visual3d (src/graphics/visual3d.h) in place of a view; Visual3d was Unk_0209d25c_94 (a view) here.
 
-// An element of overlay 2's 0x0212e598 list (TrackPiece in src/unk_020052cc.cpp); only what this file
+// An element of overlay 2's 0x0212e598 list (TrackPiece in src/race/race_state.cpp); only what this file
 // uses. Its counted getter is this file's ARM code.
 // EVIDENCE: a partial view of TrackPiece (raceTrackGetStart returns the start piece; model at 0x94), as
-//   src/unk_ov002_02128c58.cpp's TrackPieceView. Was Unk_0209d25c_e598Elem.
+//   src/overlay2/ov002_replay_ghost.cpp's TrackPieceView. Was Unk_0209d25c_e598Elem.
 struct TrackPieceView {
     u8 unk_00[0x28];
-    FxVec3 position;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_28.
+    FxVec3 position;  // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x60];
-    Visual3d* model;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_94.
+    Visual3d* model;  // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece). Was unk_94.
 
     // REVISIT: an inline getter as TrackPiece's.
     const FxVec3& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
@@ -302,7 +302,7 @@ struct TrackPieceView {
 
 struct RaceHud;
 
-// Static functions of two menu classes (src/unk_020ced8c.cpp, src/unk_020ca6cc.cpp); only what this file calls.
+// Static functions of two menu classes (src/menus/load_confirm_screen.cpp, src/menus/save_track_screen.cpp); only what this file calls.
 struct LoadConfirmScreen {
     static s32 getChoice();
 };
@@ -421,7 +421,7 @@ static inline fx32 intToFx32(int a) {
     return (fx32)(d + 0.5);
 }
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp (with a bool
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/race/camera.cpp (with a bool
 // the sine's and the cosine's copies each test the sign, as the ROM does).
 static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
@@ -2610,7 +2610,7 @@ void TrackEditor::makeDefaultName() {
 }
 
 #include <nitro/code32.h>
-// Overlay 2's vtable (0x0212dcd8) and PuzzleTestDrive's (0x020e2ec8, src/unk_020b1070.cpp) have this in their canRestart (vf11) slots.
+// Overlay 2's vtable (0x0212dcd8) and PuzzleTestDrive's (0x020e2ec8, src/race/puzzle_test_drive.cpp) have this in their canRestart (vf11) slots.
 BOOL EditorTestDrive::canRestart() {
     return restartAllowed;
 }

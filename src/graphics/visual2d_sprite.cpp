@@ -1,10 +1,10 @@
 // 0x02070678..0x02070a04 (.text), 0x020d3a9c..0x020d3ae8 (.init), 0x020db608 (.ctor), 0x020dfd5c..0x020dfdd0
 // (.data), 0x020fbee8..0x020fbf20 (.bss): one translation unit, Thumb.
 //
-// Visual2dSprite (src/unk_02070894.h), the layer elements of type 2: its two constructors and its destructors, and
+// Visual2dSprite (src/graphics/visual2d_sprite.h), the layer elements of type 2: its two constructors and its destructors, and
 // its pool spritePool (made by the static initializer, its destructor registered for the end). The object's
 // functions come in the reverse of their order here, then the virtual base thunks (the base's own come from an
-// earlier object's copies), as in src/unk_020559dc.cpp.
+// earlier object's copies), as in src/graphics/visual3d.cpp.
 #include <nitro.h>
 
 #include "visual2d_sprite.h"

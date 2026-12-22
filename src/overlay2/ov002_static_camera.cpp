@@ -18,7 +18,7 @@ struct TrackObjectHandler {
                      LuaRef* table) = 0;
 };
 
-// EVIDENCE: overlay 2 registers it as the handler of the track's "FixedCamera" objects (src/unk_ov002_0211e7ac.cpp:408);
+// EVIDENCE: overlay 2 registers it as the handler of the track's "FixedCamera" objects (src/overlay2/ov002_track_object_handlers_data.cpp:408);
 //   create reads "FOV" (65.0 by default) and adds the object's name and position to cameraManager's fixed cameras.
 //   Was Unk_ov002_021239c8.
 struct FixedCameraHandler : TrackObjectHandler {

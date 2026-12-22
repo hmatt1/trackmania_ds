@@ -8,13 +8,13 @@
 // NitroMain starts the SDK, creates the game's singletons, then runs the frame loop: the lid closed (the screens off
 // while wifiBackend->linkUp is set, else sleep when getWirelessLayer()'s getState gives 3 and cardBackupObject's
 // isBusy gives 0) or opened (the screens on), the frames counted by the VBlank handler passed to the root
-// object's runFrames (Application, src/unk_0203df5c.h). See docs/2026-12-10_object_02003000_notes.md.
+// object's runFrames (Application, src/core/application.h). See docs/2026-12-10_object_02003000_notes.md.
 // The VBlank handler (vblankHandler, ITCM, set with OS_SetIrqFunction) starts a DMA of block (frames / 4) % 6 of
 // six 0x800-byte blocks, steps the level in sprite 0's palette number up to 14 and down to 0, flags a closed lid,
 // and calls the graphics manager's palette copies (GraphicsManager::onVBlank, 0x02047ffc).
 // 0x027e049c..0x027e04a4 (data_027e049c, graphicsManagerObject) come next in DTCM .bss but are not this object's:
 // .bss is sorted by size, and in one object with lidClosed the u8 data_027e049c would come before the six words.
-// They are src/unk_02046e5c.cpp's (2026-12-10).
+// They are src/graphics/graphics_manager.cpp's (2026-12-10).
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 #include <new>
@@ -35,7 +35,7 @@ extern "C" void createOwnerInfo(void);
 // REVISIT: stand-ins for four classes whose headers (unk_02046e5c.h, unk_0203df5c.h, unk_0208a960.h,
 // unk_020ded30.h) include MSL's <algorithm>: an object that does has its two nibble tables (multidef .rodata), and
 // this object's copies, the first in link order, would be the ROM's, in the other order (leading, trailing; in
-// every variant tried). The ROM's 0x020d8490 has them as src/unk_020052cc.cpp gives them (trailing, leading), so
+// every variant tried). The ROM's 0x020d8490 has them as src/race/race_state.cpp gives them (trailing, leading), so
 // the original object had none: it did not include <vector> or <algorithm>. Only the size (operator new's
 // argument), the constructor and the functions NitroMain calls; the virtual functions in their slots' order.
 struct GraphicsManager {
@@ -47,7 +47,7 @@ struct GraphicsManager {
 };
 
 struct HrzArchiveSource;
-// See src/unk_0203df5c.h.
+// See src/core/application.h.
 struct Application {
     virtual void start();
     virtual void runFrames(u32 frames);
@@ -98,8 +98,8 @@ struct SoundSystem {
     SoundSystem();
 };
 
-// REVISIT: stand-ins for classes other units declare in their .cpp files (src/unk_02053314.cpp,
-// src/unk_0205cc9c.cpp, src/unk_02091b64.cpp, src/unk_02063748.cpp, src/unk_02088700.cpp, src/unk_0206472c.cpp):
+// REVISIT: stand-ins for classes other units declare in their .cpp files (src/core/pad_touch_input.cpp,
+// src/io/game_card_backup.cpp, src/core/rumble_pak.cpp, src/sound/world_sounds.cpp, src/core/build_name.cpp, src/network/wireless_layer.cpp):
 // only the size, the constructor and the slots NitroMain uses.
 struct PadTouchInput : Input {
     u8 unk_04[0x2c - 4];
@@ -169,7 +169,7 @@ struct WorldSounds {
     WorldSounds();
 };
 
-// See src/unk_02088700.cpp.
+// See src/core/build_name.cpp.
 struct BuildName {
     virtual ~BuildName();
     u8 unk_04[0xc - 4];

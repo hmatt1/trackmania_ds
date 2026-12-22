@@ -1,5 +1,5 @@
-// The collision mesh of the 12th table (src/unk_02069814.cpp): CollisionMesh and its parts. The shape of type 2
-// (src/unk_0206daa8.cpp) reads it. Include after src/unk_02046e5c.h (which has no include guard).
+// The collision mesh of the 12th table (src/collision/collision_mesh.cpp): CollisionMesh and its parts. The shape of type 2
+// (src/collision/trimesh_primitive.cpp) reads it. Include after src/graphics/graphics_manager.h (which has no include guard).
 #ifndef UNK_020DF9C0_H
 #define UNK_020DF9C0_H
 
@@ -96,12 +96,12 @@ struct CollisionMeshSegment {
     fx32 length;  // EVIDENCE: as CollisionSegment::length. Was unk_18.
 };
 // The ITCM query (another object's): the grid's cells in a box. The one along a segment is walkGridSegment
-// (src/unk_0207ea1c.h).
-// EVIDENCE: the triangles of the grid cells the box lo..hi touches, each added to out once (src/unk_02069814.cpp).
+// (src/collision/collision_grid.h).
+// EVIDENCE: the triangles of the grid cells the box lo..hi touches, each added to out once (src/collision/collision_mesh.cpp).
 //   Was func_01ff99c0.
 extern "C" void collisionMeshQueryBox(CollisionMesh* self, const VecFx32* lo, const VecFx32* hi, std::vector<u32>* out);
 // EVIDENCE: load reads "graphics/<name>.hzc": vertices, triangles, materials and a grid of cells, which the
-//   collision queries walk (src/unk_02069814.cpp); CollisionMeshTable's object. Was Unk_020df9c0.
+//   collision queries walk (src/collision/collision_mesh.cpp); CollisionMeshTable's object. Was Unk_020df9c0.
 struct CollisionMesh : FileResource<GraphicsNames> {
     std::vector<CollisionVertex> vertices;  // EVIDENCE: the .hzc's points (hdr[1] of them). Was unk_14.
     // EVIDENCE: a copy of the vertices kept by transformFromOriginal, then copied back before each transform. Was unk_20.

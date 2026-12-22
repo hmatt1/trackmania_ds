@@ -1,7 +1,7 @@
 // 0x0209f724..0x0209f8cc (.text), 0x01ffeddc..0x01fff258 (ITCM), 0x020db45c..0x020db480 (.rodata),
 // 0x020e1d48..0x020e1dd0 (.data): one translation unit, all ARM code.
 //
-// HudBacking, a particle system (ParticleSystem, src/unk_02077390.h) that has no particles: under an
+// HudBacking, a particle system (ParticleSystem, src/graphics/visual_particle.h) that has no particles: under an
 // orthographic projection it draws up to four textured quads, one for each of its flags. The functions come in the
 // reverse of their order here.
 #include <nitro.h>
@@ -12,7 +12,7 @@
 
 #include <nitro/code32.h>
 
-// EVIDENCE: RaceHud's backing, made with "HUD/Backing" (raceHudCreateBacking, src/unk_ov002_0211a91c.cpp); RaceHud
+// EVIDENCE: RaceHud's backing, made with "HUD/Backing" (raceHudCreateBacking, src/overlay2/ov002_race_hud.cpp); RaceHud
 //   turns its quads on with the panels they are behind (laps, split times, the network countdown). Was Unk_0209f7ec.
 struct HudBacking : ParticleSystem {
     u8 showCountdown;  // EVIDENCE: the quad at the top centre (106, -7); the network panel's countdown sets it (raceHudShowCountdownBacking). Was unk_14.

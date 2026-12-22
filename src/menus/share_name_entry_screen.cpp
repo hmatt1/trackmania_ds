@@ -2,8 +2,8 @@
 // 0x020ffdcc..0x020ffdd4 (.bss; its range in delinks.txt runs on to the section's end 0x020ffde0, the linker script's
 // ALIGN(32), which dsd wants inside the last unit), __sinit 0x020d4374: one translation unit, Thumb code.
 //
-// ShareNameEntryScreen, the name entry screen: one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x4a),
-// derived from overlay 3's FrontEndScreen (src/unk_ov003_0211fbb0.h). It keeps the name typed (nameBuf, at most
+// ShareNameEntryScreen, the name entry screen: one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x4a),
+// derived from overlay 3's FrontEndScreen (src/overlay3/front_end_menu_item.h). It keeps the name typed (nameBuf, at most
 // maxChars characters, the cursor typed; the rest shows '_') and a copy of it from before (oldName); its vf8 adds the
 // title "NetShareEntryTitle", the keyboard (keyboard, from uiSpriteTable) and the name's text (nameNode); its vf7 handles
 // a key: 0x100 a space, 0x101 the keyboard's toggleAccents, 0x102 back, 1000 enter (checkName: the name is not empty, not
@@ -44,7 +44,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
 void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_);
@@ -59,7 +59,7 @@ void messageScreenShowText(int showText);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 }
-// 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.
+// 0x020cb6e4 (ARM, src/menus/file_name_entry_screen.cpp) makes the keyboard's node.
 Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 // ---- the unit ----

@@ -1,7 +1,7 @@
 // 0x02053314..0x0205383c (.text), 0x020dd8e8..0x020dd980 (.data), DTCM 0x027e0504 (.bss, since 2026-12-10,
 // docs/2026-12-10_dtcm_notes.md): one translation unit, Thumb.
 //
-// PadTouchInput implements Input (src/unk_020e54c0.h; NitroMain makes it, 0x020030ee, and calls
+// PadTouchInput implements Input (src/core/input.h; NitroMain makes it, 0x020030ee, and calls
 // initTouchPanel): the buttons from PAD_Read (keys this frame, prevKeys the last, ignoredKeys buttons held back until
 // released) and the touch panel, sampled once a frame (mode 1) or automatically (mode 2: autoSampleCount samples a frame into
 // autoSamples, the calibrated points of this frame into touchPoints, touchPointCount of them). The object's functions come in the
@@ -44,7 +44,7 @@ struct PadTouchInput : Input {
     BOOL initTouchPanel();
 };
 
-// The PadTouchInput NitroMain makes (src/unk_02003000.cpp, 0x0200338c).
+// The PadTouchInput NitroMain makes (src/core/nitro_main.cpp, 0x0200338c).
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands between
 // unk_02046e5c's .dtcm.bss (not that object's: its 0x54-byte item sorts last) and unk_02060e30's pool, so any object
 // from this one to unk_02060e30.o could hold it; only NitroMain refers to it, and each choice links to the same

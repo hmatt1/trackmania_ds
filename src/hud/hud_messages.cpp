@@ -1,7 +1,7 @@
 // 0x020b1e1c..0x020b223c (.text), 0x020e2f60..0x020e2f64 (.data), 0x020ffd1c..0x020ffd24 (.bss), __sinit
 // 0x020d41d4: one translation unit, Thumb (0x020b218c and 0x020b21ac ARM, between nitro/code32.h and nitro/codereset.h). The race object's HUD parts are four
-// units in a row (src/unk_020b1454.cpp, src/unk_020b179c.cpp, src/unk_020b1e1c.cpp, src/unk_020b223c.cpp), each
-// with its own string pool; see src/unk_020b1454.h. The functions come in the reverse of their order here.
+// units in a row (src/hud/speedometer.cpp, src/hud/lap_counter.cpp, src/hud/hud_messages.cpp, src/hud/target_panel.cpp), each
+// with its own string pool; see src/hud/hud_parts.h. The functions come in the reverse of their order here.
 // HudMessages (race + 0x3c): three texts; showMessage shows a text for framesLeft frames.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -19,11 +19,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+// RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 struct RaceTrack {
     u8 unk_00[0x58];
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
 };
 
 extern "C" {
@@ -33,7 +33,7 @@ s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 FxVec2 hudTimerGetSize(int small);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
@@ -44,7 +44,7 @@ Ptr<MenuNode> toNodePtr(MenuNode* text);
 //   data_020ffd1c.
 static FxVec2 hudMessageTextOffset(0x2000, 0x2000);
 
-// REVISIT: the race object's parts are reached through these casts (src/unk_ov002_0212e5c0.h keeps them as bytes).
+// REVISIT: the race object's parts are reached through these casts (src/overlay2/ov002_race_hud.h keeps them as bytes).
 static inline Ptr<Menu>& menuPtrAtOffset(RaceHud* race, int off) {
     return *(Ptr<Menu>*)((u8*)race + off);
 }

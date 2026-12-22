@@ -1,8 +1,8 @@
 // 0x020c2230..0x020c4640 (.text), 0x020db5bc..0x020db5d8 (.rodata), 0x020e3c48..0x020e3e18 (.data): one translation
 // unit, Thumb code with ARM copies of its inline functions.
 //
-// TrackSettingsScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6d), derived from
-// MenuScreen (src/unk_020bb914.h): the editor's track settings ("Editor/cell/EditorTop"). Its vf26 makes nine choice
+// TrackSettingsScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x6d), derived from
+// MenuScreen (src/menus/menu_screen.h): the editor's track settings ("Editor/cell/EditorTop"). Its vf26 makes nine choice
 // nodes (ChoiceNode): the challenge type ("RaceMode", "PlatformMode"), the difficulty, the number of laps (2..50)
 // and two rows of three arrow nodes, one row for three times (minutes:seconds:hundredths) and one for three counts;
 // vf4 moves the times by 0x19a (a tenth of a second) or the counts by one as the arrows are pressed, and vf5 writes
@@ -26,11 +26,11 @@ struct UiSpriteTable;
 
 struct RaceTrack {
     u8 unk_0000[4];
-    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
     u8 unk_0058[0x24a9 - 0x58];
-    bool multilap;  // See src/unk_ov002_021134b8.cpp. Was unk_24A9.
+    bool multilap;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A9.
     u8 unk_24AA[2];
-    u32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
+    u32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
 };
 
 extern "C" {
@@ -44,12 +44,12 @@ Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(TextNode* text);
 
 TrackPiece* editorGridFindStart(EditorGrid* p);
 BOOL trackPieceIsMultilap(TrackPiece* elem);
-void editorUiBlinkMeter(EditorUi* self, int frames);  // as src/unk_020c45f8.cpp calls it
+void editorUiBlinkMeter(EditorUi* self, int frames);  // as src/menus/track_check_screen.cpp calls it
 }
 
 // ---- the unit ----
@@ -165,7 +165,7 @@ void TrackSettingsScreen::update(int frames) {
     MenuScreen::update(frames);
     s32 id;
     // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
-    // second read of the pointer and tests the count through the first (MenuNodeSelectedPtr, src/unk_0208a960.h).
+    // second read of the pointer and tests the count through the first (MenuNodeSelectedPtr, src/menus/ui_nodes.h).
     {
         Ptr<Menu> menu = getItemMenu();
         MenuNodeSelectedPtr<MenuNode> n = menu.ptr->getSelectedNode();
@@ -268,7 +268,7 @@ void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     layout_->backFade = 2;
 }
 
-// REVISIT: the counted pointer to the node from a choice node's (ARM, as 0x020b06d8 in src/unk_020b00e8.cpp); its
+// REVISIT: the counted pointer to the node from a choice node's (ARM, as 0x020b06d8 in src/menus/on_screen_keyboard.cpp); its
 // real form is not known (see toNodePtr).
 #include <nitro/code32.h>
 // EVIDENCE: Ptr<MenuNode>(choice) for a ChoiceNode, as toNodePtr; the setup screens add their choices with it.
@@ -549,7 +549,7 @@ void TrackSettingsScreen::updateMedalTexts() {
     }
 }
 
-// minutes:seconds:hundredths, as 0x020c4fac (src/unk_020c4f64.cpp) without the sign.
+// minutes:seconds:hundredths, as 0x020c4fac (src/menus/ghost_select_screen.cpp) without the sign.
 static void formatTime(fx32 time, char* buf) {
     if (time < 0) {
         time = 0;

@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copy of the base's vf11 (ARM).
 //
 // The network warning screen: NetworkWarningScreen (index 0x41), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered for (continueScreen)
+// (src/overlay3/front_end_menu_item.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered for (continueScreen)
 // and the players the network layer has (playerMask); vf7 leaves for the network error screen (0x3c) when they change,
 // goes on to continueScreen on 1001 and back to 0x34 (leaving the network game) on 1000.
 // The object starts with the implicit destructor's copies (D1, D0) and the base's vf11 copy (ARM; its vf10 copy is

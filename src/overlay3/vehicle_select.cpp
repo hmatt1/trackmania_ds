@@ -2,7 +2,7 @@
 // 0x02121c2c..0x02121c30 (.ctor), 0x02126e40..0x02126e60 (.bss): one translation unit, Thumb code.
 //
 // The vehicle select: VehicleSelectScreen (index 0x8f), derived from the car viewer CarViewerScreen
-// (src/unk_ov003_0210e594.h). vf3 lists the three cars (raceSetup's names), sets the backgrounds and the cells, and
+// (src/overlay3/car_viewer.h). vf3 lists the three cars (raceSetup's names), sets the backgrounds and the cells, and
 // makes the trees: the buttons, the left and right arrows, the car's name and its colour ("%d/%d" of 16) and, in the
 // second tree, the colour of each car; then shows the car chosen. vf4 changes the car (keys 1004/1005) or its colour
 // (1008/1009, skipping colours isSkinLocked refuses), keeps the colours (1001) and leaves (1000, 1001), and turns the
@@ -32,14 +32,14 @@
 
 struct UiSpriteTable;
 
-// REVISIT: only what is used here (src/unk_02092e38.cpp creates it; as src/unk_020cf7e8.cpp has it).
+// REVISIT: only what is used here (src/core/front_end_mode.cpp creates it; as src/menus/shop_block_list_screen.cpp has it).
 struct BackgroundFaderScreen {
     u8 unk_00[0x18];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
 };
 
 extern "C" {
@@ -61,7 +61,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // backgroundFader's functions (overlay 3, ARM)
@@ -124,14 +124,14 @@ static FxVec2 vehicleSelectRightArrowPos(FX32_CONST(240), FX32_CONST(90));
 // EVIDENCE: "FE/Cell/FrontEnd": VehicleSelectScreen's sprite palette on both screens. Was data_ov003_021249f8.
 const char* vehicleSelectCellName = "FE/Cell/FrontEnd";
 
-// The record of the current profile (as src/unk_020b536c.cpp reads it).
-// Read through a cast, as there; the entry holds Profile (src/unk_02042600.h: SaveTables::tables[profile * 3]).
+// The record of the current profile (as src/hud/hot_seat_panel.cpp reads it).
+// Read through a cast, as there; the entry holds Profile (src/io/save_tables.h: SaveTables::tables[profile * 3]).
 static inline Profile* getCurrentProfile() {
     SaveTables* saveTables_ = saveTables;
     return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_020cf7e8.cpp.
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/menus/shop_block_list_screen.cpp.
 static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
     if (neg) {
@@ -144,7 +144,7 @@ static inline int radiansToSinIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-// REVISIT: as src/unk_020cf7e8.cpp's helpers (their locals come after the caller's on the stack).
+// REVISIT: as src/menus/shop_block_list_screen.cpp's helpers (their locals come after the caller's on the stack).
 static inline void setDirection(VecFx32* dir, fx32 x, fx32 y, fx32 z) {
     dir->x = x;
     dir->y = y;

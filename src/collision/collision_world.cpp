@@ -1,23 +1,23 @@
 // 0x0205e334..0x02060598 (.text), 0x020d3860..0x020d3880 (.init), 0x020db5f8 (.ctor), 0x020deacc..0x020decf8
 // (.data), 0x020f5734..0x020f57bc (.bss): one translation unit, Thumb.
 //
-// CollisionWorld (src/unk_0205e334.h), the object behind 0x020f57b4
-// (CollisionWorldHolder<CollisionWorldBase>::s_instance): the shapes of src/unk_0205d438.h made in their pools
+// CollisionWorld (src/collision/collision_world.h), the object behind 0x020f57b4
+// (CollisionWorldHolder<CollisionWorldBase>::s_instance): the shapes of src/collision/collision_shape.h made in their pools
 // (createSphere..createTrimeshWithGrid), tested in pairs by type through shapePairTests (collideShapes, collideShape),
 // against segments (castSegment, and queueSegment/castQueuedSegments for the segments of a frame) and drawn through
 // debugDraw. The object's functions come in the reverse of their order here, after the copies of the inline functions
 // its vtable needs.
-// Names (batch 24) carry their evidence in src/unk_0205e334.h and src/unk_0205d438.h; the rest are placeholders.
+// Names (batch 24) carry their evidence in src/collision/collision_world.h and src/collision/collision_shape.h; the rest are placeholders.
 #include <nitro.h>
 #include <string.h>
 
 #include "graphics_manager.h"
-// The 12th table, CollisionMeshTable, is declared in src/unk_0205e334.h: its s_instance is this object's 0x020f57b8.
+// The 12th table, CollisionMeshTable, is declared in src/collision/collision_world.h: its s_instance is this object's 0x020f57b8.
 #include "collision_world.h"
 #include "debug_draw.h"
 #include "fx_vec3_impl.h"
 
-// The pair tests the constructor sets (src/unk_02079064.cpp, src/unk_0207c090.cpp).
+// The pair tests the constructor sets (src/collision/collision_tests.cpp, src/collision/sphere_obb_test.cpp).
 extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);
 extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* box, CollisionHit* hit, u8 swap);
 extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* trimesh, CollisionHit* hit, u8 swap);
@@ -34,7 +34,7 @@ extern "C" std::vector<u32> candidateTriangles;
 ShapePairTest shapePairTests[4][4];
 
 // ---- the shapes made here: a plane, a sphere (vtables 0x020deb28, 0x020deb88) and a box (another object's) ----
-// EVIDENCE: each is deleted into the pool named after it (src/unk_0206daa8.cpp): "dsSpherePrimitive" (0x020dfd12),
+// EVIDENCE: each is deleted into the pool named after it (src/collision/trimesh_primitive.cpp): "dsSpherePrimitive" (0x020dfd12),
 //   "dsPlane3dPrimitive" (0x020dfd35), "dsBox3dPrimitive" (0x020dfd24); createSphere/createPlane/createBox make them.
 //   Were Unk_020deb88, Unk_020deb28, Unk_020e0d14.
 

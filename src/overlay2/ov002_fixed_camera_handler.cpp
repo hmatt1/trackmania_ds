@@ -14,7 +14,7 @@ extern "C" {
 extern fx32 frameTime;
 }
 
-// EVIDENCE: a view of Particle (src/unk_02077390.h; polyid at 0x21). Was Unk_ov002_021236e0_Vis.
+// EVIDENCE: a view of Particle (src/graphics/visual_particle.h; polyid at 0x21). Was Unk_ov002_021236e0_Vis.
 struct ParticleView {
     s16 x;
     s16 y;
@@ -25,7 +25,7 @@ struct ParticleView {
     u8 active;
     u8 unk_15[11];
     u8 alpha;
-    u8 polyid;  // See src/unk_02077390.h (Particle). Was unk_21.
+    u8 polyid;  // See src/graphics/visual_particle.h (Particle). Was unk_21.
 };
 
 // EVIDENCE: one particle's physics (pos, vel, acc, angVel, age), physics[i] with particles[i]. Was Unk_ov002_021236e0_Phys.
@@ -42,7 +42,7 @@ struct ParticlePhysics {
 
 // EVIDENCE: a view of a ParticleSystem (particles, their count, physics). Was Unk_ov002_021236e0_Sim.
 struct ParticleSystemView : virtual RefCounted {
-    ParticleView* particles;  // EVIDENCE: ParticleSystem::particles' data (src/unk_02077390.h; Vis is its Particle): the loop places and fades them. Was unk_04.
+    ParticleView* particles;  // EVIDENCE: ParticleSystem::particles' data (src/graphics/visual_particle.h; Vis is its Particle): the loop places and fades them. Was unk_04.
     u32 particleCount;  // EVIDENCE: that vector's size, the loop's count. Was unk_08.
     u32 unk_0C;
     u32 unk_10;

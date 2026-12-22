@@ -4,7 +4,7 @@
 //
 // The difficulty menu of a game mode (titles "RaceModeTitle", "PuzzleModeTitle", "PlatformModeTitle" by the menu
 // state's menuStateGetRaceMode): DifficultySelectScreen, an abstract class derived from FrontEndMenuScreen
-// (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp):
+// (src/overlay3/front_end_menu_item.h), and three classes derived from it, which 0x02042b70 creates (src/core/state_machine_states.cpp):
 // RaceDifficultySelectScreen (index 0x5d, race, all six difficulties), PuzzleDifficultySelectScreen (0x5e, puzzle) and
 // PlatformDifficultySelectScreen (0x5f, platform). Its vf25 makes an item per difficulty ("DifficultyPracticeButton" ..
 // "DifficultyExtremeButton", and "DifficultyInsaneButton" while insaneOffered is set); a difficulty the progression tables
@@ -37,7 +37,7 @@ extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
-// the progression tables' (src/unk_020bc444.cpp)
+// the progression tables' (src/io/progression.cpp)
 void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
@@ -53,7 +53,7 @@ void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
 void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 

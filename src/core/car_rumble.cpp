@@ -1,6 +1,6 @@
 // 0x020a759c..0x020a7a0c (.text), 0x020e2074..0x020e2084 (.data), 0x020ffca4 (.bss): one translation unit, ARM.
 //
-// CarRumble (carRumble): the rumbles the game asks of the Rumble Pak (src/unk_02091cd0.h). It keeps one
+// CarRumble (carRumble): the rumbles the game asks of the Rumble Pak (src/core/rumble_pak.h). It keeps one
 // pulse set, which it fills and hands to the Rumble Pak's startRumble. The functions come in the reverse of their order
 // here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -8,7 +8,7 @@
 #include "save_tables.h"
 #include "rumble_pak.h"
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020a759c_Rec (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020a759c_Rec (a view) here.
 
 // EVIDENCE: the car's rumbles: the car physics asks for one on the rumble surface (carRumbleOnRumbleStrip), when
 //   braking (carRumbleOnBrake), when skidding fast (carRumbleOnSkid) and on hitting the bounds (carRumbleOnImpact);
@@ -61,7 +61,7 @@ CarRumble::~CarRumble() {
     carRumbleStop(this);
 }
 
-// EVIDENCE: CarPhysics asks for it while a wheel is on SURFACE_RUMBLE (src/unk_020a58ac.cpp). Was func_020a78ec.
+// EVIDENCE: CarPhysics asks for it while a wheel is on SURFACE_RUMBLE (src/car/car_physics.cpp). Was func_020a78ec.
 void carRumbleOnRumbleStrip(CarRumble* self, s32 strength) {
     carRumbleShake(self, strength, 1, 0, 0);
 }
@@ -71,7 +71,7 @@ void carRumbleOnBrake(CarRumble* self, s32 strength) {
     carRumbleShake(self, strength, 0, 1, 0);
 }
 
-// EVIDENCE: LocalPlayer's update asks for it while the car skids fast on the ground (src/unk_01fff43c.cpp). Was
+// EVIDENCE: LocalPlayer's update asks for it while the car skids fast on the ground (src/car/local_player_update.cpp). Was
 //   func_020a78ac.
 void carRumbleOnSkid(CarRumble* self, s32 strength) {
     carRumbleShake(self, strength, 0, 1, 1);

@@ -1,11 +1,11 @@
 // 0x0205ae14..0x0205be40 (.text), 0x020de4f0..0x020de574 (.data), 0x020f5728 (.bss, debugDraw): one
 // translation unit, Thumb.
 //
-// DebugDraw (debugDraw, src/unk_020f5728.h): its constructor, emptying it, and adding entries to its four
+// DebugDraw (debugDraw, src/graphics/debug_draw.h): its constructor, emptying it, and adding entries to its four
 // lists. The object's functions come in the reverse of their order here; the copies of the inline functions come
 // after the function that first needs them (addEllipse and the ellipses' and triangles' push_back, which are not
 // inlined), then the vectors' code.
-// Names (batch 24) carry their evidence in src/unk_020f5728.h; the rest are placeholders.
+// Names (batch 24) carry their evidence in src/graphics/debug_draw.h; the rest are placeholders.
 #include <nitro.h>
 #include <vector>
 
@@ -35,7 +35,7 @@ void DebugDraw::addLine(const VecFx32* from, const VecFx32* to) {
 }
 
 // REVISIT: addSphere calls this three times and the ROM keeps the calls; the pragma stands for what kept it from
-// being inlined in the original (as in src/unk_0203df5c.cpp).
+// being inlined in the original (as in src/core/application.cpp).
 #pragma auto_inline off
 void DebugDraw::addEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32* axisB) {
     DebugEllipse ellipse;

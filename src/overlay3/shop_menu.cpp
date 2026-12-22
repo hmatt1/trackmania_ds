@@ -1,8 +1,8 @@
 // Overlay 3, 0x02100674..0x02100824 (.text), 0x02121e6c..0x02121f80 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// ShopMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x78), derived from
-// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the shop menu. Its vf25 makes three items ("ShopSkinsButton" leading
+// ShopMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x78), derived from
+// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the shop menu. Its vf25 makes three items ("ShopSkinsButton" leading
 // to 0x7c, "ShopBlocksButton" 0x7b, "ShopTracksButton" 0x7d), three shown, the first at y 7, step 26, back to screen
 // 5 (the main menu); its vf8 adds the title "ShopMenuTitle". The object starts with the copies of its inline
 // functions (D1, vf10, vf11, D0), then its Thumb functions in the reverse of their order here.

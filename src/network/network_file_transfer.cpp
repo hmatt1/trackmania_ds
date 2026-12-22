@@ -1,6 +1,6 @@
 // 0x02095904..0x02097604 (.text), 0x020e1648..0x020e1a90 (.data): one translation unit, Thumb.
 //
-// NetworkFileTransfer, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x3d): it sends the files a
+// NetworkFileTransfer, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x3d): it sends the files a
 // race needs from one player's card to the others over the network layer, a file at a time in pieces of 0x1f0 bytes.
 // vf3 makes the list of files (fileList: the track's texture batch, its sky, its scene, the cars' models, the HUD's
 // graphics, ...), vf4 runs the transfer and handles the messages (types 17..19), vf5 frees what is left. The
@@ -31,41 +31,41 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// raceSetup's list (src/unk_02093890.cpp); only what this file reads.
+// raceSetup's list (src/race/race_setup.cpp); only what this file reads.
 struct RaceSetupPlayer {
-    s32 kind;  // See src/unk_02093890.cpp. Was unk_00.
-    s32 environment;  // See src/unk_02093890.cpp. Was unk_04.
-    s32 carModel;  // See src/unk_02093890.cpp. Was unk_08.
-    s32 ghostIndex;  // See src/unk_02093890.cpp. Was unk_0C.
+    s32 kind;  // See src/race/race_setup.cpp. Was unk_00.
+    s32 environment;  // See src/race/race_setup.cpp. Was unk_04.
+    s32 carModel;  // See src/race/race_setup.cpp. Was unk_08.
+    s32 ghostIndex;  // See src/race/race_setup.cpp. Was unk_0C.
 };
 
 struct RaceSetup {
     u8 unk_00[4];
-    std::vector<RaceSetupPlayer> players;  // See src/unk_02093890.cpp. Was unk_04.
+    std::vector<RaceSetupPlayer> players;  // See src/race/race_setup.cpp. Was unk_04.
     u8 unk_10[0x10];
-    s32 environment;  // See src/unk_02093890.cpp. Was unk_20.
+    s32 environment;  // See src/race/race_setup.cpp. Was unk_20.
     u8 unk_24[8];
-    s32 trackNumber;  // See src/unk_02093890.cpp. Was unk_2C.
+    s32 trackNumber;  // See src/race/race_setup.cpp. Was unk_2C.
 
     // REVISIT: an inline getter stand-in. Written as players.at(i) in the call, at() comes after raceSetupGetEnvironmentName; the
     // ROM calls at() first, as an inline function's call comes out.
     RaceSetupPlayer& func_at(u32 i) { return players.at(i); }
 };
 
-// The list of three objects (src/unk_02091d48.cpp).
+// The list of three objects (src/core/game_modes.cpp).
 struct GameModes {
     u8 unk_00[0x10];
     GameModes();
     void leaveMode(int mode);
 };
 
-// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
+// HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
 struct RaceTrack {
     u8 unk_0000[0x5c];
-    u32 pieceCount;  // See src/unk_ov002_021134b8.cpp. Was unk_005C.
-    u8 pieces[0x23b4 - 0x60];  // See src/unk_ov002_021134b8.cpp (the pieces and the grid, as bytes). Was unk_0060.
-    u8 maxDupIndex[127];  // See src/unk_ov002_021134b8.cpp. Was unk_23B4.
+    u32 pieceCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_005C.
+    u8 pieces[0x23b4 - 0x60];  // See src/overlay2/ov002_track_editor.cpp (the pieces and the grid, as bytes). Was unk_0060.
+    u8 maxDupIndex[127];  // See src/overlay2/ov002_track_editor.cpp. Was unk_23B4.
     u8 unk_2433[0x24c4 - 0x2433];
     RaceTrack();
     ~RaceTrack();
@@ -81,8 +81,8 @@ struct TrackPieceCatalog {
 
 struct TrackLoader {
     u8 unk_000[0x2b4];
-    u32 bitCount;  // See src/unk_ov002_02128c58.cpp. Was unk_2B4.
-    u32 bitPos;  // See src/unk_ov002_02128c58.cpp. Was unk_2B8.
+    u32 bitCount;  // See src/overlay2/ov002_replay_ghost.cpp. Was unk_2B4.
+    u32 bitPos;  // See src/overlay2/ov002_replay_ghost.cpp. Was unk_2B8.
     TrackLoader() : bitCount(0), bitPos(0) {}
 };
 
@@ -101,7 +101,7 @@ struct TrackScene {
 // REVISIT: a stand-in. The list trackLoaderListFiles fills is a vector of another type than unk_2C's: its
 // destructor and erase_at_end are copies of their own (0x02097220, 0x020974d8). What its element or allocator is is
 // not known; a class deriving from std::string gives the copies.
-// EVIDENCE: a track file's path (see src/unk_ov002_02128c58.cpp's TrackFileName). Was Unk_0212a500_Str.
+// EVIDENCE: a track file's path (see src/overlay2/ov002_replay_ghost.cpp's TrackFileName). Was Unk_0212a500_Str.
 struct TrackFileName : std::string {};
 
 extern "C" {
@@ -392,7 +392,7 @@ void NetworkFileTransfer::leave(int nextState) {
     }
     receiveData = 0;
     std::string s;
-    fileName.swap(s);  // std::string::swap: the copy kept is src/unk_020958a4.cpp's (0x020958d0)
+    fileName.swap(s);  // std::string::swap: the copy kept is src/menus/menu_ptr_template_copies.cpp's (0x020958d0)
     std::vector<std::string> emptyList;
     emptyList.swap(fileList);
     brightnessFadeSet(brightnessFade, 0x1000, 0x1000, 0x3f, 0x3f);

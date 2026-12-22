@@ -1,4 +1,4 @@
-// The plane through three points (src/unk_0206fe2c.cpp), and its type, which the .pvs object's sets hold.
+// The plane through three points (src/collision/plane_through_points.cpp), and its type, which the .pvs object's sets hold.
 #ifndef UNK_0206FE2C_H
 #define UNK_0206FE2C_H
 
@@ -24,7 +24,7 @@ struct PvsPlane {
 };
 
 // EVIDENCE: the normal of (c - a) x (b - a) normalized and the distance putting a on the plane
-//   (src/unk_0206fe2c.cpp). Was func_0206fe2c.
+//   (src/collision/plane_through_points.cpp). Was func_0206fe2c.
 extern "C" PvsPlane* planeFromPoints(PvsPlane* out, const VecFx32* a, const VecFx32* b,
                                              const VecFx32* c);
 

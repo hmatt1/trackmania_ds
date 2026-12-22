@@ -2,21 +2,21 @@
 // 0x027e088c (.bss, since 2026-12-10, docs/2026-12-10_dtcm_notes.md): one translation unit, Thumb.
 //
 // The object behind worldSounds: 64 sounds placed in the world, each played through the sound object
-// (soundSystem, src/unk_02060e30.cpp) with its volume and pan worked out each frame from where it is relative to
+// (soundSystem, src/sound/sound_system.cpp) with its volume and pan worked out each frame from where it is relative to
 // a listener matrix (listener). They are slots of the same pool template the sound object uses (SlotPool,
-// src/unk_027e050c.h), here of 64 entries with a constructor; ids are (serial, slot, type 3). The interface
+// src/sound/sound_types.h), here of 64 entries with a constructor; ids are (serial, slot, type 3). The interface
 // WorldSoundsBase has all its slots pure; WorldSoundsHolder under it keeps worldSounds pointing at the one object, as
 // SoundSystemHolder does for the sound object. The object's functions come in the reverse of their order here, then
 // the copies of the inline functions and templates they need.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 
-// The object has no -1 temporaries (src/unk_020069b8.h).
+// The object has no -1 temporaries (src/resources/name_table.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
 
 // ---- WorldSoundsHolder (vtable 0x020def2c): keeps worldSounds pointing at the object while it lives ----
 // REVISIT: defined before the sound object's headers (so before the pool's template) only because that gives the
-// ROM's order of the copies (its D1 after the pool's first members), as SoundSystemHolder in src/unk_027e050c.h; where
+// ROM's order of the copies (its D1 after the pool's first members), as SoundSystemHolder in src/sound/sound_types.h; where
 // the original had it is not known.
 
 struct WorldSoundsBase;
@@ -174,7 +174,7 @@ u16 worldSoundVolumeByAngle[65] = {
     0x0d67, 0x0d53, 0x0d3f, 0x0d2b, 0x0d15, 0x0d02, 0x0ced, 0x0cd9, 0x0cc3, 0x0caf, 0x0c9a, 0x0c85, 0x0c6f,
     0x0c59, 0x0c44, 0x0c2e, 0x0c18, 0x0c02, 0x0bed, 0x0bd7, 0x0bc0, 0x0baa, 0x0b93, 0x0b7e, 0x0b67, 0x0b50,
 };
-// The WorldSounds NitroMain makes (src/unk_02003000.cpp, 0x020033a8) and calls each frame.
+// The WorldSounds NitroMain makes (src/core/nitro_main.cpp, 0x020033a8) and calls each frame.
 // REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right after
 // unk_02060e30's .dtcm.bss (not that object's: its 0x380-byte pool sorts last), where this object's would, but any
 // object from this one to unk_02071d9c.o (whose three DTCM words are 4 bytes too) could hold it; only NitroMain

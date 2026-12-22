@@ -2,7 +2,7 @@
 // 0x0212c72c..0x0212c730 (.ctor), 0x0212e5c0..0x0212e5dc (.bss): one translation unit, Thumb code then ARM code
 // (0x0211a91c..0x0211bb78, after nitro/code32.h at the end of the file, so the __sinit is ARM too).
 //
-// RaceHud (raceHud, 0x710 bytes, made by src/unk_02091efc.cpp): the race's HUD. Its parts are the
+// RaceHud (raceHud, 0x710 bytes, made by src/core/in_game_mode.cpp): the race's HUD. Its parts are the
 // main program's (the lap and speed sprites lapCounter/speedometer, the texts messages, the counters splitTime/splitDiff, the
 // "Retries" texts retriesPanel, the hot seat panel hotSeatPanel, the network texts networkPanel); load (vf0) sets them up for the game
 // mode (raceSetup->mode) with the bottom screen's background, the track name texts (0x0211bd68) and the
@@ -30,10 +30,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// A counter of overlay 2's (84 bytes; as in src/unk_020c6010.cpp).
+// A counter of overlay 2's (84 bytes; as in src/hud/network_panel.cpp).
 struct HudTimer {
     u8 unk_00[0x28];
-    s32 time;  // See src/unk_ov002_0210e5cc.cpp. Was unk_28.
+    s32 time;  // See src/overlay2/ov002_hud_timer.cpp. Was unk_28.
     u8 unk_2C[0x54 - 0x2c];
 
     HudTimer();
@@ -46,7 +46,7 @@ struct HudTimer {
     void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
-// The HUD's parts (src/unk_020b1454.h, with the counter above).
+// The HUD's parts (src/hud/hud_parts.h, with the counter above).
 struct Speedometer {
     u8 shown;
     u8 created;
@@ -111,7 +111,7 @@ struct TargetPanel {
     void create(int mode);
 };
 
-// src/unk_020cdb94.cpp.
+// src/hud/countdown_display.cpp.
 struct CountdownDisplay {
     u8 visible;
     u8 created;
@@ -129,7 +129,7 @@ struct CountdownDisplay {
     void setShown(u8 shown_);
 };
 
-// src/unk_020cdfec.cpp.
+// src/hud/split_time_display.cpp.
 struct SplitTimeDisplay {
     RefPtr<Visual2dSprite> sprites[9];
     RefPtr<Visual> unk_24;
@@ -158,7 +158,7 @@ struct SplitTimeDisplay {
     void setTime(fx32 timeValue_);
 };
 
-// The hot seat panel (src/unk_020b536c.cpp), 0x254 bytes.
+// The hot seat panel (src/hud/hot_seat_panel.cpp), 0x254 bytes.
 struct HotSeatPanel {
     u32 unk_000[0x254 / 4];
 
@@ -168,7 +168,7 @@ struct HotSeatPanel {
     void show();
 };
 
-// The network race's texts (src/unk_020c6010.cpp), 0x204 bytes.
+// The network race's texts (src/hud/network_panel.cpp), 0x204 bytes.
 struct NetworkPanel {
     u32 unk_000[0x204 / 4];
 
@@ -178,13 +178,13 @@ struct NetworkPanel {
     void show();
 };
 
-// The HUD's backing quads (src/unk_0209f724.cpp).
+// The HUD's backing quads (src/graphics/hud_backing.cpp).
 struct HudBacking : ParticleSystem {
-    u8 showCountdown;  // See src/unk_0209f724.cpp. Was unk_14.
-    u8 showLaps;  // See src/unk_0209f724.cpp. Was unk_15.
-    u8 showSplit;  // See src/unk_0209f724.cpp. Was unk_16.
-    u8 splitTimeOnly;  // See src/unk_0209f724.cpp. Was unk_17.
-    s32 lapsX;  // See src/unk_0209f724.cpp. Was unk_18.
+    u8 showCountdown;  // See src/graphics/hud_backing.cpp. Was unk_14.
+    u8 showLaps;  // See src/graphics/hud_backing.cpp. Was unk_15.
+    u8 showSplit;  // See src/graphics/hud_backing.cpp. Was unk_16.
+    u8 splitTimeOnly;  // See src/graphics/hud_backing.cpp. Was unk_17.
+    s32 lapsX;  // See src/graphics/hud_backing.cpp. Was unk_18.
 
     HudBacking(const char* name);
     virtual ~HudBacking();
@@ -195,19 +195,19 @@ struct HudBacking : ParticleSystem {
     void setSingleDigitLaps(BOOL single);
 };
 
-// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+// RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 // Overlay 2's race object (raceTrack); only what this file uses.
 
 struct RaceTrack {
-    u32 detailRangeSq;  // See src/unk_ov002_021134b8.cpp. Was unk_00.
-    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    u32 detailRangeSq;  // See src/overlay2/ov002_track_editor.cpp. Was unk_00.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
     u8 unk_5C[0x24ac - 0x5c];
-    s32 lapCount;  // the laps; see src/unk_ov002_021134b8.cpp. Was unk_24AC.
+    s32 lapCount;  // the laps; see src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
 };
 
-// The hot seat race (src/unk_020b2570.cpp); only the member called here.
+// The hot seat race (src/race/hot_seat_race.cpp); only the member called here.
 struct HotSeatRace {
     CarRecording* bestOtherGhost();
 };
@@ -222,7 +222,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 u32 stringLength(const char* str);
 void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
@@ -256,16 +256,16 @@ void setMapPalette(Visual2dMap* self, const Visual2dMap::H& paletteName);
 // EVIDENCE: the race's HUD: load creates the "HUD/Screen/..." backgrounds ("SoloHUDBottomScreen",
 //   "HotSeatHUDBottomScreen", "MultiHUDBottomScreen", "BlankTextStrip"), the "HUD/Backing" quads and the HUD's
 //   parts (laps, race clock, split times, "Retries" texts, hot seat and network panels); updateRace's caller
-//   (src/unk_01fffa74.cpp) runs raceHudUpdate each frame. Was Unk_0212e5c0.
+//   (src/race/update_race.cpp) runs raceHudUpdate each frame. Was Unk_0212e5c0.
 struct RaceHud {
     LapCounter lapCounter;  // EVIDENCE: setLaps gives it raceTrack->lapCount (setLapCount). Was unk_004.
     u8 lapsShown;             // EVIDENCE: setLaps sets it when there is more than one lap. Was unk_028.
-    Speedometer speedometer;  // EVIDENCE: the speed in km/h (src/unk_020b1454.h). Was unk_02C.
-    HudMessages messages;    // EVIDENCE: showMessage shows a text for a number of frames (src/unk_0203ff90.cpp
+    Speedometer speedometer;  // EVIDENCE: the speed in km/h (src/hud/hud_parts.h). Was unk_02C.
+    HudMessages messages;    // EVIDENCE: showMessage shows a text for a number of frames (src/network/network_game.cpp
                               //   passes one). Was unk_03C.
     u8 countdownShown;        // EVIDENCE: set with countdown shown (raceHudRestart). Was unk_054.
     CountdownDisplay countdown;   // EVIDENCE: its update picks frames 10..13 from the race clock
-                              //   (src/unk_020cdb94.cpp), raceHudRestart shows it when counting down. Was unk_058.
+                              //   (src/hud/countdown_display.cpp), raceHudRestart shows it when counting down. Was unk_058.
     SplitTimeDisplay splitTime;   // EVIDENCE: shows the race clock at a checkpoint (raceHudShowSplitGhost). Was unk_068.
     SplitTimeDisplay splitDiff;   // EVIDENCE: shows the difference to the ghost's / hot seat time there. Was unk_0C0.
     s32 splitFrames;          // EVIDENCE: 120 frames the split times stay (raceHudUpdate). Was unk_118.
@@ -288,14 +288,14 @@ struct RaceHud {
     u32 ghostChoice;  // compared unsigned (0x0211ae08). EVIDENCE: GhostSelectScreen's chosen item ("GhostAll",
                       //   "GhostGold", ...) through raceHudSetGhostChoice. Was unk_1A4.
     s32 targetGhost;          // EVIDENCE: the ghost whose time is the target (getNextTargetTime's index). Was unk_1A8.
-    TargetPanel targetPanel; // EVIDENCE: the "TargetText" and "BestText" texts and counters (src/unk_020b1454.h).
+    TargetPanel targetPanel; // EVIDENCE: the "TargetText" and "BestText" texts and counters (src/hud/hud_parts.h).
                               //   Was unk_1AC.
     u8 targetPanelShown;      // EVIDENCE: set with targetPanel shown. Was unk_260.
     RetriesPanel retriesPanel;  // EVIDENCE: the "Retries", "TargetText" and "BestTriesText" texts
-                                //   (src/unk_020b7f00.h). Was unk_264.
+                                //   (src/hud/retries_panel.h). Was unk_264.
     u8 retriesShown;          // EVIDENCE: raceHudShowRetries sets it. Was unk_294.
-    HotSeatPanel hotSeatPanel;  // EVIDENCE: the hot seat panel (src/unk_020b536c.cpp). Was unk_298.
-    NetworkPanel networkPanel;  // EVIDENCE: the network race's texts (src/unk_020c6010.cpp). Was unk_4EC.
+    HotSeatPanel hotSeatPanel;  // EVIDENCE: the hot seat panel (src/hud/hot_seat_panel.cpp). Was unk_298.
+    NetworkPanel networkPanel;  // EVIDENCE: the network race's texts (src/hud/network_panel.cpp). Was unk_4EC.
     u8 topShown;              // EVIDENCE: raceHudShowTop sets it, raceHudHideTop clears it. Was unk_6F0.
     u8 bottomShown;           // EVIDENCE: raceHudShowBottom sets it (bottomBackground follows). Was unk_6F1.
     Ptr<Menu> topTree;     // EVIDENCE: the tree of layer 0, shown with topShown. Was unk_6F4.
@@ -310,7 +310,7 @@ struct RaceHud {
     fx32 viewHeightTarget;    // EVIDENCE: what viewHeight moves towards. Was unk_70C.
 
     RaceHud();
-    // EVIDENCE: load/unload: src/unk_02091efc.cpp calls load when the race is set up and unload before deleting
+    // EVIDENCE: load/unload: src/core/in_game_mode.cpp calls load when the race is set up and unload before deleting
     //   raceHud; load makes the parts, unload removes them. Were vf0, vf1.
     virtual void load();
     virtual void unload();
@@ -361,7 +361,7 @@ static FxVec2 raceHudTrackNamePos(FX32_CONST(60), FX32_CONST(36));
 
 // Defined after the statics above: the order of the .bss items follows (0x0212e5c0 first).
 extern "C" RaceHud* raceHud;
-// EVIDENCE: the one RaceHud (src/unk_02091efc.cpp news and deletes it with the race). Was data_ov002_0212e5c0.
+// EVIDENCE: the one RaceHud (src/core/in_game_mode.cpp news and deletes it with the race). Was data_ov002_0212e5c0.
 RaceHud* raceHud;
 
 extern "C" {
@@ -402,7 +402,7 @@ RaceHud::RaceHud()
 
 RaceHud::~RaceHud() {}
 
-// EVIDENCE: loads "HUD/cell/HUD_UI_palette" (raceHudSpritePaletteName) on both screens (vf72); src/unk_02091efc.cpp
+// EVIDENCE: loads "HUD/cell/HUD_UI_palette" (raceHudSpritePaletteName) on both screens (vf72); src/core/in_game_mode.cpp
 //   calls it after RaceHud::load. Was func_ov002_0211d454.
 void raceHudLoadPalette(RaceHud* self) {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
@@ -524,7 +524,7 @@ void raceHudShowSplitHotSeat(RaceHud* self, u32 sel) {
     self->splitTime.setTime(cur);
     self->splitDiff.setTime(diff);
     self->splitTime.setShown(1);
-    // REVISIT: u8 constants, so the result is not truncated again (as in src/unk_0208a960.h's setPaletteOffset).
+    // REVISIT: u8 constants, so the result is not truncated again (as in src/menus/ui_nodes.h's setPaletteOffset).
     self->splitDiff.setShown(best != 0 ? (u8)1 : (u8)0);
     self->splitFrames = 120;
     self->splitShown = 1;
@@ -533,7 +533,7 @@ void raceHudShowSplitHotSeat(RaceHud* self, u32 sel) {
 }
 
 // EVIDENCE: the split times for 255 (the finish), stops the race clock (hudTimerStop), raceHudUpdateBest, and
-//   blinks the clock; RaceState's onFinishLine path calls it (src/unk_020052cc.cpp). Was func_ov002_0211d078.
+//   blinks the clock; RaceState's onFinishLine path calls it (src/race/race_state.cpp). Was func_ov002_0211d078.
 //   R2's sessions: only from RaceState::onFinishLine, once per race end: 20261217-133725 (3 laps) only on the last
 //   lap (f14873, with raceHudShowSplitGhost(255): a ghost race), not on the two earlier crossings; the editor test
 //   runs' finish (20261217-135014 f12152, -135433 f5184); each time hudTimerStop, raceHudUpdateBest, hudTimerBlink.
@@ -896,7 +896,7 @@ void raceHudCreateBacking(RaceHud* self) {
 #include <nitro/code32.h>
 
 // EVIDENCE: runs every part a frame (the clock's update, the split time's countdown, the panels);
-//   src/unk_01fffa74.cpp calls it last in the race's frame. Was func_ov002_0211b924.
+//   src/race/update_race.cpp calls it last in the race's frame. Was func_ov002_0211b924.
 void raceHudUpdate(RaceHud* self, int frames) {
     if (self->bottomBackground.ptr && self->bottomScrolls) {
         self->bottomScrollX += 0x800;
@@ -953,7 +953,7 @@ void raceHudUpdate(RaceHud* self, int frames) {
     }
 }
 
-// EVIDENCE: resets every part (their reset functions); raceTrack's restart (src/unk_ov002_021134b8.cpp) and
+// EVIDENCE: resets every part (their reset functions); raceTrack's restart (src/overlay2/ov002_track_editor.cpp) and
 //   EditorTestDrive's start call it. Was func_ov002_0211b8d8.
 void raceHudReset(RaceHud* self) {
     self->lapCounter.reset();
@@ -1353,7 +1353,7 @@ void getTrackName(char* buf, u32 size) {
     formatString(buf, size, "%s%c%d", text, (s8)difficulty + 'A', trackNumber + 1);
 }
 
-// EVIDENCE: sets backing's showCountdown; NetworkPanel (src/unk_020c6010.cpp) calls it with 1 when it shows its
+// EVIDENCE: sets backing's showCountdown; NetworkPanel (src/hud/network_panel.cpp) calls it with 1 when it shows its
 //   countdown digits and 0 when it hides them. Was func_ov002_0211a91c.
 void raceHudShowCountdownBacking(RaceHud* self, u8 showCountdown) {
     if (self->backing.ptr) {

@@ -1,9 +1,9 @@
 // 0x020c2054..0x020c2230 (.text), 0x020e3b78..0x020e3c48 (.data): one translation unit, Thumb code but vf23 (ARM).
 //
-// ClearAllQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6a), derived from
-// MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
+// ClearAllQueryScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x6a), derived from
+// MenuScreen (src/menus/menu_screen.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
 // text "QueryClearAll" to the tree; vf9 and vf10 set a byte of overlay 2's editorUi (1 for the first
-// item, else 0). A near twin of LoadConfirmScreen (src/unk_020ced8c.cpp). The functions come in the reverse of their order
+// item, else 0). A near twin of LoadConfirmScreen (src/menus/load_confirm_screen.cpp). The functions come in the reverse of their order
 // here, after the destructor's copies.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -15,7 +15,7 @@
 
 struct EditorUi {
     u8 unk_00[0x148];
-    u8 clearAllConfirmed;  // See src/unk_ov002_02101cd0.cpp. Was unk_148.
+    u8 clearAllConfirmed;  // See src/overlay2/ov002_editor_ui.cpp. Was unk_148.
 };
 extern "C" {
 extern EditorUi* editorUi;
@@ -42,7 +42,7 @@ struct ClearAllQueryScreen : MenuScreen {
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 };
 
-// REVISIT: the string comes from an inline function, as in src/unk_020c5718.cpp (named for this file, so that the
+// REVISIT: the string comes from an inline function, as in src/menus/quit_save_query_screen.cpp (named for this file, so that the
 // string copies do not share a name).
 // Was func_020c2218_name: ClearAllQueryScreen::ClearAllQueryScreen's top-screen-cells text — "Editor/cell/EditorTop".
 inline const char* ClearAllQueryScreen_name() {

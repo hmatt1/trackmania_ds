@@ -1,7 +1,7 @@
 // 0x020ced8c..0x020cf094 (.text), 0x020e4dc0..0x020e4e98 (.data): one translation unit, all ARM code.
 //
-// LoadConfirmScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6f), derived from
-// MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
+// LoadConfirmScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x6f), derived from
+// MenuScreen (src/menus/menu_screen.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
 // text "CustomDataLoadConfirm" to the tree; LoadConfirmScreen::getChoice reads choice of the instance 0x02042aa4 holds (0x0209c4f0
 // calls it). The functions come in the reverse of their order here, after the destructor's
 // copies.
@@ -46,7 +46,7 @@ struct LoadConfirmScreen : MenuScreen {
     static s32 getChoice();
 };
 
-// REVISIT: the string comes from an inline function, as in src/unk_020c5718.cpp (named for this file, so that the
+// REVISIT: the string comes from an inline function, as in src/menus/quit_save_query_screen.cpp (named for this file, so that the
 // string copies do not share a name).
 // Was func_020cf070_name: LoadConfirmScreen::LoadConfirmScreen's top-screen-cells text — "Editor/cell/EditorTop".
 inline const char* LoadConfirmScreen_name() {

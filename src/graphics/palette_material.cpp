@@ -1,7 +1,7 @@
 // 0x0208a1b4..0x0208a21c (.text), 0x01ffeb1c..0x01ffeb58 (ITCM), 0x020e1044..0x020e105c (.data): one translation
 // unit, ARM.
 //
-// PaletteMaterial, Visual3dContext's light object for a "matt" material (src/unk_02071d9c.cpp makes it with a
+// PaletteMaterial, Visual3dContext's light object for a "matt" material (src/graphics/visual3d_context.cpp makes it with a
 // value): vf2 sets the material's palette parameter to half the value, vf3 sends a shape's display list and
 // sets bit 6 of the render state's flag.
 #include <nitro.h>
@@ -33,15 +33,15 @@ struct ResShpView {
 
 extern "C" void NNS_G3dGeSendDL(const void* pDL, u32 size);
 
-// The lights' base (vtable 0x020e02e8, src/unk_02071d9c.cpp).
-// EVIDENCE: see src/unk_02071d9c.cpp (Visual3dContext's per-material handler). Was Unk_020e02e8.
+// The lights' base (vtable 0x020e02e8, src/graphics/visual3d_context.cpp).
+// EVIDENCE: see src/graphics/visual3d_context.cpp (Visual3dContext's per-material handler). Was Unk_020e02e8.
 struct MaterialHandler {
     virtual ~MaterialHandler() {}
     virtual void applyMaterial(NNSG3dRS_* rs) = 0;
     virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) = 0;
 };
 
-// EVIDENCE: see src/unk_02071d9c.cpp (made for the "matt" material). Was Unk_0208a1fc.
+// EVIDENCE: see src/graphics/visual3d_context.cpp (made for the "matt" material). Was Unk_0208a1fc.
 struct PaletteMaterial : MaterialHandler {
     u32 paletteVram;  // EVIDENCE: the constructor's VRAM palette address (Visual3dContext::paletteVram); applyMaterial sets prmTexPltt to it >> 1. Was unk_04.
     PaletteMaterial(u32 paletteVram_);

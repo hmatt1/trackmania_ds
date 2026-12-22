@@ -20,7 +20,7 @@ struct VolumeFade {
     s32 frames;  // EVIDENCE: seconds * 60 (audioManagerFadeOut/audioManagerFadeIn); 0 when no fade runs. Was unk_08.
 };
 
-// EVIDENCE: AudioManager's fields (src/unk_020f35d0.h has it as bytes). Was Unk_020f35d0_Impl.
+// EVIDENCE: AudioManager's fields (src/sound/audio_manager.h has it as bytes). Was Unk_020f35d0_Impl.
 struct AudioManagerImpl {
     s32 loadedSounds;  // EVIDENCE: which sound set is loaded: 1 the menus' (audioManagerLoadMenuSounds), 3 the editor's (audioManagerLoadEditorSounds), 4 a race's (audioManagerLoadRaceSounds), 0 none (audioManagerUnloadSounds). Was unk_00.
     s32 musicTrack;  // EVIDENCE: the track audioManagerPlayMusic plays (1 "SEQARC_FrontEndMusic", 2 Desert, 3 Rally, 4 Stadium music), 0 none. Was unk_04.
@@ -37,47 +37,47 @@ struct AudioManagerImpl {
     //   race's sets stay loaded), and audioManagerFadeOutAll fades only the effects and leaves the music playing (while
     //   clear it fades the music too and stops it, stopMusicAfterFade). The menu/editor sets and the test drive's set it,
     //   a race's load clears it, and the screens leaving a race set it (PauseScreen Quit, the result screens; cleared
-    //   only for the same track again, src/unk_020b8b00.cpp). Workbench session 20261217-143041 f10819 Quick Race:
+    //   only for the same track again, src/menus/menu_screen.cpp). Workbench session 20261217-143041 f10819 Quick Race:
     //   audioManagerLoadRaceSounds 0; f11371 pause Quit: PauseScreen::runConfirmedItem 1. Named for the first reader;
     //   NOTE: no name found that fits both (set = "leaving the race's sounds": full unload, menu music kept).
-    //   src/unk_020f35d0.h has it as AudioManager::fullUnload. Was unk_2D.
+    //   src/sound/audio_manager.h has it as AudioManager::fullUnload. Was unk_2D.
     u8 fullUnload;
     u8 unk_2E[2];
 };
 
 struct SoundBankNames {
-    SoundName driving;  // See src/unk_0203d010.cpp ("SEQARC_DRIVING"). Was unk_00.
-    SoundName menuBasic;  // See src/unk_0203d010.cpp ("SEQARC_MENU_BASIC"). Was unk_04.
-    SoundName menu;  // See src/unk_0203d010.cpp ("SEQARC_MENU"). Was unk_08.
-    SoundName editor;  // See src/unk_0203d010.cpp ("SEQARC_EDITOR"). Was unk_0C.
-    SoundName stadium;  // See src/unk_0203d010.cpp ("SEQARC_STADIUM"). Was unk_10.
-    SoundName rally;  // See src/unk_0203d010.cpp ("SEQARC_RALLY"). Was unk_14.
-    SoundName desert;  // See src/unk_0203d010.cpp ("SEQARC_DESERT"). Was unk_18.
-    SoundName carStadium;  // See src/unk_0203d010.cpp ("SEQARC_CAR_STADIUM"). Was unk_1C.
-    SoundName carRally;  // See src/unk_0203d010.cpp ("SEQARC_CAR_RALLY"). Was unk_20.
-    SoundName carDesert;  // See src/unk_0203d010.cpp ("SEQARC_CAR_DESERT"). Was unk_24.
-    SoundName horn0;  // See src/unk_0203d010.cpp ("SEQARC_HORN_00"). Was unk_28.
-    SoundName horn1;  // See src/unk_0203d010.cpp ("SEQARC_HORN_01"). Was unk_2C.
-    SoundName horn2;  // See src/unk_0203d010.cpp ("SEQARC_HORN_02"). Was unk_30.
-    SoundName horn3;  // See src/unk_0203d010.cpp ("SEQARC_HORN_03"). Was unk_34.
-    SoundName horn4;  // See src/unk_0203d010.cpp ("SEQARC_HORN_04"). Was unk_38.
-    SoundName horn5;  // See src/unk_0203d010.cpp ("SEQARC_HORN_05"). Was unk_3C.
-    SoundName horn6;  // See src/unk_0203d010.cpp ("SEQARC_HORN_06"). Was unk_40.
-    SoundName horn7;  // See src/unk_0203d010.cpp ("SEQARC_HORN_07"). Was unk_44.
-    SoundName ambientStadium;  // See src/unk_0203d010.cpp ("SEQARC_AMB_STADIUM"). Was unk_48.
-    SoundName ambientDesert;  // See src/unk_0203d010.cpp ("SEQARC_AMB_DESERT"). Was unk_4C.
-    SoundName ambientRally;  // See src/unk_0203d010.cpp ("SEQARC_AMB_RALLY"). Was unk_50.
+    SoundName driving;  // See src/sound/sound_bank_names.cpp ("SEQARC_DRIVING"). Was unk_00.
+    SoundName menuBasic;  // See src/sound/sound_bank_names.cpp ("SEQARC_MENU_BASIC"). Was unk_04.
+    SoundName menu;  // See src/sound/sound_bank_names.cpp ("SEQARC_MENU"). Was unk_08.
+    SoundName editor;  // See src/sound/sound_bank_names.cpp ("SEQARC_EDITOR"). Was unk_0C.
+    SoundName stadium;  // See src/sound/sound_bank_names.cpp ("SEQARC_STADIUM"). Was unk_10.
+    SoundName rally;  // See src/sound/sound_bank_names.cpp ("SEQARC_RALLY"). Was unk_14.
+    SoundName desert;  // See src/sound/sound_bank_names.cpp ("SEQARC_DESERT"). Was unk_18.
+    SoundName carStadium;  // See src/sound/sound_bank_names.cpp ("SEQARC_CAR_STADIUM"). Was unk_1C.
+    SoundName carRally;  // See src/sound/sound_bank_names.cpp ("SEQARC_CAR_RALLY"). Was unk_20.
+    SoundName carDesert;  // See src/sound/sound_bank_names.cpp ("SEQARC_CAR_DESERT"). Was unk_24.
+    SoundName horn0;  // See src/sound/sound_bank_names.cpp ("SEQARC_HORN_00"). Was unk_28.
+    SoundName horn1;  // See src/sound/sound_bank_names.cpp ("SEQARC_HORN_01"). Was unk_2C.
+    SoundName horn2;  // See src/sound/sound_bank_names.cpp ("SEQARC_HORN_02"). Was unk_30.
+    SoundName horn3;  // See src/sound/sound_bank_names.cpp ("SEQARC_HORN_03"). Was unk_34.
+    SoundName horn4;  // See src/sound/sound_bank_names.cpp ("SEQARC_HORN_04"). Was unk_38.
+    SoundName horn5;  // See src/sound/sound_bank_names.cpp ("SEQARC_HORN_05"). Was unk_3C.
+    SoundName horn6;  // See src/sound/sound_bank_names.cpp ("SEQARC_HORN_06"). Was unk_40.
+    SoundName horn7;  // See src/sound/sound_bank_names.cpp ("SEQARC_HORN_07"). Was unk_44.
+    SoundName ambientStadium;  // See src/sound/sound_bank_names.cpp ("SEQARC_AMB_STADIUM"). Was unk_48.
+    SoundName ambientDesert;  // See src/sound/sound_bank_names.cpp ("SEQARC_AMB_DESERT"). Was unk_4C.
+    SoundName ambientRally;  // See src/sound/sound_bank_names.cpp ("SEQARC_AMB_RALLY"). Was unk_50.
 
     SoundBankNames();
 };
 
 struct SoundEffectNames {
     u8 unk_00[0x20];
-    SoundName menuMove;  // See src/unk_0203ddb0.cpp ("MENU_MOVE"). Was unk_20.
-    SoundName menuSelect;  // See src/unk_0203ddb0.cpp ("MENU_SELECT"). Was unk_24.
-    SoundName menuBack;  // See src/unk_0203ddb0.cpp ("MENU_BACK"). Was unk_28.
+    SoundName menuMove;  // See src/sound/sound_effect_names.cpp ("MENU_MOVE"). Was unk_20.
+    SoundName menuSelect;  // See src/sound/sound_effect_names.cpp ("MENU_SELECT"). Was unk_24.
+    SoundName menuBack;  // See src/sound/sound_effect_names.cpp ("MENU_BACK"). Was unk_28.
     u8 unk_2C[0x38];
-    SoundName ambient;  // See src/unk_0203ddb0.cpp ("AMBIENT"). Was unk_64.
+    SoundName ambient;  // See src/sound/sound_effect_names.cpp ("AMBIENT"). Was unk_64.
 
     SoundEffectNames();
 };
@@ -151,7 +151,7 @@ const char* soundArchivePath = "audio/sound_data.sdat";
 // REVISIT: declaration order for .bss layout (0x020f35d0, 0x020f35d4, 0x020f35d8).
 // EVIDENCE: SoundSystemBase's singleton (SoundSystemHolder sets it). Was data_020f35d8.
 SoundSystemBase* soundSystem;
-// EVIDENCE: AudioManager's singleton (Application::start makes it, src/unk_0203df5c.cpp). Was data_020f35d0.
+// EVIDENCE: AudioManager's singleton (Application::start makes it, src/core/application.cpp). Was data_020f35d0.
 AudioManager* audioManager;
 // EVIDENCE: WorldSoundsBase's singleton (WorldSoundsHolder sets it). Was data_020f35d4.
 WorldSoundsBase* worldSounds;

@@ -1,4 +1,4 @@
-# Object 0x020aca90..0x020af860: the sprite table Unk_020ffcac (linked 2026-12-10, src/unk_020aca90.cpp)
+# Object 0x020aca90..0x020af860: the sprite table Unk_020ffcac (linked 2026-12-10, src/menus/ui_sprite_table.cpp)
 
 `.text` 0x020aca90..0x020af860 (Thumb, except `func_020ace10`, ARM), `.data` 0x020e2bb4..0x020e2dfc (the string
 pool: "", the 26 cell resources' names, "config/ui", "fonts/cell/font"), `.bss` 0x020ffcac..0x020ffcb0
@@ -6,12 +6,12 @@ pool: "", the 26 cell resources' names, "config/ui", "fonts/cell/font"), `.bss` 
 and the ten `Unk_Vec2` positions at 0x020ffcb0..0x020ffd00 (`.bss`) it sets; first left to the ROM, linked later the
 same day (below, "The positions' `.bss` order").
 
-`Unk_020ffcac` (`data_020ffcac`, made by src/unk_0203df5c.cpp) is an array of 162 `Unk_02091090_Entry`s (a cell
+`Unk_020ffcac` (`data_020ffcac`, made by src/core/application.cpp) is an array of 162 `Unk_02091090_Entry`s (a cell
 resource, a width and height, the cells of the states) that its constructor fills (`func_020ace10`) and hands to
 the font set: `func_020910bc(data_020ffc08, "config/ui", "fonts/cell/font", entries, 162)`. The Thumb functions
 before it are called by other units as C functions with the table as first argument (unused):
 
-- `func_020aca90(p, language)`: a new on-screen keyboard (Unk_020aca90, src/unk_020b00e8.cpp), `vf6(language)`;
+- `func_020aca90(p, language)`: a new on-screen keyboard (Unk_020aca90, src/menus/on_screen_keyboard.cpp), `vf6(language)`;
 - `func_020acabc(p, s)` / `func_020acaec(p, name)`: a text (by its string / by its name in the string table) at
   `data_020ffcc8` in font 1;
 - `func_020acb1c(p, s)` / `func_020acbd8(p, name)`: the same at `data_020ffcf0` in font 4, or 3, or 2, the biggest
@@ -46,7 +46,7 @@ before it are called by other units as C functions with the table as first argum
   what puts them after the locals in the frame (sp+0x64, 0x68). The entries are set in the ROM's order, not the
   index order.
 - The element type is named `Unk_020af860` after its constructor's name in symbols.txt (0x020af860, the first
-  function of the next object, src/unk_020af860.cpp); it is `Unk_02091090_Entry` (src/unk_0208a960.h).
+  function of the next object, src/io/profile.cpp); it is `Unk_02091090_Entry` (src/menus/ui_nodes.h).
 
 ## Data and relocations
 

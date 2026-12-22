@@ -1,10 +1,10 @@
 // 0x020b2570..0x020b5208 (.text), 0x020e2f78..0x020e3004 (.data): one translation unit, ARM.
 //
-// HotSeatRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x29), on RaceState
-// (src/unk_020052cc.cpp): the hot seat race. records keeps a record per player (a ghost, the best time, the time
+// HotSeatRace, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x29), on RaceState
+// (src/race/race_state.cpp): the hot seat race. records keeps a record per player (a ghost, the best time, the time
 // used, the last time, the tries); vf3 sets them up (states 0x23 and 0x30) and, in state 0x29, picks the next player
 // who still has time or tries left and gives the other players' ghosts to the race's three ghost cars; vf4 runs a
-// turn and the hot seat panel at raceHud + 0x298 (src/unk_020b536c.cpp) shows them. The std::vector and
+// turn and the hot seat panel at raceHud + 0x298 (src/hud/hot_seat_panel.cpp) shows them. The std::vector and
 // std::sort copies come after the constructor. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -28,7 +28,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// src/unk_0209d598.cpp.
+// src/race/recording_manager.cpp.
 struct RecordingManager {
     std::vector<Ptr<CarRecording> > recordings;
     u8* sharedBuffer;
@@ -39,7 +39,7 @@ struct RecordingManager {
     void stopRecording(BOOL keep, BOOL b);
 };
 
-// A counter of overlay 2's (as in src/unk_020b536c.cpp).
+// A counter of overlay 2's (as in src/hud/hot_seat_panel.cpp).
 struct HudTimer {
     u8 unk_00[0x54];
 
@@ -47,7 +47,7 @@ struct HudTimer {
     void setShown(u8 show);
 };
 
-// The hot seat panel (src/unk_020b536c.cpp); only what this file calls.
+// The hot seat panel (src/hud/hot_seat_panel.cpp); only what this file calls.
 struct HotSeatPanel {
     void setTriesLimit(s32 triesLimit_);
     void setTimeLimit(s32 timeLimit_);
@@ -101,8 +101,8 @@ void playerManagerStartAll(PlayerManager* self);
 
 extern fx32 frameTime;
 
-// REVISIT: RaceHud::raceClock (unk_128) and RaceHud::hotSeatPanel (0x298; both in src/unk_ov002_0211a91c.cpp) by
-// offset, as src/unk_ov002_0212e5c0.h keeps that part as bytes.
+// REVISIT: RaceHud::raceClock (unk_128) and RaceHud::hotSeatPanel (0x298; both in src/overlay2/ov002_race_hud.cpp) by
+// offset, as src/overlay2/ov002_race_hud.h keeps that part as bytes.
 // EVIDENCE: raceClockOf: the RaceHud's race clock (unk_128, a HudTimer; the header's note). Was Unk_020b39f4_counter.
 static inline HudTimer* raceClockOf(RaceHud* race) {
     return (HudTimer*)race->unk_128;
@@ -113,7 +113,7 @@ static inline HotSeatPanel* hotSeatPanelOf(RaceHud* race) {
     return (HotSeatPanel*)((u8*)race + 0x298);
 }
 
-// REVISIT: a player's ghost (unk_D4) is a counted pointer; src/unk_027e0bb4.h has it as a plain pointer. This view
+// REVISIT: a player's ghost (unk_D4) is a counted pointer; src/race/player_manager.h has it as a plain pointer. This view
 // of a player has it as one.
 // EVIDENCE: GhostPlayerView / ghostViewOf: a view of a ghost player (playerManagerGetGhost) for its ghost
 //   recording (setGhost). Was Unk_020b39f4_Player / Unk_020b39f4_ghost.
@@ -158,8 +158,8 @@ struct HotSeatTimeEntry {
 };
 
 // EVIDENCE: the hot seat race (state 0x29): a record per player (a ghost, the best time, the time used, the tries);
-//   the panel it drives (src/unk_020b536c.cpp) shows the texts "HotSeatPlayer", "HotSeatStart", "HotSeatTime" and
-//   "HotSeatNoTries", and the result screen (src/unk_020bdbf0.cpp, "HotSeatWinner") asks it for the winner.
+//   the panel it drives (src/hud/hot_seat_panel.cpp) shows the texts "HotSeatPlayer", "HotSeatStart", "HotSeatTime" and
+//   "HotSeatNoTries", and the result screen (src/menus/race_result_screens.cpp, "HotSeatWinner") asks it for the winner.
 //   Was Unk_020b39f4.
 struct HotSeatRace : RaceState {
     // NOTE: enter sets it at every turn's start, then calls restart(TRUE), which clears it again; nothing reads it.
@@ -578,7 +578,7 @@ CarRecording* HotSeatRace::bestOtherGhost() {
     return 0;
 }
 
-// The winner: the player with the best time (-1: nobody has one). The result screen (src/unk_020bdbf0.cpp) calls it.
+// The winner: the player with the best time (-1: nobody has one). The result screen (src/menus/race_result_screens.cpp) calls it.
 s32 HotSeatRace::getWinner() {
     std::vector<HotSeatTimeEntry> order;
     for (int i = 0; i < records.size(); i++) {

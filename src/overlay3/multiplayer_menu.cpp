@@ -1,12 +1,12 @@
 // Overlay 3, 0x02104afc..0x02104d2c (.text), 0x02123394..0x021234c0 (.data): one translation unit, Thumb code but the
 // copies of vf10 and vf11 (ARM).
 //
-// MultiplayerMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x34), derived from
-// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the multiplayer menu. Its vf25 makes four items ("ButtonHotseat"
+// MultiplayerMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x34), derived from
+// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the multiplayer menu. Its vf25 makes four items ("ButtonHotseat"
 // leading to 0x39, "ButtonMultiCardPlay" 0x36, "ButtonSingleCardPlay" 0x35, "ButtonShare" 0x38; the third with its
 // unk_30..unk_38 set), four shown, the first at y 7, step 26, back to screen 5 (the main menu); its vf23 writes 3 to
 // the menu state, and for the third item 3 to screen 0x35's lobbyMode; its vf8 adds the title "MultiplayerTitle". Like
-// the statistics menu (src/unk_ov003_0210c654.cpp) it declares no destructor: the implicit one's copies (D1, D0,
+// the statistics menu (src/overlay3/statistics_menu.cpp) it declares no destructor: the implicit one's copies (D1, D0,
 // Thumb) come first, then the copies of vf10 and vf11 (ARM, inline functions defined out of the class in an ARM block
 // at the end, vf11 first for the order of their strings), then its Thumb functions in the reverse of their order
 // here.
@@ -25,7 +25,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // Only its lobbyMode is used here.
-// EVIDENCE: a view of NetworkLobbyScreen (index 0x35; lobbyMode at 0x5c, src/unk_ov003_02112d68.cpp). Was Unk_ov003_02104b44_35.
+// EVIDENCE: a view of NetworkLobbyScreen (index 0x35; lobbyMode at 0x5c, src/overlay3/network_lobby.cpp). Was Unk_ov003_02104b44_35.
 struct NetworkLobbyScreenView {
     u8 unk_00[0x5c];
     s32 lobbyMode;
@@ -38,7 +38,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // menuState's functions (overlay 3, ARM)
@@ -78,7 +78,7 @@ void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     items->push_back(FrontEndMenuItem("ButtonMultiCardPlay", 0x36, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonSingleCardPlay", 0x35, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonShare", 0x38, 0, 0, 0, 0));
-    // REVISIT: both stored through one pointer to spritePos (an FxVec2, src/unk_020d1c4c.h); perhaps set by an inline
+    // REVISIT: both stored through one pointer to spritePos (an FxVec2, src/menus/front_end_menu_item.h); perhaps set by an inline
     // function.
     FxVec2* spritePos = &(*items)[2].spritePos;
     spritePos->x = 0x5000;

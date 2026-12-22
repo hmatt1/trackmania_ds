@@ -1,10 +1,10 @@
 // 0x020ccd10..0x020cd1b0 (.text), 0x020e48f0..0x020e4a2c (.data): one translation unit, all ARM code.
 //
-// NameAlreadyUsedScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x75), derived from
-// MenuScreen (src/unk_020bb914.h). Its vf19..vf22 return the names "Editor/Screen/PauseTopBG",
+// NameAlreadyUsedScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x75), derived from
+// MenuScreen (src/menus/menu_screen.h). Its vf19..vf22 return the names "Editor/Screen/PauseTopBG",
 // "Editor/Screen/help_all", "hud/screen/pausebottomscreen" and "hud/screen/hud_palette8bit"; its vf26 adds a node made from
 // "FileNameEntryTitle" to the first tree and the texts "CustomDataNameEntryAlreadyUsed" and
-// "CustomDataNameEntryPleaseReenter" and a node from uiSpriteTable to the second; src/unk_020cc8d8.cpp is its twin. The
+// "CustomDataNameEntryPleaseReenter" and a node from uiSpriteTable to the second; src/menus/insufficient_space_screen.cpp is its twin. The
 // copies of its inline functions come first (D1, the inline virtual functions, D0), then its functions in the reverse
 // of their order here.
 #include <nitro/types.h>

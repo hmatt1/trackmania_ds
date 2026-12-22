@@ -1,9 +1,9 @@
 // 0x02041e40..0x02042750 (.text), 0x020dd2e0..0x020dd310 (.data), 0x020f361c..0x020f362c (.bss, saveTables,
 // saveTextBuffer): one translation unit, Thumb with ARM regions.
 //
-// The save tables' constructor and load (src/unk_02042600.h), with the writer's and the reader's functions. The
+// The save tables' constructor and load (src/io/save_tables.h), with the writer's and the reader's functions. The
 // object's functions come in the reverse of their order here; the destructors of SaveTable and SavedTracks are
-// copies of inline functions their vtables need. src/unk_02041c40.cpp, which calls this file's writer functions, is
+// copies of inline functions their vtables need. src/io/save_tables_save_check.cpp, which calls this file's writer functions, is
 // a file of its own: the compiler would inline 0x02041f34 into 0x02041d50 if they were in one.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
@@ -11,16 +11,16 @@
 
 #include "save_tables.h"
 
-// The save tables, made by Application::start (src/unk_0203df5c.cpp).
+// The save tables, made by Application::start (src/core/application.cpp).
 // EVIDENCE: saveTables: the one SaveTables. Was data_020f361c.
 SaveTables* saveTables;
 
-// The buffer readSaveText (src/unk_020af860.cpp) reads a save text into through SaveReader (10 characters and the
+// The buffer readSaveText (src/io/profile.cpp) reads a save text into through SaveReader (10 characters and the
 // terminator; the next object's .bss starts 4-aligned at 0x020f362c).
-// REVISIT: owner picked, not shown. With saveTables here and stateMachine in src/unk_02042a10.cpp, the link order
+// REVISIT: owner picked, not shown. With saveTables here and stateMachine in src/core/state_machine_states.cpp, the link order
 // allows this object or one of the three after it (unk_02042750.o, unk_0204279c.o, unk_0204288c.o, which have no
 // .bss in delinks.txt); not unk_02042a10.o, where the size sort would put its 4-byte words before an 11-byte item.
-// Nothing in any of them refers to it (its one user, readSaveText, is in src/unk_020af860.cpp), and each choice
+// Nothing in any of them refers to it (its one user, readSaveText, is in src/io/profile.cpp), and each choice
 // links to the same bytes; picked for SaveReader, this file's reader class. Only the original's source or map
 // would decide. The size sort puts it after saveTables here (4 bytes, then 11).
 extern "C" {
@@ -63,7 +63,7 @@ SaveTables::~SaveTables() {
 }
 
 // EVIDENCE: copyProfile: copies profile `from`'s three tables onto profile `to`'s (index * 3 + 0/1/2) and marks them
-//   dirty; the profile screen's backup (src/unk_ov003_0211e1fc.cpp). Was func_02042568.
+//   dirty; the profile screen's backup (src/overlay3/profile_management.cpp). Was func_02042568.
 void SaveTables::copyProfile(int to, int from) {
     if (progression->cheats != 0) {
         return;

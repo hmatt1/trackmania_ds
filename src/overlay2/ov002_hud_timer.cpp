@@ -1,7 +1,7 @@
 // Overlay 2, 0x0210e5cc..0x0210f0e8 (.text), 0x0212d210..0x0212d254 (.data): one translation unit, ARM code (the
 // counter's small functions, after nitro/code32.h) then Thumb code (the functions before it).
 //
-// HudTimer: the HUD's time counter (84 bytes; src/unk_020b1454.h, src/unk_020b536c.cpp, src/unk_020c6010.cpp
+// HudTimer: the HUD's time counter (84 bytes; src/hud/hud_parts.h, src/hud/hot_seat_panel.cpp, src/hud/network_panel.cpp
 // and the hot seat race hold them). digits are its eight digit sprites (minutes, ':', seconds, ':', hundredths; font
 // "Fonts/Cell/Font40" or "Fonts/Cell/Font28", palette "HUD/cell/HUD_UI_palette"), put in currentLayer by
 // createSprites. time is the time (counting down when its unk_04 is set); dashes set shows dashes instead.
@@ -12,7 +12,7 @@
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_const.h>
 
-// The object has no -1 temporaries of add (src/unk_020069b8.h).
+// The object has no -1 temporaries of add (src/resources/name_table.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
 
 #include "application.h"
@@ -22,7 +22,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// src/unk_020437a0.cpp: a time in fx32 seconds that advanceFrames moves on by a number of frames (down while countingDown
+// src/core/startup_globals.cpp: a time in fx32 seconds that advanceFrames moves on by a number of frames (down while countingDown
 // is set, not below 0).
 struct Timer {
     fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
@@ -79,8 +79,8 @@ struct HudTimer {
     void setShown(u8 show);
     void moveToLayer(const RefPtr<Layer>& layer);
     void removeSprites();
-    // dashes_ and resetTime_ are read as bytes from the stack (ldrb); unused is not read. The callers (src/unk_020b1454.h,
-    // src/unk_020b536c.cpp, src/unk_020bdbf0.cpp, src/unk_020c6010.cpp) still declare them int.
+    // dashes_ and resetTime_ are read as bytes from the stack (ldrb); unused is not read. The callers (src/hud/hud_parts.h,
+    // src/hud/hot_seat_panel.cpp, src/menus/race_result_screens.cpp, src/hud/network_panel.cpp) still declare them int.
     void createSprites(const FxVec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
@@ -338,7 +338,7 @@ void hudTimerBlink(HudTimer* self, int blinkFrames) {
     self->blinkFrames = blinkFrames;
 }
 
-// EVIDENCE: stops it and shows dashes when dashes_ (a missing record, src/unk_ov002_0211a91c.cpp). Was func_0210e918.
+// EVIDENCE: stops it and shows dashes when dashes_ (a missing record, src/overlay2/ov002_race_hud.cpp). Was func_0210e918.
 void HudTimer::setDashes(int dashes_) {
     running = 0;
     dashes = dashes_;

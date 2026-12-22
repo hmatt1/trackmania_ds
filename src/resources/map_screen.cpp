@@ -1,13 +1,13 @@
 // 0x0207139c..0x0207185c (.text), 0x020e005c..0x020e0194 (.data): one translation unit, Thumb.
 //
-// MapScreen (src/unk_0207179c.h), the objects of the table MapScreenTable (tag MapNames): a screen loaded by
+// MapScreen (src/resources/map_screen.h), the objects of the table MapScreenTable (tag MapNames): a screen loaded by
 // name (the file's "SCRN" block, or its "ESCR" block when the screen has more than 0x400 tiles), and its loader
-// MapScreenTable::create. The graphics manager makes an empty one (func_020714c8). Its base is src/unk_02054d08.cpp's
-// FileResource for this tag, whose copies src/unk_02070d3c.cpp has. The object's functions come in the reverse of
+// MapScreenTable::create. The graphics manager makes an empty one (func_020714c8). Its base is src/resources/model_resource.cpp's
+// FileResource for this tag, whose copies src/resources/map_palette.cpp has. The object's functions come in the reverse of
 // their order here, then the thunks.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
-// The header's add makes two -1 temporaries this object does not have (see src/unk_020069b8.h).
-// REVISIT: as in src/unk_02070d3c.cpp, what kept them out of this object is not known.
+// The header's add makes two -1 temporaries this object does not have (see src/resources/name_table.h).
+// REVISIT: as in src/resources/map_palette.cpp, what kept them out of this object is not known.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro.h>
 #include <string.h>
@@ -40,7 +40,7 @@ struct ScreenBlock {
     u8 entries[1];  // EVIDENCE: the screen entries (screenData.entries). Was unk_18.
 };
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
@@ -64,7 +64,7 @@ MapScreen::~MapScreen() {
 BOOL MapScreen::load(const char* name_) {
     char path[304];
     // REVISIT: through pointers only so that strcpy stays a call (with the literal it is expanded inline), as in
-    // src/unk_02070d3c.cpp; the original may have had the directories elsewhere.
+    // src/resources/map_palette.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dmaps/";
     strcpy(path, dir);
     strcat(path, textTableGetLanguageCode(textTable));

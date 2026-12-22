@@ -8,8 +8,8 @@
 // and raceTrackMakeFinishLines make its checkpoints ("cp%d") and finish lines ("finish") as triggers.
 //
 // The two trigger classes (FinishLineTrigger, the finish, and CheckpointTrigger, a checkpoint) are gaTrigger's
-// (src/unk_020a6b5c.cpp) twins with another part at 0xf4; their slots are the template-like copies at the end of the
-// object (0x0211655c..0x02116a2c). Their pools are shared with the trigger list (src/unk_ov002_0210f770.cpp).
+// (src/collision/camera_trigger_handler.cpp) twins with another part at 0xf4; their slots are the template-like copies at the end of the
+// object (0x0211655c..0x02116a2c). Their pools are shared with the trigger list (src/overlay2/ov002_puzzle_result_screen.cpp).
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 //
@@ -43,40 +43,40 @@
 // EVIDENCE: a view of Visual3d (matrix at 0x20); this file's Visual3d is another subset. Was Unk_ov002_0212e598_Node.
 struct Visual3dMatrixView {
     u8 unk_00[0x20];
-    MtxFx43 matrix;  // See src/unk_020559dc.h (Visual3d). Was unk_20.
+    MtxFx43 matrix;  // See src/graphics/visual3d.h (Visual3d). Was unk_20.
 };
 
-// Visual3d (src/unk_020559dc.h) in place of a view; Visual3d was Unk_ov002_0212e598_94 (a view) here.
+// Visual3d (src/graphics/visual3d.h) in place of a view; Visual3d was Unk_ov002_0212e598_94 (a view) here.
 
 // A piece of the track (0xc0 bytes; overlay 2's 0x0210a098 makes it); only what is used here.
 struct TrackPiece {
-    s32 id;  // its kind (0x39, 0x2d, 0x81 tested) See src/unk_ov002_02106a20.cpp. Was unk_00.
-    u32 shapeId;  // See src/unk_ov002_02106a20.cpp. Was unk_04.
+    s32 id;  // its kind (0x39, 0x2d, 0x81 tested) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
+    u32 shapeId;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_04.
     u8 unk_08[0x1c];
-    u8 dupIndex;   // its index in raceTrackFindNeighboursOfKind's array. See src/unk_ov002_02106a20.cpp. Was unk_24.
-    u8 checkpointNumber;   // its checkpoint number See src/unk_ov002_02106a20.cpp. Was unk_25.
+    u8 dupIndex;   // its index in raceTrackFindNeighboursOfKind's array. See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_24.
+    u8 checkpointNumber;   // its checkpoint number See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_25.
     u8 unk_26[2];
-    VecFx32 position;  // See src/unk_ov002_02106a20.cpp. Was unk_28.
-    VecFx32 gridPos;  // its place on the grid (whole numbers) See src/unk_ov002_02106a20.cpp. Was unk_34.
+    VecFx32 position;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_28.
+    VecFx32 gridPos;  // its place on the grid (whole numbers) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_34.
     u8 unk_40[0xc];
-    VecFx32 centre;  // See src/unk_ov002_02106a20.cpp. Was unk_4C.
-    fx32 size;  // See src/unk_ov002_02106a20.cpp. Was unk_58.
-    u8 cull;  // See src/unk_ov002_02106a20.cpp. Was unk_5C.
+    VecFx32 centre;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_4C.
+    fx32 size;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_58.
+    u8 cull;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_5C.
     u8 unk_5D[0x94 - 0x5d];
-    Visual3dMatrixView* model;  // See src/unk_ov002_02106a20.cpp. Was unk_94.
+    Visual3dMatrixView* model;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_94.
     u8 unk_98[4];
-    u8 rotation;   // its turn (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9C.
-    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
+    u8 rotation;   // its turn (0..3) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9D.
     u8 unk_9E[0xb0 - 0x9e];
-    s32 pillars;  // set: it stands on pillars See src/unk_ov002_02106a20.cpp. Was unk_B0.
+    s32 pillars;  // set: it stands on pillars See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_B0.
     u8 unk_B4[0xc0 - 0xb4];
 
     ~TrackPiece();
 };
 
-// The main module's class with the counted getter of a piece's model (src/unk_020986dc.cpp).
+// The main module's class with the counted getter of a piece's model (src/editor/track_editor.cpp).
 // REVISIT: the pieces are read through a cast to it.
-// (TrackPieceView, src/unk_020986dc.cpp; was Unk_0209d25c_e598Elem.)
+// (TrackPieceView, src/editor/track_editor.cpp; was Unk_0209d25c_e598Elem.)
 struct TrackPieceView {
     RefPtr<Visual3d> getModel();
 };
@@ -88,22 +88,22 @@ static inline TrackPieceView* trackPieceView(TrackPiece* piece) {  // Was Unk_ov
 // What overlay 2's 0x02126ee4 gives for a kind.
 // EVIDENCE: a view of TrackPieceInfo (id, cost, envCost, trigger offsets). Was Unk_ov002_0212e598_Entry.
 struct TrackPieceInfoView {
-    u8 id;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_00.
+    u8 id;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_00.
     u8 unk_01[7];
-    u8 cost;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_08.
-    u8 envCost;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_09.
+    u8 cost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_08.
+    u8 envCost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_09.
     u8 unk_0A[0x3c - 0x0a];
-    fx32 triggerOffsetZ;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_3C.
-    fx32 triggerOffsetY;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_40.
-    fx32 triggerScaleX;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_44.
-    fx32 triggerScaleY;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_48.
+    fx32 triggerOffsetZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_3C.
+    fx32 triggerOffsetY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_40.
+    fx32 triggerScaleX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_44.
+    fx32 triggerScaleY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_48.
 };
 
 // What overlay 2's 0x02126f2c gives for an id: the piece's size (sx x sy x sz cells).
 // EVIDENCE: a view of TrackPieceShape (sx, sy, sz). Was Unk_ov002_0212e598_Info.
 struct TrackPieceShapeView {
     u8 unk_00[8];
-    u8 sx;  // See src/unk_ov002_021267d4.cpp (TrackPieceShape). Was unk_08.
+    u8 sx;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceShape). Was unk_08.
     u8 sy;  // Was unk_09.
     u8 sz;  // Was unk_0A.
 };
@@ -113,7 +113,7 @@ struct TrackPieceCatalog {
     TrackPieceShapeView* getShape(s32 shapeId);
 };
 
-// The object at state (src/unk_02006588.h's RaceState); only what is used here, with RaceState's slot names.
+// The object at state (src/race/race_state.h's RaceState); only what is used here, with RaceState's slot names.
 // EVIDENCE: a view of RaceState (raceTrack->state; restart..canRestart, checkpointsPassed). Was Unk_ov002_0212e598_58.
 // NOTE: kept as a view: with RaceState itself the call to its inline canRestart puts a copy of it
 //   (_ZN9RaceState10canRestartEv) in this object; the link drops it (ROM the same), but the object differs (V3).
@@ -131,48 +131,48 @@ struct RaceStateView {
     virtual void onCheckpoint(s32 pieceIndex, u8 checkpointNumber);
     virtual BOOL canRestart();
     u8 unk_04[0x40 - 0x04];
-    u32 checkpointsPassed;  // See src/unk_02006588.h (RaceState). Was unk_40.
+    u32 checkpointsPassed;  // See src/race/race_state.h (RaceState). Was unk_40.
 };
 
-// CameraController (src/unk_02097eb0.h) in place of a view; CameraController was Unk_ov002_0212e598_Item (a view) here.
+// CameraController (src/race/camera_controller.h) in place of a view; CameraController was Unk_ov002_0212e598_Item (a view) here.
 
 // EVIDENCE: a view of CameraManager (cameraManager; fovKick, fovKickRising). Was Unk_ov002_0212e598_Bac.
 struct CameraManagerView {
     u8 unk_00[0x28];
-    s32 fovKick;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_28.
-    u8 fovKickRising;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_2C.
+    s32 fovKick;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_28.
+    u8 fovKickRising;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_2C.
 };
 
 // EVIDENCE: a view of TrackScene (trackScene; startPosition at 0xe8). Was Unk_ov002_0212e598_Bb8.
 struct TrackSceneView {
     u8 unk_00[0xe8];
-    VecFx32 startPosition;  // startMatrix's position row. See src/unk_ov002_02120bf4.cpp. Was unk_E8.
+    VecFx32 startPosition;  // startMatrix's position row. See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_E8.
 };
 
 // EVIDENCE: a view of Player (velocity at 0x94). Was Unk_ov002_0212e598_Player.
 struct PlayerView {
     u8 unk_00[0x94];
-    VecFx32 velocity;  // See src/unk_ov002_02110e00.h (Player). Was unk_94.
+    VecFx32 velocity;  // See src/overlay2/ov002_player.h (Player). Was unk_94.
 };
 
 // EVIDENCE: a view of PlayerManager (players, localPlayerIndex). Was Unk_ov002_0212e598_Players.
 struct PlayerManagerView {
-    PlayerView** players;  // a std::vector's start; see src/unk_ov002_0211fa40.cpp. Was unk_00.
+    PlayerView** players;  // a std::vector's start; see src/overlay2/ov002_player_manager.cpp. Was unk_00.
     u8 unk_04[0x34 - 0x04];
-    s32 localPlayerIndex;  // the index of the player on this console; see src/unk_ov002_0211fa40.cpp. Was unk_34.
+    s32 localPlayerIndex;  // the index of the player on this console; see src/overlay2/ov002_player_manager.cpp. Was unk_34.
 };
 
 // EVIDENCE: a view of TrackEditor (testDriving at 0xe5). Was Unk_ov002_0212e598_3634_1C.
 struct TrackEditorView {
     u8 unk_00[0xe5];
-    u8 testDriving;  // TrackEditor's (the state in modes 6/7). See src/unk_020986dc.cpp. Was unk_E5.
+    u8 testDriving;  // TrackEditor's (the state in modes 6/7). See src/editor/track_editor.cpp. Was unk_E5.
 };
 
-// StateMachine (src/unk_02042aa4.h) in place of a view; StateMachine was Unk_ov002_0212e598_3634 (a view) here.
+// StateMachine (src/core/state_machine.h) in place of a view; StateMachine was Unk_ov002_0212e598_3634 (a view) here.
 
-// NetworkGame (src/unk_0203ff90.h) in place of a view; NetworkGame was Unk_ov002_0212e598_3618 (a view) here.
+// NetworkGame (src/network/network_game.h) in place of a view; NetworkGame was Unk_ov002_0212e598_3618 (a view) here.
 
-// GraphicsManager (src/unk_02046e5c.h) in place of a view; GraphicsManager was Unk_ov002_0212e598_04a0 (a view) here.
+// GraphicsManager (src/graphics/graphics_manager.h) in place of a view; GraphicsManager was Unk_ov002_0212e598_04a0 (a view) here.
 
 struct RecordingManager {
     u8 unk_00[0x10];
@@ -189,11 +189,11 @@ struct RetriesPanel {
     void setRetries(s32 retries_);
 };
 
-// The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an RetriesPanel.
+// The HUD (src/overlay2/ov002_race_hud.h's RaceHud); retriesPanel is an RetriesPanel.
 // EVIDENCE: a view of RaceHud (raceHud; retriesPanel at 0x264). Was Unk_ov002_0212e598_Hud.
 struct RaceHudView {
     u8 unk_000[0x264];
-    RetriesPanel retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
+    RetriesPanel retriesPanel;  // See src/overlay2/ov002_race_hud.cpp. Was unk_264.
 };
 
 struct CarAudio {
@@ -203,7 +203,7 @@ struct CarAudio {
 
 struct TriggerList;
 
-// The part of a checkpoint (src/unk_020aac48.cpp).
+// The part of a checkpoint (src/collision/checkpoint_trigger_part.cpp).
 struct CheckpointTriggerPart {
     s32 pieceIndex;
     u8 armed;
@@ -218,7 +218,7 @@ struct CheckpointTriggerPart {
     void onEnter(int playerIndex);
 };
 
-// The part of a finish line; its functions are overlay 2's 0x0212679c..0x021267d0 (src/unk_ov002_0212437c.cpp,
+// The part of a finish line; its functions are overlay 2's 0x0212679c..0x021267d0 (src/overlay2/ov002_collision_world_base.cpp,
 // C linkage there).
 // EVIDENCE: FinishLineTrigger's part (at 0xf4), as CheckpointTriggerPart is CheckpointTrigger's: its slots call
 //   finishLinePartSetMatrix/SetPosition/Reset/Update/OnEnter/OnStay/OnLeave, its constructor finishLinePartInit.
@@ -289,7 +289,7 @@ void raceHudRestart(RaceHudView* self, BOOL withCountdown);
 
 // ---- the triggers ----
 
-// REVISIT: as in src/unk_ov002_0210f770.cpp (the same names, which the link needs): the two pools of triggers,
+// REVISIT: as in src/overlay2/ov002_puzzle_result_screen.cpp (the same names, which the link needs): the two pools of triggers,
 // class templates' static members. Defined in the reverse of that file's order: this object's __sinit makes the
 // 10-block pool first.
 // EVIDENCE: CheckpointTrigger's operator new/delete use the 15-block pool, FinishLineTrigger's the 10-block one.
@@ -311,7 +311,7 @@ template <int N>
 ObjectPool FinishLineTriggerPool<N>::s_pool(10, "gaTrigger");
 
 // REVISIT: the two trigger classes are written as class templates (with a dummy parameter), as the plane and box
-// triggers of src/unk_ov002_0211e7ac.cpp: their functions come after all of this file's own with std::string's
+// triggers of src/overlay2/ov002_track_object_handlers_data.cpp: their functions come after all of this file's own with std::string's
 // destructor inlined in each D0, which is how class templates' members come out. The byte isDebugDrawn/setDebugDrawn read and write is
 // each one's static member.
 
@@ -474,7 +474,7 @@ struct RaceTrack {
     TrackPiece* currentPiece;  // EVIDENCE: raceTrackUpdate: the piece under the car (raceTrackSetCurrentPiece's result). Was unk_21A0.
     u8 unk_21A4[0x23a0 - 0x21a4];
     TrackPiece* nearPieces[5];  // EVIDENCE: raceTrackSetCurrentPiece: the current piece and those within a cell of it (switched on with 0x02108b6c). Was unk_23A0.
-    u8 maxDupIndex[127];  // EVIDENCE: per piece, the highest "%s%d_dup" collision variant raceTrackFillGrid gave it; trackLoaderListFiles lists the "_dup" files by it (src/unk_02095904.cpp). Was unk_23B4.
+    u8 maxDupIndex[127];  // EVIDENCE: per piece, the highest "%s%d_dup" collision variant raceTrackFillGrid gave it; trackLoaderListFiles lists the "_dup" files by it (src/network/network_file_transfer.cpp). Was unk_23B4.
     s32 maxDetailPieces;  // EVIDENCE: how many pieces show in detail at most (4 or 7 by the track, then moved with detailRangeSq; raceTrackSetDetailLevels). Was unk_2434.
     VecFx32 detailOrigin;  // EVIDENCE: where raceTrackUpdateDetail last measured from; it measures again past 0x8000 from it. Was unk_2438.
     TrackPiece* detailPieces[9];  // EVIDENCE: raceTrackUpdateDetail/0x021147f8: the nearest pieces, shown at the finer levels (0x02108330/0x02108380). Was unk_2444.
@@ -515,7 +515,7 @@ struct RaceTrack {
     ~RaceTrack();
 };
 
-// EVIDENCE: the one RaceTrack (src/unk_02091efc.cpp makes it and loads the track with raceTrackLoad). Was
+// EVIDENCE: the one RaceTrack (src/core/in_game_mode.cpp makes it and loads the track with raceTrackLoad). Was
 //   data_ov002_0212e598.
 RaceTrack* raceTrack;
 
@@ -573,7 +573,7 @@ static inline s32 maxDetailCount() {  // Was Unk_ov002_0212e598_maxDetail.
     return n;
 }
 
-// fx32 to a whole number, rounding to the nearest (as src/unk_020986dc.cpp's fitsGrid_round).
+// fx32 to a whole number, rounding to the nearest (as src/editor/track_editor.cpp's fitsGrid_round).
 static inline s32 roundFx32(fx32 v) {  // Was Unk_ov002_0212e598_round.
     fx32 sign = v < 0 ? -0xfff : (v > 0 ? 0x1000 : 0);
     switch (sign) {
@@ -642,7 +642,7 @@ static inline void clearNearPieces(RaceTrack* self) {  // Was Unk_ov002_0212e598
     }
 }
 
-// The current profile record's cameras[environment] (Profile) (as src/unk_020986dc.cpp's Unk_0209d25c_recValue).
+// The current profile record's cameras[environment] (Profile) (as src/editor/track_editor.cpp's Unk_0209d25c_recValue).
 static inline s32 profileCameraValue(s32 environment) {  // Was Unk_ov002_0212e598_recValue.
     return *(environment + (s32*)((u8*)saveTables->tables[saveTables->profile * 3].table + 0x14));
 }
@@ -678,7 +678,7 @@ RaceTrack::RaceTrack()
     }
     CameraManagerView* bac = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load after the record's (as
-    // src/unk_020986dc.cpp's constructor; compiler notes, "Argument before the object"): without it raceSetup_->environment is
+    // src/editor/track_editor.cpp's constructor; compiler notes, "Argument before the object"): without it raceSetup_->environment is
     // loaded first, into r3 instead of raceSetup_'s r4.
     s32 idx = 0;
     for (int k = 0; k < 1; k++) {
@@ -702,7 +702,7 @@ RaceTrack::RaceTrack()
 // Loads the track: from a file (the mode's "%s/%s/%d" or "pla/%s/%d"), or a saved or received one in the editor's
 // mode 6. The pieces of kind 0x39 come first in mode 2. FALSE when the save could not be read (loadError the error).
 // EVIDENCE: loads the track's pieces from its file ("%s/%s/%d", "pla/%s/%d") or a saved/received track, sets lapCount
-//   and fills the grid; src/unk_02091efc.cpp calls it when the race is made. Was func_ov002_02116030.
+//   and fills the grid; src/core/in_game_mode.cpp calls it when the race is made. Was func_ov002_02116030.
 BOOL raceTrackLoad(RaceTrack* self) {
     RaceSetup* raceSetup_ = raceSetup;
     if (raceSetup_->mode != 6 && raceSetup_->mode != 7) {
@@ -790,7 +790,7 @@ struct PlayerPtrBox {
 
 // Restarts the race at the start.
 // EVIDENCE: resets the players (playerManagerResetAll), the HUD, the camera and the car audio and makes the start
-//   piece the current one; src/unk_02091efc.cpp calls it when the race starts. Was func_ov002_02115c74.
+//   piece the current one; src/core/in_game_mode.cpp calls it when the race starts. Was func_ov002_02115c74.
 void raceTrackResetToStart(RaceTrack* self) {
     Application* se = application;
     se->seedRandom();
@@ -837,14 +837,14 @@ void raceTrackReleaseNearPieces(RaceTrack* self) {
     clearNearPieces(self);
 }
 
-// EVIDENCE: followedPlayer, or the local player's index when < 0; the HUD's speed (src/unk_020b1454.cpp) reads that
+// EVIDENCE: followedPlayer, or the local player's index when < 0; the HUD's speed (src/hud/speedometer.cpp) reads that
 //   player. Was func_ov002_02115bf8.
 s32 raceTrackGetFollowedPlayer(RaceTrack* self) {
     return followedPlayerIndex(self);
 }
 
-// EVIDENCE: sets followedPlayer; src/unk_02091efc.cpp passes the local player's index, the result screens
-//   (src/unk_020bdbf0.cpp) 0 or another index. Was func_ov002_02115bec.
+// EVIDENCE: sets followedPlayer; src/core/in_game_mode.cpp passes the local player's index, the result screens
+//   (src/menus/race_result_screens.cpp) 0 or another index. Was func_ov002_02115bec.
 void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer) {
     self->followedPlayer = followedPlayer;
 }
@@ -863,8 +863,8 @@ void raceTrackResetWithHud(RaceTrack* self) {
     raceHudRestart(raceHud, self->replayMode == 0);
 }
 
-// A checkpoint was passed (src/unk_020aac48.cpp).
-// EVIDENCE: CheckpointTriggerPart::onEnter (src/unk_020aac48.cpp) calls it with its piece; it keeps
+// A checkpoint was passed (src/collision/checkpoint_trigger_part.cpp).
+// EVIDENCE: CheckpointTriggerPart::onEnter (src/collision/checkpoint_trigger_part.cpp) calls it with its piece; it keeps
 //   lastCheckpointPiece and calls the race state's onCheckpoint(piece, checkpoint number). Was func_ov002_02115b54.
 void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex) {
     if (self->replayMode == 1) {
@@ -878,7 +878,7 @@ void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex) {
     raceHudOnCheckpoint(raceHud, checkpointNumber);
 }
 
-// The finish line was crossed (src/unk_ov002_0212437c.cpp).
+// The finish line was crossed (src/overlay2/ov002_collision_world_base.cpp).
 // EVIDENCE: the finish line's part (finishLinePartOnEnter) calls it; it calls the race state's onFinishLine. Was
 //   func_ov002_02115b14. Its argument (always 1) is passed on; no onFinishLine reads it.
 void raceTrackOnFinishLine(RaceTrack* self, s32 unused) {
@@ -1336,7 +1336,7 @@ void raceTrackRestart(RaceTrack* self, BOOL toStart) {
 }
 
 // Takes the track's pieces from list (127 entries, 0 for none); the kind 0x39 first in mode 2.
-// EVIDENCE: takes the pieces from list (the editor's, src/unk_020986dc.cpp) instead of a file. Was
+// EVIDENCE: takes the pieces from list (the editor's, src/editor/track_editor.cpp) instead of a file. Was
 //   func_ov002_02114368.
 void raceTrackSetPieces(RaceTrack* self, TrackPiece** list, BOOL fill) {
     memset(self->pieces, 0, sizeof(self->pieces));

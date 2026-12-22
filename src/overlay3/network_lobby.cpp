@@ -3,7 +3,7 @@
 // vf10 and vf11 (ARM).
 //
 // The multiplayer lobby / Download Play screen: NetworkLobbyScreen (index 0x35), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h).
+// (src/overlay3/front_end_menu_item.h).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <string>
@@ -41,7 +41,7 @@ MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& 
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void frontEndCyclePalette(FrontEndScreen* self);

@@ -1,6 +1,6 @@
 // 0x0205383c..0x02053a68 (.text), 0x020dd980..0x020dd9a8 (.data): one translation unit, Thumb.
 //
-// The camera's functions (Camera, src/unk_0203df5c.h): its constructor and setFov, which sets fov
+// The camera's functions (Camera, src/core/application.h): its constructor and setFov, which sets fov
 // and from it unk_5C and unk_60 (the sine and cosine of half of unk_58 in degrees; the ITCM code gives unk_5C/unk_60
 // to the projection as the field of view's sine and cosine). The object's functions come in the reverse of their
 // order here, then the copies of the destructors (the class has no destructor of its own; the virtual base's is
@@ -9,7 +9,7 @@
 
 #include "application.h"
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_02046e5c.cpp but with a
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/graphics/graphics_manager.cpp but with a
 // bool: with BOOL the sine's and the cosine's copies share the sign test (the ROM makes it twice).
 static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;

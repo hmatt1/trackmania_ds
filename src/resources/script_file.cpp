@@ -3,7 +3,7 @@
 // ScriptFile, the objects of the startup unit's table ScriptTable (tag ScriptNames): a script loaded by name
 // from "scripts/<name>.lua", "scripts/<name>.luac", "scenes/<name>.dcs" or "scenes/<name>.dcsc", the first that
 // exists (fileData the file, NUL-terminated unless it is a compiled Lua chunk, fileSize its size), and its loader
-// ScriptTable::create. Its base is src/unk_02054d08.cpp's FileResource for this tag. The object's functions come in the reverse of their
+// ScriptTable::create. Its base is src/resources/model_resource.cpp's FileResource for this tag. The object's functions come in the reverse of their
 // order here, then the copies (the bases' functions) and the thunks.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
@@ -32,7 +32,7 @@ struct ScriptFile : FileResource<ScriptNames> {
     virtual void freeFileData();
 };
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 

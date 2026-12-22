@@ -1,7 +1,7 @@
 // 0x020cde64..0x020cdfec (.text), 0x020e4c9c..0x020e4cf4 (.data): one translation unit, all ARM code.
 //
-// SaveGhostQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x73), derived from
-// GameState (src/unk_02042750.h). Its enter with 0x51 or 0x72 goes back to the object at returnState (0x98 at first);
+// SaveGhostQueryScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x73), derived from
+// GameState (src/core/game_state.h). Its enter with 0x51 or 0x72 goes back to the object at returnState (0x98 at first);
 // with another index it keeps that index in returnState, sets the texts "CustomDataSaveGhostTitle" and
 // "CustomDataSaveNewGhostMsg" through the base MenuScreen's object's functions at 0x020bd640..0x020bd744, and
 // goes to object 0x51. SaveGhostQueryScreen::setEntry sets entry of the instance 0x02042aa4 holds (0x020ca5a0 calls it). The

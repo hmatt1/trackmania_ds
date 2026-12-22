@@ -4,7 +4,7 @@ Overlays 2 and 3 are the game's code overlays (overlays 0 and 1 are 32 bytes eac
 refers to them).
 Both load at `0x020ffe00`, so their addresses overlap; the main module loads one or the other (the overlay ids
 the relocations at `0x0203e0ec`/`0x0203e0f0` and `0x0203e138`/`0x0203e13c` name). Before this survey neither had a
-unit; `src/unk_ov002_021019d8.cpp` is the first (README, "Overlay units").
+unit; `src/overlay2/ov002_quick_race_done_screen.cpp` is the first (README, "Overlay units").
 
 | | ov002 | ov003 |
 |---|---|---|
@@ -26,7 +26,7 @@ All game code.
 - **Matcher.** `build/automatcher_log.toml` names nothing in overlay 2 and has four "plausible" 8-byte hints in
   overlay 3 (`NNSi_FndGetFreeEndForFrmHeap` `0x0211bc88`, `NNS_G3dRenderObjSetInitFunc` `0x0211bc90`,
   `NNS_G2dSetCellAnimationSpeed` `0x0211bcf8`, `NNS_G2dSetRndCoreSurface` `0x0211bd38`). They are the
-  menu state's setters (`func_ov003_0211bd38(data_027e0c00, v)`, used by `src/unk_020c5d20.cpp`): short ARM
+  menu state's setters (`func_ov003_0211bd38(data_027e0c00, v)`, used by `src/menus/load_challenge_screen.cpp`): short ARM
   functions that look like the SDK's, not the SDK's.
 - **Strings** are the game's resources and text ids, and the library strings are the ones a game object's
   template copies bring (`"vector length error"`, `"Memory allocation failure"`, `"tree::insert length error"`),
@@ -45,12 +45,12 @@ All game code.
   options, controls, display, sound, credits, records, vehicle select, data delete, the splash screens
   (`"LBNintendo/Screen/LBNintendo"`, `"Focus/Screen/Nadeo"`, `"Firebrand/Screen/Firebrand"`), cheats, load
   challenge. Its screens derive from `Unk_ov003_02112a20` / `Unk_ov003_0211113c` / `Unk_ov003_0211fbb0`
-  (`src/unk_ov003_0211fbb0.h`), whose own functions are here and whose inline functions' ARM copies are the main
+  (`src/overlay3/front_end_menu_item.h`), whose own functions are here and whose inline functions' ARM copies are the main
   module's (`0x020c5d80`..`0x020c5da0`, `0x020cf98c`, `0x020cf990`).
 
 ## Shape
 
-- **State classes.** The screens are classes `0x02042b70` creates (`src/unk_02042a10.cpp` already names
+- **State classes.** The screens are classes `0x02042b70` creates (`src/core/state_machine_states.cpp` already names
   `Unk_ov002_02101cb0` and several `Unk_ov003_<ctor>`). As in the main module, an object ends with its class's
   constructor, its `.data` starts with the vtable (two header words, then the slots; code loads vtable + 8), and
   its string pool follows the vtables. The derived class's inline functions (`vf10`/`vf11` background names, empty
@@ -85,7 +85,7 @@ All game code.
   | 2 | `0x0212c550` | `0x1a8` A | `0x0212e5dc`.. | `0x0211ecb8`..`0x0211f2e0` (cull index, cameras) |
   | 2 | `0x0212c6f8` | `0x20` T | `0x0212e668`, `0x0212e66c` | none in `.text` |
   | 3 | `0x02121900` | `0x18` | `0x02126de0` | `0x02101254` (environment) |
-  | 3 | `0x02121918` | `0x40` | `0x02126de8`..`0x02126df8` | `0x02101d20`..`0x02103014` (records, `src/unk_ov003_021013f8.cpp`) |
+  | 3 | `0x02121918` | `0x40` | `0x02126de8`..`0x02126df8` | `0x02101d20`..`0x02103014` (records, `src/overlay3/records_screens.cpp`) |
   | 3 | `0x02121958` | `0x18` | `0x02126e00` | `0x02103dc4` |
   | 3 | `0x02121970` | `0x8c` | (main module or DTCM only) | |
   | 3 | `0x021219fc` | `0x58` | `0x02126e10`..`0x02126e30` | none in `.text` |
@@ -172,9 +172,9 @@ loaded). A/T counts ARM and Thumb functions, "largest" the biggest function. A p
 | `0x02105194`..`0x02106eec` | `0x1d58` | 4/5 | `0xed4` | `0x02123698`..`0x02123794` | `0x02123690` | 'FE/Screen/ReputationRecordsTopBG', 'FE/Screen/GenericBottomBG', 'ButtonMultiRecords', 'Championship' |
 | `0x02106eec`..`0x0210844c` | `0x1560` | 2/12 | `0x67c` | `0x021237b8`..`0x02123891` | `0x021237b0` | 'Frontend/Screen/SendTrackTopBG', 'NetShareClientWait', '%s - %s', 'Frontend/Screen/GenericBlankButtonBG' |
 | `0x0210844c`..`0x02109098` | `0xc4c` | 2/9 | `0x530` | `0x021238a8`..`0x02123973` | `0x021238a0` | 'Frontend/Screen/SendTrackTopBG', 'Frontend/Screen/GenericBlankButtonBG', 'NetShareComplete', 'NetShareActive' |
-| `0x02109098`..`0x02109380` | single card play, waiting for the host's settings `Unk_ov003_02109368`, `.rodata` `0x02121800`..`0x02121808`, `.data` `0x02123984`..`0x02123a30` | done (`src/unk_ov003_02109098.cpp`) |
-| `0x02109380`..`0x0210965c` | network warning screen `Unk_ov003_0210963c` (the base's vf11 copy `0x021093b0`), `.rodata` `0x02121808`..`0x0212180c`, `.data` `0x02123a30`..`0x02123a94` | done (`src/unk_ov003_02109380.cpp`) |
-| `0x0210965c`..`0x021097d4` | single card play, download complete `Unk_ov003_021097bc`, `.data` `0x02123a94`..`0x02123b50` | done (`src/unk_ov003_0210965c.cpp`) |
+| `0x02109098`..`0x02109380` | single card play, waiting for the host's settings `Unk_ov003_02109368`, `.rodata` `0x02121800`..`0x02121808`, `.data` `0x02123984`..`0x02123a30` | done (`src/overlay3/single_card_wait_host.cpp`) |
+| `0x02109380`..`0x0210965c` | network warning screen `Unk_ov003_0210963c` (the base's vf11 copy `0x021093b0`), `.rodata` `0x02121808`..`0x0212180c`, `.data` `0x02123a30`..`0x02123a94` | done (`src/overlay3/network_warning.cpp`) |
+| `0x0210965c`..`0x021097d4` | single card play, download complete `Unk_ov003_021097bc`, `.data` `0x02123a94`..`0x02123b50` | done (`src/overlay3/single_card_download_complete.cpp`) |
 | `0x02109098`..`0x02109380` | `0x2e8` | 2/7 | `0x120` | `0x0212398c`..`0x02123a23` | `0x02123984` | 'Frontend/Screen/MultiPlayerTopBG', 'Frontend/Screen/GenericBlankButtonBG', 'MultiCardTitle', 'NetWaitFor' |
 | `0x02109380`..`0x0210965c` | `0x2dc` | 1/7 | `0x12c` | `0x02123a38`..`0x02123a88` | `0x02123a30` | 'NetworkWarningTitle', 'NetWarning' |
 | `0x0210965c`..`0x021097d4` | `0x178` | 2/5 | `0xb4` | `0x02123a9c`..`0x02123b39` | `0x02123a94` | 'Frontend/Screen/MultiPlayerTopBG', 'Frontend/Screen/GenericBlankButtonBG', 'ButtonSingleCardPlay', 'NetDownloadComplete' |
@@ -241,16 +241,16 @@ Overlay 2:
 
 | range | what | state |
 |---|---|---|
-| `0x021019d8`..`0x02101cd0` | quick race end screen `Unk_ov002_02101cb0`, `.data` `0x0212c870`..`0x0212c9c0` | done (`src/unk_ov002_021019d8.cpp`) |
-| `0x020ffe00`..`0x021019d8` | pause screen `Unk_ov002_0210199c`, `.data` `0x0212c740`..`0x0212c870` | done (`src/unk_ov002_020ffe00.cpp`) |
+| `0x021019d8`..`0x02101cd0` | quick race end screen `Unk_ov002_02101cb0`, `.data` `0x0212c870`..`0x0212c9c0` | done (`src/overlay2/ov002_quick_race_done_screen.cpp`) |
+| `0x020ffe00`..`0x021019d8` | pause screen `Unk_ov002_0210199c`, `.data` `0x0212c740`..`0x0212c870` | done (`src/overlay2/ov002_pause_screen.cpp`) |
 | `0x02110888`..`0x021108dc` | one ARM function (`0x54`): slot 1 of an iterator vtable (`0x0212d280`) in `0x0210f770`'s `.data`; part of `0x0210f770`..`0x021108dc` | not an object of its own (`docs/2026-12-10_object_ov002_021108dc_notes.md`) |
-| `0x021108dc`..`0x02110e78` | players' base class `Unk_ov002_02110e00`, `.data` `0x0212d2c8`..`0x0212d30c` | done (`src/unk_ov002_021108dc.cpp`) |
-| `0x02110e78`..`0x02111758` | ghost player `Unk_ov002_0211171c`, `.data` `0x0212d30c`..`0x0212d368` | done but vf9 (`src/unk_ov002_02110e78.cpp`, `src/unk_ov002_0211149c.cpp`; vf9 draft in `docs/drafts/`) |
-| `0x02111758`..`0x02111d04` | driving player `Unk_ov002_02111c84` (vf9 is ITCM `0x01fff43c`), `.data` `0x0212d368`..`0x0212d3ac` | done (`src/unk_ov002_02111758.cpp`) |
-| `0x02111d04`..`0x021125a8` | network player `Unk_ov002_02112538`, `.data` `0x0212d3ac`..`0x0212d3f0` | done but `func_ov002_02111f44` (`src/unk_ov002_02111d04.cpp`, `src/unk_ov002_021123b0.cpp`; draft in `docs/drafts/`) |
-| `0x0211f2e4`..`0x0211fa40` | fixed camera `Unk_ov002_0211f8b4` (camera kind 3, `"config/cameras"` bumper settings), `.data` `0x0212da6c`..`0x0212db20` | done (`src/unk_ov002_0211f2e4.cpp`) |
-| `0x02123a88`..`0x02124314` | test-drive HUD `Unk_ov002_0212426c` (not `0x02123a10`: `0x021239c8`..`0x02123a88` is the FOV trigger handler), `.data` `0x0212dcd0`..`0x0212dd28` | done (`src/unk_ov002_02123a88.cpp`) |
-| `0x0211e7ac`..`0x0211f2e4` | trigger kinds `Unk_027e0bb0` (DTCM `0x027e0bb0`), the finish line and box handlers and their plane and box triggers, one unit (not three; the cameras `0x0211f2e4`..`0x0211fa40` are another), `.data` `0x0212d92c`..`0x0212da6c`, `__sinit` `0x0212c550`, `.bss` `0x0212e5dc`..`0x0212e668` | done (`src/unk_ov002_0211e7ac.cpp`) |
+| `0x021108dc`..`0x02110e78` | players' base class `Unk_ov002_02110e00`, `.data` `0x0212d2c8`..`0x0212d30c` | done (`src/overlay2/ov002_player.cpp`) |
+| `0x02110e78`..`0x02111758` | ghost player `Unk_ov002_0211171c`, `.data` `0x0212d30c`..`0x0212d368` | done but vf9 (`src/overlay2/ov002_ghost_player.cpp`, `src/unk_ov002_0211149c.cpp`; vf9 draft in `docs/drafts/`) |
+| `0x02111758`..`0x02111d04` | driving player `Unk_ov002_02111c84` (vf9 is ITCM `0x01fff43c`), `.data` `0x0212d368`..`0x0212d3ac` | done (`src/overlay2/ov002_local_player.cpp`) |
+| `0x02111d04`..`0x021125a8` | network player `Unk_ov002_02112538`, `.data` `0x0212d3ac`..`0x0212d3f0` | done but `func_ov002_02111f44` (`src/overlay2/ov002_network_player_park.cpp`, `src/unk_ov002_021123b0.cpp`; draft in `docs/drafts/`) |
+| `0x0211f2e4`..`0x0211fa40` | fixed camera `Unk_ov002_0211f8b4` (camera kind 3, `"config/cameras"` bumper settings), `.data` `0x0212da6c`..`0x0212db20` | done (`src/overlay2/ov002_sound_source_handler.cpp`) |
+| `0x02123a88`..`0x02124314` | test-drive HUD `Unk_ov002_0212426c` (not `0x02123a10`: `0x021239c8`..`0x02123a88` is the FOV trigger handler), `.data` `0x0212dcd0`..`0x0212dd28` | done (`src/overlay2/ov002_puzzle_test_drive.cpp`) |
+| `0x0211e7ac`..`0x0211f2e4` | trigger kinds `Unk_027e0bb0` (DTCM `0x027e0bb0`), the finish line and box handlers and their plane and box triggers, one unit (not three; the cameras `0x0211f2e4`..`0x0211fa40` are another), `.data` `0x0212d92c`..`0x0212da6c`, `__sinit` `0x0212c550`, `.bss` `0x0212e5dc`..`0x0212e668` | done (`src/overlay2/ov002_track_object_handlers_data.cpp`) |
 
 Then the HUD (`0x02123a10`..`0x02124314`), triggers (`0x0211e7ac`), cull index and cameras (`0x0211eba4`..
 `0x0211fa40`, with `__sinit` `0x0212c550`), the tiny classes (`0x021275d8`..`0x02128448`, one file),
@@ -263,61 +263,61 @@ Overlay 3:
 
 | range | what | state |
 |---|---|---|
-| `0x020ffe00`..`0x021004ac` | hot seat challenge screen, vtable `0x02121c60`, `Unk_ov003_02100468` | done (`src/unk_ov003_020ffe00.cpp`) |
-| `0x021004ac`..`0x02100674` | main menu (`"ConceptTopBG"`, six buttons), `Unk_ov003_0210065c`, `.data` `0x02121d48`..`0x02121e6c` | done (`src/unk_ov003_021004ac.cpp`) |
-| `0x02100674`..`0x02100824` | shop menu, vtable `0x02121e6c` | done (`src/unk_ov003_02100674.cpp`) |
-| `0x02100824`..`0x02100a00` | editor menu, vtable `0x02121f80` | done (`src/unk_ov003_02100824.cpp`) |
-| `0x02100a00`..`0x02100c3c` | profile menu, vtable `0x021220a0` | done (`src/unk_ov003_02100a00.cpp`) |
-| `0x02100c3c`..`0x021013f8` | environment menu: base `Unk_ov003_021221d8` and `Unk_ov003_02100c9c`/`cc4`/`cec`/`d14`, `.data` `0x021221d8`..`0x02122688`, `__sinit` `0x02121900`, `.bss` `0x02126de0` | done (`src/unk_ov003_02100c3c.cpp`) |
-| `0x021013f8`..`0x021037c0` | records screens: base `Unk_ov003_02103314` (vtable `0x0212270c`) and `Unk_ov003_021019ec`/`02101990`/`02101978` (vtables `0x02122688`, `0x02122814`, `0x02122790`), `.data` `0x02122688`..`0x02122c64`, `__sinit` `0x02121918`, `.ctor` `0x02121c18`, `.bss` `0x02126de8`..`0x02126e00` | done (`src/unk_ov003_021013f8.cpp`) |
-| `0x021037c0`..`0x02103f74` | game mode difficulty menu: base `Unk_ov003_02122c64` and `Unk_ov003_02103864`/`0210383c`/`02103814`, `.data` `0x02122c64`..`0x021230d4`, `__sinit` `0x02121958`, `.bss` `0x02126e00` (`0x0210367c`..`0x021037c0` belong to the records object) | done (`src/unk_ov003_021037c0.cpp`) |
-| `0x02103f74`..`0x0210435c` | solo menu `Unk_ov003_02104344`, `.data` `0x021230d4`..`0x0212324c` | done (`src/unk_ov003_02103f74.cpp`) |
-| `0x0210435c`..`0x02104afc` | language select `Unk_ov003_02104ae0`, `.data` `0x0212324c`..`0x02123394`, `__sinit` `0x02121970`, DTCM `0x027e0bbc`..`0x027e0bfc` | done (`src/unk_ov003_0210435c.cpp`) |
-| `0x02104afc`..`0x02104d2c` | multiplayer menu, vtable `0x02123394`, `Unk_ov003_02104d14` | done (`src/unk_ov003_02104afc.cpp`) |
-| `0x02104d2c`..`0x02104fa8` | network error screen `Unk_ov003_02104f90`, `.data` `0x021234c0`..`0x02123588` | done (`src/unk_ov003_02104d2c.cpp`) |
-| `0x02104fa8`..`0x02105194` | single card play menu (create/join game) `Unk_ov003_02105170`, all ARM, `.data` `0x02123588`..`0x02123690` | done (`src/unk_ov003_02104fa8.cpp`) |
-| `0x02105194`..`0x02106f30` | the multiplayer records screen `Unk_ov003_02106e70` (index `0x4b`; vf8 `0x02105f9c` sets the opponents' count to 0, so only `"NoMPRec"` shows), ARM D1/D0/vf10/vf11 first, the vector's `~__vec_deleter` `0x02106eec` last (not the send track's), `.data` `0x02123690`..`0x021237b0`, no `.bss`/`.init` (`0x02121b18` is not its) | done (`src/unk_ov003_02105194.cpp`) |
-| `0x02106f30`..`0x0210844c` | send track, receiving side `Unk_ov003_021083cc` (not from `0x02106eec`: that ARM template copy is `0x02105194`..`0x02106eec`'s), `.data` `0x021237b0`..`0x021238a0`, `.bss` `0x02126e08` | done (`src/unk_ov003_02106f30.cpp`) |
-| `0x0210844c`..`0x02109098` | send track, sending side `Unk_ov003_02109074`, `.data` `0x021238a0`..`0x02123984`, `.bss` `0x02126e0c` (the share host menu's record) | done (`src/unk_ov003_0210844c.cpp`) |
-| `0x021097d4`..`0x02109ad4` | options menu, vtable `0x02123b50`, `Unk_ov003_02109ab4` | done but vf3 `0x02109a40` (split: `src/unk_ov003_021097d4.cpp`, `src/unk_ov003_02109ab4.cpp`; draft 1 row off) |
-| `0x02109ad4`..`0x0210a0f0` | control options menu `Unk_ov003_0210a0b8` (hand, rumble), `.rodata` `0x0212180c`..`0x02121814`, `.data` `0x02123cc4`..`0x02123dc4` | done (`src/unk_ov003_02109ad4.cpp`) |
-| `0x0210a0f0`..`0x0210a828` | display options menu `Unk_ov003_0210a800` (cameras, opponents' names), `.rodata` `0x02121814`..`0x02121824`, `.data` `0x02123dc4`..`0x02123ef8` | done (`src/unk_ov003_0210a0f0.cpp`) |
-| `0x0210a828`..`0x0210abf0` | sound menu `Unk_ov003_0210abd0` (sound mode), `.rodata` `0x02121824`..`0x02121838`, `.data` `0x02123ef8`..`0x02123fd8` | done (`src/unk_ov003_0210a828.cpp`) |
-| `0x0210abf0`..`0x0210afb4` | credits `Unk_ov003_0210af94` (scrolling texts from `"config/credits"`), on the base `Unk_ov003_0210c048` (`src/unk_ov003_0210c048.h`), `.data` `0x02123fd8`..`0x02124100` | done (`src/unk_ov003_0210abf0.cpp`) |
-| `0x0210afb4`..`0x0210c0b0` | the credits' base class `Unk_ov003_0210c048` (scrolling texts; its last function `0x0210c084` is a template copy), `.data` `0x02124100`..`0x02124170` | done (`src/unk_ov003_0210afb4.cpp`) |
-| `0x0210c0b0`..`0x0210c258` | share host menu (tracks to send) `Unk_ov003_0210c230`, `.data` `0x02124170`..`0x02124248` (`0x0210c084` is the object before's) | done (`src/unk_ov003_0210c0b0.cpp`) |
-| `0x0210c258`..`0x0210c44c` | data share confirmation `Unk_ov003_0210c434` (`src/unk_ov003_0210c434.h`), `.rodata` `0x02121838`..`0x0212189c`, `.data` `0x02124248`..`0x02124348` | done (`src/unk_ov003_0210c258.cpp`) |
-| `0x0210c44c`..`0x0210c654` | share menu (send/receive) `Unk_ov003_0210c63c`, `.data` `0x02124348`..`0x0212444c` | done (`src/unk_ov003_0210c44c.cpp`) |
-| `0x0210c654`..`0x0210c80c` | statistics (results) menu, vtable `0x0212444c`, `Unk_ov003_0210c7f4` | done (`src/unk_ov003_0210c654.cpp`) |
-| `0x0210c80c`..`0x0210de84` | the statistics pages: base `Unk_ov003_0210dd30` and `Unk_ov003_0210c894`/`0210c874`/`0210c854`/`0210c834` (indexes `0x89`..`0x8c`; with the `0x40` pairs and the eight ARM vf15/vf16 copies up to `0x0210de84`, so the survey's cuts at `0x0210dd84`, `0x0210ddc4`, `0x0210de04`, `0x0210de44` are one object), `.init` `0x02121a54`..`0x02121a6c`, `.ctor` `0x02121c28`..`0x02121c2c`, `.data` `0x02124598`..`0x02124984`, `.bss` `0x02126e38`..`0x02126e40` | done (`src/unk_ov003_0210c80c.cpp`) |
-| `0x0210de84`..`0x0210e5d0` | the car viewer `Unk_ov003_0210e594`, the vehicle select's base (loads `"cars/%s/%d/lod%d"` into an elVisual3d; vf7/vf8 ARM copies first), `.data` `0x02124984`..`0x021249f8` (the vtable, the strings and the `basic_string` error strings of the inline `std::string` functions), no `.bss`/`.init` | done (`src/unk_ov003_0210de84.cpp`) |
-| `0x0210e5d0`..`0x0210f570` | the vehicle select `Unk_ov003_0210f504` (on the car viewer, whose class is now `src/unk_ov003_0210e594.h`), `.init` `0x02121a6c`..`0x02121abc`, `.ctor` `0x02121c2c`..`0x02121c30`, `.data` `0x021249f8`..`0x02124ac0`, `.bss` `0x02126e40`..`0x02126e60` | done (`src/unk_ov003_0210e5d0.cpp`) |
-| `0x0210f570`..`0x02111904` | the list screens' base `Unk_ov003_0211113c` (the twin of the second half of the main module's `Unk_020bb914`, with its vector template copies; the survey's cut at `0x021111b4` is wrong), `.init` `0x02121abc`..`0x02121aec`, `.ctor` `0x02121c30`..`0x02121c34`, `.data` `0x02124ac0`..`0x02124b64`, `.bss` `0x02126e60`..`0x02126e70` | done (`src/unk_ov003_0210f570.cpp`) |
+| `0x020ffe00`..`0x021004ac` | hot seat challenge screen, vtable `0x02121c60`, `Unk_ov003_02100468` | done (`src/overlay3/multiplayer_challenge_select.cpp`) |
+| `0x021004ac`..`0x02100674` | main menu (`"ConceptTopBG"`, six buttons), `Unk_ov003_0210065c`, `.data` `0x02121d48`..`0x02121e6c` | done (`src/overlay3/main_menu.cpp`) |
+| `0x02100674`..`0x02100824` | shop menu, vtable `0x02121e6c` | done (`src/overlay3/shop_menu.cpp`) |
+| `0x02100824`..`0x02100a00` | editor menu, vtable `0x02121f80` | done (`src/overlay3/editor_menu.cpp`) |
+| `0x02100a00`..`0x02100c3c` | profile menu, vtable `0x021220a0` | done (`src/overlay3/profile_menu.cpp`) |
+| `0x02100c3c`..`0x021013f8` | environment menu: base `Unk_ov003_021221d8` and `Unk_ov003_02100c9c`/`cc4`/`cec`/`d14`, `.data` `0x021221d8`..`0x02122688`, `__sinit` `0x02121900`, `.bss` `0x02126de0` | done (`src/overlay3/environment_select.cpp`) |
+| `0x021013f8`..`0x021037c0` | records screens: base `Unk_ov003_02103314` (vtable `0x0212270c`) and `Unk_ov003_021019ec`/`02101990`/`02101978` (vtables `0x02122688`, `0x02122814`, `0x02122790`), `.data` `0x02122688`..`0x02122c64`, `__sinit` `0x02121918`, `.ctor` `0x02121c18`, `.bss` `0x02126de8`..`0x02126e00` | done (`src/overlay3/records_screens.cpp`) |
+| `0x021037c0`..`0x02103f74` | game mode difficulty menu: base `Unk_ov003_02122c64` and `Unk_ov003_02103864`/`0210383c`/`02103814`, `.data` `0x02122c64`..`0x021230d4`, `__sinit` `0x02121958`, `.bss` `0x02126e00` (`0x0210367c`..`0x021037c0` belong to the records object) | done (`src/overlay3/difficulty_menu.cpp`) |
+| `0x02103f74`..`0x0210435c` | solo menu `Unk_ov003_02104344`, `.data` `0x021230d4`..`0x0212324c` | done (`src/overlay3/solo_menu.cpp`) |
+| `0x0210435c`..`0x02104afc` | language select `Unk_ov003_02104ae0`, `.data` `0x0212324c`..`0x02123394`, `__sinit` `0x02121970`, DTCM `0x027e0bbc`..`0x027e0bfc` | done (`src/overlay3/language_select.cpp`) |
+| `0x02104afc`..`0x02104d2c` | multiplayer menu, vtable `0x02123394`, `Unk_ov003_02104d14` | done (`src/overlay3/multiplayer_menu.cpp`) |
+| `0x02104d2c`..`0x02104fa8` | network error screen `Unk_ov003_02104f90`, `.data` `0x021234c0`..`0x02123588` | done (`src/overlay3/network_error.cpp`) |
+| `0x02104fa8`..`0x02105194` | single card play menu (create/join game) `Unk_ov003_02105170`, all ARM, `.data` `0x02123588`..`0x02123690` | done (`src/overlay3/single_card_play.cpp`) |
+| `0x02105194`..`0x02106f30` | the multiplayer records screen `Unk_ov003_02106e70` (index `0x4b`; vf8 `0x02105f9c` sets the opponents' count to 0, so only `"NoMPRec"` shows), ARM D1/D0/vf10/vf11 first, the vector's `~__vec_deleter` `0x02106eec` last (not the send track's), `.data` `0x02123690`..`0x021237b0`, no `.bss`/`.init` (`0x02121b18` is not its) | done (`src/overlay3/multiplayer_records.cpp`) |
+| `0x02106f30`..`0x0210844c` | send track, receiving side `Unk_ov003_021083cc` (not from `0x02106eec`: that ARM template copy is `0x02105194`..`0x02106eec`'s), `.data` `0x021237b0`..`0x021238a0`, `.bss` `0x02126e08` | done (`src/overlay3/send_track_recv.cpp`) |
+| `0x0210844c`..`0x02109098` | send track, sending side `Unk_ov003_02109074`, `.data` `0x021238a0`..`0x02123984`, `.bss` `0x02126e0c` (the share host menu's record) | done (`src/overlay3/send_track_send.cpp`) |
+| `0x021097d4`..`0x02109ad4` | options menu, vtable `0x02123b50`, `Unk_ov003_02109ab4` | done but vf3 `0x02109a40` (split: `src/overlay3/options_menu.cpp`, `src/unk_ov003_02109ab4.cpp`; draft 1 row off) |
+| `0x02109ad4`..`0x0210a0f0` | control options menu `Unk_ov003_0210a0b8` (hand, rumble), `.rodata` `0x0212180c`..`0x02121814`, `.data` `0x02123cc4`..`0x02123dc4` | done (`src/overlay3/control_options.cpp`) |
+| `0x0210a0f0`..`0x0210a828` | display options menu `Unk_ov003_0210a800` (cameras, opponents' names), `.rodata` `0x02121814`..`0x02121824`, `.data` `0x02123dc4`..`0x02123ef8` | done (`src/overlay3/display_options.cpp`) |
+| `0x0210a828`..`0x0210abf0` | sound menu `Unk_ov003_0210abd0` (sound mode), `.rodata` `0x02121824`..`0x02121838`, `.data` `0x02123ef8`..`0x02123fd8` | done (`src/overlay3/sound_menu.cpp`) |
+| `0x0210abf0`..`0x0210afb4` | credits `Unk_ov003_0210af94` (scrolling texts from `"config/credits"`), on the base `Unk_ov003_0210c048` (`src/overlay3/scrolling_text_base.h`), `.data` `0x02123fd8`..`0x02124100` | done (`src/overlay3/credits.cpp`) |
+| `0x0210afb4`..`0x0210c0b0` | the credits' base class `Unk_ov003_0210c048` (scrolling texts; its last function `0x0210c084` is a template copy), `.data` `0x02124100`..`0x02124170` | done (`src/overlay3/credits_base.cpp`) |
+| `0x0210c0b0`..`0x0210c258` | share host menu (tracks to send) `Unk_ov003_0210c230`, `.data` `0x02124170`..`0x02124248` (`0x0210c084` is the object before's) | done (`src/overlay3/share_host_menu.cpp`) |
+| `0x0210c258`..`0x0210c44c` | data share confirmation `Unk_ov003_0210c434` (`src/overlay3/data_share_confirm.h`), `.rodata` `0x02121838`..`0x0212189c`, `.data` `0x02124248`..`0x02124348` | done (`src/overlay3/data_share_confirm.cpp`) |
+| `0x0210c44c`..`0x0210c654` | share menu (send/receive) `Unk_ov003_0210c63c`, `.data` `0x02124348`..`0x0212444c` | done (`src/overlay3/share_menu.cpp`) |
+| `0x0210c654`..`0x0210c80c` | statistics (results) menu, vtable `0x0212444c`, `Unk_ov003_0210c7f4` | done (`src/overlay3/statistics_menu.cpp`) |
+| `0x0210c80c`..`0x0210de84` | the statistics pages: base `Unk_ov003_0210dd30` and `Unk_ov003_0210c894`/`0210c874`/`0210c854`/`0210c834` (indexes `0x89`..`0x8c`; with the `0x40` pairs and the eight ARM vf15/vf16 copies up to `0x0210de84`, so the survey's cuts at `0x0210dd84`, `0x0210ddc4`, `0x0210de04`, `0x0210de44` are one object), `.init` `0x02121a54`..`0x02121a6c`, `.ctor` `0x02121c28`..`0x02121c2c`, `.data` `0x02124598`..`0x02124984`, `.bss` `0x02126e38`..`0x02126e40` | done (`src/overlay3/statistics_pages.cpp`) |
+| `0x0210de84`..`0x0210e5d0` | the car viewer `Unk_ov003_0210e594`, the vehicle select's base (loads `"cars/%s/%d/lod%d"` into an elVisual3d; vf7/vf8 ARM copies first), `.data` `0x02124984`..`0x021249f8` (the vtable, the strings and the `basic_string` error strings of the inline `std::string` functions), no `.bss`/`.init` | done (`src/overlay3/car_viewer.cpp`) |
+| `0x0210e5d0`..`0x0210f570` | the vehicle select `Unk_ov003_0210f504` (on the car viewer, whose class is now `src/overlay3/car_viewer.h`), `.init` `0x02121a6c`..`0x02121abc`, `.ctor` `0x02121c2c`..`0x02121c30`, `.data` `0x021249f8`..`0x02124ac0`, `.bss` `0x02126e40`..`0x02126e60` | done (`src/overlay3/vehicle_select.cpp`) |
+| `0x0210f570`..`0x02111904` | the list screens' base `Unk_ov003_0211113c` (the twin of the second half of the main module's `Unk_020bb914`, with its vector template copies; the survey's cut at `0x021111b4` is wrong), `.init` `0x02121abc`..`0x02121aec`, `.ctor` `0x02121c30`..`0x02121c34`, `.data` `0x02124ac0`..`0x02124b64`, `.bss` `0x02126e60`..`0x02126e70` | done (`src/overlay3/list_screen_base.cpp`) |
 | `0x02115570`..`0x02115fec` | the backgrounds' cross-fader `Unk_027e0bfc` (`data_027e0bfc`), ARM, `.data` `0x02124dd8`..`0x02124de8` (vtable) | draft: 8/11 match, `0x02115570`/`0x02115794` one row, `0x02115b94` registers (`docs/drafts/unk_ov003_02115570.cpp.txt`) |
-| `0x02115fec`..`0x02117010` | the network game's setup (named the hot seat's at first; the hot seat's is `0x0211a4b4`) `Unk_ov003_02116fe4` (index `0x37`: mode, time limit/points, environment, difficulty, order), `.rodata` `0x021218bc`..`0x021218d0`, `.data` `0x02124de8`..`0x0212514c` | done (`src/unk_ov003_02115fec.cpp`) |
-| `0x02117010`..`0x02117794` | the hot seat's player count and names `Unk_ov003_02117748` (index `0x3a`), `.rodata` `0x021218d0`..`0x021218d4`, `.data` `0x0212514c`..`0x02125284` | done (`src/unk_ov003_02117010.cpp`) |
-| `0x02117794`..`0x02117e0c` | the delete data screen `Unk_ov003_02117dd8` (index `0xd`: asks twice, deletes a profile, the custom tracks or all; `func_ov003_021177f4` sets what), `.data` `0x02125284`..`0x021253fc` | done (`src/unk_ov003_02117794.cpp`) |
-| `0x02111904`..`0x02112aa8` | the screens' base `Unk_ov003_02112a20` (the twin of the first half of the main module's `Unk_020bb914`; the survey's cut at `0x021111b4` is wrong: `0x0210f570`..`0x02111904` is `Unk_ov003_0211113c` with its vector template copies), ARM vf7 copy first, `.rodata` `0x0212189c`..`0x021218bc`, `.init` `0x02121aec`..`0x02121b18`, `.ctor` `0x02121c34`..`0x02121c38`, `.data` `0x02124b64`..`0x02124c28`, `.bss` `0x02126e70`..`0x02126e80` | done (`src/unk_ov003_02111904.cpp`) |
-| `0x02112aa8`..`0x02112d68` | the race starter `Unk_ov003_02112d48` (screen `0x5b`: vf3 starts the race the menu state `data_027e0c00` describes), ARM D1/vf4/D0 copies first, `.data` `0x02124c28`..`0x02124c4c` (the vtable only) | done (`src/unk_ov003_02112aa8.cpp`) |
-| `0x02117e0c`..`0x02117fd0` | delete data menu, vtable `0x021253fc`, `Unk_ov003_02117fb8` | done (`src/unk_ov003_02117e0c.cpp`) |
-| `0x02117fd0`..`0x02118458` | the shop lists' base class `Unk_ov003_02118444` (vf28 adds a thing to buy), `.data` `0x02125508`..`0x02125634` | done (`src/unk_ov003_02117fd0.cpp`) |
-| `0x02118458`..`0x021189d4` | the shop's block lists `Unk_ov003_021189b4`/`021187ec`/`02118624` (indices `0x7e`..`0x80`, on the main module's `Unk_020d0734`; one object, not the three pieces of the table above), `.data` `0x02125634`..`0x021257e4` | done (`src/unk_ov003_02118458.cpp`) |
-| `0x021189d4`..`0x02119020` | the shop's skin lists `Unk_ov003_02119000`/`02118df8`/`02118bf0` (indices `0x81`..`0x83`, on `Unk_ov003_0211e1b0`; one object, with the copies of the base's vf10/vf11 that the link keeps), `.data` `0x021257e4`..`0x02125988` | done (`src/unk_ov003_021189d4.cpp`) |
-| `0x02119020`..`0x02119374` | the shop's track lists `Unk_ov003_0211935c`/`0211924c`/`0211913c` (indices `0x84`..`0x86`, on `Unk_ov003_02118444`; one object), `.data` `0x02125988`..`0x02125b38` | done (`src/unk_ov003_02119020.cpp`) |
-| `0x02119374`..`0x021196dc` | the shop's environment menu: base `Unk_ov003_02125b38` and `Unk_ov003_02119414`/`021193f4`/`021193d4` (with the `0x40` pairs and the nine ARM vf27..vf29 copies up to `0x021196dc`), `.data` `0x02125b38`..`0x02125e04` | done (`src/unk_ov003_02119374.cpp`) |
-| `0x021196dc`..`0x02119e44` | the shop's purchase confirmation `Unk_ov003_02119e20` (index `0x79`, all ARM), `.data` `0x02125e04`..`0x02125f50` | done (`src/unk_ov003_021196dc.cpp`) |
-| `0x02119e44`..`0x0211a4b4` | the shop's not enough coins screen `Unk_ov003_0211a490` (index `0x7a`, all ARM), `.data` `0x02125f50`..`0x02126040` | done (`src/unk_ov003_02119e44.cpp`) |
-| `0x0211a4b4`..`0x0211b4c4` | the hot seat's game setup `Unk_ov003_0211b498` (index `0x39`: tries or time attack, limit, environment, difficulty, order; key 1000 to the player count `0x3a`), `.rodata` `0x021218d4`..`0x021218e8`, `.data` `0x02126040`..`0x021263f8` (so `0x02115fec`, index `0x37`, is the network game's setup) | done (`src/unk_ov003_0211a4b4.cpp`) |
-| `0x0211b4c4`..`0x0211bb2c` | the message screen `Unk_ov003_0211badc` (index `0x96`) and the fourteen C setters other screens fill it with, `.init` `0x02121b2c`..`0x02121b44`, `.ctor` `0x02121c3c`..`0x02121c40`, `.data` `0x021263f8`..`0x02126464`, `.bss` `0x02126e88`..`0x02126e90` | done (`src/unk_ov003_0211b4c4.cpp`) |
-| `0x0211bb2c`..`0x0211bc88` | `Unk_ov003_0211bc68` (derived from `Unk_02042750`: applies a language change, then `0x90`), `.data` `0x02126464`..`0x02126488` | done (`src/unk_ov003_0211bb2c.cpp`) |
-| `0x0211bc88`..`0x0211bd7c` | the menu state `Unk_027e0c00` (`data_027e0c00`): its accessors and constructor, ARM, no data | done (`src/unk_ov003_0211bc88.cpp`) |
-| `0x0211bd7c`..`0x0211bf74` | time of day menu `Unk_ov003_0211bf5c`, `.data` `0x02126488`..`0x021265a8` | done (`src/unk_ov003_0211bd7c.cpp`) |
-| `0x0211bf74`..`0x0211c938` | the splash screens `Unk_ov003_0211c330` (a `std::vector` of records filled by region; the vector's MSL copies `0x0211c68c`..`0x0211c938` follow the constructor), `.data` `0x021265a8`..`0x021266bc` (vtable, "Memory allocation failure", the string pool to "vector length error") | done (`src/unk_ov003_0211bf74.cpp`) |
-| `0x0211c938`..`0x0211d3f4` | the name entry `Unk_ov003_0211d388` (index 8, the twin of the editor's `src/unk_020caeec.cpp`; the cheat names; the three C accessors `0x0211cbc8`/`cbe4`/`cbfc`), `.init` `0x02121b44`..`0x02121b5c`, `.ctor` `0x02121c40`..`0x02121c44`, `.data` `0x021266bc`..`0x021268a4`, `.bss` `0x02126e90`..`0x02126e98` | done (`src/unk_ov003_0211c938.cpp`) |
-| `0x0211d3f4`..`0x0211e1fc` | the shop's skin lists' class `Unk_ov003_0211e1b0` (`src/unk_ov003_0211e1b0.h`; the lists `0x81`..`0x83` derive from it; the twin of the main module's `Unk_020d0734`), ARM D1/D0 first, `.rodata` `0x021218e8`..`0x02121900`, `.data` `0x021268a4`..`0x021269f8` | done (`src/unk_ov003_0211d3f4.cpp`) |
-| `0x0211e1fc`..`0x0211e68c` | the profile menu `Unk_ov003_0211e66c` (index `0x91`), ARM D1/vf10/vf11/D0 first, `.init` `0x02121b5c`, `.ctor` `0x02121c44`, `.data` `0x021269f8`..`0x02126b0c`, `.bss` `0x02126e98`..`0x02126ea0` | done (`src/unk_ov003_0211e1fc.cpp`) |
-| `0x0211e68c`..`0x0211ec74` | the profile select `Unk_ov003_0211ec54` (index `0x90`), ARM D1/vf10/vf11/D0 first, `.data` `0x02126b0c`..`0x02126c74` | done (`src/unk_ov003_0211e68c.cpp`) |
-| `0x0211ec74`..`0x021217ec` | the saved tracks' list `Unk_ov003_0211fbb0` (base of the load challenge screen and the share host menu; the twin of `Unk_020c846c`), with its `std::sort` copies `0x0211fc08`..`0x021217ec` (not a separate object), `.init` `0x02121b74`, `.ctor` `0x02121c48`, `.data` `0x02126c74`..`0x02126de0`, `.bss` `0x02126ea0`..`0x02126f00` | done (`src/unk_ov003_0211ec74.cpp`) |
+| `0x02115fec`..`0x02117010` | the network game's setup (named the hot seat's at first; the hot seat's is `0x0211a4b4`) `Unk_ov003_02116fe4` (index `0x37`: mode, time limit/points, environment, difficulty, order), `.rodata` `0x021218bc`..`0x021218d0`, `.data` `0x02124de8`..`0x0212514c` | done (`src/overlay3/hotseat_game_setup.cpp`) |
+| `0x02117010`..`0x02117794` | the hot seat's player count and names `Unk_ov003_02117748` (index `0x3a`), `.rodata` `0x021218d0`..`0x021218d4`, `.data` `0x0212514c`..`0x02125284` | done (`src/overlay3/hotseat_player_count.cpp`) |
+| `0x02117794`..`0x02117e0c` | the delete data screen `Unk_ov003_02117dd8` (index `0xd`: asks twice, deletes a profile, the custom tracks or all; `func_ov003_021177f4` sets what), `.data` `0x02125284`..`0x021253fc` | done (`src/overlay3/delete_data_screen.cpp`) |
+| `0x02111904`..`0x02112aa8` | the screens' base `Unk_ov003_02112a20` (the twin of the first half of the main module's `Unk_020bb914`; the survey's cut at `0x021111b4` is wrong: `0x0210f570`..`0x02111904` is `Unk_ov003_0211113c` with its vector template copies), ARM vf7 copy first, `.rodata` `0x0212189c`..`0x021218bc`, `.init` `0x02121aec`..`0x02121b18`, `.ctor` `0x02121c34`..`0x02121c38`, `.data` `0x02124b64`..`0x02124c28`, `.bss` `0x02126e70`..`0x02126e80` | done (`src/overlay3/front_end_screen.cpp`) |
+| `0x02112aa8`..`0x02112d68` | the race starter `Unk_ov003_02112d48` (screen `0x5b`: vf3 starts the race the menu state `data_027e0c00` describes), ARM D1/vf4/D0 copies first, `.data` `0x02124c28`..`0x02124c4c` (the vtable only) | done (`src/overlay3/race_starter.cpp`) |
+| `0x02117e0c`..`0x02117fd0` | delete data menu, vtable `0x021253fc`, `Unk_ov003_02117fb8` | done (`src/overlay3/delete_data_menu.cpp`) |
+| `0x02117fd0`..`0x02118458` | the shop lists' base class `Unk_ov003_02118444` (vf28 adds a thing to buy), `.data` `0x02125508`..`0x02125634` | done (`src/overlay3/shop_lists_base.cpp`) |
+| `0x02118458`..`0x021189d4` | the shop's block lists `Unk_ov003_021189b4`/`021187ec`/`02118624` (indices `0x7e`..`0x80`, on the main module's `Unk_020d0734`; one object, not the three pieces of the table above), `.data` `0x02125634`..`0x021257e4` | done (`src/overlay3/shop_block_lists.cpp`) |
+| `0x021189d4`..`0x02119020` | the shop's skin lists `Unk_ov003_02119000`/`02118df8`/`02118bf0` (indices `0x81`..`0x83`, on `Unk_ov003_0211e1b0`; one object, with the copies of the base's vf10/vf11 that the link keeps), `.data` `0x021257e4`..`0x02125988` | done (`src/overlay3/shop_skin_lists.cpp`) |
+| `0x02119020`..`0x02119374` | the shop's track lists `Unk_ov003_0211935c`/`0211924c`/`0211913c` (indices `0x84`..`0x86`, on `Unk_ov003_02118444`; one object), `.data` `0x02125988`..`0x02125b38` | done (`src/overlay3/shop_track_lists.cpp`) |
+| `0x02119374`..`0x021196dc` | the shop's environment menu: base `Unk_ov003_02125b38` and `Unk_ov003_02119414`/`021193f4`/`021193d4` (with the `0x40` pairs and the nine ARM vf27..vf29 copies up to `0x021196dc`), `.data` `0x02125b38`..`0x02125e04` | done (`src/overlay3/shop_environment_menu.cpp`) |
+| `0x021196dc`..`0x02119e44` | the shop's purchase confirmation `Unk_ov003_02119e20` (index `0x79`, all ARM), `.data` `0x02125e04`..`0x02125f50` | done (`src/overlay3/shop_purchase_confirm.cpp`) |
+| `0x02119e44`..`0x0211a4b4` | the shop's not enough coins screen `Unk_ov003_0211a490` (index `0x7a`, all ARM), `.data` `0x02125f50`..`0x02126040` | done (`src/overlay3/shop_insufficient_funds.cpp`) |
+| `0x0211a4b4`..`0x0211b4c4` | the hot seat's game setup `Unk_ov003_0211b498` (index `0x39`: tries or time attack, limit, environment, difficulty, order; key 1000 to the player count `0x3a`), `.rodata` `0x021218d4`..`0x021218e8`, `.data` `0x02126040`..`0x021263f8` (so `0x02115fec`, index `0x37`, is the network game's setup) | done (`src/overlay3/hotseat_game_setup_2.cpp`) |
+| `0x0211b4c4`..`0x0211bb2c` | the message screen `Unk_ov003_0211badc` (index `0x96`) and the fourteen C setters other screens fill it with, `.init` `0x02121b2c`..`0x02121b44`, `.ctor` `0x02121c3c`..`0x02121c40`, `.data` `0x021263f8`..`0x02126464`, `.bss` `0x02126e88`..`0x02126e90` | done (`src/overlay3/message_screen.cpp`) |
+| `0x0211bb2c`..`0x0211bc88` | `Unk_ov003_0211bc68` (derived from `Unk_02042750`: applies a language change, then `0x90`), `.data` `0x02126464`..`0x02126488` | done (`src/overlay3/language_change_handler.cpp`) |
+| `0x0211bc88`..`0x0211bd7c` | the menu state `Unk_027e0c00` (`data_027e0c00`): its accessors and constructor, ARM, no data | done (`src/overlay3/menu_state.cpp`) |
+| `0x0211bd7c`..`0x0211bf74` | time of day menu `Unk_ov003_0211bf5c`, `.data` `0x02126488`..`0x021265a8` | done (`src/overlay3/time_of_day_menu.cpp`) |
+| `0x0211bf74`..`0x0211c938` | the splash screens `Unk_ov003_0211c330` (a `std::vector` of records filled by region; the vector's MSL copies `0x0211c68c`..`0x0211c938` follow the constructor), `.data` `0x021265a8`..`0x021266bc` (vtable, "Memory allocation failure", the string pool to "vector length error") | done (`src/overlay3/splash_screens.cpp`) |
+| `0x0211c938`..`0x0211d3f4` | the name entry `Unk_ov003_0211d388` (index 8, the twin of the editor's `src/menus/file_name_entry_screen.cpp`; the cheat names; the three C accessors `0x0211cbc8`/`cbe4`/`cbfc`), `.init` `0x02121b44`..`0x02121b5c`, `.ctor` `0x02121c40`..`0x02121c44`, `.data` `0x021266bc`..`0x021268a4`, `.bss` `0x02126e90`..`0x02126e98` | done (`src/overlay3/name_entry.cpp`) |
+| `0x0211d3f4`..`0x0211e1fc` | the shop's skin lists' class `Unk_ov003_0211e1b0` (`src/overlay3/shop_skin_viewer.h`; the lists `0x81`..`0x83` derive from it; the twin of the main module's `Unk_020d0734`), ARM D1/D0 first, `.rodata` `0x021218e8`..`0x02121900`, `.data` `0x021268a4`..`0x021269f8` | done (`src/overlay3/shop_skin_viewer.cpp`) |
+| `0x0211e1fc`..`0x0211e68c` | the profile menu `Unk_ov003_0211e66c` (index `0x91`), ARM D1/vf10/vf11/D0 first, `.init` `0x02121b5c`, `.ctor` `0x02121c44`, `.data` `0x021269f8`..`0x02126b0c`, `.bss` `0x02126e98`..`0x02126ea0` | done (`src/overlay3/profile_management.cpp`) |
+| `0x0211e68c`..`0x0211ec74` | the profile select `Unk_ov003_0211ec54` (index `0x90`), ARM D1/vf10/vf11/D0 first, `.data` `0x02126b0c`..`0x02126c74` | done (`src/overlay3/profile_select.cpp`) |
+| `0x0211ec74`..`0x021217ec` | the saved tracks' list `Unk_ov003_0211fbb0` (base of the load challenge screen and the share host menu; the twin of `Unk_020c846c`), with its `std::sort` copies `0x0211fc08`..`0x021217ec` (not a separate object), `.init` `0x02121b74`, `.ctor` `0x02121c48`, `.data` `0x02126c74`..`0x02126de0`, `.bss` `0x02126ea0`..`0x02126f00` | done (`src/overlay3/saved_tracks_list.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
 `0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02112d68`..`0x02115570`
@@ -327,7 +327,7 @@ copies of the object before it, `0x0211ec74`: done with it.)
 ### What the main menu `0x021004ac` needs
 
 Done (2026-12-10): `vf25` takes `(Unk_ov003_0211113c_Items*, Unk_ov003_0211113c_25*)` and the item is `Unk_020d1c4c`
-in `src/unk_020d1c4c.h` (`docs/2026-12-10_object_ov003_021004ac_notes.md`). What was found before:
+in `src/menus/front_end_menu_item.h` (`docs/2026-12-10_object_ov003_021004ac_notes.md`). What was found before:
 
 Its slots: D1 `0x02100648`, D0 `0x0210062c` (Thumb: the destructor is not inline), vf3 `0x02100624`, vf5
 `0x02100608`, vf7 `0x02100600`, vf10/vf11 ARM inline (`"FrontEnd/Screen/ConceptTopBG"`,
@@ -336,11 +336,11 @@ switch calling `func_ov003_0211bd38(data_027e0c00, i + 1)` for 0..5), vf25 `0x02
 `func_ov003_021111e0(&item, "SoloButton", 0x5c, 0, 0, 0, 0)` and pushed with `func_020d1bdc`, then
 `p->unk_10 = 6`, `unk_18`, `unk_1C`). Two things block it:
 
-- `src/unk_ov003_0211fbb0.h` declares `Unk_ov003_0211113c::vf25()` without arguments; it takes the item vector
+- `src/overlay3/front_end_menu_item.h` declares `Unk_ov003_0211113c::vf25()` without arguments; it takes the item vector
   and a layout record, as `Unk_020bb914::vf15` does in overlay 2. Changing it renames
   `_ZN18Unk_ov003_0211fbb04vf25Ev` and `_ZN18Unk_ov003_021184444vf25Ev` in overlay 3's `symbols.txt`, which main
   units' vtables refer to.
-- `func_020d1bdc` is `std::vector<Unk_020d1c4c>::push_back` (`src/unk_020d1bdc.cpp`), the vector the item
+- `func_020d1bdc` is `std::vector<Unk_020d1c4c>::push_back` (`src/menus/front_end_menu_item_vector_copies.cpp`), the vector the item
   (`Unk_ov003_0211fbb0_Item`, `0x3c` bytes) goes in; the two types are probably one and need joining in a header.
 
 ## Notes

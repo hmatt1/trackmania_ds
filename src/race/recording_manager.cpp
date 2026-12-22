@@ -1,7 +1,7 @@
 // 0x0209d598..0x0209e1e4 (.text), 0x020e1c40..0x020e1c74 (.data), 0x020ffc60 (.bss): one translation unit, ARM.
 //
-// RecordingManager (recordingManager; src/unk_02091efc.cpp creates it): keeps counted pointers to objects of the class
-// CarRecording (src/unk_0209f3d8.h, 0xbc bytes, src/unk_0209e1e4.cpp): a vector of them (recordings), the current one
+// RecordingManager (recordingManager; src/core/in_game_mode.cpp creates it): keeps counted pointers to objects of the class
+// CarRecording (src/race/car_recording.h, 0xbc bytes, src/race/car_recording.cpp): a vector of them (recordings), the current one
 // (currentRecording) and the one before (lastRecording), and a buffer of recordingBufferSize bytes (sharedBuffer). The vector's template code
 // comes after the constructor. The functions come in the reverse of their order here. Names are placeholders
 // except where the code shows what a thing is.
@@ -48,7 +48,7 @@ struct RecordingManager {
 };
 
 extern "C" {
-// EVIDENCE: the one RecordingManager (src/unk_02091efc.cpp news it before the race). Was data_020ffc60.
+// EVIDENCE: the one RecordingManager (src/core/in_game_mode.cpp news it before the race). Was data_020ffc60.
 RecordingManager* recordingManager;
 }
 
@@ -112,7 +112,7 @@ void RecordingManager::startRecording() {
     currentRecording.ptr->resume();
 }
 
-// EVIDENCE: once a frame (src/unk_01fffa74.cpp): the current recording's stepFrame while the local player's started
+// EVIDENCE: once a frame (src/race/update_race.cpp): the current recording's stepFrame while the local player's started
 //   is set. Was func_0209d5a0.
 void RecordingManager::stepRecording() {
     PlayerView* localPlayer = playerManagerGetLocalPlayer(playerManager);

@@ -1,4 +1,4 @@
-// Application (application): the singleton src/unk_0203df5c.cpp has the functions of, with its base and the
+// Application (application): the singleton src/core/application.cpp has the functions of, with its base and the
 // classes of its members. The inline functions here (and the template copies the classes need) are ARM code in the
 // ROM: the classes are read in ARM mode.
 #ifndef UNK_0203DF5C_H
@@ -13,14 +13,14 @@
 #include "name_table.h"
 #include "random_generators.h"
 
-struct Visual;  // src/unk_020578d4.h
+struct Visual;  // src/graphics/visual.h
 
 #include <nitro/code32.h>
 
 // A camera: the ITCM code (GraphicsManager::setupCamera) makes the projection from aspect..farClip, fovSin/fovCos
 // (NNS_G3dGlbPerspectiveW's aspect, near, far, sine and cosine of the field of view) and the view from matrix (rows 1
 // and 3 are the up vector and the position, row 2 + row 3 the target), and writes sidePlaneNormals from fov and a layer's slope.
-// EVIDENCE: the projection's parameters and the view matrix, as above (src/unk_02046e5c.cpp setupCamera, 0x01ff8484); the
+// EVIDENCE: the projection's parameters and the view matrix, as above (src/graphics/graphics_manager.cpp setupCamera, 0x01ff8484); the
 //   layers hold one each (Layer::camera). Was Unk_020538ec.
 struct Camera : virtual RefCounted {
     fx32 aspect;    // EVIDENCE: NNS_G3dGlbPerspectiveW's aspect; 0x1555 (4/3) by default. Was unk_04.
@@ -36,14 +36,14 @@ struct Camera : virtual RefCounted {
     fx32 fovCos;     // EVIDENCE: the cosine of fov / 2, its fovyCos. Was unk_60.
     Camera();
     // EVIDENCE: sets fov and its half angle's sine and cosine; the camera managers pass their blended FOV
-    //   (src/unk_ov002_0211d9b0.cpp). Was func_0205383c.
+    //   (src/overlay2/ov002_car_audio.cpp). Was func_0205383c.
     void setFov(s32 fov_);
 };
 
 // A layer of things to draw: elements (layerGetVisuals, layerGetVisualCount: their array and count; sortVisuals sorts them
 // by their unk_08), with its camera and viewport (viewportX1..viewportY2; the ITCM frame code puts them in
-// NNS_G3dGlb.prmViewPort). Every layer is in layerList's list. src/unk_020578f0.cpp has its functions.
-// EVIDENCE: the frame code draws each layer's elements with its camera and viewport, as above (src/unk_02046e5c.cpp
+// NNS_G3dGlb.prmViewPort). Every layer is in layerList's list. src/graphics/layer.cpp has its functions.
+// EVIDENCE: the frame code draws each layer's elements with its camera and viewport, as above (src/graphics/graphics_manager.cpp
 //   GraphicsManager::drawFrame). Was Unk_02057d90.
 struct Layer : virtual RefCounted {
     // EVIDENCE: the things drawn (addVisual adds). Was unk_04.
@@ -61,7 +61,7 @@ struct Layer : virtual RefCounted {
     void sortVisuals();
     void removeVisual(Visual* visual);
     void addVisual(Visual* visual);
-    void sortVisualsStep();  // ITCM, src/unk_020578f0.cpp
+    void sortVisualsStep();  // ITCM, src/graphics/layer.cpp
     void setCamera(Camera* camera_) { camera = camera_; }  // EVIDENCE: sets camera. Was setUnk28.
 };
 
@@ -87,7 +87,7 @@ struct ApplicationBase {
 
 #include <nitro/codereset.h>
 
-// EVIDENCE: the program's root object: NitroMain (src/unk_02003000.cpp) creates it last of the singletons, calls its
+// EVIDENCE: the program's root object: NitroMain (src/core/nitro_main.cpp) creates it last of the singletons, calls its
 //   start once (loads overlays 1 and 3, reserves the tag tables, creates the game's singletons, reads the region from
 //   "raw:sku.bin", sets the first state) and its runFrames once a frame with the frames elapsed (runs stateMachine's
 //   current state that often). Was Unk_020f35e0.
@@ -96,16 +96,16 @@ struct Application : ApplicationBase {
     // EVIDENCE: getLayer(0); setLayers sets it (by default a new Layer with the shared Camera). Was unk_04.
     RefPtr<Layer> layer0;
     RefPtr<Layer> layer1;  // EVIDENCE: getLayer(1) (any index but 0); as layer0. Was unk_08.
-    // EVIDENCE: a Mersenne Twister (MersenneTwister, src/unk_0205d1ac.h), seeded with twisterSeed by seedRandom. Was unk_0C.
+    // EVIDENCE: a Mersenne Twister (MersenneTwister, src/core/random_generators.h), seeded with twisterSeed by seedRandom. Was unk_0C.
     MersenneTwister twister;
     // EVIDENCE: the small random generator (SmallRandom) seeded with randomSeed by seedRandom; the game's random
-    //   choices read it (SmallRandom::next: src/unk_02093890.cpp, overlays 2 and 3). Was unk_20.
+    //   choices read it (SmallRandom::next: src/race/race_setup.cpp, overlays 2 and 3). Was unk_20.
     SmallRandom random;
     // EVIDENCE: runFrames counts the calls that would run more than one update; past 25 it is set to -1 and every
     //   call runs one update from then on. Was unk_24.
     s32 slowFrames;
     // EVIDENCE: runFrames adds 1 per state update; raceTrackResetToStart sets it to 0 (after seedRandom) and
-    //   src/unk_02093890.cpp seeds a Mersenne Twister with it. Was unk_28.
+    //   src/race/race_setup.cpp seeds a Mersenne Twister with it. Was unk_28.
     u32 updateCount;
     u32 lastFrames;  // EVIDENCE: runFrames keeps its frames argument here (the next call tests it for 1). Was unk_2C.
     u8 loadingScreenShown;  // EVIDENCE: showLoadingScreen(TRUE) sets it (and returns early while it is set), FALSE clears it. Was unk_30.

@@ -1,8 +1,8 @@
 // FxVec3, the game's vector: a VecFx32 with the vector operations. Its copy constructor's copy (0x02056f54, Thumb)
-// and the other copies from 0x02056e48 are src/unk_020567e0.cpp's; every unit that uses the class includes this.
+// and the other copies from 0x02056e48 are src/collision/matrix_math.cpp's; every unit that uses the class includes this.
 // The larger members (operator=, normalize, cross, orthogonalize) are only declared here: their inline definitions
-// are in src/unk_020567e0_impl.h, which a unit includes where its copies of them are compiled (ARM after
-// nitro/code32.h, Thumb before), as src/unk_020a58ac.h does inside its code32.h block.
+// are in src/collision/fx_vec3_impl.h, which a unit includes where its copies of them are compiled (ARM after
+// nitro/code32.h, Thumb before), as src/car/car_physics.h does inside its code32.h block.
 #ifndef UNK_020567E0_H
 #define UNK_020567E0_H
 
@@ -19,19 +19,19 @@
 // The per-unit vector classes that were the same three fx32s and build the same with this one have been replaced by
 // it (2026-12-17: PvsVector, TrackEditorVec, LocalPlayerVec, RaceTrackVec, SpringCameraVec, WorldSoundPos,
 // ParticleVec, FineSmokeVec, PlayerCarVec, CollideVec, TrackPieceVec, TrackSceneVec, CollisionVec, LuaVec3); a unit
-// that assigns one includes src/unk_020567e0_impl.h for operator=. Where a VecFx32 stood for one through a
+// that assigns one includes src/collision/fx_vec3_impl.h for operator=. Where a VecFx32 stood for one through a
 // converting constructor, the unit reads it as an FxVec3 through a cast (this class has no conversion).
 // What the units' trials showed about the operators (2026-12-17):
-// - operator*(fx32) built by the constructor (arguments evaluated z, y, x) is the form src/unk_02098040.cpp,
-//   src/unk_020aacb0.cpp, src/unk_020abbc8.cpp, src/unk_020ac838.cpp and src/unk_ov002_0211f2e4.cpp need, so it is
-//   the member here; src/unk_ov002_021108dc.cpp's update needs a scale written field by field instead (see there)
-//   and src/unk_020a58ac.h a scalar-first template that stays a call. src/unk_02068b48.cpp scales a VecFx32 with the
+// - operator*(fx32) built by the constructor (arguments evaluated z, y, x) is the form src/race/spring_camera.cpp,
+//   src/race/chase1_camera.cpp, src/race/chase2_camera.cpp, src/race/pull_back_camera.cpp and src/overlay2/ov002_sound_source_handler.cpp need, so it is
+//   the member here; src/overlay2/ov002_player.cpp's update needs a scale written field by field instead (see there)
+//   and src/car/car_physics.h a scalar-first template that stays a call. src/graphics/debug_draw_render.cpp scales a VecFx32 with the
 //   free operator* below.
-// - a + b and a - b are free functions on VecFx32 below, built by the constructor (src/unk_02058474.cpp,
-//   src/unk_02068b48.cpp, src/unk_020aacb0.cpp, src/unk_020abbc8.cpp and others). Two units need them on FxVec3
-//   instead and have their own (src/unk_020986dc.cpp, src/unk_0209e1e4.cpp); with both forms here the first two
-//   change. Two units need members and keep their own classes: src/unk_0207acdc.cpp's GeometryVec (+) and
-//   src/unk_020774f0.cpp's PVec (+ and -); a member + here changes src/unk_020aacb0.cpp and src/unk_020abbc8.cpp.
+// - a + b and a - b are free functions on VecFx32 below, built by the constructor (src/resources/pvs_data.cpp,
+//   src/graphics/debug_draw_render.cpp, src/race/chase1_camera.cpp, src/race/chase2_camera.cpp and others). Two units need them on FxVec3
+//   instead and have their own (src/editor/track_editor.cpp, src/race/car_recording.cpp); with both forms here the first two
+//   change. Two units need members and keep their own classes: src/collision/collision_geometry.cpp's GeometryVec (+) and
+//   src/graphics/particle_context.cpp's PVec (+ and -); a member + here changes src/race/chase1_camera.cpp and src/race/chase2_camera.cpp.
 // REVISIT: whether the original's + and - were members or free functions, and on which type, is not known: no one
 // form builds every unit (above).
 struct FxVec3 : VecFx32 {

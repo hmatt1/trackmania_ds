@@ -1,7 +1,7 @@
 // 0x020a863c..0x020aa35c (.text), 0x020e20c0..0x020e2990 (.data), 0x020ffca8 (.bss): one translation unit, Thumb
 // except updateCars.
 //
-// VehicleConfig (vehicleConfig, created by src/unk_02091efc.cpp): the vehicles' settings. loadParams reads the
+// VehicleConfig (vehicleConfig, created by src/core/in_game_mode.cpp): the vehicles' settings. loadParams reads the
 // script "config/vehicles": its "carParams" table holds one table of numbers per vehicle (keyed by the vehicle's
 // name, kept only for the names raceSetup lists), its "surfaceParams" table one table per surface ("Tarmac",
 // "Grass", "Gravel", "Sand", "Rumble", "Dirt", "Wood"). The fields are named after the keys they are read from.
@@ -24,17 +24,17 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// src/unk_02093890.cpp's list (only what this file reads).
+// src/race/race_setup.cpp's list (only what this file reads).
 struct RaceSetupPlayer {
-    s32 kind;  // See src/unk_02093890.cpp. Was unk_00.
-    s32 environment;  // See src/unk_02093890.cpp. Was unk_04.
-    s32 carModel;  // See src/unk_02093890.cpp. Was unk_08.
-    s32 ghostIndex;  // See src/unk_02093890.cpp. Was unk_0C.
+    s32 kind;  // See src/race/race_setup.cpp. Was unk_00.
+    s32 environment;  // See src/race/race_setup.cpp. Was unk_04.
+    s32 carModel;  // See src/race/race_setup.cpp. Was unk_08.
+    s32 ghostIndex;  // See src/race/race_setup.cpp. Was unk_0C.
 };
 
 struct RaceSetup {
     u8 unk_00[4];
-    std::vector<RaceSetupPlayer> players;  // See src/unk_02093890.cpp. Was unk_04.
+    std::vector<RaceSetupPlayer> players;  // See src/race/race_setup.cpp. Was unk_04.
 };
 
 extern "C" {
@@ -42,11 +42,11 @@ extern RaceSetup* raceSetup;
 const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 }
 
-// src/unk_020a58ac.h's object (0x3fc bytes); only what this file uses (that header's FxVec3 differs from
+// src/car/car_physics.h's object (0x3fc bytes); only what this file uses (that header's FxVec3 differs from
 // this file's).
 struct CarPhysics {
     u8 unk_000[0x315];
-    u8 active;  // See src/unk_020a58ac.h. Was unk_315.
+    u8 active;  // See src/car/car_physics.h. Was unk_315.
     u8 unk_316[0x3fc - 0x316];
 
     CarPhysics(const VehicleNameId& id);
@@ -66,11 +66,11 @@ struct VehicleConfigEntry {
     u32 unk_00;
 };
 
-// SurfaceType (the indices of surfaceParams the surface names map to) is in src/unk_020ffca8_car.h.
+// SurfaceType (the indices of surfaceParams the surface names map to) is in src/car/car_params.h.
 
 // EVIDENCE: holds what the script "config/vehicles" gives (its "carParams" and "surfaceParams" tables, read by
 //   loadParams) and makes the per-vehicle objects (createCar). Singleton vehicleConfig, created by
-//   src/unk_02091efc.cpp. Was Unk_020ffca8.
+//   src/core/in_game_mode.cpp. Was Unk_020ffca8.
 struct VehicleConfig {
     std::map<VehicleNameId, int> carIndices;  // EVIDENCE: name -> index in carParams (loadParams). Was unk_04.
     std::vector<CarParams> carParams;        // EVIDENCE: one per "carParams" entry kept. Was unk_10.
@@ -97,7 +97,7 @@ struct VehicleConfig {
     BOOL getSurfaceParams(int surface, SurfaceParams* out);
 };
 
-// EVIDENCE: the one VehicleConfig (src/unk_02091efc.cpp news it once and deletes it); every caller of
+// EVIDENCE: the one VehicleConfig (src/core/in_game_mode.cpp news it once and deletes it); every caller of
 //   getCarParams/getWheels/createCar/updateCars goes through it. Was data_020ffca8.
 extern "C" {
 VehicleConfig* vehicleConfig;
@@ -300,8 +300,8 @@ const CarParams* VehicleConfig::getCarParams(const VehicleNameId& name) {
     return &defaultCarParams;
 }
 
-// EVIDENCE: news the per-vehicle object (src/unk_020a58ac.h) for an id, keeps it in cars; called by overlay 2's
-//   driving player (src/unk_ov002_02111758.cpp). Was func_020a876c.
+// EVIDENCE: news the per-vehicle object (src/car/car_physics.h) for an id, keeps it in cars; called by overlay 2's
+//   driving player (src/overlay2/ov002_local_player.cpp). Was func_020a876c.
 //   Workbench sessions 20261123-000950, 20261210-141258/141300: called once per race load, from LocalPlayer::load
 //   (f2610, f5112), and calls CarPhysics's constructor.
 CarPhysics* VehicleConfig::createCar(const VehicleNameId& id) {
@@ -323,8 +323,8 @@ void VehicleConfig::getWheels(const VehicleNameId& name, FxVec3* front, FxVec3* 
 }
 
 #include <nitro/code32.h>
-// EVIDENCE: calls each car's CarPhysics::update (func_020a5320, its once-a-frame step, src/unk_020a58ac.h); called once per race frame
-//   from updateRace (src/unk_01fffa74.cpp). Was func_020a869c.
+// EVIDENCE: calls each car's CarPhysics::update (func_020a5320, its once-a-frame step, src/car/car_physics.h); called once per race frame
+//   from updateRace (src/race/update_race.cpp). Was func_020a869c.
 //   Workbench session 20261123-000950: called only from updateRace, 3444 times over frames 2717..6197 of a race
 //   (once a frame), calling CarPhysics::update.
 void VehicleConfig::updateCars() {
@@ -337,7 +337,7 @@ void VehicleConfig::updateCars() {
 #include <nitro/codereset.h>
 
 // EVIDENCE: copies surfaceParams[surface] out, returns whether the script had that surface; used by the car code
-//   (src/unk_020a58ac.cpp) to scale its friction/steer numbers. Was func_020a863c.
+//   (src/car/car_physics.cpp) to scale its friction/steer numbers. Was func_020a863c.
 BOOL VehicleConfig::getSurfaceParams(int surface, SurfaceParams* out) {
     if (surface == -1) {
         return FALSE;

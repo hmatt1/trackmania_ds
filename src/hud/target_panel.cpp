@@ -1,6 +1,6 @@
 // 0x020b223c..0x020b2570 (.text), 0x020e2f64..0x020e2f78 (.data): one translation unit, Thumb. The race object's HUD parts are four
-// units in a row (src/unk_020b1454.cpp, src/unk_020b179c.cpp, src/unk_020b1e1c.cpp, src/unk_020b223c.cpp), each
-// with its own string pool; see src/unk_020b1454.h. The functions come in the reverse of their order here.
+// units in a row (src/hud/speedometer.cpp, src/hud/lap_counter.cpp, src/hud/hud_messages.cpp, src/hud/target_panel.cpp), each
+// with its own string pool; see src/hud/hud_parts.h. The functions come in the reverse of their order here.
 // TargetPanel (race + 0x1ac): the texts "TargetText" and "BestText" and two overlay 2 counters.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -18,11 +18,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+// RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 struct RaceTrack {
     u8 unk_00[0x58];
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
 };
 
 extern "C" {
@@ -33,7 +33,7 @@ s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 FxVec2 hudTimerGetSize(int small);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 

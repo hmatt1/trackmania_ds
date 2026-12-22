@@ -1,8 +1,8 @@
 // Overlay 2, 0x021019d8..0x02101cd0 (.text), 0x0212c870..0x0212c9c0 (.data): one translation unit, Thumb code but
 // the destructor's copies (ARM). The first unit of an overlay built from source (docs/2026-12-10_overlays_survey.md).
 //
-// QuickRaceDoneScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x52), derived from
-// MenuScreen (src/unk_020bb914.h): two items ("YesButtonText" leading to 0x59, "NoButtonText" to 5) and the texts
+// QuickRaceDoneScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x52), derived from
+// MenuScreen (src/menus/menu_screen.h): two items ("YesButtonText" leading to 0x59, "NoButtonText" to 5) and the texts
 // "QuickRaceDoneTitle" and "QuickRaceDoneMsg"; with frontEndBackgrounds set it shows the front end's backgrounds instead of the
 // pause screen's. The functions come in the reverse of their order here, after the destructor's copies.
 // See docs/2026-12-10_object_ov002_021019d8_notes.md. Names are placeholders except where the code shows what a
@@ -16,18 +16,18 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/unk_020bdbf0.cpp has it.
+// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/menus/race_result_screens.cpp has it.
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
 };
 
-// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+// RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
-// Overlay 2's race object raceTrack: only the object at 0x58, as src/unk_020bdbf0.cpp has it.
+// Overlay 2's race object raceTrack: only the object at 0x58, as src/menus/race_result_screens.cpp has it.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
 };
 
 extern "C" {
@@ -47,7 +47,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 //   "NoButtonText" (to the main menu, 5); QuickRaceResultScreen's "NextRaceButton" leads here (82 = 0x52) when
 //   no track is left. Was Unk_ov002_02101cb0.
 struct QuickRaceDoneScreen : MenuScreen {
-    // REVISIT: 0xb4..0x1b4 is not touched by this file's code; src/unk_020bd5f8.cpp's class has a 0x100-byte text
+    // REVISIT: 0xb4..0x1b4 is not touched by this file's code; src/menus/yes_no_query_screen.cpp's class has a 0x100-byte text
     // there, which may be the same thing in another class.
     u8 unk_B4[0x1b4 - 0xb4];
     u8 frontEndBackgrounds;  // the front end's backgrounds (vf19..vf22) instead of the pause screen's.
@@ -55,7 +55,7 @@ struct QuickRaceDoneScreen : MenuScreen {
 
     QuickRaceDoneScreen();
     // NOTE: inline for the order of its copies (D1, D0 at the start of the object;
-    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions"); the class stands in a code32.h block for their ARM code, as in src/unk_020bdbf0.cpp.
+    // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions"); the class stands in a code32.h block for their ARM code, as in src/menus/race_result_screens.cpp.
     virtual ~QuickRaceDoneScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

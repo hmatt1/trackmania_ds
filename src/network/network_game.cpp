@@ -6,7 +6,7 @@
 // positions and flags (playerStates, sent and received as message types 4 and 5), their names (names), a table of member
 // functions that handle each message type (handlers), and a table of objects (NetworkBarrier) that wait until every
 // player has answered a message (barriers). Messages go through networkLink.
-// Names (batch 19) carry their evidence in src/unk_0203ff90.h; the rest are placeholders. setBit (sets bit i to b),
+// Names (batch 19) carry their evidence in src/network/network_game.h; the rest are placeholders. setBit (sets bit i to b),
 // s_shifts (shift amounts), the messages' type.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -27,8 +27,8 @@
 
 #include <nitro/code32.h>
 
-// The network game's state, made by Application::start (src/unk_0203df5c.cpp).
-// EVIDENCE: the one NetworkGame (see src/unk_0203ff90.h). Was data_020f3618.
+// The network game's state, made by Application::start (src/core/application.cpp).
+// EVIDENCE: the one NetworkGame (see src/network/network_game.h). Was data_020f3618.
 NetworkGame* networkGame;
 // REVISIT: an unused static (the link drops it) that keeps the file's .data/.rodata in the ROM's order with
 // networkGame in the size sort's batch: any item of 1..6 bytes right after it does (a simulator of the sort).
@@ -40,11 +40,11 @@ extern "C" {
 void MTX_Identity43_(MtxFx43* pDst);
 }
 
-// CameraTarget (src/unk_02097eb0.h) in place of a view; CameraTarget was Unk_ov002_021108fc (a view) here.
+// CameraTarget (src/race/camera_controller.h) in place of a view; CameraTarget was Unk_ov002_021108fc (a view) here.
 
 #include "player_manager.h"
 
-// REVISIT: src/unk_020b1454.h has the class; only its member is declared here. Tried (V3, 2026-12-17): including
+// REVISIT: src/hud/hud_parts.h has the class; only its member is declared here. Tried (V3, 2026-12-17): including
 // that header adds two 2-byte 0xffff .data items and a vblank_count$N to the object (from its includes), which
 // reshuffles the file's data and the ROM no longer matches.
 struct HudMessages {

@@ -1,6 +1,6 @@
 // 0x020cf094..0x020cf7e8 (.text), 0x020e4e98..0x020e4ef4 (.data): one translation unit, all ARM code.
 //
-// PlayerNameBacking, a particle system (ParticleSystem, src/unk_02077390.h) that draws one quad: overlay 2 creates it
+// PlayerNameBacking, a particle system (ParticleSystem, src/graphics/visual_particle.h) that draws one quad: overlay 2 creates it
 // (0x0210e326, with a text and a polygon id) and calls updateFromPosition with a position (0x0210cac8). The quad's
 // size and alpha follow the distance from the camera of layer 0 to that position; the constructor loads
 // "network/font", but PlayerCar draws it with "hud/backing" (its element's texture). The

@@ -3,7 +3,7 @@
 //
 // Animation, the objects of the table AnimTable (tag AnimNames): an animation loaded by name from
 // "graphics/<name>.nsbca" (fileData the file, animation its first animation), and its loader AnimTable::create. Its
-// base is src/unk_02054d08.cpp's FileResource for this tag. The object's functions come in the reverse of their
+// base is src/resources/model_resource.cpp's FileResource for this tag. The object's functions come in the reverse of their
 // order here, then the copies (the bases' functions) and the thunks.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
@@ -15,11 +15,11 @@
 
 extern "C" void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 
-// The file system (src/unk_020f5720.h), made by FileSystem::create (src/unk_02075508.cpp).
-// REVISIT: owner picked, not shown: it lies between src/unk_020559dc.cpp's .bss (not that object's: its 0xc and
-// 0x2c items would come after a 4-byte one in the size sort) and src/unk_02058368.cpp's layerList, so it is this
+// The file system (src/io/file_system.h), made by FileSystem::create (src/io/file_system.cpp).
+// REVISIT: owner picked, not shown: it lies between src/graphics/visual3d.cpp's .bss (not that object's: its 0xc and
+// 0x2c items would come after a 4-byte one in the size sort) and src/graphics/layer_list.cpp's layerList, so it is this
 // object's or one of the next five (unk_020562b4.o, unk_020567e0.o, unk_02057850.o, unk_020578f0.o, or
-// unk_02058368.o beside layerList). Of these, this one and src/unk_020562b4.cpp use it (their load slots), and this
+// unk_02058368.o beside layerList). Of these, this one and src/resources/script_file.cpp use it (their load slots), and this
 // one comes first; each choice links to the same bytes, so only the original's source or map would decide.
 extern "C" {
 FileSystem* fileSystem;
@@ -40,7 +40,7 @@ struct Animation : FileResource<AnimNames> {
     virtual void freeFileData();
 };
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
@@ -73,7 +73,7 @@ RefPtr<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& name, BO
 BOOL Animation::load(const char* name_) {
     char path[304];
     // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
-    // src/unk_02046e5c.cpp's vf31 and src/unk_02054d08.cpp; the original may have had the directory elsewhere.
+    // src/graphics/graphics_manager.cpp's vf31 and src/resources/model_resource.cpp; the original may have had the directory elsewhere.
     const char* const dir = "graphics/";
     strcpy(path, dir);
     strcat(path, name_);

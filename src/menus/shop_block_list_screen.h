@@ -1,6 +1,6 @@
 // The main module's class ShopBlockListScreen (vtable 0x020e4efc): the screen with "ShopMenuTitle" that shows a model of
 // the item chosen (the shop's blocks), on overlay 3's ShopListScreen. Its own functions and the copies of its
-// inline functions are src/unk_020cf7e8.cpp; overlay 3's block lists (src/unk_ov003_02118458.cpp) derive from it.
+// inline functions are src/menus/shop_block_list_screen.cpp; overlay 3's block lists (src/overlay3/shop_block_lists.cpp) derive from it.
 // Include it inside a code32 block (the inline functions are ARM code), after "unk_ov003_0211fbb0.h",
 // "unk_020065f0.h", "visual3d.h" and "unk_0203df5c.h".
 // Names are placeholders except where the code shows what a thing is.
@@ -34,7 +34,7 @@ struct ShopBlockListScreen : ShopListScreen {
     fx32 fov;  // EVIDENCE: enter passes it to the camera's setFov (0x37000). Was unk_128.
     fx32 angle;  // EVIDENCE: the model's Y rotation (MTX_RotY43), updateBlockModel adds 41 each frame. Was unk_12C.
     fx32 unk_130;
-    fx32 unk_134;  // NOTE: cleared by enter (src/unk_020cf7e8.cpp), nothing reads it (session 20261217-143041 f13311)
+    fx32 unk_134;  // NOTE: cleared by enter (src/menus/shop_block_list_screen.cpp), nothing reads it (session 20261217-143041 f13311)
 
     ShopBlockListScreen(u32 index_);
     // NOTE: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of

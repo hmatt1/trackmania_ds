@@ -1,6 +1,6 @@
 // 0x020957d0..0x020958a4 (.text), 0x020e1624..0x020e1648 (.data): one translation unit, Thumb except vf4.
 //
-// LoadSaveState, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 3). The functions come in
+// LoadSaveState, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 3). The functions come in
 // the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -18,7 +18,7 @@
 extern "C" void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 extern "C" void saveScreenStart(int a, int b, int c, int d);
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020957d4_Rec (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020957d4_Rec (a view) here.
 
 // ---- the unit ----
 

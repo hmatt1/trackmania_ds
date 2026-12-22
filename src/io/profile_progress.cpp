@@ -1,7 +1,7 @@
 // 0x020cb8b8..0x020cc8d8 (.text), 0x020e47ac..0x020e47cc (.data): one translation unit, Thumb except vf5 and the
-// copies of the byte reader and writer (src/unk_02042600.h).
+// copies of the byte reader and writer (src/io/save_tables.h).
 //
-// ProfileProgress, the third of the save tables' objects (src/unk_02042600.h; SaveTables's constructor makes three):
+// ProfileProgress, the third of the save tables' objects (src/io/save_tables.h; SaveTables's constructor makes three):
 // counters and best values by track and mode. vf2 clears them, vf3 reads them, vf4 writes them, vf5 gives 0x84; the
 // setters mark the object changed (unk_04). The functions come in the reverse of their order here, after the copies
 // of the destructor the vtable needs.
@@ -251,7 +251,7 @@ u32 ProfileProgress::addCoppers(u32 amount, u32 mode) {
     return coppers;
 }
 
-// EVIDENCE: spendCoppers: takes a price from the total (the shop's purchase, src/unk_ov003_021196dc.cpp). Was
+// EVIDENCE: spendCoppers: takes a price from the total (the shop's purchase, src/overlay3/shop_purchase_confirm.cpp). Was
 //   func_020cc1c0.
 u32 ProfileProgress::spendCoppers(u32 amount) {
     if (!isCheatOn(progression, 4)) {
@@ -442,7 +442,7 @@ void ProfileProgress::addPlayTime(int mode, s32 time) {
     }
 }
 
-// EVIDENCE: countReset: the restart key during a race (src/unk_01fffa74.cpp); "StatisticsResetCount". Was
+// EVIDENCE: countReset: the restart key during a race (src/race/update_race.cpp); "StatisticsResetCount". Was
 //   func_020cbd44.
 void ProfileProgress::countReset(int mode) {
     u32 modeSlot = modeIndex(mode);
@@ -454,7 +454,7 @@ void ProfileProgress::countReset(int mode) {
     }
 }
 
-// EVIDENCE: countChallenge: at a race's start (src/unk_020052cc.cpp); "StatisticsNumChallenges". Was func_020cbcf0.
+// EVIDENCE: countChallenge: at a race's start (src/race/race_state.cpp); "StatisticsNumChallenges". Was func_020cbcf0.
 void ProfileProgress::countChallenge(int mode) {
     u32 modeSlot = modeIndex(mode);
     if (modeSlot < 5) {
@@ -580,7 +580,7 @@ BOOL ProfileProgress::getFavouriteChallenge(u32 kind, u32* environment, u32* dif
     return FALSE;
 }
 
-// EVIDENCE: countNetworkMode: a network race's mode, at its start (src/unk_020a7a0c.cpp). Was func_020cba28.
+// EVIDENCE: countNetworkMode: a network race's mode, at its start (src/network/network_race.cpp). Was func_020cba28.
 void ProfileProgress::countNetworkMode(u32 networkMode) {
     if (networkMode < 3) {
         networkModeCounts[networkMode]++;
@@ -615,7 +615,7 @@ void ProfileProgress::countRaceLost() {
     dirty = 1;
 }
 
-// EVIDENCE: setTrackSaved: the editor's save of a track (src/unk_020986dc.cpp) sets trackSaved, which
+// EVIDENCE: setTrackSaved: the editor's save of a track (src/editor/track_editor.cpp) sets trackSaved, which
 //   isPuzzleModeOpen returns. Was func_020cb994.
 void ProfileProgress::setTrackSaved() {
     if (trackSaved == 0) {

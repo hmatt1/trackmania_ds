@@ -1,7 +1,7 @@
 // 0x020c4f64..0x020c5718 (.text), 0x020e3f18..0x020e4018 (.data): one translation unit, all ARM code.
 //
-// GhostSelectScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x58), derived from
-// MenuScreen (src/unk_020bb914.h), with a slot of its own (addGhostItem, was vf28). Its vf15 adds five items ("GhostAll", "GhostGold",
+// GhostSelectScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x58), derived from
+// MenuScreen (src/menus/menu_screen.h), with a slot of its own (addGhostItem, was vf28). Its vf15 adds five items ("GhostAll", "GhostGold",
 // "GhostSilver", "GhostBronze", "GhostNone"), each with a time written as minutes:seconds:hundredths (formatGhostTime);
 // its vf26 adds the title "SelectGhostTitle" and a text made by overlay 2. vf3 and vf5 tell the players (overlay 2's
 // playerManager) which of them are on. The functions come in the reverse of their order here, after the destructor's
@@ -27,7 +27,7 @@ extern UiSpriteTable* uiSpriteTable;
 
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(TextNode* text);
 MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
 void updateRace(RaceTrack* p);

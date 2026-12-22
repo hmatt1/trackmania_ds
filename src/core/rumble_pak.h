@@ -3,7 +3,7 @@
 
 // The Rumble Pak interface (its object, 0x02091b64..0x02091d48, is the draft docs/drafts/unk_02091b64.cpp.txt):
 // only what other units use. The base keeps the instance in rumblePak.
-// EVIDENCE for the names: see src/unk_02091b64.cpp (NitroSDK VIB calls). Were Unk_02091d34 (RumblePakHolder),
+// EVIDENCE for the names: see src/core/rumble_pak.cpp (NitroSDK VIB calls). Were Unk_02091d34 (RumblePakHolder),
 //   Unk_02091cd0 (RumblePakBase), Unk_02091cd0_Pulses (RumblePulses), Unk_02091cd0_get (getRumblePak),
 //   data_020ffc50 (rumblePak); slots startRumble/stopRumble/isInserted were vf2/vf3/vf4.
 #include <nitro/types.h>

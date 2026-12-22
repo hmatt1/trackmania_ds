@@ -1,10 +1,10 @@
-# Object 0x0209f8cc..0x020a0350: the text particle system Unk_020a0210 (linked 2026-12-10, src/unk_0209f8cc.cpp)
+# Object 0x0209f8cc..0x020a0350: the text particle system Unk_020a0210 (linked 2026-12-10, src/graphics/player_name_text.cpp)
 
 `.text` 0x0209f8cc..0x020a0350 (ARM), `.data` 0x020e1dd0..0x020e1e68: the VTT, the vtable (0x020e1de0), the
-construction vtable `_ZTV16Unk_02077374_Sys__12Unk_020065f0_at_40` (0x020e1e1c, the link's copy: src/unk_020cf094.cpp
-and src/unk_020d1ff8.cpp have the same one) and "network/font". No ITCM part.
+construction vtable `_ZTV16Unk_02077374_Sys__12Unk_020065f0_at_40` (0x020e1e1c, the link's copy: src/hud/player_name_backing.cpp
+and src/editor/editor_grid_overlay.cpp have the same one) and "network/font". No ITCM part.
 
-`Unk_020a0210` is the twin of `Unk_020cf6a8` (src/unk_020cf094.cpp, docs/2026-12-09_object_020cf094_notes.md): the
+`Unk_020a0210` is the twin of `Unk_020cf6a8` (src/hud/player_name_backing.cpp, docs/2026-12-09_object_020cf094_notes.md): the
 same members (text of up to 11 characters at 0x14, size at 0x20, polygon id, alpha, length), and every function
 but vf3 compiled from that file's source with the names changed.
 

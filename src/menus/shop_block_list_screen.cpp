@@ -1,8 +1,8 @@
 // 0x020cf7e8..0x020d0ac0 (.text), 0x020e4ef4..0x020e50b0 (.data): one translation unit, ARM code then Thumb code.
 //
 // ShopBlockListScreen, the screen with "ShopMenuTitle" (vf27, an inline function of its base): derived from overlay 3's
-// ShopListScreen (src/unk_ov003_0211fbb0.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
-// (src/unk_02042a10.cpp). It shows a model of the item at index blockId of record environment (vf22): its file is
+// ShopListScreen (src/overlay3/front_end_menu_item.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
+// (src/core/state_machine_states.cpp). It shows a model of the item at index blockId of record environment (vf22): its file is
 // "Tracks/<getEnvironmentShortNameOf(environment)>/<blockModelNames[blockId]>", where blockModelNames maps numbers to names read from the script
 // "screens/<...>/TrackPieceLayout" (the "TopFolder" table and the tables it names, readLayoutFolder). updateBlockModel
 // turns the model (model, in layer) every frame. vf3 sets the backgrounds, the lights and the camera.
@@ -36,21 +36,21 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: only what is used here (src/unk_02092e38.cpp creates it): two parts the overlay's functions take (the
+// REVISIT: only what is used here (src/core/front_end_mode.cpp creates it): two parts the overlay's functions take (the
 // top and the bottom screen's backgrounds?), whose fadeLeft the screen waits for.
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
+    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
     u8 unk_34[0x38 - 0x34];
 };
 
-// BlockShopEntry (src/unk_02042600.h) in place of a view; BlockShopEntry was Unk_020bce94_Rec (a view) here.
+// BlockShopEntry (src/io/save_tables.h) in place of a view; BlockShopEntry was Unk_020bce94_Rec (a view) here.
 
 extern "C" {
 extern BackgroundFader* backgroundFader;
@@ -82,7 +82,7 @@ const char* shopBlockTopBackground = "FrontEnd/Screen/BlankTopBG_1Bit";
 const char* shopBlockBottomBackground = "FrontEnd/Screen/GenericSixButtonBottomBG_1Bit";
 }
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp (a bool, so
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/race/camera.cpp (a bool, so
 // that the sine's and the cosine's copies each test the sign).
 static inline int radiansToSinIdx(fx32 rad) {
     bool neg = rad < 0;
@@ -97,7 +97,7 @@ static inline int radiansToSinIdx(fx32 rad) {
 }
 
 // REVISIT: stand-ins for what vf3 does through inline functions (their locals come after vf3's own on the stack):
-// the clear colour, a light (its direction normalized, (0, 0, 1) when zero, as src/unk_020567e0.cpp's vector does)
+// the clear colour, a light (its direction normalized, (0, 0, 1) when zero, as src/collision/matrix_math.cpp's vector does)
 // and the camera's matrix.
 static inline void applyClearColor(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
     FxColor color(r, gg, b, a);

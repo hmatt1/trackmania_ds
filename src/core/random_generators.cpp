@@ -1,10 +1,10 @@
 // 0x0205d1ac..0x0205d438 (.text): one translation unit, Thumb, no data.
 //
-// The two random number generators of src/unk_0205d1ac.h: a Mersenne Twister (refill, a number in a range,
+// The two random number generators of src/core/random_generators.h: a Mersenne Twister (refill, a number in a range,
 // seeding, constructor and destructor) and a small one-word generator (next, a number in a range, seeding). The
-// startup singleton (src/unk_0203df5c.cpp) holds one of each and seeds them from the tick count. The object's
+// startup singleton (src/core/application.cpp) holds one of each and seeds them from the tick count. The object's
 // functions come in the reverse of their order here.
-// Names: see src/unk_0205d1ac.h's EVIDENCE comments.
+// Names: see src/core/random_generators.h's EVIDENCE comments.
 #include <nitro.h>
 
 #include "random_generators.h"

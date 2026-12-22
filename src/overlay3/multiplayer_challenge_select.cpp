@@ -2,8 +2,8 @@
 // translation unit, Thumb code but the copies of the inline functions (ARM). The first unit of overlay 3 built from
 // source (docs/2026-12-10_overlays_survey.md).
 //
-// MultiplayerChallengeSelectScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x45), derived from
-// FrontEndScreen (src/unk_ov003_0211fbb0.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
+// MultiplayerChallengeSelectScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x45), derived from
+// FrontEndScreen (src/overlay3/front_end_menu_item.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
 // Its vf8 makes five choice nodes (ChoiceNode, "MultiplayerChallengeItemTitle"), each listing the challenges: with
 // the menu state's mode 6 (menuStateGetDifficulty) the names of the records of savedTracks whose isValidated is true,
 // else getChallengeCount's count of names made by getChallengeName; nodes 1..4 also have
@@ -47,10 +47,10 @@ s32 menuStateGetRaceMode(MenuState* self);
 s32 getChallengeCount(s32 a, s32 mode);
 void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
 
-// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
-// The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
+// The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----

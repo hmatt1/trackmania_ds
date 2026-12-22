@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of the inline functions vf10, vf11 and vf15 (ARM).
 //
 // The hot seat's game setup ("HotseatMenuTitle"): HotSeatSetupScreen (index 0x39), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (modeChoice: tries, time attack), the time
+// (src/overlay3/front_end_menu_item.h). Its vf8 makes six choice nodes: the game mode (modeChoice: tries, time attack), the time
 // limit (timeLimitChoice, shown in time attack) or the tries (triesChoice, the other mode) on the same row, the environment
 // (environmentChoice), the difficulty (difficultyChoice, made by makeDifficultyChoice: the difficulties the progression tables do not lock, and
 // "custom" when a saved track exists) and the order of the tracks (orderChoice: sorted, random, select). vf5 writes the
@@ -10,7 +10,7 @@
 // players' default names, or, coming back from the player count (0x3a), shows the menu state's choices again. Key
 // 1000 (vf7) goes on to the player count 0x3a, 1001 back to 0x34.
 // The object starts with the copies of the inline functions (vf10, vf11, vf15), then its Thumb functions in the
-// reverse of their order here. The network game's setup is src/unk_ov003_02115fec.cpp, with the same difficulty
+// reverse of their order here. The network game's setup is src/overlay3/hotseat_game_setup.cpp, with the same difficulty
 // helper.
 // See docs/2026-12-10_object_ov003_0211a4b4_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -37,11 +37,11 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
 
-// the progression tables' (src/unk_020bc444.cpp)
+// the progression tables' (src/io/progression.cpp)
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
 // menuState's functions (overlay 3, ARM)
@@ -61,10 +61,10 @@ void menuStateSetEnvironment(MenuState* self, s32 environment);
 s32 menuStateGetRaceMode(MenuState* self);
 void menuStateSetRaceMode(MenuState* self, s32 raceMode);
 
-// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
-// The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
+// The counted pointer to the node from a choice node's (ARM, src/menus/track_settings_screen.cpp).
 Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
@@ -105,7 +105,7 @@ struct HotSeatSetupScreen : FrontEndScreen {
 static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX32_CONST(97), FX32_CONST(126)};
 
 // A player's name in the profile.
-// REVISIT: the u32 index keeps vf3's loop from strength-reducing the address (as src/unk_ov003_02117010.cpp).
+// REVISIT: the u32 index keeps vf3's loop from strength-reducing the address (as src/overlay3/hotseat_player_count.cpp).
 static inline char* hotseatPlayerName(Profile* self, u32 playerIndex) {  // Was Unk_ov003_0211a4b4_name.
     return self->hotSeatNames[playerIndex];
 }

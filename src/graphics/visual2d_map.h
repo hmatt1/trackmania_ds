@@ -1,7 +1,7 @@
-// Visual2dMap: the layer elements of type 3 (0x78 bytes, from the pool mapPool, which src/unk_02070a04.cpp
+// Visual2dMap: the layer elements of type 3 (0x78 bytes, from the pool mapPool, which src/graphics/visual2d_map.cpp
 // names "elVisual2dMap" and makes room for 0x10 of). The ITCM frame code draws it through context, an Visual2dTileMapContextAffine
 // when affine, else an Visual2dTileMapContext (the graphics manager's setMapColor makes one too); bgLayer is its BG layer (4.. the
-// sub screen's). src/unk_02070a04.cpp has its constructors, destructors and three accessors.
+// sub screen's). src/graphics/visual2d_map.cpp has its constructors, destructors and three accessors.
 #ifndef UNK_02047BFC_H
 #define UNK_02047BFC_H
 
@@ -15,7 +15,7 @@
 
 extern "C" ObjectPool mapPool;
 
-// EVIDENCE: the class of the pool mapPool, which src/unk_02070a04.cpp makes with the name "elVisual2dMap" (pool
+// EVIDENCE: the class of the pool mapPool, which src/graphics/visual2d_map.cpp makes with the name "elVisual2dMap" (pool
 //   names are the pooled class's name, as "elVisual2dSprite" for Visual2dSprite); a layer element of type 3 drawn
 //   as a 2D BG map by its tile map context. Was Unk_02047bfc.
 struct Visual2dMap : Visual {
@@ -56,10 +56,10 @@ struct Visual2dMap : Visual {
     // Was func_02070a04.
     void setBgPalette(u8 a, u8 b);
     // EVIDENCE: returns windowMin and windowMax; the affine tile map context passes them (>> 12) to
-    //   G2S_SetWnd0Position (src/unk_02088bc4.cpp). Was func_02070a20.
+    //   G2S_SetWnd0Position (src/graphics/visual2d_tile_map_context_affine.cpp). Was func_02070a20.
     void getWindow(FxVec2* outMin, FxVec2* outMax);
     // EVIDENCE: returns affineCos, affineSin, affineCenter and affineOffset; the affine tile map context builds
-    //   G2S_SetBG2Affine's matrix and arguments from them (src/unk_02088bc4.cpp). Was func_02070a34.
+    //   G2S_SetBG2Affine's matrix and arguments from them (src/graphics/visual2d_tile_map_context_affine.cpp). Was func_02070a34.
     void getAffine(s32* outCos, s32* outSin, FxVec2* outCenter, FxVec2* outOffset);
 
     static void operator delete(void* p, size_t size) { poolFree(&mapPool, p, size, size); }

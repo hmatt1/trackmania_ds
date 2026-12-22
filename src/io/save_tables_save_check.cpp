@@ -1,7 +1,7 @@
 // 0x02041c40..0x02041e40 (.text): one translation unit, Thumb.
 //
-// The save tables' save and checks (src/unk_02042600.h). It is a file of its own: 0x02041d50 calls the writer's
-// 0x02041f34 (src/unk_02041e40.cpp), which the compiler would inline if they were in one file. The object's functions
+// The save tables' save and checks (src/io/save_tables.h). It is a file of its own: 0x02041d50 calls the writer's
+// 0x02041f34 (src/io/save_tables_load.cpp), which the compiler would inline if they were in one file. The object's functions
 // come in the reverse of their order here.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
@@ -10,7 +10,7 @@
 #include "save_tables.h"
 
 // EVIDENCE: save: writes every dirty table through a SaveWriter (then its 32-bit check value) and clears dirty; the save
-//   screen calls it for its "Saving" jobs (src/unk_0209763c.cpp). Nothing while a cheat is on. Was func_02041d50.
+//   screen calls it for its "Saving" jobs (src/menus/save_screen.cpp). Nothing while a cheat is on. Was func_02041d50.
 //   Workbench session 20261217-135433 (editor, no cheats, a track saved to a new slot): SaveScreen::update calls it at
 //   f5944 (after TrackEditor::saveTrack f5909); it writes ProfileProgress (f5944) and SavedTrackSlots (f5951) through
 //   SaveWriter (writeBits, flush f5948..5951).
@@ -70,7 +70,7 @@ BOOL SaveTables::canReadStorage() {
 
 // EVIDENCE: TRUE when the dirty tables' vf5 values add up to 400 or more (FALSE under a cheat); when FALSE
 //   SaveScreen::enter's job 1 saves at once, without the "Saving" message and the loading screen that step 0 shows
-//   (src/unk_0209763c.cpp). Was func_02041c78.
+//   (src/menus/save_screen.cpp). Was func_02041c78.
 BOOL SaveTables::needsSavingMessage() {
     u32 n = 0;
     if (progression->cheats != 0) {
@@ -89,7 +89,7 @@ BOOL SaveTables::needsSavingMessage() {
 }
 
 // EVIDENCE: isDirty: some table has unsaved changes; the options and profile menus refuse to leave while it is TRUE
-//   (src/unk_ov003_021097d4.cpp, src/unk_ov003_02100a00.cpp: a message, then the save screen 0x55).
+//   (src/overlay3/options_menu.cpp, src/overlay3/profile_menu.cpp: a message, then the save screen 0x55).
 //   Was func_02041c40.
 BOOL SaveTables::isDirty() {
     if (progression->cheats != 0) {

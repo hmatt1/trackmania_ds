@@ -1,7 +1,7 @@
 // 0x0209f470..0x0209f724 (.text), 0x01ffeb58..0x01ffeddc (ITCM), 0x020e1c84..0x020e1d48 (.data): one translation
 // unit, all ARM code.
 //
-// GroundParticles, a particle system (ParticleSystem, src/unk_02077390.h) that has no particles: it draws 5 by 5
+// GroundParticles, a particle system (ParticleSystem, src/graphics/visual_particle.h) that has no particles: it draws 5 by 5
 // textured quads in a plane whose height follows the camera of view 0's, in the color trackScene has at 0x5c. It is the first object in link order with a class derived from ParticleSystem, so the
 // link keeps its copies of that class's destructors, their thunks, its vtable and the destructor of its vector.
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what
@@ -26,20 +26,20 @@ struct GroundColor {
     GroundColor() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
 };
 
-// EVIDENCE: a partial view of TrackScene (src/unk_ov002_02120bf4.cpp). Was Unk_0209f470_027e0bb8.
-// REVISIT: a view of trackScene (src/unk_02091efc.cpp and others declare parts of the class; no header). The
+// EVIDENCE: a partial view of TrackScene (src/overlay2/ov002_track_scene_manager_data.cpp). Was Unk_0209f470_027e0bb8.
+// REVISIT: a view of trackScene (src/core/in_game_mode.cpp and others declare parts of the class; no header). The
 // constructor loads the four words and then stores them, which only an inline function returning the value gives
 // (an assignment of the member, or of a reference to it, loads and stores word by word).
 struct TrackSceneView {
     u8 unk_00[0x5c];
-    GroundColor groundColor;  // See src/unk_ov002_02120bf4.cpp (TrackScene). Was unk_5C.
+    GroundColor groundColor;  // See src/overlay2/ov002_track_scene_manager_data.cpp (TrackScene). Was unk_5C.
     GroundColor getGroundColor() { return groundColor; }  // Was getUnk5C.
 };
 extern TrackSceneView* trackScene;
 
 // ---- the unit ----
 
-// EVIDENCE: TrackScene's load (trackSceneLoad, src/unk_ov002_02120bf4.cpp) makes it with "misc/<ground>/<ground>"
+// EVIDENCE: TrackScene's load (trackSceneLoad, src/overlay2/ov002_track_scene_manager_data.cpp) makes it with "misc/<ground>/<ground>"
 //   (raceSetupGetGroundName) as the system of its groundParticles element. NOTE: it has no particles of its own (it
 //   draws 5 by 5 quads, see above); what the quads look like in game was not checked. Was Unk_0209f5b8.
 //   Workbench sessions 20261123-000950, 20261210-141258/141300: made once by trackSceneLoad (f2563, f5065); its

@@ -1,8 +1,8 @@
 // Overlay 3, 0x0210f570..0x02111904 (.text), 0x02121abc..0x02121aec (.init), 0x02121c30..0x02121c34 (.ctor),
 // 0x02124ac0..0x02124b64 (.data), 0x02126e60..0x02126e70 (.bss): one translation unit, Thumb code.
 //
-// FrontEndMenuScreen, the base of overlay 3's list screens (src/unk_ov003_0211fbb0.h), the twin of the second half of
-// the main module's MenuScreen (src/unk_020b8b00.cpp; its fields are 0x40 further on there): vf8 fills the items
+// FrontEndMenuScreen, the base of overlay 3's list screens (src/overlay3/front_end_menu_item.h), the twin of the second half of
+// the main module's MenuScreen (src/menus/menu_screen.cpp; its fields are 0x40 further on there): vf8 fills the items
 // (vf25 of the derived class) and makes their nodes (vf26, frontEndMenuScreenMakeItemNode, frontEndMenuScreenAddItemSprites), the arrows and
 // two sprites; vf7 follows the pad, scrolls the nodes when the current item leaves the ones shown and calls vf13 for
 // the chosen item; vf5 frees what vf8 made. The object's functions come out in the reverse of their order here, then
@@ -37,14 +37,14 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 
-// FrontEndScreen's palette cycle (src/unk_ov003_02111904.cpp).
+// FrontEndScreen's palette cycle (src/overlay3/front_end_screen.cpp).
 void frontEndCyclePalette(FrontEndScreen* self);
 
 // REVISIT: non-virtual functions of FrontEndMenuScreen with C names (the saved tracks' list,
-// src/unk_ov003_0211ec74.cpp, calls the first three); their real form is not known. As the twin's clearItems,
+// src/overlay3/saved_tracks_list.cpp, calls the first three); their real form is not known. As the twin's clearItems,
 // updateScrollArrows, makeItemNode and addItemSprites.
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);
 void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* self);
@@ -55,7 +55,7 @@ void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItem
 
 // ---- the unit ----
 
-// Gives a vector's memory back. REVISIT: a guess at a helper, as in src/unk_020b8b00.cpp.
+// Gives a vector's memory back. REVISIT: a guess at a helper, as in src/menus/menu_screen.cpp.
 // NOTE: the name stays freeVector: symbols.txt mangles its instantiations (_Z14Unk_freeVectorI...Ev) at fixed addresses.
 template <class T>
 void freeVector(std::vector<T>& v) {
@@ -117,7 +117,7 @@ void FrontEndMenuScreen::leave(int nextState) {
 }
 
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack, as in
-// src/unk_020b8b00.cpp.
+// src/menus/menu_screen.cpp.
 static inline s32 getSelectedNodeId(Menu* self) {
     MenuNodeSelectedPtr<MenuNode> selectedNode = self->getSelectedNode();
     return selectedNode.ptr != 0 ? (s32)selectedNode.ptr->id : -1;

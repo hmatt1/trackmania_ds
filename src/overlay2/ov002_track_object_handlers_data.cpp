@@ -1,13 +1,13 @@
 // Overlay 2, 0x0211e7ac..0x0211f2e4 (.text), 0x0212d92c..0x0212da6c (.data), 0x0212c550..0x0212c6f8 (.init, the
 // __sinit), 0x0212e5dc..0x0212e668 (.bss), DTCM .bss 0x027e0bb0: one translation unit, all ARM code.
 //
-// TrackObjectSetup (trackObjectSetup, made and deleted in src/unk_02091efc.cpp): a list of pointers (overlay 2's
+// TrackObjectSetup (trackObjectSetup, made and deleted in src/core/in_game_mode.cpp): a list of pointers (overlay 2's
 // 0x021103fc, 0x021105a8 and 0x0211086c remove and add them) and the kinds of trigger the track's Lua tables can name.
-// Its constructor registers seven handlers in the kept objects of src/unk_02074d0c.cpp (trackObjectHandlers) and its
+// Its constructor registers seven handlers in the kept objects of src/race/track_object_handlers.cpp (trackObjectHandlers) and its
 // destructor removes them: "FixedCamera" (the FOV handler, 0x021239c8), "CameraTrigger", "CarCamTrigger",
 // "CameraFovTrigger" (main's CameraTriggerHandler), "SoundSource" (0x0211e76c), "ChallengeFinishLine" and
 // "ChallengeFinishBox" (this file's two handlers). Those two make triggers of this file's two classes, as main's
-// gaTrigger (src/unk_020a6b5c.cpp): a plane with a part at 0xf4 (ChallengeFinishLineTrigger) and a box with a marker at 0xf0
+// gaTrigger (src/collision/camera_trigger_handler.cpp): a plane with a part at 0xf4 (ChallengeFinishLineTrigger) and a box with a marker at 0xf0
 // (ChallengeFinishBoxTrigger), each in a pool of its own, with an optional "CullIndex".
 // This file's own functions come in the reverse of their order here, as the compiler places them; the two trigger
 // classes' come after them (see the REVISIT at the classes). See
@@ -28,10 +28,10 @@
 struct TriggerList;
 struct gaTrigger;
 
-// The track objects' handlers' base (src/unk_02074d0c.cpp; vtable 0x020e03c8, slot 2 pure), as src/unk_020a6b5c.cpp has it.
+// The track objects' handlers' base (src/race/track_object_handlers.cpp; vtable 0x020e03c8, slot 2 pure), as src/collision/camera_trigger_handler.cpp has it.
 struct TrackObjectHandler {
     // REVISIT: a byte the derived classes' constructors set to 1 between the two vtable stores, as in
-    // src/unk_020a6b5c.cpp.
+    // src/collision/camera_trigger_handler.cpp.
     u8 unk_04;
     TrackObjectHandler() : unk_04(1) {}
     virtual ~TrackObjectHandler() {}
@@ -39,7 +39,7 @@ struct TrackObjectHandler {
                      LuaRef* table) = 0;
 };
 
-// The handlers by name (src/unk_02074d0c.cpp, 0x18 bytes); only what this file calls.
+// The handlers by name (src/race/track_object_handlers.cpp, 0x18 bytes); only what this file calls.
 struct TrackObjectHandlers {
     u8 unk_04[0x14];
 
@@ -49,7 +49,7 @@ struct TrackObjectHandlers {
     void add(const char* name, TrackObjectHandler* handler);
 };
 
-// Main's camera trigger handler (src/unk_020a6b5c.cpp, 0x28 bytes).
+// Main's camera trigger handler (src/collision/camera_trigger_handler.cpp, 0x28 bytes).
 struct CameraTriggerHandler : TrackObjectHandler {
     u8 unk_08[0x20];
 
@@ -61,7 +61,7 @@ struct CameraTriggerHandler : TrackObjectHandler {
 
 // Overlay 2's "SoundSource" handler (12 bytes; 0x0211e660..0x0211e7ac is its object).
 struct SoundSourceHandler : TrackObjectHandler {
-    u32 noSample;  // See src/unk_ov002_0211e660.cpp. Was unk_08.
+    u32 noSample;  // See src/overlay2/ov002_car_rumble.cpp. Was unk_08.
 
     SoundSourceHandler();
     virtual ~SoundSourceHandler();
@@ -78,7 +78,7 @@ struct FixedCameraHandler : TrackObjectHandler {
                      LuaRef* table);
 };
 
-// The box (src/unk_020a6218.cpp).
+// The box (src/collision/trigger_box.cpp).
 struct TriggerBox {
     MtxFx43 matrix;
     MtxFx43 inverse;
@@ -95,7 +95,7 @@ struct TriggerBox {
     void func_020a64d4();
 };
 
-// The box trigger's marker (src/unk_020a7228.cpp; its base is overlay 2's TriggerMarker).
+// The box trigger's marker (src/collision/challenge_finish_box_part.cpp; its base is overlay 2's TriggerMarker).
 struct ChallengeFinishBoxPart {
     u8 unk_04[0xc];
 
@@ -109,7 +109,7 @@ struct ChallengeFinishBoxPart {
     void onEnter(int playerIndex);
 };
 
-// The plane trigger's part (4 bytes). REVISIT: main's functions for it (src/unk_020a7318.cpp) are empty and have C
+// The plane trigger's part (4 bytes). REVISIT: main's functions for it (src/core/pad_input.cpp) are empty and have C
 // names; what the part is, is not known.
 struct PlaneTriggerPart {
     u32 unk_00;
@@ -302,7 +302,7 @@ u8 ChallengeFinishBoxTrigger_T<N>::s_unk;
 
 typedef ChallengeFinishBoxTrigger_T<0> ChallengeFinishBoxTrigger;
 
-// Main's gaTrigger pool (data_020ffc70, src/unk_020a6b5c.cpp). The destructor clears it, so this unit's __sinit
+// Main's gaTrigger pool (data_020ffc70, src/collision/camera_trigger_handler.cpp). The destructor clears it, so this unit's __sinit
 // makes it too (under main's guard, data_020ffca0); the link keeps main's copy of it.
 // Was Unk_020a6b5c_Pool: symbols.txt kept the mangled names _ZN17Unk_020a6b5c_PoolI9gaTriggerE6s_poolE and its
 // guard variable at fixed addresses; MWCC won't define a static member through a typedef alias, so the template
@@ -348,11 +348,11 @@ struct ChallengeFinishBoxHandler : TrackObjectHandler {
                      LuaRef* table);
 };
 
-// What the list holds (MovableObjectList, src/unk_ov002_0210f770.cpp; was Unk_027e0bb0_Elem). The callers of
+// What the list holds (MovableObjectList, src/overlay2/ov002_puzzle_result_screen.cpp; was Unk_027e0bb0_Elem). The callers of
 // addElement/removeElement (0x021103fc, 0x021105a8, 0x0211086c) are TriggerList's destructors and constructor.
 struct MovableObjectList;
 
-// EVIDENCE: made by InGameMode::enter, deleted by its leave (src/unk_02091efc.cpp); its constructor registers overlay
+// EVIDENCE: made by InGameMode::enter, deleted by its leave (src/core/in_game_mode.cpp); its constructor registers overlay
 //   2's track object handlers ("FixedCamera", "CameraTrigger", "CarCamTrigger", "CameraFovTrigger", "SoundSource",
 //   "ChallengeFinishLine", "ChallengeFinishBox") with trackObjectHandlers, its destructor removes them and deletes
 //   the registry; TriggerList adds itself to its list (addElement) and takes itself off (removeElement).
@@ -366,11 +366,11 @@ struct TrackObjectSetup {
     void addElement(MovableObjectList* list);
 };
 
-// The one TrackObjectSetup (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// The one TrackObjectSetup (src/core/in_game_mode.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown: each pointer of 0x027e0ba4..0x027e0c04 standing with its class's file gives
-// their order; one object holding several of 0x027e0ba4..0x027e0bb8 (their creator src/unk_02091efc.cpp, or overlay
-// 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part src/unk_01fffa74.cpp, which uses all of them
+// their order; one object holding several of 0x027e0ba4..0x027e0bb8 (their creator src/core/in_game_mode.cpp, or overlay
+// 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part src/race/update_race.cpp, which uses all of them
 // but this one) would give it only by the size sort's chance order. Each choice links to the same bytes; only the
 // original's source or map would decide.
 #include <nitro/dtcm_begin.h>
@@ -378,7 +378,7 @@ struct TrackObjectSetup {
 TrackObjectSetup* trackObjectSetup;
 #include <nitro/dtcm_end.h>
 
-// REVISIT: main calls it by address (src/unk_02091efc.cpp); it does nothing.
+// REVISIT: main calls it by address (src/core/in_game_mode.cpp); it does nothing.
 extern "C" void func_ov002_0211e7ac(TrackObjectSetup* self);
 
 BOOL ChallengeFinishBoxHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,

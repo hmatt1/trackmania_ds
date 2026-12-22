@@ -1,7 +1,7 @@
 // 0x02078434..0x02079064 (.text), 0x01ffc744..0x01ffc950 (.itcm), 0x020d3d20..0x020d3d68 (.init), 0x020db628
 // (.ctor), 0x020e0774..0x020e07c0 (.data), 0x020fc150..0x020fc18c (.bss): one translation unit, Thumb.
 //
-// TextureManager, the texture manager (src/unk_020fc150.h, where its names carry their evidence), and the textures
+// TextureManager, the texture manager (src/graphics/texture_manager.h, where its names carry their evidence), and the textures
 // it makes (Texture, from the pool texturePool). The functions come in the reverse of their order here, then the
 // copies of the load queue's vector.
 #include <nitro.h>
@@ -85,7 +85,7 @@ static inline void* NNS_G3dGetResDataByIdx(const NNSG3dResDict* dict, u32 idx) {
 #define UNK_NAME_EQ(a, b) ((a)[0] == (b)[0] && (a)[1] == (b)[1] && (a)[2] == (b)[2] && (a)[3] == (b)[3])
 
 extern "C" {
-// EVIDENCE: see src/unk_020fc150.h. Was data_020fc150.
+// EVIDENCE: see src/graphics/texture_manager.h. Was data_020fc150.
 TextureManager* textureManager;
 // EVIDENCE: the pool of Texture, named "dsTexture" (0x60 blocks). Was data_020fc160.
 ObjectPool texturePool(0x60, "dsTexture");

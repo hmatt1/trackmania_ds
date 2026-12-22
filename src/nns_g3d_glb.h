@@ -1,5 +1,5 @@
 // NitroSystem's G3D global state (nnsys/g3d/glbstate.h; that include path is not in the build) and the inline
-// functions of it the game's code uses. Shared by src/unk_02046e5c.cpp and src/unk_02068b48.cpp.
+// functions of it the game's code uses. Shared by src/graphics/graphics_manager.cpp and src/graphics/debug_draw_render.cpp.
 #ifndef NNS_G3D_GLB_H
 #define NNS_G3D_GLB_H
 

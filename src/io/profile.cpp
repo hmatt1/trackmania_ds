@@ -1,6 +1,6 @@
 // 0x020af860..0x020b00e8 (.text), 0x020e2dfc..0x020e2e20 (.data): one translation unit, all ARM code.
 //
-// Profile, the first of the objects of the save tables (src/unk_02042600.h; SaveTables's constructor makes
+// Profile, the first of the objects of the save tables (src/io/save_tables.h; SaveTables's constructor makes
 // three): flags, small numbers and nine texts of up to 10 characters. vf2 sets the defaults, vf3 reads the fields,
 // vf4 writes them, vf5 gives 22; the setters mark the object changed (unk_04). The functions come in the reverse of
 // their order here.
@@ -16,7 +16,7 @@ extern "C" {
 u32 stringLength(const char* str);
 int compareStrings(const char* a, const char* b);
 void copyString(char* dst, const char* src);
-// The buffer vf3's texts are read into. Not this file's: the link order puts it in src/unk_02041e40.cpp's .bss
+// The buffer vf3's texts are read into. Not this file's: the link order puts it in src/io/save_tables_load.cpp's .bss
 // (picked there, see that file), between saveTables and cardBackup.
 extern char saveTextBuffer[11];
 }

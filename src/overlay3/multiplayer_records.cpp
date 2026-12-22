@@ -2,7 +2,7 @@
 // the implicit destructor's copies, those of vf10 and vf11 and the vector's template copy (ARM).
 //
 // The multiplayer records screen: MultiplayerRecordsScreen (index 0x4b), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). Top "FE/Screen/ReputationRecordsTopBG", bottom "FE/Screen/GenericBottomBG", title
+// (src/overlay3/front_end_menu_item.h). Top "FE/Screen/ReputationRecordsTopBG", bottom "FE/Screen/GenericBottomBG", title
 // "ButtonMultiRecords". For each opponent in opponents it shows the championships and the races won, lost and played,
 // the player's name against the opponent's ("Versus"); the arrows (keys 1008, 1009) go through the opponents, 1001
 // goes back (0x34). Nothing in the ROM fills opponents: vf8 sets the count to 0 and so always shows "NoMPRec" (the
@@ -25,14 +25,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: soundEffectNames's object (0x68 bytes, src/unk_0203ddb0.cpp), only the part this unit passes on.
+// REVISIT: soundEffectNames's object (0x68 bytes, src/sound/sound_effect_names.cpp), only the part this unit passes on.
 struct SoundEffectNames {
     u8 unk_00[0x20];
     u8 unk_20[0x48];
     SoundEffectNames();
 };
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_ov003_02106e70_Profile (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_ov003_02106e70_Profile (a view) here.
 
 struct UiSpriteTable;
 extern "C" {
@@ -44,7 +44,7 @@ MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 

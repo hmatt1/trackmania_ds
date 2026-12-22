@@ -5,7 +5,7 @@
 // pool. The pool's strings ("screens/%s/TrackPieceLayout" ... "FrontEnd/Screen/BlankTopBG_1Bit", then MSL's
 // basic_string and tree messages) are used by no code in the ROM: the object's own functions were dropped by the
 // link, and only their strings and these copies show that they existed. It is an object of its own: the object
-// before it (src/unk_020d0da0.cpp) has no strings and no vector, and the next one's vtables come after this pool
+// before it (src/io/saved_tracks.cpp) has no strings and no vector, and the next one's vtables come after this pool
 // (an object's pool follows its vtables).
 //
 // REVISIT: everything but the element type and the vector is a stand-in. FrontEndMenuItem_push_back_standin is not the original
@@ -18,7 +18,7 @@
 
 #include "menus/front_end_menu_item.h"
 
-// The vector's element: src/unk_020d1c4c.h.
+// The vector's element: src/menus/front_end_menu_item.h.
 
 // ---- the stand-in (REVISIT, see the top) ----
 

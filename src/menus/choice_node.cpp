@@ -9,8 +9,8 @@ MenuNode* makeButton(UiFactory* self, int kind, u32 id, u32 keys, const FxVec2& 
 }
 
 // NOTE: 0x0208f868 makes the counted pointer to the node from a text node's; it is defined here under the plain name
-// the other units call (src/unk_020c4f64.cpp, src/unk_020c6010.cpp, ...). Its real form: see the REVISIT at
-// PtrFrom in src/unk_0208a960.h.
+// the other units call (src/menus/ghost_select_screen.cpp, src/hud/network_panel.cpp, ...). Its real form: see the REVISIT at
+// PtrFrom in src/menus/ui_nodes.h.
 // EVIDENCE: returns Ptr<MenuNode>(text); the screens pass a text node's pointer through it to addNode.
 //   Was func_0208f868.
 extern "C" Ptr<MenuNode> toNodePtr(TextNode* text) {

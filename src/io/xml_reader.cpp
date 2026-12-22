@@ -1,7 +1,7 @@
 // 0x0205c348..0x0205cb28 (.text), 0x020db3bc..0x020db3e4 (.rodata), 0x020de600..0x020de6b8 (.data), 0x020f572c (.bss,
 // xmlReader): one translation unit, Thumb.
 //
-// XmlReader reads text into a tree of XmlElement (src/unk_020de370.h): parse makes the root and
+// XmlReader reads text into a tree of XmlElement (src/io/xml.h): parse makes the root and
 // readElement reads one element (its name, its name="value" pairs, then its children up to the closing tag, or a
 // text up to the next '<' as an element "__EmbeddedData"), with XmlCursor's functions reading names, quoted values
 // and fixed strings and skipping spaces. unescape turns &lt; &gt; &amp; &quot; back into characters. The
@@ -27,7 +27,7 @@ extern "C" int strnicmp(const char*, const char*, size_t);
 // file, or functions too big to inline).
 #pragma auto_inline off
 
-// The reader of the .pvs files, made for each file and deleted after it (src/unk_02058474.cpp).
+// The reader of the .pvs files, made for each file and deleted after it (src/resources/pvs_data.cpp).
 // EVIDENCE: PvsData::load makes the XmlReader here, parses with it and deletes it. Was data_020f572c.
 extern "C" {
 XmlReader* xmlReader;

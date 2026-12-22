@@ -32,7 +32,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void raceHudShowCountdownBacking(RaceHud* self, int showCountdown);
 }
@@ -53,7 +53,7 @@ struct HudTimer {
 
 // ---- the unit ----
 
-// EVIDENCE: the network race's HUD panel: NetworkRace (state 0x27, src/unk_020a7a0c.cpp) creates it with the
+// EVIDENCE: the network race's HUD panel: NetworkRace (state 0x27, src/network/network_race.cpp) creates it with the
 //   players, the points mode and the limit, keeps each player's best time in it (setBestTime from the players'
 //   finish times; the result screens read getBestTime), and the strings above are its texts; RaceHud::networkPanel.
 //   Was Unk_020c6ffc.

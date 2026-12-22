@@ -1,7 +1,7 @@
 // 0x0209f8cc..0x020a0350 (.text), 0x020e1dd0..0x020e1e68 (.data): one translation unit, all ARM code.
 //
-// PlayerNameText, a particle system (ParticleSystem, src/unk_02077390.h) that draws a text, one quad for each
-// character, centred on a position and facing the camera. It is the twin of PlayerNameBacking (src/unk_020cf094.cpp),
+// PlayerNameText, a particle system (ParticleSystem, src/graphics/visual_particle.h) that draws a text, one quad for each
+// character, centred on a position and facing the camera. It is the twin of PlayerNameBacking (src/hud/player_name_backing.cpp),
 // which draws the same kind of text as one quad: the same members, constructor and updateFromPosition (the alpha and
 // the size from the distance between the camera of view 0 and a position), and only draw differs. The texture is
 // "network/font", 16 by 16 characters of 16 texels. As the first object in link order with a class whose virtual

@@ -18,7 +18,7 @@
 #include "save_tables.h"
 #include "camera_controller.h"
 // FxVec3 (the game's vector) is read here in ARM: SpringCamera's velocity and lookAt are made zero by its constructor
-// FxVec3(x, y, z), whose copy (0x0211e114) is ARM (src/unk_020a58ac.h, after this, has the class Thumb otherwise).
+// FxVec3(x, y, z), whose copy (0x0211e114) is ARM (src/car/car_physics.h, after this, has the class Thumb otherwise).
 // This file had its own class for SpringCamera's vectors, SpringCameraVec.
 #include <nitro/code32.h>
 #include "fx_vec3.h"
@@ -91,7 +91,7 @@ struct StaticCamera : CameraController {
 };
 
 // EVIDENCE: what cameraManagerAddFixedCamera stores per name: a position and a field of view; its only caller is the
-//   "FixedCamera" handler (FixedCameraHandler, src/unk_ov002_021239c8.cpp: "FOV", default 65.0). Was
+//   "FixedCamera" handler (FixedCameraHandler, src/overlay2/ov002_static_camera.cpp: "FOV", default 65.0). Was
 //   Unk_027e0bac_FixedCam.
 struct FixedCameraEntry {
     VecFx32 pos;
@@ -107,22 +107,22 @@ struct FixedCameraEntry {
     }
 };
 
-// RaceSetup (src/unk_020ffc58.h, src/unk_02093890.cpp), only what this file reads. Was Unk_027e0bac_020ffc58.
+// RaceSetup (src/race/race_setup.h, src/race/race_setup.cpp), only what this file reads. Was Unk_027e0bac_020ffc58.
 struct RaceSetup {
     u8 unk_00[0x20];
-    u32 environment;  // See src/unk_02093890.cpp. Was unk_20.
+    u32 environment;  // See src/race/race_setup.cpp. Was unk_20.
 };
 
 // EVIDENCE: a view of LocalPlayer (physics at 0xb4). Was Unk_027e0bac_Player.
 struct LocalPlayerView {
     u8 unk_00[0xB4];
-    CarPhysics* physics;  // See src/unk_ov002_02111758.cpp (LocalPlayer). Was unk_B4.
+    CarPhysics* physics;  // See src/overlay2/ov002_local_player.cpp (LocalPlayer). Was unk_B4.
 };
 
 // EVIDENCE: owns one CameraController of each kind (indexed by kind), updates them each frame with the car's matrix
 //   (cameraManagerUpdate), blends the active ones by weight into the scene camera's matrix and FOV, and switches
 //   between them (cameraManagerActivate/SwitchTo/FadeTo; race-end states switch to kind 4,
-//   TrackEditor (src/unk_020986dc.cpp, "puz/%s/%d") to kind 5). Made and deleted by 0x02091efc and 0x02095904 around the race. Was Unk_027e0bac.
+//   TrackEditor (src/editor/track_editor.cpp, "puz/%s/%d") to kind 5). Made and deleted by 0x02091efc and 0x02095904 around the race. Was Unk_027e0bac.
 struct CameraManager {
     std::vector<CameraController*> cameras;  // EVIDENCE: 12 slots, each camera at its kind; cameraManagerGetCamera returns one. Was unk_00.
     std::map<NameId<CameraNames>, FixedCameraEntry> fixedCameras;  // EVIDENCE: cameraManagerAddFixedCamera's map (name -> pos, fov). Was unk_0C.

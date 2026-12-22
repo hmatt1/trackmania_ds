@@ -9,12 +9,12 @@
 
 #include "ref_counted.h"
 
-struct VisualContext;  // src/unk_020dd5b8.h
+struct VisualContext;  // src/graphics/visual_context.h
 
 // A pool of blocks of one size (poolAlloc takes a block, poolFree gives one back): chunkBlocks the number of
 // blocks, name its name (the pooled class's: "elVisual3d", ...). Each one is a global its class's file defines.
 // EVIDENCE: a pool of blocks of one class's size, named by the class ("gaTrigger", "dsVisual2dSpriteContextFast",
-//   ...): poolAlloc / poolFree / poolRelease (src/unk_0207a668.cpp). Was Unk_020fbef4.
+//   ...): poolAlloc / poolFree / poolRelease (src/graphics/object_pool.cpp). Was Unk_020fbef4.
 struct ObjectPool {
     u32 chunkBlocks;  // EVIDENCE: the constructor's n: poolAlloc allocates that many blocks at once (new u8[chunkBlocks * size]). Was unk_00.
     const char* name;  // EVIDENCE: the constructor's name ("elVisual3d", "dsTexture", "gaTrigger", ...). Was unk_04.

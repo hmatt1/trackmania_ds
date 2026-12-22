@@ -1,8 +1,8 @@
 // Overlay 3, 0x02118458..0x021189d4 (.text), 0x02125634..0x021257e4 (.data): one translation unit, Thumb code but the
 // copies of the inline vf27 (ARM).
 //
-// The shop's block lists: three classes derived from the main module's ShopBlockListScreen (src/unk_020d0734.h), one per
-// environment, which 0x02042b70 creates (src/unk_02042a10.cpp): ShopBlocksStadiumScreen (index 0x7e, the stadium's
+// The shop's block lists: three classes derived from the main module's ShopBlockListScreen (src/menus/shop_block_list_screen.h), one per
+// environment, which 0x02042b70 creates (src/core/state_machine_states.cpp): ShopBlocksStadiumScreen (index 0x7e, the stadium's
 // blocks), ShopBlocksDesertScreen (0x7f, the desert's) and ShopBlocksRallyScreen (0x80, the rally's). The constructor sets
 // the environment (environment, was unk_E8); vf25 adds the environment's blocks (progression's count, the base's vf28 of kind 1)
 // and goes back to the shop's environment menu (0x7b); vf27 is the title "ShopBlocksButton". onLButton makes the next

@@ -2,8 +2,8 @@
 //
 // SpriteCharacters, the objects of the table SpriteCharTable (tag SpriteNames): 2D character data loaded by name from
 // "graphics/2dsprites/<language>/<name>.ncgr", or "graphics/2dsprites/common/<name>.ncgr" when the first does not
-// exist, and its loader SpriteCharTable::create. Its base is src/unk_02054d08.cpp's FileResource for this tag (the bases'
-// copies the ROM keeps are src/unk_02079684.cpp's, the tag's first object). The object's functions come in the
+// exist, and its loader SpriteCharTable::create. Its base is src/resources/model_resource.cpp's FileResource for this tag (the bases'
+// copies the ROM keeps are src/resources/sprite_anim_bank.cpp's, the tag's first object). The object's functions come in the
 // reverse of their order here, then the thunks.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
@@ -34,7 +34,7 @@ struct SpriteCharacters : FileResource<SpriteNames> {
     virtual void freeFileData();
 };
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
@@ -52,7 +52,7 @@ SpriteCharacters::~SpriteCharacters() { freeFileData(); }
 BOOL SpriteCharacters::load(const char* name_) {
     char path[304];
     // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
-    // src/unk_02079684.cpp; the original may have had the directories elsewhere.
+    // src/resources/sprite_anim_bank.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dsprites/";
     strcpy(path, dir);
     strcat(path, textTableGetLanguageCode(textTable));

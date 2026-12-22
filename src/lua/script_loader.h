@@ -1,4 +1,4 @@
-// ScriptLoader (singleton s_instance 0x020f57bc, src/unk_02060598.cpp): makes the Lua objects (LuaScript)
+// ScriptLoader (singleton s_instance 0x020f57bc, src/lua/script_loader.cpp): makes the Lua objects (LuaScript)
 // of the scripts in the 11th resource table; LuaScriptPtr is its counted pointer to them.
 #ifndef UNK_02060A0C_H
 #define UNK_02060A0C_H

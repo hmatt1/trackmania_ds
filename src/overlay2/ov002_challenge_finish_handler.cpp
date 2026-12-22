@@ -1,6 +1,6 @@
 // Overlay 2, 0x0210a6e8..0x0210af48 (.text), 0x0212b688..0x0212b72c (.rodata): one translation unit, all ARM code.
 //
-// RoadPainter (0x2c bytes): the puzzle/track editor's road painter (src/unk_020986dc.cpp's TrackEditor::roadPainter).
+// RoadPainter (0x2c bytes): the puzzle/track editor's road painter (src/editor/track_editor.cpp's TrackEditor::roadPainter).
 // While the stylus drags over the grid (roadPainterPaint, the new and the previous grid position) it lays road
 // pieces: the piece under the old position is replaced by the one that joins it to its neighbours in the direction
 // of the move, and a new piece goes under the new position. family is the first id of the chosen piece family (0:
@@ -13,21 +13,21 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// A track piece (src/unk_ov002_0212437c.cpp has more of it).
+// A track piece (src/overlay2/ov002_collision_world_base.cpp has more of it).
 struct TrackPiece {
-    s32 id;  // piece id See src/unk_ov002_02106a20.cpp. Was unk_00.
+    s32 id;  // piece id See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
     u8 unk_04[0x9c - 0x04];
-    u8 rotation;  // rotation (0..3) See src/unk_ov002_02106a20.cpp. Was unk_9C.
-    u8 collisionEnabled;  // See src/unk_ov002_02106a20.cpp. Was unk_9D.
-    u8 raised;  // See src/unk_ov002_02106a20.cpp. Was unk_9E.
-    u8 fixed;  // See src/unk_ov002_02106a20.cpp. Was unk_9F.
+    u8 rotation;  // rotation (0..3) See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9C.
+    u8 collisionEnabled;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9D.
+    u8 raised;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9E.
+    u8 fixed;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_9F.
     u8 unk_A0[0xc0 - 0xa0];
 
     TrackPiece(u32 id_, VecFx32* pos, int rot);
     ~TrackPiece();
 };
 
-// The grid's undo record (src/unk_ov002_0212437c.cpp).
+// The grid's undo record (src/overlay2/ov002_collision_world_base.cpp).
 struct EditorUndoEntry {
     s32 action;
     VecFx32 pos;
@@ -39,7 +39,7 @@ struct EditorGrid;
 
 struct RaceSetup {
     u8 unk_00[0x20];
-    s32 environment;  // environment See src/unk_02093890.cpp. Was unk_20.
+    s32 environment;  // environment See src/race/race_setup.cpp. Was unk_20.
 };
 
 extern "C" {

@@ -1,7 +1,7 @@
 // 0x02078244..0x02078434 (.text), DTCM .bss 0x027e089c..0x027e08a4 (subObjPaletteState, mainObjPaletteState): one translation
 // unit, Thumb.
 //
-// PaletteSlots, the graphics manager's palette slots (src/unk_0207841c.h): a palette (one of the 16 of an
+// PaletteSlots, the graphics manager's palette slots (src/resources/palette_slots.h): a palette (one of the 16 of an
 // MapPalette) is copied into a free slot the first time it is asked for and shared by count after that. Slot 0 is
 // kept back unless the caller allows it. The functions come in the reverse of their order here.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
@@ -12,11 +12,11 @@
 #include "palette_slots.h"
 
 // Per engine (0x027e089c the sub, 0x027e08a0 the main), what has taken the whole OBJ palette: 1 a 2D sprite context
-// (src/unk_02081fd0.cpp), 2 the graphics manager's setSpritePalette (src/unk_02046e5c.cpp), 0 none. In DTCM.
-// REVISIT: owner picked, not shown: the link order allows src/unk_02071d9c.cpp (its three 4-byte DTCM words could
+// (src/graphics/visual2d_sprite_context_fast.cpp), 2 the graphics manager's setSpritePalette (src/graphics/graphics_manager.cpp), 0 none. In DTCM.
+// REVISIT: owner picked, not shown: the link order allows src/graphics/visual3d_context.cpp (its three 4-byte DTCM words could
 // sort either side of them) or any object after it and before sbc_tm.o (not sbc_tm.o itself: its 1-byte
 // data_027e08a4 would sort before them), or an overlay object linked there; the two need not even share an object.
-// Their users (src/unk_02046e5c.cpp, src/unk_02081fd0.cpp) are outside that range, and each choice links to the
+// Their users (src/graphics/graphics_manager.cpp, src/graphics/visual2d_sprite_context_fast.cpp) are outside that range, and each choice links to the
 // same bytes, so only the original's source or map would decide. This file's palette slots are the closest topic;
 // nothing in it uses them. Defined main first only because the size sort then gives the ROM's order (sub first);
 // defined in address order they come out swapped.

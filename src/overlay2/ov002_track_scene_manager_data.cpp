@@ -58,19 +58,19 @@ extern "C" TrackPieceCatalog* trackPieceCatalog;
 
 struct RaceTrack {
     u8 unk_00[0x24a4];
-    u32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    u32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
 };
 extern "C" RaceTrack* raceTrack;
 
 // 0x4c-byte object allocated from visualShaderPool (inlined ctor in trackSceneSetStartModel).
 // EVIDENCE: its operator new / delete take 0x4c-byte blocks from visualShaderPool, the ObjectPool named
-//   "elVisualShader" (src/unk_02088b78.cpp), the el prefix dropped as for Visual3d; it is set as a Visual3d's
+//   "elVisualShader" (src/graphics/lamp_material.cpp), the el prefix dropped as for Visual3d; it is set as a Visual3d's
 //   unk_18. Was Unk_027e0bb8_9C_18.
 struct VisualShader : virtual RefCounted {
-    // EVIDENCE: lampAlpha0..2: the alpha (0..31) of the lamp materials of kind 0..2: LampMaterial (src/unk_02088b78.cpp)
+    // EVIDENCE: lampAlpha0..2: the alpha (0..31) of the lamp materials of kind 0..2: LampMaterial (src/graphics/lamp_material.cpp)
     //   puts byte 4 + kind into the material's polygon alpha and draws nothing while it is 0; kind 0 is "blight" /
-    //   "StartRed", 1 "rlight" / "StartAmber", 2 "hlight" / "StartGreen" (src/unk_02071d9c.cpp). The start lights
-    //   below and PlayerCar's brake and reverse lights (src/unk_ov002_0210bdfc.cpp) set them. Was unk_04.
+    //   "StartRed", 1 "rlight" / "StartAmber", 2 "hlight" / "StartGreen" (src/graphics/visual3d_context.cpp). The start lights
+    //   below and PlayerCar's brake and reverse lights (src/overlay2/ov002_player_car.cpp) set them. Was unk_04.
     s8 lampAlpha0;
     s8 lampAlpha1;  // EVIDENCE: see lampAlpha0 (kind 1). Was unk_05.
     s8 lampAlpha2;  // EVIDENCE: see lampAlpha0 (kind 2). Was unk_06.
@@ -81,7 +81,7 @@ struct VisualShader : virtual RefCounted {
     fx32 unk_14;
     fx32 unk_18;
     // EVIDENCE: for the "matt" material the 3D context takes the palette from this model (ModelTable) when it is not
-    //   -1 (loadModelSlot, src/unk_02071d9c.cpp); PlayerCar assigns it a name. Was unk_1C.
+    //   -1 (loadModelSlot, src/graphics/visual3d_context.cpp); PlayerCar assigns it a name. Was unk_1C.
     s32 paintModelName;
     // EVIDENCE: the palette variant the 3D context fills ("matt", Model::fillPaletteVariant) when it differs from the
     //   one it last filled (drawVisual3dContext). Was unk_20.
@@ -126,17 +126,17 @@ struct VisualShader : virtual RefCounted {
     static void operator delete(void* p, size_t size) { poolFree(&visualShaderPool, p, size, size); }
 };
 
-// See src/unk_020dd5b8.h (VisualContext). Was Unk_027e0bb8_9C_0C.
+// See src/graphics/visual_context.h (VisualContext). Was Unk_027e0bb8_9C_0C.
 struct VisualContext {
     virtual ~VisualContext();
 };
 
-// EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h); the start piece's model. Was Unk_027e0bb8_9C.
+// EVIDENCE: a partial view of Visual3d (src/graphics/visual3d.h); the start piece's model. Was Unk_027e0bb8_9C.
 struct Visual3dView : virtual RefCounted {
     u8 unk_04[0x08];
-    VisualContext* context;  // See src/unk_020578d4.h (Visual). Was unk_0C.
+    VisualContext* context;  // See src/graphics/visual.h (Visual). Was unk_0C.
     u8 unk_10[0x08];
-    RefPtr<VisualShader> shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
+    RefPtr<VisualShader> shader;  // See src/graphics/visual3d.h (Visual3d). Was unk_18.
     void setShader(VisualShader* shader_) { shader = shader_; }
 };
 
@@ -152,9 +152,9 @@ enum SurfaceIndex { UNK_027E0BB8_E04_MAX = 0x7fffffff };
 // No typedef: SurfaceIndex is the enum name directly.
 
 // REVISIT: the name only. The ROM's array constructor/destructor pointers for backdrop are main's
-// _ZN11Visual3dRefD1Ev (0x02005a3c, src/unk_020052cc.cpp) and a Thumb default constructor at 0x0210e4f4, so the four
+// _ZN11Visual3dRefD1Ev (0x02005a3c, src/race/race_state.cpp) and a Thumb default constructor at 0x0210e4f4, so the four
 // visuals' counted pointer is a class with the name unk_020052cc.cpp gives it; its body is RefPtr's.
-// EVIDENCE: a counted pointer to a Visual3d, as src/unk_020052cc.cpp's. Was Unk_02005a3c.
+// EVIDENCE: a counted pointer to a Visual3d, as src/race/race_state.cpp's. Was Unk_02005a3c.
 struct Visual3dRef {
     Visual3d* ptr;
 
@@ -201,7 +201,7 @@ struct TrackScene {
     FxColor material0Ambient;  // EVIDENCE: setMaterialColors(0, ...)'s ambient (GraphicsManager::materialAmbient[0]); numbers 3..5. Was unk_2C.
     FxColor material0Diffuse;  // EVIDENCE: setMaterialColors(0, ...)'s diffuse (materialDiffuse[0]); numbers 6..8; FineSmokeEmitter tints by it. Was unk_3C.
     FxColor material0Specular;  // EVIDENCE: setMaterialColors(0, ...)'s specular (materialSpecular[0]); numbers 9..11. Was unk_4C.
-    FxColor groundColor;  // EVIDENCE: config/tracks entry's numbers 12..14; GroundParticles (src/unk_0209f470.cpp) takes it as the vertex colour of its ground quads. Was unk_5C.
+    FxColor groundColor;  // EVIDENCE: config/tracks entry's numbers 12..14; GroundParticles (src/graphics/ground_particles.cpp) takes it as the vertex colour of its ground quads. Was unk_5C.
     FxColor material1Ambient;  // EVIDENCE: setMaterialColors(1, ...)'s ambient (materialAmbient[1]); numbers 15..17. Was unk_6C.
     FxColor material1Diffuse;  // EVIDENCE: setMaterialColors(1, ...)'s diffuse (materialDiffuse[1]); numbers 18..20. Was unk_7C.
     FxColor material1Specular;  // EVIDENCE: setMaterialColors(1, ...)'s specular (materialSpecular[1]); numbers 21..23. Was unk_8C.
@@ -233,11 +233,11 @@ static const char* const s_surfaceNames[] = {
     "Wood", "SpeedBoost", "SpeedTrap", "LoopDeLoop", "HalfLoop", "Stone"
 };
 
-// The one TrackScene (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// The one TrackScene (src/core/in_game_mode.cpp makes and deletes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown: each pointer of 0x027e0ba4..0x027e0c04 standing with its class's file gives
-// their order; one object holding several of 0x027e0ba4..0x027e0bb8 (their creator src/unk_02091efc.cpp, or overlay
-// 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part src/unk_01fffa74.cpp, which uses all of them
+// their order; one object holding several of 0x027e0ba4..0x027e0bb8 (their creator src/core/in_game_mode.cpp, or overlay
+// 2's RaceTrack object, linked after unk_020a0350.o by its ITCM part src/race/update_race.cpp, which uses all of them
 // but 0bb0) would give it only by the size sort's chance order. Each choice links to the same bytes; only the
 // original's source or map would decide.
 #include <nitro/dtcm_begin.h>
@@ -295,7 +295,7 @@ TrackScene::~TrackScene() {
 }
 
 // EVIDENCE: surfaces[idx] (the last for an index past the end, then the first if negative, else 0); PlayerCar's
-//   constructor (src/unk_ov002_0210bdfc.cpp) starts its wheels' surface with trackSceneGetSurface(trackScene, -1), the
+//   constructor (src/overlay2/ov002_player_car.cpp) starts its wheels' surface with trackSceneGetSurface(trackScene, -1), the
 //   slot setWheel fills with CarPhysics's wheel surface. Was func_ov002_02122b50.
 //   Workbench sessions 20261123-000950, 20261210-141258/141300: its only caller was PlayerCar::PlayerCar, once per
 //   car made (7 calls, f2605..5107).
@@ -321,7 +321,7 @@ extern "C" s32 trackSceneGetSurface(TrackScene* self, u32 idx) {
 }
 
 // EVIDENCE: loads the sky, the ground particles, the lights, the ground plane, the texture batch, the piece catalog
-//   (loadLayout, loadPieceData) and the environment's backdrop (src/unk_02091efc.cpp, starting a race). Was
+//   (loadLayout, loadPieceData) and the environment's backdrop (src/core/in_game_mode.cpp, starting a race). Was
 //   func_ov002_021224f4.
 extern "C" void trackSceneLoad(TrackScene* self) {
     RaceSetup* cfg = raceSetup;
@@ -448,7 +448,7 @@ extern "C" void trackSceneUnload(TrackScene* self) {
 
 #include <nitro/code32.h>
 
-// EVIDENCE: per frame (src/unk_01fffa74.cpp, RaceTrack): moves the sky with the camera and turns two lights to
+// EVIDENCE: per frame (src/race/update_race.cpp, RaceTrack): moves the sky with the camera and turns two lights to
 //   the camera's direction. Was func_ov002_02121ee4.
 extern "C" void trackSceneUpdate(TrackScene* self) {
     GraphicsManagerBase* gfx = graphicsManager;

@@ -1,6 +1,6 @@
 // 0x0205be40..0x0205c348 (.text), 0x020de574..0x020de600 (.data): one translation unit, Thumb.
 //
-// XmlElement::getAttribute (the value of the pair with a given name, src/unk_020de370.h), then the copies of the
+// XmlElement::getAttribute (the value of the pair with a given name, src/io/xml.h), then the copies of the
 // pairs' vector code: push_back and what it needs, the pair's copy constructor, the vector's late members
 // (append_realloc .. erase_at_end) and three of std::string's accessors (0x0205c248..0x0205c250, which other
 // objects' copies call). The copies that the first user (0x02058474's object: the vtable and destructors of

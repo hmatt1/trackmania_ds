@@ -1,7 +1,7 @@
 // Overlay 3, 0x021196dc..0x02119e44 (.text), 0x02125e04..0x02125f50 (.data): one translation unit, all ARM code.
 //
 // The shop's purchase confirmation: ShopPurchaseConfirmScreen (index 0x79), derived from FrontEndMenuScreen
-// (src/unk_ov003_0211fbb0.h). The shop's lists (src/unk_ov003_02117fd0.cpp, vf5) give it the thing to buy
+// (src/overlay3/front_end_menu_item.h). The shop's lists (src/overlay3/shop_lists_base.cpp, vf5) give it the thing to buy
 // (setItem: its number itemNumber, its kind itemKind (0 a track, 1 a block of the current environment, 2 a skin)
 // and its name unk_F0). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
 // the price; vf25 makes "YesButtonText" and "NoButtonText", both back to the list (unk_10); vf23 on yes buys: clears
@@ -33,20 +33,20 @@
 struct UiSpriteTable;
 struct MenuState;
 
-// REVISIT: as src/unk_020cf7e8.cpp has it.
+// REVISIT: as src/menus/shop_block_list_screen.cpp has it.
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
+    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 
 struct BackgroundFader {
     u8 unk_00[0x04];
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04, unk_1C.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04, unk_1C.
     u8 unk_34[0x38 - 0x34];
 };
 
-// The lists 0x7e..0x80 (src/unk_020cf7e8.cpp): only the function this unit calls (rebuilds the list).
+// The lists 0x7e..0x80 (src/menus/shop_block_list_screen.cpp): only the function this unit calls (rebuilds the list).
 struct ShopBlockListScreen {
     void updateBlockModel();
 };

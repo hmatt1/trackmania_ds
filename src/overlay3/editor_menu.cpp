@@ -1,8 +1,8 @@
 // Overlay 3, 0x02100824..0x02100a00 (.text), 0x02121f80..0x021220a0 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// EditorMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x67), derived from
-// FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the editor menu. Its vf25 makes three items
+// EditorMenuScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x67), derived from
+// FrontEndMenuScreen (src/overlay3/front_end_menu_item.h): the editor menu. Its vf25 makes three items
 // ("CreateChallengeButton" leading to 99, "LoadChallengeButton" 0x68, "ShareChallengeButton" 0x38), three shown, the
 // first at y 7, step 26, back to screen 5 (the main menu), and sets the menu state's menuStateSetTrack value to -1;
 // its vf8 adds the title "EditorMenuTitle"; its vf3 sets raceSetup->trackNumber to -1. The object starts with the

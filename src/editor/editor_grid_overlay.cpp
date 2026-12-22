@@ -1,5 +1,5 @@
 // 0x020d1ff8..0x020d2f14 (.text), 0x020e52cc..0x020e5354 (.data): one translation unit, all ARM code.
-// EditorGridOverlay, the particle system that TrackEditor (src/unk_020986dc.cpp) keeps in its gridOverlay: it draws a
+// EditorGridOverlay, the particle system that TrackEditor (src/editor/track_editor.cpp) keeps in its gridOverlay: it draws a
 // box at a piece's place (drawPieceBox, drawSelectionBox, drawBoxFaces) and a grid of lines (drawGrid,
 // drawGridLines) with immediate G3 commands. See docs/2026-12-09_object_020d1ff8_notes.md.
 #include <nitro.h>
@@ -10,8 +10,8 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: local views of the owner (TrackEditor, defined in src/unk_020986dc.cpp) and of its pieces (TrackPiece,
-// defined in src/unk_ov002_02106a20.cpp; src/unk_020986dc.cpp has its own copy), read through casts; neither class
+// REVISIT: local views of the owner (TrackEditor, defined in src/editor/track_editor.cpp) and of its pieces (TrackPiece,
+// defined in src/overlay2/ov002_track_editor_pieces.cpp; src/editor/track_editor.cpp has its own copy), read through casts; neither class
 // is in a header yet. Only what this file reads.
 
 // EVIDENCE: a view of TrackPiece (TrackEditor's newPiece/selectedPiece/hoverPiece). Was Unk_020d1ff8_Piece.
@@ -19,7 +19,7 @@ struct TrackPieceView {
     s32 unk_00;
     u32 shapeId;  // Was unk_04. piece shape ID passed to getShape().
     u8 unk_08[0x20];
-    VecFx32 position;  // See src/unk_ov002_02106a20.cpp (TrackPiece). Was unk_28.
+    VecFx32 position;  // See src/overlay2/ov002_track_editor_pieces.cpp (TrackPiece). Was unk_28.
     u8 unk_34[0x68];
     const VecFx32& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
     u8 rotation;  // Was unk_9C. piece rotation (0..3 quarter turns).
@@ -28,17 +28,17 @@ struct TrackPieceView {
 // EVIDENCE: a view of TrackEditor (editMode, newPiece, selectedPiece, hoverPiece). Was Unk_020d1ff8_Owner.
 struct TrackEditorView {
     u8 unk_00[0xa8];
-    s32 editMode;  // See src/unk_020986dc.cpp. Was unk_A8.
+    s32 editMode;  // See src/editor/track_editor.cpp. Was unk_A8.
     u8 unk_AC[0x104 - 0xac];
-    TrackPieceView* newPiece;  // See src/unk_020986dc.cpp. Was unk_104.
-    TrackPieceView* selectedPiece;  // See src/unk_020986dc.cpp. Was unk_108.
-    TrackPieceView* hoverPiece;  // See src/unk_020986dc.cpp. Was unk_10C.
+    TrackPieceView* newPiece;  // See src/editor/track_editor.cpp. Was unk_104.
+    TrackPieceView* selectedPiece;  // See src/editor/track_editor.cpp. Was unk_108.
+    TrackPieceView* hoverPiece;  // See src/editor/track_editor.cpp. Was unk_10C.
 };
 
 // EVIDENCE: a view of TrackPieceShape (sx, sy, sz). Was Unk_02126f2c_Info.
 struct TrackPieceShapeView {
     u8 unk_00[8];
-    u8 sx;  // See src/unk_020986dc.cpp (TrackPieceShape). Was unk_08.
+    u8 sx;  // See src/editor/track_editor.cpp (TrackPieceShape). Was unk_08.
     u8 sy;  // See TrackPieceShape. Was unk_09.
     u8 sz;  // See TrackPieceShape. Was unk_0A.
 };

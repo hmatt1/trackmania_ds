@@ -1,6 +1,6 @@
 // 0x02043858..0x02046e5c (.text), 0x020dd390..0x020dd440 (.data): one translation unit, Thumb.
 //
-// The functions of NameId<T> and NameTable<T> (src/unk_020069b8.h), instantiated for ten tag types,
+// The functions of NameId<T> and NameTable<T> (src/resources/name_table.h), instantiated for ten tag types,
 // and the std::vector and std::string functions they need. The linker drops what nothing calls (some tags' handles
 // have no constructor from a name, for example).
 #include <nitro/types.h>

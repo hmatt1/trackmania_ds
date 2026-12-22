@@ -2,8 +2,8 @@
 //
 // Most of its code is copies of inline functions and std::vector templates (CodeWarrior binding 13, "multidef"):
 // the linker keeps the first copy in link order, so the rest of the game calls these. Its classes are the ones of
-// src/unk_020069b8.h (the table, its element and the handle, as instances of the templates there) and
-// src/unk_02053a78.h, and the compiler's own choice of what to inline and what to emit out of line gives the ROM's
+// src/resources/name_table.h (the table, its element and the handle, as instances of the templates there) and
+// src/lua/lua_ref.h, and the compiler's own choice of what to inline and what to emit out of line gives the ROM's
 // functions, in the ROM's order, once the linker has removed the ones nothing refers to (the C2/D2 copies,
 // LuaScriptPtr's destructor, ~NameTableStorage, ~__vec_deleter<Elem>).
 // Flags: manifest.toml's cflags (-O4,p -thumb -inline on,auto -str pool).
@@ -24,7 +24,7 @@
 #include "script_loader.h"
 
 // EVIDENCE: loadVehicles keeps the keys of "carParams" ("config/vehicles"), loadTracks those of "tracks"
-//   ("config/tracks"); the constructor runs both. One instance, vehicleAndTrackNames (src/unk_02092e38.cpp).
+//   ("config/tracks"); the constructor runs both. One instance, vehicleAndTrackNames (src/core/front_end_mode.cpp).
 //   Was Unk_02006914.
 struct VehicleAndTrackNames {
     std::vector<VehicleNameId> vehicles;

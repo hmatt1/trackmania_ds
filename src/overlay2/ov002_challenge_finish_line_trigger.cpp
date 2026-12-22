@@ -1,7 +1,7 @@
 // Overlay 2, 0x0210b578..0x0210bdfc (.text), 0x0212d084..0x0212d138 (.data), 0x0212c278..0x0212c2b4 (.init),
 // 0x0212c720..0x0212c724 (.ctor), 0x0212e500..0x0212e518 (.bss): one translation unit, all ARM code.
 //
-// FineSmokeEmitter (0x6c bytes): a car wheel's fine smoke particle emitter (src/unk_ov002_0210bdfc.cpp's
+// FineSmokeEmitter (0x6c bytes): a car wheel's fine smoke particle emitter (src/overlay2/ov002_player_car.cpp's
 // PlayerCar::fineSmokes[4]). It inherits ParticleSystem (with virtual base RefCounted at +0x64) and manages 4
 // particles ("particles/finesmoke").
 // The functions come in the reverse of their order here.
@@ -25,14 +25,14 @@ extern "C" ObjectPool particlePool;
 
 struct TrackScene {
     u8 unk_00[0x3c];
-    // See src/unk_ov002_02120bf4.cpp (TrackScene::material0Diffuse), read as r, g, b. Was unk_3C, then diffuseR (r).
+    // See src/overlay2/ov002_track_scene_manager_data.cpp (TrackScene::material0Diffuse), read as r, g, b. Was unk_3C, then diffuseR (r).
     //   Was unk_40, then diffuseG (g). Was unk_44, then diffuseB (b).
     FxColor material0Diffuse;
 };
 
 extern "C" TrackScene* trackScene;
 
-// A particle (0x22 bytes), matching src/unk_02077390.h's Particle with its default constructor.
+// A particle (0x22 bytes), matching src/graphics/visual_particle.h's Particle with its default constructor.
 struct Particle {
     s16 x, y, z;
     s16 u0, v0, u1, v1;

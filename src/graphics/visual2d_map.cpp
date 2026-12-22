@@ -1,9 +1,9 @@
 // 0x02070a04..0x02070d3c (.text), 0x020d3ae8..0x020d3b30 (.init), 0x020db60c (.ctor), 0x020dfdd0..0x020dfe40
 // (.data), 0x020fbf20..0x020fbf58 (.bss): one translation unit, Thumb.
 //
-// Visual2dMap (src/unk_02047bfc.h), the layer elements of type 3: its two constructors, its destructors, three
+// Visual2dMap (src/graphics/visual2d_map.h), the layer elements of type 3: its two constructors, its destructors, three
 // accessors and its pool mapPool. The object's functions come in the reverse of their order here, then the
-// virtual base thunks, as in src/unk_02070678.cpp.
+// virtual base thunks, as in src/graphics/visual2d_sprite.cpp.
 #include <nitro.h>
 
 #include "visual2d_map.h"

@@ -2,8 +2,8 @@
 // 0x02121c34..0x02121c38 (.ctor), 0x02124b64..0x02124c28 (.data), 0x02126e70..0x02126e80 (.bss): one translation
 // unit, Thumb code but the copy of the inline vf7 (ARM).
 //
-// FrontEndScreen, the base of overlay 3's screens (src/unk_ov003_0211fbb0.h), the twin of the first half of the
-// main module's MenuScreen (src/unk_020b8b00.cpp): the two menus (titleMenu, itemMenu) made in enter (or in load
+// FrontEndScreen, the base of overlay 3's screens (src/overlay3/front_end_menu_item.h), the twin of the first half of the
+// main module's MenuScreen (src/menus/menu_screen.cpp): the two menus (titleMenu, itemMenu) made in enter (or in load
 // when they are kept, menusAtLoad) and filled by vf8, the link icon (makeLinkIcon), the top and bottom backgrounds through
 // the cross-fader (backgroundFader), the fades and the choice of the next screen (vf13, then vf4 once the fades are
 // done), the top backgrounds' cycle (vf14), the palette cycle (frontEndCyclePalette) and the three counts
@@ -35,12 +35,12 @@
 // unit uses: its two parts' backgrounds (0x18 bytes each, unk_08 the fade left).
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
-    s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
+    s32 fadeLeft;  // See src/overlay3/background_crossfader.cpp. Was unk_08.
     u8 unk_0C[0x18 - 0x0C];
 };
 struct BackgroundFader {
     virtual ~BackgroundFader();
-    BackgroundFaderScreen screens[2];  // See src/unk_ov003_02115570.cpp. Was unk_04.
+    BackgroundFaderScreen screens[2];  // See src/overlay3/background_crossfader.cpp. Was unk_04.
 };
 
 extern "C" {
@@ -52,7 +52,7 @@ void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Na
 void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
 void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 
-// the music (src/unk_0203d16c.cpp): plays a track, fading over the time given.
+// the music (src/sound/audio_manager.cpp): plays a track, fading over the time given.
 void audioManagerPlayMusic(AudioManager* p, s32 track, fx32 fadeSeconds);
 void audioManagerUpdate(AudioManager* p);
 
@@ -370,7 +370,7 @@ void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silve
 // (as the main module's cyclePalette, which can also choose the main screen's).
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. The screens that
 // declare it point here.
-// EVIDENCE: the overlay's copy of cyclePalette (src/unk_020b8b00.cpp) on the sub screen's OBJ palette; the front-end
+// EVIDENCE: the overlay's copy of cyclePalette (src/menus/menu_screen.cpp) on the sub screen's OBJ palette; the front-end
 //   screens call it each frame. Was func_ov003_02111908.
 void frontEndCyclePalette(FrontEndScreen* self) {
     self->paletteTimer++;

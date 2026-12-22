@@ -1,13 +1,13 @@
 // 0x0207185c..0x02071d9c (.text), 0x020e0194..0x020e02d0 (.data): one translation unit, Thumb.
 //
-// MapCharacters (src/unk_02071cc4.h), the objects of the table MapCharTable (tag MapNames): characters loaded by
+// MapCharacters (src/resources/map_characters.h), the objects of the table MapCharTable (tag MapNames): characters loaded by
 // name, and their loader MapCharTable::create. The graphics manager makes its font from the characters built into
 // the program (func_0207197c) and keeps which character is in which slot (freeSlot, setCharSlot). Its base is
-// src/unk_02054d08.cpp's FileResource for this tag, whose copies src/unk_02070d3c.cpp has. The object's functions
+// src/resources/model_resource.cpp's FileResource for this tag, whose copies src/resources/map_palette.cpp has. The object's functions
 // come in the reverse of their order here, then the thunks.
 // Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
-// The header's add makes two -1 temporaries this object does not have (see src/unk_020069b8.h).
-// REVISIT: as in src/unk_02070d3c.cpp, what kept them out of this object is not known.
+// The header's add makes two -1 temporaries this object does not have (see src/resources/name_table.h).
+// REVISIT: as in src/resources/map_palette.cpp, what kept them out of this object is not known.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro.h>
 #include <string.h>
@@ -21,7 +21,7 @@ extern "C" BOOL NNS_G2dGetUnpackedBGCharacterData(void* file, CharacterDataView*
 extern "C" BOOL NNS_G2dGetUnpackedCharacterPosInfo(void* file, void** info);
 extern "C" const char* textTableGetLanguageCode(TextTable* self);
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
@@ -46,7 +46,7 @@ MapCharacters::~MapCharacters() {
 BOOL MapCharacters::load(const char* name_) {
     char path[300];
     // REVISIT: through pointers only so that strcpy stays a call (with the literal it is expanded inline), as in
-    // src/unk_02070d3c.cpp; the original may have had the directories elsewhere.
+    // src/resources/map_palette.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dmaps/";
     strcpy(path, dir);
     strcat(path, textTableGetLanguageCode(textTable));

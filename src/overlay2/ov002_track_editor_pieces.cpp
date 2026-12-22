@@ -33,12 +33,12 @@ struct TrackPiece;
 // EVIDENCE: a view of TrackPieceInfo (offsets, comboParts, name1, name2). Was Unk_ov002_0212e678_Entry.
 struct TrackPieceInfoView {
     u8 unk_00[0x0c];
-    VecFx32 groundOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
-    VecFx32 raisedOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
-    VecFx32 direction;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo directionX..Z). Was unk_24.
-    u8 comboParts[4];  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_30.
-    const char* name1;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_34.
-    const char* name2;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_38.
+    VecFx32 groundOffset;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
+    VecFx32 raisedOffset;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
+    VecFx32 direction;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo directionX..Z). Was unk_24.
+    u8 comboParts[4];  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_30.
+    const char* name1;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_34.
+    const char* name2;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_38.
 };
 
 struct TrackPieceShape {
@@ -62,10 +62,10 @@ struct RaceTrack;
 
 struct TrackScene {
     u8 unk_00[0xfc];
-    s32 balloonVariant;  // See src/unk_ov002_02120bf4.cpp. Was unk_FC.
+    s32 balloonVariant;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_FC.
 };
 
-// A view of TrackPiece with main's getModel (src/unk_020986dc.cpp). Was Unk_0209d25c_e598Elem.
+// A view of TrackPiece with main's getModel (src/editor/track_editor.cpp). Was Unk_0209d25c_e598Elem.
 struct TrackPieceView {
     RefPtr<Visual3d> getModel();
 };

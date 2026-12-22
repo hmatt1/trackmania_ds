@@ -2,7 +2,7 @@
 // copies of the class's inline functions (ARM).
 //
 // The solo menu ("SoloMenuTitle"): SoloMenuScreen (index 0x5c), derived from FrontEndMenuScreen
-// (src/unk_ov003_0211fbb0.h). Its vf25 makes five items: "RaceButton" (to 0x5d), "PlatformButton" (0x5f) and
+// (src/overlay3/front_end_menu_item.h). Its vf25 makes five items: "RaceButton" (to 0x5d), "PlatformButton" (0x5f) and
 // "PuzzleButton" (0x5e), each locked (0x95) until the progression tables open it, "QuickRaceButton" (0x5b) and
 // "CustomRaceButton" (0x68 while a saved custom track is in use, else 0x98). Choosing a locked one (vf15/vf16) shows
 // a message box; vf23 stores the game mode in the menu state (1 race, 8 platform, 7 puzzle, 3 quick race; custom race:
@@ -29,7 +29,7 @@ extern SavedTracks* savedTracks;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
-// the progression tables' (src/unk_020bc444.cpp): the platform and puzzle modes are open
+// the progression tables' (src/io/progression.cpp): the platform and puzzle modes are open
 BOOL isPlatformModeOpen(Progression* self);
 u8 isPuzzleModeOpen(Progression* self);
 

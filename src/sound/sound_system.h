@@ -1,5 +1,5 @@
-// The sound object's names, entries, interface SoundSystemBase and class SoundSystem (src/unk_02060e30.cpp has
-// the functions). The text stands where it stood in src/unk_02060e30.cpp, after the pool's definition.
+// The sound object's names, entries, interface SoundSystemBase and class SoundSystem (src/sound/sound_system.cpp has
+// the functions). The text stands where it stood in src/sound/sound_system.cpp, after the pool's definition.
 #ifndef UNK_020DED30_H
 #define UNK_020DED30_H
 
@@ -47,8 +47,8 @@ struct SeqArcSeqEntry {
 // ---- SoundSystemBase (vtable 0x020dedb0), on SoundSystemHolder (above) ----
 // EVIDENCE: the interface behind the global soundSystem: every slot wraps NitroSystem sound (NNS_SndArc*,
 //   NNS_SndPlayer*, NNS_SndWaveOut*); its users load "SEQARC_*" sets, play "MENU_*" effects and the music through it.
-//   Slot names: each one's NNS calls in SoundSystem (src/unk_02060e30.cpp), and the vf<offset> views'
-//   calls in src/unk_0203d16c.cpp. Was Unk_020f35d8.
+//   Slot names: each one's NNS calls in SoundSystem (src/sound/sound_system.cpp), and the vf<offset> views'
+//   calls in src/sound/audio_manager.cpp. Was Unk_020f35d8.
 
 struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
     virtual BOOL loadArchive(const char* path, u32 heapSize) = 0;  // EVIDENCE: NNS_SndArcInitWithResult on the path (AudioManager passes "audio/sound_data.sdat") into a new heap. Was vf2.

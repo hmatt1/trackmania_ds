@@ -10,7 +10,7 @@
 // The interface of the modes (GameMode).
 #include "game_modes.h"
 
-// See src/unk_02092e38.cpp.
+// See src/core/front_end_mode.cpp.
 struct FrontEndMode : GameMode {
     FrontEndMode();
     virtual void enter();

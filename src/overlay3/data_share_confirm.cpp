@@ -1,8 +1,8 @@
 // Overlay 3, 0x0210c258..0x0210c44c (.text), 0x02121838..0x0212189c (.rodata), 0x02124248..0x02124348 (.data): one
 // translation unit, Thumb code but the copies of the inline functions (ARM).
 //
-// The data share confirmation: DataShareConfirmScreen (index 0x49, src/unk_ov003_0210c434.h), derived from
-// FrontEndMenuScreen. The share host menu (src/unk_ov003_0210c0b0.cpp) gives it the track (setTrack: the
+// The data share confirmation: DataShareConfirmScreen (index 0x49, src/overlay3/data_share_confirm.h), derived from
+// FrontEndMenuScreen. The share host menu (src/overlay3/share_host_menu.cpp) gives it the track (setTrack: the
 // record number, its item's entryFlags and the name). Its vf8 shows "NetConfirmTransferMsg" formatted with the track's
 // name and "PlayerNameHere" (a char[100] built from .rodata) on the bottom screen; its vf25 makes "YesButtonText" and
 // "NoButtonText", both leading back to unk_10, two rows, y 80, step 36.
@@ -54,7 +54,7 @@ BOOL DataShareConfirmScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
-// EVIDENCE: the track to send (recordIndex, entryFlags, trackName), given by the share host menu (src/unk_ov003_0210c0b0.cpp).
+// EVIDENCE: the track to send (recordIndex, entryFlags, trackName), given by the share host menu (src/overlay3/share_host_menu.cpp).
 //   Ran in session 20261217-181814 f28358 when Send was chosen, though the screen itself (0x49) never showed in R4:
 //   SendTrackScreen::enter followed at f28359. Was func_ov003_0210c270.
 void DataShareConfirmScreen::setTrack(s32 entryIndex, s32 b, const char* name) {

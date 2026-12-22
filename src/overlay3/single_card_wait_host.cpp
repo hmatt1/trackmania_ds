@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The single card play's waiting screen: HostSettingsWaitScreen (index 0x3b), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). It shows "MultiCardTitle", the host's name and "NetWaitFor" until the wireless layer
+// (src/overlay3/front_end_menu_item.h). It shows "MultiCardTitle", the host's name and "NetWaitFor" until the wireless layer
 // (wirelessLayer) brings the host's settings (message 2): they go to networkGame's settings, the challenge mode and
 // the chosen challenges to the menu state (menuState), and it goes on to 0x5b. When the network layer loses the
 // connection it goes to the network error screen (0x3c).
@@ -37,7 +37,7 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
-// menuState's functions (src/unk_ov003_0211bc88.cpp)
+// menuState's functions (src/overlay3/menu_state.cpp)
 void menuStateSetMainMenuItem(MenuState* self, s32 mainMenuItem);
 void menuStateSetRaceMode(MenuState* self, s32 raceMode);
 void menuStateSetListTrack(MenuState* self, int trackIndex, s32 track);

@@ -1,7 +1,7 @@
 // 0x02075508..0x02076d24 (.text), 0x020e04bc..0x020e05b8 (.data), 0x020fbf94..0x020fc04c (.bss): one translation
 // unit, Thumb.
 //
-// The file system fileSystem (src/unk_020f5720.h): files by path from the ROM's file system or from its zip
+// The file system fileSystem (src/io/file_system.h): files by path from the ROM's file system or from its zip
 // (vfs.zip, with the index vfs.dat/vfs.bin), a file in memory, and loads queued for its own thread. The object's
 // functions come in the reverse of their order here; the copies of inline functions follow the first function (in
 // the object's order) that needs them.

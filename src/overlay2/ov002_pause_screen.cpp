@@ -1,7 +1,7 @@
 // Overlay 2, 0x020ffe00..0x021019d8 (.text), 0x0212c740..0x0212c870 (.data): one translation unit, all ARM code.
 //
-// PauseScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x50), derived from
-// MenuScreen (src/unk_020bb914.h): the pause screen. Its items depend on the game mode (raceSetup->mode):
+// PauseScreen, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x50), derived from
+// MenuScreen (src/menus/menu_screen.h): the pause screen. Its items depend on the game mode (raceSetup->mode):
 // "ResumeMsg", "RetireMsg", "DropOutMsg", "RestartRaceMsg", "EditorMsg", "ChangeTrackMsg", "SkipTrackMsg",
 // "QuitMsg" (which asks "QuitConfirmMsg" on screen 0x51 first). In a network race (networkGame->inNetworkGame) the
 // players' pauses are kept in step. The functions come in the reverse of their order here, after the destructor's
@@ -29,7 +29,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/unk_020bdbf0.cpp has it.
+// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/menus/race_result_screens.cpp has it.
 struct CarAudio {
     u8 unk_00[0x318];
     CarAudio();
@@ -38,13 +38,13 @@ struct CarAudio {
 // Overlay 2's race object raceTrack; nothing of it is read here.
 struct RaceTrack;
 
-// carRumble (0x48 bytes, constructor 0x020a79ac), as src/unk_020bdbf0.cpp has it.
+// carRumble (0x48 bytes, constructor 0x020a79ac), as src/menus/race_result_screens.cpp has it.
 struct CarRumble {
     u8 unk_00[0x48];
     CarRumble();
 };
 
-// Two of the classes 0x02042b70 creates (src/unk_02042a10.cpp): only the functions this file calls.
+// Two of the classes 0x02042b70 creates (src/core/state_machine_states.cpp): only the functions this file calls.
 struct NetworkRace {
     void retire();
 };
@@ -53,12 +53,12 @@ struct HotSeatRace {
 };
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the two bytes used here are known.
-// REVISIT: src/unk_020bdbf0.cpp has the same class as TrackEditorView (endTestDrive only); not joined in a header.
+// REVISIT: src/menus/race_result_screens.cpp has the same class as TrackEditorView (endTestDrive only); not joined in a header.
 // EVIDENCE: a view of TrackEditor (index 0x56; testDriving, endTestDrive). Was Unk_ov002_0210199c_56.
 struct TrackEditorView {
     u8 unk_00[0xe5];
-    u8 testDriving;  // See src/unk_020986dc.cpp. Was unk_E5.
-    u8 endTestDrive;  // See src/unk_020986dc.cpp. Was unk_E6.
+    u8 testDriving;  // See src/editor/track_editor.cpp. Was unk_E5.
+    u8 endTestDrive;  // See src/editor/track_editor.cpp. Was unk_E6.
 };
 
 struct UiSpriteTable;
@@ -75,7 +75,7 @@ void carRumbleStop(CarRumble* self);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
-// REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, PtrFrom); its real form is not known.
+// REVISIT: as in src/menus/race_result_screens.cpp (src/menus/ui_nodes.h, PtrFrom); its real form is not known.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void yesNoQuerySetEditorBackground(u8 editorBackground);

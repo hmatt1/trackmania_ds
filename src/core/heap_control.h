@@ -1,4 +1,4 @@
-// heapControl: the allocation unit's object (src/unk_020771d0.cpp has its functions and the EVIDENCE). The game
+// heapControl: the allocation unit's object (src/core/game_allocator.cpp has its functions and the EVIDENCE). The game
 // modes call onModeEnter(mode) / onModeLeave around a mode and trimHeap when they leave. No instruction-mode
 // pragmas: the including file chooses.
 #ifndef UNK_020771D0_H
@@ -7,7 +7,7 @@
 #include <nitro/types.h>
 
 // vtable 0x020e063c: four pure slots and the destructor (its copies 0x02077344, 0x02077350 come last in
-// src/unk_020771d0.cpp's object).
+// src/core/game_allocator.cpp's object).
 // EVIDENCE: HeapControl's abstract base (vtable 0x020e063c): its four pure slots and the destructor. Was Unk_020e063c.
 struct HeapControlBase {
     virtual void onModeEnter(int mode) = 0;
@@ -33,8 +33,8 @@ struct HeapControl : HeapControlBase {
     virtual ~HeapControl() {}
 };
 
-// EVIDENCE: points to heapControlObject (its constructor sets it); the game modes, src/unk_02095904.cpp and the
-//   track editor call its slots through it. Defined in src/unk_02091904.cpp. Was data_020ffc48.
+// EVIDENCE: points to heapControlObject (its constructor sets it); the game modes, src/network/network_file_transfer.cpp and the
+//   track editor call its slots through it. Defined in src/graphics/brightness_fade.cpp. Was data_020ffc48.
 extern "C" HeapControl* heapControl;
 
 #endif

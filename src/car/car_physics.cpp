@@ -1,5 +1,5 @@
 // 0x020a0444..0x020a6050 (.text), 0x020e1e68..0x020e1f48 (.data: the wheels' turn cap and the string pool):
-// CarPhysics (src/unk_020a58ac.h), the vehicle's physics, ARM. One translation unit: the string pool runs from the
+// CarPhysics (src/car/car_physics.h), the vehicle's physics, ARM. One translation unit: the string pool runs from the
 // surfaces' names (no code loads them) to "desert", "rally" and "vector length error" without a gap, and 0x020a5ca4
 // (operator*), which only the physics functions call, sits among the template copies at the end.
 //
@@ -11,13 +11,13 @@
 // Linked; every function matches from C.
 #include <nitro.h>
 
-// The object has no data of src/unk_020069b8.h's add.
+// The object has no data of src/resources/name_table.h's add.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "car_physics.h"
 #include "input.h"
 #include "car_params.h"
 
-// The collision world's interface (src/unk_0205e334.h); only its slot 10 is called here.
+// The collision world's interface (src/collision/collision_world.h); only its slot 10 is called here.
 struct CollisionWorldBase {
     virtual ~CollisionWorldBase();
     virtual void createSphere();
@@ -51,11 +51,11 @@ extern "C" s32 framesPerSecond;
 
 // .data 0x020e1e68 (0x333): the cap of the wheels' turn that 0x020a25a8 gives overlay 2's object.
 // EVIDENCE: the same cap (+-0x333) on the turn CarPhysics gives playerCar->wheelStep (speed * 0x44 / the front wheel's
-//   radius). The same 0x333 cap as maxWheelSpin (src/unk_020a0350.cpp, ITCM), which CarWheel::spin uses on the
+//   radius). The same 0x333 cap as maxWheelSpin (src/car/car_wheel.cpp, ITCM), which CarWheel::spin uses on the
 //   wheels' own rotation. Was data_020e1e68.
 fx32 maxWheelStep = 0x333;
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi); src/unk_02046e5c.cpp has the same helper.
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi); src/graphics/graphics_manager.cpp has the same helper.
 // Was func_020a25a8_radToIdx: CarPhysics::updateWheels' angle-to-index helper — converts fx32 radians to an FX_SinIdx/FX_CosIdx index.
 static inline int updateWheels_radToIdx(fx32 rad) {
     BOOL neg = rad < 0 ? TRUE : FALSE;
@@ -69,19 +69,19 @@ static inline int updateWheels_radToIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-// The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
+// The vehicles' settings (src/car/vehicle_config.cpp); only getCarParams is called here.
 struct VehicleConfig {
     BOOL getSurfaceParams(int surface, SurfaceParams* out);
     const CarParams* getCarParams(const VehicleNameId& name);
 };
 extern VehicleConfig* vehicleConfig;
 
-// The Rumble Pak's requests (src/unk_020a759c.cpp), made on first use.
+// The Rumble Pak's requests (src/core/car_rumble.cpp), made on first use.
 struct CarRumble {
     u8 unk_00[0x48];
     CarRumble();
 };
-// 0x68 bytes, made on first use (src/unk_020052cc.cpp has the same stand-in).
+// 0x68 bytes, made on first use (src/race/race_state.cpp has the same stand-in).
 struct SoundEffectNames {
     u8 unk_00[0x50];
     u8 unk_50[0x68 - 0x50];
@@ -89,7 +89,7 @@ struct SoundEffectNames {
 };
 struct CameraManager {
     u8 unk_00[0x2c];
-    u8 fovKickRising;  // See src/unk_ov002_0211d9b0.cpp (CameraManager). Was unk_2C.
+    u8 fovKickRising;  // See src/overlay2/ov002_car_audio.cpp (CameraManager). Was unk_2C.
 };
 extern "C" {
 extern CarRumble* carRumble;

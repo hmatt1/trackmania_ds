@@ -2,7 +2,7 @@
 // copies of the inline vf27 (ARM).
 //
 // The shop's track lists: three classes derived from the shop lists' base ShopListScreen
-// (src/unk_ov003_0211fbb0.h), one per environment, which 0x02042b70 creates (src/unk_02042a10.cpp):
+// (src/overlay3/front_end_menu_item.h), one per environment, which 0x02042b70 creates (src/core/state_machine_states.cpp):
 // ShopTracksStadiumScreen (index 0x84, environment 0), ShopTracksDesertScreen (0x85, 1) and ShopTracksRallyScreen (0x86, 2).
 // vf25 adds the environment's tracks (progression's tracks whose environment is the list's, the base's vf28 of kind
 // 0) and goes back to the shop's environment menu (0x7d); vf27 is the title "ShopTracksButton". onLButton makes the next

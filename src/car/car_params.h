@@ -1,6 +1,6 @@
 // CarParams and SurfaceParams: one vehicle's and one surface's numbers from the script
-// "config/vehicles" (src/unk_020a863c.cpp reads them; CarPhysics::loadCarParams and updateSurface use them).
-// Its FxVec3 is src/unk_020567e0.h's; the files that include this read that header first, where their code's mode
+// "config/vehicles" (src/car/vehicle_config.cpp reads them; CarPhysics::loadCarParams and updateSurface use them).
+// Its FxVec3 is src/collision/fx_vec3.h's; the files that include this read that header first, where their code's mode
 // wants FxVec3's copies.
 #ifndef UNK_020FFCA8_CAR_H
 #define UNK_020FFCA8_CAR_H
@@ -11,15 +11,15 @@
 #include "fx_vec3.h"
 
 // The surface under a wheel (CarWheel::surface, -1 for none) and the index of VehicleConfig::surfaceParams.
-// An enum: the ROM's copies of std::map<std::string, ...>'s templates in src/unk_020a863c.cpp are that file's own
-// (with an int they would be std::map<std::string, unsigned long>'s, which src/unk_02074d0c.cpp also has, and the
+// An enum: the ROM's copies of std::map<std::string, ...>'s templates in src/car/vehicle_config.cpp are that file's own
+// (with an int they would be std::map<std::string, unsigned long>'s, which src/race/track_object_handlers.cpp also has, and the
 // link would keep one copy).
 // EVIDENCE: VehicleConfig::loadParams maps the "surfaceParams" keys "Tarmac".."Wood" to 0..6. 7..9: the unused names
-//   table in src/unk_020a58ac.cpp ("SURFACE_Unknown", "SURFACE_Tarmac", .., "SURFACE_Wood", "SURFACE_SpeedBoost",
+//   table in src/car/car_physics.cpp ("SURFACE_Unknown", "SURFACE_Tarmac", .., "SURFACE_Wood", "SURFACE_SpeedBoost",
 //   "SURFACE_SpeedTrap", "SURFACE_LoopDeLoop", "SURFACE_Count") is the same list from -1, and CarPhysics::updateSurface
 //   does on 7, 8 and 9 what those names say (torqueScale = speedBoostTorque, speedTrapTorque, gravity toward the
 //   track; naming batch 4, docs/2026-12-09_object_020a0330_notes.md). Was Unk_020ffca8_SurfaceType (moved here from
-//   src/unk_020a863c.cpp).
+//   src/car/vehicle_config.cpp).
 //   Workbench sessions (R2): 20261217-135014: the editor's test car dropped on a speed trap block has all four
 //   wheels on 8 (f10817, the driver's wheel read) and CarPhysics::onSpeedTrap set; its torqueScale then shrinks by
 //   speedTrapTorque each step (f10977..10978). 20261217-131449 (StadiumB3's loop): wheels on 9 from f12382, when
@@ -38,7 +38,7 @@ enum SurfaceType {
 };
 
 // One vehicle's numbers (0x14c bytes). Fields are named after the keys VehicleConfig::loadParams reads them from.
-// EVIDENCE: one entry of the script's global table "carParams" ("config/vehicles", string at src/unk_020a863c.cpp's
+// EVIDENCE: one entry of the script's global table "carParams" ("config/vehicles", string at src/car/vehicle_config.cpp's
 //   loadParams). Was Unk_020ffca8_Car.
 struct CarParams {
     fx32 frontRadius;
@@ -111,7 +111,7 @@ struct CarParams {
 // One surface's numbers (24 bytes).
 // EVIDENCE: one entry of the script's global table "surfaceParams" ("config/vehicles", keys Tarmac, Grass, ...).
 //   CarPhysics' carSurfaceParams used the separate type CarSurfaceParams (Unk_020a58ac_00), merged into this one
-//   (src/unk_020a58ac.h says why). Was Unk_020ffca8_Surface, Unk_020a58ac_00, CarSurfaceParams.
+//   (src/car/car_physics.h says why). Was Unk_020ffca8_Surface, Unk_020a58ac_00, CarSurfaceParams.
 struct SurfaceParams {
     fx32 sideFriction;
     fx32 steerWhenFast;

@@ -1,7 +1,7 @@
-// MenuScreen: the base of 26 of the classes 0x02042b70 creates (src/unk_02042a10.cpp declares it only as far as
+// MenuScreen: the base of 26 of the classes 0x02042b70 creates (src/core/state_machine_states.cpp declares it only as far as
 // that file needs). Its constructor is 0x020bb914 and its vtable 0x020e3124 (28 slots); its own functions are Thumb
 // code in 0x020ba5b4..0x020bd574, still copied from the ROM, and its small virtual functions are ARM code at
-// 0x020b8b00..0x020b8b68. The derived classes' files (src/unk_020c5718.cpp, ...) declare what they override.
+// 0x020b8b00..0x020b8b68. The derived classes' files (src/menus/quit_save_query_screen.cpp, ...) declare what they override.
 // Slots and parameters are what the derived classes' code shows; the names left as placeholders (vfN, unk_XX) are
 // those the code does not show yet.
 #ifndef UNK_020BB914_H
@@ -15,7 +15,7 @@
 #include "menus/ui_nodes.h"
 
 // A 0x48-byte item (0x020bb9d0 is its constructor): unk_00 the text of the name (textTable's), then the three
-// values given. GhostSelectScreen (src/unk_020c4f64.cpp) sets the fields from unk_18 on.
+// values given. GhostSelectScreen (src/menus/ghost_select_screen.cpp) sets the fields from unk_18 on.
 // REVISIT: the item's own text as a struct, as the ROM copies it with a byte loop in member order.
 // EVIDENCE: MenuItemText: the item's own 12-character text (unk_19). Was Unk_020bb9d0_Text.
 struct MenuItemText {
@@ -25,7 +25,7 @@ struct MenuItemText {
 
 // What an item leads to (the constructor's second value): compared with 5, 100..104, 149 and 152 by the base and
 // handed to vf7 as the next screen's number. It is an enumeration: the ROM's std::swap of two items (0x020c8f0c,
-// src/unk_020c70c0.cpp) keeps only word 0 of its temporary in a register, which an enum at 0x04 gives and s32, u32,
+// src/menus/saved_track_screen.cpp) keeps only word 0 of its temporary in a register, which an enum at 0x04 gives and s32, u32,
 // int, a pointer or fx32 there do not (docs/2026-12-07_object_020c70c0_notes.md, "The item's member types").
 // REVISIT: no enumerator's name is known, so the values stay numbers and the constructor casts.
 // EVIDENCE: MenuItemTarget: the state an item leads to (goTo's first argument). Was Unk_020bb9d0_04.
@@ -135,25 +135,25 @@ struct MenuScreen : GameState {
     //   the sub screen's palette. Was unk_19.
     u8 screensSwapped;
     // EVIDENCE: update starts the save screen (saveScreenStart) instead of switchMode; set by the race result screens
-    //   (src/unk_020bdbf0.cpp) for a new record. Was unk_1A.
+    //   (src/menus/race_result_screens.cpp) for a new record. Was unk_1A.
     u8 saveOnLeave;
     // EVIDENCE: makeABButtons picks the A button sprite in modes 6/7: 24 when set, else 23 (EditorTestResultScreen sets it). Was unk_1B.
     u8 useAltAButtonSprite;
 #ifndef UNK_020BB914_OWN
-    // The fields from here are named in the full layout (src/unk_020b8b00.cpp, UNK_020BB914_OWN_FIELDS).
+    // The fields from here are named in the full layout (src/menus/menu_screen.cpp, UNK_020BB914_OWN_FIELDS).
     // NOTE: u32 in this view, Ptr<MenuNode> in the full layout (as in FrontEndMenuScreen, overlay 3\'s separate
-    //   class with the same roles, src/unk_ov003_0211fbb0.h, whose selected is an s32 where this one is a u32).
-    u32 upArrow;  // See src/unk_020b8b00.cpp. Was unk_1C.
-    u32 downArrow;  // See src/unk_020b8b00.cpp. Was unk_20.
-    MenuNode* aButton;  // See src/unk_020b8b00.cpp; the race result screens hide it (0x0208c4d8). Was unk_24.
-    MenuNode* bButton;  // See src/unk_020b8b00.cpp. Was unk_28.
+    //   class with the same roles, src/overlay3/front_end_menu_item.h, whose selected is an s32 where this one is a u32).
+    u32 upArrow;  // See src/menus/menu_screen.cpp. Was unk_1C.
+    u32 downArrow;  // See src/menus/menu_screen.cpp. Was unk_20.
+    MenuNode* aButton;  // See src/menus/menu_screen.cpp; the race result screens hide it (0x0208c4d8). Was unk_24.
+    MenuNode* bButton;  // See src/menus/menu_screen.cpp. Was unk_28.
     u8 unk_2C[0x64 - 0x2c];
-    MenuItems menuItems;  // See src/unk_020b8b00.cpp. Was unk_64.
-    std::vector<MenuItemNodes> itemRows;  // See src/unk_020b8b00.cpp; SavedTrackScreen reads its size. Was unk_70.
-    u8 fadeInAllPlanes;  // See src/unk_020b8b00.cpp. Was unk_7C.
+    MenuItems menuItems;  // See src/menus/menu_screen.cpp. Was unk_64.
+    std::vector<MenuItemNodes> itemRows;  // See src/menus/menu_screen.cpp; SavedTrackScreen reads its size. Was unk_70.
+    u8 fadeInAllPlanes;  // See src/menus/menu_screen.cpp. Was unk_7C.
     u8 unk_7D[0xb4 - 0x7d];
 #else
-    // The base's own object (src/unk_020b8b00.cpp) sees the full layout; the same bytes.
+    // The base's own object (src/menus/menu_screen.cpp) sees the full layout; the same bytes.
     UNK_020BB914_OWN_FIELDS
 #endif
 
@@ -208,7 +208,7 @@ struct MenuScreen : GameState {
     virtual void updateScreen(int frames);
     virtual void makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_);
 
-    // SavedTrackScreen::onOtherResult calls the two (src/unk_020c70c0.cpp) before and after making the items again.
+    // SavedTrackScreen::onOtherResult calls the two (src/menus/saved_track_screen.cpp) before and after making the items again.
     // EVIDENCE: updateScrollArrows: sets the up/down arrows' sprites (38/40, 39/41) by whether there are items above
     //   or below the selected one. Was func_020b9bb8.
     void updateScrollArrows();

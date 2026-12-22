@@ -2,9 +2,9 @@
 // 0x02121c48..0x02121c4c (.ctor), 0x02126ea0..0x02126f00 (.bss; the last 0x18 bytes are the section's alignment):
 // one translation unit, Thumb code.
 //
-// FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of the saved tracks that the load challenge screen
-// (src/unk_020c5d20.cpp) and the share host menu (src/unk_ov003_0210c0b0.cpp) derive from: the twin of the main
-// module's SavedTrackScreen (src/unk_020c70c0.cpp). vf25 adds an item per record of savedTracks (addEntry; with
+// FrontEndSavedTrackScreen (src/overlay3/front_end_menu_item.h), the list of the saved tracks that the load challenge screen
+// (src/menus/load_challenge_screen.cpp) and the share host menu (src/overlay3/share_host_menu.cpp) derive from: the twin of the main
+// module's SavedTrackScreen (src/menus/saved_track_screen.cpp). vf25 adds an item per record of savedTracks (addEntry; with
 // validatedOnly only those whose isValidated is true; not the environments envFilter leaves out) and sorts them by name, by
 // name backwards or by date (sortOrder). vf21 takes the bottom screen's two buttons: 0x1f4 changes the order, 0x1f6 the
 // environment filter, and both fill the items again. vf28 shows the chosen track's name, date, environment and mode,
@@ -36,11 +36,11 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 
-// Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
+// Non-virtual functions of FrontEndMenuScreen (src/overlay3/list_screen_base.cpp, which declares them the same way). What
 // vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onOtherResult's clearItems, updateScrollArrows).
 // REVISIT: C names; their real names (and whether they are members) are not known.
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);
@@ -128,7 +128,7 @@ void FrontEndSavedTrackScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMen
 }
 
 // The menu results FrontEndMenuScreen::updateScreen does not handle: the sort (0x1f4) and filter (0x1f6) buttons; the
-// rest (-1 among them) do nothing. Was onButton (see src/unk_ov003_0211fbb0.h).
+// rest (-1 among them) do nothing. Was onButton (see src/overlay3/front_end_menu_item.h).
 void FrontEndSavedTrackScreen::onOtherResult(s32 result) {
     switch (result) {
     case 0x1f4:

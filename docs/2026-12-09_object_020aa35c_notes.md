@@ -1,8 +1,8 @@
 # Unk_027e0ba8 (0x020aa35c..0x020aac48)
 
-`src/unk_020aa35c.cpp`, linked. `.text` 0x020aa35c..0x020aac48, `.data` 0x020e2990..0x020e29c0 (the MSL strings
+`src/car/player_car_list.cpp`, linked. `.text` 0x020aa35c..0x020aac48, `.data` 0x020e2990..0x020e29c0 (the MSL strings
 "Memory allocation failure" and "vector length error"). The object at `data_027e0ba8` is created and deleted by
-`src/unk_02091efc.cpp` (which keeps its own opaque 0x10-byte declaration).
+`src/core/in_game_mode.cpp` (which keeps its own opaque 0x10-byte declaration).
 
 It holds a `std::vector` of pairs: an object of overlay 2's class `Unk_0210d6a4` (0x2e4 bytes, made with `new` by
 func_020aa4fc, its constructor at ov002 0x0210d6a4, renamed `_ZN12Unk_0210d6a4C1Eiii`) and a word set to -0xfff.

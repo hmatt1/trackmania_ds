@@ -1,8 +1,8 @@
 // Overlay 3, 0x02112aa8..0x02112d68 (.text), 0x02124c28..0x02124c4c (.data): one translation unit, Thumb code but
 // the copies of the inline destructor and vf4 (ARM).
 //
-// StartRaceState, the screen 0x5b that 0x02042b70 creates (src/unk_02042a10.cpp): its enter starts what the menus
-// chose (menuState, src/unk_ov003_0211bc88.cpp): a single player race of the mode in the menu state (1: a
+// StartRaceState, the screen 0x5b that 0x02042b70 creates (src/core/state_machine_states.cpp): its enter starts what the menus
+// chose (menuState, src/overlay3/menu_state.cpp): a single player race of the mode in the menu state (1: a
 // challenge, or a saved one; 3, 7, 8), a network race (3: the chosen tracks into networkGame, then mode 2 or 4/5)
 // or a race of mode 6 (2), and goes to the next screen. The object starts with the ARM copies (D1, vf4, D0), then
 // the Thumb functions in the reverse of their order here.

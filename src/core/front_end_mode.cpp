@@ -1,8 +1,8 @@
 // 0x02092e38..0x02093408 (.text), 0x020e1450..0x020e146c (.data): one translation unit. All of it is ARM code. Its
 // .bss is empty in the ROM (0x020ffc54): its copies of three tag tables' s_instance are dropped by the link.
 //
-// FrontEndMode, the first of the three objects behind GameModes's interface (src/unk_02091d48.cpp, its vtable in
-// src/unk_02091efc.cpp). Its enter sets the screens and the sound up from the save tables' record and creates two of
+// FrontEndMode, the first of the three objects behind GameModes's interface (src/core/game_modes.cpp, its vtable in
+// src/core/in_game_mode.cpp). Its enter sets the screens and the sound up from the save tables' record and creates two of
 // overlay 2's singletons and VehicleAndTrackNames (vehicleAndTrackNames); its leave deletes them, releases the 11th resource table's
 // entries and empties three tag tables. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -30,11 +30,11 @@
 struct RaceSetup;
 extern "C" RaceSetup* raceSetup;
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_02093194_Rec (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_02093194_Rec (a view) here.
 
-// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
+// HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
-// src/unk_02006600.cpp has its functions.
+// src/resources/early_template_copies.cpp has its functions.
 struct VehicleAndTrackNames {
     u8 unk_00[0x18];
     VehicleAndTrackNames();
@@ -64,14 +64,14 @@ void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
 void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 void audioManagerUnloadSounds(AudioManager* self);
 void audioManagerLoadMenuSounds(AudioManager* self);
-// REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
+// REVISIT: src/sound/audio_manager.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
 void func_0203d938(AudioManager* self);
 void raceSetupReset(RaceSetup* self);
 }
 
 // ---- the unit ----
 
-// HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set (src/unk_02091efc.cpp has its own).
+// HeapControl's onModeEnter/onModeLeave (heapControl, src/core/game_allocator.cpp; empty in this build) are called while this is set (src/core/in_game_mode.cpp has its own).
 // EVIDENCE: FrontEndMode::enter/leave call heapControl->onModeEnter(1)/onModeLeave only while it is set (1). Was
 //   data_020e1450.
 u8 frontEndModeNotifiesHeap = 1;
@@ -86,7 +86,7 @@ struct FrontEndMode : GameMode {
     FrontEndMode();
     virtual void enter();
     virtual void leave();
-    // NOTE: inline only for the order of its copies (D1, D0, as InGameMode's in src/unk_02091efc.cpp;
+    // NOTE: inline only for the order of its copies (D1, D0, as InGameMode's in src/core/in_game_mode.cpp;
     // docs/2026-11-30_mwcc_compiler_behaviour.md, "Copies of a vtable's inline functions").
     virtual ~FrontEndMode() {}
 };

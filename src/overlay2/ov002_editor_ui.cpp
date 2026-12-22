@@ -1,6 +1,6 @@
 // The track editor's screens (EditorUi, editorUi): the pieces bar and its folders (read from a
 // Lua layout), the help texts, the zoom slider and the touch screen's buttons.
-// Its object has no -1 temporaries of src/unk_020069b8.h in .data.
+// Its object has no -1 temporaries of src/resources/name_table.h in .data.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -21,17 +21,17 @@
 // ---- declarations of external functions / data ----
 
 struct TrackPiece {
-    s32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
+    s32 id;  // See src/overlay2/ov002_track_editor_pieces.cpp. Was unk_00.
 };
 
 struct TrackEditor {
     u8 unk_000[0xa8];
-    s32 editMode;  // See src/unk_020986dc.cpp. Was unk_A8.
+    s32 editMode;  // See src/editor/track_editor.cpp. Was unk_A8.
     u8 unk_0AC[0xe7 - 0xac];
-    u8 placingTestStart;  // See src/unk_020986dc.cpp. Was unk_E7.
+    u8 placingTestStart;  // See src/editor/track_editor.cpp. Was unk_E7.
     u8 unk_0E8[0x104 - 0xe8];
-    s32 newPiece;  // See src/unk_020986dc.cpp. Was unk_104.
-    s32 selectedPiece;  // See src/unk_020986dc.cpp. Was unk_108.
+    s32 newPiece;  // See src/editor/track_editor.cpp. Was unk_104.
+    s32 selectedPiece;  // See src/editor/track_editor.cpp. Was unk_108.
 
     void rotatePiece(int dir);
     BOOL liftSelectedPiece(int up);
@@ -59,17 +59,17 @@ void setMapPalette(Visual2dMap* self, const NameId<MapNames>& paletteName);
 
 struct RaceTrack {
     u8 unk_00[4];
-    TrackInfo trackInfo;  // See src/unk_ov002_021134b8.cpp. Was unk_0004.
+    TrackInfo trackInfo;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0004.
 };
 
-// The message box (src/unk_020ce8c4.cpp).
+// The message box (src/menus/editor_message_screen.cpp).
 struct EditorMessageScreen {
     static void setLine1ByName(const char* name);
     static void setLine1Shown(u8 hasLine1_);
     static void setNextScreen(s32 nextScreen_, u8 fadeToNext_);
 };
 
-// The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and the two played here matter.
+// The sound effect names (src/sound/sound_effect_names.cpp), made on first use; only the size and the two played here matter.
 struct SoundEffectNames {
     u8 unk_00[0x24];
     u8 unk_24[8];
@@ -79,7 +79,7 @@ struct SoundEffectNames {
 
 struct EditorGrid {
     u8 unk_0000[0x2170];
-    s32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
+    s32 pieceCount;  // See src/overlay2/ov002_collision_world_base.cpp. Was unk_2170.
 };
 
 // EVIDENCE: a folder of the pieces bar, read by editorUiReadFolder from the "TopFolder" table of
@@ -106,28 +106,28 @@ struct EditorFolder {
 };
 #include <nitro/codereset.h>
 
-// The track piece catalog (src/unk_ov002_021267d4.cpp).
+// The track piece catalog (src/overlay2/ov002_puzzle_test_result_screen.cpp).
 struct TrackPieceInfo {
     u8 id;
     s32 shapeId;
-    u8 cost;  // See src/unk_ov002_021267d4.cpp. Was unk_08.
-    u8 envCost;  // See src/unk_ov002_021267d4.cpp. Was unk_09.
-    fx32 groundOffsetX;  // See src/unk_ov002_021267d4.cpp. Was unk_0c.
-    fx32 groundOffsetY;  // See src/unk_ov002_021267d4.cpp. Was unk_10.
-    fx32 groundOffsetZ;  // See src/unk_ov002_021267d4.cpp. Was unk_14.
-    fx32 raisedOffsetX;  // See src/unk_ov002_021267d4.cpp. Was unk_18.
-    fx32 raisedOffsetY;  // See src/unk_ov002_021267d4.cpp. Was unk_1c.
-    fx32 raisedOffsetZ;  // See src/unk_ov002_021267d4.cpp. Was unk_20.
-    fx32 directionX;  // See src/unk_ov002_021267d4.cpp. Was unk_24.
-    fx32 directionY;  // See src/unk_ov002_021267d4.cpp. Was unk_28.
-    fx32 directionZ;  // See src/unk_ov002_021267d4.cpp. Was unk_2c.
-    u8 comboParts[4];  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_30.
+    u8 cost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_08.
+    u8 envCost;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_09.
+    fx32 groundOffsetX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_0c.
+    fx32 groundOffsetY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_10.
+    fx32 groundOffsetZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_14.
+    fx32 raisedOffsetX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_18.
+    fx32 raisedOffsetY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_1c.
+    fx32 raisedOffsetZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_20.
+    fx32 directionX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_24.
+    fx32 directionY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_28.
+    fx32 directionZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_2c.
+    u8 comboParts[4];  // See src/overlay2/ov002_puzzle_test_result_screen.cpp (TrackPieceInfo). Was unk_30.
     char* name1;
     char* name2;
-    fx32 triggerOffsetZ;  // See src/unk_ov002_021267d4.cpp. Was unk_3c.
-    fx32 triggerOffsetY;  // See src/unk_ov002_021267d4.cpp. Was unk_40.
-    fx32 triggerScaleX;  // See src/unk_ov002_021267d4.cpp. Was unk_44.
-    fx32 triggerScaleY;  // See src/unk_ov002_021267d4.cpp. Was unk_48.
+    fx32 triggerOffsetZ;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_3c.
+    fx32 triggerOffsetY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_40.
+    fx32 triggerScaleX;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_44.
+    fx32 triggerScaleY;  // See src/overlay2/ov002_puzzle_test_result_screen.cpp. Was unk_48.
 
     TrackPieceInfo(u8 id_, s32 shapeId_, u8 cost_, u8 envCost_, char* name1_, char* name2_)
         : id(id_), shapeId(shapeId_), cost(cost_), envCost(envCost_),
@@ -160,7 +160,7 @@ const char* raceSetupGetDifficultyName(RaceSetup* self);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId);
 // REVISIT: Menu::findNode returns RefPtr<MenuNode> (whose release() caches ptr before refCount--),
-// whereas src/unk_0208a960.h declares it returning Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
+// whereas src/menus/ui_nodes.h declares it returning Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
 RefPtr<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
 BOOL editorGridIsFull(EditorGrid* g);
@@ -240,7 +240,7 @@ static inline fx32 fixedFromInt(int v) {  // Was Unk_ov002_02101cd0_FX.
 // EVIDENCE: the track editor's screens: builds "Editor/cell/EditorTop", "editor/screen/ContextSensitiveTopBG",
 //   "editor/screen/EditorBottomBG", the pieces bar from "screens/%s/TrackPieceLayout" ("Editor/cell/StadiumBlocks",
 //   ...), the help texts "HelpCameraTitle".."HelpPuzzle2" and the touch screen's buttons; TrackEditor (the editor,
-//   src/unk_020986dc.cpp) creates it at data_ov002_0212e240 and calls editorUiUpdate every frame. Was
+//   src/editor/track_editor.cpp) creates it at data_ov002_0212e240 and calls editorUiUpdate every frame. Was
 //   Unk_ov002_0212e240.
 struct EditorUi {
     TrackEditor* editor;  // EVIDENCE: TrackEditor::enter sets it to `this`; the buttons call its methods. Was unk_000.
@@ -299,11 +299,11 @@ struct EditorUi {
     std::vector<EditorFolder*> folders;  // EVIDENCE: every folder editorUiReadFolder made. Was unk_134.
     EditorFolder* currentFolder;  // EVIDENCE: the folder shown (editorUiOpenFolder). Was unk_140.
     u32 unk_144;
-    u8 clearAllConfirmed;  // EVIDENCE: "QueryClearAll" screen (src/unk_020c2054.cpp) sets it to its yes. Was unk_148.
-    u8 trackValid;         // EVIDENCE: the track check screen (src/unk_020c45f8.cpp) sets it when the track passes. Was unk_149.
+    u8 clearAllConfirmed;  // EVIDENCE: "QueryClearAll" screen (src/menus/clear_all_query_screen.cpp) sets it to its yes. Was unk_148.
+    u8 trackValid;         // EVIDENCE: the track check screen (src/menus/track_check_screen.cpp) sets it when the track passes. Was unk_149.
     u8 unk_14A[2];
-    s32 saveSlot;  // EVIDENCE: "CustomDataSaveTrackTitle" screen (src/unk_020ca6cc.cpp) sets the slot chosen. Was unk_14C.
-    s32 loadSlot;  // EVIDENCE: "CustomDataLoadTrackTitle" screen (src/unk_020cac14.cpp) sets the slot chosen. Was unk_150.
+    s32 saveSlot;  // EVIDENCE: "CustomDataSaveTrackTitle" screen (src/menus/save_track_screen.cpp) sets the slot chosen. Was unk_14C.
+    s32 loadSlot;  // EVIDENCE: "CustomDataLoadTrackTitle" screen (src/menus/load_track_screen.cpp) sets the slot chosen. Was unk_150.
 
     EditorUi();
     ~EditorUi();
@@ -353,14 +353,14 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
     return soundEffectNames;
 }
 
-// EVIDENCE: plays SoundEffectNames at 0x24, "MENU_SELECT" (src/unk_0203ddb0.cpp's menuSelect). Was
+// EVIDENCE: plays SoundEffectNames at 0x24, "MENU_SELECT" (src/sound/sound_effect_names.cpp's menuSelect). Was
 //   Unk_ov002_02101cd0_playSound24.
 static inline void playMenuSelectSound() {
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_24);
 }
 
-// EVIDENCE: plays SoundEffectNames at 0x2c, "MENU_ERROR" (src/unk_0203ddb0.cpp's menuError): the refusals (save with a
+// EVIDENCE: plays SoundEffectNames at 0x2c, "MENU_ERROR" (src/sound/sound_effect_names.cpp's menuError): the refusals (save with a
 //   cheat on, a locked block or full grid, no parent folder). Was Unk_ov002_02101cd0_playSound2C.
 static inline void playMenuErrorSound() {
     AudioManager* snd = audioManager;
@@ -1526,7 +1526,7 @@ extern "C" void editorUiOpenFolder(EditorUi* self, const NameId<GeneralNames>& n
     }
 }
 
-// EVIDENCE: copies a name into raceTrack's TrackInfo::trackName; the save screen (src/unk_020ca6cc.cpp) passes the
+// EVIDENCE: copies a name into raceTrack's TrackInfo::trackName; the save screen (src/menus/save_track_screen.cpp) passes the
 //   entered name. Was func_ov002_02102bf8.
 extern "C" void editorUiSetTrackName(EditorUi* self, char* name) {
     (void)self;

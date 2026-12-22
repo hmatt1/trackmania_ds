@@ -1,6 +1,6 @@
 // Overlay 2, 0x021108dc..0x02110e78 (.text), 0x0212d2c8..0x0212d30c (.data): one translation unit, all ARM code.
 //
-// Player (src/unk_ov002_02110e00.h), the base class of the players: the vehicle's name, the car the
+// Player (src/overlay2/ov002_player.h), the base class of the players: the vehicle's name, the car the
 // player drives (car, made by playerCarList in load), its transform and how far it moved. Its vtable is the
 // .data; vf6 is the main module's. The functions come in the reverse of their order here. See
 // docs/2026-12-10_object_ov002_021108dc_notes.md. Names are placeholders except where the code shows what a thing is.
@@ -13,13 +13,13 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// FxVec3 (src/unk_020567e0.h).
+// FxVec3 (src/collision/fx_vec3.h).
 #include "fx_vec3.h"
 #include "fx_vec3_impl.h"
 
 // A vector times k, field by field into a default-constructed result.
-// REVISIT: not FxVec3::operator*(fx32) (built by the constructor, which src/unk_02098040.cpp, src/unk_020aacb0.cpp,
-// src/unk_020abbc8.cpp, src/unk_020ac838.cpp and src/unk_ov002_0211f2e4.cpp need): that one changes update's code. A
+// REVISIT: not FxVec3::operator*(fx32) (built by the constructor, which src/race/spring_camera.cpp, src/race/chase1_camera.cpp,
+// src/race/chase2_camera.cpp, src/race/pull_back_camera.cpp and src/overlay2/ov002_sound_source_handler.cpp need): that one changes update's code. A
 // free operator*(FxVec3, fx32) beside the member is ambiguous, so it has a name here; what the original wrote
 // (a scale written out, another member) is not known.
 static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
@@ -37,27 +37,27 @@ static inline FxVec3 scaled(const FxVec3& a, fx32 k) {
 
 #include "car_params.h"
 
-// The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
+// The vehicles' settings (src/car/vehicle_config.cpp); only getCarParams is called here.
 struct VehicleConfig {
     const CarParams* getCarParams(const VehicleNameId& name);
 };
 
-// The cars (src/unk_020aa35c.cpp).
+// The cars (src/car/player_car_list.cpp).
 struct PlayerCarList {
-    // REVISIT: its parameters are ints in src/unk_020aa35c.cpp; they are the player, its name and carModel.
+    // REVISIT: its parameters are ints in src/car/player_car_list.cpp; they are the player, its name and carModel.
     PlayerCar* createCar(int player, int name, int variant);
 };
 
 // trackScene (an overlay 2 object in DTCM); only the matrix is read here.
 struct TrackScene {
     u8 unk_00[0xc4];
-    MtxFx43 startMatrix;  // See src/unk_ov002_02120bf4.cpp. Was unk_C4.
+    MtxFx43 startMatrix;  // See src/overlay2/ov002_track_scene_manager_data.cpp. Was unk_C4.
 };
 
 // The race object raceTrack; only unk_24AC is read here.
 struct RaceTrack {
     u8 unk_0000[0x24ac];
-    s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
+    s32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
 };
 
 struct TriggerList;
@@ -203,12 +203,12 @@ void Player::vf13() {
     }
 }
 
-// REVISIT: C linkage for the main module's files, which call it by this name (src/unk_0203ff90.cpp,
-// src/unk_01fffa74.cpp, src/unk_0209e1e4.cpp); it is probably a member function.
+// REVISIT: C linkage for the main module's files, which call it by this name (src/network/network_game.cpp,
+// src/race/update_race.cpp, src/race/car_recording.cpp); it is probably a member function.
 // EVIDENCE: returns &car->matrix, the car's matrix (placeCar and load write it); updateRace passes it to the camera.
 //   Was func_ov002_021108fc.
-// NOTE: declared with other result types where a file reads it through a view: CameraTargetView* (src/unk_01fffa74.cpp,
-//   src/unk_01fff43c.cpp, src/unk_0203ff90.cpp: rows 1/2 and the position) and RowMtx43* (src/unk_0209e1e4.cpp); all
+// NOTE: declared with other result types where a file reads it through a view: CameraTargetView* (src/race/update_race.cpp,
+//   src/car/local_player_update.cpp, src/network/network_game.cpp: rows 1/2 and the position) and RowMtx43* (src/race/car_recording.cpp); all
 //   are this MtxFx43.
 extern "C" MtxFx43* getPlayerCarMatrix(Player* self) {
     return &self->car->matrix;

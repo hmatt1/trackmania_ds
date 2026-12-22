@@ -1,7 +1,7 @@
 // 0x02091efc..0x02092e38 (.text), 0x020e13c0..0x020e1450 (.data): one translation unit. All of it is ARM code. Its
 // .bss is empty in the ROM (0x020ffc54): its copies of three tag tables' s_instance are dropped by the link.
 //
-// InGameMode, one of the three objects behind GameModes's interface (src/unk_02091d48.cpp). Its enter creates
+// InGameMode, one of the three objects behind GameModes's interface (src/core/game_modes.cpp). Its enter creates
 // the singletons of a mode (most of them overlay 2's objects), sets them up from raceSetup's list and the save
 // tables' record, and starts the screen fade; its leave deletes them again and clears three tag tables. The functions
 // come in the reverse of their order here, then the interface's destructor copies and the list's at().
@@ -28,29 +28,29 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// raceSetup's list (src/unk_020ffc58.h): 16-byte entries of a type (0..2), a name's number and two values.
+// raceSetup's list (src/race/race_setup.h): 16-byte entries of a type (0..2), a name's number and two values.
 struct RaceSetupPlayer {
-    s32 kind;  // See src/unk_02093890.cpp. Was unk_00.
-    s32 environment;  // See src/unk_02093890.cpp. Was unk_04.
-    s32 carModel;  // See src/unk_02093890.cpp. Was unk_08.
-    s32 ghostIndex;  // See src/unk_02093890.cpp. Was unk_0C.
+    s32 kind;  // See src/race/race_setup.cpp. Was unk_00.
+    s32 environment;  // See src/race/race_setup.cpp. Was unk_04.
+    s32 carModel;  // See src/race/race_setup.cpp. Was unk_08.
+    s32 ghostIndex;  // See src/race/race_setup.cpp. Was unk_0C.
 };
 
 struct RaceSetup {
     u8 unk_00[4];
-    std::vector<RaceSetupPlayer> players;  // See src/unk_02093890.cpp. Was unk_04.
-    s32 mode;  // See src/unk_02093890.cpp. Was unk_10.
+    std::vector<RaceSetupPlayer> players;  // See src/race/race_setup.cpp. Was unk_04.
+    s32 mode;  // See src/race/race_setup.cpp. Was unk_10.
     u8 unk_14[0xc];
-    s32 environment;  // See src/unk_02093890.cpp. Was unk_20.
+    s32 environment;  // See src/race/race_setup.cpp. Was unk_20.
 };
 
 extern "C" RaceSetup* raceSetup;
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_02092458_Rec (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_02092458_Rec (a view) here.
 
-// HeapControl (src/unk_020771d0.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
+// HeapControl (src/core/heap_control.h) in place of a view; HeapControl was Unk_020e061c_I (a view) here.
 
-// The collision world's interface (src/unk_0205e334.h); only its slot 15 is called here.
+// The collision world's interface (src/collision/collision_world.h); only its slot 15 is called here.
 struct CollisionWorldBase {
     virtual ~CollisionWorldBase();
     virtual void createSphere();
@@ -85,7 +85,7 @@ struct TriggerList {
     virtual void vf2();
     virtual ~TriggerList();
     u8 unk_04[0x40];
-    u8 testCameraTriggers;  // See src/unk_ov002_0210f770.cpp. Was unk_44.
+    u8 testCameraTriggers;  // See src/overlay2/ov002_puzzle_result_screen.cpp. Was unk_44.
     u8 unk_45[0x13];
     TriggerList();
 };
@@ -105,8 +105,8 @@ struct TrackPieceCatalog {
 
 struct TrackLoader {
     u8 unk_000[0x2b4];
-    u32 bitCount;  // See src/unk_ov002_02128c58.cpp. Was unk_2B4.
-    u32 bitPos;  // See src/unk_ov002_02128c58.cpp. Was unk_2B8.
+    u32 bitCount;  // See src/overlay2/ov002_replay_ghost.cpp. Was unk_2B4.
+    u32 bitPos;  // See src/overlay2/ov002_replay_ghost.cpp. Was unk_2B8.
     TrackLoader() : bitCount(0), bitPos(0) {}
     // REVISIT: declared only so that delete tests the pointer first, as the ROM does (with none, it does not).
     ~TrackLoader() {}
@@ -118,7 +118,7 @@ struct VehicleConfig {
     VehicleConfig();
 };
 
-// src/unk_0209d598.cpp.
+// src/race/recording_manager.cpp.
 struct RecordingManager {
     u8 unk_00[0x18];
     RecordingManager();
@@ -135,7 +135,7 @@ struct CarRumble {
 struct PadInput {
     virtual ~PadInput();
     u8 unk_04[0x30];
-    s32 gearCount;  // See src/unk_020a7318.cpp. Was unk_34.
+    s32 gearCount;  // See src/core/pad_input.cpp. Was unk_34.
     PadInput();
 };
 
@@ -163,19 +163,19 @@ struct TrackScene {
     ~TrackScene();
 };
 
-// A player: one of the classes derived from the players' base class (src/unk_ov002_02110e00.h).
+// A player: one of the classes derived from the players' base class (src/overlay2/ov002_player.h).
 // EVIDENCE: a view of GhostPlayer (a Player with ghostIndex at 0xd0). Was Unk_02092458_Obj.
 struct GhostPlayerView : Player {
     u8 unk_B4[0xd0 - 0xb4];
-    s32 ghostIndex;  // See src/unk_ov002_02110e78.cpp (GhostPlayer; set only for ghosts here). Was unk_D0.
+    s32 ghostIndex;  // See src/overlay2/ov002_ghost_player.cpp (GhostPlayer; set only for ghosts here). Was unk_D0.
 };
 
-// EVIDENCE: a view of Gearbox (src/unk_020a58ac.h): the local player's CarPhysics::gearbox (the word at 0x308 of the
+// EVIDENCE: a view of Gearbox (src/car/car_physics.h): the local player's CarPhysics::gearbox (the word at 0x308 of the
 //   object at the player's 0xb4). Was Unk_02092458_308.
-// NOTE: kept as a view: src/unk_020a58ac.h (with gearCount added) puts a vblank_count$N in this object (V3).
+// NOTE: kept as a view: src/car/car_physics.h (with gearCount added) puts a vblank_count$N in this object (V3).
 struct GearboxView {
     u8 unk_00[0x10];
-    u8 automatic;  // See src/unk_020a58ac.h (Gearbox). Was unk_10.
+    u8 automatic;  // See src/car/car_physics.h (Gearbox). Was unk_10.
     u8 unk_11[0xb];
     s32 gearCount;  // EVIDENCE: Gearbox::gears' size (MSL vector: data_ 0x18, size_ 0x1c, capacity_ 0x20), the car's forward gears. Was unk_1C.
 };
@@ -200,7 +200,7 @@ void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
 void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
 void audioManagerUnloadSounds(AudioManager* self);
 void audioManagerLoadRaceSounds(AudioManager* self, s32 env, s32 horn, s32 soundMode);
-// REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
+// REVISIT: src/sound/audio_manager.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
 void func_0203d930(AudioManager* self);
 void raceSetupNextShuffledTrack(RaceSetup* self);
 const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
@@ -227,7 +227,7 @@ static inline void clearPieces(TrackPieceCatalog* self) {
 
 // ---- the unit ----
 
-// HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set.
+// HeapControl's onModeEnter/onModeLeave (heapControl, src/core/game_allocator.cpp; empty in this build) are called while this is set.
 // EVIDENCE: InGameMode::enter/leave call heapControl->onModeEnter(2)/onModeLeave only while it is set (1). Was
 //   data_020e13c0.
 u8 inGameModeNotifiesHeap = 1;

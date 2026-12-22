@@ -1,8 +1,8 @@
 // Overlay 2, 0x02111758..0x02111d04 (.text), 0x0212d368..0x0212d3ac (.data): one translation unit, all ARM code.
 //
-// LocalPlayer, the player that drives a car (playerManager's players, src/unk_027e0bb4.h), derived from the
-// players' base class (src/unk_ov002_02110e00.h). Its car's physics (CarPhysics, src/unk_020a58ac.h) is physics.
-// Its update is ITCM code (0x01fff43c, src/unk_01fff43c.cpp), which calls applyControls here.
+// LocalPlayer, the player that drives a car (playerManager's players, src/race/player_manager.h), derived from the
+// players' base class (src/overlay2/ov002_player.h). Its car's physics (CarPhysics, src/car/car_physics.h) is physics.
+// Its update is ITCM code (0x01fff43c, src/car/local_player_update.cpp), which calls applyControls here.
 // The functions come in the reverse of their order here. See docs/2026-12-10_object_ov002_02111758_notes.md. Names
 // are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -20,7 +20,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Three words and a byte (src/unk_020a0350.cpp, where the names' evidence is; setControls copies one to the car's
+// Three words and a byte (src/car/car_wheel.cpp, where the names' evidence is; setControls copies one to the car's
 // throttle..unk_2F4).
 struct CarControls {
     fx32 throttle;
@@ -33,33 +33,33 @@ void clearSpeedTrap(CarPhysics* self);
 void setCarActive(CarPhysics* self, u8 active);
 void setControls(CarPhysics* self, const CarControls* controls);
 
-// The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and unk_48 matter here.
+// The sound effect names (src/sound/sound_effect_names.cpp), made on first use; only the size and unk_48 matter here.
 struct SoundEffectNames {
     u8 unk_00[0x48];
     u8 unk_48[0x68 - 0x48];
     SoundEffectNames();
 };
 
-// The vehicles' settings (src/unk_020a863c.cpp); createCar makes a car's physics.
+// The vehicles' settings (src/car/vehicle_config.cpp); createCar makes a car's physics.
 struct VehicleConfig {
     CarPhysics* createCar(const VehicleNameId& id);
 };
 
-// The recordings (src/unk_0209d598.cpp); unk_10 is the one being written.
+// The recordings (src/race/recording_manager.cpp); unk_10 is the one being written.
 struct RecordingManager {
     u8 unk_00[0x10];
     Ptr<CarRecording> currentRecording;
     Ptr<CarRecording> lastRecording;
 };
 
-// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+// RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 // The race object raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_58.
     u8 unk_005C[0x24ac - 0x5c];
-    s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
+    s32 lapCount;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24AC.
 };
 
 // Overlay 2's object carAudio (0x318 bytes, made on first use).
@@ -81,7 +81,7 @@ struct PlayerInput {
 };
 struct PadInput {
     u8 unk_00[4];
-    PlayerInput controls;  // See src/unk_020a7318.cpp (PadInput's throttle, brake, steer, gear, unk_0C). Was unk_04.
+    PlayerInput controls;  // See src/core/pad_input.cpp (PadInput's throttle, brake, steer, gear, unk_0C). Was unk_04.
 };
 
 extern "C" {
@@ -127,7 +127,7 @@ struct LocalPlayer : Player {
     s32 unk_B8;
     s32 controlsFrozen;  // Was unk_BC. 0: the controls are read from padInput
     PlayerInput input;  // EVIDENCE: copied from padInput->controls by applyControls. Was unk_C0.
-    // EVIDENCE: update (ITCM, src/unk_01fff43c.cpp) sets it to 0x800 when it plays a bounds-hit or collision sound,
+    // EVIDENCE: update (ITCM, src/car/local_player_update.cpp) sets it to 0x800 when it plays a bounds-hit or collision sound,
     //   plays none while it is > 0, and counts it down by frameTime. Was unk_CC.
     s32 collisionSoundDelay;
     s32 lastVf14RaceTime;  // Was unk_D0. raceHud->raceTime at the last vf14.
@@ -169,7 +169,7 @@ struct LocalPlayer : Player {
     void applyControls();
 };
 
-// REVISIT: a member function (main calls it by this name, src/unk_020052cc.cpp, with its view of the player).
+// REVISIT: a member function (main calls it by this name, src/race/race_state.cpp, with its view of the player).
 // EVIDENCE: RaceState::onCheckpoint (a checkpoint was passed, overlay 2's 0x02115b54) calls it on the current player
 //   with the checkpoint's number (v): it clears the speed trap, plays a sound and stores the race clock
 //   (raceHud->raceTime) as the time of checkpoint v in the lap being driven (laps - laps left) in the

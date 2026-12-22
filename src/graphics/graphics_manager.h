@@ -1,4 +1,4 @@
-// Classes of src/unk_02046e5c.cpp: the graphics manager GraphicsManager, its bases, the resource-table template and
+// Classes of src/graphics/graphics_manager.cpp: the graphics manager GraphicsManager, its bases, the resource-table template and
 // the types their members hold.
 
 #include <nitro/types.h>
@@ -22,8 +22,8 @@ inline void* operator new(size_t size, ObjectPool& pool) {
 
 extern "C" ObjectPool spritePool;  // the pool of Visual2dSprite objects
 
-struct Layer;  // src/unk_0203df5c.h
-struct Camera;  // src/unk_0203df5c.h
+struct Layer;  // src/core/application.h
+struct Camera;  // src/core/application.h
 extern "C" u32 layerGetVisualCount(Layer* self);
 
 // ---- element types defined elsewhere (their constructors/destructors are other files' functions) ----
@@ -38,19 +38,19 @@ extern "C" u32 layerGetVisualCount(Layer* self);
 #include "obj_vram_allocator.h"
 
 // ---- the counted objects at 0x730, 0x734, 0x738 (made by loadFont; named after their constructors) ----
-struct MapScreen;  // src/unk_0207179c.h
-struct MapCharacters;  // the font: src/unk_02071cc4.h
-struct MapPalette;  // src/unk_020711d4.h
+struct MapScreen;  // src/resources/map_screen.h
+struct MapCharacters;  // the font: src/resources/map_characters.h
+struct MapPalette;  // src/resources/map_palette.h
 
 // Made by setDisplayMode from the pool extendedMapContextPool (0x30 bytes, deleted through a virtual destructor). A light view of the
-// class of src/unk_020918c4.h (the bitmap BG of each screen).
+// class of src/graphics/visual2d_tile_map_context_extended.h (the bitmap BG of each screen).
 struct Visual2dTileMapContextExtended {
     Visual2dTileMapContextExtended(int bg);
     virtual ~Visual2dTileMapContextExtended();
     u8 unk_04[0x2c];
 };
 
-// What Visual2dSprite::getContext makes. src/unk_02081fd0.cpp has the whole class and defines UNK_02084368_FULL.
+// What Visual2dSprite::getContext makes. src/graphics/visual2d_sprite_context_fast.cpp has the whole class and defines UNK_02084368_FULL.
 // REVISIT: the two declarations of one class; it belongs in a header of its own.
 #ifndef UNK_02084368_FULL
 struct Visual2dSpriteContextFast {
@@ -61,7 +61,7 @@ struct Visual2dSpriteContextFast {
     void stampCell(const fx32* position, u16* screen_, u8* chars_);
     void drawSprite();  // ITCM
     u8 unk_00[0x38];
-    s32 vramOffset;  // See src/unk_02081fd0.cpp (-1: the ITCM frame code does not call freeVram for it). Was unk_38.
+    s32 vramOffset;  // See src/graphics/visual2d_sprite_context_fast.cpp (-1: the ITCM frame code does not call freeVram for it). Was unk_38.
     u8 unk_3C[0x14];
 };
 #else
@@ -223,7 +223,7 @@ struct ResourceEntry {
             name.release();
         }
     }
-    // 0x020930c0 (src/unk_02092e38.cpp): release's first half, telling whether the object is gone.
+    // 0x020930c0 (src/core/front_end_mode.cpp): release's first half, telling whether the object is gone.
     // EVIDENCE: as above: drops the object when it has no users; TRUE when there is none. Was func_020930c0.
     BOOL dropUnusedObject() {
         if (object != 0 && users == 0) {
@@ -297,7 +297,7 @@ struct ResourceTable {
             it = prev;
         }
     }
-    // The same through dropUnusedObject (src/unk_02092e38.cpp).
+    // The same through dropUnusedObject (src/core/front_end_mode.cpp).
     // REVISIT: a twin of releaseAll; whether the original had one function with the other's body is not known.
     static void func_releaseAll_b() {
         ResourceTable* table = Single::getInstance();
@@ -319,7 +319,7 @@ struct ResourceTable {
             }
         }
     }
-    // The same on this table (src/unk_02060598.cpp): inlined, its calls stay calls.
+    // The same on this table (src/lua/script_loader.cpp): inlined, its calls stay calls.
     // REVISIT: a member twin of release only because 0x02060598 uses the table it already has (no second
     // getInstance) while what it calls stays out of line; the original may have had release call this.
     // Was func_0204d050_c: releases the entry of a name (member form of release, which was func_0204d050_b).
@@ -395,29 +395,29 @@ struct ResourceTable {
         typedef tag Tag;                                                                                              \
         static RefPtr<Resource<tag> > create(const NameId<tag>& k, BOOL flag);                            \
     };
-// EVIDENCE: loader func_02079eb4 reads "graphics/2dsprites/.../<name>.ncgr" (src/unk_02079e90.cpp). Was Unk_020f56c0.
+// EVIDENCE: loader func_02079eb4 reads "graphics/2dsprites/.../<name>.ncgr" (src/resources/sprite_characters.cpp). Was Unk_020f56c0.
 UNK_0204C114_TABLE(SpriteCharTable, SpriteNames)
-// EVIDENCE: loader func_02079b84 reads "graphics/2dsprites/.../<name>.ncer" (src/unk_02079b60.cpp). Was Unk_020f56c4.
+// EVIDENCE: loader func_02079b84 reads "graphics/2dsprites/.../<name>.ncer" (src/resources/sprite_cell_bank.cpp). Was Unk_020f56c4.
 UNK_0204C114_TABLE(SpriteCellTable, SpriteNames)
-// EVIDENCE: loader func_02079770 reads "graphics/2dsprites/.../<name>.nanr" (src/unk_02079684.cpp). Was Unk_020f56c8.
+// EVIDENCE: loader func_02079770 reads "graphics/2dsprites/.../<name>.nanr" (src/resources/sprite_anim_bank.cpp). Was Unk_020f56c8.
 UNK_0204C114_TABLE(SpriteAnimTable, SpriteNames)
-// EVIDENCE: loader func_0207a1c8 reads "graphics/2dsprites/.../<name>.nclr" (src/unk_0207a1a4.cpp). Was Unk_020f56dc.
+// EVIDENCE: loader func_0207a1c8 reads "graphics/2dsprites/.../<name>.nclr" (src/resources/sprite_palette.cpp). Was Unk_020f56dc.
 UNK_0204C114_TABLE(SpritePaletteTable, SpriteNames)
-// EVIDENCE: loader func_020718e4 reads "graphics/2dmaps/.../<name>.ncgr" (src/unk_0207185c.cpp). Was Unk_020f56e4.
+// EVIDENCE: loader func_020718e4 reads "graphics/2dmaps/.../<name>.ncgr" (src/resources/map_characters.cpp). Was Unk_020f56e4.
 UNK_0204C114_TABLE(MapCharTable, MapNames)
-// EVIDENCE: loader func_020713c8 reads "graphics/2dmaps/.../<name>.nsc" (src/unk_0207139c.cpp). Was Unk_020f56d8.
+// EVIDENCE: loader func_020713c8 reads "graphics/2dmaps/.../<name>.nsc" (src/resources/map_screen.cpp). Was Unk_020f56d8.
 UNK_0204C114_TABLE(MapScreenTable, MapNames)
-// EVIDENCE: loader func_02070e28 reads "graphics/2dmaps/.../<name>.nclr" (src/unk_02070d3c.cpp). Was Unk_020f56e0.
+// EVIDENCE: loader func_02070e28 reads "graphics/2dmaps/.../<name>.nclr" (src/resources/map_palette.cpp). Was Unk_020f56e0.
 UNK_0204C114_TABLE(MapPaletteTable, MapNames)
-// EVIDENCE: loader func_02055fa0 reads "graphics/<name>.nsbca" (src/unk_02055e14.cpp). Was Unk_020f56d0.
+// EVIDENCE: loader func_02055fa0 reads "graphics/<name>.nsbca" (src/resources/animation.cpp). Was Unk_020f56d0.
 UNK_0204C114_TABLE(AnimTable, AnimNames)
-// EVIDENCE: loader func_02054d08 reads "graphics/<name>.nsbmd" (src/unk_02054d08.cpp). Was Unk_020f56d4.
+// EVIDENCE: loader func_02054d08 reads "graphics/<name>.nsbmd" (src/resources/model_resource.cpp). Was Unk_020f56d4.
 UNK_0204C114_TABLE(ModelTable, GraphicsNames)
-// EVIDENCE: loader func_020598f8 reads "graphics/<name>.pvs" (src/unk_02058474.cpp). Was Unk_020f56cc.
+// EVIDENCE: loader func_020598f8 reads "graphics/<name>.pvs" (src/resources/pvs_data.cpp). Was Unk_020f56cc.
 UNK_0204C114_TABLE(PvsTable, GraphicsNames)
-// The 11th table, the startup unit's (src/unk_0203df5c.cpp: getInstance 0x0203fcac, ARM; s_instance 0x020f3614).
+// The 11th table, the startup unit's (src/core/application.cpp: getInstance 0x0203fcac, ARM; s_instance 0x020f3614).
 // ScriptLoader::load and func_0206073c (Thumb, elsewhere) use it.
-// EVIDENCE: its loader reads "scripts/%s.lua", "scenes/%s.dcs" (src/unk_020562b4.cpp). Was Unk_020f3614.
+// EVIDENCE: its loader reads "scripts/%s.lua", "scenes/%s.dcs" (src/resources/script_file.cpp). Was Unk_020f3614.
 UNK_0204C114_TABLE(ScriptTable, ScriptNames)
 
 // The singleton, the tables' constructor (defined outside the class: defined in it, it changes the order of the
@@ -440,7 +440,7 @@ T* Singleton<T>::getInstance() {
 // come in this order and their s_instance (.bss data_020f56c0..data_020f56e4) in the reverse. The singleton is a
 // class of its own because the tables' vector code (0x0204e8cc..) comes in another order (that of the tables'
 // classes). This unused function (no code) stands for whatever referred to them so in the original.
-// REVISIT: stand-in (no code), like func_tables_0203df5c in src/unk_0203df5c.cpp. Also check whether the
+// REVISIT: stand-in (no code), like func_tables_0203df5c in src/core/application.cpp. Also check whether the
 // separate singleton class is the original's design or only a way to get the two orders.
 static inline void func_tables() {
     (void)Singleton<ResourceTable<MapCharTable> >::s_instance;
@@ -461,12 +461,12 @@ static inline void func_tables() {
 #include "map_palette.h"
 #include "map_screen.h"
 #include "map_characters.h"
-// EVIDENCE: the part of SpritePalette (src/unk_0207a1a4.cpp) this unit reads: paletteData
+// EVIDENCE: the part of SpritePalette (src/resources/sprite_palette.cpp) this unit reads: paletteData
 //   (copySpritePalette, setSpritePalette). A view under its own name: that file includes this header.
 //   Was Unk_0207a1c8.
 struct SpritePaletteView : Resource<SpriteNames> {
     u8 unk_09[0xb];
-    PaletteDataView* paletteData;  // See src/unk_0207a1a4.cpp. Was unk_14.
+    PaletteDataView* paletteData;  // See src/resources/sprite_palette.cpp. Was unk_14.
 };
 #include "pvs_data.h"
 
@@ -481,7 +481,7 @@ typedef s32 BgPaletteSlots[16];
 typedef s32 TextColorPaletteSlots[4];
 
 // makeVisual3dContext's argument (the draw list's elements of type 1) and what it makes for it (0x78 bytes from the pool
-// visual3dContextPool; the constructor is ARM code at 0x020738a0). A view: the class is in src/unk_02071d9c.cpp.
+// visual3dContextPool; the constructor is ARM code at 0x020738a0). A view: the class is in src/graphics/visual3d_context.cpp.
 #include "visual3d.h"
 struct Visual3dContext {
     u8 unk_00[0x8];
@@ -497,10 +497,10 @@ struct Visual2dTileMapContext {
     u8 unk_00[0xe0];
     Visual2dTileMapContext(void* unused, Visual2dMap* map_);
 };
-// The draw list's elements of type 3 (src/unk_02047bfc.h).
+// The draw list's elements of type 3 (src/graphics/visual2d_map.h).
 #include "visual2d_map.h"
 // Elements of type 4.
-// EVIDENCE: the part of VisualParticle (src/unk_02077390.h: the elements of type 4, pool "elVisualParticle") the
+// EVIDENCE: the part of VisualParticle (src/graphics/visual_particle.h: the elements of type 4, pool "elVisualParticle") the
 //   frame code reads: drawImmediately at +0x34. Was Unk_02057a08_E4.
 struct VisualParticleView {
     u8 unk_00[0x34];
@@ -508,7 +508,7 @@ struct VisualParticleView {
 };
 
 // addSpriteToAffineLayer's first argument: +0x0c made on first use, from +0x38.
-// EVIDENCE: a view of Visual2dMap (src/unk_02047bfc.h): the frame code makes a type 3 element's affine context the
+// EVIDENCE: a view of Visual2dMap (src/graphics/visual2d_map.h): the frame code makes a type 3 element's affine context the
 //   same way, from &screenName (+0x38) into context. Was Unk_020486a8_A.
 struct Visual2dTileMapContextAffine {
     Visual2dTileMapContextAffine(void* screenName, void* map_, int forSprites_);
@@ -517,9 +517,9 @@ struct Visual2dTileMapContextAffine {
 extern "C" ObjectPool affineMapContextPool;
 struct Visual2dMapView {
     u8 unk_00[0xc];
-    Visual2dTileMapContextAffine* context;  // See src/unk_020578d4.h (Visual::context). Was unk_0C.
+    Visual2dTileMapContextAffine* context;  // See src/graphics/visual.h (Visual::context). Was unk_0C.
     u8 unk_10[0x28];
-    u8 screenName[1];  // See src/unk_02047bfc.h (Visual2dMap::screenName). Was unk_38.
+    u8 screenName[1];  // See src/graphics/visual2d_map.h (Visual2dMap::screenName). Was unk_38.
 
     // EVIDENCE: makes (once) the element's Visual2dTileMapContextAffine (forSprites: 1), as
     //   Visual2dSprite::getContext. Was getUnk0C.
@@ -556,7 +556,7 @@ template <class T> struct GraphicsManagerHolder;
 struct GraphicsManagerBase;
 extern "C" GraphicsManagerBase* graphicsManager;
 
-// EVIDENCE: its constructor points graphicsManager at the object and its destructor clears it (src/unk_02046e5c.cpp);
+// EVIDENCE: its constructor points graphicsManager at the object and its destructor clears it (src/graphics/graphics_manager.cpp);
 //   GraphicsManagerBase's base. Was Unk_020dd714_T.
 template <class T>
 struct GraphicsManagerHolder {

@@ -1,14 +1,14 @@
 // Overlay 2, 0x0210a260..0x0210a6e8 (.text), 0x0212d008..0x0212d044 (.data, the vtable), 0x0212c22c..0x0212c278
 // (.init, the __sinit), 0x0212e4e8..0x0212e500 (.bss): one translation unit, ARM.
 //
-// RaceModeRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x57), on
-// RaceState (src/unk_020052cc.cpp): race mode's race (see the class; batch 30 replaced the earlier reading "the
+// RaceModeRace, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x57), on
+// RaceState (src/race/race_state.cpp): race mode's race (see the class; batch 30 replaced the earlier reading "the
 // track editor's test drive", which the NOTE below already doubted), the twin of main's QuickRace
-// (src/unk_020b0cb0.cpp). vf3 takes states 43 and 35 (and 88); vf4 watches raceTrack's replayMode (1 or 2):
+// (src/race/quick_race.cpp). vf3 takes states 43 and 35 (and 88); vf4 watches raceTrack's replayMode (1 or 2):
 // B leaves through a fade (fadingOut) to state 43, the end of the race waits unk_10 frames and does the same. The
 // functions come in the reverse of their order here. Names are placeholders except where the code shows what a thing
 // is.
-// NOTE (naming batch 15): no code here or in TrackEditor (state 0x56, src/unk_020986dc.cpp) ties this state to the
+// NOTE (naming batch 15): no code here or in TrackEditor (state 0x56, src/editor/track_editor.cpp) ties this state to the
 // editor: it is entered from 43, 35 and 88 and goes to 43; TrackEditor's test drive is its own testDrive object.
 #include <nitro/types.h>
 
@@ -26,17 +26,17 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// RaceState (src/unk_02006588.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
+// RaceState (src/race/race_state.h) in place of a view; RaceState was Unk_ov002_0212e598_58 (a view) here.
 
 // Overlay 2's object at raceTrack; only what this file reads.
 struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
+    RaceState* state;  // See src/overlay2/ov002_track_editor.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
-    s32 replayMode;  // See src/unk_ov002_021134b8.cpp. Was unk_24A4.
+    s32 replayMode;  // See src/overlay2/ov002_track_editor.cpp. Was unk_24A4.
 };
 
-// src/unk_0209d598.cpp.
+// src/race/recording_manager.cpp.
 struct RecordingManager {
     void startRecordingIn(int buffer, int size);
 };
@@ -59,13 +59,13 @@ void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 
 // Two of the game's vectors (FxVec3) the __sinit (0x0212c22c) makes, which no code here uses (this file had a class of
 // three s32s for them; FxVec3 builds the same). Their values are of the kind of FineSmokeEmitter's spawn box
-// (src/unk_ov002_0210b578.cpp: fineSmokeSpawnMin/Max, -0x199..0x19a).
+// (src/overlay2/ov002_challenge_finish_line_trigger.cpp: fineSmokeSpawnMin/Max, -0x199..0x19a).
 // REVISIT: what they are is not known.
 static FxVec3 data_ov002_0212e4f4(-0x265, 0, -0x199);
 static FxVec3 data_ov002_0212e4e8(0x266, 0x19a, 0x19a);
 
 // EVIDENCE: state 0x57, the race of race mode (raceSetupSetRace mode 1, "%s/%s/%d" tracks): StartRaceState
-//   (src/unk_ov003_02112aa8.cpp) does switchMode(1, 0x57, 1) for race mode 1, PauseScreen's "RestartRaceMsg"
+//   (src/overlay3/race_starter.cpp) does switchMode(1, 0x57, 1) for race mode 1, PauseScreen's "RestartRaceMsg"
 //   leads to it on a saved track, and its end goes to 43 (0x2b, RaceModeResultScreen). Was Unk_ov002_0210a6c4.
 struct RaceModeRace : RaceState {
     u8 finishHandled;  // EVIDENCE: set once the finish was handled (finish time, camera 4). Was unk_46.

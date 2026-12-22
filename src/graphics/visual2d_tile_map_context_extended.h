@@ -1,9 +1,9 @@
-// Visual2dTileMapContextExtended (src/unk_020912f8.cpp): what the graphics manager makes from the pool extendedMapContextPool
+// Visual2dTileMapContextExtended (src/graphics/visual2d_tile_map_context_extended.cpp): what the graphics manager makes from the pool extendedMapContextPool
 // ("dsVisual2dTileMapContextExtended", 0x30 bytes) for BG 2 of each screen (GraphicsManager::bitmapBgs). It keeps a
 // bitmap of 256x192 pixels, one byte each, as 8x8 tiles of 64 bytes in 32 columns (bitmap), a screen that shows the
 // tiles in order (screen) and an extended palette (palette), and copies what changed to VRAM once a frame
 // (bitmapBgFlush). Sprites' cells are drawn into it (bitmapBgDrawSprite).
-// src/unk_02046e5c.h has a light view of the class (what the graphics manager uses).
+// src/graphics/graphics_manager.h has a light view of the class (what the graphics manager uses).
 #ifndef UNK_020918C4_H
 #define UNK_020918C4_H
 
@@ -14,7 +14,7 @@
 extern ObjectPool extendedMapContextPool;
 
 // EVIDENCE: the class of the pool extendedMapContextPool, named "dsVisual2dTileMapContextExtended"
-//   (src/unk_020912f8.cpp). Was Unk_020918c4.
+//   (src/graphics/visual2d_tile_map_context_extended.cpp). Was Unk_020918c4.
 struct Visual2dTileMapContextExtended {
     s32 subScreen;     // EVIDENCE: 0 main screen, 1 sub screen. Was unk_04.
     u32 screenBase;     // EVIDENCE: the BG's screen base. Was unk_08.

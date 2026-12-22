@@ -1,9 +1,9 @@
 // 0x020ca6cc..0x020cac14 (.text), 0x020e44d8..0x020e45e4 (.data), 0x020ffd88..0x020ffd98 (.bss), __sinit 0x020d42dc:
 // SaveTrackScreen, one of the classes 0x02042b70
-// creates (src/unk_02042a10.cpp, its index 0x71), derived from SavedTrackScreen (src/unk_020c846c.h). Its vf26 adds the
+// creates (src/core/state_machine_states.cpp, its index 0x71), derived from SavedTrackScreen (src/menus/saved_track_screen.h). Its vf26 adds the
 // title "CustomDataSaveTrackTitle" and the texts makeBlockTexts makes ("CustomDataBlocks" with the count overlay 2
-// keeps, "CustomDataAvailableBlocks" with freeSlotCount's count), as OverwriteQueryScreen (src/unk_020cd1b0.cpp) does; enter
-// goes on from the screens 0x74 (FileNameEntryScreen, src/unk_020caeec.cpp) and 0x51. The class's inline functions are ARM
+// keeps, "CustomDataAvailableBlocks" with freeSlotCount's count), as OverwriteQueryScreen (src/menus/overwrite_query_screen.cpp) does; enter
+// goes on from the screens 0x74 (FileNameEntryScreen, src/menus/file_name_entry_screen.cpp) and 0x51. The class's inline functions are ARM
 // copies first (the class is defined between nitro/code32.h and nitro/codereset.h), then its Thumb functions in the
 // reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -20,7 +20,7 @@ struct UiSpriteTable;
 // EVIDENCE: a view of EditorGrid (editorGrid; pieceCount at 0x2170). Was Unk_ov002_0212e674_ca6cc.
 struct EditorGridView {
     u8 unk_0000[0x2170];
-    u32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
+    u32 pieceCount;  // See src/overlay2/ov002_collision_world_base.cpp. Was unk_2170.
 };
 // Overlay 2's: a name at 0x18.
 // EVIDENCE: a view of RaceTrack (raceTrack; a name at 0x18). Was Unk_ov002_0212e598_ca6cc.
@@ -36,13 +36,13 @@ extern RaceTrackView* raceTrack;
 TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 BOOL yesNoQueryAnsweredYes();
 void editorUiSetTrackName(EditorUiView* self, char* name);
 }
 
-// The name entry screen (src/unk_020caeec.cpp) and the overwrite screen (src/unk_020cd1b0.cpp): only their static
+// The name entry screen (src/menus/file_name_entry_screen.cpp) and the overwrite screen (src/menus/overwrite_query_screen.cpp): only their static
 // functions.
 struct FileNameEntryScreen {
     static u8 wasNameCancelled();

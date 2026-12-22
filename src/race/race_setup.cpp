@@ -23,7 +23,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Profile (src/unk_02042600.h) in place of a view; Profile was Unk_020942c0_Rec (a view) here.
+// Profile (src/io/save_tables.h) in place of a view; Profile was Unk_020942c0_Rec (a view) here.
 
 extern "C" {
 int isLocked(Progression* self, int mode, s32 difficulty, u8 challenge, s32 environment);
@@ -33,13 +33,13 @@ s32 profileGetCarSkin(Profile* self, s32 environment);
 // ---- RaceSetup ----
 
 // 16-byte entries: a type (0 or 1), the environment, a value, and -1 or a number.
-// EVIDENCE: one player of the race: InGameMode::enter (src/unk_02091efc.cpp) walks the list and adds, by kind, a
+// EVIDENCE: one player of the race: InGameMode::enter (src/core/in_game_mode.cpp) walks the list and adds, by kind, a
 //   local player (0), a ghost (1) or a network player (2) to the PlayerManager with the entry's car. Was
 //   Unk_020ffc58_Entry.
 struct RaceSetupPlayer {
     s32 kind;  // EVIDENCE: 0 local player, 1 ghost, 2 network player (InGameMode::enter's switch). Was unk_00.
     s32 environment;  // EVIDENCE: index of the car's name, raceSetupGetEnvironmentName ("stadium"..). Was unk_04.
-    s32 carModel;  // EVIDENCE: the %d of "graphics/cars/%s/%d/lod1.nsbmd" (src/unk_02095904.cpp), setVehicle's 2nd arg. Was unk_08.
+    s32 carModel;  // EVIDENCE: the %d of "graphics/cars/%s/%d/lod1.nsbmd" (src/network/network_file_transfer.cpp), setVehicle's 2nd arg. Was unk_08.
     s32 ghostIndex;  // EVIDENCE: given to the ghost's ghostIndex (-1: the last race's recording); 0..2 from raceSetupSetRace. Was unk_0C.
 };
 
@@ -62,7 +62,7 @@ struct RaceSetup {
     s32 timeOfDay;  // EVIDENCE: index into "rise"/"day"/"set"; the Lua "TimeOfDay" key. Was unk_24.
     s32 difficulty;  // EVIDENCE: index into "practice".."custom" (the 2nd %s of a track's path). Was unk_28.
     s32 trackNumber;  // EVIDENCE: the %d of a track's path "%s/%s/%d". Was unk_2C.
-    s32 timeLimit;  // EVIDENCE: the hot seat's time limit (menuStateGetTimeLimit, src/unk_ov003_02112aa8.cpp); HotSeatRace's timeLimit. Was unk_30.
+    s32 timeLimit;  // EVIDENCE: the hot seat's time limit (menuStateGetTimeLimit, src/overlay3/race_starter.cpp); HotSeatRace's timeLimit. Was unk_30.
     s32 tries;  // EVIDENCE: the hot seat's tries (menuStateGetTries); HotSeatRace's triesLimit. Was unk_34.
     s32 playerCount;  // EVIDENCE: the hot seat's players (menuStateGetPlayerCount); HotSeatRace makes a recording per player. Was unk_38.
     u8 trackOrder[90];  // EVIDENCE: 0..89 shuffled by raceSetupShuffleTracks (difficulty * 15 + environment * 5 + number), 0xff where taken. Was unk_3C.
@@ -124,7 +124,7 @@ extern "C" void raceSetupAddPlayer(RaceSetup* self, s32 kind, s32 environment, s
     self->players.push_back(player);
 }
 
-// EVIDENCE: sets player playerIndex's environment and carModel (src/unk_0203ff90.cpp: the network players' cars). Was
+// EVIDENCE: sets player playerIndex's environment and carModel (src/network/network_game.cpp: the network players' cars). Was
 //   func_02094c5c.
 extern "C" void raceSetupSetPlayerCar(RaceSetup* self, u32 playerIndex, s32 environment, s32 carModel) {
     self->players[playerIndex].environment = environment;
@@ -179,7 +179,7 @@ extern "C" const char* raceSetupGetMedalName(RaceSetup* self, s32 medal) {
     return s_tbl_020e14c0[medal];
 }
 
-// EVIDENCE: "sta"/"des"/"ral" for environment ("Tracks/%s/...", src/unk_020cf7e8.cpp). Was func_02094b80.
+// EVIDENCE: "sta"/"des"/"ral" for environment ("Tracks/%s/...", src/menus/shop_block_list_screen.cpp). Was func_02094b80.
 extern "C" const char* getEnvironmentShortNameOf(s32 environment) {
     return s_tbl_020e14a8[environment];
 }
@@ -188,7 +188,7 @@ extern "C" void raceSetupReadTrackInfo(RaceSetup* self, const char* path, s32* e
 
 // EVIDENCE: sets the race up for a mode: trackNumber, difficulty, environment, timeOfDay (3: read from
 //   the track's "Track" table), then the local player and, by mode, three ghosts. Callers: the solo menus
-//   (src/unk_020bdbf0.cpp modes 1/7/8), the editor test drive (mode 6). Was func_020942c0.
+//   (src/menus/race_result_screens.cpp modes 1/7/8), the editor test drive (mode 6). Was func_020942c0.
 extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay) {
     s32 x;
     s32 n;
@@ -268,7 +268,7 @@ extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32
 }
 
 // EVIDENCE: takes the next unlocked track of trackOrder (isLocked == 0, marks it 0xff), reads its "Track" table
-//   and sets the race and its players up (mode 3, src/unk_02091efc.cpp). Was func_02093d14.
+//   and sets the race and its players up (mode 3, src/core/in_game_mode.cpp). Was func_02093d14.
 extern "C" void raceSetupNextShuffledTrack(RaceSetup* self) {
     s32 diff;
     s32 env;

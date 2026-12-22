@@ -1,6 +1,6 @@
 // 0x02098398..0x020986dc (.text), 0x020e1b6c..0x020e1b90 (.data): one translation unit, Thumb.
 //
-// SavedTrackTransfer, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x3e): sends a 0x800-byte
+// SavedTrackTransfer, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x3e): sends a 0x800-byte
 // block (networkGame's trackData) to the other players over the network layer in eight 0x100-byte pieces, message 20
 // carrying a piece and message 21 the pieces a player has. role 1 is the sender, 2 a receiver. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.

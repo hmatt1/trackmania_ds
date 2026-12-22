@@ -1,7 +1,7 @@
 // 0x0209342c..0x020935ac (.text), 0x020e146c..0x020e1490 (.data), 0x020ffc54..0x020ffc58 (.bss): one translation
 // unit. All of it is ARM code.
 //
-// ModeSwitchState, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x23). Its update runs
+// ModeSwitchState, one of the classes 0x02042b70 creates (src/core/state_machine_states.cpp, its index 0x23). Its update runs
 // once when its count reaches 1: it leaves the mode fromMode names and enters the one toMode names (gameModes,
 // created on first use), then goes on to nextState. The functions come in the reverse of their order here.
 #include <nitro/types.h>
@@ -15,10 +15,10 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// src/unk_02091d48.cpp has its functions.
+// src/core/game_modes.cpp has its functions.
 struct GameMode;
 struct GameModes {
-    std::vector<GameMode*> modes;  // See src/unk_02091d48.cpp. Was unk_04.
+    std::vector<GameMode*> modes;  // See src/core/game_modes.cpp. Was unk_04.
 
     GameModes();
     virtual ~GameModes();
@@ -29,7 +29,7 @@ struct GameModes {
 // ---- the unit ----
 
 // The list of three objects, created on first use (0x02096558 reads it too).
-// EVIDENCE: the one GameModes (see src/unk_02091d48.cpp). Was data_020ffc54.
+// EVIDENCE: the one GameModes (see src/core/game_modes.cpp). Was data_020ffc54.
 GameModes* gameModes;
 
 static inline GameModes* func_getList() {
@@ -39,7 +39,7 @@ static inline GameModes* func_getList() {
     return gameModes;
 }
 
-// EVIDENCE: game state 0x23: switchMode (src/unk_020935ac.cpp) fills it and switches to it; on its second update it
+// EVIDENCE: game state 0x23: switchMode (src/race/track_info.cpp) fills it and switches to it; on its second update it
 //   leaves one mode of gameModes, enters another and sets the next state. Was Unk_02093554.
 struct ModeSwitchState : GameState {
     s32 fromMode;  // EVIDENCE: the mode update leaves (4 at first: none); switchMode copies toMode into it. Was unk_10.

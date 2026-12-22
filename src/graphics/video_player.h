@@ -1,8 +1,8 @@
-// VideoPlayer (0x0207cce0..0x0207d01c, src/unk_0207cce0.cpp): an object that plays from a file opened with
+// VideoPlayer (0x0207cce0..0x0207d01c, src/graphics/video_player.cpp): an object that plays from a file opened with
 // FS_OpenFile, showing frames from VRAM A or B (GX_SetGraphicsMode with GX_DISPMODE_VRAM_A/_B, swapped each frame) and
 // streaming sound on channels 4 and 5. videoPlayerInstance is the one the graphics manager makes on first use; its
 // interface VideoPlayerBase has slots 2..8 pure, and VideoPlayerHolder under it keeps videoPlayer pointing at the one
-// object, as the owner settings' base does (src/unk_0207a998.cpp).
+// object, as the owner settings' base does (src/core/owner_info.cpp).
 #ifndef UNK_020FC1B4_H
 #define UNK_020FC1B4_H
 

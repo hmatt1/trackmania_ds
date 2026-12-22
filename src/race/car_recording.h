@@ -1,7 +1,7 @@
 // CarRecording (0xbc bytes, counted): a recording of a car's matrix, frame by frame, as packed differences. In mode
 // 0 (mode) stepFrame writes the local player's matrix to the buffer, in mode 1 it reads the next frame back
-// into packedMatrix and makes matrix from it. RecordingManager (src/unk_0209d598.cpp) makes and keeps them;
-// src/unk_0209e1e4.cpp has the functions.
+// into packedMatrix and makes matrix from it. RecordingManager (src/race/recording_manager.cpp) makes and keeps them;
+// src/race/car_recording.cpp has the functions.
 #ifndef UNK_0209F3D8_H
 #define UNK_0209F3D8_H
 

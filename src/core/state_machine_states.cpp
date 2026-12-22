@@ -2,7 +2,7 @@
 // ownerInfo, stateMachine): one translation unit, Thumb.
 //
 // StateMachine's constructor, destructor (and vtable) and 0x02042b70, which creates the 108 classes declared here
-// (src/unk_02042aa4.h; its other functions are in src/unk_0204288c.cpp, a file of its own: the compiler would inline
+// (src/core/state_machine.h; its other functions are in src/core/state_machine.cpp, a file of its own: the compiler would inline
 // 0x020429fc into 0x02042b70 if they were in one). It ends with the std::vector copies the constructor needs. The
 // object's functions come in the reverse of their order here.
 // Names are placeholders (an address, a vtable slot or an offset) except where an EVIDENCE comment says otherwise.
@@ -21,7 +21,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The classes 0x02042b70 creates (src/unk_0204279c.cpp has BootState). Each one's base is what its
+// The classes 0x02042b70 creates (src/core/boot_state.cpp has BootState). Each one's base is what its
 // constructor calls (or, inlined, the vtable it stores first); the ones in between are named after their
 // constructors. A class declares the virtual functions of GameState whose vtable slots differ from its base's
 // vtable. Fields are not declared, except as one array up to the size 0x02042b70 allocates; the classes in between
@@ -343,25 +343,25 @@ void StateMachine::createStates() {
 // REVISIT: the three pointers are defined in this order only because the size sort's shuffle of equal-sized items
 // then gives the ROM's (362c, 3630, 3634).
 
-// The one StateMachine, made by Application::start (src/unk_0203df5c.cpp).
-// EVIDENCE: stateMachine: the one StateMachine (src/unk_02042aa4.h). Was data_020f3634.
+// The one StateMachine, made by Application::start (src/core/application.cpp).
+// EVIDENCE: stateMachine: the one StateMachine (src/core/state_machine.h). Was data_020f3634.
 StateMachine* stateMachine;
 
-// The save data's backup object (src/unk_0205cc9c.cpp's CardBackup; its base BackupHolder keeps this pointing
-// at it). REVISIT: owner picked, not shown. Not src/unk_02041e40.cpp's, though its save tables use it: it follows the
+// The save data's backup object (src/io/game_card_backup.cpp's CardBackup; its base BackupHolder keeps this pointing
+// at it). REVISIT: owner picked, not shown. Not src/io/save_tables_load.cpp's, though its save tables use it: it follows the
 // 11-byte saveTextBuffer, and in one object the size sort would put the 4-byte word first. So it is in an object
 // after the buffer's and up to this one (unk_02042750.o, unk_0204279c.o, unk_0204288c.o or this), none of which
-// refers to it (its users are the save tables, src/unk_0205cc9c.cpp and SaveScreen); each choice links to the same
+// refers to it (its users are the save tables, src/io/game_card_backup.cpp and SaveScreen); each choice links to the same
 // bytes, so only the original's source or map would decide. It stands here with the next interface pointers.
 struct CardBackupBase;
 // EVIDENCE: points at the CardBackup (BackupHolder sets it); the save tables size, read and write the card through it.
 //   Was data_020f362c.
 CardBackupBase* cardBackup;
 
-// The console's owner settings (src/unk_0207a998.cpp's object; its base OwnerInfoHolder keeps this pointing at it).
+// The console's owner settings (src/core/owner_info.cpp's object; its base OwnerInfoHolder keeps this pointing at it).
 // REVISIT: owner picked, not shown: it is in cardBackup's object or a later one up to this one (unk_02042750.o,
-// unk_0204279c.o, unk_0204288c.o or this; not src/unk_02041e40.cpp, whose 11-byte saveTextBuffer the size sort would
-// put after it). None of them refers to it (its users are src/unk_0207a998.cpp, the text table, TrackInfo, the name
+// unk_0204279c.o, unk_0204288c.o or this; not src/io/save_tables_load.cpp, whose 11-byte saveTextBuffer the size sort would
+// put after it). None of them refers to it (its users are src/core/owner_info.cpp, the text table, TrackInfo, the name
 // texts and ProfileSelectScreen), and each choice links to the same bytes: only the original's source or map would
 // decide.
 struct OwnerInfoBase;

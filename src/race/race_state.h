@@ -1,5 +1,5 @@
-// RaceState: derived from GameState; src/unk_020052cc.cpp has its functions and vtable. Classes that
-// 0x02042b70 creates derive from it (src/unk_02042a10.cpp). No instruction-mode pragmas: the including file chooses.
+// RaceState: derived from GameState; src/race/race_state.cpp has its functions and vtable. Classes that
+// 0x02042b70 creates derive from it (src/core/state_machine_states.cpp). No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_02006588_H
 #define UNK_02006588_H
 
@@ -57,7 +57,7 @@ struct RaceState : GameState {
     u8 skipFinishLine;
     u8 finished;  // EVIDENCE: set when the last lap or checkpoint is done (with 0x0211d078 on the HUD); update stops. Was unk_21.
     // NOTE: set by enter(0x23) only (no code clears it; the constructor leaves it); in replay mode 2 the two result
-    //   replays (src/unk_020b0cb0.cpp, src/unk_ov002_0210a260.cpp) restart on key 0x400 (X) while it is set, else 0x40
+    //   replays (src/race/quick_race.cpp, src/overlay2/ov002_track_object_handler.cpp) restart on key 0x400 (X) while it is set, else 0x40
     //   (Up). Workbench session 20261217-143041 f10959: QuickRace's enter writes 1.
     u8 unk_22;
     // EVIDENCE: the subclasses' canRestart returns it (QuickRace, PlatformRace, RaceModeRace, EditorTestDrive): they

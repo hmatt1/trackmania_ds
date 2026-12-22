@@ -1,9 +1,9 @@
 // PolledTaskList (polledTaskList, made on first use): a list of up to 16 PolledTask objects, a fixed number of
-// entries in arrays linked by index, like the file system's lists (src/unk_020f5720.h). pollAll (NitroMain
+// entries in arrays linked by index, like the file system's lists (src/io/file_system.h). pollAll (NitroMain
 // calls it each frame) calls each one's poll and drops those that return non-zero; remove drops one.
 // EVIDENCE: a list of PolledTask objects that NitroMain polls each frame (pollAll). Was Unk_020fc1b0; the global
 //   polledTaskList was data_020fc1b0, PolledTaskSlots Unk_020fc1b0_Arr, PolledTaskIter Unk_020e0d5c.
-// src/unk_0207bdbc.cpp has the functions.
+// src/resources/polled_task_list.cpp has the functions.
 #ifndef UNK_020FC1B0_H
 #define UNK_020FC1B0_H
 
@@ -13,21 +13,21 @@
 #include "file_system.h"
 
 struct PolledTaskSlots {
-    PolledTask** entries;  // See src/unk_020f5720.h (FileLoadRequestSlots). Was unk_00.
-    s16* prev;  // See src/unk_020f5720.h. Was unk_04.
-    s16* next;  // See src/unk_020f5720.h. Was unk_08.
+    PolledTask** entries;  // See src/io/file_system.h (FileLoadRequestSlots). Was unk_00.
+    s16* prev;  // See src/io/file_system.h. Was unk_04.
+    s16* next;  // See src/io/file_system.h. Was unk_08.
 };
 
 // Its iterator (vtable 0x020e0d5c), the file system's template.
 typedef SlotListIter<PolledTask*, PolledTaskSlots> PolledTaskIter;
 
 struct PolledTaskList {
-    u32 capacity;  // See src/unk_020f5720.h (FileLoadRequestList). Was unk_00.
-    u32 count;  // See src/unk_020f5720.h. Was unk_04.
-    s16 head;  // See src/unk_020f5720.h. Was unk_08.
-    s16 tail;  // See src/unk_020f5720.h. Was unk_0A.
-    s16 freeSlot;  // See src/unk_020f5720.h. Was unk_0C.
-    PolledTaskSlots slots;  // See src/unk_020f5720.h. Was unk_10.
+    u32 capacity;  // See src/io/file_system.h (FileLoadRequestList). Was unk_00.
+    u32 count;  // See src/io/file_system.h. Was unk_04.
+    s16 head;  // See src/io/file_system.h. Was unk_08.
+    s16 tail;  // See src/io/file_system.h. Was unk_0A.
+    s16 freeSlot;  // See src/io/file_system.h. Was unk_0C.
+    PolledTaskSlots slots;  // See src/io/file_system.h. Was unk_10.
 
     PolledTaskList();
     // EVIDENCE: erases every entry equal to p (Model's destructor passes itself). Was func_0207bdbc.

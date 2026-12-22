@@ -4,7 +4,7 @@
 // .nsbta/.nsbma when they exist), its textures bound from TextureManager, its materials' colours set from the manager
 // (graphicsManagerObject) and its bounding sphere (boundingRadius..boundingZ). The object's functions come in the reverse of their
 // order here, then the copies (std::string's, the vector's, the bases' inline functions) and the thunks.
-// The functions' names (batch 28) and the fields' (F3) carry their evidence in src/unk_02054d08.h (the extern "C"
+// The functions' names (batch 28) and the fields' (F3) carry their evidence in src/resources/model_resource.h (the extern "C"
 // functions' here).
 #include <nitro.h>
 #include <string.h>
@@ -172,7 +172,7 @@ static inline PolledTaskList* getPolledTaskList() {
     return polledTaskList;
 }
 
-// The tables' objects' destructor (declared in src/unk_02046e5c.h).
+// The tables' objects' destructor (declared in src/graphics/graphics_manager.h).
 template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
@@ -346,7 +346,7 @@ BOOL Model::loadModelFile(std::string path, const char* ext) {
 }
 
 // EVIDENCE: the last user (textureUsers to 0) drops the bound textures; the graphics manager's releaseKeptModels, the 3D
-//   element and the model holder (src/unk_020774f0.cpp) call it when they let a model go. Was func_020548cc.
+//   element and the model holder (src/graphics/particle_context.cpp) call it when they let a model go. Was func_020548cc.
 extern "C" void modelReleaseTextures(Resource<GraphicsNames>* self) {
     Model* model = static_cast<Model*>(self);
     if (model->textureUsers != 0 && --model->textureUsers == 0) {

@@ -1,8 +1,8 @@
 // Overlay 3, 0x0211e68c..0x0211ec74 (.text), 0x02126b0c..0x02126c74 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The profile select: ProfileSelectScreen (index 0x90), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
-// which 0x02042b70 creates (src/unk_02042a10.cpp). Its vf25 makes an item per profile (addProfileItem): a profile in
+// The profile select: ProfileSelectScreen (index 0x90), derived from FrontEndMenuScreen (src/overlay3/front_end_menu_item.h),
+// which 0x02042b70 creates (src/core/state_machine_states.cpp). Its vf25 makes an item per profile (addProfileItem): a profile in
 // use leads to the profile menu (0x91) with its name, its medal counts and its coins on the bottom screen; a free one
 // leads to the name entry (8) with "ProfileSelectNewSlot" / "ProfileSelectBlankSlot". vf8 adds the title and places
 // each item's three nodes. vf24 refuses to leave on a free profile (a message, screen 0x96). leave gives the profile
@@ -28,7 +28,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// The profile menu (src/unk_ov003_0211e1fc.cpp): only the function this unit calls (gives it the profile).
+// The profile menu (src/overlay3/profile_management.cpp): only the function this unit calls (gives it the profile).
 // REVISIT: a one-member stand-in of the class.
 struct ProfileSlotMenuScreen {
     static void setSlot(u8 profile);
@@ -46,15 +46,15 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 void saveScreenStart(int a, int b, int c, int d);
 void keyboardFilterText(char* text);
 
-// the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
+// the profile record's (the save tables' first object of a profile, src/io/profile.cpp)
 void profileSetInUse(Profile* self, u8 inUse);
 void profileSetLanguage(Profile* self, s32 language);
 
-// the name entry's (src/unk_ov003_0211c938.cpp)
+// the name entry's (src/overlay3/name_entry.cpp)
 u8 nameEntryScreenWasCancelled();
 void nameEntryScreenSetName(const char* name);
 
-// the message screen's setters (src/unk_ov003_0211b4c4.cpp)
+// the message screen's setters (src/overlay3/message_screen.cpp)
 void messageScreenShowTitle(u8 showTitle);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowText(u8 showText);
@@ -63,7 +63,7 @@ void messageScreenSetLine1ByName(const char* name);
 void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
 
-// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/unk_ov003_02111904.cpp.
+// NOTE: draws the three medal counts at pos; see the REVISIT at drawMedalCounts in src/overlay3/front_end_screen.cpp.
 void drawMedalCounts(FrontEndScreen* self, Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, FxVec2* pos);
 }
 

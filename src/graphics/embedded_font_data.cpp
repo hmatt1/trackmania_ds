@@ -1,6 +1,6 @@
 // 0x020da154..0x020db3bc (.rodata), 0x020ddfd4..0x020ddfdc (.data): one data-only translation unit.
 //
-// Embedded Nitro 2D font resources used by the graphics manager (src/unk_02046e5c.cpp):
+// Embedded Nitro 2D font resources used by the graphics manager (src/graphics/graphics_manager.cpp):
 // - fontNclrData (0x228 bytes): NCLR palette ('RLCN' / 'PLTT'), exposed via fontNclr
 // - fontNcgrData (0x1040 bytes): NCGR character data ('RGCN' / 'CHAR' / 'CPOS'), exposed via fontNcgr
 #include <nitro/types.h>

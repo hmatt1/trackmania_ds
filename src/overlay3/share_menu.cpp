@@ -2,7 +2,7 @@
 // copies of the inline functions (ARM).
 //
 // The share menu ("ButtonShare" as its title): ShareMenuScreen (index 0x38), derived from FrontEndMenuScreen
-// (src/unk_ov003_0211fbb0.h); the multiplayer menu's fourth item leads to it. Its vf25 makes two items,
+// (src/overlay3/front_end_menu_item.h); the multiplayer menu's fourth item leads to it. Its vf25 makes two items,
 // "ButtonSend" (to screen 0x46) and "ButtonReceive" (0x47), each with its unk_30..unk_38 set as the multiplayer
 // menu's third item, three shown, back to the multiplayer menu (0x34) or, when the menu state's menuStateGetMainMenuItem
 // gives 2, to 0x67 (kept in unk_10). vf3, vf5 and vf7 only call the base's.
@@ -27,7 +27,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // menuState's functions (overlay 3, ARM)
@@ -73,7 +73,7 @@ void ShareMenuScreen::leave(int nextState) {
 void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     items->push_back(FrontEndMenuItem("ButtonSend", 0x46, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonReceive", 0x47, 0, 0, 0, 0));
-    // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the FxVec2 spritePos).
+    // REVISIT: as in src/overlay3/multiplayer_menu.cpp (both stored through one pointer to the FxVec2 spritePos).
     FxVec2* spritePos = &(*items)[0].spritePos;
     spritePos->x = 0x5000;
     spritePos->y = 0x2000;
@@ -102,7 +102,7 @@ BOOL ShareMenuScreen::onItemChosen(int itemIndex) {
 
 void ShareMenuScreen::makeMenus(Ptr<Menu> titleMenu_, Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
-    // REVISIT: as in src/unk_ov003_02104afc.cpp (the title kept in a counted pointer, passed through toNodePtr).
+    // REVISIT: as in src/overlay3/multiplayer_menu.cpp (the title kept in a counted pointer, passed through toNodePtr).
     Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "ButtonShare"));
     titleMenu_.ptr->addNode(toNodePtr(title.ptr));
 }

@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copy of vf10 (ARM).
 //
 // The send track screen's receiving side: ReceiveTrackScreen (index 0x47), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). Its vf8 lists up to four games the wireless layer (wirelessLayer) finds (gameButtons, the
+// (src/overlay3/front_end_menu_item.h). Its vf8 lists up to four games the wireless layer (wirelessLayer) finds (gameButtons, the
 // texts gameTexts "<name> - <player>"); choosing one connects to it (state 1, "NetShareClientWait" until the host
 // answers or 180 frames pass), then the track comes in 0x100-byte pieces (receiveTrackPieces, message 0x14; message 0x15
 // answers when all eight are in) and goes to the name entry (0x4a) or, if a record of that name is there, is saved
@@ -27,7 +27,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: the name entry screen (src/unk_020d2f14.cpp); only its static functions are used here.
+// REVISIT: the name entry screen (src/menus/share_name_entry_screen.cpp); only its static functions are used here.
 struct ShareNameEntryScreen {
     static BOOL isNameFree(const char* name);
     static u8 wasNameRejected();
@@ -46,12 +46,12 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
                             fx32 width);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const FxVec2& pos);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const FxVec2& pos);
-// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/unk_0208a960.h.
+// NOTE: 0x0208f868 (toNodePtr): see the REVISIT at PtrFrom in src/menus/ui_nodes.h.
 Ptr<MenuNode> toNodePtr(MenuNode* text);
 void keyboardFilterText(char* text);
 void saveScreenStart(int a, int b, int c, int d);
 
-// NOTE: see the REVISIT at frontEndCyclePalette in src/unk_ov003_02111904.cpp.
+// NOTE: see the REVISIT at frontEndCyclePalette in src/overlay3/front_end_screen.cpp.
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 
@@ -59,9 +59,9 @@ void frontEndCyclePalette(FrontEndScreen* self);
 
 // A piece of the track (message 0x14): its size in all, and its number (low byte) and the sender's (high byte).
 // REVISIT: only the fields read here.
-// EVIDENCE: a view of TrackDataPiece (message 20, src/unk_02098398.cpp). Was Unk_ov003_021083cc_Msg.
+// EVIDENCE: a view of TrackDataPiece (message 20, src/network/saved_track_transfer.cpp). Was Unk_ov003_021083cc_Msg.
 struct TrackDataPieceView {
-    s32 type;  // See src/unk_02098398.cpp (TrackDataPiece; 20). Was unk_00.
+    s32 type;  // See src/network/saved_track_transfer.cpp (TrackDataPiece; 20). Was unk_00.
     u16 dataSize;  // See TrackDataPiece: the track's size. Was unk_04.
     u16 index;  // See TrackDataPiece; here the piece in the low byte, the sender in the high byte. Was unk_06.
     u8 unk_08;
@@ -69,9 +69,9 @@ struct TrackDataPieceView {
 };
 
 // The answer when all eight pieces are in (message 0x15).
-// EVIDENCE: a view of TrackDataAck (message 21, src/unk_02098398.cpp). Was Unk_ov003_021083cc_Ack.
+// EVIDENCE: a view of TrackDataAck (message 21, src/network/saved_track_transfer.cpp). Was Unk_ov003_021083cc_Ack.
 struct TrackDataAckView {
-    s32 type;  // See src/unk_02098398.cpp (TrackDataAck; 21). Was unk_00.
+    s32 type;  // See src/network/saved_track_transfer.cpp (TrackDataAck; 21). Was unk_00.
     u16 pieces;  // See TrackDataAck. Was unk_04.
 };
 
@@ -138,7 +138,7 @@ struct ReceiveTrackScreen : FrontEndScreen {
 static s32 gameListCount;
 
 // The id of the node the pad is on (-1: none), the node released at once.
-// REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
+// REVISIT: an inline helper, as in src/overlay3/language_select.cpp; its real form is not known.
 static inline s32 getSelectedNodeId(Menu* tree) {
     MenuNodeSelectedPtr<MenuNode> n = tree->getSelectedNode();
     return n.ptr != 0 ? n->id : -1;

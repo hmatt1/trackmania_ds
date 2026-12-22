@@ -1,7 +1,7 @@
 // 0x0208a960..0x0208b8a4 (.text), 0x020e10d8..0x020e1174 (.data): one translation unit, Thumb. The font
 // (Font), the text layout into glyphs and the glyph vector's copies. An object of its own: it has its own
 // string pool (0x020e1104, after the font's vtable and allocate's string), and the node's object
-// (src/unk_0208b8a4.cpp) has another and copies of the glyph vector of its own (0x0208e2ec..).
+// (src/menus/menu_node.cpp) has another and copies of the glyph vector of its own (0x0208e2ec..).
 #include "menus/ui_nodes.h"
 
 // A character's width in fx32. REVISIT: a macro, not an inline function: as a function the layout keeps the font
